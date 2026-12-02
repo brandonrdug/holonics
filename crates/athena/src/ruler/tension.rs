@@ -3760,12 +3760,15 @@ pub fn read_act_reads(args: &[String]) -> Result<()> {
 /// (`read-fovea UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA`), a premise read before the part is built: each row read by
 /// two streams with its reference after its prompt; at each answer place `i` the evidence for each lag `d` is the code her own face gave
 /// the agreeing places, summed back from `i − 1` while `u_(i−k) = u_(i−k−d)` (a disagreement ends it, the fovea's release), and the
-/// fovea's share of each lag is its weight `2^E_d` in the partition with the hypothesis of no source (weight one). Printed by row kind:
-/// the mass the fovea puts on the reference's symbol, the fovea's whole share, and the mass her face puts on it, each a mean over the
-/// answer places (on 2^-20). And by row kind and the answer's items (`FOVEA_ITEM`, items 1 to 3, 4 to 6, 7 and past, at the items and
-/// after them): `face_millibits`, the mean code of the field's own face at the written symbol as it reads the row (the joined face, the
-/// fovea's evidence in it where it joins), and `two_receivers_millibits`, the code of the ruler's own mix of her face and the fovea placed by
-/// coincidence; thousandths of a bit a place. A reading: nothing is built or trained.
+/// fovea's share of each lag is its weight `2^E_d` in the partition with the hypothesis of no source (weight one). "Her face" here is the
+/// face of the strand pass with her act ([`holonics_engine::field::Constitution::strand_faces_acted`]): on a state with a fovea it is the
+/// joined face, her face read through the fovea's map, and the lags' evidence is read from its codes. Two lines are printed. `FOVEA`, by
+/// row kind: the mass this ruler's fovea puts on the reference's symbol, its whole share, and the mass the face puts on it, each a mean of
+/// masses over the answer places (in thousandths; `−log₂` of a mean mass stands under the mean code by Jensen's gap). `FOVEA_ITEM`, by row
+/// kind, by the answer's item (three to a bucket, the last open) and by side (`item` its letter, `after` the place after it):
+/// `face_millibits`, the mean code the face gives the reference's symbol, and `two_receivers_millibits`, the mean code of this ruler's
+/// partition, its lag shares reading their lags' symbols whole and the no-source share handed to the face. A reading: nothing is built or
+/// trained.
 pub fn read_fovea(args: &[String]) -> Result<()> {
     if args.len() != 9 {
         return Err("read-fovea UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA".into());

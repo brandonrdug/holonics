@@ -17,12 +17,45 @@ Both checks are synthetic only. No state of the machine is read, and no card is 
   - G12 and G13, fixed at 06:56 UTC after the lead's read of the arm's start (G12 held);
   - G14 and G15, fixed at 06:59 UTC on the lowercase copy's two terms, and read by the lead (G14 half held, G15 missed);
   - G16 and G17, fixed at 07:02 UTC (G17 held: 32 of 32 rows of every move kind of every set).
+  - G11's score from the lead's read of F26 (07:57 UTC; all four missed, the fourth on the better side), and M8 and G18, fixed at
+    08:02 UTC on the switch run along the act (M8a and M8c hit, M8b held three counts and missed one by 0.02).
+  - G18's read by the lead (08:09 UTC; four counts held), and M9 and G19, fixed at 08:10 UTC (M9 hit);
+  - M9 read on the state by the lead (08:11 UTC: 447.02 whole writes expected, 447 written, so G18e missed), and G20, fixed at
+    08:13 UTC.
+  - G20's read by the lead (08:15 UTC; two held, one missed by its number), and G21, G13's two terms and G22, fixed at 08:18 UTC.
+  - G22's founding (08:29 UTC), the held passage's read with G23, fixed at 08:32 UTC on a premise the code refuted (the read is
+    her face alone), and G24, fixed at 08:35 UTC for the strand read.
+  - G24's read by the lead (08:48 UTC; all four missed: F26 cost her prose 0.41 nats a place on strands), the order and G25, fixed
+    at 08:50 UTC.
+  - G21's read by the lead (08:52 UTC; all five held: lowercase reversal rows 4.70 to 1.50 bits), the order and G26, fixed at
+    08:53 UTC.
+  - the lead's three reads of 08:59 UTC (`b_out` founded shut; G21 at the regularised optimum, three held and two missed; FWK's
+    founding trades copies for reversals), and G27, fixed at 09:01 UTC.
+  - G27's read (made at 08:58 UTC, before it was fixed; two held, two missed), and G28, fixed at 09:04 UTC.
+  - G28's read by the lead (09:07 UTC; four held, one missed), and G29, fixed at 09:08 UTC.
+  - G29's read by the lead (09:10 UTC; all five held: about 24 of the 64 lowercase moves expected whole), and G30, fixed at 09:11 UTC.
+  - FWK's build and G29 read again on the engine's own head (09:18 UTC; every clause holds), and the check of the engine's
+    `read-fovea` against the ruler, fixed at 09:20 UTC.
+  - the trace of FWK0's start (09:21 UTC; my trace missed both causes), G19's read on FWR (09:26 UTC; three held, the code panel
+    missed, and the writes overran their stop), and G30d, G30e and G31, fixed at 09:33 UTC.
+  - G30e's read on the writes in hand (09:34 UTC; missed: the code rows stop), and G32, fixed at 09:37 UTC.
+  - G31's read on FWK0 (09:37 UTC; the close carries every stop), G32's (09:38 UTC; held), G24's size corrected, and G33 and FWE's
+    order, fixed at 09:40 UTC.
+  - G33's read (09:42 UTC; the tail rule misplaces edges), the writer's question read from the code, the tail law and G34, fixed at
+    09:49 UTC.
+  - the lined panels (09:52 UTC), G34's read (09:55 UTC; the edges hold, the reversals' stop does not), and G35, fixed at 09:57 UTC.
+  - G35's read (09:59 UTC; the stop nearly free in every move set, 27.4 of 64 lowercase moves expected whole).
+  - FWE's founding (10:04 UTC; 28.8 of 64 expected whole at its start), and G25's read on FWRB (10:45 UTC; the line takes FWRB).
+  - the arms' names (FWE is FWED), G30's read on FWK (11:41 UTC; the founding given back in training), and G37, fixed at 11:43 UTC.
+  - G37's read (11:48 UTC; held: the switch's key gave the founding back), G38 (the lead's, on FWKG), and G39, fixed at 11:49 UTC.
+  - G39's read (11:50 UTC; held), G30 scored whole (11:54 UTC), the alive-run switch and G40, fixed at 11:55 UTC.
+  - G40's read (12:03 UTC; missed at its premise: the switch is shut on built values), and G41 and G42, fixed at 12:05 UTC.
 - `checks.py` holds the two routes under the line's rate, under a leak, with fresh sets and with the store's own gain. Run it with
   `python3 -I checks.py` (numpy).
 - `checks.out` is its output: 2.6 s wall time on one host thread of a cloud container.
 - `meet.py` holds the meet's covector with the precisions held and through them, the spread it is weighed by, and a fixed rate's
   standing spread. Run it with `python3 -I meet.py`.
-- `meet.out` is its output: 0.9 s wall time on one host thread.
+- `meet.out` is its output: 3.0 s wall time on one host thread.
 
 ## Scores
 
@@ -45,6 +78,11 @@ R2 fell under its range of 0.8 to 1.3. The misread term: the comparison's fast m
 faster than the leak (`η/ε = 4`).
 
 **Meet.** M1 to M6 hit. M7a hit, and M7b missed its stated bound only by round-off.
+- M8: the running switch's step is the responsibility read back in the switch's units to 4e-15. On a synthetic lowercase-reversal act
+  it codes items 1 to 3 at 0.86 bits a place and items 4 to 6 at 0.001, against 1.98 and 1.49 held. A confidently wrong fovea is shut
+  by teacher forcing after two items and locked open by free writes in 795 of 1,000 acts.
+- M9: a free write equals the reference row with probability `2^(−c)`, `c` its teacher-forced code. On the synthetic act 0.1674 was
+  expected and 0.1709 of 20,000 free acts were written whole (1.34 standard errors).
 - M1 and M2: the covectors agree with central differences to 1.7e-8 (precisions held) and to 3.7e-9 (through the precisions).
 - M3: the face alone codes 2.322 bits a row, the `1/H` meet 2.456 and the `1/(τH)` meet 1.231.
 - M4: a fixed rate's standing spread reads 0.987, 1.010 and 0.980 of `η/2` at `p` = 0.5, 0.9 and 0.99.
@@ -54,4 +92,4 @@ faster than the leak (`η/ε = 4`).
   `ρ` to 0.0001 and codes her face alone (0.738 against 0.737), where the fovea's own code sets it to 1.0.
 
 **On the lead's state.** G3 was scored by the lead (two counts missed, one held), and so were G5 and G6 (in GUESSES with their
-misread terms), and so were G7 to G10. G4, G11, G13 and G16 await its reads and arms.
+misread terms), and so were G7 to G10. G11 was scored from F26; G18's four teacher-forced counts held, and its writes missed by M9's read. G13 is replaced by G22 for the arm beside FWR. G19 held three of four, and FWR is not taken. G4, G16, G22, G36 (on FWED), G38 (on FWKG), G41 and G42 await its reads and arms.

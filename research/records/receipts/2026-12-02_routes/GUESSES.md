@@ -382,3 +382,953 @@ lowercase copy rows and of the capital copy rows.
 first place in 32 of 32 rows of every move kind (copy, reverse, close) of every set (lowercase, capitals, digits, brackets). The
 arithmetic kinds read 0 of 32 to 0 of 64. There the ruler's "operand" is the place after the first space, not where a sum's operands
 begin, so that count reads the ruler's parse and not the law.
+
+**G11 read by the lead** (relayed 07:57Z). F26 is G11's arm: the switched series founded on FWA0's moved sets, beside FWA. It was scored
+on p324 and was not taken. Paired against FWA:
+- the code panel reads −0.104 and the cross panel −0.480 bits a row (z −3.5), long copies −9.51;
+- close-capitals read 2.20 bits a row against 7.36;
+- lowercase reversals, teacher-forced, items 1 to 3 read 3.259 bits a place against 3.126, and items 4 to 6 read 4.212 against 0.937;
+- lowercase copies' items 1 to 3 read 2.828 against 2.896;
+- whole rows read: lowercase reversals 20.9 against 29.8, lowercase copies 12.6 against 10.5;
+- lowercase moves were written whole 0 of 96 times ("reverse r t" wrote "t right"), cross 447 against 448, code 231 against 226.
+
+- **G11a, G11b, G11c MISSED.**
+- **G11d MISSED on the better side:** close-capitals fell 5.16 bits a row, far past the ±0.1 fixed.
+
+**G11's misread term.** I keyed the switch on the question alone, one value for the whole act. That dropped the evidence the act's own
+written items bring. FWA's gate read her read at the act's place, which carries the items already written, and it opened from 0.09 at
+items 1 to 3 to 0.52 at items 4 to 6. F26's switch stays at its founded 0.09 on lowercase through every item, which is why items 4 to 6
+rose from 0.94 to 4.21. G10 was right that her read at the act's place carries the set. It also carries the act's own news, and that
+part carries across sets.
+
+**The term.** Whether the fovea applies is fixed over an act, so the switch's posterior runs along the act by Bayes, with unit weight
+and nothing learned: `logit ρ_(i) = ⟨a′, q̄⟩ + b + Σ_(j<i) log(m_s(x_j)/p(x_j))`. Each step is `log(f(x_j)/(u Z_j))`, so the switch at
+item `j + 1` is the responsibility at item `j` read back in the switch's units (`logit ρ_(j+1) = logit r_j − log Z_j`). The key's read
+founds the switch's store at the act's start, and each written item charges it by its own news ratio.
+
+**M8**, fixed at 08:02Z before it was written, in `meet.py`.
+- **M8a.** `logit ρ_(j+1) − logit ρ_j = log(m_s(x_j)/p(x_j)) = logit r_j − log Z_j − logit ρ_j`, to 1e-12 on 50 drawn places.
+- **M8b.** On a synthetic act shaped like a lowercase reversal, teacher-forced, the running switch codes items 1 to 3 under 1.5 bits a
+  place and items 4 to 6 under 0.1. The switch held at its founded `ρ₀` codes them over 2.0 and over 1.0. The act's shape: an alphabet
+  of 96; her face 0.05 on the reference; the fovea 0.6 on it at items 1 to 3 and 0.997 at items 4 to 6; `ρ₀` 0.09.
+- **M8c.** Under free writes the place hears itself. The expected step is `−D(p‖m_s) ≤ 0` under draws from her face and
+  `D(m_s‖p) ≥ 0` under draws from the series, on every one of 50 drawn places, so each regime confirms itself and the lock is a choice.
+  The case is a confidently wrong fovea: 0.9 on a symbol her face gives 0.05, her face 0.6 on the reference, from `ρ₀` 0.5.
+  - Teacher-forced acts shut it (`ρ` under 0.01 after item 2) in all of 1,000 acts.
+  - Free writes drawn from the running mixture lock it open (`ρ` over 0.9 at item 6) in over 70% of them.
+
+**G18**, fixed at 08:02Z for the lead: a read with no training of the machine, on FWS's mean (F26 at +1,800). The switch runs along each
+act by M8's law, founded at the act's start by FWS's own `⟨a′, q̄⟩ + b`, and is outside every act as in F26.
+- **G18a.** Lowercase reversals, teacher-forced, items 4 to 6 under 1.0 bits a place (F26 4.21, FWA 0.94).
+- **G18b.** Items 1 to 3 under 2.0 bits a place (F26 3.26). Item 1 stays at the key's prior, so the gain is at items 2 and 3.
+- **G18c.** Lowercase reversals' whole rows under 12 bits a row (F26 20.9, FWA 29.8).
+- **G18d.** Close-capitals within 0.2 bits a row of F26's 2.20, and the code panel within ±0.02 of FWS.
+- **G18e.** With the running switch in the writer, lowercase reversals are written whole in at least 6 of 96 rows. My estimate is about
+  9: item 1 writes the reference about a quarter of the time, and then the switch locks open on the fovea.
+
+**M8 scored** (08:04Z; `meet.py`, 1.1 s wall on one host thread).
+- **M8a HIT.** The step and the responsibility read back agree to 4e-15.
+- **M8b: three counts HELD, one MISSED.**
+  - The running switch codes items 1 to 3 at 0.859 bits a place and items 4 to 6 at 0.001.
+  - The held switch codes items 4 to 6 at 1.494.
+  - The held switch codes items 1 to 3 at 1.982, not over 2.0. The misread term: I estimated the held switch from a fovea whose
+    remainder sits on the symbols her face favours, which brings `m_s` at the reference near 0.65. With the remainders spread evenly,
+    as the check declares, `m_s` is 0.88 and the held switch codes 0.02 under the bound.
+- **M8c HIT.**
+  - The expected steps keep their signs on 50 of 50 places.
+  - Teacher forcing shuts the wrong fovea to `ρ` 5.2e-4 after item 2.
+  - Free writes lock it open in 795 of 1,000 acts.
+
+**G18 read by the lead** (relayed 08:09Z). The read was on FWS's `MEAN.1800`, with a host ruler (`tools/switch_ruler.py running=`) and
+FWS's own key. The evidence is read as `log₂ f(x) − log₂ Σ p f`, which is `log₂(m_s(x)/p(x))`. The ruler's held switch reproduces the
+engine's reads to the third digit (lowercase reversals 20.929 against 20.93 bits a row). Teacher-forced, held against running:
+- **G18a HELD.** Lowercase reversals' items 4 to 6 went from 4.213 to 0.013 bits a place.
+- **G18b HELD.** Items 1 to 3 went from 3.259 to 1.575.
+- **G18c HELD.** Whole rows went from 20.93 to 4.70 bits a row.
+- **G18d HELD.** Close-capitals went from 2.202 to 2.222, and the code panel moved −0.0015 bits a row over 256 rows.
+- The switch's mean on lowercase reversals went from 0.40 to 0.91.
+- Lowercase copies went from 12.56 to 12.71 (`ρ` 0.47 to 0.68), close-lowercase from 34.7 to 34.6, and four-digit products from 13.67
+  to 13.79. Every other cross kind moved by 0.01 or less.
+- **G18e** needs the writer. The lead is building the running switch into the engine (declared word `switched running`), with the
+  evidence's path back into her logits and the kinds held.
+
+**What the copies say.** On a lowercase copy the fovea holds 0.04 to 0.08 of the reference (FWM2), so opening the switch there costs a
+little. The copy's terms are the kinds (G16) and the landmark (G17), not the switch.
+
+**M9**, fixed at 08:10Z before it was written, in `meet.py`. At the field's own temperature, a free write equals the reference row with
+probability `2^(−c)`, where `c` is the row's teacher-forced code in bits. On the reference's path the running switch reads the same
+items. On M8b's synthetic act, the share of 20,000 free acts written whole stands within three standard errors of `2^(−c)`.
+
+**G19**, fixed at 08:10Z for the arm FWR. FWR runs from FWS0 with the running switch, 1,800 sections beside FWS, and is read at its
+mean:
+- **G19a.** Teacher-forced lowercase reversals' items 4 to 6 under 0.1 bits a place.
+- **G19b.** Items 1 to 3 within 0.3 of G18's 1.575.
+- **G19c.** Whole rows under 6 bits a row.
+- **G19d.** Close-capitals within 0.2 of FWS, the cross panel no more than 0.05 bits a row over FWS, and the code panel within ±0.02.
+
+The reason: lowercase never reaches the key, and on the moved sets the evidence opens the switch at the later items, where `π_i − r_i`
+then shrinks. So training moves the key little, and the read stands near G18's.
+
+**M9 scored** (08:12Z; `meet.py`, 3.0 s wall on one host thread). **HIT.** The act's teacher-forced code is 2.579 bits, so
+`2^(−c)` is 0.1674. Of 20,000 free acts, 0.1709 were written whole, 1.34 standard errors away. G18e can therefore be read before the
+build: the expected count of whole writes is `Σ_rows 2^(−c_row)` over the 96 rows of G18's teacher-forced read.
+
+**M9 read on the state by the lead** (relayed 08:11Z). The read was on FWS's `MEAN.1800`, over the cross panel, with every place of a
+row listed where the fovea holds, so each row's code is whole. Under FWS's own held switch, `Σ_rows 2^(−c_row)` expects 447.02 whole
+writes of 672, and 447 were written. By kind:
+
+| Kind | Expected | Written |
+|---|---|---|
+| Close-capitals | 16.5 | 16 |
+| Capital reversals | 29.3 | 27 |
+| Four-digit products | 8.2 | 7 |
+| Sums | 54.0 | 54 |
+| Differences | 56.0 | 58 |
+
+The writer draws from the read, so F25's 0 of 96 came from its code and not from its writer. Under the running switch the sum expects
+449.96 whole writes of 672:
+- lowercase reversals 2.73 of 32 (0.12 held);
+- lowercase copies 0.75 (0.42);
+- close-lowercase 0.00.
+
+- **G18e MISSED by M9's read:** about 3.5 of 96 are expected, against at least 6.
+- **The misread term.** My estimate of about 9 took all 96 lowercase rows as reversals. They are three kinds of 32, and only the
+  reversals are the switch's. I also took the synthetic's items 1 to 3 at 0.86 bits a place, where the state codes them at 1.58.
+
+**The reversal's row now sits at items 1 to 3.** The 4.70 bits a row are about three items at 1.58. Two terms share them:
+- the switch's prior at item 1, where no item of the act has been written yet, so only the key speaks (G13's term);
+- the fovea's own hold, the floor with the switch fully open, `−log₂ m_s(x)` (the fovea's kinds and the reversal's landmark).
+
+**G20**, fixed at 08:13Z for the lead: a host read on FWS's `MEAN.1800` of lowercase reversals under the running switch, item by item.
+- **G20a.** With the switch fully open (`ρ` = 1), items 1 to 3 code under 1.0 bits a place. More than a third of their 4.7 bits a row
+  is then the switch's prior, and not the fovea's hold.
+- **G20b.** Under the running switch, item 1 carries over 40% of items 1 to 3's code.
+- **G20c.** The switch before item 1 stands under 0.5.
+
+**G20 read by the lead** (relayed 08:15Z; FWS's `MEAN.1800`, lowercase reversals under the running switch, bits a place, `ρ` the switch
+before the item):
+
+| Item | Rows | Running | `ρ` = 1 | `ρ` before |
+|---|---|---|---|---|
+| 1 | 32 | 2.853 | 1.416 | 0.395 (median 0.411) |
+| 2 | 32 | 1.163 | 0.978 | 0.923 (median 0.982) |
+| 3 | 28 | 0.585 | 0.582 | 0.998 |
+| 4 to 6 | | 0.028, 0.003, 0.001 | the same | |
+
+Items 1 to 3 sum to 144.89 bits running and 92.93 at `ρ` = 1.
+
+- **G20a MISSED by its number:** with the switch fully open, items 1 to 3 code 1.010 bits a place, not under 1.0. Its clause holds: the
+  switch's prior is 0.359 of items 1 to 3's code, more than a third.
+- **G20b HELD:** item 1 carries 0.630 of items 1 to 3's running code.
+- **G20c HELD:** the switch before item 1 stands at 0.395.
+
+For contrast:
+- capital reversals' item 1 codes 0.146 running and 0.120 at `ρ` = 1, with `ρ` 0.83;
+- lowercase copies' item 1 codes 4.17 running and 4.81 at `ρ` = 1.
+
+**G20a's misread term.** I spread G9's series floor (2.48 bits a row on FWA) evenly over items 1 to 3. The fovea's floor stands where no
+item of the act agrees yet: 1.42 bits at item 1, 0.98 at item 2 and 0.58 at item 3. It falls as the mirror gathers agreement.
+
+**The floor is the kinds' key** (`crates/engine/src/field/fovea.rs`). The fovea's evidence for a source, `E_d = Σ code` over the places
+that agree back from the present, is already Bayes' running posterior. `2^(E_d) = Π 1/p(x_j)` is the ratio of a source that writes `x_j`
+surely to her face. So the running law already stands inside the fovea, and what remains at items 1 and 2 is its prior:
+- **At item 1** nothing agrees yet. Only a centre's prior and the kinds' log-weight from her read and `q̄` speak: capitals 0.12 bits,
+  lowercase 1.42.
+- **At item 2** the held lag and the mirror share item 1's agreement (the module's own note: the held lag of the same agreement stands a
+  bit over the mirror). Only the kinds' key splits them.
+
+Her read at the act's place carries the set into the kinds' key, as it did into the switch's (G10). This is G16's term, and on lowercase
+reversals it is the larger term: 2.98 bits a row of floor, against 1.63 of the switch's prior.
+
+**G21**, fixed at 08:18Z for the lead: G16's read extended to the reversals. It is a host read on FWS's `MEAN.1800` under the running
+switch, with no training. The kinds' key reads `q̄` alone, its weights founded by a fit on the joint code over the moved sets, and
+lowercase is held out and read whole.
+- **G21a.** Lowercase reversals' item 1 at `ρ` = 1 falls from 1.42 to under 0.6 bits a place.
+- **G21b.** Item 2 at `ρ` = 1 falls from 0.98 to under 0.4.
+- **G21c.** Lowercase reversals' whole rows under the running switch fall from 4.70 to under 3.2 bits a row.
+- **G21d.** `Σ_rows 2^(−c_row)` over the 32 lowercase reversal rows rises from 2.73 to over 5.
+- **G21e.** Capital reversals' item 1 is no worse than 0.146 + 0.05.
+
+**G13's two terms**, fixed for the lead at 08:18Z (relayed question of 08:16Z).
+1. **A row's information is its covector squared**: `I_row = ln 2 · G²`, with `G = Σ_t δsw_t` over the act's places, in bits of code a
+   bit of logit. The act's regime is a hidden label, so the row's Fisher information is its expected squared score. For an act-level
+   mixture this is `E[(R − ρ₀)²] = Var R = ρ₀(1 − ρ₀) − E[R(1 − R)]`: it equals `ρ₀(1 − ρ₀)` where acts reveal the regime, and is less
+   where they do not.
+   - `G²` is non-negative row by row, where the observed form can go negative and break the rank-one step.
+   - It is unbiased for the information.
+   - It is zero on a row that leaves the switch where it was, which told the key nothing.
+   - In bits of code and of logit the covector carries no `ln 2` and the curvature carries one (a Bernoulli's is `ln 2 · ρ(1 − ρ)`).
+   - The step `G/(1 + I xᵀPx)` saturates at large `G`, so no single row throws the key.
+2. **Outside every act the bias is split.** `b_act` stands in the act's key `x = (q̄, 1)`, and `b_out` stands alone outside acts. Both
+   are founded at the start state's `b`, so the split changes nothing at founding.
+   - The act's key takes the rows' steps, and `b_out` keeps the comparison and rate it has in FWR.
+   - One coordinate under both would let about 10⁴ prose places a section pin the act's intercept.
+   - Holding prose would leave prose's switch at an intercept no prose place charges.
+3. **`P₀`** uses the same information as the steps: `(Σ_rows ln 2 · G_row² x xᵀ + Λ)⁻¹`, at the refit's optimum under the running
+   switch, with `Λ` the fit's own regulariser.
+   - No leak on `P` in this arm.
+   - A store's finite quality would leak `P⁻¹` at the key's drift rate. That is a later term, once the arm shows how fast the key drifts.
+
+**G22**, fixed at 08:18Z for G13's arm beside FWR, from the same start state, 1,800 sections, read at its mean. G13 as fixed was for an
+arm beside F26, which will not run.
+- **G22a.** The switch before item 1 on lowercase reversals stands over 0.55. The key follows its own state's geometry toward G10's fit
+  on FWA's mean, 0.66.
+- **G22b.** Lowercase reversals' whole rows code at least 0.6 bits a row under FWR's.
+- **G22c.** Close-capitals within 0.2 bits a row of FWR, the cross panel no more than 0.05 over FWR, and the code panel within ±0.02.
+
+**G22's founding** (the lead, relayed 08:29Z; agreed at 08:30Z). The key's own gain is built on the host:
+- the rows' covectors along `q̄` equal the return's slope covector entry for entry;
+- their sum equals the act's bias covector;
+- one act's step matches its rational form within a count.
+
+`P₀` takes each fit row's expected information at the founded key, `ln 2 · ρ₀(1 − ρ₀)`, and not the observed `ln 2 · G²`. The fit's
+rows are in sample. At the fit's optimum the key nearly interpolates FWA0's 432 rows (lowercase held out), so `|G|` averages 0.008 bits,
+and `G²` reads information as missing exactly where the fit has spent it. The two forms give:
+
+| Form | Logit's spread along a row (median) | Bias sd | Largest step one act can make |
+|---|---|---|---|
+| Observed | 11.6 bits | 24.7 | about 7 bits, at `G` ≈ 0.1 |
+| Expected | 3.9 bits | 13.5 | about `√(s/ln 2)/2` ≈ 2.3 bits |
+
+`ρ₀(1 − ρ₀)` is the information of an act that reveals the regime, the upper bound of `Var R`. On these moves acts do reveal it (items 4
+to 6 run at `ρ` ≈ 1). Online every act is out of the fit, so the steps take `ln 2 · G²`. The arm's start state FWG0 is FWR0 with
+`b_act = b_out` = FWS0's 3.18 bits and this `P₀`. G22 stands as fixed.
+
+**The held passage read by the lead** (relayed 08:31Z). The read was `read-loudness` at `MEAN.600`, FWS beside FWA, over 11 slices of
+20,000 places (220,961 places). FWS costs prose +0.0072 nats a place (0.7249 against 0.7177), and every slice pays:
+
+| Slice | Cost (nats a place) |
+|---|---|
+| Code | +0.0017 |
+| Logic | +0.0034 |
+| Theory | +0.0041 |
+| Harness | +0.0043 |
+| Science | +0.0053 |
+| Books | +0.0055 |
+| Acts | +0.0086 |
+| Dialogue | +0.0088 |
+| Web | +0.0095 |
+| Wikidata | +0.0129 |
+| Wave | +0.0154 |
+
+By surprise fifth the cost is +0.000, +0.001, +0.007, +0.027 and +0.001. On wave, the first four fifths pay +0.015 to +0.075 and the
+fifth gains −0.125. Outside acts the switch stands at the bias alone, `ρ` 0.90. It costs the places where her face is unsure and the
+fovea points at a source that is not there.
+
+**The term: the same law a third time.** Outside an act the regime is not fixed over a span, but it persists. So the switch is a
+fixed-share store (the forward filter of a regime with a hazard; atlas `receiver.population-floored-switching`):
+
+`ρ_i = (1 − h) ρ̃_(i−1) + h σ(b_out)`,
+
+where `ρ̃_(i−1)` is the posterior after place `i − 1` in the switch's units (`logit r − log Z`). Each place's news ratio charges the
+store, and it leaks to its base at its hazard. Inside an act the act's founding resets it, and its hazard is nil over the act. A constant
+`b_out` cannot tell the fovea's right points from its wrong ones, and a running store can. The hazard is handed in by no number: a mixture
+over the hazards `2^(−j)` adapts to where the switches fall (atlas `switching.hazard-ladder-bound`). The host read fits one `h` to see
+where it stands.
+
+**G23**, fixed at 08:32Z for the lead: a host read with no training, on FWS's `MEAN.600` held passage beside FWA. `b_out`, and `h` where
+it runs, are fitted by the joint code on the first half of each slice's places and read on the second half. Acts keep the running switch.
+- **G23a.** With `b_out` alone fitted (a constant switch outside acts), the cost falls from +0.0072 to between +0.003 and +0.006 nats a
+  place.
+- **G23b.** With the fixed share (`b_out` and `h` fitted), the cost falls under +0.002 nats a place, and every slice's under +0.004.
+- **G23c.** Under the fixed share, the fourth surprise fifth's cost falls under +0.008, and wave's fifth fifth keeps a gain under −0.08.
+- **G23d.** The fitted `h` stands between `2^(−6)` and `2^(−2)` a place.
+
+**G23's premise, read from the code by the lead** (relayed 08:33Z; checked here in `crates/athena/src/ruler/loudness.rs`, which opens
+each held place alone in `OwnedRegion::plain`). The loudness read carries no fovea and no switch. FWS's +0.0072 is her own face alone,
+after 600 sections trained under the switched series, and not `ρ` 0.90 at the read.
+
+**G23 cannot be read as fixed.** Its misread term: I took the held passage's read for the joined face. It is her face alone. A switch
+outside acts, constant or running, never opens in that read.
+
+**The cost is a term of training.** In training, prose is read as strands, the series joins the fovea there, and her logits take the
+joined residual `m − e_x` (M7a). Where the fovea points at a wrong symbol under `ρ` 0.90, `m` carries that point, and her residual
+pushes the pointed symbol down to cancel it. She learns to discount the fovea's coincidences where the fovea overreaches, and read alone
+she pays for that discount where she is unsure (q3, q4). So the term is the same switch, at training time. A switch that shuts where the
+fovea's points have been missing leaves those places' residual to her alone.
+
+**G24**, fixed at 08:35Z for the lead's strand read. The read is host-only and trains nothing: FWS's `MEAN.600` held passage, read as
+strands with the fovea joined, with `p(x)`, `f(x)` and `Σ p f` dumped a place. `b_out`, and `h` where it runs, are fitted on each
+slice's first half and read on its second.
+- **G24a.** Under FWS's constant `ρ`, the joined code stands under FWA's plain code (0.7177) by at least 0.003 nats a place. The pair
+  codes the held passage better than her face alone did before the fovea.
+- **G24b.** `b_out` alone, fitted, lowers the joined code by under 0.002 nats a place against FWS's constant `ρ`.
+- **G24c.** The fixed share lowers it by over 0.003, with most of the fall in the third and fourth surprise fifths.
+- **G24d.** The fitted `h` stands between `2^(−6)` and `2^(−2)` a place.
+
+**G24 read by the lead** (relayed 08:49Z). The held passage's stretches were read as strands with the fovea joined, 11 slices, on FWS's
+and FWA's `MEAN.600`. Each slice was fitted on the first half of its stretches and read on the second (108,627 places). A strand read is
+causal, so it stands far above the plain read's 0.72. Nats a place:
+
+| Read | Nats a place |
+|---|---|
+| FWS's pair as read (`ρ` 0.90 outside acts) | 1.819 |
+| FWS's face alone | 1.921 |
+| FWS with `b_out` fitted (about −2.5 bits, `ρ` ≈ 0.15) | 1.556 |
+| FWS under the fixed share | 1.536 |
+| FWA's own pair | 1.412 |
+| FWA's face alone | 1.415 |
+
+- **G24a MISSED.** FWS's pair stands 0.41 above FWA's. My bound named the plain read, which is not comparable.
+- **G24b MISSED.** `b_out` alone lowers the code by 0.264, not under 0.002.
+- **G24c MISSED on its clause.** The fixed share lowers it by 0.284, but the fall is in q5 (−1.65). By fifth: q1 +0.03, q2 +0.18,
+  q3 +0.22, q4 −0.20.
+- **G24d MISSED.** `h` fits `2^(−1)` in seven slices, 1 in three and `2^(−2)` in one.
+
+**The misread terms.**
+- **(a, b).** I took `b` at 3.18 bits as a prose prior. It is the acts' founding intercept, carried outside acts where no fit read it.
+- **(c).** The fovea's confident wrong points cost most where neither receiver knows the symbol, not where she is unsure.
+- **(d).** Outside acts the persistence is already in the fovea's own runs (`E_d`), so a second running layer finds no memory.
+
+The switch runs only where a regime is fixed over a span that the fovea's runs cannot see: an act. Training under `ρ` 0.90 also took her
+own strand code from 1.415 to 1.921. The writer reads prose as strands, so this is what her prose writes pay. `read-loudness`'s plain
+regions showed +0.007 of it.
+
+**The order** (fixed for the lead at 08:50Z).
+1. FWR stays running.
+2. FWRB is FWR0 with the bias split and `b_out` founded by the strand fit on FWS0, the arm's own start. It runs beside FWR.
+3. G22's arm runs from FWRB0, beside FWRB.
+
+Every switched-series arm is also read on the held passage as strands.
+
+**G25**, fixed at 08:50Z for FWRB beside FWR, read at its mean with the held passage read as strands as in G24:
+- **G25a.** FWRB's pair within 0.05 nats a place of FWA's pair (1.412).
+- **G25b.** FWRB's face alone within 0.10 of FWA's face alone (1.415).
+- **G25c.** Acts: lowercase reversal rows within 0.5 bits a row of FWR's, close-capitals within 0.2, the cross panel within 0.1.
+- **G25d.** `b_out` at the mean within 0.5 bits of its founding.
+
+**G21 read by the lead** (relayed 08:52Z; FWS's `MEAN.1800`, no training; `read-kind-parts`, `tools/kind_ruler.py`).
+- **Calibration.** From the state's own kinds, the ruler reproduces G18 and G20: lowercase reversals 4.714 against 4.699 bits a row,
+  and item 1 2.853, with 1.417 at `ρ` = 1.
+- **The fit.** The kinds' key was read from `q̄` alone, fitted by the joint code under the running switch with the switch's path held.
+  It used alternate rows of each moved kind of the cross, code and long panels, 300 steps, 0.200 to 0.179 bits a place.
+- **The read.** It was made on the other rows, with the lowercase kinds whole.
+
+- **G21a HELD.** Lowercase reversals' item 1 at `ρ` = 1 fell from 1.417 to 0.520 bits a place.
+- **G21b HELD.** Item 2 at `ρ` = 1 fell from 0.979 to 0.251.
+- **G21c HELD.** Whole rows under the running switch fell from 4.70 to 1.50 bits a row.
+- **G21d HELD.** `Σ_rows 2^(−c_row)` rose from 2.73 to 14.40 of 32.
+- **G21e HELD.** Capital reversals' item 1 reads 0.013 on its read rows.
+
+Beside them:
+- lowercase copies fell from 12.69 to 6.08 bits a row (expected whole writes 0.75 to 3.51 of 32);
+- close-lowercase is unmoved at 34.8;
+- close-capitals read 2.86 on its read rows.
+
+The fitted centres' biases were still drifting at step 300 (3.2 to 3.9 bits) while the code had flattened at 0.1784 to 0.1786.
+
+**What G21 shows.** A key read from the question alone carries the move across sets at both levels, the switch (G10) and the fovea's
+kinds. The drift at flat code is one of two things:
+- **Collinearity.** A bias trades against the slope along `q̄`'s mean, since `q̄` is never zero on an act. Then
+  `b_k + ⟨a_k, mean q̄⟩` holds still.
+- **Separation.** A centre always reads the reference on the moved sets, so its log-weight climbs toward a store at rest. Then that sum
+  rises.
+
+Either way the founding stands at the regularised optimum, with the fit's own prior as the store's finite quality.
+
+**The order** (08:53Z): FWR, FWRB, then FWK (the kinds keyed on `q̄` alone, refitted on FWRB0), then G22's arm. The kinds' term is
+several times larger than the key's gain: 3.2 bits a row on reversals and 6.6 on copies, against G22's 0.6 or more.
+
+**G26**, fixed at 08:53Z for FWK beside FWRB, read at its mean with the writes first:
+- **G26a.** Lowercase reversals are written whole in at least 6 of 32 rows, and `Σ_rows 2^(−c_row)` is at least 8 of 32.
+- **G26b.** Lowercase reversal rows under 2.5 bits a row.
+- **G26c.** Lowercase copies under 8 bits a row.
+- **G26d.** The held passage on strands within 0.02 nats a place of FWRB's pair, close-capitals within 0.2 of FWRB, and the code panel
+  within ±0.02.
+
+**Three reads by the lead** (relayed 08:59Z).
+
+1. **`b_out`'s founding on FWS0's prefix.** The read covered 220,113 places as strands, with the fovea joined. The fit has no interior
+   optimum: the shut switch is best.
+   - The code reads 1.349 nats a place at −8 bits, against her face alone at 1.346.
+   - At FWS0's 3.18 bits it reads 2.352, so FWS0's open switch cost prose a full nat a place at its founding.
+   - `b_out` is founded at −12 bits (`agent-inferred`), where the code stands within a thousandth of her face alone.
+   - From there it trains at the line's rate. FWRB (G25) is queued behind FWR.
+2. **G21 at the regularised optimum.** The biases were held at the fit's prior on FWS's `MEAN.1800`. They converge near zero (−0.10 to
+   0.12 at the mean `q̄`) with the code flat at 0.1783, so the drift was separation.
+3. **FWK's founding read on FWS0**, where FWS0's kinds stand at zero, under the running switch.
+
+| Lowercase kind | Start, no kinds fit | `q̄` key fitted (held and mirror biases at zero, centres free) |
+|---|---|---|
+| Reversals, bits a row | 6.43 | 3.16 |
+| Reversals, expected whole writes of 32 | 2.15 | 8.48 |
+| Copies, bits a row | 2.36 | 6.77 |
+| Copies, expected whole writes of 32 | 9.83 | 3.14 |
+
+At the start close-capitals read 3.25. FWS's training is what took copies from 2.36 to 12.69, so G21's gain on copies repaired that
+damage. The founding loses 4.4 bits a row on copies to win 3.3 on reversals, and FWK is held.
+
+**G21 scored at the regularised optimum.** These are the founding's own reads:
+- **G21a MISSED:** item 1 at `ρ` = 1 reads 0.880, not under 0.6.
+- **G21b MISSED:** item 2 reads 0.452, not under 0.4.
+- **G21c HELD:** rows read 2.32.
+- **G21d HELD:** `Σ` reads 11.32.
+- **G21e HELD:** 0.023.
+
+Copies read 5.74. The first read's items 1 and 2 leaned on centres climbing toward a store at rest.
+
+**The misread term.** A key that orders every lowercase reversal and copy pair at 0.91 of its gap need not move 0.91 of capitals'
+weight. At its own prior it carries about 0.4 of item 1's gap (1.42 to 0.88, against capitals' 0.12). Order is not magnitude.
+
+**`b_out`'s founding.** With no interior optimum, where on the flat side it stands is a choice. At −12 bits and the line's rate it cannot
+reopen if the fovea later learns prose sources. Its own gain, G4's law with `P` wide where the information is near zero, lets evidence
+reopen it. That is a later term.
+
+**FWK's trade.** With the held and mirror biases fixed and the centres free, the fit could raise only the centres. On lowercase copies
+the centres took mass from the held lag, which the coincidences already put right. `q̄` is zero outside acts, so every kind's `q̄` slopes
+can be free without touching prose, and only the held and mirror biases need fixing.
+
+**G27**, fixed at 09:01Z for the lead: a host founding read on FWS0 under the running switch. Every kind's `q̄` slopes are free, the held
+and mirror biases stand at zero, and the centres' biases are free. It is regularised at the fit's prior, fitted on the moved kinds, and
+read on lowercase, held out and whole.
+- **G27a.** Lowercase copies under 2.8 bits a row.
+- **G27b.** Lowercase reversals under 3.5 bits a row.
+- **G27c.** `Σ_rows 2^(−c_row)` over the 64 lowercase copy and reversal rows over 14, against 11.98 at the start.
+- **G27d.** Close-capitals within 0.3 of 3.25.
+
+If G27a misses, `q̄` at FWS0 cannot tell a lowercase copy from a lowercase reversal. The next term is then the template read apart from
+its operand, from G17's edge. If FWRB's read repeats FWS's copy damage, the `question` word is the training-time term beside FWRB.
+
+**G27 read by the lead** (relayed 09:02Z). The read is the founding read the lead had already made at 08:58Z: on FWS0 under the
+running switch, every kind's `q̄` slopes free, the held lags' and mirrors' biases at zero, the centres' biases free, the fit's prior
+`1e-3` on slopes and biases alike, fitted on the moved kinds' alternate rows of the cross, code and long panels, and lowercase read
+whole. It was made before G27 was fixed, and I had not seen it.
+- **G27a MISSED:** lowercase copies read 6.77 bits a row (start 2.36).
+- **G27b HELD:** lowercase reversals read 3.16 (start 6.43).
+- **G27c MISSED:** `Σ` over the 64 lowercase copy and reversal rows reads 11.62 (start 11.98).
+- **G27d HELD:** close-capitals read 4.137 on its 16 read rows, against 4.134 at the start.
+
+By the rule fixed with G27, `q̄` at FWS0 does not tell a lowercase copy from a lowercase reversal.
+
+**The term: the question's head.** A key that serves every set reads where every set's rows converge. A question's head, the places
+before G17's change point, is the same text in every set's rows, so her reads there carry the verb and no symbol of the set. `q̄`
+averages the head with the operand, where her read at each place holds that place's letter. A fit on the moved sets can then lean on
+features shaped by the set, which order the moved pairs and do not carry to lowercase. The two keys split by what each decides:
+- **The switch keeps `q̄` whole.** Whether a move applies needs the operand's structure (G10).
+- **The kinds read `q̄_head`**, the mean of her reads over the places before the edge. Which move applies is in the verb.
+
+Where a question has no head (sums, products), `q̄_head` reads zero and the kinds stand at their biases.
+
+**G28**, fixed at 09:04Z for the lead: a host founding read on FWS0 under the running switch. The kinds' key reads `q̄_head` alone, with
+the same freedoms, prior and fit as G27, and lowercase read whole.
+- **G28a.** Lowercase copies under 2.8 bits a row (start 2.36).
+- **G28b.** Lowercase reversals under 3.5 bits a row.
+- **G28c.** `Σ_rows 2^(−c_row)` over the 64 lowercase copy and reversal rows over 14 (start 11.98).
+- **G28d.** Close-capitals within 0.3 of the start's 4.134 on its read rows.
+- **G28e.** Sums and differences within 0.1 bits a row of the start.
+
+If G28a misses too, the copy's loss is not the key. It is the centres standing on every act. They then need the act's running evidence
+before they take mass from the held lag.
+
+**G28 read by the lead** (relayed 09:07Z; on FWS0 under the running switch). The dump carries the head's mean read, her reads before
+G17's change point, from one helper shared with `read-copy-terms`. The head fit reached 0.227 bits a place.
+- **G28a MISSED:** lowercase copies read 4.05 bits a row (start 2.36).
+- **G28b HELD:** lowercase reversals read 1.93 (start 6.43). Item 1 at `ρ` = 1 reads 0.17, against 2.32.
+- **G28c HELD:** `Σ` over the 64 lowercase rows reads 17.08 (start 11.98).
+- **G28d HELD:** close-capitals read 4.137, against 4.134.
+- **G28e HELD:** sums 1.145 against 1.146, differences 0.400 against 0.401, code-panel sums 0.241 against 0.239.
+
+Copies' items, fitted against the start, running:
+
+| Item | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| Fitted | 2.64 | 0.69 | 0.39 | 0.15 |
+| Start | 1.53 | 0.30 | 0.20 | 0.14 |
+
+Item 1 at `ρ` = 1 reads 1.88, against 0.89. The running switch before items 2 and 3 falls from 0.75 and 0.85 to 0.62 and 0.72: item 1's
+worse evidence closes the switch for the later items.
+
+A place's read in a strand depends only on the passage up to it, so "copy " gives the same head read in every set's rows. Lowercase
+copies take exactly the capitals' kinds weights.
+
+**G28a's misread term.** I took the copies' loss for the set leaking through `q̄`, and the head cannot leak it. The loss is the fit's
+freedom on the copy verb:
+- On the moved sets her face writes a copy's item 1, so in the joint code `m ∝ p f` the centres' mass there costs nothing.
+- `p(x)` ≈ 1 makes `m(x)` ≈ 1 whatever `f` does, so no fit row charges a centre for standing on a copy.
+
+This is §7's weight learned where one route is always right, met as a weight left free rather than shut. Only the held set shows it.
+
+**The term: the fovea's own comparison at the centres** (`own-centres`, `crates/engine/src/field/fovea.rs`). It is
+`δ_k = W_k − F_k(x)/q_f(x)`, which her face's sureness does not exhaust.
+- On a capital copy's item 1 a centre misses the written symbol in the fovea's own code, so the head key learns to keep the centres
+  down on "copy ".
+- On a reversal's item 1 the centre reads the written symbol and is credited.
+- From item 2 on, the act's own evidence (the mirror's agreement) carries the choice. Item 1 has none, and there the verb decides.
+
+**G29**, fixed at 09:08Z for the lead. It is G28's founding read with the fit's objective the joint code plus the fovea's own code at
+the centres.
+- **G29a.** Lowercase copies under 2.6 bits a row (start 2.36, G28 4.05).
+- **G29b.** Lowercase reversals under 2.5 bits a row (G28 1.93).
+- **G29c.** `Σ_rows 2^(−c_row)` over the 64 lowercase rows over 19 (G28 17.08).
+- **G29d.** Close-capitals within 0.3 of the start, and sums and differences within 0.1 bits a row.
+- **G29e.** The centres' share at a capital copy's item 1 under 0.1.
+
+If it holds, FWK founds by it with `own-centres` on, beside FWRB.
+
+**G29 read by the lead** (relayed 09:10Z). The read was on FWS0 under the running switch, the same read as G28, with the objective the
+joint code plus the fovea's own code at the centres (`W_k − F_k(x)/f(x)`). The fit reached 0.234 bits a place, and the centres' biases
+stand at −2.2 to −0.6 bits.
+- **G29a HELD.** Lowercase copies read 2.11 bits a row (start 2.36, G28 4.05). Their items read 1.42, 0.27, 0.16 and 0.05, and the
+  switch before items 2 and 3 is back at 0.75 and 0.85.
+- **G29b HELD.** Lowercase reversals read 1.64 (start 6.43). Item 1 at `ρ` = 1 reads 0.001.
+- **G29c HELD.** `Σ` over the 64 lowercase rows reads 24.40: copies 11.09 and reversals 13.31, against 11.98 at the start.
+- **G29d HELD.** Close-capitals read 4.124 against 4.134, sums 1.145 against 1.146, and differences 0.401 against 0.401.
+- **G29e HELD.** The centres' share at a capital copy's item 1 reads 0.015 (0.228 with the kinds at zero).
+
+**The first item answered on the host.** At the arm's own start, three terms answer the question of 05:45Z, which move's first item a
+place operator reads on a set it never moved:
+1. the switch runs along the act (G18);
+2. the kinds are keyed on the question's head (G28);
+3. the centres are charged by the fovea's own code (G29).
+
+The read puts about 24 of the 64 lowercase moves written whole at the field's own temperature, against 0 of 96 all day.
+
+**The build** (the lead). Two pieces are being built: the kinds' key reading the head, with the switch keeping `q̄` whole; and
+`own-centres` under the switched series. The engine's edge reads her face before the fovea, the codes the hypotheses read. The ruler's
+edge read it after the fovea's map, so G29 is read again on the engine's edge before the founding.
+
+**G30**, fixed at 09:11Z for FWK founded by G29, beside FWRB, read at its mean with the writes first. G26 was fixed for a founding by
+the `q̄` fit, which will not run.
+- **G30a.** Lowercase reversals written whole in at least 8 of 32 rows, lowercase copies in at least 6 of 32, and
+  `Σ_rows 2^(−c_row)` over the 64 rows at least 18.
+- **G30b.** Lowercase reversals under 2.5 bits a row, copies under 3.0.
+- **G30c.** The held passage on strands within 0.02 nats a place of FWRB's pair, the code panel within ±0.02, close-capitals within
+  0.3, and sums and differences within 0.1.
+
+**FWK built and founded** (the lead, relayed 09:18Z).
+- **The declared words** are `weighed asked question head own-centres`. The kinds' `q̄` slopes read the question's head, which ends at
+  `FoveaRows::head_end` over her face's codes before the fovea. Their read slopes are held at zero, and the switch keeps `q̄` whole.
+- **The fovea's own comparison** reaches the kinds under the switched series: on the host through `switch_returned`, and on the card
+  through a new `field_switch_own`.
+- **G29 read again on the engine's own head.** Copies 2.13 bits a row, reversals 1.63, `Σ` over the 64 lowercase rows 24.37,
+  close-capitals 4.130, sums 1.145, differences 0.401, and the centres' share at a capital copy's item 1 0.037. Every clause holds again.
+- **The engine's `read-fovea` on FWK0.** Lowercase reversals' items 1 to 3 read 0.390 bits a place, against the ruler's 0.562. Copies
+  read 0.640, against 0.651.
+
+**The 0.17 traced to the read, not to a grain** (09:20Z). `read-fovea` prints the fovea's mass on the reference as a mean over the answer
+places (`crates/athena/src/ruler/tension.rs`). Two things differ from the ruler's figure:
+- it reads the fovea's own shares `f`, not the series or the running face;
+- `−log₂` of a mean mass stands under the mean code by Jensen's gap, which is largest where the mass varies across places. On reversals
+  item 1 is near 1 and items 2 and 3 vary, while on copies the mass is more even.
+
+**The check, fixed at 09:20Z.** Read with the same face and the same mean, the ruler's dump and the engine agree within 0.01 bits a
+place.
+
+**The 09:20Z trace, scored** (the lead, relayed 09:21Z). It missed on both causes. `read-fovea`'s `FOVEA_ITEM` line prints
+`face_millibits`, the mean code of the joined face at the written symbol, which is her face read through the fovea's map, and no mean of
+the fovea's shares. Both figures are mean codes, so no Jensen's gap stands between them. Misread term: I read the function's doc comment,
+which named only the `FOVEA` line's means of masses, and not the column the lead had quoted. The doc comment now names both lines and
+what each column is.
+
+**Where the 0.17 stands** (the lead). It lies between the founding fit's read and the founded state: lowercase reversals' items 1 to 3
+read 0.562 bits a place in the fit (rows 1.634) and 0.390 on FWK0 (rows 1.153). The fit held her face at FWS0's, while on the founded
+state she reads the fovea's shares through its map `K` (`fovea_join`), so the founding passes her more than the fit could see. FWK0 at
+its start: lowercase reversals 1.15 bits a row (16.99 of 32 rows expected whole), copies 2.09 (11.25 of 32), 28.2 of the 64 rows
+expected whole. G30 stands as fixed. The caution carried: a founding fit that holds her face fixed reads under what the founding gives.
+
+**G19 scored** (the lead, relayed 09:26Z; FWR against FWS, 1,800 sections, parity and gate 3 of the running switch EQUAL). By its own
+rule FWR is not taken.
+- **G19a HIT.** Lowercase reversals' items 4 to 6 read 0.019 bits a place.
+- **G19b HIT.** Items 1 to 3 read 1.743, within 0.3 of 1.575.
+- **G19c HIT.** Lowercase reversal rows read 5.28 bits a row (FWS 20.93).
+- **G19d MISSED on the code panel.** Close-capitals 2.09 against 2.20 and the cross panel held, but the code panel stood +0.033 bits a row
+  over FWS (z +1.9; +0.015 at +600, +0.003 at +1,200). Misread term: I read the code panel as reached only through the switch's key,
+  which training moves little. The running switch is charged along the act, so on any act whose items agree with a source it opens
+  without the key, and the code panel's values copy pieces of their expressions. The band of ±0.02 also stood near the pair's own
+  scatter (about 0.017 a row from the z).
+
+**The writes the read could not show.** Lowercase reversals were written to their reference in 5 of 32 rows and none stopped, e.g.
+`x p v n h esreverse 1 7 1 = 2 1`: after the operand's first place the mirror read on into the question's head, and ` esrever` is the
+head `reverse ` backward. Capitals stop (29 of 32 whole). Lowercase whole writes 1 of 96, the cross panel 454 against 447, the code
+panel 220 against 231 of 256.
+
+**Why no teacher-forced read saw it.** A panel row's reference carries no line end, while the scorer counts a write whole only where its
+first line is the reference, so the stop is a place the writer draws and no read codes. `Σ_rows 2^(−c_row)` (M9) counts the answer
+alone; it calibrated on FWS (447.02 against 447) because there every stop stood where her face is sure. In training the act's span
+holds its line end, so the stop is compared there, and the mirror's wrong point at it is cancelled by her face wherever she is sure of it
+(the capitals), never on the unseen sets.
+
+**The term: a source ends at its edge, and an act closes as its line opened** (fixed 09:33Z). The fovea is released by its own news, and
+that is the stop (atlas `receiver.fovea-moved-by-coincidence-released-by-news`). Teacher-forced, the reference's disagreement releases
+it; in a free write the act agrees with whatever the fovea reads, so the only news that can release it is the source's own. A source is
+the operand, a span between two landmarks of her news over the question: the head's end (G17's edge, FWK's `head_end`) and the tail's
+start, the same change point read from the act's side. Inside an act a hypothesis reads only inside that span. A move maps one unit onto
+another, so the act ends where its source does, and the place after it closes the act as its line opened: the hypothesis whose next read
+would leave the span reads the place before her act's question, with its own evidence, and none after it. This is symbol-blind, since it
+chooses a place and never a class (the Schur reason the mirror's own law gives). It is weighed by her state as a kind of its own from
+zero, and absent where nothing stands before the question.
+
+**G31**, fixed at 09:33Z for a host read on FWK0. Each lowercase and capital move row has its line end appended to its reference, and
+the stop place's code is read alone (bits a row), teacher-forced, under three forwards.
+- **G31a** (FWK0 as built): lowercase reversals' stop at least 2.0 bits, copies' at least 2.0; capital copies' and reversals' under 0.2.
+- **G31b** (released at the span's edges, nothing read after: her face alone at the stop): both lowercase stops at least 1.0 bit under
+  G31a's.
+- **G31c** (released, with the close read): both lowercase stops under 0.3 bits, the capitals' within 0.05 of G31a's, every answer
+  place within 0.01 bits a row of G31a's, and `Σ_rows 2^(−c_row)` with the stop at least 0.8 of the answer-only sum.
+
+Reason: with the switch open, `m(x) ∝ p(x)[(1−ρ) + ρ f(x)/u]`, so where `f` puts nearly all its share on the place before the question,
+the stop costs almost nothing unless her face gives the line end under `(1−ρ)u/ρ`.
+
+**G30d**, fixed at 09:33Z, before FWK is read. FWK keeps the running switch with no bound at the span's edges, so it overruns:
+lowercase reversals and copies whole, with the stop, in at most 3 of 32 rows each, and reverse-capitals at least 26 of 32. G30a's two
+counts of writes then miss on the stop, and its sum, which counts answers alone, can hold.
+- **G30e.** Of the code rows FWS wrote whole and FWR did not, at least seven in ten overran: FWR's first line begins with the reference
+  and runs past it.
+
+**G30e scored** (the lead, relayed 09:34Z, on the writes in hand). **MISSED.** FWS wrote 18 code rows whole that FWR did not, and none of
+them overran: every one stops at its line end, and each is a substitution by a neighbouring value or place (`len("mushuiger")` 8 for 9,
+a reversal `oyb` for `nyb`, a slice `agsfdzi` for `ahsfrzi`, `sorted` `[…, 9, 9]` for `[…, 8, 9]`, `max` 7 for 6, `sum` 28 for 26 and
+25 for 23). Misread term: I took the code panel's loss for the lowercase overrun by its mechanism without reading its writes. Code rows
+stop where her face is sure of the line end, and the overrun belongs to the unseen sets alone.
+
+**What the code panel's loss is, read through M9** (09:37Z, arithmetic on the lead's figures). The teacher-forced `+0.033` bits a row
+predicts `−ln 2 · 0.033 · Σ_rows 2^(−c_row) ≈ −0.023 · 226 ≈ −5` whole writes. Two arms' draws at the field's temperature part on 25 rows
+(18 lost, 7 gained), so their net scatters by about `√25 = 5`, and −11 stands about one scatter from −5. A neighbouring value written in
+place of the reference is what a draw from her own density writes at its share. So the term to read is the `+0.033` itself, by kind,
+and not the 18 writes one by one.
+
+**G32**, fixed at 09:37Z for a host read of FWR against FWS on the code panel, teacher-forced, by kind. Of the `+0.033` bits a row, at
+least 60% stands on `slice`, `sorted` and `max`, the three kinds whose values carry their expression's own symbols. Reason: there the
+fovea's lags hold real sources and the running switch opens along the act; on computed values (`len`, `sum`, `count`, `index`) it meets
+only chance agreements, which her face's own code weighs as little evidence, so it stays near its key's value.
+
+**G31 scored** (the lead, relayed 09:37Z; FWK0, the cross panel read as a training stream, with a line end before each question and
+after each reference; the kinds at the state's own weights, under the running switch). The stop place, bits a row, as built / released
+/ released and closed:
+
+| Rows | Built | Released | Closed |
+|---|---|---|---|
+| Lowercase reversals | 27.21 | 17.37 | 0.70 |
+| Lowercase copies | 15.34 | 11.55 | 0.18 |
+| Reverse-capitals | 0.52 | 0.38 | 0.13 |
+| Copy-capitals | 0.31 | 0.20 | 0.01 |
+| Close-capitals | 0.007 | 0.007 | 0.007 |
+
+The answer places read 2.37 / 2.31 / 2.31 bits a row on lowercase reversals and 3.11 / 2.94 / 3.38 on copies, with the capitals within
+0.03 throughout. `Σ 2^(−c)` with the stop, of 32, reads 0.01 / 0.01 / 7.12 on reversals and 0.01 / 0.02 / 6.49 on copies; the answers
+alone read 8.52 / 8.84 / 8.80 and 6.74 / 7.54 / 7.33. With a line end before the question FWK0's answers read differently from the bare
+read (reversals 2.37 against 1.15), so the read is compared within itself.
+- **G31a MISSED on the capitals** (0.52 and 0.31, not under 0.2); the lowercase clauses held. Misread term: I took her face's
+  cancellation of the mirror's wrong point as complete where she is sure. The series amplifies by about `ρ/u` whatever share she leaves
+  on the head's space, so even on capitals the stop pays half a bit.
+- **G31b HELD.** Release alone took 9.8 and 3.8 bits off the lowercase stops, which stayed at 11 to 17 bits.
+- **G31c MISSED three ways.**
+  - The reversals' stop stayed at 0.70, not under 0.3; the copies' 0.18 held.
+  - The capitals' stops fell 0.39 and 0.30, far past the 0.05 band, on the better side. This is the same misread as G31a.
+  - The copies' answers rose 0.27 bits a row against the released read. Misread term: I let any hypothesis whose next read leaves the
+    span close the act. A held lag at a wrong lag reaches the operand's end in the middle of the answer and puts its share on the line
+    end there. A move maps a unit onto a unit, so the close belongs only to the run that mapped the act's first place onto the span's
+    opposite edge.
+  - `Σ` with the stop reached 0.81 and 0.89 of the answers alone, at least 0.8 as guessed.
+
+**G32 scored** (the lead, relayed 09:38Z; FWR − FWS on the code panel at `MEAN.1800`, teacher-forced; a mean of +0.0333 bits a row over
+256 rows). **HIT.** Slice, sorted and max carry 0.74 of it. By kind: sorted +0.139 (0.52 of the total), count +0.087 (0.33), max +0.054
+(0.20), upper +0.026 (0.10), slice +0.003, index −0.007, len −0.010, sum −0.025. My reason missed twice inside the hit: count, a computed
+value, carries a third, and slice, the one true move, carries almost nothing. Read again: the cost stands where a value is built from
+its expression's own symbols but a computation chooses which symbol goes where (sorted's order, count's digit, max's element). A move
+chooses only the place, and there the switch costs nothing. The running switch charges each item's agreement through the mixture
+`m_s`, so in such a value each item can agree with a different place, and the switch opens on agreements that no single run holds.
+
+**G24's size, corrected** (the lead, relayed 09:38Z). On the held passage read as strands at `MEAN.1800`, FWR's pair reads 1.4238 nats a
+place (her face alone 1.4636) and FWS's pair 1.4232 (her face 1.4636). Fitting `b_out` lowers either by only 0.0003. The 0.41 was FWS's
+at `MEAN.600` (1.819 against FWA's 1.412), so the open switch's prose cost belonged to the first 600 sections: by 1,800 her face and the
+fovea had re-learned prose, and the switch at 0.90 outside acts now helps the pair slightly. Misread term (mine, in G24 and its record
+item): I took a cost read at one length for the arm's. FWRB is read against FWA's `MEAN.1800` and FWR's 1.4238 as well as G25(a)'s band.
+
+**G33**, fixed at 09:40Z for G31's read again on FWK0, with the close taken only by a run that began at the span's opposite edge (the
+read at her act's first place was `head_end` for a held lag and `tail_start − 1` for a mirror).
+- **G33a.** Copies' answer places within 0.03 bits a row of the released read's 2.94.
+- **G33b.** Every stop within 0.1 of G31c's or under it: lowercase reversals 0.70, copies 0.18, reverse-capitals 0.13, copy-capitals
+  0.01.
+- **G33c.** `Σ 2^(−c)` with the stop at least 6.8 of 32 on copies, and at least 7.0 on reversals.
+
+**The order** (decided 09:40Z). FWE is FWK with the source's edges and the close restricted as in G33, from FWK0 beside FWK. The release
+and the close are one term: the close has no place without the release, and the release alone was read on the host (G31b), leaving the
+lowercase stops at 11 to 17 bits. It is built while FWRB and FWK run, and takes G33's clause only if G33 holds.
+
+**G33 scored** (the lead, relayed 09:42Z; FWK0, G31's read with the close taken only by the run that mapped her act's first place onto
+the span's opposite edge). Stops, bits a row: lowercase copies 0.175, reversals 1.140, reverse-capitals 0.133, copy-capitals 0.008.
+Answers: copies 3.345, reversals 2.305. `Σ` with the stop: copies 6.67, reversals 7.04 of 32.
+- **G33a MISSED.** The copies' +0.40 over the released answers sits on one row, h21. There the operand's end, read from the act's
+  side, came out at place 17 where the tail ` = ` starts at 19. Its held lag closed two places early (12.6 bits there) and the switch
+  shut after it. The other 31 rows read as the released read does.
+- **G33b MISSED.** The reversals' stop rose to 1.14 from 0.70, because the restriction drops the close wherever the operand's end is
+  misread.
+- **G33c** missed on copies (6.67) and held on reversals (7.04).
+
+Misread term: I took the span's edges as located. The tail rule, the change point of her news read from the act's side, lands off the
+tail's first place in 1 of 32 lowercase copy rows, 2 of 32 lowercase reversal rows, 1 of 32 in each capitals kind, 0 to 2 in the digits,
+and 31 to 32 of 32 in the brackets, where the operand and ` = ` code alike, so her news does not rise between them. The restriction is
+right and the edge it reads is weak.
+
+**A second fault, read from the code before FWE's writes** (09:49Z). The writer lays her act as `(0, prompt, n)` (`write_strand`,
+`crates/athena/src/store.rs:74`, and the reaction regions at :581 and :601), and so do the panel's teacher-forced reads
+(`strand_codes_from`, `read_fovea`). Her act's question there begins at place 0 and holds the known record before it. Training lays
+each record's expression as its question (`crates/athena/src/store.rs:3117`). In a write, then:
+- the close has no place to read, since nothing stands before place 0;
+- G17's change point and the head are read from the known record's start, so a span laid from them would begin at the known record's
+  operand;
+- `q̄`, the question's mean read that the switch and the kinds take, is a mean over two records where training's is over one.
+
+G31 and G33 were read with the question laid as training lays it. FWE's writes need the same, and the writer and the panel's reads should
+lay every record of the prompt as training does: each record an act, its question at the line's start, the last one open.
+
+**The tail law: the earlier instance shows the map whole** (fixed 09:49Z). A move maps a unit onto a unit, and an earlier record of the
+same template, an act with its answer known, shows that map with both of its ends. The run that agrees over that act's whole answer
+(a held lag for a copy, a mirror's centre for a reversal), bounded by the act's own span, reads its source span `[s₀′, s₁′)`. From it:
+- the head's length is `H = s₀′ − q′` and the tail's is `L = a′ − s₁′`;
+- for her act, the span is `[q + H, a − L)`, where the first `H` places of her question and its last `L` places agree with that act's.
+The answer's own length bounds the run, so no chance agreement extends it (the brackets' four symbols included), and the palindrome
+`operand = answer` of a reversal cannot run past the answer. Where no earlier act maps whole (a sum, a product, a computed value) or the
+templates disagree, the span stays at the news change points. It reads places and never classes.
+
+**G34**, fixed at 09:49Z for G33's read on FWK0 with the span read from the record before (the panel's known record laid as an act).
+- **G34a.** The tail misplaced in at most 1 of 32 rows in every set, the brackets included.
+- **G34b.** The head end read the same way agrees with G17's change point in at least 28 of 32 rows of every set but the brackets.
+- **G34c.** With G33's restricted close: copies' answers within 0.03 bits a row of the released read, the lowercase stops under 0.75
+  on reversals and 0.2 on copies, and `Σ` with the stop at least 6.9 of 32 on copies and 7.1 on reversals.
+
+**The writer's question, read again** (the lead, relayed 09:52Z, from the panels). The panels' prompts are single records
+(`reverse v h g q = `, `>>> len("csiecc")\n`), so no known record stands before the question. Of my three points of 09:49Z, the first
+held (no place before the question for the close) and the other two missed (the head is read from the question's own start, and `q̄`
+averages one record). Misread term: I read the panel writer's default of one record before (`write_cross_panel`) and not the panel the
+line reads. The lead laid FWE's panels as training lays its regions ("lined": each row after its kind's previous row as a known record,
+a line end between, both acts, the last one open), so the close has its place and G34's law an earlier act. The plain panels stay as they
+were, so the arms before FWE stay comparable.
+
+**G34 scored** (the lead, relayed 09:55Z; FWK0, the cross panel lined; `FoveaRows::span_by_earlier_act`).
+- **G34a HIT.** The tail is misplaced in 0 of 32 rows in every move set, the brackets included. The news change point beside it
+  misplaces 1 to 22 of 32.
+- **G34b HIT.** The head end agrees with G17's in 32 of 32 rows of every move set.
+- **G34c MISSED on reversals.** Stops, bits a row, as built / released / closed / restricted: lowercase reversals 27.63 / 17.93 / 1.06 /
+  1.06, copies 13.94 / 11.10 / 0.18 / 0.18, reverse-capitals 0.99 / 0.24 / 0.07 / 0.07, copy-capitals 1.10 / 0.84 / 0.06 / 0.06. The
+  copies' answers read 1.402 restricted and 1.402 released. `Σ` with the stop: copies 14.30 of 32 (held), reversals 6.66 (under 7.1).
+  The reversals' 1.06 sits on 6 of 32 rows (h17 8.0 bits, h28 6.9, h20 5.7, h26 5.7, h2 4.0, h18 3.0). In each the close stands at the
+  stop, but the fovea gives the line end only 0.02 to 0.20 of its share: hypotheses still reading inside the operand outweigh it. The
+  other 26 rows stop at about 0.01. Misread term: I took the closing run to stand alone at the stop. Shares add by class, and every
+  hypothesis that still reads the operand there adds to the symbols it points at.
+
+The lined frame also helps the answers: lowercase copies read 1.40 bits a row there against 3.35 with a line end alone before the
+question, and reversals 2.16 against 2.31.
+
+**The term: a source read whole is spent** (fixed 09:57Z). A move maps a unit onto a unit, one place of the act to one place of the
+source. When the run that began at the span's opposite edge leaves the span, the source has been read whole within this act, and the
+act is its image. A hypothesis that still reads inside the span would map a further place of the act onto a source place the image
+already holds. So from the close on, every hypothesis reading inside the span is released for the rest of that act: the release by the
+source's news, carried from the run that left to every run on the spent source. It reads places and never classes, and before the close
+it changes nothing.
+
+**G35**, fixed at 09:57Z for G34's read with the spent source.
+- **G35a.** The lowercase reversals' stop under 0.15 bits a row; copies' and both capitals' stops within 0.02 of G34's.
+- **G35b.** Every answer place of every move kind within 0.01 bits a row of G34's restricted read.
+- **G35c.** `Σ` with the stop at least 7.4 of 32 on reversals, and copies' within 0.2 of 14.30.
+
+**G35 scored** (the lead, relayed 10:00Z; G34's lined read with the spent source). Stops, bits a row, restricted / spent: lowercase
+reversals 1.063 / 0.005, copies 0.182 / 0.005, reverse-capitals 0.074 / 0.000, copy-capitals 0.064 / 0.000, reverse-brackets 0.064 /
+0.011, copy-brackets 0.234 / 0.003, the digits 0.004 and 0.001 / 0.000. Every answer place reads the same under both. `Σ` with the stop:
+lowercase reversals 10.45 of 32 (the answers alone 10.54), copies 16.90 (16.98), reverse-capitals 31.98, copy-capitals 30.98.
+- **G35a MISSED by its letter, on the better side.** The reversals' stop fell under 0.15, but the copies' and capitals' stops fell too,
+  by 0.06 to 0.18, past the 0.02 band. Misread term: I read their residues as standing outside the spent source's reach. The same
+  hypotheses on the spent operand stood there, in fewer rows or at a smaller share.
+- **G35b HIT.**
+- **G35c** held on reversals (10.45), and copies stood past the band on the better side (16.90 against 14.30 ± 0.2).
+
+With the stop nearly free, every move set's `Σ` with the stop stands within 0.1 of its answers alone, and 27.4 of the 64 lowercase moves
+are expected whole on the lined frame.
+
+**The spent source's reach in FWE** (the lead). Where a close stands, every hypothesis reading the operand is dropped at that place, and
+a write that ran past the close would read the operand again. The law releases them for the rest of the act. Carrying the close's
+place along the act is a state of the same kind as the running switch's posterior. At 0.005 bits a row, a write passes the close in
+about one row in 300 (`1 − 2^(−0.005)`), so FWE goes as built and the carried place waits for a write that shows it.
+
+**G36**, fixed at 10:01Z for the arm FWE (FWK with the source's edges, the restricted close and the spent source) from FWK0, 1,800
+sections beside FWK, both read at their means on the lined panels with the writes first.
+- **G36a.** FWE writes at least 20 of the 64 lowercase moves whole, stop included, and FWK at most 3.
+- **G36b.** FWE's teacher-forced `Σ 2^(−c)` with the stop at least 24 of the 64 lowercase rows, its lowercase stops under 0.1 bits a
+  row, and the capitals' under 0.05.
+- **G36c.** FWE's held passage on strands within 0.01 nats a place of FWK's pair, its close-capitals, sums and differences within
+  G30c's bands of FWK, and its code panel within ±0.03 bits a row of FWK.
+
+Reason: the stop costs 0.005 bits a row at FWK0 and training only credits the close where it stands, so the writes follow M9 from the
+answers alone (27.4 expected at the start, less a draw's scatter of about 3.5). Outside acts and before every close nothing changes.
+
+**FWE founded** (the lead, relayed 10:04Z). FWE0 is FWK0 with `edged` (the acts' edges, the close, the tail law and the spent source, on
+the host and the card). The engine's read on the lined cross panel, bits a row with the stop, and `Σ 2^(−c)` of 32:
+
+| Rows | FWE0 | FWK0 |
+|---|---|---|
+| Lowercase reversals | 1.982 (11.27) | 25.731 (0.02) |
+| Lowercase copies | 1.317 (17.56) | 16.679 (0.15) |
+| Reverse-capitals | 0.001 (31.98) | 0.990 (22.92) |
+| Copy-capitals | 0.051 (31.04) | 1.238 (20.44) |
+| Close-capitals | 3.845 (11.56) | 3.818 (11.63) |
+
+At its start FWE expects 28.8 of the 64 lowercase moves whole with their stop, against the ruler's 27.4: her face reads the sharper
+shares through the fovea's map again. The close also mends the capitals' stops, about 9 and 11 more of 32 expected whole. FWK and FWE
+train 1,800 sections each on the card after FWRB, and both are read on the lined and plain panels by one reader.
+
+**G25 scored** (the lead, relayed 10:46Z; FWRB against FWR, 1,800 sections each, parity and gate 3 equal). Paired FWRB − FWR, bits a
+row (z): at +600, code −0.030, cross −1.26 (−8.8), cross without lowercase −0.18 (−4.9), long −2.0; at +1,200, code −0.045, cross −0.83
+(−9.6), −0.26 (−5.0), long −10.3 (−9.2); at +1,800, code −0.043 (−2.1), cross −0.58 (−8.0), −0.10 (−3.0), long −13.1 (−10.9). Whole
+rows at +1,800: lowercase reversals 3.77 (FWR 5.28), copies 7.41 (11.92), close-capitals 2.24 (2.09). The held passage as strands at
+`MEAN.1800`: FWRB's pair 1.4092 nats a place and her face alone 1.4091, FWA's 1.4077 and 1.4117, FWR's 1.4238 and 1.4636. `b_out` stood
+at −11.91 bits. Writes: lowercase 0 of 96 (FWR 1), cross 454 (454), code 223 of 256 (220), copy-reverse squares 43 (45), sums 43 (40).
+- **G25a HIT** (1.4092 against FWA's 1.412).
+- **G25b HIT** (1.4091 against 1.415).
+- **G25c** held on close-capitals (+0.16) and missed on the better side on lowercase reversals (−1.52) and the cross panel (−0.58).
+  Misread term: I took a switch shut outside acts to leave the acts as they were. Her face is one store over prose and acts. Under
+  FWR's open switch she learned in prose to cancel the fovea's wrong points, and she carried that discount into the acts, where the
+  fovea is right. Shut outside acts, the switch no longer teaches her to discount the fovea, and its points pass into the acts whole.
+- **G25d HIT** (−11.91 against −12).
+
+**The line takes FWRB** (decided 10:47Z). Every clause that missed missed on the better side, and the paired reads stand over their
+scatter at every length: the cross panel at z −8.0 to −9.6, the long rows at −9.2 to −10.9, and the code panel at −2.1. Prose stands at
+FWA's level with her face included. FWRB is the base the next arms start from, and FWK and FWE are read against it. Its lowercase writes
+still overrun (0 of 96), which is FWE's subject.
+
+**A fault in the arms' names** (the lead, relayed 11:41Z). FWK and FWE had been used as names on December 1 (17:55 and 16:05 UTC). FWK's
+first code reads refused to overwrite, so its first read was stale, and its training step cleared December 1's FWK, whose saved states,
+loudness read and long-copy writes are gone. FWE was caught before it ran and is now FWED; FWK's plain codes were read again as FWKH. An
+arm's name is checked against the directory before it is used. G36 is FWED's guess.
+
+**G30 scored so far** (the lead, relayed 11:41Z; FWK against FWRB at +1,800, re-read). Paired FWK − FWRB, bits a row (z): code +0.020
+(+1.3), cross −0.181 (−4.3), cross without lowercase +0.030 (+1.0), long −3.47 (−5.5); at +600 code +0.001, cross −0.240, long −2.09; at
++1,200 code +0.020, cross −0.158, long −3.67. Whole rows: lowercase reversals 2.66 (FWRB 3.77), copies 4.05 (7.41), close-capitals 1.92
+(2.24), sums 0.389 (0.390), differences 0.333 (0.311). `Σ 2^(−c)` of 32: reversals 7.10, copies 3.02. Writes: lowercase 0 of 96 whole,
+with 10 of 32 reversals and 7 of 32 copies written to their reference and then run on; reverse-capitals 31 of 32, cross 456, code 230 of
+256 (FWRB 223).
+- **G30a MISSED.** No lowercase row was written whole (all overran), and `Σ` reads 10.1 of 64 against at least 18.
+- **G30b MISSED.** Reversals 2.66, not under 2.5; copies 4.05, not under 3.0.
+- **G30c** so far: the code panel +0.020 stands at the band's edge, close-capitals fell 0.32 (past the 0.3 band on the better side), and
+  sums and differences held. The strands are pending.
+- **G30d HELD.** No lowercase row stopped, and reverse-capitals were whole in 31 of 32.
+
+Misread term (G30a, G30b): I took the founded start to stand under training. FWK0 read reversals at 1.15 bits a row and copies at 2.09.
+By +1,800 they read 2.66 and 4.05 while FWRB, its control, fell from 6.43 to 3.77. Training gave back about half of what the founding
+held. The founding fit took its information from held lowercase rows, which no section shows. The kinds' key, shared by every set
+through the head, then trained at the line's fixed rate on the seen sets alone, where her face writes the answer and the fovea is
+credited mostly at its wrong points. This is §7's "a weight learned where one route is always right", now on the kinds. The term that
+carries a founding is the one G4 and G22 state for a key: a store learns at its own uncertainty, so a founded key starts with the fit's
+information as its precision and moves by `G/(1 + I xᵀPx)`.
+
+**G37**, fixed at 11:43Z for a host swap read before any arm. State A is FWK's `MEAN.1800` with FWK0's fovea parts restored (the kinds,
+the centres' terms, the switch). State B is FWK0 with FWK's `MEAN.1800` fovea parts. Both are read on G30's frame.
+- **G37a.** A recovers at least 70% of the rise: lowercase reversals at most 1.60 bits a row and copies at most 2.70.
+- **G37b.** B loses at least 70% of it: reversals at least 2.20 and copies at least 3.50.
+- **G37c.** If A and B both stand between, the rise is shared between the fovea's parts and her face, and their shares are read from
+  A and B. If her face carries most of it, the misread is mine, and the term is G25's: her face, one store, discounting the fovea.
+
+**G37 scored** (the lead, relayed 11:48Z; the plain cross panel on the host). Bits a row, FWK0 / FWK `MEAN.1800` / A / B:
+
+| Rows | FWK0 | `MEAN.1800` | A | B |
+|---|---|---|---|---|
+| Lowercase reversals | 1.152 | 2.655 | 0.918 | 3.087 |
+| Lowercase copies | 2.090 | 4.045 | 2.316 | 3.705 |
+| Close-capitals | 3.249 | 1.915 | 1.939 | 3.254 |
+| Sums | 0.787 | 0.389 | 0.388 | 0.788 |
+| Cross panel | 3.061 | 3.008 | 2.840 | 3.224 |
+
+- **G37a HIT.** A takes back 116% of the reversals' rise and 88% of the copies'.
+- **G37b HIT.** B loses the rise.
+
+Every other kind follows her own material, and only the lowercase moves follow the fovea's parts. A is the best state read on the cross
+panel so far, 0.168 bits a row under both FWK0 and FWK's mean. Putting the fovea's parts into the mean one at a time: the prior does
+nothing; the kinds' weighing alone reads 2.639 and 3.301 (reversals and copies); the switch alone reads 0.930 and 2.957. So the switch's
+key carries the whole reversal loss and 1.09 of the copies' 1.96 bits, and the kinds' weighing 0.74 of the copies'. Over 1,800 sections
+the key turned 0.060 of its norm (cosine 0.998) and its biases moved 1.8%. That small turn, made at the base rate from acts on the seen
+sets alone, cost the held lowercase acts 1.7 bits a row.
+
+**G38 is the lead's** (fixed 11:48Z): FWKG is FWK0 with the switch's key at its own gain (G22's `gained`, `P₀` from the founding fit's
+expected information), 1,800 sections beside FWK. The switch's gain is built and runs first; the kinds' own gain, which carries the
+copies' other 0.74, follows.
+
+**A caution, fixed as G39** (11:49Z). `P₀` is the fit's expected information, `Σ_rows ln 2 · ρ(1 − ρ) x xᵀ`. A row where the fit opened
+the switch fully adds little to it, so a direction informed only by confident held rows can keep a large gain and still turn. What
+restrains the turn is the information along the direction FWK took. Let `Δ` be FWK's turn of the key and `I` the founding's information.
+Then `R = Δᵀ I Δ / (|Δ|² · tr I / D)`.
+- **G39a.** `R` is at least 1: FWK turned along a direction the fit informed at least as much as its mean direction, so G38(b) can hold.
+- **G39b.** If `R` reads under 0.3, the own gain will not hold the key there. The term is then the held rows' information kept at the
+  saturated rows' own curvature, and G38(b) misses.
+
+**G39 scored** (the lead, relayed 11:50Z; over the key's 224 slopes, `I` the inverse of FWA0's `P₀`, the fit's prior included).
+- **G39a HIT.** `R` reads 9.7 at FWK's `MEAN.1800`, 16.5 at `MEAN.600`, 14.8 at `MEAN.1200` and 7.6 at the end state.
+- FWK turned along the directions the founding informed most: 58% of the turn's power lies in the top tenth of `I`'s spectrum and 3.5%
+  in the lowest tenth.
+- The turn is 11.2 posterior standard deviations along its own direction, and the fit's rows would pay 62 bits for it in expectation
+  (59.6 on the slopes, 0.03 on the bias).
+- Read over the whole key, `R` is 0.02 only because the bias stands on `2^(−16)` and the slopes on `2^(−24)`. The bias entry then holds
+  the trace by its unit and not by its information, so a ratio over a key is read with its entries in one unit.
+
+So the key moved hardest where the held rows had pinned it: the directions in which questions differ most are the ones the seen sets'
+acts push along. The own gain divides a step by the information along it, so G38(b) can hold.
+
+**G30 scored whole** (the lead, relayed 11:54Z; FWK against FWRB, parity and gate 3 equal, median section 1,029 ms). Writes at +1,800:
+0 of 64 lowercase moves whole for both. Seventeen FWK rows reach their reference and run on with no stop (FWRB 4), e.g.
+`q g h v esreverse v h g q = q g`. Cross 456 of 672 (454), code 230 of 256 (223), copy-reverse squares 44 (43), sums 42 (43). Bits a row,
+FWK / FWRB: lowercase reversals 2.655 / 3.765, copies 4.045 / 7.408, close-capitals 1.915 / 2.243, sums 0.389 / 0.390, differences 0.333
+/ 0.311, cross 3.008 / 3.190, code 0.2864 / 0.2662, long copies 4.58 / 8.05. Strands: FWK's pair 1.4098 nats a place, FWRB's 1.4092.
+- **G30c** held on the strands, sums and differences. It missed the code panel by 0.0002 (+0.0202 against ±0.02), and close-capitals
+  fell past the band on the better side.
+- **A regression no clause named.** Width-one products went from 0.882 to 2.208 bits a row. It follows her material (G37's A reads
+  2.195), so FWK's training under the kinds cost her own face on those rows.
+- **G36's control** (FWK's `MEAN.1800` on the lined panels, no edges): lowercase reversals 25.92 and copies 15.08 (`Σ` 0.03 and 0.16 of
+  32), close-capitals 2.834, cross 5.379, code 0.2637. It wrote 438 of 672 cross rows, 222 of 256 code rows and no lowercase move.
+
+**The term: a move is one run carried from her act's first place** (fixed 11:55Z). The running switch charges each item by `log(m_s/p)`,
+where `m_s` mixes every run at that item. That is the likelihood of a regime in which each item is copied from somewhere. A move's regime
+is that one map carries the whole act. Its Bayes factor is the marginal over runs of the act's whole likelihood, `Σ_r w_r Π_j f_r(x_j)`,
+and never the product of the items' mixtures, `Π_j Σ_r w_r f_r(x_j)`, which lets each item choose a different run. The fovea's own
+evidence `E_r` already is a run's log likelihood along its run, cleared at a disagreement. So the switch reads
+`logit ρ_i = key + log₂ Σ_r w_r 2^(E_r(a, i))`, over the runs alive since her act's first place `a`, with `E_r(a, i)` the run's evidence
+over the act's items before `i`.
+- On a move one run carries every item, and both charges agree after the first.
+- On a value a computation builds from the expression's symbols (sorted, count, max, a width-one product's digits), no run lives past one
+  item, so the switch returns to its key.
+
+The restricted close and the spent source already read the runs alive since `a`. The switch, the close and the release then read one
+object: the run that carries the act.
+
+**G40**, fixed at 11:55Z for a host read on FWK's `MEAN.1800`, the switch charged by the runs alive since `a` and nothing else changed.
+- **G40a.** Every move kind's rows within 0.05 bits a row of FWK's, on the plain and the lined cross panels.
+- **G40b.** The code panel's sorted, count and max fall by at least 0.1 bits a row summed over the three kinds, and no other code kind
+  moves by more than 0.03.
+- **G40c.** On width-one product acts the current switch stands open (a mean `ρ` of at least 0.3 over their answer places), and the
+  alive-run charge brings it under half that. Their rows move by less than 0.3 bits a row in this read, because the rise sits in her
+  material. An arm with the alive-run switch would return them within 0.2 of FWRB's 0.882.
+
+**G40 scored** (the lead, relayed 12:04Z; the host's word `alive`, `FoveaRows::alive_charge`: the charge `log₂(Σ_alive 2^(e_r(i)) + 1) −
+log₂ Z_a`, the no-source unit counted as a run of ratio one, `Z_a` the fovea's total at her act's first place; the card refuses the word
+for now, and the build reads FWK's mean without it bit for bit). Every panel row now prints its switch's mean `ρ` over the answer
+places. **All three clauses MISSED, and (c) at its premise.**
+- **G40c.** Width-one products read 2.208 → 2.208 with `ρ` 0.005 → 0.003: the switch was already shut, where I assumed at least 0.3.
+  Their rise from FWRB's 0.882 is in her material alone (G37's A reads 2.195), and no charge of the switch reaches it.
+- **G40b.** Sorted 0.815 → 0.846 (`ρ` 0.044 → 0.018), count 0.571 → 0.571 (`ρ` 0.007), max 0.060 → 0.060 (`ρ` 0.061): already shut.
+  Slice 0.031 → 0.018 (`ρ` 0.361 → 0.579).
+- **G40a.** Plain: lowercase reversals 2.655 → 1.957 (`ρ` 0.507 → 0.653), copies 4.045 → 4.157, copy-capitals 0.064 → 0.131 (`ρ` 0.186 →
+  0.052), copy-digits `ρ` 0.744 → 0.538, cross 3.008 → 2.981. Lined, with no edges: reversals 25.92 → 29.13, copies 15.08 → 15.80,
+  copy-capitals 0.184 → 0.242, cross 5.379 → 5.568.
+
+Misread terms:
+- I took the switch to stand open on built values and fixed a guess on it without reading `ρ` there. That is the premise rule's case:
+  a premise is a presence at the consumer, read before the build.
+- I left the runs' weights `w_r` unstated. The build weighed them by the fovea's posterior at her act's first place, which carries the
+  template's agreement before the act. On the capitals' and digits' copies that posterior went to template runs, and it closed the
+  switch where the carrying run then lived. The derivation means `w_r` to be the prior at `a`, the kinds' log-weights alone, with
+  `E_r(a, i)` counted over the act's items. That is the lead's next term.
+
+**What stands.** The switch is shut on every built value, so G32's cost and the width-one products' rise sit in her material. The term
+for them is not the switch's charge. FWAL is not trained as specified, and `alive` stays off the line until G42 reads it as derived.
+
+**G41**, fixed at 12:05Z for a host swap read on FWK's `MEAN.1800`: where in her material the width-one products' rise sits. With the
+switch shut, the series passes her face alone. Her face also reads the fovea's shares through the map `K` at every place, and nothing
+gates that by `ρ`. The kinds and the centres' own code reweight the hypotheses at the product acts too.
+- **G41a.** With FWRB's `MEAN.1800` map `K` in FWK's mean, width-one products read within 0.3 of FWRB's 0.882.
+- **G41b.** With FWRB's own rows in FWK's mean and FWK's `K` kept, they stay within 0.3 of 2.208.
+- If G41a misses and G41b holds, the rise is in her own rows, trained where the joined face differs, and the read moves to those rows
+  by block.
+
+**G42**, fixed at 12:05Z for `alive` as derived (`w_r` the kinds' log-weights at `a`, the evidence over the act's items alone), on FWK's
+mean.
+- **G42a.** Plain lowercase reversals at most 2.0 bits a row.
+- **G42b.** Copy-capitals within 0.02 of 0.064, and copy-digits' `ρ` within 0.05 of 0.744.
+- **G42c.** Lowercase copies within 0.05 of 4.045, and the plain cross panel at most 2.98.
