@@ -1731,9 +1731,9 @@ pub fn set_terrain_count(args: &[String]) -> Result<()> {
     // (`PassTerrain::cross`, the cross world's records in place of the arithmetic world's).
     let words: Vec<&str> = args.get(5..).unwrap_or(&[]).iter().map(String::as_str).collect();
     let (drawn, cross, wide, shown, products, mixed, unmarked, code) = (words.contains(&"drawn"), words.contains(&"cross"), words.contains(&"wide"), words.contains(&"shown"), words.contains(&"products"), words.contains(&"mixed"), words.contains(&"unmarked"), words.contains(&"code"));
-    let (lengths, unfolded) = (words.contains(&"lengths"), words.contains(&"unfolded"));
-    if args.len() < 5 || words.iter().any(|w| !matches!(*w, "drawn" | "cross" | "wide" | "shown" | "products" | "mixed" | "unmarked" | "lengths" | "unfolded" | "code")) || words.len() != usize::from(drawn) + usize::from(cross) + usize::from(wide) + usize::from(shown) + usize::from(products) + usize::from(mixed) + usize::from(unmarked) + usize::from(lengths) + usize::from(unfolded) + usize::from(code) {
-        return Err("set-terrain-count STATE STATE_SHA RECORDS OUT [drawn] [cross [shown] [mixed [unmarked]] [lengths] [unfolded]] [wide] [products] [code]".into());
+    let (lengths, unfolded, worked) = (words.contains(&"lengths"), words.contains(&"unfolded"), words.contains(&"worked"));
+    if args.len() < 5 || words.iter().any(|w| !matches!(*w, "drawn" | "cross" | "wide" | "shown" | "products" | "mixed" | "unmarked" | "lengths" | "unfolded" | "worked" | "code")) || words.len() != usize::from(drawn) + usize::from(cross) + usize::from(wide) + usize::from(shown) + usize::from(products) + usize::from(mixed) + usize::from(unmarked) + usize::from(lengths) + usize::from(unfolded) + usize::from(worked) + usize::from(code) {
+        return Err("set-terrain-count STATE STATE_SHA RECORDS OUT [drawn] [cross [shown] [mixed [unmarked]] [lengths] [unfolded|worked]] [wide] [products] [code]".into());
     }
     let text = String::from_utf8(pinned_read(&args[1], &args[2], STATE_BUDGET)?)?;
     let out = Path::new(&args[4]);
@@ -1754,6 +1754,7 @@ pub fn set_terrain_count(args: &[String]) -> Result<()> {
     terrain.unmarked = unmarked;
     terrain.lengths = lengths;
     terrain.unfolded = unfolded;
+    terrain.worked = worked;
     if code && !terrain.code && terrain.kinds.is_some() {
         return Err("the code world on a terrain whose kinds hold their tensions already: found its kinds after the word (set-terrain-kinds)".into());
     }
@@ -1959,6 +1960,45 @@ pub fn write_unfold_panel(args: &[String]) -> Result<()> {
     write_new(out, text.as_bytes())?;
     write_new(lines_out, lines_text.as_bytes())?;
     println!("UNFOLD_PANEL rows={} lines={}", text.lines().count(), lines_text.lines().count());
+    Ok(())
+}
+
+/// [measurement; the lead, December 2, the formal thread's A1 and U3] `write-worked-panel OUT ASKS`: **the worked products' held panels**:
+/// `OUT`, a row a held product `worked:product-wW:hN<TAB>A * m = <TAB>CHAIN` (the worked chain after `= `, `athena::world::worked`, its
+/// line ends written `\n`), 8 rows a width of the first operand from one to seven, the same held products as `write-unfold-panel`'s
+/// first eight; and `ASKS`, a row a place where a chain of width two or more asks a plain record's answer (`athena::world::worked_asks`
+/// over the question and its chain): the text before it as the prompt and the answer to its line end as the reference, so a write of
+/// a few places reads her tables apart from every move (the formal thread's A1). A ruler's rows: no section writes one.
+pub fn write_worked_panel(args: &[String]) -> Result<()> {
+    use crate::world::{cross_record_held, worked, worked_asks};
+    if args.len() != 3 {
+        return Err("write-worked-panel OUT ASKS".into());
+    }
+    let (out, asks_out) = (Path::new(&args[1]), Path::new(&args[2]));
+    if out.exists() || asks_out.exists() {
+        return Err("an output that exists".into());
+    }
+    let (mut text, mut asks_text) = (String::new(), String::new());
+    let esc = |b: &[u8]| String::from_utf8_lossy(b).replace('\n', "\\n");
+    for width in 1..=7usize {
+        for n in 0..8u64 {
+            let why = if width == 4 { "width" } else { "key" };
+            let (e, _) = cross_record_held(2, Some(width), why, n);
+            let chain = worked(&e).ok_or("a product the worked world does not write")?;
+            let question = format!("{} = ", String::from_utf8_lossy(&e));
+            text.push_str(&format!("worked:product-w{width}:h{n}\t{question}\t{}\n", esc(&chain)));
+            if width >= 2 {
+                let mut whole = question.into_bytes();
+                whole.extend_from_slice(&chain);
+                for (k, r) in worked_asks(&whole).into_iter().enumerate() {
+                    asks_text.push_str(&format!("worked:product-w{width}:h{n}:a{k}\t{}\t{}\n", esc(&whole[..r.start]), esc(&whole[r])));
+                }
+            }
+        }
+    }
+    write_new(out, text.as_bytes())?;
+    write_new(asks_out, asks_text.as_bytes())?;
+    println!("WORKED_PANEL rows={} asks={}", text.lines().count(), asks_text.lines().count());
     Ok(())
 }
 
@@ -3155,6 +3195,11 @@ pub(crate) fn terrain_section(pass: &mut StorePass, codec: &Codec, seed: u64) ->
                 Some(chain) => chain,
                 None => answered,
             };
+            // [the formal thread's worked chain] a product's answer as its worked chain where the terrain is `worked`
+            let answered = match (t.worked && kind < arith && t.cross).then(|| crate::world::worked(&expression)).flatten() {
+                Some(chain) => chain,
+                None => answered,
+            };
             // [the lead, November 30] A plain sentence record is its expression, a space, its answer and a full stop
             // (`PassTerrain::plain`); every other record its expression, ` = `, its answer.
             let plain = t.plain && kind >= arith && kind < code_at;
@@ -3535,7 +3580,7 @@ pub fn set_terrain(args: &[String]) -> Result<()> {
         Some("strand") if before.strand => (false, true),
         Some(_) => return Err("the opening word is `suffix`, `strand` (on a pass read by two streams) or nothing".into()),
     };
-    let terrain = holonics_engine::field::PassTerrain { records: positive(&args[3])? as u64, met: 0, tension_world: 0, tension_passage: 0, suffix, strand, sentences: false, plain: false, worlds: None, drawn: false, kinds: None, answers: false, cross: false, wide: false, shown: false, products: false, mixed: false, unmarked: false, lengths: false, unfolded: false, code: false };
+    let terrain = holonics_engine::field::PassTerrain { records: positive(&args[3])? as u64, met: 0, tension_world: 0, tension_passage: 0, suffix, strand, sentences: false, plain: false, worlds: None, drawn: false, kinds: None, answers: false, cross: false, wide: false, shown: false, products: false, mixed: false, unmarked: false, lengths: false, unfolded: false, worked: false, code: false };
     let line = terrain.to_line();
     let mut next = learner.clone();
     next.pass = Some(StorePass { terrain: Some(terrain), ..before });

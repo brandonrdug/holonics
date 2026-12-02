@@ -1499,3 +1499,13 @@ code panel 228 / 230.
 (U1) MISSED: lines at width 4 HELD within 0.05 of the trained widths (0.167 against 0.161), at 6 and 7 MISSED (0.081, 0.042); width-4
 answers of the reference's length MISSED (7 of 32, ≥28 the clause); width 4 whole MISSED (0, ≥16).
 U1's held code (read-cavity at MEAN.1800, 200,933 places): 0.7092 against the control's 0.7087 nats a place (+0.0005), loudness 22.747 / 22.748 octaves.
+
+A1 (the formal thread's, receipts/2026-12-02_unfolding/GUESSES.md) read 2026-12-02 20:41 UTC by the lead. write-worked-panel: the worked
+chains of U1's held products, 8 a width at widths 1 to 7 (56 chains), and the 432 places where a chain of width two or more asks a plain
+record's answer (worked_asks), each with the chain given whole before it. Her writes there (write-next on the host, 12 threads, 3 places a
+row, 79 s) on G62_C's MEAN.1800, no training; agreeing, products / sums / chains whose every ask agrees: width 2 14/16 (0.875) / 15/16
+(0.938) / 6 of 8; width 3 16/24 (0.667) / 22/24 (0.917) / 1; width 4 17/32 (0.531) / 29/32 (0.906) / 2; width 5 28/40 (0.700) / 38/40
+(0.950) / 2; width 6 35/48 (0.729) / 42/48 (0.875) / 0; width 7 33/56 (0.589) / 41/56 (0.732) / 0. A product asked inside a chain is
+answered off her plain table (`8 * 5 = ` written `30` after `5 758 * 5 + 1`).
+(A1) MISSED: products under 0.93 at every width and sums under 0.95 at five of six, spread 0.34 and 0.22; chains whole in asks 2 of 8 at
+width 4 and none at 6 and 7.
