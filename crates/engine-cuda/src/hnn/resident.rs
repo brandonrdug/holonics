@@ -2752,7 +2752,7 @@ impl<'c> Resident<'c> {
                     }
                 }
                 drop(kt);
-                Some((m, fcls, fval, fnum, ftop, (fcls2, fval2, fnum2, preview), (pcls, ps, hp as u32), (pw, weights, wmir, ftot, tkind, weigh_up, kk as u32)))
+                Some((m, fcls, fval, fnum, ftop, (fcls2, fval2, fnum2, preview), (pcls, ps, hp as u32), (pw, weights, wmir, ftot, tkind, weigh_up, kk as u32, none)))
             }
             _ => None,
         };
@@ -2869,7 +2869,7 @@ impl<'c> Resident<'c> {
                 (Some(bins), Some((gate, gt))) => Some((bins.device_ptr(), gate.device_ptr(), gt.device_ptr(), heard_own.as_ref().map_or(0, |(m, _)| m.device_ptr()), heard_own.as_ref().map_or(0, |(_, t)| t.device_ptr()))),
                 _ => None,
             };
-            self.reverse(field, words, &ticks, (&clocks, base_clock), g, &fread, &fscale, &lift, &masses, &totals, &classes, &unresolved, &site_pos, &mix_off, &mix_class, &mix_share, &site_weight, &ported, sites, pairs, tower.as_deref_mut().zip(tb), early_clocks, loud.as_ref().map(|(b, l, v)| (&**b, &**l, &**v)), heard, woven.as_ref().map(|(r, gp, st)| (r.device_ptr(), gp.device_ptr(), st.as_slice())), chart_card.as_ref().map(|(chi, _, sb, pqm, cc, bb, jj)| (*chi, *pqm, *cc, *bb, *jj, sb.device_ptr())), fovea_card.as_ref().map(|(_, fc, fv, fnum, ft, (fc2, fv2, fn2, pv), (pc, ps, hp), (pw, wt, wm, tot, tk, wu, kk))| (fc.device_ptr(), fv.device_ptr(), fnum.device_ptr(), ft.device_ptr(), (fc2.device_ptr(), fv2.device_ptr(), fn2.device_ptr(), *pv), (pc.device_ptr(), ps.device_ptr(), *hp), (pw.device_ptr(), wt.device_ptr(), wm.device_ptr(), tot.device_ptr(), tk.device_ptr(), wu.device_ptr(), *kk))))?;
+            self.reverse(field, words, &ticks, (&clocks, base_clock), g, &fread, &fscale, &lift, &masses, &totals, &classes, &unresolved, &site_pos, &mix_off, &mix_class, &mix_share, &site_weight, &ported, sites, pairs, tower.as_deref_mut().zip(tb), early_clocks, loud.as_ref().map(|(b, l, v)| (&**b, &**l, &**v)), heard, woven.as_ref().map(|(r, gp, st)| (r.device_ptr(), gp.device_ptr(), st.as_slice())), chart_card.as_ref().map(|(chi, _, sb, pqm, cc, bb, jj)| (*chi, *pqm, *cc, *bb, *jj, sb.device_ptr())), fovea_card.as_ref().map(|(_, fc, fv, fnum, ft, (fc2, fv2, fn2, pv), (pc, ps, hp), (pw, wt, wm, tot, tk, wu, kk, nn))| (fc.device_ptr(), fv.device_ptr(), fnum.device_ptr(), ft.device_ptr(), (fc2.device_ptr(), fv2.device_ptr(), fn2.device_ptr(), *pv), (pc.device_ptr(), ps.device_ptr(), *hp), (pw.device_ptr(), wt.device_ptr(), wm.device_ptr(), tot.device_ptr(), tk.device_ptr(), wu.device_ptr(), *kk, nn.device_ptr()))))?;
             // [the lead, December 1] The facets' drive returned over every tick joins the chart's covector, its columns then its symbols' side.
             if let Some((_, _, dwd, dchid, _)) = facet_bufs.as_ref() {
                 let c = field.chart.as_ref().ok_or(TowerError::Refused("a facet's drive returned on a field with no chart"))?;

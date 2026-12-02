@@ -3362,6 +3362,22 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         write_new(path, out.to_text().as_bytes())?;
         return Ok(());
     }
+    // [the lead, December 2] `own`: on a state whose fovea's hypotheses are weighed, the fovea's own comparison (a word of the law, no entry)
+    if args.len() == 5 && args[4] == "own" {
+        let mut out = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+        let f = out.field.fovea.as_mut().ok_or("an own comparison on a field with no fovea")?;
+        if f.weigh.is_empty() {
+            return Err("an own comparison on a fovea whose hypotheses are not weighed".into());
+        }
+        f.own = true;
+        let path = Path::new(&args[3]);
+        if path.exists() {
+            return Err(format!("{} exists", path.display()).into());
+        }
+        println!("FOUND_FOVEA_OWN kinds={}", f.kinds());
+        write_new(path, out.to_text().as_bytes())?;
+        return Ok(());
+    }
     // [the lead, December 2] `weighed`: on a state whose fovea's mirror reads, its hypotheses weighed by her state, every kind's slope and
     // bias at zero; `weighed planted` sets them off zero for a parity
     if (args.len() == 5 || args.len() == 6) && args[4] == "weighed" {
@@ -3392,7 +3408,7 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         return Ok(());
     }
     if !(args.len() == 4 || (args.len() == 5 && (args[4] == "planted" || preview)) || (args.len() == 6 && preview && args[5] == "planted")) {
-        return Err("found-fovea STATE STATE_SHA OUT [planted | preview [planted] | mirror | prior H [planted] | weighed [planted]]".into());
+        return Err("found-fovea STATE STATE_SHA OUT [planted | preview [planted] | mirror | prior H [planted] | weighed [planted] | own]".into());
     }
     let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
     let out = Path::new(&args[3]);

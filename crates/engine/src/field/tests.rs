@@ -3267,6 +3267,67 @@ fn the_foveas_kinds_weighed_by_her_read_return_the_codes_difference() {
     assert!(read >= 6 && 4 * agree >= 3 * read, "the kinds' entries against the code's difference: {agree} of {read}");
 }
 
+/// [definition; the lead, December 2] **The fovea's own comparison**: its kinds' covector of its own code of the written symbol is that
+/// code's difference when a kind's bias, slope or centre moves, and the word round-trips.
+#[test]
+fn the_foveas_own_comparison_returns_its_own_codes_difference() {
+    let past = true;
+    let mut field = circled_shaped(1);
+    let d = field.declaration;
+    let classes: Vec<usize> = [1usize, 2, 3, 4, 0, 4, 3, 2, 1, 5, 1, 2, 3, 0, 1, 2].iter().map(|&c| c % d.alphabet).collect();
+    let acts = [(5usize, 10usize), (14usize, 16usize)];
+    let mut fovea = crate::field::fovea::FoveaRows::founded(d.alphabet, d.width);
+    fovea.mirror = true;
+    let mut fovea = fovea.with_prior(3).unwrap().with_weigh().unwrap();
+    fovea.own = true;
+    field.fovea = Some(fovea);
+    let mut own = field.with_heard_joined(0, 0, crate::field::heard::HeardJoin::Fovea).unwrap().0;
+    let text = own.to_text();
+    assert_eq!(Constitution::from_text(&text).unwrap().to_text(), text, "the word round-trips");
+    let f = own.fovea.as_mut().unwrap();
+    let (kk, dw) = (f.kinds(), f.width);
+    for (i, v) in f.weigh.iter_mut().enumerate() {
+        *v = if i < kk * dw { (((i * 7 + 3) % 9) as i32 - 4) << 17 } else if i == kk * dw { 1 << 15 } else { -(1 << 15) };
+    }
+    for (h, v) in f.prior.iter_mut().enumerate() {
+        *v = [1 << 16, -(1 << 15), 1 << 15][h];
+    }
+    let own_code = |f: &Constitution| -> i64 { f.strand_pass_acted(&classes, false, past, false, &[], &acts).unwrap().fovea_own_code.iter().skip(1).sum() };
+    let pass = own.strand_pass_acted(&classes, true, past, false, &[], &acts).unwrap();
+    let n = classes.len();
+    let reads: Vec<Vec<i32>> = (0..n).map(|t| { let (mut r, mut sc) = (Vec::new(), Vec::new()); crate::contact::lane_chart(&pass.last[(n + t) * dw..(n + t + 1) * dw], d.lanes, &mut r, &mut sc).unwrap(); r }).collect();
+    // the own covector summed over the places, each entry's: a bias's and a centre's on 2^-24, a slope's on 2^-40
+    let at = own.fovea_at().unwrap() + own.fovea.as_ref().unwrap().k.len();
+    let w0 = at + 3;
+    let predicted_of = |k: usize, j: Option<usize>| -> i128 { (1..n).map(|t| pass.fovea_own[t].get(k).copied().unwrap_or(0) * j.map_or(1, |j| i128::from(reads[t][j]))).sum() };
+    let (mut read, mut agree) = (0, 0);
+    let mut probes: Vec<(usize, usize, Option<usize>)> = (0..3).map(|h| (at + h, 2 + h, None)).chain((0..2).map(|k| (w0 + kk * dw + k, k, None))).collect();
+    for k in 0..kk {
+        probes.extend([(w0 + k * dw + 1, k, Some(1)), (w0 + k * dw + 4, k, Some(4))]);
+    }
+    for (e, k, j) in probes {
+        let g = predicted_of(k, j);
+        if g == 0 {
+            continue;
+        }
+        let nudged = |delta: i32| {
+            let mut c = own.clone();
+            let base = c.fovea_at().unwrap();
+            let fv = c.fovea.as_mut().unwrap();
+            let off = e - base;
+            if off < fv.k.len() + fv.prior.len() { fv.prior[off - fv.k.len()] += delta } else { fv.weigh[off - fv.k.len() - fv.prior.len()] += delta }
+            c
+        };
+        let delta = if j.is_some() { 1 << 16 } else { 1 << 12 };
+        let measured = own_code(&nudged(delta)) - own_code(&nudged(-delta));
+        let predicted = (g * 2 * i128::from(delta)) >> if j.is_some() { 40 + 24 - 20 } else { 24 + 16 - 20 };
+        read += 1;
+        agree += usize::from((measured as i128 - predicted).abs() <= predicted.abs() / 4 + 64 * n as i128);
+        eprintln!("FOVEA_OWN_PROBE e={e} k={k} measured={measured} predicted={predicted}");
+    }
+    assert!(read >= 6 && 4 * agree >= 3 * read, "the own comparison against its own code's difference: {agree} of {read}");
+}
+
 /// [definition; the lead, November 30] **A bank of circles at coprime periods**: its periods are primes spread by a circle's own band;
 /// each circle's gate closes in its period (the `P`-fold turn of its Cayley step lands within a grain's turn of one full turn) and holds
 /// two of its turns (`|γ|` at `1 − 1/(2P)` within a grain); founded, every face of the law and of a strand is the field's before it.

@@ -944,6 +944,10 @@ impl Constitution {
                             if let Some(k) = pass.fovea_top_kind.get(t).copied().flatten() {
                                 back[k] += release(b.gate * i128::from(hr.gate[dw + 1]), FACE_BITS);
                             }
+                            // [the lead, December 2] and the fovea's own comparison, where it compares its own face
+                            for (slot, &v) in back.iter_mut().zip(pass.fovea_own.get(t).map_or(&[][..], Vec::as_slice)) {
+                                *slot += v;
+                            }
                             let (w0, kk) = (fat + f.k.len() + f.prior.len(), f.kinds());
                             for (k, &v) in back.iter().enumerate() {
                                 if k >= 2 {

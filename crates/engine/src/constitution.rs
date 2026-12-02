@@ -549,8 +549,14 @@ impl Constitution {
             let words: Vec<&str> = head.split(' ').skip(3).collect();
             // [the lead, December 2] `mirror`, then `prior H` ([`crate::field::fovea::FoveaRows::prior`]), its line after the map's
             // [the lead, December 2] then `weighed` ([`crate::field::fovea::FoveaRows::weigh`]), its line after the prior's
+            // [the lead, December 2] and `own` after it ([`crate::field::fovea::FoveaRows::own`])
+            let own = words.last() == Some(&"own");
+            let words = if own { &words[..words.len() - 1] } else { &words[..] };
             let weighed = words.last() == Some(&"weighed");
-            let words = if weighed { &words[..words.len() - 1] } else { &words[..] };
+            if own && !weighed {
+                return refuse("a fovea's `own` not after `weighed`");
+            }
+            let words = if weighed { &words[..words.len() - 1] } else { words };
             let count = |h: &str| h.parse::<usize>().ok().filter(|&h| h > 0).ok_or(TowerError::Refused("a fovea's prior whose count is not a count of centres"));
             let (mirror, priors) = match words {
                 [] => (false, 0),
@@ -564,7 +570,7 @@ impl Constitution {
                 return refuse("a fovea's prior line that is not its declared count of centres");
             }
             let weigh = if weighed { read_numbers::<i32>(lines.next())? } else { Vec::new() };
-            field.fovea = Some(crate::field::fovea::FoveaRows::read(a, dw, k, mirror, prior, weigh)?);
+            field.fovea = Some(crate::field::fovea::FoveaRows::read(a, dw, k, mirror, prior, weigh, own)?);
         }
         Ok(field)
     }
