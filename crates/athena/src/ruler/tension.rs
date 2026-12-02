@@ -3406,7 +3406,8 @@ pub fn read_panel_code(args: &[String]) -> Result<()> {
 /// there, whether the joined face's top is the written class (a ruler's top, named one), and the reader's (the fovea's) own share of the
 /// written class; then ([the formal thread, 22:22 UTC]) who paid it, each kind's share of the written class in the reader's: the held lags,
 /// the mirrors, the runs begun at an edge, the keys, the centres, the close, the run from the head edge, the units' first places and their
-/// last (`held mirror run key centre close headedge begin end`, each a share of the whole read). A ruler reads the places by kind
+/// last, and ([the formal thread's F1]) the slips (`held mirror run key centre close headedge begin end slip`, each a share of the whole
+/// read). A ruler reads the places by kind
 /// (`tools/unfold_world.py`'s `worked_sources`). A reading: nothing is trained.
 #[allow(clippy::float_arithmetic, clippy::cast_precision_loss)]
 pub fn read_place_shares(args: &[String]) -> Result<()> {
@@ -3441,6 +3442,10 @@ pub fn read_place_shares(args: &[String]) -> Result<()> {
             let hers = field.strand_faces_of(&classes, past, second).map_err(|e| e.to_string())?;
             // the centres' indices (`h`, the kind's index less two): the centres, the close, the run from the head edge, then the units' edges
             let (centres, ub) = field.fovea.as_ref().map_or((0, 2), |f| (f.prior.len(), f.unit_base()));
+            // the kinds' places in each read's shares by class: the held lags, the mirrors, then where the units stand the runs begun at an
+            // edge, the keys and the slips, each where it stands
+            let (keyed, slipped) = field.fovea.as_ref().map_or((false, false), |f| (f.keyed, f.slipped));
+            let (key_at, slip_at) = (keyed.then_some(3), slipped.then_some(3 + usize::from(keyed)));
             let depth = holonics_engine::field::fovea::UNIT_DEPTH;
             let mut out = String::new();
             for t in from..classes.len() {
@@ -3449,19 +3454,20 @@ pub fn read_place_shares(args: &[String]) -> Result<()> {
                 let r = rho.get(t).copied().unwrap_or(0) as f64 / 65536.0;
                 // [the formal thread, 21:51 UTC] and the reader's own share of the written class (the fovea's shares there)
                 let fx = fov.get(t).and_then(|v| v.iter().find(|&&(c, _)| c == x)).map_or(0.0, |&(_, sh)| sh as f64 / 65536.0);
-                let by_kind = |k: usize| kinds.get(t).and_then(|v| v.get(k)).and_then(|v| v.iter().find(|&&(c, _)| c == x)).map_or(0.0, |&(_, sh)| sh as f64 / 65536.0);
+                let by_kind = |k: Option<usize>| k.and_then(|k| kinds.get(t).and_then(|v| v.get(k))).and_then(|v| v.iter().find(|&&(c, _)| c == x)).map_or(0.0, |&(_, sh)| sh as f64 / 65536.0);
                 // (an empty sum of floats is negative zero, so zero is added)
                 let by_h = |keep: &dyn Fn(usize) -> bool| priors.get(t).map_or(0.0, |v| v.iter().filter(|&&(h, c, _)| c == x && keep(h)).map(|&(_, _, sh)| sh as f64 / 65536.0).sum::<f64>() + 0.0);
                 let parts = [
-                    by_kind(0),
-                    by_kind(1),
-                    by_kind(2),
-                    by_kind(3),
+                    by_kind(Some(0)),
+                    by_kind(Some(1)),
+                    by_kind(Some(2)),
+                    by_kind(key_at),
                     by_h(&|h| h < centres),
                     by_h(&|h| h == centres),
                     by_h(&|h| h == centres + 1 && centres + 1 < ub - 2),
                     by_h(&|h| h >= ub - 2 && h < ub - 2 + depth),
                     by_h(&|h| h >= ub - 2 + depth),
+                    by_kind(slip_at),
                 ];
                 let parts: Vec<String> = parts.iter().map(|v| format!("{v:.6}")).collect();
                 out.push_str(&format!("PLACE\t{label}\t{}\t{x}\t{:.6}\t{:.6}\t{r:.4}\t{}\t{fx:.6}\t{}\n", t - from, share(&joined[t], x), share(&hers[t], x), u8::from(top), parts.join("\t")));
