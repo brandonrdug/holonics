@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Controls of tools/unfold_world.py: the class every step keeps, the head's bound, the quotient as the product's chain read upward,
+the surface's state lines (one length, held columns, each step one division of symbols on the line above) written downward for a
+product and upward for a quotient, the world's reading of a written chain with a planted fault, and a coarser chain as the same law
+at a higher radix. Run by gate 1."""
+import random
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import unfold_world as u  # noqa: E402
+
+
+def check(name, ok):
+    if not ok:
+        raise SystemExit(f"FAIL {name}")
+    print(f"ok {name}")
+
+
+def main():
+    rng = random.Random(0x756E666F6C64)
+    cases = [(0, 0), (0, 7), (7, 3), (8, 7), (9, 9), (8393, 3), (75473, 4), (99999, 9), (10000, 9), (12345678, 7)]
+    cases += [(rng.randrange(10 ** rng.randrange(1, 9)), rng.randrange(10)) for _ in range(400)]
+
+    # Every state of a product's chain names the product, the head's carry stays under the multiplier, and the chain ends spent.
+    kept = bound = spent = True
+    for a, m in cases:
+        states = u.product_states(a, m)
+        kept &= all(u.product_class(s, m) == a * m for s in states)
+        bound &= all(c < max(m, 1) for _, c, _ in states)
+        X, c, D = states[-1]
+        spent &= X == 0 and c == 0 and u.number(D) == a * m
+    check("a product's every state names the product", kept)
+    check("the head's carry stays under the multiplier", bound)
+    check("a product's chain ends with its operand spent and no carry", spent)
+
+    # The quotient's chain is the product's read upward: the same states, the carry as the remainder.
+    dual = True
+    for _ in range(400):
+        n, m = rng.randrange(1, 10 ** rng.randrange(1, 9)), rng.randrange(1, 10)
+        up = u.quotient_states(n, m)
+        down = u.product_states(n // m, m, carry=n % m)
+        dual &= up == down[::-1] and up[-1][:2] == (n // m, n % m)
+    check("a quotient's chain is the product's chain read upward, its carry the remainder", dual)
+
+    # Sums and differences: two strands under one head.
+    two = True
+    for _ in range(400):
+        x, y = rng.randrange(10 ** rng.randrange(1, 9)), rng.randrange(10 ** rng.randrange(1, 9))
+        two &= all(u.sum_class(s) == x + y for s in u.sum_states(x, y))
+        hi, lo = max(x, y), min(x, y)
+        states = u.sum_states(hi, lo, sign=-1)
+        two &= all(u.sum_class(s, sign=-1) == hi - lo for s in states) and states[-1][:3] == (0, 0, 0)
+    check("a sum's and a difference's every state names the value", two)
+
+    # A fold's unfolding is its scan: the count of a symbol, the class kept at every state.
+    items = list("gsss")
+    states = u.fold_states(lambda s, x: s + (x == "s"), 0, items)
+    check("a count's scan keeps the count", [s for s, _ in states] == [0, 0, 1, 2, 3]
+          and all(s + sum(x == "s" for x in rest) == 3 for s, rest in states))
+
+    # The surface: a line is a state, `X * m + c D`. A product's lines have one length and one line a place after the first; the
+    # operand and the settled digits stand at the columns they stood at one line back; the head's two results are the two results
+    # of one division by the radix of symbols on the line above; the last step is the plain answer.
+    surface = True
+    for a, m in cases:
+        lines, answer = u.product_chain(a, m)
+        question, rest = u.product_record(a, m)
+        surface &= (question + rest).split("\n")[1:] == lines + [answer] if lines else rest == answer
+        surface &= answer == str(a * m) and len({len(l) for l in lines}) <= 1 and len(lines) == len(str(a)) - 1
+        surface &= all(u.line_class(l) == a * m for l in lines)
+        for above, line in zip([f"{a} * {m} + 0 "] + lines, lines):
+            Xa, _, ca, Da, _ = u.read_line(above) if above in lines else (a, m, 0, (), 0)
+            X, _, c, D, j = u.read_line(line)
+            surface &= Xa // 10 == X and D[1:] == Da and Xa % 10 * m + ca == 10 * c + D[0]
+            surface &= line[:j] == above[:j] and (not Da or line[-len(Da):] == above[-len(Da):])
+            surface &= above[j] == str(Xa % 10) and (above not in lines or above[j + 8] == str(ca))
+            surface &= line[j:j + 10] == f" * {m} + {c} {D[0]}"
+    check("a product's lines hold one length, the operand's and the settled digits' columns, and the head's operands above", surface)
+    check("the reference's sketch", u.product_record(8393, 3) == ("8393 * 3 = ", "\n839 * 3 + 0 9\n83 * 3 + 2 79\n8 * 3 + 1 179\n25179"))
+    check("a single place is one step, the plain record", u.product_record(7, 3) == ("7 * 3 = ", "21") and u.quotient_record(7, 3) == ("7 / 3 = ", "2 r 1"))
+
+    # The quotient's surface: the same states upward. Its lines name the dividend, have one length, hold their columns, and each
+    # line's two results are the two results of one division by the multiplier of symbols on the line above; with the quotient's
+    # leading zeros dropped they are the lines of the product of the quotient with the remainder carried in, read upward.
+    upward = True
+    for _ in range(400):
+        n, m = rng.randrange(10 ** rng.randrange(1, 9)), rng.randrange(1, 10)
+        lines, answer = u.quotient_chain(n, m)
+        upward &= answer == f"{n // m} r {n % m}" and len({len(l) for l in lines}) <= 1 and len(lines) == len(str(n)) - 1
+        upward &= all(u.line_class(l) == n and u.read_line(l)[2] < m for l in lines)
+        down = u.product_states(n // m, m, carry=n % m)[::-1]
+        down = [(0, 0, tuple(u.digits(n)))] * (len(str(n)) + 1 - len(down)) + down
+        upward &= [u.read_line(l)[:1] + u.read_line(l)[2:4] for l in lines] == [(X, c, D) for X, c, D in down[1:-1]]
+        for k, (above, line) in enumerate(zip([None] + lines, lines), start=1):
+            Xa, _, ra, Da, _ = u.read_line(above) if above else (0, m, 0, tuple(u.digits(n)), 0)
+            X, _, r, D, j = u.read_line(line)
+            upward &= j == k and X == 10 * Xa + X % 10 and D == Da[1:] and 10 * ra + Da[0] == X % 10 * m + r
+            if above:
+                upward &= line[:k - 1] == above[:k - 1] and line[len(line) - len(D):] == above[len(above) - len(D):]
+                upward &= above[k + 6] == str(ra) and above[k + 8] == str(Da[0]) and above[k + 2] == str(m)
+    check("a quotient's lines are the product's states upward: one length, held columns, the head's operands above", upward)
+    check("the quotient's sketch", u.quotient_record(25179, 3) == ("25179 / 3 = ", "\n0 * 3 + 2 5179\n08 * 3 + 1 179\n083 * 3 + 2 79\n0839 * 3 + 0 9\n8393 r 0"))
+    with_zeros = [l.lstrip("0") or "0" for l in u.quotient_chain(25179, 3)[0]]
+    check("past its leading zeros a quotient's lines are its product's, read upward", with_zeros[1:] == u.product_chain(8393, 3)[0][::-1])
+
+    # The world's reading of a written chain, with a planted fault (a ruler's null is held to a planted law).
+    lines, answer = u.product_chain(8393, 3)
+    check("the finest chain is kept, fine and whole", u.lawful(8393, "*", 3, lines + [answer]) == (True, True, True))
+    check("a chain that skips lines is kept and whole, and not the finest", u.lawful(8393, "*", 3, [lines[0], lines[2], answer]) == (True, False, True))
+    check("the bare answer is kept and whole", u.lawful(8393, "*", 3, [answer]) == (True, False, True))
+    planted = [lines[0], lines[1].replace("2 79", "1 79"), lines[2], answer]
+    check("a planted carry one low is read: the chain is not kept", u.lawful(8393, "*", 3, planted) == (False, False, True))
+    check("a planted answer one digit long is read", u.lawful(8393, "*", 3, lines + ["243979"]) == (False, False, False))
+    qlines, qanswer = u.quotient_chain(25180, 3)
+    check("a quotient's chain is kept, fine and whole, and a planted remainder is read",
+          u.lawful(25180, "/", 3, qlines + [qanswer]) == (True, True, True)
+          and u.lawful(25180, "/", 3, [qlines[0], qlines[1].replace("1 180", "2 180")] + qlines[2:] + [qanswer]) == (False, False, True)
+          and u.lawful(25180, "/", 3, qlines + ["8393 r 0"]) == (False, False, False))
+
+    # A coarser chain is the same law at a higher radix: its states are every second state of the finer chain.
+    coarse = True
+    for a, m in cases:
+        fine, wide = u.product_states(a, m), u.product_states(a, m, b=100)
+        for k, (X, c, D) in enumerate(wide):
+            if 2 * k < len(fine):
+                Xf, cf, Df = fine[2 * k]
+                coarse &= (X, c, u.number(D, 100)) == (Xf, cf, u.number(Df))
+        coarse &= all(u.product_class(s, m, 100) == a * m for s in wide)
+    check("a chain two places a step is the same class at radix one hundred", coarse)
+
+    # The census counts the held columns: on the long sketch, the operand's and the settled digits' forty-two places.
+    lines, _ = u.product_chain(12345678, 7)
+    c = u.census(lines)
+    check("the census reads the held places", c["places"] == 102 and c["held"] >= 42 and c["held"] + c["slid"] + c["other"] == 102)
+    lines, _ = u.quotient_chain(86419746, 7)
+    c = u.census(lines)
+    check("the census reads a quotient's held places", c["held"] >= 42 and c["held"] + c["slid"] + c["other"] == c["places"])
+
+
+if __name__ == "__main__":
+    main()
