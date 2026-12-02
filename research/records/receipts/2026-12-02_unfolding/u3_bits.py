@@ -11,8 +11,8 @@ code is minus the binary logarithm of a share, floored at a millionth. Each plac
 names it (this script runs that file's reading of a chain, which stands beside it), and the fields are gathered into the parts a
 chain is made of: the form and the line feed; a record's answer (the meeting); a single digit carried; a carried run's first
 place, its second place and its inside; and the answer line. Prints, a PLACES file a block, her own face's code a place, a step
-and a chain with the joined write's beside it; each part's places, code a place, share of the chain's code, code a step and,
-where the rows hold it, the reader's mean share there; and, for the first and the last file, the fields. A rules panel's rows are
+and a chain with the joined write's beside it; each part's places, code a place, share of the chain's code and code a step in
+her own face, the joined write's code a place and a step, and, where the rows hold it, the reader's mean share there; and, for the first and the last file, the fields. A rules panel's rows are
 also told by radix: ten, the held radix seven, and the rest. To read nats, multiply by ln 2 = 0.693.
 """
 import collections
@@ -45,8 +45,8 @@ for path in sys.argv[2:]:
         f = line.rstrip("\n").split("\t")
         if f[0] == "PLACE":
             places[f[1]][int(f[2])] = (float(f[4]), float(f[5]), float(f[8]) if len(f) > 8 else None)
-    by, grp, tot, n, chains_n, steps_n = collections.defaultdict(lambda: [0, 0.0, 0.0]), collections.defaultdict(lambda: [0, 0.0, 0.0, 0]), [0.0, 0.0], 0, 0, 0
-    radix = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0.0, 0.0, 0]))
+    by, grp, tot, n, chains_n, steps_n = collections.defaultdict(lambda: [0, 0.0, 0.0]), collections.defaultdict(lambda: [0, 0.0, 0.0, 0, 0.0]), [0.0, 0.0], 0, 0, 0
+    radix = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0.0, 0.0, 0, 0.0]))
     for name, text in chains.items():
         if "\n" not in text:
             continue
@@ -58,17 +58,17 @@ for path in sys.argv[2:]:
                 cj, ch = -math.log2(max(joined, 1e-6)), -math.log2(max(her, 1e-6))
                 c = by[lab]; c[0] += 1; c[1] += cj; c[2] += ch
                 for g in [grp[GROUP(lab)]] + ([radix[radix_class(name)][GROUP(lab)]] if radix_class(name) else []):
-                    g[0] += 1; g[1] += ch
+                    g[0] += 1; g[1] += ch; g[4] += cj
                     if reader is not None:
                         g[2] += reader; g[3] += 1
                 tot[0] += cj; tot[1] += ch; n += 1
     print(f"== {path.split('/')[-1]}: {chains_n} chains, {steps_n} steps, {n} places; bits a place {tot[1]/n:.3f} (the joined write's: {tot[0]/n:.3f}); bits a step {tot[1]/steps_n:.2f}; bits a chain {tot[1]/chains_n:.1f}")
-    for g, (cnt, bits, rd, rn) in sorted(grp.items(), key=lambda kv: -kv[1][1]):
-        print(f"   {g:78s} places {cnt:5d}  bits a place {bits/cnt:6.3f}  share of the chain's bits {bits/tot[1]:5.3f}  bits a step {bits/steps_n:6.2f}" + (f"  the reader's share {rd/rn:5.3f}" if rn else ""))
+    for g, (cnt, bits, rd, rn, jbits) in sorted(grp.items(), key=lambda kv: -kv[1][1]):
+        print(f"   {g:78s} places {cnt:5d}  bits a place {bits/cnt:6.3f}  share of the chain's bits {bits/tot[1]:5.3f}  bits a step {bits/steps_n:6.2f}  joined: bits a place {jbits/cnt:6.3f}  bits a step {jbits/steps_n:6.2f}" + (f"  the reader's share {rd/rn:5.3f}" if rn else ""))
     for cls in sorted(radix):
         print(f"   -- {cls}")
-        for g, (cnt, bits, rd, rn) in sorted(radix[cls].items(), key=lambda kv: -kv[1][1]):
-            print(f"      {g:75s} places {cnt:5d}  bits a place {bits/cnt:6.3f}" + (f"  the reader's share {rd/rn:5.3f}" if rn else ""))
+        for g, (cnt, bits, rd, rn, jbits) in sorted(radix[cls].items(), key=lambda kv: -kv[1][1]):
+            print(f"      {g:75s} places {cnt:5d}  bits a place {bits/cnt:6.3f}  joined {jbits/cnt:6.3f}" + (f"  the reader's share {rd/rn:5.3f}" if rn else ""))
     if path == sys.argv[-1] or path == sys.argv[2]:
         for lab, (cnt, cj, ch) in sorted(by.items(), key=lambda kv: -kv[1][2]):
-            print(f"      {lab:66s} places {cnt:5d}  bits a place {ch/cnt:6.3f}  share {ch/tot[1]:5.3f}")
+            print(f"      {lab:66s} places {cnt:5d}  bits a place {ch/cnt:6.3f}  share {ch/tot[1]:5.3f}  joined: bits a place {cj/cnt:6.3f}")
