@@ -2065,3 +2065,17 @@ it is built; 1,800 sections each, keys at their own gain, read at their saved me
   3 rows, and the held code within 0.002 nats a place of the control's.
 - **G62d**, a premise at the arm's founding: its switch's covector over the first section under a tenth of FWKG0's in norm on each kind
   of act.
+
+**G61 scored** (the lead, relayed 16:47 UTC). Built: the boundary chart declares its opening unit beside the void (`Codec::opening`; for
+text its line end, class 1 on `CODEC_M`), the fovea carries it (`opening C`, set by `found-opening`), and a close at a question that opens
+the passage reads that class (`FoveaRows::lags_of` on the host, `field_fovea_weights` on the card). Parity on `FB2_fovhf_parity` with the
+opening EQUAL on three sections, the pairs reading 418,817,813 against 418,818,172 without it, so the new branch was exercised. Z6 is Z5
+with the opening and nothing else; its writes on the card (e5vx), shown to Brandon whole: plain cross 518 of 672 (Z5 470), of the 64
+plain lowercase moves 57 whole (copies 29 of 32, reversals 28; Z5 3 and 6); lined cross 513, lowercase moves 59; code 226 of 256; lined
+long copies 23 of 32.
+- **G61a HELD** (57 against at least 48).
+- **G61b HELD** (lined 513, code 226, plain 518 against at least 500).
+
+Of the seven plain lowercase misses, two leave the move before its first item for the code world's words (the switch's prior at a copy
+question that her face reads as code), one ends a line a separator late, and three reversals write one item past the operand's first
+(`reverse o p = ` gives `p o p`); the long copies wait on G62's world.

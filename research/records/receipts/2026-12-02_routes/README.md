@@ -73,6 +73,7 @@ Both checks are synthetic only. No state of the machine is read, and no card is 
   - G60a's first read (15:49 UTC; read at the item after the last written, where the line end stands at the separator; its withdrawal of G59b's term is reversed at 16:29).
   - G59a's read and the writer's bisect (16:04 UTC; the plain rows' answers run into her face's words past the spent edge; card and host part on long acts), and G61, fixed at 16:07 UTC.
   - G60a re-scored at the separator (16:29 UTC; G59b's term reinstated: her face's line end wins through the switch's floor where no news has moved it), the writer's bisect closed (no gap), and G62, the arm whose world draws moves at every length, fixed at 16:30 UTC.
+  - G61's read (16:47 UTC; with the close at a passage's opening reading the codec's opening unit, 57 of 64 plain lowercase moves whole, from 9).
 - `checks.py` holds the two routes under the line's rate, under a leak, with fresh sets and with the store's own gain. Run it with
   `python3 -I checks.py` (numpy).
 - `checks.out` is its output: 2.6 s wall time on one host thread of a cloud container.
@@ -115,4 +116,4 @@ faster than the leak (`η/ε = 4`).
   `ρ` to 0.0001 and codes her face alone (0.738 against 0.737), where the fovea's own code sets it to 1.0.
 
 **On the lead's state.** G3 was scored by the lead (two counts missed, one held), and so were G5 and G6 (in GUESSES with their
-misread terms), and so were G7 to G10. G11 was scored from F26; G18's four teacher-forced counts held, and its writes missed by M9's read. G13 is replaced by G22 for the arm beside FWR. G19 held three of four, and FWR is not taken. G4, G16, G22, G38 and G45 (on FWKG), G47b, G61 and G62 await its reads and arms.
+misread terms), and so were G7 to G10. G11 was scored from F26; G18's four teacher-forced counts held, and its writes missed by M9's read. G13 is replaced by G22 for the arm beside FWR. G19 held three of four, and FWR is not taken. G4, G16, G22, G38 and G45 (on FWKG), G47b and G62 await its reads and arms.
