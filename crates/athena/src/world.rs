@@ -170,7 +170,7 @@ pub fn cross_hold(kind: usize, set: Option<usize>, width: Option<u32>, expressio
 
 /// One record of the cross world drawn from the stream `z`, with its set (a move's), its first operand's width (a product's) and why it
 /// is held ([`cross_hold`], the pair written where `shown`); `fix` sets a move's set or a product's width (one to five) where given.
-fn cross_draw(kind: usize, fix: Option<usize>, shown: bool, z: &mut u64) -> (Vec<u8>, Vec<u8>, Option<usize>, Option<u32>, Option<&'static str>) {
+fn cross_draw(kind: usize, fix: Option<usize>, shown: bool, lengths: bool, z: &mut u64) -> (Vec<u8>, Vec<u8>, Option<usize>, Option<u32>, Option<&'static str>) {
     let mut draw = |n: u64| {
         *z = mix(*z);
         *z % n
@@ -195,7 +195,7 @@ fn cross_draw(kind: usize, fix: Option<usize>, shown: bool, z: &mut u64) -> (Vec
         name => {
             let set = fix.unwrap_or_else(|| draw(SETS.len() as u64) as usize);
             let symbols = SYMBOLS[set];
-            let len = 2 + draw(6);
+            let len = move_length(lengths, &mut draw);
             let items: Vec<String> = (0..len).map(|_| (symbols[draw(symbols.len() as u64) as usize] as char).to_string()).collect();
             (format!("{name} {}", items.join(" ")), Some(set), None)
         }
@@ -213,7 +213,7 @@ fn cross_draw(kind: usize, fix: Option<usize>, shown: bool, z: &mut u64) -> (Vec
 /// the terrain is declared `cross` ([`holonics_engine::field::PassTerrain::cross`]), a section's arithmetic regions draw it in place of
 /// [`record`]. One count of items for every move (`agent-inferred`), so no count tells the move either.
 pub fn cross_record(kind: usize, key: u64) -> (Vec<u8>, Vec<u8>) {
-    cross_record_in(kind, key, false)
+    cross_record_in(kind, key, false, false)
 }
 
 /// [definition; the lead, November 30, the run-time thread's read of 13:49 UTC] **The cross world with its held pair shown**: as
@@ -225,7 +225,7 @@ pub fn cross_record(kind: usize, key: u64) -> (Vec<u8>, Vec<u8>) {
 /// located word. Shown on the capitals too, the reversal's lock holds a letter's key, and the held lowercase letters read whether a move
 /// shown on two sets of many symbols clears its address on a third.
 pub fn cross_record_shown(kind: usize, key: u64) -> (Vec<u8>, Vec<u8>) {
-    cross_record_in(kind, key, true)
+    cross_record_in(kind, key, true, false)
 }
 
 /// [definition; the lead, November 30, the run-time thread's form of 17:08 UTC] **The cross world with mixed lines**: as
@@ -237,7 +237,7 @@ pub fn cross_record_shown(kind: usize, key: u64) -> (Vec<u8>, Vec<u8>) {
 /// the shown world they tie at the answers and the split shuts (the run-time thread's read of DHE, 16:51 UTC); a mark she has not fitted
 /// under a move, on a line whose set she cannot place, is where the head beats her, a quarter of the mixed moves' items.
 pub fn cross_record_mixed(kind: usize, key: u64, shown: bool) -> (Vec<u8>, Vec<u8>) {
-    cross_record_mixed_of(kind, key, shown, true)
+    cross_record_mixed_of(kind, key, shown, true, false)
 }
 
 /// [definition; the lead, November 30, the run-time thread's ask of 17:33 UTC] **The cross world with mixed lines of the shown symbols
@@ -245,10 +245,55 @@ pub fn cross_record_mixed(kind: usize, key: u64, shown: bool) -> (Vec<u8>, Vec<u
 /// in the same order, a mark's draw left out). Where the terrain is declared `cross … mixed unmarked` a section's arithmetic regions draw it.
 /// Why: the mixed lines carried the moves to the never-shown letters with no second face (MX0); this parts the mixing from the marks.
 pub fn cross_record_mixed_unmarked(kind: usize, key: u64, shown: bool) -> (Vec<u8>, Vec<u8>) {
-    cross_record_mixed_of(kind, key, shown, false)
+    cross_record_mixed_of(kind, key, shown, false, false)
 }
 
-fn cross_record_mixed_of(kind: usize, key: u64, shown: bool, marks: bool) -> (Vec<u8>, Vec<u8>) {
+/// [definition; the lead, December 2, the formal thread's G62 of 16:30 UTC] **The cross world's moves at every length**: as the cross world
+/// it extends ([`cross_record`], with its pair shown where `shown`, and its mixed lines where `mixed`, their marks where `marks`), each
+/// move's operand holding `L` items drawn with weight `1/L` over one to [`LONGEST_MOVE`] ([`move_length`]) in place of two to seven; the
+/// share of moves among the kinds and every other kind as they stand, the lowercase letters held under every move. Where the terrain is
+/// declared `cross … lengths` ([`holonics_engine::field::PassTerrain::lengths`]) a section's arithmetic regions draw it. Why: a world whose
+/// copies end by their seventh item teaches a move's length as its draw's count, never as its operand's end, and its moves carry no news
+/// for the switch on moves she holds (GUESS_F1, the read at the separator).
+pub fn cross_record_lengths(kind: usize, key: u64, shown: bool, mixed: bool, marks: bool) -> (Vec<u8>, Vec<u8>) {
+    if mixed {
+        cross_record_mixed_of(kind, key, shown, marks, true)
+    } else {
+        cross_record_in(kind, key, shown, true)
+    }
+}
+
+/// [definition; the formal thread's G62] The longest move's operand the world draws at every length: forty-eight items, the term's own.
+pub const LONGEST_MOVE: u64 = 48;
+
+/// [definition; the lead, December 2, the formal thread's G62] **A move's operand length**: two to seven items, uniform, where the world
+/// draws its moves as it stood; with `lengths`, `L` over one to [`LONGEST_MOVE`] with weight `1/L` (each length's weight `M/L` over the
+/// lengths' common multiple `M`, so the law holds its rationals whole), drawn from one 128-bit uniform of two of the stream's words.
+pub fn move_length(lengths: bool, draw: &mut dyn FnMut(u64) -> u64) -> u64 {
+    if !lengths {
+        return 2 + draw(6);
+    }
+    let gcd = |mut a: u128, mut b: u128| {
+        while b != 0 {
+            (a, b) = (b, a % b);
+        }
+        a
+    };
+    let m = (1..=u128::from(LONGEST_MOVE)).fold(1u128, |m, l| m / gcd(m, l) * l);
+    let total: u128 = (1..=u128::from(LONGEST_MOVE)).map(|l| m / l).sum();
+    let (hi, lo) = (u128::from(draw(u64::MAX)), u128::from(draw(u64::MAX)));
+    let mut u = ((hi << 64) | lo) % total;
+    for l in 1..=LONGEST_MOVE {
+        let w = m / u128::from(l);
+        if u < w {
+            return l;
+        }
+        u -= w;
+    }
+    LONGEST_MOVE
+}
+
+fn cross_record_mixed_of(kind: usize, key: u64, shown: bool, marks: bool, lengths: bool) -> (Vec<u8>, Vec<u8>) {
     let name = KINDS[kind % KINDS.len()];
     let mut z = mix(key ^ (kind as u64).wrapping_mul(0xA24B_AED4_963E_E407) ^ CROSS_KEY ^ 0x6d_6978_6564);
     if matches!(name, "copy" | "reverse") && mix(z) % 2 == 0 {
@@ -258,7 +303,7 @@ fn cross_record_mixed_of(kind: usize, key: u64, shown: bool, marks: bool) -> (Ve
                 z = mix(z);
                 z % n
             };
-            let len = 2 + draw(6);
+            let len = move_length(lengths, &mut draw);
             let items: Vec<u8> = (0..len).map(|_| if marks && draw(2) == 0 { PUNCT[draw(PUNCT.len() as u64) as usize] } else { wide[draw(wide.len() as u64) as usize] }).collect();
             let expression = format!("{name} {}", items.iter().map(|&b| (b as char).to_string()).collect::<Vec<_>>().join(" ")).into_bytes();
             if mixed_items(&expression.split(|&b| b == b' ').skip(1).map(|w| std::str::from_utf8(w).unwrap_or("")).collect::<Vec<_>>()).is_some() && !held(&expression) {
@@ -267,13 +312,13 @@ fn cross_record_mixed_of(kind: usize, key: u64, shown: bool, marks: bool) -> (Ve
             }
         }
     }
-    cross_record_in(kind, key, shown)
+    cross_record_in(kind, key, shown, lengths)
 }
 
-fn cross_record_in(kind: usize, key: u64, shown: bool) -> (Vec<u8>, Vec<u8>) {
+fn cross_record_in(kind: usize, key: u64, shown: bool, lengths: bool) -> (Vec<u8>, Vec<u8>) {
     let mut z = mix(key ^ (kind as u64).wrapping_mul(0xA24B_AED4_963E_E407) ^ CROSS_KEY);
     loop {
-        let (e, a, _, _, hold) = cross_draw(kind, None, shown, &mut z);
+        let (e, a, _, _, hold) = cross_draw(kind, None, shown, lengths, &mut z);
         if hold.is_none() {
             return (e, a);
         }
@@ -304,7 +349,7 @@ pub fn product_record(kind: usize, key: u64) -> (Vec<u8>, Vec<u8>) {
 pub fn cross_record_held(kind: usize, fix: Option<usize>, why: &str, key: u64) -> (Vec<u8>, Vec<u8>) {
     let mut z = mix(key ^ (kind as u64).wrapping_mul(0xA24B_AED4_963E_E407) ^ CROSS_KEY ^ 0x6865_6c64);
     loop {
-        let (e, a, _, _, hold) = cross_draw(kind, fix, false, &mut z);
+        let (e, a, _, _, hold) = cross_draw(kind, fix, false, false, &mut z);
         if hold == Some(why) {
             return (e, a);
         }
@@ -596,7 +641,7 @@ mod tests {
                         assert!(words[1..].iter().all(|w| set_of(w.as_bytes()[0]) != Some(1)), "{}", String::from_utf8_lossy(&e));
                     }
                 } else {
-                    assert_eq!((e.clone(), a.clone()), cross_record_in(kind, key, true), "no other kind is drawn otherwise");
+                    assert_eq!((e.clone(), a.clone()), cross_record_in(kind, key, true, false), "no other kind is drawn otherwise");
                 }
             }
         }
@@ -607,6 +652,30 @@ mod tests {
                 assert!(answer(&e) == Some(a) && !e.iter().any(|b| PUNCT.contains(b)), "{}", String::from_utf8_lossy(&e));
             }
         }
+        // [the formal thread's G62] moves at every length: one to forty-eight items with weight 1/L, every one answered, the lowercase
+        // letters held, every other kind drawn as it stood
+        let mut by_len = [0usize; 49];
+        let mut moves = 0usize;
+        for kind in 0..KINDS.len() {
+            for key in 0..6000u64 {
+                let (e, a) = cross_record_lengths(kind, key, true, true, true);
+                assert!(!held(&e) && answer(&e) == Some(a.clone()), "{}", String::from_utf8_lossy(&e));
+                let words: Vec<&str> = std::str::from_utf8(&e).unwrap().split(' ').collect();
+                if kind >= 3 {
+                    assert!(words[1..].iter().all(|w| set_of(w.as_bytes()[0]) != Some(1)), "{}", String::from_utf8_lossy(&e));
+                    if mixed_items(&words[1..]).is_none() {
+                        by_len[words.len() - 1] += 1;
+                        moves += 1;
+                    }
+                } else {
+                    assert_eq!((e.clone(), a.clone()), cross_record_in(kind, key, true, false), "no other kind is drawn otherwise");
+                }
+            }
+        }
+        // of one set's moves, a share of 1/H₄₈ ≈ 0.224 at one item and H₇/H₄₈ ≈ 0.580 at seven or fewer, and some past forty
+        let (one, seven, past) = (by_len[1], by_len[1..=7].iter().sum::<usize>(), by_len[41..=48].iter().sum::<usize>());
+        assert!((one * 1000 / moves).abs_diff(224) <= 20 && (seven * 1000 / moves).abs_diff(580) <= 25 && past > 0, "{one} {seven} {past} of {moves}");
+        assert_eq!(by_len[0], 0);
         assert_eq!(answer(b"reverse ! A 7"), Some(b"7 A !".to_vec()));
         assert_eq!(answer(b"close ! A"), None, "a mixed close has no pairing");
         for (kind, fix, why) in [(2, Some(4), "width"), (2, Some(2), "key"), (4, Some(1), "set"), (5, Some(2), "pair"), (3, Some(0), "key")] {
