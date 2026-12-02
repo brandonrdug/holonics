@@ -894,3 +894,22 @@ the `q̄` fit, which will not run.
 - **G30b.** Lowercase reversals under 2.5 bits a row, copies under 3.0.
 - **G30c.** The held passage on strands within 0.02 nats a place of FWRB's pair, the code panel within ±0.02, close-capitals within
   0.3, and sums and differences within 0.1.
+
+**FWK built and founded** (the lead, relayed 09:18Z).
+- **The declared words** are `weighed asked question head own-centres`. The kinds' `q̄` slopes read the question's head, which ends at
+  `FoveaRows::head_end` over her face's codes before the fovea. Their read slopes are held at zero, and the switch keeps `q̄` whole.
+- **The fovea's own comparison** reaches the kinds under the switched series: on the host through `switch_returned`, and on the card
+  through a new `field_switch_own`.
+- **G29 read again on the engine's own head.** Copies 2.13 bits a row, reversals 1.63, `Σ` over the 64 lowercase rows 24.37,
+  close-capitals 4.130, sums 1.145, differences 0.401, and the centres' share at a capital copy's item 1 0.037. Every clause holds again.
+- **The engine's `read-fovea` on FWK0.** Lowercase reversals' items 1 to 3 read 0.390 bits a place, against the ruler's 0.562. Copies
+  read 0.640, against 0.651.
+
+**The 0.17 traced to the read, not to a grain** (09:20Z). `read-fovea` prints the fovea's mass on the reference as a mean over the answer
+places (`crates/athena/src/ruler/tension.rs`). Two things differ from the ruler's figure:
+- it reads the fovea's own shares `f`, not the series or the running face;
+- `−log₂` of a mean mass stands under the mean code by Jensen's gap, which is largest where the mass varies across places. On reversals
+  item 1 is near 1 and items 2 and 3 vary, while on copies the mass is more even.
+
+**The check, fixed at 09:20Z.** Read with the same face and the same mean, the ruler's dump and the engine agree within 0.01 bits a
+place.
