@@ -144,6 +144,36 @@ state, whichever of (b) restores her. (c) low: it is the count of places behind 
 in any region is bent. (d) high: an open question, a record whose answer never came, is what her stores carry into every later
 record.
 
+Score (the lead's read, 21:02 UTC, 840 rows on the host in 142 s; `a2_parts.py`): **(a) held, (b) held, (c) missed, (d) held.**
+The steps alone: 46 of 48 at the second step, 28 of 40 at the third, 49 of 80 later. Without the question 33 of 48 at the second
+step, without the first state 34 of 48. With the question answered on its line 96 of 168, the chain's level. Under two plain
+product records of her own world's kind and the one step: 98 of 168, 0.58, where the one step alone reads 0.92. (c)'s miss names
+its term: it is how much stands behind her record in its region and no form of line. Pooled over the three reads by the lines
+behind the ask (`depth.py`): none 168 of 168, one 497 of 504, two 528 of 552, three 201 of 216, four 67 of 96, five 158 of 264,
+six and more 0.55 to 0.70; by the places behind its line: under 40 at least 0.94, 40 to 49 0.81, 50 to 59 0.68, 60 and more
+0.50 to 0.68. The question is one line among them and the chain's form needs no change.
+
+## A4: her own world's region, the ask set deep (fixed 2026-12-02T21:04Z from `date -u`, before any read; no training)
+
+The same state and the same 168 product asks, each under 2, 4, 6, 8 and 12 plain product records of her world's kind (operands
+of 1, 2, 3 and 5 places, drawn from the row's name; `a4_panel.py`), nothing of a chain behind them.
+
+- Under 2 records at least 0.95; under 4 at least 0.85; under 6 between 0.70 and 0.90; under 8 and under 12 in 0.70 or less.
+  Her world draws a region's count of records up to 7, a third of its regions holding one, so a record has four lines or more
+  behind it in a sixth of her records and eight in none.
+
+What a miss would name. Whole at 8 and 12: depth alone does not bend her, and the bend needs a line of another kind among those
+behind (the chain's sum or state), so it is the chain's and the worked arm's to lay. Bent already at 4: the count of records
+her world draws does not reach her face at all, and a record's depth is read from the places behind it.
+
+Score (the lead's read, 21:06 UTC, 840 rows on the host in 112 s; `a2_parts.py`): **missed.** Under 2, 4, 6, 8 and 12 plain
+product records she agrees in 165, 166, 164, 163 and 164 of 168: whole at every depth, and at 12 deeper than any region her
+world drew. The first two bounds held and the last two missed, and the miss names the term it was said to: depth alone does not
+bend her. With A3's row of two plain records before the one step (98 of 168) it leaves two things that bend her only together:
+lines of another kind near her record, and a region already laid behind them. Pooled over the four reads (`leading.py`): of 287
+two-digit products that differ, the last digit agrees in 174, and in 141 of those her leading digit is the reference's less one
+or plus one.
+
 ## U3: the worked arm (fixed 2026-12-02T20:20Z from `date -u`, before any build of the lead's)
 
 Products written as worked chains, beside the first arm's control from the same state, one change. A short lap: a panel of 8

@@ -9,7 +9,8 @@ their file as its argument.
 - `GUESSES.md`: U1, fixed at 18:25 UTC before any build and scored on the lead's read (held at width 4, missed at 6 and 7; b and
   c missed); E1 (19:20 UTC, scored: a miss); U2 and the guess on the carry's route (19:25 UTC); A1, the assisted read, and U3, the
   worked arm (20:20 UTC, before any read or build of the lead's; A1 scored on the lead's read of 20:42 UTC: a miss in all three
-  parts); A2, which line behind a record bends her answer (20:51 UTC, before its read).
+  parts); A2, which line behind a record bends her answer (20:51 UTC), A3, the chain's opening (20:59 UTC) and A4, her own world's
+  region with the ask set deep (21:04 UTC), each fixed before its read and scored on the lead's host read minutes later.
 - `misses.py`, `misses.out`: her writes on Z6 that differ from the reference, by panel and kind, classed by how they differ (one
   digit by one, one digit by more, several digits, another length; for code, the difference of the two numbers).
   `python3 misses.py Z6_writes.md`.
@@ -52,6 +53,14 @@ card by the lead's line) is not in the tree; each script takes it as its argumen
   whose every answer agrees (the record §11.8). The counts were printed on the PC from the lead's file.
 - `a2_panel.py`: writes A2's panel from the lead's panel of asks: each ask past a chain's first step with a part of what stands
   behind it. The panel and her writes on it are not in the tree.
+- `a2_parts.py`, `a2_parts.out`, `a3_parts.out`, `a4_parts.out`: her answers on A2's, A3's and A4's panels by the part that stands
+  behind the ask, by width and by step. `a3_panel.py` and `a4_panel.py` write those panels from the lead's panel of asks (the
+  chain's opening changed; plain product records of her world's kind alone).
+- `places_asks.py`, `places_control.out`: the lead's place read (`read-place-shares`) on the control's mean at the records'
+  answers: the share of the written symbol in the joined face and in her own, by kind of record, step and place of the answer.
+- `depth.py`, `depth.out`: the product asks of A1 to A3 pooled by the lines and the places behind the ask.
+- `leading.py`, `leading.out`: the two-digit products that differ, over the four reads: the last digit, and her leading digit
+  less the reference's.
 
 Verification of the worked chain's change (December 2, 20:35 UTC, the same container): `cargo test -p athena --lib worked`
 passed, `python3 tools/test_unfold_world.py` passed, and `bash tools/lean_check.sh HolonicsResearch.Mathematics.Unfolding` built

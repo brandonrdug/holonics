@@ -2,7 +2,7 @@
 
 December 2, 2026, 18:55 UTC; §2's last two readings, §3, the strands' surface of §6, §9.1, §9.2 and the guess U2 were written at 19:25 UTC
 after the tree's records of November 19 to December 1 on the carry circle, the latch, the tick and the dwell were read at their
-owners; §11 was written at 20:30 UTC (§11.7 at 20:40 UTC, §11.8 at 20:52 UTC) after the lead's read of the first arm and Brandon's lens of 20:15 UTC on what a copy is.
+owners; §11 was written at 20:30 UTC (§11.7 at 20:40 UTC, §11.8 at 20:52 UTC and, after three more reads, at 21:07 UTC) after the lead's read of the first arm and Brandon's lens of 20:15 UTC on what a copy is.
 This is the formal thread's derivation of Brandon's lens of 18:12 UTC that day. It follows
 [the record of November 29 on the carry as a held bit](2026-11-29_AGREEMENT_IS_THE_CARRY_ONE_RESET_ON_A_HELD_BIT_HER_LEADING_PLACE_IS_A_SMEARED_PHASE_AND_A_STEPS_BUDGET_IS_ITS_CHAINS.md),
 [the record of November 8 on a number as a class](2026-11-08_A_NUMBER_IS_A_CLASS_ON_A_GRAPH_OF_PLACES_AND_EVERY_METHOD_IS_A_BRACKETING_A_CHART_OR_AN_END.md)
@@ -573,7 +573,7 @@ operands: the assisted read (A1) gives her the moves and takes her tables, and t
 the two halves of §11.3 read apart, each answered within its line. A state line is read by `worked_class`: it names the question's
 value or it does not.
 
-### 11.8 The assisted read: a line's edge is no boundary to her face
+### 11.8 The assisted reads: half of her table moves freely, and its leading digit is read in the region's frame
 
 The lead read A1 at 20:42 UTC: the control's mean at section 1,800, no training, 56 worked chains (8 a width, widths 1 to 7; the asks stand at widths 2 to 7)
 given whole, she writing only what follows each record's ` = ` (432 asks, on the host, 79 s). The guess missed in all three parts.
@@ -592,33 +592,50 @@ held `8 * 7` and one `9 * 2`. From the second step on her products stand at one 
 step to the seventh. The carry in the state above does not part them (38 of 59 with carry 0, 59 of 109 with a carry). Where a
 two-digit product differs and she wrote two digits, the units agree in 24 of 40 and the tens in 5 of 40: it is the first place she
 writes that is bent. Her sums that differ are off by one in 17 of 29, and several are their own first operand written again
-(`24 + 1 = ` written `24`), which is what a move of the line above would write. All three asks on the world's two held pairs
+(`24 + 1 = ` written `24`). All three asks on the world's two held pairs
 differ.
 
-**What the miss names.** §11.2 said a table stands at the place it was learned, and took that place to be the record's own line.
-The first step holds that reading and the later steps correct it. Behind the first place of her answer the two contexts are one
-form through eighteen places (the record, the line feed, the state's ` * m + c` and the consumed digit), apart from the carry's
-digit, which does not part the read. They differ from the nineteenth place on: at the first step the rest of the operand and the
-question, at a later step the settled digits and the records of the step before. So her face at a record's first place reads
-nineteen places or more behind it, through the line's edge and through the state, and what stands there in a chain is nothing her
-world's regions wrote: a region of hers holds records of one kind, so a product's line has only products behind it. The level has
-no slope, so what bends her answer stands within a step.
+**What the miss names, and three reads that bound it.** §11.2 said a table stands at the place it was learned, and took that
+place to be the record's own line. The first step holds that reading and the later steps ask what else her face reads there.
+Three more reads of the same state, each a minute or two on the host, asked each later product again with what stands behind it
+changed; a guess stood before each (`GUESSES.md`, A2 to A4: five parts held, four missed).
 
-This is the hypothesis of `meeting_is_one_table` read on her: the theorem gives one table at every place where the meeting reads
-a finite set of places (`hlocal`), and her face's set at a record is wider than the record. In the words of the lens of §11.3, a
-state moved to another place is read in that place's frame, and whether it reacts there as it did at home is whether something
-bounds what it meets. The tree's object for that bound is the relatively complete region, a boundary whose interior is coupled
-to the exterior and not determined by it, and its level is the closed unit kept as a part (atlas
-`tower.reader-holds-nested-located-cycles`, `tower.level-hands-down-its-slow-store`): a line that has closed is met through its
-face, as one unit, and its digits no longer stand under later places at their lags. The worked arm (U3) lays the other route,
-the world writing every record under a step until her face has met those places.
+| what stands behind a later step's product record | agree of 168 |
+|---|---|
+| nothing: the record alone on its line (A2) | 168 |
+| one line of the step before: its product record, its sum record, the state | 167, 166, 164 |
+| the one step whole: product, sum, state (A2) | 155 |
+| the whole chain (A1) | 97 |
+| the chain with the question's answer written on its line (A3) | 96 |
+| the chain without its question, without its first state (A3) | 101, 100 |
+| two plain product records of her world's kind, then the one step (A3) | 98 |
+| plain product records of her world's kind alone: 2, 4, 6, 8, 12 of them (A4) | 165, 166, 164, 163, 164 |
 
-**A2, the read that says which line.** Each ask past the first step is asked again with a part of what stands behind it
-(`a2_panel.py`: alone on its line, under the step before's product record, under its sum record, under the state, under each
-pair and under the one step whole; 2,016 short rows on the same state). The guess, fixed at 20:51 UTC before the read: the sum's
-line is the one that bends a product, since no region of hers holds a sum behind a product, and one step behind reads as the
-whole chain does. It decides the form of the sums' and the quotients' chains, whose steps would otherwise be written in the same
-alternation.
+No line of the step behind bends her, and the sum's line, which the guess named, least of all. The question is no special
+line: answered or taken away, the level stays. Depth alone does not bend her either: under twelve records of her own world's
+kind, deeper than any region her world drew, she is whole. What bends her is two things together: lines of another kind near
+her record (the chain's sum and state) and a region already laid behind them, of any kind, her own world's records included.
+Either alone leaves her at 0.92 or better; together she stands at 0.58 to 0.70. Pooled by what stands behind (`depth.py`), her
+product agrees in 0.93 or more with up to three lines behind it and in 0.55 to 0.70 with four or more, on every panel but the
+plain regions of A4.
+
+The lead's place read on the same state (`places_asks.py`) says whose face it is: at a later step the reference's first digit
+holds 0.677 of the joined face and 0.691 of her own, against 0.964 of both at the first step, and its last digit 0.963 and
+0.967. So it is her own face that is bent and no move of the reader's. And the bend has one shape (`leading.py`, the four reads
+pooled): of 287 two-digit products that differ, the last digit agrees in 174, and in 141 of those her leading digit is the
+reference's less one or plus one, about as often each. This is the leading place of
+[the record of November 29](2026-11-29_AGREEMENT_IS_THE_CARRY_ONE_RESET_ON_A_HELD_BIT_HER_LEADING_PLACE_IS_A_SMEARED_PHASE_AND_A_STEPS_BUDGET_IS_ITS_CHAINS.md),
+a phase that smears: the table's last digit is a meeting of two symbols and holds wherever it is moved, and its leading digit is
+read against something the region holds, which a region of one kind keeps in register at any depth and a chain's lines put out
+by one (a reading: which store of hers holds it is not located, and the worked arm's place reads are where it will show).
+
+So the term corrected in §11.2 and §11.3 is this. A record moved into a chain meets the same two symbols it met at home, and
+half of its answer does not care where it stands; the other half is read in the frame of the region around it, and that frame
+is her world's, a region of one kind of line. That is the lens of §11.3 measured on her: a state moved to another place is read
+in that place's frame. The meeting's last digit satisfies the hypothesis of `meeting_is_one_table` (it reads its own line and
+nothing else) and its leading digit does not. The chain's form needs no change, and the worked arm (U3) lays the frame: its
+regions are chains, so her leading place meets a chain's lines behind it in every section, and its panels are read by step and
+with the plain deep panel of A4 beside them, since a face that learns the chain's frame must keep her own world's.
 
 ## 12. Lean
 
