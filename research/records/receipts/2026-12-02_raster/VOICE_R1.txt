@@ -1,0 +1,34 @@
+# python3 -I voice.py RUN_DIR w_wave800_R1C w_wave800_R1A (run 2026-12-02T21:26Z on the PC's VM, host, one thread)
+# the lead's run raster: the sound panel at 800 samples a voice (3,200 refused at place 885 on both: a realization limit on long writes), R1C = control, R1A = the store grown by raster, each at its lap's mean
+wave:0  prompt 1000 samples, real continuation 3200
+  prompt (real)          frames   3  voiced 0.00  aperiodicity 0.40  f0   nan Hz  flatness 0.059  cpp  14.9 dB
+  real continuation      frames  17  voiced 0.12  aperiodicity 0.64  f0   168 Hz  flatness 0.298  cpp  15.4 dB
+  w_wave800_R1C: 800 samples of sound (50 ms)
+    her write            frames   2  voiced 0.00  aperiodicity 0.69  f0   nan Hz  flatness 0.123  cpp  16.6 dB  envelope off  5.8 dB (prompt colour held: 6.2)  loudness off 3.1 dB
+  w_wave800_R1A: 705 samples of sound (44 ms)
+    her write            frames   1  voiced 0.00  aperiodicity 0.68  f0   nan Hz  flatness 0.227  cpp  15.1 dB  envelope off  6.4 dB (prompt colour held: 6.9)  loudness off 1.3 dB
+
+wave:32  prompt 1000 samples, real continuation 3200
+  prompt (real)          frames   3  voiced 1.00  aperiodicity 0.03  f0    97 Hz  flatness 0.017  cpp  16.5 dB
+  real continuation      frames  17  voiced 0.71  aperiodicity 0.09  f0    88 Hz  flatness 0.021  cpp  16.1 dB
+  w_wave800_R1C: 800 samples of sound (50 ms)
+    her write            frames   2  voiced 0.00  aperiodicity 0.53  f0   nan Hz  flatness 0.039  cpp  14.7 dB  envelope off  2.7 dB (prompt colour held: 3.0)  loudness off 3.5 dB
+  w_wave800_R1A: 800 samples of sound (50 ms)
+    her write            frames   2  voiced 0.00  aperiodicity 0.50  f0   nan Hz  flatness 0.058  cpp  15.1 dB  envelope off  3.4 dB (prompt colour held: 3.0)  loudness off 3.3 dB
+
+wave:64  prompt 1000 samples, real continuation 3200
+  prompt (real)          frames   3  voiced 0.00  aperiodicity 0.75  f0   nan Hz  flatness 0.414  cpp  14.4 dB
+  real continuation      frames  17  voiced 0.35  aperiodicity 0.68  f0    96 Hz  flatness 0.137  cpp  16.5 dB
+  w_wave800_R1C: 718 samples of sound (45 ms)
+    her write            frames   1  voiced 0.00  aperiodicity 0.69  f0   nan Hz  flatness 0.376  cpp  13.4 dB  envelope off  7.7 dB (prompt colour held: 8.8)  loudness off 4.7 dB
+  w_wave800_R1A: 268 samples of sound (17 ms)
+    her write            too short for one frame
+
+wave:96  prompt 1000 samples, real continuation 3200
+  prompt (real)          frames   3  voiced 0.00  aperiodicity 0.57  f0   nan Hz  flatness 0.167  cpp  14.7 dB
+  real continuation      frames  17  voiced 0.65  aperiodicity 0.08  f0   229 Hz  flatness 0.068  cpp  23.1 dB
+  w_wave800_R1C: 800 samples of sound (50 ms)
+    her write            frames   2  voiced 0.00  aperiodicity 0.71  f0   nan Hz  flatness 0.296  cpp  16.5 dB  envelope off  6.7 dB (prompt colour held: 4.3)  loudness off 3.3 dB
+  w_wave800_R1A: 800 samples of sound (50 ms)
+    her write            frames   2  voiced 0.00  aperiodicity 1.13  f0   nan Hz  flatness 0.446  cpp  14.9 dB  envelope off  6.8 dB (prompt colour held: 4.3)  loudness off 5.4 dB
+
