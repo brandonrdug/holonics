@@ -1185,3 +1185,35 @@ at −11.91 bits. Writes: lowercase 0 of 96 (FWR 1), cross 454 (454), code 223 o
 scatter at every length: the cross panel at z −8.0 to −9.6, the long rows at −9.2 to −10.9, and the code panel at −2.1. Prose stands at
 FWA's level with her face included. FWRB is the base the next arms start from, and FWK and FWE are read against it. Its lowercase writes
 still overrun (0 of 96), which is FWE's subject.
+
+**A fault in the arms' names** (the lead, relayed 11:41Z). FWK and FWE had been used as names on December 1 (17:55 and 16:05 UTC). FWK's
+first code reads refused to overwrite, so its first read was stale, and its training step cleared December 1's FWK, whose saved states,
+loudness read and long-copy writes are gone. FWE was caught before it ran and is now FWED; FWK's plain codes were read again as FWKH. An
+arm's name is checked against the directory before it is used. G36 is FWED's guess.
+
+**G30 scored so far** (the lead, relayed 11:41Z; FWK against FWRB at +1,800, re-read). Paired FWK − FWRB, bits a row (z): code +0.020
+(+1.3), cross −0.181 (−4.3), cross without lowercase +0.030 (+1.0), long −3.47 (−5.5); at +600 code +0.001, cross −0.240, long −2.09; at
++1,200 code +0.020, cross −0.158, long −3.67. Whole rows: lowercase reversals 2.66 (FWRB 3.77), copies 4.05 (7.41), close-capitals 1.92
+(2.24), sums 0.389 (0.390), differences 0.333 (0.311). `Σ 2^(−c)` of 32: reversals 7.10, copies 3.02. Writes: lowercase 0 of 96 whole,
+with 10 of 32 reversals and 7 of 32 copies written to their reference and then run on; reverse-capitals 31 of 32, cross 456, code 230 of
+256 (FWRB 223).
+- **G30a MISSED.** No lowercase row was written whole (all overran), and `Σ` reads 10.1 of 64 against at least 18.
+- **G30b MISSED.** Reversals 2.66, not under 2.5; copies 4.05, not under 3.0.
+- **G30c** so far: the code panel +0.020 stands at the band's edge, close-capitals fell 0.32 (past the 0.3 band on the better side), and
+  sums and differences held. The strands are pending.
+- **G30d HELD.** No lowercase row stopped, and reverse-capitals were whole in 31 of 32.
+
+Misread term (G30a, G30b): I took the founded start to stand under training. FWK0 read reversals at 1.15 bits a row and copies at 2.09.
+By +1,800 they read 2.66 and 4.05 while FWRB, its control, fell from 6.43 to 3.77. Training gave back about half of what the founding
+held. The founding fit took its information from held lowercase rows, which no section shows. The kinds' key, shared by every set
+through the head, then trained at the line's fixed rate on the seen sets alone, where her face writes the answer and the fovea is
+credited mostly at its wrong points. This is §7's "a weight learned where one route is always right", now on the kinds. The term that
+carries a founding is the one G4 and G22 state for a key: a store learns at its own uncertainty, so a founded key starts with the fit's
+information as its precision and moves by `G/(1 + I xᵀPx)`.
+
+**G37**, fixed at 11:43Z for a host swap read before any arm. State A is FWK's `MEAN.1800` with FWK0's fovea parts restored (the kinds,
+the centres' terms, the switch). State B is FWK0 with FWK's `MEAN.1800` fovea parts. Both are read on G30's frame.
+- **G37a.** A recovers at least 70% of the rise: lowercase reversals at most 1.60 bits a row and copies at most 2.70.
+- **G37b.** B loses at least 70% of it: reversals at least 2.20 and copies at least 3.50.
+- **G37c.** If A and B both stand between, the rise is shared between the fovea's parts and her face, and their shares are read from
+  A and B. If her face carries most of it, the misread is mine, and the term is G25's: her face, one store, discounting the fovea.
