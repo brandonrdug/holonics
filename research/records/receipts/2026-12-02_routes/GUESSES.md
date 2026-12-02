@@ -1570,3 +1570,38 @@ mirror's letter, and the switch does not overrule her.
 - **G50a.** The lined reversals' extra code stands in the items, spread so that no single item index holds over half of it.
 - **G50b.** At those items her own face (the strand pass with no act) puts at least twice the mass on the earlier answer's letter at
   the same index as on the plain row, and the switch's mean `ρ` over the answers differs between lined and plain by under 0.05.
+
+**G50 scored** (the lead, 13:31 UTC; a new host ruler, `read-item-faces`, reading each row plain and lined at its answer's items: the
+joined code of the written letter, the switch's `ρ`, and her own face's share, the strand pass with no act; item 1 is the act's first
+place). The lowercase reversals' extra lined cost is 1.910 bits a row, all in the items' letters.
+
+| Item | Code, plain → lined | Share of the extra | `ρ`, plain / lined |
+|---|---|---|---|
+| 1 | 0.646 → 2.188 | 0.808 | 0.096 / 0.098 |
+| 2 | 0.225 → 0.544 | 0.167 | 0.559 / 0.526 |
+| 3 | 0.066 → 0.118 | 0.024 | 0.906 / 0.919 |
+| 4 on | nothing | | |
+
+Her own share of the earlier record's answer letter at the same item, lined over plain: 1.98 at item 1, 2.72 at item 2, 2.23 at item
+3; her share of the written letter at item 1 falls from 0.129 to 0.100. The kinds' log-weights read from the question's head fall after
+an earlier record (row h0's centres 5.99, 9.53, 19.8, 11.0 and 3.5 bits plain against 4.04, 4.66, 8.2, 5.43 and 2.4 lined; read with
+`read-kind-parts`' lags, not the engine's in-span set). The copies go the other way: lined, 0.97 bits a row under plain, the first item
+1.894 → 0.731, her share of the written letter 0.085 → 0.371.
+- **G50a MISSED**: item 1 holds 0.81 of the extra.
+- **G50b MISSED** by letter at item 1 (1.98 against 2) and HELD at items 2 and 3; `ρ` differs by under 0.05 at every item.
+
+Misread term: I took her face's pull toward the earlier letter for the cause. At item 1 the switch stands near 0.1 under both, so the
+joint there rests on how strongly the kinds point, and their log-weights fall by 2 to 11 bits after an earlier record; her pull is real
+and second.
+
+The term (derived, 13:32 UTC). The keys read her reads of the head, and her reads carry everything before the question. A template is
+what recurs across acts, and the theory's object for a unit's identity is its strand face, the head's own words turned back by the
+rings' phases counted from `q` (atlas `tower.level-unit-is-the-epochs-strand-face`): the difference of the phase-carried moments over
+`[q, s₀)` brought to `q`'s frame. It depends on the head's symbols alone, so it is the same for every act of the template whatever came
+before. The kinds' key and the switch's key read it, refit on FWK0's fit rows; the head's edge comes from the tail law, the edge store
+or the change points, in that order. Her own face's copying in context is left as it is.
+
+**G51**, fixed at 13:32Z, with the keys reading the head's strand face, refit and read on Z's material.
+- **G51a.** Row h0's centres' log-weights differ by under 1 bit between plain and lined; on the lowercase reversals, lined item 1
+  falls under 1.0 bit (from 2.188) and lined reversals cost under 1.6 bits a row.
+- **G51b.** Plain reversals and copies stay within 0.05 bits a row of Z's 0.944 and 2.108.
