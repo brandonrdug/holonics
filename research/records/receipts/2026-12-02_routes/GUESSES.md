@@ -1217,3 +1217,35 @@ the centres' terms, the switch). State B is FWK0 with FWK's `MEAN.1800` fovea pa
 - **G37b.** B loses at least 70% of it: reversals at least 2.20 and copies at least 3.50.
 - **G37c.** If A and B both stand between, the rise is shared between the fovea's parts and her face, and their shares are read from
   A and B. If her face carries most of it, the misread is mine, and the term is G25's: her face, one store, discounting the fovea.
+
+**G37 scored** (the lead, relayed 11:48Z; the plain cross panel on the host). Bits a row, FWK0 / FWK `MEAN.1800` / A / B:
+
+| Rows | FWK0 | `MEAN.1800` | A | B |
+|---|---|---|---|---|
+| Lowercase reversals | 1.152 | 2.655 | 0.918 | 3.087 |
+| Lowercase copies | 2.090 | 4.045 | 2.316 | 3.705 |
+| Close-capitals | 3.249 | 1.915 | 1.939 | 3.254 |
+| Sums | 0.787 | 0.389 | 0.388 | 0.788 |
+| Cross panel | 3.061 | 3.008 | 2.840 | 3.224 |
+
+- **G37a HIT.** A takes back 116% of the reversals' rise and 88% of the copies'.
+- **G37b HIT.** B loses the rise.
+
+Every other kind follows her own material, and only the lowercase moves follow the fovea's parts. A is the best state read on the cross
+panel so far, 0.168 bits a row under both FWK0 and FWK's mean. Putting the fovea's parts into the mean one at a time: the prior does
+nothing; the kinds' weighing alone reads 2.639 and 3.301 (reversals and copies); the switch alone reads 0.930 and 2.957. So the switch's
+key carries the whole reversal loss and 1.09 of the copies' 1.96 bits, and the kinds' weighing 0.74 of the copies'. Over 1,800 sections
+the key turned 0.060 of its norm (cosine 0.998) and its biases moved 1.8%. That small turn, made at the base rate from acts on the seen
+sets alone, cost the held lowercase acts 1.7 bits a row.
+
+**G38 is the lead's** (fixed 11:48Z): FWKG is FWK0 with the switch's key at its own gain (G22's `gained`, `P₀` from the founding fit's
+expected information), 1,800 sections beside FWK. The switch's gain is built and runs first; the kinds' own gain, which carries the
+copies' other 0.74, follows.
+
+**A caution, fixed as G39** (11:49Z). `P₀` is the fit's expected information, `Σ_rows ln 2 · ρ(1 − ρ) x xᵀ`. A row where the fit opened
+the switch fully adds little to it, so a direction informed only by confident held rows can keep a large gain and still turn. What
+restrains the turn is the information along the direction FWK took. Let `Δ` be FWK's turn of the key and `I` the founding's information.
+Then `R = Δᵀ I Δ / (|Δ|² · tr I / D)`.
+- **G39a.** `R` is at least 1: FWK turned along a direction the fit informed at least as much as its mean direction, so G38(b) can hold.
+- **G39b.** If `R` reads under 0.3, the own gain will not hold the key there. The term is then the held rows' information kept at the
+  saturated rows' own curvature, and G38(b) misses.
