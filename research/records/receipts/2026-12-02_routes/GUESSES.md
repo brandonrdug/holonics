@@ -1295,3 +1295,40 @@ object: the run that carries the act.
 - **G40c.** On width-one product acts the current switch stands open (a mean `ρ` of at least 0.3 over their answer places), and the
   alive-run charge brings it under half that. Their rows move by less than 0.3 bits a row in this read, because the rise sits in her
   material. An arm with the alive-run switch would return them within 0.2 of FWRB's 0.882.
+
+**G40 scored** (the lead, relayed 12:04Z; the host's word `alive`, `FoveaRows::alive_charge`: the charge `log₂(Σ_alive 2^(e_r(i)) + 1) −
+log₂ Z_a`, the no-source unit counted as a run of ratio one, `Z_a` the fovea's total at her act's first place; the card refuses the word
+for now, and the build reads FWK's mean without it bit for bit). Every panel row now prints its switch's mean `ρ` over the answer
+places. **All three clauses MISSED, and (c) at its premise.**
+- **G40c.** Width-one products read 2.208 → 2.208 with `ρ` 0.005 → 0.003: the switch was already shut, where I assumed at least 0.3.
+  Their rise from FWRB's 0.882 is in her material alone (G37's A reads 2.195), and no charge of the switch reaches it.
+- **G40b.** Sorted 0.815 → 0.846 (`ρ` 0.044 → 0.018), count 0.571 → 0.571 (`ρ` 0.007), max 0.060 → 0.060 (`ρ` 0.061): already shut.
+  Slice 0.031 → 0.018 (`ρ` 0.361 → 0.579).
+- **G40a.** Plain: lowercase reversals 2.655 → 1.957 (`ρ` 0.507 → 0.653), copies 4.045 → 4.157, copy-capitals 0.064 → 0.131 (`ρ` 0.186 →
+  0.052), copy-digits `ρ` 0.744 → 0.538, cross 3.008 → 2.981. Lined, with no edges: reversals 25.92 → 29.13, copies 15.08 → 15.80,
+  copy-capitals 0.184 → 0.242, cross 5.379 → 5.568.
+
+Misread terms:
+- I took the switch to stand open on built values and fixed a guess on it without reading `ρ` there. That is the premise rule's case:
+  a premise is a presence at the consumer, read before the build.
+- I left the runs' weights `w_r` unstated. The build weighed them by the fovea's posterior at her act's first place, which carries the
+  template's agreement before the act. On the capitals' and digits' copies that posterior went to template runs, and it closed the
+  switch where the carrying run then lived. The derivation means `w_r` to be the prior at `a`, the kinds' log-weights alone, with
+  `E_r(a, i)` counted over the act's items. That is the lead's next term.
+
+**What stands.** The switch is shut on every built value, so G32's cost and the width-one products' rise sit in her material. The term
+for them is not the switch's charge. FWAL is not trained as specified, and `alive` stays off the line until G42 reads it as derived.
+
+**G41**, fixed at 12:05Z for a host swap read on FWK's `MEAN.1800`: where in her material the width-one products' rise sits. With the
+switch shut, the series passes her face alone. Her face also reads the fovea's shares through the map `K` at every place, and nothing
+gates that by `ρ`. The kinds and the centres' own code reweight the hypotheses at the product acts too.
+- **G41a.** With FWRB's `MEAN.1800` map `K` in FWK's mean, width-one products read within 0.3 of FWRB's 0.882.
+- **G41b.** With FWRB's own rows in FWK's mean and FWK's `K` kept, they stay within 0.3 of 2.208.
+- If G41a misses and G41b holds, the rise is in her own rows, trained where the joined face differs, and the read moves to those rows
+  by block.
+
+**G42**, fixed at 12:05Z for `alive` as derived (`w_r` the kinds' log-weights at `a`, the evidence over the act's items alone), on FWK's
+mean.
+- **G42a.** Plain lowercase reversals at most 2.0 bits a row.
+- **G42b.** Copy-capitals within 0.02 of 0.064, and copy-digits' `ρ` within 0.05 of 0.744.
+- **G42c.** Lowercase copies within 0.05 of 4.045, and the plain cross panel at most 2.98.
