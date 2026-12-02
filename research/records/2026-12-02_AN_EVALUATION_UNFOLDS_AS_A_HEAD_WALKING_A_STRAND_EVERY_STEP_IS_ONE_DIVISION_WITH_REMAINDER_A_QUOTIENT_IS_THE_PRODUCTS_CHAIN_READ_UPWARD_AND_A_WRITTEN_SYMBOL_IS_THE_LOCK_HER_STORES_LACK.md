@@ -663,6 +663,43 @@ the frame-bound half first. The order of the worked chain's own state (§11.4), 
 carry at its end, writes the turn first; which order her leading place takes sooner is read on U3's carries (the far carry of a state against
 the leading digit of a record).
 
+### 11.9 A chain she writes is answered line by line: a state is the chain's blanket, and the world steps from her own line
+
+The lens of 20:15 UTC named a Markov chain and its blanket beside the move. On the objects they are the unfolding's own
+state. `step` is a function of the state alone (§4), so a state line is a section every dependence of the chain crosses:
+what stands below it is fixed by it and by nothing above it, the question included. The worked chain has the same section
+at a finer grain: under a state, the product record is fixed by the state, the sum record by the state and the product
+record as written, the next state by the state and the sum record as written. So the world has an answer in kind to any
+line of a chain, whoever wrote the lines above it: **its step from the last state and the lines under it, read as they are
+written**. A slipped carry is stepped from and never set back.
+
+Why it is stepped from. Take any quantity a step keeps (here the class a line names, `cls_step`) and any lines she writes.
+The quantity's whole change from the question to her last line is the sum, over her lines, of each line's own difference
+from the world's step of the line above it (`answered_chain_splits`): no line's difference is counted at another line, and
+a chain whose every line is the step of the line above names the question's value at its end (`answered_chain_whole`).
+Held instead against the chain the question fixes, one differing line stands as the same difference at every line below
+it, though each of those lines follows from hers (`reference_counts_a_slip_at_every_line`). A comparison with the
+reference chain, read on lines she wrote herself, therefore tells her that every line below a slip differs, and a deposit
+from it pulls lines that followed lawfully from what stood above them. That is the reader of November 23 taught to
+discount its own act (`receipt.unanswered-act-is-discounted`), one line at a time: the chain's later lines are answered
+by a world that is not answering them. The world's step answers each line for what that line did.
+
+What a lap of this kind is, on the parts the engine has (`receipt.world-answers-own-act`, the terrain's act of November
+23 and her writer's draft of November 24). She writes from the bare question. A record that ends at its `= ` is answered
+on its own line by the world's answer to her own expression, and that answer is compared, as an act's reaction is now. A
+state or a record's expression that she writes stands in the known stream as she wrote it and is compared with the
+world's step from her lines above, from the line's start. Where the world reads her line as a line of the chain the next
+line is stepped from hers; where it reads none, the world's line ends the act. Nothing of this is a routine of hers: the
+step is terrain at the exterior, as the world's answer is (`athena::world::worked_next`, with `tools/unfold_world.py`
+`worked_next` its reference; the pieces from a bare question, joined, are the worked text, and the step reads nothing
+above the last state, both held by the crate's test and the tool's controls). The act that draws it is the lead's build.
+
+What it could repeat. A final answer set against her own slipped chain (the discounting above), which the step avoids by
+comparing the last line with her own last state's number. An act she cannot yet write: on November 24 the world could
+read 0.7% of the drafts a two-stream release drew, so the premise is read first on the chains she writes freely (§11.10),
+and the lap enters where the world reads her lines.
+
+
 ## 12. Lean
 
 `HolonicsResearch.Mathematics.Unfolding`, checked with `bash tools/lean_check.sh`: `cls_step`, `carry_lt`, `settled_lt`,

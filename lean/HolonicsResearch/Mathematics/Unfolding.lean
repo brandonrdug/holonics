@@ -34,6 +34,12 @@ What is proved, at every radix `b` and multiplier `m`.
    (`turn_reads_turns`), so it is one table in every frame. The winding is no function of the turns (`winding_reads_lift`): it
    reads the lift, which a frame supplies. A reading that keeps the turn and takes the lift from another sheet is off by a whole
    number of windings (`kept_turn_slip`): at radix ten, a leading digit off by one with the last digit kept.
+9. **A chain she writes is answered line by line** (the record §11.9; atlas `radix.answered-chain-splits-by-line`). For any
+   quantity a step keeps and any lines she writes, the quantity's whole change is the sum, over her lines, of each line's own
+   difference from the step of the line above it (`answered_chain_splits`; the product chain's, `answered_product_chain_splits`),
+   so a chain whose every line is the step of the line above names the question's value at its last line
+   (`answered_chain_whole`). Held against the chain the question fixes, one differing line stands as the same difference at
+   every line below it, though each of those lines follows from hers (`reference_counts_a_slip_at_every_line`).
 -/
 
 namespace Holonics.Unfolding
@@ -275,5 +281,53 @@ theorem kept_turn_slip (n t t' : ℕ) (h : t % n = t' % n) :
   have h2 : (n : ℤ) * ((t' / n : ℕ) : ℤ) + ((t' % n : ℕ) : ℤ) = t' := by exact_mod_cast Nat.div_add_mod t' n
   have h' : ((t % n : ℕ) : ℤ) = ((t' % n : ℕ) : ℤ) := by exact_mod_cast h
   exact ⟨((t' / n : ℕ) : ℤ) - ((t / n : ℕ) : ℤ), by linear_combination h1 - h2 - h'⟩
+
+/-- **A chain she writes is answered line by line.** For any quantity `q` a step `T` keeps and any lines `s 0, …, s n`, the
+quantity's whole change is the sum over the lines of each line's own difference from the step of the line above it: no line's
+difference is counted at another line. -/
+theorem answered_chain_splits {σ : Type*} (q : σ → ℤ) (T : σ → σ) (hT : ∀ s, q (T s) = q s) (s : ℕ → σ) (n : ℕ) :
+    q (s n) - q (s 0) = ∑ k ∈ Finset.range n, (q (s (k + 1)) - q (T (s k))) := by
+  induction n with
+  | zero => simp
+  | succ n ih => rw [Finset.sum_range_succ, ← ih, hT]; ring
+
+/-- A chain whose every line is the step of the line above it names the question's value at its last line. -/
+theorem answered_chain_whole {σ : Type*} (q : σ → ℤ) (T : σ → σ) (hT : ∀ s, q (T s) = q s) (s : ℕ → σ) (n : ℕ)
+    (h : ∀ k < n, s (k + 1) = T (s k)) : q (s n) = q (s 0) := by
+  have hsum := answered_chain_splits q T hT s n
+  have h0 : ∑ k ∈ Finset.range n, (q (s (k + 1)) - q (T (s k))) = 0 :=
+    Finset.sum_eq_zero (fun k hk => by rw [h k (Finset.mem_range.mp hk)]; ring)
+  linarith
+
+/-- The product chain's instance: the class her last state names less the question's is the sum of her states' own differences
+from the head's step of the state above. -/
+theorem answered_product_chain_splits (b m : ℕ) (s : ℕ → State) (n : ℕ) :
+    (cls b m (s n) : ℤ) - cls b m (s 0)
+      = ∑ k ∈ Finset.range n, ((cls b m (s (k + 1)) : ℤ) - cls b m (step b m (s k))) :=
+  answered_chain_splits (fun s => (cls b m s : ℤ)) (step b m) (fun s => by simp only [cls_step]) s n
+
+/-- **Held against the chain the question fixes, one differing line is counted at every line below it.** Her chain `s` leaves
+the step at one line `j` and follows it at every other; the reference `r` follows it at every line from the same question. At
+every line below `j` her line and the reference's differ by the one difference line `j` made. -/
+theorem reference_counts_a_slip_at_every_line {σ : Type*} (q : σ → ℤ) (T : σ → σ) (hT : ∀ s, q (T s) = q s) (s r : ℕ → σ)
+    (j : ℕ) (hr : ∀ k, r (k + 1) = T (r k)) (h0 : s 0 = r 0) (hs : ∀ k, k ≠ j → s (k + 1) = T (s k)) (k : ℕ) (hk : j < k) :
+    q (s k) - q (r k) = q (s (j + 1)) - q (T (s j)) := by
+  have hrq : ∀ i, q (r i) = q (r 0) := by
+    intro i
+    induction i with
+    | zero => rfl
+    | succ i ih => rw [hr, hT, ih]
+  have hlow : ∀ i, i ≤ j → q (s i) = q (s 0) := by
+    intro i
+    induction i with
+    | zero => intro _; rfl
+    | succ i ih => intro hi; rw [hs i (by omega), hT]; exact ih (by omega)
+  have hhigh : ∀ d, q (s (j + 1 + d)) = q (s (j + 1)) := by
+    intro d
+    induction d with
+    | zero => rfl
+    | succ d ih => rw [show j + 1 + (d + 1) = (j + 1 + d) + 1 by ring, hs (j + 1 + d) (by omega), hT, ih]
+  obtain ⟨d, rfl⟩ : ∃ d, k = j + 1 + d := ⟨k - (j + 1), by omega⟩
+  rw [hhigh d, hrq, hT, hlow j le_rfl, h0]
 
 end Holonics.Unfolding

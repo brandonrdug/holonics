@@ -3,7 +3,8 @@
 the surface's state lines (one length, held columns, each step one division of symbols on the line above) written downward for a
 product and upward for a quotient, a sum's and a difference's lines (two strands, the head's operands at the edges of their
 numbers), the world's reading of a written chain with a planted fault, a coarser chain as the same law at a higher radix, and the worked chain
-(each step a state and two plain records, with every stated move checked on the text). Run by gate 1."""
+(each step a state and two plain records, with every stated move checked on the text), in ten and in any radix under the table that
+answers its records (the rules world). Run by gate 1."""
 import random
 import sys
 from pathlib import Path
@@ -207,8 +208,91 @@ def main():
     check("the worked sketch", u.worked_record(7583, 5) == ("7583 * 5 = ", "\n7583 * 5 + 0\n3 * 5 = 15\n15 + 0 = 15\n5 758 * 5 + 1\n8 * 5 = 40\n40 + 1 = 41"
           "\n15 75 * 5 + 4\n5 * 5 = 25\n25 + 4 = 29\n915 7 * 5 + 2\n7 * 5 = 35\n35 + 2 = 37\n37915"))
     check("a worked chain of one place is the plain record", u.worked_record(7, 5) == ("7 * 5 = ", "35") and u.asks("7 * 5 = 35") == [(8, 10)])
+    # The world's step from a chain as it stands: from a bare question its pieces are the worked record, line for line and answer
+    # for answer; it reads her lines as written (a slipped carry is stepped from, never set back); and it reads only the last
+    # state and what stands below it, so the lines above a state change nothing.
+    stepped = blanket = True
+    for a, m in cases + [(rng.randrange(10 ** (w - 1), 10 ** w), rng.randrange(10)) for w in range(1, 9) for _ in range(40)]:
+        question, rest = u.worked_record(a, m)
+        text = question
+        while (piece := u.worked_next(text)) is not None:
+            text += piece
+        stepped &= text == question + rest
+        lines = (question + rest).split("\n")
+        for k in range(1, len(lines)):
+            whole = u.worked_next("\n".join(lines[:k]))
+            stepped &= whole == "\n" + lines[k]
+            if " = " in lines[k]:
+                cut = lines[k].index(" = ") + 3
+                stepped &= u.worked_next("\n".join(lines[:k] + [lines[k][:cut]])) == lines[k][cut:]
+            last = max(j for j in range(k) if j == 0 or u.read_worked(lines[j]) is not None)
+            blanket &= last == 0 or u.worked_next("\n".join(lines[last:k])) == whole
+    check("the world's steps from a bare question are the worked record, a record's answer on its own line", stepped)
+    check("the world's step reads the last state and the lines below it and nothing above", blanket)
+    check("the world steps from her lines as written",
+          u.worked_next("7583 * 5 = \n7583 * 5 + 0\n3 * 5 = 15\n15 + 0 = 15\n5 758 * 5 + 2") == "\n8 * 5 = 40"
+          and u.worked_next("5 758 * 5 + 2\n8 * 5 = 30") == "\n30 + 2 = 32" and u.worked_next("5 758 * 5 + 2\n8 * 5 = 30\n30 + 2 = 32") == "\n25 75 * 5 + 3"
+          and u.worked_next("915 7 * 5 + 2\n7 * 5 = 35\n35 + 2 = 37") == "\n37915" and u.worked_next("5 758 * 5 + 2\n9 * 5 = ") == "45"
+          and u.worked_next("5 758 * 5 + 2\n8 * 5 = 40\n41 + 1 = ") == "42")
+    check("the world reads no chain where a line is none of its kinds, and none past the answer",
+          u.worked_next("7583 * 5 = \n7583 * 5 + 0\n3 + 5 = 8") is None and u.worked_next("7583 + 5 = ") is None
+          and u.worked_next("7 * 5 = 35") is None and u.worked_next("915 7 * 5 + 2\n7 * 5 = 35\n35 + 2 = 37\n37915") is None
+          and u.worked_next("7583 * 5 = \nseven") is None)
     check("a worked state with a carry one low names another class",
           u.worked_class("15 75 * 5 + 4") == 37915 and u.worked_class("15 75 * 5 + 3") == 37815 and u.worked_class("5 * 5 = 25") is None)
+
+    # The rules world (the record §13): the worked chain in any radix under the table that answers each of its records.
+    stepped = kept = table = True
+    for _ in range(400):
+        b = rng.randrange(3, 11)
+        m, a = rng.randrange(2, b), rng.randrange(b ** rng.randrange(1, 6))
+        question, rest = u.worked_record(a, m, b)
+        text = question
+        while (piece := u.worked_next(text, b)) is not None:
+            text += piece
+        stepped &= text == question + rest
+        lines, answer = u.worked_chain(a, m, b)
+        kept &= all(u.worked_class(line, b) == a * m for line in lines[::3]) and u.numeral_value(answer, b) == a * m
+        key = rng.getrandbits(64)
+        menu = u.rules_menu(a, m, b, key)
+        records = sorted({line for line in lines if " = " in line} or {question + answer})
+        expressions = [line.split(" = ")[0] for line in menu]
+        true = all((r := u.read_record(line, "*", b) or u.read_record(line, "+", b)) is not None
+                   and r[2] == (r[0] * r[1] if " * " in line else r[0] + r[1]) for line in menu)
+        table &= (all(line in menu for line in records) and len(set(expressions)) == len(expressions) and true
+                  and (len(menu) == 2 * len(records) or (b == 3 and len(records) < len(menu) <= 9)) and menu == u.rules_menu(a, m, b, key)
+                  and u.rules_passage(a, m, b, key) == ("".join(line + "\n" for line in menu) + question, rest))
+    check("the worked chain in a radix of 3 to 10: the world's steps from a bare question are its record", stepped)
+    check("every state of a chain in any radix names the product, and so does its answer", kept)
+    check("the table above a rules question holds each record its chain writes once, as many others (radix three's whole table where it has fewer), each a true record of the radix, no expression twice", table)
+    check("a radix changes the records' answers and never the step",
+          u.worked_next("3 * 5 = ", 7) == "21" and u.worked_next("3 * 5 = ") == "15" and u.worked_record(180, 5, 7)[1].endswith("\n2424")
+          and u.worked_next("345 * 5 + 0\n5 * 5 = 34", 7) == "\n34 + 0 = 34" and u.worked_next("345 * 5 + 0\n5 * 5 = 34\n34 + 0 = 34", 7) == "\n4 34 * 5 + 3"
+          and u.worked_next("8 * 5 = ", 7) is None and u.worked_next("345 * 7 = ", 7) is None and u.worked_record(7583, 5, 10) == u.worked_record(7583, 5))
+    check("the table is drawn by the world's own mixer, the same wherever it is drawn",
+          u.rules_menu(180, 5, 7, 1) == ["34 + 0 = 34", "21 + 3 = 24", "4 * 5 = 26", "21 + 5 = 26", "5 * 5 = 34", "3 + 2 = 5", "26 + 3 = 32",
+                                         "3 * 6 = 24", "5 * 3 = 21", "3 * 5 = 21", "3 * 3 = 12", "24 + 4 = 31"])
+    draws = [u.rules_draw(k) for k in range(600)]
+    panel = [u.rules_draw(k, True) for k in range(200)]
+    check("a section's draw is never of the held radix nor a held expression, and a panel's draw is one or the other",
+          all(b != u.RULES_HELD_RADIX and not u.held(f"{u.numeral(a, b)} * {m}") and 3 <= b <= 10 and 2 <= m < b and a < b ** 5 for a, m, b in draws)
+          and all(b == u.RULES_HELD_RADIX or u.held(f"{u.numeral(a, b)} * {m}") for a, m, b in panel)
+          and {b for _, _, b in draws} == {3, 4, 5, 6, 8, 9, 10} and u.rules_record(3)[2] == u.rules_draw(3)[2])
+    rows, ask_rows = (([line.split("\t") for line in part]) for part in u.rules_panel())
+    by_name = {name: (prompt, ref) for name, prompt, ref in rows}
+    panel_held = len(by_name) == len(rows) and len({r[0] for r in ask_rows}) == len(ask_rows)
+    for name, prompt, ref in rows:
+        b = int(name.split(":")[1].split("-")[0][1:])
+        expression = prompt.split("\\n")[-1][:-3]
+        panel_held &= (b == u.RULES_HELD_RADIX or u.held(expression)) and len(expression.split(" ")[0]) == int(name.split("-w")[1].split(":")[0])
+    for name, prompt, ref in ask_rows:
+        whole = "".join(by_name[name.rsplit(":a", 1)[0]])
+        b = int(name.split(":")[1].split("-")[0][1:])
+        line = prompt.split("\\n")[-1]
+        r = u.read_record(line + ref, "*", b) or u.read_record(line + ref, "+", b)
+        panel_held &= whole.startswith(prompt + ref) and r is not None and r[2] == (r[0] * r[1] if " * " in line else r[0] + r[1]) and (line + ref) in prompt.split("\\n")
+    check("the rules panel's rows are held (the held radix's, or a held expression), and each ask is a record of its row's chain that stands, whole, in the table above it",
+          panel_held and {int(n.split(":")[1].split("-")[0][1:]) for n in by_name} == set(range(3, 11)))
 
 
 if __name__ == "__main__":

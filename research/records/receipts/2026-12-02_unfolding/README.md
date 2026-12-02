@@ -63,6 +63,31 @@ card by the lead's line) is not in the tree; each script takes it as its argumen
 - `depth.py`, `depth.out`: the product asks of A1 to A3 pooled by the lines and the places behind the ask.
 - `leading.py`, `leading.out`: the two-digit products that differ, over the four reads: the last digit, and her leading digit
   less the reference's.
+- `answered_chain.py`, `answered_chain.out`: her free chains (the worked panel's bare questions, 300 places each) read line by
+  line against the world's step from her own lines above (`tools/unfold_world.py` `worked_next`, the record §11.9) and against
+  the reference chain's line; a record is read as its expression (her moves) and its answer against the world's answer to her
+  own expression (her meeting). Its control: on twelve chains with planted lines (a state's carry one high and the chain
+  followed from it; a product's answer ten high and followed; the reference chain with a carry changed and nothing following)
+  it reads the six carries and the two answers as each chain's first differing line, every line under a followed slip as the
+  world's step, and the two unfollowed chains' sum records as moves that differ.
+- `u3_steps.py`, `u3_steps.out`: the worked arm's panels by step, one row a step: the asks with the chain given, by step of the
+  chain; A4's plain deep panel; her world's lined panel by kind. `u3_places.py`, `u3_places.out`: the lead's place read on each
+  step's mean by kind of place (a near move, a far move, a table's answer, a carry, the form) and width, the records' answers
+  teacher-forced, and the winding written before its turn (a product record's leading digit) and after it (a state's carry).
+- `u3_fields.py`, `u3_fields.out`: her own share of the written symbol by the field of a chain's line, a run's first places
+  apart, at the control and after 200, 400 and 600 sections of the worked arm (the record §11.10). `u3_bits.py`, `u3_bits.out`:
+  the same places as her code in bits, by part (the form, a record's answer, a single digit carried, a carried run's first
+  place, its second place and its inside, the answer line): a place, a step and a chain, the joined write's beside her own
+  face's, and the reader's share where the lead's rows hold it; on a rules panel also by radix.
+- `v1_rules.py`, `v1_rules_plant.out`: the rules panel's asks (`python3 tools/unfold_world.py --rules-panel OUT ASKS`: 145 held
+  products of radices 3 to 10 and their 963 asks) scored as the table's answer, base ten's, or neither, by radix (ten, the held
+  radix seven, the rest), by kind of record and by whether the table's answer is base ten's. Its control, in the `.out`: a
+  planted writer of the table's answers reads "table" on all 963 asks, and a planted writer of base ten's reads "ten" on the
+  345 asks that differ (100 of radix seven's). `answered_chain.py` reads a rules row in its own radix (the name's `rB`); on the
+  panel's 132 chains a planted writer of the reference reads whole on every chain, and a planted writer who steps the chain
+  from her own lines and answers each record as base ten does reads 137 of her 565 records' answers as differing from the
+  world's answer to her own expression, every state as following, and 110 chains as differing. The panels and what she writes
+  on them are not in the tree.
 
 Verification of the worked chain's change (December 2, 20:35 UTC, the same container): `cargo test -p athena --lib worked`
 passed, `python3 tools/test_unfold_world.py` passed, and `bash tools/lean_check.sh HolonicsResearch.Mathematics.Unfolding` built

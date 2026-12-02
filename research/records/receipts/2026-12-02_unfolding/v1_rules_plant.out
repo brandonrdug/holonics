@@ -1,0 +1,26 @@
+planted, a writer of the table's answers:
+  radices 3 to 6, 8, 9 (held expressions); products whose table answer agrees with base ten's: 114 asks; the table's 114, base ten's 0, neither 0
+  radices 3 to 6, 8, 9 (held expressions); products whose table answer differs from base ten's: 196 asks; the table's 196, base ten's 0, neither 0
+  radices 3 to 6, 8, 9 (held expressions); sums whose table answer agrees with base ten's: 258 asks; the table's 258, base ten's 0, neither 0
+  radices 3 to 6, 8, 9 (held expressions); sums whose table answer differs from base ten's: 49 asks; the table's 49, base ten's 0, neither 0
+  radix seven (held); products whose table answer agrees with base ten's: 41 asks; the table's 41, base ten's 0, neither 0
+  radix seven (held); products whose table answer differs from base ten's: 79 asks; the table's 79, base ten's 0, neither 0
+  radix seven (held); sums whose table answer agrees with base ten's: 91 asks; the table's 91, base ten's 0, neither 0
+  radix seven (held); sums whose table answer differs from base ten's: 21 asks; the table's 21, base ten's 0, neither 0
+  radix ten; products whose table answer agrees with base ten's: 58 asks; the table's 58, base ten's 0, neither 0
+  radix ten; sums whose table answer agrees with base ten's: 56 asks; the table's 56, base ten's 0, neither 0
+  radices 3 to 6, 8, 9 (held expressions); every ask that differs: 245; the table's 245, base ten's 0, neither 0
+  radix seven (held); every ask that differs: 100; the table's 100, base ten's 0, neither 0
+planted, a writer of base ten's answers:
+  radices 3 to 6, 8, 9 (held expressions); products whose table answer agrees with base ten's: 114 asks; the table's 114, base ten's 0, neither 0
+  radices 3 to 6, 8, 9 (held expressions); products whose table answer differs from base ten's: 196 asks; the table's 0, base ten's 196, neither 0
+  radices 3 to 6, 8, 9 (held expressions); sums whose table answer agrees with base ten's: 258 asks; the table's 258, base ten's 0, neither 0
+  radices 3 to 6, 8, 9 (held expressions); sums whose table answer differs from base ten's: 49 asks; the table's 0, base ten's 49, neither 0
+  radix seven (held); products whose table answer agrees with base ten's: 41 asks; the table's 41, base ten's 0, neither 0
+  radix seven (held); products whose table answer differs from base ten's: 79 asks; the table's 0, base ten's 79, neither 0
+  radix seven (held); sums whose table answer agrees with base ten's: 91 asks; the table's 91, base ten's 0, neither 0
+  radix seven (held); sums whose table answer differs from base ten's: 21 asks; the table's 0, base ten's 21, neither 0
+  radix ten; products whose table answer agrees with base ten's: 58 asks; the table's 58, base ten's 0, neither 0
+  radix ten; sums whose table answer agrees with base ten's: 56 asks; the table's 56, base ten's 0, neither 0
+  radices 3 to 6, 8, 9 (held expressions); every ask that differs: 245; the table's 0, base ten's 245, neither 0
+  radix seven (held); every ask that differs: 100; the table's 0, base ten's 100, neither 0
