@@ -503,6 +503,67 @@ impl crate::field::Constitution {
         crate::field::face_code(face.masses[x], face.total)
     }
 
+    /// [measurement; the lead, December 2, the formal thread's G21] **The fovea's hypotheses at each open place without the kinds' key**, read
+    /// by two streams with her acts: the written symbol, her own face's codes (the face the switched series joins, on `2^(−20)` bits), and
+    /// each hypothesis as `(the class it reads, its evidence with no kind's log-weight on the codes' grain, its kind)`
+    /// ([`crate::field::fovea::FoveaRows::hypothesis_lags`]), and the kinds' log-weights the field gives the place; place 0 none. A ruler
+    /// refits the kinds' key over these.
+    #[allow(clippy::type_complexity)]
+    pub fn strand_kind_parts(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize, usize)]) -> Result<Vec<(usize, Vec<i64>, Vec<(usize, i64, usize)>, Vec<i64>)>> {
+        let Some(f) = self.fovea.as_ref() else { return refuse("the fovea's hypotheses on a field with no fovea") };
+        let pass = self.strand_pass_acted(classes, true, past, second, &[], acts)?;
+        let (n, dw) = (classes.len(), self.declaration.width);
+        let reaches = self.reaches();
+        (1..n)
+            .map(|t| {
+                let read = self.face_of_heard(&pass.last[(n + t) * dw..(n + t + 1) * dw], &reaches, pass.heard_at(t, dw), pass.chart_at(t), pass.fovea_at(t))?;
+                let own = read.own.as_ref().unwrap_or(&read.face);
+                let cp: Vec<i64> = own.masses.iter().map(|&m| crate::field::face_code(m, own.total)).collect();
+                let lags = crate::field::fovea::FoveaRows::hypothesis_lags(classes, &pass.fovea_codes, t, f.mirror, crate::field::act_at(acts, t), &f.prior, &[]);
+                // and the kinds' log-weights the field itself gives the place (on 2^-16 bits), the ruler's calibration
+                let terms = if f.weigh.is_empty() { Vec::new() } else { f.kind_terms(&read.read, pass.fovea_question.get(t).filter(|v| !v.is_empty()).map(Vec::as_slice)) };
+                Ok((classes[t], cp, lags.into_iter().map(|(at, e, k)| (classes[at], e, k)).collect(), terms))
+            })
+            .collect()
+    }
+
+    /// [measurement; the lead, December 2, the formal thread's G24] **What the switch outside every act needs at each open place**, read by
+    /// two streams with her acts: the written symbol, her own face's code of it, and where the fovea's shares hold a symbol its numerator of
+    /// it `fnum(x)` and her mean of its numerators `Σ_u p(u) fnum(u)` (over `2^16 A`, the nearest quotient by her total, as
+    /// [`Constitution::switch_evidence`] reads them), and the joined face's code of it as the field reads it (codes on `2^(−20)` bits; place
+    /// 0 none). The switched series' code at any `ρ` and the switch's evidence at a place are functions of these alone. A ruler's operand.
+    #[allow(clippy::type_complexity)]
+    pub fn strand_switch_terms(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize, usize)]) -> Result<Vec<(usize, i64, Option<(u128, u128)>, i64)>> {
+        let pass = self.strand_pass_acted(classes, true, past, second, &[], acts)?;
+        let (n, dw) = (classes.len(), self.declaration.width);
+        let reaches = self.reaches();
+        let one = 1u128 << crate::field::FACE_BITS;
+        (1..n)
+            .map(|t| {
+                let read = self.face_of_heard(&pass.last[(n + t) * dw..(n + t + 1) * dw], &reaches, pass.heard_at(t, dw), pass.chart_at(t), pass.fovea_at(t))?;
+                let own = read.own.as_ref().unwrap_or(&read.face);
+                let x = classes[t];
+                let a = own.masses.len();
+                let her = crate::field::face_code(own.masses[x], own.total);
+                let joined = crate::field::face_code(read.face.masses[x], read.face.total);
+                let mut s = vec![0u128; a];
+                let mut held = 0u128;
+                for &(u, v) in pass.shares.get(t).map_or(&[][..], Vec::as_slice).iter().filter(|&&(u, _)| u < a) {
+                    let v16 = v >> (crate::field::SHARE_BITS - crate::field::FACE_BITS);
+                    s[u] += v16;
+                    held += v16;
+                }
+                let terms = (held > 0).then(|| {
+                    let rest = one.saturating_sub(held);
+                    let fnum = |u: usize| s[u] * a as u128 + rest;
+                    let sum: u128 = (0..a).map(|u| own.masses[u] * fnum(u)).sum();
+                    (fnum(x), crate::field::div_nearest(sum as i128, own.total as i128) as u128)
+                });
+                Ok((x, her, terms, joined))
+            })
+            .collect()
+    }
+
     /// [measurement; the lead, December 2, the formal thread's G7 of 06:09 UTC] **A series meet's code of `x`**: the two receivers' evidence
     /// added, `log₂ m = −(c_p np/dp + c_f nf/df)` normalized under the field's exponential (each receiver's codes tempered by `n/d`; at
     /// `1/1` both, `m ∝ p f`). A ruler.

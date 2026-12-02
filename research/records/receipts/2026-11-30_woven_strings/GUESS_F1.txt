@@ -866,3 +866,46 @@ at FWS0's b; no leak on P. The arm (FWR0 with the gain) trains 1,800 sections be
 - (a) ρ before item 1 on lowercase reversals over 0.55;
 - (b) lowercase reversal rows at least 0.6 bits a row under FWR;
 - (c) close-capitals within 0.2 of FWR, the cross panel no more than 0.05 bits a row over, the code panel within ±0.02.
+
+GUESS_G23, the formal thread's (fixed by them 08:32 UTC), not readable as fixed (the lead, 08:33 UTC): the loudness read opens each held
+place alone in a plain region, where no fovea and no switch reads, so FWS's +0.0072 nats a place over FWA at MEAN.600 is her own face
+after training under the switch, not the switch at reading. Replaced by G24.
+
+GUESS_G24, the formal thread's (fixed by them 08:35 UTC), scored 2026-12-02 08:48 UTC by the lead: the held passage's stretches read as
+strands on the host with the fovea joined (read-switch-passage, the loudness cut, 20,000 places a slice, 11 slices, FWS's and FWA's
+MEAN.600), each slice fitted on its first half of stretches and read on its second (tools/passage_switch_ruler.py), nats a place over
+108,627 read places: FWS's pair as read (constant ρ = σ₂(3.13) = 0.90) 1.819, her face alone 1.921; b_out fitted alone (about -2.5 bits,
+ρ about 0.15) 1.556; the fixed share 1.536; FWA's own pair on the same places 1.412 and her face alone 1.415. (a) MISSED: a strand read is
+causal and codes the passage far above the plain read's 0.7177, and against FWA's pair on the same strands FWS's stands 0.41 above.
+(b) MISSED: b_out alone lowers it by 0.264, not by under 0.002. (c) the fall is over 0.003 (0.284) but sits in the most surprised fifth
+(by the constant switch's code: q1 +0.033, q2 +0.18, q3 +0.22, q4 -0.20, q5 -1.65), MISSED. (d) MISSED: the fitted hazard stands at 2^-1
+in seven slices, at one in three and at 2^-2 in one; outside every act the regime does not persist from place to place.
+
+GUESS_G21, the formal thread's (fixed by them 08:18 UTC), scored 2026-12-02 08:52 UTC by the lead on FWS's MEAN.1800, a host read with no
+training (read-kind-parts on the cross, code and long panels: each place's hypotheses without the kinds' key; tools/kind_ruler.py). The
+ruler first reproduces the state from its own kinds' log-weights (calibrate): lowercase reversals 4.714 bits a row running, item 1 2.853
+and 1.417 at ρ = 1, item 2 1.164 and 0.979, against G18 and G20's 4.699, 2.853, 1.416, 1.163 and 0.978. The kinds' key read from the
+question alone (ℓ_k = ⟨a′_k, z(q̄)⟩ + b_k), fitted by the joint code under the running switch (the switch's path held) on each moved
+kind's alternate rows of the three panels over 300 steps (0.200 to 0.179 bits a place), read on the other rows and the lowercase kinds
+whole: (a) lowercase reversals' item 1 at ρ = 1, 1.417 to 0.520 bits a place, HELD; (b) item 2, 0.979 to 0.251, HELD; (c) their whole
+rows running, 4.70 to 1.50 bits a row, HELD; (d) Σ_rows 2^(−c_row), 2.73 to 14.40 of 32, HELD; (e) capital reversals' item 1 on their
+read rows 0.013 (against 0.196), HELD. Beside them: lowercase copies 12.69 to 6.08 bits a row (expected whole 0.75 to 3.51 of 32),
+close-lowercase 34.8 (unmoved), close-capitals 2.86 on its read rows.
+
+GUESS_G25, the formal thread's (fixed by them 08:50 UTC), entered 2026-12-02 08:59 UTC before its parity, gate 3 and run (p327, e5v5).
+FWRB is FWR0 with its bias split, the act's kept and the one outside every act founded by the strand fit on FWS0's prefix (the arm's own
+start, its 220,113 prefix places read as strands with the fovea joined): the fit's optimum is the shut switch (1.349 nats a place at -8
+bits, 2.352 at FWS0's 3.18, her face alone 1.346), so it is founded at -12 bits, where the code stands within a thousandth of a nat of
+her face alone (agent-inferred: the fit has no interior optimum, and the bias trains at the line's rate from there). FWRB trains 1,800
+sections beside FWR, read at its mean, the held passage as strands as in G24:
+- (a) FWRB's pair within 0.05 nats a place of FWA's pair (1.412);
+- (b) FWRB's face alone within 0.10 of FWA's face alone (1.415);
+- (c) lowercase reversal rows within 0.5 bits a row of FWR's, close-capitals within 0.2, the cross panel within 0.1;
+- (d) b_out at the mean within 0.5 bits of its founding.
+
+GUESS_G27, the formal thread's (fixed by them 09:01 UTC), scored 2026-12-02 09:02 UTC by the lead: it is the founding read already made at
+08:58 UTC on FWS0 under the running switch (every kind's slopes over the question free, the held lags' and the mirrors' biases at zero
+and their slopes uncentred, the centres' biases free, the fit's own prior 1e-3 on slopes and biases, fitted on the moved kinds' alternate
+rows of the three panels, the lowercase kinds read whole). (a) MISSED: lowercase copies 6.77 bits a row (start 2.36). (b) HELD: lowercase
+reversals 3.16 (start 6.43). (c) MISSED: Σ_rows 2^(−c_row) over the 64 lowercase copy and reversal rows 11.62 (start 11.98). (d) HELD:
+close-capitals on its read rows 4.137 against the start's 4.134 there.

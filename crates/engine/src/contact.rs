@@ -291,6 +291,9 @@ pub(crate) struct StrandForward {
     pub(crate) fovea_question: Vec<Vec<i32>>,
     /// [the lead, December 2] Where the fovea's face joins hers as switched evidence, the switch's `ρ` at each open place (on `2^(−16)`).
     pub(crate) fovea_rho: Vec<i64>,
+    /// [the lead, December 2, the formal thread's G21] The code her face before the fovea gave each place's symbol, the codes the fovea's
+    /// hypotheses read their evidence from (a ruler's operand).
+    pub(crate) fovea_codes: Vec<i64>,
 }
 
 impl StrandForward {
@@ -2359,6 +2362,7 @@ impl Constitution {
         if self.fovea.is_some() {
             // (the face's own code, `TowerFace::code`, the card's `level_face_code`: the same integers)
             let codes: Vec<i64> = (0..n).map(|t| if t == 0 { 0 } else { out.faces[t].code(classes[t]) }).collect();
+            out.fovea_codes = codes.clone();
             let preview = self.fovea.as_ref().filter(|f| f.previews()).map(|f| f.alphabet);
             // [the lead, December 2] each place's act, the last that began at or before it, for the prior's centres
             let (mirror, prior) = self.fovea.as_ref().map_or((false, &[][..]), |f| (f.mirror, &f.prior[..]));

@@ -1666,6 +1666,16 @@ impl Learner {
             g.resize(self.field.material_len(), 0);
             g[range.clone()].fill(0);
         }
+        // [the lead, December 2, the formal thread's G26] where the kinds' key reads the question alone, its slopes over her read take no
+        // covector and stand where they were founded (at zero)
+        let held_read: Vec<std::ops::Range<usize>> = match (self.field.fovea.as_ref(), self.field.fovea_at()) {
+            (Some(f), Some(at)) => f.held_read_slopes().into_iter().map(|r| at + f.k.len() + f.prior.len() + r.start..at + f.k.len() + f.prior.len() + r.end).collect(),
+            _ => Vec::new(),
+        };
+        for r in &held_read {
+            g.resize(self.field.material_len(), 0);
+            g[r.clone()].fill(0);
+        }
         // [definition; the lead, November 24] The level's own lane holds its other writers and the prolongation's other rows at zero: their
         // covector is none ([`Constitution::level_lane_held`]).
         if let Some(held) = self.field.level_lane_held()? {
@@ -1706,6 +1716,9 @@ impl Learner {
         drop(g);
         let DepositPass { mut step, transfer, external, predicted, parts: predicted_parts } = pass;
         // [the lead, December 2, the formal thread's G22] the key moves by its own gain, act by act, before the rest of the step lands
+        for r in &held_read {
+            step[r.clone()].fill(0);
+        }
         if let Some((range, rows)) = &key {
             step[range.clone()].fill(0);
             let ln2 = crate::field::ln2_face();

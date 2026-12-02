@@ -492,6 +492,31 @@ switch fully open, ρ 0.40 before it; item 2 1.16 and 0.98; item 3 0.59 and 0.58
 speaks, is 0.36 of the first three items' code (G13's term, the key's own gain); the fovea's own hold, its floor with the switch open,
 is the rest (the fovea's kinds and the reversal's first landmark).
 
+## 6.16 The key's own gain, the kinds read from the question, and prose read as she writes it (December 2, 08:15 to 09:00 UTC)
+
+**The key's own gain** (the formal thread's G22, built). The switch's key leaves the deposit's moments and each act takes one Laplace step
+on it (`fovea … gained`): its information is its covector squared, `ln 2 g²` (an act's regime is a hidden label, so its Fisher information
+is its expected squared score), Sherman–Morrison on the key's covariance, and the bias split into the act's and the one outside every act.
+The founding's covariance takes each fit row's expected information `ln 2 ρ₀(1 − ρ₀)`: on FWA0's 432 fit rows the key stands at their
+optimum, so their observed scores (|g| 0.008) read the information low and would have left the log-odds' spread along a row at 11.6 bits
+against 3.9.
+
+**The kinds read from the question alone** (G21, read with no training; `read-kind-parts`, `tools/kind_ruler.py`). The ruler reproduces
+FWS's own reads from its kinds' log-weights to the third digit. Read from the question's mean read alone and fitted by the joint code on
+the moved sets, the kinds' key took FWS's lowercase reversals from 4.70 to 1.50 bits a row (2.32 with the biases held by the fit's own
+prior) and its copies from 12.69 to 6.08. On the arm's own start (FWS0, whose kinds stand at zero) the same fit takes reversals from 6.43
+to 3.16 and copies from 2.36 to 6.77: FWS's training under the series is what took the copies from 2.36 to 12.69 (G14's shut held lag),
+so on FWS the key repairs a cost of the series where on the start it trades copies for reversals. Built as `weighed asked question` (the
+kinds' read slopes held at zero).
+
+**Prose read as she writes it** (G23 and G24). The loudness ruler opens each held place alone in a plain region, where no fovea and no
+switch reads, so it reads her face alone: FWS stood 0.0072 nats a place over FWA there. Read as strands with the fovea joined
+(`read-switch-passage`, the loudness cut; `tools/passage_switch_ruler.py`), FWS's pair codes the held passage at 1.819 nats a place and
+FWA's at 1.412; FWS's face alone at 1.921 against FWA's 1.415. The switch's bias, founded for the acts at 3.18 bits, stood outside every
+act where no fit had read it; on FWS0's prefix the fit outside acts has no interior optimum (her face alone 1.346, the switch at 3.18
+bits 2.352), so the switch shuts there, and a second running layer outside acts fits no persistence (its hazard at 2^-1 to one). FWRB
+(GUESS_G25) founds that bias at −12 bits beside FWR.
+
 ## 7. What this could repeat
 
 - **A form handed in place of one grown** (the hand chart, the handed bank): every facet here is located from her mutual loss and

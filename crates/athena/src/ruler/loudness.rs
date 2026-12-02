@@ -122,3 +122,65 @@ pub fn read_loudness(args: &[String], realization: &mut dyn Realization) -> Resu
     println!("LOUDNESS_DONE ms={}", started.elapsed().as_millis());
     Ok(())
 }
+
+/// [measurement; the lead, December 2, the formal thread's G24 of 08:35 UTC] `read-switch-passage UNITS UNITS_SHA STORE STORE_SHA KEYS
+/// KEYS_SHA CODEC CODEC_SHA PLACES STATE STATE_SHA OUT [ROLE]`: **the held passage read as strands, the fovea joined**: the stretches of
+/// [`read_loudness`], cut the same way, each read once by two streams on the host (every place open against the written stream before it,
+/// as the line trains prose), and for each open place the terms the switch outside every act needs
+/// ([`holonics_engine::field::Constitution::strand_switch_terms`]): one line `slice, stretch, place, symbol, her code, fnum(x), Σ p fnum,
+/// joined code` to `OUT` after a header `A <alphabet>` (`-` where the fovea holds no symbol), for `tools/passage_switch_ruler.py`. Why: the
+/// loudness read opens each place alone in a plain region, where no fovea and no switch reads, so it reads her face alone; the pair writes
+/// from the strand. A ruler: it reads a state and changes nothing. The output holds no text, but it is the held passage's places.
+pub fn read_switch_passage(args: &[String]) -> Result<()> {
+    if args.len() != 13 && args.len() != 14 {
+        return Err("read-switch-passage UNITS UNITS_SHA STORE STORE_SHA KEYS KEYS_SHA CODEC CODEC_SHA PLACES STATE STATE_SHA OUT [ROLE]".into());
+    }
+    use rayon::prelude::*;
+    use std::io::Write as _;
+    let started = std::time::Instant::now();
+    let units = units_of(&args[1], &args[2])?;
+    let store = Path::new(&args[3]);
+    let counts = store_counts(std::str::from_utf8(&pinned_read(&store.join("STORE.tsv").to_string_lossy(), &args[4], READ_BUDGET as usize)?)?)?;
+    let keys = pinned_read(&args[5], &args[6], READ_BUDGET as usize)?;
+    let seed = u64::from_be_bytes(keys.get(keys.len().saturating_sub(8)..).filter(|w| w.len() == 8).ok_or("a key file of fewer than eight bytes")?.try_into()?);
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[7], &args[8], READ_BUDGET as usize)?)?, units)?;
+    let places = positive(&args[9])?;
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[10], &args[11], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let law = learner.pass.clone().ok_or("a state with no pass line: read-switch-passage reads a state of the store's line")?;
+    let out = Path::new(&args[12]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let role = match args.get(13).map(String::as_str) {
+        None | Some("held") => "held",
+        Some("prefix") => "prefix",
+        Some(other) => return Err(format!("read-switch-passage reads the held or the prefix role, not {other}").into()),
+    };
+    let (past, second) = (law.past, law.second);
+    let mut tsv = std::io::BufWriter::new(std::fs::File::create(out)?);
+    writeln!(tsv, "A {}", codec.alphabet())?;
+    for &name in &role_names(&counts, role) {
+        let t0 = std::time::Instant::now();
+        let cut = held_stretches(store, role, name, &counts, &args[4], seed, &law, &codec, places)?;
+        let lines: Vec<String> = cut
+            .par_iter()
+            .enumerate()
+            .map(|(k, s)| -> std::result::Result<String, String> {
+                let terms = learner.field.strand_switch_terms(&s.region.classes, past, second, &[]).map_err(|e| e.to_string())?;
+                let mut o = String::new();
+                for (i, (x, her, f, joined)) in terms.into_iter().enumerate() {
+                    let (fx, sm) = f.map_or(("-".to_string(), "-".to_string()), |(a, b)| (a.to_string(), b.to_string()));
+                    o.push_str(&format!("{name}\t{k}\t{}\t{x}\t{her}\t{fx}\t{sm}\t{joined}\n", i + 1));
+                }
+                Ok(o)
+            })
+            .collect::<std::result::Result<_, _>>()?;
+        for l in &lines {
+            tsv.write_all(l.as_bytes())?;
+        }
+        println!("SWITCH_PASSAGE_SLICE slice={name} stretches={} ms={}", cut.len(), t0.elapsed().as_millis());
+    }
+    tsv.flush()?;
+    println!("SWITCH_PASSAGE_DONE ms={}", started.elapsed().as_millis());
+    Ok(())
+}

@@ -3653,6 +3653,36 @@ fn the_keys_gain_takes_each_acts_covector_and_its_square_and_steps_the_key_by_sh
     assert_eq!(stepped.switch[dw + 1], fv.switch[dw + 1], "the bias outside every act takes no act's step");
 }
 
+/// [definition; the lead, December 2, the formal thread's G26] **The kinds' key read from the question alone**: the word round-trips after
+/// `asked`, its read slopes are the held entries (one block of the face width a kind), and with them at zero a kind's log-weight reads
+/// the question and its bias alone.
+#[test]
+fn the_kinds_key_read_from_the_question_alone_holds_its_read_slopes() {
+    let field = circled_shaped(1);
+    let d = field.declaration;
+    let mut fovea = crate::field::fovea::FoveaRows::founded(d.alphabet, d.width);
+    fovea.mirror = true;
+    let mut f = fovea.with_prior(2).unwrap().with_weigh().unwrap().with_asked().unwrap().0;
+    let (dw, w, k) = (f.width, f.slope_width(), f.kinds());
+    for (i, v) in f.weigh.iter_mut().enumerate() {
+        *v = if i < k * w && i % w >= dw { (((i * 5 + 1) % 7) as i32 - 3) << 18 } else if i >= k * w { 1 << 12 } else { 0 };
+    }
+    f.question_only = true;
+    let mut c = field.clone();
+    c.fovea = Some(f.clone());
+    let text = c.to_text();
+    assert!(text.contains(" weighed asked question\n"), "the word is declared after `asked`");
+    assert_eq!(Constitution::from_text(&text).unwrap().to_text(), text, "the word round-trips");
+    let held = f.held_read_slopes();
+    assert_eq!(held.len(), k);
+    assert!(held.iter().enumerate().all(|(kk, r)| r.start == kk * w && r.end == kk * w + dw), "each kind's read slopes are held");
+    let read: Vec<i32> = (0..dw).map(|j| ((j * 3 + 1) % 11) as i32 * 4096).collect();
+    let q: Vec<i32> = (0..dw).map(|j| ((j * 7 + 2) % 13) as i32 * 2048).collect();
+    let zero = vec![0i32; dw];
+    assert_eq!(f.kind_terms(&read, Some(&q)), f.kind_terms(&zero, Some(&q)), "her read moves no kind's log-weight");
+    assert_ne!(f.kind_terms(&read, Some(&q)), f.kind_terms(&read, None), "the question does");
+}
+
 /// [definition; the lead, November 30] **A bank of circles at coprime periods**: its periods are primes spread by a circle's own band;
 /// each circle's gate closes in its period (the `P`-fold turn of its Cayley step lands within a grain's turn of one full turn) and holds
 /// two of its turns (`|γ|` at `1 − 1/(2P)` within a grain); founded, every face of the law and of a strand is the field's before it.
