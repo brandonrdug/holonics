@@ -1730,3 +1730,38 @@ refit with the head face as its input, on Z3's parts with the edges in place, so
 - **G55b.** Plain copies under 0.30 and lined copies under 0.21, `Σ 2^(−c)` at least 50 of 64, code within 0.003 of 0.2690, plain sums
   within 0.01 of 0.392.
 - **G55c.** Plain long copies with the edges held fall under 4 bits a row, from Z3's 8.75.
+
+**G55 scored** (the lead, relayed 14:06 UTC). Built on the host only: `headswitch` after `headface`, the switch's key reading the head's
+strand face (`read-switch-parts` puts the head face in its question column wherever the keys read it; `switch_ruler.py runfit` fits the
+key under the running switch, the evidence path held). Refit on Z3's parts (three panels, lowercase held out): code 0.340 a place, the
+act's bias −7.66 bits. Z5 is Z3 with that key, `b_out` kept.
+
+| Bits a row | Z5 | Z3 |
+|---|---|---|
+| Plain lowercase reversals (mean `ρ`) | 0.084 (0.919) | 0.947 (0.697) |
+| Plain lowercase copies | 0.070 | 0.333 |
+| Plain sums; close-capitals | 0.387; 2.223 | 0.392; 2.188 |
+| Plain cross | 2.665 | 2.730 |
+| Lined reversals; lined copies | 0.150; 0.031 | 1.161; 0.215 |
+| Lined `Σ 2^(−c)`, 64 lowercase moves | 60.65 | 45.00 |
+| Lined cross | 3.328 | 3.386 |
+| Code | 0.2718 | 0.2690 |
+
+The plain reversals by item: 0.067 bits at the first (`ρ` 0.628), 0.012 at the second (0.930), 0.004 at the third.
+- **G55a HELD.**
+- **G55b HELD** (code +0.0028, inside the band; sums −0.005).
+- **G55c MISSED.** Plain long copies with the edges held read 8.784 bits a row against 4 (Z3 8.752): the switch's key does not reach
+  them.
+
+Misread term: I took the long rows' cost for the switch's. On a plain row the head face takes `s₀` from the change points, which stand
+inside the operand on 29 of 32 long rows, so the face reads part of the operand as its head, a template no act trained. The held edges
+mended FWED's long rows (2.93) because its key read her reads, which need no `s₀`; Z5's two keys read the head face, which does.
+
+The term (derived, 14:06 UTC): the span has one head edge. The head face reads `[q, s₀)` with the `s₀` the span takes, from the tail
+law, the edge store and the change points in that order, and wherever the edges are held or stored the face reads them too.
+
+**G56**, fixed at 14:06Z.
+- **G56a**, a premise read on Z5's plain long rows with the edges held: the head face's `s₀` stands where the change points put it,
+  inside the operand, on at least 29 of 32.
+- **G56b**, with the head face's `s₀` taken from the held edges as the span's is: plain long copies under 3 bits a row, and the 64
+  lowercase moves and the code panel within 0.003 bits a row of Z5's.
