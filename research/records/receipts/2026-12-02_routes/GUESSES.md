@@ -864,3 +864,33 @@ the centres.
 - **G29e.** The centres' share at a capital copy's item 1 under 0.1.
 
 If it holds, FWK founds by it with `own-centres` on, beside FWRB.
+
+**G29 read by the lead** (relayed 09:10Z). The read was on FWS0 under the running switch, the same read as G28, with the objective the
+joint code plus the fovea's own code at the centres (`W_k − F_k(x)/f(x)`). The fit reached 0.234 bits a place, and the centres' biases
+stand at −2.2 to −0.6 bits.
+- **G29a HELD.** Lowercase copies read 2.11 bits a row (start 2.36, G28 4.05). Their items read 1.42, 0.27, 0.16 and 0.05, and the
+  switch before items 2 and 3 is back at 0.75 and 0.85.
+- **G29b HELD.** Lowercase reversals read 1.64 (start 6.43). Item 1 at `ρ` = 1 reads 0.001.
+- **G29c HELD.** `Σ` over the 64 lowercase rows reads 24.40: copies 11.09 and reversals 13.31, against 11.98 at the start.
+- **G29d HELD.** Close-capitals read 4.124 against 4.134, sums 1.145 against 1.146, and differences 0.401 against 0.401.
+- **G29e HELD.** The centres' share at a capital copy's item 1 reads 0.015 (0.228 with the kinds at zero).
+
+**The first item answered on the host.** At the arm's own start, three terms answer the question of 05:45Z, which move's first item a
+place operator reads on a set it never moved:
+1. the switch runs along the act (G18);
+2. the kinds are keyed on the question's head (G28);
+3. the centres are charged by the fovea's own code (G29).
+
+The read puts about 24 of the 64 lowercase moves written whole at the field's own temperature, against 0 of 96 all day.
+
+**The build** (the lead). Two pieces are being built: the kinds' key reading the head, with the switch keeping `q̄` whole; and
+`own-centres` under the switched series. The engine's edge reads her face before the fovea, the codes the hypotheses read. The ruler's
+edge read it after the fovea's map, so G29 is read again on the engine's edge before the founding.
+
+**G30**, fixed at 09:11Z for FWK founded by G29, beside FWRB, read at its mean with the writes first. G26 was fixed for a founding by
+the `q̄` fit, which will not run.
+- **G30a.** Lowercase reversals written whole in at least 8 of 32 rows, lowercase copies in at least 6 of 32, and
+  `Σ_rows 2^(−c_row)` over the 64 rows at least 18.
+- **G30b.** Lowercase reversals under 2.5 bits a row, copies under 3.0.
+- **G30c.** The held passage on strands within 0.02 nats a place of FWRB's pair, the code panel within ±0.02, close-capitals within
+  0.3, and sums and differences within 0.1.
