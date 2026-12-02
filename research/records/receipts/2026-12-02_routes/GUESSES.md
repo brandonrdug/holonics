@@ -1122,3 +1122,32 @@ it changes nothing.
 - **G35a.** The lowercase reversals' stop under 0.15 bits a row; copies' and both capitals' stops within 0.02 of G34's.
 - **G35b.** Every answer place of every move kind within 0.01 bits a row of G34's restricted read.
 - **G35c.** `Σ` with the stop at least 7.4 of 32 on reversals, and copies' within 0.2 of 14.30.
+
+**G35 scored** (the lead, relayed 10:00Z; G34's lined read with the spent source). Stops, bits a row, restricted / spent: lowercase
+reversals 1.063 / 0.005, copies 0.182 / 0.005, reverse-capitals 0.074 / 0.000, copy-capitals 0.064 / 0.000, reverse-brackets 0.064 /
+0.011, copy-brackets 0.234 / 0.003, the digits 0.004 and 0.001 / 0.000. Every answer place reads the same under both. `Σ` with the stop:
+lowercase reversals 10.45 of 32 (the answers alone 10.54), copies 16.90 (16.98), reverse-capitals 31.98, copy-capitals 30.98.
+- **G35a MISSED by its letter, on the better side.** The reversals' stop fell under 0.15, but the copies' and capitals' stops fell too,
+  by 0.06 to 0.18, past the 0.02 band. Misread term: I read their residues as standing outside the spent source's reach. The same
+  hypotheses on the spent operand stood there, in fewer rows or at a smaller share.
+- **G35b HIT.**
+- **G35c** held on reversals (10.45), and copies stood past the band on the better side (16.90 against 14.30 ± 0.2).
+
+With the stop nearly free, every move set's `Σ` with the stop stands within 0.1 of its answers alone, and 27.4 of the 64 lowercase moves
+are expected whole on the lined frame.
+
+**The spent source's reach in FWE** (the lead). Where a close stands, every hypothesis reading the operand is dropped at that place, and
+a write that ran past the close would read the operand again. The law releases them for the rest of the act. Carrying the close's
+place along the act is a state of the same kind as the running switch's posterior. At 0.005 bits a row, a write passes the close in
+about one row in 300 (`1 − 2^(−0.005)`), so FWE goes as built and the carried place waits for a write that shows it.
+
+**G36**, fixed at 10:01Z for the arm FWE (FWK with the source's edges, the restricted close and the spent source) from FWK0, 1,800
+sections beside FWK, both read at their means on the lined panels with the writes first.
+- **G36a.** FWE writes at least 20 of the 64 lowercase moves whole, stop included, and FWK at most 3.
+- **G36b.** FWE's teacher-forced `Σ 2^(−c)` with the stop at least 24 of the 64 lowercase rows, its lowercase stops under 0.1 bits a
+  row, and the capitals' under 0.05.
+- **G36c.** FWE's held passage on strands within 0.01 nats a place of FWK's pair, its close-capitals, sums and differences within
+  G30c's bands of FWK, and its code panel within ±0.03 bits a row of FWK.
+
+Reason: the stop costs 0.005 bits a row at FWK0 and training only credits the close where it stands, so the writes follow M9 from the
+answers alone (27.4 expected at the start, less a draw's scatter of about 3.5). Outside acts and before every close nothing changes.

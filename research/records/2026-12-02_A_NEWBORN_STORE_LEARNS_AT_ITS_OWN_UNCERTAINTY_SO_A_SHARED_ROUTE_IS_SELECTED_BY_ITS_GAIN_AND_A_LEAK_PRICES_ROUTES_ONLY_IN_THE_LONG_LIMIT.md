@@ -652,6 +652,22 @@ is its image. A hypothesis that still reads the span would map a further place o
 source read whole is spent: from the close on, every hypothesis reading inside the span is released for the rest of the act. That is the
 release by the source's news, carried from the run that left to every run on the same source. G35 reads it.
 
+**The stop is nearly free** (G35, the lead, 09:59 UTC). With the source spent, the stops read, in bits a row, 0.005 on lowercase
+reversals (from 1.063) and on copies (from 0.182), 0.011 and 0.003 on the brackets, and 0.000 on the capitals and the digits. No answer
+place moves. Every move set's expected whole writes with the stop now stand within 0.1 of its answers alone:
+
+| Rows (of 32) | Expected whole, with the stop | Answers alone |
+|---|---|---|
+| Lowercase reversals | 10.45 | 10.54 |
+| Lowercase copies | 16.90 | 16.98 |
+| Reverse-capitals | 31.98 | |
+| Copy-capitals | 30.98 | |
+
+That is 27.4 of the 64 lowercase moves expected whole at FWK0's start on the lined frame, where FWR wrote 1 of 96 lowercase rows whole.
+So the write's end has one law with its start. A move maps the operand, a unit between two landmarks read where the map was seen whole,
+onto the act. The act ends where that map ends, and it closes with the boundary that opened its line. FWE carries it on the host and the
+card.
+
 ## 7. What this could repeat
 
 - **A temperature set by hand.** `P₀` is read from her face's spread, and the gain cools by the store's own information.
@@ -680,7 +696,7 @@ it was run. Four of the five arms hit. R2 missed on `b` at 40,000 sections (0.74
 guesses M1 to M4 were fixed at 05:56 UTC, before `meet.py` was written, and all four hit; M5 was fixed at 06:13 UTC before it was
 written, and hit; M6 was fixed at 06:19 UTC and hit, after its first run was corrected for an M-step that held only where `Z = 1`
 (GUESSES keeps both runs); M7 was fixed at 06:27 UTC, M7a hit and M7b missed its stated bound by the check's own round-off. M8 was fixed at 08:02 UTC before it was written; M8a and M8c hit, and M8b held three of its counts and missed the held switch's items 1 to 3 by 0.02. M9 was fixed at 08:10 UTC before it was written, and hit, and the lead's read of it on FWS's state found the writer drawing from the read (447.02 expected, 447 written). Of the lead's reads of this pass's guesses, G5 held once and missed once, G6 held three times and missed once, G7
-held once and missed three times, G8 held four times and missed twice, and G9 held on all four counts, G10 held once and missed three times, G11 missed all four (the fourth on the better side), G12 and G17 held, G14 held half and G15 missed, G18 held on its four teacher-forced counts and missed its writes, G20 held two counts and missed one by its number (1.010 against 1.0), G23 could not be read as fixed, G24 missed all four, G21 held all five on its first read and three at the regularised optimum, G27 held two and missed two, G28 held four and missed one, G29 held all five, my trace of FWK0's 0.17 gap missed both causes, G19 held three and missed the code panel, G30e missed, G31 held one of three letters (its lowercase stops held under (a) and (b)), G32 held, G33 held one clause of four, G34 held two letters and missed the reversals in its third; each miss's term is named in §6 and in GUESSES.
+held once and missed three times, G8 held four times and missed twice, and G9 held on all four counts, G10 held once and missed three times, G11 missed all four (the fourth on the better side), G12 and G17 held, G14 held half and G15 missed, G18 held on its four teacher-forced counts and missed its writes, G20 held two counts and missed one by its number (1.010 against 1.0), G23 could not be read as fixed, G24 missed all four, G21 held all five on its first read and three at the regularised optimum, G27 held two and missed two, G28 held four and missed one, G29 held all five, my trace of FWK0's 0.17 gap missed both causes, G19 held three and missed the code panel, G30e missed, G31 held one of three letters (its lowercase stops held under (a) and (b)), G32 held, G33 held one clause of four, G34 held two letters and missed the reversals in its third, G35 held two and missed one on the better side; each miss's term is named in §6 and in GUESSES.
 
 R2's misread term: I took `b`'s climb under the leak to relax at the leak's own rate. That holds only when the comparison's own mode is
 fast against the leak, and here the line's rate times the residual is no faster (`η/ε = 4`).

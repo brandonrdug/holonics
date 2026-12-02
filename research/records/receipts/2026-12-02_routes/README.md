@@ -44,6 +44,7 @@ Both checks are synthetic only. No state of the machine is read, and no card is 
   - G33's read (09:42 UTC; the tail rule misplaces edges), the writer's question read from the code, the tail law and G34, fixed at
     09:49 UTC.
   - the lined panels (09:52 UTC), G34's read (09:55 UTC; the edges hold, the reversals' stop does not), and G35, fixed at 09:57 UTC.
+  - G35's read (09:59 UTC; the stop nearly free in every move set, 27.4 of 64 lowercase moves expected whole).
 - `checks.py` holds the two routes under the line's rate, under a leak, with fresh sets and with the store's own gain. Run it with
   `python3 -I checks.py` (numpy).
 - `checks.out` is its output: 2.6 s wall time on one host thread of a cloud container.
@@ -86,4 +87,4 @@ faster than the leak (`η/ε = 4`).
   `ρ` to 0.0001 and codes her face alone (0.738 against 0.737), where the fovea's own code sets it to 1.0.
 
 **On the lead's state.** G3 was scored by the lead (two counts missed, one held), and so were G5 and G6 (in GUESSES with their
-misread terms), and so were G7 to G10. G11 was scored from F26; G18's four teacher-forced counts held, and its writes missed by M9's read. G13 is replaced by G22 for the arm beside FWR. G19 held three of four, and FWR is not taken. G4, G16, G22, G25, G30 and G35 await its reads and arms.
+misread terms), and so were G7 to G10. G11 was scored from F26; G18's four teacher-forced counts held, and its writes missed by M9's read. G13 is replaced by G22 for the arm beside FWR. G19 held three of four, and FWR is not taken. G4, G16, G22, G25 and G30 await its reads and arms, with FWE's.
