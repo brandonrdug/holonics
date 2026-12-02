@@ -650,6 +650,14 @@ carry nothing that opens the switch on a move, while every shut template pulls t
 to open from the long panel and the digits' moves, which she does not hold. A founding's rows are therefore both: the line's act rows in
 their share, which carry what shuts, and the panels' moved rows, which carry what opens (G58).
 
+Z5 writes on the card (the lead, 15:27 UTC; parity EQUAL once the card read the act's own classes for the head face where it had read
+the compared ones). With a record before the question she writes 59 of the 64 lowercase moves whole with their stop, every copy and reversal on
+capitals, digits and brackets whole, and 58 of 64 sums. On a plain row, whose question opens the passage, she writes the lowercase
+operand and then reads it again back and forth, since the spent source was built to stand only where a close does and a close is pushed
+only where a place stands before the question: a source read whole is spent whether or not a close stands, and the line end that closes
+a line no symbol opened is her face's (G59a). On the long copies that miss she stops near the operand's middle, where the change points
+put its end: the edge store's place (G47b, G59b).
+
 **The kinds keyed on the question alone carry the move** (G21, the lead, 08:52 UTC; FWS's mean, no training). The fovea's kinds took a
 key read from `q̄` alone. It was fitted by the joint code under the running switch on alternate rows of the moved kinds, and read on the
 other rows with the lowercase kinds whole. All five counts held:
