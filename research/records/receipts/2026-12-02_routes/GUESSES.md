@@ -1,0 +1,384 @@
+# Guesses for the two-route check (the place operator against her face's symbol route)
+
+Fixed 2026-12-02T05:48Z (read from `date -u`), before `checks.py` was written or run.
+
+**The model.** Each first answer item takes the margin `m = a_s + b` on its reference, in nats:
+- `a_s` is the face's symbol route, one entry per symbol;
+- `b` is the place operator's class store, one entry that every set reaches;
+- each row's covector is `r = 1 − σ(m)`.
+
+Each section reads 8 first items:
+- an entry moves by its rate times its rows' summed covector over 8, so at the line's rate `2^-12` a bias moves at most 0.44 bits in
+  1,800 sections, as the lead read;
+- the moved sets are 40 symbols whose route already holds 4 nats, with `b` founded at 0;
+- the unseen set's margin is `b` alone.
+
+| Arm | 1,800 sections | 40,000 sections |
+|---|---|---|
+| R1, the line as it stands (no leak, line rate) | `b` < 0.01 nats | `b` < 0.25 nats |
+| R2, a leak of `2^-14` on every entry | `b` < 0.1 | `b` in [0.8, 1.3]; the moved sets' margin falls under 1.5 nats (from 4) |
+| R3, half the rows from 30 fresh symbols the route never held, no leak | `b` in [0.05, 0.2] | `b` in [1.0, 2.0] |
+| R4, as R3, with `b`'s rate its own uncertainty (a newborn store's gain, `P ← 1/(1/P + p(1 − p))`, `P₀ = 1`) | `b` > 2 nats | |
+
+Added at 05:49Z, still before `checks.py` was run:
+
+| R5, moved sets only, with `b`'s own gain (no fresh sets, no leak) | `b` in [2, 4] nats (derived: `u = √(1 + 2e^(−4) n)` and `b = ln u` give about 3.1 at 14,400 rows) | `b` in [3.5, 4.5] at 10,000 sections |
+
+## Scores (read at 05:49Z from `checks.out`)
+
+| Arm | Reading | Score |
+|---|---|---|
+| R1 | 0.008 at 1,800; 0.162 at 40,000 | hit |
+| R2 | 0.009 at 1,800; 0.744 at 40,000 (moved sets 1.11) | **missed** on `b` at 40,000, under its range |
+| R3 | 0.111 at 1,800; 1.489 at 40,000 | hit |
+| R4 | 5.30 at 1,800 | hit |
+| R5 | 3.146 at 1,800; 4.003 at 10,000 | hit |
+
+**R2's misread term.** I took `b`'s climb under the leak to relax at the leak's own rate, as the linear two-route model does when the
+fast mode is fast. Here the fast mode is the line's rate times the residual, which is no faster than the leak (`η/ε = 4`), so at 2.4
+leak times `b` stands at 0.74 against a steady state near 1.05.
+
+## G3 read by the lead (record 2026-12-01_HER_FACETS §6.11 to §6.13; F20 to F24), and G4
+
+**G3.** Five one-change arms of 1,800 sections each:
+- **G3a MISSED.** Lowercase reversals' items 1 to 3 stayed at 3.1 to 4.0 bits a place.
+- **G3b MISSED.** No lowercase row was written whole (0 of 96 on every arm).
+- **G3c HELD.** Copies stayed closed.
+
+The misread term: G3 assumed the act-relative class store would be credited at the line's rate. It is credited only through the joined
+comparison's residual, which is near zero on moved sets where her face already writes the reference. At `2^-12` it moves at most
+0.44 bits in an arm (R1: 0.008 nats).
+
+**G4**, fixed at 05:49Z, before any build of it. The act-relative class stores of the fovea (and only they) take their rate from
+their own uncertainty, through one Laplace step of a single bias per row: `b += P r`, `P ← 1/(1/P + p(1 − p))`. `P₀` is read
+from her face's spread of the log-odds at the first items, never handed in. Everything else stays as the line has it, one change
+beside its control, 1,800 sections:
+- **G4a.** The lowercase reversals' items 1 to 3, teacher-forced, fall under 1.5 bits a place (3.1 to 4.0 now).
+- **G4b.** Lowercase reversals are written whole in at least a quarter of their rows (none now).
+- **G4c.** The code panel stands within ±0.05 bits a row of the control's at the mean of the saves.
+
+## The meet (the lead's follow-up, relayed 05:51Z), fixed at 05:56Z before `meet.py` was written
+
+The lead read on FWA's state that the learned budget gate, not the fovea, holds the first items back, and that the precision-weighted
+log-pool of the two faces (weights `1/H`) lifts them with no training. It asked for the meet's covector and for a law of the spread
+other than entropy. Synthetic only; no state of the machine is read.
+
+- **M1.** With the precisions held, the covector of `−log m(x)` at her face's logits is `α(m − e_x)`, and at the fovea's kinds'
+  log-weights `β Σ_u (m(u) − e_x(u)) F_k(u)/f(u)`. Central differences agree to a relative `1e-6` on 20 drawn places.
+- **M2.** Through the precisions, her logits take one more term, `(E_m[ℓ] − ℓ(x))·(αβ/H_p)·p_j(log p_j + H_p)` with `ℓ = log p − log f`.
+  Central differences agree to `1e-6` on the same places.
+- **M3.** A pointer that puts 0.99 on the reference on 80% of rows and 0.99 on another symbol on the rest, met with a face that holds
+  0.2 on the reference and spreads the rest over 63 symbols. The face alone codes 2.32 bits a row. The `1/H` meet codes no less than
+  the face alone (2.3 to 2.6 bits a row). The meet whose spread is each receiver's realized code (`1/(τH)`, `τ` its realized code over
+  its entropy) codes under 1.5.
+- **M4.** At a fixed rate `η` a single log-odds bias stands at a spread of `η/2` (rows one at a time) whatever its `p`. Read at
+  `p` = 0.5, 0.9 and 0.99, each within 10% of `η/2`.
+
+**Scores** (read at 05:57Z): M1 hit (worst relative gap 1.7e-8). M2 hit (3.7e-9). M3 hit: the face alone 2.322 bits a row, the `1/H`
+meet 2.456, the `1/(τH)` meet 1.231 (`τ` 18.0 for the pointer, 0.42 for the face). M4 hit: 0.987, 1.010 and 0.980 of `η/2`.
+
+**G5 and G6**, fixed at 05:57Z for the lead, on FWA's saved state, before any build:
+- **G5** (a host read). At rows where the fovea's entropy is under 1 bit, its realized code over its entropy stands above 3 on the
+  close-capitals rows and on the long copies, and under 1.5 at the lowercase reversals' items 4 to 6.
+- **G6** (read with no training: `τ` by the octave of each receiver's own entropy, fitted on one half of the rows and read on the
+  other). The `1/(τH)` meet holds close-capitals within 0.1 bits a row of FWA's 2.1, long copies under 15.0 bits a row, lowercase
+  reversals under 6.0 bits a row, and the code panel within 0.01 bits a row of FWA's 0.276.
+
+**G5 and G6 read by the lead** (relayed 06:07Z; host ruler `read-calibration` on FWA's mean, `τ` summed by the octave of entropy on even
+rows and read on odd rows).
+- **G5 HELD** at the lowercase reversals' items 4 to 6 (0.11, under 1.5).
+- **G5 MISSED** on long copies: the fovea's realized code over its entropy is 0.11 to 0.30 by item band, not above 3.
+- **G5 not read** on close-capitals: no place there has the fovea's entropy under 1 bit.
+- **G6**, in bits a row on odd rows (joined, `1/H` meet, `1/(τH)` meet):
+  - close-capitals 2.99, 3.61, 3.66: **MISSED**;
+  - long copies 42.8, 19.9, 9.7: held;
+  - lowercase reversals 13.1, 4.75, 4.44: held;
+  - the code panel 0.196, 0.208, 0.201: held;
+  - the whole cross panel 3.98, 3.45, 3.43.
+
+**G5's misread term.** I took the `1/H` meet's remaining cost on long copies for a pointer that is sharp and wrong. The fovea is
+underconfident there. Its no-source share `f_∅` is spread over the alphabet, so its entropy counts `f_∅ log A` for a share it seldom
+pays. `τ` raised the fovea's weight on long copies (19.9 to 9.7), for the opposite of the reason guessed.
+
+**G6's misread term.** I took the meet's cost on close-capitals for the fovea's calibration. A pool whose weights sum to one gives
+`m ∝ p^α f^β`, so any weight on the fovea tempers her face by `α`. Where her face writes the reference and the fovea is broad, the meet
+heats her face. Millman's meet averages two readings of one log face, sources in parallel. Her face and the fovea read different
+evidence, and evidence adds like sources in series: `log m = log p + log(f/u) − log Z`, which leaves her face as it is where the fovea
+holds nothing beyond its floor.
+
+**G7**, fixed at 06:09Z for the lead, a read with no training on the same split as G6. The meet in series, `m ∝ p·f` (each face as it
+stands, the fovea's with its no-source share):
+- **G7a.** Close-capitals within 0.15 bits a row of the joined 2.99.
+- **G7b.** Lowercase reversals under 4.44 bits a row.
+- **G7c.** Long copies under 9.7 bits a row.
+- **G7d.** The code panel within 0.02 bits a row of the joined 0.196.
+
+**G7 read by the lead** (relayed 06:11Z; bits a row on odd rows: joined, parallel `1/H`, parallel `1/(τH)`, series `p·f`, series
+`p^(1/τ_p) f^(1/τ_f)`):
+- close-capitals 2.99, 3.61, 3.66, 7.99, 16.7: **G7a MISSED** (the series costs 5 bits, not 0.15);
+- lowercase reversals 13.1, 4.75, 4.44, 2.82, 1.91: **G7b HELD**;
+- lowercase copies 11.1, 7.20, 7.11, 3.34, 3.72;
+- long copies 42.8, 19.9, 9.69, 10.7, 30.7: **G7c MISSED** by 1.0;
+- the code panel 0.196, 0.208, 0.201, 0.175, 0.111: **G7d MISSED** by 0.001 past the band, on the better side;
+- product-w4 12.8, 12.2, 12.1, 13.5, 19.7; sum 0.77, 0.77, 0.75, 0.80, 2.01;
+- the whole cross panel 3.98, 3.45, 3.43, 3.71, 6.27.
+
+**G7a's misread term.** I took the fovea's no-source share for its belief that no operator applies. A source in series is evidence
+only where it applies, and that it applies is a hypothesis of its own. Averaged over it with a prior `ρ`, the meet is
+`m = [(1 − ρ) p + ρ Z m_s] / [(1 − ρ) + ρ Z]`, with `m_s ∝ p f/u` and `Z = Σ_u p(u) f(u)/u`. This equals the series with the fovea's
+face `f′ = (1 − ρ) u + ρ f`, so the series is right once the fovea's no-source share is its probability of not applying. That share
+stands too small on close-capitals, where the fovea is broad and wrong. It stands too large on long copies, where `τ` read the fovea
+underconfident (0.11 to 0.30).
+
+**M5**, fixed at 06:13Z before it was written, in `meet.py`:
+- The switched series equals the series with `f′` to `1e-12`.
+- On a synthetic of two regions, EM's `ρ` (the mean of each row's responsibility, `r_x = ρ (f(x)/u) / ((1 − ρ) + ρ f(x)/u)`) settles
+  under 0.2 where the fovea points wrong and over 0.8 where it points right.
+- Then the switched series codes the wrong region within 0.2 bits a place of her face alone, and the right region within 0.1 of the
+  plain series.
+
+**G8**, fixed at 06:13Z for the lead, a ruler's read with no training on G6's split. `ρ` is fitted by EM on even rows, one per region;
+this keys by a named region, so it is a ruler's ceiling and no law. The switched series is read on odd rows:
+- **G8a.** Close-capitals within 0.3 bits a row of the joined 2.99.
+- **G8b.** Lowercase reversals under 3.0.
+- **G8c.** Lowercase copies under 3.6.
+- **G8d.** Long copies no more than the series' 10.7.
+- **G8e.** The code panel under 0.18.
+- **G8f.** The whole cross panel under 3.43.
+
+**M5 scored** (06:14Z): hit on all three. The identity holds to 4.4e-16. EM's `ρ` settles at 0.000 on the wrong region and at 0.942 on
+the right one. The switched series codes the wrong region at 0.322 bits a place, which is her face alone (the series 2.603). It codes
+the right region at 0.925, against the series' 1.016.
+
+**G8 read by the lead** (relayed 06:18Z; read half, fit and read halves alternating within each kind; bits a row: joined, series,
+switched with `ρ` by EM on the fovea's own code, switched with `ρ` per kind fitted on the joint code):
+- close-capitals 2.99, 7.99, 7.99, 2.99: **G8a MISSED** with the EM I gave (`ρ` settles at 0.999); held at the joint ceiling (`ρ` = 0);
+- lowercase reversals 13.1, 2.82, 2.82, 2.82: **G8b HELD**;
+- lowercase copies 11.1, 3.34, 3.34, 3.34: **G8c HELD**;
+- long copies 34.8, 8.70, 8.70, 8.70: **G8d HELD**;
+- the code panel 0.196, 0.175, 0.175, 0.175: **G8e HELD**;
+- the whole cross panel 3.98, 3.71, 3.64, 3.07: **G8f MISSED** with that EM, held at the joint ceiling.
+
+**G8's misread term: the responsibility's null.** I wrote `r_x = ρ (f(x)/u)/q(x)`, the fovea's own code against chance. In the
+switched meet the hypothesis "the fovea does not apply" predicts her face, not chance. The prior weight on the series is
+`π = ρZ/((1 − ρ) + ρZ)`, so `m = (1 − π) p + π m_s` and the responsibility is `r = π m_s(x)/m(x)`. Its evidence is
+`f(x)/(uZ)`: the fovea's ratio at the reference over its mean ratio under her face. On close-capitals the fovea beats chance (it knows
+the symbol is a capital) and loses to her face's own expectation (she knows that too). The joint code's covector at `ρ`'s logit is
+exactly `π − r`, so descent of the joint comparison is EM's step for the switch, as the lead read.
+
+**M6**, fixed at 06:19Z before it was written, in `meet.py`:
+- **M6a.** The derivative of `−log m(x)` in `ρ`'s logit equals `π − r` to `1e-6` (central differences, 50 drawn places).
+- **M6b.** A region where her face holds 0.6 on the reference and 0.3 on another capital, and the fovea 0.6 on that capital and
+  0.15 on the reference. There, EM on the fovea's own code settles `ρ` over 0.9 and EM on the joint code under 0.1. The joint switch
+  codes within 0.05 bits a place of her face alone.
+- **M6c.** Where her face writes the reference at 0.95 and the fovea points at it, `π − r < 0`: the joint comparison credits the
+  switch where her face is already right. A convex mixture's covector at its gate, `(f(x) − p(x))/m(x)`, is negative there whenever
+  `f(x) < p(x)`.
+
+**M6 scored** (06:20Z): hit on all three, after one correction to the check.
+- **M6a.** The derivative agrees with `π − r` to 7.2e-8.
+- **M6b, the first run.** It set `ρ ← r`, which is EM's M-step only where `Z = 1`, since the series' prior weight is `π`, not `ρ`. It
+  drove the joint `ρ` to 1.0. The corrected check descends `ρ`'s logit by `π − r` (M6a). Then the own-code EM settles `ρ` at 1.0 and
+  the joint code at 0.0001. The joint switch codes 0.738 bits a place, against her face's 0.737 and the series' 1.584.
+- **M6c.** `π − r` = −0.00127 where her face writes the reference at 0.95 and the fovea points at it: the joint comparison opens the
+  switch there, though weakly. The convex mixture's `(f(x) − p(x))/m(x)` is −0.442 there, which shuts its gate.
+
+**G9**, fixed at 06:20Z for the lead: the law's own read, with no training of the machine. The switch is a kind of its own,
+`ρ = σ(⟨a, r̂⟩ + ⟨a′, q̄⟩ + b)` on her read, fitted on the fit half by descending the joint code (covector `π − r` through `r̂` and
+`q̄`) and read on the read half:
+- **G9a.** The whole cross panel under 3.25 (the ceiling 3.07, the calibrated parallel meet 3.43).
+- **G9b.** Close-capitals within 0.3 bits a row of 2.99.
+- **G9c.** Lowercase reversals, lowercase copies and long copies within 0.3, 0.3 and 0.5 bits a row of the per-kind ceiling's 2.82,
+  3.34 and 8.70.
+- **G9d.** The code panel within 0.01 bits a row of 0.175.
+
+**G9 read by the lead** (relayed 06:23Z; `read-switch-parts` and `tools/switch_ruler.py`, full-batch descent on the joint code over
+the fit half of all three panels, 3,222 places, read on the read half):
+- **G9a HELD.** The whole cross panel reads 3.014 bits a row, under the per-kind ceiling's 3.07.
+- **G9b HELD.** Close-capitals 2.974 (`ρ` 0.09).
+- **G9c HELD.** Lowercase reversals 2.86 (`ρ` 0.99), lowercase copies 3.37 (`ρ` 0.97), long copies 8.81.
+- **G9d HELD.** The code panel 0.178.
+
+**The held read** (lowercase kinds kept out of the fit, 2,850 places, read whole). Bits a row, against the series and her face alone:
+- lowercase reversals: `ρ` 0.345, 5.81 (2.48, 23.9);
+- lowercase copies: `ρ` 0.072, 7.42 (3.23, 13.5);
+- close-lowercase: `ρ` 0.006, 31.1 (37.0, 31.5).
+
+The switch fitted where she moves opens only partly on the set she never moved.
+
+**Why the gain cannot carry it.** G4's gain sets how fast a store learns on the rows that reach it, and no lowercase move reaches it.
+What carries the switch to a set it never saw is its key. The switch reads `⟨a, r̂⟩` at the act's own place, where her read is about to
+write a lowercase letter, and `⟨a′, q̄⟩`, a mean over every place of the question, the set's symbols included. Both carry the set. A key
+that serves every set reads what every set's rows share: the question's template, the places where every row's path converges.
+
+**G10**, fixed at 06:24Z for the lead, a held read with no training (lowercase kinds kept out of the fit, read whole):
+- The switch reads only the question's read weighed by her own agreement,
+  `q̄_w = Σ_(q<p<a) w_p r̂_p / Σ w_p`, where `w_p` is her face's probability of the written symbol at `p`.
+- `ρ = σ(⟨a′, q̄_w⟩ + b)`, fitted by the joint code as G9 was.
+- The template words she codes cheaply weigh in, and the set's symbols, which she codes at near the log of the set's size, weigh out.
+
+The guesses:
+- **G10a.** Lowercase reversals: `ρ` over 0.8 and under 3.5 bits a row.
+- **G10b.** Lowercase copies: `ρ` over 0.8 and under 4.5 bits a row.
+- **G10c.** Close-lowercase within 1 bit a row of her face's 31.5, with `ρ` under 0.1.
+- **G10d.** Close-capitals within 0.1 of 3.01, and the code panel within 0.01 of 0.179.
+
+A second column with `⟨a, r̂⟩` dropped but `q̄` unweighted tells which of the two changes carries it.
+
+**G10 read by the lead** (relayed 06:26Z; lowercase out of the fit, read whole). Each key below is fitted by the joint code.
+
+| Key | Reversals: `ρ`, bits a row | Copies: `ρ`, bits a row | Close-lowercase | Close-capitals | Code | Long copies |
+|---|---|---|---|---|---|---|
+| `q̄_w` | 0.375, 4.47 | 0.684, 3.55 | `ρ` 0.000, 31.51 | 3.13 | 0.176 | 8.76 |
+| `q̄` alone | 0.664, 3.19 | 0.840, 3.36 | `ρ` 0.004, 31.25 | 3.03 | 0.177 | 8.74 |
+| `r̂ + q̄` (G9) | 5.81 | 7.42 | | | | |
+
+Scores on `q̄_w`:
+- **G10a MISSED.**
+- **G10b MISSED** on its `ρ` clause (3.55 is under 4.5).
+- **G10c HELD.**
+- **G10d MISSED** by 0.02 on close-capitals; the code panel held.
+
+**G10's misread term.** I took the set's symbols in the question for what carries the set into the key. The set entered at the act's
+own place: dropping `⟨a, r̂⟩` alone carries the switch across sets (reversals 5.81 to 3.19). The question's operand places carry the
+move's structure along with the set. Weighing them out by her agreement drowned that part, as the lead read.
+
+**M7**, fixed at 06:27Z before it was written, in `meet.py`. Under the switched series
+`m(x) = p(x)[(1 − ρ) + ρ f(x)/u] / [(1 − ρ) + ρZ]`, with the fovea's face `f = Σ_k π_k g_k` and `π_k` a softmax over its kinds:
+- **M7a.** Her logits take exactly `m − e_x`, the joint residual, with no weight.
+- **M7b.** The kinds' log-weights take `π (E_(m_s)[F_k/f] − π_k) − r (F_k(x)/f(x) − π_k)`, where `F_k = π_k g_k` and `π` is the
+  series' prior weight.
+
+Both agree with central differences to `1e-6` on 50 drawn places.
+
+**G11**, fixed at 06:27Z for the lead's arm. The switched series replaces the parallel meet as the join under the fovea's budget. The
+switch is `ρ = σ(⟨a′, q̄⟩ + b)`, a kind of its own founded from the `q̄`-alone fit. It is trained by `π − r` at the line's rate, for
+1,800 sections beside its control. Scored at the arm's saved mean, with the writes read first:
+- **G11a.** Lowercase reversals' items 1 to 3, teacher-forced, under 1.5 bits a place.
+- **G11b.** Lowercase reversals written whole in at least a quarter of their rows.
+- **G11c.** Lowercase reversals and lowercase copies under 3.6 and 3.8 bits a row.
+- **G11d.** Close-capitals within 0.1 bits a row of the control, and the code panel within ±0.05.
+
+**M7 scored** (06:27Z).
+- **M7a HIT.** Her logits' covector agrees to 2.6e-9.
+- **M7b MISSED** its stated bound at the stated step: 7.6e-6 relative at `h = 1e-6`.
+  - The misread term is the check's own round-off, not the formula. The absolute gap is 1.7e-9, on a place where the covector is only
+    4.1e-5, so the error is the float's spacing over `h`.
+  - The same places read 4.1e-7 relative at `h = 1e-5` and 8.2e-8 at `h = 1e-4`. That read was made in a host session, and `meet.py`
+    keeps the stated step.
+
+**What the lead reported at 06:55Z.** F25 (the parallel `1/H` meet beside FWA, 1,800 sections) was not taken.
+- Lowercase reversals, teacher-forced: items 4 to 6 read 0.004 bits a place, and items 1 to 3 read 1.61.
+- Lowercase moves were written whole 0 of 96 times.
+- F26 (G11's arm, FWS beside FWA) is on the card. Its switch is founded from the question-alone fit on FWA0, the arm's start.
+- On FWA0 that fit opens little on lowercase: reversals `ρ` 0.09 (10.6 bits a row), copies `ρ` 0.21 (3.03). FWA's mean read 0.66 and
+  0.84. Outside every act the founded bias gives `ρ` 0.90.
+
+**What follows.** G11 stands as fixed. Two consequences:
+- **The switch cannot follow its key's geometry at the line's rate.** The question read came to carry the move across sets only
+  through FWA's 1,800 sections. At `2^-12`, with a credit of about `10^-3` where her face is right (M6c), the founded slopes barely move
+  in an arm.
+- **Outside acts the switch stands at 0.90.** Where her face disagrees with the fovea (`Z` = 0.1), the series' prior weight `π` is
+  still 0.47. So the held passage's code in nats a place is the read that shows whether prose pays for it.
+
+**G12**, fixed at 06:56Z for the lead: a free read of FWA0's founded switch applied to FWA's mean state, lowercase held out. Lowercase
+reversals' `ρ` stays under 0.3: FWA0's slopes do not read FWA's geometry.
+
+**G13**, fixed at 06:56Z for the next arm. The switch takes its own gain, G4's law on the switch:
+- `P₀` is the founding fit's inverse Hessian of the joint code (its own uncertainty), and one Laplace step a row moves `(a′, b)`.
+- Founded from FWA0's fit, 1,800 sections beside F26: G11's four counts hold, where F26 misses G11a.
+
+**G12 read by the lead** (relayed 06:58Z; `switch_ruler.py apply=`). **HELD.** FWA0's founded switch, applied unchanged to FWA's mean
+questions:
+- lowercase reversals: `ρ` 0.095, 8.89 bits a row;
+- lowercase copies: `ρ` 0.185, 5.26 bits a row;
+- moved sets: 0.52 to 0.55; closes: 0.001 to 0.004.
+
+The integer founding reproduces the float fit on FWA0's own questions to three decimals.
+
+**The lowercase copy's second place** (`read-routes` on FWM2's mean). How much of the reference each face holds:
+
+| Place | Fovea | Her face | Joined |
+|---|---|---|---|
+| Lowercase copy, items 1 to 3 | 0.04 | 0.25 | 0.20 |
+| Lowercase copy, items 4 to 6 | 0.08 | | |
+| Lowercase copy, the spaces after items 1 to 3 | 0.26 | 0.60 | 0.69 |
+| Lowercase reversal, items 1 to 3 | 0.63 | | |
+| Lowercase reversal, items 4 to 6 | 0.998 | | |
+
+**Two terms, not one.**
+- **Items 1 to 3 lack the landmark.** The copy's first source is the operand's start, which stands at no fixed offset from her act.
+- **Items 4 to 6 are not a landmark's absence.** Once three items are written, teacher-forced, the copy's lag is in the coincidences.
+  A fovea holding 0.08 there means either that its lag kind does not hold the row's lag, or that the kinds' weighing turns it down. The
+  kinds' key reads `⟨a_k, r̂⟩` at the act's own place, the term that carried the set into the switch's key (G10). The reversals' mirrors
+  survive on lowercase, so it may be the lags that this key turns down.
+
+**G14**, fixed at 06:59Z for the lead, a read on FWM2's mean at lowercase copies' items 4 to 6:
+- **G14a.** The lag kind's own face, before the kinds are weighed, holds over 0.8 of the reference.
+- **G14b.** The lag kind's weight among the kinds stands under 0.2 there, against over 0.5 at the capital copies' items 4 to 6.
+
+If both hold, the kinds' key drops `⟨a_k, r̂⟩` as the switch's did.
+
+**G15**, fixed at 06:59Z for the lead, a read on the same state.
+- The operand's first place is the question's largest rise of her news, `c_t − c_(t−1)`, in over 80% of lowercase copy rows and over
+  80% of capital copy rows.
+- This is the copy's landmark: an edge of her news, read by the landmark law on the news's first difference (one law on another
+  stream). The copy's first source is that edge.
+
+**G14 and G15 read by the lead** (relayed 07:01Z; `read-copy-terms` on FWM2's mean, cross panel, 32 rows a kind).
+
+G15, rows whose operand's first place is the question's largest rise of her news:
+
+| Kind | Rows | Score |
+|---|---|---|
+| Lowercase copies | 18 of 32 | MISSED |
+| Capital copies | 17 of 32 | MISSED |
+| Digit copies | 32 of 32 | |
+| Bracket copies | 32 of 32 | |
+| Lowercase reversals | 24 of 32 | |
+| Capital reversals | 15 of 32 | |
+
+G14, the held lags' own face on the reference and their share among every kind, in thousandths:
+
+| Place | Own face | Share |
+|---|---|---|
+| Lowercase copies, items 1 to 3 | 356 | 0 |
+| Lowercase copies, items 4 to 6 | 800 | 17 |
+| Lowercase copies, items 7 on | 1000 | 172 |
+| Capital copies, items 4 to 6 | 15 | 0 |
+| Digit copies, items 4 to 6 | 0 | 0 |
+| Bracket copies, items 4 to 6 | 47 | 0 |
+| Reversals, every set | 0 to 24 | 0 |
+
+- **G14a MISSED** by its letter: 0.800 at the bound, not over it.
+- **G14b HELD** at lowercase copies (under 0.2) and **MISSED** at capital copies (0.000, not over 0.5).
+
+**G15's misread term.** The edge of a run is a change of the news's level, not its first difference. Inside a random operand, a rise
+from a cheap letter to a dear one is as large as the rise at the operand's start. That holds wherever the template and the operand are
+letters of one kind. Digits and brackets are unlike the verb's letters, so there the rise at the start stands alone (32 of 32).
+
+**G14b's misread term.** I expected the moved sets' copies to keep the held kind open. The budget's convex mixture credits a kind only
+where the fovea beats her face. On the moved sets she writes every copy, so the held lags were only ever charged, and the weighing shut
+them at every answer item of every move. That is the gate's failure in the kinds. Under the switched series the kinds take M7b's
+covector, `− r (F_k(x)/f(x) − π_k)` against `π E_(m_s)[F_k/f]`. That credits a kind wherever it agrees with the written symbol, in
+proportion to the responsibility.
+
+**G16**, fixed at 07:02Z for the lead: a read before the kinds' arm, with no training of the machine.
+- The kinds' key reads `q̄` alone.
+- The weights `(a′_k, b_k)` are founded by a fit on the switched series' joint code over FWA0's moved sets, as the switch was.
+- Lowercase is held out, then read whole.
+
+The guesses:
+- **G16a.** The held kind's share at lowercase copies' items 4 to 6 stands over 0.5.
+- **G16b.** Lowercase copies read under 3.0 bits a row (3.36 with the switch alone).
+- **G16c.** Lowercase reversals no worse than the switch alone's 3.19 + 0.2.
+
+**G17**, fixed at 07:02Z for the lead, a host read on FWM2's mean. The operand's first place is the question's single change point of
+her news level, the split of the question's places into two runs that most separates their mean news. It holds in over 80% of the
+lowercase copy rows and of the capital copy rows.
+
+**G17 read by the lead** (relayed 07:04Z; `read-copy-terms` on FWM2's mean, cross panel). **HELD.** The rise
+`n₁n₂/n·(m₂ − m₁)²` is the question's single change point of her news level over places 1 to the act's first. It falls at the operand's
+first place in 32 of 32 rows of every move kind (copy, reverse, close) of every set (lowercase, capitals, digits, brackets). The
+arithmetic kinds read 0 of 32 to 0 of 64. There the ruler's "operand" is the place after the first space, not where a sum's operands
+begin, so that count reads the ruler's parse and not the law.

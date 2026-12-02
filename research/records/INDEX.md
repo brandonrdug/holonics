@@ -16,6 +16,7 @@ Months: [December 2026](#december-2026), [November 2026](#november-2026), [Octob
 
 ## December 2026
 
+- 2026-12-02 [A newborn store learns at its own uncertainty so a shared route is selected by its gain and a leak prices routes only in the long limit](2026-12-02_A_NEWBORN_STORE_LEARNS_AT_ITS_OWN_UNCERTAINTY_SO_A_SHARED_ROUTE_IS_SELECTED_BY_ITS_GAIN_AND_A_LEAK_PRICES_ROUTES_ONLY_IN_THE_LONG_LIMIT.md)
 - 2026-12-01 [A part is expressed while its tension pays its upkeep at one price a center is a limb whose ports are her other parts and it joins two limbs at the clock they share through a store that covers their lag](2026-12-01_A_PART_IS_EXPRESSED_WHILE_ITS_TENSION_PAYS_ITS_UPKEEP_AT_ONE_PRICE_A_CENTER_IS_A_LIMB_WHOSE_PORTS_ARE_HER_OTHER_PARTS_AND_IT_JOINS_TWO_LIMBS_AT_THE_CLOCK_THEY_SHARE_THROUGH_A_STORE_THAT_COVERS_THEIR_LAG.md)
 - 2026-12-01 [A propagation closes where its loops close confusion is a heat two receivers keep friction charged by the turn ends it in a choice and grokking is the deposit that closes the squares](2026-12-01_A_PROPAGATION_CLOSES_WHERE_ITS_LOOPS_CLOSE_CONFUSION_IS_A_HEAT_TWO_RECEIVERS_KEEP_FRICTION_CHARGED_BY_THE_TURN_ENDS_IT_IN_A_CHOICE_AND_GROKKING_IS_THE_DEPOSIT_THAT_CLOSES_THE_SQUARES.md)
 - 2026-12-01 [A square closes up to a gyration a carry is the curvature of the square two tile axes make and only coprime tiles are flat](2026-12-01_A_SQUARE_CLOSES_UP_TO_A_GYRATION_A_CARRY_IS_THE_CURVATURE_OF_THE_SQUARE_TWO_TILE_AXES_MAKE_AND_ONLY_COPRIME_TILES_ARE_FLAT.md)
