@@ -13,7 +13,8 @@ Both checks are synthetic only. No state of the machine is read, and no card is 
   - M5 and G8, fixed at 06:13 UTC (M5 hit; G8 read by the lead, four held and two missed);
   - M6 and G9, fixed at 06:19 and 06:20 UTC (M6 hit after one correction of the check, kept in GUESSES; G9 held on all four counts);
   - G10, fixed at 06:24 UTC after G9's held read, and read by the lead (one held, three missed);
-  - M7 and G11, fixed at 06:27 UTC (M7a hit, M7b missed its bound by round-off).
+  - M7 and G11, fixed at 06:27 UTC (M7a hit, M7b missed its bound by round-off);
+  - G12 and G13, fixed at 06:56 UTC after the lead's read of the arm's start.
 - `checks.py` holds the two routes under the line's rate, under a leak, with fresh sets and with the store's own gain. Run it with
   `python3 -I checks.py` (numpy).
 - `checks.out` is its output: 2.6 s wall time on one host thread of a cloud container.
@@ -51,4 +52,4 @@ faster than the leak (`η/ε = 4`).
   `ρ` to 0.0001 and codes her face alone (0.738 against 0.737), where the fovea's own code sets it to 1.0.
 
 **On the lead's state.** G3 was scored by the lead (two counts missed, one held), and so were G5 and G6 (in GUESSES with their
-misread terms), and so were G7 to G10. G4 and G11 await its arms.
+misread terms), and so were G7 to G10. G4 and G11 to G13 await its reads and arms.
