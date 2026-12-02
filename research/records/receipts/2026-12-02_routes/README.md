@@ -27,6 +27,8 @@ Both checks are synthetic only. No state of the machine is read, and no card is 
     her face alone), and G24, fixed at 08:35 UTC for the strand read.
   - G24's read by the lead (08:48 UTC; all four missed: F26 cost her prose 0.41 nats a place on strands), the order and G25, fixed
     at 08:50 UTC.
+  - G21's read by the lead (08:52 UTC; all five held: lowercase reversal rows 4.70 to 1.50 bits), the order and G26, fixed at
+    08:53 UTC.
 - `checks.py` holds the two routes under the line's rate, under a leak, with fresh sets and with the store's own gain. Run it with
   `python3 -I checks.py` (numpy).
 - `checks.out` is its output: 2.6 s wall time on one host thread of a cloud container.
@@ -69,4 +71,4 @@ faster than the leak (`η/ε = 4`).
   `ρ` to 0.0001 and codes her face alone (0.738 against 0.737), where the fovea's own code sets it to 1.0.
 
 **On the lead's state.** G3 was scored by the lead (two counts missed, one held), and so were G5 and G6 (in GUESSES with their
-misread terms), and so were G7 to G10. G11 was scored from F26; G18's four teacher-forced counts held, and its writes missed by M9's read. G13 is replaced by G22 for the arm beside FWR. G4, G16, G19, G21, G22 and G25 await its reads and arms.
+misread terms), and so were G7 to G10. G11 was scored from F26; G18's four teacher-forced counts held, and its writes missed by M9's read. G13 is replaced by G22 for the arm beside FWR. G4, G16, G19, G22, G25 and G26 await its reads and arms.
