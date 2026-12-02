@@ -34,6 +34,8 @@ Both checks are synthetic only. No state of the machine is read, and no card is 
   - G27's read (made at 08:58 UTC, before it was fixed; two held, two missed), and G28, fixed at 09:04 UTC.
   - G28's read by the lead (09:07 UTC; four held, one missed), and G29, fixed at 09:08 UTC.
   - G29's read by the lead (09:10 UTC; all five held: about 24 of the 64 lowercase moves expected whole), and G30, fixed at 09:11 UTC.
+  - FWK's build and G29 read again on the engine's own head (09:18 UTC; every clause holds), and the check of the engine's
+    `read-fovea` against the ruler, fixed at 09:20 UTC.
 - `checks.py` holds the two routes under the line's rate, under a leak, with fresh sets and with the store's own gain. Run it with
   `python3 -I checks.py` (numpy).
 - `checks.out` is its output: 2.6 s wall time on one host thread of a cloud container.
