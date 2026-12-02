@@ -1517,3 +1517,4 @@ import HolonicsResearch.HNN.StreamHeat
 import HolonicsResearch.HNN.TensionDose
 import HolonicsResearch.HNN.MoveSpan
 import HolonicsResearch.HNN.LeverDose
+import HolonicsResearch.Mathematics.Unfolding

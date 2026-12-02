@@ -1,0 +1,21 @@
+ok a product's every state names the product
+ok the head's carry stays under the multiplier
+ok a product's chain ends with its operand spent and no carry
+ok a quotient's chain is the product's chain read upward, its carry the remainder
+ok a sum's and a difference's every state names the value
+ok a count's scan keeps the count
+ok a product's lines hold one length, the operand's and the settled digits' columns, and the head's operands above
+ok the reference's sketch
+ok a single place is one step, the plain record
+ok a quotient's lines are the product's states upward: one length, held columns, the head's operands above
+ok the quotient's sketch
+ok past its leading zeros a quotient's lines are its product's, read upward
+ok the finest chain is kept, fine and whole
+ok a chain that skips lines is kept and whole, and not the finest
+ok the bare answer is kept and whole
+ok a planted carry one low is read: the chain is not kept
+ok a planted answer one digit long is read
+ok a quotient's chain is kept, fine and whole, and a planted remainder is read
+ok a chain two places a step is the same class at radix one hundred
+ok the census reads the held places
+ok the census reads a quotient's held places
