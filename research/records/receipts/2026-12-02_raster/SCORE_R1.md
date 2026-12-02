@@ -38,3 +38,9 @@ code 228 against 231 of 256 (10, 13); long and theory 0 against 0 of 20 on whole
 One term stands under R4, R5 and R6: her reach. What lies more than about thirty places back adds nothing to her code
 (`store.cut-read-horizon-thirty-places`). A line is 28 places, so the copy of the line above is in reach and it took in one lap; a
 frame is 784, so the image's shape, its loops and its name are out of reach. The same reach stops her long copies of text early.
+
+**Sound** (`VOICE_R1.txt`, `voice.py` of November 30, the sound panel at 800 samples a voice on both means; 3,200 refused at place
+885 on both, a limit of the writer's realization on long writes): no voiced frame in either. On the clear voice (wave:32, voiced in
+71% of its real frames at 88 Hz) both read aperiodicity 0.50 and 0.53 against a voiced bound of 0.25; their envelopes stand within
+a decibel of each other. R1A left the sound for text earlier on two of four voices (705 and 268 samples, against 800 and 718). R7's
+sound clause holds: the slice carries no pitch into the voice, and takes none from it.
