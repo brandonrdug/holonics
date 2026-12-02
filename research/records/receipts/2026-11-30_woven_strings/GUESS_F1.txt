@@ -736,3 +736,76 @@ under e5ux beside FWA (its control).
 - F24d: the lowercase copies' items 1 to 3 within ±0.3 bits a place of FWA's (the centres read wrong at a copy, and her state there tells
   them so).
 The rule: the line takes the own comparison at the centres (with what it stands on) where F24a or F24b holds with F24c.
+
+GUESS_F23 scored 2026-12-02 05:14 UTC, on p322 (FWA under e5ux against FWW under e5uv, both from FWW0's state; parity of e5ux EQUAL on FB2_fovac_parity,
+all 3,138 entries of its weighing moved; gate 3 of e5ux EQUAL). Sections at a median of 988 ms. Paired, FWA - FWW (bits a row, z): +600
+code +0.103 (+3.1), cross +1.161 (+6.5), the cross without its lowercase moves +0.336 (+3.2), long -2.53 (-1.6); +1,200 code +0.061
+(+1.8), cross +1.105 (+6.4), +0.300 (+3.2), long -2.03 (-1.2); +1,800 code +0.090 (+2.9), cross +1.169 (+6.6), +0.292 (+3.2), long +0.08
+(+0.0). Lowercase reversals' items 1 to 3 at +1,800: 3.126 bits a place under FWA, 3.682 under FWW (items 4 to 6 0.937 against 0.956);
+lowercase copies' items 1 to 3 2.896 against 2.451. Writes at +1,800: lowercase moves 0 of 96 under both; cross 448 against 455 of 672,
+code 226 against 219 of 256; squares: copy-reverse close 45 against 40, sums 41 against 45. The question's slopes at FWA's mean of +1,800
+stand at 0.080 to 0.114 a unit of her read (root mean square), her read's at 0.036 to 0.058; the centres -0.12 to -0.05 bits.
+(a) MISSED (0.56 bits lower, short of the bound). (b) MISSED. (c) MISSED (the cross panel's other kinds 0.29 to 0.34 bits a row worse,
+the code panel 0.06 to 0.10).
+The rule: not taken. Read: the question's read moves the reversals' first items most of any arm tonight and costs every other kind of
+the cross panel: its slopes grew twice her read's, on a mean read that holds one sign over a whole act.
+
+GUESS_F24 scored 2026-12-02 05:44 UTC, on p322 (FWB against FWA, both under e5ux from FWA0's state). Sections at a median of 969 ms. Paired, FWB - FWA
+(bits a row, z): +600 code +0.406 (+9.7), cross +0.525 (+5.2), the cross without its lowercase moves +0.859 (+9.0), long +44.0 (+7.3);
++1,200 code +0.348 (+7.9), cross +0.481 (+4.7), +0.744 (+7.1), long +57.1 (+8.0); +1,800 code +0.325 (+6.8), cross +0.276 (+3.3), +0.551
+(+6.9), long +64.7 (+8.6). Lowercase reversals' items 1 to 3 at +1,800: 4.017 bits a place under FWB, 3.126 under FWA; lowercase copies'
+items 1 to 3 2.820 against 2.896. Writes at +1,800: lowercase moves 0 of 96 under both; cross 433 against 448, code 223 against 226;
+squares: copy-reverse close 38 against 45, sums 38 against 41. The centres at FWB's mean of +1,800: -0.039 to -0.035 bits.
+(a) MISSED. (b) MISSED. (c) MISSED (the long copies 65 bits a row worse). (d) HELD.
+The rule: not taken. Read: the fovea's own comparison, at the centres alone, still taught the question's slopes (which the centres share
+with nothing, but whose read is the whole act's) to stand the centres up at every act, and the long copies, whose answers are acts, paid
+65 bits a row.
+
+The routes read (read-routes, 05:35 to 05:50 UTC on FWW's and FWA's means, the cross panel): at the moved sets' moves the fovea's budget's
+gate stands at 0.000 to 0.009 and her face holds 0.92 to 0.998 of the reference; at a lowercase reversal's items 4 to 6 the fovea holds
+0.982 (FWW) and 0.997 (FWA) of it while the gate passes 0.51 and 0.52, the joined face 0.55 and 0.56; at items 1 to 3 the fovea holds 0.31
+and 0.54, the gate 0.10 and 0.09, the joined face 0.15 and 0.22. The two receivers' precision-weighted meet (log-pool by the inverse of
+each one's entropy), read on FWA's mean with no training, holds 0.55 at items 1 to 3 and 0.996 at items 4 to 6; whole-reference codes, bits
+a row: lowercase reversals 12.34 to 4.72, lowercase copies 12.03 to 7.15, reverse-capitals 0.63 to 0.49, close-capitals 2.08 to 2.64,
+close-lowercase 31.41 to 32.27, the arithmetic kinds within 0.12 of where they stood but product-w4 (11.93 to 11.53); the code panel 0.276
+to 0.286; the long copies 34.70 to 14.98.
+
+GUESS_F25, fixed 2026-12-02 06:04 UTC, after its host test (her logits' covector through the fovea's map within a tenth of the code's difference and the
+kinds' with it, the precisions' path held as the formal thread asked at 05:57 UTC) and before its parity, gate 3 and run (e5uy). The meet:
+under the fovea's budget her face and the fovea's own face pool in the logarithm by the inverse of their entropies in place of the learned
+gate. FWM2 (FWA0 with the word `meet`) trains 1,800 sections under e5uy beside FWA (FWA0 under e5ux, its control).
+- F25a: FWM2's lowercase reversals' items 1 to 3 at 1.5 bits a place or less teacher-forced at +1,800 (FWA 3.126).
+- F25b: FWM2 writes 8 or more of the 32 lowercase reversals whole (FWA none).
+- F25c: the code panel within ±0.05 bits a row of FWA's at the mean of the saves, and the long copies 10 or more bits a row under FWA's
+  at +1,800.
+- F25d: FWM2's lowercase copies' items 1 to 3 under FWA's 2.896 bits a place.
+The rule: the line takes the meet (with what it stands on) where F25a or F25b holds with F25c.
+
+GUESS_F25 scored 2026-12-02 06:54 UTC, on p323 (FWM2 under e5uy against FWA under e5ux, both from FWA0; parity of e5uy EQUAL on FB2_fovmeet_parity, all
+3,138 entries of its weighing moved; gate 3 of e5uy EQUAL). Sections at a median of 984 ms. Paired, FWM2 - FWA (bits a row, z): +600 code
+-0.086 (-2.7), cross -1.443 (-5.9), the cross without its lowercase moves -0.203 (-2.0), long -10.37 (-7.8); +1,200 code -0.057 (-1.7),
+cross -1.251 (-5.1), -0.209 (-2.2), long +3.22 (+2.8); +1,800 code -0.070 (-2.5), cross -1.406 (-5.6), -0.294 (-3.4), long +7.75 (+4.2).
+Lowercase reversals' items 1 to 3 at +1,800: 1.607 bits a place under FWM2, 3.126 under FWA; items 4 to 6 0.004 against 0.937;
+lowercase copies' items 1 to 3 3.228 against 2.896. Writes at +1,800: lowercase moves 0 of 96 under both (a lowercase copy's first item
+drawn right in some rows, the second place drawn off: `copy s i d e o = s' i  i s ypoch`); cross 440 against 448 of 672, code 214
+against 226 of 256; squares: copy-reverse close 41 against 45, sums 40 against 41.
+(a) MISSED (1.61, against 1.5). (b) MISSED. (c) MISSED (the code panel better by 0.07, past its band; the long copies 7.7 bits a row
+worse at +1,800 after 10.4 better at +600). (d) MISSED.
+The rule: not taken. Read: the meet lets the fovea carry a lowercase reversal teacher-forced (items 4 to 6 at 0.004 bits a place, the
+first three at 1.6), and every cross kind but the lowercase moves codes 0.2 to 0.3 bits a row cheaper; her writes do not follow, and the
+long copies swing.
+
+GUESS_F26, the formal thread's G11 (fixed by them 06:27 UTC), entered 2026-12-02 06:54 UTC before its parity, gate 3 and run (e5uz). The switched series:
+under the fovea's budget her face and the fovea's own face join as evidence added, `m ∝ p f′`, `f′ = (1 − ρ) u + ρ f`, the switch `ρ =
+σ₂(rel(⟨a′, q̄⟩, 24) + b)` read from the question's mean read (zero outside every act, so the bias alone there), founded from the
+question-alone fit by the joint code on FWA0's three panels' fit halves with the lowercase moves held out (read-switch-parts on FWA0,
+tools/switch_ruler.py found=; its bias 3.18 bits, ρ 0.90 outside every act; that fit read on FWA0's own rows: lowercase reversals 10.6
+bits a row at ρ 0.09, lowercase copies 3.03 at ρ 0.21, close-capitals 4.16 against her face's 4.12, the code panel 0.312 against 0.371,
+long copies 8.38); her covector the joined residual, the kinds' and the switch's the joint code's (exact on the host). FWS (FWA0 with the
+switch) trains 1,800 sections under e5uz beside FWA (its control). The panels' fit halves of the moved kinds founded the switch, so their
+reads of those rows are not held; the lowercase rows are.
+- (a) lowercase reversals' items 1 to 3, teacher-forced, under 1.5 bits a place at +1,800;
+- (b) lowercase reversals written whole in at least a quarter of their rows;
+- (c) lowercase reversals under 3.6 and lowercase copies under 3.8 bits a row;
+- (d) close-capitals within 0.1 of the control, the code panel within ±0.05.
+The rule: the line takes the switched series where (a) or (b) holds with (d).

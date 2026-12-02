@@ -547,6 +547,10 @@ impl Constitution {
                 return refuse("a fovea that is not the field's alphabet's and width's");
             }
             let words: Vec<&str> = head.split(' ').skip(3).collect();
+            // [the lead, December 2] `meet` or `switched` last ([`crate::field::fovea::FoveaRows::meet`], [`crate::field::fovea::FoveaRows::switch`])
+            let meet = words.last() == Some(&"meet");
+            let switched = words.last() == Some(&"switched");
+            let words: Vec<&str> = if meet || switched { words[..words.len() - 1].to_vec() } else { words };
             // [the lead, December 2] `mirror`, then `prior H` ([`crate::field::fovea::FoveaRows::prior`]), its line after the map's
             // [the lead, December 2] then `weighed` ([`crate::field::fovea::FoveaRows::weigh`]), its line after the prior's
             // [the lead, December 2] and after it `asked`, then `own` or `own-centres` ([`crate::field::fovea::FoveaRows::own`])
@@ -573,7 +577,8 @@ impl Constitution {
                 return refuse("a fovea's prior line that is not its declared count of centres");
             }
             let weigh = if weighed { read_numbers::<i32>(lines.next())? } else { Vec::new() };
-            field.fovea = Some(crate::field::fovea::FoveaRows::read(a, dw, k, mirror, prior, weigh, own, asked, own_centres)?);
+            let switch = if switched { read_numbers::<i32>(lines.next())? } else { Vec::new() };
+            field.fovea = Some(crate::field::fovea::FoveaRows::read(a, dw, k, mirror, prior, weigh, own, asked, own_centres, meet, switch)?);
         }
         Ok(field)
     }

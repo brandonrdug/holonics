@@ -1858,6 +1858,15 @@ impl Learner {
         self.with_field_mapped(field, from_map)
     }
 
+    /// [the lead, December 2] [`Learner::with_field_mapped`] for a tool that founds a part laid after the material with its own values
+    /// (a switch founded from a ruler's fit): every old entry keeps its moments, every new one opens at zero.
+    pub fn with_field_mapped_pub(&self, field: Constitution, from_map: Vec<Option<usize>>) -> Result<Self> {
+        if from_map.len() != field.material_len() || from_map.iter().flatten().any(|&i| i >= self.field.material_len()) {
+            return refuse("an entry map that is not the new field's material over the old");
+        }
+        self.with_field_mapped(field, from_map)
+    }
+
     /// The learner over `field`, each entry's moments read from the old entry `from_map` names (zero where none).
     fn with_field_mapped(&self, field: Constitution, from_map: Vec<Option<usize>>) -> Result<Self> {
         let mapped = |v: &[i32]| -> Vec<i32> { from_map.iter().map(|o| o.map_or(0, |i| v[i])).collect() };

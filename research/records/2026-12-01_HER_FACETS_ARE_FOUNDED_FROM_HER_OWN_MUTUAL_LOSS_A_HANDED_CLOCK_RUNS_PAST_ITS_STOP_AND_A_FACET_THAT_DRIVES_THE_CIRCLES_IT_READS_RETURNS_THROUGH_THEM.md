@@ -402,6 +402,64 @@ the written symbol, `−log₂ q_f(x)`, `q_f(x) = f(x) + f_∅/A`, its no-source
 would return the same silence). Its covector to a kind is `W_k − F_k(x)/q_f(x)` bits a bit, exact against its own code's difference on
 the host (`own`, GUESS_F22). The two comparisons are summed at the kinds; the map `K` and her face keep the budget's alone.
 
+## 6.13 Where the key stands, and five misses on the first item (December 2, 03:10 to 05:50 UTC)
+
+**The key stands apart in the question.** Fitted on the reversals against the copies of the sets her mix moves and read on the
+lowercase letters, her read tells a reversal from a copy at the fitted gap at every place inside the question's verb (half gap 0.95 to
+1.00), less as the items enter (0.40 to 0.67), at a fifth of it where she answers (0.18), and at 0.91 of it averaged over the question.
+What a move is and what it moves are apart in the question and mixed in her state where she answers. So each act carries its
+question's first place, and the kinds read the question's mean read beside her read (`asked`).
+
+**The arms of the night** (the receipt holds each with its control and scatter): one change each, 1,800 sections from one state.
+
+| Arm | Change | Lowercase reversals, items 1 to 3 (bits a place) | Other cost | Taken |
+|---|---|---|---|---|
+| FWQ (F20) | the prior relative to her act | 3.39 (control 3.37) | none | no |
+| FWW (F21) | the kinds weighed by her read | 3.68 (control 3.39) | none | no |
+| FWO (F22) | the fovea's own comparison at every kind | 3.46 (control 3.68) | code +0.14, long copies +4.5 a row | no |
+| FWA (F23) | the kinds read the question | 3.13 (control 3.68) | cross's other kinds +0.29 to +0.34 a row | no |
+| FWB (F24) | its own comparison at the centres | 4.02 (control 3.13) | long copies +65 a row | no |
+
+No arm wrote a lowercase move whole (0 of 96 each). Teacher-forced, the mirror still carries a lowercase reversal from its fourth item
+(0.85 to 1.33 bits a place at items 4 to 6).
+
+**What the misses say.** The place operator is never credited where the general route is needed and cheap: at a moved set's first item
+her face's own route already writes the reference, so the joined comparison returns nothing to the fovea there, and every part laid to
+select the operator either learns from the acts where it reads wrong (the prior, the weighing) or, given its own comparison, leans the
+joined face toward itself wherever her face was the better receiver (the code panel, the long copies). A comparison alone does not
+make the general route win; what decides between two routes that both explain the moved sets is their price. That is the lens of
+affordability (Brandon, December 1 21:37 UTC): closure by the cheapest sufficient account, which a deposit with no upkeep never
+charges. A length beside it: at the line's rate a bias on the faces' grain travels at most 0.44 bits in 1,800 sections.
+
+## 6.14 The gate starved the fovea; two receivers' joins read with no training (December 2, 05:30 to 06:40 UTC)
+
+**Which route codes a move** (`read-routes` on FWA's mean). At the moved sets' moves the learned budget gate stands shut (0.000 to 0.009)
+and her face holds 0.92 to 0.998 of the reference. At a lowercase reversal's items 4 to 6 the fovea holds 0.997 of the reference while
+the gate passes 0.52 (the joined face 0.56); at items 1 to 3 the fovea holds 0.54, the gate 0.09 (joined 0.22). The fovea had learned
+the lowercase reversal; the gate, trained where her face is always right, would not let it speak. The five misses of §6.13 were
+read at the wrong link.
+
+**Joins read with no training** (`read-calibration`, `read-switch-parts`, `tools/switch_ruler.py`, the formal thread's G5 to G10; each
+row kind's rows alternate between a fit half and a read half). Read half, bits a row:
+
+| Join | Lowercase reversals | Lowercase copies | Close-capitals | Long copies | Code panel | Whole cross panel |
+|---|---|---|---|---|---|---|
+| the learned budget | 13.1 | 11.1 | 2.99 | 34.8 | 0.196 | 3.98 |
+| parallel meet, weights `1/H` | 4.75 | 7.20 | 3.61 | 14.7 | 0.208 | 3.45 |
+| parallel meet, weights `1/(τH)` | 4.44 | 7.11 | 3.66 | 9.05 | 0.201 | 3.43 |
+| series `m ∝ p f` | 2.82 | 3.34 | 7.99 | 8.70 | 0.175 | 3.71 |
+| series switched, ρ per kind by the joint code (a ruler's ceiling) | 2.82 | 3.34 | 2.99 | 8.70 | 0.175 | 3.07 |
+| series switched, ρ read from the question, lowercase held out of the fit | 3.19 | 3.36 | 3.03 | 8.74 | 0.177 | 4.23 (all rows) |
+
+The parallel meet averages two readings of one log face and so tempers her face wherever the fovea is broad (close-capitals). The
+series adds the fovea's evidence as a source in series and wins every move, but where the fovea is broad and wrong (close-capitals) it
+costs five bits. A switch `f′ = (1 − ρ) u + ρ f` restores her face there; fitted on the fovea's own code it never shuts (the fovea beats
+the uniform face almost everywhere), fitted on the joint code it shuts where the fovea's evidence harms her face, and the joint code's
+covector at its log-odds is the switch's EM (the formal thread's M6). Read from her read at the place, the switch carries the set and
+opens only partly on the lowercase moves (ρ 0.35, 0.07); read from the question's mean read alone, it opens on them (ρ 0.66, 0.84). The
+switched series is built (`fovea … switched`, its slopes over the question and its bias), its covectors exact against the code's
+difference on the host; the parallel meet's arm (GUESS_F25) runs beside FWA.
+
 ## 7. What this could repeat
 
 - **A form handed in place of one grown** (the hand chart, the handed bank): every facet here is located from her mutual loss and

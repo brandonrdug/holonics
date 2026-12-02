@@ -1101,6 +1101,11 @@ impl Constitution {
                 let (w0, slopes) = (at + f.k.len() + f.prior.len(), f.kinds() * f.slope_width());
                 out.extend([(w0, slopes, MATERIAL_BITS), (w0 + slopes, 2, FACE_BITS)]);
             }
+            // [the lead, December 2] the switch's slopes over the question on the material's grain, its bias on the faces'
+            if !f.switch.is_empty() {
+                let s0 = at + f.k.len() + f.prior.len() + f.weigh.len();
+                out.extend([(s0, f.width, MATERIAL_BITS), (s0 + f.width, 1, FACE_BITS)]);
+            }
         }
         out
     }
@@ -1188,6 +1193,9 @@ impl Constitution {
             if !f.weigh.is_empty() {
                 out.extend([f.slope_width() as u64, 1]);
             }
+            if !f.switch.is_empty() {
+                out.extend([f.width as u64, 1]);
+            }
         }
         out
     }
@@ -1219,7 +1227,7 @@ impl Constitution {
         let word: &[i32] = self.word.as_ref().map_or(&[], |w| &w.rows[..]);
         let heard: &[i32] = self.heard.as_ref().map_or(&[], |h| &h.gate[..]);
         let (chart, chi, bal): (&[i32], &[i32], &[i32]) = self.chart.as_ref().map_or((&[], &[], &[]), |c| (&c.w[..], &c.chi[..], &c.bal[..]));
-        self.theta.iter().chain(coarse.iter()).chain(glue.iter()).chain(word.iter()).chain(heard.iter()).chain(chart.iter()).chain(chi.iter()).chain(bal.iter()).chain(self.fovea.as_ref().map_or(&[][..], |f| &f.k[..]).iter()).chain(self.fovea.as_ref().map_or(&[][..], |f| &f.prior[..]).iter()).chain(self.fovea.as_ref().map_or(&[][..], |f| &f.weigh[..]).iter())
+        self.theta.iter().chain(coarse.iter()).chain(glue.iter()).chain(word.iter()).chain(heard.iter()).chain(chart.iter()).chain(chi.iter()).chain(bal.iter()).chain(self.fovea.as_ref().map_or(&[][..], |f| &f.k[..]).iter()).chain(self.fovea.as_ref().map_or(&[][..], |f| &f.prior[..]).iter()).chain(self.fovea.as_ref().map_or(&[][..], |f| &f.weigh[..]).iter()).chain(self.fovea.as_ref().map_or(&[][..], |f| &f.switch[..]).iter())
     }
 
     /// The material entry `i` of [`Constitution::material_len`], mutable.
@@ -1230,12 +1238,12 @@ impl Constitution {
         };
         let word: &mut [i32] = self.word.as_mut().map_or(&mut [], |w| &mut w.rows[..]);
         let heard: &mut [i32] = self.heard.as_mut().map_or(&mut [], |h| &mut h.gate[..]);
-        let (fov, prior, weigh): (&mut [i32], &mut [i32], &mut [i32]) = self.fovea.as_mut().map_or((&mut [], &mut [], &mut []), |f| (&mut f.k[..], &mut f.prior[..], &mut f.weigh[..]));
+        let (fov, prior, weigh, switch): (&mut [i32], &mut [i32], &mut [i32], &mut [i32]) = self.fovea.as_mut().map_or((&mut [], &mut [], &mut [], &mut []), |f| (&mut f.k[..], &mut f.prior[..], &mut f.weigh[..], &mut f.switch[..]));
         let (chart, chi, bal): (&mut [i32], &mut [i32], &mut [i32]) = match self.chart.as_mut() {
             Some(c) => (&mut c.w[..], &mut c.chi[..], &mut c.bal[..]),
             None => (&mut [], &mut [], &mut []),
         };
-        self.theta.iter_mut().chain(coarse.iter_mut()).chain(glue.iter_mut()).chain(word.iter_mut()).chain(heard.iter_mut()).chain(chart.iter_mut()).chain(chi.iter_mut()).chain(bal.iter_mut()).chain(fov.iter_mut()).chain(prior.iter_mut()).chain(weigh.iter_mut())
+        self.theta.iter_mut().chain(coarse.iter_mut()).chain(glue.iter_mut()).chain(word.iter_mut()).chain(heard.iter_mut()).chain(chart.iter_mut()).chain(chi.iter_mut()).chain(bal.iter_mut()).chain(fov.iter_mut()).chain(prior.iter_mut()).chain(weigh.iter_mut()).chain(switch.iter_mut())
     }
 
     /// [definition; theory, November 13, the design record §4.4 and §4.9] **The news of every place** of a region, on the code's grain: at

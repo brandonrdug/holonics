@@ -398,6 +398,134 @@ impl crate::field::Constitution {
             .collect()
     }
 
+    /// [measurement; the lead, December 2] **What each receiver puts on the written symbol at each open place**, read by two streams with
+    /// her acts: `[g, f(x), p(x), q(x)]` on `2^(−16)`, the fovea's budget's gate (zero where no shares join her face), the fovea's share
+    /// of the place's symbol, her own face's and the joined face's (place 0 none). A reading of which route codes a place.
+    ///
+    /// [the lead, December 2] With a fifth entry, the share of the place's symbol under **the two receivers' precision-weighted meet** (the
+    /// formal thread's closure law of December 1 20:57 UTC, read here as a ruler before any build): `log₂ m(u) = (H_f log₂ p(u) + H_p log₂
+    /// f(u)) / (H_p + H_f)`, normalized, `p` her own face, `f` the fovea's own face (its shares with the no-source share spread over the
+    /// alphabet), `H` each one's entropy in bits: each receiver weighed by its precision, the inverse of its spread, with no gate learned.
+    pub fn strand_budget_at(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize, usize)]) -> Result<Vec<[i64; 5]>> {
+        let pass = self.strand_pass_acted(classes, true, past, second, &[], acts)?;
+        let (n, dw) = (classes.len(), self.declaration.width);
+        let reaches = self.reaches();
+        (1..n)
+            .map(|t| {
+                let read = self.face_of_heard(&pass.last[(n + t) * dw..(n + t + 1) * dw], &reaches, pass.heard_at(t, dw), pass.chart_at(t), pass.fovea_at(t))?;
+                let gate = match pass.shares.get(t).filter(|s| !s.is_empty()) {
+                    Some(sh) => self.heard_mix_with(&read.read, sh, pass.fovea_top.get(t).copied().unwrap_or(0))?.gate as i64,
+                    None => 0,
+                };
+                let x = classes[t];
+                let fx: i64 = pass.fovea_at(t).map_or(0, |f| f.iter().filter(|&&(c, _)| c == x).map(|&(_, v)| v).sum());
+                let own = read.own.as_ref().unwrap_or(&read.face);
+                let share = |m: u128, tot: u128| -> i64 { ((m << crate::field::FACE_BITS) / tot.max(1)) as i64 };
+                // the meet: each face's log-shares and entropy on the code's grain, the logits on the faces' grain
+                let a = own.masses.len();
+                let ln_p: Vec<i64> = own.masses.iter().map(|&m| crate::field::ratio_code(m.max(1), own.total)).collect();
+                let h_p: i128 = own.masses.iter().zip(&ln_p).map(|(&m, &c)| m as i128 * i128::from(c)).sum::<i128>() / (own.total as i128).max(1);
+                let one = 1u128 << crate::field::FACE_BITS;
+                let mut fov = vec![0u128; a];
+                let mut held = 0u128;
+                for &(c, v) in pass.fovea_at(t).unwrap_or(&[]).iter().filter(|&&(c, _)| c < a) {
+                    fov[c] += v.max(0) as u128;
+                    held += v.max(0) as u128;
+                }
+                let rest = one.saturating_sub(held);
+                let fm: Vec<u128> = fov.iter().map(|&v| v * a as u128 + rest).collect();
+                let ft = one * a as u128;
+                let ln_f: Vec<i64> = fm.iter().map(|&m| crate::field::ratio_code(m.max(1), ft)).collect();
+                let h_f: i128 = fm.iter().zip(&ln_f).map(|(&m, &c)| m as i128 * i128::from(c)).sum::<i128>() / ft as i128;
+                let z: Vec<i64> = (0..a)
+                    .map(|u| {
+                        let mixed = if h_p + h_f == 0 { -i128::from(ln_p[u]) } else { crate::field::div_nearest(-(h_f * i128::from(ln_p[u]) + h_p * i128::from(ln_f[u])), h_p + h_f) };
+                        crate::field::release(mixed, crate::field::READ_BITS - crate::field::FACE_BITS) as i64
+                    })
+                    .collect();
+                let meet = self.tempered(&z, 1);
+                Ok([gate, fx, share(own.masses[x], own.total), share(read.face.masses[x], read.face.total), share(meet.masses[x], meet.total)])
+            })
+            .collect()
+    }
+
+    /// [measurement; the lead, December 2, the formal thread's G5 and G6 of 05:57 UTC] **The two receivers' parts at each open place**, read
+    /// by two streams with her acts: the written symbol, her own face's codes and the fovea's own face's (its shares with the no-source share
+    /// spread over the alphabet), each on `2^(−20)` bits, their entropies, and the joined face's code of the symbol (`None` where the fovea's
+    /// shares hold no symbol, place 0 none), and the fovea's own face's numerators over `2^16 A`. A ruler's operand for a meet weighed by
+    /// calibrated spreads ([`Constitution::meet_code`]).
+    #[allow(clippy::type_complexity)]
+    pub fn strand_meet_parts(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize, usize)]) -> Result<Vec<Option<(usize, Vec<i64>, Vec<i64>, i128, i128, i64, Vec<u128>)>>> {
+        let pass = self.strand_pass_acted(classes, true, past, second, &[], acts)?;
+        let (n, dw) = (classes.len(), self.declaration.width);
+        let reaches = self.reaches();
+        (1..n)
+            .map(|t| {
+                let read = self.face_of_heard(&pass.last[(n + t) * dw..(n + t + 1) * dw], &reaches, pass.heard_at(t, dw), pass.chart_at(t), pass.fovea_at(t))?;
+                let own = read.own.as_ref().unwrap_or(&read.face);
+                let x = classes[t];
+                let a = own.masses.len();
+                let one = 1u128 << crate::field::FACE_BITS;
+                let mut fov = vec![0u128; a];
+                let mut held = 0u128;
+                for &(c, v) in pass.fovea_at(t).unwrap_or(&[]).iter().filter(|&&(c, _)| c < a) {
+                    fov[c] += v.max(0) as u128;
+                    held += v.max(0) as u128;
+                }
+                if held == 0 {
+                    return Ok(None);
+                }
+                let rest = one.saturating_sub(held);
+                let fm: Vec<u128> = fov.iter().map(|&v| v * a as u128 + rest).collect();
+                let ft = one * a as u128;
+                let cp: Vec<i64> = own.masses.iter().map(|&m| crate::field::face_code(m, own.total)).collect();
+                let cf: Vec<i64> = fm.iter().map(|&m| crate::field::face_code(m, ft)).collect();
+                let hp: i128 = own.masses.iter().zip(&cp).map(|(&m, &c)| m as i128 * i128::from(c)).sum::<i128>() / own.total as i128;
+                let hf: i128 = fm.iter().zip(&cf).map(|(&m, &c)| m as i128 * i128::from(c)).sum::<i128>() / ft as i128;
+                let joined = crate::field::face_code(read.face.masses[x], read.face.total);
+                Ok(Some((x, cp, cf, hp, hf, joined, fm)))
+            })
+            .collect()
+    }
+
+    /// [measurement; the lead, December 2] **A meet's code of `x`** from the two receivers' codes, her face weighed `wf` and the fovea's `wp`
+    /// in the pool's numerator (`log₂ m = −(wf c_p + wp c_f)/(wp + wf)`, so `wp ∝` her spread and `wf ∝` the fovea's), normalized under the
+    /// field's exponential: with `wp = H_p`, `wf = H_f` it is [`Constitution::meet_terms`]'s meet. A ruler.
+    pub fn meet_code(&self, cp: &[i64], cf: &[i64], wp: i128, wf: i128, x: usize) -> i64 {
+        let both = wp + wf;
+        let z: Vec<i64> = (0..cp.len())
+            .map(|u| {
+                let pooled = if both == 0 { -i128::from(cp[u]) } else { crate::field::div_nearest(-(wf * i128::from(cp[u]) + wp * i128::from(cf[u])), both) };
+                crate::field::release(pooled, crate::field::READ_BITS - crate::field::FACE_BITS) as i64
+            })
+            .collect();
+        let face = self.tempered(&z, 1);
+        crate::field::face_code(face.masses[x], face.total)
+    }
+
+    /// [measurement; the lead, December 2, the formal thread's G7 of 06:09 UTC] **A series meet's code of `x`**: the two receivers' evidence
+    /// added, `log₂ m = −(c_p np/dp + c_f nf/df)` normalized under the field's exponential (each receiver's codes tempered by `n/d`; at
+    /// `1/1` both, `m ∝ p f`). A ruler.
+    pub fn series_code(&self, cp: &[i64], cf: &[i64], (np, dp): (i128, i128), (nf, df): (i128, i128), x: usize) -> i64 {
+        let z: Vec<i64> = (0..cp.len())
+            .map(|u| {
+                let sum = crate::field::div_nearest(i128::from(cp[u]) * np, dp.max(1)) + crate::field::div_nearest(i128::from(cf[u]) * nf, df.max(1));
+                crate::field::release(-sum, crate::field::READ_BITS - crate::field::FACE_BITS) as i64
+            })
+            .collect();
+        let face = self.tempered(&z, 1);
+        crate::field::face_code(face.masses[x], face.total)
+    }
+
+    /// [measurement; the lead, December 2, the formal thread's G14] **Each kind's shares at each open place**, read by two streams with her
+    /// acts: the held lags' and the mirrors' shares by class and each standing centre's `(h, class, share)`, on `2^(−16)` (empty where the
+    /// fovea's hypotheses are not weighed). A ruler's operand.
+    #[allow(clippy::type_complexity)]
+    pub fn strand_kind_shares(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize, usize)]) -> Result<Vec<(Vec<Vec<(usize, i64)>>, Vec<(usize, usize, i64)>)>> {
+        let pass = self.strand_pass_acted(classes, false, past, second, &[], acts)?;
+        Ok((0..classes.len()).map(|t| (pass.fovea_kinds.get(t).cloned().unwrap_or_default(), pass.fovea_prior.get(t).cloned().unwrap_or_default())).collect())
+    }
+
     /// [`Constitution::strand_faces_of`] with the first places of her acts ([`crate::field::Region::acts`]), where the fovea's prior reads.
     pub fn strand_faces_acted(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize, usize)]) -> Result<Vec<crate::field::TowerFace>> {
         Ok(self.strand_pass_acted(classes, false, past, second, &[], acts)?.faces)

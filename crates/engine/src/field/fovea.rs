@@ -73,6 +73,23 @@ pub struct FoveaRows {
     /// wherever a hypothesis read the written symbol, and the joined face paid where her face was the better receiver (the code panel 0.14
     /// bits a row, the long copies 4.5); a centre stands only inside an act, where the first item's news is the fovea's.
     pub own_centres: bool,
+    /// [definition; the lead, December 2] **Her face and the fovea's meet by their precisions** under the fovea's budget
+    /// ([`crate::field::Constitution::meet_terms`]): the joined face is the two receivers' log-pool, each weighed by the inverse of its
+    /// own entropy at the place, in place of the budget's learned gate (whose entries stand unread). A declared word, `meet`, last on the
+    /// fovea's line. Her covector is `α (m − e_x)`, the kinds' `β Σ_u (m(u) − e_x(u)) F_k(u)/f(u)` ([`FoveaRows::meet_returned`]); the
+    /// precisions' own dependence on the faces is held (the formal thread, 05:57 UTC: it pays a receiver for narrowing its face wherever it
+    /// already beats the other).
+    pub meet: bool,
+    /// [definition; the lead, December 2, the formal thread's G8 to G10] **The switched series**: under the fovea's budget her face and the
+    /// fovea's own face join as evidence added, `m ∝ p f′`, `f′ = (1 − ρ) u + ρ f` (`u` the uniform face): the fovea's evidence where it
+    /// applies, and whether it applies is a switch read from the question, `ρ = σ₂(rel(⟨a′, q̄⟩, 24) + b)` (`q̄` the question's mean read of
+    /// the act the place stands in, zero outside every act). `[a′ (D, on 2^(−24)), b (on 2^(−16))]`; a declared part, written `switched`
+    /// last on the fovea's line, its line after the weighing's, in place of `meet`. Why: read on FWA's mean with no training, the series
+    /// codes the lowercase reversals at 2.8 bits a row and the long copies at 8.7 but costs close-capitals 5 bits, where the fovea is broad
+    /// and wrong; a switch fitted by the joint code where she moves, reading the question's mean read alone, opens on the lowercase moves
+    /// she never made (ρ 0.66 and 0.84: 3.19 and 3.36 bits a row against her face's 23.9 and 13.5) and shuts on the closes (`read-switch-parts`,
+    /// `tools/switch_ruler.py`). Her covector is the meet's own, `m − e_x`; the kinds' and the switch's are [`FoveaRows::switch_returned`]'s.
+    pub switch: Vec<i32>,
 }
 
 /// [the lead, December 2] One place's read by the fovea ([`FoveaRows::hypotheses`]): its shares, its top evidence, and each centre of the
@@ -106,7 +123,7 @@ enum Kind {
 impl FoveaRows {
     /// Founded at zero: every face is the field's before it, bit for bit.
     pub fn founded(alphabet: usize, width: usize) -> Self {
-        Self { alphabet, width, k: vec![0; width * width], mirror: false, prior: Vec::new(), weigh: Vec::new(), own: false, asked: false, own_centres: false }
+        Self { alphabet, width, k: vec![0; width * width], mirror: false, prior: Vec::new(), weigh: Vec::new(), own: false, asked: false, own_centres: false, meet: false, switch: Vec::new() }
     }
 
     /// The kinds of hypothesis her state weighs: the held lags, the mirrors and each centre of the prior.
@@ -192,7 +209,17 @@ impl FoveaRows {
 
     /// The fovea's entries in the material: its map's, then its prior's.
     pub fn len(&self) -> usize {
-        self.k.len() + self.prior.len() + self.weigh.len()
+        self.k.len() + self.prior.len() + self.weigh.len() + self.switch.len()
+    }
+
+    /// The switch's log-odds at a place from the question's mean read there (`None` outside every act), on `2^(−16)` bits.
+    pub fn switch_logit(&self, question: Option<&[i32]>) -> i64 {
+        let dw = self.width;
+        if self.switch.len() != dw + 1 {
+            return 0;
+        }
+        let slope = question.map_or(0, |q| release(self.switch[..dw].iter().zip(q).map(|(&a, &r)| i128::from(a) * i128::from(r)).sum(), MATERIAL_BITS) as i64);
+        slope + i64::from(self.switch[dw])
     }
 
     /// Whether it holds no entry (never, for a founded fovea).
@@ -221,7 +248,8 @@ impl FoveaRows {
         let line = |v: &[i32]| v.iter().map(i32::to_string).collect::<Vec<_>>().join(" ");
         let after = if self.prior.is_empty() { String::new() } else { format!("{}\n", line(&self.prior)) };
         let weigh = if self.weigh.is_empty() { String::new() } else { format!("{}\n", line(&self.weigh)) };
-        format!("fovea {} {}{}{}{}\n{}\n{}{}", self.alphabet, self.width, if self.mirror { " mirror" } else { "" }, prior, weighed, line(&self.k), after, weigh)
+        let switch = if self.switch.is_empty() { String::new() } else { format!("{}\n", line(&self.switch)) };
+        format!("fovea {} {}{}{}{}{}{}\n{}\n{}{}{}", self.alphabet, self.width, if self.mirror { " mirror" } else { "" }, prior, weighed, if self.meet { " meet" } else { "" }, if self.switch.is_empty() { "" } else { " switched" }, line(&self.k), after, weigh, switch)
     }
 
     /// The fovea's shares at place `i` from the places' classes and the code her face gave each place's symbol (on `2^(−20)` bits,
@@ -518,9 +546,63 @@ impl FoveaRows {
         Ok(out)
     }
 
+    /// [definition; the lead, December 2] **Each kind's covector under the meet** at one place: `dz_m` the meet's covector `m − e_x` on
+    /// `2^(−24)` (the comparison's), `fnum` the fovea's own face's numerators over `2^16 A`, `beta` the fovea's weight on `2^(−16)`: a
+    /// kind's log-weight moves `log₂ f(u)` by `F_k(u)/f(u) − W_k` a bit, and the meet's logit by `β` of that, so its covector is `β Σ_u
+    /// (m(u) − e_x(u)) F_k(u)/f(u)` (the `W_k` part cancels against `Σ_u (m(u) − e_x(u)) = 0`): `rel(β Σ_u div_nearest(dz_m(u) F_k(u) A,
+    /// fnum(u)), 16)` for the held lags and the mirrors (`kinds`), and each centre's with its share, on the covector's `2^(−24)` bits a
+    /// bit. `(2 + H)` entries.
+    pub fn meet_returned(dz_m: &[i64], fnum: &[u128], beta: i128, kinds: &[Vec<(usize, i64)>], priors: &[(usize, usize, i64)], count: usize) -> Vec<i128> {
+        let a = fnum.len() as i128;
+        let term = |u: usize, f: i64| -> i128 { if u >= fnum.len() || fnum[u] == 0 { 0 } else { crate::field::div_nearest(i128::from(dz_m[u]) * i128::from(f) * a, fnum[u] as i128) } };
+        let mut out: Vec<i128> = (0..2).map(|k| kinds.get(k).map_or(0, |by| release(beta * by.iter().map(|&(u, f)| term(u, f)).sum::<i128>(), FACE_BITS))).collect();
+        out.extend(std::iter::repeat_n(0, count));
+        for &(h, u, f) in priors {
+            if let Some(slot) = out.get_mut(2 + h) {
+                *slot += release(beta * term(u, f), FACE_BITS);
+            }
+        }
+        out
+    }
+
+    /// [definition; the lead, December 2] **The kinds' and the switch's covectors under the switched series** at one place: `c` the
+    /// joined face's covector `m − e_x` (on `2^(−24)`), `fnum` the fovea's own face's numerators over `2^16 A`, `rho` the switch on
+    /// `2^(−16)`. With `f′ = (1 − ρ) u + ρ f` (its numerators `(2^16 − ρ) 2^16 + ρ fnum` over `2^32 A`): a kind's log-weight moves `log₂
+    /// f′(u)` by `ρ (F_k(u) − f(u) W_k)/f′(u)`, so its covector is `ρ (Σ_u c(u) F_k(u)/f′(u) − W_k Σ_u c(u) f(u)/f′(u))`; the switch's
+    /// log-odds moves it by `ρ (1 − ρ)(f(u) − u)/f′(u)`, so its covector is `ρ (1 − ρ) Σ_u c(u)(f(u) − u)/f′(u)` (the formal thread's `π −
+    /// r`). The ratios on `2^(−16)`, the sums on `2^(−40)`, each covector released to `2^(−24)` bits a bit. Returns `(the kinds' (2 + H),
+    /// the switch's)`.
+    pub fn switch_returned(c: &[i64], fnum: &[u128], rho: i128, kinds: &[Vec<(usize, i64)>], priors: &[(usize, usize, i64)], count: usize) -> (Vec<i128>, i128) {
+        let a = fnum.len() as i128;
+        let one = 1i128 << FACE_BITS;
+        let fp: Vec<i128> = fnum.iter().map(|&f| ((one - rho) * one + rho * f as i128).max(1)).collect();
+        // f(u)/f′(u) and u/f′(u) on 2^-16
+        let ratio = |u: usize| -> i128 { crate::field::div_nearest(fnum[u] as i128 * one * one, fp[u]) };
+        let uni = |u: usize| -> i128 { crate::field::div_nearest(one * one * one, fp[u]) };
+        let share = |u: usize, f: i64| -> i128 { crate::field::div_nearest(i128::from(f) * one * one * a, fp[u]) };
+        let s2: i128 = (0..fnum.len()).map(|u| i128::from(c[u]) * ratio(u)).sum();
+        let kind = |by: &[(usize, i64)]| -> i128 {
+            let w: i128 = by.iter().map(|&(_, f)| i128::from(f)).sum();
+            let s1: i128 = by.iter().map(|&(u, f)| i128::from(c[u]) * share(u, f)).sum();
+            release(rho * (s1 * one - w * s2), 3 * FACE_BITS)
+        };
+        let mut out: Vec<i128> = (0..2).map(|k| kinds.get(k).map_or(0, |by| kind(by))).collect();
+        out.extend(std::iter::repeat_n(0, count));
+        for &(h, u, f) in priors {
+            if let Some(slot) = out.get_mut(2 + h) {
+                *slot += kind(&[(u, f)]);
+            }
+        }
+        let sw: i128 = (0..fnum.len()).map(|u| i128::from(c[u]) * (ratio(u) - uni(u))).sum();
+        (out, release(rho * (one - rho) * sw, 2 * FACE_BITS + FACE_BITS))
+    }
+
     /// Read back from its text.
     #[allow(clippy::too_many_arguments)]
-    pub fn read(alphabet: usize, width: usize, k: Vec<i32>, mirror: bool, prior: Vec<i32>, weigh: Vec<i32>, own: bool, asked: bool, own_centres: bool) -> Result<Self> {
+    pub fn read(alphabet: usize, width: usize, k: Vec<i32>, mirror: bool, prior: Vec<i32>, weigh: Vec<i32>, own: bool, asked: bool, own_centres: bool, meet: bool, switch: Vec<i32>) -> Result<Self> {
+        if !switch.is_empty() && (meet || switch.len() != width + 1) {
+            return refuse("a fovea's switch beside the meet, or not a slope over the question and a bias");
+        }
         if (own || asked || own_centres) && weigh.is_empty() {
             return refuse("a fovea's own comparison or question read without its weighing");
         }
@@ -536,7 +618,7 @@ impl FoveaRows {
         if !weigh.is_empty() && weigh.len() != (2 + prior.len()) * width * if asked { 2 } else { 1 } + 2 {
             return refuse("a fovea's weighing that is not a slope a kind and two biases");
         }
-        Ok(Self { alphabet, width, k, mirror, prior, weigh, own, asked, own_centres })
+        Ok(Self { alphabet, width, k, mirror, prior, weigh, own, asked, own_centres, meet, switch })
     }
 }
 
