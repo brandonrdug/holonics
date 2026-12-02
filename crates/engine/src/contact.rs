@@ -2401,7 +2401,8 @@ impl Constitution {
                                         // [the formal thread's G51] the head's strand face, its end the tail law's where an earlier act maps
                                         if f.head_face {
                                             let k = acts.iter().position(|&(_, aa, b)| aa <= t && t < b);
-                                            let s0 = k.and_then(|k| crate::field::fovea::FoveaRows::span_by_earlier_act(classes, acts, k)).map_or_else(|| crate::field::fovea::FoveaRows::head_end(&codes, q, a), |(e, _)| e);
+                                            // [the formal thread's G56] the span's one head edge: the tail law's, else a held offset's, else the change point
+                                            let s0 = k.and_then(|k| crate::field::fovea::FoveaRows::span_by_earlier_act(classes, acts, k)).map_or_else(|| self.ruler_edges.map_or_else(|| crate::field::fovea::FoveaRows::head_end(&codes, q, a), |(h, _)| (q + h).min(a)), |(e, _)| e);
                                             self.head_face(classes, q, s0)
                                         } else {
                                             crate::field::fovea::FoveaRows::question_mean(&reads, q, crate::field::fovea::FoveaRows::head_end(&codes, q, a), dw)

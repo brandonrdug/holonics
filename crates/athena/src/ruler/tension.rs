@@ -3359,7 +3359,8 @@ pub fn read_panel_code(args: &[String]) -> Result<()> {
         for hl in kinds {
             let at: Vec<usize> = (0..rows.len()).filter(|&i| offsets[i] == hl).collect();
             let mut field = learner.field.clone();
-            field.ruler_edges = Some(hl);
+            // a question that gives no offset (no word before its operand, no ` = ` after it) keeps the change points
+            field.ruler_edges = (hl != (0, 0)).then_some(hl);
             let these: Vec<(Vec<usize>, usize, Vec<(usize, usize, usize)>)> = at.iter().map(|&i| rows[i].clone()).collect();
             for (&i, c) in at.iter().zip(field.strand_codes_switched(&these, past, second).map_err(|e| e.to_string())?) {
                 out[i] = c;

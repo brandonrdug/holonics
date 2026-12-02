@@ -1298,3 +1298,26 @@ under ρ 0.628, 0.012 at the second under 0.930, 0.004 at the third.
 (a) HELD: the first item's ρ 0.628 (over 0.5), plain reversals 0.084 (under 0.60), lined 0.150 (under 0.70). (b) HELD: plain copies 0.070
 (under 0.30), lined copies 0.031 (under 0.21), Σ 60.65 (50 or more), the code panel 0.0028 over (within 0.003), sums 0.005 under (within
 0.01). (c) MISSED: plain long copies with the edges held 8.784 (under 4 the line).
+
+GUESS_G56, the formal thread's (fixed by them 14:06 UTC), scored 2026-12-02 14:12 UTC by the lead (e5vp). (a) On Z5's plain long rows
+(read-kind-parts … head) the change point puts the head's end more than two places inside the operand on 30 of 32. Built: the head
+face's s₀ is the span's one head edge, the tail law's, else a held offset's (Constitution::ruler_edges), else the change point; and
+read-panel-code … edges leaves a question that gives no offset (no word before its operand, no ` = ` after it: the code panel's rows)
+on the change points. With the edges held, Z5 reads: plain long copies 1.504 bits a row (8.784 with the head face at the change point);
+plain lowercase reversals 0.084 and copies 0.070, lined 0.150 and 0.031, Σ 60.65 (each as without); the plain cross panel 2.667 (2.665),
+sums 0.389 (0.387); the code panel 0.2718 (0.2718). (a) HELD. (b) HELD.
+
+GUESS_G38 scored 2026-12-02 14:14 UTC, on p331 (FWKG under e5vh beside FWK under e5v8; parity of e5vh on FB2_fovkg_parity EQUAL on six calls
+with the switch's rows, gate 3 of e5vh EQUAL; 1,800 sections at a median of 1,046 ms). Writes at +1,800 on the plain panels: the
+lowercase moves 0 of 64 whole (FWK 0), the cross panel 447 of 672 (456), the code panel 219 of 256 (230); squares: copy-reverse close 44
+(44), sums 48 (42). Bits a row at MEAN.1800, FWKG / FWK: lowercase reversals 3.908 / 2.655, copies 5.220 / 4.045, close-capitals 2.116 /
+1.915, sums 0.370 / 0.389, differences 0.283 / 0.333, products of width one 0.750 / 2.208, copy-capitals 0.084 / 0.064, the cross panel
+3.049 / 3.008, the code panel 0.2865 / 0.2864, the long copies 10.19 / 4.58. The switch's key under its gain moved 1.88 times its norm
+from its founding (cosine 0.229), and its act's bias from 3.18 bits to −10.78 (b_out unmoved): P₀, the founding fit's expected
+information, let the acts' first steps run.
+(a) MISSED (3.908 and 5.220). (b) MISSED (1.88 against under 0.02). (c) sums, differences and the code panel within their bands;
+close-capitals 0.20 over (0.1 the band) and the cross panel 0.04 over (0.1 under the line) MISSED. (d) MISSED (0 and 0).
+
+GUESS_G45 scored 2026-12-02 14:14 UTC (read-panel-code on e5vp): FWKG's MEAN.1800 material with FWK0's fovea rows reads the products of
+width one at 0.815 bits a row (FWKG's own state 0.750, FWK's composite 2.195, FWRB's 0.966), lowercase reversals 1.207, copies 2.601,
+close-capitals 2.136, sums 0.370, the cross panel 2.833. (a) HELD: under the key's gain her material did not pay the products.

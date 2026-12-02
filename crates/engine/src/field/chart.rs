@@ -555,7 +555,8 @@ impl crate::field::Constitution {
         // [the formal thread's G51] where the keys read the head's strand face, that face, its end the tail law's where an earlier act maps
         if self.fovea.as_ref().is_some_and(|f| f.head_face) {
             let k = acts.iter().position(|&(_, aa, b)| aa <= a && a < b);
-            let s0 = k.and_then(|k| crate::field::fovea::FoveaRows::span_by_earlier_act(classes, acts, k)).map_or(end, |(e, _)| e);
+            // [the formal thread's G56] the span's one head edge: the tail law's, else a held offset's, else the change point
+            let s0 = k.and_then(|k| crate::field::fovea::FoveaRows::span_by_earlier_act(classes, acts, k)).map_or_else(|| self.ruler_edges.map_or(end, |(h, _)| (q + h).min(a)), |(e, _)| e);
             return Ok((self.head_face(classes, q, s0), end, tail));
         }
         Ok((crate::field::fovea::FoveaRows::question_mean(&reads, q, end, dw), end, tail))
