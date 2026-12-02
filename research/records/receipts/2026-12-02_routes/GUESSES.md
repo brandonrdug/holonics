@@ -2079,3 +2079,39 @@ long copies 23 of 32.
 Of the seven plain lowercase misses, two leave the move before its first item for the code world's words (the switch's prior at a copy
 question that her face reads as code), one ends a line a separator late, and three reversals write one item past the operand's first
 (`reverse o p = ` gives `p o p`); the long copies wait on G62's world.
+
+**G62d scored** (the lead, relayed 17:17 UTC; commit `a7774d8e3`). Built: the terrain word `lengths` draws each move's operand length `L`
+with weight `1/L` over 1 to 48 items (`cross_record_lengths`, `move_length`; integer weights over the lengths' common multiple),
+lowercase held, every other kind as it stood; `write-cross-rows … lengths` gives 288 rows (copies 14.3 items on average, reversals 15.8,
+closes 8.3, the longest 48). G62_A founds on Z6: the kinds refit on those rows and the code panel with the head face (2.79 bits a place
+under Z3's switch), the close's bias held at zero, then the switch (`runfit`; 0.965 bits a place, mean `ρ` 0.468, the act's bias −6.44
+bits). Its own gain is `P` inverted over the 32 head-face coordinates the key reads, the constant coordinates held at zero (with them
+in, `P`'s entries passed 2^63). G62_C is Zks with the opening and G57's own gain on the present world. The two differ in the fovea's
+kinds, the switch and the gain lines and the one terrain word.
+
+The switch's covector over the line's first section of the arm's world, G62_A against FWKG0's G57 read, in norm: products 0.15, capital
+moves 0.54, bracket moves 535 (one long bracket move, 59 compared places), sums and differences 1.27, the sentence world 0.07, the code
+world 0.04; the section held no digit move.
+- **G62d MISSED** on the products, the capital and bracket moves and the sums and differences; it held on the sentence and code worlds.
+
+Misread term: I took a fit on the line's world's rows for a key at the line's pull, as if the world alone set where the line pulls. A
+joint fit's gradient vanishes only as a sum over its rows, and the kinds share the 32 head-face coordinates, so at its optimum each
+kind's covector is the other kinds' pull through them (G58c's term, inside one world). The optimum is the line's stationary point only
+where the rows stand in the shares the line draws them in, by kind and by length. Under the old world's moves every kind carried little
+news, the kinds' pulls were small beside FWKG0's and the shares mattered little (G57b). Under `1/L` a move's news grows with its operand
+past the length her face holds (G60a: 8 to 11 bits at a separator past it), so the kinds' pulls are large, and 48 rows a kind weigh them
+by count where the line weighs them by draw and length. The yardstick has the same defect: FWKG0's covector was read on the old world's
+first section, and a covector is a sum over its section's news, so on every kind whose draws the world changed the ratio sets this
+world's news against that world's, and on a kind the section drew once (one bracket move) it reads that draw. The lap at its own gain
+refits the shares as the line draws them; G62a to G62c stand as fixed, read at the mean.
+
+**G63**, fixed at 17:20Z, on the host beside or after the arms, one heavy job at a time: the switch's covector summed over the arm's
+world's first ten sections.
+- **G63a**: summed over every act, G62_A's `MEAN.1800` under a third of its founding's in norm.
+- **G63b**: by kind, at `MEAN.1800`, the capital moves, the bracket moves and the sums and differences each at least a third of the
+  founding's in norm: they carry one another's pull through the shared coordinates, and training moves the shares, never the contention.
+- **G63c**: the founding, summed over every act, under half of Z6's on the same sections (Z6's keys met the panels and no world of
+  long moves).
+
+If G63a misses, the key had not reached the line's pull by section 800 and G62's clauses read a key in transit; if G63b misses, the
+kinds do not contend on the shared coordinates and the founding's miss was its shares alone.
