@@ -68,6 +68,7 @@ Both checks are synthetic only. No state of the machine is read, and no card is 
   - G38's and G45's reads (14:14 UTC; FWKG's key ran shut on acts and spared the products), and G57, fixed at 14:15 UTC.
   - G57a's read (14:17 UTC; the switch shut on every built value, under 0.01, and open on the moves where she does not hold them; a move's mean `ρ` stays at the prior where both receivers agree).
   - G57b's read (14:35 UTC; refit on the line's act rows alone, the switch's covector on acts holds under a tenth of FWKG0's, and the lowercase moves lose the opening that only rows she does not hold teach), and G58, fixed at 14:38 UTC.
+  - The card's parity of the head face (15:09 UTC; the card read the compared classes where the host reads the act's own), Z5's writes on the card (15:27 UTC; 59 of 64 lowercase moves whole on the lined panel; on plain rows none stops), and G59, fixed at 15:29 UTC.
 - `checks.py` holds the two routes under the line's rate, under a leak, with fresh sets and with the store's own gain. Run it with
   `python3 -I checks.py` (numpy).
 - `checks.out` is its output: 2.6 s wall time on one host thread of a cloud container.
@@ -110,4 +111,4 @@ faster than the leak (`η/ε = 4`).
   `ρ` to 0.0001 and codes her face alone (0.738 against 0.737), where the fovea's own code sets it to 1.0.
 
 **On the lead's state.** G3 was scored by the lead (two counts missed, one held), and so were G5 and G6 (in GUESSES with their
-misread terms), and so were G7 to G10. G11 was scored from F26; G18's four teacher-forced counts held, and its writes missed by M9's read. G13 is replaced by G22 for the arm beside FWR. G19 held three of four, and FWR is not taken. G4, G16, G22, G38 and G45 (on FWKG), G47b and G58 await its reads and arms.
+misread terms), and so were G7 to G10. G11 was scored from F26; G18's four teacher-forced counts held, and its writes missed by M9's read. G13 is replaced by G22 for the arm beside FWR. G19 held three of four, and FWR is not taken. G4, G16, G22, G38 and G45 (on FWKG), G47b, G58 and G59 await its reads and arms.

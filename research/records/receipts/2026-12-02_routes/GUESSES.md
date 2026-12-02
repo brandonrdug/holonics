@@ -1878,3 +1878,42 @@ opening on the moves.
 If G58b and G58c hold, Zu is the arm's founding: Zu with the edge store from its fit, the keys at their own gain, beside the line's
 control from FWRB's mean, its writes read first on the whole panel. The prose covector at `b_out` points shut (its founding read had no
 interior optimum and shut is best), so it moves no act.
+
+**The card's parity of the head face** (the lead, p332b and p333, relayed 15:09 UTC). With the head-edge run planted and both keys on
+the head face, three sections differed on 101 of about 40,000 sites. Split one part each: the kinds' key on the head face differs on
+107, both keys on 108, the head-edge run alone is EQUAL. My prediction (fixed in a message at 14:47 UTC: the sites lie inside later
+acts whose earlier act maps whole, where the card's change-point end and the span's tail-law edge part) MISSED: the card's `s₀` already
+follows the tail law. The cause is the operand the card hands the face. A passage read by two streams is staged on the card as its known
+places followed by as many open places, and an open place carries the class it is compared with, zero where it is not compared; the
+card's head face, and the edges' tail law before it, read those open classes, while the host reads the act's own classes. Wherever a
+question's head stands on uncompared places the card summed `E⁺` of class zero. The edges' parity had passed because its tail law
+rarely met such places. The fix reads the known stream's classes for the tail law and the head face, which is the law's: a question's
+head is what the passage gave, never what she is compared on. p334 reruns parity and gate 3 from 15:08 UTC.
+
+**Z5 writes on the card** (the lead, relayed 15:27 UTC; parity EQUAL on all three parts at 15:15, gate 3 of e5vs EQUAL at 15:25; the
+writes on e5vs at 15:26, shown to Brandon whole and kept outside the repository). Lined cross 513 of 672 whole: lowercase moves 59 of 64
+(copies 31, reversals 28; FWED 17, FWK 0; the host expected 60.65), sums 58 of 64, differences 56, close-capitals 13 of 32, close-lowercase
+none (a pairing she was never shown), every move on capitals, digits and brackets 31 or 32 of 32. Plain cross 458 of 672: 62 of the 64
+lowercase moves reach their reference and none stops. Code 225 of 256. Lined long copies 23 of 32. What the writes show, in words:
+- On a plain row she writes the lowercase operand and then reads it again, back and forth: `copy e w a = ` gives `e w a a w e w a w e`,
+  `copy m b x = ` gives `m b x b x b x`.
+- On the long copies that miss she stops near the operand's middle: 6 of 12 symbols, 8 of 14, 6 of 16, 8 of 18.
+- Of the five lined lowercase misses, two leave the move for the code world's words after the first item or before it.
+
+The plain rows' term (derived from `lags_of`, 15:29 UTC): the spent source stands only where the close does. The rule as built keeps the
+close alone once the run has read the operand's opposite edge, and the close is pushed only where a place stands before the question
+(`q ≥ 1`) to read; a plain row's question opens the passage, so no close is pushed, nothing is retained, and the mirror and her act's
+centres read the operand again past its edge. A source read whole is spent whether or not a close stands: past the edge no hypothesis
+reads the operand, the fovea holds only the no-source weight, and her face writes what follows. The line end that closes a line no
+symbol opened is hers.
+
+The long rows' term: with no earlier act mapping whole, the card's span takes the operand's end from the change points, which stand
+inside a long operand on 30 of 32 rows (G46a), so the run reaches its tail early, the source is spent and the close writes. That is the
+edge store's place (G47b), and it needs no new law.
+
+**G59**, fixed at 15:29Z.
+- **G59a**, with the spent source standing at the operand's opposite edge, close or none (host and card, with parity): no plain lowercase
+  move reads its operand a second time, her face ends the answer with a line end on at least 32 of the 64, and the lined lowercase moves
+  stay at 59 of 64 whole or more.
+- **G59b**, a premise read on the nine lined long copies that stop early: the card's span took the operand's end from the change points,
+  and her line end stands within one place of that end, on at least seven of the nine.
