@@ -382,3 +382,59 @@ lowercase copy rows and of the capital copy rows.
 first place in 32 of 32 rows of every move kind (copy, reverse, close) of every set (lowercase, capitals, digits, brackets). The
 arithmetic kinds read 0 of 32 to 0 of 64. There the ruler's "operand" is the place after the first space, not where a sum's operands
 begin, so that count reads the ruler's parse and not the law.
+
+**G11 read by the lead** (relayed 07:57Z). F26 is G11's arm: the switched series founded on FWA0's moved sets, beside FWA. It was scored
+on p324 and was not taken. Paired against FWA:
+- the code panel reads −0.104 and the cross panel −0.480 bits a row (z −3.5), long copies −9.51;
+- close-capitals read 2.20 bits a row against 7.36;
+- lowercase reversals, teacher-forced, items 1 to 3 read 3.259 bits a place against 3.126, and items 4 to 6 read 4.212 against 0.937;
+- lowercase copies' items 1 to 3 read 2.828 against 2.896;
+- whole rows read: lowercase reversals 20.9 against 29.8, lowercase copies 12.6 against 10.5;
+- lowercase moves were written whole 0 of 96 times ("reverse r t" wrote "t right"), cross 447 against 448, code 231 against 226.
+
+- **G11a, G11b, G11c MISSED.**
+- **G11d MISSED on the better side:** close-capitals fell 5.16 bits a row, far past the ±0.1 fixed.
+
+**G11's misread term.** I keyed the switch on the question alone, one value for the whole act. That dropped the evidence the act's own
+written items bring. FWA's gate read her read at the act's place, which carries the items already written, and it opened from 0.09 at
+items 1 to 3 to 0.52 at items 4 to 6. F26's switch stays at its founded 0.09 on lowercase through every item, which is why items 4 to 6
+rose from 0.94 to 4.21. G10 was right that her read at the act's place carries the set. It also carries the act's own news, and that
+part carries across sets.
+
+**The term.** Whether the fovea applies is fixed over an act, so the switch's posterior runs along the act by Bayes, with unit weight
+and nothing learned: `logit ρ_(i) = ⟨a′, q̄⟩ + b + Σ_(j<i) log(m_s(x_j)/p(x_j))`. Each step is `log(f(x_j)/(u Z_j))`, so the switch at
+item `j + 1` is the responsibility at item `j` read back in the switch's units (`logit ρ_(j+1) = logit r_j − log Z_j`). The key's read
+founds the switch's store at the act's start, and each written item charges it by its own news ratio.
+
+**M8**, fixed at 08:02Z before it was written, in `meet.py`.
+- **M8a.** `logit ρ_(j+1) − logit ρ_j = log(m_s(x_j)/p(x_j)) = logit r_j − log Z_j − logit ρ_j`, to 1e-12 on 50 drawn places.
+- **M8b.** On a synthetic act shaped like a lowercase reversal, teacher-forced, the running switch codes items 1 to 3 under 1.5 bits a
+  place and items 4 to 6 under 0.1. The switch held at its founded `ρ₀` codes them over 2.0 and over 1.0. The act's shape: an alphabet
+  of 96; her face 0.05 on the reference; the fovea 0.6 on it at items 1 to 3 and 0.997 at items 4 to 6; `ρ₀` 0.09.
+- **M8c.** Under free writes the place hears itself. The expected step is `−D(p‖m_s) ≤ 0` under draws from her face and
+  `D(m_s‖p) ≥ 0` under draws from the series, on every one of 50 drawn places, so each regime confirms itself and the lock is a choice.
+  The case is a confidently wrong fovea: 0.9 on a symbol her face gives 0.05, her face 0.6 on the reference, from `ρ₀` 0.5.
+  - Teacher-forced acts shut it (`ρ` under 0.01 after item 2) in all of 1,000 acts.
+  - Free writes drawn from the running mixture lock it open (`ρ` over 0.9 at item 6) in over 70% of them.
+
+**G18**, fixed at 08:02Z for the lead: a read with no training of the machine, on FWS's mean (F26 at +1,800). The switch runs along each
+act by M8's law, founded at the act's start by FWS's own `⟨a′, q̄⟩ + b`, and is outside every act as in F26.
+- **G18a.** Lowercase reversals, teacher-forced, items 4 to 6 under 1.0 bits a place (F26 4.21, FWA 0.94).
+- **G18b.** Items 1 to 3 under 2.0 bits a place (F26 3.26). Item 1 stays at the key's prior, so the gain is at items 2 and 3.
+- **G18c.** Lowercase reversals' whole rows under 12 bits a row (F26 20.9, FWA 29.8).
+- **G18d.** Close-capitals within 0.2 bits a row of F26's 2.20, and the code panel within ±0.02 of FWS.
+- **G18e.** With the running switch in the writer, lowercase reversals are written whole in at least 6 of 96 rows. My estimate is about
+  9: item 1 writes the reference about a quarter of the time, and then the switch locks open on the fovea.
+
+**M8 scored** (08:04Z; `meet.py`, 1.1 s wall on one host thread).
+- **M8a HIT.** The step and the responsibility read back agree to 4e-15.
+- **M8b: three counts HELD, one MISSED.**
+  - The running switch codes items 1 to 3 at 0.859 bits a place and items 4 to 6 at 0.001.
+  - The held switch codes items 4 to 6 at 1.494.
+  - The held switch codes items 1 to 3 at 1.982, not over 2.0. The misread term: I estimated the held switch from a fovea whose
+    remainder sits on the symbols her face favours, which brings `m_s` at the reference near 0.65. With the remainders spread evenly,
+    as the check declares, `m_s` is 0.88 and the held switch codes 0.02 under the bound.
+- **M8c HIT.**
+  - The expected steps keep their signs on 50 of 50 places.
+  - Teacher forcing shuts the wrong fovea to `ρ` 5.2e-4 after item 2.
+  - Free writes lock it open in 795 of 1,000 acts.

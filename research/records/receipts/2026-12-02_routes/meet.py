@@ -274,6 +274,81 @@ def m7(places=50, V=24, K=5, seed=13):
     return {"M7a_face_worst_gap": float(f"{worst_face:.1e}"), "M7b_kinds_worst_gap": float(f"{worst_kinds:.1e}")}
 
 
+def logit(q):
+    return float(np.log(q / (1 - q)))
+
+
+def running_act(p_items, f_items, rho0, refs, rng=None):
+    """The switch's posterior run along one act: founded at rho0, each written item charges it by log(m_s(x)/p(x)).
+    With rng the item is drawn from the running mixture (a free write), otherwise refs[i] is written (teacher-forced).
+    Returns the bits a place of the references and the switch before each item."""
+    lr, bits, rhos = logit(rho0), [], []
+    for p, f, ref in zip(p_items, f_items, refs):
+        A = len(p)
+        rho = 1 / (1 + np.exp(-lr))
+        Z = float((p * f * A).sum())
+        ms = p * f * A / Z
+        pi = rho * Z / ((1 - rho) + rho * Z)
+        m = (1 - pi) * p + pi * ms
+        x = ref if rng is None else int(rng.choice(A, p=m / m.sum()))
+        bits.append(-np.log2(m[ref]))
+        rhos.append(rho)
+        lr += float(np.log(ms[x] / p[x]))
+    rhos.append(1 / (1 + np.exp(-lr)))
+    return bits, rhos
+
+
+def m8(V=96, seed=17):
+    rng = np.random.default_rng(seed)
+    # M8a: the step is the item's news ratio, and the next switch is the responsibility read back in the switch's units
+    worst = 0.0
+    for _ in range(50):
+        p = softmax(rng.normal(0, 2, V))
+        f = softmax(rng.normal(0, 3, V))
+        rho = float(rng.uniform(0.01, 0.99))
+        x = int(rng.integers(0, V))
+        Z = float((p * f * V).sum())
+        ms = p * f * V / Z
+        pi = rho * Z / ((1 - rho) + rho * Z)
+        r = pi * ms[x] / (((1 - pi) * p + pi * ms)[x])
+        step = float(np.log(ms[x] / p[x]))
+        worst = max(worst, abs((logit(rho) + step) - (logit(r) - np.log(Z))))
+    # M8b: an act shaped like a lowercase reversal; remainders spread evenly over the other symbols
+    def face(on, share):
+        q = np.full(V, (1 - share) / (V - 1))
+        q[on] = share
+        return q
+    p_items = [face(0, 0.05)] * 6
+    f_items = [face(0, 0.6)] * 3 + [face(0, 0.997)] * 3
+    run, _ = running_act(p_items, f_items, 0.09, [0] * 6)
+    held = []
+    for p, f in zip(p_items, f_items):
+        held.append(-np.log2(switched(p, f, 0.09)[0]))
+    b = {"running_1to3": round(float(np.mean(run[:3])), 3), "running_4to6": round(float(np.mean(run[3:])), 3),
+         "held_1to3": round(float(np.mean(held[:3])), 3), "held_4to6": round(float(np.mean(held[3:])), 3)}
+    # M8c: each regime's own draws confirm it (the expected steps are -D(p||m_s) and D(m_s||p))
+    signs = 0
+    for _ in range(50):
+        p = softmax(rng.normal(0, 2, V))
+        f = softmax(rng.normal(0, 3, V))
+        ms = p * f / (p * f).sum()
+        down = float((p * np.log(ms / p)).sum())
+        up = float((ms * np.log(ms / p)).sum())
+        signs += (down <= 0) and (up >= 0)
+    # a confidently wrong fovea: 0.9 on symbol 1, which her face gives 0.05; her face 0.6 on the reference 0
+    pw = np.full(V, 0.35 / (V - 2))
+    pw[0], pw[1] = 0.6, 0.05
+    fw = face(1, 0.9)
+    _, forced = running_act([pw] * 6, [fw] * 6, 0.5, [0] * 6)
+    acts, opened = 1000, 0
+    for _ in range(acts):
+        _, rhos = running_act([pw] * 6, [fw] * 6, 0.5, [0] * 6, rng)
+        opened += rhos[5] > 0.9
+    c = {"signs_held": f"{signs} of 50", "forced_rho_after_item_2": float(f"{forced[2]:.2e}"),
+         "free_locked_open": f"{opened} of {acts}"}
+    return {"M8a_worst_gap": float(f"{worst:.1e}"), "M8b_bits_a_place": b, "M8c": c}
+
+
 if __name__ == "__main__":
     held, full = m1_m2()
     print("M1 held precisions: worst relative gap", f"{held:.2e}")
@@ -283,3 +358,4 @@ if __name__ == "__main__":
     print("M5", m5())
     print("M6", m6())
     print("M7", m7())
+    print("M8", m8())
