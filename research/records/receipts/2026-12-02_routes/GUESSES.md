@@ -1605,3 +1605,27 @@ or the change points, in that order. Her own face's copying in context is left a
 - **G51a.** Row h0's centres' log-weights differ by under 1 bit between plain and lined; on the lowercase reversals, lined item 1
   falls under 1.0 bit (from 2.188) and lined reversals cost under 1.6 bits a row.
 - **G51b.** Plain reversals and copies stay within 0.05 bits a row of Z's 0.944 and 2.108.
+
+**G51 scored** (the lead, relayed 13:39 UTC; its note carried 13:47, ahead of the clock here). Built on the host only (the card refuses
+the word): `headface`, the kinds' key reading the head's strand face `m = Σ_(q≤t<s₀) Ĝ(t − q)⁻¹ E⁺(u_t)` over the 16 turned modes'
+moment encodings (32 reals), without the rings' fade, `s₀` from the tail law where an earlier act maps and from the change point
+otherwise. The kinds were refit as FWK0's were (three panels, lowercase held out, the head's own centres, 800 steps; code 0.186 a place)
+on C, FWRB's mean material with FWK0's fovea read with the head face. Z′ is FWRB's mean material with FWRB0's fovea, that fit's kinds,
+the edges and `headface`; the switch's key unchanged.
+- **G51a HELD.** Row h0's kinds' log-weights read the same plain and lined to the last digit (Z: 5.99 to 19.8 plain, 2.4 to 8.2
+  lined). Lined reversals' first item 0.903 bits (plain 0.644); lined reversals 1.151 bits a row against Z's 2.856, `Σ 2^(−c)` 16.90
+  of 32 against 7.38.
+- **G51b MISSED** on the copies. Plain reversals held (0.942 against 0.944). Plain copies 4.454 against 2.108, copy-capitals 0.213
+  against 0.035, copy-brackets 0.167 against 0.098; lined copies 2.899 against 1.160, so the lined cross only breaks even (3.552
+  against 3.556); plain cross 2.934 against 2.815. On every copy question the head face gives the held lags 1.58 bits and centre 2
+  5.69 (Z's key 4.85 and 6.05). The fit's own read without edges kept the copies near FWK0's (lowercase 2.465 against 2.129, capitals
+  0.110 against 0.173).
+
+Misread term: I took the change to be in the key's input alone. The kinds were refit without the edges and read with them, so the fit's
+receiver was not the read's: its weights cover the copies where every lag in the question stands, and fall short where only the
+in-span set does. The term: a fit compares the code of the receiver that will read it, so the kinds are refit on the head face with the
+edges in place (the engine's in-span set, its close and its spent source); the switch's key stays.
+
+**G52**, fixed at 13:40Z for Z's material with that refit.
+- **G52a.** Plain copies within 0.15 of 2.108, lined copies within 0.15 of 1.160, and copy-capitals under 0.06 bits a row.
+- **G52b.** Lined reversals under 1.3 bits a row, and the 64 lowercase moves' lined `Σ 2^(−c)` at least 33.
