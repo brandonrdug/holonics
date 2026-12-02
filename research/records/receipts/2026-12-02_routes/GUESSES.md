@@ -1332,3 +1332,43 @@ mean.
 - **G42a.** Plain lowercase reversals at most 2.0 bits a row.
 - **G42b.** Copy-capitals within 0.02 of 0.064, and copy-digits' `ρ` within 0.05 of 0.744.
 - **G42c.** Lowercase copies within 0.05 of 4.045, and the plain cross panel at most 2.98.
+
+**G41 scored** (the lead, relayed 12:11Z; FWK's `MEAN.1800` on the host). **Both letters MISSED**: the rise sits in her own rows and
+not in `K`.
+- **G41a.** With FWRB's `K`, width-one products read 2.230 (FWK 2.208, FWRB 0.882).
+- **G41b.** With FWRB's own rows and FWK's whole fovea, they read 0.896, so the products follow her rows.
+- **By line.** The fine field's material from FWRB alone gives 0.895 (cross 2.945, lowercase copies 3.716, reversals 2.266). The level's
+  rows and the chart's change nothing.
+- **By block**, each block of the fine material from FWRB alone: pair contacts (`a`, `b`, `w`, biases) 1.678, carry circles 1.681,
+  pump and friction 2.020, encodings 2.135, probe and tempers 2.146, moments and pace 2.185, readout 2.192, opening 2.208, `q`/`v`/`out`
+  2.275. The rise is spread: about 0.53 bits a row each in the pair contacts and the carry circles, 0.19 in the pump, and no block
+  holds it alone.
+- **A composite.** FWRB's trained material with FWK0's founded fovea reads cross 2.835, products 0.966, lowercase copies 2.244,
+  reversals 0.945 and close-capitals 2.204. That is the best composite read so far (G37's A read 2.840). Training under the kinds bought
+  close-capitals 0.27 and cost the products 1.24, both in her material.
+
+Misread term: I reasoned from where the fovea reaches her face at the product's own places. The rise came from training at other
+places, carried by rows the products share: the contacts and circles that carry her digits.
+
+**G42 scored** (`alive` as derived: each run's prior its kind's log-weight at `a`, over the kinds' total and the no-source unit, the
+act's items' codes as evidence).
+- **G42a HIT.** Plain lowercase reversals 1.958.
+- **G42b MISSED.** Copy-capitals 0.096 (0.032 over the band), and copy-digits' `ρ` 0.623 (0.121 under).
+- **G42c HIT.** Lowercase copies 4.053, the plain cross panel 2.975.
+- **Lined, no edges.** Reversals 25.92 → 28.97 and copies 15.08 → 16.93; code 0.2864 → 0.2902 (sorted +0.033).
+
+Misread term: I took the kinds' log-weights for a prior over runs. Normalised over every kind and the no-source unit, they dilute the
+carrying run wherever several kinds stand at `a` (the lead's inference, not read). Under a move's regime, the no-source hypothesis is
+the other regime, which the key already weighs. `alive` stays off the line.
+
+**G43**, fixed at 12:12Z for a host read of where FWK's training moved her rows. Over one section under FWK0's fovea parts and one under
+FWRB0's, both on FWRB0's material, accumulate her pair contacts' and carry circles' covectors by kind of place: product acts, digit
+moves, letter moves, the other acts, and prose. Project each kind's difference onto the direction those rows moved, FWK's
+`MEAN.1800` minus FWRB's.
+- **G43a.** At least 60% of the aligned difference comes from the digit moves (copy, reverse and close on the digits). There the switch
+  stands open (copy-digits `ρ` 0.744), and the fovea's points on digits enter her residual through rows the products share.
+- **G43b.** Prose and the product acts together give at most 15%.
+
+**FWKG stands as dispatched**, from FWK0 beside FWK, with one change. The composite above is the line's next founding: FWRB's mean, the
+line's state, with the founded fovea parts. It waits on FWKG's read and G43, since an arm that trains it would cost the products again
+if G43's cause stands.
