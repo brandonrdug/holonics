@@ -8,7 +8,8 @@ their file as its argument.
 
 - `GUESSES.md`: U1, fixed at 18:25 UTC before any build and scored on the lead's read (held at width 4, missed at 6 and 7; b and
   c missed); E1 (19:20 UTC, scored: a miss); U2 and the guess on the carry's route (19:25 UTC); A1, the assisted read, and U3, the
-  worked arm (20:20 UTC, before any read or build of the lead's).
+  worked arm (20:20 UTC, before any read or build of the lead's; A1 scored on the lead's read of 20:42 UTC: a miss in all three
+  parts); A2, which line behind a record bends her answer (20:51 UTC, before its read).
 - `misses.py`, `misses.out`: her writes on Z6 that differ from the reference, by panel and kind, classed by how they differ (one
   digit by one, one digit by more, several digits, another length; for code, the difference of the two numbers).
   `python3 misses.py Z6_writes.md`.
@@ -46,6 +47,11 @@ card by the lead's line) is not in the tree; each script takes it as its argumen
 - `reader_units.py`, `reader_units.out`: on the reference's worked chains, by the form's kind of place: whether the built reader's
   held lag of most evidence reads the reference, whether a run begun at a unit's first place stands and reads it, and where none
   stands whether a unit's first place reads it (the record §11.7). A ruler on the reference, as `reader_on_chains.py`.
+- `a1_steps.py`, `a1_steps.out`: the assisted read's rows (A1; the lead's `write-next` output on the worked chains' asks, not in
+  the tree) by width, by step of the chain, by the carry in the state above, by which digit of a product differs, and the chains
+  whose every answer agrees (the record §11.8). The counts were printed on the PC from the lead's file.
+- `a2_panel.py`: writes A2's panel from the lead's panel of asks: each ask past a chain's first step with a part of what stands
+  behind it. The panel and her writes on it are not in the tree.
 
 Verification of the worked chain's change (December 2, 20:35 UTC, the same container): `cargo test -p athena --lib worked`
 passed, `python3 tools/test_unfold_world.py` passed, and `bash tools/lean_check.sh HolonicsResearch.Mathematics.Unfolding` built

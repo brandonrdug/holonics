@@ -82,6 +82,39 @@ a product record here stands under a state line and a sum record under a plain r
 question's place in an act and not to the record's own line. (b): what the chain already holds above reaches the answer's place,
 so her stores carry the far lines into a record that does not ask for them.
 
+Score (the lead's read, 20:42 UTC: the control's mean at section 1,800, 56 chains, 432 asks, on the host; `a1_steps.py`):
+**(a) missed, (b) missed, (c) missed.** Products agree in 14 of 16, 16 of 24, 17 of 32, 28 of 40, 35 of 48 and 33 of 56 at widths
+2 to 7 and sums in 15 of 16, 22 of 24, 29 of 32, 38 of 40, 42 of 48 and 41 of 56; chains whose every answer agrees: 6, 1, 2, 2, 0
+and 0 of 8. By step the read parts in two. At a chain's first step her products agree in 46 of 48 (the two that differ are the
+world's held `8 * 7` and one `9 * 2`) and her sums in 47 of 48; from the second step on her products agree in 97 of 168 (27 of
+48, 22 of 40, 48 of 80 at the second, the third and the later steps: one level, no slope) and her sums in 140 of 168. The carry
+in the state above does not part them (38 of 59 with carry 0, 59 of 109 with a carry). Where a two-digit product differs and she
+wrote two digits, the units agree in 24 of 40 and the tens in 5 of 40; a sum that differs is off by one in 17 of 29. What the miss
+names is the term (b) stated: a plain record's place is not its own line. Under the question and the first state her table
+answers as it does in her world's regions; with one step of the chain behind it (an earlier product record, a sum record and a
+state with a settled digit) the first place of her product is bent, and it is bent as much at the second step as at the seventh,
+so what bends it stands within a step. The record §11.8.
+
+## A2: which line behind a record bends her answer (fixed 2026-12-02T20:51Z from `date -u`, before any read; no training)
+
+The same state, the 168 product asks and the 168 sum asks past the first step of A1's chains, each asked with a part of what
+stands behind it in the chain (`a2_panel.py`): alone on its line, under the step before's product record, under its sum record,
+under the state, under each pair of those, and under the one step whole; a sum alone, under its own product record, under the
+state and that record, and under those with the step before.
+
+- (a) Alone on its line a product agrees in at least 0.93 of the rows and a sum in at least 0.95.
+- (b) A product under the step before's product record alone agrees in at least 0.93 (her world's own regions write a product
+  under a product); under the state alone in at least 0.85; under the sum record alone in 0.75 or less. The sum's line is the one
+  that bends it: every region of her world holds one kind of record, so a sum's line behind a product is a line she never met.
+- (c) Under the one step whole a product agrees within 0.08 of the whole chain's 0.58.
+- (d) A sum under its own product record alone agrees in at least 0.90, and with the state and with the step before within 0.06
+  of that.
+
+What a miss would name. (b) with the state the low one: the state's `X * m` is read as a wider product standing ten places behind
+her record. (b) with all three high and (c) held: no line bends her answer alone and a pair does, which the pairs' rows name.
+(c) high: what bends her answer stands farther than a step, in the lines the chain holds above. (d) low under the product record
+alone: the sum's own operand, moved from the line above, is taken for its answer.
+
 ## U3: the worked arm (fixed 2026-12-02T20:20Z from `date -u`, before any build of the lead's)
 
 Products written as worked chains, beside the first arm's control from the same state, one change. A short lap: a panel of 8
