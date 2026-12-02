@@ -1498,3 +1498,4 @@ section, arm / control: 40.7 / 44.0 regions, 122.4 / 132.3 records, products 0.1
 code panel 228 / 230.
 (U1) MISSED: lines at width 4 HELD within 0.05 of the trained widths (0.167 against 0.161), at 6 and 7 MISSED (0.081, 0.042); width-4
 answers of the reference's length MISSED (7 of 32, ≥28 the clause); width 4 whole MISSED (0, ≥16).
+U1's held code (read-cavity at MEAN.1800, 200,933 places): 0.7092 against the control's 0.7087 nats a place (+0.0005), loudness 22.747 / 22.748 octaves.
