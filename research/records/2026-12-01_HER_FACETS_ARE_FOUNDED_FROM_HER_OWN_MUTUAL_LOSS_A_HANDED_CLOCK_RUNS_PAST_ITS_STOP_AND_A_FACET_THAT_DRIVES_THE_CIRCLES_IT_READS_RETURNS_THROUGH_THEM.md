@@ -330,6 +330,27 @@ training: the covector `w_F w_V/(w_F + w_V) · ΔL` to both stores at every plac
 place's heat store, halting by the face's own spread; (4) the return stroke: the deposit taken only along dwells that closed. The
 commuting squares join the panel as its rulers before the first arm runs.
 
+## 6.10 Moves as place operators, and the first item
+
+**The mirror.** On Brandon's lens of 21:37 UTC (the child who keeps asking why) the formal thread gave a move as a place operator: a copy
+is the fovea at a held lag, a reversal the fovea whose lag grows by two about a centre, and a move serving every set of symbols may choose
+only the place, never map one symbol's row to another's (Schur). Built as a declared part of the fovea (`mirror`, #1331), the mirror cut
+the teacher-forced code of reversals of lowercase letters, which no move of her mix holds, by 13 to 15 bits a row at every save (items 4 to 6
+at 1.06 bits a place against 5.47, items 7 to 9 at 0.19 against 4.81); no other kind moved by a bit. The free writes of those moves stayed
+at none of 96: she loses them at the first item, where the mirror has no evidence and her face, in lowercase, drifts into code.
+
+**The first item.** The fovea's evidence weighs an agreement by her face's code, which is the Bayes weight, and the agreements at a move's
+seam (its mark and spaces) cost her face nothing, so no reweighting places the fovea there (the formal thread, 00:11 UTC). Its placement
+comes from a prior in the fovea's own place coordinates, relative to her own act: a mirror centred `δ` places before her first written
+place, a lag held from it; its weights a store a class of `δ`, charged by the comparison at the first items and leaking at its own
+quality, founded at the partition's share. It names places and never a symbol, so what capitals and digits teach reaches lowercase. A
+copy's first source moves with the span's length and needs the span's start as a landmark, or the copy as two half-turns. The build
+needs: (1) a region's act start (`OwnedRegion`, set by the writer at its prompt's end and by the terrain at a record's answer), carried to
+the card's words; (2) the act-relative hypotheses in the fovea's partition with their weights as material; (3) their covector, the
+shares' return the fovea's budget now holds back, routed to those weights alone (the placement by coincidence stays held). The formal
+thread's G3 scores it: lowercase reversals' items 1 to 3 under 1.5 bits a place teacher-forced (3.40 now), written whole in a quarter of
+the rows or more, and lowercase copies under a tenth.
+
 ## 7. What this could repeat
 
 - **A form handed in place of one grown** (the hand chart, the handed bank): every facet here is located from her mutual loss and
