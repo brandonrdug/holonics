@@ -5422,7 +5422,7 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     let text = learner.to_text();
     assert_eq!(text, format!("{plain}{}\n", pass.to_line()), "the pass line follows every other line");
     // [the lead, November 21] A terrain's line follows the pass line only where set, reads back as itself, and its share is its tension's.
-    let held = StorePass { terrain: Some(PassTerrain { records: 4, met: 99, tension_world: 3_000_000, tension_passage: 1_000_000, suffix: false, strand: false, sentences: false, plain: false, worlds: None, drawn: false, kinds: None, answers: false, cross: false, wide: false, shown: false, products: false, mixed: false, unmarked: false, lengths: false, code: false }), ..pass.clone() };
+    let held = StorePass { terrain: Some(PassTerrain { records: 4, met: 99, tension_world: 3_000_000, tension_passage: 1_000_000, suffix: false, strand: false, sentences: false, plain: false, worlds: None, drawn: false, kinds: None, answers: false, cross: false, wide: false, shown: false, products: false, mixed: false, unmarked: false, lengths: false, unfolded: false, worked: false, code: false }), ..pass.clone() };
     learner.pass = Some(held.clone());
     let with_terrain = learner.to_text();
     assert_eq!(with_terrain, format!("{plain}{}\nterrain 4 99 3000000 1000000\n", pass.to_line()));

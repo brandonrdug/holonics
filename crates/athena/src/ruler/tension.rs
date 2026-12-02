@@ -3395,6 +3395,59 @@ pub fn read_panel_code(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// [measurement; the lead, December 2, the formal thread's U3] `read-place-shares UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE
+/// STATE_SHA PREFIX`: **her face at every place of a reference, teacher-forced**: each row of `TABLE` whose label begins with `PREFIX`
+/// (its prompt, its reference and a lined field `A2,Q` where it holds one, `tools/lined_panel.py`) read by two streams with its reference
+/// as her act, and at each of the reference's places a line `PLACE label k x joined her rho top`: the place's index in the reference, the
+/// written class, the joined face's share of it and her own face's (thousandths of a share are not cut: six places), the switch's `ρ`
+/// there, and whether the joined face's top is the written class (a ruler's top, named one). A ruler reads the places by kind
+/// (`tools/unfold_world.py`'s `worked_sources`). A reading: nothing is trained.
+#[allow(clippy::float_arithmetic, clippy::cast_precision_loss)]
+pub fn read_place_shares(args: &[String]) -> Result<()> {
+    if args.len() != 10 {
+        return Err("read-place-shares UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA PREFIX".into());
+    }
+    use rayon::prelude::*;
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let table = String::from_utf8(pinned_read(&args[5], &args[6], READ_BUDGET as usize)?)?;
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[7], &args[8], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let prefix = args[9].as_str();
+    let unescape = |t: &str| -> Vec<u8> { t.replace("\\n", "\n").into_bytes() };
+    let rows: Vec<(String, Vec<u8>, Vec<u8>, Option<String>)> = table
+        .lines()
+        .filter_map(|line| {
+            let w: Vec<&str> = line.split('\t').collect();
+            (w.len() >= 3 && w[0].starts_with(prefix)).then(|| (w[0].to_string(), unescape(w[1]), unescape(w[2]), w.get(3).map(|s| s.to_string())))
+        })
+        .collect();
+    let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
+    let field = &learner.field;
+    let share = |f: &holonics_engine::field::TowerFace, c: usize| -> f64 { f.masses.get(c).copied().unwrap_or(0) as f64 / f.total.max(1) as f64 };
+    let lines: Vec<String> = rows
+        .par_iter()
+        .map(|(label, prompt, reference, lined)| -> std::result::Result<String, String> {
+            let mut classes = codec.encode(prompt).map_err(|e| e.to_string())?;
+            let from = classes.len();
+            classes.extend(codec.encode(reference).map_err(|e| e.to_string())?);
+            let acts = lined_acts(&codec, prompt, lined.as_deref(), from, classes.len())?;
+            let (joined, rho, _) = field.strand_faces_rho_acted(&classes, past, second, &acts).map_err(|e| e.to_string())?;
+            let hers = field.strand_faces_of(&classes, past, second).map_err(|e| e.to_string())?;
+            let mut out = String::new();
+            for t in from..classes.len() {
+                let x = classes[t];
+                let top = joined[t].masses.iter().enumerate().max_by_key(|&(_, &m)| m).map(|(c, _)| c) == Some(x);
+                let r = rho.get(t).copied().unwrap_or(0) as f64 / 65536.0;
+                out.push_str(&format!("PLACE\t{label}\t{}\t{x}\t{:.6}\t{:.6}\t{r:.4}\t{}\n", t - from, share(&joined[t], x), share(&hers[t], x), u8::from(top)));
+            }
+            Ok(out)
+        })
+        .collect::<std::result::Result<_, _>>()?;
+    print!("{}", lines.concat());
+    println!("PLACE_ROWS rows={}", rows.len());
+    Ok(())
+}
+
 /// [measurement; the lead, December 2, the formal thread's G50] `read-item-faces UNITS UNITS_SHA CODEC CODEC_SHA PLAIN PLAIN_SHA LINED
 /// LINED_SHA STATE STATE_SHA PREFIX`: **a row's items read plain and lined**. For each row whose label begins with `PREFIX`, read from the
 /// plain panel (its reference her act) and from the lined panel (its kind's previous row laid before it as a known record,

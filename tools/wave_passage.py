@@ -5,7 +5,9 @@ One stream law reads every passage, so nothing here names what a wave is a recor
 alphabet's width and whose clock drew the samples, and keeps what the chart holds back.
 
   chart      r(x) = #{j : c_j <= x},  c_1 < ... < c_(K-1) located on the training samples:  c_j the least value v with
-             K * #{x < v} >= j * N  (K levels of equal mass, as near as whole samples allow; integers throughout)
+             K * #{x < v} >= j * N  (K levels of equal mass, as near as whole samples allow; integers throughout); where a value
+             outweighs a level (an atom), the cuts of the greatest entropy of r over the values the samples take, an atom alone in
+             its level (December 2: a still image's background is about 81% of MNIST's pixels)
   symbol     one a sample, at the source's own clock: level r is written as the octet o_r, the octets ascending with the level
   remainder  x - low_r,  low_0 the least value a sample takes, low_r = c_r;  chart and remainder return the sample:
              x = low_r + remainder
@@ -35,8 +37,9 @@ NAME under OUT in `corpus_passage.py`'s form (`DOCS_NAME.bin`, `DOCS_NAME.tsv`, 
 is one piece that opens and closes, with no title, so a source's end is a true end), the chart `CHART_NAME.tsv` (level, octet,
 low, high, count), the boundary's statement `BOUNDARY_NAME.tsv` (the clock, the width, the counts, the SHA-256 of the samples
 each role covers) and, with `--remainder`, `REMAINDER_NAME.bin` and `HELD_REMAINDER_NAME.bin` (16 bits a sample, little-endian).
-It prints the slice's `STORE.tsv` rows. A level no sample falls in is refused (an atom wider than a level takes a level of its
-own in the value-word design, which this chart does not build).
+It prints the slice's `STORE.tsv` rows. A value that outweighs a level (an atom, as a still image's background is) takes a level of its
+own: the cuts are then those of the greatest entropy of a sample's level (`atom_cuts`), and a distribution with no atom keeps the closed
+form's cuts. Samples that take fewer values than there are levels are refused.
 
 `check` rebuilds each role's samples from the slice, the chart and the remainder and compares their SHA-256 with the boundary's.
 `join` writes the store NEW: every file of STORE hard-linked but `STORE.tsv`, the slice's files hard-linked from OUT, and
@@ -128,11 +131,70 @@ def read_role(rows, clock, limit):
 
 
 def cuts_of(hist, levels):
-    """The chart's cuts from the samples' histogram over the 65,536 values: c_j the least value v with K * #{x < v} >= j * N."""
+    """The chart's cuts from the samples' histogram over the 65,536 values: c_j the least value v with K * #{x < v} >= j * N, the
+    levels of equal mass as near as whole samples allow. Where a value outweighs a level (an atom: the cuts then coincide and a level
+    holds no sample), the cuts are those of the greatest entropy of the level a sample takes, over the values the samples take
+    (`atom_cuts`): every level then holds a sample, an atom stands alone in its level, and a distribution with no atom keeps the
+    closed form's cuts bit for bit."""
     total = int(hist.sum())
     below = np.concatenate(([0], np.cumsum(hist)[:-1])).astype(np.int64)  # below[i] = #{x < i + LEAST}
     cuts = [int(np.searchsorted(below * levels, j * total, side="left")) + LEAST for j in range(1, levels)]
+    if any(c == 0 for _, _, c in chart_rows(cuts, hist)):
+        cuts = atom_cuts(hist, levels)
     return cuts, total
+
+
+def atom_cuts(hist, levels):
+    """The cuts of greatest entropy where an atom stands: the values the samples take, v_0 < ... < v_(n-1) with counts m_i, cut into
+    `levels` runs of consecutive values so that sum over runs of -M log M (M a run's count) is greatest, each cut one past its run's
+    last value (as the closed form's cut stands one past the last value below it). Found by the layered recurrence with its split
+    points ordered (a run's cost M log M is convex in M, so the costs of runs are Monge and each layer's best splits are monotone):
+    O(levels * n log n) comparisons at the host's double grain; the cuts are integers. Refused where the samples take fewer values
+    than there are levels (an atom wider than every level but one)."""
+    present = np.flatnonzero(hist)
+    n = len(present)
+    if n < levels:
+        sys.exit(f"the samples take {n} values for {levels} levels: an atom wider than a level leaves a level no sample falls in")
+    m = hist[present].astype(np.float64)
+    prefix = np.concatenate(([0.0], np.cumsum(m)))
+
+    def cost(i, j):  # the run of values i .. j-1
+        s = prefix[j] - prefix[i]
+        return s * np.log(s)
+
+    inf = float("inf")
+    best = [inf] * (n + 1)
+    best[0] = 0.0
+    back = []
+    for k in range(1, levels + 1):
+        new = [inf] * (n + 1)
+        arg = [0] * (n + 1)
+
+        def solve(lo, hi, opt_lo, opt_hi):
+            if lo > hi:
+                return
+            mid = (lo + hi) // 2
+            choice, value = opt_lo, inf
+            for i in range(max(opt_lo, k - 1), min(opt_hi, mid - 1) + 1):
+                if best[i] == inf:
+                    continue
+                v = best[i] + cost(i, mid)
+                if v < value:
+                    value, choice = v, i
+            new[mid], arg[mid] = value, choice
+            solve(lo, mid - 1, opt_lo, choice)
+            solve(mid + 1, hi, choice, opt_hi)
+
+        solve(k, n, k - 1, n - 1)
+        back.append(arg)
+        best = new
+    ends, j = [], n
+    for k in range(levels, 0, -1):
+        i = back[k - 1][j]
+        ends.append(i)
+        j = i
+    starts = sorted(ends)[1:]  # each later run's first value; the first run starts at the least value
+    return [int(present[s - 1]) + 1 + LEAST for s in starts]
 
 
 def chart_rows(cuts, hist):
