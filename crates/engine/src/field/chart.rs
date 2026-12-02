@@ -379,6 +379,25 @@ impl crate::field::Constitution {
         Ok(self.strand_pass_with(classes, false, past, second)?.faces)
     }
 
+    /// [measurement; the lead, December 2] **Her read at chosen open places** of a passage read by two streams (the lane chart of the state
+    /// her face reads, `D` on `2^(−16)`, the read the budget's gate reads), with her acts' spans: a premise read for a part that would read
+    /// her state there. A reading: nothing is trained.
+    pub fn strand_reads_at(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize)], places: &[usize]) -> Result<Vec<Vec<i32>>> {
+        let pass = self.strand_pass_acted(classes, true, past, second, &[], acts)?;
+        let (n, dw) = (classes.len(), self.declaration.width);
+        places
+            .iter()
+            .map(|&t| {
+                if t >= n {
+                    return refuse("a read past the passage");
+                }
+                let (mut r, mut s) = (Vec::with_capacity(dw), Vec::new());
+                crate::contact::lane_chart(&pass.last[(n + t) * dw..(n + t + 1) * dw], self.declaration.lanes, &mut r, &mut s)?;
+                Ok(r)
+            })
+            .collect()
+    }
+
     /// [`Constitution::strand_faces_of`] with the first places of her acts ([`crate::field::Region::acts`]), where the fovea's prior reads.
     pub fn strand_faces_acted(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize)]) -> Result<Vec<crate::field::TowerFace>> {
         Ok(self.strand_pass_acted(classes, false, past, second, &[], acts)?.faces)

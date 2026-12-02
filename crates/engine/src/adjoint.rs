@@ -926,11 +926,40 @@ impl Constitution {
                         g[at + dw + 1] += b.gate * i128::from(pass.fovea_top.get(t).copied().unwrap_or(0));
                         // [the lead, December 2] the prior relative to her act: each centre standing at the place takes the shares'
                         // covector through its weight in the partition ([`crate::field::fovea::FoveaRows::prior_returned`])
-                        if let (Some(f), Some(fat), Some(shares)) = (self.fovea.as_ref().filter(|f| !f.prior.is_empty()), self.fovea_at(), pass.fovea_at(t)) {
+                        if let (Some(f), Some(fat), Some(shares)) = (self.fovea.as_ref().filter(|f| !f.prior.is_empty() && f.weigh.is_empty()), self.fovea_at(), pass.fovea_at(t)) {
                             let dpi: Vec<(usize, i128)> = mix.shares.iter().zip(&b.shares).map(|(&(u, _), &d)| (u, d)).collect();
                             let back = crate::field::fovea::FoveaRows::prior_returned(shares, d.alphabet, &dpi, pass.fovea_prior.get(t).map_or(&[][..], Vec::as_slice), f.prior.len())?;
                             for (h, v) in back.into_iter().enumerate() {
                                 g[fat + f.k.len() + h] += v;
+                            }
+                        }
+                        // [the lead, December 2] where her state weighs the hypotheses: each kind's covector at the place
+                        // ([`crate::field::fovea::FoveaRows::kinds_returned`]) to the centres' log-weights, the kinds' biases, their slopes
+                        // (times her read) and her read (through the slopes)
+                        if let (Some(f), Some(fat), Some(shares)) = (self.fovea.as_ref().filter(|f| !f.weigh.is_empty()), self.fovea_at(), pass.fovea_at(t)) {
+                            let dpi: Vec<(usize, i128)> = mix.shares.iter().zip(&b.shares).map(|(&(u, _), &d)| (u, d)).collect();
+                            let kinds = pass.fovea_kinds.get(t).map_or(&[][..], Vec::as_slice);
+                            let mut back = crate::field::fovea::FoveaRows::kinds_returned(shares, d.alphabet, &dpi, kinds, pass.fovea_prior.get(t).map_or(&[][..], Vec::as_slice), f.prior.len())?;
+                            // and the gate's through the top evidence, to the kind whose hypothesis carries it: `rel(δℓ κ, 16)`
+                            if let Some(k) = pass.fovea_top_kind.get(t).copied().flatten() {
+                                back[k] += release(b.gate * i128::from(hr.gate[dw + 1]), FACE_BITS);
+                            }
+                            let (w0, kk) = (fat + f.k.len() + f.prior.len(), f.kinds());
+                            for (k, &v) in back.iter().enumerate() {
+                                if k >= 2 {
+                                    g[fat + f.k.len() + k - 2] += v;
+                                } else {
+                                    g[w0 + kk * dw + k] += v;
+                                }
+                                if v == 0 {
+                                    continue;
+                                }
+                                for (j, &r) in read.read.iter().enumerate() {
+                                    g[w0 + k * dw + j] += v * i128::from(r);
+                                }
+                                for (slot, &a) in dr.iter_mut().zip(&f.weigh[k * dw..(k + 1) * dw]) {
+                                    *slot = fit64(i128::from(*slot) + release(v * i128::from(a), MATERIAL_BITS))?;
+                                }
                             }
                         }
                     } else if hr.weave.is_empty() {

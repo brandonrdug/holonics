@@ -3201,6 +3201,72 @@ fn the_foveas_prior_stands_inside_her_act_and_its_centres_return_the_codes_diffe
     assert!(read > 0 && 4 * agree >= 3 * read, "the prior's centres against the code's difference: {agree} of {read}");
 }
 
+/// [definition; the lead, December 2] **The fovea's hypotheses weighed by her state**: founded at zero every face is the state's, the
+/// weighing's text round-trips, and each kind's bias and slope, and each centre's log-weight, return the code's difference when they move.
+#[test]
+fn the_foveas_kinds_weighed_by_her_read_return_the_codes_difference() {
+    let past = true;
+    let mut field = circled_shaped(1);
+    let d = field.declaration;
+    let classes: Vec<usize> = [1usize, 2, 3, 4, 0, 4, 3, 2, 1, 5, 1, 2, 3, 0, 1, 2].iter().map(|&c| c % d.alphabet).collect();
+    let acts = [(5usize, 10usize), (14usize, 16usize)];
+    let mut fovea = crate::field::fovea::FoveaRows::founded(d.alphabet, d.width);
+    fovea.mirror = true;
+    field.fovea = Some(fovea.with_prior(3).unwrap());
+    let mut budget = field.with_heard_joined(0, 0, crate::field::heard::HeardJoin::Fovea).unwrap().0;
+    for (k, v) in budget.heard.as_mut().unwrap().gate.iter_mut().enumerate() {
+        *v = if k == d.width + 1 { 1 << 12 } else if k % 3 == 0 { 1 << 20 } else { -(1 << 19) };
+    }
+    let before = budget.strand_pass_acted(&classes, false, past, false, &[], &acts).unwrap().faces;
+    let mut weighed = budget.clone();
+    weighed.fovea = Some(budget.fovea.as_ref().unwrap().with_weigh().unwrap());
+    assert_eq!(weighed.strand_pass_acted(&classes, false, past, false, &[], &acts).unwrap().faces, before, "founded at zero, every face as it was");
+    let text = weighed.to_text();
+    assert_eq!(Constitution::from_text(&text).unwrap().to_text(), text, "the weighing round-trips");
+    let f = weighed.fovea.as_mut().unwrap();
+    let (kk, dw) = (f.kinds(), f.width);
+    for (i, v) in f.weigh.iter_mut().enumerate() {
+        *v = if i < kk * dw { (((i * 7 + 3) % 9) as i32 - 4) << 17 } else if i == kk * dw { 1 << 15 } else { -(1 << 15) };
+    }
+    for (h, v) in f.prior.iter_mut().enumerate() {
+        *v = [1 << 16, -(1 << 15), 1 << 15][h];
+    }
+    let pass = weighed.strand_pass_acted(&classes, true, past, false, &[], &acts).unwrap();
+    let code = |f: &Constitution| -> i64 { f.strand_pass_acted(&classes, false, past, false, &[], &acts).unwrap().faces.iter().zip(&classes).skip(1).map(|(fc, &c)| crate::field::ratio_code(fc.masses[c], fc.total)).sum() };
+    let mut g = vec![0i128; weighed.material_len()];
+    weighed.strand_returned(&classes, &classes, &pass, &mut g).unwrap();
+    let f = weighed.fovea.as_ref().unwrap();
+    let at = weighed.fovea_at().unwrap() + f.k.len();
+    let w0 = at + f.prior.len();
+    // the centres' log-weights and the two biases (faces' grain), and the slopes with the largest covectors of each kind (material grain)
+    let mut probes: Vec<(usize, bool)> = (at..at + f.prior.len()).chain(w0 + kk * dw..w0 + kk * dw + 2).map(|e| (e, false)).collect();
+    for k in 0..kk {
+        let mut idx: Vec<usize> = (w0 + k * dw..w0 + (k + 1) * dw).collect();
+        idx.sort_by_key(|&e| std::cmp::Reverse(g[e].abs()));
+        probes.extend(idx.into_iter().take(2).map(|e| (e, true)));
+    }
+    let (mut read, mut agree) = (0, 0);
+    for (e, slope) in probes.into_iter().filter(|&(e, _)| g[e] != 0) {
+        let nudged = |delta: i32| {
+            let mut c = weighed.clone();
+            let base = c.fovea_at().unwrap();
+            let fv = c.fovea.as_mut().unwrap();
+            let off = e - base;
+            if off < fv.k.len() + fv.prior.len() { fv.prior[off - fv.k.len()] += delta } else { fv.weigh[off - fv.k.len() - fv.prior.len()] += delta }
+            c
+        };
+        let delta = if slope { 1 << 16 } else { 1 << 12 };
+        let measured = code(&nudged(delta)) - code(&nudged(-delta));
+        // a slope's covector on 2^-40 (the kind's on 2^-24 times the read on 2^-16), the slope on 2^-24; a bias's and a centre's on 2^-24,
+        // the bias on 2^-16; the code on 2^-20
+        let predicted = (g[e] * 2 * i128::from(delta)) >> if slope { 40 + 24 - 20 } else { 24 + 16 - 20 };
+        read += 1;
+        agree += usize::from((measured as i128 - predicted).abs() <= predicted.abs() / 4 + 64 * classes.len() as i128);
+        eprintln!("FOVEA_KIND_PROBE e={e} slope={slope} measured={measured} predicted={predicted}");
+    }
+    assert!(read >= 6 && 4 * agree >= 3 * read, "the kinds' entries against the code's difference: {agree} of {read}");
+}
+
 /// [definition; the lead, November 30] **A bank of circles at coprime periods**: its periods are primes spread by a circle's own band;
 /// each circle's gate closes in its period (the `P`-fold turn of its Cayley step lands within a grain's turn of one full turn) and holds
 /// two of its turns (`|γ|` at `1 − 1/(2P)` within a grain); founded, every face of the law and of a strand is the field's before it.
