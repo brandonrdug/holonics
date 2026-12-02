@@ -630,6 +630,15 @@ impl crate::field::Constitution {
         Ok((pass.faces, pass.fovea_rho, pass.fovea))
     }
 
+    /// [measurement; the lead, December 2, the formal thread's V1] [`Constitution::strand_faces_rho_acted`] with each place's kinds' shares
+    /// by class (the held lags', the mirrors', the runs begun at an edge and the keys, where they stand) and its centres' (each `(h, class,
+    /// share)`, the units' edges among them), on `2^(−16)`: who paid a place's share of the written symbol.
+    #[allow(clippy::type_complexity)]
+    pub fn strand_reads_acted(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize, usize)]) -> Result<(Vec<crate::field::TowerFace>, Vec<i64>, Vec<Vec<(usize, i64)>>, Vec<Vec<Vec<(usize, i64)>>>, Vec<Vec<(usize, usize, i64)>>)> {
+        let pass = self.strand_pass_acted(classes, false, past, second, &[], acts)?;
+        Ok((pass.faces, pass.fovea_rho, pass.fovea, pass.fovea_kinds, pass.fovea_prior))
+    }
+
     /// [`Constitution::strand_faces_of`] with the first places of her acts ([`crate::field::Region::acts`]), where the fovea's prior reads.
     pub fn strand_faces_acted(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize, usize)]) -> Result<Vec<crate::field::TowerFace>> {
         Ok(self.strand_pass_acted(classes, false, past, second, &[], acts)?.faces)
