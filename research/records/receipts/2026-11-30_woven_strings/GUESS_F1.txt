@@ -1020,3 +1020,107 @@ trains 1,800 sections from FWE0 beside FWK, both read at their means on the line
 - (b) FWE's Σ_rows 2^(−c) with the stop 24 or more of the 64 lowercase rows; lowercase stops under 0.1 bits a row, the capitals' under 0.05;
 - (c) FWE's held strands within 0.01 nats a place of FWK's pair; close-capitals, sums and differences within G30c's bands of FWK; the code
   panel within ±0.03 of FWK.
+
+GUESS_G25 scored 2026-12-02 10:45 UTC, on p327 (FWRB under e5v5 against FWR under e5v0; parity of e5v5 EQUAL, gate 3 of e5v5 EQUAL).
+Sections at a median of 1,028 ms. Paired, FWRB - FWR (bits a row, z): +600 code -0.030 (-1.8), cross -1.258 (-8.8), the cross without its
+lowercase moves -0.178 (-4.9), long -2.04 (-3.1); +1,200 code -0.045 (-2.2), cross -0.826 (-9.6), -0.261 (-5.0), long -10.31 (-9.2); +1,800
+code -0.043 (-2.1), cross -0.584 (-8.0), -0.100 (-3.0), long -13.07 (-10.9). Whole rows at +1,800: lowercase reversals 3.77 bits a row (FWR
+5.28), copies 7.41 (11.92), close-capitals 2.24 (2.09). The held passage as strands at MEAN.1800: FWRB's pair 1.4092 nats a place, her face
+alone 1.4091 (FWA 1.4077 and 1.4117, FWR 1.4238 and 1.4636). b_out at MEAN.1800 -11.91 bits (founded at -12). Writes at +1,800: lowercase
+moves 0 of 96 (FWR 1); cross 454 against 454 of 672, code 223 against 220 of 256; squares: copy-reverse close 43 against 45, sums 43 against
+40. (a) HELD (1.4092 within 0.05 of 1.412). (b) HELD (1.4091 within 0.10 of 1.415). (c) close-capitals HELD (0.16 over FWR); the lowercase
+reversals (1.52 under) and the cross panel (0.58 under) MISSED on the better side. (d) HELD (0.09 bits from its founding).
+
+A fault of the lead's, read at 11:41 UTC: the arm names FWK and FWE had been used on December 1 (17:55 and 16:05 UTC). p328's panel reads
+met the earlier FWK's files and read-panel-code refused to overwrite them, so its first paired read of FWK stood on the earlier arm; its
+training step cleared the earlier FWK's state directory (its saved states, and its loudness and long-copy writes with them), which no
+read can rebuild. FWK's panel codes were read again into the name FWKH; the edges' arm runs as FWED. Every arm's name is checked against
+the run directories before it is dispatched.
+
+GUESS_G37, the formal thread's (relayed 11:43 UTC), scored 2026-12-02 11:46 UTC by the lead (read-panel-code on the plain cross panel, host,
+e5v8). A is FWK's MEAN.1800 with FWK0's fovea rows (the kinds' prior, the weighing with the centres' terms, the switch); B is FWK0 with
+MEAN.1800's. Bits a row, FWK0 / MEAN.1800 / A / B: lowercase reversals 1.152 / 2.655 / 0.918 / 3.087, copies 2.090 / 4.045 / 2.316 /
+3.705, close-capitals 3.249 / 1.915 / 1.939 / 3.254, sums 0.787 / 0.389 / 0.388 / 0.788, differences 0.562 / 0.333 / 0.334 / 0.559, the
+cross panel's 672 rows 3.061 / 3.008 / 2.840 / 3.224. (a) HELD: A takes back 116% of the reversals' rise and 88% of the copies'. (b) HELD:
+B takes on 129% and 83%. Every other kind follows her own material and the lowercase moves follow the fovea's rows, so A, her trained
+material with the founded fovea, reads the cross panel 0.168 bits a row under either state.
+The fovea's rows one at a time into MEAN.1800 (the same read): the prior alone 2.654 / 4.058 (nothing), the weighing alone 2.639 / 3.301,
+the switch alone 0.930 / 2.957 (all 3.008, 2.960, 2.884). The switch's key carries the reversals' rise and 1.09 of the copies' 1.96 bits,
+the kinds' weighing 0.74. Over the 1,800 sections the switch's key moved by 0.060 of its norm (cosine 0.998 with its founding) and its
+biases by 1.8% (b_act 208,182 to 204,338, b_out -786,432 to -781,442, on 2^(-16) bits): a small turn of the key, taken at the base rate
+from acts on capitals, digits and brackets alone, costs the held lowercase acts 1.7 bits a row.
+
+GUESS_G38, the lead's, fixed 2026-12-02 11:48 UTC from G37's split, before its parity and run (p330, e5v8, after p329). FWKG is FWK0 with the
+switch's key at its own gain (G22's `gained`: P0 the founding fit's expected information, gain_P0_FWA0, the key FWG0 carries; read on
+the cross panel FWKG0 codes 2,156,877,897 as FWK0 does). It trains 1,800 sections beside FWK, its control under the same build, read at
+its mean on the plain panels, the writes first:
+- (a) lowercase reversals under 1.6 bits a row and copies under 3.4 (FWK 2.655 and 4.045; the switch's founded key alone in FWK's mean
+  read 0.930 and 2.957);
+- (b) the switch's key moves by under 0.02 of its norm from its founding (FWK 0.060);
+- (c) close-capitals within 0.1 of FWK's 1.915, sums and differences within 0.05 of FWK's, the code panel within ±0.03 of FWK's, and the
+  cross panel at least 0.1 bits a row under FWK's 3.008;
+- (d) more of the 64 lowercase moves written whole on the plain cross panel than FWK.
+The rule: the line takes the gain on the switch's key where (a) and (c) hold.
+
+GUESS_G39, the formal thread's (relayed 11:49 UTC), scored 2026-12-02 11:50 UTC by the lead before FWKG trains: R = ΔᵀIΔ / (|Δ|² tr I / D),
+Δ FWK's turn of the switch's key (MEAN.1800 − FWK0), I = P0⁻¹ from gain_P0_FWA0 (the founding fit's expected information with its
+regularizer Λ), in the key's counts. Over the slopes alone (D = 224): R 16.5 at MEAN.600, 14.8 at MEAN.1200, 9.7 at MEAN.1800, 7.6 at the
+end state. Over the whole key the bias's entry (on 2^-16 where the slopes stand on 2^-24) holds the trace and R reads 0.02; that number
+compares units, so the slopes' R is the reading. (a) HELD (9.7, over 1): FWK turned along directions the fit informed about ten times
+the average; 58% of the turn's power stands in the top tenth of I's spectrum, 3.5% in its lowest tenth. The turn is 11.2 posterior
+standard deviations along itself, and the founding fit's rows would pay 62 bits for it in expectation (the slopes 59.6, the bias 0.03).
+(b) not met.
+
+GUESS_G30 scored 2026-12-02 11:54 UTC, on p328 (FWK under e5v8 against FWRB under e5v5; parity of e5v8 EQUAL on three sections, gate 3 of
+e5v8 EQUAL on read, writer and engine; 1,800 sections at a median of 1,029 ms; the panel codes read again as FWKH, the fault above).
+Writes at +1,800 on the plain panels: lowercase moves 0 of 64 whole (FWRB 0); 17 reach their reference and run on with no stop
+(`q g h v esreverse v h g q = q g`; FWRB 4); cross 456 against 454 of 672, code 230 against 223 of 256; squares: copy-reverse close 44
+against 43, sums 42 against 43. Bits a row at MEAN.1800, FWK / FWRB: lowercase reversals 2.655 / 3.765, copies 4.045 / 7.408,
+close-capitals 1.915 / 2.243, sums 0.389 / 0.390, differences 0.333 / 0.311, products of width one 2.208 / 0.882, the cross panel
+3.008 / 3.190, the code panel 0.2864 / 0.2662, the long copies 4.58 / 8.05; Σ_rows 2^(−c) over the 64 lowercase rows 10.12. The held
+passage as strands: FWK's pair 1.4098 nats a place, her face alone 1.4096 (FWRB's pair 1.4092). The lined panels under e5vc, FWK's
+MEAN.1800 (no edges): lowercase reversals 25.92 bits a row, copies 15.08 (Σ 0.03 and 0.16 of 32), close-capitals 2.834, sums 0.188,
+differences 0.326, the cross panel 5.379, the code panel 0.2637; written 438 of 672 and 222 of 256, the lowercase moves 0.
+(a) MISSED (0 and 0 written whole; Σ 10.1 against 18). (b) MISSED (2.655 against under 2.5, 4.045 against under 3.0). (c) the strands
+HELD (+0.0006), the code panel at its band's edge on the worse side (+0.0202 against ±0.02), close-capitals past its band on the better
+side (−0.33), sums and differences HELD. G37 placed the miss: the switch's key turned at the base rate and the founded fovea with the
+trained material reads 2.840 on the cross panel.
+
+GUESS_G40, the formal thread's (fixed by them 11:55 UTC), scored 2026-12-02 12:03 UTC by the lead: the host read on FWK's MEAN.1800 with the
+switch charged by the runs alive since the act's first place (`switched running alive`, FoveaRows::alive_charge: log₂(Σ_(alive)
+2^(e_r(i)) + 1) − log₂ Z_a, the no-source unit a run of ratio one, Z_a the fovea's total at the act's first place; build e5vd, which reads
+FWK's mean without the word bit for bit as e5v8 did, 2,119,750,097 on the cross panel). Bits a row, plain → alive, and the switch's mean ρ
+over the answer's places: plain cross panel 3.0083 → 2.9811, lowercase reversals 2.655 → 1.957 (ρ 0.507 → 0.653), copies 4.045 → 4.157
+(0.459 → 0.458), copy-capitals 0.064 → 0.131 (0.186 → 0.052), copy-digits 0.006 → 0.006 (0.744 → 0.538), reverse-capitals 0.089 →
+0.088 (0.288 → 0.384); lined cross panel 5.379 → 5.568, lowercase reversals 25.92 → 29.13 (0.528 → 0.616), copies 15.08 → 15.80,
+copy-capitals 0.184 → 0.242; code panel 0.2864 → 0.2886, sorted 0.815 → 0.846 (ρ 0.044 → 0.018), count 0.571 → 0.571 (0.007), max
+0.060 → 0.060 (0.061), slice 0.031 → 0.018 (0.361 → 0.579); lined code 0.2637 → 0.2707, sorted 0.650 → 0.703. Products of width one
+2.208 → 2.208 with ρ 0.005 → 0.003 (lined 3.698, ρ 0.003 → 0.005).
+(a) MISSED: the lowercase reversals move 0.70 bits a row the better way on the plain panel and 3.21 the worse way on the lined one, the
+lowercase copies 0.11 and 0.72 the worse way, the capitals' copies 0.07 and 0.06. (b) MISSED: sorted, count and max rise 0.031 summed
+(sorted alone; count and max do not move), and their switch already stood shut (ρ 0.044, 0.007, 0.061). (c) MISSED at its premise: on the
+width-one products the switch stands shut under the plain charge (ρ 0.005 over the answer's places, against 0.3 or more), so their rise
+from 0.882 is her material's alone, as G37's A said (2.195), and no charge of the switch reaches it. Where the switch's prior at the act's
+first place is loud (the capitals' and digits' copies, whose hypotheses there carry the template's agreement), dividing by Z_a closes it.
+
+GUESS_G41, the formal thread's (fixed by them 12:05 UTC), scored 2026-12-02 12:11 UTC by the lead (host swaps into FWK's MEAN.1800, the plain
+cross panel, e5ve). Products of width one, bits a row: FWK 2.208, FWRB 0.882; (a) FWK's mean with FWRB's map K 2.230: MISSED. (b) FWRB's
+own rows with FWK's whole fovea (its K kept) 0.896: MISSED as written (they did not stay near 2.208), and the read places the rise in her
+own rows. Her rows one line at a time: the fine field's material alone from FWRB 0.895 (the cross panel 2.945, lowercase copies 3.716,
+reversals 2.266, close-capitals 2.187); the level's rows and the chart's change nothing (2.208, 2.211). Her fine material by block from
+FWRB, each alone: the pair contacts (a, b, w and their biases) 1.678, the carry circles 1.681, the pump and the friction 2.020, the
+encodings 2.135, the probe and the tempers 2.146, the moments and the pace 2.185, the readout 2.192, the opening 2.208, the q, v and out
+maps 2.275. The rise is spread over the pair contacts and the carry circles (0.53 bits a row each of the 1.33), the pump 0.19, and no block
+carries it alone. FWRB's trained material with FWK0's founded fovea reads the cross panel at 2.835 (products 0.966, lowercase copies
+2.244, reversals 0.945, close-capitals 2.204), the best composite read yet (G37's A 2.840).
+
+GUESS_G42, the formal thread's (fixed by them 12:05 UTC), scored 2026-12-02 12:11 UTC by the lead: the alive charge as derived, each run's prior
+its kind's log-weight at the act's first place (the kind's term, a mirror's bit, a centre's own prior) over the kinds' total and the
+no-source unit, the act's items' codes its evidence (FoveaRows::alive_charge as rewritten; e5ve), on FWK's MEAN.1800. Bits a row, plain /
+G40 / G42 (ρ): lowercase reversals 2.655 / 1.957 / 1.958 (0.507 / 0.653 / 0.653), copies 4.045 / 4.157 / 4.053 (0.459 / 0.458 / 0.503),
+copy-capitals 0.064 / 0.131 / 0.096 (0.186 / 0.052 / 0.082), copy-digits 0.006 each (ρ 0.744 / 0.538 / 0.623), the cross panel 3.0083 /
+2.9811 / 2.9747; lined: lowercase reversals 25.92 / 29.13 / 28.97, copies 15.08 / 15.80 / 16.93, copy-capitals 0.184 / 0.242 / 0.204, the
+lined cross panel 5.379 / 5.568 / 5.612; the code panel 0.2864 / 0.2886 / 0.2902 (sorted 0.815 / 0.846 / 0.848). (a) HELD (1.958). (b)
+MISSED: copy-capitals 0.032 over (0.02 the band), copy-digits' ρ 0.121 under (0.05 the band). (c) HELD: copies 4.053 (within 0.05),
+the cross panel 2.975 (2.98 or under). The kinds' total still closes the capitals' and digits' copies (agent-inferred, not read: their
+held run's kind does not hold the whole of the kinds' weight at the act's first place).
