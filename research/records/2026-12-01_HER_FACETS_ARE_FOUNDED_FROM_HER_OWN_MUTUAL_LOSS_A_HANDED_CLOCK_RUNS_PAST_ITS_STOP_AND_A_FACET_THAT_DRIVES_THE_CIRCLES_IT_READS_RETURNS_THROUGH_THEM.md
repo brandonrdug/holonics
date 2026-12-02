@@ -351,6 +351,31 @@ shares' return the fovea's budget now holds back, routed to those weights alone 
 thread's G3 scores it: lowercase reversals' items 1 to 3 under 1.5 bits a place teacher-forced (3.40 now), written whole in a quarter of
 the rows or more, and lowercase copies under a tenth.
 
+## 6.11 The prior relative to her act, built (December 2, 00:10 to 00:52 UTC)
+
+Built as §6.10 gave it, with one change of form. An act is a **span**, its first place and the place after its last
+(`Region::acts`): a terrain region holds several records, and a centre laid from one record's answer by its first place alone would have
+stood on through the records after it, reading their places as its mirror (`agent-inferred`, found in writing the terrain's acts). The
+terrain names each record's answer with its line feed, the writer the places from her first written one, a panel row its reference
+(`read-panel-code`, `read-fovea`), a world draft its drafted places.
+
+Inside an act beginning at `a`, the centre `c_h = 2a − h − 2` (`h = 0 … H−1`, the mirror `(h + 2)/2` places before her first place)
+stands at every place `i ≤ c_h` as a mirror hypothesis whatever its agreement: its evidence the mirror's agreement less one bit plus
+`π_h`, a log-weight a centre on `2^(−16)` bits, founded at zero (the partition's share of a mirror with no agreement); the plain mirror's
+loop leaves that centre to the prior. Five centres are declared (`fovea A D mirror prior 5`): the seams her acts begin after are a line
+feed (`h = 0`) and `` = `` (`h = 2`), and the half places between and one past cover a seam of two places and of five. Its covector is
+the budget's: a centre's log-weight moves each class's share by `ln 2 (w_h/T)([u_h = u] − f(u))`, so `δπ_h = ln 2 (w_h/T)(δs[u_h] −
+Σ_u f(u) δs[u])` with `δs` the budget's covector of each share (`heard_second`); the read's path through the map `K` and the gate's
+through the top evidence are held, the budget's shares being where the prior meets her face. The host's test reads two of three centres
+equal to the code's difference and the third within a fifth, which is the held gate path where that centre carries the top evidence. The
+card computes each site's act from its region's spans, the centres in `field_fovea_weights` and their shares in `field_fovea_shares`, and
+the covector in `field_fovea_prior_back` (one block a centre, an exact wide sum); its parity on FB2_fovq_parity (a planted prior, 3
+sections, 73 to 91 terrain regions a section) reads EQUAL, every centre moved.
+
+What it cannot do, said plainly: the prior is one log-weight a centre for every act, and it does not know whether the act is a copy or a
+reversal. The verb is read by the budget's gate, which reads her state and can close the fovea's shares on a copy; whether it learns to,
+the arm reads (GUESS_F20). A copy's first item still needs the span's start as a landmark.
+
 ## 7. What this could repeat
 
 - **A form handed in place of one grown** (the hand chart, the handed bank): every facet here is located from her mutual loss and
@@ -364,6 +389,8 @@ the rows or more, and lowercase copies under a tenth.
 `crates/engine/src/field/chart.rs` (`ChartRows::{returned, drive, drive_returned, charges_returned}`, `Constitution::{chart_pool_read,
 chart_facet_removal, chart_tension_split}`), `crates/engine/src/contact.rs` (the drive in `tick`, the classes in the strand's pass),
 `crates/engine/src/adjoint.rs` (the drive's and the charges' returns in `tick_return`), `crates/engine-cuda/kernels/field.cu`
-(`field_chart_g`, `field_chart_back`, `field_chart_chi_back`, `field_facet_drive`, `field_facet_drive_back`, `field_chart_dq`),
+(`field_chart_g`, `field_chart_back`, `field_chart_chi_back`, `field_facet_drive`, `field_facet_drive_back`, `field_chart_dq`,
+`field_fovea_prior_back`), `crates/engine/src/field/fovea.rs` (`FoveaRows::{hypotheses, prior_returned}`), `crates/engine/src/region.rs`
+(`Region::acts`, `act_at`),
 `crates/athena/src/ruler/tension.rs` (`found-facets`, `read-chart-tension`, `draw-terrain-rows`), `tools/chart_facet_ruler.py`; atlas
-`contact.facets-founded-from-mutual-loss`. Receipts: `research/records/receipts/2026-11-30_woven_strings/GUESS_T1.txt`, `GUESS_F1.txt`.
+`contact.facets-founded-from-mutual-loss`, `receiver.fovea-prior-relative-to-her-act`. Receipts: `research/records/receipts/2026-11-30_woven_strings/GUESS_T1.txt`, `GUESS_F1.txt`.

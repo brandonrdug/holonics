@@ -800,7 +800,7 @@ impl Constitution {
         // (the known stream's region: sided, so the opening's comparison below is the retarded one; it leaves out the places read and not
         // compared, [`UNCOMPARED`])
         let skipped = targets.contains(&UNCOMPARED).then_some(targets);
-        let region = Region { classes, unresolved: &known, faces: &[], locked: &[], echo: &[], domain: None, port: None, before: true, strand: false, past: false, second: pass.second, targets: skipped, stretches: None };
+        let region = Region { acts: None, classes, unresolved: &known, faces: &[], locked: &[], echo: &[], domain: None, port: None, before: true, strand: false, past: false, second: pass.second, targets: skipped, stretches: None };
         let paces = self.paces(&region)?;
         let paced = paces.kappa.len();
         let definite: Vec<bool> = (0..sites).map(|t| t < n).collect();
@@ -924,6 +924,15 @@ impl Constitution {
                         // the fovea's placement is held: its shares' covector returns nowhere; the gate's weight on its evidence takes
                         // the budget's covector times the evidence
                         g[at + dw + 1] += b.gate * i128::from(pass.fovea_top.get(t).copied().unwrap_or(0));
+                        // [the lead, December 2] the prior relative to her act: each centre standing at the place takes the shares'
+                        // covector through its weight in the partition ([`crate::field::fovea::FoveaRows::prior_returned`])
+                        if let (Some(f), Some(fat), Some(shares)) = (self.fovea.as_ref().filter(|f| !f.prior.is_empty()), self.fovea_at(), pass.fovea_at(t)) {
+                            let dpi: Vec<(usize, i128)> = mix.shares.iter().zip(&b.shares).map(|(&(u, _), &d)| (u, d)).collect();
+                            let back = crate::field::fovea::FoveaRows::prior_returned(shares, d.alphabet, &dpi, pass.fovea_prior.get(t).map_or(&[][..], Vec::as_slice), f.prior.len())?;
+                            for (h, v) in back.into_iter().enumerate() {
+                                g[fat + f.k.len() + h] += v;
+                            }
+                        }
                     } else if hr.weave.is_empty() {
                         let at_row = hr.head * sites + n + t;
                         let row = &pass.ticks[hr.tick].rows[at_row];

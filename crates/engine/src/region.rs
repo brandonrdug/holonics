@@ -51,18 +51,20 @@ pub struct OwnedRegion {
     pub targets: Option<Vec<usize>>,
     /// Where its stretches after the first begin ([`Region::stretches`]); empty where it is one stretch.
     pub stretches: Vec<usize>,
+    /// Her acts' spans ([`Region::acts`]); empty where the region names none.
+    pub acts: Vec<(usize, usize)>,
 }
 
 impl OwnedRegion {
     /// A region carrying no face and no lock.
     pub fn plain(classes: Vec<usize>, unresolved: Vec<bool>) -> Self {
-        Self { classes, unresolved, faces: Vec::new(), locked: Vec::new(), echo: Vec::new(), domain: None, port: None, window: false, letters: false, before: false, strand: false, past: false, second: false, targets: None, stretches: Vec::new() }
+        Self { classes, unresolved, faces: Vec::new(), locked: Vec::new(), echo: Vec::new(), domain: None, port: None, window: false, letters: false, before: false, strand: false, past: false, second: false, targets: None, stretches: Vec::new(), acts: Vec::new() }
     }
 }
 
 /// A region as the field reads it.
 pub fn view_of(region: &OwnedRegion) -> Region<'_> {
-    Region { classes: &region.classes, unresolved: &region.unresolved, faces: &region.faces, locked: &region.locked, echo: &region.echo, domain: region.domain, port: region.port.as_ref().map(|(start, void, target, boundary, stop, heard)| Port { start: *start, void: *void, target, boundary: *boundary, stop: *stop, heard: heard.as_deref(), window: region.window, letters: region.letters }), before: region.before, strand: region.strand, past: region.past, second: region.second, targets: region.targets.as_deref(), stretches: (!region.stretches.is_empty()).then_some(region.stretches.as_slice()) }
+    Region { classes: &region.classes, unresolved: &region.unresolved, faces: &region.faces, locked: &region.locked, echo: &region.echo, domain: region.domain, port: region.port.as_ref().map(|(start, void, target, boundary, stop, heard)| Port { start: *start, void: *void, target, boundary: *boundary, stop: *stop, heard: heard.as_deref(), window: region.window, letters: region.letters }), before: region.before, strand: region.strand, past: region.past, second: region.second, targets: region.targets.as_deref(), stretches: (!region.stretches.is_empty()).then_some(region.stretches.as_slice()), acts: (!region.acts.is_empty()).then_some(region.acts.as_slice()) }
 }
 
 /// The regions as the field reads them.
@@ -165,6 +167,13 @@ pub struct Region<'a> {
     /// stores and the address at a cut bring back half of what a cut costs (0.211 to 0.100 nats a place over the law, untrained). None
     /// where the passage is one stretch.
     pub stretches: Option<&'a [usize]>,
+    /// [definition; the lead, December 2, the formal thread's answer on the first item] **Her acts**: in a passage read by two streams, the
+    /// span of each of her acts, its first place and the place after its last, in ascending order (the writer's written places from her
+    /// first, each terrain record's answer with its line feed, a panel row's reference), which the fovea's place-relative hypotheses are
+    /// laid from ([`crate::field::fovea::FoveaRows::prior`]): a place inside an act reads that act's first place, and a place outside every
+    /// act none. None where the region names no act. Why spans: a region holds several records, and a centre laid from one record's answer
+    /// would stand on through the records after it, reading their places as its mirror.
+    pub acts: Option<&'a [(usize, usize)]>,
 }
 
 /// [definition; agent-inferred, November 3, §16.24] **An answer port** ([`Region::port`]): the place its open strand
@@ -467,4 +476,9 @@ impl Constitution {
     pub(crate) fn port_of(&self, pass: &Forward, port: &Port) -> Result<(Vec<Vec<i64>>, i64)> {
         port_reading(&port_faces(&pass.faces, port)?, port)
     }
+}
+
+/// [the lead, December 2] The first place of the act place `t` stands in ([`Region::acts`]), none outside every act.
+pub fn act_at(acts: &[(usize, usize)], t: usize) -> Option<usize> {
+    acts.iter().find(|&&(a, b)| a <= t && t < b).map(|&(a, _)| a)
 }

@@ -9009,10 +9009,18 @@ extern "C" __global__ void field_fovea_codes(FieldWords w, const uint64_t *masse
 // Then each open place's weight a class (`[t][A]` on `2^(−62)`, zero first): each lag's evidence, the codes of the places that agree back
 // from the place, its weight `2^(E − top)` read through the exponential's resident face and added to the class one lag back; and the
 // weight of no source, `2^(−top)`, beside them in `none`. One thread a site, its own row alone.
-extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *codes, uwide *weights, uwide *none, int64_t *tops, uwide *weights2, uint32_t preview, uint32_t mirrors) {
+// [the lead, December 2] With the prior relative to her act (`H` centres, `prior` their log-weights on `2^(−16)` bits, `acts` each site's
+// act's first place or `0xffffffff`): each centre `c = 2a − h − 2` still ahead of the place stands whatever its agreement, its evidence the
+// mirror's plus `π_h`, its weight kept in `pw` and the class it reads in `pcls` (`[t][H]`, zero where it does not stand); the plain mirror's
+// loop leaves it to the prior (the host's `FoveaRows::hypotheses`).
+extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *codes, uwide *weights, uwide *none, int64_t *tops, uwide *weights2, uint32_t preview, uint32_t mirrors, const uint32_t *acts, const int32_t *prior, uint32_t H, uwide *pw, uint32_t *pcls) {
     for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
         none[t] = 0;
         tops[t] = 0;
+        for (uint32_t h = 0; h < H; h++) {
+            pw[t * H + h] = 0;
+            pcls[t * H + h] = 0;
+        }
         if (!w.unresolved[t]) {
             continue;
         }
@@ -9046,6 +9054,21 @@ extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *code
             *met = k > 1;
             return e - ((wide)1 << READ_BITS);
         };
+        // the prior's act at this place: its centres stand from the act's first place on
+        const uint64_t a = acts[t];
+        const bool acted = mirrors && H > 0 && acts[t] != 0xffffffffu && i >= a;
+        const auto of_prior = [&](uint64_t c) -> bool { return acted && c + 2 <= 2 * a && 2 * a - c - 2 < H; };
+        const auto centre = [&](uint32_t h, uint64_t *c) -> bool {
+            if (!acted || 2 * a < (uint64_t)h + 2) {
+                return false;
+            }
+            *c = 2 * a - h - 2;
+            return *c >= i;
+        };
+        const auto prior_e = [&](uint32_t h, uint64_t c) -> wide {
+            bool met;
+            return at_face(mirror(c, &met) + ((wide)prior[h] << (READ_BITS - FACE_BITS)));
+        };
         wide top = 0;
         bool any = false;
         for (uint64_t d = 1; d < i; d++) {
@@ -9057,9 +9080,20 @@ extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *code
             }
         }
         for (uint64_t c = i; mirrors && c + 2 < 2 * i; c++) {
+            if (of_prior(c)) {
+                continue;
+            }
             bool met;
             const wide e = at_face(mirror(c, &met));
             if (met) {
+                top = (!any || e > top) ? e : top;
+                any = true;
+            }
+        }
+        for (uint32_t h = 0; h < H; h++) {
+            uint64_t c;
+            if (centre(h, &c)) {
+                const wide e = prior_e(h, c);
                 top = (!any || e > top) ? e : top;
                 any = true;
             }
@@ -9082,6 +9116,9 @@ extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *code
             }
         }
         for (uint64_t c = i; mirrors && c + 2 < 2 * i; c++) {
+            if (of_prior(c)) {
+                continue;
+            }
             bool met;
             const wide e = at_face(mirror(c, &met));
             if (met) {
@@ -9092,19 +9129,39 @@ extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *code
                 }
             }
         }
+        for (uint32_t h = 0; h < H; h++) {
+            uint64_t c;
+            if (centre(h, &c)) {
+                const uwide wv = (uwide)below_one_face(prior_e(h, c) - top, w.face, w.digits);
+                weights[t * w.A + cls(c - i)] += wv;
+                if (preview && c - i >= 1) {
+                    weights2[t * w.A + cls(c - i - 1)] += wv;
+                }
+                pw[t * H + h] = wv;
+                pcls[t * H + h] = cls(c - i);
+            }
+        }
         none[t] = (uwide)below_one_face(-top, w.face, w.digits);
     }
 }
 
 // Then each place's shares, compacted: `share = (weight 2^16) / (none + Σ weight)` at each class whose share stands, in class order, with
 // their count. One thread a site.
-extern "C" __global__ void field_fovea_shares(FieldWords w, const uwide *weights, const uwide *none, uint32_t *fcls, int64_t *fval, uint32_t *fn, const uwide *weights2, uint32_t *fcls2, int64_t *fval2, uint32_t *fn2, uint32_t preview) {
+// [the lead, December 2] and each centre of the prior's share over the same total, `ps` `[t][H]` (zero where it does not stand).
+extern "C" __global__ void field_fovea_shares(FieldWords w, const uwide *weights, const uwide *none, uint32_t *fcls, int64_t *fval, uint32_t *fn, const uwide *weights2, uint32_t *fcls2, int64_t *fval2, uint32_t *fn2, uint32_t preview, const uwide *pw, uint32_t H, int64_t *ps) {
     for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
         uint32_t n = 0, n2 = 0;
+        for (uint32_t h = 0; h < H; h++) {
+            ps[t * H + h] = 0;
+        }
         if (w.unresolved[t] && none[t] != 0) {
             uwide total = none[t];
             for (uint32_t c = 0; c < w.A; c++) {
                 total += weights[t * w.A + c];
+            }
+            for (uint32_t h = 0; h < H; h++) {
+                const uwide wh = pw[t * H + h];
+                ps[t * H + h] = wh == 0 ? 0 : (int64_t)((wh << FACE_BITS) / total);
             }
             for (uint32_t c = 0; c < w.A; c++) {
                 const uwide wc = weights[t * w.A + c];
@@ -9276,6 +9333,43 @@ extern "C" __global__ void field_fovea_kback(FieldWords w, const int64_t *dy, co
             }
             dk[(uint64_t)x * w.D + yy] = acc;
         }
+    }
+}
+
+// [definition; the lead, December 2] **The prior's covector** under the fovea's budget (the host's `FoveaRows::prior_returned`): at each
+// site, `S = Σ_j f_j δπ[c_j]` over the fovea's read shares, and each standing centre's `rel(ln 2 · rel(s_h (δπ[u_h] 2^16 − S), 48), LN2)`,
+// `δπ` the budget's covector of each symbol's share (`field_heard_second`'s, on `2^(−40)`). One block a centre, its threads striding the
+// sites, their terms summed exactly in a wide word (any partition gives the host's bits).
+extern "C" __global__ void field_fovea_prior_back(FieldWords w, const uint32_t *fcls, const int64_t *fval, const uint32_t *fn, const uint32_t *pcls, const int64_t *ps, uint32_t H, const wide *dpi, wide *out) {
+    __shared__ wide part[32];
+    const wide ln2 = ln2_of(w);
+    for (uint32_t h = blockIdx.x; h < H; h += gridDim.x) {
+        wide acc = 0;
+        for (uint64_t t = threadIdx.x; t < w.T; t += blockDim.x) {
+            const int64_t s = ps[t * H + h];
+            if (!w.unresolved[t] || s == 0) {
+                continue;
+            }
+            wide sum = 0;
+            for (uint32_t j = 0; j < fn[t]; j++) {
+                sum += (wide)fval[t * w.A + j] * dpi[t * w.A + fcls[t * w.A + j]];
+            }
+            const wide diff = (dpi[t * w.A + pcls[t * H + h]] << FACE_BITS) - sum;
+            acc += rel(ln2 * rel((wide)s * diff, 3 * FACE_BITS), LN2_FACE_BITS);
+        }
+        acc = warp_sum(acc);
+        if ((threadIdx.x & 31) == 0) {
+            part[threadIdx.x >> 5] = acc;
+        }
+        __syncthreads();
+        if (threadIdx.x == 0) {
+            wide total = 0;
+            for (uint32_t k = 0; k < (blockDim.x + 31) / 32; k++) {
+                total += part[k];
+            }
+            out[h] = total;
+        }
+        __syncthreads();
     }
 }
 

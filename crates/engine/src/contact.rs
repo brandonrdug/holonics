@@ -274,6 +274,9 @@ pub(crate) struct StrandForward {
     pub(crate) fovea: Vec<Vec<(usize, i64)>>,
     /// The fovea's own evidence at each open place (its top lag's, on `2^(−16)` bits), read by the fovea's budget's gate.
     pub(crate) fovea_top: Vec<i64>,
+    /// [the lead, December 2] Each open place's centres of the prior relative to her act ([`crate::field::fovea::FoveaRead::priors`]),
+    /// for their return.
+    pub(crate) fovea_prior: Vec<Vec<(usize, usize, i64)>>,
 }
 
 impl StrandForward {
@@ -1284,7 +1287,7 @@ impl Constitution {
                 return refuse("a target outside the alphabet");
             }
             self.admit_region(region)?;
-            let mut strand = self.strand_pass_joined(region.classes, keep, self.past(region), self.second(region), region.stretches.unwrap_or(&[]))?;
+            let mut strand = self.strand_pass_acted(region.classes, keep, self.past(region), self.second(region), region.stretches.unwrap_or(&[]), region.acts.unwrap_or(&[]))?;
             // [the review's step 3] The level's join at her faces: where it reaches a place (its exponent off zero) the joined face stands
             // for hers in every reading and in the comparison's code, and its covector in her return.
             if let (Some(s), Some(tp)) = (self.scale.as_deref().filter(|s| s.join), strand.tower.as_ref()) {
@@ -1610,7 +1613,7 @@ impl Constitution {
         }
         let sites = classes.len();
         let known = vec![false; sites];
-        let region = Region { classes, unresolved: &known, faces: &[], locked: &[], echo: &[], domain: None, port: None, before: false, strand: false, past: false, second: false, targets: None, stretches: None };
+        let region = Region { acts: None, classes, unresolved: &known, faces: &[], locked: &[], echo: &[], domain: None, port: None, before: false, strand: false, past: false, second: false, targets: None, stretches: None };
         // The known stream, its ticks kept: the forward a ruler reads at `3`.
         let mut stream = self.clone();
         stream.ruler_far = 3;
@@ -1855,7 +1858,7 @@ impl Constitution {
         let d = &self.declaration;
         let n = classes.len();
         let known = vec![false; n];
-        let region = Region { classes, unresolved: &known, faces: &[], locked: &[], echo: &[], domain: None, port: None, before: false, strand: false, past: false, second: false, targets: None, stretches: None };
+        let region = Region { acts: None, classes, unresolved: &known, faces: &[], locked: &[], echo: &[], domain: None, port: None, before: false, strand: false, past: false, second: false, targets: None, stretches: None };
         self.admit_region(&region)?;
         let paces = self.paces(&region)?;
         let (_, open_moment) = self.cavity_forward_sided(&region, &paces, false, false)?;
@@ -2107,6 +2110,15 @@ impl Constitution {
     /// stretch's first place a cut at [`JOINED_MASK`] for the open places of its stretch. Refused where the starts are not ascending
     /// places after the first, or where a ruler's cut is set beside them.
     pub(crate) fn strand_pass_joined(&self, classes: &[usize], keep: bool, past: bool, second: bool, stretches: &[usize]) -> Result<StrandForward> {
+        self.strand_pass_acted(classes, keep, past, second, stretches, &[])
+    }
+
+    /// [`Constitution::strand_pass_joined`] with her acts' spans ([`crate::field::Region::acts`], ascending), from which the fovea's prior
+    /// lays its centres.
+    pub(crate) fn strand_pass_acted(&self, classes: &[usize], keep: bool, past: bool, second: bool, stretches: &[usize], acts: &[(usize, usize)]) -> Result<StrandForward> {
+        if acts.iter().any(|&(a, b)| a >= b || b > classes.len()) || acts.windows(2).any(|w| w[0].1 > w[1].0) {
+            return refuse("her acts' spans not ascending and disjoint spans of the passage");
+        }
         if !stretches.is_empty() && (self.ruler_cut.is_some() || stretches[0] == 0 || stretches.windows(2).any(|w| w[0] >= w[1]) || stretches.last().is_some_and(|&s| s >= classes.len())) {
             return refuse("a passage's stretches that are not ascending places after its first, or beside a ruler's cut");
         }
@@ -2118,7 +2130,7 @@ impl Constitution {
         }
         let n = classes.len();
         let known = vec![false; n];
-        let region = Region { classes, unresolved: &known, faces: &[], locked: &[], echo: &[], domain: None, port: None, before: false, strand: false, past: false, second: false, targets: None, stretches: None };
+        let region = Region { acts: None, classes, unresolved: &known, faces: &[], locked: &[], echo: &[], domain: None, port: None, before: false, strand: false, past: false, second: false, targets: None, stretches: None };
         self.admit_region(&region)?;
         let (dw, m2) = (d.width, 2 * d.complex());
         let reaches = self.reaches();
@@ -2141,7 +2153,7 @@ impl Constitution {
                 return refuse("a ruler's cut read for a return (it is a forward's reading alone)");
             }
             if mask & CUT_MOMENTS == 0 {
-                let rest = Region { classes: &classes[c..], unresolved: &known[c..], faces: &[], locked: &[], echo: &[], domain: None, port: None, before: false, strand: false, past: false, second: false, targets: None, stretches: None };
+                let rest = Region { acts: None, classes: &classes[c..], unresolved: &known[c..], faces: &[], locked: &[], echo: &[], domain: None, port: None, before: false, strand: false, past: false, second: false, targets: None, stretches: None };
                 let rest_paces = self.paces(&rest)?;
                 let rest_moment = self.moments_sided(&rest, &rest_paces, false)?;
                 let rest_twin = if d.twin { self.moments_with(&rest, &rest_paces, false, true)? } else { Vec::new() };
@@ -2334,9 +2346,12 @@ impl Constitution {
             // (the face's own code, `TowerFace::code`, the card's `level_face_code`: the same integers)
             let codes: Vec<i64> = (0..n).map(|t| if t == 0 { 0 } else { out.faces[t].code(classes[t]) }).collect();
             let preview = self.fovea.as_ref().filter(|f| f.previews()).map(|f| f.alphabet);
-            let (fovea, top): (Vec<_>, Vec<_>) = (0..n).map(|t| crate::field::fovea::FoveaRows::shares_and_evidence(&self.exponential, classes, &codes, t, preview, self.fovea.as_ref().is_some_and(|f| f.mirror))).unzip();
-            out.fovea = fovea;
-            out.fovea_top = top;
+            // [the lead, December 2] each place's act, the last that began at or before it, for the prior's centres
+            let (mirror, prior) = self.fovea.as_ref().map_or((false, &[][..]), |f| (f.mirror, &f.prior[..]));
+            let reads: Vec<crate::field::fovea::FoveaRead> = (0..n).map(|t| crate::field::fovea::FoveaRows::hypotheses(&self.exponential, classes, &codes, t, preview, mirror, crate::field::act_at(acts, t), prior)).collect();
+            out.fovea_top = reads.iter().map(|r| r.top).collect();
+            out.fovea_prior = reads.iter().map(|r| r.priors.clone()).collect();
+            out.fovea = reads.into_iter().map(|r| r.shares).collect();
             // [the lead, December 1] Under the fovea's budget ([`crate::field::heard::HeardJoin::Fovea`]) its shares are the second face's,
             // on `2^(−63)` as a heard row's are.
             if self.heard.as_ref().is_some_and(|hr| hr.join == crate::field::heard::HeardJoin::Fovea) {

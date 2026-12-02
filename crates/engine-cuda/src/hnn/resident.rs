@@ -754,6 +754,11 @@ pub struct Resident<'c> {
     /// same over every region of the run being made.
     pub(crate) strand_stretch: std::cell::RefCell<Vec<Vec<u32>>>,
     pub(crate) strand_stretch_run: std::cell::RefCell<Vec<Vec<u32>>>,
+    /// [the lead, December 2] Each strand region's acts' spans (`Region::acts`), the batch's and the run's, for the fovea's prior.
+    pub(crate) strand_acts: std::cell::RefCell<Vec<Vec<(usize, usize)>>>,
+    pub(crate) strand_acts_run: std::cell::RefCell<Vec<Vec<(usize, usize)>>>,
+    /// [the lead, December 2] The fovea's prior's covector, summed over a run's batches.
+    pub(crate) prior_cov: std::cell::RefCell<Option<Vec<i128>>>,
     /// [the record of the two streams §15] Whether the group a run reads takes the row of the second site before (`Region::second`): the
     /// second bit of the known stream's word (`FieldWords::before`), set by [`Resident::run`] for the run of that group.
     pub(crate) second_run: std::cell::Cell<bool>,
@@ -774,7 +779,7 @@ impl<'c> Resident<'c> {
         let (free, total) = (memory.free_bytes as u64, memory.total_bytes as u64);
         let used = total.saturating_sub(free);
         let budget = free.min(BOARD_CEILING.saturating_sub(used)).saturating_sub(MARGIN);
-        Ok(Self { card, module, budget, strand_heard: Default::default(), strand_run: Default::default(), strand_skip: Default::default(), strand_skip_run: Default::default(), strand_stretch: Default::default(), strand_stretch_run: Default::default(), second_run: Default::default(), strand_cavity: Default::default(), second_fade: Default::default(), times: FieldTimes::default(), profile: None, head: Default::default(), tick: Default::default(), last_ns: Default::default(), outer_maxima: Default::default(), units: Default::default(), #[cfg(test)] unfilled: Default::default(), #[cfg(feature = "ruler-bits")] bits: Default::default(), pools: Default::default(), held_questions: Default::default(), covector_shares: Default::default(), heard_cov: Default::default(), chart_cov: Default::default(), facet: Default::default(), fovea_cov: Default::default(), row_questions: Default::default(), row_out: Default::default(), row_cov: Default::default(), held_cells: Default::default(), tick_reads: Default::default(), carry_gates: Default::default(), near_sites: Default::default(), near_out: Default::default(), clock_sites: Default::default(), clock_out: Default::default(), phases: None, phase_card: Default::default(), narrow: Default::default(), narrow_out: Default::default(), last_mark: std::cell::Cell::new("open"), tick_charts: Default::default(), tick_scales: Default::default(), opening_wanted: Default::default(), opening_out: Default::default() })
+        Ok(Self { card, module, budget, strand_heard: Default::default(), strand_run: Default::default(), strand_skip: Default::default(), strand_skip_run: Default::default(), strand_stretch: Default::default(), strand_stretch_run: Default::default(), strand_acts: Default::default(), strand_acts_run: Default::default(), prior_cov: Default::default(), second_run: Default::default(), strand_cavity: Default::default(), second_fade: Default::default(), times: FieldTimes::default(), profile: None, head: Default::default(), tick: Default::default(), last_ns: Default::default(), outer_maxima: Default::default(), units: Default::default(), #[cfg(test)] unfilled: Default::default(), #[cfg(feature = "ruler-bits")] bits: Default::default(), pools: Default::default(), held_questions: Default::default(), covector_shares: Default::default(), heard_cov: Default::default(), chart_cov: Default::default(), facet: Default::default(), fovea_cov: Default::default(), row_questions: Default::default(), row_out: Default::default(), row_cov: Default::default(), held_cells: Default::default(), tick_reads: Default::default(), carry_gates: Default::default(), near_sites: Default::default(), near_out: Default::default(), clock_sites: Default::default(), clock_out: Default::default(), phases: None, phase_card: Default::default(), narrow: Default::default(), narrow_out: Default::default(), last_mark: std::cell::Cell::new("open"), tick_charts: Default::default(), tick_scales: Default::default(), opening_wanted: Default::default(), opening_out: Default::default() })
     }
 
     /// The octets a batch's weight and contact stores may take.
@@ -1393,7 +1398,7 @@ impl<'c> Resident<'c> {
             order.extend_from_slice(at);
             let views: Vec<Region> = match group {
                 None => law_regions.clone(),
-                Some(gr) if gr.strand => gr.staged.iter().map(|(c, u)| Region { classes: c, unresolved: u, faces: &[], locked: &[], echo: &[], domain: None, port: None, before: false, strand: false, past: false, second: false, targets: None, stretches: None }).collect(),
+                Some(gr) if gr.strand => gr.staged.iter().map(|(c, u)| Region { acts: None, classes: c, unresolved: u, faces: &[], locked: &[], echo: &[], domain: None, port: None, before: false, strand: false, past: false, second: false, targets: None, stretches: None }).collect(),
                 Some(gr) => gr.at.iter().map(|&r| Region { before: false, past: false, second: false, ..regions[r] }).collect(),
             };
             let heard: Vec<u32> = group.filter(|gr| gr.strand).map_or(Vec::new(), |gr| gr.at.iter().map(|&r| regions[r].classes.len() as u32).collect());
@@ -1415,12 +1420,17 @@ impl<'c> Resident<'c> {
                 if stretches.iter().any(|s| !s.is_empty()) {
                     *self.strand_stretch_run.borrow_mut() = stretches;
                 }
+                let acts: Vec<Vec<(usize, usize)>> = group.map_or(Vec::new(), |gr| gr.at.iter().map(|&r| regions[r].acts.map_or(Vec::new(), <[(usize, usize)]>::to_vec)).collect());
+                if acts.iter().any(|s| !s.is_empty()) {
+                    *self.strand_acts_run.borrow_mut() = acts;
+                }
             }
             self.second_run.set(group.is_some_and(|gr| gr.second));
             let ran = self.run_one(f, &views, returning, false, None);
             self.strand_run.borrow_mut().clear();
             self.strand_skip_run.borrow_mut().clear();
             self.strand_stretch_run.borrow_mut().clear();
+            self.strand_acts_run.borrow_mut().clear();
             self.second_run.set(false);
             let (mut gf, _, gg, gr, ge) = ran?;
             if two {
@@ -1621,6 +1631,10 @@ impl<'c> Resident<'c> {
                 let all = self.strand_stretch_run.borrow();
                 if all.len() == regions.len() { all[batch.clone()].to_vec() } else { Vec::new() }
             };
+            *self.strand_acts.borrow_mut() = {
+                let all = self.strand_acts_run.borrow();
+                if all.len() == regions.len() { all[batch.clone()].to_vec() } else { Vec::new() }
+            };
             self.mark("run_setup");
             // [definition; agent-inferred, November 14, the ring record §4] **The field that reads twice** (the host's `Constitution::pass`): the batch's
             // first read is the built read with no readings, and leaves each silent site's shares of its face on the card (`field_mark_shares`);
@@ -1647,6 +1661,7 @@ impl<'c> Resident<'c> {
             self.strand_heard.borrow_mut().clear();
             self.strand_skip.borrow_mut().clear();
             self.strand_stretch.borrow_mut().clear();
+            self.strand_acts.borrow_mut().clear();
             self.strand_cavity.borrow_mut().take();
             self.mark("batch_drop_and_collect");
             faces.extend(f);
@@ -1695,6 +1710,14 @@ impl<'c> Resident<'c> {
         if let (Some(cov), Some(at), true) = (fovea_cov, field.fovea_at(), returning) {
             g.resize(field.material_len(), 0);
             for (slot, v) in g[at..].iter_mut().zip(cov) {
+                *slot += v;
+            }
+        }
+        // [the lead, December 2] and its prior's, after the maps
+        let prior_cov = self.prior_cov.borrow_mut().take();
+        if let (Some(cov), Some(at), Some(f), true) = (prior_cov, field.fovea_at(), field.fovea.as_ref(), returning) {
+            g.resize(field.material_len(), 0);
+            for (slot, v) in g[at + f.k.len()..].iter_mut().zip(cov) {
                 *slot += v;
             }
         }
@@ -2660,11 +2683,35 @@ impl<'c> Resident<'c> {
                 let fnum2 = self.timed(Kind::Alloc, || self.take::<u32>(if f.previews() { sites.max(1) } else { 1 })).map_err(device)?;
                 let (mut mp1, mut tp1, mut cp1) = (masses.device_ptr(), totals.device_ptr(), codes.device_ptr());
                 self.launch("field_fovea_codes", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut mp1), arg(&mut tp1), arg(&mut cp1)])?;
+                // [the lead, December 2] the prior relative to her act: each site's act's first place (the host's `act_at` over its
+                // region's spans, `0xffffffff` outside every act and at a known site), its centres' log-weights, and each site's centres'
+                // weights, classes and shares (one word each where the fovea holds no prior, unread)
+                let hp = f.prior.len();
+                let site_acts: Vec<u32> = {
+                    let (heard, acts) = (self.strand_heard.borrow(), self.strand_acts.borrow());
+                    regions
+                        .iter()
+                        .enumerate()
+                        .flat_map(|(r, region)| {
+                            let n = heard[r] as usize;
+                            let spans: &[(usize, usize)] = acts.get(r).map_or(&[], Vec::as_slice);
+                            (0..region.classes.len()).map(move |t| if hp > 0 && t >= n { holonics_engine::field::act_at(spans, t - n).map_or(u32::MAX, |a| a as u32) } else { u32::MAX })
+                        })
+                        .collect()
+                };
+                let acts_up = self.card.upload(if site_acts.is_empty() { &[u32::MAX][..] } else { &site_acts[..] }).map_err(device)?;
+                let prior_up = self.card.upload(if hp == 0 { &[0i32][..] } else { &f.prior[..] }).map_err(device)?;
+                let per_h = (sites * hp).max(1);
+                let pw = self.timed(Kind::Alloc, || self.take::<i128>(per_h)).map_err(device)?;
+                let pcls = self.timed(Kind::Alloc, || self.take::<u32>(per_h)).map_err(device)?;
+                let ps = self.timed(Kind::Alloc, || self.take::<i64>(per_h)).map_err(device)?;
                 let (mut cp2, mut wp2, mut np2, mut tp2, mut w2p2, mut pv2, mut mr2) = (codes.device_ptr(), weights.device_ptr(), none.device_ptr(), ftop.device_ptr(), weights2.device_ptr(), preview, u32::from(f.mirror));
-                self.launch("field_fovea_weights", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut cp2), arg(&mut wp2), arg(&mut np2), arg(&mut tp2), arg(&mut w2p2), arg(&mut pv2), arg(&mut mr2)])?;
+                let (mut ap2, mut pp2, mut hp2, mut pwp2, mut pcp2) = (acts_up.device_ptr(), prior_up.device_ptr(), hp as u32, pw.device_ptr(), pcls.device_ptr());
+                self.launch("field_fovea_weights", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut cp2), arg(&mut wp2), arg(&mut np2), arg(&mut tp2), arg(&mut w2p2), arg(&mut pv2), arg(&mut mr2), arg(&mut ap2), arg(&mut pp2), arg(&mut hp2), arg(&mut pwp2), arg(&mut pcp2)])?;
                 let (mut wp3, mut np3, mut fc3, mut fv3, mut fn3) = (weights.device_ptr(), none.device_ptr(), fcls.device_ptr(), fval.device_ptr(), fnum.device_ptr());
                 let (mut w2p3, mut fc23, mut fv23, mut fn23, mut pv3) = (weights2.device_ptr(), fcls2.device_ptr(), fval2.device_ptr(), fnum2.device_ptr(), preview);
-                self.launch("field_fovea_shares", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut wp3), arg(&mut np3), arg(&mut fc3), arg(&mut fv3), arg(&mut fn3), arg(&mut w2p3), arg(&mut fc23), arg(&mut fv23), arg(&mut fn23), arg(&mut pv3)])?;
+                let (mut pwp3, mut hp3, mut psp3) = (pw.device_ptr(), hp as u32, ps.device_ptr());
+                self.launch("field_fovea_shares", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut wp3), arg(&mut np3), arg(&mut fc3), arg(&mut fv3), arg(&mut fn3), arg(&mut w2p3), arg(&mut fc23), arg(&mut fv23), arg(&mut fn23), arg(&mut pv3), arg(&mut pwp3), arg(&mut hp3), arg(&mut psp3)])?;
                 let (mut mp4, mut fc4, mut fv4, mut fn4, mut zp4) = (m.device_ptr(), fcls.device_ptr(), fval.device_ptr(), fnum.device_ptr(), z.device_ptr());
                 let (mut fc24, mut fv24, mut fn24, mut pv4) = (fcls2.device_ptr(), fval2.device_ptr(), fnum2.device_ptr(), preview);
                 let dw = field.declaration.width;
@@ -2682,7 +2729,7 @@ impl<'c> Resident<'c> {
                         self.launch("field_fovea_gate_top", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut gp7), arg(&mut tp7), arg(&mut gtp7)])?;
                     }
                 }
-                Some((m, fcls, fval, fnum, ftop, (fcls2, fval2, fnum2, preview)))
+                Some((m, fcls, fval, fnum, ftop, (fcls2, fval2, fnum2, preview), (pcls, ps, hp as u32)))
             }
             _ => None,
         };
@@ -2799,7 +2846,7 @@ impl<'c> Resident<'c> {
                 (Some(bins), Some((gate, gt))) => Some((bins.device_ptr(), gate.device_ptr(), gt.device_ptr(), heard_own.as_ref().map_or(0, |(m, _)| m.device_ptr()), heard_own.as_ref().map_or(0, |(_, t)| t.device_ptr()))),
                 _ => None,
             };
-            self.reverse(field, words, &ticks, (&clocks, base_clock), g, &fread, &fscale, &lift, &masses, &totals, &classes, &unresolved, &site_pos, &mix_off, &mix_class, &mix_share, &site_weight, &ported, sites, pairs, tower.as_deref_mut().zip(tb), early_clocks, loud.as_ref().map(|(b, l, v)| (&**b, &**l, &**v)), heard, woven.as_ref().map(|(r, gp, st)| (r.device_ptr(), gp.device_ptr(), st.as_slice())), chart_card.as_ref().map(|(chi, _, sb, pqm, cc, bb, jj)| (*chi, *pqm, *cc, *bb, *jj, sb.device_ptr())), fovea_card.as_ref().map(|(_, fc, fv, fnum, ft, (fc2, fv2, fn2, pv))| (fc.device_ptr(), fv.device_ptr(), fnum.device_ptr(), ft.device_ptr(), (fc2.device_ptr(), fv2.device_ptr(), fn2.device_ptr(), *pv))))?;
+            self.reverse(field, words, &ticks, (&clocks, base_clock), g, &fread, &fscale, &lift, &masses, &totals, &classes, &unresolved, &site_pos, &mix_off, &mix_class, &mix_share, &site_weight, &ported, sites, pairs, tower.as_deref_mut().zip(tb), early_clocks, loud.as_ref().map(|(b, l, v)| (&**b, &**l, &**v)), heard, woven.as_ref().map(|(r, gp, st)| (r.device_ptr(), gp.device_ptr(), st.as_slice())), chart_card.as_ref().map(|(chi, _, sb, pqm, cc, bb, jj)| (*chi, *pqm, *cc, *bb, *jj, sb.device_ptr())), fovea_card.as_ref().map(|(_, fc, fv, fnum, ft, (fc2, fv2, fn2, pv), (pc, ps, hp))| (fc.device_ptr(), fv.device_ptr(), fnum.device_ptr(), ft.device_ptr(), (fc2.device_ptr(), fv2.device_ptr(), fn2.device_ptr(), *pv), (pc.device_ptr(), ps.device_ptr(), *hp))))?;
             // [the lead, December 1] The facets' drive returned over every tick joins the chart's covector, its columns then its symbols' side.
             if let Some((_, _, dwd, dchid, _)) = facet_bufs.as_ref() {
                 let c = field.chart.as_ref().ok_or(TowerError::Refused("a facet's drive returned on a field with no chart"))?;
