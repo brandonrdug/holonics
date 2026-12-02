@@ -26,7 +26,7 @@ receipts (`misses.out`, `carry_places.out`); the writes are not in the tree.
   reference, 27 differ in one digit by one.
 - **Products of one place.** 22 and 15 of 32 whole. All 27 writes that differ do so in one digit by one.
 - **Products at the held width (four places).** 6 of 32 whole on each panel. Of the 52 writes that differ, 49 have another length than
-  the reference.
+  the reference: one digit longer in 38 and one shorter in 11.
 - **Products of five places.** 5 and 8 of 32 whole; of the 51 writes that differ, 39 do so in two or more digits.
 - **Code.** 226 of 256 whole. Of the 30 writes that differ, 16 are a count, an index, a length or a maximum one off, 5 are two
   off, and 9 are `sorted`.

@@ -442,9 +442,10 @@ fn record_where(kind: usize, key: u64, keep_held: bool) -> (Vec<u8>, Vec<u8>) {
 /// record is the world's plain record. The chain ends when the operand is spent, never at a count, so a product at a width no
 /// section wrote unfolds by the step every width shares.
 /// Why: a written symbol is the one state of hers that holds a bit still; a carry the answer needs is otherwise passed in silence
-/// through stores that fade, and her missed sums and products of December 2 stand one digit off by one at the places between and one
-/// digit long at the held width (the unfolding record, §2). Terrain at the exterior, as [`answer`] is (CLAUDE.md, "No catered
-/// machinery"); `tools/unfold_world.py` is its reference, and the terrain's word that draws it is the lead's build.
+/// through stores that fade, and her sums and products of December 2 that differ from their references do so in one digit by one at
+/// the places between, and in their length at the held width (the unfolding record, §2). Terrain at the exterior, as [`answer`] is
+/// (CLAUDE.md, "No catered machinery"); `tools/unfold_world.py` is its reference, and the terrain's word that draws it is the lead's
+/// build.
 pub fn unfolded_product(a: u128, m: u8) -> Option<(Vec<Vec<u8>>, Vec<u8>)> {
     if m >= 10 {
         return None;
