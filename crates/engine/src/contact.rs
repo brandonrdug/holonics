@@ -294,6 +294,8 @@ pub(crate) struct StrandForward {
     /// [the lead, December 2, the formal thread's G21] The code her face before the fovea gave each place's symbol, the codes the fovea's
     /// hypotheses read their evidence from (a ruler's operand).
     pub(crate) fovea_codes: Vec<i64>,
+    /// [the formal thread's F2] Each open place's addresses standing, `(j, the class it reads, its share)` ([`crate::field::fovea::FoveaRead::figs`]).
+    pub(crate) fovea_figs: Vec<Vec<(usize, usize, i64)>>,
     /// [the lead, December 2, the formal thread's G28] Where the kinds' key reads the question's head ([`crate::field::fovea::FoveaRows::head`]),
     /// the mean of her reads over the head of the question each open place stands in (empty outside every act).
     pub(crate) fovea_head: Vec<Vec<i32>>,
@@ -2520,13 +2522,14 @@ impl Constitution {
                 });
                 Some((q, a, end, tail))
             };
-            let reads: Vec<crate::field::fovea::FoveaRead> = (0..n).map(|t| crate::field::fovea::FoveaRows::hypotheses_spanned(&self.exponential, classes, &codes, t, preview, mirror, crate::field::act_at(acts, t), prior, &terms[t], own, span(t), self.fovea.as_ref().is_some_and(|f| f.head_edge), self.fovea.as_ref().and_then(|f| f.opening), self.fovea.as_ref().filter(|f| f.units).and_then(|f| f.opening), self.fovea.as_ref().is_some_and(|f| f.keyed), self.fovea.as_ref().filter(|f| f.slipped).and_then(|f| f.ground))).collect();
+            let reads: Vec<crate::field::fovea::FoveaRead> = (0..n).map(|t| crate::field::fovea::FoveaRows::hypotheses_spanned(&self.exponential, classes, &codes, t, preview, mirror, crate::field::act_at(acts, t), prior, &terms[t], own, span(t), self.fovea.as_ref().is_some_and(|f| f.head_edge), self.fovea.as_ref().and_then(|f| f.opening), self.fovea.as_ref().filter(|f| f.units).and_then(|f| f.opening), self.fovea.as_ref().is_some_and(|f| f.keyed), self.fovea.as_ref().filter(|f| f.slipped).and_then(|f| f.ground), self.fovea.as_ref().filter(|f| f.figured).and_then(|f| f.ground))).collect();
             out.fovea_top = reads.iter().map(|r| r.top).collect();
             out.fovea_prior = reads.iter().map(|r| r.priors.clone()).collect();
             out.fovea_kinds = reads.iter().map(|r| r.kinds.clone()).collect();
             out.fovea_top_kind = reads.iter().map(|r| r.top_kind).collect();
             out.fovea_own = reads.iter().map(|r| r.own.clone()).collect();
             out.fovea_own_code = reads.iter().map(|r| r.own_code).collect();
+            out.fovea_figs = reads.iter().map(|r| r.figs.clone()).collect();
             out.fovea = reads.into_iter().map(|r| r.shares).collect();
             // [the lead, December 1] Under the fovea's budget ([`crate::field::heard::HeardJoin::Fovea`]) its shares are the second face's,
             // on `2^(−63)` as a heard row's are.

@@ -3686,6 +3686,28 @@ pub fn found_ground(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// [definition; the lead, December 3, the formal thread's F2] `found-figures UNITS UNITS_SHA CODEC CODEC_SHA STATE STATE_SHA OUT`: **the
+/// figures' addresses, with the chart's ground**: on a state whose fovea's units stand, the figures laid at zero
+/// ([`holonics_engine::field::fovea::FoveaRows::figured`]) with the codec's ground (its word break, [`Codec::ground`]) declared.
+pub fn found_figures(args: &[String]) -> Result<()> {
+    if args.len() != 8 {
+        return Err("found-figures UNITS UNITS_SHA CODEC CODEC_SHA STATE STATE_SHA OUT".into());
+    }
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[5], &args[6], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let out = Path::new(&args[7]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let ground = codec.ground().ok_or("a codec that writes no ground as one class")?;
+    let next = learner.with_fovea_figured(ground).map_err(|e| e.to_string())?;
+    let f = next.field.fovea.as_ref().ok_or("no fovea")?;
+    println!("FOUND_FIGURES class={ground} kinds={} biases={} grades_from={}", f.kinds(), f.bias_count(), f.grade_base().unwrap_or(0));
+    write_new(out, next.to_text().as_bytes())?;
+    Ok(())
+}
+
 /// [definition; the formal thread, December 3] `found-walkers UNITS UNITS_SHA CODEC CODEC_SHA STATE STATE_SHA RATES RATES_SHA SHARE OUT
 /// [own [closes]] [potential]`: with `potential` the particles' chemical potential over an act joins their entering and leaving
 /// ([`holonics_engine::field::walkers::WalkerRows::potential`]; the lead thread, December 3). **The learner whose reader is one

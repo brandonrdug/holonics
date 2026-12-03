@@ -740,6 +740,9 @@ pub struct Resident<'c> {
     /// [the lead, December 2, the formal thread's F1] The slips' weights by class (`[t][A]`) from the batch's forward, kept for its reverse
     /// (none where no slip stands).
     pub(crate) fovea_slip: std::cell::RefCell<Option<Pooled<'c, i128>>>,
+    /// [the lead, December 3, the formal thread's F2] The runs begun at a figure's weights by class, and the first grade's kind, where the
+    /// figures stand ([`holonics_engine::field::fovea::FoveaRows::figured`]).
+    pub(crate) fovea_fig: std::cell::RefCell<Option<(Pooled<'c, i128>, u32)>>,
     /// [the lead, December 3, the walk's record §13.7] The walkers' forward of a batch, kept for its reverse: the class lists the gather and
     /// the vote's return read, and each region's scan with what its return reads (none where no walker stands).
     pub(crate) walk_kept: std::cell::RefCell<Option<WalkKept<'c>>>,
@@ -838,7 +841,7 @@ impl<'c> Resident<'c> {
         // that remains, and every sum is schedule-free, so the bits are the same (a section's lines reproduce with and without it).
         let room = std::env::var("FIELD_ROOM_GIB").ok().and_then(|v| v.parse::<u64>().ok()).map_or(0, |g| g.saturating_mul(1024u64.pow(3)));
         let budget = free.min(BOARD_CEILING.saturating_sub(used)).saturating_sub(MARGIN).saturating_sub(room);
-        Ok(Self { card, module, budget, strand_heard: Default::default(), strand_run: Default::default(), strand_skip: Default::default(), strand_skip_run: Default::default(), strand_stretch: Default::default(), strand_stretch_run: Default::default(), strand_acts: Default::default(), strand_acts_run: Default::default(), prior_cov: Default::default(), weigh_cov: Default::default(), switch_cov: Default::default(), switch_layout: Default::default(), switch_rows_out: Default::default(), second_run: Default::default(), strand_cavity: Default::default(), second_fade: Default::default(), times: FieldTimes::default(), profile: None, head: Default::default(), tick: Default::default(), last_ns: Default::default(), outer_maxima: Default::default(), units: Default::default(), #[cfg(test)] unfilled: Default::default(), #[cfg(feature = "ruler-bits")] bits: Default::default(), pools: Default::default(), held_questions: Default::default(), covector_shares: Default::default(), heard_cov: Default::default(), chart_cov: Default::default(), facet: Default::default(), fovea_cov: Default::default(), fovea_run: Default::default(), fovea_key: Default::default(), fovea_slip: Default::default(), walk_kept: Default::default(), walk_cov: Default::default(), row_questions: Default::default(), row_out: Default::default(), row_cov: Default::default(), held_cells: Default::default(), tick_reads: Default::default(), carry_gates: Default::default(), near_sites: Default::default(), near_out: Default::default(), clock_sites: Default::default(), clock_out: Default::default(), phases: None, phase_card: Default::default(), narrow: Default::default(), narrow_out: Default::default(), last_mark: std::cell::Cell::new("open"), tick_charts: Default::default(), tick_scales: Default::default(), opening_wanted: Default::default(), opening_out: Default::default() })
+        Ok(Self { card, module, budget, strand_heard: Default::default(), strand_run: Default::default(), strand_skip: Default::default(), strand_skip_run: Default::default(), strand_stretch: Default::default(), strand_stretch_run: Default::default(), strand_acts: Default::default(), strand_acts_run: Default::default(), prior_cov: Default::default(), weigh_cov: Default::default(), switch_cov: Default::default(), switch_layout: Default::default(), switch_rows_out: Default::default(), second_run: Default::default(), strand_cavity: Default::default(), second_fade: Default::default(), times: FieldTimes::default(), profile: None, head: Default::default(), tick: Default::default(), last_ns: Default::default(), outer_maxima: Default::default(), units: Default::default(), #[cfg(test)] unfilled: Default::default(), #[cfg(feature = "ruler-bits")] bits: Default::default(), pools: Default::default(), held_questions: Default::default(), covector_shares: Default::default(), heard_cov: Default::default(), chart_cov: Default::default(), facet: Default::default(), fovea_cov: Default::default(), fovea_run: Default::default(), fovea_key: Default::default(), fovea_slip: Default::default(), fovea_fig: Default::default(), walk_kept: Default::default(), walk_cov: Default::default(), row_questions: Default::default(), row_out: Default::default(), row_cov: Default::default(), held_cells: Default::default(), tick_reads: Default::default(), carry_gates: Default::default(), near_sites: Default::default(), near_out: Default::default(), clock_sites: Default::default(), clock_out: Default::default(), phases: None, phase_card: Default::default(), narrow: Default::default(), narrow_out: Default::default(), last_mark: std::cell::Cell::new("open"), tick_charts: Default::default(), tick_scales: Default::default(), opening_wanted: Default::default(), opening_out: Default::default() })
     }
 
     /// The octets a batch's weight and contact stores may take.
@@ -2963,6 +2966,7 @@ impl<'c> Resident<'c> {
                 *self.fovea_run.borrow_mut() = None;
                 *self.fovea_key.borrow_mut() = None;
                 *self.fovea_slip.borrow_mut() = None;
+                *self.fovea_fig.borrow_mut() = None;
                 *self.switch_layout.borrow_mut() = None;
                 // (the hypotheses' buffers, one word each and unread: no kind, centre or switch stands under the walk)
                 let one_u32 = || self.timed(Kind::Alloc, || self.take_zeroed::<u32>(1)).map_err(device);
@@ -2998,7 +3002,8 @@ impl<'c> Resident<'c> {
                 let hp = f.prior.len();
                 // [the lead, December 2, the formal thread's G33] the centres' slots, the close's after them where the acts' edges stand
                 // [the lead, December 2, the formal thread's G53] and the run from the head edge's after the close's
-                let hs = hp + usize::from(f.edged) + usize::from(f.head_edge) + if f.units { 2 * holonics_engine::field::fovea::UNIT_DEPTH } else { 0 };
+                // [the lead, December 3, the formal thread's F2] and the figures' addresses' after the units' edges', where they stand
+                let hs = hp + usize::from(f.edged) + usize::from(f.head_edge) + if f.units { 2 * holonics_engine::field::fovea::UNIT_DEPTH } else { 0 } + if f.units && f.figured { holonics_engine::field::fovea::FIG_ADDRESSES } else { 0 };
                 // [the lead, December 2] and where the kinds read the question, each site's question's first place (`0` where none)
                 let asked = !f.weigh.is_empty() && f.asked;
                 // [the lead, December 2] the switched series reads the question too, through its switch
@@ -3166,7 +3171,13 @@ impl<'c> Resident<'c> {
                 let slipping = f.units && f.slipped && kk > 0;
                 let wslip = self.timed(Kind::Alloc, || self.take_zeroed::<i128>(if slipping { (sites * a).max(1) } else { 1 })).map_err(device)?;
                 let (mut gr2, mut ws2) = (if slipping { f.ground.map_or(u32::MAX, |g| g as u32) } else { u32::MAX }, wslip.device_ptr());
-                self.launch("field_fovea_weights", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut cp2), arg(&mut wp2), arg(&mut np2), arg(&mut tp2), arg(&mut w2p2), arg(&mut pv2), arg(&mut mr2), arg(&mut ap2), arg(&mut pp2), arg(&mut hp2), arg(&mut pwp2), arg(&mut pcp2), arg(&mut ktp2), arg(&mut k2), arg(&mut tkp2), arg(&mut wmp2), arg(&mut ed2), arg(&mut spp2), arg(&mut he2), arg(&mut op2), arg(&mut um2), arg(&mut ub2), arg(&mut wr2), arg(&mut ky2), arg(&mut wk2), arg(&mut gr2), arg(&mut ws2)])?;
+                // [the lead, December 3, the formal thread's F2] the chart's ground where the figures stand, and the runs begun at a figure's
+                // weights by class
+                let figuring = f.units && f.figured && kk > 0;
+                let wfig = self.timed(Kind::Alloc, || self.take_zeroed::<i128>(if figuring { (sites * a).max(1) } else { 1 })).map_err(device)?;
+                let (mut fg2, mut wf2) = (if figuring { f.ground.map_or(u32::MAX, |g| g as u32) } else { u32::MAX }, wfig.device_ptr());
+                self.launch("field_fovea_weights", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut cp2), arg(&mut wp2), arg(&mut np2), arg(&mut tp2), arg(&mut w2p2), arg(&mut pv2), arg(&mut mr2), arg(&mut ap2), arg(&mut pp2), arg(&mut hp2), arg(&mut pwp2), arg(&mut pcp2), arg(&mut ktp2), arg(&mut k2), arg(&mut tkp2), arg(&mut wmp2), arg(&mut ed2), arg(&mut spp2), arg(&mut he2), arg(&mut op2), arg(&mut um2), arg(&mut ub2), arg(&mut wr2), arg(&mut ky2), arg(&mut wk2), arg(&mut gr2), arg(&mut ws2), arg(&mut fg2), arg(&mut wf2)])?;
+                *self.fovea_fig.borrow_mut() = figuring.then(|| (wfig, f.grade_base().unwrap_or(0) as u32));
                 *self.fovea_run.borrow_mut() = (f.units && kk > 0).then_some(wrun);
                 *self.fovea_key.borrow_mut() = keyed.then_some(wkey);
                 *self.fovea_slip.borrow_mut() = slipping.then_some(wslip);
