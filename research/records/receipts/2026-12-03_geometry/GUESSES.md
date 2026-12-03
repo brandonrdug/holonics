@@ -46,8 +46,9 @@ lined sums 48 and 43, close capitals 15 and 10. In the rules rows A lifts the hu
 
 What the miss names: (c) held while (a) missed, the case the guess named the other way round. A wheel's order and her holding
 part: the place is held through her face's readout, and her read carries directions the readout does not distinguish, where the
-hundreds wheel lost its alignment with the units ring while the hundreds were held better. The record's §7 is amended to say so,
-and the wheels are read next in the readout's image (the face over the ten digits at each place). The line keeps A's terrain:
+hundreds wheel lost its alignment with the units ring while the hundreds were held better. The record's §7 is amended to say so:
+read in the readout's image (her face over the ten digits at each place) the hundreds wheel stands under A, its confusion like
+the units' at +0.87 against C's +0.79. The line keeps A's terrain:
 its writes stand at or over C's on every panel but the lined sums and the capitals' closes, and her holding of the chains'
 units and tens rose from 0.79 and 0.68 to 0.92 and 0.91. The guess fixed no rule for taking the change, and the writes decide
 it (CLAUDE.md, a line's lap, rule 6).

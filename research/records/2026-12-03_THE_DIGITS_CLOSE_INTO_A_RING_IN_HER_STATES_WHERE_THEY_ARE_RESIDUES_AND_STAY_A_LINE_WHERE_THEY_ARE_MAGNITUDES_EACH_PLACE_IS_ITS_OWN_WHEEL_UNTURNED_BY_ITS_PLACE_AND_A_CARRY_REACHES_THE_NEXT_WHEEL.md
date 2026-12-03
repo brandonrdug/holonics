@@ -213,8 +213,17 @@ read carries directions that readout does not distinguish (its kernel, in the se
 can lose its alignment with the units ring while the place is held better. At the hundreds, in G1's three states, the ten
 means also show no ring of their own in the whole read (their distances fit a ring at +0.01 to +0.03, under a shuffled 95th of
 0.18 to 0.27), where the tens' fit one at +0.63 to +0.66: what a hundreds place holds of its digit lies in a few directions,
-seen only through the units ring's plane. The wheels are read next in the readout's image, the face over the ten digits at each place, where only what
-she distinguishes counts.
+seen only through the units ring's plane.
+
+**Read in the readout's image the hundreds wheel stands, and the tens is where the ring closes** (10:52 UTC). Her face over the
+ten digits at each written digit, renormalized over the ten and meaned by the written digit, is the wheel as she distinguishes
+it. In all four states read (half, R2's end, C, A) the confusion falls with the step around the ring at every place, the means of
+her log-face at the hundreds fit a ring at +0.63 to +0.72 (shuffled 95th 0.26 to 0.38), and the hundreds' confusion is like the
+units' at +0.72 to +0.87, highest under A. So A's fall to 0.21 in her read lies in directions her face does not read. Her
+uncertainty at a place is a turn of the wheel by one step: at the units the confusion one step round is twice that two steps
+round. At the tens the ring closes, 9 and 0 confused as much as neighbours (0.050 to 0.060 against 0.051 to 0.090), where at the
+units they are confused at about two fifths of a neighbour's share (0.019 to 0.036 against 0.054 to 0.087): the tens is where a
+carry lands, and a carry is one step of the ring.
 
 ## 8. What this could repeat
 
