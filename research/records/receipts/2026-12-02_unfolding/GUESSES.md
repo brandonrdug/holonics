@@ -423,6 +423,35 @@ inside a unit; the asks' kind of row joins the fit. (c) under with (a) met: her 
 than the table at radix ten, where the two agree on every ask, and the switch's key reads agreement where it should read the
 table's presence. (d) over: the switch at each place was part of what broke a chain's moves, which S1e reads directly.
 
+**V1p's founding line (written 2026-12-03T02:10Z from `date -u`, after the fit and its reads on the founding state, before the arm's first step).**
+The founding is a ruler's fit on the key's line at its step-6 state (`v1p_switch.py`, `v1p_switch.out`). The first fit took
+the rules world's rows alone (1,005 asks and 176 whole chains) with her read at the place as the only key
+(`v1p_switch_rules_only.out`); the lead's founding read with it moved the lined moves' closes from 3.00 to 10.92 bits a row,
+so that line was withdrawn before any step trained from it, and the fit was made again with the moves' training rows beside
+the rules' (1,467 rows, 26,063 places). Three laws were read side by side at that state, as built first and then each law
+through its file's integers:
+
+- bare asks, bits a place: 0.583 as built; 0.309 with her read at the place and the question's read (law b); 0.308 with her
+  read at the place alone (law h); 0.296 with law (b) and the act's running sum (law c). Her face alone codes them at 1.116,
+  the series open at 0.299 and the better of the two at each place at 0.229. Asks whose every place has the table's symbol on
+  top: trained radices' differing asks 158 of 245 as built and 201 under law (b) (203 with the series open, so the rest is the
+  reader's own), radix seven's 50 of 100 and 71 (75 open).
+- held whole chains, bits a place: 0.165 as built, 0.119 (b), 0.140 (c); state lines with every place on top 215 of 363 and
+  236, product records 252 and 277, sum records 295 and 341.
+- the lined moves' panel, bits a row: 12.28 as built, 12.94 (b), 12.66 (c); reversals of never-trained lowercase letters whole
+  32 of 32 as built, 28 (b), 25 (h), 31 (c); the code panel 0.449, 0.455 (b) and 0.517 (c) bits a row.
+
+Law (b) is the line the arm is founded from (the question's read keeps what her read at the place costs the held letters,
+and the sum's saturation on long chains stays out). What the three reads say together, as a reading of the term and not as
+a guess: her read at the place carries which symbols she trained on, so a key over it costs letters she never trained;
+the act's running sum carries no symbol and keeps them, and it is zero where an act begins inside a unit and saturates on a
+long chain. Neither is the switch's whole evidence. The lead's founding read, whole and at half: the lined panel 8,255 to
+8,694 bits whole and 8,455 at half, reversals of lowercase 0.29 to 3.12 and 6.19 bits a row, so the arm is founded whole. A
+stop line was sent with the founding: the arm stops if fewer than 24 of the 32 lowercase reversals are written whole. Guess
+(b) above is scored on the arm's own rows; at the founding, on the differing asks' places, the switch's mean under law (b) is
+0.76 to 0.82 (0.31 to 0.38 as built) and it stands at 0.8 or more at 0.60 to 0.68 of them (0.25 to 0.31 as built; 0.81 to
+0.87 with the act's sum, law c), so the founding alone does not meet (b)'s 0.80.
+
 ## S1: the switch that joins her face and the reader is a segment's, keyed where the segment begins
 
 Fixed 2026-12-02T23:12Z, before any row of `read-switch-parts` on the worked chains exists. What is on record first (`e1_fields.py`
@@ -514,6 +543,33 @@ What a miss would name. The joined code high with the ruler's low: the fit at on
 the key is trained in place from zero instead of founded. Form over her face: the key at the place opens where the
 reader's face is sharp and elsewhere, the term the one-move rows already show on a close and a difference.
 
+**Scored 2026-12-03T01:53Z** (the lead's arm in `facets/s1`: the control the edge arm's step-6 state as built, the arm
+the same state with the switch read at each place founded at half the ruler's fit and the sum's gain at zero; six steps
+of 100 sections each; `u3_bits.py` on the lead's place rows at each step's mean, `answered_chain.py` on her free chains;
+48 held chains, 216 steps, 8,218 places).
+
+- The founding: HIT on its three clauses. The joined write costs 0.202 bits a place, 5.33 nats a step (0.319 and 8.41 as
+  built); a carried run's first place 0.215 bits (0.571 as built); form and the line feed 0.137 bits joined against her
+  own face's 0.185 (0.252 as built, over her face).
+- After 600 sections, the joined write by part, bits a step, the arm and then the control: form and the line feed 2.33
+  and 5.58; a single digit carried 1.50 and 1.74; inside a carried run 1.51 and 1.22; the answer line 1.04 and 1.65; a
+  run's second place 0.30 and 0.46; its first place 0.13 and 0.35; a record's answer 0.08 and 0.16. In all 6.92 bits a
+  step, 4.80 nats (the control 11.15 and 7.73). Her own face alone would cost 19.10 bits a step in the arm (13.24 nats;
+  18.03 at the founding), so the reader removes 8.44 nats a step of her face's 13.24. One part stands behind the
+  control: inside a carried run (0.344 bits a place against 0.276), where the act's running sum had held the switch open
+  along the run and her read at each place holds it less; her own face inside a run rose from 0.525 to 0.795 bits.
+- Her free chains, state lines that follow from her own lines: HIT at step 6 (81 of 160 against 69 of 154, a rise of
+  an eighth) and over the guessed band over the six steps (487 of 963 against 350 of 930, a rise of a third). Sum
+  records 748 of 802 against 660 of 767; product records 459 of 807 against 456 of 776, level; answer lines 21 of 110
+  against 16 of 97. At step 6 the answer of a record is the world's answer to her own expression at 261 of 265 with the
+  switch at each place and 240 of 263 as built; its expression is the world's step at 207 of 265 and 213 of 263.
+- No chain whole yet: MISSED by one chain. The arm wrote one chain of 48 whole at steps 1, 3, 4 and 5 and none at
+  steps 2 and 6; the control one at steps 3 and 5.
+- The code panel's lines whole (256): 211 at the founding and 221 at step 6 in the arm, 208 and 213 in the control.
+- What is left names the next two kinds. A chain's first differing line at step 6 in the arm: a product record's
+  expression 19 of 47 (the head's digit: on `65 * 8` she wrote `6 * 8 = 48` where the step is `5 * 8 = 40`), a state's
+  strand 9, a state's unread part 5, a sum's expression 4, a carry 3.
+
 ## F1: a run slips one place at a figure's end; F2: a figure's edges are addresses
 
 Fixed 2026-12-02T23:45Z, before either build exists. What is on record first, at the edge arm's step-6 state under the switch read
@@ -561,6 +617,37 @@ Two numbers were told to the lead with the answer on the other half, and stand h
 - The growing half (the lag and one, reading a figure's last place again: a figure that grows at its end) is not
   built and goes in with F2 or with the image arm. Where it is built, its share stays under 0.01 at every field of
   the worked chains, which hold no figure that grows at its end between a line and the line above.
+
+### F1's founding fit as it was made (written 2026-12-03T02:10Z from `date -u`, after the lead's founding read)
+
+`f1_fit.py` on the lead's `read-kind-parts` rows at the state the arm starts from. What the fit taught before it worked:
+
+- The plain descent of the joint code over the slip's row, on the 288 training rows of the worked world, shut the slip
+  (`f1_fit_alone.out`, `f1_fit_joint.out`: the held chains 4.94 and 4.92 nats a step against 4.96 with the slip shut). Two
+  causes, both read. The training rows held products of widths 1, 2, 3 and 5 only, so the fit's half had almost no space
+  after a strand of several places. And the slip is astray at most of the places where it stands (it holds the written
+  symbol at 0.35 to 0.40 of them), so the descent lowers its bias before its slopes tell the places apart, and a kind that is
+  shut has no descent left.
+- The fit that founded it (`f1_fit_wide.out`): 180 more products of widths 2 to 7 (`f1_rows.py`, 30 a width, the held
+  expressions left out; the lead's `k_wide.tsv`), the slip's key started from a logistic fit of "holds, given that it stands"
+  over her read at the place (`posterior`: on the half the fit did not take, the fitted odds say 0.5 or more at 0.916 of
+  the places where the slip holds the written symbol and at 0.042 of those where it does not), then the joint descent of the
+  slip's row with an add to the switch's slopes over her read (`joint`, 600 steps). `f1_fit_p0.out` is the posterior start
+  alone on the first rows.
+- Read on the held worked panel at that state (216 steps, 8,218 places): 4.96 nats a step with the slip shut, 5.92 with its
+  row at zero, 3.82 fitted, and 4.94 with the switch's add fitted alone and the slip shut, so the fall is the slip's. By
+  field, bits a place, shut and fitted: a strand's first place after settled digits 0.377 and 0.115, a strand's first place
+  that is the far run's first 0.087 and 0.009, a strand's later places 0.958 and 0.855, older settled digits 0.326 and
+  0.301 (first place), 0.374 and 0.324 (later), the carry 0.885 and 0.929, a product record's first operand 0.969 and 0.977
+  (F2's field, untouched as it should be). The slip's share of the reader where it stands and does not hold the written
+  symbol is 0.001 to 0.044 at the fields a figure is moved whole, which is the founding's guess above (under 0.05): HIT.
+- The lead's founding read on the engine, with the weighing line and the switch line both laid whole: the held worked panel
+  0.195 to 0.140 bits a place, 5.14 to 3.69 nats a step; form 0.132 to 0.046 bits a place; a strand's first place after
+  settled digits 0.328 to 0.088; a strand's later places 0.918 to 0.822; the carry 0.797 to 0.872. The code panel 106.6 to
+  108.9 bits in total and the lined moves 7,697.7 to 7,994.2, both a small rise the arm's steps are read against.
+
+F1's guess (the space after a strand 1.0 bit a place or less, the chains 4.0 nats a step or less after the founding and 200
+sections) is scored on the arm's steps, not on this read.
 
 ## T1: the table world (fixed 2026-12-03T01:21Z from `date -u`, before any build of the world's terrain word and before any read of hers on it)
 

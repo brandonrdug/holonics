@@ -1,0 +1,119 @@
+posterior start: the slip stands at 13567 of the fit rows' places and holds the symbol at 0.397; on the other half (12839 places) its fitted odds say 0.5 or more at 0.916 of the places where it holds and at 0.042 of those where it does not
+fit step 1: 0.1808 bits a place on the fit rows (19314 places), the slip's bias -1.32 bits, the switch's add 0.05
+fit step 100: 0.1177 bits a place on the fit rows (19314 places), the slip's bias -3.56 bits, the switch's add 1.33
+fit step 200: 0.1175 bits a place on the fit rows (19314 places), the slip's bias -5.97 bits, the switch's add 2.25
+fit step 300: 0.1174 bits a place on the fit rows (19314 places), the slip's bias -7.76 bits, the switch's add 2.51
+fit step 400: 0.1175 bits a place on the fit rows (19314 places), the slip's bias -9.08 bits, the switch's add 2.51
+fit step 500: 0.1174 bits a place on the fit rows (19314 places), the slip's bias -10.04 bits, the switch's add 2.52
+fit step 600: 0.1174 bits a place on the fit rows (19314 places), the slip's bias -10.66 bits, the switch's add 2.53
+the switch's add: its log-odds inside an act -6.02 to -6.38 bits; largest change of a slope 7369605 on 2^-24
+switch written: 451 entries, 225 changed
+kinds 19, the slip kind 18; her read's scale 0.7974; the slip's bias -13.90 bits; largest slope 17793014 on 2^-24
+written: 8525 entries, 225 changed, and a second line of five zeros
+
+train: 18247 places (the half the fit did not take)
+the slip: places where it stands, the share of them where it holds the written symbol, its share of the reader there, and its share where it does not hold it
+kind of row                   rows  places | bits a row:     shut  at zero   fitted |  stands  holds  share astray
+train:close                     24     220 |                0.991    0.991    1.163 |     122  0.000  0.002  0.002 | shut, refit    1.163
+train:copy                      24     194 |                0.167    0.332    0.164 |     109  0.000  0.071  0.071 | shut, refit    0.133
+train:difference                24      56 |                0.261    0.257    0.383 |      30  0.000  0.031  0.031 | shut, refit    0.385
+train:product                   24    1959 |                6.618    8.015    5.934 |    1325  0.385  0.133  0.044 | shut, refit    6.379
+train:product-w2                15    1065 |                3.635    3.931    3.429 |     657  0.332  0.080  0.040 | shut, refit    3.579
+train:product-w3                15    1640 |                7.560    8.801    6.627 |    1144  0.394  0.118  0.034 | shut, refit    7.123
+train:product-w4                15    2216 |               33.401   29.880   23.655 |    1543  0.417  0.192  0.048 | shut, refit   41.059
+train:product-w5                15    2847 |               16.466   24.708   12.774 |    2063  0.431  0.179  0.029 | shut, refit   13.772
+train:product-w6                15    3534 |               57.124   68.239   42.012 |    2550  0.425  0.231  0.047 | shut, refit   52.653
+train:product-w7                15    4234 |               70.595   82.279   45.588 |    3144  0.436  0.254  0.058 | shut, refit   66.089
+train:reverse                   24     216 |                0.265    0.266    0.221 |     120  0.000  0.038  0.038 | shut, refit    0.221
+train:sum                       24      66 |                0.899    0.889    0.977 |      32  0.000  0.023  0.023 | shut, refit    0.979
+all                            234   18247 |               13.045   15.067    9.502 |   12839  0.403  0.189  0.044 | shut, refit   12.762
+
+code: 845 places
+the slip: places where it stands, the share of them where it holds the written symbol, its share of the reader there, and its share where it does not hold it
+kind of row                   rows  places | bits a row:     shut  at zero   fitted |  stands  holds  share astray
+code:count                      32      32 |                0.726    0.726    0.726 |       0  0.000  0.000  0.000 | shut, refit    0.726
+code:index                      32      32 |                0.564    0.564    0.564 |       0  0.000  0.000  0.000 | shut, refit    0.564
+code:len                        32      32 |                0.104    0.104    0.104 |       0  0.000  0.000  0.000 | shut, refit    0.104
+code:max                        32      32 |                0.046    0.046    0.046 |       0  0.000  0.000  0.000 | shut, refit    0.046
+code:slice                      32     148 |                0.231    0.231    0.235 |       0  0.000  0.000  0.000 | shut, refit    0.235
+code:sorted                     32     384 |                1.268    1.268    1.338 |      89  0.000  0.000  0.000 | shut, refit    1.338
+code:sum                        32      56 |                0.329    0.329    0.327 |       7  0.000  0.000  0.000 | shut, refit    0.327
+code:upper                      32     129 |                0.063    0.063    0.063 |       0  0.000  0.000  0.000 | shut, refit    0.063
+all                            256     845 |                0.416    0.416    0.425 |      96  0.000  0.000  0.000 | shut, refit    0.425
+
+panel: 8282 places
+the slip: places where it stands, the share of them where it holds the written symbol, its share of the reader there, and its share where it does not hold it
+kind of row                   rows  places | bits a row:     shut  at zero   fitted |  stands  holds  share astray
+worked:product-w1                8      16 |                0.269    0.269    0.270 |       8  0.000  0.001  0.001 | shut, refit    0.270
+worked:product-w2                8     573 |                5.474    5.512    5.442 |     342  0.287  0.070  0.046 | shut, refit    5.477
+worked:product-w3                8     873 |                8.090    8.140    6.959 |     576  0.365  0.111  0.036 | shut, refit    7.990
+worked:product-w4                8    1188 |               35.569   30.526   19.860 |     846  0.437  0.201  0.040 | shut, refit   41.859
+worked:product-w5                8    1526 |               15.809   24.225   13.184 |    1121  0.424  0.182  0.037 | shut, refit   13.543
+worked:product-w6                8    1881 |               62.120   80.067   52.794 |    1359  0.410  0.244  0.064 | shut, refit   58.840
+worked:product-w7                8    2225 |               66.531   82.463   51.015 |    1647  0.441  0.249  0.055 | shut, refit   64.911
+all                             56    8282 |               27.695   33.029   21.361 |    5899  0.413  0.204  0.049 | shut, refit   27.556
+
+the chains by field (8218 places named, 216 steps); nats a step: shut 4.96, at zero 5.92, fitted 3.82, shut, refit 4.94
+field                                                              places | bits a place:   shut   zero fitted | stands  holds  share switch | the switch before, and the slip shut under the refit switch
+answer: leading digits                                                 84 |                1.237  1.222  1.279 |     81  0.000  0.001  0.684 |  0.288  1.279
+answer: settled digits                                                164 |                0.663  1.060  0.535 |    106  0.000  0.038  0.952 |  0.390  0.472
+first state: multiplier                                                48 |                0.062  0.105  0.025 |     48  0.000  0.038  0.213 |  0.059  0.024
+first state: strand, first place                                       48 |                0.081  0.081  0.025 |      0  0.000  0.000  0.671 |  0.246  0.025
+first state: strand, later places                                     120 |                0.060  0.068  0.073 |     27  0.000  0.040  0.907 |  0.300  0.073
+first state: strand, second place                                      48 |                0.001  0.001  0.001 |      5  0.000  0.079  0.892 |  0.253  0.001
+first state: the 0                                                     48 |                0.007  0.006  0.008 |     48  0.000  0.000  0.141 |  0.032  0.008
+form 1 after first state: multiplier                                   48 |                0.000  0.000  0.000 |      3  1.000  0.001  0.036 |  0.030  0.000
+form 1 after first state: strand, later places                         40 |                0.026  0.026  0.004 |      0  0.000  0.000  0.858 |  0.206  0.004
+form 1 after first state: strand, second place                          8 |                0.001  0.001  0.000 |      0  0.000  0.000  0.879 |  0.349  0.000
+form 1 after product: first operand                                   216 |                0.001  0.000  0.000 |    160  1.000  0.046  0.329 |  0.050  0.001
+form 1 after product: second operand                                  216 |                0.000  0.000  0.000 |    164  1.000  0.010  0.077 |  0.018  0.000
+form 1 after state: multiplier                                        168 |                0.000  0.000  0.000 |    161  1.000  0.661  0.093 |  0.027  0.000
+form 1 after state: newest settled digit                               48 |                0.013  0.013  0.005 |      5  1.000  0.001  0.900 |  0.324  0.005
+form 1 after state: older settled digits, first place                  40 |                0.369  0.364  0.288 |     10  1.000  0.001  0.958 |  0.447  0.288
+form 1 after state: older settled digits, later places                 80 |                1.144  1.052  0.598 |     28  1.000  0.000  0.952 |  0.299  0.598
+form 1 after state: strand, first place                                 8 |                0.002  0.001  0.000 |      6  1.000  0.152  0.912 |  0.409  0.002
+form 1 after state: strand, first place after settled digits           40 |                2.725  1.552  1.316 |     40  1.000  0.680  0.686 |  0.086  4.207
+form 1 after state: strand, later places                              120 |                1.741  0.697  0.555 |    114  1.000  0.698  0.666 |  0.091  2.773
+form 1 after sum: first operand                                       216 |                0.006  0.004  0.010 |     72  1.000  0.014  0.844 |  0.250  0.011
+form 1 after sum: second operand                                      216 |                0.009  0.001  0.002 |    138  1.000  0.056  0.646 |  0.063  0.016
+form 2 after first state: multiplier                                   48 |                0.021  0.020  0.020 |     48  0.000  0.032  0.004 |  0.016  0.020
+form 2 after first state: strand, later places                         40 |                0.000  0.000  0.000 |     40  0.000  0.004  0.404 |  0.083  0.000
+form 2 after first state: strand, second place                          8 |                0.000  0.000  0.000 |      8  0.000  0.000  0.148 |  0.077  0.000
+form 2 after product: first operand                                   216 |                0.001  0.001  0.001 |    216  0.741  0.069  0.067 |  0.017  0.001
+form 2 after product: second operand                                  216 |                0.002  0.002  0.002 |    216  0.241  0.061  0.010 |  0.009  0.002
+form 2 after state: multiplier                                        168 |                0.009  0.006  0.008 |    168  0.952  0.770  0.011 |  0.020  0.009
+form 2 after state: strand, first place                                 8 |                0.000  0.000  0.000 |      8  0.750  0.556  0.327 |  0.055  0.000
+form 2 after state: strand, first place after settled digits           40 |                0.000  0.000  0.000 |     40  1.000  0.891  0.273 |  0.052  0.000
+form 2 after state: strand, later places                              120 |                0.006  0.013  0.001 |    120  0.950  0.891  0.481 |  0.052  0.004
+form 2 after sum: first operand                                       216 |                0.008  0.023  0.009 |    216  0.051  0.098  0.218 |  0.076  0.008
+form 2 after sum: second operand                                      216 |                0.000  0.000  0.000 |    216  0.005  0.089  0.088 |  0.023  0.000
+form 3 after first state: multiplier                                   48 |                0.002  0.002  0.001 |      0  0.000  0.000  0.070 |  0.015  0.001
+form 3 after first state: strand, later places                         40 |                0.000  0.000  0.000 |      0  0.000  0.000  0.338 |  0.034  0.000
+form 3 after first state: strand, second place                          8 |                0.000  0.000  0.000 |      0  0.000  0.000  0.524 |  0.061  0.000
+form 3 after product: first operand                                   216 |                0.000  0.000  0.000 |    160  1.000  0.000  0.356 |  0.046  0.000
+form 3 after product: second operand                                  216 |                0.000  0.000  0.000 |     52  1.000  0.000  0.007 |  0.009  0.000
+form 3 after state: multiplier                                        168 |                0.001  0.000  0.000 |    160  1.000  0.606  0.121 |  0.019  0.001
+form 3 after state: strand, first place                                 8 |                0.000  0.000  0.000 |      6  1.000  0.013  0.817 |  0.136  0.000
+form 3 after state: strand, first place after settled digits           40 |                0.001  0.000  0.000 |     40  1.000  0.674  0.661 |  0.048  0.001
+form 3 after state: strand, later places                              120 |                0.004  0.000  0.000 |    114  1.000  0.749  0.466 |  0.055  0.004
+form 3 after sum: first operand                                       216 |                0.000  0.000  0.000 |     11  1.000  0.000  0.716 |  0.105  0.000
+form 3 after sum: second operand                                      216 |                0.001  0.001  0.001 |      1  1.000  0.000  0.288 |  0.101  0.001
+line feed                                                             648 |                0.007  0.014  0.008 |    314  0.201  0.090  0.158 |  0.028  0.007
+product: answer, last digit                                           139 |                0.040  0.039  0.042 |     66  0.000  0.000  0.044 |  0.032  0.042
+product: answer, leading digit                                        139 |                0.034  0.035  0.033 |    139  0.000  0.015  0.016 |  0.014  0.033
+product: answer, one digit                                             77 |                0.030  0.027  0.032 |     77  0.000  0.045  0.050 |  0.037  0.032
+product: first operand                                                216 |                0.969  1.099  0.977 |    168  0.000  0.138  0.001 |  0.014  0.966
+product: second operand                                               216 |                0.072  0.055  0.049 |    216  0.741  0.734  0.409 |  0.041  0.135
+state: carry                                                          168 |                0.885  2.263  0.929 |    168  0.375  0.056  0.335 |  0.088  0.774
+state: multiplier                                                     168 |                0.044  0.010  0.004 |    168  0.952  0.867  0.336 |  0.048  0.081
+state: newest settled digit                                           168 |                0.187  0.191  0.160 |    168  0.000  0.000  0.510 |  0.202  0.160
+state: older settled digits, first place (the far run's first)        120 |                0.326  0.421  0.301 |     56  0.000  0.015  0.946 |  0.437  0.288
+state: older settled digits, later places                             160 |                0.374  0.731  0.324 |    129  0.000  0.011  0.964 |  0.428  0.293
+state: strand, first place (the far run's first)                       48 |                0.087  0.140  0.009 |     48  0.000  0.001  0.968 |  0.606  0.009
+state: strand, first place after settled digits                       120 |                0.377  0.440  0.115 |    120  0.000  0.003  0.978 |  0.423  0.115
+state: strand, later places                                           280 |                0.958  1.224  0.855 |     95  0.000  0.076  0.790 |  0.221  0.767
+sum: answer, last digit                                               148 |                0.031  0.029  0.043 |    141  0.000  0.001  0.052 |  0.042  0.043
+sum: answer, leading digit                                            148 |                0.016  0.020  0.022 |    148  0.007  0.156  0.076 |  0.031  0.022
+sum: answer, one digit                                                 68 |                0.013  0.013  0.012 |     68  0.000  0.011  0.124 |  0.043  0.012
+sum: first operand                                                    355 |                0.068  0.065  0.060 |    282  0.000  0.006  0.411 |  0.115  0.060
+sum: second operand                                                   216 |                0.028  0.035  0.005 |    216  0.005  0.000  0.530 |  0.086  0.005
