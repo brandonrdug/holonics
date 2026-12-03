@@ -1670,6 +1670,15 @@ chains of two places or more).
 - (c) MISSED: three kinds stand more than 4 under L1. The plain panel's one-digit products 9 against 18, the worked panel's 1
   against 6, the lined lowercase copies 26 against 32.
 - (d) HELD at step 3: a turn moves her state 0.06 of the loop's radius (L1 0.07). The step-6 helix is read with the geometry pass.
+- (d) HELD at step 6 too (the lead's helix read; the relay reached this thread at 19:04 UTC by `date -u`): a turn's rise 0.05
+  of the radius against L1's 0.07. On the worked rows F2 against L1 at step 6: the loop ring +0.05 against +0.08, the radius
+  0.603 against 0.538, recurrence over its shuffle +0.525 against +0.436. The wheels: the tens 0.89 against 0.89, the hundreds
+  0.54 against 0.34, the thousands 0.76 against 0.58 (nulls 0.52, 0.33 and 0.57 on F2).
+- F2 ended at 19:01 UTC. The held level, F2 less L1 at step 6 in nats a place, stands within a thousandth on every text
+  slice (code −0.0007, web −0.0001, science +0.0010, books +0.0001, wikidata −0.0003, theory −0.0009, logic −0.0005,
+  dialogue +0.0008, acts +0.0003), with the wave at −0.0025 and the raster at −0.0081; on digit places, code −0.008, the other
+  text slices +0.001 to +0.007 and the raster +0.124. The loudness stands level (0.6905 against 0.6895 nats a place, 22.720
+  against 22.722 octaves). So the figures moved her writes and her hundreds wheel and left the held level where it was.
 
 The two addresses' first departures stay low through the arm: 2, 7, 4, 3 and 2 at steps 0 to 3 and 6, against L1's 8 at its
 third step and 15 at its sixth. F2 gains the rules asks, 26, 30, 28 and 30 at steps 2, 3, 4 and 6 against L1's 17, 21, 24 and
