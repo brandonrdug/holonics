@@ -1509,3 +1509,17 @@ row, 79 s) on G62_C's MEAN.1800, no training; agreeing, products / sums / chains
 answered off her plain table (`8 * 5 = ` written `30` after `5 758 * 5 + 1`).
 (A1) MISSED: products under 0.93 at every width and sums under 0.95 at five of six, spread 0.34 and 0.22; chains whole in asks 2 of 8 at
 width 4 and none at 6 and 7.
+
+G63 (the formal thread's, fixed 17:20 UTC): not read: host memory, three attempts, 1.4 of 10 sections; superseded by the worked chain's
+by-field read (the formal thread, 22:00 UTC). The reads ran read-kind-covectors … switch over the arm world's first 10 sections on
+G62_A's founding pass: beside U1's lap at 19:09 UTC (four states held 26 GB, 13 swapped; stopped), queued and stopped twice for the raster
+laps, and at 21:49 UTC on e5w3 (TO and FROM read for their whole words; its output on G62's premise read EQUAL to e5vy's), which held
+15.6 GB resident and 5.4 GB swapped beside the desktop's 20 GB of swap until no swap was free at 21:57 UTC (stopped).
+U3 (the formal thread's, receipts/2026-12-02_unfolding/GUESSES.md, fixed 21:17 UTC) ran 2026-12-02 21:19 to 21:41 UTC: U3_A (G62_C with
+`worked`) on e5w2, six steps of 100 sections, each continuing from the last step's state, e5w2 reproducing G62_C's first 30 sections
+EQUAL; after each step under the card's lock her writes at the step's MEAN.100 (the worked chains bare, the 432 asks with the chain given,
+the deep plain products, the lined cross panel; about 48 s a step) and read-place-shares on the host beside the next step. Products
+asked inside a chain at a later step, by step: 100, 161, 164, 164, 164, 165 of 168 (U1's control 97); sums 158, 167, 167, 164, 167, 165;
+plain one-place products under 2 to 12 plain records 557, 776, 783, 768, 772, 774 of 840 (control 0.98); whole chains at widths 2 to 7
+none at any step (her first state misreads the question's operand or multiplier, `65 * 8 = ` → `75 * 8 + 0`, and every ask after agrees
+with her own state); lined one-place products 20, 27, 28, 32, 31, 31 of 32. Scored by the formal thread from the files.
