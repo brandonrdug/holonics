@@ -1,7 +1,8 @@
 # Receipts: the geometry read of December 3
 
-The record: [the digits close into a ring in her states](../../2026-12-03_THE_DIGITS_CLOSE_INTO_A_RING_IN_HER_STATES_WHERE_THEY_ARE_RESIDUES_AND_STAY_A_LINE_WHERE_THEY_ARE_MAGNITUDES_EACH_PLACE_IS_ITS_OWN_WHEEL_AND_THE_WHEELS_DO_NOT_MESH.md).
+The record: [the digits close into a ring in her states](../../2026-12-03_THE_DIGITS_CLOSE_INTO_A_RING_IN_HER_STATES_WHERE_THEY_ARE_RESIDUES_AND_STAY_A_LINE_WHERE_THEY_ARE_MAGNITUDES_EACH_PLACE_IS_ITS_OWN_WHEEL_UNTURNED_BY_ITS_PLACE_AND_A_CARRY_REACHES_THE_NEXT_WHEEL.md).
 
+- [`carry_read.py`](carry_read.py): the carry read of §3, kept as run.
 - [`ring_ruler.py`](ring_ruler.py): the ruler of §2 and §3 (the digits' ring by kind of row, the wheels by place, and with
   `--loops` the cloud's loops and shells beside a Gaussian cloud). It reads the rows the engine writes for a held set through
   `n1_walk.load_parts` of [the walk's receipts](../2026-12-02_unfolding/README.md), or that function's cached `.npz`, with the

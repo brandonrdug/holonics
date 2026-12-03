@@ -1396,7 +1396,7 @@ Scored 2026-12-03T07:21Z from `date -u` (ten passes each, read on the alternate 
   reversal's entry still asks for its own address (the second miss the guess named).
 
 Neither enters the engine. Brandon's correction of 07:01Z read the lowercase rows as a held-out test, not a subject, and the
-geometry read of 2026-12-03 ([its record](../../2026-12-03_THE_DIGITS_CLOSE_INTO_A_RING_IN_HER_STATES_WHERE_THEY_ARE_RESIDUES_AND_STAY_A_LINE_WHERE_THEY_ARE_MAGNITUDES_EACH_PLACE_IS_ITS_OWN_WHEEL_AND_THE_WHEELS_DO_NOT_MESH.md)) takes the work's next law.
+geometry read of 2026-12-03 ([its record](../../2026-12-03_THE_DIGITS_CLOSE_INTO_A_RING_IN_HER_STATES_WHERE_THEY_ARE_RESIDUES_AND_STAY_A_LINE_WHERE_THEY_ARE_MAGNITUDES_EACH_PLACE_IS_ITS_OWN_WHEEL_UNTURNED_BY_ITS_PLACE_AND_A_CARRY_REACHES_THE_NEXT_WHEEL.md)) takes the work's next law.
 
 ### W0: the walk founded on the line's state, read before a section trains (fixed 2026-12-03T05:11Z from `date -u`, before any state with walkers was written)
 
