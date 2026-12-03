@@ -1671,3 +1671,48 @@ to 6, the same sections from the same state.
   fit for F2 had no gradient where ρ was shut.
 - (a) missed with the switch still shut: her read at an act's opening does not carry the role, which the record read only
   inside turns.
+
+### P1's founding (written 2026-12-03T16:10Z from `date -u`; the line was sent to the lead at 16:10 UTC, before the arm's parity and before any of its training)
+
+The fit (`s1_switch.out`, `--split --common --fit` on the lead's `read-switch-parts` rows at F2's step-3 mean: 140 of the worked
+world's 280 training rows fitted, the other half and the 48 held chains read; 216 steps, 8,218 places) puts slopes over her read
+at the place beside the key over the question. On the held chains the whole fit and two ways of taking half of it read, by field
+and in bits a place, the built law first:
+
+| where | places | as built | the fit | its slopes halved | half-way in log-odds |
+|---|---|---|---|---|---|
+| first state: strand, first place | 48 | 0.437 | 0.009 | 0.023 | 0.069 |
+| state: strand, first place (the far run's first) | 48 | 0.191 | 0.020 | 0.040 | 0.040 |
+| the space after a strand's first place after settled digits | 40 | 2.932 | 0.260 | 0.186 | 2.928 |
+| a sum's answer, last digit | 148 | 0.448 | 0.133 | 0.135 | 0.441 |
+| the switch's mean there (first state: strand, first place) | | 0.02 | 0.76 | 0.49 | 0.22 |
+
+The ruler's lines whole by the top (state lines, product records, sum records of 216; chains of 48): as built 115, 175, 186, 3;
+the fit 122, 189, 206, 4; its slopes halved 122, 192, 205, 5; half-way in log-odds 118, 175, 187, 4.
+
+Clause (d), the one-move kinds of the training rows' other half in bits a row (`p1_read_train.out`), as built, the slopes
+halved (S1's half: the biases the fit's, the gain at zero) and the line half-way in log-odds between the state's switch and the
+fit (the key over the question and the bias inside an act midway, the slopes over her read at half the fit, the gain on the act's
+sum at a half, `32768` on `2^(−16)`):
+
+| kind | rows | as built | slopes halved | half-way |
+|---|---|---|---|---|
+| a close | 24 | 0.642 | 0.957 | 0.657 |
+| a copy | 20 | 0.076 | 0.034 | 0.026 |
+| a difference | 24 | 0.158 | 0.344 | 0.170 |
+| a reversal | 24 | 0.044 | 0.014 | 0.012 |
+| a sum | 24 | 0.192 | 0.232 | 0.186 |
+| a product (worked) | 24 | 6.540 | 5.465 | 5.399 |
+
+S1's half misses (d) on a close (+0.32) and a difference (+0.19), so it is refused, as (d) says. The line half-way in log-odds
+holds (d) on every kind (within +0.015), and on the lined moves' panel (`p1_read_lined.out`, 672 rows) every kind stands within
+0.1 bits a row of the state as built: close-capitals 2.45 to 2.55 (the slopes halved: 3.88), a difference 0.28 to 0.30, a sum
+0.43 to 0.43, the lowercase reversals 0.60 to 0.29 (29 to 30 of 32 whole by the top). So the arm is founded half-way in log-odds
+(`agent-inferred`: halving the slopes and keeping the fit's biases shuts the switch where the slopes had opened it, on acts whose
+open series costs 13 bits a row). The arm's one change stays `placed` with its founding line. The founding raises the switch at
+the first state's strand's first place, where (a) is scored, from 0.02 to 0.22 (its code 0.437 to 0.069 bits a place), and
+leaves the space after a strand where it was. The descent takes the line from
+there. The stop line sent with it was V1p's, 24 of the 32 lowercase reversals written whole. The lead changed it by its reason
+before step 0 (16:12 UTC): the line alone writes them whole at 26, 18, 24, 21, 20 and 15 over L1's six steps and 22, 24 and 24 over
+F2's first three, so a bare 24 stops on the line's own scatter. The arm stops where it writes fewer than 24 and more than 4
+under its control at that step. Its founding state differs from P1_placed by the switch line alone (`FOUND_FOVEA_SWITCHFIT`).
