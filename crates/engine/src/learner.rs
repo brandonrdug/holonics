@@ -905,7 +905,7 @@ pub struct PassTerrain {
     /// `worked`'s place, only where set. Why: evaluation is one step at every grade (carry the line down, find the rule standing in the
     /// passage, write its result in place, pass the overflow up), and radix, alphabet and kind of expression differ only in the rules in
     /// the passage. Why beside `worked` (the lead, December 3, the geometry record §7): her states hold each place of a product as its own
-    /// wheel of the ten digits, the wheels of the tens and hundreds stood in order 0.88 and 0.91 after the worked arm U3 and fell to 0.46
+    /// wheel of the ten digits, the wheels of the hundreds and thousands stood in order 0.88 and 0.91 after the worked arm U3 and fell to 0.46
     /// and 0.65 through the four arms after it, none of which wrote worked chains in base ten, so the rules world is kept beside the
     /// chains that built the wheels rather than in their place.
     pub rules: bool,

@@ -156,22 +156,24 @@ At 08:06 UTC the lead wrote the same three panels' rows for three saved states a
 ruler: **day**, FWRB's mean (December 2, 10:30 UTC); **half**, U3's step 6 (21:40 UTC), after the worked chains were trained;
 and **now**, R2's unmarked end (December 3, 06:06 UTC), after E1, V1A, T1's control and R2, none of which practised worked
 chains. Her face's share on the written digit is read here at each place from a number's end (its median over the panel's
-places there), beside the wheels.
+places there), beside the wheels. A wheel is named by its place (the units wheel first, so the hundreds wheel is the third), and the
+ruler prints it by its place from a number's end counted from nought (`place 2` is the hundreds); until 08:55 UTC the tables
+below headed the ruler's counts as wheel numbers.
 
-| worked rows | her face: units, tens, hundreds | ring fit, line fit | units radius | wheels 2 and 3, order's agreement |
+| worked rows | her face: units, tens, hundreds | ring fit, line fit | units radius | hundreds and thousands wheels, order's agreement |
 |---|---|---|---|---|
 | day | 0.11, 0.12, 0.07 | +0.69, +0.44 | 0.134 | 0.26, 0.13 |
 | half | 0.97, 0.97, 0.50 | +0.77, +0.61 | 0.218 | 0.88, 0.91 |
 | now | 0.75, 0.69, 0.31 | +0.80, +0.75 | 0.174 | 0.46, 0.65 |
 
-| lined rows | her face: units, tens, hundreds | ring fit, line fit | units radius | wheel 2, order's agreement |
+| lined rows | her face: units, tens, hundreds | ring fit, line fit | units radius | hundreds wheel, order's agreement |
 |---|---|---|---|---|
 | day | 1.00, 0.98, 0.95 | +0.89, +0.44 | 0.366 | 0.94 |
 | half | 1.00, 0.93, 0.17 | +0.88, +0.47 | 0.337 | 0.86 |
 | now | 0.99, 0.73, 0.21 | +0.90, +0.52 | 0.276 | 0.85 |
 
 In the rules rows (the lead's read) the ring fit read 0.51, 0.67 and 0.59 against a line fit of 0.51, 0.79 and 0.80, and the
-second wheel's order 0.58, 0.94 and 0.65.
+hundreds wheel's order 0.58, 0.94 and 0.65.
 
 - **The ring stands before the skill.** On the day state she held the worked chains' digits at a median of 0.11, and the
   digits' ring in those rows already fit as a ring (0.69 against a line's 0.44), small (radius 0.134). It came from the sums and

@@ -7,12 +7,17 @@ Each guess is fixed before its read and scored in place, a miss included (CLAUDE
 The arm: the line's next rules arm run as two arms from the line's end state, one with the terrain `… cross … worked rules`
 (#1416: rules records at even keys, plain products with their worked chains in base ten at odd keys) and its control with
 `… cross … rules` alone, the same laps from the same state. Each is read at its saved mean, on the worked panel of the
-record's §7, by [`ring_ruler.py`](ring_ruler.py) (the order of the second and third wheels, place counted from a number's end)
-and by her face on the written digit at each place. The line's end before the arms reads wheels 2 and 3 at 0.46 and 0.65 and
-the hundreds face at a median of 0.31 (§7, "now").
+record's §7, by [`ring_ruler.py`](ring_ruler.py) (the order of the hundreds and thousands wheels, the ruler's `place 2` and
+`place 3` from a number's end) and by her face on the written digit at each place. R2's end read those wheels at 0.46 and 0.65
+and the hundreds face at a median of 0.31 (§7, "now"); R3M's step 3 mean, the arms' base, read them at 0.48 and 0.65 (the
+lead's read of 08:54 UTC).
 
-- (a) Under worked and rules, wheels 2 and 3 each stand in order 0.65 or above.
-- (b) Under rules alone, wheel 2 stands at 0.5 or under, and wheel 3 under the worked-and-rules arm's.
+*Pinned at 08:55 UTC, before either arm started and with no figure changed:* the text first named these "wheels 2 and 3" and
+"wheel 2", the ruler's counts from nought, which the lead's reads number from one (its wheels 3 and 4); every clause means the
+hundreds and thousands wheels.
+
+- (a) Under worked and rules, the hundreds and thousands wheels each stand in order 0.65 or above.
+- (b) Under rules alone, the hundreds wheel stands at 0.5 or under, and the thousands wheel under the worked-and-rules arm's.
 - (c) The wheel follows her holding: the hundreds face's median under worked and rules stands above the control's.
 
 Why: §7 read the wheels built by the one arm that wrote worked chains (0.88 and 0.91 after U3) and drained by the four after
