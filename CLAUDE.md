@@ -69,7 +69,8 @@ again, whole or in part, alone or meshed with what stands: partial pieces mesh.
 
 Read [THE_MACHINE](docs/THE_MACHINE.md), the [elementary objects](docs/ELEMENTARY_OBJECTS.md),
 [CONSTRUCTION_STATE](CONSTRUCTION_STATE.md) and [THE_REBUILD](docs/plans/THE_REBUILD.md) once per
-task, and keep what you have already read. Worker prompts name this guide and the exact material
+task, with [THE_ENGINE](docs/THE_ENGINE.md) where the task touches the engine, and keep what you have
+already read. Worker prompts name this guide and the exact material
 to read.
 
 ## The repository after the reset (September 24)
@@ -444,7 +445,7 @@ lineage, obstruction and resource effects commute.
 
 [project-postulate] **Recover before implementing.** Before proposing a mechanism, or saying that
 something is absent, search for the subject **and** its operations in:
-- the [expression atlas](docs/atlas/README.md) first: about 3,800 derived expressions, identities,
+- the [expression atlas](docs/atlas/README.md) first: about 4,400 derived expressions, identities,
   bounds and barring counterexamples, stated on the objects with their owners
   (`rg -i '<object|operation|classical name>' docs/atlas/`);
 - `docs/` and `research/records/` (its [README](research/records/README.md) routes subjects);
@@ -526,7 +527,7 @@ Athena text milestone claimed before a test of use was retracted or retired.
   by its measurement ("the predictor codes above flat on unseen families"), not as a missing part.
 
 [project-postulate] **Method.** The rules of practice. Each keeps what it bars or requires, its reason in a sentence with its date or
-measurement, its scope and its record. Most are Brandon's corrections of October 29 to November 18, given in conversation; a rule
+measurement, its scope and its record. Most are Brandon's corrections of October 29 to December 1, given in conversation; a rule
 marked "the lead" was derived by the lead from a failure or a reading of that day, and the lead's rules of November 16 are
 `agent-inferred`. Each rule's occasion, told in full as this guide held it until November 18, stands in [the method rules' record](research/records/2026-11-18_THE_METHOD_RULES_THE_CARD_RULE_AND_THE_WAITING_STANDARD_WITH_THEIR_OCCASIONS_AS_THE_GUIDE_HELD_THEM_BEFORE_IT_KEPT_EACH_RULES_BAR_REASON_SCOPE_AND_LINK.md)
 under an anchor of the rule's name (C9 of #603). Where a sentence here is not enough to judge a case, that account is the reason in
@@ -1057,14 +1058,17 @@ An issue is one piece of work with a done condition.
   to records, PRs and threads, never into an issue.
 - Each campaign has an issue. Its plan, commits and PRs cite it with `Refs #n`; an issue is closed
   by hand once its boxes are ticked, with the commit and the verification.
-- The labels are `athena`, `lean`, `cuda`, `physics` and `parked`. The milestones are the rebuild's
-  steps (4–5, 6, 7, 8).
+- The labels applied to an issue are `athena`, `lean`, `cuda`, `physics` and `parked`; the
+  repository's other labels stand on closed issues of September and October. The milestones are the
+  rebuild's steps (4–5, 6, 7, 8).
 
-The open issues (November 18):
+The open issues (December 3):
 - step 8, Athena alpha #404, with its sub-issues #405 (learning per contact), #406 (text release),
   #407 (the card route), #601 (a release compared to its target through their coupling, on the card),
-  #602 (what the question tells the answer, read with a joint code), #603 (the consolidation) and
-  #1088 (every width derived or read, opened November 21);
+  #602 (what the question tells the answer, read with a joint code), #603 (the consolidation),
+  #1088 (every width derived or read, opened November 21) and, opened November 30, #1311 (the
+  ensemble write), #1314 (the circle bank read through the symbols' chart), #1315 (strings join where
+  identical ones count once) and #1316 (a clock text's places share);
 - steps 4–5, the HNN learning law #73, the helical code #386 (critical) and the contact and chain
   laws #408 (which merged #27, #28 and #48);
 - step 7, Lean curation #147;
@@ -1100,7 +1104,11 @@ machine. The contract, each clause with its reason:
   Set aside with commits that are not on `main`: tagged `archive/<branch>` at its tip, the tag
   pushed, the branch deleted (`repo_census.py --archive`). A branch that never left the PC is
   tagged there, and its tag is pushed (`--push-local`) only after its commits are read against the
-  publication rule below. Reasons: a tag keeps every commit reachable, and the branch list shows
+  publication rule below. A project thread's branch (`claude/project-thread-<id>`) is merged many
+  times: after each merge it is restarted from `main` under the same name, a census deletes a merged
+  one like any other, and the thread's next push restarts it (December 3: 13 merged thread branches
+  stood on the remote, and nothing here said what one is). Reasons: a tag keeps every commit
+  reachable, and the branch list shows
   only live work; the repository is public, and an unpushed branch was never checked for private
   material.
 - **A worktree ends with its branch.** Before removal its `.local/` is moved whole to the main
@@ -1160,7 +1168,13 @@ machine. The contract, each clause with its reason:
 
 [definition] The repository is public. `.local/` holds private datasets, captures, models and run
 artifacts. Publish source and scoped evidence, never raw private conversation or machine source
-paths. Dataset roles and provenance are exterior codec information, not native semantic IDs.
+paths. Reason (`agent-inferred`, December 3; the rule stood without one): a published conversation
+cannot be taken back, and a path to a private source tells a reader what private material exists and
+where it sits. Scope: the content of private sources and the paths that name them outside the tree. A
+checkout's, a worktree's or a toolchain's path in a run log names nothing private (the audit of
+December 3 read the 1,224 tracked files that hold the PC's home path and found only those); a new
+receipt prints paths relative to the repository. Dataset roles and provenance are exterior codec
+information, not native semantic IDs.
 
 Commands use Bash; with a fish shell, invoke Bash explicitly. CUDA may need
 `PATH=/opt/cuda/bin:$PATH`. The gates, lowest first:
