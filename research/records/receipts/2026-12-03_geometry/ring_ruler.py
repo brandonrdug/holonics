@@ -15,6 +15,11 @@ For each rows file, and for each kind of row (the label's first two fields) with
   first plane: its order's agreement with the units ring (beside the agreement its places reach with their digits' labels
   permuted among themselves, 200 draws) and its turn against it, its radius, how far its centre stands from
   the units ring's and what share of that step lies in the units ring's plane, and the overlap of the two planes;
+- the wheels as her face reads them: at each place from a number's end, her face over the ten digits renormalized over the
+  ten and meaned by the written digit; her median share on the written digit, what she offers one to five steps round the
+  ring, 9 and 0 against neighbours, her log-face's means read as a ring and as a line (beside a shuffled 95th), and how like
+  the units' is what she offers. Her read carries directions her face does not read, where a wheel in the read can lose its
+  order while her face holds the place (G1, the record's §7);
 - with `--loops`, the longest lives of loops (H1) and shells (H2) in the cloud of reads, on 400 landmarks drawn by max-min
   distance, beside a Gaussian cloud of the same covariance (needs `ripser`).
 
@@ -35,11 +40,11 @@ RNG = np.random.default_rng(3)
 def rows(path):
     if path.endswith(".npz"):
         d = np.load(path)
-        return d["label"], d["off"], d["x"], d["reads"]
+        return d["label"], d["off"], d["x"], d["logp"], d["reads"]
     from n1_walk import load_parts
 
-    label, off, x, _, reads, _, _ = load_parts(path, None)
-    return label, off, x, reads
+    label, off, x, logp, reads, _, _ = load_parts(path, None)
+    return label, off, x, logp, reads
 
 
 def ring(R, val, name):
@@ -129,6 +134,43 @@ def wheels(R, v):
         prev = (c0, vt[:2])
 
 
+def face_wheels(logp, v, cls):
+    """Each place's wheel as her face reads it: at the places that write a digit, her face over the ten digits renormalized over
+    the ten, meaned by the written digit (row d: what she offers where d is written)."""
+    pos = place_from_end(v)
+    Q = np.exp2(logp[:, cls].astype(np.float64))
+    Q /= Q.sum(1, keepdims=True)
+    iu = np.triu_indices(10, 1)
+    lin = np.abs(np.arange(10)[:, None] - np.arange(10)[None])[iu]
+    cyc = np.minimum(lin, 10 - lin)
+    units = None
+    for k in range(6):
+        m = (v >= 0) & (pos == k)
+        if m.sum() == 0 or np.bincount(v[m], minlength=10).min() < 3:
+            break
+        C = np.array([Q[m & (v == d)].mean(0) for d in range(10)])
+        S = (C + C.T) / 2
+        off = S[iu]
+        steps = " ".join(f"{np.mean(off[cyc == c]):.3f}" for c in range(1, 6))
+        nb = np.mean([S[i, i + 1] for i in range(9)])
+
+        def log_means(lab):
+            return np.array([np.log(Q[m][lab == d] + 1e-12).mean(0) for d in range(10)])
+
+        dd = np.linalg.norm(log_means(v[m])[:, None] - log_means(v[m])[None], axis=2)[iu]
+        null = []
+        for _ in range(100):
+            d2 = log_means(RNG.permutation(v[m]))
+            d2 = np.linalg.norm(d2[:, None] - d2[None], axis=2)[iu]
+            null.append(max(np.corrcoef(d2, lin)[0, 1], np.corrcoef(d2, cyc)[0, 1]))
+        units = off if units is None else units
+        held = Q[m, v[m]]
+        print(f"    place {k} from a number's end: {m.sum()} places; her face on the written digit, median {np.median(held):.2f}; "
+              f"offered by the step round 1 to 5 {steps}, 9 and 0 {S[9, 0]:.3f} against neighbours {nb:.3f}; her log-face "
+              f"a ring {np.corrcoef(dd, cyc)[0, 1]:+.2f}, a line {np.corrcoef(dd, lin)[0, 1]:+.2f} (shuffled 95th "
+              f"{np.percentile(null, 95):+.2f}); what she offers like the units' {np.corrcoef(off, units)[0, 1]:+.2f}")
+
+
 def loops(R):
     import ripser
 
@@ -156,7 +198,7 @@ def main():
     perm = [int(t) for t in open(args[0]).read().split("\n")[1].split()]
     digit = {perm.index(48 + n): n for n in range(10)}
     for path in args[1:]:
-        label, off, x, reads = rows(path)
+        label, off, x, logp, reads = rows(path)
         R = reads.astype(np.float64)
         R /= np.linalg.norm(R, axis=1, keepdims=True)
         v = np.array([digit.get(int(c), -1) for c in x])
@@ -168,6 +210,8 @@ def main():
                 ring(R[(v >= 0) & (kind == k)], v[(v >= 0) & (kind == k)], k)
         print("  the wheels, by place from a number's end:")
         wheels(R, v)
+        print("  the wheels as her face reads them, by place from a number's end:")
+        face_wheels(logp, v, [perm.index(48 + n) for n in range(10)])
         if "--loops" in sys.argv:
             loops(R)
 

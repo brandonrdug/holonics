@@ -4,7 +4,9 @@ The record: [the digits close into a ring in her states](../../2026-12-03_THE_DI
 
 - [`carry_read.py`](carry_read.py): the carry read of §3, kept as run.
 - [`ring_ruler.py`](ring_ruler.py): the ruler of §2 and §3 (the digits' ring by kind of row, the wheels by place, and with
-  `--loops` the cloud's loops and shells beside a Gaussian cloud). It reads the rows the engine writes for a held set through
+  `--loops` the cloud's loops and shells beside a Gaussian cloud). Since G1 it prints a shuffled null beside each wheel's
+  agreement, and the wheels as her face reads them (her face over the ten digits by place), where only what she distinguishes
+  counts. It reads the rows the engine writes for a held set through
   `n1_walk.load_parts` of [the walk's receipts](../2026-12-02_unfolding/README.md), or that function's cached `.npz`, with the
   state's CODEC. Its first run, on the rows of the F1 arm's state, printed the tables of §2 and §3.
 - [`GUESSES.md`](GUESSES.md): guesses on the geometry, fixed before their reads (G1: worked chains beside the rules world keep
