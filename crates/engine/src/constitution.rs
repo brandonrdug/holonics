@@ -436,6 +436,8 @@ impl Constitution {
                 out.push('\n');
             }
             out.push_str(&r.to_text());
+            // its last line ends the field's text: what a learner writes after the field begins a line of its own
+            out.push('\n');
         }
         out
     }
