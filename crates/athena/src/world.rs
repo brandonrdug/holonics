@@ -1099,7 +1099,8 @@ fn table_chain(e: &TableTree, table: &std::collections::BTreeMap<(u8, u8, u8), u
 /// product's head among them, and under a ring a walk; a nested expression takes its operands before its operation, as a
 /// program's evaluation does; and a table of two values is a connective's truth table. The step is the same under every
 /// table, as it was in every radix. Terrain at the exterior, as [`answer`] is; `tools/unfold_world.py` (`table_record`,
-/// `table_sources`) is its reference, and the terrain's word that draws it is the lead's build.
+/// `table_sources`) is its reference, and the terrain's word that draws it is `tables`
+/// ([`holonics_engine::field::PassTerrain::tables`], the region builder of `crate::store::terrain_section`).
 pub fn table_record(key: u64, keep_held: bool) -> (Vec<u8>, Vec<u8>) {
     let held_letters = table_held_letters();
     let letters: Vec<u8> = (b'a'..=b'z').filter(|c| !held_letters.contains(c)).collect();
