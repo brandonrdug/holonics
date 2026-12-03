@@ -4,6 +4,8 @@
 import contextlib
 import io
 import json
+import subprocess
+import shutil
 from pathlib import Path
 import tempfile
 import unittest
@@ -239,6 +241,23 @@ class CodexThreadSources(unittest.TestCase):
         rows = [("cli", {"cwd": messages.ROOT, "originator": "codex-tui", "source": "cli", "id": "a"}),
                 ("vscode", {"cwd": messages.ROOT, "originator": "codex-tui", "source": "vscode", "id": "b"})]
         self.assertEqual(sorted(self.collect(rows)), ["message from cli", "message from vscode"])
+
+    def test_a_compressed_rollout_is_read(self):
+        """Codex compresses its older rollouts (`rollout-*.jsonl.zst`); their messages count as the plain ones do."""
+        if shutil.which("zstd") is None:
+            self.skipTest("no zstd on this machine")
+        root = Path(tempfile.mkdtemp())
+        glob_root = root / ".codex" / "sessions"
+        glob_root.mkdir(parents=True)
+        meta = {"cwd": messages.ROOT, "originator": "codex-tui", "source": "cli", "id": "z"}
+        user = {"type": "response_item", "timestamp": SENT,
+                "payload": {"type": "message", "role": "user", "content": [{"type": "input_text", "text": "message from zst"}]}}
+        compact = {"separators": (",", ":")}
+        plain = glob_root / "rollout-zst.jsonl"
+        plain.write_text(json.dumps({"payload": meta}, **compact) + "\n" + json.dumps(user, **compact) + "\n")
+        subprocess.run(["zstd", "-q", "--rm", str(plain)], check=True)
+        with mock.patch("os.path.expanduser", side_effect=lambda p: p.replace("~", str(root))):
+            self.assertEqual([text for _, _, _, text in messages.codex_messages(None)], ["message from zst"])
 
     def test_worker_dict_source_is_not_a_human_thread(self):
         rows = [("worker", {"cwd": messages.ROOT, "originator": "codex-tui",
