@@ -1,0 +1,119 @@
+== control
+places by kind and width [2, 3, 4, 5, 6, 7] : her own face's mean share of the written symbol; (joined top is the written symbol) of places
+  near   0.398 (90/195)  0.403 (136/287)  0.388 (181/378)  0.422 (234/473)  0.420 (284/567)  0.423 (327/651)
+  far    0.428 (49/119)  0.408 (91/222)  0.386 (141/344)  0.394 (201/476)  0.376 (244/632)  0.383 (328/800)
+  table  0.942 (55/59)  0.919 (78/84)  0.888 (94/106)  0.917 (127/137)  0.890 (144/162)  0.819 (143/174)
+  carry  0.101 (0/8)  0.120 (1/16)  0.139 (4/24)  0.181 (6/32)  0.151 (7/40)  0.127 (4/48)
+  form   0.767 (149/184)  0.784 (210/256)  0.801 (278/328)  0.802 (340/400)  0.814 (405/472)  0.830 (472/544)
+records' answers whole, teacher-forced (every digit and the line feed the joined top), by width
+  product  first  8/8  8/8  8/8  8/8  8/8  7/8
+  product  later  6/8  13/16  15/24  24/32  28/40  27/48
+  sum      first  8/8  8/8  8/8  8/8  8/8  8/8
+  sum      later  7/8  14/16  21/24  31/32  34/40  41/48
+the winding written after the turn and before it: her own face's mean share; top of places
+  a product record's leading digit   first  0.964  30 of 31
+  a product record's leading digit   later  0.691  73 of 108
+  a state's carry at its end         first  0.031  1 of 48
+  a state's carry at its end         later  0.143  22 of 168
+== 1
+places by kind and width [2, 3, 4, 5, 6, 7] : her own face's mean share of the written symbol; (joined top is the written symbol) of places
+  near   0.564 (129/195)  0.587 (209/287)  0.581 (267/378)  0.606 (332/473)  0.606 (409/567)  0.623 (481/651)
+  far    0.626 (94/119)  0.601 (169/222)  0.557 (237/344)  0.565 (328/476)  0.511 (388/632)  0.514 (487/800)
+  table  0.922 (59/59)  0.902 (82/84)  0.897 (104/106)  0.896 (131/137)  0.839 (142/162)  0.822 (157/174)
+  carry  0.270 (2/8)  0.325 (6/16)  0.374 (10/24)  0.332 (13/32)  0.324 (20/40)  0.328 (16/48)
+  form   0.884 (177/184)  0.913 (248/256)  0.922 (319/328)  0.938 (393/400)  0.938 (461/472)  0.953 (533/544)
+records' answers whole, teacher-forced (every digit and the line feed the joined top), by width
+  product  first  8/8  8/8  8/8  8/8  7/8  8/8
+  product  later  8/8  14/16  22/24  27/32  26/40  35/48
+  sum      first  8/8  8/8  8/8  8/8  8/8  8/8
+  sum      later  8/8  16/16  24/24  32/32  37/40  45/48
+the winding written after the turn and before it: her own face's mean share; top of places
+  a product record's leading digit   first  0.889  30 of 31
+  a product record's leading digit   later  0.746  93 of 108
+  a state's carry at its end         first  0.305  25 of 48
+  a state's carry at its end         later  0.331  67 of 168
+== 2
+places by kind and width [2, 3, 4, 5, 6, 7] : her own face's mean share of the written symbol; (joined top is the written symbol) of places
+  near   0.745 (162/195)  0.769 (251/287)  0.765 (322/378)  0.776 (407/473)  0.766 (483/567)  0.779 (559/651)
+  far    0.768 (99/119)  0.726 (176/222)  0.674 (255/344)  0.677 (352/476)  0.607 (420/632)  0.596 (524/800)
+  table  0.989 (59/59)  0.984 (84/84)  0.982 (105/106)  0.986 (137/137)  0.981 (162/162)  0.977 (172/174)
+  carry  0.376 (3/8)  0.361 (6/16)  0.367 (9/24)  0.378 (14/32)  0.351 (18/40)  0.357 (20/48)
+  form   0.954 (184/184)  0.969 (256/256)  0.968 (328/328)  0.976 (399/400)  0.974 (472/472)  0.977 (544/544)
+records' answers whole, teacher-forced (every digit and the line feed the joined top), by width
+  product  first  8/8  8/8  8/8  8/8  8/8  7/8
+  product  later  8/8  16/16  23/24  32/32  40/40  47/48
+  sum      first  8/8  8/8  8/8  8/8  8/8  8/8
+  sum      later  8/8  16/16  24/24  32/32  40/40  48/48
+the winding written after the turn and before it: her own face's mean share; top of places
+  a product record's leading digit   first  0.963  30 of 31
+  a product record's leading digit   later  0.970  107 of 108
+  a state's carry at its end         first  0.803  48 of 48
+  a state's carry at its end         later  0.362  70 of 168
+== 3
+places by kind and width [2, 3, 4, 5, 6, 7] : her own face's mean share of the written symbol; (joined top is the written symbol) of places
+  near   0.792 (166/195)  0.823 (255/287)  0.822 (339/378)  0.828 (426/473)  0.822 (510/567)  0.833 (589/651)
+  far    0.801 (101/119)  0.755 (181/222)  0.694 (261/344)  0.715 (373/476)  0.641 (447/632)  0.620 (550/800)
+  table  0.989 (59/59)  0.986 (84/84)  0.989 (106/106)  0.989 (137/137)  0.986 (162/162)  0.989 (174/174)
+  carry  0.538 (6/8)  0.439 (8/16)  0.437 (11/24)  0.485 (20/32)  0.418 (20/40)  0.436 (27/48)
+  form   0.969 (184/184)  0.980 (256/256)  0.980 (328/328)  0.985 (400/400)  0.982 (472/472)  0.983 (544/544)
+records' answers whole, teacher-forced (every digit and the line feed the joined top), by width
+  product  first  8/8  8/8  8/8  8/8  8/8  8/8
+  product  later  8/8  16/16  24/24  32/32  40/40  48/48
+  sum      first  8/8  8/8  8/8  8/8  8/8  8/8
+  sum      later  8/8  16/16  24/24  32/32  40/40  48/48
+the winding written after the turn and before it: her own face's mean share; top of places
+  a product record's leading digit   first  0.986  31 of 31
+  a product record's leading digit   later  0.984  108 of 108
+  a state's carry at its end         first  0.911  48 of 48
+  a state's carry at its end         later  0.446  92 of 168
+== 4
+places by kind and width [2, 3, 4, 5, 6, 7] : her own face's mean share of the written symbol; (joined top is the written symbol) of places
+  near   0.825 (173/195)  0.845 (262/287)  0.854 (342/378)  0.852 (424/473)  0.846 (511/567)  0.856 (593/651)
+  far    0.827 (103/119)  0.787 (187/222)  0.717 (270/344)  0.749 (387/476)  0.668 (457/632)  0.641 (560/800)
+  table  0.993 (59/59)  0.980 (83/84)  0.994 (106/106)  0.990 (137/137)  0.986 (162/162)  0.988 (174/174)
+  carry  0.725 (8/8)  0.598 (14/16)  0.528 (14/24)  0.572 (22/32)  0.521 (25/40)  0.541 (33/48)
+  form   0.981 (184/184)  0.987 (256/256)  0.987 (328/328)  0.990 (400/400)  0.988 (472/472)  0.987 (544/544)
+records' answers whole, teacher-forced (every digit and the line feed the joined top), by width
+  product  first  8/8  8/8  8/8  8/8  8/8  8/8
+  product  later  8/8  15/16  24/24  32/32  40/40  48/48
+  sum      first  8/8  8/8  8/8  8/8  8/8  8/8
+  sum      later  8/8  16/16  24/24  32/32  40/40  48/48
+the winding written after the turn and before it: her own face's mean share; top of places
+  a product record's leading digit   first  0.956  31 of 31
+  a product record's leading digit   later  0.981  107 of 108
+  a state's carry at its end         first  0.961  48 of 48
+  a state's carry at its end         later  0.555  116 of 168
+== 5
+places by kind and width [2, 3, 4, 5, 6, 7] : her own face's mean share of the written symbol; (joined top is the written symbol) of places
+  near   0.840 (176/195)  0.863 (266/287)  0.866 (349/378)  0.865 (438/473)  0.860 (527/567)  0.874 (607/651)
+  far    0.828 (102/119)  0.786 (186/222)  0.727 (272/344)  0.769 (391/476)  0.690 (469/632)  0.662 (566/800)
+  table  0.992 (59/59)  0.995 (84/84)  0.993 (106/106)  0.992 (137/137)  0.978 (160/162)  0.984 (172/174)
+  carry  0.794 (8/8)  0.665 (13/16)  0.607 (16/24)  0.651 (25/32)  0.606 (32/40)  0.586 (36/48)
+  form   0.986 (184/184)  0.987 (256/256)  0.990 (328/328)  0.992 (400/400)  0.991 (472/472)  0.989 (544/544)
+records' answers whole, teacher-forced (every digit and the line feed the joined top), by width
+  product  first  8/8  8/8  8/8  8/8  8/8  6/8
+  product  later  8/8  16/16  24/24  32/32  39/40  48/48
+  sum      first  8/8  8/8  8/8  8/8  8/8  8/8
+  sum      later  8/8  16/16  24/24  32/32  39/40  48/48
+the winding written after the turn and before it: her own face's mean share; top of places
+  a product record's leading digit   first  0.945  29 of 31
+  a product record's leading digit   later  0.989  108 of 108
+  a state's carry at its end         first  0.963  48 of 48
+  a state's carry at its end         later  0.623  130 of 168
+== 6
+places by kind and width [2, 3, 4, 5, 6, 7] : her own face's mean share of the written symbol; (joined top is the written symbol) of places
+  near   0.865 (179/195)  0.884 (270/287)  0.888 (357/378)  0.885 (444/473)  0.884 (531/567)  0.893 (607/651)
+  far    0.843 (106/119)  0.804 (188/222)  0.739 (275/344)  0.785 (396/476)  0.702 (469/632)  0.670 (569/800)
+  table  0.994 (59/59)  0.994 (84/84)  0.993 (106/106)  0.992 (137/137)  0.982 (161/162)  0.984 (174/174)
+  carry  0.882 (8/8)  0.726 (14/16)  0.716 (20/24)  0.736 (26/32)  0.649 (31/40)  0.668 (39/48)
+  form   0.989 (184/184)  0.991 (256/256)  0.993 (328/328)  0.995 (400/400)  0.993 (472/472)  0.989 (544/544)
+records' answers whole, teacher-forced (every digit and the line feed the joined top), by width
+  product  first  8/8  8/8  8/8  8/8  8/8  8/8
+  product  later  8/8  16/16  24/24  32/32  39/40  48/48
+  sum      first  8/8  8/8  8/8  8/8  8/8  8/8
+  sum      later  8/8  16/16  24/24  32/32  40/40  48/48
+the winding written after the turn and before it: her own face's mean share; top of places
+  a product record's leading digit   first  0.978  31 of 31
+  a product record's leading digit   later  0.989  108 of 108
+  a state's carry at its end         first  0.969  48 of 48
+  a state's carry at its end         later  0.699  138 of 168

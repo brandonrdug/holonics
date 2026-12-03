@@ -2,7 +2,9 @@
 
 December 2, 2026, 18:55 UTC; §2's last two readings, §3, the strands' surface of §6, §9.1, §9.2 and the guess U2 were written at 19:25 UTC
 after the tree's records of November 19 to December 1 on the carry circle, the latch, the tick and the dwell were read at their
-owners; §11 was written at 20:30 UTC (§11.7 at 20:40 UTC, §11.8 at 20:52 UTC and, after four more reads, at 21:07 and 21:13 UTC) after the lead's read of the first arm and Brandon's lens of 20:15 UTC on what a copy is.
+owners; §11 was written at 20:30 UTC (§11.7 at 20:40 UTC, §11.8 at 20:52 UTC and, after four more reads, at 21:07 and 21:13 UTC) after the lead's read of the first arm and Brandon's lens of 20:15 UTC on what a copy is. §11.9 was written at 21:30 UTC, §11.10 and §11.11 at 22:48 UTC
+after the worked arm's read, and §13 at 22:48 UTC on Brandon's lens of 22:14 UTC.
+§11.12 was written at 23:12 UTC on the edge arm's first three reads, and §11.13 and §11.14 at 23:49 UTC after the switch's read on the lead's rows and Brandon's lens of 23:00 UTC.
 This is the formal thread's derivation of Brandon's lens of 18:12 UTC that day. It follows
 [the record of November 29 on the carry as a held bit](2026-11-29_AGREEMENT_IS_THE_CARRY_ONE_RESET_ON_A_HELD_BIT_HER_LEADING_PLACE_IS_A_SMEARED_PHASE_AND_A_STEPS_BUDGET_IS_ITS_CHAINS.md),
 [the record of November 8 on a number as a class](2026-11-08_A_NUMBER_IS_A_CLASS_ON_A_GRAPH_OF_PLACES_AND_EVERY_METHOD_IS_A_BRACKETING_A_CHART_OR_AN_END.md)
@@ -663,11 +665,505 @@ the frame-bound half first. The order of the worked chain's own state (§11.4), 
 carry at its end, writes the turn first; which order her leading place takes sooner is read on U3's carries (the far carry of a state against
 the leading digit of a record).
 
+### 11.9 A chain she writes is answered line by line: a state is the chain's blanket, and the world steps from her own line
+
+The lens of 20:15 UTC named a Markov chain and its blanket beside the move. On the objects they are the unfolding's own
+state. `step` is a function of the state alone (§4), so a state line is a section every dependence of the chain crosses:
+what stands below it is fixed by it and by nothing above it, the question included. The worked chain has the same section
+at a finer grain: under a state, the product record is fixed by the state, the sum record by the state and the product
+record as written, the next state by the state and the sum record as written. So the world has an answer in kind to any
+line of a chain, whoever wrote the lines above it: **its step from the last state and the lines under it, read as they are
+written**. A slipped carry is stepped from and never set back.
+
+Why it is stepped from. Take any quantity a step keeps (here the class a line names, `cls_step`) and any lines she writes.
+The quantity's whole change from the question to her last line is the sum, over her lines, of each line's own difference
+from the world's step of the line above it (`answered_chain_splits`): no line's difference is counted at another line, and
+a chain whose every line is the step of the line above names the question's value at its end (`answered_chain_whole`).
+Held instead against the chain the question fixes, one differing line stands as the same difference at every line below
+it, though each of those lines follows from hers (`reference_counts_a_slip_at_every_line`). A comparison with the
+reference chain, read on lines she wrote herself, therefore tells her that every line below a slip differs, and a deposit
+from it pulls lines that followed lawfully from what stood above them. That is the reader of November 23 taught to
+discount its own act (`receipt.unanswered-act-is-discounted`), one line at a time: the chain's later lines are answered
+by a world that is not answering them. The world's step answers each line for what that line did.
+
+What a lap of this kind is, on the parts the engine has (`receipt.world-answers-own-act`, the terrain's act of November
+23 and her writer's draft of November 24). She writes from the bare question. A record that ends at its `= ` is answered
+on its own line by the world's answer to her own expression, and that answer is compared, as an act's reaction is now. A
+state or a record's expression that she writes stands in the known stream as she wrote it and is compared with the
+world's step from her lines above, from the line's start. Where the world reads her line as a line of the chain the next
+line is stepped from hers; where it reads none, the world's line ends the act. Nothing of this is a routine of hers: the
+step is terrain at the exterior, as the world's answer is (`athena::world::worked_next`, with `tools/unfold_world.py`
+`worked_next` its reference; the pieces from a bare question, joined, are the worked text, and the step reads nothing
+above the last state, both held by the crate's test and the tool's controls). The act that draws it is the lead's build.
+
+What it could repeat. A final answer set against her own slipped chain (the discounting above), which the step avoids by
+comparing the last line with her own last state's number. An act she cannot yet write: on November 24 the world could
+read 0.7% of the drafts a two-stream release drew, so the premise is read first on the chains she writes freely (§11.10),
+and the lap enters where the world reads her lines.
+
+### 11.10 The worked arm, read: every part of a chain is hers but the first place of a move
+
+The lead ran the worked arm (U3): products written as worked chains, six steps of 100 sections from the first arm's
+control, about 106 s a step, with panels and a place read after each step. The receipts are `u3_steps`, `u3_places`,
+`u3_fields`, `u3_bits` and `answered_chain`, and the guesses' scores stand in `GUESSES.md`.
+
+**What she writes.** With the chain given and one record's answer asked, her later-step products go from 97 of 168 on the
+control to 100, 161, 164 and 165 at sections 100, 200, 300 and 600: the chain's frame, which bent her product's leading
+digit in §11.8, is laid inside 200 sections. Her own world's deep panel pays 0.06 for it (822 of 840 on the control, 556
+at section 100, 774 at section 600). From the bare question she writes no chain whole at any width. Read line by line
+against the world's step from her own lines (§11.9) at section 600: where she writes a record, its answer is the world's
+answer to her own expression in 165 of 166, and its expression is the world's step in 98 of 166; her state lines follow
+from her own lines in 19 of 111. So her meeting is whole on whatever she herself wrote, and the chain is bound by its
+moves.
+
+**By field** (her own face's share of the written symbol, the reference chain given, 48 chains; the control, then
+sections 200, 400 and 600; `u3_fields.out`):
+
+| a place of the chain | control | 200 | 400 | 600 |
+|---|---|---|---|---|
+| a record's answer (six rows of the table) | 0.74 to 0.97 | 0.97 to 0.99 | 0.98 to 1.00 | 0.98 to 0.99 |
+| a state's multiplier; a product's second operand | 0.15; 0.17 | 0.91; 0.92 | 0.95; 0.97 | 0.96; 0.98 |
+| a sum's operands | 0.12; 0.10 | 0.66; 0.71 | 0.90; 0.92 | 0.95; 0.96 |
+| the first state's strand: second place; later places | 0.18; 0.20 | 0.94; 0.88 | 0.97; 0.94 | 0.98; 0.97 |
+| a later state's strand after its settled digits: first place; later | 0.00; 0.20 | 0.54; 0.41 | 0.73; 0.56 | 0.81; 0.66 |
+| a state's newest settled digit; its carry | 0.11; 0.14 | 0.39; 0.36 | 0.55; 0.56 | 0.67; 0.70 |
+| **the first state's strand, first place** | 0.10 | 0.28 | 0.48 | **0.54** |
+| the head's digit (a product's first operand) | 0.10 | 0.12 | 0.17 | 0.32 |
+| **a far run's first place** (the older settled digits; a strand with no settled digit before it) | 0.06; 0.00 | 0.09; 0.08 | 0.11; 0.11 | **0.12; 0.12** |
+| the older settled digits, later places | 0.08 | 0.13 | 0.17 | 0.22 |
+| the answer line: leading digits; settled digits | 0.11; 0.06 | 0.26; 0.18 | 0.33; 0.24 | 0.40; 0.27 |
+
+A symbol inside a run that already stands is hers at 0.66 to 0.98. The first place of a run is hers at 0.12 where the
+run's source stands lines above and at 0.54 where it stands on the line above, and the control continued a seventh step
+leaves the far run's first place at 0.13.
+
+**In nats, by part** (`u3_bits.out`; her own face's code; the joined write's stands 0.12 nats a place above it on the
+control and 0.01 to 0.02 above it after). A step of the chain, about 38 places, cost her 84.3 nats on the control and 17.2, 13.1 and 11.6 at sections 200,
+400 and 600; a place 2.22 and then 0.45, 0.35 and 0.31. Of the 11.6 nats a step at section 600:
+
+| part of a step | places | nats a place | nats a step |
+|---|---|---|---|
+| the form and the line feed | 4,752 | 0.11 | 2.40 |
+| a single digit carried (the newest settled digit, the carry, the head's digit, a sum's operands) | 1,123 | 0.46 | 2.38 |
+| the first place of a carried run | 216 | 2.06 | 2.06 |
+| the answer line | 248 | 1.79 | 2.05 |
+| the second place of a carried run | 208 | 1.52 | 1.47 |
+| inside a carried run | 952 | 0.28 | 1.22 |
+| the meeting (a record's answer) | 719 | 0.013 | 0.04 |
+
+The meeting, the part a table would be memorized for, costs 0.04 of 11.6 nats. Moves cost 9.2. A far run's first place
+costs 2.43 nats, and ln 10 = 2.30 is the cost of knowing nothing of a decimal digit; a place inside a run costs 0.28. The
+first two places of a run cost as much as thirteen places inside it. **The news of a move stands on its boundary.** That is
+Stokes' law read on a strand: inside a run each symbol is fixed by the one before it at the run's lag, so the run's
+interior carries no flux past its first place, and what crosses her section is which run begins. This is the measurement
+by part the lens of 22:14 UTC asked to be kept: a step's nats beside a place's (the step is the chain's own unit, rule 8),
+each part named with the share of the step it pays.
+
+**The cause, read in the reader's source** (the lead's, 22:20 UTC; it corrects the cause this thread first gave). Inside an
+act whose question has an edge, the reader keeps only lags that read the question's operand, and that source is spent
+once her act has written as many places as the operand holds. A worked chain is one act, so the source is spent inside
+the first state: below it no lag over her own lines was offered at any step of the arm. Every move below the first state
+was her face's own, laid by deposition in 600 sections. Her face lays a run's interior, where the lag repeats at every
+place, and does not lay its first place, where nothing before it says which line and which place the run begins on.
+
+### 11.11 A move begins at a boundary, so the reader is offered the edges of the last units
+
+A move is located by coincidence: a lag is offered once the places before it agree. At a run's first place nothing has
+agreed yet, so by its construction the reader has no candidate there, and §11.10 measures that place as the one her face
+does not lay. What can stand there is a prior over where runs begin, and a chain says where: a run begins at an edge of a
+unit, the first or the last place of one of the last few lines, as a raster's row begins at a row mark. §11.7 read this
+on the reference (`reader_units.out`: the first place of the unit above reads the first state's first place, the far
+run's first place and the answer's settled digits at 1.00; the last place of the unit above is the newest settled digit,
+and of the unit before it the sum's carry).
+
+The law as ordered (E1, 22:11 UTC, with the lead's seven points answered at 22:15): kinds Begin(u) and End(u), u = 1 to 4,
+the first and the last place of the u-th complete unit behind her place, a unit being what the chart's opening class
+marks; offered at every place of an act whatever has agreed; the run that begins at such an edge stands as a ninth kind
+of its own, since from its second place the fixed place and the run disagree; all nine outside the operand filter and
+the spent source, everything else as it stood; each kind's weight is hers, its slopes reading her read at the place,
+since which edge a place takes changes inside one act; founded by the kind ruler's fit on the worked world's training
+rows from the worked arm's last state, then read once before any training. The head's digit is not covered: its source
+stands mid-line, at no edge. Units are counted, never places: the same nine kinds are a raster's rows and a rhythm's
+bars, and their arm outside an act follows this one. The control is the worked arm continued twelve steps. Guesses E1r
+of `GUESSES.md` were fixed at 22:11 UTC.
+
+What it could repeat. A reach widened by number (the reach of thirty places tried on images): the edges hold no reach in
+places, and four units is the count the reference ruler read, to be moved by a read and never doubled. A part per
+symptom: the nine kinds are one mechanism, a prior over a move's boundary, and the chain, the raster and the bar are its
+charts. An authored routine: an edge is offered, and whether and where she takes it is a weight her own fit and deposits
+set.
+
+### 11.12 The edge reader, read at its founding and after 100 and 200 sections: the reader has a move's first place, and the switch that joins it to her face is one number an act
+
+The lead built the nine kinds (E1) and founded them by the kind ruler's fit alone; the arm then trains 100 sections a step
+beside the control (the worked arm continued). The reads are the lead's `read-place-shares` rows on the 48 held chains,
+read by `e1_fields.py` and `u3_bits.py` (receipts), and her free chains by `answered_chain.py`. A row holds the joined
+write's share of the written symbol, her own face's, the switch at the place, and the reader's own share.
+
+Her writes first. From the bare question no chain is whole at any of the three reads. Her state lines that follow from
+her own lines above are 21 of 118 at the founding, 21 of 113 after 100 sections and 31 of 114 after 200 (19 of 111 on the
+worked arm's last step); her records' answers are the world's answer to her own expression in 168 of 176, 158 of 162 and
+162 of 165. What differs first in a chain is a state line's strand in 17 of 47 chains after 100 sections.
+
+By field, the far run's first place (the older settled digits' first digit), the place §11.10 found her face does not
+lay:
+
+| | founding | +100 | +200 | control at 1,000 sections |
+|---|---|---|---|---|
+| the reader's own share of the written symbol | 0.83 | 0.89 | 0.91 | none offered |
+| her own face, bits a place | 3.72 | 3.51 | 3.39 | 3.36 |
+| the joined write, bits a place | 2.41 | 1.69 | 1.07 | 3.35 |
+| the joined write's top is the written symbol | 57 of 120 | 82 of 120 | 94 of 120 | 20 of 120 |
+| the switch under a half | 116 of 120 | 106 of 120 | 88 of 120 | |
+| the series fully open, where the row's switch is large enough to solve | 0.17 | 0.11 | 0.08 | |
+
+Nats a step over the chains (216 steps), the joined write: 10.78, 9.68 and 9.38, against the control's 10.70 at 1,000
+sections (her face alone there 10.32). By part after 200 sections, nats a step, the joined write: form 3.60 (her face alone
+2.72, so the reader costs 0.88 there), single digits moved 2.17, the answer line 1.27, inside a moved run 0.89, a moved
+run's first place 0.67 (her face alone 2.04; the reader's share 0.945), its second place 0.62, a record's answer 0.17 (her
+face alone 0.06). At the strand's far first place after 200 sections the reader's share is 0.981, the joined write's 0.507,
+and the joined write's top is the written symbol at 41 of 48. The head's digit, which stands at no edge, is not covered, as
+§11.11 said: the reader's share there is 0.03 to 0.04.
+
+What the rows say. The reader locates a move's first place nearly whole, and her own face does not learn it while the
+reader carries it (3.7 to 3.4 bits). The joined write gets a part of what the reader offers because the switch between
+them stands shut where the move begins: under a half at 88 of 120 far first places after 200 sections, and at all 48 of
+the strand's far first places at every read. The same switch stands over 0.95 at 103, 248 and 653 of the 4,056 form
+places, where the reader's face is sharp on another symbol and the joined write costs 0.213, 0.234 and 0.277 bits a place
+against her own 0.193, 0.185 and 0.209. Taking at each place the better of her face and the joined write gives 9.87, 7.68
+and 6.55 nats a step: 2.8 nats a step after 200 sections are lost where the switch is open and should be shut, before
+anything is counted for the places where it is shut and should be open.
+
+The cause is in the switch's law (`crates/engine/src/field/fovea.rs`, the running switch; atlas
+`receiver.meet-weighed-by-the-code-each-pays`): whether the reader applies is taken as fixed over an act, so its key reads
+the question's mean read and every written place of the act charges one running sum. That is the law of an act that is
+one move. A worked chain's act holds many segments, and the reader applies in some (a state line's moved runs) and not in
+others (form, a record's answer). One number an act cannot be shut where she meets and open where a move begins, and
+training raises both together.
+
+The law (S1). The switch is a segment's: it opens at the segment's edge from a key read at the edge, and runs by Bayes
+inside the segment. On the engine that is the key taking slopes over her own read at the place, the form the kinds'
+weights already have, since her read at a line's first place holds which kind of line begins (her form costs 0.2 bits a
+place). The step is §13.2's at one grade lower: the act's switch is the same law at the grade of the act, and it is kept.
+What this could repeat: the level's carry clocked at unit ends, whose read of November 29 found a hazard on a fixed clock
+at 1.70 bits against a gate read from content at 3.24 (atlas `tower.carry-clocked-by-unit-ends`); so the edge is read from
+her own state and never clocked by place. The fixed-share bound (`switching.hazard-ladder-bound`, in Lean) is the price of
+a switch that may change inside an act. Guesses S1 were fixed at 23:12 UTC before any row of the ruler's input existed;
+the read is the lead's `read-switch-parts` at the arm's step-2 mean, fitted on the training rows and read on the held
+panel by field, and the build, if (b) holds, is the one change of the key's slopes, founded at zero so the arm
+reproduces.
+
+
+### 11.13 The switch read at each place: a step of a held chain falls from 9.5 nats to 5.9 with nothing else changed, and the sum an act runs is no part of it
+
+The read is a host ruler's (`s1_switch.py`, receipts), on the lead's `read-switch-parts` rows at the edge arm's step-2
+mean: the worked world's 279 training rows (6,299 places) to fit on, the 48 held chains (8,218 places, 216 steps) to read
+on. It runs the engine's own series (`tools/switch_ruler.py`), so the built law is one of its rows and must reproduce.
+Guesses S1 were fixed before the rows existed and are scored in the receipts.
+
+| law for the switch | bits a place | nats a step | mean switch |
+|---|---|---|---|
+| her face alone | 0.424 | 11.17 | 0 |
+| the series open at every place | 0.381 | 10.06 | 1 |
+| the better of those two at each place | 0.151 | 3.98 | 0.469 |
+| (a) as built: the key over the question's read and the sum the act runs | 0.361 | 9.53 | 0.287 |
+| (b) the key with slopes over her own read at the place, no sum | 0.224 | 5.92 | 0.248 |
+| (c) the same key with the act's sum | 0.296 | 7.80 | 0.324 |
+| (d) with the sum restarted at each line | 0.281 | 7.41 | 0.238 |
+| (e) with the sum restarted at each field | 0.238 | 6.28 | 0.239 |
+| (f) the act's sum heard through a gain fitted from her read | 0.238 | 6.29 | 0.218 |
+
+Three guesses hold and one misses. (a) holds: 0.361 against the engine's 0.356, so the ruler's series is the engine's.
+(b) holds on all four of its clauses, and (c) holds: the act's sum makes the key at the place worse by 0.072 bits a
+place, so no act-long regime stands in a chain. (d) misses: the guess put a sum restarted at each line at or under (b),
+and it reads 0.057 over it. The miss names its own term. A line holds several fields, and the sum a moved run charges
+stays open through the form that follows the run (form at 0.306 bits a place under (d) against 0.187 under (b)); a
+segment is finer than a line. Restarted at each field, or heard through a gain the fit could close, the sum still costs
+0.014. It buys two fields (a strand's first place after settled digits, 0.014 bits under (d) against 0.231; a strand's
+later places, 0.508 against 0.593) and pays for them at the form after them. The planted law (one coordinate of her
+read set to say where the open series codes the written symbol under her face): (b) reads 0.177 against the ceiling's
+0.151, so the ruler takes a key that stands in her read, and (b)'s 0.073 over the ceiling is what a line over her read
+at the place does not hold.
+
+By field, bits a place, as built and under (b), with who pays. The far run's first place: 1.072 and 0.162 (the switch
+there 0.31 and 0.93; her own face alone 2.55, so the reader pays). The strand's far first place: 1.199 and 0.012. The
+answer line's settled digits: 1.585 and 0.702. Form: 0.288 and 0.187 (her own face alone 0.203, so she pays, and the
+reader no longer costs there). The records' answers: 0.072 and 0.032 over their 719 places (hers). By line, with the
+reference above each line and the joined face's top as a ruler: state lines whole 96 and 107 of 216 (123 under the
+better of the two at each place), product records 130 and 146 (158), sum records 199 and 211 (213), answer lines 8 and
+12 of 48 (16), chains 2 and 2 of 48 (2).
+
+The acts of one move keep their level. With the fit on the alternate half of the training rows and the other half read,
+bits a row as built and under (b): a move 0.08 and 0.06, a reversal 0.30 and 0.17, a close 0.93 and 1.24, a difference
+0.23 and 0.53, a sum 0.51 and 0.56, a worked product 12.53 and 7.84. A close and a difference, where her face alone is
+the best law, give back three tenths of a bit a row.
+
+The build is the lead's, the same evening: the fovea's word `placed`, after `switched`. Inside an act the switch's
+log-odds is `rel(⟨a′, q̄⟩, 24) + rel(⟨a, r̂_i⟩, 24) + b + rel(g · Σe, 20)`, the slopes `a` over her read at the place, the
+gain `g` of the running sum a state; `a = 0` and `g = 1` reproduce the line. The arm starts from the edge arm's step-6
+state with `g = 0` and the key founded from the ruler's fit at that state, beside the line continued as built. At that
+state the ruler reads the built law at 8.61 nats a step, the key at the place at 5.38 and the better of the two at
+3.56; the fit written in the engine's grains and read back through its integers gives 5.38. The fit scales each of the
+two reads by one number (`--common`), so that a coordinate which barely moves on the fit rows takes no large slope; a
+fit scaled a coordinate at a time reads the same 5.39 and puts a slope ten times larger on one such coordinate. The
+lead's founding read on the engine's host, before any training: the held chains 0.325 bits a place as built and 0.204
+with the fit; the code panel 102.4 bits over its 256 rows as built and 126.7 with the fit, the rise in two kinds of
+act the fit never saw (a slice 0.165 to 0.610 bits a row, a sort 0.771 to 1.097). The fit saw the worked world's six
+kinds of act alone, so the arm founds at half the fit (the code panel 121.8, the held chains 0.202) and the switch's
+own descent takes it from there, the code panel read at the founding and after 300 and 600 sections. Guess S1e holds
+what the arm is scored on.
+
+What the key at the place leaves, at the arm's first state (`--form`: a form place named by the field it follows), of
+1,675 bits over the held chains:
+
+| where | places | her face alone | the series open | (b) | bits under (b) |
+|---|---|---|---|---|---|
+| the space after a state's strand | 160 | 1.90 and 2.86 | 7.28 and 10.89 | 3.48 and 5.26 | 628 |
+| a product record's first operand (the strand's digit under the head) | 216 | 1.32 | 1.70 | 1.21 | 262 |
+| a state's carry | 168 | 0.88 | 1.36 | 0.89 | 149 |
+| a strand's later places | 280 | 1.36 | 0.35 | 0.44 | 122 |
+| the answer line's leading digits | 84 | 1.62 | 1.62 | 1.43 | 120 |
+
+The first two rows are over half of what is left, and neither is the switch's: at the space after a strand the reader
+offers the old strand's last digit with conviction and her own face does not know the strand has ended, and at the
+record's first place neither side offers the digit. Both are one fact about the page, and §11.14 states it.
+
+The valve's shape, read after the lens of 23:00 UTC (`s1_switch.py --parted`, `s1_switch6_parted.out`; no guess stood
+before it). Under the key at the place the switch stands between 0.1 and 0.9 at 0.333 of the held chains' 8,218 places
+(0.231 as built) and over 0.9 at 0.080 (0.381 as built); the law that takes the better of the two at each place is
+open at 0.473 of them. So the key at the place is a soft valve: a line over her read at the place does not part the
+places into shut and open, it leans, and the 1.8 nats a step between it and the better of the two (5.38 against 3.56)
+is what a sharper valve would take.
+
+### 11.14 A figure and its ground: a move slips one place at a figure's end, and a figure's edges are addresses
+
+The lens (Brandon, the same evening, in the agent's words). A whole number named from an origin is the coarsest way to
+say where a thing is. A thing is cheaper to name by where it stands against landmarks, as a count of bounded steps from
+a boundary, and that is how a navigator holds a place: an actor moves by steps of its own size through a medium whose
+currents carry part of the way, so the straight measure between two points is not the path's cost.
+
+What the page shows. Set a state line under the state before it, `1 37 * 9 + 8` and then `11 3 * 9 + 7`. The new line
+is the old one with three changes of alignment. One digit is put in at the head (the sum's last digit, which the edge
+kinds of §11.11 already read at the end of the line above). The settled digits, the space and the strand follow as one
+run from the old line, one place further back than the lines' own distance. Where that run reaches the old strand's
+last digit it leaves that digit out, and from there the sign, the multiplier and the next sign stand in the old
+line's own columns. The digit left out is the head's digit. This is `X = b X′ + x` written on the page: the quotient
+is the run up to the figure's last place but one, and the remainder is the one place the run slips past. The record's
+title says a step is one division with remainder; on the page that division is a slip of one place at a field's end.
+
+What the tree holds. The slip is the pair contact's own motion (atlas `pair.slip-map`), and the helical code reads a
+defect as the contacts it slips (`helical.inner-code-slips`, proved for substitutions of equal length). The reader's
+evidence is kept a lag at a time and cleared by a disagreement
+(`receiver.fovea-moved-by-coincidence-released-by-news`), and nothing passes from a lag to its neighbour. So a run
+that must leave one place out dies at that place, and the run that holds the written symbol there (the lag less one) has
+agreed at no place before it. That is the 628 bits: the reader holds the old digit at 7 to 11 bits against the space.
+
+The law. A unit one grade under the line is a figure: a run of places between two places of the ground. The ground is
+the chart's second mark beside its opening unit (for a text the word break, for a raster the background), declared in
+the boundary chart as the opening unit is (`agent-inferred`: the edge kinds took the opening unit the same way).
+
+- F1, the slip. Where a standing run's next source place is a figure's last place, the run slipped past it stands as
+  a hypothesis under a kind of its own: it reads the ground after the figure (its lag less one), its evidence is the
+  run's agreement, and its log-weight is read from her read at the place, as the unit kinds' are. Once written it is
+  the run from there on. Its mirror, the figure's last place read again (the lag and one), is the same law's other
+  hand.
+- F2, the edges. The first and the last place of the `k`-th figure from the end of the `u`-th unit behind are kinds.
+  An address is then a word with a digit a grade (the unit behind, the figure in it, the edge of the figure), and its
+  log-weight is the sum of a row a digit over her read at the place, so a grade more adds its own rows and never
+  multiplies the others.
+
+Presence, read before either is ordered (a ruler on 480 drawn chains of radix 3 to 10, the world's law alone;
+`g2_slip.py`, `g1_presence.py`). At the space after a state's strand the standing run holds the written symbol at
+0.000 and 0.004 of the places and the same run slipped past one source place at 1.000 and 0.992, and at every one of
+those the place left out is a figure's last place; the first state's strand, the question's operand moved whole, needs
+no slip (the run holds the space after it at 1.000). A product record's first operand stands at the last place of the
+fifth figure from the end of the line above at 1.000, against 0.140 at the best address of the line grade. The answer
+line's leading digits stand at the first place of the last figure of the line above at 1.000 (0.889). The carry is told
+by the place before the last of the line above at 1.000 and moved from it at 0.602: a space there tells a 0. A product
+record's answer is the table's and no move: its best address holds it at 0.14 to 0.37, chance in radices this small.
+
+The disciplines as charts. Aligning two sequences that differ by places put in and left out is one sum over lags in
+which evidence passes between neighbouring lags (the pair hidden Markov model of sequence alignment: match, insert,
+delete); its theorem is that the alignment's posterior is local, a place's hypotheses reading only their neighbours'
+at the place before, which is what makes F1 one kind and no search. What does not transfer is its table of scores,
+which there is authored: here a slip's weight is located from her own read. A strand of a duplex that slips a place in
+copying is the helical code's defect of unequal length. In a raster a stroke whose edge moves one place from a row to
+the next is the same slip between two rows' runs, so the law that shortens a strand is the law that follows an oblique
+line, and a glide of pitch is a period that changes by a place. Figure and ground is perception's own partition: an
+edge is where a figure meets its ground, and a place is named by the figure it stands in and its count from the
+figure's edge.
+
+What this could repeat. A part added for each symptom (the review of December 2 counted seventeen hand-added parts of
+the reader): what differs is that the slip is the contact's own defect and reads a raster, a strand and a chain by one
+kind, and that the edges of a figure are §11.11's edges one grade down, their weights summed by grade. A routine handed
+in place of learning (the antipattern of September 29): the slip computes no quotient and no remainder; it is one
+hypothesis among the reader's, weighed by her read, and which figures slip is located by deposition. A presence taken
+for a code: 1.000 is the share of places at which the written symbol stands where the hypothesis reads, and what the
+joined write codes there is the arm's to show. Guesses F1 and F2 are fixed in the receipts: the space after a strand
+at 1.0 bit a place or less and the chains at 4.0 nats a step or less for the slip, a product record's first operand at
+0.5 bits or less for the edges.
+
 ## 12. Lean
 
 `HolonicsResearch.Mathematics.Unfolding`, checked with `bash tools/lean_check.sh`: `cls_step`, `carry_lt`, `settled_lt`,
 `operand_lt`, `up_step`, `step_up`, `spent_is_division`, `cls_sumStep`, `step_sq`, `fold_scan`, and for §11.3
-`meeting_is_one_table` and `factored_le_fused`, and for §11.8 `turn_reads_turns`, `winding_reads_lift` and `kept_turn_slip`. Not in Lean, and held by the
+`meeting_is_one_table` and `factored_le_fused`, and for §11.8 `turn_reads_turns`, `winding_reads_lift` and `kept_turn_slip`. For §11.9, `answered_chain_splits`, `answered_chain_whole`,
+`answered_product_chain_splits` and `reference_counts_a_slip_at_every_line`. For §13.5, in `HolonicsResearch.Mathematics.PlaceComplex`:
+`kummer_phase_carry`, `choose_eq_prod_carries`, `pow_carries_le` and `choose_le_pow_primes`. Not in Lean, and held by the
 reference's controls: the difference's borrow, and the surface's statements about columns and edges. §3's latch is
 `HolonicsResearch.HNN.CarryRenewal` (`latch_fixed`, `latch_contracts`), and its cable the same module's `charge_closed` and
 `stick_breaking`; §3 adds no statement to Lean.
+
+
+## 13. One step at every grade: the rules are read from the passage, and a radix is one of them
+
+Written 22:48 UTC on Brandon's lens of 22:14 UTC, a second pass at the unification with the worked arm's read in hand.
+
+### 13.1 The lens
+
+In this thread's words. A product is a grid of crossings: `379 · 19` is `(300 + 70 + 9)(10 + 9)`, six crossings, each
+landing on the place its two parts' places add to. The last place is the easiest, read from the crossing of the two last
+digits alone; every higher place is the same procedure with what was carried into it, and there are bounds on what a
+place can hold. None of this is base ten's: the radix may vary, a factor of the radix moves in and out, and the point is
+a format. A learner taught base ten's records by association holds instances; a learner taught the algebra holds what
+carries over, and the evaluation of code and of logic is the same subject, since both are instruction sets held to
+consistency. Probing one expression of a behaviour after another is no practice that can be kept up. Measurement is not
+to be dropped for that: nats a place stay, read by part, each part in its own unit, as a time is read in a frame.
+Self-similarity is functional and is the mechanism of abstraction. And "one object" is to be used across contexts, with
+conviction.
+
+The lens is right on each count, and §11.10 is its measurement: of the 11.6 nats a step of a chain costs her after 600
+sections, the records' answers, the base-ten instances, cost 0.04. What she lacks is the step.
+
+### 13.2 The law
+
+**An evaluation is one step, repeated at every grade.**
+
+1. *Carry the line down.* The expression not yet evaluated moves from the unit above to the unit being written (a move;
+   §11.11's edges locate its first place).
+2. *Find the part whose rule stands in the passage.* A rule is a line that pairs a left side with a right side. The part
+   and the rule are found by coincidence: her unit's opening meets an earlier unit's opening and agrees along it. This is
+   a key in the guide's sense, an action expression that fits a constitution, and the passage is the lock's terrain.
+3. *Write the rule's right side in the part's place* (the meeting, §11.3).
+4. *Pass the overflow up one level* (the carry; a quotient hands its remainder down by the same step read upward, §4.4).
+
+Radix, alphabet and kind of expression enter only at 2, as the rules that stand in the passage. A numeral's product, an
+algebraic expansion, a truth table's row, a program's statement and a move on a cube's state are each this step with
+another set of rules above the question. The tree held every clause separately: a product is the convolution of the
+digit words followed by the carry, at every radix (`radix.digit-convolution`, with the count of terms meeting at a place
+as the bond's width, `radix.product-decomposition`); the trailing face of a product is a ring map and needs the trailing
+faces alone, and the leading face is bounded by a fibre the carry closes (`radix.leading-fibre`); the carry is the defect
+of the winding's additivity, one turn or none, and a cocycle (`winding.carry-cocycle`); a quotient is the product's chain
+read upward (`radix.quotient-product-chain`); the class names no radix (`radix.unfolding-radix-free`); a regular
+language's agreement is the same held bit set, passed and reset (`lang.agreement-is-the-carry`); and associating operand
+faces with a result face is evaluation once the fibre has closed (`arith.association-is-evaluation`). What was not held
+is the join this section makes: **the rule is read, and so the radix is read.** A machine that reads its rules from the
+passage evaluates in a radix it has never met.
+
+The grid of the lens is clause 2 and 4 at once. Place `k` of a product collects the crossings whose places add to `k`,
+then hands its overflow to place `k + 1`. Place 0 collects one crossing and receives no carry, which is why it is read
+from the last digits alone (`9 · 9` ends in 1 at radix ten). A factor of the radix shifts every crossing by one place and
+changes no crossing, so the point is a choice of which place is called zero. And the count a place can receive is bounded at every grade: at a prime radix the carries of one sum, taken over
+every place, number at most the sum's own length there (`pow_carries_le`, §13.5).
+
+### 13.3 Why this is no cache, and what the Wason task is here
+
+The guide refuses a table addressed by a content key with no dynamics, whose memory grows with the items seen
+([stores and caches](../../CLAUDE.md#stores-and-caches)). The key of clause 2 holds nothing between passages: the rule
+it reads stands in the passage being read, it is reached by the reader's own coincidence along the passage, and what
+the machine keeps is a weight for a kind of move, the same for every rule. Its test is the one that law gives: a cache
+recites the contexts it met, so it fails on a radix it never met, and the key does not.
+
+The selection task of Wason asks a reader to act on a rule stated in front of them where a familiar association says
+otherwise, and most readers follow the association. The rules world poses it in arithmetic: under a table of radix
+seven, `3 * 5 = ` is answered `21`, and her stores of base ten say `15`. An ask where the two differ is counted as the
+table's, base ten's or neither (`v1_rules.py`).
+
+### 13.4 The world, the reader's one kind, and the test
+
+The world (`tools/unfold_world.py`, `athena::world::rules_record`; both draw the same record at a key). A rules record
+is today's worked chain in a radix drawn from 3 to 10, with the records the chain will write (`x * m = p`, `p + c = t`,
+numerals in that radix) standing above the question, among as many other true records of the same radix, in an order the
+key draws. The radix is named nowhere. No expression stands twice, so each record the chain writes is answered by one
+line above it. Radix seven is held from every section, and so is one expression in sixteen. The world's step
+(`rules_next`) reads and writes her lines in the row's radix, so the answered chain of §11.9 holds at every radix.
+Quotient chains (the arrows turned, §4.4), truth tables, small programs and a held set of symbols are further draws of
+the same world; none is a new world.
+
+The reader's one kind, ordered from the lead as V1: a run that begins at her own unit's first place on an earlier
+unit's first place, at any distance, and has agreed since. It is the edge kinds' sibling: an edge says where a move
+begins by count of units, and the key says it by what the unit opens with.
+
+The test. The panel (`--rules-panel`) holds 145 held products, radix seven's at every width and held expressions of the
+other radices, and the 963 places where their chains ask a record's answer; 345 of those have a table answer that base
+ten does not give, 100 of them in radix seven. The arm trains on the rules world with the key and the control without
+it, both from the edge arm's last state. Guesses V1 (a) to (f) of `GUESSES.md` were fixed at 22:41 UTC, before any build:
+with the key she writes the table's answer on 0.95 or more of the trained radices' differing asks and 0.90 or more of
+radix seven's, at 0.15 nats or less a place there with the reader paying; without it, 0.20 to 0.60, with her radix-ten
+asks falling under 0.90 as her face takes other radices' deposits onto base ten's rows.
+
+### 13.5 One sum, read at every prime radix, is one integer's size
+
+The lens named the proof of the Riemann hypothesis for the zeta function and the Dirichlet L-functions announced on
+November 20 by Alpöge with Claude, and said that it has sources. It does, and the tree had read them:
+[the record of November 20](2026-11-20_A_PUBLISHED_LEAN_ARCHIVE_CLAIMS_THE_RIEMANN_HYPOTHESIS_FOR_ZETA_AND_EVERY_DIRICHLET_CHARACTER_ITS_STATEMENT_IS_MATHLIBS_ITS_TEXT_ADDS_NO_AXIOM_AND_ITS_KEY_IS_MULTIPLICITY_AS_A_CARRY_COUNT_WON_BY_A_CHAIN_OF_THETA_LIFTS.md)
+read the author's remark and the top of the archive and wrote that an order of vanishing at a prime is that prime's
+count of carries (`rh.multiplicity-route-no-ground`), with Kummer's theorem already joined to the place complex
+(`kummer_sum_of_carries`, `kummer_is_total_carry`). A message of this thread at 22:23 UTC called that reading new; it was
+the tree's, and the message was corrected.
+
+What today adds is a second source and one statement. The source is Rubinstein's guide to the proof, read through a
+fetch's report of its pages and not line by line: its outline names the principle as the divisibility of one nonzero
+integer, compared with its size, bounding a weighted sum over primes, in Chebyshev's argument as Erdős gave it; it
+bounds a determinant of periods above by its size and below by the product formula; and it reaches the half by a chain
+of about `√x` lifts, an error of `x/m` paid once at the chain's two ends against an error of `m` paid along its steps,
+which balance at `m ≈ √x`. The statement is the classical case in the tree's own carry
+(`HolonicsResearch.Mathematics.PlaceComplex`):
+
+- the carry into place `i` of a sum at a prime radix `p` is the phase law's carry at the modulus `pⁱ`
+  (`kummer_phase_carry`, on `Holonics.Geometry.PhaseCarry.carry`);
+- `C(a + b, a) = Π_p p^(the carries of a + b at radix p)`, the product over the primes up to `a + b`
+  (`choose_eq_prod_carries`);
+- at each prime radix those carries weigh at most the sum: `p^(carries) ≤ a + b` (`pow_carries_le`);
+- so `C(a + b, a) ≤ (a + b)^π(a + b)` (`choose_le_pow_primes`): the size of one integer is a floor under the count of the
+  primes.
+
+Read on the objects: one sum is one current, each prime radix is a receiver with its own tower of circles, the carries
+the sum completes on a tower are that receiver's reading, and the readings multiply to the one integer. No radix is
+privileged, and the integer's size is what every radix's reading has to share. This is the lens's own arithmetic, a sum
+written out with its carries, read at every radix at once; it is the product formula as the exchange between a tower's
+faces (`tower.product-formula-exchange`), stated on the carry the engine's rings hold. The two costs of the outline's
+chain are the two costs §11.10 measures in hers, a cost at a move's ends and a cost along its inside, and the outline's
+half is where they balance. That last sentence is this thread's reading (`agent-inferred`), offered as a lens on where
+the half comes from and not as a step of the proof.
+
+Sources: [Rubinstein's guide](https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/),
+[its outline](https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/rh-outline.pdf) and
+[the author's remark](https://alpo.ge/remark.pdf).
+
+### 13.6 Self-similarity is the step's freedom from its grade
+
+The step of §13.2 names no grade: two steps at radix `b` are one step at radix `b²`, state for state (`step_sq`), so a
+chain read at a coarser radix is the same chain, and a level of units is a radix whose digits are the level below's
+words. That is what self-similarity does here: it is why one located step serves at every scale, and it is the sense in
+which a pattern is independent of the symbols it is written in. Stated on the reader's moves: a move is an affine map of
+places, source = α·place + β. The reader holds α = 1 (a held lag), α = −1 (the mirror) and α = 0 (a fixed place, which
+the edges and the head are). A dilation, α = p/q, is the same family's member not yet offered, and it is what a
+substitution, a change of tempo and a scaled row are; it is the construction to make after the key reads. Abstraction is
+then a statement with a test: a move that serves every set of symbols only chooses the place
+(`Holonics.Sufficiency.reusable_move_is_scalar`), so a reader's weight for a kind may read where it stands and what has
+agreed, and nothing of which symbols they are. The held set of symbols is that test's panel.
+
+### 13.7 What this could repeat
+
+- An index of contexts passed off as a key (October 26; eight times in the lessons). The mechanism differs under that
+  law's own test (§13.3), and the held radix and the held symbols are the conditions under which a recital fails.
+- An authored routine standing in for learning. The world writes its truth with authored routines, as terrain; nothing
+  of the step is in a receiver. The reader's kinds are navigators of her own kind, and their weights are located by her
+  fit and her deposits.
+- Text as the exception. The edges and the key are stated on units and openings, never on characters: a raster's rows
+  and a sampled wave's periods take the same kinds, and their panels follow the chain's.
+- Probes instance after instance. The rules world is one world whose draws are the radix, the alphabet and the kind of
+  expression, read by one panel; the worked world's base-ten rows are its radix-ten draw.
+- A code read as progress. Every read of the arm opens with what she wrote under a foreign table, and the nats are
+  given by part with the reader's share beside them.

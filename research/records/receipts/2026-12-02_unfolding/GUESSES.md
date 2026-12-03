@@ -220,6 +220,18 @@ What a miss would name. (a) with A1 held: the lap's own deposits at the head's r
 lag. (d): the worked records and the plain records do not share their rows. (e) exceeded is no miss of the law: it would say her
 face carries a state's run further than the first arm showed.
 
+Score (the lead's six steps of 100 sections, about 106 s a step; `u3_places.out`, `u3_steps.out`; widths 2, 3 and 5 drawn):
+**(a) missed at the first panel and held from the second, (b) missed, (c) missed, (d) missed on the deep panel, (e) held.**
+(a) At section 100 her later records' answers are whole in 14 of 16 and 27 of 32 products at widths 3 and 5; from section 200
+every width stands at 0.98 or more of her own face, the undrawn widths with the drawn. (b) The near moves stand at 0.79 to 0.83
+at section 300 and 0.87 to 0.89 at section 600, the undrawn widths inside the drawn widths' range: the level is missed and the
+widths agree. (c) The far moves stand at 0.84, 0.80 and 0.79 at the drawn widths at section 600, width 4 at 0.74 and width 7 at
+0.67. (d) The plain deep panel reads 774 of 840 at section 600 (0.92; 556 at section 100), and her world's own lined one-place
+products 31 of 32. (e) No chain is whole from the bare question at any width. What the misses name is one term, read by field
+in the record §11.10: a move's first place. Inside a run that stands she moves a symbol at 0.66 to 0.98 of her own face; at a
+run's first place she holds 0.12 (the far run) to 0.54 (the first state), so (b) and (c) fell on the places where a run begins
+and never on its length.
+
 ### U3 after the assisted reads (added 2026-12-02T21:17Z from `date -u`, before the arm's first panel; U3 above stays as fixed and is scored as fixed)
 
 A1 to A5 changed U3(a)'s premise: on the control her product's leading digit is put out by a chain's state behind a laid region
@@ -239,3 +251,239 @@ What a miss would name. (f) flat near 0.6 with the near and far moves rising: a 
 its moves, and the record's order is the next change (the turn written first). (g) falling as (f) rises: her face holds one
 frame, and the chain's displaces her world's. (h) with the carry ahead of the leading digit: a winding written after its turn is
 taken sooner than one written before it.
+
+Score (`u3_steps.out`, `u3_places.out`): **(f) missed at section 100 and held from section 200, (g) missed, (h) held, (i)
+held on a count of three.** (f) Later-step products with the chain given: 100 of 168 at section 100, 161 at 200, 164 at 300 and
+165 at 600; the first step 41 of 48 at section 100 and 45 to 47 after. (g) The deep panel: 556 of 840 at section 100, 773 to 779
+after, 774 at 600, against the control's 822: the chain's frame was laid within 200 sections and her own world's frame gave up
+0.06 for it. (h) A later product record's leading digit holds 0.984 of her own face at section 300 and a state's carry 0.88, 0.73
+and 0.74 at the drawn widths at section 600. (i) At section 300 three later-step products differ, two of them with the last
+digit kept and the leading digit off by one.
+
+### The answered chain, read on her free chains (fixed 2026-12-02T21:25Z from `date -u`, before any of the worked arm's panels is read)
+
+The read (`answered_chain.py` on `w_wchain_N`, the chains she writes from the bare question): each of her lines is held against
+the world's step from her own lines above it (`worked_next`, the record §11.9), and beside it against the reference chain's line.
+It is read at the first step where the world reads at least half of her 56 chains through six lines or more.
+
+- (j) Of the chains that differ from their reference, at least two thirds hold one or two lines that differ from the world's
+  step, and no more: the rest of the chain follows from her own lines.
+- (k) Of her lines below a chain's first differing line, 0.80 or more agree with the world's step from her own lines, and 0.50 or
+  fewer agree with the reference's line.
+- (l) A chain's first differing line is a state in more than half of those chains; within her records, the answer differs from
+  the world's answer to her own expression more often than the expression differs from the world's step.
+
+What a miss would name. (j) or (k) low: her lines below a slip do not follow from her own lines, so she reads a chain's lines
+from the question and never from the line above, and a lap that answers each line from hers has nothing to stand on until the
+moves are hers. (l) with records first: the meeting inside the chain's frame is still what slips, as on the control.
+
+Score (`answered_chain.out`, read at step 6, the first step where the world reads six lines or more in half of her chains, 24
+of 48): **(j) missed, (k) missed on her own lines and held on the reference's, (l) held in its first part and missed in its
+second.** (j) Of the 48 chains, all of which differ from their reference, 15 hold one or two lines that differ from the world's
+step (11 and 4) and 33 hold three or more. (k) Below a chain's first differing line her lines are the world's step from her own
+lines in 91 of 223 and the reference's line in 21 of 223. (l) The first differing line is a state in 34 of 48 chains; within her
+records the expression differs from the world's step in 68 of 166 and the answer from the world's answer to her own expression
+in 1 of 166. What the misses name: below her first differing line her lines do not follow from her own lines, because every
+move below the first state was her face's and no reader reached her own lines (the lead's read of the reader inside an act, the
+record §11.10). Her meeting is whole wherever she writes a record, 165 of 166 on whatever expression she wrote, so the chain is
+bound by its moves alone. The answered-chain law reads a writer whose moves are hers, and it is read again on the edge arm.
+
+## E1r: the edges of the last units (fixed 2026-12-02T22:11Z from `date -u`, in the message that ordered the build, before any read)
+
+The arm: the reader's kinds Begin(u) and End(u), u = 1 to 4, and the run begun at an edge, offered inside an act; founded by a
+fit on the worked world's training rows from the worked arm's last state, then six steps of 100 sections. The control: the
+worked arm continued twelve steps from the same state. Her own share of the written symbol at section 600 past the founding
+(now; control; arm):
+
+- (a) a far run's first place (0.12): 0.20 or less; 0.80 or more.
+- (b) the first state's first place (0.54): 0.60 to 0.80; 0.95 or more.
+- (c) a state's newest settled digit (0.67): 0.75 to 0.90; 0.95 or more.
+- (d) the head's digit, a product record's first operand (0.32): 0.50 or more in both, within 0.10 of each other (its source
+  stands mid-line, at no edge).
+- (e) on chains from the bare question, her state lines that follow from her own lines (19 of 111): 0.30 or less; 0.40 or more.
+
+The premise as first written was corrected at 22:15Z, before any read: the message said that a held lag is offered only after
+two agreeing places and that every earlier line's first symbol stands under one kind. The lead's read of the reader showed that
+inside the chain no held lag over her own lines is offered at all (the source is spent within the first state), so the arm is
+the first time the reader reaches her own lines. The guesses stand as fixed. What a miss would name. (a) or (b) low on the arm
+with the fit's code fallen: the edge kinds are weighed but lose the meet to her face at the place. (c) low: End(1) is offered
+at a place her read does not tell from a strand's. (d) apart: the edges moved the head's digit, so its source is nearer an edge
+than the reference ruler read.
+
+## V1: rules read from the passage (fixed 2026-12-02T22:41Z from `date -u`, when the panel was written, before any build or read)
+
+The world (`tools/unfold_world.py`, `athena::world::rules_record`): the worked chain in a radix of 3 to 10 with the records it
+needs standing above the question among as many others; radix seven and one expression in sixteen are held. The panel
+(`--rules-panel`): 145 held products and their 963 asks, 100 of radix seven's and 245 of the other radices' with a table answer
+that base ten does not give. The arm: the rules world with the reader's key (a run begun at her unit's first place on an earlier
+unit's first place, at any distance). The control: the rules world without it. Both from the edge arm's last state, the table
+inside the act's operand. Read by `v1_rules.py`, `answered_chain.py` and `u3_bits.py`.
+
+- (a) Before any training and with no key, on the asks whose table answer differs from base ten's she writes base ten's answer
+  in 0.70 or more and the table's in 0.10 or less, radix seven within 0.10 of the other radices; radix ten's asks 0.90 or more.
+- (b) With the key founded by its fit alone, before any training, she writes the table's answer on those asks in 0.70 or more,
+  radix seven within 0.10 of the other radices.
+- (c) The arm after 600 sections: the table's answer in 0.95 or more of the differing asks of the trained radices and 0.90 or
+  more of radix seven's; radix ten's asks 0.95 or more at every step.
+- (d) The control after 600 sections: the table's answer in 0.20 to 0.60 of the trained radices' differing asks, radix seven
+  within 0.10 of them (what she gains without the key she gains through the held lags the operand already offers, which read no
+  radix); and radix ten's asks fall under 0.90 at one step or more, because her face then takes other radices' deposits on the
+  rows base ten stands on.
+- (e) In nats at a record's answer place on radix seven's chains: the arm 0.15 or less a place with the reader's share 0.80 or
+  more; the control 0.70 or more a place (ln 7 = 1.95 is no knowledge among the radix's digits).
+- (f) The arm's chains from the bare question: radix seven's are whole within 0.15 of the trained radices' held chains, and in
+  radix seven her records' answers are the world's answer to her own expression in 0.90 or more.
+
+What a miss would name. (a) with the table's answer above 0.10: her held lags from the move tasks already read the table, and
+the key is a weight to found, not a kind to add. (b) low with the fit's code fallen: the meet gives her face the place where the
+key stands at full agreement, and the meet is the misread term. (c) with radix seven under the others: the key's term reads the
+symbols at the place and not the agreement alone. (d) with radix seven far under the trained radices: the control's gain went
+into her face as tables by association, the route this arm exists to replace; with radix ten held at 0.95: her face tells the
+radices apart from the table's digits. (e) with the arm's nats low and the reader's share low: her face paid, so the tables
+were memorized after all. (f): the chain's moves, not its rules, bound radix seven, and the edge arm's read says which.
+
+V1 (a), scored (the lead's host read of 22:42 to 22:58 UTC, `write-next`, 3 places a row, 963 asks; `v1_rules.py`). On the worked
+arm's step-6 mean, of the asks whose table answer differs from base ten's: the trained radices' held expressions, base ten's
+answer in 226 of 245 and the table's in 2; radix seven, base ten's in 90 of 100 and the table's in none; radix ten's asks, the
+table's in 113 of 114. On the edge reader's founding: 203 of 245 and 3; 90 of 100 and none; 108 of 114. (a) is a hit on both
+states: 0.92 and 0.90 against 0.70 or more, 0.008 and 0 against 0.10 or less, radix seven within 0.02 of the others, radix ten
+0.99 and 0.95.
+
+## S1: the switch that joins her face and the reader is a segment's, keyed where the segment begins
+
+Fixed 2026-12-02T23:12Z, before any row of `read-switch-parts` on the worked chains exists. What is on record first (`e1_fields.py`
+and the place rows' switch column at the edge arm's founding and after 100 and 200 sections): at the far run's first place the
+reader's own share of the written symbol is 0.83, 0.89 and higher, the joined write codes the place at 2.41, 1.69 and 1.07 bits,
+and on the rows where the switch is large enough to solve for the open series it would code it at 0.17, 0.11 and 0.08; the switch
+there stands under a half at 116, 106 and 88 of 120 places, and over 0.95 at 103, 248 and 653 of the 4,056 form places, where the
+joined write costs 0.213, 0.234 and 0.277 bits a place against her own face's 0.193, 0.185 and 0.209. The better of her face and
+the joined write at each place is 9.87, 7.68 and 6.55 nats a step against the joined write's 10.78, 9.68 and 9.38.
+
+The law. The switch is one posterior an act (its key reads the question's mean read, and every written place of the act charges
+it). A worked chain's act holds many segments, and the reader applies in some of them, so one number an act stands shut at a
+move's first place and open where she meets. A segment's switch opens at its edge from a key read at the edge: the key takes
+slopes over her own read at the place, `ρ_i = σ₂(⟨a, r̂_i⟩ + ⟨a′, q̄⟩ + b + the sum it runs)`. The read is the lead's
+`read-switch-parts` at the edge arm's step-2 mean, the ruler fitted on the worked world's training rows and read on the held
+panel by field.
+
+- (a) The running switch as built reads the panel at 0.356 bits a place within 0.01 (the ruler reproduces the engine).
+- (b) A key over her read at the place, with no running sum: 0.27 bits a place or less over the chains (7.1 nats a step); the far
+  run's first place 0.40 or less (1.07 as built), form 0.215 or less (0.277 as built, 0.209 her face alone), a record's answer
+  0.04 or less (0.072 as built).
+- (c) The same key with the act's running sum kept: worse than (b) by 0.02 bits a place or more.
+- (d) The same key with the sum restarted at each line's first place: at or under (b), by 0.03 at most.
+
+What a miss would name. (a): the ruler's series is not the engine's, and nothing below is read until it is. (b) high at the far
+run's first place with form low: her read at a line's first place does not tell a state line from a record, and the key needs
+the line above (the kind of the last unit) as a read. (b) high at form: the reader's own face is sharp and elsewhere at form
+places, and the kinds' weights, not the switch, are the term. (c) better than (b): an act-long regime does stand in a chain, and
+the two keys add. (d) worse than (b): inside a line the places' evidence misleads, as the octave read of November 29 found a
+clocked hazard under a gate read from content (atlas `tower.carry-clocked-by-unit-ends`).
+
+Scored 2026-12-02T23:26Z from `s1_switch.out`, `s1_switch_plant.out` and `s1_switch_split.out` (the edge arm's step-2 mean; the
+fit on the worked world's 279 training rows, 6,299 places; the read on the held panel's 8,218 chain places, 216 steps).
+
+| law | bits a place | nats a step | mean switch |
+|---|---|---|---|
+| her face alone | 0.424 | 11.17 | 0 |
+| the series open | 0.381 | 10.06 | 1 |
+| the better of the two at each place | 0.151 | 3.98 | 0.469 |
+| (a) as built | 0.361 | 9.53 | 0.287 |
+| (b) a key over her read at the place, no sum | 0.224 | 5.92 | 0.248 |
+| (c) the same key with the act's sum | 0.296 | 7.80 | 0.324 |
+| (d) with the sum restarted at each line | 0.281 | 7.41 | 0.238 |
+| (e) with the sum restarted at each field | 0.238 | 6.28 | 0.239 |
+| (f) the act's sum heard through a gain read from her read | 0.238 | 6.29 | 0.218 |
+
+- (a) hit: 0.361 against 0.356 within 0.01. The ruler's series is the engine's.
+- (b) hit on its four clauses: 0.224 over the chains (0.27 or less); the far run's first place 0.162 (0.40 or less; 1.072 as
+  built, the switch there 0.93 against 0.31); form 0.187 (0.215 or less; 0.288 as built, 0.203 her face alone); the records'
+  answers 0.032 over their 719 places (0.04 or less).
+- (c) hit: worse than (b) by 0.072 (0.02 or more). No act-long regime stands in a chain.
+- (d) miss: worse than (b) by 0.057, where the guess put it at or under (b). The miss names what the guess file said it
+  would: inside a line the places' evidence misleads. A line holds several fields (a strand, settled digits, the form
+  between them), the sum a moved run charges stays open through the form that follows it (form 0.306 under (d) against
+  0.187), and the segment the switch belongs to is finer than a line. (e) and (f), added after the miss and so no guesses,
+  say the same from two sides: restarted at each field the sum costs 0.014 over no sum, and heard through a gain the fit
+  is free to close it costs 0.014. The sum buys two fields only (a strand's first place after settled digits, 0.014
+  under (d) against 0.231; a strand's later places, 0.508 against 0.593) and pays for them at form.
+- The planted law (rule 11; one coordinate of her read set to say where the open series codes the written symbol under
+  her face, on both sets of rows): (b) reads 0.177 against the ceiling's 0.151, from 0.224 unplanted. The ruler's fit
+  takes a key that stands in her read, so (b)'s remainder over the ceiling (0.073 bits a place, 1.94 nats a step) is
+  what a line over her read at the place does not hold, and no null of the ruler's.
+- The one-move acts (the fit on the alternate half of the training rows, the other half read; bits a row, as built then
+  under (b)): a move 0.08 and 0.06 over 20 rows, a reversal 0.30 and 0.17 over 24, a close 0.93 and 1.24 over 24, a
+  difference 0.23 and 0.53 over 23, a sum 0.51 and 0.56 over 24, a worked product 12.53 and 7.84 over 24. The key at the
+  place keeps the moves and gives back three tenths of a bit a row on a close and on a difference, where her face alone
+  is the best law and the key opens a little.
+- What (b) leaves, of 1,841 bits over the panel's chains: form 758, a product record's first operand (the strand's digit
+  under the head) 307, a strand's later places 166, the carry 136, the answer's leading digits 130, its settled digits
+  115. The two files' "her face alone" differ (12.32 nats a step from the place rows at this state, 11.17 here): the
+  parts rows hold the meet's own operand, which is the one that reproduces the built code, and the place rows her face
+  read alone.
+
+## S1e: the switch read at each place, on the engine
+
+Fixed 2026-12-02T23:29Z, in the message that orders the build, before the build exists. The build: the switch's log-odds at place
+`i` is `⟨a, r̂_i⟩ + ⟨a′, q̄⟩ + b`, the slopes `a` over her own read at the place, and the running sum takes a gain held in
+the state; slopes at zero and the gain at one reproduce the line. The arm sets the gain to zero and founds the key from
+`s1_switch.py`'s fit at the state it starts from; its control is the line as built from the same state.
+
+- At the founding, her place read on the held chains gives the joined write 6.5 nats a step or less (9.4 as built at the
+  edge arm's step 2), the far run's first place 0.25 bits or less, and form at her own face's code plus 0.01 or less.
+- Lines read by the top with the reference above (`--lines`, a ruler; at step 2's mean, as built and under (b)): state
+  lines 96 and 107 of 216, product records 130 and 146, sum records 199 and 211, answer lines 8 and 12 of 48, chains 2 and
+  2 of 48 (the better of the two at each place: 123, 158, 213, 16 and 2). So on the free chains the state lines that follow
+  from her own lines rise by a tenth to a fifth, and no chain is whole yet.
+
+What a miss would name. The joined code high with the ruler's low: the fit at one state does not stand at the next, and
+the key is trained in place from zero instead of founded. Form over her face: the key at the place opens where the
+reader's face is sharp and elsewhere, the term the one-move rows already show on a close and a difference.
+
+## F1: a run slips one place at a figure's end; F2: a figure's edges are addresses
+
+Fixed 2026-12-02T23:45Z, before either build exists. What is on record first, at the edge arm's step-6 state under the switch read
+at each place (`s1_switch.py --common --form`, the fit of S1e): the held chains cost 1,675 bits (5.38 nats a step), of
+which the space after a state's strand holds 628 (120 places at 3.48 bits and 40 at 5.26; her own face alone codes them
+at 1.90 and 2.86, the open series at 7.28 and 10.89), a product record's first operand 262 (1.21 bits a place; 1.32 her
+face alone, 1.70 the open series), the carry 149, a strand's later places 122, the answer's leading digits 120. And on
+480 drawn chains of radix 3 to 10, by the world's own law (`g2_slip.py`, `g1_presence.py`; nothing of hers): at the
+space after a state's strand the standing run holds the written symbol at 0.000 and 0.004 of the places and the same
+run slipped past one source place at 1.000 and 0.992; a product record's first operand stands at the last place of the
+fifth field from the end of the line above at 1.000 (0.140 at the best address of the line grade), the answer's
+leading digits at the first place of the last field of the line above at 1.000 (0.889), and the carry is told by the
+place before the last of the line above at 1.000 (moved at 0.602: a space there tells a 0).
+
+The law. A unit one grade under the line is a figure: a run of places between two places of the ground (for a text
+the word break, for a raster the background), the chart's second mark beside its opening unit. F1: where a standing
+run's next source place is a figure's last place, the run slipped past it (its lag less one, reading the ground after
+the figure) stands as a hypothesis under a kind of its own, with the run's agreement as its evidence and its log-weight
+read from her read at the place; written, it is the run from there on. Its mirror (the figure's last place read again,
+the lag and one) is the same law's other hand. F2: the first and last places of the `k`-th figure from the end of the
+`u`-th unit behind are kinds, their log-weights a sum of a unit's, a figure's and an edge's rows over her read at the
+place. Each is one change beside the switch read at each place, founded from a ruler's fit as the edges were.
+
+- F1, after its founding and 200 sections, on the held chains: the space after a state's strand 1.0 bit a place or
+  less (3.48 and 5.26 without it), the chains 4.0 nats a step or less (5.38), a whole figure's end (the first state's
+  strand, the older settled digits) within 0.1 bit of its level before, and state lines whole by the top with the
+  reference above 140 of 216 or more (115).
+- F2, the same way: a product record's first operand 0.5 bits a place or less (1.21), the answer's leading digits 0.7
+  or less (1.43), and the chains a further 0.6 nats a step down; product records whole by the top 180 of 216 or more
+  (139).
+
+What a miss would name. F1's space still high with the slipped run's share high: the switch stays shut there, and the
+key at the place is the term. Its share low: her read at the place does not tell a strand from a figure moved whole,
+and the kind's weight needs the line's count of figures as a read. F2's operand high: the count of figures from the
+line's end is not what places the head, and the address is the place before the first sign of the line above.
+
+### F1's founding and the growing half (written 2026-12-03T00:08Z from `date -u`; both were stated to the lead at 00:00 UTC, before the lead's founding read and before any arm)
+
+The lead built the held run's half of F1 (the slip is a kind of its own, its log-weight from her read at the place).
+Two numbers were told to the lead with the answer on the other half, and stand here as told.
+
+- The founding. On the state F1's arm starts from, with the slip's row laid from a ruler's fit under the switch read
+  at each place, the slip's share of the reader stays under 0.05 at the space after the first state's strand and
+  after the older settled digits: a figure moved whole needs no slip.
+- The growing half (the lag and one, reading a figure's last place again: a figure that grows at its end) is not
+  built and goes in with F2 or with the image arm. Where it is built, its share stays under 0.01 at every field of
+  the worked chains, which hold no figure that grows at its end between a line and the line above.

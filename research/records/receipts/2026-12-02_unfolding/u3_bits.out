@@ -1,0 +1,86 @@
+== places_control.tsv: 48 chains, 216 steps, 8218 places; bits a place 3.198 (the joined write's: 3.366); bits a step 121.68; bits a chain 547.5
+   form and line feed                                                             places  4752  bits a place  2.532  share of the chain's bits 0.458  bits a step  55.69  joined: bits a place  2.598  bits a step  57.15
+   inside a carried run                                                           places   952  bits a place  6.074  share of the chain's bits 0.220  bits a step  26.77  joined: bits a place  6.680  bits a step  29.44
+   single digit carried (newest settled, carry, head's digit, sum operands)       places  1123  bits a place  3.501  share of the chain's bits 0.150  bits a step  18.20  joined: bits a place  3.799  bits a step  19.75
+   edge: first place of a carried run                                             places   216  bits a place  8.534  share of the chain's bits 0.070  bits a step   8.53  joined: bits a place  8.484  bits a step   8.48
+   answer line                                                                    places   248  bits a place  5.284  share of the chain's bits 0.050  bits a step   6.07  joined: bits a place  5.598  bits a step   6.43
+   edge: second place of a carried run                                            places   208  bits a place  4.402  share of the chain's bits 0.035  bits a step   4.24  joined: bits a place  4.684  bits a step   4.51
+   meeting (a record's answer)                                                    places   719  bits a place  0.652  share of the chain's bits 0.018  bits a step   2.17  joined: bits a place  0.687  bits a step   2.29
+      form                                                               places  4056  bits a place  2.095  share 0.323  joined: bits a place  2.140
+      line feed                                                          places   648  bits a place  4.971  share 0.123  joined: bits a place  5.189
+      state: strand, first place after settled digits                    places   120  bits a place 19.215  share 0.088  joined: bits a place 19.502
+      state: strand, later places                                        places   280  bits a place  6.646  share 0.071  joined: bits a place  7.486
+      sum: first operand                                                 places   355  bits a place  3.146  share 0.042  joined: bits a place  3.491
+      answer: settled digits                                             places   164  bits a place  6.328  share 0.039  joined: bits a place  6.750
+      state: strand, first place (the far run's first)                   places    48  bits a place 19.932  share 0.036  joined: bits a place 19.932
+      product: first operand                                             places   216  bits a place  4.420  share 0.036  joined: bits a place  4.485
+      state: older settled digits, later places                          places   160  bits a place  4.791  share 0.029  joined: bits a place  5.119
+      sum: second operand                                                places   216  bits a place  3.419  share 0.028  joined: bits a place  3.863
+      state: older settled digits, first place (the far run's first)     places   120  bits a place  5.042  share 0.023  joined: bits a place  4.977
+      state: carry                                                       places   168  bits a place  3.381  share 0.022  joined: bits a place  3.812
+      product: second operand                                            places   216  bits a place  2.610  share 0.021  joined: bits a place  3.287
+      state: newest settled digit                                        places   168  bits a place  3.298  share 0.021  joined: bits a place  3.474
+      state: multiplier                                                  places   168  bits a place  2.805  share 0.018  joined: bits a place  3.361
+      first state: strand, later places                                  places   120  bits a place  3.893  share 0.018  joined: bits a place  4.067
+      first state: the 0                                                 places    48  bits a place  6.458  share 0.012  joined: bits a place  6.282
+      first state: strand, first place                                   places    48  bits a place  5.865  share 0.011  joined: bits a place  5.804
+      answer: leading digits                                             places    84  bits a place  3.247  share 0.010  joined: bits a place  3.349
+      product: answer, leading digit                                     places   139  bits a place  1.845  share 0.010  joined: bits a place  1.937
+      first state: strand, second place                                  places    48  bits a place  3.107  share 0.006  joined: bits a place  3.232
+      product: answer, one digit                                         places    77  bits a place  1.708  share 0.005  joined: bits a place  1.832
+      first state: multiplier                                            places    48  bits a place  2.362  share 0.004  joined: bits a place  3.332
+      sum: answer, last digit                                            places   148  bits a place  0.251  share 0.001  joined: bits a place  0.252
+      sum: answer, one digit                                             places    68  bits a place  0.314  share 0.001  joined: bits a place  0.322
+      sum: answer, leading digit                                         places   148  bits a place  0.080  share 0.000  joined: bits a place  0.088
+      product: answer, last digit                                        places   139  bits a place  0.073  share 0.000  joined: bits a place  0.083
+== places_2.tsv: 48 chains, 216 steps, 8218 places; bits a place 0.650 (the joined write's: 0.679); bits a step 24.75; bits a chain 111.4
+   single digit carried (newest settled, carry, head's digit, sum operands)       places  1123  bits a place  1.565  share of the chain's bits 0.329  bits a step   8.14  joined: bits a place  1.587  bits a step   8.25
+   form and line feed                                                             places  4752  bits a place  0.172  share of the chain's bits 0.153  bits a step   3.79  joined: bits a place  0.166  bits a step   3.65
+   edge: first place of a carried run                                             places   216  bits a place  3.590  share of the chain's bits 0.145  bits a step   3.59  joined: bits a place  3.528  bits a step   3.53
+   answer line                                                                    places   248  bits a place  2.926  share of the chain's bits 0.136  bits a step   3.36  joined: bits a place  3.087  bits a step   3.54
+   inside a carried run                                                           places   952  bits a place  0.745  share of the chain's bits 0.133  bits a step   3.28  joined: bits a place  0.938  bits a step   4.14
+   edge: second place of a carried run                                            places   208  bits a place  2.579  share of the chain's bits 0.100  bits a step   2.48  joined: bits a place  2.727  bits a step   2.63
+   meeting (a record's answer)                                                    places   719  bits a place  0.030  share of the chain's bits 0.004  bits a step   0.10  joined: bits a place  0.031  bits a step   0.10
+== places_4.tsv: 48 chains, 216 steps, 8218 places; bits a place 0.499 (the joined write's: 0.521); bits a step 18.97; bits a chain 85.4
+   single digit carried (newest settled, carry, head's digit, sum operands)       places  1123  bits a place  0.975  share of the chain's bits 0.267  bits a step   5.07  joined: bits a place  0.984  bits a step   5.11
+   form and line feed                                                             places  4752  bits a place  0.147  share of the chain's bits 0.171  bits a step   3.24  joined: bits a place  0.144  bits a step   3.18
+   edge: first place of a carried run                                             places   216  bits a place  3.107  share of the chain's bits 0.164  bits a step   3.11  joined: bits a place  3.079  bits a step   3.08
+   answer line                                                                    places   248  bits a place  2.651  share of the chain's bits 0.160  bits a step   3.04  joined: bits a place  2.796  bits a step   3.21
+   edge: second place of a carried run                                            places   208  bits a place  2.372  share of the chain's bits 0.120  bits a step   2.28  joined: bits a place  2.500  bits a step   2.41
+   inside a carried run                                                           places   952  bits a place  0.491  share of the chain's bits 0.114  bits a step   2.17  joined: bits a place  0.628  bits a step   2.77
+   meeting (a record's answer)                                                    places   719  bits a place  0.019  share of the chain's bits 0.003  bits a step   0.06  joined: bits a place  0.020  bits a step   0.07
+== places_6.tsv: 48 chains, 216 steps, 8218 places; bits a place 0.441 (the joined write's: 0.462); bits a step 16.77; bits a chain 75.5
+   form and line feed                                                             places  4752  bits a place  0.157  share of the chain's bits 0.206  bits a step   3.46  joined: bits a place  0.149  bits a step   3.29
+   single digit carried (newest settled, carry, head's digit, sum operands)       places  1123  bits a place  0.662  share of the chain's bits 0.205  bits a step   3.44  joined: bits a place  0.665  bits a step   3.46
+   edge: first place of a carried run                                             places   216  bits a place  2.971  share of the chain's bits 0.177  bits a step   2.97  joined: bits a place  2.946  bits a step   2.95
+   answer line                                                                    places   248  bits a place  2.579  share of the chain's bits 0.177  bits a step   2.96  joined: bits a place  2.749  bits a step   3.16
+   edge: second place of a carried run                                            places   208  bits a place  2.199  share of the chain's bits 0.126  bits a step   2.12  joined: bits a place  2.368  bits a step   2.28
+   inside a carried run                                                           places   952  bits a place  0.398  share of the chain's bits 0.105  bits a step   1.76  joined: bits a place  0.537  bits a step   2.37
+   meeting (a record's answer)                                                    places   719  bits a place  0.019  share of the chain's bits 0.004  bits a step   0.06  joined: bits a place  0.020  bits a step   0.07
+      form                                                               places  4056  bits a place  0.183  share 0.205  joined: bits a place  0.174
+      answer: settled digits                                             places   164  bits a place  2.884  share 0.131  joined: bits a place  3.141
+      state: older settled digits, later places                          places   160  bits a place  2.848  share 0.126  joined: bits a place  3.068
+      state: older settled digits, first place (the far run's first)     places   120  bits a place  3.506  share 0.116  joined: bits a place  3.468
+      product: first operand                                             places   216  bits a place  1.932  share 0.115  joined: bits a place  1.944
+      state: strand, later places                                        places   280  bits a place  0.936  share 0.072  joined: bits a place  1.293
+      answer: leading digits                                             places    84  bits a place  1.983  share 0.046  joined: bits a place  1.985
+      state: strand, first place (the far run's first)                   places    48  bits a place  3.307  share 0.044  joined: bits a place  3.305
+      state: carry                                                       places   168  bits a place  0.898  share 0.042  joined: bits a place  0.898
+      state: newest settled digit                                        places   168  bits a place  0.776  share 0.036  joined: bits a place  0.776
+      state: strand, first place after settled digits                    places   120  bits a place  0.721  share 0.024  joined: bits a place  0.948
+      first state: strand, first place                                   places    48  bits a place  1.297  share 0.017  joined: bits a place  1.281
+      sum: first operand                                                 places   355  bits a place  0.088  share 0.009  joined: bits a place  0.092
+      sum: second operand                                                places   216  bits a place  0.063  share 0.004  joined: bits a place  0.062
+      state: multiplier                                                  places   168  bits a place  0.058  share 0.003  joined: bits a place  0.070
+      first state: multiplier                                            places    48  bits a place  0.176  share 0.002  joined: bits a place  0.203
+      product: second operand                                            places   216  bits a place  0.030  share 0.002  joined: bits a place  0.037
+      first state: strand, later places                                  places   120  bits a place  0.050  share 0.002  joined: bits a place  0.050
+      product: answer, last digit                                        places   139  bits a place  0.030  share 0.001  joined: bits a place  0.033
+      product: answer, leading digit                                     places   139  bits a place  0.021  share 0.001  joined: bits a place  0.022
+      first state: the 0                                                 places    48  bits a place  0.051  share 0.001  joined: bits a place  0.041
+      line feed                                                          places   648  bits a place  0.004  share 0.001  joined: bits a place  0.003
+      sum: answer, leading digit                                         places   148  bits a place  0.014  share 0.001  joined: bits a place  0.015
+      product: answer, one digit                                         places    77  bits a place  0.027  share 0.001  joined: bits a place  0.030
+      first state: strand, second place                                  places    48  bits a place  0.036  share 0.000  joined: bits a place  0.033
+      sum: answer, last digit                                            places   148  bits a place  0.010  share 0.000  joined: bits a place  0.010
+      sum: answer, one digit                                             places    68  bits a place  0.012  share 0.000  joined: bits a place  0.012

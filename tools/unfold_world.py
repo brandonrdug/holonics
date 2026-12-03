@@ -7,6 +7,7 @@ Usage:
   python3 tools/unfold_world.py "774 + 399"           a sum's record (two strands under one head), and `"774 - 399"` a difference's
   python3 tools/unfold_world.py --radix 100 "8393 * 3"   the same class walked two places a step (a coarser chain)
   python3 tools/unfold_world.py --worked "7583 * 5"      the product's worked chain: each step written as two plain records
+  python3 tools/unfold_world.py --radix 7 --rules 1 "345 * 5"   the rules world: the same chain in radix seven under its table
 
 The law (research/records/2026-12-02_AN_EVALUATION_UNFOLDS_AS_A_HEAD_WALKING_A_STRAND...). A value is a class and a line is a
 representative of it. A step is one division with remainder, and the small state the head keeps between steps is the carry:
@@ -262,50 +263,255 @@ def census(lines):
                 slid += 1
     return {"places": total, "held": held, "slid": slid, "other": total - held - slid}
 
-def worked_chain(a, m):
-    """A product's worked chain (decimal): for each place of the operand a state line `D X * m + c` (the digits settled, newest
+def numeral(n, b=B):
+    """A number as the worked world writes it in radix b: its digits, each one symbol (a radix of at most ten)."""
+    return "".join(str(e) for e in digits(n, b))
+
+
+def numeral_value(word, b=B):
+    """The number a word of digits names in radix b, or None where it is empty or holds a symbol that is no digit of that radix."""
+    if not word or not (word.isascii() and word.isdigit()) or any(int(ch) >= b for ch in word):
+        return None
+    return number([int(ch) for ch in word], b)
+
+
+def worked_chain(a, m, b=B):
+    """A product's worked chain: for each place of the operand a state line `D X * m + c` (the digits settled, newest
     first, a space, and the leading part still an expression; the first has no digit settled and is the question's expression with
     ` + 0`), the head's product as a plain record `x * m = p`, and the head's sum as a plain record `p + c = t`; then the answer.
-    The next state is `eD X' * m + c'` with `t = 10 c' + e`. An operand of one place has no line: its record is the plain record."""
+    The next state is `eD X' * m + c'` with `t = b c' + e`. An operand of one place has no line: its record is the plain record.
+    Every numeral is written in radix b (ten where none is given), and no line names the radix: the step is the same in every
+    radix and only the records' answers differ (the record §13)."""
     lines = []
-    if a < B:
-        return lines, str(a * m)
+    if a < b:
+        return lines, numeral(a * m, b)
     X, c, D = a, 0, ""
     while True:
-        lines.append(f"{D + ' ' if D else ''}{X} * {m} + {c}")
-        p = (X % B) * m
+        lines.append(f"{D + ' ' if D else ''}{numeral(X, b)} * {m} + {c}")
+        p = (X % b) * m
         t = p + c
-        lines.append(f"{X % B} * {m} = {p}")
-        lines.append(f"{p} + {c} = {t}")
-        if X < B:
-            return lines, str(a * m)
-        X, c, D = X // B, t // B, str(t % B) + D
+        lines.append(f"{X % b} * {m} = {numeral(p, b)}")
+        lines.append(f"{numeral(p, b)} + {c} = {numeral(t, b)}")
+        if X < b:
+            return lines, numeral(a * m, b)
+        X, c, D = X // b, t // b, str(t % b) + D
 
 
-def worked_record(a, m):
-    return record(f"{a} * {m} = ", *worked_chain(a, m))
+def worked_record(a, m, b=B):
+    return record(f"{numeral(a, b)} * {m} = ", *worked_chain(a, m, b))
 
 
-def read_worked(line):
-    """A worked chain's state line's fields (D as written, X, m, c), or None where it is none."""
+def read_worked(line, b=B):
+    """A worked chain's state line's fields (D as written, X, m, c), or None where it is none (its numerals read in radix b)."""
     try:
         left, c = line.split(" + ")
         head, m = left.split(" * ")
     except ValueError:
         return None
     words = head.split(" ")
-    if len(words) > 2 or not all(w.isdigit() for w in words + [m, c]):
+    if len(words) > 2:
         return None
-    return (words[0] if len(words) == 2 else ""), int(words[-1]), int(m), int(c)
+    values = [numeral_value(w, b) for w in words + [m, c]]
+    if any(v is None for v in values):
+        return None
+    return (words[0] if len(words) == 2 else ""), values[-3], values[-2], values[-1]
 
 
-def worked_class(line):
-    """The class a worked chain's state line names, `(X m + c) 10^|D| + D`, or None where it is no state line."""
-    fields = read_worked(line)
+def worked_class(line, b=B):
+    """The class a worked chain's state line names, `(X m + c) b^|D| + D`, or None where it is no state line."""
+    fields = read_worked(line, b)
     if fields is None:
         return None
     D, X, m, c = fields
-    return (X * m + c) * B ** len(D) + (int(D) if D else 0)
+    return (X * m + c) * b ** len(D) + (numeral_value(D, b) if D else 0)
+
+
+def read_record(line, op, b=B):
+    """A plain record's fields (u, v, w) where the line is `u OP v = w` of digit words, w None where nothing follows its `= `
+    (a record the world has not answered yet), or None where it is no such line (its numerals read in radix b)."""
+    left, eq, w = line.partition(" = ")
+    if not eq:
+        return None
+    words = left.split(" ")
+    if len(words) != 3 or words[1] != op:
+        return None
+    u, v = numeral_value(words[0], b), numeral_value(words[2], b)
+    if u is None or v is None or not (w == "" or numeral_value(w, b) is not None):
+        return None
+    return u, v, (numeral_value(w, b) if w else None)
+
+
+def worked_next(text, b=B):
+    """The world's step from a chain as it stands (the record §11.9): what the worked world appends to `text`, a question
+    `A * m = ` and whatever lines stand under it, or None where it reads no chain there or the chain has ended. The world reads
+    only the last state line and the lines below it, as they are written, and never the question above them: a state, then the
+    head's product record `x * m = p` (x the state's last operand digit); a product record `u * v = w`, then the sum record
+    `w + c = t` with the state's carry c and w as written; a sum record `u + v = t`, then the next state `eD X' * m + c'` with
+    t = b c' + e as written, or the answer, the number `tD` names, where the operand is spent. Under a question with no line below it the world
+    writes the first state, or the plain answer where the operand has one place. Each piece opens with the line feed that starts
+    its line, so the pieces from a bare question, joined, are `worked_record`'s text. A record that ends at its `= ` is answered
+    on its own line (the piece is the answer alone). Every numeral is read and written in radix b."""
+    lines = text.split("\n")
+    states = [k for k, l in enumerate(lines) if read_worked(l, b) is not None]
+    if not states:
+        q = lines[0]
+        if len(lines) != 1 or not q.endswith(" = "):
+            return None
+        r = read_record(q, "*", b)
+        if r is None or r[1] >= b or r[2] is not None or numeral(r[0], b) + " * " + numeral(r[1], b) + " = " != q:
+            return None
+        return numeral(r[0] * r[1], b) if r[0] < b else f"\n{numeral(r[0], b)} * {r[1]} + 0"
+    D, X, m, c = read_worked(lines[states[-1]], b)
+    tail = lines[states[-1] + 1:]
+    if not tail:
+        return f"\n{X % b} * {numeral(m, b)} = {numeral(X % b * m, b)}"
+    product = read_record(tail[0], "*", b)
+    if product is None:
+        return None
+    if len(tail) == 1:
+        if product[2] is None:
+            return numeral(product[0] * product[1], b)
+        return f"\n{numeral(product[2], b)} + {numeral(c, b)} = {numeral(product[2] + c, b)}"
+    total = read_record(tail[1], "+", b)
+    if total is None or product[2] is None or len(tail) > 2:
+        return None
+    if total[2] is None:
+        return numeral(total[0] + total[1], b)
+    t = total[2]
+    if X < b:
+        return f"\n{numeral(t * b ** len(D) + (numeral_value(D, b) if D else 0), b)}"
+    return f"\n{t % b}{D} {numeral(X // b, b)} * {numeral(m, b)} + {numeral(t // b, b)}"
+
+
+def rules_keys(a, m, b=B):
+    """The records a product's chain in radix b writes, each once, in the chain's order: each head's product and each sum (for
+    an operand of one place, the question's own record)."""
+    lines, answer = worked_chain(a, m, b)
+    if not lines:
+        return [f"{numeral(a, b)} * {m} = {answer}"]
+    out = []
+    for line in lines:
+        if " = " in line and line not in out:
+            out.append(line)
+    return out
+
+
+MASK = (1 << 64) - 1
+RULES_OTHERS, RULES_ORDER, RULES_DRAW, RULES_HELD_RADIX = 0x6F74686572730A01, 0x6F726465720A0A02, 0x72756C65730A0A03, 7
+
+
+def fnv(octets):
+    """FNV-1a over octets, the world's (`athena::world::fnv`)."""
+    h = 0xCBF29CE484222325
+    for o in octets:
+        h = ((h ^ o) * 0x100000001B3) & MASK
+    return h
+
+
+def mix(z):
+    """The world's mixer (`athena::world::mix`)."""
+    z = (z + 0x9E3779B97F4A7C15) & MASK
+    z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & MASK
+    z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & MASK
+    return z ^ (z >> 31)
+
+
+def held(expression):
+    """A held expression, one in sixteen by its own octets' key (`athena::world::held`): never written into a section."""
+    return mix(fnv(expression.encode())) % 16 == 0
+
+
+def rules_menu(a, m, b, key, others=None):
+    """The table that stands above a rules question (the record §13): the records the chain will write (`rules_keys`), among
+    `others` records of the same radix whose expressions it will not write (as many as it writes, where none is given). The
+    others are the pool's lines of least rank under `key`, and the table's order is its lines' rank under `key` and a second
+    salt (a line's rank is the world's mixer over the key and the line's octets, so the table is the same wherever it is drawn).
+    Every line is a true record of radix b, and no two lines share an expression, so each expression the chain writes is
+    answered by one line above it."""
+    need = rules_keys(a, m, b)
+    left = {line.split(" = ")[0] for line in need}
+    pool = {f"{x} * {k} = {numeral(x * k, b)}" for x in range(b) for k in range(2, b)}
+    pool |= {f"{numeral(x * k, b)} + {c} = {numeral(x * k + c, b)}" for x in range(b) for k in range(2, b) for c in range(b - 1)}
+    rank = lambda salt: lambda line: (mix(key ^ salt ^ fnv(line.encode())), line)
+    pool = sorted((line for line in pool if line.split(" = ")[0] not in left), key=rank(RULES_OTHERS))
+    return sorted(need + pool[:len(need) if others is None else others], key=rank(RULES_ORDER))
+
+
+def rules_passage(a, m, b, key, others=None):
+    """A rules record (the record §13): the table (`rules_menu`), a line a record, then the question `A * m = ` and what the
+    worked world writes after it, every numeral in radix b. Returns the passage up to the question's `= ` and what follows it.
+    The radix is named nowhere: it is what the table above the question says, and each record line of the chain stands, whole,
+    as a line of that table."""
+    question, rest = worked_record(a, m, b)
+    return "".join(line + "\n" for line in rules_menu(a, m, b, key, others)) + question, rest
+
+
+def rules_draw(key, keep_held=False):
+    """The rules world's draw at `key`: `(a, m, b)`, a radix of 3 to 10, a multiplier of 2 to b - 1 and an operand of one to
+    five places in that radix. A draw whose radix is the held radix (seven) or whose expression is held (`held`, its numerals
+    as written) is never written into a section and is drawn again from its stream; with `keep_held` the draw kept is the
+    first that is held in either way (a panel's)."""
+    z = mix(key ^ RULES_DRAW)
+    while True:
+        def draw(n):
+            nonlocal z
+            z = mix(z)
+            return z % n
+        b = 3 + draw(8)
+        m = 2 + draw(b - 2)
+        width = 1 + draw(5)
+        low = 0 if width == 1 else b ** (width - 1)
+        a = low + draw(b ** width - low)
+        if (b == RULES_HELD_RADIX or held(f"{numeral(a, b)} * {m}")) == keep_held:
+            return a, m, b
+
+
+def rules_record(key, keep_held=False):
+    """The rules world's record at `key`: its draw's passage up to the question's `= ` and what follows it, and the radix."""
+    a, m, b = rules_draw(key, keep_held)
+    return rules_passage(a, m, b, key) + (b,)
+
+
+RULES_PANEL = 0x70616E656C0A0A04
+
+
+def rules_panel(n=4):
+    """The rules world's held panels (the record §13), as rows of `name<TAB>prompt<TAB>reference` with a line feed written
+    as backslash n. For each radix of 3 to 10 and each width of one to five places, up to `n` products no section writes
+    (twice as many in the held radix): any product in the held radix, a held expression in the others (where a radix holds
+    few products at a width its held ones are taken in the order of their keys, and a radix with none at a width has no row
+    there). The first list holds a row a product, `rules:rB-wW:hN`, its table and question as the prompt and its chain as
+    the reference. The second holds a row a place where the chain asks a plain record's answer, `rules:rB-wW:hN:aK` (a
+    one-place product's own answer is its row `a0`): the text before it as the prompt and the answer as the reference, so
+    a write of a few places reads whether her answer is the table's above her. A ruler's rows: no section writes one."""
+    esc = lambda t: t.replace("\n", "\\n")
+    rows, ask_rows = [], []
+    for b in range(3, 11):
+        for width in range(1, 6):
+            low = 0 if width == 1 else b ** (width - 1)
+            count = 2 * n if b == RULES_HELD_RADIX else n
+            is_held = lambda a, m: b == RULES_HELD_RADIX or held(f"{numeral(a, b)} * {m}")
+            if (b - 2) * (b ** width - low) <= 4096:
+                products = [(a, m) for m in range(2, b) for a in range(low, b ** width) if is_held(a, m)]
+                products = sorted(products, key=lambda am: mix(RULES_PANEL ^ (b << 48) ^ (am[0] << 8) ^ am[1]))[:count]
+            else:
+                products, z = [], mix(RULES_PANEL ^ (b << 48) ^ (width << 40))
+                while len(products) < count:
+                    z = mix(z)
+                    m = 2 + z % (b - 2)
+                    z = mix(z)
+                    a = low + z % (b ** width - low)
+                    if is_held(a, m) and (a, m) not in products:
+                        products.append((a, m))
+            for k, (a, m) in enumerate(products):
+                name = f"rules:r{b}-w{width}:h{k}"
+                question, rest = rules_passage(a, m, b, mix(RULES_PANEL ^ fnv(name.encode())))
+                rows.append(f"{name}\t{esc(question)}\t{esc(rest)}")
+                whole = question + rest
+                places = [r for r in asks(whole) if r[0] > len(question)] or [(len(question), len(whole))]
+                for j, (start, end) in enumerate(places):
+                    ask_rows.append(f"{name}:a{j}\t{esc(whole[:start])}\t{esc(whole[start:end])}")
+    return rows, ask_rows
 
 
 def asks(text):
@@ -364,18 +570,34 @@ def worked_sources(a, m):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    p.add_argument("expression")
+    p.add_argument("expression", nargs="?")
     p.add_argument("--radix", type=int, default=B)
     p.add_argument("--worked", action="store_true", help="a product's worked chain, with the count of its places by kind")
+    p.add_argument("--rules", type=int, metavar="KEY", help="the rules world's passage for the product in --radix: the table drawn at KEY, the question and its worked chain")
+    p.add_argument("--rules-panel", nargs=2, metavar=("OUT", "ASKS"), help="write the rules world's held panels: a row a held product, and a row a place that asks a record's answer")
     a = p.parse_args()
+    if a.rules_panel:
+        for path, rows in zip(a.rules_panel, rules_panel()):
+            with open(path, "x") as f:
+                f.write("".join(row + "\n" for row in rows))
+            print(f"{path}: {len(rows)} rows")
+        return
+    if a.expression is None:
+        raise SystemExit("an expression is `A * m`, `N / m`, `A + B` or `A - B`")
     words = a.expression.split()
     if len(words) != 3 or not (words[0].isdigit() and words[2].isdigit()) or words[1] not in "*/+-":
         raise SystemExit("an expression is `A * m`, `N / m`, `A + B` or `A - B`")
     x, op, y = int(words[0]), words[1], int(words[2])
     b = a.radix
+    if a.rules is not None or (a.worked and b != B):
+        if op != "*" or not 3 <= b <= 10 or (x := numeral_value(words[0], b)) is None or not 2 <= y < b:
+            raise SystemExit("a rules record is a product's, `A * m` written in a radix of 3 to 10 (`--radix`), m a digit of it from 2")
+        question, rest = rules_passage(x, y, b, a.rules) if a.rules is not None else worked_record(x, y, b)
+        print(question + rest)
+        return
     if a.worked:
-        if op != "*" or y >= B or b != B:
-            raise SystemExit("a worked chain is a product's, `A * m` with m one digit, in decimal")
+        if op != "*" or y >= B:
+            raise SystemExit("a worked chain is a product's, `A * m` with m one digit")
         text, sources = worked_sources(x, y)
         print(text)
         count = {}

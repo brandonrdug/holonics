@@ -63,6 +63,61 @@ card by the lead's line) is not in the tree; each script takes it as its argumen
 - `depth.py`, `depth.out`: the product asks of A1 to A3 pooled by the lines and the places behind the ask.
 - `leading.py`, `leading.out`: the two-digit products that differ, over the four reads: the last digit, and her leading digit
   less the reference's.
+- `answered_chain.py`, `answered_chain.out`: her free chains (the worked panel's bare questions, 300 places each) read line by
+  line against the world's step from her own lines above (`tools/unfold_world.py` `worked_next`, the record §11.9) and against
+  the reference chain's line; a record is read as its expression (her moves) and its answer against the world's answer to her
+  own expression (her meeting). Its control: on twelve chains with planted lines (a state's carry one high and the chain
+  followed from it; a product's answer ten high and followed; the reference chain with a carry changed and nothing following)
+  it reads the six carries and the two answers as each chain's first differing line, every line under a followed slip as the
+  world's step, and the two unfollowed chains' sum records as moves that differ.
+- `u3_steps.py`, `u3_steps.out`: the worked arm's panels by step, one row a step: the asks with the chain given, by step of the
+  chain; A4's plain deep panel; her world's lined panel by kind. `u3_places.py`, `u3_places.out`: the lead's place read on each
+  step's mean by kind of place (a near move, a far move, a table's answer, a carry, the form) and width, the records' answers
+  teacher-forced, and the winding written before its turn (a product record's leading digit) and after it (a state's carry).
+- `u3_fields.py`, `u3_fields.out`: her own share of the written symbol by the field of a chain's line, a run's first places
+  apart, at the control and after 200, 400 and 600 sections of the worked arm (the record §11.10). `u3_bits.py`, `u3_bits.out`:
+  the same places as her code in bits, by part (the form, a record's answer, a single digit carried, a carried run's first
+  place, its second place and its inside, the answer line): a place, a step and a chain, the joined write's beside her own
+  face's, and the reader's share where the lead's rows hold it; on a rules panel also by radix.
+  `e1_fields.py`: the same fields with the joined write's share, her own face's and the reader's side by side, for the reads
+  of an arm whose reader moves the write.
+- `v1_rules.py`, `v1_rules_plant.out`: the rules panel's asks (`python3 tools/unfold_world.py --rules-panel OUT ASKS`: 145 held
+  products of radices 3 to 10 and their 963 asks) scored as the table's answer, base ten's, or neither, by radix (ten, the held
+  radix seven, the rest), by kind of record and by whether the table's answer is base ten's. Its control, in the `.out`: a
+  planted writer of the table's answers reads "table" on all 963 asks, and a planted writer of base ten's reads "ten" on the
+  345 asks that differ (100 of radix seven's). `answered_chain.py` reads a rules row in its own radix (the name's `rB`); on the
+  panel's 132 chains a planted writer of the reference reads whole on every chain, and a planted writer who steps the chain
+  from her own lines and answers each record as base ten does reads 137 of her 565 records' answers as differing from the
+  world's answer to her own expression, every state as following, and 110 chains as differing. The panels and what she writes
+  on them are not in the tree.
+- `s1_switch.py`, `s1_switch.out`, `s1_switch_plant.out`, `s1_switch_split.out`: the switch that joins her face and the reader,
+  read on the held worked chains by field under the built law and five others (a key over her own read at the place with no
+  sum; with the act's sum; with the sum restarted at each line and at each field; with the act's sum heard through a gain),
+  beside her face alone, the series open and the better of the two at each place (the record §11.12, §11.13; guesses S1). It
+  reads the lead's `read-switch-parts` rows at one state and runs `tools/switch_ruler.py`'s series. The plain run fits on the
+  worked world's 279 training rows; `--plant` sets one coordinate of her read to say where the open series codes the written
+  symbol under her face, and the key at the place then reads 0.177 bits a place against the ceiling's 0.151 (0.224 unplanted);
+  `--split` fits on the alternate half of the training rows and reads the other half by kind, in bits a row. The rows are not
+  in the tree; the outputs hold means and counts. `--lines` adds the count of lines, by kind, at every place of which the
+  written symbol is the joined face's top with the reference above (a ruler), `--form` names a form place by the field it
+  follows (`s1_switch_form.out`), and `--fit OUT` writes law (b)'s fit as the engine's switch line and reads the panel back
+  through its integers. `s1_switch6.out`, `s1_switch6_form.out` and `s1_switch6_split.out` are the same reads at the edge
+  arm's step-6 state, where the arm of the switch read at each place starts, with `--common` (one scale a read); the fit
+  file itself is not in the tree. `--parted` adds, for each law, the share of the chains' places whose switch stands
+  between 0.1 and 0.9, under 0.1 and over 0.9 (`s1_switch6_parted.out`, the record §11.13's last paragraph).
+- `g2_slip.py`, `g2_slip.out`: a run that slips a place, read on 480 drawn chains of radix 3 to 10 with a ruler's reader
+  (the record §11.14; guess F1): by field, the share of places whose written symbol the standing run holds, the share the
+  run slipped past one source place holds where it does not, and whether the place left out is a figure's last place.
+  `g1_presence.py`, `g1_presence.out`: for each field, the best address of the line grade and the best with a figure's
+  digit (the line above, the figure counted from the line's end or its beginning, the figure's first or last place), with
+  the share of places whose written symbol stands there (guess F2). Both read the world's law alone and nothing of hers.
+- `f1_fit.py`: the slip's key under the switch read at each place (guess F1's founding). From a state's switch line and
+  weighing line and the lead's `read-kind-parts ... head reads` rows at that state, it fits the slip's slopes over her
+  read at the place and its bias by the joint code's descent on the ruler's alternate half of the training rows, writes
+  a whole weighing line with only the slip's row and bias changed, and reads each set of rows by kind and the worked
+  panel by field: the code with the slip shut, laid at zero and fitted, the places where a slip hypothesis stands, the
+  share of them that hold the written symbol and the slip's share of the reader there. The rows, the lines and the fit
+  are not in the tree.
 
 Verification of the worked chain's change (December 2, 20:35 UTC, the same container): `cargo test -p athena --lib worked`
 passed, `python3 tools/test_unfold_world.py` passed, and `bash tools/lean_check.sh HolonicsResearch.Mathematics.Unfolding` built

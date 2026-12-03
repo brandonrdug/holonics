@@ -1,0 +1,64 @@
+chains 480 (radix 3 to 10, 60 a radix); the share of a field's places whose written symbol each hypothesis holds
+field                                                          places  the run   slipped past  slipped back  of the slips past, at a figure's last place
+answer: leading digits                                           864    0.380      0.021         0.052         0.000
+answer: settled digits                                          1251    0.302      0.034         0.066         0.000
+first state: multiplier                                          480    1.000      0.000         0.000             -
+first state: strand, first place                                 480    0.000      0.000         0.000             -
+first state: strand, later places                                771    0.968      0.000         0.021             -
+first state: strand, second place                                480    0.000      0.000         0.000             -
+first state: the 0                                               480    0.000      0.000         0.000             -
+form 1 after first state: multiplier                             480    1.000      0.000         0.000             -
+form 1 after first state: strand, later places                   371    1.000      0.000         0.000             -
+form 1 after first state: strand, second place                   109    1.000      0.000         0.000             -
+form 1 after product: first operand                             1731    0.254      0.168         0.000         1.000
+form 1 after product: second operand                            1731    1.000      0.000         0.000             -
+form 1 after state: multiplier                                  1251    1.000      0.000         0.000             -
+form 1 after state: newest settled digit                         480    0.504      0.100         0.000         1.000
+form 1 after state: older settled digits, first place            371    0.213      0.016         0.000         1.000
+form 1 after state: older settled digits, later places           400    0.968      0.007         0.000         1.000
+form 1 after state: strand, first place                          109    0.165      0.000         0.000             -
+form 1 after state: strand, first place after settled digits     371    0.000      1.000         0.000         1.000
+form 1 after state: strand, later places                         771    0.004      0.992         0.000         1.000
+form 1 after sum: first operand                                 1731    0.366      0.017         0.000         1.000
+form 1 after sum: second operand                                1731    0.111      0.000         0.000             -
+form 2 after first state: multiplier                             480    0.000      0.000         0.000             -
+form 2 after first state: strand, later places                   371    1.000      0.000         0.000             -
+form 2 after first state: strand, second place                   109    1.000      0.000         0.000             -
+form 2 after product: first operand                             1731    0.801      0.000         0.000             -
+form 2 after product: second operand                            1731    0.214      0.000         0.000             -
+form 2 after state: multiplier                                  1251    0.035      0.000         0.000             -
+form 2 after state: strand, first place                          109    0.138      0.000         0.000             -
+form 2 after state: strand, first place after settled digits     371    0.173      0.000         0.000             -
+form 2 after state: strand, later places                         771    0.136      0.000         0.000             -
+form 2 after sum: first operand                                 1731    0.221      0.000         0.000             -
+form 2 after sum: second operand                                1731    0.407      0.000         0.000             -
+form 3 after first state: multiplier                             480    0.000      0.000         0.000             -
+form 3 after first state: strand, later places                   371    1.000      0.000         0.000             -
+form 3 after first state: strand, second place                   109    1.000      0.000         0.000             -
+form 3 after product: first operand                             1731    1.000      0.000         0.000             -
+form 3 after product: second operand                            1731    1.000      0.000         0.000             -
+form 3 after state: multiplier                                  1251    1.000      0.000         0.000             -
+form 3 after state: strand, first place                          109    1.000      0.000         0.000             -
+form 3 after state: strand, first place after settled digits     371    1.000      0.000         0.000             -
+form 3 after state: strand, later places                         771    1.000      0.000         0.000             -
+form 3 after sum: first operand                                 1731    1.000      0.000         0.000             -
+form 3 after sum: second operand                                1731    1.000      0.000         0.000             -
+line feed                                                       5193    0.429      0.100         0.000         1.000
+product: answer, last digit                                     1043    0.214      0.006         0.024         0.000
+product: answer, leading digit                                  1043    0.281      0.087         0.000         0.000
+product: answer, one digit                                       688    0.230      0.076         0.000         0.000
+product: first operand                                          1731    0.109      0.007         0.000         0.000
+product: second operand                                         1731    1.000      0.000         0.000             -
+state: carry                                                    1251    0.421      0.000         0.000             -
+state: multiplier                                               1251    1.000      0.000         0.000             -
+state: newest settled digit                                     1251    0.418      0.276         0.000         0.000
+state: older settled digits, first place (the far run's first)   771    0.095      0.042         0.143         0.000
+state: older settled digits, later places                        538    0.229      0.009         0.043         0.000
+state: strand, first place (the far run's first)                 480    0.000      0.000         0.000             -
+state: strand, first place after settled digits                  771    0.615      0.000         0.000             -
+state: strand, later places                                     1309    0.704      0.008         0.022         0.000
+sum: answer, last digit                                         1137    0.495      0.002         0.063         0.000
+sum: answer, leading digit                                      1137    0.600      0.024         0.000         0.000
+sum: answer, one digit                                           594    0.537      0.029         0.000         0.000
+sum: first operand                                              2774    0.286      0.011         0.028         0.000
+sum: second operand                                             1731    0.860      0.000         0.000             -
