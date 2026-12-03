@@ -1153,3 +1153,8 @@ What a miss would name. (a): the wider rows pull the kinds' coefficients off the
 weighed. (b): a table's and a rule's addresses are not in the kinds' rows (they were deposited before those worlds), and
 the entries read her read at the place beside them. (c): the entering share through the kinds' rows opens on an act of
 those worlds, read at the answer's first place. (d) as N1t's.
+
+**N1s and N1m at the handoff (2026-12-03T04:54Z from `date -u`): not scored.** Both fits were running when the thread handed the
+lead on. N1s last printed "fit step 15: 0.1518 bits a place on the fit rows" of 30; N1m "fit step 5: 0.3069 bits a place on the fit rows" of 30. Neither had read a held row. Their rates
+as they stood, the launcher and the rows are kept outside the tree with the project's shared files (the record's §12.3);
+whoever finishes them scores the lines above as they were fixed.

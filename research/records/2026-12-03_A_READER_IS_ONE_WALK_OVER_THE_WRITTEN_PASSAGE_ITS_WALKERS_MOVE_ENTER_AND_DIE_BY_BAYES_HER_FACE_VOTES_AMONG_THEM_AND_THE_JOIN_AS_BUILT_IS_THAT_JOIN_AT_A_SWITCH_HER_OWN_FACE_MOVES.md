@@ -491,3 +491,59 @@ opening read at an act's end), and the count after them is still one state, one 
 material graded as unseen*: the lined panel's rows were read at every fit here and were in none; the ridge read of
 §11.5 was fitted on that panel's capitals', digits' and brackets' rows and read on its lowercase rows, and it founds
 nothing. *A ruler's reading counted as the machine's*: §11.8 is that failure, made and named.
+
+## 12. Where the work stands at the handoff (December 3, 05:00Z)
+
+The thread that derived this record hands the lead to another at this hour. This section says where each piece stands,
+so the next loop starts from the tree.
+
+**12.1 The law.** §2's walk with §11's four amendments: the own comparison is conditional and reaches only the choices
+among reading targets at its own place, masses held (§11.4); every rate row reads the operand `(r̂_t, q̄_t)` and an
+entry's row is founded through the kinds' trained rows (§11.5); a walker's biases are its hand's (§11.6); the reader's
+menu has an eighth move, to the unit's mark (§11.7). The ruler `n1_walk.py` holds all four behind the words
+`own given terms handed mark`, and a sixth word, `both`, adds a residual over her read beside the kinds' rows (written,
+never fitted).
+
+**12.2 The host realization.** `crates/engine/src/field/walkers.rs` with `Constitution::voted_terms` in `face.rs` is on
+the thread's branch (`claude/project-thread-nwl9vk`, ahead of `main` until it passes the PC's gate 1) with its own handoff
+beside it, `crates/engine/src/field/WALKERS_HANDOFF.md`. All four amendments are in.
+Eight tests pass under `cargo test -p holonics-engine --lib walkers`, among them the scan and its return against the
+ruler's vectors within `2^(−16)` (worst read: 2.4 millionths at a mass, 7.2 millionths of a bit at a code, 3.5 millionths
+at a covector's entry) and the vote against the three identities of `HNN/WalkerJoin.lean`. What has not run: the whole
+host suite and gate 1 on the PC; `docs/THE_ENGINE.md` §12 has no row for the module yet, so gate 1 refuses the branch
+until the row is written. What is not begun: the host wiring (the constitution's material, the pass, the face, the
+adjoint; the handoff's §9 gives each seam by file and line) and the card (its §10 lists a place's buffers each way).
+The founding through the kinds' rows (`entries kinds K`) is written and has no test.
+
+One difference between the ruler and the engine matters to a later fit: with `agree` and `mark` together the ruler's
+agreement block leaves the mark's mass out of its normalization, so its masses sum to one plus that mass. Every fit of
+§11 and of 12.3 ran without `agree`. The engine weighs the mark's walkers with the other readers, and the ruler takes
+that form before `agree` is fitted beside `mark`.
+
+**12.3 Two fits were running.** N1s (the mark's move, on the rows N1t was fitted on) and N1m (the same walk on the
+mix, which adds the rules world and the table world) are fixed in `GUESSES.md` and are not scored. At the handoff N1s
+stood at its fifteenth pass of thirty, 0.152 bits a place on its fit rows, and N1m at its first, 0.470. Their rates as
+they stood, the launcher, the ruler as run and the rows are kept outside the tree with the project's shared files; the
+rows and the rates stay out of git. They are scored by their guesses' lines and by §11.8: expected whole writes on
+every held slice, the lowercase moves first.
+
+**12.4 From the ruler to the engine.** `WalkerRows::founded_from` reads a rates text (the handoff's §8: a head
+`walk-rates D <D> scale <s> entries kinds <K>` and one named line a block). The ruler does not write that text yet:
+an `export` word that prints a fitted state's blocks in that order is the step between a fit and a founding on the
+card's state. N1t's rates are the founding to take until N1s is scored; N1s's replace them if its guess (d) holds
+(the capitals', digits' and brackets' moves and the chains stay where N1t left them).
+
+**12.5 The line.** By the lead's reports of 04:16Z to 04:29Z: the table world's arm T1 runs from V1A's sixth step's
+end; the images' second arm R2 follows it near 05:10Z for about 62 minutes; the walk's arm W1 is third and waits on
+12.2's wiring, the card's realization with its parity, and 12.4's founding. V1p stands stopped at its founding
+(§11.1) and is not rerun: its repair is the walk founded through trained rows, read by §11.8 before a section trains.
+W1's guess is fixed before its founding is read: the walk moves the place her free chains first differ at, the digit
+a product takes (§5, F1's read), and it is scored on her free writes over the whole panel beside the shown chains'
+code.
+
+**12.6 Decisions that stand, each with its reason's place.** The module and the word are `walkers` (`walk` is taken).
+The scan reads her face before the reader's chart term, so it is one pass (§8). Credit is local: every rate is
+credited at its own place with the incoming masses held (§6). The vote is the join; the join as built is that join
+behind a switch her own face moves (§3). A host-fitted row over her read is founded through rows the card trained
+(§11.8). The scan runs on the host inside a card run until its count of co-present terms against the launch latency
+says otherwise (the lead's read: one to two milliseconds a section).
