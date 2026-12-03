@@ -1854,3 +1854,42 @@ worked, binary and prose train halves. Read on the held panels, the answers' las
 places) and 5,364.2 to 3,467.5 (binary, 1,854). Every other worked place costs 4,203.2 to 4,206.5 over 7,115, and prose is
 unchanged with the gate at 0.00. The digits' pivots scatter, so she starts from a table and not from the radix. The ring handed
 the digit values, read beside as a ruler, would close two to three times as much.
+
+## R1b: R1's ring founded at place value by the Bombe's menu (fixed 2026-12-03T23:46Z from `date -u`, before any card read of R1b)
+
+**The change.** R1's founding line is replaced by one whose structure the Bombe's menu located. The menu treats the closure of the
+sum records as a linear system on each ring ([the receipts](../2026-12-03_ring/README.md), "R1b"):
+- on all four rings, stride `10 mod q` and pivots `u·d`;
+- every held sum closes, and so does every product record, which the solve never used.
+
+Everything else is R1's: the law, the base (F2's step 6), the diet, the sections and the reads. The control is R1's control A, whose
+three steps are run; R1b runs on the build A ran on.
+
+Why the change is the founding and not softer kernels: on R1's founding, a host read of the covector at the digit kernels sharpens
+the table's own pivots and lowers the radix's mass on every ring, at every softness from 1 to 0.25 of the founded one. On the state
+handed the digit values, the same read points toward the radix. A free table closes any map it has met, so deposition from R1's
+founding does not reach place value.
+
+**The guess, at R1b's third step against A's third step** (R1's clauses as amended):
+- (a) First departures at every answer digit of a record (the wide count) halve or better. The narrow count is reported beside it.
+- (b) Whole chains of two places or more number the control's plus 3 or more.
+- (c) Binary records written whole on the 143-row panel number the control's plus 5 or more. A miss is expected: binary's first
+  departures are at copying long operands into the opening state, which no check at the answer reaches.
+- (d) Her code at a prose word's fourth and later letters falls by 0.05 bits a letter or more, in books and in web. A miss is
+  expected: the founding moves prose by +1.8 bits over 20,598 places.
+- (e) Every one-move kind stands within 2 wholes, the code panel within 4, and the prose writes' share of words in the lexicon
+  within 0.02.
+- (f) Beside the rule: every digit's pivot stays on the radix family `u·d mod q` on all four rings at s3.
+
+R1b enters the line only if (a), (b) and (e) hold.
+
+**The stop.** R1b stops at s1 or s2 for either of these reasons:
+- its wide (a) count stands no lower than R1's arm at that step (15 at s1, 12 at s2, against the control's 18 and 18);
+- R1's stop line trips.
+
+**The reads, trimmed at 23:51Z.**
+- At s0 to s2, the chains panel and the lowercase moves panel.
+- At s3, every panel and the prose head reads.
+- Cavity, loudness and the ring-row dump, which (f) reads, only if R1b enters the line.
+
+Reason for the trim: writes took about 21 of a step's 25 minutes, and C's s3 cavity took 23.
