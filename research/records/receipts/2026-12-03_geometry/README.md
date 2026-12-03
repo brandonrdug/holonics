@@ -23,6 +23,10 @@ The record: [the digits close into a ring in her states](../../2026-12-03_THE_DI
 - [`close_read.py`](close_read.py), [`close_read.out`](close_read.out): §9's close. Does her read at the first place of the
   line after a sum line tell the answer line from a state line? It is read beside the page's landmark, a one-place strand two
   lines up, on the same rows.
+- [`prose_read.py`](prose_read.py), [`prose_read.out`](prose_read.out): §10's prose read. On 200 held prose lines (books and
+  web) at F2's step-6 mean: her code by a letter's place in its word, and the letter k places back read from her unit read,
+  split by whether it stands in the word being read or the word before. It reads the lead's `read-kind-parts` rows and the
+  state's CODEC; the lines themselves are private and stay under `.local/` on the PC.
 - [`ring_swings.py`](ring_swings.py), [`ring_swings.out`](ring_swings.out): §3 and §4 of the attention record of
   December 3. On radix ten's rings 3, 9, 11, 7, 13, 37 and 101 and radix two's 3, 5, 7, 9, 15 and 17, it checks that a numeral's
   step is a swing about its digit's pivot (the Alexander quandle with the radix as its multiplier), that the swing is
