@@ -1,0 +1,11 @@
+line starts after a sum line: training 132 (37 answer lines), panel 216 (48 answer lines)
+the page's landmark (the strand two lines up has one place) tells them on the panel: 1.000
+her read at the place    l2  0.01: held accuracy 0.852; answers read as answers 0.562, states as states 0.935; train 1.000
+her read at the place    l2  0.10: held accuracy 0.870; answers read as answers 0.583, states as states 0.952; train 0.977
+her read at the place    l2  1.00: held accuracy 0.866; answers read as answers 0.458, states as states 0.982; train 0.917
+the question's read      l2  0.01: held accuracy 0.778; answers read as answers 0.000, states as states 1.000; train 0.720
+the question's read      l2  0.10: held accuracy 0.778; answers read as answers 0.000, states as states 1.000; train 0.720
+the question's read      l2  1.00: held accuracy 0.778; answers read as answers 0.000, states as states 1.000; train 0.720
+both                     l2  0.01: held accuracy 0.852; answers read as answers 0.562, states as states 0.935; train 1.000
+both                     l2  0.10: held accuracy 0.870; answers read as answers 0.583, states as states 0.952; train 0.977
+both                     l2  1.00: held accuracy 0.866; answers read as answers 0.458, states as states 0.982; train 0.917
