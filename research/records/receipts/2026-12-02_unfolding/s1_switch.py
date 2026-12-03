@@ -5,7 +5,7 @@ usage: s1_switch.py TOOLS PANEL TRAIN_PARTS PANEL_PARTS STATE [--plant] [--split
 
 TOOLS is the tree's `tools` directory (for `switch_ruler.py`'s reading of the rows and its series). PANEL is the worked panel (name,
 question, chain; tab separated, a line feed written as backslash n). TRAIN_PARTS and PANEL_PARTS are the lead's `read-switch-parts`
-rows at one state, on the worked world's training rows and on the panel; STATE is that state, read only for the switch's key (its
+rows at one state, on the worked world's training rows and on the panel; STATE is that state (or its switch line alone, as the lead writes it), read only for the switch's key (its
 slopes over the key's read and its log-odds inside an act). None of the four is in the tree. `u3_fields.py` stands beside this file
 and its reading of a chain's fields is run.
 
@@ -65,8 +65,11 @@ steps = sum(1 for text in chains.values() if "\n" in text for line in text.split
 
 sr.KEYS[:] = ["read", "question"]
 state = open(sys.argv[5]).read().split("\n")
-at = [k for k, line in enumerate(state) if line.startswith("fovea ")][0]
-key = [int(v) for v in state[at + 4].split()]
+try:  # a switch line on its own (the lead's `switch_*.txt`), or a whole state with the switch line four lines under the fovea's
+    key = [int(v) for v in state[0].split()]
+except ValueError:
+    at = [k for k, line in enumerate(state) if line.startswith("fovea ")][0]
+    key = [int(v) for v in state[at + 4].split()]
 
 
 def read(path):
