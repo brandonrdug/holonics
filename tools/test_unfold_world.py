@@ -4,7 +4,8 @@ the surface's state lines (one length, held columns, each step one division of s
 product and upward for a quotient, a sum's and a difference's lines (two strands, the head's operands at the edges of their
 numbers), the world's reading of a written chain with a planted fault, a coarser chain as the same law at a higher radix, and the worked chain
 (each step a state and two plain records, with every stated move checked on the text), in ten and in any radix under the table that
-answers its records (the rules world). Run by gate 1."""
+answers its records (the rules world), and the table world (an expression of letters evaluated a meeting a step under a table drawn
+afresh at every key). Run by gate 1."""
 import random
 import sys
 from pathlib import Path
@@ -293,6 +294,73 @@ def main():
         panel_held &= whole.startswith(prompt + ref) and r is not None and r[2] == (r[0] * r[1] if " * " in line else r[0] + r[1]) and (line + ref) in prompt.split("\\n")
     check("the rules panel's rows are held (the held radix's, or a held expression), and each ask is a record of its row's chain that stands, whole, in the table above it",
           panel_held and {int(n.split(":")[1].split("-")[0][1:]) for n in by_name} == set(range(3, 11)))
+
+    # The table world (the record of December 3): an expression of letters evaluated a meeting a step under the table above it.
+    stepped = kept = moved = drawn = shown = True
+    for key in range(600):
+        table, expressions = u.table_draw(key)
+        question, rest = u.table_passage(table, expressions, key)
+        text = question
+        while (piece := u.table_next(text)) is not None:
+            text += piece
+        stepped &= text == question + rest
+        e = expressions[-1]
+        lines, answer = u.table_chain(e, table)
+        value = u.table_value(e, table)
+        kept &= (answer == value and len(lines) == 2 * (u.table_leaves(e) - 2) and all(u.table_value(u.table_read(l[:-3]), table) == value for l in lines[1::2])
+                 and all((r := u.table_line(l)) is not None and table[r[:3]] == r[3] for l in lines[::2]))
+        shown &= all(u.table_read(u.table_show(x)) == x for x in expressions)
+        sources, whole = u.table_sources(question, e, table), question + rest
+        moved &= len(sources) == len(rest) and all(ch == whole[len(question) + k] and (lag == 0 or whole[len(question) + k - lag] == ch) for k, (ch, _, lag) in enumerate(sources))
+        moved &= all(lag > 0 for _, kind, lag in sources if kind in ("meeting", "held", "value", "slid")) and sum(kind == "table" for _, kind, _ in sources) == u.table_leaves(e) - 1
+        menu, values, signs = u.table_menu(table, key), {x for x, _, _ in table}, {t for _, t, _ in table}
+        drawn &= (len(menu) == len(values) ** 2 * len(signs) and len({l.split(" = ")[0] for l in menu}) == len(menu) and question.startswith("".join(l + "\n" for l in menu))
+                  and 2 <= len(values) <= 4 and values <= set(u.TABLE_LETTERS) and 1 <= len(signs) <= 2 and signs <= set(u.TABLE_SIGNS) and not u.held(question[:-3])
+                  and 1 <= len(expressions) <= 3 and all(2 <= u.table_leaves(x) <= 6 for x in expressions) and not set(question + rest) & set(u.TABLE_HELD_LETTERS)
+                  and u.table_record(key) == (question, rest))
+    check("the table world's steps from a bare question are its record, with nothing handed to the step but the text", stepped)
+    check("every question of a table chain names one value, its records are the table's lines, and its last answer is the value", kept)
+    check("an expression is read back from the line it is written as", shown)
+    check("every moved place of a table chain holds its source's symbol at its lag, and the table is asked once a meeting", moved)
+    check("a section's table record: a whole table of two to four letters under one or two signs, one to three expressions of two to six values, no held letter and no held passage", drawn)
+    T = "a * a = b\na * b = a\nb * a = a\nb * b = b\n"
+    check("the table world steps from her lines as written",
+          u.table_next(T + "a * b * b = ") == "\na * b = a" and u.table_next(T + "a * b * b = \na * b = b") == "\nb * b = "
+          and u.table_next(T + "a * b * b = \na * b = b\nb * b = ") == "b" and u.table_next(T + "a * b = ") == "a"
+          and u.table_next(T + "a * ( b * a ) = ") == "\nb * a = a" and u.table_next(T + "a * ( b * a ) = \nb * a = a") == "\na * a = "
+          and u.table_next(T + "a * ( b * a * b ) = \nb * a = a") == "\na * ( a * b ) = " and u.table_next(T + "a * b * b = \nb * b = ") == "b"
+          and u.table_next(T + "a * b * a = \na * b = a\na * a = b\nb * a * ( a * b ) = ") == "\nb * a = a")
+    check("the table world reads no chain where a line is none of its kinds, where the table has no line, and none past the answer",
+          u.table_next(T + "a * b = a") is None and u.table_next(T + "a * b * b = \na * b = a\na * b = a") is None and u.table_next(T + "a * c = ") is None
+          and u.table_next(T + "a * b * b = \na * ") is None and u.table_next(T + "a * ( b ) = ") is None and u.table_next(T + "( a * b ) * b = ") is None
+          and u.table_next(T) is None and u.table_next("a * b * b = ") is None and u.table_value(("a", "*", "c"), {("a", "*", "b"): "a"}) is None)
+    check("the first meeting is the first place two values stand with one sign between them, and its parentheses go with it where it stood alone",
+          u.table_meeting(u.table_read("a * b * ( c + d )")) == ("a", "*", "b", 0, False) and u.table_meeting(u.table_read("a * ( b + ( c + d ) ) * e")) == ("c", "+", "d", 12, True)
+          and u.table_meeting(u.table_read("a * ( b + c + d )")) == ("b", "+", "c", 6, False) and u.table_show(u.table_put(u.table_read("a * ( b + c ) * e"), "z")) == "a * z * e"
+          and u.table_show(u.table_put(u.table_read("a * ( b + c + d )"), "z")) == "a * ( z + d )")
+    check("the table world is drawn by the world's own mixer, the same wherever it is drawn",
+          u.TABLE_HELD_LETTERS == "egrsvw"
+          and u.table_record(261) == ("d & d = n\nn & n = d\nn & d = d\nd & n = n\nn & ( n & d ) & ( n & n ) = ", "\nn & d = d\nn & d & ( n & n ) = \nn & d = d\nd & ( n & n ) = \nn & n = d\nd & d = n")
+          and u.table_record(9) == ("c * c = h\nc & h = c\nh * h = h\nh & h = h\nh * c = c\nc & c = h\nh & c = c\nc * h = c\nc & c * ( h & c ) = ", "\nc & c = h\nh * ( h & c ) = \nh & c = c\nh * c = c")
+          and u.table_record(323, True) == ("k * q = k\nk * k = k\nq * k = q\nq * q = q\nq * q = ", "q"))
+    rows, ask_rows = (([line.split("\t") for line in part]) for part in u.table_panel())
+    by_name = {name: (prompt, ref) for name, prompt, ref in rows}
+    panel_held = len(by_name) == len(rows) == 54 and len({r[0] for r in ask_rows}) == len(ask_rows)
+    for name, prompt, ref in rows:
+        text = prompt.replace("\\n", "\n")
+        last = u.table_read(text.split("\n")[-1][:-3])
+        letters = set(text) & set(u.TABLE_ALPHABET)
+        panel_held &= (letters <= set(u.TABLE_HELD_LETTERS) if ":letters-" in name else u.held(text[:-3]) and not letters & set(u.TABLE_HELD_LETTERS))
+        panel_held &= u.table_leaves(last) == int(name.split("-L")[1].split(":")[0]) and ("(" in u.table_show(last)) == ("nested" in name)
+        stepped_text = text
+        while (piece := u.table_next(stepped_text)) is not None:
+            stepped_text += piece
+        panel_held &= stepped_text == text + ref.replace("\\n", "\n")
+    for name, prompt, ref in ask_rows:
+        whole = "".join(by_name[name.rsplit(":a", 1)[0]])
+        lines = prompt.split("\\n")
+        panel_held &= whole.startswith(prompt + ref) and (lines[-1] + ref) in lines[:-1] and u.table_next(prompt.replace("\\n", "\n")) == ref
+    check("the table panel's rows are held (a held passage, or held letters alone), the world's steps write each reference, and each ask is a line that stands in the table above it", panel_held)
 
 
 if __name__ == "__main__":

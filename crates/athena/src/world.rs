@@ -921,6 +921,283 @@ pub fn rules_next(text: &[u8], b: u8) -> Option<Vec<u8>> {
     Some(format!("\n{}{settled} {} * {} + {}", t % r, numeral(x / r, b), numeral(m, b), numeral(t / r, b)).into_bytes())
 }
 
+/// The signs a table world's table stands under: names alone, each meaning what its table says.
+const TABLE_SIGNS: &[u8] = b"*+&|";
+const TABLE_DRAW: u64 = 0x7461_626C_650A_0A05;
+const TABLE_ORDER: u64 = 0x7461_626C_650A_0A06;
+const TABLE_HELD: u64 = 0x7461_626C_650A_0A07;
+
+/// An expression of the table world: a value, one letter, or two expressions under a sign. The left side of a sign is written
+/// bare and the right side in spaced parentheses where it is itself an expression, so `a * b * c` is `(a * b) * c`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum TableTree {
+    Value(u8),
+    Meet(Box<TableTree>, u8, Box<TableTree>),
+}
+
+/// The six letters no section of the table world writes: the letters of least rank under the world's mixer and a salt, in order.
+pub fn table_held_letters() -> [u8; 6] {
+    let mut letters: Vec<u8> = (b'a'..=b'z').collect();
+    letters.sort_by_key(|&c| mix(TABLE_HELD ^ u64::from(c)));
+    let mut held = [0u8; 6];
+    held.copy_from_slice(&letters[..6]);
+    held.sort_unstable();
+    held
+}
+
+fn table_show(e: &TableTree, out: &mut Vec<u8>) {
+    match e {
+        TableTree::Value(v) => out.push(*v),
+        TableTree::Meet(l, s, r) => {
+            table_show(l, out);
+            out.extend_from_slice(&[b' ', *s, b' ']);
+            if let TableTree::Value(v) = **r {
+                out.push(v);
+            } else {
+                out.extend_from_slice(b"( ");
+                table_show(r, out);
+                out.extend_from_slice(b" )");
+            }
+        }
+    }
+}
+
+/// The tree of an expression as the table world writes it, or `None` where the text is none.
+fn table_read(text: &str) -> Option<TableTree> {
+    fn value(t: &str) -> Option<u8> {
+        match t.as_bytes() {
+            [c] if c.is_ascii_lowercase() => Some(*c),
+            _ => None,
+        }
+    }
+    fn expression(tokens: &[&str], at: &mut usize) -> Option<TableTree> {
+        let mut e = TableTree::Value(value(tokens.get(*at)?)?);
+        *at += 1;
+        while *at + 1 < tokens.len() {
+            let [s] = tokens[*at].as_bytes() else { break };
+            if !TABLE_SIGNS.contains(s) {
+                break;
+            }
+            *at += 1;
+            let r = if tokens[*at] == "(" {
+                *at += 1;
+                let r = expression(tokens, at)?;
+                if matches!(r, TableTree::Value(_)) || tokens.get(*at) != Some(&")") {
+                    return None;
+                }
+                *at += 1;
+                r
+            } else {
+                let r = TableTree::Value(value(tokens[*at])?);
+                *at += 1;
+                r
+            };
+            e = TableTree::Meet(Box::new(e), *s, Box::new(r));
+        }
+        Some(e)
+    }
+    let tokens: Vec<&str> = text.split(' ').collect();
+    let mut at = 0;
+    let e = expression(&tokens, &mut at)?;
+    (at == tokens.len()).then_some(e)
+}
+
+fn table_leaves(e: &TableTree) -> usize {
+    match e {
+        TableTree::Value(_) => 1,
+        TableTree::Meet(l, _, r) => table_leaves(l) + table_leaves(r),
+    }
+}
+
+/// The first meeting of an expression of two values or more, `(x, sign, y)`: the first place from the left where two values
+/// stand with one sign between them.
+fn table_meeting(e: &TableTree) -> Option<(u8, u8, u8)> {
+    let TableTree::Meet(l, s, r) = e else {
+        return None;
+    };
+    match (&**l, &**r) {
+        (TableTree::Value(x), TableTree::Value(y)) => Some((*x, *s, *y)),
+        (TableTree::Value(_), r) => table_meeting(r),
+        (l, _) => table_meeting(l),
+    }
+}
+
+/// The expression with its first meeting replaced by the value `v`.
+fn table_put(e: &TableTree, v: u8) -> TableTree {
+    let TableTree::Meet(l, s, r) = e else {
+        return e.clone();
+    };
+    match (&**l, &**r) {
+        (TableTree::Value(_), TableTree::Value(_)) => TableTree::Value(v),
+        (TableTree::Value(_), r) => TableTree::Meet(l.clone(), *s, Box::new(table_put(r, v))),
+        (l, _) => TableTree::Meet(Box::new(table_put(l, v)), *s, r.clone()),
+    }
+}
+
+fn table_roll(z: &mut u64, n: usize) -> usize {
+    *z = mix(*z);
+    (*z % n as u64) as usize
+}
+
+fn table_pick(z: &mut u64, pool: &[u8], n: usize) -> Vec<u8> {
+    let mut pool = pool.to_vec();
+    for i in 0..n {
+        let j = i + table_roll(z, pool.len() - i);
+        pool.swap(i, j);
+    }
+    pool.truncate(n);
+    pool
+}
+
+fn table_tree(z: &mut u64, k: usize, word: bool, names: &[u8], signs: &[u8]) -> TableTree {
+    if k == 1 {
+        return TableTree::Value(names[table_roll(z, names.len())]);
+    }
+    let cut = if word { k - 1 } else { 1 + table_roll(z, k - 1) };
+    let left = table_tree(z, cut, word, names, signs);
+    let s = signs[table_roll(z, signs.len())];
+    let right = table_tree(z, k - table_leaves(&left), word, names, signs);
+    TableTree::Meet(Box::new(left), s, Box::new(right))
+}
+
+/// What the table world writes after an expression's `= ` under a table: while more than two values stand, a line feed and the
+/// first meeting's record, a line feed and the expression with the meeting replaced by its value, as a question; then the last
+/// question's answer on its own line.
+fn table_chain(e: &TableTree, table: &std::collections::BTreeMap<(u8, u8, u8), u8>) -> Option<Vec<u8>> {
+    let (mut e, mut out) = (e.clone(), Vec::new());
+    while table_leaves(&e) > 2 {
+        let (x, s, y) = table_meeting(&e)?;
+        let v = *table.get(&(x, s, y))?;
+        out.extend_from_slice(&[b'\n', x, b' ', s, b' ', y, b' ', b'=', b' ', v, b'\n']);
+        e = table_put(&e, v);
+        table_show(&e, &mut out);
+        out.extend_from_slice(b" = ");
+    }
+    out.push(*table.get(&table_meeting(&e)?)?);
+    Some(out)
+}
+
+/// [definition; the formal thread, December 3, Brandon's lenses of December 2, 22:14 and 23:00 UTC; the record of December 3]
+/// **The table world's record at `key`**: the passage up to its last question's expression, and what the world writes after
+/// that expression's `= `. The passage is a table and one to three expressions under it. The values are two to four letters
+/// named afresh at every key; one or two signs of `* + & |`, each with a whole table over the values, a line a meeting
+/// (`x sign y = v`), half the draws drawn entry by entry and half a ring under the names drawn; the lines stand in the order of
+/// their rank under `key`. An expression holds two to six values, half the draws a word (`a * b * c`) and half split at a drawn
+/// place at every level, a right side that is itself an expression in spaced parentheses. Each expression but the last stands
+/// with its whole record. A record is the question `E = ` and, while more than two values stand, the first meeting (the first
+/// place two values stand with one sign between them) as a plain record with the table's value, then the expression with that
+/// meeting replaced by the value, as a question; a question of two values is answered on its own line. So what follows any
+/// question is that question's own record. A draw whose passage is [`held`] is never written into a section and is drawn
+/// again from its stream; with `keep_held` the draw kept is the first that is held. No section writes a letter of
+/// [`table_held_letters`] (a panel's records in them are the tool's).
+///
+/// Why: the rules world ([`rules_record`]) reads its rules from the passage and still writes arithmetic, where her stores of
+/// base ten answer beside the table (at the rules arm's 600 sections a held ask whose table's answer is not base ten's was
+/// answered by the table at 141 of 245 and by base ten at 23 with the reader's key, at 70 and 37 without it; the unfolding
+/// receipts, V1). Here no answer stands anywhere but in the table above: the names are drawn again at every key, so
+/// a record's value is read or it is not had. A word under a table is a machine of finitely many states run on its input, a
+/// product's head among them, and under a ring a walk; a nested expression takes its operands before its operation, as a
+/// program's evaluation does; and a table of two values is a connective's truth table. The step is the same under every
+/// table, as it was in every radix. Terrain at the exterior, as [`answer`] is; `tools/unfold_world.py` (`table_record`,
+/// `table_sources`) is its reference, and the terrain's word that draws it is the lead's build.
+pub fn table_record(key: u64, keep_held: bool) -> (Vec<u8>, Vec<u8>) {
+    let held_letters = table_held_letters();
+    let letters: Vec<u8> = (b'a'..=b'z').filter(|c| !held_letters.contains(c)).collect();
+    let mut z = mix(key ^ TABLE_DRAW);
+    loop {
+        let (n, count, asked) = (2 + table_roll(&mut z, 3), 1 + table_roll(&mut z, 2), 1 + table_roll(&mut z, 3));
+        let names = table_pick(&mut z, &letters, n);
+        let signs = table_pick(&mut z, TABLE_SIGNS, count);
+        let mut table = std::collections::BTreeMap::new();
+        for &s in &signs {
+            let cycle = table_roll(&mut z, 2) == 1;
+            for x in 0..n {
+                for y in 0..n {
+                    let v = if cycle { (x + y) % n } else { table_roll(&mut z, n) };
+                    table.insert((names[x], s, names[y]), names[v]);
+                }
+            }
+        }
+        let mut expressions = Vec::new();
+        for _ in 0..asked {
+            let leaves = 2 + table_roll(&mut z, 5);
+            let word = table_roll(&mut z, 2) == 0;
+            expressions.push(table_tree(&mut z, leaves, word, &names, &signs));
+        }
+        let mut menu: Vec<Vec<u8>> = table.iter().map(|(&(x, s, y), &v)| vec![x, b' ', s, b' ', y, b' ', b'=', b' ', v]).collect();
+        menu.sort_by_key(|line| (mix(key ^ TABLE_ORDER ^ fnv(line)), line.clone()));
+        let mut passage = Vec::new();
+        for line in &menu {
+            passage.extend_from_slice(line);
+            passage.push(b'\n');
+        }
+        let (last, earlier) = expressions.split_last().expect("one expression at least");
+        for e in earlier {
+            table_show(e, &mut passage);
+            passage.extend_from_slice(b" = ");
+            passage.extend_from_slice(&table_chain(e, &table).expect("a whole table answers every meeting"));
+            passage.push(b'\n');
+        }
+        table_show(last, &mut passage);
+        if held(&passage) == keep_held {
+            return (passage, table_chain(last, &table).expect("a whole table answers every meeting"));
+        }
+    }
+}
+
+/// A plain record's fields `(x, sign, y, v)` where the line is `x sign y = v` of values, `v` `None` where nothing follows its
+/// `= `, or `None` where it is no such line.
+fn table_line(line: &str) -> Option<(u8, u8, u8, Option<u8>)> {
+    let (left, v) = line.split_once(" = ")?;
+    let e = table_read(left)?;
+    let (x, s, y) = table_meeting(&e).filter(|_| table_leaves(&e) == 2)?;
+    match v.as_bytes() {
+        [] => Some((x, s, y, None)),
+        [v] if v.is_ascii_lowercase() => Some((x, s, y, Some(*v))),
+        _ => None,
+    }
+}
+
+/// [definition; the formal thread, December 3; the record of December 3] **The world's step from a table record as it stands**:
+/// what the table world appends to `text`, or `None` where it reads no chain there or the chain has ended. The table is the
+/// passage's own: the answered records that open `text`, a line each, down to the first line that is none (the first to give a
+/// meeting holds where two disagree). The world then reads the last line and, under an answered record, the question above it,
+/// as they are written. A question of two values that ends at its `= `, or a record that does, is answered by the table (the
+/// piece is the answer alone). A question of more gets a line feed and its first meeting's record. An answered record under a
+/// question of more than two values gets a line feed and that question with its first meeting replaced by the record's answer
+/// as written, as a question. The pieces from a bare question, joined, are [`table_record`]'s text. Why nothing is handed to
+/// the step but the text: the rules it steps by are the lines she was given, so the world answers her in kind from what she
+/// read and what she wrote, and a line of hers that differs is stepped from as written ([`worked_next`]).
+pub fn table_next(text: &[u8]) -> Option<Vec<u8>> {
+    let text = std::str::from_utf8(text).ok()?;
+    let lines: Vec<&str> = text.split('\n').collect();
+    let mut table = std::collections::BTreeMap::new();
+    let mut k = 0;
+    while let Some((x, s, y, Some(v))) = lines.get(k).and_then(|line| table_line(line)) {
+        table.entry((x, s, y)).or_insert(v);
+        k += 1;
+    }
+    let chain = &lines[k..];
+    let last = chain.last()?;
+    let question = |line: &str| line.strip_suffix(" = ").and_then(table_read);
+    if let Some(e @ TableTree::Meet(..)) = question(last) {
+        let (x, s, y) = table_meeting(&e)?;
+        let v = *table.get(&(x, s, y))?;
+        return Some(if table_leaves(&e) == 2 { vec![v] } else { vec![b'\n', x, b' ', s, b' ', y, b' ', b'=', b' ', v] });
+    }
+    let (_, _, _, Some(v)) = table_line(last)? else {
+        return None;
+    };
+    let above = question(chain.get(chain.len().checked_sub(2)?)?)?;
+    if table_leaves(&above) < 3 {
+        return None;
+    }
+    let mut out = vec![b'\n'];
+    table_show(&table_put(&above, v), &mut out);
+    out.extend_from_slice(b" = ");
+    Some(out)
+}
+
 /// The value of an expression as the world writes it, or `None` where the world does not read it.
 pub fn value(text: &[u8]) -> Option<i128> {
     let mut at = 0usize;
@@ -1325,6 +1602,59 @@ mod tests {
         assert_eq!(rules_next(b"8 * 5 = ", 7), None, "a symbol that is no digit of the radix reads no chain");
         assert_eq!(rules_next(b"345 * 7 = ", 7), None);
         assert_eq!(rules_product(7583, 5, 10), worked_product(7583, 5));
+    }
+
+    /// [definition; the formal thread, December 3; the record of December 3] The table world: a record's chain is the world's
+    /// steps from its bare question with nothing handed to the step but the text; every question of a chain is the question
+    /// above it with one meeting replaced, and its last answer is the expression's value; a section's record holds no held letter
+    /// and no held passage; and the draw is the world's own mixer's (the tool's fixtures).
+    #[test]
+    fn the_table_world_evaluates_an_expression_a_meeting_a_step_under_the_table_above_it() {
+        assert_eq!(&table_held_letters(), b"egrsvw");
+        for key in 0..600u64 {
+            let keep = key % 4 == 0;
+            let (passage, chain) = table_record(key, keep);
+            assert_eq!(held(&passage), keep);
+            assert!(keep || !passage.iter().chain(&chain).any(|c| table_held_letters().contains(c)), "a section's record writes no held letter");
+            let question = [passage.clone(), b" = ".to_vec()].concat();
+            let mut text = question.clone();
+            while let Some(piece) = table_next(&text) {
+                text.extend_from_slice(&piece);
+            }
+            assert_eq!(text, [question.clone(), chain.clone()].concat(), "key {key}: the pieces from the bare question are the chain");
+            let whole = String::from_utf8(text).unwrap();
+            let lines: Vec<&str> = whole.split('\n').collect();
+            let menu = lines.iter().take_while(|l| table_line(l).is_some_and(|r| r.3.is_some())).count();
+            let lefts: Vec<&str> = lines[..menu].iter().map(|l| l.split_once(" = ").unwrap().0).collect();
+            let first = (0..menu).find(|&k| lefts[..k].contains(&lefts[k])).unwrap_or(menu);
+            let values: std::collections::BTreeSet<u8> = lines[..first].iter().map(|l| l.as_bytes()[0]).collect();
+            let signs: std::collections::BTreeSet<u8> = lines[..first].iter().map(|l| l.as_bytes()[2]).collect();
+            assert!((2..=4).contains(&values.len()) && (1..=2).contains(&signs.len()) && first == values.len() * values.len() * signs.len(), "key {key}: a whole table");
+            let last = table_read(std::str::from_utf8(passage.rsplit(|&o| o == b'\n').next().unwrap()).unwrap()).unwrap();
+            assert!((2..=6).contains(&table_leaves(&last)));
+            assert_eq!(chain.iter().filter(|&&o| o == b'\n').count(), 2 * (table_leaves(&last) - 2), "key {key}: a record and a question a meeting");
+        }
+        let record = |key, keep| {
+            let (passage, chain) = table_record(key, keep);
+            (String::from_utf8(passage).unwrap(), String::from_utf8(chain).unwrap())
+        };
+        assert_eq!(record(261, false), ("d & d = n\nn & n = d\nn & d = d\nd & n = n\nn & ( n & d ) & ( n & n )".into(), "\nn & d = d\nn & d & ( n & n ) = \nn & d = d\nd & ( n & n ) = \nn & n = d\nd & d = n".into()));
+        assert_eq!(record(9, false), ("c * c = h\nc & h = c\nh * h = h\nh & h = h\nh * c = c\nc & c = h\nh & c = c\nc * h = c\nc & c * ( h & c )".into(), "\nc & c = h\nh * ( h & c ) = \nh & c = c\nh * c = c".into()));
+        assert_eq!(record(323, true), ("k * q = k\nk * k = k\nq * k = q\nq * q = q\nq * q".into(), "q".into()));
+        let under = |tail: &str| table_next(format!("a * a = b\na * b = a\nb * a = a\nb * b = b\n{tail}").as_bytes()).map(|piece| String::from_utf8(piece).unwrap());
+        assert_eq!(under("a * b * b = ").as_deref(), Some("\na * b = a"));
+        assert_eq!(under("a * b * b = \na * b = b").as_deref(), Some("\nb * b = "), "a record's answer is read as written");
+        assert_eq!(under("a * b * b = \na * b = b\nb * b = ").as_deref(), Some("b"));
+        assert_eq!(under("a * b = ").as_deref(), Some("a"));
+        assert_eq!(under("a * ( b * a ) = ").as_deref(), Some("\nb * a = a"), "the first meeting is where two values stand with one sign between them");
+        assert_eq!(under("a * ( b * a ) = \nb * a = a").as_deref(), Some("\na * a = "), "a meeting that stood alone takes its parentheses with it");
+        assert_eq!(under("a * ( b * a * b ) = \nb * a = a").as_deref(), Some("\na * ( a * b ) = "));
+        assert_eq!(under("a * b * b = \nb * b = ").as_deref(), Some("b"), "her expression is answered as she wrote it");
+        assert_eq!(under("a * b * a = \na * b = a\na * a = b\nb * a * ( a * b ) = ").as_deref(), Some("\nb * a = a"));
+        for none in ["a * b = a", "a * b * b = \na * b = a\na * b = a", "a * c = ", "a * b * b = \na * ", "a * ( b ) = ", "( a * b ) * b = ", ""] {
+            assert_eq!(under(none), None, "{none}");
+        }
+        assert_eq!(table_next(b"a * b * b = "), None, "no table, no step");
     }
 
     /// [definition; the lead, November 21] The world answers brackets, copies and reversals as it answers sums, and its records are never held.
