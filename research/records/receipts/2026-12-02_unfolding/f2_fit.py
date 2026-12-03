@@ -2,11 +2,12 @@
 """The figure address's grade rows fitted under the state's switch, and read where they stand (guess F2b's founding).
 
 usage: f2_fit.py TOOLS SWITCH TRAIN_PARTS [NAME=PARTS ...] address=KA [figrun=KF] [chains=PANEL] [out=FILE] [steps=N]
-                 [l2=X] [posterior] [depth=U,F] [weigh=FILE grades=KG biases=BG,BR]
+                 [l2=X] [posterior] [through] [depth=U,F] [weigh=FILE grades=KG biases=BG,BR]
 
 TOOLS is the tree's `tools` directory (`kind_ruler.py`'s reading of the rows and its face). SWITCH is the state's switch line
 in the engine's grains: its slopes over the question's head's read (2^-24), its log-odds inside an act and outside every act
-(2^-16 bits), its slopes over her read at the place (2^-24) and its running sum's gain (2^-16). TRAIN_PARTS (several files,
+(2^-16 bits), and under `placed` its slopes over her read at the place (2^-24) and its running sum's gain (2^-16); without
+`placed` the running sum is heard at a gain of one. TRAIN_PARTS (several files,
 with commas) and each PARTS are the lead's `read-kind-parts ... head reads` rows at that state, as F1's were (per reference
 place: label, offset in the act, written symbol, her face's codes, the question's mean read, the hypotheses as
 `class:evidence:kind:at`, the kinds' log-weights the state gives the place, the head's mean read, the edges, her read at the
@@ -21,7 +22,9 @@ her read at the place; the run begun at an address takes its own row, `⟨a_F, r
 m ∝ p ((1 − ρ) u + ρ f), f the reader's face with every other kind at the log-weight the state gives the place and ρ the
 switch run along the act as built (the head's read, her read's slopes, the act's sum of evidence through the gain). The 13
 rows are fitted by the joint code's own descent (Adam, her read scaled by one number) on the ruler's alternate half of the
-training rows. With `posterior` the descent starts from a logistic fit of whether an address holds the written symbol where
+training rows. With `through` (and `weigh=`) the rows are fitted as combinations of the state's own
+kinds' slopes over her read, the directions deposition already located on every kind of act, in place of free slopes. With
+`posterior` the descent starts from a logistic fit of whether an address holds the written symbol where
 it stands, from her read at the place through the same grade sum (in bits), so that no address starts shut before its
 slopes have told the places where it holds from those where it does not.
 
@@ -32,7 +35,8 @@ line with the 13 rows laid in: the grades at kinds KG … KG + U + F + 1, the ru
 BG … BG + U + F + 1 and BR, every other entry and the file's later lines as they were. The lead's layout of December 3
 (`figured`): `address=32 figrun=31 grades=17 biases=11,25`, the state's kinds 32. Read, means and counts only: on each set of rows
 by kind of row, bits a row with the addresses and their run shut, at zero and fitted; where an address holds the written
-symbol, the addresses' share of the reader's face there; with the panel, the same by field of a chain, and the chains' code in
+symbol, the addresses' share of the reader's face there, and the expected whole rows (the sum over rows of 2^-bits) shut and
+fitted; with the panel, the same by field of a chain, and the chains' code in
 nats a step beside them (a figure kept for the record's comparisons, never the claim).
 """
 import collections
@@ -55,15 +59,22 @@ opts_w = {k: opts.pop(k) for k in ("weigh", "grades", "biases") if k in opts}
 KF = int(opts.pop("figrun", str(KA + 2 * U * F)))
 G = U + F + 2 + 1  # the grade rows and the run's
 
-sw = [int(v) for v in open(sys.argv[2]).read().split("\n")[0].split()]
-D = (len(sw) - 3) // 2
-a_q, b_act, a_r, gain = np.array(sw[:D], float) / 2.0**24, sw[D] / 65536.0, np.array(sw[D + 2:2 * D + 2], float) / 2.0**24, sw[-1] / 65536.0
-
 train_rows, fit_labels = [], set()
 for path in sys.argv[3].split(","):
     rows_, labels_ = kr.load(path)
     train_rows += rows_
     fit_labels |= set(labels_)
+
+# the switch line: the key's slopes over the question's (head's) read and its two log-odds, and under `placed` her read's slopes
+# and the running sum's gain after them; without `placed` the sum is heard at a gain of one (`FoveaRows::run_gain`)
+sw = [int(v) for v in open(sys.argv[2]).read().split("\n")[0].split()]
+D = len(train_rows[0][10])
+a_q, b_act = np.array(sw[:D], float) / 2.0**24, sw[D] / 65536.0
+if len(sw) == 2 * D + 3:
+    a_r, gain = np.array(sw[D + 2:2 * D + 2], float) / 2.0**24, sw[-1] / 65536.0
+else:
+    assert len(sw) == D + 2, (len(sw), D)
+    a_r, gain = np.zeros(D), 1.0
 sets = {"train": train_rows}
 for name, path in opts.items():
     sets[name] = kr.load(path)[0]
@@ -127,12 +138,26 @@ class Set:
 
 tr = Set(train_rows)
 fit = np.array([r[0] in fit_labels for r in train_rows])
-mu = tr.r[fit].mean(axis=0)
-scale = float(np.sqrt(((tr.r[fit] - mu) ** 2).mean())) + 1e-9
-z_of = lambda s: (s.r - mu) / scale
+# the basis the rows are fitted in: her read itself, or with `through` the directions the card already trained, the state's own
+# kinds' slopes over her read (every kind with a row but the grades and the run), so a fitted row is a combination of rows that
+# deposition located on every kind of act and holds no direction that only the fit's few hundred rows showed
+BASIS = np.eye(D)
+if "through" in args and "weigh" in opts_w:
+    wl = [int(v) for v in open(opts_w["weigh"]).read().split("\n")[0].split()]
+    KG = int(opts_w["grades"])
+    own = [k for k in range(K_STATE) if not (KG <= k < KG + G - 1 or k == KF)]
+    rows_k = np.array([wl[k * 2 * D:k * 2 * D + D] for k in own], float) / 2.0**24
+    rows_k = rows_k[np.abs(rows_k).sum(axis=1) > 0]
+    BASIS = rows_k.T / np.linalg.norm(rows_k, axis=1)
+    print(f"through the state's own rows: {BASIS.shape[1]} kinds' slopes over her read")
+DF = BASIS.shape[1]
+phi = lambda s: s.r @ BASIS
+mu = phi(tr)[fit].mean(axis=0)
+scale = float(np.sqrt(((phi(tr)[fit] - mu) ** 2).mean())) + 1e-9
+z_of = lambda s: (phi(s) - mu) / scale
 z = z_of(tr)
-TH = np.zeros((D + 1, G))  # each grade row's slopes over z and its bias (bits)
-grade_terms = lambda zz, th: zz @ th[:D] + th[D]
+TH = np.zeros((DF + 1, G))  # each grade row's slopes over z and its bias (bits)
+grade_terms = lambda zz, th: zz @ th[:DF] + th[DF]
 lr, b1, b2 = 0.05, 0.9, 0.999
 
 if "posterior" in args:
@@ -140,13 +165,13 @@ if "posterior" in args:
     on = FITTED[tr.pl.hk] & fit[tr.pl.hp]
     pp, kk = tr.pl.hp[on], tr.pl.hk[on]
     y = (tr.pl.hc[on] == tr.pl.x[pp]).astype(float)
-    th, mp, vp = np.zeros((D + 1, G)), np.zeros((D + 1, G)), np.zeros((D + 1, G))
+    th, mp, vp = np.zeros((DF + 1, G)), np.zeros((DF + 1, G)), np.zeros((DF + 1, G))
     for step in range(1, 401):
         s = (grade_terms(z, th) @ INC.T)[pp, kk] * np.log(2)  # bits to nats
         res = 1 / (1 + np.exp(-np.clip(s, -700, 700))) - y
         R = np.zeros((tr.pl.n, G))
         np.add.at(R, pp, res[:, None] * INC[kk])
-        g = np.vstack([z.T @ R / len(y) + l2 * th[:D], R.sum(axis=0) / len(y)])
+        g = np.vstack([z.T @ R / len(y) + l2 * th[:DF], R.sum(axis=0) / len(y)])
         mp, vp = b1 * mp + (1 - b1) * g, b2 * vp + (1 - b2) * g * g
         th -= lr * (mp / (1 - b1**step)) / (np.sqrt(vp / (1 - b2**step)) + 1e-8)
     TH = th
@@ -162,15 +187,15 @@ for step in range(1, steps + 1):
     c, share, (f, wz, rho, m, fp) = tr.read(A)
     ge = tr.pl.grad_ell(f, wz, rho, m, fp, K) * fit[:, None]  # d code / d each kind's log-weight
     GG = ge @ INC  # d code / d each grade's term
-    g = np.vstack([z.T @ GG / fit.sum() + l2 * TH[:D], GG.sum(axis=0) / fit.sum()])
+    g = np.vstack([z.T @ GG / fit.sum() + l2 * TH[:DF], GG.sum(axis=0) / fit.sum()])
     m1, v1 = b1 * m1 + (1 - b1) * g, b2 * v1 + (1 - b2) * g * g
     TH -= lr * (m1 / (1 - b1**step)) / (np.sqrt(v1 / (1 - b2**step)) + 1e-8)
     if step == 1 or step % 100 == 0:
         print(f"fit step {step}: {c[fit].mean():.4f} bits a place on the fit rows ({int(fit.sum())} places); the biases "
-              + " ".join(f"{b:.2f}" for b in TH[D]))
+              + " ".join(f"{b:.2f}" for b in TH[DF]))
 
-a_real = TH[:D] / scale
-b_bits = TH[D] - (mu @ TH[:D]) / scale
+a_real = BASIS @ TH[:DF] / scale
+b_bits = TH[DF] - (mu @ TH[:DF]) / scale
 ints = np.rint(a_real * 2.0**24).astype(np.int64)
 b_int = np.rint(b_bits * 65536).astype(np.int64)
 through = lambda s: s.r @ (ints / 2.0**24) + b_int / 65536.0  # each grade's term through the integers
@@ -214,7 +239,7 @@ for name, rows in sets.items():
     shut = np.full((s.pl.n, G), SHUT / 3)
     reads = [s.read(shut), s.read(np.zeros((s.pl.n, G))), s.read(through(s))]
     print(f"\n{name}: {int(keep.sum())} places" + (" (the half the fit did not take)" if name == "train" else ""))
-    print(f"{'kind of row':28} {'rows':>5} {'places':>7} | bits a row: {'shut':>8} {'at zero':>8} {'fitted':>8} | {'stands':>7} {'holds':>6} {'share':>6} {'astray':>6}")
+    print(f"{'kind of row':28} {'rows':>5} {'places':>7} | bits a row: {'shut':>8} {'at zero':>8} {'fitted':>8} | {'stands':>7} {'holds':>6} {'share':>6} {'astray':>6} | expected whole rows, shut and fitted")
     for kd in sorted(set(r[1] for r in rows)) + ["all"]:
         idx = keep & (np.array([r[1] == kd for r in rows]) if kd != "all" else True)
         if not idx.any():
@@ -223,8 +248,11 @@ for name, rows in sets.items():
         st = idx & s.stands
         miss = st & ~s.holds
         sh = reads[2][1]
+        rid = np.array([r[0] for r in rows])
+        whole = [sum(2.0 ** -rd[0][idx & (rid == lab)].sum() for lab in set(rid[idx])) for rd in (reads[0], reads[2])]
         print(f"{kd:28} {nrows:5d} {int(idx.sum()):7d} |             " + " ".join(f"{rd[0][idx].sum() / nrows:8.3f}" for rd in reads)
-              + f" | {int(st.sum()):7d} {(s.holds[st].mean() if st.any() else 0):6.3f} {(sh[st].mean() if st.any() else 0):6.3f} {(sh[miss].mean() if miss.any() else 0):6.3f}")
+              + f" | {int(st.sum()):7d} {(s.holds[st].mean() if st.any() else 0):6.3f} {(sh[st].mean() if st.any() else 0):6.3f} {(sh[miss].mean() if miss.any() else 0):6.3f}"
+              + f" | expected whole {whole[0]:6.1f} {whole[1]:6.1f}")
     if panel and name == "panel":
         labs = [field_of.get((r[0], r[2])) for r in rows]
         named = np.array([lab is not None for lab in labs])
