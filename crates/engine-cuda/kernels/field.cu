@@ -8811,6 +8811,152 @@ extern "C" __global__ void field_switch_rho(FieldWords w, const int32_t *qbar, c
     }
 }
 
+// [realization; the lead, December 3, the walk's record §13.7] **Her bare face at the walk's symbols**: each site's shares
+// `(m(c) << 62)/T` (the host's `walk_share`) at its region's class list (`lists[lo[t] .. lo[t] + n[t]]`, the region's distinct classes and the
+// unit's mark), packed from `off[t]`; zero where the total is. The face is her face with the chart's term and before the fovea's map. One thread
+// a site.
+extern "C" __global__ void field_walk_gather(FieldWords w, const uint64_t *masses, const uwide *totals, const uint32_t *lists, const uint32_t *lo, const uint32_t *n, const uint64_t *off, uint64_t *out) {
+    for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
+        const uwide total = totals[t];
+        for (uint32_t j = 0; j < n[t]; j++) {
+            const uint32_t c = lists[lo[t] + j];
+            out[off[t] + j] = (total == 0 || c >= w.A) ? 0 : (uint64_t)(((uwide)masses[t * w.A + c] << UNIT_BITS) / total);
+        }
+    }
+}
+
+// [realization; the lead, December 3, the host's `Constitution::voted_terms`] **The voted join**: where the walkers' shares (`bins`, on
+// `2^(−63)`, read on `2^(−16)`) hold a symbol, her face (kept in `own_m`, `own_t`) and the meet `p f/⟨p, f⟩` (`f` the walkers' numerators
+// `s A + (2^16 − Σ s)`) at the walkers' mass `ρ`: `max(1, rel((2^16 − ρ) p + ρ m, 16))` a symbol on `2^(−62)`, `p = m 2^62/T`, the meet one
+// quotient a symbol over the pairing rebased to 66 bits. Her face stands where they hold none. One warp a site.
+extern "C" __global__ void field_vote_join(FieldWords w, const uint64_t *bins, uint64_t *masses, uwide *totals, uint64_t *own_m, uwide *own_t, const int64_t *rho) {
+    const uint32_t lane = threadIdx.x & 31;
+    const uint64_t warps = (uint64_t)gridDim.x * (blockDim.x >> 5);
+    const uwide one = (uwide)1 << FACE_BITS;
+    for (uint64_t t = ((uint64_t)blockIdx.x * blockDim.x + threadIdx.x) >> 5; t < w.T; t += warps) {
+        uint64_t *mt = masses + t * w.A, *ot = own_m + t * w.A;
+        const uwide total = totals[t];
+        for (uint32_t c = lane; c < w.A; c += 32) {
+            ot[c] = mt[c];
+        }
+        if (lane == 0) {
+            own_t[t] = total;
+        }
+        if (!w.unresolved[t] || skipped_row(w, t) || total == 0) {
+            continue;
+        }
+        const uint64_t *row = bins + t * w.A;
+        wide held = 0;
+        for (uint32_t c = lane; c < w.A; c += 32) {
+            held += (wide)(row[c] >> (SHARE_BITS - FACE_BITS));
+        }
+        held = warp_sum(held);
+        if (held == 0) {
+            continue;
+        }
+        const uwide rest = (uwide)held < one ? one - (uwide)held : 0;
+        uwide pairing = 0;
+        for (uint32_t c = lane; c < w.A; c += 32) {
+            pairing += (uwide)ot[c] * ((uwide)(row[c] >> (SHARE_BITS - FACE_BITS)) * w.A + rest);
+        }
+        for (int o = 16; o > 0; o >>= 1) {
+            const uint64_t lo_ = __shfl_xor_sync(0xffffffffu, (uint64_t)pairing, o), hi_ = __shfl_xor_sync(0xffffffffu, (uint64_t)(pairing >> 64), o);
+            pairing += ((uwide)hi_ << 64) | lo_;
+        }
+        if (pairing == 0) {
+            continue;
+        }
+        unsigned bits = 0;
+        for (uwide v = pairing; v != 0; v >>= 1) {
+            bits++;
+        }
+        const unsigned rebase = bits > (128 - UNIT_BITS) ? bits - (128 - UNIT_BITS) : 0;
+        const uwide pr = pairing >> rebase;
+        const uwide r = rho[t] < 0 ? 0 : ((uwide)rho[t] > one ? one : (uwide)rho[t]);
+        uwide sum = 0;
+        for (uint32_t c = lane; c < w.A; c += 32) {
+            const uwide term = (uwide)ot[c] * ((uwide)(row[c] >> (SHARE_BITS - FACE_BITS)) * w.A + rest);
+            const uwide meet = ((term >> rebase) << UNIT_BITS) / pr;
+            const uwide own = ((uwide)ot[c] << UNIT_BITS) / total;
+            wide v = rel((wide)((one - r) * own + r * meet), FACE_BITS);
+            const uint64_t m = (uint64_t)(v < 1 ? 1 : v);
+            mt[c] = m;
+            sum += m;
+        }
+        for (int o = 16; o > 0; o >>= 1) {
+            const uint64_t lo_ = __shfl_xor_sync(0xffffffffu, (uint64_t)sum, o), hi_ = __shfl_xor_sync(0xffffffffu, (uint64_t)(sum >> 64), o);
+            sum += ((uwide)hi_ << 64) | lo_;
+        }
+        if (lane == 0) {
+            totals[t] = sum;
+        }
+    }
+}
+
+// [realization; the lead, December 3, the host's `Vote::returned`] **The voted join's return** at each compared site whose vote stood: with
+// `β = ρ m(x)/((2^16 − ρ) p(x) + ρ m(x))` on `2^(−24)` (one nearest quotient, held at one), her logits' covector `dz(u) = rel((2^24 − β) p(u)
+// + β m(u), 62) − [u = x] 2^24` (overwriting the face's), the switch's `ρ 2^8 − β`, and each listed symbol's share's `β (m(c) − [c = x] 2^62)
+// 2^16 A/(f(c) 2^62)` (nearest; zero where `f(c)` is), packed as the gather's. `stood[t]` one where the vote stood. One thread a site.
+extern "C" __global__ void field_vote_back(FieldWords w, const uint64_t *own_m, const uwide *own_t, const uint64_t *bins, const int64_t *rho, int64_t *dz, int64_t *dsw, uint32_t *stood, const uint32_t *lists, const uint32_t *lo, const uint32_t *n, const uint64_t *off, int64_t *by_share) {
+    const wide one = (wide)1 << FACE_BITS, unit = (wide)1 << COVECTOR_BITS;
+    for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
+        stood[t] = 0;
+        dsw[t] = 0;
+        for (uint32_t j = 0; j < n[t]; j++) {
+            by_share[off[t] + j] = 0;
+        }
+        const uint32_t x = w.classes[t];
+        const uwide total = own_t[t];
+        if (!w.unresolved[t] || skipped_row(w, t) || total == 0 || x >= w.A) {
+            continue;
+        }
+        const uint64_t *row = bins + t * w.A, *ot = own_m + t * w.A;
+        uwide held = 0;
+        for (uint32_t c = 0; c < w.A; c++) {
+            held += (uwide)(row[c] >> (SHARE_BITS - FACE_BITS));
+        }
+        if (held == 0) {
+            continue;
+        }
+        const uwide rest = held < (uwide)one ? (uwide)one - held : 0;
+        const auto fnum = [&](uint32_t c) -> uwide { return (uwide)(row[c] >> (SHARE_BITS - FACE_BITS)) * w.A + rest; };
+        uwide pairing = 0;
+        for (uint32_t c = 0; c < w.A; c++) {
+            pairing += (uwide)ot[c] * fnum(c);
+        }
+        if (pairing == 0) {
+            continue;
+        }
+        unsigned bits = 0;
+        for (uwide v = pairing; v != 0; v >>= 1) {
+            bits++;
+        }
+        const unsigned rebase = bits > (128 - UNIT_BITS) ? bits - (128 - UNIT_BITS) : 0;
+        const uwide pr = pairing >> rebase;
+        const auto meet = [&](uint32_t c) -> wide { return (wide)((((uwide)ot[c] * fnum(c)) >> rebase << UNIT_BITS) / pr); };
+        const auto own = [&](uint32_t c) -> wide { return (wide)(((uwide)ot[c] << UNIT_BITS) / total); };
+        const wide r = rho[t] < 0 ? 0 : (rho[t] > one ? one : (wide)rho[t]);
+        const wide theirs = r * meet(x);
+        wide den = (one - r) * own(x) + theirs;
+        den = den > 1 ? den : 1;
+        wide beta = div_nearest(theirs << COVECTOR_BITS, den);
+        beta = beta < unit ? beta : unit;
+        for (uint32_t u = 0; u < w.A; u++) {
+            dz[t * w.A + u] = (int64_t)(rel((unit - beta) * own(u) + beta * meet(u), UNIT_BITS) - (u == x ? unit : 0));
+        }
+        dsw[t] = (int64_t)((r << (COVECTOR_BITS - FACE_BITS)) - beta);
+        stood[t] = 1;
+        for (uint32_t j = 0; j < n[t]; j++) {
+            const uint32_t c = lists[lo[t] + j];
+            if (c >= w.A || fnum(c) == 0) {
+                continue;
+            }
+            const wide num = beta * (meet(c) - (c == x ? ((wide)1 << UNIT_BITS) : 0)) * (one * (wide)w.A);
+            by_share[off[t] + j] = (int64_t)div_nearest(num, (wide)(fnum(c) << UNIT_BITS));
+        }
+    }
+}
+
 // [realization; the lead, December 2, the host's `Constitution::switch_evidence`] **A written place's evidence for the fovea** (the running
 // switch): `level_face_code(mean, 2^16 A) − level_face_code(fnum(x), 2^16 A)`, `mean` the nearest quotient of `Σ_u m(u) fnum(u)` by her
 // total (her own face, before the join), `fnum(u) = s_u A + N` the fovea's own numerators, `x` the site's class; zero at a skipped row or
