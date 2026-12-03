@@ -1623,3 +1623,51 @@ The through fit holds the product's first operand at only 0.19 bits and the code
 morning (found a host fit through rows the card trained) was set against slopes that hold only the symbols their rows
 showed. Its reason does not reach these rows: the addresses stand only in acts of several lines, and the one other kind they
 reach, the code panel, gains. So the free fit founds (`agent-inferred`).
+
+**F2b at its founding writes, step 0** (the lead's read of 13:20 UTC, from the founded state before any training, against the
+line's base). Of 48 chains of two places or more, both states write one whole.
+
+First departures, base and then the founded state:
+
+| first departure at | base | founded |
+|---|---|---|
+| a product's first operand | 11 | 1 |
+| a later state's strand, first place | 3 | 1 |
+| the multiplier | 3 | 1 |
+| the first state's strand, first place | 7 | 16 |
+| a product's answer | 7 | 7 |
+| form | 3 | 6 |
+
+The code panel's whole lines go from 227 to 216 (the line itself read 213 and 221 at its first two steps). The address takes
+the break off the head digit at once, and the break lands at the first state's first place. At that place the founding read
+puts the switch at ρ = 0.017: the reader is not heard there at all, though an address and the unit edge Begin(1) both hold
+its symbol. This is clause (b)'s named miss, with the switch where it named the weight.
+
+## P1: the switch read at each place, on the figure address (fixed 2026-12-03T13:18Z from `date -u`, before any build or fit)
+
+**The law.** S1's switch read at each place (`placed`, built on December 2; its arm hit on the held chains, and her free state
+lines rose by a third, before the line moved on without it): the switch's log-odds at a place is
+`⟨a, r̂_i⟩ + ⟨a′, q̄⟩ + b` and the act's running sum is heard through a gain held in the state.
+
+**Why it is next.** The geometry record's §8 found that her read names a chain's role at 0.71 against itself one turn on.
+The role is what tells an act's first state from a plain answer's first digit, which the question's head cannot tell: the
+same `65 * 8 = ` opens both.
+
+**The arm and its control.** The arm runs from F2's third step with `placed` founded at half the fit (as S1 was). The fit is
+`s1_switch.py --fit --common --split` on the lead's `read-switch-parts` rows at that state. The control is F2's own steps 4
+to 6, the same sections from the same state.
+
+- (a) At the arm's third step, first departures at the first state's strand (its first, second and later places) stand at
+  half of F2's at its sixth step or fewer.
+- (b) At the arm's third step, whole chains of two places or more number F2's at its sixth step plus 3 or more.
+- (c) Every one-move kind of the panel (the lowercase and capital copies and reversals, the closes) stands within 2 wholes
+  of F2's at its sixth step, and the code panel within 4.
+- (d) At the founding, the fit's alternate half of the one-move training rows codes within 0.1 bits a row of the state as
+  built, read by kind before the arm trains. V1p's founding lost the lowercase reversals (30 of 32 whole to 6) to free
+  slopes over her read, so the founding is refused if (d) misses.
+
+**What a miss would name.**
+- (a) missed with the switch open at the first state's first place: the address's weight there is the term. The founding
+  fit for F2 had no gradient where ρ was shut.
+- (a) missed with the switch still shut: her read at an act's opening does not carry the role, which the record read only
+  inside turns.
