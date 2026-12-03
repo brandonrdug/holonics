@@ -283,7 +283,78 @@ digits grow, which is the screw of the chain's helix. The helix is in the page's
 that picks among them. F2 is ordered as one arm beside the line, guess F2b
 ([the unfolding guesses](receipts/2026-12-02_unfolding/GUESSES.md)).
 
-## 9. What this could repeat
+## 9. A check is a closure on rings coprime to the radix, and her state holds the wheels without the ring
+
+Brandon asked at 18:45 UTC what engineering step the theory points to now. He sensed an internal validation, a checking that
+is not a second look at the answer. He tied it to the geometry and to fluid dynamics: structures like functional atomic
+lattices that act as lenses for the network's diffusion where their moments are active. At 18:48 UTC he asked for binary
+operations, where every place carries, as a step toward machine code and composed programs. He also asked that prose be read
+again beside the arithmetic.
+
+**The law, recovered.** It stands in three records of October:
+- [The near-miss record](2026-10-23_A_NEAR_MISS_IS_A_DRAW_FROM_THE_FACES_IT_KEPT_AND_THE_BASES_CHEAP_RINGS_CLOSE_THE_REST.md)
+  (atlas `arith.near-miss-kept-face-fibre`): a release is right on every face it kept and off on the face it did not.
+  Evaluation is reached where the fibres of every face the operands fix meet in one point. Brandon called that conservation of
+  faces a mechanism of critical thinking the same day.
+- [The newline closure](2026-10-25_THE_NEWLINE_CLOSURE_HAS_TORSION_B_TIMES_B_PLUS_ONE_A_PAIR_KEY_CARRIES_THE_UNITS_AND_CASTS_OUT_ELEVENS_AND_SPLIT_BY_LENGTH_THE_CLOSURE_IS_THE_SUM.md):
+  loop closure over the sum lines has its torsion at 2, 5 and 11, and the eleven is casting out elevens.
+- [The rotor record](2026-10-26_THE_GENERATOR_AND_THE_MODULATOR_ARE_ONE_MOVE_AND_THE_PLACE_DECIDES_WHICH_SO_A_RING_COPRIME_TO_TEN_NEEDS_A_ROTOR.md)
+  §3 and §8: the digit's move `x ↦ 10x + d` is a carry on ring 9, a half-turn on ring 11 and a turn of order `ord_p(10)` on any
+  other ring coprime to ten. A diagonal bank cannot hold such a ring, so it needs a rotor. Its consumer equation, on every ring
+  the learner holds: `x_q(release) = T_q(x_q(a), x_q(b))`.
+
+A check is therefore that consumer equation run at a release: the value written must close its loop on every ring that holds
+the operands. On ring `q` a product by a digit `m` is the `m`-th harmonic of the operand's phase, and no carry enters, since a
+carry is the radix's winding and a ring coprime to the radix has none of its own. The closure law of December 1 says what an
+unclosed loop does. Its circulation is heat at the place where the ring and her face meet (their Millman meet), the place
+reopens, and only a deposit that closes the loop cools it. A ring is the lattice of Brandon's lens. Its state is the phase of a
+whole value, so its moment is active where an act couples to it, at a product's answer. There it bends the reader's flow
+toward the writes that close. Binary is that ring's sharpest terrain: there every place carries, and ring 3 sees a whole binary
+number as one phase, since each place is a half-turn there (`2 ≡ −1`).
+
+**Her near miss.** At P1's founding she writes `858 * 3` as `8 * 3 = 34` and carries it on consistently. The units wheel
+closes (4) and the winding does not (3 for 2). On ring 11 the write is 1 and the product is 2, so the loop does not close.
+
+**The premise read** ([`ring_presence.py`](receipts/2026-12-03_geometry/ring_presence.py),
+[`ring_presence.out`](receipts/2026-12-03_geometry/ring_presence.out)): her unit read on the 348 product records `x * m = p`
+of one-digit operands in the worked training rows and the held panel, at F2's step-3 mean. A ridge read is fitted on half the
+rows and read on the other half and back; beside each, the same read with the labels shuffled.
+
+| read of | before the write (the answer's first place) | after it (the record's line end) | shuffled |
+|---|---|---|---|
+| the operand `x` | 0.918 | 0.719 | 0.10 |
+| the multiplier `m` | 0.803 | 0.839 | 0.13 |
+| the product's tens (its winding) | 0.863 | 0.878 | 0.32 to 0.33 |
+| the product's units (ring 10) | 0.562 | 0.802 | 0.16 |
+| the product on ring 9 | 0.551 | 0.614 | 0.36 to 0.37 |
+| the product on ring 11 | 0.524 | 0.561 | 0.10 |
+| the product on ring 7 | 0.530 | 0.595 | 0.20 to 0.21 |
+
+A foil made of two separate wheels, the units and the tens each held whole and read by the same ridge, gives ring 9 at 0.684,
+ring 11 at 0.686 and ring 7 at 0.662. Her reads after the write stand under it, while her own wheels read 0.80 and 0.88. So
+she holds the operands, and after the write each place as its own wheel (§3). Nothing in her state carries the whole value as
+one phase on a ring coprime to ten. The facts are there and the lens is not.
+
+**The close.** P1's founding writes break at a second place: the act's close
+([`close_read.py`](receipts/2026-12-03_geometry/close_read.py), [`close_read.out`](receipts/2026-12-03_geometry/close_read.out)).
+At the first place of the line after a sum line, the answer line comes exactly when the strand two lines up has one place, its
+quotient empty. That page landmark tells the 216 held line starts at 1.000. A logistic read of her unit read there tells
+them at 0.87, but reads only 0.56 to 0.58 of the 48 answer lines as answers. The tree holds the law (atlas `information.tsv`,
+G61: a source ends at its edge, and a source read whole is spent). In a worked chain the source is the strand, spent one
+place a turn, and her state, which holds no turn count (§8), does not carry its being spent.
+
+**What follows for the machine, as tests.**
+- Rings coprime to the radix are held over each number, their phase joined to her face as a product at a release. This is
+  the rotor of October 26 on the present engine, founded with the periods as a gene (primes, never doubled) and its keys
+  located by closure. It is tested as one arm on top of P1, with binary chains added to the diet. Its guess is fixed after P1
+  scores, on her near misses at a product's answer (units right, winding off) and on binary chains written whole.
+- The close is read where the strand's figure has one place, a landmark of the page, after the ring.
+
+What does not transfer: no table of residues is authored. A ring's step `x ↦ bx + d` is the navigator's move on that ring,
+and its product `T_q` is located by the pair contact from the passage, as the rotor record's §11 has it. A ring computed by
+an authored routine would be a calculator (`agent-inferred`).
+
+## 10. What this could repeat
 
 - **A read over a mean.** Each table names its kind of rows and its count of places, and none of them is a mean over the field.
 - **A shape claimed from its count.** §5 reports that random sets make more shells than hers, and the count of polyhedra is not
@@ -291,5 +362,5 @@ that picks among them. F2 is ordered as one arm beside the line, guess F2b
   shuffled nulls.
 - **Bits as progress.** No code in nats enters this record. The reads are shapes in her states beside the panel's writes of the
   same states.
-- **A ruler as machinery.** `ring_ruler.py` measures what her states hold. A law that builds the gear is the machine's, and it
+- **A ruler as machinery.** `ring_ruler.py`, `ring_presence.py` and `close_read.py` measure what her states hold. A law that builds the gear is the machine's, and it
   is located by deposition, never authored as a table of digits.

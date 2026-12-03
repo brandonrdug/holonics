@@ -1643,6 +1643,41 @@ the break off the head digit at once, and the break lands at the first state's f
 puts the switch at ρ = 0.017: the reader is not heard there at all, though an address and the unit edge Begin(1) both hold
 its symbol. This is clause (b)'s named miss, with the switch where it named the weight.
 
+**F2b (a) scored 2026-12-03T16:38Z from `date -u`: MISSED by one.** At step 3 (the lead's read of 16:45 UTC, both lines at their
+step-3 means, 48 chains of two places or more) the two addresses' first departures, End(1,5) and Begin(3,5), number 3 (the
+product's first operand 2, the far run's first 1) against L1's 8, and the bar was a third of it, 2.67 or fewer. Their trace
+from the founding: F2 2, 7, 4, 3 at steps 0 to 3; L1 11, 9, 8 at steps 1 to 3 and 15 at its sixth.
+
+Beside it at step 3, read and not scored:
+- Whole chains of two places or more fall from F2's 5, 3 to 0 (L1 6). The first departures move to computations and to the
+  act's opening: the first state's strand's first place 9, a product's answer, leading digit 8, form 7, the answer's last
+  digit 4.
+- F2 loses the one-digit products in every panel: the worked panel's 5 to 0, the lined panel's 27 to 15, the plain panel's 21
+  to 14 (L1 against F2). It gains the rules asks, 21 to 30, and the code panel's `index`, 23 to 28.
+- At F2's step-3 mean the switch as built stands at 0.81 over a product's answer, and the joined write costs 0.650 bits at its
+  last digit where her face alone costs 0.340 (`p1_switch.out`): the act's running sum, charged by the copies before it, holds
+  the reader open where she computes. That is the term the switch read at each place (P1) takes up.
+- The geometry (`ring_ruler.py` on the worked rows, each wheel's order against the units ring): the hundreds wheel, the third,
+  which the geometry record's §3 found collapsed in the worked multiplications, closes again, 0.83 against its shuffled 0.48
+  and turned 18 degrees, where L1's stands at 0.30 (0.23); the tens 0.92 and 0.91, the thousands 0.72 and 0.59. Her face on
+  the written hundreds digit has not moved (median 0.40 in both). On the rules rows the wheels loosen (0.63 against 0.83, 0.47 against
+  0.62). The helix (`helix_ruler.py`): no loop (+0.00 against L1's +0.08), the rise 0.06 of the loop's radius (L1 0.07),
+  the recurrence +0.50 against +0.47.
+
+**F2b (b), (c) and (d) scored 2026-12-03T18:42Z from `date -u`** (the lead's read of 18:44 UTC, both lines at their step-6 means, 48
+chains of two places or more).
+- (b) MISSED: F2 writes 3 chains whole against L1's 9, and the bar was 13.
+- (c) MISSED: three kinds stand more than 4 under L1. The plain panel's one-digit products 9 against 18, the worked panel's 1
+  against 6, the lined lowercase copies 26 against 32.
+- (d) HELD at step 3: a turn moves her state 0.06 of the loop's radius (L1 0.07). The step-6 helix is read with the geometry pass.
+
+The two addresses' first departures stay low through the arm: 2, 7, 4, 3 and 2 at steps 0 to 3 and 6, against L1's 8 at its
+third step and 15 at its sixth. F2 gains the rules asks, 26, 30, 28 and 30 at steps 2, 3, 4 and 6 against L1's 17, 21, 24 and
+18, and the closes of capitals (18 against 12) and the lowercase reversals (20 against 15). It loses the one-digit products
+in every panel. Its first departures at step 6: form 10, the first state's strand's first place 8, the answer's last and
+leading digits 4 each, a strand's later places 4. By rule 1 the address does not enter the line on its own. P1, which stands
+on it, is scored against F2's own steps 4 to 6.
+
 ## P1: the switch read at each place, on the figure address (fixed 2026-12-03T13:18Z from `date -u`, before any build or fit)
 
 **The law.** S1's switch read at each place (`placed`, built on December 2; its arm hit on the held chains, and her free state
@@ -1716,3 +1751,28 @@ there. The stop line sent with it was V1p's, 24 of the 32 lowercase reversals wr
 before step 0 (16:12 UTC): the line alone writes them whole at 26, 18, 24, 21, 20 and 15 over L1's six steps and 22, 24 and 24 over
 F2's first three, so a bare 24 stops on the line's own scatter. The arm stops where it writes fewer than 24 and more than 4
 under its control at that step. Its founding state differs from P1_placed by the switch line alone (`FOUND_FOVEA_SWITCHFIT`).
+
+**P1 at its founding writes, step 0** (the lead's read of 16:58 UTC, before any training; the control is F2's step-3 end state,
+written in the same hold, and the arm is that state with the founding line laid in; 48 chains of two places or more). The stop
+line holds: the lowercase reversals written whole, 28 of 32 against the control's 16. Whole chains 3 against 2, the lined panel
+422 against 417, the code panel 212 against 216 (`len` 27 against 30, a slice 25 against 29, a sum 29 against 26).
+
+First departures, the control and then the arm:
+
+| first departure at | control | arm |
+|---|---|---|
+| the first state's strand, first place | 18 | 1 |
+| the two addresses, End(1,5) and Begin(3,5) | 2 | 0 |
+| form (the arm's mostly at the answer line) | 5 | 16 |
+| a product's answer, last digit | under 2 | 9 |
+| the answer's leading digit | 4 | 5 |
+
+Her writes, as the lead read them. The control derails after the first state: 858 * 3 writes `24 + 0 = 24`, then
+`6 + 5 = 12` and `12 + 8 = 20`. The arm keeps the chain's shape through every state and departs at a one-digit product:
+858 * 3 writes `8 * 3 = 34` and carries that consistently after it (`85 * 3 + 3`, then `5 * 3 = 14`), and 899 * 6 writes
+`8 * 6 = 56` with every state before it as the reference has it. Its form departures stand at the answer line: 522 * 4
+writes `20 + 0 = 20` and then a state line, `08 5 * 4 + 0`, where the reference closes with `2088`; 667 * 0 writes
+`0000 6 * 0 + 0` past `000`. So with the switch opened at the act's opening she reads the strand and runs the state, and
+she breaks at two places: a one-digit product, which F2 had already lost in every panel, and the act's close, where the
+strand is spent and the settled digits become the answer. Whether the strand is spent is a landmark on the page (the strand
+figure is empty), and the geometry record's §8 found that her state holds no count of turns to tell it otherwise.

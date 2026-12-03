@@ -16,6 +16,13 @@ The record: [the digits close into a ring in her states](../../2026-12-03_THE_DI
   - the phases' loop (ring and line fits with a shuffled null);
   - the turns' rise (the phases' steps from turn to turn, with the turns shuffled);
   - each phase's recurrence one turn on, split by symbol.
+- [`ring_presence.py`](ring_presence.py), [`ring_presence.out`](ring_presence.out): §9's premise read. Over the one-digit
+  product records of the worked rows, does her unit read hold the product on rings 10, 9, 11, 7 and 3 before and after she
+  writes it? Each read is fitted on half the rows and read on the other half, beside shuffled labels and a foil of two separate
+  wheels. It reads the lead's `read-switch-parts` rows and the state's CODEC.
+- [`close_read.py`](close_read.py), [`close_read.out`](close_read.out): §9's close. Does her read at the first place of the
+  line after a sum line tell the answer line from a state line? It is read beside the page's landmark, a one-place strand two
+  lines up, on the same rows.
 - [`GUESSES.md`](GUESSES.md): guesses on the geometry, fixed before their reads (G1: worked chains beside the rules world keep
   the wheels; H1: a worked chain is a helix in her state).
 - The rows, the states, the encodings and the codec are private and stay under `.local/` on the PC. Nothing here holds them.
