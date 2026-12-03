@@ -967,3 +967,21 @@ What a miss would name. (a): the address of a move's first item is not among the
 are read by place. (b) with (a) met: the entries' slopes over her read carry the symbols she has not moved, and the entry
 is read where her act begins (the question's mean read, as the kinds as built are keyed). (c): beside her face alone a
 chain's places need more passes or a term the chart was giving, read by field.
+
+### N1c: beside her face alone, with the walk's own comparison from the unsaturated start (fixed 2026-12-03T04:04Z from `date -u`; N1b's first stage is read, its second is running)
+
+Read first (N1b's first stage, `n1b_zero.out`, every slope at zero beside her face alone): her face with no reader
+inside it still writes a lined copy of capitals (2.08 bits a row, the first item at 0.059 bits a place), so on the sets
+her mix moves the joint code credits the walk nothing at a first item beside her face alone either, and N1b's (a) is
+likely to miss for N1o's reason. Her face alone reads the held chains at 15.25 nats a step and a lined copy of lowercase
+at 18.6 bits a row. This arm: N1b's second stage (slopes, 30 passes from the first stage's rates) with the descent also
+taking the walk's own code, from rates no softmax of which is yet saturated.
+
+- (a) On a lined copy of capitals the walkers' share on the written symbol at the answer's first item stands at 0.8 or
+  over.
+- (b) A lined copy of lowercase reads 3 bits a row or under and a reversal 8 or under.
+- (c) The held chains read 1.5 nats a step or under beside her face alone.
+
+What a miss would name. (a): a flat partner rewards a walker on every place over a walker at the address (the passage's
+own counts of its symbols beat one address until the address is nearly sure), and the address is then founded from the
+reader as built, whose kinds hold it: the walk's rates fitted to the kinds' own shares by place on these rows.
