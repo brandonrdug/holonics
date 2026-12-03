@@ -1248,6 +1248,27 @@ where her face is sure, and the vote's credit needs the same null. (b) with the 
 operand is near the walker's own reading (few letters, each written once), and an entry earns too little over it; the null is
 then the census of the places the walker's address could not reach.
 
+**N1y scored (2026-12-03T05:48Z from `date -u`), 10 passes from N1s's rates** (0.116 bits a place on the fit rows at the end;
+the control N1x's). No clause holds, and the arm moved the way the law said it would not.
+
+- (a) Missed the other way: the lined sums read 2.15 bits a row against the control's 1.35 (her face alone 0.74), the
+  differences 3.36 against 2.03 (0.49); the walkers' mass at a sum's first answer place 0.35 against 0.13, its share on the
+  written digit 0.18.
+- (b) Missed by two kinds, both cheaper: the brackets' copy 0.27 bits a row against 0.93 and reversal 0.16 against 0.64. The
+  lowercase reversal 0.69 against 0.84, the capitals' and digits' moves within 0.08, the held chains 1.29 nats a step.
+- (c) Missed: the code panel's sorts 6.55 bits a row and sums 4.06 against her face's 1.96 and 0.34 (lengths 0.62 against
+  0.10).
+
+Beside the clauses: a lined lowercase copy 1.36 bits a row with 20 of 32 whole by the top, as under N1x's close, with no
+close (its last place 0.72 bits, the mass 0.79); the lined products of two to five figures 2.9 to 5.6 dearer.
+
+What the miss names, by the guess's own reading. Neither case it named: the mass rose. Crediting the entering share by the own
+comparison raised it where the fit's rows read well (entering 0.959 against 0.931, the unit three behind 0.58 against 0.52),
+and nothing in its read tells an act whose places the passage holds from one it does not, so the rise reached the sums and
+the code, which no fit row of this arm holds. The census as a null is the comparison's; the entering share still needs a read
+of the act, and the rows the walk is fitted on decide where it opens. `census` stays a word of the ruler; nothing of it enters
+the engine.
+
 ### W0: the walk founded on the line's state, read before a section trains (fixed 2026-12-03T05:11Z from `date -u`, before any state with walkers was written)
 
 The engine's walkers (`found-walkers`, the host realization of the walk's record §12.2) founded on the line's state as R2
