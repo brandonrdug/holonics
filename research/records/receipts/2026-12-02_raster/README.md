@@ -12,6 +12,9 @@ takes, with its atom law of this day).
 | `BOUNDARY_raster.tsv` | The slice's boundary: its periods (a line 28 samples, a frame 784), the chart's width and entropy (0.953 nats a sample, of ln 13 = 2.565), its passes (12), its documents and octets, and the SHA-256 of its training and held passages. The slice itself is on the PC under `.local/corpus/` and is not in the tree (MNIST is public, but the slice is 567 MB). |
 | `PLANT.txt` | The ruler held to planted writes on the 128 held images (rule 11): the reference's bottom halves, each line copied from the line above moved by one place, and the reference's own levels in no order; and the nearest-mean reading (which digit a write looks like) on the whole held images and on their top halves alone. |
 | `GUESSES.md` | G-R1, fixed at 19:33 UTC before any write or training on the slice: the arm, its control, the three raster panels, and seven guesses with their reasons. |
+| `SCORE_R1.md`, `VOICE_R1.txt` | G-R1's first lap scored (1,800 sections, arm and control at their lap means) and its sound panel read by `voice.py`. |
+| `SCORE_R1_lap2.md`, `VOICE_R1_lap2.txt` | Its second lap, three steps of 600 sections: the copy's curve and the text over both laps. |
+| `GUESSES_R2.md` | G-R2, fixed on December 3 at 03:16 UTC before any write or training on either: the raster joins the main line from T1's control end as two arms, the unmarked slice and the marked one (a line end after every 28 samples), beside a control, with seven guesses. |
 
 What the measures mean, in a line each (`raster_panel.py read`): `ink` the share of samples whose level's middle stands at half the
 range or more; `under` the share of that ink standing under ink in the line above within one place; `same` the share of samples at
