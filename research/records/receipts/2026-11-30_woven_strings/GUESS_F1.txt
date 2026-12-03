@@ -1532,3 +1532,7 @@ the rules world's terrain word and `found-fovea … key`, the key's bias planted
 unequal=0 unequal_sites=0 unequal_entries=0 first=- EQUAL` (the read and return of the opening section, card 3,223 ms, host 433,995 ms
 on 12 threads; the switch's rows, host 7,178 ms). On that state the host's place read (`read-place-shares`, a66bf6be6) of one held rules
 chain (radix three, width four, 147 places) finds a key's share over 0.01 at 83 places, 0.585 of the reader there on average.
+S1's parity (the lead, read 2026-12-03 00:02 UTC): e5w8 (52e937c97) `parity-store` on E1's step-6 end state with `found-fovea … placed`,
+her read's slopes planted (each ±2^19 or ±2^20 or zero by a fixed pattern) and the running sum's gain at one half: `STORE_PARITY_DONE
+calls=6 unequal=0 unequal_sites=0 unequal_entries=0 first=- EQUAL` (the opening section's read and return, card 3,046 ms, host 468,799 ms on
+12 threads; the switch's rows, host 6,324 ms).
