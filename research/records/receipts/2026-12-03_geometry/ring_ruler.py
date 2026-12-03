@@ -12,7 +12,8 @@ For each rows file, and for each kind of row (the label's first two fields) with
   (the digits' labels permuted over the places, 200 draws) gives the 95th percentile either fit reaches by chance; the
   neighbours', the ends' (0 and 9) and the opposite digits' distances; the digits' order by angle in the means' first plane;
 - the wheels: the same means at each place counted from a number's end (0 the last digit), each place's ring read in its own
-  first plane: its order's agreement with the units ring and its turn against it, its radius, how far its centre stands from
+  first plane: its order's agreement with the units ring (beside the agreement its places reach with their digits' labels
+  permuted among themselves, 200 draws) and its turn against it, its radius, how far its centre stands from
   the units ring's and what share of that step lies in the units ring's plane, and the overlap of the two planes;
 - with `--loops`, the longest lives of loops (H1) and shells (H2) in the cloud of reads, on 400 landmarks drawn by max-min
   distance, beside a Gaussian cloud of the same covariance (needs `ripser`).
@@ -110,7 +111,15 @@ def wheels(R, v):
         rel = np.exp(1j * (a - np.array([a0.get(d, np.nan) for d in vs])))
         rel = rel[np.isfinite(rel)]
         turn, agree = np.degrees(np.angle(rel.mean())), np.abs(rel.mean())
-        line = f"    place {k} from a number's end: {mk.sum()} places; against the units ring turned {turn:+.0f} deg, agreement {agree:.2f}; radius {radius:.3f}"
+        # the agreement a place's digits reach by chance: its places' digit labels permuted among themselves (200 draws)
+        Rk, vk, null = R[mk], v[mk], []
+        for _ in range(200 if k else 0):
+            sh = RNG.permutation(vk)
+            c = np.array([Rk[sh == d].mean(0) for d in vs])
+            r = np.exp(1j * (np.angle(((c - b0) @ B0.T) @ np.array([1, 1j])) - np.array([a0.get(d, np.nan) for d in vs])))
+            null.append(np.abs(r[np.isfinite(r)].mean()))
+        chance = f" (shuffled 95th {np.percentile(null, 95):.2f})" if null else ""
+        line = f"    place {k} from a number's end: {mk.sum()} places; against the units ring turned {turn:+.0f} deg, agreement {agree:.2f}{chance}; radius {radius:.3f}"
         if prev is not None:
             pc, pB = prev
             step = c0 - pc
