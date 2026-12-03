@@ -1221,6 +1221,33 @@ the worlds with nothing on the page to read, and with the joint code alone on th
 to derive before a founding from a mix's fit is what shuts the entering where no place of the passage holds the answer; N1s's
 rates stay the founding (W0), N1x's beside them.
 
+### N1y: the walk's own comparison against a walker entered at any place (fixed 2026-12-03T05:42Z from `date -u`, before the ruler's word `census` has read a row)
+
+The premise, read on N1x's control (N1s's rates and 10 passes): at a lined sum's first three answer places the walkers hold
+0.13, 0.25 and 0.20 of the mass with 0.19, 0.15 and 0.21 of it on the written digit, the share a walker reading any digit place
+of the passage gets by chance; the sums read 1.35 bits a row against her face alone's 0.74 and the differences 2.03 against
+0.49. Under N1m's mix fit the same places hold 0.87, 0.76 and 0.71 at 0.08 to 0.28. The own comparison of §11.4 spreads the
+mass on no reading walker flat over the alphabet, so a walker that reads a digit by chance in a world of ten digits earns
+about 25 times the flat share, and the entering share is credited by the joint code alone, where her vote lifts whichever
+walker happens to read her top. The law: the walk is a receiver in its own right whose null is its own walker entered at any
+written place, so its own code spreads that mass as the census of the written places (the share of the written symbol among
+them), and its own comparison credits the entering share too: an entry pays where its address reads the written symbol more
+often than the census does, and a chance reading earns nothing.
+
+The arm: N1s's final rates, 10 passes with N1s's rows and words and `census`; the control is N1x's (the same rates, rows,
+words and seed, without `closes` or `census`).
+
+- (a) The lined sums and differences each within 0.3 bits a row of her face alone (the arm's sums 1.04 or under, differences
+  0.79 or under), the walkers' mass at a sum's first answer place 0.10 or under.
+- (b) The lowercase reversal, the capitals', digits' and brackets' copies and reversals within 0.2 bits a row of the control,
+  the held chains within 0.1 nats a step.
+- (c) The code panel's sorts and sums within 0.1 bits a row of her face alone (the control's 0.06 and 0.17 over).
+
+What a miss would name. (a) with the mass still high: the joint vote's lift, not the own comparison, holds the entering open
+where her face is sure, and the vote's credit needs the same null. (b) with the reversals dearer: the census of a reversal's
+operand is near the walker's own reading (few letters, each written once), and an entry earns too little over it; the null is
+then the census of the places the walker's address could not reach.
+
 ### W0: the walk founded on the line's state, read before a section trains (fixed 2026-12-03T05:11Z from `date -u`, before any state with walkers was written)
 
 The engine's walkers (`found-walkers`, the host realization of the walk's record §12.2) founded on the line's state as R2
