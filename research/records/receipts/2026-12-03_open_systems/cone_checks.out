@@ -1,0 +1,27 @@
+[ok] 1. Bayes on a bit is the collinear velocity law on m = 2p - 1: 256 rational pairs
+[ok]    (k - 1)/(k + 1) = tanh(ln k / 2) = sinh/(cosh + 1) at k = 3
+[ok] 2. a positive circulant kernel contracts Hilbert's metric by tanh(D/4) <= (Kmax - Kmin)/(Kmax + Kmin): largest excess of the measured ratio over tanh(D/4) 0.0e+00; of tanh(D/4) over the peak-to-floor bound 0.0e+00
+[ok]    a swing x -> b x + d and a diagonal scaling keep it
+[ok] 3. the ring's step in harmonics, out^(k) = K^(k) p^(b k): eight rings, largest error 1.5e-15
+[ok]    the order of the radix on rings 7, 9, 11, 13: ten gives 6, 1, 2, 6 (together 6 places); two gives 3, 6, 10, 12 (together 60)
+[ok]    so a digit moved six places is unseen by all four rings in radix ten: 10^6 = 1 mod 9009
+[ok] 4. 2 x 2 densities: 4 det = t^2 - |x|^2, kept by every filter of determinant one; a pure state is null
+[ok]    the filter exp(eta sigma_z / 2) is the boost of rapidity eta along z
+[ok] 5. [[i g, k], [k, -i g]]: eigenvalues +-sqrt(k^2 - g^2), real under the coupling and imaginary past it
+[ok]    at g = k the move is a shear (H^2 = 0, H != 0) and its mode's pairing with its own covector vanishes: pairing at g = 0.5: 0.866; at g = 0.999999: 1.4e-03
+[ok] 6. a one-way chain: open, every mode at zero (one block, order N); closed, the N roots of t^N on the circle of radius t: largest gain of 5 open steps 0.590 = t^5 while every mode reads 0
+[ok]    unequal hops tR, tL: a change of each site's unit by sqrt(tR/tL)^x makes the open chain reciprocal, its modes real and piled at one end: modes grow e^(0.693 x), ln sqrt(tR/tL) = 0.693
+[ok]    closed into a ring the unit cannot be chosen away: the modes lie on an ellipse that winds once about the open chain's: gain around the ring (tR/tL)^(N/2) = 4096
+[ok] 7. the density (1 - |z|^2)/|e^(i th) - z|^2 has harmonics conj(z)^k: one point of the disk carries all of them
+[ok]    mixing two of them multiplies their points, so a mix by w turns by arg w and fades by |w|
+[ok]    their Fisher metric is the disk's hyperbolic metric, 2 |dz|^2/(1 - |z|^2)^2: nine reads, all 2.0000
+[ok]    the engine's skin, e^(-2 pi/n) e^(2 pi i/n) a place, turns one radian for each e-fold: the 45 degree spiral into the centre
+[ok] 8. softmax(-beta E) is exp(-beta E) on the flat face over its kept mass Z; logits moved along f move p by p (f - <f>): mass kept Z = 2.5327, -ln Z = -0.9293 nats
+[ok] 9. the Foldy-Wouthuysen turn U = exp(beta alpha.p^ theta), tan 2 theta = p/m, brings H to beta E; tan theta = p/(E + m) = tanh(rapidity/2)
+[ok]    Foldy-Wouthuysen's spin: kept by H, closes as turns, eigenvalues +-1/2: (True, True, True)
+[ok]    Pryce's spin: kept by H, closes as turns, eigenvalues +-1/2: (True, True, True)
+[ok]    Pauli's spin Sigma/2 is not kept by H
+[ok]    on the positive sheet the two are one spin
+[ok]    on the negative sheet they differ, and Pryce's is Foldy-Wouthuysen's half-turned about the momentum: equal on the negative sheet as they stand: False; after the half-turn: True
+
+25 of 25 checks hold
