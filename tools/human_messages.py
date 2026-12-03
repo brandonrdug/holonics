@@ -24,7 +24,8 @@ What is a human message:
   coordinator notes are omitted. Unrecognized or malformed envelopes are preserved as
   `claude-ambiguous`, with a diagnostic, rather than attributed to Brandon. These labels do not
   establish fresh user authorization. Envelope-like quotations inside ordinary prose stay prose.
-- **Codex** (`~/.codex/sessions/**/rollout-*.jsonl`). Only Brandon's interactive threads (the
+- **Codex** (`~/.codex/sessions/**/rollout-*.jsonl`, and the compressed `rollout-*.jsonl.zst` Codex leaves its older
+  threads in, read through `zstdcat`). Only Brandon's interactive threads (the
   terminal, `codex-tui` with source `cli` or `vscode`, and Codex Desktop, `vscode`) whose working directory is this
   checkout. Workers, `codex exec` consultations and threads launched by Claude are agents'. A
   `user` message's text, less the injected AGENTS.md, environment, plugin, image and `/goal`
@@ -38,6 +39,7 @@ and counted (fail closed), since its place in the time order is unknown.
 """
 
 import argparse
+import contextlib
 import glob
 import hashlib
 import json
@@ -207,12 +209,39 @@ def codex_text(content):
     return "\n\n".join(kept)
 
 
+def rollout(path):
+    """A rollout's lines: the file as it stands, or a compressed one through `zstdcat` (December 3: Codex had compressed every
+    rollout before October, 1,358 of them from July 15 to September 30, and the reader that globbed only `.jsonl` returned none of
+    Brandon's Codex messages of those months).
+    The compressed file is streamed a line at a time, never held whole: a rollout of November decompresses to gigabytes, and on
+    December 3 a reader that held each one in memory was killed by the host's OOM killer with the desktop app beside it."""
+    if path.endswith(".zst"):
+        return contextlib.closing(Streamed(path))
+    return open(path, encoding="utf-8")
+
+
+class Streamed:
+    """A compressed rollout's lines through `zstdcat`, read as they arrive."""
+
+    def __init__(self, path):
+        self.process = subprocess.Popen(["zstdcat", path], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf-8", errors="replace")
+
+    def __iter__(self):
+        return iter(self.process.stdout)
+
+    def close(self):
+        self.process.stdout.close()
+        self.process.kill()
+        self.process.wait()
+
+
 def codex_messages(since):
     base = os.path.expanduser("~/.codex/sessions")
-    for path in sorted(glob.glob(os.path.join(base, "**", "rollout-*.jsonl"), recursive=True)):
+    paths = glob.glob(os.path.join(base, "**", "rollout-*.jsonl"), recursive=True) + glob.glob(os.path.join(base, "**", "rollout-*.jsonl.zst"), recursive=True)
+    for path in sorted(paths):
         if since and mtime(path) < since:
             continue
-        with open(path, encoding="utf-8") as handle:
+        with rollout(path) as handle:
             meta = next(records(handle), {}).get("payload", {})
             cwd = str(meta.get("cwd", ""))
             source = meta.get("source")  # a worker's is a dict naming its parent

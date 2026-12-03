@@ -49,4 +49,15 @@ OOM killer at 06:44 UTC: a host read of another thread ran beside the parity's h
 W0's writes from W0S and W0X ran on the card under this parity. Its order fixed W0 as a host read, and the card's writes are the
 host's bits.
 
-Gate 3 against the line runs at the end of W0's hold. Its lines are added here when it stands.
+## Gate 3
+
+Gate 3 of e5wg (a88bd5105) against LINE_W109R_SHARES, every new part off, run 07:44 to 07:55 UTC under W0's hold:
+
+    GATE_PARITY_FAMILIES covered
+    GATE_REPRO sections=24 line_lines=24 equal=24 EQUAL
+    GATE_READ cavity.tsv EQUAL
+    GATE_WRITER forms.written EQUAL
+    GATE_ENGINE EQUAL
+
+Gate 1 on #1411's head dd37ad107 (main merged in, which adds #1413's host-only `potential` and touches no kernel) gave `GATE1_EXIT 0`,
+all 43 sections ok. #1411 merged at f8fa94f52.
