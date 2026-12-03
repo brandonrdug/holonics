@@ -1544,3 +1544,7 @@ host 6,572 ms). On that state the host's place read of the eight held worked cha
 V1's arm refused at its first step's section 46 (00:07 UTC): "a moment's strand outruns its resident ring or skin", the moments' shape
 guard (a region past the decay's reach of 3,771 places; rules records run to about 440 places and a region drew up to seven); both lines
 restart from their founding states with one to three records a region (`terrain 4`).
+Gate 3 of e5w9 (the lead, read 2026-12-03 02:07 UTC; 5b3a3d782: E1's units, the rules world's terrain word, the key, S1's switch read at
+each place, F1's slip, the place read's columns) against LINE_W109R_SHARES, every new part off: `STORE_PARITY_DONE calls=3 unequal=0 …
+EQUAL`, `GATE_REPRO sections=24 line_lines=24 equal=24 EQUAL`, `GATE_READ cavity.tsv EQUAL`, `GATE_ENGINE EQUAL` (01:39 to 02:07 UTC
+under the card's lock). Each new part's own parity on a planted state stands above (E1 22:45, the key 23:10, S1 00:02, F1 00:16 UTC).
