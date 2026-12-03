@@ -1158,3 +1158,57 @@ those worlds, read at the answer's first place. (d) as N1t's.
 lead on. N1s last printed "fit step 15: 0.1518 bits a place on the fit rows" of 30; N1m "fit step 5: 0.3069 bits a place on the fit rows" of 30. Neither had read a held row. Their rates
 as they stood, the launcher and the rows are kept outside the tree with the project's shared files (the record's §12.3);
 whoever finishes them scores the lines above as they were fixed.
+
+**N1s scored (2026-12-03T05:02Z from `date -u`), from the fit's own 30 passes** (0.127 bits a place on the fit rows at the end;
+its output and rates are with the project's shared files, beside N1t's). Two clauses of four hold.
+
+- (a) Missed. A lowercase copy's last place reads 3.30 bits (N1t 3.29), the walkers' mass there 0.04.
+- (b) Missed by the line, moved most of the way: a lowercase reversal's last place reads 1.40 bits (N1t 6.58), the mass there
+  0.99, its share on the written symbol 0.74.
+- (c) The reversals' half holds, the copies' half misses. Reversal 1.34 bits a row (N1t 6.04, her face alone 34.4), expected
+  whole writes 15.2 of 32 (18 whole by the top); copy 4.14 bits a row (N1t 3.49), expected whole writes 2.4 of 32.
+- (d) Holds but for one row kind, which moved the other way: every capitals', digits' and brackets' move stands within 0.2
+  bits a row of N1t's but the bracket reversal, which fell from 0.69 to 0.27; the held chains read 1.68 nats a step.
+
+What the miss names, by the guess's own reading. The mark's mass is low at a capitals copy's last place too (0.03, where her
+face writes the mark at 0.001 bits), so the own comparison's credit for the move does not reach it where her face writes the
+mark: the fitted menu of a forward reading walker at a figure's last place gives the mark 0.002 against hold 0.46, and a
+holding walker there leaves at 0.97. The walker's leaving, the joint's, takes the mass first. The copy's other cost stands on
+the grounds between items (0.4 to 1.1 bits at every even place, the mass 0.63 to 0.80 there): a forward walker crossing a
+ground is the move the menu prices worst. The backward walker takes the mark (mass 0.99 at the reversal's last place), so the
+move is in the menu and the forward hand does not reach it: its credit is the next arm's subject, read by hand.
+
+### W0: the walk founded on the line's state, read before a section trains (fixed 2026-12-03T05:11Z from `date -u`, before any state with walkers was written)
+
+The engine's walkers (`found-walkers`, the host realization of the walk's record §12.2) founded on the line's state as R2
+leaves it, from N1s's rates exported to the engine's text (`n1_export.py`), entries through the kinds' rows the card trained
+(`entries kinds 19`), share one, `own`; the fovea's map as the line trained it. Read on the host against the same state
+without walkers, the same panel and the same seed: her free writes over the whole panel and the code on every held slice
+(§11.8). Nothing trains.
+
+- (a) Her free worked chains: 6 of 48 or more written whole (the line's arms of December 2 and 3 write 1), and of the chains
+  that still differ, half or fewer first differ at the digit a product takes.
+- (b) Reversals of lowercase letters (never trained): 10 of 32 or more written whole; copies of them within 3 of the state
+  without walkers.
+- (c) The capitals', digits' and brackets' moves: each kind 24 of 32 or more written whole.
+- (d) Nothing her face holds is lost: the sums and differences, the code panel's kinds, the rules panel and the table panel
+  each written whole within 4 of the state without walkers.
+
+What a miss would name. (a) with the shown chains' code under 2 nats a step: the walk reads a chain she is shown and not one
+she writes, because her own earlier writes are no reference the walkers were fitted on; the founding is read again with the
+walk fitted on rows of her own writes. (b) with N1s's 15.2 expected: the kinds' rows the line trained do not carry the
+addresses the ruler's kinds read at F1's state. (d): the fovea's map lifts the walk's shares a second time through her face
+(the join reads her face with the map's term), and the same read is made with the map at zero before anything trains.
+
+### W1: the walk trains on the line beside its control (fixed 2026-12-03T05:11Z from `date -u`; it runs once the card realizes the walkers with their parity)
+
+From W0's state with walkers, the line's next sections beside the same sections from the same state without them, read at
+both arms' saved means over the whole panel.
+
+- (a) Her free worked chains written whole: the arm's count over the control's by 6 or more.
+- (b) The shown chains' code: the arm 1.5 nats a step or more under the control's.
+- (c) The panel's other kinds: no kind written whole by 4 or more fewer in the arm than in the control.
+
+What a miss would name. (a) with (b) holding: the deposit credits the walk where she is shown and her writes compound what it
+leaves at the answer's leading digits (N1s: 1.71 bits a place there against 0.39 at a state's newest digit). (c): an
+entering rate astray on a world the founding did not read costs its mass there, and the rows of that world enter the fit.
