@@ -699,6 +699,15 @@ pub struct Resident<'c> {
     pub(crate) facet: std::cell::RefCell<Option<FacetCard>>,
     /// [the lead, December 1] The fovea's map's covector past the card's material, summed over a run's batches.
     pub(crate) fovea_cov: std::cell::RefCell<Option<Vec<i128>>>,
+    /// [the lead, December 2, the formal thread's E1] The runs begun at an edge's weights by class (`[t][A]`) from the batch's forward, kept
+    /// for its reverse (none where the units do not stand).
+    pub(crate) fovea_run: std::cell::RefCell<Option<Pooled<'c, i128>>>,
+    /// [the lead, December 2, the formal thread's V1] The keys' weights by class (`[t][A]`) from the batch's forward, kept for its reverse
+    /// (none where the keys do not stand).
+    pub(crate) fovea_key: std::cell::RefCell<Option<Pooled<'c, i128>>>,
+    /// [the lead, December 2, the formal thread's F1] The slips' weights by class (`[t][A]`) from the batch's forward, kept for its reverse
+    /// (none where no slip stands).
+    pub(crate) fovea_slip: std::cell::RefCell<Option<Pooled<'c, i128>>>,
     /// [measurement, §16.21] While the held rows' currents are read: the regions' answer starts, the rows read region by
     /// region, and the batch's current covectors a tick `[h][t][2n]` where read with a return.
     pub(crate) row_questions: std::cell::RefCell<Option<Vec<usize>>>,
@@ -792,7 +801,7 @@ impl<'c> Resident<'c> {
         // that remains, and every sum is schedule-free, so the bits are the same (a section's lines reproduce with and without it).
         let room = std::env::var("FIELD_ROOM_GIB").ok().and_then(|v| v.parse::<u64>().ok()).map_or(0, |g| g.saturating_mul(1024u64.pow(3)));
         let budget = free.min(BOARD_CEILING.saturating_sub(used)).saturating_sub(MARGIN).saturating_sub(room);
-        Ok(Self { card, module, budget, strand_heard: Default::default(), strand_run: Default::default(), strand_skip: Default::default(), strand_skip_run: Default::default(), strand_stretch: Default::default(), strand_stretch_run: Default::default(), strand_acts: Default::default(), strand_acts_run: Default::default(), prior_cov: Default::default(), weigh_cov: Default::default(), switch_cov: Default::default(), switch_layout: Default::default(), switch_rows_out: Default::default(), second_run: Default::default(), strand_cavity: Default::default(), second_fade: Default::default(), times: FieldTimes::default(), profile: None, head: Default::default(), tick: Default::default(), last_ns: Default::default(), outer_maxima: Default::default(), units: Default::default(), #[cfg(test)] unfilled: Default::default(), #[cfg(feature = "ruler-bits")] bits: Default::default(), pools: Default::default(), held_questions: Default::default(), covector_shares: Default::default(), heard_cov: Default::default(), chart_cov: Default::default(), facet: Default::default(), fovea_cov: Default::default(), row_questions: Default::default(), row_out: Default::default(), row_cov: Default::default(), held_cells: Default::default(), tick_reads: Default::default(), carry_gates: Default::default(), near_sites: Default::default(), near_out: Default::default(), clock_sites: Default::default(), clock_out: Default::default(), phases: None, phase_card: Default::default(), narrow: Default::default(), narrow_out: Default::default(), last_mark: std::cell::Cell::new("open"), tick_charts: Default::default(), tick_scales: Default::default(), opening_wanted: Default::default(), opening_out: Default::default() })
+        Ok(Self { card, module, budget, strand_heard: Default::default(), strand_run: Default::default(), strand_skip: Default::default(), strand_skip_run: Default::default(), strand_stretch: Default::default(), strand_stretch_run: Default::default(), strand_acts: Default::default(), strand_acts_run: Default::default(), prior_cov: Default::default(), weigh_cov: Default::default(), switch_cov: Default::default(), switch_layout: Default::default(), switch_rows_out: Default::default(), second_run: Default::default(), strand_cavity: Default::default(), second_fade: Default::default(), times: FieldTimes::default(), profile: None, head: Default::default(), tick: Default::default(), last_ns: Default::default(), outer_maxima: Default::default(), units: Default::default(), #[cfg(test)] unfilled: Default::default(), #[cfg(feature = "ruler-bits")] bits: Default::default(), pools: Default::default(), held_questions: Default::default(), covector_shares: Default::default(), heard_cov: Default::default(), chart_cov: Default::default(), facet: Default::default(), fovea_cov: Default::default(), fovea_run: Default::default(), fovea_key: Default::default(), fovea_slip: Default::default(), row_questions: Default::default(), row_out: Default::default(), row_cov: Default::default(), held_cells: Default::default(), tick_reads: Default::default(), carry_gates: Default::default(), near_sites: Default::default(), near_out: Default::default(), clock_sites: Default::default(), clock_out: Default::default(), phases: None, phase_card: Default::default(), narrow: Default::default(), narrow_out: Default::default(), last_mark: std::cell::Cell::new("open"), tick_charts: Default::default(), tick_scales: Default::default(), opening_wanted: Default::default(), opening_out: Default::default() })
     }
 
     /// The octets a batch's weight and contact stores may take.
@@ -2716,7 +2725,7 @@ impl<'c> Resident<'c> {
                 let hp = f.prior.len();
                 // [the lead, December 2, the formal thread's G33] the centres' slots, the close's after them where the acts' edges stand
                 // [the lead, December 2, the formal thread's G53] and the run from the head edge's after the close's
-                let hs = hp + usize::from(f.edged) + usize::from(f.head_edge);
+                let hs = hp + usize::from(f.edged) + usize::from(f.head_edge) + if f.units { 2 * holonics_engine::field::fovea::UNIT_DEPTH } else { 0 };
                 // [the lead, December 2] and where the kinds read the question, each site's question's first place (`0` where none)
                 let asked = !f.weigh.is_empty() && f.asked;
                 // [the lead, December 2] the switched series reads the question too, through its switch
@@ -2742,8 +2751,9 @@ impl<'c> Resident<'c> {
                 let running = !f.switch.is_empty() && f.running;
                 // [the lead, December 2, the formal thread's G22] the split bias and the key's gain: the sites inside an act, and each act's
                 // open sites (its places from the first past place 0, its region's base past its known stream), for the reverse
-                let split = !f.switch.is_empty() && f.switch.len() == f.width + 2;
-                *self.switch_layout.borrow_mut() = if split || !f.gain.is_empty() {
+                let split = f.switch_biases() == 2;
+                // ([the formal thread's S1] and where the switch is read at each place, whose slopes take the sites inside an act)
+                *self.switch_layout.borrow_mut() = if split || !f.gain.is_empty() || f.placed {
                     let (heard, acts) = (self.strand_heard.borrow(), self.strand_acts.borrow());
                     let inside: Vec<bool> = site_acts.iter().map(|&a| a != u32::MAX).collect();
                     let mut ranges = Vec::new();
@@ -2862,7 +2872,9 @@ impl<'c> Resident<'c> {
                     let (mut rp0, mut wp0, mut k0, mut ktp0, mut sw0, mut qb0, mut ap0) = (fread.device_ptr(), weigh_up.device_ptr(), kk as u32, kt.device_ptr(), sw as u32, qkinds, acts_up.device_ptr());
                     // [the lead, December 2, the formal thread's G53] the run from the head edge's kind, which carries the weighing's third bias
                     let mut he0 = if f.head_edge { (3 + hp) as u32 } else { u32::MAX };
-                    self.launch("field_fovea_kind_terms", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut rp0), arg(&mut wp0), arg(&mut k0), arg(&mut ktp0), arg(&mut sw0), arg(&mut qb0), arg(&mut ap0), arg(&mut he0)])?;
+                    // [the formal thread's E1] the first unit kind (the kinds' count where none stand) and whether the head edge's bias stands
+                    let (mut ub0, mut hb0) = (if f.units { f.unit_base() as u32 } else { kk as u32 }, u32::from(f.head_edge));
+                    self.launch("field_fovea_kind_terms", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut rp0), arg(&mut wp0), arg(&mut k0), arg(&mut ktp0), arg(&mut sw0), arg(&mut qb0), arg(&mut ap0), arg(&mut he0), arg(&mut ub0), arg(&mut hb0)])?;
                 }
                 let (mut cp2, mut wp2, mut np2, mut tp2, mut w2p2, mut pv2, mut mr2) = (codes.device_ptr(), weights.device_ptr(), none.device_ptr(), ftop.device_ptr(), weights2.device_ptr(), preview, u32::from(f.mirror));
                 let (mut ap2, mut pp2, mut hp2, mut pwp2, mut pcp2) = (acts_up.device_ptr(), prior_up.device_ptr(), hs as u32, pw.device_ptr(), pcls.device_ptr());
@@ -2870,7 +2882,21 @@ impl<'c> Resident<'c> {
                 let mut he2 = u32::from(f.head_edge);
                 // [the formal thread's G61] the opening unit's class, where the fovea declares one
                 let mut op2 = f.opening.map_or(u32::MAX, |o| o as u32);
-                self.launch("field_fovea_weights", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut cp2), arg(&mut wp2), arg(&mut np2), arg(&mut tp2), arg(&mut w2p2), arg(&mut pv2), arg(&mut mr2), arg(&mut ap2), arg(&mut pp2), arg(&mut hp2), arg(&mut pwp2), arg(&mut pcp2), arg(&mut ktp2), arg(&mut k2), arg(&mut tkp2), arg(&mut wmp2), arg(&mut ed2), arg(&mut spp2), arg(&mut he2), arg(&mut op2)])?;
+                // [the formal thread's E1] the units' mark, the first unit kind and the runs begun at an edge's weights by class
+                let wrun = self.timed(Kind::Alloc, || self.take_zeroed::<i128>(if f.units && kk > 0 { (sites * a).max(1) } else { 1 })).map_err(device)?;
+                let (mut um2, mut ub2, mut wr2) = (if f.units && kk > 0 { f.opening.map_or(u32::MAX, |o| o as u32) } else { u32::MAX }, if f.units { f.unit_base() as u32 } else { kk as u32 }, wrun.device_ptr());
+                // [the formal thread's V1] whether the keys stand, and their weights by class
+                let keyed = f.units && f.keyed && kk > 0;
+                let wkey = self.timed(Kind::Alloc, || self.take_zeroed::<i128>(if keyed { (sites * a).max(1) } else { 1 })).map_err(device)?;
+                let (mut ky2, mut wk2) = (u32::from(keyed), wkey.device_ptr());
+                // [the formal thread's F1] the chart's ground where the slips stand, and their weights by class
+                let slipping = f.units && f.slipped && kk > 0;
+                let wslip = self.timed(Kind::Alloc, || self.take_zeroed::<i128>(if slipping { (sites * a).max(1) } else { 1 })).map_err(device)?;
+                let (mut gr2, mut ws2) = (if slipping { f.ground.map_or(u32::MAX, |g| g as u32) } else { u32::MAX }, wslip.device_ptr());
+                self.launch("field_fovea_weights", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut cp2), arg(&mut wp2), arg(&mut np2), arg(&mut tp2), arg(&mut w2p2), arg(&mut pv2), arg(&mut mr2), arg(&mut ap2), arg(&mut pp2), arg(&mut hp2), arg(&mut pwp2), arg(&mut pcp2), arg(&mut ktp2), arg(&mut k2), arg(&mut tkp2), arg(&mut wmp2), arg(&mut ed2), arg(&mut spp2), arg(&mut he2), arg(&mut op2), arg(&mut um2), arg(&mut ub2), arg(&mut wr2), arg(&mut ky2), arg(&mut wk2), arg(&mut gr2), arg(&mut ws2)])?;
+                *self.fovea_run.borrow_mut() = (f.units && kk > 0).then_some(wrun);
+                *self.fovea_key.borrow_mut() = keyed.then_some(wkey);
+                *self.fovea_slip.borrow_mut() = slipping.then_some(wslip);
                 let (mut wp3, mut np3, mut fc3, mut fv3, mut fn3) = (weights.device_ptr(), none.device_ptr(), fcls.device_ptr(), fval.device_ptr(), fnum.device_ptr());
                 let (mut w2p3, mut fc23, mut fv23, mut fn23, mut pv3) = (weights2.device_ptr(), fcls2.device_ptr(), fval2.device_ptr(), fnum2.device_ptr(), preview);
                 let (mut pwp3, mut hp3, mut psp3, mut ftp3) = (pw.device_ptr(), hs as u32, ps.device_ptr(), ftot.device_ptr());
@@ -2911,7 +2937,9 @@ impl<'c> Resident<'c> {
                     // [the lead, December 2, the formal thread's G55] the switch's key reads the head's strand face where it is so declared
                     let swq = if f.switch_head && head { qkinds } else { qbar.device_ptr() };
                     let (mut qp, mut ap, mut sp, mut rp, mut evp2, mut fp2, mut run2, mut sp2) = (swq, acts_up.device_ptr(), swu.device_ptr(), rho.device_ptr(), ev.device_ptr(), first_up.device_ptr(), u32::from(running), u32::from(split));
-                    self.launch("field_switch_rho", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut qp), arg(&mut ap), arg(&mut sp), arg(&mut rp), arg(&mut evp2), arg(&mut fp2), arg(&mut run2), arg(&mut sp2)])?;
+                    // [the formal thread's S1] her reads, where the switch is read at each place
+                    let (mut frp, mut plc) = (fread.device_ptr(), u32::from(f.placed));
+                    self.launch("field_switch_rho", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut qp), arg(&mut ap), arg(&mut sp), arg(&mut rp), arg(&mut evp2), arg(&mut fp2), arg(&mut run2), arg(&mut sp2), arg(&mut frp), arg(&mut plc)])?;
                 }
                 Some((m, fcls, fval, fnum, ftop, (fcls2, fval2, fnum2, preview), (pcls, ps, hs as u32), (pw, weights, wmir, ftot, tkind, weigh_up, kk as u32, none), (qbar, sw as u32, rho, u32::from(switched))))
             }

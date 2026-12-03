@@ -25,6 +25,9 @@ import numpy as np
 
 HEAD = False
 OWN_CENTRES = False
+# [the lead, December 2, the formal thread's E1] `units=UB`: the kinds from UB on (the units' edges and the run begun at an edge) read her
+# read at the place (`read-kind-parts … reads`, last on each line) in place of the question, their question's slopes held at zero
+UNITS = None
 
 
 def load(path):
@@ -43,7 +46,8 @@ def load(path):
         terms = np.array(w[6].split(), dtype=float) / 65536.0 if len(w) > 6 and w[6].strip() else None
         qh = np.array(w[7].split(), dtype=float) / 65536.0 if len(w) > 7 and w[7].strip() else None
         edges = tuple(int(v) for v in w[8].split()[:4]) if len(w) > 8 and w[8].strip() else None
-        rows.append((label, kind, off, x, cp, q, hyps, terms, qh, edges))
+        reads = np.array(w[-1].split(), dtype=float) / 65536.0 if UNITS is not None and len(w) > 9 else None
+        rows.append((label, kind, off, x, cp, q, hyps, terms, qh, edges, reads))
     seen, fit = {}, set()
     for label, kind, *_ in rows:
         if label in fit or any(label == r for r in seen.get(kind, [])):
@@ -63,6 +67,8 @@ class Places:
         self.q = np.array([p[5] for p in places])
         # the kinds' key's operand: the question's head's mean read where the dump carries it (`head`), else the question's whole
         self.qk = np.array([p[8] if (HEAD and p[8] is not None) else p[5] for p in places])
+        # her read at the place, the unit kinds' key's operand
+        self.rk = np.array([p[10] if (UNITS is not None and p[10] is not None) else p[5] for p in places])
         logp = -np.array([p[4] for p in places])
         p = np.exp2(logp - logp.max(axis=1, keepdims=True))
         self.p = p / p.sum(axis=1, keepdims=True)
@@ -151,8 +157,9 @@ def main(argv):
         return 2
     ints = [int(v) for v in open(argv[0]).read().split()]
     a_sw, b_sw = np.array(ints[:-1], dtype=float), ints[-1]
-    global HEAD, OWN_CENTRES
+    global HEAD, OWN_CENTRES, UNITS
     HEAD = "head" in argv
+    UNITS = next((int(p.split("=", 1)[1]) for p in argv if p.startswith("units=")), None)
     OWN_CENTRES = "owncentres" in argv
     held = next((p.split("=", 1)[1] for p in argv if p.startswith("held=")), None)
     steps = int(next((p.split("=", 1)[1] for p in argv if p.startswith("steps=")), "300"))
@@ -176,7 +183,9 @@ def main(argv):
     fit_places = [r for rows, fit in data for r in rows if r[0] in fit and not out_of_fit(r[1])]
     fp_ = Places(fit_places, K)
     mu, sd = fp_.qk.mean(axis=0), fp_.qk.std(axis=0) + 1e-9
+    mu_r, sd_r = fp_.rk.mean(axis=0), fp_.rk.std(axis=0) + 1e-9
     D = fp_.qk.shape[1]
+    unit = np.array([UNITS is not None and k >= UNITS for k in range(K)])
     Wt = np.zeros((K, D))
     B = np.zeros(K)
     m1w, v1w, m1b, v1b = np.zeros_like(Wt), np.zeros_like(Wt), np.zeros_like(B), np.zeros_like(B)
@@ -195,17 +204,22 @@ def main(argv):
         mu_k = mu[None, :] * centre
     else:
         mu_k = np.repeat(mu[None, :], K, axis=0)
+    # the unit kinds' operand is her read at the place, centred and scaled on the fit rows
+    mu_k = np.where(unit[:, None], mu_r[None, :], mu_k)
+    sd_k = np.where(unit[:, None], sd_r[None, :], sd[None, :])
 
-    def ells(q):
-        zz = (q[:, None, :] - mu_k[None, :, :]) / sd[None, None, :]
-        return np.einsum("nkd,kd->nk", zz, Wt) + B
+    def zz_of(pl):
+        x = np.where(unit[None, :, None], pl.rk[:, None, :], pl.qk[:, None, :])
+        return (x - mu_k[None, :, :]) / sd_k[None, :, :]
 
-    z = (fp_.qk - mu) / sd
+    def ells(pl):
+        return np.einsum("nkd,kd->nk", zz_of(pl), Wt) + B
+
     ell0 = fp_.q @ a_sw / 2.0**24 + b_sw / 2.0**16
     if fixed is not None:
         B[: len(fixed)][fix_mask] = fixed[fix_mask]
     for step in range(1, steps + 1):
-        ell = ells(fp_.qk)
+        ell = ells(fp_)
         f, wz = fp_.face(ell)
         rho = fp_.run_rho(f, ell0)
         c, m, fpp, rho2 = fp_.codes(f, rho)
@@ -214,8 +228,7 @@ def main(argv):
             # the fovea's own comparison at the centres (the engine's `own-centres`; the formal thread's G29): each centre's covector of the
             # fovea's own code of the written symbol, W_k − F_k(x)/f(x), wherever the fovea weighs hypotheses
             ge[:, 2:] += fp_.own_centres(wz, f, K)[:, 2:]
-        zz = (fp_.qk[:, None, :] - mu_k[None, :, :]) / sd[None, None, :]
-        gw = np.einsum("nk,nkd->kd", ge, zz) / fp_.n + 1e-3 * Wt
+        gw = np.einsum("nk,nkd->kd", ge, zz_of(fp_)) / fp_.n + 1e-3 * Wt
         # the founding's finite quality (the formal thread, 08:53 UTC): a centre that always reads the reference on the moved sets climbs
         # toward a store at rest; the fit's own prior holds the biases as it holds the slopes
         gb = ge.mean(axis=0) + 1e-3 * B
@@ -231,12 +244,15 @@ def main(argv):
     if found:
         # the engine's weighing under `asked question`: each kind's row [her read's slopes at zero (D), the question's (D)], then the held
         # lags' and the mirrors' biases on 2^-16 bits; a second line, each centre's bias added to its prior (on 2^-16 bits)
-        a_real = Wt / sd[None, :]
-        b_bits = B - (Wt * (mu_k / sd[None, :])).sum(axis=1)
+        a_real = Wt / sd_k
+        b_bits = B - (Wt * (mu_k / sd_k)).sum(axis=1)
         clip = lambda v: int(np.clip(np.round(v), -(2**31) + 1, 2**31 - 1))
         rows_out = []
         for k in range(K):
-            rows_out.extend([0] * D + [clip(v * 2**24) for v in a_real[k]])
+            if unit[k]:
+                rows_out.extend([clip(v * 2**24) for v in a_real[k]] + [0] * D)
+            else:
+                rows_out.extend([0] * D + [clip(v * 2**24) for v in a_real[k]])
         rows_out.extend([clip(b_bits[0] * 2**16), clip(b_bits[1] * 2**16)])
         with open(found, "w") as fh:
             fh.write(" ".join(str(v) for v in rows_out) + "\n")
@@ -246,7 +262,7 @@ def main(argv):
         read = [r for r in rows if r[0] not in fit or out_of_fit(r[1])]
         pl = Places(read, K)
         e0 = pl.q @ a_sw / 2.0**24 + b_sw / 2.0**16
-        ell = ells(pl.qk)
+        ell = ells(pl)
         f, wz = pl.face(ell)
         rho = pl.run_rho(f, e0)
         report(path, read, pl, f, rho, "KIND_READ")

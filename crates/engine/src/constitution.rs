@@ -591,19 +591,46 @@ impl Constitution {
             // [the lead, December 2] `switched running` last ([`crate::field::fovea::FoveaRows::running`])
             let running = words.last() == Some(&"running");
             let words: Vec<&str> = if running { words[..words.len() - 1].to_vec() } else { words };
-            if (running || gained) && words.last() != Some(&"switched") {
-                return refuse("a fovea's `running` or `gained` not after `switched`");
+            // [the lead, December 2, the formal thread's S1] `switched placed` ([`crate::field::fovea::FoveaRows::placed`])
+            let placed = words.last() == Some(&"placed");
+            let words: Vec<&str> = if placed { words[..words.len() - 1].to_vec() } else { words };
+            if (running || gained || placed) && words.last() != Some(&"switched") {
+                return refuse("a fovea's `placed`, `running` or `gained` not after `switched`");
             }
             // [the lead, December 2] `meet` or `switched` last ([`crate::field::fovea::FoveaRows::meet`], [`crate::field::fovea::FoveaRows::switch`])
             let meet = words.last() == Some(&"meet");
             let switched = words.last() == Some(&"switched");
             let words: Vec<&str> = if meet || switched { words[..words.len() - 1].to_vec() } else { words };
+            // [the lead, December 2, the formal thread's F1] `ground G` after `opening C` ([`crate::field::fovea::FoveaRows::ground`])
+            let ground = match words[..] {
+                [.., "ground", g] => Some(g.parse::<usize>().ok().filter(|&g| g < a).ok_or(TowerError::Refused("a fovea's ground that is not a class of its alphabet"))?),
+                _ => None,
+            };
+            let words: Vec<&str> = if ground.is_some() { words[..words.len() - 2].to_vec() } else { words };
             // [the lead, December 2, the formal thread's G61] `opening C` after `edged` and `headedge` ([`crate::field::fovea::FoveaRows::opening`])
             let opening = match words[..] {
                 [.., "opening", c] => Some(c.parse::<usize>().ok().filter(|&c| c < a).ok_or(TowerError::Refused("a fovea's opening that is not a class of its alphabet"))?),
                 _ => None,
             };
             let words: Vec<&str> = if opening.is_some() { words[..words.len() - 2].to_vec() } else { words };
+            // [the lead, December 2, the formal thread's F1] `slip` after `keyed` or `units` ([`crate::field::fovea::FoveaRows::slipped`])
+            let slipped = words.last() == Some(&"slip");
+            let words: Vec<&str> = if slipped { words[..words.len() - 1].to_vec() } else { words };
+            if slipped != ground.is_some() {
+                return refuse("a fovea's `slip` without its ground, or a ground with no slip");
+            }
+            // [the lead, December 2, the formal thread's V1] `keyed` after `units` ([`crate::field::fovea::FoveaRows::keyed`])
+            let keyed = words.last() == Some(&"keyed");
+            let words: Vec<&str> = if keyed { words[..words.len() - 1].to_vec() } else { words };
+            // [the lead, December 2, the formal thread's E1] `units` after `edged` and `headedge` ([`crate::field::fovea::FoveaRows::units`])
+            let units = words.last() == Some(&"units");
+            if (keyed || slipped) && !units {
+                return refuse("a fovea's `keyed` or `slip` not after `units`");
+            }
+            let words: Vec<&str> = if units { words[..words.len() - 1].to_vec() } else { words };
+            if units && opening.is_none() {
+                return refuse("a fovea's `units` with no opening unit to mark them");
+            }
             // [the lead, December 2] `mirror`, then `prior H` ([`crate::field::fovea::FoveaRows::prior`]), its line after the map's
             // [the lead, December 2] then `weighed` ([`crate::field::fovea::FoveaRows::weigh`]), its line after the prior's
             // [the lead, December 2] and after it `asked`, then `own` or `own-centres` ([`crate::field::fovea::FoveaRows::own`])
@@ -667,6 +694,10 @@ impl Constitution {
             let gain = if gained { read_numbers::<i64>(lines.next())? } else { Vec::new() };
             let mut fovea = crate::field::fovea::FoveaRows::read(a, dw, k, mirror, prior, weigh, own, asked, own_centres, meet, switch)?;
             fovea.running = running;
+            fovea.placed = placed;
+            if switched && (placed != (fovea.switch.len() > 2 * dw)) {
+                return refuse("a fovea's switch line whose length does not hold what `placed` declares");
+            }
             fovea.question_only = question_only;
             fovea.head = head;
             fovea.head_face = head_face;
@@ -674,10 +705,21 @@ impl Constitution {
             fovea.edged = edged;
             fovea.head_edge = head_edge;
             fovea.opening = opening;
+            fovea.units = units;
+            fovea.keyed = keyed;
+            fovea.slipped = slipped;
+            fovea.ground = ground;
+            if units && !edged {
+                return refuse("a fovea's `units` not after `edged`");
+            }
+            // [the formal thread's E1] the units' kinds are built under the switched series alone
+            if units && !switched {
+                return refuse("a fovea's `units` beside a join other than the switched series");
+            }
             if edged && (fovea.weigh.is_empty() || fovea.prior.is_empty() && fovea.kinds() < 3) {
                 return refuse("a fovea's `edged` with no weighing");
             }
-            if !fovea.weigh.is_empty() && fovea.weigh.len() != fovea.kinds() * fovea.slope_width() + 2 + usize::from(fovea.head_edge) {
+            if !fovea.weigh.is_empty() && fovea.weigh.len() != fovea.kinds() * fovea.slope_width() + fovea.bias_count() {
                 return refuse("a fovea's weighing that is not a row a kind (the close's with `edged`) and two biases");
             }
             if gained && gain.len() != fovea.gain_len() {
@@ -685,7 +727,7 @@ impl Constitution {
             }
             // [the lead, December 2, the formal thread's G22 and G25] the gain only with a split bias (the act's and the one outside every act);
             // a split bias stands with or without it
-            if gained && fovea.switch.len() != dw + 2 {
+            if gained && fovea.switch_biases() != 2 {
                 return refuse("a fovea's gain without its split bias");
             }
             fovea.gain = gain;

@@ -1731,9 +1731,9 @@ pub fn set_terrain_count(args: &[String]) -> Result<()> {
     // (`PassTerrain::cross`, the cross world's records in place of the arithmetic world's).
     let words: Vec<&str> = args.get(5..).unwrap_or(&[]).iter().map(String::as_str).collect();
     let (drawn, cross, wide, shown, products, mixed, unmarked, code) = (words.contains(&"drawn"), words.contains(&"cross"), words.contains(&"wide"), words.contains(&"shown"), words.contains(&"products"), words.contains(&"mixed"), words.contains(&"unmarked"), words.contains(&"code"));
-    let (lengths, unfolded, worked) = (words.contains(&"lengths"), words.contains(&"unfolded"), words.contains(&"worked"));
-    if args.len() < 5 || words.iter().any(|w| !matches!(*w, "drawn" | "cross" | "wide" | "shown" | "products" | "mixed" | "unmarked" | "lengths" | "unfolded" | "worked" | "code")) || words.len() != usize::from(drawn) + usize::from(cross) + usize::from(wide) + usize::from(shown) + usize::from(products) + usize::from(mixed) + usize::from(unmarked) + usize::from(lengths) + usize::from(unfolded) + usize::from(worked) + usize::from(code) {
-        return Err("set-terrain-count STATE STATE_SHA RECORDS OUT [drawn] [cross [shown] [mixed [unmarked]] [lengths] [unfolded|worked]] [wide] [products] [code]".into());
+    let (lengths, unfolded, worked, rules) = (words.contains(&"lengths"), words.contains(&"unfolded"), words.contains(&"worked"), words.contains(&"rules"));
+    if args.len() < 5 || words.iter().any(|w| !matches!(*w, "drawn" | "cross" | "wide" | "shown" | "products" | "mixed" | "unmarked" | "lengths" | "unfolded" | "worked" | "rules" | "code")) || words.len() != usize::from(drawn) + usize::from(cross) + usize::from(wide) + usize::from(shown) + usize::from(products) + usize::from(mixed) + usize::from(unmarked) + usize::from(lengths) + usize::from(unfolded) + usize::from(worked) + usize::from(rules) + usize::from(code) {
+        return Err("set-terrain-count STATE STATE_SHA RECORDS OUT [drawn] [cross [shown] [mixed [unmarked]] [lengths] [unfolded|worked|rules]] [wide] [products] [code]".into());
     }
     let text = String::from_utf8(pinned_read(&args[1], &args[2], STATE_BUDGET)?)?;
     let out = Path::new(&args[4]);
@@ -1755,6 +1755,7 @@ pub fn set_terrain_count(args: &[String]) -> Result<()> {
     terrain.lengths = lengths;
     terrain.unfolded = unfolded;
     terrain.worked = worked;
+    terrain.rules = rules;
     if code && !terrain.code && terrain.kinds.is_some() {
         return Err("the code world on a terrain whose kinds hold their tensions already: found its kinds after the word (set-terrain-kinds)".into());
     }
@@ -1895,10 +1896,12 @@ pub fn write_sentence_panel(args: &[String]) -> Result<()> {
 /// `train:KIND:N<TAB>EXPRESSION = <TAB>ANSWER`: the rows a line trains on (no held record among them), for a founding read made on the line's
 /// own material rather than on a held panel (the switch's founding, `tools/switch_ruler.py found=`). A ruler's rows.
 pub fn write_cross_rows(args: &[String]) -> Result<()> {
-    use crate::world::{cross_record_lengths, cross_record_mixed, KINDS};
+    use crate::world::{cross_record_lengths, cross_record_mixed, worked, KINDS};
     let lengths = args.len() == 5 && args[4] == "lengths";
-    if args.len() != 4 && !lengths {
-        return Err("write-cross-rows OUT COUNT KEY [lengths]".into());
+    // [the lead, December 2, the formal thread's E1] with `worked`, a product's answer is its worked chain (the terrain's word `worked`)
+    let worked_rows = args.len() == 5 && args[4] == "worked";
+    if args.len() != 4 && !lengths && !worked_rows {
+        return Err("write-cross-rows OUT COUNT KEY [lengths|worked]".into());
     }
     let out = Path::new(&args[1]);
     if out.exists() {
@@ -1910,7 +1913,8 @@ pub fn write_cross_rows(args: &[String]) -> Result<()> {
     for (kind, name) in KINDS.iter().enumerate() {
         for n in 0..count {
             let (e, a) = if lengths { cross_record_lengths(kind, key + n, false, true, true) } else { cross_record_mixed(kind, key + n, false) };
-            text.push_str(&format!("train:{name}:{n}\t{} = \t{}\n", String::from_utf8_lossy(&e), String::from_utf8_lossy(&a)));
+            let a = if worked_rows { worked(&e).unwrap_or(a) } else { a };
+            text.push_str(&format!("train:{name}:{n}\t{} = \t{}\n", String::from_utf8_lossy(&e), String::from_utf8_lossy(&a).replace('\n', "\\n")));
         }
     }
     write_new(out, text.as_bytes())?;
@@ -3190,6 +3194,14 @@ pub(crate) fn terrain_section(pass: &mut StorePass, codec: &Codec, seed: u64) ->
                 None if t.wide => crate::world::wide_record(kind, seed ^ (met + r)),
                 None => crate::world::record(kind, seed ^ (met + r)),
             };
+            // [the formal thread's V1] a product's record as the rules world's where the terrain is `rules`: the table and the product as its
+            // expression, the worked chain in the draw's radix as its answer
+            let (expression, answered) = if t.rules && t.cross && kind < arith && crate::world::KINDS[kind % crate::world::KINDS.len()] == "product" {
+                let (passage, chain, _) = crate::world::rules_record(seed ^ (met + r), false);
+                (passage, chain)
+            } else {
+                (expression, answered)
+            };
             // [Brandon's lens of 18:12 UTC, the unfolding] a product's answer as the chain of its states where the terrain is `unfolded`
             let answered = match (t.unfolded && kind < arith && t.cross).then(|| crate::world::unfolded(&expression)).flatten() {
                 Some(chain) => chain,
@@ -3580,7 +3592,7 @@ pub fn set_terrain(args: &[String]) -> Result<()> {
         Some("strand") if before.strand => (false, true),
         Some(_) => return Err("the opening word is `suffix`, `strand` (on a pass read by two streams) or nothing".into()),
     };
-    let terrain = holonics_engine::field::PassTerrain { records: positive(&args[3])? as u64, met: 0, tension_world: 0, tension_passage: 0, suffix, strand, sentences: false, plain: false, worlds: None, drawn: false, kinds: None, answers: false, cross: false, wide: false, shown: false, products: false, mixed: false, unmarked: false, lengths: false, unfolded: false, worked: false, code: false };
+    let terrain = holonics_engine::field::PassTerrain { records: positive(&args[3])? as u64, met: 0, tension_world: 0, tension_passage: 0, suffix, strand, sentences: false, plain: false, worlds: None, drawn: false, kinds: None, answers: false, cross: false, wide: false, shown: false, products: false, mixed: false, unmarked: false, lengths: false, unfolded: false, worked: false, rules: false, code: false };
     let line = terrain.to_line();
     let mut next = learner.clone();
     next.pass = Some(StorePass { terrain: Some(terrain), ..before });

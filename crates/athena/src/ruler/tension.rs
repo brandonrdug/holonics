@@ -3401,9 +3401,13 @@ pub fn read_panel_code(args: &[String]) -> Result<()> {
 /// [measurement; the lead, December 2, the formal thread's U3] `read-place-shares UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE
 /// STATE_SHA PREFIX`: **her face at every place of a reference, teacher-forced**: each row of `TABLE` whose label begins with `PREFIX`
 /// (its prompt, its reference and a lined field `A2,Q` where it holds one, `tools/lined_panel.py`) read by two streams with its reference
-/// as her act, and at each of the reference's places a line `PLACE label k x joined her rho top`: the place's index in the reference, the
+/// as her act, and at each of the reference's places a line `PLACE label k x joined her rho top fovea`: the place's index in the reference, the
 /// written class, the joined face's share of it and her own face's (thousandths of a share are not cut: six places), the switch's `ρ`
-/// there, and whether the joined face's top is the written class (a ruler's top, named one). A ruler reads the places by kind
+/// there, whether the joined face's top is the written class (a ruler's top, named one), and the reader's (the fovea's) own share of the
+/// written class; then ([the formal thread, 22:22 UTC]) who paid it, each kind's share of the written class in the reader's: the held lags,
+/// the mirrors, the runs begun at an edge, the keys, the centres, the close, the run from the head edge, the units' first places and their
+/// last, and ([the formal thread's F1]) the slips (`held mirror run key centre close headedge begin end slip`, each a share of the whole
+/// read). A ruler reads the places by kind
 /// (`tools/unfold_world.py`'s `worked_sources`). A reading: nothing is trained.
 #[allow(clippy::float_arithmetic, clippy::cast_precision_loss)]
 pub fn read_place_shares(args: &[String]) -> Result<()> {
@@ -3434,14 +3438,39 @@ pub fn read_place_shares(args: &[String]) -> Result<()> {
             let from = classes.len();
             classes.extend(codec.encode(reference).map_err(|e| e.to_string())?);
             let acts = lined_acts(&codec, prompt, lined.as_deref(), from, classes.len())?;
-            let (joined, rho, _) = field.strand_faces_rho_acted(&classes, past, second, &acts).map_err(|e| e.to_string())?;
+            let (joined, rho, fov, kinds, priors) = field.strand_reads_acted(&classes, past, second, &acts).map_err(|e| e.to_string())?;
             let hers = field.strand_faces_of(&classes, past, second).map_err(|e| e.to_string())?;
+            // the centres' indices (`h`, the kind's index less two): the centres, the close, the run from the head edge, then the units' edges
+            let (centres, ub) = field.fovea.as_ref().map_or((0, 2), |f| (f.prior.len(), f.unit_base()));
+            // the kinds' places in each read's shares by class: the held lags, the mirrors, then where the units stand the runs begun at an
+            // edge, the keys and the slips, each where it stands
+            let (keyed, slipped) = field.fovea.as_ref().map_or((false, false), |f| (f.keyed, f.slipped));
+            let (key_at, slip_at) = (keyed.then_some(3), slipped.then_some(3 + usize::from(keyed)));
+            let depth = holonics_engine::field::fovea::UNIT_DEPTH;
             let mut out = String::new();
             for t in from..classes.len() {
                 let x = classes[t];
                 let top = joined[t].masses.iter().enumerate().max_by_key(|&(_, &m)| m).map(|(c, _)| c) == Some(x);
                 let r = rho.get(t).copied().unwrap_or(0) as f64 / 65536.0;
-                out.push_str(&format!("PLACE\t{label}\t{}\t{x}\t{:.6}\t{:.6}\t{r:.4}\t{}\n", t - from, share(&joined[t], x), share(&hers[t], x), u8::from(top)));
+                // [the formal thread, 21:51 UTC] and the reader's own share of the written class (the fovea's shares there)
+                let fx = fov.get(t).and_then(|v| v.iter().find(|&&(c, _)| c == x)).map_or(0.0, |&(_, sh)| sh as f64 / 65536.0);
+                let by_kind = |k: Option<usize>| k.and_then(|k| kinds.get(t).and_then(|v| v.get(k))).and_then(|v| v.iter().find(|&&(c, _)| c == x)).map_or(0.0, |&(_, sh)| sh as f64 / 65536.0);
+                // (an empty sum of floats is negative zero, so zero is added)
+                let by_h = |keep: &dyn Fn(usize) -> bool| priors.get(t).map_or(0.0, |v| v.iter().filter(|&&(h, c, _)| c == x && keep(h)).map(|&(_, _, sh)| sh as f64 / 65536.0).sum::<f64>() + 0.0);
+                let parts = [
+                    by_kind(Some(0)),
+                    by_kind(Some(1)),
+                    by_kind(Some(2)),
+                    by_kind(key_at),
+                    by_h(&|h| h < centres),
+                    by_h(&|h| h == centres),
+                    by_h(&|h| h == centres + 1 && centres + 1 < ub - 2),
+                    by_h(&|h| h >= ub - 2 && h < ub - 2 + depth),
+                    by_h(&|h| h >= ub - 2 + depth),
+                    by_kind(slip_at),
+                ];
+                let parts: Vec<String> = parts.iter().map(|v| format!("{v:.6}")).collect();
+                out.push_str(&format!("PLACE\t{label}\t{}\t{x}\t{:.6}\t{:.6}\t{r:.4}\t{}\t{fx:.6}\t{}\n", t - from, share(&joined[t], x), share(&hers[t], x), u8::from(top), parts.join("\t")));
             }
             Ok(out)
         })
@@ -3632,6 +3661,28 @@ pub fn found_opening(args: &[String]) -> Result<()> {
     f.opening = Some(opening);
     println!("FOUND_OPENING class={opening}");
     write_new(out, learner.to_text().as_bytes())?;
+    Ok(())
+}
+
+/// [definition; the lead, December 2, the formal thread's F1] `found-ground UNITS UNITS_SHA CODEC CODEC_SHA STATE STATE_SHA OUT`: **the
+/// slip, with the chart's ground**: on a state whose fovea's units stand, the slip laid at zero ([`holonics_engine::field::fovea::FoveaRows::slipped`])
+/// with the codec's ground (its word break, [`Codec::ground`]) declared.
+pub fn found_ground(args: &[String]) -> Result<()> {
+    if args.len() != 8 {
+        return Err("found-ground UNITS UNITS_SHA CODEC CODEC_SHA STATE STATE_SHA OUT".into());
+    }
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[5], &args[6], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let out = Path::new(&args[7]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let ground = codec.ground().ok_or("a codec that writes no ground as one class")?;
+    let next = learner.with_fovea_slip(ground).map_err(|e| e.to_string())?;
+    let f = next.field.fovea.as_ref().ok_or("no fovea")?;
+    println!("FOUND_GROUND class={ground} kinds={} biases={}", f.kinds(), f.bias_count());
+    write_new(out, next.to_text().as_bytes())?;
     Ok(())
 }
 
@@ -3911,38 +3962,47 @@ pub fn read_switch_parts(args: &[String]) -> Result<()> {
     if out.exists() {
         return Err(format!("{} exists", out.display()).into());
     }
-    let mut rows: Vec<(String, Vec<usize>, usize)> = Vec::new();
+    // [the lead, December 3, the formal thread's V1p] a lined row's acts (its known record's and its own, `tools/lined_panel.py`'s `A2,Q`),
+    // its own act's question from the place its line field gives
+    let mut rows: Vec<(String, Vec<usize>, usize, Vec<(usize, usize, usize)>)> = Vec::new();
     for line in table.lines() {
         let w: Vec<&str> = line.split('\t').collect();
-        let [label, prompt, reference] = w[..] else { return Err("a row that is not its label, its prompt and its reference".into()) };
-        let mut classes = codec.encode(&prompt.replace("\\n", "\n").into_bytes())?;
+        let (label, prompt, reference, lined) = match w[..] {
+            [label, prompt, reference] => (label, prompt, reference, None),
+            [label, prompt, reference, lined] => (label, prompt, reference, Some(lined)),
+            _ => return Err("a row that is not its label, its prompt, its reference and its line field where it holds one".into()),
+        };
+        let prompt_bytes = prompt.replace("\\n", "\n").into_bytes();
+        let mut classes = codec.encode(&prompt_bytes)?;
         let from = classes.len();
         classes.extend(codec.encode(&reference.replace("\\n", "\n").into_bytes())?);
-        rows.push((label.to_string(), classes, from));
+        let acts = lined_acts(&codec, &prompt_bytes, lined, from, classes.len())?;
+        rows.push((label.to_string(), classes, from, acts));
     }
     let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
     let dw = learner.field.declaration.width;
     let join = |v: &[i64]| v.iter().map(i64::to_string).collect::<Vec<_>>().join(" ");
     let lines: Vec<String> = rows
         .par_iter()
-        .map(|(label, classes, from)| -> std::result::Result<String, String> {
-            let acts = [(0, *from, classes.len())];
-            let acts_s: &[(usize, usize, usize)] = if *from < classes.len() { &acts[..] } else { &[] };
+        .map(|(label, classes, from, acts)| -> std::result::Result<String, String> {
+            let acts_s: &[(usize, usize, usize)] = &acts[..];
+            // the question of the act the reference stands in: the passage's first place, or the lined row's own question
+            let q0 = acts.last().map_or(0, |&(q, _, _)| q);
             let parts = learner.field.strand_meet_parts(classes, past, second, acts_s).map_err(|e| e.to_string())?;
             let all: Vec<usize> = (0..classes.len()).collect();
             let reads = learner.field.strand_reads_at(classes, past, second, acts_s, &all).map_err(|e| e.to_string())?;
             // [the formal thread's G55] where the keys read the head's strand face, that face in the question's column
             let q = if learner.field.fovea.as_ref().is_some_and(|f| f.head_face) {
-                learner.field.strand_head_mean(classes, past, second, acts_s, 0, *from).map_err(|e| e.to_string())?.0
+                learner.field.strand_head_mean(classes, past, second, acts_s, q0, *from).map_err(|e| e.to_string())?.0
             } else {
-                holonics_engine::field::fovea::FoveaRows::question_mean(&reads, 0, *from, dw)
+                holonics_engine::field::fovea::FoveaRows::question_mean(&reads, q0, *from, dw)
             };
             let qs = join(&q.iter().map(|&v| i64::from(v)).collect::<Vec<_>>());
             // [the formal thread's G10] the question's reads weighed by her own face's share of each written symbol (on 2^-16): what every
             // set's rows share, the template, weighs most
             let budget = learner.field.strand_budget_at(classes, past, second, acts_s).map_err(|e| e.to_string())?;
             let (mut qw, mut wsum) = (vec![0i128; dw], 0i128);
-            for p in 1..*from {
+            for p in q0 + 1..*from {
                 let wp = i128::from(budget[p - 1][2]);
                 wsum += wp;
                 for (j, slot) in qw.iter_mut().enumerate() {
@@ -4004,10 +4064,12 @@ fn news_edge(field: &holonics_engine::field::Constitution, classes: &[usize], fr
 /// for `tools/kind_ruler.py`. A
 /// reading: nothing is trained.
 pub fn read_kind_parts(args: &[String]) -> Result<()> {
-    if args.len() < 10 || args[10..].iter().any(|w| w != "head" && w != "stop" && w != "lined") {
-        return Err("read-kind-parts UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT [head] [stop] [lined]".into());
+    if args.len() < 10 || args[10..].iter().any(|w| w != "head" && w != "stop" && w != "lined" && w != "reads") {
+        return Err("read-kind-parts UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT [head] [stop] [lined] [reads]".into());
     }
     let head = args[10..].iter().any(|w| w == "head");
+    // [the lead, December 2, the formal thread's E1] with `reads`, her read at each place last on its line (the unit kinds' key reads it)
+    let with_reads = args[10..].iter().any(|w| w == "reads");
     // [the formal thread's G34] with `lined`, each row laid as a training region lays its records: its kind's previous row (the kind's
     // last for its first) as a known record, its line end, then the row, each an act, the row's reference closed by its line end; the
     // edges read off the earlier act where it maps (`FoveaRows::span_by_earlier_act`), else the news change points, both printed
@@ -4087,7 +4149,8 @@ pub fn read_kind_parts(args: &[String]) -> Result<()> {
             for t in (*from).max(1)..classes.len() {
                 let (x, cp, lags, terms) = &parts[t - 1];
                 let hy: Vec<String> = lags.iter().map(|(c, e, k, at)| format!("{c}:{e}:{k}:{at}")).collect();
-                out.push_str(&format!("{label}\t{}\t{x}\t{}\t{qs}\t{}\t{}{hs}\n", t - from, join(cp), hy.join(" "), join(terms)));
+                let rs = if with_reads { format!("\t{}", join(&reads[t].iter().map(|&v| i64::from(v)).collect::<Vec<_>>())) } else { String::new() };
+                out.push_str(&format!("{label}\t{}\t{x}\t{}\t{qs}\t{}\t{}{hs}{rs}\n", t - from, join(cp), hy.join(" "), join(terms)));
             }
             Ok(out)
         })
@@ -4485,11 +4548,15 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         // [the formal thread's G53] where the run from the head edge stands, the fit's last two biases are the close's (held at zero: it has
         // no slot) and the run's, which takes the weighing's third bias
         let (mut weigh, mut adds) = (weigh, adds);
-        if f.head_edge && adds.len() == f.prior.len() + 2 && weigh.len() + 1 == f.weigh.len() {
+        // [the lead, December 2, the formal thread's E1] where the units stand, the fit's biases after the run from the head edge's are the
+        // unit kinds', each taking its own slot after it
+        // ([the formal thread's V1] and the key's, the last, where it stands)
+        let unit_n = if f.units { holonics_engine::field::fovea::UNIT_KINDS + usize::from(f.keyed) + usize::from(f.slipped) } else { 0 };
+        if f.head_edge && adds.len() == f.prior.len() + 2 + unit_n && weigh.len() + 1 + unit_n == f.weigh.len() {
             if adds[f.prior.len()] != 0 {
                 return Err("a close's bias with no slot to hold it".into());
             }
-            weigh.push(adds[f.prior.len() + 1]);
+            weigh.extend_from_slice(&adds[f.prior.len() + 1..]);
             adds.truncate(f.prior.len());
         }
         if !f.asked || f.weigh.len() != weigh.len() || f.prior.len() != adds.len() {
@@ -4521,6 +4588,74 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
     // [the lead, December 2, the formal thread's G33] `edged`: on a state whose fovea's hypotheses are weighed, the acts' edges and the close
     // (its row of slopes at zero)
     // [the lead, December 2, the formal thread's G53] `headedge`: the run from the head edge laid at zero, a kind after the close's
+    // [the lead, December 2, the formal thread's E1] `units`: on a state whose fovea's edges stand with its opening unit declared, the
+    // units' edges and the run begun at an edge laid at zero, kinds after the run from the head edge
+    if args.len() == 5 && args[4] == "units" {
+        let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+        let out = learner.with_fovea_units().map_err(|e| e.to_string())?;
+        let path = Path::new(&args[3]);
+        if path.exists() {
+            return Err(format!("{} exists", path.display()).into());
+        }
+        let f = out.field.fovea.as_ref().ok_or("no fovea")?;
+        println!("FOUND_FOVEA_UNITS kinds={} biases={}", f.kinds(), f.bias_count());
+        write_new(path, out.to_text().as_bytes())?;
+        return Ok(());
+    }
+    // [the lead, December 2, the formal thread's S1] `placed`: on a state whose fovea holds a switch, the switch read at each place laid in
+    // (her read's slopes at zero, the running sum's gain at one: the line as it stood)
+    if args.len() == 5 && args[4] == "placed" {
+        let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+        let out = learner.with_fovea_placed().map_err(|e| e.to_string())?;
+        let path = Path::new(&args[3]);
+        if path.exists() {
+            return Err(format!("{} exists", path.display()).into());
+        }
+        println!("FOUND_FOVEA_PLACED switch={}", out.field.fovea.as_ref().map_or(0, |f| f.switch.len()));
+        write_new(path, out.to_text().as_bytes())?;
+        return Ok(());
+    }
+    // [the lead, December 2, the formal thread's S1] `switchfit FILE`: on a state whose switch is read at each place, the switch's line set
+    // from FILE's first line (the slopes over the question, the biases, the slopes over her read and the gain, as the state writes them;
+    // `s1_switch.py`'s fit), and where FILE has a second line and the key carries its gain, the gain's upper triangle from it
+    if args.len() == 6 && args[4] == "switchfit" {
+        let mut out = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+        let text = std::fs::read_to_string(&args[5])?;
+        let mut lines = text.lines();
+        let switch: Vec<i32> = lines.next().unwrap_or("").split_whitespace().map(str::parse::<i32>).collect::<std::result::Result<_, _>>().map_err(|e| e.to_string())?;
+        let gain: Vec<i64> = lines.next().unwrap_or("").split_whitespace().map(str::parse::<i64>).collect::<std::result::Result<_, _>>().map_err(|e| e.to_string())?;
+        let f = out.field.fovea.as_mut().ok_or("a switch's fit on a field with no fovea")?;
+        if !f.placed || switch.len() != f.switch.len() {
+            return Err(format!("a switch's fit of {} entries on a switch of {} not read at each place, or of another shape", switch.len(), f.switch.len()).into());
+        }
+        f.switch = switch;
+        if !gain.is_empty() {
+            if f.gain.len() != gain.len() {
+                return Err("a fit's gain that is not the key's upper triangle".into());
+            }
+            f.gain = gain;
+        }
+        let path = Path::new(&args[3]);
+        if path.exists() {
+            return Err(format!("{} exists", path.display()).into());
+        }
+        println!("FOUND_FOVEA_SWITCHFIT switch={} gain={}", f.switch.len(), f.gain.len());
+        write_new(path, out.to_text().as_bytes())?;
+        return Ok(());
+    }
+    // [the lead, December 2, the formal thread's V1] `key`: on a state whose units stand, the key laid at zero, a kind after the units'
+    if args.len() == 5 && args[4] == "key" {
+        let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+        let out = learner.with_fovea_key().map_err(|e| e.to_string())?;
+        let path = Path::new(&args[3]);
+        if path.exists() {
+            return Err(format!("{} exists", path.display()).into());
+        }
+        let f = out.field.fovea.as_ref().ok_or("no fovea")?;
+        println!("FOUND_FOVEA_KEY kinds={} biases={}", f.kinds(), f.bias_count());
+        write_new(path, out.to_text().as_bytes())?;
+        return Ok(());
+    }
     if args.len() == 5 && args[4] == "headedge" {
         let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
         let out = learner.with_fovea_head_edge().map_err(|e| e.to_string())?;

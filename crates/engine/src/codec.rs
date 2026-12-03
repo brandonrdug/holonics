@@ -95,6 +95,12 @@ impl Codec {
         self.encode(b"\n").ok().filter(|v| v.len() == 1).map(|v| v[0])
     }
 
+    /// [the lead, December 2, the formal thread's F1] **The chart's ground**: the class of the place between two figures (for text, the
+    /// word break, a space), the second mark beside the opening unit; none where the codec writes it as more than one class.
+    pub fn ground(&self) -> Option<usize> {
+        self.encode(b" ").ok().filter(|v| v.len() == 1).map(|v| v[0])
+    }
+
     /// A class's unit (none for the void).
     fn unit_of(&self, class: usize) -> Option<u32> {
         match class.cmp(&self.void) {
