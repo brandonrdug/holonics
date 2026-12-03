@@ -9,6 +9,8 @@ Usage:
   python3 tools/unfold_world.py --worked "7583 * 5"      the product's worked chain: each step written as two plain records
   python3 tools/unfold_world.py --radix 7 --rules 1 "345 * 5"   the rules world: the same chain in radix seven under its table
   python3 tools/unfold_world.py --table 2                the table world: a table of letters drawn at the key, and expressions evaluated under it
+  python3 tools/unfold_world.py --binary 3               the binary world (a draft): a product with a multiplier of several places, a sum or a
+                                                         difference, in radix two, each worked as the product's chain
 
 The law (research/records/2026-12-02_AN_EVALUATION_UNFOLDS_AS_A_HEAD_WALKING_A_STRAND...). A value is a class and a line is a
 representative of it. A step is one division with remainder, and the small state the head keeps between steps is the carry:
@@ -295,24 +297,26 @@ def worked_chain(a, m, b=B):
     ` + 0`), the head's product as a plain record `x * m = p`, and the head's sum as a plain record `p + c = t`; then the answer.
     The next state is `eD X' * m + c'` with `t = b c' + e`. An operand of one place has no line: its record is the plain record.
     Every numeral is written in radix b (ten where none is given), and no line names the radix: the step is the same in every
-    radix and only the records' answers differ (the record §13)."""
+    radix and only the records' answers differ (the record §13). The multiplier and the carry are numerals of the radix too, so
+    a multiplier of several places (radix two's, whose one-place multipliers are 0 and 1) keeps the chain's form: the head's
+    product is then a digit times the multiplier and its sum a sum of several places (the binary world, below)."""
     lines = []
     if a < b:
         return lines, numeral(a * m, b)
-    X, c, D = a, 0, ""
+    X, c, D, M = a, 0, "", numeral(m, b)
     while True:
-        lines.append(f"{D + ' ' if D else ''}{numeral(X, b)} * {m} + {c}")
+        lines.append(f"{D + ' ' if D else ''}{numeral(X, b)} * {M} + {numeral(c, b)}")
         p = (X % b) * m
         t = p + c
-        lines.append(f"{X % b} * {m} = {numeral(p, b)}")
-        lines.append(f"{numeral(p, b)} + {c} = {numeral(t, b)}")
+        lines.append(f"{X % b} * {M} = {numeral(p, b)}")
+        lines.append(f"{numeral(p, b)} + {numeral(c, b)} = {numeral(t, b)}")
         if X < b:
             return lines, numeral(a * m, b)
         X, c, D = X // b, t // b, str(t % b) + D
 
 
 def worked_record(a, m, b=B):
-    return record(f"{numeral(a, b)} * {m} = ", *worked_chain(a, m, b))
+    return record(f"{numeral(a, b)} * {numeral(m, b)} = ", *worked_chain(a, m, b))
 
 
 def read_worked(line, b=B):
@@ -526,6 +530,111 @@ def rules_panel(n=4):
                 for j, (start, end) in enumerate(places):
                     ask_rows.append(f"{name}:a{j}\t{esc(whole[:start])}\t{esc(whole[start:end])}")
     return rows, ask_rows
+
+
+BINARY_DRAW, BINARY_PANEL = 0x62696E6172790A05, 0x62696E70616E0A06
+
+
+def worked_sum_chain(x, y, sign=1, b=B):
+    """A sum's (sign 1) or a difference's (sign -1, x >= y) worked chain, in the product's form: for each place of the longer
+    operand a state line `D X + Y + c` (`D X - Y - c`: the settled digits, a space, and what is left still an expression, the
+    first with ` + 0`), then the head's two plain records, and the answer. A sum's records are the head's digits' sum `u + v = s`
+    and the carry's `s + c = t`, the next state carrying `t = b c' + e`. A difference's are what the head takes, `v + c = w`, and
+    the take from the head's digit, `u - w = t` where `u >= w`, else from the digit with a place borrowed, `u' - w = t` with
+    `u' = u + b` written as its numeral and the next carry 1. Two operands of one place have no line: the record is the plain
+    record. Every numeral is in radix b. Why: the step is the product's (a state, a meeting, a carry) with the multiplier's
+    product replaced by the second strand's digit, so a section of sums and differences trains the chain's moves on the records
+    a binary product's chain asks (its head's sums of several places), and the answer's residue is the operands' (the record of
+    December 3, the binary diet)."""
+    op = "+" if sign > 0 else "-"
+    lines = []
+    if x < b and y < b:
+        return lines, numeral(x + sign * y, b)
+    X, Y, c, D = x, y, 0, ""
+    while True:
+        lines.append(f"{D + ' ' if D else ''}{numeral(X, b)} {op} {numeral(Y, b)} {op} {numeral(c, b)}")
+        u, v = X % b, Y % b
+        if sign > 0:
+            s, t = u + v, u + v + c
+            lines.append(f"{u} + {v} = {numeral(s, b)}")
+            lines.append(f"{numeral(s, b)} + {c} = {numeral(t, b)}")
+            e, c = t % b, t // b
+        else:
+            w = v + c
+            borrow = 1 if u < w else 0
+            t = u + borrow * b - w
+            lines.append(f"{v} + {c} = {numeral(w, b)}")
+            lines.append(f"{numeral(u + borrow * b, b)} - {numeral(w, b)} = {t}")
+            e, c = t, borrow
+        if X < b and Y < b:
+            return lines, numeral(x + sign * y, b)
+        X, Y, D = X // b, Y // b, str(e) + D
+
+
+def worked_sum_record(x, y, sign=1, b=B):
+    return record(f"{numeral(x, b)} {'+' if sign > 0 else '-'} {numeral(y, b)} = ", *worked_sum_chain(x, y, sign, b))
+
+
+def binary_expression(op, x, y):
+    return f"{numeral(x, 2)} {op} {numeral(y, 2)}"
+
+
+def binary_draw(key, keep_held=False, kind=None):
+    """The binary world's draw at `key` (the lead's draft of December 3, for the next arm's diet): `(op, x, y)`, a product
+    `A * m` (A of one to eight places, m of two or three, so its head's sums are of several places), a sum or a difference
+    (x >= y) of operands of one to eight places, every numeral in radix two; `op` drawn from the key's stream, or `kind`'s where
+    it is given (a region's kind: the draw is taken all the same). A held expression (`held`, as written) is never written into a
+    section and is drawn again from its stream; with `keep_held` the draw kept is the first that is held. `athena::world::binary_draw`
+    draws the same, draw for draw."""
+    z = mix(key ^ BINARY_DRAW)
+    while True:
+        def draw(n):
+            nonlocal z
+            z = mix(z)
+            return z % n
+        op = "*+-"[draw(3)]
+        op = kind or op
+        width = lambda w: (0 if w == 1 else 2 ** (w - 1)) + draw(2 ** w - (0 if w == 1 else 2 ** (w - 1)))
+        if op == "*":
+            x, y = width(1 + draw(8)), width(2 + draw(2))
+        else:
+            x, y = width(1 + draw(8)), width(1 + draw(8))
+            if op == "-" and x < y:
+                x, y = y, x
+        if held(binary_expression(op, x, y)) == keep_held:
+            return op, x, y
+
+
+def binary_record(key, keep_held=False, kind=None):
+    """The binary world's record at `key`: the question `X op Y = ` and what the worked world writes after it, in radix two."""
+    op, x, y = binary_draw(key, keep_held, kind)
+    return worked_record(x, y, 2) if op == "*" else worked_sum_record(x, y, 1 if op == "+" else -1, 2)
+
+
+def binary_panel(n=8):
+    """The binary world's held panel, as rows of `name<TAB>prompt<TAB>reference` with a line feed written as backslash n: for each
+    kind (product, sum, difference) and each width of the first operand of one to eight places, up to `n` held expressions in the
+    order of their keys, `binary:K-wW:hN`. A ruler's rows: no section writes one."""
+    esc = lambda t: t.replace("\n", "\\n")
+    rows = []
+    for op, kind in (("*", "product"), ("+", "sum"), ("-", "difference")):
+        for w in range(1, 9):
+            found, z = [], mix(BINARY_PANEL ^ (ord(op) << 48) ^ (w << 40))
+            for _ in range(1 << 16):
+                if len(found) == n:
+                    break
+                z = mix(z)
+                x = (0 if w == 1 else 2 ** (w - 1)) + z % (2 ** w - (0 if w == 1 else 2 ** (w - 1)))
+                z = mix(z)
+                y = 2 + z % 6 if op == "*" else z % (2 ** 8)
+                if op == "-" and y > x:
+                    y = z % (x + 1)
+                if held(binary_expression(op, x, y)) and (x, y) not in found:
+                    found.append((x, y))
+            for k, (x, y) in enumerate(found):
+                question, rest = worked_record(x, y, 2) if op == "*" else worked_sum_record(x, y, 1 if op == "+" else -1, 2)
+                rows.append(f"binary:{kind}-w{w}:h{k}\t{esc(question)}\t{esc(rest)}")
+    return rows
 
 
 def asks(text):
@@ -856,7 +965,19 @@ def main():
     p.add_argument("--rules-panel", nargs=2, metavar=("OUT", "ASKS"), help="write the rules world's held panels: a row a held product, and a row a place that asks a record's answer")
     p.add_argument("--table", type=int, metavar="KEY", help="the table world's record at KEY: a table of letters, its questions and their chains, with the count of the last chain's places by kind")
     p.add_argument("--table-panel", nargs=2, metavar=("OUT", "ASKS"), help="write the table world's held panels: a row a held record, and a row a place that asks the table")
+    p.add_argument("--binary", type=int, metavar="KEY", help="the binary world's record at KEY: a product, a sum or a difference in radix two and its worked chain")
+    p.add_argument("--binary-panel", metavar="OUT", help="write the binary world's held panel")
     a = p.parse_args()
+    if a.binary_panel:
+        rows = binary_panel()
+        with open(a.binary_panel, "x") as f:
+            f.write("".join(row + "\n" for row in rows))
+        print(f"{a.binary_panel}: {len(rows)} rows")
+        return
+    if a.binary is not None:
+        question, rest = binary_record(a.binary)
+        print(question + rest)
+        return
     if a.rules_panel or a.table_panel:
         for path, rows in zip(a.rules_panel or a.table_panel, rules_panel() if a.rules_panel else table_panel()):
             with open(path, "x") as f:

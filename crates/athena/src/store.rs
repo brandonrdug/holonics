@@ -1712,7 +1712,7 @@ pub fn set_sentences(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [definition; the run-time thread, November 30 05:07 UTC] `set-terrain-count STATE STATE_SHA RECORDS OUT [drawn] [cross [shown] [mixed [unmarked]] [lengths] [unfolded|worked [rules]|[rules] [tables]]] [wide] [products] [code]`: **the state
+/// [definition; the run-time thread, November 30 05:07 UTC] `set-terrain-count STATE STATE_SHA RECORDS OUT [drawn] [cross [shown] [mixed [unmarked]] [lengths] [unfolded|worked [rules]|[rules] [tables]] [binary]] [wide] [products] [code]`: **the state
 /// whose terrain's regions hold `RECORDS` records, or a count drawn under `RECORDS`** ([`holonics_engine::field::PassTerrain::drawn`]): its
 /// pass's terrain line with that count and, with the word `drawn`, the word last (without it the count is fixed and the word leaves);
 /// with the word `cross` (the lead, November 30), the cross world's records in place of the arithmetic world's
@@ -1725,7 +1725,8 @@ pub fn set_sentences(args: &[String]) -> Result<()> {
 /// ([`holonics_engine::field::PassTerrain::unfolded`]); with `cross … worked`, products as their worked chains
 /// ([`holonics_engine::field::PassTerrain::worked`]); with `cross … rules`, a product's record as the rules world's, beside `worked`
 /// at the even keys alone ([`holonics_engine::field::PassTerrain::rules`]); with `cross … tables`, a product's record as the table world's, beside `rules`
-/// at the odd keys alone ([`holonics_engine::field::PassTerrain::tables`]); with `code`, the code world's kinds beside the arithmetic
+/// at the odd keys alone ([`holonics_engine::field::PassTerrain::tables`]); with `cross … binary`, a quarter of the sums, differences and
+/// products as the binary world's records, at one key in four ([`holonics_engine::field::PassTerrain::binary`]); with `code`, the code world's kinds beside the arithmetic
 /// ([`holonics_engine::field::PassTerrain::code`]; a terrain that holds it and its kinds keeps it);
 /// the terrain's records met and its tensions stand, and every other line is kept byte for byte. Refused on a state whose pass has no
 /// terrain, where the line would not change, and where a drawn count's bound is not a power of two, two or more.
@@ -1734,9 +1735,9 @@ pub fn set_terrain_count(args: &[String]) -> Result<()> {
     // (`PassTerrain::cross`, the cross world's records in place of the arithmetic world's).
     let words: Vec<&str> = args.get(5..).unwrap_or(&[]).iter().map(String::as_str).collect();
     let (drawn, cross, wide, shown, products, mixed, unmarked, code) = (words.contains(&"drawn"), words.contains(&"cross"), words.contains(&"wide"), words.contains(&"shown"), words.contains(&"products"), words.contains(&"mixed"), words.contains(&"unmarked"), words.contains(&"code"));
-    let (lengths, unfolded, worked, rules, tables) = (words.contains(&"lengths"), words.contains(&"unfolded"), words.contains(&"worked"), words.contains(&"rules"), words.contains(&"tables"));
-    if args.len() < 5 || words.iter().any(|w| !matches!(*w, "drawn" | "cross" | "wide" | "shown" | "products" | "mixed" | "unmarked" | "lengths" | "unfolded" | "worked" | "rules" | "tables" | "code")) || words.len() != usize::from(drawn) + usize::from(cross) + usize::from(wide) + usize::from(shown) + usize::from(products) + usize::from(mixed) + usize::from(unmarked) + usize::from(lengths) + usize::from(unfolded) + usize::from(worked) + usize::from(rules) + usize::from(tables) + usize::from(code) {
-        return Err("set-terrain-count STATE STATE_SHA RECORDS OUT [drawn] [cross [shown] [mixed [unmarked]] [lengths] [unfolded|worked [rules]|[rules] [tables]]] [wide] [products] [code]".into());
+    let (lengths, unfolded, worked, rules, tables, binary) = (words.contains(&"lengths"), words.contains(&"unfolded"), words.contains(&"worked"), words.contains(&"rules"), words.contains(&"tables"), words.contains(&"binary"));
+    if args.len() < 5 || words.iter().any(|w| !matches!(*w, "drawn" | "cross" | "wide" | "shown" | "products" | "mixed" | "unmarked" | "lengths" | "unfolded" | "worked" | "rules" | "tables" | "binary" | "code")) || words.len() != usize::from(drawn) + usize::from(cross) + usize::from(wide) + usize::from(shown) + usize::from(products) + usize::from(mixed) + usize::from(unmarked) + usize::from(lengths) + usize::from(unfolded) + usize::from(worked) + usize::from(rules) + usize::from(tables) + usize::from(binary) + usize::from(code) {
+        return Err("set-terrain-count STATE STATE_SHA RECORDS OUT [drawn] [cross [shown] [mixed [unmarked]] [lengths] [unfolded|worked [rules]|[rules] [tables]] [binary]] [wide] [products] [code]".into());
     }
     let text = String::from_utf8(pinned_read(&args[1], &args[2], STATE_BUDGET)?)?;
     let out = Path::new(&args[4]);
@@ -1760,6 +1761,7 @@ pub fn set_terrain_count(args: &[String]) -> Result<()> {
     terrain.worked = worked;
     terrain.rules = rules;
     terrain.tables = tables;
+    terrain.binary = binary;
     if code && !terrain.code && terrain.kinds.is_some() {
         return Err("the code world on a terrain whose kinds hold their tensions already: found its kinds after the word (set-terrain-kinds)".into());
     }
@@ -3250,6 +3252,21 @@ pub(crate) fn terrain_section(pass: &mut StorePass, codec: &Codec, seed: u64) ->
                 Some(chain) => chain,
                 None => answered,
             };
+            // [the lead, December 3, the Opus lead's order of 18:55 UTC (the binary diet)] a sum's, a difference's or a product's record
+            // as the binary world's at one key in four (`world::binary_at`) where the terrain is `binary` (`PassTerrain::binary`): its
+            // operands in radix two and its worked chain as its answer
+            let binary = (t.binary && t.cross && kind < arith && crate::world::binary_at(key))
+                .then(|| match crate::world::KINDS[kind % crate::world::KINDS.len()] {
+                    "sum" => Some(b'+'),
+                    "difference" => Some(b'-'),
+                    "product" => Some(b'*'),
+                    _ => None,
+                })
+                .flatten();
+            let (expression, answered) = match binary {
+                Some(op) => crate::world::binary_record(key, false, Some(op)),
+                None => (expression, answered),
+            };
             // [the lead, November 30] A plain sentence record is its expression, a space, its answer and a full stop
             // (`PassTerrain::plain`); every other record its expression, ` = `, its answer.
             let plain = t.plain && kind >= arith && kind < code_at;
@@ -3630,7 +3647,7 @@ pub fn set_terrain(args: &[String]) -> Result<()> {
         Some("strand") if before.strand => (false, true),
         Some(_) => return Err("the opening word is `suffix`, `strand` (on a pass read by two streams) or nothing".into()),
     };
-    let terrain = holonics_engine::field::PassTerrain { records: positive(&args[3])? as u64, met: 0, tension_world: 0, tension_passage: 0, suffix, strand, sentences: false, plain: false, worlds: None, drawn: false, kinds: None, answers: false, cross: false, wide: false, shown: false, products: false, mixed: false, unmarked: false, lengths: false, unfolded: false, worked: false, rules: false, tables: false, code: false };
+    let terrain = holonics_engine::field::PassTerrain { records: positive(&args[3])? as u64, met: 0, tension_world: 0, tension_passage: 0, suffix, strand, sentences: false, plain: false, worlds: None, drawn: false, kinds: None, answers: false, cross: false, wide: false, shown: false, products: false, mixed: false, unmarked: false, lengths: false, unfolded: false, worked: false, rules: false, tables: false, binary: false, code: false };
     let line = terrain.to_line();
     let mut next = learner.clone();
     next.pass = Some(StorePass { terrain: Some(terrain), ..before });
@@ -5762,6 +5779,68 @@ mod tests {
                 assert_eq!(of_worked, 0, "{line}");
             }
         }
+    }
+
+    /// [definition; `PassTerrain::binary`, the lead, December 3] **Under `binary` a quarter of the arithmetic records are the binary
+    /// world's**: a sum's, a difference's or a product's record at a key the world picks one time in four is the binary world's of
+    /// its kind (its operands in radix two and its worked chain), and every other record is the one the terrain writes without the word,
+    /// so the two terrains' regions differ only at those records.
+    #[test]
+    fn under_binary_a_quarter_of_the_arithmetic_records_are_the_binary_worlds() {
+        use holonics_engine::field::PassTerrain;
+        let every: Vec<u8> = (b' '..=b'~').collect();
+        let codec = Codec::found(holonics_engine::units::Units::bytes(), &[(every.clone(), every)]).unwrap();
+        let seed = 0x5EED_u64;
+        let pass_of = |line: &str| StorePass { terrain: Some(PassTerrain::from_line(line).unwrap()), ..StorePass::from_line(&format!("pass prefix {} 0 4 7 15606223 41490 code 0 0 0 frontier 6 strand past", "0".repeat(64))).unwrap() };
+        assert!(PassTerrain::from_line("terrain 2 600 1 1 strand binary").is_err(), "the binary world beside no cross world is refused");
+        let product = crate::world::KINDS.iter().position(|&k| k == "product").unwrap();
+        let line = "terrain 2 600 1 1 strand cross worked rules";
+        let (mut plain, mut binary) = (pass_of(line), pass_of(&format!("{line} binary")));
+        assert_eq!(binary.terrain.as_ref().unwrap().to_line(), format!("{line} binary"));
+        let (a, b) = (terrain_section(&mut plain, &codec, seed).unwrap(), terrain_section(&mut binary, &codec, seed).unwrap());
+        let t = plain.terrain.clone().unwrap();
+        // the record the terrain writes at a key without the word: the cross world's, a product's the rules world's at an even key and
+        // the plain product with its worked chain at an odd one
+        let unbinary = |kind: usize, key: u64| -> (Vec<u8>, Vec<u8>) {
+            if kind != product {
+                crate::world::cross_record(kind, key)
+            } else if key % 2 == 1 {
+                let (expression, answered) = crate::world::cross_record(kind, key);
+                let chain = crate::world::worked(&expression).unwrap_or(answered);
+                (expression, chain)
+            } else {
+                let (passage, chain, _) = crate::world::rules_record(key, false);
+                (passage, chain)
+            }
+        };
+        let (mut met, mut of_binary) = (600u64, std::collections::BTreeMap::<u8, usize>::new());
+        for (((ra, rb), &kind), &kb) in a.regions.iter().zip(&b.regions).zip(&a.kinds).zip(&b.kinds) {
+            assert_eq!(kind, kb, "the two terrains meet the same kinds");
+            let op = match crate::world::KINDS[kind % crate::world::KINDS.len()] {
+                "sum" => Some(b'+'),
+                "difference" => Some(b'-'),
+                "product" => Some(b'*'),
+                _ => None,
+            };
+            let (mut want_a, mut want_b) = (Vec::new(), Vec::new());
+            for r in 0..t.region_records(seed, met) {
+                let key = seed ^ (met + r);
+                let (e, ans) = unbinary(kind, key);
+                want_a.extend([e.clone(), b" = ".to_vec(), ans.clone(), b"\n".to_vec()].concat());
+                let (e, ans) = match op.filter(|_| crate::world::binary_at(key)) {
+                    Some(op) => {
+                        *of_binary.entry(op).or_default() += 1;
+                        crate::world::binary_record(key, false, Some(op))
+                    }
+                    None => (e, ans),
+                };
+                want_b.extend([e, b" = ".to_vec(), ans, b"\n".to_vec()].concat());
+            }
+            assert_eq!(codec.decode(&ra.0.classes), want_a, "without the word the region is the terrain's as before");
+            assert_eq!(codec.decode(&rb.0.classes), want_b, "with it a binary key's arithmetic record is the binary world's of its kind");
+            met += t.region_records(seed, met);
+        }
+        assert!(of_binary.len() == 3 && of_binary.values().all(|&n| n >= 3), "every arithmetic kind meets binary records: {of_binary:?}");
     }
 
     /// [definition; `PassTerrain::kinds` and `PassTerrain::answers`, the run-time thread, November 30] **A terrain with one tension a
