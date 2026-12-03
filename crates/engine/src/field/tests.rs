@@ -5523,11 +5523,17 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     assert_eq!(strand.to_line(), "terrain 4 99 3000000 1000000 strand");
     assert_eq!(PassTerrain::from_line(&strand.to_line()).unwrap(), strand);
     // [the lead, December 2] The rules world's word stands after the cross world's, reads back as itself, and is refused with no cross
-    // world or beside unfolded or worked products.
+    // world or beside unfolded products; beside worked products (the lead, December 3) it stands after `worked`, reads back as itself,
+    // and is refused ahead of it or beside the table world's.
     let rules = PassTerrain { cross: true, rules: true, ..strand.clone() };
     assert_eq!(rules.to_line(), "terrain 4 99 3000000 1000000 strand cross rules");
     assert_eq!(PassTerrain::from_line(&rules.to_line()).unwrap(), rules);
-    assert!(PassTerrain::from_line("terrain 4 99 1 2 strand rules").is_err() && PassTerrain::from_line("terrain 4 99 1 2 strand cross worked rules").is_err());
+    assert!(PassTerrain::from_line("terrain 4 99 1 2 strand rules").is_err() && PassTerrain::from_line("terrain 4 99 1 2 strand cross unfolded rules").is_err());
+    let worked_rules = PassTerrain { worked: true, ..rules.clone() };
+    assert_eq!(worked_rules.to_line(), "terrain 4 99 3000000 1000000 strand cross worked rules");
+    assert_eq!(PassTerrain::from_line(&worked_rules.to_line()).unwrap(), worked_rules);
+    assert!(PassTerrain::from_line("terrain 4 99 1 2 strand cross rules worked").is_err(), "the worked word ahead of the rules world's");
+    assert!(PassTerrain::from_line("terrain 4 99 1 2 strand cross worked rules tables").is_err());
     // [the formal thread, December 3] The table world's word stands after the rules world's place, beside `rules` or without it, reads
     // back as itself, and is refused with no cross world, beside unfolded or worked products, or ahead of `rules`; a line without the
     // word is written as it was.
