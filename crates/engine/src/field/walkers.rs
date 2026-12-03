@@ -1068,6 +1068,7 @@ impl WalkerRows {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::field::{Constitution, TowerFace, SHARE_BITS};
 
     /// The ruler's walk on one drawn passage, as `research/records/receipts/2026-12-02_unfolding/n1_walk_vectors.py` printed it
     /// (`python3 n1_walk_vectors.py > crates/engine/src/field/walkers_ruler.txt`).
@@ -1343,6 +1344,107 @@ mod tests {
         }
         assert!(read > 60, "{read} entries of the ruler's covector stand over the grain");
         println!("the worst differences from the ruler: masses {:.3e}, codes {:.3e} bits, covectors {:.3e}", worst[0], worst[1], worst[2]);
+    }
+
+    /// A face from logits on `2^(−16)` bits, as the field forms its own.
+    fn face_of(exponential: &Exponential, logits: &[i64]) -> TowerFace {
+        let peak = *logits.iter().max().unwrap();
+        let masses: Vec<u128> = logits.iter().map(|&z| exponential.below_one(i128::from(z) - i128::from(peak))).collect();
+        let total = masses.iter().sum();
+        TowerFace { masses, total }
+    }
+
+    /// [definition; the formal thread, December 3; Lean `HolonicsResearch.HNN.WalkerJoin`] **The voted join's identities at the
+    /// engine's grains** ([`Constitution::voted_terms`]), at a mass of nothing, a quarter, a half and a grain under one:
+    /// - a reader that says nothing (every symbol at one share) leaves her face within a grain a symbol (`voted_silent`), and a
+    ///   reader that names no symbol leaves it as it stands;
+    /// - a lone walker joins as in the plain mixture, `rel((2^16 − ρ) p(u) + ρ [u = y], 16)`, bit for bit (`voted_lone`);
+    /// - no symbol's mass stands under `rel((2^16 − ρ) p(u), 16)` (`voted_floor`), and a symbol the reader does not offer holds
+    ///   that mass, so its code is her face's with `−log₂(1 − ρ)` added within a grain a symbol of the face (`voted_astray_code`).
+    #[test]
+    fn a_silent_reader_leaves_her_face_a_lone_walker_joins_as_the_mixture_and_an_astray_reader_costs_its_mass() {
+        let exponential = Exponential::new(FACE_BITS);
+        let a = 8usize;
+        let one = 1i64 << FACE_BITS;
+        let whole = 1u128 << SHARE_BITS;
+        let hers = face_of(&exponential, &[0, -70_000, 31_000, -200_000, 12_345, -1, -655_360, 99_999]);
+        let own: Vec<u128> = hers.masses.iter().map(|&m| (m << UNIT_BITS) / hers.total).collect();
+        let floor = |r: i64, u: usize| release(i128::from(one - r) * own[u] as i128, FACE_BITS) as u128;
+        assert!(Constitution::voted_terms(&hers, &[], one / 2).is_none(), "a reader that names no symbol leaves her face as it stands");
+        for r in [0, one / 4, one / 2, one - 1] {
+            // silent
+            let silent: Vec<(usize, u128)> = (0..a).map(|u| (u, whole / a as u128)).collect();
+            let vote = Constitution::voted_terms(&hers, &silent, r).unwrap();
+            for u in 0..a {
+                assert!(vote.face.masses[u].abs_diff(own[u]) <= 1, "a silent reader at ρ = {r}, symbol {u}: {} against her {}", vote.face.masses[u], own[u]);
+            }
+            // lone
+            for y in [0usize, 3, 6] {
+                let vote = Constitution::voted_terms(&hers, &[(y, whole)], r).unwrap();
+                for u in 0..a {
+                    let mixture = (release(i128::from(one - r) * own[u] as i128 + if u == y { i128::from(r) << UNIT_BITS } else { 0 }, FACE_BITS) as u128).max(1);
+                    assert_eq!(vote.face.masses[u], mixture, "a lone walker on {y} at ρ = {r}, symbol {u}");
+                }
+            }
+            // a reader of three symbols that names all of its share: the floor everywhere, the astray symbols at it
+            let offered = [(1usize, whole / 2), (3, whole / 4), (6, whole / 4)];
+            let vote = Constitution::voted_terms(&hers, &offered, r).unwrap();
+            for u in 0..a {
+                assert!(vote.face.masses[u] >= floor(r, u), "the floor at ρ = {r}, symbol {u}");
+                if offered.iter().all(|&(c, _)| c != u) {
+                    assert_eq!(vote.face.masses[u], floor(r, u).max(1), "an astray symbol {u} at ρ = {r}");
+                    if r < one - 1 {
+                        let cost = ratio_code((one - r) as u128, one as u128);
+                        assert!((vote.face.code(u) - hers.code(u) - cost).abs() <= a as i64, "an astray symbol {u} at ρ = {r}: {} against {} and {cost}", vote.face.code(u), hers.code(u));
+                    }
+                }
+            }
+            // a reader that leaves a part of its share unnamed: the floor still
+            let partial = [(1usize, whole / 3), (4, whole / 5)];
+            let vote = Constitution::voted_terms(&hers, &partial, r).unwrap();
+            assert!((0..a).all(|u| vote.face.masses[u] >= floor(r, u)), "the floor at ρ = {r} under a part unnamed");
+        }
+    }
+
+    /// [measurement; the formal thread, December 3] **The voted join's return against the differences of its code**
+    /// ([`crate::face::Vote::returned`]): a step of `2^(−6)` of a bit at one of her logits or at the walkers' log-odds, or of
+    /// `2^(−6)` of the walkers' face moved from one offered symbol to another, moves the written symbol's code by the return's
+    /// covector times the step, within a part in fifty and four grains of the code. The symbol is one the walkers offer, then one
+    /// they do not.
+    #[test]
+    fn the_voted_joins_return_is_the_slope_of_its_code() {
+        let exponential = Exponential::new(FACE_BITS);
+        let places = 6u32;
+        let logits = [0i64, -70_000, 31_000, -200_000, 12_345, -1, -155_360, 99_999];
+        let whole = 1u128 << SHARE_BITS;
+        let offered = vec![(1usize, whole / 2), (3, whole / 4), (6, whole / 8)];
+        let rho_of = |l: i64| release(i128::from(shares(&exponential, &[0, l])[1]), UNIT_BITS - FACE_BITS) as i64;
+        let odds = -40_000i64;
+        let code = |z: &[i64], f: &[(usize, u128)], l: i64, x: usize| Constitution::voted_terms(&face_of(&exponential, z), f, rho_of(l)).unwrap().face.code(x);
+        let near = |got: i128, want: i128, what: &str| assert!((got - want).abs() <= want.abs() / 50 + 4, "{what}: the code moved {got} against the return's {want}");
+        for x in [3usize, 4] {
+            let back = Constitution::voted_terms(&face_of(&exponential, &logits), &offered, rho_of(odds)).unwrap().returned(x);
+            // the code's difference across two steps, on 2^(−20) bits, from a covector on 2^(−24) bits a bit
+            let across = |d: i64| release(i128::from(d) << (FACE_BITS + 1 - places), COVECTOR_BITS + FACE_BITS - READ_BITS);
+            for u in 0..logits.len() {
+                let (mut up, mut down) = (logits, logits);
+                up[u] += 1 << (FACE_BITS - places);
+                down[u] -= 1 << (FACE_BITS - places);
+                near(i128::from(code(&up, &offered, odds, x) - code(&down, &offered, odds, x)), across(back.dz[u]), &format!("her logit {u} at the symbol {x}"));
+            }
+            let step = 1i64 << (FACE_BITS - places);
+            near(i128::from(code(&logits, &offered, odds + step, x) - code(&logits, &offered, odds - step, x)), across(back.switch), &format!("the log-odds at the symbol {x}"));
+            let t = |c: usize| i128::from(back.by_share.iter().find(|&&(u, _)| u == c).unwrap().1);
+            for (from, to) in [(0usize, 1usize), (1, 2), (2, 0)] {
+                let moved = |sign: bool| -> Vec<(usize, u128)> {
+                    let d = whole >> places;
+                    offered.iter().enumerate().map(|(i, &(c, v))| (c, if (i == to) == sign && (i == to || i == from) { v + d } else if i == to || i == from { v - d } else { v })).collect()
+                };
+                // nats on 2^(−24) a unit of share, across two steps of 2^(−6), read in bits on 2^(−20)
+                let want = div_nearest((t(offered[to].0) - t(offered[from].0)) << (LN2_BITS + 1 - places - (COVECTOR_BITS - READ_BITS)), ln2_face());
+                near(i128::from(code(&logits, &moved(true), odds, x) - code(&logits, &moved(false), odds, x)), want, &format!("a share moved from {} to {} at the symbol {x}", offered[from].0, offered[to].0));
+            }
+        }
     }
 
     /// [measurement; the formal thread, December 3] **The return against a finite difference of the place's joined code**, the
