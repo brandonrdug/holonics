@@ -15,5 +15,6 @@ __pycache__/
 .opencode/
 
 # Third-party working transcripts remain private, even inside frozen reference material.
+# (December 3: the PC's checkout holds these files untracked; the line stays while they stand there.)
 archive/reference/external/3b1b-compression-*
 .vscode/
