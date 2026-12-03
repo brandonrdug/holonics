@@ -2,7 +2,7 @@
 """The reader as one walk over the written passage with a carried posterior, fitted and read on her saved rows (guess N1).
 
 usage: n1_walk.py HERE fit=ROWS:PARTS[,ROWS:PARTS ...] [NAME=ROWS:PARTS ...] [panel=NAME] [places=NAME] [kinds=K,K] [cache=DIR] [steps=N] [l2=X] [slopes=X]
-                  [lr=X] [lrs=X] [zero] [mixture] [local] [agree] [ride] [own] [seed=N] [out=FILE] [in=FILE]
+                  [lr=X] [lrs=X] [zero] [mixture] [local] [agree] [ride] [own] [given] [terms] [handed] [seed=N] [out=FILE] [in=FILE]
 
 `out=FILE` keeps the fitted rates (written at each printed step) and `in=FILE` starts from kept ones (`steps=0` then reads
 without fitting). `lr` is the descent's step for the rates and `lrs` the step for their slopes over her read (both 0.05
@@ -12,6 +12,14 @@ own place alone: the covector an engine can take with no pass back along the pas
 With `agree` the walkers' odds against none take, before the symbol is read, her face's agreement with what they offer,
 (A <p, f>)^kappa (A the alphabet's count, f the walkers' own face), kappa one number fitted from zero: at kappa zero the join
 is her face's vote, at one it is the join the reader was built with (`HolonicsResearch.HNN.WalkerJoin.built_eq_voted`).
+
+With `own` the descent also takes the walk's own code of the written symbol (its mass on the symbol, the mass on none and on
+holders spread over the alphabet). With `own given` that comparison credits only a choice among reading targets, at its own
+place: an entry's address and hand, and which reading move a walker makes; the entering share, a hold, a stay and a leaving take
+the joint code alone (where the walk reads is the reader's own question, whether it is believed is the join's). With `terms` the
+entries' rates read, in place of her read at the place, the log-weights the reader as built gives its kinds there (the parts
+rows' seventh column: her read and her question's mean read through the kinds' own trained rows), so an entry's slopes are a
+combination of rows the line already trained. With `handed` a walker's biases by its next place are its hand's own.
 
 HERE is this file's folder (`u3_fields.py` names a worked chain's places by field). Each ROWS is a panel (name, prompt,
 reference; tab separated, a line feed written as backslash n) and each PARTS the lead's `read-kind-parts ... head reads` rows
@@ -62,11 +70,11 @@ NL = "\\n"
 
 
 def load_parts(path, cache):
-    tag = os.path.basename(os.path.dirname(os.path.abspath(path))) + "_" + os.path.basename(path) + ".2.npz"
+    tag = os.path.basename(os.path.dirname(os.path.abspath(path))) + "_" + os.path.basename(path) + ".3.npz"
     if cache and os.path.exists(os.path.join(cache, tag)):
         d = np.load(os.path.join(cache, tag), allow_pickle=False)
-        return d["label"], d["off"], d["x"], d["logp"], d["reads"], d["act"]
-    label, off, x, logp, reads, act = [], [], [], [], [], []
+        return d["label"], d["off"], d["x"], d["logp"], d["reads"], d["act"], d["terms"]
+    label, off, x, logp, reads, act, terms = [], [], [], [], [], [], []
     for line in open(path):
         w = line.rstrip("\n").split("\t")
         label.append(w[0])
@@ -78,10 +86,11 @@ def load_parts(path, cache):
         lp -= np.log2(np.exp2(lp).sum())
         logp.append(lp.astype(np.float32))
         reads.append((np.array(w[-1].split(), dtype=np.float64) / 65536.0).astype(np.float32))
-    out = (np.array(label), np.array(off), np.array(x), np.stack(logp), np.stack(reads), np.array(act))
+        terms.append((np.array(w[6].split(), dtype=np.float64) / 65536.0).astype(np.float32))
+    out = (np.array(label), np.array(off), np.array(x), np.stack(logp), np.stack(reads), np.array(act), np.stack(terms))
     if cache:
         os.makedirs(cache, exist_ok=True)
-        np.savez(os.path.join(cache, tag), label=out[0], off=out[1], x=out[2], logp=out[3], reads=out[4], act=out[5])
+        np.savez(os.path.join(cache, tag), label=out[0], off=out[1], x=out[2], logp=out[3], reads=out[4], act=out[5], terms=out[6])
     return out
 
 
@@ -102,7 +111,7 @@ def build(rows_path, parts_path, cache, charmap, lined=None):
         for names in kinds.values():
             for i, name in enumerate(names):
                 texts[name][0] = whole[names[i - 1]] + texts[name][0]
-    label, off, x, logp, reads, act = load_parts(parts_path, cache)
+    label, off, x, logp, reads, act, terms = load_parts(parts_path, cache)
     by = collections.defaultdict(list)
     for i, lab in enumerate(label):
         by[str(lab)].append(i)
@@ -119,7 +128,7 @@ def build(rows_path, parts_path, cache, charmap, lined=None):
             assert charmap.setdefault(ch, int(c)) == int(c), (lab, ch, c, charmap[ch])
         r = Row()
         r.label, r.kind, r.prompt, r.ref = lab, ":".join(lab.split(":")[:2]), prompt, ref
-        r.x, r.logp, r.reads = x[idx], logp[idx], reads[idx]
+        r.x, r.logp, r.reads, r.terms = x[idx], logp[idx], reads[idx], terms[idx]
         rows.append(r)
     return rows
 
@@ -208,6 +217,7 @@ class Batch:
         self.Lf = torch.full((B, Tm), Tm - 1, dtype=torch.long)
         self.a, self.n = torch.tensor([r.a for r in rows]), torch.tensor([r.n for r in rows])
         self.x, self.px, self.reads = z(B, Nm, dt=torch.long), torch.ones(B, Nm), z(B, Nm, D)
+        self.terms = z(B, Nm, rows[0].terms.shape[1])
         self.aunit = torch.tensor([int(r.unit[r.a - 1]) if r.a > 0 else -1 for r in rows])
         for b, r in enumerate(rows):
             T = r.T
@@ -226,6 +236,7 @@ class Batch:
             self.Lf[b, :T] = torch.where(g < 0, torch.tensor(Tm - 1), g)
             self.x[b, :r.n], self.px[b, :r.n] = torch.from_numpy(r.x), torch.from_numpy(r.px)
             self.reads[b, :r.n] = torch.from_numpy(r.reads) / scale
+            self.terms[b, :r.n] = torch.from_numpy(r.terms)
         self.psrc = torch.full((B, Nm, Tm), 1e-9)
         for b, r in enumerate(rows):
             known = r.cls < r.logp.shape[1]
@@ -235,9 +246,10 @@ class Batch:
 
 
 class Walk(torch.nn.Module):
-    def __init__(self, D, zero, tilted=True, local=False, agree=False, alphabet=257):
+    def __init__(self, D, zero, tilted=True, local=False, agree=False, alphabet=257, terms=0, handed=False, given=False):
         super().__init__()
-        self.local = local
+        self.local, self.terms, self.handed, self.given = local, terms, handed, given
+        De = terms if terms else D  # what an entry's rates read: her read at the place, or the kinds' log-weights there
         self.alphabet = alphabet
         self.kappa = torch.nn.Parameter(torch.zeros(())) if agree else None
         P = torch.nn.Parameter
@@ -245,15 +257,19 @@ class Walk(torch.nn.Module):
         self.WA, self.WS = P(torch.zeros(len(A_MOVES), D)), P(torch.zeros(len(S_MOVES), D))
         cA = torch.zeros(len(A_MOVES), 4)
         cA[0] = 4.0
-        self.cA, self.cAs, self.cAe = P(cA), P(torch.zeros(len(A_MOVES))), P(torch.zeros(len(A_MOVES)))
         cS = torch.zeros(len(S_MOVES), 4)
         cS[0] = 2.0
-        self.cS = P(cS)
-        self.w_ent, self.b_ent = P(torch.zeros(D)), P(torch.tensor(-2.0))
-        self.w_dir, self.b_dir = P(torch.zeros(D)), P(torch.tensor(2.0))
-        self.W_unit, self.b_unit = P(torch.zeros(len(UNITS), D)), P(torch.zeros(len(UNITS)))
-        self.W_fig, self.b_fig = P(torch.zeros(NF, D)), P(torch.zeros(NF))
-        self.w_edge, self.b_edge = P(torch.zeros(D)), P(torch.tensor(0.0))
+        if handed:  # a walker's biases by its next place are its hand's own (forward, backward)
+            self.cA, self.cAs, self.cAe = P(torch.stack([cA, cA])), P(torch.zeros(2, len(A_MOVES))), P(torch.zeros(2, len(A_MOVES)))
+            self.cS = P(torch.stack([cS, cS]))
+        else:
+            self.cA, self.cAs, self.cAe = P(cA), P(torch.zeros(len(A_MOVES))), P(torch.zeros(len(A_MOVES)))
+            self.cS = P(cS)
+        self.w_ent, self.b_ent = P(torch.zeros(De)), P(torch.tensor(-2.0))
+        self.w_dir, self.b_dir = P(torch.zeros(De)), P(torch.tensor(2.0))
+        self.W_unit, self.b_unit = P(torch.zeros(len(UNITS), De)), P(torch.zeros(len(UNITS)))
+        self.W_fig, self.b_fig = P(torch.zeros(NF, De)), P(torch.zeros(NF))
+        self.w_edge, self.b_edge = P(torch.zeros(De)), P(torch.tensor(0.0))
 
     def slopes(self):
         return [self.WA, self.WS, self.w_ent, self.w_dir, self.W_unit, self.W_fig, self.w_edge]
@@ -272,21 +288,41 @@ class Walk(torch.nn.Module):
             tt = bt.a + j
             written = (bt.pos < tt[:, None]).float()
             h = bt.reads[:, j, :] * k0
+            he = bt.terms[:, j, :] * k0 if self.terms else h
             la, ls = h @ self.WA.T, h @ self.WS.T
-            ent = torch.sigmoid(h @ self.w_ent + self.b_ent)
-            pf_dir = torch.sigmoid(h @ self.w_dir + self.b_dir)
-            pu = torch.softmax(h @ self.W_unit.T + self.b_unit, dim=1)
-            pf = torch.softmax(h @ self.W_fig.T + self.b_fig, dim=1)
-            pe1 = torch.sigmoid(h @ self.w_edge + self.b_edge)
+            ent = torch.sigmoid(he @ self.w_ent + self.b_ent)
+            pf_dir = torch.sigmoid(he @ self.w_dir + self.b_dir)
+            pu = torch.softmax(he @ self.W_unit.T + self.b_unit, dim=1)
+            pf = torch.softmax(he @ self.W_fig.T + self.b_fig, dim=1)
+            pe1 = torch.sigmoid(he @ self.w_edge + self.b_edge)
             pe = torch.stack([1 - pe1, pe1], dim=1)
             # the walkers' moves: a softmax a place over the moves, by what the next place is
-            lgA = la[:, None, :] + self.cA.T[feat] + bt.ns[..., None] * self.cAs + bt.ne[..., None] * self.cAe
-            pA = torch.softmax(lgA, dim=2)
-            pS = torch.softmax(ls[:, None, :] + self.cS.T[feat], dim=2)
+            if not self.handed:
+                lgA = la[:, None, :] + self.cA.T[feat] + bt.ns[..., None] * self.cAs + bt.ne[..., None] * self.cAe
+                pA_both = torch.softmax(lgA, dim=2)
+                pS_both = torch.softmax(ls[:, None, :] + self.cS.T[feat], dim=2)
             pool = none.clone()
-            readers, sus_new = [], []
+            readers, sus_new, readers_own = [], [], []
             for d, (G, shift) in enumerate(((bt.Gf, 1), (bt.Gb, -1))):
                 m, s_ = act[d], sus[d]
+                if self.handed:
+                    pA = torch.softmax(la[:, None, :] + self.cA[d].T[feat] + bt.ns[..., None] * self.cAs[d] + bt.ne[..., None] * self.cAe[d], dim=2)
+                    pS = torch.softmax(ls[:, None, :] + self.cS[d].T[feat], dim=2)
+                else:
+                    pA, pS = pA_both, pS_both
+                if self.given:
+                    # the own comparison's graph: the incoming masses and the share that reads are held, and a walker's choice among its reading moves is credited
+                    sA, sS = pA[..., :5].sum(-1, keepdim=True), pS[..., 1:5].sum(-1, keepdim=True)
+                    qA, qS = pA[..., :5] / sA.clamp(min=1e-30) * sA.detach(), pS[..., 1:5] / sS.clamp(min=1e-30) * sS.detach()
+                    md, sd = m.detach(), s_.detach()
+                    ro = md * qA[..., 0] * written + sd * qS[..., 0] * written
+                    for k in range(K):
+                        ok = torch.gather(written, 1, G[:, k, :]) * (G[:, k, :] != Tm - 1).float()
+                        ro = ro.scatter_add(1, G[:, k, :], (md * qA[..., 1 + k] + sd * qS[..., 1 + k]) * ok)
+                    if d == 0:
+                        ok = torch.gather(written, 1, bt.Lf) * (bt.Lf != Tm - 1).float()
+                        ro = ro.scatter_add(1, bt.Lf, md * qA[..., 4] * ok)
+                    readers_own.append(ro)
                 rd = m * pA[..., 0] * written + s_ * pS[..., 1] * written
                 lost = (m * pA[..., 0] * (1 - written)).sum(1) + (s_ * pS[..., 1] * (1 - written)).sum(1)
                 for k in range(K):
@@ -320,6 +356,9 @@ class Walk(torch.nn.Module):
             entries = (pool * ent)[:, None] * E
             readers[0] = readers[0] + pf_dir[:, None] * entries
             readers[1] = readers[1] + (1 - pf_dir)[:, None] * entries
+            if self.given:
+                eo = (pool * ent).detach()[:, None] * E
+                readers_own = [readers_own[0] + pf_dir[:, None] * eo, readers_own[1] + (1 - pf_dir)[:, None] * eo]
             none_new = pool - entries.sum(1)
             # the written symbol, and Bayes's rule
             xj, pxj = bt.x[:, j], bt.px[:, j]
@@ -344,7 +383,10 @@ class Walk(torch.nn.Module):
             q = torch.where(live, q, torch.ones_like(q)).clamp(min=1e-30)
             ll.append(torch.where(live, torch.log2(q), torch.zeros_like(q)))
             # the walk's own code of the written symbol, as a receiver in its own right: its mass on the symbol, the rest spread over the alphabet
-            q_own = (held / self.alphabet + ((readers[0] + readers[1]) * match).sum(1)).clamp(min=1e-30)
+            if self.given:
+                q_own = (held.detach() / self.alphabet + ((readers_own[0] + readers_own[1]) * match).sum(1)).clamp(min=1e-30)
+            else:
+                q_own = (held / self.alphabet + ((readers[0] + readers[1]) * match).sum(1)).clamp(min=1e-30)
             own.append(torch.where(live, torch.log2(q_own), torch.zeros_like(q_own)))
             if detail:
                 r_all = readers[0].sum(1) + readers[1].sum(1)
@@ -425,9 +467,18 @@ def main():
         seen[r.kind] += 1
         (fit if seen[r.kind] % 2 == 1 else held).append(r)
     print(f"fit rows {len(fit)} ({sum(r.n for r in fit)} places), the other half {len(held)} ({sum(r.n for r in held)} places); her read {fit[0].reads.shape[1]} coordinates on a scale of {scale:.4f}; alphabet {A}; grounds ahead {K}, figures from an edge {KF}, units behind {U}")
-    model = Walk(fit[0].reads.shape[1], zero, "mixture" not in flags, "local" in flags, "agree" in flags, A)
+    model = Walk(fit[0].reads.shape[1], zero, "mixture" not in flags, "local" in flags, "agree" in flags, A,
+                 fit[0].terms.shape[1] if "terms" in flags else 0, "handed" in flags, "given" in flags)
     if inp:
-        model.load_state_dict(torch.load(inp), strict=False)  # rates kept before `agree` existed hold no kappa: it starts at zero
+        kept, mine = torch.load(inp), model.state_dict()
+        for k_, v in list(kept.items()):
+            if k_ in mine and mine[k_].shape != v.shape:
+                if mine[k_].shape == (2,) + tuple(v.shape):  # rates kept before `handed`: each hand starts from the shared biases
+                    kept[k_] = torch.stack([v, v])
+                else:  # an entry's slopes over her read do not carry to slopes over the kinds' log-weights: they start at zero
+                    assert float(v.abs().max()) == 0.0 or "terms" in flags, k_
+                    del kept[k_]
+        model.load_state_dict(kept, strict=False)  # rates kept before `agree` existed hold no kappa: it starts at zero
     if share is not None:  # a founding at a share of the fit: every slope over her read times this number, the rates' own biases as they stand
         with torch.no_grad():
             for w in model.slopes():
@@ -464,12 +515,14 @@ def main():
     with torch.no_grad():
         sm = lambda v: torch.softmax(v, dim=0).numpy()
         print("\nthe rates with her read at zero")
-        for nm, col in zip(("inside a figure", "a figure's last place", "the ground", "a mark"), range(4)):
-            print(f"  a reading walker whose next place is {nm:22s}: " + ", ".join(f"{m} {p:.3f}" for m, p in zip(A_MOVES, sm(model.cA[:, col]))))
-        print("  in its unit's first figure, added log-odds: " + ", ".join(f"{m} {v:+.2f}" for m, v in zip(A_MOVES, model.cAs.numpy())))
-        print("  in its unit's last figure, added log-odds:  " + ", ".join(f"{m} {v:+.2f}" for m, v in zip(A_MOVES, model.cAe.numpy())))
-        for nm, col in zip(("inside a figure", "a figure's last place", "the ground", "a mark"), range(4)):
-            print(f"  a holding walker whose place is {nm:22s}: " + ", ".join(f"{m} {p:.3f}" for m, p in zip(S_MOVES, sm(model.cS[:, col]))))
+        hands = list(zip(("forward", "backward"), zip(model.cA, model.cAs, model.cAe, model.cS))) if model.handed else [("either hand", (model.cA, model.cAs, model.cAe, model.cS))]
+        for hand, (cA, cAs, cAe, cS) in hands:
+            for nm, col in zip(("inside a figure", "a figure's last place", "the ground", "a mark"), range(4)):
+                print(f"  a reading walker ({hand}) whose next place is {nm:22s}: " + ", ".join(f"{m} {p:.3f}" for m, p in zip(A_MOVES, sm(cA[:, col]))))
+            print(f"  ({hand}) in its unit's first figure, added log-odds: " + ", ".join(f"{m} {v:+.2f}" for m, v in zip(A_MOVES, cAs.numpy())))
+            print(f"  ({hand}) in its unit's last figure, added log-odds:  " + ", ".join(f"{m} {v:+.2f}" for m, v in zip(A_MOVES, cAe.numpy())))
+            for nm, col in zip(("inside a figure", "a figure's last place", "the ground", "a mark"), range(4)):
+                print(f"  a holding walker ({hand}) whose place is {nm:22s}: " + ", ".join(f"{m} {p:.3f}" for m, p in zip(S_MOVES, sm(cS[:, col]))))
         print(f"  entering {torch.sigmoid(model.b_ent).item():.3f}; forward {torch.sigmoid(model.b_dir).item():.3f}; a figure's last place {torch.sigmoid(model.b_edge).item():.3f}")
         print("  the unit: " + ", ".join(f"{m} {p:.3f}" for m, p in zip(UNITS, sm(model.b_unit))))
         print("  the figure: " + ", ".join(f"{m} {p:.3f}" for m, p in zip(FIGS, sm(model.b_fig))))

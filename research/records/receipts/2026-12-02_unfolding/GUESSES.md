@@ -1007,3 +1007,63 @@ taking the walk's own code, from rates no softmax of which is yet saturated.
 What a miss would name. (a): a flat partner rewards a walker on every place over a walker at the address (the passage's
 own counts of its symbols beat one address until the address is nearly sure), and the address is then founded from the
 reader as built, whose kinds hold it: the walk's rates fitted to the kinds' own shares by place on these rows.
+
+**N1c scored 2026-12-03T04:19Z** (`n1c_own.out`). (a) HIT: the walkers' share on the written symbol at a capitals copy's first
+item 0.90, their mass there 0.98. (b) MISSED: a lined copy of lowercase 5.60 bits a row and a reversal 18.47 (fixed 3 and
+8). (c) HIT at the line: the held chains 1.49 nats a step (fixed 1.5 or under; 0.64 without the own code).
+
+What the read names. The own comparison learns the address her face's sureness hid (0.90 where the joint code alone left
+0.61). Two terms are left, and one new cost.
+- *The address does not carry to the unmet letters.* At a lowercase copy's first item the walkers hold 0.59 of the mass
+  with 0.34 of it on the symbol. A ruler beside the fit (not kept: a ridge read of a copy against a reversal fitted on
+  the capitals', digits' and brackets' rows of the lined panel, from her read at the answer's first place and from her
+  question's mean read) reads the lowercase copies at chance from either operand (sign 0.38 and 0.34 of 32), where the
+  capitals' own rows read 1.00: a few hundred rows do not pin, in 224 coordinates, the direction that tells a verb
+  whatever its operand's letters. The reader as built holds that direction: its kinds' rows were deposited on the card
+  over the line's whole mix, and they place a lowercase move's first item.
+- *The closing mark*, as N1b named it (a lowercase copy's last place 4.0 bits; a capitals reversal's 0.72 with the
+  walkers' whole mass off the symbol).
+- *The own code charges the worlds with nothing to read*: the sums 2.12 bits a row (N1b 1.08, her face alone 0.74), the
+  differences 2.59 (1.38; 0.49), `upper` 3.74 (0.87; 0.06), `sorted` 6.93 (3.20; 1.96), a close of brackets 1.72 (0.36;
+  0.26). It rewards a walker on any place that holds the written symbol, so it raises the walkers' mass wherever the
+  passage holds the symbol somewhere, and the joined face pays where her face was the better receiver. The reader as
+  built met this on December 2 (GUESS_F22: the own comparison at every kind raised the shares, the code panel and the
+  long copies paid) and kept the own comparison to the centres relative to her act.
+
+### N1g: the own comparison credits where the walk reads, the joint code whether it is believed (fixed 2026-12-03T04:19Z from `date -u`, before the ruler's word `given` has read a row)
+
+The law for N1c's new cost. The reader has two questions and two receivers answer them. Where it reads is its own: its
+face is the walkers' own, and its comparison credits a choice among reading targets (an entry's address and hand, which
+reading move a walker makes). Whether it is believed is the join's: the entering share, a hold, a stay and a leaving take
+the joint code alone, which already charges a walker astray where her face knows the symbol. The ruler's word `given`:
+the own code's return is taken only into choices among reading targets, at its own place, the incoming masses and the
+share that reads held. N1c with that one change, from the same start, 30 passes.
+
+- (a) The walkers' share on the written symbol at a capitals copy's first item stays at 0.8 or over.
+- (b) The worlds with nothing to read come back to N1b's within 0.4 bits a row: the lined sums 1.5 or under, `upper` 1.3
+  or under, `sorted` 3.6 or under, a close of brackets 0.8 or under.
+- (c) The held chains read 0.9 nats a step or under.
+
+What a miss would name. (a): the address needs the entering share raised with it, and the own code's reach is widened to
+the entering share inside an act alone. (b) or (c): the charge is not the entering share's, and the entries' addresses
+themselves are read on those worlds by place.
+
+### N1t: an entry reads her state through the rows the line already trained, and a walker's biases are its hand's (fixed 2026-12-03T04:19Z from `date -u`, before either word has read a row)
+
+For N1c's first term. An entry's rates read, in place of her read at the place (224 coordinates), the log-weights the
+reader as built gives its kinds there (19 numbers: her read and her question's mean read through the kinds' own rows). In
+the engine that is a founding: each entry's row over her read and her question is a combination of the kinds' rows, and
+the deposit moves it freely from there. For the closing mark at a reversal's end: a walker's biases by its next place are
+its hand's own (the ruler's `handed`), since a backward walker at its unit's first figure is at its operand's end and a
+forward one is at a strand's start. The fit: N1g's with `terms` and `handed`, the slopes' step 0.02, 30 passes.
+
+- (a) At a lowercase copy's first item the walkers hold 0.8 of the mass or over, with 0.7 of it or over on the written
+  symbol (N1c: 0.59 and 0.34).
+- (b) A lined copy of lowercase reads 3 bits a row or under and a reversal 8 or under.
+- (c) A capitals reversal's last place reads 0.2 bits or under (N1c 0.72).
+- (d) The held chains read 1.5 nats a step or under, the entries reading 19 numbers where they read 224.
+
+What a miss would name. (a): the kinds' weights do not hold the address in the walk's digits (a kind names a place by the
+operand's span, the walk by a unit and a figure), and the founding is fitted to the kinds' own shares by place. (c): the
+operand's end is not in the next place's class and hand, and the leaving is read against her read there. (d): the chains'
+entries need her read at the place beyond the kinds' rows, and the entries then read both.
