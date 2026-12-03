@@ -11,6 +11,38 @@ use core::ffi::c_void;
 #[allow(unused_imports)]
 use std::time::Instant;
 use rayon::prelude::*;
+
+/// [the lead, December 3, the walk's record §13.7] **One region's walk in a batch** on the host inside the card run: its first site in the
+/// batch, its known stream's count, its open places, the landmarks, the acts, each place's operand and the scan (offers and what the return
+/// keeps).
+pub(crate) struct WalkRegion {
+    pub(crate) base: usize,
+    pub(crate) known: usize,
+    pub(crate) places: usize,
+    pub(crate) marks: holonics_engine::field::walkers::Landmarks,
+    pub(crate) acts: Vec<(usize, usize, usize)>,
+    pub(crate) operands: Vec<Vec<i32>>,
+    pub(crate) scan: holonics_engine::field::walkers::Scan,
+}
+
+/// [the lead, December 3] **The walkers' forward of a batch kept for its reverse** ([`WalkRegion`]): the class lists (each site's region's
+/// distinct classes and the unit's mark, `lists[lo[t] .. lo[t] + n[t]]`, packed from `off[t]`) that the vote's return reads by, and the regions.
+pub(crate) struct WalkKept<'c> {
+    pub(crate) lists: Pooled<'c, u32>,
+    pub(crate) lo: Pooled<'c, u32>,
+    pub(crate) n: Pooled<'c, u32>,
+    pub(crate) off: Pooled<'c, u64>,
+    pub(crate) entries: usize,
+    pub(crate) lo_host: Vec<u32>,
+    pub(crate) n_host: Vec<u32>,
+    pub(crate) off_host: Vec<u64>,
+    pub(crate) lists_host: Vec<u32>,
+    /// Her bare face at each open site's list, `(m << 62)/T` packed as the lists are: the face the walkers' symbols were weighed by.
+    pub(crate) face: Vec<u64>,
+    /// The walkers' mass `ρ` at each site on `2^(−16)` (the fovea's buffer, which the batch holds until its reverse).
+    pub(crate) rho: u64,
+    pub(crate) regions: Vec<WalkRegion>,
+}
 #[allow(unused_imports)]
 use holonics_engine::field::{band_bits, landmarks_of, BlankClocks, CarryGates, Constitution, Declaration, ReadLogits, Realization, HeldRows, NearOffsets, RealizationCounters, RowCurrent, Region, Scale, TickRead, NEAR, SHARE_BITS, STATE_BITS};
 #[allow(unused_imports)]
@@ -708,6 +740,11 @@ pub struct Resident<'c> {
     /// [the lead, December 2, the formal thread's F1] The slips' weights by class (`[t][A]`) from the batch's forward, kept for its reverse
     /// (none where no slip stands).
     pub(crate) fovea_slip: std::cell::RefCell<Option<Pooled<'c, i128>>>,
+    /// [the lead, December 3, the walk's record §13.7] The walkers' forward of a batch, kept for its reverse: the class lists the gather and
+    /// the vote's return read, and each region's scan with what its return reads (none where no walker stands).
+    pub(crate) walk_kept: std::cell::RefCell<Option<WalkKept<'c>>>,
+    /// [the lead, December 3] The walkers' rows' covector over a run's batches, in their material's order.
+    pub(crate) walk_cov: std::cell::RefCell<Option<Vec<i128>>>,
     /// [measurement, §16.21] While the held rows' currents are read: the regions' answer starts, the rows read region by
     /// region, and the batch's current covectors a tick `[h][t][2n]` where read with a return.
     pub(crate) row_questions: std::cell::RefCell<Option<Vec<usize>>>,
@@ -801,7 +838,7 @@ impl<'c> Resident<'c> {
         // that remains, and every sum is schedule-free, so the bits are the same (a section's lines reproduce with and without it).
         let room = std::env::var("FIELD_ROOM_GIB").ok().and_then(|v| v.parse::<u64>().ok()).map_or(0, |g| g.saturating_mul(1024u64.pow(3)));
         let budget = free.min(BOARD_CEILING.saturating_sub(used)).saturating_sub(MARGIN).saturating_sub(room);
-        Ok(Self { card, module, budget, strand_heard: Default::default(), strand_run: Default::default(), strand_skip: Default::default(), strand_skip_run: Default::default(), strand_stretch: Default::default(), strand_stretch_run: Default::default(), strand_acts: Default::default(), strand_acts_run: Default::default(), prior_cov: Default::default(), weigh_cov: Default::default(), switch_cov: Default::default(), switch_layout: Default::default(), switch_rows_out: Default::default(), second_run: Default::default(), strand_cavity: Default::default(), second_fade: Default::default(), times: FieldTimes::default(), profile: None, head: Default::default(), tick: Default::default(), last_ns: Default::default(), outer_maxima: Default::default(), units: Default::default(), #[cfg(test)] unfilled: Default::default(), #[cfg(feature = "ruler-bits")] bits: Default::default(), pools: Default::default(), held_questions: Default::default(), covector_shares: Default::default(), heard_cov: Default::default(), chart_cov: Default::default(), facet: Default::default(), fovea_cov: Default::default(), fovea_run: Default::default(), fovea_key: Default::default(), fovea_slip: Default::default(), row_questions: Default::default(), row_out: Default::default(), row_cov: Default::default(), held_cells: Default::default(), tick_reads: Default::default(), carry_gates: Default::default(), near_sites: Default::default(), near_out: Default::default(), clock_sites: Default::default(), clock_out: Default::default(), phases: None, phase_card: Default::default(), narrow: Default::default(), narrow_out: Default::default(), last_mark: std::cell::Cell::new("open"), tick_charts: Default::default(), tick_scales: Default::default(), opening_wanted: Default::default(), opening_out: Default::default() })
+        Ok(Self { card, module, budget, strand_heard: Default::default(), strand_run: Default::default(), strand_skip: Default::default(), strand_skip_run: Default::default(), strand_stretch: Default::default(), strand_stretch_run: Default::default(), strand_acts: Default::default(), strand_acts_run: Default::default(), prior_cov: Default::default(), weigh_cov: Default::default(), switch_cov: Default::default(), switch_layout: Default::default(), switch_rows_out: Default::default(), second_run: Default::default(), strand_cavity: Default::default(), second_fade: Default::default(), times: FieldTimes::default(), profile: None, head: Default::default(), tick: Default::default(), last_ns: Default::default(), outer_maxima: Default::default(), units: Default::default(), #[cfg(test)] unfilled: Default::default(), #[cfg(feature = "ruler-bits")] bits: Default::default(), pools: Default::default(), held_questions: Default::default(), covector_shares: Default::default(), heard_cov: Default::default(), chart_cov: Default::default(), facet: Default::default(), fovea_cov: Default::default(), fovea_run: Default::default(), fovea_key: Default::default(), fovea_slip: Default::default(), walk_kept: Default::default(), walk_cov: Default::default(), row_questions: Default::default(), row_out: Default::default(), row_cov: Default::default(), held_cells: Default::default(), tick_reads: Default::default(), carry_gates: Default::default(), near_sites: Default::default(), near_out: Default::default(), clock_sites: Default::default(), clock_out: Default::default(), phases: None, phase_card: Default::default(), narrow: Default::default(), narrow_out: Default::default(), last_mark: std::cell::Cell::new("open"), tick_charts: Default::default(), tick_scales: Default::default(), opening_wanted: Default::default(), opening_out: Default::default() })
     }
 
     /// The octets a batch's weight and contact stores may take.
@@ -1094,10 +1131,10 @@ impl<'c> Resident<'c> {
         if d.closed > 0 {
             return Err(TowerError::Refused("a field with closed characters has no card realization yet (hnn-field-v14c is the host forward's)"));
         }
-        // [the formal thread, December 3] The walkers ([`holonics_engine::field::walkers`]) are built on the host, their card realization
-        // owed (the walk's record §12): a field with them is refused here, so no card pass reads the fovea's switch in their place.
-        if field.walkers.is_some() {
-            return Err(TowerError::Refused("walkers: the card realization is not built"));
+        // [the lead, December 3, the walk's record §13.7] The walkers ([`holonics_engine::field::walkers`]) run on the card with their scan on
+        // the host, under the vote alone: their offers are the vote's bins, which the fovea's budget holds (`HeardJoin::Fovea`).
+        if field.walkers.is_some() && !field.heard.as_ref().is_some_and(|hr| hr.join == holonics_engine::field::heard::HeardJoin::Fovea) {
+            return Err(TowerError::Refused("walkers on the card without the fovea's budget (the vote's bins) are not built"));
         }
         let l = field.layout();
         let mut ring_off = Vec::new();
@@ -1752,6 +1789,14 @@ impl<'c> Resident<'c> {
         if let (Some(cov), Some(at), Some(f), true) = (switch_cov, field.fovea_at(), field.fovea.as_ref(), returning) {
             g.resize(field.material_len(), 0);
             for (slot, v) in g[at + f.k.len() + f.prior.len() + f.weigh.len()..].iter_mut().zip(cov) {
+                *slot += v;
+            }
+        }
+        // [the lead, December 3] and the walkers' rows' covector, at their own material (the host's `WalkerRows::returned`)
+        let walk_cov = self.walk_cov.borrow_mut().take();
+        if let (Some(cov), Some(at), true) = (walk_cov, field.walkers_at(), returning) {
+            g.resize(field.material_len(), 0);
+            for (slot, v) in g[at..].iter_mut().zip(cov) {
                 *slot += v;
             }
         }
@@ -2706,6 +2751,229 @@ impl<'c> Resident<'c> {
         // [the lead, December 1] The fovea (the host's `field::fovea` in the strand's pass): the codes the face before it gave each place's
         // symbol, each lag's evidence and weight, each place's shares, the fovea's term on the logits, and the face again.
         let fovea_card = match (field.fovea.as_ref(), strand_batch) {
+            // [realization; the lead, December 3, the walk's record §13.7] **The walkers** (the host's strand pass under
+            // `Constitution::walkers`): her bare face (the chart's term in, the fovea's map not yet) gathered at each region's symbols on the
+            // card, one scan of each region on the host, and the offers' shares and mass uploaded as the fovea's compact shares, which the map
+            // reads at `2^(−16)` and the vote's bins at `2^(−63)`. No hypothesis, kind or switch kernel runs: the walk stands in their place.
+            (Some(f), true) if field.walkers.is_some() => {
+                let walkers = field.walkers.as_ref().ok_or(TowerError::Refused("walkers"))?;
+                let m = self.card.upload(&f.k).map_err(device)?;
+                let codes = self.timed(Kind::Alloc, || self.take::<i64>(sites.max(1))).map_err(device)?;
+                let (mut mp1, mut tp1, mut cp1) = (masses.device_ptr(), totals.device_ptr(), codes.device_ptr());
+                self.launch("field_fovea_codes", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut mp1), arg(&mut tp1), arg(&mut cp1)])?;
+                let dw_f = f.width;
+                // the question the operand's second half reads (where the kinds read one): each open site's act's first place and question
+                let asked = f.asked;
+                let head = asked && f.head;
+                let (site_acts, site_quest): (Vec<u32>, Vec<u32>) = {
+                    let (heard, acts) = (self.strand_heard.borrow(), self.strand_acts.borrow());
+                    regions
+                        .iter()
+                        .enumerate()
+                        .flat_map(|(r, region)| {
+                            let n = heard[r] as usize;
+                            let spans: &[(usize, usize, usize)] = acts.get(r).map_or(&[], Vec::as_slice);
+                            (0..region.classes.len()).map(move |t| match asked && t >= n {
+                                true => holonics_engine::field::question_at(spans, t - n).map_or((u32::MAX, 0), |(q, a)| (a as u32, q as u32)),
+                                false => (u32::MAX, 0),
+                            })
+                        })
+                        .unzip()
+                };
+                let acts_up = self.card.upload(&site_acts).map_err(device)?;
+                let quest_up = self.card.upload(&site_quest).map_err(device)?;
+                // `[sites][D]`, the head's mean after the whole's where the key reads the head
+                let qbar = self.timed(Kind::Alloc, || self.take_zeroed::<i32>((sites * dw_f * if head { 2 } else { 1 }).max(1))).map_err(device)?;
+                if asked {
+                    let (mut rp, mut ap, mut qp, mut qbp) = (fread.device_ptr(), acts_up.device_ptr(), quest_up.device_ptr(), qbar.device_ptr());
+                    self.launch("field_fovea_question", Self::cells((sites * dw_f) as u64), THREADS, &mut [arg(words), arg(&mut rp), arg(&mut ap), arg(&mut qp), arg(&mut qbp)])?;
+                }
+                if head {
+                    // the head's end from her face's codes before the walk (`FoveaRows::head_end`), its mean by the same kernel
+                    let cs = self.timed(Kind::Copy, || self.card.fetch_range(&codes, 0, sites)).map_err(device)?;
+                    let (heard, acts) = (self.strand_heard.borrow(), self.strand_acts.borrow());
+                    let mut ends = vec![u32::MAX; sites];
+                    let mut base = 0usize;
+                    for (r, region) in regions.iter().enumerate() {
+                        let n = heard[r] as usize;
+                        let len = region.classes.len();
+                        let spans: &[(usize, usize, usize)] = acts.get(r).map_or(&[], Vec::as_slice);
+                        let open = &cs[(base + n).min(base + len)..base + len];
+                        for t in n..len {
+                            if let Some((q, a)) = holonics_engine::field::question_at(spans, t - n) {
+                                ends[base + t] = holonics_engine::field::fovea::FoveaRows::head_end(open, q, a) as u32;
+                            }
+                        }
+                        base += len;
+                    }
+                    let ends_up = self.card.upload(&ends).map_err(device)?;
+                    let (mut rp, mut ap, mut qp, mut qbp) = (fread.device_ptr(), ends_up.device_ptr(), quest_up.device_ptr(), qbar.device_ptr() + (sites * dw_f * std::mem::size_of::<i32>()) as u64);
+                    self.launch("field_fovea_question", Self::cells((sites * dw_f) as u64), THREADS, &mut [arg(words), arg(&mut rp), arg(&mut ap), arg(&mut qp), arg(&mut qbp)])?;
+                }
+                // each region's class list (its open places' distinct classes and the unit's mark), each open site's span of it
+                let (heard_n, acts_all): (Vec<u32>, Vec<Vec<(usize, usize, usize)>>) = (self.strand_heard.borrow().clone(), self.strand_acts.borrow().clone());
+                let mut lists: Vec<u32> = Vec::new();
+                let (mut lo, mut nn, mut off) = (vec![0u32; sites], vec![0u32; sites], vec![0u64; sites]);
+                let mut index: Vec<Vec<u32>> = Vec::with_capacity(regions.len());
+                let mut entries = 0u64;
+                let mut base = 0usize;
+                for (r, region) in regions.iter().enumerate() {
+                    let n = heard_n[r] as usize;
+                    let len = region.classes.len();
+                    let open_classes = if n > 0 && 2 * n == len { &region.classes[..n] } else { &region.classes[n.min(len)..len] };
+                    let mut list: Vec<u32> = open_classes.iter().map(|&c| c as u32).chain(std::iter::once(walkers.mark as u32)).collect();
+                    list.sort_unstable();
+                    list.dedup();
+                    let mut at = vec![u32::MAX; a.max(walkers.mark + 1)];
+                    for (j, &c) in list.iter().enumerate() {
+                        if let Some(slot) = at.get_mut(c as usize) {
+                            *slot = j as u32;
+                        }
+                    }
+                    let start = lists.len() as u32;
+                    for t in n..len {
+                        lo[base + t] = start;
+                        nn[base + t] = list.len() as u32;
+                        off[base + t] = entries;
+                        entries += list.len() as u64;
+                    }
+                    lists.extend_from_slice(&list);
+                    index.push(at);
+                    base += len;
+                }
+                let lists_up = self.timed(Kind::Copy, || self.take_up(if lists.is_empty() { &[0u32][..] } else { &lists[..] })).map_err(device)?;
+                let lo_up = self.timed(Kind::Copy, || self.take_up(&lo)).map_err(device)?;
+                let n_up = self.timed(Kind::Copy, || self.take_up(&nn)).map_err(device)?;
+                let off_up = self.timed(Kind::Copy, || self.take_up(&off)).map_err(device)?;
+                let gathered = self.timed(Kind::Alloc, || self.take::<u64>((entries as usize).max(1))).map_err(device)?;
+                let (mut mp2, mut tp2, mut lp2, mut op2, mut np2, mut fp2, mut gp2) = (masses.device_ptr(), totals.device_ptr(), lists_up.device_ptr(), lo_up.device_ptr(), n_up.device_ptr(), off_up.device_ptr(), gathered.device_ptr());
+                self.launch("field_walk_gather", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut mp2), arg(&mut tp2), arg(&mut lp2), arg(&mut op2), arg(&mut np2), arg(&mut fp2), arg(&mut gp2)])?;
+                let face_at = self.timed(Kind::Copy, || self.card.fetch_range(&gathered, 0, entries as usize)).map_err(device)?;
+                let reads = self.timed(Kind::Copy, || self.card.fetch_range(&fread, 0, sites * dw_f)).map_err(device)?;
+                let qk = if asked {
+                    let at = if head { sites * dw_f } else { 0 };
+                    self.timed(Kind::Copy, || self.card.fetch_range(&qbar, at, sites * dw_f)).map_err(device)?
+                } else {
+                    Vec::new()
+                };
+                // one scan a region on the host (the record's §13.7: a slow variable of the strand, read at the batch's own crossing)
+                let keep_walk = g.is_some();
+                let exponential = field.exponential();
+                let mut bases = Vec::with_capacity(regions.len());
+                let mut b0 = 0usize;
+                for region in regions {
+                    bases.push(b0);
+                    b0 += region.classes.len();
+                }
+                let walked: Vec<WalkRegion> = regions
+                    .par_iter()
+                    .enumerate()
+                    .map(|(r, region)| {
+                        let n = heard_n[r] as usize;
+                        let len = region.classes.len();
+                        let open_classes = if n > 0 && 2 * n == len { &region.classes[..n] } else { &region.classes[n.min(len)..len] };
+                        let places = len - n.min(len);
+                        let first = bases[r] + n.min(len);
+                        let acts: Vec<(usize, usize, usize)> = acts_all.get(r).cloned().unwrap_or_default();
+                        let operands: Vec<Vec<i32>> = (0..places)
+                            .map(|t| {
+                                let s = first + t;
+                                let mut o = reads[s * dw_f..(s + 1) * dw_f].to_vec();
+                                let inside = asked && holonics_engine::field::question_at(&acts, t).is_some();
+                                if inside {
+                                    o.extend_from_slice(&qk[s * dw_f..(s + 1) * dw_f]);
+                                } else {
+                                    o.resize(2 * dw_f, 0);
+                                }
+                                o
+                            })
+                            .collect();
+                        let marks = holonics_engine::field::walkers::Landmarks::of(open_classes, walkers.mark, walkers.ground);
+                        let at = &index[r];
+                        let face = |t: usize, c: usize| -> u64 {
+                            let s = first + t;
+                            match at.get(c).copied().filter(|&j| j != u32::MAX) {
+                                Some(j) => face_at[(off[s] + u64::from(j)) as usize],
+                                None => 0,
+                            }
+                        };
+                        let scan = walkers.scan(exponential, &marks, &acts, &operands, &face, 0, keep_walk);
+                        WalkRegion { base: bases[r], known: n.min(len), places, marks, acts, operands, scan }
+                    })
+                    .collect();
+                // the offers as the fovea's compact shares (the symbols ascending, those past the alphabet the parafovea's) and their mass
+                let preview = u32::from(f.previews());
+                let per = if f.previews() { (sites * a).max(1) } else { 1 };
+                let mut fcls_h = vec![0u32; sites * a];
+                let mut fval_h = vec![0i64; sites * a];
+                let mut fnum_h = vec![0u32; sites];
+                let mut fcls2_h = vec![0u32; per];
+                let mut fval2_h = vec![0i64; per];
+                let mut fnum2_h = vec![0u32; if f.previews() { sites.max(1) } else { 1 }];
+                let mut rho_h = vec![0i64; sites.max(1)];
+                for wr in &walked {
+                    for (t, offer) in wr.scan.offers.iter().enumerate() {
+                        let s = wr.base + wr.known + t;
+                        rho_h[s] = offer.rho;
+                        for &(c, v) in &offer.shares {
+                            if c < a {
+                                let j = fnum_h[s] as usize;
+                                fcls_h[s * a + j] = c as u32;
+                                fval_h[s * a + j] = v;
+                                fnum_h[s] += 1;
+                            } else if f.previews() && c - a < a {
+                                let j = fnum2_h[s] as usize;
+                                fcls2_h[s * a + j] = (c - a) as u32;
+                                fval2_h[s * a + j] = v;
+                                fnum2_h[s] += 1;
+                            }
+                        }
+                    }
+                }
+                let fcls = self.timed(Kind::Alloc, || self.take::<u32>((sites * a).max(1))).map_err(device)?;
+                let fval = self.timed(Kind::Alloc, || self.take::<i64>((sites * a).max(1))).map_err(device)?;
+                let fnum = self.timed(Kind::Alloc, || self.take::<u32>(sites.max(1))).map_err(device)?;
+                let ftop = self.timed(Kind::Alloc, || self.take_zeroed::<i64>(sites.max(1))).map_err(device)?;
+                let fcls2 = self.timed(Kind::Alloc, || self.take::<u32>(per)).map_err(device)?;
+                let fval2 = self.timed(Kind::Alloc, || self.take::<i64>(per)).map_err(device)?;
+                let fnum2 = self.timed(Kind::Alloc, || self.take::<u32>(fnum2_h.len())).map_err(device)?;
+                let rho = self.timed(Kind::Alloc, || self.take::<i64>(sites.max(1))).map_err(device)?;
+                self.timed(Kind::Copy, || {
+                    self.card.write(&fcls, 0, &fcls_h)?;
+                    self.card.write(&fval, 0, &fval_h)?;
+                    self.card.write(&fnum, 0, &fnum_h)?;
+                    self.card.write(&fcls2, 0, &fcls2_h)?;
+                    self.card.write(&fval2, 0, &fval2_h)?;
+                    self.card.write(&fnum2, 0, &fnum2_h)?;
+                    self.card.write(&rho, 0, &rho_h)
+                })
+                .map_err(device)?;
+                let (mut mp4, mut fc4, mut fv4, mut fn4, mut zp4) = (m.device_ptr(), fcls.device_ptr(), fval.device_ptr(), fnum.device_ptr(), z.device_ptr());
+                let (mut fc24, mut fv24, mut fn24, mut pv4) = (fcls2.device_ptr(), fval2.device_ptr(), fnum2.device_ptr(), preview);
+                let dw = field.declaration.width;
+                self.launch_shared("field_fovea_logits", (t64 as u32).clamp(1, 65_535), THREADS, (3 * dw * std::mem::size_of::<i64>()) as u32, &mut [arg(words), arg(&mut mp4), arg(&mut fc4), arg(&mut fv4), arg(&mut fn4), arg(&mut zp4), arg(&mut fc24), arg(&mut fv24), arg(&mut fn24), arg(&mut pv4)])?;
+                let (mut zp5, mut mp5, mut tp5) = (z.device_ptr(), masses.device_ptr(), totals.device_ptr());
+                self.launch("field_face", Self::warps(t64), THREADS, &mut [arg(words), arg(&mut zp5), arg(&mut mp5), arg(&mut tp5)])?;
+                // the walkers' shares are the vote's bins
+                if let Some(bins) = heard_bins.as_ref() {
+                    let (mut fc6, mut fv6, mut fn6, mut bp6) = (fcls.device_ptr(), fval.device_ptr(), fnum.device_ptr(), bins.device_ptr());
+                    self.launch("field_fovea_bins", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut fc6), arg(&mut fv6), arg(&mut fn6), arg(&mut bp6)])?;
+                }
+                *self.walk_kept.borrow_mut() = Some(WalkKept { lists: lists_up, lo: lo_up, n: n_up, off: off_up, entries: entries as usize, lo_host: lo, n_host: nn, off_host: off, lists_host: lists, face: face_at, rho: rho.device_ptr(), regions: walked });
+                *self.fovea_run.borrow_mut() = None;
+                *self.fovea_key.borrow_mut() = None;
+                *self.fovea_slip.borrow_mut() = None;
+                *self.switch_layout.borrow_mut() = None;
+                // (the hypotheses' buffers, one word each and unread: no kind, centre or switch stands under the walk)
+                let one_u32 = || self.timed(Kind::Alloc, || self.take_zeroed::<u32>(1)).map_err(device);
+                let one_i64 = || self.timed(Kind::Alloc, || self.take_zeroed::<i64>(1)).map_err(device);
+                let one_i128 = || self.timed(Kind::Alloc, || self.take_zeroed::<i128>(1)).map_err(device);
+                let (pcls, ps) = (one_u32()?, one_i64()?);
+                let (pw, weights, wmir, ftot, none) = (one_i128()?, one_i128()?, one_i128()?, one_i128()?, one_i128()?);
+                let tkind = one_u32()?;
+                let weigh_up = self.card.upload(&[0i32][..]).map_err(device)?;
+                Some((m, fcls, fval, fnum, ftop, (fcls2, fval2, fnum2, preview), (pcls, ps, 0u32), (pw, weights, wmir, ftot, tkind, weigh_up, 0u32, none), (qbar, 0u32, rho, 0u32)))
+            }
             (Some(f), true) => {
                 let m = self.card.upload(&f.k).map_err(device)?;
                 let codes = self.timed(Kind::Alloc, || self.take::<i64>(sites.max(1))).map_err(device)?;
@@ -2958,7 +3226,21 @@ impl<'c> Resident<'c> {
         let meets = field.fovea.as_ref().is_some_and(|f| f.meet) && field.heard.as_ref().is_some_and(|hr| hr.join == holonics_engine::field::heard::HeardJoin::Fovea);
         let switches = field.fovea.as_ref().is_some_and(|f| !f.switch.is_empty()) && field.heard.as_ref().is_some_and(|hr| hr.join == holonics_engine::field::heard::HeardJoin::Fovea);
         let mut meet_ab: Option<Pooled<'c, i128>> = None;
+        // [the lead, December 3] Under the walkers her face votes among what they offer (`field_vote_join`, the host's
+        // `Constitution::voted_terms`), their mass `ρ` from the scan.
+        let votes = field.walkers.is_some() && field.heard.as_ref().is_some_and(|hr| hr.join == holonics_engine::field::heard::HeardJoin::Fovea);
         let heard_own = match (shares_joined, heard_bins.as_ref(), heard_gate.as_ref()) {
+            (true, Some(bins), Some(_)) if votes => {
+                let own_m = self.timed(Kind::Alloc, || self.take::<u64>(sites * a)).map_err(device)?;
+                let own_t = self.timed(Kind::Alloc, || self.take::<i128>(sites)).map_err(device)?;
+                let rho = fovea_card.as_ref().map_or(0, |fc| (fc.8).2.device_ptr());
+                if rho == 0 {
+                    return Err(TowerError::Refused("the walkers' vote with no walk"));
+                }
+                let (mut bp, mut omp, mut otp, mut rp) = (bins.device_ptr(), own_m.device_ptr(), own_t.device_ptr(), rho);
+                self.launch("field_vote_join", Self::warps(t64), THREADS, &mut [arg(words), arg(&mut bp), arg(&mut mp), arg(&mut tp), arg(&mut omp), arg(&mut otp), arg(&mut rp)])?;
+                Some((own_m, own_t))
+            }
             (true, Some(bins), Some(_)) if switches => {
                 let own_m = self.timed(Kind::Alloc, || self.take::<u64>(sites * a)).map_err(device)?;
                 let own_t = self.timed(Kind::Alloc, || self.take::<i128>(sites)).map_err(device)?;

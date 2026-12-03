@@ -437,6 +437,60 @@ impl<'c> Resident<'c> {
             _ => (masses.device_ptr(), totals.device_ptr(), dz.device_ptr()),
         };
         self.launch("field_face_covector", Self::cells((sites * a) as u64), THREADS, &mut [arg(words), arg(&mut mp), arg(&mut tp), arg(&mut dzp)])?;
+        // [the lead, December 3, the host's `Vote::returned` and `WalkerRows::returned`] Under the walkers' vote: at each compared site whose
+        // vote stood her logits take `(1 − β) p + β m − [u = x]` in place of the joined face's covector (`field_vote_back`, before the
+        // weighing, which zeros a region's first open place and an uncompared one as the host's loop leaves them out), and the walkers' rows
+        // take the switch's and the shares' covectors at their own place on the host, from the scan the forward kept.
+        let voting = field.walkers.is_some() && field.heard.as_ref().is_some_and(|hr| hr.join == holonics_engine::field::heard::HeardJoin::Fovea);
+        if let (true, Some((bins, _, _, own_m, own_t))) = (voting, shares) {
+            let kept = self.walk_kept.borrow_mut().take().ok_or(TowerError::Refused("the walkers' reverse with no walk kept"))?;
+            let walkers = field.walkers.as_ref().ok_or(TowerError::Refused("walkers"))?;
+            let dsw = alloc64(sites)?;
+            let stood = self.timed(Kind::Alloc, || self.take::<u32>(sites.max(1))).map_err(device)?;
+            let by_share = alloc64(kept.entries)?;
+            let (mut omp, mut otp, mut bp, mut rp, mut dzv, mut dsp, mut stp) = (own_m, own_t, bins, kept.rho, dz.device_ptr(), dsw.device_ptr(), stood.device_ptr());
+            let (mut lp, mut lop, mut np, mut ofp, mut bsp) = (kept.lists.device_ptr(), kept.lo.device_ptr(), kept.n.device_ptr(), kept.off.device_ptr(), by_share.device_ptr());
+            self.launch("field_vote_back", Self::cells(sites as u64), THREADS, &mut [arg(words), arg(&mut omp), arg(&mut otp), arg(&mut bp), arg(&mut rp), arg(&mut dzv), arg(&mut dsp), arg(&mut stp), arg(&mut lp), arg(&mut lop), arg(&mut np), arg(&mut ofp), arg(&mut bsp)])?;
+            let dsw_h = self.timed(Kind::Copy, || self.card.fetch_range(&dsw, 0, sites)).map_err(device)?;
+            let stood_h = self.timed(Kind::Copy, || self.card.fetch_range(&stood, 0, sites)).map_err(device)?;
+            let by_h = self.timed(Kind::Copy, || self.card.fetch_range(&by_share, 0, kept.entries)).map_err(device)?;
+            let len = walkers.len();
+            use rayon::prelude::*;
+            let cov: Vec<i128> = kept
+                .regions
+                .par_iter()
+                .map(|wr| {
+                    let mut part = vec![0i128; len];
+                    for t in 0..wr.places {
+                        let s = wr.base + wr.known + t;
+                        if stood_h[s] == 0 || site_weight.get(s).is_some_and(|&(m, _)| m == 0) {
+                            continue;
+                        }
+                        let (Some(Some(kp)), Some(offer), Some(operand)) = (wr.scan.kept.get(t), wr.scan.offers.get(t), wr.operands.get(t)) else { continue };
+                        let (lo, nn, off) = (kept.lo_host[s] as usize, kept.n_host[s] as usize, kept.off_host[s] as usize);
+                        let list = &kept.lists_host[lo..lo + nn];
+                        let face = |c: usize| -> u64 { list.iter().position(|&l| l as usize == c).map_or(0, |j| kept.face[off + j]) };
+                        let shares: Vec<(usize, i64)> = list.iter().enumerate().filter(|&(j, &c)| (c as usize) < a && by_h[off + j] != 0).map(|(j, &c)| (c as usize, by_h[off + j])).collect();
+                        walkers.returned(&wr.marks, &wr.acts, t, operand, &face, kp, offer, classes[s] as usize, dsw_h[s], &shares, &mut part);
+                    }
+                    part
+                })
+                .reduce(|| vec![0i128; len], |mut x, y| {
+                    for (u, v) in x.iter_mut().zip(y) {
+                        *u += v;
+                    }
+                    x
+                });
+            let mut held = self.walk_cov.borrow_mut();
+            match held.as_mut() {
+                Some(sum) => {
+                    for (u, v) in sum.iter_mut().zip(cov) {
+                        *u += v;
+                    }
+                }
+                None => *held = Some(cov),
+            }
+        }
         // The covector weighed as each region's state in the joint code (§16.23, the host's `returned_with`).
         if site_weight.iter().any(|&(m, k)| m != k) {
             let (wm, wk): (Vec<u64>, Vec<u64>) = site_weight.iter().copied().unzip();
@@ -491,7 +545,7 @@ impl<'c> Resident<'c> {
             _ => None,
         };
         let second = match shares {
-            Some(_) if meet_ab != 0 || switch_rho != 0 => None,
+            Some(_) if meet_ab != 0 || switch_rho != 0 || voting => None,
             Some((bins, _, gt, own_m, own_t)) => {
 
                 // [the lead, November 30] Each place's weight in the joint code: zero leaves it out, and a weight other than one (a region with

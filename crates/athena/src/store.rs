@@ -1904,8 +1904,11 @@ pub fn write_cross_rows(args: &[String]) -> Result<()> {
     let lengths = args.len() == 5 && args[4] == "lengths";
     // [the lead, December 2, the formal thread's E1] with `worked`, a product's answer is its worked chain (the terrain's word `worked`)
     let worked_rows = args.len() == 5 && args[4] == "worked";
-    if args.len() != 4 && !lengths && !worked_rows {
-        return Err("write-cross-rows OUT COUNT KEY [lengths|worked]".into());
+    // [the lead, December 3, the lead thread's mix read] with `code` the code world's records (each of its kinds), with `tables` the table
+    // world's (`athena::world::table_record`), each laid as a section lays it: the expression, ` = ` (a line feed for code), the answer
+    let (code_rows, table_rows) = (args.len() == 5 && args[4] == "code", args.len() == 5 && args[4] == "tables");
+    if args.len() != 4 && !lengths && !worked_rows && !code_rows && !table_rows {
+        return Err("write-cross-rows OUT COUNT KEY [lengths|worked|code|tables]".into());
     }
     let out = Path::new(&args[1]);
     if out.exists() {
@@ -1914,6 +1917,28 @@ pub fn write_cross_rows(args: &[String]) -> Result<()> {
     let count: u64 = args[2].parse()?;
     let key: u64 = args[3].parse()?;
     let mut text = String::new();
+    let esc = |b: &[u8]| String::from_utf8_lossy(b).replace('\n', "\\n");
+    if code_rows || table_rows {
+        let mut rows = 0u64;
+        if code_rows {
+            for (kind, name) in crate::code::KINDS.iter().enumerate() {
+                for n in 0..count {
+                    let (e, a) = crate::code::record(kind, key + n);
+                    text.push_str(&format!("train:code-{name}:{n}\t{}\\n\t{}\n", esc(&e), esc(&a)));
+                    rows += 1;
+                }
+            }
+        } else {
+            for n in 0..count {
+                let (e, a) = crate::world::table_record(key + n, false);
+                text.push_str(&format!("train:table:{n}\t{} = \t{}\n", esc(&e), esc(&a)));
+                rows += 1;
+            }
+        }
+        write_new(out, text.as_bytes())?;
+        println!("CROSS_ROWS rows={rows}");
+        return Ok(());
+    }
     for (kind, name) in KINDS.iter().enumerate() {
         for n in 0..count {
             let (e, a) = if lengths { cross_record_lengths(kind, key + n, false, true, true) } else { cross_record_mixed(kind, key + n, false) };

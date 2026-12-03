@@ -578,8 +578,8 @@ entries on a fovea of 19 kinds at width 224 and round-trip through the rows' tex
 
 **13.4 From the ruler to the engine.** `n1_export.py` (beside the ruler) writes a fitted state as the text `founded_from`
 reads; `athena host found-walkers` founds the rows on a state from that text at a share, with the boundary chart's opening
-unit as the unit's mark and its word break as the ground. The card refuses a field with walkers
-(`walkers: the card realization is not built`).
+unit as the unit's mark and its word break as the ground. The card refused a field with walkers
+(`walkers: the card realization is not built`) until its realization stood (§13.9).
 
 **13.5 N1s scored** (`GUESSES.md`): the reversals' clauses and the chains hold (a lowercase reversal, never trained, 1.34 bits a
 row against N1t's 6.04, 15.2 of 32 expected whole; the chains 1.68 nats a step), the copy's miss (4.14 bits a row, 2.4 of 32
@@ -607,6 +607,18 @@ its return (`voted_terms`, `Vote::returned`), the switch's and shares' covectors
 
 **13.8 The line.** W0 reads the founding on the host before a section trains, and W1 trains it beside its control once the
 card realizes the walkers with their parity; both guesses are fixed in `GUESSES.md`.
+
+**13.9 The card's realization as built** (the lead, December 3; [the receipt](receipts/2026-12-03_walkers_card/README.md)). In a
+strand's batch the card forms her face with the chart's term and gathers it at each region's symbols, the distinct classes of its
+open places and the unit's mark (`field_walk_gather`, `(m << 62)/T`, the host's `walk_share`). One `WalkerRows::scan` a region then
+runs on the host inside the card run, its operands her read and the kinds' question as the host's strand pass lays them. The
+offers go up as the fovea's compact shares: the map reads them at `2^(−16)` and the vote's bins at `2^(−63)`, and
+`field_vote_join` is `voted_terms`. In the reverse `field_vote_back` is `Vote::returned`, run before the weighing, which zeros a
+region's first open place as the host's loop leaves it out. `WalkerRows::returned` runs a region at a time on the host from the
+kept scan, and its covector joins the material at `walkers_at()`. No hypothesis, kind, switch or meet kernel runs under the walk.
+The card refuses walkers only where the fovea's budget, which holds the vote's bins, does not stand. On 3 of the line's sections
+from N1s's founding (`own`) on V1's arm's sixth state, every read and return of the card equals the host's (`STORE_PARITY_DONE
+calls=6 unequal=0 … EQUAL`): the card took 4,669 ms and the host 420,573 ms on 12 threads.
 
 ## 14. The reader read as particles of information transported through junctions (Brandon, December 3, 06:26Z)
 

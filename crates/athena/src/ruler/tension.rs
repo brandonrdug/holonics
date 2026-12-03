@@ -3695,7 +3695,7 @@ pub fn found_ground(args: &[String]) -> Result<()> {
 /// the ground ([`Codec::ground`]), laid last in the material ([`Learner::with_walkers`]); `own` lets the walk's own code credit its
 /// reading moves ([`holonics_engine::field::walkers::WalkerRows::own`]), and `own closes` also its readers' choice between the hold and
 /// the mark at their joint share ([`holonics_engine::field::walkers::WalkerRows::closes`]). Refused on a state whose fovea's shares do not join her face
-/// under its own budget. The card refuses a field with walkers until their card realization is built.
+/// under its own budget. On the card the walk's scan runs on the host inside the card run (the walk's record §13.7), under the vote alone.
 pub fn found_walkers(args: &[String]) -> Result<()> {
     let words = &args[args.len().min(11)..];
     let (own, closes) = (words.first().is_some_and(|w| w == "own"), words.get(1).is_some_and(|w| w == "closes"));
