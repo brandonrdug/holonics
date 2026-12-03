@@ -174,7 +174,14 @@ card by the lead's line) is not in the tree; each script takes it as its argumen
   control and `n1k_agree.out` the arm, 30 passes each from the joint fit); `slopes=X`, a read with every slope over her
   read at that share of the fit (`n1f_share_0.5.out`, `n1f_share_0.out`: what a founding at half the fit and at the rates'
   own values would stand at on each panel); `ride`, the moves' slopes held at zero so that a walker moves by the landmarks
-  alone and her read sets only the entries (guess N1r: `n1r_ride.out`).
+  alone and her read sets only the entries (guess N1r: `n1r_ride.out`); `places=NAME` with `kinds=K,K`, a set's rows by
+  the count of the place among a row's read places (`n1p_places.out`: the lined copies and reversals of capitals and
+  lowercase at the control's fit); `own`, the descent also taking the walk's own code of the written symbol (guess N1o:
+  `n1o_own.out`).
+- `f1_space.py`, `f1_state_lines.py`: guess F1's first and last clauses on the lead's place rows of the slip's arm: the
+  first form place after a state's strand or its settled digits, in bits a place of the joined write and of her face, and
+  the state lines whose every place has the written symbol on top. Their counts are in `GUESSES.md` under F1's score; the
+  place rows are not in the tree.
 - `j1_join.py`, `j0_join.out`: the join alone in the reader as built (guess J0). On the lead's `read-kind-parts` rows with
   the state's switch file it reads the held chains under the join as built in its own form, under the family `ρ/(1 − ρ) ·
   (A⟨p, f⟩)^κ` at `κ` one (the identity with the join as built, to 1e-14 bits a place) and zero (her face's vote), each as

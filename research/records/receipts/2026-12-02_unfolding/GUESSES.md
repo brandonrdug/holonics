@@ -649,6 +649,31 @@ Two numbers were told to the lead with the answer on the other half, and stand h
 F1's guess (the space after a strand 1.0 bit a place or less, the chains 4.0 nats a step or less after the founding and 200
 sections) is scored on the arm's steps, not on this read.
 
+**F1 scored 2026-12-03T03:59Z from `date -u`** (the lead's arm `facets/f1`: the control is S1's arm continued, the arm the slip founded
+as above, six steps of 100 sections, the place rows and her free chains at every step; read with `u3_bits.py`,
+`e1_fields.py`, `f1_space.py`, `f1_state_lines.py` and `answered_chain.py`).
+
+- The held chains 4.0 nats a step or less: HIT. The joined write's 0.129 bits a place after 200 sections, 3.40 nats a
+  step, the control 0.182 and 4.80; after 600, 3.30 against 4.59.
+- The space after a state's strand 1.0 bit a place or less: MISSED as fixed. After 200 sections 1.23 bits a place after a
+  strand's later places (120 places) and 1.76 after a strand of one place past the settled digits (40), where the control
+  stands at 2.78 and 3.36: more than halved and over one. The founding had set them at 0.54 and 1.27; the line's first 200
+  sections raised them and by 600 they stand at 0.95 and 1.59. A row founded from a host fit is moved by the line's own
+  deposit before it settles, which the walk's founding will meet too.
+- A whole figure's end within 0.1 bit of its level before: HIT (after 600 sections the first state's strand's later
+  places 0.059 bits a place against 0.039, the older settled digits' first place 0.135 against 0.174).
+- State lines whole by the top 140 of 216 or more: MISSED by one line at 200 sections (139, the control 114); 141 at the
+  founding and 144 after 600 (the control 122).
+
+Her writes, which the guess did not fix and the arm is judged by: of 48 free chains she writes whole one of two places and
+none wider in the arm after 600 sections (the control one of two places and one of five). Her first differing line is a
+product's digit in 20 of the arm's chains and 17 of the control's (after 300 sections 21 and 22 of 46): for `21 * 8` she
+writes `8 2 * 8 + 0` and then `1 * 8 = 8`, the digit of the product three lines up, where the page gives `2 * 8`. The
+joined write's share of that digit is 0.63 to 0.69 in both arms at every step (0.74 to 0.79 bits a place); the slip does
+not reach it and was not meant to (F2's field). The slip lowered the cost of a chain she is shown by 1.3 nats a step and
+left the chains she writes where they were, and the place that stops them is an address the walk reads on the host at
+0.009 bits a place (N1w).
+
 ## T1: the table world (fixed 2026-12-03T01:21Z from `date -u`, before any build of the world's terrain word and before any read of hers on it)
 
 The world (`tools/unfold_world.py` `table_record`, `athena::world::table_record`; the record of December 3): letters named afresh
@@ -908,6 +933,22 @@ What a miss would name. (a): the address of a move's first item is not among the
 first place onto the operand's first figure past the verb), and the entry's digits are read. (b) with (a) met: the
 entries' slopes over her read carry the symbols, and the entry is then read where her act begins. (c): the two
 comparisons pull the rates apart, and the own code is weighed.
+
+**N1o scored 2026-12-03T03:59Z** (`n1o_own.out`). All three MISSED. (a) The walkers' share on the written symbol at a capitals
+copy's first item 0.033 (fixed 0.8 or over), their mass there 0.92; at the second item 0.56, from the third 0.97 to 0.99.
+(b) A lined copy of lowercase 4.41 bits a row and a reversal 9.38 (fixed 2 and 5; the control 5.97 and 10.35). (c) The
+held chains 0.98 nats a step (the control 0.52).
+
+What the miss names, read at the entries themselves (a debug print of the fitted entry at three rows a kind, not kept): at
+a move's first item the fitted walk enters at "any place" (0.96 to 1.00 of the unit's digit), one walker on every written
+place of the passage at about 0.02 each, and her face's vote picks the walker whose symbol she already writes; the run
+goes on from there. On the sets her mix moves this costs nothing and is the reader as built's held lags in the walk's
+words. On a set she has not moved her face picks no walker and the first item is lost, and with it the run. The own
+code could not move it in 30 passes: the unit's digit stands saturated on "any place" (the address a copy needs, her own
+unit's second figure from the first, at 0.00), and the own code charges the chains' places whose symbol the page holds
+somewhere, which is where the chains' 0.46 nats a step went. So (a)'s miss does not say the address is missing from the
+entries as laid; it says this start never needed it. N1b's fit starts from the founding values beside her face alone,
+where nothing writes a move's first item for the walk.
 
 ### N1b: the walk fitted beside her face alone (fixed 2026-12-03T03:51Z from `date -u`; the lead's rows are being written and none is read)
 
