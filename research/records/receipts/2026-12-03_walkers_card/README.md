@@ -32,5 +32,21 @@ Gate 1 on a88bd5105, which is the merge with main (#1409's `own closes`) plus th
 literal shifts against a ceiling of 243, because the vote's two hand-written 128-bit shuffles added four. `shfl_wide` gives the
 same wrapping sum.
 
-The walkers' parity on a88bd5105 itself, and gate 3 against the line, run in the hold that W0 opens. Their lines are added here
-when they stand.
+## The parity on the final build
+
+Build e5wg (a88bd5105). Founded from W0X: N1x's rates with `own closes` on R2's unmarked arm's third end
+(`facets/r2/step_U_3/STATE.100`, the line as R2 leaves it), with the store its pass holds (`store-2026-12-02-wide-wave-raster`).
+Run 06:46 to 06:53 UTC under W0's hold of the lock:
+
+    STORE_PARITY method=read_and_return_opening calls=3 unequal=0 card_ms=4855 host_ms=409913
+    STORE_PARITY method=switch_rows calls=3 unequal=0 card_ms=0 host_ms=0
+    STORE_PARITY_DONE calls=6 unequal=0 unequal_sites=0 unequal_entries=0 first=- EQUAL
+
+The first start on this state read the line's own store (`w124`), and its pass refused it ("a learner whose pass is of another role,
+store or slices"). The parity then took the store the state holds. An earlier start, on R2's control end, was stopped by the host's
+OOM killer at 06:44 UTC: a host read of another thread ran beside the parity's host side, which peaks at 13.6 GB.
+
+W0's writes from W0S and W0X ran on the card under this parity. Its order fixed W0 as a host read, and the card's writes are the
+host's bits.
+
+Gate 3 against the line runs at the end of W0's hold. Its lines are added here when it stands.
