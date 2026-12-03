@@ -3962,38 +3962,47 @@ pub fn read_switch_parts(args: &[String]) -> Result<()> {
     if out.exists() {
         return Err(format!("{} exists", out.display()).into());
     }
-    let mut rows: Vec<(String, Vec<usize>, usize)> = Vec::new();
+    // [the lead, December 3, the formal thread's V1p] a lined row's acts (its known record's and its own, `tools/lined_panel.py`'s `A2,Q`),
+    // its own act's question from the place its line field gives
+    let mut rows: Vec<(String, Vec<usize>, usize, Vec<(usize, usize, usize)>)> = Vec::new();
     for line in table.lines() {
         let w: Vec<&str> = line.split('\t').collect();
-        let [label, prompt, reference] = w[..] else { return Err("a row that is not its label, its prompt and its reference".into()) };
-        let mut classes = codec.encode(&prompt.replace("\\n", "\n").into_bytes())?;
+        let (label, prompt, reference, lined) = match w[..] {
+            [label, prompt, reference] => (label, prompt, reference, None),
+            [label, prompt, reference, lined] => (label, prompt, reference, Some(lined)),
+            _ => return Err("a row that is not its label, its prompt, its reference and its line field where it holds one".into()),
+        };
+        let prompt_bytes = prompt.replace("\\n", "\n").into_bytes();
+        let mut classes = codec.encode(&prompt_bytes)?;
         let from = classes.len();
         classes.extend(codec.encode(&reference.replace("\\n", "\n").into_bytes())?);
-        rows.push((label.to_string(), classes, from));
+        let acts = lined_acts(&codec, &prompt_bytes, lined, from, classes.len())?;
+        rows.push((label.to_string(), classes, from, acts));
     }
     let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
     let dw = learner.field.declaration.width;
     let join = |v: &[i64]| v.iter().map(i64::to_string).collect::<Vec<_>>().join(" ");
     let lines: Vec<String> = rows
         .par_iter()
-        .map(|(label, classes, from)| -> std::result::Result<String, String> {
-            let acts = [(0, *from, classes.len())];
-            let acts_s: &[(usize, usize, usize)] = if *from < classes.len() { &acts[..] } else { &[] };
+        .map(|(label, classes, from, acts)| -> std::result::Result<String, String> {
+            let acts_s: &[(usize, usize, usize)] = &acts[..];
+            // the question of the act the reference stands in: the passage's first place, or the lined row's own question
+            let q0 = acts.last().map_or(0, |&(q, _, _)| q);
             let parts = learner.field.strand_meet_parts(classes, past, second, acts_s).map_err(|e| e.to_string())?;
             let all: Vec<usize> = (0..classes.len()).collect();
             let reads = learner.field.strand_reads_at(classes, past, second, acts_s, &all).map_err(|e| e.to_string())?;
             // [the formal thread's G55] where the keys read the head's strand face, that face in the question's column
             let q = if learner.field.fovea.as_ref().is_some_and(|f| f.head_face) {
-                learner.field.strand_head_mean(classes, past, second, acts_s, 0, *from).map_err(|e| e.to_string())?.0
+                learner.field.strand_head_mean(classes, past, second, acts_s, q0, *from).map_err(|e| e.to_string())?.0
             } else {
-                holonics_engine::field::fovea::FoveaRows::question_mean(&reads, 0, *from, dw)
+                holonics_engine::field::fovea::FoveaRows::question_mean(&reads, q0, *from, dw)
             };
             let qs = join(&q.iter().map(|&v| i64::from(v)).collect::<Vec<_>>());
             // [the formal thread's G10] the question's reads weighed by her own face's share of each written symbol (on 2^-16): what every
             // set's rows share, the template, weighs most
             let budget = learner.field.strand_budget_at(classes, past, second, acts_s).map_err(|e| e.to_string())?;
             let (mut qw, mut wsum) = (vec![0i128; dw], 0i128);
-            for p in 1..*from {
+            for p in q0 + 1..*from {
                 let wp = i128::from(budget[p - 1][2]);
                 wsum += wp;
                 for (j, slot) in qw.iter_mut().enumerate() {
