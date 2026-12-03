@@ -313,7 +313,7 @@ class Walk(torch.nn.Module):
                 pS_both = torch.softmax(ls[:, None, :] + self.cS.T[feat], dim=2)
             pool = none.clone()
             readers, sus_new, readers_own = [], [], []
-            mk, mk_own = torch.zeros(B), torch.zeros(B)  # the mass on walkers that moved to the unit's mark
+            mrk, mrk_own = torch.zeros(B), torch.zeros(B)  # the mass on walkers that moved to the unit's mark
             for d, (G, shift) in enumerate(((bt.Gf, 1), (bt.Gb, -1))):
                 m, s_ = act[d], sus[d]
                 if self.handed:
@@ -335,9 +335,9 @@ class Walk(torch.nn.Module):
                         ro = ro.scatter_add(1, bt.Lf, md * qA[..., 4] * ok)
                     readers_own.append(ro)
                     if self.marked:
-                        mk_own = mk_own + (md * qA[..., 5]).sum(1)
+                        mrk_own = mrk_own + (md * qA[..., 5]).sum(1)
                 if self.marked:
-                    mk = mk + (m * pA[..., 7]).sum(1)
+                    mrk = mrk + (m * pA[..., 7]).sum(1)
                 rd = m * pA[..., 0] * written + s_ * pS[..., 1] * written
                 lost = (m * pA[..., 0] * (1 - written)).sum(1) + (s_ * pS[..., 1] * (1 - written)).sum(1)
                 for k in range(K):
@@ -387,12 +387,12 @@ class Walk(torch.nn.Module):
                 readers = [readers[0] * (s / z)[:, None], readers[1] * (s / z)[:, None]]
                 none_new, sus_new = none_new / z, [sus_new[0] / z[:, None], sus_new[1] / z[:, None]]
             h0, h1 = readers[0] * match, readers[1] * match
-            hm = mk * bt.ismark[:, j]
+            hm = mrk * bt.ismark[:, j]
             held = none_new + sus_new[0].sum(1) + sus_new[1].sum(1)
             if self.tilted:
                 # her face votes among the walkers: a walker's share is its mass times her face's share of its symbol
-                r_all = readers[0].sum(1) + readers[1].sum(1) + mk
-                p_r = ((readers[0] + readers[1]) * bt.psrc[:, j, :]).sum(1) + mk * bt.pmark[:, j]
+                r_all = readers[0].sum(1) + readers[1].sum(1) + mrk
+                p_r = ((readers[0] + readers[1]) * bt.psrc[:, j, :]).sum(1) + mrk * bt.pmark[:, j]
                 lift = r_all / p_r.clamp(min=1e-30)
                 h0, h1, hm = h0 * (lift * pxj)[:, None], h1 * (lift * pxj)[:, None], hm * lift * pxj
             q = held * pxj + h0.sum(1) + h1.sum(1) + hm
@@ -400,15 +400,15 @@ class Walk(torch.nn.Module):
             ll.append(torch.where(live, torch.log2(q), torch.zeros_like(q)))
             # the walk's own code of the written symbol, as a receiver in its own right: its mass on the symbol, the rest spread over the alphabet
             if self.given:
-                q_own = (held.detach() / self.alphabet + ((readers_own[0] + readers_own[1]) * match).sum(1) + mk_own * bt.ismark[:, j]).clamp(min=1e-30)
+                q_own = (held.detach() / self.alphabet + ((readers_own[0] + readers_own[1]) * match).sum(1) + mrk_own * bt.ismark[:, j]).clamp(min=1e-30)
             else:
-                q_own = (held / self.alphabet + ((readers[0] + readers[1]) * match).sum(1) + mk * bt.ismark[:, j]).clamp(min=1e-30)
+                q_own = (held / self.alphabet + ((readers[0] + readers[1]) * match).sum(1) + mrk * bt.ismark[:, j]).clamp(min=1e-30)
             own.append(torch.where(live, torch.log2(q_own), torch.zeros_like(q_own)))
             if detail:
-                r_all = readers[0].sum(1) + readers[1].sum(1) + mk
+                r_all = readers[0].sum(1) + readers[1].sum(1) + mrk
                 rho.append(r_all)
-                hit.append((((readers[0] + readers[1]) * match).sum(1) + mk * bt.ismark[:, j]) / r_all.clamp(min=1e-30))
-                tops.append((held, (readers[0] + readers[1]) * (lift[:, None] if self.tilted else 1.0), mk * (lift if self.tilted else 1.0)))
+                hit.append((((readers[0] + readers[1]) * match).sum(1) + mrk * bt.ismark[:, j]) / r_all.clamp(min=1e-30))
+                tops.append((held, (readers[0] + readers[1]) * (lift[:, None] if self.tilted else 1.0), mrk * (lift if self.tilted else 1.0)))
             lv = live.float()
             off_end = h1[:, 0]
             none = lv * (none_new * pxj + off_end + hm) / q + (1 - lv)
