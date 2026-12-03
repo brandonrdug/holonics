@@ -1737,3 +1737,28 @@ there. The stop line sent with it was V1p's, 24 of the 32 lowercase reversals wr
 before step 0 (16:12 UTC): the line alone writes them whole at 26, 18, 24, 21, 20 and 15 over L1's six steps and 22, 24 and 24 over
 F2's first three, so a bare 24 stops on the line's own scatter. The arm stops where it writes fewer than 24 and more than 4
 under its control at that step. Its founding state differs from P1_placed by the switch line alone (`FOUND_FOVEA_SWITCHFIT`).
+
+**P1 at its founding writes, step 0** (the lead's read of 16:58 UTC, before any training; the control is F2's step-3 end state,
+written in the same hold, and the arm is that state with the founding line laid in; 48 chains of two places or more). The stop
+line holds: the lowercase reversals written whole, 28 of 32 against the control's 16. Whole chains 3 against 2, the lined panel
+422 against 417, the code panel 212 against 216 (`len` 27 against 30, a slice 25 against 29, a sum 29 against 26).
+
+First departures, the control and then the arm:
+
+| first departure at | control | arm |
+|---|---|---|
+| the first state's strand, first place | 18 | 1 |
+| the two addresses, End(1,5) and Begin(3,5) | 2 | 0 |
+| form (the arm's mostly at the answer line) | 5 | 16 |
+| a product's answer, last digit | under 2 | 9 |
+| the answer's leading digit | 4 | 5 |
+
+Her writes, as the lead read them. The control derails after the first state: 858 * 3 writes `24 + 0 = 24`, then
+`6 + 5 = 12` and `12 + 8 = 20`. The arm keeps the chain's shape through every state and departs at a one-digit product:
+858 * 3 writes `8 * 3 = 34` and carries that consistently after it (`85 * 3 + 3`, then `5 * 3 = 14`), and 899 * 6 writes
+`8 * 6 = 56` with every state before it as the reference has it. Its form departures stand at the answer line: 522 * 4
+writes `20 + 0 = 20` and then a state line, `08 5 * 4 + 0`, where the reference closes with `2088`; 667 * 0 writes
+`0000 6 * 0 + 0` past `000`. So with the switch opened at the act's opening she reads the strand and runs the state, and
+she breaks at two places: a one-digit product, which F2 had already lost in every panel, and the act's close, where the
+strand is spent and the settled digits become the answer. Whether the strand is spent is a landmark on the page (the strand
+figure is empty), and the geometry record's §8 found that her state holds no count of turns to tell it otherwise.
