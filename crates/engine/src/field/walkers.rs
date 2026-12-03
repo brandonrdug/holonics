@@ -1590,4 +1590,54 @@ mod tests {
         }
         assert!(moved > read / 10 && read > 200, "{moved} of {read} steps moved the code");
     }
+
+    /// [definition; the formal thread, December 3, the record's §11.5] **An entry founded through the kinds reads their log-weights**:
+    /// founded under `entries kinds K`, an entry's row over her read gives, at any read, the ruler's logit over the kinds' log-weights
+    /// in bits, `b/ln 2 + Σ_k share · w_k/ln 2 · ℓ_k(r̂)` with `ℓ_k` the fovea's own ([`FoveaRows::kind_terms`]), within the grains its
+    /// two roundings leave (each kind's term released once by the fovea, each coefficient once by the founding).
+    #[test]
+    #[allow(clippy::disallowed_types, clippy::float_arithmetic, reason = "the ruler's logit, read on the host as a float")]
+    fn an_entry_founded_through_the_kinds_reads_their_log_weights() {
+        let width = 4;
+        let mut seed = 0x2026_1203_0517u64;
+        let mut next = move |span: i64| -> i64 {
+            seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            ((seed >> (u64::BITS / 2)) as i64).rem_euclid(2 * span + 1) - span
+        };
+        let mut f = FoveaRows::founded(8, width);
+        f.mirror = true;
+        let mut f = f.with_prior(2).unwrap().with_weigh().unwrap();
+        let (k, w) = (f.kinds(), f.slope_width());
+        for (i, v) in f.weigh.iter_mut().enumerate() {
+            *v = if i < k * w { next(1 << (MATERIAL_BITS - 2)) as i32 } else { next(1 << FACE_BITS) as i32 };
+        }
+        let draw = |n: usize, next: &mut dyn FnMut(i64) -> i64| (0..n).map(|_| format!("{:.6}", next(1 << (FACE_BITS + 4)) as f64 / f64::from(1u32 << (FACE_BITS + 4)))).collect::<Vec<_>>().join(" ");
+        let zeros = |n: usize| vec!["0"; n].join(" ");
+        let (w_ent, b_ent) = (draw(k, &mut next), draw(1, &mut next));
+        let text = format!(
+            "walk-rates D {width} scale 0.5 entries kinds {k}\nWA {}\nWS {}\ncA {}\ncAs {}\ncAe {}\ncS {}\nw_ent {w_ent}\nb_ent {b_ent}\nw_dir {}\nb_dir 2\nW_unit {}\nb_unit {}\nW_fig {}\nb_fig {}\nw_edge {}\nb_edge 0\n",
+            zeros(READER_MOVES * width), zeros(HOLDER_MOVES * width), zeros(READER_MOVES * NEXT_KINDS), zeros(READER_MOVES), zeros(READER_MOVES), zeros(HOLDER_MOVES * NEXT_KINDS),
+            draw(k, &mut next), draw(UNIT_CHOICES * k, &mut next), zeros(UNIT_CHOICES), draw(FIGURE_CHOICES * k, &mut next), zeros(FIGURE_CHOICES), draw(k, &mut next),
+        );
+        let share = "0.75";
+        let rows = WalkerRows::founded_from(&text, 8, 1, 0, share, Some(&f)).unwrap();
+        let assert_kinds = WalkerRows::founded_from(&text.replace(&format!("kinds {k}"), &format!("kinds {}", k + 1)), 8, 1, 0, share, Some(&f));
+        assert!(assert_kinds.is_err(), "entries through another count of kinds than the fovea's are refused");
+        let numbers = |line: &str| -> Vec<f64> { line.split_whitespace().map(|v| v.parse().unwrap()).collect() };
+        let (wk, b) = (numbers(&w_ent), numbers(&b_ent)[0]);
+        let ln2 = std::f64::consts::LN_2;
+        let row = 2 * width;
+        let one = f64::from(1u32 << FACE_BITS);
+        for _ in 0..64 {
+            let read: Vec<i32> = (0..width).map(|_| next(1 << FACE_BITS) as i32).collect();
+            let mut operand = read.clone();
+            operand.resize(row, 0);
+            let sum: i128 = rows.slopes[ENTER_ROW * row..(ENTER_ROW + 1) * row].iter().zip(&operand).map(|(&a, &r)| i128::from(a) * i128::from(r)).sum();
+            let got = (release(sum, MATERIAL_BITS) + i128::from(rows.biases[ENTER_AT])) as f64;
+            let terms = f.kind_terms(&read, None);
+            let want = b / ln2 * one + wk.iter().zip(&terms).map(|(&c, &t)| 0.75 * c / ln2 * t as f64).sum::<f64>();
+            let grain = 4.0 + wk.iter().map(|c| 0.75 * c.abs() / ln2).sum::<f64>();
+            assert!((got - want).abs() <= grain, "an entry's logit {got} against the ruler's {want} at {read:?}");
+        }
+    }
 }

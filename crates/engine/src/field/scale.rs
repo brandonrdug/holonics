@@ -962,7 +962,18 @@ fn uncharted(ht: &[i64], v: &[i64], width: usize, out: &mut [i64]) -> Result<()>
 impl Constitution {
     /// The material's length: the field's, and with a level the level's field's and the glue's.
     pub fn material_len(&self) -> usize {
-        self.theta.len() + self.scale.as_ref().map_or(0, |s| s.coarse.theta.len() + s.glue.len()) + self.word.as_ref().map_or(0, |w| w.rows.len()) + self.heard.as_ref().map_or(0, |h| h.gate.len()) + self.chart.as_ref().map_or(0, |c| c.material_len()) + self.fovea_len()
+        self.theta.len() + self.scale.as_ref().map_or(0, |s| s.coarse.theta.len() + s.glue.len()) + self.word.as_ref().map_or(0, |w| w.rows.len()) + self.heard.as_ref().map_or(0, |h| h.gate.len()) + self.chart.as_ref().map_or(0, |c| c.material_len()) + self.fovea_len() + self.walkers_len()
+    }
+
+    /// [the formal thread, December 3] The walkers' rows' length (zero where the field holds none).
+    pub fn walkers_len(&self) -> usize {
+        self.walkers.as_ref().map_or(0, crate::field::walkers::WalkerRows::len)
+    }
+
+    /// [definition; the formal thread, December 3] The walkers' rows' first entry in the material, where the field holds them
+    /// ([`Constitution::walkers`]): laid last, after the fovea.
+    pub fn walkers_at(&self) -> Option<usize> {
+        self.walkers.as_ref().map(|w| self.material_len() - w.len())
     }
 
     /// [the lead, December 1] The fovea's map's length (zero where the field holds none).
@@ -972,25 +983,25 @@ impl Constitution {
 
     /// [definition; the lead, December 1] The fovea's map's first entry in the material, where the field holds one ([`Constitution::fovea`]).
     pub fn fovea_at(&self) -> Option<usize> {
-        self.fovea.as_ref().map(|f| self.material_len() - f.len())
+        self.fovea.as_ref().map(|f| self.material_len() - self.walkers_len() - f.len())
     }
 
     /// [definition; the lead, November 30, #1314] The chart's columns' first entry in the material, where the field holds a chart
     /// ([`Constitution::chart`]).
     pub fn chart_at(&self) -> Option<usize> {
-        self.chart.as_ref().map(|c| self.material_len() - self.fovea_len() - c.material_len())
+        self.chart.as_ref().map(|c| self.material_len() - self.walkers_len() - self.fovea_len() - c.material_len())
     }
 
     /// [definition; the lead, November 30] The heard rows' gate's first entry in the material (`a`, then `b` after the lift's width), where
     /// the field holds them ([`Constitution::heard`]).
     pub fn heard_at(&self) -> Option<usize> {
-        self.heard.as_ref().map(|h| self.material_len() - self.fovea_len() - self.chart.as_ref().map_or(0, |c| c.material_len()) - h.gate.len())
+        self.heard.as_ref().map(|h| self.material_len() - self.walkers_len() - self.fovea_len() - self.chart.as_ref().map_or(0, |c| c.material_len()) - h.gate.len())
     }
 
     /// [definition; the lead, November 30] The symbol's word's first entry in the material and its tables' starts, where the field holds
     /// one ([`Constitution::word`]).
     pub fn word_at(&self) -> Option<(usize, Vec<crate::field::symbol_word::Table>)> {
-        let after = self.heard.as_ref().map_or(0, |h| h.gate.len()) + self.chart.as_ref().map_or(0, |c| c.material_len()) + self.fovea_len();
+        let after = self.heard.as_ref().map_or(0, |h| h.gate.len()) + self.chart.as_ref().map_or(0, |c| c.material_len()) + self.fovea_len() + self.walkers_len();
         self.word.as_ref().map(|w| (self.material_len() - after - w.rows.len(), self.word_tables(w.tables).unwrap_or_default()))
     }
 
@@ -1112,6 +1123,11 @@ impl Constitution {
                 }
             }
         }
+        // [the formal thread, December 3] the walkers' slopes over the operand on the material's grain, their biases and the agreement's
+        // weight on the faces'
+        if let (Some(at), Some(w)) = (self.walkers_at(), self.walkers.as_ref()) {
+            out.extend([(at, w.slopes.len(), MATERIAL_BITS), (at + w.slopes.len(), w.biases.len() + usize::from(w.agree.is_some()), FACE_BITS)]);
+        }
         out
     }
 
@@ -1202,6 +1218,11 @@ impl Constitution {
                 out.extend([f.width as u64, 1]);
             }
         }
+        // [the formal thread, December 3] a walker's row reads the operand `(r̂, q̄)`, twice her read's width of terms; a bias and the
+        // agreement's weight read one
+        if let Some(w) = &self.walkers {
+            out.extend([2 * w.width as u64, 1]);
+        }
         out
     }
 
@@ -1232,7 +1253,7 @@ impl Constitution {
         let word: &[i32] = self.word.as_ref().map_or(&[], |w| &w.rows[..]);
         let heard: &[i32] = self.heard.as_ref().map_or(&[], |h| &h.gate[..]);
         let (chart, chi, bal): (&[i32], &[i32], &[i32]) = self.chart.as_ref().map_or((&[], &[], &[]), |c| (&c.w[..], &c.chi[..], &c.bal[..]));
-        self.theta.iter().chain(coarse.iter()).chain(glue.iter()).chain(word.iter()).chain(heard.iter()).chain(chart.iter()).chain(chi.iter()).chain(bal.iter()).chain(self.fovea.as_ref().map_or(&[][..], |f| &f.k[..]).iter()).chain(self.fovea.as_ref().map_or(&[][..], |f| &f.prior[..]).iter()).chain(self.fovea.as_ref().map_or(&[][..], |f| &f.weigh[..]).iter()).chain(self.fovea.as_ref().map_or(&[][..], |f| &f.switch[..]).iter())
+        self.theta.iter().chain(coarse.iter()).chain(glue.iter()).chain(word.iter()).chain(heard.iter()).chain(chart.iter()).chain(chi.iter()).chain(bal.iter()).chain(self.fovea.as_ref().map_or(&[][..], |f| &f.k[..]).iter()).chain(self.fovea.as_ref().map_or(&[][..], |f| &f.prior[..]).iter()).chain(self.fovea.as_ref().map_or(&[][..], |f| &f.weigh[..]).iter()).chain(self.fovea.as_ref().map_or(&[][..], |f| &f.switch[..]).iter()).chain(self.walkers.as_ref().map_or(&[][..], |w| &w.slopes[..]).iter()).chain(self.walkers.as_ref().map_or(&[][..], |w| &w.biases[..]).iter()).chain(self.walkers.as_ref().and_then(|w| w.agree.as_ref()).into_iter())
     }
 
     /// The material entry `i` of [`Constitution::material_len`], mutable.
@@ -1248,7 +1269,9 @@ impl Constitution {
             Some(c) => (&mut c.w[..], &mut c.chi[..], &mut c.bal[..]),
             None => (&mut [], &mut [], &mut []),
         };
-        self.theta.iter_mut().chain(coarse.iter_mut()).chain(glue.iter_mut()).chain(word.iter_mut()).chain(heard.iter_mut()).chain(chart.iter_mut()).chain(chi.iter_mut()).chain(bal.iter_mut()).chain(fov.iter_mut()).chain(prior.iter_mut()).chain(weigh.iter_mut()).chain(switch.iter_mut())
+        // [the formal thread, December 3] the walkers' slopes, biases and agreement's weight last
+        let (wslopes, wbiases, wagree): (&mut [i32], &mut [i32], &mut [i32]) = self.walkers.as_mut().map_or((&mut [], &mut [], &mut []), |w| (&mut w.slopes[..], &mut w.biases[..], w.agree.as_mut_slice()));
+        self.theta.iter_mut().chain(coarse.iter_mut()).chain(glue.iter_mut()).chain(word.iter_mut()).chain(heard.iter_mut()).chain(chart.iter_mut()).chain(chi.iter_mut()).chain(bal.iter_mut()).chain(fov.iter_mut()).chain(prior.iter_mut()).chain(weigh.iter_mut()).chain(switch.iter_mut()).chain(wslopes.iter_mut()).chain(wbiases.iter_mut()).chain(wagree.iter_mut())
     }
 
     /// [definition; theory, November 13, the design record §4.4 and §4.9] **The news of every place** of a region, on the code's grain: at

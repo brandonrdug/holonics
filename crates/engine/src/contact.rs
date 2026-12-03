@@ -297,6 +297,29 @@ pub(crate) struct StrandForward {
     /// [the lead, December 2, the formal thread's G28] Where the kinds' key reads the question's head ([`crate::field::fovea::FoveaRows::head`]),
     /// the mean of her reads over the head of the question each open place stands in (empty outside every act).
     pub(crate) fovea_head: Vec<Vec<i32>>,
+    /// [definition; the formal thread, December 3] Where the walkers stand ([`Constitution::walkers`]) and the return is kept: the
+    /// region's landmarks, each open place's operand `(r̂, q̄)`, her face before the reader's terms at each open place, and the scan.
+    pub(crate) walk: Option<WalkForward>,
+}
+
+/// [definition; the formal thread, December 3] What the walk's return reads of a strand's forward ([`crate::field::walkers`]).
+#[derive(Clone, Debug)]
+pub(crate) struct WalkForward {
+    pub(crate) marks: crate::field::walkers::Landmarks,
+    /// Her acts' spans as the scan read them (the return reads an act's question at each place).
+    pub(crate) acts: Vec<(usize, usize, usize)>,
+    pub(crate) operands: Vec<Vec<i32>>,
+    /// Her face at each open place before the reader's terms, the face the walkers' symbols were weighed by.
+    pub(crate) bare: Vec<TowerFace>,
+    pub(crate) scan: crate::field::walkers::Scan,
+}
+
+/// Her face's share of symbol `c` on `2^(−62)`, the walk's grain (zero on an empty face).
+pub(crate) fn walk_share(face: &TowerFace, c: usize) -> u64 {
+    match (face.masses.get(c), face.total) {
+        (Some(&m), total) if total != 0 => ((m << UNIT_BITS) / total) as u64,
+        _ => 0,
+    }
 }
 
 impl StrandForward {
@@ -2374,7 +2397,51 @@ impl Constitution {
         out.faces = x[n * dw..].chunks_exact(dw).enumerate().map(|(t, yt)| self.readout_face_heard(yt, &reaches, out.heard_at(t, dw), out.chart_at(t), None)).collect::<Result<_>>()?;
         // [the lead, December 1] The fovea ([`crate::field::fovea`]): its shares at each open place from the places' classes and the code
         // the face before it gave each symbol, then each face again with its term.
-        if self.fovea.is_some() {
+        // [the formal thread, December 3] The walkers ([`crate::field::walkers`]): one scan of the region over her face before the reader's
+        // terms, in place of the fovea's hypotheses and switch. It hands the join each open place's shares (the readers' mass by symbol
+        // over their whole) and their mass `ρ`; her face votes among them ([`Constitution::voted_terms`]), and the fovea's map reads the
+        // same shares, so each face is formed again with both.
+        if let (Some(f), Some(w)) = (self.fovea.as_ref(), self.walkers.as_ref()) {
+            out.fovea_codes = (0..n).map(|t| if t == 0 { 0 } else { out.faces[t].code(classes[t]) }).collect();
+            let reads: Vec<Vec<i32>> = (0..n)
+                .map(|t| -> Result<Vec<i32>> {
+                    let (mut r, mut sc) = (Vec::with_capacity(dw), Vec::new());
+                    lane_chart(&x[(n + t) * dw..(n + t + 1) * dw], d.lanes, &mut r, &mut sc)?;
+                    Ok(r)
+                })
+                .collect::<Result<_>>()?;
+            // the operand's second half: the question's read as the fovea's kinds' key takes it (its head's mean where the key reads the
+            // head), zeros outside every act or where the kinds read no question
+            if f.asked {
+                out.fovea_question = (0..n).map(|t| crate::field::question_at(acts, t).map(|(q, a)| crate::field::fovea::FoveaRows::question_mean(&reads, q, a, dw)).unwrap_or_default()).collect();
+                if f.head {
+                    let codes = out.fovea_codes.clone();
+                    out.fovea_head = (0..n).map(|t| crate::field::question_at(acts, t).map(|(q, a)| crate::field::fovea::FoveaRows::question_mean(&reads, q, crate::field::fovea::FoveaRows::head_end(&codes, q, a), dw)).unwrap_or_default()).collect();
+                }
+            }
+            let operands: Vec<Vec<i32>> = (0..n)
+                .map(|t| {
+                    let mut o = reads[t].clone();
+                    match out.kinds_question(f, t) {
+                        Some(q) => o.extend_from_slice(q),
+                        None => o.resize(2 * dw, 0),
+                    }
+                    o
+                })
+                .collect();
+            let marks = crate::field::walkers::Landmarks::of(classes, w.mark, w.ground);
+            let bare = out.faces.clone();
+            let scan = w.scan(&self.exponential, &marks, acts, &operands, &|t, c| walk_share(&bare[t], c), 0, keep);
+            out.fovea = scan.offers.iter().map(|o| o.shares.clone()).collect();
+            out.fovea_rho = scan.offers.iter().map(|o| o.rho).collect();
+            out.fovea_own_code = scan.own.clone();
+            out.shares = scan.offers.iter().map(|o| o.shares.iter().filter(|&&(c, _)| c < d.alphabet).map(|&(c, sh)| (c, (sh.max(0) as u128) << (SHARE_BITS - FACE_BITS))).collect()).collect();
+            if keep {
+                out.walk = Some(WalkForward { marks, acts: acts.to_vec(), operands, bare, scan });
+            }
+            out.faces = x[n * dw..].chunks_exact(dw).enumerate().map(|(t, yt)| self.readout_face_heard(yt, &reaches, out.heard_at(t, dw), out.chart_at(t), out.fovea_at(t))).collect::<Result<_>>()?;
+        }
+        if self.fovea.is_some() && self.walkers.is_none() {
             // (the face's own code, `TowerFace::code`, the card's `level_face_code`: the same integers)
             let codes: Vec<i64> = (0..n).map(|t| if t == 0 { 0 } else { out.faces[t].code(classes[t]) }).collect();
             out.fovea_codes = codes.clone();

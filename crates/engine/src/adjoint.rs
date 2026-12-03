@@ -825,14 +825,19 @@ impl Constitution {
                 // [the run-time thread, November 30] Where the heard shares joined her face ([`crate::field::heard`]'s second law) the
                 // comparison is the joined face's, and its covector parts three ways ([`Constitution::heard_second`]): her logits take her
                 // face's own share of the joined mass, and the gate and the row's shares take theirs below.
-                let second = match pass.shares.get(t).filter(|sh| !sh.is_empty() && targets[t] != UNCOMPARED) {
+                // [the formal thread, December 3] Where the walkers stand her face votes among what they offer
+                // ([`Constitution::voted_terms`]); the second face's budget is not read.
+                let voting = self.votes() && pass.walk.is_some();
+                let second = match pass.shares.get(t).filter(|sh| !voting && !sh.is_empty() && targets[t] != UNCOMPARED) {
                     Some(sh) => Some(self.heard_mix_with(&read.read, sh, pass.fovea_top.get(t).copied().unwrap_or(0))?),
                     None => None,
                 };
                 let outer = pass.join.as_ref().and_then(|j| j.rows[t].clone()).or_else(|| pass.bank.as_ref().and_then(|b| b.rows[t].clone()));
-                if outer.is_some() && second.is_some() {
+                if outer.is_some() && (second.is_some() || voting && read.own.is_some()) {
                     return refuse("the level's join or a unit bank's at a place the heard shares joined (the second face under them is not built)");
                 }
+                // [the formal thread, December 3] under the vote: its covectors at the written symbol, for the walkers' rates below
+                let mut vote_back: Option<crate::face::VoteBack> = None;
                 let mut back: Option<(HeardMix, HeardBack)> = None;
                 // [the lead, December 2] under the meet ([`Constitution::meet_terms`]): the fovea's weight, its face's numerators and the
                 // meet's covector, for the kinds below
@@ -842,6 +847,16 @@ impl Constitution {
                 let dz = match (outer, second) {
                     (Some(row), _) => row,
                     (None, _) if targets[t] == UNCOMPARED => vec![0i64; read.face.masses.len()],
+                    // her logits take `(1 − β) p + β m − [u = x]` (the vote's return, `Vote::returned`)
+                    (None, None) if voting => match pass.shares.get(t).filter(|sh| !sh.is_empty()).and_then(|sh| Self::voted_terms(read.own.as_ref().unwrap_or(&read.face), sh, pass.fovea_rho.get(t).copied().unwrap_or(0))) {
+                        Some(v) => {
+                            let b = v.returned(targets[t]);
+                            let dz = b.dz.clone();
+                            vote_back = Some(b);
+                            dz
+                        }
+                        None => covector(&read.face, targets[t]),
+                    },
                     (None, Some(_)) if self.switches() => match self.switched_terms(read.own.as_ref().unwrap_or(&read.face), pass.shares.get(t).map_or(&[][..], Vec::as_slice), pass.fovea_rho.get(t).copied().unwrap_or(0)) {
                         // her logits take the joined residual at full weight (the formal thread's M7)
                         Some(m) => {
@@ -908,6 +923,18 @@ impl Constitution {
                     }
                     let enc = &self.theta[l.enc..l.enc + self.declaration.alphabet * dw];
                     f.returned(enc, &dz, shares, &mut g[at..at + f.k.len()]);
+                }
+                // [the formal thread, December 3, the walk's record §6] The walkers' rates take the vote's covectors at their own place
+                // ([`crate::field::walkers::WalkerRows::returned`]): the switch at their log-odds and each offered symbol's share. The
+                // masses that came in are the page's settled posterior, so nothing passes back along the strand, and their operands'
+                // path into her reads is held.
+                if let (Some(w), Some(wat), Some(walk), Some(vb)) = (self.walkers.as_ref(), self.walkers_at(), pass.walk.as_ref(), vote_back.as_ref()) {
+                    if g.len() < wat + w.len() {
+                        return refuse("the walkers' return into a covector that does not span the field's material");
+                    }
+                    if let (Some(Some(kept)), Some(offer), Some(operand), Some(bare)) = (walk.scan.kept.get(t), walk.scan.offers.get(t), walk.operands.get(t), walk.bare.get(t)) {
+                        w.returned(&walk.marks, &walk.acts, t, operand, &|c| crate::contact::walk_share(bare, c), kept, offer, targets[t], vb.switch, &vb.by_share, &mut g[wat..wat + w.len()]);
+                    }
                 }
                 let mut dy = vec![0i64; dw];
                 for (i, slot) in dy.iter_mut().enumerate() {

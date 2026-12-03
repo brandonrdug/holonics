@@ -9989,3 +9989,62 @@ fn the_second_face_founded_at_zero_is_the_equal_budget_and_far_under_zero_leaves
         }
     }
 }
+
+/// [definition; the formal thread, December 3] **The walkers in the strand's pass** ([`crate::field::walkers`]): the word round-trips with
+/// the walkers laid last; the walk hands the join shares and a mass between none and one at the places it reads, her face votes among
+/// them there, and a field without walkers reads every face as before; the walkers' return lies along the code's descent (a step
+/// against it lowers the passage's code and a step with it raises it: the incoming masses are held, so the return is each rate's credit
+/// at its own place, never the whole slope).
+#[test]
+fn the_walkers_vote_in_the_strands_pass_and_their_return_descends_the_code() {
+    use crate::field::walkers::WalkerRows;
+    let past = true;
+    let mut field = circled_shaped(1);
+    let d = field.declaration;
+    let classes: Vec<usize> = [6usize, 1, 2, 3, 0, 3, 2, 1, 5, 7, 1, 2, 0, 1, 2, 5].iter().map(|&c| c % d.alphabet).collect();
+    let acts = [(0usize, 5usize, 9usize), (9usize, 13usize, 16usize)];
+    field.fovea = Some(crate::field::fovea::FoveaRows::founded(d.alphabet, d.width));
+    let joined = field.with_heard_joined(0, 0, crate::field::heard::HeardJoin::Fovea).unwrap().0;
+    let mut seed = 0x2026_1203u64;
+    let mut next = move |span: i64| -> i64 {
+        seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        ((seed >> 32) as i64).rem_euclid(2 * span + 1) - span
+    };
+    let mut rows = WalkerRows::founded(d.alphabet, d.width, 1, 0);
+    rows.slopes.iter_mut().for_each(|a| *a = (next(1 << MATERIAL_BITS) / 16) as i32);
+    rows.biases.iter_mut().for_each(|b| *b += next(2 << FACE_BITS) as i32);
+    let mut sw = joined.clone();
+    sw.walkers = Some(rows);
+    assert_eq!(sw.material_len(), joined.material_len() + sw.walkers_len(), "the walkers laid last");
+    assert_eq!(sw.walkers_at(), Some(joined.material_len()));
+    let text = sw.to_text();
+    assert_eq!(Constitution::from_text(&text).unwrap().to_text(), text, "the walkers' word round-trips");
+    let code = |f: &Constitution| -> i64 { f.strand_pass_acted(&classes, false, past, false, &[], &acts).unwrap().faces.iter().zip(&classes).skip(1).map(|(fc, &c)| crate::field::ratio_code(fc.masses[c], fc.total)).sum() };
+    let plain = joined.strand_pass_acted(&classes, false, past, false, &[], &acts).unwrap();
+    let pass = sw.strand_pass_acted(&classes, true, past, false, &[], &acts).unwrap();
+    let one = 1i64 << FACE_BITS;
+    assert!(pass.fovea_rho.iter().any(|&r| r > 0 && r < one), "a walk between silent and whole");
+    assert!(pass.walk.is_some() && plain.walk.is_none(), "the walk kept where the walkers stand");
+    let voted = (1..classes.len()).filter(|&t| pass.faces[t] != plain.faces[t]).count();
+    assert!(voted > 0, "her face votes among the walkers where they read");
+    let mut g = vec![0i128; sw.material_len()];
+    sw.strand_returned(&classes, &classes, &pass, &mut g).unwrap();
+    let wat = sw.walkers_at().unwrap();
+    let w = sw.walkers.as_ref().unwrap();
+    let slopes = w.slopes.len();
+    let back = &g[wat..wat + w.len()];
+    assert!(back.iter().any(|&v| v != 0), "the walkers' rates take a covector");
+    // a step against the return, its largest slope 2^(−12) and its largest bias 2^(−8) of a bit (the slopes' covector stands on 2^(−40),
+    // the biases' on 2^(−24)): any positive scaling of each block keeps a descent's sign
+    let (ms, mb) = (back[..slopes].iter().map(|v| v.abs()).max().unwrap().max(1), back[slopes..].iter().map(|v| v.abs()).max().unwrap().max(1));
+    let stepped = |sign: i128| {
+        let mut c = sw.clone();
+        let rows = c.walkers.as_ref().unwrap();
+        let material: Vec<i32> = rows.material().iter().zip(back).enumerate().map(|(i, (&a, &v))| if i < slopes { a - (sign * v * (1 << 12) / ms) as i32 } else { a - (sign * v * (1 << 8) / mb) as i32 }).collect();
+        c.walkers = Some(rows.with_material(&material).unwrap());
+        c
+    };
+    let (base, down, up) = (code(&sw), code(&stepped(1)), code(&stepped(-1)));
+    eprintln!("WALKERS_DESCENT base={base} down={down} up={up} voted={voted} of {}", classes.len() - 1);
+    assert!(down < base && base < up, "the walkers' return along the code's descent: {down} < {base} < {up}");
+}

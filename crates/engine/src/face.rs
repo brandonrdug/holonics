@@ -92,6 +92,7 @@ impl Constitution {
         self.fovea_join(&mut z, fovea)?;
         let hers = self.tempered(&z, 1);
         let joined = match heard {
+            Heard::Shares(shares, _, rho) if self.heard.is_some() && self.votes() => Self::voted_terms(&hers, shares, rho).map(|m| m.face),
             Heard::Shares(shares, _, rho) if self.heard.is_some() && self.switches() => self.switched_terms(&hers, shares, rho).map(|m| m.face),
             Heard::Shares(shares, _, _) if self.heard.is_some() && self.meets() => self.meet_terms(&hers, shares).map(|m| m.face),
             Heard::Shares(shares, evidence, _) if self.heard.is_some() => self.heard_joined(&hers, &self.heard_mix_with(&r, shares, evidence)?)?,
@@ -138,7 +139,13 @@ impl Constitution {
 
     /// Whether her face and the fovea's join as switched evidence ([`crate::field::fovea::FoveaRows::switch`]).
     pub(crate) fn switches(&self) -> bool {
-        self.fovea.as_ref().is_some_and(|f| !f.switch.is_empty()) && self.heard.as_ref().is_some_and(|h| h.join == crate::field::heard::HeardJoin::Fovea)
+        self.walkers.is_none() && self.fovea.as_ref().is_some_and(|f| !f.switch.is_empty()) && self.heard.as_ref().is_some_and(|h| h.join == crate::field::heard::HeardJoin::Fovea)
+    }
+
+    /// [the formal thread, December 3] Whether her face votes among the walkers ([`Constitution::walkers`], [`Constitution::voted_terms`]):
+    /// the walk's shares and mass join her face in place of the fovea's switch, budget or meet.
+    pub(crate) fn votes(&self) -> bool {
+        self.walkers.is_some() && self.heard.as_ref().is_some_and(|h| h.join == crate::field::heard::HeardJoin::Fovea)
     }
 
     /// [definition; the lead, December 2] **The switched series** at one place ([`crate::field::fovea::FoveaRows::switch`]): her face `p`
@@ -246,7 +253,7 @@ impl Constitution {
 
     /// Whether her face and the fovea's meet by their precisions in place of the budget ([`crate::field::fovea::FoveaRows::meet`]).
     pub(crate) fn meets(&self) -> bool {
-        self.fovea.as_ref().is_some_and(|f| f.meet) && self.heard.as_ref().is_some_and(|h| h.join == crate::field::heard::HeardJoin::Fovea)
+        self.walkers.is_none() && self.fovea.as_ref().is_some_and(|f| f.meet) && self.heard.as_ref().is_some_and(|h| h.join == crate::field::heard::HeardJoin::Fovea)
     }
 
     /// [definition; the lead, December 2, the formal thread's closure law of December 1 20:57 UTC] **The two receivers' meet**: her face
@@ -334,6 +341,7 @@ impl Constitution {
         self.fovea_join(&mut z, fovea)?;
         let hers = self.tempered(&z, 1);
         match heard {
+            Heard::Shares(shares, _, rho) if self.heard.is_some() && self.votes() => Ok(Self::voted_terms(&hers, shares, rho).map_or(hers, |m| m.face)),
             Heard::Shares(shares, _, rho) if self.heard.is_some() && self.switches() => Ok(self.switched_terms(&hers, shares, rho).map_or(hers, |m| m.face)),
             Heard::Shares(shares, _, _) if self.heard.is_some() && self.meets() => Ok(self.meet_terms(&hers, shares).map_or(hers, |m| m.face)),
             Heard::Shares(shares, evidence, _) if self.heard.is_some() => Ok(self.heard_joined(&hers, &self.heard_mix_with(&read.read, shares, evidence)?)?.unwrap_or(hers)),
