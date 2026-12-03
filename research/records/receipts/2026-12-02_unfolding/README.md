@@ -132,13 +132,30 @@ card by the lead's line) is not in the tree; each script takes it as its argumen
   `g1_presence.py`, `g1_presence.out`: for each field, the best address of the line grade and the best with a figure's
   digit (the line above, the figure counted from the line's end or its beginning, the figure's first or last place), with
   the share of places whose written symbol stands there (guess F2). Both read the world's law alone and nothing of hers.
-- `f1_fit.py`: the slip's key under the switch read at each place (guess F1's founding). From a state's switch line and
-  weighing line and the lead's `read-kind-parts ... head reads` rows at that state, it fits the slip's slopes over her
-  read at the place and its bias by the joint code's descent on the ruler's alternate half of the training rows, writes
-  a whole weighing line with only the slip's row and bias changed, and reads each set of rows by kind and the worked
-  panel by field: the code with the slip shut, laid at zero and fitted, the places where a slip hypothesis stands, the
-  share of them that hold the written symbol and the slip's share of the reader there. The rows, the lines and the fit
-  are not in the tree.
+- `f1_fit.py`, `f1_fit_wide.out` (the fit that founded the slip), `f1_fit_alone.out`, `f1_fit_joint.out`, `f1_fit_p0.out`: the
+  slip's key under the switch read at each place (guess F1's founding). From a state's switch line and weighing line and the
+  lead's `read-kind-parts ... head reads` rows at that state (several files of training rows may be given with commas), it
+  fits the slip's slopes over her read at the place and its bias by the joint code's descent on the ruler's alternate half
+  of the training rows, writes a whole weighing line with only the slip's row and bias changed, and reads each set of rows
+  by kind and the worked panel by field: the code with the slip shut, laid at zero and fitted, the places where a slip
+  hypothesis stands, the share of them that hold the written symbol and the slip's share of the reader there. `posterior`
+  starts the slip's key from a logistic fit of whether the slip holds the written symbol where it stands; `joint` fits an
+  add to the switch's slopes over her read with the slip's row and `switch=FILE` writes that switch line; `alone` fits the
+  switch's add with the slip shut, the control that says whose the fall is. `f1_rows.py`: the wider products the fit needed
+  (worked products of widths 2 to 7, a count a width, the held expressions left out) as rows for the lead's
+  `read-kind-parts`. The rows, the lines and the fits are not in the tree; the outputs hold means and counts
+  (`GUESSES.md`, F1's founding fit).
+- `v1p_switch.py`, `v1p_switch.out`, `v1p_switch_rules_only.out`: the switch read at each place fitted for the key's line
+  (guess V1p's founding). It reads the lead's `read-switch-parts` rows at one state, fits on the named rows' alternate half
+  and reads the named read rows under four laws (as built; her read at the place with the question's read; her read at the
+  place alone; the second with the act's running sum), each beside her face alone, the series open and the better of the
+  two, then writes each fitted law as the engine's switch line and reads the rows again through its integers. Rules asks are
+  read by place and by whether the table's answer is base ten's too, rules chains by field, and any other rows by their kind
+  in bits a row with the count of rows whose every place has the written symbol on top. `v1p_rows.py chains=FILE` writes the
+  rules world's whole chains as acts for the same fit. `v1p_switch_rules_only.out` is the first fit, on the rules rows alone,
+  withdrawn before any step trained from it; `v1p_switch.out` is the fit with the moves' training rows beside them.
+- `s1e_bits_6.out`: `u3_bits.py` on the valve's arm and its control at the founding and after 600 sections (guess S1e's
+  score): the held worked chains by part, her face alone and the joined write's bits a place and a step.
 
 Verification of the worked chain's change (December 2, 20:35 UTC, the same container): `cargo test -p athena --lib worked`
 passed, `python3 tools/test_unfold_world.py` passed, and `bash tools/lean_check.sh HolonicsResearch.Mathematics.Unfolding` built
