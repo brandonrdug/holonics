@@ -225,7 +225,7 @@ one (`slice` 0.6 against 1.3): an entering rate fitted on some worlds is astray 
 
 **Her face's agreement in the walk (N1k).** The ruler's word `agree` multiplies the walkers' odds against none, before the
 symbol is read, by `(A ⟨p, f⟩)^κ`, `κ` fitted from zero. Its arm and its control run 30 passes more from the joint fit;
-the guess is fixed in the receipts and its score is written there and in §11 of this record when it is read.
+the guess is fixed in the receipts and its score is written there and in §11 of this record (a miss: §11.2).
 
 **What these figures are and are not.** The walk's rates were fitted on the host on rows of the world the held chains are
 drawn from; the kinds as built carry the line's own training with only the slip's key fitted on the host. Where the kinds
@@ -381,3 +381,169 @@ statements are carried to #410.
 
 Atlas: `receiver.reader-is-one-walk-with-a-carried-posterior` (the law and its readings, `measured`),
 `receiver.voted-join-meet-behind-a-switch` (the join and the identity, `formal-checked`).
+
+## 11. After the first fits: an address is credited by the reader's own comparison and carried by rows the line already trained
+
+Written December 3 from 04:14 to 04:50 UTC, after §1 to §10 were merged. Every guess here is fixed and scored in the
+receipts' `GUESSES.md` under its name (N1k, N1r, N1o, N1b, N1c, N1g, N1t; F1 and V1p for the two arms), with its output
+beside it. All of it is the host ruler on her saved rows with the reference given, except the two arms' paragraphs, which
+are her writes on the card.
+
+**11.1 Two arms read meanwhile.** The slip's arm (F1, 600 sections): a chain she is shown costs 3.30 nats a step against
+the control's 4.59, and the chains she writes did not move (one of 48 whole in each). Her first differing line is the
+digit a product takes, in 20 of the arm's chains and 17 of the control's: for `21 * 8` she writes `8 2 * 8 + 0` and then
+`1 * 8 = 8`, the digit of the product three lines up, where the page gives `2 * 8`. That digit is the field the walk
+reads on the host at 0.009 bits a place (§5), and it is what the walk's arm is for. The rules arm with the switch read
+at each place (V1p) was stopped at its founding by its own stop line: bare asks written as the table's rose from 139 to
+196 of 245 before any training, and reversals of never-trained lowercase letters written whole fell from 30 of 32 to 6.
+Its founding row was 224 free slopes over her read at the place, fitted on the host on rows with no lowercase move.
+
+**11.2 Three misses with one cause.** N1k (her face's agreement as a weight `κ` on the walkers' odds), N1r (a walker's
+moves on the landmarks alone) and N1o (the walk's own code, from the fitted rates) each left a lined copy of lowercase
+letters at 4.4 to 6.8 bits a row and a reversal at 9.4 to 16.1, where the reader as built reads the copies near 0.4. Read by place,
+the cause is §6's own term. On every set her mix moves, her face already writes a move's first item (0.015 to 0.06 bits a
+place, with the reader as built inside her face through its chart and without it), so the joint code credits the walk
+nothing there. The fitted walk never learned where a move's items stand: it enters one walker on every written place and
+her face's vote picks the one whose symbol she already writes. On letters she has not moved her face picks none, and the
+run is lost with its first item.
+
+**11.3 Beside her face alone.** The lead read the same rows at the same state with the fovea's map at zero
+(`facets/f1/bare`), so the rows' face is hers with no reader inside it. Her face alone reads the held chains at 15.25
+nats a step and a lined copy of lowercase at 18.6 bits a row. The walk fitted beside it on the joint code alone (N1b)
+reads the chains at 0.64 nats a step and carries a run of unmet letters once it is entered: the third to the thirteenth
+place of a lowercase copy read 0.05 to 0.29 bits a letter where her face alone reads 2.1 to 3.3. What is left stands at
+a move's first item and at its unit's close.
+
+**11.4 Two questions, two receivers.** With the walk's own code beside the joint code (N1c: `q_own(x) = R(x) + h/A`, the
+mass on none and on holders spread over the alphabet) the address is learned where her face's sureness hid it: at a
+capitals copy's first item the walkers' share on the written symbol goes from 0.61 to 0.90. The same term charged every
+world with nothing to read (the lined sums 2.12 bits a row against 1.08, `upper` 3.74 against 0.87), because it rewards
+a walker on any place that holds the symbol and so raises the walkers' mass wherever the passage holds the symbol
+somewhere. The reader as built met this on December 2 and kept its own comparison to the centres relative to her act.
+The law (N1g, both clauses on the worlds met, the chains 0.95 nats a step against a fixed 0.9):
+
+> Where the reader reads is its own question: its own comparison credits a choice among reading targets (an entry's
+> address and hand, which reading move a walker makes), at its own place, the masses held. Whether it is believed is
+> the join's: the entering share, a hold, a stay and a leaving take the joint code alone.
+
+For a menu with rates `a`, reading subset `S`, `s = Σ_S a`, `c_k = a_k/s` and gains `g_k = [u_k = x]/q_own`, the own
+comparison's covector on a logit is `A s c_k (g_k − Σ_(j ∈ S) c_j g_j)` for `k ∈ S` and zero outside `S`. The joint
+code already charges a walker astray where her face knows the symbol (`q = p(x) h` there), so nothing is lost by
+leaving the mass to it.
+
+**11.5 An address is carried by rows the line already trained.** The own comparison learns the address on the sets
+the fit's rows hold, and it does not carry: at a lowercase copy's first item the walkers hold 0.59 of the mass with 0.34
+of it on the symbol. A ridge read fitted on the capitals', digits' and brackets' rows tells a copy from a reversal on
+those rows at 1.00 and on the lowercase rows at chance (0.38 from her read at the place, 0.34 from her question's mean
+read): a few hundred rows do not pin, in 224 coordinates, the direction that tells a verb whatever its operand's
+letters. This is V1p's fault and N1k's ("a host refit on one world moved another world's rows") a third time. The
+reader as built holds that direction: its kinds' rows over her read and her question were deposited on the card over
+the line's whole mix, and they place a lowercase move's first item. So an entry reads her state through those rows
+(N1t: the entries' operand is the 19 log-weights the kinds give the place; in the engine an entry's row over her read
+and her question is founded as a combination of the kinds' rows, and the deposit moves it from there):
+
+| lined panel, bits a place | her face alone | N1c (her read) | N1t (through the kinds' rows) |
+|---|---|---|---|
+| a lowercase copy's first item | 3.93 | 1.66 | 0.069 |
+| a lowercase reversal's first item | 5.74 | 4.52 | 0.061 |
+| a lowercase reversal's letters after it | 4.9 to 5.9 | | 0.006 to 0.017 |
+| a capitals reversal's last place | 0.008 | 0.72 | 0.032 |
+
+Bits a row: a lowercase copy 3.49 (her face alone 18.58), a reversal 6.04 (34.38); a capitals copy 0.33 and reversal
+0.40 (2.08 and 5.46); the code panel as her face alone on every kind (`count` 0.726 and 0.726, `upper` 0.063 and 0.063),
+so through the kinds' rows the walk stays out of a world where it has nothing to read. The held chains read 1.74 nats a
+step (0.95 with the entries over her read at the place): the kinds' rows do not hold the chains' addresses, which is why
+the reader as built reads the chains at 3.82, and her read at the place does. Those rows are the walk's own to deposit.
+
+**11.6 A walker's biases are its hand's.** A backward walker at its unit's first figure is at its operand's end; a
+forward one there is at a strand's start. One shared bias cannot hold both, and with the hand's own biases a capitals
+reversal's last place reads 0.032 bits where it read 0.72.
+
+**11.7 The unit's close.** What is left of the unmet letters after N1t is one term. A lowercase copy's last place reads
+3.29 bits with the walkers' mass at 0.03: the walker has left and nothing offers the mark. A lowercase reversal's last
+place reads 6.58 with 0.91 of the mass on a walker that ran past the operand's first figure. Both are a walker at its
+operand's end, which is a fact of where the walker stands and of no symbol. The menu takes the move it lacks: to the
+unit's mark. The walker offers the mark the boundary chart declares and is done once it is read; it is a reading move,
+so the own comparison credits it on the sets her face already closes. The reader as built does this by reading the
+opening's class at an act's end (`FoveaRows::class_read`). Guess N1s reads it; N1m is the founding fit on a sample of
+everything the line trains on (the lead's `bare/mix`, 480 rows of six worlds).
+
+**11.8 What a founding is read by.** V1p was founded whole on a count by the top with the reference given (28 of 32
+reversals), while its founding read stood at 3.12 bits a row against 0.29. The probability that a row is written whole
+from the joined face is `2^(−bits)` of that row, so 3.12 bits a row is about four whole writes of 32, and the arm wrote
+six. From here a founding is read by its expected whole writes on every held slice (the ruler prints the sum over rows
+of `2^(−bits)`) and by her free writes before a section trains, and a row over her read is founded through rows the
+card already trained, never as free slopes fitted on a few hundred rows.
+
+**11.9 The build as amended** (§8 stands otherwise; the engine's host module is written to this):
+- every rate row reads `(r̂_t, q̄_t)`, her read at the place and her question's read as the kinds' key takes it, and an
+  entry's row is founded through the kinds' rows;
+- a walker's biases by its next place are its hand's own;
+- the reader's menu has an eighth move, to the unit's mark;
+- the own comparison is §11.4's, a declared word of the part;
+- the founding is read by §11.8.
+
+What this could repeat, beside §9. *A part a symptom*: the mark's move and the hand's biases are two additions made
+in one night from two reads. What differs: each is a term the law's own statement already had room for (a walker's
+state is a place and a hand, so its rates may depend on the hand; a move is bounded by a landmark, and the unit's mark
+is the boundary chart's second landmark), each replaces a kind of the reader as built (the mirrors' own bias, the
+opening read at an act's end), and the count after them is still one state, one menu, one address, one join. *Seen
+material graded as unseen*: the lined panel's rows were read at every fit here and were in none; the ridge read of
+§11.5 was fitted on that panel's capitals', digits' and brackets' rows and read on its lowercase rows, and it founds
+nothing. *A ruler's reading counted as the machine's*: §11.8 is that failure, made and named.
+
+## 12. Where the work stands at the handoff (December 3, 05:00Z)
+
+The thread that derived this record hands the lead to another at this hour. This section says where each piece stands,
+so the next loop starts from the tree.
+
+**12.1 The law.** §2's walk with §11's four amendments: the own comparison is conditional and reaches only the choices
+among reading targets at its own place, masses held (§11.4); every rate row reads the operand `(r̂_t, q̄_t)` and an
+entry's row is founded through the kinds' trained rows (§11.5); a walker's biases are its hand's (§11.6); the reader's
+menu has an eighth move, to the unit's mark (§11.7). The ruler `n1_walk.py` holds all four behind the words
+`own given terms handed mark`, and a sixth word, `both`, adds a residual over her read beside the kinds' rows (written,
+never fitted).
+
+**12.2 The host realization.** `crates/engine/src/field/walkers.rs` with `Constitution::voted_terms` in `face.rs` is on
+the thread's branch (`claude/project-thread-nwl9vk`, ahead of `main` until it passes the PC's gate 1) with its own handoff
+beside it, `crates/engine/src/field/WALKERS_HANDOFF.md`. All four amendments are in.
+Eight tests pass under `cargo test -p holonics-engine --lib walkers`, among them the scan and its return against the
+ruler's vectors within `2^(−16)` (worst read: 2.4 millionths at a mass, 7.2 millionths of a bit at a code, 3.5 millionths
+at a covector's entry) and the vote against the three identities of `HNN/WalkerJoin.lean`. What has not run: the whole
+host suite and gate 1 on the PC; `docs/THE_ENGINE.md` §12 has no row for the module yet, so gate 1 refuses the branch
+until the row is written. What is not begun: the host wiring (the constitution's material, the pass, the face, the
+adjoint; the handoff's §9 gives each seam by file and line) and the card (its §10 lists a place's buffers each way).
+The founding through the kinds' rows (`entries kinds K`) is written and has no test.
+
+One difference between the ruler and the engine matters to a later fit: with `agree` and `mark` together the ruler's
+agreement block leaves the mark's mass out of its normalization, so its masses sum to one plus that mass. Every fit of
+§11 and of 12.3 ran without `agree`. The engine weighs the mark's walkers with the other readers, and the ruler takes
+that form before `agree` is fitted beside `mark`.
+
+**12.3 Two fits were running.** N1s (the mark's move, on the rows N1t was fitted on) and N1m (the same walk on the
+mix, which adds the rules world and the table world) are fixed in `GUESSES.md` and are not scored. At the handoff N1s
+stood at its fifteenth pass of thirty, 0.152 bits a place on its fit rows, and N1m at its first, 0.470. Their rates as
+they stood, the launcher, the ruler as run and the rows are kept outside the tree with the project's shared files; the
+rows and the rates stay out of git. They are scored by their guesses' lines and by §11.8: expected whole writes on
+every held slice, the lowercase moves first.
+
+**12.4 From the ruler to the engine.** `WalkerRows::founded_from` reads a rates text (the handoff's §8: a head
+`walk-rates D <D> scale <s> entries kinds <K>` and one named line a block). The ruler does not write that text yet:
+an `export` word that prints a fitted state's blocks in that order is the step between a fit and a founding on the
+card's state. N1t's rates are the founding to take until N1s is scored; N1s's replace them if its guess (d) holds
+(the capitals', digits' and brackets' moves and the chains stay where N1t left them).
+
+**12.5 The line.** By the lead's reports of 04:16Z to 04:29Z: the table world's arm T1 runs from V1A's sixth step's
+end; the images' second arm R2 follows it near 05:10Z for about 62 minutes; the walk's arm W1 is third and waits on
+12.2's wiring, the card's realization with its parity, and 12.4's founding. V1p stands stopped at its founding
+(§11.1) and is not rerun: its repair is the walk founded through trained rows, read by §11.8 before a section trains.
+W1's guess is fixed before its founding is read: the walk moves the place her free chains first differ at, the digit
+a product takes (§5, F1's read), and it is scored on her free writes over the whole panel beside the shown chains'
+code.
+
+**12.6 Decisions that stand, each with its reason's place.** The module and the word are `walkers` (`walk` is taken).
+The scan reads her face before the reader's chart term, so it is one pass (§8). Credit is local: every rate is
+credited at its own place with the incoming masses held (§6). The vote is the join; the join as built is that join
+behind a switch her own face moves (§3). A host-fitted row over her read is founded through rows the card trained
+(§11.8). The scan runs on the host inside a card run until its count of co-present terms against the launch latency
+says otherwise (the lead's read: one to two milliseconds a section).
