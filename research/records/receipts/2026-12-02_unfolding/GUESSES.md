@@ -1437,6 +1437,41 @@ from the rates' slopes on the line's own rows (W1). (b) with the copies' last pl
 is one the joined face favours, so her own writes credit the potential a gain a shown passage would not (it confirms itself),
 and the potential is read in writing against the joined face's own expectation of `log₂ Q`.
 
+**W0 and W0P scored (2026-12-03T09:07Z from `date -u`)** from the lead's four reads of one panel and seed on R2's unmarked end:
+B without walkers, S founded on N1s's rates (`own`), X on N1x's (`own closes`), P on N1za's (`own potential`); nothing trained
+after founding. Whole writes B/S/X/P: lined 414/192/183/179 of 672, plain 415/257/247/251, code 213/178/166/170 of 256, rules
+chains 12/2/7/5 of 145, table asks 142/35/40/33 of 174, worked chains 0/0/2/0 of 56. Every clause of both guesses misses.
+
+- W0 (a) Missed: S writes no worked chain whole (0 of 56). (b) Missed: lowercase reversals 0 lined and 5 plain (asked 10);
+  lowercase copies 0 lined and 0 plain against B's 31 and 27 (asked within 3). (c) Missed: S's capitals' moves lined 9, 7
+  and 13 (copies, closes, reversals), brackets' 18 and 16, digits' reversals 8 (asked 24 each). (d) Missed: lined sums 25
+  against 45, differences 33 against 52, the code panel's slice 16 against 30, the table asks 35 against 142.
+- W0P (a) Missed: lined sums 28 against 45, lined differences 30 against 52, plain differences 50 against 54, the code
+  panel's slice 13 against 30, sorted 7 against 20, sum 16 against 27 (plain sums 46 against 48, upper, max, count and index
+  within 2, len 31 against 28). (b) Missed: lowercase copies 0 lined and 1 plain against S's 0 and 0; reversals 0 and 1
+  against 0 and 5. (c) Missed: 0 worked chains whole against X's 2.
+
+What the misses name, read on the rows the lead wrote out:
+- **The entry's address, not the potential.** A walker enters at the unit behind her own: "copy W O F C D R =" is written
+  "X L D D D D" (P), "X L D D L X" (S), the operands of the record above. Every founded state writes no lowercase copy whole
+  where B writes 31 of 32, and none of them writes the current line's operand at the first place of a move. The rates'
+  addresses are slopes over the kinds' log-weights (`terms`), fitted at F1's state and founded at R2's, four arms on; the
+  geometry record's §7 read her rings shrinking and her wheels draining over those same arms, so the coordinates the slopes
+  read had moved. This is the miss W0 (b) named: the kinds' rows the line trained do not carry the addresses the ruler read at
+  F1.
+- **The first place condenses before the potential has read anything** (W0P (a)'s named case). The sum "7 + 54 =" is written
+  "51" where B writes 61, its first digit taken from the operand; "826 - 777 =" is written "119" where B writes 49. The potential
+  stands at zero at an act's first place, so the entering share's opening (fitted near nine tenths) condenses there whatever the
+  act. Where it has read, it helps: P writes more sums whole than S and X on both panels (lined 28 against 25 and 23, plain 46
+  against 42 and 40) and more plain differences (50 against 42 and 40); the lined differences stand at 30 against 33 and 30.
+- **The walk reads a chain it is shown.** On the worked chains' references the walkers halve her code (75.5 bits a row bare,
+  39.7 S, 38.7 X, 30.9 P), and the chains' copied lines come out right where her face alone miscopies ("65 * 8 + 0" where B
+  writes "87 * 8 + 0"). Her free chains still fail at the computed digit.
+
+What follows. A founding carries rates read in one state into another, and the address the rates name moves with the state
+they read; W1 is the test the founding is not, the deposit locating the address on the line's own rows from the own
+comparison's covector (a founding's loss is no learner's null, rule 10). It runs from W0P's state, as fixed.
+
 ### W1: the walk trains on the line beside its control (fixed 2026-12-03T05:11Z from `date -u`; it runs once the card realizes the walkers with their parity)
 
 From W0's state with walkers, the line's next sections beside the same sections from the same state without them, read at
