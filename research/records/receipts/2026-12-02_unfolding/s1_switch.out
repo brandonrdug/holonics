@@ -1,0 +1,53 @@
+fit rows 279 (6299 places); panel chains' places 8218, steps 216; classes: line feed 1, space 4; the key's log-odds inside an act -6.93 bits
+law                                      bits a place  nats a step   switch mean
+her face alone                               0.424       11.17       0.000
+the series open                              0.381       10.06       1.000
+the better of the two                        0.151        3.98       0.469
+(a) as built                                 0.361        9.53       0.287
+(b) her read at the place, no sum            0.224        5.92       0.248
+(c) with the act's sum                       0.296        7.80       0.324
+(d) with the line's sum                      0.281        7.41       0.238
+(e) with the field's sum                     0.238        6.28       0.239
+(f) the act's sum through a gain             0.238        6.29       0.218
+
+bits a place by field; then each law's mean switch
+field                                                              places    face  series  better     (a)     (b)     (c)     (d)     (e)     (f)
+answer: leading digits                                                84    1.532   1.859   1.022   1.623   1.552   1.648   1.590   1.599   1.545   |   0.32  0.72  0.63  0.68  0.67  0.64
+answer: settled digits                                               164    2.797   0.677   0.633   1.585   0.702   1.347   0.790   0.797   1.062   |   0.43  0.87  0.59  0.82  0.83  0.59
+first state: multiplier                                               48    0.223   0.001   0.001   0.078   0.024   0.132   0.076   0.026   0.040   |   0.03  0.08  0.01  0.05  0.08  0.05
+first state: strand, first place                                      48    0.977   0.000   0.000   0.480   0.005   0.018   0.007   0.005   0.007   |   0.01  0.73  0.74  0.71  0.73  0.67
+first state: strand, later places                                    120    0.148   0.119   0.035   0.088   0.103   0.079   0.097   0.097   0.091   |   0.02  0.70  0.38  0.50  0.57  0.44
+first state: strand, second place                                     48    0.037   0.000   0.000   0.009   0.000   0.003   0.001   0.000   0.000   |   0.02  0.62  0.30  0.43  0.65  0.49
+first state: the 0                                                    48    0.010   0.130   0.010   0.014   0.040   0.022   0.024   0.037   0.020   |   0.02  0.23  0.03  0.08  0.22  0.05
+form                                                                4056    0.203   0.381   0.107   0.288   0.187   0.261   0.306   0.206   0.191   |   0.29  0.21  0.29  0.17  0.19  0.18
+line feed                                                            648    0.001   0.002   0.001   0.001   0.001   0.001   0.002   0.001   0.001   |   0.26  0.03  0.18  0.07  0.02  0.05
+product: answer, last digit                                          139    0.038   0.246   0.033   0.103   0.048   0.067   0.045   0.051   0.043   |   0.30  0.07  0.12  0.03  0.08  0.04
+product: answer, leading digit                                       139    0.032   0.223   0.026   0.075   0.034   0.047   0.032   0.034   0.032   |   0.30  0.00  0.15  0.01  0.01  0.01
+product: answer, one digit                                            77    0.036   0.165   0.031   0.057   0.036   0.054   0.036   0.036   0.035   |   0.19  0.02  0.13  0.02  0.02  0.04
+product: first operand                                               216    1.440   2.272   1.166   1.696   1.421   1.485   1.431   1.420   1.415   |   0.30  0.05  0.06  0.05  0.05  0.04
+product: second operand                                              216    0.041   0.189   0.034   0.078   0.042   0.063   0.041   0.042   0.042   |   0.27  0.01  0.14  0.00  0.02  0.01
+state: carry                                                         168    0.854   1.356   0.480   1.056   0.809   1.040   0.817   0.808   0.829   |   0.39  0.16  0.35  0.19  0.18  0.19
+state: multiplier                                                    168    0.050   0.334   0.035   0.177   0.050   0.100   0.101   0.050   0.049   |   0.41  0.02  0.22  0.12  0.03  0.02
+state: newest settled digit                                          168    0.907   0.146   0.146   0.451   0.156   0.231   0.156   0.156   0.174   |   0.20  0.54  0.63  0.55  0.57  0.51
+state: older settled digits, first place (the far run's first)       120    2.552   0.159   0.159   1.072   0.162   0.284   0.161   0.162   0.176   |   0.31  0.93  0.85  0.94  0.91  0.83
+state: older settled digits, later places                            160    2.307   0.485   0.477   1.195   0.490   0.695   0.486   0.486   0.588   |   0.40  0.90  0.68  0.96  0.97  0.70
+state: strand, first place (the far run's first)                      48    2.515   0.002   0.002   1.199   0.012   0.033   0.014   0.013   0.014   |   0.03  0.77  0.86  0.76  0.76  0.78
+state: strand, first place after settled digits                      120    0.971   0.001   0.001   0.415   0.231   0.347   0.014   0.265   0.339   |   0.59  0.56  0.85  0.92  0.55  0.79
+state: strand, later places                                          280    1.367   0.494   0.403   0.590   0.593   0.600   0.508   0.632   0.610   |   0.46  0.48  0.63  0.70  0.52  0.49
+sum: answer, last digit                                              148    0.032   0.163   0.029   0.086   0.048   0.061   0.045   0.052   0.049   |   0.26  0.07  0.28  0.08  0.09  0.13
+sum: answer, leading digit                                           148    0.005   0.091   0.002   0.035   0.007   0.030   0.006   0.006   0.006   |   0.26  0.05  0.22  0.03  0.03  0.05
+sum: answer, one digit                                                68    0.014   0.136   0.007   0.073   0.009   0.042   0.012   0.010   0.038   |   0.20  0.04  0.23  0.02  0.04  0.07
+sum: first operand                                                   355    0.115   0.281   0.051   0.148   0.064   0.102   0.064   0.064   0.066   |   0.26  0.23  0.33  0.15  0.20  0.19
+sum: second operand                                                  216    0.055   0.000   0.000   0.021   0.002   0.010   0.004   0.002   0.003   |   0.24  0.24  0.37  0.21  0.28  0.26
+
+a ruler: lines, by kind, whose every place has the written symbol as the joined face's top (the reference above each line)
+law                                           a state line /216  a product record /216      a sum record /216    the answer line /48   chains /48
+her face alone                                               53                    142                    211                      3            0
+the series open                                              91                     85                    175                     12            1
+the better of the two                                       123                    158                    213                     16            2
+(a) as built                                                 96                    130                    199                      8            2
+(b) her read at the place, no sum                           107                    146                    211                     12            2
+(c) with the act's sum                                      104                    138                    207                      9            1
+(d) with the line's sum                                     102                    144                    213                     12            2
+(e) with the field's sum                                    107                    145                    213                     12            2
+(f) the act's sum through a gain                            106                    143                    210                     12            2

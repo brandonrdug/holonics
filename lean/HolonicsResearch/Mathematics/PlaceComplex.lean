@@ -1,4 +1,5 @@
 import Mathlib
+import Holonics.Geometry.PhaseCarry
 
 /-!
 # The place complex: a number is a class of digit chains, carrying is solving for the boundary, and a width is a need
@@ -26,6 +27,11 @@ What is proved.
    those carries (`carry_le_one`, `carry_eq_one_iff`, `kummer_sum_of_carries`); the valuation of `C(m + n, m)` is the
    total of the sum's carry chain (`kummer_is_total_carry`); and the valuation of `N!` is the total of the count's carry
    chain (`legendre_is_total_carry`), equal to the summed valuations (`sum_valuation_eq_factorial`).
+   Read at every prime radix at once (the record of December 2, §13; atlas `radix.one-sum-every-prime-radix`): the
+   carry is the phase law's (`kummer_phase_carry`, `Holonics.Geometry.PhaseCarry.carry` at the modulus `p ^ i`),
+   `C(a + b, a)` is the product over the primes of each radix raised to its count of the sum's carries
+   (`choose_eq_prod_carries`), a radix's carries weigh at most the sum (`pow_carries_le`), and so the one integer is at
+   most `a + b` raised to the count of the primes (`choose_le_pow_primes`, Chebyshev's count in Erdős's form).
 4. **The increment's digit-sum identity** at every radix `b ≥ 2`, with `v_b` the multiplicity of `b`:
    `s_b(n + 1) − s_b(n) = 1 − (b − 1)·v_b(n + 1)` (`digit_sum_succ`), and summed,
    `(b − 1)·Σ_(k ≤ N) v_b(k) = N − s_b(N)` (`sum_valuation_eq`). At a composite radix the sum is not the valuation of
@@ -393,6 +399,52 @@ theorem kummer_is_total_carry (p : ℕ) [hp : Fact p.Prime] (m n : ℕ) (t : ℤ
   apply mul_left_cancel₀ hne
   simp only [Nat.cast_add] at h1
   linear_combination h1 - h2 - h3 + hdef
+
+/-- [proved-standard] **Kummer in the phase law's carry**: the carry into place `i` of a sum at a prime radix is
+`Holonics.Geometry.PhaseCarry.carry` at the modulus `p ^ i`, the turn the two phases complete on the circle of `p ^ i`
+steps, so the valuation of `C(a + b, a)` is the count of the turns one sum completes on the circles of its radix's
+tower. -/
+theorem kummer_phase_carry (p : ℕ) [hp : Fact p.Prime] {a b k : ℕ} (hk : Nat.log p (a + b) < k) :
+    padicValNat p ((a + b).choose a) = ∑ i ∈ Finset.Ico 1 k, Holonics.Geometry.PhaseCarry.carry (p ^ i) a b := by
+  have h := kummer_sum_of_carries p (n := b) (k := a) (b := k) (by rwa [Nat.add_comm])
+  rw [Nat.add_comm b a] at h
+  simpa only [Holonics.Geometry.PhaseCarry.carry] using h
+
+/-- [proved-standard] **One sum, read at every prime radix, is one integer's size**: `C(a + b, a)` is the product,
+over the primes `p ≤ a + b`, of `p` raised to the count of the carries of `a + b` at radix `p`. No radix is
+privileged: each prime radix reads the same sum, and the readings multiply to the one number. -/
+theorem choose_eq_prod_carries (a b : ℕ) :
+    ∏ p ∈ (Finset.range (a + b + 1)).filter Nat.Prime,
+        p ^ (∑ i ∈ Finset.Ico 1 (a + b + 1), Holonics.Geometry.PhaseCarry.carry (p ^ i) a b)
+      = (a + b).choose a := by
+  rw [← Nat.prod_pow_factorization_choose (a + b) a (Nat.le_add_right a b), Finset.prod_filter]
+  refine Finset.prod_congr rfl fun p _ => ?_
+  split_ifs with hp
+  · haveI : Fact p.Prime := ⟨hp⟩
+    rw [← kummer_phase_carry p (Nat.lt_succ_of_le (Nat.log_le_self p (a + b))), Nat.factorization_def _ hp]
+  · rw [Nat.factorization_eq_zero_of_not_prime _ hp, pow_zero]
+
+/-- [proved-standard] **A radix's carries are bounded by the sum's own length there**: at a prime radix `p`, the
+power of `p` that the carries of `a + b` count is at most `a + b`. A carry is a bounded winding at every grade. -/
+theorem pow_carries_le (p : ℕ) [hp : Fact p.Prime] {a b : ℕ} (hab : 0 < a + b) :
+    p ^ (∑ i ∈ Finset.Ico 1 (a + b + 1), Holonics.Geometry.PhaseCarry.carry (p ^ i) a b) ≤ a + b := by
+  rw [← kummer_phase_carry p (Nat.lt_succ_of_le (Nat.log_le_self p (a + b))), ← Nat.factorization_def _ hp.out]
+  exact Nat.pow_factorization_choose_le hab
+
+/-- [proved-standard] **Divisibility compared with size** (Chebyshev's count in Erdős's form): since each prime
+radix's carries weigh at most the sum, the one integer `C(a + b, a)` is at most `a + b` raised to the count of the
+primes up to `a + b`. The size of one sum's binomial is a lower bound on how many prime radices there are to read
+it in. -/
+theorem choose_le_pow_primes {a b : ℕ} (hab : 0 < a + b) :
+    (a + b).choose a ≤ (a + b) ^ ((Finset.range (a + b + 1)).filter Nat.Prime).card := by
+  rw [← choose_eq_prod_carries a b]
+  calc ∏ p ∈ (Finset.range (a + b + 1)).filter Nat.Prime,
+          p ^ (∑ i ∈ Finset.Ico 1 (a + b + 1), Holonics.Geometry.PhaseCarry.carry (p ^ i) a b)
+      ≤ ∏ _p ∈ (Finset.range (a + b + 1)).filter Nat.Prime, (a + b) := by
+        refine Finset.prod_le_prod (fun _ _ => Nat.zero_le _) fun p hp => ?_
+        haveI : Fact p.Prime := ⟨(Finset.mem_filter.mp hp).2⟩
+        exact pow_carries_le p hab
+    _ = (a + b) ^ ((Finset.range (a + b + 1)).filter Nat.Prime).card := Finset.prod_const _
 
 /-- [proved-standard] **Lucas on the digits** (Mathlib's `Choose.choose_modEq_prod_range_choose_nat`): at a prime radix
 `C(n, k) ≡ ∏_i C(n_i, k_i) (mod p)`, the digits read from `Nat.digits`. -/
