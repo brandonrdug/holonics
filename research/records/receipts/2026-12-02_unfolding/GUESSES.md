@@ -680,3 +680,39 @@ paying: her face has taken up a ring's law across records (an identity that writ
 read by who paid says so. (c) with the run after the value cheap: her codes weigh an agreement by its surprise and find the run
 where a count of agreeing places does not, and the ruler is redone on her codes before any kind is ordered. (d) with the
 two-value rows low under a switch read at each place: the bare ask's term was not the switch alone.
+
+## N1: the reader as one walk with a carried posterior (fixed 2026-12-03T02:20Z from `date -u`, before the ruler exists and before any read of it on her rows; host only, nothing trained)
+
+The law under test (the record of December 3, the reader as an alignment). The reader's kinds as built (held lags, mirrors,
+centres, the close, the run from the head edge, the units' edges, the run begun at an edge, the key, the slip), the switch
+with its running sum and the switch read at each place are one object read piecewise: the forward posterior of a walk over
+the written passage. A walker reads a source place; between two written places it steps, skips to the next ground (one, two
+or three grounds ahead), holds its place while she writes something else and takes it up again, or leaves; a walker enters at
+an address made of landmarks (which unit behind, which figure counted from the unit's first or last, which edge of the
+figure) or at any place. The moves' rates are read from her read at the place; the evidence is Bayes's, a walker that read
+the written symbol against her own face's share of it; the joined face is the posterior's own predictive, her face times
+the mass on no walker plus each walker's symbol at its mass (the atlas's `receiver.population-survivors`,
+`receiver.population-death-exchange`, `receiver.deletion-trace-likelihood`, `code.coupling-posterior-covector` and
+`hnn.retained-fibre-section-training` composed). The ruler (`n1_walk.py`) fits the rates on the alternate half of the
+worked world's 468 training rows at the state F1's arm starts from (`k_train`, `k_wide`) and reads the 48 held chains.
+
+On record first, the kinds as built with the slip fitted, the same state and panel (`f1_fit_wide.out`): 3.82 nats a step;
+by field, bits a place: a state's strand, later places 0.855 (280 places); a product record's first operand 0.977 (216);
+the space after a state's strand 1.316 (40) and 0.555 (120); the answer's leading digits 1.279 (84); the carry 0.929 (168).
+
+- (a) The walk codes the held chains at 2.6 nats a step or less.
+- (b) By field, bits a place: a state's strand, later places 0.25 or less; a product record's first operand 0.35 or less; the
+  space after a state's strand 0.5 or less over its 160 places; the answer's leading digits 0.7 or less; the carry within
+  0.15 of 0.929 (no place of the passage holds it).
+- (c) At the form places her face already writes (every form field as built under 0.01 bits a place) the walk's joined face
+  costs within 0.01 bits a place of her face alone: a mixture cannot charge her for a walker that is astray beyond that
+  walker's mass.
+- (d) With every slope at zero (each move's rate one number, her read unread) the walk codes the chains at 3.4 nats a step or
+  less: the carried posterior does the work and her read refines it.
+
+What a miss would name. (a) over with the fit half's own code low: the slopes read which symbols she trained on, and the
+founding is the rates alone. The strand's later places high: a walker that held its place while she wrote a digit of her own
+is not taken up again, and the term is the rate of return. The first operand high with little mass entering at its address:
+the count of figures from the line's end is not the address, and the read names which landmark is. (c) over: mass sits on
+walkers where none applies, and the leaving rate is the term. (d) over with (a) met: the moves are told apart only by her
+read, and its part is then read by set of symbols before any founding.
