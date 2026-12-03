@@ -452,6 +452,25 @@ stop line was sent with the founding: the arm stops if fewer than 24 of the 32 l
 0.76 to 0.82 (0.31 to 0.38 as built) and it stands at 0.8 or more at 0.60 to 0.68 of them (0.25 to 0.31 as built; 0.81 to
 0.87 with the act's sum, law c), so the founding alone does not meet (b)'s 0.80.
 
+**V1p stopped at its stop line; scored 2026-12-03T04:28Z from `date -u`** (the lead's report of 04:29 UTC on its arm `facets/v1p`; the
+figures are the lead's, read from its panels and `places_{C,A}_0.tsv`, and are not re-read here). At the founding the arm
+writes 6 of the 32 lowercase reversals whole against the control's 30, and after its first step 7 against 26; the stop
+line was 24. (a) to (d) were fixed at 300 sections and are not scored: the arm did not run them. Her writes: for
+`reverse v h g q = ` the control writes `q g h v` and the arm `q g h r`; for `reverse m g b v c = ` the control writes
+`c v b g m` and the arm leaves the move after its first item and writes code. What the founding gave where it was fitted,
+before any training: bare asks written as the table's 196 of the trained radices' 245 differing asks against the control's
+139 (as base ten's 7 against 37), radix seven's 67 of 100 against 41; the held rules chains 0.120 bits a place against
+0.165, a carried run's first place 0.259 against 0.361.
+
+What the stop names. Two faults of the founding, both mine. The row: 224 free slopes over her read at the place, fitted
+on rows that hold no lowercase move, shut the switch at the lowercase items, as this file had already read at the founding
+("her read at the place carries which symbols she trained on"). The read: the founding's lowercase reversals stood at
+3.12 bits a row against 0.29, which is about four whole writes of 32 expected (the sum over rows of `2^(−bits)`), and the
+arm was founded whole on a count by the top with the reference given (28 of 32). From here a founding is read by its
+expected whole writes on every held slice and by her free writes before a section trains, and a row over her read is
+founded through rows the card already trained (N1t). V1p is not rerun: in the walk the reader's mass is carried along a
+run by Bayes's rule and is not read again from her state at each place.
+
 ## S1: the switch that joins her face and the reader is a segment's, keyed where the segment begins
 
 Fixed 2026-12-02T23:12Z, before any row of `read-switch-parts` on the worked chains exists. What is on record first (`e1_fields.py`
