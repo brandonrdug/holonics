@@ -6,9 +6,6 @@
 
 # Imported evidence preserves source whitespace exactly.
 research/records/** -whitespace
-evidence/observations/** -whitespace
-archive/reference/** -whitespace
-formal/** -whitespace
 research/papers/source/** -whitespace
 
 # The host's language statistics count the code tree. Research is data and the canon is history

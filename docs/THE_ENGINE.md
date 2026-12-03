@@ -96,6 +96,185 @@ every kernel of that stem.
 | mean | the mean of the states after each section since the last save, the state a line's level is read from (`MEAN.k`) | [`deposit.rs`](../crates/engine/src/deposit.rs) (`MaterialMean`) | host | sum over a lap |
 | release | the writer: every answer place opened beside the known prompt, resolved by octaves of distance from it, each drawn from its face on the read of the region as it stands | [`release.rs`](../crates/engine/src/release.rs) | the forward's kernels, one read a place | chain over the reads |
 
+**The parts a state may carry beside these.** The table is the forward through the parts that the declaration's
+words up to `hnn-field-v14r` name ([§4](#4-the-declaration)). A state may carry the parts below, each written in the
+state's text ([§5](#5-the-learners-state)) and founded by a command of [§7](#7-the-commands); a section runs each part
+its state carries, at the phase named. Each paragraph is stated from its owner's code and first lines, which carry the
+derivation and the readings the part was founded on, and the record named is the one those lines cite. The names
+`fovea`, `facet`, `asker` and `units` are the code's, and `p_her` is the field's own face at a place, as the code
+writes it. A card kernel is named with the card module that launches it, as in the table.
+
+- **The rings' fades** (the rings and the moment). Under the declaration's fade word ([§4](#4-the-declaration),
+  `hnn-field-v14s`) each turned ring's fade is a state of its own: turned slot `s`'s skin is
+  `e^(−2π γ_s |σ_i − σ_j|/n_s)` with `γ_s = 2^(ℓ_s)` e-folds a radian of its own turn, `ℓ_s` read through the
+  temperatures' chart (`Loci::fade`); without the word the skin's constant holds every ring at `e^(−2π)` of itself over
+  its own turn. The word's second bit gives each paced head a fade rate a class: the skin's clock steps by
+  `|κ_h(t) + ρ_h[u_t]|` where the turn's steps by `κ_h(t)` (`Loci::fade_rate`). Its third forms every turned slot's
+  moment again at a second fade `γ′_s` and reads it into the opening through a chart of its own, `C′`
+  (`Loci::twin_fade`, `Loci::twin_face`). Host: [`declaration.rs`](../crates/engine/src/declaration.rs)
+  (`Declaration::fade`, `fade_rate`, `twin`), with the moment's modules. Card: `moment.rs` runs the moment's and the
+  cavity's kernels again on the second fades' words (`SecondFade`); `adjoint.rs`: `field_pace_fade_back` (the fade
+  rates' covector, summed by class). Record:
+  [the rings' fades](../research/records/2026-11-24_HER_RINGS_HOLD_THEIR_FADES_AS_HER_OWN_STATE_THE_RING_OF_SIXTEEN_CARRIES_THE_COUNT_OF_A_SIX_LETTER_WORD_AND_HALF_ITS_FADE_BUYS_HALF_THE_OPENING_FOR_A_FIFTH_OF_THE_PRICE.md)
+  §1, §11, §12.
+- **The symbol's word** (the encodings' rows; the deposit). A symbol `u`'s row in each encoding table (`enc`, `before`,
+  `after`) is a series grouped by the rings its terms read, `E(u) = Σ_j F_j[r_j(u)] + … + F(u)`. The tables' entries hold
+  the series' sum, so every forward on the host and the card reads them as it did. The first-order terms are rows on a
+  few pairwise coprime rings of periods `m_j`, `m_j` rows of the table's width a ring, each shared by every symbol at
+  its residue (periods 5, 7, 8 and 9 as `found-word` lays them, 29 rows a table); they are material read by no forward.
+  A section's covector reaches them by the fold `γ_j[r] = Σ_(u: r_j(u) = r) γ(u)`, they take their own deposit on their
+  own moments, and their step is added to the step of every symbol at their residue (`unfold`); under the word `pure` a
+  table's row takes no step of its own. A symbol's residue on ring `j`, its key, is `u mod m_j` on its class's own
+  index, or a key handed at founding. This build holds the key fixed; its location by deposition is stated as owed in
+  the module's first lines. Under `five` the word ties the two moment tables too, under `six` the unit bank's readout.
+  Host: [`field/symbol_word.rs`](../crates/engine/src/field/symbol_word.rs), with the fold and the unfold in
+  [`learner.rs`](../crates/engine/src/learner.rs)'s section step; the card launches nothing for it. Atlas
+  `code.symbol-word-located-rings`; Lean `Compression/SymbolWord`. Records:
+  [a move is fixed on the span of the rows it moved](../research/records/2026-11-30_A_MOVE_IS_FIXED_ON_THE_SPAN_OF_THE_ROWS_IT_MOVED_A_KIND_IS_CALLED_BY_THE_SYMBOLS_ITS_RECORDS_ARE_MADE_OF_AND_A_DRAWN_COUNT_OF_RECORDS_CARRIES_A_RECORDS_ADDRESS_TO_EVERY_DEPTH.md)
+  §5, §6;
+  [a move reaches a symbol by the identity it shares](../research/records/2026-11-30_A_MOVE_REACHES_A_SYMBOL_BY_THE_IDENTITY_IT_SHARES_WITH_THE_SYMBOLS_THE_MOVE_WAS_SHOWN_ON_A_WORD_ADDED_BESIDE_PRIVATE_ROWS_CARRIES_NOTHING_AND_THE_KEY_THAT_CARRIES_CUTS_ACROSS_THE_CLASSES.md)
+  §3 to §7.
+- **The circle bank and its chart** (the strand; the face). A bank is carry circles at prime periods
+  (`carry::bank_periods(lo, hi)`: from the first prime at or past `lo` up to `hi`, each period the first prime at or
+  past the one before times `1 + 1/(2π)`), two circles a period, one scanned from each side. Each is founded as a free
+  turn that closes in its period and holds two of its turns (`carry::bank_chart`): its turn row and its leak row at
+  zero, its biases at the period's chart, its drives drawn and its columns of `W` at zero, so every face is the field's
+  before the bank. The bank's circles are the field's last carry circles and run in the strand's scan. They reach the
+  face through the symbols' chart: at a strand's open place the logits take
+  `z(a) += rel(Σ_j χ_j(a) s_j, 16)`, `s_j = Σ_(k<B) rel(w_kjr Re Qm_k + w_kji Im Qm_k, 16)`, with `Qm_k` circle `k`'s
+  charge as it stands before the place at the last tick, `χ` (`[A][J]`) one column a circle's part shared by every
+  symbol, and `w` (`[B][2][J]`) the chart's columns, founded at zero. A column of `χ` with its column of `w` is a facet:
+  its symbols' side and its circles' side. A facet also drives the circles it reads (`ChartRows::drive`, the transpose
+  of its read, joined to each circle's drive before the coupling), and the chart's covector returns through the
+  circles' scan as well as into its columns (`ChartRows::charges_returned`, since December 1). Where the chart reads
+  the balance, each circle's charge is read beside its own charge one period back,
+  `ΔQm_k(t) = Qm_k(t) − Qm_k(t − P_k)`, through columns of its own. The columns are founded by one tension read
+  (`found-chart`) and facets from the field's own tension, the pool founding (`found-facets`; atlas
+  `contact.pool-founding`, `contact.tension-founds-face`). Host: [`carry.rs`](../crates/engine/src/carry.rs),
+  [`founding.rs`](../crates/engine/src/founding.rs) (`Constitution::with_circle_bank`),
+  [`field/chart.rs`](../crates/engine/src/field/chart.rs). Card: `resident.rs`: `field_chart_s`, `field_chart_logits`;
+  `contact.rs`: `field_facet_drive`; `adjoint.rs`: `field_chart_g`, `field_chart_back`, `field_chart_bal_back`,
+  `field_chart_chi_back`, `field_chart_dq`, `field_chart_dq_back`, `field_facet_drive_back`. These share a stem with
+  the site's chart (`field_chart`, the table's chart phase) and are this part's. Records:
+  [the bank](../research/records/2026-11-30_A_PERIOD_IS_CARRIED_BY_A_CIRCLE_THAT_RINGS_THROUGH_ITS_OWN_TURN_HERS_FORGET_IN_TWO_SAMPLES_A_BANK_AT_PRIMES_SPREAD_BY_ITS_BAND_CARRIES_A_VOICE_AND_THE_WOVEN_PRODUCT_CANCELS_A_VOTES_SCATTER.md)
+  §3;
+  [the symbols' chart](../research/records/2026-11-30_A_STRING_IS_READ_THROUGH_ITS_SYMBOLS_CHART_STRINGS_JOIN_WHERE_IDENTICAL_ONES_COUNT_ONCE_A_SHARED_CLOCK_BOUNDS_THE_DRIFT_A_CHAIN_WALKS_AND_A_CHANGE_OF_TEMPO_SHIFTS_THE_BANK.md)
+  §2, §4 (#1314);
+  [the facets' two sides](../research/records/2026-12-01_A_PART_IS_EXPRESSED_WHILE_ITS_TENSION_PAYS_ITS_UPKEEP_AT_ONE_PRICE_A_CENTER_IS_A_LIMB_WHOSE_PORTS_ARE_HER_OTHER_PARTS_AND_IT_JOINS_TWO_LIMBS_AT_THE_CLOCK_THEY_SHARE_THROUGH_A_STORE_THAT_COVERS_THEIR_LAG.md)
+  §2, §3;
+  [the facets' founding](../research/records/2026-12-01_HER_FACETS_ARE_FOUNDED_FROM_HER_OWN_MUTUAL_LOSS_A_HANDED_CLOCK_RUNS_PAST_ITS_STOP_AND_A_FACET_THAT_DRIVES_THE_CIRCLES_IT_READS_RETURNS_THROUGH_THEM.md)
+  §2 to §6.
+- **The level's units** (the level). The level's line names each part the level carries
+  ([§5](#5-the-learners-state)); [`field/scale.rs`](../crates/engine/src/field/scale.rs) holds the level and states
+  each word at its field of `Scale`.
+  - *The unit as a strand face* (`strand`). The restriction sums each known site's symbol word on the fine field's
+    rings' phases counted from the epoch's site (`strand_face_terms`), in place of the six harmonics of the news phase.
+    The level's receipt at its own grain (`receipt`, with `inside`), its own face lane on the fine field (`lane`) and
+    the row out (`rowless`, under which the level adds nothing into the fine states) are words of the same line.
+  - *The store* (the `units` and `rise` lines; [`field/units.rs`](../crates/engine/src/field/units.rs)). A unit is a
+    closed run of the places' symbols, founded whole as a part of the level. The cut is the peaks of the mean news
+    after the runs of one and two symbols ending at each place, held by the rise store on the residues of two coprime
+    primes, so a recurring span is cut alike at every meeting. A unit's marks stand by length at its word's residue on
+    each ring: a count, the words' sum, their squares' sum, the evidence and the saving. A closed epoch of 2 to `L`
+    symbols is founded at a crossing where `(n̂ − 1)(c − log₂(U + 2)) > log₂|P| + 1`, its saving over the pool's choice.
+    Nothing here is stepped by a deposit. Card: `resident.rs`: `field_level_rise_expect` (the face's expectation of the
+    store's mean news at every place, read to the host, which names the ends).
+  - *The slow store* (`bank P,…`; `Scale::bank`). Rings beside the level's state at the named periods, each charged
+    once by every closed epoch's restricted state before the level's ticks and each with its fade held as state; the
+    prolongation reads them through `B_bank`, founded at zero. Card: `level.rs`: `field_level_bank_scan`,
+    `field_level_bank_sum`, `field_level_bank_back`.
+  - *The face over the next unit* (`face P₀ P₁`; [`field/unit_face.rs`](../crates/engine/src/field/unit_face.rs)).
+    After a closed epoch the level's read after its ticks reads a lane on each of the store's two rings,
+    `L_i(r) = release(Σ_c W_i(r, c) x̂¹_c, 24) + b_i(r)`; the held units' joint is
+    `z(u) = L₀(w_u mod p₀) + L₁(w_u mod p₁)`, with an escape of its own. Its covector enters the face's own blocks, and
+    under `through` the level's ticks and its restriction's material as a stream that stops there. Under `bankface` the
+    slow store's read enters the face through `B_face`.
+  - *The join* (`join`; [`field/unit_join.rs`](../crates/engine/src/field/unit_join.rs)). At a known place a held unit
+    continues, the field's face is joined to the level's news over it by a product,
+    `p(x) = p_her(x) · r(x)^λ / Z_λ`, `λ = g + a ρ`, with `g` and `a` at zero at founding, where the join is her face
+    as it stands.
+  - *The count* (`count`; [`field/unit_count.rs`](../crates/engine/src/field/unit_count.rs)). Each held unit's bias is
+    `log₂ (n_u + Σ_o κ_o c_(u,o))`: its slot is charged by each epoch's held successor and fades on ten octaves of the
+    level's clock (2 to 1,024 epochs), `κ_o = 2^(η_o)` (atlas `hnn.leaky-count`).
+  - *The unit bank* (`unitbank A`; [`field/unit_bank.rs`](../crates/engine/src/field/unit_bank.rs)). Four circles
+    (`BANK_CIRCLES`) tick once at each closed epoch of the known stream:
+    `Q_c(e) = g_c(e) Q_c(e − 1) + (1 − g_c(e)) w(u_e)`, the drive `w(u_e) = D₀[r₀(e)] + D₁[r₁(e)]` the epoch's rows at
+    its word's residues whether the store holds it as a unit or not, the gate `g_c` set by the closing unit's content
+    and the charges the bank holds. At each known place the face is joined by `p(x) = p_her(x) 2^z(t, x) / Z`,
+    `z(t, x) = release(Σ_c φ_c(t) · R_c[x] · Q̂_c(e − 1), 54)`, each circle at the weight `φ_c(t)` the place's own
+    density sets (the asker); the readout `R` is founded at zero.
+
+  The face, the join, the count and the unit bank run on the host beside the card: `level.rs`'s `unit_face_host`,
+  `unit_join_host` and `unit_bank_host` run the engine's own `face_read`, `strand_join`, `strand_bank` and
+  `strand_count_terms` on the level's read the card formed. Records:
+  [a unit is founded by its saving](../research/records/2026-11-27_A_UNIT_IS_FOUNDED_BY_ITS_SAVING_OVER_ITS_POOLS_CHOICE_HELD_BY_A_LEAKY_COUNT_AND_MOVED_AT_ITS_OWN_MEANS_RATE.md)
+  §10, §11;
+  [units founded on the level](../research/records/2026-11-28_UNITS_FOUNDED_ON_THE_LEVEL_CUT_A_RECURRING_WORD_LESS_ALIKE_THAN_HER_NEWS_AND_THE_RISE_OF_HER_MEAN_NEWS_AFTER_A_RUN_CUTS_IT_ALIKE_IN_97_OF_100_MEETINGS.md)
+  §5 to §8, §11, §14, §17, §19 to §21, §23, §24;
+  [the bank's gate](../research/records/2026-11-29_A_DIVISION_IS_A_CUT_THE_MODULO_IS_CANONICAL_THE_REMAINDER_IS_A_SECTION_ITS_SIGN_IS_THE_DIRECTION_OF_ITS_NEXT_CARRY_AND_A_BLOCK_DIVIDED_BY_ITS_PORTS_LEAVES_THE_COVARIANCE_OF_THE_LAWS_THAT_SHARE_IT.md)
+  §10;
+  [the asker's weight](../research/records/2026-11-30_THE_BANKS_READING_IS_ONE_VECTOR_AN_EPOCH_SO_IT_GAINS_AT_THE_VERBS_PLACES_AND_PAYS_AT_THE_SUBJECTS_WORD_EDGES_ONE_STRENGTH_KEEPS_THE_ASKING_PLACES_SHARE_AND_A_PLACE_SETS_ITS_OWN_WEIGHT_FROM_ITS_DENSITY.md)
+  §4;
+  [the gate reads the charges](../research/records/2026-11-30_A_GATE_OF_THE_UNITS_CONTENT_TAKES_A_WORD_ALIKE_WHEREVER_IT_STANDS_SO_THE_LAST_TAKEN_NOUN_WINS_THE_BANKS_GAIN_IS_HER_MISS_TIMES_ITS_SHIFT_AND_WHAT_TELLS_A_HEAD_FROM_A_LATER_NOUN_STANDS_IN_THE_CHARGES_THE_GATE_NOW_READS.md)
+  §5.
+- **The heard rows** (the face). At an open place `t`, one head's row at one tick (`heard TICK HEAD`) carries the
+  encodings of the symbols it hears into the lift the tied face reads, under a gate read from the place's own state:
+  `v_t = rel(Σ_j p_j E[u_j], SHARE_BITS)`, `g_t = rel(Σ_i a_i r̂_t[i], 24) + b`, `y_t += rel(g_t v_t, 16)`. With `a` and
+  `b` at zero every face reads as before. Under `shares` (`HeardJoin::Shares`) the same row, read by symbol
+  (`π_t[u] = Σ_(j: u_j = u) p_j`), joins the face as a second face under one budget of mass: the block's gate is the
+  budget's logit `ℓ_t`, the heard face's share is `g_t = 2^(ℓ_t)/(1 + 2^(ℓ_t))` held a grain under one, and the joined
+  share of the written symbol is `(1 − g σ) p(x) + g s[x]`. A block at zero is then the equal budget, each face holding
+  one half at an open place whose row holds a symbol. Under `weave` the strings at further ticks and heads are woven
+  with the block's own, the second face reading the product of their pointings (`woven_joint`). Under `fovea`
+  (`HeardJoin::Fovea`) the second face is the fovea's shares, below. Host:
+  [`field/heard.rs`](../crates/engine/src/field/heard.rs) (the block), [`face.rs`](../crates/engine/src/face.rs)
+  (`heard_gate`, `heard_mix`, `heard_joined`), [`adjoint.rs`](../crates/engine/src/adjoint.rs). Card: `resident.rs`:
+  `field_heard_bins`, `field_heard_gate`, `field_heard_lift`, `field_heard_join`, `field_heard_meets`,
+  `field_heard_woven`; `adjoint.rs`: `field_heard_back_*`, `field_heard_second`, `field_heard_second_dr`,
+  `field_heard_woven_back`, `field_heard_woven_grips`. Record:
+  [a move reaches a symbol by the identity it shares](../research/records/2026-11-30_A_MOVE_REACHES_A_SYMBOL_BY_THE_IDENTITY_IT_SHARES_WITH_THE_SYMBOLS_THE_MOVE_WAS_SHOWN_ON_A_WORD_ADDED_BESIDE_PRIVATE_ROWS_CARRIES_NOTHING_AND_THE_KEY_THAT_CARRIES_CUTS_ACROSS_THE_CLASSES.md)
+  §13, §14 (the rows in the lift), §18, §19 (the second face and its budget).
+- **The fovea** (the face). A second read, laid at the place of most coincidence evidence. At an open place `i` each
+  hypothesis gathers the code the field's own face gave the places that agree with it: a held lag `d` gathers
+  `E_d = Σ_(k ≤ R_d) code_(i−k)` over the run `u_(i−k) = u_(i−k−d)`, a disagreement ending it, and takes the weight
+  `2^(E_d)` in a partition with the hypothesis of no source (weight one). The read is the shares
+  `f_i(c) = Σ_(d: u_(i−d) = c) w_d / Σ w` on `2^(−16)`.
+  - *Its kinds* (`fovea::Kind`), in the order the code lays them: the held lags; the mirrors (the lags that grow by
+    two, the word `mirror`); the centres of the prior relative to the act (`prior H`, one log-weight a centre, at
+    zero at founding); the close (`edged`); the run from the head edge (`headedge`); under `units` the first and last
+    places of the last four units (`UNIT_DEPTH`) and the run begun at an edge; the key (`keyed`); the slip (`slip`,
+    with the boundary chart's ground).
+  - *Its weighing* (`weighed`). Each kind adds to its evidence a log-weight read from the field's own read at the
+    place, `ℓ_k = rel(⟨a_k, r̂⟩, 24) + b_k`, founded at zero; under `asked` the kinds' slopes read the question too
+    (`question`, `head`, `headface` and `headswitch` say which read of it), and under `own` the kinds take the fovea's
+    own comparison.
+  - *Its join into the face*, three forms. Through the read symbol's word: `r = rel(Σ_c f_i(c) E(c), 16)`,
+    `y = rel(K r, 16)` with the map `K` (`[D][D]`) founded at zero, and the logits take `z(a) += rel(⟨E(a), y⟩, 16)`.
+    As a second face under the heard block's budget (`heard TICK HEAD fovea`): the gate reads the place's read and
+    the fovea's top evidence through a weight `κ`. And under that budget, in place of its gate, either the meet
+    (`meet`: the two receivers' log-pool, each weighed by the inverse of its own entropy at the place) or the switch.
+  - *Its switch* (`switched`). The face `p` and the fovea's own face join as evidence added, `m ∝ p f′`,
+    `f′ = (1 − ρ) u + ρ f` with `u` the uniform face, and whether the fovea applies is read from the question:
+    `ρ = σ₂(rel(⟨a′, q̄⟩, 24) + b)`, `q̄` the question's mean read of the act the place stands in. Under `running` the
+    switch's log-odds is charged along the act by each written place's evidence for the fovea; under `placed` it also
+    takes slopes over the field's own read at each place; under `gained` the key `(a′, b)` carries its own gain, a covariance stepped an act at a time
+    (`FoveaRows::gain`, `gain_step`).
+
+  Host: [`field/fovea.rs`](../crates/engine/src/field/fovea.rs), with the joins in
+  [`face.rs`](../crates/engine/src/face.rs). Card: `resident.rs`: `field_fovea_codes`, `field_fovea_weights`,
+  `field_fovea_shares`, `field_fovea_logits`, `field_fovea_bins`, `field_fovea_gate_top`, `field_fovea_kind_terms`,
+  `field_fovea_question`, `field_meet_join`, `field_switch_rho`, `field_switch_evidence`, `field_switch_join`;
+  `adjoint.rs`: `field_fovea_dyr`, `field_fovea_kback`, `field_fovea_prior_back`, `field_fovea_gate_top_back`,
+  `field_fovea_kinds_back`, `field_fovea_kinds_sum`, `field_fovea_kinds_dr`, `field_meet_scale`,
+  `field_meet_kinds_back`, `field_switch_kinds_back`, `field_switch_row_questions`, `field_switch_own`,
+  `field_switch_sum`. Records:
+  [attention as two receivers, moved as a fovea](../research/records/2026-12-01_GROWTH_IS_PLAY_A_JOINT_WIGGLE_READS_THE_WEAVE_A_SHAKEN_GRIP_HOLDS_A_BALANCE_AND_ATTENTION_IS_TWO_RECEIVERS_CALIBRATED_BY_HER_OWN_ACT_AND_MOVED_AS_A_FOVEA.md)
+  §4;
+  [the fovea's builds](../research/records/2026-12-01_HER_FACETS_ARE_FOUNDED_FROM_HER_OWN_MUTUAL_LOSS_A_HANDED_CLOCK_RUNS_PAST_ITS_STOP_AND_A_FACET_THAT_DRIVES_THE_CIRCLES_IT_READS_RETURNS_THROUGH_THEM.md)
+  §6.5 to §6.17;
+  [the meet and the switch](../research/records/2026-12-02_A_NEWBORN_STORE_LEARNS_AT_ITS_OWN_UNCERTAINTY_SO_A_SHARED_ROUTE_IS_SELECTED_BY_ITS_GAIN_AND_A_LEAK_PRICES_ROUTES_ONLY_IN_THE_LONG_LIMIT.md)
+  §6.
+
 The card's resident realization ([`resident.rs`](../crates/engine-cuda/src/hnn/resident.rs)) opens a region batch,
 uploads it, holds the pools and implements `Realization`; [`card.rs`](../crates/engine-cuda/src/hnn/card.rs)
 owns the context, the module, the stream and the census; [`profile.rs`](../crates/engine-cuda/src/hnn/profile.rs)
@@ -128,12 +307,15 @@ each head word's line is the line before it with one word more:
 | `hnn-field-v14p` | 20 | the pump's word, `1`; closed `E` is written even at zero |
 | `hnn-field-v14q` | 21 | the lane leak's word, `1`; the pump's is `0` or `1` |
 | `hnn-field-v14r` | 22 | the friction's word: `1`, each head's friction of distance (`ψ`, two a head, `Loci::friction`); `2`, with it read from the receiver's own state (`a_h`, a row of `D` a head, `Loci::friction_gate`); the leak's is `0` or `1` |
+| `hnn-field-v14s` | 23 | the fade's word, a sum: `1`, each turned ring's fade its own state (`Loci::fade`); `2`, each paced head's fade rate a class (`Loci::fade_rate`); `4`, each turned ring's second fade and its chart (`Loci::twin_fade`, `Loci::twin_face`); the friction's is `0`, `1` or `2` |
 
 A field writes the first of these lines that holds everything it declares. `hnn-field-v13` (ten words, no depth) is
 read as a field with no depth ring. `hnn-field-v14k` and `hnn-field-v14t` are refused: their states are receipts.
 
 Each word with the part it sizes (CLAUDE.md, Method: a size belongs to its part). The value is the store line's, in
 the state its laps start from since November 18 (lap 70's): `hnn-field-v14m 244 128 4 8 2 128 4 4 3771 4 0 32 0 1 0 1`.
+The worked example of this section and the counts of the next are that state's, of November 18; a state founded since
+carries further words and lines ([§3](#3-the-pipeline), the parts a state may carry; [§5](#5-the-learners-state)).
 
 | Word | Value | What it sizes |
 |---|---|---|
@@ -188,32 +370,67 @@ counts of the store line's state ([§4](#4-the-declaration)):
    (four a draw), the laps, and the held step's halvings or `-`;
 2. the field's head line ([§4](#4-the-declaration));
 3. the field's material, 242,729 entries;
-4. where the field has a level, `level 6 2`, the level's harmonics and split;
+4. where the field has a level, the level's line: `level H SPLIT` (`level 6 2`, the level's harmonics and split), then,
+   each only where set and in this order, the words `strand`; `receipt`, and `inside` after it; `lane`; `rowless`;
+   `face P₀ P₁` (the two rings the level's face stands on) with, after it, `join`, `through`, `count`, `bankface` and
+   `unitbank A`; and last `bank` with the slow store's periods, comma-joined ([§3](#3-the-pipeline), the level's units);
 5. the level's own head line;
 6. the level's material, 50,640 entries;
-7. the glue between the level and the field, 99,136 entries, and after them, where `open-level` founded it, the block a
-   one-sided stream reads the level through (49,920 more);
-8. the deposit's first moment and
-9. its second, one entry each for the 392,505 above;
-10. the held step, only where the learner's line names one;
-11. `parts`, the contact count the founded parts are told from and each part's octaves, where they are founded;
-12. `rates`, each entry's own rate, where the state carries them;
-13. `leak K`, where the leak is set;
-14. `remainder`, the steps' carried remainders, one an entry on `2^(−16)` of its grain, where they are carried: without
+7. the glue between the level and the field, 99,136 entries, and after them, each where the level carries it and in
+   this order: the block a one-sided stream reads the level through (49,920 more, where `open-level` founded it), the
+   slow store's (`B_bank`, then a fade a ring), the face's blocks, the join's two slopes, the count's ten, `B_face`
+   and the unit bank's;
+8. where the level holds founded units, `units J L` and its lines ([`Units::to_text`](../crates/engine/src/field/units.rs)):
+   the counts by length; for each length from two and each of the two rings, a line each of the cells' counts, word
+   sums, square sums, evidence and saving; then `rise P₁ P₂` and, a depth at a time, the rise store's sums on each ring
+   and its meetings on each ring;
+9. where the field holds the symbol's word, `word PERIODS` (with `five` or `six`, and `pure`, where set), the rows' line,
+   and a line `key …` where a key was handed at founding;
+10. where it holds heard rows, `heard TICK HEAD` (with `shares` or `fovea`, and `weave T:H …`, where set) and the gate's
+    line;
+11. where it holds the circle bank's chart, `chart CIRCLES WIDTH`, the symbols' chart's line and the columns' line,
+    and, where the chart reads the balance, `balance PERIODS` and the balance's columns' line;
+12. where it holds a fovea, `fovea A D` with its words, each only where set and in this order: `mirror`; `prior H`;
+    `weighed` and after it `asked`, `question`, `head`, `headface`, `headswitch`, `own`, `own-centres`, `edged`,
+    `headedge`, `units`, `keyed`, `slip`, `opening C`, `ground G`; `meet`; `switched` and after it `placed`, `running`,
+    `gained`. Then the map's line and, each where the fovea carries it, the prior's, the weighing's, the switch's and
+    the gain's;
+13. the deposit's first moment and
+14. its second, one entry each for every entry the deposit steps (`Constitution::material_len`: the 392,505 above on
+    the store line's state);
+15. the held step, only where the learner's line names one;
+16. `parts`, the contact count the founded parts are told from and each part's octaves, where they are founded;
+17. `rates`, each entry's own rate, where the state carries them;
+18. `leak K`, where the leak is set;
+19. `budget`, `budget present` or `budget signed`, where a map's steps share their chain's budget (`BudgetLaw`);
+20. `remainder`, the steps' carried remainders, one an entry on `2^(−16)` of its grain, where they are carried: without
     the line a step that stands under one grain of its entry is dropped (`Learner::remainder` gives the line's counts),
     and a founding sets a carried remainder back to zero;
-15. the pass line ([`StorePass`](../crates/engine/src/learner.rs)), last: `pass ROLE STORE STRETCHES LEAST OCTAVES PAIRS
+21. `carried_first` and `carried_second`, the two moments' carried remainders, where they are carried;
+22. `lattice`, each family's spread, and `lattice_rest`, each entry's rest under its read part, where the forward reads
+    on a lattice; and after them `lattice_window EVERY STATES`, with one sum an entry once a state has joined, where
+    the lattice's spread is read over a window of sections;
+23. the pass line ([`StorePass`](../crates/engine/src/learner.rs)): `pass ROLE STORE STRETCHES LEAST OCTAVES PAIRS
     SITES`, the word `own` where the training states are the field's own, four words a slice (its name, piece, cursor
     and places taken), where set the world's clause (`world SLICE EVERY RECORDS RUN`, and a fifth word where each
     draft is redrawn) and, last, the frontier's share (`frontier E` of every eight stretches, then `before` or `strand`
     where the frontier's stretches are read as known streams or by two streams, then `past` and `second` where those
-    are set).
+    are set);
+24. where the pass has a terrain, `terrain RECORDS MET TENSION_WORLD TENSION_PASSAGE`
+    ([`PassTerrain`](../crates/engine/src/learner.rs)), then, each only where set and in this order: `suffix` or
+    `strand`; `sentences`, and `plain` after it; `worlds T M`; `kinds … over … owed … turn N`; `answers`; `drawn`;
+    `cross`; `shown`; `mixed`; `unmarked`; `lengths`; `unfolded`; `worked`; `rules`; `wide`; `products`; `code`;
+25. `tension`, one a slice, and
+26. `clock`, one a slice, where the pass is held by its slices' tensions;
+27. `walk`, one a slice, where the slices' pieces are walked on their golden strides;
+28. `trail … looks …`, each slice's trail and its looks, where the slices are read by their trails;
+29. `joined` or `joined whole`, where a slice's consecutive stretches are read as one passage.
 
 A section is the unit a deposit consumes, so its two bounds (pairs of sites and sites) are law and are carried in the
-pass line. A state is never an archive of what crossed it (CLAUDE.md, retention is a quotient). Every line from the
-tenth on is written only where the learner carries it, so a state without one reads and writes byte for byte as
-before, and `train-store` refuses a state that does not write back as it was read. A tool that writes a state judges
-every line it does not mean to change ([§7](#7-the-commands)).
+pass line. A state is never an archive of what crossed it (CLAUDE.md, retention is a quotient). The lines of items 4
+to 12 and every line from the fifteenth on are written only where the state carries them, so a state without one reads
+and writes byte for byte as before, and `train-store` refuses a state that does not write back as it was read. A tool
+that writes a state judges every line it does not mean to change ([§7](#7-the-commands)).
 
 ## 6. Where a section's time goes
 
@@ -279,19 +496,34 @@ no fade for the four days the line trained them).
 | `own-states` | `train` | the pass's word `own` set: each stretch's training state is the release's own | `OWN_STATES` |
 | `set-world` | `train` | the pass's world clause set: one stretch in so many of a slice is an act the world answers | `SET_WORLD` |
 | `set-terrain` | `train` | the pass's terrain line set: the world's own records, `RECORDS` of one kind a region, their share of a section's sites held by the terrain's tension against the passage's (`PassTerrain`) | `SET_TERRAIN`; the trainer prints `STORE_TERRAIN` a section |
-| `set-terrain-count` | `host` | a state whose terrain's regions hold `RECORDS` records, or, with the word `drawn`, a count drawn a region under `RECORDS` (a power of two): on the octaves `[1, 2)` to `[RECORDS/2, RECORDS)` by a stretch's own draw at the region's first record, its kind drawn there too (`PassTerrain::drawn`; under eight, one to seven records, three on the mean, four of nine records with two or more line feeds behind them); the terrain's count of records met and its tensions stand. With the word `cross` the cross world's records (`PassTerrain::cross`), with `cross shown` that world with its held pair written (`PassTerrain::shown`), with `wide` the wide products' world (`PassTerrain::wide`), with `products` the wide products in every arithmetic region (`PassTerrain::products`), with `cross … mixed` the cross world whose copies and reversals are half mixed lines of punctuation and the shown sets (`PassTerrain::mixed`), with `mixed unmarked` the same of the shown sets alone (`PassTerrain::unmarked`). Why: a line of two records a region never compares a place with two line feeds behind it, and the panel that posed one read 53 of 96 where the line's own posing read 89 and 91 | `SET_TERRAIN_COUNT` |
+| `set-terrain-count` | `host` | a state whose terrain's regions hold `RECORDS` records, or, with the word `drawn`, a count drawn a region under `RECORDS` (a power of two): on the octaves `[1, 2)` to `[RECORDS/2, RECORDS)` by a stretch's own draw at the region's first record, its kind drawn there too (`PassTerrain::drawn`; under eight, one to seven records, three on the mean, four of nine records with two or more line feeds behind them); the terrain's count of records met and its tensions stand. With the word `cross` the cross world's records (`PassTerrain::cross`), with `cross shown` that world with its held pair written (`PassTerrain::shown`), with `wide` the wide products' world (`PassTerrain::wide`), with `products` the wide products in every arithmetic region (`PassTerrain::products`), with `cross … mixed` the cross world whose copies and reversals are half mixed lines of punctuation and the shown sets (`PassTerrain::mixed`), with `mixed unmarked` the same of the shown sets alone (`PassTerrain::unmarked`), with `cross … lengths` each move's operand at a length drawn from one to forty-eight items with weight `1/L` (`PassTerrain::lengths`), with `cross … unfolded`, `worked` or `rules` a product's answer written as the chain of its states, as its worked chain, or as the rules world's record (`PassTerrain::unfolded`, `worked`, `rules`), and with `code` the code world's eight kinds beside the arithmetic (`PassTerrain::code`). Why: a line of two records a region never compares a place with two line feeds behind it, and the panel that posed one read 53 of 96 where the line's own posing read 89 and 91 | `SET_TERRAIN_COUNT` |
 | `set-terrain-kinds` | `host` | a state whose terrain holds one tension a kind (`PassTerrain::kinds`): each kind founded at its world's tension, its store on no place and no site owed; a world's tension is then the mean of its kinds', the terrain's share stands by the law it had, and inside it each kind is granted sites by its tension's share (`TerrainKinds::grant`) and a region is laid where its kind is owed its sites, the kind owed the most first, what a kind is owed under its next region carried. A kind's tension is a store charged over its own readings (`TerrainKinds::charge`) that holds no more places than the terrain compares in a section, and a section's first grant brings the kind whose turn it is to its region, one kind a section in order, so every kind is read once a round. (The first form, a clock a kind stepped by places over its last reading, ran in the arm T6a and met a kind at its readings' harmonic mean: the sums were read once in 596 sections.) With the word `answers` (`PassTerrain::answers`) a kind's tension is the comparison's own code at the places its world's law fixes (`Receipt::final_places`) and the passage's the comparison's own at its compared places, in place of the opening's code over every compared place. Why: read at the opening's face over operands and answers alike, the terrain's tension stood at 1.32 to 1.45 bits a place for nine days and held 25 to 31% of every section's sites while her answers came to code at 0.005 and 0.04 | `SET_TERRAIN_KINDS`; the trainer's `STORE_TERRAIN` gains `kinds=` (each kind's tension), `over=` (the places it stands on), `owed=` (the sites each is owed) and `turn=` |
+| `set-sentences` | `host` | the pass's terrain meets the sentence world too, the word `sentences` on its terrain line (`PassTerrain::sentences`); with `plain` the world is written as plain sentences, every place compared (`PassTerrain::plain`); with `worlds` the terrain takes one tension a world, the sentence world's opened at the terrain's present tension and its count at zero (`PassTerrain::worlds`); with `off` the terrain stops meeting it. Refused on a pass with no terrain | `SET_SENTENCES` |
 | `set-frontier` | `host` | the pass reads a share of its stretches at the frontier, in eighths, with its reading's words | `SET_FRONTIER` |
+| `set-tension`, `set-walk`, `set-trail`, `set-joined` | `train` | a line after the pass's ([§5](#5-the-learners-state)), each refused where the pass holds it: the pass held by its slices' tensions, a `tension` and a `clock` line with no reading yet, under which the cut takes the slice whose own clock stands furthest behind (`StorePass::slice_tension`, `slice_clock`); each slice's pieces walked on a golden stride from where the slice stands, a `walk` line (`StorePass::slice_walk`); each slice's trail and looks at zero, a `trail` line, under which the cut takes the slice with fewest looks for its quota times its trail's weight (`StorePass::slice_trail`); a slice's consecutive stretches read as one passage, the line `joined`, or with the word `whole` as one region with no cut between them, `joined whole` (`StorePass::joined`, `joined_whole`) | `SET_TENSION`, `SET_WALK`, `SET_TRAIL`, `SET_JOINED` |
 | `set-rate` | `host` | the deposit's rate set and, on request, its steps' remainders carried | `SET_RATE` |
+| `set-budget` | `host` | the learner whose map's steps share their chain's budget, a `budget` line after the leak's (`Learner::budget`): each entry's divisor from its row's and its column's pooled second moments; with `present`, from the first moments' squares pooled, the map's expected gain kept at its own law's; with `signed`, the larger of the entry's own divisor and its chain's (`BudgetLaw`). Refused where the state holds one | `SET_BUDGET` |
 | `set-lattice-window` | `host` | the count of sections a lattice's spread is read over set in the learner's state (`LatticeWindow`), or taken off: with it the trainer re-founds the lattice where the state's own count closes and a save only writes; without it the lattice is re-founded at each save, as every state before November 30 trains (atlas `deposition.window-mean-spread-root`) | `SET_LATTICE_WINDOW`; the trainer prints `STORE_LATTICE` with `window=` where a window closes |
+| `set-lattice` | `host` | from a save's end state and the mean of the states since the save before, the learner whose forward reads each family's read part on a lattice one place under its own spread (`Learner::with_lattice_from`): the spread is the root mean square of the end's whole words less the mean's, by family, and every entry is split into its read part and its rest (the `lattice` and `lattice_rest` lines); every other line kept | `SET_LATTICE_FAMILY` a family, `SET_LATTICE` |
 | `set-leak` | `host` | the store's leak set ([`Learner::leak`](../crates/engine/src/learner.rs)) | `SET_LEAK` |
 | `hold-families` | `host` | a learner whose deposit moves named families alone | `HOLD_FAMILIES` |
 | `found-lane`, `found-loud`, `found-pump`, `found-friction` | `train` | a part founded at zero: one more lane; the loud face; the carry circles pumped (the pump's chart in the `carry` part); each head's friction of distance (its own part, `friction`) | `FOUND_LANE_LINE` and `FOUND_LANE`; `FOUND_LOUD_LINE` and `FOUND_LOUD`; `FOUND_PUMP_LINE` and `FOUND_PUMP`; `FOUND_FRICTION_LINE` and `FOUND_FRICTION` |
+| `found-level-lane` | `train` | the level's own lane (`Learner::level_laned`, `Scale::lane`): one more face lane on the fine field that the level's prolongation alone writes, every other writer's entries into it and the prolongation's rows of the old lanes at zero, the lane's rows drawn from the key bytes at the old block's spread; the level's line gains the word `lane`. A lattice is folded back first (`Learner::unlatticed`) and founded again from the save's mean, laned alike | `FOUND_LEVEL_LANE` |
+| `found-fade`, `found-fade-rate`, `found-twin`, `drop-fades` | `train` | the rings' fades ([§3](#3-the-pipeline)): each turned ring's fade as its own state, founded at `2^(MILLI/1000)` of the skin's on the rings of periods `FROM` to `TO` and at the skin's on the others, so that at `MILLI = 0` every face is the source's (`Learner::with_fade_between`); each paced head's fade rate a class, at zero (`Learner::with_fade_rate`); each turned ring's second fade at `MILLI` thousandths of an octave of its skin, its chart at zero (`Learner::with_twin`); the state with all three taken out, every ring's skin at the skin's constant (`Learner::without_fades`) | `FOUND_FADE`, `FOUND_FADE_RATE`, `FOUND_TWIN`, `DROP_FADES` |
 | `grow-crossings`, `found-crossing` | `train` | crossing triads grown with drawn legs and a zero return; the triads' legs set from a ruler's located file, the return at zero (a founding) or the ruler's (a ruler's state) | `GROW_CROSSINGS`, `FOUND_CROSSING` |
 | `open-level` | `host` | the level opened to one-sided streams: the block a passage read by two streams takes the epoch before each place through, at zero | `OPEN_LEVEL` |
+| `set-receipt`, `set-strand`, `splice-level` | `host` | the level's line with the word `receipt`, the level compared at its own grain (`Scale::receipt`), and with `inside` the receipt's covector kept in the level's own material (`Scale::inside`); the level's line with the word `strand`, the level's unit its epoch's strand face (`Scale::strand`). Each is refused on a state with no level, on a level with no one-sided block, or where the word stands. `splice-level` writes one state's fine field with another's level, its receipt off: a ruler's state, never trained from | `SET_RECEIPT`, `SET_STRAND`, `SPLICE_LEVEL` |
 | `found-units`, `found-face`, `found-join`, `found-through`, `found-rowless`, `found-bank`, `found-level-fade`, `found-count` | `host` | the level's unit store founded from a crossing; its face on the store's rings at the escaped unigram; the join at her face at a zero exponent; the face's covector through the level's own loci; the row out; the slow store (with its read into the face, the word `face`); the level's rings' fades; the face's count of the units met in the passage, its slopes at zero (`crates/engine/src/field/unit_count.rs`). Each founded at zero where a face reads it, so every face reads as before | `FOUND_UNITS`, `FOUND_FACE`, `FOUND_JOIN`, `FOUND_THROUGH`, `FOUND_ROWLESS`, `FOUND_BANK`, `FOUND_LEVEL_FADE`, `FOUND_COUNT` |
+| `found-unit-bank`, `set-bank-gate-rate`, `hold-bank-read` | `host` | the unit bank ([§3](#3-the-pipeline)) joined to her face (`Learner::with_unit_bank`): its blocks laid last in the level's glue, the drive rows drawn, the gates' weights at zero, their biases an octave apart and the readout at zero, so every face reads as before; the bank's gate weights `A` and biases on a rate of their own, `2^(−BITS)`, and with `read` the readout `R` too, every entry then written with its own rate (a `rates` line, `Learner::entry_rates`); the readout `R` set to zero and held at rest (`HELD_RATE`), so the bank's reading is out of her face | `FOUND_UNIT_BANK`, `SET_BANK_GATE_RATE`, `HOLD_BANK_READ` |
+| `drop-bank` | `host` | the state with its level's unit bank taken out (`Learner::without_unit_bank`): the bank's blocks with their moments, rates, remainders, carried grains and families' spreads removed, every other line kept; prints how many of the readout's entries stand off zero (each changes her face by its product). Why: the heard shares' second face is refused where a unit bank's join meets it | `DROP_BANK` |
 | `found-word` | `host` | the symbol's word at first order (`crates/engine/src/field/symbol_word.rs`): rows on coprime rings (`5,7,8,9`) beside the three encoding tables, laid last at zero so every face is kept, the tables' covector folded into them and their step added to every row at their residues; with `project` the rows read onto the word first (every face changed), with `pure` the rows take no step of their own | `FOUND_WORD`, `FOUND_WORD_KEPT` |
+| `found-heard` | `host` | the heard rows ([§3](#3-the-pipeline)) at tick `TICK` and head `HEAD`, the gate's entries laid at zero, at `RATE` bits where the state carries its entries' own rates (`Learner::with_heard`); with `shares` the head's shares by symbol as a second face under one budget (`HeardJoin::Shares`), with `shares weave T:H,…` the strings at those ticks and heads woven with the block's own, its grip at one and theirs at zero (`HeardRows::weave`), with `fovea` the fovea's shares as the second face (`HeardJoin::Fovea`, refused on a field with no fovea). Under the rows in the lift every face reads as before; under a second face a block at zero is the equal budget | `FOUND_HEARD` |
 | `grow-carry` | `host` | more carry circles on a field that has some, founded as its first were (drawn drives and turn rows, the leak at its founding, `W` columns at zero: every face kept, a tower's level kept) | `GROW_CARRY` |
+| `found-circle-bank` | `host` | the circle bank ([§3](#3-the-pipeline)) at the prime periods from `LO` to `HI` (`carry::bank_periods`), two circles a period, each a free turn that closes in its period, its drives drawn from the key bytes and its columns of `W` at zero, so every face reads as before (`Learner::with_circle_bank`); with `held` the bank's form (each circle's turn and leak rows and biases) at the held rate (`HELD_RATE`), and with `readout=BITS` after it the bank's own contacts stepping at `2^(−BITS)`. A lattice is folded back first and founded again from the save's mean, banked alike | `FOUND_CIRCLE_BANK_HELD`, `FOUND_CIRCLE_BANK` |
+| `found-chart`, `found-balance`, `found-facets` | `host` | the circle bank's chart ([§3](#3-the-pipeline)). `found-chart`: the state whose last `CIRCLES` circles are read through the levels' chart (`Learner::with_chart`), each level's class at its place on the boundary codec's level line, centred; the columns founded at zero, the tension at them read over `ROWS` from the places before `HELD_FROM`, and the columns set along its descent to where the rows' code from `HELD_FROM` on is least, by a golden-section search of twelve evaluations; no section is trained (`size=N` writes a parity's state). `found-balance`: the chart reads the balance (`Learner::with_chart_balance`), each circle's period read from its bank founding and the balance's columns at zero (with `planted`, off zero: a parity's state). `found-facets`: facets founded from the field's own tension, the pool founding (atlas `contact.pool-founding`, `contact.tension-founds-face`): the tension between the last `CIRCLES` circles' charges and the face's covector is read on `READ_STATE` over the even and the odd rows apart, a facet is kept where it presses the same way on both halves, and the facets are founded on `FOUND_STATE` with their columns at zero; refused where no facet presses on both halves | `FOUND_CHART_TENSION`, `FOUND_CHART_EVAL`, `FOUND_CHART_RANGE`, `FOUND_CHART`; `FOUND_BALANCE`; `FOUND_FACETS_TENSION`, `FOUND_FACETS_AGREE`, `FOUND_FACETS_REMOVAL`, `FOUND_FACET`, `FOUND_FACETS_ACT`, `FOUND_FACETS` |
+| `found-fovea` | `host` | the fovea ([§3](#3-the-pipeline)), a part a word. With no word, the state with a fovea, its map at zero (`Learner::with_fovea`); `preview`, the parafovea's map after it; `mirror`, the hypotheses that grow by two; `prior H`, the prior relative to her act, `H` centres at zero; `weighed`, the kinds weighed by her state, at zero; `asked`, the kinds read the question; `own` and `own-centres`, the fovea's own comparison, at every kind or at the centres alone; `kinds FILE` (with `head`, `own-centres`), the kinds' key set from a ruler's fit; `edged`, the acts' edges and the close; `headedge`, the run from the head edge; `units`, the units' edges; `key`, the key; `meet`, the two receivers met by their precisions in place of the budget's gate; `switched`, the switched series in place of the meet, its switch at zero or founded from a ruler's fit `FIT`; `placed`, the switch read at each place; `switchfit FILE`, the placed switch's line set from a fit; `split B`, the switch's bias split, the act's kept and the one outside every act founded at `B`; `gained FILE`, the key's own gain, its covariance from a ruler's fit. With `planted` a part's entries stand off zero: a parity's state, never the line's. Each word is refused where the state lacks the part it stands on or holds the word's own | `FOUND_FOVEA`, and `FOUND_FOVEA_MIRROR`, `_PRIOR`, `_WEIGHED`, `_ASKED`, `_OWN`, `_OWN_CENTRES`, `_KINDS`, `_EDGED`, `_HEAD_EDGE`, `_UNITS`, `_KEY`, `_MEET`, `_SWITCHED`, `_PLACED`, `_SWITCHFIT`, `_SPLIT`, `_GAINED` |
+| `found-opening` | `host` | the state whose fovea closes a question that opens its passage: the fovea's opening set to the boundary chart's opening unit (`Codec::opening`, for text its line end), so an act whose question is the passage's first place closes on that class where a later act closes on the place before its question (the formal thread's G61; `ruler/tension.rs`) | `FOUND_OPENING` |
+| `found-ground` | `host` | on a state whose fovea's units stand, the slip laid at zero (`FoveaRows::slipped`) with the boundary chart's ground declared (`Codec::ground`, for text its word break) | `FOUND_GROUND` |
 | `found-closed` | `train`, `host` | the closed face founded from a ruler's words (`crates/engine/src/closed.rs`), an attempt the card refuses | `FOUND_CLOSED` |
 | `zero-triad-return`, `zero-level-return`, `ruler-temper` | `train`; `host`; `train` | a ruler's state, never trained from: the triads' return at zero; the level's prolongation at zero; one head's listener temperature moved | `ZERO_TRIAD_RETURN`, `ZERO_LEVEL_RETURN`, `RULER_TEMPER` |
 
@@ -305,15 +537,19 @@ The state tools routed under `train` open the card before they run, though they 
 | `read-prompt`, `read-writes` | `train` | a held continuation coded beside its own prompt and beside a foil; a write's code beside its reference's | `PROMPT_LAW`, `PROMPT`, `PROMPT_SLICE`, `PROMPT_DONE`; `WRITES_LAW`, `WRITES_SLICE`, `WRITES_DONE` |
 | `read-forms`, `write-forms`, `write-acts` | `train`, `host` | a forms table's runs coded after their prompts; the writer after each prompt (`forms.written`); the trainer's acts off the line, each draft with the world's reaction | `FORMS_LAW`, `FORMS_ROW`, `FORMS_DONE`; `FORMS_WRITE_LAW`, `FORMS_WRITE_DONE`; `ACT`, `ACTS_DONE` |
 | `read-tension`, `read-tension-store` | `host` | the covector at the strand's return beside the pair chart, the gathered current and the triads' products, by tick: at the places a forms table names (with `all`, every site, the tick's opening chart and the open row's sources, shares and locks at unit gain), or over the sections a lap meets next (`tools/tension_ruler.py` reads them) | `TENSION_LAW`, `TENSION_TEMPER`, `TENSION_BLOCK`, `TENSION_SECTION`, `TENSION_DONE` |
+| `read-section-covectors`, `read-slice-fades`, `read-widths`, `read-budget` | `host` | how long a block's covector stays coherent: the cosine of successive sections' material covectors at one state, whole and by family, nothing deposited; each turned ring's fade covector (and its second fade's) summed slice by slice over the sections the pass would draw next, with `breaks` each slice's regions parted at its median count of breaks a place (a space or a line's end) into a sparser and a denser half, each read and returned alone; nothing is deposited; each family's words from a save's end and its mean, their spread and their silent steps (`OUT/families.tsv`, `OUT/rows.tsv`); what the chain's budget does to each map's step, read from the state's moments alone (`budget_reading`) | `SECTION_COSINE`; `RINGS`, `SLICE_FADES`, `SLICE_FADES_SECTION`, `SLICE_FADES_HALF`, `BREAKS`; `WIDTHS`; `READ_BUDGET`, `READ_BUDGET_ALL`, `READ_SIGNED`, `READ_SIGNED_ALL` |
 | `try-passes` | `train`, `host` | passes over a small forms table by the learner's own section step, each run a keyed half open, with reads of a second table every few passes, saves, and a stream word under which no row is met twice (`ruler/tension.rs`) | `TRIAL_PASSES`, `TRIAL_PASS`, `TRIAL_READ`, `TRIAL_DONE` |
 | `read-world-covectors` | `train`, `host` | which stream moves which stream's cost at a state: the sections a lap would meet next, each read and returned a stream at a time (the arithmetic world's answers' places in two halves and its other places in two halves, as many held records' answers, never deposited, the sentence world's regions, the passage's), nothing deposited; each family's products of the streams' sums over eight groups of sections in the metric of the deposit's step, each stream's code by kind with the share of records a draw writes whole (seen and held), the same by the count of records before the answer in its region (the held regions holding the terrain's own count, drawn where it draws), and the fall of each stream's cost along the step the state holds (`tools/world_covectors.py` reads a cost's push, its fall, the spread and the drift the two part it into, the heat and the scatter's read of the spread, each with its spread over the groups; atlas `deposition.stream-descent-heat`; `ruler/tension.rs`) | `WORLD_PARTS`, `WORLD_SECTION`, `WORLD_STREAMS`, `WORLD_CODE`, `WORLD_DEPTH`, `WORLD_STEP`, `WORLD_POWER`, `WORLD_GRAM`, `WORLD_DONE` |
-| `found-opening` | `host` | the state whose fovea closes a question that opens its passage: the fovea's opening set to the boundary chart's opening unit (`Codec::opening`, for text its line end), so an act whose question is the passage's first place closes on that class where a later act closes on the place before its question (the formal thread's G61; `ruler/tension.rs`) | `FOUND_OPENING` |
 | `read-kind-covectors` | `host` | which kinds of place move a block, and toward what: sections a lap would meet next (the terrain's regions and the passage's stretches), parted by kind of place (products; digit, capital and bracket moves; sums and differences; the sentence and code worlds; prose), each kind returned on two states of one material, its step's difference projected onto a difference of two states and onto a panel's own covector (the rows of one label, their answers compared) in the metric of the deposit's step, with each kind's covector power and its cosine against the chance `1/√entries` (the formal thread's G43 and G44; `ruler/tension.rs`) | `KIND_SECTION`, `KIND_COVECTOR`, `KIND_COVECTOR_ALL` |
 | `write-next` | `train`, `host` | a ruler's writer of one place a read, each place the last of its region, for a field compared on the next place alone | `NEXT_WRITE_DONE` |
+| `write-sentence-panel`, `write-cross-panel`, `write-cross-rows`, `write-code-panel`, `write-unfold-panel`, `write-worked-panel` | `host` | the worlds' panels, a ruler's rows that no section writes; each reads no state. The sentence world's held panel, 16 held records a kind each after three unheld ones (a count a kind and `plain` may be given). The cross world's held panel, each held record after `BEFORE` records of its kind (`tools/terrain_panel.py score` reads it). The cross world's own records as a panel's rows, `COUNT` a kind from a key on, the rows a line trains on (with `lengths` or `worked`; a founding read's rows). The code world's held panel, its eight kinds, a table for `write-next`. The unfolded products' held panels, 32 rows a width of the first operand from one to seven, and a row a line of their chains. The worked products' held panels, 8 rows a width, and a row a place where a chain asks a plain record's answer | `SENTENCE_PANEL`, `CROSS_PANEL`, `CROSS_ROWS`, `CODE_PANEL`, `UNFOLD_PANEL`, `WORKED_PANEL` |
 | `read-level` | `host` | a region's level written out for a ruler (its epochs' anchors, each place's news, each epoch's state; with `links`, every link of the level's equation and the covector at its locus, for `tools/level_links_ruler.py`) | `LEVEL_DONE` |
+| `read-epochs`, `read-strand-cut`, `read-face`, `read-count-tension` | `host` | the level's units read on rows, each a passage by two streams. Each row's epochs as the level cuts them, its founded units held (`Constitution::strand_epochs`; `OUT/cut.tsv`, for `tools/epoch_cut_ruler.py`). Which epoch each open place reads and the power of the row the level adds there (`strand_cut_read`; `cut.tsv`, `powers.tsv`), with `links` the level link by link (`strand_level_links`: `restricted.i64`, `coarse.i32`, `row.i32`, `joined.i32`, `lambda.i64`, `dims.tsv`), with `face` a `face.tsv`, and with the word `moments` in the options' place each open place's moments (`strand_open_moments`: `moments.i64`, `periods.tsv`). The level's face's code of each next unit (`strand_face_codes`; `face.tsv`, and where the state carries them `units.tsv`, `bank.tsv`, `join.tsv`; with `shuffle`, `face_shuffled.tsv`). The count's tension on held rows, its covector and curvature in the count's slopes (`strand_count_tension`; `count_tension.tsv`, for `tools/count_tension.py`) | `READ_EPOCHS`; `STRAND_CUT`, `STRAND_MOMENTS`; `READ_FACE`, `READ_FACE_SHUFFLED`, `READ_JOIN`; `READ_COUNT_TENSION` |
 | `read-copy-heads` | `host` | where a copy's answer item looks: each tick and head's share of its contact weight on the expression's item it copies, by set of a cross panel | `COPY_HEADS_LAW`, `COPY_HEADS`, `COPY_HEADS_DONE` |
+| `read-fovea`, `read-copy-terms`, `read-kind-parts`, `read-switch-parts`, `read-calibration`, `read-routes`, `read-act-reads` | `host` | the fovea's premise reads and rulers' dumps, each row of a table read by two streams with its reference as her act; nothing is trained. What a fovea placed by her own coincidences would read, by row kind and the answer's item. A copy's two terms: where her news rises most over the question against the operand's first place, and the held lags' own face on the reference. The fovea's hypotheses without the kinds' key, a line a reference place (`Constitution::strand_kind_parts`; with `head`, `stop`, `lined`, `reads`; for `tools/kind_ruler.py`). The operands of a switch, a line a reference place where the fovea's shares hold a symbol (for `tools/switch_ruler.py`). Each receiver's spread calibrated by its own code: her face's and the fovea's entropies and realized codes. Which route codes a move's items: the means of the budget's gate, the fovea's share, her own face's and the joined face's. Her read at her act's first place, a line a row (with `question=K`; for `tools/act_read_ruler.py`) | `FOVEA`, `FOVEA_ITEM`; `COPY_EDGE`, `COPY_LAGS`; `KIND_PARTS`; `SWITCH_PARTS`; `CALIBRATION_G5`, `CALIBRATION_RHO`, `CALIBRATION_RHO_JOINT`, `CALIBRATION_G6`, `CALIBRATION_G6_ALL`; `ROUTES`, `ROUTES_CODE`; `ACT_READS` |
+| `read-place-shares`, `read-item-faces`, `read-panel-code`, `read-switch-passage` | `host` | her face beside the fovea's on a panel and on the held passage. At every place of the references of the rows whose label begins with `PREFIX`: the joined face's share of the written class and her own, the switch's `ρ`, the fovea's share and each kind's share of it. A row's items read from a plain panel and from a lined one (its kind's previous row laid before it as a known record): the joined face's code, the switch's `ρ` and her own face's shares, plain and lined. The reference answers' own code on a panel, a line a row (with `edges` each row's act takes its operand at the offsets its own text gives, `Constitution::ruler_edges`). The held passage read as strands with the fovea joined: for each open place the terms the switch outside every act needs (`Constitution::strand_switch_terms`; for `tools/passage_switch_ruler.py`) | `PLACE`, `PLACE_ROWS`; `ITEM`, `ITEM_ROWS`; `PANEL_CODE`, `PANEL_EDGES`; `SWITCH_PASSAGE_SLICE`, `SWITCH_PASSAGE_DONE` |
+| `read-chart-tension`, `read-held-facets`, `read-weave`, `draw-terrain-rows` | `host` | the chart's and the facets' rulers. The chart's tension at every symbol: the chart founded at the identity, one column a symbol, and the columns' tension read four ways from one pass a row (before `HELD_FROM` and from it on, the even and the odd rows; for `tools/chart_facet_ruler.py`). What each facet a state holds removes now: the rows' code with it against the code with its columns at zero. The weave read by a joint wiggle: every family of the material moved at once by its own standing spread with a drawn sign, each row's code read at both signs and unmoved, the pairs' couplings and each part's own slope demodulated with their standard errors (`plant=P,Q` adds a coupling the ruler must name). The terrain's own rows as the line's pass draws them from a state, each written as a founding's row | `READ_CHART_TENSION`, `READ_CHART_TENSION_DONE`; `HELD_FACET`; `WEAVE_OPEN`, `WEAVE_READ`, `WEAVE_GROUP`, `WEAVE_PAIR`, `WEAVE_DONE`; `DRAW_TERRAIN_ROWS` |
 | `read-product-heads` | `host` | where a product's answer digit looks: each tick and head's share on the first operand's digit aligned with the place, the digit below it, the second operand and the other digits, by the first operand's width and the place's kind (units, lead, inner) | `PRODUCT_HEADS_LAW`, `PRODUCT_HEADS`, `PRODUCT_HEADS_DONE` |
-| `drop-bank` | `host` | the state with its level's unit bank taken out (`Learner::without_unit_bank`): the bank's blocks with their moments, rates, remainders, carried grains and families' spreads removed, every other line kept; prints how many of the readout's entries stand off zero (each changes her face by its product). Why: the heard shares' second face is refused where a unit bank's join meets it | `DROP_BANK` |
 | `read-junction` | `host` | where an answer digit's contact weight goes among the operands' digits, by tick and head | `JUNCTION_LAW`, `JUNCTION_HEAD`, `JUNCTION_DONE` |
 | `read-far`, `read-chart`, `read-strand-states` | `host` | what a place at the frontier takes from the far field, by what it hears there; a passage read at its boundary, every place at once; what a strand's sites hold, written out for a ruler (with `rows`, each open place's row by tick, head and source) | `FAR`; `CHART`, `CHART_LAST`, `CHART_DONE`; `STRAND_STATES`, `STRAND_ROWS` |
 | `read-reach` | `host` | the code of every place of a passage by two streams under a ruler's friction of distance, a setting at a time (`Constitution::ruler_friction`), or under a ruler's cut (`cut:C:MASK`, `Constitution::ruler_cut`: the places from `C` on read as the region that begins there, but for what the mask lets across) and the row's places from `C` on read alone (`from:C`) | `REACH`, `REACH_DONE` |
@@ -332,6 +568,8 @@ Three modes take no command word: `athena yardstick` times the card's products, 
 5. [`learner.rs`](../crates/engine/src/learner.rs) and [`deposit.rs`](../crates/engine/src/deposit.rs): a section read, returned and deposited.
 6. [`passage.rs`](../crates/engine/src/passage.rs) and [`store.rs`](../crates/athena/src/store.rs): what a section is made of.
 7. [`release.rs`](../crates/engine/src/release.rs): the writer.
+
+[§12](#12-the-modules) lists every module of the three crates with what it holds.
 
 ## 9. The guards
 
@@ -490,3 +728,102 @@ the engine takes a pair law by its own descent when one world is dwelt on, and t
 | A why is a nested dwell that closes on sufficiency; a needless term is cut from the act's loop, never from her body; a move that serves every set of symbols is the identity on the symbols and only chooses the place, copy a translation of the source index and reverse its half-turn | [the record of December 1](../research/records/2026-12-01_THE_CHILDS_WHY_CLOSES_ON_SUFFICIENCY_A_NEEDLESS_TERM_IS_CUT_FROM_THE_ACTS_LOOP_AND_A_MOVE_THAT_SERVES_EVERY_SET_OF_SYMBOLS_ONLY_CHOOSES_THE_PLACE.md); atlas `release.why-descent-halts-on-sufficiency`, `receiver.needless-term-kept-in-a-loop`, `helical.move-is-identity-on-symbols`, `helical.reverse-is-a-half-turn-of-the-lag`, `receipt.rate-carrying-fovea-reads-reversal` | **December 1:** on November 30 the lead read 192 rows of copy and reverse on symbols her world never moved and none written as its move, her moves fixed on the span of the digits' rows; the fovea as the play record designed it holds a lag and no lag rate; the law went to the lead after 21:37Z with the guess that a fovea carrying a lag and a rate, located by coincidence, writes those rows as their moves in most rows |
 | A square of moves closes up to its commutator: copy and reverse up to the screw by twice the lag; a tiling's carry is the curvature of the square its two axes make, of order gcd of the periods, removed only by the residues of coprime periods; the twiddle is the carry's phase | [the record of December 1, 23:17](../research/records/2026-12-01_A_SQUARE_CLOSES_UP_TO_A_GYRATION_A_CARRY_IS_THE_CURVATURE_OF_THE_SQUARE_TWO_TILE_AXES_MAKE_AND_ONLY_COPRIME_TILES_ARE_FLAT.md); atlas `helical.square-closes-up-to-the-screw`, `radix.carry-cocycle-flat-on-coprime-residues`, `radix.twiddle-is-the-carrys-phase`, `holarchy.launch-chart-carries` | **December 1:** the lead's square ruler compares content, so it reads the copy-reverse squares up to the gyration already, and the 9 of 48 that do not close are content defects, mostly substitutions by a neighbour symbol (the lead's read at 23:20; guess H, which put them at the stop, missed); 125 kernels in `kernels/field.cu` index in the division chart (`blockIdx.x * blockDim.x + threadIdx.x`) with 256-thread resident blocks, which costs a carry only where a lag is carried through a block-local store; the rotate-reverse square and the residue launch went to the lead after 23:17Z; **December 2:** the mirror arm (FWM) cut lowercase reversals' teacher-forced code by 13 to 15 bits a row, and its free writes stayed at 0 of 96, failing at the first item, where no evidence can place the fovea; a store over classes of places relative to her act's start went to the lead at 00:10Z (record §11) |
 | A store's rate is its own uncertainty: a newborn store turns small news into a large step, so a store every set reaches is credited on the moved sets and carries to sets never moved, and a leak prices routes only in the long limit; two receivers meet at the precision-weighted place, each weighed by the code it pays, read from its own state and held from the comparison | [the record of December 2](../research/records/2026-12-02_A_NEWBORN_STORE_LEARNS_AT_ITS_OWN_UNCERTAINTY_SO_A_SHARED_ROUTE_IS_SELECTED_BY_ITS_GAIN_AND_A_LEAK_PRICES_ROUTES_ONLY_IN_THE_LONG_LIMIT.md); atlas `deposition.newborn-store-gain-credits-the-shared-route`, `receiver.meet-weighed-by-the-code-each-pays` | **December 2:** every store deposits at the line's fixed rate `2^-12`, so a bias moves at most 0.44 bits in an arm of 1,800 sections, and at a fixed rate a store's standing spread is `η/2` whatever it holds; the fovea joins her face under a budget whose gate is learned by the joined comparison (`HeardJoin::Fovea`), which the lead read shut on the moved sets (0.00 to 0.01) and at 0.09 at a lowercase reversal's first items, where the fovea holds 0.54; the `1/H` meet read with no training lifts lowercase reversals from 12.3 to 4.7 bits a row; G4 (the centres alone at their own gain) and the `1/(τH)` spread (G5, G6) went to the lead at 05:49Z and 05:57Z; read with no training on FWA, the series `p·f` took lowercase reversals to 2.82 and copies to 3.34 bits a row and cost close-capitals 5 bits, so the fovea's evidence sits behind a switch, the posterior that it applies against her face; a switch per kind fitted on the joint code kept every gain and turned the fovea off on close-capitals (whole panel 3.07 against 3.43 for the calibrated parallel meet), and the joint comparison credits that switch by agreement (06:20Z, G9 reads it on her read); a switch held over the act and read from the question alone (F26) stayed shut on the lowercase moves and lost the reversals' later items, and the switch run along the act by Bayes, each written place's evidence `log₂ f(x) − log₂ Σ p f` read into the later places' log-odds (`fovea … switched running`, built at 08:12Z with its card twin), reads the lowercase reversals at 4.7 bits a row against 20.9 on FWS's mean; at the field's own temperature `Σ_rows 2^(−c_row)` read 447.0 whole writes against the 447 written, so a whole write is read from its code before a build |
+
+## 12. The modules
+
+Every module of the three crates: its lines (`wc -l`, read on December 3) and the object or law its own first lines
+name. [§3](#3-the-pipeline) places the law's modules in the forward. `python3 tools/engine_guide_check.py`, which gate 1 runs, holds
+the first two tables to [`lib.rs`](../crates/engine/src/lib.rs)'s declarations and to the files under
+`crates/engine/src/field/`, and [§7](#7-the-commands) to the words the binary dispatches: a module or a word enters with
+its row in the change that adds it. Reason: on December 3 the binary dispatched 118 words and §7 listed 64, and this
+guide named four of the thirteen files under `field/`.
+
+Two modules are called `units`, and they hold different objects: [`units.rs`](../crates/engine/src/units.rs) is the
+boundary codec's units, and [`field/units.rs`](../crates/engine/src/field/units.rs) is the level's founded units with
+their rise store.
+
+**The engine** (`crates/engine/src/`): the 26 modules [`lib.rs`](../crates/engine/src/lib.rs) declares (33 lines).
+
+| Module | Lines | What it holds |
+|---|---|---|
+| [`adjoint.rs`](../crates/engine/src/adjoint.rs) | 1,958 | the return through the producing operands |
+| [`carry.rs`](../crates/engine/src/carry.rs) | 650 | the strand: the pair, the carry circle, the junction and the triad; the circle bank's periods and chart |
+| [`census.rs`](../crates/engine/src/census.rs) | 142 | the measured need of a declared width: a census read's counters |
+| [`closed.rs`](../crates/engine/src/closed.rs) | 198 | the closed face, an attempt the card refuses |
+| [`codec.rs`](../crates/engine/src/codec.rs) | 177 | the boundary chart: a passage's units read as the classes a region's sites carry, and back |
+| [`constitution.rs`](../crates/engine/src/constitution.rs) | 746 | the constitution: the store and its loci, and the field's text |
+| [`contact.rs`](../crates/engine/src/contact.rs) | 2,714 | the contact and the tick |
+| [`coupling.rs`](../crates/engine/src/coupling.rs) | 476 | the receiver's coupling at temperature one |
+| [`declaration.rs`](../crates/engine/src/declaration.rs) | 1,001 | the declared extents: the head line and the constitution's loci |
+| [`deposit.rs`](../crates/engine/src/deposit.rs) | 625 | deposition, the only law that changes the constitution; the lap's mean |
+| [`face.rs`](../crates/engine/src/face.rs) | 741 | a receiver's face and its code; the heard rows', the chart's and the fovea's joins into it |
+| [`field.rs`](../crates/engine/src/field.rs) | 211 | the field: a problem is one relatively complete region; its first lines state the whole forward, and it re-exports the law's modules and declares those under `field/` |
+| [`founding.rs`](../crates/engine/src/founding.rs) | 2,974 | founding a part at zero: growth that reads every face as before |
+| [`learner.rs`](../crates/engine/src/learner.rs) | 2,331 | a section: read, return, deposit; the learner's text, the pass and its terrain |
+| [`level.rs`](../crates/engine/src/level.rs) | 58 | a level on its news: landmarks of surprise |
+| [`moment.rs`](../crates/engine/src/moment.rs) | 748 | the source moment and the opening |
+| [`navigator.rs`](../crates/engine/src/navigator.rs) | 569 | rings, clocks and paces: the navigators' phase |
+| [`passage.rs`](../crates/engine/src/passage.rs) | 626 | the passage's cut and a pass's place |
+| [`ratio.rs`](../crates/engine/src/ratio.rs) | 369 | the Ratio: the undivided pair and its one release |
+| [`realization.rs`](../crates/engine/src/realization.rs) | 281 | the port a realization implements |
+| [`region.rs`](../crates/engine/src/region.rs) | 491 | a region: its support and its ports |
+| [`release.rs`](../crates/engine/src/release.rs) | 1,027 | reading until agreement, and writing |
+| [`ruler.rs`](../crates/engine/src/ruler.rs) | 1,482 | readings no law consumes |
+| [`units.rs`](../crates/engine/src/units.rs) | 507 | the boundary codec's units: units founded by their code length, adjacent units merging when the whole code falls. Consumed by `codec.rs` and by athena's `exterior.rs` and `store.rs`. It is not the level's `field/units.rs`, below |
+| [`width.rs`](../crates/engine/src/width.rs) | 136 | precision: the declared grains every term is released to |
+| [`number/mod.rs`](../crates/engine/src/number/mod.rs) | 176 | the number of the theory, a class on a graph of places; with the nine files beside it (`accumulation`, `closing`, `inverse`, `register`, `release`, `shear`, `value`, `word`, `tests`) 2,332 lines. No path outside the directory names it, so nothing the engine runs consumes it; it stands for #1088, every width derived or read |
+
+**The field's modules** (`crates/engine/src/field/`): every file, declared by `field.rs`.
+
+| Module | Lines | What it holds |
+|---|---|---|
+| [`field/chart.rs`](../crates/engine/src/field/chart.rs) | 713 | the circle bank read through the symbols' chart; the facets and the balance |
+| [`field/fovea.rs`](../crates/engine/src/field/fovea.rs) | 1,481 | the fovea: a second read at the place of most coincidence evidence, its kinds, weighing, meet and switch |
+| [`field/heard.rs`](../crates/engine/src/field/heard.rs) | 188 | the heard rows in the lift, and the heard shares as a second face under one budget |
+| [`field/moment.rs`](../crates/engine/src/field/moment.rs) | 887 | a site carries its helical moment |
+| [`field/moment/tests.rs`](../crates/engine/src/field/moment/tests.rs) | 888 | the moment's tests |
+| [`field/scale.rs`](../crates/engine/src/field/scale.rs) | 1,972 | the level above: its restriction, ticks and prolongation, and every word of its line |
+| [`field/symbol_word.rs`](../crates/engine/src/field/symbol_word.rs) | 352 | the symbol's word at first order: rows on coprime rings, the fold and the unfold |
+| [`field/tests.rs`](../crates/engine/src/field/tests.rs) | 9,976 | the field's host tests (`mod tests` of `field.rs`) |
+| [`field/unit_bank.rs`](../crates/engine/src/field/unit_bank.rs) | 1,348 | the unit bank: circles charged by the level's closed units through a gate, read into her face at the weight each place asks with |
+| [`field/unit_count.rs`](../crates/engine/src/field/unit_count.rs) | 303 | the face counts the units met in the passage |
+| [`field/unit_face.rs`](../crates/engine/src/field/unit_face.rs) | 609 | the level's face over the next unit |
+| [`field/unit_join.rs`](../crates/engine/src/field/unit_join.rs) | 357 | the level joins her face by its news, under a located exponent |
+| [`field/units.rs`](../crates/engine/src/field/units.rs) | 624 | the level's founded units and the rise store that cuts them. Consumed by `field/scale.rs`, the four `field/unit_*` modules, `constitution.rs` and `contact.rs`. It is not the codec's `units.rs`, above |
+
+**The commands** (`crates/athena/src/`).
+
+| Module | Lines | What it holds |
+|---|---|---|
+| [`main.rs`](../crates/athena/src/main.rs) | 606 | the binary: the dispatch of [§7](#7-the-commands)'s words |
+| [`lib.rs`](../crates/athena/src/lib.rs) | 12 | the crate's modules |
+| [`store.rs`](../crates/athena/src/store.rs) | 5,878 | `train-store`, the store's trainer, with the store line's writer, state tools, panels' writers and readings |
+| [`world.rs`](../crates/athena/src/world.rs) | 1,816 | the arithmetic world, a receiver at the boundary that answers the field's own act; the cross, unfolded, worked and rules worlds' records |
+| [`sentences.rs`](../crates/athena/src/sentences.rs) | 294 | the sentence world |
+| [`code.rs`](../crates/athena/src/code.rs) | 139 | the code world |
+| [`parity.rs`](../crates/athena/src/parity.rs) | 220 | `parity-store`: the card's realization held against the host's |
+| [`exterior.rs`](../crates/athena/src/exterior.rs) | 132 | the exterior the commands share: a pinned read, a write that never overwrites, the printed readings |
+| [`ruler/mod.rs`](../crates/athena/src/ruler/mod.rs) | 5 | the live readings, one file each |
+| [`ruler/cavity.rs`](../crates/athena/src/ruler/cavity.rs) | 506 | `read-cavity`, the store line's live reading |
+| [`ruler/loudness.rs`](../crates/athena/src/ruler/loudness.rs) | 186 | `read-loudness`, loudness beside surprise; `read-switch-passage` |
+| [`ruler/tension.rs`](../crates/athena/src/ruler/tension.rs) | 5,060 | `read-tension`, the tension at the strand's return, with the trials (`try-passes`), a ruler's writer (`write-next`), the covector readings, and the chart's, the facets' and the fovea's foundings and readings |
+
+**The card realization** (`crates/engine-cuda/src/`). Its kernels stand in `kernels/field.cu` (10,491 lines) with
+`kernels/field_cavity.cuh` (453) and `kernels/field_moment.cuh` (353), compiled by `build.rs` (230).
+
+| Module | Lines | What it holds |
+|---|---|---|
+| [`lib.rs`](../crates/engine-cuda/src/lib.rs) | 13 | the crate's modules |
+| [`cuda.rs`](../crates/engine-cuda/src/cuda.rs) | 837 | the safe typed layer over `ffi` |
+| [`ffi.rs`](../crates/engine-cuda/src/ffi.rs) | 87 | the bindings to the driver library |
+| [`hnn/mod.rs`](../crates/engine-cuda/src/hnn/mod.rs) | 19 | the card and the field's resident realization: its modules |
+| [`hnn/card.rs`](../crates/engine-cuda/src/hnn/card.rs) | 379 | the card: one context owning its stream and buffers, and its census |
+| [`hnn/resident.rs`](../crates/engine-cuda/src/hnn/resident.rs) | 3,554 | the resident realization: a batch's state on the card and the schedule of its phases |
+| [`hnn/clock.rs`](../crates/engine-cuda/src/hnn/clock.rs) | 318 | rings, clocks and paces, on the card |
+| [`hnn/moment.rs`](../crates/engine-cuda/src/hnn/moment.rs) | 457 | the source moment and the opening's cavity, on the card |
+| [`hnn/contact.rs`](../crates/engine-cuda/src/hnn/contact.rs) | 531 | the chart, the contact and the tick, on the card |
+| [`hnn/carry.rs`](../crates/engine-cuda/src/hnn/carry.rs) | 28 | the strand's triads, on the card |
+| [`hnn/level.rs`](../crates/engine-cuda/src/hnn/level.rs) | 871 | a level on its news, on the card; the level's face, join and unit bank on the host beside it |
+| [`hnn/adjoint.rs`](../crates/engine-cuda/src/hnn/adjoint.rs) | 1,057 | the comparison's covector and the return through the producing operands, on the card |
+| [`hnn/profile.rs`](../crates/engine-cuda/src/hnn/profile.rs) | 467 | the card's readings of itself: times, launches and yardsticks |
+| [`hnn/field.rs`](../crates/engine-cuda/src/hnn/field.rs) | 2,269 | the module that re-exports the realization, with the card suite's tests |

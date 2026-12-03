@@ -2,8 +2,8 @@
 
 Agent context, not for human reading. It catalogues the derived expressions, identities, bounds and
 constructions that exist in this repository, each stated on the elementary objects, with its owner.
-The essential laws are in CLAUDE.md/AGENTS.md and the operator contract, which are always in
-context. This atlas holds the rest.
+The essential laws are in CLAUDE.md and the operator contract, which are always in context. This
+atlas holds the rest.
 
 Use it before deriving, designing or claiming absence. Grep it for the objects, operations and
 classical names of the subject, read the matched rows, then open the owner.
@@ -39,7 +39,7 @@ ratios `R=Ĝ_(T←H)`. Plain ASCII such as `->`, `<=` and `sum_k` is allowed whe
 | # | Field | Content |
 |---|---|---|
 | 1 | `id` | Stable slug: `<object-or-subject>.<name>`, lowercase, hyphenated (`contact.dq-adjoint`, `rh.zero-pair-lock`). |
-| 2 | `objects` | Comma list from: `complex, holon, coholon, constitution, navigator, motion, swing, contact, parametron, tube, tower, globe, deposition, ratio, receipt, receiver, holarchy, aeon, epoch, cycle, compression, key, landmark`. `motion` is the Swing as the move about a grip (turn, boost, free fall, pivots, the sling, path jets; `Geometry/Motion`); `swing` is the half-turn `S_a x = 2a − x` and its older charts (harmonic conjugation, the pantograph, the clocked pantograph). |
+| 2 | `objects` | Comma list from: `complex, holon, coholon, constitution, navigator, motion, swing, contact, parametron, tube, tower, globe, deposition, ratio, receipt, receiver, holarchy, aeon, epoch, cycle, compression, key, landmark`, and, as the rows use them (read December 3), `pair, pair contact, helix, helical, face, placement, frame, store, retention, radix`. `pair` is the helical pair and `helix` a navigator's helix (circle and carry), two of the general objects of the [winding guide](../WINDING_CARRY_AND_PLACEMENT.md), whose faces and placement are `face` and `placement`; `pair contact` is `contact` written in full; `helical` is the helical code; `frame` is a receiver's frame and the transport between frames; `store` is a state with a constitutive law and a port, and `retention` the quotient of the constitution that suffices for the admitted future; `radix` is a value's word in a basis (digits, registers, carries). Twenty-two further values stand on three rows or fewer each (`lock`, `source`, `release`, `region` among them): a row's own wording, not listed here. `motion` is the Swing as the move about a grip (turn, boost, free fall, pivots, the sling, path jets; `Geometry/Motion`); `swing` is the half-turn `S_a x = 2a − x` and its older charts (harmonic conjugation, the pantograph, the clocked pantograph). |
 | 3 | `expr` | The expression in full: an equation, identity, inequality, map, or construction. No floats; integers keep their factorization. |
 | 4 | `reads` | What it says, in one clause, in current vocabulary. |
 | 5 | `scope` | The hypotheses and domain, tersely (`finite complex`, `PSD M`, `σ∈(0,1)`, `n≥1`). Empty only if none. |

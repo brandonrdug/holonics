@@ -55,10 +55,21 @@ run link-check-controls python3 tools/test_link_check.py
 # The boundary chart of a sampled wave (tools/wave_passage.py): levels of equal mass, the store's form, chart and remainder returning
 # every sample, no held group training, on synthetic raw sources (no decoder runs). November 25.
 run wave-passage-controls python3 tools/test_wave_passage.py
+# Two controls under tools/ stood outside this list until December 3. `tools/gsm8k/test_tools.py` (the partition's and the framing's
+# forms) reads only the rows it writes into a temporary directory, with the standard library, so it joins. `tools/test_corpus_passage.py`
+# stays outside: it writes parquet shards with `pyarrow`, which the PC's Python lacks (THE_CONSOLIDATION, C8d), so it would stop here
+# at its import and read nothing. It runs under a python that holds pyarrow (its own first lines name one).
+run gsm8k-tools-controls python3 tools/gsm8k/test_tools.py
 # The text against the tree (C9 of #603): every relative link of the root guides, docs/ and the records' README resolves, and
 # every atlas owner that names the tree stands in it. A link test that nothing runs does not hold.
 run guide-links python3 tools/link_check.py links
 run atlas-owners python3 tools/link_check.py atlas
+# The engine's guide against the code it describes (docs/THE_ENGINE.md): every command word the binary dispatches has a row in §7 and
+# every row's word is dispatched; every module crates/engine/src/lib.rs declares and every file under crates/engine/src/field/ has a
+# row in the table of modules. December 3: the binary dispatched 118 words and §7 listed 64, and the guide named four of the thirteen
+# files under field/ and neither module called `units`. A word or a module enters with its row in the change that adds it.
+run engine-guide-controls python3 tools/test_engine_guide_check.py
+run engine-guide python3 tools/engine_guide_check.py
 # The Lean package's files against the targets that build them (lean/lakefile.toml), read from the text: a file no target builds is
 # checked by nothing. November 18: twelve modules stood outside the foundation's closure with six atlas rows on them.
 run lean-census-controls python3 tools/test_lean_census.py
