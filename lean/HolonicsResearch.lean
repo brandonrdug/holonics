@@ -1520,3 +1520,4 @@ import HolonicsResearch.HNN.LeverDose
 import HolonicsResearch.Mathematics.Unfolding
 import HolonicsResearch.Mathematics.AdderBlends
 import HolonicsResearch.Mathematics.TableChain
+import HolonicsResearch.HNN.WalkerJoin

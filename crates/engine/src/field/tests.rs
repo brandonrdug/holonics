@@ -5495,7 +5495,7 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     let text = learner.to_text();
     assert_eq!(text, format!("{plain}{}\n", pass.to_line()), "the pass line follows every other line");
     // [the lead, November 21] A terrain's line follows the pass line only where set, reads back as itself, and its share is its tension's.
-    let held = StorePass { terrain: Some(PassTerrain { records: 4, met: 99, tension_world: 3_000_000, tension_passage: 1_000_000, suffix: false, strand: false, sentences: false, plain: false, worlds: None, drawn: false, kinds: None, answers: false, cross: false, wide: false, shown: false, products: false, mixed: false, unmarked: false, lengths: false, unfolded: false, worked: false, rules: false, code: false }), ..pass.clone() };
+    let held = StorePass { terrain: Some(PassTerrain { records: 4, met: 99, tension_world: 3_000_000, tension_passage: 1_000_000, suffix: false, strand: false, sentences: false, plain: false, worlds: None, drawn: false, kinds: None, answers: false, cross: false, wide: false, shown: false, products: false, mixed: false, unmarked: false, lengths: false, unfolded: false, worked: false, rules: false, tables: false, code: false }), ..pass.clone() };
     learner.pass = Some(held.clone());
     let with_terrain = learner.to_text();
     assert_eq!(with_terrain, format!("{plain}{}\nterrain 4 99 3000000 1000000\n", pass.to_line()));
@@ -5528,6 +5528,21 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     assert_eq!(rules.to_line(), "terrain 4 99 3000000 1000000 strand cross rules");
     assert_eq!(PassTerrain::from_line(&rules.to_line()).unwrap(), rules);
     assert!(PassTerrain::from_line("terrain 4 99 1 2 strand rules").is_err() && PassTerrain::from_line("terrain 4 99 1 2 strand cross worked rules").is_err());
+    // [the formal thread, December 3] The table world's word stands after the rules world's place, beside `rules` or without it, reads
+    // back as itself, and is refused with no cross world, beside unfolded or worked products, or ahead of `rules`; a line without the
+    // word is written as it was.
+    let tables = PassTerrain { tables: true, ..rules.clone() };
+    assert_eq!(tables.to_line(), "terrain 4 99 3000000 1000000 strand cross rules tables");
+    assert_eq!(PassTerrain::from_line(&tables.to_line()).unwrap(), tables);
+    let tables_alone = PassTerrain { rules: false, ..tables.clone() };
+    assert_eq!(tables_alone.to_line(), "terrain 4 99 3000000 1000000 strand cross tables");
+    assert_eq!(PassTerrain::from_line(&tables_alone.to_line()).unwrap(), tables_alone);
+    assert_eq!(PassTerrain { tables: false, ..tables.clone() }.to_line(), "terrain 4 99 3000000 1000000 strand cross rules");
+    assert_eq!(PassTerrain { code: true, ..tables.clone() }.to_line(), "terrain 4 99 3000000 1000000 strand cross rules tables code");
+    assert_eq!(PassTerrain::from_line("terrain 4 99 3000000 1000000 strand cross rules tables code").unwrap(), PassTerrain { code: true, ..tables.clone() });
+    assert!(PassTerrain::from_line("terrain 4 99 1 2 strand tables").is_err() && PassTerrain::from_line("terrain 4 99 1 2 strand rules tables").is_err());
+    assert!(PassTerrain::from_line("terrain 4 99 1 2 strand cross unfolded tables").is_err() && PassTerrain::from_line("terrain 4 99 1 2 strand cross worked tables").is_err());
+    assert!(PassTerrain::from_line("terrain 4 99 1 2 strand cross tables rules").is_err(), "the table world's word ahead of the rules world's");
     // [the lead, November 29] The sentence world's word last, beside either opening word or none.
     let sentences = PassTerrain { sentences: true, ..strand.clone() };
     assert_eq!(sentences.to_line(), "terrain 4 99 3000000 1000000 strand sentences");
