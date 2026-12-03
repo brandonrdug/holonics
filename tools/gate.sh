@@ -55,6 +55,9 @@ run link-check-controls python3 tools/test_link_check.py
 # The boundary chart of a sampled wave (tools/wave_passage.py): levels of equal mass, the store's form, chart and remainder returning
 # every sample, no held group training, on synthetic raw sources (no decoder runs). November 25.
 run wave-passage-controls python3 tools/test_wave_passage.py
+# The image panels (tools/raster_panel.py): a marked slice is the unmarked one with a line end after every row, under one chart, and
+# the ruler reads both forms alike, on synthetic images (no download runs). December 3.
+run raster-panel-controls python3 tools/test_raster_panel.py
 # The text against the tree (C9 of #603): every relative link of the root guides, docs/ and the records' README resolves, and
 # every atlas owner that names the tree stands in it. A link test that nothing runs does not hold.
 run guide-links python3 tools/link_check.py links
