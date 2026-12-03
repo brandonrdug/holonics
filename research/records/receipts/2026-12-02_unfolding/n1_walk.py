@@ -2,14 +2,17 @@
 """The reader as one walk over the written passage with a carried posterior, fitted and read on her saved rows (guess N1).
 
 usage: n1_walk.py HERE fit=ROWS:PARTS[,ROWS:PARTS ...] [NAME=ROWS:PARTS ...] [panel=NAME] [cache=DIR] [steps=N] [l2=X]
-                  [zero] [mixture] [seed=N] [out=FILE] [in=FILE]
+                  [lr=X] [lrs=X] [zero] [mixture] [seed=N] [out=FILE] [in=FILE]
 
-`out=FILE` keeps the fitted rates and `in=FILE` starts from kept ones (`steps=0` then reads without fitting).
+`out=FILE` keeps the fitted rates (written at each printed step) and `in=FILE` starts from kept ones (`steps=0` then reads
+without fitting). `lr` is the descent's step for the rates and `lrs` the step for their slopes over her read (both 0.05
+where not given); a fit of the slopes begun from the rates fitted with `zero` takes `in=` that fit.
 
 HERE is this file's folder (`u3_fields.py` names a worked chain's places by field). Each ROWS is a panel (name, prompt,
 reference; tab separated, a line feed written as backslash n) and each PARTS the lead's `read-kind-parts ... head reads` rows
 on it at one state (per reference place: label, offset in the act, the written symbol's class, her face's codes on 2^-20
-bits, ..., her read at the place on 2^-16 last). None is in the tree; the outputs are means and counts.
+bits, ..., her read at the place on 2^-16 last). `ROWS:PARTS:lined` lays each row after its kind's previous row as a known
+record, as the lead's lined reads do. None is in the tree; the outputs are means and counts.
 
 The walk. The passage is the prompt and the reference; a place of the ground (the space) or a unit's mark (the line feed)
 parts it into figures, and the marks part it into units. Before each written place the posterior holds a mass on no
@@ -42,7 +45,7 @@ import sys
 import numpy as np
 import torch
 
-torch.set_default_dtype(torch.float32)
+torch.set_default_dtype(torch.float64)  # the voted join's lift is a ratio whose return squares its denominator: single words overflow there
 torch.set_num_threads(int(os.environ.get("N1_THREADS", "2")))
 K, KF, U = 3, 5, 4
 NF = 2 * KF + 1
@@ -54,25 +57,26 @@ NL = "\\n"
 
 
 def load_parts(path, cache):
-    tag = os.path.basename(os.path.dirname(os.path.abspath(path))) + "_" + os.path.basename(path) + ".npz"
+    tag = os.path.basename(os.path.dirname(os.path.abspath(path))) + "_" + os.path.basename(path) + ".2.npz"
     if cache and os.path.exists(os.path.join(cache, tag)):
         d = np.load(os.path.join(cache, tag), allow_pickle=False)
-        return d["label"], d["off"], d["x"], d["logp"], d["reads"]
-    label, off, x, logp, reads = [], [], [], [], []
+        return d["label"], d["off"], d["x"], d["logp"], d["reads"], d["act"]
+    label, off, x, logp, reads, act = [], [], [], [], [], []
     for line in open(path):
         w = line.rstrip("\n").split("\t")
         label.append(w[0])
         off.append(int(w[1]))
         x.append(int(w[2]))
+        act.append(int(w[8].split()[3]))
         lp = -np.array(w[3].split(), dtype=np.float64) / 2.0**20
         lp -= lp.max()
         lp -= np.log2(np.exp2(lp).sum())
         logp.append(lp.astype(np.float32))
         reads.append((np.array(w[-1].split(), dtype=np.float64) / 65536.0).astype(np.float32))
-    out = (np.array(label), np.array(off), np.array(x), np.stack(logp), np.stack(reads))
+    out = (np.array(label), np.array(off), np.array(x), np.stack(logp), np.stack(reads), np.array(act))
     if cache:
         os.makedirs(cache, exist_ok=True)
-        np.savez(os.path.join(cache, tag), label=out[0], off=out[1], x=out[2], logp=out[3], reads=out[4])
+        np.savez(os.path.join(cache, tag), label=out[0], off=out[1], x=out[2], logp=out[3], reads=out[4], act=out[5])
     return out
 
 
@@ -80,12 +84,20 @@ class Row:
     pass
 
 
-def build(rows_path, parts_path, cache, charmap):
-    texts = {}
+def build(rows_path, parts_path, cache, charmap, lined=None):
+    texts, last = {}, {}
     for line in open(rows_path):
         f = line.rstrip("\n").split("\t")
-        texts[f[0]] = (f[1].replace(NL, "\n"), f[2].replace(NL, "\n"))
-    label, off, x, logp, reads = load_parts(parts_path, cache)
+        texts[f[0]] = [f[1].replace(NL, "\n"), f[2].replace(NL, "\n")]
+    if lined:  # each row laid after its kind's previous row as a known record (the first after the kind's last)
+        kinds = collections.defaultdict(list)
+        for name in texts:
+            kinds[":".join(name.split(":")[:2])].append(name)
+        whole = {name: texts[name][0] + texts[name][1] + "\n" for name in texts}
+        for names in kinds.values():
+            for i, name in enumerate(names):
+                texts[name][0] = whole[names[i - 1]] + texts[name][0]
+    label, off, x, logp, reads, act = load_parts(parts_path, cache)
     by = collections.defaultdict(list)
     for i, lab in enumerate(label):
         by[str(lab)].append(i)
@@ -97,6 +109,7 @@ def build(rows_path, parts_path, cache, charmap):
         if n == len(ref) + 1:
             ref = ref + "\n"
         assert n == len(ref) and list(off[idx]) == list(range(n)), (lab, n, len(ref))
+        assert int(act[idx[0]]) == len(prompt), (lab, int(act[idx[0]]), len(prompt))
         for ch, c in zip(ref, x[idx]):
             assert charmap.setdefault(ch, int(c)) == int(c), (lab, ch, c, charmap[ch])
         r = Row()
@@ -179,7 +192,7 @@ class Batch:
     def __init__(self, rows, scale):
         B, Tm, Nm = len(rows), max(r.T for r in rows) + 1, max(r.n for r in rows)
         D = rows[0].reads.shape[1]
-        z = lambda *s, dt=torch.float32: torch.zeros(*s, dtype=dt)
+        z = lambda *s, dt=torch.float64: torch.zeros(*s, dtype=dt)
         self.B, self.Tm, self.Nm = B, Tm, Nm
         self.cls = torch.full((B, Tm), -1, dtype=torch.long)
         self.unit, self.phi = z(B, Tm, dt=torch.long), z(B, Tm, dt=torch.long)
@@ -367,14 +380,16 @@ def main():
     cache, steps, l2 = opts.pop("cache", None), int(opts.pop("steps", "300")), float(opts.pop("l2", "1e-4"))
     panel, seed = opts.pop("panel", None), int(opts.pop("seed", "0"))
     out, inp = opts.pop("out", None), opts.pop("in", None)
+    lr = float(opts.pop("lr", "0.05"))
+    lrs = float(opts.pop("lrs", str(lr)))
     zero = "zero" in flags
     torch.manual_seed(seed)
     charmap, sets = {}, {}
     fit_rows = []
     for pair in opts.pop("fit").split(","):
-        fit_rows += build(*pair.split(":"), cache, charmap)
+        fit_rows += build(*pair.split(":")[:2], cache, charmap, *pair.split(":")[2:])
     for name, pair in opts.items():
-        sets[name] = build(*pair.split(":"), cache, charmap)
+        sets[name] = build(*pair.split(":")[:2], cache, charmap, *pair.split(":")[2:])
     for r in fit_rows + [r for rs in sets.values() for r in rs]:
         lay(r, charmap)
     A = fit_rows[0].logp.shape[1]
@@ -388,7 +403,9 @@ def main():
     if inp:
         model.load_state_dict(torch.load(inp))
     if steps:
-        opt = torch.optim.Adam(model.parameters(), lr=0.05)
+        slope_ids = set(id(w) for w in model.slopes())
+        opt = torch.optim.Adam([{"params": [w for w in model.parameters() if id(w) not in slope_ids], "lr": lr},
+                                {"params": model.slopes(), "lr": lrs}])
         groups = [Batch(g, scale) for g in buckets(fit, 40)]
         places = sum(r.n for r in fit)
         for step in range(1, steps + 1):
@@ -397,13 +414,16 @@ def main():
                 opt.zero_grad()
                 ll, _ = model(groups[gi])
                 loss = -ll.sum() / places * len(groups) + l2 * sum((w**2).sum() for w in model.slopes())
+                if not torch.isfinite(loss):
+                    print(f"fit step {step}: a group's code is not finite and is passed over", flush=True)
+                    continue
                 loss.backward()
                 opt.step()
                 total += -ll.sum().item()
-            if step == 1 or step % 10 == 0 or step == steps:
+            if step == 1 or step % 5 == 0 or step == steps:
                 print(f"fit step {step}: {total / places:.4f} bits a place on the fit rows", flush=True)
-        if out:
-            torch.save(model.state_dict(), out)
+                if out:
+                    torch.save(model.state_dict(), out)
     with torch.no_grad():
         sm = lambda v: torch.softmax(v, dim=0).numpy()
         print("\nthe rates with her read at zero")
