@@ -773,3 +773,66 @@ world's rows alone, read on the lined panel of moves and the code panel, stands 
 of lowercase, never trained: a close 32.8 bits a row against her face's 31.7, a reverse 22.6 against 21.7, a copy 8.2 against
 9.6; `sorted` 2.6 against 1.8): rates fitted on one world do not carry the addresses of another, and the fit that holds every
 world's rows together is the next read (`n1w_joint30.out`).
+
+### J0: the reader as built, its join read as one family (fixed 2026-12-03T03:14Z from `date -u`, before `j1_join.py` has read a row; host only, nothing trained)
+
+The join as built, `m ∝ p ((1 − ρ) u + ρ f)`, is the vote at a switch whose log-odds take her face's agreement with the
+reader's offer, `log₂(A ⟨p, f⟩)`, at a weight `κ` of one (`WalkerJoin.built_eq_voted`, `moved_odds`); the vote of N1w is
+`κ` at zero. The reader's kinds and their weights stand as F1's first state holds them, the slip shut. The switch's add over
+her read at the place is refit for `κ` at one, at zero, and free from one, on the alternate half of the worked world's 468
+training rows, and the 48 held chains are read. On record (`f1_fit_alone.out`): the chains at 4.96 nats a step as the state
+stands and 4.94 with the switch refit.
+
+- (a) The instrument: the join as built in its own form and the family at `κ` one differ at no place by more than a
+  millionth of a bit; the chains read 4.96 nats a step within 0.01 as the state stands, and `κ` one refit within 0.05 of 4.94.
+- (b) The vote at the state's switch with no refit reads 7 nats a step or more: the state's switch was trained under the
+  agreement term, and without it the switch stands shut where her face likes the offer.
+- (c) `κ` free settles strictly between 0.2 and 0.8, and its refit reads at least 0.1 nats a step under both pinned refits:
+  her face's agreement with the offer is evidence that the reader applies (a face sure of another symbol says the reader is
+  astray), and not at the full weight the product form gives it.
+- (d) The two pinned refits stand within 0.3 nats a step of each other: on the reader as built the join's form moves the
+  level little once the switch is refit. What the vote changes there is what the switch's state means (the refit's bias moves
+  by about the mean agreement), and what it changes in the walk is that an entry costs nothing until it has agreed.
+
+What a miss would name. (c) with `κ` at one or over: the product form is the law on these rows, and the walk's ruler is
+refit with the agreement term in its entering rate. With `κ` at zero: N1w's join stands alone. (d) with the vote more than
+0.3 under: the join alone is an arm worth the card before the walk.
+
+**J0 scored, 2026-12-03T03:17Z from `date -u`** (`j0_join.out`: 400 steps a fit on the fit half's 19,314 places; the state's switch stands
+at −6.02 bits inside an act with its running sum at a gain of zero).
+(a) The identity HIT (the largest difference of a place's code 1e-14 bits) and the chains as the state stands HIT (4.96). The
+third clause MISSED as written: `κ` one refit reads 4.26, and the 4.94 it was held to is the switch of the slip's joint fit
+read with the slip shut (`f1_fit_wide.out`); the switch refit alone on the narrow rows read 4.92 (`f1_fit_alone.out`, 3,639 fit
+places). No refit of the switch alone on the wide rows was on record, and it is worth 0.70 nats a step by itself.
+(b) HIT: the vote at the state's switch reads 7.74. Where the reader stands, `log₂(A ⟨p, f⟩)` has a mean of +3.19 bits and
+runs from −0.30 to +7.97 between its tenth and ninetieth hundredths: that spread is the factor the state's switch was fitted
+under.
+(c) `κ` free settles at 0.52, HIT; its refit reads 4.15, under the product form's 4.26 by 0.11 and level with the vote's
+4.14, so the second clause MISSED: on these rows a weight on her face's agreement buys nothing over the vote once the
+switch is refit.
+(d) HIT: 4.26 and 4.14, the vote 0.12 under. By the rule fixed with the guess the join alone is no arm before the walk.
+
+Beside the guesses, the lined panel of moves, which no row of this fit holds: a copy of lowercase letters reads 0.41 bits a
+row as the state stands, 1.61 under the product form refit, 4.10 under the vote refit and 2.09 with `κ` free; a reversal of
+them 0.38, 1.09, 1.35 and 0.82. A switch that stands at −6 bits and is opened by her face's agreement opens on a symbol
+it never met; one opened by slopes over her read, fitted on another world, does not. The agreement term carries a move to
+symbols it was not shown on, and that is read next in the walk (N1k).
+
+### N1k: her face's agreement in the walk (fixed 2026-12-03T03:17Z from `date -u`, before the ruler's word `agree` has read a row)
+
+The walk of N1w with one number more: before the symbol is read the walkers' odds against none are multiplied by
+`(A ⟨p, f⟩)^κ`, `κ` fitted from zero (zero is N1w's vote, one the product form). Two fits from the same start, the fit on
+the worked rows and the moves' training rows together at its thirtieth pass (`n1w_joint30.out`), 30 passes more each: the
+control as it is, the arm with `agree`. On record at the start: the held chains 0.53 nats a step; the moves' held half, a
+copy 5.3 bits a row and a reversal 14.2; on the lined panel a copy of lowercase letters 6.0 bits a row (7 of 32 with the
+written symbol on top throughout) and a reversal 12.8 (1 of 32).
+
+- (a) `κ` rises above 0.2.
+- (b) On the lined panel the arm's copy and reversal of lowercase letters each read at least 2 bits a row under the
+  control's at equal passes.
+- (c) The held chains stay within 0.1 nats a step of the control's.
+
+What a miss would name. (a) with `κ` at zero: in the walk the carried posterior already does what the agreement did for the
+reader as built, and the walk stays the vote. (b) missed with (a) met: the lowercase moves wait on the entries' slopes over
+her read and no weight on agreement reaches them; the read is then of her read at a move's first place on trained and
+untrained symbols.

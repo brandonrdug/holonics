@@ -2,13 +2,16 @@
 """The reader as one walk over the written passage with a carried posterior, fitted and read on her saved rows (guess N1).
 
 usage: n1_walk.py HERE fit=ROWS:PARTS[,ROWS:PARTS ...] [NAME=ROWS:PARTS ...] [panel=NAME] [cache=DIR] [steps=N] [l2=X]
-                  [lr=X] [lrs=X] [zero] [mixture] [seed=N] [out=FILE] [in=FILE]
+                  [lr=X] [lrs=X] [zero] [mixture] [local] [agree] [seed=N] [out=FILE] [in=FILE]
 
 `out=FILE` keeps the fitted rates (written at each printed step) and `in=FILE` starts from kept ones (`steps=0` then reads
 without fitting). `lr` is the descent's step for the rates and `lrs` the step for their slopes over her read (both 0.05
 where not given); a fit of the slopes begun from the rates fitted with `zero` takes `in=` that fit. With `local` the carried
 posterior is held between places (read at the next place, never trained through), so each rate is credited by the code of its
 own place alone: the covector an engine can take with no pass back along the passage.
+With `agree` the walkers' odds against none take, before the symbol is read, her face's agreement with what they offer,
+(A <p, f>)^kappa (A the alphabet's count, f the walkers' own face), kappa one number fitted from zero: at kappa zero the join
+is her face's vote, at one it is the join the reader was built with (`HolonicsResearch.HNN.WalkerJoin.built_eq_voted`).
 
 HERE is this file's folder (`u3_fields.py` names a worked chain's places by field). Each ROWS is a panel (name, prompt,
 reference; tab separated, a line feed written as backslash n) and each PARTS the lead's `read-kind-parts ... head reads` rows
@@ -232,9 +235,11 @@ class Batch:
 
 
 class Walk(torch.nn.Module):
-    def __init__(self, D, zero, tilted=True, local=False):
+    def __init__(self, D, zero, tilted=True, local=False, agree=False, alphabet=257):
         super().__init__()
         self.local = local
+        self.alphabet = alphabet
+        self.kappa = torch.nn.Parameter(torch.zeros(())) if agree else None
         P = torch.nn.Parameter
         self.zero, self.tilted = zero, tilted
         self.WA, self.WS = P(torch.zeros(len(A_MOVES), D)), P(torch.zeros(len(S_MOVES), D))
@@ -319,6 +324,14 @@ class Walk(torch.nn.Module):
             # the written symbol, and Bayes's rule
             xj, pxj = bt.x[:, j], bt.px[:, j]
             match = (bt.cls == xj[:, None]).float()
+            if self.tilted and self.kappa is not None:
+                # her face's agreement with what the walkers offer, taken before the symbol: their odds against none times (A <p, f>)^kappa
+                r_all = readers[0].sum(1) + readers[1].sum(1)
+                p_r = ((readers[0] + readers[1]) * bt.psrc[:, j, :]).sum(1)
+                s = torch.where(r_all > 1e-30, (self.alphabet * p_r / r_all.clamp(min=1e-30)).clamp(min=1e-30) ** self.kappa, torch.ones_like(r_all))
+                z = (none_new + sus_new[0].sum(1) + sus_new[1].sum(1) + r_all * s).clamp(min=1e-30)
+                readers = [readers[0] * (s / z)[:, None], readers[1] * (s / z)[:, None]]
+                none_new, sus_new = none_new / z, [sus_new[0] / z[:, None], sus_new[1] / z[:, None]]
             h0, h1 = readers[0] * match, readers[1] * match
             held = none_new + sus_new[0].sum(1) + sus_new[1].sum(1)
             if self.tilted:
@@ -405,9 +418,9 @@ def main():
         seen[r.kind] += 1
         (fit if seen[r.kind] % 2 == 1 else held).append(r)
     print(f"fit rows {len(fit)} ({sum(r.n for r in fit)} places), the other half {len(held)} ({sum(r.n for r in held)} places); her read {fit[0].reads.shape[1]} coordinates on a scale of {scale:.4f}; alphabet {A}; grounds ahead {K}, figures from an edge {KF}, units behind {U}")
-    model = Walk(fit[0].reads.shape[1], zero, "mixture" not in flags, "local" in flags)
+    model = Walk(fit[0].reads.shape[1], zero, "mixture" not in flags, "local" in flags, "agree" in flags, A)
     if inp:
-        model.load_state_dict(torch.load(inp))
+        model.load_state_dict(torch.load(inp), strict=False)  # rates kept before `agree` existed hold no kappa: it starts at zero
     if steps:
         slope_ids = set(id(w) for w in model.slopes())
         opt = torch.optim.Adam([{"params": [w for w in model.parameters() if id(w) not in slope_ids], "lr": lr},
@@ -427,7 +440,7 @@ def main():
                 opt.step()
                 total += -ll.sum().item()
             if step == 1 or step % 5 == 0 or step == steps:
-                print(f"fit step {step}: {total / places:.4f} bits a place on the fit rows", flush=True)
+                print(f"fit step {step}: {total / places:.4f} bits a place on the fit rows" + (f"; kappa {model.kappa.item():.3f}" if model.kappa is not None else ""), flush=True)
                 if out:
                     torch.save(model.state_dict(), out)
     with torch.no_grad():
