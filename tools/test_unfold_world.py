@@ -4,8 +4,9 @@ the surface's state lines (one length, held columns, each step one division of s
 product and upward for a quotient, a sum's and a difference's lines (two strands, the head's operands at the edges of their
 numbers), the world's reading of a written chain with a planted fault, a coarser chain as the same law at a higher radix, and the worked chain
 (each step a state and two plain records, with every stated move checked on the text), in ten and in any radix under the table that
-answers its records (the rules world), and the table world (an expression of letters evaluated a meeting a step under a table drawn
-afresh at every key). Run by gate 1."""
+answers its records (the rules world), the table world (an expression of letters evaluated a meeting a step under a table drawn
+afresh at every key), and the binary world (a multiplier of several places, and sums and differences worked in the product's form, in
+radix two). Run by gate 1."""
 import random
 import sys
 from pathlib import Path
@@ -361,6 +362,56 @@ def main():
         lines = prompt.split("\\n")
         panel_held &= whole.startswith(prompt + ref) and (lines[-1] + ref) in lines[:-1] and u.table_next(prompt.replace("\\n", "\n")) == ref
     check("the table panel's rows are held (a held passage, or held letters alone), the world's steps write each reference, and each ask is a line that stands in the table above it", panel_held)
+
+    # The binary world (the lead's draft of December 3): the worked chain with a multiplier of several places, and sums and
+    # differences in the product's form, in radix two.
+    answered = sized = recorded = True
+    for _ in range(2000):
+        b = rng.choice([2, 2, 2, 3, 7, 10])
+        x, y = rng.randrange(b ** rng.randrange(1, 9)), rng.randrange(b ** rng.randrange(1, 9))
+        m = rng.randrange(2, 40)
+        def records_true(lines):
+            ok = True
+            for line in lines:
+                if " = " not in line:
+                    continue
+                left, right = line.split(" = ")
+                p, o, q = left.split(" ")
+                p, q = u.numeral_value(p, b), u.numeral_value(q, b)
+                value = p * q if o == "*" else p + q if o == "+" else p - q
+                ok &= u.numeral_value(right, b) == value and value >= 0
+            return ok
+        lines, answer = u.worked_chain(x, m, b)
+        answered &= u.numeral_value(answer, b) == x * m
+        recorded &= records_true(lines)
+        for sign in (1, -1):
+            X, Y = (max(x, y), min(x, y)) if sign < 0 else (x, y)
+            lines, answer = u.worked_sum_chain(X, Y, sign, b)
+            answered &= u.numeral_value(answer, b) == X + sign * Y
+            sized &= len(lines) == (0 if X < b and Y < b else 3 * max(len(u.digits(X, b)), len(u.digits(Y, b))))
+            recorded &= records_true(lines)
+    check("a worked chain with a multiplier of several places, and a sum's and a difference's, answer the expression in every radix", answered)
+    check("a sum's and a difference's chain write three lines a place of the longer operand, and every record they write is true and never negative", sized and recorded)
+    check("a multiplier of one place writes the product's chain as before",
+          u.worked_record(7583, 5) == ("7583 * 5 = ", "\n7583 * 5 + 0\n3 * 5 = 15\n15 + 0 = 15\n5 758 * 5 + 1\n8 * 5 = 40\n40 + 1 = 41\n15 75 * 5 + 4\n5 * 5 = 25\n25 + 4 = 29\n915 7 * 5 + 2\n7 * 5 = 35\n35 + 2 = 37\n37915"))
+    check("a binary product's head multiplies a digit by the multiplier and adds a carry of several places",
+          u.worked_record(11, 5, 2) == ("1011 * 101 = ", "\n1011 * 101 + 0\n1 * 101 = 101\n101 + 0 = 101\n1 101 * 101 + 10\n1 * 101 = 101\n101 + 10 = 111"
+                                                       "\n11 10 * 101 + 11\n0 * 101 = 0\n0 + 11 = 11\n111 1 * 101 + 1\n1 * 101 = 101\n101 + 1 = 110\n110111")
+          and u.worked_sum_record(16, 7, -1, 2)[1].split("\n")[2:4] == ["1 + 0 = 1", "10 - 1 = 1"])
+    draws = [u.binary_draw(k) for k in range(900)]
+    check("a section's binary draw is a product with a multiplier of two or three places, a sum or a difference whose first operand is the larger, never held",
+          all(not u.held(u.binary_expression(op, x, y)) and x < 256 and (2 <= y < 8 if op == "*" else y < 256) and (op != "-" or x >= y) for op, x, y in draws)
+          and {op for op, _, _ in draws} == set("*+-") and all(u.held(u.binary_expression(*u.binary_draw(k, True))) for k in range(100)))
+    rows = [line.split("\t") for line in u.binary_panel()]
+    groups = {}
+    for name, _, _ in rows:
+        groups[name.rsplit(":", 1)[0]] = groups.get(name.rsplit(":", 1)[0], 0) + 1
+    check("the binary panel's rows are held, at most eight a kind and width and eight at every width from six places, and each reference is the world's record of its question",
+          len({r[0] for r in rows}) == len(rows) and all(v <= 8 for v in groups.values())
+          and all(groups.get(f"binary:{k}-w{w}") == 8 for k in ("product", "sum", "difference") for w in (6, 7, 8))
+          and all(u.held(prompt[:-3]) and prompt + ref.replace("\\n", "\n") == "".join(u.worked_record(u.numeral_value(prompt.split(" ")[0], 2), u.numeral_value(prompt.split(" ")[2], 2), 2)
+                  if " * " in prompt else u.worked_sum_record(u.numeral_value(prompt.split(" ")[0], 2), u.numeral_value(prompt.split(" ")[2], 2), 1 if " + " in prompt else -1, 2))
+                  for _, prompt, ref in rows))
 
 
 if __name__ == "__main__":
