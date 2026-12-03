@@ -1596,3 +1596,30 @@ geometry record's §8).
   count of turns as a read.
 - (a) held and (b) missed: the departures move to the first state's strand, where Begin(1) stands already and the weight is
   the term.
+
+### F2b's founding (written 2026-12-03T12:40Z from `date -u`, before the arm trains)
+
+The lead built `figured` (build e5wj) and wrote the founding rows from the line's base, G1A's sixth step, with the 48
+addresses at zero: the worked training rows (288 rows, 6,350 places), the code panel (256 rows, 845 places) and the worked
+panel (56 rows, 8,282 places). [`f2_fit.py`](f2_fit.py) fitted the 13 rows on the training rows' alternate half
+([`f2_fit.out`](f2_fit.out), free slopes over her read; [`f2_fit_through.out`](f2_fit_through.out), the same fit through
+the state's own ten kinds' rows). The free fit founds the arm.
+
+Read with no training. Bits a place on the held worked panel, addresses shut against fitted:
+
+| field | shut | fitted |
+|---|---|---|
+| the product's first operand (the addresses' share there 0.95) | 0.72 | 0.04 |
+| a strand's first place after settled digits | 2.52 | 0.08 |
+| older settled digits, later places | 2.99 | 0.59 |
+| the answer's settled digits | 2.30 | 0.19 |
+
+The form places rise from 0.23 to 0.27 over 4,056 places.
+
+The code panel's expected whole rows (the sum over rows of `2^(−bits)`) go from 211.0 shut to 213.4 fitted; the addresses
+stand at all its places. The training rows outside the products are unchanged: no address stands there.
+
+The through fit holds the product's first operand at only 0.19 bits and the code panel at 212.8. The founding rule of the
+morning (found a host fit through rows the card trained) was set against slopes that hold only the symbols their rows
+showed. Its reason does not reach these rows: the addresses stand only in acts of several lines, and the one other kind they
+reach, the code panel, gains. So the free fit founds (`agent-inferred`).
