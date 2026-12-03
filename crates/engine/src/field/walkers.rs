@@ -137,6 +137,13 @@ pub struct WalkerRows {
     /// reader's own question and whether it is believed is the join's; an own code that raises the walkers' mass charges every world
     /// with nothing to read.
     pub own: bool,
+    /// [definition; the formal thread, December 3, guess N1x] **The close is the walk's own question too** (`closes`, beside `own`):
+    /// the own comparison also credits a reading walker's choice between the hold and the move to the unit's mark, the two at their
+    /// joint share held, a hold's mass standing in the walk's own code spread over the alphabet as the rest's does. Why: the mark reads
+    /// no place of the passage, so no symbol the passage holds by chance credits it (the reason the hold is otherwise the joint's
+    /// alone), and where her face already writes the close the joint return credits the walk nothing, so a forward walker at its
+    /// operand's end holds and leaves and the close of an unmet operand is never offered (N1s).
+    pub closes: bool,
 }
 
 /// [definition; the formal thread, December 3] **A region's landmarks**, from the boundary chart's two marks: each place's unit (a mark
@@ -454,6 +461,8 @@ struct Reach {
     paired: u128,
     pool: u128,
     own: u128,
+    /// The mass a hold keeps (read only under [`WalkerRows::closes`]).
+    holds: u128,
 }
 
 /// The floor of a mass's part at a rate, both on `2^(−62)`.
@@ -534,7 +543,7 @@ impl WalkerRows {
         }
         biases[ENTER_AT] = nats(-2);
         biases[HAND_AT] = nats(2);
-        Self { alphabet, width, mark, ground, slopes: vec![0; ROWS * 2 * width], biases, agree: None, own: false }
+        Self { alphabet, width, mark, ground, slopes: vec![0; ROWS * 2 * width], biases, agree: None, own: false, closes: false }
     }
 
     /// The rows as read from a state's text, held to their lengths.
@@ -545,7 +554,7 @@ impl WalkerRows {
         if mark >= alphabet || ground >= alphabet || mark == ground {
             return refuse("walkers: the unit's mark and the ground are not two classes of the alphabet");
         }
-        Ok(Self { alphabet, width, mark, ground, slopes, biases, agree, own })
+        Ok(Self { alphabet, width, mark, ground, slopes, biases, agree, own, closes: false })
     }
 
     /// The count of the rows' entries as material: the slopes, the biases and (under `agree`) the agreement's weight.
@@ -580,26 +589,31 @@ impl WalkerRows {
         Ok(Self { agree: Some(0), ..self.clone() })
     }
 
-    /// The text: `walkers A D mark M ground G[ agree][ own]`, then the slopes' line, the biases' and the agreement's weight's.
+    /// The text: `walkers A D mark M ground G[ agree][ own][ closes]`, then the slopes' line, the biases' and the agreement's weight's.
     pub fn to_text(&self) -> String {
         let line = |v: &[i32]| v.iter().map(i32::to_string).collect::<Vec<_>>().join(" ");
         let agree = self.agree.map_or(String::new(), |k| format!("{k}\n"));
-        format!("walkers {} {} mark {} ground {}{}{}\n{}\n{}\n{}", self.alphabet, self.width, self.mark, self.ground, if self.agree.is_some() { " agree" } else { "" }, if self.own { " own" } else { "" }, line(&self.slopes), line(&self.biases), agree)
+        format!("walkers {} {} mark {} ground {}{}{}{}\n{}\n{}\n{}", self.alphabet, self.width, self.mark, self.ground, if self.agree.is_some() { " agree" } else { "" }, if self.own { " own" } else { "" }, if self.closes { " closes" } else { "" }, line(&self.slopes), line(&self.biases), agree)
     }
 
     /// The rows from their text ([`WalkerRows::to_text`]): the head's line and the lines after it.
     pub fn from_text(head: &str, lines: &mut dyn Iterator<Item = &str>) -> Result<Self> {
-        const BAD: &str = "walkers: a head that is not `walkers A D mark M ground G[ agree][ own]`, or a line that is not integers";
+        const BAD: &str = "walkers: a head that is not `walkers A D mark M ground G[ agree][ own][ closes]`, or a line that is not integers";
         let words: Vec<&str> = head.split_whitespace().collect();
         let number = |w: Option<&&str>| w.and_then(|w| w.parse::<usize>().ok()).ok_or(crate::field::TowerError::Refused(BAD));
-        if words.len() < 7 || words[0] != "walkers" || words[3] != "mark" || words[5] != "ground" || words[7..].iter().any(|w| !["agree", "own"].contains(w)) {
+        if words.len() < 7 || words[0] != "walkers" || words[3] != "mark" || words[5] != "ground" || words[7..].iter().any(|w| !["agree", "own", "closes"].contains(w)) {
             return refuse(BAD);
         }
         let (alphabet, width, mark, ground) = (number(words.get(1))?, number(words.get(2))?, number(words.get(4))?, number(words.get(6))?);
         let mut row = || -> Result<Vec<i32>> { lines.next().ok_or(crate::field::TowerError::Refused(BAD))?.split_whitespace().map(|w| w.parse::<i32>().map_err(|_| crate::field::TowerError::Refused(BAD))).collect() };
         let (slopes, biases) = (row()?, row()?);
         let agree = if words[7..].contains(&"agree") { Some(row()?.first().copied().ok_or(crate::field::TowerError::Refused(BAD))?) } else { None };
-        Self::read(alphabet, width, mark, ground, slopes, biases, agree, words[7..].contains(&"own"))
+        let mut out = Self::read(alphabet, width, mark, ground, slopes, biases, agree, words[7..].contains(&"own"))?;
+        out.closes = words[7..].contains(&"closes");
+        if out.closes && !out.own {
+            return refuse("walkers: the close credited by the walk's own comparison with no own comparison");
+        }
+        Ok(out)
     }
 
     /// [definition; the formal thread, December 3] **Founded from a ruler's fitted rates at a share.** The text (one line a name, the
@@ -1000,7 +1014,8 @@ impl WalkerRows {
         }
         let tbar = div_nearest(kept.by_symbol.iter().map(|&(c, r)| tc[c] * i128::from(r)).sum(), rho);
         // the own comparison's gain a unit of mass on the written symbol, ρ′/q_own on 2^(−24) (over ρ at each release)
-        let own_gain = if self.own && offer.on(x) != 0 { div_nearest(i128::from(offer.mass) << COVECTOR_BITS, i128::from(offer.held / self.alphabet as u64 + offer.on(x))) } else { 0 };
+        // (under `closes` a hold's flat share is credited where no reader holds the symbol too)
+        let own_gain = if self.own && (offer.on(x) != 0 || self.closes) { div_nearest(i128::from(offer.mass) << COVECTOR_BITS, i128::from((offer.held / self.alphabet as u64 + offer.on(x)).max(1))) } else { 0 };
         let reach = |acc: &mut Reach, to: Target, mass: u64| match to {
             Target::Reads(_) | Target::Marks => {
                 let c = if let Target::Reads(s) = to { marks.classes[s] } else { self.mark };
@@ -1016,7 +1031,7 @@ impl WalkerRows {
                 }
             }
             Target::Pool => acc.pool += u128::from(mass),
-            Target::Holds => {}
+            Target::Holds => acc.holds += u128::from(mass),
         };
         let mut reader = vec![[Reach::default(); READER_MOVES]; HANDS * READER_MENUS];
         let mut holder = vec![[Reach::default(); HOLDER_MOVES]; HANDS * NEXT_KINDS];
@@ -1068,6 +1083,19 @@ impl WalkerRows {
             let (hand, combo) = (i / READER_MENUS, i % READER_MENUS);
             let mut d = [0i128; READER_MOVES];
             menu_back(accs, &kept.rates.reader[i], &READER_READS, &mut d);
+            // under `closes`, the pair of the hold and the mark at their joint share: the mark's mass on the symbol, the hold's spread
+            // over the alphabet
+            if self.closes && own_gain != 0 {
+                let rates = &kept.rates.reader[i];
+                let es = [-div_nearest((accs[HOLD].holds as i128).saturating_mul(own_gain), rho * self.alphabet as i128), owned(&accs[TO_MARK])];
+                let share = i128::from(rates[HOLD]) + i128::from(rates[TO_MARK]);
+                let sum = es[0] + es[1];
+                if share > 0 && sum != 0 {
+                    for (k, e) in [HOLD, TO_MARK].into_iter().zip(es) {
+                        d[k] += e - div_nearest(i128::from(rates[k]) * sum, share);
+                    }
+                }
+            }
             for (m, &v) in d.iter().enumerate().filter(|&(_, &v)| v != 0) {
                 g[at + hand * READER_MOVES * NEXT_KINDS + m * NEXT_KINDS + combo % NEXT_KINDS] += v;
                 if (combo / NEXT_KINDS) % 2 == 1 {
@@ -1322,6 +1350,67 @@ mod tests {
         let mut lines = text.lines();
         let head = lines.next().unwrap();
         assert!(WalkerRows::from_text(head, &mut lines).is_err());
+        (rows.own, rows.closes) = (true, true);
+        let text = rows.to_text();
+        let mut lines = text.lines();
+        assert_eq!(WalkerRows::from_text(lines.next().unwrap(), &mut lines).unwrap(), rows, "the close's word round-trips");
+        let text = rows.to_text().replacen(" own", "", 1);
+        let mut lines = text.lines();
+        assert!(WalkerRows::from_text(lines.next().unwrap(), &mut lines).is_err(), "the close with no own comparison is refused");
+    }
+
+    /// [definition; the formal thread, December 3, guess N1x] **The close credits the mark against the hold and nothing else**: with
+    /// `closes` beside `own`, the return differs from the return without it only at a reader menu's hold and mark (every other entry
+    /// bit for bit, with the two moves' slopes over her read), within each menu the two differences cancel to a grain (the pair's share
+    /// is held), and summed over the places where the mark is written the mark's bias takes a descent (a negative covector) and the
+    /// hold's the opposite. Against the ruler: `the_scan_and_its_return_stand_within_a_grain_of_the_rulers`.
+    #[test]
+    fn the_close_credits_the_mark_against_the_hold_at_their_joint_share() {
+        let exponential = Exponential::new(FACE_BITS);
+        let (mut rows, classes, operands, faces) = drawn();
+        rows.own = true;
+        let closing = WalkerRows { closes: true, ..rows.clone() };
+        let marks = Landmarks::of(&classes, rows.mark, rows.ground);
+        let acts = [(18usize, 29usize, classes.len())];
+        let (mut walk, mut at_mark) = (Walk::default(), [0i128; 2]);
+        let pair = |hand: usize, m: usize, k: usize| hand * READER_MOVES * NEXT_KINDS + m * NEXT_KINDS + k;
+        for t in 0..classes.len() {
+            let x = classes[t];
+            let (offer, kept) = rows.offer(&exponential, &marks, &acts, &mut walk, t, &operands[t], &|c| faces[t][c], true);
+            rows.settle(&marks, &mut walk, &offer, x);
+            if offer.mass == 0 {
+                continue;
+            }
+            let (_, switch, by_share) = joined(&offer, &faces[t], x);
+            let (mut g, mut gc) = (vec![0i128; rows.len()], vec![0i128; rows.len()]);
+            rows.returned(&marks, &acts, t, &operands[t], &|c| faces[t][c], kept.as_ref().unwrap(), &offer, x, switch, &by_share, &mut g);
+            closing.returned(&marks, &acts, t, &operands[t], &|c| faces[t][c], kept.as_ref().unwrap(), &offer, x, switch, &by_share, &mut gc);
+            let at = ROWS * 2 * rows.width;
+            let mut touched = vec![false; rows.len()];
+            for hand in 0..HANDS {
+                for k in 0..NEXT_KINDS {
+                    let (h, m) = (at + pair(hand, HOLD, k), at + pair(hand, TO_MARK, k));
+                    let (dh, dm) = (gc[h] - g[h], gc[m] - g[m]);
+                    assert!((dh + dm).abs() <= 2, "place {t}: the pair's differences cancel ({dh} and {dm})");
+                    (touched[h], touched[m]) = (true, true);
+                    if x == rows.mark {
+                        at_mark[0] += dh;
+                        at_mark[1] += dm;
+                    }
+                }
+                for m in [HOLD, TO_MARK] {
+                    touched[at + FIRST_AT + hand * READER_MOVES + m] = true;
+                    touched[at + LAST_AT + hand * READER_MOVES + m] = true;
+                }
+            }
+            for m in [HOLD, TO_MARK] {
+                touched[m * 2 * rows.width..(m + 1) * 2 * rows.width].fill(true);
+            }
+            for i in (0..rows.len()).filter(|&i| !touched[i]) {
+                assert_eq!(gc[i], g[i], "place {t}: entry {i} moves only under the hold or the mark");
+            }
+        }
+        assert!(at_mark[1] < 0 && at_mark[0] > 0, "where the mark is written its move descends against the hold: {at_mark:?}");
     }
 
     /// The joined code of the written symbol in bits from an offer, `−log₂ p(x) (h + ρ R(x)/P)`, with the covectors the join
@@ -1341,13 +1430,13 @@ mod tests {
     }
 
     /// [measurement; the formal thread, December 3] **The scan and its return against the float ruler** (`n1_walk.py` run by
-    /// `n1_walk_vectors.py` on a drawn passage, rates, reads and faces; `handed`, `mark`, `local`, `own given`). The rows are founded from
+    /// `n1_walk_vectors.py` on a drawn passage, rates, reads and faces; `handed`, `mark`, `local`, `own given`, and `closes`). The rows are founded from
     /// the ruler's rates' text at a share of one. At each place of her act the readers' mass and its share on the written symbol
     /// stand within `2^(−16)` of the ruler's, and the joined code and the walk's own code within `2^(−16)` bits, with the
     /// agreement's weight at zero and at 0.4 (the own code at zero alone; under the agreement the move to the mark is shut on both
     /// sides, the ruler's agreement not renormalizing the mark's mass). The return summed over the act's places stands within
     /// `2^(−16)` of the ruler's descent's covector (bits a bit) at every bias, at the agreement's weight and at every slope over her
-    /// read. The grain is the conversion's: the ruler's rates arrive in three decimals of a natural logarithm and stand here on
+    /// read, and with `closes` at the readers' biases and slopes (the ruler's `closed` lines). The grain is the conversion's: the ruler's rates arrive in three decimals of a natural logarithm and stand here on
     /// `2^(−16)` bits. As read on December 3 the worst differences were 2.4 millionths at a mass, 7.2 millionths of a bit at a code
     /// and 3.5 millionths at a covector's entry.
     #[test]
@@ -1431,6 +1520,24 @@ mod tests {
                 read += usize::from(want.abs() > code_grain);
             }
         }
+        // with the close and the same rates: the own comparison credits the pair of the hold and the mark at their joint share
+        let gc = returned(&WalkerRows { closes: true, ..rows.clone() });
+        let closed = |name: &str| -> Vec<f64> { RULER.lines().filter_map(|l| l.strip_prefix("closed ")).filter_map(|l| l.strip_prefix(name)).filter(|l| l.starts_with(' ')).flat_map(|l| l.split_whitespace().map(|w| w.parse().unwrap())).collect() };
+        let mut moved = 0;
+        for (name, first) in [("cA", 0), ("cAs", FIRST_AT), ("cAe", LAST_AT)] {
+            for (i, want) in closed(name).iter().enumerate() {
+                let got = gc[at + first + i] as f64 / bias_grain;
+                worst[2] = worst[2].max((got - want).abs());
+                assert!((got - want).abs() <= code_grain, "the closed covector at {name}[{i}]: {got} against the ruler's {want}");
+                moved += usize::from((gc[at + first + i] - g[at + first + i]).abs() as f64 / bias_grain > code_grain);
+            }
+        }
+        for (i, want) in closed("WA").iter().enumerate() {
+            let got = gc[(i / width) * 2 * width + i % width] as f64 / bias_grain / f64::from(1u32 << FACE_BITS);
+            worst[2] = worst[2].max((got - want).abs());
+            assert!((got - want).abs() <= code_grain, "the closed covector at WA[{i}]: {got} against the ruler's {want}");
+        }
+        assert!(moved > 4, "the close moves {moved} of the readers' biases over the grain");
         assert!(read > 60, "{read} entries of the ruler's covector stand over the grain");
         println!("the worst differences from the ruler: masses {:.3e}, codes {:.3e} bits, covectors {:.3e}", worst[0], worst[1], worst[2]);
     }

@@ -725,6 +725,31 @@ read by who paid says so. (c) with the run after the value cheap: her codes weig
 where a count of agreeing places does not, and the ruler is redone on her codes before any kind is ordered. (d) with the
 two-value rows low under a switch read at each place: the bare ask's term was not the switch alone.
 
+**T1 scored (2026-12-03T05:38Z from `date -u`), from the lead's three steps of 100 sections** (arm and control from V1A's step
+6, the control the same sections without the world; `t1_places.py` on the lead's `read-place-shares` of the panel's 54
+records with the chain given, at the control's step 0 and both lines' step-3 means: `t1_places.out`). No clause holds; (d) is
+unscored, the run having written no bare question.
+
+- (a) Missed. Before any section a record's answer reads 0.588 nats a place (asked 0.35 or less), the reader's share 0.998.
+  After 300 sections 0.383 in the arm against the control's 0.550 (asked 0.10 or less), the share 0.992; the held letters'
+  rows 0.516 against the section letters' 0.251, dearer by 0.27 (asked within 0.05).
+- (b) Missed. After 300 sections an answer under a ring reads 0.395 nats a place and under a drawn table 0.312 (asked within
+  0.03), the reader's share 0.99 under both; rows whose two signs mix a ring and a drawn table 0.458.
+- (c) Missed in two parts of four. A step of a chain costs 19.9 nats (the control's 39.3), the run after the value 0.547 of it
+  (asked 0.6 or more); a record's left side inside parentheses 5.17 nats over its five places (asked 1.5 or more), at its
+  line's first place 2.51 (asked 0.3 or less).
+
+Her writes beside it (the lead's report): the asks' first symbol against the reference 127 of 174 in the arm at step 3
+against 146 in the control; the held records written from the chain's start answer 4 of 54 at their first place against 6,
+then repeat one record line or drift into new letters. Read with the chain given, the joined face's top is the answer at 153
+of 174 in the arm (section letters 82 of 87, held 71 of 87) against the control's 155 (79 and 76): the world moved the
+answer from her face onto the reader (her own face 1.80 nats a place there against 1.48, the switch 0.77 against 0.59) and
+the held letters' answers fell.
+
+What the miss names, by the guess's own reading. (a) with the held letters dearer by more than 0.05: the key reads which
+symbols stand at the place, and its refit on her read less its symbol part is the next term the guess named. The line does
+not take the table world on this guess: the writes moved down where the code with the chain given moved up.
+
 ## N1: the reader as one walk with a carried posterior (fixed 2026-12-03T02:20Z from `date -u`, before the ruler exists and before any read of it on her rows; host only, nothing trained)
 
 The law under test (the record of December 3, the reader as an alignment). The reader's kinds as built (held lags, mirrors,
@@ -1212,3 +1237,54 @@ both arms' saved means over the whole panel.
 What a miss would name. (a) with (b) holding: the deposit credits the walk where she is shown and her writes compound what it
 leaves at the answer's leading digits (N1s: 1.71 bits a place there against 0.39 at a state's newest digit). (c): an
 entering rate astray on a world the founding did not read costs its mass there, and the rows of that world enter the fit.
+
+### N1x: the close is the walk's own question (fixed 2026-12-03T05:20Z from `date -u`, before the ruler's word `closes` has read a row)
+
+N1s's miss, read at its menus: a forward reading walker at its operand's end holds (0.46 where its next place is a figure's
+last place, the hold's added log-odds +6.38 in its unit's last figure against the mark's +2.16), and a holder there leaves
+(0.97). The own comparison of §11.4 reaches the mark's move only among the reading moves, at their joint share, which the
+hold leaves near zero; the hold against the mark is the joint code's alone, and on every trained set her face writes the
+close (0.001 bits at a capitals copy's), so nothing credits the mark there. The mark reads no place of the passage, so
+§11.4's reason for keeping the hold from the own comparison (a symbol the passage holds by chance credits a walker) does
+not reach the pair of the hold and the mark. The word `closes`: the own comparison credits that pair too, held at its joint
+share, a hold's mass standing in the walk's own code spread over the alphabet.
+
+Arm and control from N1s's rates, 10 passes each on N1s's rows with N1s's words, the control without `closes`.
+
+- (a) A lowercase copy's last place reads 0.5 bits or under in the arm (the control's at 3 or over), the walkers' mass there
+  0.7 or over.
+- (b) A lined lowercase copy reads at least 2.0 bits a row under the control's, and its expected whole writes are 8 of 32 or
+  more.
+- (c) The reversals of lowercase and the capitals', digits' and brackets' moves within 0.2 bits a row of the control's, and
+  the held chains within 0.1 nats a step of it.
+
+What a miss would name. (a) with the mass high and the share on the mark low: the mark's walkers are lifted where her face
+does not write the close, and the vote, not the menu, holds them down. (a) with the mass low: a holder's leaving at the
+close takes the mass before the reader's menu is credited, and the holder's menu takes the mark too. (c) on the chains: a
+walker at a unit's end inside a chain moves to the mark where she writes on, and the pair's credit at places she does not
+close (the hold's flat share against nothing) is too weak to hold it back.
+
+**N1x scored (2026-12-03T05:31Z from `date -u`), 10 passes each, from N1s's final rates** (0.111 bits a place on the fit rows at
+the arm's end; read again with the ruler's new line, a row's last place, which the run did not print). One clause of three holds.
+
+- (a) Missed by the line. A lowercase copy's last place reads 0.546 bits in the arm (asked 0.5 or under), the walkers' mass
+  there 0.87 and its share on the written symbol 0.96; the control's reads 2.44 with the mass at 0.18 (N1s's own rates, read
+  the same way, 2.97 and 0.03).
+- (b) Holds. A lined lowercase copy reads 1.36 bits a row against the control's 3.54, its expected whole writes 14.0 of 32
+  against 3.8 (whole by the top 21 of 32 against 4).
+- (c) Missed by the band, toward a cheaper code: the lowercase reversal 0.53 bits a row against 0.84, the brackets' copy 0.58
+  against 0.93 and their reversal 0.34 against 0.64; the capitals' and digits' moves stand within 0.05 and the held chains at
+  1.25 nats a step against 1.30.
+
+What the arm costs where no clause looked: the held half's long copies 9.84 bits a row against 6.14 (whole by the top 24 of 48
+against 22, the expected whole writes 21.3 against 22.1, so a few rows pay it), the lined products of two to five figures 0.9
+to 2.7 bits a row dearer (the walk already dearer than her face alone there in both), the lined differences 0.28 and sums 0.13
+dearer, and the code panel's sorts and sums 0.11 and 0.06.
+
+What the miss names, by the guess's own reading. Neither case the guess named: the mass is high and its share on the mark near
+whole, so the close is offered where it is written, and the place stands 0.05 bits over the line at a mean mass of 0.87 (not read
+row by row). The forward walker's added log-odds in its unit's last figure moved from the hold's +6.38 and the mark's +2.16
+to +5.86 and +2.64: ten passes moved the pair half a bit each way. The long copies' tail and the dearer lined products are
+read, not yet placed; the reading that would place them is the arm's places by field on those rows. The close is a word of the
+engine's walkers (`own closes`), held against the ruler; it does not enter the line on this guess, and W0 may read it as a
+second founding beside N1s's, a read and no change to the line.

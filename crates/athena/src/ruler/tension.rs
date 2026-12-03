@@ -3687,16 +3687,18 @@ pub fn found_ground(args: &[String]) -> Result<()> {
 }
 
 /// [definition; the formal thread, December 3] `found-walkers UNITS UNITS_SHA CODEC CODEC_SHA STATE STATE_SHA RATES RATES_SHA SHARE OUT
-/// [own]`: **the learner whose reader is one walk** ([`holonics_engine::field::walkers`]): the walkers' rows founded from a ruler's
+/// [own [closes]]`: **the learner whose reader is one walk** ([`holonics_engine::field::walkers`]): the walkers' rows founded from a ruler's
 /// fitted rates (`RATES`, the text [`holonics_engine::field::walkers::WalkerRows::founded_from`] reads; entries through the fovea's
 /// kinds where the text says so) at `SHARE`, with the chart's opening unit as the unit's mark ([`Codec::opening`]) and its word break as
 /// the ground ([`Codec::ground`]), laid last in the material ([`Learner::with_walkers`]); `own` lets the walk's own code credit its
-/// reading moves ([`holonics_engine::field::walkers::WalkerRows::own`]). Refused on a state whose fovea's shares do not join her face
+/// reading moves ([`holonics_engine::field::walkers::WalkerRows::own`]), and `own closes` also its readers' choice between the hold and
+/// the mark at their joint share ([`holonics_engine::field::walkers::WalkerRows::closes`]). Refused on a state whose fovea's shares do not join her face
 /// under its own budget. The card refuses a field with walkers until their card realization is built.
 pub fn found_walkers(args: &[String]) -> Result<()> {
-    let own = args.len() == 12 && args[11] == "own";
-    if args.len() != 11 && !own {
-        return Err("found-walkers UNITS UNITS_SHA CODEC CODEC_SHA STATE STATE_SHA RATES RATES_SHA SHARE OUT [own]".into());
+    let words = &args[args.len().min(11)..];
+    let (own, closes) = (words.first().is_some_and(|w| w == "own"), words.get(1).is_some_and(|w| w == "closes"));
+    if args.len() < 11 || words.len() != usize::from(own) + usize::from(closes) {
+        return Err("found-walkers UNITS UNITS_SHA CODEC CODEC_SHA STATE STATE_SHA RATES RATES_SHA SHARE OUT [own [closes]]".into());
     }
     let units = units_of(&args[1], &args[2])?;
     let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
@@ -3710,10 +3712,10 @@ pub fn found_walkers(args: &[String]) -> Result<()> {
     let ground = codec.ground().ok_or("a codec that writes no ground as one class")?;
     let f = learner.field.fovea.as_ref().ok_or("a state with no fovea")?;
     let mut rows = holonics_engine::field::walkers::WalkerRows::founded_from(&rates, learner.field.declaration.alphabet, mark, ground, &args[9], Some(f)).map_err(|e| e.to_string())?;
-    rows.own = own;
+    (rows.own, rows.closes) = (own, closes);
     let next = learner.with_walkers(rows).map_err(|e| e.to_string())?;
     let w = next.field.walkers.as_ref().ok_or("no walkers")?;
-    println!("FOUND_WALKERS mark={mark} ground={ground} width={} rows={} agree={} own={own}", w.width, w.len(), w.agree.is_some());
+    println!("FOUND_WALKERS mark={mark} ground={ground} width={} rows={} agree={} own={own} closes={closes}", w.width, w.len(), w.agree.is_some());
     write_new(out, next.to_text().as_bytes())?;
     Ok(())
 }
