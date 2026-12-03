@@ -716,3 +716,30 @@ is not taken up again, and the term is the rate of return. The first operand hig
 the count of figures from the line's end is not the address, and the read names which landmark is. (c) over: mass sits on
 walkers where none applies, and the leaving rate is the term. (d) over with (a) met: the moves are told apart only by her
 read, and its part is then read by set of symbols before any founding.
+
+**N1 scored for the join as fixed, 2026-12-03T02:31Z** (`n1_walk_mixture.out`: 16 passes over the fit rows, the code flat from the tenth).
+(a) MISSED: the held chains 12.41 nats a step, her face alone 12.42. The walk never left her face: entering stood at 0.091
+with her read at zero (0.119 at the start) and no address gathered mass. (b) to (d) are not scored on a walk that did not
+form. The ruler's mechanics hold on a planted row (a copy of five items under a face uniform over forty symbols, the entry
+set by hand at the second figure of her own unit: 0.01 to 0.25 bits a place against 5.3), so the miss is the law's as
+stated, and the term misread is the join. Under the plain mixture a walker that enters at an unsure address spreads its
+mass over symbols her face had already put aside, and the joined face pays for that mass at every place her face is
+sure of; the descent's first move from an even start is to shut entering, and a shut entry has no descent left (the
+slip's founding fit taught the same thing on the product join an hour before).
+
+### N1w: her face votes among the walkers (fixed 2026-12-03T02:31Z from `date -u`, before the ruler holds this join and before any read of it)
+
+The join re-derived. That a source applies and which source applies are two questions. Whether: a mixture, the posterior's
+mass `ρ` on walkers against the mass on none. Which, given that one applies: her face is evidence about the symbol like any
+other, so a walker's share is its mass times her face's share of the symbol it would read, `π(s) p(u_s)/⟨p, f⟩`, `f` the
+walkers' own face and `⟨p, f⟩ = Σ_c p(c) f(c)`. The joined face is `q(c) = p(c) ((1 − ρ) + ρ f(c)/⟨p, f⟩)`, and Bayes's
+rule gives a walker that read the written symbol the factor `1/⟨p, f⟩` against none: the evidence the running switch
+already sums (`log₂ f(x) − log₂ ⟨p, f⟩`). A lone walker on one symbol joins as in the plain mixture; walkers spread over
+many places leave her face nearly as it was, so an entry costs nothing until it has agreed. The join as built,
+`m ∝ p ((1 − ρ) u + ρ f)`, is this same family read at a switch whose odds are multiplied by `A ⟨p, f⟩` (the alphabet's
+count times her face's liking for what the reader offers): with her face at a half on a symbol an astray reader offers,
+a switch set at 0.1 acts at 0.93. That is where the closes' swings under each refit came from.
+
+The guesses are N1's own, (a) to (d) with the same numbers, on the same rows and state, for this join; and (e): with her
+read unread (every slope at zero) the mass on walkers with her read at zero rises above a half at entry, where the plain
+mixture's fell.

@@ -2,7 +2,9 @@
 """The reader as one walk over the written passage with a carried posterior, fitted and read on her saved rows (guess N1).
 
 usage: n1_walk.py HERE fit=ROWS:PARTS[,ROWS:PARTS ...] [NAME=ROWS:PARTS ...] [panel=NAME] [cache=DIR] [steps=N] [l2=X]
-                  [zero] [seed=N] [out=FILE] [in=FILE]
+                  [zero] [mixture] [seed=N] [out=FILE] [in=FILE]
+
+`out=FILE` keeps the fitted rates and `in=FILE` starts from kept ones (`steps=0` then reads without fitting).
 
 HERE is this file's folder (`u3_fields.py` names a worked chain's places by field). Each ROWS is a panel (name, prompt,
 reference; tab separated, a line feed written as backslash n) and each PARTS the lead's `read-kind-parts ... head reads` rows
@@ -22,6 +24,11 @@ stands in its unit's first or last figure. A move whose target is not yet writte
 posterior's predictive: her face at the mass on no walker and on holding walkers, and each reading walker's symbol at its
 mass. Bayes's rule carries the posterior across the written symbol; a walker that read another symbol is gone.
 
+The join. By default her face votes among the walkers: a walker's share is its mass times her face's share of the symbol it
+would read, the joined face q(c) = p(c) ((1 - rho) + rho f(c)/<p, f>), f the walkers' own face and rho their mass, and a
+walker that read the written symbol gains 1/<p, f> against none. With `mixture` the joined face is the plain mixture
+(1 - rho) p + rho f, the guess N1 as first fixed.
+
 The fit is the descent of the fit rows' code under the joined face (Adam; her read scaled by one number), on the alternate
 half of each kind of row, the other half read. With `zero` every slope stays at zero (each move's rate one number). Reads:
 each set of rows by kind of row in bits a row, her face alone beside the walk, with the rows whose every place has the
@@ -36,6 +43,7 @@ import numpy as np
 import torch
 
 torch.set_default_dtype(torch.float32)
+torch.set_num_threads(int(os.environ.get("N1_THREADS", "2")))
 K, KF, U = 3, 5, 4
 NF = 2 * KF + 1
 A_MOVES = ["step", "skip 1", "skip 2", "skip 3", "next unit", "hold", "leave"]
@@ -200,14 +208,19 @@ class Batch:
             self.Lf[b, :T] = torch.where(g < 0, torch.tensor(Tm - 1), g)
             self.x[b, :r.n], self.px[b, :r.n] = torch.from_numpy(r.x), torch.from_numpy(r.px)
             self.reads[b, :r.n] = torch.from_numpy(r.reads) / scale
+        self.psrc = torch.full((B, Nm, Tm), 1e-9)
+        for b, r in enumerate(rows):
+            known = r.cls < r.logp.shape[1]
+            ps = np.exp2(r.logp[:, np.where(known, r.cls, 0)].astype(np.float64)) * known[None, :] + 1e-9
+            self.psrc[b, :r.n, :r.T] = torch.from_numpy(ps.astype(np.float32))
         self.pos = torch.arange(Tm)[None, :]
 
 
 class Walk(torch.nn.Module):
-    def __init__(self, D, zero):
+    def __init__(self, D, zero, tilted=True):
         super().__init__()
         P = torch.nn.Parameter
-        self.zero = zero
+        self.zero, self.tilted = zero, tilted
         self.WA, self.WS = P(torch.zeros(len(A_MOVES), D)), P(torch.zeros(len(S_MOVES), D))
         cA = torch.zeros(len(A_MOVES), 4)
         cA[0] = 4.0
@@ -292,14 +305,20 @@ class Walk(torch.nn.Module):
             match = (bt.cls == xj[:, None]).float()
             h0, h1 = readers[0] * match, readers[1] * match
             held = none_new + sus_new[0].sum(1) + sus_new[1].sum(1)
+            if self.tilted:
+                # her face votes among the walkers: a walker's share is its mass times her face's share of its symbol
+                r_all = readers[0].sum(1) + readers[1].sum(1)
+                p_r = ((readers[0] + readers[1]) * bt.psrc[:, j, :]).sum(1)
+                lift = r_all / p_r.clamp(min=1e-30)
+                h0, h1 = h0 * (lift * pxj)[:, None], h1 * (lift * pxj)[:, None]
             q = held * pxj + h0.sum(1) + h1.sum(1)
             q = torch.where(live, q, torch.ones_like(q)).clamp(min=1e-30)
             ll.append(torch.where(live, torch.log2(q), torch.zeros_like(q)))
             if detail:
                 r_all = readers[0].sum(1) + readers[1].sum(1)
                 rho.append(r_all)
-                hit.append((h0.sum(1) + h1.sum(1)) / r_all.clamp(min=1e-30))
-                tops.append((held, readers[0] + readers[1]))
+                hit.append((((readers[0] + readers[1]) * match).sum(1)) / r_all.clamp(min=1e-30))
+                tops.append((held, (readers[0] + readers[1]) * (lift[:, None] if self.tilted else 1.0)))
             lv = live.float()
             off_end = h1[:, 0]
             none = lv * (none_new * pxj + off_end) / q + (1 - lv)
@@ -332,8 +351,10 @@ def read(model, rows, scale, A):
                 top = np.zeros(r.n, dtype=bool)
                 for j in range(r.n):
                     held, rd = tops[j]
-                    q = held[b].item() * np.exp2(r.logp[j].astype(np.float64))
-                    np.add.at(q, np.clip(r.cls[:r.T], 0, A - 1), np.where(r.cls[:r.T] < A, rd[b, :r.T].numpy(), 0.0))
+                    pj = np.exp2(r.logp[j].astype(np.float64))
+                    w_ = np.zeros(A)
+                    np.add.at(w_, np.clip(r.cls[:r.T], 0, A - 1), np.where(r.cls[:r.T] < A, rd[b, :r.T].numpy(), 0.0))
+                    q = pj * (held[b].item() + w_) if model.tilted else held[b].item() * pj + w_
                     top[j] = q.argmax() == r.x[j]
                 out[r.label] = (-ll[b, :r.n].numpy(), -np.log2(r.px), np.array([rho[j][b].item() for j in range(r.n)]), np.array([hit[j][b].item() for j in range(r.n)]), top)
     return out
@@ -363,10 +384,10 @@ def main():
         seen[r.kind] += 1
         (fit if seen[r.kind] % 2 == 1 else held).append(r)
     print(f"fit rows {len(fit)} ({sum(r.n for r in fit)} places), the other half {len(held)} ({sum(r.n for r in held)} places); her read {fit[0].reads.shape[1]} coordinates on a scale of {scale:.4f}; alphabet {A}; grounds ahead {K}, figures from an edge {KF}, units behind {U}")
-    model = Walk(fit[0].reads.shape[1], zero)
+    model = Walk(fit[0].reads.shape[1], zero, "mixture" not in flags)
     if inp:
         model.load_state_dict(torch.load(inp))
-    else:
+    if steps:
         opt = torch.optim.Adam(model.parameters(), lr=0.05)
         groups = [Batch(g, scale) for g in buckets(fit, 40)]
         places = sum(r.n for r in fit)
