@@ -917,6 +917,15 @@ pub struct PassTerrain {
     /// only where set. Why: no answer of this world stands anywhere but in the table above the question, so a record's value is read from
     /// the passage or it is not had; the rules world still writes arithmetic her stores of base ten answer beside the table.
     pub tables: bool,
+    /// [definition; the lead, December 3, the Opus lead's order of 18:55 UTC (the binary diet)] **Arithmetic in radix two beside the
+    /// cross world's** (`athena::world::binary_record`): where set (only beside `cross`), a sum's, a difference's or a product's record at
+    /// a key the world's mixer picks one time in four (`athena::world::binary_at`; a quarter of each kind's records, beside whatever world
+    /// the other words give the rest) is the binary world's of that kind: its operands in radix two, a product's multiplier of two or three places, and its
+    /// worked chain in the product's form as its answer. Written as the word `binary` after `tables`'s place, only where set. Why: a
+    /// ring over a number's places carries the number's value only where the radix's step is a turn or a reflection of one plane
+    /// (atlas `radix.uncoupled-bank-dihedral`), which in radix two holds for the ring of three, and the chain's moves are the same in
+    /// every radix; a quarter keeps three of four records of each kind as the line wrote them (`agent-inferred`).
+    pub binary: bool,
     /// [definition; the lead, November 30, Brandon's message of 17:46 UTC] **The code world beside the arithmetic**
     /// (`athena::code::record`): where set, the terrain's kinds hold the code world's eight after the arithmetic world's (and the sentence
     /// world's where it stands), each a one-line Python expression and what the interpreter prints, written `>>> EXPRESSION`, a line feed,
@@ -1082,6 +1091,7 @@ impl PassTerrain {
             + if self.worked { " worked" } else { "" }
             + if self.rules { " rules" } else { "" }
             + if self.tables { " tables" } else { "" }
+            + if self.binary { " binary" } else { "" }
             + if self.wide { " wide" } else { "" }
             + if self.products { " products" } else { "" }
             + if self.code { " code" } else { "" }
@@ -1097,6 +1107,10 @@ impl PassTerrain {
             None => (line, false),
         };
         let (line, wide) = match line.strip_suffix(" wide") {
+            Some(l) => (l, true),
+            None => (line, false),
+        };
+        let (line, binary) = match line.strip_suffix(" binary") {
             Some(l) => (l, true),
             None => (line, false),
         };
@@ -1179,9 +1193,9 @@ impl PassTerrain {
         let w: Vec<&str> = line.split(' ').collect();
         let n = |w: &str| w.parse::<u64>().map_err(|_| TowerError::Refused("a terrain's count that is not a count"));
         if !(w.len() == 5 || (w.len() == 6 && (w[5] == "suffix" || w[5] == "strand"))) || w[0] != "terrain" {
-            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences [plain]] [worlds T_S MET_S] [kinds C₀ … over N₀ … owed O₀ … turn R [answers]] [drawn] [cross [shown] [mixed [unmarked]] [lengths] [unfolded|worked [rules]|[rules] [tables]]] [wide] [products] [code]`");
+            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences [plain]] [worlds T_S MET_S] [kinds C₀ … over N₀ … owed O₀ … turn R [answers]] [drawn] [cross [shown] [mixed [unmarked]] [lengths] [unfolded|worked [rules]|[rules] [tables]] [binary]] [wide] [products] [code]`");
         }
-        let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences, plain, worlds, drawn, kinds, answers, cross, wide, shown, products, mixed, unmarked, lengths, unfolded, worked, rules, tables, code };
+        let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences, plain, worlds, drawn, kinds, answers, cross, wide, shown, products, mixed, unmarked, lengths, unfolded, worked, rules, tables, binary, code };
         if t.answers && t.kinds.is_none() {
             return refuse("a terrain read at its answers with no tension a kind");
         }
@@ -1217,6 +1231,9 @@ impl PassTerrain {
         }
         if t.tables && (!t.cross || t.unfolded || t.worked) {
             return refuse("the table world's products with no cross world, or beside unfolded or worked ones");
+        }
+        if t.binary && !t.cross {
+            return refuse("the binary world's arithmetic with no cross world");
         }
         if t.mixed && !t.cross {
             return refuse("a cross world's mixed lines with no cross world");

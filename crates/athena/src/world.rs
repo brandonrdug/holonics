@@ -648,11 +648,25 @@ fn numeral_value(word: &str, b: u8) -> Option<u128> {
 /// facts learned by association serves one radix where the step serves all. The rules world writes this chain under the table that
 /// answers its records ([`rules_menu`]), so each meeting is a read of a line that stands in the passage.
 pub fn rules_product(a: u128, m: u8, b: u8) -> Option<(Vec<Vec<u8>>, Vec<u8>)> {
-    if !(2..=10).contains(&b) || m >= b {
+    if m >= b {
+        return None;
+    }
+    chain_product(a, u128::from(m), b)
+}
+
+/// [definition; the lead, December 3, the Opus lead's order of 18:55 UTC (the binary diet)] **A product's worked chain with a
+/// multiplier of any number of places** in radix `b` (two to ten): [`rules_product`]'s lines with the multiplier and the carry written
+/// as numerals of the radix, so a multiplier of one place writes the same text. The head's product is a digit of the operand times the
+/// multiplier and its sum a sum of several places, `t = b c' + e` as before. Why: radix two's one-place multipliers are zero and one,
+/// whose chains say nothing; with a multiplier of two or three places the chain keeps its form and asks, at each step, the sums of
+/// several places that [`sum_chain`] works. `tools/unfold_world.py` (`worked_chain`) is its reference.
+pub fn chain_product(a: u128, m: u128, b: u8) -> Option<(Vec<Vec<u8>>, Vec<u8>)> {
+    if !(2..=10).contains(&b) {
         return None;
     }
     let r = u128::from(b);
-    let product = numeral(a.checked_mul(u128::from(m))?, b).into_bytes();
+    let multiplier = numeral(m, b);
+    let product = numeral(a.checked_mul(m)?, b).into_bytes();
     let (mut x, mut c, mut settled, mut lines) = (a, 0u128, Vec::<u8>::new(), Vec::new());
     if a < r {
         return Some((lines, product));
@@ -662,10 +676,14 @@ pub fn rules_product(a: u128, m: u8, b: u8) -> Option<(Vec<Vec<u8>>, Vec<u8>)> {
         if !state.is_empty() {
             state.push(b' ');
         }
-        state.extend_from_slice(format!("{} * {m} + {c}", numeral(x, b)).as_bytes());
-        let p = (x % r) * u128::from(m);
-        let t = p + c;
-        lines.extend([state, format!("{} * {m} = {}", x % r, numeral(p, b)).into_bytes(), format!("{} + {c} = {}", numeral(p, b), numeral(t, b)).into_bytes()]);
+        state.extend_from_slice(format!("{} * {multiplier} + {}", numeral(x, b), numeral(c, b)).as_bytes());
+        let p = (x % r).checked_mul(m)?;
+        let t = p.checked_add(c)?;
+        lines.extend([
+            state,
+            format!("{} * {multiplier} = {}", x % r, numeral(p, b)).into_bytes(),
+            format!("{} + {} = {}", numeral(p, b), numeral(c, b), numeral(t, b)).into_bytes(),
+        ]);
         if x < r {
             break;
         }
@@ -674,6 +692,126 @@ pub fn rules_product(a: u128, m: u8, b: u8) -> Option<(Vec<Vec<u8>>, Vec<u8>)> {
     }
     Some((lines, product))
 }
+
+/// [definition; the lead, December 3, the Opus lead's order of 18:55 UTC (the binary diet)] **A sum's or a difference's worked chain**
+/// in radix `b` (two to ten), in the product's form: for each place of the longer operand a state `D X + Y + c` (`D X - Y - c`, `minus`,
+/// `x ≥ y`), the settled digits, a space and what is left still an expression, the first with ` + 0`; then the head's two plain
+/// records and, after the last place, the answer. A sum's records are the head's digits' sum `u + v = s` and the carry's `s + c = t`,
+/// the next state carrying `t = b c' + e`. A difference's are what the head takes, `v + c = w`, and the take from the head's digit,
+/// `u − w = t` where `u ≥ w`, else from the digit with a place borrowed, `u′ − w = t` with `u′ = u + b` as its numeral and the next carry
+/// one. Two operands of one place have no line. `None` where `b` is no radix of two to ten or a difference's first operand is the
+/// smaller. Why: the step is the product's (a state, a meeting, a carry) with the multiplier's product replaced by the second strand's
+/// digit, so a section of sums and differences trains the moves a binary product's chain asks of its head's sums, and every record it
+/// writes is true and never negative. `tools/unfold_world.py` (`worked_sum_chain`) is its reference.
+pub fn sum_chain(x: u128, y: u128, minus: bool, b: u8) -> Option<(Vec<Vec<u8>>, Vec<u8>)> {
+    if !(2..=10).contains(&b) || (minus && x < y) {
+        return None;
+    }
+    let r = u128::from(b);
+    let (op, answer) = if minus { ('-', x - y) } else { ('+', x.checked_add(y)?) };
+    let answer = numeral(answer, b).into_bytes();
+    let mut lines = Vec::new();
+    if x < r && y < r {
+        return Some((lines, answer));
+    }
+    let (mut xs, mut ys, mut c, mut settled) = (x, y, 0u128, Vec::<u8>::new());
+    loop {
+        let mut state = settled.clone();
+        if !state.is_empty() {
+            state.push(b' ');
+        }
+        state.extend_from_slice(format!("{} {op} {} {op} {}", numeral(xs, b), numeral(ys, b), numeral(c, b)).as_bytes());
+        let (u, v) = (xs % r, ys % r);
+        let e;
+        if minus {
+            let w = v + c;
+            let borrow = u128::from(u < w);
+            let t = u + borrow * r - w;
+            lines.extend([state, format!("{v} + {c} = {}", numeral(w, b)).into_bytes(), format!("{} - {} = {t}", numeral(u + borrow * r, b), numeral(w, b)).into_bytes()]);
+            (e, c) = (t, borrow);
+        } else {
+            let (s, t) = (u + v, u + v + c);
+            lines.extend([state, format!("{u} + {v} = {}", numeral(s, b)).into_bytes(), format!("{} + {c} = {}", numeral(s, b), numeral(t, b)).into_bytes()]);
+            (e, c) = (t % r, t / r);
+        }
+        if xs < r && ys < r {
+            return Some((lines, answer));
+        }
+        settled.insert(0, b"0123456789"[e as usize]);
+        (xs, ys) = (xs / r, ys / r);
+    }
+}
+
+const BINARY_DRAW: u64 = 0x6269_6E61_7279_0A05;
+
+/// [definition; the lead, December 3, the Opus lead's order of 18:55 UTC (the binary diet)] **The binary world's draw at `key`**:
+/// `(op, x, y)` with `op` one of `*`, `+`, `-` drawn from the key's stream, or `kind`'s where it is given: a product's operand of one to
+/// eight places by a multiplier of two or three places, a sum's or a difference's operands of one to eight places each (a difference's
+/// first the larger), every numeral in radix two. A draw whose expression is [`held`] (as written) is never written into a section and
+/// is drawn again from its stream; with `keep_held` the draw kept is the first that is held. `tools/unfold_world.py` (`binary_draw`) is
+/// its reference, draw for draw.
+pub fn binary_draw(key: u64, keep_held: bool, kind: Option<u8>) -> (u8, u128, u128) {
+    // the key's stream: each draw a step of the mixer, read modulo its count; a width's draw an operand of that many places
+    struct Stream(u64);
+    impl Stream {
+        fn draw(&mut self, n: u64) -> u64 {
+            self.0 = mix(self.0);
+            self.0 % n
+        }
+        fn width(&mut self, w: u64) -> u128 {
+            let low = if w == 1 { 0 } else { 1u64 << (w - 1) };
+            u128::from(low + self.draw((1u64 << w) - low))
+        }
+    }
+    let mut z = Stream(mix(key ^ BINARY_DRAW));
+    loop {
+        let drawn = b"*+-"[z.draw(3) as usize];
+        let op = kind.unwrap_or(drawn);
+        let wx = 1 + z.draw(8);
+        let x = z.width(wx);
+        let wy = if op == b'*' { 2 + z.draw(2) } else { 1 + z.draw(8) };
+        let y = z.width(wy);
+        let (x, y) = if op == b'-' && x < y { (y, x) } else { (x, y) };
+        if held(&binary_expression(op, x, y)) == keep_held {
+            return (op, x, y);
+        }
+    }
+}
+
+const BINARY_PICK: u64 = 0x6269_6E61_7279_0A06;
+
+/// [definition; the lead, December 3, the binary diet] **Whether a section's arithmetic record at `key` is the binary world's**: one key
+/// in four, by the world's mixer over the key and a salt of its own. Why mixed: a region's kind and the rules and worked worlds' parity
+/// are read from the key's own low bits, and a pick by those bits met one kind alone in a terrain whose kinds cycle (a store test's first
+/// run: every binary record a difference).
+pub fn binary_at(key: u64) -> bool {
+    mix(key ^ BINARY_PICK) % 4 == 0
+}
+
+/// A binary draw's expression as the world writes it, `X op Y` in radix two.
+pub fn binary_expression(op: u8, x: u128, y: u128) -> Vec<u8> {
+    format!("{} {} {}", numeral(x, 2), char::from(op), numeral(y, 2)).into_bytes()
+}
+
+/// [definition; the lead, December 3, the Opus lead's order of 18:55 UTC (the binary diet)] **The binary world's record at `key`**: the
+/// expression `X op Y` (`op` [`binary_draw`]'s, or `kind`'s where given) and what the worked world writes after its `= `: a line feed
+/// and each line of its chain ([`chain_product`], [`sum_chain`] in radix two), then a line feed and the answer, or the answer alone
+/// where both operands have one place. `keep_held` as in [`binary_draw`]. `tools/unfold_world.py` (`binary_record`) is its reference.
+pub fn binary_record(key: u64, keep_held: bool, kind: Option<u8>) -> (Vec<u8>, Vec<u8>) {
+    let (op, x, y) = binary_draw(key, keep_held, kind);
+    let (lines, answer) = if op == b'*' { chain_product(x, y, 2) } else { sum_chain(x, y, op == b'-', 2) }.unwrap_or_default();
+    let mut out = Vec::new();
+    for line in &lines {
+        out.push(b'\n');
+        out.extend_from_slice(line);
+    }
+    if !lines.is_empty() {
+        out.push(b'\n');
+    }
+    out.extend_from_slice(&answer);
+    (binary_expression(op, x, y), out)
+}
+
 
 /// The radix no section of the rules world writes: a panel's chains in it are read under a table she never trained on.
 pub const RULES_HELD_RADIX: u8 = 7;
@@ -1812,6 +1950,59 @@ mod tests {
             let words: Vec<&str> = std::str::from_utf8(&e).unwrap().split(' ').collect();
             let (set, width) = if kind == 2 { (None, Some(words[0].len() as u32)) } else { (set_of(words[1].as_bytes()[0]), None) };
             assert_eq!((set.or(width.map(|w| w as usize)), cross_hold(kind, set, width, &e, false)), (fix, Some(why)));
+        }
+    }
+
+    /// [definition; the lead, December 3, the binary diet] A multiplier of one place writes the product's chain as before; a binary
+    /// product's head multiplies a digit by a multiplier of several places and adds a carry of several; a sum's and a difference's chain
+    /// writes three lines a place of the longer operand, every record true and never negative; and the binary draw is the reference's,
+    /// draw for draw (`tools/unfold_world.py`, `binary_draw`).
+    #[test]
+    fn the_binary_world_works_a_product_a_sum_and_a_difference_in_the_products_form() {
+        assert_eq!(chain_product(7583, 5, 10), worked_product(7583, 5), "a multiplier of one place writes the chain as before");
+        let text = |lines: &[Vec<u8>]| lines.iter().map(|l| String::from_utf8_lossy(l).into_owned()).collect::<Vec<_>>().join("\n");
+        let (lines, answer) = chain_product(11, 5, 2).unwrap();
+        assert_eq!(
+            (text(&lines), answer),
+            ("1011 * 101 + 0\n1 * 101 = 101\n101 + 0 = 101\n1 101 * 101 + 10\n1 * 101 = 101\n101 + 10 = 111\n11 10 * 101 + 11\n0 * 101 = 0\n0 + 11 = 11\n111 1 * 101 + 1\n1 * 101 = 101\n101 + 1 = 110".to_string(), b"110111".to_vec())
+        );
+        let (lines, answer) = sum_chain(16, 7, true, 2).unwrap();
+        assert_eq!((text(&lines[..3]), answer), ("10000 - 111 - 0\n1 + 0 = 1\n10 - 1 = 1".to_string(), b"1001".to_vec()), "a borrowed place is written as its numeral");
+        assert_eq!(sum_chain(3, 7, true, 10), None, "a difference is written larger first");
+        let value = |w: &[u8], b: u8| numeral_value(std::str::from_utf8(w).unwrap(), b).unwrap();
+        let mut z = 0x6269_6E61_7279u64;
+        for _ in 0..3000 {
+            z = mix(z);
+            let b = [2u8, 2, 3, 7, 10][(z % 5) as usize];
+            let (x, y) = (u128::from(mix(z) % u64::from(b).pow(1 + (z >> 8) as u32 % 7)), u128::from(mix(z ^ 1) % u64::from(b).pow(1 + (z >> 16) as u32 % 7)));
+            for minus in [false, true] {
+                let (p, q) = if minus { (x.max(y), x.min(y)) } else { (x, y) };
+                let (lines, answer) = sum_chain(p, q, minus, b).unwrap();
+                assert_eq!(value(&answer, b), if minus { p - q } else { p + q });
+                let places = |n: u128| numeral(n, b).len();
+                assert_eq!(lines.len(), if p < u128::from(b) && q < u128::from(b) { 0 } else { 3 * places(p).max(places(q)) });
+                for line in lines.iter().filter(|l| l.windows(3).any(|w| w == b" = ")) {
+                    let t = std::str::from_utf8(line).unwrap();
+                    let (left, right) = t.split_once(" = ").unwrap();
+                    let w: Vec<&str> = left.split(' ').collect();
+                    let (u, v) = (value(w[0].as_bytes(), b), value(w[2].as_bytes(), b));
+                    assert_eq!(value(right.as_bytes(), b), if w[1] == "+" { u + v } else { u.checked_sub(v).expect("never negative") }, "{t}");
+                }
+            }
+            let m = 2 + u128::from(mix(z ^ 2) % 38);
+            assert_eq!(value(&chain_product(x, m, b).unwrap().1, b), x * m);
+        }
+        let draws: Vec<(u8, u128, u128)> = (0..8).map(|k| binary_draw(k, false, None)).collect();
+        assert_eq!(draws, [(b'+', 15, 28), (b'*', 0, 3), (b'*', 8, 5), (b'+', 92, 8), (b'-', 12, 8), (b'*', 2, 5), (b'+', 11, 0), (b'*', 78, 3)], "the reference's draws");
+        let held_draws: Vec<(u8, u128, u128)> = (0..4).map(|k| binary_draw(k, true, None)).collect();
+        assert_eq!(held_draws, [(b'-', 11, 0), (b'*', 57, 7), (b'+', 2, 36), (b'*', 0, 6)]);
+        assert_eq!(binary_record(4, false, Some(b'-')), (b"1100 - 1000".to_vec(), b"\n1100 - 1000 - 0\n0 + 0 = 0\n0 - 0 = 0\n0 110 - 100 - 0\n0 + 0 = 0\n0 - 0 = 0\n00 11 - 10 - 0\n0 + 0 = 0\n1 - 0 = 1\n100 1 - 1 - 0\n1 + 0 = 1\n1 - 1 = 0\n100".to_vec()));
+        for k in 0..600 {
+            for kind in [None, Some(b'*'), Some(b'+'), Some(b'-')] {
+                let (op, x, y) = binary_draw(k, false, kind);
+                assert!(kind.is_none_or(|o| o == op) && !held(&binary_expression(op, x, y)) && x < 256);
+                assert!(if op == b'*' { (2..8).contains(&y) } else { y < 256 && (op != b'-' || x >= y) });
+            }
         }
     }
 }

@@ -579,11 +579,13 @@ def binary_expression(op, x, y):
     return f"{numeral(x, 2)} {op} {numeral(y, 2)}"
 
 
-def binary_draw(key, keep_held=False):
+def binary_draw(key, keep_held=False, kind=None):
     """The binary world's draw at `key` (the lead's draft of December 3, for the next arm's diet): `(op, x, y)`, a product
     `A * m` (A of one to eight places, m of two or three, so its head's sums are of several places), a sum or a difference
-    (x >= y) of operands of one to eight places, every numeral in radix two. A held expression (`held`, as written) is never
-    written into a section and is drawn again from its stream; with `keep_held` the draw kept is the first that is held."""
+    (x >= y) of operands of one to eight places, every numeral in radix two; `op` drawn from the key's stream, or `kind`'s where
+    it is given (a region's kind: the draw is taken all the same). A held expression (`held`, as written) is never written into a
+    section and is drawn again from its stream; with `keep_held` the draw kept is the first that is held. `athena::world::binary_draw`
+    draws the same, draw for draw."""
     z = mix(key ^ BINARY_DRAW)
     while True:
         def draw(n):
@@ -591,6 +593,7 @@ def binary_draw(key, keep_held=False):
             z = mix(z)
             return z % n
         op = "*+-"[draw(3)]
+        op = kind or op
         width = lambda w: (0 if w == 1 else 2 ** (w - 1)) + draw(2 ** w - (0 if w == 1 else 2 ** (w - 1)))
         if op == "*":
             x, y = width(1 + draw(8)), width(2 + draw(2))
@@ -602,9 +605,9 @@ def binary_draw(key, keep_held=False):
             return op, x, y
 
 
-def binary_record(key, keep_held=False):
+def binary_record(key, keep_held=False, kind=None):
     """The binary world's record at `key`: the question `X op Y = ` and what the worked world writes after it, in radix two."""
-    op, x, y = binary_draw(key, keep_held)
+    op, x, y = binary_draw(key, keep_held, kind)
     return worked_record(x, y, 2) if op == "*" else worked_sum_record(x, y, 1 if op == "+" else -1, 2)
 
 
