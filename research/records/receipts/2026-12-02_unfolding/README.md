@@ -137,6 +137,12 @@ card by the lead's line) is not in the tree; each script takes it as its argumen
   `g1_presence.py`, `g1_presence.out`: for each field, the best address of the line grade and the best with a figure's
   digit (the line above, the figure counted from the line's end or its beginning, the figure's first or last place), with
   the share of places whose written symbol stands there (guess F2). Both read the world's law alone and nothing of hers.
+- `p1_read.py`, `p1_switch.out`, `p1_read_train.out`, `p1_read_lined.out`: the founding of P1, the switch read at each place on
+  the figure address, at F2's step-3 mean. `p1_switch.out` is `s1_switch.py --split --common --parted --lines --form --fit` with
+  `--read` (a switch line read at each place, read through its integers with its gain on the act's sum) on two halves of the fit:
+  its slopes halved, and the line half-way in log-odds between the state's switch and the fit. `p1_read.py` reads switch lines on
+  any `read-switch-parts` rows by kind, in bits a row and rows whole by the top, on the training rows' held half and on the lined
+  moves' panel (guess P1, clause d). The rows and the lines are not in the tree.
 - `f2_fit.py`: the figure address's grade rows under the state's switch (guess F2b's founding). Each address
   Begin(u, k) and End(u, k) is a kind of its own in the lead's `read-kind-parts ... head reads` rows, and its log-weight is the
   sum of its unit's, its figure's and its edge's terms over her read at the place. The run begun at an address takes its own
