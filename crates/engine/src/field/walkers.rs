@@ -5,8 +5,10 @@
 //! written places three things happen in this order:
 //!
 //! 1. each walker makes one move at the rates of a face over its menu (a reader: step, skip to the first, second or third ground ahead in
-//!    its hand, pass to the next unit, hold, leave; a holder: stay, read on, read from a ground ahead, leave), a move whose target is not
-//!    written being a leaving;
+//!    its hand, pass to the next unit, hold, leave, or go to the unit's mark; a holder: stay, read on, read from a ground ahead, leave),
+//!    a move whose target is not written being a leaving. A walker that went to the mark stands on no place: it offers the unit's mark,
+//!    the class the boundary chart declares, whatever place it came from, and is done once the symbol is read (a walker at its
+//!    operand's end closes its unit by it, a fact of where it stands and of no symbol);
 //! 2. new walkers enter from the mass on none at an address of landmarks (a unit, a figure counted from the unit's first or last, the
 //!    figure's first or last place, and a hand);
 //! 3. the written symbol is read and Bayes's rule moves the mass: a reader whose place holds the symbol is kept and advances one place in
@@ -44,8 +46,8 @@ pub const UNITS_BEHIND: usize = 4;
 pub const NEXT_KINDS: usize = 4;
 /// A walker's hands: forward, backward.
 pub const HANDS: usize = 2;
-/// A reader's moves: step, skip to a ground ahead (`GROUNDS` of them), pass to the next unit, hold, leave.
-pub const READER_MOVES: usize = GROUNDS + 4;
+/// A reader's moves: step, skip to a ground ahead (`GROUNDS` of them), pass to the next unit, hold, leave, go to the unit's mark.
+pub const READER_MOVES: usize = GROUNDS + 5;
 /// A holder's moves: stay, read on, read from a ground ahead (`GROUNDS` of them), leave.
 pub const HOLDER_MOVES: usize = GROUNDS + 3;
 /// An address's unit: her own, one to `UNITS_BEHIND` behind, any unit behind, any place.
@@ -74,6 +76,29 @@ const EDGE_AT: usize = FIGURE_AT + FIGURE_CHOICES;
 pub const BIASES: usize = EDGE_AT + 1;
 const NEXT_UNIT: usize = GROUNDS + 1;
 const HOLD: usize = GROUNDS + 2;
+const LEAVE: usize = GROUNDS + 3;
+/// [the lead, December 3] The reader's last move, to the unit's mark.
+const TO_MARK: usize = GROUNDS + 4;
+/// A reader's reading moves, the choices the own comparison credits: step, the skips, the next unit and the mark.
+const READER_READS: [usize; GROUNDS + 3] = {
+    let mut out = [TO_MARK; GROUNDS + 3];
+    let mut m = 0;
+    while m <= NEXT_UNIT {
+        out[m] = m;
+        m += 1;
+    }
+    out
+};
+/// A holder's reading moves: read on, and from each ground ahead.
+const HOLDER_READS: [usize; GROUNDS + 1] = {
+    let mut out = [READ_ON; GROUNDS + 1];
+    let mut m = 0;
+    while m <= GROUNDS {
+        out[m] = READ_ON + m;
+        m += 1;
+    }
+    out
+};
 const READ_ON: usize = 1;
 const QUIT: usize = GROUNDS + 2;
 const ANY_UNIT: usize = UNITS_BEHIND + 1;
@@ -311,13 +336,16 @@ impl Landmarks {
 pub struct Walk {
     pub readers: [Vec<u64>; HANDS],
     pub holders: [Vec<u64>; HANDS],
+    /// The mass on walkers that went to the unit's mark, between an open place's moves and its symbol: one number, whatever place
+    /// and hand each came from. Zero once the symbol is read.
+    pub marked: u64,
 }
 
 impl Walk {
     /// The mass on no walker: the complement of the walkers' masses.
     pub fn none(&self) -> u64 {
         let held: u128 = self.readers.iter().chain(&self.holders).flat_map(|v| v.iter()).map(|&m| u128::from(m)).sum();
-        u128::from(ONE).saturating_sub(held) as u64
+        u128::from(ONE).saturating_sub(held + u128::from(self.marked)) as u64
     }
 
     fn grown(&mut self, places: usize) {
@@ -399,6 +427,8 @@ pub struct Scan {
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Target {
     Reads(usize),
+    /// To the unit's mark: a reading of the mark's class from no place.
+    Marks,
     Holds,
     Pool,
 }
@@ -577,12 +607,16 @@ impl WalkerRows {
     ///
     /// ```text
     /// walk-rates D <D> scale <s> entries read            (or: entries kinds <K>)
-    /// WA  <7·D>     WS  <6·D>                              a reader's and a holder's slopes over her read
-    /// cA  <2·7·4>   cAs <2·7>   cAe <2·7>   cS <2·6·4>     their biases by hand (or 7·4, 7, 7, 6·4: one set, laid on both hands)
+    /// WA  <8·D>     WS  <6·D>                              a reader's and a holder's slopes over her read
+    /// cA  <2·8·4>   cAs <2·8>   cAe <2·8>   cS <2·6·4>     their biases by hand (or 8·4, 8, 8, 6·4: one set, laid on both hands)
     /// w_ent <De>  b_ent <1>   w_dir <De>  b_dir <1>        the entering share and the forward hand
     /// W_unit <7·De>  b_unit <7>   W_fig <11·De>  b_fig <11>   w_edge <De>  b_edge <1>
     /// kappa <1>                                            (optional: the agreement's weight, laid under `agree`)
     /// ```
+    ///
+    /// A reader's moves stand in the ruler's order: step, skip 1 to 3, next unit, hold, leave, to the mark. Rates kept before the
+    /// mark's move (`WA <7·D>`, `cA <2·7·4>` or `<7·4>`, `cAs` and `cAe` `<2·7>` or `<7>`) are taken as the ruler takes them: the
+    /// mark's bias by the next place a nat under the leaving's, its slopes and its figure biases zero.
     ///
     /// The conversion. The ruler's logits are natural logarithms and the engine's are bits, so a bias is its number over `ln 2`, on
     /// `2^(−16)`. The ruler reads her read over one number, `r̂/s` (`s` the text's `scale`, the spread of her read over its fit rows),
@@ -650,9 +684,11 @@ impl WalkerRows {
             Ok(())
         };
         let mut unused = 0i32;
+        // (a reader's rows kept before the mark's move leave its row at zero)
         for (name, at, moves) in [("WA", 0, READER_MOVES), ("WS", READER_MOVES, HOLDER_MOVES)] {
-            let v = take(name, &[moves * width])?;
-            for m in 0..moves {
+            let counts = [moves * width, if at == 0 { TO_MARK * width } else { moves * width }];
+            let v = take(name, &counts)?;
+            for m in 0..v.len() / width.max(1) {
                 found(at + m, &v[m * width..(m + 1) * width], true, &mut unused)?;
             }
         }
@@ -665,11 +701,21 @@ impl WalkerRows {
             }
         }
         out.biases[ENTER_AT..].copy_from_slice(&entry_biases);
-        // a walker's biases: one set laid on both hands, or each hand's own
-        for (name, at, each) in [("cA", 0, READER_MOVES * NEXT_KINDS), ("cAs", FIRST_AT, READER_MOVES), ("cAe", LAST_AT, READER_MOVES), ("cS", HOLDER_AT, HOLDER_MOVES * NEXT_KINDS)] {
-            let v = take(name, &[each, HANDS * each])?;
-            for i in 0..HANDS * each {
-                out.biases[at + i] = bias(v[i % v.len()])?;
+        // a walker's biases: one set laid on both hands, or each hand's own; a reader's kept before the mark's move take the mark's
+        // by the next place a nat under the leaving's and its figure biases at zero
+        let nat = 1i128 << grain;
+        for (name, at, moves, per) in [("cA", 0, READER_MOVES, NEXT_KINDS), ("cAs", FIRST_AT, READER_MOVES, 1), ("cAe", LAST_AT, READER_MOVES, 1), ("cS", HOLDER_AT, HOLDER_MOVES, NEXT_KINDS)] {
+            let before = if at == HOLDER_AT { moves } else { TO_MARK };
+            let v = take(name, &[moves * per, HANDS * moves * per, before * per, HANDS * before * per])?;
+            let kept = if v.len() % (moves * per) == 0 { moves } else { before };
+            for hand in 0..HANDS {
+                let from = (hand * kept * per) % v.len();
+                for m in 0..moves {
+                    for k in 0..per {
+                        let number = if m < kept { v[from + m * per + k] } else if per == NEXT_KINDS { v[from + LEAVE * per + k] - nat } else { 0 };
+                        out.biases[at + (hand * moves + m) * per + k] = bias(number)?;
+                    }
+                }
             }
         }
         if let Some(k) = named.get("kappa") {
@@ -719,8 +765,8 @@ impl WalkerRows {
     }
 
     /// Each walker's flows by its moves at open place `t`, in the masses' order: a reader's step reads its own place, a skip the
-    /// ground ahead in its hand, the next unit its first place (the forward hand alone); a holder reads on from its place or from a
-    /// ground ahead. A target that is not written is the pool's.
+    /// ground ahead in its hand, the next unit its first place (the forward hand alone), and the mark's move the unit's mark from no
+    /// place; a holder reads on from its place or from a ground ahead. A target that is not written is the pool's.
     fn moves(&self, marks: &Landmarks, asked: Option<&Asked>, rates: &Rates, t: usize, readers: &Masses, holders: &Masses, sink: &mut dyn FnMut(Flow)) {
         let written = |s: Option<usize>| s.filter(|&s| s < t).map_or(Target::Pool, Target::Reads);
         for hand in 0..HANDS {
@@ -734,8 +780,9 @@ impl WalkerRows {
                         0 => written(Some(p)),
                         NEXT_UNIT => written(marks.next_unit(p).filter(|_| hand == 0)),
                         HOLD => Target::Holds,
-                        k if k <= GROUNDS => written(marks.ground(hand, p, k - 1)),
-                        _ => Target::Pool,
+                        LEAVE => Target::Pool,
+                        TO_MARK => Target::Marks,
+                        k => written(marks.ground(hand, p, k - 1)),
                     };
                     sink(Flow { holder: false, menu, mv, hand, from: p, mass: part(mass, rate), to });
                 }
@@ -787,10 +834,11 @@ impl WalkerRows {
     }
 
     /// The readers' whole mass, their mass by symbol (the classes ascending) and their pairing with her face `Σ_c R(c) p(c)` on
-    /// `2^(−124)`.
-    fn read_of(&self, marks: &Landmarks, readers: &[Vec<u64>; HANDS], face: &dyn Fn(usize) -> u64) -> (u64, Vec<(usize, u64)>, u128) {
+    /// `2^(−124)`; the walkers that went to the mark read the mark's class.
+    fn read_of(&self, marks: &Landmarks, readers: &[Vec<u64>; HANDS], marked: u64, face: &dyn Fn(usize) -> u64) -> (u64, Vec<(usize, u64)>, u128) {
         let mut by = vec![0u64; self.alphabet];
-        let mut mass = 0u64;
+        let mut mass = marked;
+        by[self.mark] = marked;
         for v in readers {
             for (p, &m) in v.iter().enumerate().filter(|&(_, &m)| m != 0) {
                 mass += m;
@@ -817,13 +865,15 @@ impl WalkerRows {
         let holders: Masses = [sparse(&walk.holders[0]), sparse(&walk.holders[1])];
         let mut rd = [vec![0u64; t + 1], vec![0u64; t + 1]];
         let mut sus = [vec![0u64; t + 1], vec![0u64; t + 1]];
+        let mut marked = 0u64;
         self.moves(marks, asked.as_ref(), &rates, t, &readers, &holders, &mut |f: Flow| match f.to {
             Target::Reads(s) => rd[f.hand][s] += f.mass,
+            Target::Marks => marked += f.mass,
             Target::Holds => sus[f.hand][f.from] += f.mass,
             Target::Pool => {}
         });
         // the pool: the mass on none with what left and what was lost, the complement of what the moves placed
-        let placed: u128 = rd.iter().chain(&sus).flat_map(|v| v.iter()).map(|&m| u128::from(m)).sum();
+        let placed: u128 = rd.iter().chain(&sus).flat_map(|v| v.iter()).map(|&m| u128::from(m)).sum::<u128>() + u128::from(marked);
         let pool = u128::from(ONE).saturating_sub(placed) as u64;
         let entering = part(pool, rates.enter);
         let mut entry = vec![0u64; t];
@@ -832,7 +882,7 @@ impl WalkerRows {
             rd[0][s] += part(e, rates.hand[0]);
             rd[1][s] += part(e, rates.hand[1]);
         }
-        let (mut mass, mut by_symbol, mut pairing) = self.read_of(marks, &rd, face);
+        let (mut mass, mut by_symbol, mut pairing) = self.read_of(marks, &rd, marked, face);
         let kept_read = (mass, by_symbol.clone(), (pairing >> UNIT_BITS) as u64);
         let mut agreement = 0i64;
         // the agreement: the walkers' odds against the rest times (A P/ρ)^κ, renormalized (nothing at κ = 0)
@@ -850,7 +900,8 @@ impl WalkerRows {
             for v in &mut sus {
                 v.iter_mut().filter(|m| **m != 0).for_each(|m| *m = carry(*m, num_h, z));
             }
-            (mass, by_symbol, pairing) = self.read_of(marks, &rd, face);
+            marked = carry(marked, num_r, z);
+            (mass, by_symbol, pairing) = self.read_of(marks, &rd, marked, face);
         }
         let top = (1i64 << FACE_BITS) - 1;
         let rho = release(i128::from(mass), UNIT_BITS - FACE_BITS) as i64;
@@ -858,6 +909,7 @@ impl WalkerRows {
         let offer = Offer { shares, rho: rho.min(top), mass, held: ONE - mass, by_symbol, pairing: (pairing >> UNIT_BITS) as u64, capped: rho > top };
         walk.readers = rd;
         walk.holders = sus;
+        walk.marked = marked;
         let kept = keep.then(|| Kept { readers, holders, rates, pool, entering, mass: kept_read.0, by_symbol: kept_read.1, pairing: kept_read.2, agreement });
         (offer, kept)
     }
@@ -865,7 +917,8 @@ impl WalkerRows {
     /// [definition; the formal thread, December 3] **Bayes's rule across the written symbol** `x`: with `h` the mass on none and on
     /// holders, `ρ` the readers', `R(x)` theirs on the symbol and `P` their pairing with her face, the joined face gives the symbol
     /// `p(x) Q`, `Q = h + ρ R(x)/P`; the rest is divided by `Q`, a reader on the symbol takes `(ρ/P)/Q` and advances one place in its
-    /// hand (off the passage's first place it is none's), and every other reader is gone. Formed over one denominator, `h P + ρ R(x)`
+    /// hand (off the passage's first place it is none's, and so is a walker that went to the mark), and every other reader is gone.
+    /// Formed over one denominator, `h P + ρ R(x)`
     /// (Lean `HolonicsResearch.HNN.WalkerJoin.posterior_odds`); where no reader holds the symbol the holders keep their share of the
     /// rest. The masses sum to the unit by construction, the mass on none their complement.
     pub fn settle(&self, marks: &Landmarks, walk: &mut Walk, offer: &Offer, x: usize) {
@@ -883,6 +936,8 @@ impl WalkerRows {
             walk.holders[hand].iter_mut().filter(|m| **m != 0).for_each(|m| *m = carry(*m, num_h, den));
         }
         walk.readers = next;
+        // a walker at the mark is done either way: its share of the symbol's mass, where the symbol is the mark, is none's
+        walk.marked = 0;
     }
 
     /// The walk's own code of the written symbol on `2^(−20)` bits, `−log₂(h/A + R(x))`: a reading of the walk as a receiver.
@@ -947,8 +1002,8 @@ impl WalkerRows {
         // the own comparison's gain a unit of mass on the written symbol, ρ′/q_own on 2^(−24) (over ρ at each release)
         let own_gain = if self.own && offer.on(x) != 0 { div_nearest(i128::from(offer.mass) << COVECTOR_BITS, i128::from(offer.held / self.alphabet as u64 + offer.on(x))) } else { 0 };
         let reach = |acc: &mut Reach, to: Target, mass: u64| match to {
-            Target::Reads(s) => {
-                let c = marks.classes[s];
+            Target::Reads(_) | Target::Marks => {
+                let c = if let Target::Reads(s) = to { marks.classes[s] } else { self.mark };
                 acc.read += u128::from(mass);
                 if c < self.alphabet {
                     acc.share += i128::from(mass) * tc[c];
@@ -992,18 +1047,18 @@ impl WalkerRows {
         let at = ROWS * w;
         let mut rows = [0i128; ROWS];
         // a walker's menus: the joint return over every move, the own comparison among the reading moves
-        let menu_back = |accs: &[Reach], rates: &[u64], reading: std::ops::Range<usize>, out: &mut [i128]| {
+        let menu_back = |accs: &[Reach], rates: &[u64], reading: &[usize], out: &mut [i128]| {
             let es: Vec<i128> = accs.iter().map(|a| joint(a) + pooled(a)).collect();
             let total: i128 = es.iter().sum();
             for (m, slot) in out.iter_mut().enumerate() {
                 *slot = es[m] - release(i128::from(rates[m]) * total, UNIT_BITS);
             }
             if own_gain != 0 {
-                let share: i128 = rates[reading.clone()].iter().map(|&a| i128::from(a)).sum();
+                let share: i128 = reading.iter().map(|&k| i128::from(rates[k])).sum();
                 let os: Vec<i128> = accs.iter().map(&owned).collect();
-                let sum: i128 = os[reading.clone()].iter().sum();
+                let sum: i128 = reading.iter().map(|&k| os[k]).sum();
                 if share > 0 && sum != 0 {
-                    for k in reading {
+                    for &k in reading {
                         out[k] += os[k] - div_nearest(i128::from(rates[k]) * sum, share);
                     }
                 }
@@ -1012,7 +1067,7 @@ impl WalkerRows {
         for (i, accs) in reader.iter().enumerate() {
             let (hand, combo) = (i / READER_MENUS, i % READER_MENUS);
             let mut d = [0i128; READER_MOVES];
-            menu_back(accs, &kept.rates.reader[i], 0..NEXT_UNIT + 1, &mut d);
+            menu_back(accs, &kept.rates.reader[i], &READER_READS, &mut d);
             for (m, &v) in d.iter().enumerate().filter(|&(_, &v)| v != 0) {
                 g[at + hand * READER_MOVES * NEXT_KINDS + m * NEXT_KINDS + combo % NEXT_KINDS] += v;
                 if (combo / NEXT_KINDS) % 2 == 1 {
@@ -1027,7 +1082,7 @@ impl WalkerRows {
         for (i, accs) in holder.iter().enumerate() {
             let (hand, kind) = (i / NEXT_KINDS, i % NEXT_KINDS);
             let mut d = [0i128; HOLDER_MOVES];
-            menu_back(accs, &kept.rates.holder[i], READ_ON..QUIT, &mut d);
+            menu_back(accs, &kept.rates.holder[i], &HOLDER_READS, &mut d);
             for (m, &v) in d.iter().enumerate().filter(|&(_, &v)| v != 0) {
                 g[at + HOLDER_AT + hand * HOLDER_MOVES * NEXT_KINDS + m * NEXT_KINDS + kind] += v;
                 rows[READER_MOVES + m] += v;
@@ -1091,7 +1146,7 @@ mod tests {
     }
 
     fn total(walk: &Walk) -> u128 {
-        walk.readers.iter().chain(&walk.holders).flat_map(|v| v.iter()).map(|&m| u128::from(m)).sum()
+        walk.readers.iter().chain(&walk.holders).flat_map(|v| v.iter()).map(|&m| u128::from(m)).sum::<u128>() + u128::from(walk.marked)
     }
 
     /// Rates set by hand: a walker steps whatever its next place (`slip`: at a figure's last place it skips to the first ground
@@ -1129,7 +1184,8 @@ mod tests {
 
     /// [definition; the formal thread, December 3] **A planted passage read by hand-set rates**: a forward walker entered at the
     /// first place of the unit behind reads a copy's items one by one; a backward walker entered at that unit's last place reads a
-    /// reversal's; and a walker whose next place is a figure's last place passes it for the ground (the slip), then reads on. From
+    /// reversal's; a walker whose next place is a figure's last place passes it for the ground (the slip), then reads on; and a
+    /// backward walker whose next place is the ground after its unit's first figure goes to the mark and closes its unit. From
     /// the copy's second place the readers hold all but a part in a thousand of the mass, on the written symbol.
     #[test]
     fn a_forward_walker_reads_a_copy_a_backward_walker_a_reversal_and_a_walker_passes_a_figures_last_place_for_the_ground() {
@@ -1152,6 +1208,20 @@ mod tests {
         // without the slip the same walker offers c where the ground was written
         let held = planted_scan(&planted(8, false, false, false, false), &[2, 3, 4, 0, 5, 6, 1, 2, 3, 0, 5]);
         assert!(held[9].0 < (1i64 << FACE_BITS) / 1000, "{:?}", held[9]);
+        // r ␣ a b c ↵ c b a ↵ : a backward walker entered at the unit behind's last place reads c, b and a; at the ground after
+        // its unit's first figure it goes to the mark and offers the line's end, where a step offers the ground
+        let passage = [7, 0, 2, 3, 4, 1, 4, 3, 2, 1];
+        let mut rows = planted(8, false, true, true, true);
+        let open = planted_scan(&rows, &passage);
+        rows.biases[READER_MOVES * NEXT_KINDS + TO_MARK * NEXT_KINDS + 2] = 32 << FACE_BITS;
+        let closed = planted_scan(&rows, &passage);
+        // at the first place of her unit the reader's mass is the entering share, so only the share is held there
+        assert!(closed[6].0 >= near, "the reversal's first place in a unit with a first figure: {:?}", closed[6]);
+        for t in 7..9 {
+            assert!(closed[t].0 >= near && closed[t].1 >= near, "the reversal's place {t} in a unit with a first figure: {:?}", closed[t]);
+        }
+        assert!(closed[9].0 >= near && closed[9].1 >= near, "the walker at its operand's end closes its unit: {:?}", closed[9]);
+        assert!(open[9].0 < (1i64 << FACE_BITS) / 1000, "without the mark's move the same walker offers the ground: {:?}", open[9]);
     }
 
     /// A passage of five units and rows drawn by a fixed rule, for the reads that hold on any rates.
@@ -1192,12 +1262,13 @@ mod tests {
                 assert_eq!(u128::from(walk.none()) + total(&walk), u128::from(ONE));
                 assert_eq!(offer.mass + offer.held, ONE);
                 assert_eq!(offer.by_symbol.iter().map(|&(_, r)| r).sum::<u64>(), offer.mass);
-                assert_eq!(u128::from(offer.mass), walk.readers.iter().flat_map(|v| v.iter()).map(|&m| u128::from(m)).sum::<u128>());
+                assert_eq!(u128::from(offer.mass), walk.readers.iter().flat_map(|v| v.iter()).map(|&m| u128::from(m)).sum::<u128>() + u128::from(walk.marked));
                 assert!(offer.shares.iter().map(|&(_, s)| s).sum::<i64>() <= 1 << FACE_BITS);
                 let x = classes[t];
                 let rx = offer.on(x);
                 rows.settle(&marks, &mut walk, &offer, x);
                 assert!(total(&walk) <= u128::from(ONE), "place {t} after its symbol");
+                assert_eq!(walk.marked, 0, "a walker at the mark is done once the symbol is read");
                 if rx != 0 {
                     read += 1;
                     // the posterior's share of the unit, ρ R(x)/(h P + ρ R(x)), as one quotient
@@ -1270,14 +1341,15 @@ mod tests {
     }
 
     /// [measurement; the formal thread, December 3] **The scan and its return against the float ruler** (`n1_walk.py` run by
-    /// `n1_walk_vectors.py` on a drawn passage, rates, reads and faces; `handed`, `local`, `own given`). The rows are founded from
+    /// `n1_walk_vectors.py` on a drawn passage, rates, reads and faces; `handed`, `mark`, `local`, `own given`). The rows are founded from
     /// the ruler's rates' text at a share of one. At each place of her act the readers' mass and its share on the written symbol
     /// stand within `2^(−16)` of the ruler's, and the joined code and the walk's own code within `2^(−16)` bits, with the
-    /// agreement's weight at zero and at 0.4 (the own code at zero alone). The return summed over the act's places stands within
+    /// agreement's weight at zero and at 0.4 (the own code at zero alone; under the agreement the move to the mark is shut on both
+    /// sides, the ruler's agreement not renormalizing the mark's mass). The return summed over the act's places stands within
     /// `2^(−16)` of the ruler's descent's covector (bits a bit) at every bias, at the agreement's weight and at every slope over her
     /// read. The grain is the conversion's: the ruler's rates arrive in three decimals of a natural logarithm and stand here on
-    /// `2^(−16)` bits. As read on December 3 the worst differences were 4.3 millionths at a mass, 7.9 millionths of a bit at a code
-    /// and 4.3 millionths at a covector's entry.
+    /// `2^(−16)` bits. As read on December 3 the worst differences were 2.4 millionths at a mass, 7.2 millionths of a bit at a code
+    /// and 3.5 millionths at a covector's entry.
     #[test]
     #[allow(clippy::disallowed_types, clippy::float_arithmetic, reason = "a ruler's numbers are read on the host as floats")]
     fn the_scan_and_its_return_stand_within_a_grain_of_the_rulers() {
@@ -1300,28 +1372,45 @@ mod tests {
         let unit = |v: u64| v as f64 / ONE as f64;
         let (mass_grain, code_grain) = (1.0 / f64::from(1u32 << FACE_BITS), 1.0 / f64::from(1u32 << FACE_BITS));
         let mut worst = [0f64; 3];
-        for (name, kappa) in [("want", 0), ("agreed", (0.4 * f64::from(1u32 << FACE_BITS)).round() as i32)] {
-            rows.agree = Some(kappa);
+        // the same rates with the move to the mark shut, for the reads under the agreement: the ruler's agreement leaves the mass at
+        // the mark out and does not renormalize it (its masses then sum past one, at κ = 0 too), where the walk weighs the mark's
+        // walkers with the other readers; with the move shut the two say the same
+        let mut shut = rows.clone();
+        for hand in 0..HANDS {
+            for kind in 0..NEXT_KINDS {
+                shut.biases[(hand * READER_MOVES + TO_MARK) * NEXT_KINDS + kind] = -(i32::from(i8::MAX) << FACE_BITS);
+            }
+        }
+        for (name, kappa) in [("want", None), ("agreed", Some((0.4 * f64::from(1u32 << FACE_BITS)).round() as i32))] {
+            let rows = if kappa.is_some() { &mut shut } else { &mut rows };
+            rows.agree = kappa;
             let scan = rows.scan(&exponential, &marks, &acts, &operands, &|t, c| faces[t][c], a, false);
             for (j, want) in floats(name).iter().enumerate() {
                 let (t, offer) = (a + j, &scan.offers[a + j]);
                 let got = [unit(offer.mass), unit(offer.on(classes[t])) / unit(offer.mass), joined(offer, &faces[t], classes[t]).0, scan.own[t] as f64 / f64::from(1u32 << READ_BITS)];
                 // under the agreement the ruler's own code reads the readers' mass on the symbol before the agreement and the rest
                 // after it; the walk's reads both after it, the masses the symbol meets, so the two are held together at κ = 0 alone
-                for (i, (g, w)) in got.iter().zip(want).enumerate().filter(|&(i, _)| i < 3 || kappa == 0) {
+                for (i, (g, w)) in got.iter().zip(want).enumerate().filter(|&(i, _)| i < 3 || kappa.is_none()) {
                     worst[i / 2] = worst[i / 2].max((g - w).abs());
                     assert!((g - w).abs() <= if i < 2 { mass_grain } else { code_grain }, "{name} place {t} reading {i}: {g} against the ruler's {w}");
                 }
             }
         }
         // the return, summed over her act's places, against the ruler's descent
-        rows.agree = Some(0);
-        let scan = rows.scan(&exponential, &marks, &acts, &operands, &|t, c| faces[t][c], a, true);
-        let mut g = vec![0i128; rows.len()];
-        for t in a..n {
-            let (_, switch, by_share) = joined(&scan.offers[t], &faces[t], classes[t]);
-            rows.returned(&marks, &acts, t, &operands[t], &|c| faces[t][c], scan.kept[t].as_ref().unwrap(), &scan.offers[t], classes[t], switch, &by_share, &mut g);
-        }
+        let returned = |rows: &WalkerRows| -> Vec<i128> {
+            let scan = rows.scan(&exponential, &marks, &acts, &operands, &|t, c| faces[t][c], a, true);
+            let mut g = vec![0i128; rows.len()];
+            for t in a..n {
+                let (_, switch, by_share) = joined(&scan.offers[t], &faces[t], classes[t]);
+                rows.returned(&marks, &acts, t, &operands[t], &|c| faces[t][c], scan.kept[t].as_ref().unwrap(), &scan.offers[t], classes[t], switch, &by_share, &mut g);
+            }
+            g
+        };
+        rows.agree = None;
+        let mut g = returned(&rows);
+        // the agreement's weight at zero, read with the move to the mark shut
+        shut.agree = Some(0);
+        g.push(*returned(&shut).last().unwrap());
         let covector = |name: &str| -> Vec<f64> { RULER.lines().filter_map(|l| l.strip_prefix("covector ")).filter_map(|l| l.strip_prefix(name)).filter(|l| l.starts_with(' ')).flat_map(|l| l.split_whitespace().map(|w| w.parse().unwrap())).collect() };
         let at = ROWS * 2 * width;
         let bias_grain = f64::from(1u32 << COVECTOR_BITS);
@@ -1465,7 +1554,7 @@ mod tests {
         // a step of 2^(−6) of a bit at a bias and of a slope's unit: the agreement's exponent stands on the exponential's grain,
         // 2^(−16) of a bit, so a code read across two such steps holds its slope to that grain over twice the step
         let places = 6u32;
-        let entries = [0, NEXT_KINDS + 1, 2 * NEXT_KINDS + 2, READER_MOVES * NEXT_KINDS + 3 * NEXT_KINDS, FIRST_AT + 1, LAST_AT + READER_MOVES, HOLDER_AT + NEXT_KINDS, HOLDER_AT + HOLDER_MOVES * NEXT_KINDS + 2 * NEXT_KINDS + 2, ENTER_AT, UNIT_AT, UNIT_AT + 1, UNIT_AT + ANY_UNIT, UNIT_AT + ANY_PLACE, FIGURE_AT, FIGURE_AT + FIGURES, FIGURE_AT + 2 * FIGURES, EDGE_AT, BIASES];
+        let entries = [TO_MARK * NEXT_KINDS, (READER_MOVES + TO_MARK) * NEXT_KINDS + 2, FIRST_AT + TO_MARK, LAST_AT + READER_MOVES + TO_MARK, 0, NEXT_KINDS + 1, 2 * NEXT_KINDS + 2, READER_MOVES * NEXT_KINDS + 3 * NEXT_KINDS, FIRST_AT + 1, LAST_AT + READER_MOVES, HOLDER_AT + NEXT_KINDS, HOLDER_AT + HOLDER_MOVES * NEXT_KINDS + 2 * NEXT_KINDS + 2, ENTER_AT, UNIT_AT, UNIT_AT + 1, UNIT_AT + ANY_UNIT, UNIT_AT + ANY_PLACE, FIGURE_AT, FIGURE_AT + FIGURES, FIGURE_AT + 2 * FIGURES, EDGE_AT, BIASES];
         let mut walk = Walk::default();
         let (mut read, mut moved) = (0, 0);
         for t in 0..classes.len() {

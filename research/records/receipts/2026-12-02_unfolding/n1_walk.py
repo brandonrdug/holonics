@@ -2,7 +2,7 @@
 """The reader as one walk over the written passage with a carried posterior, fitted and read on her saved rows (guess N1).
 
 usage: n1_walk.py HERE fit=ROWS:PARTS[,ROWS:PARTS ...] [NAME=ROWS:PARTS ...] [panel=NAME] [places=NAME] [kinds=K,K] [cache=DIR] [steps=N] [l2=X] [slopes=X]
-                  [lr=X] [lrs=X] [zero] [mixture] [local] [agree] [ride] [own] [given] [terms] [handed] [seed=N] [out=FILE] [in=FILE]
+                  [lr=X] [lrs=X] [zero] [mixture] [local] [agree] [ride] [own] [given] [terms] [handed] [mark] [seed=N] [out=FILE] [in=FILE]
 
 `out=FILE` keeps the fitted rates (written at each printed step) and `in=FILE` starts from kept ones (`steps=0` then reads
 without fitting). `lr` is the descent's step for the rates and `lrs` the step for their slopes over her read (both 0.05
@@ -20,6 +20,8 @@ the joint code alone (where the walk reads is the reader's own question, whether
 entries' rates read, in place of her read at the place, the log-weights the reader as built gives its kinds there (the parts
 rows' seventh column: her read and her question's mean read through the kinds' own trained rows), so an entry's slopes are a
 combination of rows the line already trained. With `handed` a walker's biases by its next place are its hand's own.
+With `mark` a reading walker has one move more, to the unit's mark: it offers the mark the boundary chart declares (the line
+feed), whatever place it stands at, and is done once the mark is read; a walker at its operand's end closes its unit by it.
 
 HERE is this file's folder (`u3_fields.py` names a worked chain's places by field). Each ROWS is a panel (name, prompt,
 reference; tab separated, a line feed written as backslash n) and each PARTS the lead's `read-kind-parts ... head reads` rows
@@ -48,7 +50,8 @@ walker that read the written symbol gains 1/<p, f> against none. With `mixture` 
 The fit is the descent of the fit rows' code under the joined face (Adam; her read scaled by one number), on the alternate
 half of each kind of row, the other half read. With `zero` every slope stays at zero (each move's rate one number). Reads:
 each set of rows by kind of row in bits a row, her face alone beside the walk, with the rows whose every place has the
-written symbol on top of the joined face (a ruler); with `panel=NAME`, that set by field in bits a place, with the mass on
+written symbol on top of the joined face (a ruler) and the expected whole writes with the reference given (the sum over rows
+of 2^-bits: what a founding is read by); with `panel=NAME`, that set by field in bits a place, with the mass on
 reading walkers and the share of that mass on the written symbol, and the chains in nats a step.
 """
 import collections
@@ -63,6 +66,7 @@ torch.set_num_threads(int(os.environ.get("N1_THREADS", "2")))
 K, KF, U = 3, 5, 4
 NF = 2 * KF + 1
 A_MOVES = ["step", "skip 1", "skip 2", "skip 3", "next unit", "hold", "leave"]
+MARK = None  # the class of the unit's mark, set once the rows are read
 S_MOVES = ["stay", "read on", "from ground 1", "from ground 2", "from ground 3", "leave"]
 UNITS = ["her own unit"] + [f"{u} behind" for u in range(1, U + 1)] + ["any unit behind", "any place"]
 FIGS = [f"figure {k} from the first" for k in range(1, KF + 1)] + [f"figure {k} from the last" for k in range(1, KF + 1)] + ["the closing mark"]
@@ -218,6 +222,7 @@ class Batch:
         self.a, self.n = torch.tensor([r.a for r in rows]), torch.tensor([r.n for r in rows])
         self.x, self.px, self.reads = z(B, Nm, dt=torch.long), torch.ones(B, Nm), z(B, Nm, D)
         self.terms = z(B, Nm, rows[0].terms.shape[1])
+        self.pmark, self.ismark = z(B, Nm), z(B, Nm)
         self.aunit = torch.tensor([int(r.unit[r.a - 1]) if r.a > 0 else -1 for r in rows])
         for b, r in enumerate(rows):
             T = r.T
@@ -237,6 +242,9 @@ class Batch:
             self.x[b, :r.n], self.px[b, :r.n] = torch.from_numpy(r.x), torch.from_numpy(r.px)
             self.reads[b, :r.n] = torch.from_numpy(r.reads) / scale
             self.terms[b, :r.n] = torch.from_numpy(r.terms)
+            if MARK is not None:
+                self.pmark[b, :r.n] = torch.from_numpy(np.exp2(r.logp[:, MARK].astype(np.float64)))
+                self.ismark[b, :r.n] = torch.from_numpy((r.x == MARK).astype(np.float64))
         self.psrc = torch.full((B, Nm, Tm), 1e-9)
         for b, r in enumerate(rows):
             known = r.cls < r.logp.shape[1]
@@ -246,24 +254,26 @@ class Batch:
 
 
 class Walk(torch.nn.Module):
-    def __init__(self, D, zero, tilted=True, local=False, agree=False, alphabet=257, terms=0, handed=False, given=False):
+    def __init__(self, D, zero, tilted=True, local=False, agree=False, alphabet=257, terms=0, handed=False, given=False, marked=False):
         super().__init__()
-        self.local, self.terms, self.handed, self.given = local, terms, handed, given
+        self.local, self.terms, self.handed, self.given, self.marked = local, terms, handed, given, marked
+        nA = 7 + int(marked)  # with `mark`, the eighth move: to the unit's mark
+        self.reading = [0, 1, 2, 3, 4] + ([7] if marked else [])
         De = terms if terms else D  # what an entry's rates read: her read at the place, or the kinds' log-weights there
         self.alphabet = alphabet
         self.kappa = torch.nn.Parameter(torch.zeros(())) if agree else None
         P = torch.nn.Parameter
         self.zero, self.tilted = zero, tilted
-        self.WA, self.WS = P(torch.zeros(len(A_MOVES), D)), P(torch.zeros(len(S_MOVES), D))
-        cA = torch.zeros(len(A_MOVES), 4)
+        self.WA, self.WS = P(torch.zeros(nA, D)), P(torch.zeros(len(S_MOVES), D))
+        cA = torch.zeros(nA, 4)
         cA[0] = 4.0
         cS = torch.zeros(len(S_MOVES), 4)
         cS[0] = 2.0
         if handed:  # a walker's biases by its next place are its hand's own (forward, backward)
-            self.cA, self.cAs, self.cAe = P(torch.stack([cA, cA])), P(torch.zeros(2, len(A_MOVES))), P(torch.zeros(2, len(A_MOVES)))
+            self.cA, self.cAs, self.cAe = P(torch.stack([cA, cA])), P(torch.zeros(2, nA)), P(torch.zeros(2, nA))
             self.cS = P(torch.stack([cS, cS]))
         else:
-            self.cA, self.cAs, self.cAe = P(cA), P(torch.zeros(len(A_MOVES))), P(torch.zeros(len(A_MOVES)))
+            self.cA, self.cAs, self.cAe = P(cA), P(torch.zeros(nA)), P(torch.zeros(nA))
             self.cS = P(cS)
         self.w_ent, self.b_ent = P(torch.zeros(De)), P(torch.tensor(-2.0))
         self.w_dir, self.b_dir = P(torch.zeros(De)), P(torch.tensor(2.0))
@@ -303,6 +313,7 @@ class Walk(torch.nn.Module):
                 pS_both = torch.softmax(ls[:, None, :] + self.cS.T[feat], dim=2)
             pool = none.clone()
             readers, sus_new, readers_own = [], [], []
+            mrk, mrk_own = torch.zeros(B), torch.zeros(B)  # the mass on walkers that moved to the unit's mark
             for d, (G, shift) in enumerate(((bt.Gf, 1), (bt.Gb, -1))):
                 m, s_ = act[d], sus[d]
                 if self.handed:
@@ -312,8 +323,8 @@ class Walk(torch.nn.Module):
                     pA, pS = pA_both, pS_both
                 if self.given:
                     # the own comparison's graph: the incoming masses and the share that reads are held, and a walker's choice among its reading moves is credited
-                    sA, sS = pA[..., :5].sum(-1, keepdim=True), pS[..., 1:5].sum(-1, keepdim=True)
-                    qA, qS = pA[..., :5] / sA.clamp(min=1e-30) * sA.detach(), pS[..., 1:5] / sS.clamp(min=1e-30) * sS.detach()
+                    sA, sS = pA[..., self.reading].sum(-1, keepdim=True), pS[..., 1:5].sum(-1, keepdim=True)
+                    qA, qS = pA[..., self.reading] / sA.clamp(min=1e-30) * sA.detach(), pS[..., 1:5] / sS.clamp(min=1e-30) * sS.detach()
                     md, sd = m.detach(), s_.detach()
                     ro = md * qA[..., 0] * written + sd * qS[..., 0] * written
                     for k in range(K):
@@ -323,6 +334,10 @@ class Walk(torch.nn.Module):
                         ok = torch.gather(written, 1, bt.Lf) * (bt.Lf != Tm - 1).float()
                         ro = ro.scatter_add(1, bt.Lf, md * qA[..., 4] * ok)
                     readers_own.append(ro)
+                    if self.marked:
+                        mrk_own = mrk_own + (md * qA[..., 5]).sum(1)
+                if self.marked:
+                    mrk = mrk + (m * pA[..., 7]).sum(1)
                 rd = m * pA[..., 0] * written + s_ * pS[..., 1] * written
                 lost = (m * pA[..., 0] * (1 - written)).sum(1) + (s_ * pS[..., 1] * (1 - written)).sum(1)
                 for k in range(K):
@@ -372,30 +387,31 @@ class Walk(torch.nn.Module):
                 readers = [readers[0] * (s / z)[:, None], readers[1] * (s / z)[:, None]]
                 none_new, sus_new = none_new / z, [sus_new[0] / z[:, None], sus_new[1] / z[:, None]]
             h0, h1 = readers[0] * match, readers[1] * match
+            hm = mrk * bt.ismark[:, j]
             held = none_new + sus_new[0].sum(1) + sus_new[1].sum(1)
             if self.tilted:
                 # her face votes among the walkers: a walker's share is its mass times her face's share of its symbol
-                r_all = readers[0].sum(1) + readers[1].sum(1)
-                p_r = ((readers[0] + readers[1]) * bt.psrc[:, j, :]).sum(1)
+                r_all = readers[0].sum(1) + readers[1].sum(1) + mrk
+                p_r = ((readers[0] + readers[1]) * bt.psrc[:, j, :]).sum(1) + mrk * bt.pmark[:, j]
                 lift = r_all / p_r.clamp(min=1e-30)
-                h0, h1 = h0 * (lift * pxj)[:, None], h1 * (lift * pxj)[:, None]
-            q = held * pxj + h0.sum(1) + h1.sum(1)
+                h0, h1, hm = h0 * (lift * pxj)[:, None], h1 * (lift * pxj)[:, None], hm * lift * pxj
+            q = held * pxj + h0.sum(1) + h1.sum(1) + hm
             q = torch.where(live, q, torch.ones_like(q)).clamp(min=1e-30)
             ll.append(torch.where(live, torch.log2(q), torch.zeros_like(q)))
             # the walk's own code of the written symbol, as a receiver in its own right: its mass on the symbol, the rest spread over the alphabet
             if self.given:
-                q_own = (held.detach() / self.alphabet + ((readers_own[0] + readers_own[1]) * match).sum(1)).clamp(min=1e-30)
+                q_own = (held.detach() / self.alphabet + ((readers_own[0] + readers_own[1]) * match).sum(1) + mrk_own * bt.ismark[:, j]).clamp(min=1e-30)
             else:
-                q_own = (held / self.alphabet + ((readers[0] + readers[1]) * match).sum(1)).clamp(min=1e-30)
+                q_own = (held / self.alphabet + ((readers[0] + readers[1]) * match).sum(1) + mrk * bt.ismark[:, j]).clamp(min=1e-30)
             own.append(torch.where(live, torch.log2(q_own), torch.zeros_like(q_own)))
             if detail:
-                r_all = readers[0].sum(1) + readers[1].sum(1)
+                r_all = readers[0].sum(1) + readers[1].sum(1) + mrk
                 rho.append(r_all)
-                hit.append((((readers[0] + readers[1]) * match).sum(1)) / r_all.clamp(min=1e-30))
-                tops.append((held, (readers[0] + readers[1]) * (lift[:, None] if self.tilted else 1.0)))
+                hit.append((((readers[0] + readers[1]) * match).sum(1) + mrk * bt.ismark[:, j]) / r_all.clamp(min=1e-30))
+                tops.append((held, (readers[0] + readers[1]) * (lift[:, None] if self.tilted else 1.0), mrk * (lift if self.tilted else 1.0)))
             lv = live.float()
             off_end = h1[:, 0]
-            none = lv * (none_new * pxj + off_end) / q + (1 - lv)
+            none = lv * (none_new * pxj + off_end + hm) / q + (1 - lv)
             sus = [lv[:, None] * sus_new[0] * (pxj / q)[:, None], lv[:, None] * sus_new[1] * (pxj / q)[:, None]]
             act = [lv[:, None] * torch.cat([torch.zeros(B, 1), h0[:, :-1]], dim=1) / q[:, None], lv[:, None] * torch.cat([h1[:, 1:], torch.zeros(B, 1)], dim=1) / q[:, None]]
             if self.local:
@@ -428,10 +444,12 @@ def read(model, rows, scale, A):
             for b, r in enumerate(grp):
                 top = np.zeros(r.n, dtype=bool)
                 for j in range(r.n):
-                    held, rd = tops[j]
+                    held, rd, mkj = tops[j]
                     pj = np.exp2(r.logp[j].astype(np.float64))
                     w_ = np.zeros(A)
                     np.add.at(w_, np.clip(r.cls[:r.T], 0, A - 1), np.where(r.cls[:r.T] < A, rd[b, :r.T].numpy(), 0.0))
+                    if MARK is not None:
+                        w_[MARK] += mkj[b].item()
                     q = pj * (held[b].item() + w_) if model.tilted else held[b].item() * pj + w_
                     top[j] = q.argmax() == r.x[j]
                 out[r.label] = (-ll[b, :r.n].numpy(), -np.log2(r.px), np.array([rho[j][b].item() for j in range(r.n)]), np.array([hit[j][b].item() for j in range(r.n)]), top)
@@ -460,6 +478,10 @@ def main():
         sets[name] = build(*pair.split(":")[:2], cache, charmap, *pair.split(":")[2:])
     for r in fit_rows + [r for rs in sets.values() for r in rs]:
         lay(r, charmap)
+    global MARK
+    MARK = charmap["\n"]
+    if "mark" in flags:
+        A_MOVES.append("to the mark")
     A = fit_rows[0].logp.shape[1]
     scale = float(np.concatenate([r.reads for r in fit_rows]).std())
     seen, fit, held = collections.Counter(), [], []
@@ -468,10 +490,15 @@ def main():
         (fit if seen[r.kind] % 2 == 1 else held).append(r)
     print(f"fit rows {len(fit)} ({sum(r.n for r in fit)} places), the other half {len(held)} ({sum(r.n for r in held)} places); her read {fit[0].reads.shape[1]} coordinates on a scale of {scale:.4f}; alphabet {A}; grounds ahead {K}, figures from an edge {KF}, units behind {U}")
     model = Walk(fit[0].reads.shape[1], zero, "mixture" not in flags, "local" in flags, "agree" in flags, A,
-                 fit[0].terms.shape[1] if "terms" in flags else 0, "handed" in flags, "given" in flags)
+                 fit[0].terms.shape[1] if "terms" in flags else 0, "handed" in flags, "given" in flags, "mark" in flags)
     if inp:
         kept, mine = torch.load(inp), model.state_dict()
         for k_, v in list(kept.items()):
+            if "mark" in flags and k_ in ("WA", "cA", "cAs", "cAe") and k_ in mine:
+                ax = {"WA": 0, "cA": v.dim() - 2, "cAs": v.dim() - 1, "cAe": v.dim() - 1}[k_]
+                if v.shape[ax] == 7:  # rates kept before `mark`: the new move starts a little under the leaving where a bias stands by the next place, and at zero elsewhere
+                    new = (v.select(ax, 6) - 1.0 if k_ == "cA" else torch.zeros_like(v.select(ax, 6))).unsqueeze(ax)
+                    v = kept[k_] = torch.cat([v, new], dim=ax)
             if k_ in mine and mine[k_].shape != v.shape:
                 if mine[k_].shape == (2,) + tuple(v.shape):  # rates kept before `handed`: each hand starts from the shared biases
                     kept[k_] = torch.stack([v, v])
@@ -533,12 +560,12 @@ def main():
         for r in rows:
             by[r.kind].append(r.label)
         print(f"\n{name}: {len(rows)} rows, {sum(r.n for r in rows)} places")
-        print(f"{'kind of row':28} {'rows':>5} {'places':>7} | bits a row: {'her face':>9} {'the walk':>9} | whole by the top: her face is not read here; the walk")
+        print(f"{'kind of row':28} {'rows':>5} {'places':>7} | bits a row: {'her face':>9} {'the walk':>9} | whole by the top (the walk) | expected whole writes (the sum over rows of 2^-bits): her face, the walk")
         for kind in sorted(by):
             c = np.array([rd[l][0].sum() for l in by[kind]])
             f = np.array([rd[l][1].sum() for l in by[kind]])
             w = sum(bool(rd[l][4].all()) for l in by[kind])
-            print(f"{kind:28} {len(c):5d} {sum(len(rd[l][0]) for l in by[kind]):7d} |            {f.mean():9.3f} {c.mean():9.3f} | {w:4d} of {len(c)}")
+            print(f"{kind:28} {len(c):5d} {sum(len(rd[l][0]) for l in by[kind]):7d} |            {f.mean():9.3f} {c.mean():9.3f} | {w:4d} of {len(c)} | {np.exp2(-f).sum():6.1f} {np.exp2(-c).sum():6.1f}")
         if name == by_place:  # each kind's rows by the count of the place among the row's read places: her face, the walk, the walkers' mass and its share on the written symbol
             for kind in sorted(by):
                 if places_kinds and not any(k in kind for k in places_kinds):
