@@ -205,10 +205,10 @@ ratio squared (check 4, `motion.torus-twists-every-kind`): two moves that do not
 A potter's wheel averages over its turn and keeps only what the turn keeps (check 9): centring is the contraction of §3.
 
 **Biology.** A cell is closed in what it makes and open in what flows through it. A set of molecules that catalyse one
-another's making is clause 3: such a set stands exactly where its graph of productions has a closed cycle, and its members are
-the support of the Perron ray (Kauffman; Hordijk and Steel; Jain and Krishna). Its handedness is clause 4's phase: both hands
-obey one law and one is taken at the beginning. Heredity is §7. Morphogenesis is clause 4 in space: a uniform state crossing its
-threshold at one wavelength.
+another's making is clause 3: such a set stands where, and only where, its graph of productions has a closed cycle, and its
+members are the support of the Perron ray (Kauffman; Hordijk and Steel; Jain and Krishna). Its handedness is clause 4's phase:
+both hands obey one law and one is taken at the beginning. Heredity is §7. Morphogenesis is clause 4 in space: a uniform state
+crossing its threshold at one wavelength.
 
 ## 9. The self, far outcomes, nothing and ends
 
