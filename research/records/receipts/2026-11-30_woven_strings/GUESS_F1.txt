@@ -1548,3 +1548,12 @@ Gate 3 of e5w9 (the lead, read 2026-12-03 02:07 UTC; 5b3a3d782: E1's units, the 
 each place, F1's slip, the place read's columns) against LINE_W109R_SHARES, every new part off: `STORE_PARITY_DONE calls=3 unequal=0 …
 EQUAL`, `GATE_REPRO sections=24 line_lines=24 equal=24 EQUAL`, `GATE_READ cavity.tsv EQUAL`, `GATE_ENGINE EQUAL` (01:39 to 02:07 UTC
 under the card's lock). Each new part's own parity on a planted state stands above (E1 22:45, the key 23:10, S1 00:02, F1 00:16 UTC).
+F1 (the lead, read 2026-12-03 03:57 UTC): S1's arm's sixth end with the slip founded from the formal thread's fit (f1_weigh_wide.txt and
+f1_switch_wide.txt; e5w9 reproduced S1's arm's first 30 sections EQUAL), six steps of 100 beside S1's arm continued. Held worked chains,
+joined bits a place, control / arm: founding 0.195 / 0.140, step 3 0.175 / 0.125, step 6 0.174 / 0.125; at step 6 the strand's later
+places 0.983 / 0.455, the first place after settled digits 0.043 / 0.019, form 0.103 / 0.056, the carry 0.689 / 0.742; free chains
+whole 2 / 1 of 48; code panel rows whole 215 / 216 of 256.
+V1p (the lead, read 04:29 UTC): V1's arm's sixth end with the switch read at each place founded from v1p_fit3.txt, beside V1's arm
+continued; stopped at its first step by its fixed stop (the arm wrote 6 and then 7 of 32 lowercase reversals whole, the control 30 and
+26). Bare differing asks at founding, the table's answer: 196 / 245 against 139 (radix seven 67 / 100 against 41); held rules chains
+0.120 against 0.165 joined bits a place. Kept as a reading; not rerun.
