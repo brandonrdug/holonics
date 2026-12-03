@@ -8860,8 +8860,7 @@ extern "C" __global__ void field_vote_join(FieldWords w, const uint64_t *bins, u
             pairing += (uwide)ot[c] * ((uwide)(row[c] >> (SHARE_BITS - FACE_BITS)) * w.A + rest);
         }
         for (int o = 16; o > 0; o >>= 1) {
-            const uint64_t lo_ = __shfl_xor_sync(0xffffffffu, (uint64_t)pairing, o), hi_ = __shfl_xor_sync(0xffffffffu, (uint64_t)(pairing >> 64), o);
-            pairing += ((uwide)hi_ << 64) | lo_;
+            pairing += shfl_wide(pairing, o);
         }
         if (pairing == 0) {
             continue;
@@ -8884,8 +8883,7 @@ extern "C" __global__ void field_vote_join(FieldWords w, const uint64_t *bins, u
             sum += m;
         }
         for (int o = 16; o > 0; o >>= 1) {
-            const uint64_t lo_ = __shfl_xor_sync(0xffffffffu, (uint64_t)sum, o), hi_ = __shfl_xor_sync(0xffffffffu, (uint64_t)(sum >> 64), o);
-            sum += ((uwide)hi_ << 64) | lo_;
+            sum += shfl_wide(sum, o);
         }
         if (lane == 0) {
             totals[t] = sum;
