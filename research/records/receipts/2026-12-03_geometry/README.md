@@ -7,6 +7,8 @@ The record: [the digits close into a ring in her states](../../2026-12-03_THE_DI
   `--loops` the cloud's loops and shells beside a Gaussian cloud). It reads the rows the engine writes for a held set through
   `n1_walk.load_parts` of [the walk's receipts](../2026-12-02_unfolding/README.md), or that function's cached `.npz`, with the
   state's CODEC. Its first run, on the rows of the F1 arm's state, printed the tables of §2 and §3.
+- [`GUESSES.md`](GUESSES.md): guesses on the geometry, fixed before their reads (G1: worked chains beside the rules world keep
+  the wheels).
 - The rows, the states, the encodings and the codec are private and stay under `.local/` on the PC. Nothing here holds them.
 
 Host only (a ruler): numpy, and ripser for `--loops`. The reads of §4 (the encodings) and §5 (the held sets as a complex,
