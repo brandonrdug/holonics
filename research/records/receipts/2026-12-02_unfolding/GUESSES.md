@@ -1203,6 +1203,72 @@ the grounds between items (0.4 to 1.1 bits at every even place, the mass 0.63 to
 ground is the move the menu prices worst. The backward walker takes the mark (mass 0.99 at the reversal's last place), so the
 move is in the menu and the forward hand does not reach it: its credit is the next arm's subject, read by hand.
 
+**N1m scored (2026-12-03T05:40Z from `date -u`), from its rates at pass 25 of 30** (the fit stopped at its launcher's deadline of
+3,400 s, 0.202 bits a place on the fit rows; the rates read on the held sets with no fitting, `n1m_read.out` with the project's
+shared files; the Fable thread's read, checked here at its source). Two clauses of four hold, on a fit one sixth short.
+
+- (a) Missed by the copy: a lined reversal of lowercase reads 1.60 bits a row (N1s 1.34, within 0.5), a lined copy 5.43
+  (N1s 4.14).
+- (b) Holds: the rules panel sums to 6,935 bits against her face alone's 20,186 (0.34), the table panel to 3,344 against
+  6,868 (0.49); expected whole writes move little (rules 4.9 to 6.4, table 0.7 to 1.2).
+- (c) Missed: the code panel's sums 1.48 bits a row against her face's 0.34 and its capitals 1.46 against 0.06 (count and
+  index 0.12 and 0.25 dearer, slices and sorts cheaper); the lined sums 3.47 against 0.74 and differences 2.95 against 0.49.
+  Beside it, a one-place product 5.63 against 0.06 and a lowercase close 49.9 against 33.6.
+- (d) Holds: the held chains 1.51 nats a step.
+
+What the miss names, by the guess's own reading: (c)'s, the entering share read through the kinds' rows opens on an act of
+the worlds with nothing on the page to read, and with the joint code alone on the entering share nothing shuts it. The term
+to derive before a founding from a mix's fit is what shuts the entering where no place of the passage holds the answer; N1s's
+rates stay the founding (W0), N1x's beside them.
+
+### N1y: the walk's own comparison against a walker entered at any place (fixed 2026-12-03T05:42Z from `date -u`, before the ruler's word `census` has read a row)
+
+The premise, read on N1x's control (N1s's rates and 10 passes): at a lined sum's first three answer places the walkers hold
+0.13, 0.25 and 0.20 of the mass with 0.19, 0.15 and 0.21 of it on the written digit, the share a walker reading any digit place
+of the passage gets by chance; the sums read 1.35 bits a row against her face alone's 0.74 and the differences 2.03 against
+0.49. Under N1m's mix fit the same places hold 0.87, 0.76 and 0.71 at 0.08 to 0.28. The own comparison of §11.4 spreads the
+mass on no reading walker flat over the alphabet, so a walker that reads a digit by chance in a world of ten digits earns
+about 25 times the flat share, and the entering share is credited by the joint code alone, where her vote lifts whichever
+walker happens to read her top. The law: the walk is a receiver in its own right whose null is its own walker entered at any
+written place, so its own code spreads that mass as the census of the written places (the share of the written symbol among
+them), and its own comparison credits the entering share too: an entry pays where its address reads the written symbol more
+often than the census does, and a chance reading earns nothing.
+
+The arm: N1s's final rates, 10 passes with N1s's rows and words and `census`; the control is N1x's (the same rates, rows,
+words and seed, without `closes` or `census`).
+
+- (a) The lined sums and differences each within 0.3 bits a row of her face alone (the arm's sums 1.04 or under, differences
+  0.79 or under), the walkers' mass at a sum's first answer place 0.10 or under.
+- (b) The lowercase reversal, the capitals', digits' and brackets' copies and reversals within 0.2 bits a row of the control,
+  the held chains within 0.1 nats a step.
+- (c) The code panel's sorts and sums within 0.1 bits a row of her face alone (the control's 0.06 and 0.17 over).
+
+What a miss would name. (a) with the mass still high: the joint vote's lift, not the own comparison, holds the entering open
+where her face is sure, and the vote's credit needs the same null. (b) with the reversals dearer: the census of a reversal's
+operand is near the walker's own reading (few letters, each written once), and an entry earns too little over it; the null is
+then the census of the places the walker's address could not reach.
+
+**N1y scored (2026-12-03T05:48Z from `date -u`), 10 passes from N1s's rates** (0.116 bits a place on the fit rows at the end;
+the control N1x's). No clause holds, and the arm moved the way the law said it would not.
+
+- (a) Missed the other way: the lined sums read 2.15 bits a row against the control's 1.35 (her face alone 0.74), the
+  differences 3.36 against 2.03 (0.49); the walkers' mass at a sum's first answer place 0.35 against 0.13, its share on the
+  written digit 0.18.
+- (b) Missed by two kinds, both cheaper: the brackets' copy 0.27 bits a row against 0.93 and reversal 0.16 against 0.64. The
+  lowercase reversal 0.69 against 0.84, the capitals' and digits' moves within 0.08, the held chains 1.29 nats a step.
+- (c) Missed: the code panel's sorts 6.55 bits a row and sums 4.06 against her face's 1.96 and 0.34 (lengths 0.62 against
+  0.10).
+
+Beside the clauses: a lined lowercase copy 1.36 bits a row with 20 of 32 whole by the top, as under N1x's close, with no
+close (its last place 0.72 bits, the mass 0.79); the lined products of two to five figures 2.9 to 5.6 dearer.
+
+What the miss names, by the guess's own reading. Neither case it named: the mass rose. Crediting the entering share by the own
+comparison raised it where the fit's rows read well (entering 0.959 against 0.931, the unit three behind 0.58 against 0.52),
+and nothing in its read tells an act whose places the passage holds from one it does not, so the rise reached the sums and
+the code, which no fit row of this arm holds. The census as a null is the comparison's; the entering share still needs a read
+of the act, and the rows the walk is fitted on decide where it opens. `census` stays a word of the ruler; nothing of it enters
+the engine.
+
 ### W0: the walk founded on the line's state, read before a section trains (fixed 2026-12-03T05:11Z from `date -u`, before any state with walkers was written)
 
 The engine's walkers (`found-walkers`, the host realization of the walk's record §12.2) founded on the line's state as R2
