@@ -968,6 +968,28 @@ are read by place. (b) with (a) met: the entries' slopes over her read carry the
 is read where her act begins (the question's mean read, as the kinds as built are keyed). (c): beside her face alone a
 chain's places need more passes or a term the chart was giving, read by field.
 
+**N1b scored 2026-12-03T04:14Z** (`n1b_zero.out`, `n1b_slopes.out`; 30 passes with every slope at zero, then 30 with the slopes, the
+joint code alone).
+
+- (a) MISSED: the walkers' share on the written symbol at a capitals copy's first item 0.605 (fixed 0.8 or over), their
+  mass there 0.81; 0.004 with every slope at zero. Her face alone codes that place at 0.059 bits.
+- (b) MISSED on the fixed figures, met on the halves: a lined copy of lowercase 6.04 bits a row (fixed 3 or under; her face
+  alone 18.58) and a reversal 16.30 (fixed 8 or under; her face alone 34.38).
+- (c) HIT: the held chains 0.64 nats a step beside her face alone (her face alone 15.25; the zero stage 8.09).
+
+What the miss names, by place. In a copy of lowercase the run is carried once it is entered: at the third to the
+thirteenth place the letters read 0.05 to 0.29 bits a place where her face alone reads 2.1 to 3.3. What is left stands at
+two places. The first item (2.28 bits; the walkers' mass 0.27 with 0.38 of it on the symbol): the address was learned on
+the training rows' longer copies, which her face alone does not write (46 bits a row on the fit half), and it is entered
+at a quarter of its mass where the operand's letters are unmet. And the closing mark (3.3 bits at a row's last place, the
+walkers' mass 0.04): no walker stands on a mark when the operand ends, and on the sets her mix moves her face writes that
+mark itself (0.001 bits), so nothing was credited for it. A reversal of capitals shows the same term from the other
+side: at its last place the backward walker has run past the operand's first figure and offers the ground (mass 0.78,
+none of it on the symbol; 2.36 bits where her face alone reads 0.008). Outside the fit's two worlds the walk costs a
+little where it has nothing to read (the sums 1.08 bits a row against 0.74, `upper` 0.87 against 0.06, `sorted` 3.20
+against 1.96): the fit's rows hold no row of those worlds, and the founding fit moves to a sample of the line's whole mix
+(asked of the lead at 04:10 UTC).
+
 ### N1c: beside her face alone, with the walk's own comparison from the unsaturated start (fixed 2026-12-03T04:04Z from `date -u`; N1b's first stage is read, its second is running)
 
 Read first (N1b's first stage, `n1b_zero.out`, every slope at zero beside her face alone): her face with no reader
