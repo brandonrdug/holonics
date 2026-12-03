@@ -1785,3 +1785,25 @@ writes `20 + 0 = 20` and then a state line, `08 5 * 4 + 0`, where the reference 
 she breaks at two places: a one-digit product, which F2 had already lost in every panel, and the act's close, where the
 strand is spent and the settled digits become the answer. Whether the strand is spent is a landmark on the page (the strand
 figure is empty), and the geometry record's §8 found that her state holds no count of turns to tell it otherwise.
+
+**P1 scored at its third step against F2's sixth** (written 2026-12-03T19:57Z from `date -u`; both read at their saved means,
+`MEAN.100` of each step, the lead's write panels of 19:31 UTC; 48 chains of two places or more, eight of each width from two to
+seven places, and eight one-place chains beside them). P1 does not enter the line: (a) held, (b) and (c) missed.
+
+- **(a) held.** First departures at the first state's strand: P1 3 (all at its first place), F2 10 (8 at its first place, 2 at
+  later places). The bar was 5. The switch read at the act's opening carries the role, as the founding's writes showed.
+- **(b) missed.** Whole chains of two places or more: P1 1, F2 2, against a bar of 5. With the eight one-place chains counted
+  (the panel's `ALL` row), P1 writes 6 and F2 3, which stands at that panel's bar of 6; the guess named chains of two places or
+  more, and it is scored there. Where the chains now break, by first departure (P1, then F2): a product's answer 14 and 8 (its
+  leading digit 7 and 4, its last digit 5 and 4, a one-digit answer 2 and 0), a sum's answer 4 and 3, a state's carry 4 and 1,
+  the strand's later places in a state 5 and 4, form 10 and 10. So the breaks moved from the act's opening to the one-digit
+  products and the act's close, as the founding's writes had read.
+- **(c) missed.** Kinds that fall by more than 2 wholes against F2's sixth step: close-capitals 18 to 14 and close-brackets 31 to
+  27 on the lined panel, close-brackets 31 to 28 on the plain one. The code panel stands at 228 against 219 (`index` 22 to 26,
+  `upper` 30 to 32, `max` 30 to 32), outside its band of 4 on the side of gain. The lined panel's whole count is 429 against 422
+  and the plain one's 449 against 444, and one-place products rise from 9 to 16 on the plain panel and fall from 22 to 20 on the
+  lined one.
+- The stop line held through the arm: the lowercase reversals written whole, 19 of 32 at the third step against the control's 20.
+
+By the rule fixed in R1's order before P1 was scored (`/mnt/project-files/formal/r1/ORDER.md`, 19:36 UTC), R1 runs from F2's
+sixth step. `placed` stays in the engine with its founding line; the arm's state stays on the PC beside F2's.
