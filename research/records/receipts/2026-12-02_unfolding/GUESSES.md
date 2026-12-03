@@ -1203,6 +1203,24 @@ the grounds between items (0.4 to 1.1 bits at every even place, the mass 0.63 to
 ground is the move the menu prices worst. The backward walker takes the mark (mass 0.99 at the reversal's last place), so the
 move is in the menu and the forward hand does not reach it: its credit is the next arm's subject, read by hand.
 
+**N1m scored (2026-12-03T05:40Z from `date -u`), from its rates at pass 25 of 30** (the fit stopped at its launcher's deadline of
+3,400 s, 0.202 bits a place on the fit rows; the rates read on the held sets with no fitting, `n1m_read.out` with the project's
+shared files; the Fable thread's read, checked here at its source). Two clauses of four hold, on a fit one sixth short.
+
+- (a) Missed by the copy: a lined reversal of lowercase reads 1.60 bits a row (N1s 1.34, within 0.5), a lined copy 5.43
+  (N1s 4.14).
+- (b) Holds: the rules panel sums to 6,935 bits against her face alone's 20,186 (0.34), the table panel to 3,344 against
+  6,868 (0.49); expected whole writes move little (rules 4.9 to 6.4, table 0.7 to 1.2).
+- (c) Missed: the code panel's sums 1.48 bits a row against her face's 0.34 and its capitals 1.46 against 0.06 (count and
+  index 0.12 and 0.25 dearer, slices and sorts cheaper); the lined sums 3.47 against 0.74 and differences 2.95 against 0.49.
+  Beside it, a one-place product 5.63 against 0.06 and a lowercase close 49.9 against 33.6.
+- (d) Holds: the held chains 1.51 nats a step.
+
+What the miss names, by the guess's own reading: (c)'s, the entering share read through the kinds' rows opens on an act of
+the worlds with nothing on the page to read, and with the joint code alone on the entering share nothing shuts it. The term
+to derive before a founding from a mix's fit is what shuts the entering where no place of the passage holds the answer; N1s's
+rates stay the founding (W0), N1x's beside them.
+
 ### W0: the walk founded on the line's state, read before a section trains (fixed 2026-12-03T05:11Z from `date -u`, before any state with walkers was written)
 
 The engine's walkers (`found-walkers`, the host realization of the walk's record §12.2) founded on the line's state as R2
