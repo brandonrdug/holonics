@@ -2,7 +2,7 @@
 """The figure address's grade rows fitted under the state's switch, and read where they stand (guess F2b's founding).
 
 usage: f2_fit.py TOOLS SWITCH TRAIN_PARTS [NAME=PARTS ...] address=KA [figrun=KF] [chains=PANEL] [out=FILE] [steps=N]
-                 [l2=X] [posterior] [depth=U,F]
+                 [l2=X] [posterior] [depth=U,F] [weigh=FILE grades=KG biases=BG,BR]
 
 TOOLS is the tree's `tools` directory (`kind_ruler.py`'s reading of the rows and its face). SWITCH is the state's switch line
 in the engine's grains: its slopes over the question's head's read (2^-24), its log-odds inside an act and outside every act
@@ -26,7 +26,11 @@ it stands, from her read at the place through the same grade sum (in bits), so t
 slopes have told the places where it holds from those where it does not.
 
 Written with `out=FILE`: one line of the 13 rows' slopes on 2^-24 (units 1 … U, figures 1 … F, Begin, End, then the run's),
-13 D integers, then a line of the 13 biases on 2^-16 bits, in the same order. Read, means and counts only: on each set of rows
+13 D integers, then a line of the 13 biases on 2^-16 bits, in the same order. With `weigh=FILE` (the state's weighing line:
+a row of 2 D slopes a kind of the state, her read's then the question's, then the biases) it writes instead the whole weighing
+line with the 13 rows laid in: the grades at kinds KG … KG + U + F + 1, the run at kind KF, their biases at the bias indices
+BG … BG + U + F + 1 and BR, every other entry and the file's later lines as they were. The lead's layout of December 3
+(`figured`): `address=32 figrun=31 grades=17 biases=11,25`, the state's kinds 32. Read, means and counts only: on each set of rows
 by kind of row, bits a row with the addresses and their run shut, at zero and fitted; where an address holds the written
 symbol, the addresses' share of the reader's face there; with the panel, the same by field of a chain, and the chains' code in
 nats a step beside them (a figure kept for the record's comparisons, never the claim).
@@ -47,6 +51,7 @@ steps, l2 = int(opts.pop("steps", "400")), float(opts.pop("l2", "1e-3"))
 out, panel = opts.pop("out", None), opts.pop("chains", None)
 U, F = (int(v) for v in opts.pop("depth", "4,6").split(","))
 KA = int(opts.pop("address"))
+opts_w = {k: opts.pop(k) for k in ("weigh", "grades", "biases") if k in opts}
 KF = int(opts.pop("figrun", str(KA + 2 * U * F)))
 G = U + F + 2 + 1  # the grade rows and the run's
 
@@ -62,8 +67,8 @@ for path in sys.argv[3].split(","):
 sets = {"train": train_rows}
 for name, path in opts.items():
     sets[name] = kr.load(path)[0]
-K = max(len(train_rows[0][7]), KF + 1)
-assert KF < K and KA + 2 * U * F <= K, (K, KA, KF)
+K_STATE = len(train_rows[0][7])  # the kinds the state weighs; the addresses print as kinds past them
+K = max(K_STATE, KF + 1, KA + 2 * U * F)
 
 # each address kind's three grades, and the run's own row: a [K, G] incidence of kinds on grade rows
 INC = np.zeros((K, G))
@@ -172,7 +177,20 @@ through = lambda s: s.r @ (ints / 2.0**24) + b_int / 65536.0  # each grade's ter
 names = [f"unit {u + 1}" for u in range(U)] + [f"figure {k + 1}" for k in range(F)] + ["Begin", "End", "the run"]
 print(f"kinds {K}, the addresses {KA} to {KA + 2 * U * F - 1}, the run {KF}; her read's scale {scale:.4f}; largest slope "
       f"{int(np.abs(ints).max())} on 2^-24; biases " + ", ".join(f"{n} {b:.2f}" for n, b in zip(names, b_bits)))
-if out:
+if out and "weigh" in opts_w:
+    lines = open(opts_w["weigh"]).read().split("\n")
+    line = [int(v) for v in lines[0].split()]
+    KG, (BG, BR) = int(opts_w["grades"]), (int(v) for v in opts_w["biases"].split(","))
+    row_w, base = 2 * D, K_STATE * 2 * D
+    assert len(line) > base + max(BG + G - 2, BR), (len(line), base)
+    for g in range(G):
+        kind, bias = (KG + g, BG + g) if g < G - 1 else (KF, BR)
+        line[kind * row_w:kind * row_w + D] = [int(v) for v in ints[:, g]]
+        line[base + bias] = int(b_int[g])
+    with open(out, "w") as fh:
+        fh.write(" ".join(str(v) for v in line) + "\n" + "\n".join(lines[1:]))
+    print(f"written: the weighing line, {len(line)} entries, the 13 rows and biases laid in; its later lines as they were")
+elif out:
     with open(out, "w") as fh:
         fh.write(" ".join(str(int(v)) for v in ints.T.reshape(-1)) + "\n" + " ".join(str(int(v)) for v in b_int) + "\n")
     print(f"written: {G} rows of {D} slopes and {G} biases")
