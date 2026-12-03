@@ -908,3 +908,21 @@ What a miss would name. (a): the address of a move's first item is not among the
 first place onto the operand's first figure past the verb), and the entry's digits are read. (b) with (a) met: the
 entries' slopes over her read carry the symbols, and the entry is then read where her act begins. (c): the two
 comparisons pull the rates apart, and the own code is weighed.
+
+### N1b: the walk fitted beside her face alone (fixed 2026-12-03T03:51Z from `date -u`; the lead's rows are being written and none is read)
+
+The same six sets read at F1's first state on a copy whose fovea's map `K` stands at zero, so the rows' face is hers
+with no reader inside it (the lead's `facets/f1/bare`). The walk is fitted from its founding values on the worked rows
+and the moves' training rows together, 60 passes (30 with every slope at zero, 30 with the slopes), and read on the held
+chains, the lined panel and the code panel.
+
+- (a) On a lined copy of capitals the walkers' share on the written symbol at the answer's first item stands at 0.8 or
+  over (0.03 beside the face that holds the reader as built).
+- (b) A lined copy of lowercase letters reads 3 bits a row or under and a reversal 8 or under, each under half of what her
+  face alone reads there.
+- (c) The held chains read 1.0 nats a step or under.
+
+What a miss would name. (a): the address of a move's first item is not among the entries as laid, and the entry's digits
+are read by place. (b) with (a) met: the entries' slopes over her read carry the symbols she has not moved, and the entry
+is read where her act begins (the question's mean read, as the kinds as built are keyed). (c): beside her face alone a
+chain's places need more passes or a term the chart was giving, read by field.
