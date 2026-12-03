@@ -1518,3 +1518,4 @@ import HolonicsResearch.HNN.TensionDose
 import HolonicsResearch.HNN.MoveSpan
 import HolonicsResearch.HNN.LeverDose
 import HolonicsResearch.Mathematics.Unfolding
+import HolonicsResearch.Mathematics.AdderBlends

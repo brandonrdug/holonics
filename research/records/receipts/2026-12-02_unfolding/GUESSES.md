@@ -475,3 +475,15 @@ What a miss would name. F1's space still high with the slipped run's share high:
 key at the place is the term. Its share low: her read at the place does not tell a strand from a figure moved whole,
 and the kind's weight needs the line's count of figures as a read. F2's operand high: the count of figures from the
 line's end is not what places the head, and the address is the place before the first sign of the line above.
+
+### F1's founding and the growing half (written 2026-12-03T00:08Z from `date -u`; both were stated to the lead at 00:00 UTC, before the lead's founding read and before any arm)
+
+The lead built the held run's half of F1 (the slip is a kind of its own, its log-weight from her read at the place).
+Two numbers were told to the lead with the answer on the other half, and stand here as told.
+
+- The founding. On the state F1's arm starts from, with the slip's row laid from a ruler's fit under the switch read
+  at each place, the slip's share of the reader stays under 0.05 at the space after the first state's strand and
+  after the older settled digits: a figure moved whole needs no slip.
+- The growing half (the lag and one, reading a figure's last place again: a figure that grows at its end) is not
+  built and goes in with F2 or with the image arm. Where it is built, its share stays under 0.01 at every field of
+  the worked chains, which hold no figure that grows at its end between a line and the line above.

@@ -928,6 +928,13 @@ The first two rows are over half of what is left, and neither is the switch's: a
 offers the old strand's last digit with conviction and her own face does not know the strand has ended, and at the
 record's first place neither side offers the digit. Both are one fact about the page, and §11.14 states it.
 
+The valve's shape, read after the lens of 23:00 UTC (`s1_switch.py --parted`, `s1_switch6_parted.out`; no guess stood
+before it). Under the key at the place the switch stands between 0.1 and 0.9 at 0.333 of the held chains' 8,218 places
+(0.231 as built) and over 0.9 at 0.080 (0.381 as built); the law that takes the better of the two at each place is
+open at 0.473 of them. So the key at the place is a soft valve: a line over her read at the place does not part the
+places into shut and open, it leans, and the 1.8 nats a step between it and the better of the two (5.38 against 3.56)
+is what a sharper valve would take.
+
 ### 11.14 A figure and its ground: a move slips one place at a figure's end, and a figure's edges are addresses
 
 The lens (Brandon, the same evening, in the agent's words). A whole number named from an origin is the coarsest way to

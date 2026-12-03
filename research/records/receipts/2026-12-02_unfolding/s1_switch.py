@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The switch between her face and the reader on the worked chains, read by field under four laws (the record §11.12, guesses S1).
 
-usage: s1_switch.py TOOLS PANEL TRAIN_PARTS PANEL_PARTS STATE [--plant] [--split] [--lines] [--form] [--fit OUT] [--common]
+usage: s1_switch.py TOOLS PANEL TRAIN_PARTS PANEL_PARTS STATE [--plant] [--split] [--lines] [--form] [--fit OUT] [--common] [--parted]
 
 TOOLS is the tree's `tools` directory (for `switch_ruler.py`'s reading of the rows and its series). PANEL is the worked panel (name,
 question, chain; tab separated, a line feed written as backslash n). TRAIN_PARTS and PANEL_PARTS are the lead's `read-switch-parts`
@@ -27,7 +27,8 @@ fit is written to OUT as the engine's switch line in its own grains (the key's s
 inside an act and outside every act on 2^−16 bits, the outside one the state's own, the slopes over her read at the place on 2^−24,
 and the running sum's gain, zero), and the panel is read again through those integers. With `--common`, each of the two reads is
 scaled by one number (its coordinates' root mean square spread on the fit rows) where the plain fit scales each coordinate by its
-own, so a coordinate that barely moves on the fit rows takes no large slope. Prints means and counts only.
+own, so a coordinate that barely moves on the fit rows takes no large slope. With `--parted`, the share of the chains' places at
+which each law's switch stands between 0.1 and 0.9, under 0.1 and over 0.9. Prints means and counts only.
 """
 import collections
 import math
@@ -187,6 +188,11 @@ print(f"{'planted: ' if plant else ''}fit rows {len(fit_rows)} ({int(tfit.sum())
 print(f"{'law':40s} bits a place  nats a step   switch mean")
 for name, (c, rho) in laws.items():
     print(f"{name:40s}   {c[keep].mean():7.3f}     {c[keep].sum() * ln2 / steps:7.2f}      {rho[keep].mean():6.3f}")
+if "--parted" in sys.argv:
+    print("\nhow far each law's switch parts into shut and open over the chains' places: the share between 0.1 and 0.9, under 0.1, over 0.9")
+    for name, (c, rho) in laws.items():
+        r = rho[keep]
+        print(f"{name:40s}   {((r > 0.1) & (r < 0.9)).mean():6.3f}  {(r <= 0.1).mean():6.3f}  {(r >= 0.9).mean():6.3f}")
 if split:
     print("\nthe training rows' other half, bits a row by kind")
     kinds = sorted(set(pl[1] for pl in tp))
