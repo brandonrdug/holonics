@@ -1,4 +1,4 @@
-# The digits close into a ring in her states where they are residues and stay a line where they are magnitudes, each place is its own wheel, and the wheels do not mesh
+# The digits close into a ring in her states where they are residues and stay a line where they are magnitudes, each place is its own wheel unturned by its place, and a carry reaches the next wheel
 
 December 3, 2026, 07:30 UTC. The Opus lead thread's record of a geometry read of Athena's network, made on Brandon's lens of 07:01
 UTC. It reads the shapes her states and her encodings take, by kind of row, in place of a mean over the field. It builds on
@@ -65,7 +65,7 @@ lie in order with 0 and 6 0.346 apart, against 0.188 for neighbours. Radices 5, 
 own ring at `r − 1 → 0`. Rules over a radix are radix-free algebra with the radix as a parameter. The state has not made the
 radix a ring's period; it reads every radix on the decimal glyphs' one arc.
 
-## 3. Each place is its own wheel, and the wheels do not mesh
+## 3. Each place is its own wheel, unturned by its place, and a carry reaches the next wheel
 
 Read by place from a number's end, each place holds its digits on a ring of its own:
 
@@ -86,14 +86,21 @@ Read by place from a number's end, each place holds its digits on a ring of its 
 - **The wheels do not turn with place.** A digit sits at the same angle on every wheel (−2° to −7°). In the helical code a symbol
   enters turned by its place's phase (`m = Σ_k Ĝ(τ(k))⁻¹ E(u_k)`), so a stack of rings turned place by place is a screw. She stacks
   her wheels by translation and tilt, never by turn.
-- **The wheels do not mesh.** At a units place, once the units digit's own mean is taken out, the tens digit written just before
-  is held neither as a ring nor as a line above its shuffled control in the lined rows (fits 0.11 and 0.14 against 0.37). In the
-  worked rows and the rules it stands just over the control on one direction, with its order scrambled. A two-digit number is not a
-  point on a torus (its units angle and its tens angle together). Each place holds its own digit and lets the wheel before it go.
-
-The odometer the atlas holds (`winding.odometer`: `odometer^k(a, b) = ((a + k) mod n, b + ⌊(a + k)/n⌋)`) and the solenoid's face
-(`solenoid.actual-field-face`: lift = value + N·winding) are one wheel's winding carried as the next wheel's tick. Her geometry has
-the wheels and not the gear between them.
+- **A carry reaches the next wheel.** On the lined sums and differences (their prompts read from the panel's file), her face at
+  an answer's tens place holds the written digit at 0.868 where a carry came in (30 places) and 0.855 where none did (33). Where a
+  carry came, 0.019 stands on the digit one step back, the digit a missed carry would write; where none came, 0.135 stands one step
+  past, a carry that was not there. She leans toward a carry and seldom drops one. A borrow into a difference's tens place reads
+  0.930 against 0.844, with the same lean (0.120 one step past where no borrow came). At the hundreds place a carried sum holds
+  0.769 (15 places) against 0.843 without. The odometer the atlas holds (`winding.odometer`: `odometer^k(a, b) = ((a + k) mod
+  n, b + ⌊(a + k)/n⌋)`) is one wheel's winding carried as the next wheel's tick, and on short sums she delivers that tick: the
+  carry lands as the right digit on the next wheel. What carries it is not a turn of the wheel by place (above) but her read of
+  the operands' places.
+- **A place does not hold the number.** At a units place, once the units digit's own mean is taken out, the tens digit written
+  just before is held neither as a ring nor as a line above its shuffled control in the lined rows (fits 0.11 and 0.14 against
+  0.37); in the worked rows and the rules it stands just over the control on one direction, with its order scrambled. Writing an
+  answer from its first digit asks nothing of the digit before at the units place, so this is a reading and no defect for the
+  sums. It says that a written number is not held as one point on a torus (its units angle and its tens angle together), which
+  is what comparing two numbers' magnitudes (code's sorts and maxima) reads.
 
 ## 4. The two alphabets are a ladder
 
@@ -121,12 +128,12 @@ characteristic shapes of this state are the ones of §2 to §4.
 
 The geometry names the law the next build is for, in the objects:
 
-1. **A number is a point on a solenoid, and a carry is the gear.** The place's wheel must hold the wheel before it: its angle
-   advances by one tenth of a turn each time the faster wheel passes 9 → 0, so the number's two places are one point on a torus,
-   and its places on all scales are one point on a solenoid (`winding.mixed-radix-odometer`). The engine's carry circles
-   (`Declaration::carry`: a move `z → γ(t) z + κ(t) b(t)` on one circle, its turn the Cayley step of `iq/2`) are the part whose
-   circles can be this gear. What no read has shown yet is a carry circle locked to the decimal ring: the next read takes the
-   carry circles' phase at the digit places of the worked rows, on the PC, where the rows' prompts are.
+1. **The third wheel holds where the chain is long.** On short sums the carry lands on the next wheel; in the worked products the
+   hundreds wheel loses its order and her whole chains fail. A number is a point on a solenoid (`winding.mixed-radix-odometer`):
+   each wheel's winding is the next wheel's tick, at every depth, so the wheels a chain needs are as many as its places. The
+   engine's carry circles (`Declaration::carry`: a move `z → γ(t) z + κ(t) b(t)` on one circle, its turn the Cayley step of `iq/2`)
+   are the part whose circles can hold a wheel's winding along the strand. No read has yet taken their phase at the digit
+   places; that read is made on the PC, from the line's state, beside the ruler.
 2. **Place enters as a turn.** The helical code turns a symbol by its place's phase. A digit at the tens place then stands at its
    units angle turned by the place, and the stack of wheels is a screw.
 3. **A radix is a ring's period.** Rules over radix `r` close a ring at `r − 1 → 0`. The state holds one decimal arc for every
@@ -136,8 +143,9 @@ The geometry names the law the next build is for, in the objects:
    object read from two sides, as his lens of September had the number line and its turned partner.
 
 **The acceptance**, read by `ring_ruler.py` on the build's states and fixed here before any such build: in the worked rows, the
-hundreds wheel keeps its order (agreement over 0.8, against 0.46) with a radius within a quarter of the tens wheel's; at a units
-place the tens digit written before it is held as a ring above its shuffled control; and in the radix rules the ring of radix `r`
+hundreds wheel keeps its order (agreement over 0.8, against 0.46) with a radius within a quarter of the tens wheel's; her face at a
+carried hundreds place of the lined sums holds the written digit as it does without a carry (within 0.05, against 0.769 and 0.843);
+and in the radix rules the ring of radix `r`
 fits better as a ring of period `r` than as a line. Each is scored beside the panel's writes, which open every report.
 
 ## 7. What this could repeat
