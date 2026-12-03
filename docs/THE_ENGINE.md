@@ -303,7 +303,8 @@ writes it. A card kernel is named with the card module that launches it, as in t
   and held), then the written symbol's located kernel `K_c`. A unit keeps its last four closed figures' densities as stores; at
   the figure's first place three addresses over them (`α`, `β′`, `γ`, Gibbs weights from her read) mix the two operands and the
   operator, whose last class indexes a density over four slots, and `Q = Σ_o w_o T_o(Σα S, Σβ′ S)` predicts the closing residue.
-  At every compared place her face is joined, `p′(a) ∝ p(a) 2^(g L(a))`, `L(a) = Σ_q (log₂ q⟨P_a, Q⟩ − log₂ ΣP_a ΣQ)` in integers
+  At every compared place her face is joined, `p′(a) ∝ p(a) 2^z(a)`, `z = log₂(1 − g + g 2^L(a))` (the closure against its foil:
+  with weight `g` the figure closes at `a`, with `1 − g` it stays open), `L(a) = Σ_q (log₂ q⟨P_a, Q⟩ − log₂ ΣP_a ΣQ)` in integers
   and `g` a gate from her read, so founded at zero (`RingRows::founded`, the word `found-ring`) every face is hers, bit for bit.
   Its return runs back through the gate, each figure's steps (the kernels, the stride), the tables, the operators and the
   addresses, and the stores into the figures they are. Laid last in the material, after the walkers.

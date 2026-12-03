@@ -12,7 +12,7 @@
 //! address   α, β′, γ = softmax₂(⟨a, r̂⟩ + c) over the four stores, read with the stride: the first operand, the second, the operator
 //! predict   Q = Σ_o w_o T_o(A, B),  A = Σ α_i S_i,  B = Σ β′_j S_j,  w_o = Σ_k γ_k π_o(class of S_k's last place),
 //!           T_o[x][y] = softmax₂(t_o[x][y]) over ℤ/q,  π = softmax₂(ops_c) over the operator slots (uniform for a missing store)
-//! join      at a compared place, z(a) = g · Σ_q log₂(q ⟨P_a, Q⟩),  g = σ₂(⟨w_g, r̂⟩ + b_g),  P_a the open figure's density after a
+//! join      at a compared place, z(a) = log₂(1 − g + g 2^L(a)),  L(a) = Σ_q log₂(q ⟨P_a, Q⟩),  g = σ₂(⟨w_g, r̂⟩ + b_g),  P_a after a
 //!           (for the ground or the mark, its density as it stands: the close),  her face p′(a) ∝ p(a) 2^z(a)
 //! ```
 //!
@@ -30,7 +30,7 @@
 //! only by deposition from the place's own comparison; and the stores are a balance over the passage (a figure's density enters at
 //! its close and leaves four figures later or at its unit's end), read through one port, addressed by place and never by content.
 
-use crate::field::{div_nearest, face_code, ln2_face, log2_reading_at, refuse, release, Exponential, Result, TowerError, TowerFace, COVECTOR_BITS, FACE_BITS, LN2_BITS, MATERIAL_BITS, MOVE_BITS, UNIT_BITS};
+use crate::field::{div_nearest, face_code, ln2_face, log2_face, log2_reading_at, refuse, release, Exponential, Result, TowerError, TowerFace, COVECTOR_BITS, FACE_BITS, LN2_BITS, MATERIAL_BITS, MOVE_BITS, UNIT_BITS};
 
 /// [definition; the Opus lead's order of 19:23 UTC] The rings' periods: pairwise coprime, their lcm 9,009, ring 3 read as ring 9 taken
 /// modulo three. Seven and thirteen tell a word's letters apart where ring 9 only translates (`10 ≡ 1`). The gene.
@@ -154,6 +154,31 @@ fn sigmoid2(exp: &Exponential, l: i64) -> u64 {
     let one = 1u128 << UNIT_BITS;
     let g = if l <= 0 { (m << DENSITY_BITS) / (one + m) } else { (one << DENSITY_BITS) / (one + m) };
     g as u64
+}
+
+/// [definition; the Opus lead's amendment of 20:22 UTC] **The closure against its foil**: with weight `g` the figure is a record's answer
+/// whose last symbol `a` closes it (the ratio `2^L`), with `1 − g` it stays open (the ratio one), so `z = log₂(1 − g + g 2^L)` on
+/// `2^(−16)` bits, with `r = g 2^L/m` (its slope in `L`) and `s = (2^L − 1)/m` (its slope in `g`) on `2^(−30)`, `m = 1 − g + g 2^L`.
+/// For `L > 0` it is read as `L + log₂(g + (1 − g) 2^(−L))`, so the exponential stays under one. At `L = 0` it is zero exactly: a check
+/// that reads nothing moves nothing, and a check that reads wrongly costs at most `log₂ 1/(1 − g)`.
+fn closure(exp: &Exponential, g: u64, l: i64) -> (i64, i128, i128) {
+    let one = 1u128 << UNIT_BITS;
+    let g62 = u128::from(g) << (UNIT_BITS - DENSITY_BITS);
+    let e = exp.below_one(-i128::from(l.unsigned_abs())); // 2^(−|L|) on 2^(−62)
+    let ge = (g62 * e) >> UNIT_BITS;
+    let ce = ((one - g62) * e) >> UNIT_BITS;
+    let (z, m, num_r, num_s) = if l <= 0 {
+        // m = 1 − g + g 2^L, all under one
+        let m = (one - g62 + ge).max(1);
+        (log2_face(m, FACE_BITS) as i64, m, ge as i128, e as i128 - one as i128)
+    } else {
+        // m′ = g + (1 − g) 2^(−L) = m 2^(−L): r = g/m′, s = (1 − 2^(−L))/m′
+        let m = (g62 + ce).max(1);
+        (l + log2_face(m, FACE_BITS) as i64, m, g62 as i128, one as i128 - e as i128)
+    };
+    let r = (num_r << DENSITY_BITS) / m as i128;
+    let s = (num_s << DENSITY_BITS) / m as i128;
+    (z, r, s)
 }
 
 /// A head's logit from her read: `release(⟨slopes, r̂⟩, 24) + bias`, on `2^(−16)` bits.
@@ -512,8 +537,8 @@ impl RingRows {
                     }
                     terms[a] = l;
                 }
-                // the joined face: her masses times 2^(g L − peak)
-                let z: Vec<i64> = terms.iter().map(|&l| release(i128::from(gate) * i128::from(l), DENSITY_BITS) as i64).collect();
+                // the joined face: her masses times 2^(z − peak), z the closure against its foil
+                let z: Vec<i64> = terms.iter().map(|&l| closure(exp, gate, l).0).collect();
                 let peak = z.iter().copied().max().unwrap_or(0);
                 let masses: Vec<u128> = face.masses.iter().zip(&z).map(|(&m, &zz)| (m * exp.below_one(i128::from(zz - peak))) >> UNIT_BITS).collect();
                 let total = masses.iter().sum::<u128>().max(1);
@@ -599,8 +624,10 @@ impl RingRows {
                 })
                 .collect();
             let gate = i128::from(cp.gate);
-            // the gate: dg = Σ_a dz(a) L(a)
-            let dg = release(dz.iter().zip(&cp.terms).map(|(&d, &l)| d * i128::from(l)).sum(), FACE_BITS);
+            // the closure's slopes at each candidate: r = ∂z/∂L and s = ∂z/∂g, on 2^(−30)
+            let slopes: Vec<(i128, i128)> = cp.terms.iter().map(|&l| { let (_, r, s) = closure(exp, cp.gate, l); (r, s) }).collect();
+            // the gate: dg = Σ_a dz(a) s(a)
+            let dg = release(dz.iter().zip(&slopes).map(|(&d, &(_, sa))| d * sa).sum(), DENSITY_BITS);
             let gg = release(gate * (i128::from(ONE) - gate), DENSITY_BITS);
             let dl_gate = release(ln2 * release(gg * dg, DENSITY_BITS), LN2_BITS);
             let gh = gate_head();
@@ -628,7 +655,7 @@ impl RingRows {
                     if ip == 0 && cp.terms[a] == 0 {
                         continue;
                     }
-                    let dl = release(gate * dz[a], DENSITY_BITS); // on 2^(−24) a bit of L
+                    let dl = release(slopes[a].0 * dz[a], DENSITY_BITS); // on 2^(−24) a bit of L
                     if dl == 0 {
                         continue;
                     }
