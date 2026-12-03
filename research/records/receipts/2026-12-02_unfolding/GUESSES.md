@@ -1664,6 +1664,20 @@ Beside it at step 3, read and not scored:
   0.62). The helix (`helix_ruler.py`): no loop (+0.00 against L1's +0.08), the rise 0.06 of the loop's radius (L1 0.07),
   the recurrence +0.50 against +0.47.
 
+**F2b (b), (c) and (d) scored 2026-12-03T18:42Z from `date -u`** (the lead's read of 18:44 UTC, both lines at their step-6 means, 48
+chains of two places or more).
+- (b) MISSED: F2 writes 3 chains whole against L1's 9, and the bar was 13.
+- (c) MISSED: three kinds stand more than 4 under L1. The plain panel's one-digit products 9 against 18, the worked panel's 1
+  against 6, the lined lowercase copies 26 against 32.
+- (d) HELD at step 3: a turn moves her state 0.06 of the loop's radius (L1 0.07). The step-6 helix is read with the geometry pass.
+
+The two addresses' first departures stay low through the arm: 2, 7, 4, 3 and 2 at steps 0 to 3 and 6, against L1's 8 at its
+third step and 15 at its sixth. F2 gains the rules asks, 26, 30, 28 and 30 at steps 2, 3, 4 and 6 against L1's 17, 21, 24 and
+18, and the closes of capitals (18 against 12) and the lowercase reversals (20 against 15). It loses the one-digit products
+in every panel. Its first departures at step 6: form 10, the first state's strand's first place 8, the answer's last and
+leading digits 4 each, a strand's later places 4. By rule 1 the address does not enter the line on its own. P1, which stands
+on it, is scored against F2's own steps 4 to 6.
+
 ## P1: the switch read at each place, on the figure address (fixed 2026-12-03T13:18Z from `date -u`, before any build or fit)
 
 **The law.** S1's switch read at each place (`placed`, built on December 2; its arm hit on the held chains, and her free state
