@@ -2,7 +2,7 @@
 """The reader as one walk over the written passage with a carried posterior, fitted and read on her saved rows (guess N1).
 
 usage: n1_walk.py HERE fit=ROWS:PARTS[,ROWS:PARTS ...] [NAME=ROWS:PARTS ...] [panel=NAME] [places=NAME] [kinds=K,K] [cache=DIR] [steps=N] [l2=X] [slopes=X]
-                  [lr=X] [lrs=X] [zero] [mixture] [local] [agree] [ride] [own] [given] [terms] [handed] [mark] [seed=N] [out=FILE] [in=FILE]
+                  [lr=X] [lrs=X] [zero] [mixture] [local] [agree] [ride] [own] [given] [terms] [both] [handed] [mark] [lrr=X] [l2r=X] [seed=N] [out=FILE] [in=FILE]
 
 `out=FILE` keeps the fitted rates (written at each printed step) and `in=FILE` starts from kept ones (`steps=0` then reads
 without fitting). `lr` is the descent's step for the rates and `lrs` the step for their slopes over her read (both 0.05
@@ -20,6 +20,9 @@ the joint code alone (where the walk reads is the reader's own question, whether
 entries' rates read, in place of her read at the place, the log-weights the reader as built gives its kinds there (the parts
 rows' seventh column: her read and her question's mean read through the kinds' own trained rows), so an entry's slopes are a
 combination of rows the line already trained. With `handed` a walker's biases by its next place are its hand's own.
+With `terms both` an entry's rates read the kinds' log-weights and, beside them, her read at the place through slopes of
+their own (begun at zero; their step `lrr` and their weight in the descent's penalty `l2r`): the part of an address the kinds'
+rows do not hold.
 With `mark` a reading walker has one move more, to the unit's mark: it offers the mark the boundary chart declares (the line
 feed), whatever place it stands at, and is done once the mark is read; a walker at its operand's end closes its unit by it.
 
@@ -254,8 +257,9 @@ class Batch:
 
 
 class Walk(torch.nn.Module):
-    def __init__(self, D, zero, tilted=True, local=False, agree=False, alphabet=257, terms=0, handed=False, given=False, marked=False):
+    def __init__(self, D, zero, tilted=True, local=False, agree=False, alphabet=257, terms=0, handed=False, given=False, marked=False, both=False):
         super().__init__()
+        self.both = both and bool(terms)
         self.local, self.terms, self.handed, self.given, self.marked = local, terms, handed, given, marked
         nA = 7 + int(marked)  # with `mark`, the eighth move: to the unit's mark
         self.reading = [0, 1, 2, 3, 4] + ([7] if marked else [])
@@ -280,9 +284,15 @@ class Walk(torch.nn.Module):
         self.W_unit, self.b_unit = P(torch.zeros(len(UNITS), De)), P(torch.zeros(len(UNITS)))
         self.W_fig, self.b_fig = P(torch.zeros(NF, De)), P(torch.zeros(NF))
         self.w_edge, self.b_edge = P(torch.zeros(De)), P(torch.tensor(0.0))
+        if self.both:  # beside the kinds' log-weights, her read at the place through an entry's own slopes
+            self.r_ent, self.r_dir, self.r_edge = P(torch.zeros(D)), P(torch.zeros(D)), P(torch.zeros(D))
+            self.R_unit, self.R_fig = P(torch.zeros(len(UNITS), D)), P(torch.zeros(NF, D))
 
     def slopes(self):
         return [self.WA, self.WS, self.w_ent, self.w_dir, self.W_unit, self.W_fig, self.w_edge]
+
+    def residual(self):
+        return [self.r_ent, self.r_dir, self.r_edge, self.R_unit, self.R_fig] if self.both else []
 
     def forward(self, bt, detail=False):
         B, Tm = bt.B, bt.Tm
@@ -300,11 +310,14 @@ class Walk(torch.nn.Module):
             h = bt.reads[:, j, :] * k0
             he = bt.terms[:, j, :] * k0 if self.terms else h
             la, ls = h @ self.WA.T, h @ self.WS.T
-            ent = torch.sigmoid(he @ self.w_ent + self.b_ent)
-            pf_dir = torch.sigmoid(he @ self.w_dir + self.b_dir)
-            pu = torch.softmax(he @ self.W_unit.T + self.b_unit, dim=1)
-            pf = torch.softmax(he @ self.W_fig.T + self.b_fig, dim=1)
-            pe1 = torch.sigmoid(he @ self.w_edge + self.b_edge)
+            z0 = torch.zeros(())
+            xe, xd, xg = (h @ self.r_ent, h @ self.r_dir, h @ self.r_edge) if self.both else (z0, z0, z0)
+            xu, xf = (h @ self.R_unit.T, h @ self.R_fig.T) if self.both else (z0, z0)
+            ent = torch.sigmoid(he @ self.w_ent + self.b_ent + xe)
+            pf_dir = torch.sigmoid(he @ self.w_dir + self.b_dir + xd)
+            pu = torch.softmax(he @ self.W_unit.T + self.b_unit + xu, dim=1)
+            pf = torch.softmax(he @ self.W_fig.T + self.b_fig + xf, dim=1)
+            pe1 = torch.sigmoid(he @ self.w_edge + self.b_edge + xg)
             pe = torch.stack([1 - pe1, pe1], dim=1)
             # the walkers' moves: a softmax a place over the moves, by what the next place is
             if not self.handed:
@@ -465,6 +478,7 @@ def main():
     out, inp = opts.pop("out", None), opts.pop("in", None)
     lr = float(opts.pop("lr", "0.05"))
     lrs = float(opts.pop("lrs", str(lr)))
+    lrr, l2r = float(opts.pop("lrr", str(lrs))), float(opts.pop("l2r", "1e-3"))
     share = opts.pop("slopes", None)
     by_place = opts.pop("places", None)
     places_kinds = [k for k in opts.pop("kinds", "").split(",") if k]
@@ -490,7 +504,7 @@ def main():
         (fit if seen[r.kind] % 2 == 1 else held).append(r)
     print(f"fit rows {len(fit)} ({sum(r.n for r in fit)} places), the other half {len(held)} ({sum(r.n for r in held)} places); her read {fit[0].reads.shape[1]} coordinates on a scale of {scale:.4f}; alphabet {A}; grounds ahead {K}, figures from an edge {KF}, units behind {U}")
     model = Walk(fit[0].reads.shape[1], zero, "mixture" not in flags, "local" in flags, "agree" in flags, A,
-                 fit[0].terms.shape[1] if "terms" in flags else 0, "handed" in flags, "given" in flags, "mark" in flags)
+                 fit[0].terms.shape[1] if "terms" in flags else 0, "handed" in flags, "given" in flags, "mark" in flags, "both" in flags)
     if inp:
         kept, mine = torch.load(inp), model.state_dict()
         for k_, v in list(kept.items()):
@@ -519,8 +533,10 @@ def main():
     if steps:
         slope_ids = set(id(w) for w in model.slopes())
         held_ids = {id(model.WA), id(model.WS)} if ride else set()
-        opt = torch.optim.Adam([{"params": [w for w in model.parameters() if id(w) not in slope_ids], "lr": lr},
-                                {"params": [w for w in model.slopes() if id(w) not in held_ids], "lr": lrs}])
+        resid_ids = set(id(w) for w in model.residual())
+        opt = torch.optim.Adam([{"params": [w for w in model.parameters() if id(w) not in slope_ids and id(w) not in resid_ids], "lr": lr},
+                                {"params": [w for w in model.slopes() if id(w) not in held_ids], "lr": lrs}]
+                               + ([{"params": model.residual(), "lr": lrr}] if resid_ids else []))
         groups = [Batch(g, scale) for g in buckets(fit, 40)]
         places = sum(r.n for r in fit)
         for step in range(1, steps + 1):
@@ -528,7 +544,7 @@ def main():
             for gi in torch.randperm(len(groups)).tolist():
                 opt.zero_grad()
                 ll, _ = model(groups[gi])
-                loss = -(ll.sum() + (model.own_ll.sum() if owned else 0.0)) / places * len(groups) + l2 * sum((w**2).sum() for w in model.slopes())
+                loss = -(ll.sum() + (model.own_ll.sum() if owned else 0.0)) / places * len(groups) + l2 * sum((w**2).sum() for w in model.slopes()) + l2r * sum((w**2).sum() for w in model.residual())
                 if not torch.isfinite(loss):
                     print(f"fit step {step}: a group's code is not finite and is passed over", flush=True)
                     continue
