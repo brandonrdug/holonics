@@ -16,6 +16,8 @@ runs the ruler's own `lay`, `Batch` and `Walk.forward` (`handed`, `mark`, `local
   - the covector of the summed codes (the joined code and the own code) at every bias and at every slope, as the engine
     states it: bits a bit of logit, which is ln 2 times the ruler's gradient by a natural-log logit, and for a slope over her
     read ln 2 times her read's scale times the ruler's;
+  - with `closes` and the same rates, the covector at the readers' biases and slopes (`closed`): the codes are the same, the
+    pair of the hold and the mark being valued at zero;
   - then, under `agree` with the same rates and the move to the mark shut (its biases by the next place at -40): kappa's
     covector at kappa zero, and the reads with kappa at 0.4 (`agreed`). Why shut: under `agree` the ruler's agreement block
     divides the readers, the holders and none by their sum without the mass at the mark and leaves that mass as it stood, so
@@ -114,6 +116,15 @@ def main():
         print(f"covector {name} {gfmt(g[name], ln2)}")
     for name in ("WA", "WS", "w_ent", "w_dir", "W_unit", "W_fig", "w_edge"):
         print(f"covector {name} {gfmt(g[name], ln2 * SCALE)}")
+    # with `closes`, the same rates: the own comparison credits the pair of the hold and the mark (its codes are the same)
+    closing = nw.Walk(D, False, True, True, False, A, 0, True, True, True, closes=True)
+    closing.load_state_dict(model.state_dict())
+    ll, own, _ = run(closing, bt, r)
+    (-(ll.sum() + own.sum())).backward()
+    g = {k: p.grad.numpy() for k, p in closing.named_parameters()}
+    for name in ("cA", "cAs", "cAe"):
+        print(f"closed {name} {gfmt(g[name], ln2)}")
+    print(f"closed WA {gfmt(g['WA'], ln2 * SCALE)}")
     # under `agree`, the same rates with the move to the mark shut
     agreed = nw.Walk(D, False, True, True, True, A, 0, True, True, True)
     agreed.load_state_dict(model.state_dict(), strict=False)

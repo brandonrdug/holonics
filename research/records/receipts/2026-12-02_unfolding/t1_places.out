@@ -1,0 +1,34 @@
+panel: 54 rows; places named by the world's law in 54 (refused: 0)
+
+places_C0.tsv
+  a record's answer, section letters: 87 places, 0.532 nats a place, the reader's share 0.999
+  a record's answer, held letters: 87 places, 0.644 nats a place, the reader's share 0.998
+  a record's answer, under a ring table: 72 places, 0.469 nats a place, the reader's share 0.998
+  a record's answer, under a drawn table: 58 places, 0.615 nats a place, the reader's share 0.999
+  a record's answer, tables mixed: 44 places, 0.748 nats a place, the reader's share 0.998
+  a record's answer, every row: 174 places, 0.588 nats a place, the reader's share 0.998
+  a step of a chain: 120 steps, 37.114 nats a step, the run after the value carrying 0.486 of it
+  a record's left side at its line's first place: 77 steps, 5.504 nats over its five places
+  a record's left side inside parentheses: 43 steps, 7.433 nats over its five places
+
+places_C3.tsv
+  a record's answer, section letters: 87 places, 0.494 nats a place, the reader's share 0.999
+  a record's answer, held letters: 87 places, 0.606 nats a place, the reader's share 0.998
+  a record's answer, under a ring table: 72 places, 0.440 nats a place, the reader's share 0.998
+  a record's answer, under a drawn table: 58 places, 0.584 nats a place, the reader's share 0.999
+  a record's answer, tables mixed: 44 places, 0.688 nats a place, the reader's share 0.997
+  a record's answer, every row: 174 places, 0.550 nats a place, the reader's share 0.998
+  a step of a chain: 120 steps, 39.343 nats a step, the run after the value carrying 0.503 of it
+  a record's left side at its line's first place: 77 steps, 5.692 nats over its five places
+  a record's left side inside parentheses: 43 steps, 7.690 nats over its five places
+
+places_A3.tsv
+  a record's answer, section letters: 87 places, 0.251 nats a place, the reader's share 0.989
+  a record's answer, held letters: 87 places, 0.516 nats a place, the reader's share 0.994
+  a record's answer, under a ring table: 72 places, 0.395 nats a place, the reader's share 0.991
+  a record's answer, under a drawn table: 58 places, 0.312 nats a place, the reader's share 0.991
+  a record's answer, tables mixed: 44 places, 0.458 nats a place, the reader's share 0.994
+  a record's answer, every row: 174 places, 0.383 nats a place, the reader's share 0.992
+  a step of a chain: 120 steps, 19.900 nats a step, the run after the value carrying 0.547 of it
+  a record's left side at its line's first place: 77 steps, 2.505 nats over its five places
+  a record's left side inside parentheses: 43 steps, 5.166 nats over its five places

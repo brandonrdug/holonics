@@ -2,7 +2,7 @@
 """The reader as one walk over the written passage with a carried posterior, fitted and read on her saved rows (guess N1).
 
 usage: n1_walk.py HERE fit=ROWS:PARTS[,ROWS:PARTS ...] [NAME=ROWS:PARTS ...] [panel=NAME] [places=NAME] [kinds=K,K] [cache=DIR] [steps=N] [l2=X] [slopes=X]
-                  [lr=X] [lrs=X] [zero] [mixture] [local] [agree] [ride] [own] [given] [terms] [both] [handed] [mark] [lrr=X] [l2r=X] [seed=N] [out=FILE] [in=FILE]
+                  [lr=X] [lrs=X] [zero] [mixture] [local] [agree] [ride] [own] [given] [terms] [both] [handed] [mark] [closes] [lrr=X] [l2r=X] [seed=N] [out=FILE] [in=FILE]
 
 `out=FILE` keeps the fitted rates (written at each printed step) and `in=FILE` starts from kept ones (`steps=0` then reads
 without fitting). `lr` is the descent's step for the rates and `lrs` the step for their slopes over her read (both 0.05
@@ -25,6 +25,9 @@ their own (begun at zero; their step `lrr` and their weight in the descent's pen
 rows do not hold.
 With `mark` a reading walker has one move more, to the unit's mark: it offers the mark the boundary chart declares (the line
 feed), whatever place it stands at, and is done once the mark is read; a walker at its operand's end closes its unit by it.
+With `mark closes` (beside `own given`) the walk's own comparison also credits a reading walker's choice between the hold and
+the move to the mark, the two held at their joint share: the mark reads no place of the passage, so no symbol the passage holds
+by chance credits it, and a hold's mass stands in the walk's own code spread over the alphabet as the rest's does.
 
 HERE is this file's folder (`u3_fields.py` names a worked chain's places by field). Each ROWS is a panel (name, prompt,
 reference; tab separated, a line feed written as backslash n) and each PARTS the lead's `read-kind-parts ... head reads` rows
@@ -257,9 +260,10 @@ class Batch:
 
 
 class Walk(torch.nn.Module):
-    def __init__(self, D, zero, tilted=True, local=False, agree=False, alphabet=257, terms=0, handed=False, given=False, marked=False, both=False):
+    def __init__(self, D, zero, tilted=True, local=False, agree=False, alphabet=257, terms=0, handed=False, given=False, marked=False, both=False, closes=False):
         super().__init__()
         self.both = both and bool(terms)
+        self.closes = closes and marked and given
         self.local, self.terms, self.handed, self.given, self.marked = local, terms, handed, given, marked
         nA = 7 + int(marked)  # with `mark`, the eighth move: to the unit's mark
         self.reading = [0, 1, 2, 3, 4] + ([7] if marked else [])
@@ -327,6 +331,7 @@ class Walk(torch.nn.Module):
             pool = none.clone()
             readers, sus_new, readers_own = [], [], []
             mrk, mrk_own = torch.zeros(B), torch.zeros(B)  # the mass on walkers that moved to the unit's mark
+            hold_own = torch.zeros(B)  # with `closes`: the hold's part of the pair it makes with the mark, valued at zero
             for d, (G, shift) in enumerate(((bt.Gf, 1), (bt.Gb, -1))):
                 m, s_ = act[d], sus[d]
                 if self.handed:
@@ -349,6 +354,12 @@ class Walk(torch.nn.Module):
                     readers_own.append(ro)
                     if self.marked:
                         mrk_own = mrk_own + (md * qA[..., 5]).sum(1)
+                    if self.closes:
+                        # the pair of the hold and the mark, held at their joint share: a covector only (each term valued at zero)
+                        s2 = (pA[..., 5] + pA[..., 7]).clamp(min=1e-30)
+                        qm, qh = pA[..., 7] / s2 * s2.detach(), pA[..., 5] / s2 * s2.detach()
+                        mrk_own = mrk_own + (md * (qm - qm.detach())).sum(1)
+                        hold_own = hold_own + (md * (qh - qh.detach())).sum(1)
                 if self.marked:
                     mrk = mrk + (m * pA[..., 7]).sum(1)
                 rd = m * pA[..., 0] * written + s_ * pS[..., 1] * written
@@ -393,11 +404,13 @@ class Walk(torch.nn.Module):
             match = (bt.cls == xj[:, None]).float()
             if self.tilted and self.kappa is not None:
                 # her face's agreement with what the walkers offer, taken before the symbol: their odds against none times (A <p, f>)^kappa
-                r_all = readers[0].sum(1) + readers[1].sum(1)
-                p_r = ((readers[0] + readers[1]) * bt.psrc[:, j, :]).sum(1)
+                # (the mark's walkers are readers with the others, as the engine weighs them: the masses sum to one)
+                r_all = readers[0].sum(1) + readers[1].sum(1) + mrk
+                p_r = ((readers[0] + readers[1]) * bt.psrc[:, j, :]).sum(1) + mrk * bt.pmark[:, j]
                 s = torch.where(r_all > 1e-30, (self.alphabet * p_r / r_all.clamp(min=1e-30)).clamp(min=1e-30) ** self.kappa, torch.ones_like(r_all))
                 z = (none_new + sus_new[0].sum(1) + sus_new[1].sum(1) + r_all * s).clamp(min=1e-30)
                 readers = [readers[0] * (s / z)[:, None], readers[1] * (s / z)[:, None]]
+                mrk = mrk * s / z
                 none_new, sus_new = none_new / z, [sus_new[0] / z[:, None], sus_new[1] / z[:, None]]
             h0, h1 = readers[0] * match, readers[1] * match
             hm = mrk * bt.ismark[:, j]
@@ -413,7 +426,7 @@ class Walk(torch.nn.Module):
             ll.append(torch.where(live, torch.log2(q), torch.zeros_like(q)))
             # the walk's own code of the written symbol, as a receiver in its own right: its mass on the symbol, the rest spread over the alphabet
             if self.given:
-                q_own = (held.detach() / self.alphabet + ((readers_own[0] + readers_own[1]) * match).sum(1) + mrk_own * bt.ismark[:, j]).clamp(min=1e-30)
+                q_own = ((held.detach() + hold_own) / self.alphabet + ((readers_own[0] + readers_own[1]) * match).sum(1) + mrk_own * bt.ismark[:, j]).clamp(min=1e-30)
             else:
                 q_own = (held / self.alphabet + ((readers[0] + readers[1]) * match).sum(1) + mrk * bt.ismark[:, j]).clamp(min=1e-30)
             own.append(torch.where(live, torch.log2(q_own), torch.zeros_like(q_own)))
@@ -504,7 +517,7 @@ def main():
         (fit if seen[r.kind] % 2 == 1 else held).append(r)
     print(f"fit rows {len(fit)} ({sum(r.n for r in fit)} places), the other half {len(held)} ({sum(r.n for r in held)} places); her read {fit[0].reads.shape[1]} coordinates on a scale of {scale:.4f}; alphabet {A}; grounds ahead {K}, figures from an edge {KF}, units behind {U}")
     model = Walk(fit[0].reads.shape[1], zero, "mixture" not in flags, "local" in flags, "agree" in flags, A,
-                 fit[0].terms.shape[1] if "terms" in flags else 0, "handed" in flags, "given" in flags, "mark" in flags, "both" in flags)
+                 fit[0].terms.shape[1] if "terms" in flags else 0, "handed" in flags, "given" in flags, "mark" in flags, "both" in flags, "closes" in flags)
     if inp:
         kept, mine = torch.load(inp), model.state_dict()
         for k_, v in list(kept.items()):
@@ -593,6 +606,10 @@ def main():
                     f_ = np.mean([rd[l][1][k] for l in ls]); c_ = np.mean([rd[l][0][k] for l in ls])
                     rho_ = np.mean([rd[l][2][k] for l in ls]); hit_ = sum(rd[l][2][k] * rd[l][3][k] for l in ls) / max(sum(rd[l][2][k] for l in ls), 1e-9)
                     print(f"  place {k + 1:3d}: {len(ls):3d} rows | {f_:7.3f} {c_:7.3f} | {rho_:6.3f} {hit_:6.3f}")
+                ls = [l for l in by[kind] if len(rd[l][0])]
+                f_ = np.mean([rd[l][1][-1] for l in ls]); c_ = np.mean([rd[l][0][-1] for l in ls])
+                rho_ = np.mean([rd[l][2][-1] for l in ls]); hit_ = sum(rd[l][2][-1] * rd[l][3][-1] for l in ls) / max(sum(rd[l][2][-1] for l in ls), 1e-9)
+                print(f"  a row's last: {len(ls):3d} rows | {f_:7.3f} {c_:7.3f} | {rho_:6.3f} {hit_:6.3f}")
         if name == panel:
             ns, argv = {}, sys.argv
             sys.argv = [argv[0], [p for n_, p in [(k, v) for k, v in dict(a.split("=", 1) for a in argv[2:] if "=" in a).items()] if n_ == panel][0].split(":")[0]]
