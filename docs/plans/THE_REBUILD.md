@@ -1,6 +1,6 @@
 # The rebuild
 
-**Status: November 18.** This plan is the construction's one order: the steps with their issues and
+**Status: December 3.** This plan is the construction's one order: the steps with their issues and
 done conditions, the campaign under way, and the rules every step keeps. The laws live in their
 guides and owners ([the elementary objects](../ELEMENTARY_OBJECTS.md), [THE_MACHINE](../THE_MACHINE.md)),
 [CONSTRUCTION_STATE](../../CONSTRUCTION_STATE.md) is the position, and dated records hold the
@@ -11,7 +11,10 @@ documents are the agents' to redo. Section 3 was rewritten on November 11, when 
 became `main`'s field and the energy field of November 6 to 9 left the tree
 ([the record](../../research/records/2026-11-11_THE_TRAINING_LINE_BECOMES_THE_TRUNKS_FIELD_THE_ENERGY_ATTEMPT_LEAVES_THE_TREE_AND_A_READING_A_LINE_IS_SCORED_BY_IS_CONSUMED_CODE.md)).
 Section 3 was rewritten again on November 18 as the store line, the line that trains since November 12
-(C9 of [THE_CONSOLIDATION](THE_CONSOLIDATION.md), #603).
+(C9 of [THE_CONSOLIDATION](THE_CONSOLIDATION.md), #603). On December 3 the status was re-dated from the
+records of November 25 to December 3: the issue table lost #76 and gained the issues opened since
+November 21, step 8's order marks what the tree now holds, and §5 and §6 follow the lifting of the
+September dataset's evaluation window.
 What it replaced is history:
 - section 3 as it stood from November 11 to 18 (the code passage's campaign, its readings of November 11
   and the order within step 8 as it grew to November 14) is at
@@ -44,11 +47,25 @@ The milestones are the steps; each issue body holds its dated status line and it
 
 | Step | Issues | Done when | Where it stands |
 |---|---|---|---|
-| 4–5. The HNN learning law and its card realization | #73, #76; the helical code #386 (critical); the contact and chain laws #408 | the HNN learns through its own deposition, a reached comparison changing located material, on the card with host parity for each law (#73, #76); the helical code's and the contact laws' boxes (#386, #408) | campaigns 1 and 2 built; the field learner of step 8 runs on the card at parity with its host reference; campaign 2's criterion and learned physical repair stay open (#73) |
+| 4–5. The HNN learning law and its card realization | #73; the helical code #386 (critical); the contact and chain laws #408 | the HNN learns through its own deposition, a reached comparison changing located material, on the card with host parity for each law (#73); the helical code's and the contact laws' boxes (#386, #408) | campaigns 1 and 2 built; the field learner of step 8 runs on the card at parity with its host reference; campaign 2's criterion and learned physical repair stay open (#73) |
 | 6. Equation extraction | #146 | a foreign realization's operators and coefficients are read as native element relations, interconnection and navigators; inherited coefficients seed the engine's initial configuration (the overture) and are never served | unparked October 29; SmolLM2's layer 0 founded a participating level on the host (retired with the October library at `d5ed4adc1`); from November 16 the route is **Demeter** ([record](../../research/records/2026-11-16_DEMETER_A_GENE_IS_A_PARTIAL_KEY_THE_FORM_IS_AUTHORED_OR_LIFTED_THE_FIELD_LOCATES_THE_REST_AND_A_PLANTED_CROSSING_TELLS_CAPACITY_FROM_THE_SADDLES_DELAY.md)): a lift is a genotype (spectra and form, founded once, priced by a native twin), never content, and no source is ever run; its first construction is the planted crossing |
 | 7. Lean curation | #147; every owed statement is one box in #410 | #147's boxes | the first pass, the renames and U0's owner consolidation are done |
-| 8. Athena alpha | #404 with #405, #406, #407, and the November 2 review's #601, #602, #603 | #404's boxes: real text learned online through the native route, kept by retained deposition, a cold restart, a question answered from the retained state with its sources, readable text shown whole | the store line: open text, arithmetic and word problems, learning lap by lap on the card (§3) |
+| 8. Athena alpha | #404 with #405, #406, #407, the November 2 review's #601, #602, #603, and #1088, #1311, #1314, #1315, #1316 (below) | #404's boxes: real text learned online through the native route, kept by retained deposition, a cold restart, a question answered from the retained state with its sources, readable text shown whole | the store line: open text, a sampled wave and the terrain's worlds, learning lap by lap on the card (§3) |
 | Parked | #409 | the target laws #20, #22, #23, #32 and the contact terms #30, #31 | closed until their work starts |
+
+Step 8's issues opened since November 21, each citing #404, with its goal in a line:
+- **#1088** (November 21): every width is derived or read. The engine's grains, rates, guards and carriers follow from their
+  parts' needs, and gate 1 counts the ones that do not.
+- **#1311** (November 30): the ensemble write. Her free writes are made by many plays on the card, reconciled by agreement at
+  the coarse clock; its first step is a writer that computes only the new place at each sample.
+- **#1314** (November 30): the circle bank read through the symbols' chart, its columns founded by one tension read, its
+  periods held to one another with their common scale left free.
+- **#1315** (November 30): strings join where identical ones count once, in the woven grips, the second face and the
+  ensemble's plays.
+- **#1316** (November 30): a clock that text's places share, so the place inside an item and the item's stop are read from
+  the clock and not from the place written before.
+
+The device debts #76 closed on November 15 with the October card crate (C8a of #603).
 
 **The consolidation** (#603, from November 14) runs beside the steps and changes no law. The
 repository is reduced to the machine that runs, the engine gets one owner cut by object
@@ -64,7 +81,10 @@ and since November 16 the store has seven slices: code, web, science, books and 
 prefix of whole documents with held documents a slice), the arithmetic world (keyed records
 `EXPR = VALUE`) and word problems. A section mixes the slices, each stretch of a document one region.
 GSM8K's test split is the held yardstick and is never trained. The code passage of November 5 was the
-line before it.
+line before it. By November 24 the passage was the wide store (the registers of open text, the
+curated collection, the Lean and the theory); from November 25 the store holds a slice of sampled
+wave, and from November 26 a slice's joined passages are heard whole; and the terrain's worlds have
+grown beside the arithmetic world. [CONSTRUCTION_STATE](../../CONSTRUCTION_STATE.md) names each with its record.
 
 **The engine.** The line trains through `holonics_engine::field` in `crates/engine`, its card
 realization `holonics_engine_cuda::hnn::field` in `crates/engine-cuda` and the commands of
@@ -114,13 +134,29 @@ none of its readings.
    ([THE_CONSOLIDATION §11](THE_CONSOLIDATION.md#11-what-the-campaign-leaves-to-the-engines-line)):
    a symbol's word on located rings in place of the codec's table of classes (atlas
    `code.symbol-word-located-rings`), the declared extents read from their laws (depth from
-   settling, width from the capacity price, reads until agreement), one family of sum and scan
+   settling, width from the capacity price, reads until agreement; #1088), one family of sum and scan
    kernels, and the deposit realized on the card. No extent is
    sized by a factor or padded to a power of two, and a tier's pass is ordered only after its
    projection is read against the card's count (CLAUDE.md, Method).
+   - **Built, at first order** (November 30): the symbol's word
+     ([`symbol_word.rs`](../../crates/engine/src/field/symbol_word.rs), the command `found-word`): rows on
+     the coprime rings 5, 7, 8 and 9, shared by every symbol at a residue, beside each encoding table
+     or, with `pure`, as the word alone
+     ([the record](../../research/records/2026-11-30_A_MOVE_REACHES_A_SYMBOL_BY_THE_IDENTITY_IT_SHARES_WITH_THE_SYMBOLS_THE_MOVE_WAS_SHOWN_ON_A_WORD_ADDED_BESIDE_PRIVATE_ROWS_CARRIES_NOTHING_AND_THE_KEY_THAT_CARRIES_CUTS_ACROSS_THE_CLASSES.md) §9).
+     Its key is held fixed at a symbol's class, and the key's location by deposition is owed (atlas
+     `code.key-move-first-order`).
 5. More than one medium (the passage record, §6 to §11): a region's helix declared by the region,
    image and acoustic charts with their remainders, then the test at equal text bytes with and
    without the other media's sections.
+   - **Built**: the acoustic chart, `tools/wave_passage.py`, a sample's rank among thirteen levels on
+     the octets no text holds, with the remainder that returns the sample beside the chart
+     ([the record of November 25](../../research/records/2026-11-25_A_NIGHT_OF_ARMS_LEFT_HER_WRITES_WHERE_THEY_WERE_HER_DEPOSIT_ON_TEXT_TRIMS_LONG_RINGS_A_TEXT_ONE_TURN_BACK_TELLS_NOTHING_PAST_SIXTEEN_PLACES_A_SAMPLED_WAVE_TELLS_AT_EVERY_RING_A_SECOND_STREAMS_PAIRING_WAITS_ON_REACH.md));
+     and images through that one chart, each beside its digit, by `tools/raster_panel.py`
+     ([the record of December 2](../../research/records/2026-12-02_A_STILL_IMAGE_IS_A_WAVE_WHOSE_PERIOD_IS_ITS_LINE_A_LINE_IS_THE_LINE_ABOVE_COPIED_AND_MOVED_BY_ITS_STROKE_SO_AN_IMAGE_SHARES_THE_MOVES_COPY_A_VOICES_PERIOD_AND_AN_UNFOLDINGS_CHAIN_AND_ENTERS_BESIDE_ITS_NAME.md) §4 to §6).
+   - To come: a region's helix declared by the region, and the test at equal text bytes. The image
+     arm read the text panels beside its control for one lap, which does not tell its difference from
+     the scatter between the two states
+     ([its score](../../research/records/receipts/2026-12-02_raster/SCORE_R1.md)).
 
 ## 4. Rules of the rebuild
 
@@ -178,9 +214,12 @@ none of its readings.
 - **Pinned families.** Before a validation, its choosing and validation families are pinned by a
   declared keyed split, with the consumer, the charges, the baselines, the acceptance and a
   deadline.
-- **The evaluation partition.** The September dataset's evaluation families stay closed. F5, Athena's
-  first product outcome, alone reads them, once, after every product gate has passed on development
-  material.
+- **The evaluation partition.** The September dataset's evaluation window (September 3 to 7) was
+  withheld until November 24, when Brandon lifted it: its families are one specimen among many, and
+  no window is withheld now, by `tools/human_messages.py` or by the store's history slices
+  ([CLAUDE.md, Evidence](../../CLAUDE.md#work-practice)). The September protocol kept those families
+  for one read by F5 (§6); the clause of November 24 names no such reservation. GSM8K's test split
+  stays held and is never trained (§3).
 - **Budgets.** Each run is projected before it launches (CLAUDE.md, the waiting standard): its time
   from a development read on the card, a deadline fixed at the projection's upper end, at most 12 GB
   of the card's 16 GiB, and the host part's threads declared.
@@ -198,7 +237,7 @@ replaced as Athena's learner in October.
 | F2 | the field as a population family | on fresh families the code was strictly shorter, but a window cost 46 times the passage budget, so the field stayed dormant for text (September 28) |
 | F3 | the resident population | superseded by learning on the card (#76) |
 | F4 | release | its failure branch: the text-release carrier incomplete and the charged validation stream above the flat control |
-| F5 | Athena-0, the first product outcome | development diagnostics only, their split spent; the evaluation partition stays closed (§5) |
+| F5 | Athena-0, the first product outcome | development diagnostics only, their split spent; the evaluation partition was kept closed for it until its window was lifted on November 24 (§5) |
 | F6 | motion: the chase terrain, then the motor chart | its motion was chosen by a planner the author wrote, so learned motor navigation is not shown (audited October 3); the switch bullet passed and the capture bullet failed, 7 of 16 seeds |
 
 The numbered Decisions 1 to 39 of September resolve through the
