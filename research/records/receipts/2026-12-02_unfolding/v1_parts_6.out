@@ -1,0 +1,85 @@
+the A line, step 6
+  radix seven      all                                                                             asks  100  table   45 (0.45)  ten    5  neither   50
+  radix seven      answer places                                        2                          asks  100  table   45 (0.45)  ten    5  neither   50
+  radix seven      kind                                                 product                    asks   79  table   37 (0.47)  ten    2  neither   40
+  radix seven      kind                                                 sum, 1-place first term    asks    8  table    4 (0.50)  ten    3  neither    1
+  radix seven      kind                                                 sum, 2-place first term    asks   13  table    4 (0.31)  ten    0  neither    9
+  radix seven      lines above opening with its first symbol            1-2                        asks   49  table   25 (0.51)  ten    1  neither   23
+  radix seven      lines above opening with its first symbol            3-4                        asks   38  table   17 (0.45)  ten    3  neither   18
+  radix seven      lines above opening with its first symbol            5-8                        asks   13  table    3 (0.23)  ten    1  neither    9
+  radix seven      lines above with this left side                      1                          asks   87  table   36 (0.41)  ten    5  neither   46
+  radix seven      lines above with this left side                      2                          asks   12  table    8 (0.67)  ten    0  neither    4
+  radix seven      lines above with this left side                      3                          asks    1  table    1 (1.00)  ten    0  neither    0
+  radix seven      lines back to the nearest line with this left side   1-4                        asks   13  table    6 (0.46)  ten    0  neither    7
+  radix seven      lines back to the nearest line with this left side   17+                        asks   27  table   13 (0.48)  ten    1  neither   13
+  radix seven      lines back to the nearest line with this left side   5-8                        asks   24  table   12 (0.50)  ten    1  neither   11
+  radix seven      lines back to the nearest line with this left side   9-16                       asks   36  table   14 (0.39)  ten    3  neither   19
+  trained radices  all                                                                             asks  245  table  141 (0.58)  ten   23  neither   81
+  trained radices  answer places                                        2                          asks  245  table  141 (0.58)  ten   23  neither   81
+  trained radices  kind                                                 product                    asks  196  table  106 (0.54)  ten   15  neither   75
+  trained radices  kind                                                 sum, 1-place first term    asks   26  table   20 (0.77)  ten    3  neither    3
+  trained radices  kind                                                 sum, 2-place first term    asks   23  table   15 (0.65)  ten    5  neither    3
+  trained radices  lines above opening with its first symbol            1-2                        asks  114  table   53 (0.46)  ten   12  neither   49
+  trained radices  lines above opening with its first symbol            3-4                        asks   84  table   49 (0.58)  ten    8  neither   27
+  trained radices  lines above opening with its first symbol            5-8                        asks   46  table   39 (0.85)  ten    3  neither    4
+  trained radices  lines above opening with its first symbol            9+                         asks    1  table    0 (0.00)  ten    0  neither    1
+  trained radices  lines above with this left side                      1                          asks  190  table  103 (0.54)  ten   21  neither   66
+  trained radices  lines above with this left side                      2                          asks   45  table   32 (0.71)  ten    1  neither   12
+  trained radices  lines above with this left side                      3                          asks   10  table    6 (0.60)  ten    1  neither    3
+  trained radices  lines back to the nearest line with this left side   1-4                        asks   42  table   23 (0.55)  ten    2  neither   17
+  trained radices  lines back to the nearest line with this left side   17+                        asks   52  table   37 (0.71)  ten    5  neither   10
+  trained radices  lines back to the nearest line with this left side   5-8                        asks   63  table   34 (0.54)  ten    7  neither   22
+  trained radices  lines back to the nearest line with this left side   9-16                       asks   88  table   47 (0.53)  ten    9  neither   32
+  radix seven      neither: a line's answer: same sign 0, same first term 0, same second term 0       5
+  radix seven      neither: a line's answer: same sign 1, same first term 0, same second term 1       5
+  radix seven      neither: no line of the table has her answer                                      40
+  trained radices  neither: a line's answer: same sign 0, same first term 0, same second term 0      13
+  trained radices  neither: a line's answer: same sign 0, same first term 0, same second term 1       2
+  trained radices  neither: a line's answer: same sign 1, same first term 0, same second term 1      13
+  trained radices  neither: a line's answer: same sign 1, same first term 1, same second term 0       3
+  trained radices  neither: no line of the table has her answer                                      50
+the C line, step 6
+  radix seven      all                                                                             asks  100  table   15 (0.15)  ten   21  neither   64
+  radix seven      answer places                                        2                          asks  100  table   15 (0.15)  ten   21  neither   64
+  radix seven      kind                                                 product                    asks   79  table   12 (0.15)  ten   12  neither   55
+  radix seven      kind                                                 sum, 1-place first term    asks    8  table    2 (0.25)  ten    4  neither    2
+  radix seven      kind                                                 sum, 2-place first term    asks   13  table    1 (0.08)  ten    5  neither    7
+  radix seven      lines above opening with its first symbol            1-2                        asks   49  table    9 (0.18)  ten    8  neither   32
+  radix seven      lines above opening with its first symbol            3-4                        asks   38  table    5 (0.13)  ten   10  neither   23
+  radix seven      lines above opening with its first symbol            5-8                        asks   13  table    1 (0.08)  ten    3  neither    9
+  radix seven      lines above with this left side                      1                          asks   87  table   14 (0.16)  ten   20  neither   53
+  radix seven      lines above with this left side                      2                          asks   12  table    1 (0.08)  ten    1  neither   10
+  radix seven      lines above with this left side                      3                          asks    1  table    0 (0.00)  ten    0  neither    1
+  radix seven      lines back to the nearest line with this left side   1-4                        asks   13  table    4 (0.31)  ten    0  neither    9
+  radix seven      lines back to the nearest line with this left side   17+                        asks   27  table    4 (0.15)  ten    6  neither   17
+  radix seven      lines back to the nearest line with this left side   5-8                        asks   24  table    2 (0.08)  ten    6  neither   16
+  radix seven      lines back to the nearest line with this left side   9-16                       asks   36  table    5 (0.14)  ten    9  neither   22
+  trained radices  all                                                                             asks  245  table   70 (0.29)  ten   37  neither  138
+  trained radices  answer places                                        2                          asks  245  table   70 (0.29)  ten   37  neither  138
+  trained radices  kind                                                 product                    asks  196  table   54 (0.28)  ten   20  neither  122
+  trained radices  kind                                                 sum, 1-place first term    asks   26  table   11 (0.42)  ten    7  neither    8
+  trained radices  kind                                                 sum, 2-place first term    asks   23  table    5 (0.22)  ten   10  neither    8
+  trained radices  lines above opening with its first symbol            1-2                        asks  114  table   26 (0.23)  ten   14  neither   74
+  trained radices  lines above opening with its first symbol            3-4                        asks   84  table   27 (0.32)  ten   15  neither   42
+  trained radices  lines above opening with its first symbol            5-8                        asks   46  table   17 (0.37)  ten    7  neither   22
+  trained radices  lines above opening with its first symbol            9+                         asks    1  table    0 (0.00)  ten    1  neither    0
+  trained radices  lines above with this left side                      1                          asks  190  table   47 (0.25)  ten   33  neither  110
+  trained radices  lines above with this left side                      2                          asks   45  table   17 (0.38)  ten    4  neither   24
+  trained radices  lines above with this left side                      3                          asks   10  table    6 (0.60)  ten    0  neither    4
+  trained radices  lines back to the nearest line with this left side   1-4                        asks   42  table   17 (0.40)  ten    6  neither   19
+  trained radices  lines back to the nearest line with this left side   17+                        asks   52  table   10 (0.19)  ten   14  neither   28
+  trained radices  lines back to the nearest line with this left side   5-8                        asks   63  table   21 (0.33)  ten    5  neither   37
+  trained radices  lines back to the nearest line with this left side   9-16                       asks   88  table   22 (0.25)  ten   12  neither   54
+  radix seven      neither: a line's answer: same sign 0, same first term 0, same second term 0       6
+  radix seven      neither: a line's answer: same sign 0, same first term 0, same second term 1       1
+  radix seven      neither: a line's answer: same sign 0, same first term 1, same second term 0       1
+  radix seven      neither: a line's answer: same sign 1, same first term 0, same second term 1       8
+  radix seven      neither: no line of the table has her answer                                      48
+  trained radices  neither: a line's answer: same sign 0, same first term 0, same second term 0      31
+  trained radices  neither: a line's answer: same sign 0, same first term 0, same second term 1       1
+  trained radices  neither: a line's answer: same sign 0, same first term 1, same second term 0       1
+  trained radices  neither: a line's answer: same sign 0, same first term 1, same second term 1       2
+  trained radices  neither: a line's answer: same sign 1, same first term 0, same second term 0       3
+  trained radices  neither: a line's answer: same sign 1, same first term 0, same second term 1      27
+  trained radices  neither: a line's answer: same sign 1, same first term 1, same second term 0       4
+  trained radices  neither: no line of the table has her answer                                      69

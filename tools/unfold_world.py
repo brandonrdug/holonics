@@ -8,6 +8,7 @@ Usage:
   python3 tools/unfold_world.py --radix 100 "8393 * 3"   the same class walked two places a step (a coarser chain)
   python3 tools/unfold_world.py --worked "7583 * 5"      the product's worked chain: each step written as two plain records
   python3 tools/unfold_world.py --radix 7 --rules 1 "345 * 5"   the rules world: the same chain in radix seven under its table
+  python3 tools/unfold_world.py --table 2                the table world: a table of letters drawn at the key, and expressions evaluated under it
 
 The law (research/records/2026-12-02_AN_EVALUATION_UNFOLDS_AS_A_HEAD_WALKING_A_STRAND...). A value is a class and a line is a
 representative of it. A step is one division with remainder, and the small state the head keeps between steps is the carry:
@@ -52,6 +53,19 @@ record's place, did not answer there (5 of 108 lines). So a worked chain writes 
 
 and so on to `915 7 * 5 + 2`, `7 * 5 = 35`, `35 + 2 = 37` and the answer `37915`. A state names `(X m + c) 10^|D| + D`
 (`worked_class`). `worked_sources` names, for every place of a chain, where its symbol stands already and how far back.
+
+The table world (`table_record`; the record of December 3, "A table that stands in the passage is the whole law..."). The rules
+world with its table set free of arithmetic: the values are letters named afresh at every key, the table is drawn (entry by entry,
+or a ring), and a question is an expression of those values, a word or nested. One step replaces the first meeting, two values
+with one sign between them, by the table's value for it, and the expression that results is written as a question, so what
+follows any question is that question's own record:
+
+  u | p | u & k = \n u | p = u \n u | u & k = \n u | u = k \n k & k = k     (line feeds written out)
+
+A record's left side is five places moved together from the question above; its answer is the table's line; the next question is
+the question above with the meeting replaced by its value, one run that slips four places where the value stands (eight where
+the meeting's parentheses go with it). Every line names one value (`table_value`). A word under a table is a machine of finitely
+many states run on its input, and under a ring a walk; a nested expression takes its operands before its operation.
 
 A ruler and the world's reference, never the machine's: terrain at the exterior (CLAUDE.md, "No catered machinery": a terrain may
 generate its truth with authored routines). Nothing here is read by a learner run.
@@ -568,6 +582,271 @@ def worked_sources(a, m):
     return question + rest, out
 
 
+TABLE_DRAW, TABLE_ORDER, TABLE_HELD, TABLE_PANEL = 0x7461626C650A0A05, 0x7461626C650A0A06, 0x7461626C650A0A07, 0x7461626C650A0A08
+TABLE_SIGNS = "*+&|"
+TABLE_ALPHABET = "abcdefghijklmnopqrstuvwxyz"
+# The six letters no section of the table world writes: the letters of least rank under the world's mixer and a salt.
+TABLE_HELD_LETTERS = "".join(sorted(sorted(TABLE_ALPHABET, key=lambda ch: mix(TABLE_HELD ^ ord(ch)))[:6]))
+TABLE_LETTERS = "".join(ch for ch in TABLE_ALPHABET if ch not in TABLE_HELD_LETTERS)
+
+
+def table_show(e):
+    """An expression as the table world writes it: a value is one letter, and `(l, sign, r)` is `l sign r`, the right side in
+    spaced parentheses where it is itself an expression. The left side is never in parentheses: `a * b * c` is `(a * b) * c`."""
+    if isinstance(e, str):
+        return e
+    l, s, r = e
+    return f"{table_show(l)} {s} {r if isinstance(r, str) else '( ' + table_show(r) + ' )'}"
+
+
+def table_read(text):
+    """The tree of an expression as the table world writes it (`table_show`'s inverse), or None where `text` is none."""
+    tokens, at = text.split(" "), 0
+    value = lambda t: len(t) == 1 and t in TABLE_ALPHABET
+
+    def expression():
+        nonlocal at
+        if at >= len(tokens) or not value(tokens[at]):
+            return None
+        e, at = tokens[at], at + 1
+        while at + 1 < len(tokens) and len(tokens[at]) == 1 and tokens[at] in TABLE_SIGNS:
+            s, at = tokens[at], at + 1
+            if tokens[at] == "(":
+                at += 1
+                r = expression()
+                if r is None or isinstance(r, str) or at >= len(tokens) or tokens[at] != ")":
+                    return None
+                at += 1
+            elif value(tokens[at]):
+                r, at = tokens[at], at + 1
+            else:
+                return None
+            e = (e, s, r)
+        return e
+
+    e = expression()
+    return e if e is not None and at == len(tokens) else None
+
+
+def table_leaves(e):
+    return 1 if isinstance(e, str) else table_leaves(e[0]) + table_leaves(e[2])
+
+
+def table_meeting(e):
+    """The first meeting of an expression of two values or more: `(x, sign, y, at, alone)`, the first place from the left where
+    two values stand with one sign between them, its offset in the written line, and whether it stands alone in its parentheses
+    (which then go with it). It is the step a left-to-right evaluation takes first: an operation's operands are values before
+    it applies, the left one first."""
+    l, s, r = e
+    if not isinstance(l, str):
+        return table_meeting(l)
+    if isinstance(r, str):
+        return l, s, r, 0, False
+    x, t, y, at, alone = table_meeting(r)
+    return x, t, y, at + 6, alone or table_leaves(r) == 2
+
+
+def table_put(e, v):
+    """The expression with its first meeting replaced by the value `v`."""
+    l, s, r = e
+    if not isinstance(l, str):
+        return (table_put(l, v), s, r)
+    return v if isinstance(r, str) else (l, s, table_put(r, v))
+
+
+def table_value(e, table):
+    """The value an expression names under a table, a map from `(x, sign, y)` to a value, or None where a meeting has no line."""
+    if isinstance(e, str):
+        return e
+    x, y = table_value(e[0], table), table_value(e[2], table)
+    return table.get((x, e[1], y))
+
+
+def table_chain(e, table):
+    """An expression's chain under a table (the record of December 3): while more than two values stand, the first meeting as a
+    plain record `x sign y = v`, the table's line for it, and the expression with the meeting replaced by `v`, written as a
+    question (`... = `); the last question, of two values, is answered on its own line. Returns the lines after the question and
+    the answer. Every line names one value (`table_value`), and what follows a question is that question's own record: a state
+    is a question."""
+    lines = []
+    while table_leaves(e) > 2:
+        x, s, y, _, _ = table_meeting(e)
+        v = table[(x, s, y)]
+        e = table_put(e, v)
+        lines += [f"{x} {s} {y} = {v}", table_show(e) + " = "]
+    return lines, table[e]
+
+
+def table_draw(key, keep_held=False, letters=None):
+    """The table world's draw at `key`: `(table, expressions)`. Two to four values, each a letter; one or two signs of
+    `TABLE_SIGNS`; for each sign a whole table over the values, half the draws a table drawn entry by entry and half a cycle
+    (the values in a ring under the names drawn, the first its identity); and one to three expressions under that one table,
+    each of two to six values, half the draws a word (`a * b * c`, the left side always the longer) and half split at a drawn
+    place at every level. The names are drawn afresh at every key, so no record's answer stands anywhere but in the table
+    above it. A draw whose passage is held (`held`: the table, the earlier expressions' records and the last expression, as
+    written) is never written into a section and is drawn again from its stream; with `keep_held` the draw kept is the first
+    that is held. A section's values are of `TABLE_LETTERS`; with `letters` the values are drawn from those letters and the
+    first draw is kept (a panel's, of `TABLE_HELD_LETTERS`)."""
+    z = mix(key ^ TABLE_DRAW)
+
+    def draw(n):
+        nonlocal z
+        z = mix(z)
+        return z % n
+
+    def pick(pool, n):
+        pool = list(pool)
+        for i in range(n):
+            j = i + draw(len(pool) - i)
+            pool[i], pool[j] = pool[j], pool[i]
+        return pool[:n]
+
+    while True:
+        n, count, asked = 2 + draw(3), 1 + draw(2), 1 + draw(3)
+        names = pick(TABLE_LETTERS if letters is None else letters, n)
+        signs = pick(TABLE_SIGNS, count)
+        table = {}
+        for s in signs:
+            cycle = draw(2) == 1
+            for x in range(n):
+                for y in range(n):
+                    table[(names[x], s, names[y])] = names[(x + y) % n if cycle else draw(n)]
+
+        def tree(k, word):
+            if k == 1:
+                return names[draw(n)]
+            left = tree(k - 1 if word else 1 + draw(k - 1), word)
+            s = signs[draw(count)]
+            return (left, s, tree(k - table_leaves(left), word))
+
+        expressions = []
+        for _ in range(asked):
+            leaves, word = 2 + draw(5), draw(2) == 0
+            expressions.append(tree(leaves, word))
+        if letters is not None or held(table_passage(table, expressions, key)[0][:-3]) == keep_held:
+            return table, expressions
+
+
+def table_menu(table, key):
+    """A table as it stands above its questions: a line a meeting, `x sign y = v`, every meeting of every sign once, in the
+    order of the lines' rank under `key` (the world's mixer over the key, a salt and the line's octets)."""
+    return sorted((f"{x} {s} {y} = {v}" for (x, s, y), v in table.items()), key=lambda line: (mix(key ^ TABLE_ORDER ^ fnv(line.encode())), line))
+
+
+def table_answered(e, table):
+    """An expression's record under a table: the question `E = ` and what follows it. A chain's lines are not joined to the
+    answer by a line feed: the answer stands on the last question's own line."""
+    lines, answer = table_chain(e, table)
+    return table_show(e) + " = ", "".join("\n" + l for l in lines) + answer
+
+
+def table_passage(table, expressions, key):
+    """A table record: the table (`table_menu`), each expression but the last with its whole record, a line feed after each,
+    then the last expression's question and its chain. Returns the passage up to the last question's `= ` and what follows
+    it. The earlier records are worked under the same table, so the table is paid once and read again."""
+    passage = "".join(line + "\n" for line in table_menu(table, key))
+    passage += "".join("".join(table_answered(e, table)) + "\n" for e in expressions[:-1])
+    question, rest = table_answered(expressions[-1], table)
+    return passage + question, rest
+
+
+def table_record(key, keep_held=False, letters=None):
+    """The table world's record at `key`: its draw's passage up to the last question's `= ` and what follows it."""
+    return table_passage(*table_draw(key, keep_held, letters), key)
+
+
+def table_line(line):
+    """A plain record's fields `(x, sign, y, v)` where the line is `x sign y = v` of values, v None where nothing follows its
+    `= `, or None where it is no such line."""
+    left, eq, v = line.partition(" = ")
+    e = table_read(left)
+    if not eq or e is None or table_leaves(e) != 2 or not (v == "" or (len(v) == 1 and v in TABLE_ALPHABET)):
+        return None
+    return e + (v or None,)
+
+
+def table_next(text):
+    """The world's step from a table record as it stands: what the table world appends to `text`, or None where it reads no chain
+    there or the chain has ended. The table is the passage's own: the answered records that open `text`, a line each, down to
+    the first line that is none (the first to give a meeting holds where two disagree). The world then reads the last line and,
+    under an answered record, the question above it, as they are written. A question of two values that ends at its `= `, or
+    a record that does, is answered by the table (the piece is the answer alone). A question of more gets a line feed and its
+    first meeting's record. An answered record under a question of more than two values gets a line feed and the question
+    with its first meeting replaced by the record's answer as written, as a question. The pieces from a bare question, joined,
+    are `table_passage`'s text. Nothing is handed to the step but the text: the rules it steps by are the lines she was given."""
+    lines = text.split("\n")
+    table, k = {}, 0
+    while k < len(lines) and (r := table_line(lines[k])) is not None and r[3] is not None:
+        table.setdefault(r[:3], r[3])
+        k += 1
+    chain = lines[k:]
+    if not chain:
+        return None
+    question = lambda line: table_read(line[:-3]) if line.endswith(" = ") else None
+    e = question(chain[-1])
+    if e is not None and not isinstance(e, str):
+        x, s, y, _, _ = table_meeting(e)
+        v = table.get((x, s, y))
+        return None if v is None else v if table_leaves(e) == 2 else f"\n{x} {s} {y} = {v}"
+    r = table_line(chain[-1])
+    above = question(chain[-2]) if len(chain) > 1 else None
+    if r is None or r[3] is None or above is None or table_leaves(above) < 3:
+        return None
+    return "\n" + table_show(table_put(above, r[3])) + " = "
+
+
+def table_sources(question, e, table):
+    """For a table record, where each place after the question's `= ` has its symbol from: `(symbol, kind, lag)`. Kinds: `meeting`
+    (a record's left side: five places moved together from the question above it, where its first meeting stands), `table` (a
+    record's answer, and the answer of the last question: the table's line with that left side), `held` (a question's places
+    before its meeting's value: the question above it, the same column), `value` (the record's answer, moved into the
+    meeting's place), `slid` (a question's places after the value: the question above it, four places further on, or eight
+    where the meeting's parentheses went with it; the line feed after a question that is not the last is the same run's), and
+    `form` (a record's ` = ` and the line feed before each line). A question is the question above it with one meeting replaced
+    by its value: one run that slips by what the meeting's value saved."""
+    out, at, above, run = [], len(question), len(question) - len(table_show(e)) - 3, None
+    while table_leaves(e) > 2:
+        x, s, y, m, alone = table_meeting(e)
+        v = table[(x, s, y)]
+        out.append(("\n", "form", 0) if run is None else ("\n", "slid", run))
+        record, start, saved, e = at + 1, at + 11, 8 if alone else 4, table_put(e, v)
+        out += [(ch, "meeting", record - above - m) for ch in f"{x} {s} {y}"] + [(ch, "form", 0) for ch in " = "] + [(v, "table", 0), ("\n", "form", 0)]
+        line, mv, run = table_show(e) + " = ", m - 2 if alone else m, start - above - saved
+        out += [(ch, "held", start - above) for ch in line[:mv]] + [(v, "value", start + mv - (record + 8))] + [(ch, "slid", run) for ch in line[mv + 1:]]
+        at, above = start + len(line), start
+    return out + [(table[e], "table", 0)]
+
+
+def table_panel(n=3):
+    """The table world's held panels, as rows of `name<TAB>prompt<TAB>reference` with a line feed written as backslash n. For
+    each shape of the last question (a word of two to six values, a nested expression of three to six), `n` records no
+    section writes: held passages with a section's letters (`table:word-L4:h0`), and records whose values are the held
+    letters (`table:letters-nested-L5:h0`). The first list holds a row a record, its table, its earlier records and its
+    question as the prompt and its chain as the reference. The second holds a row a place where the chain asks the table,
+    `...:aK` (each record's answer and the last question's): the text before it as the prompt and the answer as the
+    reference, so a write of one place reads whether her answer is the line's above her. A ruler's rows: no section writes one."""
+    esc = lambda t: t.replace("\n", "\\n")
+    rows, ask_rows = [], []
+    for tag, letters in (("", None), ("letters-", TABLE_HELD_LETTERS)):
+        for shape in ("word", "nested"):
+            for leaves in range(2 if shape == "word" else 3, 7):
+                cls, found, j = f"table:{tag}{shape}-L{leaves}", 0, 0
+                while found < n:
+                    key = mix(TABLE_PANEL ^ fnv(f"{cls}:{j}".encode()))
+                    j += 1
+                    table, expressions = table_draw(key, True, letters)
+                    last = expressions[-1]
+                    if table_leaves(last) != leaves or ("(" in table_show(last)) != (shape == "nested"):
+                        continue
+                    name, found = f"{cls}:h{found}", found + 1
+                    question, rest = table_passage(table, expressions, key)
+                    rows.append(f"{name}\t{esc(question)}\t{esc(rest)}")
+                    whole = question + rest
+                    for k, (start, end) in enumerate(r for r in asks(whole) if r[0] >= len(question)):
+                        ask_rows.append(f"{name}:a{k}\t{esc(whole[:start])}\t{esc(whole[start:end])}")
+    return rows, ask_rows
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("expression", nargs="?")
@@ -575,12 +854,23 @@ def main():
     p.add_argument("--worked", action="store_true", help="a product's worked chain, with the count of its places by kind")
     p.add_argument("--rules", type=int, metavar="KEY", help="the rules world's passage for the product in --radix: the table drawn at KEY, the question and its worked chain")
     p.add_argument("--rules-panel", nargs=2, metavar=("OUT", "ASKS"), help="write the rules world's held panels: a row a held product, and a row a place that asks a record's answer")
+    p.add_argument("--table", type=int, metavar="KEY", help="the table world's record at KEY: a table of letters, its questions and their chains, with the count of the last chain's places by kind")
+    p.add_argument("--table-panel", nargs=2, metavar=("OUT", "ASKS"), help="write the table world's held panels: a row a held record, and a row a place that asks the table")
     a = p.parse_args()
-    if a.rules_panel:
-        for path, rows in zip(a.rules_panel, rules_panel()):
+    if a.rules_panel or a.table_panel:
+        for path, rows in zip(a.rules_panel or a.table_panel, rules_panel() if a.rules_panel else table_panel()):
             with open(path, "x") as f:
                 f.write("".join(row + "\n" for row in rows))
             print(f"{path}: {len(rows)} rows")
+        return
+    if a.table is not None:
+        table, expressions = table_draw(a.table)
+        question, rest = table_passage(table, expressions, a.table)
+        print(question + rest)
+        count = {}
+        for _, kind, _ in table_sources(question, expressions[-1], table):
+            count[kind] = count.get(kind, 0) + 1
+        print(f"# places after the last question's `= ` {len(rest)}: " + ", ".join(f"{k} {v}" for k, v in sorted(count.items())), file=sys.stderr)
         return
     if a.expression is None:
         raise SystemExit("an expression is `A * m`, `N / m`, `A + B` or `A - B`")
