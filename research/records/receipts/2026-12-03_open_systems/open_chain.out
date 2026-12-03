@@ -1,0 +1,53 @@
+power of a read (mean square norm at the scale): 224.00; of its rest (the mean read): 205.38; the reads are taken about their rest
+places with a next place: 20398; read width 224; symbols met 87; labels 200; rms of a read's entry 65536.0
+
+1. one step of her read, fitted on half the labels and read on the other half (share of the next read's power about its mean)
+  (a) the symbol's drive alone, b_u:                  0.183
+      the read before alone, A r + c:                 0.211
+  (b) one shared swing and the drive, A r + b_u:      0.336
+      the read's 24 leading directions hold 0.551 of its power about its mean
+  in those directions, on the 8 symbols met 1000 times or more (_etonair; _ is a space or a break):
+      (b) one shared swing and the drive:             0.415
+      (c) a swing of its own for each symbol:         0.596
+
+2. the shared swing's modes (fade |lambda| a place, turn arg(lambda) as a period in places)
+  modes by fade:  |l|>0.95: 0  |l|>0.9: 0  |l|>0.8: 0  |l|>0.7: 1  |l|>0.6: 5  |l|>0.5: 8  |l|>0.3: 42  of 224
+  the slowest fade 0.747; half-depth of that mode 2.38 places; the two halves' slowest fades 0.753, 0.753
+  the twelve slowest modes (fade, period in places; a real mode has no period):
+   0.747/real+  0.687/real+  0.642/real+  0.602/107.9  0.602/107.9  0.583/20.1  0.583/20.1  0.531/real+  0.484/real+  0.434/real+  0.408/9.6  0.408/9.6
+  modes that turn (complex pairs counted once): 102; real and positive: 14; real and negative (a flip a place): 6
+  turning modes with fade over 0.5: 0.60/107.9  0.58/20.1
+  a mode's turn against its fade, |arg|/(-ln|l|), over the turning modes with fade over 0.3: median 0.75  (the skin of a medium of no quality has 1; a ring that holds has it large)
+
+3. whether the modes read the response
+  departure from normality ||A A' - A' A||_F / ||A||_F^2: 0.253  (0 for a turn and a boost that commute)
+  largest gain of one step 2.957 against the slowest fade 0.747; gains over 1: 21
+  largest gain of k steps (beside the slowest fade's k-th power): k=1: 2.957 (0.747)  k=2: 1.823 (0.559)  k=3: 1.125 (0.417)  k=4: 0.759 (0.312)  k=5: 0.543 (0.233)  k=6: 0.404 (0.174)  k=7: 0.303 (0.130)  k=8: 0.228 (0.097)
+
+4. a symbol's worth k places later, as a share of the read's power about its mean
+   through the swing (A^(k-1) b_u), and by a ridge read of the symbol k back fitted on half and read on the other half
+   k:                 1       2       3       4       5       6       7       8
+   through A:     0.190   0.055   0.016   0.005   0.001   0.001   0.000   0.000
+   direct read:   0.183   0.074   0.029   0.010   0.002  -0.002  -0.004  -0.005
+   ratio of successive direct reads: 0.41  0.39  0.35  0.24  -0.65  2.45  1.20
+
+5. what the four slowest modes read (the mode's coordinate of the read; correlation with the slice, with the place's offset,
+   and the share of its variance that stands between labels: a mode that holds a line's identity has that share near one)
+   fade 0.747: slice +0.00  offset -0.00  between labels 0.27
+   fade 0.687: slice -0.11  offset +0.12  between labels 0.32
+   fade 0.642: slice +0.29  offset -0.18  between labels 0.25
+   fade 0.602: slice +0.01  offset +0.03  between labels 0.07
+
+6. each common symbol's own swing A_u in the read's 24 leading directions (fitted on all rows of the symbol; the two halves' fits beside)
+   symbol: slowest fades of A_u (period if it turns) | its two halves' distance / its norm | its distance from the shared swing / its norm
+   _: 0.50  0.40  0.21/392         | 0.36 | 1.38
+   e: 0.73  0.64/52  0.64/52       | 0.39 | 0.80
+   t: 0.64  0.62/43  0.62/43       | 0.57 | 0.83
+   o: 0.84/6  0.84/6  0.71         | 0.59 | 0.88
+   n: 0.71/35  0.71/35  0.58       | 0.52 | 0.84
+   a: 0.66  0.65  0.61             | 0.61 | 0.90
+   i: 0.69/39  0.69/39  0.57/13    | 0.59 | 0.90
+   r: 0.73  0.67  0.50/13          | 0.55 | 0.79
+   two symbols' swings in the two orders, ||A_u A_v - A_v A_u|| / (||A_u|| ||A_v||): median 0.251, least 0.217, most 0.281; the same quantity's difference between the two halves' fits (its scatter): median 0.200
+   pivots (1 - A_u)^-1 b_u, where the symbol held forever would bring the read: norms 1.8 2.1 1.9 3.0 2.5 2.1 3.6 1.7; the read's rms norm in these directions 3.2; least distance between two pivots 2.2
+   largest gain of one step of each symbol's swing: 0.79 1.38 1.15 1.63 1.51 1.35 1.66 1.23
