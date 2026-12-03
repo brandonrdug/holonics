@@ -206,6 +206,7 @@ pub mod symbol_word;
 pub mod heard;
 pub mod chart;
 pub mod fovea;
+pub mod walkers;
 pub use scale::{bank_rotations, face_bank_back, face_bank_read, level_anchors, level_anchors_before, level_cut, level_cut_sided, level_cut_units, strand_level_cut_units, strand_face_reads, strand_face_terms, strand_level_cut, StrandCut, level_declaration, level_isolation, level_section, level_split, LevelCut, Scale, LEVEL_HARMONICS};
 #[cfg(test)]
 mod tests;
