@@ -1643,6 +1643,27 @@ the break off the head digit at once, and the break lands at the first state's f
 puts the switch at ρ = 0.017: the reader is not heard there at all, though an address and the unit edge Begin(1) both hold
 its symbol. This is clause (b)'s named miss, with the switch where it named the weight.
 
+**F2b (a) scored 2026-12-03T16:38Z from `date -u`: MISSED by one.** At step 3 (the lead's read of 16:45 UTC, both lines at their
+step-3 means, 48 chains of two places or more) the two addresses' first departures, End(1,5) and Begin(3,5), number 3 (the
+product's first operand 2, the far run's first 1) against L1's 8, and the bar was a third of it, 2.67 or fewer. Their trace
+from the founding: F2 2, 7, 4, 3 at steps 0 to 3; L1 11, 9, 8 at steps 1 to 3 and 15 at its sixth.
+
+Beside it at step 3, read and not scored:
+- Whole chains of two places or more fall from F2's 5, 3 to 0 (L1 6). The first departures move to computations and to the
+  act's opening: the first state's strand's first place 9, a product's answer, leading digit 8, form 7, the answer's last
+  digit 4.
+- F2 loses the one-digit products in every panel: the worked panel's 5 to 0, the lined panel's 27 to 15, the plain panel's 21
+  to 14 (L1 against F2). It gains the rules asks, 21 to 30, and the code panel's `index`, 23 to 28.
+- At F2's step-3 mean the switch as built stands at 0.81 over a product's answer, and the joined write costs 0.650 bits at its
+  last digit where her face alone costs 0.340 (`p1_switch.out`): the act's running sum, charged by the copies before it, holds
+  the reader open where she computes. That is the term the switch read at each place (P1) takes up.
+- The geometry (`ring_ruler.py` on the worked rows, each wheel's order against the units ring): the hundreds wheel, the third,
+  which the geometry record's §3 found collapsed in the worked multiplications, closes again, 0.83 against its shuffled 0.48
+  and turned 18 degrees, where L1's stands at 0.30 (0.23); the tens 0.92 and 0.91, the thousands 0.72 and 0.59. Her face on
+  the written hundreds digit has not moved (median 0.40 in both). On the rules rows the wheels loosen (0.63 against 0.83, 0.47 against
+  0.62). The helix (`helix_ruler.py`): no loop (+0.00 against L1's +0.08), the rise 0.06 of the loop's radius (L1 0.07),
+  the recurrence +0.50 against +0.47.
+
 ## P1: the switch read at each place, on the figure address (fixed 2026-12-03T13:18Z from `date -u`, before any build or fit)
 
 **The law.** S1's switch read at each place (`placed`, built on December 2; its arm hit on the held chains, and her free state
