@@ -137,6 +137,15 @@ card by the lead's line) is not in the tree; each script takes it as its argumen
   `g1_presence.py`, `g1_presence.out`: for each field, the best address of the line grade and the best with a figure's
   digit (the line above, the figure counted from the line's end or its beginning, the figure's first or last place), with
   the share of places whose written symbol stands there (guess F2). Both read the world's law alone and nothing of hers.
+- `f2_fit.py`: the figure address's grade rows under the state's switch (guess F2b's founding). Each address
+  Begin(u, k) and End(u, k) is a kind of its own in the lead's `read-kind-parts ... head reads` rows, and its log-weight is the
+  sum of its unit's, its figure's and its edge's terms over her read at the place. The run begun at an address takes its own
+  row. The script fits the 13 rows' slopes and biases by the joint code's descent on the ruler's alternate half of the
+  training rows, with `posterior` starting them from a logistic fit of where an address holds the written symbol. It writes
+  the rows and biases for the lead to lay into the weighing line, and reads each set of rows by kind and the worked panel by
+  field. Before any of her rows, on a planted law (an address that holds the written symbol at one role of her read, 48
+  addresses over 12 classes), it took the held rows from 75.0 bits a row with the addresses shut to 31.4 fitted, and its
+  largest biases stood at the planted grades (unit 3, figure 5, Begin).
 - `f1_fit.py`, `f1_fit_wide.out` (the fit that founded the slip), `f1_fit_alone.out`, `f1_fit_joint.out`, `f1_fit_p0.out`: the
   slip's key under the switch read at each place (guess F1's founding). From a state's switch line and weighing line and the
   lead's `read-kind-parts ... head reads` rows at that state (several files of training rows may be given with commas), it
