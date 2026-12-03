@@ -650,7 +650,19 @@ lands, and the word follows in one change after it (a word bars no mechanism; th
   came 1.5 to 3.0 bits a row under the control. The held chains rose from 1.30 to 2.00 nats a step and the lowercase copies
   from 3.54 to 3.83 bits a row, at a row's last place. As written the potential was a sum over the act, which grows with the
   act's length, and the fit offset it by a lower opening (the entering bias 2.37 against 2.60); a chemical potential is
-  intensive, the free energy a particle, and N1za reads it as the gain a place.
+  intensive, the free energy a particle, and N1za reads it as the gain a place: the held chains 1.21 nats a step against the
+  control's 1.30, the lowercase copies 1.76 bits a row against 3.54 (15 of 32 whole by the top against 4) with no close, the
+  lowercase reversals 0.56 against 0.84, the brackets' moves at half the control's, the code panel at her face's own code; the
+  sums 1.19 against 1.35 and the differences 1.78 against 2.03. What it leaves on the sums is their opening: a sum's answer is
+  three or four places, and its first place's mass (0.125) is the opening rate's, set by the slopes on her read that no lined
+  sum's row has fitted. On the line every kind's rows deposit into those slopes.
+
+  The engine takes it as the rows' word `potential` (`WalkerRows::potential`, `found-walkers ... potential`): the walk carries
+  its act's gain, `log₂ Q` at each settled place with `Q` the factor Bayes's rule gives the written symbol (the partition
+  function's ratio of the joined face to hers), and its count; the gain a place is added to the entering share's log-odds and
+  taken from every leaving's, at zero at an act's first place and outside every act. The scan runs on the host inside the card
+  run (§13.7), so the card's realization carries it as it stands; the host's reads and return stand within `2^(−16)` of the
+  ruler's under `potential intensive` (`the_scan_and_its_return_stand_within_a_grain_of_the_rulers`).
 
 **14.3 The table world leaves the work.** The table world of T1 (records under a whole printed operation table, the letters
 standing for values) is the naive tiling of coordinates Brandon had warned against; T1 missed every clause and her writes of
