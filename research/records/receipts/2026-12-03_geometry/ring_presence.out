@@ -1,0 +1,24 @@
+348 product records in 85 rows
+before the write (the answer's first place)
+  x*m mod 10           held 0.562  shuffled 0.156 (95th 0.184); commonest class 0.201
+  x*m mod 9            held 0.551  shuffled 0.360 (95th 0.381); commonest class 0.391
+  x*m mod 11           held 0.524  shuffled 0.095 (95th 0.110); commonest class 0.144
+  x*m mod 7            held 0.530  shuffled 0.196 (95th 0.246); commonest class 0.261
+  x*m mod 3            held 0.698  shuffled 0.639 (95th 0.647); commonest class 0.647
+  tens (the winding)   held 0.863  shuffled 0.321 (95th 0.343); commonest class 0.371
+  x                    held 0.918  shuffled 0.102 (95th 0.127); commonest class 0.138
+  m                    held 0.803  shuffled 0.135 (95th 0.180); commonest class 0.170
+after it (the record's line feed)
+  x*m mod 10           held 0.802  shuffled 0.159 (95th 0.196); commonest class 0.201
+  x*m mod 9            held 0.614  shuffled 0.367 (95th 0.391); commonest class 0.391
+  x*m mod 11           held 0.561  shuffled 0.097 (95th 0.134); commonest class 0.144
+  x*m mod 7            held 0.595  shuffled 0.208 (95th 0.234); commonest class 0.261
+  x*m mod 3            held 0.706  shuffled 0.639 (95th 0.650); commonest class 0.647
+  tens (the winding)   held 0.878  shuffled 0.333 (95th 0.367); commonest class 0.371
+  x                    held 0.719  shuffled 0.102 (95th 0.123); commonest class 0.138
+  m                    held 0.839  shuffled 0.134 (95th 0.155); commonest class 0.170
+foil: two separate wheels holding the units and the tens whole
+  x*m mod 9            held 0.684
+  x*m mod 11           held 0.686
+  x*m mod 7            held 0.662
+  x*m mod 3            held 0.777

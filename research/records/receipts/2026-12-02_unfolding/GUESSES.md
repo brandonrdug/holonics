@@ -1623,3 +1623,165 @@ The through fit holds the product's first operand at only 0.19 bits and the code
 morning (found a host fit through rows the card trained) was set against slopes that hold only the symbols their rows
 showed. Its reason does not reach these rows: the addresses stand only in acts of several lines, and the one other kind they
 reach, the code panel, gains. So the free fit founds (`agent-inferred`).
+
+**F2b at its founding writes, step 0** (the lead's read of 13:20 UTC, from the founded state before any training, against the
+line's base). Of 48 chains of two places or more, both states write one whole.
+
+First departures, base and then the founded state:
+
+| first departure at | base | founded |
+|---|---|---|
+| a product's first operand | 11 | 1 |
+| a later state's strand, first place | 3 | 1 |
+| the multiplier | 3 | 1 |
+| the first state's strand, first place | 7 | 16 |
+| a product's answer | 7 | 7 |
+| form | 3 | 6 |
+
+The code panel's whole lines go from 227 to 216 (the line itself read 213 and 221 at its first two steps). The address takes
+the break off the head digit at once, and the break lands at the first state's first place. At that place the founding read
+puts the switch at ρ = 0.017: the reader is not heard there at all, though an address and the unit edge Begin(1) both hold
+its symbol. This is clause (b)'s named miss, with the switch where it named the weight.
+
+**F2b (a) scored 2026-12-03T16:38Z from `date -u`: MISSED by one.** At step 3 (the lead's read of 16:45 UTC, both lines at their
+step-3 means, 48 chains of two places or more) the two addresses' first departures, End(1,5) and Begin(3,5), number 3 (the
+product's first operand 2, the far run's first 1) against L1's 8, and the bar was a third of it, 2.67 or fewer. Their trace
+from the founding: F2 2, 7, 4, 3 at steps 0 to 3; L1 11, 9, 8 at steps 1 to 3 and 15 at its sixth.
+
+Beside it at step 3, read and not scored:
+- Whole chains of two places or more fall from F2's 5, 3 to 0 (L1 6). The first departures move to computations and to the
+  act's opening: the first state's strand's first place 9, a product's answer, leading digit 8, form 7, the answer's last
+  digit 4.
+- F2 loses the one-digit products in every panel: the worked panel's 5 to 0, the lined panel's 27 to 15, the plain panel's 21
+  to 14 (L1 against F2). It gains the rules asks, 21 to 30, and the code panel's `index`, 23 to 28.
+- At F2's step-3 mean the switch as built stands at 0.81 over a product's answer, and the joined write costs 0.650 bits at its
+  last digit where her face alone costs 0.340 (`p1_switch.out`): the act's running sum, charged by the copies before it, holds
+  the reader open where she computes. That is the term the switch read at each place (P1) takes up.
+- The geometry (`ring_ruler.py` on the worked rows, each wheel's order against the units ring): the hundreds wheel, the third,
+  which the geometry record's §3 found collapsed in the worked multiplications, closes again, 0.83 against its shuffled 0.48
+  and turned 18 degrees, where L1's stands at 0.30 (0.23); the tens 0.92 and 0.91, the thousands 0.72 and 0.59. Her face on
+  the written hundreds digit has not moved (median 0.40 in both). On the rules rows the wheels loosen (0.63 against 0.83, 0.47 against
+  0.62). The helix (`helix_ruler.py`): no loop (+0.00 against L1's +0.08), the rise 0.06 of the loop's radius (L1 0.07),
+  the recurrence +0.50 against +0.47.
+
+**F2b (b), (c) and (d) scored 2026-12-03T18:42Z from `date -u`** (the lead's read of 18:44 UTC, both lines at their step-6 means, 48
+chains of two places or more).
+- (b) MISSED: F2 writes 3 chains whole against L1's 9, and the bar was 13.
+- (c) MISSED: three kinds stand more than 4 under L1. The plain panel's one-digit products 9 against 18, the worked panel's 1
+  against 6, the lined lowercase copies 26 against 32.
+- (d) HELD at step 3: a turn moves her state 0.06 of the loop's radius (L1 0.07). The step-6 helix is read with the geometry pass.
+- (d) HELD at step 6 too (the lead's helix read; the relay reached this thread at 19:04 UTC by `date -u`): a turn's rise 0.05
+  of the radius against L1's 0.07. On the worked rows F2 against L1 at step 6: the loop ring +0.05 against +0.08, the radius
+  0.603 against 0.538, recurrence over its shuffle +0.525 against +0.436. The wheels: the tens 0.89 against 0.89, the hundreds
+  0.54 against 0.34, the thousands 0.76 against 0.58 (nulls 0.52, 0.33 and 0.57 on F2).
+- F2 ended at 19:01 UTC. The held level, F2 less L1 at step 6 in nats a place, stands within a thousandth on every text
+  slice (code −0.0007, web −0.0001, science +0.0010, books +0.0001, wikidata −0.0003, theory −0.0009, logic −0.0005,
+  dialogue +0.0008, acts +0.0003), with the wave at −0.0025 and the raster at −0.0081; on digit places, code −0.008, the other
+  text slices +0.001 to +0.007 and the raster +0.124. The loudness stands level (0.6905 against 0.6895 nats a place, 22.720
+  against 22.722 octaves). So the figures moved her writes and her hundreds wheel and left the held level where it was.
+
+The two addresses' first departures stay low through the arm: 2, 7, 4, 3 and 2 at steps 0 to 3 and 6, against L1's 8 at its
+third step and 15 at its sixth. F2 gains the rules asks, 26, 30, 28 and 30 at steps 2, 3, 4 and 6 against L1's 17, 21, 24 and
+18, and the closes of capitals (18 against 12) and the lowercase reversals (20 against 15). It loses the one-digit products
+in every panel. Its first departures at step 6: form 10, the first state's strand's first place 8, the answer's last and
+leading digits 4 each, a strand's later places 4. By rule 1 the address does not enter the line on its own. P1, which stands
+on it, is scored against F2's own steps 4 to 6.
+
+## P1: the switch read at each place, on the figure address (fixed 2026-12-03T13:18Z from `date -u`, before any build or fit)
+
+**The law.** S1's switch read at each place (`placed`, built on December 2; its arm hit on the held chains, and her free state
+lines rose by a third, before the line moved on without it): the switch's log-odds at a place is
+`⟨a, r̂_i⟩ + ⟨a′, q̄⟩ + b` and the act's running sum is heard through a gain held in the state.
+
+**Why it is next.** The geometry record's §8 found that her read names a chain's role at 0.71 against itself one turn on.
+The role is what tells an act's first state from a plain answer's first digit, which the question's head cannot tell: the
+same `65 * 8 = ` opens both.
+
+**The arm and its control.** The arm runs from F2's third step with `placed` founded at half the fit (as S1 was). The fit is
+`s1_switch.py --fit --common --split` on the lead's `read-switch-parts` rows at that state. The control is F2's own steps 4
+to 6, the same sections from the same state.
+
+- (a) At the arm's third step, first departures at the first state's strand (its first, second and later places) stand at
+  half of F2's at its sixth step or fewer.
+- (b) At the arm's third step, whole chains of two places or more number F2's at its sixth step plus 3 or more.
+- (c) Every one-move kind of the panel (the lowercase and capital copies and reversals, the closes) stands within 2 wholes
+  of F2's at its sixth step, and the code panel within 4.
+- (d) At the founding, the fit's alternate half of the one-move training rows codes within 0.1 bits a row of the state as
+  built, read by kind before the arm trains. V1p's founding lost the lowercase reversals (30 of 32 whole to 6) to free
+  slopes over her read, so the founding is refused if (d) misses.
+
+**What a miss would name.**
+- (a) missed with the switch open at the first state's first place: the address's weight there is the term. The founding
+  fit for F2 had no gradient where ρ was shut.
+- (a) missed with the switch still shut: her read at an act's opening does not carry the role, which the record read only
+  inside turns.
+
+### P1's founding (written 2026-12-03T16:10Z from `date -u`; the line was sent to the lead at 16:10 UTC, before the arm's parity and before any of its training)
+
+The fit (`s1_switch.out`, `--split --common --fit` on the lead's `read-switch-parts` rows at F2's step-3 mean: 140 of the worked
+world's 280 training rows fitted, the other half and the 48 held chains read; 216 steps, 8,218 places) puts slopes over her read
+at the place beside the key over the question. On the held chains the whole fit and two ways of taking half of it read, by field
+and in bits a place, the built law first:
+
+| where | places | as built | the fit | its slopes halved | half-way in log-odds |
+|---|---|---|---|---|---|
+| first state: strand, first place | 48 | 0.437 | 0.009 | 0.023 | 0.069 |
+| state: strand, first place (the far run's first) | 48 | 0.191 | 0.020 | 0.040 | 0.040 |
+| the space after a strand's first place after settled digits | 40 | 2.932 | 0.260 | 0.186 | 2.928 |
+| a sum's answer, last digit | 148 | 0.448 | 0.133 | 0.135 | 0.441 |
+| the switch's mean there (first state: strand, first place) | | 0.02 | 0.76 | 0.49 | 0.22 |
+
+The ruler's lines whole by the top (state lines, product records, sum records of 216; chains of 48): as built 115, 175, 186, 3;
+the fit 122, 189, 206, 4; its slopes halved 122, 192, 205, 5; half-way in log-odds 118, 175, 187, 4.
+
+Clause (d), the one-move kinds of the training rows' other half in bits a row (`p1_read_train.out`), as built, the slopes
+halved (S1's half: the biases the fit's, the gain at zero) and the line half-way in log-odds between the state's switch and the
+fit (the key over the question and the bias inside an act midway, the slopes over her read at half the fit, the gain on the act's
+sum at a half, `32768` on `2^(−16)`):
+
+| kind | rows | as built | slopes halved | half-way |
+|---|---|---|---|---|
+| a close | 24 | 0.642 | 0.957 | 0.657 |
+| a copy | 20 | 0.076 | 0.034 | 0.026 |
+| a difference | 24 | 0.158 | 0.344 | 0.170 |
+| a reversal | 24 | 0.044 | 0.014 | 0.012 |
+| a sum | 24 | 0.192 | 0.232 | 0.186 |
+| a product (worked) | 24 | 6.540 | 5.465 | 5.399 |
+
+S1's half misses (d) on a close (+0.32) and a difference (+0.19), so it is refused, as (d) says. The line half-way in log-odds
+holds (d) on every kind (within +0.015), and on the lined moves' panel (`p1_read_lined.out`, 672 rows) every kind stands within
+0.1 bits a row of the state as built: close-capitals 2.45 to 2.55 (the slopes halved: 3.88), a difference 0.28 to 0.30, a sum
+0.43 to 0.43, the lowercase reversals 0.60 to 0.29 (29 to 30 of 32 whole by the top). So the arm is founded half-way in log-odds
+(`agent-inferred`: halving the slopes and keeping the fit's biases shuts the switch where the slopes had opened it, on acts whose
+open series costs 13 bits a row). The arm's one change stays `placed` with its founding line. The founding raises the switch at
+the first state's strand's first place, where (a) is scored, from 0.02 to 0.22 (its code 0.437 to 0.069 bits a place), and
+leaves the space after a strand where it was. The descent takes the line from
+there. The stop line sent with it was V1p's, 24 of the 32 lowercase reversals written whole. The lead changed it by its reason
+before step 0 (16:12 UTC): the line alone writes them whole at 26, 18, 24, 21, 20 and 15 over L1's six steps and 22, 24 and 24 over
+F2's first three, so a bare 24 stops on the line's own scatter. The arm stops where it writes fewer than 24 and more than 4
+under its control at that step. Its founding state differs from P1_placed by the switch line alone (`FOUND_FOVEA_SWITCHFIT`).
+
+**P1 at its founding writes, step 0** (the lead's read of 16:58 UTC, before any training; the control is F2's step-3 end state,
+written in the same hold, and the arm is that state with the founding line laid in; 48 chains of two places or more). The stop
+line holds: the lowercase reversals written whole, 28 of 32 against the control's 16. Whole chains 3 against 2, the lined panel
+422 against 417, the code panel 212 against 216 (`len` 27 against 30, a slice 25 against 29, a sum 29 against 26).
+
+First departures, the control and then the arm:
+
+| first departure at | control | arm |
+|---|---|---|
+| the first state's strand, first place | 18 | 1 |
+| the two addresses, End(1,5) and Begin(3,5) | 2 | 0 |
+| form (the arm's mostly at the answer line) | 5 | 16 |
+| a product's answer, last digit | under 2 | 9 |
+| the answer's leading digit | 4 | 5 |
+
+Her writes, as the lead read them. The control derails after the first state: 858 * 3 writes `24 + 0 = 24`, then
+`6 + 5 = 12` and `12 + 8 = 20`. The arm keeps the chain's shape through every state and departs at a one-digit product:
+858 * 3 writes `8 * 3 = 34` and carries that consistently after it (`85 * 3 + 3`, then `5 * 3 = 14`), and 899 * 6 writes
+`8 * 6 = 56` with every state before it as the reference has it. Its form departures stand at the answer line: 522 * 4
+writes `20 + 0 = 20` and then a state line, `08 5 * 4 + 0`, where the reference closes with `2088`; 667 * 0 writes
+`0000 6 * 0 + 0` past `000`. So with the switch opened at the act's opening she reads the strand and runs the state, and
+she breaks at two places: a one-digit product, which F2 had already lost in every panel, and the act's close, where the
+strand is spent and the settled digits become the answer. Whether the strand is spent is a landmark on the page (the strand
+figure is empty), and the geometry record's §8 found that her state holds no count of turns to tell it otherwise.

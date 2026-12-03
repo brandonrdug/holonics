@@ -1,0 +1,4 @@
+A_7: leading eigenvalue 1.847759 (2 cos(pi/8) = 1.847759); largest gap to sin(pi a/(n+1)) 4.0e-15
+A_7: fusion triangles a + b -> a + b, largest defect 1.1e-16
+E8: leading eigenvalue 1.989044 (2 cos(pi/30) = 1.989044); masses over the lightest: 1.0000 1.6180 1.9890 2.4049 2.9563 3.2183 3.8912 4.7834
+E8: second over first 1.618034 against 2 cos(pi/5) = 1.618034

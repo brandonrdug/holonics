@@ -1,0 +1,15 @@
+radix ring               move swing word checks winding seen harmonics
+   10    3        translation         no   held      every j   1.0e-15
+   10    9        translation         no   held      every j   3.4e-16
+   10   11          half-turn        yes   held      every j   2.0e-16
+   10    7    turn of order 6        yes   held      every j   1.9e-16
+   10   13    turn of order 6        yes   held      every j   2.2e-16
+   10   37    turn of order 3        yes   held      every j   2.6e-16
+   10  101    turn of order 4        yes   held      every j   2.2e-16
+    2    3          half-turn        yes   held      every j   1.0e-15
+    2    5    turn of order 4        yes   held      every j   2.3e-16
+    2    7    turn of order 3        yes   held      every j   1.9e-16
+    2    9    turn of order 6        yes   held      every j   3.4e-16
+    2   15    turn of order 4        yes   held      every j   3.2e-16
+    2   17    turn of order 8        yes   held      every j   9.7e-16
+the near miss 8 * 3 = 34 against 24 differs by the radix: on ring 9 by 1 , on ring 11 by -1 , on ring 7 by 3 , on ring 10 by 0

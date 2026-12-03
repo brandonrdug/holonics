@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """The switch between her face and the reader on the worked chains, read by field under four laws (the record §11.12, guesses S1).
 
-usage: s1_switch.py TOOLS PANEL TRAIN_PARTS PANEL_PARTS STATE [--plant] [--split] [--lines] [--form] [--fit OUT] [--common] [--parted]
+usage: s1_switch.py TOOLS PANEL TRAIN_PARTS PANEL_PARTS STATE [--plant] [--split] [--lines] [--form] [--fit OUT] [--common] [--parted] [--read LINE ...]
 
 TOOLS is the tree's `tools` directory (for `switch_ruler.py`'s reading of the rows and its series). PANEL is the worked panel (name,
 question, chain; tab separated, a line feed written as backslash n). TRAIN_PARTS and PANEL_PARTS are the lead's `read-switch-parts`
-rows at one state, on the worked world's training rows and on the panel; STATE is that state, read only for the switch's key (its
+rows at one state, on the worked world's training rows and on the panel; STATE is that state (or its switch line alone, as the lead writes it), read only for the switch's key (its
 slopes over the key's read and its log-odds inside an act). None of the four is in the tree. `u3_fields.py` stands beside this file
 and its reading of a chain's fields is run.
 
@@ -27,7 +27,9 @@ fit is written to OUT as the engine's switch line in its own grains (the key's s
 inside an act and outside every act on 2^−16 bits, the outside one the state's own, the slopes over her read at the place on 2^−24,
 and the running sum's gain, zero), and the panel is read again through those integers. With `--common`, each of the two reads is
 scaled by one number (its coordinates' root mean square spread on the fit rows) where the plain fit scales each coordinate by its
-own, so a coordinate that barely moves on the fit rows takes no large slope. With `--parted`, the share of the chains' places at
+own, so a coordinate that barely moves on the fit rows takes no large slope. With `--read LINE` (repeatable), a switch line
+read at each place (the engine's 451 integers: the slopes over the question's read, the two log-odds, the slopes over her read,
+the gain on the act's sum on 2^−16) is read as one more law through its integers. With `--parted`, the share of the chains' places at
 which each law's switch stands between 0.1 and 0.9, under 0.1 and over 0.9. Prints means and counts only.
 """
 import collections
@@ -65,8 +67,11 @@ steps = sum(1 for text in chains.values() if "\n" in text for line in text.split
 
 sr.KEYS[:] = ["read", "question"]
 state = open(sys.argv[5]).read().split("\n")
-at = [k for k, line in enumerate(state) if line.startswith("fovea ")][0]
-key = [int(v) for v in state[at + 4].split()]
+try:  # a switch line on its own (the lead's `switch_*.txt`), or a whole state with the switch line four lines under the fovea's
+    key = [int(v) for v in state[0].split()]
+except ValueError:
+    at = [k for k, line in enumerate(state) if line.startswith("fovea ")][0]
+    key = [int(v) for v in state[at + 4].split()]
 
 
 def read(path):
@@ -181,6 +186,21 @@ if "--fit" in sys.argv:
     tl = (tfe[:, n - dw:] @ quest + tfe[:, :n - dw] @ here_) / 2.0**24 + line[dw] / 2.0**16
     tlaws["(i) law (b) through the file's integers"] = sr.codes(1 / (1 + np.exp2(-np.clip(tl, -1000, 1000))), tx, tlp, tf, a)[0]
     print(f"fit written: {len(line)} integers; slopes over her read at the place: largest {int(np.abs(here_).max())}, over the question's read: largest {int(np.abs(quest).max())}; log-odds inside an act {line[dw] / 2.0**16:.2f} bits, outside {line[dw + 1] / 2.0**16:.2f}")
+reads = 0
+for j, arg in enumerate(sys.argv):  # `--read FILE`: a switch line read at each place, read through its integers with its gain on the act's sum
+    if arg == "--read":
+        v = [int(t) for t in open(sys.argv[j + 1]).read().split("\n")[0].split()]
+        nf = pfe.shape[1]
+        if len(v) != 2 * dw + 3 or nf != 2 * dw:
+            sys.exit(f"--read {sys.argv[j + 1]}: {len(v)} entries, not the placed line of {2 * dw + 3}")
+        look = lambda fe, act: 1 / (1 + np.exp2(-np.clip(fe[:, dw:] @ np.array(v[:dw], dtype=float) / 2.0**24 + v[dw] / 2.0**16
+                                                         + fe[:, :dw] @ np.array(v[dw + 2:2 * dw + 2], dtype=float) / 2.0**24
+                                                         + v[-1] / 2.0**16 * act, -1000, 1000)))
+        reads += 1
+        name = f"(r{reads}) " + os.path.basename(sys.argv[j + 1])
+        rho = look(pfe, psum[0])
+        laws[name] = (sr.codes(rho, px, plp, pf, a)[0], rho)
+        tlaws[name] = sr.codes(look(tfe, tsum[0]), tx, tlp, tf, a)[0]
 
 keep = np.array([lab is not None for lab in labs])
 short = lambda n: n.split(" ")[0] if n.startswith("(") else n.split(" ")[1][:6]
