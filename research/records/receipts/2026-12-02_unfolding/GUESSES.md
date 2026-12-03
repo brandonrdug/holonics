@@ -1269,6 +1269,31 @@ the code, which no fit row of this arm holds. The census as a null is the compar
 of the act, and the rows the walk is fitted on decide where it opens. `census` stays a word of the ruler; nothing of it enters
 the engine.
 
+### N1z: the particles' chemical potential (fixed 2026-12-03T06:29Z from `date -u`, before the ruler's word `potential` has read a row)
+
+Brandon's correction of 06:26Z: what the record calls walkers are particles of information swinging through junctions by
+free-energy transport. Read that way, the mass on none is the vapour and the reading walkers the condensed phase, and N1y's
+miss is a reservoir whose exchange takes no account of what the phase has done: the entering share is a rate fitted once
+(0.93 under N1x's control), so at every place nine tenths of the vapour condenses, on a sum whose particles have read wrong at
+every place as on a copy whose particles have read right. The law: the condensed phase carries a chemical potential over the
+act, the nats the joined face has gained over her face alone at the act's places so far (a state carried from place to
+place, never trained through); a particle condenses with it and leaves for the vapour against it (a reader's leave and a
+holder's leave are each shifted by it, the entering share by its opposite). It is the as-built switch's running sum (G18)
+read as the phase's free energy.
+
+The arm: N1s's final rates, 10 passes with N1s's rows and words and `potential`; the control N1x's.
+
+- (a) The lined sums 1.0 bits a row or under (the control 1.35, her face alone 0.74) and the differences 1.2 or under (2.03,
+  0.49); the walkers' mass at a sum's second and third answer places under the control's (0.25 and 0.20).
+- (b) The lowercase copies and reversals, the capitals', digits' and brackets' moves within 0.2 bits a row of the control,
+  the held chains within 0.1 nats a step.
+- (c) The code panel's sorts and sums within 0.1 bits a row of her face alone.
+
+What a miss would name. (a) with the second place's mass down and the first place's cost standing: the potential starts at
+zero at the act's first place, where the phase has read nothing yet; the act's first place needs the potential's opening from
+the act itself. (b) with the copies dearer: a copy's first item costs before it pays, so the potential falls before the
+particles have reached their operand, and the potential is then read from the places the particles could have read.
+
 ### W0: the walk founded on the line's state, read before a section trains (fixed 2026-12-03T05:11Z from `date -u`, before any state with walkers was written)
 
 The engine's walkers (`found-walkers`, the host realization of the walk's record §12.2) founded on the line's state as R2
