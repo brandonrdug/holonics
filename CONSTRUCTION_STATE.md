@@ -109,8 +109,12 @@ one of them missed as written on the moves, inside the count of rows that differ
 count once (November 30), growth as play and closure (December 1), a newborn store's rate, an evaluation unfolded step by step
 and a table that stands in the passage (December 2 and 3). The [records' index](research/records/INDEX.md) lists them by date.
 
-**Guesses.** Fixed and not read in the tree: U2, the carry's route, T1 (the table world's arm) and N1 (the reader as one walk,
-on the host); the arms of V1p and F1 are founded and not scored there ([unfolding guesses]). Of those the November 24 position listed as
+**Guesses.** Fixed and not read in the tree: U2, the carry's route, T1 (the table world's arm), N1k (her face's agreement in
+the walk, on the host) and the image slice's arms on the line; the arms of V1p and F1 are founded and not scored there
+([unfolding guesses]). N1, N1w and J0 were scored on December 3 on the host: the reader's kinds and its switch, laid as one
+walk over the written passage with a carried posterior, read the 48 held worked chains at 0.53 nats a step with the chain
+given, where the kinds as built stand at 3.82 and her face alone at 12.42; the walk's build in the engine, one arm beside
+its control, is §8 of [the record of the walk]. Of those the November 24 position listed as
 unread, G-R1 to G-R5, G-W2 and G-M3 were scored on November 26 in their own receipt files and G-H5 in the
 [record of November 24]; G-C1 to G-C3, G-Q1, G-Q2, G-Q4, G-Q5, G-H6, G-H7, G-H9, G-H11 to G-H14, G-A1, G-A3 and G-M2 carry no
 score line in theirs.
@@ -150,6 +154,7 @@ score line in theirs.
 [image record]: research/records/2026-12-02_A_STILL_IMAGE_IS_A_WAVE_WHOSE_PERIOD_IS_ITS_LINE_A_LINE_IS_THE_LINE_ABOVE_COPIED_AND_MOVED_BY_ITS_STROKE_SO_AN_IMAGE_SHARES_THE_MOVES_COPY_A_VOICES_PERIOD_AND_AN_UNFOLDINGS_CHAIN_AND_ENTERS_BESIDE_ITS_NAME.md
 [table record]: research/records/2026-12-03_A_TABLE_THAT_STANDS_IN_THE_PASSAGE_IS_THE_WHOLE_LAW_OF_AN_EVALUATION_A_STEP_REPLACES_ONE_MEETING_BY_ITS_VALUE_A_QUESTION_IS_THE_QUESTION_ABOVE_IT_WITH_A_SLIP_AND_A_WORD_UNDER_A_TABLE_IS_A_WALK.md
 [image arm's score]: research/records/receipts/2026-12-02_raster/SCORE_R1.md
+[the record of the walk]: research/records/2026-12-03_A_READER_IS_ONE_WALK_OVER_THE_WRITTEN_PASSAGE_ITS_WALKERS_MOVE_ENTER_AND_DIE_BY_BAYES_HER_FACE_VOTES_AMONG_THEM_AND_THE_JOIN_AS_BUILT_IS_THAT_JOIN_AT_A_SWITCH_HER_OWN_FACE_MOVES.md
 [unfolding guesses]: research/records/receipts/2026-12-02_unfolding/GUESSES.md
 [lead's guess file]: research/records/receipts/2026-11-30_woven_strings/GUESS_F1.txt
 [code world's guess]: research/records/receipts/2026-11-30_code_world/GUESS_C1.txt
