@@ -1086,3 +1086,70 @@ What a miss would name. (a): the kinds' weights do not hold the address in the w
 operand's span, the walk by a unit and a figure), and the founding is fitted to the kinds' own shares by place. (c): the
 operand's end is not in the next place's class and hand, and the leaving is read against her read there. (d): the chains'
 entries need her read at the place beyond the kinds' rows, and the entries then read both.
+
+**N1g scored 2026-12-03T04:37Z** (`n1g_given.out`). (a) HIT: the share on the written symbol at a capitals copy's first item 0.84
+(the walkers' mass 0.80). (b) HIT: the lined sums 1.48 bits a row (N1c 2.12), `upper` 0.47 (3.74), `sorted` 3.08 (6.93),
+a close of brackets 0.37 (1.72). (c) MISSED by 0.05: the held chains 0.95 nats a step (fixed 0.9 or under; N1c 1.49, the
+joint code alone 0.64). The own comparison kept to where the walk reads learns the address and lays no charge on the
+worlds with nothing to read. It is the walk's own comparison from here.
+
+**N1t scored 2026-12-03T04:37Z** (`n1t_terms.out`).
+- (a) HIT: at a lowercase copy's first item the walkers hold 0.96 of the mass with 0.975 of it on the written symbol
+  (0.069 bits where her face alone reads 3.93); at a lowercase reversal's, 0.998 and 0.994 (0.061 bits against 5.74).
+- (b) A lined copy of lowercase 3.49 bits a row: MISSED by half a bit (fixed 3 or under). A reversal 6.04: HIT (fixed 8 or
+  under; N1c 18.47, her face alone 34.38).
+- (c) HIT: a capitals reversal's last place 0.032 bits (N1c 0.72): the hand's own biases hold the operand's end.
+- (d) MISSED: the held chains 1.74 nats a step (fixed 1.5 or under; 0.95 with the entries over her read).
+
+What the read names. Read through the rows the line already trained, an entry's address carries whole to letters no
+move's row ever showed: every letter of a lowercase reversal reads 0.006 to 0.06 bits where her face alone reads 5.2 to
+5.9. The code panel reads as her face alone on every kind (`count` 0.726 and 0.726, `upper` 0.063 and 0.063): through
+the kinds' rows the walk stays out of a world where it has nothing to read. What is left of the unmet letters is one
+term, the unit's close. A lowercase copy's last place reads 3.29 bits with the walkers' mass at 0.03: the walker has
+left and nothing offers the mark. A lowercase reversal's last place reads 6.58 with 0.91 of the mass on a walker that
+ran past the operand's first figure: its leaving is a slope over her read at the place, which holds for the capitals and
+not for the unmet letters. Both are a walker at its operand's end, which is a fact of where the walker stands and of no
+symbol: the menu takes the move it lacks, to the unit's mark (the walker offers the mark the boundary chart declares, as
+the reader as built reads the opening at an act's end), credited by the own comparison as any reading move and biased
+by the hand and the next place's class. The chains' miss says the kinds' rows do not hold the chains' addresses (a
+carry's source, the head's digit: the reader as built reads the chains at 3.82), which her read at the place does
+(0.64 to 0.95); those rows are the walk's own to deposit on the card from the founding, and the founding is read with
+and without them.
+
+### N1s: a walker at its operand's end closes its unit (fixed 2026-12-03T04:39Z from `date -u`, before the ruler's word `mark` has read a row)
+
+N1t with one move more in a reading walker's menu, to the unit's mark (`mark`): the walker offers the mark the boundary
+chart declares and is done once it is read. From the same start, 30 passes, the same rows.
+
+- (a) A lowercase copy's last place reads 0.5 bits or under (N1t 3.29), the walkers' mass there 0.7 or over.
+- (b) A lowercase reversal's last place reads 1.0 bit or under (N1t 6.58).
+- (c) A lined copy of lowercase reads 1.5 bits a row or under and a reversal 3 or under; the expected whole writes with
+  the reference given (the sum over rows of `2^(−bits)`) 16 of 32 or more for the copies and 8 or more for the reversals.
+- (d) The capitals', digits' and brackets' moves stay within 0.2 bits a row of N1t's, and the held chains within 0.2 nats
+  a step of its 1.74.
+
+What a miss would name. (a) or (b) with the mark's mass low at a capitals move's last place too: the own comparison's
+credit for the move does not reach it where her face writes the mark (the walker's leaving, the joint's, takes the mass
+first), and the read is of the menu's shares at that place. (a) or (b) with the mass there on capitals and not on
+lowercase: the move's slopes over her read at the place carry the choice, and the moves read through the kinds' rows as
+the entries do. (d): a walker in a chain takes the mark where its figure ends, and the bias by the unit's last figure is
+read by field.
+
+### N1m: the founding fit on a sample of everything the line trains on (fixed 2026-12-03T04:39Z from `date -u`, before any fit on the mix's rows; her face alone is read on them)
+
+N1s's walk fitted on the lead's sample of the line's mix with the rows of the earlier fits (the mix: 480 rows, 80 each of
+moves with no lowercase operand, sums and differences, worked products, the rules world's chains, the table world's
+records, code; alternate half of each kind fitted), and read on the held chains, the lined panel, the code panel, the
+rules panel (145 rows) and the table panel (54 rows), all beside her face alone at F1's first state. Her face alone
+reads the rules panel's rows at 50 to 360 bits a row and the table panel's at 44 to 270.
+
+- (a) A lined copy and a reversal of lowercase letters read within 0.5 bits a row of N1s's.
+- (b) The rules panel and the table panel each read under half of her face alone's bits, summed over the panel.
+- (c) The code panel's kinds each within 0.15 bits a row of her face alone, and the lined sums and differences within
+  0.3.
+- (d) The held chains 2.0 nats a step or under.
+
+What a miss would name. (a): the wider rows pull the kinds' coefficients off the moves' addresses, and the moves' rows are
+weighed. (b): a table's and a rule's addresses are not in the kinds' rows (they were deposited before those worlds), and
+the entries read her read at the place beside them. (c): the entering share through the kinds' rows opens on an act of
+those worlds, read at the answer's first place. (d) as N1t's.
