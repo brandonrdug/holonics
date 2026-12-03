@@ -1824,7 +1824,9 @@ impl Constitution {
                         }
                         let read = self.face_of_heard(&strand.last[(n + t) * dw..(n + t + 1) * dw], &reaches, strand.heard_at(t, dw), strand.chart_at(t), strand.fovea_at(t))?;
                         let Some(m) = self.switched_terms(read.own.as_ref().unwrap_or(&read.face), &strand.shares[t], strand.fovea_rho.get(t).copied().unwrap_or(0)) else { continue };
-                        let c = covector(&m.face, targets[t]);
+                        // [the Opus lead's order of December 3 (R1)] where the ring stands the comparison is its joined face's, as the return's
+                        let ringed = strand.ring.as_ref().and_then(|r| r.scan.joined_at(t));
+                        let c = covector(ringed.unwrap_or(&m.face), targets[t]);
                         let (_, dsw) = crate::field::fovea::FoveaRows::switch_returned(&c, &m.fnum, m.beta, strand.fovea_kinds.get(t).map_or(&[][..], Vec::as_slice), strand.fovea_prior.get(t).map_or(&[][..], Vec::as_slice), f.kinds() - 2, strand.fovea_figs.get(t).map_or(&[][..], Vec::as_slice), f.grade_base());
                         g += dsw;
                         met |= dsw != 0;
