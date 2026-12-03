@@ -1807,3 +1807,50 @@ seven places, and eight one-place chains beside them). P1 does not enter the lin
 
 By the rule fixed in R1's order before P1 was scored (`/mnt/project-files/formal/r1/ORDER.md`, 19:36 UTC), R1 runs from F2's
 sixth step. `placed` stays in the engine with its founding line; the arm's state stays on the PC beside F2's.
+
+P1's held level at its third step (the lead's cavity and loudness reads at `MEAN.100`, 20,000 places a slice): P1 leaves the held
+level and its power where F2 left them. Every text slice moves by under 0.002 nats a place, wave +0.0038, raster +0.0001. Loudness
+is 0.6895 against 0.6896 nats and 22.722 against 22.723 octaves.
+
+## R1: the ring, a closure on rings coprime to the radix (fixed 2026-12-03T19:36Z from `date -u`, before any build or read of R1)
+
+**The law.** One part reads every place of every region, with no branch on the kind of input. Rings 7, 9, 11 and 13 are the gene.
+Each figure (a maximal run off the ground inside a unit) carries a density per ring:
+- it starts at the delta at zero and steps by the swing `x ↦ b·x + d`, a permutation by the stride, then the written symbol's
+  located kernel;
+- the stride is a face over the ring's units, read at the figure's first place and held through it.
+
+The unit's last four closed figures are kept as stores. Located addresses over them give the prediction `Q = Σ_o w_o T_o(A, B)`.
+At every compared place her face is joined with the predicted closing density through a gate read there. The attention record's
+§4 states it; the law is `ring.rs`.
+
+**The arm and its control.** The base is P1's step 6 if P1's (a), (b) and (c) all held, else F2's step 6. Both run from it for the
+same sections, with the binary word in both diets from the start, and R1 is the only difference. The stop line: fewer than 24 of
+the 32 lowercase reversals written whole, and more than 4 under the control.
+
+**The guess, at the arm's third step against the control's third step:**
+- (a) first departures at a near miss (a one-digit product's answer whose units digit agrees with the reference) halve or better;
+- (b) whole chains of two places or more number the control's plus 3 or more;
+- (c) binary records written whole on the binary panel (143 rows) number the control's plus 5 or more;
+- (d) her code at a prose word's fourth and later letters falls by 0.05 bits a letter or more, in books and in web;
+- (e) every one-move kind stands within 2 wholes, the code panel within 4, and the prose writes' share of words in the lexicon
+  within 0.02.
+
+R1 enters the line only if (a), (b) and (e) hold.
+
+**Amended before any read of R1.**
+- At 19:58 UTC (R1's host law built, nothing trained or read): the base is F2's step 6, because P1 missed (b) and (c), above. (a)
+  is read over every answer digit of a record: first departures at a product's or a sum's answer (its leading, last or one
+  digit) halve or better. At F2's step 6 that count is 11, where the narrow count is 3. The narrow count is reported beside it
+  and does not enter the rule.
+- At 20:21 UTC, the join. As built it was `z = g·L`, and at an answer's earlier digits the partial residue is no check of the close
+  (−2.0 bits on the mean after a 100-step structure fit, and lower as the kernels sharpen). The join is now the Gibbs weight of the
+  closure against its foil, `z(a) = log₂(1 − g + g·2^L(a))`, which is zero at `L = 0` and costs at most `log₂ 1/(1 − g)`. The lead
+  built it (deffd44e0) before anything of R1 trained.
+
+**The founding** (21:01 UTC, the line's sha256 `ec68ffda0eb83e14…`; [its receipts](../2026-12-03_ring/README.md)). The structure was
+fitted by the closure's contrast over the worked and binary train halves. The gate was fitted alone on her joined code over the
+worked, binary and prose train halves. Read on the held panels, the answers' last symbols cost 88.3 to 75.4 bits (worked, 440
+places) and 5,364.2 to 3,467.5 (binary, 1,854). Every other worked place costs 4,203.2 to 4,206.5 over 7,115, and prose is
+unchanged with the gate at 0.00. The digits' pivots scatter, so she starts from a table and not from the radix. The ring handed
+the digit values, read beside as a ruler, would close two to three times as much.
