@@ -1,6 +1,6 @@
 # The digits close into a ring in her states where they are residues and stay a line where they are magnitudes, each place is its own wheel unturned by its place, and a carry reaches the next wheel
 
-December 3, 2026, 07:30 UTC. The Opus lead thread's record of a geometry read of Athena's network, made on Brandon's lens of 07:01
+December 3, 2026, 07:30 UTC (§7 added at 08:06 UTC). The Opus lead thread's record of a geometry read of Athena's network, made on Brandon's lens of 07:01
 UTC. It reads the shapes her states and her encodings take, by kind of row, in place of a mean over the field. It builds on
 [the walk's record](2026-12-02_AN_EVALUATION_UNFOLDS_AS_A_HEAD_WALKING_A_STRAND_EVERY_STEP_IS_ONE_DIVISION_WITH_REMAINDER_A_QUOTIENT_IS_THE_PRODUCTS_CHAIN_READ_UPWARD_AND_A_WRITTEN_SYMBOL_IS_THE_LOCK_HER_STORES_LACK.md)
 (the rows read here are the rows the walk was fitted and read on), on
@@ -82,7 +82,9 @@ Read by place from a number's end, each place holds its digits on a ring of its 
   of the step), and the two planes are tilted to each other. In the lined rows a third wheel stands parallel to the second.
 - **In the worked multiplications the third wheel collapses.** Its order's agreement falls to 0.46, its radius halves and its
   centre moves inside the second wheel's plane. The thousands place sits with it. That is where her whole carried chains fail
-  (U3: inner products 165 of 168, whole chains 0).
+  (U3: inner products 165 of 168, whole chains 0). The wheel is her holding that place's digit, read in her state: her face holds the
+  written digit at the worked rows' hundreds places at a median of 0.25 (0.92 and 0.94 at the units and the tens), and on the
+  training rows of the same kind, at the places she holds at over half, the hundreds wheel keeps its order at 0.75 (§7).
 - **The wheels do not turn with place.** A digit sits at the same angle on every wheel (−2° to −7°). In the helical code a symbol
   enters turned by its place's phase (`m = Σ_k Ĝ(τ(k))⁻¹ E(u_k)`), so a stack of rings turned place by place is a screw. She stacks
   her wheels by translation and tilt, never by turn.
@@ -148,7 +150,46 @@ carried hundreds place of the lined sums holds the written digit as it does with
 and in the radix rules the ring of radix `r`
 fits better as a ring of period `r` than as a line. Each is scored beside the panel's writes, which open every report.
 
-## 7. What this could repeat
+## 7. The wheels form with practice and fade without it
+
+At 08:06 UTC the lead wrote the same three panels' rows for three saved states along the line's lineage and read them with the
+ruler: **day**, FWRB's mean (December 2, 10:30 UTC); **half**, U3's step 6 (21:40 UTC), after the worked chains were trained;
+and **now**, R2's unmarked end (December 3, 06:06 UTC), after E1, V1A, T1's control and R2, none of which practised worked
+chains. Her face's share on the written digit is read here at each place from a number's end (its median over the panel's
+places there), beside the wheels.
+
+| worked rows | her face: units, tens, hundreds | ring fit, line fit | units radius | wheels 2 and 3, order's agreement |
+|---|---|---|---|---|
+| day | 0.11, 0.12, 0.07 | +0.69, +0.44 | 0.134 | 0.26, 0.13 |
+| half | 0.97, 0.97, 0.50 | +0.77, +0.61 | 0.218 | 0.88, 0.91 |
+| now | 0.75, 0.69, 0.31 | +0.80, +0.75 | 0.174 | 0.46, 0.65 |
+
+| lined rows | her face: units, tens, hundreds | ring fit, line fit | units radius | wheel 2, order's agreement |
+|---|---|---|---|---|
+| day | 1.00, 0.98, 0.95 | +0.89, +0.44 | 0.366 | 0.94 |
+| half | 1.00, 0.93, 0.17 | +0.88, +0.47 | 0.337 | 0.86 |
+| now | 0.99, 0.73, 0.21 | +0.90, +0.52 | 0.276 | 0.85 |
+
+In the rules rows (the lead's read) the ring fit read 0.51, 0.67 and 0.59 against a line fit of 0.51, 0.79 and 0.80, and the
+second wheel's order 0.58, 0.94 and 0.65.
+
+- **The ring stands before the skill.** On the day state she held the worked chains' digits at a median of 0.11, and the
+  digits' ring in those rows already fit as a ring (0.69 against a line's 0.44), small (radius 0.134). It came from the sums and
+  copies she held, and the chains met it ready.
+- **Practice grows the ring and builds the wheels.** After U3 the ring's radius had grown by three fifths, and the third and
+  fourth wheels stood (0.88 and 0.91) where they had not (0.26 and 0.13).
+- **Without practice the wheels lose their order and the rings shrink.** Eight hours of arms that never practised worked chains
+  took the third wheel to 0.46 and the units ring's radius back toward its start. In the lined rows the wheels kept their order
+  through all three states (0.94, 0.86, 0.85) while her face at the hundreds place fell from 0.95 to 0.21 and every ring shrank:
+  the form stayed, at lower amplitude.
+- **The wheel and the skill are one reading.** On the half state's worked rows, at the places her face holds at over half, the
+  hundreds wheel keeps its order at 0.99 (123 places). On the now state too few hundreds places are held to read a wheel.
+
+A store holds by upkeep and relaxes without it (atlas `store.finite-quality`), and the wheels are such a store: a shape built by
+one arm is drained by the arms after it unless they practise it. So every arm keeps worked chains in its mix (ordered to the
+lead at 08:05 UTC), and the ruler reads the wheels at every lap beside the panel's writes.
+
+## 8. What this could repeat
 
 - **A read over a mean.** Each table names its kind of rows and its count of places, and none of them is a mean over the field.
 - **A shape claimed from its count.** §5 reports that random sets make more shells than hers, and the count of polyhedra is not

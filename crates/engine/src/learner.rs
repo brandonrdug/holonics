@@ -891,16 +891,23 @@ pub struct PassTerrain {
     /// [definition; the lead, December 2, the formal thread's worked chain (the unfolding record §11)] **Products worked**
     /// (`athena::world::worked`): where set (only beside `cross`, never beside `unfolded`), a product's answer is its worked chain, each
     /// step a state, the head's product and the head's sum as the world's plain records, so the head's operands stand where her table
-    /// stands. Written as the word `worked` after `unfolded`'s place, only where set. Why: on the unfolded arm her step's two results
+    /// stands. It may stand beside `rules` (whose sentence gives the share). Written as the word `worked` after `unfolded`'s place, only
+    /// where set. Why: on the unfolded arm her step's two results
     /// agreed in 5 of 108 teacher-forced lines whose multiplier was 2 or more, where her own plain one-place products agreed in 1,101 of
     /// 1,121: her table answers at a plain record's place and not at a long line's head.
     pub worked: bool,
     /// [definition; the lead, December 2, the formal thread's V1 world (`athena::world::rules_record`)] **Products under the rules that answer
-    /// them**: where set (only beside `cross`, never beside `unfolded` or `worked`), a product's record is the rules world's: the table's
+    /// them**: where set (only beside `cross`, never beside `unfolded`), a product's record is the rules world's: the table's
     /// lines, a record a line, then the product `A * m` in a radix drawn three to ten (seven held), as its expression, and its worked chain
-    /// in that radix as its answer, so each meeting of the chain is a read of a line above. Written as the word `rules` after `worked`'s
-    /// place, only where set. Why: evaluation is one step at every grade (carry the line down, find the rule standing in the passage, write
-    /// its result in place, pass the overflow up), and radix, alphabet and kind of expression differ only in the rules in the passage.
+    /// in that radix as its answer, so each meeting of the chain is a read of a line above. It may stand beside `worked`, and where both
+    /// stand (and `tables` does not) a product's record is the rules world's at an even key and the plain product with its worked chain in
+    /// base ten at an odd key, the key being `seed ^ (met + r)` as the region builder forms it. Written as the word `rules` after
+    /// `worked`'s place, only where set. Why: evaluation is one step at every grade (carry the line down, find the rule standing in the
+    /// passage, write its result in place, pass the overflow up), and radix, alphabet and kind of expression differ only in the rules in
+    /// the passage. Why beside `worked` (the lead, December 3, the geometry record §7): her states hold each place of a product as its own
+    /// wheel of the ten digits, the wheels of the tens and hundreds stood in order 0.88 and 0.91 after the worked arm U3 and fell to 0.46
+    /// and 0.65 through the four arms after it, none of which wrote worked chains in base ten, so the rules world is kept beside the
+    /// chains that built the wheels rather than in their place.
     pub rules: bool,
     /// [definition; the formal thread, December 3, the table world (`athena::world::table_record`)] **Products under a table of drawn
     /// letters**: where set (only beside `cross`, never beside `unfolded` or `worked`), a product's record is the table world's: the table
@@ -1172,7 +1179,7 @@ impl PassTerrain {
         let w: Vec<&str> = line.split(' ').collect();
         let n = |w: &str| w.parse::<u64>().map_err(|_| TowerError::Refused("a terrain's count that is not a count"));
         if !(w.len() == 5 || (w.len() == 6 && (w[5] == "suffix" || w[5] == "strand"))) || w[0] != "terrain" {
-            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences [plain]] [worlds T_S MET_S] [kinds C₀ … over N₀ … owed O₀ … turn R [answers]] [drawn] [cross [shown] [mixed [unmarked]] [lengths] [unfolded|worked|[rules] [tables]]] [wide] [products] [code]`");
+            return refuse("a terrain line that is not `terrain RECORDS MET T_W T_P [suffix|strand] [sentences [plain]] [worlds T_S MET_S] [kinds C₀ … over N₀ … owed O₀ … turn R [answers]] [drawn] [cross [shown] [mixed [unmarked]] [lengths] [unfolded|worked [rules]|[rules] [tables]]] [wide] [products] [code]`");
         }
         let t = Self { records: n(w[1])?, met: n(w[2])?, tension_world: n(w[3])?, tension_passage: n(w[4])?, suffix: w.get(5) == Some(&"suffix"), strand: w.get(5) == Some(&"strand"), sentences, plain, worlds, drawn, kinds, answers, cross, wide, shown, products, mixed, unmarked, lengths, unfolded, worked, rules, tables, code };
         if t.answers && t.kinds.is_none() {
@@ -1205,8 +1212,8 @@ impl PassTerrain {
         if t.worked && (!t.cross || t.unfolded) {
             return refuse("worked products with no cross world, or beside unfolded ones");
         }
-        if t.rules && (!t.cross || t.unfolded || t.worked) {
-            return refuse("the rules world's products with no cross world, or beside unfolded or worked ones");
+        if t.rules && (!t.cross || t.unfolded) {
+            return refuse("the rules world's products with no cross world, or beside unfolded ones");
         }
         if t.tables && (!t.cross || t.unfolded || t.worked) {
             return refuse("the table world's products with no cross world, or beside unfolded or worked ones");
