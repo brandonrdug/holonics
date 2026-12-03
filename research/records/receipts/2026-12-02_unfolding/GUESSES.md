@@ -349,6 +349,80 @@ table's in 113 of 114. On the edge reader's founding: 203 of 245 and 3; 90 of 10
 states: 0.92 and 0.90 against 0.70 or more, 0.008 and 0 against 0.10 or less, radix seven within 0.02 of the others, radix ten
 0.99 and 0.95.
 
+V1 (c) to (f), scored (written 2026-12-03T00:59Z). The lines: both restarted from their foundings at 00:09 UTC with one to three
+records a region (the lead's `terrain 4`), after the first run's arm was refused at its section 46 (a region past the decay's
+reach); the guesses were fixed for seven records a region, and the change of region is the lead's. Read at step 6 (600 sections)
+on each step's mean, the lead's `write-next` and `read-place-shares` files, by `v1_rules.py`, `v1_parts.py`, `v1_forced.py` and
+`answered_chain.py`.
+
+- (c) **Missed.** The arm from the bare ask writes the table's answer on 141 of the trained radices' 245 differing asks (0.58)
+  and 45 of radix seven's 100, against 0.95 and 0.90; by step 83, 110, 136, 133, 139, 141 and 20, 34, 44, 47, 36, 45. Radix
+  ten's asks 84 of 114 at step 6 (109 at both lines' foundings), against 0.95 or more at every step.
+- (d) **Hit on its range, missed on radix seven.** The control 70 of 245 (0.29, in 0.20 to 0.60) and 15 of 100, which is 0.14
+  under and not within 0.10; radix ten's asks 75 of 114, under 0.90 as guessed. The clause's reading stands: what the control
+  gained it took into her face as tables by association, which carries less to a radix it never wrote.
+- (e) **Hit.** With the chain given, at a record's answer place on radix seven's chains: the arm 0.039 nats a place (380
+  places, the joined face's top the written symbol at 375) where her own face alone is 1.179, the control 1.317; the trained
+  radices 0.026 against 0.759, radix ten 0.050 against 0.871. The reader's share of the written symbol over every row 0.979
+  (the lead's `u3_bits.py` read; the control 0.288).
+- (f) **Hit in its letter on whole chains and empty there; near on the records.** Whole chains: 4 of 84 trained, 1 of 32 radix
+  seven, none of 16 radix ten (the control 1, 0, 0). Inside the chains the world reads, her record's answer is the radix's
+  answer to her own expression in 402 of 443 (the control 290 of 478); over every record line she wrote, 522 of 612 in radix
+  seven (0.85, against 0.90), 1,061 of 1,215 in the trained radices, 217 of 276 in radix ten (the control 0.60, 0.54, 0.54).
+
+What the miss of (c) names. The bare ask and the chain given are the same place under the same passage, and they differ.
+On the 245 differing asks of the trained radices at step 5, the joined face's top with the chain given is the table's symbol at
+242 of the first places and 235 of the second; from the bare prompt she wrote it at 200 and 144. Radix seven: 96 and 92 against
+75 and 38. Where her first place was the table's, her second was in 139 of 200 and 36 of 75. By distance to the table's line
+the bare ask does not change (0.55, 0.54, 0.53 and 0.71 from four lines back to seventeen or more), so the key's reach is not
+the term. What differs is where the act begins: in an ask's row it begins inside the unit, whose left side stands in the
+prompt. A chain's first differing line, with the key: a product's expression 42 of 120, a state's unread field 24, a sum's
+expression 14, a state's strand 12, and a record's answer 13 (the control 59): what breaks a chain is now its moves.
+
+### V1g: the bare ask's missing term (fixed 2026-12-03T00:59Z from `date -u`, before any place row of an ask's own act exists)
+
+One host read is asked of the lead: `read-place-shares` with the panel's asks as rows (the prompt an ask, the reference its
+answer) at step 6's means. Two terms can make the difference above: the switch's running sum, which is zero where an act
+begins (on a chain's first line the switch's mean is 0.65, and 0.91 at these places inside a chain), or the runs' evidence over
+the places of her unit that the prompt holds. Guess: at the differing asks' two places the switch stands under 0.5 at half or
+more, and wherever it stands at 0.8 or more the joined face's top is the table's symbol in 0.90 or more. A hit names the
+switch, and the switch read at each place (S1's `placed`) is its repair on the key's line. A miss with the switch high names
+the key's evidence over the prompt's places (`key_code` over `codes[own_open..i]`).
+
+V1g, scored (2026-12-03T01:16Z from `date -u`; the lead's read of 01:04 to 01:09 UTC, `read-place-shares` on the panel's 963 asks at step
+6's means, 1,630 answer places; `v1g_asks.py`, `v1g_asks_A_6.out` the arm and `v1g_asks_C_6.out` the control). **Hit.** On the
+differing asks' two places with the key, the switch stands under 0.5 at 169 and 167 of the trained radices' 245 and at 73 and 69
+of radix seven's 100: 478 of 690 (0.69, against half or more). It is two-valued: its mean is 0.03 to 0.08 where it is under 0.5
+and 0.99 where it is 0.8 or more, and 8 places stand between. Where it is 0.8 or more the joined face's top is the table's
+symbol at 201 of 204 (74 of 74 and 73 of 74; 27 of 27 and 27 of 29), against 0.90 or more. Her writes from the bare prompt
+follow it: with the switch at 0.8 or more at both places she wrote the table's whole answer on 72 of 74 trained asks and 24 of
+27 of radix seven's; with it under 0.8 at one place or both, on 69 of 171 and 21 of 73. Where the switch is shut the key still
+holds the symbol (its share of the written symbol's mass in the joined face is 0.43 to 0.74 at the mean, against 0.84 to 0.94
+where the switch is open) and the shut switch gives it little say, so what she writes there is her own face's: the table's
+symbol at 133 of 169 first places and 76 of 167 second on the trained radices, 54 of 73 and 22 of 69 on radix seven. Without
+the key an open switch buys little: at 0.8 or more the control's top is the table's at 40 of 48 first places and 21 of 48
+second, 12 of 19 and 4 of 21 on radix seven. The lead's counts over all 1,630 places (the switch under 0.5 at 1,159; 0.8 or
+more at 450, the top the table's at 446) agree. The term is the switch: an act that begins inside a unit opens it at 0.3 of
+its asks, and the switch read at each place (S1's `placed`) goes onto the key's line as its next arm, after S1 and F1.
+
+### V1p: the switch read at each place, on the key's line (fixed 2026-12-03T01:16Z from `date -u`, before S1's arm is read and before any build)
+
+The arm: the key's line (V1A) from its step-6 state with the switch read at each place, founded as S1's is. The control: V1A
+continued as built, the same sections. Read on the rules panel as V1 was.
+
+- (a) After 300 sections the arm writes the table's whole answer from the bare ask on 0.90 or more of the trained radices' 245
+  differing asks and 0.80 or more of radix seven's 100 (from 0.58 and 0.45); the control stays within 0.07 of 0.58 and 0.45.
+- (b) On the differing asks' places the arm's switch stands at 0.8 or more at 0.80 or more of them (from 0.30).
+- (c) Radix ten's asks: the arm 0.90 or more of 114 (from 84), since the key reads ten's table as it reads seven's; the control
+  under 0.80.
+- (d) Whole chains stay at 10 of 132 or fewer in both: a chain breaks on its moves, which this arm does not touch.
+
+What a miss would name. (a) under with (b) met: the key's evidence over the places of her unit that stand in the prompt. (b)
+under: her read at an act's first place does not tell an answer's place from another, because the fit's rows held no act begun
+inside a unit; the asks' kind of row joins the fit. (c) under with (a) met: her face's base ten is worth more to the switch
+than the table at radix ten, where the two agree on every ask, and the switch's key reads agreement where it should read the
+table's presence. (d) over: the switch at each place was part of what broke a chain's moves, which S1e reads directly.
+
 ## S1: the switch that joins her face and the reader is a segment's, keyed where the segment begins
 
 Fixed 2026-12-02T23:12Z, before any row of `read-switch-parts` on the worked chains exists. What is on record first (`e1_fields.py`
@@ -487,3 +561,35 @@ Two numbers were told to the lead with the answer on the other half, and stand h
 - The growing half (the lag and one, reading a figure's last place again: a figure that grows at its end) is not
   built and goes in with F2 or with the image arm. Where it is built, its share stays under 0.01 at every field of
   the worked chains, which hold no figure that grows at its end between a line and the line above.
+
+## T1: the table world (fixed 2026-12-03T01:21Z from `date -u`, before any build of the world's terrain word and before any read of hers on it)
+
+The world (`tools/unfold_world.py` `table_record`, `athena::world::table_record`; the record of December 3): letters named afresh
+in every record, a whole table above one to three expressions, a step the first meeting replaced by the table's value. The
+panel (`--table-panel`): 54 held records, half with a section's letters and half with the held letters `egrsvw`, and their 174
+asks. The presence read (`t1_presence.py`, 4,000 drawn records, no code of hers): the reader's kinds as built name the source
+of every lookup, of the value and of the places before it, and name none for a record's left side taken from inside parentheses
+(0.30 of steps) or for the run after the value (0.445 of the places). The arm: the table world as a terrain of the key's line,
+from that line's latest state, the reader as it then stands with no kind added for this world; its control is the same state
+read before any section of the world.
+
+- (a) A record's answer with the reference chain given, in nats a place on the panel. Before any section of the world: 0.35 or
+  less with the reader's share 0.70 or more (the key was located on numerals and reads a line by its agreement). After 300
+  sections: 0.10 or less with the reader's share 0.95 or more, and the held letters' rows within 0.05 of the section letters'.
+- (b) After 300 sections a record's answer under a ring and under a table drawn entry by entry are within 0.03 nats a place of
+  each other, the reader's share 0.90 or more under both.
+- (c) After 300 sections a step of a held chain, the chain given, costs 2.0 nats or more, and the run after the value carries
+  0.6 or more of it; a record's left side taken from inside parentheses costs 1.5 nats or more over its five places, and one
+  that stands at its line's first place 0.3 or less.
+- (d) Her writes from the bare question after 300 sections: of the 48 panel rows of three values or more, 5 or fewer chains
+  whole; in half or more of the chains that depart, the first line that departs is a question, at a place after its value.
+  Of the 6 rows of two values, which are one lookup: 4 or more where the line reads its switch at each place, and under 4
+  where it carries the switch keyed once an act (V1g's term).
+
+What a miss would name. (a) with the held letters dearer by more than 0.05: the key's weight reads which symbols stand at the
+place, where a move that serves every set of symbols may read only where it stands and what has agreed
+(`reusable_move_is_scalar`); the kinds' key is then refit on her read less its symbol part. (b) with rings cheaper and her face
+paying: her face has taken up a ring's law across records (an identity that writes its other operand needs no table), and the
+read by who paid says so. (c) with the run after the value cheap: her codes weigh an agreement by its surprise and find the run
+where a count of agreeing places does not, and the ruler is redone on her codes before any kind is ordered. (d) with the
+two-value rows low under a switch read at each place: the bare ask's term was not the switch alone.

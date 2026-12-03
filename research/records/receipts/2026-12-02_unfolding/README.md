@@ -90,6 +90,27 @@ card by the lead's line) is not in the tree; each script takes it as its argumen
   from her own lines and answers each record as base ten does reads 137 of her 565 records' answers as differing from the
   world's answer to her own expression, every state as following, and 110 chains as differing. The panels and what she writes
   on them are not in the tree.
+- `v1_parts.py`, `v1_parts_6.out`: the rules arm's bare asks at step 6 by part, the arm's line (A) and the control's (C): over
+  the asks whose table answer differs from base ten's, her answer as the table's, base ten's or neither, by kind of record, by
+  how many lines back the table's line stands, by how many lines open with the ask's first symbol, and what a neither answer
+  shares with another line. `v1_forced.py`, `v1_forced_5.out`, `v1_forced_6.out` (the arm, a blank line, the control): the
+  same asks' two places read twice at one state, the joined face's top with the reference chain given
+  (`read-place-shares`) beside the symbol she wrote from the bare prompt (`write-next`), and her second place by whether her
+  first was the table's. Counts and means only; the lead's rows and her writes are not in the tree.
+- `v1g_asks.py`, `v1g_asks_A_6.out` (the arm), `v1g_asks_C_6.out` (the control): the same asks read in their own act (the
+  prompt an ask, her act begun on the answer; guess V1g): at the answer's two places, where the switch stands (under 0.5, 0.5
+  to 0.8, 0.8 or more), how often the joined face's top is the table's symbol in each band, the key's share and her own
+  face's, each split by whether the symbol she wrote from the bare prompt was the table's. Counts and means only.
+  `v1p_rows.py`: the rows for the fit of the switch read at each place on the key's line (guess V1p), rules-world asks drawn as
+  a section's records are, whose act begins inside a unit; it writes the rows and prints their count by radix (176 records:
+  1,005 rows, none of radix seven, none a panel ask's prompt). The rows are not in the tree.
+- `t1_presence.py`, `t1_presence.out`: the table world (the record of December 3; guess T1) read on its own law over 4,000
+  drawn records, no code of hers: the places of a chain by field, and for each field the share of places whose source one of
+  the reader's kinds, formed on the text as the lead's `lags_of` forms them, reads (a standing run, the key, an edge of the
+  four units behind, the slip of one place). Then the run after the value by its place in the run: among the lags whose
+  agreement back from the place is the longest, over the passage and over the question above alone, how often the world's
+  run stands and what share hold the written symbol. Its planted law, printed first: a place inside a run the world moves
+  whole reads as a standing run at every place (31,932 of 31,932 and 11,927 of 11,927).
 - `s1_switch.py`, `s1_switch.out`, `s1_switch_plant.out`, `s1_switch_split.out`: the switch that joins her face and the reader,
   read on the held worked chains by field under the built law and five others (a key over her own read at the place with no
   sum; with the act's sum; with the sum restarted at each line and at each field; with the act's sum heard through a gain),
