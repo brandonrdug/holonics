@@ -52,3 +52,51 @@ the units' at +0.87 against C's +0.79. The line keeps A's terrain:
 its writes stand at or over C's on every panel but the lined sums and the capitals' closes, and her holding of the chains'
 units and tens rose from 0.79 and 0.68 to 0.92 and 0.91. The guess fixed no rule for taking the change, and the writes decide
 it (CLAUDE.md, a line's lap, rule 6).
+
+## H1: a worked chain is a helix in her state (fixed 2026-12-03T12:12Z from `date -u`, before any read of it)
+
+The rows: G1's two arms at their sixth step (worked and rules, A; rules alone, C), her reads on the held worked chains of the
+record's §7 (`read-parts`, the rows the ring ruler reads). Each place of a chain is named by its turn (the state line it
+stands under, counted from the first) and its phase in the turn, fifteen phases in the order the page writes them: the
+newest settled digit, the older settled digits, the strand's first place, its later places, the multiplier, the carry, the
+state's line end; the product's first operand, its second, its answer's digits, its line end; the sum's first operand, its
+second, its answer's digits, its line end. The read is [`helix_ruler.py`](helix_ruler.py), on her unit reads `r̂`.
+
+- (a) A turn closes into a loop: the fifteen phases' centroids fit a ring (cyclic distance) at 0.5 or above, above their fit to
+  a line and above the shuffled 95th, under A.
+- (b) Successive turns climb one way: for each phase, the step from its centroid at one turn to the next; the mean cosine
+  between the phases' mean steps is 0.3 or above, and 0.1 or under with the turns shuffled within each phase.
+- (c) A phase recurs: one turn apart, the same phase's reads stand nearer (median cosine) than two different phases at the same
+  distance in places, by 0.1 or more.
+- (d) The helix is cleaner where she writes chains: A's ring fit at (a) stands at or above C's.
+
+Why: a chain repeats one shape a turn, a strand one place shorter and the settled digits one place longer, which is a helix
+whose pitch is one place a turn; the record's §7 found the digits a ten-ring and the tens where a carry lands, and a ring of
+the chain's own phases with a rise along its turns is the same geometry one grade up. Her chains first break where a digit is
+carried from one turn to the next (14 of 47 under A at an address no hypothesis of her reader offers), so the helix is where
+the reading of one turn reaches the next.
+
+What a miss would name. (a) missed with (c) held: each phase is held apart but the turn does not close, so the line end after
+a sum does not lead back to a state's first place in her state, and her chains restart rather than turn. (b) missed with (a)
+held: a loop without a rise, the turns on one circle, so her state does not count turns, and a turn's address is read only
+by the passage's positions. (d) missed: the geometry does not follow her writes.
+
+**H1 scored 2026-12-03T12:15Z from `date -u`** (`helix_ruler.py` on G1's A, C and base worked rows; the record's §8).
+- (a) MISSED. The phases' centroids fit a ring at +0.09 under A (+0.04 under C, +0.03 at the base). They fit a line at +0.15,
+  and the shuffled 95th is +0.23. Round her first plane they group by kind:
+  - the second operands, with the strand's first place and the operands copied from it;
+  - the answers, with the line ends;
+  - the strand's later places, with the settled digits, the carry and the multiplier.
+- (b) MISSED. The phases' steps from turn to turn share a direction at a mean cosine of 0.06 under A (0.07 under C and at the
+  base), against 0.00 with the turns shuffled (95th 0.03). The rise a turn is 0.07 of the loop's radius.
+- (c) HELD. Under A the same phase one turn apart stands at 0.80, and two phases at the same distances at 0.32 (+0.48). Split
+  by symbol, the same phase writing different digits stands at 0.71, and two phases writing the same digit at 0.43. Under C the
+  gap is +0.40, and at the base +0.38.
+- (d) HELD as written (A's +0.09 against C's +0.04), but neither fit stands over its shuffled 95th, so it says nothing of a
+  ring.
+
+What the misses name. Both (a) and (b) missed, which the clauses did not foresee together. Her state holds a chain as a stack
+of roles: fifteen sites grouped by kind, each landing on itself turn after turn, with nothing that counts the turns. A
+carried digit's source is a role one turn back, and her state cannot tell that turn from the others. The turn has to be read
+from the page's landmarks, the units counted back and the figures counted from a unit's end. That is F2, ordered at
+12:16 UTC as guess F2b in the unfolding guesses.
