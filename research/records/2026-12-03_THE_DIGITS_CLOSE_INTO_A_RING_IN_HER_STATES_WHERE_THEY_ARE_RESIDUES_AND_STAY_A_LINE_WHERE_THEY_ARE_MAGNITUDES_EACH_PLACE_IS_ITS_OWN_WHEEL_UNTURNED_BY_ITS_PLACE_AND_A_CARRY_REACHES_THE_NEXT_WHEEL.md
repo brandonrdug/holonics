@@ -191,6 +191,40 @@ A store holds by upkeep and relaxes without it (atlas `store.finite-quality`), a
 one arm is drained by the arms after it unless they practise it. So every arm keeps worked chains in its mix (ordered to the
 lead at 08:05 UTC), and the ruler reads the wheels at every lap beside the panel's writes.
 
+**G1, read at 10:49 UTC: the holding came back and the hundreds wheel did not.** Two arms of six steps of 100 sections from
+R3M's end, one with half the products as worked chains beside the rules world (A) and one with the rules world alone (C), read
+at each step-6 mean on the worked rows (the guess and its score: [GUESSES.md](receipts/2026-12-03_geometry/GUESSES.md)). The
+ruler now prints beside each wheel's agreement the agreement its places reach with their digit labels permuted among themselves.
+
+| worked rows | her face: units, tens, hundreds, thousands | tens, hundreds, thousands wheels (shuffled 95th) |
+|---|---|---|
+| base (R3M) | 0.76, 0.67, 0.33, 0.26 | 0.82 (0.23), 0.45 (0.24), 0.59 (0.34) |
+| C, rules alone | 0.79, 0.68, 0.31, 0.25 | 0.90 (0.40), 0.52 (0.31), 0.65 (0.48) |
+| A, worked and rules | 0.92, 0.91, 0.39, 0.32 | 0.88 (0.48), 0.21 (0.16), 0.48 (0.33) |
+
+On the same rows the half state reads 0.93 (0.44), 0.88 (0.35) and 0.91 (0.51), and R2's end 0.86 (0.36), 0.46 (0.25) and 0.65
+(0.37): the wheels U3 built stood far above chance and the ones after it stand a little above it. Under A her face holds the
+units and the tens of the chains far better (medians 0.92 and 0.91 against 0.79 and 0.68) and the hundreds a little better, and
+she writes 6 of 56 free chains whole against 2, while the hundreds wheel's order against the units ring falls to the edge of
+chance. In the rules rows the same arm lifts the hundreds wheel (0.79 against 0.59, the lead's read).
+
+So the last bullet above holds on the half state and not as a law: a place's digit is held through her face's readout, and her
+read carries directions that readout does not distinguish (its kernel, in the sense of the compression's kernel), where a wheel
+can lose its alignment with the units ring while the place is held better. At the hundreds, in G1's three states, the ten
+means also show no ring of their own in the whole read (their distances fit a ring at +0.01 to +0.03, under a shuffled 95th of
+0.18 to 0.27), where the tens' fit one at +0.63 to +0.66: what a hundreds place holds of its digit lies in a few directions,
+seen only through the units ring's plane.
+
+**Read in the readout's image the hundreds wheel stands, and the tens is where the ring closes** (10:52 UTC). Her face over the
+ten digits at each written digit, renormalized over the ten and meaned by the written digit, is the wheel as she distinguishes
+it. In all four states read (half, R2's end, C, A) the confusion falls with the step around the ring at every place, the means of
+her log-face at the hundreds fit a ring at +0.63 to +0.72 (shuffled 95th 0.26 to 0.38), and the hundreds' confusion is like the
+units' at +0.72 to +0.87, highest under A. So A's fall to 0.21 in her read lies in directions her face does not read. Her
+uncertainty at a place is a turn of the wheel by one step: at the units the confusion one step round is twice that two steps
+round. At the tens the ring closes, 9 and 0 confused as much as neighbours (0.050 to 0.060 against 0.051 to 0.090), where at the
+units they are confused at about two fifths of a neighbour's share (0.019 to 0.036 against 0.054 to 0.087): the tens is where a
+carry lands, and a carry is one step of the ring.
+
 ## 8. What this could repeat
 
 - **A read over a mean.** Each table names its kind of rows and its count of places, and none of them is a mean over the field.
