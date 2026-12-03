@@ -254,6 +254,9 @@ fn run(args: &[String]) -> Result<()> {
     if mode == "host" && rest.get(1).map(String::as_str) == Some("found-fovea") {
         return athena::ruler::tension::found_fovea(&rest[1..]);
     }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("found-walkers") {
+        return athena::ruler::tension::found_walkers(&rest[1..]);
+    }
     if mode == "host" && rest.get(1).map(String::as_str) == Some("read-fovea") {
         return athena::ruler::tension::read_fovea(&rest[1..]);
     }

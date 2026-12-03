@@ -91,9 +91,9 @@ restores a configuration to be read. [THE_REBUILD](docs/plans/THE_REBUILD.md) gi
 
 | Path | Role |
 |---|---|
-| `crates/engine/` | The engine (package `holonics-engine`): `field`, the law that trains and its host reference; `codec` (the boundary chart), `region` (a region the trainer owns) and `passage` (the passage's cut and a pass's place), with `units`, brought in from the store line's harness by C4; the items it took from the October machine stand in the modules of their objects (`width`, `ratio`, `face`, `adjoint`, `deposit`, `coupling`, `census`; C5 of #603). |
-| `crates/engine-cuda/` | The engine's card realization (package `holonics-engine-cuda`): the driver (`cuda`, `ffi`), the card (`hnn::card`, with `CardError`) and the field's resident realization (`hnn::field`), with `kernels/field.cu` and its two headers, compiled by its own build script. It depends on the engine alone (C3 of #603). |
-| `crates/athena/` | The commands (package `athena`, binary `athena`, whose words are the retired `field_pass`'s): the store line's trainer, writer, state tools and pass boundary (`store`), the world that answers an act (`world`), its readings (`ruler::cavity`, `ruler::loudness`, `ruler::tension`), the card's parity against the host (`parity`) and the exterior's reads and writes (`exterior`). It depends on the engine crates alone (C6 of #603); [THE_ENGINE §7](docs/THE_ENGINE.md#7-the-commands) lists its words. |
+| `crates/engine/` | The engine (package `holonics-engine`): `field`, the law that trains and its host reference, cut by object (`declaration`, `constitution`, `contact`, `carry`, `face`, `adjoint`, `deposit`, `learner`), with the level's parts under `field/`; `codec`, `region` and `passage`; and two modules called `units`, the codec's (`units`) and the level's (`field::units`). [THE_ENGINE §12](docs/THE_ENGINE.md#12-the-modules) lists every module. |
+| `crates/engine-cuda/` | The engine's card realization (package `holonics-engine-cuda`): the driver (`cuda`, `ffi`), the card (`hnn::card`) and the field's resident realization (`hnn::field`), with `kernels/field.cu` and two headers. It depends on the engine alone. Its modules: [THE_ENGINE §12](docs/THE_ENGINE.md#12-the-modules). |
+| `crates/athena/` | The commands (package and binary `athena`): the store line's trainer, writer, state tools and pass boundary (`store`), the worlds (`world`, which answers an act, `sentences`, `code`), the readings (`ruler::{cavity, loudness, tension}`), the card's parity against the host (`parity`) and the exterior's reads and writes (`exterior`). It depends on the engine crates alone; [THE_ENGINE §7](docs/THE_ENGINE.md#7-the-commands) lists its words, [§12](docs/THE_ENGINE.md#12-the-modules) its modules. |
 | `lean/` | The Lean package `holonics`: library `Holonics` (the `Framework` closure, the default target) and `HolonicsResearch` (the rest), namespace `Holonics`. |
 | `docs/` | The object and mathematics guides and the canon. The canon is historical doctrine; the elementary objects govern its wording. |
 | `research/` | Dated records (derivations, measurements, lessons), papers, design, notebook. |
@@ -1182,7 +1182,9 @@ Commands use Bash; with a fish shell, invoke Bash explicitly. CUDA may need
 1. any code change: `bash tools/gate.sh` (the workspace check, the guard lints on the engine and on
    athena, the engine's host tests and doctests, and the tools' controls; a guard that is not run
    does not hold). Its last lines read the text against the tree: the guides' relative links
-   (`tools/link_check.py links`), the atlas's owners (`link_check.py atlas`), the records' index and
+   (`tools/link_check.py links`), the atlas's owners (`link_check.py atlas`), the engine's guide against the binary's
+   words and the engine's modules (`tools/engine_guide_check.py`: a command word or a module enters with its row in
+   [THE_ENGINE](docs/THE_ENGINE.md) in the change that adds it), the records' index and
    the Lean package's files against the targets that build them (`tools/lean_census.py`: a module is
    imported by its library's root, or by an owner the root reaches, in the change that adds it) and
    the declared widths against their table (`tools/width_census.py`: every constant that sets a

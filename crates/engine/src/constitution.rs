@@ -47,6 +47,10 @@ pub struct Constitution {
     pub chart: Option<crate::field::chart::ChartRows>,
     /// [definition; the lead, December 1] **The fovea** ([`crate::field::fovea`]): its value map, laid last in the material.
     pub fovea: Option<crate::field::fovea::FoveaRows>,
+    /// [definition; the formal thread, December 3] **The walkers** ([`crate::field::walkers`]): the reader as one walk over the written
+    /// passage, its rates' rows laid last in the material after the fovea. Where they stand the walk hands the join its shares and its
+    /// mass in place of the fovea's hypotheses and switch, and her face votes among the walkers ([`Constitution::voted_terms`]).
+    pub walkers: Option<crate::field::walkers::WalkerRows>,
     /// [measurement; agent-inferred, November 6] Where set, every silent place runs its own per-blank rate past the last arrival
     /// too (the clock before §16.47's one-rate stretch), a declared comparison; not part of the state.
     pub per_blank_clock: bool,
@@ -418,6 +422,10 @@ impl Constitution {
         if let Some(f) = &self.fovea {
             out.push_str(&f.to_text());
         }
+        // [the formal thread, December 3] The walkers last ([`Constitution::walkers`]).
+        if let Some(w) = &self.walkers {
+            out.push_str(&w.to_text());
+        }
         out
     }
 
@@ -732,6 +740,15 @@ impl Constitution {
             }
             fovea.gain = gain;
             field.fovea = Some(fovea);
+        }
+        // [the formal thread, December 3] The walkers after the fovea ([`Constitution::walkers`]), only beside one.
+        if let Some(head) = lines.peek().copied().filter(|l| l.starts_with("walkers ")) {
+            lines.next();
+            let walkers = crate::field::walkers::WalkerRows::from_text(head, lines)?;
+            if field.fovea.as_ref().is_none_or(|f| f.width != walkers.width || f.alphabet != walkers.alphabet) {
+                return refuse("walkers beside no fovea, or at another width or alphabet than the fovea's");
+            }
+            field.walkers = Some(walkers);
         }
         Ok(field)
     }

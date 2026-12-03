@@ -11,7 +11,8 @@
 # so), so a change under `kernels/` is not read here, and no test that opens a card can run. A change that leaves every crate's
 # compiled tokens as they were (comments, guides, records, tools) is gated by it. For any other change it is a read before the PC's
 # gate 1, never in its place, because the PC's compiler and its `nvcc` are the ones the line's binaries are built with (CLAUDE.md,
-# Method, a line's lap, rule 4). Gates 2 to 4 are the PC's.
+# Method, a line's lap, rule 4). Gates 2 and 3 are the PC's. Gate 4, the Lean check (`bash tools/lean_check.sh`), runs wherever the
+# agent is: the kernel's acceptance stands at the toolchain and the Mathlib the package pins, which no machine changes (the same rule).
 #
 # Reason (November 18): the retirement of #995 was written in a cloud container and its gate 1 waited on the PC behind the line's laps,
 # while every part of gate 1 but that one link ran in the container that wrote it.

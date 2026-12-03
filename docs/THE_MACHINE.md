@@ -420,8 +420,9 @@ kernel/cokernel statement, a landmark), not in a problem-named silo.
   declares its own partition at its temporal cut: 22,449 development families before it, 617
   evaluation families at or after it, 1,702 deferred. The cut is the development stream's last
   6,148 cells, of which the final 1,190 are held out: the stream's own later occurrences, so no
-  held-out cell precedes a training cell. The evaluation partition is not read into it and stays
-  unspent for the outcomes' frozen task splits (step 8). Cells are the UTF-8 bytes of each family's
+  held-out cell precedes a training cell. The evaluation partition is not read into it. It was held
+  unspent for the outcomes' frozen task splits (step 8) until November 24, when its window was lifted:
+  no window is withheld now ([CLAUDE.md, Evidence](../CLAUDE.md#work-practice)). Cells are the UTF-8 bytes of each family's
   first view's visible parts in the dataset's declared order; roles and provenance are not
   encoded. The population is `n* = 6,148`, the smallest the declared field admits, which keeps the
   exposure near the projected six hours (3,074 receiving epochs); the held-out length is one mean
@@ -450,7 +451,8 @@ kernel/cokernel statement, a landmark), not in a problem-named silo.
   cut holds the development stream's last `2^20` cells, which include the standing cut; its final
   `2^17` cells, one eighth, are held out. `2^20` is the largest power of two whose tree fits the
   workstation's memory budget at the measured bytes a node; the worker derives it and refuses a
-  larger cut. The evaluation partition stays unspent. The count-only receivers' laws are chosen on
+  larger cut. The evaluation partition is not in this cut either (it was held unspent until its
+  window was lifted on November 24). The count-only receivers' laws are chosen on
   its development cells, then one held-out pass is read. The HNN's full exposure stays on the
   standing cut until its cost per receiving epoch falls. The file is
   `.local/cuts/wide-real-cut.{bin,json}`, with the standing cut as its tail, byte for byte.

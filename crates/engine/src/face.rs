@@ -92,6 +92,7 @@ impl Constitution {
         self.fovea_join(&mut z, fovea)?;
         let hers = self.tempered(&z, 1);
         let joined = match heard {
+            Heard::Shares(shares, _, rho) if self.heard.is_some() && self.votes() => Self::voted_terms(&hers, shares, rho).map(|m| m.face),
             Heard::Shares(shares, _, rho) if self.heard.is_some() && self.switches() => self.switched_terms(&hers, shares, rho).map(|m| m.face),
             Heard::Shares(shares, _, _) if self.heard.is_some() && self.meets() => self.meet_terms(&hers, shares).map(|m| m.face),
             Heard::Shares(shares, evidence, _) if self.heard.is_some() => self.heard_joined(&hers, &self.heard_mix_with(&r, shares, evidence)?)?,
@@ -138,7 +139,13 @@ impl Constitution {
 
     /// Whether her face and the fovea's join as switched evidence ([`crate::field::fovea::FoveaRows::switch`]).
     pub(crate) fn switches(&self) -> bool {
-        self.fovea.as_ref().is_some_and(|f| !f.switch.is_empty()) && self.heard.as_ref().is_some_and(|h| h.join == crate::field::heard::HeardJoin::Fovea)
+        self.walkers.is_none() && self.fovea.as_ref().is_some_and(|f| !f.switch.is_empty()) && self.heard.as_ref().is_some_and(|h| h.join == crate::field::heard::HeardJoin::Fovea)
+    }
+
+    /// [the formal thread, December 3] Whether her face votes among the walkers ([`Constitution::walkers`], [`Constitution::voted_terms`]):
+    /// the walk's shares and mass join her face in place of the fovea's switch, budget or meet.
+    pub(crate) fn votes(&self) -> bool {
+        self.walkers.is_some() && self.heard.as_ref().is_some_and(|h| h.join == crate::field::heard::HeardJoin::Fovea)
     }
 
     /// [definition; the lead, December 2] **The switched series** at one place ([`crate::field::fovea::FoveaRows::switch`]): her face `p`
@@ -204,9 +211,49 @@ impl Constitution {
         div_nearest((face.masses[1] as i128) << FACE_BITS, face.total as i128) as i64
     }
 
+    /// [definition; the formal thread, December 3, the record of that day §8; Lean `HolonicsResearch.HNN.WalkerJoin`] **The voted join**
+    /// at one place ([`crate::field::walkers`]): her face `p` votes among what the walkers offer before they are mixed in, `q(u) = p(u)
+    /// ((1 − ρ) + ρ f(u)/⟨p, f⟩)`, `f` the walkers' own face (their shares on `2^(−16)` with what they leave unnamed spread over the
+    /// alphabet, numerators `s_u A + N` over `2^16 A`, as [`Constitution::switched_terms`] reads the fovea's) and `ρ` their mass on
+    /// `2^(−16)`. It is formed as the plain mixture of her face with the meet `m = p f/⟨p, f⟩` (`voted_eq_mixture_meet`): her shares
+    /// and the meet's each one floor quotient on `2^(−62)` (the meet's operands rebased to a divisor of 66 bits), a joined mass
+    /// `rel((2^16 − ρ) p(u) + ρ m(u), 16)` (a grain where it is none), the face's total their sum. So a reader that says nothing
+    /// leaves her face within a grain a symbol (`voted_silent`), a lone walker joins as in the plain mixture bit for bit
+    /// (`voted_lone`), and no mass stands under `rel((2^16 − ρ) p(u), 16)` (`voted_floor`): an astray reader costs its mass and no
+    /// more. `None` where the shares hold no symbol or her face gives what they offer nothing (her face stands).
+    pub(crate) fn voted_terms(hers: &TowerFace, shares: &[(usize, u128)], rho: i64) -> Option<Vote> {
+        let a = hers.masses.len();
+        let one = 1u128 << FACE_BITS;
+        let mut s = vec![0u128; a];
+        let mut held = 0u128;
+        for &(u, v) in shares.iter().filter(|&&(u, _)| u < a) {
+            let v16 = v >> (SHARE_BITS - FACE_BITS);
+            s[u] += v16;
+            held += v16;
+        }
+        if held == 0 || hers.total == 0 {
+            return None;
+        }
+        let rest = one.saturating_sub(held);
+        let fnum: Vec<u128> = s.iter().map(|&v| v * a as u128 + rest).collect();
+        let terms: Vec<u128> = hers.masses.iter().zip(&fnum).map(|(&m, &f)| m * f).collect();
+        let pairing: u128 = terms.iter().sum();
+        if pairing == 0 {
+            return None;
+        }
+        // one quotient a symbol on 2^(−62): the pairing rebased to 66 bits, so a term over it stands within its 128-bit carrier
+        let rebase = (u128::BITS - pairing.leading_zeros()).saturating_sub(u128::BITS - UNIT_BITS);
+        let meet: Vec<u128> = terms.iter().map(|&n| ((n >> rebase) << UNIT_BITS) / (pairing >> rebase)).collect();
+        let own: Vec<u128> = hers.masses.iter().map(|&m| (m << UNIT_BITS) / hers.total).collect();
+        let r = rho.clamp(0, one as i64) as u128;
+        let masses: Vec<u128> = own.iter().zip(&meet).map(|(&p, &m)| (release(((one - r) * p + r * m) as i128, FACE_BITS) as u128).max(1)).collect();
+        let total = masses.iter().sum();
+        Some(Vote { face: TowerFace { masses, total }, hers: own, meet, fnum, rho: r as i128 })
+    }
+
     /// Whether her face and the fovea's meet by their precisions in place of the budget ([`crate::field::fovea::FoveaRows::meet`]).
     pub(crate) fn meets(&self) -> bool {
-        self.fovea.as_ref().is_some_and(|f| f.meet) && self.heard.as_ref().is_some_and(|h| h.join == crate::field::heard::HeardJoin::Fovea)
+        self.walkers.is_none() && self.fovea.as_ref().is_some_and(|f| f.meet) && self.heard.as_ref().is_some_and(|h| h.join == crate::field::heard::HeardJoin::Fovea)
     }
 
     /// [definition; the lead, December 2, the formal thread's closure law of December 1 20:57 UTC] **The two receivers' meet**: her face
@@ -294,6 +341,7 @@ impl Constitution {
         self.fovea_join(&mut z, fovea)?;
         let hers = self.tempered(&z, 1);
         match heard {
+            Heard::Shares(shares, _, rho) if self.heard.is_some() && self.votes() => Ok(Self::voted_terms(&hers, shares, rho).map_or(hers, |m| m.face)),
             Heard::Shares(shares, _, rho) if self.heard.is_some() && self.switches() => Ok(self.switched_terms(&hers, shares, rho).map_or(hers, |m| m.face)),
             Heard::Shares(shares, _, _) if self.heard.is_some() && self.meets() => Ok(self.meet_terms(&hers, shares).map_or(hers, |m| m.face)),
             Heard::Shares(shares, evidence, _) if self.heard.is_some() => Ok(self.heard_joined(&hers, &self.heard_mix_with(&read.read, shares, evidence)?)?.unwrap_or(hers)),
@@ -514,6 +562,57 @@ pub(crate) struct Meet {
     pub(crate) beta: i128,
     /// The fovea's own face's numerators, `s_u A + N` over `2^16 A`.
     pub(crate) fnum: Vec<u128>,
+}
+
+/// [the formal thread, December 3] The voted join at one place ([`Constitution::voted_terms`]).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Vote {
+    pub(crate) face: TowerFace,
+    /// Her face's shares, `p(u)` on `2^(−62)`.
+    pub(crate) hers: Vec<u128>,
+    /// The meet's shares, `p(u) f(u)/⟨p, f⟩` on `2^(−62)`.
+    pub(crate) meet: Vec<u128>,
+    /// The walkers' own face's numerators, `s_u A + N` over `2^16 A`.
+    pub(crate) fnum: Vec<u128>,
+    /// The walkers' mass as the join took it, on `2^(−16)`.
+    pub(crate) rho: i128,
+}
+
+/// [the formal thread, December 3] The voted join's covectors at one written symbol ([`Vote::returned`]).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(crate) struct VoteBack {
+    /// Her logits' covector on `2^(−24)`, bits a bit.
+    pub(crate) dz: Vec<i64>,
+    /// The covector at the walkers' log-odds, `ρ − β` on `2^(−24)`, bits a bit.
+    pub(crate) switch: i64,
+    /// The covector at each symbol's share of the walkers' face, `(symbol, T)` on `2^(−24)`, nats of code a unit of share.
+    pub(crate) by_share: Vec<(usize, i64)>,
+}
+
+impl Vote {
+    /// [definition; the formal thread, December 3] **The voted join's return** at the written symbol `x`. With `β = ρ m(x)/q(x)` the
+    /// walkers' share of the joined mass on the symbol (the posterior of `posterior_odds`, one nearest quotient on `2^(−24)`): her
+    /// logits take `(1 − β) p(u) + β m(u) − [u = x]` (her face and the meet, each at its share of the symbol's mass, against the
+    /// symbol); the walkers' log-odds take `ρ − β`, the prior less the posterior; and a symbol's share of the walkers' face takes
+    /// `β (m(c) − [c = x])/f(c)`. Nothing where the symbol stands outside the face.
+    pub(crate) fn returned(&self, x: usize) -> VoteBack {
+        let a = self.hers.len();
+        if x >= a {
+            return VoteBack { dz: vec![0; a], ..VoteBack::default() };
+        }
+        let one = 1i128 << FACE_BITS;
+        let unit = 1i128 << COVECTOR_BITS;
+        let (p, m) = (|u: usize| self.hers[u] as i128, |u: usize| self.meet[u] as i128);
+        let theirs = self.rho * m(x);
+        let beta = div_nearest(theirs << COVECTOR_BITS, ((one - self.rho) * p(x) + theirs).max(1)).min(unit);
+        let dz = (0..a).map(|u| (release((unit - beta) * p(u) + beta * m(u), UNIT_BITS) - if u == x { unit } else { 0 }) as i64).collect();
+        let switch = ((self.rho << (COVECTOR_BITS - FACE_BITS)) - beta) as i64;
+        let by_share = (0..a)
+            .filter(|&c| self.fnum[c] != 0)
+            .map(|c| (c, div_nearest(beta * (m(c) - if c == x { 1i128 << UNIT_BITS } else { 0 }) * (one * a as i128), (self.fnum[c] as i128) << UNIT_BITS) as i64))
+            .collect();
+        VoteBack { dz, switch, by_share }
+    }
 }
 
 

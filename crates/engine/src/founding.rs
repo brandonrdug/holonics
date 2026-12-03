@@ -24,7 +24,7 @@ impl Constitution {
         let rings: Vec<(usize, Vec<(i64, i64)>)> = ring_periods(declaration.turned_slots(), declaration.reach).into_iter().map(|n| (n, (0..n.min(declaration.reach)).map(|r| ring_phasor(r, n, pi)).collect())).collect();
         let exponential = Exponential::new(FACE_BITS);
         let decays = rings.iter().map(|&(n, _)| (0..declaration.reach).map(|d| skin_decay(d, n, pi, &exponential)).collect()).collect();
-        let mut out = Self { declaration, theta, layout, rings, decays, exponential, fine: Exponential::new(MATERIAL_BITS), pi, scale: None, per_blank_clock: false, bare_stretch: false, mirror_strength: None, lock_carry: None, ruler_leak: None, ruler_leak_hold: false, ruler_scan_carry: false, ruler_friction: None, ruler_skin_k: None, ruler_skin_places: false, ruler_cut: None, fade_skin_k: None, twin_skin_k: Vec::new(), twin_decays: Vec::new(), ruler_state_grain: None, ruler_lane_grain: None, ruler_far: 0, ruler_level: 0, ruler_edges: None, mark: None, word: None, heard: None, chart: None, fovea: None };
+        let mut out = Self { declaration, theta, layout, rings, decays, exponential, fine: Exponential::new(MATERIAL_BITS), pi, scale: None, per_blank_clock: false, bare_stretch: false, mirror_strength: None, lock_carry: None, ruler_leak: None, ruler_leak_hold: false, ruler_scan_carry: false, ruler_friction: None, ruler_skin_k: None, ruler_skin_places: false, ruler_cut: None, fade_skin_k: None, twin_skin_k: Vec::new(), twin_decays: Vec::new(), ruler_state_grain: None, ruler_lane_grain: None, ruler_far: 0, ruler_level: 0, ruler_edges: None, mark: None, word: None, heard: None, chart: None, fovea: None, walkers: None };
         // [the lead, November 24] A field whose rings hold their fades forms their skins from its material ([`Declaration::fade`]).
         out.refresh_fade().expect("a fade past its chart");
         out
@@ -1793,6 +1793,29 @@ impl Learner {
         self.with_field_mapped(field, from)
     }
 
+    /// [definition; the formal thread, December 3] **The learner whose reader is one walk** ([`crate::field::walkers`]): the walkers' rows
+    /// laid last in the material, after the fovea, each opening its moments at zero. Where they stand the walk hands the join its shares
+    /// and its mass in place of the fovea's hypotheses and switch, and her face votes among the walkers; the fovea's map over the read
+    /// symbol's word stays, read through the walk's shares, and the fovea's kinds' and switch's rows stand unread. Refused without a
+    /// fovea joined under its own budget (`HeardJoin::Fovea`), where walkers stand already, or for rows at another alphabet or width.
+    pub fn with_walkers(&self, rows: crate::field::walkers::WalkerRows) -> Result<Self> {
+        let Some(f) = self.field.fovea.as_ref() else { return refuse("walkers on a field with no fovea") };
+        if self.field.walkers.is_some() {
+            return refuse("walkers on a field that holds them");
+        }
+        if self.field.heard.as_ref().is_none_or(|h| h.join != crate::field::heard::HeardJoin::Fovea) {
+            return refuse("walkers beside a join other than the fovea's own budget");
+        }
+        if rows.alphabet != f.alphabet || rows.width != f.width {
+            return refuse("walkers at another alphabet or width than the fovea's");
+        }
+        let total = self.field.material_len();
+        let mut field = self.field.clone();
+        field.walkers = Some(rows);
+        let from: Vec<Option<usize>> = (0..field.material_len()).map(|k| (k < total).then_some(k)).collect();
+        self.with_field_mapped(field, from)
+    }
+
     /// [definition; the lead, December 1] **The learner whose fovea previews** ([`crate::field::fovea::FoveaRows::with_preview`]): the
     /// parafovea's map laid after the fovea's at zero, so every face is the state's, bit for bit. Refused where it holds no fovea.
     pub fn with_fovea_preview(&self) -> Result<Self> {
@@ -1980,6 +2003,11 @@ impl Learner {
 
     /// The learner over `field`, each entry's moments read from the old entry `from_map` names (zero where none).
     fn with_field_mapped(&self, field: Constitution, from_map: Vec<Option<usize>>) -> Result<Self> {
+        // [the formal thread, December 3] The walkers stand last in the material, and every growth before them maps its entries by their
+        // place: a field that grows while they stand would read the walkers' moments into its new entries. They are founded last.
+        if self.field.walkers.is_some() && field.material_len() != self.field.material_len() {
+            return refuse("a growth of a field whose walkers stand: found the walkers last");
+        }
         let mapped = |v: &[i32]| -> Vec<i32> { from_map.iter().map(|o| o.map_or(0, |i| v[i])).collect() };
         let first = from_map.iter().map(|o| o.map_or(0, |i| self.first[i])).collect();
         let second = from_map.iter().map(|o| o.map_or(0, |i| self.second[i])).collect();
