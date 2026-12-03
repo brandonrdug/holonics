@@ -375,7 +375,7 @@ impl<'c> Resident<'c> {
     /// (`field_fovea_kinds_dr` into `drp`), and the sums fetched into the weighing's and the prior's covectors, summed over a run's batches.
     #[allow(clippy::too_many_arguments)]
     #[allow(clippy::too_many_arguments)]
-    fn fovea_kinds_finish(&self, words: &mut Words, dbk: &Pooled<'c, i128>, fread: &CardBuffer<'c, i32>, qbp: u64, wup: u64, kk: u32, sw: u32, drp: u64, sites: usize, dw: usize, field_centres: usize, edge: Option<usize>) -> Result<()> {
+    fn fovea_kinds_finish(&self, words: &mut Words, dbk: &Pooled<'c, i128>, fread: &CardBuffer<'c, i32>, qbp: u64, wup: u64, kk: u32, sw: u32, drp: u64, sites: usize, dw: usize, field_centres: usize, edge: Option<usize>, units: Option<usize>) -> Result<()> {
         let (k, swu) = (kk as usize, sw as usize);
         let sums = self.timed(Kind::Alloc, || self.take::<i128>(k * (swu + 1))).map_err(device)?;
         let (mut dbp2, mut rp2, mut kq2, mut sp2, mut sw2, mut qb2) = (dbk.device_ptr(), fread.device_ptr(), kk, sums.device_ptr(), sw, qbp);
@@ -389,6 +389,10 @@ impl<'c> Resident<'c> {
         // [the lead, December 2, the formal thread's G53] the run from the head edge's bias, the weighing's third
         if let Some(e) = edge.filter(|&e| e < k) {
             weigh.push(got[e * (swu + 1) + swu]);
+        }
+        // [the formal thread's E1] and each unit kind's bias after it
+        if let Some(ub) = units {
+            weigh.extend((ub..k).map(|kq| got[kq * (swu + 1) + swu]));
         }
         // (the close, the last kind where the acts' edges stand, has no prior: its bias column is dropped)
         let centres = field_centres.min(k.saturating_sub(2));
@@ -459,7 +463,16 @@ impl<'c> Resident<'c> {
                 let dbk = self.timed(Kind::Alloc, || self.take::<i128>((sites * k).max(1))).map_err(device)?;
                 let dsw = self.timed(Kind::Alloc, || self.take::<i128>(sites.max(1))).map_err(device)?;
                 let (mut dzq, mut bp, mut wt, mut wm, mut tot, mut pw, mut pc, mut ps, mut h, mut kq, mut rp, mut dbp, mut dsp) = (dz.device_ptr(), bins, wtp, wmp, totp, pwp, pcp, psp, hp, kk, switch_rho, dbk.device_ptr(), dsw.device_ptr());
-                self.launch("field_switch_kinds_back", Self::cells(sites as u64), THREADS, &mut [arg(words), arg(&mut dzq), arg(&mut bp), arg(&mut wt), arg(&mut wm), arg(&mut tot), arg(&mut pw), arg(&mut pc), arg(&mut ps), arg(&mut h), arg(&mut kq), arg(&mut rp), arg(&mut dbp), arg(&mut dsp)])?;
+                // [the formal thread's E1] the runs begun at an edge's weights by class, where the units stand
+                let run_ptr = self.fovea_run.borrow().as_ref().map_or(0u64, |b| b.device_ptr());
+                let (mut wrp, mut runs) = (if run_ptr == 0 { wtp } else { run_ptr }, u32::from(run_ptr != 0));
+                // [the formal thread's V1] and the keys', where they stand
+                let key_ptr = self.fovea_key.borrow().as_ref().map_or(0u64, |b| b.device_ptr());
+                let (mut wkp, mut keys) = (if key_ptr == 0 { wtp } else { key_ptr }, u32::from(key_ptr != 0));
+                // [the formal thread's F1] and the slips', where they stand
+                let slip_ptr = self.fovea_slip.borrow().as_ref().map_or(0u64, |b| b.device_ptr());
+                let (mut wsp, mut slips) = (if slip_ptr == 0 { wtp } else { slip_ptr }, u32::from(slip_ptr != 0));
+                self.launch("field_switch_kinds_back", Self::cells(sites as u64), THREADS, &mut [arg(words), arg(&mut dzq), arg(&mut bp), arg(&mut wt), arg(&mut wm), arg(&mut tot), arg(&mut pw), arg(&mut pc), arg(&mut ps), arg(&mut h), arg(&mut kq), arg(&mut rp), arg(&mut dbp), arg(&mut dsp), arg(&mut wrp), arg(&mut runs), arg(&mut wkp), arg(&mut keys), arg(&mut wsp), arg(&mut slips)])?;
                 if kk == 0 && hp > 0 {
                     return Err(TowerError::Refused("the switched series with a prior and no weighing is not built on the card"));
                 }
@@ -471,7 +484,7 @@ impl<'c> Resident<'c> {
                     let wm_c = self.timed(Kind::Copy, || self.take_up(&wm)).map_err(device)?;
                     let Some((_, _, fnp, _, _, _, (_, _, _, _, _, _, _, nonep), _)) = fovea else { return Err(TowerError::Refused("the fovea's own comparison with no fovea")) };
                     let (mut fnq, mut wt2, mut wm2, mut tot2, mut pw2, mut pc2, mut h2, mut k2, mut nn2, mut ow2, mut wmc, mut dbp2) = (fnp, wtp, wmp, totp, pwp, pcp, hp, kk, nonep, ownw, wm_c.device_ptr(), dbk.device_ptr());
-                    self.launch("field_switch_own", Self::cells(sites as u64), THREADS, &mut [arg(words), arg(&mut fnq), arg(&mut wt2), arg(&mut wm2), arg(&mut tot2), arg(&mut pw2), arg(&mut pc2), arg(&mut h2), arg(&mut k2), arg(&mut nn2), arg(&mut ow2), arg(&mut wmc), arg(&mut dbp2)])?;
+                    self.launch("field_switch_own", Self::cells(sites as u64), THREADS, &mut [arg(words), arg(&mut fnq), arg(&mut wt2), arg(&mut wm2), arg(&mut tot2), arg(&mut pw2), arg(&mut pc2), arg(&mut h2), arg(&mut k2), arg(&mut nn2), arg(&mut ow2), arg(&mut wmc), arg(&mut dbp2), arg(&mut wrp), arg(&mut runs), arg(&mut wkp), arg(&mut keys), arg(&mut wsp), arg(&mut slips)])?;
                 }
                 Some((dbk, dsw))
             }
@@ -625,20 +638,31 @@ impl<'c> Resident<'c> {
         // [the lead, December 2] Under the switched series, the kinds' sums and her read's return, and the switch's sums
         if let (Some((dbk, dsw)), Some((_, _, _, _, _, _, (_, _, _, _, _, wup, kk, _), (qbp, sw, _, _)))) = (switch_back.as_ref(), fovea) {
             if kk > 0 {
-                self.fovea_kinds_finish(words, dbk, fread, kinds_q(qbp), wup, kk, sw, dr.device_ptr(), sites, dw, field.fovea.as_ref().map_or(0, |f| f.prior.len()), field.fovea.as_ref().filter(|f| f.head_edge).map(|f| 3 + f.prior.len()))?;
+                self.fovea_kinds_finish(words, dbk, fread, kinds_q(qbp), wup, kk, sw, dr.device_ptr(), sites, dw, field.fovea.as_ref().map_or(0, |f| f.prior.len()), field.fovea.as_ref().filter(|f| f.head_edge).map(|f| 3 + f.prior.len()), field.fovea.as_ref().filter(|f| f.units).map(|f| f.unit_base()))?;
             }
-            let sums = self.timed(Kind::Alloc, || self.take::<i128>(dw + 1)).map_err(device)?;
+            // [the formal thread's S1] where the switch is read at each place, her read's slopes' sums after the bias's, over the sites inside an act
+            let placed = field.fovea.as_ref().is_some_and(|f| f.placed);
+            let n_sums = if placed { 2 * dw + 1 } else { dw + 1 };
+            let sums = self.timed(Kind::Alloc, || self.take::<i128>(n_sums)).map_err(device)?;
+            let inside_u: Vec<u32> = if placed { self.switch_layout.borrow().as_ref().map_or_else(Vec::new, |(inside, _)| inside.iter().map(|&b| u32::from(b)).collect()) } else { Vec::new() };
+            if placed && inside_u.len() != sites {
+                return Err(TowerError::Refused("a switch read at each place with no record of the sites inside an act"));
+            }
+            let inside_up = self.timed(Kind::Copy, || self.take_up(if inside_u.is_empty() { &[0u32][..] } else { &inside_u[..] })).map_err(device)?;
             // [the lead, December 2, the formal thread's G55] the switch's slopes read the head's strand face where it is so declared
             let switch_q = if field.fovea.as_ref().is_some_and(|f| f.switch_head && f.asked && f.head) { kinds_q(qbp) } else { qbp };
             let (mut dsp, mut qp, mut one, mut sp) = (dsw.device_ptr(), switch_q, 1u32, sums.device_ptr());
-            self.launch("field_switch_sum", 1, THREADS, &mut [arg(words), arg(&mut dsp), arg(&mut qp), arg(&mut one), arg(&mut sp)])?;
-            let mut got = self.timed(Kind::Copy, || self.card.fetch_range(&sums, 0, dw + 1)).map_err(device)?;
+            let (mut frp, mut inp, mut plc) = (fread.device_ptr(), inside_up.device_ptr(), u32::from(placed));
+            self.launch("field_switch_sum", 1, THREADS, &mut [arg(words), arg(&mut dsp), arg(&mut qp), arg(&mut one), arg(&mut sp), arg(&mut frp), arg(&mut inp), arg(&mut plc)])?;
+            let fetched = self.timed(Kind::Copy, || self.card.fetch_range(&sums, 0, n_sums)).map_err(device)?;
+            let mut got = fetched[..dw + 1].to_vec();
+            let read_sums = fetched[dw + 1..].to_vec();
             // [the lead, December 2, the formal thread's G22] Where the bias is split or the key carries its gain, each site's switch
             // covector read back: the act's bias takes the sites inside every act and the other bias the rest (the same integers as the
             // kernel's one sum, parted), and each act's row its own sites' sum with its question (`field_switch_row_questions`).
             if let Some((inside, ranges)) = self.switch_layout.borrow().as_ref() {
                 let all = self.timed(Kind::Copy, || self.card.fetch_range(dsw, 0, sites)).map_err(device)?;
-                if field.fovea.as_ref().is_some_and(|f| f.switch.len() == f.width + 2) {
+                if field.fovea.as_ref().is_some_and(|f| f.switch_biases() == 2) {
                     let (mut inner, mut outer) = (0i128, 0i128);
                     for (v, &inn) in all.iter().zip(inside) {
                         if inn { inner += v } else { outer += v }
@@ -668,6 +692,11 @@ impl<'c> Resident<'c> {
                     }
                 }
             }
+            // [the formal thread's S1] then her read's slopes' and the gain's (none)
+            if placed {
+                got.extend(read_sums);
+                got.push(0);
+            }
             let mut held = self.switch_cov.borrow_mut();
             match held.as_mut() {
                 Some(sum) => {
@@ -686,7 +715,7 @@ impl<'c> Resident<'c> {
                 let dbk = self.timed(Kind::Alloc, || self.take::<i128>((sites * k).max(1))).map_err(device)?;
                 let (mut cmp, mut bp, mut wt, mut wm, mut tot, mut pw, mut pc, mut ps, mut h, mut kq, mut ab, mut dbp) = (cm.device_ptr(), bins, wtp, wmp, totp, pwp, pcp, psp, hp, kk, abp, dbk.device_ptr());
                 self.launch("field_meet_kinds_back", Self::cells(sites as u64), THREADS, &mut [arg(words), arg(&mut cmp), arg(&mut bp), arg(&mut wt), arg(&mut wm), arg(&mut tot), arg(&mut pw), arg(&mut pc), arg(&mut ps), arg(&mut h), arg(&mut kq), arg(&mut ab), arg(&mut dbp)])?;
-                self.fovea_kinds_finish(words, &dbk, fread, kinds_q(qbp), wup, kk, sw, dr.device_ptr(), sites, dw, field.fovea.as_ref().map_or(0, |f| f.prior.len()), field.fovea.as_ref().filter(|f| f.head_edge).map(|f| 3 + f.prior.len()))?;
+                self.fovea_kinds_finish(words, &dbk, fread, kinds_q(qbp), wup, kk, sw, dr.device_ptr(), sites, dw, field.fovea.as_ref().map_or(0, |f| f.prior.len()), field.fovea.as_ref().filter(|f| f.head_edge).map(|f| 3 + f.prior.len()), field.fovea.as_ref().filter(|f| f.units).map(|f| f.unit_base()))?;
             } else if hp > 0 {
                 return Err(TowerError::Refused("the meet with a prior and no weighing is not built on the card"));
             }
@@ -717,7 +746,7 @@ impl<'c> Resident<'c> {
                         let ownw = field.fovea.as_ref().map_or(0u32, |f| if f.own { 1 } else if f.own_centres { 2 } else { 0 });
                         let (mut nonep, mut ownq, mut wmc) = (nonep_f, ownw, wm_c.device_ptr());
                         self.launch("field_fovea_kinds_back", Self::cells(sites as u64), THREADS, &mut [arg(words), arg(&mut fc), arg(&mut fv), arg(&mut fnn), arg(&mut wt), arg(&mut wm), arg(&mut tot), arg(&mut pw), arg(&mut pc), arg(&mut ps), arg(&mut h), arg(&mut kq), arg(&mut tk), arg(&mut dgp2), arg(&mut gp2), arg(&mut dp), arg(&mut dbp), arg(&mut nonep), arg(&mut ownq), arg(&mut wmc)])?;
-                        self.fovea_kinds_finish(words, &dbk, fread, kinds_q(qbp), wup, kk, sw, dr.device_ptr(), sites, dw, field.fovea.as_ref().map_or(0, |f| f.prior.len()), field.fovea.as_ref().filter(|f| f.head_edge).map(|f| 3 + f.prior.len()))?;
+                        self.fovea_kinds_finish(words, &dbk, fread, kinds_q(qbp), wup, kk, sw, dr.device_ptr(), sites, dw, field.fovea.as_ref().map_or(0, |f| f.prior.len()), field.fovea.as_ref().filter(|f| f.head_edge).map(|f| 3 + f.prior.len()), field.fovea.as_ref().filter(|f| f.units).map(|f| f.unit_base()))?;
                     } else if hp > 0 {
                         let pb = self.timed(Kind::Alloc, || self.take::<i128>(hp as usize)).map_err(device)?;
                         let (mut fc, mut fv, mut fnn, mut pc, mut ps, mut h, mut dp, mut pbp) = (fcp, fvp, fnp, pcp, psp, hp, dpi.device_ptr(), pb.device_ptr());

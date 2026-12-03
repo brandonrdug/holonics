@@ -1104,7 +1104,12 @@ impl Constitution {
             // [the lead, December 2] the switch's slopes over the question on the material's grain, its bias on the faces'
             if !f.switch.is_empty() {
                 let s0 = at + f.k.len() + f.prior.len() + f.weigh.len();
-                out.extend([(s0, f.width, MATERIAL_BITS), (s0 + f.width, f.switch.len() - f.width, FACE_BITS)]);
+                out.extend([(s0, f.width, MATERIAL_BITS), (s0 + f.width, f.switch_biases(), FACE_BITS)]);
+                // [the formal thread's S1] and, read at each place, the slopes over her read on the material's grain and the gain on the faces'
+                if f.placed {
+                    let a0 = s0 + f.width + f.switch_biases();
+                    out.extend([(a0, f.width, MATERIAL_BITS), (a0 + f.width, 1, FACE_BITS)]);
+                }
             }
         }
         out
