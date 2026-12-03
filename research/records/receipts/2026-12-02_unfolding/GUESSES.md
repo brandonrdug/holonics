@@ -1597,7 +1597,7 @@ geometry record's §8).
 - (a) held and (b) missed: the departures move to the first state's strand, where Begin(1) stands already and the weight is
   the term.
 
-### F2b's founding (written 2026-12-03T12:46Z from `date -u`, before the arm trains)
+### F2b's founding (written 2026-12-03T12:40Z from `date -u`, before the arm trains)
 
 The lead built `figured` (build e5wj) and wrote the founding rows from the line's base, G1A's sixth step, with the 48
 addresses at zero: the worked training rows (288 rows, 6,350 places), the code panel (256 rows, 845 places) and the worked
