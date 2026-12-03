@@ -1269,6 +1269,92 @@ the code, which no fit row of this arm holds. The census as a null is the compar
 of the act, and the rows the walk is fitted on decide where it opens. `census` stays a word of the ruler; nothing of it enters
 the engine.
 
+### N1z: the particles' chemical potential (fixed 2026-12-03T06:29Z from `date -u`, before the ruler's word `potential` has read a row)
+
+Brandon's correction of 06:26Z: what the record calls walkers are particles of information swinging through junctions by
+free-energy transport. Read that way, the mass on none is the vapour and the reading walkers the condensed phase, and N1y's
+miss is a reservoir whose exchange takes no account of what the phase has done: the entering share is a rate fitted once
+(0.93 under N1x's control), so at every place nine tenths of the vapour condenses, on a sum whose particles have read wrong at
+every place as on a copy whose particles have read right. The law: the condensed phase carries a chemical potential over the
+act, the nats the joined face has gained over her face alone at the act's places so far (a state carried from place to
+place, never trained through); a particle condenses with it and leaves for the vapour against it (a reader's leave and a
+holder's leave are each shifted by it, the entering share by its opposite). It is the as-built switch's running sum (G18)
+read as the phase's free energy.
+
+The arm: N1s's final rates, 10 passes with N1s's rows and words and `potential`; the control N1x's.
+
+- (a) The lined sums 1.0 bits a row or under (the control 1.35, her face alone 0.74) and the differences 1.2 or under (2.03,
+  0.49); the walkers' mass at a sum's second and third answer places under the control's (0.25 and 0.20).
+- (b) The lowercase copies and reversals, the capitals', digits' and brackets' moves within 0.2 bits a row of the control,
+  the held chains within 0.1 nats a step.
+- (c) The code panel's sorts and sums within 0.1 bits a row of her face alone.
+
+What a miss would name. (a) with the second place's mass down and the first place's cost standing: the potential starts at
+zero at the act's first place, where the phase has read nothing yet; the act's first place needs the potential's opening from
+the act itself. (b) with the copies dearer: a copy's first item costs before it pays, so the potential falls before the
+particles have reached their operand, and the potential is then read from the places the particles could have read.
+
+**N1z scored (2026-12-03T06:38Z from `date -u`), 10 passes from N1s's rates** (0.134 bits a place on the fit rows at the end;
+the control N1x's). Two clauses hold.
+
+- (a) Holds: the lined sums 0.92 bits a row against the control's 1.35 (her face alone 0.74), the differences 0.90 against
+  2.03 (0.49), with 49 of 64 differences whole by the top against 41; the particles' mass at a sum's second and third answer
+  places 0.11 and 0.12 against 0.25 and 0.20.
+- (b) Missed: the held chains 2.00 nats a step against 1.30, the lowercase copies 3.83 bits a row against 3.54; the brackets'
+  copies (0.46 against 0.93) and reversals (0.30 against 0.64) cheaper beyond the band; the lowercase reversals 0.75 against
+  0.84 (27 of 32 whole against 23), the capitals' and digits' moves within 0.07.
+- (c) Holds: the code panel's sorts 1.96 bits a row and sums 0.34, her face's to the third figure; on every kind of the code
+  panel the particles stay in the vapour and the joined face is hers.
+
+Beside the clauses: the lined products of two to five figures 1.5 to 3.0 bits a row under the control (still 0.9 to 2.5 over
+her face alone); the entering share 0.915.
+
+What the miss names. Not the case the guess named: a lowercase copy's first item costs 0.10 bits against 0.03, and its extra
+cost stands at a row's last place (2.76 bits against 2.44, the mass there 0.10 against 0.18). The fit's opening rate fell
+(the entering bias 2.37 against 2.60), against a potential that is a sum over the act and so grows with the act's length: an
+extensive quantity in the place of a chemical potential, which is intensive. The fit offsets the growth with a lower opening,
+which the copy pays at its close and the chains (148 places an act) over their length. The potential is read next as the
+gain a place over the act's places so far.
+
+### N1za: the chemical potential read as the gain a place (fixed 2026-12-03T06:38Z from `date -u`, before the ruler's word `intensive` has read a row)
+
+N1z's law with its potential intensive: the nats the joined face has gained over her face alone at the act's places so far,
+over their count. It does not grow with the act, so the fit has no growth to offset with a lower opening. The arm: N1s's final
+rates, 10 passes with N1z's rows and words and `intensive`; the control N1x's, with N1z beside.
+
+- (a) As N1z's: the lined sums 1.0 bits a row or under, the differences 1.2 or under.
+- (b) The held chains within 0.1 nats a step of the control's 1.30, the lowercase copies within 0.2 bits a row of its 3.54.
+- (c) The code panel's sorts and sums within 0.1 bits a row of her face alone.
+
+What a miss would name. (b) with the chains still dearer and the entering bias back near the control's: the potential's
+weight on the leaving pins a particle that should leave at a step's close, where a chain's particles leave and enter the next
+step's operand; the potential then acts on the condensation alone. (a) missed with (b) holding: a sum's first answer places
+read the gain of one or two places, too few to tell a sum from a copy, and the potential's opening is read from the act's
+prompt.
+
+**N1za scored (2026-12-03T06:45Z from `date -u`), 10 passes from N1s's rates** (0.108 bits a place on the fit rows at the end,
+against N1z's 0.134; the control N1x's). One clause holds, one holds in part, and the copies left the band the cheap way.
+
+- (a) Missed: the lined sums 1.19 bits a row against the control's 1.35 (N1z 0.92, her face alone 0.74), the differences 1.78
+  against 2.03 (N1z 0.90, her face 0.49); the particles' mass at a sum's second and third places 0.23 and 0.19 against 0.25
+  and 0.20.
+- (b) The held chains hold: 1.21 nats a step against 1.30 (N1z 2.00). The lowercase copies leave the band cheaper: 1.76 bits a
+  row against 3.54, 15 of 32 whole by the top against 4, with no close (N1x's close read 1.36 and 21 of 32); a copy's last place
+  1.25 bits against 2.44, the mass there 0.53 against 0.18. The lowercase reversals 0.56 against 0.84 (29 of 32 whole against
+  23), the brackets' copies 0.42 against 0.93 and reversals 0.27 against 0.64; the capitals' and digits' moves within 0.07.
+- (c) Holds: the code panel's sorts 1.96 bits a row and sums 0.40 against her face's 1.96 and 0.34.
+
+Beside the clauses: the lined products of two to five figures 0.6 to 1.1 bits a row under the control; the entering share 0.941
+against 0.931.
+
+What the miss names, by the guess's own reading. (a) missed with the chains holding: the case named. A sum's answer is three or
+four places, and the potential at its second place has read one; the particles' mass at a sum's first place is 0.125 against the
+control's 0.133, what the opening rate gives an act whose kind no fit row holds (no lined sum is a fit row, as under N1y). N1z
+read the sums cheaper by an opening the fit lowered everywhere (0.052 at a sum's first place), which the chains and copies paid.
+The intensive potential is the law of the two: it reads every kind of the panel cheaper than the control or within 0.04 bits a
+row of it (the brackets' close and the capitals' copy), and what is left on the sums is the opening, which the rates' slopes on
+her read take from rows of that kind. On the line every kind's rows deposit into those slopes.
+
 ### W0: the walk founded on the line's state, read before a section trains (fixed 2026-12-03T05:11Z from `date -u`, before any state with walkers was written)
 
 The engine's walkers (`found-walkers`, the host realization of the walk's record §12.2) founded on the line's state as R2
@@ -1290,6 +1376,23 @@ she writes, because her own earlier writes are no reference the walkers were fit
 walk fitted on rows of her own writes. (b) with N1s's 15.2 expected: the kinds' rows the line trained do not carry the
 addresses the ruler's kinds read at F1's state. (d): the fovea's map lifts the walk's shares a second time through her face
 (the join reads her face with the map's term), and the same read is made with the map at zero before anything trains.
+
+### W0P: the particles founded with their chemical potential, read beside W0's (fixed 2026-12-03T06:50Z from `date -u`, before any state with the potential was written)
+
+W0's read with a third founding beside W0S (N1s's rates, `own`) and W0X (N1x's, `own closes`): N1za's rates exported to the
+engine's text (`n1za_rates.txt`, entries kinds 19), `found-walkers ... own potential`, on the same state W0 reads, the same
+panel and seed. Nothing trains.
+
+- (a) Where the passage holds no source for the answer, the particles cost her no writes: the lined and plain sums and
+  differences and each kind of the code panel written whole within 2 of the state without walkers.
+- (b) The lowercase moves: W0P writes 4 or more more lowercase copies whole than W0S, and as many lowercase reversals or more.
+- (c) Her free worked chains: W0P writes at least as many whole as the better of W0S and W0X.
+
+What a miss would name. (a) with the sums' first answer place written wrong where the state without walkers writes it: the
+opening rate, which no lined sum fitted, condenses particles at a place the potential has not yet read; the opening is then read
+from the rates' slopes on the line's own rows (W1). (b) with the copies' last place written short: a symbol she draws from the joined face
+is one the joined face favours, so her own writes credit the potential a gain a shown passage would not (it confirms itself),
+and the potential is read in writing against the joined face's own expectation of `log₂ Q`.
 
 ### W1: the walk trains on the line beside its control (fixed 2026-12-03T05:11Z from `date -u`; it runs once the card realizes the walkers with their parity)
 

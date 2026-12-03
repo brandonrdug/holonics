@@ -144,6 +144,19 @@ pub struct WalkerRows {
     /// alone), and where her face already writes the close the joint return credits the walk nothing, so a forward walker at its
     /// operand's end holds and leaves and the close of an unmet operand is never offered (N1s).
     pub closes: bool,
+    /// [definition; the lead thread, December 3, guesses N1z and N1za] **The particles' chemical potential** (`potential`): inside an
+    /// act, the bits the joined face has gained over her face alone at the act's places so far, over their count (the walk's own
+    /// [`Walk::gain`], `log₂ Q` a place, `Q` the factor Bayes's rule gives the written symbol), is added to the entering share's
+    /// log-odds and taken from every reader's and holder's leaving: a particle condenses from the vapour with it and evaporates
+    /// against it. It is a state of the walk carried from place to place and never trained through, and it stands at zero at an act's
+    /// first place and outside every act. Why: the entering share alone is one rate (0.93 under N1x's control), so nine tenths of
+    /// the vapour condensed at every place whether the particles had read the act well or wrongly, and on the lined sums, the
+    /// differences and the code panel, where the passage holds no source for the answer, they cost her 0.6 to 1.5 bits a row (N1m,
+    /// N1y). Read on the ruler beside N1x's control (N1za), the held chains 1.21 nats a step against 1.30, the lowercase copies
+    /// 1.76 bits a row against 3.54 with no close, the reversals 0.56 against 0.84, the code panel at her face's own code, the sums
+    /// 1.19 against 1.35. A chemical potential is intensive: as a sum over the act (N1z) it grew with the act's length, and the
+    /// fit offset it with a lower opening that the chains and the copies paid (2.00 nats a step).
+    pub potential: bool,
 }
 
 /// [definition; the formal thread, December 3] **A region's landmarks**, from the boundary chart's two marks: each place's unit (a mark
@@ -346,6 +359,12 @@ pub struct Walk {
     /// The mass on walkers that went to the unit's mark, between an open place's moves and its symbol: one number, whatever place
     /// and hand each came from. Zero once the symbol is read.
     pub marked: u64,
+    /// [definition; the lead thread, December 3] **The phase's gain over the act** (read under [`WalkerRows::potential`]): the act's
+    /// first place the walk last offered in (none outside every act), the sum of `log₂ Q` over the act's places settled so far on
+    /// `2^(−20)` bits, and their count. It opens at zero with each act.
+    pub act: Option<usize>,
+    pub gain: i64,
+    pub settled: u32,
 }
 
 impl Walk {
@@ -543,7 +562,7 @@ impl WalkerRows {
         }
         biases[ENTER_AT] = nats(-2);
         biases[HAND_AT] = nats(2);
-        Self { alphabet, width, mark, ground, slopes: vec![0; ROWS * 2 * width], biases, agree: None, own: false, closes: false }
+        Self { alphabet, width, mark, ground, slopes: vec![0; ROWS * 2 * width], biases, agree: None, own: false, closes: false, potential: false }
     }
 
     /// The rows as read from a state's text, held to their lengths.
@@ -554,7 +573,7 @@ impl WalkerRows {
         if mark >= alphabet || ground >= alphabet || mark == ground {
             return refuse("walkers: the unit's mark and the ground are not two classes of the alphabet");
         }
-        Ok(Self { alphabet, width, mark, ground, slopes, biases, agree, own, closes: false })
+        Ok(Self { alphabet, width, mark, ground, slopes, biases, agree, own, closes: false, potential: false })
     }
 
     /// The count of the rows' entries as material: the slopes, the biases and (under `agree`) the agreement's weight.
@@ -589,19 +608,19 @@ impl WalkerRows {
         Ok(Self { agree: Some(0), ..self.clone() })
     }
 
-    /// The text: `walkers A D mark M ground G[ agree][ own][ closes]`, then the slopes' line, the biases' and the agreement's weight's.
+    /// The text: `walkers A D mark M ground G[ agree][ own][ closes][ potential]`, then the slopes' line, the biases' and the agreement's weight's.
     pub fn to_text(&self) -> String {
         let line = |v: &[i32]| v.iter().map(i32::to_string).collect::<Vec<_>>().join(" ");
         let agree = self.agree.map_or(String::new(), |k| format!("{k}\n"));
-        format!("walkers {} {} mark {} ground {}{}{}{}\n{}\n{}\n{}", self.alphabet, self.width, self.mark, self.ground, if self.agree.is_some() { " agree" } else { "" }, if self.own { " own" } else { "" }, if self.closes { " closes" } else { "" }, line(&self.slopes), line(&self.biases), agree)
+        format!("walkers {} {} mark {} ground {}{}{}{}{}\n{}\n{}\n{}", self.alphabet, self.width, self.mark, self.ground, if self.agree.is_some() { " agree" } else { "" }, if self.own { " own" } else { "" }, if self.closes { " closes" } else { "" }, if self.potential { " potential" } else { "" }, line(&self.slopes), line(&self.biases), agree)
     }
 
     /// The rows from their text ([`WalkerRows::to_text`]): the head's line and the lines after it.
     pub fn from_text(head: &str, lines: &mut dyn Iterator<Item = &str>) -> Result<Self> {
-        const BAD: &str = "walkers: a head that is not `walkers A D mark M ground G[ agree][ own][ closes]`, or a line that is not integers";
+        const BAD: &str = "walkers: a head that is not `walkers A D mark M ground G[ agree][ own][ closes][ potential]`, or a line that is not integers";
         let words: Vec<&str> = head.split_whitespace().collect();
         let number = |w: Option<&&str>| w.and_then(|w| w.parse::<usize>().ok()).ok_or(crate::field::TowerError::Refused(BAD));
-        if words.len() < 7 || words[0] != "walkers" || words[3] != "mark" || words[5] != "ground" || words[7..].iter().any(|w| !["agree", "own", "closes"].contains(w)) {
+        if words.len() < 7 || words[0] != "walkers" || words[3] != "mark" || words[5] != "ground" || words[7..].iter().any(|w| !["agree", "own", "closes", "potential"].contains(w)) {
             return refuse(BAD);
         }
         let (alphabet, width, mark, ground) = (number(words.get(1))?, number(words.get(2))?, number(words.get(4))?, number(words.get(6))?);
@@ -610,6 +629,7 @@ impl WalkerRows {
         let agree = if words[7..].contains(&"agree") { Some(row()?.first().copied().ok_or(crate::field::TowerError::Refused(BAD))?) } else { None };
         let mut out = Self::read(alphabet, width, mark, ground, slopes, biases, agree, words[7..].contains(&"own"))?;
         out.closes = words[7..].contains(&"closes");
+        out.potential = words[7..].contains(&"potential");
         if out.closes && !out.own {
             return refuse("walkers: the close credited by the walk's own comparison with no own comparison");
         }
@@ -747,6 +767,12 @@ impl WalkerRows {
 
     /// The rates at one open place from the operand `(r̂, q̄)` there ([`Rates`]).
     pub fn rates(&self, exponential: &Exponential, operand: &[i32]) -> Rates {
+        self.rates_at(exponential, operand, 0)
+    }
+
+    /// The rates at a chemical potential `mu` on `2^(−16)` bits ([`WalkerRows::potential`]): added to the entering share's log-odds
+    /// and taken from every leaving's.
+    fn rates_at(&self, exponential: &Exponential, operand: &[i32], mu: i64) -> Rates {
         let la = self.terms(operand);
         let b = |i: usize| i64::from(self.biases[i]);
         let mut reader = Vec::with_capacity(HANDS * READER_MENUS);
@@ -756,14 +782,14 @@ impl WalkerRows {
                 let (kind, first, last) = (combo % NEXT_KINDS, (combo / NEXT_KINDS) % 2 == 1, combo / (2 * NEXT_KINDS) == 1);
                 let mut z = [0i64; READER_MOVES];
                 for (m, slot) in z.iter_mut().enumerate() {
-                    *slot = la[m] + b(hand * READER_MOVES * NEXT_KINDS + m * NEXT_KINDS + kind) + if first { b(FIRST_AT + hand * READER_MOVES + m) } else { 0 } + if last { b(LAST_AT + hand * READER_MOVES + m) } else { 0 };
+                    *slot = la[m] + b(hand * READER_MOVES * NEXT_KINDS + m * NEXT_KINDS + kind) + if first { b(FIRST_AT + hand * READER_MOVES + m) } else { 0 } + if last { b(LAST_AT + hand * READER_MOVES + m) } else { 0 } - if m == LEAVE { mu } else { 0 };
                 }
                 reader.push(menu(exponential, z));
             }
             for kind in 0..NEXT_KINDS {
                 let mut z = [0i64; HOLDER_MOVES];
                 for (m, slot) in z.iter_mut().enumerate() {
-                    *slot = la[READER_MOVES + m] + b(HOLDER_AT + hand * HOLDER_MOVES * NEXT_KINDS + m * NEXT_KINDS + kind);
+                    *slot = la[READER_MOVES + m] + b(HOLDER_AT + hand * HOLDER_MOVES * NEXT_KINDS + m * NEXT_KINDS + kind) - if m == HOLDER_MOVES - 1 { mu } else { 0 };
                 }
                 holder.push(menu(exponential, z));
             }
@@ -775,7 +801,7 @@ impl WalkerRows {
         for (f, slot) in figure.iter_mut().enumerate() {
             *slot = la[FIGURE_ROW + f] + b(FIGURE_AT + f);
         }
-        Rates { reader, holder, enter: menu(exponential, [0, la[ENTER_ROW] + b(ENTER_AT)])[1], hand: menu(exponential, [la[HAND_ROW] + b(HAND_AT), 0]), unit: menu(exponential, unit), figure: menu(exponential, figure), edge: menu(exponential, [0, la[EDGE_ROW] + b(EDGE_AT)]) }
+        Rates { reader, holder, enter: menu(exponential, [0, la[ENTER_ROW] + b(ENTER_AT) + mu])[1], hand: menu(exponential, [la[HAND_ROW] + b(HAND_AT), 0]), unit: menu(exponential, unit), figure: menu(exponential, figure), edge: menu(exponential, [0, la[EDGE_ROW] + b(EDGE_AT)]) }
     }
 
     /// Each walker's flows by its moves at open place `t`, in the masses' order: a reader's step reads its own place, a skip the
@@ -872,8 +898,14 @@ impl WalkerRows {
     /// term**, the face a walker's symbol is weighed by. Returns what the walk hands the join, and what the return reads where `keep`.
     pub fn offer(&self, exponential: &Exponential, marks: &Landmarks, acts: &[(usize, usize, usize)], walk: &mut Walk, t: usize, operand: &[i32], face: &dyn Fn(usize) -> u64, keep: bool) -> (Offer, Option<Kept>) {
         walk.grown(t + 1);
-        let asked = question_at(acts, t).and_then(|(_, a)| marks.asked(a));
-        let rates = self.rates(exponential, operand);
+        let act = question_at(acts, t).map(|(_, a)| a);
+        let asked = act.and_then(|a| marks.asked(a));
+        if walk.act != act {
+            (walk.act, walk.gain, walk.settled) = (act, 0, 0);
+        }
+        // the chemical potential: the phase's gain a place over the act so far, from `2^(−20)` to the logits' `2^(−16)`
+        let mu = if self.potential && act.is_some() && walk.settled > 0 { div_nearest(i128::from(walk.gain), i128::from(walk.settled) << (READ_BITS - FACE_BITS)) as i64 } else { 0 };
+        let rates = self.rates_at(exponential, operand, mu);
         let sparse = |v: &Vec<u64>| -> Vec<(usize, u64)> { v.iter().enumerate().filter(|&(_, &m)| m != 0).map(|(p, &m)| (p, m)).collect() };
         let readers: Masses = [sparse(&walk.readers[0]), sparse(&walk.readers[1])];
         let holders: Masses = [sparse(&walk.holders[0]), sparse(&walk.holders[1])];
@@ -952,6 +984,12 @@ impl WalkerRows {
         walk.readers = next;
         // a walker at the mark is done either way: its share of the symbol's mass, where the symbol is the mark, is none's
         walk.marked = 0;
+        // the phase's gain at the symbol: `log₂ Q`, `Q = den / (num_h · 1)` the factor the joined face gives her face's share of it
+        if self.potential && walk.act.is_some() {
+            let whole = u128::from(num_h.max(1)) * u128::from(ONE);
+            walk.gain += if den >= whole { ratio_code(whole, den) } else { -ratio_code(den, whole) };
+            walk.settled += 1;
+        }
     }
 
     /// The walk's own code of the written symbol on `2^(−20)` bits, `−log₂(h/A + R(x))`: a reading of the walk as a receiver.
@@ -1436,7 +1474,9 @@ mod tests {
     /// agreement's weight at zero and at 0.4 (the own code at zero alone; under the agreement the move to the mark is shut on both
     /// sides, the ruler's agreement not renormalizing the mark's mass). The return summed over the act's places stands within
     /// `2^(−16)` of the ruler's descent's covector (bits a bit) at every bias, at the agreement's weight and at every slope over her
-    /// read, and with `closes` at the readers' biases and slopes (the ruler's `closed` lines). The grain is the conversion's: the ruler's rates arrive in three decimals of a natural logarithm and stand here on
+    /// read, with `closes` at the readers' biases and slopes (the ruler's `closed` lines), and with `potential` (the ruler's
+    /// `potential intensive`) the reads at each place and the return at every bias and the walkers' and entering share's slopes
+    /// (`potential` and `potentiated`). The grain is the conversion's: the ruler's rates arrive in three decimals of a natural logarithm and stand here on
     /// `2^(−16)` bits. As read on December 3 the worst differences were 2.4 millionths at a mass, 7.2 millionths of a bit at a code
     /// and 3.5 millionths at a covector's entry.
     #[test]
@@ -1538,6 +1578,36 @@ mod tests {
             assert!((got - want).abs() <= code_grain, "the closed covector at WA[{i}]: {got} against the ruler's {want}");
         }
         assert!(moved > 4, "the close moves {moved} of the readers' biases over the grain");
+        // with the chemical potential and the same rates: the reads at each place of her act and the return
+        let potent = WalkerRows { potential: true, ..rows.clone() };
+        let scan = potent.scan(&exponential, &marks, &acts, &operands, &|t, c| faces[t][c], a, false);
+        let mut shifted = 0;
+        for (j, (want, plain)) in floats("potential").iter().zip(floats("want")).enumerate() {
+            let (t, offer) = (a + j, &scan.offers[a + j]);
+            let got = [unit(offer.mass), unit(offer.on(classes[t])) / unit(offer.mass), joined(offer, &faces[t], classes[t]).0, scan.own[t] as f64 / f64::from(1u32 << READ_BITS)];
+            for (i, (g, w)) in got.iter().zip(want).enumerate() {
+                worst[i / 2] = worst[i / 2].max((g - w).abs());
+                assert!((g - w).abs() <= if i < 2 { mass_grain } else { code_grain }, "potential place {t} reading {i}: {g} against the ruler's {w}");
+            }
+            shifted += usize::from((want[0] - plain[0]).abs() > 16.0 * mass_grain);
+        }
+        assert!(shifted > 6, "the potential moves the readers' mass at {shifted} places over the grain");
+        let gp = returned(&potent);
+        let potentiated = |name: &str| -> Vec<f64> { RULER.lines().filter_map(|l| l.strip_prefix("potentiated ")).filter_map(|l| l.strip_prefix(name)).filter(|l| l.starts_with(' ')).flat_map(|l| l.split_whitespace().map(|w| w.parse().unwrap())).collect() };
+        for (name, first) in [("cA", 0), ("cAs", FIRST_AT), ("cAe", LAST_AT), ("cS", HOLDER_AT), ("b_ent", ENTER_AT)] {
+            for (i, want) in potentiated(name).iter().enumerate() {
+                let got = gp[at + first + i] as f64 / bias_grain;
+                worst[2] = worst[2].max((got - want).abs());
+                assert!((got - want).abs() <= code_grain, "the covector under the potential at {name}[{i}]: {got} against the ruler's {want}");
+            }
+        }
+        for (name, row) in [("WA", 0), ("WS", READER_MOVES), ("w_ent", ENTER_ROW)] {
+            for (i, want) in potentiated(name).iter().enumerate() {
+                let got = gp[(row + i / width) * 2 * width + i % width] as f64 / bias_grain / f64::from(1u32 << FACE_BITS);
+                worst[2] = worst[2].max((got - want).abs());
+                assert!((got - want).abs() <= code_grain, "the covector under the potential at {name}[{i}]: {got} against the ruler's {want}");
+            }
+        }
         assert!(read > 60, "{read} entries of the ruler's covector stand over the grain");
         println!("the worst differences from the ruler: masses {:.3e}, codes {:.3e} bits, covectors {:.3e}", worst[0], worst[1], worst[2]);
     }
