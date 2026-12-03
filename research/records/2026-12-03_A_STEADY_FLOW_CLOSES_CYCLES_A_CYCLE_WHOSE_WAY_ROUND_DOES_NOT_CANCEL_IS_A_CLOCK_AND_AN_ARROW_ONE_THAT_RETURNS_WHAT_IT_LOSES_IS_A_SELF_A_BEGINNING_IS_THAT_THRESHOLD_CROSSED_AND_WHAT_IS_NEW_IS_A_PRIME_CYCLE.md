@@ -23,9 +23,10 @@ three kinds (turns, boosts, mixes). That is a kinematics. It holds no law of how
 
 Five clauses, each a composition of factors before any number.
 
-1. **A steady flow closes cycles.** In a medium at a steady state the flux has no boundary, `∂J = 0`, so it is a sum of cycles
-   (`J = Σ_c J_c · c`, Schnakenberg's decomposition; Morowitz's cycling theorem for matter under a flow of energy). An open
-   medium fed by a source and drained by a sink cannot carry its flow steadily any other way.
+1. **A steady flow closes cycles.** At a steady state the flux of what is conserved has no boundary, `∂J = 0`, so it is a sum
+   of cycles (`J = Σ_c J_c · c`, Schnakenberg's decomposition). What passes through a medium from a source to a sink closes its
+   cycle outside the medium, and what the medium conserves must cycle inside it for as long as the flow lasts (Morowitz's
+   cycling theorem: energy passes through, matter cycles).
 2. **A cycle whose way round does not cancel is a clock and an arrow.** The way round is a holonomy,
    `A_c = Σ_links ln(forward/backward)`, a figure no choice of each site's unit removes (the first record's §4.3). `A_c = 0` on
    every cycle is equilibrium (Kolmogorov's criterion) and has no arrow. `A_c ≠ 0` carries a current with the sign of `A_c`, and
