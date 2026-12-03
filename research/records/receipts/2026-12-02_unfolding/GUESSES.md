@@ -880,3 +880,31 @@ What a miss would name. (a): a move whose worth her place decides (where a stran
 passes to), and the read of it is by field. (b) with (a) met: the unmet symbols enter through the entries' slopes, and the
 entry is then read at the act's first place alone. (b) and (a) both met: the walk is founded with the moves on the
 landmarks.
+
+**N1r scored 2026-12-03T03:46Z** (`n1r_ride.out`). All three MISSED: (a) the held chains 1.48 nats a step (fixed 1.0 or under); (b)
+a lined copy of lowercase 6.75 bits a row and a reversal 16.12 (the control 5.97 and 10.35); (c) the moves' held half a
+copy 9.6 and a reversal 34.8 bits a row (the control 3.7 and 11.5). What the miss names, by field: the space after a
+state's strand reads 1.18 to 1.62 bits a place where the fitted walk holds it near zero, because a walker running along a
+strand must leave one digit before the strand's end and a walker along the settled digits must not, and the landmark under
+both is the same. Which run a walker is on is in her state. The moves keep their slopes.
+
+### N1o: the walk's own comparison (fixed 2026-12-03T03:46Z from `date -u`, before the ruler's word `own` has read a row)
+
+Read first, by place (`n1p_places.out`, the control's fit on the lined panel): on a copy of capitals the walkers' mass
+stands at 0.69 on the answer's first item with 0.03 of it on the written symbol, and 0.09 at the second, while her face
+codes those places at 0.015 and 0.048 bits. The rows' face is her face with the reader as built already inside it through
+its chart, so on every set her mix moves it writes the items itself, the joint code credits the walk nothing there (who
+paid, §6), and the walk never learns where a move's items stand. A copy of lowercase then finds the walkers at 0.18 of
+the mass and 0.03 of that on the symbol. The reader as built met the same term on December 2 and took the fovea's own
+comparison for it (`own`). The ruler's word `own`: the descent takes, beside the joint code, the walk's own code of the
+written symbol (its mass on the symbol, the rest spread over the alphabet). 30 passes from the control's fit.
+
+- (a) On a lined copy of capitals the walkers' share on the written symbol at the answer's first item rises from 0.03 to
+  0.8 or over.
+- (b) A lined copy of lowercase reads 2 bits a row or under and a reversal 5 or under (the control 5.97 and 10.35).
+- (c) The held chains stay within 0.15 nats a step of the control's 0.52.
+
+What a miss would name. (a): the address of a move's first item is not among the walk's entries as laid (the answer's
+first place onto the operand's first figure past the verb), and the entry's digits are read. (b) with (a) met: the
+entries' slopes over her read carry the symbols, and the entry is then read where her act begins. (c): the two
+comparisons pull the rates apart, and the own code is weighed.

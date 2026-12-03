@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The reader as one walk over the written passage with a carried posterior, fitted and read on her saved rows (guess N1).
 
-usage: n1_walk.py HERE fit=ROWS:PARTS[,ROWS:PARTS ...] [NAME=ROWS:PARTS ...] [panel=NAME] [cache=DIR] [steps=N] [l2=X] [slopes=X]
-                  [lr=X] [lrs=X] [zero] [mixture] [local] [agree] [ride] [seed=N] [out=FILE] [in=FILE]
+usage: n1_walk.py HERE fit=ROWS:PARTS[,ROWS:PARTS ...] [NAME=ROWS:PARTS ...] [panel=NAME] [places=NAME] [kinds=K,K] [cache=DIR] [steps=N] [l2=X] [slopes=X]
+                  [lr=X] [lrs=X] [zero] [mixture] [local] [agree] [ride] [own] [seed=N] [out=FILE] [in=FILE]
 
 `out=FILE` keeps the fitted rates (written at each printed step) and `in=FILE` starts from kept ones (`steps=0` then reads
 without fitting). `lr` is the descent's step for the rates and `lrs` the step for their slopes over her read (both 0.05
@@ -264,7 +264,7 @@ class Walk(torch.nn.Module):
         none = torch.ones(B)
         act = [torch.zeros(B, Tm), torch.zeros(B, Tm)]
         sus = [torch.zeros(B, Tm), torch.zeros(B, Tm)]
-        ll, rho, hit, tops = [], [], [], []
+        ll, rho, hit, tops, own = [], [], [], [], []
         feat = bt.phi  # [B, Tm]
         k0 = 0.0 if self.zero else 1.0
         for j in range(bt.Nm):
@@ -343,6 +343,9 @@ class Walk(torch.nn.Module):
             q = held * pxj + h0.sum(1) + h1.sum(1)
             q = torch.where(live, q, torch.ones_like(q)).clamp(min=1e-30)
             ll.append(torch.where(live, torch.log2(q), torch.zeros_like(q)))
+            # the walk's own code of the written symbol, as a receiver in its own right: its mass on the symbol, the rest spread over the alphabet
+            q_own = (held / self.alphabet + ((readers[0] + readers[1]) * match).sum(1)).clamp(min=1e-30)
+            own.append(torch.where(live, torch.log2(q_own), torch.zeros_like(q_own)))
             if detail:
                 r_all = readers[0].sum(1) + readers[1].sum(1)
                 rho.append(r_all)
@@ -356,6 +359,7 @@ class Walk(torch.nn.Module):
             if self.local:
                 # the carried posterior is a state read at the next place and never trained through: every rate is credited by its own place's code alone
                 none, sus, act = none.detach(), [v.detach() for v in sus], [v.detach() for v in act]
+        self.own_ll = torch.stack(own, dim=1)
         return torch.stack(ll, dim=1), (rho, hit, tops)
 
 
@@ -402,6 +406,8 @@ def main():
     lr = float(opts.pop("lr", "0.05"))
     lrs = float(opts.pop("lrs", str(lr)))
     share = opts.pop("slopes", None)
+    by_place = opts.pop("places", None)
+    places_kinds = [k for k in opts.pop("kinds", "").split(",") if k]
     zero = "zero" in flags
     torch.manual_seed(seed)
     charmap, sets = {}, {}
@@ -427,6 +433,7 @@ def main():
             for w in model.slopes():
                 w.mul_(float(share))
     ride = "ride" in flags
+    owned = "own" in flags  # the descent also takes the walk's own code of the written symbol (its mass on it, the rest flat over the alphabet): the fovea's own comparison of December 2
     if ride:  # a walker rides the landmarks alone: its moves' slopes over her read stand at zero and are not fitted, and her read names the entries
         with torch.no_grad():
             model.WA.zero_()
@@ -443,7 +450,7 @@ def main():
             for gi in torch.randperm(len(groups)).tolist():
                 opt.zero_grad()
                 ll, _ = model(groups[gi])
-                loss = -ll.sum() / places * len(groups) + l2 * sum((w**2).sum() for w in model.slopes())
+                loss = -(ll.sum() + (model.own_ll.sum() if owned else 0.0)) / places * len(groups) + l2 * sum((w**2).sum() for w in model.slopes())
                 if not torch.isfinite(loss):
                     print(f"fit step {step}: a group's code is not finite and is passed over", flush=True)
                     continue
@@ -479,6 +486,17 @@ def main():
             f = np.array([rd[l][1].sum() for l in by[kind]])
             w = sum(bool(rd[l][4].all()) for l in by[kind])
             print(f"{kind:28} {len(c):5d} {sum(len(rd[l][0]) for l in by[kind]):7d} |            {f.mean():9.3f} {c.mean():9.3f} | {w:4d} of {len(c)}")
+        if name == by_place:  # each kind's rows by the count of the place among the row's read places: her face, the walk, the walkers' mass and its share on the written symbol
+            for kind in sorted(by):
+                if places_kinds and not any(k in kind for k in places_kinds):
+                    continue
+                longest = max(len(rd[l][0]) for l in by[kind])
+                print(f"\n{kind}, by the place's count among a row's read places (rows, bits a place: her face, the walk; the walkers' mass, its share on the written symbol)")
+                for k in range(longest):
+                    ls = [l for l in by[kind] if len(rd[l][0]) > k]
+                    f_ = np.mean([rd[l][1][k] for l in ls]); c_ = np.mean([rd[l][0][k] for l in ls])
+                    rho_ = np.mean([rd[l][2][k] for l in ls]); hit_ = sum(rd[l][2][k] * rd[l][3][k] for l in ls) / max(sum(rd[l][2][k] for l in ls), 1e-9)
+                    print(f"  place {k + 1:3d}: {len(ls):3d} rows | {f_:7.3f} {c_:7.3f} | {rho_:6.3f} {hit_:6.3f}")
         if name == panel:
             ns, argv = {}, sys.argv
             sys.argv = [argv[0], [p for n_, p in [(k, v) for k, v in dict(a.split("=", 1) for a in argv[2:] if "=" in a).items()] if n_ == panel][0].split(":")[0]]

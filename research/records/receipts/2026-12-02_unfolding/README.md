@@ -169,6 +169,17 @@ card by the lead's line) is not in the tree; each script takes it as its argumen
   thirtieth (40 passes); the same start under `local` (30 passes); and the fitted walk read with no further fit on the lined
   panel of moves and the code panel. The rows and the fitted rates are not in the tree; the outputs hold means, counts and
   the rates with her read at zero.
+  Later words and outputs: `n1w_joint30.out`, the fit on the worked rows and the moves' training rows together (30
+  passes); `agree`, her face's agreement as a weight on the walkers' odds before the symbol (guess N1k: `n1k_ctl.out` the
+  control and `n1k_agree.out` the arm, 30 passes each from the joint fit); `slopes=X`, a read with every slope over her
+  read at that share of the fit (`n1f_share_0.5.out`, `n1f_share_0.out`: what a founding at half the fit and at the rates'
+  own values would stand at on each panel); `ride`, the moves' slopes held at zero so that a walker moves by the landmarks
+  alone and her read sets only the entries (guess N1r: `n1r_ride.out`).
+- `j1_join.py`, `j0_join.out`: the join alone in the reader as built (guess J0). On the lead's `read-kind-parts` rows with
+  the state's switch file it reads the held chains under the join as built in its own form, under the family `ρ/(1 − ρ) ·
+  (A⟨p, f⟩)^κ` at `κ` one (the identity with the join as built, to 1e-14 bits a place) and zero (her face's vote), each as
+  the state stands and with the switch refitted, and with `κ` free; the lined panel and the code panel by kind beside them.
+  The switch file and the rows are not in the tree.
 
 Verification of the worked chain's change (December 2, 20:35 UTC, the same container): `cargo test -p athena --lib worked`
 passed, `python3 tools/test_unfold_world.py` passed, and `bash tools/lean_check.sh HolonicsResearch.Mathematics.Unfolding` built

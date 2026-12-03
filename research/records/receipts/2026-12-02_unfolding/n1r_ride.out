@@ -1,0 +1,161 @@
+fit rows 306 (21086 places), the other half 306 (20161 places); her read 224 coordinates on a scale of 0.9993; alphabet 257; grounds ahead 3, figures from an edge 5, units behind 4
+fit step 1: 0.3799 bits a place on the fit rows
+fit step 5: 0.2670 bits a place on the fit rows
+fit step 10: 0.2061 bits a place on the fit rows
+fit step 15: 0.1758 bits a place on the fit rows
+fit step 20: 0.1624 bits a place on the fit rows
+fit step 25: 0.1581 bits a place on the fit rows
+fit step 30: 0.1534 bits a place on the fit rows
+
+the rates with her read at zero
+  a reading walker whose next place is inside a figure       : step 1.000, skip 1 0.000, skip 2 0.000, skip 3 0.000, next unit 0.000, hold 0.000, leave 0.000
+  a reading walker whose next place is a figure's last place : step 0.528, skip 1 0.053, skip 2 0.257, skip 3 0.051, next unit 0.000, hold 0.001, leave 0.110
+  a reading walker whose next place is the ground            : step 0.955, skip 1 0.000, skip 2 0.000, skip 3 0.000, next unit 0.000, hold 0.013, leave 0.032
+  a reading walker whose next place is a mark                : step 0.005, skip 1 0.000, skip 2 0.000, skip 3 0.064, next unit 0.000, hold 0.002, leave 0.929
+  in its unit's first figure, added log-odds: step +0.76, skip 1 -3.27, skip 2 -2.61, skip 3 -6.24, next unit -6.24, hold +2.48, leave -3.94
+  in its unit's last figure, added log-odds:  step -2.36, skip 1 -7.10, skip 2 -7.97, skip 3 -10.51, next unit -6.17, hold +3.78, leave +4.89
+  a holding walker whose place is inside a figure       : stay 0.014, read on 0.001, from ground 1 0.000, from ground 2 0.000, from ground 3 0.000, leave 0.984
+  a holding walker whose place is a figure's last place : stay 0.128, read on 0.000, from ground 1 0.000, from ground 2 0.000, from ground 3 0.000, leave 0.872
+  a holding walker whose place is the ground            : stay 0.256, read on 0.000, from ground 1 0.000, from ground 2 0.002, from ground 3 0.000, leave 0.741
+  a holding walker whose place is a mark                : stay 0.014, read on 0.950, from ground 1 0.000, from ground 2 0.000, from ground 3 0.036, leave 0.000
+  entering 0.493; forward 0.896; a figure's last place 0.035
+  the unit: her own unit 0.002, 1 behind 0.182, 2 behind 0.008, 3 behind 0.785, 4 behind 0.000, any unit behind 0.009, any place 0.015
+  the figure: figure 1 from the first 0.514, figure 2 from the first 0.000, figure 3 from the first 0.001, figure 4 from the first 0.005, figure 5 from the first 0.468, figure 1 from the last 0.000, figure 2 from the last 0.001, figure 3 from the last 0.003, figure 4 from the last 0.004, figure 5 from the last 0.003, the closing mark 0.000
+
+fit: 306 rows, 21086 places
+kind of row                   rows  places | bits a row:  her face  the walk | whole by the top: her face is not read here; the walk
+train:close                     48     946 |               80.025    56.672 |   20 of 48
+train:copy                      48    1100 |               32.042     3.648 |   24 of 48
+train:difference                24      63 |                0.165     0.172 |   24 of 24
+train:product                   24    2936 |               39.044     2.176 |   19 of 24
+train:product-w2                15    1076 |               14.656     1.469 |   13 of 15
+train:product-w3                15    1647 |               32.906     2.965 |   12 of 15
+train:product-w4                15    2247 |               63.809    12.292 |    2 of 15
+train:product-w5                15    2897 |               80.830     5.242 |    8 of 15
+train:product-w6                15    3573 |              133.980    11.684 |    2 of 15
+train:product-w7                15    4235 |              179.062    21.123 |    0 of 15
+train:reverse                   48    1578 |              109.467    31.580 |   10 of 48
+train:sum                       24      64 |                0.621     0.633 |   21 of 24
+
+the other half: 306 rows, 20161 places
+kind of row                   rows  places | bits a row:  her face  the walk | whole by the top: her face is not read here; the walk
+train:close                     48     762 |               63.183    58.687 |   20 of 48
+train:copy                      48    1644 |               81.418     9.572 |   14 of 48
+train:difference                24      56 |                0.255     0.258 |   22 of 24
+train:product                   24    1959 |               26.753     2.663 |   15 of 24
+train:product-w2                15    1065 |               15.771     2.931 |    7 of 15
+train:product-w3                15    1640 |               30.885     3.803 |    8 of 15
+train:product-w4                15    2216 |               66.276    15.913 |    1 of 15
+train:product-w5                15    2847 |               73.884     5.100 |    7 of 15
+train:product-w6                15    3534 |              136.650    11.308 |    1 of 15
+train:product-w7                15    4234 |              171.458    21.214 |    0 of 15
+train:reverse                   48    1476 |              117.756    34.762 |   16 of 48
+train:sum                       24      66 |                0.836     0.875 |   20 of 24
+
+chains: 56 rows, 8282 places
+kind of row                   rows  places | bits a row:  her face  the walk | whole by the top: her face is not read here; the walk
+worked:product-w1                8      16 |                0.266     0.270 |    8 of 8
+worked:product-w2                8     573 |               15.590     2.484 |    4 of 8
+worked:product-w3                8     873 |               30.880     2.793 |    4 of 8
+worked:product-w4                8    1188 |               66.535    17.662 |    0 of 8
+worked:product-w5                8    1526 |               70.681     4.462 |    6 of 8
+worked:product-w6                8    1881 |              138.844    12.880 |    0 of 8
+worked:product-w7                8    2225 |              161.327    17.621 |    0 of 8
+
+the chains by field (8218 places named, 216 steps); nats a step: her face alone 12.42, the walk 1.48
+field                                                              places | bits a place: her face the walk | readers on the symbol   top
+answer: leading digits                                                 84 |                  1.598    0.423 |   0.996         0.363    73
+answer: settled digits                                                164 |                  2.690    0.074 |   0.996         0.779   161
+first state: multiplier                                                48 |                  0.373    0.045 |   0.852         0.589    48
+first state: strand, first place                                       48 |                  1.210    0.028 |   0.972         0.984    48
+first state: strand, later places                                     120 |                  0.149    0.001 |   0.991         0.994   120
+first state: strand, second place                                      48 |                  0.055    0.001 |   0.983         0.995    48
+first state: the 0                                                     48 |                  0.006    0.010 |   0.004         0.039    48
+form 1 after first state: multiplier                                   48 |                  0.000    0.000 |   0.017         0.975    48
+form 1 after first state: strand, later places                         40 |                  0.109    0.006 |   0.918         1.000    40
+form 1 after first state: strand, second place                          8 |                  0.058    0.006 |   0.875         1.000     8
+form 1 after product: first operand                                   216 |                  0.001    0.000 |   0.950         0.992   216
+form 1 after product: second operand                                  216 |                  0.000    0.000 |   0.888         0.999   216
+form 1 after state: multiplier                                        168 |                  0.000    0.000 |   0.949         0.998   168
+form 1 after state: newest settled digit                               48 |                  0.592    0.018 |   0.995         0.037    48
+form 1 after state: older settled digits, first place                  40 |                  2.714    0.081 |   0.931         0.998    40
+form 1 after state: older settled digits, later places                 80 |                  4.893    0.092 |   0.930         0.999    80
+form 1 after state: strand, first place                                 8 |                  0.024    0.167 |   0.992         0.018     8
+form 1 after state: strand, first place after settled digits           40 |                  1.554    1.623 |   0.927         0.389    31
+form 1 after state: strand, later places                              120 |                  1.025    1.180 |   0.941         0.262    83
+form 1 after sum: first operand                                       216 |                  0.032    0.045 |   0.018         0.194   216
+form 1 after sum: second operand                                      216 |                  0.009    0.010 |   0.229         0.832   216
+form 2 after first state: multiplier                                   48 |                  0.020    0.021 |   0.001         0.000    48
+form 2 after first state: strand, later places                         40 |                  0.001    0.000 |   0.819         0.594    40
+form 2 after first state: strand, second place                          8 |                  0.002    0.000 |   0.781         0.594     8
+form 2 after product: first operand                                   216 |                  0.001    0.000 |   0.852         0.588   216
+form 2 after product: second operand                                  216 |                  0.002    0.007 |   0.940         0.151   216
+form 2 after state: multiplier                                        168 |                  0.008    0.000 |   0.991         0.541   168
+form 2 after state: strand, first place                                 8 |                  0.000    0.000 |   0.962         0.077     8
+form 2 after state: strand, first place after settled digits           40 |                  0.000    0.000 |   0.962         0.107    40
+form 2 after state: strand, later places                              120 |                  0.021    0.008 |   0.958         0.078   120
+form 2 after sum: first operand                                       216 |                  0.008    0.007 |   0.094         0.267   216
+form 2 after sum: second operand                                      216 |                  0.000    0.000 |   0.311         0.372   216
+form 3 after first state: multiplier                                   48 |                  0.009    0.009 |   0.000         0.088    48
+form 3 after first state: strand, later places                         40 |                  0.000    0.000 |   0.956         0.819    40
+form 3 after first state: strand, second place                          8 |                  0.000    0.000 |   0.917         0.814     8
+form 3 after product: first operand                                   216 |                  0.000    0.000 |   0.858         0.949   216
+form 3 after product: second operand                                  216 |                  0.000    0.000 |   0.189         0.997   216
+form 3 after state: multiplier                                        168 |                  0.002    0.002 |   0.023         0.867   168
+form 3 after state: strand, first place                                 8 |                  0.003    0.000 |   0.967         0.949     8
+form 3 after state: strand, first place after settled digits           40 |                  0.002    0.000 |   0.940         0.978    40
+form 3 after state: strand, later places                              120 |                  0.004    0.000 |   0.949         0.964   120
+form 3 after sum: first operand                                       216 |                  0.000    0.000 |   0.039         0.131   216
+form 3 after sum: second operand                                      216 |                  0.001    0.001 |   0.018         0.534   216
+line feed                                                             648 |                  0.007    0.008 |   0.016         0.025   647
+product: answer, last digit                                           139 |                  0.045    0.054 |   0.020         0.034   139
+product: answer, leading digit                                        139 |                  0.035    0.058 |   0.031         0.156   139
+product: answer, one digit                                             77 |                  0.027    0.035 |   0.024         0.032    77
+product: first operand                                                216 |                  0.970    0.028 |   0.998         0.901   214
+product: second operand                                               216 |                  0.068    0.008 |   0.933         0.490   216
+state: carry                                                          168 |                  1.564    0.139 |   0.956         0.742   162
+state: multiplier                                                     168 |                  0.047    0.000 |   0.992         0.503   168
+state: newest settled digit                                           168 |                  1.325    0.230 |   0.997         0.792   155
+state: older settled digits, first place (the far run's first)        120 |                  2.543    0.207 |   0.994         0.047   115
+state: older settled digits, later places                             160 |                  2.436    0.017 |   0.996         0.989   160
+state: strand, first place (the far run's first)                       48 |                  2.807    0.087 |   0.998         0.104    47
+state: strand, first place after settled digits                       120 |                  1.535    0.004 |   0.996         0.993   120
+state: strand, later places                                           280 |                  1.992    0.004 |   0.999         0.999   280
+sum: answer, last digit                                               148 |                  0.026    0.027 |   0.002         0.049   148
+sum: answer, leading digit                                            148 |                  0.022    0.024 |   0.036         0.518   147
+sum: answer, one digit                                                 68 |                  0.032    0.035 |   0.004         0.033    68
+sum: first operand                                                    355 |                  0.195    0.065 |   0.608         0.939   355
+sum: second operand                                                   216 |                  0.352    0.062 |   0.980         0.246   214
+
+lined: 672 rows, 4862 places
+kind of row                   rows  places | bits a row:  her face  the walk | whole by the top: her face is not read here; the walk
+terrain:close-brackets          32     322 |                0.264     0.546 |   30 of 32
+terrain:close-capitals          32     292 |                3.863     4.636 |   12 of 32
+terrain:close-digits            32     270 |                0.159     0.309 |   32 of 32
+terrain:close-lowercase         32     274 |               31.682    32.584 |    0 of 32
+terrain:copy-brackets           32     354 |                0.812     1.420 |   16 of 32
+terrain:copy-capitals           32     336 |                1.253     0.876 |   24 of 32
+terrain:copy-digits             32     322 |                0.353     0.406 |   29 of 32
+terrain:copy-lowercase          32     272 |                9.622     6.747 |    7 of 32
+terrain:difference              64     220 |                0.485     0.811 |   51 of 64
+terrain:product-w1              32      96 |                0.043     0.055 |   32 of 32
+terrain:product-w2              32     117 |               21.185    20.503 |    0 of 32
+terrain:product-w3              32     143 |               38.245    37.625 |    0 of 32
+terrain:product-w4              32     169 |               66.648    65.034 |    0 of 32
+terrain:product-w5              32     209 |               72.229    70.951 |    0 of 32
+terrain:reverse-brackets        32     274 |                0.489     1.304 |   19 of 32
+terrain:reverse-capitals        32     324 |                3.043     2.363 |   15 of 32
+terrain:reverse-digits          32     306 |                1.985     1.645 |   23 of 32
+terrain:reverse-lowercase       32     324 |               21.668    16.124 |    1 of 32
+terrain:sum                     64     238 |                0.739     0.927 |   54 of 64
+
+code: 256 rows, 845 places
+kind of row                   rows  places | bits a row:  her face  the walk | whole by the top: her face is not read here; the walk
+code:count                      32      32 |                0.726     0.744 |   27 of 32
+code:index                      32      32 |                0.564     0.685 |   26 of 32
+code:len                        32      32 |                0.104     0.202 |   32 of 32
+code:max                        32      32 |                0.047     0.043 |   32 of 32
+code:slice                      32     148 |                1.275     0.791 |   30 of 32
+code:sorted                     32     384 |                1.809     1.903 |   21 of 32
+code:sum                        32      56 |                0.335     0.341 |   30 of 32
+code:upper                      32     129 |                0.063     0.243 |   31 of 32
