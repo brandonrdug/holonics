@@ -1974,7 +1974,7 @@ mod tests {
         for _ in 0..3000 {
             z = mix(z);
             let b = [2u8, 2, 3, 7, 10][(z % 5) as usize];
-            let (x, y) = (u128::from(mix(z) % u64::from(b).pow(1 + (z >> 8) as u32 % 7)), u128::from(mix(z ^ 1) % u64::from(b).pow(1 + (z >> 16) as u32 % 7)));
+            let (x, y) = (u128::from(mix(z) % u64::from(b).pow(1 + (mix(z ^ 3) % 7) as u32)), u128::from(mix(z ^ 1) % u64::from(b).pow(1 + (mix(z ^ 4) % 7) as u32)));
             for minus in [false, true] {
                 let (p, q) = if minus { (x.max(y), x.min(y)) } else { (x, y) };
                 let (lines, answer) = sum_chain(p, q, minus, b).unwrap();
