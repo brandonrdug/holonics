@@ -1958,6 +1958,25 @@ impl Learner {
         self.with_field_mapped(field, from)
     }
 
+    /// [definition; the lead, December 3, the formal thread's F2] **The learner whose fovea reads the figures' addresses**
+    /// ([`crate::field::fovea::FoveaRows::figured`]), `ground` the chart's ground: the grades' rows and biases and the run begun at a figure's
+    /// laid at zero in the weighing, every other entry where it stood with its moments.
+    pub fn with_fovea_figured(&self, ground: usize) -> Result<Self> {
+        let Some(f) = self.field.fovea.as_ref() else { return refuse("figures on a field with no fovea") };
+        let at = self.field.fovea_at().ok_or(TowerError::Refused("a fovea with no place in the material"))?;
+        let w0 = at + f.k.len() + f.prior.len();
+        let old_end = w0 + f.weigh.len();
+        let total = self.field.material_len();
+        let (figured, weigh_from) = f.with_figured(ground)?;
+        let mut field = self.field.clone();
+        field.fovea = Some(figured);
+        let from: Vec<Option<usize>> = (0..w0).map(Some).chain(weigh_from.into_iter().map(|o| o.map(|i| w0 + i))).chain((old_end..total).map(Some)).collect();
+        if from.len() != field.material_len() {
+            return refuse("figures whose material does not map whole");
+        }
+        self.with_field_mapped(field, from)
+    }
+
     /// [definition; the lead, December 2, the formal thread's V1] **The learner whose fovea reads a key** ([`crate::field::fovea::FoveaRows::keyed`]):
     /// the key's row and bias laid at zero in the weighing, every other entry where it stood with its moments.
     pub fn with_fovea_key(&self) -> Result<Self> {
