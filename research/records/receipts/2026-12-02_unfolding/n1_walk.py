@@ -2,7 +2,7 @@
 """The reader as one walk over the written passage with a carried posterior, fitted and read on her saved rows (guess N1).
 
 usage: n1_walk.py HERE fit=ROWS:PARTS[,ROWS:PARTS ...] [NAME=ROWS:PARTS ...] [panel=NAME] [places=NAME] [kinds=K,K] [cache=DIR] [steps=N] [l2=X] [slopes=X]
-                  [lr=X] [lrs=X] [zero] [mixture] [local] [agree] [ride] [own] [given] [terms] [both] [handed] [mark] [closes] [lrr=X] [l2r=X] [seed=N] [out=FILE] [in=FILE]
+                  [lr=X] [lrs=X] [zero] [mixture] [local] [agree] [ride] [own] [given] [terms] [both] [handed] [mark] [closes] [census] [potential] [intensive] [lrr=X] [l2r=X] [seed=N] [out=FILE] [in=FILE]
 
 `out=FILE` keeps the fitted rates (written at each printed step) and `in=FILE` starts from kept ones (`steps=0` then reads
 without fitting). `lr` is the descent's step for the rates and `lrs` the step for their slopes over her read (both 0.05
@@ -28,6 +28,14 @@ feed), whatever place it stands at, and is done once the mark is read; a walker 
 With `mark closes` (beside `own given`) the walk's own comparison also credits a reading walker's choice between the hold and
 the move to the mark, the two held at their joint share: the mark reads no place of the passage, so no symbol the passage holds
 by chance credits it, and a hold's mass stands in the walk's own code spread over the alphabet as the rest's does.
+With `potential` the particles' phase carries a chemical potential over the act, the nats the joined face has gained over her
+face alone at the act's places so far: a particle condenses from the vapour (none) with it and leaves for the vapour against it,
+so where the particles have cost her they stop entering and leave, and where they have paid they stay.
+With `potential intensive` the potential is the gain a place, the nats gained over the act's places so far over their count:
+a chemical potential is intensive, and a sum over the act grows with its length (N1z of `GUESSES.md`).
+With `census` (beside `own given`) the walk's own code spreads the mass on no reading walker as a walker entered at any written
+place reads, the share of the written symbol among the passage's written places, in place of the alphabet's flat share, and the
+own comparison also credits the entering share: a walker that reads a symbol the passage holds by chance earns nothing.
 
 HERE is this file's folder (`u3_fields.py` names a worked chain's places by field). Each ROWS is a panel (name, prompt,
 reference; tab separated, a line feed written as backslash n) and each PARTS the lead's `read-kind-parts ... head reads` rows
@@ -260,10 +268,13 @@ class Batch:
 
 
 class Walk(torch.nn.Module):
-    def __init__(self, D, zero, tilted=True, local=False, agree=False, alphabet=257, terms=0, handed=False, given=False, marked=False, both=False, closes=False):
+    def __init__(self, D, zero, tilted=True, local=False, agree=False, alphabet=257, terms=0, handed=False, given=False, marked=False, both=False, closes=False, census=False, potential=False, intensive=False):
         super().__init__()
+        self.potential = potential
+        self.intensive = intensive and potential
         self.both = both and bool(terms)
         self.closes = closes and marked and given
+        self.census = census and given
         self.local, self.terms, self.handed, self.given, self.marked = local, terms, handed, given, marked
         nA = 7 + int(marked)  # with `mark`, the eighth move: to the unit's mark
         self.reading = [0, 1, 2, 3, 4] + ([7] if marked else [])
@@ -304,12 +315,16 @@ class Walk(torch.nn.Module):
         none = torch.ones(B)
         act = [torch.zeros(B, Tm), torch.zeros(B, Tm)]
         sus = [torch.zeros(B, Tm), torch.zeros(B, Tm)]
+        # with `potential`: the particles' chemical potential over the act, the nats their phase has gained over her face so far
+        # (a state carried from place to place, never trained through)
+        mu, n_mu = torch.zeros(B), torch.zeros(B)
         ll, rho, hit, tops, own = [], [], [], [], []
         feat = bt.phi  # [B, Tm]
         k0 = 0.0 if self.zero else 1.0
         for j in range(bt.Nm):
             live = (j < bt.n)
             tt = bt.a + j
+            pot = mu / n_mu.clamp(min=1.0) if self.intensive else mu
             written = (bt.pos < tt[:, None]).float()
             h = bt.reads[:, j, :] * k0
             he = bt.terms[:, j, :] * k0 if self.terms else h
@@ -317,17 +332,21 @@ class Walk(torch.nn.Module):
             z0 = torch.zeros(())
             xe, xd, xg = (h @ self.r_ent, h @ self.r_dir, h @ self.r_edge) if self.both else (z0, z0, z0)
             xu, xf = (h @ self.R_unit.T, h @ self.R_fig.T) if self.both else (z0, z0)
-            ent = torch.sigmoid(he @ self.w_ent + self.b_ent + xe)
+            ent = torch.sigmoid(he @ self.w_ent + self.b_ent + xe + (pot if self.potential else 0.0))
             pf_dir = torch.sigmoid(he @ self.w_dir + self.b_dir + xd)
             pu = torch.softmax(he @ self.W_unit.T + self.b_unit + xu, dim=1)
             pf = torch.softmax(he @ self.W_fig.T + self.b_fig + xf, dim=1)
             pe1 = torch.sigmoid(he @ self.w_edge + self.b_edge + xg)
             pe = torch.stack([1 - pe1, pe1], dim=1)
+            # with `potential`: a particle leaves for the vapour against the chemical potential, and condenses with it (below)
+            adjA, adjS = torch.zeros(B, 1, self.WA.shape[0]), torch.zeros(B, 1, len(S_MOVES))
+            if self.potential:
+                adjA[:, 0, 6], adjS[:, 0, 5] = -pot, -pot
             # the walkers' moves: a softmax a place over the moves, by what the next place is
             if not self.handed:
                 lgA = la[:, None, :] + self.cA.T[feat] + bt.ns[..., None] * self.cAs + bt.ne[..., None] * self.cAe
-                pA_both = torch.softmax(lgA, dim=2)
-                pS_both = torch.softmax(ls[:, None, :] + self.cS.T[feat], dim=2)
+                pA_both = torch.softmax(lgA + adjA, dim=2)
+                pS_both = torch.softmax(ls[:, None, :] + self.cS.T[feat] + adjS, dim=2)
             pool = none.clone()
             readers, sus_new, readers_own = [], [], []
             mrk, mrk_own = torch.zeros(B), torch.zeros(B)  # the mass on walkers that moved to the unit's mark
@@ -335,8 +354,8 @@ class Walk(torch.nn.Module):
             for d, (G, shift) in enumerate(((bt.Gf, 1), (bt.Gb, -1))):
                 m, s_ = act[d], sus[d]
                 if self.handed:
-                    pA = torch.softmax(la[:, None, :] + self.cA[d].T[feat] + bt.ns[..., None] * self.cAs[d] + bt.ne[..., None] * self.cAe[d], dim=2)
-                    pS = torch.softmax(ls[:, None, :] + self.cS[d].T[feat], dim=2)
+                    pA = torch.softmax(la[:, None, :] + self.cA[d].T[feat] + bt.ns[..., None] * self.cAs[d] + bt.ne[..., None] * self.cAe[d] + adjA, dim=2)
+                    pS = torch.softmax(ls[:, None, :] + self.cS[d].T[feat] + adjS, dim=2)
                 else:
                     pA, pS = pA_both, pS_both
                 if self.given:
@@ -396,7 +415,9 @@ class Walk(torch.nn.Module):
             readers[0] = readers[0] + pf_dir[:, None] * entries
             readers[1] = readers[1] + (1 - pf_dir)[:, None] * entries
             if self.given:
-                eo = (pool * ent).detach()[:, None] * E
+                # with `census` the own comparison also credits the entering share: an entry pays where its address reads the
+                # written symbol more often than a walker entered at any written place does
+                eo = (pool.detach() * ent if self.census else (pool * ent).detach())[:, None] * E
                 readers_own = [readers_own[0] + pf_dir[:, None] * eo, readers_own[1] + (1 - pf_dir)[:, None] * eo]
             none_new = pool - entries.sum(1)
             # the written symbol, and Bayes's rule
@@ -424,8 +445,15 @@ class Walk(torch.nn.Module):
             q = held * pxj + h0.sum(1) + h1.sum(1) + hm
             q = torch.where(live, q, torch.ones_like(q)).clamp(min=1e-30)
             ll.append(torch.where(live, torch.log2(q), torch.zeros_like(q)))
+            if self.potential:
+                mu = (mu + torch.where(live, torch.log(q) - torch.log(pxj.clamp(min=1e-30)), torch.zeros_like(q))).detach()
+                n_mu = n_mu + live.float()
             # the walk's own code of the written symbol, as a receiver in its own right: its mass on the symbol, the rest spread over the alphabet
-            if self.given:
+            if self.given and self.census:
+                # the null is the walker entered at any written place: the share of the written symbol among the written places
+                c_x = (written * match).sum(1) / written.sum(1).clamp(min=1.0)
+                q_own = ((held.detach() + hold_own) * c_x + ((readers_own[0] + readers_own[1]) * match).sum(1) + mrk_own * bt.ismark[:, j]).clamp(min=1e-30)
+            elif self.given:
                 q_own = ((held.detach() + hold_own) / self.alphabet + ((readers_own[0] + readers_own[1]) * match).sum(1) + mrk_own * bt.ismark[:, j]).clamp(min=1e-30)
             else:
                 q_own = (held / self.alphabet + ((readers[0] + readers[1]) * match).sum(1) + mrk * bt.ismark[:, j]).clamp(min=1e-30)
@@ -517,7 +545,8 @@ def main():
         (fit if seen[r.kind] % 2 == 1 else held).append(r)
     print(f"fit rows {len(fit)} ({sum(r.n for r in fit)} places), the other half {len(held)} ({sum(r.n for r in held)} places); her read {fit[0].reads.shape[1]} coordinates on a scale of {scale:.4f}; alphabet {A}; grounds ahead {K}, figures from an edge {KF}, units behind {U}")
     model = Walk(fit[0].reads.shape[1], zero, "mixture" not in flags, "local" in flags, "agree" in flags, A,
-                 fit[0].terms.shape[1] if "terms" in flags else 0, "handed" in flags, "given" in flags, "mark" in flags, "both" in flags, "closes" in flags)
+                 fit[0].terms.shape[1] if "terms" in flags else 0, "handed" in flags, "given" in flags, "mark" in flags, "both" in flags, "closes" in flags,
+                 "census" in flags, "potential" in flags, "intensive" in flags)
     if inp:
         kept, mine = torch.load(inp), model.state_dict()
         for k_, v in list(kept.items()):

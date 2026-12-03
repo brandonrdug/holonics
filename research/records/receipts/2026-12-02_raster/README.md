@@ -15,6 +15,8 @@ takes, with its atom law of this day).
 | `SCORE_R1.md`, `VOICE_R1.txt` | G-R1's first lap scored (1,800 sections, arm and control at their lap means) and its sound panel read by `voice.py`. |
 | `SCORE_R1_lap2.md`, `VOICE_R1_lap2.txt` | Its second lap, three steps of 600 sections: the copy's curve and the text over both laps. |
 | `GUESSES_R2.md` | G-R2, fixed on December 3 at 03:16 UTC before any write or training on either: the raster joins the main line from T1's control end as two arms, the unmarked slice and the marked one (a line end after every 28 samples), beside a control, with seven guesses. |
+| `SCORE_R2.md` | G-R2 scored at step 3's mean: the three arms' raster panels, text and sound; the line takes the unmarked slice by the guess's rule, and the marked writes hold the strongest copy by the margin (+0.38 against +0.18). |
+| `GUESSES_R3.md` | G-R3, fixed on December 3 at 06:49 UTC before any write or training on it: the marked slice derived again from R2U's end beside a control on the unmarked store, in the margin's units, with the seam row read apart. |
 
 What the measures mean, in a line each (`raster_panel.py read`): `ink` the share of samples whose level's middle stands at half the
 range or more; `under` the share of that ink standing under ink in the line above within one place; `same` the share of samples at

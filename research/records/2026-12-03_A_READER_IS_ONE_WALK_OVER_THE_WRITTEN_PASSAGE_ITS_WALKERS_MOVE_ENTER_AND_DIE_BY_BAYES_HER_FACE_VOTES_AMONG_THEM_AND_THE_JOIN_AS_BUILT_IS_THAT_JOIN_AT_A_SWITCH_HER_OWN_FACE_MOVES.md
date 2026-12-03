@@ -619,3 +619,64 @@ kept scan, and its covector joins the material at `walkers_at()`. No hypothesis,
 The card refuses walkers only where the fovea's budget, which holds the vote's bins, does not stand. On 3 of the line's sections
 from N1s's founding (`own`) on V1's arm's sixth state, every read and return of the card equals the host's (`STORE_PARITY_DONE
 calls=6 unequal=0 … EQUAL`): the card took 4,669 ms and the host 420,573 ms on 12 threads.
+
+## 14. The reader read as particles of information transported through junctions (Brandon, December 3, 06:26Z)
+
+**14.1 The correction.** Brandon did not see the point of calling the reader a walk: it is particles of information swinging
+through junctions by free-energy transport, diffusion. Read in those words the object of §2 is one physical system, and the
+names change in the records and messages from here:
+
+| as written above | the object |
+|---|---|
+| a walker, its mass | a particle of information, a density over the written places |
+| a reading walker's moves (step, skips, next unit) | transport through junctions: the word breaks, the line ends, a figure's edges |
+| a holding walker | a particle held in a well, the grip of a swing |
+| the mass on none | the vapour |
+| entering, leaving | condensation from the vapour, evaporation into it |
+| a walker that read wrong dies | absorption at the written symbol (the killed diffusion of Feynman and Kac); the absorbed mass is the survivors' gain, an exchange and never a deletion (atlas `receiver.population-death-exchange`) |
+| a hand | the sign of the drive, the particle's momentum along the passage |
+| the move to the unit's mark | arrival at the unit's closing junction |
+
+The survivors are the posterior, and her face and the particles join as two potentials added: `log q = log p + log((1 − ρ) +
+ρ f/⟨p, f⟩)`, her free energy and the particles' tilt. The code's module keeps its word `walkers` while the card's realization
+lands, and the word follows in one change after it (a word bars no mechanism; the change is the agent's).
+
+**14.2 What the physics changes in the law.** Two terms the record treated as free numbers are laws of transport.
+
+- *Local detailed balance.* A crossing's rate over its reverse is the exponent of the free energy it releases and the work the
+  drive does on it; with no drive there is no current (atlas `heat.independent-affinities-count-cycles`,
+  `aeon.kolmogorov-converse`, `aeon.reversed-chain-is-adjoint`). The reader's drive is the written clock. So a copy's motion
+  forward and a reversal's backward are one landscape with the drive's sign turned, and a reversal is a particle reflected at
+  its operand's edge, a junction. The rates are fitted per hand today (§11.6's biases per hand): a hand's menu is the other
+  hand's under the drive's sign, which halves the menus' free biases and lets what a copy teaches carry to a reversal.
+- *Exchange with the vapour at a chemical potential.* The entering share is one fitted rate (0.93 under N1x's control): at every
+  place nine tenths of the vapour condenses, whether the particles have read right through the act or wrong at every place.
+  N1m and N1y measured the cost: on the lined sums and differences and the code panel's sums, where the passage holds no source
+  for the answer, the particles cost her 0.6 to 1.5 bits a row under N1s's rates and more under a fit that opened the entry
+  (§N1m, §N1y of `GUESSES.md`). The phase carries a chemical potential over the act, the nats the joined face has gained over
+  her face alone at the act's places so far; a particle condenses with it and evaporates against it. It is the as-built
+  switch's running sum (G18) read as the phase's free energy, so the switch the walk replaced (§2) returns as a state of the
+  particles. Guess N1z (fixed 06:29Z) tested it on the ruler beside N1x's control, ten passes from N1s's rates: the lined sums
+  fell from 1.35 to 0.92 bits a row and the differences from 2.03 to 0.90 (49 of 64 whole against 41), the code panel read
+  her face's own code on every kind (the particles stay in the vapour there), and the lined products of two to five figures
+  came 1.5 to 3.0 bits a row under the control. The held chains rose from 1.30 to 2.00 nats a step and the lowercase copies
+  from 3.54 to 3.83 bits a row, at a row's last place. As written the potential was a sum over the act, which grows with the
+  act's length, and the fit offset it by a lower opening (the entering bias 2.37 against 2.60); a chemical potential is
+  intensive, the free energy a particle, and N1za reads it as the gain a place: the held chains 1.21 nats a step against the
+  control's 1.30, the lowercase copies 1.76 bits a row against 3.54 (15 of 32 whole by the top against 4) with no close, the
+  lowercase reversals 0.56 against 0.84, the brackets' moves at half the control's, the code panel at her face's own code; the
+  sums 1.19 against 1.35 and the differences 1.78 against 2.03. What it leaves on the sums is their opening: a sum's answer is
+  three or four places, and its first place's mass (0.125) is the opening rate's, set by the slopes on her read that no lined
+  sum's row has fitted. On the line every kind's rows deposit into those slopes.
+
+  The engine takes it as the rows' word `potential` (`WalkerRows::potential`, `found-walkers ... potential`): the walk carries
+  its act's gain, `log₂ Q` at each settled place with `Q` the factor Bayes's rule gives the written symbol (the partition
+  function's ratio of the joined face to hers), and its count; the gain a place is added to the entering share's log-odds and
+  taken from every leaving's, at zero at an act's first place and outside every act. The scan runs on the host inside the card
+  run (§13.7), so the card's realization carries it as it stands; the host's reads and return stand within `2^(−16)` of the
+  ruler's under `potential intensive` (`the_scan_and_its_return_stand_within_a_grain_of_the_rulers`).
+
+**14.3 The table world leaves the work.** The table world of T1 (records under a whole printed operation table, the letters
+standing for values) is the naive tiling of coordinates Brandon had warned against; T1 missed every clause and her writes of
+its asks fell (127 of 174 against 146). No world, panel or design is built on a printed table of every pair's result. A
+rule a passage carries is read from the passage's own propagation, never from a grid laid above it.
