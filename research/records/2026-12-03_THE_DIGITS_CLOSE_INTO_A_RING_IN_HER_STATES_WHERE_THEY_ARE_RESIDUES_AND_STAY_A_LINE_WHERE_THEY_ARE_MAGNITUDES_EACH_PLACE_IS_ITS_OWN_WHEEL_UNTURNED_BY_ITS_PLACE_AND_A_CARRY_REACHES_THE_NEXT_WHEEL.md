@@ -225,11 +225,70 @@ round. At the tens the ring closes, 9 and 0 confused as much as neighbours (0.05
 units they are confused at about two fifths of a neighbour's share (0.019 to 0.036 against 0.054 to 0.087): the tens is where a
 carry lands, and a carry is one step of the ring.
 
-## 8. What this could repeat
+## 8. Her chains break where a digit crosses a line, and her state holds a turn's roles without its count
+
+Brandon asked, at 07:01 UTC, whether her network grows characteristic shapes, the way a carbon ring or a helix of DNA is a
+repeated unit. A worked chain repeats one unit: a turn of three lines (a state, a product, a sum), each turn one strand digit
+shorter and one settled digit longer, a helix of pitch one place a turn. This section reads where her free chains fail, and what
+her state holds of that unit.
+
+**Where the free chains first leave the page** ([`chain_breaks.py`](receipts/2026-12-03_geometry/chain_breaks.py), G1's two arms
+at their sixth step, the 48 chains of two places or more of the worked panel, each chain's first place where her write and the
+reference part, named by its field):
+
+| first departure at | A (worked and rules) | C (rules alone) |
+|---|---|---|
+| the first state's strand (a copy of the question's operand) | 13 | 15 |
+| a product's first operand (the strand's last digit, from the state line above) | 11 | 15 |
+| a later state's strand (its first place, from the state three lines up; its later places) | 5 | 1 |
+| the multiplier, a product's second operand, a sum's operand (copied from the lines above) | 5 | 5 |
+| a product's answer (the table) | 8 | 7 |
+| a form or the line end after the question | 5 | 5 |
+| chains written whole | 1 | 0 |
+
+So 34 of A's 47 departures, and 36 of C's 48, stand at a digit carried from one line to a later one, and 8 and 7 at a
+computation. A chain fails where a digit crosses a line, which is where the record of December 2 called the written symbol
+"the lock her stores lack". For `65 * 8` under A she writes the first turn whole and opens the second as `0 3 * 8 + 4`, where
+the strand's first place is the `6` of the state line three lines up. For `49 * 5` she writes the head's product as `8 * 5`,
+where the head digit is the `9` that ends the strand in the line above. Neither source is a unit's first or last place, and
+neither is reached by a run whose place before agrees. Her reader offers no hypothesis there (the kinds of
+`crates/engine/src/field/fovea.rs` as built, `agent-inferred` from their law).
+
+**What her state holds of the turn** ([`helix_ruler.py`](receipts/2026-12-03_geometry/helix_ruler.py), the same arms' held worked
+rows, 3,914 places in the 48 chains of three turns or more). Each place is named by its turn and by its phase in the turn,
+fifteen phases in the page's order, from the newest settled digit through the sum's line end. Guess H1
+([`GUESSES.md`](receipts/2026-12-03_geometry/GUESSES.md)) fixed a helix before the read: a loop of the phases with a rise along
+the turns.
+
+- **Each phase is held as a role.** Inside a chain, her unit read at a phase and at the same phase one turn on agree at a median
+  cosine of 0.80 under A, against 0.32 for two different phases at the same distance in places. The phase is not its symbol: the
+  same phase writing different digits agrees at 0.71, two phases writing the same digit at 0.43. The roles stand further apart
+  with practice: the difference is +0.38 at the base, +0.40 under C and +0.48 under A.
+- **The roles do not close into a loop in the page's order.** The phases' centroids fit a ring at +0.09 and a line at +0.15,
+  both under the shuffled 95th of +0.23. Round her first plane they group by what they do: the second operands with the
+  strand's first place and the operands copied from it; the answers with the line ends; the strand's later places with the
+  settled digits, the carry and the multiplier.
+- **The turns stack with no rise.** From one turn to the next a phase's centroid moves 0.07 of the phases' spread from their
+  centre. The phases' steps share a direction at a mean cosine of 0.06, above the shuffled turns' 0.00 (95th 0.03) but far
+  under a helix's.
+
+So her state is a stack of roles: each turn lands on the same fifteen sites, grouped by kind, and nothing in her state says
+which turn it is. A carried digit's source is a role one turn back or one line up, and a read keyed on her state alone sees
+every turn's copy of that role alike. The turn is told by the passage's landmarks, the units counted back from the present
+and the figures counted from a unit's end, and that is the law the record of December 2 fixed as F2 (atlas
+`receiver.address-is-a-word-a-digit-a-grade`): on 480 drawn chains the head digit stands at the last place of the fifth figure
+from the end of the line above at 1.000, and the strand's first place after settled digits at the first place of the fifth
+figure from the end of the state line three lines up at 1.000. Counted from the end, these addresses hold while the settled
+digits grow, which is the screw of the chain's helix. The helix is in the page's landmarks, and her state supplies the role
+that picks among them. F2 is ordered as one arm beside the line, guess F2b
+([the unfolding guesses](receipts/2026-12-02_unfolding/GUESSES.md)).
+
+## 9. What this could repeat
 
 - **A read over a mean.** Each table names its kind of rows and its count of places, and none of them is a mean over the field.
 - **A shape claimed from its count.** §5 reports that random sets make more shells than hers, and the count of polyhedra is not
-  read as a finding.
+  read as a finding. §8's helix was fixed as a guess before its read and missed, and the stack of roles is read beside its
+  shuffled nulls.
 - **Bits as progress.** No code in nats enters this record. The reads are shapes in her states beside the panel's writes of the
   same states.
 - **A ruler as machinery.** `ring_ruler.py` measures what her states hold. A law that builds the gear is the machine's, and it

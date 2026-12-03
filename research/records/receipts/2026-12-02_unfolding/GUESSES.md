@@ -1558,3 +1558,41 @@ to +5.86 and +2.64: ten passes moved the pair half a bit each way. The long copi
 read, not yet placed; the reading that would place them is the arm's places by field on those rows. The close is a word of the
 engine's walkers (`own closes`), held against the ruler; it does not enter the line on this guess, and W0 may read it as a
 second founding beside N1s's, a read and no change to the line.
+
+## F2b: the figure address alone, beside the line (fixed 2026-12-03T12:16Z from `date -u`, before any build)
+
+F2's law as fixed above. It enters alone, because F1's slip is not in the line's state (its fovea words end `keyed opening 1
+switched running gained`).
+
+**The build.**
+- The word is `figured`, after `keyed`, with `ground G`.
+- At each place inside an act, the hypotheses are Begin(u, k) and End(u, k): the first and last place of the `k`-th figure
+  from the end of the `u`-th unit behind, `k` up to 6 (the figures a state line `D X * m + c` holds).
+- Each hypothesis's evidence is its log-weight alone: `⟨a_unit(u) + a_fig(k) + a_edge(e), r̂⟩` plus the three biases.
+- It is founded by a host fit on the line's rows, as F1 was.
+
+**The arm.** It runs from G1A's sixth step on the line's terrain, six steps of 100 sections. Its control is the line itself
+(L1), the same steps from the same state. Each step is read with
+[`chain_breaks.py`](../2026-12-03_geometry/chain_breaks.py) and [`helix_ruler.py`](../2026-12-03_geometry/helix_ruler.py).
+
+What stands first, at G1A's sixth step (the arm's base): of 48 free chains of two places or more, 1 is written whole. Of the
+47 first departures:
+- 11 stand at a product's first operand, the address End(1, 5);
+- 3 stand at a strand's first place after settled digits, Begin(3, 5);
+- 13 stand at the first state's strand, where the unit edge Begin(1) already reads the source;
+- 8 stand at a product's answer.
+
+Her state holds each phase of a turn at 0.71 against itself one turn on, and a turn moves it 0.07 of its spread (the
+geometry record's §8).
+
+- (a) At step 3, the first departures at End(1, 5) and Begin(3, 5) together number a third of L1's at its step 3 or fewer.
+- (b) At step 6, whole chains number L1's plus 4 or more.
+- (c) At step 6, no other kind of the panel stands more than 4 wholes under L1.
+- (d) Her turn rise stays under 0.1 of the loop's radius: the reader carries the turn, so her state need not.
+
+**What a miss would name.**
+- (a) missed with the address's share high at those places: the switch stays shut there, and the term is the switch's key.
+- (a) missed with the share low: her read at the place does not tell one address from another, and the kind needs the act's
+  count of turns as a read.
+- (a) held and (b) missed: the departures move to the first state's strand, where Begin(1) stands already and the weight is
+  the term.

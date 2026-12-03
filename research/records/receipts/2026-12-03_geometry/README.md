@@ -9,8 +9,15 @@ The record: [the digits close into a ring in her states](../../2026-12-03_THE_DI
   counts. It reads the rows the engine writes for a held set through
   `n1_walk.load_parts` of [the walk's receipts](../2026-12-02_unfolding/README.md), or that function's cached `.npz`, with the
   state's CODEC. Its first run, on the rows of the F1 arm's state, printed the tables of §2 and §3.
+- [`chain_breaks.py`](chain_breaks.py): the table of §8, where her free worked chains first leave the page, by the field
+  of the place. It reads a `write-next` run's `forms.written` on the worked panel.
+- [`helix_ruler.py`](helix_ruler.py): the reads of §8 (guess H1), on the same rows as `ring_ruler.py`. It names each place
+  of a worked chain by its turn and its phase, then reads three things:
+  - the phases' loop (ring and line fits with a shuffled null);
+  - the turns' rise (the phases' steps from turn to turn, with the turns shuffled);
+  - each phase's recurrence one turn on, split by symbol.
 - [`GUESSES.md`](GUESSES.md): guesses on the geometry, fixed before their reads (G1: worked chains beside the rules world keep
-  the wheels).
+  the wheels; H1: a worked chain is a helix in her state).
 - The rows, the states, the encodings and the codec are private and stay under `.local/` on the PC. Nothing here holds them.
 
 Host only (a ruler): numpy, and ripser for `--loops`. The reads of §4 (the encodings) and §5 (the held sets as a complex,
