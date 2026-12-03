@@ -1,0 +1,5 @@
+step 0 (1 s): fit worked -0.000, binary -0.000 | held worked 0.001, binary 0.001 (bits a compared figure)
+step 200 (64 s): fit worked 4.259, binary 1.906 | held worked 1.742, binary 1.984 (bits a compared figure)
+step 400 (125 s): fit worked 4.329, binary 1.931 | held worked 1.687, binary 2.006 (bits a compared figure)
+step 600 (202 s): fit worked 4.368, binary 1.890 | held worked 1.679, binary 2.001 (bits a compared figure)
+step 800 (287 s): fit worked 4.363, binary 1.922 | held worked 1.681, binary 1.986 (bits a compared figure)
