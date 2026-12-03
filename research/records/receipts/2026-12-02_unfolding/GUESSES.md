@@ -725,6 +725,31 @@ read by who paid says so. (c) with the run after the value cheap: her codes weig
 where a count of agreeing places does not, and the ruler is redone on her codes before any kind is ordered. (d) with the
 two-value rows low under a switch read at each place: the bare ask's term was not the switch alone.
 
+**T1 scored (2026-12-03T05:38Z from `date -u`), from the lead's three steps of 100 sections** (arm and control from V1A's step
+6, the control the same sections without the world; `t1_places.py` on the lead's `read-place-shares` of the panel's 54
+records with the chain given, at the control's step 0 and both lines' step-3 means: `t1_places.out`). No clause holds; (d) is
+unscored, the run having written no bare question.
+
+- (a) Missed. Before any section a record's answer reads 0.588 nats a place (asked 0.35 or less), the reader's share 0.998.
+  After 300 sections 0.383 in the arm against the control's 0.550 (asked 0.10 or less), the share 0.992; the held letters'
+  rows 0.516 against the section letters' 0.251, dearer by 0.27 (asked within 0.05).
+- (b) Missed. After 300 sections an answer under a ring reads 0.395 nats a place and under a drawn table 0.312 (asked within
+  0.03), the reader's share 0.99 under both; rows whose two signs mix a ring and a drawn table 0.458.
+- (c) Missed in two parts of four. A step of a chain costs 19.9 nats (the control's 39.3), the run after the value 0.547 of it
+  (asked 0.6 or more); a record's left side inside parentheses 5.17 nats over its five places (asked 1.5 or more), at its
+  line's first place 2.51 (asked 0.3 or less).
+
+Her writes beside it (the lead's report): the asks' first symbol against the reference 127 of 174 in the arm at step 3
+against 146 in the control; the held records written from the chain's start answer 4 of 54 at their first place against 6,
+then repeat one record line or drift into new letters. Read with the chain given, the joined face's top is the answer at 153
+of 174 in the arm (section letters 82 of 87, held 71 of 87) against the control's 155 (79 and 76): the world moved the
+answer from her face onto the reader (her own face 1.80 nats a place there against 1.48, the switch 0.77 against 0.59) and
+the held letters' answers fell.
+
+What the miss names, by the guess's own reading. (a) with the held letters dearer by more than 0.05: the key reads which
+symbols stand at the place, and its refit on her read less its symbol part is the next term the guess named. The line does
+not take the table world on this guess: the writes moved down where the code with the chain given moved up.
+
 ## N1: the reader as one walk with a carried posterior (fixed 2026-12-03T02:20Z from `date -u`, before the ruler exists and before any read of it on her rows; host only, nothing trained)
 
 The law under test (the record of December 3, the reader as an alignment). The reader's kinds as built (held lags, mirrors,

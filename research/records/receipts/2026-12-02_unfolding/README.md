@@ -111,6 +111,11 @@ card by the lead's line) is not in the tree; each script takes it as its argumen
   agreement back from the place is the longest, over the passage and over the question above alone, how often the world's
   run stands and what share hold the written symbol. Its planted law, printed first: a place inside a run the world moves
   whole reads as a standing run at every place (31,932 of 31,932 and 11,927 of 11,927).
+- `t1_places.py`, `t1_places.out`: guess T1 scored on the lead's `read-place-shares` of the table panel's 54 records with the
+  chain given, at the control's step 0 and both lines' step-3 means: each reference place named by the world's own law
+  (`table_sources`), a record's answer by its letters and by its tables (a ring where a sign's values stand in a cycle, else
+  drawn), a chain's step with the run after the value's share, and a record's left side at its line's first place or inside
+  parentheses. Counts and means only; the rows and the states are not in the tree.
 - `s1_switch.py`, `s1_switch.out`, `s1_switch_plant.out`, `s1_switch_split.out`: the switch that joins her face and the reader,
   read on the held worked chains by field under the built law and five others (a key over her own read at the place with no
   sum; with the act's sum; with the sum restarted at each line and at each field; with the act's sum heard through a gain),
