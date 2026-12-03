@@ -156,6 +156,19 @@ card by the lead's line) is not in the tree; each script takes it as its argumen
   withdrawn before any step trained from it; `v1p_switch.out` is the fit with the moves' training rows beside them.
 - `s1e_bits_6.out`: `u3_bits.py` on the valve's arm and its control at the founding and after 600 sections (guess S1e's
   score): the held worked chains by part, her face alone and the joined write's bits a place and a step.
+- `n1_walk.py` with `n1_walk_mixture.out`, `n1w_zero30.out`, `n1w_zero70.out`, `n1w_warm40.out`, `n1w_local30.out`,
+  `n1w_transfer.out`: the reader as one walk over the written passage with a carried posterior (guesses N1 and N1w; the
+  record of December 3, the reader as one walk). From the lead's `read-kind-parts ... head reads` rows at one state it
+  takes her face's codes and her read at each place, lays the walk over the passage's own places (a mass on no walker, on
+  walkers about to read a place in either hand and on walkers holding one; moves, entries at landmark addresses and
+  Bayes's rule at the written symbol), fits each rate's bias and its slopes over her read on the alternate half of the fit
+  rows and reads the other half, each named set by kind of row and the worked panel by field. `mixture` joins by the plain
+  mixture (N1 as first fixed, missed); the default joins by her face's vote among the walkers (N1w); `zero` holds every
+  slope at zero; `local` holds the carried posterior between places, so a rate is credited by its own place's code alone.
+  The outputs: the plain mixture (16 passes); every slope at zero (30 passes, then 40 more); the slopes fitted from the
+  thirtieth (40 passes); the same start under `local` (30 passes); and the fitted walk read with no further fit on the lined
+  panel of moves and the code panel. The rows and the fitted rates are not in the tree; the outputs hold means, counts and
+  the rates with her read at zero.
 
 Verification of the worked chain's change (December 2, 20:35 UTC, the same container): `cargo test -p athena --lib worked`
 passed, `python3 tools/test_unfold_world.py` passed, and `bash tools/lean_check.sh HolonicsResearch.Mathematics.Unfolding` built

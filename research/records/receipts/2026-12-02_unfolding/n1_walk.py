@@ -6,7 +6,9 @@ usage: n1_walk.py HERE fit=ROWS:PARTS[,ROWS:PARTS ...] [NAME=ROWS:PARTS ...] [pa
 
 `out=FILE` keeps the fitted rates (written at each printed step) and `in=FILE` starts from kept ones (`steps=0` then reads
 without fitting). `lr` is the descent's step for the rates and `lrs` the step for their slopes over her read (both 0.05
-where not given); a fit of the slopes begun from the rates fitted with `zero` takes `in=` that fit.
+where not given); a fit of the slopes begun from the rates fitted with `zero` takes `in=` that fit. With `local` the carried
+posterior is held between places (read at the next place, never trained through), so each rate is credited by the code of its
+own place alone: the covector an engine can take with no pass back along the passage.
 
 HERE is this file's folder (`u3_fields.py` names a worked chain's places by field). Each ROWS is a panel (name, prompt,
 reference; tab separated, a line feed written as backslash n) and each PARTS the lead's `read-kind-parts ... head reads` rows
@@ -230,8 +232,9 @@ class Batch:
 
 
 class Walk(torch.nn.Module):
-    def __init__(self, D, zero, tilted=True):
+    def __init__(self, D, zero, tilted=True, local=False):
         super().__init__()
+        self.local = local
         P = torch.nn.Parameter
         self.zero, self.tilted = zero, tilted
         self.WA, self.WS = P(torch.zeros(len(A_MOVES), D)), P(torch.zeros(len(S_MOVES), D))
@@ -337,6 +340,9 @@ class Walk(torch.nn.Module):
             none = lv * (none_new * pxj + off_end) / q + (1 - lv)
             sus = [lv[:, None] * sus_new[0] * (pxj / q)[:, None], lv[:, None] * sus_new[1] * (pxj / q)[:, None]]
             act = [lv[:, None] * torch.cat([torch.zeros(B, 1), h0[:, :-1]], dim=1) / q[:, None], lv[:, None] * torch.cat([h1[:, 1:], torch.zeros(B, 1)], dim=1) / q[:, None]]
+            if self.local:
+                # the carried posterior is a state read at the next place and never trained through: every rate is credited by its own place's code alone
+                none, sus, act = none.detach(), [v.detach() for v in sus], [v.detach() for v in act]
         return torch.stack(ll, dim=1), (rho, hit, tops)
 
 
@@ -399,7 +405,7 @@ def main():
         seen[r.kind] += 1
         (fit if seen[r.kind] % 2 == 1 else held).append(r)
     print(f"fit rows {len(fit)} ({sum(r.n for r in fit)} places), the other half {len(held)} ({sum(r.n for r in held)} places); her read {fit[0].reads.shape[1]} coordinates on a scale of {scale:.4f}; alphabet {A}; grounds ahead {K}, figures from an edge {KF}, units behind {U}")
-    model = Walk(fit[0].reads.shape[1], zero, "mixture" not in flags)
+    model = Walk(fit[0].reads.shape[1], zero, "mixture" not in flags, "local" in flags)
     if inp:
         model.load_state_dict(torch.load(inp))
     if steps:

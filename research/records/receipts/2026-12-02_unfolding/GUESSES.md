@@ -743,3 +743,33 @@ a switch set at 0.1 acts at 0.93. That is where the closes' swings under each re
 The guesses are N1's own, (a) to (d) with the same numbers, on the same rows and state, for this join; and (e): with her
 read unread (every slope at zero) the mass on walkers with her read at zero rises above a half at entry, where the plain
 mixture's fell.
+
+**N1w scored, 2026-12-03T03:04Z from `date -u`** (`n1w_zero30.out` and `n1w_zero70.out`: every slope at zero, 30 passes and 40 more;
+`n1w_warm40.out`: the slopes over her read, 40 passes begun from the thirtieth pass of the zero fit; all on the fit half of the
+468 training rows, read on the other half and on the 48 held chains, 216 steps, 8,218 places).
+(a) HIT: the held chains at 0.53 nats a step, her face alone 12.42 and the kinds as built with the slip fitted 3.82. The
+other half of the training rows reads as the fit half does (the widest products 6.9 bits a row against 5.4, her face alone 171
+and 179), so the slopes did not read which rows they were fitted on.
+(b) By field, bits a place, her face alone and the walk: a state's strand, later places 1.992 and 0.008, HIT; a product
+record's first operand 0.970 and 0.009, HIT; the space after a state's strand 0.013 over its 160 places, HIT; the answer's
+leading digits 1.598 and 0.579, HIT; the carry 1.564 and 0.133, MISSED by falling. The reason fixed for the carry (no place
+of the passage holds it) was false: the carry is the leading digit of the sum's answer on the line above, and a walker
+entered there reads it (walkers hold 0.997 of the mass at the carry, 0.75 of it on the written symbol).
+(c) HIT: at every form field her face writes under 0.01 bits a place the walk stands at her face's cost or under it to the third place (the
+line feed 0.007 and 0.007).
+(d) MISSED: 5.90 nats a step at 30 passes and 5.53 at 70. With no read of her state the carried posterior holds a run once
+it has begun (a state's strand, later places 0.056 bits a place) and the descent finds the chain's period (an entry three
+units behind 0.84 of the unit digit), and the first places stay at her face's cost or over it (the product's first operand
+1.118, the carry 1.127, the newest settled digit 1.539): which address to enter at is told by her read of where she stands
+in the line. The clause fixed for this miss holds, and its read by set of symbols is `n1w_transfer.out`, below.
+(e) 0.414 at 30 passes and 0.697 at 70: HIT at the longer fit, where the plain mixture's fell to 0.091.
+
+Beside the guesses, read and not guessed. With the carried posterior held between places (`local`; `n1w_local30.out`, 30
+passes from the same start) the held chains stand at 0.76 nats a step, the fit rows at 0.0294 bits a place against 0.0187
+for the full return at its thirtieth pass: a rate credited by the code of its own place alone learns the walk. Rows whose
+every place has the written symbol on top of the joined face, the chain given (a ruler): 23 of the 48 held chains under
+the full return, 21 under the local one. And the read by set of symbols (`n1w_transfer.out`): the walk fitted on the worked
+world's rows alone, read on the lined panel of moves and the code panel, stands at her face's cost or over it there (moves
+of lowercase, never trained: a close 32.8 bits a row against her face's 31.7, a reverse 22.6 against 21.7, a copy 8.2 against
+9.6; `sorted` 2.6 against 1.8): rates fitted on one world do not carry the addresses of another, and the fit that holds every
+world's rows together is the next read (`n1w_joint30.out`).
