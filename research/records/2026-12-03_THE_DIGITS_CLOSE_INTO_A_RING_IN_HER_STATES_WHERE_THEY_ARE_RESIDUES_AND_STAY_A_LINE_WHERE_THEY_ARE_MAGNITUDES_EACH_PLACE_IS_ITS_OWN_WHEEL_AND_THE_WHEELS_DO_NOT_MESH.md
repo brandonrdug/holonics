@@ -1,0 +1,151 @@
+# The digits close into a ring in her states where they are residues and stay a line where they are magnitudes, each place is its own wheel, and the wheels do not mesh
+
+December 3, 2026, 07:30 UTC. The Opus lead thread's record of a geometry read of Athena's network, made on Brandon's lens of 07:01
+UTC. It reads the shapes her states and her encodings take, by kind of row, in place of a mean over the field. It builds on
+[the walk's record](2026-12-02_AN_EVALUATION_UNFOLDS_AS_A_HEAD_WALKING_A_STRAND_EVERY_STEP_IS_ONE_DIVISION_WITH_REMAINDER_A_QUOTIENT_IS_THE_PRODUCTS_CHAIN_READ_UPWARD_AND_A_WRITTEN_SYMBOL_IS_THE_LOCK_HER_STORES_LACK.md)
+(the rows read here are the rows the walk was fitted and read on), on
+[the tiling record](2026-12-01_A_SQUARE_CLOSES_UP_TO_A_GYRATION_A_CARRY_IS_THE_CURVATURE_OF_THE_SQUARE_TWO_TILE_AXES_MAKE_AND_ONLY_COPRIME_TILES_ARE_FLAT.md)
+(a carry as a curvature) and on the atlas's odometer and solenoid (`winding.odometer`, `winding.mixed-radix-odometer`,
+`solenoid.actual-field-face`, `radix.carry-cascade-consumer`). Receipts: [`receipts/2026-12-03_geometry`](receipts/2026-12-03_geometry/README.md).
+
+## 0. The lens
+
+Brandon asked whether characteristic geometries emerge in the network, of the kind that functional carbon rings, DNA and proteins
+are: shapes whose faces join into the sides of polyhedra and of polytopes in more dimensions, recurring by scale. He noted that the
+reports had never looked for them, and that a mean in nats a step over the field reads no physical place where information crosses.
+His August and September conversations with Codex hold most of the geometry. Among them: a polygon is an n-gram winding into a
+close, and an n-gram is a polygon unwinding; the potentials between vertices integrate into polyhedra and polychora over causal
+orders; a number line and its turned partner form a double helix; and many helices can wind on one torus as transmission
+junctions. His words are not quoted here.
+
+## 1. What was read
+
+- **Her states.** At every place of a held row, the engine writes her read `r` (the 224 entries the readout pairs with each
+  symbol's encoding, `z(a) = ⟨E(a), R r̂ + b_R⟩ + c_a`), her face, the written symbol and the place's count in its act. The rows
+  are those the walk was fitted on, read from the F1 arm's state (`F1_u`, December 3 00:00 UTC), with one file per kind of row:
+  the lined terrain (copies, reversals, closes, sums, differences), the worked long multiplications, the radix rules, code, the
+  tables and the moves. Each read is of the unit read `r̂ = r/|r|`, the one the readout uses.
+- **The symbols' encodings.** `E` from R2's unmarked end (the mean `MEAN.100`, the state W0 founds on).
+- **Her held sets.** At each place, the symbols her face holds at a share of at least 0.05, read as a complex: the symbols are
+  vertices, each held set is a simplex, and every face of a simplex is in the complex.
+
+The ruler ([`ring_ruler.py`](receipts/2026-12-03_geometry/ring_ruler.py)) takes the mean of `r̂` over the places that write each
+digit and reads the distances between the ten means against two shapes: `|i − j|` (a line) and the distance around a ring of
+the digits. A shuffled control permutes the digits' labels over the places 200 times. The ruler also reads the means by a digit's
+place from its number's end, so each place's ring is read in its own first plane. Persistent homology (`ripser`, 400 landmarks
+chosen by max-min distance) reads the loops and shells of the cloud of states, beside a Gaussian cloud of the same covariance.
+
+## 2. The digits are a line in the symbols and a ring in her states
+
+**In the encodings** the ten digits lie on an open arc in order, with the distance growing with `|i − j|` and 0 and 9 farthest
+apart. A Fourier read over the ten carries power at period ten (0.38 against 0.20 for shuffled digits), with no closure.
+
+**In her states** the line closes wherever the passage uses a digit as a residue:
+
+| rows | places | fit as a line | fit as a ring | shuffled (95th) | neighbours | 0 to 9 | opposite | order by angle |
+|---|---|---|---|---|---|---|---|---|
+| lined (sums, differences, copies) | 1,353 | +0.46 | **+0.84** | +0.32 | 0.265 | **0.214** | 0.467 | 2 3 4 5 6 7 8 9 0 1 |
+| worked long multiplication | 3,530 | +0.66 | **+0.78** | +0.26 | 0.190 | 0.274 | 0.349 | 2 3 4 5 6 7 8 9 0 1 |
+| code (sorted, slice, len, max, sum) | 312 | **+0.76** | +0.72 | +0.20 | 0.333 | 0.638 | 0.658 | 1 9 8 7 6 5 4 3 2 0 |
+| radix rules, every radix | 7,248 | **+0.80** | +0.61 | +0.38 | 0.190 | 0.411 | 0.348 | 3 4 5 6 7 8 9 0 1 2 |
+
+In the lined rows 9 stands closer to 0 than the average neighbours stand to each other: a closed ten-sided ring. In the worked
+multiplications the ring nearly closes, at each width from three to seven digits (ring fits 0.54 to 0.79, every one over its
+shuffled control). In code, where numbers are magnitudes to sort and compare, the same ten symbols stay on a line, with 0 and 9 as
+far apart as opposite digits. The shape is the use: the same ten symbols are a line where order is asked and a ring where a residue
+and its carry are asked.
+
+The ring was also found without the digits' names. The longest-lived loop in the lined rows' cloud of states (life 0.170 against
+the Gaussian cloud's 0.108, at a typical distance between states of 0.99) runs through the states that write an answer's first
+digit, in the order 9, 8, 7, 6, 5, 4, 3 and then 2, 1 back to 9. Code's longest loop (0.176 against 0.117) runs through the
+second place of a sum's answer. No shell (a 2-cycle) stands over its Gaussian control in any set of rows.
+
+**In the radix rules** she keeps one shared decimal horseshoe for the glyphs, whatever the radix. In radix 7 the digits 0 to 6
+lie in order with 0 and 6 0.346 apart, against 0.188 for neighbours. Radices 5, 6 and 8 read the same way, and no radix closes its
+own ring at `r − 1 → 0`. Rules over a radix are radix-free algebra with the radix as a parameter. The state has not made the
+radix a ring's period; it reads every radix on the decimal glyphs' one arc.
+
+## 3. Each place is its own wheel, and the wheels do not mesh
+
+Read by place from a number's end, each place holds its digits on a ring of its own:
+
+| rows | place | places read | turned against the units ring | order's agreement | radius | step from the last place's centre (share in its plane) | planes' overlap |
+|---|---|---|---|---|---|---|---|
+| lined | units | 737 | 0° | 1.00 | 0.298 | | |
+| lined | tens | 268 | −2° | 0.91 | 0.364 | 0.353 (0.15) | 0.53, 0.40 |
+| lined | hundreds | 182 | −7° | 0.89 | 0.342 | 0.208 (0.34) | 0.88, 0.83 |
+| worked | units | 2,161 | 0° | 1.00 | 0.213 | | |
+| worked | tens | 760 | −6° | 0.86 | 0.337 | 0.215 (0.12) | 0.58, 0.35 |
+| worked | hundreds | 246 | +24° | 0.46 | 0.163 | 0.238 (0.77) | 0.52, 0.11 |
+
+- **The wheels stand apart along an axle.** The tens ring's centre stands off the units ring's mostly out of its plane (85% to 88%
+  of the step), and the two planes are tilted to each other. In the lined rows a third wheel stands parallel to the second.
+- **In the worked multiplications the third wheel collapses.** Its order's agreement falls to 0.46, its radius halves and its
+  centre moves inside the second wheel's plane. The thousands place sits with it. That is where her whole carried chains fail
+  (U3: inner products 165 of 168, whole chains 0).
+- **The wheels do not turn with place.** A digit sits at the same angle on every wheel (−2° to −7°). In the helical code a symbol
+  enters turned by its place's phase (`m = Σ_k Ĝ(τ(k))⁻¹ E(u_k)`), so a stack of rings turned place by place is a screw. She stacks
+  her wheels by translation and tilt, never by turn.
+- **The wheels do not mesh.** At a units place, once the units digit's own mean is taken out, the tens digit written just before
+  is held neither as a ring nor as a line above its shuffled control in the lined rows (fits 0.11 and 0.14 against 0.37). In the
+  worked rows and the rules it stands just over the control on one direction, with its order scrambled. A two-digit number is not a
+  point on a torus (its units angle and its tens angle together). Each place holds its own digit and lets the wheel before it go.
+
+The odometer the atlas holds (`winding.odometer`: `odometer^k(a, b) = ((a + k) mod n, b + ⌊(a + k)/n⌋)`) and the solenoid's face
+(`solenoid.actual-field-face`: lift = value + N·winding) are one wheel's winding carried as the next wheel's tick. Her geometry has
+the wheels and not the gear between them.
+
+## 4. The two alphabets are a ladder
+
+In the encodings, each capital and its lowercase stand closer than chance (cosine 0.33 against 0.00 over all pairs). The rung
+directions, from each lowercase letter to its capital, point the same way (mean cosine 0.42 between rungs against 0.25 for
+shuffled pairings): two strands joined by parallel rungs. Rare letters pair tightly with their capitals. The common lowercase
+letters cluster by function (a e i o u y; l n m; t c), so the lowercase strand is bent by use where the capital strand is not.
+The ladder has no twist: its rungs share one direction rather than turning along the strand.
+
+## 5. Her held sets close into shells, but not above chance
+
+At a share of 0.05 her held sets in the lined rows make a complex with f-vector 88, 860, 2,258, 2,703, 1,756, 710, 196, 35, 3 and
+Betti numbers 1, 42, 57, 23 over GF(2). Its 2-shells are triangulated spheres: 20 hollow tetrahedra (4 vertices, 4 triangles),
+bipyramids (5, 6), six-vertex spheres (6, 8), and larger ones up to ten vertices. Its 3-shells include thirteen boundaries of
+4-simplices (5 vertices, 5 tetrahedra), such as `( * - : a`: any four of the five held together at some place, never all five. Most
+shells stand on the junctions (line end, space, open bracket) with a letter or two, and their triangles are held in the lowercase
+copies, closes and reversals. The shells persist from shares of 0.03 to 0.12 (46, 57, 15 and 11 of them).
+
+Random sets of the same sizes make more: 243 to 279 2-shells where hers make 57, and symbols swapped among places (each symbol's
+count kept) make 269 and 300. What sets her held sets apart is that they fill in. She holds 860 pairs where random sets of the same
+sizes hold about 1,550, with a fifth of their 2-shells. The count of polyhedra is no characteristic shape here. The
+characteristic shapes of this state are the ones of §2 to §4.
+
+## 6. What follows
+
+The geometry names the law the next build is for, in the objects:
+
+1. **A number is a point on a solenoid, and a carry is the gear.** The place's wheel must hold the wheel before it: its angle
+   advances by one tenth of a turn each time the faster wheel passes 9 → 0, so the number's two places are one point on a torus,
+   and its places on all scales are one point on a solenoid (`winding.mixed-radix-odometer`). The engine's carry circles
+   (`Declaration::carry`: a move `z → γ(t) z + κ(t) b(t)` on one circle, its turn the Cayley step of `iq/2`) are the part whose
+   circles can be this gear. What no read has shown yet is a carry circle locked to the decimal ring: the next read takes the
+   carry circles' phase at the digit places of the worked rows, on the PC, where the rows' prompts are.
+2. **Place enters as a turn.** The helical code turns a symbol by its place's phase. A digit at the tens place then stands at its
+   units angle turned by the place, and the stack of wheels is a screw.
+3. **A radix is a ring's period.** Rules over radix `r` close a ring at `r − 1 → 0`. The state holds one decimal arc for every
+   radix, so a radix is not yet a parameter of her geometry. The radix-free algebra of the lens of December 2 asks for it.
+4. **A line and a ring are two shadows of one helix.** Code reads a number's magnitude (the axle) and arithmetic reads its
+   residue (the angle). She holds them as two shapes in two kinds of rows. On a helix, `v ↦ (e^(2πi v/10), v)`, they are one
+   object read from two sides, as his lens of September had the number line and its turned partner.
+
+**The acceptance**, read by `ring_ruler.py` on the build's states and fixed here before any such build: in the worked rows, the
+hundreds wheel keeps its order (agreement over 0.8, against 0.46) with a radius within a quarter of the tens wheel's; at a units
+place the tens digit written before it is held as a ring above its shuffled control; and in the radix rules the ring of radix `r`
+fits better as a ring of period `r` than as a line. Each is scored beside the panel's writes, which open every report.
+
+## 7. What this could repeat
+
+- **A read over a mean.** Each table names its kind of rows and its count of places, and none of them is a mean over the field.
+- **A shape claimed from its count.** §5 reports that random sets make more shells than hers, and the count of polyhedra is not
+  read as a finding.
+- **Bits as progress.** No code in nats enters this record. The reads are shapes in her states beside the panel's writes of the
+  same states.
+- **A ruler as machinery.** `ring_ruler.py` measures what her states hold. A law that builds the gear is the machine's, and it
+  is located by deposition, never authored as a table of digits.
