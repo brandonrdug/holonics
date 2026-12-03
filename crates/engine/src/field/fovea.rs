@@ -166,7 +166,25 @@ pub struct FoveaRows {
     /// strand, where the standing run offers the old strand's last digit (the unread strand shrinks by one each step); on 480 drawn chains
     /// the standing run holds that space at 0.000 to 0.004 of the places and the slipped run at 0.992 to 1.000.
     pub slipped: bool,
-    /// [the lead, December 2, the formal thread's F1] The class of the chart's ground ([`FoveaRows::slipped`]), declared beside the opening.
+    /// [definition; the lead, December 3, the formal thread's F2 of December 2 23:45 UTC and its order of December 3 12:16 UTC] **A figure's
+    /// edges are addresses**: under the units, inside an act, at each place the first and the last place of the `k`-th figure from the end
+    /// of the `u`-th unit behind (`u = 1..=UNIT_DEPTH`, `k = 1..=FIG_DEPTH`; a figure a run of places between two ground places,
+    /// [`FoveaRows::ground`]) are hypotheses, each read whatever its agreement, its evidence its log-weight alone (as the units' edges'). The
+    /// log-weight is a sum of three grades' terms, the unit's, the figure's and the edge's, `t_u + t_k + t_e` with `t_g = rel(⟨a_g, r̂⟩, 24) +
+    /// b_g` (each grade a weighed kind of its own, after the units' edges' kinds: `UNIT_DEPTH + FIG_DEPTH + 2` rows and their biases), so the
+    /// grades add and no product of them is tabled (three releases, one a grade, each a section taken once before the sum: the lead,
+    /// 12:19 UTC, `agent-inferred` beside the order's one inner product of the summed slopes). A held run whose first source place is one of
+    /// its first place's addresses stands under one kind of its own, the run begun at a figure (`FigRun`, its row and bias the weighing's
+    /// last), its evidence the run's agreement: the address chooses where a copy starts, and from its second place the copy is a run whose
+    /// place before agrees. A key comes first, then a slip, then the run begun at a figure, then the run begun at a unit's edge. Written
+    /// `figured` after `keyed` (and `slip`), with `ground G` after `opening C`. Why: on G1's arm at its sixth step (`chain_breaks.py` on the
+    /// worked chains' writes) 34 of 48 first departures stood at a digit carried from another line and 11 at a product's first operand, the
+    /// strand's digit read from the state line above; her reader offers no hypothesis reading either source (neither is a unit's first or
+    /// last place, and the place before agrees with no run), and on 480 drawn chains the operand stands at the last place of the fifth
+    /// figure from the end of the line above at 1.000.
+    pub figured: bool,
+    /// [the lead, December 2, the formal thread's F1] The class of the chart's ground ([`FoveaRows::slipped`], [`FoveaRows::figured`]),
+    /// declared beside the opening.
     pub ground: Option<usize>,
     /// [the lead, December 2] The fovea's own comparison reaches the centres of the prior alone (`own-centres` after `weighed`): the held
     /// lags and the mirrors keep the budget's comparison. Why: on GUESS_F22's arm the own comparison at every kind raised the fovea's shares
@@ -255,6 +273,9 @@ pub struct FoveaRead {
     /// And its own code of the place's symbol, `−log₂ q_f(x)` on the code's grain (zero where it does not compare its own face): a reading
     /// of the fovea as a receiver.
     pub own_code: i64,
+    /// [the formal thread's F2] Each address standing at the place, `(j, the class it reads, its share on 2^(−16))`: its covector goes to
+    /// its three grades ([`fig_grades`]).
+    pub figs: Vec<(usize, usize, i64)>,
 }
 
 /// A hypothesis's kind: a held lag (with its lag), a mirror, a centre of the prior relative to her act, or (the formal thread's E1) a
@@ -269,6 +290,55 @@ enum Kind {
     EdgeRun,
     Key,
     Slip,
+    /// [the formal thread's F2] An address: the edge `e` of the `k`-th figure from the end of the `u`-th unit behind, `j = ((u − 1)
+    /// FIG_DEPTH + k − 1) 2 + e` (`e` 0 the first place, 1 the last).
+    Fig(usize),
+    /// [the formal thread's F2] A held run begun at a figure's address.
+    FigRun,
+}
+
+/// [definition; the formal thread's F2, the lead's order of December 3 12:16 UTC] **How many figures from a unit's end an address
+/// counts**: six, the figures a state line holds (`D X * m + c`, the operand, the sign, the multiplier, the plus and the carry); past
+/// the sixth from the end no address stands.
+pub const FIG_DEPTH: usize = 6;
+
+/// [the formal thread's F2] The grades whose terms add into an address's log-weight: a unit's (`UNIT_DEPTH`), a figure's (`FIG_DEPTH`) and
+/// an edge's (two).
+pub const FIG_GRADES: usize = UNIT_DEPTH + FIG_DEPTH + 2;
+
+/// [the formal thread's F2] The weighed kinds the figures add: the grades and the run begun at a figure.
+pub const FIG_KINDS: usize = FIG_GRADES + 1;
+
+/// [the formal thread's F2] The addresses a place reads: each unit's figures' two edges.
+pub const FIG_ADDRESSES: usize = 2 * UNIT_DEPTH * FIG_DEPTH;
+
+/// [the formal thread's F2] An address's three grades, `(unit, figure, edge)` as grade indices `0..FIG_GRADES`.
+pub fn fig_grades(j: usize) -> [usize; 3] {
+    let (e, uk) = (j % 2, j / 2);
+    let (u, k) = (uk / FIG_DEPTH, uk % FIG_DEPTH);
+    [u, UNIT_DEPTH + k, UNIT_DEPTH + FIG_DEPTH + e]
+}
+
+/// The weighed kinds' layout a place's hypotheses are indexed by: the first unit edge's kind, and which of the key, the slip and the
+/// figures stand.
+#[derive(Clone, Copy, Debug)]
+struct Lay {
+    ub: usize,
+    keyed: bool,
+    slipped: bool,
+    figs: bool,
+}
+
+impl Lay {
+    /// [the formal thread's F2] The first grade's kind, after the units' edges.
+    fn grade(self, g: usize) -> usize {
+        self.ub + 2 * UNIT_DEPTH + g
+    }
+
+    /// The run begun at a unit's edge, after the grades where the figures stand.
+    fn edge_run(self) -> usize {
+        self.ub + 2 * UNIT_DEPTH + if self.figs { FIG_GRADES } else { 0 }
+    }
 }
 
 /// [the formal thread's E1, 22:16 UTC] The unit kinds: each edge's first and last place `UNIT_DEPTH` units back, and the run begun at an
@@ -282,18 +352,56 @@ pub const UNIT_DEPTH: usize = 4;
 
 /// A kind's index among the weighed kinds: the held lags, the mirrors, the centres and the close and the run from the head edge, then the
 /// units' first edges and last edges from `unit_base` ([`FoveaRows::unit_base`]).
-fn kind_ix(k: Kind, unit_base: usize, keyed: bool) -> usize {
+/// [the formal thread's F2] Where the figures stand their grades come after the units' edges' kinds and the runs' kinds after them, the
+/// run begun at a figure the last; an address has no kind of its own (its three grades take its covector), and it is indexed here by its
+/// unit's grade, the kind the top's path names.
+fn kind_ix(k: Kind, lay: Lay) -> usize {
+    let unit_base = lay.ub;
     match k {
         Kind::Held(_) => 0,
         Kind::Mirror => 1,
         Kind::Prior(h) => 2 + h,
         Kind::Begin(u) => unit_base + u - 1,
         Kind::End(u) => unit_base + UNIT_DEPTH + u - 1,
-        Kind::EdgeRun => unit_base + 2 * UNIT_DEPTH,
-        Kind::Key => unit_base + UNIT_KINDS,
+        Kind::EdgeRun => lay.edge_run(),
+        Kind::Key => lay.edge_run() + 1,
         // ([the formal thread's F1] after the key where it stands)
-        Kind::Slip => unit_base + UNIT_KINDS + usize::from(keyed),
+        Kind::Slip => lay.edge_run() + 1 + usize::from(lay.keyed),
+        Kind::FigRun => lay.edge_run() + 1 + usize::from(lay.keyed) + usize::from(lay.slipped),
+        Kind::Fig(j) => lay.grade(fig_grades(j)[0]),
     }
+}
+
+/// [definition; the formal thread's F2] **The figures' addresses behind place `p`**, `marks` the unit marks before the region's end,
+/// ascending, `ground` the chart's ground: for `u = 1..=UNIT_DEPTH` the `u`-th unit behind (as [`unit_edges`] reads it), its figures (the
+/// maximal runs of places in it that are not the ground) counted from its end, `k = 1..=FIG_DEPTH`, and each figure's first place then
+/// its last, `(read place, address j)` in the order `u`, `k`, `e`.
+fn fig_addresses(classes: &[usize], marks: &[usize], p: usize, ground: usize) -> Vec<(usize, usize)> {
+    let n = marks.partition_point(|&m| m < p);
+    let mut out = Vec::new();
+    for u in 1..=UNIT_DEPTH.min(n) {
+        let close = marks[n - u];
+        let open = if n > u { marks[n - u - 1] + 1 } else { 0 };
+        let (mut q, mut k) = (close, 0);
+        while q > open && k < FIG_DEPTH {
+            // the figure's last place: the nearest place before `q` that is not the ground
+            while q > open && classes[q - 1] == ground {
+                q -= 1;
+            }
+            if q == open {
+                break;
+            }
+            let last = q - 1;
+            while q > open && classes[q - 1] != ground {
+                q -= 1;
+            }
+            let base = ((u - 1) * FIG_DEPTH + k) * 2;
+            out.push((q, base));
+            out.push((last, base + 1));
+            k += 1;
+        }
+    }
+    out
 }
 
 /// [definition; the formal thread's E1] **The edges of the units behind place `p`**, `marks` the places of the unit mark before the
@@ -327,12 +435,21 @@ impl FoveaRows {
 
     /// Founded at zero: every face is the field's before it, bit for bit.
     pub fn founded(alphabet: usize, width: usize) -> Self {
-        Self { alphabet, width, k: vec![0; width * width], mirror: false, prior: Vec::new(), weigh: Vec::new(), own: false, asked: false, question_only: false, head: false, edged: false, head_face: false, switch_head: false, head_edge: false, opening: None, units: false, keyed: false, slipped: false, ground: None, own_centres: false, meet: false, switch: Vec::new(), running: false, placed: false, gain: Vec::new() }
+        Self { alphabet, width, k: vec![0; width * width], mirror: false, prior: Vec::new(), weigh: Vec::new(), own: false, asked: false, question_only: false, head: false, edged: false, head_face: false, switch_head: false, head_edge: false, opening: None, units: false, keyed: false, slipped: false, figured: false, ground: None, own_centres: false, meet: false, switch: Vec::new(), running: false, placed: false, gain: Vec::new() }
     }
 
     /// The kinds of hypothesis her state weighs: the held lags, the mirrors and each centre of the prior.
     pub fn kinds(&self) -> usize {
-        self.unit_base() + if self.units { UNIT_KINDS } else { 0 } + usize::from(self.keyed) + usize::from(self.slipped)
+        self.unit_base() + if self.units { UNIT_KINDS } else { 0 } + usize::from(self.keyed) + usize::from(self.slipped) + if self.figured { FIG_KINDS } else { 0 }
+    }
+
+    /// [the formal thread's F2] The first grade's kind where the figures stand ([`FoveaRows::figured`]): after the units' edges'.
+    pub fn grade_base(&self) -> Option<usize> {
+        self.figured.then(|| self.unit_base() + 2 * UNIT_DEPTH)
+    }
+
+    fn lay(&self) -> Lay {
+        Lay { ub: self.unit_base(), keyed: self.keyed, slipped: self.slipped, figs: self.figured }
     }
 
     /// The index of the first unit edge's kind ([`FoveaRows::units`]): after the held lags, the mirrors, the centres, the close and the run
@@ -343,7 +460,7 @@ impl FoveaRows {
 
     /// The weighing's biases after the kinds' rows: the held lags', the mirrors', the run from the head edge's, then each unit edge's.
     pub fn bias_count(&self) -> usize {
-        2 + usize::from(self.head_edge) + if self.units { UNIT_KINDS } else { 0 } + usize::from(self.keyed) + usize::from(self.slipped)
+        2 + usize::from(self.head_edge) + if self.units { UNIT_KINDS } else { 0 } + usize::from(self.keyed) + usize::from(self.slipped) + if self.figured { FIG_KINDS } else { 0 }
     }
 
     /// The hypotheses weighed by her state laid at zero ([`FoveaRows::weigh`]). Refused without the mirror, or where they are weighed
@@ -435,8 +552,8 @@ impl FoveaRows {
     /// [the lead, December 2, the formal thread's V1] The key laid at zero ([`FoveaRows::keyed`]): a kind's row more in the weighing after
     /// the units', and its bias after theirs. Refused where the units do not stand, or where it stands already.
     pub fn with_key(&self) -> Result<(Self, Vec<Option<usize>>)> {
-        if !self.units || self.keyed || self.weigh.is_empty() {
-            return refuse("a key where the units' edges do not stand, or where it stands already");
+        if !self.units || self.keyed || self.slipped || self.figured || self.weigh.is_empty() {
+            return refuse("a key where the units' edges do not stand, where it stands already, or after the slip or the figures");
         }
         let (k, sw, b) = (self.kinds(), self.slope_width(), self.bias_count());
         let mut out = self.clone();
@@ -449,12 +566,41 @@ impl FoveaRows {
         Ok((out, from))
     }
 
+    /// [the lead, December 3, the formal thread's F2] The figures laid at zero ([`FoveaRows::figured`]), the chart's ground `ground` declared
+    /// (or the slip's where it stands): the grades' rows and biases after the units' edges' (before the run begun at an edge's), the run begun
+    /// at a figure's row and bias the last. Refused where the units do not stand, where they stand already, or a ground that is no class, is
+    /// the opening or differs from the slip's.
+    pub fn with_figured(&self, ground: usize) -> Result<(Self, Vec<Option<usize>>)> {
+        if !self.units || self.figured || self.weigh.is_empty() || ground >= self.alphabet || Some(ground) == self.opening || self.ground.is_some_and(|g| g != ground) {
+            return refuse("figures where the units' edges do not stand, where they stand already, or a ground that is no class, is the opening or is not the slip's");
+        }
+        let (k, sw, b) = (self.kinds(), self.slope_width(), self.bias_count());
+        let lay = self.lay();
+        // the rows before the run begun at an edge's, the grades', the rest, the run begun at a figure's
+        let er = lay.edge_run();
+        let mut from: Vec<Option<usize>> = (0..er * sw).map(Some).collect();
+        from.extend(std::iter::repeat_n(None, FIG_GRADES * sw));
+        from.extend((er * sw..k * sw).map(Some));
+        from.extend(std::iter::repeat_n(None, sw));
+        // the biases likewise: the run begun at an edge's bias is the unit kinds' (`2 + headedge + 2 UNIT_DEPTH`)
+        let eb = 2 + usize::from(self.head_edge) + 2 * UNIT_DEPTH;
+        from.extend((0..eb).map(|j| Some(k * sw + j)));
+        from.extend(std::iter::repeat_n(None, FIG_GRADES));
+        from.extend((eb..b).map(|j| Some(k * sw + j)));
+        from.push(None);
+        let mut out = self.clone();
+        out.figured = true;
+        out.ground = Some(ground);
+        out.weigh = from.iter().map(|o| o.map_or(0, |i| self.weigh[i])).collect();
+        Ok((out, from))
+    }
+
     /// [the lead, December 2, the formal thread's F1] The slip laid at zero ([`FoveaRows::slipped`]), the chart's ground `ground` declared: a
     /// kind's row more in the weighing after the units' (and the key's), and its bias after theirs. Refused where the units do not stand, or
     /// where it stands already.
     pub fn with_slip(&self, ground: usize) -> Result<(Self, Vec<Option<usize>>)> {
-        if !self.units || self.slipped || self.weigh.is_empty() || ground >= self.alphabet || Some(ground) == self.opening {
-            return refuse("a slip where the units' edges do not stand, where it stands already, or a ground that is no class or is the opening");
+        if !self.units || self.slipped || self.figured || self.weigh.is_empty() || ground >= self.alphabet || Some(ground) == self.opening {
+            return refuse("a slip where the units' edges do not stand, where it or the figures stand already, or a ground that is no class or is the opening");
         }
         let (k, sw, b) = (self.kinds(), self.slope_width(), self.bias_count());
         let mut out = self.clone();
@@ -761,7 +907,7 @@ impl FoveaRows {
         let weighed = if self.weigh.is_empty() {
             String::new()
         } else {
-            format!(" weighed{}{}{}{}{}{}{}{}{}{}", if self.asked { " asked" } else { "" }, if self.question_only { " question" } else { "" }, if self.head { if self.head_face { if self.switch_head { " head headface headswitch" } else { " head headface" } } else { " head" } } else { "" }, if self.own { " own" } else { "" }, if self.own_centres { " own-centres" } else { "" }, if self.edged { match (self.head_edge, self.units) { (true, true) => " edged headedge units", (true, false) => " edged headedge", (false, true) => " edged units", (false, false) => " edged" } } else { "" }, if self.keyed { " keyed" } else { "" }, if self.slipped { " slip" } else { "" }, self.opening.filter(|_| self.edged).map_or(String::new(), |o| format!(" opening {o}")), self.ground.filter(|_| self.slipped).map_or(String::new(), |g| format!(" ground {g}")))
+            format!(" weighed{}{}{}{}{}{}{}{}{}{}{}", if self.asked { " asked" } else { "" }, if self.question_only { " question" } else { "" }, if self.head { if self.head_face { if self.switch_head { " head headface headswitch" } else { " head headface" } } else { " head" } } else { "" }, if self.own { " own" } else { "" }, if self.own_centres { " own-centres" } else { "" }, if self.edged { match (self.head_edge, self.units) { (true, true) => " edged headedge units", (true, false) => " edged headedge", (false, true) => " edged units", (false, false) => " edged" } } else { "" }, if self.keyed { " keyed" } else { "" }, if self.slipped { " slip" } else { "" }, if self.figured { " figured" } else { "" }, self.opening.filter(|_| self.edged).map_or(String::new(), |o| format!(" opening {o}")), self.ground.filter(|_| self.slipped || self.figured).map_or(String::new(), |g| format!(" ground {g}")))
         };
         let line = |v: &[i32]| v.iter().map(i32::to_string).collect::<Vec<_>>().join(" ");
         let after = if self.prior.is_empty() { String::new() } else { format!("{}\n", line(&self.prior)) };
@@ -809,23 +955,28 @@ impl FoveaRows {
     /// evidence on the codes' grain, its kind)`, the kind `0` a held lag, `1` a mirror, `2 + h` a centre of the prior; with `terms` empty its
     /// evidence carries no kind's log-weight (a ruler refits the kinds' key over these: `tools/kind_ruler.py`).
     pub fn hypothesis_lags(classes: &[usize], codes: &[i64], i: usize, mirror: bool, act: Option<usize>, prior: &[i32], terms: &[i64]) -> Vec<(usize, i64, usize)> {
-        Self::lags_of(classes, codes, i, mirror, act, prior, terms, None, false, None, None, false, None).into_iter().map(|(at, e, k)| (at, e, kind_ix(k, 2 + prior.len(), false))).collect()
+        let lay = Lay { ub: 2 + prior.len(), keyed: false, slipped: false, figs: false };
+        Self::lags_of(classes, codes, i, mirror, act, prior, terms, None, false, None, None, false, None, None).into_iter().map(|(at, e, k)| (at, e, kind_ix(k, lay))).collect()
     }
 
     /// [measurement; the lead, December 2, the formal thread's G52] [`FoveaRows::hypothesis_lags`] with the act's edges where they stand
     /// (`span`, [`FoveaRows::edged`]): the engine's in-span set, its close (the kind after the centres) and its spent source, the
     /// hypotheses a fit of the kinds compares where the field reads with its edges.
     #[allow(clippy::too_many_arguments)]
-    pub fn hypothesis_lags_spanned(classes: &[usize], codes: &[i64], i: usize, mirror: bool, act: Option<usize>, prior: &[i32], terms: &[i64], span: Option<(usize, usize, usize, usize)>, head_edge: bool, opening: Option<usize>, units: Option<usize>, keyed: bool, ground: Option<usize>) -> Vec<(usize, i64, usize)> {
+    pub fn hypothesis_lags_spanned(classes: &[usize], codes: &[i64], i: usize, mirror: bool, act: Option<usize>, prior: &[i32], terms: &[i64], span: Option<(usize, usize, usize, usize)>, head_edge: bool, opening: Option<usize>, units: Option<usize>, keyed: bool, ground: Option<usize>, figured: Option<usize>) -> Vec<(usize, i64, usize)> {
         let ub = 2 + prior.len() + usize::from(span.is_some()) + usize::from(head_edge && span.is_some());
-        Self::lags_of(classes, codes, i, mirror, act, prior, terms, span, head_edge, opening, units, keyed, ground).into_iter().map(|(at, e, k)| (at, e, kind_ix(k, ub, keyed))).collect()
+        let lay = Lay { ub, keyed, slipped: ground.is_some(), figs: figured.is_some() };
+        // [the formal thread's F2] an address's kind past the weighed kinds: `kinds + j` (a ruler's fit reads its three grades from `j`)
+        let kinds = ub + if units.is_some() { UNIT_KINDS + usize::from(keyed) + usize::from(ground.is_some()) + if figured.is_some() { FIG_KINDS } else { 0 } } else { 0 };
+        Self::lags_of(classes, codes, i, mirror, act, prior, terms, span, head_edge, opening, units, keyed, ground, figured).into_iter().map(|(at, e, k)| (at, e, if let Kind::Fig(j) = k { kinds + j } else { kind_ix(k, lay) })).collect()
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn lags_of(classes: &[usize], codes: &[i64], i: usize, mirror: bool, act: Option<usize>, prior: &[i32], terms: &[i64], span: Option<(usize, usize, usize, usize)>, head_edge: bool, opening: Option<usize>, units: Option<usize>, keyed: bool, ground: Option<usize>) -> Vec<(usize, i64, Kind)> {
+    fn lags_of(classes: &[usize], codes: &[i64], i: usize, mirror: bool, act: Option<usize>, prior: &[i32], terms: &[i64], span: Option<(usize, usize, usize, usize)>, head_edge: bool, opening: Option<usize>, units: Option<usize>, keyed: bool, ground: Option<usize>, figured: Option<usize>) -> Vec<(usize, i64, Kind)> {
         let term = |k: usize| -> i64 { terms.get(k).copied().unwrap_or(0) << (READ_BITS - FACE_BITS) };
         // [the formal thread's E1] inside an act whose edges stand, the unit marks before the place, and the kinds' first unit edge's index
         let unit_base = 2 + prior.len() + usize::from(span.is_some()) + usize::from(head_edge && span.is_some());
+        let lay = Lay { ub: unit_base, keyed, slipped: ground.is_some(), figs: figured.is_some() };
         let marks: Vec<usize> = match (units, span.filter(|&(_, a, _, _)| i >= a)) {
             (Some(mark), Some(_)) => (0..i).filter(|&t| classes[t] == mark).collect(),
             _ => Vec::new(),
@@ -840,6 +991,9 @@ impl FoveaRows {
         // [the formal thread's F1] the chart's ground, where the slip stands
         let slip_on = in_units && ground.is_some();
         let gr = ground.unwrap_or(usize::MAX);
+        // [the formal thread's F2] the chart's ground, where the figures stand
+        let fig_on = in_units && figured.is_some();
+        let fig_ground = figured.unwrap_or(usize::MAX);
         // each hypothesis: its read place, its evidence on the codes' grain, and (for a held lag) the lag
         let mut lags: Vec<(usize, i64, Kind)> = Vec::new();
         for d in 1..i {
@@ -864,7 +1018,7 @@ impl FoveaRows {
             };
             let keyed_run = k > 1 && keys_on && p <= own_open && d <= own_open && (own_open == d || classes[own_open - d - 1] == mark);
             if let (Some(e0), false) = (slip, keyed_run) {
-                lags.push((i - d, e + e0 + term(kind_ix(Kind::Slip, unit_base, keyed)), Kind::Slip));
+                lags.push((i - d, e + e0 + term(kind_ix(Kind::Slip, lay)), Kind::Slip));
             } else if k > 1 {
                 // [the formal thread's E1] a run whose first source place is a unit's edge (relative to the run's first place) keeps that
                 // edge's kind and its log-weight while it stands
@@ -872,9 +1026,12 @@ impl FoveaRows {
                 // [the formal thread's V1] a run that has agreed from her unit's first place, whose source there is an earlier unit's
                 // first place, is the key's
                 if keyed_run {
-                    lags.push((i - d, key_code + term(kind_ix(Kind::Key, unit_base, keyed)), Kind::Key));
+                    lags.push((i - d, key_code + term(kind_ix(Kind::Key, lay)), Kind::Key));
+                } else if fig_on && fig_addresses(classes, &marks, p0, fig_ground).iter().any(|&(at, _)| at == s) {
+                    // [the formal thread's F2] a run begun at a figure's address keeps its own kind while it stands
+                    lags.push((i - d, e + term(kind_ix(Kind::FigRun, lay)), Kind::FigRun));
                 } else if in_units && unit_edges(&marks, p0).iter().any(|&(at, _)| at == s) {
-                    lags.push((i - d, e + term(kind_ix(Kind::EdgeRun, unit_base, keyed)), Kind::EdgeRun));
+                    lags.push((i - d, e + term(kind_ix(Kind::EdgeRun, lay)), Kind::EdgeRun));
                 } else {
                     lags.push((i - d, e + term(0), Kind::Held(d)));
                 }
@@ -921,27 +1078,34 @@ impl FoveaRows {
         if let Some((q, a, end, tail)) = span.filter(|&(_, a, _, _)| i >= a) {
             let off = i - a;
             let close = 2 + prior.len();
-            let kind_index = |k: Kind| kind_ix(k, unit_base, keyed);
+            let kind_index = |k: Kind| kind_ix(k, lay);
             let mut kept = Vec::with_capacity(lags.len());
             // [the formal thread's E1] the units' edges and the runs that keep their kinds stand apart from the operand's filter and the
             // spent source: they read the region's last units wherever they stand
             let mut edges: Vec<(usize, i64, Kind)> = Vec::new();
             if in_units {
                 lags.retain(|&(at, e, k)| {
-                    let unit = matches!(k, Kind::Begin(_) | Kind::End(_) | Kind::EdgeRun | Kind::Key | Kind::Slip);
+                    let unit = matches!(k, Kind::Begin(_) | Kind::End(_) | Kind::EdgeRun | Kind::Key | Kind::Slip | Kind::FigRun | Kind::Fig(_));
                     if unit {
                         edges.push((at, e, k));
                     }
                     !unit
                 });
                 for (at, kind) in unit_edges(&marks, i) {
-                    edges.push((at, term(kind_ix(kind, unit_base, keyed)), kind));
+                    edges.push((at, term(kind_ix(kind, lay)), kind));
+                }
+                // [the formal thread's F2] each figure's address, its log-weight its three grades' terms
+                if fig_on {
+                    for (at, j) in fig_addresses(classes, &marks, i, fig_ground) {
+                        let [gu, gk, ge] = fig_grades(j);
+                        edges.push((at, term(lay.grade(gu)) + term(lay.grade(gk)) + term(lay.grade(ge)), Kind::Fig(j)));
+                    }
                 }
             }
             // [the formal thread's G53] the run from the head edge, the held lag `d₀ = a − end`, standing as its own kind
             let edge_at = (head_edge && end + off < tail && end + off < i).then_some(end + off);
             // (a run begun at an edge that is the run from the head edge's own lag stands as that run, as the card reads it)
-            edges.retain(|&(at, _, k)| !(matches!(k, Kind::EdgeRun | Kind::Key | Kind::Slip) && edge_at == Some(at)));
+            edges.retain(|&(at, _, k)| !(matches!(k, Kind::EdgeRun | Kind::Key | Kind::Slip | Kind::FigRun) && edge_at == Some(at)));
             if let Some(at) = edge_at {
                 let d0 = i - at;
                 let (mut e, mut k) = (0i64, 1);
@@ -961,7 +1125,7 @@ impl FoveaRows {
                 }
                 let closes = match k {
                     Kind::Held(_) => at == tail && at >= off && at - off == end,
-                    Kind::Begin(_) | Kind::End(_) | Kind::EdgeRun | Kind::Key | Kind::Slip => false,
+                    Kind::Begin(_) | Kind::End(_) | Kind::EdgeRun | Kind::Key | Kind::Slip | Kind::FigRun | Kind::Fig(_) => false,
                     _ => at + 1 == end && at + off + 1 == tail,
                 };
                 // [the formal thread's G61] a question that opens the passage closes on the opening unit the boundary chart declares
@@ -991,15 +1155,16 @@ impl FoveaRows {
     /// symbol `x = classes[i]`, `W_x` every hypothesis's weight on it, `N` the no-source weight and `T` the total.
     #[allow(clippy::too_many_arguments)]
     pub fn hypotheses_own(exponential: &crate::field::Exponential, classes: &[usize], codes: &[i64], i: usize, preview: Option<usize>, mirror: bool, act: Option<usize>, prior: &[i32], terms: &[i64], alphabet: Option<usize>) -> FoveaRead {
-        Self::hypotheses_spanned(exponential, classes, codes, i, preview, mirror, act, prior, terms, alphabet, None, false, None, None, false, None)
+        Self::hypotheses_spanned(exponential, classes, codes, i, preview, mirror, act, prior, terms, alphabet, None, false, None, None, false, None, None)
     }
 
     /// [`FoveaRows::hypotheses_own`] with the act's edges where they stand ([`FoveaRows::edged`]): `span` the act's question's first place,
     /// her act's first place, the head's end and the operand's end.
     #[allow(clippy::too_many_arguments)]
-    pub fn hypotheses_spanned(exponential: &crate::field::Exponential, classes: &[usize], codes: &[i64], i: usize, preview: Option<usize>, mirror: bool, act: Option<usize>, prior: &[i32], terms: &[i64], alphabet: Option<usize>, span: Option<(usize, usize, usize, usize)>, head_edge: bool, opening: Option<usize>, units: Option<usize>, keyed: bool, ground: Option<usize>) -> FoveaRead {
-        let lags = Self::lags_of(classes, codes, i, mirror, act, prior, terms, span, head_edge, opening, units, keyed, ground);
+    pub fn hypotheses_spanned(exponential: &crate::field::Exponential, classes: &[usize], codes: &[i64], i: usize, preview: Option<usize>, mirror: bool, act: Option<usize>, prior: &[i32], terms: &[i64], alphabet: Option<usize>, span: Option<(usize, usize, usize, usize)>, head_edge: bool, opening: Option<usize>, units: Option<usize>, keyed: bool, ground: Option<usize>, figured: Option<usize>) -> FoveaRead {
+        let lags = Self::lags_of(classes, codes, i, mirror, act, prior, terms, span, head_edge, opening, units, keyed, ground, figured);
         let ub = 2 + prior.len() + usize::from(span.is_some()) + usize::from(head_edge && span.is_some());
+        let lay = Lay { ub, keyed, slipped: ground.is_some(), figs: figured.is_some() };
         let cls = |at: usize| -> usize { Self::class_read(classes, opening, at) };
         if lags.is_empty() {
             return FoveaRead::default();
@@ -1028,7 +1193,7 @@ impl FoveaRows {
                     Kind::Held(d) if d >= 2 => i - d + 1,
                     Kind::Held(_) => continue,
                     Kind::Mirror | Kind::Prior(_) if at >= 1 && at != OPENING_AT => at - 1,
-                    Kind::Mirror | Kind::Prior(_) | Kind::Begin(_) | Kind::End(_) | Kind::EdgeRun | Kind::Key | Kind::Slip => continue,
+                    Kind::Mirror | Kind::Prior(_) | Kind::Begin(_) | Kind::End(_) | Kind::EdgeRun | Kind::Key | Kind::Slip | Kind::FigRun | Kind::Fig(_) => continue,
                 };
                 let c = classes[ahead];
                 let w = weight(at_face(e));
@@ -1047,7 +1212,7 @@ impl FoveaRows {
             // [the formal thread's E1] a unit's edge reads one place, so it stands among the centres by its kind's index
             let h = match kind {
                 Kind::Prior(h) => Some(h),
-                Kind::Begin(_) | Kind::End(_) => Some(kind_ix(kind, ub, keyed) - 2),
+                Kind::Begin(_) | Kind::End(_) => Some(kind_ix(kind, lay) - 2),
                 _ => None,
             };
             if let Some(h) = h {
@@ -1058,6 +1223,8 @@ impl FoveaRows {
             }
         }
         let priors = by_h.into_iter().map(|(h, c, w)| (h, c, ((w << FACE_BITS) / total) as i64)).collect();
+        // [the formal thread's F2] each address once, its share over the same total, its three grades take its covector
+        let figs = lags.iter().filter_map(|&(at, e, kind)| if let Kind::Fig(j) = kind { Some((j, cls(at), ((weight(at_face(e)) << FACE_BITS) / total) as i64)) } else { None }).collect();
         // [the lead, December 2] each weighed kind's shares by class, in class order: the held lags', then the mirrors', and (the formal
         // thread's E1) the runs begun at an edge third, where the units stand
         let kinds = if terms.is_empty() {
@@ -1066,7 +1233,8 @@ impl FoveaRows {
             // (and the keys fourth, where they stand)
             // ([the formal thread's F1] and the slips last, where they stand)
             let united = units.is_some() && span.is_some();
-            let wanted: Vec<usize> = [(0, true), (1, true), (2, united), (3, united && keyed), (4, united && ground.is_some())].iter().filter(|&&(_, on)| on).map(|&(k, _)| k).collect();
+            // ([the formal thread's F2] and the runs begun at a figure after them, where the figures stand)
+            let wanted: Vec<usize> = [(0, true), (1, true), (2, united), (3, united && keyed), (4, united && ground.is_some()), (5, united && figured.is_some())].iter().filter(|&&(_, on)| on).map(|&(k, _)| k).collect();
             wanted
                 .iter()
                 .map(|&kk| {
@@ -1078,6 +1246,7 @@ impl FoveaRows {
                             Kind::EdgeRun => 2,
                             Kind::Key => 3,
                             Kind::Slip => 4,
+                            Kind::FigRun => 5,
                             _ => usize::MAX,
                         };
                         if of != kk {
@@ -1094,22 +1263,27 @@ impl FoveaRows {
                 })
                 .collect()
         };
-        let kind_of = |k: Kind| kind_ix(k, ub, keyed);
+        let kind_of = |k: Kind| kind_ix(k, lay);
         let top_kind = if top > 0 { lags.iter().find(|&&(_, e, _)| at_face(e) == top).map(|&(_, _, k)| kind_of(k)) } else { None };
         let mut own_code = 0i64;
         let own = match alphabet.filter(|_| i < classes.len()) {
             None => Vec::new(),
             Some(a) => {
                 let x = classes[i];
-                let kinds_n = ub + if units.is_some() && span.is_some() { UNIT_KINDS + usize::from(keyed) + usize::from(ground.is_some()) } else { 0 };
+                let kinds_n = ub + if units.is_some() && span.is_some() { UNIT_KINDS + usize::from(keyed) + usize::from(ground.is_some()) + if figured.is_some() { FIG_KINDS } else { 0 } } else { 0 };
                 let (mut tot, mut on) = (vec![0u128; kinds_n], vec![0u128; kinds_n]);
                 let mut wx = 0u128;
                 for &(at, e, kind) in &lags {
                     let w = weight(at_face(e));
-                    let k = kind_of(kind);
-                    tot[k] += w;
+                    // [the formal thread's F2] an address's weight counts at each of its three grades
+                    let ks: Vec<usize> = if let Kind::Fig(j) = kind { fig_grades(j).iter().map(|&g| lay.grade(g)).collect() } else { vec![kind_of(kind)] };
+                    for k in ks {
+                        tot[k] += w;
+                        if cls(at) == x {
+                            on[k] += w;
+                        }
+                    }
                     if cls(at) == x {
-                        on[k] += w;
                         wx += w;
                     }
                 }
@@ -1118,7 +1292,7 @@ impl FoveaRows {
                 (0..kinds_n).map(|k| ((tot[k] << COVECTOR_BITS) / total) as i128 - ((on[k] * a as u128) << COVECTOR_BITS).checked_div(den).unwrap_or(0) as i128).collect()
             }
         };
-        FoveaRead { shares, top: top as i64, priors, kinds, top_kind, own, own_code }
+        FoveaRead { shares, top: top as i64, priors, kinds, top_kind, own, own_code, figs }
     }
 
     /// The fovea's read at a place, `r = rel(Σ_c f(c) E(c), 16)` (`D`), from its shares and the encodings `enc` (`[A][D]` on
@@ -1217,7 +1391,7 @@ impl FoveaRows {
     /// W_k Σ_u f(u) δs[u])`, `F_k(u)` the kind's share of class `u` and `W_k` its whole share: `rel(ln 2 · rel(Σ_u F_k(u)(δs[u] 2^16 − S),
     /// 48), LN2)` for the held lags and the mirrors (`kinds`, their shares by class), and each centre's as [`FoveaRows::prior_returned`]
     /// gives it. `(2 + H)` entries on the covector's `2^(−24)` bits a bit.
-    pub fn kinds_returned(shares: &[(usize, i64)], alphabet: usize, dpi: &[(usize, i128)], kinds: &[Vec<(usize, i64)>], priors: &[(usize, usize, i64)], count: usize) -> Result<Vec<i128>> {
+    pub fn kinds_returned(shares: &[(usize, i64)], alphabet: usize, dpi: &[(usize, i128)], kinds: &[Vec<(usize, i64)>], priors: &[(usize, usize, i64)], count: usize, figs: &[(usize, usize, i64)], grade_base: Option<usize>) -> Result<Vec<i128>> {
         let mut out = vec![0i128; 2];
         let of = |u: usize| dpi.iter().find(|&&(c, _)| c == u).map_or(0, |&(_, d)| d);
         let carrier = |x: Option<i128>| x.ok_or(crate::field::TowerError::Refused("the fovea's kinds' covector past its 128-bit carrier"));
@@ -1235,6 +1409,15 @@ impl FoveaRows {
             *slot = release(carrier(ln2.checked_mul(release(d, 3 * FACE_BITS)))?, crate::field::LN2_BITS);
         }
         out.extend(Self::prior_returned(shares, alphabet, dpi, priors, count)?);
+        // [the formal thread's F2] each address as a centre is, its covector at each of its three grades
+        if let Some(gb) = grade_base {
+            for &(j, u, w) in figs {
+                let v = Self::prior_returned(shares, alphabet, dpi, &[(0, u, w)], 1)?[0];
+                for g in fig_grades(j) {
+                    out[gb + g] += v;
+                }
+            }
+        }
         // [the formal thread's E1] the runs begun at an edge, the last kind (the one before it where the keys stand), by class as the held
         // lags are; [the formal thread's V1] and the keys, the last
         for (j, by) in kinds.iter().enumerate().skip(2) {
@@ -1255,7 +1438,7 @@ impl FoveaRows {
     /// (m(u) − e_x(u)) F_k(u)/f(u)` (the `W_k` part cancels against `Σ_u (m(u) − e_x(u)) = 0`): `rel(β Σ_u div_nearest(dz_m(u) F_k(u) A,
     /// fnum(u)), 16)` for the held lags and the mirrors (`kinds`), and each centre's with its share, on the covector's `2^(−24)` bits a
     /// bit. `(2 + H)` entries.
-    pub fn meet_returned(dz_m: &[i64], fnum: &[u128], beta: i128, kinds: &[Vec<(usize, i64)>], priors: &[(usize, usize, i64)], count: usize) -> Vec<i128> {
+    pub fn meet_returned(dz_m: &[i64], fnum: &[u128], beta: i128, kinds: &[Vec<(usize, i64)>], priors: &[(usize, usize, i64)], count: usize, figs: &[(usize, usize, i64)], grade_base: Option<usize>) -> Vec<i128> {
         let a = fnum.len() as i128;
         let term = |u: usize, f: i64| -> i128 { if u >= fnum.len() || fnum[u] == 0 { 0 } else { crate::field::div_nearest(i128::from(dz_m[u]) * i128::from(f) * a, fnum[u] as i128) } };
         let mut out: Vec<i128> = (0..2).map(|k| kinds.get(k).map_or(0, |by| release(beta * by.iter().map(|&(u, f)| term(u, f)).sum::<i128>(), FACE_BITS))).collect();
@@ -1263,6 +1446,15 @@ impl FoveaRows {
         for &(h, u, f) in priors {
             if let Some(slot) = out.get_mut(2 + h) {
                 *slot += release(beta * term(u, f), FACE_BITS);
+            }
+        }
+        // [the formal thread's F2] each address's at its three grades
+        if let Some(gb) = grade_base {
+            for &(j, u, f) in figs {
+                let v = release(beta * term(u, f), FACE_BITS);
+                for g in fig_grades(j) {
+                    out[gb + g] += v;
+                }
             }
         }
         // [the formal thread's E1] the runs begun at an edge, the last kind (the one before it where the keys stand, the last)
@@ -1280,7 +1472,7 @@ impl FoveaRows {
     /// log-odds moves it by `ρ (1 − ρ)(f(u) − u)/f′(u)`, so its covector is `ρ (1 − ρ) Σ_u c(u)(f(u) − u)/f′(u)` (the formal thread's `π −
     /// r`). The ratios on `2^(−16)`, the sums on `2^(−40)`, each covector released to `2^(−24)` bits a bit. Returns `(the kinds' (2 + H),
     /// the switch's)`.
-    pub fn switch_returned(c: &[i64], fnum: &[u128], rho: i128, kinds: &[Vec<(usize, i64)>], priors: &[(usize, usize, i64)], count: usize) -> (Vec<i128>, i128) {
+    pub fn switch_returned(c: &[i64], fnum: &[u128], rho: i128, kinds: &[Vec<(usize, i64)>], priors: &[(usize, usize, i64)], count: usize, figs: &[(usize, usize, i64)], grade_base: Option<usize>) -> (Vec<i128>, i128) {
         let a = fnum.len() as i128;
         let one = 1i128 << FACE_BITS;
         let fp: Vec<i128> = fnum.iter().map(|&f| ((one - rho) * one + rho * f as i128).max(1)).collect();
@@ -1299,6 +1491,15 @@ impl FoveaRows {
         for &(h, u, f) in priors {
             if let Some(slot) = out.get_mut(2 + h) {
                 *slot += kind(&[(u, f)]);
+            }
+        }
+        // [the formal thread's F2] each address's, one quotient an address, at its three grades
+        if let Some(gb) = grade_base {
+            for &(j, u, f) in figs {
+                let v = kind(&[(u, f)]);
+                for g in fig_grades(j) {
+                    out[gb + g] += v;
+                }
             }
         }
         // [the formal thread's E1] the runs begun at an edge, the last kind (the one before it where the keys stand, the last)
@@ -1337,17 +1538,18 @@ impl FoveaRows {
         let fits = |kinds: usize, biases: usize| weigh.len() == kinds * row + biases;
         // [the formal thread's V1] and the key's row and bias after them, `keyed`
         // ([the formal thread's F1] and the slip's after them, `slip`)
-        let units_fit = (0..=2).any(|key| fits(4 + prior.len() + UNIT_KINDS + key, 3 + UNIT_KINDS + key) || fits(3 + prior.len() + UNIT_KINDS + key, 2 + UNIT_KINDS + key));
+        // ([the formal thread's F2] and the figures' grades and run after them, `figured`)
+        let units_fit = (0..=2).any(|key| [0, FIG_KINDS].iter().any(|&f| fits(4 + prior.len() + UNIT_KINDS + key + f, 3 + UNIT_KINDS + key + f) || fits(3 + prior.len() + UNIT_KINDS + key + f, 2 + UNIT_KINDS + key + f)));
         if !weigh.is_empty() && !fits(2 + prior.len(), 2) && !fits(3 + prior.len(), 2) && !fits(4 + prior.len(), 3) && !units_fit {
             return refuse("a fovea's weighing that is not a slope a kind and two biases");
         }
-        Ok(Self { alphabet, width, k, mirror, prior, weigh, own, asked, question_only: false, head: false, edged: false, head_face: false, switch_head: false, head_edge: false, opening: None, units: false, keyed: false, slipped: false, ground: None, own_centres, meet, switch, running: false, placed: false, gain: Vec::new() })
+        Ok(Self { alphabet, width, k, mirror, prior, weigh, own, asked, question_only: false, head: false, edged: false, head_face: false, switch_head: false, head_edge: false, opening: None, units: false, keyed: false, slipped: false, figured: false, ground: None, own_centres, meet, switch, running: false, placed: false, gain: Vec::new() })
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::FoveaRows;
+    use super::{fig_grades, FoveaRows, FIG_DEPTH, UNIT_DEPTH};
 
     /// [definition; the lead, December 1] **A held lag and a lag that grows by two**: on a strand that copies, the fovea's shares stand on
     /// the copied symbol; on a strand that reverses about a mark, they stand on the mirrored symbol, which no held lag reads.
@@ -1375,7 +1577,7 @@ mod tests {
         let classes = [7usize, 3, 1, 2, 3, 9, 9, 8, 5, 2, 3];
         let codes = vec![code; classes.len()];
         let span = Some((0, 8, 2, 5));
-        let at = |i: usize| -> Vec<(usize, i64, usize)> { FoveaRows::hypothesis_lags_spanned(&classes, &codes, i, false, Some(8), &[], &[], span, true, None, None, false, None) };
+        let at = |i: usize| -> Vec<(usize, i64, usize)> { FoveaRows::hypothesis_lags_spanned(&classes, &codes, i, false, Some(8), &[], &[], span, true, None, None, false, None, None) };
         let edge = |v: &[(usize, i64, usize)]| v.iter().find(|&&(_, _, k)| k == 3).copied();
         // at her act's first place it stands with no agreement (the places before 8 and before 2 differ)
         assert_eq!(edge(&at(8)), Some((2, 0, 3)), "the run stands at the operand's first place: {:?}", at(8));
@@ -1384,7 +1586,7 @@ mod tests {
         // at place 10 the written 2 agrees with place 3's 2: one place of agreement
         assert_eq!(edge(&at(10)), Some((4, code, 3)));
         // and without the word no such kind stands
-        assert!(FoveaRows::hypothesis_lags_spanned(&classes, &codes, 10, false, Some(8), &[], &[], span, false, None, None, false, None).iter().all(|&(_, _, k)| k != 3));
+        assert!(FoveaRows::hypothesis_lags_spanned(&classes, &codes, 10, false, Some(8), &[], &[], span, false, None, None, false, None, None).iter().all(|&(_, _, k)| k != 3));
     }
 
     #[test]
@@ -1396,13 +1598,13 @@ mod tests {
         let classes = [3usize, 4, 1, 5, 6, 7, 1, 7, 5, 0];
         let codes = vec![code; classes.len()];
         let span = Some((0, 3, 0, 2));
-        let lags = FoveaRows::hypothesis_lags_spanned(&classes, &codes, 9, false, Some(3), &[], &[], span, false, None, Some(1), false, None);
+        let lags = FoveaRows::hypothesis_lags_spanned(&classes, &codes, 9, false, Some(3), &[], &[], span, false, None, Some(1), false, None, None);
         let mut got: Vec<(usize, usize)> = lags.iter().map(|&(at, _, k)| (at, k)).collect();
         got.sort_unstable();
         // kinds: the held lags 0, the mirrors 1, the close 2, Begin(1..4) 3 to 6, End(1..4) 7 to 10, the run begun at an edge 11
         assert_eq!(got, vec![(0, 4), (1, 8), (3, 3), (4, 11), (5, 7)], "{lags:?}");
         // and without the word no unit kind stands
-        assert!(FoveaRows::hypothesis_lags_spanned(&classes, &codes, 9, false, Some(3), &[], &[], span, false, None, None, false, None).iter().all(|&(_, _, k)| k < 3));
+        assert!(FoveaRows::hypothesis_lags_spanned(&classes, &codes, 9, false, Some(3), &[], &[], span, false, None, None, false, None, None).iter().all(|&(_, _, k)| k < 3));
     }
 
     #[test]
@@ -1413,7 +1615,7 @@ mod tests {
         let classes = [7usize, 1, 2, 3, 9, 1, 2, 3, 0];
         let codes = vec![code; classes.len()];
         let span = Some((0, 5, 1, 4));
-        let at = |opening: Option<usize>| FoveaRows::hypothesis_lags_spanned(&classes, &codes, 8, false, Some(5), &[], &[], span, false, opening, None, false, None);
+        let at = |opening: Option<usize>| FoveaRows::hypothesis_lags_spanned(&classes, &codes, 8, false, Some(5), &[], &[], span, false, opening, None, false, None, None);
         // with the opening unit declared the close stands alone (the source is spent), reading the opening unit as the close's kind
         let closed = at(Some(10));
         assert_eq!(closed.len(), 1, "the close alone: {closed:?}");
@@ -1424,7 +1626,7 @@ mod tests {
         // and a question after the passage's first place closes on the place before it, whatever is declared
         let later = [4usize, 7, 1, 2, 3, 9, 1, 2, 3, 0];
         let codes = vec![code; later.len()];
-        let lags = FoveaRows::hypothesis_lags_spanned(&later, &codes, 9, false, Some(6), &[], &[], Some((1, 6, 2, 5)), false, Some(10), None, false, None);
+        let lags = FoveaRows::hypothesis_lags_spanned(&later, &codes, 9, false, Some(6), &[], &[], Some((1, 6, 2, 5)), false, Some(10), None, false, None, None);
         assert_eq!(lags.iter().map(|&(a, _, k)| (a, k)).collect::<Vec<_>>(), vec![(0, 2)]);
     }
 
@@ -1438,7 +1640,7 @@ mod tests {
         let codes = vec![code; classes.len()];
         let span = Some((0, 8, 0, 2));
         let at = |keyed: bool| {
-            let mut v: Vec<(usize, i64, usize)> = FoveaRows::hypothesis_lags_spanned(&classes, &codes, 10, false, Some(8), &[], &[], span, false, None, Some(1), keyed, None);
+            let mut v: Vec<(usize, i64, usize)> = FoveaRows::hypothesis_lags_spanned(&classes, &codes, 10, false, Some(8), &[], &[], span, false, None, Some(1), keyed, None, None);
             v.sort_unstable();
             v
         };
@@ -1449,11 +1651,37 @@ mod tests {
         // six units back, past the edges' reach: the key alone reads the earlier unit's next place
         let far = [3usize, 4, 5, 1, 6, 1, 6, 1, 6, 1, 6, 1, 6, 1, 3, 4, 0];
         let codes = vec![code; far.len()];
-        let keys = |keyed: bool| FoveaRows::hypothesis_lags_spanned(&far, &codes, 16, false, Some(14), &[], &[], Some((0, 14, 0, 2)), false, None, Some(1), keyed, None);
+        let keys = |keyed: bool| FoveaRows::hypothesis_lags_spanned(&far, &codes, 16, false, Some(14), &[], &[], Some((0, 14, 0, 2)), false, None, Some(1), keyed, None, None);
         assert_eq!(keys(true).iter().filter(|&&(_, _, k)| k == 12).map(|&(a, _, _)| a).collect::<Vec<_>>(), vec![2], "{:?}", keys(true));
         assert!(keys(false).iter().all(|&(a, _, _)| a != 2), "{:?}", keys(false));
         // and at her unit's first place, where nothing of it has been written, no key stands
-        assert!(FoveaRows::hypothesis_lags_spanned(&far, &codes, 14, false, Some(14), &[], &[], Some((0, 14, 0, 2)), false, None, Some(1), true, None).iter().all(|&(_, _, k)| k != 12));
+        assert!(FoveaRows::hypothesis_lags_spanned(&far, &codes, 14, false, Some(14), &[], &[], Some((0, 14, 0, 2)), false, None, Some(1), true, None, None).iter().all(|&(_, _, k)| k != 12));
+    }
+
+    #[test]
+    fn a_figure_s_edges_are_addresses_counted_from_its_unit_s_end_and_a_run_begun_at_one_keeps_its_own_kind() {
+        let code = 2i64 << crate::field::READ_BITS;
+        // units marked by class 1, the ground 9: the line `7 5 4 ⎵ 6 ⎵ 3 8 ⏎`, then her line `3 …`: its figures from the end are `3 8`
+        // (places 6 and 7), `6` (4) and `7 5 4` (0 to 2)
+        let classes = [7usize, 5, 4, 9, 6, 9, 3, 8, 1, 3, 8];
+        let codes = vec![code; classes.len()];
+        let span = Some((0, 9, 0, 2));
+        let at = |i: usize, figured: Option<usize>| -> Vec<(usize, i64, usize)> {
+            let mut v = FoveaRows::hypothesis_lags_spanned(&classes, &codes, i, false, Some(9), &[], &[], span, false, None, Some(1), false, None, figured);
+            v.sort_unstable();
+            v
+        };
+        // kinds: the held lags 0, the mirrors 1, the close 2, Begin(1..4) 3 to 6, End(1..4) 7 to 10, the grades 11 to 22, the run begun at
+        // an edge 23, the run begun at a figure 24; an address `j` printed as kind `25 + j`
+        let addresses = |v: &[(usize, i64, usize)]| v.iter().filter(|&&(_, _, k)| k >= 25).map(|&(a, e, k)| (a, k - 25, e)).collect::<Vec<_>>();
+        let mut want = vec![(6, 0, 0), (7, 1, 0), (4, 2, 0), (4, 3, 0), (0, 4, 0), (2, 5, 0)];
+        want.sort_unstable();
+        assert_eq!(addresses(&at(9, Some(9))), want, "{:?}", at(9, Some(9)));
+        assert_eq!(fig_grades(5), [0, UNIT_DEPTH + 2, UNIT_DEPTH + FIG_DEPTH + 1]);
+        // her line's first place read the first figure's first place (lag 3): from her second place that run is the run begun at a figure
+        assert!(at(10, Some(9)).iter().any(|&(a, e, k)| (a, e, k) == (7, code, 24)), "{:?}", at(10, Some(9)));
+        // with no figures declared the same run is a held lag outside the operand, which the operand's filter drops, and no address stands
+        assert!(!at(10, None).iter().any(|&(a, _, k)| (a, k) == (7, 0)) && addresses(&at(9, None)).is_empty(), "{:?}", at(10, None));
     }
 
     #[test]
@@ -1465,7 +1693,7 @@ mod tests {
         let codes = vec![code; classes.len()];
         let span = Some((0, 6, 0, 2));
         let at = |i: usize, ground: Option<usize>| -> Vec<(usize, i64, usize)> {
-            let mut v = FoveaRows::hypothesis_lags_spanned(&classes, &codes, i, false, Some(6), &[], &[], span, false, None, Some(1), false, ground);
+            let mut v = FoveaRows::hypothesis_lags_spanned(&classes, &codes, i, false, Some(6), &[], &[], span, false, None, Some(1), false, ground, None);
             v.sort_unstable();
             v
         };

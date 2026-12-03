@@ -243,7 +243,10 @@ writes it. A card kernel is named with the card module that launches it, as in t
     two, the word `mirror`); the centres of the prior relative to the act (`prior H`, one log-weight a centre, at
     zero at founding); the close (`edged`); the run from the head edge (`headedge`); under `units` the first and last
     places of the last four units (`UNIT_DEPTH`) and the run begun at an edge; the key (`keyed`); the slip (`slip`,
-    with the boundary chart's ground).
+    with the boundary chart's ground); the figures (`figured`, with the ground, in place of the slip): the first and
+    last places of the last six figures (`FIG_DEPTH`, a figure a run of places off the ground, counted from its unit's
+    end) of each of the last four units, 48 addresses each weighed by three grades (its unit, its figure, its edge:
+    `fig_grades`, twelve grades in all), and the run begun at a figure's edge as a kind of its own.
   - *Its weighing* (`weighed`). Each kind adds to its evidence a log-weight read from the field's own read at the
     place, `ℓ_k = rel(⟨a_k, r̂⟩, 24) + b_k`, founded at zero; under `asked` the kinds' slopes read the question too
     (`question`, `head`, `headface` and `headswitch` say which read of it), and under `own` the kinds take the fovea's
@@ -267,7 +270,8 @@ writes it. A card kernel is named with the card module that launches it, as in t
   `adjoint.rs`: `field_fovea_dyr`, `field_fovea_kback`, `field_fovea_prior_back`, `field_fovea_gate_top_back`,
   `field_fovea_kinds_back`, `field_fovea_kinds_sum`, `field_fovea_kinds_dr`, `field_meet_scale`,
   `field_meet_kinds_back`, `field_switch_kinds_back`, `field_switch_row_questions`, `field_switch_own`,
-  `field_switch_sum`. Records:
+  `field_switch_sum`; the figures' addresses take the last 48 of a place's hypothesis slots in `field_fovea_weights`,
+  and `field_switch_kinds_back` and `field_switch_own` return each address to its three grades. Records:
   [attention as two receivers, moved as a fovea](../research/records/2026-12-01_GROWTH_IS_PLAY_A_JOINT_WIGGLE_READS_THE_WEAVE_A_SHAKEN_GRIP_HOLDS_A_BALANCE_AND_ATTENTION_IS_TWO_RECEIVERS_CALIBRATED_BY_HER_OWN_ACT_AND_MOVED_AS_A_FOVEA.md)
   §4;
   [the fovea's builds](../research/records/2026-12-01_HER_FACETS_ARE_FOUNDED_FROM_HER_OWN_MUTUAL_LOSS_A_HANDED_CLOCK_RUNS_PAST_ITS_STOP_AND_A_FACET_THAT_DRIVES_THE_CIRCLES_IT_READS_RETURNS_THROUGH_THEM.md)
@@ -287,8 +291,10 @@ writes it. A card kernel is named with the card module that launches it, as in t
   the word `found-walkers`), laid last in the material, refused beside a growth.
 
   Host: [`field/walkers.rs`](../crates/engine/src/field/walkers.rs), with the vote in
-  [`face.rs`](../crates/engine/src/face.rs) and the scan in the strand's pass. Card: refused (`resident.rs`'s upload),
-  its realization owed. Lean: `HolonicsResearch.HNN.WalkerJoin`. Record:
+  [`face.rs`](../crates/engine/src/face.rs) and the scan in the strand's pass. Card: `resident.rs`: `field_walk_gather`
+  (her face's mass at each region's class list), the scan on the host inside the card run (`WalkerRows::scan`, a region
+  a scan), `field_vote_join`; `adjoint.rs`: `field_vote_back`, with `WalkerRows::returned` on the host (parity:
+  [the receipt](../research/records/receipts/2026-12-03_walkers_card/README.md)). Lean: `HolonicsResearch.HNN.WalkerJoin`. Record:
   [a reader is one walk](../research/records/2026-12-03_A_READER_IS_ONE_WALK_OVER_THE_WRITTEN_PASSAGE_ITS_WALKERS_MOVE_ENTER_AND_DIE_BY_BAYES_HER_FACE_VOTES_AMONG_THEM_AND_THE_JOIN_AS_BUILT_IS_THAT_JOIN_AT_A_SWITCH_HER_OWN_FACE_MOVES.md).
 
 The card's resident realization ([`resident.rs`](../crates/engine-cuda/src/hnn/resident.rs)) opens a region batch,
@@ -541,6 +547,7 @@ no fade for the four days the line trained them).
 | `found-opening` | `host` | the state whose fovea closes a question that opens its passage: the fovea's opening set to the boundary chart's opening unit (`Codec::opening`, for text its line end), so an act whose question is the passage's first place closes on that class where a later act closes on the place before its question (the formal thread's G61; `ruler/tension.rs`) | `FOUND_OPENING` |
 | `found-walkers` | `host` | on a state whose fovea's shares join her face under its own budget, the walkers founded from a ruler's fitted rates at a share (`WalkerRows::founded_from`), the boundary chart's opening unit as the unit's mark and its ground as the ground, laid last in the material (`Learner::with_walkers`); `own`, the walk's own code credits its reading moves; `own closes`, it also credits a reader's choice between the hold and the mark at their joint share; `potential`, the particles' chemical potential over an act (their gain a place over her face) joins their entering and leaving | `FOUND_WALKERS` |
 | `found-ground` | `host` | on a state whose fovea's units stand, the slip laid at zero (`FoveaRows::slipped`) with the boundary chart's ground declared (`Codec::ground`, for text its word break) | `FOUND_GROUND` |
+| `found-figures` | `host` | on a state whose fovea's units stand, the figures laid at zero (`FoveaRows::with_figured`, `Learner::with_fovea_figured`): the twelve grades' rows and biases and the run begun at a figure's edge, with the boundary chart's ground declared (`Codec::ground`), every other entry where it stood with its moments; refused on a slipped fovea | `FOUND_FIGURES` |
 | `found-closed` | `train`, `host` | the closed face founded from a ruler's words (`crates/engine/src/closed.rs`), an attempt the card refuses | `FOUND_CLOSED` |
 | `zero-triad-return`, `zero-level-return`, `ruler-temper` | `train`; `host`; `train` | a ruler's state, never trained from: the triads' return at zero; the level's prolongation at zero; one head's listener temperature moved | `ZERO_TRIAD_RETURN`, `ZERO_LEVEL_RETURN`, `RULER_TEMPER` |
 
