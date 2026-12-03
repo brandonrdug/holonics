@@ -3304,16 +3304,16 @@ impl<'c> Resident<'c> {
             let mut cov = returning.then(|| vec![0i128; rg.len()]);
             let mut first = 0usize;
             for (r, region) in regions.iter().enumerate() {
+                // a region's open places stand after its heard sites (the walkers' reading of the same layout): a strand read by two
+                // streams holds its known places first and its open ones after them, each place's class the known one
                 let len = region.classes.len();
-                let n = heard_n.get(r).copied().unwrap_or(0) as usize;
-                if n == 0 || 2 * n != len {
-                    return Err(TowerError::Refused("the ring on the card reads strand regions alone"));
-                }
+                let n = (heard_n.get(r).copied().unwrap_or(0) as usize).min(len);
+                let cls: Vec<usize> = if n > 0 && 2 * n == len { region.classes[..n].to_vec() } else { region.classes[n..len].to_vec() };
+                let places = cls.len();
                 let open = |i: usize| first + n + i;
                 let compared = |i: usize| i > 0 && unresolved[open(i)] != 0;
-                let cls: Vec<usize> = region.classes[..n].to_vec();
-                let reads: Vec<Vec<i32>> = (0..n).map(|i| rs[open(i) * dw..(open(i) + 1) * dw].to_vec()).collect();
-                let her: Vec<Option<TowerFace>> = (0..n).map(|i| compared(i).then(|| TowerFace { masses: ms[open(i) * a..(open(i) + 1) * a].iter().map(|&m| u128::from(m)).collect(), total: ts[open(i)] as u128 })).collect();
+                let reads: Vec<Vec<i32>> = (0..places).map(|i| rs[open(i) * dw..(open(i) + 1) * dw].to_vec()).collect();
+                let her: Vec<Option<TowerFace>> = (0..places).map(|i| compared(i).then(|| TowerFace { masses: ms[open(i) * a..(open(i) + 1) * a].iter().map(|&m| u128::from(m)).collect(), total: ts[open(i)] as u128 })).collect();
                 let scan = rg.scan(field.exponential(), &cls, &reads, &her)?;
                 for cp in &scan.compared {
                     let site = open(cp.t);
@@ -3323,7 +3323,7 @@ impl<'c> Resident<'c> {
                     ts[site] = cp.joined.total as i128;
                 }
                 if let Some(c) = cov.as_mut() {
-                    let targets: Vec<usize> = (0..n).map(|i| if compared(i) && site_weight[open(i)].0 != 0 { classes[open(i)] as usize } else { holonics_engine::field::UNCOMPARED }).collect();
+                    let targets: Vec<usize> = (0..places).map(|i| if compared(i) && site_weight[open(i)].0 != 0 { classes[open(i)] as usize } else { holonics_engine::field::UNCOMPARED }).collect();
                     rg.returned(field.exponential(), &cls, &targets, &reads, &scan, c)?;
                 }
                 first += len;
