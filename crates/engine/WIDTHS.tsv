@@ -40,6 +40,7 @@ SHARE_BITS	crates/engine/src/width.rs	63	carrier	a term's share of its row's mas
 UNIT_BITS	crates/engine/src/width.rs	62	carrier	the exponential's faces: the widest whose square fits 128 bits. Its law: the grain of the share it forms plus the places its squarings lose (one a squaring); unread
 CODE_BITS	crates/engine/src/units.rs	32	picked	the code's grain in bits; one name with a second value in coupling.rs (20). Same law as READ_BITS
 SHARE_BITS_T	crates/engine/src/coupling.rs	24	identity	COVECTOR_BITS, the covector grain its text names (E2 of #1088)
+DENSITY_BITS	crates/engine/src/field/ring.rs	30	identity	MOVE_BITS, the moves' grain: the ring's densities over Z/q are carried at the grain a turn's phasor and a rate are (R1, December 3)
 CODE_BITS	crates/engine/src/coupling.rs	20	identity	READ_BITS, the code reading grain its text names (E2 of #1088)
 MANTISSA_BITS	crates/engine/src/coupling.rs	62	carrier	a mass's mantissa in one 64-bit word; a mass is a count with its scale (the record of November 10, a count keeps its scale and half its digits)
 CLOSED_BITS	crates/engine/src/closed.rs	30	picked	the closed face's weights, densities and masses; the moves' grain under a second number, with no reader's cut on record

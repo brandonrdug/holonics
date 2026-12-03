@@ -3745,6 +3745,122 @@ pub fn found_walkers(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// [definition; the Opus lead's order of December 3 (R1)] `found-ring UNITS UNITS_SHA CODEC CODEC_SHA STATE STATE_SHA OUT [ROWS ROWS_SHA]`:
+/// **the state with the ring** ([`holonics_engine::field::ring`], `Learner::with_ring`), the boundary chart's opening unit as the unit's
+/// mark and its ground as the ground; its rows at zero (every face the state's, bit for bit), or the rows a ruler fitted (`ROWS`, the
+/// ring's text, `ring A D mark M ground G` and its five lines of integers on the engine's grains, its head the state's and the chart's).
+pub fn found_ring(args: &[String]) -> Result<()> {
+    if args.len() != 8 && args.len() != 10 {
+        return Err("found-ring UNITS UNITS_SHA CODEC CODEC_SHA STATE STATE_SHA OUT [ROWS ROWS_SHA]".into());
+    }
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[5], &args[6], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let out = Path::new(&args[7]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let mark = codec.opening().ok_or("a codec that declares no opening unit")?;
+    let ground = codec.ground().ok_or("a codec that writes no ground as one class")?;
+    let d = &learner.field.declaration;
+    let rows = if args.len() == 10 {
+        let text = String::from_utf8(pinned_read(&args[8], &args[9], STATE_BUDGET)?)?;
+        let mut lines = text.lines();
+        let head = lines.next().ok_or("a ring's rows with no head")?;
+        let rows = holonics_engine::field::ring::RingRows::from_text(head, &mut lines).map_err(|e| e.to_string())?;
+        if (rows.alphabet, rows.width, rows.mark, rows.ground) != (d.alphabet, d.width, mark, ground) {
+            return Err("a ring's rows over another alphabet, read, mark or ground than the state's and the chart's".into());
+        }
+        rows
+    } else {
+        holonics_engine::field::ring::RingRows::founded(d.alphabet, d.width, mark, ground).map_err(|e| e.to_string())?
+    };
+    let next = learner.with_ring(rows).map_err(|e| e.to_string())?;
+    let r = next.field.ring.as_ref().ok_or("no ring")?;
+    println!("FOUND_RING mark={mark} ground={ground} width={} rows={} at={}", r.width, r.len(), next.field.ring_at().unwrap_or(0));
+    write_new(out, next.to_text().as_bytes())?;
+    Ok(())
+}
+
+/// [measurement; the Opus lead's order of December 3 (R1)] `read-ring-parts UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT`:
+/// **what the ring's founding is fitted on**: each row of a table read as one passage (its prompt, then its reference), its figures as
+/// the ring reads them (a maximal run of places off the boundary chart's ground inside a unit, the unit closed by its opening unit), and
+/// for each figure a line of `OUT`: the row's label, the figure's number in the row, its first and last places, the place the reference
+/// begins, its classes, the figures its unit had closed before it (the last four, the most recent first, `-` where none), and her read
+/// `r̂` at its first place (`D` integers on `2^(−16)`), each read by the state's strand pass (`strand_reads_at`). A ruler: nothing is
+/// trained, and no ring is read (the state need hold none).
+pub fn read_ring_parts(args: &[String]) -> Result<()> {
+    if args.len() != 10 {
+        return Err("read-ring-parts UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT".into());
+    }
+    use rayon::prelude::*;
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let table = String::from_utf8(pinned_read(&args[5], &args[6], READ_BUDGET as usize)?)?;
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[7], &args[8], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let out = Path::new(&args[9]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let mark = codec.opening().ok_or("a codec that declares no opening unit")?;
+    let ground = codec.ground().ok_or("a codec that writes no ground as one class")?;
+    let mut rows: Vec<(String, Vec<usize>, usize)> = Vec::new();
+    for line in table.lines() {
+        let w: Vec<&str> = line.split('\t').collect();
+        let (label, prompt, reference) = match w[..] {
+            [label, prompt, reference] | [label, prompt, reference, _] => (label, prompt, reference),
+            _ => return Err("a row that is not its label, its prompt and its reference".into()),
+        };
+        let mut classes = codec.encode(&prompt.replace("\\n", "\n").into_bytes())?;
+        let from = classes.len();
+        classes.extend(codec.encode(&reference.replace("\\n", "\n").into_bytes())?);
+        rows.push((label.to_string(), classes, from));
+    }
+    let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
+    let lines: Vec<String> = rows
+        .par_iter()
+        .map(|(label, classes, from)| -> std::result::Result<String, String> {
+            // the figures: (first, last), each with the figures its unit closed before it
+            let mut figures: Vec<(usize, usize, Vec<Option<usize>>)> = Vec::new();
+            let (mut stores, mut open): (Vec<usize>, Option<usize>) = (Vec::new(), None);
+            for (t, &c) in classes.iter().enumerate() {
+                if c == ground || c == mark {
+                    if let Some(f) = open.take() {
+                        stores.push(f);
+                    }
+                    if c == mark {
+                        stores.clear();
+                    }
+                    continue;
+                }
+                match open {
+                    Some(f) => figures[f].1 = t,
+                    None => {
+                        let held: Vec<Option<usize>> = (0..holonics_engine::field::ring::STORES).map(|i| stores.len().checked_sub(i + 1).map(|k| stores[k])).collect();
+                        figures.push((t, t, held));
+                        open = Some(figures.len() - 1);
+                    }
+                }
+            }
+            let firsts: Vec<usize> = figures.iter().map(|f| f.0).collect();
+            let reads = learner.field.strand_reads_at(classes, past, second, &[], &firsts).map_err(|e| e.to_string())?;
+            let mut text = String::new();
+            for (k, ((first, last, held), r)) in figures.iter().zip(&reads).enumerate() {
+                let cls: Vec<String> = classes[*first..=*last].iter().map(usize::to_string).collect();
+                let st: Vec<String> = held.iter().map(|s| s.map_or("-".to_string(), |f| f.to_string())).collect();
+                let rr: Vec<String> = r.iter().map(i32::to_string).collect();
+                text.push_str(&format!("{label}\t{k}\t{first}\t{last}\t{from}\t{}\t{}\t{}\n", cls.join(" "), st.join(" "), rr.join(" ")));
+            }
+            Ok(text)
+        })
+        .collect::<std::result::Result<_, _>>()?;
+    let body: String = lines.concat();
+    let figures = body.lines().count();
+    write_new(out, body.as_bytes())?;
+    println!("RING_PARTS rows={} figures={figures} mark={mark} ground={ground}", rows.len());
+    Ok(())
+}
+
 /// [measurement; the lead, December 2] `read-routes UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA`: **which route codes
 /// a move's items**, each row read by two streams with its reference as her act: at each item place of the reference (its place over two,
 /// the letters, by threes of items), the means of the fovea's budget's gate, the fovea's share of the written symbol, her own face's share

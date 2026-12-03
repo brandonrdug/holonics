@@ -828,6 +828,10 @@ impl Constitution {
                 // [the formal thread, December 3] Where the walkers stand her face votes among what they offer
                 // ([`Constitution::voted_terms`]); the second face's budget is not read.
                 let voting = self.votes() && pass.walk.is_some();
+                // [the Opus lead's order of December 3 (R1)] Where the ring stands its joined face is the comparison: the residual every
+                // branch below takes at her final face is the ring's, `p′ − [· = x]` (the ring multiplies her final face, so her final
+                // face's log-masses take the joined residual whole). Beside the vote or the heard second face it is not built.
+                let ringed = pass.ring.as_ref().and_then(|r| r.scan.joined_at(t));
                 let second = match pass.shares.get(t).filter(|sh| !voting && !sh.is_empty() && targets[t] != UNCOMPARED) {
                     Some(sh) => Some(self.heard_mix_with(&read.read, sh, pass.fovea_top.get(t).copied().unwrap_or(0))?),
                     None => None,
@@ -835,6 +839,9 @@ impl Constitution {
                 let outer = pass.join.as_ref().and_then(|j| j.rows[t].clone()).or_else(|| pass.bank.as_ref().and_then(|b| b.rows[t].clone()));
                 if outer.is_some() && (second.is_some() || voting && read.own.is_some()) {
                     return refuse("the level's join or a unit bank's at a place the heard shares joined (the second face under them is not built)");
+                }
+                if ringed.is_some() && (outer.is_some() || voting || (second.is_some() && !self.switches() && !self.meets())) {
+                    return refuse("the ring beside a level's join, a unit bank, the walkers' vote or the heard second face (not built)");
                 }
                 // [the formal thread, December 3] under the vote: its covectors at the written symbol, for the walkers' rates below
                 let mut vote_back: Option<crate::face::VoteBack> = None;
@@ -855,20 +862,20 @@ impl Constitution {
                             vote_back = Some(b);
                             dz
                         }
-                        None => covector(&read.face, targets[t]),
+                        None => covector(ringed.unwrap_or(&read.face), targets[t]),
                     },
                     (None, Some(_)) if self.switches() => match self.switched_terms(read.own.as_ref().unwrap_or(&read.face), pass.shares.get(t).map_or(&[][..], Vec::as_slice), pass.fovea_rho.get(t).copied().unwrap_or(0)) {
                         // her logits take the joined residual at full weight (the formal thread's M7)
                         Some(m) => {
-                            let c = covector(&m.face, targets[t]);
+                            let c = covector(ringed.unwrap_or(&m.face), targets[t]);
                             switch_back = Some((m.fnum, m.beta, c.clone()));
                             c
                         }
-                        None => covector(&read.face, targets[t]),
+                        None => covector(ringed.unwrap_or(&read.face), targets[t]),
                     },
                     (None, Some(_)) if self.meets() => match self.meet_terms(read.own.as_ref().unwrap_or(&read.face), pass.shares.get(t).map_or(&[][..], Vec::as_slice)) {
                         Some(m) => {
-                            let dz_m = covector(&m.face, targets[t]);
+                            let dz_m = covector(ringed.unwrap_or(&m.face), targets[t]);
                             // her logits: `α c(v)`. [the formal thread, December 2 05:57 UTC] The path through the precisions is held (her
                             // logits' would be `(E_m[ℓ] − ℓ(x)) (αβ/H_p) p(v)(log₂ p(v) + H_p)`, `ℓ = log₂ p − log₂ f`, read exact on the host
                             // by the lead that morning): it pays a receiver for narrowing its face wherever it already beats the other, the
@@ -877,14 +884,14 @@ impl Constitution {
                             meet_back = Some((m.beta, m.fnum, dz_m));
                             dz
                         }
-                        None => covector(&read.face, targets[t]),
+                        None => covector(ringed.unwrap_or(&read.face), targets[t]),
                     },
                     (None, Some(mix)) => {
                         let (dz, b) = Self::heard_second(read.own.as_ref().unwrap_or(&read.face), &mix, targets[t])?;
                         back = Some((mix, b));
                         dz
                     }
-                    (None, None) => covector(&read.face, targets[t]),
+                    (None, None) => covector(ringed.unwrap_or(&read.face), targets[t]),
                 };
                 for (o, &dzo) in dz.iter().enumerate() {
                     g[l.read_bias + o] += dzo as i128;
@@ -1081,6 +1088,15 @@ impl Constitution {
             }
             let xs: Vec<&[i32]> = reads.iter().map(|r| r.read.as_slice()).collect();
             outer_sum(&mut g[l.read..l.read + dw * dw], dw, &ys, &xs)?;
+        }
+        // [the Opus lead's order of December 3 (R1)] The ring's rows take the joined residual of every compared place at their own
+        // material ([`crate::field::ring::RingRows::returned`]): its gate, its kernels along each figure's steps, its stride, its tables,
+        // operators and addresses, and the stores into the figures they are. Her read is held: nothing passes into her states.
+        if let (Some(rg), Some(at), Some(rf)) = (self.ring.as_ref(), self.ring_at(), pass.ring.as_ref()) {
+            if g.len() < at + rg.len() {
+                return refuse("the ring's return into a covector that does not span the field's material");
+            }
+            rg.returned(&self.exponential, classes, targets, &rf.reads, &rf.scan, &mut g[at..at + rg.len()])?;
         }
         // [the review's step 3] The join's exponent takes its covector at its own entries of the level's glue.
         if let (Some(j), Some(s)) = (pass.join.as_ref(), self.scale.as_deref()) {
@@ -1808,7 +1824,9 @@ impl Constitution {
                         }
                         let read = self.face_of_heard(&strand.last[(n + t) * dw..(n + t + 1) * dw], &reaches, strand.heard_at(t, dw), strand.chart_at(t), strand.fovea_at(t))?;
                         let Some(m) = self.switched_terms(read.own.as_ref().unwrap_or(&read.face), &strand.shares[t], strand.fovea_rho.get(t).copied().unwrap_or(0)) else { continue };
-                        let c = covector(&m.face, targets[t]);
+                        // [the Opus lead's order of December 3 (R1)] where the ring stands the comparison is its joined face's, as the return's
+                        let ringed = strand.ring.as_ref().and_then(|r| r.scan.joined_at(t));
+                        let c = covector(ringed.unwrap_or(&m.face), targets[t]);
                         let (_, dsw) = crate::field::fovea::FoveaRows::switch_returned(&c, &m.fnum, m.beta, strand.fovea_kinds.get(t).map_or(&[][..], Vec::as_slice), strand.fovea_prior.get(t).map_or(&[][..], Vec::as_slice), f.kinds() - 2, strand.fovea_figs.get(t).map_or(&[][..], Vec::as_slice), f.grade_base());
                         g += dsw;
                         met |= dsw != 0;

@@ -10054,3 +10054,66 @@ fn the_walkers_vote_in_the_strands_pass_and_their_return_descends_the_code() {
     eprintln!("WALKERS_DESCENT base={base} down={down} up={up} voted={voted} of {}", classes.len() - 1);
     assert!(down < base && base < up, "the walkers' return along the code's descent: {down} < {base} < {up}");
 }
+
+/// [definition; the Opus lead's order of December 3 (R1)] **The ring in the strand's pass**: founded at zero every strand face is the
+/// field's and the covector at every entry before the ring is the field's, bit for bit; planted, the faces move, the text round-trips, the
+/// ring's rows take the strand's return at their own material, and a sample of them matches the code's difference.
+#[test]
+fn the_ring_founded_at_zero_keeps_every_face_and_its_rows_return_their_codes_difference() {
+    let past = true;
+    let field = circled_shaped(1);
+    let d = field.declaration;
+    let classes = drawn_classes(0xD1, 11, d.alphabet);
+    let mut ringed = field.clone();
+    ringed.ring = Some(crate::field::ring::RingRows::founded(d.alphabet, d.width, 0, 1).unwrap());
+    let (plain, at_zero) = (field.strand_pass(&classes, true, past).unwrap(), ringed.strand_pass(&classes, true, past).unwrap());
+    assert_eq!(at_zero.faces, plain.faces, "founded at zero, every strand face kept");
+    let (mut g0, mut g1) = (vec![0i128; field.material_len()], vec![0i128; ringed.material_len()]);
+    field.strand_returned(&classes, &classes, &plain, &mut g0).unwrap();
+    ringed.strand_returned(&classes, &classes, &at_zero, &mut g1).unwrap();
+    assert_eq!(&g1[..g0.len()], &g0[..], "founded at zero, every covector before the ring is the field's");
+    let mut planted = ringed.clone();
+    {
+        let r = planted.ring.as_mut().unwrap();
+        let mut m = r.material();
+        let mut z = 0x5EED_u64;
+        for v in m.iter_mut() {
+            z = z.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            *v = (z.rotate_left(31) % (3 << (FACE_BITS - 1))) as i32 - (3 << (FACE_BITS - 2));
+        }
+        r.set_material(&m).unwrap();
+    }
+    let pass = planted.strand_pass(&classes, true, past).unwrap();
+    assert_ne!(pass.faces, plain.faces, "planted, the faces move");
+    let text = planted.to_text();
+    assert_eq!(Constitution::from_text(&text).unwrap().to_text(), text, "the ring round-trips");
+    let mut g = vec![0i128; planted.material_len()];
+    planted.strand_returned(&classes, &classes, &pass, &mut g).unwrap();
+    let at = planted.ring_at().unwrap();
+    let rg = planted.ring.as_ref().unwrap();
+    let rf = pass.ring.as_ref().unwrap();
+    let mut direct = vec![0i128; rg.len()];
+    rg.returned(&planted.exponential, &classes, &classes, &rf.reads, &rf.scan, &mut direct).unwrap();
+    assert_eq!(&g[at..], &direct[..], "the ring's rows take its own return at their material");
+    let code = |f: &Constitution| -> i128 { f.strand_pass(&classes, false, past).unwrap().faces.iter().zip(&classes).skip(1).map(|(fc, &c)| i128::from(crate::field::ratio_code(fc.masses[c], fc.total))).sum() };
+    let off = rg.offsets();
+    let (mut read, mut agree) = (0, 0);
+    for k in (0..off.slopes).step_by(23) {
+        let nudged = |delta: i32| {
+            let mut f = planted.clone();
+            let r = f.ring.as_mut().unwrap();
+            let mut m = r.material();
+            m[k] += delta;
+            r.set_material(&m).unwrap();
+            f
+        };
+        let delta = 1i32 << (FACE_BITS - 3);
+        let measured = (code(&nudged(delta)) - code(&nudged(-delta))) / 2;
+        let predicted = (direct[k] * i128::from(delta)) >> crate::field::READ_BITS;
+        if measured.abs() > 16 || predicted.abs() > 16 {
+            read += 1;
+            agree += usize::from((measured - predicted).abs() <= predicted.abs() / 4 + 32);
+        }
+    }
+    assert!(read >= 8 && 5 * agree >= 4 * read, "the ring's covector against the code's difference: {agree} of {read}");
+}
