@@ -1355,6 +1355,49 @@ The intensive potential is the law of the two: it reads every kind of the panel 
 row of it (the brackets' close and the capitals' copy), and what is left on the sums is the opening, which the rates' slopes on
 her read take from rows of that kind. On the line every kind's rows deposit into those slopes.
 
+### N1ma and N1mb: a junction read in the particle's own direction, and one landscape for both hands (fixed 2026-12-03T06:54Z from `date -u`, before the ruler's word `mirrored` has read a row)
+
+Local detailed balance (the walk's record §14.2) asks that a junction be one junction whichever way a particle crosses it. As
+fitted, both hands read the kind of the place they are about to read in the passage's written order, so a backward reader
+meets a figure's first place, its own figure's end, as "inside a figure", and N1za's backward reader holds there at 0.446
+(its forward hand 0.001) while it holds at what it reads as a figure's last place, its figure's start, at 0.027 (forward
+0.560). With `mirrored` a backward walker reads the kinds in its own direction: a figure's first place is the last it meets,
+and the unit's last figure its first. Two arms, ten passes each from N1s's rates with N1za's rows and words:
+
+**N1ma** (`mirrored`, the biases by hand; the control N1za):
+- (a) The backward reader's hold at what it reads as inside a figure under 0.05, and at what it reads as a figure's last place
+  over 0.3.
+- (b) The held chains within 0.1 nats a step of N1za's 1.21; the lowercase copies and reversals within 0.2 bits a row of its
+  1.76 and 0.56.
+
+**N1mb** (`mirrored` without `handed`: one set of biases laid on both hands, 72 rates fewer, from N1s's forward hand's; the
+control N1ma):
+- (a) The lowercase copies and reversals within 0.3 bits a row of N1ma's, the held chains within 0.1 nats a step, the code
+  panel's sorts and sums within 0.1 bits a row of her face alone.
+
+What a miss would name. N1ma (a) with the backward hold standing where it stood: the backward reader's end is its operand's
+edge, which the unit's first figure flags and no kind of place does, and the fit had placed it there already. N1mb (a) with the
+reversals dearer: a hand's landscape is not the other's read in reverse alone; the backward reader enters at another address
+(the entry's edge and unit), and the tie is read at the moves with the entries' rates kept by hand.
+
+Scored 2026-12-03T07:21Z from `date -u` (ten passes each, read on the alternate half; the walk beside her face alone):
+
+- **N1ma: (a) missed, (b) missed.** The backward reader holds at 0.168 where it reads inside a figure (guessed under 0.05;
+  N1za 0.446) and at 0.048 at what it reads as a figure's last place (guessed over 0.3; N1za 0.027). Its hold moved to the
+  unit's last figure's added log-odds (+5.16, forward +6.07): it holds where its unit ends, not where its figure ends, which is
+  the first miss the guess named. Chains 1.31 nats a step against 1.21, at the band's edge; lowercase copies 1.31 bits a row
+  against 1.76 (19 of 32 whole against 15) and reversals 1.51 against 0.56 (17 against 29); code sums 0.84 against her face's
+  0.34. Reading the kinds in the particle's own direction while each hand keeps its own biases costs the reversals.
+- **N1mb: (a) missed.** One landscape for both hands (72 rates fewer): copies 0.88 bits a row (25 of 32 whole) and reversals
+  1.06 (26 of 32), each about 0.44 under N1ma's, outside the band on the gaining side; chains 1.20 nats a step, within it;
+  code sorts 2.02 against her face's 1.96, within; code sums 0.69 against 0.34, outside. Against the control of the line
+  (N1za), the shared landscape takes copies (0.88 against 1.76) and gives back reversals (1.06 against 0.56) and code sums.
+  The tie of the two hands holds in part: one landscape carries the forward hand's copies to the backward hand, and the
+  reversal's entry still asks for its own address (the second miss the guess named).
+
+Neither enters the engine. Brandon's correction of 07:01Z read the lowercase rows as a held-out test, not a subject, and the
+geometry read of 2026-12-03 ([its record](../../2026-12-03_THE_DIGITS_CLOSE_INTO_A_RING_IN_HER_STATES_WHERE_THEY_ARE_RESIDUES_AND_STAY_A_LINE_WHERE_THEY_ARE_MAGNITUDES_EACH_PLACE_IS_ITS_OWN_WHEEL_AND_THE_WHEELS_DO_NOT_MESH.md)) takes the work's next law.
+
 ### W0: the walk founded on the line's state, read before a section trains (fixed 2026-12-03T05:11Z from `date -u`, before any state with walkers was written)
 
 The engine's walkers (`found-walkers`, the host realization of the walk's record §12.2) founded on the line's state as R2

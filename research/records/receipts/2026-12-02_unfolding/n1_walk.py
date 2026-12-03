@@ -2,7 +2,7 @@
 """The reader as one walk over the written passage with a carried posterior, fitted and read on her saved rows (guess N1).
 
 usage: n1_walk.py HERE fit=ROWS:PARTS[,ROWS:PARTS ...] [NAME=ROWS:PARTS ...] [panel=NAME] [places=NAME] [kinds=K,K] [cache=DIR] [steps=N] [l2=X] [slopes=X]
-                  [lr=X] [lrs=X] [zero] [mixture] [local] [agree] [ride] [own] [given] [terms] [both] [handed] [mark] [closes] [census] [potential] [intensive] [lrr=X] [l2r=X] [seed=N] [out=FILE] [in=FILE]
+                  [lr=X] [lrs=X] [zero] [mixture] [local] [agree] [ride] [own] [given] [terms] [both] [handed] [mark] [closes] [census] [potential] [intensive] [mirrored] [lrr=X] [l2r=X] [seed=N] [out=FILE] [in=FILE]
 
 `out=FILE` keeps the fitted rates (written at each printed step) and `in=FILE` starts from kept ones (`steps=0` then reads
 without fitting). `lr` is the descent's step for the rates and `lrs` the step for their slopes over her read (both 0.05
@@ -33,6 +33,10 @@ face alone at the act's places so far: a particle condenses from the vapour (non
 so where the particles have cost her they stop entering and leave, and where they have paid they stay.
 With `potential intensive` the potential is the gain a place, the nats gained over the act's places so far over their count:
 a chemical potential is intensive, and a sum over the act grows with its length (N1z of `GUESSES.md`).
+With `mirrored` a backward walker reads the kind of the place it is about to read in its own direction of motion: a figure's
+first place is the figure's last place it meets, and the unit's last figure its first (the walk's record §14.2, local detailed
+balance: a junction is one junction whichever way a particle crosses it, and a reversal is a copy reflected at its operand's
+edge). Without it both hands read the kinds in the passage's written order.
 With `census` (beside `own given`) the walk's own code spreads the mass on no reading walker as a walker entered at any written
 place reads, the share of the written symbol among the passage's written places, in place of the alphabet's flat share, and the
 own comparison also credits the entering share: a walker that reads a symbol the passage holds by chance earns nothing.
@@ -173,6 +177,7 @@ def lay(r, charmap):
         figs[unit[s]].append((s, e))
         s = e + 1
     phi = np.where(mark, 3, np.where(sep, 2, 0))
+    phib = phi.copy()  # the kinds read in a backward walker's direction: a figure's first place is the last it meets
     lab = np.zeros((T, NF, 2), dtype=np.float32)
     labq = np.zeros((T, KF, 2), dtype=np.float32)
     ns, ne = np.zeros(T, dtype=np.float32), np.zeros(T, dtype=np.float32)
@@ -180,6 +185,7 @@ def lay(r, charmap):
     for u, fl in figs.items():
         for k, (s, e) in enumerate(fl):
             phi[e] = 1
+            phib[s] = 1
             if k < KF:
                 lab[s, k, 0] = lab[e, k, 1] = 1
             if len(fl) - 1 - k < KF:
@@ -216,7 +222,7 @@ def lay(r, charmap):
         if j < len(marks) and marks[j] + 1 < T:
             Lf[n] = marks[j] + 1
     r.T, r.a, r.n = T, a, T - a
-    r.cls, r.unit, r.phi, r.ns, r.ne, r.lab, r.labq, r.Gf, r.Gb, r.Lf = cls, unit, phi, ns, ne, lab, labq, Gf, Gb, Lf
+    r.cls, r.unit, r.phi, r.phib, r.ns, r.ne, r.lab, r.labq, r.Gf, r.Gb, r.Lf = cls, unit, phi, phib, ns, ne, lab, labq, Gf, Gb, Lf
     r.px = np.exp2(r.logp[np.arange(r.n), r.x]).astype(np.float32)
 
 
@@ -227,7 +233,7 @@ class Batch:
         z = lambda *s, dt=torch.float64: torch.zeros(*s, dtype=dt)
         self.B, self.Tm, self.Nm = B, Tm, Nm
         self.cls = torch.full((B, Tm), -1, dtype=torch.long)
-        self.unit, self.phi = z(B, Tm, dt=torch.long), z(B, Tm, dt=torch.long)
+        self.unit, self.phi, self.phib = z(B, Tm, dt=torch.long), z(B, Tm, dt=torch.long), z(B, Tm, dt=torch.long)
         self.ns, self.ne = z(B, Tm), z(B, Tm)
         self.lab, self.labq = z(B, Tm, NF, 2), z(B, Tm, KF, 2)
         self.Gf = torch.full((B, K, Tm), Tm - 1, dtype=torch.long)
@@ -244,6 +250,7 @@ class Batch:
             self.unit[b, :T] = torch.from_numpy(r.unit)
             self.unit[b, T:] = int(r.unit[-1]) + 1000
             self.phi[b, :T] = torch.from_numpy(r.phi)
+            self.phib[b, :T] = torch.from_numpy(r.phib)
             self.ns[b, :T], self.ne[b, :T] = torch.from_numpy(r.ns), torch.from_numpy(r.ne)
             self.lab[b, :T], self.labq[b, :T] = torch.from_numpy(r.lab), torch.from_numpy(r.labq)
             for k in range(K):
@@ -268,10 +275,11 @@ class Batch:
 
 
 class Walk(torch.nn.Module):
-    def __init__(self, D, zero, tilted=True, local=False, agree=False, alphabet=257, terms=0, handed=False, given=False, marked=False, both=False, closes=False, census=False, potential=False, intensive=False):
+    def __init__(self, D, zero, tilted=True, local=False, agree=False, alphabet=257, terms=0, handed=False, given=False, marked=False, both=False, closes=False, census=False, potential=False, intensive=False, mirrored=False):
         super().__init__()
         self.potential = potential
         self.intensive = intensive and potential
+        self.mirrored = mirrored
         self.both = both and bool(terms)
         self.closes = closes and marked and given
         self.census = census and given
@@ -343,7 +351,9 @@ class Walk(torch.nn.Module):
             if self.potential:
                 adjA[:, 0, 6], adjS[:, 0, 5] = -pot, -pot
             # the walkers' moves: a softmax a place over the moves, by what the next place is
-            if not self.handed:
+            # each hand's kinds: in the written order, or (`mirrored`) in the hand's own direction of motion
+            kinds = [(feat, bt.ns, bt.ne), (bt.phib, bt.ne, bt.ns) if self.mirrored else (feat, bt.ns, bt.ne)]
+            if not self.handed and not self.mirrored:
                 lgA = la[:, None, :] + self.cA.T[feat] + bt.ns[..., None] * self.cAs + bt.ne[..., None] * self.cAe
                 pA_both = torch.softmax(lgA + adjA, dim=2)
                 pS_both = torch.softmax(ls[:, None, :] + self.cS.T[feat] + adjS, dim=2)
@@ -353,9 +363,13 @@ class Walk(torch.nn.Module):
             hold_own = torch.zeros(B)  # with `closes`: the hold's part of the pair it makes with the mark, valued at zero
             for d, (G, shift) in enumerate(((bt.Gf, 1), (bt.Gb, -1))):
                 m, s_ = act[d], sus[d]
+                fd, nsd, ned = kinds[d]
                 if self.handed:
-                    pA = torch.softmax(la[:, None, :] + self.cA[d].T[feat] + bt.ns[..., None] * self.cAs[d] + bt.ne[..., None] * self.cAe[d] + adjA, dim=2)
-                    pS = torch.softmax(ls[:, None, :] + self.cS[d].T[feat] + adjS, dim=2)
+                    pA = torch.softmax(la[:, None, :] + self.cA[d].T[fd] + nsd[..., None] * self.cAs[d] + ned[..., None] * self.cAe[d] + adjA, dim=2)
+                    pS = torch.softmax(ls[:, None, :] + self.cS[d].T[fd] + adjS, dim=2)
+                elif self.mirrored:
+                    pA = torch.softmax(la[:, None, :] + self.cA.T[fd] + nsd[..., None] * self.cAs + ned[..., None] * self.cAe + adjA, dim=2)
+                    pS = torch.softmax(ls[:, None, :] + self.cS.T[fd] + adjS, dim=2)
                 else:
                     pA, pS = pA_both, pS_both
                 if self.given:
@@ -546,7 +560,7 @@ def main():
     print(f"fit rows {len(fit)} ({sum(r.n for r in fit)} places), the other half {len(held)} ({sum(r.n for r in held)} places); her read {fit[0].reads.shape[1]} coordinates on a scale of {scale:.4f}; alphabet {A}; grounds ahead {K}, figures from an edge {KF}, units behind {U}")
     model = Walk(fit[0].reads.shape[1], zero, "mixture" not in flags, "local" in flags, "agree" in flags, A,
                  fit[0].terms.shape[1] if "terms" in flags else 0, "handed" in flags, "given" in flags, "mark" in flags, "both" in flags, "closes" in flags,
-                 "census" in flags, "potential" in flags, "intensive" in flags)
+                 "census" in flags, "potential" in flags, "intensive" in flags, "mirrored" in flags)
     if inp:
         kept, mine = torch.load(inp), model.state_dict()
         for k_, v in list(kept.items()):
@@ -558,6 +572,8 @@ def main():
             if k_ in mine and mine[k_].shape != v.shape:
                 if mine[k_].shape == (2,) + tuple(v.shape):  # rates kept before `handed`: each hand starts from the shared biases
                     kept[k_] = torch.stack([v, v])
+                elif tuple(v.shape) == (2,) + tuple(mine[k_].shape) and "mirrored" in flags:  # one landscape for both hands (`mirrored` without `handed`): the forward hand's biases, read in each hand's own direction
+                    kept[k_] = v[0].clone()
                 else:  # an entry's slopes over her read do not carry to slopes over the kinds' log-weights: they start at zero
                     assert float(v.abs().max()) == 0.0 or "terms" in flags, k_
                     del kept[k_]
