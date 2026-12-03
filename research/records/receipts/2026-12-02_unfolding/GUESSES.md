@@ -649,6 +649,31 @@ Two numbers were told to the lead with the answer on the other half, and stand h
 F1's guess (the space after a strand 1.0 bit a place or less, the chains 4.0 nats a step or less after the founding and 200
 sections) is scored on the arm's steps, not on this read.
 
+**F1 scored 2026-12-03T03:59Z from `date -u`** (the lead's arm `facets/f1`: the control is S1's arm continued, the arm the slip founded
+as above, six steps of 100 sections, the place rows and her free chains at every step; read with `u3_bits.py`,
+`e1_fields.py`, `f1_space.py`, `f1_state_lines.py` and `answered_chain.py`).
+
+- The held chains 4.0 nats a step or less: HIT. The joined write's 0.129 bits a place after 200 sections, 3.40 nats a
+  step, the control 0.182 and 4.80; after 600, 3.30 against 4.59.
+- The space after a state's strand 1.0 bit a place or less: MISSED as fixed. After 200 sections 1.23 bits a place after a
+  strand's later places (120 places) and 1.76 after a strand of one place past the settled digits (40), where the control
+  stands at 2.78 and 3.36: more than halved and over one. The founding had set them at 0.54 and 1.27; the line's first 200
+  sections raised them and by 600 they stand at 0.95 and 1.59. A row founded from a host fit is moved by the line's own
+  deposit before it settles, which the walk's founding will meet too.
+- A whole figure's end within 0.1 bit of its level before: HIT (after 600 sections the first state's strand's later
+  places 0.059 bits a place against 0.039, the older settled digits' first place 0.135 against 0.174).
+- State lines whole by the top 140 of 216 or more: MISSED by one line at 200 sections (139, the control 114); 141 at the
+  founding and 144 after 600 (the control 122).
+
+Her writes, which the guess did not fix and the arm is judged by: of 48 free chains she writes whole one of two places and
+none wider in the arm after 600 sections (the control one of two places and one of five). Her first differing line is a
+product's digit in 20 of the arm's chains and 17 of the control's (after 300 sections 21 and 22 of 46): for `21 * 8` she
+writes `8 2 * 8 + 0` and then `1 * 8 = 8`, the digit of the product three lines up, where the page gives `2 * 8`. The
+joined write's share of that digit is 0.63 to 0.69 in both arms at every step (0.74 to 0.79 bits a place); the slip does
+not reach it and was not meant to (F2's field). The slip lowered the cost of a chain she is shown by 1.3 nats a step and
+left the chains she writes where they were, and the place that stops them is an address the walk reads on the host at
+0.009 bits a place (N1w).
+
 ## T1: the table world (fixed 2026-12-03T01:21Z from `date -u`, before any build of the world's terrain word and before any read of hers on it)
 
 The world (`tools/unfold_world.py` `table_record`, `athena::world::table_record`; the record of December 3): letters named afresh
@@ -743,3 +768,202 @@ a switch set at 0.1 acts at 0.93. That is where the closes' swings under each re
 The guesses are N1's own, (a) to (d) with the same numbers, on the same rows and state, for this join; and (e): with her
 read unread (every slope at zero) the mass on walkers with her read at zero rises above a half at entry, where the plain
 mixture's fell.
+
+**N1w scored, 2026-12-03T03:04Z from `date -u`** (`n1w_zero30.out` and `n1w_zero70.out`: every slope at zero, 30 passes and 40 more;
+`n1w_warm40.out`: the slopes over her read, 40 passes begun from the thirtieth pass of the zero fit; all on the fit half of the
+468 training rows, read on the other half and on the 48 held chains, 216 steps, 8,218 places).
+(a) HIT: the held chains at 0.53 nats a step, her face alone 12.42 and the kinds as built with the slip fitted 3.82. The
+other half of the training rows reads as the fit half does (the widest products 6.9 bits a row against 5.4, her face alone 171
+and 179), so the slopes did not read which rows they were fitted on.
+(b) By field, bits a place, her face alone and the walk: a state's strand, later places 1.992 and 0.008, HIT; a product
+record's first operand 0.970 and 0.009, HIT; the space after a state's strand 0.013 over its 160 places, HIT; the answer's
+leading digits 1.598 and 0.579, HIT; the carry 1.564 and 0.133, MISSED by falling. The reason fixed for the carry (no place
+of the passage holds it) was false: the carry is the leading digit of the sum's answer on the line above, and a walker
+entered there reads it (walkers hold 0.997 of the mass at the carry, 0.75 of it on the written symbol).
+(c) HIT: at every form field her face writes under 0.01 bits a place the walk stands at her face's cost or under it to the third place (the
+line feed 0.007 and 0.007).
+(d) MISSED: 5.90 nats a step at 30 passes and 5.53 at 70. With no read of her state the carried posterior holds a run once
+it has begun (a state's strand, later places 0.056 bits a place) and the descent finds the chain's period (an entry three
+units behind 0.84 of the unit digit), and the first places stay at her face's cost or over it (the product's first operand
+1.118, the carry 1.127, the newest settled digit 1.539): which address to enter at is told by her read of where she stands
+in the line. The clause fixed for this miss holds, and its read by set of symbols is `n1w_transfer.out`, below.
+(e) 0.414 at 30 passes and 0.697 at 70: HIT at the longer fit, where the plain mixture's fell to 0.091.
+
+Beside the guesses, read and not guessed. With the carried posterior held between places (`local`; `n1w_local30.out`, 30
+passes from the same start) the held chains stand at 0.76 nats a step, the fit rows at 0.0294 bits a place against 0.0187
+for the full return at its thirtieth pass: a rate credited by the code of its own place alone learns the walk. Rows whose
+every place has the written symbol on top of the joined face, the chain given (a ruler): 23 of the 48 held chains under
+the full return, 21 under the local one. And the read by set of symbols (`n1w_transfer.out`): the walk fitted on the worked
+world's rows alone, read on the lined panel of moves and the code panel, stands at her face's cost or over it there (moves
+of lowercase, never trained: a close 32.8 bits a row against her face's 31.7, a reverse 22.6 against 21.7, a copy 8.2 against
+9.6; `sorted` 2.6 against 1.8): rates fitted on one world do not carry the addresses of another, and the fit that holds every
+world's rows together is the next read (`n1w_joint30.out`).
+
+### J0: the reader as built, its join read as one family (fixed 2026-12-03T03:14Z from `date -u`, before `j1_join.py` has read a row; host only, nothing trained)
+
+The join as built, `m ∝ p ((1 − ρ) u + ρ f)`, is the vote at a switch whose log-odds take her face's agreement with the
+reader's offer, `log₂(A ⟨p, f⟩)`, at a weight `κ` of one (`WalkerJoin.built_eq_voted`, `moved_odds`); the vote of N1w is
+`κ` at zero. The reader's kinds and their weights stand as F1's first state holds them, the slip shut. The switch's add over
+her read at the place is refit for `κ` at one, at zero, and free from one, on the alternate half of the worked world's 468
+training rows, and the 48 held chains are read. On record (`f1_fit_alone.out`): the chains at 4.96 nats a step as the state
+stands and 4.94 with the switch refit.
+
+- (a) The instrument: the join as built in its own form and the family at `κ` one differ at no place by more than a
+  millionth of a bit; the chains read 4.96 nats a step within 0.01 as the state stands, and `κ` one refit within 0.05 of 4.94.
+- (b) The vote at the state's switch with no refit reads 7 nats a step or more: the state's switch was trained under the
+  agreement term, and without it the switch stands shut where her face likes the offer.
+- (c) `κ` free settles strictly between 0.2 and 0.8, and its refit reads at least 0.1 nats a step under both pinned refits:
+  her face's agreement with the offer is evidence that the reader applies (a face sure of another symbol says the reader is
+  astray), and not at the full weight the product form gives it.
+- (d) The two pinned refits stand within 0.3 nats a step of each other: on the reader as built the join's form moves the
+  level little once the switch is refit. What the vote changes there is what the switch's state means (the refit's bias moves
+  by about the mean agreement), and what it changes in the walk is that an entry costs nothing until it has agreed.
+
+What a miss would name. (c) with `κ` at one or over: the product form is the law on these rows, and the walk's ruler is
+refit with the agreement term in its entering rate. With `κ` at zero: N1w's join stands alone. (d) with the vote more than
+0.3 under: the join alone is an arm worth the card before the walk.
+
+**J0 scored, 2026-12-03T03:17Z from `date -u`** (`j0_join.out`: 400 steps a fit on the fit half's 19,314 places; the state's switch stands
+at −6.02 bits inside an act with its running sum at a gain of zero).
+(a) The identity HIT (the largest difference of a place's code 1e-14 bits) and the chains as the state stands HIT (4.96). The
+third clause MISSED as written: `κ` one refit reads 4.26, and the 4.94 it was held to is the switch of the slip's joint fit
+read with the slip shut (`f1_fit_wide.out`); the switch refit alone on the narrow rows read 4.92 (`f1_fit_alone.out`, 3,639 fit
+places). No refit of the switch alone on the wide rows was on record, and it is worth 0.70 nats a step by itself.
+(b) HIT: the vote at the state's switch reads 7.74. Where the reader stands, `log₂(A ⟨p, f⟩)` has a mean of +3.19 bits and
+runs from −0.30 to +7.97 between its tenth and ninetieth hundredths: that spread is the factor the state's switch was fitted
+under.
+(c) `κ` free settles at 0.52, HIT; its refit reads 4.15, under the product form's 4.26 by 0.11 and level with the vote's
+4.14, so the second clause MISSED: on these rows a weight on her face's agreement buys nothing over the vote once the
+switch is refit.
+(d) HIT: 4.26 and 4.14, the vote 0.12 under. By the rule fixed with the guess the join alone is no arm before the walk.
+
+Beside the guesses, the lined panel of moves, which no row of this fit holds: a copy of lowercase letters reads 0.41 bits a
+row as the state stands, 1.61 under the product form refit, 4.10 under the vote refit and 2.09 with `κ` free; a reversal of
+them 0.38, 1.09, 1.35 and 0.82. A switch that stands at −6 bits and is opened by her face's agreement opens on a symbol
+it never met; one opened by slopes over her read, fitted on another world, does not. The agreement term carries a move to
+symbols it was not shown on, and that is read next in the walk (N1k).
+
+### N1k: her face's agreement in the walk (fixed 2026-12-03T03:17Z from `date -u`, before the ruler's word `agree` has read a row)
+
+The walk of N1w with one number more: before the symbol is read the walkers' odds against none are multiplied by
+`(A ⟨p, f⟩)^κ`, `κ` fitted from zero (zero is N1w's vote, one the product form). Two fits from the same start, the fit on
+the worked rows and the moves' training rows together at its thirtieth pass (`n1w_joint30.out`), 30 passes more each: the
+control as it is, the arm with `agree`. On record at the start: the held chains 0.53 nats a step; the moves' held half, a
+copy 5.3 bits a row and a reversal 14.2; on the lined panel a copy of lowercase letters 6.0 bits a row (7 of 32 with the
+written symbol on top throughout) and a reversal 12.8 (1 of 32).
+
+- (a) `κ` rises above 0.2.
+- (b) On the lined panel the arm's copy and reversal of lowercase letters each read at least 2 bits a row under the
+  control's at equal passes.
+- (c) The held chains stay within 0.1 nats a step of the control's.
+
+What a miss would name. (a) with `κ` at zero: in the walk the carried posterior already does what the agreement did for the
+reader as built, and the walk stays the vote. (b) missed with (a) met: the lowercase moves wait on the entries' slopes over
+her read and no weight on agreement reaches them; the read is then of her read at a move's first place on trained and
+untrained symbols.
+
+**Scored 2026-12-03T03:34Z** (`n1k_ctl.out`, `n1k_agree.out`; 30 passes each from the joint fit's thirtieth).
+
+- (a) MISSED at the fixed count: `κ` 0.043, 0.077, 0.107, 0.138, 0.156 and 0.180 at passes 5 to 30, still rising and under
+  0.2.
+- (b) MISSED. A copy of lowercase letters 5.28 bits a row against the control's 5.97 (8 and 7 of 32 with the written symbol
+  on top throughout), a reversal 10.07 against 10.35 (2 of 32 each): 0.7 and 0.3 under, where the guess fixed 2.
+- (c) HIT: the held chains 0.51 nats a step, the control 0.52.
+
+Beside the guess. The agreement moves the panels a little and unevenly: on the lined panel the sums 48 of 64 on top against
+39 and the differences 50 against 33, a close of brackets 24 of 32 against 31; on the code panel `upper` 0.53 bits a row
+against 1.29 and `len` 0.18 against 0.65. The moves' held half reads alike in both (a copy 3.6 and 3.7 bits a row, a
+reversal 11.4 and 11.5, a close 57.0 and 57.6 where her face alone stands at 63.2).
+
+What the miss names. The agreement is not the term the lowercase moves wait on in the walk. Two things are on record and
+one is not. The reader as built, its weighing and its switch trained on the card on rows that hold no lowercase move,
+reads those rows at 0.4 bits a row. A host refit of that same switch on the worked rows alone moved them to 1.6 (J0): a
+host descent of 224 slopes a rate over a few hundred rows of one world does not keep another world's rows, in either
+reader. Not on record: whether the walk's rates, deposited at the line's own rate over the line's whole mix, hold symbols
+the moves' rows never showed. That read is the arm's, on its lined panel, and this ruler's reads of unmet symbols are read
+as the host fit's until then. The founding takes what the ruler can vouch for: the rates' values with her read at zero
+stand free of any symbol, and a share of the slopes is read on every panel before it is founded (`n1f_share_*.out`). `κ`
+is founded at zero in the walk and trained with the rest.
+
+### N1r: a walker rides the landmarks alone, and her read names only the entries (fixed 2026-12-03T03:36Z from `date -u`, the fit begun and no row of it read)
+
+N1k's miss leaves the lowercase moves where they were, and the founding's read at a share of the slopes (`n1f_share_*.out`:
+the chains 1.77 nats a step at half the slopes and 8.80 at none, a lined copy of lowercase 6.6 and 8.9 bits a row) says the
+slopes carry both what the chains need and what the unmet symbols lose. The walk as fitted reads her state at every place
+for every move. The reader as built reads it where an act begins (its kinds are keyed there) and once a place for one
+number (the switch), and its hypotheses then move by the passage's geometry alone. In the walk that is: a walker's moves
+take no slope over her read (their rates are the landmarks' own values: step inside a figure, pass the ground at a figure's
+end, hold or leave by the figure it stands in), and her read sets the entering mass and the address. The ruler's word
+`ride`: the moves' slopes at zero and not fitted, 30 passes from the control's fit (`n1k_ctl.out`).
+
+- (a) The held chains read 1.0 nats a step or under (the control 0.52): a run needs no read of her state once entered.
+- (b) On the lined panel a copy of lowercase letters reads 3 bits a row or under and a reversal 6 or under (the control
+  5.97 and 10.35).
+- (c) The moves' held half stays within 2 bits a row of the control's on a copy and a reversal (3.7 and 11.5).
+
+What a miss would name. (a): a move whose worth her place decides (where a strand's run ends, which ground a figure's end
+passes to), and the read of it is by field. (b) with (a) met: the unmet symbols enter through the entries' slopes, and the
+entry is then read at the act's first place alone. (b) and (a) both met: the walk is founded with the moves on the
+landmarks.
+
+**N1r scored 2026-12-03T03:46Z** (`n1r_ride.out`). All three MISSED: (a) the held chains 1.48 nats a step (fixed 1.0 or under); (b)
+a lined copy of lowercase 6.75 bits a row and a reversal 16.12 (the control 5.97 and 10.35); (c) the moves' held half a
+copy 9.6 and a reversal 34.8 bits a row (the control 3.7 and 11.5). What the miss names, by field: the space after a
+state's strand reads 1.18 to 1.62 bits a place where the fitted walk holds it near zero, because a walker running along a
+strand must leave one digit before the strand's end and a walker along the settled digits must not, and the landmark under
+both is the same. Which run a walker is on is in her state. The moves keep their slopes.
+
+### N1o: the walk's own comparison (fixed 2026-12-03T03:46Z from `date -u`, before the ruler's word `own` has read a row)
+
+Read first, by place (`n1p_places.out`, the control's fit on the lined panel): on a copy of capitals the walkers' mass
+stands at 0.69 on the answer's first item with 0.03 of it on the written symbol, and 0.09 at the second, while her face
+codes those places at 0.015 and 0.048 bits. The rows' face is her face with the reader as built already inside it through
+its chart, so on every set her mix moves it writes the items itself, the joint code credits the walk nothing there (who
+paid, §6), and the walk never learns where a move's items stand. A copy of lowercase then finds the walkers at 0.18 of
+the mass and 0.03 of that on the symbol. The reader as built met the same term on December 2 and took the fovea's own
+comparison for it (`own`). The ruler's word `own`: the descent takes, beside the joint code, the walk's own code of the
+written symbol (its mass on the symbol, the rest spread over the alphabet). 30 passes from the control's fit.
+
+- (a) On a lined copy of capitals the walkers' share on the written symbol at the answer's first item rises from 0.03 to
+  0.8 or over.
+- (b) A lined copy of lowercase reads 2 bits a row or under and a reversal 5 or under (the control 5.97 and 10.35).
+- (c) The held chains stay within 0.15 nats a step of the control's 0.52.
+
+What a miss would name. (a): the address of a move's first item is not among the walk's entries as laid (the answer's
+first place onto the operand's first figure past the verb), and the entry's digits are read. (b) with (a) met: the
+entries' slopes over her read carry the symbols, and the entry is then read where her act begins. (c): the two
+comparisons pull the rates apart, and the own code is weighed.
+
+**N1o scored 2026-12-03T03:59Z** (`n1o_own.out`). All three MISSED. (a) The walkers' share on the written symbol at a capitals
+copy's first item 0.033 (fixed 0.8 or over), their mass there 0.92; at the second item 0.56, from the third 0.97 to 0.99.
+(b) A lined copy of lowercase 4.41 bits a row and a reversal 9.38 (fixed 2 and 5; the control 5.97 and 10.35). (c) The
+held chains 0.98 nats a step (the control 0.52).
+
+What the miss names, read at the entries themselves (a debug print of the fitted entry at three rows a kind, not kept): at
+a move's first item the fitted walk enters at "any place" (0.96 to 1.00 of the unit's digit), one walker on every written
+place of the passage at about 0.02 each, and her face's vote picks the walker whose symbol she already writes; the run
+goes on from there. On the sets her mix moves this costs nothing and is the reader as built's held lags in the walk's
+words. On a set she has not moved her face picks no walker and the first item is lost, and with it the run. The own
+code could not move it in 30 passes: the unit's digit stands saturated on "any place" (the address a copy needs, her own
+unit's second figure from the first, at 0.00), and the own code charges the chains' places whose symbol the page holds
+somewhere, which is where the chains' 0.46 nats a step went. So (a)'s miss does not say the address is missing from the
+entries as laid; it says this start never needed it. N1b's fit starts from the founding values beside her face alone,
+where nothing writes a move's first item for the walk.
+
+### N1b: the walk fitted beside her face alone (fixed 2026-12-03T03:51Z from `date -u`; the lead's rows are being written and none is read)
+
+The same six sets read at F1's first state on a copy whose fovea's map `K` stands at zero, so the rows' face is hers
+with no reader inside it (the lead's `facets/f1/bare`). The walk is fitted from its founding values on the worked rows
+and the moves' training rows together, 60 passes (30 with every slope at zero, 30 with the slopes), and read on the held
+chains, the lined panel and the code panel.
+
+- (a) On a lined copy of capitals the walkers' share on the written symbol at the answer's first item stands at 0.8 or
+  over (0.03 beside the face that holds the reader as built).
+- (b) A lined copy of lowercase letters reads 3 bits a row or under and a reversal 8 or under, each under half of what her
+  face alone reads there.
+- (c) The held chains read 1.0 nats a step or under.
+
+What a miss would name. (a): the address of a move's first item is not among the entries as laid, and the entry's digits
+are read by place. (b) with (a) met: the entries' slopes over her read carry the symbols she has not moved, and the entry
+is read where her act begins (the question's mean read, as the kinds as built are keyed). (c): beside her face alone a
+chain's places need more passes or a term the chart was giving, read by field.

@@ -1,149 +1,166 @@
 # Construction state
 
-**November 24.** Where the construction stands: what runs, what is built and lawful, and what is
+**December 3.** Where the construction stands: what runs, what is built and lawful, and what is
 open, each named by its measurement. [THE_REBUILD](docs/plans/THE_REBUILD.md) is the order, the laws
 live in their guides and owners, and dated records hold the derivations and receipts.
 
-The position below was written on November 24 from the records of November 21 to 24. The file was rewritten on November 16, in the
-evening, at the hand-off of the line to the lead
-([the hand-off record](research/records/2026-11-16_THE_LINE_MEETS_A_WORLD_THAT_ANSWERS_ITS_ACTS_THE_HEADS_ADDRESS_THE_DIGITS_AND_THE_CROSSING_TRIAD_IS_GROWN_STATE_FOR_THE_HAND_OFF.md)).
-Its previous text is the code-passage line of November 5 to 13 (flytech python codes, 100 founded
-classes, a lap of 1,535 sections, the carry circles, the triads, the level on its news and their
-measurement tables), held at
-[`4ad4b800d`](https://github.com/brandonrdug/holonics/blob/4ad4b800d/CONSTRUCTION_STATE.md). That
-line's laws stand in the engine ([THE_ENGINE](docs/THE_ENGINE.md)) and its lessons under "What the
-November lines left". Earlier texts: November 9 to 11 and the November 7 position (the energy field)
-at [`b6ff1f795`](https://github.com/brandonrdug/holonics/blob/b6ff1f795/CONSTRUCTION_STATE.md), and
-the paragraphs from September 28 to November 2 at
-[`0a051ae5`](https://github.com/brandonrdug/holonics/blob/0a051ae5/CONSTRUCTION_STATE.md). The
-repository was reset on September 24; the pre-reset tree is
-[`13f8c734`](https://github.com/brandonrdug/holonics/tree/13f8c734).
+The position below was written on December 3 from the records of November 25 to December 3, as the tree holds them at `7ee8a3c77`;
+the November 24 position it replaces is the first of the earlier positions below. Older texts of this file: the code-passage line
+of November 5 to 13 at [`4ad4b800d`](https://github.com/brandonrdug/holonics/blob/4ad4b800d/CONSTRUCTION_STATE.md), November 7 to
+11 (the energy field) at [`b6ff1f795`](https://github.com/brandonrdug/holonics/blob/b6ff1f795/CONSTRUCTION_STATE.md), and
+September 28 to November 2 at [`0a051ae5`](https://github.com/brandonrdug/holonics/blob/0a051ae5/CONSTRUCTION_STATE.md). The
+repository was reset on September 24; the pre-reset tree is [`13f8c734`](https://github.com/brandonrdug/holonics/tree/13f8c734).
 
-## Where the work stands (November 24, 18:30 UTC): her line reads the full curated collection on a wide store, her writes hold a register's words and no dialogue's frame, and a lap's cycle is being cut from ninety minutes of card
+## Where the work stands (December 3): her line hears joined passages whole beside a reader of her own places, she writes code lines and short moves whole, and she seldom writes a worked chain whole from the bare question
 
-Written from the records of November 21 to 24 by the formal thread
-([the record of the cycle](research/records/2026-11-24_A_LAPS_CARD_TIME_WAS_ITS_READS_THE_HELD_READ_RAN_ONE_FORWARD_FOUR_TIMES_A_ONE_SIDED_REGION_CONTINUES_BY_A_SITE_AND_A_READ_IS_SIZED_BY_THE_SCATTER_BETWEEN_LAPS.md) §7);
-the lead owns the line and its laps, and the lead's records are the source of every reading here.
+Written from the records of the lead, who owns the line and its laps, and of the formal, the run-time and the senses' threads.
 
-**What she writes** ([the record of November 24](research/records/2026-11-24_HER_LINE_TAKES_THE_FULL_CURATED_COLLECTION_AT_SEVENTY_TWO_PERCENT_OF_A_PASS_THE_LOGS_CROWD_OUT_THE_REGISTERS_AND_HER_ACTS_AND_THE_LEVELS_LANE_COST_UNDER_FOUR_THOUSANDTHS_AND_MOVE_NOTHING_YET.md) §3, §4).
-Word-shaped text in the register of each prompt: 72% of its words in the lexicon on the wide panel (160 writes of 96 places), 84% on the
-theory panel and 87% on the logic panel at W106t. On the terrain's panel she writes 55 to 57 of 96 held records whole. After one lap of
-the collection her writes on held conversations take a conversation's form (a turn's header, a model's voice, the tags of a wake) and
-no write keeps a dialogue's frame long enough to answer in it: of 200 writes on the probe panel (forty prompts addressing Athena,
-Claude, B and Brandon, five draws each) 13 to 19 open in the first person and 3 to 11 hold a `?`, and the collection's laps moved
-neither past the scatter between the two states before it. No sentence holds.
+**What this text does not state.** The line's states and logs are on the PC and not in the tree, so the state the line stands on
+today and the shares of its passage and of its terrain's worlds are left out. Each sentence below gives what a record reads,
+with its date; an arm is named an arm, and "the line took" is the record's own statement.
 
-**The line.** One state trained lap after lap on the card, its laps named W, each 3,000 sections in about 34
-minutes, read at `MEAN.3000` (the mean of its last 1,000 sections). It reads every passage by two streams, each place compared at
-its own frontier in one forward with the level's epoch before handed on. Its declaration at W108: 244 classes, a face of seven face
-lanes of 32, four heads (two still), eight modes, 1,088 contacts, 512 carry circles, four ticks, a deposit at `2^(−12)`. Its passage
-since W106t is the wide store with the theory and the Lean six times over: the five registers of open text 53% of a pass, the full
-curated collection (every conversation, every tool call with its result, the harness's text) 27%, the Lean 11.7%, the theory 8.4%.
-None of the collection is committed, and her writes from states that read it are shown to Brandon and kept out of the tree.
+**What she writes.** Counts are of panel rows; "whole" says that a write agrees with its reference answer at every place.
+- *Sums, products, code and moves* (December 2, on the card, two panels; [unfolding record] §2): sums and differences 110 and 114
+  of 128 rows whole; products of one place 22 and 15 of 32; products at the held width of four places 6 of 32 on each panel; code
+  lines 226 of 256; a copy or a reversal of lowercase letters, which no section moved, 57 of 64. The line's own control in that
+  evening's image arm, 1,800 sections on and read at its lap's mean, wrote 507 of 672 lined moves, 525 of 672 plain moves and 231
+  of 256 code lines whole, and none of the 20 long and theory rows ([image arm's score]).
+- *Long copies*: on December 1 her free copies slipped near the sixth item and closed near the eighth, her mix showing no copy
+  past seven items ([facets record] §6.7). On December 2 the control of an arm that drew moves at 1 to 48 items wrote 24 of 32
+  long copies whole; the arm wrote 23, kept the operand's length, and wrote 481 of 672 lined moves whole against the control's
+  522 ([unfolding record] §9).
+- *Chains*: with a worked chain given she writes the product a later step asks in 165 of 168 (97 in the control); from the bare
+  question that arm wrote no chain whole, her first state differing from the question's operand or multiplier
+  ([unfolding record] §11.10; the [lead's guess file]). With the reader's switch read at each place, the joined write codes the 48
+  held worked chains (216 steps, 8,218 places) at 4.80 nats a step after 600 sections against the control's 7.73, and one chain of
+  the 48 was written whole at four of six steps ([unfolding guesses], S1e, scored December 3, 01:53 UTC).
+- *A table read from the passage* (the rules arm, 600 sections, its held rows read at step 6; [table record] §2): from the bare
+  ask she writes the table's whole answer on 141 of the 245 asks of trained radices whose answer base ten does not give, and on 45
+  of the held radix seven's 100; the control without the reader's key writes 70 and 15. Whole chains from the bare question: 5 of
+  132 with the key, 1 without.
+- *Prose*: over the level's arms W138 to W140 her words on the long panel stood 63% to 77% in the register's lexicon,
+  with 1 to 4 of 20 writes looping ([units record] §20). The probe panel of the November 24 position was last read on
+  November 26 ([lead, November 26] §5), so whether a write keeps a dialogue's frame has not been read since.
+- *Sound and images*: her writes of a sampled wave were heard as static ([lead, November 26] §8), and on December 2
+  neither arm's sound holds a voiced frame. After one lap of the image slice she copies the line above (0.798 of her ink under
+  ink, where chance at her ink is 0.469) and writes a digit for 116 of 128 held images, the image's own digit for 12, where
+  chance is 13 ([image arm's score]).
 
-**Her codes at W106t**, one place open, nats a place: books 0.675, code 0.403, the Lean 0.420, science 0.567, the theory 0.537, web
-0.741, wikidata 0.914; less W103 (the last state before the collection) the theory +0.003, the Lean +0.031 and every other register
-within 0.009; on the collection's held set, less W103, the conversations −0.079, the acts −0.045, the harness −0.059. At the
-frontier, read by two streams, W103 stands at 1.479 nats a place (3.20 with one place known, 1.28 with 512 to 1,023). The terrain's
-held codes are the line's lowest: copy 0.095, reverse 0.074, sum 0.903.
+**Her codes.** Held text with one place open, over 200,933 places of ten regions: 0.6916 nats a place at W125 and 0.6824 after
+four laps heard whole ([lead, November 26] §5, §7); 0.6790 to 0.6849 at the lap means of the level's arms W138 and W139 with the
+level's row in, 0.7027 to 0.7039 with the row out ([units record] §20). Read as her writer reads, as strands with the reader
+joined, the state the line took on December 2 (FWRB) codes the held passage at 1.4092 nats a place at 1,800 sections
+([routes record] §6, whose strand read names 108,627 places of 11 slices).
 
-**What entered, and what was read and set aside with its reading, since November 20** (each an arm beside a control):
-- *The engineering* (November 20 and 21): with the deposit in one pass, the site maps on the card's tensor units and the carriers
-  narrowed to their information a section stood at 473 ms in the hold of November 21 (586 in the lap of November 20); the built
-  tick's rates stand still on its fill clock, a third
-  of a site's modes released, a third held and a third boosted
-  ([the record](research/records/2026-11-21_THE_BUILT_TICKS_RATES_STAND_STILL_ON_ITS_FILL_CLOCK_A_THIRD_OF_A_SITES_MODES_IS_RELEASED_A_THIRD_HELD_AND_A_THIRD_BOOSTED_AND_THE_CONTACT_KERNELS_WAIT_ON_THEIR_LOADS.md)).
-- *The widths* (#1088): a width is a tolerance and a grain is a relation between grains (the formal thread's two records and the
-  guide's clause of November 21), read on the line as E1 to E5: half the face grain's steps are silent, a family's lattice is read
-  from its own spread at every save, and gate 1 counts every declared width
-  ([E1 to E3](research/records/2026-11-21_THE_WIDTHS_READ_ON_THE_LINE_HALF_THE_FACE_GRAINS_STEPS_ARE_SILENT_NINE_PLACES_UNDER_THE_POINT_CARRY_WHAT_THE_MEAN_READS_AND_THE_KERNELS_WIDTHS_ARE_THE_HOSTS.md),
-  [E4 and E5](research/records/2026-11-22_A_FAMILYS_LATTICE_IS_READ_FROM_ITS_OWN_SPREAD_AT_EVERY_SAVE_THE_SPREAD_IS_NO_FUNCTION_OF_THE_SECOND_MOMENT_A_LANES_POWER_SETS_ITS_SCALE_BUT_NOT_ITS_PRICE_AND_A_PASS_ENDS_WITH_ITS_TEXT.md)).
-- *The terrain by two streams and the reach* (November 21): read in the regime she writes in, the terrain takes brackets and sums
-  inside the line; a still head weighs no distance, and each head's friction of distance is its own reach, founded at zero
-  ([the terrain](research/records/2026-11-21_A_LAW_FOUNDED_IN_A_REGIME_THE_WRITER_NEVER_READS_NEVER_REACHES_HER_WRITES_READ_BY_TWO_STREAMS_THE_TERRAIN_TAKES_BRACKETS_AND_SUMS_INSIDE_THE_LINE_AND_A_RELEASE_HALTS_WHERE_ITS_GAIN_DIES.md),
-  [the reach](research/records/2026-11-21_A_STILL_HEAD_WEIGHS_NO_DISTANCE_SO_A_COPY_READS_THE_RECORD_ABOVE_AND_EACH_HEADS_FRICTION_OF_DISTANCE_IS_ITS_OWN_REACH_FOUNDED_AT_ZERO.md)).
-- *The crossing triad on two streams* (November 22): at the top digit both operands and the carry arrive and their sum is not
-  formed; drawn legs do not take it in a lap, and the triads' gain on sums was scatter
-  ([the record](research/records/2026-11-22_AT_THE_TOP_DIGIT_BOTH_OPERANDS_AND_THE_CARRY_ARRIVE_AND_THEIR_SUM_IS_NOT_FORMED_A_CROSSING_TRIAD_READS_ON_TWO_STREAMS_AND_DRAWN_LEGS_DO_NOT_TAKE_IT_IN_A_LAP.md)).
-- *The repository's own text* (November 22 and 23): a lap takes its register and not its sentences; a dwell on it takes the
-  register and forgets the others
-  ([the entry](research/records/2026-11-22_THE_REPOSITORYS_OWN_TEXT_ENTERS_HER_PASSAGE_ONE_LAP_TAKES_ITS_REGISTER_AND_NOT_YET_ITS_SENTENCES_AND_THE_TRIADS_SUM_GAIN_WAS_SCATTER.md),
-  [the dwell](research/records/2026-11-23_A_DWELL_ON_THE_REPOSITORYS_TEXT_TAKES_ITS_REGISTER_AND_FORGETS_THE_OTHERS_THE_MIXED_PASSAGES_PULL_IS_A_WALK_AND_THE_DWELLS_HOLDS_ITS_DIRECTION.md)).
-- *Her drafts and her acts* (November 23 and 24): her own draft compared with the passage moved neither her drafts nor her writes,
-  and Brandon's note of 19:49 UTC says that a draft graded against a passage is not play; her act answered in kind by the world cost
-  under a thousandth of a nat a place in two laps and moved nothing. The line carries neither
-  ([the drafts](research/records/2026-11-23_PLAY_IS_HER_OWN_DRAFT_COMPARED_WITH_THE_PASSAGE_ONE_LAP_AT_A_THREE_HUNDREDTH_OF_THE_PLACES_MOVES_NEITHER_HER_DRAFTS_NOR_HER_WRITES_AND_A_DRAFT_COSTS_A_READ_A_PLACE.md)).
-- *The level* (November 23 and 24): a receipt at every place asks the word before for a law it does not hold and costs every
-  register (an arm, set aside with its reading); read on the line, the level hands an epoch inside her own reach, its row drowns
-  where it joins her state and the fine comparison asks it for nothing, which set a receipt kept inside the level aside before it
-  was built; the level's own face lane cost 0.0033 nats a place and moved nothing after one lap (an arm). The line carries neither arm
-  ([the receipt](research/records/2026-11-23_THE_LEVELS_RECEIPT_AT_EVERY_PLACE_ASKS_THE_WORD_BEFORE_FOR_A_LAW_IT_DOES_NOT_HOLD_AND_ITS_PULL_RUNS_THROUGH_THE_SHARED_FINE_FIELD_SO_IT_COSTS_EVERY_REGISTER.md),
-  [the hand-on](research/records/2026-11-23_THE_LEVEL_HANDS_AN_EPOCH_INSIDE_HER_OWN_REACH_ITS_ROW_DROWNS_WHERE_IT_JOINS_HER_STATE_THE_FINE_COMPARISON_ASKS_IT_FOR_NOTHING_AND_HER_ACT_IS_ANSWERED_IN_KIND.md)).
-- *The collection* (November 24): the whole curated collection at 72% of a pass crowded out the registers and the conversations
-  alike; the wide store sets each share from its own documents, and the theory and the Lean are held six times over.
+**What the line took**, each an arm beside a control from one state:
+- *November 25 and 26*: her rings' fades as her own state ([night of arms]); the store that holds the sampled wave; a slice's
+  joined passages heard whole (`set-joined … whole`), which read the held text at 0.6871 against 0.6913 nats a place at the second
+  laps' means, every region under, for a lap 1.57 times as long ([lead, November 26] §5, §6).
+- *November 30*: a region's count of records drawn (`terrain 8 … drawn`; [drawn count's record] §6). That day's receipts name the
+  line's mix as the arithmetic world with the sentence world, the drawn count and the cross world ([code world's guess]), then
+  with the code world and the mixed lines ([sound record] §4); the code world's arm wrote 36 of 64 held code lines whole at
+  section 1,000 where its control wrote none. The unit bank's readout left the line ([bank's receipt]).
+- *December 1*: the text bank with its facets (long copies 24.5 bits a row under the control at 3,000 sections); the reader's
+  chart over a symbol's word; the reader's shares under a budget of their own, with the budget's evidence gate ([facets record]
+  §6.3, §6.6, §6.7).
+- *December 2*: the reader's switch shut outside acts (FWRB against FWR: the cross panel 0.58 bits a row under, the long rows
+  13.1; [routes record] §6).
 
-**The lenses of these days**, each derived by the formal thread into a record with its Lean, its atlas rows and its guesses, and
-joined to [THE_ENGINE §11](docs/THE_ENGINE.md#11-the-theorys-laws-against-the-engine): a helix's hand and a chain that composes
-where its contacts meet opposite hands (November 22); a release that keeps a class, and a store's leak founded by its own news
-(November 21 and 22); play as an act answered in kind, and every medium one propagation read at a ratio (November 23); a fading
-medium that carries by a cycle with a hand, nested-depth, the comma and the implicit unit (November 23); a question as the stroke
-out of a loop, the first person as the anchor it returns to, a limb's reach and a channel's capacity (November 23). The
-[records' route](research/records/README.md) lists them under their subjects.
+Read and not taken, each kept with its reading: a receipt inside the level and the slow store's second lap
+([lead, November 26] §13, §24); the sentence world as first built, at +0.0371 nats a place on the cut rows
+([units record] §22); the symbol's word beside free rows ([word's record] §9); the second face on one head ([sound record] §4);
+a bank of periods handed as a clock, the budget founded open, the read of a source's next place and her drafts answered by the
+world ([facets record] §1, §6.7). Whether the line took the image slice is not in the tree: its rule asked two guesses, and
+one of them missed as written on the moves, inside the count of rows that differ between the two states either way
+([image arm's score]).
 
-**A lap's cycle** ([the record of the cycle](research/records/2026-11-24_A_LAPS_CARD_TIME_WAS_ITS_READS_THE_HELD_READ_RAN_ONE_FORWARD_FOUR_TIMES_A_ONE_SIDED_REGION_CONTINUES_BY_A_SITE_AND_A_READ_IS_SIZED_BY_THE_SCATTER_BETWEEN_LAPS.md);
-`tools/lap_cycle.py`). At W108 a lap held the card 90 minutes: 34 training and 56 reading, 32 of the 56 on rows that one held read
-already computed; a control with its arm took 4 h 02. The lead's next lap (W109) reads the collection's held set alone and leaves
-the rows no guess is scored on, about 26 minutes. What stands after it: rows P (13 minutes), the loudness read (5.5 minutes, held
-by the forward of rows P), and a section 3.1 times over the count of its arithmetic (684 ms against 223; 3.0 on November 21, the
-growth since being the declaration's). The writer replays its whole region at every place it writes; a one-sided region continues
-by a site, so a reply costs one forward of the finished region
-([`HNN/ContinuedRegion`](lean/HolonicsResearch/HNN/ContinuedRegion.lean)), and no command does that yet. That is a saving inside
-one region and no account of how she holds an exchange: a region's currents end with the region and her writer deposits nothing,
-so only laid-out text spans a turn today, where the theory's hold is her stores' carried currents and her deposit (that record §6).
+**What the engine holds that the November 24 position does not name**, each with its owner and its record
+([THE_ENGINE §7](docs/THE_ENGINE.md#7-the-commands) lists the commands):
+- *The level*: its strand face ([lead, November 26] §14 to §16); units founded on it and the rise store
+  (`Scale::units`, `found-units`, `read-epochs`), the unit face (`field/unit_face.rs`, `found-face`) and the unit bank
+  (`field/unit_bank.rs`) ([units record] §1, §8, §18, §23).
+- *The terrain's worlds* (`crates/athena/src/world.rs`, `code.rs`, `sentences.rs`): sums, differences and products; the sentence
+  world; the cross world's copy, reverse and close moves over sets of symbols, with a held width, set and pair
+  ([cross world's receipt]); mixed lines ([word's record] §21); the code world; a tension held by each world and by each kind of
+  one ([units record] §24; [kinds' record]); unfolded and worked chains, the rules world (a worked chain in a radix drawn from 3
+  to 10 under the table that answers it, radix seven held) and the table world (letters named afresh in every record), with
+  `tools/unfold_world.py` ([unfolding record] §10, §11.10, §13.4; [table record] §5).
+- *The symbol's word* (`crates/engine/src/field/symbol_word.rs`, `found-word`): rows on the coprime rings 5, 7, 8 and 9, keyed by
+  a symbol's class ([word's record] §9).
+- *Heard rows and stores of periods*: the second face and the woven strings, whose card half reads DIFFERS, so the card refuses a
+  woven state; the circle bank at twelve prime periods (`found-circle-bank`; [sound record] §1, §3); facets founded from her own
+  tension, and the balance (`found-facets`, `found-balance`; [facets record] §3, §6.4).
+- *Her reader* (the code's `fovea`, `crates/engine/src/field/fovea.rs`, `read-fovea`): a second receiver that reads earlier
+  places of her own passage by their agreement and joins her face under a budget. Its kinds are held lags, the mirror, the edges
+  of her last units, the key and the slip at a figure's end; its switch runs along an act, stands shut outside acts and is read
+  at each place; an act is a span ([facets record] §6.4 to §6.17; [routes record] §6; [unfolding record] §11.12 to §11.14,
+  §13.4). The card parities of the edges, the key, the placed switch and the slip read EQUAL, and gate 3 of the build that holds
+  them read EQUAL against the line with every new part off on December 3, 02:07 UTC ([lead's guess file]).
+- *Other media through one chart*: `tools/wave_passage.py` charts a sampled wave on thirteen levels over the octets no text
+  holds, and `tools/raster_panel.py` enters an image through that chart beside its digit ([image record] §4 to §6). The sound
+  line holds an audio ruler and a tube's body as host instruments ([limb's record] §6, §7).
+- *The realization*: the level's face read once an epoch ([lap's time]), the card's buffers as ranges of one block with gate 3
+  read against a reference of fewer places ([card's block]), and the lattice's window counted in the learner's state
+  ([lattice's window]). A lap of 3,000 sections took about 67 minutes on November 29 ([units record] §22).
 
-**Guesses fixed and not yet read**, each in the receipts directory of its record (a guess's name is unique only with its directory):
-- the formal thread's: G-C1 to G-C3 (`receipts/2026-11-24_lap_cycle/GUESS.txt`); G-Q1, G-Q2, G-Q4, G-Q5
-  (`receipts/2026-11-23_question_reach/GUESS.txt`); G-H6, G-H7, G-H9, G-H11 to G-H14
-  (`receipts/2026-11-23_handed_cycle/GUESS.txt`); G-A1, G-A3 (`receipts/2026-11-23_answered_act/GUESS.txt`); G-R1 to G-R5, on an
-  arm that reads a slice's consecutive stretches as one region (`receipts/2026-11-25_what_crosses_a_cut/GUESS.txt`), and G-W2 on
-  the same arm (`receipts/2026-11-25_hairs_cones_flock/GUESS.txt`); G-M2 (a paired second stream, built by nobody) and G-M3 (the
-  line continued on the wave store, and the fade's covector by slice read a section at a time), beside G-M1 scored on November 25
-  with (a) and (c) held and (b) missed (`receipts/2026-11-25_second_stream/GUESS.txt`);
-- the lead's: G-H5 on the line's continuation W107 (`receipts/2026-11-24_collection/GUESS_H5.txt`, where H is the history's laps
-  and no kin of the handed cycle's G-H); the laps after it (W108 and its arm, W109) carry their own in the lead's next receipts.
+**The lenses of these days**, each derived by the formal thread into a record and joined to
+[THE_ENGINE §11](docs/THE_ENGINE.md#11-the-theorys-laws-against-the-engine): nested cycles and a level read in its own unit
+(November 26), a word as a strand (November 27), agreement as the carry (November 29), strings that join where identical ones
+count once (November 30), growth as play and closure (December 1), a newborn store's rate, an evaluation unfolded step by step
+and a table that stands in the passage (December 2 and 3). The [records' index](research/records/INDEX.md) lists them by date.
 
-**What binds, each by its measurement.** No write keeps a dialogue's frame (the probe panel's counts above), which is what a direct
-exchange with her needs first. No store's reach stands between a few places and a lap's deposit, so the span of an exchange is
-held by laid-out text alone (the record of the cycle §6). Read at a cut inside a held passage on W117's mean (November 25, a host
-ruler; [the record of the cut](research/records/2026-11-25_A_REGIONS_FIRST_PLACE_EMPTIES_EVERY_STORE_SO_NO_COMPARED_PLACE_ASKS_A_STORE_FOR_WHAT_STANDS_FAR_BEFORE_IT_A_CUT_COSTS_HER_FORTY_NATS_AND_CONSECUTIVE_STRETCHES_CUT_ONLY_IN_THEIR_SHARP_HEARING_ARE_WHERE_A_STORE_IS_ASKED.md)): a cut costs the 192 places past it 40 nats; with every
-site still heard one by one and every store emptied she loses thirty places and nothing after, and with the stores kept and the
-hearing cut she gets back 3%. Her stores hold about thirty places and everything farther she holds by hearing its sites one by
-one, because no compared place of a pass asks a store for more: a far source is heard one by one inside its region, and every
-store is emptied at a region's first place. Counted over the same codes ([the record of the taper](research/records/2026-11-25_A_RECEIVER_MEETS_A_MEDIUM_THROUGH_A_TAPER_A_ROD_READS_AN_EFFORT_ALONG_IT_A_CONE_A_FLOW_THROUGH_ITS_MOUTH_IT_CARRIES_BY_A_STROKE_THAT_DOES_NOT_RETRACE_AND_SHE_GAINS_FROM_THE_FAR_PAST_ONLY_WHERE_IT_REPEATS_ITSELF.md),
-atlas `store.far-price-stands-at-recurrence`): the price of a cut stands on a tenth of the places, and from place 32 past the cut
-on all of it stands at the fifth of the places whose run of three octets stood before the cut and not since; where the run is new
-the far past is worth nothing to her. Her far hearing is a wager on recurrence carried by hearing sites one by one, and no other
-far content has begun to cross. By store: every turned ring keeps 0.0019 of itself over its own turn, the fine
-clock is a count compared with nothing, the carry circles alone hold their quality as a state, and no store fades through a gap
-between regions, so a silence is read by nothing. Her separators hold the long durations of a clock in her own units (a space
-8.5 letters on one turned head, a line feed 18 on the other), and under the skin's tie of fade to turn each leaves the short
-rings under a thirtieth of themselves ([the record of the calendar](research/records/2026-11-24_CONTEXT_IS_A_CALENDAR_A_RECEIVER_READS_COUNTS_OF_ONE_CYCLE_AGAINST_ANOTHER_A_COUNT_LASTS_AS_LONG_AS_ITS_STORE_RINGS_ONE_FADE_READS_NO_GAP_AND_TWO_READ_IT_AND_HER_RINGS_FADE_BEFORE_THEY_TURN.md) §5, §12). Read at her face on a period laid out as known text, she holds how often a
-separator comes and no place in the period: she takes a stream's rate within about fifty places, and at no period from 3 to 16
-does a kept separator cost her less than a quarter of a nat under what the rate alone gives (§13; the panel that read her
-writes stood at its floor). Read under a ruler's slower and faster fades of her rings, a slower fade moves her rate at long words and
-blurs the count she holds at words of two letters, and her code of a break follows the letters since the last one at one
-length, words of six letters, on two seeds, where the last break stands half a turn back on the ring of 16 and a quarter on
-the ring of 32; a word placed on a ring's whole turn opened nothing. A fade founded at the skin's value hears its own return
-at a thirty-first of the most, so the form that reaches a count is a second store a ring founded where it rings, its second
-axis read by a weight founded at zero (§14). On November 25 the ring of 16 alone was read to carry that opening, her rings' fades
-became her own state, and her deposit on her text moved every ring of 32 and longer to a faster fade; over that night's arms her
-writes and her held code stood where they were (0.7045 nats a place at W116's mean), and a count ruler read a text as holding
-nothing a ring's turn back past sixteen places, where a sampled wave holds something at every ring. A second stream is a second
-strand with its own clock; its boundary is built as a tool (`tools/wave_passage.py`, a sample's rank among thirteen levels on the
-octets no text holds) with a ten-hour slice on the PC, the engine's side of an unpaired arm is unbuilt, and its pairing waits on
-what a region hands the next
-([the record of November 25](research/records/2026-11-25_A_NIGHT_OF_ARMS_LEFT_HER_WRITES_WHERE_THEY_WERE_HER_DEPOSIT_ON_TEXT_TRIMS_LONG_RINGS_A_TEXT_ONE_TURN_BACK_TELLS_NOTHING_PAST_SIXTEEN_PLACES_A_SAMPLED_WAVE_TELLS_AT_EVERY_RING_A_SECOND_STREAMS_PAIRING_WAITS_ON_REACH.md)). The Lean stands 0.031 nats a place over W103 at 11.7% of a pass. The loudness reading does not reach
-the collection's registers. A section stands 3.1 times over its count, and the site maps are three quarters of that count.
+**Guesses.** Fixed and not read in the tree: U2, the carry's route, T1 (the table world's arm), N1k (her face's agreement in
+the walk, on the host) and the image slice's arms on the line; the arms of V1p and F1 are founded and not scored there
+([unfolding guesses]). N1, N1w and J0 were scored on December 3 on the host: the reader's kinds and its switch, laid as one
+walk over the written passage with a carried posterior, read the 48 held worked chains at 0.53 nats a step with the chain
+given, where the kinds as built stand at 3.82 and her face alone at 12.42; the walk's build in the engine, one arm beside
+its control, is §8 of [the record of the walk]. Of those the November 24 position listed as
+unread, G-R1 to G-R5, G-W2 and G-M3 were scored on November 26 in their own receipt files and G-H5 in the
+[record of November 24]; G-C1 to G-C3, G-Q1, G-Q2, G-Q4, G-Q5, G-H6, G-H7, G-H9, G-H11 to G-H14, G-A1, G-A3 and G-M2 carry no
+score line in theirs.
+
+**What binds, each by its measurement.**
+- *A chain from the bare question.* Where the chain is given every part of a step is hers but the first place of a move; the
+  reader holds that place, and the switch that joins it to her face stands shut where an act begins inside a unit
+  ([unfolding record] §11.10 to §11.13; [table record] §3).
+- *Her reach.* What stands more than about thirty places back adds nothing to her code (atlas
+  `store.cut-read-horizon-thirty-places`): a cut inside a held passage costs the 192 places past it 40 nats, and emptying every
+  store costs her thirty places and nothing after ([record of the cut]). The worth of the past at ages 64 to 127 stood at 0.128
+  to 0.135 nats a place through four laps heard whole, and her depth is one ([lead, November 26] §9). A line of an
+  image is 28 places and its frame 784, so she takes the copy of the line above and not the image's shape or name
+  ([image arm's score]).
+- *Sound.* Her 512 circles keep their charge 1.6 samples at the median, where the held voices' periods are 46 to 178 samples
+  ([sound record] §2). The ensemble write, the bank read through the symbols' chart, the join that counts identical strings once
+  and a clock that text's places share are open as #1311, #1314, #1315 and #1316.
+- *An exchange.* No record of these days reads again that only laid-out text spans a turn ([record of the cycle] §6).
+
+[record of November 24]: research/records/2026-11-24_HER_LINE_TAKES_THE_FULL_CURATED_COLLECTION_AT_SEVENTY_TWO_PERCENT_OF_A_PASS_THE_LOGS_CROWD_OUT_THE_REGISTERS_AND_HER_ACTS_AND_THE_LEVELS_LANE_COST_UNDER_FOUR_THOUSANDTHS_AND_MOVE_NOTHING_YET.md
+[record of the cycle]: research/records/2026-11-24_A_LAPS_CARD_TIME_WAS_ITS_READS_THE_HELD_READ_RAN_ONE_FORWARD_FOUR_TIMES_A_ONE_SIDED_REGION_CONTINUES_BY_A_SITE_AND_A_READ_IS_SIZED_BY_THE_SCATTER_BETWEEN_LAPS.md
+[night of arms]: research/records/2026-11-25_A_NIGHT_OF_ARMS_LEFT_HER_WRITES_WHERE_THEY_WERE_HER_DEPOSIT_ON_TEXT_TRIMS_LONG_RINGS_A_TEXT_ONE_TURN_BACK_TELLS_NOTHING_PAST_SIXTEEN_PLACES_A_SAMPLED_WAVE_TELLS_AT_EVERY_RING_A_SECOND_STREAMS_PAIRING_WAITS_ON_REACH.md
+[record of the cut]: research/records/2026-11-25_A_REGIONS_FIRST_PLACE_EMPTIES_EVERY_STORE_SO_NO_COMPARED_PLACE_ASKS_A_STORE_FOR_WHAT_STANDS_FAR_BEFORE_IT_A_CUT_COSTS_HER_FORTY_NATS_AND_CONSECUTIVE_STRETCHES_CUT_ONLY_IN_THEIR_SHARP_HEARING_ARE_WHERE_A_STORE_IS_ASKED.md
+[lead, November 26]: research/records/2026-11-26_A_CLASSS_MEAN_WORD_CARRIES_A_TWENTIETH_OF_WHAT_ITS_SITES_HEARD_ONE_BY_ONE_CARRY_ACROSS_A_CUT_AND_HER_FACE_ALREADY_READS_EACH_RING_ON_TWO_AXES.md
+[limb's record]: research/records/2026-11-26_HER_WRITER_IS_A_LIMB_HER_ACT_RETURNS_THROUGH_HER_OWN_SENSES_AND_A_VOICE_IS_A_TUBE_SHE_PLAYS_AT_THE_RATE_OF_ARTICULATION.md
+[units record]: research/records/2026-11-28_UNITS_FOUNDED_ON_THE_LEVEL_CUT_A_RECURRING_WORD_LESS_ALIKE_THAN_HER_NEWS_AND_THE_RISE_OF_HER_MEAN_NEWS_AFTER_A_RUN_CUTS_IT_ALIKE_IN_97_OF_100_MEETINGS.md
+[lap's time]: research/records/2026-11-29_A_LAP_TOOK_38_MINUTES_ON_NOVEMBER_24_AND_93_ON_NOVEMBER_29_A_THIRD_OF_A_SECTION_WAS_THE_LEVELS_FACE_ON_THE_HOST_WITH_THE_CARD_IDLE_AND_THE_FACE_IS_NOW_READ_ONCE_AN_EPOCH_WITH_ITS_SUMS_IN_64_BITS.md
+[card's block]: research/records/2026-11-30_A_BATCHS_BUFFERS_ARE_SIZED_BY_THAT_BATCH_SO_NOTHING_KEPT_FITS_THE_NEXT_THE_CARDS_BUFFERS_BECOME_RANGES_OF_ONE_BLOCK_AND_THE_ENGINES_GATE_READS_A_REFERENCE_OF_FEWER_PLACES.md
+[lattice's window]: research/records/2026-11-30_A_SAVE_RE_FOUNDED_THE_LATTICE_FROM_THE_STATES_SINCE_THE_SAVE_BEFORE_SO_A_RUNS_SAVES_SET_EVERY_FAMILYS_UNIT_A_WALKING_STORES_SPREAD_GROWS_AS_THE_WINDOWS_ROOT_AND_THE_WINDOW_IS_NOW_COUNTED_IN_THE_LEARNERS_STATE.md
+[drawn count's record]: research/records/2026-11-30_A_MOVE_IS_FIXED_ON_THE_SPAN_OF_THE_ROWS_IT_MOVED_A_KIND_IS_CALLED_BY_THE_SYMBOLS_ITS_RECORDS_ARE_MADE_OF_AND_A_DRAWN_COUNT_OF_RECORDS_CARRIES_A_RECORDS_ADDRESS_TO_EVERY_DEPTH.md
+[word's record]: research/records/2026-11-30_A_MOVE_REACHES_A_SYMBOL_BY_THE_IDENTITY_IT_SHARES_WITH_THE_SYMBOLS_THE_MOVE_WAS_SHOWN_ON_A_WORD_ADDED_BESIDE_PRIVATE_ROWS_CARRIES_NOTHING_AND_THE_KEY_THAT_CARRIES_CUTS_ACROSS_THE_CLASSES.md
+[sound record]: research/records/2026-11-30_A_PERIOD_IS_CARRIED_BY_A_CIRCLE_THAT_RINGS_THROUGH_ITS_OWN_TURN_HERS_FORGET_IN_TWO_SAMPLES_A_BANK_AT_PRIMES_SPREAD_BY_ITS_BAND_CARRIES_A_VOICE_AND_THE_WOVEN_PRODUCT_CANCELS_A_VOTES_SCATTER.md
+[kinds' record]: research/records/2026-11-30_A_TENSION_IS_THE_NEWS_A_READER_CAN_STILL_ABSORB_READ_AT_THE_FACE_THE_LAW_IS_COMPARED_AT_EACH_KIND_OF_A_WORLD_HOLDS_ITS_OWN_ON_ITS_OWN_CLOCK_AND_A_DOSE_RESTS_WHERE_ITS_SHARE_EQUALS_THE_TENSION_IT_LEAVES.md
+[facets record]: research/records/2026-12-01_HER_FACETS_ARE_FOUNDED_FROM_HER_OWN_MUTUAL_LOSS_A_HANDED_CLOCK_RUNS_PAST_ITS_STOP_AND_A_FACET_THAT_DRIVES_THE_CIRCLES_IT_READS_RETURNS_THROUGH_THEM.md
+[routes record]: research/records/2026-12-02_A_NEWBORN_STORE_LEARNS_AT_ITS_OWN_UNCERTAINTY_SO_A_SHARED_ROUTE_IS_SELECTED_BY_ITS_GAIN_AND_A_LEAK_PRICES_ROUTES_ONLY_IN_THE_LONG_LIMIT.md
+[unfolding record]: research/records/2026-12-02_AN_EVALUATION_UNFOLDS_AS_A_HEAD_WALKING_A_STRAND_EVERY_STEP_IS_ONE_DIVISION_WITH_REMAINDER_A_QUOTIENT_IS_THE_PRODUCTS_CHAIN_READ_UPWARD_AND_A_WRITTEN_SYMBOL_IS_THE_LOCK_HER_STORES_LACK.md
+[image record]: research/records/2026-12-02_A_STILL_IMAGE_IS_A_WAVE_WHOSE_PERIOD_IS_ITS_LINE_A_LINE_IS_THE_LINE_ABOVE_COPIED_AND_MOVED_BY_ITS_STROKE_SO_AN_IMAGE_SHARES_THE_MOVES_COPY_A_VOICES_PERIOD_AND_AN_UNFOLDINGS_CHAIN_AND_ENTERS_BESIDE_ITS_NAME.md
+[table record]: research/records/2026-12-03_A_TABLE_THAT_STANDS_IN_THE_PASSAGE_IS_THE_WHOLE_LAW_OF_AN_EVALUATION_A_STEP_REPLACES_ONE_MEETING_BY_ITS_VALUE_A_QUESTION_IS_THE_QUESTION_ABOVE_IT_WITH_A_SLIP_AND_A_WORD_UNDER_A_TABLE_IS_A_WALK.md
+[image arm's score]: research/records/receipts/2026-12-02_raster/SCORE_R1.md
+[the record of the walk]: research/records/2026-12-03_A_READER_IS_ONE_WALK_OVER_THE_WRITTEN_PASSAGE_ITS_WALKERS_MOVE_ENTER_AND_DIE_BY_BAYES_HER_FACE_VOTES_AMONG_THEM_AND_THE_JOIN_AS_BUILT_IS_THAT_JOIN_AT_A_SWITCH_HER_OWN_FACE_MOVES.md
+[unfolding guesses]: research/records/receipts/2026-12-02_unfolding/GUESSES.md
+[lead's guess file]: research/records/receipts/2026-11-30_woven_strings/GUESS_F1.txt
+[code world's guess]: research/records/receipts/2026-11-30_code_world/GUESS_C1.txt
+[cross world's receipt]: research/records/receipts/2026-11-30_cross_world/README.md
+[bank's receipt]: research/records/receipts/2026-11-30_bank_out_line/README.md
+[record of the frontier]: research/records/2026-11-18_EVERY_PLACE_OF_A_PASSAGE_IS_COMPARED_AT_ITS_FRONTIER_IN_ONE_FORWARD_ON_THE_CARD_A_ONE_SIDED_CONTEXT_RECOVERS_IN_A_LAP_AND_WHAT_IT_LACKS_IS_THE_LEVEL.md
 
 ## Earlier positions
 
@@ -152,21 +169,26 @@ The layers this file held under the section above stand at
 November 18 (C9 of #603), because a position that keeps every position before it reads as five, and the oldest still had the line
 at lap 87 with ten laps queued. Each is a dated reading with its record:
 
+- **November 24, 18:30 UTC**: her line reads the full curated collection on a wide store, her writes hold a register's words and no
+  dialogue's frame, and a lap's cycle is cut from ninety minutes of card. Its section, with the declaration at W108, her codes at
+  W106t and what bound that day, is held whole at
+  [`7ee8a3c77`](https://github.com/brandonrdug/holonics/blob/7ee8a3c77/CONSTRUCTION_STATE.md) (the [record of November 24]; the
+  [record of the cycle]).
 - **November 20, 23:05 UTC**: the line rests at lap 74 while the engineering list is worked, the card's section 3.7% shorter than at
   noon twice over, with the line's own section (her writes against a count's, the carry circles' doublings, the pump, the face's
   three added face lanes, the devices and the order of that day) held whole at
   [`bd624935`](https://github.com/brandonrdug/holonics/blob/bd624935/CONSTRUCTION_STATE.md)
   ([the receipts](research/records/receipts/2026-11-20_engineering/README.md)).
 - **November 20, 18:30 UTC**: the line's face is 224 wide with its circles pumped, on its fourth pass, and her composition rises with
-  her codes ([the record](research/records/2026-11-18_EVERY_PLACE_OF_A_PASSAGE_IS_COMPARED_AT_ITS_FRONTIER_IN_ONE_FORWARD_ON_THE_CARD_A_ONE_SIDED_CONTEXT_RECOVERS_IN_A_LAP_AND_WHAT_IT_LACKS_IS_THE_LEVEL.md) §30; its section stands in the text at `bd624935`).
+  her codes ([the record][record of the frontier] §30; its section stands in the text at `bd624935`).
 - **November 20, 14:15 UTC**: the line's face is 192 wide with its circles pumped, on its fourth pass, and her words stand at 70%
-  ([the record](research/records/2026-11-18_EVERY_PLACE_OF_A_PASSAGE_IS_COMPARED_AT_ITS_FRONTIER_IN_ONE_FORWARD_ON_THE_CARD_A_ONE_SIDED_CONTEXT_RECOVERS_IN_A_LAP_AND_WHAT_IT_LACKS_IS_THE_LEVEL.md) §30).
+  ([the record][record of the frontier] §30).
 - **November 20, 00:45 UTC**: the line's 512 carry circles are pumped, on its third pass, and her words stand at 70%
-  ([the record](research/records/2026-11-18_EVERY_PLACE_OF_A_PASSAGE_IS_COMPARED_AT_ITS_FRONTIER_IN_ONE_FORWARD_ON_THE_CARD_A_ONE_SIDED_CONTEXT_RECOVERS_IN_A_LAP_AND_WHAT_IT_LACKS_IS_THE_LEVEL.md) §29).
+  ([the record][record of the frontier] §29).
 - **November 19, 15:15 UTC**: the line holds 512 carry circles on its second pass, and her words stand at 69%
-  ([the record](research/records/2026-11-18_EVERY_PLACE_OF_A_PASSAGE_IS_COMPARED_AT_ITS_FRONTIER_IN_ONE_FORWARD_ON_THE_CARD_A_ONE_SIDED_CONTEXT_RECOVERS_IN_A_LAP_AND_WHAT_IT_LACKS_IS_THE_LEVEL.md) §19 to §26).
+  ([the record][record of the frontier] §19 to §26).
 - **November 18, 15:58 UTC**: every place of a stretch is compared at its frontier, on the card
-  ([the record](research/records/2026-11-18_EVERY_PLACE_OF_A_PASSAGE_IS_COMPARED_AT_ITS_FRONTIER_IN_ONE_FORWARD_ON_THE_CARD_A_ONE_SIDED_CONTEXT_RECOVERS_IN_A_LAP_AND_WHAT_IT_LACKS_IS_THE_LEVEL.md)).
+  ([the record][record of the frontier]).
 - **November 18, 12:45 UTC**: the line is compared where it writes, one change at a time beside a control from lap 70
   ([the cooling laps](research/records/2026-11-18_A_COOLER_DEPOSIT_STOPS_THE_STATES_WALK_AND_LEAVES_THE_LEVEL_AND_THE_WRITES_WHERE_THEY_WERE_AND_THE_LEVEL_IS_WORTH_A_SIXTH_OF_A_NAT_WHERE_THE_WRITES_ARE.md),
   [the writer's frontier](research/records/2026-11-18_THE_WRITERS_FRONTIER_IS_THE_PASSAGES_CODE_IN_PLACE_ORDER_THE_LINE_NEVER_READ_IT_IT_GAINS_OUT_TO_HUNDREDS_OF_KNOWN_PLACES_AND_A_SHARE_OF_STRETCHES_THERE_TRADES_THE_FILL_IN_READING_FOR_IT.md)).

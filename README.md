@@ -116,89 +116,39 @@ application) carry no machinery.
 
 ## What exists now
 
-**November 18, 2026.** The machine that trains is the engine: its law and host reference in
-[`crates/engine`](crates/engine), its card realization in [`crates/engine-cuda`](crates/engine-cuda)
-and its commands in [`crates/athena`](crates/athena), with [THE_ENGINE](docs/THE_ENGINE.md) as its
-guide. It trains lap by lap on one consumer card over a store of whole documents (open text, an
-arithmetic world and word problems). The October library and its card crate, which the table below
-describes, retired on November 15 and are held in history. [CONSTRUCTION_STATE](CONSTRUCTION_STATE.md)
-gives the position with its readings and what the machine writes; Athena's acceptance has not passed.
+**December 3, 2026.** This page holds no position of its own.
+[CONSTRUCTION_STATE](CONSTRUCTION_STATE.md) gives the position, with its readings and what the
+machine writes, and [THE_REBUILD](docs/plans/THE_REBUILD.md) gives the order and the issue that
+carries each step.
 
-The source and receipt snapshot below is **October 8, 2026**, read at published main
-[`4323ed14`](https://github.com/brandonrdug/holonics/commit/4323ed146bc186baa1b749ee3c3ac38877796437).
-The September 24 reset retained what functions; earlier implementations remain in git history.
-[CONSTRUCTION_STATE](CONSTRUCTION_STATE.md) owns current position, and
-[THE_REBUILD](docs/plans/THE_REBUILD.md) owns order. This README routes those owners rather than
-repeating their measurement ledger. Each receipt keeps its own source pin. The
+The machine that trains is the engine, in three crates, with [THE_ENGINE](docs/THE_ENGINE.md) as
+its guide:
+- [`crates/engine`](crates/engine): the law that trains and its host reference;
+- [`crates/engine-cuda`](crates/engine-cuda): its card realization, at parity with the host;
+- [`crates/athena`](crates/athena): its commands, the binary `athena`.
+
+It trains lap by lap on one consumer card over a store of whole documents. Athena's acceptance has
+not passed: the output, shown whole, decides usefulness.
+
+The October library and its card crate retired on November 15 (C8 of #603) and are held in history
+at `d5ed4adc1` and `d6bbd1644`; their laws stand in the guides, [Lean](lean/README.md) and the
+[atlas](docs/atlas/README.md). The October 8 snapshot of that library's constructions and that
+date's workstreams, which this section held until December 3, stands at
+[`7ee8a3c77`](https://github.com/brandonrdug/holonics/blob/7ee8a3c77/README.md#what-exists-now).
+The September dataset's evaluation window, which that snapshot kept closed, was lifted on
+November 24 ([CLAUDE.md, Evidence](CLAUDE.md#work-practice)).
+
+The [records README](research/records/README.md) routes the dated records by subject, and the
+[records index](research/records/INDEX.md) lists every record by date, generated from the file
+names by `tools/records_index.py`. Each receipt keeps its own source pin; the
 [publication lineage map](research/records/receipts/2026-10-08_publication-lineage/PUBLICATION_MAP.json)
 pairs each original commit of the integration with its published counterpart, so a receipt that
-cites an original integration commit resolves. A receipt citing a commit outside the integration
-identifies its source by file hashes. The [records README](research/records/README.md) routes the
-later records, and each states its own scope. The [records index](research/records/INDEX.md) lists
-every record by date, generated from the file names by `tools/records_index.py`.
+cites an original integration commit resolves.
 
-The table's first rows name the October library's constructions; they retired with C8c of #603 and are held at
-`d5ed4adc1`, their laws in the guides, Lean and the atlas.
-
-| Construction | Evidence and limit |
-|---|---|
-| The Holon law, ratio/ring arithmetic at declared widths, frames, screws, winding, navigators, receivers and release | [`crates/holonics`](https://github.com/brandonrdug/holonics/tree/d5ed4adc1/crates/holonics), with the [operator contract](docs/ELEMENTARY_OBJECTS.md#operator-contract) and Lean counterparts |
-| HNN host and resident CUDA word, source moments, paired adjoint, comparison, deposition and reception carry | [`holonics::hnn`](https://github.com/brandonrdug/holonics/tree/d5ed4adc1/crates/holonics/src/hnn), [`holonics-cuda::hnn`](https://github.com/brandonrdug/holonics/tree/d6bbd1644/crates/holonics-cuda/src/hnn) (retired by C8 of #603); [carry receipt](research/records/2026-10-03_THE_RECEPTION_CARRIES_THE_INTERIOR_CHANGE_THE_SOURCE_PORT_IMPOSES_THE_MOMENT_AND_REST_IS_COMPLETE_ABSORPTION.md). Per-law parity is scoped to its actual fixture. |
-| Source entrance only through the producing `Encoded` chart; the card steps by located digits | [Entrance tests](https://github.com/brandonrdug/holonics/blob/d5ed4adc1/crates/holonics/tests/source_entrance.rs), [encoding/ingest receipt](research/records/2026-10-05_THE_FIELDS_ENTRIES_TAKE_ONLY_THE_ENCODED_SOURCE.md). A refused occurrence moves nothing; a failed device open is discarded. |
-| Host save and cold continuation of contemporary material, charts, clock and arrived comparison | [Cold-restore tests](https://github.com/brandonrdug/holonics/blob/d5ed4adc1/crates/holonics/tests/resident_cold_restore.rs), [PR #384](https://github.com/brandonrdug/holonics/pull/384). This establishes the declared host continuation cases; card passage restore, the general action-sufficient quotient and broader adaptive retention keep their own gates. |
-| Nonlinear loaded parametron with an executed-domain certificate and carried pump cycle | [Quartic domain](research/records/2026-10-05_THE_QUARTIC_STEP_NEEDS_AN_EXECUTED_DOMAIN_BEFORE_A_LOCK.md), [continuing component](research/records/2026-10-05_THE_LOADED_COMPONENT_CARRIES_ITS_ADMITTED_PUMP_CYCLE.md). The ordinary rounded word and whole nonlinear field are separate joins, and `Holon::interconnect` refuses a loaded quartic element until the joined nonlinear relation is retained. |
-| Located-key release and two-sided repair on declared known-truth terrain | [Pair comparison](research/records/2026-10-05_THE_PAIR_GAIN_IS_THE_JOINED_BANKS_LOG_DETERMINANT.md), [reflection repair](research/records/2026-10-05_REPAIR_BY_REFLECTION_THE_LOCATED_PAIR_RESTRICTS_THE_ERASED_CELLS_FROM_BOTH_SIDES.md). These receipts do not establish useful learned physical repair. |
-| Charted physical reception: the source-opening split and the receiving-error covectors, charged at their producing operands | Implemented at [`hnn::prediction::charted`](https://github.com/brandonrdug/holonics/blob/d5ed4adc1/crates/holonics/src/hnn/prediction/charted.rs) ([record](research/records/2026-10-06_THE_CHARTED_PHYSICAL_RECEIVER_CHARGES_ITS_SOURCE_STATE_AND_BOTH_COVECTOR_ERRORS.md)). Four fixed-law fixtures were accepted at source `0da1652c`, an unpublished commit whose files the receipt pins by SHA-256 (the owner has changed since) ([scoped receipt](research/records/receipts/charted-physical-learning-20261006/integrated-source-v1/SCOPED_ACCEPTANCE.v1.json)): Receiving-only publication, with product, erasure and general-boundary acceptance excluded and a missing station held. The stronger physical acceptance remains open. |
-| Landmark-tree compression and receiving populations | Historical scoped readings in the [measured receiving faces](https://github.com/brandonrdug/holonics/blob/0a051ae5/CONSTRUCTION_STATE.md#measured-receiving-faces) of CONSTRUCTION_STATE as it stood to November 2; the count tree earns most of the text compression. Compression scores are not generation acceptance. |
-| Lean mathematics and the expression atlas | [`lean/`](lean/README.md), [`docs/atlas/`](docs/atlas/README.md); each law keeps its hypotheses, consumer and epistemic grade. |
-| Two current scoped Lean acceptances: the declared future-read score on the continuing source, and the affine Hodge source family entering the geometric degree-four current | Future read: [record](research/records/2026-10-06_A_CURRENTLY_HIDDEN_MODE_CAN_REACH_A_FUTURE_RECEIVER.md), [scoped receipt](research/records/receipts/2026-10-06-future-receiver-score/accepted-terminal-v26/SCOPED_ACCEPTANCE.v1.json); declared finite composed reads and positive receiver metrics only, with no physical-energy or performance claim. Hodge: [record](research/records/2026-10-07_THE_ACCEPTED_DEGREE_THREE_CONE_ENTERS_THE_ACTUAL_GEOMETRIC_DEGREE_FOUR_CURRENT.md), which links its canonical acceptance receipt; sphere filling, unconditional six-pair independence, whole-power spanning and the algebraic-cycle square stay open. This README infers no whole-library build, runtime result, target resolution or product from either. |
-
-**Athena remains incomplete.** Meaningful autonomous physical repair and a useful decoded boundary
-have not passed their acceptance. A native response must join its producing chart, source clock,
-learned receiving material, preserved remainder and continuing carry. Teacher-forced next-cell
-scores, component tests and restore fixtures each establish their own narrower claim. The actual
-output, whole, decides usefulness; the spent diagnostic split stays spent, and the separate
-evaluation partition stays closed.
-
-**The next learning receipt must distinguish the relations learned.** Keep each source head,
-producing chart, cohort, seed, damage and mechanism with its own result. The
-[pair-gain receipt](research/records/2026-10-05_THE_PAIR_GAIN_IS_THE_JOINED_BANKS_LOG_DETERMINANT.md)
-explicitly measures regressions on repeated request spaces; the
-[reflection-repair receipt](research/records/2026-10-05_REPAIR_BY_REFLECTION_THE_LOCATED_PAIR_RESTRICTS_THE_ERASED_CELLS_FROM_BOTH_SIDES.md)
-uses separate damage/read cohorts. Their totals do not form one U6 acceptance bar. A result
-dominated by the common class does not establish acquired relations: report the distinguishing
-damaged cells and intact clamps, compare the same declared source/receiver task before and after
-reached deposition on the respective contemporary material, and check the retained result through
-cold continuation. The charted source-opening and receiving-error pullbacks are implemented at
-their owner (the charted physical reception row above), and the opening balance alone is an energy
-reading, not a learned relation. A learned relation shown on distinguishing cells through cold
-continuation is the stronger acceptance, and it remains open. This public status credits
-completion only at published source and consuming receipts.
-
-The [foundation supplement](docs/plans/HNN_ATHENA_FOUNDATION.md) joins dynamic geometry, asymmetric
-potentials and receiver-relative tolerance to the existing owners. An asymmetric potential is a
-constitutive proposal, and a changing geometry is a relation to be joined at its consumer: the
-symmetric quartic component establishes neither as a generic adaptive HNN consumer.
-
-| Open workstream | Existing issue and acceptance |
-|---|---|
-| Host HNN: capacity, rekey, save and continuation | [#73](https://github.com/brandonrdug/holonics/issues/73), formal obligations [#62](https://github.com/brandonrdug/holonics/issues/62); continuation must preserve the source/clock/remainder relation. |
-| Device consumers | [#76](https://github.com/brandonrdug/holonics/issues/76); consume the same host relation, with actual capacity, refusal parity and card restore receipts. |
-| Physical repair: producing chart, source clock and receiver decoding | [#73](https://github.com/brandonrdug/holonics/issues/73), product acceptance [#148](https://github.com/brandonrdug/holonics/issues/148); show the learned physical output and its receipt. |
-| Targets and equation extraction | [Equation extraction #146](https://github.com/brandonrdug/holonics/issues/146), [Hodge spectrum #20](https://github.com/brandonrdug/holonics/issues/20), [Weierstrass division #22](https://github.com/brandonrdug/holonics/issues/22), [Israel junction #23](https://github.com/brandonrdug/holonics/issues/23), [neck sources #32](https://github.com/brandonrdug/holonics/issues/32); the formal scope stays in [#62](https://github.com/brandonrdug/holonics/issues/62). |
-
-Since this snapshot, #62 and #63 closed on October 22 (every owed formal statement is one box in
-[#410](https://github.com/brandonrdug/holonics/issues/410)) and #76 closed on November 15 with the
-October card crate. [THE_REBUILD](docs/plans/THE_REBUILD.md)'s table names the issue that carries
-each step today.
-
-RH, Hodge, complex Euler/Navier–Stokes and BSD remain attached to the same construction, and none
-is solved here. The [comma/ghost record](research/records/2026-10-05_THE_GHOST_LIVES_IN_THE_GAP_THE_JOINTS_OF_THE_LENS.md)
-joins the comma's nonclosure and turn/boost normality with six explicitly owed statements. Recursive
-coarse-graining and the RH source-law join remain pending research, as does the Navier–Stokes
-response bound; the Hodge work keeps the open items that its scoped acceptance lists (the scoped
-Lean acceptances row above). The comma calculations and gap interpretations prove no RH claim. The
-[program index #63](https://github.com/brandonrdug/holonics/issues/63) routes this breadth.
+RH, Hodge, complex Euler/Navier–Stokes and BSD are targets of the same objects, worked beside
+every step. Where their Lean stands is in
+[CONSTRUCTION_STATE](CONSTRUCTION_STATE.md#formal-scope-and-targets), and every owed statement is
+one box in [#410](https://github.com/brandonrdug/holonics/issues/410).
 
 ## What has not worked
 
@@ -333,9 +283,12 @@ git grep -n 'NormalizedKernel' 13f8c734            # the pre-reset tree
 - **Practice.** The working practice is written for the agents in [CLAUDE.md](CLAUDE.md);
   [AGENTS.md](AGENTS.md) holds Codex's role and binds it to that guide. It covers precision as bit widths, "recover before implementing", deletion as
   consolidation, and privacy.
-- **Checks.** A change passes the gate (`bash tools/gate.sh`: the workspace check, the guard lints
-  and the guards' doctests), then the tests of the laws it touched. A kernel change also runs the
-  GPU suite alone on an idle card, and a Lean change runs the Lean build.
+- **Checks.** A change passes gate 1 (`bash tools/gate.sh`): the workspace check; the engine's host
+  tests and doctests; the guard lints on the engine and on the commands; the commands' tests; the
+  tools' controls; and the text read against the tree (the guides' links, the atlas's owners, the
+  Lean package's files against the targets that build them, the declared widths against their
+  table, and the records' index). Then come the tests of the laws it touched. A kernel change also
+  runs the GPU suite alone on an idle card, and a Lean change runs the Lean build.
 - **Execution.** Learning runs on the card, and a run is dispatched to outlive the agent that
   launched it. Project a run from a measured read, fix its deadline once, and report an overrun as
   incomplete rather than raising it ([CLAUDE.md](CLAUDE.md#work-practice) holds the standard).
@@ -383,7 +336,7 @@ Mathlib, CSLib and PhysLib fetched by Lake. The CUDA crate builds without a CUDA
 reports that its kernels are absent and refuses to open a card.
 
 ```bash
-bash tools/gate.sh                             # the workspace check, guard lints and guard doctests
+bash tools/gate.sh                             # gate 1: the check, the engine's and the commands' tests, the guard lints, the tools' controls, the text against the tree
 cargo test -p holonics-engine                  # the engine's host laws
 mkdir -p .local                                # the GPU lock lives here
 flock .local/gpu.lock cargo test -p holonics-engine-cuda -- --include-ignored --test-threads=1  # alone, on an idle NVIDIA card
