@@ -3301,32 +3301,60 @@ impl<'c> Resident<'c> {
             let mut ts = self.timed(Kind::Copy, || card.fetch_range(&totals, 0, sites)).map_err(device)?;
             let rs = self.timed(Kind::Copy, || card.fetch_range(&fread, 0, sites * dw)).map_err(device)?;
             let heard_n: Vec<u32> = self.strand_heard.borrow().clone();
-            let mut cov = returning.then(|| vec![0i128; rg.len()]);
-            let mut first = 0usize;
-            for (r, region) in regions.iter().enumerate() {
-                // a region's open places stand after its heard sites (the walkers' reading of the same layout): a strand read by two
-                // streams holds its known places first and its open ones after them, each place's class the known one
-                let len = region.classes.len();
-                let n = (heard_n.get(r).copied().unwrap_or(0) as usize).min(len);
-                let cls: Vec<usize> = if n > 0 && 2 * n == len { region.classes[..n].to_vec() } else { region.classes[n..len].to_vec() };
-                let places = cls.len();
-                let open = |i: usize| first + n + i;
-                let compared = |i: usize| i > 0 && unresolved[open(i)] != 0;
-                let reads: Vec<Vec<i32>> = (0..places).map(|i| rs[open(i) * dw..(open(i) + 1) * dw].to_vec()).collect();
-                let her: Vec<Option<TowerFace>> = (0..places).map(|i| compared(i).then(|| TowerFace { masses: ms[open(i) * a..(open(i) + 1) * a].iter().map(|&m| u128::from(m)).collect(), total: ts[open(i)] as u128 })).collect();
-                let scan = rg.scan(field.exponential(), &cls, &reads, &her)?;
-                for cp in &scan.compared {
-                    let site = open(cp.t);
-                    for (x, &m) in cp.joined.masses.iter().enumerate() {
-                        ms[site * a + x] = u64::try_from(m).map_err(|_| TowerError::Refused("a joined mass past its carrier"))?;
+            // each region read apart (the regions in parallel, the rows read once), its joined faces and its return gathered after
+            use rayon::prelude::*;
+            let rd = rg.read(field.exponential());
+            let mut firsts = Vec::with_capacity(regions.len());
+            let mut at = 0usize;
+            for region in regions.iter() {
+                firsts.push(at);
+                at += region.classes.len();
+            }
+            let (ms_ro, ts_ro, rs_ro) = (&ms, &ts, &rs);
+            let done: Vec<(Vec<(usize, Vec<u64>, i128)>, Option<Vec<i128>>)> = regions
+                .par_iter()
+                .enumerate()
+                .map(|(r, region)| -> Result<(Vec<(usize, Vec<u64>, i128)>, Option<Vec<i128>>)> {
+                    // a strand read by two streams holds its known places first and its open ones after them, each place's class the known
+                    // one; the ring joins a strand's passage, as the host's strand pass does (the law's other regions read no ring there)
+                    let first = firsts[r];
+                    let len = region.classes.len();
+                    let n = (heard_n.get(r).copied().unwrap_or(0) as usize).min(len);
+                    if n == 0 || 2 * n != len {
+                        return Ok((Vec::new(), None));
                     }
-                    ts[site] = cp.joined.total as i128;
+                    let cls: Vec<usize> = region.classes[..n].to_vec();
+                    let places = cls.len();
+                    let open = |i: usize| first + n + i;
+                    let compared = |i: usize| i > 0 && unresolved[open(i)] != 0;
+                    let reads: Vec<Vec<i32>> = (0..places).map(|i| rs_ro[open(i) * dw..(open(i) + 1) * dw].to_vec()).collect();
+                    let her: Vec<Option<TowerFace>> = (0..places).map(|i| compared(i).then(|| TowerFace { masses: ms_ro[open(i) * a..(open(i) + 1) * a].iter().map(|&m| u128::from(m)).collect(), total: ts_ro[open(i)] as u128 })).collect();
+                    let scan = rg.scan_with(field.exponential(), &rd, &cls, &reads, &her)?;
+                    let mut writes = Vec::with_capacity(scan.compared.len());
+                    for cp in &scan.compared {
+                        let masses = cp.joined.masses.iter().map(|&m| u64::try_from(m).map_err(|_| TowerError::Refused("a joined mass past its carrier"))).collect::<Result<Vec<u64>>>()?;
+                        writes.push((open(cp.t), masses, cp.joined.total as i128));
+                    }
+                    let cov = if returning {
+                        let targets: Vec<usize> = (0..places).map(|i| if compared(i) && site_weight[open(i)].0 != 0 { classes[open(i)] as usize } else { holonics_engine::field::UNCOMPARED }).collect();
+                        let mut c = vec![0i128; rg.len()];
+                        rg.returned(field.exponential(), &cls, &targets, &reads, &scan, &mut c)?;
+                        Some(c)
+                    } else {
+                        None
+                    };
+                    Ok((writes, cov))
+                })
+                .collect::<Result<_>>()?;
+            let mut cov = returning.then(|| vec![0i128; rg.len()]);
+            for (writes, c) in done {
+                for (site, masses, total) in writes {
+                    ms[site * a..(site + 1) * a].copy_from_slice(&masses);
+                    ts[site] = total;
                 }
-                if let Some(c) = cov.as_mut() {
-                    let targets: Vec<usize> = (0..places).map(|i| if compared(i) && site_weight[open(i)].0 != 0 { classes[open(i)] as usize } else { holonics_engine::field::UNCOMPARED }).collect();
-                    rg.returned(field.exponential(), &cls, &targets, &reads, &scan, c)?;
+                if let (Some(acc), Some(c)) = (cov.as_mut(), c) {
+                    acc.iter_mut().zip(c).for_each(|(slot, v)| *slot += v);
                 }
-                first += len;
             }
             self.timed(Kind::Copy, || card.write(&masses, 0, &ms)).map_err(device)?;
             self.timed(Kind::Copy, || card.write(&totals, 0, &ts)).map_err(device)?;

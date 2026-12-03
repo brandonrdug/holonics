@@ -234,13 +234,23 @@ fn delta0(q: usize) -> Vec<u64> {
     v
 }
 
-/// One ring's prediction for a figure: the inputs mixed from the stores, the slots' weights, each slot's tables as densities, `Q`.
+/// The rows read as densities once a scan: each symbol's kernel on each ring, each class's operator, each table row. Every place and
+/// figure reads them, so they are formed once (a realization: every bit as the rows give it).
+#[derive(Clone, Debug, Default)]
+pub struct RingRead {
+    /// `[A][ring][q]`.
+    kernels: Vec<Vec<Vec<u64>>>,
+    /// `[A][SLOTS]`.
+    ops: Vec<Vec<u64>>,
+    /// `[ring][SLOTS][q·q][q]`.
+    tables: Vec<Vec<Vec<Vec<u64>>>>,
+}
+
+/// One ring's prediction for a figure: the inputs mixed from the stores, the slots' weights, `Q`.
 #[derive(Clone, Debug, Default)]
 struct Predicted {
     a: Vec<u64>,
     b: Vec<u64>,
-    /// `[SLOTS][q·q][q]`: each slot's table rows as densities.
-    tables: Vec<Vec<Vec<u64>>>,
     /// Each slot's output before its weight, `Q_o(r) = Σ_xy A(x) B(y) T_o[x][y](r)`.
     slot_q: Vec<Vec<u64>>,
     q: Vec<u64>,
@@ -293,6 +303,7 @@ pub struct Compared {
 /// The scan of one region.
 #[derive(Clone, Debug, Default)]
 pub struct RingScan {
+    pub read: RingRead,
     pub figures: Vec<Figure>,
     pub compared: Vec<Compared>,
     /// Each place's compared read, where it has one.
@@ -394,27 +405,34 @@ impl RingRows {
         Ok(out)
     }
 
-    fn kernel(&self, exp: &Exponential, c: usize, ring: usize) -> Vec<u64> {
-        let (_, kern, _) = ring_starts();
-        let q = RINGS[ring];
-        let at = c * ring_sum() + kern[ring];
-        softmax2(exp, &self.kernels[at..at + q].iter().map(|&v| i64::from(v)).collect::<Vec<_>>())
+    /// The rows as densities ([`RingRead`]).
+    pub fn read(&self, exp: &Exponential) -> RingRead {
+        let (_, kern, table) = ring_starts();
+        let dens = |v: &[i32]| softmax2(exp, &v.iter().map(|&x| i64::from(x)).collect::<Vec<_>>());
+        let kernels = (0..self.alphabet).map(|c| RINGS.iter().enumerate().map(|(ring, &q)| dens(&self.kernels[c * ring_sum() + kern[ring]..c * ring_sum() + kern[ring] + q])).collect()).collect();
+        let ops = (0..self.alphabet).map(|c| dens(&self.ops[c * SLOTS..(c + 1) * SLOTS])).collect();
+        let tables = RINGS
+            .iter()
+            .enumerate()
+            .map(|(ring, &q)| (0..SLOTS).map(|o| (0..q * q).map(|xy| { let b = table[ring] + o * q * q * q + xy * q; dens(&self.tables[b..b + q]) }).collect()).collect())
+            .collect();
+        RingRead { kernels, ops, tables }
     }
 
     fn head(&self, h: usize, read: &[i32]) -> i64 {
         head_logit(&self.slopes[h * self.width..(h + 1) * self.width], self.biases[h], read)
     }
 
-    fn pi(&self, exp: &Exponential, c: Option<usize>) -> Vec<u64> {
+    fn pi(&self, rd: &RingRead, c: Option<usize>) -> Vec<u64> {
         match c.filter(|&c| c < self.alphabet) {
-            Some(c) => softmax2(exp, &self.ops[c * SLOTS..(c + 1) * SLOTS].iter().map(|&v| i64::from(v)).collect::<Vec<_>>()),
+            Some(c) => rd.ops[c].clone(),
             None => uniform(SLOTS),
         }
     }
 
     /// A figure opened at place `t` against the unit's stores: the heads read there and each ring's prediction.
-    fn open(&self, exp: &Exponential, t: usize, read: &[i32], stores: &[usize], figures: &[Figure], classes: &[usize]) -> Figure {
-        let (stride_at, _, table_at) = ring_starts();
+    fn open(&self, exp: &Exponential, rd: &RingRead, t: usize, read: &[i32], stores: &[usize], figures: &[Figure], classes: &[usize]) -> Figure {
+        let (stride_at, _, _) = ring_starts();
         let addr = |which: usize| softmax2(exp, &(0..STORES).map(|i| self.head(address_head(which, i), read)).collect::<Vec<_>>());
         let (alpha, beta2, gamma) = (addr(0), addr(1), addr(2));
         // the stores, the most recent first; a missing one reads uniform and indexes no operator
@@ -423,7 +441,7 @@ impl RingRows {
             .iter()
             .map(|s| {
                 let class = s.and_then(|f| figures[f].places.last().map(|&p| classes[p]));
-                (class, self.pi(exp, class))
+                (class, self.pi(rd, class))
             })
             .collect();
         let weights: Vec<u64> = (0..SLOTS).map(|o| release(store_pi.iter().zip(&gamma).map(|((_, pi), &g)| i128::from(g) * i128::from(pi[o])).sum(), DENSITY_BITS) as u64).collect();
@@ -435,11 +453,9 @@ impl RingRows {
             let densities: Vec<Vec<u64>> = held.iter().map(|s| s.map_or_else(|| uniform(q), |f| figures[f].closed()[ring].clone())).collect();
             let mix = |w: &[u64]| -> Vec<u64> { (0..q).map(|x| release(densities.iter().zip(w).map(|(d, &wi)| i128::from(wi) * i128::from(d[x])).sum(), DENSITY_BITS) as u64).collect() };
             let (a, b) = (mix(&alpha), mix(&beta2));
-            let mut tables = Vec::with_capacity(SLOTS);
             let mut slot_q = Vec::with_capacity(SLOTS);
             for o in 0..SLOTS {
-                let base = table_at[ring] + o * q * q * q;
-                let rows: Vec<Vec<u64>> = (0..q * q).map(|xy| softmax2(exp, &self.tables[base + xy * q..base + (xy + 1) * q].iter().map(|&v| i64::from(v)).collect::<Vec<_>>())).collect();
+                let rows = &rd.tables[ring][o];
                 let mut out = vec![0i128; q];
                 for x in 0..q {
                     for y in 0..q {
@@ -454,22 +470,21 @@ impl RingRows {
                     }
                 }
                 slot_q.push(out.iter().map(|&v| release(v, DENSITY_BITS) as u64).collect::<Vec<u64>>());
-                tables.push(rows);
             }
             let qd: Vec<u64> = (0..q).map(|r| release(slot_q.iter().zip(&weights).map(|(s, &w)| i128::from(w) * i128::from(s[r])).sum(), DENSITY_BITS) as u64).collect();
-            predicted.push(Predicted { a, b, tables, slot_q, q: qd });
+            predicted.push(Predicted { a, b, slot_q, q: qd });
         }
         Figure { start: t, places: Vec::new(), stride, alpha, beta2, gamma, weights, store_pi, stores: held, predicted, after: Vec::new() }
     }
 
     /// The written symbol's step of a figure's densities.
-    fn step(&self, exp: &Exponential, fig: &Figure, before: &[Vec<u64>], c: usize) -> Vec<Vec<u64>> {
+    fn step(&self, rd: &RingRead, fig: &Figure, before: &[Vec<u64>], c: usize) -> Vec<Vec<u64>> {
         RINGS
             .iter()
             .enumerate()
             .map(|(ring, &q)| {
                 let m = permuted(&before[ring], &fig.stride[ring], &units(q), q);
-                convolved(&m, &self.kernel(exp, c, ring), q)
+                convolved(&m, &rd.kernels[c][ring], q)
             })
             .collect()
     }
@@ -478,13 +493,18 @@ impl RingRows {
     /// each place `her` names (her face there) the joined face `p′(a) ∝ p(a) 2^z(a)`. `reads[t]` is her read at place `t` (`D` wide,
     /// on `2^(−16)`; zeros where none). Every answer at place `t` reads the classes before `t` and her read at `t` alone.
     pub fn scan(&self, exp: &Exponential, classes: &[usize], reads: &[Vec<i32>], her: &[Option<TowerFace>]) -> Result<RingScan> {
+        self.scan_with(exp, &self.read(exp), classes, reads, her)
+    }
+
+    /// [`RingRows::scan`] with the rows read once for many regions ([`RingRows::read`]).
+    pub fn scan_with(&self, exp: &Exponential, rd: &RingRead, classes: &[usize], reads: &[Vec<i32>], her: &[Option<TowerFace>]) -> Result<RingScan> {
         let n = classes.len();
         if reads.len() != n || her.len() != n {
             return refuse("ring: reads or faces that are not one a place");
         }
         let zero = vec![0i32; self.width];
         let read = |t: usize| -> &[i32] { if reads[t].len() == self.width { &reads[t] } else { &zero } };
-        let mut scan = RingScan::default();
+        let mut scan = RingScan { read: rd.clone(), ..RingScan::default() };
         let mut stores: Vec<usize> = Vec::new();
         let mut open: Option<usize> = None;
         for t in 0..n {
@@ -497,7 +517,7 @@ impl RingRows {
                 let (figure, opens) = match open {
                     Some(f) => (f, false),
                     None => {
-                        let f = self.open(exp, t, read(t), &stores, &scan.figures, classes);
+                        let f = self.open(exp, &scan.read, t, read(t), &stores, &scan.figures, classes);
                         scan.figures.push(f);
                         (scan.figures.len() - 1, true)
                     }
@@ -528,9 +548,9 @@ impl RingRows {
                             let ip = inner(&before[ring], qd);
                             (q as u128 * ip, sum(&before[ring]) * sum(qd), ip)
                         } else {
-                            let k = self.kernel(exp, a, ring);
+                            let k = &scan.read.kernels[a][ring];
                             let ip90: u128 = k.iter().zip(&cx[ring]).map(|(&kd, &c)| u128::from(kd) * c).sum();
-                            (q as u128 * ip90, sum(&ms[ring]) * sum(&k) * sum(qd), ip90 >> DENSITY_BITS)
+                            (q as u128 * ip90, sum(&ms[ring]) * sum(k) * sum(qd), ip90 >> DENSITY_BITS)
                         };
                         inners[a][ring] = ip;
                         l += (log2_reading_at(num.max(1), FACE_BITS) - log2_reading_at(den.max(1), FACE_BITS)) as i64;
@@ -567,7 +587,7 @@ impl RingRows {
                     let f = match opened_here {
                         Some(f) => f,
                         None => {
-                            let fig = self.open(exp, t, read(t), &stores, &scan.figures, classes);
+                            let fig = self.open(exp, &scan.read, t, read(t), &stores, &scan.figures, classes);
                             scan.figures.push(fig);
                             scan.figures.len() - 1
                         }
@@ -577,7 +597,7 @@ impl RingRows {
                 }
             };
             let before: Vec<Vec<u64>> = scan.figures[f].after.last().cloned().unwrap_or_else(|| RINGS.iter().map(|&q| delta0(q)).collect());
-            let after = self.step(exp, &scan.figures[f], &before, c);
+            let after = self.step(&scan.read, &scan.figures[f], &before, c);
             scan.figures[f].after.push(after);
             scan.figures[f].places.push(t);
         }
@@ -604,9 +624,10 @@ impl RingRows {
         let mut d_after: Vec<Vec<Vec<Vec<i128>>>> = scan.figures.iter().map(|f| f.after.iter().map(|a| a.iter().map(|v| vec![0i128; v.len()]).collect()).collect()).collect();
         let mut d_q: Vec<Vec<Vec<i128>>> = scan.figures.iter().map(|_| RINGS.iter().map(|&q| vec![0i128; q]).collect()).collect();
         let mut d_stride: Vec<Vec<Vec<i128>>> = scan.figures.iter().map(|_| RINGS.iter().map(|&q| vec![0i128; units(q).len()]).collect()).collect();
+        let rd = &scan.read;
         let kern = |g: &mut [i128], c: usize, ring: usize, dk: &[i128]| {
-            let dens = self.kernel(exp, c, ring);
-            for (d, v) in softmax2_back(&dens, dk, ln2).into_iter().enumerate() {
+            let dens = &rd.kernels[c][ring];
+            for (d, v) in softmax2_back(dens, dk, ln2).into_iter().enumerate() {
                 g[off.kernels + c * ring_sum() + kern_at[ring] + d] += v;
             }
         };
@@ -668,7 +689,7 @@ impl RingRows {
                             d_q[cp.figure][ring][r] += release(dip * i128::from(before[ring][r]), DENSITY_BITS);
                         }
                     } else {
-                        let k = self.kernel(exp, a, ring);
+                        let k = &rd.kernels[a][ring];
                         let dk: Vec<i128> = cs.iter().map(|&cv| release(dip * i128::from(cv), DENSITY_BITS)).collect();
                         kern(g, a, ring, &dk);
                         for (d, slot) in dc.iter_mut().enumerate() {
@@ -712,7 +733,7 @@ impl RingRows {
                     }
                     let before = if k == 0 { delta0(q) } else { fig.after[k - 1][ring].clone() };
                     let m = permuted(&before, &fig.stride[ring], &us, q);
-                    let kd = self.kernel(exp, c, ring);
+                    let kd = &rd.kernels[c][ring];
                     // P′ = M ⊛ K: into K and M
                     let mut dk = vec![0i128; q];
                     let mut dm = vec![0i128; q];
@@ -769,7 +790,7 @@ impl RingRows {
                     let base = off.tables + table_at[ring] + o * q * q * q;
                     for x in 0..q {
                         for y in 0..q {
-                            let row = &pr.tables[o][x * q + y];
+                            let row = &rd.tables[ring][o][x * q + y];
                             // into the table row: w A(x) B(y) dQ(r)
                             let wab = release(release(w * i128::from(pr.a[x]), DENSITY_BITS) * i128::from(pr.b[y]), DENSITY_BITS);
                             if wab != 0 {
