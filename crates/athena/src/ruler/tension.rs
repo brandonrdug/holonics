@@ -3745,6 +3745,43 @@ pub fn found_walkers(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// [definition; the Opus lead's order of December 3 (R1)] `found-ring UNITS UNITS_SHA CODEC CODEC_SHA STATE STATE_SHA OUT [ROWS ROWS_SHA]`:
+/// **the state with the ring** ([`holonics_engine::field::ring`], `Learner::with_ring`), the boundary chart's opening unit as the unit's
+/// mark and its ground as the ground; its rows at zero (every face the state's, bit for bit), or the rows a ruler fitted (`ROWS`, the
+/// ring's text, `ring A D mark M ground G` and its five lines of integers on the engine's grains, its head the state's and the chart's).
+pub fn found_ring(args: &[String]) -> Result<()> {
+    if args.len() != 8 && args.len() != 10 {
+        return Err("found-ring UNITS UNITS_SHA CODEC CODEC_SHA STATE STATE_SHA OUT [ROWS ROWS_SHA]".into());
+    }
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[5], &args[6], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let out = Path::new(&args[7]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let mark = codec.opening().ok_or("a codec that declares no opening unit")?;
+    let ground = codec.ground().ok_or("a codec that writes no ground as one class")?;
+    let d = &learner.field.declaration;
+    let rows = if args.len() == 10 {
+        let text = String::from_utf8(pinned_read(&args[8], &args[9], STATE_BUDGET)?)?;
+        let mut lines = text.lines();
+        let head = lines.next().ok_or("a ring's rows with no head")?;
+        let rows = holonics_engine::field::ring::RingRows::from_text(head, &mut lines).map_err(|e| e.to_string())?;
+        if (rows.alphabet, rows.width, rows.mark, rows.ground) != (d.alphabet, d.width, mark, ground) {
+            return Err("a ring's rows over another alphabet, read, mark or ground than the state's and the chart's".into());
+        }
+        rows
+    } else {
+        holonics_engine::field::ring::RingRows::founded(d.alphabet, d.width, mark, ground).map_err(|e| e.to_string())?
+    };
+    let next = learner.with_ring(rows).map_err(|e| e.to_string())?;
+    let r = next.field.ring.as_ref().ok_or("no ring")?;
+    println!("FOUND_RING mark={mark} ground={ground} width={} rows={} at={}", r.width, r.len(), next.field.ring_at().unwrap_or(0));
+    write_new(out, next.to_text().as_bytes())?;
+    Ok(())
+}
+
 /// [measurement; the lead, December 2] `read-routes UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA`: **which route codes
 /// a move's items**, each row read by two streams with its reference as her act: at each item place of the reference (its place over two,
 /// the letters, by threes of items), the means of the fovea's budget's gate, the fovea's share of the written symbol, her own face's share

@@ -1,0 +1,984 @@
+//! [definition; the Opus lead's order of December 3 (R1, `formal/r1/ORDER.md`, fixed 19:36 UTC), the geometry record §9 and §10, the
+//! attention record of December 3; `agent-inferred` in its grains and its founding] **The ring: a closure on rings coprime to the radix,
+//! over every place of every region.** A figure is a maximal run of places off the boundary chart's ground inside a unit (the scan of
+//! the fovea's figures): a numeral in a chain, a word in prose. For each ring `q` of [`RINGS`] the open figure carries a density over
+//! `ℤ/q`, reset at a ground place or a unit's mark, and at every other place stepped by the swing `x ↦ b·x + d`:
+//!
+//! ```text
+//! step      M(u) = Σ_b β(b) Σ_s P(s) [u = b s]        P′(r) = Σ_u M(u) K_c(r − u)        (a permutation, then the symbol's kernel)
+//! stride    β = softmax₂(⟨a_b, r̂⟩ + c_b) over the units of ℤ/q, read at the figure's first place and held through the figure
+//! kernel    K_c = softmax₂(k_c) over ℤ/q, the written symbol's pivot density (no digit's value is handed in)
+//! stores    S₁ … S₄: each unit's last four closed figures' densities (the ring's density at a figure's edge), uniform where none
+//! address   α, β′, γ = softmax₂(⟨a, r̂⟩ + c) over the four stores, read with the stride: the first operand, the second, the operator
+//! predict   Q = Σ_o w_o T_o(A, B),  A = Σ α_i S_i,  B = Σ β′_j S_j,  w_o = Σ_k γ_k π_o(class of S_k's last place),
+//!           T_o[x][y] = softmax₂(t_o[x][y]) over ℤ/q,  π = softmax₂(ops_c) over the operator slots (uniform for a missing store)
+//! join      at a compared place, z(a) = g · Σ_q log₂(q ⟨P_a, Q⟩),  g = σ₂(⟨w_g, r̂⟩ + b_g),  P_a the open figure's density after a
+//!           (for the ground or the mark, its density as it stands: the close),  her face p′(a) ∝ p(a) 2^z(a)
+//! ```
+//!
+//! Founded at zero every kernel and every table is uniform, so `⟨P_a, Q⟩ = 1/q` and `z = 0` at every place: the joined face is her
+//! face, bit for bit. The ruler's fit is what moves it.
+//!
+//! The arithmetic. Densities are words on `2^(−30)` ([`DENSITY_BITS`]); a logit is in bits on the faces' `2^(−16)`; a slope over her read
+//! `r̂` (on `2^(−16)`) is on the material's `2^(−24)`, released once a head. Every sum of products is carried at the products' grain and
+//! released once to its density's. A covector is on `2^(−24)` ([`COVECTOR_BITS`]) a unit of what it is the covector of; a slope's is the
+//! row's covector times the operand, on `2^(−40)`, as the walkers' are.
+//!
+//! What it could repeat: a calculator or a hand-written grammar standing in for learning (the lessons' first failure). What differs:
+//! the rings and their periods are the gene, and every quantity that says what a symbol is worth, which radix a figure is read in,
+//! which figures are a record's operands and what an operator does is a located row, founded at zero or from a ruler's fit and moved
+//! only by deposition from the place's own comparison; and the stores are a balance over the passage (a figure's density enters at
+//! its close and leaves four figures later or at its unit's end), read through one port, addressed by place and never by content.
+
+use crate::field::{div_nearest, face_code, ln2_face, log2_reading_at, refuse, release, Exponential, Result, TowerError, TowerFace, COVECTOR_BITS, FACE_BITS, LN2_BITS, MATERIAL_BITS, MOVE_BITS, UNIT_BITS};
+
+/// [definition; the Opus lead's order of 19:23 UTC] The rings' periods: pairwise coprime, their lcm 9,009, ring 3 read as ring 9 taken
+/// modulo three. Seven and thirteen tell a word's letters apart where ring 9 only translates (`10 ≡ 1`). The gene.
+pub const RINGS: [usize; 4] = [7, 9, 11, 13];
+/// The stores a unit keeps: its last four closed figures.
+pub const STORES: usize = 4;
+/// The operator slots `T_o` stands for, each class's operator a density over them.
+pub const SLOTS: usize = 4;
+/// The grain of a density, `2^(−30)`: the moves' grain, at which a turn's phasor and a rate are carried.
+pub const DENSITY_BITS: u32 = MOVE_BITS;
+const ONE: u64 = 1 << DENSITY_BITS;
+
+/// The units of `ℤ/q`, ascending: the strides a ring's face is over.
+pub fn units(q: usize) -> Vec<usize> {
+    let gcd = |mut a: usize, mut b: usize| {
+        while b != 0 {
+            (a, b) = (b, a % b);
+        }
+        a
+    };
+    (1..q).filter(|&b| gcd(b, q) == 1).collect()
+}
+
+/// The heads read over her read: each ring's stride (one a unit), then the three addresses over the stores, then the gate.
+pub fn heads() -> usize {
+    RINGS.iter().map(|&q| units(q).len()).sum::<usize>() + 3 * STORES + 1
+}
+
+fn ring_sum() -> usize {
+    RINGS.iter().sum()
+}
+
+fn cube_sum() -> usize {
+    RINGS.iter().map(|&q| q * q * q).sum()
+}
+
+/// [definition; the Opus lead's order of December 3 (R1)] **The ring's rows.** A declared part of the constitution, written
+/// `ring A D mark M ground G` then its kernels', its operators', its tables', its slopes' and its biases' lines, laid last in the
+/// material in that order.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RingRows {
+    pub alphabet: usize,
+    /// Her read's width `D`.
+    pub width: usize,
+    /// The unit's mark (for text the line end): it parts the passage into units and empties the stores.
+    pub mark: usize,
+    /// The ground (for text the space): it parts a unit into figures.
+    pub ground: usize,
+    /// Each symbol's kernel over each ring, `[A][Σq]` on `2^(−16)` bits.
+    pub kernels: Vec<i32>,
+    /// Each symbol's operator over the slots, `[A][SLOTS]` on `2^(−16)` bits.
+    pub ops: Vec<i32>,
+    /// The tables, for each ring and slot `[q][q][q]` (two inputs, then the output) on `2^(−16)` bits, ring by ring.
+    pub tables: Vec<i32>,
+    /// The heads' slopes over her read, `[heads()][D]` on `2^(−24)`.
+    pub slopes: Vec<i32>,
+    /// The heads' biases, `[heads()]` on `2^(−16)` bits.
+    pub biases: Vec<i32>,
+}
+
+/// Where each block stands in the rows' material.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RingOffsets {
+    pub kernels: usize,
+    pub ops: usize,
+    pub tables: usize,
+    pub slopes: usize,
+    pub biases: usize,
+    pub end: usize,
+}
+
+impl RingOffsets {
+    pub fn of(alphabet: usize, width: usize) -> Self {
+        let kernels = 0;
+        let ops = kernels + alphabet * ring_sum();
+        let tables = ops + alphabet * SLOTS;
+        let slopes = tables + SLOTS * cube_sum();
+        let biases = slopes + heads() * width;
+        Self { kernels, ops, tables, slopes, biases, end: biases + heads() }
+    }
+}
+
+/// A ring's head indices: where its stride heads begin, and where each ring's kernels and tables begin.
+fn ring_starts() -> ([usize; 4], [usize; 4], [usize; 4]) {
+    let (mut stride, mut kern, mut table) = ([0; 4], [0; 4], [0; 4]);
+    let (mut s, mut k, mut t) = (0, 0, 0);
+    for (i, &q) in RINGS.iter().enumerate() {
+        (stride[i], kern[i], table[i]) = (s, k, t);
+        s += units(q).len();
+        k += q;
+        t += SLOTS * q * q * q;
+    }
+    (stride, kern, table)
+}
+
+fn address_head(which: usize, store: usize) -> usize {
+    RINGS.iter().map(|&q| units(q).len()).sum::<usize>() + which * STORES + store
+}
+
+fn gate_head() -> usize {
+    heads() - 1
+}
+
+/// A density from its logits (on `2^(−16)` bits) by the field's exponential, on `2^(−30)` (the floor; it sums to one at most).
+fn softmax2(exp: &Exponential, logits: &[i64]) -> Vec<u64> {
+    let peak = logits.iter().copied().max().unwrap_or(0);
+    let masses: Vec<u128> = logits.iter().map(|&z| exp.below_one(i128::from(z) - i128::from(peak))).collect();
+    let total: u128 = masses.iter().sum::<u128>().max(1);
+    masses.iter().map(|&m| ((m << DENSITY_BITS) / total) as u64).collect()
+}
+
+/// A density's covector at its logits from its covector at its entries (both on `2^(−24)`): `ln 2 · K(e) (dK(e) − Σ_d K(d) dK(d))`.
+fn softmax2_back(dens: &[u64], dk: &[i128], ln2: i128) -> Vec<i128> {
+    let mean = release(dens.iter().zip(dk).map(|(&k, &d)| i128::from(k) * d).sum::<i128>(), DENSITY_BITS);
+    dens.iter().zip(dk).map(|(&k, &d)| release(ln2 * release(i128::from(k) * (d - mean), DENSITY_BITS), LN2_BITS)).collect()
+}
+
+/// `σ₂(ℓ) = 2^ℓ/(1 + 2^ℓ)` on `2^(−30)`, `ℓ` on `2^(−16)` bits.
+fn sigmoid2(exp: &Exponential, l: i64) -> u64 {
+    let m = exp.below_one(-i128::from(l.unsigned_abs())); // 2^(−|ℓ|) on 2^(−62)
+    let one = 1u128 << UNIT_BITS;
+    let g = if l <= 0 { (m << DENSITY_BITS) / (one + m) } else { (one << DENSITY_BITS) / (one + m) };
+    g as u64
+}
+
+/// A head's logit from her read: `release(⟨slopes, r̂⟩, 24) + bias`, on `2^(−16)` bits.
+fn head_logit(slopes: &[i32], bias: i32, read: &[i32]) -> i64 {
+    let dot: i128 = slopes.iter().zip(read).map(|(&w, &r)| i128::from(w) * i128::from(r)).sum();
+    (release(dot, MATERIAL_BITS) + i128::from(bias)) as i64
+}
+
+/// The permutation of a density by a stride's face: `M(u) = Σ_b β(b) Σ_s P(s) [u = b s mod q]`, on `2^(−30)`.
+fn permuted(p: &[u64], beta: &[u64], strides: &[usize], q: usize) -> Vec<u64> {
+    let mut m = vec![0u128; q];
+    for (&b, &w) in strides.iter().zip(beta) {
+        for (s, &ps) in p.iter().enumerate() {
+            m[(b * s) % q] += u128::from(w) * u128::from(ps);
+        }
+    }
+    m.iter().map(|&v| release(v as i128, DENSITY_BITS) as u64).collect()
+}
+
+/// The circular convolution `P′(r) = Σ_u M(u) K(r − u)`, on `2^(−30)`.
+fn convolved(m: &[u64], k: &[u64], q: usize) -> Vec<u64> {
+    let mut out = vec![0u128; q];
+    for (u, &mu) in m.iter().enumerate().filter(|&(_, &v)| v != 0) {
+        for (d, &kd) in k.iter().enumerate() {
+            out[(u + d) % q] += u128::from(mu) * u128::from(kd);
+        }
+    }
+    out.iter().map(|&v| release(v as i128, DENSITY_BITS) as u64).collect()
+}
+
+/// `C(d) = Σ_u M(u) Q(u + d)`, on `2^(−30)`: a candidate's inner product with `Q` after its kernel is `⟨K_a, C⟩`.
+fn correlated(m: &[u64], qd: &[u64], q: usize) -> Vec<u64> {
+    let mut out = vec![0u128; q];
+    for (u, &mu) in m.iter().enumerate().filter(|&(_, &v)| v != 0) {
+        for (d, slot) in out.iter_mut().enumerate() {
+            *slot += u128::from(mu) * u128::from(qd[(u + d) % q]);
+        }
+    }
+    out.iter().map(|&v| release(v as i128, DENSITY_BITS) as u64).collect()
+}
+
+fn inner(a: &[u64], b: &[u64]) -> u128 {
+    a.iter().zip(b).map(|(&x, &y)| u128::from(x) * u128::from(y)).sum()
+}
+
+fn uniform(q: usize) -> Vec<u64> {
+    vec![ONE / q as u64; q]
+}
+
+fn delta0(q: usize) -> Vec<u64> {
+    let mut v = vec![0u64; q];
+    v[0] = ONE;
+    v
+}
+
+/// One ring's prediction for a figure: the inputs mixed from the stores, the slots' weights, each slot's tables as densities, `Q`.
+#[derive(Clone, Debug, Default)]
+struct Predicted {
+    a: Vec<u64>,
+    b: Vec<u64>,
+    /// `[SLOTS][q·q][q]`: each slot's table rows as densities.
+    tables: Vec<Vec<Vec<u64>>>,
+    /// Each slot's output before its weight, `Q_o(r) = Σ_xy A(x) B(y) T_o[x][y](r)`.
+    slot_q: Vec<Vec<u64>>,
+    q: Vec<u64>,
+}
+
+/// A figure: where it opens (and its places), the heads read at its first place, the stores it was read against, and each ring's
+/// densities after each of its places.
+#[derive(Clone, Debug, Default)]
+pub struct Figure {
+    pub start: usize,
+    /// Its places (none for a figure the reader opened at a compared place where the written symbol closed instead: a phantom).
+    pub places: Vec<usize>,
+    /// The stride's face per ring, the three addresses, and the slots' weights.
+    stride: Vec<Vec<u64>>,
+    alpha: Vec<u64>,
+    beta2: Vec<u64>,
+    gamma: Vec<u64>,
+    weights: Vec<u64>,
+    /// Each store's slots' density (uniform where the store is missing) and the class indexing it.
+    store_pi: Vec<(Option<usize>, Vec<u64>)>,
+    /// The stores read: for each store, the figure it is (`None` where missing).
+    stores: Vec<Option<usize>>,
+    predicted: Vec<Predicted>,
+    /// Each ring's density after each place, `[place][ring]`.
+    after: Vec<Vec<Vec<u64>>>,
+}
+
+impl Figure {
+    /// Its density as it closes, per ring (`δ₀` where it has no place).
+    fn closed(&self) -> Vec<Vec<u64>> {
+        self.after.last().cloned().unwrap_or_else(|| RINGS.iter().map(|&q| delta0(q)).collect())
+    }
+}
+
+/// A compared place's read: the figure it stands in or opens, her face, the gate, each candidate's term, the joined face.
+#[derive(Clone, Debug)]
+pub struct Compared {
+    pub t: usize,
+    /// The figure whose density stands before `t` (open), or the figure that opens at `t` (its first place, or a phantom).
+    figure: usize,
+    opens: bool,
+    gate: u64,
+    /// `L(a) = Σ_q log₂(q ⟨P_a, Q⟩)` on `2^(−16)` bits, each candidate's (zero where it reads no figure).
+    pub terms: Vec<i64>,
+    /// Each candidate's inner product per ring, on `2^(−60)`.
+    inners: Vec<[u128; 4]>,
+    pub joined: TowerFace,
+}
+
+/// The scan of one region.
+#[derive(Clone, Debug, Default)]
+pub struct RingScan {
+    pub figures: Vec<Figure>,
+    pub compared: Vec<Compared>,
+    /// Each place's compared read, where it has one.
+    by_place: Vec<Option<usize>>,
+}
+
+impl RingScan {
+    /// The joined face at place `t`, where it is compared.
+    pub fn joined_at(&self, t: usize) -> Option<&TowerFace> {
+        self.by_place.get(t).copied().flatten().map(|i| &self.compared[i].joined)
+    }
+}
+
+impl RingRows {
+    /// The rows founded at zero: every kernel, table and operator uniform, every head at zero (her face, bit for bit).
+    pub fn founded(alphabet: usize, width: usize, mark: usize, ground: usize) -> Result<Self> {
+        if mark >= alphabet || ground >= alphabet || mark == ground || width == 0 {
+            return refuse("ring: a mark or a ground that is no class of the alphabet, the two alike, or no read");
+        }
+        let off = RingOffsets::of(alphabet, width);
+        Ok(Self {
+            alphabet,
+            width,
+            mark,
+            ground,
+            kernels: vec![0; off.ops - off.kernels],
+            ops: vec![0; off.tables - off.ops],
+            tables: vec![0; off.slopes - off.tables],
+            slopes: vec![0; off.biases - off.slopes],
+            biases: vec![0; off.end - off.biases],
+        })
+    }
+
+    pub fn offsets(&self) -> RingOffsets {
+        RingOffsets::of(self.alphabet, self.width)
+    }
+
+    /// The rows' length in the material.
+    pub fn len(&self) -> usize {
+        self.offsets().end
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
+    /// The rows in the material's order.
+    pub fn material(&self) -> Vec<i32> {
+        [&self.kernels[..], &self.ops, &self.tables, &self.slopes, &self.biases].concat()
+    }
+
+    /// The rows set from the material's order.
+    pub fn set_material(&mut self, m: &[i32]) -> Result<()> {
+        let off = self.offsets();
+        if m.len() != off.end {
+            return refuse("ring: a material that is not the rows' length");
+        }
+        self.kernels.copy_from_slice(&m[off.kernels..off.ops]);
+        self.ops.copy_from_slice(&m[off.ops..off.tables]);
+        self.tables.copy_from_slice(&m[off.tables..off.slopes]);
+        self.slopes.copy_from_slice(&m[off.slopes..off.biases]);
+        self.biases.copy_from_slice(&m[off.biases..off.end]);
+        Ok(())
+    }
+
+    /// The text: `ring A D mark M ground G`, then the kernels', the operators', the tables', the slopes' and the biases' lines.
+    pub fn to_text(&self) -> String {
+        let line = |v: &[i32]| v.iter().map(i32::to_string).collect::<Vec<_>>().join(" ");
+        format!(
+            "ring {} {} mark {} ground {}\n{}\n{}\n{}\n{}\n{}",
+            self.alphabet,
+            self.width,
+            self.mark,
+            self.ground,
+            line(&self.kernels),
+            line(&self.ops),
+            line(&self.tables),
+            line(&self.slopes),
+            line(&self.biases)
+        )
+    }
+
+    /// The rows from their text ([`RingRows::to_text`]).
+    pub fn from_text(head: &str, lines: &mut dyn Iterator<Item = &str>) -> Result<Self> {
+        const BAD: &str = "ring: a head that is not `ring A D mark M ground G`, or a line that is not integers of its block's length";
+        let words: Vec<&str> = head.split_whitespace().collect();
+        let number = |i: usize| words.get(i).and_then(|w| w.parse::<usize>().ok()).ok_or(TowerError::Refused(BAD));
+        if words.len() != 7 || words[0] != "ring" || words[3] != "mark" || words[5] != "ground" {
+            return refuse(BAD);
+        }
+        let mut out = Self::founded(number(1)?, number(2)?, number(4)?, number(6)?)?;
+        for block in [&mut out.kernels, &mut out.ops, &mut out.tables, &mut out.slopes, &mut out.biases] {
+            let row: Vec<i32> = lines.next().ok_or(TowerError::Refused(BAD))?.split_whitespace().map(|w| w.parse::<i32>().map_err(|_| TowerError::Refused(BAD))).collect::<Result<_>>()?;
+            if row.len() != block.len() {
+                return refuse(BAD);
+            }
+            *block = row;
+        }
+        Ok(out)
+    }
+
+    fn kernel(&self, exp: &Exponential, c: usize, ring: usize) -> Vec<u64> {
+        let (_, kern, _) = ring_starts();
+        let q = RINGS[ring];
+        let at = c * ring_sum() + kern[ring];
+        softmax2(exp, &self.kernels[at..at + q].iter().map(|&v| i64::from(v)).collect::<Vec<_>>())
+    }
+
+    fn head(&self, h: usize, read: &[i32]) -> i64 {
+        head_logit(&self.slopes[h * self.width..(h + 1) * self.width], self.biases[h], read)
+    }
+
+    fn pi(&self, exp: &Exponential, c: Option<usize>) -> Vec<u64> {
+        match c.filter(|&c| c < self.alphabet) {
+            Some(c) => softmax2(exp, &self.ops[c * SLOTS..(c + 1) * SLOTS].iter().map(|&v| i64::from(v)).collect::<Vec<_>>()),
+            None => uniform(SLOTS),
+        }
+    }
+
+    /// A figure opened at place `t` against the unit's stores: the heads read there and each ring's prediction.
+    fn open(&self, exp: &Exponential, t: usize, read: &[i32], stores: &[usize], figures: &[Figure], classes: &[usize]) -> Figure {
+        let (stride_at, _, table_at) = ring_starts();
+        let addr = |which: usize| softmax2(exp, &(0..STORES).map(|i| self.head(address_head(which, i), read)).collect::<Vec<_>>());
+        let (alpha, beta2, gamma) = (addr(0), addr(1), addr(2));
+        // the stores, the most recent first; a missing one reads uniform and indexes no operator
+        let held: Vec<Option<usize>> = (0..STORES).map(|i| stores.len().checked_sub(i + 1).map(|k| stores[k])).collect();
+        let store_pi: Vec<(Option<usize>, Vec<u64>)> = held
+            .iter()
+            .map(|s| {
+                let class = s.and_then(|f| figures[f].places.last().map(|&p| classes[p]));
+                (class, self.pi(exp, class))
+            })
+            .collect();
+        let weights: Vec<u64> = (0..SLOTS).map(|o| release(store_pi.iter().zip(&gamma).map(|((_, pi), &g)| i128::from(g) * i128::from(pi[o])).sum(), DENSITY_BITS) as u64).collect();
+        let mut stride = Vec::with_capacity(RINGS.len());
+        let mut predicted = Vec::with_capacity(RINGS.len());
+        for (ring, &q) in RINGS.iter().enumerate() {
+            let us = units(q);
+            stride.push(softmax2(exp, &(0..us.len()).map(|i| self.head(stride_at[ring] + i, read)).collect::<Vec<_>>()));
+            let densities: Vec<Vec<u64>> = held.iter().map(|s| s.map_or_else(|| uniform(q), |f| figures[f].closed()[ring].clone())).collect();
+            let mix = |w: &[u64]| -> Vec<u64> { (0..q).map(|x| release(densities.iter().zip(w).map(|(d, &wi)| i128::from(wi) * i128::from(d[x])).sum(), DENSITY_BITS) as u64).collect() };
+            let (a, b) = (mix(&alpha), mix(&beta2));
+            let mut tables = Vec::with_capacity(SLOTS);
+            let mut slot_q = Vec::with_capacity(SLOTS);
+            for o in 0..SLOTS {
+                let base = table_at[ring] + o * q * q * q;
+                let rows: Vec<Vec<u64>> = (0..q * q).map(|xy| softmax2(exp, &self.tables[base + xy * q..base + (xy + 1) * q].iter().map(|&v| i64::from(v)).collect::<Vec<_>>())).collect();
+                let mut out = vec![0i128; q];
+                for x in 0..q {
+                    for y in 0..q {
+                        let w = i128::from(a[x]) * i128::from(b[y]);
+                        if w == 0 {
+                            continue;
+                        }
+                        let w = release(w, DENSITY_BITS);
+                        for (r, slot) in out.iter_mut().enumerate() {
+                            *slot += w * i128::from(rows[x * q + y][r]);
+                        }
+                    }
+                }
+                slot_q.push(out.iter().map(|&v| release(v, DENSITY_BITS) as u64).collect::<Vec<u64>>());
+                tables.push(rows);
+            }
+            let qd: Vec<u64> = (0..q).map(|r| release(slot_q.iter().zip(&weights).map(|(s, &w)| i128::from(w) * i128::from(s[r])).sum(), DENSITY_BITS) as u64).collect();
+            predicted.push(Predicted { a, b, tables, slot_q, q: qd });
+        }
+        Figure { start: t, places: Vec::new(), stride, alpha, beta2, gamma, weights, store_pi, stores: held, predicted, after: Vec::new() }
+    }
+
+    /// The written symbol's step of a figure's densities.
+    fn step(&self, exp: &Exponential, fig: &Figure, before: &[Vec<u64>], c: usize) -> Vec<Vec<u64>> {
+        RINGS
+            .iter()
+            .enumerate()
+            .map(|(ring, &q)| {
+                let m = permuted(&before[ring], &fig.stride[ring], &units(q), q);
+                convolved(&m, &self.kernel(exp, c, ring), q)
+            })
+            .collect()
+    }
+
+    /// [definition; the Opus lead's order of December 3 (R1)] **The scan of a region**: the figures, their densities and stores, and at
+    /// each place `her` names (her face there) the joined face `p′(a) ∝ p(a) 2^z(a)`. `reads[t]` is her read at place `t` (`D` wide,
+    /// on `2^(−16)`; zeros where none). Every answer at place `t` reads the classes before `t` and her read at `t` alone.
+    pub fn scan(&self, exp: &Exponential, classes: &[usize], reads: &[Vec<i32>], her: &[Option<TowerFace>]) -> Result<RingScan> {
+        let n = classes.len();
+        if reads.len() != n || her.len() != n {
+            return refuse("ring: reads or faces that are not one a place");
+        }
+        let zero = vec![0i32; self.width];
+        let read = |t: usize| -> &[i32] { if reads[t].len() == self.width { &reads[t] } else { &zero } };
+        let mut scan = RingScan::default();
+        let mut stores: Vec<usize> = Vec::new();
+        let mut open: Option<usize> = None;
+        for t in 0..n {
+            let c = classes[t];
+            // the figure a compared place reads: the open one, or one that would open here
+            if let Some(face) = her[t].as_ref() {
+                if face.masses.len() != self.alphabet {
+                    return refuse("ring: a face that is not over the rows' alphabet");
+                }
+                let (figure, opens) = match open {
+                    Some(f) => (f, false),
+                    None => {
+                        let f = self.open(exp, t, read(t), &stores, &scan.figures, classes);
+                        scan.figures.push(f);
+                        (scan.figures.len() - 1, true)
+                    }
+                };
+                let gate = sigmoid2(exp, self.head(gate_head(), read(t)));
+                let fig = &scan.figures[figure];
+                let before: Vec<Vec<u64>> = if opens { RINGS.iter().map(|&q| delta0(q)).collect() } else { fig.after.last().cloned().unwrap_or_else(|| RINGS.iter().map(|&q| delta0(q)).collect()) };
+                // per ring: the permuted density, its correlation with Q kept unreleased, and the masses the ratio is taken over
+                let ms: Vec<Vec<u64>> = RINGS.iter().enumerate().map(|(ring, &q)| permuted(&before[ring], &fig.stride[ring], &units(q), q)).collect();
+                let cx: Vec<Vec<u128>> = RINGS
+                    .iter()
+                    .enumerate()
+                    .map(|(ring, &q)| (0..q).map(|d| (0..q).map(|u| u128::from(ms[ring][u]) * u128::from(fig.predicted[ring].q[(u + d) % q])).sum()).collect())
+                    .collect();
+                let sum = |v: &[u64]| v.iter().map(|&x| u128::from(x)).sum::<u128>();
+                let mut terms = vec![0i64; self.alphabet];
+                let mut inners = vec![[0u128; 4]; self.alphabet];
+                for a in 0..self.alphabet {
+                    let closing = a == self.ground || a == self.mark;
+                    if closing && opens {
+                        continue; // a close where no figure stands reads nothing
+                    }
+                    let mut l = 0i64;
+                    for (ring, &q) in RINGS.iter().enumerate() {
+                        let qd = &fig.predicted[ring].q;
+                        // L_q = log₂ q⟨P, Q⟩ − log₂ (ΣP ΣQ): each side an integer, so a uniform P or Q reads zero exactly
+                        let (num, den, ip) = if closing {
+                            let ip = inner(&before[ring], qd);
+                            (q as u128 * ip, sum(&before[ring]) * sum(qd), ip)
+                        } else {
+                            let k = self.kernel(exp, a, ring);
+                            let ip90: u128 = k.iter().zip(&cx[ring]).map(|(&kd, &c)| u128::from(kd) * c).sum();
+                            (q as u128 * ip90, sum(&ms[ring]) * sum(&k) * sum(qd), ip90 >> DENSITY_BITS)
+                        };
+                        inners[a][ring] = ip;
+                        l += (log2_reading_at(num.max(1), FACE_BITS) - log2_reading_at(den.max(1), FACE_BITS)) as i64;
+                    }
+                    terms[a] = l;
+                }
+                // the joined face: her masses times 2^(g L − peak)
+                let z: Vec<i64> = terms.iter().map(|&l| release(i128::from(gate) * i128::from(l), DENSITY_BITS) as i64).collect();
+                let peak = z.iter().copied().max().unwrap_or(0);
+                let masses: Vec<u128> = face.masses.iter().zip(&z).map(|(&m, &zz)| (m * exp.below_one(i128::from(zz - peak))) >> UNIT_BITS).collect();
+                let total = masses.iter().sum::<u128>().max(1);
+                scan.by_place.resize(t + 1, None);
+                scan.by_place[t] = Some(scan.compared.len());
+                scan.compared.push(Compared { t, figure, opens, gate, terms, inners, joined: TowerFace { masses, total } });
+            }
+            // the written symbol: a close, or a step of the open figure (opening one where none stands)
+            if c == self.ground || c == self.mark {
+                if let Some(f) = open.take() {
+                    stores.push(f);
+                    if stores.len() > STORES {
+                        stores.remove(0);
+                    }
+                }
+                if c == self.mark {
+                    stores.clear();
+                }
+                continue;
+            }
+            let f = match open {
+                Some(f) => f,
+                None => {
+                    // a compared place that opened a figure here opened it already; else it opens now
+                    let opened_here = scan.compared.last().filter(|cp| cp.t == t && cp.opens).map(|cp| cp.figure);
+                    let f = match opened_here {
+                        Some(f) => f,
+                        None => {
+                            let fig = self.open(exp, t, read(t), &stores, &scan.figures, classes);
+                            scan.figures.push(fig);
+                            scan.figures.len() - 1
+                        }
+                    };
+                    open = Some(f);
+                    f
+                }
+            };
+            let before: Vec<Vec<u64>> = scan.figures[f].after.last().cloned().unwrap_or_else(|| RINGS.iter().map(|&q| delta0(q)).collect());
+            let after = self.step(exp, &scan.figures[f], &before, c);
+            scan.figures[f].after.push(after);
+            scan.figures[f].places.push(t);
+        }
+        Ok(scan)
+    }
+
+    /// [definition; the Opus lead's order of December 3 (R1)] **The ring's return.** Each compared place's covector at the join, `p′ −
+    /// [· = x]` on `2^(−24)` (`x = targets[t]`, the written class; a place whose target is [`crate::field::UNCOMPARED`] takes none), passed back through the gate, each candidate's inner product, the
+    /// figure's steps to its first place (the kernels, the stride), its prediction (the tables, the slots' weights and the operators,
+    /// the addresses) and the stores it read, into the figures those stores are; into `g` on the rows' material order (a logit's
+    /// covector on `2^(−24)`, a slope's on `2^(−40)`).
+    pub fn returned(&self, exp: &Exponential, classes: &[usize], targets: &[usize], reads: &[Vec<i32>], scan: &RingScan, g: &mut [i128]) -> Result<()> {
+        let off = self.offsets();
+        if g.len() < off.end {
+            return refuse("ring: a covector that does not span the rows");
+        }
+        let ln2 = ln2_face();
+        let inv_ln2 = div_nearest(1i128 << (2 * LN2_BITS), ln2); // 1/ln 2 on 2^(−30)
+        let (stride_at, kern_at, table_at) = ring_starts();
+        let zero = vec![0i32; self.width];
+        let read = |t: usize| -> &[i32] { if reads.get(t).is_some_and(|r| r.len() == self.width) { &reads[t] } else { &zero } };
+        let nf = scan.figures.len();
+        // each figure's covector at its density after each place (`[figure][place][ring][r]`) and at its Q (`[figure][ring][r]`)
+        let mut d_after: Vec<Vec<Vec<Vec<i128>>>> = scan.figures.iter().map(|f| f.after.iter().map(|a| a.iter().map(|v| vec![0i128; v.len()]).collect()).collect()).collect();
+        let mut d_q: Vec<Vec<Vec<i128>>> = scan.figures.iter().map(|_| RINGS.iter().map(|&q| vec![0i128; q]).collect()).collect();
+        let mut d_stride: Vec<Vec<Vec<i128>>> = scan.figures.iter().map(|_| RINGS.iter().map(|&q| vec![0i128; units(q).len()]).collect()).collect();
+        let kern = |g: &mut [i128], c: usize, ring: usize, dk: &[i128]| {
+            let dens = self.kernel(exp, c, ring);
+            for (d, v) in softmax2_back(&dens, dk, ln2).into_iter().enumerate() {
+                g[off.kernels + c * ring_sum() + kern_at[ring] + d] += v;
+            }
+        };
+        // the joins
+        for cp in &scan.compared {
+            let face = &cp.joined;
+            let x = match targets.get(cp.t) {
+                Some(&x) if x < self.alphabet => x,
+                _ => continue,
+            };
+            let dz: Vec<i128> = (0..self.alphabet)
+                .map(|a| {
+                    let p = ((face.masses[a] << COVECTOR_BITS) + face.total / 2) / face.total;
+                    p as i128 - if a == x { 1i128 << COVECTOR_BITS } else { 0 }
+                })
+                .collect();
+            let gate = i128::from(cp.gate);
+            // the gate: dg = Σ_a dz(a) L(a)
+            let dg = release(dz.iter().zip(&cp.terms).map(|(&d, &l)| d * i128::from(l)).sum(), FACE_BITS);
+            let gg = release(gate * (i128::from(ONE) - gate), DENSITY_BITS);
+            let dl_gate = release(ln2 * release(gg * dg, DENSITY_BITS), LN2_BITS);
+            let gh = gate_head();
+            g[off.biases + gh] += dl_gate;
+            for (slot, &r) in g[off.slopes + gh * self.width..off.slopes + (gh + 1) * self.width].iter_mut().zip(read(cp.t)) {
+                *slot += dl_gate * i128::from(r);
+            }
+            let fig = &scan.figures[cp.figure];
+            let before: Vec<Vec<u64>> = if cp.opens {
+                RINGS.iter().map(|&q| delta0(q)).collect()
+            } else {
+                let k = fig.places.iter().position(|&p| p >= cp.t).unwrap_or(fig.places.len());
+                if k == 0 { RINGS.iter().map(|&q| delta0(q)).collect() } else { fig.after[k - 1].clone() }
+            };
+            let before_index = if cp.opens { None } else { fig.places.iter().position(|&p| p >= cp.t).unwrap_or(fig.places.len()).checked_sub(1) };
+            for (ring, &q) in RINGS.iter().enumerate() {
+                let us = units(q);
+                let m = permuted(&before[ring], &fig.stride[ring], &us, q);
+                let qd = &fig.predicted[ring].q;
+                let cs = correlated(&m, qd, q);
+                let mut dc = vec![0i128; q];
+                let mut dbefore = vec![0i128; q];
+                for a in 0..self.alphabet {
+                    let ip = cp.inners[a][ring];
+                    if ip == 0 && cp.terms[a] == 0 {
+                        continue;
+                    }
+                    let dl = release(gate * dz[a], DENSITY_BITS); // on 2^(−24) a bit of L
+                    if dl == 0 {
+                        continue;
+                    }
+                    // d⟨P_a, Q⟩ = dL / (ln 2 ⟨P_a, Q⟩), on 2^(−24) a unit of the inner product
+                    let dip = release(div_nearest(dl << (2 * DENSITY_BITS), ip.max(1) as i128) * inv_ln2, LN2_BITS);
+                    let closing = a == self.ground || a == self.mark;
+                    if closing {
+                        for r in 0..q {
+                            dbefore[r] += release(dip * i128::from(qd[r]), DENSITY_BITS);
+                            d_q[cp.figure][ring][r] += release(dip * i128::from(before[ring][r]), DENSITY_BITS);
+                        }
+                    } else {
+                        let k = self.kernel(exp, a, ring);
+                        let dk: Vec<i128> = cs.iter().map(|&cv| release(dip * i128::from(cv), DENSITY_BITS)).collect();
+                        kern(g, a, ring, &dk);
+                        for (d, slot) in dc.iter_mut().enumerate() {
+                            *slot += release(dip * i128::from(k[d]), DENSITY_BITS);
+                        }
+                    }
+                }
+                // C(d) = Σ_u M(u) Q(u + d): into M and Q
+                let mut dm = vec![0i128; q];
+                for u in 0..q {
+                    for d in 0..q {
+                        dm[u] += release(dc[d] * i128::from(qd[(u + d) % q]), DENSITY_BITS);
+                        d_q[cp.figure][ring][(u + d) % q] += release(dc[d] * i128::from(m[u]), DENSITY_BITS);
+                    }
+                }
+                // M(u) = Σ_b β(b) Σ_s P(s) [u = b s]: into the density before and the stride
+                for (i, &b) in us.iter().enumerate() {
+                    for s in 0..q {
+                        let v = dm[(b * s) % q];
+                        dbefore[s] += release(i128::from(fig.stride[ring][i]) * v, DENSITY_BITS);
+                        d_stride[cp.figure][ring][i] += release(i128::from(before[ring][s]) * v, DENSITY_BITS);
+                    }
+                }
+                if let Some(k) = before_index {
+                    for (slot, v) in d_after[cp.figure][k][ring].iter_mut().zip(&dbefore) {
+                        *slot += v;
+                    }
+                }
+            }
+        }
+        // the figures, last first: each figure's steps back to its first place, then its prediction into its heads and its stores
+        for f in (0..nf).rev() {
+            let fig = &scan.figures[f];
+            for (k, &t) in fig.places.iter().enumerate().rev() {
+                let c = classes[t];
+                for (ring, &q) in RINGS.iter().enumerate() {
+                    let us = units(q);
+                    let dp = d_after[f][k][ring].clone();
+                    if dp.iter().all(|&v| v == 0) {
+                        continue;
+                    }
+                    let before = if k == 0 { delta0(q) } else { fig.after[k - 1][ring].clone() };
+                    let m = permuted(&before, &fig.stride[ring], &us, q);
+                    let kd = self.kernel(exp, c, ring);
+                    // P′ = M ⊛ K: into K and M
+                    let mut dk = vec![0i128; q];
+                    let mut dm = vec![0i128; q];
+                    for u in 0..q {
+                        for d in 0..q {
+                            let v = dp[(u + d) % q];
+                            dk[d] += release(i128::from(m[u]) * v, DENSITY_BITS);
+                            dm[u] += release(i128::from(kd[d]) * v, DENSITY_BITS);
+                        }
+                    }
+                    kern(g, c, ring, &dk);
+                    if k > 0 {
+                        let mut db = vec![0i128; q];
+                        for (i, &b) in us.iter().enumerate() {
+                            for s in 0..q {
+                                let v = dm[(b * s) % q];
+                                db[s] += release(i128::from(fig.stride[ring][i]) * v, DENSITY_BITS);
+                                d_stride[f][ring][i] += release(i128::from(before[s]) * v, DENSITY_BITS);
+                            }
+                        }
+                        for (slot, v) in d_after[f][k - 1][ring].iter_mut().zip(&db) {
+                            *slot += v;
+                        }
+                    }
+                }
+            }
+            let r0 = read(fig.start);
+            let head_back = |g: &mut [i128], h: usize, dl: i128| {
+                g[off.biases + h] += dl;
+                for (slot, &r) in g[off.slopes + h * self.width..off.slopes + (h + 1) * self.width].iter_mut().zip(r0) {
+                    *slot += dl * i128::from(r);
+                }
+            };
+            // the stride's heads
+            for ring in 0..RINGS.len() {
+                for (i, dl) in softmax2_back(&fig.stride[ring], &d_stride[f][ring], ln2).into_iter().enumerate() {
+                    head_back(g, stride_at[ring] + i, dl);
+                }
+            }
+            // the prediction: Q = Σ_o w_o Q_o, Q_o = Σ_xy A(x) B(y) T_o[x][y]
+            let mut dw = vec![0i128; SLOTS];
+            let (mut dalpha, mut dbeta2) = (vec![0i128; STORES], vec![0i128; STORES]);
+            let mut dstores: Vec<Vec<Vec<i128>>> = (0..STORES).map(|_| RINGS.iter().map(|&q| vec![0i128; q]).collect()).collect();
+            for (ring, &q) in RINGS.iter().enumerate() {
+                let pr = &fig.predicted[ring];
+                let dq = &d_q[f][ring];
+                if dq.iter().all(|&v| v == 0) {
+                    continue;
+                }
+                let (mut da, mut db) = (vec![0i128; q], vec![0i128; q]);
+                for o in 0..SLOTS {
+                    dw[o] += release(dq.iter().zip(&pr.slot_q[o]).map(|(&d, &s)| d * i128::from(s)).sum(), DENSITY_BITS);
+                    let w = i128::from(fig.weights[o]);
+                    let base = off.tables + table_at[ring] + o * q * q * q;
+                    for x in 0..q {
+                        for y in 0..q {
+                            let row = &pr.tables[o][x * q + y];
+                            // into the table row: w A(x) B(y) dQ(r)
+                            let wab = release(release(w * i128::from(pr.a[x]), DENSITY_BITS) * i128::from(pr.b[y]), DENSITY_BITS);
+                            if wab != 0 {
+                                let dt: Vec<i128> = dq.iter().map(|&d| release(wab * d, DENSITY_BITS)).collect();
+                                for (r, v) in softmax2_back(row, &dt, ln2).into_iter().enumerate() {
+                                    g[base + (x * q + y) * q + r] += v;
+                                }
+                            }
+                            // into the inputs: w Σ_r T(r) dQ(r)
+                            let tq = release(row.iter().zip(dq).map(|(&tr, &d)| i128::from(tr) * d).sum(), DENSITY_BITS);
+                            let wt = release(w * tq, DENSITY_BITS);
+                            da[x] += release(wt * i128::from(pr.b[y]), DENSITY_BITS);
+                            db[y] += release(wt * i128::from(pr.a[x]), DENSITY_BITS);
+                        }
+                    }
+                }
+                // A = Σ α_i S_i, B = Σ β′_j S_j
+                for i in 0..STORES {
+                    let s: Vec<u64> = fig.stores[i].map_or_else(|| uniform(q), |sf| scan.figures[sf].closed()[ring].clone());
+                    dalpha[i] += release(s.iter().zip(&da).map(|(&sx, &d)| i128::from(sx) * d).sum(), DENSITY_BITS);
+                    dbeta2[i] += release(s.iter().zip(&db).map(|(&sx, &d)| i128::from(sx) * d).sum(), DENSITY_BITS);
+                    for x in 0..q {
+                        dstores[i][ring][x] += release(i128::from(fig.alpha[i]) * da[x] + i128::from(fig.beta2[i]) * db[x], DENSITY_BITS);
+                    }
+                }
+            }
+            // w_o = Σ_k γ_k π_o(c_k): into γ and the operators
+            let mut dgamma = vec![0i128; STORES];
+            for (k, (class, pi)) in fig.store_pi.iter().enumerate() {
+                dgamma[k] = release(pi.iter().zip(&dw).map(|(&p, &d)| i128::from(p) * d).sum(), DENSITY_BITS);
+                if let Some(c) = class.filter(|&c| c < self.alphabet) {
+                    let dpi: Vec<i128> = dw.iter().map(|&d| release(i128::from(fig.gamma[k]) * d, DENSITY_BITS)).collect();
+                    for (o, v) in softmax2_back(pi, &dpi, ln2).into_iter().enumerate() {
+                        g[off.ops + c * SLOTS + o] += v;
+                    }
+                }
+            }
+            for (which, (dens, dd)) in [(&fig.alpha, &dalpha), (&fig.beta2, &dbeta2), (&fig.gamma, &dgamma)].into_iter().enumerate() {
+                for (i, dl) in softmax2_back(dens, dd, ln2).into_iter().enumerate() {
+                    head_back(g, address_head(which, i), dl);
+                }
+            }
+            // the stores are earlier figures' closed densities: their covector joins those figures' last place
+            for (i, s) in fig.stores.iter().enumerate() {
+                if let Some(sf) = *s {
+                    if let Some(last) = d_after[sf].last_mut() {
+                        for (ring, v) in dstores[i].iter().enumerate() {
+                            for (slot, &x) in last[ring].iter_mut().zip(v) {
+                                *slot += x;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// The code of the written class at each compared place under the joined face, on `2^(−20)` bits.
+    pub fn codes(&self, classes: &[usize], scan: &RingScan) -> Vec<(usize, i64)> {
+        scan.compared.iter().map(|cp| (cp.t, face_code(cp.joined.masses[classes[cp.t]].max(1), cp.joined.total))).collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::field::READ_BITS;
+
+    fn face_of(masses: Vec<u128>) -> TowerFace {
+        let total = masses.iter().sum();
+        TowerFace { masses, total }
+    }
+
+    /// A small alphabet: digits 0-9 at classes 0-9, `*` 10, `=` 11, the ground 12, the mark 13.
+    const A: usize = 14;
+    const D: usize = 3;
+
+    fn passage(text: &str) -> Vec<usize> {
+        text.bytes()
+            .map(|b| match b {
+                b'0'..=b'9' => (b - b'0') as usize,
+                b'*' => 10,
+                b'=' => 11,
+                b' ' => 12,
+                b'\n' => 13,
+                _ => panic!("no class"),
+            })
+            .collect()
+    }
+
+    fn her(n: usize, seed: u64) -> Vec<Option<TowerFace>> {
+        let mut z = seed;
+        (0..n)
+            .map(|t| {
+                (t > 0).then(|| {
+                    face_of(
+                        (0..A)
+                            .map(|_| {
+                                z = z.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+                                u128::from(z.rotate_left(31) % 1000 + 1) << (FACE_BITS + MATERIAL_BITS)
+                            })
+                            .collect(),
+                    )
+                })
+            })
+            .collect()
+    }
+
+    fn reads(n: usize, seed: u64) -> Vec<Vec<i32>> {
+        let mut z = seed;
+        (0..n)
+            .map(|_| {
+                (0..D)
+                    .map(|_| {
+                        z = z.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+                        (z.rotate_left(24) % (2 << FACE_BITS)) as i32 - (1 << FACE_BITS)
+                    })
+                    .collect()
+            })
+            .collect()
+    }
+
+    /// [definition] Founded at zero the joined face is her face, bit for bit, at every compared place, and the rows' text reads back.
+    #[test]
+    fn founded_at_zero_the_ring_leaves_her_face_as_it_stands() {
+        let exp = Exponential::new(FACE_BITS);
+        let rows = RingRows::founded(A, D, 13, 12).unwrap();
+        let classes = passage("12 * 7 = 84\n345 * 6 = 2070\n");
+        let (her, reads) = (her(classes.len(), 7), reads(classes.len(), 9));
+        let scan = rows.scan(&exp, &classes, &reads, &her).unwrap();
+        assert!(!scan.compared.is_empty() && scan.figures.len() >= 8);
+        for cp in &scan.compared {
+            assert!(cp.terms.iter().all(|&l| l == 0), "place {}: terms {:?}", cp.t, cp.terms);
+            assert_eq!(&cp.joined, her[cp.t].as_ref().unwrap(), "place {}: the joined face is hers", cp.t);
+        }
+        let text = rows.to_text();
+        let mut lines = text.lines();
+        let head = lines.next().unwrap();
+        assert_eq!(RingRows::from_text(head, &mut lines).unwrap(), rows);
+        assert_eq!(rows.material().len(), rows.len());
+    }
+
+    /// [definition] Planted rows that read each digit's value on every ring, the stride ten and the record's operands at the fourth and
+    /// second figures back (`A * B = C`), with the product's table at the operator `*`, make the joined face favour the answer's true
+    /// last digit over every other at its last place, where her own face is flat.
+    #[test]
+    fn a_planted_ring_predicts_a_products_last_digit() {
+        let exp = Exponential::new(FACE_BITS);
+        let mut rows = RingRows::founded(A, D, 13, 12).unwrap();
+        let big = 40i32 << FACE_BITS; // a sharp density: 2^40 against the rest
+        let (stride_at, kern_at, table_at) = ring_starts();
+        for (ring, &q) in RINGS.iter().enumerate() {
+            for c in 0..10 {
+                rows.kernels[c * ring_sum() + kern_at[ring] + c % q] = big;
+            }
+            let us = units(q);
+            let i10 = us.iter().position(|&b| b == 10 % q).unwrap();
+            rows.biases[stride_at[ring] + i10] = big;
+            for x in 0..q {
+                for y in 0..q {
+                    rows.tables[table_at[ring] + (x * q + y) * q + (x * y) % q] = big;
+                }
+            }
+        }
+        rows.ops[10 * SLOTS] = big; // `*` is slot 0
+        rows.biases[address_head(0, 3)] = big; // the first operand: the fourth figure back
+        rows.biases[address_head(1, 1)] = big; // the second: the second back
+        rows.biases[address_head(2, 2)] = big; // the operator: the third back
+        rows.biases[gate_head()] = big; // the gate open
+        let text = "345 * 6 = 2070";
+        let classes = passage(text);
+        let n = classes.len();
+        let flat: Vec<Option<TowerFace>> = (0..n).map(|t| (t == n - 1).then(|| face_of(vec![1u128 << (FACE_BITS + MATERIAL_BITS); A]))).collect();
+        let scan = rows.scan(&exp, &classes, &vec![vec![0; D]; n], &flat).unwrap();
+        let cp = scan.compared.iter().find(|c| c.t == n - 1).unwrap();
+        let best = (0..10).max_by_key(|&a| cp.joined.masses[a]).unwrap();
+        assert_eq!(best, 0, "the answer's last digit: terms {:?}", &cp.terms[..10]);
+        assert!(cp.joined.masses[0] > 64 * cp.joined.masses[1], "the true digit stands far over its neighbours");
+    }
+
+    /// [definition] The return is the code's covector: at each of a sample of entries, the code's change under a small move of the
+    /// entry matches the covector times the move within the grains' rounding.
+    #[test]
+    fn the_rings_return_is_the_codes_covector() {
+        let exp = Exponential::new(FACE_BITS);
+        let mut rows = RingRows::founded(A, D, 13, 12).unwrap();
+        let mut z = 0x7269_6e67u64;
+        let mut draw = |span: i32| {
+            z = z.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            ((z.rotate_left(31) % (2 * span as u64 + 1)) as i64 - i64::from(span)) as i32
+        };
+        let mut m = rows.material();
+        for v in m.iter_mut() {
+            *v = draw(3 << FACE_BITS);
+        }
+        rows.set_material(&m).unwrap();
+        let classes = passage("12 * 7 = 84\n345 * 6 = 2070\n");
+        let (her, reads) = (her(classes.len(), 3), reads(classes.len(), 5));
+        let code = |rows: &RingRows| -> i128 {
+            let scan = rows.scan(&exp, &classes, &reads, &her).unwrap();
+            rows.codes(&classes, &scan).iter().map(|&(_, c)| i128::from(c)).sum()
+        };
+        let scan = rows.scan(&exp, &classes, &reads, &her).unwrap();
+        let mut g = vec![0i128; rows.len()];
+        rows.returned(&exp, &classes, &classes, &reads, &scan, &mut g).unwrap();
+        let off = rows.offsets();
+                let mut checked = 0;
+        let mut agreed = 0;
+        for i in (0..rows.len()).step_by(97) {
+            let slope = i >= off.slopes && i < off.biases;
+            // a table's entry moves its prediction a little at many places, each read through z's grain (2^(−16) bits, sixteen of the
+            // code's grains), so it is moved half a bit; a slope by 2^19 material grains; any other logit an eighth of a bit. The code's
+            // change is read both ways and halved (the central difference), so the exponential's curvature does not stand in it.
+            let table = i >= off.tables && i < off.slopes;
+            let step = if slope { 1i32 << (MATERIAL_BITS - 5) } else if table { 1i32 << (FACE_BITS - 1) } else { 1i32 << (FACE_BITS - 3) };
+            let moved = |by: i32| {
+                let mut moved = rows.clone();
+                let mut mm = moved.material();
+                mm[i] += by;
+                moved.set_material(&mm).unwrap();
+                code(&moved)
+            };
+            // the code on 2^(−20) bits; a logit's covector is a bit a bit on 2^(−24), a slope's that times the read on 2^(−40)
+            let seen = (moved(step) - moved(-step)) / 2;
+            let want = if slope { (g[i] * i128::from(step)) >> (MATERIAL_BITS + READ_BITS) } else { (g[i] * i128::from(step)) >> READ_BITS };
+            if want.abs() > 8 || seen.abs() > 8 {
+                checked += 1;
+                if (seen - want).abs() <= want.abs() / 8 + if table { 32 } else { 8 } {
+                    agreed += 1;
+                } else if std::env::var("RING_DEBUG").is_ok() {
+                    let block = if i < off.ops { "kernel" } else if i < off.tables { "ops" } else if i < off.slopes { "tables" } else if i < off.biases { "slopes" } else { "biases" };
+                    eprintln!("{block} {i}: seen {seen} want {want}");
+                }
+            }
+        }
+        assert!(checked >= 20 && agreed * 10 >= checked * 9, "{agreed} of {checked} entries agree");
+    }
+}

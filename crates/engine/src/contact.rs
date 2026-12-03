@@ -302,6 +302,16 @@ pub(crate) struct StrandForward {
     /// [definition; the formal thread, December 3] Where the walkers stand ([`Constitution::walkers`]) and the return is kept: the
     /// region's landmarks, each open place's operand `(r̂, q̄)`, her face before the reader's terms at each open place, and the scan.
     pub(crate) walk: Option<WalkForward>,
+    /// [definition; the Opus lead's order of December 3 (R1)] Where the ring stands ([`Constitution::ring`]): her read at each place and the
+    /// ring's scan, whose joined faces stand in `faces` at the compared places.
+    pub(crate) ring: Option<RingForward>,
+}
+
+/// [definition; the Opus lead's order of December 3 (R1)] What the ring's return reads of a strand's forward ([`crate::field::ring`]).
+#[derive(Clone, Debug)]
+pub(crate) struct RingForward {
+    pub(crate) reads: Vec<Vec<i32>>,
+    pub(crate) scan: crate::field::ring::RingScan,
 }
 
 /// [definition; the formal thread, December 3] What the walk's return reads of a strand's forward ([`crate::field::walkers`]).
@@ -2571,6 +2581,25 @@ impl Constitution {
                     .collect();
             }
             out.faces = x[n * dw..].chunks_exact(dw).enumerate().map(|(t, yt)| self.readout_face_heard(yt, &reaches, out.heard_at(t, dw), out.chart_at(t), out.fovea_at(t))).collect::<Result<_>>()?;
+        }
+        // [the Opus lead's order of December 3 (R1)] The ring over every place of the region ([`crate::field::ring`]): her face at each
+        // compared place (every place past the first), as the passes above leave it, joined by the ring's prediction.
+        if let Some(rg) = self.ring.as_ref() {
+            let reads: Vec<Vec<i32>> = (0..n)
+                .map(|t| -> Result<Vec<i32>> {
+                    let (mut r, mut sc) = (Vec::with_capacity(dw), Vec::new());
+                    lane_chart(&x[(n + t) * dw..(n + t + 1) * dw], d.lanes, &mut r, &mut sc)?;
+                    Ok(r)
+                })
+                .collect::<Result<_>>()?;
+            let her: Vec<Option<TowerFace>> = (0..n).map(|t| (t > 0).then(|| out.faces[t].clone())).collect();
+            let scan = rg.scan(&self.exponential, classes, &reads, &her)?;
+            for cp in &scan.compared {
+                out.faces[cp.t] = cp.joined.clone();
+            }
+            if keep {
+                out.ring = Some(RingForward { reads, scan });
+            }
         }
         if keep {
             out.last = x;

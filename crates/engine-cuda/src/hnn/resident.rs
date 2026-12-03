@@ -748,6 +748,9 @@ pub struct Resident<'c> {
     pub(crate) walk_kept: std::cell::RefCell<Option<WalkKept<'c>>>,
     /// [the lead, December 3] The walkers' rows' covector over a run's batches, in their material's order.
     pub(crate) walk_cov: std::cell::RefCell<Option<Vec<i128>>>,
+    /// [the Opus lead's order of December 3 (R1)] The ring's rows' covector over a run's batches, in their material's order (the host's
+    /// `RingRows::returned`, its scan beside the card).
+    pub(crate) ring_cov: std::cell::RefCell<Option<Vec<i128>>>,
     /// [measurement, §16.21] While the held rows' currents are read: the regions' answer starts, the rows read region by
     /// region, and the batch's current covectors a tick `[h][t][2n]` where read with a return.
     pub(crate) row_questions: std::cell::RefCell<Option<Vec<usize>>>,
@@ -841,7 +844,7 @@ impl<'c> Resident<'c> {
         // that remains, and every sum is schedule-free, so the bits are the same (a section's lines reproduce with and without it).
         let room = std::env::var("FIELD_ROOM_GIB").ok().and_then(|v| v.parse::<u64>().ok()).map_or(0, |g| g.saturating_mul(1024u64.pow(3)));
         let budget = free.min(BOARD_CEILING.saturating_sub(used)).saturating_sub(MARGIN).saturating_sub(room);
-        Ok(Self { card, module, budget, strand_heard: Default::default(), strand_run: Default::default(), strand_skip: Default::default(), strand_skip_run: Default::default(), strand_stretch: Default::default(), strand_stretch_run: Default::default(), strand_acts: Default::default(), strand_acts_run: Default::default(), prior_cov: Default::default(), weigh_cov: Default::default(), switch_cov: Default::default(), switch_layout: Default::default(), switch_rows_out: Default::default(), second_run: Default::default(), strand_cavity: Default::default(), second_fade: Default::default(), times: FieldTimes::default(), profile: None, head: Default::default(), tick: Default::default(), last_ns: Default::default(), outer_maxima: Default::default(), units: Default::default(), #[cfg(test)] unfilled: Default::default(), #[cfg(feature = "ruler-bits")] bits: Default::default(), pools: Default::default(), held_questions: Default::default(), covector_shares: Default::default(), heard_cov: Default::default(), chart_cov: Default::default(), facet: Default::default(), fovea_cov: Default::default(), fovea_run: Default::default(), fovea_key: Default::default(), fovea_slip: Default::default(), fovea_fig: Default::default(), walk_kept: Default::default(), walk_cov: Default::default(), row_questions: Default::default(), row_out: Default::default(), row_cov: Default::default(), held_cells: Default::default(), tick_reads: Default::default(), carry_gates: Default::default(), near_sites: Default::default(), near_out: Default::default(), clock_sites: Default::default(), clock_out: Default::default(), phases: None, phase_card: Default::default(), narrow: Default::default(), narrow_out: Default::default(), last_mark: std::cell::Cell::new("open"), tick_charts: Default::default(), tick_scales: Default::default(), opening_wanted: Default::default(), opening_out: Default::default() })
+        Ok(Self { card, module, budget, strand_heard: Default::default(), strand_run: Default::default(), strand_skip: Default::default(), strand_skip_run: Default::default(), strand_stretch: Default::default(), strand_stretch_run: Default::default(), strand_acts: Default::default(), strand_acts_run: Default::default(), prior_cov: Default::default(), weigh_cov: Default::default(), switch_cov: Default::default(), switch_layout: Default::default(), switch_rows_out: Default::default(), second_run: Default::default(), strand_cavity: Default::default(), second_fade: Default::default(), times: FieldTimes::default(), profile: None, head: Default::default(), tick: Default::default(), last_ns: Default::default(), outer_maxima: Default::default(), units: Default::default(), #[cfg(test)] unfilled: Default::default(), #[cfg(feature = "ruler-bits")] bits: Default::default(), pools: Default::default(), held_questions: Default::default(), covector_shares: Default::default(), heard_cov: Default::default(), chart_cov: Default::default(), facet: Default::default(), fovea_cov: Default::default(), fovea_run: Default::default(), fovea_key: Default::default(), fovea_slip: Default::default(), fovea_fig: Default::default(), walk_kept: Default::default(), walk_cov: Default::default(), ring_cov: Default::default(), row_questions: Default::default(), row_out: Default::default(), row_cov: Default::default(), held_cells: Default::default(), tick_reads: Default::default(), carry_gates: Default::default(), near_sites: Default::default(), near_out: Default::default(), clock_sites: Default::default(), clock_out: Default::default(), phases: None, phase_card: Default::default(), narrow: Default::default(), narrow_out: Default::default(), last_mark: std::cell::Cell::new("open"), tick_charts: Default::default(), tick_scales: Default::default(), opening_wanted: Default::default(), opening_out: Default::default() })
     }
 
     /// The octets a batch's weight and contact stores may take.
@@ -1792,6 +1795,14 @@ impl<'c> Resident<'c> {
         if let (Some(cov), Some(at), Some(f), true) = (switch_cov, field.fovea_at(), field.fovea.as_ref(), returning) {
             g.resize(field.material_len(), 0);
             for (slot, v) in g[at + f.k.len() + f.prior.len() + f.weigh.len()..].iter_mut().zip(cov) {
+                *slot += v;
+            }
+        }
+        // [the Opus lead's order of December 3 (R1)] and the ring's rows' covector, at their own material (the host's `RingRows::returned`)
+        let ring_cov = self.ring_cov.borrow_mut().take();
+        if let (Some(cov), Some(at), true) = (ring_cov, field.ring_at(), returning) {
+            g.resize(field.material_len(), 0);
+            for (slot, v) in g[at..].iter_mut().zip(cov) {
                 *slot += v;
             }
         }
@@ -3279,6 +3290,55 @@ impl<'c> Resident<'c> {
             _ => None,
         };
         self.mark("face_launch");
+        // [realization; the Opus lead's order of December 3 (R1)] **The ring** (the host's strand pass under `Constitution::ring`): her
+        // faces as they stand (the joins above included) and her read at each open site fetched, one scan of each strand region on the
+        // host, and each compared site's joined face written back over hers, so every reader after this point (the comparison's code, its
+        // covector, the switch's return, a writer's draw) reads the joined face, as the host's strand pass does. Where the batch returns,
+        // each region's return is taken here against the site's class (none where its weight is zero) and kept for the run's end.
+        if let Some(rg) = field.ring.as_ref() {
+            let dw = field.declaration.width;
+            let mut ms = self.timed(Kind::Copy, || card.fetch_range(&masses, 0, sites * a)).map_err(device)?;
+            let mut ts = self.timed(Kind::Copy, || card.fetch_range(&totals, 0, sites)).map_err(device)?;
+            let rs = self.timed(Kind::Copy, || card.fetch_range(&fread, 0, sites * dw)).map_err(device)?;
+            let heard_n: Vec<u32> = self.strand_heard.borrow().clone();
+            let mut cov = returning.then(|| vec![0i128; rg.len()]);
+            let mut first = 0usize;
+            for (r, region) in regions.iter().enumerate() {
+                let len = region.classes.len();
+                let n = heard_n.get(r).copied().unwrap_or(0) as usize;
+                if n == 0 || 2 * n != len {
+                    return Err(TowerError::Refused("the ring on the card reads strand regions alone"));
+                }
+                let open = |i: usize| first + n + i;
+                let compared = |i: usize| i > 0 && unresolved[open(i)] != 0;
+                let cls: Vec<usize> = region.classes[..n].to_vec();
+                let reads: Vec<Vec<i32>> = (0..n).map(|i| rs[open(i) * dw..(open(i) + 1) * dw].to_vec()).collect();
+                let her: Vec<Option<TowerFace>> = (0..n).map(|i| compared(i).then(|| TowerFace { masses: ms[open(i) * a..(open(i) + 1) * a].iter().map(|&m| u128::from(m)).collect(), total: ts[open(i)] as u128 })).collect();
+                let scan = rg.scan(field.exponential(), &cls, &reads, &her)?;
+                for cp in &scan.compared {
+                    let site = open(cp.t);
+                    for (x, &m) in cp.joined.masses.iter().enumerate() {
+                        ms[site * a + x] = u64::try_from(m).map_err(|_| TowerError::Refused("a joined mass past its carrier"))?;
+                    }
+                    ts[site] = cp.joined.total as i128;
+                }
+                if let Some(c) = cov.as_mut() {
+                    let targets: Vec<usize> = (0..n).map(|i| if compared(i) && site_weight[open(i)].0 != 0 { classes[open(i)] as usize } else { holonics_engine::field::UNCOMPARED }).collect();
+                    rg.returned(field.exponential(), &cls, &targets, &reads, &scan, c)?;
+                }
+                first += len;
+            }
+            self.timed(Kind::Copy, || card.write(&masses, 0, &ms)).map_err(device)?;
+            self.timed(Kind::Copy, || card.write(&totals, 0, &ts)).map_err(device)?;
+            if let Some(c) = cov {
+                let mut kept = self.ring_cov.borrow_mut();
+                match kept.as_mut() {
+                    Some(k) => k.iter_mut().zip(c).for_each(|(slot, v)| *slot += v),
+                    None => *kept = Some(c),
+                }
+            }
+            self.mark("ring_host");
+        }
         // [the review's step 3] The level's join (`Scale::join`), on the host once her faces stand: each joined place's covector row (set
         // over her own in the reverse, as a port's) and its share at its letter (the comparison's code).
         let mut join_rows: (Vec<u32>, Vec<i64>) = (Vec::new(), Vec::new());

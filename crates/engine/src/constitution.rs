@@ -51,6 +51,10 @@ pub struct Constitution {
     /// passage, its rates' rows laid last in the material after the fovea. Where they stand the walk hands the join its shares and its
     /// mass in place of the fovea's hypotheses and switch, and her face votes among the walkers ([`Constitution::voted_terms`]).
     pub walkers: Option<crate::field::walkers::WalkerRows>,
+    /// [definition; the Opus lead's order of December 3 (R1)] **The ring** ([`crate::field::ring`]): a closure on rings coprime to the
+    /// radix over every place of every region, its rows laid last in the material after the walkers. Where it stands her face at each
+    /// compared place is joined by its prediction of the open figure's closing residue.
+    pub ring: Option<crate::field::ring::RingRows>,
     /// [measurement; agent-inferred, November 6] Where set, every silent place runs its own per-blank rate past the last arrival
     /// too (the clock before §16.47's one-rate stretch), a declared comparison; not part of the state.
     pub per_blank_clock: bool,
@@ -426,6 +430,13 @@ impl Constitution {
         if let Some(w) = &self.walkers {
             out.push_str(&w.to_text());
         }
+        // [the Opus lead's order of December 3 (R1)] The ring after them ([`Constitution::ring`]).
+        if let Some(r) = &self.ring {
+            if !out.ends_with('\n') {
+                out.push('\n');
+            }
+            out.push_str(&r.to_text());
+        }
         out
     }
 
@@ -753,6 +764,15 @@ impl Constitution {
                 return refuse("walkers beside no fovea, or at another width or alphabet than the fovea's");
             }
             field.walkers = Some(walkers);
+        }
+        // [the Opus lead's order of December 3 (R1)] The ring last ([`Constitution::ring`]), over the field's alphabet.
+        if let Some(head) = lines.peek().copied().filter(|l| l.starts_with("ring ")) {
+            lines.next();
+            let ring = crate::field::ring::RingRows::from_text(head, lines)?;
+            if ring.alphabet != field.declaration.alphabet || ring.width != field.declaration.width {
+                return refuse("a ring at another alphabet or width than the field's");
+            }
+            field.ring = Some(ring);
         }
         Ok(field)
     }

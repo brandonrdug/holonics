@@ -296,6 +296,22 @@ writes it. A card kernel is named with the card module that launches it, as in t
   a scan), `field_vote_join`; `adjoint.rs`: `field_vote_back`, with `WalkerRows::returned` on the host (parity:
   [the receipt](../research/records/receipts/2026-12-03_walkers_card/README.md)). Lean: `HolonicsResearch.HNN.WalkerJoin`. Record:
   [a reader is one walk](../research/records/2026-12-03_A_READER_IS_ONE_WALK_OVER_THE_WRITTEN_PASSAGE_ITS_WALKERS_MOVE_ENTER_AND_DIE_BY_BAYES_HER_FACE_VOTES_AMONG_THEM_AND_THE_JOIN_AS_BUILT_IS_THAT_JOIN_AT_A_SWITCH_HER_OWN_FACE_MOVES.md).
+- **The ring** (`ring`; the Opus lead's order of December 3, R1): a closure on rings coprime to the radix over every place of
+  every region. A figure (a maximal run off the boundary chart's ground inside a unit: a numeral, a word) carries a density over
+  `ℤ/q` on each ring `q = 7, 9, 11, 13`, reset at a ground or a unit's mark and stepped at every other place by the swing
+  `x ↦ b·x + d`: a permutation by the stride's face `β` (over the units of `ℤ/q`, read from her read at the figure's first place
+  and held), then the written symbol's located kernel `K_c`. A unit keeps its last four closed figures' densities as stores; at
+  the figure's first place three addresses over them (`α`, `β′`, `γ`, Gibbs weights from her read) mix the two operands and the
+  operator, whose last class indexes a density over four slots, and `Q = Σ_o w_o T_o(Σα S, Σβ′ S)` predicts the closing residue.
+  At every compared place her face is joined, `p′(a) ∝ p(a) 2^(g L(a))`, `L(a) = Σ_q (log₂ q⟨P_a, Q⟩ − log₂ ΣP_a ΣQ)` in integers
+  and `g` a gate from her read, so founded at zero (`RingRows::founded`, the word `found-ring`) every face is hers, bit for bit.
+  Its return runs back through the gate, each figure's steps (the kernels, the stride), the tables, the operators and the
+  addresses, and the stores into the figures they are. Laid last in the material, after the walkers.
+
+  Host: [`field/ring.rs`](../crates/engine/src/field/ring.rs), joined in the strand's pass (`contact.rs`) and returned in
+  `adjoint.rs` (the ring's residual stands in the plain, switched and met branches; refused beside the vote, the heard second face,
+  a level's join or a unit bank). Card: `resident.rs`: her faces and reads fetched once the faces stand, the scan on the host
+  beside the card, the joined faces written back over hers, and the return kept for the run's end (`ring_cov`).
 
 The card's resident realization ([`resident.rs`](../crates/engine-cuda/src/hnn/resident.rs)) opens a region batch,
 uploads it, holds the pools and implements `Realization`; [`card.rs`](../crates/engine-cuda/src/hnn/card.rs)
@@ -546,6 +562,7 @@ no fade for the four days the line trained them).
 | `found-fovea` | `host` | the fovea ([§3](#3-the-pipeline)), a part a word. With no word, the state with a fovea, its map at zero (`Learner::with_fovea`); `preview`, the parafovea's map after it; `mirror`, the hypotheses that grow by two; `prior H`, the prior relative to her act, `H` centres at zero; `weighed`, the kinds weighed by her state, at zero; `asked`, the kinds read the question; `own` and `own-centres`, the fovea's own comparison, at every kind or at the centres alone; `kinds FILE` (with `head`, `own-centres`), the kinds' key set from a ruler's fit; `edged`, the acts' edges and the close; `headedge`, the run from the head edge; `units`, the units' edges; `key`, the key; `meet`, the two receivers met by their precisions in place of the budget's gate; `switched`, the switched series in place of the meet, its switch at zero or founded from a ruler's fit `FIT`; `placed`, the switch read at each place; `switchfit FILE`, the placed switch's line set from a fit; `split B`, the switch's bias split, the act's kept and the one outside every act founded at `B`; `gained FILE`, the key's own gain, its covariance from a ruler's fit. With `planted` a part's entries stand off zero: a parity's state, never the line's. Each word is refused where the state lacks the part it stands on or holds the word's own | `FOUND_FOVEA`, and `FOUND_FOVEA_MIRROR`, `_PRIOR`, `_WEIGHED`, `_ASKED`, `_OWN`, `_OWN_CENTRES`, `_KINDS`, `_EDGED`, `_HEAD_EDGE`, `_UNITS`, `_KEY`, `_MEET`, `_SWITCHED`, `_PLACED`, `_SWITCHFIT`, `_SPLIT`, `_GAINED` |
 | `found-opening` | `host` | the state whose fovea closes a question that opens its passage: the fovea's opening set to the boundary chart's opening unit (`Codec::opening`, for text its line end), so an act whose question is the passage's first place closes on that class where a later act closes on the place before its question (the formal thread's G61; `ruler/tension.rs`) | `FOUND_OPENING` |
 | `found-walkers` | `host` | on a state whose fovea's shares join her face under its own budget, the walkers founded from a ruler's fitted rates at a share (`WalkerRows::founded_from`), the boundary chart's opening unit as the unit's mark and its ground as the ground, laid last in the material (`Learner::with_walkers`); `own`, the walk's own code credits its reading moves; `own closes`, it also credits a reader's choice between the hold and the mark at their joint share; `potential`, the particles' chemical potential over an act (their gain a place over her face) joins their entering and leaving | `FOUND_WALKERS` |
+| `found-ring` | `host` | the ring ([§3](#3-the-pipeline)) laid last in the material (`Learner::with_ring`), the boundary chart's opening unit as the unit's mark and its ground as the ground: at zero (`RingRows::founded`, every face the state's, bit for bit), or with `ROWS` the rows a ruler fitted (the ring's text on the engine's grains, its head the state's and the chart's) | `FOUND_RING` |
 | `found-ground` | `host` | on a state whose fovea's units stand, the slip laid at zero (`FoveaRows::slipped`) with the boundary chart's ground declared (`Codec::ground`, for text its word break) | `FOUND_GROUND` |
 | `found-figures` | `host` | on a state whose fovea's units stand, the figures laid at zero (`FoveaRows::with_figured`, `Learner::with_fovea_figured`): the twelve grades' rows and biases and the run begun at a figure's edge, with the boundary chart's ground declared (`Codec::ground`), every other entry where it stood with its moments; refused on a slipped fovea | `FOUND_FIGURES` |
 | `found-closed` | `train`, `host` | the closed face founded from a ruler's words (`crates/engine/src/closed.rs`), an attempt the card refuses | `FOUND_CLOSED` |
@@ -813,6 +830,7 @@ their rise store.
 | [`field/unit_count.rs`](../crates/engine/src/field/unit_count.rs) | 303 | the face counts the units met in the passage |
 | [`field/unit_face.rs`](../crates/engine/src/field/unit_face.rs) | 609 | the level's face over the next unit |
 | [`field/walkers.rs`](../crates/engine/src/field/walkers.rs) | 1,593 | the walkers: the reader as one walk, its moves, entries, Bayes's rule at the written symbol, its founding and its return |
+| [`field/ring.rs`](../crates/engine/src/field/ring.rs) | 983 | the ring: a figure's density over each ring coprime to the radix, its located kernels, stride, addresses, operators and tables, the stores, the join at every compared place, its founding and its return |
 | [`field/unit_join.rs`](../crates/engine/src/field/unit_join.rs) | 357 | the level joins her face by its news, under a located exponent |
 | [`field/units.rs`](../crates/engine/src/field/units.rs) | 624 | the level's founded units and the rise store that cuts them. Consumed by `field/scale.rs`, the four `field/unit_*` modules, `constitution.rs` and `contact.rs`. It is not the codec's `units.rs`, above |
 
