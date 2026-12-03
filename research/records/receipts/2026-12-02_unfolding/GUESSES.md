@@ -836,3 +836,47 @@ What a miss would name. (a) with `κ` at zero: in the walk the carried posterior
 reader as built, and the walk stays the vote. (b) missed with (a) met: the lowercase moves wait on the entries' slopes over
 her read and no weight on agreement reaches them; the read is then of her read at a move's first place on trained and
 untrained symbols.
+
+**Scored 2026-12-03T03:34Z** (`n1k_ctl.out`, `n1k_agree.out`; 30 passes each from the joint fit's thirtieth).
+
+- (a) MISSED at the fixed count: `κ` 0.043, 0.077, 0.107, 0.138, 0.156 and 0.180 at passes 5 to 30, still rising and under
+  0.2.
+- (b) MISSED. A copy of lowercase letters 5.28 bits a row against the control's 5.97 (8 and 7 of 32 with the written symbol
+  on top throughout), a reversal 10.07 against 10.35 (2 of 32 each): 0.7 and 0.3 under, where the guess fixed 2.
+- (c) HIT: the held chains 0.51 nats a step, the control 0.52.
+
+Beside the guess. The agreement moves the panels a little and unevenly: on the lined panel the sums 48 of 64 on top against
+39 and the differences 50 against 33, a close of brackets 24 of 32 against 31; on the code panel `upper` 0.53 bits a row
+against 1.29 and `len` 0.18 against 0.65. The moves' held half reads alike in both (a copy 3.6 and 3.7 bits a row, a
+reversal 11.4 and 11.5, a close 57.0 and 57.6 where her face alone stands at 63.2).
+
+What the miss names. The agreement is not the term the lowercase moves wait on in the walk. Two things are on record and
+one is not. The reader as built, its weighing and its switch trained on the card on rows that hold no lowercase move,
+reads those rows at 0.4 bits a row. A host refit of that same switch on the worked rows alone moved them to 1.6 (J0): a
+host descent of 224 slopes a rate over a few hundred rows of one world does not keep another world's rows, in either
+reader. Not on record: whether the walk's rates, deposited at the line's own rate over the line's whole mix, hold symbols
+the moves' rows never showed. That read is the arm's, on its lined panel, and this ruler's reads of unmet symbols are read
+as the host fit's until then. The founding takes what the ruler can vouch for: the rates' values with her read at zero
+stand free of any symbol, and a share of the slopes is read on every panel before it is founded (`n1f_share_*.out`). `κ`
+is founded at zero in the walk and trained with the rest.
+
+### N1r: a walker rides the landmarks alone, and her read names only the entries (fixed 2026-12-03T03:36Z from `date -u`, the fit begun and no row of it read)
+
+N1k's miss leaves the lowercase moves where they were, and the founding's read at a share of the slopes (`n1f_share_*.out`:
+the chains 1.77 nats a step at half the slopes and 8.80 at none, a lined copy of lowercase 6.6 and 8.9 bits a row) says the
+slopes carry both what the chains need and what the unmet symbols lose. The walk as fitted reads her state at every place
+for every move. The reader as built reads it where an act begins (its kinds are keyed there) and once a place for one
+number (the switch), and its hypotheses then move by the passage's geometry alone. In the walk that is: a walker's moves
+take no slope over her read (their rates are the landmarks' own values: step inside a figure, pass the ground at a figure's
+end, hold or leave by the figure it stands in), and her read sets the entering mass and the address. The ruler's word
+`ride`: the moves' slopes at zero and not fitted, 30 passes from the control's fit (`n1k_ctl.out`).
+
+- (a) The held chains read 1.0 nats a step or under (the control 0.52): a run needs no read of her state once entered.
+- (b) On the lined panel a copy of lowercase letters reads 3 bits a row or under and a reversal 6 or under (the control
+  5.97 and 10.35).
+- (c) The moves' held half stays within 2 bits a row of the control's on a copy and a reversal (3.7 and 11.5).
+
+What a miss would name. (a): a move whose worth her place decides (where a strand's run ends, which ground a figure's end
+passes to), and the read of it is by field. (b) with (a) met: the unmet symbols enter through the entries' slopes, and the
+entry is then read at the act's first place alone. (b) and (a) both met: the walk is founded with the moves on the
+landmarks.

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The reader as one walk over the written passage with a carried posterior, fitted and read on her saved rows (guess N1).
 
-usage: n1_walk.py HERE fit=ROWS:PARTS[,ROWS:PARTS ...] [NAME=ROWS:PARTS ...] [panel=NAME] [cache=DIR] [steps=N] [l2=X]
-                  [lr=X] [lrs=X] [zero] [mixture] [local] [agree] [seed=N] [out=FILE] [in=FILE]
+usage: n1_walk.py HERE fit=ROWS:PARTS[,ROWS:PARTS ...] [NAME=ROWS:PARTS ...] [panel=NAME] [cache=DIR] [steps=N] [l2=X] [slopes=X]
+                  [lr=X] [lrs=X] [zero] [mixture] [local] [agree] [ride] [seed=N] [out=FILE] [in=FILE]
 
 `out=FILE` keeps the fitted rates (written at each printed step) and `in=FILE` starts from kept ones (`steps=0` then reads
 without fitting). `lr` is the descent's step for the rates and `lrs` the step for their slopes over her read (both 0.05
@@ -401,6 +401,7 @@ def main():
     out, inp = opts.pop("out", None), opts.pop("in", None)
     lr = float(opts.pop("lr", "0.05"))
     lrs = float(opts.pop("lrs", str(lr)))
+    share = opts.pop("slopes", None)
     zero = "zero" in flags
     torch.manual_seed(seed)
     charmap, sets = {}, {}
@@ -421,10 +422,20 @@ def main():
     model = Walk(fit[0].reads.shape[1], zero, "mixture" not in flags, "local" in flags, "agree" in flags, A)
     if inp:
         model.load_state_dict(torch.load(inp), strict=False)  # rates kept before `agree` existed hold no kappa: it starts at zero
+    if share is not None:  # a founding at a share of the fit: every slope over her read times this number, the rates' own biases as they stand
+        with torch.no_grad():
+            for w in model.slopes():
+                w.mul_(float(share))
+    ride = "ride" in flags
+    if ride:  # a walker rides the landmarks alone: its moves' slopes over her read stand at zero and are not fitted, and her read names the entries
+        with torch.no_grad():
+            model.WA.zero_()
+            model.WS.zero_()
     if steps:
         slope_ids = set(id(w) for w in model.slopes())
+        held_ids = {id(model.WA), id(model.WS)} if ride else set()
         opt = torch.optim.Adam([{"params": [w for w in model.parameters() if id(w) not in slope_ids], "lr": lr},
-                                {"params": model.slopes(), "lr": lrs}])
+                                {"params": [w for w in model.slopes() if id(w) not in held_ids], "lr": lrs}])
         groups = [Batch(g, scale) for g in buckets(fit, 40)]
         places = sum(r.n for r in fit)
         for step in range(1, steps + 1):
