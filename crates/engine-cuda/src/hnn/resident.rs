@@ -1094,6 +1094,11 @@ impl<'c> Resident<'c> {
         if d.closed > 0 {
             return Err(TowerError::Refused("a field with closed characters has no card realization yet (hnn-field-v14c is the host forward's)"));
         }
+        // [the formal thread, December 3] The walkers ([`holonics_engine::field::walkers`]) are built on the host, their card realization
+        // owed (the walk's record §12): a field with them is refused here, so no card pass reads the fovea's switch in their place.
+        if field.walkers.is_some() {
+            return Err(TowerError::Refused("walkers: the card realization is not built"));
+        }
         let l = field.layout();
         let mut ring_off = Vec::new();
         let mut ring_n = Vec::new();

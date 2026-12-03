@@ -547,3 +547,63 @@ credited at its own place with the incoming masses held (§6). The vote is the j
 behind a switch her own face moves (§3). A host-fitted row over her read is founded through rows the card trained
 (§11.8). The scan runs on the host inside a card run until its count of co-present terms against the launch latency
 says otherwise (the lead's read: one to two milliseconds a section).
+
+## 13. The walkers in the engine's host path (December 3, 05:10Z to 05:40Z)
+
+The thread that took the lead at 05:00Z wired §12.2's module into the engine's host realization. What follows is where each
+decision lives and what it reads.
+
+**13.1 The state and its material.** `Constitution::walkers` holds the rows; the state's text writes them after the fovea's
+(`walkers A D mark M ground G[ agree][ own]`, a line of slopes, a line of biases, a line of `κ`) and a state with walkers
+beside no fovea, or at another width or alphabet than the fovea's, is refused. They are laid last in the material, after the
+fovea (`walkers_at`), as two families: the slopes at the material's grain and the biases with `κ` at the face's, each slope's
+fan-in `2·dw`. A growth of a field whose walkers stand is refused: the walkers are founded last. Why last: every owner before
+them keeps its place, so a state founded with walkers reads every earlier part at its own entries.
+
+**13.2 The pass.** Where the walkers stand, the strand's pass scans the region once over her face before the reader's terms
+(the bare face), with each open place's operand `(r̂, q̄)`: her read at the place through the lane chart, and the question's
+mean read as the fovea's kinds' key takes it (zeros outside every act). The scan's offers are the heard shares and their
+mass `ρ`; the fovea's map reads the same shares, and each face is formed again with both. The fovea's kinds' and switch's
+rows stay in the material, unread. The vote stands where the walkers stand beside the fovea's own budget
+(`Constitution::votes`), and the switch and the meet stand aside there (`switches`, `meets`).
+
+**13.3 The return.** At each compared open place the vote's covector (`Vote::returned`) takes her logits, the fovea's map
+returns through the same `dz` as before, and the walkers' rows take the switch's and the shares' covectors at their own place
+(`WalkerRows::returned`, into the material's walkers block); the second face's budget is not read. Test: the walkers vote in
+the strand's pass, and a step against their return lowers the passage's code (34.36 bits over 15 places; down 2,563 and up
+2,458 on `2^(−20)` bits, `the_walkers_vote_in_the_strands_pass_and_their_return_descends_the_code`). The founding through the
+kinds' rows (§11.5) now has its test: an entry's logit at any read is the ruler's over the kinds' log-weights within the grains
+of its two roundings (`an_entry_founded_through_the_kinds_reads_their_log_weights`). N1s's rates, exported, found 15,845
+entries on a fovea of 19 kinds at width 224 and round-trip through the rows' text (a scratch read; the rates stay out of git).
+
+**13.4 From the ruler to the engine.** `n1_export.py` (beside the ruler) writes a fitted state as the text `founded_from`
+reads; `athena host found-walkers` founds the rows on a state from that text at a share, with the boundary chart's opening
+unit as the unit's mark and its word break as the ground. The card refuses a field with walkers
+(`walkers: the card realization is not built`).
+
+**13.5 N1s scored** (`GUESSES.md`): the reversals' clauses and the chains hold (a lowercase reversal, never trained, 1.34 bits a
+row against N1t's 6.04, 15.2 of 32 expected whole; the chains 1.68 nats a step), the copy's miss (4.14 bits a row, 2.4 of 32
+expected whole). The mark's move is taken by the backward walker (mass 0.99 at a reversal's last place) and not by the
+forward one (0.04 at a copy's last place, where a holding walker leaves at 0.97): the walker's leaving takes the mass before
+the own comparison's credit reaches the mark. The capitals', digits' and brackets' moves stand where N1t left them or under,
+so N1s's rates are the founding (§12.4).
+
+**13.6 The ruler's choices the engine keeps** (from the host realization's handoff note, retired with this wiring). The
+landmarks are laid from the written places only; the walk starts at the region's first place with no reset at an act; where
+no reader holds the written symbol the readers' mass is gone and the holders keep their share of the rest (the ruler adds
+`1e-9`); the own code under the agreement is read on the masses after it; the pool's gain is `E_enter/pool`; the vote is the
+mixture of her face with the meet, so a silent reader leaves her face within a grain; and the paths from the map's shares
+back into the walk and into her read are held. With `agree` and the mark together the ruler's agreement leaves the mark's
+mass out of its normalization; the engine weighs the mark's walkers with the other readers, and the ruler takes that form
+before `agree` is fitted beside `mark`.
+
+**13.7 What the card's realization carries** (decision 12.6: the scan on the host inside a card run). A place's forward takes
+the classes and their landmarks, the acts, the operand (`2·dw` words), her bare face on `2^(−62)`, the rows and the carried
+walk (two hands of readers and holders by place, the mark's mass), and gives the shares on `2^(−16)`, `ρ`, the own code and,
+where the return is kept, the incoming masses, the menus' rates, the pool and the entering mass. The return takes the vote's
+switch and shares covectors at each place and the kept forward, and gives the rows' covector in material order (slopes
+unreleased on `2^(−40)`, biases and `κ` on `2^(−24)`). On the card: her bare faces down, the offers up, the vote's join and
+its return (`voted_terms`, `Vote::returned`), the switch's and shares' covectors down.
+
+**13.8 The line.** W0 reads the founding on the host before a section trains, and W1 trains it beside its control once the
+card realizes the walkers with their parity; both guesses are fixed in `GUESSES.md`.
