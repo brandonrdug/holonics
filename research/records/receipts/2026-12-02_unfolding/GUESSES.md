@@ -1102,7 +1102,7 @@ worlds with nothing to read. It is the walk's own comparison from here.
 - (d) MISSED: the held chains 1.74 nats a step (fixed 1.5 or under; 0.95 with the entries over her read).
 
 What the read names. Read through the rows the line already trained, an entry's address carries whole to letters no
-move's row ever showed: every letter of a lowercase reversal reads 0.006 to 0.06 bits where her face alone reads 5.2 to
+move's row ever showed: every letter of a lowercase reversal reads 0.006 to 0.06 bits where her face alone reads 4.9 to
 5.9. The code panel reads as her face alone on every kind (`count` 0.726 and 0.726, `upper` 0.063 and 0.063): through
 the kinds' rows the walk stays out of a world where it has nothing to read. What is left of the unmet letters is one
 term, the unit's close. A lowercase copy's last place reads 3.29 bits with the walkers' mass at 0.03: the walker has
