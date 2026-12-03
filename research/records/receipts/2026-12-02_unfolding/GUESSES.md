@@ -1485,6 +1485,29 @@ What a miss would name. (a) with (b) holding: the deposit credits the walk where
 leaves at the answer's leading digits (N1s: 1.71 bits a place there against 0.39 at a state's newest digit). (c): an
 entering rate astray on a world the founding did not read costs its mass there, and the rows of that world enter the fit.
 
+**W1 scored (2026-12-03T12:03Z from `date -u`)** from the lead's read at the step-6 means: the walkers founded with N1za's rates
+(`own potential`) on G1's arm's start and trained 600 sections (W1A), beside G1's arm itself as the control (G1A: the same
+state, terrain, store, build and sections, no walkers), with G1's rules-alone arm (G1C) beside. Every clause misses.
+
+- (a) Missed. Free worked chains whole: W1A 4 of 56, G1A 6, G1C 2.
+- (b) Missed by its count: the shown chains' code 1.135 nats a step against G1A's 2.020 (G1C 3.811), 0.89 under where 1.5 was
+  asked (a step is a chain's line, 696 over the 56 references; 20.3, 36.2 and 68.3 bits a row).
+- (c) Missed widely: 30 kinds stand 4 or more under the control. Lowercase copies lined 28 to 1 and plain 26 to 1, lowercase
+  reversals 22 to 0 and 23 to 1, differences 58 to 47 and 56 to 42, the plain closes of digits 31 to 13, every kind of table
+  ask by 5 to 10 (145 to 31 in all), the rules chains 18 to 5 (their reference code 40.7 bits a row against 14.1), the code
+  panel's sums 30 to 24. Totals G1C, G1A, W1A: lined 432, 428, 361 of 672; plain 426, 446, 336; code 226, 227, 220 of 256.
+
+What the miss names, by the guess's own reading of (c): an entering rate astray on a world the founding did not read costs its
+mass there, and 600 sections of the line's mix did not bring it back. The worlds and symbols no fit row held lose most (the
+table asks, the rules chains, the lowercase moves no section shows), and where the walkers were fitted and trained they read a
+shown chain at little more than half the control's code while her free chains do not follow. The walk's entries are faces over
+her read at the place, and the walk's record §3 read the same thing on the host (N1k): slopes over her read fitted on one world
+do not carry to another, while a switch opened by her face's agreement opens on a symbol no section trained. Her face alone
+writes the lowercase copies whole in 28 of 32 here; the reader as built read them at 0.41 bits a row on F1's state.
+
+The walkers do not enter the line. The line continues on G1A's terrain, and the engine keeps `found-walkers` as a word with
+its card realization and parity (#1411) for a later founding read against these rows.
+
 ### N1x: the close is the walk's own question (fixed 2026-12-03T05:20Z from `date -u`, before the ruler's word `closes` has read a row)
 
 N1s's miss, read at its menus: a forward reading walker at its operand's end holds (0.46 where its next place is a figure's
