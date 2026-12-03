@@ -16,20 +16,25 @@ then its image, the order drawn by the document's id and its pass (`key(ID:r)`, 
 
   document   image first:  the 784 samples' octets in raster order, a line's end, the digit, a line's end
              name first:   the digit, a line's end, the 784 samples' octets, a line's end
+             marked (`--marked`, December 3): each of the image's 28 rows followed by a line's end, the row's own boundary as a
+             space is a word's and as a television's line sync is its scan's, so the image's last row's end is the line's end
+             before the name: image first, the 28 marked rows, the digit, a line's end; name first, the digit, a line's end, the 28
+             marked rows (814 octets either way, against 787 unmarked)
   chart      `wave_passage.cuts_of` on the training images' samples (values 0 to 255), level r written as octet o_r, ascending
   held       MNIST's test images (its own writers, none of whom wrote a training image): the first HELD in the order of their id's SHA-256
   passes     the training images written R times, each pass in the order of SHA-256 of `ID:r`, so the slice stands at R times its share
              of a pass (the cut's quota is a slice's octets); the held documents once
 
 Usage:
-  raster_panel.py write OUT TRAIN_IMAGES TRAIN_LABELS HELD_IMAGES HELD_LABELS NAME HELD [--passes R]
+  raster_panel.py write OUT TRAIN_IMAGES TRAIN_LABELS HELD_IMAGES HELD_LABELS NAME HELD [--passes R] [--marked]
   raster_panel.py panel SLICE NAME OUT_DIR [SHOWN]
   raster_panel.py read CHART FORMS_WRITTEN [FORMS_WRITTEN ...] [--png OUT.png] [--means MEANS_NAME.tsv]
   raster_panel.py plant SLICE NAME
 
 `write` reads `idx` files as MNIST publishes them and writes the slice NAME under OUT in `corpus_passage.py`'s form (`DOCS_NAME.bin`,
 `DOCS_NAME.tsv`, `IDS_NAME.txt` and the `HELD_` three), `CHART_NAME.tsv` and `BOUNDARY_NAME.tsv`, and prints the slice's `STORE.tsv`
-rows; `wave_passage.py join` joins it to a store. Outside the machine: a boundary codec, and no sample is changed.
+rows; `wave_passage.py join` joins it to a store. A marked slice states `row_mark 0A` in its boundary; its chart is the unmarked
+slice's (the marks are no samples). Outside the machine: a boundary codec, and no sample is changed.
 
 `panel` writes three forms tables for `athena ... write-next` from the slice's held documents, every field `hex:`
 (`label<TAB>prompt<TAB>reference`): `panel_NAME_finish.tsv`, an image's first SHOWN samples (392 where not given: its top fourteen
@@ -37,7 +42,8 @@ lines; 32 rows, three of each digit first) and the rest of the image-first docum
 end, its name, its line's end: write 395); `panel_NAME_name.tsv`, every held image whole and its line's end, the reference its name
 and its line's end (write 2); `panel_NAME_draw.tsv`, a digit and its line's end, the reference a held image of that digit and its line's
 end (two rows a digit; write 785); and `MEANS_NAME.tsv`, each digit's mean image over the training documents' first pass, a ruler's
-table that says which digit a write looks like.
+table that says which digit a write looks like. On a marked slice the prompts and references carry their rows' ends (write 408, 2 and
+812), and the held images and the means are the unmarked slice's.
 
 `read` reads `write-next`'s `forms.written` (`label<TAB>prompt<TAB>written<TAB>reference`). Of a written image, beside the reference's:
 how many samples she wrote before an octet the chart does not hold, `ink` (the share of samples whose level's middle stands at half the
@@ -45,7 +51,9 @@ range or more), `under` (the share of her ink standing under ink in the line abo
 moved by at most one), `same` (the share of samples at the level one line back), `grey` (the share at the levels between the
 background's and the three heaviest: a stroke smeared over its neighbours, the centroid) and `born` (ink with no ink in the line above
 within two places and none just before it: a stroke begun from nothing, the alias), and the name she wrote after it. Of a name row, the
-digit she wrote against the image's. With `--means`, the digit whose mean image a written image correlates with most, beside the
+digit she wrote against the image's. A marked write is read row by row as she marked it: a row she ends early is filled with the
+background to 28 samples and a longer one cut at 28, so the measures stand on the same raster as an unmarked write's, and `ROWS`
+counts her rows and those exactly 28 samples long. With `--means`, the digit whose mean image a written image correlates with most, beside the
 reference's (the ruler's own reading). With `--png`, the images as pictures: the reference, then her write, a red line under the prompt.
 
 `plant` holds the ruler to planted writes on the held images: the reference itself, each line copied from the line above moved by one
@@ -89,13 +97,16 @@ def image_first(ident, r):
     return int(wave_passage.key(f"{ident}:{r}")[8:16], 16) % 2 == 0
 
 
-def document(samples, digit, cuts, octets, first):
+def document(samples, digit, cuts, octets, first, marked=False):
     body = np.asarray(octets, dtype=np.uint8)[np.searchsorted(np.asarray(cuts, dtype=np.int64), samples, side="right")].tobytes()
     name = str(digit).encode()
+    if marked:
+        rows = b"".join(body[k:k + LINE] + NL for k in range(0, len(body), LINE))
+        return rows + name + NL if first else name + NL + rows
     return body + b"\n" + name + b"\n" if first else name + b"\n" + body + b"\n"
 
 
-def write(out, train_images, train_labels, held_images, held_labels, name, held, passes=1):
+def write(out, train_images, train_labels, held_images, held_labels, name, held, passes=1, marked=False):
     octets = wave_passage.FREE_OCTETS
     train = images_of(train_images, train_labels, "train")
     kept = images_of(held_images, held_labels, "t10k")[:held]
@@ -121,7 +132,7 @@ def write(out, train_images, train_labels, held_images, held_labels, name, held,
             t.write(wave_passage.INDEX_HEAD)
             for k, (ident, x, d, r) in enumerate(docs):
                 first = image_first(ident, r)
-                body = document(x, d, cuts, octets, first)
+                body = document(x, d, cuts, octets, first, marked)
                 b.write(body)
                 sha.update(body)
                 t.write(f"{k}\t0\t{len(body)}\t1\t1\n")
@@ -133,6 +144,8 @@ def write(out, train_images, train_labels, held_images, held_labels, name, held,
     with open(os.path.join(out, f"BOUNDARY_{name}.tsv"), "x") as f:
         f.write(f"line_samples\t{LINE}\nframe_samples\t{FRAME}\nsample_bits\t8\nlevels\t{len(octets)}\n")
         f.write(f"octets\t{','.join(format(o, '02X') for o in octets)}\npasses\t{passes}\n")
+        if marked:
+            f.write("row_mark\t0A\n")
         f.write(f"level_entropy_micronats\t{int(round(float(-(mass * np.log(mass)).sum()) * 1e6))}\n")
         for stem, label in (("DOCS", "train"), ("HELD", "held")):
             n, count, sha, firsts = roles[stem]
@@ -161,8 +174,20 @@ def chart_at(path):
     return level, middle
 
 
+def framed(doc, level):
+    """A document's image with its line's end: the image's octets and a line's end, or on a marked document its 28 marked rows (the
+    last row's mark its end)."""
+    span = FRAME + (LINE if len(doc) == FRAME + LINE + 2 else 1)
+    return doc[:span] if doc[0] in level else doc[2:2 + span]
+
+
+def samples_of(image, level):
+    """An image's levels in raster order, its rows' marks and its end left out."""
+    return np.asarray([level[o] for o in image if o in level], dtype=np.int64)
+
+
 def held_of(slice_dir, name):
-    """The held documents as (id, digit, the image's octets), whichever their order."""
+    """The held documents as (id, digit, the image's octets with its line's end), whichever their order."""
     level, _ = chart_of(slice_dir, name)
     body = open(os.path.join(slice_dir, f"HELD_{name}.bin"), "rb").read()
     ids = open(os.path.join(slice_dir, f"HELD_IDS_{name}.txt")).read().split()
@@ -171,8 +196,7 @@ def held_of(slice_dir, name):
     for ident, row in zip(ids, index):
         doc = body[at:at + int(row[2])]
         at += int(row[2])
-        image = doc[:FRAME] if doc[0] in level else doc[2:2 + FRAME]
-        out.append((ident, int(ident.rsplit("digit", 1)[1]), image))
+        out.append((ident, int(ident.rsplit("digit", 1)[1]), framed(doc, level)))
     return out
 
 
@@ -190,14 +214,16 @@ def panel(slice_dir, name, out, shown=SHOWN):
     chosen += [h for h in held if h not in chosen][:max(0, FINISH_ROWS - len(chosen))]
     chosen = sorted(chosen[:FINISH_ROWS], key=lambda h: h[1])
     os.makedirs(out, exist_ok=True)
+    marked = len(held[0][2]) == FRAME + LINE
+    cut = shown + (shown // LINE if marked else 0)
     count = {}
     with open(os.path.join(out, f"panel_{name}_finish.tsv"), "x") as f:
         for ident, d, image in chosen:
             count[d] = count.get(d, 0) + 1
-            f.write(f"{name}-finish:{d}:h{count[d] - 1}\t{hexed(image[:shown])}\t{hexed(image[shown:] + NL + str(d).encode() + NL)}\n")
+            f.write(f"{name}-finish:{d}:h{count[d] - 1}\t{hexed(image[:cut])}\t{hexed(image[cut:] + str(d).encode() + NL)}\n")
     with open(os.path.join(out, f"panel_{name}_name.tsv"), "x") as f:
         for k, (ident, d, image) in enumerate(held):
-            f.write(f"{name}-name:{d}:h{k}\t{hexed(image + NL)}\t{hexed(str(d).encode() + NL)}\n")
+            f.write(f"{name}-name:{d}:h{k}\t{hexed(image)}\t{hexed(str(d).encode() + NL)}\n")
     drawn = {}
     with open(os.path.join(out, f"panel_{name}_draw.tsv"), "x") as f:
         for ident, d, image in held:
@@ -208,12 +234,13 @@ def panel(slice_dir, name, out, shown=SHOWN):
         for ident, d, image in held:
             refs.setdefault(d, []).append(image)
         for d, k in rows:
-            f.write(f"{name}-draw:{d}:h{k}\t{hexed(str(d).encode() + NL)}\t{hexed(refs[d][k] + NL)}\n")
+            f.write(f"{name}-draw:{d}:h{k}\t{hexed(str(d).encode() + NL)}\t{hexed(refs[d][k])}\n")
     means = class_means(slice_dir, name)
     with open(os.path.join(out, f"MEANS_{name}.tsv"), "x") as f:
         for d in range(10):
             f.write(f"{d}\t{' '.join(str(int(round(v))) for v in means[d])}\n")
-    print(f"RASTER_PANEL finish={len(chosen)} (shown {shown}, write {FRAME - shown + 3}) name={len(held)} (write 2) draw={len(rows)} (write {FRAME + 1})")
+    span = len(held[0][2])
+    print(f"RASTER_PANEL finish={len(chosen)} (shown {shown}, write {span - cut + 2}) name={len(held)} (write 2) draw={len(rows)} (write {span})")
 
 
 def class_means(slice_dir, name):
@@ -234,7 +261,7 @@ def class_means(slice_dir, name):
         if ident in seen:
             break
         seen.add(ident)
-        image = np.frombuffer(doc[:FRAME] if doc[0] in level else doc[2:2 + FRAME], dtype=np.uint8)
+        image = np.frombuffer(bytes(o for o in framed(doc, level) if o in level), dtype=np.uint8)
         d = int(ident.rsplit("digit", 1)[1])
         sums[d] += mid[image]
         counts[d] += 1
@@ -264,6 +291,31 @@ def split_image(octets, level):
     while k < len(octets) and octets[k] in level:
         k += 1
     return np.asarray([level[o] for o in octets[:k]], dtype=np.int64), octets[k:]
+
+
+def split_marked(octets, level):
+    """The marked rows at the start, each filled with the background (level 0) to 28 samples or cut at 28 (a last row she left
+    unmarked kept as written), what follows them, and the lengths of the rows as she wrote them."""
+    rows, lengths, k = [], [], 0
+    while k < len(octets) and octets[k] in level:
+        j = k
+        while j < len(octets) and octets[j] in level:
+            j += 1
+        row = [level[o] for o in octets[k:j]]
+        lengths.append(len(row))
+        if j < len(octets) and octets[j:j + 1] == NL:
+            rows.append((row + [0] * LINE)[:LINE])
+            k = j + 1
+        else:
+            rows.append(row[:LINE])
+            k = j
+            break
+    return np.asarray([v for r in rows for v in r], dtype=np.int64), octets[k:], lengths
+
+
+def is_marked(prompt, reference, level):
+    """A row of a marked panel: a line's end after the first 28 image octets of its prompt or its reference."""
+    return any(x[LINE:LINE + 1] == NL and all(o in level for o in x[:LINE]) for x in (prompt, reference))
 
 
 def measures(whole, start, level_count, middle):
@@ -341,6 +393,7 @@ def read(chart, paths, png, means_path=None):
         totals = {"her write": [], "reference": []}
         names = [0, 0, 0]  # rows, her digit the image's, her write a digit
         looks = [0, 0, 0]  # rows, her image looks like its digit, the reference does (the ruler's own reading)
+        marks = [0, 0]  # her marked rows, those 28 samples long
         for line in open(path).read().rstrip("\n").split("\n"):
             label, prompt, written, reference = line.split("\t")[:4]
             kind, digit = label.split(":")[0].rsplit("-", 1)[1], label.split(":")[1]
@@ -352,9 +405,16 @@ def read(chart, paths, png, means_path=None):
                 names[2] += said.isdigit()
                 print(f"{label}  wrote {said!r}")
                 continue
-            pl, _ = split_image(p, level) if kind == "finish" else (np.zeros(0, dtype=np.int64), b"")
-            wl, w_rest = split_image(w, level)
-            rl, _ = split_image(r, level)
+            if is_marked(p, r, level):
+                pl = split_marked(p, level)[0] if kind == "finish" else np.zeros(0, dtype=np.int64)
+                wl, w_rest, lengths = split_marked(w, level)
+                rl = split_marked(r, level)[0]
+                marks[0] += len(lengths)
+                marks[1] += sum(n == LINE for n in lengths)
+            else:
+                pl, _ = split_image(p, level) if kind == "finish" else (np.zeros(0, dtype=np.int64), b"")
+                wl, w_rest = split_image(w, level)
+                rl, _ = split_image(r, level)
             mine, real = np.concatenate([pl, wl]), np.concatenate([pl, rl])
             said = f" then {named(w_rest)!r}" if w_rest else ""
             if means is not None:
@@ -372,6 +432,8 @@ def read(chart, paths, png, means_path=None):
                              f" {named(w_rest)!r}" if w_rest else ""))
         if names[0]:
             print(f"NAMES rows {names[0]}  her digit the image's {names[1]}  wrote a digit {names[2]}")
+        if marks[0]:
+            print(f"ROWS her rows {marks[0]}  28 samples long {marks[1]}")
         if looks[0]:
             print(f"LOOKS rows {looks[0]}  her image looks like its digit {looks[1]}  the reference does {looks[2]} (the ruler's nearest mean)")
         for name, ms in totals.items():
@@ -389,7 +451,7 @@ def plant(slice_dir, name):
     level, middle = chart_of(slice_dir, name)
     count = len(middle)
     rng = np.random.default_rng(20261202)
-    held = [np.asarray([level[o] for o in image], dtype=np.int64) for _, _, image in held_of(slice_dir, name)]
+    held = [samples_of(image, level) for _, _, image in held_of(slice_dir, name)]
     got = {"reference": [], "line above moved by one": [], "its own levels unordered": []}
     for v in held:
         got["reference"].append(measures(v, SHOWN, count, middle))
@@ -413,12 +475,14 @@ def plant(slice_dir, name):
 
 def main(argv):
     if len(argv) >= 8 and argv[0] == "write":
-        rest, passes = argv[8:], 1
+        rest, passes, marked = argv[8:], 1, False
+        if "--marked" in rest:
+            marked, rest = True, [a for a in rest if a != "--marked"]
         if rest[:1] == ["--passes"] and len(rest) == 2:
             passes = int(rest[1])
         elif rest:
             sys.exit(__doc__)
-        write(argv[1], argv[2], argv[3], argv[4], argv[5], argv[6], int(argv[7]), passes)
+        write(argv[1], argv[2], argv[3], argv[4], argv[5], argv[6], int(argv[7]), passes, marked)
     elif len(argv) in (4, 5) and argv[0] == "panel":
         panel(argv[1], argv[2], argv[3], *(int(v) for v in argv[4:]))
     elif len(argv) >= 3 and argv[0] == "read":

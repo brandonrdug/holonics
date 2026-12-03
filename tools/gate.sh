@@ -60,6 +60,9 @@ run wave-passage-controls python3 tools/test_wave_passage.py
 # stays outside: it writes parquet shards with `pyarrow`, which the PC's Python lacks (THE_CONSOLIDATION, C8d), so it would stop here
 # at its import and read nothing. It runs under a python that holds pyarrow (its own first lines name one).
 run gsm8k-tools-controls python3 tools/gsm8k/test_tools.py
+# The image panels (tools/raster_panel.py): a marked slice is the unmarked one with a line end after every row, under one chart, and
+# the ruler reads both forms alike, on synthetic images (no download runs). December 3.
+run raster-panel-controls python3 tools/test_raster_panel.py
 # The text against the tree (C9 of #603): every relative link of the root guides, docs/ and the records' README resolves, and
 # every atlas owner that names the tree stands in it. A link test that nothing runs does not hold.
 run guide-links python3 tools/link_check.py links
