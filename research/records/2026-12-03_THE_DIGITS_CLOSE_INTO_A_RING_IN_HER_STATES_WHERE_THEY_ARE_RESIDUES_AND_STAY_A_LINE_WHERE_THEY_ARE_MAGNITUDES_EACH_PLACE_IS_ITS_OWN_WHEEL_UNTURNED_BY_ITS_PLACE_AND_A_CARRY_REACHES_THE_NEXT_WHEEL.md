@@ -354,7 +354,72 @@ What does not transfer: no table of residues is authored. A ring's step `x ↦ b
 and its product `T_q` is located by the pair contact from the passage, as the rotor record's §11 has it. A ring computed by
 an authored routine would be a calculator (`agent-inferred`).
 
-## 10. What this could repeat
+## 10. Her prose read holds letters about three places deep and no word whole
+
+December 3, 19:20 UTC (from `date -u`). Brandon asked at 18:48 UTC for prose to be read again. The lead read F2's step-6 mean
+(`MEAN.100`) with `read-kind-parts` at every place of 200 held prose lines: 100 from books and 100 from the web, at most two a
+document, 80 to 200 characters each, with the first four words as the prompt. That is 20,598 places in all. The premise was
+stated to the lead at 19:14 UTC, before the read: her word salad is a read that holds letters as wheels and no closed word. The
+ruler is `prose_read.py`.
+
+**Her code by a letter's place in a word.** These are words of four letters or more followed by a space, in bits a place, with
+the count of places:
+
+| slice | first letter | second | third | fourth and later | the closing space |
+|---|---|---|---|---|---|
+| books | 4.72 (837) | 2.56 (837) | 2.59 (837) | 1.37 (2,538) | 0.71 (837) |
+| web | 4.83 (740) | 2.47 (740) | 2.11 (740) | 1.00 (2,423) | 0.72 (740) |
+
+She pays most at a word's opening and about half of that at its second and third letters. Each later letter still costs a bit
+or more. A reader that holds the word it is reading as one unit would pay almost nothing for the later letters once the word is
+fixed.
+
+**Presence by depth across a word's edge.** This is a ridge read of the letter `k` places back, with case folded to 26 letters,
+taken from her unit read `r̂`. That is the 224-wide read that the fovea's kinds and the switch take at a place. It is fitted on
+alternate rows and read on the rest. Each cell is the held share, with the commonest class and the count of places:
+
+| `k` | in the word being read | in the word before |
+|---|---|---|
+| 1 | 0.934 (0.117; 16,560) | — |
+| 2 | 0.721 (0.097; 12,941) | 0.471 (0.191; 3,088) |
+| 3 | 0.513 (0.100; 9,520) | 0.342 (0.158; 5,958) |
+| 4 | 0.328 (0.091; 6,704) | 0.260 (0.139; 8,126) |
+| 5 | 0.218 (0.096; 4,622) | 0.207 (0.124; 9,111) |
+| 6 | 0.165 (0.096; 3,087) | 0.166 (0.116; 9,081) |
+| 7 | 0.128 (0.089; 1,979) | 0.142 (0.111; 8,344) |
+| 8 | 0.119 (0.092; 1,188) | 0.131 (0.110; 7,261) |
+
+What the table shows:
+- Inside the word she is reading, a letter fades from 0.93 one place back to 0.22 five places back. By its sixth letter, the
+  word's own opening has left this read, though she is still inside the word.
+- Across a word's edge, the word before is held less at depths two to four, and the two curves meet from depth five on.
+- So the read is one fading line, with half its hold gone in about two and a half places. A word's edge makes the fade
+  steeper, but it folds nothing into a unit. By depth eight the read stands near the commonest class.
+
+**What this explains.** English spelling is short-range, so a read three or four letters deep can write words. F2's step-6
+prose is words with no sentence, and the line's step-6 prose is pieces of words joined at short overlaps. A sentence needs the
+word before, and by depth eight this read holds nothing of it, so neither line writes one.
+
+The scope is her unit read. Her face also takes the moment rows and the contacts, whose reach this read does not see; the reach
+by age of November 26 is the face's.
+
+**The premise held for the unit read.**
+
+**What follows: the closure that checks a product also closes a word.** A word read as a numeral in its alphabet's radix, on a
+ring coprime to that radix, is its Rabin–Karp fingerprint. Three things hold for it:
+- It obeys the same swing law, `x ↦ b x + d` (the attention record's §4).
+- It is a homomorphism for joining two strands: `fp(uv) = fp(u) · b^|v| + fp(v)`.
+- Its identity is bought by agreement among a few coprime rings.
+
+That is the symbol law of November 12 (a symbol is a word: its key on a few coprime rings, with the rows those rings hold shared
+by every symbol at a residue), applied to the unit being read rather than to a symbol held.
+
+The engine's figures are runs of places off the codec's ground, and for text the ground is the word break. So R1's ring,
+stepped at each figure's places and closed at its edge, runs over a word in prose as it does over a numeral in a chain, with no
+branch on the kind of input. Its guess carries prose. With the ring, the presence of a word's opening at its fifth and sixth
+letters rises from 0.22 and 0.17, and the word before stands above this fading line at depths five to eight.
+
+## 11. What this could repeat
 
 - **A read over a mean.** Each table names its kind of rows and its count of places, and none of them is a mean over the field.
 - **A shape claimed from its count.** §5 reports that random sets make more shells than hers, and the count of polyhedra is not
@@ -362,5 +427,5 @@ an authored routine would be a calculator (`agent-inferred`).
   shuffled nulls.
 - **Bits as progress.** No code in nats enters this record. The reads are shapes in her states beside the panel's writes of the
   same states.
-- **A ruler as machinery.** `ring_ruler.py`, `ring_presence.py` and `close_read.py` measure what her states hold. A law that builds the gear is the machine's, and it
+- **A ruler as machinery.** `ring_ruler.py`, `ring_presence.py`, `close_read.py` and `prose_read.py` measure what her states hold. A law that builds the gear is the machine's, and it
   is located by deposition, never authored as a table of digits.
