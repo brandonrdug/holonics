@@ -1,0 +1,49 @@
+places with her code: 108094 of 108698
+bits a place, held rows (odd index):          places  her code  letters at hand  word so far  with the word before
+  letter 0 of a word                   7492   her 4.170   at hand 5.501   word so far 5.501   and word before 5.648
+  letter 1 of a word                   7012   her 2.116   at hand 2.957   word so far 3.073   and word before 2.912
+  letter 2 of a word                   5956   her 1.855   at hand 2.854   word so far 2.987   and word before 2.877
+  letter 3 of a word                   4647   her 1.307   at hand 2.584   word so far 2.413   and word before 2.368
+  letter 4 of a word                   3572   her 1.028   at hand 2.707   word so far 2.209   and word before 2.176
+  letter 5 of a word                   2734   her 1.001   at hand 2.826   word so far 2.289   and word before 2.258
+  letter 6 of a word                   2019   her 0.871   at hand 2.588   word so far 2.026   and word before 2.000
+  letter 7 of a word                   1389   her 0.948   at hand 2.520   word so far 2.120   and word before 2.096
+  letter 8 and on                      3196   her 0.878   at hand 2.677   word so far 2.376   and word before 2.354
+  the symbol ending a word             7490   her 1.578   at hand 3.481   word so far 3.526   and word before 3.468
+  other (spaces, signs after a non-letter)   8540   her 1.820   at hand 3.616   word so far 3.616   and word before 4.312
+books:
+    letters 0-1 of a word              2679   her 3.388   at hand 4.162   word so far 4.146   and word before 4.295
+    letters 2 and on                   3344   her 1.695   at hand 3.031   word so far 2.974   and word before 2.977
+    word endings                       1374   her 1.622   at hand 2.732   word so far 2.795   and word before 2.777
+code:
+    letters 0-1 of a word              1673   her 3.318   at hand 5.121   word so far 5.165   and word before 5.194
+    letters 2 and on                   3034   her 1.153   at hand 2.863   word so far 2.607   and word before 2.551
+    word endings                        861   her 2.335   at hand 6.545   word so far 6.794   and word before 6.727
+logic:
+    letters 0-1 of a word              1865   her 2.956   at hand 4.099   word so far 4.179   and word before 4.182
+    letters 2 and on                   4162   her 0.787   at hand 2.394   word so far 2.115   and word before 2.082
+    word endings                        996   her 1.275   at hand 3.801   word so far 3.796   and word before 3.775
+science:
+    letters 0-1 of a word              2245   her 3.470   at hand 4.169   word so far 4.246   and word before 4.109
+    letters 2 and on                   3653   her 1.475   at hand 2.637   word so far 2.283   and word before 2.175
+    word endings                       1133   her 1.644   at hand 2.781   word so far 2.739   and word before 2.655
+theory:
+    letters 0-1 of a word              1805   her 3.099   at hand 3.842   word so far 3.900   and word before 4.059
+    letters 2 and on                   2243   her 1.200   at hand 2.678   word so far 2.383   and word before 2.346
+    word endings                        943   her 1.362   at hand 2.765   word so far 2.846   and word before 2.789
+web:
+    letters 0-1 of a word              2370   her 3.461   at hand 4.462   word so far 4.438   and word before 4.582
+    letters 2 and on                   3505   her 1.282   at hand 2.898   word so far 2.707   and word before 2.688
+    word endings                       1219   her 1.561   at hand 3.137   word so far 3.223   and word before 3.182
+wikidata:
+    letters 0-1 of a word              1867   her 2.332   at hand 4.131   word so far 4.353   and word before 3.923
+    letters 2 and on                   3572   her 1.230   at hand 2.549   word so far 2.227   and word before 2.118
+    word endings                        964   her 1.307   at hand 3.438   word so far 3.341   and word before 3.205
+a word's first letter: her code against the slice's word-initial letter frequencies alone (no context)
+  books     places  1370   her 4.389   frequencies alone 4.796
+  code      places   864   her 4.474   frequencies alone 5.104
+  logic     places   998   her 3.942   frequencies alone 5.107
+  science   places  1134   her 4.484   frequencies alone 5.063
+  theory    places   948   her 4.111   frequencies alone 4.677
+  web       places  1219   her 4.566   frequencies alone 5.051
+  wikidata  places   959   her 3.007   frequencies alone 5.381

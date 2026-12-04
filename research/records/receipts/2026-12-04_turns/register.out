@@ -1,0 +1,8 @@
+sread_L74: 604 rows, slices ['books', 'code', 'logic', 'science', 'theory', 'web', 'wikidata'], chance 0.149
+  places   1-  3: her read 0.230   the four letters at hand 0.224   (places 1812)
+  places   4-  7: her read 0.286   the four letters at hand 0.261   (places 2416)
+  places   8- 15: her read 0.362   the four letters at hand 0.235   (places 4832)
+  places  16- 31: her read 0.435   the four letters at hand 0.237   (places 9664)
+  places  32- 63: her read 0.525   the four letters at hand 0.269   (places 19328)
+  places  64-127: her read 0.593   the four letters at hand 0.285   (places 38656)
+  places 128-199: her read 0.607   the four letters at hand 0.273   (places 31371)

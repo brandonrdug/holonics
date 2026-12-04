@@ -1,0 +1,11 @@
+604 rows, chance 0.149; places 1-3 8-15 16-31 32-63 64-127 128-199
+per-place readout alone            0.242 0.420 0.474 0.540 0.587 0.604
+her read, log-evidence β=2 λ=0.97  0.242 0.440 0.519 0.592 0.659 0.692
+her read, log-evidence β=2 λ=0.99  0.242 0.438 0.514 0.593 0.656 0.700
+her read, log-evidence β=2 λ=1.0   0.242 0.440 0.512 0.591 0.648 0.694
+her read, log-evidence β=8 λ=0.97  0.242 0.440 0.519 0.592 0.659 0.692
+her read, log-evidence β=8 λ=0.99  0.242 0.438 0.514 0.593 0.656 0.700
+her read, log-evidence β=8 λ=1.0   0.242 0.440 0.512 0.591 0.648 0.694
+her read, linear scores summed λ=1 0.242 0.440 0.512 0.591 0.648 0.694
+four letters, log-evidence β=8 λ=1 0.188 0.353 0.452 0.519 0.564 0.587
+bag of symbols (frequencies), ridge 0.240 0.290 0.375 0.450 0.544 0.585
