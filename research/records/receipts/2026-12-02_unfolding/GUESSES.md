@@ -2232,3 +2232,30 @@ founds it from a read along its consumer. It stops at any step where copy-bracke
 - Written at its site in the direction its later places ask for, the closure already lowers her code on the places after it before
   any training. The joint state (shown, rules and binary together, E_q 0) is read next on all six tables, with presence and the
   chains' writes. B's guess is fixed after that read and before the card.
+
+**B's joint state (06:06Z) and each direction alone (06:09Z), the lead's reads.**
+- The joint state took shown, rules and binary at their own scales, with E_q 0. Its held bits against E = 0:
+
+  | table | joint | E = 0 |
+  |---|---|---|
+  | worked | 649.4 | 148.9 |
+  | shown | 3403 | 3528 |
+  | rules | 3048 | 755.6 |
+  | binary | 87,104 | 118,120 |
+  | code | 304.7 | 304.7 |
+  | prose | 34,672.7 | 34,672.4 |
+
+  Worked and rules stand at about four times E = 0, so B does not go to the card on this state.
+- The chains panel wrote 0 whole of 48 (E = 0: 1).
+- Each direction alone, at its own scale, changes the other tables against E = 0:
+  - shown's: worked +16.8, rules +97.1, binary +1,943.6;
+  - rules': worked +1.8, shown +2.7, binary −375.6;
+  - binary's: worked +461.4, shown +141.9, rules +1,825.6.
+
+  To first order binary's direction helps worked and rules. At its own scale the write swamps their sites, so the cost is
+  cross-kind curvature, which one scale per kind does not see.
+- Presence on the joint state: her read at the next figure's first place carries 0.11, 0.14, 0.15 and 0.15 (mean 0.138), against
+  0.113 at E = 0. x⁰ at the closing site carries 0.415, against 0.345. Ten steps of A3's training never moved that read; a founding
+  along the consumers moves it before any training.
+- Next read: one shared direction, the renormalized sum of the four kinds' unit directions. To first order it lowers every kind's
+  held code. It takes the largest scale at which no table stands above E = 0.
