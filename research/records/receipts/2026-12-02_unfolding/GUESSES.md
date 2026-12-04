@@ -1935,3 +1935,27 @@ rise. 45 of 48 chains still depart, and the first departures moved to the copy o
 them at its first place). Next come the product answer's leading digit (5) and the form (4). A closure is read at a figure's
 close. The first place of a copy is not a close, and `RingRows::scan` clears the stores at a mark, so the prompt's operands are
 gone when the opening state is written. The copy is the next loop's subject.
+
+## R1c: the place-value ring on P1's line (fixed 2026-12-04T01:30Z from `date -u`, before any card read of R1c)
+
+**Why.** Each part leaves the break the other closes:
+- R1b's breaks moved to the copy of the operands into the opening state (19 of 45, 12 at its first place).
+- P1 (`placed`) cut the opening state's strand breaks from 18 to 1 at its founding, and stood at 3 against 10 at s6. Its chains
+  then broke at one-digit products and at the close.
+
+**The change.** R1b's ring refounded on her read at P1 s6's mean ([the ring's receipts](../2026-12-03_ring/README.md), "R1c"):
+the same structure and tables, with the stride heads, gate and sharpness refitted. The base is P1 s6's mean on R1's diet, binary
+word included. The control is P1c, the same state run for the same three steps on e5wm.
+
+**The guess, at R1c's third step against P1c's:**
+- (a) Whole chains of two places or more number P1c's plus 3 or more.
+- (b) First departures at every answer digit (the wide count) halve or better. The narrow count is reported beside it.
+- (c) First departures at the opening state's strand stay within 2 of P1c's.
+- (d) No one-move kind falls by more than 2 wholes, the code panel stands within 4, and the prose writes' share of words in the
+  lexicon within 0.02.
+- (e) Beside the rule: binary records written whole number P1c's plus 5 or more.
+
+R1c enters the line only if (a), (c) and (d) hold.
+
+**The stop.** R1c stops at s1 or s2 if its whole chains of two places or more stand no higher than P1c's at that step, or if the
+lowercase stop line trips. Reads at s0 to s2 are the chains and lowercase panels; s3 reads every panel.

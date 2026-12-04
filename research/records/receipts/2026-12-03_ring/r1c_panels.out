@@ -1,0 +1,22 @@
+wpanel: 56 rows (0 refused), places 4125 fitted / 4157 held
+bpanel: 143 rows (0 refused), places 19522 fitted / 18882 held
+init: wpanel/fit 0.5621->0.5545 (gate 0.40)
+  wpanel/fit answer: earlier (140): 16.1->16.6 bits, gate 0.20
+  wpanel/fit answer: last (220): 46.1->8.9 bits, gate 0.44
+  wpanel/fit answer: close (216): 0.0->0.0 bits, gate 0.93
+  wpanel/fit other (3549): 2256.6->2261.7 bits, gate 0.37
+wpanel/held 0.5598->0.5529 (gate 0.39)
+  wpanel/held answer: earlier (155): 24.3->24.3 bits, gate 0.13
+  wpanel/held answer: last (220): 54.9->19.2 bits, gate 0.36
+  wpanel/held answer: close (216): 0.0->0.0 bits, gate 0.92
+  wpanel/held other (3566): 2248.0->2254.9 bits, gate 0.37
+bpanel/fit 1.9578->1.8382 (gate 0.28)
+  bpanel/fit answer: earlier (443): 618.6->774.3 bits, gate 0.09
+  bpanel/fit answer: last (941): 2969.3->521.9 bits, gate 0.45
+  bpanel/fit answer: close (940): 10.2->0.1 bits, gate 0.96
+  bpanel/fit other (17198): 34621.5->34589.1 bits, gate 0.24
+bpanel/held 1.9216->1.8323 (gate 0.28)
+  bpanel/held answer: earlier (391): 447.7->568.3 bits, gate 0.08
+  bpanel/held answer: last (913): 2201.0->383.2 bits, gate 0.43
+  bpanel/held answer: close (912): 5.2->0.0 bits, gate 0.96
+  bpanel/held other (16666): 33629.3->33646.8 bits, gate 0.24
