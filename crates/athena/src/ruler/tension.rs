@@ -3795,6 +3795,62 @@ pub fn found_ring(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// [measurement; the Opus thread's order of December 4, 05:29 UTC (arm B's founding read)] `read-ring-covectors UNITS UNITS_SHA CODEC
+/// CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT`: **what the ring's closures would be asked for**: each row of a table read as one passage
+/// (its prompt, then its reference) by the state's strand pass, with her face's comparison withheld at the ring's closing places (the
+/// ground and the mark), and for each closing site of the ring a line of `OUT`: the row's label, its number, the place, the medium's
+/// covector at the ticks' start there (`D` integers on `2^(−24)`, the known site's and the open place's summed) and the closed figure's
+/// news (`q (P − P₀)` a ring, 40 integers on `2^(−30)`) ([`holonics_engine::field::Constitution::ring_closure_covectors`]). The state holds a
+/// written ring (found with a `news` or `write` line). A ruler: nothing is trained.
+pub fn read_ring_covectors(args: &[String]) -> Result<()> {
+    if args.len() != 10 {
+        return Err("read-ring-covectors UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT".into());
+    }
+    use rayon::prelude::*;
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let table = String::from_utf8(pinned_read(&args[5], &args[6], READ_BUDGET as usize)?)?;
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[7], &args[8], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let out = Path::new(&args[9]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let rg = learner.field.ring.as_ref().filter(|r| r.writes()).ok_or("a state whose ring writes nothing into the medium")?;
+    let (mark, ground) = (rg.mark, rg.ground);
+    let mut rows: Vec<(String, Vec<usize>)> = Vec::new();
+    for line in table.lines() {
+        let w: Vec<&str> = line.split('\t').collect();
+        let (label, prompt, reference) = match w[..] {
+            [label, prompt, reference] | [label, prompt, reference, _] => (label, prompt, reference),
+            _ => return Err("a row that is not its label, its prompt and its reference".into()),
+        };
+        let mut classes = codec.encode(&prompt.replace("\\n", "\n").into_bytes())?;
+        classes.extend(codec.encode(&reference.replace("\\n", "\n").into_bytes())?);
+        rows.push((label.to_string(), classes));
+    }
+    let past = learner.pass.as_ref().map_or(true, |p| p.past);
+    let lines: Vec<String> = rows
+        .par_iter()
+        .enumerate()
+        .map(|(k, (label, classes))| -> std::result::Result<String, String> {
+            let withheld: Vec<bool> = classes.iter().map(|&c| c == mark || c == ground).collect();
+            let sites = learner.field.ring_closure_covectors(classes, &withheld, past).map_err(|e| e.to_string())?;
+            let mut text = String::new();
+            for (t, g, n) in sites {
+                let gs: Vec<String> = g.iter().map(i64::to_string).collect();
+                let ns: Vec<String> = n.iter().map(i128::to_string).collect();
+                text.push_str(&format!("{label}\t{k}\t{t}\t{}\t{}\n", gs.join(" "), ns.join(" ")));
+            }
+            Ok(text)
+        })
+        .collect::<std::result::Result<_, _>>()?;
+    let body: String = lines.concat();
+    let count = body.lines().count();
+    write_new(out, body.as_bytes())?;
+    println!("RING_COVECTORS rows={} sites={count}", rows.len());
+    Ok(())
+}
+
 /// [measurement; the Opus lead's order of December 3 (R1)] `read-ring-parts UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT`:
 /// **what the ring's founding is fitted on**: each row of a table read as one passage (its prompt, then its reference), its figures as
 /// the ring reads them (a maximal run of places off the boundary chart's ground inside a unit, the unit closed by its opening unit), and

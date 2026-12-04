@@ -266,6 +266,9 @@ fn run(args: &[String]) -> Result<()> {
     if mode == "host" && rest.get(1).map(String::as_str) == Some("read-ring-parts") {
         return athena::ruler::tension::read_ring_parts(&rest[1..]);
     }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("read-ring-covectors") {
+        return athena::ruler::tension::read_ring_covectors(&rest[1..]);
+    }
     if mode == "host" && rest.get(1).map(String::as_str) == Some("read-fovea") {
         return athena::ruler::tension::read_fovea(&rest[1..]);
     }

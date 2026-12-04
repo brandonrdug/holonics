@@ -865,6 +865,11 @@ impl RingRows {
             .collect()
     }
 
+    /// [arm B's founding read] A closed figure's news, `q P(r) − Σ P` a ring, whatever the rows write.
+    pub fn closed_news(&self, fig: &Figure) -> Vec<Vec<i128>> {
+        fig.closed().iter().zip(RINGS).map(|(p, q)| { let sum: i128 = p.iter().map(|&v| i128::from(v)).sum(); p.iter().map(|&v| q as i128 * i128::from(v) - sum).collect() }).collect()
+    }
+
     /// [A2] What a figure's prediction writes: `Q`, or where the ring writes news, `q (Q(r) − Q₀(r))` a ring (zero where the stores are flat).
     fn predicted_written(&self, fig: &Figure) -> Vec<Vec<i128>> {
         fig.predicted
