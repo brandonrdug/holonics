@@ -331,6 +331,8 @@ writes it. A card kernel is named with the card module that launches it, as in t
   own (`RingRows::returned_written_from`). It costs a second reverse: about 1.58 s a section against 1.22 s on the line's state.
   With `closes` after those, the closures alone write (arm B2): no figure's prediction goes into the medium and `E_q` takes no
   covector (`RingRows::closes_only`).
+  With `heads` after `held`, the held rows free their heads (arm B3): the stride heads, the addresses and the gate take the figures'
+  return while the kernels, the operators and the tables stand as founded (`RingRows::heads_free`).
 
   Host: [`field/ring.rs`](../crates/engine/src/field/ring.rs), joined in the strand's pass (`contact.rs`) and returned in
   `adjoint.rs` (the ring's residual stands in the plain, switched and met branches; refused beside the vote, the heard second face,
