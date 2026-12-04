@@ -163,3 +163,48 @@ tried first and left the head shut: her face at a leading place is sharp on her 
 weight. Read on the held panels at P1 s6 ([`r2_panels.out`](r2_panels.out)), R1d's founding → R2's: worked answers' earlier symbols
 24.5 → 7.8 bits and last symbols 3.3 → 8.1 (the term's alias at one-digit answers, where `0` and then the answer closes as the answer
 does); binary earlier symbols 546.9 → 401.1 and last symbols 307.5 → 164.7. The guess is in the unfolding guesses, "R2".
+
+## R1d's score, the ring as a reader, and rows_r1e (03:30 UTC)
+
+R1d's third step did not enter (the unfolding guesses, "R1d scored at s3"). Two of its misses point to the joint training, not to
+the ring's founding. The narrow count rose 1, 3, 5, 5 from s0. Copy-brackets fell from 31 to 22, five under the lowest of fourteen
+reads of that kind on this line (27 to 32). In at least 6 of the 9 rows it lost, R1d answers a copy with its mirror's closers
+(`copy { { { { =` → `} } } }`). The ring's kernels are flat on brackets, so the ring acts on no place of those rows. The fall came
+through three steps of deposition: where the ring is sharp, the field's covector is the joined face's, `p′ − q`, and the ring
+carries what she would otherwise learn. The next read founds R1d's rows on P1c's third step and trains nothing. The field there
+learned on its own comparison, and the ring reads beside it.
+
+The lead's founding reads on the train tables of the other kinds the diet draws (shown, code, rules; 03:11 to 03:15 UTC) show that
+R1d's founding costs the rules region 979 bits on the held half. The rule lines fix each record's radix, and in 167 of the 200
+records it lies between 3 and 9. The ring's stride head was located on decimal and binary records alone. Located again on all six
+kinds, the gate alone ([`r1e_refit_gate.out`](r1e_refit_gate.out)) brings that to +192. The gate with the stride heads
+([`r1e_refit.py`](r1e_refit.py), [`r1e_refit.out`](r1e_refit.out), step 200, written as rows_r1e) brings it to +205, and it takes
+shown's answers' last digits from 666 to 185 bits. The stride heads read no record's radix from her read. A radix the record states in
+its own rule lines is a closure the menu solves per record on each ring, as the Bombe's menu located the place value. That is the
+ring's next founding term.
+
+## R3: the radix a record states, read from its own closed lines (03:45 UTC)
+
+A ring's stride is the radix a figure is counted in, taken modulo the ring. Until now the stride was a head over her read, located on
+decimal and binary records. The rules records state their radix in their own lines: `3 + 1 = 10` holds only in radix 4. Every line
+`x op y = z` that has closed is a loop on each ring, and it closes under a stride `b` when `val_b(z) ≡ val_b(x) op val_b(y) (mod q)`,
+with `val_b(d_k … d_0) = Σ d_i b^i`. This is the Bombe's menu again, solved per record and over every residue of `ℤ/q`
+([`r3_radix_menu.py`](r3_radix_menu.py), [`r3_radix_menu.out`](r3_radix_menu.out)). On the 200 rules train records, the prompt's
+own lines leave a single stride on 761 of the 800 ring–record pairs, and the record's radix taken modulo the ring is among the
+survivors every time. Half the pairs need two lines or fewer. A radix that shares a factor with a ring (radix 3, 6 or 9 on ring 9)
+is a stride that is no unit, a step that merges residues; the menu singles it out just as well (73 of 78).
+
+What it buys ([`r3_radix_join.py`](r3_radix_join.py), [`r3_radix_join.out`](r3_radix_join.out); rows_r1e on the held half of rules
+at P1 s6). The record's stride replaces the stride heads on the rings coprime to its radix, and the other rings are dropped from
+the check. The total goes from 4,924 bits (+205 over her own face) to 4,536 (−183). The answers' last digits go from 572 to 203 bits
+(her own 423), and the closure at the written last digit from 2.9 to 11.6 bits. With the gate located again on rules, the last digits
+cost 92 bits and the total is 4,425. The answers' earlier digits stay over her own (623 against 591); that is the one-ahead term's
+part (R2).
+
+The law: the stride is a store of the unit, one density per ring over all of `ℤ/q`. It opens at the unit's mark as the heads' face
+over her read (the heads now over every residue of `ℤ/q`, units and the rest), the stride the passage has taught her to expect. Each
+closed line then multiplies in the Gibbs weight of its closure under each stride, and the store is read at every figure's first
+place in place of the heads alone. This is attention as the weight of a loop's closure, on the passage's own loops. A record that
+opens with no closed line is read with the heads' stride, as now. A record whose lines state another radix moves to it within a line
+or two. A stride that is no unit steps by pushing the density forward, which merges the fibres it cannot tell apart. One law reads
+every radix, ten and two included.

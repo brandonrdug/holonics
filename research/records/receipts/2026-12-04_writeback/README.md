@@ -1,0 +1,48 @@
+# Receipts: a loop's close writes its closure into the medium (December 4)
+
+The premise read of [the record](../../2026-12-04_A_LOOPS_CLOSE_WRITES_ITS_CLOSURE_INTO_THE_MEDIUM_EVERY_PART_SINCE_NOVEMBER_JOINS_AT_THE_FACE_SO_NOTHING_SHE_COMPOSES_IS_EVER_AN_OPERAND_AND_HER_LEARNING_DOES_NOT_COMPOUND.md)
+§2. [`presence.py`](presence.py) is a ruler that uses floats on four host threads. It reads her read `r̂` at a figure's first place
+(the lead's `read-ring-parts` at P1 s6's mean, on the worked and shown train tables) for the closed value, modulo 7, 9, 11 and 13,
+of the figure `L` figures earlier in the same record. The fit is a softmax on records of even index, and the read is on odd. The
+output, [`presence.out`](presence.out), gives the spread, the read and a shuffled control in bits on each ring. The parts are private
+run artifacts and stay on the PC and in the project's files.
+
+## The heads on x⁰ (December 4, the founding of the write-back's arm A)
+
+[`heads_x0.py`](heads_x0.py) is a ruler that uses floats on two host threads. It wraps the ring's refit of December 3
+([`r1e_refit.py`](../2026-12-03_ring/r1e_refit.py)) and reads every head once per figure: the strides, the addresses and the gate.
+`MODE=x0` reads x⁰ at the place before the figure's first place, from the lead's `read-ring-parts … before` dump at P1 s6's mean with
+`E = 0`. `MODE=r` reads her `r̂` at the figure's opening place and is the control. Both start from rows_r1e with the stride and gate
+slopes at zero, so neither inherits the other read's fit. Both run 200 steps, then 300 more from where the first stopped, on all six
+kinds. The outputs are [`heads_x0.out`](heads_x0.out) and [`heads_r.out`](heads_r.out).
+
+Held halves at step 500, in bits, her own → heads on x⁰ → heads on `r̂`:
+
+| Kind | Her own | Heads on x⁰ | Heads on `r̂` | Answers' last digits (own → x⁰ → `r̂`) |
+|---|---|---|---|---|
+| worked | 1004.6 | 966.1 | 972.6 | 47.7 → 15.0 → 17.6 |
+| binary | 41228 | 40489 | 40750 | 2430 → 2128 → 1974 |
+| shown | 4060 | 3752 | 3565 | 853 → 526 → 316 |
+| rules | 4719 | 5153 | 4854 | 423 → 552 → 496 |
+
+Code and prose stay flat.
+
+The place before a figure (the ground that closed the figure before it, or the unit's mark) gives the heads most of what the ticks'
+read gave them on the answers' last digits: more on worked, two thirds on binary, three fifths on shown. On rules it costs 434 bits,
+mostly at answers' earlier places (591 → 911), because x⁰ holds the place's own neighbourhood and never the record's radix. The heads
+learn that radix only once closures stand in x⁰. The rows (`rows_wb.txt`, sha256 ba254caf…00fe) are a private run artifact and stay on
+the PC and in the project's files.
+
+## Arm A's presence (December 4, the read of guess (b))
+
+[`presence.py`](presence.py) is read on the same halves and tables as above, from three dumps:
+- [`presence_A3_read.out`](presence_A3_read.out): her read at each figure's first place on arm A's s3 mean, from a host pass that
+  writes the ring's sources as the card does.
+- [`presence_A3_before.out`](presence_A3_before.out): x⁰ at the place before each figure, which is the closing site of the figure
+  before it, on the same mean.
+- [`presence_P1s6_before.out`](presence_P1s6_before.out): the same x⁰ at E = 0 (P1 s6), the baseline.
+
+One figure on, x⁰ at the closing site carries 0.34 to 0.36 of the closed figure's value on A's s3 mean, against 0.33 to 0.36 at
+E = 0. That share is the ground's own neighbours. Her read at the next figure's first place carries 0.10 to 0.14, against 0.09 to
+0.13 at P1 s6. In three steps at the deposit's rate, the closure's informative part did not arrive at its own site in a readable
+amount.
