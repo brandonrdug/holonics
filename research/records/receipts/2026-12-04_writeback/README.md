@@ -32,3 +32,17 @@ read gave them on the answers' last digits: more on worked, two thirds on binary
 mostly at answers' earlier places (591 → 911), because x⁰ holds the place's own neighbourhood and never the record's radix. The heads
 learn that radix only once closures stand in x⁰. The rows (`rows_wb.txt`, sha256 ba254caf…00fe) are a private run artifact and stay on
 the PC and in the project's files.
+
+## Arm A's presence (December 4, the read of guess (b))
+
+[`presence.py`](presence.py) is read on the same halves and tables as above, from three dumps:
+- [`presence_A3_read.out`](presence_A3_read.out): her read at each figure's first place on arm A's s3 mean, from a host pass that
+  writes the ring's sources as the card does.
+- [`presence_A3_before.out`](presence_A3_before.out): x⁰ at the place before each figure, which is the closing site of the figure
+  before it, on the same mean.
+- [`presence_P1s6_before.out`](presence_P1s6_before.out): the same x⁰ at E = 0 (P1 s6), the baseline.
+
+One figure on, x⁰ at the closing site carries 0.34 to 0.36 of the closed figure's value on A's s3 mean, against 0.33 to 0.36 at
+E = 0. That share is the ground's own neighbours. Her read at the next figure's first place carries 0.10 to 0.14, against 0.09 to
+0.13 at P1 s6. In three steps at the deposit's rate, the closure's informative part did not arrive at its own site in a readable
+amount.
