@@ -64,3 +64,16 @@ takes one scale per kind. The directions are derived from private passages and s
 
 Through the contacts as they stand, later places' faces already ask a definite thing of the closure at its site, in every kind. The
 contacts carry it; what was missing was an encoding that writes it.
+
+## The presence of arms A3 and B (December 4)
+
+The same ruler on the later dumps, each pair a read (her first place of the next figure) and a before (x⁰ at the closing site):
+- A3 at s3, s6 and s10 ([`presence_A3s3_read.out`](presence_A3s3_read.out), [`presence_A3s6_read.out`](presence_A3s6_read.out),
+  [`presence_A3s10_read.out`](presence_A3s10_read.out) and their `before` files). The closing site carries 0.453, 0.465 and 0.473
+  of the closed figure's value one figure on (mean over the four rings) against 0.345 at E = 0; her read carries 0.122, 0.122 and
+  0.128 against 0.113.
+- B's joint founding, one scale per kind ([`presence_BJ_read.out`](presence_BJ_read.out)) and its E = 0 state A30
+  ([`presence_B0_read.out`](presence_B0_read.out)): her read 0.138 against 0.113, the closing site 0.415 against 0.345.
+- The balanced direction at 1/81 of a symbol row ([`presence_BB1_read.out`](presence_BB1_read.out)): 0.113 and 0.345, as at E = 0.
+
+The A3 s10 and BB1 reads stopped at the shell's limit of 500 s after their lags zero to two; lag one is the one quoted.

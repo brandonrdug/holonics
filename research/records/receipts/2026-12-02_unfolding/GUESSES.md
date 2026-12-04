@@ -2259,3 +2259,64 @@ founds it from a read along its consumer. It stops at any step where copy-bracke
   along the consumers moves it before any training.
 - Next read: one shared direction, the renormalized sum of the four kinds' unit directions. To first order it lowers every kind's
   held code. It takes the largest scale at which no table stands above E = 0.
+
+**A3 scored at s10 (read here at 06:40Z from the run's own lines, `armA3d.out` and `armA3e.out`).** Per step, A3 against P1c
+(whole chains of two places or more / narrow / wide / copy-brackets / reversals):
+
+| step | A3 | P1c |
+|---|---|---|
+| s1 | 1 / 12 / 23 / 21 / 27 | 1 / – / 22 / 25 / 27 |
+| s2 | 1 / 14 / 22 / 26 / 30 | 2 / – / 22 / 32 / 29 |
+| s3 | 1 / 16 / 22 / 26 / 25 | 2 / 10 / 25 / 31 / 30 |
+| s4 | 3 / 13 / 20 / 30 / 29 | 1 / 9 / 23 / 31 / 28 |
+| s5 | 2 / 13 / 22 / 31 / 30 | 0 / 14 / 28 / 31 / 29 |
+| s6 | 4 / 7 / 25 / 32 / 29 | 3 / 10 / 25 / 32 / 29 |
+| s7 | 0 / 10 / 21 / 31 / 28 | 4 / 13 / 24 / 32 / 29 |
+| s8 | 2 / 11 / 21 / 26 / 29 | 3 / 16 / 28 / 29 / 28 |
+| s9 | 2 / 14 / 21 / 21 / 29 | 6 / 13 / 28 / 29 / 30 |
+| s10 | 1 / 10 / 21 / 29 / 27 | 2 / 16 / 29 / 28 / 28 |
+
+- (a) MISS: 1 whole at s10 against P1c's 2 (the bar was 4), and under its own 4 at s6.
+- (b1) HOLDS: x⁰ at the closing site carries 0.48, 0.50, 0.52 and 0.39 of the closed figure's value one figure on (mean 0.473),
+  against 0.345 at E = 0.
+- (b2) MISS: her read at the next figure's first place carries 0.11, 0.12, 0.14 and 0.14 (mean 0.128; the bar was 0.16). Through ten
+  steps it went 0.113, 0.122, 0.122, 0.128.
+- (c) MISS: copy-brackets left 27 to 32 at s1, s2, s3, s8 and s9 (21 at s9, 8 under P1c); reversals 5 under P1c at s3; code 229 of
+  256 against 226 holds.
+- (d) MISS at s3 (16 against 10), HOLDS at s10 (10 against 16).
+- Binary at s10: products whole 1 of 37 against P1c's 2, and the product's states whole before the departure 0.31 a row against
+  0.97. The ring's held write of every numeral closure into x⁰, at the size the deposit grew it to (`E_w` a row of 0.200 at s10),
+  breaks the binary states P1c keeps. Tables asked 148 of 174 against 145; tables 6 of 54 on both.
+- So the deposit at its own rate founds the closure at its own site and never one figure on: the covector at a ground is that
+  ground's own face. The line does not take A3.
+
+**The balanced direction's scale ladder (06:27Z, the lead's read).** One shared direction, the renormalized sum of the four kinds'
+unit directions, sized on the pooled mean |Ĝn| over the held sites of all six tables (2.825, mostly binary; the lead's inference).
+Held bits against E = 0:
+- 1/243 of a symbol row: worked +0.2, prose +0.1; fails by tenths of a bit.
+- **1/81: passes.** worked −0.2, shown −31.7, rules −4.0, binary −2,721, code equal, prose −0.1.
+- 1/27: worked 150.2, rules 770.5; fails. 1/9 and 1/3 fail by large margins.
+
+At 1/81 the chains panel wrote 3 of 48 whole (E = 0: 1; the joint state 0). Presence at 1/81 equals E = 0: her read one figure on
+0.09, 0.11, 0.12 and 0.13 (mean 0.113), the closing site 0.33 to 0.36 (mean 0.345). The write is too small to read.
+
+## The write-back, arm B: `E_w` founded along its consumers (fixed 2026-12-04T06:37Z from `date -u`, before any card read of B)
+
+**The change, against A3.** `E_w` founded along its consumers: the balanced direction at 1/81 of a symbol row (`rows_bal_1`); `E_q`
+0. News form, held ring and deposit as A3. On the host at s0: held bits worked −0.2, shown −31.7, rules −4.0, binary −2,721, code
+equal, prose −0.1; chains 3 of 48 whole (E = 0: 1); presence equals E = 0.
+
+**The question.** Does a founding in the consumers' direction hold through training at the deposit's rate, or does the deposit pull
+`E_w` to the ground's own face as in A3?
+
+**The guess, against P1c at the same step (and A3 where named):**
+- (a) long chains whole at s10 at P1c's s10 plus 2 or more, and B's s10 at least B's s3.
+- (b) presence at s10: her read at the next figure's first place 0.14 or more (A3 s10: 0.128); the closing site 0.47 or more (A3
+  s10: 0.473).
+- (c) copy-brackets no more than 4 under P1c at every step; reversals within 3; code within 4.
+- (d) narrow at s10 at P1c's or fewer.
+- (e) binary products whole at s10 at P1c's or more, and the product's states whole before the departure 0.9 or more (A3 0.31,
+  P1c 0.97).
+
+Stop at any step where copy-brackets are under 27 and more than 4 under P1c (A3's guard). The line takes B if (a), (b) and (c) hold.
+B went to the card at 06:39:14Z.
