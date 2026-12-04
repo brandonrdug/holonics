@@ -2208,3 +2208,27 @@ founds it from a read along its consumer. It stops at any step where copy-bracke
   slips now.
 - A3 runs on to s10 while the card would otherwise be idle until arm B is founded. The copy guard's reason (card time on an arm that
   bends) does not reach that case; the bend is A3's cost and is scored in (c).
+
+**A3 at s6 (06:00Z, the lead's read; presence read here).**
+- Panels: long chains whole 4, narrow 7, wide 25, copy-brackets 32, reversals 29. `E_w` stood at a row size of 0.141 and `E_q` at
+  0.116.
+- x⁰ at the closing site carries 0.47, 0.49, 0.51 and 0.39 of the closed figure's value one figure on (mean 0.465). (b1) holds:
+  +12 points over the baseline.
+- Her read at the next figure's first place carries 0.10, 0.12, 0.13 and 0.14 (mean 0.122), the same as at s3. At the deposit's rate
+  the contacts have not begun to carry the closure on.
+
+## Arm B: `E_w` founded along its consumers (the founding read, 05:47Z to 06:00Z, before any card read)
+
+- `read-ring-covectors` at P1 s6, with the ring held and E = 0, reads the covector at x⁰ of each closing site with her own face
+  withheld there.
+- `gw_fit.py` cuts `G = Σ g nᵀ` per kind and keeps the parts the held half agrees with beyond 20 shuffles: worked 9, shown 15,
+  rules 11, binary 27. The four directions are close to orthogonal.
+- The lead read one scale per kind on that kind's held half. Her held code in bits at E = 0, then at a written source of 1/81,
+  1/27, 1/9, 1/3 and 1 of a symbol row:
+  - worked: 148.9; 149.5, 156.9, 351.8, 2253, 7418. No scale gains, so worked takes none.
+  - shown: 3528; 3393, **3160**, 3346, 6145, 7632, which is −10.4% at 1/27.
+  - rules: 755.6; **743.7**, 745.9, 870, 3448, 15033, which is −1.6% at 1/81.
+  - binary: 118,120; 115,219, 109,459, 93,698, **85,586**, 124,024, which is −27.5% at 1/3.
+- Written at its site in the direction its later places ask for, the closure already lowers her code on the places after it before
+  any training. The joint state (shown, rules and binary together, E_q 0) is read next on all six tables, with presence and the
+  chains' writes. B's guess is fixed after that read and before the card.
