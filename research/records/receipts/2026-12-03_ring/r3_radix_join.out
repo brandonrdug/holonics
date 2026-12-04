@@ -1,0 +1,16 @@
+as founded: rules held 4719.4->4924.3 bits (gate 0.33)
+    answer: earlier (366): 590.7->659.4 bits, gate 0.01, closure at the written symbol -19.12 bits
+    answer: last (601): 422.8->572.3 bits, gate 0.09, closure at the written symbol 2.92 bits
+    answer: close (582): 0.0->0.0 bits, gate 0.88, closure at the written symbol 3.06 bits
+    other (9226): 3705.9->3692.6 bits, gate 0.32, closure at the written symbol -1.11 bits
+record's stride: rules held 4719.4->4536.2 bits (gate 0.33)
+    answer: earlier (366): 590.7->640.9 bits, gate 0.01, closure at the written symbol -18.55 bits
+    answer: last (601): 422.8->202.8 bits, gate 0.09, closure at the written symbol 11.57 bits
+    answer: close (582): 0.0->0.0 bits, gate 0.88, closure at the written symbol 11.66 bits
+    other (9226): 3705.9->3692.4 bits, gate 0.32, closure at the written symbol -1.16 bits
+record's stride, gate located on rules: rules held 4719.4->4424.8 bits (gate 0.01)
+    answer: earlier (366): 590.7->623.1 bits, gate 0.00
+    answer: last (601): 422.8->92.3 bits, gate 0.03
+    answer: close (582): 0.0->0.0 bits, gate 0.02
+    other (9226): 3705.9->3709.4 bits, gate 0.01
+EXIT 0
