@@ -756,6 +756,9 @@ pub struct Resident<'c> {
     pub(crate) ring_written: std::cell::RefCell<Option<Vec<(usize, usize, usize, Vec<usize>, holonics_engine::field::ring::Written)>>>,
     /// [arm A] The medium's covector at the batch's sites (`D` a site, `2^(−24)`), fetched where the reverse ends, for the ring's return.
     pub(crate) ring_dx: std::cell::RefCell<Option<Vec<i64>>>,
+    /// [arm B′] While a second reverse is read for the medium's covector alone ([`holonics_engine::field::ring::RingRows::consumers`]): the
+    /// reverse ends once that covector is fetched.
+    pub(crate) dx_only: std::cell::Cell<bool>,
     /// [measurement, §16.21] While the held rows' currents are read: the regions' answer starts, the rows read region by
     /// region, and the batch's current covectors a tick `[h][t][2n]` where read with a return.
     pub(crate) row_questions: std::cell::RefCell<Option<Vec<usize>>>,
@@ -849,7 +852,7 @@ impl<'c> Resident<'c> {
         // that remains, and every sum is schedule-free, so the bits are the same (a section's lines reproduce with and without it).
         let room = std::env::var("FIELD_ROOM_GIB").ok().and_then(|v| v.parse::<u64>().ok()).map_or(0, |g| g.saturating_mul(1024u64.pow(3)));
         let budget = free.min(BOARD_CEILING.saturating_sub(used)).saturating_sub(MARGIN).saturating_sub(room);
-        Ok(Self { card, module, budget, strand_heard: Default::default(), strand_run: Default::default(), strand_skip: Default::default(), strand_skip_run: Default::default(), strand_stretch: Default::default(), strand_stretch_run: Default::default(), strand_acts: Default::default(), strand_acts_run: Default::default(), prior_cov: Default::default(), weigh_cov: Default::default(), switch_cov: Default::default(), switch_layout: Default::default(), switch_rows_out: Default::default(), second_run: Default::default(), strand_cavity: Default::default(), second_fade: Default::default(), times: FieldTimes::default(), profile: None, head: Default::default(), tick: Default::default(), last_ns: Default::default(), outer_maxima: Default::default(), units: Default::default(), #[cfg(test)] unfilled: Default::default(), #[cfg(feature = "ruler-bits")] bits: Default::default(), pools: Default::default(), held_questions: Default::default(), covector_shares: Default::default(), heard_cov: Default::default(), chart_cov: Default::default(), facet: Default::default(), fovea_cov: Default::default(), fovea_run: Default::default(), fovea_key: Default::default(), fovea_slip: Default::default(), fovea_fig: Default::default(), walk_kept: Default::default(), walk_cov: Default::default(), ring_cov: Default::default(), ring_written: Default::default(), ring_dx: Default::default(), row_questions: Default::default(), row_out: Default::default(), row_cov: Default::default(), held_cells: Default::default(), tick_reads: Default::default(), carry_gates: Default::default(), near_sites: Default::default(), near_out: Default::default(), clock_sites: Default::default(), clock_out: Default::default(), phases: None, phase_card: Default::default(), narrow: Default::default(), narrow_out: Default::default(), last_mark: std::cell::Cell::new("open"), tick_charts: Default::default(), tick_scales: Default::default(), opening_wanted: Default::default(), opening_out: Default::default() })
+        Ok(Self { card, module, budget, strand_heard: Default::default(), strand_run: Default::default(), strand_skip: Default::default(), strand_skip_run: Default::default(), strand_stretch: Default::default(), strand_stretch_run: Default::default(), strand_acts: Default::default(), strand_acts_run: Default::default(), prior_cov: Default::default(), weigh_cov: Default::default(), switch_cov: Default::default(), switch_layout: Default::default(), switch_rows_out: Default::default(), second_run: Default::default(), strand_cavity: Default::default(), second_fade: Default::default(), times: FieldTimes::default(), profile: None, head: Default::default(), tick: Default::default(), last_ns: Default::default(), outer_maxima: Default::default(), units: Default::default(), #[cfg(test)] unfilled: Default::default(), #[cfg(feature = "ruler-bits")] bits: Default::default(), pools: Default::default(), held_questions: Default::default(), covector_shares: Default::default(), heard_cov: Default::default(), chart_cov: Default::default(), facet: Default::default(), fovea_cov: Default::default(), fovea_run: Default::default(), fovea_key: Default::default(), fovea_slip: Default::default(), fovea_fig: Default::default(), walk_kept: Default::default(), walk_cov: Default::default(), ring_cov: Default::default(), ring_written: Default::default(), ring_dx: Default::default(), dx_only: Default::default(), row_questions: Default::default(), row_out: Default::default(), row_cov: Default::default(), held_cells: Default::default(), tick_reads: Default::default(), carry_gates: Default::default(), near_sites: Default::default(), near_out: Default::default(), clock_sites: Default::default(), clock_out: Default::default(), phases: None, phase_card: Default::default(), narrow: Default::default(), narrow_out: Default::default(), last_mark: std::cell::Cell::new("open"), tick_charts: Default::default(), tick_scales: Default::default(), opening_wanted: Default::default(), opening_out: Default::default() })
     }
 
     /// The octets a batch's weight and contact stores may take.
@@ -3514,17 +3517,106 @@ impl<'c> Resident<'c> {
                 _ => None,
             };
             self.reverse(field, words, &ticks, (&clocks, base_clock), g, &fread, &fscale, &lift, &masses, &totals, &classes, &unresolved, &site_pos, &mix_off, &mix_class, &mix_share, &site_weight, &ported, sites, pairs, tower.as_deref_mut().zip(tb), early_clocks, loud.as_ref().map(|(b, l, v)| (&**b, &**l, &**v)), heard, woven.as_ref().map(|(r, gp, st)| (r.device_ptr(), gp.device_ptr(), st.as_slice())), chart_card.as_ref().map(|(chi, _, sb, pqm, cc, bb, jj)| (*chi, *pqm, *cc, *bb, *jj, sb.device_ptr())), fovea_card.as_ref().map(|(_, fc, fv, fnum, ft, (fc2, fv2, fn2, pv), (pc, ps, hp), (pw, wt, wm, tot, tk, wu, kk, nn), (qb, sw, rho, swd))| (fc.device_ptr(), fv.device_ptr(), fnum.device_ptr(), ft.device_ptr(), (fc2.device_ptr(), fv2.device_ptr(), fn2.device_ptr(), *pv), (pc.device_ptr(), ps.device_ptr(), *hp), (pw.device_ptr(), wt.device_ptr(), wm.device_ptr(), tot.device_ptr(), tk.device_ptr(), wu.device_ptr(), *kk, nn.device_ptr()), (qb.device_ptr(), *sw, meet_ab.as_ref().map_or(0, |b| b.device_ptr()), if *swd != 0 { rho.device_ptr() } else { 0 }))))?;
+            // [arm B′, the Opus thread's order of December 4, 06:38 UTC] Where `E_w` takes its covector from its consumers alone, a second
+            // reverse with her face withheld at every closing place (weight zero, as a place read and not compared), into a covector of its
+            // own and the level's own scratch, read to the medium's covector at the ticks' start and no further (the host's
+            // `strand_returned_core` without the ring).
+            let full_dx = self.ring_dx.borrow_mut().take();
+            let consumers_dx = match (field.ring.as_ref(), full_dx.is_some()) {
+                (Some(rg), true) if rg.consumers => {
+                    if field.walkers.is_some() || !ported.0.is_empty() {
+                        return Err(TowerError::Refused("the write-back read from its consumers beside the walkers or a port's rows (not built)"));
+                    }
+                    // what the reverse adds into before the medium's covector is fetched, kept as the first reverse left it: the host's
+                    // covectors of the chart, the fovea, its weighing and prior, the switch and its rows, the heard rows and the walkers, and the
+                    // facets' drive sums on the card (given scratch below)
+                    let kept_cells = (
+                        self.chart_cov.borrow().clone(),
+                        self.fovea_cov.borrow().clone(),
+                        self.weigh_cov.borrow().clone(),
+                        self.prior_cov.borrow().clone(),
+                        self.switch_cov.borrow().clone(),
+                        self.switch_rows_out.borrow().clone(),
+                        self.heard_cov.borrow().clone(),
+                        self.walk_cov.borrow().clone(),
+                        *self.facet.borrow(),
+                    );
+                    let facet_scratch = match (field.chart.as_ref(), self.facet.borrow_mut().as_mut()) {
+                        (Some(c), Some(fc)) => {
+                            let dw2 = self.timed(Kind::Alloc, || self.take_zeroed::<i128>(c.w.len().max(1))).map_err(device)?;
+                            let dc2 = self.timed(Kind::Alloc, || self.take_zeroed::<i128>(c.chi.len().max(1))).map_err(device)?;
+                            (fc.dw, fc.dchi) = (dw2.device_ptr(), dc2.device_ptr());
+                            Some((dw2, dc2))
+                        }
+                        _ => None,
+                    };
+                    let mut sw2 = site_weight.to_vec();
+                    for (_, first, n, _, w) in self.ring_written.borrow().as_ref().map_or(&[][..], Vec::as_slice) {
+                        for &(t, _) in &w.closes {
+                            if let Some(slot) = sw2.get_mut(first + n + t) {
+                                *slot = (0, 1);
+                            }
+                        }
+                    }
+                    let g2 = self.timed(Kind::Alloc, || self.take_zeroed::<i128>(g.len())).map_err(device)?;
+                    let kept_level = match tower.as_deref_mut() {
+                        Some(tr) => {
+                            let scratch = |b: &Option<Pooled<'c, i128>>| -> Result<Option<Pooled<'c, i128>>> { b.as_ref().map(|b| self.timed(Kind::Alloc, || self.take_zeroed::<i128>(b.len())).map_err(device)).transpose() };
+                            let (c2, gg2) = (scratch(&tr.cg)?, scratch(&tr.gg)?);
+                            let kept = (tr.cwords, std::mem::replace(&mut tr.cg, c2), std::mem::replace(&mut tr.gg, gg2));
+                            // (the level's kernels add into its covector through their words' pointer too)
+                            tr.cwords.gcov = tr.cg.as_ref().map_or(0, |b| b.device_ptr());
+                            Some(kept)
+                        }
+                        None => None,
+                    };
+                    // the kernels that add into the material's covector through their words' pointers (its own and each ring's fades', the
+                    // second fades') take the scratch covector's
+                    let mut w2 = *words;
+                    let lay = field.layout();
+                    w2.gcov = g2.device_ptr();
+                    if w2.gfade != 0 {
+                        w2.gfade = g2.device_ptr() + 16 * lay.fade as u64;
+                    }
+                    let kept_second = self.second_fade.get();
+                    if let Some(mut s2) = kept_second.filter(|s2| s2.gfade != 0) {
+                        s2.gfade = g2.device_ptr() + 16 * lay.twin_fade as u64;
+                        self.second_fade.set(Some(s2));
+                    }
+                    self.dx_only.set(true);
+                    let second = self.reverse(field, &mut w2, &ticks, (&clocks, base_clock), &g2, &fread, &fscale, &lift, &masses, &totals, &classes, &unresolved, &site_pos, &mix_off, &mix_class, &mix_share, &sw2, &ported, sites, pairs, tower.as_deref_mut().zip(tb), None, loud.as_ref().map(|(b, l, v)| (&**b, &**l, &**v)), heard, woven.as_ref().map(|(r, gp, st)| (r.device_ptr(), gp.device_ptr(), st.as_slice())), chart_card.as_ref().map(|(chi, _, sb, pqm, cc, bb, jj)| (*chi, *pqm, *cc, *bb, *jj, sb.device_ptr())), fovea_card.as_ref().map(|(_, fc, fv, fnum, ft, (fc2, fv2, fn2, pv), (pc, ps, hp), (pw, wt, wm, tot, tk, wu, kk, nn), (qb, sw, rho, swd))| (fc.device_ptr(), fv.device_ptr(), fnum.device_ptr(), ft.device_ptr(), (fc2.device_ptr(), fv2.device_ptr(), fn2.device_ptr(), *pv), (pc.device_ptr(), ps.device_ptr(), *hp), (pw.device_ptr(), wt.device_ptr(), wm.device_ptr(), tot.device_ptr(), tk.device_ptr(), wu.device_ptr(), *kk, nn.device_ptr()), (qb.device_ptr(), *sw, meet_ab.as_ref().map_or(0, |b| b.device_ptr()), if *swd != 0 { rho.device_ptr() } else { 0 }))));
+                    self.dx_only.set(false);
+                    self.second_fade.set(kept_second);
+                    if let (Some(tr), Some((cw, cg, gg))) = (tower.as_deref_mut(), kept_level) {
+                        (tr.cwords, tr.cg, tr.gg) = (cw, cg, gg);
+                    }
+                    drop(facet_scratch);
+                    *self.chart_cov.borrow_mut() = kept_cells.0;
+                    *self.fovea_cov.borrow_mut() = kept_cells.1;
+                    *self.weigh_cov.borrow_mut() = kept_cells.2;
+                    *self.prior_cov.borrow_mut() = kept_cells.3;
+                    *self.switch_cov.borrow_mut() = kept_cells.4;
+                    *self.switch_rows_out.borrow_mut() = kept_cells.5;
+                    *self.heard_cov.borrow_mut() = kept_cells.6;
+                    *self.walk_cov.borrow_mut() = kept_cells.7;
+                    *self.facet.borrow_mut() = kept_cells.8;
+                    second?;
+                    Some(self.ring_dx.borrow_mut().take().ok_or(TowerError::Refused("a second reverse that fetched no medium's covector"))?)
+                }
+                _ => None,
+            };
+            *self.ring_dx.borrow_mut() = full_dx;
             // [arm A] The ring's return from the medium's covector at its sources, each region's into the run's ring covector.
             if let (Some(rg), Some(written), Some(dx)) = (field.ring.as_ref(), self.ring_written.borrow_mut().take(), self.ring_dx.borrow_mut().take()) {
                 use rayon::prelude::*;
-                let dx_ro = &dx;
+                let (dx_ro, cx_ro) = (&dx, consumers_dx.as_ref().unwrap_or(&dx));
                 let covs: Vec<Vec<i128>> = written
                     .par_iter()
                     .map(|(_, first, n, cls, w)| -> Result<Vec<i128>> {
-                        let dk: Vec<Vec<i64>> = (0..*n).map(|t| dx_ro[(first + t) * dw..(first + t + 1) * dw].to_vec()).collect();
-                        let dop: Vec<Vec<i64>> = (0..*n).map(|t| dx_ro[(first + n + t) * dw..(first + n + t + 1) * dw].to_vec()).collect();
+                        let split = |v: &[i64]| -> (Vec<Vec<i64>>, Vec<Vec<i64>>) { ((0..*n).map(|t| v[(first + t) * dw..(first + t + 1) * dw].to_vec()).collect(), (0..*n).map(|t| v[(first + n + t) * dw..(first + n + t + 1) * dw].to_vec()).collect()) };
+                        let ((dk, dop), (ck, cop)) = (split(dx_ro), split(cx_ro));
                         let mut c = vec![0i128; rg.len()];
-                        rg.returned_written(field.exponential(), cls, w, &dk, &dop, &mut c)?;
+                        rg.returned_written_from(field.exponential(), cls, w, &dk, &dop, &ck, &cop, &mut c)?;
                         Ok(c)
                     })
                     .collect::<Result<_>>()?;

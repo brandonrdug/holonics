@@ -121,6 +121,13 @@ pub struct RingRows {
     /// writes into the two encodings alone, so its kernels, tables, operators and heads stand as founded (a kernel founded flat stays flat,
     /// and only the figures it locates write). The text's line is `news held` or `write held`.
     pub held: bool,
+    /// [the Opus thread's order of December 4, 06:38 UTC (arm B′)] Whether `E_w` takes its covector from its consumers alone: at the
+    /// places where a figure closes, the medium's covector at the sources is read from a second return of the passage with her face's
+    /// comparison withheld at every closing place ([`RingRows::withheld_at_closes`]), so `E_w` takes only what the later places' faces
+    /// send back through the medium; `E_q` takes the pass's own. One second return withholds every closing place at once, so a closure's
+    /// rows take nothing from a later closing place's own face either (`agent-inferred`: a return a closing place costs a reverse each).
+    /// The text's line carries `consumers` after `news` or `write` (and `held`).
+    pub consumers: bool,
 }
 
 /// Where each block stands in the rows' material.
@@ -433,6 +440,7 @@ impl RingRows {
             write: Vec::new(),
             news: false,
             held: false,
+            consumers: false,
         })
     }
 
@@ -519,7 +527,7 @@ impl RingRows {
             out.push_str(&format!("\nlocated {}\nahead {}", self.located.iter().map(usize::to_string).collect::<Vec<_>>().join(" "), line(&self.ahead)));
         }
         if !self.write.is_empty() {
-            out.push_str(&format!("\n{}{} {}", if self.news { "news" } else { "write" }, if self.held { " held" } else { "" }, line(&self.write)));
+            out.push_str(&format!("\n{}{}{} {}", if self.news { "news" } else { "write" }, if self.held { " held" } else { "" }, if self.consumers { " consumers" } else { "" }, line(&self.write)));
         }
         out
     }
@@ -552,11 +560,14 @@ impl RingRows {
         // [arm A] the write-back's encodings, where their line follows
         if let Some(l) = lines.peek().copied().filter(|l| l.starts_with("write ") || l.starts_with("news ")) {
             lines.next();
-            let held = l.split_whitespace().nth(1) == Some("held");
-            let write: Vec<i32> = l.split_whitespace().skip(if held { 2 } else { 1 }).map(|w| w.parse::<i32>().map_err(|_| TowerError::Refused("ring: a `write` line that is not integers"))).collect::<Result<_>>()?;
+            let words: Vec<&str> = l.split_whitespace().collect();
+            let held = words.get(1) == Some(&"held");
+            let consumers = words.get(1 + usize::from(held)) == Some(&"consumers");
+            let write: Vec<i32> = words[1 + usize::from(held) + usize::from(consumers)..].iter().map(|w| w.parse::<i32>().map_err(|_| TowerError::Refused("ring: a `write` line that is not integers"))).collect::<Result<_>>()?;
             out = out.with_write(write)?;
             out.news = l.starts_with("news ");
             out.held = held;
+            out.consumers = consumers;
         }
         Ok(out)
     }
@@ -950,9 +961,29 @@ impl RingRows {
     /// tables, the operators, the addresses and the heads at each figure's first place, read on the medium as the forward read them. The
     /// heads' read of the written medium takes no covector (the first arm's, `agent-inferred`).
     pub fn returned_written(&self, exp: &Exponential, classes: &[usize], w: &Written, dx_known: &[Vec<i64>], dx_open: &[Vec<i64>], g: &mut [i128]) -> Result<()> {
+        self.returned_written_from(exp, classes, w, dx_known, dx_open, dx_known, dx_open, g)
+    }
+
+    /// [arm B′] The targets of a second return for `E_w`'s consumers ([`RingRows::consumers`]): `targets` with her face's comparison
+    /// withheld ([`crate::field::UNCOMPARED`]) at every place where a figure of `w` closes.
+    pub fn withheld_at_closes(w: &Written, targets: &[usize]) -> Vec<usize> {
+        let mut out = targets.to_vec();
+        for &(t, _) in &w.closes {
+            if let Some(slot) = out.get_mut(t) {
+                *slot = crate::field::UNCOMPARED;
+            }
+        }
+        out
+    }
+
+    /// [arm B′] **The write-back's return with `E_w` read from its consumers** ([`RingRows::returned_written`]): the closures' rows and
+    /// what returns through them from the medium's covector `close_known`, `close_open` at the closing places (a second return's, with
+    /// her face withheld there), the predictions' from `dx_known`, `dx_open` (the pass's own).
+    #[allow(clippy::too_many_arguments)]
+    pub fn returned_written_from(&self, exp: &Exponential, classes: &[usize], w: &Written, dx_known: &[Vec<i64>], dx_open: &[Vec<i64>], close_known: &[Vec<i64>], close_open: &[Vec<i64>], g: &mut [i128]) -> Result<()> {
         let off = self.offsets();
         let (n, dw, sq) = (classes.len(), self.width, ring_sum());
-        if g.len() < off.end || dx_known.len() != n || dx_open.len() != n || !self.writes() {
+        if g.len() < off.end || dx_known.len() != n || dx_open.len() != n || close_known.len() != n || close_open.len() != n || !self.writes() {
             return refuse("ring: a write-back's covector that does not span the rows or the passage");
         }
         let scan = &w.scan;
@@ -986,7 +1017,7 @@ impl RingRows {
                 .collect()
         };
         for &(t, f) in &w.closes {
-            let dx: Vec<i64> = row(dx_known, t).iter().zip(row(dx_open, t)).map(|(a, b)| a + b).collect();
+            let dx: Vec<i64> = row(close_known, t).iter().zip(row(close_open, t)).map(|(a, b)| a + b).collect();
             let dn = through(g, 0, &self.closed_written(&scan.figures[f].closed()), &dx);
             // the news `q P(r) − Σ P` back to the densities: `δP(r) = q δn(r) − Σ δn` (the density itself where the ring writes it)
             let dp: Vec<Vec<i128>> = dn.iter().zip(RINGS).map(|(v, q)| { let sum: i128 = v.iter().sum(); v.iter().map(|&d| if self.news { q as i128 * d - sum } else { d }).collect() }).collect();
@@ -1769,6 +1800,43 @@ mod tests {
         let off = rows.offsets();
         assert!(g[..off.write].iter().all(|&v| v == 0), "the held rows take no covector");
         assert!(g[off.write..].iter().any(|&v| v != 0), "the encodings take theirs");
+    }
+
+    /// [definition; arm B′] Read from its consumers, the closures' encoding `E_w` takes the covector given at the closing places and the
+    /// prediction's `E_q` the pass's own: each block equals the plain return's from that covector alone; the rows read back with
+    /// `consumers`, and the withheld targets are the closing places'.
+    #[test]
+    fn read_from_its_consumers_each_encoding_takes_its_own_covector() {
+        let exp = Exponential::new(FACE_BITS);
+        let mut z = 0x636f6e73u64;
+        let write: Vec<i32> = (0..2 * ring_sum() * D)
+            .map(|_| {
+                z = z.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+                (z.rotate_left(31) % (2 << MATERIAL_BITS)) as i32 - (1 << MATERIAL_BITS)
+            })
+            .collect();
+        let mut rows = drawn(0x636f_6e73, 3 << FACE_BITS).with_write(write).unwrap();
+        (rows.news, rows.held, rows.consumers) = (true, true, true);
+        let text = rows.to_text();
+        let mut lines = text.lines().peekable();
+        let head = lines.next().unwrap();
+        assert_eq!(RingRows::from_text(head, &mut lines).unwrap(), rows, "the `news held consumers` line reads back");
+        let classes = passage("12 * 7 = 84\n345 * 6 = 2070\n");
+        let n = classes.len();
+        let w = rows.scan_written(&exp, &rows.read(&exp), &classes, &medium(n, 3), 1).unwrap();
+        assert!(!w.closes.is_empty(), "figures close on the passage");
+        let withheld = RingRows::withheld_at_closes(&w, &classes);
+        assert!(withheld.iter().enumerate().all(|(t, &c)| (c == crate::field::UNCOMPARED) == w.closes.iter().any(|&(u, _)| u == t)), "withheld exactly at the closing places");
+        let (vk, vo, ck, co) = (medium(n, 5), medium(n, 7), medium(n, 11), medium(n, 13));
+        let (mut g, mut own, mut closing) = (vec![0i128; rows.len()], vec![0i128; rows.len()], vec![0i128; rows.len()]);
+        rows.returned_written_from(&exp, &classes, &w, &vk, &vo, &ck, &co, &mut g).unwrap();
+        rows.returned_written(&exp, &classes, &w, &vk, &vo, &mut own).unwrap();
+        rows.returned_written(&exp, &classes, &w, &ck, &co, &mut closing).unwrap();
+        let off = rows.offsets();
+        let half = ring_sum() * D;
+        assert_eq!(g[off.write..off.write + half], closing[off.write..off.write + half], "E_w takes the closing places' covector");
+        assert_eq!(g[off.write + half..off.end], own[off.write + half..off.end], "E_q takes the pass's own");
+        assert_ne!(closing[off.write..off.write + half], own[off.write..off.write + half], "the two covectors differ at the closures");
     }
 
     /// [definition; A2] Writing news, the write-back's return is still its sources' covector (`Q₀` read as a baseline: the central
