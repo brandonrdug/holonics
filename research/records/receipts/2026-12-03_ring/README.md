@@ -103,3 +103,7 @@ lead's `read-kind-parts` rows of the held prose panel at both s3 means:
 - [`r1_s3_open_chain_control.out`](r1_s3_open_chain_control.out) and [`r1_s3_open_chain_arm.out`](r1_s3_open_chain_arm.out), from
   the open-systems receipts' `open_chain.py`, score G-O1 and G-G1;
 - [`r1_founding_ring_reach.out`](r1_founding_ring_reach.out), from `ring_reach.py` on the founded digit kernels, scores G-O2.
+
+**R1b at its third step** (scored in the unfolding guesses, "R1b"). [`r1b_pivots.out`](r1b_pivots.out) reads the lead's ring dumps
+at the founding and at the s3 mean: every digit's pivot stays at place value, and that scores (f).
+[`r1b_s3_prose_read.out`](r1b_s3_prose_read.out) scores (d); [`r1b_s3_open_chain.out`](r1b_s3_open_chain.out) stands beside it.
