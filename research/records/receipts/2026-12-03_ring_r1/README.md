@@ -132,3 +132,29 @@ host's locks with the card's process list empty.
   tests 245 passed with 15 ignored; the width census holds at 127 literal shifts in the engine. No kernel changed and the bits run above
   is the ring's own reproduction, so gate 3 was not run again (the line's state carries no ring, so its reproduction does not reach the
   scan; `agent-inferred`).
+
+## R2: the check one place ahead (the build)
+
+The Opus lead's order (`formal/r2/ORDER_R2.md`, fixed 02:43 UTC on December 4). Where the ring's rows carry `located` (the symbols the
+menu found a pivot for) and `ahead` (a head over her read), each compared place also weighs a figure that closes one place after the
+candidate: `P_ac = K_c ⋆ perm(P_a)`, `L(ac) = Σ_q log₂ q⟨P_ac, Q⟩`, `r1(a) = log₂ mean_c 2^L(ac)`, `(open, g0, g1) = softmax₂(0, h0, h1)`
+and `z(a) = log₂(open + g0 2^L(a) + g1 2^r1(a))` (`field/ring.rs`: `ahead_read`, `ahead_closure`, the forward in `scan_with` and the
+chain back in `returned`). Where `g1` reads zero at a place the place takes R1d's join and return unchanged. Rows without the two lines
+are R1d's in their material and their text. The card path is unchanged: it calls the host's scan and return. Build e5wn (with
+`write-cross-rows … shown|rules`).
+
+- **Controls (gate 2).** Three new tests in `holonics-engine`:
+  - a shut ahead head is the join without it, bit for bit, in the scan, the codes and the return, and the rows' text with the two lines
+    reads back;
+  - planted rows with the gate shut and the ahead head open make the joined face favour `4`, the true leading digit of `8 * 6 = 48`, at
+    its first place, by more than 64 times every other digit;
+  - the return matches the code's central difference on every entry of the ahead head and a sample of every block.
+- **The ruler's time** (350 places of the line's alphabet, the ahead head weighing all 349 compared places): the scan 52 ms against 37
+  without it, the return 68 ms against 40.
+- **R1d's law reproduced.** R1d's rows with `located 20 … 29` and the ahead head's bias at the floor, founded on P1c's state, trained 30
+  sections: `GATE_REPRO sections=30 line_lines=30 equal=30 EQUAL` against R1d's step 1 (03:17:55 UTC).
+- **The card's parity**, P1's step-6 mean with planted R2 rows (every block drawn, the ahead head weighing every place), 3 sections,
+  03:25 UTC: `read_and_return_opening unequal=0`, `switch_rows unequal=0`, `STORE_PARITY_DONE … EQUAL` (card 8,858 ms, host 421,801 ms).
+- **Gate 1.** `GATE1_EXIT 0` at 03:28:28 UTC; the engine's host tests 248 passed with 15 ignored.
+- **Gate 3 was not run.** The line's state carries no ring, so its reproduction does not reach the change; the reproduction of R1d above
+  is the ring's own (`agent-inferred`).

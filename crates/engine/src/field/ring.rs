@@ -16,6 +16,19 @@
 //!           (for the ground or the mark, its density as it stands: the close),  her face p′(a) ∝ p(a) 2^z(a)
 //! ```
 //!
+//! [definition; the Opus lead's order of December 4 (R2, `formal/r2/ORDER_R2.md`, fixed 02:43 UTC)] **The check one place ahead.** Where
+//! the rows hold the `located` symbols `S` (the menu's pivots) and the `ahead` head, the join weighs a figure that closes one place
+//! after the candidate:
+//!
+//! ```text
+//! two       P_ac = K_c ⋆ perm(P_a),  L(ac) = Σ_q log₂(q ⟨P_ac, Q⟩)          (a, c in S: the figure stepped by a, then by c, on each ring)
+//! ahead     r1(a) = log₂ mean_(c in S) 2^L(ac) for a in S, zero for every other symbol and for the ground and the mark
+//! weights   (open, g0, g1) = softmax₂(0, h0, h1),  h0 the gate's head,  h1 = ⟨w1, r̂⟩ + c1,  open = 1 − g0 − g1 at the density's grain
+//! join      z(a) = log₂(open + g0 2^L(a) + g1 2^r1(a))
+//! ```
+//!
+//! Where `g1` reads zero at a place the place takes the join above unchanged (`g = σ₂(h0)`), bit for bit: a shut ahead head is R1d's law.
+//!
 //! Founded at zero every kernel and every table is uniform, so `⟨P_a, Q⟩ = 1/q` and `z = 0` at every place: the joined face is her
 //! face, bit for bit. The ruler's fit is what moves it.
 //!
@@ -91,6 +104,11 @@ pub struct RingRows {
     pub slopes: Vec<i32>,
     /// The heads' biases, `[heads()]` on `2^(−16)` bits.
     pub biases: Vec<i32>,
+    /// [the Opus lead's order of December 4 (R2)] The symbols the check one place ahead sums its next symbol over (the menu's located
+    /// pivots), ascending; empty where the rows hold no ahead head.
+    pub located: Vec<usize>,
+    /// The ahead head's slopes over her read `[D]` on `2^(−24)`, then its bias on `2^(−16)` bits; empty where none.
+    pub ahead: Vec<i32>,
 }
 
 /// Where each block stands in the rows' material.
@@ -101,17 +119,20 @@ pub struct RingOffsets {
     pub tables: usize,
     pub slopes: usize,
     pub biases: usize,
+    /// The ahead head's slopes and bias (as long as `end` where the rows hold none).
+    pub ahead: usize,
     pub end: usize,
 }
 
 impl RingOffsets {
-    pub fn of(alphabet: usize, width: usize) -> Self {
+    pub fn of(alphabet: usize, width: usize, ahead: bool) -> Self {
         let kernels = 0;
         let ops = kernels + alphabet * ring_sum();
         let tables = ops + alphabet * SLOTS;
         let slopes = tables + SLOTS * cube_sum();
         let biases = slopes + heads() * width;
-        Self { kernels, ops, tables, slopes, biases, end: biases + heads() }
+        let at = biases + heads();
+        Self { kernels, ops, tables, slopes, biases, ahead: at, end: at + if ahead { width + 1 } else { 0 } }
     }
 }
 
@@ -181,6 +202,23 @@ fn closure(exp: &Exponential, g: u64, l: i64) -> (i64, i128, i128) {
     let r = (num_r << DENSITY_BITS) / m as i128;
     let s = (num_s << DENSITY_BITS) / m as i128;
     (z, r, s)
+}
+
+/// [definition; the Opus lead's order of December 4 (R2)] **The join with the check one place ahead**: `z = log₂(open + g0 2^L0 + g1 2^r1)`
+/// on `2^(−16)` bits, read as `M + log₂(open 2^(−M) + g0 2^(L0 − M) + g1 2^(r1 − M))` with `M = max(0, L0, r1)` so every exponential stays
+/// under one; with its slopes on `2^(−30)`, `s0 = ∂z/∂L0 = g0 2^L0/m` and `s1 = ∂z/∂r1 = g1 2^r1/m` (`m` the sum), whence in the heads'
+/// logits `∂z/∂h0 = s0 − g0` and `∂z/∂h1 = s1 − g1` (a bit of `z` a bit of logit, before the logit's `ln 2`). At `L0 = r1 = 0` it is zero
+/// exactly: the three weights sum to one at the density's grain.
+fn ahead_closure(exp: &Exponential, open: u64, g0: u64, g1: u64, l0: i64, r1: i64) -> (i64, i128, i128) {
+    let top = l0.max(r1).max(0);
+    let term = |g: u64, x: i64| {
+        let e = if x == top { 1u128 << UNIT_BITS } else { exp.below_one(i128::from(x - top)) }; // 2^(x − M) on 2^(−62)
+        ((u128::from(g) << (UNIT_BITS - DENSITY_BITS)) * e) >> UNIT_BITS
+    };
+    let (t_open, t0, t1) = (term(open, 0), term(g0, l0), term(g1, r1));
+    let m = (t_open + t0 + t1).max(1);
+    let z = top + log2_face(m, FACE_BITS) as i64;
+    (z, ((t0 as i128) << DENSITY_BITS) / m as i128, ((t1 as i128) << DENSITY_BITS) / m as i128)
 }
 
 /// A head's logit from her read: `release(⟨slopes, r̂⟩, 24) + bias`, on `2^(−16)` bits.
@@ -302,7 +340,24 @@ pub struct Compared {
     pub terms: Vec<i64>,
     /// Each candidate's inner product per ring, on `2^(−60)`.
     inners: Vec<[u128; 4]>,
+    /// [R2] The check one place ahead, where the rows hold it and its weight is not zero at this place.
+    ahead: Option<Ahead>,
     pub joined: TowerFace,
+}
+
+/// [the Opus lead's order of December 4 (R2)] A compared place's check one place ahead.
+#[derive(Clone, Debug)]
+struct Ahead {
+    /// The three weights `(open, g0, g1)` on `2^(−30)`, `open = 1 − g0 − g1`.
+    open: u64,
+    g0: u64,
+    g1: u64,
+    /// `r1(a)` for every candidate on `2^(−16)` bits (zero off the located symbols).
+    r1: Vec<i64>,
+    /// `L(ac)` for each located pair (`a` major) on `2^(−16)` bits.
+    pair: Vec<i64>,
+    /// Each pair's inner product per ring, on `2^(−60)`.
+    inners: Vec<[u128; 4]>,
 }
 
 /// The scan of one region.
@@ -328,7 +383,7 @@ impl RingRows {
         if mark >= alphabet || ground >= alphabet || mark == ground || width == 0 {
             return refuse("ring: a mark or a ground that is no class of the alphabet, the two alike, or no read");
         }
-        let off = RingOffsets::of(alphabet, width);
+        let off = RingOffsets::of(alphabet, width, false);
         Ok(Self {
             alphabet,
             width,
@@ -339,11 +394,28 @@ impl RingRows {
             tables: vec![0; off.slopes - off.tables],
             slopes: vec![0; off.biases - off.slopes],
             biases: vec![0; off.end - off.biases],
+            located: Vec::new(),
+            ahead: Vec::new(),
         })
     }
 
+    /// [the Opus lead's order of December 4 (R2)] These rows with the check one place ahead: the located symbols and the ahead head (its
+    /// slopes over her read, then its bias). Refused where a located symbol is no class, the ground or the mark, or the head is not her
+    /// read's width and one.
+    pub fn with_ahead(mut self, located: Vec<usize>, ahead: Vec<i32>) -> Result<Self> {
+        let mut sorted = located.clone();
+        sorted.sort_unstable();
+        sorted.dedup();
+        if located.is_empty() || sorted != located || located.iter().any(|&c| c >= self.alphabet || c == self.mark || c == self.ground) || ahead.len() != self.width + 1 {
+            return refuse("ring: located symbols that are not ascending classes off the ground and the mark, or an ahead head not her read's width and one");
+        }
+        self.located = located;
+        self.ahead = ahead;
+        Ok(self)
+    }
+
     pub fn offsets(&self) -> RingOffsets {
-        RingOffsets::of(self.alphabet, self.width)
+        RingOffsets::of(self.alphabet, self.width, !self.ahead.is_empty())
     }
 
     /// The rows' length in the material.
@@ -357,7 +429,7 @@ impl RingRows {
 
     /// The rows in the material's order.
     pub fn material(&self) -> Vec<i32> {
-        [&self.kernels[..], &self.ops, &self.tables, &self.slopes, &self.biases].concat()
+        [&self.kernels[..], &self.ops, &self.tables, &self.slopes, &self.biases, &self.ahead].concat()
     }
 
     /// The rows set from the material's order.
@@ -370,14 +442,16 @@ impl RingRows {
         self.ops.copy_from_slice(&m[off.ops..off.tables]);
         self.tables.copy_from_slice(&m[off.tables..off.slopes]);
         self.slopes.copy_from_slice(&m[off.slopes..off.biases]);
-        self.biases.copy_from_slice(&m[off.biases..off.end]);
+        self.biases.copy_from_slice(&m[off.biases..off.ahead]);
+        self.ahead.copy_from_slice(&m[off.ahead..off.end]);
         Ok(())
     }
 
-    /// The text: `ring A D mark M ground G`, then the kernels', the operators', the tables', the slopes' and the biases' lines.
+    /// The text: `ring A D mark M ground G`, then the kernels', the operators', the tables', the slopes' and the biases' lines, and where
+    /// the rows hold the check one place ahead, `located` and its symbols, then `ahead` and the head's slopes and bias.
     pub fn to_text(&self) -> String {
         let line = |v: &[i32]| v.iter().map(i32::to_string).collect::<Vec<_>>().join(" ");
-        format!(
+        let mut out = format!(
             "ring {} {} mark {} ground {}\n{}\n{}\n{}\n{}\n{}",
             self.alphabet,
             self.width,
@@ -388,11 +462,15 @@ impl RingRows {
             line(&self.tables),
             line(&self.slopes),
             line(&self.biases)
-        )
+        );
+        if !self.ahead.is_empty() {
+            out.push_str(&format!("\nlocated {}\nahead {}", self.located.iter().map(usize::to_string).collect::<Vec<_>>().join(" "), line(&self.ahead)));
+        }
+        out
     }
 
     /// The rows from their text ([`RingRows::to_text`]).
-    pub fn from_text(head: &str, lines: &mut dyn Iterator<Item = &str>) -> Result<Self> {
+    pub fn from_text<'a>(head: &str, lines: &mut std::iter::Peekable<impl Iterator<Item = &'a str>>) -> Result<Self> {
         const BAD: &str = "ring: a head that is not `ring A D mark M ground G`, or a line that is not integers of its block's length";
         let words: Vec<&str> = head.split_whitespace().collect();
         let number = |i: usize| words.get(i).and_then(|w| w.parse::<usize>().ok()).ok_or(TowerError::Refused(BAD));
@@ -406,6 +484,15 @@ impl RingRows {
                 return refuse(BAD);
             }
             *block = row;
+        }
+        // [R2] the check one place ahead, where its two lines follow
+        if let Some(l) = lines.peek().copied().filter(|l| l.starts_with("located ")) {
+            lines.next();
+            const AHEAD: &str = "ring: a `located` line that is not classes, or no `ahead` line of integers after it";
+            let located: Vec<usize> = l.split_whitespace().skip(1).map(|w| w.parse::<usize>().map_err(|_| TowerError::Refused(AHEAD))).collect::<Result<_>>()?;
+            let a = lines.next().filter(|l| l.starts_with("ahead ")).ok_or(TowerError::Refused(AHEAD))?;
+            let ahead: Vec<i32> = a.split_whitespace().skip(1).map(|w| w.parse::<i32>().map_err(|_| TowerError::Refused(AHEAD))).collect::<Result<_>>()?;
+            out = out.with_ahead(located, ahead)?;
         }
         Ok(out)
     }
@@ -429,6 +516,48 @@ impl RingRows {
 
     fn head(&self, h: usize, read: &[i32]) -> i64 {
         head_logit(&self.slopes[h * self.width..(h + 1) * self.width], self.biases[h], read)
+    }
+
+    /// [R2] The ahead head's logit from her read.
+    fn ahead_logit(&self, read: &[i32]) -> i64 {
+        head_logit(&self.ahead[..self.width], self.ahead[self.width], read)
+    }
+
+    /// [R2] The check one place ahead at a compared place whose figure's permuted densities are `ms`: each located pair's `L(ac)` (the
+    /// figure stepped by `a`, then by `c`, on every ring) and each located candidate's `r1(a) = log₂ mean_c 2^L(ac)`.
+    fn ahead_read(&self, exp: &Exponential, rd: &RingRead, fig: &Figure, ms: &[Vec<u64>], g0: u64, g1: u64) -> Ahead {
+        let located = &self.located;
+        let n = located.len();
+        let mut pair = vec![0i64; n * n];
+        let mut inners = vec![[0u128; 4]; n * n];
+        for (ring, &q) in RINGS.iter().enumerate() {
+            let us = units(q);
+            let qd = &fig.predicted[ring].q;
+            let sq: u128 = qd.iter().map(|&x| u128::from(x)).sum();
+            for (ia, &a) in located.iter().enumerate() {
+                // the step by a, then the second step's permutation, and its correlation with Q kept unreleased
+                let pa = convolved(&ms[ring], &rd.kernels[a][ring], q);
+                let mp = permuted(&pa, &fig.stride[ring], &us, q);
+                let smp: u128 = mp.iter().map(|&x| u128::from(x)).sum();
+                let cx: Vec<u128> = (0..q).map(|d| (0..q).map(|u| u128::from(mp[u]) * u128::from(qd[(u + d) % q])).sum()).collect();
+                for (ic, &c) in located.iter().enumerate() {
+                    let ip90: u128 = rd.kernels[c][ring].iter().zip(&cx).map(|(&kd, &cv)| u128::from(kd) * cv).sum();
+                    inners[ia * n + ic][ring] = ip90 >> DENSITY_BITS;
+                    let (num, den) = (q as u128 * ip90, smp * rd.ksum[c][ring] * sq);
+                    if num != den {
+                        pair[ia * n + ic] += (log2_reading_at(num.max(1), FACE_BITS) - log2_reading_at(den.max(1), FACE_BITS)) as i64;
+                    }
+                }
+            }
+        }
+        let mut r1 = vec![0i64; self.alphabet];
+        for (ia, &a) in located.iter().enumerate() {
+            let row = &pair[ia * n..(ia + 1) * n];
+            let top = row.iter().copied().max().unwrap_or(0);
+            let sum: u128 = row.iter().map(|&l| if l == top { 1u128 << UNIT_BITS } else { exp.below_one(i128::from(l - top)) }).sum();
+            r1[a] = top + log2_face((sum / n as u128).max(1), FACE_BITS) as i64;
+        }
+        Ahead { open: ONE - g0 - g1, g0, g1, r1, pair, inners }
     }
 
     fn pi(&self, rd: &RingRead, c: Option<usize>) -> Vec<u64> {
@@ -576,14 +705,24 @@ impl RingRows {
                     }
                     terms[a] = l;
                 }
+                // [R2] the check one place ahead, where the rows hold it and its weight is not zero here
+                let ahead = if self.ahead.is_empty() {
+                    None
+                } else {
+                    let w = softmax2(exp, &[0, self.head(gate_head(), read(t)), self.ahead_logit(read(t))]);
+                    (w[2] != 0).then(|| self.ahead_read(exp, &scan.read, fig, &ms, w[1], w[2]))
+                };
                 // the joined face: her masses times 2^(z − peak), z the closure against its foil
-                let z: Vec<i64> = terms.iter().map(|&l| closure(exp, gate, l).0).collect();
+                let z: Vec<i64> = match &ahead {
+                    None => terms.iter().map(|&l| closure(exp, gate, l).0).collect(),
+                    Some(ah) => terms.iter().zip(&ah.r1).map(|(&l, &r)| ahead_closure(exp, ah.open, ah.g0, ah.g1, l, r).0).collect(),
+                };
                 let peak = z.iter().copied().max().unwrap_or(0);
                 let masses: Vec<u128> = face.masses.iter().zip(&z).map(|(&m, &zz)| (m * exp.below_one(i128::from(zz - peak))) >> UNIT_BITS).collect();
                 let total = masses.iter().sum::<u128>().max(1);
                 scan.by_place.resize(t + 1, None);
                 scan.by_place[t] = Some(scan.compared.len());
-                scan.compared.push(Compared { t, figure, opens, gate, terms, inners, joined: TowerFace { masses, total } });
+                scan.compared.push(Compared { t, figure, opens, gate, terms, inners, ahead, joined: TowerFace { masses, total } });
             }
             // the written symbol: a close, or a step of the open figure (opening one where none stands)
             if c == self.ground || c == self.mark {
@@ -663,17 +802,36 @@ impl RingRows {
                     p as i128 - if a == x { 1i128 << COVECTOR_BITS } else { 0 }
                 })
                 .collect();
-            let gate = i128::from(cp.gate);
-            // the closure's slopes at each candidate: r = ∂z/∂L and s = ∂z/∂g, on 2^(−30)
-            let slopes: Vec<(i128, i128)> = cp.terms.iter().map(|&l| { let (_, r, s) = closure(exp, cp.gate, l); (r, s) }).collect();
-            // the gate: dg = Σ_a dz(a) s(a)
-            let dg = release(dz.iter().zip(&slopes).map(|(&d, &(_, sa))| d * sa).sum(), DENSITY_BITS);
-            let gg = release(gate * (i128::from(ONE) - gate), DENSITY_BITS);
-            let dl_gate = release(ln2 * release(gg * dg, DENSITY_BITS), LN2_BITS);
+            // the closure's slope in L at each candidate (∂z/∂L on 2^(−30)), the gate head's logit covector and, with the check one
+            // place ahead, each candidate's covector at r1 (a bit of r1 on 2^(−24)) and the ahead head's logit covector
+            let (dl_dl, dl_gate, ahead_back): (Vec<i128>, i128, Option<(Vec<i128>, i128)>) = match &cp.ahead {
+                None => {
+                    let gate = i128::from(cp.gate);
+                    // r = ∂z/∂L and s = ∂z/∂g; the gate: dg = Σ_a dz(a) s(a)
+                    let slopes: Vec<(i128, i128)> = cp.terms.iter().map(|&l| { let (_, r, s) = closure(exp, cp.gate, l); (r, s) }).collect();
+                    let dg = release(dz.iter().zip(&slopes).map(|(&d, &(_, sa))| d * sa).sum(), DENSITY_BITS);
+                    let gg = release(gate * (i128::from(ONE) - gate), DENSITY_BITS);
+                    (slopes.iter().map(|s| s.0).collect(), release(ln2 * release(gg * dg, DENSITY_BITS), LN2_BITS), None)
+                }
+                Some(ah) => {
+                    // s0 = ∂z/∂L0 and s1 = ∂z/∂r1; the heads: ∂z/∂h0 = s0 − g0 and ∂z/∂h1 = s1 − g1
+                    let sl: Vec<(i128, i128)> = cp.terms.iter().zip(&ah.r1).map(|(&l, &r)| { let (_, s0, s1) = ahead_closure(exp, ah.open, ah.g0, ah.g1, l, r); (s0, s1) }).collect();
+                    let d0 = release(dz.iter().zip(&sl).map(|(&d, &(s0, _))| d * (s0 - i128::from(ah.g0))).sum(), DENSITY_BITS);
+                    let d1 = release(dz.iter().zip(&sl).map(|(&d, &(_, s1))| d * (s1 - i128::from(ah.g1))).sum(), DENSITY_BITS);
+                    let dr1: Vec<i128> = dz.iter().zip(&sl).map(|(&d, &(_, s1))| release(s1 * d, DENSITY_BITS)).collect();
+                    (sl.iter().map(|s| s.0).collect(), release(ln2 * d0, LN2_BITS), Some((dr1, release(ln2 * d1, LN2_BITS))))
+                }
+            };
             let gh = gate_head();
             g[off.biases + gh] += dl_gate;
             for (slot, &r) in g[off.slopes + gh * self.width..off.slopes + (gh + 1) * self.width].iter_mut().zip(read(cp.t)) {
                 *slot += dl_gate * i128::from(r);
+            }
+            if let Some((_, dl1)) = &ahead_back {
+                g[off.ahead + self.width] += dl1;
+                for (slot, &r) in g[off.ahead..off.ahead + self.width].iter_mut().zip(read(cp.t)) {
+                    *slot += dl1 * i128::from(r);
+                }
             }
             let fig = &scan.figures[cp.figure];
             let before: Vec<Vec<u64>> = if cp.opens {
@@ -695,7 +853,7 @@ impl RingRows {
                     if ip == 0 && cp.terms[a] == 0 {
                         continue;
                     }
-                    let dl = release(slopes[a].0 * dz[a], DENSITY_BITS); // on 2^(−24) a bit of L
+                    let dl = release(dl_dl[a] * dz[a], DENSITY_BITS); // on 2^(−24) a bit of L
                     if dl == 0 {
                         continue;
                     }
@@ -730,6 +888,70 @@ impl RingRows {
                     for d in 0..q {
                         dm[u] += release(dc[d] * i128::from(qd[(u + d) % q]), DENSITY_BITS);
                         d_q[cp.figure][ring][(u + d) % q] += release(dc[d] * i128::from(m[u]), DENSITY_BITS);
+                    }
+                }
+                // [R2] the check one place ahead: each pair's term back through c's kernel, the second step's correlation with Q and its
+                // stride, then a's kernel and the first step, into M (beside the candidates' above), Q, the stride and the two kernels
+                if let (Some(ah), Some((dr1, _))) = (&cp.ahead, &ahead_back) {
+                    let located = &self.located;
+                    let n = located.len();
+                    let mut dkc = vec![[0i128; LONGEST]; n];
+                    for (ia, &a) in located.iter().enumerate() {
+                        if dr1[a] == 0 {
+                            continue;
+                        }
+                        // ∂r1/∂L(ac): each pair's share of the mean, on 2^(−30)
+                        let row = &ah.pair[ia * n..(ia + 1) * n];
+                        let top = row.iter().copied().max().unwrap_or(0);
+                        let es: Vec<u128> = row.iter().map(|&l| if l == top { 1u128 << UNIT_BITS } else { exp.below_one(i128::from(l - top)) }).collect();
+                        let total = es.iter().sum::<u128>().max(1);
+                        let ka = &rd.kernels[a][ring];
+                        let pa = convolved(&m, ka, q);
+                        let mp = permuted(&pa, &fig.stride[ring], &us, q);
+                        let csa = correlated(&mp, qd, q);
+                        let mut dcs = vec![0i128; q];
+                        for (ic, &c) in located.iter().enumerate() {
+                            let dl = release(dr1[a] * ((es[ic] << DENSITY_BITS) / total) as i128, DENSITY_BITS);
+                            if dl == 0 {
+                                continue;
+                            }
+                            let dip = release(div_nearest(dl << (2 * DENSITY_BITS), ah.inners[ia * n + ic][ring].max(1) as i128) * inv_ln2, LN2_BITS);
+                            let kc = &rd.kernels[c][ring];
+                            for d in 0..q {
+                                dkc[ic][d] += release(dip * i128::from(csa[d]), DENSITY_BITS);
+                                dcs[d] += release(dip * i128::from(kc[d]), DENSITY_BITS);
+                            }
+                        }
+                        // C′ = corr(M′, Q): into M′ and Q
+                        let mut dmp = vec![0i128; q];
+                        for u in 0..q {
+                            for d in 0..q {
+                                dmp[u] += release(dcs[d] * i128::from(qd[(u + d) % q]), DENSITY_BITS);
+                                d_q[cp.figure][ring][(u + d) % q] += release(dcs[d] * i128::from(mp[u]), DENSITY_BITS);
+                            }
+                        }
+                        // M′ = perm(P_a): into P_a and the stride
+                        let mut dpa = vec![0i128; q];
+                        for (i, &b) in us.iter().enumerate() {
+                            for s in 0..q {
+                                let v = dmp[(b * s) % q];
+                                dpa[s] += release(i128::from(fig.stride[ring][i]) * v, DENSITY_BITS);
+                                d_stride[cp.figure][ring][i] += release(i128::from(pa[s]) * v, DENSITY_BITS);
+                            }
+                        }
+                        // P_a = M ⊛ K_a: into K_a and M
+                        let mut dka = vec![0i128; q];
+                        for u in 0..q {
+                            for d in 0..q {
+                                let v = dpa[(u + d) % q];
+                                dka[d] += release(i128::from(m[u]) * v, DENSITY_BITS);
+                                dm[u] += release(i128::from(ka[d]) * v, DENSITY_BITS);
+                            }
+                        }
+                        kern(g, a, ring, &dka);
+                    }
+                    for (ic, &c) in located.iter().enumerate() {
+                        kern(g, c, ring, &dkc[ic][..q]);
                     }
                 }
                 // M(u) = Σ_b β(b) Σ_s P(s) [u = b s]: into the density before and the stride
@@ -955,7 +1177,7 @@ mod tests {
             assert_eq!(&cp.joined, her[cp.t].as_ref().unwrap(), "place {}: the joined face is hers", cp.t);
         }
         let text = rows.to_text();
-        let mut lines = text.lines();
+        let mut lines = text.lines().peekable();
         let head = lines.next().unwrap();
         assert_eq!(RingRows::from_text(head, &mut lines).unwrap(), rows);
         assert_eq!(rows.material().len(), rows.len());
@@ -1057,6 +1279,135 @@ mod tests {
         assert!(checked >= 20 && agreed * 10 >= checked * 9, "{agreed} of {checked} entries agree");
     }
 
+    /// Rows with every block drawn within `span` bits of zero (a slope within `span` material grains of it).
+    fn drawn(seed: u64, span: i32) -> RingRows {
+        let mut rows = RingRows::founded(A, D, 13, 12).unwrap();
+        let mut z = seed;
+        let mut m = rows.material();
+        for v in m.iter_mut() {
+            z = z.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            *v = ((z.rotate_left(31) % (2 * span as u64 + 1)) as i64 - i64::from(span)) as i32;
+        }
+        rows.set_material(&m).unwrap();
+        rows
+    }
+
+    /// [definition; R2] A shut ahead head (its bias at the floor) is the join without it, bit for bit: the scan's faces, the codes and the
+    /// return on every other row; its own rows take no covector. The rows' text with the two lines reads back.
+    #[test]
+    fn a_shut_ahead_head_is_the_join_without_it_bit_for_bit() {
+        let exp = Exponential::new(FACE_BITS);
+        let rows = drawn(0x5368_7574, 3 << FACE_BITS);
+        let mut ahead = vec![1 << FACE_BITS; D];
+        ahead.push(i32::MIN);
+        let shut = rows.clone().with_ahead((0..10).collect(), ahead).unwrap();
+        assert_eq!(shut.len(), rows.len() + D + 1);
+        let text = shut.to_text();
+        let mut lines = text.lines().peekable();
+        let head = lines.next().unwrap();
+        assert_eq!(RingRows::from_text(head, &mut lines).unwrap(), shut, "the rows with the check one place ahead read back");
+        let classes = passage("12 * 7 = 84\n345 * 6 = 2070\n8 * 6 = 48\n");
+        let (her, reads) = (her(classes.len(), 11), reads(classes.len(), 13));
+        let (a, b) = (rows.scan(&exp, &classes, &reads, &her).unwrap(), shut.scan(&exp, &classes, &reads, &her).unwrap());
+        assert!(b.compared.iter().all(|cp| cp.ahead.is_none()), "a shut head weighs nothing at any place");
+        assert_eq!(a.compared.iter().map(|cp| &cp.joined).collect::<Vec<_>>(), b.compared.iter().map(|cp| &cp.joined).collect::<Vec<_>>());
+        assert_eq!(rows.codes(&classes, &a), shut.codes(&classes, &b));
+        let (mut ga, mut gb) = (vec![0i128; rows.len()], vec![0i128; shut.len()]);
+        rows.returned(&exp, &classes, &classes, &reads, &a, &mut ga).unwrap();
+        shut.returned(&exp, &classes, &classes, &reads, &b, &mut gb).unwrap();
+        assert_eq!(&gb[..rows.len()], &ga[..]);
+        assert!(gb[rows.len()..].iter().all(|&v| v == 0));
+    }
+
+    /// [definition; R2] Planted rows that read each digit's value on every ring and the product's table, with the gate shut and the ahead
+    /// head open, make the joined face favour the true leading digit of `8 * 6 = 48` at its first place, where her face is flat and the
+    /// check at the close reads nothing: only `4` has a next digit with which the figure closes on all four rings.
+    #[test]
+    fn the_check_one_place_ahead_favours_a_products_leading_digit() {
+        let exp = Exponential::new(FACE_BITS);
+        let mut rows = RingRows::founded(A, D, 13, 12).unwrap();
+        let big = 40i32 << FACE_BITS;
+        let (stride_at, kern_at, table_at) = ring_starts();
+        for (ring, &q) in RINGS.iter().enumerate() {
+            for c in 0..10 {
+                rows.kernels[c * ring_sum() + kern_at[ring] + c % q] = big;
+            }
+            let us = units(q);
+            rows.biases[stride_at[ring] + us.iter().position(|&b| b == 10 % q).unwrap()] = big;
+            for x in 0..q {
+                for y in 0..q {
+                    rows.tables[table_at[ring] + (x * q + y) * q + (x * y) % q] = big;
+                }
+            }
+        }
+        rows.ops[10 * SLOTS] = big;
+        rows.biases[address_head(0, 3)] = big;
+        rows.biases[address_head(1, 1)] = big;
+        rows.biases[address_head(2, 2)] = big;
+        rows.biases[gate_head()] = -big; // the check at the close shut
+        let mut ahead = vec![0; D];
+        ahead.push(big); // the check one place ahead open
+        let rows = rows.with_ahead((0..10).collect(), ahead).unwrap();
+        let classes = passage("8 * 6 = 48");
+        let n = classes.len();
+        let at = n - 2;
+        let flat: Vec<Option<TowerFace>> = (0..n).map(|t| (t == at).then(|| face_of(vec![1u128 << (FACE_BITS + MATERIAL_BITS); A]))).collect();
+        let scan = rows.scan(&exp, &classes, &vec![vec![0; D]; n], &flat).unwrap();
+        let cp = scan.compared.iter().find(|c| c.t == at).unwrap();
+        let ah = cp.ahead.as_ref().expect("the ahead head weighs the place");
+        let best = (0..10).max_by_key(|&a| cp.joined.masses[a]).unwrap();
+        assert_eq!(best, 4, "the leading digit: r1 {:?}", &ah.r1[..10]);
+        assert!(cp.joined.masses[4] > 64 * (0..10).filter(|&a| a != 4).map(|a| cp.joined.masses[a]).max().unwrap(), "the true digit stands far over every other");
+    }
+
+    /// [definition; R2] With the check one place ahead the return is still the code's covector: every entry of the ahead head and a
+    /// sample of every block, by the central difference, as for the join without it.
+    #[test]
+    fn with_the_check_one_place_ahead_the_return_is_the_codes_covector() {
+        let exp = Exponential::new(FACE_BITS);
+        let mut ahead: Vec<i32> = (0..D as i32).map(|i| (i - 1) << (MATERIAL_BITS - 2)).collect();
+        ahead.push(-1 << FACE_BITS);
+        let rows = drawn(0x6168_6561, 3 << FACE_BITS).with_ahead((0..10).collect(), ahead).unwrap();
+        let classes = passage("12 * 7 = 84\n345 * 6 = 2070\n8 * 6 = 48\n");
+        let (her, reads) = (her(classes.len(), 3), reads(classes.len(), 5));
+        let code = |rows: &RingRows| -> i128 {
+            let scan = rows.scan(&exp, &classes, &reads, &her).unwrap();
+            rows.codes(&classes, &scan).iter().map(|&(_, c)| i128::from(c)).sum()
+        };
+        let scan = rows.scan(&exp, &classes, &reads, &her).unwrap();
+        assert!(scan.compared.iter().filter(|cp| cp.ahead.is_some()).count() * 2 > scan.compared.len(), "the ahead head weighs most places");
+        let mut g = vec![0i128; rows.len()];
+        rows.returned(&exp, &classes, &classes, &reads, &scan, &mut g).unwrap();
+        let off = rows.offsets();
+        let (mut checked, mut agreed, mut ahead_checked) = (0, 0, 0);
+        let sample: Vec<usize> = (0..off.ahead).step_by(53).chain(off.ahead..off.end).collect();
+        for i in sample {
+            let slope = (i >= off.slopes && i < off.biases) || (i >= off.ahead && i < off.end - 1);
+            let table = i >= off.tables && i < off.slopes;
+            let step = if slope { 1i32 << (MATERIAL_BITS - 5) } else if table { 1i32 << (FACE_BITS - 1) } else { 1i32 << (FACE_BITS - 3) };
+            let moved = |by: i32| {
+                let mut moved = rows.clone();
+                let mut mm = moved.material();
+                mm[i] += by;
+                moved.set_material(&mm).unwrap();
+                code(&moved)
+            };
+            let seen = (moved(step) - moved(-step)) / 2;
+            let want = if slope { (g[i] * i128::from(step)) >> (MATERIAL_BITS + READ_BITS) } else { (g[i] * i128::from(step)) >> READ_BITS };
+            if want.abs() > 8 || seen.abs() > 8 {
+                checked += 1;
+                ahead_checked += usize::from(i >= off.ahead);
+                if (seen - want).abs() <= want.abs() / 8 + if table { 32 } else { 8 } {
+                    agreed += 1;
+                } else if std::env::var("RING_DEBUG").is_ok() {
+                    eprintln!("{i}: seen {seen} want {want}");
+                }
+            }
+        }
+        assert!(ahead_checked >= 3, "the ahead head's entries move the code");
+        assert!(checked >= 20 && agreed * 10 >= checked * 9, "{agreed} of {checked} entries agree");
+    }
+
     /// [measurement] The scan's and the return's time on a passage of the line's alphabet and read (a ruler of the realization, run by
     /// hand: `cargo test --release -p holonics-engine ring::tests::time_ -- --ignored --nocapture`).
     #[test]
@@ -1076,12 +1427,18 @@ mod tests {
         let classes: Vec<usize> = (0..n).map(|t| match t % 9 { 4 => 4, 8 if t % 27 == 26 => 1, _ => 16 + (t * 7) % 60 }).collect();
         let reads: Vec<Vec<i32>> = (0..n).map(|t| (0..d).map(|i| ((t * 31 + i * 17) % 2001) as i32 * 33 - 33_000).collect()).collect();
         let her: Vec<Option<TowerFace>> = (0..n).map(|t| (t > 0).then(|| face_of((0..a).map(|c| (((c * 13 + t) % 97) as u128 + 1) << (FACE_BITS + MATERIAL_BITS)).collect()))).collect();
+        // [R2] with the check one place ahead over ten located symbols, where RING_AHEAD is set
+        if std::env::var("RING_AHEAD").is_ok() {
+            let mut ahead = vec![0; d];
+            ahead.push(0);
+            rows = rows.with_ahead((16..26).collect(), ahead).unwrap();
+        }
         let t0 = std::time::Instant::now();
         let scan = rows.scan(&exp, &classes, &reads, &her).unwrap();
         let t1 = std::time::Instant::now();
         let mut g = vec![0i128; rows.len()];
         rows.returned(&exp, &classes, &classes, &reads, &scan, &mut g).unwrap();
         let t2 = std::time::Instant::now();
-        eprintln!("RING_TIME places={n} figures={} compared={} scan_ms={} return_ms={}", scan.figures.len(), scan.compared.len(), (t1 - t0).as_millis(), (t2 - t1).as_millis());
+        eprintln!("RING_TIME places={n} figures={} compared={} ahead={} scan_ms={} return_ms={}", scan.figures.len(), scan.compared.len(), scan.compared.iter().filter(|cp| cp.ahead.is_some()).count(), (t1 - t0).as_millis(), (t2 - t1).as_millis());
     }
 }
