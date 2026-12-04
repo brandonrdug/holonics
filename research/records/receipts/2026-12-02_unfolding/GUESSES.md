@@ -2113,6 +2113,22 @@ from the same state. Arm A stops at s1 if copy-brackets fall under 27 or the low
   at every ground and mark, and `E_q · Q₀` (the prediction from flat stores) at every open site of every figure. The face join had
   no such charge: its `L = log₂(q⟨C, K⟩)` is 0 wherever the kernels are flat.
 
+**Arm A scored at s3 (04:51Z, the lead's read; founded on rows_wb, checked).**
+- (a) misses: whole chains of two places or more 0 against P1c's 2, all chains 3 against 4.
+- (b) is read after this, on a host pass that writes the sources.
+- (c) misses: copy-brackets 21, reversals 26 against 30; code 224 against 222.
+- (d) holds: narrow 3.
+- (e) misses: rules 8, under the bar of 11.
+- A does not enter the line.
+
+Wholes, P1c against A: lined 410 / 363, plain 430 / 384, code 222 / 224, chains 4 / 3, rules 13 / 8, tasks 152 / 144, trec 5 / 4,
+binary 1 / 1. The largest falls were plain close-digits 31 → 18, copy-brackets 31 → 21, product-w1 12 → 4, lined close-digits 27 → 14
+and close-capitals 15 → 8. The chains' first departures: form 33 of 48, a line feed after the question 8, answer digits 5.
+
+`E_w` and `E_q` grew by a root mean square of 0.0095, 0.0226 and 0.0248 an entry over s1 to s3 (`E_q` 0.0113, 0.0248, 0.0264), and
+their growth levelled off after s2. The prose writes came apart into fragments. In prose every space is a ground, so the flat charge
+stood at every word's close.
+
 ## The write-back, arm A2: the closure writes its news (fixed 2026-12-04T04:46Z from `date -u`, before any card read of A2)
 
 **The change, against A.** The source is the closure's ratio to flat, `w = q · (P − P₀)` on each ring. `P₀ = 1/q` for a closed figure,
