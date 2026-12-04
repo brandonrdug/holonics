@@ -789,7 +789,14 @@ impl Constitution {
     /// [`Constitution::strand_returned_with`], with the medium's covector at the ticks' start (`D` a site, the known stream's sites then the
     /// open places', on `2^(−24)`) written into `opening` where given: what the ring's write-back takes at its sources (arm B's founding
     /// read, the Opus thread's order of December 4, 05:29 UTC).
-    pub(crate) fn strand_returned_opening(&self, classes: &[usize], targets: &[usize], pass: &StrandForward, g: &mut [i128], mut lambdas: Option<&mut Vec<Vec<i64>>>, opening: Option<&mut Vec<i64>>) -> Result<()> {
+    pub(crate) fn strand_returned_opening(&self, classes: &[usize], targets: &[usize], pass: &StrandForward, g: &mut [i128], lambdas: Option<&mut Vec<Vec<i64>>>, opening: Option<&mut Vec<i64>>) -> Result<()> {
+        self.strand_returned_core(classes, targets, pass, g, lambdas, opening, true)
+    }
+
+    /// [`Constitution::strand_returned_opening`], the ring's write-back returned where `ring` (a second return for `E_w`'s consumers,
+    /// arm B′, runs without it: it is read for the medium's covector alone).
+    #[allow(clippy::too_many_arguments)]
+    fn strand_returned_core(&self, classes: &[usize], targets: &[usize], pass: &StrandForward, g: &mut [i128], mut lambdas: Option<&mut Vec<Vec<i64>>>, opening: Option<&mut Vec<i64>>, ring: bool) -> Result<()> {
         let d = &self.declaration;
         if d.loud {
             return refuse("a strand's return on a loud face");
@@ -1220,14 +1227,23 @@ impl Constitution {
         }
         // [the Opus thread's order of December 4 (the write-back, arm A)] Where the ring writes into the medium, its rows take the
         // medium's covector at its sources ([`crate::field::ring::RingRows::returned_written`]), as the card's return does.
-        if let (Some(rg), Some(at), Some(w)) = (self.ring.as_ref(), self.ring_at(), pass.ring_written.as_ref()) {
+        if let (true, Some(rg), Some(at), Some(w)) = (ring, self.ring.as_ref(), self.ring_at(), pass.ring_written.as_ref()) {
             if g.len() < at + rg.len() {
                 return refuse("the ring's return into a covector that does not span the field's material");
             }
-            let dk: Vec<Vec<i64>> = (0..n).map(|t| dx[t * dw..(t + 1) * dw].to_vec()).collect();
-            let dop: Vec<Vec<i64>> = (0..n).map(|t| dx[(n + t) * dw..(n + t + 1) * dw].to_vec()).collect();
+            let split = |dx: &[i64]| -> (Vec<Vec<i64>>, Vec<Vec<i64>>) { ((0..n).map(|t| dx[t * dw..(t + 1) * dw].to_vec()).collect(), (0..n).map(|t| dx[(n + t) * dw..(n + t + 1) * dw].to_vec()).collect()) };
+            let (dk, dop) = split(&dx);
+            // [arm B′] `E_w` from its consumers: the medium's covector of a second return with her face withheld at the closing places
+            let (ck, cop) = if rg.consumers {
+                let withheld = crate::field::ring::RingRows::withheld_at_closes(w, targets);
+                let (mut g2, mut dx2) = (vec![0i128; g.len()], Vec::new());
+                self.strand_returned_core(classes, &withheld, pass, &mut g2, None, Some(&mut dx2), false)?;
+                split(&dx2)
+            } else {
+                (dk.clone(), dop.clone())
+            };
             let mut c = vec![0i128; rg.len()];
-            rg.returned_written(&self.exponential, classes, w, &dk, &dop, &mut c)?;
+            rg.returned_written_from(&self.exponential, classes, w, &dk, &dop, &ck, &cop, &mut c)?;
             g[at..at + rg.len()].iter_mut().zip(c).for_each(|(slot, v)| *slot += v);
         }
         // The openings' rows.

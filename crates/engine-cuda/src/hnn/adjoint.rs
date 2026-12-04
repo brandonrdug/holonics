@@ -950,6 +950,10 @@ impl<'c> Resident<'c> {
         if self.ring_written.borrow().is_some() {
             *self.ring_dx.borrow_mut() = Some(self.timed(Kind::Copy, || self.card.fetch_range(dx, 0, sites * dw)).map_err(device)?);
         }
+        // [arm B′] a second reverse read for the medium's covector alone ends here
+        if self.dx_only.get() {
+            return Ok(());
+        }
         // The moment's chart into the face (§16.22, the host's `returned_with`): `δC += Σ_t δx⁰_t s_tᵀ`, `δb += Σ_t δx⁰_t`,
         // and the moments' covector `δs_t += Cᵀ δx⁰_t` (formed in `dq`, free past the ticks) joined to the values' and probes'.
         let (mface, mface_bias, _) = moment_face(field);

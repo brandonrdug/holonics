@@ -325,6 +325,10 @@ writes it. A card kernel is named with the card module that launches it, as in t
   from her own face; the ring takes the medium's covector at its sources (`RingRows::returned_written`, fetched where the card's reverse
   ends). With `news` in place of `write` each encoding writes its density's news over its flat part, `q (P − P₀)` a ring, so a figure
   that closes flat writes zero; with `held` after it, the ring's own rows take no covector and only the encodings deposit (arm A3).
+  With `consumers` after those, `E_w` takes its covector from its consumers alone (arm B′): a second return of the passage with her
+  face withheld at every closing place (`RingRows::withheld_at_closes`; on the card a second reverse at weight zero there, into a
+  scratch covector, stopped once the medium's covector is fetched) gives the closures' rows their covector, and `E_q` keeps the pass's
+  own (`RingRows::returned_written_from`). It costs a second reverse: about 1.58 s a section against 1.22 s on the line's state.
 
   Host: [`field/ring.rs`](../crates/engine/src/field/ring.rs), joined in the strand's pass (`contact.rs`) and returned in
   `adjoint.rs` (the ring's residual stands in the plain, switched and met branches; refused beside the vote, the heard second face,
