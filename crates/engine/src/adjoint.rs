@@ -782,7 +782,14 @@ impl Constitution {
     /// [measurement; the lead, November 22] [`Constitution::strand_returned`] with the covector each tick's reverse receives (`λ^(k+1)` over
     /// the strand's `2n` sites, the known stream's then the open places', on the covector's grain), pushed in the reverse's order where
     /// `lambdas` is given: what a founding reads on the writer's own regime ([`Constitution::strand_tension`]). The return is the same.
-    pub(crate) fn strand_returned_with(&self, classes: &[usize], targets: &[usize], pass: &StrandForward, g: &mut [i128], mut lambdas: Option<&mut Vec<Vec<i64>>>) -> Result<()> {
+    pub(crate) fn strand_returned_with(&self, classes: &[usize], targets: &[usize], pass: &StrandForward, g: &mut [i128], lambdas: Option<&mut Vec<Vec<i64>>>) -> Result<()> {
+        self.strand_returned_opening(classes, targets, pass, g, lambdas, None)
+    }
+
+    /// [`Constitution::strand_returned_with`], with the medium's covector at the ticks' start (`D` a site, the known stream's sites then the
+    /// open places', on `2^(−24)`) written into `opening` where given: what the ring's write-back takes at its sources (arm B's founding
+    /// read, the Opus thread's order of December 4, 05:29 UTC).
+    pub(crate) fn strand_returned_opening(&self, classes: &[usize], targets: &[usize], pass: &StrandForward, g: &mut [i128], mut lambdas: Option<&mut Vec<Vec<i64>>>, opening: Option<&mut Vec<i64>>) -> Result<()> {
         let d = &self.declaration;
         if d.loud {
             return refuse("a strand's return on a loud face");
@@ -1207,6 +1214,21 @@ impl Constitution {
                     }
                 }
             }
+        }
+        if let Some(out) = opening {
+            *out = dx.clone();
+        }
+        // [the Opus thread's order of December 4 (the write-back, arm A)] Where the ring writes into the medium, its rows take the
+        // medium's covector at its sources ([`crate::field::ring::RingRows::returned_written`]), as the card's return does.
+        if let (Some(rg), Some(at), Some(w)) = (self.ring.as_ref(), self.ring_at(), pass.ring_written.as_ref()) {
+            if g.len() < at + rg.len() {
+                return refuse("the ring's return into a covector that does not span the field's material");
+            }
+            let dk: Vec<Vec<i64>> = (0..n).map(|t| dx[t * dw..(t + 1) * dw].to_vec()).collect();
+            let dop: Vec<Vec<i64>> = (0..n).map(|t| dx[(n + t) * dw..(n + t + 1) * dw].to_vec()).collect();
+            let mut c = vec![0i128; rg.len()];
+            rg.returned_written(&self.exponential, classes, w, &dk, &dop, &mut c)?;
+            g[at..at + rg.len()].iter_mut().zip(c).for_each(|(slot, v)| *slot += v);
         }
         // The openings' rows.
         let unresolved = l.enc + d.alphabet * dw;

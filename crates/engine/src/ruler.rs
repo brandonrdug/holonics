@@ -1375,6 +1375,34 @@ impl Constitution {
 }
 
 impl Constitution {
+    /// [measurement; the Opus thread's order of December 4, 05:29 UTC (arm B's founding read)] **What the ring's closures would be asked
+    /// for at their sites**: a passage read by two streams with her face's comparison withheld at every place `withheld` names (its target
+    /// [`crate::field::UNCOMPARED`]), the medium's covector at the ticks' start at each of the ring's closing sites (the known site's and
+    /// the open place's, summed: what `E_w` would take there), with the news the closed figure would write (`q (P − P₀)` a ring, 40 numbers)
+    /// and the place. A field with no written ring reads none. A reading: no state changes.
+    pub fn ring_closure_covectors(&self, classes: &[usize], withheld: &[bool], past: bool) -> Result<Vec<(usize, Vec<i64>, Vec<i128>)>> {
+        let Some(rg) = self.ring.as_ref().filter(|r| r.writes()) else {
+            return Ok(Vec::new());
+        };
+        if withheld.len() != classes.len() {
+            return refuse("a withheld mask that is not one a place");
+        }
+        let pass = self.strand_pass(classes, true, past)?;
+        let targets: Vec<usize> = classes.iter().zip(withheld).map(|(&c, &w)| if w { crate::field::UNCOMPARED } else { c }).collect();
+        let mut g = vec![0i128; self.material_len()];
+        let mut dx = Vec::new();
+        self.strand_returned_opening(classes, &targets, &pass, &mut g, None, Some(&mut dx))?;
+        let (n, dw) = (classes.len(), self.declaration.width);
+        let w = pass.ring_written.as_ref().ok_or(crate::field::TowerError::Refused("a written ring's pass that kept no scan"))?;
+        Ok(w.closes
+            .iter()
+            .map(|&(t, f)| {
+                let gk: Vec<i64> = (0..dw).map(|i| dx[t * dw + i] + dx[(n + t) * dw + i]).collect();
+                (t, gk, rg.closed_news(&w.scan.figures[f]).into_iter().flatten().collect())
+            })
+            .collect())
+    }
+
     /// [measurement; the lead, November 22] **The tension on the writer's own regime**: [`Constitution::crossing_tension`] for a passage read
     /// by two streams ([`Constitution::strand_pass`], `past` its odd contacts facing the past), its rows the open places, where the writer
     /// compares each place at its own frontier: for place `t` (one a class of `classes`), the covector each tick's reverse receives at its

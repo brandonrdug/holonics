@@ -181,5 +181,11 @@ at their founding so only the encodings deposit.
   return matches on 11 of 11; a held ring's covector is zero on every entry but the encodings'.
 - **E = 0.** Arm A's and A2's first section equal P1c's step 1 (`GATE_REPRO … equal=1`); the encodings first move in its deposit.
 - **Gate 1.** `GATE1_EXIT 0` at 05:23:45 UTC; the engine's host tests 253 passed with 15 ignored (the width census at 127 literal shifts).
-- **Card parity was not run.** The host's strand pass writes the sources as the card does; the host's adjoint takes no covector into
-  the ring under the write-back (a host learner run is not this law's reference yet).
+- **The host's return** (05:31 UTC). The host's adjoint now returns the medium's covector at the write-back's sources as the card does
+  (`adjoint.rs`: `strand_returned_opening` writes `dx` and calls `returned_written`), so the host is the write-back's reference.
+- **The card's parity**, A3's step-1 state with the write-back founded (`news held`, build e5wu), 3 sections, 05:36 UTC:
+  `read_and_return_opening unequal=0`, `switch_rows unequal=0`, `STORE_PARITY_DONE … EQUAL` (card 3,580 ms, host 423,436 ms).
+- **A reader of the ring's closures** (`read-ring-covectors`, `ruler::ring_closure_covectors`): at each closing site, the medium's
+  covector at the place the ring writes, with her own comparison withheld, beside the ring's closed news (`ring::closed_news`). It leaves
+  the state's bytes as they were.
+- **Gate 1 of the host's return and the reader.** `GATE1_EXIT 0` at 05:56:53 UTC; the engine's host tests 253 passed with 15 ignored.
