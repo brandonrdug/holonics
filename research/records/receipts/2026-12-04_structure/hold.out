@@ -1,0 +1,12 @@
+.local/run/geo/pump_L74_sums: clocks 14, their |η| max 0.0000
+gated circles: |γ| median 0.329; |η| median 0.333, 90th 0.499, max 0.842; hold |γ|+|η| median 0.699, 99th 0.983, max 0.997
+best hold at a site (over gated circles): median 0.988, 10th 0.988, 90th 0.988
+best one-circle survival along L places, median over sites: L=2: 0.977, L=4: 0.954, L=8: 0.911, L=12: 0.869
+.local/run/geo/pump_D125_sums: clocks 14, their |η| max 0.0000
+gated circles: |γ| median 0.298; |η| median 0.383, 90th 0.545, max 0.869; hold |γ|+|η| median 0.724, 99th 0.983, max 0.996
+best hold at a site (over gated circles): median 0.988, 10th 0.988, 90th 0.988
+best one-circle survival along L places, median over sites: L=2: 0.977, L=4: 0.954, L=8: 0.911, L=12: 0.869
+.local/run/geo/pump_P54_chains: clocks 14, their |η| max 0.0000
+gated circles: |γ| median 0.339; |η| median 0.337, 90th 0.488, max 0.870; hold |γ|+|η| median 0.708, 99th 0.983, max 0.998
+best hold at a site (over gated circles): median 0.988, 10th 0.988, 90th 0.988
+best one-circle survival along L places, median over sites: L=2: 0.977, L=4: 0.954, L=8: 0.911, L=12: 0.869

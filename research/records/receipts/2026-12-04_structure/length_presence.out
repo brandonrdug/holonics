@@ -1,0 +1,10 @@
+.local/run/dwell/sread_p0: 3923 sums; answer lengths {np.int64(1): np.int64(517), np.int64(2): np.int64(2711), np.int64(3): np.int64(695)}; majority 0.691
+tick 0: length read 0.947 (shuffled 0.704); first digit read 0.686 (shuffled 0.242)
+tick 1: length read 0.979 (shuffled 0.698); first digit read 0.765 (shuffled 0.228)
+tick 2: length read 0.977 (shuffled 0.694); first digit read 0.749 (shuffled 0.211)
+tick 3: length read 0.972 (shuffled 0.697); first digit read 0.760 (shuffled 0.219)
+.local/run/dwell/sread_p125: 3923 sums; answer lengths {np.int64(1): np.int64(517), np.int64(2): np.int64(2711), np.int64(3): np.int64(695)}; majority 0.691
+tick 0: length read 0.964 (shuffled 0.701); first digit read 0.716 (shuffled 0.240)
+tick 1: length read 0.971 (shuffled 0.696); first digit read 0.779 (shuffled 0.220)
+tick 2: length read 0.975 (shuffled 0.687); first digit read 0.766 (shuffled 0.212)
+tick 3: length read 0.976 (shuffled 0.682); first digit read 0.757 (shuffled 0.198)

@@ -2106,6 +2106,15 @@ impl Constitution {
         Ok(pass.ticks.iter().map(|cell| cell.gam[..n * c2].to_vec()).collect())
     }
 
+    /// [measurement] **A strand's pump terms, for a ruler on the host**: each known site's `η` on every carry circle at each tick (`[n][2C]`,
+    /// real parts then imaginary, on `2^(−30)`) where the circles are pumped ([`Declaration::pump`]), empty where they are not, so a ruler can
+    /// read a circle's hold along its locked axis, `|γ| + |η|`, beside its plain modulus. A reading: the state is the same with it.
+    pub fn strand_pumps(&self, classes: &[usize], past: bool) -> Result<Vec<Vec<i64>>> {
+        let pass = self.strand_pass(classes, true, past)?;
+        let (c2, n) = (2 * self.declaration.carry, classes.len());
+        Ok(pass.ticks.iter().map(|cell| cell.eta.get(..n * c2).map(<[i64]>::to_vec).unwrap_or_default()).collect())
+    }
+
     /// [measurement] **A strand's codes, for a ruler on the host**: each open place's code of the symbol
     /// standing there, `−log₂ p̂(u_p)` on `2^(−20)` bits ([`face_code`]), the place every place before it known, read by two streams as
     /// [`Constitution::strand_pass`] reads it. A reading: the state is the same with it.
