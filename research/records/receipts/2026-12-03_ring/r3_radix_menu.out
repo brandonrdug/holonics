@@ -1,0 +1,5 @@
+('coprime', 'plural', True) 34
+('coprime', 'unique', True) 688
+('shares', 'plural', True) 5
+('shares', 'unique', True) 73
+lines needed to single out the stride: [(1, 273), (2, 157), (3, 104), (4, 83), (5, 60), (6, 38), (7, 5), (8, 32), (9, 5), (10, 4)]

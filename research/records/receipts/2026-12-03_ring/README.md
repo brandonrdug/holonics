@@ -182,3 +182,29 @@ kinds, the gate alone ([`r1e_refit_gate.out`](r1e_refit_gate.out)) brings that t
 shown's answers' last digits from 666 to 185 bits. The stride heads read no record's radix from her read. A radix the record states in
 its own rule lines is a closure the menu solves per record on each ring, as the Bombe's menu located the place value. That is the
 ring's next founding term.
+
+## R3: the radix a record states, read from its own closed lines (03:45 UTC)
+
+A ring's stride is the radix a figure is counted in, taken modulo the ring. Until now the stride was a head over her read, located on
+decimal and binary records. The rules records state their radix in their own lines: `3 + 1 = 10` holds only in radix 4. Every line
+`x op y = z` that has closed is a loop on each ring, and it closes under a stride `b` when `val_b(z) ≡ val_b(x) op val_b(y) (mod q)`,
+with `val_b(d_k … d_0) = Σ d_i b^i`. This is the Bombe's menu again, solved per record and over every residue of `ℤ/q`
+([`r3_radix_menu.py`](r3_radix_menu.py), [`r3_radix_menu.out`](r3_radix_menu.out)). On the 200 rules train records, the prompt's
+own lines leave a single stride on 761 of the 800 ring–record pairs, and the record's radix taken modulo the ring is among the
+survivors every time. Half the pairs need two lines or fewer. A radix that shares a factor with a ring (radix 3, 6 or 9 on ring 9)
+is a stride that is no unit, a step that merges residues; the menu singles it out just as well (73 of 78).
+
+What it buys ([`r3_radix_join.py`](r3_radix_join.py), [`r3_radix_join.out`](r3_radix_join.out); rows_r1e on the held half of rules
+at P1 s6). The record's stride replaces the stride heads on the rings coprime to its radix, and the other rings are dropped from
+the check. The total goes from 4,924 bits (+205 over her own face) to 4,536 (−183). The answers' last digits go from 572 to 203 bits
+(her own 423), and the closure at the written last digit from 2.9 to 11.6 bits. With the gate located again on rules, the last digits
+cost 92 bits and the total is 4,425. The answers' earlier digits stay over her own (623 against 591); that is the one-ahead term's
+part (R2).
+
+The law: the stride is a store of the unit, one density per ring over all of `ℤ/q`. It opens at the unit's mark as the heads' face
+over her read (the heads now over every residue of `ℤ/q`, units and the rest), the stride the passage has taught her to expect. Each
+closed line then multiplies in the Gibbs weight of its closure under each stride, and the store is read at every figure's first
+place in place of the heads alone. This is attention as the weight of a loop's closure, on the passage's own loops. A record that
+opens with no closed line is read with the heads' stride, as now. A record whose lines state another radix moves to it within a line
+or two. A stride that is no unit steps by pushing the density forward, which merges the fibres it cannot tell apart. One law reads
+every radix, ten and two included.
