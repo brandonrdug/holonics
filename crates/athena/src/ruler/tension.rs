@@ -289,7 +289,7 @@ pub fn read_tension_store(args: &[String]) -> Result<()> {
         // its open places, every place past the first, each compared at its own frontier as the writer compares it.
         let reads: Vec<std::result::Result<holonics_engine::field::CrossingTension, String>> = regions
             .par_iter()
-            .map(|(_, region)| if region.strand { learner.field.strand_tension(&region.classes, region.past) } else { learner.field.crossing_tension(&view_of(region)) }.map_err(|e| e.to_string()))
+            .map(|(_, region)| if region.strand { learner.field.strand_tension(&region.classes, region.past, region.second) } else { learner.field.crossing_tension(&view_of(region)) }.map_err(|e| e.to_string()))
             .collect();
         for (r, ((slice, region), tension)) in regions.iter().zip(reads).enumerate() {
             let tension = tension?;
@@ -3865,6 +3865,93 @@ pub fn read_ring_parts(args: &[String]) -> Result<()> {
     read_ring_parts_with(args, None)
 }
 
+/// `read-strand-tension UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT`: **her tension where she writes**, on
+/// the realization it is called through (the card under `train`, the CPU under `host`). Each table row (label, prompt, reference) is read
+/// whole as one passage by two streams, as the state's pass reads its frontier, and at every open place past the first, at each tick: the
+/// covector that tick's reverse receives and the pair chart `r̂′` ([`holonics_engine::realization::Realization::read_strand_tension`]).
+/// A table row's fourth field `at=P,P,…`, where it stands, names the places written (by default every open place). `rows.tsv` gives a
+/// row's label, place, tick, the place's class, the reference's first place and the place's code of its class on `2^(−20)` bits;
+/// `lambda.i64` holds its covector (`D` words on `2^(−24)`) and `read.i32` its pair chart (`D` words on `2^(−16)`), with `dims.tsv`;
+/// `records.tsv` gives each record's label, its reference's first place and its classes. Why: the founding law locates a part's legs from the tension a place meets against products of her own charts; this read
+/// gives that tension on the writer's own regime at any place of a table. A reading: no state changes; the directory holds a private
+/// table's places.
+pub fn read_strand_tension(args: &[String], realization: &mut dyn holonics_engine::realization::Realization) -> Result<()> {
+    if args.len() != 10 {
+        return Err("read-strand-tension UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT".into());
+    }
+    let started = std::time::Instant::now();
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let table = String::from_utf8(pinned_read(&args[5], &args[6], READ_BUDGET as usize)?)?;
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[7], &args[8], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    if learner.field.declaration.alphabet != codec.alphabet() {
+        return Err("a state whose alphabet is not its codec's".into());
+    }
+    let out = Path::new(&args[9]);
+    let mut rows: Vec<(String, Vec<usize>, usize)> = Vec::new();
+    let mut kept: Vec<Option<Vec<usize>>> = Vec::new();
+    for line in table.lines() {
+        let w: Vec<&str> = line.split('\t').collect();
+        let (label, prompt, reference, at) = match w[..] {
+            [label, prompt, reference] => (label, prompt, reference, None),
+            [label, prompt, reference, at] => (label, prompt, reference, at.strip_prefix("at=")),
+            _ => return Err("a row that is not its label, its prompt and its reference".into()),
+        };
+        let mut classes = codec.encode(&prompt.replace("\\n", "\n").into_bytes())?;
+        let from = classes.len();
+        classes.extend(codec.encode(&reference.replace("\\n", "\n").into_bytes())?);
+        let at: Option<Vec<usize>> = match at {
+            None => None,
+            Some(a) => Some(a.split(',').map(|p| p.parse::<usize>().ok().filter(|&p| p > 0 && p < classes.len())).collect::<Option<Vec<usize>>>().ok_or("an `at=` place that is not an open place past the first")?),
+        };
+        rows.push((label.to_string(), classes, from));
+        kept.push(at);
+    }
+    let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
+    let d = learner.field.declaration;
+    let (dw, ticks) = (d.width, d.ticks);
+    std::fs::create_dir(out)?;
+    write_new(&out.join("dims.tsv"), format!("lambda\t{dw}\nread\t{dw}\ncurrent\t0\nproducts\t0\nticks\t{ticks}\n").as_bytes())?;
+    let create = |name: &str| -> Result<std::io::BufWriter<std::fs::File>> { Ok(std::io::BufWriter::new(std::fs::OpenOptions::new().write(true).create_new(true).open(out.join(name))?)) };
+    let (mut tsv, mut lambda, mut read, mut records) = (create("rows.tsv")?, create("lambda.i64")?, create("read.i32")?, create("records.tsv")?);
+    for (label, classes, from) in &rows {
+        let cls: Vec<String> = classes.iter().map(usize::to_string).collect();
+        writeln!(records, "{label}\t{from}\t{}", cls.join(" "))?;
+    }
+    const BATCH: usize = 64;
+    let mut written = 0usize;
+    for (chunk, kept) in rows.chunks(BATCH).zip(kept.chunks(BATCH)) {
+        let regions: Vec<OwnedRegion> = chunk.iter().map(|(_, classes, _)| OwnedRegion { strand: true, past, second, ..OwnedRegion::plain(classes.clone(), vec![false; classes.len()]) }).collect();
+        let views: Vec<_> = regions.iter().map(view_of).collect();
+        let tensions = realization.read_strand_tension(&learner.field, &views).map_err(|e| e.to_string())?;
+        for (((label, classes, from), t), at) in chunk.iter().zip(tensions).zip(kept) {
+            let n = classes.len();
+            if t.lambda.len() != ticks || t.read.len() != ticks || t.lambda.iter().any(|l| l.len() != n * dw) || t.read.iter().any(|r| r.len() != n * dw) {
+                return Err(format!("a tension of {} ticks for {n} places of width {dw} and {ticks} ticks", t.lambda.len()).into());
+            }
+            for site in at.clone().unwrap_or_else(|| (1..n).collect()) {
+                let code = t.codes.get(site).copied().flatten().ok_or("an open place without a face")?;
+                for k in 0..ticks {
+                    writeln!(tsv, "{label}\t{site}\t{k}\t{}\t{from}\t{code}", classes[site])?;
+                    for &v in &t.lambda[k][site * dw..(site + 1) * dw] {
+                        lambda.write_all(&v.to_le_bytes())?;
+                    }
+                    for &v in &t.read[k][site * dw..(site + 1) * dw] {
+                        read.write_all(&v.to_le_bytes())?;
+                    }
+                    written += 1;
+                }
+            }
+        }
+    }
+    tsv.flush()?;
+    records.flush()?;
+    lambda.flush()?;
+    read.flush()?;
+    println!("STRAND_TENSION_DONE records={} rows={written} ticks={ticks} width={dw} ms={}", rows.len(), started.elapsed().as_millis());
+    Ok(())
+}
+
 /// [measurement] `read-ring-parts` on a realization: her read at each figure's first place from the
 /// realization's own pass (the chart after the last tick at the open places, [`holonics_engine::realization::Realization::read_tick_charts`]),
 /// the rows read in batches. The card runs the pass it trains with, so a read of thousands of rows takes the card's seconds; the medium's
@@ -3908,17 +3995,20 @@ fn read_ring_parts_with(args: &[String], realization: Option<&mut dyn holonics_e
     let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
     // on a realization, her reads at every open place come from its own pass, rows in batches; the lines below take
     // each figure's first place from them
-    let carded: Option<Vec<Vec<i32>>> = match realization {
+    // (with her face at each open place: its code of the place's class on 2^(−20) bits and its top class, the face that writes there)
+    let carded: Option<(Vec<Vec<i32>>, Vec<Vec<Option<(i64, usize)>>>)> = match realization {
         Some(_) if opening => return Err("read-ring-parts on a realization reads her read alone (`opening` and `before` are not built there)".into()),
         Some(rz) => {
             const BATCH: usize = 64;
             let dw = learner.field.declaration.width;
             let mut all: Vec<Vec<i32>> = Vec::with_capacity(rows.len());
+            let mut faced: Vec<Vec<Option<(i64, usize)>>> = Vec::with_capacity(rows.len());
             for chunk in rows.chunks(BATCH) {
                 let regions: Vec<OwnedRegion> = chunk.iter().map(|(_, classes, _)| OwnedRegion { strand: true, past, second, ..OwnedRegion::plain(classes.clone(), vec![false; classes.len()]) }).collect();
                 let views: Vec<_> = regions.iter().map(view_of).collect();
-                let (_, charts) = rz.read_tick_charts(&learner.field, &views).map_err(|e| e.to_string())?;
-                for ((_, classes, _), stages) in chunk.iter().zip(charts) {
+                let (faces, charts) = rz.read_tick_charts(&learner.field, &views).map_err(|e| e.to_string())?;
+                for (((_, classes, _), stages), fs) in chunk.iter().zip(charts).zip(faces) {
+                    faced.push(classes.iter().enumerate().map(|(t, &c)| fs.get(t).and_then(Option::as_ref).map(|f| (f.code(c), (0..f.masses.len()).max_by_key(|&k| f.masses[k]).unwrap_or(0)))).collect());
                     let last = stages.last().ok_or("a realization that read no stage")?;
                     if last.len() != classes.len() * dw {
                         return Err(format!("a stage of {} words for {} open places of width {dw}", last.len(), classes.len()).into());
@@ -3926,7 +4016,7 @@ fn read_ring_parts_with(args: &[String], realization: Option<&mut dyn holonics_e
                     all.push(last.clone());
                 }
             }
-            Some(all)
+            Some((all, faced))
         }
         None => None,
     };
@@ -3960,7 +4050,7 @@ fn read_ring_parts_with(args: &[String], realization: Option<&mut dyn holonics_e
             let firsts: Vec<usize> = figures.iter().map(|f| f.0).collect();
             let at: Vec<usize> = if before { firsts.iter().map(|&f| f.saturating_sub(1)).collect() } else { firsts.clone() };
             let reads = match carded.as_ref() {
-                Some(all) => at.iter().map(|&t| all[i][t * dw..(t + 1) * dw].to_vec()).collect(),
+                Some((all, _)) => at.iter().map(|&t| all[i][t * dw..(t + 1) * dw].to_vec()).collect(),
                 None if opening => learner.field.strand_openings_at(classes, past, second, &[], &at).map_err(|e| e.to_string())?,
                 None => learner.field.strand_reads_at(classes, past, second, &[], &at).map_err(|e| e.to_string())?,
             };
@@ -3969,7 +4059,18 @@ fn read_ring_parts_with(args: &[String], realization: Option<&mut dyn holonics_e
                 let cls: Vec<String> = classes[*first..=*last].iter().map(usize::to_string).collect();
                 let st: Vec<String> = held.iter().map(|s| s.map_or("-".to_string(), |f| f.to_string())).collect();
                 let rr: Vec<String> = r.iter().map(i32::to_string).collect();
-                text.push_str(&format!("{label}\t{k}\t{first}\t{last}\t{from}\t{}\t{}\t{}\n", cls.join(" "), st.join(" "), rr.join(" ")));
+                // (on the card, her face at each of the figure's places: its code of that place's class and its top class, comma lists; `-`
+                // where a place has no face and on the CPU path)
+                let face = match carded.as_ref() {
+                    Some((_, faced)) => {
+                        let at: Vec<Option<(i64, usize)>> = (*first..=*last).map(|t| faced[i].get(t).copied().flatten()).collect();
+                        let codes: Vec<String> = at.iter().map(|f| f.map_or("-".to_string(), |(c, _)| c.to_string())).collect();
+                        let tops: Vec<String> = at.iter().map(|f| f.map_or("-".to_string(), |(_, t)| t.to_string())).collect();
+                        format!("{}\t{}", codes.join(","), tops.join(","))
+                    }
+                    None => "-\t-".to_string(),
+                };
+                text.push_str(&format!("{label}\t{k}\t{first}\t{last}\t{from}\t{}\t{}\t{}\t{face}\n", cls.join(" "), st.join(" "), rr.join(" ")));
             }
             Ok(text)
         })

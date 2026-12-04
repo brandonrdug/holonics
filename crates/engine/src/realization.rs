@@ -95,6 +95,12 @@ pub trait Realization {
     fn read_tick_charts(&mut self, _field: &Constitution, _regions: &[Region]) -> Result<(Vec<Vec<Option<TowerFace>>>, Vec<Vec<Vec<i32>>>)> {
         refuse("a realization that cannot read its charts by stage")
     }
+    /// [measurement] **Her tension where she writes**: for each region, a passage read by two streams, its open places' covector
+    /// at each tick's reverse and pair chart `r̂′` by tick, with each place's code of its class ([`Constitution::strand_tension`]; the
+    /// currents, products and charts are left empty). A reading: no state changes.
+    fn read_strand_tension(&mut self, _field: &Constitution, _regions: &[Region]) -> Result<Vec<CrossingTension>> {
+        refuse("a realization that cannot read her tension")
+    }
     /// [measurement] Each region's faces and, by
     /// stage ([`Constitution::tick_scales`]: each tick's opening, then after the last tick), the open sites' lane scales in site order (`L` each, the
     /// lanes' powers), a reading.
@@ -190,6 +196,19 @@ impl Realization for Host {
             })
             .collect::<Result<Vec<Vec<Vec<i32>>>>>()?;
         Ok((faces, charts))
+    }
+
+    fn read_strand_tension(&mut self, field: &Constitution, regions: &[Region]) -> Result<Vec<CrossingTension>> {
+        regions
+            .par_iter()
+            .map(|r| {
+                if !r.strand || r.targets.is_some() || r.stretches.is_some() || r.acts.is_some() {
+                    return refuse("her tension is read on whole passages read by two streams");
+                }
+                let t = field.strand_tension(r.classes, r.past, r.second)?;
+                Ok(CrossingTension { lambda: t.lambda, read: t.read, codes: t.codes, ..Default::default() })
+            })
+            .collect()
     }
 
     fn read_tick_scales(&mut self, field: &Constitution, regions: &[Region]) -> Result<(Vec<Vec<Option<TowerFace>>>, Vec<Vec<Vec<i128>>>)> {

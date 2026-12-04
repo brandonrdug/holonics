@@ -263,6 +263,9 @@ fn run(args: &[String]) -> Result<()> {
     if mode == "host" && rest.get(1).map(String::as_str) == Some("found-ring") {
         return athena::ruler::tension::found_ring(&rest[1..]);
     }
+    if mode == "host" && rest.get(1).map(String::as_str) == Some("read-strand-tension") {
+        return athena::ruler::tension::read_strand_tension(&rest[1..], &mut holonics_engine::realization::Host);
+    }
     if mode == "host" && rest.get(1).map(String::as_str) == Some("read-ring-parts") {
         return athena::ruler::tension::read_ring_parts(&rest[1..]);
     }
@@ -591,6 +594,7 @@ fn train_command(args: &[String], realization: &mut dyn Realization) -> Result<(
         Some("try-passes") => athena::ruler::tension::try_passes(args, realization),
         Some("write-next") => athena::ruler::tension::write_next(args, realization),
         Some("read-ring-parts") => athena::ruler::tension::read_ring_parts_on(args, realization),
+        Some("read-strand-tension") => athena::ruler::tension::read_strand_tension(args, realization),
         Some("read-world-covectors") => athena::ruler::tension::read_world_covectors(args, realization),
         Some("restore-store") => athena::store::restore(args),
         Some("own-states") => athena::store::own_states(args),
