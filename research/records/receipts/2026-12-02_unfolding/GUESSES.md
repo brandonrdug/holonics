@@ -2320,3 +2320,32 @@ equal, prose −0.1; chains 3 of 48 whole (E = 0: 1); presence equals E = 0.
 
 Stop at any step where copy-brackets are under 27 and more than 4 under P1c (A3's guard). The line takes B if (a), (b) and (c) hold.
 B went to the card at 06:39:14Z.
+
+**B stopped at s3 (06:47Z, the run's own stop) on copy-brackets 26 against P1c's 31.** Per step, B against P1c (whole chains of two
+places or more / narrow / wide / copy-brackets / reversals): s1 1/1, 12/14, 29/22, 28/25, 24/27; s2 3/2, 9/11, 21/22, 28/32,
+29/29; s3 1/2, 16/10, 27/25, 26/31, 29/30. `E_w`'s row went 0.066, 0.092 and 0.105 (A3: 0.063, 0.090, 0.102), and `E_q`'s 0.066,
+0.090 and 0.098 from a founding at 0. The founding at 1/81 of a symbol row (0.076) is about one step's deposit, so from s1 the
+deposit set `E_w`'s direction and B tracked A3: narrow 16 and copy-brackets 26 at s3 on both. A founding along the consumers does
+not hold while the deposit that grows the encoding reads the ground's own face.
+
+## The write-back, arm B′: the closure's encoding learns from the places that read it (fixed 2026-12-04T06:49Z from `date -u`, before any card read of B′ beyond its timing hold)
+
+**The change, against B.** `E_w`'s deposit is read from its consumers only (build e5ww, `news held consumers`). A second reverse runs
+with every closing place uncompared, and `E_w` takes the medium's covector at the ticks' start; `E_q` keeps the pass's own. Founding,
+rows, news form, held ring and rates are B's. Every closing place is withheld at once, so `E_w` also takes nothing from later
+closing places' faces (the lead's inference; one reverse a place was not built). A closure's consumers are mostly the next figure's
+open places, so the loss is small.
+
+**The question.** Does a write's encoding that learns only from the places that read it carry the closure one figure on, where A3
+and B, whose deposit was pulled to the ground's own face, did not?
+
+**The guess, against P1c at the same step (B and A3 where named):**
+- (a) long chains whole at s10 at P1c's s10 plus 2 or more, and B′'s s10 at least its s3.
+- (b) her read at the next figure's first place 0.135 or more at s3 and 0.15 or more at s10 (A3 0.122, 0.128); the closing site
+  0.40 or more at s10.
+- (c) copy-brackets no more than 4 under P1c at every step; reversals within 3; code within 4.
+- (d) `E_w`'s row grows more slowly than B's: under 0.09 at s3 (B 0.105).
+- (e) binary product states whole before the departure 0.9 or more at s10 (A3 0.31, P1c 0.97).
+
+Stops: any step where copy-brackets are under 27 and more than 4 under P1c, and s3 if her read one figure on is under 0.125, where (b)
+is out of reach. The line takes B′ if (a), (b) and (c) hold.
