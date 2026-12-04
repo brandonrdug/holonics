@@ -58,7 +58,7 @@ mod tests {
     use holonics_engine::contact::WEIGHT_BITS;
 
     fn declaration(width: usize, heads: usize, contacts: usize) -> Declaration {
-        Declaration { alphabet: 122, width, heads, modes: 8, still: 2, contacts, ticks: 2, frames: 4, reach: 2221, lanes: 1, depth: 0, carry: 0, triads: 0, opening: false, junction: false, mark: false, loud: false, crossing: false, closed: 0, pump: false, lane_leak: false, friction: false, friction_gate: false, fade: false, fade_rate: false, twin: false }
+        Declaration { alphabet: 122, width, heads, modes: 8, still: 2, contacts, ticks: 2, frames: 4, reach: 2221, lanes: 1, depth: 0, carry: 0, triads: 0, opening: false, junction: false, mark: false, loud: false, crossing: false, triad_key: false, closed: 0, pump: false, lane_leak: false, friction: false, friction_gate: false, fade: false, fade_rate: false, twin: false }
     }
 
     /// [measurement] **The card's footprint by growth route** (host arithmetic, no card read): from the
@@ -72,7 +72,7 @@ mod tests {
     #[test]
     #[ignore]
     fn the_card_footprint_by_growth_route() {
-        let base = Declaration { alphabet: 100, width: 64, heads: 4, modes: 8, still: 2, contacts: 64, ticks: 4, frames: 4, reach: 3771, lanes: 2, depth: 0, carry: 0, triads: 0, opening: false, junction: false, mark: false, loud: false, crossing: false, closed: 0, pump: false, lane_leak: false, friction: false, friction_gate: false, fade: false, fade_rate: false, twin: false };
+        let base = Declaration { alphabet: 100, width: 64, heads: 4, modes: 8, still: 2, contacts: 64, ticks: 4, frames: 4, reach: 3771, lanes: 2, depth: 0, carry: 0, triads: 0, opening: false, junction: false, mark: false, loud: false, crossing: false, triad_key: false, closed: 0, pump: false, lane_leak: false, friction: false, friction_gate: false, fade: false, fade_rate: false, twin: false };
         let describe = |name: &str, d: Declaration| {
             let draws = 4 * d.founding_draws();
             let field = holonics_engine::field::Constitution::found(d, &vec![7u8; draws]).expect("founded");
@@ -1007,21 +1007,37 @@ mod tests {
     #[test]
     #[ignore = "needs the CUDA card; run alone with --include-ignored --test-threads=1"]
     fn the_crossing_triads_on_the_card_read_the_hosts_bits() {
+        crossing_triads_on_the_card(false);
+    }
+
+    /// [measurement] **The keyed crossing triads on the card read the host's bits** (needs the card): the test above with the key's two
+    /// products ([`holonics_engine::field::Declaration::triad_key`]), their charts and biases moved off zero, so keys fit at some sites and not
+    /// at others and every term of `κ = γ + δ ε`, forward and reverse, is read.
+    #[test]
+    #[ignore = "needs the CUDA card; run alone with --include-ignored --test-threads=1"]
+    fn the_keyed_triads_on_the_card_read_the_hosts_bits() {
+        crossing_triads_on_the_card(true);
+    }
+
+    fn crossing_triads_on_the_card(keyed: bool) {
         use holonics_engine::field::Learner;
         let keys: Vec<u8> = (0..1u64 << 18).flat_map(|i| (i.wrapping_add(1).wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ (i << 17)).to_be_bytes()).collect();
         let founded = Constitution::found(declaration(32, 4, 32), &keys).unwrap();
         let triads = 16usize;
-        let mut field = Learner::new(founded, 12).with_carry(2, &keys).unwrap().with_crossings(triads, &keys).unwrap().field;
+        let carried = Learner::new(founded, 12).with_carry(2, &keys).unwrap();
+        let mut field = if keyed { carried.with_keyed_crossings(triads, &keys) } else { carried.with_crossings(triads, &keys) }.unwrap().field;
         let d = field.declaration;
-        let (l, dw, f, m2) = (field.layout().clone(), d.width, d.contacts, 2 * d.complex());
-        assert_eq!((d.triads, d.carry, d.crossing), (triads, 2, true));
-        // Each moved entry with its shift: the material's families on `2^(−24)`, the triads' biases on the face's grain, eight bits coarser.
+        let (l, dw, f, m2, legs) = (field.layout().clone(), d.width, d.contacts, 2 * d.complex(), d.triad_legs());
+        assert_eq!((d.triads, d.carry, d.crossing, d.triad_key), (triads, 2, true, keyed));
+        // Each moved entry with its shift: the material's families on `2^(−24)`, the triads' biases on the face's grain, eight bits coarser;
+        // with the key, its two products' rows too (laid at zero by the growth).
         let moved: Vec<(usize, u32)> = (l.read..l.read + dw * dw)
             .map(|i| (i, 14))
             .chain((l.out..l.out + dw * m2).map(|i| (i, 14)))
             .chain((l.w..l.w + dw * f).map(|i| (i, 14)))
             .chain((l.w_triad..l.w_triad + dw * 2 * triads).map(|i| (i, 12)))
-            .chain((l.triad_bias..l.triad_bias + 6 * triads).map(|i| (i, 20)))
+            .chain((l.triad_bias..l.triad_bias + legs * triads).map(|i| (i, 20)))
+            .chain((l.triad + 6 * triads * dw..l.triad + legs * triads * dw).map(|i| (i, 10)))
             .collect();
         let tail = keys.len() - 4 * moved.len() - 8;
         for (k, &(i, shift)) in moved.iter().enumerate() {
@@ -1058,8 +1074,11 @@ mod tests {
         assert!(card_scales == host_scales, "the lane powers by stage differ between the card and the host");
         assert_eq!(card_scales[4].len(), field.declaration.ticks + 1);
         assert!(card_scales.iter().flatten().flatten().any(|&s| s != 0), "no lane power read");
-        for (name, start, len) in [("w_triad", l.w_triad, dw * 2 * triads), ("triad", l.triad, 6 * triads * dw), ("triad_bias", l.triad_bias, 6 * triads)] {
+        for (name, start, len) in [("w_triad", l.w_triad, dw * 2 * triads), ("triad", l.triad, legs * triads * dw), ("triad_bias", l.triad_bias, legs * triads)] {
             assert!(host_g[start..start + len].iter().any(|&v| v != 0), "the triads' {name} takes no covector");
+        }
+        if keyed {
+            assert!(host_g[l.triad + 6 * triads * dw..l.triad + legs * triads * dw].iter().any(|&v| v != 0), "the key's products take no covector");
         }
     }
 

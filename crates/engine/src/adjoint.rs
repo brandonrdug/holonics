@@ -154,7 +154,7 @@ impl Constitution {
         // [definition] **The triads' reverse** ([`Declaration::triads`]): `W_T`'s covector the outer
         // sum over sites of `δx(t)` against `c^T(t)` (unreleased, as `W`'s); `δc^T(t) = W_Tᵀ δx(t)` released to the covector's grain; then the
         // products' covectors through their producing operands ([`triad_back`]), each slot one place's. Their charts' covectors follow below.
-        let (triads, j2, j6) = (d.triads, 2 * d.triads, 6 * d.triads);
+        let (triads, j2, j6) = (d.triads, 2 * d.triads, d.triad_legs() * d.triads);
         let dabg = if triads > 0 {
             let cts: Vec<&[i64]> = cell.ct.chunks_exact(j2).collect();
             outer_sum(&mut g[l.w_triad..l.w_triad + dw * j2], j2, &dxs, &cts)?;
@@ -162,7 +162,7 @@ impl Constitution {
             for t in 0..sites {
                 transposed(&self.theta[l.w_triad..l.w_triad + dw * j2], reaches.w_triad, j2, dxs[t], MATERIAL_BITS, &mut dct[t * j2..(t + 1) * j2])?;
             }
-            triad_back(triads, sites, &cell.abg, &cell.tp, &dct, d.crossing)?
+            triad_back(triads, sites, &cell.abg, &cell.tp, &dct, d.crossing, d.triad_key)?
         } else {
             Vec::new()
         };

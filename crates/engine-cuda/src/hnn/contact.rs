@@ -223,7 +223,7 @@ impl<'c> Resident<'c> {
             peta: if field.declaration.pump { Some(self.timed(Kind::Alloc, || self.take::<i32>(sites * 2 * field.declaration.carry)).map_err(device)?) } else { None },
             pb: alloc64(sites * f)?,
             pc: alloc64(sites * f)?,
-            pabg: triad(6)?,
+            pabg: triad(d.triad_legs())?,
             ptp: triad(2)?,
             pct: triad(2)?,
             fgate: if d.friction_gate { Some(alloc64(sites * heads)?) } else { None },
@@ -369,7 +369,7 @@ impl<'c> Resident<'c> {
             // `abg` (one affine with its bias over the pair chart, at the grains `a` and `b` are read at), then the products `p` and `c^T` a site and
             // triad on the pair's grid (zero at a region's two ends); then the return's two blocks, `W c` and `W_T c^T`, summed whole in one wide sum
             // with the bias before its one release and added into `x`, the joint carrier bound read over both blocks.
-            self.affine("field_affine_x32", words, words.wt, words.wtb, words.rt, 6 * triads, dw, tick.read2.device_ptr(), dw, words.pabg, 6 * triads, 0, false)?;
+            self.affine("field_affine_x32", words, words.wt, words.wtb, words.rt, d.triad_legs() * triads, dw, tick.read2.device_ptr(), dw, words.pabg, d.triad_legs() * triads, 0, false)?;
             self.launch("field_triad", Self::cells((sites * triads) as u64), THREADS, &mut [arg(words)])?;
             self.affine_two(words, (words.w, words.w_bias, words.rw, dw, f, tick.pc.device_ptr(), f), (words.wtr, words.rwt, 2 * triads, words.pct, 2 * triads), words.x)?;
         } else {

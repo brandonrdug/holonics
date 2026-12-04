@@ -735,6 +735,7 @@ mod unit_bank_tests {
             mark: false,
             loud: false,
             crossing: false,
+            triad_key: false,
             closed: 0,
             pump: false,
             lane_leak: false,

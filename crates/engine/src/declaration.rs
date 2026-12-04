@@ -171,6 +171,13 @@ pub struct Declaration {
     /// `α(r̂(x + W_out y))` (`agent-inferred`). Needs triads; `false` writes every head line exactly as before; `true` writes `hnn-field-v14x`,
     /// the eighteen words of `v14l` with the loudness's word written as `0` or `1`, then `1`.
     pub crossing: bool,
+    /// [definition] **The triads' key reads two products of the chart**: with `true` each crossing triad has two more legs, `δ` and `ε`, and
+    /// its key is `κ = γ + δ ε`: the triad writes `c^T = p κ` only where `Re κ > 0`. Why: a key read linearly from her chart opens too
+    /// wide to pay (the record of December 4: at the threshold that opens 92% of the product answers it opens 0.2 to 2.4% of every other
+    /// stream's places, where the products are large, and the answers' descent costs the other places more than it saves), while one
+    /// product of two located reads opens 0.01 to 0.1% at the same coverage. With `δ = ε = 0`, `κ = γ` and the triad is the plain keyed
+    /// triad. Needs the crossing; written as the crossing's word `2`, so `false` writes every head line exactly as before.
+    pub triad_key: bool,
     /// [definition] **The closed characters**: `E` characters of a
     /// ring whose keys were located by closing a menu of the field's own rows (atlas `key.ring-closed-from-rows-menu`). Each class holds a
     /// key, `E` complex numbers on `2^(−16)` (a ring member's eigenvalue at unit modulus under each closed character; zero for a class off the
@@ -494,9 +501,16 @@ impl Declaration {
     }
 
     /// The key draws a growth by `triads` triads reads ([`Constitution::with_triads`]): the triads' charts, `6 J` rows of `D` (`A`, then `B`, then `G`),
-    /// as a growth in contacts draws its drives' rows.
+    /// as a growth in contacts draws its drives' rows. The key's two products (`δ`, `ε`) are not drawn: they open at zero, so a keyed growth's key
+    /// is `γ` until a founding locates them.
     pub fn triad_draws(&self, triads: usize) -> usize {
         6 * triads * self.width
+    }
+
+    /// The triads' legs a triad, as real rows: six (`α`, `β`, `γ`, each complex), or ten with the key's two products (`δ`, `ε`,
+    /// [`Declaration::triad_key`]).
+    pub fn triad_legs(&self) -> usize {
+        if self.triad_key { 10 } else { 6 }
     }
 
     /// The first complex contact that is a carry circle, `f/2 − C` ([`Declaration::carry`]).
@@ -567,6 +581,9 @@ impl Declaration {
         if self.crossing && self.triads == 0 {
             return refuse("a field whose triads' legs stand at the site needs triads");
         }
+        if self.triad_key && !self.crossing {
+            return refuse("a field whose triads' key reads two products needs the crossing");
+        }
         if self.friction_gate && !self.friction {
             return refuse("a field whose friction is read from its receivers' state needs the friction");
         }
@@ -587,7 +604,7 @@ impl Declaration {
             return refuse("a field's closed characters past the carrier their families are laid in");
         }
         // The triads' families, `6J` rows of `D`, `6J` biases and `D × 2J`, are laid within the carrier their offsets are counted in.
-        if self.triads.checked_mul(6).and_then(|r| r.checked_mul(self.width.saturating_add(1))).is_none() {
+        if self.triads.checked_mul(self.triad_legs()).and_then(|r| r.checked_mul(self.width.saturating_add(1))).is_none() {
             return refuse("a field's triads past the carrier their families are laid in");
         }
         // The score is released `16 + β` bits from its products' grain, and a head's classes are
@@ -629,17 +646,17 @@ impl Declaration {
             "hnn-field-v14"
         };
         let tail = if self.fade || self.fade_rate || self.twin {
-            format!(" {} {} {} {} {} {} {} {} {} {} {} {}", self.carry, self.triads, u8::from(self.opening), u8::from(self.junction), u8::from(self.mark), u8::from(self.loud), u8::from(self.crossing), self.closed, u8::from(self.pump), u8::from(self.lane_leak), u8::from(self.friction) + u8::from(self.friction_gate), u8::from(self.fade) + 2 * u8::from(self.fade_rate) + 4 * u8::from(self.twin))
+            format!(" {} {} {} {} {} {} {} {} {} {} {} {}", self.carry, self.triads, u8::from(self.opening), u8::from(self.junction), u8::from(self.mark), u8::from(self.loud), (u8::from(self.crossing) + u8::from(self.triad_key)), self.closed, u8::from(self.pump), u8::from(self.lane_leak), u8::from(self.friction) + u8::from(self.friction_gate), u8::from(self.fade) + 2 * u8::from(self.fade_rate) + 4 * u8::from(self.twin))
         } else if self.friction {
-            format!(" {} {} {} {} {} {} {} {} {} {} {}", self.carry, self.triads, u8::from(self.opening), u8::from(self.junction), u8::from(self.mark), u8::from(self.loud), u8::from(self.crossing), self.closed, u8::from(self.pump), u8::from(self.lane_leak), 1 + u8::from(self.friction_gate))
+            format!(" {} {} {} {} {} {} {} {} {} {} {}", self.carry, self.triads, u8::from(self.opening), u8::from(self.junction), u8::from(self.mark), u8::from(self.loud), (u8::from(self.crossing) + u8::from(self.triad_key)), self.closed, u8::from(self.pump), u8::from(self.lane_leak), 1 + u8::from(self.friction_gate))
         } else if self.lane_leak {
-            format!(" {} {} {} {} {} {} {} {} {} 1", self.carry, self.triads, u8::from(self.opening), u8::from(self.junction), u8::from(self.mark), u8::from(self.loud), u8::from(self.crossing), self.closed, u8::from(self.pump))
+            format!(" {} {} {} {} {} {} {} {} {} 1", self.carry, self.triads, u8::from(self.opening), u8::from(self.junction), u8::from(self.mark), u8::from(self.loud), (u8::from(self.crossing) + u8::from(self.triad_key)), self.closed, u8::from(self.pump))
         } else if self.pump {
-            format!(" {} {} {} {} {} {} {} {} 1", self.carry, self.triads, u8::from(self.opening), u8::from(self.junction), u8::from(self.mark), u8::from(self.loud), u8::from(self.crossing), self.closed)
+            format!(" {} {} {} {} {} {} {} {} 1", self.carry, self.triads, u8::from(self.opening), u8::from(self.junction), u8::from(self.mark), u8::from(self.loud), (u8::from(self.crossing) + u8::from(self.triad_key)), self.closed)
         } else if self.closed > 0 {
-            format!(" {} {} {} {} {} {} {} {}", self.carry, self.triads, u8::from(self.opening), u8::from(self.junction), u8::from(self.mark), u8::from(self.loud), u8::from(self.crossing), self.closed)
+            format!(" {} {} {} {} {} {} {} {}", self.carry, self.triads, u8::from(self.opening), u8::from(self.junction), u8::from(self.mark), u8::from(self.loud), (u8::from(self.crossing) + u8::from(self.triad_key)), self.closed)
         } else if self.crossing {
-            format!(" {} {} {} {} {} {} 1", self.carry, self.triads, u8::from(self.opening), u8::from(self.junction), u8::from(self.mark), u8::from(self.loud))
+            format!(" {} {} {} {} {} {} {}", self.carry, self.triads, u8::from(self.opening), u8::from(self.junction), u8::from(self.mark), u8::from(self.loud), 1 + u8::from(self.triad_key))
         } else if self.loud {
             format!(" {} {} {} {} {} 1", self.carry, self.triads, u8::from(self.opening), u8::from(self.junction), u8::from(self.mark))
         } else if self.mark {
@@ -701,7 +718,9 @@ impl Declaration {
             return refuse("an hnn-field-v14p head line whose pump word is not one (a field without the pump writes the line before it)");
         }
         let closed_line = words.first().copied() == Some("hnn-field-v14c") && words.len() == 20;
-        let crossing = words.first().copied() == Some("hnn-field-v14x") || ((closed_line || pump || leak_line || friction_words) && words[18] == "1");
+        // The crossing's word two: the key reads two products ([`Declaration::triad_key`]).
+        let crossing = words.first().copied() == Some("hnn-field-v14x") || ((closed_line || pump || leak_line || friction_words) && matches!(words[18], "1" | "2"));
+        let triad_key = words.len() > 18 && words[18] == "2" && (words.first().copied() == Some("hnn-field-v14x") || closed_line || pump || leak_line || friction_words);
         let closed = if closed_line {
             match n(words[19])? {
                 0 => return refuse("an hnn-field-v14c head line with no closed characters (a field without them writes the line before it)"),
@@ -714,17 +733,17 @@ impl Declaration {
         };
         let (depth_word, carry, triads, opening, junction, mark, loud) = match (words.first().copied(), words.len()) {
             (Some("hnn-field-v14p"), 21) | (Some("hnn-field-v14q"), 22) | (Some("hnn-field-v14r"), 23) | (Some("hnn-field-v14s"), 24) => match (n(words[14])?, n(words[15])?, n(words[16])?, n(words[17])?, n(words[18])?) {
-                (o @ (0 | 1), j @ (0 | 1), m @ (0 | 1), l @ (0 | 1), 0 | 1) => (Some(words[11]), n(words[12])?, n(words[13])?, o == 1, j == 1, m == 1, l == 1),
-                _ => return refuse("an hnn-field-v14p head line whose opening, junction, mark, loudness or crossing word is not zero or one"),
+                (o @ (0 | 1), j @ (0 | 1), m @ (0 | 1), l @ (0 | 1), 0..=2) => (Some(words[11]), n(words[12])?, n(words[13])?, o == 1, j == 1, m == 1, l == 1),
+                _ => return refuse("an hnn-field-v14p head line whose opening, junction, mark or loudness word is not zero or one or whose crossing word is not zero, one or two"),
             },
             (Some("hnn-field-v14c"), 20) => match (n(words[14])?, n(words[15])?, n(words[16])?, n(words[17])?, n(words[18])?) {
-                (o @ (0 | 1), j @ (0 | 1), m @ (0 | 1), l @ (0 | 1), 0 | 1) => (Some(words[11]), n(words[12])?, n(words[13])?, o == 1, j == 1, m == 1, l == 1),
-                _ => return refuse("an hnn-field-v14c head line whose opening, junction, mark, loudness or crossing word is not zero or one"),
+                (o @ (0 | 1), j @ (0 | 1), m @ (0 | 1), l @ (0 | 1), 0..=2) => (Some(words[11]), n(words[12])?, n(words[13])?, o == 1, j == 1, m == 1, l == 1),
+                _ => return refuse("an hnn-field-v14c head line whose opening, junction, mark or loudness word is not zero or one or whose crossing word is not zero, one or two"),
             },
             // The words of `v14l` with the loudness's word zero or one, then the crossing's word, one.
             (Some("hnn-field-v14x"), 19) => match (n(words[14])?, n(words[15])?, n(words[16])?, n(words[17])?, n(words[18])?) {
-                (o @ (0 | 1), j @ (0 | 1), m @ (0 | 1), l @ (0 | 1), 1) => (Some(words[11]), n(words[12])?, n(words[13])?, o == 1, j == 1, m == 1, l == 1),
-                _ => return refuse("an hnn-field-v14x head line whose opening, junction, mark or loudness word is not zero or one or whose crossing word is not one"),
+                (o @ (0 | 1), j @ (0 | 1), m @ (0 | 1), l @ (0 | 1), 1 | 2) => (Some(words[11]), n(words[12])?, n(words[13])?, o == 1, j == 1, m == 1, l == 1),
+                _ => return refuse("an hnn-field-v14x head line whose opening, junction, mark or loudness word is not zero or one or whose crossing word is not one or two"),
             },
             (Some("hnn-field-v14"), 12) => (Some(words[11]), 0, 0, false, false, false, false),
             (Some("hnn-field-v14e"), 13) => match n(words[12])? {
@@ -764,7 +783,7 @@ impl Declaration {
             (Some("hnn-field-v13"), 11) => (None, 0, 0, false, false, false, false),
             _ => return refuse("a field's head line that is not hnn-field-v14"),
         };
-        let d = Self { alphabet: n(words[1])?, width: n(words[2])?, heads: n(words[3])?, modes: n(words[4])?, still: n(words[5])?, contacts: n(words[6])?, ticks: n(words[7])?, frames: n(words[8])?, reach: n(words[9])?, lanes: n(words[10])?, depth: depth_word.map(n).transpose()?.unwrap_or(0), carry, triads, opening, junction, mark, loud, crossing, closed, pump, lane_leak, friction, friction_gate, fade, fade_rate, twin };
+        let d = Self { alphabet: n(words[1])?, width: n(words[2])?, heads: n(words[3])?, modes: n(words[4])?, still: n(words[5])?, contacts: n(words[6])?, ticks: n(words[7])?, frames: n(words[8])?, reach: n(words[9])?, lanes: n(words[10])?, depth: depth_word.map(n).transpose()?.unwrap_or(0), carry, triads, opening, junction, mark, loud, crossing, triad_key, closed, pump, lane_leak, friction, friction_gate, fade, fade_rate, twin };
         d.admit()?;
         Ok(d)
     }
@@ -977,7 +996,7 @@ impl Loci {
             at - len
         };
         let (carry, carry_bias) = (tail(2 * d.carry * dw, MATERIAL_BITS), tail(2 * d.carry, FACE_BITS));
-        let (triad, triad_bias, w_triad) = (tail(6 * d.triads * dw, MATERIAL_BITS), tail(6 * d.triads, FACE_BITS), tail(dw * 2 * d.triads, MATERIAL_BITS));
+        let (triad, triad_bias, w_triad) = (tail(d.triad_legs() * d.triads * dw, MATERIAL_BITS), tail(d.triad_legs() * d.triads, FACE_BITS), tail(dw * 2 * d.triads, MATERIAL_BITS));
         let opened = usize::from(d.opening);
         let (opening, opening_bias) = (tail(opened * dw * dw, MATERIAL_BITS), tail(opened * dw, FACE_BITS));
         let joined = usize::from(d.junction);

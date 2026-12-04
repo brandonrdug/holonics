@@ -5026,7 +5026,7 @@ extern "C" __global__ void field_carry_gates_read(FieldWords w, unsigned long lo
 // two contacts whose phase is the sum of its three legs' (`cell.word-holonomy`). One thread a site and triad (T J cells, grid-stride); no shared
 // memory; each thread writes only its own slots, so nothing is summed and no order is chosen. Every bit is the host's.
 extern "C" __global__ void field_triad(FieldWords w) {
-    const uint64_t J = w.triads, j2 = 2 * J, j6 = 6 * J;
+    const uint64_t J = w.triads, j2 = 2 * J, j6 = (w.crossing == 2 ? 10 : 6) * J;
     const uint64_t cells = (uint64_t)w.T * J;
     for (uint64_t c = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; c < cells; c += (uint64_t)gridDim.x * blockDim.x) {
         const uint64_t t = c / J, k = c % J;
@@ -5044,7 +5044,15 @@ extern "C" __global__ void field_triad(FieldWords w) {
         const int64_t *at = w.pabg + t * j6, *before = w.crossing ? at : at - j6, *after = w.crossing ? at : at + j6;
         const wide ar = at[k], ai = at[J + k];
         const wide br = before[2 * J + k], bi = before[3 * J + k];
-        const wide gr = after[4 * J + k], gi = after[5 * J + k];
+        wide gr = after[4 * J + k], gi = after[5 * J + k];
+        // With the key's two products (`Declaration::triad_key`, the crossing word two): `κ = γ + release(δ ε, 16)` (the host's `key_of`).
+        if (w.crossing == 2) {
+            const wide dr = after[6 * J + k], di = after[7 * J + k], er = after[8 * J + k], ei = after[9 * J + k];
+            const int64_t qr = fit64(rel(dr * er - di * ei, FACE_BITS), w.status);
+            const int64_t qi = fit64(rel(dr * ei + di * er, FACE_BITS), w.status);
+            gr = fit64(gr + (wide)qr, w.status);
+            gi = fit64(gi + (wide)qi, w.status);
+        }
         const int64_t qr = fit64(rel(ar * br - ai * bi, FACE_BITS), w.status);
         const int64_t qi = fit64(rel(ar * bi + ai * br, FACE_BITS), w.status);
         w.ptp[pr] = qr;
@@ -5378,7 +5386,7 @@ __device__ __forceinline__ void triad_conj_product(const FieldWords &w, wide zr,
 // place read it: α at a region's two ends, β at its last two sites, γ at its first two). Nothing is summed and no order is chosen; every bit is the
 // host's.
 extern "C" __global__ void field_triad_back(FieldWords w, const int64_t *dct, int64_t *dabg) {
-    const uint64_t J = w.triads, j2 = 2 * J, j6 = 6 * J;
+    const uint64_t J = w.triads, j2 = 2 * J, legs = w.crossing == 2 ? 10 : 6, j6 = legs * J;
     const uint64_t cells = (uint64_t)w.T * J;
     for (uint64_t c = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; c < cells; c += (uint64_t)gridDim.x * blockDim.x) {
         const uint64_t s = c / J, k = c % J;
@@ -5389,16 +5397,23 @@ extern "C" __global__ void field_triad_back(FieldWords w, const int64_t *dct, in
         // u`, `δα(s) = conj(β(s)) δp`, `δβ(s) = conj(α(s)) δp`, at every site.
         if (w.crossing) {
             const int64_t *at = w.pabg + s * j6;
-            // A shut key (`Re γ ≤ 0`) takes no covector at its place (the host's `triad_back`).
-            if (at[4 * J + k] <= 0) {
-                for (uint64_t q = 0; q < 6; q++) {
+            // The key: `γ`, or `κ = γ + release(δ ε, 16)` with its two products (the host's `key_of`).
+            int64_t kr = at[4 * J + k], ki = at[5 * J + k];
+            if (legs == 10) {
+                const wide dr = at[6 * J + k], di = at[7 * J + k], er = at[8 * J + k], ei = at[9 * J + k];
+                kr = fit64((wide)kr + (wide)fit64(rel(dr * er - di * ei, FACE_BITS), w.status), w.status);
+                ki = fit64((wide)ki + (wide)fit64(rel(dr * ei + di * er, FACE_BITS), w.status), w.status);
+            }
+            // A shut key (`Re κ ≤ 0`) takes no covector at its place (the host's `triad_back`).
+            if (kr <= 0) {
+                for (uint64_t q = 0; q < legs; q++) {
                     out[q * J + k] = 0;
                 }
                 continue;
             }
             const int64_t ur = dct[s * j2 + k], ui = dct[s * j2 + J + k];
             int64_t dpr, dpi, v0, v1;
-            triad_conj_product(w, at[4 * J + k], at[5 * J + k], ur, ui, &dpr, &dpi);
+            triad_conj_product(w, kr, ki, ur, ui, &dpr, &dpi);
             triad_conj_product(w, at[2 * J + k], at[3 * J + k], dpr, dpi, &v0, &v1);
             out[k] = v0;
             out[J + k] = v1;
@@ -5408,6 +5423,16 @@ extern "C" __global__ void field_triad_back(FieldWords w, const int64_t *dct, in
             triad_conj_product(w, w.ptp[s * j2 + k], w.ptp[s * j2 + J + k], ur, ui, &v0, &v1);
             out[4 * J + k] = v0;
             out[5 * J + k] = v1;
+            // The key's products: `δδ = conj(ε) δκ`, `δε = conj(δ) δκ`, with `δκ` the `γ` slot's.
+            if (legs == 10) {
+                const int64_t dkr = v0, dki = v1;
+                triad_conj_product(w, at[8 * J + k], at[9 * J + k], dkr, dki, &v0, &v1);
+                out[6 * J + k] = v0;
+                out[7 * J + k] = v1;
+                triad_conj_product(w, at[6 * J + k], at[7 * J + k], dkr, dki, &v0, &v1);
+                out[8 * J + k] = v0;
+                out[9 * J + k] = v1;
+            }
             continue;
         }
         // `δp` at place `t` (interior): `release(conj(γ_k(t + 1)) δc^T_k(t), 16)`.

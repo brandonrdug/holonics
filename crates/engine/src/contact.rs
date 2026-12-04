@@ -1309,14 +1309,14 @@ impl Constitution {
         // reads `α, β, γ` (one affine of the pair chart with the charts' biases, at the grains `a` and `b` are read at, `[t][6J]`), then at each
         // site with both strand mates `p = α(t) β(t − 1)` and `c^T = p γ(t + 1)`, each released at the face's grain ([`triad_products`]); none at
         // the region's two ends. Kept in the cell for the reverse.
-        let (triads, j2, j6) = (d.triads, 2 * d.triads, 6 * d.triads);
+        let (triads, j2, j6) = (d.triads, 2 * d.triads, d.triad_legs() * d.triads);
         if triads > 0 {
             cell.abg = vec![0i64; sites * j6];
             for t in 0..sites {
                 let rt = &cell.read2[t * dw..(t + 1) * dw];
                 affine(&self.theta[l.triad..l.triad + j6 * dw], reaches.triad, dw, rt, Some(&self.theta[l.triad_bias..l.triad_bias + j6]), MATERIAL_BITS, MATERIAL_BITS, &mut cell.abg[t * j6..(t + 1) * j6])?;
             }
-            (cell.tp, cell.ct) = triad_products(triads, sites, &cell.abg, d.crossing)?;
+            (cell.tp, cell.ct) = triad_products(triads, sites, &cell.abg, d.crossing, d.triad_key)?;
         }
         // The pair's return, `x ← x + release(W c + b_c 2^M, M)`; with triads `W c + W_T c^T + b_c 2^M` is one sum released once
         // ([`affine_joint`]), and at `J = 0` the plain affine is the one called, so every bit is as before.
