@@ -2194,3 +2194,17 @@ founds it from a read along its consumer. It stops at any step where copy-bracke
 - A3b stopped at s2 under the reread (26 against 32). It runs one more step to s3 because (b1), the arm's question, is read there.
   In A3 the plain copy rows hold no numeral figure and write nothing, so a fall there comes through her shared rows or through the
   draw.
+
+**A3 at s3 (05:42Z, the lead's read; presence read here).**
+- Panels: whole chains of two places or more 1, narrow 16, wide 22, copy-brackets 26, reversals 25. `E_w` stood at a root mean square
+  of 0.0068 an entry, `E_q` at 0.0064.
+- The s2 second draws put A3 under P1c on both: copy-brackets 26 and 27 against 32 and 31, plain wholes 408 and 415 against 442 and
+  429. The fall in copies is real, and it comes through her shared rows, since A3 writes nothing in those rows.
+- (b1) holds at s3. x⁰ at the closing site carries 0.46, 0.47, 0.49 and 0.39 of the closed figure's value one figure on (mean 0.453),
+  against 0.345 at E = 0 and 0.353 on A's s3. In the news form all of `E_w`'s size is the closure, while A's went to the flat charge.
+- (b2) has not moved: her read at the next figure's first place carries 0.10, 0.12, 0.13 and 0.14 (mean 0.122), against 0.09 to 0.13
+  at P1 s6.
+- So the closure now stands in the medium at its own site, and the contacts do not carry it one place on. That is the link that
+  slips now.
+- A3 runs on to s10 while the card would otherwise be idle until arm B is founded. The copy guard's reason (card time on an arm that
+  bends) does not reach that case; the bend is A3's cost and is scored in (c).
