@@ -1404,13 +1404,14 @@ impl Constitution {
     }
 
     /// [measurement] **The tension on the writer's own regime**: [`Constitution::crossing_tension`] for a passage read
-    /// by two streams ([`Constitution::strand_pass`], `past` its odd contacts facing the past), its rows the open places, where the writer
+    /// by two streams ([`Constitution::strand_pass_with`], `past` its odd contacts facing the past, `second` its row of the site after read
+    /// the second site before), its rows the open places, where the writer
     /// compares each place at its own frontier: for place `t` (one a class of `classes`), the covector each tick's reverse receives at its
     /// open place, that place's pair chart `r̂′`, opening chart, current and triads' products, and its face's code of `classes[t]` (none at
     /// the first place, which no open place compares). The temperatures, sources, values, charges and gates are left empty. A reading: no
     /// state changes.
-    pub fn strand_tension(&self, classes: &[usize], past: bool) -> Result<CrossingTension> {
-        let pass = self.strand_pass(classes, true, past)?;
+    pub fn strand_tension(&self, classes: &[usize], past: bool, second: bool) -> Result<CrossingTension> {
+        let pass = self.strand_pass_with(classes, true, past, second)?;
         let mut g = vec![0i128; self.material_len()];
         let mut lambda: Vec<Vec<i64>> = Vec::new();
         self.strand_returned_with(classes, classes, &pass, &mut g, Some(&mut lambda))?;

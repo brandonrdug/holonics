@@ -915,6 +915,11 @@ impl<'c> Resident<'c> {
                 (Some(b), None, Some(hr)) if hr.tick == at => vec![(hr.head, b.device_ptr())],
                 _ => Vec::new(),
             };
+            // (her tension, where it is read: the covector this tick's reverse receives, before it returns; the second reverse's is not hers)
+            if self.tick_lambdas.borrow().is_some() && !self.dx_only.get() {
+                let row = self.timed(Kind::Copy, || self.card.fetch_range(&back.dx, 0, sites * field.declaration.width)).map_err(device)?;
+                self.lambda_raw.borrow_mut().push(row);
+            }
             self.tick_back(field, words, tick, at, g, &back, dmp, sites, true, &heard_rows)?;
             if let (Some((tr, tb)), Some(cb)) = (tower.as_mut(), cback.as_ref()) {
                 if at == tr.split {
