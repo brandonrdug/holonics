@@ -113,6 +113,31 @@ the reverse.
   place for a key. A key that reads a closed unit's word is a symbol located on rings (gap 4), and it meets the ring keys this record
   set aside.
 
+## 9. After the record: a stricter key pays, a sharper key does not, and a part reaches more sites than the reads covered
+
+All reads below were taken on saved states through the engine, with no arm.
+
+**A stricter linear key pays.** On arm G's step-42 state the key's bifurcation was raised from 0.7 to 0.9: it opens 41% of the answers
+and about 0.1% of other places. A return along the answers' own descent then cuts the held answers' code 7% (rms 0.004) to 18%
+(rms 0.016). The worked world's other places move by +0.00008 to +0.00027 nats, and prose, code and binary are unchanged. Net over the
+worked world: −0.0004 to −0.0008 nats a place.
+
+**A key of two products was built and read** (kept on the local branch `key2-two-products`, commit `858230815`, not merged: no read
+consumes it). The key is `κ = γ + δ ε`, written as the crossing word `2`. The CPU law and reverse pass their tests, including a
+central difference on the key's products, and the card reads the CPU's bits. Founded on the control's step 42, it opens 92% of the
+answers and 0.01 to 0.6% of other places. Along the answers' descent the held answers' code falls 9 to 16%, but the worked world's
+other places rise by +0.02 to +0.16 nats a place:
+- With complex key legs, `Im κ` stood near 10 at the answers against `Re κ` near 1.6, so `c^T` was scaled up and turned.
+- With real key legs, and with legs located to stay quiet off the answers (products 0.3 of the answers' power elsewhere, against 50 to
+  2,000 times), the cost stays. It falls on the reverse records, all hundred of them (median +0.24 nats a place). Yet the key opens at
+  five of their open places in all.
+
+**What that says.** In the strand regime a part acts at every site of both streams: the known stream's sites are read by every open
+place. `read-strand-tension` reads the open places alone, so the key's opens on the known stream went unmeasured, and the reverse
+records' loss, spread over records whose open places stay shut, points there (`agent-inferred`; not yet read). A key must be located
+and checked on every site a part reaches. Its output must also stay bounded where it opens falsely. A parametron's amplitude past its
+bifurcation saturates, while `c^T = p κ` does not.
+
 ## 8. What this could repeat
 
 - **A founding read only at its founding.** What differs: both arms were scored on training, beside a control, against guesses fixed
