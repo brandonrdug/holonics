@@ -2026,6 +2026,17 @@ that step, or if the lowercase stop line trips.
 48 against 2. Product answers' leading digits first departed 1 time against 8. Narrow 0 against 1, wide 5 against 12, lowercase
 reversals 30 of 32 against 26.
 
+**R2 scored at s3 (04:11Z, the lead's read) against R1d s3.** (a) holds: leading-digit departures 5 against 10. (b) misses: whole
+chains of two places or more 5 against 4, under the bar of 7 (all chains 10 against 8). (c) misses as written, in the direction of
+agreement: narrow 1 against 5. (d) misses: six one-move kinds fell by 3 or more (lined copy-digits 31 → 28, copy-brackets 30 → 27,
+plain difference 54 → 50, product-w1 22 → 19, close-digits 31 → 28, close-capitals 18 → 15); code 224 against 222. (e) misses: binary
+1 against 0. R2 does not enter the line. Its whole longer chains went 7, 5, 4, 5 over s0 to s3, and its leading-digit departures 1,
+5, 6, 5. The ring's rows moved under the joined covector (the lead's counts of the change: slopes 1,164M, tables 6.9M, kernels 4.32M). In the
+chains it wrote, every line of a carried product is often written as the reference has it, and the final number that assembles
+them is not: `73 * 7` writes `73 * 7 + 0`, `3 * 7 = 21`, `21 + 0 = 21`, `1 7 * 7 + 2`, `7 * 7 = 49`, `49 + 2 = 51`, then `111` for `511`; `522 * 4` ends `208`
+for `2088`; `513 * 4` ends `205` for `2052`. The final line reads closures written lines earlier, which her state never holds (the
+record of December 4, §3).
+
 ## R1d as a reader: its rows founded on P1c's third step, no training (fixed 2026-12-04T03:25Z from `date -u`, before any read)
 
 **The change.** No arm. P1c s3's mean plus `found-ring(rows_r1d)`, read on every panel s3 reads, written by the same commands. Rows the
@@ -2047,3 +2058,42 @@ what is released. R2's line is then built that way.
 - (b) Rules wholes at the first read's or higher.
 - (c) Narrow, whole chains of two places or more, and copy-brackets each within 1 of the first read's.
 - (d) Code within 4.
+
+**The first read scored (04:30Z, the lead's read).** (a) holds: narrow 1 against P1c's 10 (wide 17 against 25). (b) misses: whole
+chains of two places or more 2 against 2, under the bar of 4; all chains 8 against 4, and leading-digit departures 11 against 11.
+(c) holds on its count, copy-brackets 30 against 31; its second clause misses: 48 lined and 60 plain of the 160 digit-free rows are
+written as P1c wrote them, because the ring's join moves her face at every place where its gate stands open. (d) holds: code 221
+against 222. (e) misses: rules 17, past the cap of 15. Lowercase reversals 25 against 30, tasks 143 against 152.
+- The separated law is not established, and its build is held.
+- The read does show where the wear came from. Beside a field that learned on its own face and with no training of its own, the ring
+  keeps narrow at 1, its founding's level (R1d trained: 1, 3, 5, 5), and copy-brackets at 30 (R1d trained: 22). Joint training wore
+  the founding and bent the copies.
+- At the face, untrained, it still writes no more whole chains than her own field. That is the first consequence the record of
+  December 4 names: a closure joined at the face is never an operand.
+- The second read (rows_r1e) was stopped for the write-back build.
+
+## The write-back, arm A (fixed 2026-12-04T04:29Z from `date -u`, before any card read of the arm)
+
+**The change.** The write-back
+([the record](../../2026-12-04_A_LOOPS_CLOSE_WRITES_ITS_CLOSURE_INTO_THE_MEDIUM_EVERY_PART_SINCE_NOVEMBER_JOINS_AT_THE_FACE_SO_NOTHING_SHE_COMPOSES_IS_EVER_AN_OPERAND_AND_HER_LEARNING_DOES_NOT_COMPOUND.md) §6):
+- The ring's heads read x⁰ at the place before each figure. Its closed figure is written into x⁰ at its closing site through `E_w`,
+  its prediction into the figure's open sites through `E_q`, and nothing joins her face.
+- `E_w` and `E_q` are founded at zero and deposit by the engine's own law.
+- The heads are founded on x⁰ ([the founding read](../2026-12-04_writeback/README.md), "The heads on x⁰").
+- The base is P1 s6's mean on P1c's diet, and the control is P1c, so s0 equals P1c s0 bit for bit.
+
+**The guess, at the arm's third step against P1c s3:**
+- (a) Whole chains of two places or more: P1c's plus 2 or more (P1c 2). The arm's count at s3 is at least its count at s1, so the
+  gain holds and does not wear.
+- (b) The premise, read at its consumer: on the arm's s3 mean, her read at the next figure's first place carries 20% or more of the
+  closed figure's value, as a mean over the four rings (P1 s6: 9 to 13% a ring), read by the receipt's `presence.py` on the same
+  halves.
+- (c) Nothing bends elsewhere. At every step, copy-brackets stand within 27 to 32 and lowercase reversals within 3 of P1c's 30, and
+  the code panel stands within 4 of P1c's 222.
+- (d) Narrow at P1c's 10 or fewer.
+- (e) Beside the rule: rules wholes at P1c's 13 minus 2 or more. On x⁰ the heads cannot read a record's radix, and the founding
+  read prices that.
+
+The line takes the write-back if (a), (b) and (c) hold. If (b) misses, the closure is not reaching her read, and the founding at the
+deposit's rate is the first suspect: arm B (the sparse-binding founding of `E_w` and `E_q`, atlas `hnn.sparse-binding`) runs next
+from the same state. Arm A stops at s1 if copy-brackets fall under 27 or the lowercase stop line trips.
