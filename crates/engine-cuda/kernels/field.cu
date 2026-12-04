@@ -5049,6 +5049,12 @@ extern "C" __global__ void field_triad(FieldWords w) {
         const int64_t qi = fit64(rel(ar * bi + ai * br, FACE_BITS), w.status);
         w.ptp[pr] = qr;
         w.ptp[pi] = qi;
+        // The third leg is the triad's key: `c^T` only where `Re γ > 0` (the host's `triad_products`).
+        if (gr <= 0) {
+            w.pct[pr] = 0;
+            w.pct[pi] = 0;
+            continue;
+        }
         w.pct[pr] = fit64(rel((wide)qr * gr - (wide)qi * gi, FACE_BITS), w.status);
         w.pct[pi] = fit64(rel((wide)qr * gi + (wide)qi * gr, FACE_BITS), w.status);
     }
@@ -5383,6 +5389,13 @@ extern "C" __global__ void field_triad_back(FieldWords w, const int64_t *dct, in
         // u`, `δα(s) = conj(β(s)) δp`, `δβ(s) = conj(α(s)) δp`, at every site.
         if (w.crossing) {
             const int64_t *at = w.pabg + s * j6;
+            // A shut key (`Re γ ≤ 0`) takes no covector at its place (the host's `triad_back`).
+            if (at[4 * J + k] <= 0) {
+                for (uint64_t q = 0; q < 6; q++) {
+                    out[q * J + k] = 0;
+                }
+                continue;
+            }
             const int64_t ur = dct[s * j2 + k], ui = dct[s * j2 + J + k];
             int64_t dpr, dpi, v0, v1;
             triad_conj_product(w, at[4 * J + k], at[5 * J + k], ur, ui, &dpr, &dpi);
@@ -5400,6 +5413,12 @@ extern "C" __global__ void field_triad_back(FieldWords w, const int64_t *dct, in
         // `δp` at place `t` (interior): `release(conj(γ_k(t + 1)) δc^T_k(t), 16)`.
         const auto dp_at = [&](uint64_t t, int64_t *dpr, int64_t *dpi) {
             const int64_t *after = w.pabg + (t + 1) * j6;
+            // (zero where place `t`'s key, `γ_k(t + 1)`, does not fit)
+            if (after[4 * J + k] <= 0) {
+                *dpr = 0;
+                *dpi = 0;
+                return;
+            }
             triad_conj_product(w, after[4 * J + k], after[5 * J + k], dct[t * j2 + k], dct[t * j2 + J + k], dpr, dpi);
         };
         int64_t ar = 0, ai = 0, br = 0, bi = 0, gr = 0, gi = 0;
@@ -5418,7 +5437,7 @@ extern "C" __global__ void field_triad_back(FieldWords w, const int64_t *dct, in
             triad_conj_product(w, next[k], next[J + k], dpr, dpi, &br, &bi);
         }
         // γ_k(s), read by place `s − 1` (interior where `i ≥ 2`): `conj(p_k(s − 1)) δc^T_k(s − 1)`.
-        if (i >= 2) {
+        if (i >= 2 && w.pabg[s * j6 + 4 * J + k] > 0) {
             const uint64_t t = s - 1;
             triad_conj_product(w, w.ptp[t * j2 + k], w.ptp[t * j2 + J + k], dct[t * j2 + k], dct[t * j2 + J + k], &gr, &gi);
         }

@@ -1,0 +1,121 @@
+# A part founded where a tension leads acts only where its key fits, and a key read linearly from her mixed chart opens too wide to pay
+
+Refs #404. Status: [measured, December 4, the lead (PC thread); every number below is read on the card from P1c's states, rulers on the
+CPU; two arms scored against guesses fixed before their reads]. Owners: `crates/engine/src/carry.rs` (the triads' law),
+`crates/engine-cuda/kernels/field.cu` (`field_triad`, `field_triad_back`), `crates/athena/src/ruler/tension.rs`
+(`read-strand-tension`). Receipts: [`receipts/2026-12-04_product_tension/`](receipts/2026-12-04_product_tension/README.md).
+
+## 1. The question
+
+The founding law (October 24, `contact.pool-founding`; the genesis record of December 3) founds a part where the tension at its locus
+cannot be bridged by the parts that stand, with legs located from that tension against products of her own charts. At a product's
+answer she names both operands (a linear read of her chart at the answer's first place picks a and b at 1.000), yet her face writes one-
+digit facts at about 0.89 a digit and every product line at about 0.77. Two routes were open: founded triads, if a few products of her
+chart remove most of the tension there, or symbol keys on coprime rings, if the tension needs a high rank. Her tension had been read
+only on the CPU.
+
+## 2. Her tension at the answers, read on the card
+
+`read-strand-tension` reads, for each row taken whole by two streams as the pass reads, the covector each tick's reverse receives and
+the pair chart r̂′ at every open place (or the places an `at=` field names). On the card the reverse fetches the medium's covector before
+each tick returns. It equals the CPU's byte for byte on four product records, and it read 3,000 worked product records (12,820 answer
+digits, 4 ticks) in 11 s.
+
+At P1c's step 30, with records split in halves (fit on one, read on the other):
+
+| tick | power | her chart, linear | on the remainder: pair table | 5 located triads | 10 | 20 | remainder's top 10 directions |
+|---|---|---|---|---|---|---|---|
+| 0 | 0.083 | 0.153 | 0.423 | 0.083 | 0.100 | 0.117 | 0.70 |
+| 1 | 0.029 | 0.266 | 0.391 | 0.250 | 0.316 | 0.398 | 0.69 |
+| 2 | 0.0066 | 0.312 | 0.399 | 0.307 | 0.401 | 0.471 | 0.70 |
+| 3 | 0.0013 | 0.382 | 0.469 | 0.488 | 0.575 | 0.611 | 0.98 |
+
+From tick 1 on, ten triads of her own chart remove as much of the unbridged tension as any function of the fact (the pair table), and
+at the last tick five do. The rank needed is small. The route taken was founded triads.
+
+## 3. Arm F: triads founded at the answers act everywhere
+
+Forty triads were founded on P1c's step 30. Their legs were located on every tick's rows together, and every count to forty kept its
+saving on the held half. `W_T` started at zero, and the faces equalled the state's byte for byte. They were trained for steps 31 to 36
+beside the control.
+
+The guess was +0.03 a digit at one-digit facts over steps 34 to 36. The result was 0.896 against 0.888, and her code at the answers
+was 0.254 nats against 0.250. **A miss.**
+
+The dilution, read on 600 worked records of every kind (P1c step 30):
+- Off the answers the legs' products are 50 to 2,000 times their power at the answers.
+- The covector on `W_T` from the other places is twice the answers' a row, and orthogonal to it (cosine 0.00 to 0.03).
+- `W_T` jumped in the first step and then crawled (rms 0.0037, 0.0039, 0.0043 at steps 31, 33, 36).
+
+A triad acts at every place of every stream, while its saving sits at one locus.
+
+## 4. The key
+
+**[definition] A triad's third leg is its key.** `c^T = p γ` only where `Re γ > 0`, and zero elsewhere. A shut triad takes no covector
+at that place (`triad_products`, `triad_back`, `field_triad`, `field_triad_back`). A constant `γ` (the founding's `√2`) keeps every triad
+open as before. A located `γ` whose real part crosses zero at the locus's edge is a lock past its bifurcation, and the deposit then
+touches only where the part reaches, as sparse binding asks (`hnn.sparse-binding`). Gate 1, the card suite (41 of 41) and the card's
+tension read through keyed triads all pass.
+
+The key founded here is `Re γ = c (y − θ)`. Here `y` is the balanced least-squares read of r̂′ (with a one) that tells the answers
+from every other place of the worked world and five other streams (prose, rules in other bases, binary, code, tables). It was read
+at the diet's own share of answers, 0.78% of places:
+
+| θ | answers open | other places open | answers' covector on `W_T` ÷ the others' |
+|---|---|---|---|
+| no key | 1 | 1 | 0.004 |
+| 0.5 | 0.999 | 0.059 | 0.215 |
+| 0.7 | 0.922 | 0.013 | 0.342 |
+| 0.9 | 0.481 | 0.001 | 0.794 |
+
+Product answers in other bases (the rules world) open at 0.73 to 1.0: a linear read of her chart does not tell a decimal fact's place
+from another base's. The others' covector holds its direction across records (cosine 0.57 between halves, against 0.33 for the
+answers'), so accumulation over sections does not rescue the locus. θ = 0.7 was taken at the middle of the flat best of coverage
+against dilution (`agent-inferred`).
+
+## 5. Arm G: keyed triads
+
+Forty keyed triads (θ = 0.7) were founded on P1c's step 36, and both lines trained steps 37 to 42 on the key's build. Her code at the
+12,820 answers, arm minus control:
+
+| step | 38 | 39 | 40 | 41 | 42 |
+|---|---|---|---|---|---|
+| nats a digit | −0.017 | −0.018 | +0.006 | −0.018 | +0.016 |
+
+One-digit facts over steps 40 to 42 were 0.900 against 0.905. The guess was +0.02 a digit and −0.03 nats at step 42. **A miss.**
+Chains whole were 10.8 of 56 a step against 8.7, inside the control's scatter (4 to 15).
+
+## 6. Why: the capacity is there, and the key's false opens pay for it
+
+On the arm's step-42 mean, with the triads' return set to zero, her code at the answers is 0.2434. The trained return, scaled ×0, 1, 2
+and 4, leaves it at 0.243 to 0.241, and ×8 worsens it (0.268). The return the training found does nothing at the answers.
+
+Set along the answers' own descent instead, `W_T = −r G/rms(G)` with `G` formed on one half of the records:
+
+| return rms | held answers | worked world, other places | rules | code | prose |
+|---|---|---|---|---|---|
+| 0 | 0.2468 | 0.6716 | 0.4320 | 0.8868 | 1.5479 |
+| 0.004 (the trained size) | 0.1882 | 0.6754 | 0.4351 | 0.8875 | 1.5483 |
+| 0.016 | 0.1678 | 0.7110 | 0.4675 | 0.8950 | 1.5546 |
+
+The keyed triads can cut the held answers' code by a quarter at the size training reached. Over the worked world, where answers are
+2.3% of places, that is −0.0013 nats a place against +0.0037 at the other places, where the key opens falsely and the products are
+large. The total descent declines it, rightly. **The binding constraint is the key's selectivity**, not the triads' rank, their rate or
+the reverse.
+
+## 7. What it decides
+
+- Founded triads have the capacity for the one-digit facts. A part must act only at its locus, and the key is that law.
+- A key read linearly from her chart opens too wide. Her read holds about 2.4 places (the cone record of December 3), and a locus such
+  as "the place after `a * b = `" is a structure of the passage. A linear read of a soft mixture cannot hold it at the diet's rarity.
+- The next construction gives the key something sharp to read. The candidate is the closure the line already writes: the figure that
+  closes at `=` is a unit (the ring's figure). Written into the medium as a source (the Opus record of December 4, §5), it marks its
+  place for a key. A key that reads a closed unit's word is a symbol located on rings (gap 4), and it meets the ring keys this record
+  set aside.
+
+## 8. What this could repeat
+
+- **A founding read only at its founding.** What differs: both arms were scored on training, beside a control, against guesses fixed
+  before their reads, and the miss was traced to the one link that failed.
+- **A number handed in.** θ is the one choice made here (`agent-inferred`, from the measured table). The legs' count is set by held
+  saving, and the key's scale by the founding's constant leg.

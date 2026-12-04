@@ -401,6 +401,7 @@ carries further words and lines ([§3](#3-the-pipeline), the parts a state may c
 | mark | 1 | the second read, which marks the field's own placements (one strength an encoding) |
 | loud | (not written) | the face reads its site's lane powers as its sharpness (`κ` a lane and `b`) |
 | crossing | (not written) | the triads' three legs stand at the site ([§3](#3-the-pipeline), the strand) |
+| (the key) | (the law) | a triad writes `c^T = p γ` only where `Re γ > 0`, and a shut triad takes no covector there: its third leg is its key, so a part founded at a locus acts there alone (December 4) |
 | closed | (not written) | `E` closed characters with a key a class; an attempt, which the card refuses and whose keys take no deposit |
 
 The material this declaration lays (`Loci::new`, in the state's order) is 242,729 entries: the three encodings 94,080;
