@@ -2174,3 +2174,23 @@ news form and control are A2's. The arm runs up to s10, beside P1c (its s4 to s1
 A3 stops at s3 if (b1) stands within 2 points of the baseline there: the deposit's rate does not found `E_w`, and the next arm
 founds it from a read along its consumer. It stops at any step where copy-brackets fall under 27. The line takes A3 if (a), (b2) and
 (c) hold.
+
+**A3 at s1 and s2 (05:21Z and 05:30Z, the lead's reads), against P1c.**
+- The held rows held. 10 classes stood off flat at founding and at s1, and the tables were unchanged.
+- `E_w` grew to a root mean square of 0.0042 an entry at s1 and 0.0060 at s2 (a row 0.063, then 0.090). `E_q` reached 0.0043, then
+  0.0059. A's `E_w` stood at 0.0095 at s1.
+- s1: whole chains of two places or more 1, narrow 12, wide 23, reversals 27, copy-brackets 21. (c) misses at s1 as it was fixed.
+- s2: whole chains 1, narrow 14, wide 22, reversals 30, copy-brackets 26 against P1c's 32.
+- The stop as written (under 27) would have stopped P1c itself: its own plain panel, first written that morning, reads 25, 32 and 31
+  at s1 to s3. A second draw (keys with their last eight octets XORed with 0xA5) gave copy-brackets out of the plain panel's total:
+  - P1c s1: 25 of 420, then 29 of 417.
+  - A3 s1: 21 of 406, then 27 of 425.
+  - P1c s3: 31 of 430, then 29 of 430.
+
+  So the draw alone moves copy-brackets by 2 to 6 and the total by up to 19.
+- After the s1 read, the stop was reread as "under 27 and more than 4 under P1c at that step", and it took effect from s2. This is
+  recorded as a change made after a read, for the guard's reason: card time spent on an arm that bends copies. The score of (c) is
+  not changed.
+- A3b stopped at s2 under the reread (26 against 32). It runs one more step to s3 because (b1), the arm's question, is read there.
+  In A3 the plain copy rows hold no numeral figure and write nothing, so a fall there comes through her shared rows or through the
+  draw.
