@@ -17,3 +17,5 @@ TABLE_SHA STATE STATE_SHA OUT`, on the card) and imports `tools/tension_ruler.py
 | `found_lock.py` | legs and the key, written for `found-crossing` | 4 |
 | `gate_diet.py` | the key at the diet's own share of answers, and the covectors' coherence across records | 4 |
 | `descent.py` | states whose return lies along the answers' own descent | 6 |
+| `found_key2r.py`, `found_key2kn.py`, `quiet_legs.py` | the two-product key on real reads, located on the open places or on both streams; legs kept quiet off the answers | 9, 10 |
+| `key_diet.py`, `found_diet.py` | the key located against the store's held text on both streams; the triads' covector at the diet's composition | 10 |
