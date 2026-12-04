@@ -138,6 +138,39 @@ records' loss, spread over records whose open places stay shut, points there (`a
 and checked on every site a part reaches. Its output must also stay bounded where it opens falsely. A parametron's amplitude past its
 bifurcation saturates, while `c^T = p κ` does not.
 
+## 10. Both streams read, the key relocated, arm H, and the diet
+
+**The known stream, read.** `read-strand-tension ... known` reads the known stream's sites as well (card = CPU byte for byte on a keyed
+state). A key located on the open places alone opened 1 to 5% of the known stream's sites in every stream, against 0.0 to 0.2% of the
+open places. That is the reverse records' loss of §9.
+
+**The key relocated on both streams.** The quiet legs (§9) were joined with a real two-product key located to open at the answers and
+stay shut at every other place of both streams. On the control's step-42 mean it opens 92% of the answers, under 0.2% of known-stream
+sites, and 0.04 to 1% of other open places (rules 1.4%; other-base product answers 72%). Along the answers' own descent the held
+answers' code falls 9% (rms 0.0005) to 20% (rms 0.002). Every other place of the worked world, prose, code, binary and tables stays
+within 0.00002 nats, and rules rise 0.001 to 0.006. Net over the worked world: −0.0003 to −0.0007 nats a place.
+
+**Arm H, stopped at step 44.** The same founding was made on the control's step-42 end state (key: 90% of answers open, under 0.5% of
+other places), and both lines trained on the same build. Her code at the 12,820 answers, arm minus control: +0.040 at step 43, +0.082 at
+step 44. One-digit facts fell from 0.914 to 0.855. The triads' return grew to rms 0.0009, and its cosine with the answers' descent was
+−0.004 and −0.023. It was stopped: worse each step, and moving across the answers' descent.
+
+**The diet.** Passages cut from the store's held documents (code, web, science, books, wikidata, theory, logic) were read on both
+streams. There the key opens 0.06 to 0.37% of open places and 0.1 to 0.9% of known sites, with the triads' output at 25 to 41 a place
+(squared). The training diet is those slices beside an arithmetic terrain, so product answers are a small share of its places. The
+false opens on text, too few to see on the worked world, carry most of the triads' activity, and the return learns them
+(`agent-inferred` from the read's shares; the diet's count of answers was not read).
+
+**What it decides.** A part at a rare locus pays only with one of two things:
+- a key whose false opens are far rarer than the locus is in the diet;
+- a deposit read at its own receiver.
+
+A read of her chart, linear or of two products, reaches the first on the worked world but not on general text. Founded triads are set
+aside for the facts until her medium marks the locus exactly. That would come from the closure written into the medium at `=` (the
+Opus record of December 4, §5), or a symbol's key on rings (gap 4).
+
+The known-stream read is merged. The two-product key stays on the local branch `key2-two-products` (commit `858230815`).
+
 ## 8. What this could repeat
 
 - **A founding read only at its founding.** What differs: both arms were scored on training, beside a control, against guesses fixed
