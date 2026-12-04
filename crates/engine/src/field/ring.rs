@@ -109,6 +109,18 @@ pub struct RingRows {
     pub located: Vec<usize>,
     /// The ahead head's slopes over her read `[D]` on `2^(−24)`, then its bias on `2^(−16)` bits; empty where none.
     pub ahead: Vec<i32>,
+    /// [the Opus thread's order of December 4 (the write-back, arm A)] The encodings that write the ring into the medium: `E_w` then
+    /// `E_q`, each `[Σq][D]` on `2^(−24)` (a ring's residues, ring by ring, each a row over the medium's width); empty where the ring
+    /// joins her face instead.
+    pub write: Vec<i32>,
+    /// [the Opus thread's order of December 4, 04:46 UTC (arm A2)] Whether the encodings write each density's news over its flat part,
+    /// `q (P − P₀)` a ring (`P₀` flat for a closed figure, the prediction from flat stores for `Q`), in place of the density itself: a
+    /// figure that closes flat, or whose prediction is the flat stores', writes zero. The text's line is `news` in place of `write`.
+    pub news: bool,
+    /// [the Opus thread's order of December 4, 05:13 UTC (arm A3)] Whether the ring's own rows are held at their founding: its return
+    /// writes into the two encodings alone, so its kernels, tables, operators and heads stand as founded (a kernel founded flat stays flat,
+    /// and only the figures it locates write). The text's line is `news held` or `write held`.
+    pub held: bool,
 }
 
 /// Where each block stands in the rows' material.
@@ -119,20 +131,27 @@ pub struct RingOffsets {
     pub tables: usize,
     pub slopes: usize,
     pub biases: usize,
-    /// The ahead head's slopes and bias (as long as `end` where the rows hold none).
+    /// The ahead head's slopes and bias (as long as `write` where the rows hold none).
     pub ahead: usize,
+    /// [arm A] The write-back's encodings `E_w` then `E_q` (as long as `end` where the rows hold none).
+    pub write: usize,
     pub end: usize,
 }
 
 impl RingOffsets {
     pub fn of(alphabet: usize, width: usize, ahead: bool) -> Self {
+        Self::with(alphabet, width, ahead, false)
+    }
+
+    pub fn with(alphabet: usize, width: usize, ahead: bool, write: bool) -> Self {
         let kernels = 0;
         let ops = kernels + alphabet * ring_sum();
         let tables = ops + alphabet * SLOTS;
         let slopes = tables + SLOTS * cube_sum();
         let biases = slopes + heads() * width;
         let at = biases + heads();
-        Self { kernels, ops, tables, slopes, biases, ahead: at, end: at + if ahead { width + 1 } else { 0 } }
+        let wr = at + if ahead { width + 1 } else { 0 };
+        Self { kernels, ops, tables, slopes, biases, ahead: at, write: wr, end: wr + if write { 2 * ring_sum() * width } else { 0 } }
     }
 }
 
@@ -297,6 +316,8 @@ struct Predicted {
     /// Each slot's output before its weight, `Q_o(r) = Σ_xy A(x) B(y) T_o[x][y](r)`.
     slot_q: Vec<Vec<u64>>,
     q: Vec<u64>,
+    /// [A2] The prediction from flat stores (the same weights, every store uniform), where the ring writes news; empty otherwise.
+    q0: Vec<u64>,
 }
 
 /// A figure: where it opens (and its places), the heads read at its first place, the stores it was read against, and each ring's
@@ -370,6 +391,19 @@ pub struct RingScan {
     by_place: Vec<Option<usize>>,
 }
 
+/// [the Opus thread's order of December 4 (the write-back, arm A)] **What the ring writes into the medium** of one region read by two
+/// streams: its scan (the figures, their densities, stores and predictions), the read each figure opened with (the medium at the place
+/// before its first place, with what the ring wrote there, read as her read is), the places where a figure closed, and each place's
+/// source on the known site and on the open site (`D` wide on `2^(−16)`, zero where none).
+#[derive(Clone, Debug, Default)]
+pub struct Written {
+    pub scan: RingScan,
+    pub reads: Vec<Vec<i32>>,
+    pub closes: Vec<(usize, usize)>,
+    pub known: Vec<Option<Vec<i64>>>,
+    pub open: Vec<Option<Vec<i64>>>,
+}
+
 impl RingScan {
     /// The joined face at place `t`, where it is compared.
     pub fn joined_at(&self, t: usize) -> Option<&TowerFace> {
@@ -396,7 +430,24 @@ impl RingRows {
             biases: vec![0; off.end - off.biases],
             located: Vec::new(),
             ahead: Vec::new(),
+            write: Vec::new(),
+            news: false,
+            held: false,
         })
+    }
+
+    /// [arm A] These rows writing the ring into the medium: `E_w` then `E_q`, `2 Σq D` entries. Refused at another length.
+    pub fn with_write(mut self, write: Vec<i32>) -> Result<Self> {
+        if write.len() != 2 * ring_sum() * self.width {
+            return refuse("ring: a write-back that is not two encodings of the rings' residues over her read's width");
+        }
+        self.write = write;
+        Ok(self)
+    }
+
+    /// [arm A] Whether the ring writes into the medium (and joins no face).
+    pub fn writes(&self) -> bool {
+        !self.write.is_empty()
     }
 
     /// [the Opus lead's order of December 4 (R2)] These rows with the check one place ahead: the located symbols and the ahead head (its
@@ -415,7 +466,7 @@ impl RingRows {
     }
 
     pub fn offsets(&self) -> RingOffsets {
-        RingOffsets::of(self.alphabet, self.width, !self.ahead.is_empty())
+        RingOffsets::with(self.alphabet, self.width, !self.ahead.is_empty(), !self.write.is_empty())
     }
 
     /// The rows' length in the material.
@@ -429,7 +480,7 @@ impl RingRows {
 
     /// The rows in the material's order.
     pub fn material(&self) -> Vec<i32> {
-        [&self.kernels[..], &self.ops, &self.tables, &self.slopes, &self.biases, &self.ahead].concat()
+        [&self.kernels[..], &self.ops, &self.tables, &self.slopes, &self.biases, &self.ahead, &self.write].concat()
     }
 
     /// The rows set from the material's order.
@@ -443,7 +494,8 @@ impl RingRows {
         self.tables.copy_from_slice(&m[off.tables..off.slopes]);
         self.slopes.copy_from_slice(&m[off.slopes..off.biases]);
         self.biases.copy_from_slice(&m[off.biases..off.ahead]);
-        self.ahead.copy_from_slice(&m[off.ahead..off.end]);
+        self.ahead.copy_from_slice(&m[off.ahead..off.write]);
+        self.write.copy_from_slice(&m[off.write..off.end]);
         Ok(())
     }
 
@@ -465,6 +517,9 @@ impl RingRows {
         );
         if !self.ahead.is_empty() {
             out.push_str(&format!("\nlocated {}\nahead {}", self.located.iter().map(usize::to_string).collect::<Vec<_>>().join(" "), line(&self.ahead)));
+        }
+        if !self.write.is_empty() {
+            out.push_str(&format!("\n{}{} {}", if self.news { "news" } else { "write" }, if self.held { " held" } else { "" }, line(&self.write)));
         }
         out
     }
@@ -493,6 +548,15 @@ impl RingRows {
             let a = lines.next().filter(|l| l.starts_with("ahead ")).ok_or(TowerError::Refused(AHEAD))?;
             let ahead: Vec<i32> = a.split_whitespace().skip(1).map(|w| w.parse::<i32>().map_err(|_| TowerError::Refused(AHEAD))).collect::<Result<_>>()?;
             out = out.with_ahead(located, ahead)?;
+        }
+        // [arm A] the write-back's encodings, where their line follows
+        if let Some(l) = lines.peek().copied().filter(|l| l.starts_with("write ") || l.starts_with("news ")) {
+            lines.next();
+            let held = l.split_whitespace().nth(1) == Some("held");
+            let write: Vec<i32> = l.split_whitespace().skip(if held { 2 } else { 1 }).map(|w| w.parse::<i32>().map_err(|_| TowerError::Refused("ring: a `write` line that is not integers"))).collect::<Result<_>>()?;
+            out = out.with_write(write)?;
+            out.news = l.starts_with("news ");
+            out.held = held;
         }
         Ok(out)
     }
@@ -588,28 +652,34 @@ impl RingRows {
             let us = units(q);
             stride.push(softmax2(exp, &(0..us.len()).map(|i| self.head(stride_at[ring] + i, read)).collect::<Vec<_>>()));
             let densities: Vec<Vec<u64>> = held.iter().map(|s| s.map_or_else(|| uniform(q), |f| figures[f].closed()[ring].clone())).collect();
-            let mix = |w: &[u64]| -> Vec<u64> { (0..q).map(|x| release(densities.iter().zip(w).map(|(d, &wi)| i128::from(wi) * i128::from(d[x])).sum(), DENSITY_BITS) as u64).collect() };
-            let (a, b) = (mix(&alpha), mix(&beta2));
-            let mut slot_q = Vec::with_capacity(SLOTS);
-            for o in 0..SLOTS {
-                let rows = &rd.tables[ring][o];
-                let mut out = vec![0i128; q];
-                for x in 0..q {
-                    for y in 0..q {
-                        let w = i128::from(a[x]) * i128::from(b[y]);
-                        if w == 0 {
-                            continue;
-                        }
-                        let w = release(w, DENSITY_BITS);
-                        for (r, slot) in out.iter_mut().enumerate() {
-                            *slot += w * i128::from(rows[x * q + y][r]);
+            // the stores mixed by the addresses, each slot's table at them and the weighed prediction
+            let predict = |densities: &[Vec<u64>]| -> (Vec<u64>, Vec<u64>, Vec<Vec<u64>>, Vec<u64>) {
+                let mix = |w: &[u64]| -> Vec<u64> { (0..q).map(|x| release(densities.iter().zip(w).map(|(d, &wi)| i128::from(wi) * i128::from(d[x])).sum(), DENSITY_BITS) as u64).collect() };
+                let (a, b) = (mix(&alpha), mix(&beta2));
+                let mut slot_q = Vec::with_capacity(SLOTS);
+                for o in 0..SLOTS {
+                    let rows = &rd.tables[ring][o];
+                    let mut out = vec![0i128; q];
+                    for x in 0..q {
+                        for y in 0..q {
+                            let w = i128::from(a[x]) * i128::from(b[y]);
+                            if w == 0 {
+                                continue;
+                            }
+                            let w = release(w, DENSITY_BITS);
+                            for (r, slot) in out.iter_mut().enumerate() {
+                                *slot += w * i128::from(rows[x * q + y][r]);
+                            }
                         }
                     }
+                    slot_q.push(out.iter().map(|&v| release(v, DENSITY_BITS) as u64).collect::<Vec<u64>>());
                 }
-                slot_q.push(out.iter().map(|&v| release(v, DENSITY_BITS) as u64).collect::<Vec<u64>>());
-            }
-            let qd: Vec<u64> = (0..q).map(|r| release(slot_q.iter().zip(&weights).map(|(s, &w)| i128::from(w) * i128::from(s[r])).sum(), DENSITY_BITS) as u64).collect();
-            predicted.push(Predicted { a, b, slot_q, q: qd });
+                let qd: Vec<u64> = (0..q).map(|r| release(slot_q.iter().zip(&weights).map(|(s, &w)| i128::from(w) * i128::from(s[r])).sum(), DENSITY_BITS) as u64).collect();
+                (a, b, slot_q, qd)
+            };
+            let (a, b, slot_q, qd) = predict(&densities);
+            let q0 = if self.news { predict(&vec![uniform(q); STORES]).3 } else { Vec::new() };
+            predicted.push(Predicted { a, b, slot_q, q: qd, q0 });
         }
         Figure { start: t, places: Vec::new(), stride, alpha, beta2, gamma, weights, store_pi, stores: held, predicted, after: Vec::new() }
     }
@@ -762,6 +832,192 @@ impl RingRows {
         Ok(scan)
     }
 
+    /// [arm A] A density over the rings' residues written through one of the two encodings (`0` for `E_w`, `1` for `E_q`): `Σ_r E[r] P(r)`,
+    /// `D` wide, released once to the medium's `2^(−16)`.
+    fn encoded(&self, block: usize, dens: &[Vec<i128>]) -> Vec<i64> {
+        let dw = self.width;
+        let base = block * ring_sum() * dw;
+        let mut out = vec![0i128; dw];
+        let mut r = 0;
+        for (ring, &q) in RINGS.iter().enumerate() {
+            for u in 0..q {
+                let p = dens[ring][u];
+                if p != 0 {
+                    for (slot, &e) in out.iter_mut().zip(&self.write[base + r * dw..base + (r + 1) * dw]) {
+                        *slot += i128::from(e) * p;
+                    }
+                }
+                r += 1;
+            }
+        }
+        out.iter().map(|&v| release(v, MATERIAL_BITS + DENSITY_BITS - crate::field::STATE_BITS) as i64).collect()
+    }
+
+    /// [A2] What a closed figure writes: its densities, or where the ring writes news, `q P(r) − Σ P` a ring (zero where it closed flat).
+    fn closed_written(&self, closed: &[Vec<u64>]) -> Vec<Vec<i128>> {
+        closed
+            .iter()
+            .zip(RINGS)
+            .map(|(p, q)| {
+                let sum: i128 = p.iter().map(|&v| i128::from(v)).sum();
+                p.iter().map(|&v| if self.news { q as i128 * i128::from(v) - sum } else { i128::from(v) }).collect()
+            })
+            .collect()
+    }
+
+    /// [arm B's founding read] A closed figure's news, `q P(r) − Σ P` a ring, whatever the rows write.
+    pub fn closed_news(&self, fig: &Figure) -> Vec<Vec<i128>> {
+        fig.closed().iter().zip(RINGS).map(|(p, q)| { let sum: i128 = p.iter().map(|&v| i128::from(v)).sum(); p.iter().map(|&v| q as i128 * i128::from(v) - sum).collect() }).collect()
+    }
+
+    /// [A2] What a figure's prediction writes: `Q`, or where the ring writes news, `q (Q(r) − Q₀(r))` a ring (zero where the stores are flat).
+    fn predicted_written(&self, fig: &Figure) -> Vec<Vec<i128>> {
+        fig.predicted
+            .iter()
+            .zip(RINGS)
+            .map(|(p, q)| p.q.iter().enumerate().map(|(r, &v)| if self.news { q as i128 * (i128::from(v) - i128::from(p.q0[r])) } else { i128::from(v) }).collect())
+            .collect()
+    }
+
+    /// [definition; the Opus thread's order of December 4, 04:09 UTC (the write-back, arm A)] **The ring written into the medium** of one
+    /// region read by two streams: the figures as [`RingRows::scan_with`] forms them, with no face joined. Each figure opens on the medium at
+    /// the place before its first place (`x0[t − 1]`, the open site's opening, with what the ring wrote there; the passage's first place's
+    /// own where none stands before), read as her read is (`lane_chart` over `lanes`), so a later figure's heads read the closures written
+    /// before it. Where a figure closes (at the ground or the mark after it) its closed densities go in through `E_w` at that place, on the
+    /// known site and the open site; at each of a figure's own places its prediction `Q` goes in through `E_q` on the open site. Founded at
+    /// zero both encodings write nothing, and the medium is the ring-free field's, bit for bit.
+    pub fn scan_written(&self, exp: &Exponential, rd: &RingRead, classes: &[usize], x0: &[Vec<i64>], lanes: usize) -> Result<Written> {
+        let n = classes.len();
+        if !self.writes() || x0.len() != n || x0.iter().any(|r| r.len() != self.width) || lanes == 0 {
+            return refuse("ring: a write-back without its encodings, or a medium that is not one row of her read's width a place");
+        }
+        let mut w = Written { scan: RingScan { read: rd.clone(), ..RingScan::default() }, reads: vec![Vec::new(); n], known: vec![None; n], open: vec![None; n], ..Written::default() };
+        let add = |slot: &mut Option<Vec<i64>>, v: &[i64]| match slot {
+            Some(s) => s.iter_mut().zip(v).for_each(|(a, b)| *a += b),
+            None => *slot = Some(v.to_vec()),
+        };
+        let (mut stores, mut open): (Vec<usize>, Option<usize>) = (Vec::new(), None);
+        let mut q_src: Vec<i64> = Vec::new();
+        for t in 0..n {
+            let c = classes[t];
+            if c == self.ground || c == self.mark {
+                if let Some(f) = open.take() {
+                    let src = self.encoded(0, &self.closed_written(&w.scan.figures[f].closed()));
+                    add(&mut w.known[t], &src);
+                    add(&mut w.open[t], &src);
+                    w.closes.push((t, f));
+                    stores.push(f);
+                    if stores.len() > STORES {
+                        stores.remove(0);
+                    }
+                }
+                if c == self.mark {
+                    stores.clear();
+                }
+                continue;
+            }
+            let f = match open {
+                Some(f) => f,
+                None => {
+                    // the heads read the medium at the place before, with what the ring wrote there
+                    let at = t.saturating_sub(1);
+                    let mut row = x0[at].clone();
+                    if let Some(sv) = &w.open[at] {
+                        row.iter_mut().zip(sv).for_each(|(a, b)| *a += b);
+                    }
+                    let (mut r, mut sc) = (Vec::with_capacity(self.width), Vec::new());
+                    crate::contact::lane_chart(&row, lanes, &mut r, &mut sc)?;
+                    w.reads[t] = r;
+                    let fig = self.open(exp, &w.scan.read, t, &w.reads[t], &stores, &w.scan.figures, classes);
+                    q_src = self.encoded(1, &self.predicted_written(&fig));
+                    w.scan.figures.push(fig);
+                    open = Some(w.scan.figures.len() - 1);
+                    w.scan.figures.len() - 1
+                }
+            };
+            add(&mut w.open[t], &q_src);
+            let before: Vec<Vec<u64>> = w.scan.figures[f].after.last().cloned().unwrap_or_else(|| RINGS.iter().map(|&q| delta0(q)).collect());
+            let after = self.step(&w.scan.read, &w.scan.figures[f], &before, c);
+            w.scan.figures[f].after.push(after);
+            w.scan.figures[f].places.push(t);
+        }
+        Ok(w)
+    }
+
+    /// [arm A] **The write-back's return**: from the medium's covector at the sources (`dx_known[t]`, `dx_open[t]`, each `D` wide on
+    /// `2^(−24)` a unit of the medium), into `E_w` and `E_q` (a slope's grain, `2^(−40)`), into each closed figure's last densities and
+    /// each figure's prediction, and from there through the figures' return ([`RingRows::figures_back`]): the kernels, the stride, the
+    /// tables, the operators, the addresses and the heads at each figure's first place, read on the medium as the forward read them. The
+    /// heads' read of the written medium takes no covector (the first arm's, `agent-inferred`).
+    pub fn returned_written(&self, exp: &Exponential, classes: &[usize], w: &Written, dx_known: &[Vec<i64>], dx_open: &[Vec<i64>], g: &mut [i128]) -> Result<()> {
+        let off = self.offsets();
+        let (n, dw, sq) = (classes.len(), self.width, ring_sum());
+        if g.len() < off.end || dx_known.len() != n || dx_open.len() != n || !self.writes() {
+            return refuse("ring: a write-back's covector that does not span the rows or the passage");
+        }
+        let scan = &w.scan;
+        let mut d_after: Vec<Vec<Vec<Vec<i128>>>> = scan.figures.iter().map(|f| f.after.iter().map(|a| a.iter().map(|v| vec![0i128; v.len()]).collect()).collect()).collect();
+        let mut d_q: Vec<Vec<Vec<i128>>> = scan.figures.iter().map(|_| RINGS.iter().map(|&q| vec![0i128; q]).collect()).collect();
+        let d_stride: Vec<Vec<Vec<i128>>> = scan.figures.iter().map(|_| RINGS.iter().map(|&q| vec![0i128; units(q).len()]).collect()).collect();
+        let zero = vec![0i64; dw];
+        let row = |v: &[Vec<i64>], t: usize| -> Vec<i64> { if v[t].len() == dw { v[t].clone() } else { zero.clone() } };
+        // one encoding's return at a density: into the encoding's rows and back to the density, ring by ring
+        let through = |g: &mut [i128], block: usize, dens: &[Vec<i128>], dx: &[i64]| -> Vec<Vec<i128>> {
+            let base = off.write + block * sq * dw;
+            let mut r = 0;
+            RINGS
+                .iter()
+                .enumerate()
+                .map(|(ring, &q)| {
+                    (0..q)
+                        .map(|u| {
+                            let p = dens[ring][u];
+                            let e = &self.write[(block * sq + r) * dw..(block * sq + r + 1) * dw];
+                            let mut back = 0i128;
+                            for i in 0..dw {
+                                g[base + r * dw + i] += release(i128::from(dx[i]) * p, DENSITY_BITS + COVECTOR_BITS - (MATERIAL_BITS + crate::field::STATE_BITS));
+                                back += i128::from(e[i]) * i128::from(dx[i]);
+                            }
+                            r += 1;
+                            release(back, MATERIAL_BITS)
+                        })
+                        .collect()
+                })
+                .collect()
+        };
+        for &(t, f) in &w.closes {
+            let dx: Vec<i64> = row(dx_known, t).iter().zip(row(dx_open, t)).map(|(a, b)| a + b).collect();
+            let dn = through(g, 0, &self.closed_written(&scan.figures[f].closed()), &dx);
+            // the news `q P(r) − Σ P` back to the densities: `δP(r) = q δn(r) − Σ δn` (the density itself where the ring writes it)
+            let dp: Vec<Vec<i128>> = dn.iter().zip(RINGS).map(|(v, q)| { let sum: i128 = v.iter().sum(); v.iter().map(|&d| if self.news { q as i128 * d - sum } else { d }).collect() }).collect();
+            if let Some(last) = d_after[f].last_mut() {
+                for (slot, v) in last.iter_mut().zip(dp) {
+                    slot.iter_mut().zip(v).for_each(|(a, b)| *a += b);
+                }
+            }
+        }
+        for (f, fig) in scan.figures.iter().enumerate() {
+            let mut dx = vec![0i64; dw];
+            for &t in &fig.places {
+                dx.iter_mut().zip(row(dx_open, t)).for_each(|(a, b)| *a += b);
+            }
+            if dx.iter().all(|&v| v == 0) {
+                continue;
+            }
+            // the news `q (Q − Q₀)` back to `Q` (`Q₀`, the flat stores' prediction, read as a baseline and taking none; agent-inferred)
+            let dn = through(g, 1, &self.predicted_written(fig), &dx);
+            let dq: Vec<Vec<i128>> = dn.iter().zip(RINGS).map(|(v, q)| v.iter().map(|&d| if self.news { q as i128 * d } else { d }).collect()).collect();
+            for (slot, v) in d_q[f].iter_mut().zip(dq) {
+                slot.iter_mut().zip(v).for_each(|(a, b)| *a += b);
+            }
+        }
+        // [A3] the ring's own rows held: the encodings alone take a covector
+        if self.held {
+            return Ok(());
+        }
+        self.figures_back(exp, classes, &w.reads, scan, d_after, d_q, d_stride, g)
+    }
+
     /// [definition; the Opus lead's order of December 3 (R1)] **The ring's return.** Each compared place's covector at the join, `p′ −
     /// [· = x]` on `2^(−24)` (`x = targets[t]`, the written class; a place whose target is [`crate::field::UNCOMPARED`] takes none), passed back through the gate, each candidate's inner product, the
     /// figure's steps to its first place (the kernels, the stride), its prediction (the tables, the slots' weights and the operators,
@@ -774,10 +1030,9 @@ impl RingRows {
         }
         let ln2 = ln2_face();
         let inv_ln2 = div_nearest(1i128 << (2 * LN2_BITS), ln2); // 1/ln 2 on 2^(−30)
-        let (stride_at, kern_at, table_at) = ring_starts();
+        let (_, kern_at, _) = ring_starts();
         let zero = vec![0i32; self.width];
         let read = |t: usize| -> &[i32] { if reads.get(t).is_some_and(|r| r.len() == self.width) { &reads[t] } else { &zero } };
-        let nf = scan.figures.len();
         // each figure's covector at its density after each place (`[figure][place][ring][r]`) and at its Q (`[figure][ring][r]`)
         let mut d_after: Vec<Vec<Vec<Vec<i128>>>> = scan.figures.iter().map(|f| f.after.iter().map(|a| a.iter().map(|v| vec![0i128; v.len()]).collect()).collect()).collect();
         let mut d_q: Vec<Vec<Vec<i128>>> = scan.figures.iter().map(|_| RINGS.iter().map(|&q| vec![0i128; q]).collect()).collect();
@@ -969,6 +1224,27 @@ impl RingRows {
                 }
             }
         }
+        self.figures_back(exp, classes, reads, scan, d_after, d_q, d_stride, g)
+    }
+
+    /// The figures' return, last first: each figure's steps back to its first place (the kernels, the stride), then its prediction into
+    /// its tables, operators and addresses and its heads read at its first place, and the stores it read into the figures they are; from
+    /// each figure's covector at its densities after each place (`d_after`), at its `Q` (`d_q`) and at its stride (`d_stride`).
+    #[allow(clippy::too_many_arguments)]
+    fn figures_back(&self, _exp: &Exponential, classes: &[usize], reads: &[Vec<i32>], scan: &RingScan, mut d_after: Vec<Vec<Vec<Vec<i128>>>>, d_q: Vec<Vec<Vec<i128>>>, mut d_stride: Vec<Vec<Vec<i128>>>, g: &mut [i128]) -> Result<()> {
+        let off = self.offsets();
+        let ln2 = ln2_face();
+        let (stride_at, kern_at, table_at) = ring_starts();
+        let zero = vec![0i32; self.width];
+        let read = |t: usize| -> &[i32] { if reads.get(t).is_some_and(|r| r.len() == self.width) { &reads[t] } else { &zero } };
+        let nf = scan.figures.len();
+        let rd = &scan.read;
+        let kern = |g: &mut [i128], c: usize, ring: usize, dk: &[i128]| {
+            let dens = &rd.kernels[c][ring];
+            for (d, v) in softmax2_back(dens, dk, ln2).into_iter().enumerate() {
+                g[off.kernels + c * ring_sum() + kern_at[ring] + d] += v;
+            }
+        };
         // the figures, last first: each figure's steps back to its first place, then its prediction into its heads and its stores
         for f in (0..nf).rev() {
             let fig = &scan.figures[f];
@@ -1095,7 +1371,7 @@ impl RingRows {
                 }
             }
         }
-        Ok(())
+                Ok(())
     }
 
     /// The code of the written class at each compared place under the joined face, on `2^(−20)` bits.
@@ -1405,6 +1681,205 @@ mod tests {
             }
         }
         assert!(ahead_checked >= 3, "the ahead head's entries move the code");
+        assert!(checked >= 20 && agreed * 10 >= checked * 9, "{agreed} of {checked} entries agree");
+    }
+
+    /// A medium of `n` places, `D` wide on `2^(−16)`, drawn from a seed.
+    fn medium(n: usize, seed: u64) -> Vec<Vec<i64>> {
+        let mut z = seed;
+        (0..n)
+            .map(|_| {
+                (0..D)
+                    .map(|_| {
+                        z = z.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+                        (z.rotate_left(29) % (4 << FACE_BITS)) as i64 - (2 << FACE_BITS)
+                    })
+                    .collect()
+            })
+            .collect()
+    }
+
+    /// [definition; arm A] Founded at zero the write-back writes nothing at any place, and each figure opens on the medium at the place
+    /// before it, read as her read is; the rows' text with the `write` line reads back.
+    #[test]
+    fn a_write_back_founded_at_zero_writes_nothing() {
+        let exp = Exponential::new(FACE_BITS);
+        let rows = drawn(0x7772_6974, 3 << FACE_BITS).with_write(vec![0; 2 * ring_sum() * D]).unwrap();
+        let text = rows.to_text();
+        let mut lines = text.lines().peekable();
+        let head = lines.next().unwrap();
+        assert_eq!(RingRows::from_text(head, &mut lines).unwrap(), rows);
+        let classes = passage("12 * 7 = 84\n345 * 6 = 2070\n");
+        let x0 = medium(classes.len(), 17);
+        let w = rows.scan_written(&exp, &rows.read(&exp), &classes, &x0, 1).unwrap();
+        assert!(w.known.iter().chain(&w.open).all(|s| s.as_ref().is_none_or(|v| v.iter().all(|&x| x == 0))));
+        for f in &w.scan.figures {
+            let (mut r, mut sc) = (Vec::new(), Vec::new());
+            crate::contact::lane_chart(&x0[f.start.saturating_sub(1)], 1, &mut r, &mut sc).unwrap();
+            assert_eq!(w.reads[f.start], r, "figure at {}: its heads read the medium at the place before", f.start);
+        }
+        assert!(!w.closes.is_empty());
+    }
+
+    /// [definition; A2] Writing news, a ring whose figures close flat and whose stores are flat writes exactly zero at every place, however
+    /// large its encodings: what a bracket's or a word's figure writes under flat kernels.
+    #[test]
+    fn a_flat_ring_writing_news_writes_nothing() {
+        let exp = Exponential::new(FACE_BITS);
+        let mut z = 0x6e657773u64;
+        let write: Vec<i32> = (0..2 * ring_sum() * D)
+            .map(|_| {
+                z = z.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+                (z.rotate_left(31) % (2 << MATERIAL_BITS)) as i32 - (1 << MATERIAL_BITS)
+            })
+            .collect();
+        let mut rows = RingRows::founded(A, D, 13, 12).unwrap().with_write(write).unwrap();
+        rows.news = true;
+        let classes = passage("12 * 7 = 84\n345 * 6 = 2070\n");
+        let w = rows.scan_written(&exp, &rows.read(&exp), &classes, &medium(classes.len(), 7), 1).unwrap();
+        assert!(w.known.iter().chain(&w.open).all(|s| s.as_ref().is_none_or(|v| v.iter().all(|&x| x == 0))), "a flat ring's news is zero");
+        let text = rows.to_text();
+        let mut lines = text.lines().peekable();
+        let head = lines.next().unwrap();
+        assert_eq!(RingRows::from_text(head, &mut lines).unwrap(), rows, "the `news` line reads back");
+    }
+
+    /// [definition; A3] With the ring's rows held, its return writes into the two encodings alone; the rows read back with `held`.
+    #[test]
+    fn a_held_ring_returns_into_its_encodings_alone() {
+        let exp = Exponential::new(FACE_BITS);
+        let mut z = 0x68656c64u64;
+        let write: Vec<i32> = (0..2 * ring_sum() * D)
+            .map(|_| {
+                z = z.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+                (z.rotate_left(31) % (2 << MATERIAL_BITS)) as i32 - (1 << MATERIAL_BITS)
+            })
+            .collect();
+        let mut rows = drawn(0x6865_6c64, 3 << FACE_BITS).with_write(write).unwrap();
+        (rows.news, rows.held) = (true, true);
+        let text = rows.to_text();
+        let mut lines = text.lines().peekable();
+        let head = lines.next().unwrap();
+        assert_eq!(RingRows::from_text(head, &mut lines).unwrap(), rows, "the `news held` line reads back");
+        let classes = passage("12 * 7 = 84\n345 * 6 = 2070\n");
+        let n = classes.len();
+        let w = rows.scan_written(&exp, &rows.read(&exp), &classes, &medium(n, 3), 1).unwrap();
+        let mut g = vec![0i128; rows.len()];
+        rows.returned_written(&exp, &classes, &w, &medium(n, 5), &medium(n, 7), &mut g).unwrap();
+        let off = rows.offsets();
+        assert!(g[..off.write].iter().all(|&v| v == 0), "the held rows take no covector");
+        assert!(g[off.write..].iter().any(|&v| v != 0), "the encodings take theirs");
+    }
+
+    /// [definition; A2] Writing news, the write-back's return is still its sources' covector (`Q₀` read as a baseline: the central
+    /// difference moves it too, so the sample keeps to the entries that do not reach it: the kernels, the stride and the encodings).
+    #[test]
+    fn writing_news_the_return_is_its_sources_covector() {
+        let exp = Exponential::new(FACE_BITS);
+        let half = ring_sum() * D;
+        let mut z = 0x6e77u64;
+        let write: Vec<i32> = (0..2 * half)
+            .map(|i| {
+                z = z.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+                if i < half { 0 } else { (z.rotate_left(31) % (2 << MATERIAL_BITS)) as i32 - (1 << MATERIAL_BITS) }
+            })
+            .collect();
+        let mut rows = drawn(0x6e62_6163, 3 << FACE_BITS).with_write(write).unwrap();
+        rows.news = true;
+        let classes = passage("12 * 7 = 84\n345 * 6 = 2070\n8 * 6 = 48\n");
+        let n = classes.len();
+        let x0 = medium(n, 23);
+        let (vk, vo) = (medium(n, 29), medium(n, 31));
+        let reading = |rows: &RingRows| -> i128 {
+            let w = rows.scan_written(&exp, &rows.read(&exp), &classes, &x0, 1).unwrap();
+            let dot = |v: &[Vec<i64>], s: &[Option<Vec<i64>>]| -> i128 { s.iter().zip(v).map(|(s, v)| s.as_ref().map_or(0, |s| s.iter().zip(v).map(|(&a, &b)| i128::from(a) * i128::from(b)).sum())).sum() };
+            dot(&vk, &w.known) + dot(&vo, &w.open)
+        };
+        let w = rows.scan_written(&exp, &rows.read(&exp), &classes, &x0, 1).unwrap();
+        let mut g = vec![0i128; rows.len()];
+        rows.returned_written(&exp, &classes, &w, &vk, &vo, &mut g).unwrap();
+        let off = rows.offsets();
+        let (stride_at, _, _) = ring_starts();
+        let strides: Vec<usize> = (0..RINGS.iter().map(|&q| units(q).len()).sum::<usize>()).flat_map(|h| [off.biases + stride_at[0] + h]).collect();
+        let (mut checked, mut agreed) = (0, 0);
+        for i in (off.kernels..off.ops).step_by(37).chain(strides).chain((off.write + half..off.end).step_by(97)) {
+            let material = i >= off.write;
+            let step = if material { 1i32 << (MATERIAL_BITS - 5) } else { 1i32 << (FACE_BITS - 3) };
+            let moved = |by: i32| {
+                let mut moved = rows.clone();
+                let mut mm = moved.material();
+                mm[i] += by;
+                moved.set_material(&mm).unwrap();
+                reading(&moved)
+            };
+            let seen = (moved(step) - moved(-step)) / 2;
+            let want = if material { (g[i] * i128::from(step)) >> MATERIAL_BITS } else { g[i] * i128::from(step) };
+            if want.abs() > (1 << (FACE_BITS + 4)) || seen.abs() > (1 << (FACE_BITS + 4)) {
+                checked += 1;
+                if (seen - want).abs() <= want.abs() / 8 + (1 << (FACE_BITS + 2)) {
+                    agreed += 1;
+                } else if std::env::var("RING_DEBUG").is_ok() {
+                    eprintln!("{i}: seen {seen} want {want}");
+                }
+            }
+        }
+        eprintln!("NEWS_DIFFERENCE {agreed} of {checked} entries agree");
+        assert!(checked >= 10 && agreed * 10 >= checked * 9, "{agreed} of {checked} entries agree");
+    }
+
+    /// [definition; arm A] The write-back's return is the covector of a reading of its sources: with `L = Σ_t ⟨v_t, s_t⟩` over the known and
+    /// open sites' sources and `dx = v`, every sampled entry's central difference matches the return (`E_w` at zero, so no figure's heads read
+    /// a written closure and the return's one path is the whole).
+    #[test]
+    fn the_write_backs_return_is_its_sources_covector() {
+        let exp = Exponential::new(FACE_BITS);
+        let mut rows = drawn(0x7762_6163, 3 << FACE_BITS);
+        let half = ring_sum() * D;
+        let mut z = 0x6571u64;
+        let write: Vec<i32> = (0..2 * half)
+            .map(|i| {
+                z = z.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+                if i < half { 0 } else { (z.rotate_left(31) % (2 << MATERIAL_BITS)) as i32 - (1 << MATERIAL_BITS) }
+            })
+            .collect();
+        rows = rows.with_write(write).unwrap();
+        let classes = passage("12 * 7 = 84\n345 * 6 = 2070\n8 * 6 = 48\n");
+        let n = classes.len();
+        let x0 = medium(n, 23);
+        let (vk, vo) = (medium(n, 29), medium(n, 31));
+        let reading = |rows: &RingRows| -> i128 {
+            let w = rows.scan_written(&exp, &rows.read(&exp), &classes, &x0, 1).unwrap();
+            let dot = |v: &[Vec<i64>], s: &[Option<Vec<i64>>]| -> i128 { s.iter().zip(v).map(|(s, v)| s.as_ref().map_or(0, |s| s.iter().zip(v).map(|(&a, &b)| i128::from(a) * i128::from(b)).sum())).sum() };
+            dot(&vk, &w.known) + dot(&vo, &w.open)
+        };
+        let w = rows.scan_written(&exp, &rows.read(&exp), &classes, &x0, 1).unwrap();
+        let mut g = vec![0i128; rows.len()];
+        rows.returned_written(&exp, &classes, &w, &vk, &vo, &mut g).unwrap();
+        let off = rows.offsets();
+        let (mut checked, mut agreed) = (0, 0);
+        for i in (0..off.write).step_by(61).chain((off.write + half..off.end).step_by(97)) {
+            let material = (i >= off.slopes && i < off.biases) || i >= off.write;
+            let table = i >= off.tables && i < off.slopes;
+            let step = if material { 1i32 << (MATERIAL_BITS - 5) } else if table { 1i32 << (FACE_BITS - 1) } else { 1i32 << (FACE_BITS - 3) };
+            let moved = |by: i32| {
+                let mut moved = rows.clone();
+                let mut mm = moved.material();
+                mm[i] += by;
+                moved.set_material(&mm).unwrap();
+                reading(&moved)
+            };
+            let seen = (moved(step) - moved(-step)) / 2;
+            let want = if material { (g[i] * i128::from(step)) >> MATERIAL_BITS } else { g[i] * i128::from(step) };
+            if want.abs() > (1 << (FACE_BITS + 4)) || seen.abs() > (1 << (FACE_BITS + 4)) {
+                checked += 1;
+                if (seen - want).abs() <= want.abs() / 8 + (1 << (FACE_BITS + 2)) {
+                    agreed += 1;
+                } else if std::env::var("RING_DEBUG").is_ok() {
+                    eprintln!("{i}: seen {seen} want {want}");
+                }
+            }
+        }
+        eprintln!("WRITE_BACK_DIFFERENCE {agreed} of {checked} entries agree");
         assert!(checked >= 20 && agreed * 10 >= checked * 9, "{agreed} of {checked} entries agree");
     }
 

@@ -158,3 +158,34 @@ are R1d's in their material and their text. The card path is unchanged: it calls
 - **Gate 1.** `GATE1_EXIT 0` at 03:28:28 UTC; the engine's host tests 248 passed with 15 ignored.
 - **Gate 3 was not run.** The line's state carries no ring, so its reproduction does not reach the change; the reproduction of R1d above
   is the ring's own (`agent-inferred`).
+
+## The writer that ends at a departure (December 4)
+
+`write-next … departs` ends a row at its first place that departs from its reference, or once it has written the reference whole, and
+drops the ended rows from the batch. From P1c's step-3 mean (build e5wp) against P1c's own full writes: the rules panel 524.6 s → 25.7 s,
+binary 171.5 s → 4.8 s, chains 34.4 s → 5.2 s; all 344 rows agree with the full write up to and including their first departure, and the
+rows written whole are equal (13, 1 and 4). The panels shown whole (prose, lined, plain) are written whole.
+
+## The write-back: the ring written into the medium (arms A, A2, A3)
+
+The Opus thread's orders of December 4 (04:09, 04:46 and 05:13 UTC). Where the ring's rows carry a `write` line (two encodings `E_w` and
+`E_q`, `[Σq][D]` each on `2^(−24)`), the ring joins no face: each figure opens on the medium at the place before its first place (read as
+her read is), its closed densities go into the medium through `E_w` at the place where it closes (known and open site), and its prediction
+through `E_q` at each of its places (open site), before the ticks; her field deposits from her own face, and the ring takes the medium's
+covector at its sources (`field/ring.rs`: `scan_written`, `returned_written`; on the card in `resident.rs` and `adjoint.rs`, in the host's
+strand pass in `contact.rs`). `news` writes each density's news over its flat part, `q (P − P₀)` a ring; `held` keeps the ring's own rows
+at their founding so only the encodings deposit.
+
+- **Controls.** Founded at zero the write-back writes nothing and each figure reads the medium at the place before it; its return matches
+  the central difference of a reading of its sources on 81 of 81 sampled entries; writing news, a flat ring writes exactly zero and the
+  return matches on 11 of 11; a held ring's covector is zero on every entry but the encodings'.
+- **E = 0.** Arm A's and A2's first section equal P1c's step 1 (`GATE_REPRO … equal=1`); the encodings first move in its deposit.
+- **Gate 1.** `GATE1_EXIT 0` at 05:23:45 UTC; the engine's host tests 253 passed with 15 ignored (the width census at 127 literal shifts).
+- **The host's return** (05:31 UTC). The host's adjoint now returns the medium's covector at the write-back's sources as the card does
+  (`adjoint.rs`: `strand_returned_opening` writes `dx` and calls `returned_written`), so the host is the write-back's reference.
+- **The card's parity**, A3's step-1 state with the write-back founded (`news held`, build e5wu), 3 sections, 05:36 UTC:
+  `read_and_return_opening unequal=0`, `switch_rows unequal=0`, `STORE_PARITY_DONE … EQUAL` (card 3,580 ms, host 423,436 ms).
+- **A reader of the ring's closures** (`read-ring-covectors`, `ruler::ring_closure_covectors`): at each closing site, the medium's
+  covector at the place the ring writes, with her own comparison withheld, beside the ring's closed news (`ring::closed_news`). It leaves
+  the state's bytes as they were.
+- **Gate 1 of the host's return and the reader.** `GATE1_EXIT 0` at 05:56:53 UTC; the engine's host tests 253 passed with 15 ignored.

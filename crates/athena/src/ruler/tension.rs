@@ -637,8 +637,14 @@ pub fn write_next(args: &[String], realization: &mut dyn holonics_engine::realiz
     // rate) until the prompts' own code stops falling, then the write from the state that stands.
     let grip = args.last().map(String::as_str) == Some("grip");
     let args = if grip { &args[..args.len() - 1] } else { args };
+    // [the lead, December 4, Brandon's 04:07 UTC: a write took most of a step] With the last word `departs`, a row's write ends at its first
+    // place that departs from its reference, or once it has written the reference whole: what a scored panel reads (the rows written whole
+    // and each row's first departure) is unchanged, and the places after a departure are not computed. A row that has ended leaves the
+    // batch. Before (December 3, R1's arm, e5wl): the rules panel 792 s of a step's 1,480.
+    let departs = args.last().map(String::as_str) == Some("departs");
+    let args = if departs { &args[..args.len() - 1] } else { args };
     if args.len() != 13 && args.len() != 14 {
-        return Err("write-next UNITS UNITS_SHA KEYS KEYS_SHA CODEC CODEC_SHA FORMS FORMS_SHA RUN OUT STATE STATE_SHA [WINDOW] [stop] [grip]".into());
+        return Err("write-next UNITS UNITS_SHA KEYS KEYS_SHA CODEC CODEC_SHA FORMS FORMS_SHA RUN OUT STATE STATE_SHA [WINDOW] [stop] [grip] [departs]".into());
     }
     let started = std::time::Instant::now();
     refuse_variables("write-next")?;
@@ -727,12 +733,17 @@ pub fn write_next(args: &[String], realization: &mut dyn holonics_engine::realiz
     let mut voids: Vec<Vec<u64>> = vec![Vec::new(); rows.len()];
     let mut stopped: Vec<Option<usize>> = vec![None; rows.len()];
     let mut spreads: Vec<Vec<i128>> = vec![Vec::new(); rows.len()];
+    // each row's reference as classes, where the write ends at its departure
+    let refs: Vec<Vec<usize>> = if departs { rows.iter().map(|r| codec.encode(&r.3)).collect::<std::result::Result<_, _>>()? } else { Vec::new() };
     for step in 0..run {
-        let regions: Vec<OwnedRegion> = rows
+        let active: Vec<usize> = (0..rows.len()).filter(|&k| stopped[k].is_none()).collect();
+        if active.is_empty() {
+            break;
+        }
+        let regions: Vec<OwnedRegion> = active
             .iter()
-            .enumerate()
-            .zip(&written)
-            .map(|((row_at, row), w)| {
+            .map(|&row_at| (row_at, &rows[row_at], &written[row_at]))
+            .map(|(row_at, row, w)| {
                 let mut classes: Vec<usize> = row.2.iter().chain(w.iter()).copied().collect();
                 // [the lead, December 2] her act begins at her first written place (where a window drops it, the act is out of view)
                 let mut act = Some(row.2.len());
@@ -759,10 +770,8 @@ pub fn write_next(args: &[String], realization: &mut dyn holonics_engine::realiz
             .collect();
         let views: Vec<_> = regions.iter().map(view_of).collect();
         let faces = realization.read_faces(&learner.field, &views).map_err(|e| e.to_string())?;
-        for (k, (face, w)) in faces.iter().zip(written.iter_mut()).enumerate() {
-            if stopped[k].is_some() {
-                continue;
-            }
+        for (face, &k) in faces.iter().zip(&active) {
+            let w = &mut written[k];
             let f = face.last().and_then(|f| f.as_ref()).ok_or("a written place that carries no face")?;
             let letters = if stop { f.total } else { f.total - f.masses[void] };
             if letters == 0 {
@@ -781,6 +790,10 @@ pub fn write_next(args: &[String], realization: &mut dyn holonics_engine::realiz
                 continue;
             }
             w.push(class);
+            // the write has departed from its reference, or has written it whole
+            if departs && (refs[k].get(w.len() - 1) != Some(&class) || w.len() >= refs[k].len()) {
+                stopped[k] = Some(step + 1);
+            }
         }
     }
     let mut text = String::new();
@@ -3782,16 +3795,80 @@ pub fn found_ring(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// [measurement; the Opus thread's order of December 4, 05:29 UTC (arm B's founding read)] `read-ring-covectors UNITS UNITS_SHA CODEC
+/// CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT`: **what the ring's closures would be asked for**: each row of a table read as one passage
+/// (its prompt, then its reference) by the state's strand pass, with her face's comparison withheld at the ring's closing places (the
+/// ground and the mark), and for each closing site of the ring a line of `OUT`: the row's label, its number, the place, the medium's
+/// covector at the ticks' start there (`D` integers on `2^(−24)`, the known site's and the open place's summed) and the closed figure's
+/// news (`q (P − P₀)` a ring, 40 integers on `2^(−30)`) ([`holonics_engine::field::Constitution::ring_closure_covectors`]). The state holds a
+/// written ring (found with a `news` or `write` line). A ruler: nothing is trained.
+pub fn read_ring_covectors(args: &[String]) -> Result<()> {
+    if args.len() != 10 {
+        return Err("read-ring-covectors UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT".into());
+    }
+    use rayon::prelude::*;
+    let units = units_of(&args[1], &args[2])?;
+    let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
+    let table = String::from_utf8(pinned_read(&args[5], &args[6], READ_BUDGET as usize)?)?;
+    let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[7], &args[8], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
+    let out = Path::new(&args[9]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let rg = learner.field.ring.as_ref().filter(|r| r.writes()).ok_or("a state whose ring writes nothing into the medium")?;
+    let (mark, ground) = (rg.mark, rg.ground);
+    let mut rows: Vec<(String, Vec<usize>)> = Vec::new();
+    for line in table.lines() {
+        let w: Vec<&str> = line.split('\t').collect();
+        let (label, prompt, reference) = match w[..] {
+            [label, prompt, reference] | [label, prompt, reference, _] => (label, prompt, reference),
+            _ => return Err("a row that is not its label, its prompt and its reference".into()),
+        };
+        let mut classes = codec.encode(&prompt.replace("\\n", "\n").into_bytes())?;
+        classes.extend(codec.encode(&reference.replace("\\n", "\n").into_bytes())?);
+        rows.push((label.to_string(), classes));
+    }
+    let past = learner.pass.as_ref().map_or(true, |p| p.past);
+    let lines: Vec<String> = rows
+        .par_iter()
+        .enumerate()
+        .map(|(k, (label, classes))| -> std::result::Result<String, String> {
+            let withheld: Vec<bool> = classes.iter().map(|&c| c == mark || c == ground).collect();
+            let sites = learner.field.ring_closure_covectors(classes, &withheld, past).map_err(|e| e.to_string())?;
+            let mut text = String::new();
+            for (t, g, n) in sites {
+                let gs: Vec<String> = g.iter().map(i64::to_string).collect();
+                let ns: Vec<String> = n.iter().map(i128::to_string).collect();
+                text.push_str(&format!("{label}\t{k}\t{t}\t{}\t{}\n", gs.join(" "), ns.join(" ")));
+            }
+            Ok(text)
+        })
+        .collect::<std::result::Result<_, _>>()?;
+    let body: String = lines.concat();
+    let count = body.lines().count();
+    write_new(out, body.as_bytes())?;
+    println!("RING_COVECTORS rows={} sites={count}", rows.len());
+    Ok(())
+}
+
 /// [measurement; the Opus lead's order of December 3 (R1)] `read-ring-parts UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT`:
 /// **what the ring's founding is fitted on**: each row of a table read as one passage (its prompt, then its reference), its figures as
 /// the ring reads them (a maximal run of places off the boundary chart's ground inside a unit, the unit closed by its opening unit), and
 /// for each figure a line of `OUT`: the row's label, the figure's number in the row, its first and last places, the place the reference
 /// begins, its classes, the figures its unit had closed before it (the last four, the most recent first, `-` where none), and her read
-/// `r̂` at its first place (`D` integers on `2^(−16)`), each read by the state's strand pass (`strand_reads_at`). A ruler: nothing is
-/// trained, and no ring is read (the state need hold none).
+/// `r̂` at its first place (`D` integers on `2^(−16)`), each read by the state's strand pass (`strand_reads_at`). With `opening` (the Opus
+/// thread's order of December 4), the medium `x⁰` at its first place in place of her read, read as her read is (`strand_openings_at`); with
+/// `before`, the medium at the place before its first place (the ground or the mark that closed the figure before it, where the ring's
+/// write-back stands; the passage's first place where nothing stands before it).
+/// A ruler: nothing is trained, and no ring is read (the state need hold none).
 pub fn read_ring_parts(args: &[String]) -> Result<()> {
-    if args.len() != 10 {
-        return Err("read-ring-parts UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT".into());
+    // [the Opus thread's order of December 4, 04:05 UTC] with `opening`, the medium `x⁰` at the figure's first place in place of her read
+    // (`strand_openings_at`): what the ring's heads read where they read the medium
+    // with `before`, the medium at the place before the figure's first place (the ground or the mark that closed the figure before it, where
+    // the ring's write-back stands; the passage's first place itself where nothing stands before it), the Opus thread's order of 04:09 UTC
+    let (opening, before) = (args.len() == 11 && matches!(args[10].as_str(), "opening" | "before"), args.len() == 11 && args[10] == "before");
+    if args.len() != 10 && !opening {
+        return Err("read-ring-parts UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT [opening|before]".into());
     }
     use rayon::prelude::*;
     let units = units_of(&args[1], &args[2])?;
@@ -3843,7 +3920,8 @@ pub fn read_ring_parts(args: &[String]) -> Result<()> {
                 }
             }
             let firsts: Vec<usize> = figures.iter().map(|f| f.0).collect();
-            let reads = learner.field.strand_reads_at(classes, past, second, &[], &firsts).map_err(|e| e.to_string())?;
+            let at: Vec<usize> = if before { firsts.iter().map(|&f| f.saturating_sub(1)).collect() } else { firsts.clone() };
+            let reads = if opening { learner.field.strand_openings_at(classes, past, second, &[], &at) } else { learner.field.strand_reads_at(classes, past, second, &[], &at) }.map_err(|e| e.to_string())?;
             let mut text = String::new();
             for (k, ((first, last, held), r)) in figures.iter().zip(&reads).enumerate() {
                 let cls: Vec<String> = classes[*first..=*last].iter().map(usize::to_string).collect();

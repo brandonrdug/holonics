@@ -305,6 +305,8 @@ pub(crate) struct StrandForward {
     /// [definition; the Opus lead's order of December 3 (R1)] Where the ring stands ([`Constitution::ring`]): her read at each place and the
     /// ring's scan, whose joined faces stand in `faces` at the compared places.
     pub(crate) ring: Option<RingForward>,
+    /// [the write-back, arm A] What the ring wrote into the medium, kept for the return where the ring writes.
+    pub(crate) ring_written: Option<crate::field::ring::Written>,
 }
 
 /// [definition; the Opus lead's order of December 3 (R1)] What the ring's return reads of a strand's forward ([`crate::field::ring`]).
@@ -2233,6 +2235,24 @@ impl Constitution {
             }
         }
         x.extend_from_slice(&open_x);
+        let mut out_written: Option<crate::field::ring::Written> = None;
+        // [the Opus thread's order of December 4 (the write-back, arm A)] Where the ring writes into the medium
+        // ([`crate::field::ring::RingRows::scan_written`]), its sources go into the openings of the known and the open sites before the
+        // ticks, as the card adds them (its return is the card's; this host pass reads, and a host return takes none).
+        if let Some(rg) = self.ring.as_ref().filter(|r| r.writes()) {
+            let x0: Vec<Vec<i64>> = (0..n).map(|t| x[(n + t) * dw..(n + t + 1) * dw].to_vec()).collect();
+            let w = rg.scan_written(&self.exponential, &rg.read(&self.exponential), classes, &x0, d.lanes)?;
+            for t in 0..n {
+                for (site, src) in [(t, &w.known[t]), (n + t, &w.open[t])] {
+                    if let Some(v) = src {
+                        x[site * dw..(site + 1) * dw].iter_mut().zip(v).for_each(|(a, b)| *a += b);
+                    }
+                }
+            }
+            if keep {
+                out_written = Some(w);
+            }
+        }
         let untended = self.ruler_cut.filter(|&(_, mask)| mask & CUT_UNTENDED != 0).map(|_| x.clone());
         let one = 1i128 << PACE_BITS;
         // The joined clocks: the known sites' own, then the open places'.
@@ -2252,7 +2272,7 @@ impl Constitution {
         let tick_paces = joined(&bare, &bare_strides);
         let moment: Vec<i64> = known_moment.iter().chain(&open_moment).copied().collect();
         let definite: Vec<bool> = (0..2 * n).map(|t| t < n).collect();
-        let mut out = StrandForward { known: n, second, ..Default::default() };
+        let mut out = StrandForward { known: n, second, ring_written: out_written, ..Default::default() };
         // [the lead, November 18, the record of the two streams §11] The level, where the tower carries its one-sided block: each place
         // takes the epoch before its own at the split, the news the retarded opening's.
         let level = self.scale.as_deref().filter(|s| s.before_offsets(dw).is_some());
@@ -2584,7 +2604,7 @@ impl Constitution {
         }
         // [the Opus lead's order of December 3 (R1)] The ring over every place of the region ([`crate::field::ring`]): her face at each
         // compared place (every place past the first), as the passes above leave it, joined by the ring's prediction.
-        if let Some(rg) = self.ring.as_ref() {
+        if let Some(rg) = self.ring.as_ref().filter(|r| !r.writes()) {
             let reads: Vec<Vec<i32>> = (0..n)
                 .map(|t| -> Result<Vec<i32>> {
                     let (mut r, mut sc) = (Vec::with_capacity(dw), Vec::new());
