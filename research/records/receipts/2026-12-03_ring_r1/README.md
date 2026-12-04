@@ -128,3 +128,7 @@ host's locks with the card's process list empty.
   before the read (G-S1, 23:25 UTC: about 1.6 s against 2.3 s) missed. The shortcut pays only while a kernel is flat, and deposition fills
   the founding's zero kernels within the first sections (2,920 nonzero entries at the founding, 9,396 at step 1), so the gain is mostly
   the place's sums and the return (`agent-inferred`).
+- **Gate 1** on the branch with main merged (a9afbd42b): `GATE1_EXIT 0` at 01:11:18 UTC on December 4, 43 gates of 43; the engine's host
+  tests 245 passed with 15 ignored; the width census holds at 127 literal shifts in the engine. No kernel changed and the bits run above
+  is the ring's own reproduction, so gate 3 was not run again (the line's state carries no ring, so its reproduction does not reach the
+  scan; `agent-inferred`).
