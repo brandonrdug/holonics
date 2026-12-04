@@ -1,0 +1,17 @@
+operator pairs (op1, op2, c==a*b, c==a+b): [((14, 33, True, False), 174), ((15, 33, False, True), 38), ((14, 15, False, False), 31), ((15, 33, True, True), 26), ((17, 33, False, False), 11), ((14, 15, True, False), 9)]
+lines `a * b = c` by operator classes (14, 33): 176, answers equal to a*b: 176
+a                        linear: spread 3.33 bits, held 0.62 (share +0.81), top agrees 0.92
+a                        two-factor 32: spread 3.33 bits, held 0.28 (share +0.92), top agrees 0.92
+a                        hidden 256: spread 3.33 bits, held 0.33 (share +0.90), top agrees 0.92
+b                        linear: spread 3.42 bits, held 1.50 (share +0.56), top agrees 0.80
+b                        two-factor 32: spread 3.42 bits, held 1.36 (share +0.60), top agrees 0.81
+b                        hidden 256: spread 3.42 bits, held 1.24 (share +0.64), top agrees 0.85
+answer's leading digit   linear: spread 3.28 bits, held 0.82 (share +0.75), top agrees 0.81
+answer's leading digit   two-factor 32: spread 3.28 bits, held 1.18 (share +0.64), top agrees 0.84
+answer's leading digit   hidden 256: spread 3.28 bits, held 0.73 (share +0.78), top agrees 0.84
+a*b value                linear: spread 4.75 bits, held 3.52 (share +0.26), top agrees 0.67
+a*b value                two-factor 32: spread 4.75 bits, held 3.44 (share +0.27), top agrees 0.70
+a*b value                hidden 256: spread 4.75 bits, held 2.19 (share +0.54), top agrees 0.70
+a+b value (control)      linear: spread 4.17 bits, held 2.71 (share +0.35), top agrees 0.61
+a+b value (control)      two-factor 32: spread 4.17 bits, held 4.84 (share -0.16), top agrees 0.59
+a+b value (control)      hidden 256: spread 4.17 bits, held 3.45 (share +0.17), top agrees 0.59

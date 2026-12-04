@@ -80,3 +80,23 @@ The same ruler on the later dumps, each pair a read (her first place of the next
   as A3's s3.
 
 The A3 s10 and BB1 reads stopped at the shell's limit of 500 s after their lags zero to two; lag one is the one quoted.
+
+## Where a one-digit fact is lost (December 4, after the arms stopped)
+
+In the chains of the control and of every arm, the worked lines keep their form (state lines, carries, copied digits) and break at
+one-digit products' facts (`6 * 8 = 46`). [`factread.py`](factread.py) reads, at the answer's first place of each line `a * b = c` in
+the worked and shown tables (176 lines on B's E = 0 state B0), her read's share of each target's spread, fitted on even rows and read
+on odd rows, by a linear readout (what a linear face can read), a rank-32 two-factor readout and a 256-unit tanh readout
+([`factread_B0.out`](factread_B0.out)):
+
+| target | linear | two-factor 32 | tanh 256 |
+|---|---|---|---|
+| a | 0.81 | 0.92 | 0.90 |
+| b | 0.56 | 0.60 | 0.64 |
+| the answer's leading digit | 0.75 (top 0.81) | 0.64 (0.84) | 0.78 (0.84) |
+| the product's value | 0.26 | 0.27 | 0.54 |
+| a + b (control) | 0.35 | −0.16 | 0.17 |
+
+The operands arrive at the answer's place; the product is not formed linearly in her state, and her face reads that state linearly.
+A fact lands about four times in five, and a chain of 5 to 15 facts is rarely whole. At 176 lines the two-factor readout does not
+separate from the linear one, so the count cannot choose the law that forms the product; the read is owed over thousands of lines.

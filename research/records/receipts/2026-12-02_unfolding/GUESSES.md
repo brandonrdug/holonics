@@ -2433,3 +2433,9 @@ the product's states whole 0.53 against 0.97. Code 452 of 512 on both. The chain
 - In the chains' writes B2 and P1c break at the same kind of place, a one-digit product's fact (`6 * 8 = 46`, `3 * 7 = 1`,
   `2 * 8 = 18`), while the carry and the next state line before it stand (`0 6 * 8 + 4`). Where both run to the end of a long chain,
   B2 writes every line of `522 * 4` and then `208` for 2088; P1c stops at `88`. The line does not take B2.
+
+**The arms stop (08:17Z).** B3 was stopped about three minutes into s1 and left no state: under `closes` nothing of the ring reaches
+an answer's places until the answer closes, and the chains break at one-digit facts written there, so B3 could not reach them. The
+lead's means of whole chains over s1 to s10 (P1c 3.7, A3 4.7, B2 4.0) show that the panel's swings from step to step (up to 8 of 56)
+exceed the arms' effects, so the stops on single steps read the panel's scatter. The read that follows is in the write-back's receipts
+(`factread.py`): the operands arrive at the answer's place (a 0.81, b 0.56 of their spread), the product does not (0.26 linearly).
