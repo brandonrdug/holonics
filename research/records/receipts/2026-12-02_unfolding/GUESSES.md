@@ -1855,6 +1855,27 @@ places) and 5,364.2 to 3,467.5 (binary, 1,854). Every other worked place costs 4
 unchanged with the gate at 0.00. The digits' pivots scatter, so she starts from a table and not from the radix. The ring handed
 the digit values, read beside as a ruler, would close two to three times as much.
 
+**Scored at s3** (the lead's writes, 2026-12-04 00:17Z, at the arm's and the control's s3 means; R1 was stopped before the arm's
+cavity and loudness, which no clause reads). **R1 does not enter the line**: (a), (b) and (e) miss.
+- (a) misses. First departures at every answer digit (the wide count) are 13 of 46 under the arm against the control's 14. The
+  bar was 7. The narrow count is 5 against 7. Over the steps the wide count ran 15, 12, 13 under the arm and 18, 18, 14 under the
+  control: the gap at s2 was the control's scatter, and it closed at s3.
+- (b) misses. Whole chains of two places or more are 2 of 48 on both sides; all chains are 8 of 56 on both.
+- (c) misses. Binary records written whole are 2 of 143 under the arm and 0 under the control. The arm's two are one-place
+  products (`1 * 110 =`, `0 * 110 =`); no chain is whole on either side. Both still break first at copying long operands into
+  the opening state and at the second record copying the state's last digit.
+- (d) misses. Her code at a prose word's fourth and later letters reads 1.36 bits a letter in books and 1.00 in web under both
+  (`prose_read.py` at both s3 means; 2,538 and 2,423 places). The bar was a fall of 0.05.
+- (e) misses. The lined panel stands 53 → 46 on its difference kind, close-digits 31 → 27 and close-capitals 15 → 11 (control →
+  arm), against product-w1 16 → 22, copy-lowercase 24 → 28 and reverse-brackets 27 → 31; the code panel is 226 against 221.
+- The stop line held at s3 under both (lowercase reversals 30 and 26 of 32, the arm 4 under).
+- The wholes by step, control | arm: lined 392, 420, 414 | 398, 393, 416; plain 425, 408, 422 | 411, 428, 428; code 225, 220,
+  226 | 227, 218, 221; rules 19, 18, 20 | 19, 24, 19.
+
+What the miss says, read before s3 on the host ([the ring's receipts](../2026-12-03_ring/README.md), "R1b"): R1's founding is a
+learned table, its kernels moved 0.37% by s2, and the covector at them sharpens the table at every softness. A check through free
+tables closes any map, so the ring gave her a table where the theory gives place value. R1b founds the same ring at place value.
+
 ## R1b: R1's ring founded at place value by the Bombe's menu (fixed 2026-12-03T23:46Z from `date -u`, before any card read of R1b)
 
 **The change.** R1's founding line is replaced by one whose structure the Bombe's menu located. The menu treats the closure of the

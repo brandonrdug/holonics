@@ -22,6 +22,10 @@ What a miss would say: a median over 0.30 and more than 0.08 over its scatter in
 reached her read's own moves, so her letters began to act as words do. A miss in both says the rows or the state differ from
 F2's, and the base is read again first.
 
+**Scored** (2026-12-04 00:23Z; `open_chain.py` on the held prose panel at R1's s3 means): G-G1 **holds**. Two symbols' swings
+in the two orders differ by a median of 0.254 under both the control and the arm, against a scatter between the halves' fits of
+0.188 and 0.189.
+
 ## Reads with no bar yet
 
 The six reads of the record's §11 stand on parts and rows that are not built or not read. Each takes its guess when its part

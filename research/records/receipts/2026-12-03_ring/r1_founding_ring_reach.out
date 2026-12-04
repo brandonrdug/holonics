@@ -1,0 +1,5 @@
+ring: symbols | mean fade a symbol over the harmonics k != 0 | least symbol's | symbols held to a half, ln(1/2)/ln(fade) | least peak over floor k and (k - 1)/(k + 1)
+    7:  10 | 1.000 | 0.999 | 1984.4 | 1.58e+04, 1.000
+    9:  10 | 1.000 | 1.000 | 2516.0 | 2.96e+04, 1.000
+   11:  10 | 1.000 | 0.999 | 3036.5 | 3.48e+04, 1.000
+   13:  10 | 1.000 | 1.000 | 3317.3 | 7.8e+04, 1.000
