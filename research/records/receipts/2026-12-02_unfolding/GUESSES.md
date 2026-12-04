@@ -2351,3 +2351,34 @@ and B, whose deposit was pulled to the ground's own face, did not?
 
 Stops: any step where copy-brackets are under 27 and more than 4 under P1c, and s3 if her read one figure on is under 0.125, where (b)
 is out of reach. The line takes B′ if (a), (b) and (c) hold.
+
+**B′ stopped at s2 (07:23Z, the run's own stop) on copy-brackets 24 against P1c's 32.** B′ against P1c (whole chains of two places
+or more / narrow / wide / copy-brackets / reversals): s1 2/1, 14/14, 27/22, 21/25, 30/27; s2 1/2, 11/11, 21/22, 24/32, 31/29.
+`E_w`'s row went 0.069 and 0.099 (B 0.066, 0.092), so (d) misses. The lead's numpy lag-one ruler (E = 0: her read 0.1115, the
+closing site 0.3449) reads B′ at s2: her read at the next figure's first place 0.112, 0.126, 0.136 and 0.146 (mean 0.130), the
+closing site 0.447; B at s3 read 0.124 on the same ruler. Under training, the deposit read from the consumers is the first to move
+her read one figure on, and it moves it in two steps further than A3 did in ten.
+
+The plain copy-brackets rows hold no digit (`copy [ ( ( ( ( [ { = …`). The held ring's kernels are flat on brackets, so no figure
+there writes news and neither `E_w` nor `E_q` writes in those rows. The fall in copies, common to A2, A3, B and B′, comes through the
+rows the panels share, trained where the writes stand.
+
+## The write-back, arm B2: `E_q` held at zero (fixed 2026-12-04T07:25Z from `date -u`, before any card read of B2)
+
+**The change, against B′.** `E_q` held at zero: no write at a figure's open sites and no deposit to `E_q`. `E_w` as B′ (founded on
+`rows_bal_1c` at 1/81 of a symbol row, deposit from its consumers only); news form, held ring and rates as B′.
+
+**Reason.** `E_q` writes the ring's running prediction at the open site where that same site's face reads it, so its deposit is that
+face's own by construction: the face's product of experts again, through the medium. In A3, B and B′ it grew beside `E_w` (a row of
+0.098 at B's s3) while copies fell in every write-back arm. The closure, `E_w`, is the write the law asks for; `E_q` is not.
+
+**The guess, against P1c at the same step:**
+- (a) long chains whole at s10 at P1c's s10 plus 2 or more, and B2's s10 at least its s3.
+- (b) her read at the next figure's first place 0.135 or more at s3 and 0.15 or more at s10; the closing site 0.40 or more at s10.
+- (c) copy-brackets no more than 4 under P1c at every step; reversals within 3; code within 4.
+- (d) narrow at s10 at P1c's or fewer.
+- (e) binary product states whole before the departure 0.9 or more at s10 (A3 0.31, P1c 0.97).
+
+Stops: s3 if her read one figure on is under 0.125, where (b) is out of reach; and from s3 on, any step where copy-brackets are under
+27 and more than 4 under P1c, so that the arm's question is read at s3 at least once (s1 and s2 are scored in (c), not stopped).
+The line takes B2 if (a), (b) and (c) hold.
