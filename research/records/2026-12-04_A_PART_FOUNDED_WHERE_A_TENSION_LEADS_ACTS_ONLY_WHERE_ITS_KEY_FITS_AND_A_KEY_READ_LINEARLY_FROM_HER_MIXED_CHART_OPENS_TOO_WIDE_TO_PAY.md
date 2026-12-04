@@ -169,6 +169,19 @@ A read of her chart, linear or of two products, reaches the first on the worked 
 aside for the facts until her medium marks the locus exactly. That would come from the closure written into the medium at `=` (the
 Opus record of December 4, §5), or a symbol's key on rings (gap 4).
 
+**The key against the diet, read after arm H.**
+- Her chart at an answer digit names the line's operator (`*`, `+` or `−`) at 1.000 on held records, for both answer digits. The locus
+  is in her chart.
+- Located with the store's held text as negatives too (1.36 million rows, both streams), the key opens 92% of the answers and 0.00 to
+  0.014% of the store's text on either stream. Before, it opened 0.06 to 0.9%.
+- It still opens the terrain's look-alikes: 1.5% of the worked world's other places, 3% of rules places, and 83% of the product answers
+  in other bases, where the decimal triads' products are as large as at the answers.
+- At the diet's composition the answers' covector on `W_T` stands at 0.43 of every other place's, with cosine −0.10. That holds
+  whether the terrain is 4% or 10% of the places; the answers' share of the places is `agent-inferred`.
+
+The binding piece is a fact keyed to its constitution: a decimal fact's place differs from another base's only by the base its passage
+declares. That is gap 4 (symbols as words), before founded triads can pay for the facts.
+
 The known-stream read is merged. The two-product key stays on the local branch `key2-two-products` (commit `858230815`).
 
 ## 8. What this could repeat
