@@ -89,20 +89,23 @@ So the law below is not new. It is the October machine's residual stream, stated
 
 ## 6. The build, the ring first
 
-1. **The ring reads the medium before the forward.** The ring's heads (stride, addresses, gate) read `x⁰` at a figure's first place,
-   not `r̂` after the ticks. Its scan then runs once, place by place, before the field's forward. A later figure's heads therefore
-   read the closures already written into `x⁰` at earlier sites. This is the causal order: one read, no lag. Its alternative was a
-   second read whose opening takes the first read's closures, which would cost a section's lag and about a second.
-2. **The closed figure enters as a source.** At the site where a figure closes (its ground or mark), the site opens with
-   `x⁰_t += E_w · w(P_closed)`. Here `w(P)` is the closed figure's densities on rings 7, 9, 11 and 13, 40 numbers, and `E_w` is a
-   `D × 40` encoding.
-3. **The prediction enters as a source.** At the places of the next figure, the ring's prediction for its close enters
-   `x⁰_t += E_q · w(Q)`, with no `z` at the face. This is the operation a carried site already performs when it opens on
+1. **The ring reads the medium before the forward.** The ring's heads (stride, addresses, gate) read `x⁰` at the place just before
+   a figure's first place, not `r̂` after the ticks. That place is the ground that closed the figure before, or the unit's mark for
+   its first figure. The scan then runs once, place by place, before the field's forward. A figure's heads therefore read the
+   closure written just before it: the causal order, in one read with no lag. The alternative was a second read whose opening takes
+   the first read's closures, at a section's lag and about a second.
+2. **The closed figure enters as a source at the site where its loop closes.** The closing site `t_c` (its ground or mark) opens
+   with `x⁰_t += E_w · w(P_closed)` on both the written stream and the open stream. Here `w(P)` is the closed figure's densities on
+   rings 7, 9, 11 and 13, 40 numbers, and `E_w` is a `D × 40` encoding. The closure stays at its own site, where far contacts keyed
+   by class reach it during the ticks. That is the path by which closures compound. The next figure's first place is a digit's
+   site and keeps its own symbol.
+3. **The prediction enters as a source.** At each open site of a figure, the ring's prediction for that figure's close enters
+   `x⁰_t += E_q · w(Q)`, with no `z` at the face and no cycle: the ring's heads do not read it. This is the operation a carried site already performs when it opens on
    `Σ_a p(a) E(a)`.
 4. **The return.** Her face reads `x` alone. Her own comparison returns from the face through the ticks into `x⁰`, from there into
    `E_w` and `E_q`, and through `w` into the ring's kernels, tables and heads.
 5. **The founding.** `E_w` and `E_q` are founded at zero. The ring's heads are located again on `x⁰` (rows_r1d's and rows_r2's
-   fit, read on `x⁰` at the figures' first places).
+   fit, read on `x⁰` at the place before each figure's first place).
 6. **The reproduction.** With `E_w = E_q = 0`, the field equals the ring-free field bit for bit: on the host, and over 30 sections
    of P1c's first step. Then a central difference, a planted ring that favours the closing digit, the card's parity, and gates 1
    and 3. The lead's estimate is 8 to 10 hours to a gated build, with sections near R1d's 1.9 s.
