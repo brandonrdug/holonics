@@ -1,0 +1,82 @@
+ARMX_STORE P 44 store_P_44 all=1.3364 books=1.6106 code=1.2193 logic=1.0328 science=1.5084 theory=1.3498 web=1.4602 wikidata=1.1774 places=108105
+ARMX_STORE X 44 store_X_44 all=1.3500 books=1.6322 code=1.2266 logic=1.0456 science=1.5207 theory=1.3713 web=1.4705 wikidata=1.1891 places=108105
+ARMX_STEP P 45 trained 16:51:55 sections=100 ms=995 
+ARMX_STORE P 45 store_P_45 all=1.3407 books=1.6109 code=1.2210 logic=1.0354 science=1.5164 theory=1.3573 web=1.4649 wikidata=1.1839 places=108105
+ARMX_STREAMS P 45 streams_P_45 all=0.7791 books=1.5451 len=1.3390 product-w1=0.7560 product-w3=0.2783 product-w4=0.3175 product-w5=0.3409 product-w6=0.3441 product-w7=0.4054 product-w8=0.4211 r3-w4=0.
+ARMX P 45 rows_whole 9/56 copy-brackets 27 reversals 31 | face all every_digit_top=0.783 one-digit every_digit_top=0.912 
+ARMX_STEP X 45 trained 16:54:55 sections=100 ms=1372 
+ARMX_STORE X 45 store_X_45 all=1.3407 books=1.6112 code=1.2196 logic=1.0360 science=1.5167 theory=1.3577 web=1.4643 wikidata=1.1838 places=108105
+ARMX_STREAMS X 45 streams_X_45 all=0.7819 books=1.5437 len=1.3522 product-w1=0.7750 product-w3=0.3103 product-w4=0.3354 product-w5=0.3812 product-w6=0.3644 product-w7=0.4192 product-w8=0.4292 r3-w4=0.
+ARMX X 45 rows_whole 10/56 copy-brackets 28 reversals 30 | face all every_digit_top=0.797 one-digit every_digit_top=0.931 
+ARMX_STEP P 46 trained 16:57:50 sections=100 ms=985 
+ARMX_STORE P 46 store_P_46 all=1.3446 books=1.6133 code=1.2236 logic=1.0445 science=1.5164 theory=1.3643 web=1.4634 wikidata=1.1923 places=108105
+ARMX_STREAMS P 46 streams_P_46 all=0.8012 books=1.5503 len=1.3506 product-w1=0.7648 product-w3=0.2844 product-w4=0.3312 product-w5=0.3639 product-w6=0.3769 product-w7=0.4354 product-w8=0.4511 r3-w4=0.
+ARMX P 46 rows_whole 10/56 copy-brackets 31 reversals 32 | face all every_digit_top=0.756 one-digit every_digit_top=0.891 
+ARMX_STEP X 46 trained 17:00:51 sections=100 ms=1385 
+ARMX_STORE X 46 store_X_46 all=1.3448 books=1.6137 code=1.2233 logic=1.0449 science=1.5160 theory=1.3650 web=1.4635 wikidata=1.1929 places=108105
+ARMX_STREAMS X 46 streams_X_46 all=0.7903 books=1.5488 len=1.3597 product-w1=0.7957 product-w3=0.2936 product-w4=0.3356 product-w5=0.3582 product-w6=0.3578 product-w7=0.4034 product-w8=0.4244 r3-w4=0.
+ARMX X 46 rows_whole 8/56 copy-brackets 29 reversals 29 | face all every_digit_top=0.761 one-digit every_digit_top=0.899 
+ARMX_STEP P 47 trained 17:03:49 sections=100 ms=997 
+ARMX_STORE P 47 store_P_47 all=1.3488 books=1.6143 code=1.2387 logic=1.0387 science=1.5093 theory=1.3717 web=1.4706 wikidata=1.2049 places=108105
+ARMX_STREAMS P 47 streams_P_47 all=0.8062 books=1.5483 len=1.3475 product-w1=0.7882 product-w3=0.2956 product-w4=0.3620 product-w5=0.4003 product-w6=0.3789 product-w7=0.4531 product-w8=0.4572 r3-w4=0.
+ARMX P 47 rows_whole 9/56 copy-brackets 30 reversals 30 | face all every_digit_top=0.735 one-digit every_digit_top=0.871 
+ARMX_STEP X 47 trained 17:06:52 sections=100 ms=1394 
+ARMX_STORE X 47 store_X_47 all=1.3493 books=1.6156 code=1.2397 logic=1.0371 science=1.5095 theory=1.3729 web=1.4715 wikidata=1.2058 places=108105
+ARMX_STREAMS X 47 streams_X_47 all=0.7941 books=1.5475 len=1.3422 product-w1=0.8238 product-w3=0.2702 product-w4=0.3340 product-w5=0.3482 product-w6=0.3530 product-w7=0.4182 product-w8=0.4162 r3-w4=0.
+ARMX X 47 rows_whole 10/56 copy-brackets 29 reversals 31 | face all every_digit_top=0.741 one-digit every_digit_top=0.881 
+ARMX_STEP P 48 trained 17:09:45 sections=100 ms=980 
+ARMX_STORE P 48 store_P_48 all=1.3492 books=1.6133 code=1.2305 logic=1.0309 science=1.5247 theory=1.3677 web=1.4653 wikidata=1.2169 places=108105
+ARMX_STREAMS P 48 streams_P_48 all=0.7963 books=1.5509 len=1.3420 product-w1=0.7299 product-w3=0.2943 product-w4=0.3433 product-w5=0.3878 product-w6=0.3779 product-w7=0.4626 product-w8=0.4686 r3-w4=0.
+ARMX P 48 rows_whole 5/56 copy-brackets 28 reversals 32 | face all every_digit_top=0.716 one-digit every_digit_top=0.847 
+ARMX_STEP X 48 trained 17:12:46 sections=100 ms=1374 
+ARMX_STORE X 48 store_X_48 all=1.3502 books=1.6143 code=1.2318 logic=1.0279 science=1.5261 theory=1.3675 web=1.4670 wikidata=1.2217 places=108105
+ARMX_STREAMS X 48 streams_X_48 all=0.7872 books=1.5492 len=1.3427 product-w1=0.7495 product-w3=0.2909 product-w4=0.3365 product-w5=0.3633 product-w6=0.3610 product-w7=0.4142 product-w8=0.4175 r3-w4=0.
+ARMX X 48 rows_whole 11/56 copy-brackets 30 reversals 30 | face all every_digit_top=0.748 one-digit every_digit_top=0.901 
+ARMX_STEP P 49 trained 17:15:42 sections=100 ms=984 
+ARMX_STORE P 49 store_P_49 all=1.3535 books=1.6186 code=1.2286 logic=1.0348 science=1.5246 theory=1.3726 web=1.4665 wikidata=1.2339 places=108105
+ARMX_STREAMS P 49 streams_P_49 all=0.7946 books=1.5473 len=1.3326 product-w1=0.7261 product-w3=0.3013 product-w4=0.3452 product-w5=0.3759 product-w6=0.3729 product-w7=0.4310 product-w8=0.4467 r3-w4=0.
+ARMX P 49 rows_whole 10/56 copy-brackets 30 reversals 31 | face all every_digit_top=0.732 one-digit every_digit_top=0.866 
+ARMX_STEP X 49 trained 17:18:45 sections=100 ms=1390 
+ARMX_STORE X 49 store_X_49 all=1.3540 books=1.6166 code=1.2300 logic=1.0341 science=1.5265 theory=1.3737 web=1.4666 wikidata=1.2365 places=108105
+ARMX_STREAMS X 49 streams_X_49 all=0.7860 books=1.5433 len=1.3343 product-w1=0.7383 product-w3=0.2791 product-w4=0.3227 product-w5=0.3358 product-w6=0.3498 product-w7=0.4014 product-w8=0.4096 r3-w4=0.
+ARMX X 49 rows_whole 6/56 copy-brackets 30 reversals 32 | face all every_digit_top=0.750 one-digit every_digit_top=0.897 
+ARMX_STEP P 50 trained 17:21:40 sections=100 ms=1006 
+ARMX_STORE P 50 store_P_50 all=1.3542 books=1.6135 code=1.2249 logic=1.0321 science=1.5213 theory=1.3731 web=1.4634 wikidata=1.2561 places=108105
+ARMX_STREAMS P 50 streams_P_50 all=0.8050 books=1.5445 len=1.3507 product-w1=0.7294 product-w3=0.2942 product-w4=0.3408 product-w5=0.3784 product-w6=0.3880 product-w7=0.4457 product-w8=0.4528 r3-w4=0.
+ARMX P 50 rows_whole 12/56 copy-brackets 31 reversals 32 | face all every_digit_top=0.738 one-digit every_digit_top=0.872 
+ARMX_STEP X 50 trained 17:26:56 sections=100 ms=1401 
+ARMX_STORE X 50 store_X_50 all=1.3547 books=1.6139 code=1.2245 logic=1.0317 science=1.5216 theory=1.3727 web=1.4632 wikidata=1.2606 places=108105
+ARMX_STREAMS X 50 streams_X_50 all=0.7852 books=1.5428 len=1.3416 product-w1=0.7261 product-w3=0.2936 product-w4=0.3351 product-w5=0.3681 product-w6=0.3538 product-w7=0.3940 product-w8=0.4165 r3-w4=0.
+ARMX X 50 rows_whole 12/56 copy-brackets 31 reversals 32 | face all every_digit_top=0.737 one-digit every_digit_top=0.884 
+ARMX_STEP P 51 trained 17:29:55 sections=100 ms=971 
+ARMX_STORE P 51 store_P_51 all=1.3554 books=1.6135 code=1.2249 logic=1.0326 science=1.5244 theory=1.3725 web=1.4670 wikidata=1.2577 places=108105
+ARMX_STREAMS P 51 streams_P_51 all=0.7978 books=1.5512 len=1.3357 product-w1=0.6888 product-w3=0.3322 product-w4=0.3455 product-w5=0.3911 product-w6=0.3955 product-w7=0.4318 product-w8=0.4438 r3-w4=0.
+ARMX P 51 rows_whole 6/56 copy-brackets 32 reversals 31 | face all every_digit_top=0.755 one-digit every_digit_top=0.896 
+ARMX_STEP X 51 trained 17:32:54 sections=100 ms=1361 
+ARMX_STORE X 51 store_X_51 all=1.3556 books=1.6138 code=1.2250 logic=1.0328 science=1.5231 theory=1.3728 web=1.4666 wikidata=1.2602 places=108105
+ARMX_STREAMS X 51 streams_X_51 all=0.7819 books=1.5491 len=1.3428 product-w1=0.8081 product-w3=0.3181 product-w4=0.3387 product-w5=0.3621 product-w6=0.3626 product-w7=0.3973 product-w8=0.4193 r3-w4=0.
+ARMX X 51 rows_whole 10/56 copy-brackets 30 reversals 30 | face all every_digit_top=0.749 one-digit every_digit_top=0.894 
+ARMX_STEP P 52 trained 17:35:52 sections=100 ms=997 
+ARMX_STORE P 52 store_P_52 all=1.3462 books=1.6110 code=1.2239 logic=1.0300 science=1.5163 theory=1.3719 web=1.4616 wikidata=1.2158 places=108105
+ARMX_STREAMS P 52 streams_P_52 all=0.8036 books=1.5480 len=1.3314 product-w1=0.6698 product-w3=0.3202 product-w4=0.3566 product-w5=0.3859 product-w6=0.3854 product-w7=0.4405 product-w8=0.4351 r3-w4=0.
+ARMX P 52 rows_whole 3/56 copy-brackets 31 reversals 30 | face all every_digit_top=0.704 one-digit every_digit_top=0.839 
+ARMX_STEP X 52 trained 17:38:54 sections=100 ms=1396 
+ARMX_STORE X 52 store_X_52 all=1.3461 books=1.6109 code=1.2247 logic=1.0296 science=1.5166 theory=1.3724 web=1.4612 wikidata=1.2145 places=108105
+ARMX_STREAMS X 52 streams_X_52 all=0.7950 books=1.5458 len=1.3548 product-w1=0.8440 product-w3=0.2926 product-w4=0.3333 product-w5=0.3523 product-w6=0.3690 product-w7=0.4089 product-w8=0.4117 r3-w4=0.
+ARMX X 52 rows_whole 4/56 copy-brackets 30 reversals 31 | face all every_digit_top=0.740 one-digit every_digit_top=0.884 
+ARMX_STEP P 53 trained 17:41:50 sections=100 ms=1007 
+ARMX_STORE P 53 store_P_53 all=1.3463 books=1.6161 code=1.2309 logic=1.0252 science=1.5160 theory=1.3772 web=1.4637 wikidata=1.2038 places=108105
+ARMX_STREAMS P 53 streams_P_53 all=0.7979 books=1.5537 len=1.3436 product-w1=0.6928 product-w3=0.3095 product-w4=0.3412 product-w5=0.3690 product-w6=0.3634 product-w7=0.4185 product-w8=0.4294 r3-w4=0.
+ARMX P 53 rows_whole 7/56 copy-brackets 31 reversals 31 | face all every_digit_top=0.709 one-digit every_digit_top=0.849 
+ARMX_STEP X 53 trained 17:44:52 sections=100 ms=1393 
+ARMX_STORE X 53 store_X_53 all=1.3473 books=1.6161 code=1.2306 logic=1.0270 science=1.5172 theory=1.3796 web=1.4632 wikidata=1.2067 places=108105
+ARMX_STREAMS X 53 streams_X_53 all=0.7919 books=1.5523 len=1.3493 product-w1=0.7695 product-w3=0.2719 product-w4=0.3235 product-w5=0.3541 product-w6=0.3561 product-w7=0.4000 product-w8=0.4132 r3-w4=0.
+ARMX X 53 rows_whole 10/56 copy-brackets 29 reversals 30 | face all every_digit_top=0.755 one-digit every_digit_top=0.899 
+ARMX_STEP P 54 trained 17:47:47 sections=100 ms=976 
+ARMX_STORE P 54 store_P_54 all=1.3449 books=1.6153 code=1.2299 logic=1.0329 science=1.5164 theory=1.3674 web=1.4610 wikidata=1.1976 places=108105
+ARMX_STREAMS P 54 streams_P_54 all=0.8001 books=1.5536 len=1.3387 product-w1=0.6928 product-w3=0.3079 product-w4=0.3482 product-w5=0.3749 product-w6=0.3715 product-w7=0.4203 product-w8=0.4170 r3-w4=0.
+ARMX P 54 rows_whole 12/56 copy-brackets 31 reversals 30 | face all every_digit_top=0.728 one-digit every_digit_top=0.862 
+ARMX_STEP X 54 trained 17:50:52 sections=100 ms=1361 
+ARMX_STORE X 54 store_X_54 all=1.3462 books=1.6150 code=1.2309 logic=1.0339 science=1.5194 theory=1.3689 web=1.4607 wikidata=1.2011 places=108105
+ARMX_STREAMS X 54 streams_X_54 all=0.7817 books=1.5508 len=1.3482 product-w1=0.7177 product-w3=0.2882 product-w4=0.3074 product-w5=0.3398 product-w6=0.3542 product-w7=0.3972 product-w8=0.4047 r3-w4=0.
+ARMX X 54 rows_whole 8/56 copy-brackets 30 reversals 30 | face all every_digit_top=0.712 one-digit every_digit_top=0.841 

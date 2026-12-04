@@ -1,0 +1,10 @@
+Arm W (fixed 2026-12-04T18:48Z from date -u, before any step of W). The lead (PC thread), on Brandon's read of 18:45 UTC that her
+arithmetic was better before long arithmetic entered.
+Change against its control: the control's step-44 end state with its terrain's words `worked rules binary` removed, so its terrain is
+December 2's (`drawn cross shown mixed code`): a product's record is its plain answer again, and no rules or binary records. Build e5x7.
+The plain panel (probe/X/panel_x_w.tsv), whole writes: December 2's state Z6 wrote sums 54/64, differences 56/64, products of one to five
+places 22, 27, 20, 6, 5 of 32. The control over steps 45 to 54: sums 38 to 51 (mean 43.9), differences 43 to 57 (49.5), one-place products
+2 to 14 (7.7), two-place 0 or 1, three to five places 0; it writes every product of two or more places long-hand.
+Guess, at the sums of steps 52 to 54 against the control's: one-place products whole at least 15 more over the three steps (control 24),
+two-place products at least 30 more (control 2), sums at least 15 more (control 127). Less in any is a miss. The worked chains panel is
+expected to fall (no worked records); it, the held text, prose and moves are reported beside it.

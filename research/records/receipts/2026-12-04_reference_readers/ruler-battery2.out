@@ -1,0 +1,28 @@
+RULER_LM dbase params=1878144 layers=4 d=192 heads=4 window=0 tied=False mlp=True diet=True steps=64000 batch=64 ctx=256 bytes=1048576000
+RULER_LM_STEP dbase step=8000 bytes=131072000 train=1.3009 held=1.3774 books=1.6456 code=1.2225 logic=1.0722 science=1.5374 theory=1.4037 web=1.4817 wikidata=1.2859 s=67
+RULER_LM_STEP dbase step=16000 bytes=262144000 train=1.2566 held=1.3329 books=1.6265 code=1.1758 logic=1.0110 science=1.5057 theory=1.3657 web=1.4512 wikidata=1.2039 s=126
+RULER_LM_STEP dbase step=24000 bytes=393216000 train=1.2513 held=1.3042 books=1.5915 code=1.1433 logic=0.9999 science=1.4651 theory=1.3441 web=1.4304 wikidata=1.1666 s=186
+RULER_LM_STEP dbase step=32000 bytes=524288000 train=1.2211 held=1.2786 books=1.5747 code=1.1113 logic=0.9722 science=1.4464 theory=1.3235 web=1.4048 wikidata=1.1303 s=245
+RULER_LM_STEP dbase step=40000 bytes=655360000 train=1.1852 held=1.2570 books=1.5603 code=1.1015 logic=0.9518 science=1.4305 theory=1.2933 web=1.3863 wikidata=1.0857 s=305
+RULER_LM_STEP dbase step=48000 bytes=786432000 train=1.1594 held=1.2366 books=1.5458 code=1.0783 logic=0.9243 science=1.4123 theory=1.2824 web=1.3690 wikidata=1.0571 s=366
+RULER_LM_STEP dbase step=56000 bytes=917504000 train=1.1431 held=1.2122 books=1.5214 code=1.0525 logic=0.9035 science=1.3862 theory=1.2696 web=1.3475 wikidata=1.0208 s=426
+RULER_LM_STEP dbase step=64000 bytes=1048576000 train=1.1377 held=1.2059 books=1.5170 code=1.0480 logic=0.9027 science=1.3778 theory=1.2602 web=1.3398 wikidata=1.0112 s=486
+RULER_LM_DONE dbase s=486
+RULER_LM dtied384 params=1971840 layers=4 d=384 heads=4 window=0 tied=True mlp=True diet=True steps=16000 batch=64 ctx=256 bytes=262144000
+RULER_LM_STEP dtied384 step=4000 bytes=65536000 train=1.3838 held=1.4563 books=1.7089 code=1.2978 logic=1.1255 science=1.6239 theory=1.4576 web=1.5565 wikidata=1.4239 s=67
+RULER_LM_STEP dtied384 step=8000 bytes=131072000 train=1.2924 held=1.3669 books=1.6435 code=1.2087 logic=1.0557 science=1.5337 theory=1.4041 web=1.4721 wikidata=1.2612 s=134
+RULER_LM_STEP dtied384 step=12000 bytes=196608000 train=1.2327 held=1.3066 books=1.5999 code=1.1386 logic=0.9971 science=1.4737 theory=1.3571 web=1.4237 wikidata=1.1705 s=200
+RULER_LM_STEP dtied384 step=16000 bytes=262144000 train=1.1970 held=1.2738 books=1.5694 code=1.1144 logic=0.9590 science=1.4398 theory=1.3210 web=1.3999 wikidata=1.1268 s=266
+RULER_LM_DONE dtied384 s=266
+RULER_LM dnomlp336 params=1987104 layers=4 d=336 heads=4 window=0 tied=False mlp=False diet=True steps=16000 batch=64 ctx=256 bytes=262144000
+RULER_LM_STEP dnomlp336 step=4000 bytes=65536000 train=1.5714 held=1.6549 books=1.8627 code=1.4786 logic=1.3633 science=1.8069 theory=1.6619 web=1.7282 wikidata=1.6847 s=78
+RULER_LM_STEP dnomlp336 step=8000 bytes=131072000 train=1.4642 held=1.5596 books=1.7950 code=1.3806 logic=1.2632 science=1.7156 theory=1.5852 web=1.6445 wikidata=1.5407 s=156
+RULER_LM_STEP dnomlp336 step=12000 bytes=196608000 train=1.4016 held=1.4892 books=1.7496 code=1.3129 logic=1.1850 science=1.6463 theory=1.5161 web=1.5850 wikidata=1.4373 s=233
+RULER_LM_STEP dnomlp336 step=16000 bytes=262144000 train=1.3627 held=1.4554 books=1.7175 code=1.2873 logic=1.1420 science=1.6136 theory=1.4863 web=1.5540 wikidata=1.3957 s=311
+RULER_LM_DONE dnomlp336 s=311
+RULER_LM dbase16 params=1878144 layers=4 d=192 heads=4 window=0 tied=False mlp=True diet=True steps=16000 batch=64 ctx=256 bytes=262144000
+RULER_LM_STEP dbase16 step=4000 bytes=65536000 train=1.3560 held=1.4275 books=1.6918 code=1.2667 logic=1.1129 science=1.5863 theory=1.4250 web=1.5229 wikidata=1.3865 s=30
+RULER_LM_STEP dbase16 step=8000 bytes=131072000 train=1.2708 held=1.3461 books=1.6294 code=1.1962 logic=1.0353 science=1.5136 theory=1.3699 web=1.4531 wikidata=1.2318 s=59
+RULER_LM_STEP dbase16 step=12000 bytes=196608000 train=1.2178 held=1.2898 books=1.5869 code=1.1318 logic=0.9842 science=1.4630 theory=1.3265 web=1.4049 wikidata=1.1418 s=88
+RULER_LM_STEP dbase16 step=16000 bytes=262144000 train=1.1846 held=1.2598 books=1.5589 code=1.1109 logic=0.9472 science=1.4274 theory=1.3013 web=1.3818 wikidata=1.1026 s=117
+RULER_LM_DONE dbase16 s=117

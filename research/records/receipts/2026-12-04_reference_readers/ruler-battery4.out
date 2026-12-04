@@ -1,0 +1,16 @@
+RULER_LM f_lock params=1879168 layers=4 d=192 heads=4 window=0 tied=False mlp=True ffn=lock diet=True steps=16000 batch=64 ctx=256 bytes=262144000
+RULER_LM_STEP f_lock step=8000 bytes=131072000 train=1.2713 held=1.3460 books=1.6289 code=1.1915 logic=1.0289 science=1.5083 theory=1.3754 web=1.4586 wikidata=1.2390 s=65
+RULER_LM_STEP f_lock step=16000 bytes=262144000 train=1.1844 held=1.2593 books=1.5624 code=1.1095 logic=0.9362 science=1.4258 theory=1.2969 web=1.3903 wikidata=1.1045 s=129
+RULER_LM_DONE f_lock s=129
+RULER_LM f_pair params=1879168 layers=4 d=192 heads=4 window=0 tied=False mlp=True ffn=pair diet=True steps=16000 batch=64 ctx=256 bytes=262144000
+RULER_LM_STEP f_pair step=8000 bytes=131072000 train=1.2853 held=1.3592 books=1.6367 code=1.2105 logic=1.0435 science=1.5148 theory=1.3945 web=1.4675 wikidata=1.2569 s=63
+RULER_LM_STEP f_pair step=16000 bytes=262144000 train=1.1947 held=1.2672 books=1.5662 code=1.1196 logic=0.9549 science=1.4282 theory=1.3050 web=1.3958 wikidata=1.1113 s=126
+RULER_LM_DONE f_pair s=126
+RULER_LM f_triad params=1879680 layers=4 d=192 heads=4 window=0 tied=False mlp=True ffn=triad diet=True steps=16000 batch=64 ctx=256 bytes=262144000
+RULER_LM_STEP f_triad step=8000 bytes=131072000 train=1.2678 held=1.3373 books=1.6186 code=1.1873 logic=1.0215 science=1.5019 theory=1.3610 web=1.4527 wikidata=1.2248 s=66
+RULER_LM_STEP f_triad step=16000 bytes=262144000 train=1.1814 held=1.2558 books=1.5555 code=1.1078 logic=0.9406 science=1.4227 theory=1.2950 web=1.3830 wikidata=1.0968 s=132
+RULER_LM_DONE f_triad s=132
+RULER_LM f_triad0 params=1879680 layers=4 d=192 heads=4 window=0 tied=False mlp=True ffn=triad0 diet=True steps=16000 batch=64 ctx=256 bytes=262144000
+RULER_LM_STEP f_triad0 step=8000 bytes=131072000 train=1.2610 held=1.3320 books=1.6247 code=1.1752 logic=1.0157 science=1.4966 theory=1.3650 web=1.4460 wikidata=1.2102 s=66
+RULER_LM_STEP f_triad0 step=16000 bytes=262144000 train=1.1754 held=1.2470 books=1.5530 code=1.0969 logic=0.9328 science=1.4152 theory=1.2864 web=1.3786 wikidata=1.0771 s=131
+RULER_LM_DONE f_triad0 s=131
