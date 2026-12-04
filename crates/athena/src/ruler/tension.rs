@@ -948,6 +948,7 @@ pub fn read_strand_states(args: &[String]) -> Result<()> {
     }
     let reads: Vec<(Vec<i32>, Vec<Vec<i32>>)> = rows.par_iter().map(|(_, classes)| field.strand_reads(classes, past).map_err(|e| e.to_string())).collect::<std::result::Result<_, _>>()?;
     let gates: Vec<Vec<Vec<i64>>> = rows.par_iter().map(|(_, classes)| field.strand_gates(classes, past).map_err(|e| e.to_string())).collect::<std::result::Result<_, _>>()?;
+    let pumps: Vec<Vec<Vec<i64>>> = rows.par_iter().map(|(_, classes)| field.strand_pumps(classes, past).map_err(|e| e.to_string())).collect::<std::result::Result<_, _>>()?;
     std::fs::create_dir_all(out)?;
     let ticks = field.declaration.ticks;
     let mut lines = String::new();
@@ -970,6 +971,10 @@ pub fn read_strand_states(args: &[String]) -> Result<()> {
     for tick in 0..ticks {
         let bytes: Vec<u8> = gates.iter().flat_map(|g| g[tick].iter().flat_map(|v| v.to_le_bytes())).collect();
         write_new(&out.join(format!("gates_{tick}.i64")), &bytes)?;
+        let bytes: Vec<u8> = pumps.iter().flat_map(|g| g[tick].iter().flat_map(|v| v.to_le_bytes())).collect();
+        if !bytes.is_empty() {
+            write_new(&out.join(format!("pumps_{tick}.i64")), &bytes)?;
+        }
     }
     write_new(&out.join("dims.tsv"), format!("read\t{}\nticks\t{ticks}\ncircles\t{}\n", field.declaration.width, field.declaration.carry).as_bytes())?;
     println!("STRAND_STATES rows={} places={} past={past} ms={}", rows.len(), rows.iter().map(|(_, c)| c.len()).sum::<usize>(), started.elapsed().as_millis());
