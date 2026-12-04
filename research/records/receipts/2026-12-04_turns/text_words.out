@@ -1,0 +1,11 @@
+counted books: 2050549 words
+counted web: 1819028 words
+counted science: 1746264 words
+counted theory: 1706276 words
+targets 673 (word starts in held books, web, science, theory rows); bits at the word's first letter:
+  her code 4.039
+  the text, no word before       4.607
+  the text, the word before      4.147
+  the text, two words before     4.161
+  the text, three words before   4.251
+  what the word two before adds in the text: -0.014 bits (her: +0.079 by swapping it); the word before: +0.460 (her: +0.685)

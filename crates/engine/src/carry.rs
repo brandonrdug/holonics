@@ -642,8 +642,12 @@ pub fn bank_periods(lo: u32, hi: u32) -> Vec<u32> {
 }
 
 /// [definition] **A bank circle's chart**: the turn's bias `q_b` and the leak's `ℓ_b`, both on `2^(−16)`, for a
-/// circle of period `P` that holds two of its turns. The turn: the Cayley step closes in `P` steps where `q = 2 tan(π/P)`
-/// ([`carry_gate`]: `γ̂(q)` turns by `2 atan(q/2)`), read as `tan x = x + x³/3 + 2x⁵/15 + 17x⁷/315` at `x = π/P` on the pair covector's grain (`CONTACT_BITS`, `2^(−40)`) (at `P ≥ 3`
+/// circle of period `P` that holds two of its turns. The turn: `γ̂(q)` turns by `2 atan(q/2)` ([`carry_gate`]), so `q = 2 tan(π/P)`
+/// would close it in `P` steps. It does not close: `q` is a word, a rational, and the Cayley point of a rational `q` is a root of unity
+/// only at `q = 0` (one step) and `q = ±2` (four), so the bank's turn meets `2π/P` to `q`'s grain and misses closure by a part of a turn
+/// each lap (3.1 × 10⁻⁴ at `P = 53` on line L's step 74), which the leak forgets long before it shows (the record of December 4 on her
+/// turns). A turn that closes is a root of its polygon's own polynomial (atlas `winding.ring-face-root`), which this chart is not. `q` is
+/// read as `tan x = x + x³/3 + 2x⁵/15 + 17x⁷/315` at `x = π/P` on the pair covector's grain (`CONTACT_BITS`, `2^(−40)`) (at `P ≥ 3`
 /// the next term is under a grain of `q` past `P = 9`; a bank's periods start at the passage's lowest, far past it). The leak: the group
 /// `N = (1 + d)/d = 2P`, so `d = 1/(2P − 1)`, and the leak's log chart reads `d = d₀ 2^ℓ` ([`carry_friction`], `d₀ = 1/(NEAR − 2)`), so
 /// `ℓ = log₂(NEAR − 2) − log₂(2P − 1)`. Refused under a period of three (a turn past a third of the circle).

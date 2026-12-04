@@ -1,0 +1,11 @@
+order 0: 0.253 0.356 0.407 0.488 0.565 0.615
+order 1: 0.311 0.517 0.619 0.687 0.768 0.814
+order 2: 0.304 0.575 0.652 0.712 0.791 0.833
+confusion at places 32-63 (rows: true, columns: named): ['books', 'code', 'logic', 'science', 'theory', 'web', 'wikidata']
+  books      1072     0     0   104    55   209     0
+  code         12  1130    35    79     3   181     0
+  logic       244    65   782   117    38   193     1
+  science     274     0     4  1067     0    64    31
+  theory       85     0    30   102   678   129     0
+  web         266   117     4   206     4   773    70
+  wikidata     26     3     0     6     0    31  1374
