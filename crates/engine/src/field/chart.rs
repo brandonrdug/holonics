@@ -398,6 +398,27 @@ impl crate::field::Constitution {
             .collect()
     }
 
+    /// [measurement; the Opus thread's order of December 4, 04:05 UTC (the ring's write-back, its heads on the medium)] **The medium at
+    /// chosen open places**: the state the first tick begins from at each place's open site (`x⁰`, its opening as the strand pass forms it),
+    /// read as her read is (each lane a ratio to its own power, `lane_chart`), on `2^(−16)`: what the ring's heads read where they read the
+    /// medium in place of her read. A ruler.
+    pub fn strand_openings_at(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize, usize)], places: &[usize]) -> Result<Vec<Vec<i32>>> {
+        let pass = self.strand_pass_acted(classes, true, past, second, &[], acts)?;
+        let (n, dw) = (classes.len(), self.declaration.width);
+        let opening = &pass.ticks.first().ok_or(crate::field::TowerError::Refused("a pass with no tick"))?.before;
+        places
+            .iter()
+            .map(|&t| {
+                if t >= n {
+                    return refuse("a read past the passage");
+                }
+                let (mut r, mut s) = (Vec::with_capacity(dw), Vec::new());
+                crate::contact::lane_chart(&opening[(n + t) * dw..(n + t + 1) * dw], self.declaration.lanes, &mut r, &mut s)?;
+                Ok(r)
+            })
+            .collect()
+    }
+
     /// [measurement; the lead, December 2] **What each receiver puts on the written symbol at each open place**, read by two streams with
     /// her acts: `[g, f(x), p(x), q(x)]` on `2^(−16)`, the fovea's budget's gate (zero where no shares join her face), the fovea's share
     /// of the place's symbol, her own face's and the joined face's (place 0 none). A reading of which route codes a place.
