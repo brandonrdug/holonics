@@ -337,7 +337,7 @@ pub fn train(args: &[String], realization: &mut dyn Realization) -> Result<()> {
         println!("STORE_LETTERS fresh={} alphabet={} void={} material={} ms={}", fresh.len(), codec.alphabet(), codec.void(), learner.field.material_len(), started.elapsed().as_millis());
         let after = held_out(&learner.field, &codec, &held_set(&codec, &held_text_bytes)?, realization)?;
         println!("STORE_YARDSTICK at=after {} ms={}", held_text(&after), started.elapsed().as_millis());
-        learner.pass = Some(StorePass { role: role.to_string(), store: args[4].clone(), stretches: 0, least: LEAST, octaves: OCTAVES, pairs: PAIRS_BOUND, sites: SITES_BOUND, own: false, slices: names.iter().map(|n| PassSlice { name: n.to_string(), piece: 0, cursor: 0, taken: 0 }).collect(), world: None, frontier: 0, before: false, strand: false, past: false, second: false, terrain: None, slice_tension: None, slice_clock: None, slice_walk: None, slice_trail: None, joined: false, joined_whole: false });
+        learner.pass = Some(StorePass { role: role.to_string(), store: args[4].clone(), stretches: 0, least: LEAST, octaves: OCTAVES, pairs: PAIRS_BOUND, sites: SITES_BOUND, own: false, slices: names.iter().map(|n| PassSlice { name: n.to_string(), piece: 0, cursor: 0, taken: 0 }).collect(), world: None, frontier: 0, before: false, strand: false, past: false, second: false, terrain: None, slice_tension: None, slice_clock: None, slice_walk: None, slice_trail: None, joined: false, joined_whole: false, hop: false });
         write_new(&out.join("STATE.0"), learner.to_text().as_bytes())?;
         println!("STORE_CROSSING role={role} saved=STATE.0 ms={}", started.elapsed().as_millis());
     }
@@ -472,7 +472,8 @@ pub fn train(args: &[String], realization: &mut dyn Realization) -> Result<()> {
             let prompt = match act {
                 Some(run) => {
                     let at = cut.pass.slices[drawn.slice].clone();
-                    let bytes = cut.slices[drawn.slice].bytes(at.piece as usize, at.cursor, drawn.q + drawn.a)?;
+                    let k = if cut.pass.hop { cut.piece_of(drawn.slice, at.piece) } else { at.piece as usize };
+                    let bytes = cut.slices[drawn.slice].bytes(k, drawn.cursor, drawn.q + drawn.a)?;
                     if draft_world {
                         // [definition] The stretch less its last `run` places is the prompt; those places are the
                         // passage's answer to her draft. A stretch whose bytes hold no place before its last `run` is no act (its sites can stand
@@ -3794,6 +3795,39 @@ pub fn set_joined(args: &[String]) -> Result<()> {
     }
     std::fs::write(out, &written)?;
     println!("SET_JOINED lines={}", new.len());
+    Ok(())
+}
+
+/// [definition] `set-hop STATE STATE_SHA OUT`: **the line's state with its pass hopping** ([`StorePass::hop`]): each stretch of a slice
+/// read at a keyed place of the slice's next piece, every other line kept (read back and checked). Refused on a state with no pass or one
+/// whose pass already hops.
+pub fn set_hop(args: &[String]) -> Result<()> {
+    if args.len() != 4 {
+        return Err("set-hop STATE STATE_SHA OUT".into());
+    }
+    let text = String::from_utf8(pinned_read(&args[1], &args[2], STATE_BUDGET)?)?;
+    let out = Path::new(&args[3]);
+    if out.exists() {
+        return Err(format!("{} exists", out.display()).into());
+    }
+    let learner = Learner::from_text(&text).map_err(|e| e.to_string())?;
+    let before = learner.pass.clone().ok_or("a state with no pass line")?;
+    if before.hop {
+        return Err("a state whose pass already hops".into());
+    }
+    let mut next = learner.clone();
+    next.pass = Some(StorePass { hop: true, ..before });
+    let written = next.to_text();
+    let (old, new): (Vec<&str>, Vec<&str>) = (text.lines().collect(), written.lines().collect());
+    if new.len() != old.len() + 1 || new.iter().filter(|&&l| l == "hop").count() != 1 || new.iter().filter(|&&l| l != "hop").ne(old.iter()) {
+        return Err("a written hopping pass that changes a line other than its own".into());
+    }
+    let back = Learner::from_text(&written).map_err(|e| e.to_string())?;
+    if back.to_text() != written || back.field != learner.field || back.pass != next.pass {
+        return Err("a learner that does not read back as itself".into());
+    }
+    std::fs::write(out, &written)?;
+    println!("SET_HOP lines={}", new.len());
     Ok(())
 }
 

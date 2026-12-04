@@ -5335,7 +5335,7 @@ fn a_growth_by_letters_keeps_every_standing_entry_and_reads_fresh_letters_at_the
     (octaves[3], octaves[19]) = (2, 1);
     learner.rate_parts = Some(RateParts { contacts_before: 8, octaves });
     learner.own_rates = Some((0..learner.field.material_len()).map(|i| 3 + (i % 5) as u32).collect());
-    learner.pass = Some(StorePass { role: "prefix".into(), store: "ab".repeat(32), stretches: 7, least: 4, octaves: 7, pairs: 15_606_223, sites: 41_490, own: false, slices: vec![PassSlice { name: "code".into(), piece: 2, cursor: 17, taken: 900 }], world: None, frontier: 0, before: false, strand: false, past: false, second: false, terrain: None, slice_tension: None, slice_clock: None, slice_walk: None, slice_trail: None, joined: false, joined_whole: false });
+    learner.pass = Some(StorePass { role: "prefix".into(), store: "ab".repeat(32), stretches: 7, least: 4, octaves: 7, pairs: 15_606_223, sites: 41_490, own: false, slices: vec![PassSlice { name: "code".into(), piece: 2, cursor: 17, taken: 900 }], world: None, frontier: 0, before: false, strand: false, past: false, second: false, terrain: None, slice_tension: None, slice_clock: None, slice_walk: None, slice_trail: None, joined: false, joined_whole: false, hop: false });
     let same = learner.lettered(0).unwrap();
     assert_eq!(same.to_text(), learner.to_text(), "no fresh class leaves the learner's text byte for byte");
     let fresh = 2usize;
@@ -5502,6 +5502,7 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
         slice_trail: None,
         joined: false,
         joined_whole: false,
+        hop: false,
     };
     learner.pass = Some(pass.clone());
     let text = learner.to_text();
@@ -8844,6 +8845,7 @@ fn the_cut_held_by_its_slices_tensions_reads_a_slice_by_its_quota_weighed_by_its
         slice_trail: None,
         joined: false,
         joined_whole: false,
+        hop: false,
     };
     let cut = |taken: [u64; 2], tension: Option<Vec<u64>>, clock: Option<Vec<u128>>| crate::passage::Cut { seed: 3, slices: vec![slice("a"), slice("b")], pass: pass(taken, tension, clock) };
     // Without tensions the quotas alone: the slice behind takes the next stretch.
@@ -8927,6 +8929,7 @@ fn the_trail_sets_how_often_the_flock_looks_at_a_slice() {
         slice_trail: trail,
         joined: false,
         joined_whole: false,
+        hop: false,
     };
     let cut = |trail: Option<(Vec<i64>, Vec<u64>)>| crate::passage::Cut { seed: 3, slices: vec![slice("a", 1000), slice("b", 2000), slice("c", 1000)], pass: pass(trail) };
     assert_eq!(cut(None).trail_weights(), vec![1, 1, 1], "no trail: one each");
@@ -9002,6 +9005,7 @@ fn a_slice_walked_on_its_golden_stride_reads_every_piece_once_and_spreads_its_re
         slice_trail: None,
         joined: false,
         joined_whole: false,
+        hop: false,
     };
     let cut = crate::passage::Cut { seed: 3, slices: vec![slice], pass };
     let order: Vec<usize> = (0..n as u64).map(|k| cut.piece_of(0, k)).collect();
@@ -9013,6 +9017,64 @@ fn a_slice_walked_on_its_golden_stride_reads_every_piece_once_and_spreads_its_re
     learner.pass = Some(cut.pass.clone());
     let text = learner.to_text();
     assert!(text.lines().any(|l| l == "walk 6"), "the walk line is written");
+    assert_eq!(Learner::from_text(&text).unwrap().pass, learner.pass, "and read back");
+}
+
+/// [definition] **A hopping pass reads each stretch at a keyed place of its walk's next piece**: where the pass hops
+/// ([`StorePass::hop`]), the cut draws each stretch at a place inside its piece from which the least context and one place more still fit,
+/// keyed by the stretch's count, and closes the piece's visit, so the slice's next stretch reads the walk's next piece; the same pass without
+/// the word draws at the slice's cursor as before; the `hop` line is written after the joined line and read back.
+#[test]
+fn a_hopping_pass_reads_each_stretch_at_a_keyed_place_of_its_walks_next_piece() {
+    let piece = crate::passage::Piece { document: 0, offset: 0, title: 0, text: 64, opens: false, closes: true };
+    let n = 23usize;
+    let pass = StorePass {
+        role: "prefix".into(),
+        store: "ab".repeat(32),
+        stretches: 7,
+        least: 4,
+        octaves: 7,
+        pairs: 15_606_223,
+        sites: 41_490,
+        own: false,
+        slices: vec![PassSlice { name: "a".into(), piece: 5, cursor: 3, taken: 300 }],
+        world: None,
+        frontier: 0,
+        before: false,
+        strand: false,
+        past: false,
+        second: false,
+        terrain: None,
+        slice_tension: None,
+        slice_clock: None,
+        slice_walk: Some(vec![0]),
+        slice_trail: None,
+        joined: true,
+        joined_whole: true,
+        hop: false,
+    };
+    let slice = || crate::passage::Slice { name: "a".into(), quota: 1000, pieces: vec![piece; n], source: Box::new(UnreadBytes) };
+    let still = crate::passage::Cut { seed: 3, slices: vec![slice()], pass: pass.clone() };
+    assert_eq!(still.next().unwrap().cursor, 3, "without the word the stretch begins at the slice's cursor");
+    let mut cut = crate::passage::Cut { seed: 3, slices: vec![slice()], pass: StorePass { hop: true, ..pass.clone() } };
+    let mut places = Vec::new();
+    for k in 0..40u64 {
+        cut.pass.stretches = 7 + k;
+        let d = cut.next().unwrap();
+        assert!(d.done, "a hopping stretch closes its piece's visit");
+        assert!(d.cursor + cut.pass.least + 1 <= 64, "it begins where the least context and one place more still fit: {}", d.cursor);
+        assert!(d.q + d.a <= 64 - d.cursor, "and reads inside its piece");
+        places.push(d.cursor);
+    }
+    places.sort_unstable();
+    places.dedup();
+    assert!(places.len() >= 20, "its places are keyed by the stretch's count, spread over the piece: {}", places.len());
+    let mut learner = Learner::new(shaped_with(four_contacts(1)), 6);
+    learner.pass = Some(cut.pass.clone());
+    let text = learner.to_text();
+    let lines: Vec<&str> = text.lines().collect();
+    let at = lines.iter().position(|&l| l == "hop").expect("the hop line is written");
+    assert_eq!(lines[at - 1], "joined whole", "after the joined line");
     assert_eq!(Learner::from_text(&text).unwrap().pass, learner.pass, "and read back");
 }
 

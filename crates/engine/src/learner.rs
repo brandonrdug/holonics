@@ -735,6 +735,13 @@ pub struct StorePass {
     /// every definite site of the stretches before its own, sharply, by the law; the same bound on its length and its pairs. Written as
     /// the line `joined whole` in place of `joined`, only where set.
     pub joined_whole: bool,
+    /// [definition] **The pass hops**: each stretch of a slice is read from the next piece of the slice's walk (its own count where no walk
+    /// is set) at a keyed place inside it (`mix(seed, d ⊕ HOP_KEY)` over the piece's places), and closes its piece's visit, so a section's
+    /// stretches of one slice stand in as many documents as it draws and none joins the next. Why: a reader of her size and her text diet
+    /// (`receipts/2026-12-04_reference_readers`) codes the held store rows at 1.5008 nats a byte when each slice gives one current document
+    /// read to its end, 1.4391 with eight read in turn, and 1.3415 with each window drawn anywhere, at a constant rate; her own held code
+    /// moved 0.019 in six steps as her pass moved through its documents. Written as a line `hop` after the joined line, only where set.
+    pub hop: bool,
 }
 
 /// The key that parts a drawn region's count from the passage's draws at the same count (`count`'s octets, [`PassTerrain::region_records`]).
@@ -1415,7 +1422,7 @@ impl StorePass {
                 return refuse("a world whose share or run is zero, a world of records that refines past once, or a world whose slice is not the pass's");
             }
         }
-        let pass = Self { role: word(words[1])?, store: words[2].to_string(), stretches: n(words[3])?, least: n(words[4])?, octaves: n(words[5])?, pairs: n(words[6])?, sites: n(words[7])?, own, slices, world, frontier, before, strand, past, second, terrain: None, slice_tension: None, slice_clock: None, slice_walk: None, slice_trail: None, joined: false, joined_whole: false };
+        let pass = Self { role: word(words[1])?, store: words[2].to_string(), stretches: n(words[3])?, least: n(words[4])?, octaves: n(words[5])?, pairs: n(words[6])?, sites: n(words[7])?, own, slices, world, frontier, before, strand, past, second, terrain: None, slice_tension: None, slice_clock: None, slice_walk: None, slice_trail: None, joined: false, joined_whole: false, hop: false };
         if pass.least == 0 || pass.octaves == 0 || pass.pairs == 0 || pass.sites == 0 {
             return refuse("a pass whose least context, octaves or bounds are zero");
         }
@@ -1925,7 +1932,8 @@ impl Learner {
                     (true, false) => "joined\n",
                     _ => "",
                 };
-                let tension = format!("{tension}{clock}{walk}{trail}{joined}");
+                let hop = if p.hop { "hop\n" } else { "" };
+                let tension = format!("{tension}{clock}{walk}{trail}{joined}{hop}");
                 format!("{}\n{}{tension}", p.to_line(), p.terrain.as_ref().map_or(String::new(), |t| format!("{}\n", t.to_line())))
             });
             // [definition] The store's leak, a trailing line after the rates' and only where set (`leak K`).
@@ -2224,6 +2232,14 @@ impl Learner {
             (Some(p), Some(&"joined whole")) => {
                 lines.next();
                 Some(StorePass { joined: true, joined_whole: true, ..p })
+            }
+            (p, _) => p,
+        };
+        // [definition] The pass hops ([`StorePass::hop`]), a line after the joined line, only where set.
+        let pass = match (pass, lines.peek()) {
+            (Some(p), Some(&"hop")) => {
+                lines.next();
+                Some(StorePass { hop: true, ..p })
             }
             (p, _) => p,
         };
