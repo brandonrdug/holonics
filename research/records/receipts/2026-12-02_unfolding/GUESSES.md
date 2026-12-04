@@ -2394,3 +2394,29 @@ reversals; `E_w`'s row): s1 2/1, 13/14, 23/22, 30/25, 27/27, 0.069; s2 0/2, 10/1
 - Binary at s3: products whole 0 against P1c's 1, the product's states whole before the departure 0.35 against 0.25.
 - So the closure is written at its site at 0.45 of its value, and the transport carries about 0.29 of the site's share one figure on,
   near its 0.32 at E = 0. What the write adds at the site (0.105) arrives one figure on at about a sixth of itself.
+
+**B2 at s4 to s6 (08:00Z, the lead's reads).** B2 against P1c: s4 0/1, 12/9, 24, 30/31, 28/28, `E_w`'s row 0.130; s5 3/0, 16/14,
+27, 29/31, 30/29, 0.143; s6 0/3, 13/10, 26, 30/32, 29/29, 0.153. Presence at s6: her read one figure on 0.111, 0.120, 0.136 and
+0.144 (mean 0.128, against 0.129 at s3); the closing site 0.465, 0.482, 0.500 and 0.393 (mean 0.460, against 0.450). The write keeps
+growing at its site, and her contacts do not learn to carry more of it one figure on: through the deposit, the carry stands at
+about a sixth of what the write adds.
+
+## The write-back, arm B3: the ring's heads freed (fixed 2026-12-04T08:00Z from `date -u`, after B2's s6 presence and before any card read of B3)
+
+**The change, against B2.** The ring's heads (the stride heads, the three addresses and the gate) take their deposit
+(`news held heads consumers closes`, #1455), and under `closes consumers` it comes from the closures' consumer covector alone.
+Kernels, tables and operators stay held, so only numeral figures write.
+
+**The question.** A figure opens on the medium at the place before it, where the previous closure now stands (0.46 of its value at
+B2's s6). When the ring's heads learn there, do closures compose, so that her chains hold?
+
+**The guess, against P1c at the same step (B2 where named):**
+- (a) long chains whole at s10 at P1c's s10 plus 2 or more, and B3's s10 at least its s3.
+- (b) the closing site 0.47 or more at s10, and her read one figure on 0.125 or more. It need not rise: the carry here is the ring's,
+  not her contacts'.
+- (c) copy-brackets no more than 4 under P1c at every step; reversals within 3; code within 4.
+- (d) narrow at s10 at P1c's or fewer.
+- (e) binary products whole at s10 at P1c's or more, and the product's states whole before the departure 0.9 or more at s10.
+
+Stops: from s3 on, any step where copy-brackets are under 27 and more than 4 under P1c; and s6 if long chains whole at s3 and at s6
+both stand at P1c's or under, where no composition is in reach. The line takes B3 if (a), (c) and (e) hold.
