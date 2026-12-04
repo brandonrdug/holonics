@@ -1914,3 +1914,24 @@ R1b enters the line only if (a), (b) and (e) hold.
 - Cavity, loudness and the ring-row dump, which (f) reads, only if R1b enters the line.
 
 Reason for the trim: writes took about 21 of a step's 25 minutes, and C's s3 cavity took 23.
+
+**Scored at s3** (the lead's writes, 2026-12-04 00:58Z, R1b's s3 mean against the control's, with R1's arm beside; no cavity or
+loudness, by the trim). **R1b does not enter the line**: (a), (b) and (e) miss.
+- (a) misses. The wide count is 12 against the control's 14 (R1's arm 13); the bar was 7. It ran 10, 11, 9, 12 over s0 to s3, so
+  it stands at the scatter. The narrow count is 3 against 7.
+- (b) misses. Whole chains of two places or more are 3 of 48 against 2; the bar was 5. All chains are 9 of 56 against 8.
+- (c) misses. One binary record is written whole (`0 * 110 =`), against the control's 0.
+- (d) misses. Her code at a prose word's fourth and later letters reads 1.37 bits in books and 1.00 in web, against the control's
+  1.36 and 1.00.
+- (e) misses. Two one-move kinds fall more than 2 wholes: the lined difference (53 → 49) and the plain one-place product
+  (18 → 10). The code panel is 227 against 226.
+- (f) holds. Every digit's pivot stays on `u·d mod q` on all four rings at s3, with 0.99 of its kernel's mass. The kernels' 41%
+  move is the other symbols' rows filling from zero (40 nonzero entries to 9,632).
+- Beside the rule, the wholes at s3 (control | R1's arm | R1b) are: lined 414 | 416 | 431; plain 422 | 428 | 435; rules
+  20 | 19 | 23; code 226 | 221 | 227. R1b's stop line read 27 of 32 (control 25).
+
+**What it says.** The check held place value through three steps and cut last-digit breaks to 3 against 7, but whole chains did not
+rise. 45 of 48 chains still depart, and the first departures moved to the copy of the operands into the opening state (19, 12 of
+them at its first place). Next come the product answer's leading digit (5) and the form (4). A closure is read at a figure's
+close. The first place of a copy is not a close, and `RingRows::scan` clears the stores at a mark, so the prompt's operands are
+gone when the opening state is written. The copy is the next loop's subject.
