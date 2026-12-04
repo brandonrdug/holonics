@@ -752,6 +752,11 @@ impl Constitution {
         let mut out = Self::with_theta(d, theta);
         out.scale = self.scale.clone();
         (out.per_blank_clock, out.bare_stretch) = (self.per_blank_clock, self.bare_stretch);
+        // [the lead, December 4] The parts laid after the fine field and its level (the mark, the word, the heard rows, the chart, the fovea,
+        // the walkers and the ring) stand as they were: `from` already maps their entries, and a growth that dropped them left a learner whose
+        // moments outran its field (the refusal of December 4, 08:30 UTC, on the store line's state with the heard rows, the chart and the fovea).
+        (out.mark, out.word, out.heard, out.chart, out.fovea, out.walkers, out.ring) =
+            (self.mark.clone(), self.word.clone(), self.heard.clone(), self.chart.clone(), self.fovea.clone(), self.walkers.clone(), self.ring.clone());
         Ok((out, from))
     }
 

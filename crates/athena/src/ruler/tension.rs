@@ -3862,6 +3862,18 @@ pub fn read_ring_covectors(args: &[String]) -> Result<()> {
 /// write-back stands; the passage's first place where nothing stands before it).
 /// A ruler: nothing is trained, and no ring is read (the state need hold none).
 pub fn read_ring_parts(args: &[String]) -> Result<()> {
+    read_ring_parts_with(args, None)
+}
+
+/// [measurement; the lead, December 4, Brandon's 08:28 UTC] `read-ring-parts` on a realization: her read at each figure's first place from the
+/// realization's own pass (the chart after the last tick at the open places, [`holonics_engine::realization::Realization::read_tick_charts`]),
+/// the rows read in batches. The card runs the pass it trains with, so a read of thousands of rows takes the card's seconds; the medium's
+/// reads (`opening`, `before`) are not built on it.
+pub fn read_ring_parts_on(args: &[String], realization: &mut dyn holonics_engine::realization::Realization) -> Result<()> {
+    read_ring_parts_with(args, Some(realization))
+}
+
+fn read_ring_parts_with(args: &[String], realization: Option<&mut dyn holonics_engine::realization::Realization>) -> Result<()> {
     // [the Opus thread's order of December 4, 04:05 UTC] with `opening`, the medium `x⁰` at the figure's first place in place of her read
     // (`strand_openings_at`): what the ring's heads read where they read the medium
     // with `before`, the medium at the place before the figure's first place (the ground or the mark that closed the figure before it, where
@@ -3894,9 +3906,35 @@ pub fn read_ring_parts(args: &[String]) -> Result<()> {
         rows.push((label.to_string(), classes, from));
     }
     let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
+    // [the lead, December 4] on a realization, her reads at every open place come from its own pass, rows in batches; the lines below take
+    // each figure's first place from them
+    let carded: Option<Vec<Vec<i32>>> = match realization {
+        Some(_) if opening => return Err("read-ring-parts on a realization reads her read alone (`opening` and `before` are not built there)".into()),
+        Some(rz) => {
+            const BATCH: usize = 64;
+            let dw = learner.field.declaration.width;
+            let mut all: Vec<Vec<i32>> = Vec::with_capacity(rows.len());
+            for chunk in rows.chunks(BATCH) {
+                let regions: Vec<OwnedRegion> = chunk.iter().map(|(_, classes, _)| OwnedRegion { strand: true, past, second, ..OwnedRegion::plain(classes.clone(), vec![false; classes.len()]) }).collect();
+                let views: Vec<_> = regions.iter().map(view_of).collect();
+                let (_, charts) = rz.read_tick_charts(&learner.field, &views).map_err(|e| e.to_string())?;
+                for ((_, classes, _), stages) in chunk.iter().zip(charts) {
+                    let last = stages.last().ok_or("a realization that read no stage")?;
+                    if last.len() != classes.len() * dw {
+                        return Err(format!("a stage of {} words for {} open places of width {dw}", last.len(), classes.len()).into());
+                    }
+                    all.push(last.clone());
+                }
+            }
+            Some(all)
+        }
+        None => None,
+    };
+    let dw = learner.field.declaration.width;
     let lines: Vec<String> = rows
         .par_iter()
-        .map(|(label, classes, from)| -> std::result::Result<String, String> {
+        .enumerate()
+        .map(|(i, (label, classes, from))| -> std::result::Result<String, String> {
             // the figures: (first, last), each with the figures its unit closed before it
             let mut figures: Vec<(usize, usize, Vec<Option<usize>>)> = Vec::new();
             let (mut stores, mut open): (Vec<usize>, Option<usize>) = (Vec::new(), None);
@@ -3921,7 +3959,11 @@ pub fn read_ring_parts(args: &[String]) -> Result<()> {
             }
             let firsts: Vec<usize> = figures.iter().map(|f| f.0).collect();
             let at: Vec<usize> = if before { firsts.iter().map(|&f| f.saturating_sub(1)).collect() } else { firsts.clone() };
-            let reads = if opening { learner.field.strand_openings_at(classes, past, second, &[], &at) } else { learner.field.strand_reads_at(classes, past, second, &[], &at) }.map_err(|e| e.to_string())?;
+            let reads = match carded.as_ref() {
+                Some(all) => at.iter().map(|&t| all[i][t * dw..(t + 1) * dw].to_vec()).collect(),
+                None if opening => learner.field.strand_openings_at(classes, past, second, &[], &at).map_err(|e| e.to_string())?,
+                None => learner.field.strand_reads_at(classes, past, second, &[], &at).map_err(|e| e.to_string())?,
+            };
             let mut text = String::new();
             for (k, ((first, last, held), r)) in figures.iter().zip(&reads).enumerate() {
                 let cls: Vec<String> = classes[*first..=*last].iter().map(usize::to_string).collect();

@@ -1420,7 +1420,10 @@ impl<'c> Resident<'c> {
             let (faces, read_logits, g, rows, echoes) = self.run_one(field, regions, returning, logits, keep)?;
             return Ok((faces, read_logits, field.both_reads_mean(g), rows, echoes));
         }
-        if field.ruler_far != 0 || logits || keep.is_some() {
+        // [the lead, December 4] A reading of passages read by two streams alone (every region a strand's) runs as its one group with the reading
+        // kept (the charts by stage at its open places, `Resident::read_tick_charts`): the card's own pass in place of the CPU's for a ruler.
+        let strand_reading = logits && regions.iter().all(|r| r.strand);
+        if field.ruler_far != 0 || (logits && !strand_reading) || keep.is_some() {
             return Err(TowerError::Refused("a section holding known streams is read and returned under the law; a ruler's forward and the readings take regions of one kind"));
         }
         let n = regions.len();
@@ -1504,7 +1507,7 @@ impl<'c> Resident<'c> {
                 }
             }
             self.second_run.set(group.is_some_and(|gr| gr.second));
-            let ran = self.run_one(f, &views, returning, false, None);
+            let ran = self.run_one(f, &views, returning, strand_reading && group.is_some_and(|gr| gr.strand), None);
             self.strand_run.borrow_mut().clear();
             self.strand_skip_run.borrow_mut().clear();
             self.strand_stretch_run.borrow_mut().clear();
