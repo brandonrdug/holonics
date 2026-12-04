@@ -329,6 +329,8 @@ writes it. A card kernel is named with the card module that launches it, as in t
   face withheld at every closing place (`RingRows::withheld_at_closes`; on the card a second reverse at weight zero there, into a
   scratch covector, stopped once the medium's covector is fetched) gives the closures' rows their covector, and `E_q` keeps the pass's
   own (`RingRows::returned_written_from`). It costs a second reverse: about 1.58 s a section against 1.22 s on the line's state.
+  With `closes` after those, the closures alone write (arm B2): no figure's prediction goes into the medium and `E_q` takes no
+  covector (`RingRows::closes_only`).
 
   Host: [`field/ring.rs`](../crates/engine/src/field/ring.rs), joined in the strand's pass (`contact.rs`) and returned in
   `adjoint.rs` (the ring's residual stands in the plain, switched and met branches; refused beside the vote, the heard second face,

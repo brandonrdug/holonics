@@ -128,6 +128,11 @@ pub struct RingRows {
     /// rows take nothing from a later closing place's own face either (`agent-inferred`: a return a closing place costs a reverse each).
     /// The text's line carries `consumers` after `news` or `write` (and `held`).
     pub consumers: bool,
+    /// [the Opus thread's order of December 4, 07:25 UTC (arm B2)] Whether the closures alone write: no figure's prediction goes into the
+    /// medium at its open places and `E_q` takes no covector (it stands as founded). Reason (the order's): `E_q`'s deposit is drawn by
+    /// the same place's face by construction, and it grew beside `E_w` in every arm whose copies fell. The text's line carries `closes`
+    /// after the words before it.
+    pub closes_only: bool,
 }
 
 /// Where each block stands in the rows' material.
@@ -441,6 +446,7 @@ impl RingRows {
             news: false,
             held: false,
             consumers: false,
+            closes_only: false,
         })
     }
 
@@ -527,7 +533,7 @@ impl RingRows {
             out.push_str(&format!("\nlocated {}\nahead {}", self.located.iter().map(usize::to_string).collect::<Vec<_>>().join(" "), line(&self.ahead)));
         }
         if !self.write.is_empty() {
-            out.push_str(&format!("\n{}{}{} {}", if self.news { "news" } else { "write" }, if self.held { " held" } else { "" }, if self.consumers { " consumers" } else { "" }, line(&self.write)));
+            out.push_str(&format!("\n{}{}{}{} {}", if self.news { "news" } else { "write" }, if self.held { " held" } else { "" }, if self.consumers { " consumers" } else { "" }, if self.closes_only { " closes" } else { "" }, line(&self.write)));
         }
         out
     }
@@ -563,11 +569,13 @@ impl RingRows {
             let words: Vec<&str> = l.split_whitespace().collect();
             let held = words.get(1) == Some(&"held");
             let consumers = words.get(1 + usize::from(held)) == Some(&"consumers");
-            let write: Vec<i32> = words[1 + usize::from(held) + usize::from(consumers)..].iter().map(|w| w.parse::<i32>().map_err(|_| TowerError::Refused("ring: a `write` line that is not integers"))).collect::<Result<_>>()?;
+            let closes_only = words.get(1 + usize::from(held) + usize::from(consumers)) == Some(&"closes");
+            let write: Vec<i32> = words[1 + usize::from(held) + usize::from(consumers) + usize::from(closes_only)..].iter().map(|w| w.parse::<i32>().map_err(|_| TowerError::Refused("ring: a `write` line that is not integers"))).collect::<Result<_>>()?;
             out = out.with_write(write)?;
             out.news = l.starts_with("news ");
             out.held = held;
             out.consumers = consumers;
+            out.closes_only = closes_only;
         }
         Ok(out)
     }
@@ -946,7 +954,10 @@ impl RingRows {
                     w.scan.figures.len() - 1
                 }
             };
-            add(&mut w.open[t], &q_src);
+            // [B2] where the closures alone write, no prediction goes in
+            if !self.closes_only {
+                add(&mut w.open[t], &q_src);
+            }
             let before: Vec<Vec<u64>> = w.scan.figures[f].after.last().cloned().unwrap_or_else(|| RINGS.iter().map(|&q| delta0(q)).collect());
             let after = self.step(&w.scan.read, &w.scan.figures[f], &before, c);
             w.scan.figures[f].after.push(after);
@@ -1027,7 +1038,8 @@ impl RingRows {
                 }
             }
         }
-        for (f, fig) in scan.figures.iter().enumerate() {
+        // [B2] where the closures alone write, the predictions wrote nothing and `E_q` takes nothing
+        for (f, fig) in scan.figures.iter().enumerate().filter(|_| !self.closes_only) {
             let mut dx = vec![0i64; dw];
             for &t in &fig.places {
                 dx.iter_mut().zip(row(dx_open, t)).for_each(|(a, b)| *a += b);
@@ -1837,6 +1849,41 @@ mod tests {
         assert_eq!(g[off.write..off.write + half], closing[off.write..off.write + half], "E_w takes the closing places' covector");
         assert_eq!(g[off.write + half..off.end], own[off.write + half..off.end], "E_q takes the pass's own");
         assert_ne!(closing[off.write..off.write + half], own[off.write..off.write + half], "the two covectors differ at the closures");
+    }
+
+    /// [definition; arm B2] Where the closures alone write, no figure's prediction reaches the medium and `E_q` takes no covector, while
+    /// `E_w`'s is the one it takes with the predictions writing; the rows read back with `closes`.
+    #[test]
+    fn where_the_closures_alone_write_the_prediction_writes_and_takes_nothing() {
+        let exp = Exponential::new(FACE_BITS);
+        let mut z = 0x636c6f73u64;
+        let write: Vec<i32> = (0..2 * ring_sum() * D)
+            .map(|i| {
+                z = z.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+                if i < ring_sum() * D { (z.rotate_left(31) % (2 << MATERIAL_BITS)) as i32 - (1 << MATERIAL_BITS) } else { 0 }
+            })
+            .collect();
+        let mut rows = drawn(0x636c_6f73, 3 << FACE_BITS).with_write(write).unwrap();
+        (rows.news, rows.held, rows.consumers) = (true, true, true);
+        let mut closes = rows.clone();
+        closes.closes_only = true;
+        let text = closes.to_text();
+        let mut lines = text.lines().peekable();
+        let head = lines.next().unwrap();
+        assert_eq!(RingRows::from_text(head, &mut lines).unwrap(), closes, "the `news held consumers closes` line reads back");
+        let classes = passage("12 * 7 = 84\n345 * 6 = 2070\n");
+        let n = classes.len();
+        let x0 = medium(n, 3);
+        let (w, wc) = (rows.scan_written(&exp, &rows.read(&exp), &classes, &x0, 1).unwrap(), closes.scan_written(&exp, &closes.read(&exp), &classes, &x0, 1).unwrap());
+        assert_eq!(w.known, wc.known, "the closures write as before (E_q at zero)");
+        let (vk, vo) = (medium(n, 5), medium(n, 7));
+        let (mut g, mut gc) = (vec![0i128; rows.len()], vec![0i128; rows.len()]);
+        rows.returned_written(&exp, &classes, &w, &vk, &vo, &mut g).unwrap();
+        closes.returned_written(&exp, &classes, &wc, &vk, &vo, &mut gc).unwrap();
+        let (off, half) = (rows.offsets(), ring_sum() * D);
+        assert_eq!(gc[off.write..off.write + half], g[off.write..off.write + half], "E_w takes the same covector");
+        assert!(g[off.write + half..off.end].iter().any(|&v| v != 0), "with the predictions writing, E_q takes one");
+        assert!(gc[off.write + half..off.end].iter().all(|&v| v == 0), "with the closures alone, E_q takes none");
     }
 
     /// [definition; A2] Writing news, the write-back's return is still its sources' covector (`Q₀` read as a baseline: the central
