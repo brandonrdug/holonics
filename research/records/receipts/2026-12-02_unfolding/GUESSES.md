@@ -1984,6 +1984,28 @@ the control is P1c's s1 to s3. R1d runs all three steps, since its steps are the
 R1d enters the line if (a), (d) and (e) hold. P1c's narrow count at s3 was first quoted to the lead as 7 (its last digits alone);
 the lead's count, last digits and one-digit answers, is 8.
 
+**R1d scored at s3 (03:07Z, the lead's read, 02:30:45 to 03:06:02).** It does not enter: (a), (e) and (f) missed. Its three steps
+stand as R2's control.
+- (a) MISS: narrow 5 (2 last digits, 3 one-digit answers) against P1c's 10 at s3, rising 1, 3, 5, 5 from s0. The tables kept their
+  moves, but the count did not stay under 3.
+- (b) HOLDS: product answers' leading digits first departed 10 times (P1c 11). It is the first break in 10 of 44 chains.
+- (c) HOLDS: whole chains of two places or more 4, P1c 2. All chains 8 against 4.
+- (d) HOLDS: every cell of every ring's three slots kept its move's argmax (49/49, 81/81, 121/121, 169/169).
+- (e) MISS: copy-brackets 31 → 22 and code index 28 → 24 on the plain panel, with the code panel's total even at 222.
+- (f) MISS: binary records written whole 0 against 1.
+
+Wholes P1c → R1d: lined 410 → 420, plain 430 → 438, code 222 → 222, chains 4 → 8, rules 13 → 20, tasks 152 → 154, binary 1 → 0.
+
+On the worked panel's writes at s3, every line of the form `x op y = z` with one-digit or two-digit operands was counted, read over the
+whole write. The line holds in decimal 789 of 923 times for R1d and 672 of 927 times for P1c. Of the lines that miss, a share holds in
+some other radix between 2 and 16 with valid digits: 60 of 134 for R1d and 60 of 255 for P1c. Such a match happens by chance about
+one time in eight. The rules region the diet draws is in radix 3 to 10, which is the likely source.
+
+The host read at P1 s6 on the train tables of shown, code and rules (the lead's parts of 03:11 to 03:15Z) puts R1d's founding at
++1.4 bits on code, −170 bits on shown and +979 bits on rules, all on held halves. In 167 of the 200 rules records the rule lines fix a
+radix other than ten, while the ring's stride head was located on decimal and binary records alone. The ring acts on no place of a
+bracket copy, so the fall in copy-brackets came through three steps of deposition, through the draw's scatter, or through both.
+
 ## R2: the ring's check one place ahead (fixed 2026-12-04T02:43Z from `date -u`, before any card read of R2)
 
 **The change.** R1d's join with a second head and the one-ahead term ([the ring's receipts](../2026-12-03_ring/README.md), "R2"),
@@ -1999,3 +2021,29 @@ founded on R1d's rows with the two heads located together. The base is P1 s6's m
 
 R2 enters the line only if (a), (b) and (d) hold. It stops at s1 or s2 if its leading-digit departures stand no lower than R1d's at
 that step, or if the lowercase stop line trips.
+
+**R2 at s0 (03:29Z, the lead's read; its founding, before any training) against R1d at s0.** Whole chains of two places or more 7 of
+48 against 2. Product answers' leading digits first departed 1 time against 8. Narrow 0 against 1, wide 5 against 12, lowercase
+reversals 30 of 32 against 26.
+
+## R1d as a reader: its rows founded on P1c's third step, no training (fixed 2026-12-04T03:25Z from `date -u`, before any read)
+
+**The change.** No arm. P1c s3's mean plus `found-ring(rows_r1d)`, read on every panel s3 reads, written by the same commands. Rows the
+ring never acts on write as P1c's did. The question: does the ring help more beside a field that learned on its own comparison than
+trained jointly with it ([the ring's receipts](../2026-12-03_ring/README.md), "R1d's score, the ring as a reader, and rows_r1e")?
+
+**The guess, against P1c s3 (the same field) and R1d s3:**
+- (a) Narrow 3 or fewer (P1c 10, R1d 5, R1d s0 1).
+- (b) Whole chains of two places or more: P1c's plus 2 or more (P1c 2, R1d 4).
+- (c) Copy-brackets 30 or more (P1c 31, R1d 22).
+- (d) The code panel within 4 of P1c's 222.
+- (e) Beside the rule: rules wholes at most P1c's 13 plus 2, since the stride was located on decimal and binary only.
+
+If (a), (b) and (c) hold, her field deposits from her own face's comparison and the ring from its own, and the two faces join only in
+what is released. R2's line is then built that way.
+
+**The second read (fixed 03:29Z, before any read of rows_r1e).** The same field with `found-ring(rows_r1e)`, against the first read:
+- (a) The lined and plain panels together write 4 or more records whole beyond the first read.
+- (b) Rules wholes at the first read's or higher.
+- (c) Narrow, whole chains of two places or more, and copy-brackets each within 1 of the first read's.
+- (d) Code within 4.

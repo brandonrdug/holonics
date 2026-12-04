@@ -163,3 +163,22 @@ tried first and left the head shut: her face at a leading place is sharp on her 
 weight. Read on the held panels at P1 s6 ([`r2_panels.out`](r2_panels.out)), R1d's founding → R2's: worked answers' earlier symbols
 24.5 → 7.8 bits and last symbols 3.3 → 8.1 (the term's alias at one-digit answers, where `0` and then the answer closes as the answer
 does); binary earlier symbols 546.9 → 401.1 and last symbols 307.5 → 164.7. The guess is in the unfolding guesses, "R2".
+
+## R1d's score, the ring as a reader, and rows_r1e (03:30 UTC)
+
+R1d's third step did not enter (the unfolding guesses, "R1d scored at s3"). Two of its misses point to the joint training, not to
+the ring's founding. The narrow count rose 1, 3, 5, 5 from s0. Copy-brackets fell from 31 to 22, five under the lowest of fourteen
+reads of that kind on this line (27 to 32). In at least 6 of the 9 rows it lost, R1d answers a copy with its mirror's closers
+(`copy { { { { =` → `} } } }`). The ring's kernels are flat on brackets, so the ring acts on no place of those rows. The fall came
+through three steps of deposition: where the ring is sharp, the field's covector is the joined face's, `p′ − q`, and the ring
+carries what she would otherwise learn. The next read founds R1d's rows on P1c's third step and trains nothing. The field there
+learned on its own comparison, and the ring reads beside it.
+
+The lead's founding reads on the train tables of the other kinds the diet draws (shown, code, rules; 03:11 to 03:15 UTC) show that
+R1d's founding costs the rules region 979 bits on the held half. The rule lines fix each record's radix, and in 167 of the 200
+records it lies between 3 and 9. The ring's stride head was located on decimal and binary records alone. Located again on all six
+kinds, the gate alone ([`r1e_refit_gate.out`](r1e_refit_gate.out)) brings that to +192. The gate with the stride heads
+([`r1e_refit.py`](r1e_refit.py), [`r1e_refit.out`](r1e_refit.out), step 200, written as rows_r1e) brings it to +205, and it takes
+shown's answers' last digits from 666 to 185 bits. The stride heads read no record's radix from her read. A radix the record states in
+its own rule lines is a closure the menu solves per record on each ring, as the Bombe's menu located the place value. That is the
+ring's next founding term.
