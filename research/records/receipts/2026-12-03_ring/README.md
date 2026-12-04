@@ -95,3 +95,11 @@ R1's founding → R1b's founding:
 The rise at binary answers' earlier symbols (+280 bits over 834 places) is the gate's foil at a partial residue. It stands under its
 bound, `log₂ 1/(1 − g)` a place. R1b's guess is in the unfolding guesses
 ([`GUESSES.md`](../2026-12-02_unfolding/GUESSES.md), "R1b").
+
+**R1 at its third step** (scored in the unfolding guesses, "R1"). The writes are the lead's. The prose reads were made on the
+lead's `read-kind-parts` rows of the held prose panel at both s3 means:
+- [`r1_s3_prose_read_control.out`](r1_s3_prose_read_control.out) and [`r1_s3_prose_read_arm.out`](r1_s3_prose_read_arm.out), from
+  the geometry receipts' `prose_read.py`, score R1's (d);
+- [`r1_s3_open_chain_control.out`](r1_s3_open_chain_control.out) and [`r1_s3_open_chain_arm.out`](r1_s3_open_chain_arm.out), from
+  the open-systems receipts' `open_chain.py`, score G-O1 and G-G1;
+- [`r1_founding_ring_reach.out`](r1_founding_ring_reach.out), from `ring_reach.py` on the founded digit kernels, scores G-O2.
