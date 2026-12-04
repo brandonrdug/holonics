@@ -45,7 +45,7 @@ def read(G, N, ROW, TAB, names, rng):
         nulls[j] = np.abs(np.einsum("dk,de,ke->k", U, Gs, Vt))
     h = np.einsum("dk,de,ke->k", U, Gh, Vt)
     bar = nulls.max(0)
-    kept = (h > 0) & (h > bar)
+    kept = (h > 0) & (h > bar) & (s > s[0] * 2.0 ** -30)  # the news sums to zero on each ring, so four parts are empty
     print(f"sites: fit {fit.sum()}, held {held.sum()}; ||G_fit|| {np.linalg.norm(Gf):.4g}, ||G_held|| {np.linalg.norm(Gh):.4g}")
     print("part  s_k(fit)  h_k(held)  shuffled max|h|  kept")
     for k in range(min(len(s), 40)):

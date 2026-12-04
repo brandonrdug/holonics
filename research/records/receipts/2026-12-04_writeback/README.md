@@ -46,3 +46,21 @@ One figure on, x⁰ at the closing site carries 0.34 to 0.36 of the closed figur
 E = 0. That share is the ground's own neighbours. Her read at the next figure's first place carries 0.10 to 0.14, against 0.09 to
 0.13 at P1 s6. In three steps at the deposit's rate, the closure's informative part did not arrive at its own site in a readable
 amount.
+
+## Arm B's founding read: the closure's encoding located along its consumers (December 4)
+
+The lead's `read-ring-covectors` reads each closing site at P1 s6's mean, with the ring held and E = 0. Her face's comparison is
+withheld at grounds and marks, so the covector `g` at x⁰ of a closing site comes only from other places' faces, through the ticks.
+Beside `g` it writes the closure's news `n = q·P − ΣP` on rings 7, 9, 11 and 13. [`gw_fit.py`](gw_fit.py) is a ruler that uses
+floats. It fits `G = Σ g nᵀ` on even rows and cuts it into rank-one parts. It keeps a part when the odd rows agree with it beyond
+the largest of 20 shuffles of `n`, and `--plant` recovers a planted rank-two `G` above the noise edge.
+
+Per kind ([`gw_worked_train.out`](gw_worked_train.out), [`gw_shown.out`](gw_shown.out), [`gw_rules.out`](gw_rules.out),
+[`gw_binary.out`](gw_binary.out)), the held halves agree with the fitted `G` at a cosine of 0.41 for worked (9 parts kept), 0.38 for
+shown (15), 0.70 for rules (11) and 0.99 for binary (27). Prose closures carry almost no news: 16 of 6,444 sites, because the held
+ring's kernels are flat on letters. The four kinds' directions are close to orthogonal, with cross cosines of −0.06 to 0.28.
+Binary's `G` is 85 times worked's, so a pooled fit ([`gw_pooled.out`](gw_pooled.out)) is binary's alone. The founding therefore
+takes one scale per kind. The directions are derived from private passages and stay on the PC and in the project's files.
+
+Through the contacts as they stand, later places' faces already ask a definite thing of the closure at its site, in every kind. The
+contacts carry it; what was missing was an encoding that writes it.
