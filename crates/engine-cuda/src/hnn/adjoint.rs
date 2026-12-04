@@ -945,6 +945,11 @@ impl<'c> Resident<'c> {
         self.tick.set(None);
         set_clock(words, None, base_clock);
         (words.gtau, words.gsig) = (gtau.device_ptr(), gsig.device_ptr());
+        // [the Opus thread's order of December 4 (the write-back, arm A)] Where the ring wrote into the medium, the medium's covector at the
+        // ticks' start is fetched here for the ring's return (`RingRows::returned_written`, taken once the reverse ends).
+        if self.ring_written.borrow().is_some() {
+            *self.ring_dx.borrow_mut() = Some(self.timed(Kind::Copy, || self.card.fetch_range(dx, 0, sites * dw)).map_err(device)?);
+        }
         // The moment's chart into the face (§16.22, the host's `returned_with`): `δC += Σ_t δx⁰_t s_tᵀ`, `δb += Σ_t δx⁰_t`,
         // and the moments' covector `δs_t += Cᵀ δx⁰_t` (formed in `dq`, free past the ticks) joined to the values' and probes'.
         let (mface, mface_bias, _) = moment_face(field);
