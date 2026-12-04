@@ -1,0 +1,52 @@
+== R1c's founding (counted tables)
+operator '*' class 14 slot weights [0.0, 0.0, 1.0, 0.0]
+operator '+' class 15 slot weights [1.0, 0.0, 0.0, 0.0]
+operator '-' class 17 slot weights [0.0, 1.0, 0.0, 0.0]
+operator '/' class 19 slot weights [0.25, 0.25, 0.25, 0.25]
+operator '=' class 33 slot weights [0.25, 0.25, 0.25, 0.25]
+ring 7: pivots [0, 4, 1, 5, 2, 6, 3, 0, 4, 1] (unit 4), kernel peak 0.984
+   slot 0: cells with a peak over 0.5: 32/49; argmax agrees with +:46 -:7 *:6 of 49
+   slot 1: cells with a peak over 0.5: 8/49; argmax agrees with +:7 -:7 *:7 of 49
+   slot 2: cells with a peak over 0.5: 27/49; argmax agrees with +:4 -:4 *:41 of 49
+   slot 3: cells with a peak over 0.5: 0/49; argmax agrees with +:6 -:6 *:11 of 49
+ring 9: pivots [0, 8, 7, 6, 5, 4, 3, 2, 1, 0] (unit 8), kernel peak 0.983
+   slot 0: cells with a peak over 0.5: 26/81; argmax agrees with +:66 -:11 *:6 of 81
+   slot 1: cells with a peak over 0.5: 7/81; argmax agrees with +:14 -:9 *:11 of 81
+   slot 2: cells with a peak over 0.5: 25/81; argmax agrees with +:8 -:4 *:59 of 81
+   slot 3: cells with a peak over 0.5: 0/81; argmax agrees with +:8 -:7 *:19 of 81
+ring 11: pivots [0, 5, 10, 4, 9, 3, 8, 2, 7, 1] (unit 5), kernel peak 0.980
+   slot 0: cells with a peak over 0.5: 22/121; argmax agrees with +:79 -:9 *:10 of 121
+   slot 1: cells with a peak over 0.5: 6/121; argmax agrees with +:12 -:11 *:11 of 121
+   slot 2: cells with a peak over 0.5: 17/121; argmax agrees with +:8 -:9 *:76 of 121
+   slot 3: cells with a peak over 0.5: 0/121; argmax agrees with +:10 -:9 *:19 of 121
+ring 13: pivots [0, 3, 6, 9, 12, 2, 5, 8, 11, 1] (unit 3), kernel peak 0.979
+   slot 0: cells with a peak over 0.5: 20/169; argmax agrees with +:96 -:13 *:16 of 169
+   slot 1: cells with a peak over 0.5: 6/169; argmax agrees with +:16 -:13 *:20 of 169
+   slot 2: cells with a peak over 0.5: 14/169; argmax agrees with +:12 -:10 *:80 of 169
+   slot 3: cells with a peak over 0.5: 0/169; argmax agrees with +:11 -:11 *:23 of 169
+== R1d's founding (the moves)
+operator '*' class 14 slot weights [0.0, 0.0, 1.0, 0.0]
+operator '+' class 15 slot weights [1.0, 0.0, 0.0, 0.0]
+operator '-' class 17 slot weights [0.0, 1.0, 0.0, 0.0]
+operator '/' class 19 slot weights [0.25, 0.25, 0.25, 0.25]
+operator '=' class 33 slot weights [0.25, 0.25, 0.25, 0.25]
+ring 7: pivots [0, 4, 1, 5, 2, 6, 3, 0, 4, 1] (unit 4), kernel peak 0.998
+   slot 0: cells with a peak over 0.5: 49/49; argmax agrees with +:49 -:7 *:6 of 49
+   slot 1: cells with a peak over 0.5: 49/49; argmax agrees with +:7 -:7 *:6 of 49
+   slot 2: cells with a peak over 0.5: 49/49; argmax agrees with +:6 -:6 *:49 of 49
+   slot 3: cells with a peak over 0.5: 0/49; argmax agrees with +:7 -:7 *:13 of 49
+ring 9: pivots [0, 8, 7, 6, 5, 4, 3, 2, 1, 0] (unit 8), kernel peak 0.999
+   slot 0: cells with a peak over 0.5: 81/81; argmax agrees with +:81 -:9 *:6 of 81
+   slot 1: cells with a peak over 0.5: 81/81; argmax agrees with +:9 -:9 *:6 of 81
+   slot 2: cells with a peak over 0.5: 81/81; argmax agrees with +:6 -:6 *:81 of 81
+   slot 3: cells with a peak over 0.5: 0/81; argmax agrees with +:9 -:9 *:21 of 81
+ring 11: pivots [0, 5, 10, 4, 9, 3, 8, 2, 7, 1] (unit 5), kernel peak 0.998
+   slot 0: cells with a peak over 0.5: 121/121; argmax agrees with +:121 -:11 *:10 of 121
+   slot 1: cells with a peak over 0.5: 121/121; argmax agrees with +:11 -:11 *:10 of 121
+   slot 2: cells with a peak over 0.5: 121/121; argmax agrees with +:10 -:10 *:121 of 121
+   slot 3: cells with a peak over 0.5: 0/121; argmax agrees with +:11 -:11 *:21 of 121
+ring 13: pivots [0, 3, 6, 9, 12, 2, 5, 8, 11, 1] (unit 3), kernel peak 0.998
+   slot 0: cells with a peak over 0.5: 169/169; argmax agrees with +:169 -:13 *:12 of 169
+   slot 1: cells with a peak over 0.5: 169/169; argmax agrees with +:13 -:13 *:12 of 169
+   slot 2: cells with a peak over 0.5: 169/169; argmax agrees with +:12 -:12 *:169 of 169
+   slot 3: cells with a peak over 0.5: 0/169; argmax agrees with +:13 -:13 *:25 of 169
