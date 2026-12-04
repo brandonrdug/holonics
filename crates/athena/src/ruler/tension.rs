@@ -3765,7 +3765,7 @@ pub fn found_ring(args: &[String]) -> Result<()> {
     let d = &learner.field.declaration;
     let rows = if args.len() == 10 {
         let text = String::from_utf8(pinned_read(&args[8], &args[9], STATE_BUDGET)?)?;
-        let mut lines = text.lines();
+        let mut lines = text.lines().peekable();
         let head = lines.next().ok_or("a ring's rows with no head")?;
         let rows = holonics_engine::field::ring::RingRows::from_text(head, &mut lines).map_err(|e| e.to_string())?;
         if (rows.alphabet, rows.width, rows.mark, rows.ground) != (d.alphabet, d.width, mark, ground) {

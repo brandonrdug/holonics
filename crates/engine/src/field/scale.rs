@@ -1143,7 +1143,11 @@ impl Constitution {
         // her read on the material's and their biases on the faces'
         if let (Some(at), Some(r)) = (self.ring_at(), self.ring.as_ref()) {
             let o = r.offsets();
-            out.extend([(at, o.slopes, FACE_BITS), (at + o.slopes, o.biases - o.slopes, MATERIAL_BITS), (at + o.biases, o.end - o.biases, FACE_BITS)]);
+            out.extend([(at, o.slopes, FACE_BITS), (at + o.slopes, o.biases - o.slopes, MATERIAL_BITS), (at + o.biases, o.ahead - o.biases, FACE_BITS)]);
+            // [R2] the ahead head's slopes over her read and its bias, where the rows hold it
+            if o.end > o.ahead {
+                out.extend([(at + o.ahead, r.width, MATERIAL_BITS), (at + o.ahead + r.width, 1, FACE_BITS)]);
+            }
         }
         out
     }
@@ -1243,6 +1247,10 @@ impl Constitution {
         // [the Opus lead's order of December 3 (R1)] a kernel's, an operator's or a table's logit reads one; a head's row her read's width
         if let Some(r) = &self.ring {
             out.extend([1, r.width as u64, 1]);
+            // [R2] the ahead head's slopes read her read's width, its bias one
+            if !r.ahead.is_empty() {
+                out.extend([r.width as u64, 1]);
+            }
         }
         out
     }
@@ -1274,7 +1282,7 @@ impl Constitution {
         let word: &[i32] = self.word.as_ref().map_or(&[], |w| &w.rows[..]);
         let heard: &[i32] = self.heard.as_ref().map_or(&[], |h| &h.gate[..]);
         let (chart, chi, bal): (&[i32], &[i32], &[i32]) = self.chart.as_ref().map_or((&[], &[], &[]), |c| (&c.w[..], &c.chi[..], &c.bal[..]));
-        self.theta.iter().chain(coarse.iter()).chain(glue.iter()).chain(word.iter()).chain(heard.iter()).chain(chart.iter()).chain(chi.iter()).chain(bal.iter()).chain(self.fovea.as_ref().map_or(&[][..], |f| &f.k[..]).iter()).chain(self.fovea.as_ref().map_or(&[][..], |f| &f.prior[..]).iter()).chain(self.fovea.as_ref().map_or(&[][..], |f| &f.weigh[..]).iter()).chain(self.fovea.as_ref().map_or(&[][..], |f| &f.switch[..]).iter()).chain(self.walkers.as_ref().map_or(&[][..], |w| &w.slopes[..]).iter()).chain(self.walkers.as_ref().map_or(&[][..], |w| &w.biases[..]).iter()).chain(self.walkers.as_ref().and_then(|w| w.agree.as_ref()).into_iter()).chain(self.ring.as_ref().map_or(&[][..], |r| &r.kernels[..]).iter()).chain(self.ring.as_ref().map_or(&[][..], |r| &r.ops[..]).iter()).chain(self.ring.as_ref().map_or(&[][..], |r| &r.tables[..]).iter()).chain(self.ring.as_ref().map_or(&[][..], |r| &r.slopes[..]).iter()).chain(self.ring.as_ref().map_or(&[][..], |r| &r.biases[..]).iter())
+        self.theta.iter().chain(coarse.iter()).chain(glue.iter()).chain(word.iter()).chain(heard.iter()).chain(chart.iter()).chain(chi.iter()).chain(bal.iter()).chain(self.fovea.as_ref().map_or(&[][..], |f| &f.k[..]).iter()).chain(self.fovea.as_ref().map_or(&[][..], |f| &f.prior[..]).iter()).chain(self.fovea.as_ref().map_or(&[][..], |f| &f.weigh[..]).iter()).chain(self.fovea.as_ref().map_or(&[][..], |f| &f.switch[..]).iter()).chain(self.walkers.as_ref().map_or(&[][..], |w| &w.slopes[..]).iter()).chain(self.walkers.as_ref().map_or(&[][..], |w| &w.biases[..]).iter()).chain(self.walkers.as_ref().and_then(|w| w.agree.as_ref()).into_iter()).chain(self.ring.as_ref().map_or(&[][..], |r| &r.kernels[..]).iter()).chain(self.ring.as_ref().map_or(&[][..], |r| &r.ops[..]).iter()).chain(self.ring.as_ref().map_or(&[][..], |r| &r.tables[..]).iter()).chain(self.ring.as_ref().map_or(&[][..], |r| &r.slopes[..]).iter()).chain(self.ring.as_ref().map_or(&[][..], |r| &r.biases[..]).iter()).chain(self.ring.as_ref().map_or(&[][..], |r| &r.ahead[..]).iter())
     }
 
     /// The material entry `i` of [`Constitution::material_len`], mutable.
@@ -1292,9 +1300,9 @@ impl Constitution {
         };
         // [the formal thread, December 3] the walkers' slopes, biases and agreement's weight last
         // [the Opus lead's order of December 3 (R1)] the ring's blocks after them
-        let (rk, ro, rt, rs, rb): (&mut [i32], &mut [i32], &mut [i32], &mut [i32], &mut [i32]) = self.ring.as_mut().map_or((&mut [], &mut [], &mut [], &mut [], &mut []), |r| (&mut r.kernels[..], &mut r.ops[..], &mut r.tables[..], &mut r.slopes[..], &mut r.biases[..]));
+        let (rk, ro, rt, rs, rb, ra): (&mut [i32], &mut [i32], &mut [i32], &mut [i32], &mut [i32], &mut [i32]) = self.ring.as_mut().map_or((&mut [], &mut [], &mut [], &mut [], &mut [], &mut []), |r| (&mut r.kernels[..], &mut r.ops[..], &mut r.tables[..], &mut r.slopes[..], &mut r.biases[..], &mut r.ahead[..]));
         let (wslopes, wbiases, wagree): (&mut [i32], &mut [i32], &mut [i32]) = self.walkers.as_mut().map_or((&mut [], &mut [], &mut []), |w| (&mut w.slopes[..], &mut w.biases[..], w.agree.as_mut_slice()));
-        self.theta.iter_mut().chain(coarse.iter_mut()).chain(glue.iter_mut()).chain(word.iter_mut()).chain(heard.iter_mut()).chain(chart.iter_mut()).chain(chi.iter_mut()).chain(bal.iter_mut()).chain(fov.iter_mut()).chain(prior.iter_mut()).chain(weigh.iter_mut()).chain(switch.iter_mut()).chain(wslopes.iter_mut()).chain(wbiases.iter_mut()).chain(wagree.iter_mut()).chain(rk.iter_mut()).chain(ro.iter_mut()).chain(rt.iter_mut()).chain(rs.iter_mut()).chain(rb.iter_mut())
+        self.theta.iter_mut().chain(coarse.iter_mut()).chain(glue.iter_mut()).chain(word.iter_mut()).chain(heard.iter_mut()).chain(chart.iter_mut()).chain(chi.iter_mut()).chain(bal.iter_mut()).chain(fov.iter_mut()).chain(prior.iter_mut()).chain(weigh.iter_mut()).chain(switch.iter_mut()).chain(wslopes.iter_mut()).chain(wbiases.iter_mut()).chain(wagree.iter_mut()).chain(rk.iter_mut()).chain(ro.iter_mut()).chain(rt.iter_mut()).chain(rs.iter_mut()).chain(rb.iter_mut()).chain(ra.iter_mut())
     }
 
     /// [definition; theory, November 13, the design record §4.4 and §4.9] **The news of every place** of a region, on the code's grain: at

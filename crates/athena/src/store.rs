@@ -1896,7 +1896,7 @@ pub fn write_sentence_panel(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [measurement; the lead, December 2] `write-cross-rows OUT COUNT KEY [lengths]`: **the cross world's own records as a panel's rows**, `COUNT`
+/// [measurement; the lead, December 2] `write-cross-rows OUT COUNT KEY [lengths|worked|code|tables|shown|rules]`: **the cross world's own records as a panel's rows**, `COUNT`
 /// of each kind drawn as a section's mixed lines draw them (`athena::world::cross_record_mixed`, from the key `KEY` on; with `lengths`, its
 /// moves at every length, `athena::world::cross_record_lengths`, the formal thread's G62), a row a line
 /// `train:KIND:N<TAB>EXPRESSION = <TAB>ANSWER`: the rows a line trains on (no held record among them), for a founding read made on the line's
@@ -1909,8 +1909,12 @@ pub fn write_cross_rows(args: &[String]) -> Result<()> {
     // [the lead, December 3, the lead thread's mix read] with `code` the code world's records (each of its kinds), with `tables` the table
     // world's (`athena::world::table_record`), each laid as a section lays it: the expression, ` = ` (a line feed for code), the answer
     let (code_rows, table_rows) = (args.len() == 5 && args[4] == "code", args.len() == 5 && args[4] == "tables");
-    if args.len() != 4 && !lengths && !worked_rows && !code_rows && !table_rows {
-        return Err("write-cross-rows OUT COUNT KEY [lengths|worked|code|tables]".into());
+    // [the Opus lead's ask of December 4, 03:12 UTC (R1e)] with `shown` each kind's records as a section of `cross shown mixed` lays them
+    // (`athena::world::cross_record_mixed` with its held pair shown); with `rules` the rules world's records (`athena::world::rules_record`:
+    // the table and the product as its expression, the worked chain as its answer)
+    let (shown_rows, rules_rows) = (args.len() == 5 && args[4] == "shown", args.len() == 5 && args[4] == "rules");
+    if args.len() != 4 && !lengths && !worked_rows && !code_rows && !table_rows && !shown_rows && !rules_rows {
+        return Err("write-cross-rows OUT COUNT KEY [lengths|worked|code|tables|shown|rules]".into());
     }
     let out = Path::new(&args[1]);
     if out.exists() {
@@ -1920,6 +1924,15 @@ pub fn write_cross_rows(args: &[String]) -> Result<()> {
     let key: u64 = args[3].parse()?;
     let mut text = String::new();
     let esc = |b: &[u8]| String::from_utf8_lossy(b).replace('\n', "\\n");
+    if rules_rows {
+        for n in 0..count {
+            let (e, a, _) = crate::world::rules_record(key + n, false);
+            text.push_str(&format!("train:rules:{n}\t{} = \t{}\n", esc(&e), esc(&a)));
+        }
+        write_new(out, text.as_bytes())?;
+        println!("CROSS_ROWS rows={count}");
+        return Ok(());
+    }
     if code_rows || table_rows {
         let mut rows = 0u64;
         if code_rows {
@@ -1943,7 +1956,7 @@ pub fn write_cross_rows(args: &[String]) -> Result<()> {
     }
     for (kind, name) in KINDS.iter().enumerate() {
         for n in 0..count {
-            let (e, a) = if lengths { cross_record_lengths(kind, key + n, false, true, true) } else { cross_record_mixed(kind, key + n, false) };
+            let (e, a) = if lengths { cross_record_lengths(kind, key + n, false, true, true) } else { cross_record_mixed(kind, key + n, shown_rows) };
             let a = if worked_rows { worked(&e).unwrap_or(a) } else { a };
             text.push_str(&format!("train:{name}:{n}\t{} = \t{}\n", String::from_utf8_lossy(&e), String::from_utf8_lossy(&a).replace('\n', "\\n")));
         }
