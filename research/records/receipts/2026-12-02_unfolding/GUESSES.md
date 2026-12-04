@@ -2097,3 +2097,30 @@ against 222. (e) misses: rules 17, past the cap of 15. Lowercase reversals 25 ag
 The line takes the write-back if (a), (b) and (c) hold. If (b) misses, the closure is not reaching her read, and the founding at the
 deposit's rate is the first suspect: arm B (the sparse-binding founding of `E_w` and `E_q`, atlas `hnn.sparse-binding`) runs next
 from the same state. Arm A stops at s1 if copy-brackets fall under 27 or the lowercase stop line trips.
+
+**Arm A at s1 and s2 (04:42Z and 04:46Z, the lead's reads), against P1c.**
+- At section 0, A equals P1c (the E = 0 check).
+- s1: whole chains of two places or more 1 against 1, narrow 12 against 14, wide 23 against 22, leading-digit departures 10 against
+  8, reversals 30 against 27, copy-brackets 27.
+- s2: whole chains 0 against 2, narrow 5 against 11, wide 8 against 22, leading-digit departures 3 against 10, reversals 26 against
+  29. Copy-brackets fell to 17, so (c) misses at s2.
+- 27 of the 48 chains depart at their form, for example a line feed where the reference has a space after `40 + 0`.
+- Brackets break two ways: they close (`copy { { ( { =` → `} } ] )`) or they flood with digits.
+- `E_w` and `E_q` reached a root mean square of about 0.02 an entry by s2. A row of `E_w` stands at about 0.34 against a symbol
+  row's 6.17, so the closures arrived at about a fifth of a symbol's weight in two steps.
+- The cause, read from the source's form: the ring's kernels are flat on all 247 non-digit classes, so a bracket or word figure
+  closes on the flat density. But `w(P)` is a density and always carries its flat part, so `E_w · flat` is a constant charge written
+  at every ground and mark, and `E_q · Q₀` (the prediction from flat stores) at every open site of every figure. The face join had
+  no such charge: its `L = log₂(q⟨C, K⟩)` is 0 wherever the kernels are flat.
+
+## The write-back, arm A2: the closure writes its news (fixed 2026-12-04T04:46Z from `date -u`, before any card read of A2)
+
+**The change, against A.** The source is the closure's ratio to flat, `w = q · (P − P₀)` on each ring. `P₀ = 1/q` for a closed figure,
+and for `E_q` it is the ring's prediction from flat stores. A figure the ring's kernels cannot tell from flat writes exactly zero.
+The founding, base and control are A's (rows_wb, P1 s6, P1c).
+
+**The guess, at A2's third step against P1c s3:** A's (a) to (e), and:
+- (f) copy-brackets within 27 to 32 at every step;
+- (g) departures at the form of a ground (a line feed for a space, or the reverse) no more than P1c's.
+
+The line takes A2 if (a), (b), (c) and (f) hold. A2 stops at s1 if copy-brackets fall under 27.
