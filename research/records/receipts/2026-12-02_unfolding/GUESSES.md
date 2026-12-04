@@ -1935,3 +1935,67 @@ rise. 45 of 48 chains still depart, and the first departures moved to the copy o
 them at its first place). Next come the product answer's leading digit (5) and the form (4). A closure is read at a figure's
 close. The first place of a copy is not a close, and `RingRows::scan` clears the stores at a mark, so the prompt's operands are
 gone when the opening state is written. The copy is the next loop's subject.
+
+## R1c: the place-value ring on P1's line (fixed 2026-12-04T01:30Z from `date -u`, before any card read of R1c)
+
+**Why.** Each part leaves the break the other closes:
+- R1b's breaks moved to the copy of the operands into the opening state (19 of 45, 12 at its first place).
+- P1 (`placed`) cut the opening state's strand breaks from 18 to 1 at its founding, and stood at 3 against 10 at s6. Its chains
+  then broke at one-digit products and at the close.
+
+**The change.** R1b's ring refounded on her read at P1 s6's mean ([the ring's receipts](../2026-12-03_ring/README.md), "R1c"):
+the same structure and tables, with the stride heads, gate and sharpness refitted. The base is P1 s6's mean on R1's diet, binary
+word included. The control is P1c, the same state run for the same three steps on e5wm.
+
+**The guess, at R1c's third step against P1c's:**
+- (a) Whole chains of two places or more number P1c's plus 3 or more.
+- (b) First departures at every answer digit (the wide count) halve or better. The narrow count is reported beside it.
+- (c) First departures at the opening state's strand stay within 2 of P1c's.
+- (d) No one-move kind falls by more than 2 wholes, the code panel stands within 4, and the prose writes' share of words in the
+  lexicon within 0.02.
+- (e) Beside the rule: binary records written whole number P1c's plus 5 or more.
+
+R1c enters the line only if (a), (c) and (d) hold.
+
+**The stop.** R1c stops at s1 or s2 if its whole chains of two places or more stand no higher than P1c's at that step, or if the
+lowercase stop line trips. Reads at s0 to s2 are the chains and lowercase panels; s3 reads every panel.
+
+**R1c scored at s1 (02:07Z, the lead's read).** It stopped by its rule: whole chains of two places or more 1, P1c 1. R1c s0 / s1 /
+P1c s1: whole 2+-place 2 / 1 / 1; all chains 7 / 6 / 1 (one-place products 5 / 5 / 0); wide 18 / 26 / 22; narrow 6 / 9 / 11;
+first-state strand 3 / 3 / 7. Its first departures at s1: product answers' leading digit 13, last digit 7. The cause is in the ring's
+receipts, "R1c's stop and R1d".
+
+## R1d: the ring's tables from its own moves, on P1's line (fixed 2026-12-04T02:29Z from `date -u`, before any card read of R1d)
+
+**The change.** R1c's founding with each table set to the move the menu located (the turn, its reverse, the scaling), and the gate
+and sharpness located again ([the ring's receipts](../2026-12-03_ring/README.md), "R1d"). The base is P1 s6's mean on R1's diet;
+the control is P1c's s1 to s3. R1d runs all three steps, since its steps are the control of the next arm.
+
+**The guess, at R1d's third step against P1c's:**
+- (a) First departures at answers' last digits and one-digit answers (the narrow count) number 3 or fewer (P1c 8), and 4 or fewer
+  at s1 and s2.
+- (b) First departures at product answers' leading digits number 8 or more (P1c 11): the check at the close does not serve them.
+- (c) Whole chains of two places or more number fewer than P1c's plus 3: the leading digit still breaks them.
+- (d) At s3, each ring's three operator slots keep their move's argmax at 95% of cells or more (the ring rows dumped at s3).
+- (e) No one-move kind falls by more than 2 wholes, the code panel stands within 4, and the prose writes' share of words in the
+  lexicon within 0.02.
+- (f) Beside the rule: binary records written whole number P1c's plus 2 or more.
+
+R1d enters the line if (a), (d) and (e) hold. P1c's narrow count at s3 was first quoted to the lead as 7 (its last digits alone);
+the lead's count, last digits and one-digit answers, is 8.
+
+## R2: the ring's check one place ahead (fixed 2026-12-04T02:43Z from `date -u`, before any card read of R2)
+
+**The change.** R1d's join with a second head and the one-ahead term ([the ring's receipts](../2026-12-03_ring/README.md), "R2"),
+founded on R1d's rows with the two heads located together. The base is P1 s6's mean on R1's diet; the control is R1d.
+
+**The guess, at R2's third step against R1d's:**
+- (a) First departures at product answers' leading digits number half of R1d's or fewer.
+- (b) Whole chains of two places or more number R1d's plus 3 or more.
+- (c) The narrow count stands within 2 of R1d's.
+- (d) No one-move kind falls by more than 2 wholes, the code panel stands within 4, and the prose writes' share of words in the
+  lexicon within 0.02.
+- (e) Beside the rule: binary records written whole number R1d's plus 2 or more.
+
+R2 enters the line only if (a), (b) and (d) hold. It stops at s1 or s2 if its leading-digit departures stand no lower than R1d's at
+that step, or if the lowercase stop line trips.

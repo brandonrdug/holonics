@@ -107,3 +107,59 @@ lead's `read-kind-parts` rows of the held prose panel at both s3 means:
 **R1b at its third step** (scored in the unfolding guesses, "R1b"). [`r1b_pivots.out`](r1b_pivots.out) reads the lead's ring dumps
 at the founding and at the s3 mean: every digit's pivot stays at place value, and that scores (f).
 [`r1b_s3_prose_read.out`](r1b_s3_prose_read.out) scores (d); [`r1b_s3_open_chain.out`](r1b_s3_open_chain.out) stands beside it.
+
+## R1c: the same ring on P1's line (01:30 UTC, December 4)
+
+The founding is R1b's menu structure and counted tables, refitted to her read at P1 s6's mean: `r1_found.py build` with the lead's
+`p1cparts` rows, then [`r1_sharp.py`](r1_sharp.py) ([`r1c_sharp.out`](r1c_sharp.out)). The state with the lowest held code is kept,
+at step 250. The line's sha256 is `cbf56a4006a52ec1…`. Read on the held panels at P1 s6 ([`r1c_panels.out`](r1c_panels.out)):
+- worked answers' last symbols cost 101.0 → 28.1 bits;
+- binary answers' last symbols cost 5,170.3 → 905.1, with the close 15.4 → 0.1 and earlier symbols 1,066.3 → 1,342.6.
+
+The guess is in the unfolding guesses, "R1c".
+
+## R1c's stop and R1d: the tables from the ring's own moves (02:29 UTC, December 4)
+
+R1c stopped at s1 by its rule (whole chains of two places or more 1, P1c 1). At s0 it stood at 2 against P1 s6's 1, with one-place
+products written whole 5 of 8 against 0. Its first departures at s1: product answers' leading digit 13, last digit 7.
+
+**Why its tables could not carry the check.** `r1_found.py build` counts a table's rows from the training records and leaves a cell
+flat where the records never reach it. Read against the ring's moves ([`r1d_tables.py`](r1d_tables.py), [`r1d_tables.out`](r1d_tables.out)),
+R1c's product slot on ring 13 peaks over one half at 14 of 169 cells and agrees with the scaling at 80. At `7 * 8 =` rings 9, 11
+and 13 predict a flat residue. A pair the records never met is closed by nothing: the check was a count of the pairs it had met.
+R1c's s1 ring rows ([`r1d_ring_dump_read.py`](r1d_ring_dump_read.py), [`r1c_ring_s1.out`](r1c_ring_s1.out)) keep every pivot on
+`u·d`, every digit kernel at its founded peak and every other symbol's kernel flat. One step of deposition moved the tables a little
+toward the moves (ring 13: the turn's argmax 96 → 105 cells, the scaling's 80 → 87). The ring did not wear; it was never closed.
+
+**R1d's founding** ([`r1d_moves.py`](r1d_moves.py)): R1c's, with each table set to the move the menu located, sharp. Slot `+` is the
+turn, slot `-` the reverse as the addresses read it (`y − x`), slot `*` the scaling `x y u⁻¹`, with `u` read from the digit kernels
+(4, 8, 5, 3 on rings 7, 9, 11, 13). The gate, the kernels' sharpness and the tables' sharpness are then located together on the
+train halves ([`r1d_sharp.py`](r1d_sharp.py), [`r1d_sharp.out`](r1d_sharp.out)), kept at step 250. The line's sha256 is
+`6388517075bb67be…`. Read on the panels at P1 s6 ([`r1d_panels.out`](r1d_panels.out)), her code → R1c's → R1d's:
+- worked answers' last symbols: 101.0 → 28.1 → 5.0 bits; on the held half, 54.9 → 19.2 → 3.3;
+- worked answers' earlier symbols: 40.4 → 40.9 → 40.6;
+- binary answers' last symbols: 5,170.3 → 905.1 → 734.3, with every other place 68,250.8 → 68,235.9 → 68,190.3.
+
+**The leading digit.** At an answer's earlier places the check reads the figure as if it closed there (the foil), so neither founding
+serves the leading digit. [`r1d_ahead.py`](r1d_ahead.py) reads each digit hypothesis instead by the sum over the figure's completions
+of the closure on all four rings at once. On the worked panel's held half, with the moves at 9 bits under R1c's gate and completions
+of up to three places weighted alike, earlier symbols cost 24.3 → 6.7 bits (21.1 with the counted tables, whose `7 * 8` predicts
+nothing). That is R2's subject. The guess for R1d is in the unfolding guesses, "R1d".
+
+## R2: the check one place ahead (02:43 UTC)
+
+The rings tell apart every value under 9,009, so at the leading place of a two-place answer exactly one hypothesis has a next digit
+with which the figure closes on all four rings at once (`8 * 6 = 4` closes with `8`, and no other first digit closes with any).
+R2's join weighs each hypothesis by that, with a second head beside the gate ([`r2_join.py`](r2_join.py), `joined2`):
+
+```text
+L(ac) = sum_q log2 q <P_ac, Q_q>,   r1(a) = log2 mean_{c in S} 2^L(ac)   (S: the ten symbols the menu located; 0 elsewhere)
+(open, g0, g1) = softmax2(0, h0, h1),   z(a) = log2(open + g0 2^L0(a) + g1 2^r1(a))
+```
+
+With `h1` shut it is R1d's join. The heads were located together on the train halves from R1d's founding
+([`r2_fit.out`](r2_fit.out), kept at step 100). Drawing the next symbol from her own face at the place in place of alike over `S` was
+tried first and left the head shut: her face at a leading place is sharp on her own guess, so the closing digit carries almost no
+weight. Read on the held panels at P1 s6 ([`r2_panels.out`](r2_panels.out)), R1d's founding → R2's: worked answers' earlier symbols
+24.5 → 7.8 bits and last symbols 3.3 → 8.1 (the term's alias at one-digit answers, where `0` and then the answer closes as the answer
+does); binary earlier symbols 546.9 → 401.1 and last symbols 307.5 → 164.7. The guess is in the unfolding guesses, "R2".
