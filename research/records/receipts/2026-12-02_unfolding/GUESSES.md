@@ -2420,3 +2420,16 @@ B2's s6). When the ring's heads learn there, do closures compose, so that her ch
 
 Stops: from s3 on, any step where copy-brackets are under 27 and more than 4 under P1c; and s6 if long chains whole at s3 and at s6
 both stand at P1c's or under, where no composition is in reach. The line takes B3 if (a), (c) and (e) hold.
+
+**B2 scored at s10 (08:14Z, the lead's reads).** B2 against P1c: s7 1/4, 14/13, 23, 28/32, 24/29, `E_w`'s row 0.164; s8 2/3, 14/16,
+24, 30/29, 25/28, 0.174; s9 2/6, 17/13, 29, 28/29, 27/30, 0.180; s10 0/2, 16/16, 27, 31/28, 27/28, 0.187. Her read one figure on
+0.129, 0.128 and 0.126 at s3, s6 and s10; the closing site 0.450, 0.460 and 0.469. Binary at s10: products whole 1 of 37 against 2,
+the product's states whole 0.53 against 0.97. Code 452 of 512 on both. The chains panel at s10 writes 1 of 56 whole against P1c's 6.
+- (a) MISS: 0 against 4, and under its own s3.
+- (b) MISS on her read (0.129 at s3, 0.126 at s10); the closing site holds.
+- (c) MISS on reversals at s7 (24 against 29); copy-brackets and code hold at every step.
+- (d) HOLDS: narrow 16 against 16.
+- (e) MISS: 0.53.
+- In the chains' writes B2 and P1c break at the same kind of place, a one-digit product's fact (`6 * 8 = 46`, `3 * 7 = 1`,
+  `2 * 8 = 18`), while the carry and the next state line before it stand (`0 6 * 8 + 4`). Where both run to the end of a long chain,
+  B2 writes every line of `522 * 4` and then `208` for 2088; P1c stops at `88`. The line does not take B2.
