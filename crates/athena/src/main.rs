@@ -590,6 +590,7 @@ fn train_command(args: &[String], realization: &mut dyn Realization) -> Result<(
         Some("found-closed") => athena::store::found_closed(args),
         Some("try-passes") => athena::ruler::tension::try_passes(args, realization),
         Some("write-next") => athena::ruler::tension::write_next(args, realization),
+        Some("read-ring-parts") => athena::ruler::tension::read_ring_parts_on(args, realization),
         Some("read-world-covectors") => athena::ruler::tension::read_world_covectors(args, realization),
         Some("restore-store") => athena::store::restore(args),
         Some("own-states") => athena::store::own_states(args),
