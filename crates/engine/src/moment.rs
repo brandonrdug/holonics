@@ -26,7 +26,7 @@ impl Constitution {
         self.open(region, &moment, twin.as_deref(), None)
     }
 
-    /// [measurement; theory, November 13, P55 part B; the design record of November 13, §4.4] **A place's face at the region's opening**, before
+    /// [measurement] **A place's face at the region's opening**, before
     /// any tick: the opening `x⁰_t` (its row, its neighbours' rows and its moment from the region's other places, as `open` forms it) read through
     /// the readout at temperature one (`face_of`: the chart, the lift, the encoding). With `t` the region's one open, silent place this is its
     /// cavity opening by the built law. A reading: no state changes.
@@ -61,7 +61,7 @@ impl Constitution {
         self.readout_face(&xt, &self.reaches())
     }
 
-    /// [measurement; theory, November 13, P55 part B] The same face from the whole opening (`open` over every place), the check of `opening_face`.
+    /// [measurement] The same face from the whole opening (`open` over every place), the check of `opening_face`.
     pub fn opening_face_whole(&self, region: &Region, t: usize) -> Result<TowerFace> {
         let x = self.opening(region)?;
         let dw = self.declaration.width;
@@ -136,7 +136,7 @@ impl Constitution {
         }
     }
 
-    /// [definition; agent-inferred, November 1] **Each site's moments** (§15.1, [`moment::moments`]),
+    /// [definition] **Each site's moments** (§15.1, [`moment::moments`]),
     /// `[t][2M]` on `2^(−16)`, nonzero only at the modes that carry one: mode `l` of a turned head reads
     /// the strands' moment encodings `E⁺`, `E⁻` (a site's class row or its carried mixture; nothing from a silent
     /// open site, §16.28) on its own ring and skin.
@@ -180,7 +180,7 @@ impl Constitution {
         Ok(out)
     }
 
-    /// [definition; theory, November 13, the design record of that day §4.4a] **Each place's cavity moment** `[t][2M]` on `2^(−16)`
+    /// [definition] **Each place's cavity moment** `[t][2M]` on `2^(−16)`
     /// ([`moment::cavity_moments`]): the moment the region's other places bring to `t` at their standing phases, `t`'s own terms absent and its
     /// own stride bare (`κ_t = 1`, the rate of a silent place, §16.28), from the region's standing sums: the strands' rows as the region holds
     /// them, and on a paced head `t`'s cavity clock `τ_(t−1) + 1`, `σ_(t−1) + 1` (zero at the region's first place, whose clock is zero either way).
@@ -227,7 +227,7 @@ impl Constitution {
         Ok(out)
     }
 
-    /// [definition; theory, November 13, the design record of that day §4.4a] **A paced head's cavity clocks** `(τ_c, σ_c)` over a region: at each
+    /// [definition] **A paced head's cavity clocks** `(τ_c, σ_c)` over a region: at each
     /// place the clocks it would hold silent, `τ_(t−1) + 1` and `σ_(t−1) + 1` (zero at the region's first place, whose clock is zero either way);
     /// empty where the head reads no pace.
     pub(crate) fn cavity_clocks(paces: &Paces, h: usize, sites: usize) -> (Vec<i64>, Vec<i64>) {
@@ -239,7 +239,7 @@ impl Constitution {
         }
     }
 
-    /// [definition; theory, November 13, the design record of that day §4.4 and §4.4a] **Each place's cavity opening** `[t][D]` on the opening's
+    /// [definition] **Each place's cavity opening** `[t][D]` on the opening's
     /// grain: `x^cav_t = E(∗) + E₋(u_(t−1)) + E₊(u_(t+1)) + release(C s^cav_t + b_s, 24)`, the unresolved row in place of the place's own, its two
     /// neighbours' strand rows as the region holds them (a carried neighbour by its mixture), and the moment's chart on the cavity moment
     /// ([`Constitution::cavity_moments_of`]). At an open, silent place it is the built opening. Formed from the region's sums once, never by rebuilding
@@ -265,7 +265,7 @@ impl Constitution {
         let (dw, m2) = (d.width, 2 * d.complex());
         let sites = region.classes.len();
         let moment = self.cavity_moments_sided(region, paces, after)?;
-        // [the lead, November 25] The second fades' cavity moments, read into the opening by their own chart ([`Declaration::twin`]).
+        // The second fades' cavity moments, read into the opening by their own chart ([`Declaration::twin`]).
         let twin = if d.twin { Some(self.cavity_moments_with(region, paces, after, true)?) } else { None };
         let l = &self.layout;
         let reach_c = reach(&self.theta[l.moment_face..l.moment_face + dw * m2]);
@@ -342,7 +342,7 @@ impl Constitution {
         let opening = d.lane_leak.then(|| x.clone());
         // Every site is a source to the sites after it (definite, keyed); the lists make every site a listener.
         let (definite, keyed) = (vec![true; sites], vec![true; sites]);
-        // [the formal thread, November 21] The lane leak reads here as in the pass ([`Declaration::lane_leak`]).
+        // The lane leak reads here as in the pass ([`Declaration::lane_leak`]).
         let deltas: Option<Vec<i64>> = d.lane_leak.then(|| self.theta[self.layout.lane_leak..self.layout.lane_leak + d.lanes].iter().map(|&v| crate::contact::lane_leak_delta(v)).collect());
         for _ in 0..d.ticks {
             let mut cell = TickCell::default();
@@ -355,13 +355,13 @@ impl Constitution {
         x.chunks_exact(dw).map(|xt| self.readout_face(xt, &reaches)).collect()
     }
 
-    /// [definition; theory, November 13, P60 item 1d] **The places the opening compares**: every place of the region before its port (a port's places
+    /// [definition] **The places the opening compares**: every place of the region before its port (a port's places
     /// take their coupling's comparison at the last tick, which names no class; `agent-inferred`), written or open.
     pub(crate) fn opening_end(region: &Region) -> usize {
         region.port.map_or(region.classes.len(), |p| p.start)
     }
 
-    /// [definition; theory, November 13, P60 item 1d] **The opening's read of a cavity opening** `x` (`D` words): the lane chart `r̂`, the opening's
+    /// [definition] **The opening's read of a cavity opening** `x` (`D` words): the lane chart `r̂`, the opening's
     /// lift `y⁰ = R⁰ r̂ + b⁰` (its own block, founded at zero), the face through the encoding (`tied`) at temperature one: the forms [`Constitution::face_of`]
     /// uses with the opening's block in place of the read block. `reach_o` is the opening block's reach.
     pub(crate) fn opening_read(&self, x: &[i64], reach_o: u64) -> Result<BlankRead> {
@@ -376,7 +376,7 @@ impl Constitution {
         Ok(BlankRead { read: r, scale: s, lift: y, face: self.tempered(&z, 1), own: None })
     }
 
-    /// [measurement; theory, November 13, P60 items 1d and 7] **The opening's faces at every place** of a region: each place's cavity opening read
+    /// [measurement] **The opening's faces at every place** of a region: each place's cavity opening read
     /// through the opening's lift ([`Constitution::opening_read`]), written or open. Refused on a field without the opening's block. A reading: no state
     /// changes; in a release it is read and compared with nothing.
     pub fn opening_faces(&self, region: &Region) -> Result<Vec<TowerFace>> {
@@ -395,7 +395,7 @@ impl Constitution {
         x.chunks_exact(dw).map(|xt| Ok(self.opening_read(xt, reach_o)?.face)).collect()
     }
 
-    /// [definition; theory, November 13, P60 item 1d] **The opening's code at every compared place** ([`Constitution::opening_end`]): `−log₂ p̂⁰_t(u_t)` on
+    /// [definition] **The opening's code at every compared place** ([`Constitution::opening_end`]): `−log₂ p̂⁰_t(u_t)` on
     /// `2^(−20)` bits, the class the passage holds at the place (at a masked place the class the last tick is compared with), `None` past the
     /// region's port. Empty on a field without the opening's block.
     pub fn opening_codes(&self, region: &Region) -> Result<Vec<Option<i64>>> {
@@ -403,12 +403,12 @@ impl Constitution {
             return Ok(Vec::new());
         }
         let end = Self::opening_end(region);
-        // [the lead, November 23] None at a place read and not compared ([`UNCOMPARED`]).
+        // None at a place read and not compared ([`UNCOMPARED`]).
         let compared = |t: usize| t < end && region.targets.is_none_or(|tg| tg[t] != UNCOMPARED);
         Ok(self.opening_faces(region)?.iter().enumerate().map(|(t, f)| compared(t).then(|| f.code(region.classes[t]))).collect())
     }
 
-    /// [definition; theory, November 13, P60 item 1e] **The opening's comparison returned through the operands that produced it**: at every compared
+    /// [definition] **The opening's comparison returned through the operands that produced it**: at every compared
     /// place, the covector face minus the class's indicator at unit gain (`covector`, no domain weight) through the encoding's bias and rows
     /// (`tied`), the opening's lift and bias, the chart and its lanes; then the cavity opening's covector into the unresolved row, the two
     /// neighbours' strand rows, the moment's chart and bias, and through the chart into the cavity moments' covector, which returns to the other
@@ -437,7 +437,7 @@ impl Constitution {
         let mut dx = vec![0i64; sites * dw];
         let (mut ys, mut rs): (Vec<Vec<i64>>, Vec<Vec<i32>>) = (Vec::new(), Vec::new());
         for t in places.clone() {
-            // [the lead, November 23] A place read and not compared ([`UNCOMPARED`]) takes no covector: its row stays zero.
+            // A place read and not compared ([`UNCOMPARED`]) takes no covector: its row stays zero.
             if region.targets.is_some_and(|tg| tg[t] == UNCOMPARED) {
                 continue;
             }
@@ -475,7 +475,7 @@ impl Constitution {
         let dxs: Vec<&[i64]> = dx.chunks_exact(dw).collect();
         let ss: Vec<&[i64]> = moment.chunks_exact(m2).collect();
         outer_sum(&mut g[mf..mf + dw * m2], m2, &dxs[places.clone()], &ss[places.clone()])?;
-        // [the lead, November 25] The second fades' chart on their cavity moments ([`Declaration::twin`]).
+        // The second fades' chart on their cavity moments ([`Declaration::twin`]).
         if d.twin {
             let twin = self.cavity_moments_with(region, paces, after, true)?;
             let dmt = self.twin_chart_return(&twin, &dx, places.clone(), g)?;
@@ -506,7 +506,7 @@ impl Constitution {
         self.cavity_moments_return(region, paces, &dm, g, gtau, gsig, after)
     }
 
-    /// [definition; theory, November 13, P60 item 1e] **The cavity moments' return** ([`moment::cavity_moments_return`]): the cavity moments'
+    /// [definition] **The cavity moments' return** ([`moment::cavity_moments_return`]): the cavity moments'
     /// covector `dm` (`[t][2M]` on `2^(−24)`) back to the strands' moment encodings of the places that brought each term, and on a paced head to
     /// their clocks ([`moment::cavity_pace_return`]), added into `gtau`, `gsig`.
     ///
@@ -574,7 +574,7 @@ impl Constitution {
         Ok(())
     }
 
-    /// [measurement; theory, November 13, §4.4a's check] **The cavity openings against the region masked at each place**: for each place `t`, the
+    /// [measurement] **The cavity openings against the region masked at each place**: for each place `t`, the
     /// built opening of the region with `t` unresolved and silent (`opening`), and the largest difference by word between it and `t`'s cavity
     /// opening ([`Constitution::cavity_openings`]), in units of the opening's last place, over every place, with the place it stood at. A reading.
     pub fn cavity_check(&self, region: &Region) -> Result<(u64, usize, usize)> {
@@ -675,7 +675,7 @@ impl Constitution {
         self.open_sided(region, moment, twin, marks, true, false)
     }
 
-    /// [definition; the lead, November 25] **The second fades' chart into the opening** ([`Declaration::twin`]): `x⁰_t += release(C′ s′_t, 24)`,
+    /// [definition] **The second fades' chart into the opening** ([`Declaration::twin`]): `x⁰_t += release(C′ s′_t, 24)`,
     /// `s′` the moments at the rings' second fades, no bias.
     pub(crate) fn twin_term(&self, twin: &[i64], t: usize, xt: &mut [i64]) -> Result<()> {
         let d = &self.declaration;
@@ -690,7 +690,7 @@ impl Constitution {
         Ok(())
     }
 
-    /// [the lead, November 25] **The second fades' chart's return** ([`Constitution::twin_term`]): `δC′ += Σ_t δx⁰_t s′_tᵀ` over `places`,
+    /// **The second fades' chart's return** ([`Constitution::twin_term`]): `δC′ += Σ_t δx⁰_t s′_tᵀ` over `places`,
     /// and the second moments' covector `δs′_t = C′ᵀ δx⁰_t` (`[t][2M]` on `2^(−24)`), for [`Constitution::moments_return_with`] or
     /// [`Constitution::cavity_moments_return_with`] at the second fades.
     pub(crate) fn twin_chart_return(&self, twin: &[i64], dx: &[i64], places: std::ops::Range<usize>, g: &mut [i128]) -> Result<Vec<i128>> {

@@ -7,7 +7,7 @@
 // `REFUSED_CARRIER`, `NEAR`, `FACE_BITS`, `MOVE_BITS`, `COVECTOR_BITS`), which it reuses and does not
 // restate. It is not included anywhere yet; the driver integrates it with its host-card parity.
 //
-// [definition; agent-inferred, November 1] **A site carries its helical moment.** One turned ring slot
+// [definition] **A site carries its helical moment.** One turned ring slot
 // has period `n`, resident phasors `ring[r] = e^(2πi r/n)` on `2^(−30)` for `r < ring_len = min(n,
 // reach)` and skin decay `decay[d] = e^(−2π d/n)` on `2^(−30)` for `d < dreach = reach`. Write `ζ^r`
 // for `ring[r rem_euclid n]`. A region of `S` sites carries two complex encodings a site on
@@ -293,7 +293,7 @@ __host__ __device__ __forceinline__ bool moment_mul_overflows(uwide a, uwide b, 
     return false;
 }
 
-// [definition; agent-inferred, November 1] **The l1 certificate** (the host's `certificate`):
+// [definition] **The l1 certificate** (the host's `certificate`):
 // `(sites + 1) · max(decay_max, 1) · ring_l1 · max(ring_l1, 2^30) · input_l1 < 2^127`, the factors
 // multiplied in that order and an overflow of a product a refusal.
 __host__ __device__ __forceinline__ bool moment_certificate(uwide sites, uwide ring_l1, uwide decay_max, uwide input_l1) {
@@ -308,7 +308,7 @@ __host__ __device__ __forceinline__ bool moment_certificate(uwide sites, uwide r
     return bound < ((uwide)1 << 127);
 }
 
-// [definition; agent-inferred, November 1] **The return's l1 certificate** (the host's
+// [definition] **The return's l1 certificate** (the host's
 // `return_certificate`): `max(decay_max, 1) · ring_l1 · (NEAR · input_l1 + sites · (⌊ring_l1 · input_l1 /
 // 2^30⌋ + 1)) < 2^127`, the products formed in that order and an overflow of one a refusal.
 __host__ __device__ __forceinline__ bool moment_return_certificate(uwide sites, uwide ring_l1, uwide decay_max, uwide input_l1) {

@@ -3,7 +3,7 @@
 //! every read and compares their results whole. The learner is given the card's, so the run trains as the line trains and its
 //! `STORE_SECTION` lines are the line's own (a reproduction of the sections it runs, read by `tools/reproduction.py`).
 //!
-//! [agent-inferred, November 14] Why one learner and every read compared. The deposit is host code, and every value it consumes from a
+//! Why one learner and every read compared. The deposit is host code, and every value it consumes from a
 //! realization crosses one of the trait's calls, so a learner fed equal reads holds equal bytes. Comparing each read at the call is the
 //! learners' comparison taken at its source, with the first unequal read named where it arises rather than where it surfaces. The parity
 //! of November 2 (`parity-field`) recorded only the face and covector reads and let the opening's path fall to the trait's default, which

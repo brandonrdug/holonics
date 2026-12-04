@@ -26,7 +26,7 @@ type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 /// The encoded problems: each question's classes, its answer's and the answer's bytes.
 pub type Problems = Vec<(Vec<usize>, Vec<usize>, usize)>;
 
-/// [definition; agent-inferred, November 3, §16.27] **A region's shape**: a keyed completion mask over the whole region
+/// [definition] **A region's shape**: a keyed completion mask over the whole region
 /// (`Masked`), or over the answer and its void tail with the question known (`Answer`), the state the writer meets
 /// ([`Constitution::sample_realized`]: the question known, a uniform state of a random reading order of the answer's places).
 pub enum Shape {
@@ -35,7 +35,7 @@ pub enum Shape {
 }
 
 /// The problems of a passage: `question \n answer` blocks separated by a blank line; or, where the passage carries the
-/// record separator, records `question US answer` separated by it, each part's bytes exact. [agent-inferred, November 5]
+/// record separator, records `question US answer` separated by it, each part's bytes exact. 
 /// Why the records: the code passage (Brandon, November 5: python-codes-25k in place of GSM8K) has answers that hold
 /// blank lines and questions of several lines, which the blank-line blocks would cut; neither separator stands in it.
 pub fn problems_of(text: &[u8]) -> Vec<(Vec<u8>, Vec<u8>)> {
@@ -69,7 +69,7 @@ pub fn mix(seed: u64, counter: u64) -> u64 {
     z ^ (z >> 31)
 }
 
-/// [definition; agent-inferred, November 3, §16.27; §16.32] **A region's shape**, drawn: `τ = u²`, `u` uniform on `(0, 1]` on
+/// [definition] **A region's shape**, drawn: `τ = u²`, `u` uniform on `(0, 1]` on
 /// `2^(−16)`, and each site open where its keyed draw falls below `τ`; with even odds over the whole region (the question's and the
 /// answer's language alike) or over the answer's sites and its void tail alone, the question known, so the field meets
 /// the writer's every state (`K` of the answer's places open, uniform given `K`); at least one site open in the domain.
@@ -83,7 +83,7 @@ pub fn mix(seed: u64, counter: u64) -> u64 {
 pub fn shape(seed: u64, draw: u64, question: usize, sites: usize) -> Shape {
     let head = mix(seed, draw);
     let u = ((head >> 1) & 0xFFFF) + 1;
-    // [definition; agent-inferred, November 3, §16.32] The density is drawn at `τ = u²`, so the states where most of a site's
+    // [definition] The density is drawn at `τ = u²`, so the states where most of a site's
     // neighbours are known come more often; each region is weighed back by its importance ratio ([`weighed_domain`]).
     let tau = ((u * u) >> 16).max(1);
     let whole = head & 1 == 1;
@@ -99,7 +99,7 @@ pub fn shape(seed: u64, draw: u64, question: usize, sites: usize) -> Shape {
     }
 }
 
-/// [definition; agent-inferred, November 3, §16.32] **A state's domain weighed back to the joint code**: a region whose `K`
+/// [definition] **A state's domain weighed back to the joint code**: a region whose `K`
 /// open sites among `m` were drawn at `τ = u²` (density `q(τ) = 1/(2√τ)`) against the joint code's uniform `τ`, so its
 /// importance ratio `p/q = 2√τ`, read at `τ ≈ K/m`, multiplies its weight `m/K` ([`Region::weight`]): the domain is read as
 /// `⌊2√(mK)⌋`, its weight `2√(m/K)`. The estimate of the order-averaged joint code stays unbiased (to `τ`'s reading
@@ -115,7 +115,7 @@ pub fn weighed_domain(m: usize, mask: &[bool]) -> usize {
 /// beside another problem's question (the foil, [`held_regions`]), the field's code over the
 /// answer's classes and its first void, on `2^(−20)` bits, beside each one's count: `[opening,
 /// context, foil]`. A reading of completion only (§16.23): no decision of the run reads it.
-/// [retired, November 2, §16.19] The split of each into its digits and its text: a class sorted by
+/// The split of each into its digits and its text: a class sorted by
 /// the codec's own byte kind was the numeral matcher's partition, read beside the field's own.
 pub fn held_out(field: &Constitution, codec: &Codec, problems: &Problems, realization: &mut dyn Realization) -> Result<[(i64, usize); 3]> {
     let regions = held_regions(codec, problems);
@@ -126,7 +126,7 @@ pub fn held_out(field: &Constitution, codec: &Codec, problems: &Problems, realiz
         let faces = realization.read_faces(field, chunk).map_err(|e| e.to_string())?;
         for ((region, faces), &(_, _, base)) in chunk.iter().zip(faces).zip(parts) {
             if base == 0 {
-                // [agent-inferred, November 3, §16.27] The opening is read at its places, as the writer meets it: the answer's
+                // The opening is read at its places, as the writer meets it: the answer's
                 // cells and its first void, each at its own place, every answer place open.
                 let (q, a, _) = &problems[opening];
                 opening += 1;
@@ -153,7 +153,7 @@ pub fn held_out(field: &Constitution, codec: &Codec, problems: &Problems, realiz
 /// parts read with their neighbours (base 1), and the same parts beside the next problem's
 /// question (base 2; the last problem beside the first's).
 ///
-/// [agent-inferred, November 1] Why the foil: the sixth reading's answers beside their neighbours
+/// Why the foil: the sixth reading's answers beside their neighbours
 /// coded their digits below the bytes' own table (2.776 bits against 3.46), while the release
 /// wrote the commonest numbers and the answers read from the question alone did not fall (5.16 to
 /// 5.70). A neighbour inside the answer carries much of a digit (the result after `>>` repeats
@@ -179,7 +179,7 @@ pub fn held_regions(codec: &Codec, problems: &Problems) -> Vec<(Vec<usize>, Vec<
     regions
 }
 
-/// [agent-inferred, November 1] **An answer read with its neighbours**: one problem's region (its
+/// **An answer read with its neighbours**: one problem's region (its
 /// question, answer and `length − |q| − |a|` voids) read in [`CONTEXT`] parts, the answer's sites
 /// and its first void at `t ≡ r (mod CONTEXT)` (counted from the answer's first site) unresolved in
 /// part `r` and every other site resolved, so each is read once with the three sites before it and
@@ -224,7 +224,7 @@ impl Piece {
     }
 }
 
-/// [realization; November 14, C4 of #603] **Where a slice's bytes come from**: `out.len()` bytes from `at`. The cut reads its slices
+/// [realization] **Where a slice's bytes come from**: `out.len()` bytes from `at`. The cut reads its slices
 /// through it, so the passage's law (pieces, places, draws, stretches) holds no file: the store's file is one source (`SliceFile` in `athena::store`).
 pub trait PieceBytes {
     fn read_at(&mut self, at: u64, out: &mut [u8]) -> Result<()>;
@@ -320,7 +320,7 @@ pub fn cut_of(seed: u64, d: u64, rest: u64, closes: bool, least: u64, octaves: u
     (q, rest - q, closes, true)
 }
 
-/// [definition; agent-inferred, the lead, November 18, the audit of that day §1.4] **The frontier's cut**: the stretch at a cursor with
+/// [definition] **The frontier's cut**: the stretch at a cursor with
 /// `rest` places left, read at the frontier. Its context is the stretch's own draw of one ([`lengths_of`], so a context's length keeps the
 /// pass's octaves and no scale of it is privileged), and its run is the one place after it: `(q, 1)` where the piece goes on past it by
 /// the least context or more. Else it takes the rest of the piece: where the piece closes its document, every place left is known and the
@@ -344,7 +344,7 @@ pub fn frontier_here(seed: u64, d: u64, share: u64) -> bool {
     share > 0 && mix(seed, d | 9 << 60) % 8 < share
 }
 
-/// [definition; agent-inferred, the lead, November 18, the audit of that day §1.4] **A stretch's frontier state**: every place known but
+/// [definition] **A stretch's frontier state**: every place known but
 /// the last, which alone is open, and the region ends there (`classes` is the context and the open place; a true end's void is given as
 /// `void` and stands as the open place). It is the state a writer in place order meets at each place it writes: everything before the
 /// place bound, nothing after it. One place is compared for the region's `m` sites, so its weight in the code is `m` over one
@@ -406,7 +406,7 @@ pub fn state_of(seed: u64, d: u64, classes: Vec<usize>, q: usize, a: usize) -> S
     Stretch { region: OwnedRegion { domain: Some(domain), ..OwnedRegion::plain(classes, mask) }, kind, counted: domain, q }
 }
 
-/// [definition; agent-inferred, November 15, the record of the states a field trains on, §3 and §5 item 2] **A stretch's own state**: the
+/// [definition] **A stretch's own state**: the
 /// release's own state at the `o`th crossing of its octaves, its context known, the run's places at distances `1` to `2^o − 1` from the
 /// context resolved (its first `o` octaves whole, `k = 2^o − 1`), every farther place open, and a true end's voids given; weighed as one
 /// link of the release's chain, its code a code of its open places (no importance weight). The crossing is the passage's own clock, the
@@ -442,7 +442,7 @@ pub struct Cut {
 
 impl Cut {
     /// The next stretch at the pass's place, drawn and not taken (none where every slice's pieces are read).
-    /// [definition; the lead, November 25, Brandon's 03:03Z] Each slice's tension where the pass holds the slices by them
+    /// [definition] Each slice's tension where the pass holds the slices by them
     /// ([`StorePass::slice_tension`]), with the partition they are shared by: `Z = Σ_r quota_r T_r`, the passage's flux of news, so a
     /// slice's share is `p_s = quota_s T_s / Z` and the shares sum to one (the aperture's normalization, atlas
     /// `receipt.aperture-normalization`; the terrain's two-branch share one level up, `receipt.terrain-held-by-its-tension`). A slice with no
@@ -457,7 +457,7 @@ impl Cut {
         Some((w, z))
     }
 
-    /// [definition; the lead, November 25] The piece slice `s` reads as its `k`-th of the pass: `k` itself before its walk's place `W` (and where
+    /// [definition] The piece slice `s` reads as its `k`-th of the pass: `k` itself before its walk's place `W` (and where
     /// no walk is set), and `W + ((k − W) g) mod M` after it, `M` the pieces from `W` on and `g` their golden stride ([`StorePass::slice_walk`]).
     pub fn piece_of(&self, s: usize, k: u64) -> usize {
         let n = self.slices[s].pieces.len() as u64;
@@ -470,7 +470,7 @@ impl Cut {
         }
     }
 
-    /// [definition; the lead, November 25] Each slice's trail weight ([`StorePass::slice_trail`]): its trail, held between the strongest
+    /// [definition] Each slice's trail weight ([`StorePass::slice_trail`]): its trail, held between the strongest
     /// trail and that trail over twice the count of slices (the bounds of a max-min ant system, Stützle and Hoos: every trail stays in
     /// reach of the flock, the periphery a slice of the strongest look); one each where no slice has a trail. Why bounds and not a glimpse:
     /// on W115t a look shortened to the least octave where its slice's trail was weak cost each such slice 0.03 to 0.05 nats a place, so the
@@ -490,10 +490,10 @@ impl Cut {
     pub fn next(&self) -> Option<Drawn> {
         let live: Vec<usize> = (0..self.slices.len()).filter(|&s| (self.pass.slices[s].piece as usize) < self.slices[s].pieces.len()).collect();
         let mut slice = *live.first()?;
-        // [definition; the lead, November 25] Where the pass holds its slices by their tensions, the slice whose own clock stands furthest
+        // [definition] Where the pass holds its slices by their tensions, the slice whose own clock stands furthest
         // behind ([`StorePass::slice_clock`], every clock at zero where none is written); otherwise the quotas' interleave as before.
         if let Some((_, looks)) = &self.pass.slice_trail {
-            // [definition; the lead, November 25] The flock: the slice with fewest looks for its quota times its trail's weight
+            // [definition] The flock: the slice with fewest looks for its quota times its trail's weight
             // ([`StorePass::slice_trail`], [`Cut::trail_weights`]).
             let w = self.trail_weights();
             for &other in &live[1..] {
@@ -560,7 +560,7 @@ impl Cut {
             state_of(self.seed, drawn.d, classes, q, a)
         };
         if let Some((weight, z)) = self.slice_weights() {
-            // [definition; the lead, November 25] The slice's own clock moves by the places it gave over its quota times its tension now
+            // [definition] The slice's own clock moves by the places it gave over its quota times its tension now
             // ([`StorePass::slice_clock`]).
             let n = self.slices.len();
             let step = clock_step(drawn.q + drawn.a, self.slices[drawn.slice].quota, weight[drawn.slice], z);
@@ -581,7 +581,7 @@ impl Cut {
     }
 }
 
-/// [definition; the lead, November 25] **The golden stride of `m` pieces**: the stride nearest `m (√5 − 1)/2` (the golden section's face on
+/// [definition] **The golden stride of `m` pieces**: the stride nearest `m (√5 − 1)/2` (the golden section's face on
 /// `2^(−UNIT_BITS)`) that is coprime to `m`, so `k ↦ k g mod m` visits every piece once and consecutive reads stand about 0.618 of the slice
 /// apart (the three-gap theorem's most even spread). One where `m` is at most one.
 pub fn golden_stride(m: u64) -> u64 {
@@ -601,7 +601,7 @@ fn gcd_u64(a: u64, b: u64) -> u64 {
     if b == 0 { a } else { gcd_u64(b, a % b) }
 }
 
-/// [definition; the lead, November 25, Brandon's 03:03Z] **A slice's clock step** ([`StorePass::slice_clock`]): `places` over the slice's
+/// [definition] **A slice's clock step** ([`StorePass::slice_clock`]): `places` over the slice's
 /// share of her news, `p_s = quota_s T_s / Z` ([`Cut::slice_weights`]), so a slice's clock counts the passage's own places and its next
 /// read falls due `1/p_s` of them after its last: its gap, a stride the cut merges with the others'. `1/p_s` is held on `2^(−SHARE_BITS)`,
 /// released once a step. Why a partition: the first clock divided by the tension itself, so the steps of the first section, read before

@@ -1,4 +1,4 @@
-//! [definition; agent-inferred, November 16, the theory thread's Build B of 18:58 UTC, the friction record §3] **The arithmetic world, a
+//! [definition] **The arithmetic world, a
 //! receiver at the boundary that answers the field's own act.** The field drafts the next record of the world's passage after a few of the
 //! world's own records; the world reads the draft up to its first `= ` (or its first line feed), evaluates the expression it holds, and
 //! appends its value and a line feed, or `?` and a line feed where the draft holds no expression it reads. Its reaction is a function of
@@ -44,16 +44,16 @@ pub fn react(draft: &[u8]) -> Reaction {
 /// is a law whose answer is fixed by operands that stand away from the answer's places, which is what the panel found she does not
 /// carry. Terrain at the exterior (CLAUDE.md, "No catered machinery"), never the machine's.
 pub fn answer(expression: &[u8]) -> Option<Vec<u8>> {
-    // [the lead, November 29] The sentence world's records, read over its lexicon ([`crate::sentences::answer`]); no arithmetic
+    // The sentence world's records, read over its lexicon ([`crate::sentences::answer`]); no arithmetic
     // record holds one of its words.
     if let Some(a) = crate::sentences::answer(expression) {
         return Some(a);
     }
     let text = std::str::from_utf8(expression).ok()?.trim_matches(' ');
     let words: Vec<&str> = text.split(' ').filter(|w| !w.is_empty()).collect();
-    // [the lead, November 30] A move's items: one symbol a word, every one of one set ([`SETS`]); a copy's or a reversal's of digits as
+    // A move's items: one symbol a word, every one of one set ([`SETS`]); a copy's or a reversal's of digits as
     // the world has written them since November 21, and of every other set as the cross world writes them ([`cross_record`]).
-    // [the lead, November 30] A copy or a reversal of a mixed line ([`cross_record_mixed`]): items one symbol a word, each of a set or of
+    // A copy or a reversal of a mixed line ([`cross_record_mixed`]): items one symbol a word, each of a set or of
     // the punctuation the moves are shown on there ([`PUNCT`]); a close stays on one set, its pairing being a set's.
     if let (Some(&verb @ ("copy" | "reverse")), Some(items)) = (words.first(), mixed_items(words.get(1..).unwrap_or(&[]))) {
         let moved: Vec<u8> = if verb == "copy" { items } else { items.into_iter().rev().collect() };
@@ -88,11 +88,11 @@ pub fn answer(expression: &[u8]) -> Option<Vec<u8>> {
     value(expression).map(|v| v.to_string().into_bytes())
 }
 
-/// [definition; the lead, November 21] **The world's kinds of record**, each one line `EXPRESSION = ANSWER`: a sum, a difference, a product,
+/// [definition] **The world's kinds of record**, each one line `EXPRESSION = ANSWER`: a sum, a difference, a product,
 /// brackets to close, digits to copy and digits to reverse.
 pub const KINDS: [&str; 6] = ["sum", "difference", "product", "close", "copy", "reverse"];
 
-/// [definition; the lead, November 30, the run-time thread's world of 06:10 UTC] **The cross world's sets of symbols**: the digits, the
+/// [definition] **The cross world's sets of symbols**: the digits, the
 /// lowercase letters, the capitals and the three opening brackets, each a set a move's items are drawn from. Why: at T7's states a copy or
 /// a reversal posed on the lowercase letters or the brackets, which the world never moved, wrote the move's place with a digit in 64 of
 /// 64 rows (`research/records/receipts/2026-11-30_panel_posing`), so her moves are keyed by the symbols they have moved; where every set
@@ -106,7 +106,7 @@ pub fn set_of(b: u8) -> Option<usize> {
     SYMBOLS.iter().position(|s| s.contains(&b))
 }
 
-/// [definition; the lead, November 30] **A symbol's pair in its set**, the set's fixed-point-free involution `σ`: a digit `d` and `9 − d`,
+/// [definition] **A symbol's pair in its set**, the set's fixed-point-free involution `σ`: a digit `d` and `9 − d`,
 /// a letter and its mirror in the alphabet (`a` and `z`, `A` and `Z`), a bracket and its closer. A close is the reversal with every item
 /// its pair, `σ̄(w) = σ(w)ᴿ`, the helical code's pairing (THE ELEMENTARY OBJECTS, the helical code), which on opening brackets is the
 /// world's close of November 21 (`( [ {` → `} ] )`). Why a reflection of each set's order (`agent-inferred`): it is the half-turn
@@ -126,7 +126,7 @@ pub fn mirror(b: u8) -> Option<u8> {
     }
 }
 
-/// [definition; the lead, November 30, the run-time thread's form of 17:08 UTC] **The punctuation a mixed line's items are drawn from**
+/// [definition] **The punctuation a mixed line's items are drawn from**
 /// ([`cross_record_mixed`]): eighteen marks no move of the cross world writes, none an operator, a bracket or a full stop.
 pub const PUNCT: &[u8] = b"!#$%&?@^_|~:;<>'\"`";
 
@@ -147,7 +147,7 @@ fn one_set(words: &[&str]) -> Option<Vec<u8>> {
     items.iter().all(|&b| set_of(b) == Some(set)).then_some(items)
 }
 
-/// [definition; the lead, November 30, the run-time thread's world of 06:10 UTC] **Why the cross world never writes a record into a
+/// [definition] **Why the cross world never writes a record into a
 /// section**, or `None` where it writes it: a product whose first operand has four digits (`width`, the one width held out of five); a
 /// move on the lowercase letters (`set`, the one set held out of four); a reversal on the capitals (`pair`, the one move and set held
 /// out, while each stands under the other moves and sets); and one expression in sixteen by its own octets' key (`key`, [`held`]).
@@ -206,7 +206,7 @@ fn cross_draw(kind: usize, fix: Option<usize>, shown: bool, lengths: bool, z: &m
     (expression, answered, set, width, hold)
 }
 
-/// [definition; the lead, November 30, the run-time thread's world of 06:10 UTC] **The cross world's record of kind `kind` at draw `key`**,
+/// [definition] **The cross world's record of kind `kind` at draw `key`**,
 /// never held ([`cross_hold`]; a held draw is drawn again in its stream): sums and differences as the world's ([`record`]'s operands), a
 /// product of a first operand of one to five digits by one digit, and a close, a copy or a reversal of two to seven items of one set
 /// drawn from the four ([`SETS`]), each written `WORD ITEMS`, so every set stands under every move and every move over every set. Where
@@ -216,7 +216,7 @@ pub fn cross_record(kind: usize, key: u64) -> (Vec<u8>, Vec<u8>) {
     cross_record_in(kind, key, false, false)
 }
 
-/// [definition; the lead, November 30, the run-time thread's read of 13:49 UTC] **The cross world with its held pair shown**: as
+/// [definition] **The cross world with its held pair shown**: as
 /// [`cross_record`], with the reversal on the capitals written, so a reversal is shown on the digits, the capitals and the brackets, as a
 /// copy and a close are, and the lowercase letters stay held under every move. Where the terrain is declared `cross shown`
 /// ([`holonics_engine::field::PassTerrain::shown`]) a section's arithmetic regions draw it. Why: at K's state a copy's address read the
@@ -228,7 +228,7 @@ pub fn cross_record_shown(kind: usize, key: u64) -> (Vec<u8>, Vec<u8>) {
     cross_record_in(kind, key, true, false)
 }
 
-/// [definition; the lead, November 30, the run-time thread's form of 17:08 UTC] **The cross world with mixed lines**: as
+/// [definition] **The cross world with mixed lines**: as
 /// [`cross_record`] (with its held pair shown where `shown`), where half the copies and reversals are mixed lines: two to seven items, each
 /// a mark of [`PUNCT`] with probability one half and otherwise a symbol of the digits, the capitals or the opening brackets (never a
 /// lowercase letter, which stays held under every move), drawn in the kind's own stream; a line that falls on one set is drawn again.
@@ -240,7 +240,7 @@ pub fn cross_record_mixed(kind: usize, key: u64, shown: bool) -> (Vec<u8>, Vec<u
     cross_record_mixed_of(kind, key, shown, true, false)
 }
 
-/// [definition; the lead, November 30, the run-time thread's ask of 17:33 UTC] **The cross world with mixed lines of the shown symbols
+/// [definition] **The cross world with mixed lines of the shown symbols
 /// alone**: [`cross_record_mixed`] with no mark of [`PUNCT`], every item a digit, a capital or an opening bracket (drawn in the same stream
 /// in the same order, a mark's draw left out). Where the terrain is declared `cross … mixed unmarked` a section's arithmetic regions draw it.
 /// Why: the mixed lines carried the moves to the never-shown letters with no second face (MX0); this parts the mixing from the marks.
@@ -248,7 +248,7 @@ pub fn cross_record_mixed_unmarked(kind: usize, key: u64, shown: bool) -> (Vec<u
     cross_record_mixed_of(kind, key, shown, false, false)
 }
 
-/// [definition; the lead, December 2, the formal thread's G62 of 16:30 UTC] **The cross world's moves at every length**: as the cross world
+/// [definition] **The cross world's moves at every length**: as the cross world
 /// it extends ([`cross_record`], with its pair shown where `shown`, and its mixed lines where `mixed`, their marks where `marks`), each
 /// move's operand holding `L` items drawn with weight `1/L` over one to [`LONGEST_MOVE`] ([`move_length`]) in place of two to seven; the
 /// share of moves among the kinds and every other kind as they stand, the lowercase letters held under every move. Where the terrain is
@@ -266,7 +266,7 @@ pub fn cross_record_lengths(kind: usize, key: u64, shown: bool, mixed: bool, mar
 /// [definition; the formal thread's G62] The longest move's operand the world draws at every length: forty-eight items, the term's own.
 pub const LONGEST_MOVE: u64 = 48;
 
-/// [definition; the lead, December 2, the formal thread's G62] **A move's operand length**: two to seven items, uniform, where the world
+/// [definition] **A move's operand length**: two to seven items, uniform, where the world
 /// draws its moves as it stood; with `lengths`, `L` over one to [`LONGEST_MOVE`] with weight `1/L` (each length's weight `M/L` over the
 /// lengths' common multiple `M`, so the law holds its rationals whole), drawn from one 128-bit uniform of two of the stream's words.
 pub fn move_length(lengths: bool, draw: &mut dyn FnMut(u64) -> u64) -> u64 {
@@ -325,7 +325,7 @@ fn cross_record_in(kind: usize, key: u64, shown: bool, lengths: bool) -> (Vec<u8
     }
 }
 
-/// [definition; the lead, November 30, the coordinator's ask of 12:36 UTC] **The wide products' world's record of kind `kind` at draw `key`**,
+/// [definition] **The wide products' world's record of kind `kind` at draw `key`**,
 /// never held: a product is the cross world's (a first operand of one to five digits by one digit, a four-digit operand held out,
 /// [`cross_hold`]), every other kind the world's own ([`record`]). Where the terrain is declared `wide`
 /// ([`holonics_engine::field::PassTerrain::wide`]), a section's arithmetic regions draw it in place of [`record`].
@@ -333,7 +333,7 @@ pub fn wide_record(kind: usize, key: u64) -> (Vec<u8>, Vec<u8>) {
     if KINDS[kind % KINDS.len()] == "product" { cross_record(kind, key) } else { record(kind, key) }
 }
 
-/// [definition; the lead, November 30, GUESS_P3's miss] **The products' world's record at draw `key`**, whatever the region's kind: a
+/// [definition] **The products' world's record at draw `key`**, whatever the region's kind: a
 /// product of the wide products' world ([`wide_record`]'s: a first operand of one to five digits by one digit, four digits held out),
 /// drawn in the region's kind's own stream. Where the terrain is declared `products`
 /// ([`holonics_engine::field::PassTerrain::products`]), every arithmetic region draws it. Why: at WC's section 2,000 the products by 2
@@ -344,7 +344,7 @@ pub fn product_record(kind: usize, key: u64) -> (Vec<u8>, Vec<u8>) {
     cross_record(2, key ^ (kind as u64).wrapping_mul(0xA24B_AED4_963E_E407))
 }
 
-/// [measurement; the lead, November 30] **A held record of the cross world**: of kind `kind` at draw `key`, with `fix` its set or width,
+/// [measurement] **A held record of the cross world**: of kind `kind` at draw `key`, with `fix` its set or width,
 /// held for `why` ([`cross_hold`]); a ruler's row, never a section's.
 pub fn cross_record_held(kind: usize, fix: Option<usize>, why: &str, key: u64) -> (Vec<u8>, Vec<u8>) {
     let mut z = mix(key ^ (kind as u64).wrapping_mul(0xA24B_AED4_963E_E407) ^ CROSS_KEY ^ 0x6865_6c64);
@@ -372,7 +372,7 @@ pub fn fnv(bytes: &[u8]) -> u64 {
     bytes.iter().fold(0xCBF2_9CE4_8422_2325u64, |h, &b| (h ^ u64::from(b)).wrapping_mul(0x0000_0100_0000_01B3))
 }
 
-/// [definition; the lead, November 21] **A held expression**: one in sixteen by its own octets' key, never written into a section, so a
+/// [definition] **A held expression**: one in sixteen by its own octets' key, never written into a section, so a
 /// panel's held records are unseen whatever the draws. Why by the expression and not the draw: two draws that write one expression are
 /// one record to the field.
 pub fn held(expression: &[u8]) -> bool {
@@ -380,7 +380,7 @@ pub fn held(expression: &[u8]) -> bool {
     mix(fnv(expression)) % 16 == 0
 }
 
-/// [definition; the lead, November 21] **The world's record of kind `kind` at draw `key`**: its expression and its answer, the expression
+/// [definition] **The world's record of kind `kind` at draw `key`**: its expression and its answer, the expression
 /// never [`held`] (a held draw is drawn again at the next key of its stream). Operands: a sum's and a difference's of one to three digits
 /// each (a difference's first the larger), a product's of one or two digits by one; brackets one to six deep, each of `(`, `[`, `{`;
 /// copies and reversals two to seven digits.
@@ -388,7 +388,7 @@ pub fn record(kind: usize, key: u64) -> (Vec<u8>, Vec<u8>) {
     record_where(kind, key, false)
 }
 
-/// [measurement; the run-time thread, November 30] **A held record of kind `kind` at draw `key`**: [`record`]'s draw, kept only where its
+/// [measurement] **A held record of kind `kind` at draw `key`**: [`record`]'s draw, kept only where its
 /// expression is [`held`], so no section ever wrote it. A ruler's stream (`read-world-covectors`): the terrain panel's records as a
 /// section's regions, read as the terrain's own are.
 pub fn record_held(kind: usize, key: u64) -> (Vec<u8>, Vec<u8>) {
@@ -431,7 +431,7 @@ fn record_where(kind: usize, key: u64, keep_held: bool) -> (Vec<u8>, Vec<u8>) {
     }
 }
 
-/// [definition; the formal thread, December 2, Brandon's lens of 18:12 UTC; the unfolding record] **A product's unfolding**: the state
+/// [definition] **A product's unfolding**: the state
 /// lines the unfolded world writes between the question `a * m = ` and its answer, `m` one digit, and the answer. A line is a state,
 /// `X * m + c D`: its expression `X * m + c` is the answer's leading part, not yet evaluated, and `D` after the space is the digits
 /// settled, so `83 * 3 + 2 79` is 251 before 79 and every line names the product ([`unfolded_class`]). A line follows the line above
@@ -463,7 +463,7 @@ pub fn unfolded_product(a: u128, m: u8) -> Option<(Vec<Vec<u8>>, Vec<u8>)> {
     Some((lines, product.to_string().into_bytes()))
 }
 
-/// [definition; the formal thread, December 2; the unfolding record §4.4] **A quotient's unfolding**: the state lines the unfolded
+/// [definition] **A quotient's unfolding**: the state lines the unfolded
 /// world writes between the question `n / m = ` and its answer, `m` one digit and not zero, and the answer with its remainder,
 /// `Q r R`. The lines are a product's ([`unfolded_product`]) written upward: a line `Q * m + r D` holds the quotient's digits so far
 /// (a word of as many digits as the dividend has spent, so the lines have one length), the remainder the head carries, and the
@@ -492,7 +492,7 @@ pub fn unfolded_quotient(n: u128, m: u8) -> Option<(Vec<Vec<u8>>, Vec<u8>)> {
     Some((lines, format!("{} r {}", n / u128::from(m), n % u128::from(m)).into_bytes()))
 }
 
-/// [definition; the formal thread, December 2; the unfolding record §4.5 and §6] **A sum's or a difference's unfolding**: the state
+/// [definition] **A sum's or a difference's unfolding**: the state
 /// lines the unfolded world writes between the question `x + y = ` (`x - y = `, `x` the larger) and its answer, and the answer. A
 /// line is a state of two strands under one head, `X + Y + c D` (`X - Y - c D`): its expression is the answer's leading part, not
 /// yet evaluated, and `D` the digits settled, so `77 + 39 + 1 3` is 117 before 3 and every line names the sum ([`unfolded_value`]).
@@ -523,7 +523,7 @@ pub fn unfolded_strands(x: u128, y: u128, minus: bool) -> Option<(Vec<Vec<u8>>, 
     Some((lines, answered.to_string().into_bytes()))
 }
 
-/// [definition; the formal thread, December 2] **What the unfolded world appends after the `= ` of a product, a quotient, a sum or
+/// [definition] **What the unfolded world appends after the `= ` of a product, a quotient, a sum or
 /// a difference**: a line feed and each state line, then a line feed and the answer, or the answer alone where the chain is one
 /// step ([`unfolded_product`], [`unfolded_quotient`], [`unfolded_strands`]); `None` where the expression is no `A * m` or `N / m` of
 /// a number and one digit, no `X + Y` of two numbers and no `X - Y` of two numbers with the larger first, as the world writes them
@@ -557,7 +557,7 @@ pub fn unfolded(expression: &[u8]) -> Option<Vec<u8>> {
     Some(out)
 }
 
-/// [definition; the formal thread, December 2] **The class a written state line names**, with its multiplier, or `None` where it is
+/// [definition] **The class a written state line names**, with its multiplier, or `None` where it is
 /// no state line: for `X * m + c D`, `(X m + c) 10^|D| + D`, the product in a product's chain and the dividend in a quotient's. A
 /// written chain is kept where every line names the question's class, whatever lines it skips, so the world reads a coarser chain as
 /// it reads the finest (her own step).
@@ -576,7 +576,7 @@ pub fn unfolded_class(line: &[u8]) -> Option<(u8, u128)> {
     Some((m, class))
 }
 
-/// [definition; the formal thread, December 2] **The value any written state line names**, or `None` where it is none: an
+/// [definition] **The value any written state line names**, or `None` where it is none: an
 /// expression, a space and the settled digits name `value(expression) 10^|D| + D`, with the expression `X * m + c`
 /// ([`unfolded_class`]), `X + Y + c` or `X - Y - c`. One reading for every kind the unfolded world writes: a line is kept where it
 /// names the question's value.
@@ -599,7 +599,7 @@ pub fn unfolded_value(line: &[u8]) -> Option<u128> {
     lead.checked_mul(place)?.checked_add(rest.parse().ok()?)
 }
 
-/// [definition; the formal thread, December 2, after the first unfolded arm's read; the unfolding record §11] **A product's worked
+/// [definition] **A product's worked
 /// chain**: the lines the worked world writes between the question `a * m = ` and its answer, `m` one digit, and the answer. For
 /// each place of the operand, three lines. A state, `D X * m + c`: the digits settled, a space, and the answer's leading part still
 /// an expression, so `15 75 * 5 + 4` is 379 before 15 and every state names the product ([`worked_class`]); the first state has no
@@ -640,7 +640,7 @@ fn numeral_value(word: &str, b: u8) -> Option<u128> {
     word.bytes().try_fold(0u128, |v, d| v.checked_mul(u128::from(b))?.checked_add(u128::from(d.checked_sub(b'0').filter(|&d| d < b)?)))
 }
 
-/// [definition; the formal thread, December 2, Brandon's lens of 22:14 UTC; the unfolding record §13] **A product's worked chain in
+/// [definition] **A product's worked chain in
 /// radix `b`** (two to ten): [`worked_product`]'s lines with every numeral written in that radix, `m` a digit of it. A state
 /// `D X * m + c`, the head's product `x * m = p`, the head's sum `p + c = t`, the next state `eD X' * m + c'` with `t = b c' + e`.
 /// No line names the radix. Why: the step is the same in every radix, and only the records' answers differ: a product is the
@@ -654,7 +654,7 @@ pub fn rules_product(a: u128, m: u8, b: u8) -> Option<(Vec<Vec<u8>>, Vec<u8>)> {
     chain_product(a, u128::from(m), b)
 }
 
-/// [definition; the lead, December 3, the Opus lead's order of 18:55 UTC (the binary diet)] **A product's worked chain with a
+/// [definition] **A product's worked chain with a
 /// multiplier of any number of places** in radix `b` (two to ten): [`rules_product`]'s lines with the multiplier and the carry written
 /// as numerals of the radix, so a multiplier of one place writes the same text. The head's product is a digit of the operand times the
 /// multiplier and its sum a sum of several places, `t = b c' + e` as before. Why: radix two's one-place multipliers are zero and one,
@@ -693,7 +693,7 @@ pub fn chain_product(a: u128, m: u128, b: u8) -> Option<(Vec<Vec<u8>>, Vec<u8>)>
     Some((lines, product))
 }
 
-/// [definition; the lead, December 3, the Opus lead's order of 18:55 UTC (the binary diet)] **A sum's or a difference's worked chain**
+/// [definition] **A sum's or a difference's worked chain**
 /// in radix `b` (two to ten), in the product's form: for each place of the longer operand a state `D X + Y + c` (`D X - Y - c`, `minus`,
 /// `x ≥ y`), the settled digits, a space and what is left still an expression, the first with ` + 0`; then the head's two plain
 /// records and, after the last place, the answer. A sum's records are the head's digits' sum `u + v = s` and the carry's `s + c = t`,
@@ -744,7 +744,7 @@ pub fn sum_chain(x: u128, y: u128, minus: bool, b: u8) -> Option<(Vec<Vec<u8>>, 
 
 const BINARY_DRAW: u64 = 0x6269_6E61_7279_0A05;
 
-/// [definition; the lead, December 3, the Opus lead's order of 18:55 UTC (the binary diet)] **The binary world's draw at `key`**:
+/// [definition] **The binary world's draw at `key`**:
 /// `(op, x, y)` with `op` one of `*`, `+`, `-` drawn from the key's stream, or `kind`'s where it is given: a product's operand of one to
 /// eight places by a multiplier of two or three places, a sum's or a difference's operands of one to eight places each (a difference's
 /// first the larger), every numeral in radix two. A draw whose expression is [`held`] (as written) is never written into a section and
@@ -780,7 +780,7 @@ pub fn binary_draw(key: u64, keep_held: bool, kind: Option<u8>) -> (u8, u128, u1
 
 const BINARY_PICK: u64 = 0x6269_6E61_7279_0A06;
 
-/// [definition; the lead, December 3, the binary diet] **Whether a section's arithmetic record at `key` is the binary world's**: one key
+/// [definition] **Whether a section's arithmetic record at `key` is the binary world's**: one key
 /// in four, by the world's mixer over the key and a salt of its own. Why mixed: a region's kind and the rules and worked worlds' parity
 /// are read from the key's own low bits, and a pick by those bits met one kind alone in a terrain whose kinds cycle (a store test's first
 /// run: every binary record a difference).
@@ -793,7 +793,7 @@ pub fn binary_expression(op: u8, x: u128, y: u128) -> Vec<u8> {
     format!("{} {} {}", numeral(x, 2), char::from(op), numeral(y, 2)).into_bytes()
 }
 
-/// [definition; the lead, December 3, the Opus lead's order of 18:55 UTC (the binary diet)] **The binary world's record at `key`**: the
+/// [definition] **The binary world's record at `key`**: the
 /// expression `X op Y` (`op` [`binary_draw`]'s, or `kind`'s where given) and what the worked world writes after its `= `: a line feed
 /// and each line of its chain ([`chain_product`], [`sum_chain`] in radix two), then a line feed and the answer, or the answer alone
 /// where both operands have one place. `keep_held` as in [`binary_draw`]. `tools/unfold_world.py` (`binary_record`) is its reference.
@@ -819,7 +819,7 @@ const RULES_OTHERS: u64 = 0x6F74_6865_7273_0A01;
 const RULES_ORDER: u64 = 0x6F72_6465_720A_0A02;
 const RULES_DRAW: u64 = 0x7275_6C65_730A_0A03;
 
-/// [definition; the formal thread, December 2; the unfolding record §13] **The table that stands above a rules question**: the
+/// [definition] **The table that stands above a rules question**: the
 /// records the chain of `a * m` in radix `b` will write (each head's product and each sum, once; for an operand of one place the
 /// question's own record), among as many records of the same radix whose expressions it will not write (the whole of the rest
 /// where the radix holds fewer). The others are the lines of least rank under `key`, and the table's order is its lines' rank under
@@ -863,7 +863,7 @@ pub fn rules_menu(a: u128, m: u8, b: u8, key: u64) -> Option<Vec<Vec<u8>>> {
     Some(menu)
 }
 
-/// [definition; the formal thread, December 2] **The rules world's draw at `key`**: `(a, m, b)`, a radix of 3 to 10, a multiplier
+/// [definition] **The rules world's draw at `key`**: `(a, m, b)`, a radix of 3 to 10, a multiplier
 /// of 2 to `b − 1` and an operand of one to five places in that radix. A draw whose radix is [`RULES_HELD_RADIX`] or whose
 /// expression is [`held`] (its numerals as written) is never written into a section and is drawn again from its stream; with
 /// `keep_held` the draw kept is the first that is held in either way (a panel's).
@@ -885,7 +885,7 @@ pub fn rules_draw(key: u64, keep_held: bool) -> (u128, u8, u8) {
     }
 }
 
-/// [definition; the formal thread, December 2] **The rules world's record at `key`**: the passage up to its question's expression
+/// [definition] **The rules world's record at `key`**: the passage up to its question's expression
 /// (the table, a line a record, then `A * m`), what the worked world writes after the expression's `= ` (the chain and the
 /// answer, every numeral in the draw's radix), and the radix, which no line names. `keep_held` as in [`rules_draw`].
 pub fn rules_record(key: u64, keep_held: bool) -> (Vec<u8>, Vec<u8>, u8) {
@@ -909,7 +909,7 @@ pub fn rules_record(key: u64, keep_held: bool) -> (Vec<u8>, Vec<u8>, u8) {
     (passage, chain, b)
 }
 
-/// [definition; the formal thread, December 2] **What the worked world appends after the `= ` of a product**: a line feed and each
+/// [definition] **What the worked world appends after the `= ` of a product**: a line feed and each
 /// line of [`worked_product`], then a line feed and the answer, or the answer alone where the operand has one place; `None` where
 /// the expression is no `A * m` of a number and one digit as the world writes them. One kind is worked: a sum's and a difference's
 /// state lines shorten a place a line while both strands last, and a quotient's step has no plain record in the world yet.
@@ -936,7 +936,7 @@ pub fn worked(expression: &[u8]) -> Option<Vec<u8>> {
     Some(out)
 }
 
-/// [definition; the formal thread, December 2] **The class a worked chain's state line names**, with its multiplier, or `None`
+/// [definition] **The class a worked chain's state line names**, with its multiplier, or `None`
 /// where it is no state line: for `D X * m + c`, `(X m + c) 10^|D| + D`, and for `X * m + c`, `X m + c`.
 pub fn worked_class(line: &[u8]) -> Option<(u8, u128)> {
     let text = std::str::from_utf8(line).ok()?;
@@ -954,7 +954,7 @@ pub fn worked_class(line: &[u8]) -> Option<(u8, u128)> {
     Some((m, class))
 }
 
-/// [definition; the formal thread, December 2] **The places where a worked chain asks a plain record's answer**: for each line of
+/// [definition] **The places where a worked chain asks a plain record's answer**: for each line of
 /// `text` that holds ` = ` with something after it, the range of what follows (a question whose chain runs below it ends at its
 /// `= ` and asks nothing on its own line). A reading that gives her the chain and takes only these places reads her tables apart
 /// from every move (the assisted read of the record §11.4).
@@ -969,7 +969,7 @@ pub fn worked_asks(text: &[u8]) -> Vec<std::ops::Range<usize>> {
     out
 }
 
-/// [definition; the formal thread, December 2; the unfolding record §11.9] **The world's step from a worked chain as it stands**:
+/// [definition] **The world's step from a worked chain as it stands**:
 /// what the worked world appends to `text`, a question `A * m = ` and whatever lines stand under it, or `None` where it reads no
 /// chain there or the chain has ended. The world reads only the last state line and the lines below it, as they are written, and
 /// never the question above them. After a state `D X * m + c`, the head's product record `x * m = p`, `x` the operand's last
@@ -987,7 +987,7 @@ pub fn worked_next(text: &[u8]) -> Option<Vec<u8>> {
     rules_next(text, 10)
 }
 
-/// [definition; the formal thread, December 2; the unfolding record §13] **The world's step from a chain in radix `b`**:
+/// [definition] **The world's step from a chain in radix `b`**:
 /// [`worked_next`] with every numeral read and written in that radix (two to ten). A symbol that is no digit of the radix reads no
 /// chain. The step is the same in every radix; what differs is the answer the radix's table gives each record.
 pub fn rules_next(text: &[u8], b: u8) -> Option<Vec<u8>> {
@@ -1215,7 +1215,7 @@ fn table_chain(e: &TableTree, table: &std::collections::BTreeMap<(u8, u8, u8), u
     Some(out)
 }
 
-/// [definition; the formal thread, December 3, Brandon's lenses of December 2, 22:14 and 23:00 UTC; the record of December 3]
+/// [definition]
 /// **The table world's record at `key`**: the passage up to its last question's expression, and what the world writes after
 /// that expression's `= `. The passage is a table and one to three expressions under it. The values are two to four letters
 /// named afresh at every key; one or two signs of `* + & |`, each with a whole table over the values, a line a meeting
@@ -1297,7 +1297,7 @@ fn table_line(line: &str) -> Option<(u8, u8, u8, Option<u8>)> {
     }
 }
 
-/// [definition; the formal thread, December 3; the record of December 3] **The world's step from a table record as it stands**:
+/// [definition] **The world's step from a table record as it stands**:
 /// what the table world appends to `text`, or `None` where it reads no chain there or the chain has ended. The table is the
 /// passage's own: the answered records that open `text`, a line each, down to the first line that is none (the first to give a
 /// meeting holds where two disagree). The world then reads the last line and, under an answered record, the question above it,
@@ -1436,7 +1436,7 @@ mod tests {
         assert_eq!(react(b"no end"), Reaction { read: 6, appended: b"\n?\n".to_vec() });
     }
 
-    /// [definition; the formal thread, December 2] The unfolded world writes a product as the chain of its states and a quotient as
+    /// [definition] The unfolded world writes a product as the chain of its states and a quotient as
     /// the same states upward: every line names the question's class and has one length, the two numbers stand where they stood one
     /// line back, each line's two results are the two results of one division of symbols on the line above, a chain of one step is
     /// the plain record, and the last line is the world's own answer, at the widths the cross world writes, the width it holds and
@@ -1515,7 +1515,7 @@ mod tests {
         }
     }
 
-    /// [definition; the formal thread, December 2; the unfolding record §6] A sum and a difference unfold as two strands under one
+    /// [definition] A sum and a difference unfold as two strands under one
     /// head: every line names the value, each line's two computed symbols are one division with remainder of the three edge symbols
     /// of the line above, a spent strand stands as zero, two operands of one place write the plain record, and the last line is the
     /// world's own answer, at the widths the world draws and four it never does.
@@ -1580,7 +1580,7 @@ mod tests {
         }
     }
 
-    /// [definition; the formal thread, December 2] The worked world writes a product's every step as a state and two plain records
+    /// [definition] The worked world writes a product's every step as a state and two plain records
     /// that the world itself answers: every state names the product, each record is the world's own answer to its own question,
     /// the head's operands stand ten places before the product record's at every width and every step, the carry 16 or 18 places
     /// before the sum record's, and the sum's last digit two places before the next state's first.
@@ -1642,7 +1642,7 @@ mod tests {
         }
     }
 
-    /// [definition; the formal thread, December 2; the unfolding record §11.9] The world's step from a chain as it stands: from a bare
+    /// [definition] The world's step from a chain as it stands: from a bare
     /// question its pieces are the worked text, a record's answer on its own line; it steps from her lines as written, a slipped
     /// carry stepped from and never set back; it reads the last state and the lines below it and nothing above; and it reads no
     /// chain where a line is none of its kinds, and none past the answer.
@@ -1692,7 +1692,7 @@ mod tests {
         }
     }
 
-    /// [definition; the formal thread, December 2; the unfolding record §13] The rules world: the worked chain in a radix of 3 to 10
+    /// [definition] The rules world: the worked chain in a radix of 3 to 10
     /// is the world's steps from its bare question; a radix changes a record's answer and never the step; the table above a
     /// question holds each record its chain writes once among as many others, each a true record of the radix, no expression twice,
     /// drawn by the world's own mixer (the tool's fixtures); and a section's draw is never of the held radix nor a held expression.
@@ -1743,7 +1743,7 @@ mod tests {
         assert_eq!(rules_product(7583, 5, 10), worked_product(7583, 5));
     }
 
-    /// [definition; the formal thread, December 3; the record of December 3] The table world: a record's chain is the world's
+    /// [definition] The table world: a record's chain is the world's
     /// steps from its bare question with nothing handed to the step but the text; every question of a chain is the question
     /// above it with one meeting replaced, and its last answer is the expression's value; a section's record holds no held letter
     /// and no held passage; and the draw is the world's own mixer's (the tool's fixtures).
@@ -1796,7 +1796,7 @@ mod tests {
         assert_eq!(table_next(b"a * b * b = "), None, "no table, no step");
     }
 
-    /// [definition; the lead, November 21] The world answers brackets, copies and reversals as it answers sums, and its records are never held.
+    /// [definition] The world answers brackets, copies and reversals as it answers sums, and its records are never held.
     #[test]
     fn the_world_answers_its_other_laws_and_writes_no_held_record() {
         assert_eq!(answer(b"( [ {"), Some(b"} ] )".to_vec()));
@@ -1824,7 +1824,7 @@ mod tests {
         assert_eq!(record(0, 7), record(0, 7), "a record is its key's");
     }
 
-    /// [definition; the lead, November 30] The cross world moves every set under every move's word, answers each record by the world's
+    /// [definition] The cross world moves every set under every move's word, answers each record by the world's
     /// one law, writes no held record, and holds its width, its set and its pair.
     #[test]
     fn the_cross_world_moves_every_set_and_holds_its_width_set_and_pair() {
@@ -1953,7 +1953,7 @@ mod tests {
         }
     }
 
-    /// [definition; the lead, December 3, the binary diet] A multiplier of one place writes the product's chain as before; a binary
+    /// [definition] A multiplier of one place writes the product's chain as before; a binary
     /// product's head multiplies a digit by a multiplier of several places and adds a carry of several; a sum's and a difference's chain
     /// writes three lines a place of the longer operand, every record true and never negative; and the binary draw is the reference's,
     /// draw for draw (`tools/unfold_world.py`, `binary_draw`).

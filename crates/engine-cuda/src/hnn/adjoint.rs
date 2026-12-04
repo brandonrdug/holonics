@@ -27,15 +27,15 @@ pub(crate) struct Back<'c> {
     pub(crate) dc: Pooled<'c, i64>,
     pub(crate) da: Pooled<'c, i64>,
     pub(crate) db: Pooled<'c, i64>,
-    /// [theory, November 11 17:25] The carry circles' covector `[t][2C]` (one slot without them): the scan's reverse writes `δγ`, and the gate's
+    /// The carry circles' covector `[t][2C]` (one slot without them): the scan's reverse writes `δγ`, and the gate's
     /// reverse writes `δq`, `δℓ` over it in place, the circles' charts' row order.
     pub(crate) dg: Pooled<'c, i64>,
-    /// [the lead, November 19] The pump chart's covector `δp` `[t][2C]`, none where the circles are not pumped (`Declaration::pump`).
+    /// The pump chart's covector `δp` `[t][2C]`, none where the circles are not pumped (`Declaration::pump`).
     pub(crate) dpump: Option<Pooled<'c, i64>>,
-    /// [realization; theory, November 16 05:40Z; the lead, November 21] The circles' pair part `h = conj(a) δp` `[t][2C]` (one slot without them),
+    /// [realization] The circles' pair part `h = conj(a) δp` `[t][2C]` (one slot without them),
     /// formed off the chain by `field_pair_scan_pre` on 64 bits through `fit64` and read by the scan's reverse, where it meets the chain's sum.
     pub(crate) dh: Pooled<'c, i64>,
-    /// [theory, November 12; the triad record §4] The triads' covectors (none without them): the products' `δc^T = W_Tᵀ δx` `[t][2J]`, and the legs'
+    /// The triads' covectors (none without them): the products' `δc^T = W_Tᵀ δx` `[t][2J]`, and the legs'
     /// `δα`, `δβ`, `δγ` `[t][6J]` in the chart's row order.
     pub(crate) dct: Option<Pooled<'c, i64>>,
     pub(crate) dabg: Option<Pooled<'c, i64>>,
@@ -58,7 +58,7 @@ pub(crate) struct Back<'c> {
     /// Read through `words.cds`; held here for its memory.
     pub(crate) _cds: Pooled<'c, i64>,
     pub(crate) pr_back: Pooled<'c, i64>,
-    /// [the lead, November 21] The friction's gate's row covectors `[t][H]` (`words.dfgate`), none where the field has no gate.
+    /// The friction's gate's row covectors `[t][H]` (`words.dfgate`), none where the field has no gate.
     pub(crate) dfgate: Option<Pooled<'c, i64>>,
 }
 
@@ -82,7 +82,7 @@ impl<'c> Resident<'c> {
         let rows = sites + regions;
         let paced = d.paced_heads();
         let Back { dx, dr, dc, da, db, dg, dpump, dh, dct, dabg, ra, rb, dmid, dy, dyh, dq, dv, dp, ds, cv, cw, pr_back, dfgate, .. } = b;
-        // [the lead, November 21] The gate's row covectors start at zero a tick: a row the rows' kernel skips returns none.
+        // The gate's row covectors start at zero a tick: a row the rows' kernel skips returns none.
         if let Some(df) = dfgate.as_ref() {
             words.dfgate = df.device_ptr();
             card.zero_octets(df, 0, 8 * sites * heads).map_err(device)?;
@@ -119,7 +119,7 @@ impl<'c> Resident<'c> {
         // The pair contact: x_out = x_mid + W_c c + b_c.
         self.outer_biased(words, g, words.w, words.w_bias, dw, f, dx.device_ptr(), dw, tick.pc.device_ptr(), f, true, false)?;
         self.transposed(words, words.w, dw, f, dx.device_ptr(), dw, dc.device_ptr(), false, false)?;
-        // [definition; theory, November 12; the triad record §4] The triads' reverse, by the product rule through the producing operands: `W_T`'s
+        // [definition] The triads' reverse, by the product rule through the producing operands: `W_T`'s
         // covector `Σ_t δx_t c^T_tᵀ`, the products' covector `δc^T = W_Tᵀ δx` a site, then the legs' covectors `δα`, `δβ`, `δγ` (`field_triad_back`), each
         // slot written by the one place that read it. Their chart's outer sums and transposed read follow the plain contacts' and the circles' below.
         let triads = d.triads;
@@ -136,19 +136,19 @@ impl<'c> Resident<'c> {
             self.launch("field_pair_back", Self::cells((sites * plain) as u64), THREADS, &mut [arg(words), arg(&mut dcp), arg(&mut dap), arg(&mut dbp)])?;
         }
         if circles > 0 {
-            // [theory, November 11 17:25 and November 12 (G98)] The circles' reverse: the same (region, circle) jobs in the opposite strand order, with the
+            // The circles' reverse: the same (region, circle) jobs in the opposite strand order, with the
             // forward's `γ`, coupled drive and `Q` operand, writing `δγ` and `u` a site and circle; then `δq`, `δℓ` and the drive's `δb = κ u` off the chain
             // on the pair's grid, the divisions out of the chain.
-            // [realization; theory, November 16 05:40Z] The chain's terms that read no `u` first, on the pair's grid (`h` and `δa`); the chain then
+            // [realization] The chain's terms that read no `u` first, on the pair's grid (`h` and `δa`); the chain then
             // carries `u` alone, and the gate's reverse forms `δγ` from it.
             let mut dhp = dh.device_ptr();
             self.launch("field_pair_scan_pre", Self::cells((sites * circles) as u64), THREADS, &mut [arg(words), arg(&mut dcp), arg(&mut dap), arg(&mut dhp)])?;
-            // [the lead, December 1] The chart read the last tick's charges at the open places: its covector of them joins the pair's part there.
+            // The chart read the last tick's charges at the open places: its covector of them joins the pair's part there.
             if let (Some(fc), true) = (*self.facet.borrow(), field.chart.is_some()) {
                 if at == fc.last && fc.g != 0 {
                     let (mut b, mut j, mut wp, mut gp, mut dhp2, mut pp, mut cbp) = (fc.b, fc.j, fc.w, fc.g, dh.device_ptr(), fc.periods, fc.cb);
                     self.launch("field_chart_dq", Self::cells((sites * fc.b as usize) as u64), THREADS, &mut [arg(words), arg(&mut b), arg(&mut j), arg(&mut wp), arg(&mut gp), arg(&mut dhp2), arg(&mut pp), arg(&mut cbp)])?;
-                    // [the lead, December 1] the balance's difference, negated, one period back
+                    // the balance's difference, negated, one period back
                     if fc.periods != 0 {
                         let (mut b2, mut j2, mut gp2, mut dhp3, mut pp2, mut cbp2) = (fc.b, fc.j, fc.g, dh.device_ptr(), fc.periods, fc.cb);
                         self.launch("field_chart_dq_back", Self::cells((sites * fc.b as usize) as u64), THREADS, &mut [arg(words), arg(&mut b2), arg(&mut j2), arg(&mut gp2), arg(&mut dhp3), arg(&mut pp2), arg(&mut cbp2)])?;
@@ -158,7 +158,7 @@ impl<'c> Resident<'c> {
             self.launch("field_pair_scan_back", Self::cells((words.r as usize * circles) as u64), THREADS, &mut [arg(words), arg(&mut dhp), arg(&mut dbp)])?;
             let (mut dgp, mut dbp, mut dpp) = (dg.device_ptr(), db.device_ptr(), held_at(dpump));
             self.launch("field_pair_gate_back", Self::cells((sites * circles) as u64), THREADS, &mut [arg(words), arg(&mut dgp), arg(&mut dbp), arg(&mut dpp)])?;
-            // [the lead, December 1] The facets drove the chart's circles: their drive's covector returns to both of the chart's sides.
+            // The facets drove the chart's circles: their drive's covector returns to both of the chart's sides.
             if let (Some(fc), true) = (*self.facet.borrow(), field.chart.is_some()) {
                 let entries = (2 * fc.b * fc.j) as u64 + (field.declaration.alphabet as u64) * fc.j as u64;
                 let (mut b, mut j, mut xp, mut wp, mut dbp2, mut dwp, mut dcp2) = (fc.b, fc.j, fc.chi, fc.w, db.device_ptr(), fc.dw, fc.dchi);
@@ -169,7 +169,7 @@ impl<'c> Resident<'c> {
         self.outer_biased(words, g, words.wb, words.b_bias, f, dw, db.device_ptr(), f, tick.read2.device_ptr(), dw, false, false)?;
         if circles > 0 {
             self.outer_biased(words, g, words.wg, words.wgb, 2 * circles, dw, dg.device_ptr(), 2 * circles, tick.read2.device_ptr(), dw, false, false)?;
-            // [the lead, November 19] The pump's chart: `Σ_t δp(t) r̂(t)ᵀ` into `P`, and `Σ_t δp(t)` into its bias.
+            // The pump's chart: `Σ_t δp(t) r̂(t)ᵀ` into `P`, and `Σ_t δp(t)` into its bias.
             if let Some(du) = dpump {
                 self.outer_biased(words, g, words.wp, words.wpb, 2 * circles, dw, du.device_ptr(), 2 * circles, tick.read2.device_ptr(), dw, false, false)?;
             }
@@ -182,7 +182,7 @@ impl<'c> Resident<'c> {
         self.transposed(words, words.wb, f, dw, db.device_ptr(), f, rb.device_ptr(), false, false)?;
         if circles > 0 {
             self.transposed(words, words.wg, 2 * circles, dw, dg.device_ptr(), 2 * circles, rb.device_ptr(), true, false)?;
-            // [the lead, November 19] So does the pump's chart, accumulated into the same slot.
+            // So does the pump's chart, accumulated into the same slot.
             if let Some(du) = dpump {
                 self.transposed(words, words.wp, 2 * circles, dw, du.device_ptr(), 2 * circles, rb.device_ptr(), true, false)?;
             }
@@ -201,7 +201,7 @@ impl<'c> Resident<'c> {
         // first, then the columns', which adds the word's second role into the same slots.
         let (mut dyp, mut dyhp) = (dy.device_ptr(), dyh.device_ptr());
         self.launch("field_current_back", Self::cells((heads * sites * n) as u64), THREADS, &mut [arg(words), arg(&mut dyp), arg(&mut dyhp)])?;
-        // [measurement; November 15, the contact's widths, §9 of the engine record] The return's covector by head `δỹ` `[h][t][span]`, read by
+        // [measurement] The return's covector by head `δỹ` `[h][t][span]`, read by
         // the rows' and the columns' pair sums before any narrow form is built on it.
         #[cfg(feature = "ruler-bits")]
         self.bits_words(dyh.device_ptr(), 0, heads * sites * span, 30, at)?;
@@ -230,7 +230,7 @@ impl<'c> Resident<'c> {
             card.zero_octets(&cv, 0, 16 * rows * span).map_err(device)?;
             card.zero_octets(&cw, 0, 16 * rows * span).map_err(device)?;
             let (mut hh, mut dyhp, mut dsp, mut dqp) = (h as u32, dyh.device_ptr(), ds.device_ptr(), dq.device_ptr());
-            // [measurement; theory, November 12, P53 item 1 (G120)] The ruler build alone: the rows' memory without their arithmetic, immediately
+            // [measurement] The ruler build alone: the rows' memory without their arithmetic, immediately
             // before the entry, its stores and atomics into scratch arrays of the layouts the entry writes, so the state's bytes are the law's.
             #[cfg(feature = "ruler-rows-reads")]
             {
@@ -249,9 +249,9 @@ impl<'c> Resident<'c> {
                     &mut [arg(words), arg(&mut hh), arg(&mut dyhp), arg(&mut dsp_s), arg(&mut dqp_s), arg(&mut dpp_s), arg(&mut dpbp_s), arg(&mut cdsp_s), arg(&mut cwp_s), arg(&mut cvp_s), arg(&mut gcp_s)],
                 )?;
             }
-            // [realization; November 16] Pass B's staged words: a half-chunk of 16 pairs' words of 32 bits a warp (`rows_words`).
+            // [realization] Pass B's staged words: a half-chunk of 16 pairs' words of 32 bits a warp (`rows_words`).
             let rows_words = (REV_ROWS as u32) * 16 * (words.span as u32) * 4;
-            // [the lead, November 30] The heard rows' covector at this tick and head's open rows (`field_heard_back_dpi`), null elsewhere.
+            // The heard rows' covector at this tick and head's open rows (`field_heard_back_dpi`), null elsewhere.
             let mut hdp = heard_rows.iter().find(|&&(hk, _)| hk == h).map_or(0u64, |&(_, p)| p);
             self.launch_grid("field_contact_rows", crate::cuda::Dim3 { x: Self::rows_grid(sites as u64, REV_ROWS), y: 1, z: 1 }, (REV_ROWS * 32) as u32, rows_words, &mut [arg(words), arg(&mut hh), arg(&mut dyhp), arg(&mut dsp), arg(&mut dqp), arg(&mut hdp)])?;
             #[cfg(feature = "ruler-bits")]
@@ -297,7 +297,7 @@ impl<'c> Resident<'c> {
             self.outer_biased(words, g, weight, bias, m2, dw, chart.device_ptr(), m2, tick.read.device_ptr(), dw, false, false)?;
             self.transposed(words, weight, m2, dw, chart.device_ptr(), m2, dr.device_ptr(), true, false)?;
         }
-        // [the lead, November 21] The friction's gate, a chart of the read with one output a head: `Σ_t δψ(t) r̂(t)ᵀ` into `a`, and `aᵀ δψ(t)` into
+        // The friction's gate, a chart of the read with one output a head: `Σ_t δψ(t) r̂(t)ᵀ` into `a`, and `aᵀ δψ(t)` into
         // the read's covector ([`holonics_engine::field::Declaration::friction_gate`]).
         if let Some(df) = dfgate.as_ref() {
             self.outer_biased(words, g, words.gate_at, u64::MAX, heads, dw, df.device_ptr(), heads, tick.read.device_ptr(), dw, false, false)?;
@@ -320,9 +320,9 @@ impl<'c> Resident<'c> {
         let db = alloc64(sites * f)?;
         let dg = alloc64(if d.carry > 0 { sites * 2 * d.carry } else { 1 })?;
         let dh = self.timed(Kind::Alloc, || self.take::<i64>(if d.carry > 0 { sites * 2 * d.carry } else { 1 })).map_err(device)?;
-        // [the lead, November 19] The pump chart's covector `δp` `[t][2C]`, none where the circles are not pumped.
+        // The pump chart's covector `δp` `[t][2C]`, none where the circles are not pumped.
         let dpump = if d.pump { Some(alloc64(sites * 2 * d.carry)?) } else { None };
-        // [theory, November 12; the triad record §4] The triads' covectors, `δc^T` `[t][2J]` and `δabg` `[t][6J]`, none without triads.
+        // The triads' covectors, `δc^T` `[t][2J]` and `δabg` `[t][6J]`, none without triads.
         let triad = |rows: usize| if d.triads > 0 { alloc64(sites * rows * d.triads).map(Some) } else { Ok(None) };
         let (dct, dabg) = (triad(2)?, triad(6)?);
         let ra = alloc64(sites * dw)?;
@@ -361,7 +361,7 @@ impl<'c> Resident<'c> {
         };
         let cds = self.timed(Kind::Alloc, || self.take_zeroed::<i64>((heads * sites * words.slots as usize).max(1))).map_err(device)?;
         let pr_back = alloc64(sites * m2)?;
-        // [the lead, November 21] The friction's gate's row covectors `[t][H]`, none where the field has no gate.
+        // The friction's gate's row covectors `[t][H]`, none where the field has no gate.
         let dfgate = if d.friction_gate { Some(alloc64(sites * heads)?) } else { None };
         words.dfgate = dfgate.as_ref().map_or(0, |b| b.device_ptr());
         words.gtau = gtau.device_ptr();
@@ -370,7 +370,7 @@ impl<'c> Resident<'c> {
         Ok(Back { dx, dr, dc, da, db, dg, dpump, dh, dct, dabg, ra, rb, dmid, dy, dyh, dq, dv, dp, ds, _dpb: dpb, cv, cw, dm, gtau, gsig, _cds: cds, pr_back, dfgate })
     }
 
-    /// [the lead, December 2] **The fovea's kinds' covector summed and returned** (`dbk` `[t][K]`): each kind's slopes and bias summed over
+    /// **The fovea's kinds' covector summed and returned** (`dbk` `[t][K]`): each kind's slopes and bias summed over
     /// the sites (`field_fovea_kinds_sum`, the question's slopes beside her read's at width `sw`), her read's covector through the slopes
     /// (`field_fovea_kinds_dr` into `drp`), and the sums fetched into the weighing's and the prior's covectors, summed over a run's batches.
     #[allow(clippy::too_many_arguments)]
@@ -386,7 +386,7 @@ impl<'c> Resident<'c> {
         // the slopes `[K][SW]` then the held lags' and the mirrors' biases; each centre's sum is its log-weight's
         let mut weigh: Vec<i128> = (0..k).flat_map(|kq| got[kq * (swu + 1)..kq * (swu + 1) + swu].to_vec()).collect();
         weigh.extend([got[swu], got[(swu + 1) + swu]]);
-        // [the lead, December 2, the formal thread's G53] the run from the head edge's bias, the weighing's third
+        // the run from the head edge's bias, the weighing's third
         if let Some(e) = edge.filter(|&e| e < k) {
             weigh.push(got[e * (swu + 1) + swu]);
         }
@@ -423,21 +423,21 @@ impl<'c> Resident<'c> {
         let Back { dx, dr, dq, dm, gtau, gsig, .. } = &back;
         let regions = words.r as usize;
         let paced = d.paced_heads();
-        // The face. [the lead, November 30] Where the heard shares joined her face (`HeardJoin::Shares`), her covector is formed from her own
+        // The face. Where the heard shares joined her face (`HeardJoin::Shares`), her covector is formed from her own
         // face (kept beside the joined one at the forward) and scaled by her share of the joined mass below.
         let shares = heard.filter(|&(_, _, _, own_m, _)| own_m != 0);
-        // [the lead, December 2] under the meet her covector is the meet's own, scaled below by her weight (`field_meet_scale`)
+        // under the meet her covector is the meet's own, scaled below by her weight (`field_meet_scale`)
         let meet_ab = fovea.map_or(0, |f| (f.7).2);
-        // [the lead, December 2] under the switched series her covector is the joined residual at full weight
+        // under the switched series her covector is the joined residual at full weight
         let switch_rho = fovea.map_or(0, |f| (f.7).3);
-        // [the lead, December 2, the formal thread's G28] the kinds' question: the head's mean read after the whole's where the kinds read it
+        // the kinds' question: the head's mean read after the whole's where the kinds read it
         let kinds_q = |qbp: u64| -> u64 { qbp + if field.fovea.as_ref().is_some_and(|f| f.asked && f.head) { (sites * field.declaration.width * std::mem::size_of::<i32>()) as u64 } else { 0 } };
         let (mut mp, mut tp, mut dzp) = match shares {
             Some((_, _, _, own_m, own_t)) if meet_ab == 0 && switch_rho == 0 => (own_m, own_t, dz.device_ptr()),
             _ => (masses.device_ptr(), totals.device_ptr(), dz.device_ptr()),
         };
         self.launch("field_face_covector", Self::cells((sites * a) as u64), THREADS, &mut [arg(words), arg(&mut mp), arg(&mut tp), arg(&mut dzp)])?;
-        // [the lead, December 3, the host's `Vote::returned` and `WalkerRows::returned`] Under the walkers' vote: at each compared site whose
+        // Under the walkers' vote: at each compared site whose
         // vote stood her logits take `(1 − β) p + β m − [u = x]` in place of the joined face's covector (`field_vote_back`, before the
         // weighing, which zeros a region's first open place and an uncompared one as the host's loop leaves them out), and the walkers' rows
         // take the switch's and the shares' covectors at their own place on the host, from the scan the forward kept.
@@ -499,7 +499,7 @@ impl<'c> Resident<'c> {
             let (mut wmp, mut wkp) = (wm_c.device_ptr(), wk_c.device_ptr());
             self.launch("field_face_weigh", Self::cells((sites * a) as u64), THREADS, &mut [arg(words), arg(&mut wmp), arg(&mut wkp), arg(&mut dzp)])?;
         }
-        // [the lead, November 30, the run-time thread's law (`Constitution::heard_second`)] The second face's covector at each compared open
+        // The second face's covector at each compared open
         // place: her logits scaled by her share of the joined mass, the gate's covector a place and each symbol's share's.
         let meet_c = if meet_ab != 0 {
             let cm = alloc64(sites * a)?;
@@ -509,7 +509,7 @@ impl<'c> Resident<'c> {
         } else {
             None
         };
-        // [the lead, December 2] under the switched series, the kinds' and the switch's covectors at each site from the joined residual
+        // under the switched series, the kinds' and the switch's covectors at each site from the joined residual
         // (`field_switch_kinds_back`), summed below once her read's covector stands
         let switch_back = match (fovea, heard) {
             (Some((_, _, _, _, _, (pcp, psp, hp), (pwp, wtp, wmp, totp, _, _, kk, _), _)), Some((bins, _, _, _, _))) if switch_rho != 0 => {
@@ -526,14 +526,14 @@ impl<'c> Resident<'c> {
                 // [the formal thread's F1] and the slips', where they stand
                 let slip_ptr = self.fovea_slip.borrow().as_ref().map_or(0u64, |b| b.device_ptr());
                 let (mut wsp, mut slips) = (if slip_ptr == 0 { wtp } else { slip_ptr }, u32::from(slip_ptr != 0));
-                // [the lead, December 3, the formal thread's F2] and the runs begun at a figure's, with the first grade's kind, where they stand
+                // and the runs begun at a figure's, with the first grade's kind, where they stand
                 let (fig_ptr, fig_gb) = self.fovea_fig.borrow().as_ref().map_or((0u64, 0u32), |(b, g)| (b.device_ptr(), *g));
                 let (mut wfp, mut figs, mut fgb) = (if fig_ptr == 0 { wtp } else { fig_ptr }, u32::from(fig_ptr != 0), fig_gb);
                 self.launch("field_switch_kinds_back", Self::cells(sites as u64), THREADS, &mut [arg(words), arg(&mut dzq), arg(&mut bp), arg(&mut wt), arg(&mut wm), arg(&mut tot), arg(&mut pw), arg(&mut pc), arg(&mut ps), arg(&mut h), arg(&mut kq), arg(&mut rp), arg(&mut dbp), arg(&mut dsp), arg(&mut wrp), arg(&mut runs), arg(&mut wkp), arg(&mut keys), arg(&mut wsp), arg(&mut slips), arg(&mut wfp), arg(&mut figs), arg(&mut fgb)])?;
                 if kk == 0 && hp > 0 {
                     return Err(TowerError::Refused("the switched series with a prior and no weighing is not built on the card"));
                 }
-                // [the lead, December 2, the formal thread's G29] the fovea's own comparison under the switched series, as under the budget
+                // the fovea's own comparison under the switched series, as under the budget
                 // (`field_switch_own`, the host's `FoveaRows::hypotheses_own`), at the compared sites
                 let ownw = field.fovea.as_ref().map_or(0u32, |f| if f.own { 1 } else if f.own_centres { 2 } else { 0 });
                 if ownw != 0 && kk > 0 {
@@ -551,7 +551,7 @@ impl<'c> Resident<'c> {
             Some(_) if meet_ab != 0 || switch_rho != 0 || voting => None,
             Some((bins, _, gt, own_m, own_t)) => {
 
-                // [the lead, November 30] Each place's weight in the joint code: zero leaves it out, and a weight other than one (a region with
+                // Each place's weight in the joint code: zero leaves it out, and a weight other than one (a region with
                 // a declared domain, which the second face does not reach on the line: its strands' open places stand at one) weighs the
                 // gate's and the shares' covectors as `field_face_weigh` weighed her logits.
                 let (wm, wk): (Vec<u64>, Vec<u64>) = site_weight.iter().copied().unzip();
@@ -572,7 +572,7 @@ impl<'c> Resident<'c> {
             let (mut atp, mut rp, mut count) = (at_c.device_ptr(), rows_c.device_ptr(), ported.0.len() as u64);
             self.launch("field_face_set", Self::cells(count * a as u64), THREADS, &mut [arg(words), arg(&mut atp), arg(&mut rp), arg(&mut count), arg(&mut dzp)])?;
         }
-        // [the lead, November 30, #1314] The chart's columns' covector from the logits' final covector (`field_chart_back`), fetched for the
+        // The chart's columns' covector from the logits' final covector (`field_chart_back`), fetched for the
         // material past the card's.
         // the chart's read covector a place, held through the ticks' return
         let mut _chart_g = None;
@@ -587,13 +587,13 @@ impl<'c> Resident<'c> {
             let (mut qp, mut c1, mut b1, mut j1, mut gp, mut dwp) = (pqm, cc, bb, jj, gs.device_ptr(), dwb.device_ptr());
             self.launch("field_chart_back", Self::warps(entries as u64), THREADS, &mut [arg(words), arg(&mut qp), arg(&mut c1), arg(&mut b1), arg(&mut j1), arg(&mut gp), arg(&mut dwp)])?;
             let mut cov = self.timed(Kind::Copy, || self.card.fetch_range(&dwb, 0, entries)).map_err(device)?;
-            // [the lead, December 1] the symbols' side's covector after the columns', the chart's material order
+            // the symbols' side's covector after the columns', the chart's material order
             let chis = a * jj as usize;
             let dcb = self.timed(Kind::Alloc, || self.take::<i128>(chis.max(1))).map_err(device)?;
             let (mut j2, mut sp2, mut dzp3, mut dcp) = (jj, sp, dz.device_ptr(), dcb.device_ptr());
             self.launch("field_chart_chi_back", Self::warps(chis as u64), THREADS, &mut [arg(words), arg(&mut j2), arg(&mut sp2), arg(&mut dzp3), arg(&mut dcp)])?;
             cov.extend(self.timed(Kind::Copy, || self.card.fetch_range(&dcb, 0, chis)).map_err(device)?);
-            // [the lead, December 1] the balance's columns after the symbols' side, where the chart reads one
+            // the balance's columns after the symbols' side, where the chart reads one
             if let Some(fc) = *self.facet.borrow() {
                 if fc.periods != 0 {
                     let bal = (bb * 2 * jj) as usize;
@@ -617,10 +617,10 @@ impl<'c> Resident<'c> {
             }
             _chart_g = Some(gs);
         }
-        // [the lead, December 1] The fovea's map's covector from the logits' final covector (`field_fovea_back`), fetched for the material past
+        // The fovea's map's covector from the logits' final covector (`field_fovea_back`), fetched for the material past
         // the card's.
         if let Some((fcp, fvp, fnp, _, (fc2p, fv2p, fn2p, preview), _, _, _)) = fovea {
-            // [the lead, December 1 12:40 UTC] the map over the read's word, `δK` `[D][D]` (the host's `FoveaRows::returned`); [18:20 UTC] and the
+            // the map over the read's word, `δK` `[D][D]` (the host's `FoveaRows::returned`); [18:20 UTC] and the
             // parafovea's `δK₂` after it where the fovea previews
             let dw = field.declaration.width;
             let dd = dw * dw;
@@ -651,7 +651,7 @@ impl<'c> Resident<'c> {
             }
         }
         self.outer(words, g, words.read_bias, a, 0, dz.device_ptr(), a, 0, 0, false, true)?;
-        // [Brandon, November 15 02:06Z] Through a loud face's sharpness (the host's `Constitution::loud_return`): `δv = rel(β δz, 16)` takes `δz`'s place
+        // Through a loud face's sharpness (the host's `Constitution::loud_return`): `δv = rel(β δz, 16)` takes `δz`'s place
         // in the encoding's and the lift's covectors, `κ` and `b` take theirs, and the radial part is the base the chart's adjoint adds to.
         let (sharp_dz, radial) = match loud {
             Some((beta, lambda, plain)) => {
@@ -674,7 +674,7 @@ impl<'c> Resident<'c> {
             let mut enc = words.enc;
             self.launch("field_tied_back_y_tiled", Self::map_grid(dw, sites), THREADS, &mut [arg(words), arg(&mut enc), arg(&mut dzp), arg(&mut dyp)])?;
         }
-        // [definition; the lead, November 30] The heard rows' gate covector at each open place (`field_heard_back_dg`), from the lift's.
+        // [definition] The heard rows' gate covector at each open place (`field_heard_back_dg`), from the lift's.
         let heard_dg = match heard.filter(|_| shares.is_none()) {
             Some((bins, _, _, _, _)) => {
                 let dgb = self.timed(Kind::Alloc, || self.take::<i128>(sites.max(1))).map_err(device)?;
@@ -687,12 +687,12 @@ impl<'c> Resident<'c> {
         let lift_bias = field.layout().lift_bias as u64;
         self.outer_biased(words, g, words.read, lift_bias, dw, dw, dyl.device_ptr(), dw, fread.device_ptr(), dw, false, true)?;
         self.transposed(words, words.read, dw, dw, dyl.device_ptr(), dw, dr.device_ptr(), false, true)?;
-        // [definition; the lead, November 30] The heard rows' return (`crate::field::heard`): through the place (`dv`, and the read's covector
+        // [definition] The heard rows' return (`crate::field::heard`): through the place (`dv`, and the read's covector
         // before the chart's adjoint), the gate's own covector (fetched for the host's material beyond the card's), the encodings', and the
         // bins' for the heard tick's rows.
-        // [the lead, November 30] Under the second face: the gate's covector into the read, its own entries, and the shares' covector,
+        // Under the second face: the gate's covector into the read, its own entries, and the shares' covector,
         // formed above (`field_heard_second`); nothing returns through an encoding.
-        // [the lead, December 2] Under the switched series, the kinds' sums and her read's return, and the switch's sums
+        // Under the switched series, the kinds' sums and her read's return, and the switch's sums
         if let (Some((dbk, dsw)), Some((_, _, _, _, _, _, (_, _, _, _, _, wup, kk, _), (qbp, sw, _, _)))) = (switch_back.as_ref(), fovea) {
             if kk > 0 {
                 self.fovea_kinds_finish(words, dbk, fread, kinds_q(qbp), wup, kk, sw, dr.device_ptr(), sites, dw, field.fovea.as_ref().map_or(0, |f| f.prior.len()), field.fovea.as_ref().filter(|f| f.head_edge).map(|f| 3 + f.prior.len()), field.fovea.as_ref().filter(|f| f.units).map(|f| f.unit_base()))?;
@@ -706,7 +706,7 @@ impl<'c> Resident<'c> {
                 return Err(TowerError::Refused("a switch read at each place with no record of the sites inside an act"));
             }
             let inside_up = self.timed(Kind::Copy, || self.take_up(if inside_u.is_empty() { &[0u32][..] } else { &inside_u[..] })).map_err(device)?;
-            // [the lead, December 2, the formal thread's G55] the switch's slopes read the head's strand face where it is so declared
+            // the switch's slopes read the head's strand face where it is so declared
             let switch_q = if field.fovea.as_ref().is_some_and(|f| f.switch_head && f.asked && f.head) { kinds_q(qbp) } else { qbp };
             let (mut dsp, mut qp, mut one, mut sp) = (dsw.device_ptr(), switch_q, 1u32, sums.device_ptr());
             let (mut frp, mut inp, mut plc) = (fread.device_ptr(), inside_up.device_ptr(), u32::from(placed));
@@ -714,7 +714,7 @@ impl<'c> Resident<'c> {
             let fetched = self.timed(Kind::Copy, || self.card.fetch_range(&sums, 0, n_sums)).map_err(device)?;
             let mut got = fetched[..dw + 1].to_vec();
             let read_sums = fetched[dw + 1..].to_vec();
-            // [the lead, December 2, the formal thread's G22] Where the bias is split or the key carries its gain, each site's switch
+            // Where the bias is split or the key carries its gain, each site's switch
             // covector read back: the act's bias takes the sites inside every act and the other bias the rest (the same integers as the
             // kernel's one sum, parted), and each act's row its own sites' sum with its question (`field_switch_row_questions`).
             if let Some((inside, ranges)) = self.switch_layout.borrow().as_ref() {
@@ -764,7 +764,7 @@ impl<'c> Resident<'c> {
                 None => *held = Some(got),
             }
         }
-        // [the lead, December 2] Under the meet, the fovea's kinds take the meet's covector through the fovea's own face
+        // Under the meet, the fovea's kinds take the meet's covector through the fovea's own face
         // (`field_meet_kinds_back`, the host's `FoveaRows::meet_returned`), then the kinds' sums and her read's return as under the budget.
         if let (Some(cm), Some((_, _, _, _, _, (pcp, psp, hp), (pwp, wtp, wmp, totp, _, wup, kk, _), (qbp, sw, abp, _))), Some((bins, _, _, _, _))) = (meet_c.as_ref(), fovea, heard) {
             if kk > 0 {
@@ -785,15 +785,15 @@ impl<'c> Resident<'c> {
                 let (mut dgp, mut rp, mut gcp) = (dgb.device_ptr(), fread.device_ptr(), gc.device_ptr());
                 self.launch("field_heard_back_gate", Self::cells((dw + 1) as u64), THREADS, &mut [arg(words), arg(&mut dgp), arg(&mut rp), arg(&mut gcp)])?;
                 let mut cov = self.timed(Kind::Copy, || self.card.fetch_range(&gc, 0, dw + 1)).map_err(device)?;
-                // [the lead, December 1] under the fovea's budget its weight on the fovea's evidence, after the bias
+                // under the fovea's budget its weight on the fovea's evidence, after the bias
                 if let (Some((fcp, fvp, fnp, ftp, _, (pcp, psp, hp), (pwp, wtp, wmp, totp, tkp, wup, kk, nonep_f), (qbp, sw, _, _))), true) = (fovea, field.heard.as_ref().is_some_and(|hr| hr.join == holonics_engine::field::heard::HeardJoin::Fovea)) {
                     let kb = self.timed(Kind::Alloc, || self.take::<i128>(1)).map_err(device)?;
                     let (mut dgp, mut tp, mut kp) = (dgb.device_ptr(), ftp, kb.device_ptr());
                     self.launch("field_fovea_gate_top_back", 1, THREADS, &mut [arg(words), arg(&mut dgp), arg(&mut tp), arg(&mut kp)])?;
                     cov.extend(self.timed(Kind::Copy, || self.card.fetch_range(&kb, 0, 1)).map_err(device)?);
-                    // [the lead, December 2] the prior relative to her act takes the shares' covector through each centre's weight
+                    // the prior relative to her act takes the shares' covector through each centre's weight
                     // (`field_fovea_prior_back`, the host's `FoveaRows::prior_returned`), fetched for the material past the card's
-                    // [the lead, December 2] where her state weighs the hypotheses, every kind's covector at each site
+                    // where her state weighs the hypotheses, every kind's covector at each site
                     // (`field_fovea_kinds_back`, the top's path with it), summed into the slopes and biases and the centres' log-weights
                     // (`field_fovea_kinds_sum`), and returned into her read through the slopes (`field_fovea_kinds_dr`)
                     if kk > 0 {
@@ -820,7 +820,7 @@ impl<'c> Resident<'c> {
                         }
                     }
                 }
-                // [the lead, November 30] The woven return (`field_heard_woven_back`): the joint's covector back through the strings'
+                // The woven return (`field_heard_woven_back`): the joint's covector back through the strings'
                 // product into each string's row (for its own tick's reverse) and each grip (after the gate's entries).
                 let dpi = match woven {
                     Some((rows, grips, strings)) => {
@@ -846,7 +846,7 @@ impl<'c> Resident<'c> {
                     }
                     None => *held = Some(cov),
                 }
-                // [the lead, December 1] under the fovea's budget the shares' covector returns nowhere (its placement is held)
+                // under the fovea's budget the shares' covector returns nowhere (its placement is held)
                 if field.heard.as_ref().is_some_and(|hr| hr.join == holonics_engine::field::heard::HeardJoin::Fovea) {
                     None
                 } else {
@@ -908,7 +908,7 @@ impl<'c> Resident<'c> {
             set_clock(words, clocks.get(at).and_then(Option::as_ref), base_clock);
             let [dmp, gtp, gsp] = covectors(at);
             (words.gtau, words.gsig) = (gtp, gsp);
-            // [the lead, November 30] The heard rows' covector for this tick: the block's own head's (one string), or each woven string's
+            // The heard rows' covector for this tick: the block's own head's (one string), or each woven string's
             // own row at its head where the tick is that string's.
             let heard_rows: Vec<(usize, u64)> = match (heard_dpi.as_ref(), woven, field.heard.as_ref()) {
                 (Some(b), Some((_, _, strings)), _) => strings.iter().enumerate().filter(|&(_, &(tk, _))| tk == at).map(|(j, &(_, hk))| (hk, b.device_ptr() + (j * sites * a * std::mem::size_of::<i128>()) as u64)).collect(),
@@ -926,10 +926,10 @@ impl<'c> Resident<'c> {
             if let Some(clock) = clocks.get(at).and_then(Option::as_ref) {
                 self.moments_return_at(field, words, g, dmp, regions, sites)?;
                 if paced > 0 {
-                    // [realization; theory, November 13, P58 item 2] Unzeroed: `field_pace_kappa_back` writes every `(paced head, site)` word, each
+                    // [realization] Unzeroed: `field_pace_kappa_back` writes every `(paced head, site)` word, each
                     // region's sites from its last to its first, before `field_pace_c_back` and `field_blank_dz` read them.
                     let dkappa = self.timed(Kind::Alloc, || self.take::<i128>((paced * sites).max(1))).map_err(device)?;
-                    // [the lead, November 25] The fade rows' share of the skin clock's covector, where the classes fade at their own rates.
+                    // The fade rows' share of the skin clock's covector, where the classes fade at their own rates.
                     let dfade = if field.declaration.fade_rate { Some(self.timed(Kind::Alloc, || self.take::<i128>((paced * sites).max(1))).map_err(device)?) } else { None };
                     let (mut dkp, mut gp) = (dkappa.device_ptr(), g.device_ptr());
                     let mut dfp = dfade.as_ref().map_or(0u64, |b| b.device_ptr());
@@ -945,7 +945,7 @@ impl<'c> Resident<'c> {
         self.tick.set(None);
         set_clock(words, None, base_clock);
         (words.gtau, words.gsig) = (gtau.device_ptr(), gsig.device_ptr());
-        // [the Opus thread's order of December 4 (the write-back, arm A)] Where the ring wrote into the medium, the medium's covector at the
+        // Where the ring wrote into the medium, the medium's covector at the
         // ticks' start is fetched here for the ring's return (`RingRows::returned_written`, taken once the reverse ends).
         if self.ring_written.borrow().is_some() {
             *self.ring_dx.borrow_mut() = Some(self.timed(Kind::Copy, || self.card.fetch_range(dx, 0, sites * dw)).map_err(device)?);
@@ -961,7 +961,7 @@ impl<'c> Resident<'c> {
         self.transposed(words, mface, dw, m2, dx.device_ptr(), dw, dq.device_ptr(), false, false)?;
         let (mut cp, mut dmp) = (dq.device_ptr(), dm.device_ptr());
         self.launch("field_moment_accumulate", Self::cells((sites * m2) as u64), THREADS, &mut [arg(words), arg(&mut cp), arg(&mut dmp)])?;
-        // [the lead, November 25] The second fades' chart into the face (the host's `returned_with`): `δC′ += Σ_t δx⁰_t s′_tᵀ`, and the second
+        // The second fades' chart into the face (the host's `returned_with`): `δC′ += Σ_t δx⁰_t s′_tᵀ`, and the second
         // moments' covector `δs′_t = C′ᵀ δx⁰_t` in a buffer of its own, returned below at the second skins.
         let second_dm = match self.second_fade.get() {
             Some(s2) => {
@@ -976,7 +976,7 @@ impl<'c> Resident<'c> {
             }
             None => None,
         };
-        // [definition; the lead, November 18, the frontier record §6] **The open places' moments return** (the host's `strand_returned`): an
+        // [definition] **The open places' moments return** (the host's `strand_returned`): an
         // open place read the known stream's retarded cavity moment of its place at every tick and in its opening, so its moments' covector,
         // summed over them, is that cavity moment's: taken to the place's known site in a buffer of its own (`field_twin_take_wide`, which
         // leaves the known stream's own covector in `dm`), returned once through the cavity's return on the forward the batch kept
@@ -1009,7 +1009,7 @@ impl<'c> Resident<'c> {
             set_clock(words, None, base_clock);
             (words.gtau, words.gsig) = (gtp, gsp);
             self.moments_return_at(field, words, g, dmp, regions, sites)?;
-            // [the lead, November 25] The second fades' moments return on the base clock at the second skins (its skins formed again for
+            // The second fades' moments return on the base clock at the second skins (its skins formed again for
             // them), into `g`, the base clock's covectors and the second fades; a strand's open places' through the second cavity.
             if let (Some(w2), Some(dm2)) = (self.second_words(words), second_dm.as_ref()) {
                 self.clock_fill(field, &w2, sites)?;
@@ -1102,7 +1102,7 @@ impl<'c> Resident<'c> {
             let (mut gp, mut dxp, mut rsp, mut rwp, mut sgp, mut count, mut base) = (g.device_ptr(), dx.device_ptr(), rows_sites_c.device_ptr(), rows_shares_c.device_ptr(), segments_c.device_ptr(), count, base);
             self.launch("field_encoding", Self::cells(count as u64 * dw as u64), THREADS, &mut [arg(words), arg(&mut gp), arg(&mut dxp), arg(&mut rsp), arg(&mut rwp), arg(&mut sgp), arg(&mut count), arg(&mut base)])?;
         }
-        // [definition; agent-inferred, November 14, the ring record §4] **The mark's return** (the host's `Constitution::opening_return` at a marked site):
+        // [definition] **The mark's return** (the host's `Constitution::opening_return` at a marked site):
         // on a field's second read each silent site's rows above gave its open row `dx`; its mark adds `−release(α_b dx, 24)` there, each class's
         // `release(w_c release(α_b dx, 24), 16)` and the strength's `Σ_i dx_i Δ_i`, in every encoding its row enters (`field_mark_back`, then
         // `field_mark_rows` over the kept `release(α_b dx, 24)`).

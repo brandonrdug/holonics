@@ -2,7 +2,7 @@
 //! every source of a strand at its skin, none selected; the contact is the filter. Its card image
 //! is `crates/engine-cuda/kernels/field_moment.cuh`.
 //!
-//! [definition; agent-inferred, November 1] Of the winding guide's six objects this module touches
+//! [definition] Of the winding guide's six objects this module touches
 //! the **helix** (a ring's phase carried with its whole winding: `ζ^r`, `r` an integer place),
 //! **faces and placement** (a span's face is read at its two boundaries) and the **tube** (the
 //! strand); the pair, the cell holonomy and the tower thread stay attached through the field that
@@ -202,7 +202,7 @@ fn l1((re, im): (i64, i64)) -> u128 {
     re.unsigned_abs() as u128 + im.unsigned_abs() as u128
 }
 
-/// [definition; agent-inferred, November 1] **The l1 certificate**: a strand of `sites` places, a
+/// [definition] **The l1 certificate**: a strand of `sites` places, a
 /// ring of largest l1 `ring_l1`, a decay of largest magnitude `decay_max` and inputs of largest l1
 /// `input_l1` are admitted when `(sites + 1) · max(decay_max, 1) · ring_l1 · max(ring_l1, 2^30) ·
 /// input_l1 < 2^127` (module doc: every term and every partial sum of every order then has l1
@@ -220,7 +220,7 @@ pub fn certificate(sites: u128, ring_l1: u128, decay_max: u128, input_l1: u128) 
     bound < 1u128 << 127
 }
 
-/// [definition; agent-inferred, November 1] **The return's l1 certificate** (module doc): a covector
+/// [definition] **The return's l1 certificate** (module doc): a covector
 /// of largest l1 `input_l1` over a strand of `sites` places is admitted when
 /// `max(decay_max, 1) · ring_l1 · (NEAR · input_l1 + sites · (⌊ring_l1 · input_l1 / 2^30⌋ + 1)) < 2^127`,
 /// the products formed in that order and an overflow of one a refusal. A term released once at the
@@ -236,7 +236,7 @@ pub fn return_certificate(sites: u128, ring_l1: u128, decay_max: u128, input_l1:
     matches!(bound, Some(b) if b < 1u128 << 127)
 }
 
-/// [definition; agent-inferred, November 2] **A strand's own clock** (§16, Law 1): each place's clock `τ_t` and
+/// [definition] **A strand's own clock** (§16, Law 1): each place's clock `τ_t` and
 /// its turn's variation `σ_t` on `2^(−24)`, with the slot's faces at any clock: `turn(ρ) = ζ^ρ` on `2^(−30)` (the
 /// resident ring at a whole place, the exponential's series between) and `skin(s) = e^(−2π|s|/n)`. The moment
 /// then turns a source at `k` seen from `t` by `ζ^(τ_k − τ_t)` and carries it by `e^(−2π|σ_t − σ_k|/n)`, its far
@@ -280,7 +280,7 @@ impl<'a> Law<'a> {
             if pace.tau.len() != sites || pace.sigma.len() != sites {
                 return refuse("a strand's clock that is not one a place");
             }
-            // [agent-inferred, November 2] Every face a paced strand reads is a unit turn's face on `2^(−30)`, whose
+            // Every face a paced strand reads is a unit turn's face on `2^(−30)`, whose
             // l1 is at most `√2 (2^30 + 1) < 2^31`: the certificate reads that bound rather than the faces, so it
             // stays a property of the slot alone (the card reads the same bound).
             ring_l1 = ring_l1.max(PACED_L1);
@@ -409,7 +409,7 @@ fn extent<'a>(strands: impl IntoIterator<Item = &'a [(i64, i64)]>) -> u128 {
     strands.into_iter().flat_map(|s| s.iter().map(|&p| l1(p))).max().unwrap_or(0)
 }
 
-/// [definition; agent-inferred, November 1] **The moments, unreleased**: `S_t` on `2^(−106)` for
+/// [definition] **The moments, unreleased**: `S_t` on `2^(−106)` for
 /// every site of the strand (module doc). `before[k] = E⁺_k`, `after[k] = E⁻_k` on `2^(−16)`;
 /// `ring` the slot's resident phasors on `2^(−30)` of period `n`; `decay` its skin on `2^(−30)` over
 /// at least `S` distances.
@@ -443,7 +443,7 @@ pub fn moment_exact(before: &[(i64, i64)], after: &[(i64, i64)], ring: &[(i64, i
         .collect()
 }
 
-/// [definition; theory, November 13, the design record of that day §4.4a] **The cavity moments, unreleased**: at each place `t` the moment
+/// [definition] **The cavity moments, unreleased**: at each place `t` the moment
 /// the other places bring to it at their standing phases, `t`'s own two terms absent (its distance-zero terms on both strands) and its own
 /// stride bare, on `2^(−106)` as [`moment_exact`]'s. The terms of the places after `t` keep their phases and skins relative to `t` (both
 /// clocks move together past `t`), so they stand as the moment reads them; those before `t` are read from `t`'s cavity clock, `tau_c[t]`
@@ -455,7 +455,7 @@ pub fn cavity_moment_exact(before: &[(i64, i64)], after: &[(i64, i64)], ring: &[
     cavity_moment_parts_exact(before, after, ring, n, decay, pace, tau_c, sigma_c)?.into_iter().map(|(b, a)| cadd(b, a)).collect()
 }
 
-/// [definition; theory, November 13, §4.4a] **The cavity moment's two sides, unreleased**: at each place `t` the part its sources before it bring
+/// [definition] **The cavity moment's two sides, unreleased**: at each place `t` the part its sources before it bring
 /// (read from its cavity clock) and the part its sources after it bring (at their standing phases), each on `2^(−106)`; their sum is
 /// [`cavity_moment_exact`]'s, bit for bit (integer sums). The clock's return reads them apart, since the two sides turn by different clocks.
 #[allow(clippy::too_many_arguments)]
@@ -516,7 +516,7 @@ pub fn cavity_moment_parts_exact(before: &[(i64, i64)], after: &[(i64, i64)], ri
         .collect()
 }
 
-/// [definition; theory, November 13, §4.4a and the order's item 1e] **The cavity moments' return, unreleased**: `(Δ⁺, Δ⁻)` on `2^(−84)` for the
+/// [definition] **The cavity moments' return, unreleased**: `(Δ⁺, Δ⁻)` on `2^(−84)` for the
 /// cavity moments' covector `ds` on `2^(−24)`, the transpose of [`cavity_moment_exact`] as [`moment_return_exact`] is of [`moment_exact`]: a
 /// source `k` returns to every place that reads it except itself (no distance-zero term), the places after it (which read it on their before
 /// side) at their cavity clocks, `ζ^(τ_k − τ_c(t))` and `e^(−2π|σ_c(t) − σ_k|/n)`, their far octaves at their cavity homes and skins, and the
@@ -611,7 +611,7 @@ pub fn cavity_moments_return(ds: &[(i64, i64)], ring: &[(i64, i64)], n: usize, d
     Ok((released(plus), released(minus)))
 }
 
-/// [definition; theory, November 13, §4.4a and the order's item 1e] **The cavity moments' clock covector**: [`pace_return`]'s law on the cavity
+/// [definition] **The cavity moments' clock covector**: [`pace_return`]'s law on the cavity
 /// moment. The part a place's sources before it bring turns and decays by its cavity clock `τ_c(t) = τ_(t−1) + 1`, `σ_c(t) = σ_(t−1) + 1`, so its
 /// receiver's covectors land on `t − 1`'s clocks; the part its sources after it bring by its standing clock, so they land on `t`'s; each source
 /// returns to its own clock. `s_before`, `s_after` are the two sides released to `2^(−16)` ([`cavity_moment_parts_exact`]); `back_*` the cavity
@@ -632,7 +632,7 @@ pub fn cavity_pace_return_split(before: &[(i64, i64)], after: &[(i64, i64)], s_b
     Ok((dtau, dsig, rx_tau, rx_sig))
 }
 
-/// [definition; the lead, November 24] [`cavity_pace_return_split`] on a ring whose skin fades at its own rate `b_skin`, with the ring's fade
+/// [definition] [`cavity_pace_return_split`] on a ring whose skin fades at its own rate `b_skin`, with the ring's fade
 /// sum beside ([`pace_return_faded`]). At `b_skin = b` the clocks' covectors are the split's bit for bit.
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub fn cavity_pace_return_faded(before: &[(i64, i64)], after: &[(i64, i64)], s_before: &[(i64, i64)], s_after: &[(i64, i64)], ds: &[(i64, i64)], back_before: &[(i128, i128)], back_after: &[(i128, i128)], ring: &[(i64, i64)], n: usize, decay: &[i64], pace: &Pace, tau_c: &[i64], sigma_c: &[i64], b: i128, b_skin: i128) -> Result<(Vec<i128>, Vec<i128>, Vec<i128>, Vec<i128>, i128)> {
@@ -716,7 +716,7 @@ pub fn moments(before: &[(i64, i64)], after: &[(i64, i64)], ring: &[(i64, i64)],
         .collect()
 }
 
-/// [definition; agent-inferred, November 1] **The moments' return, unreleased**: `(Δ⁺, Δ⁻)` on
+/// [definition] **The moments' return, unreleased**: `(Δ⁺, Δ⁻)` on
 /// `2^(−84)` for `ds = δs` on `2^(−24)` (module doc): the near terms exact, the far part's turned
 /// covector released once a term to `2^(−24)`, every sum an integer sum.
 pub fn moment_return_exact(ds: &[(i64, i64)], ring: &[(i64, i64)], n: usize, decay: &[i64], pace: Option<&Pace>) -> Result<(Vec<(i128, i128)>, Vec<(i128, i128)>)> {
@@ -727,7 +727,7 @@ pub fn moment_return_exact(ds: &[(i64, i64)], ring: &[(i64, i64)], n: usize, dec
     let law = Law::new(sites, ring, n, decay, pace)?;
     law.certify_return(extent([ds]))?;
     let q = released_prefix(&law, ds)?;
-    // [agent-inferred, November 2] On a paced strand each receiving site `t` read its far octave at its own skin
+    // On a paced strand each receiving site `t` read its far octave at its own skin
     // (`Law::octave`), so the turned covector is prefixed once a level and side with each `t`'s skin:
     // `[2(ℓ − 2) + side][j] = Σ_(t<j) D_(t,ℓ,side) release(ζ^(τ_t) δs_t, 30)`, side 1 the sites `t` that read
     // their octave on the left (`t` right of the source), so a source reads a range in two reads, `O(S log S)`.
@@ -808,7 +808,7 @@ fn scaled(x: i128, y: i128, bits: u32) -> Result<i128> {
     Ok(release(mul(x, y)?, bits))
 }
 
-/// [definition; agent-inferred, November 2] **The moments' clock covector** (§16, Law 1): on a strand whose moments
+/// [definition] **The moments' clock covector** (§16, Law 1): on a strand whose moments
 /// `s` (on `2^(−16)`) read the encodings `E±` (on `2^(−16)`) through its clock, with the moments' covector `δs` and
 /// their return `δE±` (both on `2^(−24)`), and `b = 2π/n` on `2^(−30)`, the covectors of its clock `τ` and of its
 /// turn's variation `σ`, `2^24 ∂/∂τ_t` and `2^24 ∂/∂σ_t` on `2^(−24)`:
@@ -828,7 +828,7 @@ pub fn pace_return(before: &[(i64, i64)], after: &[(i64, i64)], s: &[(i64, i64)]
     Ok((dtau, dsig))
 }
 
-/// [definition; the lead, November 24] [`pace_return`] on a ring whose skin fades at its own rate `b_skin` (the turn's `b` times its fade
+/// [definition] [`pace_return`] on a ring whose skin fades at its own rate `b_skin` (the turn's `b` times its fade
 /// `γ`, [`crate::field::Declaration::fade`]), with the ring's fade sum beside the clocks' covectors: `Σ release(|s| term, 8)` over its pairs
 /// and octaves, which [`crate::field::Constitution::fade_covector`] carries into the fade's covector. At `b_skin = b` the clocks' covectors
 /// are [`pace_return`]'s bit for bit.

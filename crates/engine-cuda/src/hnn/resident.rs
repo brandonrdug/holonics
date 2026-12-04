@@ -12,7 +12,7 @@ use core::ffi::c_void;
 use std::time::Instant;
 use rayon::prelude::*;
 
-/// [the lead, December 3, the walk's record §13.7] **One region's walk in a batch** on the host inside the card run: its first site in the
+/// **One region's walk in a batch** on the host inside the card run: its first site in the
 /// batch, its known stream's count, its open places, the landmarks, the acts, each place's operand and the scan (offers and what the return
 /// keeps).
 pub(crate) struct WalkRegion {
@@ -25,7 +25,7 @@ pub(crate) struct WalkRegion {
     pub(crate) scan: holonics_engine::field::walkers::Scan,
 }
 
-/// [the lead, December 3] **The walkers' forward of a batch kept for its reverse** ([`WalkRegion`]): the class lists (each site's region's
+/// **The walkers' forward of a batch kept for its reverse** ([`WalkRegion`]): the class lists (each site's region's
 /// distinct classes and the unit's mark, `lists[lo[t] .. lo[t] + n[t]]`, packed from `off[t]`) that the vote's return reads by, and the regions.
 pub(crate) struct WalkKept<'c> {
     pub(crate) lists: Pooled<'c, u32>,
@@ -57,17 +57,17 @@ use crate::hnn::card::{Card, CardBuffer, CardError};
 pub(crate) const IMAGE: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/field.ptx"));
 
 pub(crate) const THREADS: u32 = 256;
-/// [realization; November 15] The sites a thread of the open places' per-entry sums walks (the kernels' `BLANK_TILE`).
+/// [realization] The sites a thread of the open places' per-entry sums walks (the kernels' `BLANK_TILE`).
 pub(crate) const BLANK_TILE: u64 = 512;
-/// [realization; November 16] The blocks of `field_spread` (a region a block) and `field_sums` (a head and a region a block), the kernels'
+/// [realization] The blocks of `field_spread` (a region a block) and `field_sums` (a head and a region a block), the kernels'
 /// `SPREAD_THREADS` and `SUMS_THREADS`.
 pub(crate) const SPREAD_THREADS: u32 = 672;
 pub(crate) const SUMS_THREADS: u32 = 1024;
-/// [realization; November 16] The block of `field_blank_live_scan`, one block a batch (the kernel's `BLANK_SCAN_THREADS`).
+/// [realization] The block of `field_blank_live_scan`, one block a batch (the kernel's `BLANK_SCAN_THREADS`).
 pub(crate) const BLANK_SCAN_THREADS: u32 = 1024;
-/// [realization; November 15] The block of `field_paces`, whose clocks are block scans (the kernel's `PACE_SCAN_THREADS`).
+/// [realization] The block of `field_paces`, whose clocks are block scans (the kernel's `PACE_SCAN_THREADS`).
 pub(crate) const PACE_SCAN_THREADS: u32 = 256;
-/// [realization; November 15] The block of `field_blank_dz`, one block a site (the kernel's `BLANK_DZ_THREADS`).
+/// [realization] The block of `field_blank_dz`, one block a site (the kernel's `BLANK_DZ_THREADS`).
 pub(crate) const BLANK_DZ_THREADS: u32 = 256;
 
 /// The device octets the runs keep to (the board's, the desktop included): 14.5 GiB of the 4080 SUPER's 16, about 1.5 GiB left to the
@@ -199,10 +199,10 @@ pub(crate) struct Words {
     pub(crate) olist: u64,
     pub(crate) ostart: u64,
     pub(crate) temper_at: u64,
-    /// [the lead, November 21] Each head's friction of distance (`theta[friction_at + 2 h + kind]` on `2^(−16)` bits an octave,
+    /// Each head's friction of distance (`theta[friction_at + 2 h + kind]` on `2^(−16)` bits an octave,
     /// [`holonics_engine::field::Declaration::friction`]); `u64::MAX` where the field has none.
     pub(crate) friction_at: u64,
-    /// [the lead, November 21] The friction's gate (`theta[gate_at + h D + i]`, `a_h` on `2^(−24)`,
+    /// The friction's gate (`theta[gate_at + h D + i]`, `a_h` on `2^(−24)`,
     /// [`holonics_engine::field::Declaration::friction_gate`]; `u64::MAX` where none), its largest word, and the tick's gate `[t][H]` on
     /// `2^(−16)` bits an octave and its covector `[t][H]` on `2^(−24)` (zero pointers where none).
     pub(crate) gate_at: u64,
@@ -242,10 +242,10 @@ pub(crate) struct Words {
     pub(crate) per_blank: u64,
     // The depth rings' count (`Declaration::depth`).
     pub(crate) depth: u64,
-    // [the unified-theory reading of November 6, 10:31] Past the last arrival a silent place runs at the bare rate (the host's
+    // Past the last arrival a silent place runs at the bare rate (the host's
     // `Constitution::bare_stretch`).
     pub(crate) bare_stretch: u64,
-    // [definition; theory, November 11 17:25 and November 12 (G98)] The carry circles (`Declaration::carry`): their count `C`, their charts' and
+    // [definition] The carry circles (`Declaration::carry`): their count `C`, their charts' and
     // biases' offsets in the material (`Loci::carry`, `carry_bias`) and the charts' reach, and (set per tick) the charts' reads `q`, `ℓ` `[t][2C]`,
     // the gate `γ` `[t][2C]`, the scan's operand `[t][2C]` and the drive coupled through the leak `[t][2C]`.
     pub(crate) carry: u64,
@@ -256,9 +256,9 @@ pub(crate) struct Words {
     pub(crate) pgam: u64,
     pub(crate) pqm: u64,
     pub(crate) pkb: u64,
-    // [theory, November 11 04:14, step S] The skin's site addresses `[p][l][t]` three words each (`FieldWords::saddr`), the clock's own beside `sigma`.
+    // The skin's site addresses `[p][l][t]` three words each (`FieldWords::saddr`), the clock's own beside `sigma`.
     pub(crate) saddr: u64,
-    // [definition; theory, November 12; the triad record (`2026-11-12_THE_LAW_ACROSS_A_PLACE_IS_HELD_BY_A_PUMPED_CONTACT…`) §3 and §4] The triads
+    // [definition] The triads
     // (`Declaration::triads`): their count `J`, the chart's and its biases' offsets in the material (`Loci::triad`, `triad_bias`) and the
     // chart's reach, the return's offset (`Loci::w_triad`) and reach, and (set per tick) the chart's read `abg` `[t][6J]` and the products `p`
     // and `c^T` `[t][2J]`. Zero where `J = 0`, where no kernel reads them.
@@ -271,34 +271,34 @@ pub(crate) struct Words {
     pub(crate) pabg: u64,
     pub(crate) ptp: u64,
     pub(crate) pct: u64,
-    // [theory, November 16 19:10Z] Whether the triads' legs stand at the site (`Declaration::crossing`): one where they do, zero where they are the
+    // Whether the triads' legs stand at the site (`Declaration::crossing`): one where they do, zero where they are the
     // strand's.
     pub(crate) crossing: u64,
-    // [theory, November 12, P50 step 1] The clock's skins (`FieldWords::skin`, `cskin`): a paced head's skin of each support pair `[p][pair][l]` and
+    // The clock's skins (`FieldWords::skin`, `cskin`): a paced head's skin of each support pair `[p][pair][l]` and
     // of each crowd edge `[p][t][slot][l]`, 32 bits each, formed once a clock by `field_skin_fill`. Zero where the batch keeps none.
     pub(crate) skin: u64,
     pub(crate) cskin: u64,
-    // [theory, November 12, P51] The skins' support stride: each region's prefix of `S_r K_r` (`FieldWords::region_soff`) and their sum `E2`.
+    // The skins' support stride: each region's prefix of `S_r K_r` (`FieldWords::region_soff`) and their sum `E2`.
     pub(crate) region_soff: u64,
     pub(crate) skin_entries: u64,
-    // [theory, November 12, P50 step 2] A clock's near phases and skins (`FieldWords::mphase`, `mskin`), the moment modes' map and their count.
+    // A clock's near phases and skins (`FieldWords::mphase`, `mskin`), the moment modes' map and their count.
     pub(crate) mphase: u64,
     pub(crate) mskin: u64,
     pub(crate) mcmap: u64,
     pub(crate) tm: u64,
-    // [definition; agent-inferred, November 14, the ring record §4] The field that reads twice (`FieldWords::mark_at`, `mark_share`): the strengths'
+    // [definition] The field that reads twice (`FieldWords::mark_at`, `mark_share`): the strengths'
     // offset in the material, and on the second read each silent site's shares of the face the first read gave it `[t][A]` (zero elsewhere and on a
     // first read).
     pub(crate) mark_at: u64,
     pub(crate) mark_share: u64,
-    // [measurement; the lead, November 18, the frontier record §6] The known stream (`FieldWords::before`): one where every site of the batch
+    // [measurement] The known stream (`FieldWords::before`): one where every site of the batch
     // hears only what stands before it (the host's ruler at `3`, `Constitution::ruler_far`), zero under the law.
     pub(crate) before: u64,
-    // [the lead, November 18] A passage read by two streams (`FieldWords::site_place`, `region_heard`): each site's place and each region's
+    // A passage read by two streams (`FieldWords::site_place`, `region_heard`): each site's place and each region's
     // count of sites that can be heard, zero (null) where the batch holds no strand.
     pub(crate) site_place: u64,
     pub(crate) region_heard: u64,
-    // [the lead, November 19 (G-1119-7)] The pumped circles (`FieldWords::pump`): one where the circles are pumped (`Declaration::pump`), the pump
+    // The pumped circles (`FieldWords::pump`): one where the circles are pumped (`Declaration::pump`), the pump
     // chart's and its bias's offsets in the material (`Loci::pump`, `pump_bias`) and its reach, and (set per tick) the chart's read `p` `[t][2C]` and
     // the pump `η` `[t][2C]`. Zero where the circles are not pumped.
     pub(crate) pump: u64,
@@ -307,16 +307,16 @@ pub(crate) struct Words {
     pub(crate) rp: u64,
     pub(crate) pp: u64,
     pub(crate) peta: u64,
-    // [the lead, November 24] Each turned ring's skin denominator and rate of fade (`FieldWords::skin_k`, `skin_b`: the host's
+    // Each turned ring's skin denominator and rate of fade (`FieldWords::skin_k`, `skin_b`: the host's
     // `Constitution::skin_denominator_of` and `skin_rate`), and the covector's fades where the rings hold them (`FieldWords::gfade`, zero
     // where they do not).
     pub(crate) skin_k: u64,
     pub(crate) skin_b: u64,
     pub(crate) gfade: u64,
-    // [the lead, November 25] Where the classes fade at their own rates, the material's offset of the paced heads' fade rows
+    // Where the classes fade at their own rates, the material's offset of the paced heads' fade rows
     // (`FieldWords::fade_rate_at`, the host's `Loci::fade_rate`); `u64::MAX` where they do not.
     pub(crate) fade_rate_at: u64,
-    // [the lead, November 25] Each site's stretch start in a passage read as its stretches (`FieldWords::site_stretch`); zero (null) where the
+    // Each site's stretch start in a passage read as its stretches (`FieldWords::site_stretch`); zero (null) where the
     // batch holds none.
     pub(crate) site_stretch: u64,
 }
@@ -346,7 +346,7 @@ pub(crate) struct Staged<'c> {
     pub(crate) mix_share: Vec<u32>,
     pub(crate) site_weight: Vec<(u64, u64)>,
     pub(crate) pairs: usize,
-    /// [theory, November 12, P51] The skins' support entries `E2 = Σ_r S_r K_r`.
+    /// The skins' support entries `E2 = Σ_r S_r K_r`.
     pub(crate) skin_entries: usize,
     pub(crate) sites: usize,
     pub(crate) _tables: Pooled<'c, u8>,
@@ -355,7 +355,7 @@ pub(crate) struct Staged<'c> {
     pub(crate) _x: Pooled<'c, i64>,
 }
 
-/// [realization; agent-inferred, November 14, the ring record §4] **What a batch's reads stand on** ([`Resident::batch_base`]): everything a
+/// [realization] **What a batch's reads stand on** ([`Resident::batch_base`]): everything a
 /// read does before its opening `x⁰`, none of which the opening's state reaches. The host's `Constitution::pass_with` reads the region's clocks
 /// (`paces`) and moments (`moments_of`) from the region and the constitution alone, the opening's comparison from the cavity openings, which open
 /// no site on a mark (`cavity_forward` passes none), and the level's news from that comparison (`level_news`); only `open` takes the marks. So a
@@ -379,7 +379,7 @@ pub(crate) struct BatchBase<'c> {
     /// The clock's skins and its near phases and skins, one store each for the batch, formed again at each clock.
     pub(crate) _skins: Option<(Pooled<'c, u32>, Pooled<'c, u32>)>,
     pub(crate) _clock_store: Option<(Pooled<'c, u32>, Pooled<'c, u32>)>,
-    /// [the lead, November 25] The base clock's second skin addresses, near skins, crowd skins and moments ([`SecondFade`]).
+    /// The base clock's second skin addresses, near skins, crowd skins and moments ([`SecondFade`]).
     pub(crate) _second: Option<(Pooled<'c, i64>, Pooled<'c, u32>, Pooled<'c, u32>, Pooled<'c, i64>)>,
     pub(crate) opening: Option<Opening<'c>>,
     /// [G180] The base clock's covectors the opening's comparison gave (`τ`, `σ`), left by the first read for the second's reverse.
@@ -389,18 +389,18 @@ pub(crate) struct BatchBase<'c> {
     pub(crate) reads: usize,
 }
 
-/// [the lead, November 18] **The cavity's kept forward of a strand batch** ([`Resident::strand_cavity`]): the standing moments' kept operands
+/// **The cavity's kept forward of a strand batch** ([`Resident::strand_cavity`]): the standing moments' kept operands
 /// (none on a field with no moment mode), the cavity moments `[t][2M]` the open places read and their two sides.
 pub(crate) struct StrandBase<'c> {
     pub(crate) keep: Option<MomentKeep<'c>>,
     pub(crate) cmoment: Pooled<'c, i64>,
     pub(crate) sb: Pooled<'c, i64>,
     pub(crate) sa: Pooled<'c, i64>,
-    /// [the lead, November 25] The same at the rings' second fades ([`SecondFade`]), where they hold them.
+    /// The same at the rings' second fades ([`SecondFade`]), where they hold them.
     pub(crate) second: Option<Box<StrandBase<'c>>>,
 }
 
-/// [the lead, November 25] **The rings' second fades on the card** (the host's `Declaration::twin`): the run's second decays, skin
+/// **The rings' second fades on the card** (the host's `Declaration::twin`): the run's second decays, skin
 /// denominators and rates of fade (uploaded with the material), the covector's second fades (set where the run returns), and the base clock's
 /// second skin addresses, near skins, crowd skins and moments (taken by the batch's base). The second fades' moments are the first's kernels
 /// on words whose skins are these ([`Resident::second_words`]): the same clock, phases, strands and encodings, at the second skins.
@@ -430,7 +430,7 @@ pub(crate) enum Kind {
     Alloc,
 }
 
-/// [definition; agent-inferred, November 1] **The card's buffers are kept and reused, not freed with each
+/// [definition] **The card's buffers are kept and reused, not freed with each
 /// batch** (measured November 1, 153 calls of a lap's opening: a batch's ~60 allocations and frees took 42 %
 /// of the card's wall time, `cuMemAlloc` and `cuMemFree` each tens of microseconds and a free draining the
 /// stream). A buffer a batch is done with returns to its size class; the next batch takes one of its class
@@ -441,7 +441,7 @@ pub(crate) enum Kind {
 /// the call says so; the work of the stream is ordered, so a buffer a queued kernel still reads is never
 /// overwritten before it has.
 ///
-/// [realization; the run-time thread, November 30] **Once a request is a visible share of the budget, the buffers are ranges of one
+/// [realization] **Once a request is a visible share of the budget, the buffers are ranges of one
 /// block** ([`Block`], [`Ranges`]): one allocation carved by address, a taken buffer the lowest free range that holds its length (a
 /// small one the highest), a returned one joined to the free ranges it touches. A range has the length asked, in whole memset words,
 /// and no class, and the driver is called for it neither at the take nor at the return. What the block cannot hold spills to the
@@ -522,10 +522,10 @@ pub(crate) fn size_class(len: usize) -> usize {
     len.div_ceil(step) * step
 }
 
-/// [realization; November 30] The grain of a range of the block, its start's and its length's, in octets: the driver's own allocations
+/// [realization] The grain of a range of the block, its start's and its length's, in octets: the driver's own allocations
 /// start on it, and every element type's alignment divides it.
 pub(crate) const BLOCK_GRAIN: u64 = 256;
-/// [realization; November 30, agent-inferred] A request under one part in this many of the block is small: it does not open the block,
+/// [realization] A request under one part in this many of the block is small: it does not open the block,
 /// and it is carved from the block's high end, so a small buffer that outlives its batch (a slot table, an upload) stands apart from
 /// the low end, where a batch's large stores are laid and returned together.
 pub(crate) const BLOCK_SMALL: u64 = 1024;
@@ -664,20 +664,20 @@ impl<T: Poolable> Drop for Pooled<'_, T> {
 }
 
 /// **The field on the card**: its image, the card it runs on and the octets a batch may take.
-/// [realization; the lead, November 22] The largest magnitude two signed digits of eight bits hold as `tc_digits` cuts a word
+/// [realization] The largest magnitude two signed digits of eight bits hold as `tc_digits` cuts a word
 /// (`d₀ + 2⁸ d₁`, each `d ∈ [−128, 127]`): a weight within it takes two planes.
 const TC_TWO: u32 = 127 + 256 * 127;
 /// The uploads whose units are kept: a section's fine field and its level's, with room for a reading's own.
 const UNIT_TABLES: usize = 4;
 
-/// [the lead, December 1] The chart's facets on the card for one strand's batch ([`Resident::facet`]): the symbols' chart and the columns,
+/// The chart's facets on the card for one strand's batch ([`Resident::facet`]): the symbols' chart and the columns,
 /// the chart's circles `B` and width `J`, the tick whose charges the chart reads, the chart's read covector a place once the reverse has
 /// formed it (zero before), and the drive's return's two sums (`[B][2][J]` and `[A][J]`).
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct FacetCard {
     pub(crate) chi: u64,
     pub(crate) w: u64,
-    /// [the lead, December 1] The balance's periods (`[B]`) and columns, zero where the chart reads none.
+    /// The balance's periods (`[B]`) and columns, zero where the chart reads none.
     pub(crate) periods: u64,
     pub(crate) cb: u64,
     pub(crate) b: u32,
@@ -696,23 +696,23 @@ pub struct Resident<'c> {
     pub(crate) profile: Option<std::cell::RefCell<FieldProfile>>,
     /// The head a launch is made for, where the launches go a head at a time (a profile's reading by head).
     pub(crate) head: std::cell::Cell<Option<u32>>,
-    /// [measurement; theory, November 15 20:38Z] The tick a launch is made for: `k` in the forward, `RETURN_TICK + k` in the return (a profile's
+    /// [measurement] The tick a launch is made for: `k` in the forward, `RETURN_TICK + k` in the return (a profile's
     /// reading by tick).
     pub(crate) tick: std::cell::Cell<Option<u32>>,
     /// [measurement; P61 item 3] The last launch's timed ns, under the profile.
     pub(crate) last_ns: std::cell::Cell<u128>,
     /// [realization; P61 item 4f] The outer passes' slots for their largest words and the next slot ([`Resident::outer_slot`]).
     pub(crate) outer_maxima: std::cell::RefCell<Option<(Pooled<'c, u64>, usize)>>,
-    /// [realization; the lead, November 22] **Each family's unit as the card reads it**, keyed by the material's address on the card and the
+    /// [realization] **Each family's unit as the card reads it**, keyed by the material's address on the card and the
     /// family's first entry: the places every entry of the family holds under its read part (the common trailing zeros of its words) and the
     /// digit planes of eight bits its words take once read in that unit (two where every `|θ ≫ s|` stands within `TC_TWO`, else four). Read
     /// from the material as each upload writes it ([`Resident::upload`]); a family on its lattice ([`holonics_engine::field::Lattice`]) is read
     /// as its count, the same integers.
     pub(crate) units: std::cell::RefCell<std::collections::VecDeque<(u64, std::collections::HashMap<u64, (u32, u32)>)>>,
-    /// [theory, November 12, P50 step 1] The test build's negative control: the clock's fill withheld, its store left at `SKIN_UNFILLED`.
+    /// The test build's negative control: the clock's fill withheld, its store left at `SKIN_UNFILLED`.
     #[cfg(test)]
     pub(crate) unfilled: std::cell::Cell<bool>,
-    /// [measurement; theory, November 12, P54 item 1] The ruler build's histograms of the words' bits (`BITS_NAMES` by clock by bit length).
+    /// [measurement] The ruler build's histograms of the words' bits (`BITS_NAMES` by clock by bit length).
     #[cfg(feature = "ruler-bits")]
     pub(crate) bits: std::cell::RefCell<Option<CardBuffer<'c, u64>>>,
     pub(crate) pools: std::rc::Rc<std::cell::RefCell<Pools<'c>>>,
@@ -721,37 +721,37 @@ pub struct Resident<'c> {
     pub(crate) held_questions: std::cell::RefCell<Option<Vec<usize>>>,
     /// [measurement, §16.20] While a covector's shares are read, `[h][near, far]` summed over the batches.
     pub(crate) covector_shares: std::cell::RefCell<Option<Vec<i128>>>,
-    /// [the lead, November 30] The heard rows' gate covector of the batch just returned (`a` then `b`), added into the material's covector
+    /// The heard rows' gate covector of the batch just returned (`a` then `b`), added into the material's covector
     /// past the card's once the batch's covector is fetched.
     pub(crate) heard_cov: std::cell::RefCell<Option<Vec<i128>>>,
-    /// [the lead, November 30, #1314] The chart's columns' covector past the card's material, summed over a run's batches.
+    /// The chart's columns' covector past the card's material, summed over a run's batches.
     pub(crate) chart_cov: std::cell::RefCell<Option<Vec<i128>>>,
-    /// [the lead, December 1] Where a strand's batch holds the chart: its facets' operands on the card while the batch's ticks run (the
+    /// Where a strand's batch holds the chart: its facets' operands on the card while the batch's ticks run (the
     /// drive into the circles, its return, and the charges' covector at the last tick).
     pub(crate) facet: std::cell::RefCell<Option<FacetCard>>,
-    /// [the lead, December 1] The fovea's map's covector past the card's material, summed over a run's batches.
+    /// The fovea's map's covector past the card's material, summed over a run's batches.
     pub(crate) fovea_cov: std::cell::RefCell<Option<Vec<i128>>>,
-    /// [the lead, December 2, the formal thread's E1] The runs begun at an edge's weights by class (`[t][A]`) from the batch's forward, kept
+    /// The runs begun at an edge's weights by class (`[t][A]`) from the batch's forward, kept
     /// for its reverse (none where the units do not stand).
     pub(crate) fovea_run: std::cell::RefCell<Option<Pooled<'c, i128>>>,
-    /// [the lead, December 2, the formal thread's V1] The keys' weights by class (`[t][A]`) from the batch's forward, kept for its reverse
+    /// The keys' weights by class (`[t][A]`) from the batch's forward, kept for its reverse
     /// (none where the keys do not stand).
     pub(crate) fovea_key: std::cell::RefCell<Option<Pooled<'c, i128>>>,
-    /// [the lead, December 2, the formal thread's F1] The slips' weights by class (`[t][A]`) from the batch's forward, kept for its reverse
+    /// The slips' weights by class (`[t][A]`) from the batch's forward, kept for its reverse
     /// (none where no slip stands).
     pub(crate) fovea_slip: std::cell::RefCell<Option<Pooled<'c, i128>>>,
-    /// [the lead, December 3, the formal thread's F2] The runs begun at a figure's weights by class, and the first grade's kind, where the
+    /// The runs begun at a figure's weights by class, and the first grade's kind, where the
     /// figures stand ([`holonics_engine::field::fovea::FoveaRows::figured`]).
     pub(crate) fovea_fig: std::cell::RefCell<Option<(Pooled<'c, i128>, u32)>>,
-    /// [the lead, December 3, the walk's record §13.7] The walkers' forward of a batch, kept for its reverse: the class lists the gather and
+    /// The walkers' forward of a batch, kept for its reverse: the class lists the gather and
     /// the vote's return read, and each region's scan with what its return reads (none where no walker stands).
     pub(crate) walk_kept: std::cell::RefCell<Option<WalkKept<'c>>>,
-    /// [the lead, December 3] The walkers' rows' covector over a run's batches, in their material's order.
+    /// The walkers' rows' covector over a run's batches, in their material's order.
     pub(crate) walk_cov: std::cell::RefCell<Option<Vec<i128>>>,
-    /// [the Opus lead's order of December 3 (R1)] The ring's rows' covector over a run's batches, in their material's order (the host's
+    /// The ring's rows' covector over a run's batches, in their material's order (the host's
     /// `RingRows::returned`, its scan beside the card).
     pub(crate) ring_cov: std::cell::RefCell<Option<Vec<i128>>>,
-    /// [the Opus thread's order of December 4 (the write-back, arm A)] What the ring wrote into the batch's medium, region by region (the
+    /// What the ring wrote into the batch's medium, region by region (the
     /// region, its first site, its count of places, its classes and the scan), for the return; none where the ring joins her face.
     pub(crate) ring_written: std::cell::RefCell<Option<Vec<(usize, usize, usize, Vec<usize>, holonics_engine::field::ring::Written)>>>,
     /// [arm A] The medium's covector at the batch's sites (`D` a site, `2^(−24)`), fetched where the reverse ends, for the ring's return.
@@ -765,9 +765,9 @@ pub struct Resident<'c> {
     pub(crate) row_out: std::cell::RefCell<Vec<Vec<RowCurrent>>>,
     pub(crate) row_cov: std::cell::RefCell<Option<Vec<Vec<i64>>>>,
     pub(crate) held_cells: std::cell::RefCell<Vec<i128>>,
-    /// [measurement, November 4] While the ticks are read: each region's tick reads, region by region.
+    /// While the ticks are read: each region's tick reads, region by region.
     pub(crate) tick_reads: std::cell::RefCell<Option<Vec<Vec<TickRead>>>>,
-    /// [measurement; theory, November 11 18:33, part P2] While the carry circles' gates are read: each circle's `|γ|` sum, then its `ℓ ≥ 0` count,
+    /// [measurement] While the carry circles' gates are read: each circle's `|γ|` sum, then its `ℓ ≥ 0` count,
     /// then the reads (`2C + 1` words, [`CarryGates`]), summed over the batches from each tick's forward.
     pub(crate) carry_gates: std::cell::RefCell<Option<Vec<u128>>>,
     /// [measurement, §16.42] While a near field is read: the named sites of the batch's one region, and each one's near field
@@ -780,53 +780,53 @@ pub struct Resident<'c> {
     pub(crate) clock_out: std::cell::RefCell<Vec<BlankClocks>>,
     /// The host's wall time between marks, by name (`FIELD_PHASES`), no stream synchronized.
     pub(crate) phases: Option<std::cell::RefCell<(Instant, std::collections::BTreeMap<&'static str, (u64, u128)>)>>,
-    /// [measurement; theory, November 13, P56 item 4] Each phase's timed card ns (launches, copies, takes, zeroings) when also profiled, and the
+    /// [measurement] Each phase's timed card ns (launches, copies, takes, zeroings) when also profiled, and the
     /// profile's running total at the last mark.
     pub(crate) phase_card: std::cell::RefCell<(u128, std::collections::BTreeMap<&'static str, u128>)>,
-    /// [realization; theory, November 13, P58 item 3] While the training path reads its faces at their classes
+    /// [realization] While the training path reads its faces at their classes
     /// ([`Realization::read_and_return_at_class`]): set, and each region's open sites' `(m_c, T)` gathered on the card.
     pub(crate) narrow: std::cell::Cell<bool>,
     pub(crate) narrow_out: std::cell::RefCell<Vec<Vec<Option<(u128, u128)>>>>,
-    /// [measurement; theory, November 13, P57 item 2 (G132)] While the charts are read by stage
+    /// [measurement] While the charts are read by stage
     /// ([`Realization::read_tick_charts`]): each region's open sites' chart rows at each tick's opening and after the last tick.
     pub(crate) tick_charts: std::cell::RefCell<Option<Vec<Vec<Vec<i32>>>>>,
-    /// [measurement; Brandon, November 15 00:58Z] While the lane powers are read by stage ([`Realization::read_tick_scales`]): each
+    /// [measurement] While the lane powers are read by stage ([`Realization::read_tick_scales`]): each
     /// region's open sites' lane scales at each tick's opening and after the last tick.
     pub(crate) tick_scales: std::cell::RefCell<Option<Vec<Vec<Vec<i128>>>>>,
     /// [measurement; P57 item 1] The last phase marked, which a trace's launches are read under.
     pub(crate) last_mark: std::cell::Cell<&'static str>,
-    /// [realization; theory, November 13, P60 items 1d and 2] While the training path reads the opening's codes
+    /// [realization] While the training path reads the opening's codes
     /// ([`Realization::read_and_return_opening`]): set, and each region's opening code at every compared place.
     pub(crate) opening_wanted: std::cell::Cell<bool>,
     pub(crate) opening_out: std::cell::RefCell<Vec<Vec<Option<i64>>>>,
-    /// [the lead, November 18] The batch being staged holds passages read by two streams (`Region::strand`, staged as their known stream's
+    /// The batch being staged holds passages read by two streams (`Region::strand`, staged as their known stream's
     /// sites and then as many open places): each of its regions' count of sites that can be heard, its known stream's. Empty where the
     /// batch holds none; set by the run for the batch it stages ([`Resident::run`]).
     pub(crate) strand_heard: std::cell::RefCell<Vec<u32>>,
     /// The same counts over every region of the run being made (`Resident::run`'s group of strands), from which each batch takes its own.
     pub(crate) strand_run: std::cell::RefCell<Vec<u32>>,
-    /// [the lead, November 23, an act answered in kind] The batch being staged: each strand's open places read and not compared
+    /// The batch being staged: each strand's open places read and not compared
     /// (`holonics_engine::field::UNCOMPARED`), weight zero in the reverse; empty where none is. Set by the run for the batch it stages.
     pub(crate) strand_skip: std::cell::RefCell<Vec<Vec<bool>>>,
     /// The same over every region of the run being made, from which each batch takes its own.
     pub(crate) strand_skip_run: std::cell::RefCell<Vec<Vec<bool>>>,
-    /// [the lead, November 25] The batch being staged: each strand's stretch starts (`Region::stretches`), empty where none is joined; and the
+    /// The batch being staged: each strand's stretch starts (`Region::stretches`), empty where none is joined; and the
     /// same over every region of the run being made.
     pub(crate) strand_stretch: std::cell::RefCell<Vec<Vec<u32>>>,
     pub(crate) strand_stretch_run: std::cell::RefCell<Vec<Vec<u32>>>,
-    /// [the lead, December 2] Each strand region's acts' spans (`Region::acts`), the batch's and the run's, for the fovea's prior.
+    /// Each strand region's acts' spans (`Region::acts`), the batch's and the run's, for the fovea's prior.
     pub(crate) strand_acts: std::cell::RefCell<Vec<Vec<(usize, usize, usize)>>>,
     pub(crate) strand_acts_run: std::cell::RefCell<Vec<Vec<(usize, usize, usize)>>>,
-    /// [the lead, December 2] The fovea's prior's covector, summed over a run's batches.
+    /// The fovea's prior's covector, summed over a run's batches.
     pub(crate) prior_cov: std::cell::RefCell<Option<Vec<i128>>>,
-    /// [the lead, December 2] The fovea's kinds' slopes' and biases' covector, summed over a run's batches.
+    /// The fovea's kinds' slopes' and biases' covector, summed over a run's batches.
     pub(crate) weigh_cov: std::cell::RefCell<Option<Vec<i128>>>,
-    /// [the lead, December 2] The fovea's switch's covector, summed over a run's batches.
+    /// The fovea's switch's covector, summed over a run's batches.
     pub(crate) switch_cov: std::cell::RefCell<Option<Vec<i128>>>,
-    /// [the lead, December 2, the formal thread's G22] Where the switch's bias is split or the key carries its gain, the batch's sites inside
+    /// Where the switch's bias is split or the key carries its gain, the batch's sites inside
     /// an act and each act's open sites `[start, end)`, from its forward for its reverse.
     pub(crate) switch_layout: std::cell::RefCell<Option<(Vec<bool>, Vec<(u32, u32)>)>>,
-    /// [the lead, December 2, the formal thread's G22] Each act's terms for the key's gain, kept from the reverse for the learner.
+    /// Each act's terms for the key's gain, kept from the reverse for the learner.
     pub(crate) switch_rows_out: std::cell::RefCell<Vec<holonics_engine::field::fovea::SwitchRow>>,
     /// [the record of the two streams §15] Whether the group a run reads takes the row of the second site before (`Region::second`): the
     /// second bit of the known stream's word (`FieldWords::before`), set by [`Resident::run`] for the run of that group.
@@ -834,7 +834,7 @@ pub struct Resident<'c> {
     /// The cavity's kept forward of the strand batch being read (the standing moments' operands, the cavity moments and their two sides),
     /// which the batch's reverse returns the open places' moments through; taken when the batch ends.
     pub(crate) strand_cavity: std::cell::RefCell<Option<StrandBase<'c>>>,
-    /// [the lead, November 25] The rings' second fades of the run being made ([`SecondFade`]); none where the field holds none.
+    /// The rings' second fades of the run being made ([`SecondFade`]); none where the field holds none.
     pub(crate) second_fade: std::cell::Cell<Option<SecondFade>>,
 }
 
@@ -847,7 +847,7 @@ impl<'c> Resident<'c> {
         let memory = card.census().memory;
         let (free, total) = (memory.free_bytes as u64, memory.total_bytes as u64);
         let used = total.saturating_sub(free);
-        // [realization; the lead, December 2, Brandon's note of 20:15 UTC: she learns in real time along with her writes] a run may leave
+        // [realization] a run may leave
         // room on the board for a reader beside it (`FIELD_ROOM_GIB`, whole GiB; none where unset): its batches are cut to the budget
         // that remains, and every sum is schedule-free, so the bits are the same (a section's lines reproduce with and without it).
         let room = std::env::var("FIELD_ROOM_GIB").ok().and_then(|v| v.parse::<u64>().ok()).map_or(0, |g| g.saturating_mul(1024u64.pow(3)));
@@ -871,7 +871,7 @@ impl<'c> Resident<'c> {
         let cap = size_class(len.max(1));
         let size = core::mem::size_of::<T>();
         let mut pools = self.pools.borrow_mut();
-        // [realization; November 30] The block first (`Pools`' note): the length asked in whole memset words, as a range. The first request
+        // [realization] The block first (`Pools`' note): the length asked in whole memset words, as a range. The first request
         // that is a visible share of the budget opens the block.
         let fit = len.max(1).div_ceil(4) * 4;
         let need = (fit * size) as u64;
@@ -924,7 +924,7 @@ impl<'c> Resident<'c> {
         // What the block did not hold is the kept buffers' and the driver's, whose budget is what the block left of the batch's.
         let budget = self.budget.saturating_sub(pools.block.as_ref().map_or(0, |b| b.ranges.size()));
         let outside = |pools: &Pools<'c>| pools.live - pools.in_block + pools.retained;
-        // [agent-inferred, November 5] A kept buffer of the class or the next ones up to twice it serves the request (the
+        // A kept buffer of the class or the next ones up to twice it serves the request (the
         // least such), and the budget is kept by freeing the largest kept buffers one at a time, not every kept buffer at
         // once: the profile read 33,780 allocations taking 12.2 s of a 94 s training read, a batch's buffers of varied
         // classes missing an exact class and a trim freeing every kept buffer the next batch then allocated again.
@@ -933,7 +933,7 @@ impl<'c> Resident<'c> {
             list.iter().enumerate().filter(|(_, (c, _))| *c >= cap && *c <= 2 * cap).min_by_key(|(_, (c, _))| *c).map(|(i, _)| i).map(|i| list.swap_remove(i))
         };
         let (mut frees, mut freed) = (0u64, 0u64);
-        // [realization; theory, November 13, P58 item 1] **A kept buffer longer than the class serves a plain take that the
+        // [realization] **A kept buffer longer than the class serves a plain take that the
         // budget would otherwise pay for with a free.** The counted read of 100 sections (sections 2,001 to 2,100 of the store
         // trainer's run 2) found the face covector's block (`dz`, 160 MiB) and the clock's skins (`sk`, 448 MiB), both `i128`,
         // taken in turn within each batch and never live together: 5 of `dz`'s 300 takes and 98 of `sk`'s 400 hit, and each
@@ -1034,7 +1034,7 @@ impl<'c> Resident<'c> {
         let line = std::panic::Location::caller().line();
         let buffer = self.take_with::<T>(len, false, line)?;
         let octets = buffer.len() * core::mem::size_of::<T>();
-        // [measurement; theory, November 13, P56 item 4] When profiled, the zeroing timed alone by its call site.
+        // [measurement] When profiled, the zeroing timed alone by its call site.
         let started = self.profile.as_ref().map(|_| {
             let _ = self.card.synchronize();
             Instant::now()
@@ -1126,7 +1126,7 @@ impl<'c> Resident<'c> {
     }
 
     /// A grid of blocks of `per_block` warps, one warp a row.
-    /// [realization; November 15] A tile-form map's grid (`map_tile` in `kernels/field.cu`): a block a tile of 64 outputs by 64 sites.
+    /// [realization] A tile-form map's grid (`map_tile` in `kernels/field.cu`): a block a tile of 64 outputs by 64 sites.
     pub(crate) fn map_grid(outs: usize, sites: usize) -> u32 {
         (outs as u64).div_ceil(64).saturating_mul((sites as u64).div_ceil(64)).clamp(1, 65_535) as u32
     }
@@ -1141,11 +1141,11 @@ impl<'c> Resident<'c> {
     /// the octets of the resident face this upload holds.
     pub(crate) fn upload(&self, field: &Constitution, shared_face: Option<u64>) -> Result<(Words, Upload<'c>, u64)> {
         let d = field.declaration;
-        // [the lead, November 17] The closed face has no card realization yet.
+        // The closed face has no card realization yet.
         if d.closed > 0 {
             return Err(TowerError::Refused("a field with closed characters has no card realization yet (hnn-field-v14c is the host forward's)"));
         }
-        // [the lead, December 3, the walk's record §13.7] The walkers ([`holonics_engine::field::walkers`]) run on the card with their scan on
+        // The walkers ([`holonics_engine::field::walkers`]) run on the card with their scan on
         // the host, under the vote alone: their offers are the vote's bins, which the fovea's budget holds (`HeardJoin::Fovea`).
         if field.walkers.is_some() && !field.heard.as_ref().is_some_and(|hr| hr.join == holonics_engine::field::heard::HeardJoin::Fovea) {
             return Err(TowerError::Refused("walkers on the card without the fovea's budget (the vote's bins) are not built"));
@@ -1197,12 +1197,12 @@ impl<'c> Resident<'c> {
         // The material, the skin, the rings and the exponential's roots go up in one transfer.
         let mut pack = Packed::default();
         let (theta_at, decay_at, phasor_at, ring_off_at, ring_n_at, roots_at) = (pack.put(&field.theta), pack.put(&decay), pack.put(&phasor), pack.put(&ring_off), pack.put(&ring_n), pack.put(&roots));
-        // [the lead, November 24] Each turned ring's skin denominator and rate of fade, one word where no slot is turned.
+        // Each turned ring's skin denominator and rate of fade, one word where no slot is turned.
         let slots = field.rings().len();
         let skin_k: Vec<i128> = if slots == 0 { vec![1] } else { field.skin_denominators() };
         let skin_b: Vec<i128> = if slots == 0 { vec![0] } else { (0..slots).map(|slot| field.skin_rate(slot)).collect() };
         let (skin_k_at, skin_b_at) = (pack.put(&skin_k), pack.put(&skin_b));
-        // [the lead, November 25] The rings' second decays, skin denominators and rates of fade, where they hold them.
+        // The rings' second decays, skin denominators and rates of fade, where they hold them.
         let second_at = if d.twin {
             let decay2: Vec<i64> = field.twin_decays().iter().flatten().copied().collect();
             let skin_b2: Vec<i128> = (0..slots).map(|slot| field.skin_rate_with(true, slot)).collect();
@@ -1227,12 +1227,12 @@ impl<'c> Resident<'c> {
         if d.modes > MAX_MODES {
             return Err(TowerError::Refused("the card's rows carry at most 16 modes a head"));
         }
-        // [theory, November 13, the junction record §7] The tick's return is built on the host, its card realization owed: a field with it is refused
+        // The tick's return is built on the host, its card realization owed: a field with it is refused
         // here, so no card pass reads it as the built tick.
         if d.junction {
             return Err(TowerError::Refused("the junction's return has no card realization yet (the host's is the reference)"));
         }
-        // [the formal thread, November 21] The lane leak is built on the host, its card realization next: a field with it is refused here, so no
+        // The lane leak is built on the host, its card realization next: a field with it is refused here, so no
         // card pass reads it as the built tick.
         if d.lane_leak {
             return Err(TowerError::Refused("the lane leak has no card realization yet (the host's is the reference)"));
@@ -1310,12 +1310,12 @@ impl<'c> Resident<'c> {
             wg: l.carry as u64,
             wgb: l.carry_bias as u64,
             carry: d.carry as u64,
-            // [the lead, November 19] The pump's chart (`2C` rows of `D`, zero long and so zero where the circles are not pumped).
+            // The pump's chart (`2C` rows of `D`, zero long and so zero where the circles are not pumped).
             pump: u64::from(d.pump),
             wp: l.pump as u64,
             wpb: l.pump_bias as u64,
             rp: reach(l.pump, 2 * d.carry * usize::from(d.pump) * dw),
-            // [theory, November 12; the triad record §4] The triads' chart (`6J` rows of `D`) and return (`D` rows of `2J`), their reaches over the
+            // The triads' chart (`6J` rows of `D`) and return (`D` rows of `2J`), their reaches over the
             // families as the host's `Reaches` reads them (zero long, and so zero, where `J = 0`).
             triads: d.triads as u64,
             wt: l.triad as u64,
@@ -1376,7 +1376,7 @@ impl<'c> Resident<'c> {
             (None, Some(shared)) => words.face = shared,
             (None, None) => unreachable!("a face is made where none is shared"),
         }
-        // [realization; the lead, November 22] Each family's unit read from the material as it is uploaded ([`Resident::units`]).
+        // [realization] Each family's unit read from the material as it is uploaded ([`Resident::units`]).
         {
             let mut table = std::collections::HashMap::new();
             for &(start, len, _) in &l.families {
@@ -1404,7 +1404,7 @@ impl<'c> Resident<'c> {
     /// A run of regions through the card: each region's faces and readings and, where it returns, the section's covector (both reads' mean
     /// where the field reads twice, [`Constitution::both_reads_mean`]).
     ///
-    /// [definition; the lead, November 18, the frontier record §6; `agent-inferred`] **A section holding known streams** ([`Region::before`]): its
+    /// [definition] **A section holding known streams** ([`Region::before`]): its
     /// regions of the law run as they did, and its known streams run as a second group under the known stream's forward (`FieldWords::before`: one
     /// read, the level unheard), which is a batch's word, so the groups are a schedule and every sum meets at the covector's grain. Where the
     /// field reads twice a known stream's one read stands for both (the host's `Constitution::returned`): its covector enters the sum twice
@@ -1412,7 +1412,7 @@ impl<'c> Resident<'c> {
     /// regions of one kind.
     #[allow(clippy::type_complexity)]
     pub(crate) fn run(&mut self, field: &Constitution, regions: &[Region], returning: bool, logits: bool, keep: Option<&[usize]>) -> Result<(Vec<Vec<Option<TowerFace>>>, Vec<Vec<Option<Vec<i64>>>>, Vec<i128>, Rows, Vec<Vec<u64>>)> {
-        // [the lead, November 25] A passage read as its consecutive stretches is a strand's alone (the host refuses it elsewhere).
+        // A passage read as its consecutive stretches is a strand's alone (the host refuses it elsewhere).
         if regions.iter().any(|r| r.stretches.is_some() && !r.strand) {
             return Err(TowerError::Refused("stretches on a region not read by two streams"));
         }
@@ -1420,7 +1420,7 @@ impl<'c> Resident<'c> {
             let (faces, read_logits, g, rows, echoes) = self.run_one(field, regions, returning, logits, keep)?;
             return Ok((faces, read_logits, field.both_reads_mean(g), rows, echoes));
         }
-        // [the lead, December 4] A reading of passages read by two streams alone (every region a strand's) runs as its one group with the reading
+        // A reading of passages read by two streams alone (every region a strand's) runs as its one group with the reading
         // kept (the charts by stage at its open places, `Resident::read_tick_charts`): the card's own pass in place of the CPU's for a ruler.
         let strand_reading = logits && regions.iter().all(|r| r.strand);
         if field.ruler_far != 0 || (logits && !strand_reading) || keep.is_some() {
@@ -1430,7 +1430,7 @@ impl<'c> Resident<'c> {
         // [the record of the two streams §9] The one-sided groups are cut again by the word `past` (`Region::past`): its regions run under the
         // forward whose odd strand contacts face the past (`FieldWords::before` at two, the host's ruler at `9`).
         let law: Vec<usize> = (0..n).filter(|&r| !regions[r].before && !regions[r].strand).collect();
-        // [definition; the lead, November 18, the frontier record §6] **A passage read by two streams on the card** (`Region::strand`, the host's
+        // [definition] **A passage read by two streams on the card** (`Region::strand`, the host's
         // `Constitution::strand_pass`): staged as its known stream's sites and then as many open places, each carrying the class it is compared
         // with, under the known stream's forward (`FieldWords::before`, `site_place`, `region_heard`). Its faces are the open places', none at
         // the first place.
@@ -1455,7 +1455,7 @@ impl<'c> Resident<'c> {
                     if at.is_empty() {
                         continue;
                     }
-                    // [the lead, November 23] A place read and not compared stages a class of the alphabet and takes weight zero (`strand_skip`).
+                    // A place read and not compared stages a class of the alphabet and takes weight zero (`strand_skip`).
                     let staged = if strand { at.iter().map(|&r| (regions[r].classes.iter().chain(regions[r].targets.unwrap_or(regions[r].classes)).map(|&c| if c == UNCOMPARED { 0 } else { c }).collect(), (0..2 * regions[r].classes.len()).map(|t| t >= regions[r].classes.len()).collect())).collect() } else { Vec::new() };
                     groups.push(Group { at, strand, past, second, staged });
                 }
@@ -1523,7 +1523,7 @@ impl<'c> Resident<'c> {
                 }
                 let mut narrow = self.narrow_out.borrow_mut();
                 if narrow.len() == narrow_group + views.len() {
-                    // [the lead, November 23] None at a place read and not compared, as the host's `faces_at_class` reads it.
+                    // None at a place read and not compared, as the host's `faces_at_class` reads it.
                     let targets: Vec<Option<&[usize]>> = group.map_or(Vec::new(), |gr| gr.at.iter().map(|&r| regions[r].targets).collect());
                     for (k, row) in narrow[narrow_group..].iter_mut().enumerate() {
                         let h = heard[k] as usize;
@@ -1609,7 +1609,7 @@ impl<'c> Resident<'c> {
                 return Err(TowerError::Refused("an echo whose logits are not one a class"));
             }
         }
-        // [measurement; the lead, November 18, the frontier record §6] **A ruler's forward on the card** (the host's `Constitution::ruler_far`). At `3`
+        // [measurement] **A ruler's forward on the card** (the host's `Constitution::ruler_far`). At `3`
         // (the known stream: every site hears only what stands before it, `FieldWords::before`) and at `4` the level is not heard and the field reads
         // once, as the host's `Constitution::pass` does; the level's material takes no covector, so the run is the unlevelled field's and its covector
         // stands over the level's material as zeros. The far fields at `1` and `2` are the host's alone.
@@ -1633,7 +1633,7 @@ impl<'c> Resident<'c> {
         let started = Instant::now();
         let l = field.layout();
         let (mut words, upload, face_octets) = self.upload(field, None)?;
-        // [measurement; theory, November 13, P56 item 4] The material's upload (it reads the state the section before left).
+        // [measurement] The material's upload (it reads the state the section before left).
         self.mark("material_upload");
         // A tower's packets' level, uploaded beside the fine field once a run.
         let mut tower = match field.scale.as_deref() {
@@ -1644,9 +1644,9 @@ impl<'c> Resident<'c> {
         let heads = d.heads;
         let g = if returning { Some(self.timed(Kind::Alloc, || self.take_zeroed::<i128>(l.len)).map_err(device)?) } else { None };
         words.gcov = g.as_ref().map_or(0, |g| g.device_ptr());
-        // [the lead, November 24] Where the rings hold their fades, the kernels add each ring's fade covector into the covector's own entries.
+        // Where the rings hold their fades, the kernels add each ring's fade covector into the covector's own entries.
         words.gfade = if d.fade { g.as_ref().map_or(0, |g| g.device_ptr() + 16 * l.fade as u64) } else { 0 };
-        // [the lead, November 25] And each ring's second fade's, where they hold them.
+        // And each ring's second fade's, where they hold them.
         if let Some(mut s) = self.second_fade.get() {
             s.gfade = g.as_ref().map_or(0, |g| g.device_ptr() + 16 * l.twin_fade as u64);
             self.second_fade.set(Some(s));
@@ -1669,7 +1669,7 @@ impl<'c> Resident<'c> {
                 p.trace_regions.push((self.times.returns + self.times.reads, lengths.clone()));
             }
         }
-        // [theory, November 12, P51] The clock's skins at the support stride: each region's own need, its definite sites read (the fine level only;
+        // The clock's skins at the support stride: each region's own need, its definite sites read (the fine level only;
         // the tower's packets keep no store).
         let definite: Vec<usize> = regions.iter().map(definite_sites).collect();
         let skins: Vec<u64> = lengths.iter().zip(&definite).map(|(&n, &dd)| skin_octets(&d, n, dd).0).collect();
@@ -1717,11 +1717,11 @@ impl<'c> Resident<'c> {
                 if all.len() == regions.len() { all[batch.clone()].to_vec() } else { Vec::new() }
             };
             self.mark("run_setup");
-            // [definition; agent-inferred, November 14, the ring record §4] **The field that reads twice** (the host's `Constitution::pass`): the batch's
+            // [definition] **The field that reads twice** (the host's `Constitution::pass`): the batch's
             // first read is the built read with no readings, and leaves each silent site's shares of its face on the card (`field_mark_shares`);
             // the second read opens each silent site on its mark and is the batch's read, its faces and readings the field's. [G180] Where the run
             // returns, both reads return into the one covector (the host's `Constitution::returned` with `Forward::first`), halved once below. A region's
-            // marks are its own first read's, so the two reads run batch by batch. [realization; agent-inferred, November 14] Both stand on one base
+            // marks are its own first read's, so the two reads run batch by batch. [realization] Both stand on one base
             // (`batch_base`): what comes before the opening is formed once a batch.
             let mut base = self.batch_base(field, &regions[batch.clone()], &mut words, tower.as_mut(), returning)?;
             // [measurement] A ruler's forward at `3` or `4` is one read (the host's `Constitution::pass`).
@@ -1754,16 +1754,16 @@ impl<'c> Resident<'c> {
             Some(g) => self.timed(Kind::Copy, || card.fetch_range(&g, 0, l.len)).map_err(device)?,
             None => Vec::new(),
         };
-        // [measurement; theory, November 13, P56 item 4] The covector's fetch.
+        // [measurement] The covector's fetch.
         self.mark("covector_fetch");
-        // [the lead, November 30] The heard rows' gate covector past the card's material (`Constitution::heard_at`), where the batch formed one.
+        // The heard rows' gate covector past the card's material (`Constitution::heard_at`), where the batch formed one.
         let heard_cov = self.heard_cov.borrow_mut().take();
         // A tower's covector over its whole material: the fine field's, the packets' field's and the glue's.
         if let (Some(tr), Some(s), true) = (tower.as_ref(), field.scale.as_deref(), returning) {
             if let (Some(cg), Some(gg)) = (tr.cg.as_ref(), tr.gg.as_ref()) {
                 g.extend(self.timed(Kind::Copy, || card.fetch_range(cg, 0, s.coarse.theta.len())).map_err(device)?);
                 g.extend(self.timed(Kind::Copy, || card.fetch_range(gg, 0, s.glue.len())).map_err(device)?);
-                // [the lead, November 28] The level's face's covector, formed on the host beside the card, into its own blocks of the glue.
+                // The level's face's covector, formed on the host beside the card, into its own blocks of the glue.
                 if let Some(fg) = tr.face_g.as_ref() {
                     let at = g.len() - s.glue.len();
                     for (slot, &v) in g[at..].iter_mut().zip(fg) {
@@ -1778,7 +1778,7 @@ impl<'c> Resident<'c> {
                 *slot += v;
             }
         }
-        // [the lead, November 30, #1314] The chart's columns' covector after the heard rows'.
+        // The chart's columns' covector after the heard rows'.
         let chart_cov = self.chart_cov.borrow_mut().take();
         if let (Some(cov), Some(at), true) = (chart_cov, field.chart_at(), returning) {
             g.resize(field.material_len(), 0);
@@ -1786,7 +1786,7 @@ impl<'c> Resident<'c> {
                 *slot += v;
             }
         }
-        // [the lead, December 1] The fovea's map's covector, last.
+        // The fovea's map's covector, last.
         let fovea_cov = self.fovea_cov.borrow_mut().take();
         if let (Some(cov), Some(at), true) = (fovea_cov, field.fovea_at(), returning) {
             g.resize(field.material_len(), 0);
@@ -1794,7 +1794,7 @@ impl<'c> Resident<'c> {
                 *slot += v;
             }
         }
-        // [the lead, December 2] and its prior's, after the maps, and its kinds' slopes and biases after the prior
+        // and its prior's, after the maps, and its kinds' slopes and biases after the prior
         let prior_cov = self.prior_cov.borrow_mut().take();
         if let (Some(cov), Some(at), Some(f), true) = (prior_cov, field.fovea_at(), field.fovea.as_ref(), returning) {
             g.resize(field.material_len(), 0);
@@ -1809,7 +1809,7 @@ impl<'c> Resident<'c> {
                 *slot += v;
             }
         }
-        // [the Opus lead's order of December 3 (R1)] and the ring's rows' covector, at their own material (the host's `RingRows::returned`)
+        // and the ring's rows' covector, at their own material (the host's `RingRows::returned`)
         let ring_cov = self.ring_cov.borrow_mut().take();
         if let (Some(cov), Some(at), true) = (ring_cov, field.ring_at(), returning) {
             g.resize(field.material_len(), 0);
@@ -1817,7 +1817,7 @@ impl<'c> Resident<'c> {
                 *slot += v;
             }
         }
-        // [the lead, December 3] and the walkers' rows' covector, at their own material (the host's `WalkerRows::returned`)
+        // and the walkers' rows' covector, at their own material (the host's `WalkerRows::returned`)
         let walk_cov = self.walk_cov.borrow_mut().take();
         if let (Some(cov), Some(at), true) = (walk_cov, field.walkers_at(), returning) {
             g.resize(field.material_len(), 0);
@@ -1832,7 +1832,7 @@ impl<'c> Resident<'c> {
                 *slot += v;
             }
         }
-        // [definition; agent-inferred, November 14, G180] Where the field reads twice, the run's covector is both reads' over every batch, released
+        // [definition] Where the field reads twice, the run's covector is both reads' over every batch, released
         // by one bit once, the host's own law (`Constitution::both_reads_mean`), so it is the two reads' mean on any partition; unchanged for a field that
         // reads once. The release is the caller's (`Resident::run`), once over every group of the section.
         let met_by_head = self.timed(Kind::Copy, || card.fetch_range(met, 0, heads)).map_err(device)?;
@@ -1860,7 +1860,7 @@ impl<'c> Resident<'c> {
             self.times.reads += 1;
             self.times.read_ns += started.elapsed().as_nanos();
         }
-        // [measurement; theory, November 13, P56 item 4] The run's end: the next run's `outside_the_card` is the host's time between runs.
+        // [measurement] The run's end: the next run's `outside_the_card` is the host's time between runs.
         self.mark("run_end");
         Ok((faces, read_logits, g, rows, echoes))
     }
@@ -1869,7 +1869,7 @@ impl<'c> Resident<'c> {
     /// that read them (the host's tables kept beside them for the reverse and the readings).
     pub(crate) fn stage(&self, regions: &[Region], a: usize, dw: usize, declaration: &Declaration, words: &mut Words) -> Result<Staged<'c>> {
         // The batch's sites, region by region, and the carried mixtures as one list a site.
-        // [realization; November 15, Brandon 15:19 "40 minutes a lap is a lot"] Each region's lists are built on its own core and then
+        // [realization] Each region's lists are built on its own core and then
         // joined in region order, so every list is the regions' lists one after another, the same words as the one-thread walk; only the
         // offsets (`region_off`, `region_eoff`, `region_soff`, `dstart`, `ostart`, `mix_off`) are prefixes over the regions before.
         let any_echo = regions.iter().any(|r| r.echo.iter().any(Option::is_some));
@@ -1967,7 +1967,7 @@ impl<'c> Resident<'c> {
         let mut region_off = Vec::with_capacity(regions.len() + 1);
         region_off.push(0u32);
         let mut region_eoff = Vec::with_capacity(regions.len());
-        // [theory, November 12, P51] The skins' support stride: each region's prefix of `S_r K_r`, and their sum.
+        // The skins' support stride: each region's prefix of `S_r K_r`, and their sum.
         let (mut region_soff, mut skin_entries) = (Vec::<u64>::with_capacity(regions.len() + 1), 0usize);
         let mut classes = Vec::with_capacity(sites);
         let mut unresolved = Vec::with_capacity(sites);
@@ -1981,7 +1981,7 @@ impl<'c> Resident<'c> {
         let (mut dlist, mut dstart, mut olist, mut ostart) = (Vec::<u32>::new(), Vec::<u32>::with_capacity(regions.len() + 1), Vec::<u32>::new(), Vec::<u32>::with_capacity(regions.len() + 1));
         // Each site's region's weight in the joint code (§16.23, `Region::weight`), for the reverse.
         let mut site_weight: Vec<(u64, u64)> = Vec::with_capacity(sites);
-        // [the lead, November 23] An open place read and not compared (`Resident::strand_skip`) takes weight zero, as the first place does.
+        // An open place read and not compared (`Resident::strand_skip`) takes weight zero, as the first place does.
         let skip: Vec<Vec<bool>> = {
             let k = self.strand_skip.borrow();
             if k.len() == regions.len() { k.clone() } else { Vec::new() }
@@ -2012,7 +2012,7 @@ impl<'c> Resident<'c> {
             mix_class.extend_from_slice(&l.mix_class);
             mix_share.extend_from_slice(&l.mix_share);
             region_off.push(site_region.len() as u32);
-            // [theory, November 12, P51] The region's support stride `K_r = NEAR_SLOTS + D_r` a row (the clock's skins).
+            // The region's support stride `K_r = NEAR_SLOTS + D_r` a row (the clock's skins).
             skin_entries += s * (2 * (NEAR - 1) + definites);
         }
         region_soff.push(skin_entries as u64);
@@ -2031,7 +2031,7 @@ impl<'c> Resident<'c> {
         // A batch with no carried site still uploads one word, so every buffer has an address.
         let (mix_class_up, mix_share_up) = if mix_class.is_empty() { (vec![0u32], vec![0u32]) } else { (mix_class.clone(), mix_share.clone()) };
         // The batch's site and region tables go up in one transfer.
-        // [measurement; theory, November 13, P56 item 4] The batch's lists and tables, built from its regions and the declaration alone.
+        // [measurement] The batch's lists and tables, built from its regions and the declaration alone.
         self.mark("stage_lists");
         let mut pack = Packed::default();
         let site_region_at = pack.put(&site_region);
@@ -2056,7 +2056,7 @@ impl<'c> Resident<'c> {
             let place: Vec<u32> = regions.iter().zip(&heard).flat_map(|(r, &n)| (0..r.classes.len() as u32).map(move |t| if t >= n { t - n } else { t })).collect();
             (pack.put(&place), pack.put(&heard))
         });
-        // [the lead, November 25] Each open place's stretch start in a joined passage (`FieldWords::site_stretch`): the last start at or before its place.
+        // Each open place's stretch start in a joined passage (`FieldWords::site_stretch`): the last start at or before its place.
         let stretch_at = {
             let starts = self.strand_stretch.borrow();
             (!heard.is_empty() && starts.len() == regions.len() && starts.iter().any(|s| !s.is_empty())).then(|| {
@@ -2069,7 +2069,7 @@ impl<'c> Resident<'c> {
                 pack.put(&at)
             })
         };
-        // [theory, November 12, P50 step 2] The moment modes' map (the moment kernels' `cmap`, `moment_modes`), for the clock's fill.
+        // The moment modes' map (the moment kernels' `cmap`, `moment_modes`), for the clock's fill.
         let d = declaration;
         let mcmap: Vec<u32> = (0..d.heads).filter(|&h| d.carries_moment(h)).flat_map(|h| (0..d.modes).map(move |li| (h * d.modes + li) as u32 | if d.is_depth(h) { 1 << 31 } else { 0 })).collect();
         let mcmap_at = pack.put(if mcmap.is_empty() { &[0u32][..] } else { &mcmap[..] });
@@ -2110,7 +2110,7 @@ impl<'c> Resident<'c> {
         Ok(Staged { site_pos, region_off, classes, unresolved, definite, echo_has, mix_off, mix_class, mix_share, site_weight, pairs, skin_entries, sites, _tables: tables, status, _x: x })
     }
 
-    /// [realization; agent-inferred, November 14, the ring record §4] **A batch's base** ([`BatchBase`]): the regions staged, the base clock formed
+    /// [realization] **A batch's base** ([`BatchBase`]): the regions staged, the base clock formed
     /// (its paces, skin addresses and frames), the site moments on it, the opening's comparison's forward wherever a read of the batch reads it
     /// (`returning`: the batch's last read returns; a level reads its news in every read), the level's news fetched and its cut staged. The
     /// opening's forward is kept only where the last read compares it (it returns through it before its ticks), and dropped here otherwise.
@@ -2135,7 +2135,7 @@ impl<'c> Resident<'c> {
         let saddr = self.timed(Kind::Alloc, || self.take::<i64>((3 * paced * n * sites).max(1))).map_err(device)?;
         let plain = self.timed(Kind::Alloc, || self.take::<u8>((paced * regions.len()).max(1))).map_err(device)?;
         let pframe = self.timed(Kind::Alloc, || self.take::<i64>((2 * paced * sites * n).max(1))).map_err(device)?;
-        // [theory, November 12, P50 step 1 and P51] The clock's skins (`skin_fill`): a word a paced head, support entry and mode at the row's support
+        // The clock's skins (`skin_fill`): a word a paced head, support entry and mode at the row's support
         // stride (`E2` entries), and a word a paced head, site, crowd slot and mode; one store for the batch, formed again at each clock.
         let skins = if paced > 0 {
             let pair_words = paced * st.skin_entries * n;
@@ -2145,7 +2145,7 @@ impl<'c> Resident<'c> {
             None
         };
         (words.skin, words.cskin) = skins.as_ref().map_or((0, 0), |(a, b)| (a.device_ptr(), b.device_ptr()));
-        // [theory, November 12, P50 step 2] A clock's near phases (two words) and skins (one) a moment mode, site and near offset; one store, formed
+        // A clock's near phases (two words) and skins (one) a moment mode, site and near offset; one store, formed
         // again for each clock where its moments are read (`clock_fill`).
         let tm = d.moment_modes();
         let clock_store = if paced > 0 && tm > 0 {
@@ -2161,7 +2161,7 @@ impl<'c> Resident<'c> {
         words.saddr = saddr.device_ptr();
         words.plain = plain.device_ptr();
         words.pframe = pframe.device_ptr();
-        // [the lead, November 25] The base clock's second skin addresses, near and crowd skins and moments, where the rings hold second fades.
+        // The base clock's second skin addresses, near and crowd skins and moments, where the rings hold second fades.
         let second_stores = match self.second_fade.get() {
             Some(mut s) => {
                 let saddr2 = self.timed(Kind::Alloc, || self.take::<i64>((3 * paced * n * sites).max(1))).map_err(device)?;
@@ -2177,7 +2177,7 @@ impl<'c> Resident<'c> {
             }
             None => None,
         };
-        // [measurement; theory, November 13, P56 item 4] The batch's clocks' takes.
+        // [measurement] The batch's clocks' takes.
         self.mark("batch_takes");
         // [the strand's two streams] A batch of passages read by two streams (the stage's `region_heard`).
         let strand = words.region_heard != 0;
@@ -2192,11 +2192,11 @@ impl<'c> Resident<'c> {
         }
         // [P60 item 2] The opening is compared in a training read where the field has the opening's lift: the standing moments' operands are kept.
         let compared = d.opening && returning;
-        // [theory, November 13, the design record §4.9] A level reads the opening's news in every pass, so the opening's forward runs
+        // A level reads the opening's news in every pass, so the opening's forward runs
         // wherever a level stands; its comparison and return only where the pass returns.
         let opened = d.opening && (returning || field.scale.is_some());
         let kept_moments = self.moments(field, words, regions.len(), sites, opened || strand)?;
-        // [the lead, November 25] The second fades' moments on the same clock at the second skins ([`SecondFade`]): their skin addresses, then
+        // The second fades' moments on the same clock at the second skins ([`SecondFade`]): their skin addresses, then
         // the moments' own kernels on the second words, kept where the opening or a strand reads their cavity.
         let kept_second = match self.second_words(words) {
             Some(mut w2) => {
@@ -2259,7 +2259,7 @@ impl<'c> Resident<'c> {
             }
             _ => (None, None),
         };
-        // [the formal thread, November 28 10:58 UTC] Her face's expectation of the level's rise store's mean news at every place, where the
+        // Her face's expectation of the level's rise store's mean news at every place, where the
         // store is charged (`field_level_rise_expect`, the host's `rise_expect`), read to the host, which names the store's ends in time.
         let charged = field.scale.as_deref().and_then(|s| s.units.as_ref()).filter(|u| u.charged());
         let expect: Option<Vec<(i128, i128)>> = match (opening.as_ref(), charged) {
@@ -2305,7 +2305,7 @@ impl<'c> Resident<'c> {
             return Err(TowerError::Refused("a tower is read with its packets' level"));
         }
         // [the ring record §4] A first read is the built read: no logits, no kept rows, no mark of its own, and none of the readings below (they
-        // read the second read, the field's). [definition; agent-inferred, November 14, G180] Where the pass returns, the first read returns too,
+        // read the second read, the field's). [definition] Where the pass returns, the first read returns too,
         // into the same covector: both reads are compared (the host's `Constitution::returned` with `Forward::first`), and the run halves the sum once.
         let reading = first.is_none();
         if !reading && (logits || keep.is_some() || words.mark_share != 0) {
@@ -2325,14 +2325,14 @@ impl<'c> Resident<'c> {
         // echo (§15.3: the round trips of consecutive ticks, so every tick is kept).
         let stored = returning || keep.is_some() || logits;
         let kept = returning || logits;
-        // [theory, November 13, P56 step 6] The pairs' block `e` is read past its rows' supports only by a logits read (the echo's round trips at the reverse
+        // The pairs' block `e` is read past its rows' supports only by a logits read (the echo's round trips at the reverse
         // pair, the held rows and the rows' currents over every entry of a row) and by a landmark read (whole rows fetched): only those take it zeroed.
         let dense = logits || keep.is_some();
         // The read before's level ticks end before this read's are taken.
         if let Some(tb) = base.tb.as_mut() {
             tb.ticks = Vec::new();
         }
-        // [the lead, November 30] A field with heard rows stores its heard tick's shares in every forward, so its ticks hold the crowds' shares too.
+        // A field with heard rows stores its heard tick's shares in every forward, so its ticks hold the crowds' shares too.
         let ticks: Vec<Tick> = (0..if kept { d.ticks } else { 1 }).map(|_| self.tick(sites, pairs, regions.len(), field, stored || field.heard.is_some(), returning, dense)).collect::<Result<_>>()?;
         // The round trips a site's echo sums (128 bits a site), over the heads and the ticks.
         let trips = self.timed(Kind::Alloc, || self.take_zeroed::<i128>(sites.max(1))).map_err(device)?;
@@ -2345,10 +2345,10 @@ impl<'c> Resident<'c> {
         let base_clock = base.clock();
         set_clock(words, None, base_clock);
         let t64 = sites as u64;
-        // [measurement; theory, November 13, P56 item 4] The read's ticks' takes.
+        // [measurement] The read's ticks' takes.
         self.mark("batch_takes");
         self.launch("field_open", Self::cells(t64 * dw as u64), THREADS, &mut [arg(words)])?;
-        // [realization; agent-inferred, November 14] A read after the first forms the base clock's phases and skins again (`clock_fill`, as the base's
+        // [realization] A read after the first forms the base clock's phases and skins again (`clock_fill`, as the base's
         // moments did): the first read's blanks formed their own clocks' in the same stores, and the crowds and the moments read the clock's.
         if base.reads > 0 {
             self.clock_fill(field, words, sites)?;
@@ -2357,12 +2357,12 @@ impl<'c> Resident<'c> {
         // The moment's chart into the face (§16.22, the host's `Constitution::open`): `x⁰ += release(C s + b, 24)`.
         let (mface, mface_bias, rmface) = moment_face(field);
         self.affine("field_affine_x64", words, mface, mface_bias, rmface, dw, m2, words.moment, m2, 0, dw, words.x, false)?;
-        // [the lead, November 25] The second fades' chart into the face (the host's `Constitution::twin_term`): `x⁰ += release(C′ s′, 24)`, no bias.
+        // The second fades' chart into the face (the host's `Constitution::twin_term`): `x⁰ += release(C′ s′, 24)`, no bias.
         if let Some(s2) = self.second_fade.get() {
             let (tface, rtface) = twin_face(field);
             self.affine("field_affine_x64", words, tface, u64::MAX, rtface, dw, m2, s2.moment, m2, 0, dw, words.x, false)?;
         }
-        // [realization; the Opus thread's order of December 4 (the write-back, arm A)] **The ring written into the medium** (the host's
+        // [realization] **The ring written into the medium** (the host's
         // `RingRows::scan_written`): each strand region's open sites' openings fetched, the ring's scan on the host (the regions in parallel,
         // the rows read once), and each source added into the medium at its known and open sites before the ticks, so every tick reads it.
         *self.ring_written.borrow_mut() = None;
@@ -2404,13 +2404,13 @@ impl<'c> Resident<'c> {
                 self.mark("ring_written");
             }
         }
-        // [realization; theory, November 13, G144] **The opening's return runs at the end of its own forward, before the ticks.** It reads only its
+        // [realization] **The opening's return runs at the end of its own forward, before the ticks.** It reads only its
         // forward's buffers, the constitution, the base clock's frames and clocks (the words hold the base clock here and again at the reverse's start,
         // and its kernels read no filled clock store) and the stage's host arrays; it adds into `g` and into the base clock's two covectors, taken here
         // zeroed and handed to the reverse as its own, every one an integer sum, so the order is the realization's. Its forward's buffers end here,
         // so none stands beside the ticks, the face or the reverse: held across them they added a buffer to each class they share, and the card's pool
         // passed its budget by about a tenth of a gigabyte, freeing and allocating again at three take sites every section (G143's profiled logs).
-        // [realization; agent-inferred, November 14] The forward is the base's (formed once a batch), and the first read that returns takes it.
+        // [realization] The forward is the base's (formed once a batch), and the first read that returns takes it.
         // [G180] Where the field reads twice both reads return, and the opening's comparison gives each the same bits (it reads the base clock and
         // the cavity openings, no read's own state, as the host's `opening_compare_return` reads `pass.paces`): the first read returns it once into
         // its own buffer, takes that twice into `g` (`field_wide_add`), and leaves a copy of the base clock's covectors it gave for the second
@@ -2483,14 +2483,14 @@ impl<'c> Resident<'c> {
         let mut clocks: Vec<Option<CardClock<'c>>> = vec![None];
         // [measurement; part P2] The carry circles' gates, where read: one accumulator a batch, added into after each tick's forward from that tick's
         // own gate and leak reads, fetched once the ticks end.
-        // [the lead, November 30, the run-time thread's law] The heard shares as a second face (`HeardJoin::Shares`): its card half joins
+        // The heard shares as a second face (`HeardJoin::Shares`): its card half joins
         // her face after `field_face` and returns from her own (`field_heard_join`, `field_heard_second`). A loud face under it, and a level's
         // join or a unit bank on a field that holds it, have no card realization (the host refuses the second where it meets them).
         let shares_joined = field.heard.as_ref().is_some_and(|hr| matches!(hr.join, holonics_engine::field::heard::HeardJoin::Shares | holonics_engine::field::heard::HeardJoin::Fovea));
         if shares_joined && field.declaration.loud {
             return Err(TowerError::Refused("the heard shares' second face under a loud face has no card realization"));
         }
-        // [the lead, November 30] The heard rows' bins, `[t][A]` (`field_heard_bins`), where the field holds heard rows and the batch is a
+        // The heard rows' bins, `[t][A]` (`field_heard_bins`), where the field holds heard rows and the batch is a
         // passage read by two streams (`Resident::strand_heard`): the host reads the heard rows in the strand's pass alone
         // (`Constitution::strand_pass`), so a region of the law's batch (a prose region's open places at their domain's weight) meets none.
         let strand_batch = {
@@ -2498,7 +2498,7 @@ impl<'c> Resident<'c> {
             !h.is_empty() && h.len() == regions.len()
         };
         let heard_bins = if field.heard.is_some() && strand_batch { Some(self.timed(Kind::Alloc, || self.take_zeroed::<u64>((sites * a).max(1))).map_err(device)?) } else { None };
-        // [the lead, November 30] The woven strings (`HeardRows::weave`): each string's row `[k][t][A]` at its own tick and head (the block's
+        // The woven strings (`HeardRows::weave`): each string's row `[k][t][A]` at its own tick and head (the block's
         // own first), and the strings' grips, where the block weaves; the joint is formed into `heard_bins` once the ticks end.
         let woven: Option<(Pooled<'c, u64>, CardBuffer<'c, i32>, Vec<(usize, usize)>)> = match (field.heard.as_ref().filter(|hr| !hr.weave.is_empty()), heard_bins.as_ref()) {
             (Some(hr), Some(_)) => {
@@ -2510,7 +2510,7 @@ impl<'c> Resident<'c> {
             _ => None,
         };
         let gate_acc = if reading && d.carry > 0 && self.carry_gates.borrow().is_some() { Some(self.timed(Kind::Alloc, || self.take_zeroed::<u64>(2 * d.carry + 1)).map_err(device)?) } else { None };
-        // [the lead, December 1] The chart's facets drive the circles they read: their operands go up before the ticks run, with the drive's
+        // The chart's facets drive the circles they read: their operands go up before the ticks run, with the drive's
         // return's sums at zero.
         let facet_bufs = match (field.chart.as_ref(), strand_batch) {
             (Some(c), true) => {
@@ -2533,21 +2533,21 @@ impl<'c> Resident<'c> {
             if let (Some(tr), Some(tb)) = (tower.as_deref_mut(), tb) {
                 if k == tr.split {
                     self.tower_forward(field, words, tr, tb, regions.len(), stored, returning, kept)?;
-                    // [the lead, November 28] The level's face, on the host beside the card, on the read the forward formed.
+                    // The level's face, on the host beside the card, on the read the forward formed.
                     self.unit_face_host(field, tr, tb)?;
                 }
             }
             self.tick.set(Some(k as u32));
             self.tick_forward(field, words, &ticks, k, kept, stored, keep.is_some(), logits, returning, pr.device_ptr(), sites, pairs, regions.len())?;
             self.tick.set(None);
-            // [definition; the lead, November 30] The heard rows' bins (`Constitution::heard`): each open place's share a symbol over the
+            // [definition] The heard rows' bins (`Constitution::heard`): each open place's share a symbol over the
             // heard head's row at the heard tick, while that tick's pair block stands.
             if let (Some(hr), Some(bins), None) = (field.heard.as_ref().filter(|hr| hr.tick == k && hr.join != holonics_engine::field::heard::HeardJoin::Fovea), heard_bins.as_ref(), woven.as_ref()) {
                 let tick = &ticks[if kept { k } else { 0 }];
                 let (mut ep, mut hh, mut bp) = (tick.e.device_ptr(), hr.head as u32, bins.device_ptr());
                 self.launch("field_heard_bins", Self::cells(sites as u64), THREADS, &mut [arg(words), arg(&mut ep), arg(&mut hh), arg(&mut bp)])?;
             }
-            // [the lead, November 30] Each woven string at its own tick, into its own row.
+            // Each woven string at its own tick, into its own row.
             if let Some((rows, _, strings)) = woven.as_ref() {
                 for (j, &(_, hk)) in strings.iter().enumerate().filter(|&(_, &(tk, _))| tk == k) {
                     let tick = &ticks[if kept { k } else { 0 }];
@@ -2597,7 +2597,7 @@ impl<'c> Resident<'c> {
                 out.push(read);
             }
         }
-        // [measurement; theory, November 13, P57 item 2 (G132)] The charts by stage, where they are read: each tick's chart at its opening,
+        // [measurement] The charts by stage, where they are read: each tick's chart at its opening,
         // gathered at the open sites (`field_gather_rows32`), and after the last tick the face's (below).
         let open_at: Vec<u32> = (0..sites as u32).filter(|&t| unresolved[t as usize] != 0).collect();
         let mut stage_rows: Option<Vec<Vec<i32>>> = None;
@@ -2615,7 +2615,7 @@ impl<'c> Resident<'c> {
             }
             stage_rows = Some(stages);
         }
-        // [measurement; Brandon, November 15 00:58Z] The lanes' scales by stage, where they are read: each tick's at its opening (below),
+        // [measurement] The lanes' scales by stage, where they are read: each tick's at its opening (below),
         // and after the last tick the face's (the stage the faces read). Every site's scales are fetched and the open sites' kept.
         let mut stage_scales: Option<Vec<Vec<i128>>> = None;
         if reading && self.tick_scales.borrow().is_some() {
@@ -2727,7 +2727,7 @@ impl<'c> Resident<'c> {
         set_clock(words, None, base_clock);
         // The faces at the unresolved sites.
         let fread = self.timed(Kind::Alloc, || self.take::<i32>(sites * dw)).map_err(device)?;
-        // [realization; theory, November 13, P58 item 2] The face's scale and totals, and the lift below, are taken without zeroing: each word
+        // [realization] The face's scale and totals, and the lift below, are taken without zeroing: each word
         // read is written first, at the open sites (`unresolved`) alone. `field_chart` writes every lane's scale of an open site, and its one reader,
         // `field_ratio_adjoint` (the reverse's, on the same sites), reads the scale only there. `field_face` writes an open site's total, and its
         // readers read it only there: `field_face_covector`, the host's faces at the batch's end and a port's places (`unresolved[t] != 0`).
@@ -2749,9 +2749,9 @@ impl<'c> Resident<'c> {
         let lift = self.timed(Kind::Alloc, || self.take::<i64>(sites * dw)).map_err(device)?;
         let lift_bias = field.layout().lift_bias as u64;
         self.affine("field_affine_x32", words, words.read, lift_bias, words.rread, dw, dw, fread.device_ptr(), dw, lift.device_ptr(), dw, 0, true)?;
-        // [definition; the lead, November 30] The heard rows in the lift (`Constitution::heard`): each open place's gate from its read, then
+        // [definition] The heard rows in the lift (`Constitution::heard`): each open place's gate from its read, then
         // its bins' encodings gated into the lift before the tied face reads it. The gate stays for the reverse.
-        // [the lead, November 30] The woven joint into the row the second face reads (`field_heard_woven`).
+        // The woven joint into the row the second face reads (`field_heard_woven`).
         if let (Some((rows, grips, strings)), Some(bins)) = (woven.as_ref(), heard_bins.as_ref()) {
             let (mut rp, mut kk, mut gp, mut bp) = (rows.device_ptr(), strings.len() as u32, grips.device_ptr(), bins.device_ptr());
             self.launch("field_heard_woven", Self::warps(t64), THREADS, &mut [arg(words), arg(&mut rp), arg(&mut kk), arg(&mut gp), arg(&mut bp)])?;
@@ -2771,7 +2771,7 @@ impl<'c> Resident<'c> {
             }
             _ => None,
         };
-        // [Brandon, November 15 02:06Z] Where the face reads its sites' loudness (the host's `Constitution::loud_beta` and `Constitution::tied_sharp`): each open
+        // Where the face reads its sites' loudness (the host's `Constitution::loud_beta` and `Constitution::tied_sharp`): each open
         // site's sharpness from the face's lanes' powers, then the face at it, the plain face kept for the return.
         let loud = if field.declaration.loud {
             let lanes = field.declaration.lanes;
@@ -2796,7 +2796,7 @@ impl<'c> Resident<'c> {
             let mut zp = z.device_ptr();
             self.launch("field_echo_apply", Self::cells((sites * a) as u64), THREADS, &mut [arg(words), arg(&mut zp)])?;
         }
-        // [the lead, November 30, #1314] The chart's term on the logits at each open place of a strand's batch (`field_chart_s`,
+        // The chart's term on the logits at each open place of a strand's batch (`field_chart_s`,
         // `field_chart_logits`), from the last tick's charges of the bank's circles; its operands stay for the reverse.
         let chart_card = match (field.chart.as_ref(), strand_batch) {
             (Some(c), true) => {
@@ -2815,10 +2815,10 @@ impl<'c> Resident<'c> {
         };
         let (mut zp, mut mp, mut tp) = (z.device_ptr(), masses.device_ptr(), totals.device_ptr());
         self.launch("field_face", Self::warps(t64), THREADS, &mut [arg(words), arg(&mut zp), arg(&mut mp), arg(&mut tp)])?;
-        // [the lead, December 1] The fovea (the host's `field::fovea` in the strand's pass): the codes the face before it gave each place's
+        // The fovea (the host's `field::fovea` in the strand's pass): the codes the face before it gave each place's
         // symbol, each lag's evidence and weight, each place's shares, the fovea's term on the logits, and the face again.
         let fovea_card = match (field.fovea.as_ref(), strand_batch) {
-            // [realization; the lead, December 3, the walk's record §13.7] **The walkers** (the host's strand pass under
+            // [realization] **The walkers** (the host's strand pass under
             // `Constitution::walkers`): her bare face (the chart's term in, the fovea's map not yet) gathered at each region's symbols on the
             // card, one scan of each region on the host, and the offers' shares and mass uploaded as the fovea's compact shares, which the map
             // reads at `2^(−16)` and the vote's bins at `2^(−63)`. No hypothesis, kind or switch kernel runs: the walk stands in their place.
@@ -3051,7 +3051,7 @@ impl<'c> Resident<'c> {
                 let fval = self.timed(Kind::Alloc, || self.take::<i64>((sites * a).max(1))).map_err(device)?;
                 let fnum = self.timed(Kind::Alloc, || self.take::<u32>(sites.max(1))).map_err(device)?;
                 let ftop = self.timed(Kind::Alloc, || self.take::<i64>(sites.max(1))).map_err(device)?;
-                // [the lead, December 1] the parafovea's weights and shares where the fovea previews (one word each otherwise, unread)
+                // the parafovea's weights and shares where the fovea previews (one word each otherwise, unread)
                 let preview = u32::from(f.previews());
                 let per = if f.previews() { (sites * a).max(1) } else { 1 };
                 let weights2 = self.timed(Kind::Alloc, || self.take_zeroed::<i128>(per)).map_err(device)?;
@@ -3060,17 +3060,17 @@ impl<'c> Resident<'c> {
                 let fnum2 = self.timed(Kind::Alloc, || self.take::<u32>(if f.previews() { sites.max(1) } else { 1 })).map_err(device)?;
                 let (mut mp1, mut tp1, mut cp1) = (masses.device_ptr(), totals.device_ptr(), codes.device_ptr());
                 self.launch("field_fovea_codes", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut mp1), arg(&mut tp1), arg(&mut cp1)])?;
-                // [the lead, December 2] the prior relative to her act: each site's act's first place (the host's `act_at` over its
+                // the prior relative to her act: each site's act's first place (the host's `act_at` over its
                 // region's spans, `0xffffffff` outside every act and at a known site), its centres' log-weights, and each site's centres'
                 // weights, classes and shares (one word each where the fovea holds no prior, unread)
                 let hp = f.prior.len();
-                // [the lead, December 2, the formal thread's G33] the centres' slots, the close's after them where the acts' edges stand
-                // [the lead, December 2, the formal thread's G53] and the run from the head edge's after the close's
-                // [the lead, December 3, the formal thread's F2] and the figures' addresses' after the units' edges', where they stand
+                // the centres' slots, the close's after them where the acts' edges stand
+                // and the run from the head edge's after the close's
+                // and the figures' addresses' after the units' edges', where they stand
                 let hs = hp + usize::from(f.edged) + usize::from(f.head_edge) + if f.units { 2 * holonics_engine::field::fovea::UNIT_DEPTH } else { 0 } + if f.units && f.figured { holonics_engine::field::fovea::FIG_ADDRESSES } else { 0 };
-                // [the lead, December 2] and where the kinds read the question, each site's question's first place (`0` where none)
+                // and where the kinds read the question, each site's question's first place (`0` where none)
                 let asked = !f.weigh.is_empty() && f.asked;
-                // [the lead, December 2] the switched series reads the question too, through its switch
+                // the switched series reads the question too, through its switch
                 let switched = !f.switch.is_empty();
                 let needq = asked || switched;
                 let (site_acts, site_quest): (Vec<u32>, Vec<u32>) = {
@@ -3088,10 +3088,10 @@ impl<'c> Resident<'c> {
                         })
                         .unzip()
                 };
-                // [the lead, December 2, the formal thread's G18] under the running switch, each act site's act's first site (its region's
+                // under the running switch, each act site's act's first site (its region's
                 // base, past its known stream, and the act's first place), `0xffffffff` elsewhere
                 let running = !f.switch.is_empty() && f.running;
-                // [the lead, December 2, the formal thread's G22] the split bias and the key's gain: the sites inside an act, and each act's
+                // the split bias and the key's gain: the sites inside an act, and each act's
                 // open sites (its places from the first past place 0, its region's base past its known stream), for the reverse
                 let split = f.switch_biases() == 2;
                 // ([the formal thread's S1] and where the switch is read at each place, whose slopes take the sites inside an act)
@@ -3139,14 +3139,14 @@ impl<'c> Resident<'c> {
                 let pw = self.timed(Kind::Alloc, || self.take::<i128>(per_h)).map_err(device)?;
                 let pcls = self.timed(Kind::Alloc, || self.take::<u32>(per_h)).map_err(device)?;
                 let ps = self.timed(Kind::Alloc, || self.take::<i64>(per_h)).map_err(device)?;
-                // [the lead, December 2] where her state weighs the hypotheses: each kind's log-weight from her read, the kind carrying the
+                // where her state weighs the hypotheses: each kind's log-weight from her read, the kind carrying the
                 // top evidence and the mirrors' weights by class (one word each where unweighed, unread)
                 let kk = if f.weigh.is_empty() { 0 } else { f.kinds() };
                 let weigh_up = self.card.upload(if kk == 0 { &[0i32][..] } else { &f.weigh[..] }).map_err(device)?;
                 let kt = self.timed(Kind::Alloc, || self.take::<i64>((sites * kk).max(1))).map_err(device)?;
                 let sw = if kk == 0 { 0 } else { f.slope_width() };
                 let dw_f = f.width;
-                // [the lead, December 2, the formal thread's G28] where the kinds read the question's head, its mean read stands after the
+                // where the kinds read the question's head, its mean read stands after the
                 // question's whole in the same buffer (`[sites][D]` twice), the switch reading the first and the kinds the second
                 let head = asked && f.head;
                 let qbar = self.timed(Kind::Alloc, || self.take::<i32>(if needq { (sites * dw_f * if head { 2 } else { 1 }).max(1) } else { 1 })).map_err(device)?;
@@ -3156,7 +3156,7 @@ impl<'c> Resident<'c> {
                 }
                 // the head's end at each act site, read on the host from her face's codes before the fovea (`FoveaRows::head_end`), the
                 // head's mean read by the same kernel with that end in place of the act's first place
-                // [the lead, December 2, the formal thread's G33] and where the acts' edges stand, each act site's question's first place,
+                // and where the acts' edges stand, each act site's question's first place,
                 // head's end and operand's end (`[t][3]`)
                 let mut site_spans: Vec<u32> = Vec::new();
                 if head || f.edged {
@@ -3166,7 +3166,7 @@ impl<'c> Resident<'c> {
                     if f.edged {
                         site_spans = vec![0; 3 * sites];
                     }
-                    // [the lead, December 2, the formal thread's G51 and G56] where the keys read the head's strand face, each act site's face
+                    // where the keys read the head's strand face, each act site's face
                     // on the host from the field it reads (`Constitution::head_face`), its end the span's head edge
                     let mut faces: Vec<i32> = if f.head_face { vec![0; sites * dw_f] } else { Vec::new() };
                     let mut base = 0usize;
@@ -3175,7 +3175,7 @@ impl<'c> Resident<'c> {
                         let len = region.classes.len();
                         let spans: &[(usize, usize, usize)] = acts.get(r).map_or(&[], Vec::as_slice);
                         let open = &cs[(base + n).min(base + len)..base + len];
-                        // [the lead, December 2] the act's places' own classes are the known stream's (an open place carries the class it is
+                        // the act's places' own classes are the known stream's (an open place carries the class it is
                         // compared with, `0` where it is not compared): the host reads its spans and the head's strand face from these
                         let open_classes = if n > 0 && 2 * n == len { &region.classes[..n] } else { &region.classes[n.min(len)..len] };
                         for t in n..len {
@@ -3212,7 +3212,7 @@ impl<'c> Resident<'c> {
                 let ftot = self.timed(Kind::Alloc, || self.take::<i128>(sites.max(1))).map_err(device)?;
                 if kk > 0 {
                     let (mut rp0, mut wp0, mut k0, mut ktp0, mut sw0, mut qb0, mut ap0) = (fread.device_ptr(), weigh_up.device_ptr(), kk as u32, kt.device_ptr(), sw as u32, qkinds, acts_up.device_ptr());
-                    // [the lead, December 2, the formal thread's G53] the run from the head edge's kind, which carries the weighing's third bias
+                    // the run from the head edge's kind, which carries the weighing's third bias
                     let mut he0 = if f.head_edge { (3 + hp) as u32 } else { u32::MAX };
                     // [the formal thread's E1] the first unit kind (the kinds' count where none stand) and whether the head edge's bias stands
                     let (mut ub0, mut hb0) = (if f.units { f.unit_base() as u32 } else { kk as u32 }, u32::from(f.head_edge));
@@ -3235,7 +3235,7 @@ impl<'c> Resident<'c> {
                 let slipping = f.units && f.slipped && kk > 0;
                 let wslip = self.timed(Kind::Alloc, || self.take_zeroed::<i128>(if slipping { (sites * a).max(1) } else { 1 })).map_err(device)?;
                 let (mut gr2, mut ws2) = (if slipping { f.ground.map_or(u32::MAX, |g| g as u32) } else { u32::MAX }, wslip.device_ptr());
-                // [the lead, December 3, the formal thread's F2] the chart's ground where the figures stand, and the runs begun at a figure's
+                // the chart's ground where the figures stand, and the runs begun at a figure's
                 // weights by class
                 let figuring = f.units && f.figured && kk > 0;
                 let wfig = self.timed(Kind::Alloc, || self.take_zeroed::<i128>(if figuring { (sites * a).max(1) } else { 1 })).map_err(device)?;
@@ -3255,7 +3255,7 @@ impl<'c> Resident<'c> {
                 self.launch_shared("field_fovea_logits", (t64 as u32).clamp(1, 65_535), THREADS, (3 * dw * std::mem::size_of::<i64>()) as u32, &mut [arg(words), arg(&mut mp4), arg(&mut fc4), arg(&mut fv4), arg(&mut fn4), arg(&mut zp4), arg(&mut fc24), arg(&mut fv24), arg(&mut fn24), arg(&mut pv4)])?;
                 let (mut zp5, mut mp5, mut tp5) = (z.device_ptr(), masses.device_ptr(), totals.device_ptr());
                 self.launch("field_face", Self::warps(t64), THREADS, &mut [arg(words), arg(&mut zp5), arg(&mut mp5), arg(&mut tp5)])?;
-                // [the lead, December 1] Under the fovea's budget (`HeardJoin::Fovea`) its shares are the second face's bins.
+                // Under the fovea's budget (`HeardJoin::Fovea`) its shares are the second face's bins.
                 if let (Some(bins), true) = (heard_bins.as_ref(), field.heard.as_ref().is_some_and(|hr| hr.join == holonics_engine::field::heard::HeardJoin::Fovea)) {
                     let (mut fc6, mut fv6, mut fn6, mut bp6) = (fcls.device_ptr(), fval.device_ptr(), fnum.device_ptr(), bins.device_ptr());
                     self.launch("field_fovea_bins", Self::cells(t64), THREADS, &mut [arg(words), arg(&mut fc6), arg(&mut fv6), arg(&mut fn6), arg(&mut bp6)])?;
@@ -3267,11 +3267,11 @@ impl<'c> Resident<'c> {
                     }
                 }
                 drop(kt);
-                // [the lead, December 2] the switch's ρ at each site (`field_switch_rho`)
+                // the switch's ρ at each site (`field_switch_rho`)
                 let rho = self.timed(Kind::Alloc, || self.take::<i64>(if switched { sites.max(1) } else { 1 })).map_err(device)?;
                 if switched {
                     let swu = self.card.upload(&f.switch).map_err(device)?;
-                    // [the lead, December 2, the formal thread's G18] under the running switch, each site's evidence for the fovea from her
+                    // under the running switch, each site's evidence for the fovea from her
                     // own face and the fovea's bins (`field_switch_evidence`) before the switch reads it
                     let ev = self.timed(Kind::Alloc, || self.take::<i64>(if running { sites.max(1) } else { 1 })).map_err(device)?;
                     let first_up = self.card.upload(if site_first.is_empty() { &[u32::MAX][..] } else { &site_first[..] }).map_err(device)?;
@@ -3282,7 +3282,7 @@ impl<'c> Resident<'c> {
                         let (mut bp, mut mpe, mut tpe, mut evp) = (bins.device_ptr(), masses.device_ptr(), totals.device_ptr(), ev.device_ptr());
                         self.launch("field_switch_evidence", Self::warps(t64), THREADS, &mut [arg(words), arg(&mut bp), arg(&mut mpe), arg(&mut tpe), arg(&mut evp)])?;
                     }
-                    // [the lead, December 2, the formal thread's G55] the switch's key reads the head's strand face where it is so declared
+                    // the switch's key reads the head's strand face where it is so declared
                     let swq = if f.switch_head && head { qkinds } else { qbar.device_ptr() };
                     let (mut qp, mut ap, mut sp, mut rp, mut evp2, mut fp2, mut run2, mut sp2) = (swq, acts_up.device_ptr(), swu.device_ptr(), rho.device_ptr(), ev.device_ptr(), first_up.device_ptr(), u32::from(running), u32::from(split));
                     // [the formal thread's S1] her reads, where the switch is read at each place
@@ -3293,15 +3293,15 @@ impl<'c> Resident<'c> {
             }
             _ => None,
         };
-        // [the lead, November 30, the run-time thread's law] The heard shares joined with her face under one budget (`field_heard_join`):
+        // The heard shares joined with her face under one budget (`field_heard_join`):
         // every reader after this point (the comparison's code, the writer's draw, a reading) reads the joined face; her own stays for the
         // covector.
-        // [the lead, December 2] Under the meet (`FoveaRows::meet`) the two receivers pool by their precisions (`field_meet_join`) in place of
+        // Under the meet (`FoveaRows::meet`) the two receivers pool by their precisions (`field_meet_join`) in place of
         // the budget, each site's weights `α`, `β` kept for the reverse.
         let meets = field.fovea.as_ref().is_some_and(|f| f.meet) && field.heard.as_ref().is_some_and(|hr| hr.join == holonics_engine::field::heard::HeardJoin::Fovea);
         let switches = field.fovea.as_ref().is_some_and(|f| !f.switch.is_empty()) && field.heard.as_ref().is_some_and(|hr| hr.join == holonics_engine::field::heard::HeardJoin::Fovea);
         let mut meet_ab: Option<Pooled<'c, i128>> = None;
-        // [the lead, December 3] Under the walkers her face votes among what they offer (`field_vote_join`, the host's
+        // Under the walkers her face votes among what they offer (`field_vote_join`, the host's
         // `Constitution::voted_terms`), their mass `ρ` from the scan.
         let votes = field.walkers.is_some() && field.heard.as_ref().is_some_and(|hr| hr.join == holonics_engine::field::heard::HeardJoin::Fovea);
         let heard_own = match (shares_joined, heard_bins.as_ref(), heard_gate.as_ref()) {
@@ -3343,7 +3343,7 @@ impl<'c> Resident<'c> {
             _ => None,
         };
         self.mark("face_launch");
-        // [realization; the Opus lead's order of December 3 (R1)] **The ring** (the host's strand pass under `Constitution::ring`): her
+        // [realization] **The ring** (the host's strand pass under `Constitution::ring`): her
         // faces as they stand (the joins above included) and her read at each open site fetched, one scan of each strand region on the
         // host, and each compared site's joined face written back over hers, so every reader after this point (the comparison's code, its
         // covector, the switch's return, a writer's draw) reads the joined face, as the host's strand pass does. Where the batch returns,
@@ -3433,7 +3433,7 @@ impl<'c> Resident<'c> {
                 }
                 let ms = self.timed(Kind::Copy, || card.fetch_range(&masses, 0, sites * a)).map_err(device)?;
                 let ts = self.timed(Kind::Copy, || card.fetch_range(&totals, 0, sites)).map_err(device)?;
-                // [the run-time thread's build of November 29] the unit bank's join in place of the level's (never both on one level)
+                // the unit bank's join in place of the level's (never both on one level)
                 let (rows, shares, faces) = if banked { self.unit_bank_host(field, tr, tb, &ms, &ts, classes, unresolved, site_weight)? } else { self.unit_join_host(field, tr, tb, &ms, &ts, classes, unresolved, site_weight)? };
                 join_rows = rows;
                 joined_share = vec![None; sites];
@@ -3444,7 +3444,7 @@ impl<'c> Resident<'c> {
                 for (site, f) in faces {
                     joined_face[site] = Some(f);
                 }
-                // [the lead, November 30] A level's join or a unit bank's that reaches a place the heard shares joined is not built (the
+                // A level's join or a unit bank's that reaches a place the heard shares joined is not built (the
                 // host refuses it: its covector is a joined face's against her logits, and under the second face her logits take only her
                 // share of it).
                 if let (true, Some(bins), false) = (shares_joined && heard_own.is_some(), heard_bins.as_ref(), join_rows.0.is_empty()) {
@@ -3520,7 +3520,7 @@ impl<'c> Resident<'c> {
                 _ => None,
             };
             self.reverse(field, words, &ticks, (&clocks, base_clock), g, &fread, &fscale, &lift, &masses, &totals, &classes, &unresolved, &site_pos, &mix_off, &mix_class, &mix_share, &site_weight, &ported, sites, pairs, tower.as_deref_mut().zip(tb), early_clocks, loud.as_ref().map(|(b, l, v)| (&**b, &**l, &**v)), heard, woven.as_ref().map(|(r, gp, st)| (r.device_ptr(), gp.device_ptr(), st.as_slice())), chart_card.as_ref().map(|(chi, _, sb, pqm, cc, bb, jj)| (*chi, *pqm, *cc, *bb, *jj, sb.device_ptr())), fovea_card.as_ref().map(|(_, fc, fv, fnum, ft, (fc2, fv2, fn2, pv), (pc, ps, hp), (pw, wt, wm, tot, tk, wu, kk, nn), (qb, sw, rho, swd))| (fc.device_ptr(), fv.device_ptr(), fnum.device_ptr(), ft.device_ptr(), (fc2.device_ptr(), fv2.device_ptr(), fn2.device_ptr(), *pv), (pc.device_ptr(), ps.device_ptr(), *hp), (pw.device_ptr(), wt.device_ptr(), wm.device_ptr(), tot.device_ptr(), tk.device_ptr(), wu.device_ptr(), *kk, nn.device_ptr()), (qb.device_ptr(), *sw, meet_ab.as_ref().map_or(0, |b| b.device_ptr()), if *swd != 0 { rho.device_ptr() } else { 0 }))))?;
-            // [arm B′, the Opus thread's order of December 4, 06:38 UTC] Where `E_w` takes its covector from its consumers alone, a second
+            // Where `E_w` takes its covector from its consumers alone, a second
             // reverse with her face withheld at every closing place (weight zero, as a place read and not compared), into a covector of its
             // own and the level's own scratch, read to the medium's covector at the ticks' start and no further (the host's
             // `strand_returned_core` without the ring).
@@ -3631,7 +3631,7 @@ impl<'c> Resident<'c> {
                     }
                 }
             }
-            // [the lead, December 1] The facets' drive returned over every tick joins the chart's covector, its columns then its symbols' side.
+            // The facets' drive returned over every tick joins the chart's covector, its columns then its symbols' side.
             if let Some((_, _, dwd, dchid, _)) = facet_bufs.as_ref() {
                 let c = field.chart.as_ref().ok_or(TowerError::Refused("a facet's drive returned on a field with no chart"))?;
                 let mut drive = self.timed(Kind::Copy, || self.card.fetch_range(dwd, 0, c.w.len())).map_err(device)?;
@@ -3674,7 +3674,7 @@ impl<'c> Resident<'c> {
             *out = marks;
             return Ok((Vec::new(), Vec::new(), Rows::new(), Vec::new()));
         }
-        // [realization; theory, November 13, P58 item 3] The training path's faces (`narrow`, no port, no logits, no kept rows): each open site's
+        // [realization] The training path's faces (`narrow`, no port, no logits, no kept rows): each open site's
         // mass at its class and its total, `(m_c, T)`, the words the learner's comparison reads of a face, gathered on the card and fetched alone
         // (8 and 16 octets a site, where the whole faces are 8 octets a site and class). The same pairs as the whole faces give.
         if self.narrow.get() && keep.is_none() && !logits && regions.iter().all(|r| r.port.is_none()) {
@@ -3767,7 +3767,7 @@ impl<'c> Resident<'c> {
     }
 }
 
-/// [agent-inferred, November 1] **Everything a region of `sites` sites allocates in a batch**
+/// **Everything a region of `sites` sites allocates in a batch**
 /// ([`Resident::batch`], `tick`, `reverse`): each kept tick's carriers (the chart's read and scale,
 /// the word and the value and their framed copies, the word's powers, the classes and members, the
 /// masses, the current, the pair contact's read, scale and drives), its class offsets and its weights
@@ -3793,13 +3793,13 @@ pub fn read_octets(d: &Declaration, returning: bool, echo: bool, sites: usize) -
     let probe_site = 4 * h * (1 + 2 * (1u64 << d.class_trits()));
     // The chart's and the pair contact's scales are one a lane (§16.40).
     let lanes = d.lanes as u64;
-    // [theory, November 11 17:25] The carry circles' charts' reads `[t][2C]` (64 bits), and their gate, scan operand and coupled drive `[t][2C]` each
+    // The carry circles' charts' reads `[t][2C]` (64 bits), and their gate, scan operand and coupled drive `[t][2C]` each
     // (32 bits: the gate since November 19, the operand and the drive since November 21).
     let carry_site = (16 + 8 + 8 + 8) * d.carry as u64;
-    // [the lead, November 19] The pump's chart read `[t][2C]` (64 bits) and its `η` `[t][2C]` (32 bits) a tick, and its covector `[t][2C]` on the return.
+    // The pump's chart read `[t][2C]` (64 bits) and its `η` `[t][2C]` (32 bits) a tick, and its covector `[t][2C]` on the return.
     let pump_site = if d.pump { 24 * d.carry as u64 } else { 0 };
     let carry_site = carry_site + pump_site;
-    // [theory, November 12; the triad record §4] The triads' chart read `[t][6J]` and their products `p` and `c^T` `[t][2J]` each, kept a tick.
+    // The triads' chart read `[t][6J]` and their products `p` and `c^T` `[t][2J]` each, kept a tick.
     let triad_site = 8 * 10 * d.triads as u64;
     let tick_site = triad_site + carry_site + 4 * dw + 16 * lanes + 8 * 2 * m2 + 2 * 8 * h * span + 16 * h + 8 * h + 4 * h + 4 * h + 8 * m2 + 4 * dw + 16 * lanes + 3 * 8 * f + (2 * 16 * span + 8) * h + 8 * h * slots + probe_site + 4 * h * span + 8 * h * span + 4 * h * span + 16 * h;
     let tick_fixed = tick_fixed_octets(d);
@@ -3810,13 +3810,13 @@ pub fn read_octets(d: &Declaration, returning: bool, echo: bool, sites: usize) -
     // The moments: the pass's values `[t][2M]`, and a mode's strands, moments, prefix sums and admission
     // (112 octets a site), batched over the modes.
     let tm = d.moment_modes() as u64;
-    // [theory, November 11 04:14, step S] The skin's site addresses: three words a (paced head, mode, site) for the pass's clock and each kept tick's own.
+    // The skin's site addresses: three words a (paced head, mode, site) for the pass's clock and each kept tick's own.
     let address_site = 24 * d.paced_heads() as u64 * d.modes as u64 * (ticks_kept + 1);
     let moment_site = if tm > 0 { 8 * m2 + 112 * tm } else { 0 };
     let moment_site = moment_site + address_site;
     // The reverse adds its covectors (the triads' `δc^T` `[t][2J]` and `δabg` `[t][6J]` among them), the values' sum over the ticks and the
     // moments' return, and the crowds' two difference arrays.
-    // [the lead, November 21] The circles' pair part `h` `[t][2C]` on 64 bits beside their covector (it had stood on 128 bits, uncounted).
+    // The circles' pair part `h` `[t][2C]` on 64 bits beside their covector (it had stood on 128 bits, uncounted).
     let reverse_site = if returning { 8 * 8 * d.triads as u64 + 16 * d.carry as u64 + 16 * d.carry as u64 + if d.pump { 16 * d.carry as u64 } else { 0 } + 8 * m2 + 8 * a + 5 * 8 * dw + 3 * 8 * f + 8 * m2 + 8 * h * span + 2 * 8 * m2 + 16 * m2 + 2 * 16 * span + 112 * tm } else { 0 };
     // [the ring record §4] A field that reads twice holds its first read's shares `[t][A]` through the second read, and its return the marked
     // sites' list and `release(α_b dx, 24)` in each of the three encodings (`[3][t][D]` at most). [G180] Where both reads return, the first
@@ -3902,7 +3902,7 @@ impl Realization for Resident<'_> {
         Ok((faces, g))
     }
 
-    /// [realization; theory, November 13, P58 item 3] The faces' masses at their classes and their totals gathered on the card (`narrow`, read
+    /// [realization] The faces' masses at their classes and their totals gathered on the card (`narrow`, read
     /// at the batch's end), the whole faces where a region has a port (its coupling reads every class of its places).
     fn read_and_return_at_class(&mut self, field: &Constitution, regions: &[Region]) -> Result<(Vec<Vec<Option<(u128, u128)>>>, Vec<i128>)> {
         if regions.iter().any(|r| r.port.is_some()) {
@@ -3921,7 +3921,7 @@ impl Realization for Resident<'_> {
         Ok((pairs, g))
     }
 
-    /// [realization; theory, November 13, P60 items 1d and 2] The training path with the opening compared in the card's own forward: its codes at
+    /// [realization] The training path with the opening compared in the card's own forward: its codes at
     /// every compared place gathered beside the faces' words and the covector of the same read and return.
     fn read_and_return_opening(&mut self, field: &Constitution, regions: &[Region]) -> Result<(Vec<Vec<Option<(u128, u128)>>>, Vec<i128>, Vec<Vec<Option<i64>>>)> {
         self.opening_out.borrow_mut().clear();
@@ -3940,7 +3940,7 @@ impl Realization for Resident<'_> {
         Ok(self.run(field, regions, false, false, None)?.0)
     }
 
-    /// [measurement; theory, November 13, P57 item 2 (G132)] The faces and the open sites' charts by stage, from one forward that keeps every tick.
+    /// [measurement] The faces and the open sites' charts by stage, from one forward that keeps every tick.
     fn read_tick_charts(&mut self, field: &Constitution, regions: &[Region]) -> Result<(Vec<Vec<Option<TowerFace>>>, Vec<Vec<Vec<i32>>>)> {
         *self.tick_charts.borrow_mut() = Some(Vec::new());
         let read = self.run(field, regions, false, true, None);
@@ -3952,7 +3952,7 @@ impl Realization for Resident<'_> {
         Ok((faces, charts))
     }
 
-    /// [measurement; Brandon, November 15 00:58Z] The faces and the open sites' lane scales by stage, from one forward that keeps every tick.
+    /// [measurement] The faces and the open sites' lane scales by stage, from one forward that keeps every tick.
     fn read_tick_scales(&mut self, field: &Constitution, regions: &[Region]) -> Result<(Vec<Vec<Option<TowerFace>>>, Vec<Vec<Vec<i128>>>)> {
         *self.tick_scales.borrow_mut() = Some(Vec::new());
         let read = self.run(field, regions, false, true, None);
@@ -3964,7 +3964,7 @@ impl Realization for Resident<'_> {
         Ok((faces, scales))
     }
 
-    /// [measurement; the lead, November 24, Brandon's 17:36Z on iteration pace] The faces, the open sites' charts and their lane scales by
+    /// [measurement] The faces, the open sites' charts and their lane scales by
     /// stage from one forward that keeps every tick: `run` gathers the charts and fetches the scales under their own cells, so one pass with
     /// both cells set returns what the two reads return one after the other.
     fn read_tick_charts_scales(&mut self, field: &Constitution, regions: &[Region]) -> Result<(Vec<Vec<Option<TowerFace>>>, Vec<Vec<Vec<i32>>>, Vec<Vec<Vec<i128>>>)> {

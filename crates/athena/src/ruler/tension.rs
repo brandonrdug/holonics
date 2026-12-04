@@ -1,4 +1,4 @@
-//! [measurement; the lead, November 16 21:40Z; atlas `contact.effective-tension`, `contact.pool-founding`] **`read-tension`, the tension at the
+//! [measurement] **`read-tension`, the tension at the
 //! strand's return**: what the present faces cannot bridge at a place, written out so that a ruler on the host can read it against a pool of
 //! products of the place's own faces.
 //!
@@ -30,20 +30,20 @@ use std::path::Path;
 /// place (`D` entries on `2^(−24)`), the pair chart `r̂′` there (`D` on `2^(−16)`), the current the tick gathered there (`2M` on `2^(−16)`) and
 /// the triads' products there (`2J` on `2^(−16)`). `dims.tsv` names the four widths.
 pub fn read_tension(args: &[String]) -> Result<()> {
-    // [measurement; the lead, November 16 22:30Z] With `all`, every site of each region is written at every tick (`rows.tsv` then gives the
+    // [measurement] With `all`, every site of each region is written at every tick (`rows.tsv` then gives the
     // row's `site` and whether it is the open one), with the tick's opening chart beside the pair chart (`chart.i32`, what the tick's keys,
     // probes and values read) and, in `shares.tsv`, the open place's row by tick and head: each source site and its share of the row's
     // weight in millionths. A ruler traces a far symbol's way to the open place link by link from them.
-    // [measurement; the lead, November 16 23:00Z] With `carry=MILLI`, every open row carries its lock along the ticks at `γ = MILLI/1000`
+    // [measurement] With `carry=MILLI`, every open row carries its lock along the ticks at `γ = MILLI/1000`
     // ([`holonics_engine::field::Constitution::lock_carry`]): a ruler's forward, read before the stage is a law.
-    // [measurement; the lead, November 17 10:25Z] With `shares`, `shares.tsv` alone of `all`'s files is written (the open place's row by tick
+    // [measurement] With `shares`, `shares.tsv` alone of `all`'s files is written (the open place's row by tick
     // and head), for a ruler that closes a menu of the rows on longer regions without every site's charts on disk.
     let usage = "read-tension UNITS UNITS_SHA KEYS KEYS_SHA CODEC CODEC_SHA FORMS FORMS_SHA STATE STATE_SHA OUT [all] [shares] [mixed] [carry=MILLI]";
     if args.len() < 12 || args.len() > 16 {
         return Err(usage.into());
     }
     let (mut all, mut carry, mut shares_alone) = (false, None, false);
-    // [measurement; the lead, November 17] With `mixed`, each named place is opened with a keyed half of its run's other places open beside it
+    // [measurement] With `mixed`, each named place is opened with a keyed half of its run's other places open beside it
     // (a place joins where [`keyed_bit`] of `label:place:other` is odd), so a place is read as a release meets it, some of
     // its run written and some not; `all` then writes every open site of the region as an open row.
     let mut mixed = false;
@@ -115,13 +115,13 @@ pub fn read_tension(args: &[String]) -> Result<()> {
     println!("TENSION_TEMPER log2_on_2^-24 {}", (0..2 * d.heads).map(|k| learner.field.theta[temper + k].to_string()).collect::<Vec<_>>().join(" "));
     let create = |name: &str| -> Result<std::io::BufWriter<std::fs::File>> { Ok(std::io::BufWriter::new(std::fs::OpenOptions::new().write(true).create_new(true).open(out.join(name))?)) };
     let (mut rows, mut lambda, mut read, mut current, mut products) = (create("rows.tsv")?, create("lambda.i64")?, create("read.i32")?, create("current.i64")?, create("products.i64")?);
-    // [the lead, November 17] With `shares` the named place's opening chart is written beside its row (`chart.i32`, what the site's leg reads).
+    // With `shares` the named place's opening chart is written beside its row (`chart.i32`, what the site's leg reads).
     let (mut chart, mut shares) = (if all || shares_alone { Some(create("chart.i32")?) } else { None }, if all || shares_alone { Some(create("shares.tsv")?) } else { None });
     // With `all`, each site's value word beside its chart (`value.i64`, `2M` entries on `2^(−16)`): what the site offers a row that meets it.
     let mut value = if all { Some(create("value.i64")?) } else { None };
     // The open place's whole face, a record a place in the table's order (`faces.i64`, the code of each of the `A` classes on `2^(−20)` bits).
     let mut faces = create("faces.i64")?;
-    // [measurement; the lead, November 17] Each row's carry circles (`charge.i64` and `gate.i64`, `2C` entries a row, the real parts then the
+    // [measurement] Each row's carry circles (`charge.i64` and `gate.i64`, `2C` entries a row, the real parts then the
     // imaginary: the charge arriving at the site on `2^(−16)` and the site's gate on `2^(−30)`), for a ruler's read of a circle's phase by its
     // harmonics; `dims.tsv` names their width as `charge`.
     let (mut charge, mut gate) = (create("charge.i64")?, create("gate.i64")?);
@@ -254,7 +254,7 @@ pub fn read_tension_store(args: &[String]) -> Result<()> {
     println!("TENSION_LAW role={role} sections={sections} every={every} ticks={ticks} width={dw} current={m2} products={j2} threads={} ms={}", rayon::current_num_threads(), started.elapsed().as_millis());
     let create = |name: &str| -> Result<std::io::BufWriter<std::fs::File>> { Ok(std::io::BufWriter::new(std::fs::OpenOptions::new().write(true).create_new(true).open(out.join(name))?)) };
     let (mut rows, mut lambda, mut read, mut current, mut products) = (create("rows.tsv")?, create("lambda.i64")?, create("read.i32")?, create("current.i64")?, create("products.i64")?);
-    // [measurement; the lead, November 16 23:00Z] Beside them, each row's opening chart (`chart.i32`, what a tick's probes read) and, for every
+    // [measurement] Beside them, each row's opening chart (`chart.i32`, what a tick's probes read) and, for every
     // open site at every tick and head, its row's temperature covector as the reverse forms it before the rows are summed into the head's one
     // entry (`temper.tsv`: `slice`, `section`, `region`, `site`, `tick`, `head`, `δℓ` on `2^(−40)`): the premise of a row's own temperature.
     let (mut chart, mut temper) = (create("chart.i32")?, create("temper.tsv")?);
@@ -263,7 +263,7 @@ pub fn read_tension_store(args: &[String]) -> Result<()> {
     while done < sections {
         let mut regions: Vec<(usize, OwnedRegion)> = Vec::new();
         let (mut in_pairs, mut in_sites) = (0u64, 0u64);
-        // [the lead, November 22] The section's terrain first, as `train-store` draws it ([`crate::store::terrain_section`]), its rows named
+        // The section's terrain first, as `train-store` draws it ([`crate::store::terrain_section`]), its rows named
         // `terrain`: the tension a lap would meet next includes the terrain's share.
         let mut stretches = 0usize;
         if cut.pass.terrain.is_some() {
@@ -285,7 +285,7 @@ pub fn read_tension_store(args: &[String]) -> Result<()> {
         if regions.is_empty() || stretches == 0 {
             break;
         }
-        // [the lead, November 22] A stretch the pass reads by two streams is read on that regime ([`Constitution::strand_tension`]): its rows are
+        // A stretch the pass reads by two streams is read on that regime ([`Constitution::strand_tension`]): its rows are
         // its open places, every place past the first, each compared at its own frontier as the writer compares it.
         let reads: Vec<std::result::Result<holonics_engine::field::CrossingTension, String>> = regions
             .par_iter()
@@ -349,7 +349,7 @@ pub fn carry_of(milli: &str) -> Result<i64> {
     Ok((m << 30) / 1000)
 }
 
-/// [measurement; the lead, November 17, the founding records and the record of the step back] `try-passes UNITS UNITS_SHA KEYS KEYS_SHA CODEC
+/// [measurement] `try-passes UNITS UNITS_SHA KEYS KEYS_SHA CODEC
 /// CODEC_SHA FORMS FORMS_SHA STATE STATE_SHA PASSES RECORDS OUT`: **passes over a small table by the learner's own section step**: the
 /// state's learner takes `PASSES` passes over a forms table (`label<TAB>prompt<TAB>run`, and `suffix` as a fourth field where a row's run
 /// is opened from a keyed place to its end), `RECORDS` records a section, each record a region
@@ -414,7 +414,7 @@ pub fn try_passes(args: &[String], realization: &mut dyn holonics_engine::realiz
             None | Some("") => 0u8,
             Some("suffix") => 1,
             Some("first") => 2,
-            // [the lead, November 21] `strand`: the row read by two streams as the pass reads its frontier ([`OwnedRegion::strand`], with
+            // `strand`: the row read by two streams as the pass reads its frontier ([`OwnedRegion::strand`], with
             // the pass's `past` and `second`), every place compared at its own frontier: the regime the writer (`write-next`) reads a state
             // in whose pass reads so. Why: the dwell on plain rows founded the held sums' digit (0.0005 nats) and its free writes came out
             // 0 of 95, because L76's pass reads by two streams and the writer reads there.
@@ -584,7 +584,7 @@ pub fn try_passes(args: &[String], realization: &mut dyn holonics_engine::realiz
     Ok(())
 }
 
-/// [measurement; the lead, November 17, corrected on Codex's audit of that day] **A keyed draw for a ruler's openings**: the FNV-1a fold of
+/// [measurement] **A keyed draw for a ruler's openings**: the FNV-1a fold of
 /// a key's bytes, finished by a 64-bit mixer (the SplitMix64 finalizer). Why the finish: the openings of the first trials took bit 17 of
 /// the bare fold, and a fold whose last multiplication takes adjacent ASCII digits gives adjacent places nearly the same bit, so 97.8% of
 /// the regions opened one place or the whole run where a half was meant (19,024 whole, 19,347 one place and 859 between, of 39,230; the
@@ -604,7 +604,7 @@ pub(crate) fn key_mix(seed: u64, counter: u64) -> u64 {
     z ^ (z >> 31)
 }
 
-/// [definition; the lead, November 21, drawn out on November 24 for her acts' drafts] **A keyed draw from a face at its own temperature**:
+/// [definition] **A keyed draw from a face at its own temperature**:
 /// a uniform under the letters' mass (`letters`, the void left out unless `stop`) from two draws of the key stream `mix` at the row `k` and
 /// the step, and the class whose cumulative mass passes it. The writer's draw (`write_next`) and her acts' (`store::write_strand`).
 pub(crate) fn keyed_draw(f: &holonics_engine::field::TowerFace, void: usize, stop: bool, letters: u128, mix: &dyn Fn(u64) -> u64, k: usize, step: usize) -> Option<usize> {
@@ -617,7 +617,7 @@ pub(crate) fn keyed_draw(f: &holonics_engine::field::TowerFace, void: usize, sto
     })
 }
 
-/// [measurement; the lead, November 17, the night's text run] `write-next UNITS UNITS_SHA KEYS KEYS_SHA CODEC CODEC_SHA FORMS FORMS_SHA RUN
+/// [measurement] `write-next UNITS UNITS_SHA KEYS KEYS_SHA CODEC CODEC_SHA FORMS FORMS_SHA RUN
 /// OUT STATE STATE_SHA [WINDOW]`: **a write of one place a read, each place the last of its region**: after each prompt `RUN` places are
 /// written one at a time, the place written being the single open site of a region that ends there (the prompt and what was written
 /// before it known, nothing to its right), drawn from its face over the letters by a keyed uniform (the key file's last eight bytes, the
@@ -625,19 +625,19 @@ pub(crate) fn keyed_draw(f: &holonics_engine::field::TowerFace, void: usize, sto
 /// form. Why: a field compared only on the next place of a region that ends there (the trial's rows of a one-place run) is read by the
 /// law's writer in a state it was never compared on, a place with a run of open places to its right, and its first panel came out as
 /// marks (the record of the night's run); this writer meets the compared state place for place. A ruler's writer on a study's states:
-/// the release's law is unchanged. [the lead, November 18] A state whose pass reads its frontier as known streams
+/// the release's law is unchanged. A state whose pass reads its frontier as known streams
 /// ([`holonics_engine::field::StorePass::before`]) is written so: each region's known places hear only what stands before them.
 pub fn write_next(args: &[String], realization: &mut dyn holonics_engine::realization::Realization) -> Result<()> {
-    // [measurement; the lead, November 21, Brandon's 09:00Z] With the last word `stop`, the writer draws the void like any symbol and a
+    // [measurement] With the last word `stop`, the writer draws the void like any symbol and a
     // row's write ends where the void is drawn: where she would stop if she were let.
     let stop = args.last().map(String::as_str) == Some("stop");
     let args = if stop { &args[..args.len() - 1] } else { args };
-    // [definition; the lead, December 1, Brandon's message of 05:43 UTC] With the last word `grip`, she gets a grip on the material before
+    // [definition] With the last word `grip`, she gets a grip on the material before
     // she writes: sections of the panel's prompts alone (every place of each compared, the news of each deposited at the line's own
     // rate) until the prompts' own code stops falling, then the write from the state that stands.
     let grip = args.last().map(String::as_str) == Some("grip");
     let args = if grip { &args[..args.len() - 1] } else { args };
-    // [the lead, December 4, Brandon's 04:07 UTC: a write took most of a step] With the last word `departs`, a row's write ends at its first
+    // With the last word `departs`, a row's write ends at its first
     // place that departs from its reference, or once it has written the reference whole: what a scored panel reads (the rows written whole
     // and each row's first departure) is unchanged, and the places after a departure are not computed. A row that has ended leaves the
     // batch. Before (December 3, R1's arm, e5wl): the rules panel 792 s of a step's 1,480.
@@ -663,7 +663,7 @@ pub fn write_next(args: &[String], realization: &mut dyn holonics_engine::realiz
     if learner.field.declaration.alphabet != codec.alphabet() {
         return Err("a state whose alphabet is not its codec's".into());
     }
-    // [the lead, November 26] A row's prompt and reference may be `hex:` and their octets, two hex digits each, for a passage of any
+    // A row's prompt and reference may be `hex:` and their octets, two hex digits each, for a passage of any
     // octets (the wave's held documents); such a row's prompt, write and reference are written back as `hex:` too.
     let unhex = |h: &str| -> std::result::Result<Vec<u8>, String> {
         if h.len() % 2 != 0 {
@@ -676,7 +676,7 @@ pub fn write_next(args: &[String], realization: &mut dyn holonics_engine::realiz
     let hexed = |b: &[u8]| format!("hex:{}", b.iter().map(|o| format!("{o:02x}")).collect::<String>());
     let mut rows: Vec<(String, Vec<u8>, Vec<usize>, Vec<u8>)> = Vec::new();
     let mut hex_rows: Vec<bool> = Vec::new();
-    // [the lead, December 2, the formal thread's G34] each row's known acts before her own, where the panel is lined (`tools/lined_panel.py`)
+    // each row's known acts before her own, where the panel is lined (`tools/lined_panel.py`)
     let mut known_acts: Vec<Vec<(usize, usize, usize)>> = Vec::new();
     for line in table.lines() {
         let w: Vec<&str> = line.split('\t').collect();
@@ -723,7 +723,7 @@ pub fn write_next(args: &[String], realization: &mut dyn holonics_engine::realiz
     let void = codec.void();
     let mix = |counter: u64| -> u64 { key_mix(seed, counter) };
     let known = learner.pass.as_ref().is_some_and(|p| p.before);
-    // [the lead, November 18] A state whose pass reads its frontier by two streams ([`holonics_engine::field::StorePass::strand`]) is
+    // A state whose pass reads its frontier by two streams ([`holonics_engine::field::StorePass::strand`]) is
     // written by them: the region is the known places and one more site holding the void (heard by no one: a known site hears only what
     // stands before it), and the face read is the open place's at that last place, which hears every known place.
     let strand = learner.pass.as_ref().is_some_and(|p| p.strand);
@@ -745,7 +745,7 @@ pub fn write_next(args: &[String], realization: &mut dyn holonics_engine::realiz
             .map(|&row_at| (row_at, &rows[row_at], &written[row_at]))
             .map(|(row_at, row, w)| {
                 let mut classes: Vec<usize> = row.2.iter().chain(w.iter()).copied().collect();
-                // [the lead, December 2] her act begins at her first written place (where a window drops it, the act is out of view)
+                // her act begins at her first written place (where a window drops it, the act is out of view)
                 let mut act = Some(row.2.len());
                 if let Some(n) = window {
                     let from = classes.len().saturating_sub(n);
@@ -777,10 +777,10 @@ pub fn write_next(args: &[String], realization: &mut dyn holonics_engine::realiz
             if letters == 0 {
                 return Err("a face with no mass on a letter".into());
             }
-            // [measurement; the lead, November 21, Brandon's 09:00Z (whether she seeks the stop the writer withholds)] The face's share on
+            // [measurement] The face's share on
             // the void at each written place, in millionths, beside the draw (`OUT/void.tsv`); the draw itself is unchanged.
             voids[k].push(u64::try_from(f.masses[void].saturating_mul(1_000_000) / f.total.max(1)).unwrap_or(u64::MAX));
-            // [measurement; the lead, November 21, Brandon's 09:15Z (halting by least action)] The face's spread at the place, its entropy
+            // [measurement] The face's spread at the place, its entropy
             // `Σ p·code(p)` on `2^(−20)` bits (each class's code by the face's own law, its mass on `2^(−40)` of the total), beside the draw.
             let spread: i128 = (0..f.masses.len()).filter(|&c| f.masses[c] > 0).map(|c| (i128::try_from((f.masses[c] << 20) / f.total.max(1)).unwrap_or(0) * i128::from(f.code(c))) >> 20).sum();
             spreads[k].push(spread);
@@ -817,7 +817,7 @@ pub fn write_next(args: &[String], realization: &mut dyn holonics_engine::realiz
     Ok(())
 }
 
-/// [the lead, November 26] A row's text as its octets: escaped (`\\n` a line's end), or `hex:` and its octets two hex digits each, for a
+/// A row's text as its octets: escaped (`\\n` a line's end), or `hex:` and its octets two hex digits each, for a
 /// passage of any octets (the wave's held documents), as `read-reach` reads its rows.
 fn row_octets(t: &str) -> std::result::Result<Vec<u8>, String> {
     match t.strip_prefix("hex:") {
@@ -827,7 +827,7 @@ fn row_octets(t: &str) -> std::result::Result<Vec<u8>, String> {
     }
 }
 
-/// [measurement; the lead, November 18, the record of the two streams §14] `read-strand-states UNITS UNITS_SHA KEYS KEYS_SHA CODEC CODEC_SHA
+/// [measurement] `read-strand-states UNITS UNITS_SHA KEYS KEYS_SHA CODEC CODEC_SHA
 /// ROWS ROWS_SHA STATE STATE_SHA OUT [past]`: **what a strand's sites hold, written out for a ruler**. Each row of `ROWS` (`read-far`'s
 /// table: `label<TAB>known text<TAB>next symbol`) is read whole as a passage by two streams, every place known
 /// ([`holonics_engine::field::Constitution::strand_reads`]), with the word `past` its odd contacts facing the past. `OUT/rows.tsv` takes a
@@ -840,7 +840,7 @@ fn row_octets(t: &str) -> std::result::Result<Vec<u8>, String> {
 /// reads (at 512 circles they are 4 KB a place a tick), `OUT/carries.i32`: each known site's carried product before it at the last tick
 /// on every sixteenth circle (`k = 0, 16, 32, …`), real parts then imaginary, on `2^(−16)`
 /// ([`holonics_engine::field::Constitution::strand_carries`]), `OUT/open_last.i32` each open place's read after the last tick (`D` words
-/// a place, the operand its face is linear in), and `dims.tsv` names the circles written and `D`. [the lead, November 21, the reach] With the
+/// a place, the operand its face is linear in), and `dims.tsv` names the circles written and `D`. With the
 /// word `rows` (after `past` where both are given) it writes, in place of the known reads and the gates, `OUT/shares.tsv`: each open
 /// place's row at every tick and head (`row`, `tick`, `head`, `place`, the source's place, its share in millionths, the sources under a
 /// thousandth left out; [`holonics_engine::field::Constitution::strand_open_rows`]), beside `OUT/open_K.i32`.
@@ -909,7 +909,7 @@ pub fn read_strand_states(args: &[String]) -> Result<()> {
         return Ok(());
     }
     if open_rows {
-        // [the lead, November 21] Each open place's row at every tick and head, each source's place and its share in millionths, the
+        // Each open place's row at every tick and head, each source's place and its share in millionths, the
         // sources under a thousandth of the row left out, beside each open place's read after every tick.
         let reads: Vec<(Vec<i32>, Vec<Vec<i32>>)> = rows.par_iter().map(|(_, classes)| field.strand_reads(classes, past).map_err(|e| e.to_string())).collect::<std::result::Result<_, _>>()?;
         let opened: Vec<Vec<Vec<Vec<Vec<(u32, u64)>>>>> = rows.par_iter().map(|(_, classes)| field.strand_open_rows(classes, past).map_err(|e| e.to_string())).collect::<std::result::Result<_, _>>()?;
@@ -976,7 +976,7 @@ pub fn read_strand_states(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [measurement; the lead, November 21, the precision pass (G-W5)] `read-section-covectors UNITS UNITS_SHA STORE STORE_SHA ROLE KEYS KEYS_SHA
+/// [measurement] `read-section-covectors UNITS UNITS_SHA STORE STORE_SHA ROLE KEYS KEYS_SHA
 /// CODEC CODEC_SHA SECTIONS STATE STATE_SHA`: **how long a block's covector stays coherent**. The store's `ROLE` is cut from the state's own pass
 /// as [`read_tension_store`] cuts it (no world's acts, no terrain's records), `SECTIONS` sections, and each section's material covector is read
 /// on the host at the state (`Constitution::read_and_return`, the deposit's operand, every section at the same state). One `SECTION_COSINE` line a
@@ -1043,7 +1043,7 @@ pub fn read_section_covectors(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [measurement; the run-time thread, November 30; atlas `deposition.shared-entry-lever-point`, `deposition.stream-descent-heat`]
+/// [measurement]
 /// `read-world-covectors UNITS UNITS_SHA STORE STORE_SHA ROLE KEYS KEYS_SHA CODEC CODEC_SHA SECTIONS STATE STATE_SHA`: **which stream moves
 /// which stream's cost at a state, by its push and by its scatter.** `SECTIONS` sections (a multiple of [`WORLD_GROUPS`]) are drawn from the
 /// state's own pass as `train-store` draws them (the terrain first, [`crate::store::terrain_section`], then the passage's stretches under
@@ -1441,7 +1441,7 @@ pub fn read_world_covectors(args: &[String], realization: &mut dyn holonics_engi
     Ok(())
 }
 
-/// [measurement; the run-time thread, November 30] **The streams `read-world-covectors` reads a section in**, in the order of a sum's index:
+/// [measurement] **The streams `read-world-covectors` reads a section in**, in the order of a sum's index:
 /// the arithmetic world's answers' places in two halves, its other places in two halves, the held records' answers, the sentence world,
 /// the passage.
 pub const WORLD_STREAMS: [&str; 7] = ["answers_1", "answers_2", "expressions_1", "expressions_2", "held", "sentences", "passage"];
@@ -1468,16 +1468,16 @@ impl WorldCode {
     }
 }
 
-/// [measurement; the run-time thread, November 30] **The counts of records before an answer `read-world-covectors` reads its code by**:
+/// [measurement] **The counts of records before an answer `read-world-covectors` reads its code by**:
 /// none to six, and seven or more: the counts a terrain whose regions hold under eight records poses, the panel's fourth place among
 /// them (`WORLD_DEPTH`).
 const WORLD_DEPTHS: usize = 8;
 
-/// [measurement; the run-time thread, November 30] **The groups `read-world-covectors` sums a stream's covector in**: eight, so a product
+/// [measurement] **The groups `read-world-covectors` sums a stream's covector in**: eight, so a product
 /// of two streams is read from 56 ordered pairs of unlike groups and its spread from eight reads that each leave one group out.
 pub const WORLD_GROUPS: usize = 8;
 
-/// [measurement; the lead, December 2, the formal thread's G43 of 12:12 UTC and G44 of 12:25 UTC] `read-kind-covectors UNITS UNITS_SHA
+/// [measurement] `read-kind-covectors UNITS UNITS_SHA
 /// STORE STORE_SHA ROLE KEYS KEYS_SHA CODEC CODEC_SHA SECTIONS A A_SHA B B_SHA TO TO_SHA FROM FROM_SHA FAMILIES PANEL PANEL_SHA LABEL`:
 /// **which kinds of place move a block, and toward what**. Draws `SECTIONS` sections of B's pass as `read-world-covectors` draws them (the
 /// terrain's regions and the passage's stretches, nothing deposited), parts their regions by kind of place (`product` the arithmetic
@@ -1510,7 +1510,7 @@ pub fn read_kind_covectors(args: &[String], realization: &mut dyn holonics_engin
     let read_state = |at: usize| -> Result<Learner> { Learner::from_text(std::str::from_utf8(&pinned_read(&args[at], &args[at + 1], STATE_BUDGET)?)?).map_err(|e| e.to_string().into()) };
     let (a, b) = (read_state(11)?, read_state(13)?);
     let len = b.field.material_len();
-    // [the lead, December 2] TO and FROM are read for their whole words alone, and a path that is B's is B (on December 2 at 19:09 UTC
+    // TO and FROM are read for their whole words alone, and a path that is B's is B (on December 2 at 19:09 UTC
     // the four states held 26 GB of the host's 32, half of it in swap, where three were one state)
     let whole_of = |at: usize| -> Result<Vec<i64>> { if args[at] == args[13] { Ok(b.whole_material()) } else { Ok(read_state(at)?.whole_material()) } };
     let (wt, wf) = (whole_of(15)?, whole_of(17)?);
@@ -1698,7 +1698,7 @@ pub fn read_kind_covectors(args: &[String], realization: &mut dyn holonics_engin
     Ok(())
 }
 
-/// [measurement; the lead, November 25, G-M1 (a)] `read-slice-fades UNITS UNITS_SHA STORE STORE_SHA ROLE KEYS KEYS_SHA CODEC CODEC_SHA
+/// [measurement] `read-slice-fades UNITS UNITS_SHA STORE STORE_SHA ROLE KEYS KEYS_SHA CODEC CODEC_SHA
 /// SECTIONS STATE STATE_SHA`: **each ring's fade covector summed slice by slice**. The pass's own cut draws `SECTIONS` sections from the state's
 /// place as training draws them; each section's regions are read and returned on the host a slice at a time (`read_and_return` on that slice's
 /// regions alone, nothing deposited), and each turned ring's fade covector (`2^40 ∂L/∂ℓ_s`, the skin's homogeneity) and second fade's, where the
@@ -1756,7 +1756,7 @@ pub fn read_slice_fades(args: &[String]) -> Result<()> {
         if regions.is_empty() {
             break;
         }
-        // [measurement; the lead, November 26, the formal record's §5.3] With `breaks`, each slice's regions of the section are parted at
+        // [measurement] With `breaks`, each slice's regions of the section are parted at
         // the slice's median count of breaks a place (a space or a line's end, as the codec writes them) into its sparser and denser
         // half, each half read and returned alone: a ring's fade covector against the count of breaks a passage holds.
         if halves {
@@ -1824,12 +1824,12 @@ fn family_names(l: &holonics_engine::field::Loci) -> Vec<(usize, &'static str)> 
     vec![(l.enc, "enc"), (l.before, "before"), (l.after, "after"), (l.q, "q"), (l.q_bias, "q_bias"), (l.v, "v"), (l.v_bias, "v_bias"), (l.out, "out"), (l.out_bias, "out_bias"), (l.a, "a"), (l.a_bias, "a_bias"), (l.b, "b"), (l.b_bias, "b_bias"), (l.w, "w"), (l.w_bias, "w_bias"), (l.read, "read"), (l.read_bias, "read_bias"), (l.moment_before, "moment_before"), (l.moment_after, "moment_after"), (l.temper, "temper"), (l.probe, "probe"), (l.probe_bias, "probe_bias"), (l.pace, "pace"), (l.moment_face, "moment_face"), (l.moment_face_bias, "moment_face_bias"), (l.lift_bias, "lift_bias"), (l.carry, "carry"), (l.carry_bias, "carry_bias"), (l.triad, "triad"), (l.triad_bias, "triad_bias"), (l.w_triad, "w_triad"), (l.opening, "opening"), (l.opening_bias, "opening_bias"), (l.junction, "junction"), (l.junction_bias, "junction_bias"), (l.mark, "mark"), (l.loud, "loud"), (l.closed_key, "closed_key"), (l.closed_odds, "closed_odds"), (l.closed_odds_bias, "closed_odds_bias"), (l.pump, "pump"), (l.pump_bias, "pump_bias"), (l.lane_leak, "lane_leak"), (l.friction, "friction"), (l.friction_gate, "friction_gate")]
 }
 
-/// [measurement; the lead, November 21, the precision pass (G-W0, G-W2, G-W4)] `read-widths END END_SHA MEAN MEAN_SHA OUT`: **each family's
+/// [measurement] `read-widths END END_SHA MEAN MEAN_SHA OUT`: **each family's
 /// words, their spread and their silent steps**. `OUT/families.tsv` takes a line a family of the whole material (fine, level and glue): its
 /// name, entries, grain, the 50th, 99th and 99.9th hundredths and the largest of `|θ|` at the end (on `2^(−24)` whatever the grain), the root
 /// mean square of the end less the mean (on `2^(−24)`), and of the entries with a nonzero first moment the count whose deposit step
 /// releases to zero at rates 12, 16 and 20 (`deposit_over` on the end's moments). A ruler's read of saved states; nothing is written back.
-/// [measurement; the lead, November 22, the second precision pass (G-R2, G-R3, G-E4 (c))] Each family's line also takes the mean of
+/// [measurement] Each family's line also takes the mean of
 /// `deposit_root` of the end's second moment over its moving entries (`root_mean`, in the second moment's own units, rounded down), and the
 /// moving entries whose step remainder is nonzero at the end (`rest_nonzero`, `-` where the end carries none); `OUT/rows.tsv` takes a line
 /// a row of every family whose fan-in is over one and divides its entries (`Constitution::fan_ins`; a map's row is one output): the
@@ -1865,7 +1865,7 @@ pub fn read_widths(args: &[String]) -> Result<()> {
             format!("glue:{}:{len}", start - glue_at)
         }
     };
-    // [the lead, November 22] Each entry's whole word (its read part plus its rest under a lattice, `Learner::whole_material`).
+    // Each entry's whole word (its read part plus its rest under a lattice, `Learner::whole_material`).
     let ve: Vec<i64> = end.whole_material();
     let vm: Vec<i64> = mean.whole_material();
     let (first, second) = end.moments();
@@ -1916,7 +1916,7 @@ pub fn read_widths(args: &[String]) -> Result<()> {
 
 const MATERIAL_BITS_: u32 = holonics_engine::field::MATERIAL_BITS;
 
-/// [measurement; the lead, November 21, the reach] `read-reach UNITS UNITS_SHA KEYS KEYS_SHA CODEC CODEC_SHA ROWS ROWS_SHA STATE STATE_SHA OUT
+/// [measurement] `read-reach UNITS UNITS_SHA KEYS KEYS_SHA CODEC CODEC_SHA ROWS ROWS_SHA STATE STATE_SHA OUT
 /// SETTINGS…`: **the code of every place by two streams under a ruler's friction of distance**. Each row of `ROWS` (`read-far`'s table) is
 /// read whole as a passage by two streams with its odd contacts facing the past, every place at its own frontier
 /// ([`holonics_engine::field::Constitution::strand_codes`]), once a setting. A setting is `law` (none) or a list `h:kind:milli,…`, head `h`'s
@@ -1982,7 +1982,7 @@ pub fn read_reach(args: &[String]) -> Result<()> {
         }
         rows.push((label.splitn(3, ':').take(2).collect::<Vec<_>>().join(":"), classes));
     }
-    // [the lead, November 27, the formal thread's G-Z34] The word `faces` among the settings: the law's face whole at every place that
+    // The word `faces` among the settings: the law's face whole at every place that
     // follows a space or a line's end (a word's first place), every class's code on `2^(−20)` bits (`OUT/faces.i32`, `[place][class]`,
     // little-endian), the places in `OUT/faces.tsv` (`row`, `place`, the written class) and each class's octets in `OUT/classes.tsv`
     // (`class`, hex), so a ruler outside the machine can read her face over a part of the alphabet; `faces:all` every place from the
@@ -2013,7 +2013,7 @@ pub fn read_reach(args: &[String]) -> Result<()> {
         println!("REACH_FACES places={} classes={alphabet} ms={}", index.lines().count(), started.elapsed().as_millis());
         return Ok(());
     }
-    // [the run-time thread, November 30, the lead's ask of 10:41 UTC] The word `heard:TICK:HEAD` among the settings: at every open place
+    // The word `heard:TICK:HEAD` among the settings: at every open place
     // whose row at that tick and head met a source, the place's logits and each class's pairing with that row's three paths
     // ([`holonics_engine::field::Constitution::strand_heard_forms`]), a line a place in `OUT/heard.tsv`: `row`, `place`, the written
     // class, the face's sharpness (`-` where none), the row's sources (`site:class:share` on `2^(−63)`), then the logits and the three
@@ -2034,7 +2034,7 @@ pub fn read_reach(args: &[String]) -> Result<()> {
                 let Some(f) = f else { continue };
                 let sources: String = f.sources.iter().map(|&(j, p)| format!("{j}:{}:{p}", classes[j as usize])).collect::<Vec<_>>().join(" ");
                 let logits: Vec<i128> = f.logits.iter().map(|&z| i128::from(z)).collect();
-                // [the lead, November 30] the place's own read `r̂` (`HeardForms::read`, `D` words on `2^(−16)`), and last its gate.
+                // the place's own read `r̂` (`HeardForms::read`, `D` words on `2^(−16)`), and last its gate.
                 let read: Vec<i128> = f.read.iter().map(|&v| i128::from(v)).collect();
                 text.push_str(&format!("{r}\t{t}\t{}\t{}\t{sources}\t{}\t{}\t{}\t{}\t{}\t{}\n", classes[t], f.beta.map_or("-".to_string(), |b| b.to_string()), list(&logits), list(&f.rows), list(&f.value), list(&f.out), list(&read), f.gate));
             }
@@ -2043,7 +2043,7 @@ pub fn read_reach(args: &[String]) -> Result<()> {
         println!("REACH_HEARD places={} tick={tick} head={head} ms={}", text.lines().count(), started.elapsed().as_millis());
         return Ok(());
     }
-    // [the lead, November 27, the formal thread's G-Z46] The word `gates` among the settings: every known site's gate on every carry circle at
+    // The word `gates` among the settings: every known site's gate on every carry circle at
     // the last tick (`OUT/gates.i32`, `[place][2C]` row after row, real parts then imaginary on `2^(−30)`, little-endian; `OUT/gates.tsv` a
     // line a row, its places), so a ruler outside the machine can compose a unit's turns on her own circles. No other setting is read with it.
     if let Some(at) = settings.iter().position(|(n, _)| n == "gates") {
@@ -2062,7 +2062,7 @@ pub fn read_reach(args: &[String]) -> Result<()> {
         println!("REACH_GATES rows={} circles={} ms={}", rows.len(), learner.field.declaration.carry, started.elapsed().as_millis());
         return Ok(());
     }
-    // [the lead, November 22, the chirality pass's second read] The word `hands` among the settings: the circles' hands along their scans
+    // The word `hands` among the settings: the circles' hands along their scans
     // summed over every row ([`holonics_engine::field::Constitution::strand_chirality`]), printed as `REACH_HANDS` lines and each circle's
     // line in `OUT/hands.tsv` (`circle`, `scan`, `turns`, `s_positive`, `bias` and `spread` of the turn chart on its `2^(−16)`), no code read.
     if let Some(at) = settings.iter().position(|(n, _)| n == "hands") {
@@ -2090,13 +2090,13 @@ pub fn read_reach(args: &[String]) -> Result<()> {
             text.push_str(&format!("{k}\t{}\t{}\t{}\t{}\t{spread}\n", if (first + k) % 2 == 0 { "left" } else { "right" }, all.circle_turns[k], all.circle_right[k], learner.field.theta[l.carry_bias + k]));
         }
         write_new(&out.join("hands.tsv"), text.as_bytes())?;
-        // [the lead, November 22, the chirality pass's third read] Each circle's row of the turn chart `Q` (`D` words on the material's grain,
+        // Each circle's row of the turn chart `Q` (`D` words on the material's grain,
         // little-endian), so a ruler reads which circles' rows stand near which.
         let dw = learner.field.declaration.width;
         let rows_q: Vec<u8> = learner.field.theta[l.carry..l.carry + c * dw].iter().flat_map(|v| v.to_le_bytes()).collect();
         write_new(&out.join("carry_rows.i32"), &rows_q)?;
     }
-    // [the lead, November 22, the chirality pass] The word `moves` among the settings: each known site's pumped-circle moves by kind and hand
+    // The word `moves` among the settings: each known site's pumped-circle moves by kind and hand
     // ([`holonics_engine::field::Constitution::strand_moves`]), written to `OUT/moves.tsv` (`row`, `group`, `place`, `class`, then turn+,
     // turn−, shear+, shear−, lock+, lock−, flip+, flip− over every tick and circle), no code read.
     if let Some(at) = settings.iter().position(|(n, _)| n == "moves") {
@@ -2112,7 +2112,7 @@ pub fn read_reach(args: &[String]) -> Result<()> {
         write_new(&out.join("moves.tsv"), text.as_bytes())?;
         println!("REACH_MOVES rows={} ms={}", rows.len(), started.elapsed().as_millis());
     }
-    // [the lead, November 22, G-R4] The word `lanes` among the settings: each lane's root mean square in the states after every tick, over
+    // The word `lanes` among the settings: each lane's root mean square in the states after every tick, over
     // every site of every row, one `REACH_LANE` line a tick and lane (on the state's `2^(−16)`, and its power of two's place), no code read.
     if let Some(at) = settings.iter().position(|(n, _)| n == "lanes") {
         settings.remove(at);
@@ -2130,7 +2130,7 @@ pub fn read_reach(args: &[String]) -> Result<()> {
     for (name, friction) in &settings {
         let mut field = learner.field.clone();
         field.ruler_friction = friction.clone();
-        // [the lead, November 21, the precision pass] `round:g`: every material entry on its family's grain `b` rounded to `2^(−g)` where `b > g`
+        // `round:g`: every material entry on its family's grain `b` rounded to `2^(−g)` where `b > g`
         // (G-W1); `state:g`: every state rounded to `2^(−g)` after each tick (G-W3, [`holonics_engine::field::Constitution::ruler_state_grain`]).
         if let Some(g) = name.strip_prefix("round:") {
             let g: u32 = g.parse()?;
@@ -2146,7 +2146,7 @@ pub fn read_reach(args: &[String]) -> Result<()> {
                 }
             }
         }
-        // [the lead, November 22, the second precision pass (G-R1)] `places:g₀,g₁,…`: one count a family of `families_all`, each entry on its
+        // `places:g₀,g₁,…`: one count a family of `families_all`, each entry on its
         // family's grain `b` rounded to `2^(−g)` where `b > g`, and a family whose count is `-` kept as it is.
         if let Some(list) = name.strip_prefix("places:") {
             let families = field.families_all();
@@ -2169,13 +2169,13 @@ pub fn read_reach(args: &[String]) -> Result<()> {
         if let Some(g) = name.strip_prefix("state:") {
             field.ruler_state_grain = Some(g.parse()?);
         }
-        // [the lead, November 24, the calendar record §6 item 1, a read before the fade is a law] `fade:FROM:MILLI`: every turned ring of
+        // `fade:FROM:MILLI`: every turned ring of
         // period `FROM` or more faded at `γ = 2^(MILLI/1000)` e-folds a radian of its own turn ([`holonics_engine::field::Constitution::set_ruler_fade`]),
         // the others at one; on the host, where this read runs.
         if name == "skin:places" {
             field.ruler_skin_places = true;
         }
-        // [theory, November 25, what a region hands the next] `cut:C:MASK`: every place from `C` on read as the region that begins at `C`
+        // `cut:C:MASK`: every place from `C` on read as the region that begins at `C`
         // would read it, but for what `MASK` lets across the cut ([`holonics_engine::field::Constitution::ruler_cut`]: 1 the rings' moments
         // and the opening's rows, 2 the carry circles' charges, 4 the near field and the strand mates, 8 a definite receiver's octave
         // crowds, 16 the level's epochs, 32 the sites in a receiver's probed classes, 64 every site to an open place, 128 the octave crowds
@@ -2202,7 +2202,7 @@ pub fn read_reach(args: &[String]) -> Result<()> {
             let to = to.map_or(Ok(usize::MAX), str::parse)?;
             field.set_ruler_fade_between(from.parse()?, to, i32::try_from(ell).map_err(|_| "a fade past its chart")?).map_err(|e| e.to_string())?;
         }
-        // [the lead, November 22, G-R4] `lane:j:h`: lane `j` of every site's state rounded after each tick to the power of two `h` places under
+        // `lane:j:h`: lane `j` of every site's state rounded after each tick to the power of two `h` places under
         // that site's own lane's root mean square; `lanept:j:k`: the same lane with `k` places dropped from the state's `2^(−16)`. The other
         // lanes are kept.
         for (prefix, relative) in [("lane:", true), ("lanept:", false)] {
@@ -2259,7 +2259,7 @@ pub fn read_reach(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [measurement; the lead, November 18, the frontier record §5] `read-far UNITS UNITS_SHA KEYS KEYS_SHA CODEC CODEC_SHA ROWS ROWS_SHA STATE
+/// [measurement] `read-far UNITS UNITS_SHA KEYS KEYS_SHA CODEC CODEC_SHA ROWS ROWS_SHA STATE
 /// STATE_SHA`: **what a place at the frontier takes from the far field, by what it hears there**. Each row of `ROWS`
 /// (`group:known:n<TAB>known text<TAB>next symbol`) is a region whose places are known but its last, the next symbol's, which alone is
 /// open (the frontier's state, [`holonics_engine::passage::frontier_state_of`]). The rows are read three times on the host's realization:
@@ -2306,12 +2306,12 @@ pub fn read_far(args: &[String]) -> Result<()> {
         return Err("no row".into());
     }
     let nats = |code: i128, n: usize| ((code * holonics_engine::field::ln2_face() * 1_000_000) >> 50) / n.max(1) as i128;
-    // [the lead, November 18] A last pair of lines reads the law (printed as far=10) and the known stream (far=13) with the open place's
+    // A last pair of lines reads the law (printed as far=10) and the known stream (far=13) with the open place's
     // clock left bare at every tick (`Constitution::bare_stretch`): what its re-read from its own face is worth at the frontier.
-    // [the lead, November 18] The lines far=7 and far=8 read the known stream with its carry circles at rest and with its plain strand
+    // The lines far=7 and far=8 read the known stream with its carry circles at rest and with its plain strand
     // contacts unmet: what the strand's own contacts carry to the frontier. The line far=9 reads it with its odd contacts and its circles
     // from the right facing the past (`Region::past`). A last word `strand` reads these three and the known stream alone.
-    // [the lead, November 18] A last word `level` reads by which path the level reaches the frontier ([`Constitution::ruler_level`]): the
+    // A last word `level` reads by which path the level reaches the frontier ([`Constitution::ruler_level`]): the
     // law's hearing in one read without the level and with it (far=4, far=5); with no open place taking a prolonged row (far=21), every
     // place reading the epoch before its own (far=22), the open places alone doing so (far=23); the known stream (far=3), with the level
     // made one-sided as designed (far=24) and with the law's level over its ticks (far=25).
@@ -2344,7 +2344,7 @@ pub fn read_far(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [measurement; the lead, November 18, the boundary chart] `read-chart UNITS UNITS_SHA KEYS KEYS_SHA CODEC CODEC_SHA ROWS ROWS_SHA STATE
+/// [measurement] `read-chart UNITS UNITS_SHA KEYS KEYS_SHA CODEC CODEC_SHA ROWS ROWS_SHA STATE
 /// STATE_SHA [KNOWN]`: **a passage read at its boundary, every place at once** ([`holonics_engine::field::Constitution::chart_faces`]).
 /// Each row of `ROWS` (`group:known:n<TAB>known text<TAB>next symbol`, [`read_far`]'s table) whose `known` is `KNOWN` (448 where none is
 /// given) is one passage, its known text and its next symbol; the chart's forward reads the density at every place from what stands
@@ -2425,14 +2425,14 @@ pub fn read_chart(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [measurement; the lead, November 17, the record of the dwell §19] `read-level UNITS UNITS_SHA KEYS KEYS_SHA CODEC CODEC_SHA FORMS
+/// [measurement] `read-level UNITS UNITS_SHA KEYS KEYS_SHA CODEC CODEC_SHA FORMS
 /// FORMS_SHA STATE STATE_SHA OUT [links]`: **a region's level, written out for a ruler**. Each row of `FORMS` (`label<TAB>prompt<TAB>run`) is
 /// one region, its prompt known and its run open. `OUT/level.tsv` takes a line a region: its label, its sites, the epochs' anchors and
 /// each place's news on the code's grain (`2^(−20)` bits); `OUT/coarse.i32` takes each epoch's read after the level's last tick, epoch
 /// after epoch in the regions' order (`D₁` entries on `2^(−16)`); `OUT/dims.tsv` names `D₁`. On the host's threads; the state is read,
 /// never written.
 ///
-/// [measurement; the lead, November 17, the level's design record §6] With `links`, every link of the level's own equation is written
+/// [measurement] With `links`, every link of the level's own equation is written
 /// beside them ([`holonics_engine::field::Constitution::level_links`]), place after place and epoch after epoch in the regions' order:
 /// `phase.i64` (`H` a place, on `2^(−30)`), `read.i32` (the place's read at the split, `D₀` on `2^(−16)`), `moment.i64` (`H D₀` an epoch),
 /// `restricted.i64` (`D₁` an epoch, before the level's ticks), `prolonged.i64` (`D₀` a place) and `covector.i64` (`D₀` a place on
@@ -2528,7 +2528,7 @@ pub fn read_level(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [measurement; the lead, November 23, the level's receipt record §5] `read-strand-cut ... OUT moments`: each open place's retarded
+/// [measurement] `read-strand-cut ... OUT moments`: each open place's retarded
 /// cavity moment `[n][2M]` (`OUT/moments.i64`, rows in the table's order) and each mode's ring period (`OUT/periods.tsv`), with `OUT/dims.tsv`
 /// naming `M` ([`holonics_engine::field::Constitution::strand_open_moments`]). The moments are the known stream's alone, so `past` does not
 /// enter. On the host's threads; the state is read, never written. The directory is private.
@@ -2565,7 +2565,7 @@ fn read_strand_moments(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [measurement; the lead, November 23, the level's receipt record §5] `read-strand-cut UNITS UNITS_SHA KEYS KEYS_SHA CODEC CODEC_SHA ROWS
+/// [measurement] `read-strand-cut UNITS UNITS_SHA KEYS KEYS_SHA CODEC CODEC_SHA ROWS
 /// ROWS_SHA STATE STATE_SHA OUT [past] [links] [face]`: **which epoch each place of a strand reads, written out for a ruler**. Each row of `ROWS`
 /// (`read-far`'s table, as [`read_strand_states`] reads it) is read whole as a passage by two streams; `OUT/cut.tsv` takes a line a row:
 /// its index, its places, the known stream's anchors, and the epoch each open place reads (`-` where it reads none), comma-separated;
@@ -2578,7 +2578,7 @@ fn read_strand_moments(args: &[String]) -> Result<()> {
 /// is private: its rows are the passage's places.
 pub fn read_strand_cut(args: &[String]) -> Result<()> {
     let words: Vec<&str> = args.iter().skip(12).map(String::as_str).collect();
-    // [the lead, November 26] `past face`: each open place's code at the level's own face beside the cut (`OUT/face.tsv`).
+    // `past face`: each open place's code at the level's own face beside the cut (`OUT/face.tsv`).
     let face = words.last() == Some(&"face");
     let words: Vec<&str> = if face { words[..words.len() - 1].to_vec() } else { words };
     let (past, links) = match words[..] {
@@ -2638,14 +2638,14 @@ pub fn read_strand_cut(args: &[String]) -> Result<()> {
     write_new(&out.join("cut.tsv"), lines.as_bytes())?;
     write_new(&out.join("powers.tsv"), powers.as_bytes())?;
     if face {
-        // [the lead, November 26, the formal thread's record of nested cycles §9 item 3] The level read at its own face: each open place
+        // The level read at its own face: each open place
         // that reads an epoch, its site of the `2n`, its symbol's code at the prolonged row alone and from the row at rest, the level's
         // mean row (on `2^(−20)` bits), on a copy of the field with the receipt's read set; the state is the same.
         let mut faced = learner.field.clone();
         if let Some(sc) = faced.scale.as_deref_mut() {
             sc.receipt = true;
         }
-        // [the lead, November 27; the formal thread's correction of 04:23 UTC] The row at rest is the level's standing state: the mean of
+        // The row at rest is the level's standing state: the mean of
         // its compared rows over every passage of the table, summed whole and divided once.
         #[allow(clippy::type_complexity)]
         let sums: Vec<(Vec<i128>, usize)> = rows
@@ -2675,7 +2675,7 @@ pub fn read_strand_cut(args: &[String]) -> Result<()> {
         write_new(&out.join("face.tsv"), text.as_bytes())?;
     }
     if links {
-        // [the lead, November 23] Each epoch's restricted state and its read after the level's ticks, and each open place's row and the
+        // Each epoch's restricted state and its read after the level's ticks, and each open place's row and the
         // state it made, row after row in the table's order.
         #[allow(clippy::type_complexity)]
         let traced: Vec<(Vec<i64>, Vec<i32>, Vec<i32>, Vec<i32>, Vec<i64>)> = rows
@@ -2693,7 +2693,7 @@ pub fn read_strand_cut(args: &[String]) -> Result<()> {
         for (name, bytes) in ["restricted.i64", "coarse.i32", "row.i32", "joined.i32", "lambda.i64"].iter().zip(&files) {
             write_new(&out.join(name), bytes)?;
         }
-        // [the lead, November 27] What the restriction reads and sums: each known site's read at the split, each epoch's harmonics of
+        // What the restriction reads and sums: each known site's read at the split, each epoch's harmonics of
         // its places' reads and each known site's harmonics of its news phase, row after row in the table's order (`known.i32`,
         // `moment.i64`, `harmonics.i64`), and the encoding's rows (`enc.i32`).
         #[allow(clippy::type_complexity)]
@@ -2710,7 +2710,7 @@ pub fn read_strand_cut(args: &[String]) -> Result<()> {
             clock.extend(tau.iter().flat_map(|v| v.to_le_bytes()));
         }
         write_new(&out.join("tau.i64"), &clock)?;
-        // [the lead, November 27] Each open place's harmonics of its news phase (`[n][H]` on `2^(−30)`), the phase the prolongation reads it at.
+        // Each open place's harmonics of its news phase (`[n][H]` on `2^(−30)`), the phase the prolongation reads it at.
         write_new(&out.join("open_harmonics.i64"), &open_phases)?;
         write_new(&out.join("known.i32"), &known)?;
         write_new(&out.join("moment.i64"), &moment)?;
@@ -2727,7 +2727,7 @@ pub fn read_strand_cut(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [definition; the lead, November 30, #1314] `found-chart UNITS UNITS_SHA CODEC CODEC_SHA ROWS ROWS_SHA STATE STATE_SHA LEVELS CIRCLES
+/// [definition] `found-chart UNITS UNITS_SHA CODEC CODEC_SHA ROWS ROWS_SHA STATE STATE_SHA LEVELS CIRCLES
 /// HELD_FROM OUT`: **the state whose last `CIRCLES` circles are read through the levels' chart, founded by one tension read.** `LEVELS`
 /// is the boundary codec's level line, its octets in order (`c0,c1,f5,…`); each level's class takes the chart value of its place on the
 /// line, centred (`χ = (2i − (L − 1)) 2^15`, half a level a grain), every other class zero. The columns are founded at zero, the tension
@@ -2737,7 +2737,7 @@ pub fn read_strand_cut(args: &[String]) -> Result<()> {
 /// the state is kept (the founded learner's, [`holonics_engine::field::Learner::with_chart`]). Why: the bank read through free rows
 /// carried no period (GUESS_B3) where a ruler read through the level's chart, founded by one tension read, held it within 4% (#1314).
 pub fn found_chart(args: &[String]) -> Result<()> {
-    // [the lead, December 1] With `size=N` after OUT the columns are set at that size along the tension and no search runs: a parity's
+    // With `size=N` after OUT the columns are set at that size along the tension and no search runs: a parity's
     // state, its columns off zero (a ruler's founding, never the line's).
     let given: Option<i64> = match args.get(13).and_then(|w| w.strip_prefix("size=")) {
         Some(n) => Some(n.parse()?),
@@ -2757,7 +2757,7 @@ pub fn found_chart(args: &[String]) -> Result<()> {
     if out.exists() {
         return Err(format!("{} exists", out.display()).into());
     }
-    // [the lead, December 1] The chart is the level's place and its square: `χ_1 = u 2^15`, `χ_2 = −u² 2^15 / (L − 1)`, `u = 2i − (L − 1)`
+    // The chart is the level's place and its square: `χ_1 = u 2^15`, `χ_2 = −u² 2^15 / (L − 1)`, `u = 2i − (L − 1)`
     // (half a level a grain), so the bank sets a centre (`s_1/s_2`) and a sharpness (`s_2`) on the line: a peak at the level the cycle
     // returns to. The first run's line alone (J = 1) could only tilt her face toward the line's ends: every step along its tension
     // raised the held code (157, 255, 413 against 0).
@@ -2802,7 +2802,7 @@ pub fn found_chart(args: &[String]) -> Result<()> {
         return Ok(());
     }
     let base = code_at(0)?;
-    // [the lead, December 1] The search's range read from the bank and the chart, never set by hand: the size at which the chart's term
+    // The search's range read from the bank and the chart, never set by hand: the size at which the chart's term
     // can move a symbol's logit by the line's own entropy (log2 of its levels, in bits) at the bank's largest charge,
     // size_hi = log2(L) 2^16 2^16 2^16 / (max|chi| B max|Q|). (A first run searched to four levels a unit of charge, where the code
     // stood 26 times its founding's at the first point, and was stopped.)
@@ -2839,7 +2839,7 @@ pub fn found_chart(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [measurement; the lead, December 1, Brandon's message of 00:58 UTC] **The chart's tension at every symbol**: `read-chart-tension
+/// [measurement] **The chart's tension at every symbol**: `read-chart-tension
 /// UNITS UNITS_SHA CODEC CODEC_SHA ROWS ROWS_SHA STATE STATE_SHA CIRCLES HELD_FROM OUT`. The chart is founded at the identity (one column
 /// a symbol, so its columns are the whole readout from the field's last `CIRCLES` circles to the face), and the columns' tension is read
 /// four ways from one pass a row: over every row's places before `HELD_FROM` and from it on, and over the even and the odd rows whole. OUT holds the four
@@ -3039,7 +3039,7 @@ pub fn read_held_facets(args: &[String]) -> Result<()> {
             // bits a place on 2^-24 (the code on 2^-20), against the coordinates' upkeep alone (no choice: it is held)
             let removes = ((i128::from(code - with)) << (holonics_engine::field::COVECTOR_BITS - holonics_engine::field::READ_BITS)) / n_places as i128;
             let upkeep = ((coords * u128::from(horizon.ilog2())) << holonics_engine::field::COVECTOR_BITS) / (2 * horizon);
-            // [Brandon, December 1 05:43 UTC] a held facet is never retired by a ledger: what it removes now is read and reported, and it
+            // a held facet is never retired by a ledger: what it removes now is read and reported, and it
             // stays; it settles toward dormancy by what it meets, never by a test
             println!("HELD_FACET {f} removes={removes} upkeep={upkeep} (bits a place on 2^-24, a reading) kept ms={}", started.elapsed().as_millis());
         }
@@ -3047,7 +3047,7 @@ pub fn read_held_facets(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [definition; the lead, December 1, Brandon's message of 00:58 UTC] **Her facets founded from her own tension** (`found-facets UNITS
+/// [definition] **Her facets founded from her own tension** (`found-facets UNITS
 /// UNITS_SHA CODEC CODEC_SHA ROWS ROWS_SHA STATE STATE_SHA CIRCLES OUT`): the pool founding (atlas `contact.pool-founding`,
 /// `contact.tension-founds-face`) run on the machine's own state. The pool is her last `CIRCLES` circles' charges (`all` for every
 /// circle she holds), each part about its mean and in its own unit (the root of its mean square about that mean over the rows' open
@@ -3059,7 +3059,7 @@ pub fn read_held_facets(args: &[String]) -> Result<()> {
 /// face is the state's before it, bit for bit, and deposition folds both sides from the first section. Refused where no facet presses on
 /// both halves.
 pub fn found_facets(args: &[String]) -> Result<()> {
-    // [the lead, December 1, the expression record §2] `n=PLACES`: the places a founded part is read and paid over until the next grip
+    // `n=PLACES`: the places a founded part is read and paid over until the next grip
     // (the line's sections to it times the open places a section reads, read from the line's log).
     let horizon: u128 = match args.get(13).and_then(|w| w.strip_prefix("n=")) {
         Some(n) => n.parse()?,
@@ -3078,7 +3078,7 @@ pub fn found_facets(args: &[String]) -> Result<()> {
     if target.field.declaration != learner.field.declaration {
         return Err("a founding state whose declaration is not the read state's".into());
     }
-    // [the lead, December 1; Brandon, 05:43 UTC] A state that holds facets is a grip: each facet stays (what it removes now, its columns
+    // A state that holds facets is a grip: each facet stays (what it removes now, its columns
     // zeroed, is read beside it), and new facets are read from what remains and founded as tries.
     let existing = learner.field.chart.as_ref().map(|c| (c.circles, c.width));
     let circles: usize = match existing {
@@ -3104,7 +3104,7 @@ pub fn found_facets(args: &[String]) -> Result<()> {
     };
     // every held facet stays (play: none is retired)
     let keep = vec![true; held_width];
-    // [the lead, December 1 10:08 UTC] what each held facet removes now is a reading (`read-held-facets`), run beside the line and never in
+    // what each held facet removes now is a reading (`read-held-facets`), run beside the line and never in
     // its step: at 1,800 sections twelve held facets cost twelve host passes of about 155 s each and the grip ran past its deadline
     let pool = probe.field.chart_pool_read(&rows, past, second).map_err(|e| e.to_string())?;
     println!("FOUND_FACETS_TENSION rows={} ms={}", rows.len(), started.elapsed().as_millis());
@@ -3178,7 +3178,7 @@ pub fn found_facets(args: &[String]) -> Result<()> {
     let j = je.min(jo);
     println!("FOUND_FACETS_AGREE evens->odds={je} odds->evens={jo} ms={}", started.elapsed().as_millis());
     if j == 0 {
-        // [the lead, December 1 11:22 UTC] Play founds what her mutual loss points at; a grip where nothing presses the same way on both
+        // Play founds what her mutual loss points at; a grip where nothing presses the same way on both
         // halves founds nothing and holds every facet as it stands, and the line goes on (on FP's grip at 1,800 the refusal here stopped it).
         if held_width == 0 {
             return Err("no facet of her mutual loss presses the same way on both halves".into());
@@ -3226,7 +3226,7 @@ pub fn found_facets(args: &[String]) -> Result<()> {
         order.sort_by_key(|&a| std::cmp::Reverse(chi[a]));
         let show = |ids: &[usize]| -> String { ids.iter().map(|&a| format!("{:?}", String::from_utf8_lossy(&codec.decode(&[a])))).collect::<Vec<_>>().join(" ") };
         let lo: Vec<usize> = order.iter().rev().take(6).copied().collect();
-        // [Brandon, December 1 05:43 UTC] growth is play: every facet her mutual loss points at the same way on both halves is founded, small
+        // growth is play: every facet her mutual loss points at the same way on both halves is founded, small
         // (its columns at zero, so every face is the state's), as a try; what it meets grows it or lets it settle. Its removal at the
         // regression's size and the upkeep are readings beside it, never a gate.
         println!("FOUND_FACET {f} power={lambda} removes={per_place} upkeep={upkeep} (bits a place on 2^-24, readings) founded high {} | low {}", show(&order[..order.len().min(6)]), show(&lo));
@@ -3246,7 +3246,7 @@ pub fn found_facets(args: &[String]) -> Result<()> {
         Some(_) => target.with_chart_regrown(&keep, &chi).map_err(|e| e.to_string())?,
         None => target.with_chart(circles, width, chi).map_err(|e| e.to_string())?,
     };
-    // [the lead, December 1 10:55 UTC; Brandon's play, the record of November 23 §1] A try founded at zero emits nothing: its read adds
+    // A try founded at zero emits nothing: its read adds
     // nothing to her face and its drive nothing to her circles, so nothing answers it, and it grows only as any entry grows by the gradient.
     // That was the term of play the grips of 1,800 to 3,000 misread (GUESS_F7 missed). A try is an act: its columns stand at the held
     // facets' own standing spread (the root mean square of the found state's columns less the read mean's, one draw of the spread the
@@ -3281,7 +3281,7 @@ pub fn found_facets(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [measurement; the lead, December 1] **The terrain's own rows a line trains on** (`draw-terrain-rows STATE STATE_SHA KEYS KEYS_SHA
+/// [measurement] **The terrain's own rows a line trains on** (`draw-terrain-rows STATE STATE_SHA KEYS KEYS_SHA
 /// CODEC CODEC_SHA UNITS UNITS_SHA SECTIONS OUT`): the terrain's regions of `SECTIONS` sections as the line's pass draws them from
 /// `STATE` (its worlds' records: arithmetic, sentences, code), each written as a founding's row (its kind, its text but the last symbol,
 /// the last symbol), so a founding reads the mutual loss on the material the line learns from. A reading: nothing is trained.
@@ -3319,13 +3319,13 @@ pub fn draw_terrain_rows(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [measurement; the lead, December 1] **The reference answers' own code on a panel** (`read-panel-code UNITS UNITS_SHA CODEC CODEC_SHA
+/// [measurement] **The reference answers' own code on a panel** (`read-panel-code UNITS UNITS_SHA CODEC CODEC_SHA
 /// TABLE TABLE_SHA STATE STATE_SHA OUT`): each row of a write's table (`label<TAB>prompt<TAB>reference`, a line feed written `\n`, or
 /// `hex:` rows) read by two streams with its reference after its prompt, and the reference's places' code summed (on `2^(−20)` bits, the
 /// code's grain); OUT holds a line a row (its label, its code, its places). Two states are compared row by row on the same answers: the
 /// scatter is the rows', where a panel of writes adds each draw's. A reading: nothing is trained.
 pub fn read_panel_code(args: &[String]) -> Result<()> {
-    // [the lead, December 2, the formal thread's G46] with `edges`, each row's act takes its operand at the offsets its own text gives (the
+    // with `edges`, each row's act takes its operand at the offsets its own text gives (the
     // question's word and its space before it, ` = ` after it), where no earlier act maps it: a ruler standing in for a held offset
     // ([`holonics_engine::field::Constitution::ruler_edges`])
     if args.len() != 10 && !(args.len() == 11 && args[10] == "edges") {
@@ -3375,7 +3375,7 @@ pub fn read_panel_code(args: &[String]) -> Result<()> {
         rows.push((classes, from, acts));
     }
     let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
-    // [the lead, December 2, the formal thread's G40] with the switch's mean ρ over the row's answer places (on 2^-16) where it stands
+    // with the switch's mean ρ over the row's answer places (on 2^-16) where it stands
     let codes = if args.len() == 11 {
         // each set of rows of one pair of offsets read by a field holding them
         let mut out: Vec<(i64, usize, i64)> = vec![(0, 0, 0); rows.len()];
@@ -3411,7 +3411,7 @@ pub fn read_panel_code(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [measurement; the lead, December 2, the formal thread's U3] `read-place-shares UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE
+/// [measurement] `read-place-shares UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE
 /// STATE_SHA PREFIX`: **her face at every place of a reference, teacher-forced**: each row of `TABLE` whose label begins with `PREFIX`
 /// (its prompt, its reference and a lined field `A2,Q` where it holds one, `tools/lined_panel.py`) read by two streams with its reference
 /// as her act, and at each of the reference's places a line `PLACE label k x joined her rho top fovea`: the place's index in the reference, the
@@ -3493,7 +3493,7 @@ pub fn read_place_shares(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [measurement; the lead, December 2, the formal thread's G50] `read-item-faces UNITS UNITS_SHA CODEC CODEC_SHA PLAIN PLAIN_SHA LINED
+/// [measurement] `read-item-faces UNITS UNITS_SHA CODEC CODEC_SHA PLAIN PLAIN_SHA LINED
 /// LINED_SHA STATE STATE_SHA PREFIX`: **a row's items read plain and lined**. For each row whose label begins with `PREFIX`, read from the
 /// plain panel (its reference her act) and from the lined panel (its kind's previous row laid before it as a known record,
 /// `tools/lined_panel.py`), at each item of the answer (its places two apart from the answer's first, the items a move's answer writes
@@ -3581,7 +3581,7 @@ pub fn read_item_faces(args: &[String]) -> Result<()> {
                     fshare(&pf, tp, x),
                     fshare(&lfv, tl, x)
                 ));
-                // [the lead, December 2] the separator after the item: where a write ends its line, the line end stands in the
+                // the separator after the item: where a write ends its line, the line end stands in the
                 // separator's place, so the joined face's and her own face's shares of the reference separator and of the line end there
                 // with ρ and the fovea's shares of the separator and of the line end there
                 let sep = |c: &[usize], j: &[holonics_engine::field::TowerFace], h: &[holonics_engine::field::TowerFace], r: &[i64], fv: &[Vec<(usize, i64)>], t: usize| -> String {
@@ -3611,7 +3611,7 @@ pub fn read_item_faces(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [measurement; the lead, December 2, the formal thread's G34] **A panel row's acts**: with no lined field, her act alone, `(0, from,
+/// [measurement] **A panel row's acts**: with no lined field, her act alone, `(0, from,
 /// end)`; with `A2,Q` (`tools/lined_panel.py`: the known record's answer and the row's own question, octets of the prompt), the known
 /// record's act `(0, A2, Q)` and her own `(Q, from, end)`, each octet offset read in classes by encoding the prompt's octets before it.
 pub(crate) fn lined_acts(codec: &Codec, prompt: &[u8], lined: Option<&str>, from: usize, end: usize) -> std::result::Result<Vec<(usize, usize, usize)>, String> {
@@ -3625,7 +3625,7 @@ pub(crate) fn lined_acts(codec: &Codec, prompt: &[u8], lined: Option<&str>, from
     Ok(vec![(0, at(a2)?, at(q)?), (at(q)?, from, end)])
 }
 
-/// [definition; the lead, December 1, Brandon's message of 05:43 UTC] `found-balance STATE STATE_SHA OUT [planted]`: **the state whose
+/// [definition] `found-balance STATE STATE_SHA OUT [planted]`: **the state whose
 /// chart reads the balance** ([`holonics_engine::field::Learner::with_chart_balance`]): each chart circle's period read from its bank
 /// founding, the balance's columns at zero (every face kept). With `planted`, the balance's columns are set off zero in turn (a parity's
 /// state, a ruler's founding, never the line's).
@@ -3652,7 +3652,7 @@ pub fn found_balance(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [definition; the lead, December 2, the formal thread's G61] `found-opening UNITS UNITS_SHA CODEC CODEC_SHA STATE STATE_SHA OUT`: **the
+/// [definition] `found-opening UNITS UNITS_SHA CODEC CODEC_SHA STATE STATE_SHA OUT`: **the
 /// state whose fovea closes a question that opens its passage**: the fovea's opening ([`holonics_engine::field::fovea::FoveaRows::opening`])
 /// set to the boundary chart's opening unit ([`Codec::opening`]), every other line as it stood. Refused on a fovea without its edges.
 pub fn found_opening(args: &[String]) -> Result<()> {
@@ -3677,7 +3677,7 @@ pub fn found_opening(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [definition; the lead, December 2, the formal thread's F1] `found-ground UNITS UNITS_SHA CODEC CODEC_SHA STATE STATE_SHA OUT`: **the
+/// [definition] `found-ground UNITS UNITS_SHA CODEC CODEC_SHA STATE STATE_SHA OUT`: **the
 /// slip, with the chart's ground**: on a state whose fovea's units stand, the slip laid at zero ([`holonics_engine::field::fovea::FoveaRows::slipped`])
 /// with the codec's ground (its word break, [`Codec::ground`]) declared.
 pub fn found_ground(args: &[String]) -> Result<()> {
@@ -3699,7 +3699,7 @@ pub fn found_ground(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [definition; the lead, December 3, the formal thread's F2] `found-figures UNITS UNITS_SHA CODEC CODEC_SHA STATE STATE_SHA OUT`: **the
+/// [definition] `found-figures UNITS UNITS_SHA CODEC CODEC_SHA STATE STATE_SHA OUT`: **the
 /// figures' addresses, with the chart's ground**: on a state whose fovea's units stand, the figures laid at zero
 /// ([`holonics_engine::field::fovea::FoveaRows::figured`]) with the codec's ground (its word break, [`Codec::ground`]) declared.
 pub fn found_figures(args: &[String]) -> Result<()> {
@@ -3721,7 +3721,7 @@ pub fn found_figures(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [definition; the formal thread, December 3] `found-walkers UNITS UNITS_SHA CODEC CODEC_SHA STATE STATE_SHA RATES RATES_SHA SHARE OUT
+/// [definition] `found-walkers UNITS UNITS_SHA CODEC CODEC_SHA STATE STATE_SHA RATES RATES_SHA SHARE OUT
 /// [own [closes]] [potential]`: with `potential` the particles' chemical potential over an act joins their entering and leaving
 /// ([`holonics_engine::field::walkers::WalkerRows::potential`]; the lead thread, December 3). **The learner whose reader is one
 /// walk** ([`holonics_engine::field::walkers`]): the walkers' rows founded from a ruler's fitted rates (`RATES`, the text
@@ -3758,7 +3758,7 @@ pub fn found_walkers(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [definition; the Opus lead's order of December 3 (R1)] `found-ring UNITS UNITS_SHA CODEC CODEC_SHA STATE STATE_SHA OUT [ROWS ROWS_SHA]`:
+/// [definition] `found-ring UNITS UNITS_SHA CODEC CODEC_SHA STATE STATE_SHA OUT [ROWS ROWS_SHA]`:
 /// **the state with the ring** ([`holonics_engine::field::ring`], `Learner::with_ring`), the boundary chart's opening unit as the unit's
 /// mark and its ground as the ground; its rows at zero (every face the state's, bit for bit), or the rows a ruler fitted (`ROWS`, the
 /// ring's text, `ring A D mark M ground G` and its five lines of integers on the engine's grains, its head the state's and the chart's).
@@ -3795,7 +3795,7 @@ pub fn found_ring(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [measurement; the Opus thread's order of December 4, 05:29 UTC (arm B's founding read)] `read-ring-covectors UNITS UNITS_SHA CODEC
+/// [measurement] `read-ring-covectors UNITS UNITS_SHA CODEC
 /// CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT`: **what the ring's closures would be asked for**: each row of a table read as one passage
 /// (its prompt, then its reference) by the state's strand pass, with her face's comparison withheld at the ring's closing places (the
 /// ground and the mark), and for each closing site of the ring a line of `OUT`: the row's label, its number, the place, the medium's
@@ -3851,7 +3851,7 @@ pub fn read_ring_covectors(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [measurement; the Opus lead's order of December 3 (R1)] `read-ring-parts UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT`:
+/// [measurement] `read-ring-parts UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT`:
 /// **what the ring's founding is fitted on**: each row of a table read as one passage (its prompt, then its reference), its figures as
 /// the ring reads them (a maximal run of places off the boundary chart's ground inside a unit, the unit closed by its opening unit), and
 /// for each figure a line of `OUT`: the row's label, the figure's number in the row, its first and last places, the place the reference
@@ -3865,7 +3865,7 @@ pub fn read_ring_parts(args: &[String]) -> Result<()> {
     read_ring_parts_with(args, None)
 }
 
-/// [measurement; the lead, December 4, Brandon's 08:28 UTC] `read-ring-parts` on a realization: her read at each figure's first place from the
+/// [measurement] `read-ring-parts` on a realization: her read at each figure's first place from the
 /// realization's own pass (the chart after the last tick at the open places, [`holonics_engine::realization::Realization::read_tick_charts`]),
 /// the rows read in batches. The card runs the pass it trains with, so a read of thousands of rows takes the card's seconds; the medium's
 /// reads (`opening`, `before`) are not built on it.
@@ -3874,7 +3874,7 @@ pub fn read_ring_parts_on(args: &[String], realization: &mut dyn holonics_engine
 }
 
 fn read_ring_parts_with(args: &[String], realization: Option<&mut dyn holonics_engine::realization::Realization>) -> Result<()> {
-    // [the Opus thread's order of December 4, 04:05 UTC] with `opening`, the medium `x⁰` at the figure's first place in place of her read
+    // with `opening`, the medium `x⁰` at the figure's first place in place of her read
     // (`strand_openings_at`): what the ring's heads read where they read the medium
     // with `before`, the medium at the place before the figure's first place (the ground or the mark that closed the figure before it, where
     // the ring's write-back stands; the passage's first place itself where nothing stands before it), the Opus thread's order of 04:09 UTC
@@ -3906,7 +3906,7 @@ fn read_ring_parts_with(args: &[String], realization: Option<&mut dyn holonics_e
         rows.push((label.to_string(), classes, from));
     }
     let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
-    // [the lead, December 4] on a realization, her reads at every open place come from its own pass, rows in batches; the lines below take
+    // on a realization, her reads at every open place come from its own pass, rows in batches; the lines below take
     // each figure's first place from them
     let carded: Option<Vec<Vec<i32>>> = match realization {
         Some(_) if opening => return Err("read-ring-parts on a realization reads her read alone (`opening` and `before` are not built there)".into()),
@@ -3981,7 +3981,7 @@ fn read_ring_parts_with(args: &[String], realization: Option<&mut dyn holonics_e
     Ok(())
 }
 
-/// [measurement; the lead, December 2] `read-routes UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA`: **which route codes
+/// [measurement] `read-routes UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA`: **which route codes
 /// a move's items**, each row read by two streams with its reference as her act: at each item place of the reference (its place over two,
 /// the letters, by threes of items), the means of the fovea's budget's gate, the fovea's share of the written symbol, her own face's share
 /// and the joined face's (thousandths), by row kind. A premise read for a price between the two routes (record §6.13): where her face
@@ -4058,7 +4058,7 @@ pub fn read_routes(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [measurement; the lead, December 2, the formal thread's G5 and G6 of 05:57 UTC] `read-calibration UNITS UNITS_SHA CODEC CODEC_SHA TABLE
+/// [measurement] `read-calibration UNITS UNITS_SHA CODEC CODEC_SHA TABLE
 /// TABLE_SHA STATE STATE_SHA`: **each receiver's spread calibrated by its own code**. Each row read by two streams with its reference as her
 /// act; at each reference place with the fovea's shares, her face's and the fovea's own face's entropies and realized codes. G5: where the
 /// fovea's entropy is under one bit, its realized code over its entropy, by row kind and the answer's item. G6: each receiver's `τ`, its
@@ -4238,7 +4238,7 @@ fn m_calibrated(acc: &mut i64, field: &holonics_engine::field::Constitution, cp:
     *acc += field.meet_code(cp, cf, wp, wf, x);
 }
 
-/// [measurement; the lead, December 2, the formal thread's G9 of 06:20 UTC] `read-switch-parts UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA
+/// [measurement] `read-switch-parts UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA
 /// STATE STATE_SHA OUT`: **the operands of a switch read from her state**, each row read by two streams with its reference as her act: at
 /// each reference place where the fovea's shares hold a symbol, one line: the row's label, the place, the written symbol, her read there,
 /// the question's mean read, her own face's codes (on `2^(−20)` bits), the fovea's own face's numerators (over `2^16 A`) and the question's
@@ -4257,7 +4257,7 @@ pub fn read_switch_parts(args: &[String]) -> Result<()> {
     if out.exists() {
         return Err(format!("{} exists", out.display()).into());
     }
-    // [the lead, December 3, the formal thread's V1p] a lined row's acts (its known record's and its own, `tools/lined_panel.py`'s `A2,Q`),
+    // a lined row's acts (its known record's and its own, `tools/lined_panel.py`'s `A2,Q`),
     // its own act's question from the place its line field gives
     let mut rows: Vec<(String, Vec<usize>, usize, Vec<(usize, usize, usize)>)> = Vec::new();
     for line in table.lines() {
@@ -4321,7 +4321,7 @@ pub fn read_switch_parts(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [measurement; the formal thread's G17, December 2] **The news level's single change point over a question**: her own face's share of
+/// [measurement] **The news level's single change point over a question**: her own face's share of
 /// each written symbol at places 1 to `from − 1` (`strand_budget_at`), its code, and the split into two runs whose mean news most
 /// separates, a rise (`n1 n2 / n (m2 − m1)²` with `m2 > m1`, on the code's grain, compared as rationals): the first place of the later
 /// run, 0 where no split rises. A ruler's read of where a question's template ends and its operand begins.
@@ -4350,7 +4350,7 @@ fn news_edge(field: &holonics_engine::field::Constitution, classes: &[usize], fr
     Ok(best.2)
 }
 
-/// [measurement; the lead, December 2, the formal thread's G21] `read-kind-parts UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE
+/// [measurement] `read-kind-parts UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE
 /// STATE_SHA OUT [head]`: **the fovea's hypotheses without the kinds' key**, each row read by two streams with its reference as her act: at each
 /// reference place one line, the row's label, the place's offset from the act's first place, the written symbol, her own face's codes (on
 /// `2^(−20)` bits), the question's mean read (on `2^(−16)`) and each hypothesis as `class:evidence:kind` (its evidence on `2^(−20)` bits
@@ -4363,7 +4363,7 @@ pub fn read_kind_parts(args: &[String]) -> Result<()> {
         return Err("read-kind-parts UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT [head] [stop] [lined] [reads]".into());
     }
     let head = args[10..].iter().any(|w| w == "head");
-    // [the lead, December 2, the formal thread's E1] with `reads`, her read at each place last on its line (the unit kinds' key reads it)
+    // with `reads`, her read at each place last on its line (the unit kinds' key reads it)
     let with_reads = args[10..].iter().any(|w| w == "reads");
     // [the formal thread's G34] with `lined`, each row laid as a training region lays its records: its kind's previous row (the kind's
     // last for its first) as a known record, its line end, then the row, each an act, the row's reference closed by its line end; the
@@ -4455,7 +4455,7 @@ pub fn read_kind_parts(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [measurement; the lead, December 2, the formal thread's G14 and G15] `read-copy-terms UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE
+/// [measurement] `read-copy-terms UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE
 /// STATE_SHA`: **a copy's two terms**, each row read by two streams with its reference as her act. G15: the place of the largest rise of her
 /// news over the question (`c_t − c_(t−1)`, her own face's code of each written symbol at places 2 to the act's first), against the
 /// operand's first place (the place after the question's first space: a ruler's parse of the row, never the machine's), by row kind. G14:
@@ -4527,7 +4527,7 @@ pub fn read_copy_terms(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [measurement; the lead, December 2] `read-act-reads UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT`: **her read
+/// [measurement] `read-act-reads UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT`: **her read
 /// at her act's first place**, each row read by two streams with its reference after its prompt (the reference her act), one line a row:
 /// its label, then her read there (`D` integers on `2^(−16)`). A premise read before a part that reads her state at that place (the
 /// prior's centres read from her state, GUESS_F20's miss): whether the read tells one move from another is a ruler's fit on it
@@ -4536,7 +4536,7 @@ pub fn read_act_reads(args: &[String]) -> Result<()> {
     if args.len() != 10 && !(args.len() == 11 && args[10].starts_with("question=")) {
         return Err("read-act-reads UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT [question=K]".into());
     }
-    // [the lead, December 2] `question=K`: her read at each of the question's first K places as well, one line each after the act's
+    // `question=K`: her read at each of the question's first K places as well, one line each after the act's
     // (labelled `LABEL@q`), for a read of where the move's key stands apart from its set
     let question: usize = args.get(10).and_then(|a| a.strip_prefix("question=")).map_or(Ok(0), str::parse).map_err(|_| "question=K whose K is not a count")?;
     use rayon::prelude::*;
@@ -4578,7 +4578,7 @@ pub fn read_act_reads(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [measurement; the lead, December 1, the formal thread's §4.3 (the fovea)] **What a fovea placed by her own coincidences would read**
+/// [measurement] **What a fovea placed by her own coincidences would read**
 /// (`read-fovea UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA`), a premise read before the part is built: each row read by
 /// two streams with its reference after its prompt; at each answer place `i` the evidence for each lag `d` is the code her own face gave
 /// the agreeing places, summed back from `i − 1` while `u_(i−k) = u_(i−k−d)` (a disagreement ends it, the fovea's release), and the
@@ -4619,7 +4619,7 @@ pub fn read_fovea(args: &[String]) -> Result<()> {
     let (past, second) = learner.pass.as_ref().map_or((true, false), |p| (p.past, p.second));
     use rayon::prelude::*;
     let one: u128 = 1 << holonics_engine::field::READ_BITS;
-    // [the lead, December 1 12:30 UTC] by the answer's item (its place over two, a letter and the space after it) and by side, her face's
+    // by the answer's item (its place over two, a letter and the space after it) and by side, her face's
     // code of the reference symbol against the code two receivers would give it, the fovea's lag shares each reading its lag's symbol
     // whole and the no-source share handed to her face (the formal record §4.3's partition, at its ceiling): `[bucket][side] (face, two, n)`
     const BUCKETS: usize = 5;
@@ -4721,14 +4721,14 @@ pub fn read_fovea(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [definition; the lead, December 1] `found-fovea STATE STATE_SHA OUT [planted]`: **the state with a fovea** ([`holonics_engine::field::
+/// [definition] `found-fovea STATE STATE_SHA OUT [planted]`: **the state with a fovea** ([`holonics_engine::field::
 /// Learner::with_fovea`]), its map at zero (every face kept). With `planted`, the map is set off zero (a parity's state, a ruler's
 /// founding, never the line's).
 pub fn found_fovea(args: &[String]) -> Result<()> {
-    // [the lead, December 1] `preview`: on a state whose fovea reads, the parafovea's map laid after its own at zero; `preview planted`
+    // `preview`: on a state whose fovea reads, the parafovea's map laid after its own at zero; `preview planted`
     // plants both maps for a parity
     let preview = args.get(4).is_some_and(|w| w == "preview");
-    // [the lead, December 2] `mirror`: on a state whose fovea reads, its hypotheses take the lags that grow by two beside the held ones
+    // `mirror`: on a state whose fovea reads, its hypotheses take the lags that grow by two beside the held ones
     if args.len() == 5 && args[4] == "mirror" {
         let mut out = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
         let f = out.field.fovea.as_mut().ok_or("a mirror on a field with no fovea")?;
@@ -4741,7 +4741,7 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         write_new(path, out.to_text().as_bytes())?;
         return Ok(());
     }
-    // [the lead, December 2] `prior H`: on a state whose fovea's mirror reads, the prior relative to her act, `H` centres at zero; `prior H
+    // `prior H`: on a state whose fovea's mirror reads, the prior relative to her act, `H` centres at zero; `prior H
     // planted` sets each centre off zero for a parity
     if (args.len() == 6 || args.len() == 7) && args[4] == "prior" {
         let count: usize = args[5].parse().map_err(|_| "a prior whose count is not a count")?;
@@ -4765,7 +4765,7 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         write_new(path, out.to_text().as_bytes())?;
         return Ok(());
     }
-    // [the lead, December 2] `asked`: on a state whose fovea's hypotheses are weighed, the kinds read the question too, their new slopes at
+    // `asked`: on a state whose fovea's hypotheses are weighed, the kinds read the question too, their new slopes at
     // zero; `asked planted` sets the question's slopes off zero for a parity
     if (args.len() == 5 || args.len() == 6) && args[4] == "asked" {
         let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
@@ -4791,7 +4791,7 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         write_new(path, out.to_text().as_bytes())?;
         return Ok(());
     }
-    // [the lead, December 2] `switched [planted | FIT]`: on a state whose fovea's shares join her face under the fovea's budget, the switched
+    // `switched [planted | FIT]`: on a state whose fovea's shares join her face under the fovea's budget, the switched
     // series in place of the meet, its switch at zero, set off zero for a parity (`planted`), or founded from a ruler's fit (`FIT`, the
     // switch's line: its slopes over the question on 2^-24 and its bias on 2^-16, `tools/switch_ruler.py … found=FIT`)
     if (args.len() == 5 || args.len() == 6) && args[4] == "switched" {
@@ -4827,11 +4827,11 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         write_new(path, out.to_text().as_bytes())?;
         return Ok(());
     }
-    // [the lead, December 2, the formal thread's G26] `kinds FILE`: on a state whose fovea's hypotheses are weighed with the question
+    // `kinds FILE`: on a state whose fovea's hypotheses are weighed with the question
     // (`weighed asked`), the kinds' key read from the question alone: the weighing set from FILE's first line (each kind's slopes over her
     // read at zero, its slopes over the question, the two biases; `tools/kind_ruler.py … found=FILE`) and each centre's bias added to its
     // prior from the second, the word `question` declared
-    // [the lead, December 2, the formal thread's G29] `kinds FILE [head] [own-centres]`: with `head` the key reads the question's head, and
+    // `kinds FILE [head] [own-centres]`: with `head` the key reads the question's head, and
     // with `own-centres` the fovea's own comparison charges the centres
     if args.len() >= 6 && args[4] == "kinds" {
         let mut out = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
@@ -4843,7 +4843,7 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         // [the formal thread's G53] where the run from the head edge stands, the fit's last two biases are the close's (held at zero: it has
         // no slot) and the run's, which takes the weighing's third bias
         let (mut weigh, mut adds) = (weigh, adds);
-        // [the lead, December 2, the formal thread's E1] where the units stand, the fit's biases after the run from the head edge's are the
+        // where the units stand, the fit's biases after the run from the head edge's are the
         // unit kinds', each taking its own slot after it
         // ([the formal thread's V1] and the key's, the last, where it stands)
         let unit_n = if f.units { holonics_engine::field::fovea::UNIT_KINDS + usize::from(f.keyed) + usize::from(f.slipped) } else { 0 };
@@ -4880,10 +4880,10 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         write_new(path, out.to_text().as_bytes())?;
         return Ok(());
     }
-    // [the lead, December 2, the formal thread's G33] `edged`: on a state whose fovea's hypotheses are weighed, the acts' edges and the close
+    // `edged`: on a state whose fovea's hypotheses are weighed, the acts' edges and the close
     // (its row of slopes at zero)
-    // [the lead, December 2, the formal thread's G53] `headedge`: the run from the head edge laid at zero, a kind after the close's
-    // [the lead, December 2, the formal thread's E1] `units`: on a state whose fovea's edges stand with its opening unit declared, the
+    // `headedge`: the run from the head edge laid at zero, a kind after the close's
+    // `units`: on a state whose fovea's edges stand with its opening unit declared, the
     // units' edges and the run begun at an edge laid at zero, kinds after the run from the head edge
     if args.len() == 5 && args[4] == "units" {
         let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
@@ -4897,7 +4897,7 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         write_new(path, out.to_text().as_bytes())?;
         return Ok(());
     }
-    // [the lead, December 2, the formal thread's S1] `placed`: on a state whose fovea holds a switch, the switch read at each place laid in
+    // `placed`: on a state whose fovea holds a switch, the switch read at each place laid in
     // (her read's slopes at zero, the running sum's gain at one: the line as it stood)
     if args.len() == 5 && args[4] == "placed" {
         let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
@@ -4910,7 +4910,7 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         write_new(path, out.to_text().as_bytes())?;
         return Ok(());
     }
-    // [the lead, December 2, the formal thread's S1] `switchfit FILE`: on a state whose switch is read at each place, the switch's line set
+    // `switchfit FILE`: on a state whose switch is read at each place, the switch's line set
     // from FILE's first line (the slopes over the question, the biases, the slopes over her read and the gain, as the state writes them;
     // `s1_switch.py`'s fit), and where FILE has a second line and the key carries its gain, the gain's upper triangle from it
     if args.len() == 6 && args[4] == "switchfit" {
@@ -4938,7 +4938,7 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         write_new(path, out.to_text().as_bytes())?;
         return Ok(());
     }
-    // [the lead, December 2, the formal thread's V1] `key`: on a state whose units stand, the key laid at zero, a kind after the units'
+    // `key`: on a state whose units stand, the key laid at zero, a kind after the units'
     if args.len() == 5 && args[4] == "key" {
         let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
         let out = learner.with_fovea_key().map_err(|e| e.to_string())?;
@@ -4973,7 +4973,7 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         write_new(path, out.to_text().as_bytes())?;
         return Ok(());
     }
-    // [the lead, December 2, the formal thread's G25] `split B`: on a state whose fovea's switch stands, the bias split, the act's kept and the
+    // `split B`: on a state whose fovea's switch stands, the bias split, the act's kept and the
     // one outside every act founded at `B` (its log-odds on 2^-16 bits, from a strand read of the passage: `tools/passage_switch_ruler.py`)
     if args.len() == 6 && args[4] == "split" {
         let mut out = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
@@ -4995,7 +4995,7 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         write_new(path, out.to_text().as_bytes())?;
         return Ok(());
     }
-    // [the lead, December 2, the formal thread's G22] `gained planted | FILE`: on a state whose fovea's switch stands, the key's own gain: the
+    // `gained planted | FILE`: on a state whose fovea's switch stands, the key's own gain: the
     // bias split (the act's and the one outside every act, both the founded bias) and the key's covariance `P₀` (its upper triangle by rows
     // on the key's grain squared, from `tools/switch_ruler.py … gain=FILE`, or set for a parity with `planted`)
     if args.len() == 6 && args[4] == "gained" {
@@ -5003,7 +5003,7 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         let total = out.field.material_len();
         let f = out.field.fovea.as_ref().ok_or("a gain on a field with no fovea")?;
         let dw = f.width;
-        // [the lead, December 2] a switch whose bias is split already (the act's and the one outside every act) keeps its split
+        // a switch whose bias is split already (the act's and the one outside every act) keeps its split
         let split = f.switch.len() == dw + 2;
         if (f.switch.len() != dw + 1 && !split) || !f.gain.is_empty() {
             return Err("a gain on a fovea with no switch, or one that carries a gain".into());
@@ -5038,7 +5038,7 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         write_new(path, out.to_text().as_bytes())?;
         return Ok(());
     }
-    // [the lead, December 2] `meet`: on a state whose fovea's shares join her face under the fovea's budget, the two receivers meet by their
+    // `meet`: on a state whose fovea's shares join her face under the fovea's budget, the two receivers meet by their
     // precisions in place of the budget (a word of the law, no entry)
     if args.len() == 5 && args[4] == "meet" {
         let mut out = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
@@ -5055,7 +5055,7 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         write_new(path, out.to_text().as_bytes())?;
         return Ok(());
     }
-    // [the lead, December 2] `own-centres`: on a state whose fovea's hypotheses are weighed, the fovea's own comparison at the centres alone
+    // `own-centres`: on a state whose fovea's hypotheses are weighed, the fovea's own comparison at the centres alone
     if args.len() == 5 && args[4] == "own-centres" {
         let mut out = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
         let f = out.field.fovea.as_mut().ok_or("an own comparison on a field with no fovea")?;
@@ -5071,7 +5071,7 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         write_new(path, out.to_text().as_bytes())?;
         return Ok(());
     }
-    // [the lead, December 2] `own`: on a state whose fovea's hypotheses are weighed, the fovea's own comparison (a word of the law, no entry)
+    // `own`: on a state whose fovea's hypotheses are weighed, the fovea's own comparison (a word of the law, no entry)
     if args.len() == 5 && args[4] == "own" {
         let mut out = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
         let f = out.field.fovea.as_mut().ok_or("an own comparison on a field with no fovea")?;
@@ -5087,7 +5087,7 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
         write_new(path, out.to_text().as_bytes())?;
         return Ok(());
     }
-    // [the lead, December 2] `weighed`: on a state whose fovea's mirror reads, its hypotheses weighed by her state, every kind's slope and
+    // `weighed`: on a state whose fovea's mirror reads, its hypotheses weighed by her state, every kind's slope and
     // bias at zero; `weighed planted` sets them off zero for a parity
     if (args.len() == 5 || args.len() == 6) && args[4] == "weighed" {
         let learner = Learner::from_text(std::str::from_utf8(&pinned_read(&args[1], &args[2], STATE_BUDGET)?)?).map_err(|e| e.to_string())?;
@@ -5139,7 +5139,7 @@ pub fn found_fovea(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [measurement; the lead, December 1, the formal record of that day §2.2 and §6 item 2] `read-weave UNITS UNITS_SHA CODEC CODEC_SHA
+/// [measurement] `read-weave UNITS UNITS_SHA CODEC CODEC_SHA
 /// TABLE TABLE_SHA READ_STATE READ_SHA FOUND_STATE FOUND_SHA DRAWS OUT [plant=P,Q]`: **the weave, read by a joint wiggle.** Each part
 /// (a family of the material, [`holonics_engine::field::Constitution::families_all`]) is wiggled at once with every other, its gain moved
 /// by `ε_p s_p`, `ε_p = ±1` drawn for each row and draw apart, `s_p` the part's own standing spread over its size (the root mean square
@@ -5197,7 +5197,7 @@ pub fn read_weave(args: &[String]) -> Result<()> {
     }
     let mean: Vec<i32> = field.material().copied().collect();
     let end: Vec<i32> = found.field.material().copied().collect();
-    // [the lead, December 1 12:10 UTC] each part at its own grain: each bank circle (its turn and leak rows and their biases), each facet
+    // each part at its own grain: each bank circle (its turn and leak rows and their biases), each facet
     // (its chart column and its symbols' side), the carry's other circles as one, and every other family whole. Each part's own spread
     // over its own size; a part at zero has no gain to move and is left out.
     let decl = field.declaration;

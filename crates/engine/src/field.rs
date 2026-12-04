@@ -5,7 +5,7 @@
 //! which replaced the contact where every site weighed every other, the surest-first release and its
 //! training regions).
 //!
-//! [definition; agent-inferred, November 1] Why it is built. The tower hears a passage one class
+//! [definition] Why it is built. The tower hears a passage one class
 //! after another through a clocked scan: a site reads the past through its modes' running state,
 //! the release speaks one class a pass, and on the card each stream is one serial, latency-bound
 //! scan. Read on GSM8K, an answer's digit could not reach the question's number a median 190
@@ -44,7 +44,7 @@
 //! face       z_t(a) = ⟨E(a), R r̂(x^K_t) + b_R⟩ + c_a,   p̂_t(a) = 2^(z_a) / Σ_b 2^(z_b)   at the unresolved sites; read through the encoding (§16.26)
 //! ```
 //!
-//! [definition; agent-inferred, November 1] **The field disperses** (the dispersing field's record,
+//! [definition] **The field disperses** (the dispersing field's record,
 //! §2). Each head reads a receiver's probe against each source's key, so a key fits its lock exactly
 //! where the two agree: the contact is the receiver's lock against the source as it arrives (§15.2, [`lock`]),
 //! whose pairing part is the real part of a Hermitian form and whose power part keeps a louder key from
@@ -65,7 +65,7 @@
 //! pass, the transformer's pattern and not a medium; it cost the square of the region, 31.0 × 10⁹
 //! pairs a lap.
 //!
-//! [definition; agent-inferred, November 1] **The opening carries the site's strand contacts.** A
+//! [definition] **The opening carries the site's strand contacts.** A
 //! site is a ring of the strand, joined to the sites before and after it by pair contacts, so its
 //! opening face is its own class's row with its two neighbours' rows of the contact encodings
 //! `E₋` and `E₊` (founded with the encoding since the seventh reading, below).
@@ -78,12 +78,12 @@
 //! through a first tick's contact with its neighbours, and finding a site by its word is then a
 //! composition of two learned contacts, which thirteen laps did not form.
 //!
-//! [definition; agent-inferred, November 3, §16.24] **An answer port is compared through its coupling.** Where a region
+//! [definition] **An answer port is compared through its coupling.** Where a region
 //! declares its port ([`Region::port`]), every site from its start is compared with the answer's cells by the coupling at
 //! temperature one ([`crate::coupling::coupling_code`]): an unused place writes the void, and the covector is
 //! the face less the target the coupling places there ([`port_reading`]).
 //!
-//! [definition; agent-inferred, November 2, §16.22] **A site opens on its moment.** The source enters as phase-carried
+//! [definition] **A site opens on its moment.** The source enters as phase-carried
 //! moments (the retention law), and the opening's three rows are only the moment's three nearest terms: a site
 //! whose face held its own byte and its two neighbours' could be found by its key, at any head, only as that
 //! trigram, so a question site could not be told by the word or the passage it stands in. Its whole moment now
@@ -95,7 +95,7 @@
 //! face used 0.000039 of it: a share-weighted sum of trigram faces carries which bytes the question holds, not what
 //! the answer site asks for.
 //!
-//! [definition; agent-inferred, November 2, §16.19] **A receiver's probe meets the sources' keys, and the
+//! [definition] **A receiver's probe meets the sources' keys, and the
 //! founding makes neither the other.** A contact is between two sites, so no site meets itself (`e_ii =
 //! 0`; a lone site's slip with itself is zero and carries nothing). Every head has a key chart and a probe
 //! chart, founded as independent keyed draws, and every receiver probes with its own probe, a definite site
@@ -145,7 +145,7 @@
 //! it coded them higher (the tower's acceptance 77); the held read was set aside on November 3 and stands since as a
 //! declared comparison only (`read_held`, `false`); the certificate itself was retired on November 5.
 //!
-//! [definition; agent-inferred, November 3, §16.27] **The writer is the training clock run backwards**
+//! [definition] **The writer is the training clock run backwards**
 //! ([`Constitution::sample_realized`]): training reads a region whose open sites are a uniform state of a random reading
 //! order; the writer opens every answer place beside the known question and resolves them in one keyed random order,
 //! each drawn from its own face at temperature one on the read of the region as it stands, every place resolved before it

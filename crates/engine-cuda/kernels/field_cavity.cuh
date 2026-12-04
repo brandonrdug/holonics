@@ -1,4 +1,4 @@
-// [definition; theory, November 13, the design record of that day §4.4a; P60 item 2] **The opening's comparison at every place, on the card**: bit
+// [definition] **The opening's comparison at every place, on the card**: bit
 // for bit the host's `moment::cavity_moment_parts_exact`, `Constitution::cavity_forward` (the cavity openings), `moment::cavity_moment_return_exact`,
 // `moment::cavity_pace_return` and their consumers in `Constitution::opening_compare_return`. The opening's read (the lane chart, the lift `R⁰`, `tied`, the
 // face, its covector and their returns) runs through the field's own entries with the batch's words' open-site mask set to the compared places, so
@@ -44,7 +44,7 @@ __device__ __forceinline__ wide paced_sigma(const FieldWords &w, int32_t p, uint
     return (wide)w.sigma[(uint64_t)p * w.T + g];
 }
 
-// [definition; theory, November 13, §4.4a] **The cavity moments' two sides** of every moment mode at every site (the host's
+// [definition] **The cavity moments' two sides** of every moment mode at every site (the host's
 // `cavity_moment_parts_exact`), from the standing strands `before`, `after` and their exact prefixes `up`, `down` (the forward's, `moments`):
 // `sb[u][g]`, `sa[u][g]` each released to `2^(−16)` (the clocks' covector reads them apart), and their sum released once into the cavity moment
 // `cmoment[g][2M]` at the unframed value's mode. A refused region's (the forward's admission) and a depth ring's are zero. Grid `(cells, modes)`.
@@ -132,7 +132,7 @@ extern "C" __global__ void field_cavity_moment_all(const MomentWords *ws, const 
     }
 }
 
-// [definition; theory, November 13, §4.4] **Each place's cavity opening's rows** (the host's `Constitution::cavity_forward` before the moment's chart):
+// [definition] **Each place's cavity opening's rows** (the host's `Constitution::cavity_forward` before the moment's chart):
 // `E(∗) + E₋(u_(t−1)) + E₊(u_(t+1))`, the unresolved row in place of the place's own, a neighbour only within the site's own region, a carried
 // neighbour by its mixture (`opening_term`). The moment's chart on the cavity moment is added after it by `affine`. One thread a word.
 extern "C" __global__ void field_cavity_open(FieldWords w, int64_t *cx) {
@@ -156,12 +156,12 @@ extern "C" __global__ void field_cavity_open(FieldWords w, int64_t *cx) {
     }
 }
 
-// [definition; theory, November 13, P60 item 1e] **The cavity's far prefixes** (the host's `cavity_moment_return_exact`'s `sides`): for each moment
+// [definition] **The cavity's far prefixes** (the host's `cavity_moment_return_exact`'s `sides`): for each moment
 // mode, paced region, octave level `ℓ` and side, `sk[2(ℓ − 2) + left][j] = Σ_(t<j, t reads its octave on that side) D_t release(ζ_t δs_t, 30)`, the
 // receivers that read their octave on the left at their cavity clocks (`ζ^(τ_c)`, `e^(−2π|σ_c − σ_(t−2^ℓ)|/n)`), those on the right at their standing
 // ones. `sk` is `[u][row][T + R][2]`, a region's prefix at `first + r`, zero there.
 //
-// [realization; theory, November 13, G141 (G139's rule (d))] Formed in two passes, every bit the walk's: each term by one thread a mode, row and
+// [realization] Formed in two passes, every bit the walk's: each term by one thread a mode, row and
 // site (`field_cavity_terms_all`, its face, skin and release as the walk formed them), then the region's terms summed in order into the
 // prefixes by one warp a mode, row and region (`field_cavity_scan_all`, integer sums, so any order gives the walk's bits). Where one thread a
 // mode, region and row walked its region, 62,420 threads a section held the card for 10 ms forming their faces one after another.
@@ -255,7 +255,7 @@ extern "C" __global__ void field_cavity_scan_all(const MomentWords *ws, const ui
     }
 }
 
-// [definition; theory, November 13, P60 item 1e] **The cavity moments' return** of every moment mode (the host's `cavity_moments_return`): a source
+// [definition] **The cavity moments' return** of every moment mode (the host's `cavity_moments_return`): a source
 // `k` returns to every place that reads it except itself, `δE⁺_k` from the places after it on their cavity clocks, `δE⁻_k` from those before it on
 // their standing ones; the far part from the standing released prefix `q` on a plain region, from the cavity's far prefixes on a paced one; released
 // once, `rel(Δ, 60)`. One thread a site; stored, not added. A refused region's return is zero.
@@ -356,7 +356,7 @@ __device__ __forceinline__ void cavity_skin_back(const FieldWords &w, int32_t p,
         atomicOr(w.status, REFUSED_CARRIER);
     }
     const wide at = rel(rel(y, MOVE_BITS), MOVE_BITS + FACE_BITS);
-    // [the lead, November 24] The pair's share of the ring's fade, summed on the thread ([`fade_term_dev`]).
+    // The pair's share of the ring's fade, summed on the thread ([`fade_term_dev`]).
     if (fade != nullptr) {
         *fade += fade_term_dev(w, sr - sk, at);
     }
@@ -365,7 +365,7 @@ __device__ __forceinline__ void cavity_skin_back(const FieldWords &w, int32_t p,
     add_wide(w.gsig + (uint64_t)p * w.T + gk, signed_at);
 }
 
-// [definition; theory, November 13, P60 item 1e] **The cavity moments' clock covector** (the host's `moment::cavity_pace_return`), one thread a site
+// [definition] **The cavity moments' clock covector** (the host's `moment::cavity_pace_return`), one thread a site
 // and a moment mode of a paced head, every region (plain or not, as the standing clocks' covector), added into `gtau` and `gsig`: the receiver's
 // before side to site `g − 1`'s clocks, its after side and its sources' to their own.
 extern "C" __global__ void field_cavity_pace_back_all(const MomentWords *ws, const uint32_t *cmap, FieldWords fw, const int64_t *befores, const int64_t *afters, const int64_t *sbs, const int64_t *sas, const int64_t *dss, const wide *d_befores, const wide *d_afters, const wide *ups, const wide *downs, uint64_t stride, uint64_t pre_stride) {
@@ -410,7 +410,7 @@ extern "C" __global__ void field_cavity_pace_back_all(const MomentWords *ws, con
         dtau += rel(both, MOVE_BITS + FACE_BITS);
         add_wide(fw.gtau + (uint64_t)p * fw.T + g, dtau);
         // The skins, at the paced law on every region (the plain region's are the same law at whole variations), their slope the ring's rate
-        // of fade, and their shares of its fade summed on the thread and added once a site ([the lead, November 24]).
+        // of fade, and their shares of its fade summed on the thread and added once a site ().
         PacedMode pm = own;
         pm.plain = false;
         const wide bs = fw.skin_b[slot];

@@ -13,7 +13,7 @@ use crate::field::*;
 #[allow(unused_imports)]
 use rayon::prelude::*;
 
-/// [definition; agent-inferred, November 1] **A contact row as a series** (the dispersing field's
+/// [definition] **A contact row as a series** (the dispersing field's
 /// §14.11; one row a head, §15.2): each term `2^z · μ` (its face and whole bits from [`Constitution::face`], `μ`
 /// its multiplier on `2^(−62)`: `2^62` in the near field, a far source's weight, a crowd's count `· 2^62`
 /// in the mass with `2^62` against its value sum) keeps its own exponent; the terms are summed whole,
@@ -65,7 +65,7 @@ impl SeriesRow {
     }
 }
 
-/// [definition; agent-inferred, November 1] **The definite words' and values' prefix sums** over a
+/// [definition] **The definite words' and values' prefix sums** over a
 /// region, one head (§14.10): `words[t]`, `values[t]` the sums of the definite sites' framed unit words
 /// and framed values before place `t` (the span's entries), `counts[t]` their number, so a crowd's sums
 /// are two reads.
@@ -228,7 +228,7 @@ pub fn release(x: i128, bits: u32) -> i128 {
 pub struct Exponential {
     roots: Vec<u128>,
     digits: u32,
-    /// [a realization, November 29; the card's twin is `field_exponential`'s resident face, `8 · 2^digits` octets] **The navigator's
+    /// **The navigator's
     /// resident face**: `2^(f / 2^X)` on `2^(−62)` for every fraction `f` of `X` digits, each the product [`Exponential::below_one`]
     /// forms from the roots its digits select, in that order, so a read of it is that product bit for bit. Held where the navigator is
     /// the faces' (`X ≤ FACE_BITS`, 512 KiB at sixteen digits); the temperatures' finer navigator multiplies its roots at each call.
@@ -330,7 +330,7 @@ impl Exponential {
 mod tests {
     use super::div_nearest;
 
-    /// [measurement; November 29] **The resident face is the roots' product at every fraction**: each of its `2^16` words is the
+    /// [measurement] **The resident face is the roots' product at every fraction**: each of its `2^16` words is the
     /// product `below_one` formed from the roots before the face was held, and a navigator past the faces' digits holds none.
     #[test]
     fn the_resident_face_is_the_roots_product_at_every_fraction() {
@@ -350,7 +350,7 @@ mod tests {
         }
     }
 
-    /// [measurement; theory, November 15] **The nearest quotient keeps its value under an even factor**: `⌊(|x| + ⌊m/2⌋)/m⌋`
+    /// [measurement] **The nearest quotient keeps its value under an even factor**: `⌊(|x| + ⌊m/2⌋)/m⌋`
     /// and `⌊(|x|K + ⌊mK/2⌋)/(mK)⌋` with `K` even differ only where `2|x| + m` is a multiple of `2m` with `m` odd, and an odd
     /// number never is. The card's series row weighs a source by one where the host weighs it by `2^62` and leans on this
     /// (`row_limbs`); read here over odd and even divisors, both signs and the multiplier itself.

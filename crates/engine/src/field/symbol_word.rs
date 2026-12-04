@@ -1,4 +1,4 @@
-//! [definition; the lead, November 30, the run-time thread's point 5 of 06:10 UTC and the cross world's read of 06:56 UTC] **The symbol's
+//! [definition] **The symbol's
 //! word at first order** (atlas `code.symbol-word-located-rings`): a symbol `u`'s row in each of the three encoding tables (`enc`, `before`,
 //! `after`) is a series grouped by the rings its terms read, `E(u) = Σ_j F_j[r_j(u)] + … + F(u)`, and the engine held only its last term,
 //! the free row `F(u)` (THE_ENGINE §11, the standing row "a symbol is a word"). This module holds the first-order terms: on each of a few
@@ -25,21 +25,21 @@
 //! `moment_after`, `2 K` wide), which also hold a row a class (`SymbolWord::five`; the run-time thread's read of 07:58 UTC: a class's
 //! private moment rows enter every opening and each tick's probe and value).
 
-/// [definition; the lead, November 30] **A field's word**: its rings' periods, its first-order rows (table, ring, residue, column, laid last
+/// [definition] **A field's word**: its rings' periods, its first-order rows (table, ring, residue, column, laid last
 /// in the material on the tables' grain), whether the rows are the word alone, whether it ties the moment tables too, and its key.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SymbolWord {
     pub periods: Vec<usize>,
     pub rows: Vec<i32>,
-    /// [definition; the lead, November 30] Where set, **the rows are the word alone**: a table row takes no step of its own and moves only
+    /// [definition] Where set, **the rows are the word alone**: a table row takes no step of its own and moves only
     /// by its rings' terms, so it stays in their span (the run-time thread's point 5: a move fixed on symbols whose rows span the rings'
     /// terms is fixed on every symbol). Written as the word `pure` after the periods.
     pub pure: bool,
-    /// [definition; the lead, November 30] The class tables the word ties: 3 (the encodings), 5 (and the two moment tables, written
+    /// [definition] The class tables the word ties: 3 (the encodings), 5 (and the two moment tables, written
     /// `five`) or 6 (and the unit bank's readout `R`, written `six`; the run-time thread's read of 09:10 UTC that `R` holds a move as the
     /// list of symbols it was shown writing, one free row a symbol).
     pub tables: usize,
-    /// [definition; the lead, November 30] Each symbol's residue on each ring, `(A + 1) · J` numbers symbol by symbol, where the founding
+    /// [definition] Each symbol's residue on each ring, `(A + 1) · J` numbers symbol by symbol, where the founding
     /// handed a key; `u mod m_j` where none. Written as a line `key …` after the rows.
     pub key: Option<Vec<usize>>,
 }
@@ -51,7 +51,7 @@ impl SymbolWord {
     }
 }
 
-/// [definition; the lead, November 30] A class table a word ties: its first entry in the material, its width and its count of rows (the
+/// [definition] A class table a word ties: its first entry in the material, its width and its count of rows (the
 /// encodings' and the moment tables' `A + 1`, the unit bank's readout's `A`).
 pub type Table = (usize, usize, usize);
 
@@ -120,7 +120,7 @@ pub fn unfold(tables: &[Table], periods: &[usize], key: Option<&[usize]>, step: 
     }
 }
 
-/// [definition; the lead, November 30] **The rows read onto the word**: in each table and column, the first-order terms that fit the rows
+/// [definition] **The rows read onto the word**: in each table and column, the first-order terms that fit the rows
 /// least in squares, found by backfitting in integers (each ring's term at a residue the nearest mean of the rows there less the other
 /// rings' terms, ring after ring, until a sweep no longer lowers the residual's square), the rows then set to the terms' sum and the terms
 /// returned as the word's rows. Also each table's power before and the power its rows keep (`Σ E²` and `Σ (Σ_j S_j)²`, on the tables' grain
@@ -173,7 +173,7 @@ pub fn project(tables: &[Table], alphabet: usize, periods: &[usize], key: Option
     (rows, powers)
 }
 
-/// [definition; the lead, November 30, the run-time thread's read that a key that carries cuts across the classes by likeness] **A key
+/// [definition] **A key
 /// located from the rows**: from `u mod m_j`, each symbol takes, ring after ring, the residue at which its rows (every table and column,
 /// less the other rings' terms) stand nearest that ring's terms, the terms are refitted ([`project`]'s backfitting, on a copy), and the
 /// sweeps go on while the rows' residual square falls; the key of the least residual is returned with that residual and the residual
@@ -227,7 +227,7 @@ pub fn locate_key(tables: &[Table], alphabet: usize, periods: &[usize], theta: &
     (best_key, best, opening)
 }
 
-/// [definition; the lead, November 30, the likeness key's read on the cross state (every digit on one address)] **A key that is a code,
+/// [definition] **A key that is a code,
 /// located from the rows**: the first `distinct` classes (the codec's met classes, laid first) each hold an address `(r_1, …, r_J)` no other
 /// of them holds, the rest take the address their rows stand nearest. From `u mod m_j` (a code for `u < Π m_j`), the terms are fitted
 /// ([`project`] on a copy), every class is costed at every address (`‖fit_a‖² − 2 ⟨E(u), fit_a⟩` over every table and column), the
@@ -303,7 +303,7 @@ pub fn locate_code(tables: &[Table], alphabet: usize, periods: &[usize], theta: 
 mod tests {
     use super::*;
 
-    /// [definition; the lead, November 30] The fold is the unfold's transpose: `⟨fold γ, s⟩ = ⟨γ, unfold s⟩` over the tables, so the
+    /// [definition] The fold is the unfold's transpose: `⟨fold γ, s⟩ = ⟨γ, unfold s⟩` over the tables, so the
     /// first-order price of the word's step is the price of the rows' added step; the periods' law refuses a common factor.
     #[test]
     fn the_fold_is_the_unfolds_transpose_and_the_periods_are_coprime() {

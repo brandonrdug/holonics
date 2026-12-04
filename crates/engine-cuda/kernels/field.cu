@@ -4,7 +4,7 @@
 // §6, §12 and §14): one constitution iterated over every site of every region of a batch at once, and
 // its exact reverse, bit for bit the host's `Constitution::pass` and `Constitution::reverse`.
 //
-// [definition; agent-inferred, November 1] **The field disperses; only the plates radiate far.** Each
+// [definition] **The field disperses; only the plates radiate far.** Each
 // head reads a key and a probe a site (§16.19: each its own chart, founded apart); a site meets its near
 // field (`0 < |i - j| < NEAR`) and the definite sites whose key's class its probe reads (the shells; definite
 // is known or locked, §14.1), each at the octave falloff `floor(log2 |i - j|)` bits, and a far source
@@ -14,7 +14,7 @@
 // only the support. The shares and the contact's return keep the dense address `[i][j]` of the region's
 // block, written and read only on the support, so a column's reads find `p_ij` without an index.
 //
-// [definition; agent-inferred, November 1] **The row is a series** (§14.11). A contact row is read in
+// [definition] **The row is a series** (§14.11). A contact row is read in
 // two passes over its terms (the least exponent `a_0`; then each term `face * mult * 2^(a - a_0)` summed
 // whole into the mass and, times each value entry, into the numerators), in a carrier of
 // `Declaration::row_bits()` bits (`LIMBS` limbs of 64, signed by two's complement), divided once
@@ -22,7 +22,7 @@
 // formed once by the same division on `2^-63`. Integer sums: the host's bits in any order, whatever
 // the partition of the support over the warp's lanes.
 //
-// [definition; agent-inferred, November 1] The launch follows regions x sites x heads, never a padded
+// [definition] The launch follows regions x sites x heads, never a padded
 // window: a site is its global index in the batch (`site_region`, `site_pos`), a contact row is a head
 // and a site, and a region's pairs are its own block of the share store (`region_eoff`). Every
 // product's remainder below its grain is released to the nearest numerator (`rel`) and every sum is an
@@ -35,11 +35,11 @@
 typedef __int128 wide;
 typedef unsigned __int128 uwide;
 
-// [the lead, November 21, E3 of #1088] The host's widths, written by the build script from `holonics_engine::width::kernel_widths`
+// The host's widths, written by the build script from `holonics_engine::width::kernel_widths`
 // (FACE_BITS, MATERIAL_BITS, MOVE_BITS, COVECTOR_BITS, UNIT_BITS, CONTACT_BITS, CONTACT_BACK, SHARE_BITS, TEMPER_TOP, LN2_FACE_BITS, PACE_BITS,
 // READ_BITS).
 #include "widths.cuh"
-// [theory, November 11 00:22] The bias offset of an affine map with no bias: no bias is added. Since the carry circles' charts took their biases
+// The bias offset of an affine map with no bias: no bias is added. Since the carry circles' charts took their biases
 // (November 11 17:25) no driver passes it; the affine kernels keep the branch, which every plain map shares.
 #define NO_BIAS 0xFFFFFFFFFFFFFFFFull
 // The most crowds a receiver hears (two an octave, `2 (⌈log₂ reach⌉ − 1)` at most), kept in one warp.
@@ -71,21 +71,21 @@ typedef unsigned __int128 uwide;
 #define REFUSED_KEY 32u
 // A temperature past its carrier in its chart (§16.12: `⌈log₂ T⌉ ≤ 7`, `T ≥ 2^(−23)`).
 #define REFUSED_TEMPER 64u
-// [theory, November 12, P50 step 1] A pair's or a crowd edge's skin read from the clock's store where its fill formed none
+// A pair's or a crowd edge's skin read from the clock's store where its fill formed none
 // (`SKIN_UNFILLED`, `field_skin_fill`).
 #define REFUSED_UNFILLED 128u
 
 // -------------------------------------------------------------------------------------------
 // the host's integer law
 //
-// [agent-inferred, November 1] The field's image restates the release, the nearest quotient, the
+// The field's image restates the release, the nearest quotient, the
 // carriers' refusals, the root and the exponential's face that `tower.cu` carries, so the tower's
 // image, read to parity on its own declarations, is left as it was; both are the host's law (`release`,
 // `div_nearest`, `fit64`, `fit32`, `u128::isqrt`, `Exponential::below_one` through its resident face), and each image's parity
 // against the host reads that equality.
 
 // `x` released `bits` coarser, to the nearest numerator, half away from zero (`release`).
-// [realization; November 16, the issue table] One add and one arithmetic shift, with no branch and no negation: for `x < 0`,
+// [realization] One add and one arithmetic shift, with no branch and no negation: for `x < 0`,
 // `−⌊(−x + h)/2^b⌋ = ⌈(x − h)/2^b⌉ = ⌊(x − h + 2^b − 1)/2^b⌋ = ⌊(x + h − 1)/2^b⌋` with `h = 2^(b−1)`, and `>>` on a signed word is the floor
 // (C++20). The same quotient for every `|x| < 2^127 − h`, the domain where the form it replaces did not overflow; `rel` held 0.33 to 0.36
 // of the instructions of `field_tied_back_e` and `field_pair_scan_back` and 0.18 of `field_pace_skin_back`'s.
@@ -107,7 +107,7 @@ __device__ __forceinline__ wide div_nearest(wide x, wide k) {
     return x >= 0 ? n / k : -(n / k);
 }
 
-// [agent-inferred, November 1] **An exact quotient by an invariant divisor.** A contact row's
+// **An exact quotient by an invariant divisor.** A contact row's
 // return divides one product a pair by the row's mass; a 128-bit division is a long software routine
 // on the card, so the divisor is read once a row as its normalized form `d = k 2^s` and reciprocal
 // `v = ⌊(2^128 − 1)/d⌋ − 2^64` (Möller and Granlund, "Improved division by invariant integers",
@@ -118,7 +118,7 @@ struct Divisor {
     uint32_t s;
 };
 
-// [realization; November 16, the theory thread's lead of 15:22 UTC] The reciprocal `v = ⌊(2^128 − 1)/d⌋ − 2^64` of a normalized `d`
+// [realization] The reciprocal `v = ⌊(2^128 − 1)/d⌋ − 2^64` of a normalized `d`
 // (`2^63 ≤ d < 2^64`) by the same paper's Algorithm 2 (`reciprocal_word`): a first approximation from `d`'s top nine bits by one 32-bit
 // division, two Newton steps and a third in 64-bit products, and one adjustment. Before, it was a 128 by 128 division in software, a
 // routine of a loop, taken twice a crowd a row in the contact rows and in the pace skin's return. `v` is the unique floor, and the
@@ -196,7 +196,7 @@ __device__ __forceinline__ void add_wide(wide *at, wide v) {
     atomicAdd(word + 1, hi + (old + lo < old ? 1ull : 0ull));
 }
 
-// [realization; November 16, the rows' source counters] The same step in its two halves, so that several low words stand in flight before
+// [realization] The same step in its two halves, so that several low words stand in flight before
 // the first high word waits on its carry: `add_wide_low` adds the low word and returns the word it found, `add_wide_high` adds the high word
 // with that carry. Each term's carry is read from its own low word's add, so any order and any interleaving leave the same 128 bits.
 __device__ __forceinline__ unsigned long long add_wide_low(wide *at, wide v) {
@@ -231,7 +231,7 @@ __device__ __forceinline__ uint64_t mag64(int64_t v) {
 
 __device__ uwide isqrt128(uwide n) {
     uwide res = 0;
-    // [realization; November 16, the next kernels' source counters] The first digit's place, the largest power of four not above `n`
+    // [realization] The first digit's place, the largest power of four not above `n`
     // (at most `2^126`), read from `n`'s bit length. The loop it replaces stepped down from `2^126` two bits at a time, and it held
     // 0.314 of `field_chart`'s instructions. It is the same place, so the root is the same.
     if (n == 0) {
@@ -430,10 +430,10 @@ struct FieldWords {
     // class receiver, 1 a listener, on `2^(−24)`), the covector buffer the reverse adds their covectors to, and,
     // on a return, the pairs' locks at unit gain `S` (`sb`, at the dense address, a tick's).
     uint64_t temper_at;
-    // [the lead, November 21] Each head's friction of distance (`theta[friction_at + 2 h + kind]` on `2^(−16)` bits an octave, the host's
+    // Each head's friction of distance (`theta[friction_at + 2 h + kind]` on `2^(−16)` bits an octave, the host's
     // `Declaration::friction`); `UINT64_MAX` where the field has none.
     uint64_t friction_at;
-    // [the lead, November 21] The friction's gate (`theta[gate_at + h D + i]`, `a_h` on `2^(−24)`, the host's `Declaration::friction_gate`;
+    // The friction's gate (`theta[gate_at + h D + i]`, `a_h` on `2^(−24)`, the host's `Declaration::friction_gate`;
     // `UINT64_MAX` where none), its largest word, the tick's gate `[t][H]` on `2^(−16)` bits an octave and its covector `[t][H]`.
     uint64_t gate_at;
     uint64_t rgate;
@@ -481,10 +481,10 @@ struct FieldWords {
     uint64_t per_blank;
     // The depth rings' count (`Declaration::depth`): the last `depth` turned ring sets.
     uint64_t depth;
-    // [the unified-theory reading of November 6, 10:31] Where set, past the last arrival a silent place runs at the bare rate
+    // Where set, past the last arrival a silent place runs at the bare rate
     // (`Constitution::bare_stretch`): no clamp to the stretch's first place, and no fold of its covector there.
     uint64_t bare_stretch;
-    // [definition; theory, November 11 17:25 and November 12 (G98)] **The carry circles** (`Declaration::carry`): the last `carry` (`C`) of the
+    // [definition] **The carry circles** (`Declaration::carry`): the last `carry` (`C`) of the
     // `f/2` complex contacts carry the scan `Q(t) = κ(t) b(t) + γ(t) Q(t∓1)`, `p(t) = a(t) Q(t∓1)` with the gate `γ = γ̂(q)/(1 + d₀ 2^ℓ)` (`carry_gate`,
     // the leak on its log chart) and the drive charged through the same leak, `κ = N₀ d/(1 + d)` (`carry_coupling`). `wg` and `wgb` are the circles'
     // charts' and biases' offsets in the material (`Loci::carry`, `carry_bias`) and `rg` the charts' reach; `pg` the charts' reads `q`, `ℓ`
@@ -495,16 +495,16 @@ struct FieldWords {
     uint64_t wgb;
     uint64_t rg;
     int64_t *pg;
-    int32_t *pgam;  // [realization; November 19, Neon's note §1b] |γ| < 1 on 2^(−30): every word fits 32 bits, half the store and its traffic
-    // [realization; the lead, November 21] `Q` and `κ b` stand within 21 bits on the trained state (the carriers' census of November 20):
+    int32_t *pgam;  // [realization] |γ| < 1 on 2^(−30): every word fits 32 bits, half the store and its traffic
+    // [realization] `Q` and `κ b` stand within 21 bits on the trained state (the carriers' census of November 20):
     // each word is kept on 32 bits, written through `fit32` (a word past them is refused), half the tape's words and their traffic.
     int32_t *pqm;
     int32_t *pkb;
-    // [definition; theory, November 11 04:14, step S] **The skin's exponent from site addresses**: `2π σ_x = q_x k + r_x`, `0 ≤ r_x < k`, `k = (n ln 2) << 24` of the
+    // [definition] **The skin's exponent from site addresses**: `2π σ_x = q_x k + r_x`, `0 ≤ r_x < k`, `k = (n ln 2) << 24` of the
     // slot, written once a (site, paced head, mode) in `field_paces` beside `σ`: `[p][l][t]` three words each, `q`, then `r`'s low and high 64 bits (`r < k` is held 128 bits wide
     // from the start: `k` passes `INT64_MAX` at `n ≥ 739` and 64 unsigned bits at `n ≥ 1478`, and the pair's compare is made on 128 bits from `k` itself).
     int64_t *saddr;
-    // [definition; theory, November 12; the triad record (`2026-11-12_THE_LAW_ACROSS_A_PLACE_IS_HELD_BY_A_PUMPED_CONTACT…`) §3 and §4] **The triads**
+    // [definition] **The triads**
     // (`Declaration::triads`): `triads` (`J`) complex triads, each the plain pair contact with one operand more, the word of two contacts through a
     // place: `p_k(t) = α_k(t) β_k(t − 1)`, `c^T_k(t) = p_k(t) γ_k(t + 1)`, and the return `W c + W_T c^T` summed whole with the bias before its one release.
     // `wt` and `wtb` are the chart's and its biases' offsets in the material (`Loci::triad`, `triad_bias`: `6J` rows of `D`, `A` then `B` then `G`,
@@ -520,10 +520,10 @@ struct FieldWords {
     int64_t *pabg;
     int64_t *ptp;
     int64_t *pct;
-    // [definition; theory, November 16 19:10Z] Whether the triads' legs stand at the site (`Declaration::crossing`): `p = α(t) β(t)`, `c^T = p γ(t)` at
+    // [definition] Whether the triads' legs stand at the site (`Declaration::crossing`): `p = α(t) β(t)`, `c^T = p γ(t)` at
     // every site where it is one; the strand's legs where it is zero.
     uint64_t crossing;
-    // [definition; theory, November 12, P50 step 1 and P51] **The clock's skins** (`field_skin_fill`): a paced head's skin of each support entry
+    // [definition] **The clock's skins** (`field_skin_fill`): a paced head's skin of each support entry
     // `[p][entry][l]` at the row's support stride (atlas `tower.field-support-stride`): `entry = region_soff[r] + i K_r + k` for receiver `i`'s entry `k`,
     // `K_r = NEAR_SLOTS + D_r` (`D_r` the region's definite sites, `dstart`), `region_soff` the prefix of `S_r K_r` over the batch's regions and `E2` its
     // sum; and of each crowd edge `[p][t][slot][l]`. A 32-bit word each. Null where the batch keeps no store (no paced head, or a level whose paces are
@@ -532,7 +532,7 @@ struct FieldWords {
     uint32_t *cskin;
     const uint64_t *region_soff;
     uint64_t E2;
-    // [definition; theory, November 12, P50 step 2] **A clock's near phases and skins** (`field_clock_fill`): for each moment mode `u` (`mcmap[u]`, the
+    // [definition] **A clock's near phases and skins** (`field_clock_fill`): for each moment mode `u` (`mcmap[u]`, the
     // moment kernels' map, `tm` of them) and site `g`, at the near offsets `d = ±1..±5` (`near_slot`), `ζ^(τ_(g+d) − τ_g)` as two 32-bit words
     // `mphase[u][g][slot][2]` and the skin `e^(−2π|σ_g − σ_(g+d)|/n)` as one `mskin[u][g][slot]`; the far skins stand in the crowd edges' store
     // `cskin`. One store, formed again for each clock where its moments are read. Null where the batch keeps none.
@@ -540,13 +540,13 @@ struct FieldWords {
     uint32_t *mskin;
     const uint32_t *mcmap;
     uint64_t tm;
-    // [definition; agent-inferred, November 14, the ring record §4] **The field that reads twice** (`Declaration::mark`): the strengths'
+    // [definition] **The field that reads twice** (`Declaration::mark`): the strengths'
     // offset in the material (`Loci::mark`, `α_b` for `enc`, `before`, `after` on `2^(−24)`), and on the second read each silent site's
     // shares of the face the first read gave it, `[t][A]` on `2^(−16)` (the host's `shares`, zero at a class whose share releases to zero and at
     // every site that is not silent; `field_mark_shares`). Null on a first read and on a field that reads once, where no kernel reads a mark.
     uint64_t mark_at;
     const uint32_t *mark_share;
-    // [measurement; the lead, November 18, the frontier record §6] **The known stream** (the host's `Sided::Before`, a ruler's forward at `3`,
+    // [measurement] **The known stream** (the host's `Sided::Before`, a ruler's forward at `3`,
     // `Constitution::ruler_far`): where set, every site of the batch hears only what stands before it. A support entry and a crowd on the after
     // side meet no site, a still head shares a class's face among its members before the receiver, the opening and the moments read no after
     // row, a strand contact with the site after has no mate and a circle scanned from the right stays at rest; a region's first site meets no
@@ -554,14 +554,14 @@ struct FieldWords {
     // host's `Region::past`, a ruler's forward at `9`): an odd plain contact's mate is the second site before, and a circle of odd contact is
     // scanned from the left as an even one's is.
     uint64_t before;
-    // [definition; the lead, November 18, the frontier record §6] **A passage read by two streams** (the host's `Sided::Strand`, `Region::strand`): a
+    // [definition] **A passage read by two streams** (the host's `Sided::Strand`, `Region::strand`): a
     // strand region's sites are its known stream's (the first `region_heard[r]` of them, every one known) and then as many open places, each at
     // the place of the known site of its index less that count. `site_place[g]` is each site's place (its position where the batch holds no
     // strand); a site's near field, falloff, plain frame, strand mate and circle are read by its place, an open place hears the known sites
     // before its place and is heard by no one. Null where the batch holds no strand: then a place is a position and every site is heard.
     const uint32_t *site_place;
     const uint32_t *region_heard;
-    // [definition; the lead, November 19 (G-1119-7)] **The pumped circles** (the host's `Declaration::pump`): one where each circle's move also
+    // [definition] **The pumped circles** (the host's `Declaration::pump`): one where each circle's move also
     // reflects, `Q = κ b + γ Qm + η conj(Qm)`; the pump chart's and its bias's offsets in the material (`Loci::pump`, `pump_bias`) and the chart's
     // reach; and (set per tick) the chart's read `p` `[t][2C]` on `2^(−16)` and the pump `η` `[t][2C]` on `2^(−30)` (`|η| < 1`, so 32 bits). Zero
     // (null) where the circles are not pumped, where no kernel reads them.
@@ -571,17 +571,17 @@ struct FieldWords {
     uint64_t rp;
     int64_t *pp;
     int32_t *peta;
-    // [definition; the lead, November 24] **Each turned ring's skin denominator and rate of fade** (the host's
+    // [definition] **Each turned ring's skin denominator and rate of fade** (the host's
     // `Constitution::skin_denominator_of` and `skin_rate`): `k = n ln 2 2^24 / γ` and `b γ` on `2^(−30)`, a turned slot each, the constant skin's
     // words where the rings do not hold their fades; and, where they do (`Declaration::fade`), the material's covector at the fades `[slot]`, its
     // terms summed in any order (null where they do not).
     const wide *skin_k;
     const wide *skin_b;
     wide *gfade;
-    // [the lead, November 25] Where the classes fade at their own rates, the material's offset of the paced heads' fade rows (the host's
+    // Where the classes fade at their own rates, the material's offset of the paced heads' fade rows (the host's
     // `Loci::fade_rate`, one row of `A + 1` a paced head); `UINT64_MAX` where they do not.
     uint64_t fade_rate_at;
-    // [definition; the lead, November 25, Fable's construction] **A passage read as its consecutive stretches** (the host's
+    // [definition] **A passage read as its consecutive stretches** (the host's
     // `Region::stretches`, `ClassLists::cut_for`): each site's stretch start, the place where the stretch of an open place of a joined passage
     // begins, zero for every other site. An open place past its passage's first stretch hears the known sites from its stretch start on one by
     // one, those before it only where they stand in its probe's classes, and each octave's crowd before it. Null where the batch holds none.
@@ -606,12 +606,12 @@ __device__ __forceinline__ bool twin_site(const FieldWords &w, uint64_t g) {
     return w.site_pos[g] >= w.region_heard[w.site_region[g]];
 }
 
-// [the lead, November 25] Site `g`'s stretch start in a passage read as its stretches (`FieldWords::site_stretch`), zero where it has none.
+// Site `g`'s stretch start in a passage read as its stretches (`FieldWords::site_stretch`), zero where it has none.
 __device__ __forceinline__ uint32_t stretch_of(const FieldWords &w, uint64_t g) {
     return w.site_stretch ? w.site_stretch[g] : 0;
 }
 
-// [the lead, November 25] Whether a receiver's probed classes (`pcls`, `n` of them) hold class `c`.
+// Whether a receiver's probed classes (`pcls`, `n` of them) hold class `c`.
 __device__ __forceinline__ bool probes_class(const uint32_t *pcls, uint32_t n, uint32_t c) {
     for (uint32_t q = 0; q < n; q++) {
         if (pcls[q] == c) {
@@ -631,7 +631,7 @@ __device__ __forceinline__ bool before_second(const FieldWords &w) {
     return w.before != 0 && ((w.before - 1) & 2) != 0;
 }
 
-// [definition; agent-inferred, November 2] **A head's pace index** (§16, `Constitution::paces`): the heads that carry a moment
+// [definition] **A head's pace index** (§16, `Constitution::paces`): the heads that carry a moment
 // (a turned ring set) in order, `−1` for the rest.
 __device__ __forceinline__ int32_t paced_index(const FieldWords &w, uint32_t h) {
     const uint32_t set = h % w.frames;
@@ -641,7 +641,7 @@ __device__ __forceinline__ int32_t paced_index(const FieldWords &w, uint32_t h) 
     return (int32_t)((h / w.frames) * (w.frames - w.still) + set - w.still);
 }
 
-// [definition; agent-inferred, November 6] A depth ring (`Declaration::is_depth`): a turned ring set among the last
+// [definition] A depth ring (`Declaration::is_depth`): a turned ring set among the last
 // `depth`, turning by its located increments alone, with no skin and no moment.
 __device__ __forceinline__ bool depth_head(const FieldWords &w, uint32_t h) {
     const uint32_t set = h % w.frames;
@@ -673,7 +673,7 @@ __device__ __forceinline__ void frame_of(const FieldWords &w, uint64_t g, uint32
     *ui = w.phasor[2 * at + 1];
 }
 
-// [definition; agent-inferred, November 1] **The skin decay of local mode `l` of head `h` across `d`
+// [definition] **The skin decay of local mode `l` of head `h` across `d`
 // sites** (`Constitution::decay`): `e^(−2π d/n)` on `2^(−30)` in a turned head; a still head's is the exact
 // `1`, read by the callers as no decay at all.
 __device__ __forceinline__ wide decay_of(const FieldWords &w, uint32_t h, uint32_t l, uint32_t d) {
@@ -749,7 +749,7 @@ __device__ void exp_series_dev(wide a, wide b, wide *re_out, wide *im_out) {
     *im_out = si;
 }
 
-// [definition; theory, November 12, P50 step 3] **The turn's series on the words its bounds prove** (`exp_series_dev(0, b)`'s integers, every
+// [definition] **The turn's series on the words its bounds prove** (`exp_series_dev(0, b)`'s integers, every
 // bit kept). The turn's argument is a centred phase `b = release(θ, 16)` on `2^(−30)`, `|θ| < π`: `|b| ≤ ⌊π 2^30⌉ = 3,373,259,426 < 2^32`.
 // - The first argument is zero at every call (the turn), so its products are dropped: `re = release(−t_i b, 30)`, `im = release(t_r b, 30)`.
 // - A term is at most `max_k π^k/k! 2^30 ≈ 5.17 · 2^30` exactly (at `k = 3`) and carries at most one unit of rounding a step forward by `|θ|/k`,
@@ -809,7 +809,7 @@ __device__ void turn_series_dev(int64_t b, wide *re_out, wide *im_out) {
     *im_out = si;
 }
 
-// [measurement; theory, November 12, P50 step 3] The turn's series against the wide one on a sweep of arguments (`exp_series_dev(0, b)`, the
+// [measurement] The turn's series against the wide one on a sweep of arguments (`exp_series_dev(0, b)`, the
 // reference the narrow series keeps every bit of): each argument's two faces, the narrow's then the wide's.
 extern "C" __global__ void field_series_check(const int64_t *bs, uint64_t count, int64_t *out) {
     for (uint64_t c = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; c < count; c += (uint64_t)gridDim.x * blockDim.x) {
@@ -823,7 +823,7 @@ extern "C" __global__ void field_series_check(const int64_t *bs, uint64_t count,
     }
 }
 
-// [definition; agent-inferred, November 2] **The turn's face at a clock** `ρ` on `2^(−24)` (the host's
+// [definition] **The turn's face at a clock** `ρ` on `2^(−24)` (the host's
 // `turn_phasor`): `e^(2πi ρ/n)`, `ρ` in `(−n/2, n/2]`, its four quarter points exact.
 __device__ void turn_phasor_dev(const FieldWords &w, wide rho, uint64_t n, wide *re, wide *im) {
     const wide one = (wide)1 << MOVE_BITS;
@@ -878,7 +878,7 @@ __device__ void turn_dev(const FieldWords &w, uint32_t slot, wide rho, wide *re,
     turn_phasor_dev(w, rho, n, re, im);
 }
 
-// [definition; agent-inferred, November 2] **The skin across a variation** `s` on `2^(−24)` of turned slot `slot`
+// [definition] **The skin across a variation** `s` on `2^(−24)` of turned slot `slot`
 // (the host's `Constitution::skin`, `skin_of`): the resident decay at a whole distance within the reach, otherwise
 // `e^(−2π|s|/n)` read through the exponential's face, `release(below_one(−bits), 32)` with `bits = div_nearest(2π |s|,
 // (n ln 2) 2^24)` on `2^(−16)`.
@@ -886,7 +886,7 @@ __device__ __forceinline__ wide skin_k(const FieldWords &w, uint32_t slot) {
     return w.skin_k[slot];
 }
 
-// [definition; theory, November 11 04:14, step S] **The skin across a variation from the two sites' addresses.** `div_nearest(2π |σ_i − σ_j|, k)` for the later site `a`
+// [definition] **The skin across a variation from the two sites' addresses.** `div_nearest(2π |σ_i − σ_j|, k)` for the later site `a`
 // (the larger `σ`) and the other `b`, with `2π σ_x = q_x k + r_x`: `Q = q_a − q_b`, `R = r_a − r_b`; where `R < 0`, `Q −= 1` and `R += k` (the borrow: the carry law's
 // `winding_add`, Geometry/PhaseCarry); then `bits = Q + [R + ⌊k/2⌋ ≥ k]` (the rounding carry: `winding_add_right`). The same integer as the division, with none run in a pair.
 __device__ __forceinline__ wide skin_pair(const FieldWords &w, uint32_t slot, uint32_t l, int32_t p, uint64_t gi, uint64_t gj) {
@@ -929,7 +929,7 @@ __device__ __forceinline__ bool paced_at(const FieldWords &w, uint32_t h, uint64
     return p >= 0 && !w.plain[(uint64_t)p * w.R + w.site_region[g]];
 }
 
-// [definition; agent-inferred, November 2] **The skin of local mode `l` of head `h` between batch sites `gi` and `gj`**
+// [definition] **The skin of local mode `l` of head `h` between batch sites `gi` and `gj`**
 // (the host's `pair_decay`): on a paced head its variation's, `e^(−2π |σ_i − σ_j|/n)`; else the byte distance's
 // `gap`. A still or clock head is the caller's (`still_head`).
 __device__ __forceinline__ wide skin_ij(const FieldWords &w, uint32_t h, uint32_t l, uint64_t gi, uint64_t gj, uint32_t gap) {
@@ -956,7 +956,7 @@ __device__ __forceinline__ wide carried_wide_ij(const FieldWords &w, uint32_t h,
     return skinless(w, h) ? v : rel(skin_ij(w, h, l, gi, gj, gap) * v, MOVE_BITS);
 }
 
-// [definition; theory, November 12, P50 step 1 (G116 a); the engine's record §4 and §6] **A pair's skin is formed once a clock.** A paced head's skin
+// [definition] **A pair's skin is formed once a clock.** A paced head's skin
 // across a pair depends on the pair, the head, the mode and the clock alone (`skin_pair`), so it is formed once for each support pair and each crowd
 // edge of the head where its pace is not plain, by one launch after the clock is set (`field_skin_fill`: at each tick's forward before the exposure,
 // and again at each tick's return for that tick's clock), and read from there by the lock, the numerators, the rows, the columns and the skin's
@@ -972,7 +972,7 @@ __device__ __forceinline__ wide skin_word(const FieldWords &w, uint32_t v) {
     return (wide)v;
 }
 
-// [definition; theory, November 12, P51] **A row's support stride** (atlas `tower.field-support-stride`, applied to the clock's skins): region `r`'s rows
+// [definition] **A row's support stride** (atlas `tower.field-support-stride`, applied to the clock's skins): region `r`'s rows
 // are `K_r = NEAR_SLOTS + D_r` entries long, every row's support fitting it (an open row's is the near field and the region's `D_r` definite sites; a
 // definite row's the near field and its probed classes' definite runs, which are disjoint because its probed classes are distinct, `probe_classes`:
 // each crossing set changes a distinct set of trits), and receiver `i`'s entry `k` stands at `region_soff[r] + i K_r + k`.
@@ -990,7 +990,7 @@ __device__ __forceinline__ wide pair_skin_word(const FieldWords &w, int32_t p, u
     return skin_word(w, w.skin[((uint64_t)p * w.E2 + entry) * w.n + l]);
 }
 
-// [realization; the lead, November 21, the contact kernels' source counters] **A staged term's skins**: the `n ≤ 8` modes' words of paced head
+// [realization] **A staged term's skins**: the `n ≤ 8` modes' words of paced head
 // `p` at support entry `entry` read once, as `pair_skin_word` reads each (a word above `2^30` was never formed: it is refused and enters as zero),
 // into the warp's staged row, so that the lane holding a chunk's term issues its loads beside every other term's.
 __device__ __forceinline__ void stage_skin_words(const FieldWords &w, int32_t p, uint64_t entry, uint32_t n, uint32_t *out) {
@@ -1093,7 +1093,7 @@ __device__ __forceinline__ wide crowd_carried_wide_ij(const FieldWords &w, uint3
     return skinless(w, h) ? v : rel(crowd_skin_ij(w, h, l, gi, level, right) * v, MOVE_BITS);
 }
 
-// [realization; November 16, the return's source counters] **A head's ring set, read once.** Whether the head carries a skin, its pace
+// [realization] **A head's ring set, read once.** Whether the head carries a skin, its pace
 // index and its slot among the turned sets' decays are properties of the head alone (`h mod frames`, `h / frames`); the helpers above
 // divide by the frames at every call, and in the return's loops that is every term (a fifteenth of `field_contact_rows`' instructions).
 // The `_hs` forms read them from one `HeadSkin` formed where the head is fixed (a launch's or a row's): the same words, every bit kept.
@@ -1151,7 +1151,7 @@ __device__ __forceinline__ uint64_t octave_edge(uint64_t gi, uint32_t level, boo
     return right ? gi + ((uint64_t)1 << level) : gi - ((uint64_t)1 << level);
 }
 
-// [agent-inferred, November 1] **The exponential's resident face**: `face[rest]` is the product of the
+// **The exponential's resident face**: `face[rest]` is the product of the
 // roots `below_one` multiplies for the binary digits of `rest`, each `rest` of the `2^digits` read by
 // the same loop on the card, so a weight read through the face is `below_one`'s bits exactly (a
 // navigator's resident face at its declared grain, never a table of answers). It replaces up to
@@ -1190,13 +1190,13 @@ __device__ __forceinline__ int64_t opening_term(const FieldWords &w, uint64_t ba
     return (int64_t)rel(sum, FACE_BITS);
 }
 
-// [definition; agent-inferred, November 14, the ring record §4] **A silent site is marked on the second read**: unresolved, carrying no
+// [definition] **A silent site is marked on the second read**: unresolved, carrying no
 // mixture, and read where the first read's shares are uploaded (`mark_share`; the host's `Constitution::law_mark`).
 __device__ __forceinline__ bool marked_site(const FieldWords &w, uint64_t s) {
     return w.mark_share && w.unresolved[s] && w.mix_off[s] == w.mix_off[s + 1];
 }
 
-// [definition; agent-inferred, November 14, the ring record §4] **The mark's difference** `Δ_(s,b,i) = release(Σ_c w_c E_b(c)_i, 16) − E_b(∗)_i` at
+// [definition] **The mark's difference** `Δ_(s,b,i) = release(Σ_c w_c E_b(c)_i, 16) − E_b(∗)_i` at
 // a marked site `s` in the encoding at `base` (the host's `Constitution::opening_term`, its `delta`): the shares of the face the first read gave the site
 // mixed through the encoding's class rows, less the open row. The sum is held in 64 bits: a share is `w_c = ⌊(m_c 2^16 + T/2)/T⌋ ≤ m_c 2^16/T + 1/2`
 // with `Σ_c m_c = T` (`field_face`), so `Σ_c w_c ≤ 2^16 + A/2`, and with `|E| < 2^31` the sum is under `2^31 (2^16 + A/2) < 2^63`; each product is
@@ -1211,7 +1211,7 @@ __device__ __forceinline__ int64_t mark_delta(const FieldWords &w, uint64_t base
     return (int64_t)(rel((wide)sum, FACE_BITS) - (wide)w.theta[base + (uint64_t)w.A * w.D + i]);
 }
 
-// [definition; agent-inferred, November 14, the ring record §4] **A marked site's mark in the opening**: `release(α_b Δ_(s,b,i), 24)` with `α_b`
+// [definition] **A marked site's mark in the opening**: `release(α_b Δ_(s,b,i), 24)` with `α_b`
 // the strength of the encoding at `base` (`b` 0, 1, 2 for `enc`, `before`, `after`), added beside the site's open row `E_b(∗)_i` that
 // `opening_term` reads (the host's `Constitution::opening_term` at a site `Constitution::marked` holds); zero at a site that is not marked. The product is
 // held wide (`|α| < 2^31`, `|Δ| < 2^33`) and the release cut to the 64-bit word the host's `as i64` keeps.
@@ -1261,7 +1261,7 @@ extern "C" __global__ void field_open(FieldWords w) {
     }
 }
 
-// [definition; the lead, November 18, the frontier record §6] **The open places' clocks** (the host's `Constitution::cavity_clocks`, the clocks
+// [definition] **The open places' clocks** (the host's `Constitution::cavity_clocks`, the clocks
 // `Constitution::strand_pass` runs its second stream on at every tick): at an open place of a strand's second stream the rate is one bare
 // stride and the clock is the clock of the known site before its place and that stride, `τ = τ_(place − 1) + 1`, `σ = σ_(place − 1) + 1`,
 // zero at the first place. Launched after `field_paces` (which scans the known stream's sites, the region's first) and before the frames,
@@ -1287,7 +1287,7 @@ extern "C" __global__ void field_twin_clocks(FieldWords w) {
     }
 }
 
-// [definition; the lead, November 18, the frontier record §6] **The open places' moments**: an open place reads the retarded cavity moment of
+// [definition] **The open places' moments**: an open place reads the retarded cavity moment of
 // its place (the known stream's cavity moment there, formed with no after row: `field_cavity_moment_all` under `FieldWords::before`), in the
 // pass's moments `[t][2M]` where its opening's chart and its ticks read it. One thread a word; a site that is no open place is left.
 extern "C" __global__ void field_twin_moment(FieldWords w, const int64_t *cmoment) {
@@ -1301,7 +1301,7 @@ extern "C" __global__ void field_twin_moment(FieldWords w, const int64_t *cmomen
     }
 }
 
-// [definition; the lead, November 18] **The open places' moment covectors, taken to their places**: `dst[known site of the place] += src[open
+// [definition] **The open places' moment covectors, taken to their places**: `dst[known site of the place] += src[open
 // place]` over `stride` words a site, and the open place's words set to zero, so what stays in `src` is the known stream's own. One thread a
 // word; each known site's word is written by the one open place at its place.
 extern "C" __global__ void field_twin_take_wide(FieldWords w, wide *src, wide *dst, uint32_t stride) {
@@ -1317,7 +1317,7 @@ extern "C" __global__ void field_twin_take_wide(FieldWords w, wide *src, wide *d
     }
 }
 
-// [definition; the lead, November 18] **An open place's clock returns to the known site before it** (the host's `strand_clock_return`): its
+// [definition] **An open place's clock returns to the known site before it** (the host's `strand_clock_return`): its
 // clock is that site's and one bare stride, so its covectors `gtau`, `gsig` (`[p][T]`, 128 bits) are added at that site and set to zero at
 // the open place; an open place at the first place has no site before it and its clock is zero, so its covector is dropped. One thread a
 // paced head and site; each known site's word is written by the one open place after it.
@@ -1338,9 +1338,9 @@ extern "C" __global__ void field_twin_clock_back(FieldWords w, wide *gtau, wide 
     }
 }
 
-// [definition; agent-inferred, November 14, the ring record §4] **The first read's shares at the silent sites** (the host's `shares` of each
+// [definition] **The first read's shares at the silent sites** (the host's `shares` of each
 // silent site's face, `Constitution::pass`): `⌊(m_c 2^16 + T/2)/T⌋` at each class, zero where the face has no mass (the host's empty mark). A share is at
-// most `2^16` (`m_c ≤ T`), one word. One thread a site and a class. [realization; agent-inferred, November 14] A row of a site that is not silent is
+// most `2^16` (`m_c ≤ T`), one word. One thread a site and a class. [realization] A row of a site that is not silent is
 // left unwritten: every reader reads a row only at a marked site (`marked_site`, the return's `marked` list), so its words were never read.
 extern "C" __global__ void field_mark_shares(FieldWords w, const uint64_t *masses, const uwide *totals, uint32_t *shares) {
     const uint64_t cells = (uint64_t)w.T * w.A;
@@ -1382,7 +1382,7 @@ extern "C" __global__ void field_chart(FieldWords w, const int64_t *x, int32_t *
     }
 }
 
-// [realization; theory, November 13, P61 item 4 (G117); the engine record §8] **A site's maps in the tile form**: one form for the forward map
+// [realization] **A site's maps in the tile form**: one form for the forward map
 // `out[t][o] = release(Σ_i W[o][i] x[t][i] + b[o] 2^24, 24)` (`affine`), the transposed map `out[t][i] = release(Σ_o W[o][i] y[t][o], 24)`
 // (`transposed`) and the outer sum `g[o][i] += Σ_t y[t][o] x[t][i]` (`outer_sum`), every integer the host's. A block holds a tile of 64 outputs
 // by 64 sites (an outer sum's: 64 entries by 64 entries over a walk of sites); each of its 256 threads holds four outputs of four sites, reading
@@ -1399,14 +1399,14 @@ extern "C" __global__ void field_chart(FieldWords w, const int64_t *x, int32_t *
 // over the same words: the same integers either way, and no flag or argument chooses the path. (A word over `2^31` stood at 0.026 of the
 // transposed and outer launches' tiles read, all on one kind's covector; the two-limb form is not built for them.)
 //
-// [realization; November 15, the maps' second loop] Two blocks a multiprocessor in the launch bounds: a block held 156 to 170 registers a
+// [realization] Two blocks a multiprocessor in the launch bounds: a block held 156 to 170 registers a
 // thread, one block a multiprocessor, while the narrow and the wide sums stood live together; with their scopes apart a block holds 128. In a
 // bench at the line's shapes (`the_site_maps_timed_at_the_lines_shapes`, 20,298 sites, beside a lap of the line, the least of 100 rounds) the
 // forward and transposed maps read 0.62 to 0.76 of the earlier form's time, the outer sums at the walks below 0.42 to 0.43.
 #define MAP_TO 64
 #define MAP_TS 64
 #define MAP_KC 32
-// [realization; November 16, the next kernels' source counters] **The tile's staging without bank conflicts.** A chunk is staged with each
+// [realization] **The tile's staging without bank conflicts.** A chunk is staged with each
 // warp's lanes on eight consecutive terms of four rows (`map_stage`), so the global reads stay whole 64-octet runs, and each staged row is
 // padded by four words, so those 32 lanes fall on 32 distinct banks (`4 kc + s` is distinct for `kc < 8`, `s < 4`). The rows were staged with
 // a warp's lanes on 32 consecutive terms of one row, a row's words 64 apart: one bank, 32 ways, and the store held 0.225 of
@@ -1420,7 +1420,7 @@ __device__ __forceinline__ void map_stage(uint32_t c, uint32_t *kc, uint32_t *ro
     *kc = (c & 7) + 8 * (g % (MAP_KC / 8));
     *row = ((c >> 3) & 3) + 4 * (g / (MAP_KC / 8));
 }
-// [realization; G191, November 14] The sites an outer sum's block walks: 64, where 512 left a launch at 35 blocks on average of the card's 80
+// [realization] The sites an outer sum's block walks: 64, where 512 left a launch at 35 blocks on average of the card's 80
 // multiprocessors (the engine audit's finding 2). Timed with the forward contact's bound of 6 (below) in three holds on 24 sections, every
 // section line kept: with the card warmed (a hold's first two runs read 10 to 20 ms slow), the pair reads 656 ms a section against 659 for
 // 512 and 8, about 0.5%, where a profile that times each launch alone had forecast 20 to 35 ms. The partials go in by `add_wide`, an integer
@@ -1430,7 +1430,7 @@ __device__ __forceinline__ void map_stage(uint32_t c, uint32_t *kc, uint32_t *ro
 // words are staged, a longer walk spends no extra reading, and the bench read 64 × 128 sums at 87 millionths of a second a launch with a
 // walk of 256 (160 blocks) against 178 at 64 and 189 at 1,024, and 128 × 128 sums at 124 with 512 against 292 at 64 and 192 at 1,024.
 #define OUTER_WALK 64
-// [realization; November 15] The sites a thread of the open places' per-entry sums walks (`field_blank_bias_enc`, `field_blank_lift_read`,
+// [realization] The sites a thread of the open places' per-entry sums walks (`field_blank_bias_enc`, `field_blank_lift_read`,
 // `field_tied_back_e`): 512, where 64 added each entry's partial atomically once every 64 sites (some ten million 128-bit adds a launch of
 // the encoding's 31,476 entries). Each term is released before it enters the sum, so the walk changes no bit.
 #define BLANK_TILE 512
@@ -1467,7 +1467,7 @@ __device__ __forceinline__ bool narrow_proves(uint64_t k, uint64_t a, uint64_t b
     return (uwide)k * (uwide)a * (uwide)b < ((uwide)1 << 63);
 }
 
-// [realization; November 15, the maps' second loop] A chunk's proof read from the words as they are loaded: each thread's largest magnitude of the words it staged, a warp's
+// [realization] A chunk's proof read from the words as they are loaded: each thread's largest magnitude of the words it staged, a warp's
 // by shuffles, the block's by one shared atomic maximum a warp into the chunk's slot (`slot[0]` the first operand's, `slot[1]` the second's).
 __device__ __forceinline__ void chunk_max_in(uint64_t a, uint64_t b, unsigned long long *slot) {
     a = warp_max64(a);
@@ -1484,7 +1484,7 @@ __device__ __forceinline__ void chunk_max_in(uint64_t a, uint64_t b, unsigned lo
 // `affine` did) and adds `b[o] 2^24`; with `add` its result is added to `add[t][o]`, with `accumulate` the transposed map's to `out[t][i]`; a
 // site outside `only_unresolved` is computed and nothing of it is written or added.
 //
-// [realization; November 15, the maps' second loop] The forward and transposed maps with no reading pass before them: a chunk's words are staged in shared memory as 32-bit limbs while their largest magnitudes are
+// [realization] The forward and transposed maps with no reading pass before them: a chunk's words are staged in shared memory as 32-bit limbs while their largest magnitudes are
 // read, and the narrow sums go on while every chunk's words stand under `2^31` and the chunks' bound `Σ len · a · b` stands under `2^63` (every
 // partial of a 64-bit sum then stands under it); a tile whose chunk breaks the proof begins again in the wide form, its sums on 128 bits over
 // the same words. The forward map's refusal reads each site's largest input over every term, read as the chunks are staged (a warp a site and
@@ -1573,7 +1573,7 @@ __device__ void map_tile(const FieldWords &w, uint64_t weight, uint64_t bias, ui
             }
             uwide bound = 0;
             uint32_t parity = 0;
-            // [realization; November 16, the next kernels' source counters] **The next chunk's words in flight behind this chunk's
+            // [realization] **The next chunk's words in flight behind this chunk's
             // products.** A chunk's words are read into registers (`fetch`) as soon as the chunk before them is staged and proved narrow,
             // and staged into shared memory once its products are summed; the tile's wait was the loaded word's (long scoreboard 5.5 to
             // 7.0 an issued instruction in `field_transposed`, the shared store's samples unmoved by its conflicts' removal). The words
@@ -1768,7 +1768,7 @@ extern "C" __global__ void __launch_bounds__(256, 2) field_affine_tiled_x64(Fiel
     map_tile<int64_t, false>(w, weight, bias, wmax, rows, cols, x, x_stride, out, out_stride, add, 0, only_unresolved);
 }
 
-// [realization; the lead, November 20, the engineering report's site maps] **The site maps on the card's integer tensor units** (`map_tile`'s law,
+// [realization] **The site maps on the card's integer tensor units** (`map_tile`'s law,
 // the forward map on 32-bit inputs and the transposed map on 64-bit covectors). A word `v` under `TC_WORD` in magnitude is its four signed
 // digits of eight bits, `v = d₀ + 2⁸ d₁ + 2¹⁶ d₂ + 2²⁴ d₃` with each `d ∈ [−128, 127]` (`tc_digits`): the word read in base 256, kept as four
 // digit planes (the weights' by `field_tc_planes` once a launch, a row's terms padded with zero digits to a chunk of 32; the sites' cut as each
@@ -1812,7 +1812,7 @@ __device__ __forceinline__ uint32_t tc_digits(int64_t v, uint32_t *d1, uint32_t 
 // row's flag (`flags[r] = 1` where a word of the row is at or past `TC_WORD`; the flags are zeroed by the caller). `kind`: 0 the weight's rows
 // (`θ[base + r · stride + k]`), 1 its columns (`θ[base + k · stride + r]`, lanes along the rows), 2 a 32-bit operand's rows, 3 a 64-bit one's
 // (`src[r · stride + k]`).
-// [realization; the lead, November 22] A weight's words are read in their family's unit, `θ ≫ wshift` (`wshift` the places every entry of
+// [realization] A weight's words are read in their family's unit, `θ ≫ wshift` (`wshift` the places every entry of
 // the family holds under its read part, zero where none), so a family on its lattice cuts to two planes of eight bits where four stood; the
 // tile shifts its sum back once (`map_tile_tc`). The host reads `wshift` from the material as it uploads it, so the integers are the same.
 extern "C" __global__ void field_tc_planes(FieldWords w, uint32_t kind, uint64_t src, uint64_t base, uint64_t stride, uint32_t R, uint32_t K, uint32_t kw, uint32_t *planes, uint32_t *flags, uint32_t wshift) {
@@ -2081,26 +2081,26 @@ extern "C" __global__ void __launch_bounds__(256, 2) field_transposed(FieldWords
 // partials stand in 64 bits while the chunks' bound holds (below), on 128 bits otherwise. Each partial is added to its entry once a walk by the ring's atomic step (`add_wide`): an integer sum, the host's bits in any
 // order. The walk's two largest words go to `maxima` (atomic maxima of 64 bits, devices of compute capability 5.0 and over), where the
 // outer bound reads them.
-// [realization; November 15] The face read through the encoding (`field_tied_face`'s law) in the tile form: `z[t][a] = rel(Σ_i E[a][i] y[t][i], 16)
+// [realization] The face read through the encoding (`field_tied_face`'s law) in the tile form: `z[t][a] = rel(Σ_i E[a][i] y[t][i], 16)
 // + c[a]` at an unresolved site, the encoding's rows the map's (`A × D` at `enc`), the lift `y` its 64-bit input; no site is refused (no weight
 // bound is read: the sum stands in 128 bits for any 32-bit weight and 64-bit lift over the declaration's width). The same integers.
 extern "C" __global__ void __launch_bounds__(256, 2) field_tied_face_tiled(FieldWords w, uint64_t enc, uint64_t bias, const int64_t *y, int64_t *z) {
     map_tile<int64_t, false, 16, true>(w, enc, bias, 0, w.A, w.D, y, w.D, z, w.A, nullptr, 0, 1);
 }
 
-// [realization; November 15] The lift's covector from the face (`field_tied_back_y`'s law) in the tile form: `dy[t][i] = rel(Σ_a dz[t][a] E[a][i], 16)`
+// [realization] The lift's covector from the face (`field_tied_back_y`'s law) in the tile form: `dy[t][i] = rel(Σ_a dz[t][a] E[a][i], 16)`
 // at an unresolved site, zero elsewhere. The same integers.
 extern "C" __global__ void __launch_bounds__(256, 2) field_tied_back_y_tiled(FieldWords w, uint64_t enc, const int64_t *dz, int64_t *dy) {
     map_tile<int64_t, true, 16, false, true>(w, enc, NO_BIAS, 0, w.A, w.D, dz, w.A, dy, w.D, nullptr, 0, 1);
 }
 
-// [realization; November 15, the maps' second loop] The outer sum's tile with no reading pass before it: a walk's chunks are staged as 32-bit limbs while their largest
+// [realization] The outer sum's tile with no reading pass before it: a walk's chunks are staged as 32-bit limbs while their largest
 // magnitudes are read, the narrow partials going on while the chunks' bound stands under `2^63`; a walk whose chunk breaks it begins again in
 // the wide form. The walk's two largest words go to `maxima` as before.
-// [realization; November 16, the maps' launch shapes on lap 57's sections] With `bias` given (not `NO_BIAS`), the tiles of the first column
+// [realization] With `bias` given (not `NO_BIAS`), the tiles of the first column
 // block also sum the rows' bias `Σ_t y_t` into `g[bias + o]` from the words they stage: the bias's own launch (`outer_bias_tile`, 192
 // launches a section of 26 to 40 µs each, its products a few thousand) read the same `y` over the same sites. Integer sums, so the
-// partial's walk changes no bit. [realization; November 16, the gap after lap 58] The partial stands in shared memory, a word a row and
+// partial's walk changes no bit. [realization] The partial stands in shared memory, a word a row and
 // quarter: after each chunk's products thread `j` adds row `j mod 64`'s staged words at the chunk's places `kc ≡ ⌊j/64⌋ (mod 4)` (eight a
 // chunk), so every warp carries a share and none stands behind the barrier for it (the theory thread's lead of 10:13 UTC); the four
 // quarters meet at the walk's end. Held in four registers a thread, the partial had put `field_outer_x32` at 128 registers with 12 octets
@@ -2139,7 +2139,7 @@ __device__ void outer_tile(const FieldWords &w, wide *g, uint64_t at, uint32_t r
             }
             uwide bound = 0;
             uint32_t parity = 0;
-            // [realization; November 16, as in `map_tile`] The walk's next chunk is read into registers (`fetch`) once the chunk before it
+            // [realization] The walk's next chunk is read into registers (`fetch`) once the chunk before it
             // is staged and proved narrow, and staged once that chunk's products are summed, so its loads stand in flight behind them. The
             // words, their order, the proof and the partials are the same.
             int64_t pyv[MAP_STAGE];
@@ -2324,7 +2324,7 @@ __device__ void outer_tile(const FieldWords &w, wide *g, uint64_t at, uint32_t r
 }
 
 // The bias's sum (no `x`): one thread an entry of up to 256, a block a walk of `OUTER_WALK` sites, its partial added once a walk.
-// [realization; November 16, the next kernels' source counters] The partial is summed on 128 bits in one pass over the walk. The 64-bit
+// [realization] The partial is summed on 128 bits in one pass over the walk. The 64-bit
 // partial it replaces was chosen where `walk · ymax` stood under `2^63`, and the walk was read twice: first for its largest magnitude (half
 // of the kernel's stall samples stood on that load), then for the sum. Both forms give the same integer, so this is the same partial with
 // one read of `y`.
@@ -2366,7 +2366,7 @@ extern "C" __global__ void __launch_bounds__(256, 2) field_outer_x64(FieldWords 
 }
 
 
-// [definition; theory, November 12; the triad record §3 and §4] **The return of two blocks** (the host's `tick`, the pair's return where
+// [definition] **The return of two blocks** (the host's `tick`, the pair's return where
 // `Declaration::triads` is set): `out[t][o] = release(Σ_i W[o][i] x[t][i] + Σ_j W₂[o][j] x₂[t][j] + bias[o] 2^24, 24)`, the plain contacts' and
 // circles' `W c` and the triads' `W_T c^T` summed whole in one wide sum with the bias before the one release, so the triads' term is never released
 // apart. The carrier bound is read over both blocks together, the sum of each block's bound as `affine` reads it,
@@ -2425,7 +2425,7 @@ __device__ void affine_two(const FieldWords &w, uint64_t weight, uint64_t bias, 
     }
 }
 
-// [definition; theory, November 12; the triad record §4] **The return of two blocks by tiles** (`affine_tiled`'s layout with a second block): a block
+// [definition] **The return of two blocks by tiles** (`affine_tiled`'s layout with a second block): a block
 // holds `W` at the stride `cols + 1`, `W₂` at the stride `cols₂ + 1` (odd wherever `cols₂ = 2J`, so coprime to the 32 banks) and the bias in shared
 // memory, then each pass's joint carrier bound a site (`per` of them, 128 bits each) and the pass's site rows of both blocks, and each thread forms one
 // `(site, output)` cell. The same integers as `affine_two`: the joint bound, the sum in 64 bits below `2^62` and in 128 otherwise, the bias at the
@@ -2566,7 +2566,7 @@ extern "C" __global__ void field_frame_probe(FieldWords w) {
     }
 }
 
-// [agent-inferred, November 1] **The contact pairs words at unit power** (`Constitution::tick`): each head's
+// **The contact pairs words at unit power** (`Constitution::tick`): each head's
 // framed word read in place as a ratio to its own power over the head's `2n` reals (`ratio_to_power`,
 // on `2^(−16)`), its power kept for the return; one warp a head and a site (`[h][t]`). The binary
 // length of the largest unit word is raised into `bits[0]`.
@@ -2646,7 +2646,7 @@ extern "C" __global__ void field_unit_back_probe(FieldWords w, const wide *pscal
 // ---------------------------------------------------------------------------------------------
 // the series row's carrier
 //
-// [definition; agent-inferred, November 1] **A row is summed whole in `L` limbs of 64 bits**
+// [definition] **A row is summed whole in `L` limbs of 64 bits**
 // (`Declaration::row_bits()` rounded up to limbs, §14.11): a signed sum is its two's complement
 // modulo `2^(64 L)`, exact while the sum's magnitude is below `2^(64 L − 1)` (the declaration's bound,
 // which no row passes). A term `face · mult · 2^(a − a_0)` is built once a pair and added whole; the
@@ -2741,7 +2741,7 @@ __device__ __forceinline__ uint32_t big_bits(const Big<L> &a) {
 
 // `x << s` (bits shifted past the carrier are lost: the declaration's bound says there are none).
 //
-// [agent-inferred, November 1] The shift is branch-free: the lanes of a warp are the modes of a row, whose
+// The shift is branch-free: the lanes of a warp are the modes of a row, whose
 // terms stand at different whole bits, so a shift by a limb count chosen by a branch ran serially for each
 // distinct count (the first realization, measured in the profile: a contact at 14 limbs took 7 ms a launch).
 // The bits within a limb shift first (a funnel over the limbs), then the limbs move by the binary digits of
@@ -2855,7 +2855,7 @@ __device__ __forceinline__ void term_of(const FieldWords &w, int64_t z, int64_t 
 // -------------------------------------------------------------------------------------------
 // the exact division of a row's sums
 //
-// [definition; agent-inferred, November 1] **A row's divisor, formed once** (§14.11, §15.2): the mass
+// [definition] **A row's divisor, formed once** (§14.11, §15.2): the mass
 // `M` normalized to the top of the carrier (`M 2^sh`, its top bit at `64 L − 1`) with the Möller and
 // Granlund reciprocal of its top limb (`Divisor`), so each quotient of that row is one limb: the
 // estimate `q̂ = ⌊(x_L 2^64 + x_(L−1)) / m_(L−1)⌋` from the top limbs of the normalized dividend is at
@@ -2943,7 +2943,7 @@ __device__ bool rowdiv_nearest(Big<L> x, const RowDiv<L> &d, uint64_t *quotient)
 // -------------------------------------------------------------------------------------------
 // the resonance classes and their lists
 
-// [realization; agent-inferred, November 15] The host's series row weighs a source and a crowd's value by `2^62`
+// [realization] The host's series row weighs a source and a crowd's value by `2^62`
 // (`WEIGHT_BITS`) and a crowd's mass by its count `2^62`; the card weighs them by one and by the count. Every quotient
 // the row forms (a current `N/M`, a share `e_k 2^63/M`) has the same factor in its dividend and its divisor, so it is the
 // same rational, and the nearest quotient on a magnitude `⌊(|x| + ⌊m/2⌋)/m⌋` is unchanged by an even factor `K`: the
@@ -2953,10 +2953,10 @@ __device__ bool rowdiv_nearest(Big<L> x, const RowDiv<L> &d, uint64_t *quotient)
 // (rare: a row spread past 512 bits) shift and complement it whole.
 #define WINDOW_LIMBS 8
 // Blocks a multiprocessor keeps resident (the register file shared among them): 6 blocks of 4 warps, for the forward contact and the
-// exposure. [realization; G191, November 14] At 8 both spilled under a 64-register bound (778 and 220 spill stores, the engine audit's
+// exposure. [realization] At 8 both spilled under a 64-register bound (778 and 220 spill stores, the engine audit's
 // finding 4); timed with the outer sums' walk of 64 (above), the pair reads about 3 ms a section under 8 and 512 with the card warmed.
 #define CONTACT_MIN_BLOCKS 6
-// The block of `field_spread` (a region a block). [realization; November 16, the profile of lap 56's sections] 672, where 256 gave a
+// The block of `field_spread` (a region a block). [realization] 672, where 256 gave a
 // region's span of 32 entries 8 chunks of about 26 sites each walked twice in order, 96 to 129 blocks a launch at 10% issue: 21 chunks. At
 // the kernel's 48 registers it stands one block a multiprocessor (the register file's four quarters hold 10 warps of 1,536 each), and 640
 // threads, two a multiprocessor, read 1.04 of its time a launch in the gap after lap 58: two blocks share a multiprocessor's issue, so a
@@ -3014,7 +3014,7 @@ __device__ __forceinline__ uint32_t probe_classes(const int64_t *word, uint32_t 
     return count;
 }
 
-// [definition; agent-inferred, November 1] **The resonance classes, the probes and their lists** (the
+// [definition] **The resonance classes, the probes and their lists** (the
 // dispersing field's §2.2, §6, §12 and §15.2; the host's `ClassLists::of` and `probes`): one block of one
 // warp a head and a region. Each site's class is `Σ_l 3^l σ_l` over the shells of its unframed key word's first
 // `b` modes (the sharp address: §15.2's memberships were measured and retired), listed under the key `2c`
@@ -3046,7 +3046,7 @@ extern "C" __global__ void field_classes(FieldWords w) {
             const int64_t *probe = w.pr + g * w.M2 + (uint64_t)h * w.n;
             uint32_t c, pc, probed[MAX_PROBES];
             probe_classes(key, w.M, b, w.band, &c, probed);
-            // (an open site reads no class run, §15.9: its probes are not kept, nor listed among the probers; [the lead, November 25] but an
+            // (an open site reads no class run, §15.9: its probes are not kept, nor listed among the probers; but an
             // open place past its joined passage's first stretch hears the known sites before its stretch by its probe's classes, so its are
             // kept, and it stays off the probers' lists: it hears through the open list, `receiver_at`)
             const uint32_t count = probe_classes(probe, w.M, b, w.band, &pc, probed);
@@ -3115,10 +3115,10 @@ extern "C" __global__ void field_classes(FieldWords w) {
     }
 }
 
-// [definition; agent-inferred, November 1] **The definite words' and values' prefix sums** (the host's
+// [definition] **The definite words' and values' prefix sums** (the host's
 // `Sums::of`, §14.10), one head and region: `sw[row][x]`, `sv[row][x]` the sums of the definite sites'
 // unit words and framed values before place `t` (`row = region_off[r] + r + t`, a region's `S + 1`
-// rows), `sc[row]` their number. [realization; November 16, the profile of lap 56's sections] A block a head and a region, each of its
+// rows), `sc[row]` their number. [realization] A block a head and a region, each of its
 // `2S + 1` entries over chunks of the region's sites: a chunk summed, the chunks' sums scanned, each chunk walked again from its offset to
 // the outputs (one thread an entry walked a region's sites in order, 12,480 threads a launch at 5% issue). Integer sums: the chunking
 // changes no bit. Launched with `SUMS_THREADS` threads a block.
@@ -3180,7 +3180,7 @@ extern "C" __global__ void __launch_bounds__(SUMS_THREADS) field_sums(FieldWords
     }
 }
 
-// [definition; agent-inferred, November 1] **A receiver's runs** (the host's `ClassLists::support`, §14.1 and
+// [definition] **A receiver's runs** (the host's `ClassLists::support`, §14.1 and
 // §15.2, §16.19): its probe's own class and its probed classes, whose definite runs it reads past the near field. The
 // warp keeps the classes and the running offsets of their runs in shared memory; an entry of the support
 // is one of the near field's `NEAR_SLOTS` places or an entry of a run, found by the offsets.
@@ -3199,7 +3199,7 @@ struct RowCls {
     const uint32_t *mixo;
     // [the known stream] The receiver hears only what stands before it (`FieldWords::before`): an entry whose source stands after it meets no site.
     uint32_t before;
-    // [the lead, November 25] An open receiver's stretch start in a joined passage (`stretch_of`) and its head's classes of the region's sites:
+    // An open receiver's stretch start in a joined passage (`stretch_of`) and its head's classes of the region's sites:
     // a definite site before the stretch start is a source only where its class stands among the receiver's probed classes (`cl`, `nc`).
     uint32_t stretch;
     const uint32_t *cls;
@@ -3259,7 +3259,7 @@ __device__ __forceinline__ uint32_t support_at(const uint32_t *members, const ui
         if (rc.before && j > i) {
             return UINT32_MAX;
         }
-        // [the lead, November 25] A joined passage's open receiver hears a site before its stretch start only by its probe's classes.
+        // A joined passage's open receiver hears a site before its stretch start only by its probe's classes.
         if (j < rc.stretch && !probes_class(rc.cl, rc.nc, rc.cls[j])) {
             return UINT32_MAX;
         }
@@ -3278,7 +3278,7 @@ __device__ __forceinline__ uint32_t support_at(const uint32_t *members, const ui
     return gap >= NEAR ? j : UINT32_MAX;
 }
 
-// [definition; theory, November 12, P51] **Source `j`'s entry in receiver `i`'s support** (`support_at`'s order read backwards), for a pair the support
+// [definition] **Source `j`'s entry in receiver `i`'s support** (`support_at`'s order read backwards), for a pair the support
 // holds: a near place `d = |i − j| < NEAR` is entry `2(d − 1)`, and `2(d − 1) + 1` where `j` follows `i`; past the near field an open receiver's entry
 // is `NEAR_SLOTS` plus `j`'s rank among the region's definite sites (the definite prefix count `sc` of `field_sums`), and a definite receiver's is
 // `NEAR_SLOTS` plus the runs of its probed classes before `j`'s class (its `pcls` in order; the classes are distinct, so `j`'s class stands once) plus
@@ -3338,7 +3338,7 @@ __device__ __forceinline__ uint32_t receiver_at(const uint32_t *members, const u
     const uint32_t probed = poff[c + 1] - poff[c];
     const uint32_t i = e < probed ? pmem[poff[c] + e] : olist[e - probed];
     if (place_at != nullptr && i >= sites) {
-        // [the lead, November 25] A joined passage's open place hears a known site before its stretch start only where the site's class
+        // A joined passage's open place hears a known site before its stretch start only where the site's class
         // stands among its probed classes.
         const uint32_t s = stretch_at != nullptr ? stretch_at[i] : 0;
         const uint32_t gp = place_at[i] > j ? place_at[i] - j : j - place_at[i];
@@ -3359,7 +3359,7 @@ __device__ __forceinline__ uint32_t receiver_len(const uint32_t *off, const uint
 // `level = 2 + ⌊slot/2⌋`, the nearer side first (even slots before `i`, odd after), the places
 // `|i − j| ∈ [max(2^level, NEAR), 2^(level+1) − 1]` within the region. False where the crowd is absent.
 // [the known stream] Under `FieldWords::before` a crowd on the after side (an odd slot) has not arrived and is absent.
-// [the lead, November 25] With `cut` (an open receiver's stretch start in a joined passage, `stretch_of`) the receiver hears each octave's
+// With `cut` (an open receiver's stretch start in a joined passage, `stretch_of`) the receiver hears each octave's
 // crowd before its stretch alone (the host's crowds of a cut at `CUT_OPEN_CROWDS`): a crowd before the receiver that begins before the cut,
 // ended at the place before it; zero is the law.
 __device__ __forceinline__ bool crowd_at(const FieldWords &w, uint32_t i, uint32_t sites, uint32_t slot, uint32_t *lo, uint32_t *hi, uint32_t *level, uint32_t cut) {
@@ -3435,7 +3435,7 @@ __device__ __forceinline__ bool mul_fits(wide a, wide b, wide *r) {
     return true;
 }
 
-// [definition; the lead, November 24] **One pair's share of a ring's fade covector** (the host's `Constitution::fade_term`): the skin reads the
+// [definition] **One pair's share of a ring's fade covector** (the host's `Constitution::fade_term`): the skin reads the
 // clock only through `γ |s|`, so the pair's `−sgn at` on the variation `s` gives `−release(ln 2 release(|s| at, MATERIAL_BITS − FACE_BITS), LN2_FACE_BITS)` at the ring's fade,
 // each term released alone so the terms sum in any order.
 // ln 2 on `2^(−LN2_FACE_BITS)`, its two words joined (the face the host reads as `ln2_face`).
@@ -3470,7 +3470,7 @@ __device__ __forceinline__ bool sub_fits(wide a, wide b, wide *r) {
     return true;
 }
 
-// [definition; theory, November 12, P54 step 4] **The contact's products on the words their bounds prove** (P54 item 2's table, every bit kept).
+// [definition] **The contact's products on the words their bounds prove** (P54 item 2's table, every bit kept).
 // - A product of two 64-bit words is formed from its two 64-bit halves (`mul.lo`, `mul.hi`), never as a 128 by 128 product of their sign
 //   extensions: the same integer, under `2^126` in magnitude.
 // - A product of two words that fit 32 bits is one 32 by 32 product to 64 bits. The words that do: a unit word or probe (`qf`, `pq`, which
@@ -3489,7 +3489,7 @@ __device__ __forceinline__ uwide mulu64(uint64_t a, uint64_t b) {
     return ((uwide)__umul64hi(a, b) << 64) | (uwide)(a * b);
 }
 
-// [realization; November 16, (c) of the theory thread] `a · b` for a 64-bit word `a` (its magnitude `ua` and its sign) and a wide `b`, where it
+// [realization] `a · b` for a 64-bit word `a` (its magnitude `ua` and its sign) and a wide `b`, where it
 // fits `i128` (`mul_fits`): the product formed 64 by 128 from `b`'s halves and its overflow read from the words above it, with no count of
 // either operand's bits. `mul_fits` takes the 128 by 128 product where the operands' bits sum to at most 126 and the full product past them;
 // both return the product exactly where it fits and refuse where it does not, so this is the same integer and the same refusal.
@@ -3531,7 +3531,7 @@ __device__ __forceinline__ bool narrow31(wide v, int32_t *out) {
     return (uwide)(v + ((((wide)1) << 31) - 1)) < ((((uwide)1) << 32) - 1);
 }
 
-// [definition; agent-inferred, November 1] **A mode's lock against the source that arrives** (the host's
+// [definition] **A mode's lock against the source that arrives** (the host's
 // `lock`, §15.2): `2 count D Re(conj(a) b) 2^g − D² |b|²` for the receiver's mode `a` and a source's `b`
 // (a crowd's summed word over its `count`) carried by the skin `(D, g)`, every product and sum checked
 // against the 128-bit carrier (the status bit is the host's refusal).
@@ -3550,7 +3550,7 @@ __device__ __forceinline__ wide lock_of(wide a0, wide a1, wide b0, wide b1, wide
     return result;
 }
 
-// [agent-inferred, November 1] **A source site's lock, the words on 32 bits** (`lock_of` with `count = 1`): the
+// **A source site's lock, the words on 32 bits** (`lock_of` with `count = 1`): the
 // contact's words are the unit words `field_unit` fits to 32 bits (`fit32`, refused past them), so each
 // product of two is below `2^62`, a pairing or a power below `2^63`, the skin `D ≤ 2^30`, the grain
 // `g ≤ 30`, and `pairing · 2D · 2^g < 2^125`, `power · D² < 2^123` stand inside the 128-bit carrier: none of
@@ -3561,7 +3561,7 @@ __device__ __forceinline__ wide lock_pair(int64_t a0, int64_t a1, int64_t b0, in
     return ((pairing * (wide)(2 * decay)) << grain) - power * (wide)(decay * decay);
 }
 
-// [definition; agent-inferred, November 2] **The temperature of a head's locks** (§15.10, §16.12, `temperature_of`):
+// [definition] **The temperature of a head's locks** (§15.10, §16.12, `temperature_of`):
 // the material holds `ℓ = log₂ T` at the receiver's head and kind entry (`temper`, on `2^(−24)`), and `T = 2^c ·
 // 2^(ℓ − c)`, `c = ⌈ℓ⌉`, the fraction read through the exponential's resident face at `ℓ`'s `2^(−16)`, released to
 // `2^(−24)`; past its carrier it is refused. A score is `z = release(T S, 24) − falloff` from the lock at unit gain
@@ -3590,7 +3590,7 @@ __device__ __forceinline__ wide temper_of(const FieldWords &w, uint32_t h, bool 
     return rel((wide)face, (unsigned)(UNIT_BITS - MATERIAL_BITS - c));
 }
 
-// [definition; agent-inferred, November 2] **A row's temperature covector in its own chart** (§16.12,
+// [definition] **A row's temperature covector in its own chart** (§16.12,
 // `temperature_chain`): the row's `δT = Σ release(δz S, 16)`, carried into `ℓ = log₂ T` as `δℓ = release(δT ·
 // release(T ln 2, 30), 24)`, so the rows' covectors sum in any order to the same bits.
 __device__ __forceinline__ wide temper_chain(const FieldWords &w, wide temper, wide dt) {
@@ -3607,14 +3607,14 @@ __device__ __forceinline__ int64_t scored(const FieldWords &w, wide temper, int6
     return fit64(rel(temper * (wide)base, MATERIAL_BITS) - ((wide)octave_of << FACE_BITS) - fric, w.status);
 }
 
-// [definition; the lead, November 21] **A head's friction of distance** for a receiver of `kind` (one a listener) on `2^(−16)` bits an
+// [definition] **A head's friction of distance** for a receiver of `kind` (one a listener) on `2^(−16)` bits an
 // octave (the host's `Constitution::friction`): a source `d` places away scores `ψ ⌊log₂ d⌋` lower, an octave's crowd `ψ` times its level;
 // zero where the field has none.
 __device__ __forceinline__ wide friction_of(const FieldWords &w, uint32_t h, bool listens) {
     return w.friction_at == UINT64_MAX ? (wide)0 : (wide)w.theta[w.friction_at + 2 * h + (listens ? 1 : 0)];
 }
 
-// [definition; the lead, November 21] **A receiver's friction of distance read from its own state**: the head's and kind's friction and, where
+// [definition] **A receiver's friction of distance read from its own state**: the head's and kind's friction and, where
 // the field has the gate, `release(⟨a_h, r̂_g⟩, 24)` of the receiver `g` at this tick (the host's `Declaration::friction_gate`), formed once a
 // tick by the forward map into `fgate` `[t][H]`.
 __device__ __forceinline__ wide friction_at_site(const FieldWords &w, uint32_t h, bool listens, uint64_t g) {
@@ -3636,7 +3636,7 @@ __device__ __forceinline__ int64_t pair_base(const FieldWords &w, uint32_t h, co
     return fit64(rel(s, FACE_BITS + 2 * g + 1), w.status);
 }
 
-// [agent-inferred, November 1] **The pair lock of a head of eight modes, from the vector rows** (`pair_score`
+// **The pair lock of a head of eight modes, from the vector rows** (`pair_score`
 // for `n = 8`, the same integers): the source's row of sixteen 32-bit words as four `int4` loads (the lanes of
 // a warp read different rows, so each load is a gather of one line a lane: sixteen 8-octet loads were
 // sixteen such gathers, and the skins another eight), its skins `[h][gap][8]` as two `uint4` (a paced head's from the clock's store at the support
@@ -3694,7 +3694,7 @@ __device__ __forceinline__ int64_t crowd_base(const FieldWords &w, uint32_t h, c
     return fit64(div_nearest(s, (wide)(count * count) << bits), w.status);
 }
 
-// [definition; theory, November 12, P54 step 4] `crowd_base` on the words its bounds prove (`field_contact_rows`' crowds): a mode whose summed
+// [definition] `crowd_base` on the words its bounds prove (`field_contact_rows`' crowds): a mode whose summed
 // words are under `2^31` forms its pairing `w·W` and power `|W|²` as 32-bit products (each under `2^62`, their sums under `2^63`), `2 |C| D`
 // (under `2^62`) and `D²` (at most `2^60`) alike, the products of those as 64 by 64, and the grain's power as a shift where the lengths prove
 // `pairing · 2|C|D · 2^g` under `2^126`. There none of `lock_of`'s checks can fail and the lock is its integer; any other mode is `lock_of`'s.
@@ -3767,7 +3767,7 @@ __device__ __forceinline__ wide entries_sum(wide v, uint32_t span, uint32_t part
 // -------------------------------------------------------------------------------------------
 // the exposure and the contact
 
-// [definition; agent-inferred, November 1] **The row's exponents, read before its carrier is chosen**
+// [definition] **The row's exponents, read before its carrier is chosen**
 // (§14.11: width is dynamic, never arbitrary). One warp a head and a receiving site, a lane a support
 // entry: the row's least whole bit `a_0` over its terms (the support's and the crowds'), kept in
 // `amin[h][t]`, and the spread `a − a_0` the row holds, raised into `bits[1]`; the host reads the
@@ -3884,7 +3884,7 @@ extern "C" __global__ void __launch_bounds__(CONTACT_ROWS * 32, CONTACT_MIN_BLOC
     }
 }
 
-// [definition; theory, November 12, P50 step 1 (G116 a) and P51] **The clock's skins, formed once**: `skin_pair` for each support pair and each crowd
+// [definition] **The clock's skins, formed once**: `skin_pair` for each support pair and each crowd
 // edge of a paced head, one warp a (paced head, receiving site), a lane a support entry and then a crowd slot, each mode's skin written at the entry's
 // address `[p][region_soff[r] + i K_r + k][l]` (the readers' `skin_ij_at`; the crowd edges `[p][t][slot][l]` are the clock's, `field_clock_fill`). An entry that meets no
 // site (a near place outside the region or unkeyed, a member inside the near field) is never read and never formed. Launched after the
@@ -3941,7 +3941,7 @@ extern "C" __global__ void __launch_bounds__(CONTACT_ROWS * 32) field_skin_fill(
     }
 }
 
-// [definition; agent-inferred, November 1] **The numerators' terms are summed by the limb they stand at**
+// [definition] **The numerators' terms are summed by the limb they stand at**
 // (`face · |v| · 2^(62 + s)`, `62 + s = 64 q + b`): the term's shifted face (`face << b`, two limbs, formed once
 // a term) times the value's magnitude is three limbs standing at limb `q`. A lane takes the chunk's terms in
 // the order of their `q` (the lanes rank them by `q` with ballots), sums those of one `q` as signed numbers of
@@ -3991,7 +3991,7 @@ __device__ __forceinline__ int64_t carried_s(const FieldWords &w, uint32_t h, ui
     return skinless(w, h) ? v : carry_d((uint64_t)decay_of(w, h, l, d), v);
 }
 
-// [definition; agent-inferred, November 1] **The contact, the series row and the current over each
+// [definition] **The contact, the series row and the current over each
 // site's support** (`Constitution::tick`, §14.10, §14.11, §15.2), one warp a head and a receiving site, the
 // carrier `L` limbs the exposure chose. The terms: each support entry's (a lane an entry) and each
 // crowd's (a lane a slot), `face · multiplier` shifted by `a − a_0` (the multiplier one of a source,
@@ -4055,9 +4055,9 @@ __device__ void contact_body(const FieldWords &w, uint32_t store) {
         uint32_t negs = 0, met = 0;
         // The numerators of a staged term: the lanes of an entry add their part of it.
         const bool still_h = skinless(w, h), paced_h = paced_at(w, h, g);
-        // [realization; theory, November 16 00:55Z] The row's head is fixed, so its pace index is read once a row, not a term.
+        // [realization] The row's head is fixed, so its pace index is read once a row, not a term.
         const int32_t ph = paced_index(w, h);
-        // [realization; the lead, November 21] A paced head's skins are staged with the chunk's terms where its modes fit the staged row.
+        // [realization] A paced head's skins are staged with the chunk's terms where its modes fit the staged row.
         const bool stage_skins = paced_h && !still_h && n <= 8 && w.skin != nullptr;
         const auto numerators = [&](bool crowd, uint32_t nvalid) {
             if (!active) {
@@ -4066,7 +4066,7 @@ __device__ void contact_body(const FieldWords &w, uint32_t store) {
             if constexpr (L <= WINDOW_LIMBS) {
                 if (!crowd) {
                     // The chunk's terms by limb (`stj`, `sts`, `st0`, `st1` ranked), those of one limb summed.
-                    // [realization; theory, November 16 00:12Z] Carry-save: a term's three words, complemented where it is negative, are
+                    // [realization] Carry-save: a term's three words, complemented where it is negative, are
                     // added as six 32-bit chunks into six 64-bit sums with no carry between them (each holds 2^31 terms), a negative
                     // term's +1 into the lowest and its sign extension (−2^192) counted in `gneg`; the carries are released once, when
                     // the limb changes. The sum is co-present at one grain and released once, so every bit is the per-term carry's.
@@ -4264,7 +4264,7 @@ __device__ void contact_body(const FieldWords &w, uint32_t store) {
             st2[warp][lane] = cf.c2;
             sts[warp][lane] = s;
             stj[warp][lane] = slot;
-            // [realization; theory, November 16 00:55Z] The crowd's term stays staged for its share in pass three: its face is
+            // [realization] The crowd's term stays staged for its share in pass three: its face is
             // `st0` (`coef_of(face, 1)`) and its bits above the row's least `stk` (unread by a crowd's numerators), so the
             // crowd's score is computed once a row. The same lane holds the same slot in both passes.
             stk[warp][lane] = sx;
@@ -4382,7 +4382,7 @@ CONTACT_ENTRY(20)
 
 #include "field_moment.cuh"
 
-// [definition; agent-inferred, November 1] **The moment modes are batched** (§15.1): a launch carries every
+// [definition] **The moment modes are batched** (§15.1): a launch carries every
 // moment mode of the batch, `blockIdx.y` (or the quotient of the thread's cell) naming the mode `u`, whose
 // ring slot, skin and admission flags are `ws[u]` (`MomentWords`, one per mode), and whose strands, prefix
 // sums and results stand at the mode's stride in one array each. The sites' bodies are `field_moment.cuh`'s
@@ -4504,7 +4504,7 @@ extern "C" __global__ void field_moment_strand_return_all(FieldWords w, uint64_t
     }
 }
 
-// [definition; agent-inferred, November 1] **The echo's round trips** (the host's `round_trips`, §15.3):
+// [definition] **The echo's round trips** (the host's `round_trips`, §15.3):
 // for each site `i` of a tick after the first, `Σ_j release(p_ij^(t) p_ji^(t−1), 63)` over its row's
 // sources, `p_ji^(t−1)` read at the previous tick's dense address (zero where `i` was not in `j`'s row),
 // added into `trips[i]` over the heads. One warp a head and a receiving site.
@@ -4555,7 +4555,7 @@ extern "C" __global__ void field_echo_apply(FieldWords w, int64_t *z) {
 }
 
 
-// [definition; agent-inferred, November 1] **The pair contact is a complex product** (§15.1; the host's
+// [definition] **The pair contact is a complex product** (§15.1; the host's
 // `tick`): contact `e < f/2` is `a_e + i a_(f/2+e)`, so `c = a b` as complex numbers, each part released to
 // `2^(−16)`: `c_re = release(ar br − ai bi, 16)`, `c_im = release(ar bi + ai br, 16)`. Two ring faces then
 // compose by adding their phases. One thread a site and a pair of contacts; `f` is even (the host admits no
@@ -4630,7 +4630,7 @@ extern "C" __global__ void field_pair(FieldWords w) {
     }
 }
 
-// [definition; theory, November 11 17:25 and November 12 (G98)] **The carry circles' scan** (the host's `tick`): one thread a (region, carry circle)
+// [definition] **The carry circles' scan** (the host's `tick`): one thread a (region, carry circle)
 // scanning the region's sites in strand order, one release a step (a parallel prefix would reorder the releases). Circle `k` is complex contact
 // `e = f/2 − C + k`: even `e` from the left, odd from the right, `Q` zero before the first site (past the last), `p(t) = a(t) Q(t∓1)` and
 // `Q(t) = κ(t) b(t) + γ(t) Q(t∓1)` with the gate read from `pgam` and the coupled drive `κ b` from `pkb` (both written by `field_pair_gamma`). Block:
@@ -4646,7 +4646,7 @@ extern "C" __global__ void field_pair_scan(FieldWords w) {
         // [the strand's two streams] The circle is scanned over the known stream's sites; an open place reads it as it stands at its place and
         // drives nothing (the host's tick under `Sided::Strand`). `sites` are the scanned ones, every site where the region is no strand.
         const uint64_t sites = heard_of(w, r, (uint32_t)all);
-        // [realization; theory, November 16 05:40Z] The chain carries `Q` alone. The face's read `p = a Q(t∓1)` is never read back on it, so it is
+        // [realization] The chain carries `Q` alone. The face's read `p = a Q(t∓1)` is never read back on it, so it is
         // formed after the scan from the operand kept a step (`field_pair_scan_face`), and the step's gate and drive are read a step ahead, so the
         // chain's loads stand in flight behind its products. The same terms on the same operands, the refusals an OR.
         wide qr = 0, qi = 0;
@@ -4664,7 +4664,7 @@ extern "C" __global__ void field_pair_scan(FieldWords w) {
             }
             continue;
         }
-        // [the lead, November 19] The pump's reflection `η conj(Qm)` joins the turn's term in its one release (the host's tick under
+        // The pump's reflection `η conj(Qm)` joins the turn's term in its one release (the host's tick under
         // `Declaration::pump`), its gate read a step ahead with the turn's; zero where the circles are not pumped, so the sum is the unpumped one's.
         const bool pumped = w.pump != 0;
         int64_t yr = 0, yi = 0, kr = 0, ki = 0, er = 0, ei = 0;
@@ -4715,7 +4715,7 @@ extern "C" __global__ void field_pair_scan(FieldWords w) {
     }
 }
 
-// [realization; theory, November 16 05:40Z] **The carry circles' faces, off the chain** (T C cells): `p(t) = a(t) Q(t∓1)` from the operand the scan kept
+// [realization] **The carry circles' faces, off the chain** (T C cells): `p(t) = a(t) Q(t∓1)` from the operand the scan kept
 // (`pqm`, the `Q` it carried into site `t`), released at the face's grain, written to the pair's face `pc` at the circle's contact. The scan wrote these
 // as it went; they are the same terms on the same operands.
 extern "C" __global__ void field_pair_scan_face(FieldWords w) {
@@ -4732,7 +4732,7 @@ extern "C" __global__ void field_pair_scan_face(FieldWords w) {
     }
 }
 
-// [definition; theory, November 12, G96's third branch; `CarryGate.lean`, `leak`] **The leak's log chart** (the host's `carry_friction`): from `ℓ` on
+// [definition] **The leak's log chart** (the host's `carry_friction`): from `ℓ` on
 // `2^(−16)` (a site's leak read), `2^ℓ` read as a score's term (`term_of`: `a = ⌊ℓ⌋` and the face `v` in `[2^61, 2^62)`, so `2^ℓ = v 2^(a − 61)`) and the
 // friction `d = max(1, rel(d₀ v, 61 − a))` on `2^(−16)`, at least one grain (a circle's quality is finite). False (refused) where `a` passes 61 or `d`
 // reaches `2^47`, the friction's carrier; `d₀ v < 2^76`, so a release past 77 bits leaves nothing and the floor keeps one grain. Every bit is the host's.
@@ -4747,7 +4747,7 @@ __device__ __forceinline__ bool carry_friction(const FieldWords &w, int64_t l, w
     return *d < ((wide)1 << 47);
 }
 
-// [definition; theory, November 11 17:25 and November 12 (G96's third branch); `lean/Holonics/HNN/CarryGate.lean`] **The carry circles' gate** (the host's
+// [definition] **The carry circles' gate** (the host's
 // `carry_gate`), off the chain on the pair's grid (T C cells, one thread a site and circle; tower.field-scan-gate-once-a-site): from the charts' reads
 // `q`, `ℓ` on `2^(−16)` and the friction `d` on the leak's log chart (`carry_friction`), refused (`REFUSED_CARRIER`) where `|q|` reaches `2^39`,
 // `2^34 + q²` reaches `2^78` or the chart refuses; else `den = (2^34 + q²)(2^16 + d)`, `γ_re = (2^34 − q²) 2^46 / den` and `γ_im = q 2^64 / den` on
@@ -4775,7 +4775,7 @@ extern "C" __global__ void field_pair_gamma(FieldWords w) {
             atomicOr(w.status, REFUSED_CARRIER);
             continue;
         }
-        // [the lead, November 19] The pump's budget `n = |p_re| + |p_im|` shares the leak (the host's `carry_gate_pumped`): `one = 2^16 + d + n`, refused
+        // The pump's budget `n = |p_re| + |p_im|` shares the leak (the host's `carry_gate_pumped`): `one = 2^16 + d + n`, refused
         // where a part of `p` reaches `2^39`; zero where the circles are not pumped, so every term is the unpumped gate's.
         wide pr = 0, pi = 0;
         if (w.pump) {
@@ -4807,7 +4807,7 @@ extern "C" __global__ void field_pair_gamma(FieldWords w) {
 // `field_pair_gate_back` carries through the coupling), `δa(t) = conj(Qm(t)) δp(t)`, `δγ(t) = conj(Qm(t)) u` released at the face's grain and written to `dg`
 // `[t][2C]` (real parts then imaginary), `X(t) = conj(a(t)) δp(t) + conj(γ(t)) u` (the next `u`). The gate's and the coupling's covectors are formed off the
 // chain (`field_pair_gate_back`).
-// [realization; theory, November 16 05:40Z] **The reverse's terms off the chain** (T C cells): the pair's part `h(t) = conj(a(t)) δp(t)` released at the
+// [realization] **The reverse's terms off the chain** (T C cells): the pair's part `h(t) = conj(a(t)) δp(t)` released at the
 // face's grain, kept on 64 bits through `fit64` (since November 21: a part past 64 bits is refused, where it had been carried on 128 to the chain's
 // sum and refused there; every part read on the trained state stands far under it), and `δa(t) = conj(Qm(t)) δp(t)`, which
 // reads no `u`. The chain then carries `u` alone, and `δγ` is formed after it by the gate's reverse. The same terms on the same operands.
@@ -4872,7 +4872,7 @@ extern "C" __global__ void field_pair_scan_back(FieldWords w, const int64_t *dh,
             }
             continue;
         }
-        // [the lead, November 19] The pump's reflection returns `η conj(u)` beside the turn's `conj(γ) u`, in the turn's one release (the host's
+        // The pump's reflection returns `η conj(u)` beside the turn's `conj(γ) u`, in the turn's one release (the host's
         // `tick_return` under `Declaration::pump`); zero where the circles are not pumped.
         const bool pumped = w.pump != 0;
         wide xr = 0, xi = 0;
@@ -4916,7 +4916,7 @@ extern "C" __global__ void field_pair_scan_back(FieldWords w, const int64_t *dh,
     }
 }
 
-// [definition; theory, November 11 17:25 and November 12 (G96's third branch, G98); `CarryGate.lean`, `leak_hasDerivAt`, `coupling_hasDerivAt`] **The
+// [definition] **The
 // gate's and the coupling's covectors** (the host's `carry_gate_return`), off the chain on the pair's grid (T C cells): from `δγ` in `dg`, `u` in `db` (the
 // scan's reverse wrote it at the circle's contact), the drive `b` in `pb` (the pair's affine's, before its coupling), the gate and the charts' reads,
 // `im = Im(conj(γ) δγ)` and `re = Re(conj(γ) δγ)` each released from `2^(−30)`, then `δq = im 2^34 / (2^34 + q²)`, and at the friction the forward applied
@@ -4925,7 +4925,7 @@ extern "C" __global__ void field_pair_scan_back(FieldWords w, const int64_t *dh,
 // chart's face (`v` released 15 bits): `rel(rel(δd ln 2, 30) d₀ rel(v, 15), 62 − a)`, under `2^126` before the release, nothing past a release of 126 bits,
 // the two added into `δℓ`. Written over `δγ` in place (`δq` at the real part's slot, `δℓ` at the imaginary's: the circles' charts' row order), and the
 // drive's covector `δb = rel(κ u, 30)` over `u` in `db`.
-// [the lead, November 19] Where the circles are pumped (the host's `carry_gate_return_pumped`): `δη = u Qm` released at the face's grain, `re` gains
+// Where the circles are pumped (the host's `carry_gate_return_pumped`): `δη = u Qm` released at the face's grain, `re` gains
 // `Re(conj(η) δη)` (its own release), `one = 2^16 + d + n` stands where `2^16 + d` stood, the coupling's `δd_κ = N₀ w (2^16 + n) 2^16 / one²` (the
 // unpumped term's integers at `n = 0`), and the pump's covector `δp = δη 2^16 / one + sgn(p) δn` with `δn = δd − (N₀ w 2^16 / one) d / one` is
 // written to `dp` `[t][2C]` (null where the circles are not pumped).
@@ -4939,7 +4939,7 @@ extern "C" __global__ void field_pair_gate_back(FieldWords w, int64_t *dg, int64
         const uint64_t gr = t * c2 + k, gi = gr + C;
         const uint64_t bre = t * w.f + plain + k, bim = bre + half;
         const wide ur = db[bre], ui = db[bim];
-        // [realization; theory, November 16 05:40Z] `δγ = conj(Qm) u`, formed here from the scan's `u` (in `db`) and the operand the forward kept, where the
+        // [realization] `δγ = conj(Qm) u`, formed here from the scan's `u` (in `db`) and the operand the forward kept, where the
         // scan's reverse wrote it before: the same term, written to `dg` before anything can refuse, so a refused cell keeps it as it did.
         {
             const wide qr = w.pqm[gr], qi = w.pqm[gi];
@@ -4949,7 +4949,7 @@ extern "C" __global__ void field_pair_gate_back(FieldWords w, int64_t *dg, int64
         const wide yr = w.pgam[gr], yi = w.pgam[gi], dr = dg[gr], di = dg[gi];
         const wide im = rel(yr * di - yi * dr, MOVE_BITS);
         wide re = rel(yr * dr + yi * di, MOVE_BITS);
-        // [the lead, November 19] The pump's covector `δη = u Qm` and its pairing with `η`, where the circles are pumped.
+        // The pump's covector `δη = u Qm` and its pairing with `η`, where the circles are pumped.
         wide pr = 0, pi = 0, fr = 0, fi = 0, n = 0;
         if (w.pump) {
             const wide qr = w.pqm[gr], qi = w.pqm[gi];
@@ -4994,7 +4994,7 @@ extern "C" __global__ void field_pair_gate_back(FieldWords w, int64_t *dg, int64
     }
 }
 
-// [measurement; theory, November 11 18:33, part P2, and November 12] **The carry circles' gates, read** (the host's `Constitution::carry_gates_of`): at each
+// [measurement] **The carry circles' gates, read** (the host's `Constitution::carry_gates_of`): at each
 // open site and carry circle of the tick just formed, `|γ|` on `2^(−30)` (the floor of the square root of `γ_re² + γ_im²`, at most `2^60`) added into
 // `acc[k]`, the leak read `ℓ ≥ 0` (the friction at its founding or above) counted into `acc[C + k]`, and the site counted once into `acc[2C]`. A
 // reading: it writes only its accumulator.
@@ -5017,7 +5017,7 @@ extern "C" __global__ void field_carry_gates_read(FieldWords w, unsigned long lo
     }
 }
 
-// [definition; theory, November 12; the triad record §3 and §4] **The triads** (the host's `tick`, `Declaration::triads`), after the carry scan and
+// [definition] **The triads** (the host's `tick`, `Declaration::triads`), after the carry scan and
 // before the return: at each site `t` with both strand mates in its region (its place `i` with `0 < i < S − 1`) and triad `k`, from the chart's read
 // `abg` (`pabg` `[t][6J]` on `2^(−16)`: α's real parts then imaginary, then β's, then γ's; `field_affine_x32` over the pair chart, as `a` and `b` are
 // read), `p = release(α_k(t) β_k(t − 1), 16)` and `c^T = release(p γ_k(t + 1), 16)`, each a complex product as the plain contact forms it
@@ -5040,7 +5040,7 @@ extern "C" __global__ void field_triad(FieldWords w) {
             w.pct[pi] = 0;
             continue;
         }
-        // [theory, November 16 19:10Z] With the crossing every leg is the site's own.
+        // With the crossing every leg is the site's own.
         const int64_t *at = w.pabg + t * j6, *before = w.crossing ? at : at - j6, *after = w.crossing ? at : at + j6;
         const wide ar = at[k], ai = at[J + k];
         const wide br = before[2 * J + k], bi = before[3 * J + k];
@@ -5082,7 +5082,7 @@ extern "C" __global__ void field_face(FieldWords w, const int64_t *z, uint64_t *
     }
 }
 
-// [realization; theory, November 13, P58 item 3] The training path's reading of a face (the host's `compared`): each open site's mass at
+// [realization] The training path's reading of a face (the host's `compared`): each open site's mass at
 // its class, gathered so that the pass's end fetches one word a site beside its total in place of the face's every class; zero at a
 // resolved site, which carries no face. The host refuses a class past the alphabet at an open site before the launch. One thread a site.
 extern "C" __global__ void field_face_at_class(FieldWords w, const uint64_t *masses, uint64_t *picked) {
@@ -5091,7 +5091,7 @@ extern "C" __global__ void field_face_at_class(FieldWords w, const uint64_t *mas
     }
 }
 
-// [measurement; theory, November 13, P57 item 2 (G132)] A reading's gather: rows `at[k]` of a `[T][width]` array of 32-bit words into a
+// [measurement] A reading's gather: rows `at[k]` of a `[T][width]` array of 32-bit words into a
 // compact `[count][width]`. One thread a word.
 extern "C" __global__ void field_gather_rows32(const int32_t *src, const uint32_t *at, uint64_t count, uint32_t width, int32_t *dst) {
     for (uint64_t c = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; c < count * width; c += (uint64_t)gridDim.x * blockDim.x) {
@@ -5118,7 +5118,7 @@ extern "C" __global__ void field_face_covector(FieldWords w, const uint64_t *mas
     }
 }
 
-// [definition; agent-inferred, November 2, §16.23] The face covector weighed as its region's state in the joint code:
+// [definition] The face covector weighed as its region's state in the joint code:
 // `δz ← div_nearest(δz · m, K)` at an unresolved site whose region declares `m ≠ K` (the host's `returned_with`),
 // checked as the host's `fit64`.
 extern "C" __global__ void field_face_weigh(FieldWords w, const uint64_t *wm, const uint64_t *wk, int64_t *dz) {
@@ -5132,7 +5132,7 @@ extern "C" __global__ void field_face_weigh(FieldWords w, const uint64_t *wm, co
     }
 }
 
-// [definition; agent-inferred, November 3, §16.26] The face read through the encoding (the host's `Constitution::tied`): at an
+// [definition] The face read through the encoding (the host's `Constitution::tied`): at an
 // unresolved site, `z[t][a] = rel(Σ_i E[a][i] y[t][i], 16) + c[a]`, `E` the encoding's rows at `enc`, `y` the lift on 2^(−16), `c` the class
 // bias at `bias`; and the lift's covector `dy[t][i] = rel(Σ_a dz[t][a] E[a][i], 16)` at an unresolved site (zero elsewhere). Both run in the
 // tile form (`field_tied_face_tiled`, `field_tied_back_y_tiled`, November 15), where one thread a cell walked every term on 128 bits.
@@ -5161,7 +5161,7 @@ extern "C" __global__ void field_tied_back_e(FieldWords w, wide *g, uint64_t enc
     }
 }
 
-// [definition; Brandon, November 15 02:06Z] The face's loudness (the host's `Declaration::loud`, `Constitution::loud_beta`, `Constitution::tied_sharp`,
+// [definition] The face's loudness (the host's `Declaration::loud`, `Constitution::loud_beta`, `Constitution::tied_sharp`,
 // `Constitution::loud_return`). `log2` of a power on the face's grain, as the host's `log2_grain` (`log2_face` by repeated squaring, `UNIT_BITS = 62`):
 // a mantissa under `2^63` squares under `2^126`, inside `uwide`.
 __device__ __forceinline__ wide loud_log2_face(uwide p, unsigned digits) {
@@ -5261,7 +5261,7 @@ extern "C" __global__ void field_loud_back(FieldWords w, uint64_t loud, const in
     }
 }
 
-// [definition; agent-inferred, November 3, §16.24] A port's places take their coupling's covector, read on the host
+// [definition] A port's places take their coupling's covector, read on the host
 // (`port_reading`): row `k` of `rows` written over the face covector of site `at[k]`.
 extern "C" __global__ void field_face_set(FieldWords w, const uint32_t *at, const int64_t *rows, uint64_t count, int64_t *dz) {
     const uint64_t cells = count * w.A;
@@ -5363,7 +5363,7 @@ __device__ __forceinline__ void triad_conj_product(const FieldWords &w, wide zr,
     *im = fit64(rel(zr * ui - zi * ur, FACE_BITS), w.status);
 }
 
-// [definition; theory, November 12; the triad record §4] **The triads' reverse** (the host's `tick_return`), by the product rule through the producing
+// [definition] **The triads' reverse** (the host's `tick_return`), by the product rule through the producing
 // operands: at each place `t` with both strand mates and triad `k`, with `u = δc^T_k(t)` (`dct` `[t][2J]`, `W_Tᵀ δx_t` by `field_transposed`),
 // `δγ_k(t + 1) = release(conj(p_k(t)) u, 16)`, `δp = release(conj(γ_k(t + 1)) u, 16)`, `δα_k(t) = release(conj(β_k(t − 1)) δp, 16)` and
 // `δβ_k(t − 1) = release(conj(α_k(t)) δp, 16)`, written to `dabg` `[t][6J]` in the chart's row order. A site's α is read by its own place, its β by the
@@ -5379,7 +5379,7 @@ extern "C" __global__ void field_triad_back(FieldWords w, const int64_t *dct, in
         const uint32_t r = w.site_region[s];
         const uint32_t sites = w.region_off[r + 1] - w.region_off[r], i = w.site_pos[s];
         int64_t *out = dabg + s * j6;
-        // [theory, November 16 19:10Z] With the crossing each site's three legs are read by the site alone: `δγ(s) = conj(p(s)) u`, `δp = conj(γ(s))
+        // With the crossing each site's three legs are read by the site alone: `δγ(s) = conj(p(s)) u`, `δp = conj(γ(s))
         // u`, `δα(s) = conj(β(s)) δp`, `δβ(s) = conj(α(s)) δp`, at every site.
         if (w.crossing) {
             const int64_t *at = w.pabg + s * j6;
@@ -5470,7 +5470,7 @@ __device__ __forceinline__ wide gained(wide v, int32_t beta, uint32_t *st) {
     return v * ((wide)1 << -beta);
 }
 
-// [definition; agent-inferred, November 1] **The contact's return over one head's rows**, one warp a
+// [definition] **The contact's return over one head's rows**, one warp a
 // receiving site `i` (`Constitution::returned`, §14.2, §14.10, §14.11, §15.2). Over its support,
 // `δp_k = ⟨δỹ_i, D ṽ_k⟩` (a crowd's the same against its decayed mean value), the row's mean `μ =
 // release(Σ p δp, 63)`, `δz = release(ln2 release(p (δp − μ), 63), 30)` (the closure retired, §16.19),
@@ -5481,9 +5481,9 @@ __device__ __forceinline__ wide gained(wide v, int32_t beta, uint32_t *st) {
 // `cw`. A lane is a pair for the row's sums and the staged `δs`, and an entry of the span for the row's
 // return.
 #define REV_ROWS 4
-// [theory, November 13, P55 step 5, G126 (e)] Four blocks a multiprocessor in the launch bounds: in one hold the rows read 0.881 of their time at
+// Four blocks a multiprocessor in the launch bounds: in one hold the rows read 0.881 of their time at
 // four, 128 registers and 8 octets of stack against six's cap of 80 registers, 136 octets of stack and 208 and 384 octets of spills (p55_helpers.txt).
-// [realization; November 16, the theory thread's pick of 10:52 UTC] Pass B's words are staged a half-chunk at a time into dynamic shared memory
+// [realization] Pass B's words are staged a half-chunk at a time into dynamic shared memory
 // (`REV_ROWS · 16 · S` words of 32 bits, `rows_words` below) by asynchronous copies, each lane the entries it then reads, and waited for once:
 // the sixteen staged pairs' words, which the inner loop read one by one behind each load, now stand in flight together with no register held
 // for them. The word is read on 32 bits as `mul32` reads it, so the products are the same.
@@ -5543,7 +5543,7 @@ extern "C" __global__ void __launch_bounds__(REV_ROWS * 32, 4) field_contact_row
         const uint32_t nslots = rcs[warp].open && rcs[warp].stretch == 0 ? 0 : crowd_slots(heard);
         const wide temper = temper_of(w, h, rcs[warp].open != 0);
         const int64_t *sbr = w.sb + (uint64_t)h * w.E + w.region_eoff[r] + (uint64_t)i * sites;
-        // [definition; the lead, November 30] The heard rows' covector at a definite source of an open row (`field_heard_back_dpi`, on the same
+        // [definition] The heard rows' covector at a definite source of an open row (`field_heard_back_dpi`, on the same
         // `2^(−40)`), where this head and tick carry heard rows (`heard_dp` given), zero elsewhere.
         const auto heard_at = [&](uint32_t j) -> wide {
             if (heard_dp == nullptr || !rcs[warp].open || !definite_site(w, first + j)) {
@@ -5621,7 +5621,7 @@ extern "C" __global__ void __launch_bounds__(REV_ROWS * 32, 4) field_contact_row
             dpr[j] = dpj;
             weighted += p * dpj;
         }
-        // [realization; November 16, the rows' source counters and the theory thread's reading of 13:37 UTC] The crowds' sums with a part's
+        // [realization] The crowds' sums with a part's
         // lanes over the span's entries of one crowd at a time, as the crowds' returns read them: a crowd's two summed rows are read whole
         // (an entry a lane, 16 octets each), each lane's term carries its one `δỹ_i` entry, and the part's lanes add their terms by a tree.
         // Before, a lane was a crowd and walked the span, so each load took one entry of each of 32 crowds' rows, half of each sector, and
@@ -5657,7 +5657,7 @@ extern "C" __global__ void __launch_bounds__(REV_ROWS * 32, 4) field_contact_row
         // The temperature's covector (§15.10): `δT[h][kind] += release(δz S, 16)` over the row's sources and crowds,
         // each released alone and summed (an exact integer sum, the lanes' partials added over the warp).
         wide tacc = 0;
-        // [the lead, November 21] The friction's covector, `−Σ δz ⌊log₂ d⌋` (a crowd's `δz` times its level), released once a row as the host's.
+        // The friction's covector, `−Σ δz ⌊log₂ d⌋` (a crowd's `δz` times its level), released once a row as the host's.
         wide facc = 0;
         // The covector's magnitude near and far (§16.20), where read.
         wide near_ds = 0, far_ds = 0;
@@ -5780,7 +5780,7 @@ extern "C" __global__ void __launch_bounds__(REV_ROWS * 32, 4) field_contact_row
                 // [P54 step 4] The carried covector `release(D δỹ, 30)` on 64 bits (`carry_d`, under `2^63`), its share's product unsigned by signed.
                 const int64_t cy = still ? dyi[entry] : carry_d((uint64_t)crowd_skin_hs(w, hs, m, g, lv, lo > ip), dyi[entry]);
                 const wide pv = div_nearest_by(mulu64_128(w.ce[hg * w.slots + jj], cy), cdiv[warp][jj]);
-                // [realization; November 16] The crowd's four ring sums into the difference arrays at its two ends: the four low words first,
+                // [realization] The crowd's four ring sums into the difference arrays at its two ends: the four low words first,
                 // so their round trips stand together (the returned low word held 0.077 of the rows' stall samples when each waited alone).
                 wide *const w0 = w.cw + (first + r + lo) * S + entry, *const w1 = w.cw + (first + r + hi_ + 1) * S + entry;
                 wide *const v0 = w.cv + (first + r + lo) * S + entry, *const v1 = w.cv + (first + r + hi_ + 1) * S + entry;
@@ -5805,7 +5805,7 @@ extern "C" __global__ void __launch_bounds__(REV_ROWS * 32, 4) field_contact_row
     }
 }
 
-// [definition; agent-inferred, November 1] **The word's column return and the values' over one head**
+// [definition] **The word's column return and the values' over one head**
 // (`Constitution::returned`, §15.2), one warp a source site `j` over its receivers (the support is directional:
 // `j` is heard by its near field and, where `j` is definite, by every member of its class):
 // `δw̃_j += release(Σ_i δs_ij ((D q_i) 2^g − D² q_j), 32 + 2g)` added to the rows' return in its framed
@@ -5813,14 +5813,14 @@ extern "C" __global__ void __launch_bounds__(REV_ROWS * 32, 4) field_contact_row
 // span's entries (a lane an entry and a part of the receivers), `p_ij` and `δs_ij` read at the region
 // block's dense address `[i][j]`.
 extern "C" __global__ void __launch_bounds__(CONTACT_ROWS * 32) field_contact_columns(FieldWords w, uint32_t h, const int64_t *dyh, const int64_t *ds, int64_t *dq, int64_t *dv) {
-    // [realization; November 16, the columns' source counters] A chunk of 32 receivers is located and its column entries `δs_ij` and
+    // [realization] A chunk of 32 receivers is located and its column entries `δs_ij` and
     // `p_ij` read at once, a lane a receiver, into the warp's shared rows, before the lanes over the span read them. Before, each pass of
     // the loop waited on a chain, the receiver's index and then its two column entries, and the line that adds `δs_ij` times the bracket
     // held 0.233 of the kernel's stall samples. Each part keeps its receivers and their order, so the sums are the same.
     __shared__ uint32_t cgi[CONTACT_ROWS][32];
     __shared__ int64_t cgd[CONTACT_ROWS][32];
     __shared__ uint64_t cge[CONTACT_ROWS][32];
-    // [realization; the lead, November 21, the columns' source counters] The receiver's distance and its skins' support entry, formed once by the
+    // [realization] The receiver's distance and its skins' support entry, formed once by the
     // lane that gathers the receiver: every lane of the part had formed them again behind the receiver's place, and the distance's line held 0.160
     // of the kernel's stall samples. The same integers in the same order.
     __shared__ uint32_t cgg[CONTACT_ROWS][32];
@@ -5889,7 +5889,7 @@ extern "C" __global__ void __launch_bounds__(CONTACT_ROWS * 32) field_contact_co
                 if (i == UINT32_MAX) {
                     continue;
                 }
-                // [realization; November 16, the columns' source counters after the gather] The receiver's probe and its covector entry are
+                // [realization] The receiver's probe and its covector entry are
                 // asked for as soon as the receiver is known, so their loads stand in flight while its skin is formed; the bracket's line,
                 // which waited on the probe, held 0.255 of the kernel's stall samples. The same integers in the same order.
                 const int64_t probe_i = w.pq[((uint64_t)h * w.T + first + i) * S + entry];
@@ -5899,7 +5899,7 @@ extern "C" __global__ void __launch_bounds__(CONTACT_ROWS * 32) field_contact_co
                 const wide dec = skin_raw_hs(w, hs, m, first + i, sentry, gap);
                 // The key's bracket released by the skin's bits once (the probe's grain), then by the covector,
                 // against the receiver's probe (§16.19).
-                // [realization; November 16] The bracket on the words P54's bounds give: the skin (`D ≤ 2^30`) and the probe and the word
+                // [realization] The bracket on the words P54's bounds give: the skin (`D ≤ 2^30`) and the probe and the word
                 // (32 bits each, `field_unit`) as one 32 by 32 product each, `D²` (under `2^61`) times the word as one 64 by 64, the
                 // bracket under `2^92` released to under `2^63`, and the covector times it one 64 by 64; the share times the carried
                 // value (under `2^63`) is its magnitude's product. The same integers as the 128 by 128 products they replace.
@@ -5973,7 +5973,7 @@ extern "C" __global__ void field_spread(FieldWords w, uint32_t h, int64_t *dq, i
     }
 }
 
-// [measurement; agent-inferred, November 2] **A held read's rows by where their mass lies** (the host's
+// [measurement] **A held read's rows by where their mass lies** (the host's
 // `Constitution::held_rows`): one warp a head and an unresolved site, over a kept tick's shares at the dense address:
 // the rows, the shares of the question group (a definite site before the region's answer start `qstart[r]`), of
 // the near field's sources that are not definite, and of the rest (with the crowds'), and the question group's
@@ -6055,7 +6055,7 @@ extern "C" __global__ void field_held_rows(FieldWords w, const uint32_t *qstart,
     }
 }
 
-// [measurement; agent-inferred, November 2] **A held answer row's current by where it comes from** (the host's
+// [measurement] **A held answer row's current by where it comes from** (the host's
 // `Constitution::row_currents`, §16.21): one warp a head and an unresolved site, over a kept tick's shares at the dense address:
 // the framed current's part from the question past the near field (a definite site before `qstart[r]` at `|i − j| ≥
 // NEAR`) and from the near field (every source at `|i − j| < NEAR`), each entry `Σ release(p D ṽ_j, 63)` over the head's
@@ -6231,7 +6231,7 @@ extern "C" __global__ void field_encoding(FieldWords w, wide *g, const int64_t *
     }
 }
 
-// [definition; agent-inferred, November 14, the ring record §4] **The mark's return at its sites** (the host's `Constitution::opening_return` at a site
+// [definition] **The mark's return at its sites** (the host's `Constitution::opening_return` at a site
 // `Constitution::law_mark` holds), one thread a marked site `marked[k]` and a coordinate `i`. For each encoding `b` the site's row enters (its own opening
 // at `t = s`; `before` at the next site's, `t = s + 1`, and `after` at the site's before it, `t = s − 1`, each within the site's region), with
 // `dx_i` the covector at that opening: `a = release(α_b dx_i, 24)` is kept for the rows' return (`adx[b][k][i]`, `field_mark_rows`; zero where the
@@ -6266,7 +6266,7 @@ extern "C" __global__ void field_mark_back(FieldWords w, wide *g, const int64_t 
     }
 }
 
-// [definition; agent-inferred, November 14, the ring record §4] **The mark's return into the encodings' rows**: each class row
+// [definition] **The mark's return into the encodings' rows**: each class row
 // `g[E_b(c)_i] += Σ_k release(w_(s_k, c) a_(b,k,i), 16)` (each term released before the integer sum, the host's order-free bits), and the open row
 // `g[E_b(∗)_i] −= Σ_k a_(b,k,i)`: `field_encoding` gives the open row `dx_i` at each of these sites (its share `2^16`), so it takes `dx − a`, the
 // host's one term. One thread an encoding, a row (the `A` class rows and the open row), a coordinate and a tile of 64 marked sites, as
@@ -6302,7 +6302,7 @@ extern "C" __global__ void field_mark_rows(FieldWords w, wide *g, const uint32_t
     }
 }
 
-// [realization; agent-inferred, November 14, G180] **One return's covector taken `times` times into the covector**: `g_i += src_i` repeated, the
+// [realization] **One return's covector taken `times` times into the covector**: `g_i += src_i` repeated, the
 // host's integer sum of that many equal returns (the opening's comparison, which each of a field's two reads returns with the same bits, formed
 // once on the card). One thread an entry; the stream orders it after every kernel that wrote `src` or `g`.
 extern "C" __global__ void field_wide_add(wide *g, const wide *src, uint64_t count, uint32_t times) {
@@ -6355,7 +6355,7 @@ __device__ __forceinline__ wide skin_back_dev(const FieldWords &w, wide b, wide 
     return rel(rel(y, MOVE_BITS), 16);
 }
 
-// [definition; theory, November 13, P55 step 5] **The skin's covector on the words its bounds prove** (`skin_back_dev`'s integers, every bit kept):
+// [definition] **The skin's covector on the words its bounds prove** (`skin_back_dev`'s integers, every bit kept):
 // `release(release(release(E D, 30) b, 30), 16)` with plain products. In the skin's return `E` is a value plus a lock, each a release by 63 of a
 // product `mul_fits` admitted (under `2^127`, or zero where it refused), so `|E| ≤ 2^65`; a skin `D ≤ 2^30` (`skin_word` refuses past it, a decay is
 // at most one); a turn rate `|b| = release(2π/n, 16) < 2^33` (π on `2^(−46)`). So `|E D| ≤ 2^95` and `|release(E D, 30) b| < 2^98`: neither of
@@ -6383,7 +6383,7 @@ __device__ __forceinline__ wide pace_rate(const FieldWords &w, uint32_t p, uint6
     return rel(sum, FACE_BITS);
 }
 
-// [the lead, November 25] A site's fade rate on paced head `p` (the host's `Constitution::paces_with` where the classes fade at their own
+// A site's fade rate on paced head `p` (the host's `Constitution::paces_with` where the classes fade at their own
 // rates): its class's entry of the fade row, a carried face's mixture `release(Σ_a w_a ρ_p[a], 16)`, zero at a silent site (whose fade is
 // the turn's) and where the classes do not fade at their own rates.
 __device__ __forceinline__ wide fade_rate_dev(const FieldWords &w, uint32_t p, uint64_t s) {
@@ -6409,13 +6409,13 @@ __device__ __forceinline__ uwide blank_share(const FieldWords &w, uint64_t s, ui
     return total == 0 ? 0 : (((uwide)w.blank_masses[s * w.A + a] << FACE_BITS) + total / 2) / total;
 }
 
-// [definition; agent-inferred, November 5, §16.44] **A blank's clock returns through its face** (the host's
+// [definition] **A blank's clock returns through its face** (the host's
 // `Constitution::blank_return`): at a silent open site `δz_b 2^30 = Σ_p rel(δκ_p · u_{p,b} · ln 2, 24)` with
 // `u_{p,b} = ⌊m_b (c_p[b] − ⌊Σ_a m_a c_p[a] / T⌉) / T⌉`, the face's masses `m` and total `T` its clock read; zero elsewhere.
-// [realization; November 15, the engine audit's finding 5] One block a site: the mean `⌊Σ_a m_a c_p[a] / T⌉`, which no class `b` changes, is
+// [realization] One block a site: the mean `⌊Σ_a m_a c_p[a] / T⌉`, which no class `b` changes, is
 // the block's integer sum once a paced head, where every class had formed it again; then one thread a class, its heads in order. The
 // sums are integer sums, so the bits are the one-thread-a-class form's. Launched with `BLANK_DZ_THREADS` threads a block.
-// [realization; November 16, the blank covector's nonzero share] Each site is also marked live (`live_at[s] = 1`) where any class's `δz`
+// [realization] Each site is also marked live (`live_at[s] = 1`) where any class's `δz`
 // is nonzero: on 48 returns of lap 54's sections 0.140 of the sites the face's sums walked carried a nonzero term
 // (`field_blank_live_scan` lists them).
 #define BLANK_DZ_THREADS 256
@@ -6491,7 +6491,7 @@ extern "C" __global__ void __launch_bounds__(BLANK_DZ_THREADS) field_blank_dz(Fi
     }
 }
 
-// [realization; November 16, the theory thread's 08:01 UTC note] **The live sites in ascending order**: one block, each thread a
+// [realization] **The live sites in ascending order**: one block, each thread a
 // contiguous run of the batch's sites, its count of live sites scanned across the block, then its live sites written at its offset,
 // so the list is the same on every schedule and neighbouring threads of its readers read neighbouring sites. `*nlive` is the count.
 #define BLANK_SCAN_THREADS 1024
@@ -6524,10 +6524,10 @@ extern "C" __global__ void __launch_bounds__(BLANK_SCAN_THREADS) field_blank_liv
     }
 }
 
-// [realization; November 16, the theory thread's 08:01 UTC note] The live sites a thread of a blank's outer sums walks. The tiles are as
+// [realization] The live sites a thread of a blank's outer sums walks. The tiles are as
 // many as `entries` threads a tile fit in `want`, the entry's resident threads on the card (its multiprocessors times the blocks of the
 // entry each holds, as the driver reads its occupancy), and the tile covers the `n` live sites in that many: so every thread walks one
-// tile and the launch stands one tile long. [realization; November 16, 08:50 UTC] The tile was first the fewest sites that let the cells
+// tile and the launch stands one tile long. [realization] The tile was first the fewest sites that let the cells
 // cover `want`, and the ceiling on the tiles then put up to `entries − 1` cells past `want`, whose threads walked a second, shorter tile
 // while the rest had finished (warps active 58 to 60% where 40 of 48 stand). Each term is released before it enters the sum, and the
 // partials meet in integer adds, so the tile changes no bit.
@@ -6539,7 +6539,7 @@ __device__ __forceinline__ uint64_t blank_live_tile(uint64_t entries, uint64_t n
 
 // The encoding's bias and rows from a blank's face covector (held `2^30` finer): `δc_b += Σ_t rel(δz_b, 30)`,
 // `δE(b)_i += Σ_t rel(δz_b y_i, 46)` over the silent sites, one thread an entry and a tile of the live sites (a site whose `δz` is zero in
-// every class adds nothing). [realization; November 16] A zero term adds zero, so the walk reads four sites' operands before it forms
+// every class adds nothing). [realization] A zero term adds zero, so the walk reads four sites' operands before it forms
 // their four terms, with no test of each: the loads of a step no longer wait on the one before.
 extern "C" __global__ void field_blank_bias_enc(FieldWords w, wide *g, uint64_t enc, uint64_t bias, const wide *dz, const int64_t *y, const uint32_t *live, const uint32_t *nlive, uint64_t want) {
     const uint64_t entries = (uint64_t)w.A * (w.D + 1);
@@ -6582,7 +6582,7 @@ extern "C" __global__ void field_blank_bias_enc(FieldWords w, wide *g, uint64_t 
 
 // The lift's covector from a blank's face covector, held `2^16` finer: `δy_i = rel(Σ_b δz_b E(b)_i, 30)` at a silent
 // site, zero elsewhere.
-// [realization; November 16] A site whose `δz` is zero in every class (`live_at[t] = 0`) has `δy = 0` with no walk of its classes.
+// [realization] A site whose `δz` is zero in every class (`live_at[t] = 0`) has `δy = 0` with no walk of its classes.
 extern "C" __global__ void field_blank_dy(FieldWords w, uint64_t enc, const wide *dz, int64_t *dy, const uint8_t *live_at) {
     const uint64_t cells = (uint64_t)w.T * w.D;
     for (uint64_t c = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; c < cells; c += (uint64_t)gridDim.x * blockDim.x) {
@@ -6596,7 +6596,7 @@ extern "C" __global__ void field_blank_dy(FieldWords w, uint64_t enc, const wide
             const wide d = dz[t * w.A + b];
             if (d != 0) {
                 wide x = 0;
-                // [realization; November 16, the next kernels' source counters] The weight is a 32-bit word, so the checked product is
+                // [realization] The weight is a 32-bit word, so the checked product is
                 // formed 64 by 128 (`mul_fits_w64`) with no count of either operand's bits (`wide_bits` and `mul_fits` held 0.20 of this
                 // kernel's instructions): the same product where it fits and the same refusal where it does not.
                 const int32_t e = w.theta[enc + (uint64_t)b * w.D + i];
@@ -6664,7 +6664,7 @@ extern "C" __global__ void field_blank_dx(FieldWords w, const int64_t *back, int
     }
 }
 
-// [definition; agent-inferred, November 4, §16.44] **A blank place's expected duration** (the host's `Constitution::paces_with`),
+// [definition] **A blank place's expected duration** (the host's `Constitution::paces_with`),
 // one thread a paced head and a site: at a silent open site (unresolved, no carried mixture) `rel(Σ_a w_a c_p[a], 16)` with
 // `w_a` the shares of the face the tick before read there, the rate its clock runs it at less one; zero elsewhere.
 extern "C" __global__ void field_blank_rates(FieldWords w, int64_t *rates) {
@@ -6701,10 +6701,10 @@ __device__ __forceinline__ uint32_t silent_stretch(const FieldWords &w, uint64_t
     return 0;
 }
 
-// [definition; agent-inferred, November 2] **The turned heads' clocks over each region** (the host's `Constitution::paces`): on the
+// [definition] **The turned heads' clocks over each region** (the host's `Constitution::paces`): on the
 // class sheet `κ = 2^24 + c_p[u_t]` (§16.16), `τ`, `σ` the exact prefix sums from zero at the region's first site, and whether every
 // rate is one (`plain`). Past the region's last arrival every place runs at the first silent place's rate (§16.47, one passage).
-// [realization; November 15, Brandon 15:19 "40 minutes a lap is a lot"] One block a paced head and region: each thread forms its site's
+// [realization] One block a paced head and region: each thread forms its site's
 // rate, which never reads the clock, and `τ` and `σ` are the block's inclusive scans of the rates past the first site, in tiles of the
 // block carried from one to the next. They are integer sums, so any order gives the bits the one-thread walk gave. Launched with
 // `PACE_SCAN_THREADS` threads a block.
@@ -6733,7 +6733,7 @@ extern "C" __global__ void __launch_bounds__(PACE_SCAN_THREADS) field_paces(Fiel
             wide k = 0, kc = 0, kv = 0;
             if (t < sites) {
                 k = one + pace_rate(w, p, first + (t > stretch && !w.bare_stretch ? stretch : t));
-                // [the lead, November 25] The skin clock's step `κ + ρ` where the classes fade at their own rates (zero at a silent site, and
+                // The skin clock's step `κ + ρ` where the classes fade at their own rates (zero at a silent site, and
                 // every site past the stretch is silent).
                 const wide ks = k + fade_rate_dev(w, p, first + t);
                 if (t > 0) {
@@ -6771,7 +6771,7 @@ extern "C" __global__ void __launch_bounds__(PACE_SCAN_THREADS) field_paces(Fiel
     }
 }
 
-// [definition; theory, November 11 06:02 UTC, step S on its own grid; a realization only, every bit kept] **The skin's site addresses**, one
+// [definition] **The skin's site addresses**, one
 // cell a (paced head `p`, mode `l`, site `g`), launched directly after `field_paces`: `2π σ = q k + r` with `0 ≤ r < k`, `k` the slot's
 // `skin_k`, three words at `saddr[3 ((p n + l) T + g)]` (`q` through `fit64`, then `r`'s low and high 64 bits). `σ` is read as `field_paces`
 // stored it; where the status is clean the stored `σ` is the variation itself, so `q` and `r` are the integers step S wrote inside
@@ -6862,7 +6862,7 @@ __device__ __forceinline__ wide paced_between(const FieldWords &w, const PacedMo
     return skin_pair(w, pm.slot, pm.l, pm.p, gt, gk);
 }
 
-// [definition; theory, November 12, P50 step 2 (G116 b)] **A clock's phases and skins are formed once where its moments are read.** A moment
+// [definition] **A clock's phases and skins are formed once where its moments are read.** A moment
 // mode's near phase `ζ^(τ_(g+d) − τ_g)` and skin across `d` places, and its far skins to the places `2^ℓ` away, depend on the mode, the site,
 // the offset and the clock alone (`paced_phase`, `paced_between`), so `field_clock_fill` forms each once for the clock (where its forward moments
 // are read, and again at each tick's return for that tick's clock) and the moments, their return, the skinned prefixes and the clocks' covector
@@ -6918,7 +6918,7 @@ __device__ __forceinline__ wide clock_far(const FieldWords &fw, const PacedMode 
     return crowd_skin_word(fw, pm.p, g, level, right, pm.l);
 }
 
-// [definition; theory, November 12, P50 step 2] **The clock's phases and skins, formed once** (`field_clock_fill`): one thread a site and moment mode of
+// [definition] **The clock's phases and skins, formed once** (`field_clock_fill`): one thread a site and moment mode of
 // a paced head (every region, plain or not: the clocks' covector reads the paced law on both), its near offsets' phases and skins within its region,
 // and its far skins to the places `2^ℓ` away on each side where `2^ℓ` is within the region (the skinned prefixes' rule, which holds the crowd
 // edges' at every level), each the integer `paced_phase` and `paced_between` form. A depth ring's mode carries no moment and forms none.
@@ -7133,10 +7133,10 @@ extern "C" __global__ void field_moment_paced_all(const MomentWords *ws, const u
     }
 }
 
-// [agent-inferred, November 2] **The paced far return's prefixes** (the host's `skinned`): for each moment mode, region
+// **The paced far return's prefixes** (the host's `skinned`): for each moment mode, region
 // whose pace is not plain, octave level `ℓ` and side, `sk[2(ℓ − 2) + left][j] = Σ_(t<j, t reads its octave on that side)
 // D_(t,ℓ,side) release(ζ^(τ_t) δs_t, 30)` on `2^(−54)`, `left` the receivers that read their octave on the left. `sk` is
-// `[u][row][T + R][2]`. [realization; November 15] One block a mode, region and row: each thread forms its site's term (each released
+// `[u][row][T + R][2]`. [realization] One block a mode, region and row: each thread forms its site's term (each released
 // before it enters the sum), and the prefixes are the block's scans in tiles carried from one to the next; integer sums, so the bits are
 // the one-thread walk's. Launched with `PACE_SCAN_THREADS` threads a block.
 extern "C" __global__ void __launch_bounds__(PACE_SCAN_THREADS) field_moment_skinned_all(const MomentWords *ws, const uint32_t *cmap, FieldWords fw, const int64_t *dss, wide *sks, uint64_t stride, uint64_t sk_stride, uint32_t levels, uint32_t tm) {
@@ -7278,12 +7278,12 @@ __device__ __forceinline__ void moment_skin_back(const FieldWords &w, const Pace
         atomicOr(w.status, REFUSED_CARRIER);
     }
     const wide at = rel(rel(y, MOVE_BITS), MOVE_BITS + FACE_BITS);
-    // [the lead, November 24] The pair's share of the ring's fade, summed on the thread ([`fade_term_dev`]).
+    // The pair's share of the ring's fade, summed on the thread ([`fade_term_dev`]).
     if (fade != nullptr) {
         *fade += fade_term_dev(w, st - sk, at);
     }
     const wide signed_at = st > sk ? at : -at;
-    // [realization; November 15] With `own`, the receiver's own end is summed on the thread and added once a site (a ring sum on
+    // [realization] With `own`, the receiver's own end is summed on the thread and added once a site (a ring sum on
     // `Z/2^128`: the same bits), so each term costs one atomic step where it cost two.
     if (own != nullptr) {
         *own -= signed_at;
@@ -7293,7 +7293,7 @@ __device__ __forceinline__ void moment_skin_back(const FieldWords &w, const Pace
     add_wide(w.gsig + (uint64_t)pm.p * w.T + gk, signed_at);
 }
 
-// [definition; agent-inferred, November 2] **The moments' clock covector** (the host's `moment::pace_return`), one thread
+// [definition] **The moments' clock covector** (the host's `moment::pace_return`), one thread
 // a site and a moment mode of a paced head, every region (plain or not: the founding's covector reaches its pace),
 // added into `gtau` and `gsig` (integer sums).
 extern "C" __global__ void field_moment_pace_back_all(const MomentWords *ws, const uint32_t *cmap, FieldWords fw, const int64_t *befores, const int64_t *afters, const int64_t *dss, const wide *d_befores, const wide *d_afters, const wide *ups, const wide *downs, uint64_t stride, uint64_t pre_stride) {
@@ -7370,7 +7370,7 @@ extern "C" __global__ void field_moment_pace_back_all(const MomentWords *ws, con
     }
 }
 
-// [definition; agent-inferred, November 2] **The current's return to a paced receiver's frame turns by its clock**
+// [definition] **The current's return to a paced receiver's frame turns by its clock**
 // (the host's `δτ_i −= b Re(conj(δy) i y)`): one thread a paced head and a site, over its modes.
 extern "C" __global__ void field_pace_current_back(FieldWords w, const int64_t *dy, const int64_t *y) {
     const uint64_t cells = (uint64_t)w.paced * w.T;
@@ -7386,7 +7386,7 @@ extern "C" __global__ void field_pace_current_back(FieldWords w, const int64_t *
     }
 }
 
-// [definition; agent-inferred, November 2] **A paced head's frames turn its word, value and probe by its clock** (the
+// [definition] **A paced head's frames turn its word, value and probe by its clock** (the
 // host's `δτ_t += b Re(conj(δw) i w)` on the unframed charts): one thread a paced head and a site. `qkv` holds the
 // unframed word and value (the moment added), `pr` the unframed probe.
 extern "C" __global__ void field_pace_frame_back(FieldWords w, const int64_t *dq, const int64_t *dv, const int64_t *dp, const int64_t *qkv, const int64_t *pr) {
@@ -7407,19 +7407,19 @@ extern "C" __global__ void field_pace_frame_back(FieldWords w, const int64_t *dq
     }
 }
 
-// [definition; agent-inferred, November 2] **A paced head's skins return to its variation** (the host's pair and crowd
+// [definition] **A paced head's skins return to its variation** (the host's pair and crowd
 // skin terms): one warp a receiver of head `h` (paced), a lane a support entry: `E = 2^40 ∂/∂D` from the value
 // (`release(p Re(conj(δỹ_i) ṽ_j), 63)`) and the lock (`release(δs (2 (w·k) 2^g − 2 D |k|²), 63)`), then
 // `δσ_i −= sgn at`, `δσ_j += sgn at`, `at = skin_back(b, D, E)`; a crowd's alike at the place `2^ℓ` away on its side
 // (its value `release(p_C Re(conj(δỹ) V), 63)/|C|`, its lock bracket over `|C|²`).
-// [realization; theory, November 16 07:11 UTC] Five blocks a multiprocessor: the one-shift release left this entry at 104 registers a lane, four
+// [realization] Five blocks a multiprocessor: the one-shift release left this entry at 104 registers a lane, four
 // blocks of four warps (13,312 registers a block of 65,536), where 96 had held five; the bound holds it at 96.
 extern "C" __global__ void __launch_bounds__(CONTACT_ROWS * 32, 5) field_pace_skin_back(FieldWords w, uint32_t h, const int64_t *dyh, const int64_t *ds) {
     __shared__ RowCls rcs[CONTACT_ROWS];
-    // [theory, November 13, P55 step 5] Each mode's turn rate `b_l = release(2π/n_l, 16)` read once a block (`turn_rate_dev`): the quotient is the
+    // Each mode's turn rate `b_l = release(2π/n_l, 16)` read once a block (`turn_rate_dev`): the quotient is the
     // head's and the mode's, the same at every pair and crowd of every row (at most 16 modes: the card's span is at most 32 entries).
     __shared__ wide turn_b[16];
-    // [the lead, November 24] Each mode's share of its ring's fade over the block's rows ([`fade_term_dev`]), summed in shared words and added
+    // Each mode's share of its ring's fade over the block's rows ([`fade_term_dev`]), summed in shared words and added
     // once a block where the rings hold their fades.
     __shared__ wide fade_b[16];
     const uint32_t warp = threadIdx.x >> 5, lane = threadIdx.x & 31;
@@ -7464,7 +7464,7 @@ extern "C" __global__ void __launch_bounds__(CONTACT_ROWS * 32, 5) field_pace_sk
         const wide *svp = w.sv + prow0 * S;
         const uint64_t *scp = w.sc + prow0;
         const uint32_t nslots = rcs[warp].open && rcs[warp].stretch == 0 ? 0 : crowd_slots(heard);
-        // [realization; November 16, the return's source counters] Whether the head's skins read its clock over the receiver's region is the
+        // [realization] Whether the head's skins read its clock over the receiver's region is the
         // row's (`paced_at(w, h, g)`), so it is read once a row, not at every pair's every mode; the skins are the same words.
         const bool pg = paced_hs(w, hs, g);
         wide own = 0;
@@ -7576,10 +7576,10 @@ extern "C" __global__ void __launch_bounds__(CONTACT_ROWS * 32, 5) field_pace_sk
     }
 }
 
-// [definition; agent-inferred, November 2] **The clocks return to their paces** (the host's tail of `returned`), a paced head and a
+// [definition] **The clocks return to their paces** (the host's tail of `returned`), a paced head and a
 // region over its sites from the last: `δκ_k = Σ_(t≥k) δτ_t + sgn(κ_k) Σ_(t≥k) δσ_t` (zero at the region's first site, whose rate ticks
 // no step), into `dkappa[p][t]`; past the last arrival the places' covectors return to the first silent place, whose rate they ran at
-// (§16.47). [realization; November 15] One block a paced head and region: the suffix sums are the block's scans in tiles taken from the
+// (§16.47). [realization] One block a paced head and region: the suffix sums are the block's scans in tiles taken from the
 // region's end, each carried to the next, and the folded covectors past the stretch the block's sum; integer sums, so the bits are the
 // one-thread walk's. Launched with `PACE_SCAN_THREADS` threads a block.
 extern "C" __global__ void __launch_bounds__(PACE_SCAN_THREADS) field_pace_kappa_back(FieldWords w, wide *dkappa, wide *dfade) {
@@ -7617,7 +7617,7 @@ extern "C" __global__ void __launch_bounds__(PACE_SCAN_THREADS) field_pace_kappa
             wide own = 0, own_f = 0;
             if (t > 0) {
                 const wide tau = carry_t + st[tid], sig = carry_s + ss[tid];
-                // [the lead, November 25] The skin clock's step is `κ + ρ` where the classes fade at their own rates: its sign takes `σ`'s
+                // The skin clock's step is `κ + ρ` where the classes fade at their own rates: its sign takes `σ`'s
                 // covector to the turn's row and alone to the fade's (`dfade`, the host's `dfs`).
                 const wide ks = (wide)w.kappa[at] + fade_rate_dev(w, p, first + (uint64_t)t);
                 const wide signed_sig = ks > 0 ? sig : ks < 0 ? -sig : (wide)0;
@@ -7689,7 +7689,7 @@ extern "C" __global__ void field_pace_c_back(FieldWords w, const wide *dkappa, w
     }
 }
 
-// [the lead, November 25] `δρ_p[u] += Σ_(t: u_t = u) δρ_p(t)` on the fade rows where the classes fade at their own rates (the host's region and
+// `δρ_p[u] += Σ_(t: u_t = u) δρ_p(t)` on the fade rows where the classes fade at their own rates (the host's region and
 // strand folds of `dfs`): a written site's class, a carried face's classes by their shares; a silent site's fade is the turn's and takes
 // nothing. One thread a paced head and a site, the sums exact in any order.
 extern "C" __global__ void field_pace_fade_back(FieldWords w, const wide *dfade, wide *g) {
@@ -7741,7 +7741,7 @@ __device__ int64_t level_face_code(uint64_t mass, uwide total) {
     return -(whole * ((int64_t)1 << 20) + fraction);
 }
 
-// [definition; theory, November 13, the design record §4.9] **Each place's news** (the host's `Constitution::level_news`) from the opening's
+// [definition] **Each place's news** (the host's `Constitution::level_news`) from the opening's
 // face `masses[t][a]` and `totals[t]`: at a definite place the code of its class, elsewhere the face's expected code
 // `div_nearest(Σ_a mass_a code_a, total)`. One warp a place; the class sum is an integer sum, so any order gives the host's bits.
 extern "C" __global__ void field_level_news(FieldWords w, const uint64_t *masses, const wide *totals, int64_t *news) {
@@ -7772,7 +7772,7 @@ extern "C" __global__ void field_level_news(FieldWords w, const uint64_t *masses
     }
 }
 
-// [definition; the lead, November 18, the record of the two streams §11] **A strand's news** (the host's `Constitution::strand_news`):
+// [definition] **A strand's news** (the host's `Constitution::strand_news`):
 // at each known site of a passage read by two streams, from the retarded opening's face of its place (`masses[t][a]`, `totals[t]`),
 // the code of its class (`news[t]`) and the face's expected code (`expected[t]`, the news of the open place at that place). An open
 // place's own row of the face is not formed (the opening is compared at the known sites), so nothing is read there and both words
@@ -7807,7 +7807,7 @@ extern "C" __global__ void field_level_news_strand(FieldWords w, const uint64_t 
     }
 }
 
-// [definition; the formal thread, November 28 10:58 UTC] **Her face's expectation of the rise store's mean news** (the host's
+// [definition] **Her face's expectation of the rise store's mean news** (the host's
 // `rise_expect`): at each place `t`, from the opening's face `masses[t][a]`, the pair `(Σ_x m_t(x) V[p][x], Σ_x m_t(x))` over the next
 // classes `x` the table has met (`V[p][x] ≥ 0`), `p` the class at `t − 1` in the place's own region (the table's last row at a region's
 // first place, at an open place, whose class is its comparison's target, or where it lies outside the alphabet); `table` is `[(A + 1) A]`. At a strand's open place both are zero. One warp a place;
@@ -7844,7 +7844,7 @@ extern "C" __global__ void field_level_rise_expect(FieldWords w, const uint64_t 
     }
 }
 
-// [definition; theory, November 13, the design record §4.9] **An epoch's harmonics of its places' rows** (the host's `charted`):
+// [definition] **An epoch's harmonics of its places' rows** (the host's `charted`):
 // `out[e][k W + c] = release(Σ_(t∈e) h[t][k] rows[t][c], 30)`, epoch `e`'s places `off[e]..off[e + 1]` of the fine strand, `h` each
 // place's `H` harmonics on `2^(−30)`. One thread an entry.
 template <typename V>
@@ -7869,7 +7869,7 @@ extern "C" __global__ void field_level_chart64(FieldWords w, const int64_t *rows
     level_chart<int64_t>(rows, h, off, epochs, H, width, out, w.status);
 }
 
-// [definition; the lead, November 18, the record of the two streams §11] **An epoch's harmonics of the rows of two runs of sites** (the host's
+// [definition] **An epoch's harmonics of the rows of two runs of sites** (the host's
 // `scale_forward_before` and `scale_return_before`): `out[e][k W + c] = release(Σ_t h[t][k] rows[t][c], 30)` over the sites `lo[e]..hi[e]` and,
 // where `lo2` is given, `lo2[e]..hi2[e]`. In a passage read by two streams an epoch's known sites are one run (the restriction), and the
 // sites that read an epoch are two (the known sites of the epoch after it and the open places that stand in that epoch). An integer
@@ -7901,7 +7901,7 @@ extern "C" __global__ void field_level_chart64_spans(FieldWords w, const int64_t
     level_chart_spans<int64_t>(rows, h, lo, hi, lo2, hi2, epochs, H, width, out, w.status);
 }
 
-// [definition; theory, November 13, the design record §4.9] **Each place's row from its epoch's harmonic blocks** (the host's
+// [definition] **Each place's row from its epoch's harmonic blocks** (the host's
 // `uncharted`): `release(Σ_k h[t][k] v[e(t)][k W + c], 30)`, added into `dst[t][c]` (`add`) or written there. One thread an entry.
 // [the record of the two streams §11] A site that reads no epoch (`LEVEL_NONE`: in a passage read by two streams, a site of the first
 // epoch, or an open place whose epoch is the first) takes nothing: its row is left as it stands (`add`) or written zero.
@@ -7927,7 +7927,7 @@ extern "C" __global__ void field_level_unchart(FieldWords w, const int64_t *v, c
     }
 }
 
-// [definition; the formal thread, November 27 08:51 UTC; the lead's build] **The level's slow store** (the host's `bank_scan`):
+// [definition] **The level's slow store** (the host's `bank_scan`):
 // `m_q(j) = rel(rot_q(j) ⊗ m_q(j − 1), 30) + x¹_j` over the batch's epochs in order, each region's first epoch's turn zero, so each region
 // opens empty; `bank[j][q][re D₁, im D₁]`. One thread a ring and coordinate, the epochs in sequence.
 extern "C" __global__ void field_level_bank_scan(FieldWords w, const int64_t *rot, const int64_t *x1, uint32_t R, uint32_t D1, uint64_t epochs, int64_t *bank) {
@@ -7984,7 +7984,7 @@ extern "C" __global__ void field_level_bank_sum(FieldWords w, const wide *dq, ui
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// [measurement; theory, November 12, P50 step 0b] **The card's yardsticks**: two readings of the card itself, no law and no
+// [measurement] **The card's yardsticks**: two readings of the card itself, no law and no
 // state (the engine's record, §2 and §6 step 0). They replace the published ceilings in the count of a site's arithmetic.
 //
 // Narrow products: a site's map at its shape (64 outputs by 64 inputs) held in a block's shared memory, `table[i][o]`, each
@@ -8096,7 +8096,7 @@ extern "C" __global__ void field_yard_gather(const uint4 *store, uint32_t rows, 
     out[thread] = acc;
 }
 
-// [measurement; theory, November 12, P53 item 1 (G120)] **The rows' memory without their arithmetic** (a ruler; only the ruler build of the
+// [measurement] **The rows' memory without their arithmetic** (a ruler; only the ruler build of the
 // profile example launches it): `field_contact_rows` with every load, store and atomic at its offset and in its order, and every product, release,
 // quotient and the sums between them replaced by an exclusive-or of the loaded words into the word each store writes, so no load is dropped.
 // Its stores and atomics go to scratch arrays of the layouts the entry writes (`dp`, `dq`, `ds`, the block covector `dpb`, `cds`, the difference
@@ -8299,7 +8299,7 @@ extern "C" __global__ void __launch_bounds__(REV_ROWS * 32, 6) field_yard_rows(F
     }
 }
 
-// [measurement; theory, November 12, P54 item 1] **The words' occupied bits** (a ruler; only the ruler build of the profile example, feature
+// [measurement] **The words' occupied bits** (a ruler; only the ruler build of the profile example, feature
 // `ruler-bits`, launches these): a histogram of each word's magnitude's binary length (0 for the zero word, to 128) by array and clock, over the
 // pairs a receiver's support meets (the region block's words, the clock's skins by mode, a crowd's share at its live slots) or over a batch's
 // rows. They read the law's arrays and write only their histograms.
@@ -8419,7 +8419,7 @@ extern "C" __global__ void field_yard_bits_words(const void *arr, uint32_t kind,
 
 #include "field_cavity.cuh"
 
-// [measurement; theory, November 13, P61 item 3] The bits ruler a row: `out[r] = max_i |a[r·stride + i]|` over `width` words of 32 or 64 bits
+// [measurement] The bits ruler a row: `out[r] = max_i |a[r·stride + i]|` over `width` words of 32 or 64 bits
 // (`kind`), one thread a row. A reading of the site maps' operands; nothing the field computes reads it.
 extern "C" __global__ void field_yard_rows_max(const void *a, uint32_t kind, uint64_t n, uint64_t stride, uint32_t width, uint64_t *out) {
     for (uint64_t r = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; r < n; r += (uint64_t)gridDim.x * blockDim.x) {
@@ -8433,7 +8433,7 @@ extern "C" __global__ void field_yard_rows_max(const void *a, uint32_t kind, uin
     }
 }
 
-// [definition; the lead, November 30, the run-time thread's ruling of 10:56 UTC] **The heard rows' bins** (`crate::field::heard`, the host's
+// [definition] **The heard rows' bins** (`crate::field::heard`, the host's
 // strand pass): after tick `tick`'s contact, each open place `g`'s share on each symbol over head `h`'s row, `π[g][u] = Σ_(j : u_j = u) p_j`, the
 // row's entries at its region's sites as `contact_body` wrote them in the block `e` (zeroed before the tick, so an entry off the row's support
 // reads zero), each source's symbol its class (a definite site's alone; an open place is no source). One thread a site; the shares are words
@@ -8464,7 +8464,7 @@ extern "C" __global__ void field_heard_bins(FieldWords w, const uint64_t *e, uin
     }
 }
 
-// [definition; the lead, November 30] **The heard rows' gate** at each open place: `g_t = rel(Σ_i a_i r̂_t[i], MATERIAL_BITS) + b`, `a` the
+// [definition] **The heard rows' gate** at each open place: `g_t = rel(Σ_i a_i r̂_t[i], MATERIAL_BITS) + b`, `a` the
 // material's `D` words at `gate` and `b` the one after them (on the faces' grain), `r̂_t` the face's read of the place (`read`, `[t][D]`).
 // One thread a site; zero where the site is no open place.
 extern "C" __global__ void field_heard_gate(FieldWords w, const int32_t *gate, const int32_t *read, int64_t *gt) {
@@ -8481,7 +8481,7 @@ extern "C" __global__ void field_heard_gate(FieldWords w, const int32_t *gate, c
     }
 }
 
-// [definition; the lead, November 30] **The heard rows in the lift**: at each open place, `v[i] = rel(Σ_u π[u] E[u][i], SHARE_BITS)` (the
+// [definition] **The heard rows in the lift**: at each open place, `v[i] = rel(Σ_u π[u] E[u][i], SHARE_BITS)` (the
 // encoding rows at `enc`) and `y[i] += rel(g_t v[i], 16)`, the lift the tied face then reads. One thread a site and coordinate. The bins'
 // sum regroups the host's sum over the row's sources by their symbols, with no release between, so the two give the same integers.
 extern "C" __global__ void field_heard_lift(FieldWords w, const uint64_t *bins, const int64_t *gt, uint64_t enc, int64_t *lift) {
@@ -8504,7 +8504,7 @@ extern "C" __global__ void field_heard_lift(FieldWords w, const uint64_t *bins, 
     }
 }
 
-// [definition; the lead, November 30] **The heard rows' return, the gate's covector at each open place**: `v` again from the bins, then
+// [definition] **The heard rows' return, the gate's covector at each open place**: `v` again from the bins, then
 // `dg_t = rel(Σ_i dy_i v_i, 16)` from the lift's covector `dy` (on `2^(−24)`). One thread a site; zero where the site is no open place.
 extern "C" __global__ void field_heard_back_dg(FieldWords w, const uint64_t *bins, uint64_t enc, const int64_t *dy, wide *dg) {
     for (uint64_t g = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; g < w.T; g += (uint64_t)gridDim.x * blockDim.x) {
@@ -8527,7 +8527,7 @@ extern "C" __global__ void field_heard_back_dg(FieldWords w, const uint64_t *bin
     }
 }
 
-// [definition; the lead, November 30] **The heard rows' return through the place**: `dv_i = rel(dy_i g_t, 16)` kept for the encodings and
+// [definition] **The heard rows' return through the place**: `dv_i = rel(dy_i g_t, 16)` kept for the encodings and
 // the bins, and the read's covector `dr̂_t[i] += rel(dg_t a_i, MATERIAL_BITS)` (added after `Rᵀ dy`, before the chart's adjoint). One thread a
 // site and coordinate.
 extern "C" __global__ void field_heard_back_dv(FieldWords w, const int32_t *gate, const int64_t *gt, const wide *dg, const int64_t *dy, int64_t *dv, int64_t *dr) {
@@ -8544,7 +8544,7 @@ extern "C" __global__ void field_heard_back_dv(FieldWords w, const int32_t *gate
     }
 }
 
-// [definition; the lead, November 30] **The gate's own covector**: `a_i`'s `Σ_t dg_t r̂_t[i]` (the material family's `2^(−40)`) and `b`'s
+// [definition] **The gate's own covector**: `a_i`'s `Σ_t dg_t r̂_t[i]` (the material family's `2^(−40)`) and `b`'s
 // `Σ_t dg_t` (the faces', `2^(−24)`), one thread an entry, the sites summed in order. Written whole to `gc` (`D + 1` words).
 extern "C" __global__ void field_heard_back_gate(FieldWords w, const wide *dg, const int32_t *read, wide *gc) {
     for (uint32_t i = blockIdx.x * blockDim.x + threadIdx.x; i <= w.D; i += gridDim.x * blockDim.x) {
@@ -8558,7 +8558,7 @@ extern "C" __global__ void field_heard_back_gate(FieldWords w, const wide *dg, c
     }
 }
 
-// [definition; the lead, November 30] **The encodings' covector from the heard rows**: `δE(u)_i += Σ_t rel(π_t[u] dv_t[i], SHARE_BITS)` into
+// [definition] **The encodings' covector from the heard rows**: `δE(u)_i += Σ_t rel(π_t[u] dv_t[i], SHARE_BITS)` into
 // the material's covector at `enc` (the tied back's grain), one thread an entry, the sites summed in order.
 extern "C" __global__ void field_heard_back_e(FieldWords w, wide *gcov, uint64_t enc, const uint64_t *bins, const int64_t *dv) {
     const uint64_t cells = (uint64_t)w.A * w.D;
@@ -8575,7 +8575,7 @@ extern "C" __global__ void field_heard_back_e(FieldWords w, wide *gcov, uint64_t
     }
 }
 
-// [realization; the run-time thread's law of November 30 16:27 UTC (the two-receiver gate), the lead's card half] **The second face's
+// [realization] **The second face's
 // share of the budget at a place**: the face of two receivers `[0, raw]` at temperature one through the field's own exponential, `B`, and
 // `g = min(div_nearest(B(raw) 2^16, B's total), 2^16 − 1)` on `2^(−16)`: one half at a read of zero, zero far below it.
 __device__ __forceinline__ wide heard_budget(const FieldWords &w, wide raw) {
@@ -8587,7 +8587,7 @@ __device__ __forceinline__ wide heard_budget(const FieldWords &w, wide raw) {
     return g < one - 1 ? g : one - 1;
 }
 
-// [realization; the run-time thread's law of November 30 (`Constitution::heard_mix`, `Constitution::heard_joined`), the lead's card half]
+// [realization]
 // **The heard shares joined with her face under one budget** (`HeardJoin::Shares`): at each open place whose row holds a symbol and whose
 // gate stands above zero, `s[u] = rel(π[u], SHARE_BITS − COVECTOR_BITS)` from the bins, `σ = Σ_u s[u]`, `g` the two receivers' gate (`heard_budget`),
 // `w = max(2^40 − g σ, 0)` and `J(a) = rel(w m(a) + g s[a] T, CONTACT_BITS + room)`, `room` the bit length of `A − 1`, written over her masses
@@ -8635,7 +8635,7 @@ extern "C" __global__ void field_heard_join(FieldWords w, const uint64_t *bins, 
     }
 }
 
-// [realization; the lead, December 2, the host's `Constitution::meet_terms`] **The two receivers' meet**: at each open place whose fovea's
+// [realization] **The two receivers' meet**: at each open place whose fovea's
 // shares hold a symbol, her face `p` and the fovea's own face `f(u) = (s_u A + N)/(2^16 A)` (`s` the bins on `2^(−16)`, `N = 2^16 − Σ s`)
 // pooled in the logarithm by their precisions: `z(u) = rel(div_nearest(−(H_f c_p(u) + H_p c_f(u)), H_p + H_f), 4)` (`c` the codes and
 // `H` the entropies on `2^(−20)` bits, `level_face_code`), then her masses `2^(z − peak)` and their total written over hers; `α =
@@ -8707,7 +8707,7 @@ extern "C" __global__ void field_meet_join(FieldWords w, const uint64_t *bins, u
     }
 }
 
-// [the lead, December 2] Her logits' covector under the meet: `dz ← rel(α dz, 16)`, `dz` the meet's own (`m − e_x`, kept first in `cm`).
+// Her logits' covector under the meet: `dz ← rel(α dz, 16)`, `dz` the meet's own (`m − e_x`, kept first in `cm`).
 // One thread a site and symbol.
 extern "C" __global__ void field_meet_scale(FieldWords w, int64_t *dz, int64_t *cm, const wide *ab) {
     const uint64_t cells = (uint64_t)w.T * w.A;
@@ -8718,7 +8718,7 @@ extern "C" __global__ void field_meet_scale(FieldWords w, int64_t *dz, int64_t *
     }
 }
 
-// [the lead, December 2, the host's `FoveaRows::meet_returned`] **Each kind's covector under the meet**: `rel(β Σ_u div_nearest(c(u) F_k(u) A,
+// **Each kind's covector under the meet**: `rel(β Σ_u div_nearest(c(u) F_k(u) A,
 // fnum(u)), 16)` for the held lags and the mirrors (their shares by class over the fovea's total), each centre's with its share; `c` the
 // meet's covector, `fnum` the fovea's own face's numerators from the bins. `dbk` `[t][K]`. One thread a site.
 extern "C" __global__ void field_meet_kinds_back(FieldWords w, const int64_t *cm, const uint64_t *bins, const uwide *weights, const uwide *wmir, const uwide *ftot, const uwide *pw, const uint32_t *pcls, const int64_t *ps, uint32_t H, uint32_t K, const wide *ab, wide *dbk) {
@@ -8776,13 +8776,13 @@ extern "C" __global__ void field_meet_kinds_back(FieldWords w, const int64_t *cm
     }
 }
 
-// [realization; the lead, December 2, the host's `FoveaRows::switch_logit` and `Constitution::switch_rho`] **The switch's ρ** at each open site:
+// [realization] **The switch's ρ** at each open site:
 // its log-odds `rel(⟨a′, q̄⟩, 24) + b` (the question's mean read inside an act, the bias alone outside), and `ρ = 2^ℓ/(1 + 2^ℓ)` on `2^(−16)`
 // as the two-receiver face reads it. One thread a site.
-// [the lead, December 2, the formal thread's G18] Under the running switch (`running` one) a site inside an act adds the act's evidence before
+// Under the running switch (`running` one) a site inside an act adds the act's evidence before
 // it, `rel(Σ_(first ≤ s < t) ev[s], 4)` (`first` the site of the act's first place, `field_switch_evidence`).
-// [the lead, December 2, the formal thread's G22] Where the bias is split (`split` one) a site outside every act reads the bias after the act's.
-// [the lead, December 2, the formal thread's S1] Where the switch is read at each place (`placed` one, the host's `FoveaRows::placed`) a site
+// Where the bias is split (`split` one) a site outside every act reads the bias after the act's.
+// Where the switch is read at each place (`placed` one, the host's `FoveaRows::placed`) a site
 // inside an act also takes `rel(⟨a, r̂_t⟩, 24)` (`a` after the biases, `r̂_t` her read there, `fread`), and the running sum is heard through
 // the gain after `a`, `rel(g Σ ev, 20)`.
 extern "C" __global__ void field_switch_rho(FieldWords w, const int32_t *qbar, const uint32_t *sacts, const int32_t *sw, int64_t *rho, const int64_t *ev, const uint32_t *first, uint32_t running, uint32_t split, const int32_t *fread, uint32_t placed) {
@@ -8816,7 +8816,7 @@ extern "C" __global__ void field_switch_rho(FieldWords w, const int32_t *qbar, c
     }
 }
 
-// [realization; the lead, December 3, the walk's record §13.7] **Her bare face at the walk's symbols**: each site's shares
+// [realization] **Her bare face at the walk's symbols**: each site's shares
 // `(m(c) << 62)/T` (the host's `walk_share`) at its region's class list (`lists[lo[t] .. lo[t] + n[t]]`, the region's distinct classes and the
 // unit's mark), packed from `off[t]`; zero where the total is. The face is her face with the chart's term and before the fovea's map. One thread
 // a site.
@@ -8830,7 +8830,7 @@ extern "C" __global__ void field_walk_gather(FieldWords w, const uint64_t *masse
     }
 }
 
-// [realization; the lead, December 3, the host's `Constitution::voted_terms`] **The voted join**: where the walkers' shares (`bins`, on
+// [realization] **The voted join**: where the walkers' shares (`bins`, on
 // `2^(−63)`, read on `2^(−16)`) hold a symbol, her face (kept in `own_m`, `own_t`) and the meet `p f/⟨p, f⟩` (`f` the walkers' numerators
 // `s A + (2^16 − Σ s)`) at the walkers' mass `ρ`: `max(1, rel((2^16 − ρ) p + ρ m, 16))` a symbol on `2^(−62)`, `p = m 2^62/T`, the meet one
 // quotient a symbol over the pairing rebased to 66 bits. Her face stands where they hold none. One warp a site.
@@ -8896,7 +8896,7 @@ extern "C" __global__ void field_vote_join(FieldWords w, const uint64_t *bins, u
     }
 }
 
-// [realization; the lead, December 3, the host's `Vote::returned`] **The voted join's return** at each compared site whose vote stood: with
+// [realization] **The voted join's return** at each compared site whose vote stood: with
 // `β = ρ m(x)/((2^16 − ρ) p(x) + ρ m(x))` on `2^(−24)` (one nearest quotient, held at one), her logits' covector `dz(u) = rel((2^24 − β) p(u)
 // + β m(u), 62) − [u = x] 2^24` (overwriting the face's), the switch's `ρ 2^8 − β`, and each listed symbol's share's `β (m(c) − [c = x] 2^62)
 // 2^16 A/(f(c) 2^62)` (nearest; zero where `f(c)` is), packed as the gather's. `stood[t]` one where the vote stood. One thread a site.
@@ -8960,7 +8960,7 @@ extern "C" __global__ void field_vote_back(FieldWords w, const uint64_t *own_m, 
     }
 }
 
-// [realization; the lead, December 2, the host's `Constitution::switch_evidence`] **A written place's evidence for the fovea** (the running
+// [realization] **A written place's evidence for the fovea** (the running
 // switch): `level_face_code(mean, 2^16 A) − level_face_code(fnum(x), 2^16 A)`, `mean` the nearest quotient of `Σ_u m(u) fnum(u)` by her
 // total (her own face, before the join), `fnum(u) = s_u A + N` the fovea's own numerators, `x` the site's class; zero at a skipped row or
 // a place whose shares hold no symbol. One warp a site.
@@ -9003,7 +9003,7 @@ extern "C" __global__ void field_switch_evidence(FieldWords w, const uint64_t *b
     }
 }
 
-// [realization; the lead, December 2, the host's `Constitution::switched_terms`] **The switched series**: at each open place whose fovea's
+// [realization] **The switched series**: at each open place whose fovea's
 // shares hold a symbol, `f′ = (1 − ρ) u + ρ f` (numerators `(2^16 − ρ) 2^16 + ρ (s_u A + N)` over `2^32 A`) joined with her face as evidence
 // added, `z(u) = rel(−(c_p(u) + c_f′(u)), 4)`, her masses `2^(z − peak)` and their total written over hers. Her masses and total are copied
 // first. One warp a site; a skipped row or a place whose shares hold no symbol keeps her face.
@@ -9060,7 +9060,7 @@ extern "C" __global__ void field_switch_join(FieldWords w, const uint64_t *bins,
     }
 }
 
-// [the lead, December 2, the host's `FoveaRows::switch_returned`] **The kinds' and the switch's covectors under the switched series**, from
+// **The kinds' and the switch's covectors under the switched series**, from
 // the joined covector `c = m − e_x` (`dz`): with `fp(u) = (2^16 − ρ) 2^16 + ρ fnum(u)`, the ratios `f/f′ = fnum 2^32/fp`, `u/f′ = 2^48/fp`
 // and `F/f′ = F 2^32 A/fp` on `2^(−16)`; a kind's `rel(ρ (Σ_u c F_k/f′ · 2^16 − W_k Σ_u c f/f′), 48)`, each centre's likewise, and the
 // switch's `rel(ρ (2^16 − ρ) Σ_u c (f/f′ − u/f′), 48)`. `dbk` `[t][K]`, `dsw` `[t]`. One thread a site.
@@ -9190,7 +9190,7 @@ extern "C" __global__ void field_switch_kinds_back(FieldWords w, const int64_t *
     }
 }
 
-// [the lead, December 2, the formal thread's G22] **Each act's question for the key's gain**: row `r`'s question's mean read, the one its first
+// **Each act's question for the key's gain**: row `r`'s question's mean read, the one its first
 // site holds (`firsts[r]`), into `out` `[R][D]`. One thread an entry.
 extern "C" __global__ void field_switch_row_questions(FieldWords w, const int32_t *qbar, const uint32_t *firsts, uint32_t R, int32_t *out) {
     for (uint64_t k = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; k < (uint64_t)R * w.D; k += (uint64_t)gridDim.x * blockDim.x) {
@@ -9199,7 +9199,7 @@ extern "C" __global__ void field_switch_row_questions(FieldWords w, const int32_
     }
 }
 
-// [the lead, December 2, the formal thread's G29] **The fovea's own comparison under the switched series** (the host's
+// **The fovea's own comparison under the switched series** (the host's
 // `FoveaRows::hypotheses_own`, as `field_fovea_kinds_back` adds it under the budget): at each compared site whose fovea weighs
 // hypotheses, every kind (`own` 1) or the centres alone (`own` 2) also take `(w_k 2^24)/T − (w_k(x) A 2^24)/(W_x A + N)`, `x` the site's
 // symbol, into `dbk` `[t][K]` after `field_switch_kinds_back`. One thread a site.
@@ -9300,7 +9300,7 @@ extern "C" __global__ void field_switch_own(FieldWords w, const uint32_t *fn, co
 
 // And the switch's material covector: `δa′[j] = Σ_t δsw(t) q̄_t[j]` (on `2^(−40)`, unreleased), the bias's `Σ_t δsw(t)`, `out` `[D + 1]`.
 // One block, its threads striding `j ≤ D`, each summing the sites in order.
-// [the lead, December 2, the formal thread's S1] Where the switch is read at each place (`placed` one), `out` `[2D + 1]`: after them her
+// Where the switch is read at each place (`placed` one), `out` `[2D + 1]`: after them her
 // read's slopes', `δa[j] = Σ_(t inside an act) δsw(t) r̂_t[j]` (`inside` one a site, `fread` her reads).
 extern "C" __global__ void field_switch_sum(FieldWords w, const wide *dsw, const int32_t *qbar, uint32_t asked, wide *out, const int32_t *fread, const uint32_t *inside, uint32_t placed) {
     const uint32_t last = placed ? 2 * w.D : w.D;
@@ -9322,7 +9322,7 @@ extern "C" __global__ void field_switch_sum(FieldWords w, const wide *dsw, const
     }
 }
 
-// [realization; the lead, November 30] **Whether a level's join meets the second face**: `meets[0]` set to one where any of the `count` joined
+// [realization] **Whether a level's join meets the second face**: `meets[0]` set to one where any of the `count` joined
 // sites `at` holds a heard share (a nonzero bin), the place the host refuses. One thread a joined site.
 extern "C" __global__ void field_heard_meets(FieldWords w, const uint64_t *bins, const uint32_t *at, uint64_t count, uint32_t *meets) {
     for (uint64_t k = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; k < count; k += (uint64_t)gridDim.x * blockDim.x) {
@@ -9336,7 +9336,7 @@ extern "C" __global__ void field_heard_meets(FieldWords w, const uint64_t *bins,
     }
 }
 
-// [realization; the run-time thread's law of November 30 (`Constitution::heard_second`), the lead's card half] **The second face's covector
+// [realization] **The second face's covector
 // at each compared open place**, from her own face (`own_m`, `own_t`) and the covector `dz = p − [· = x]` already formed from it
 // (`field_face_covector`, then weighed): her logits take `dz ← rel(ρ dz, 16)`, `ρ = div_nearest(w m(x) 2^16, w m(x) + g s[x] T)` (one where
 // both are zero); with `p(x)` her face on `2^(−24)` and `q = max(rel(w p(x) + (g s[x]) 2^24, CONTACT_BITS), 1)`, the budget's covector `dg =
@@ -9390,7 +9390,7 @@ extern "C" __global__ void field_heard_second(FieldWords w, const uint64_t *own_
         // the budget's covector, the two receivers' shares' difference held to one: `clamp(rel(g (1 − g) v, 32), −2^24, 2^24)`
         const wide v = div_nearest(held * px - (sx << COVECTOR_BITS), q);
         const wide dgv = rel(g * (one - g) * v, 2 * FACE_BITS);
-        // [the lead, November 30] A place weighed `m/K` in the joint code (`Region::weight`) gives the gate and the shares its weight, as
+        // A place weighed `m/K` in the joint code (`Region::weight`) gives the gate and the shares its weight, as
         // `field_face_weigh` gave her logits theirs before the scale above; at weight one (every strand's open place) nothing changes.
         const bool weighed = wm[t] != wk[t];
         if (lane == 0) {
@@ -9404,7 +9404,7 @@ extern "C" __global__ void field_heard_second(FieldWords w, const uint64_t *own_
     }
 }
 
-// [definition; the lead, December 1] **The open site one period back**: at an open site of a strand's region, the open site `P` places before
+// [definition] **The open site one period back**: at an open site of a strand's region, the open site `P` places before
 // it in the same region (its place counted from the region's open stream), or none where the place is under `P` (the host's balance in
 // `strand_pass`: the charge one period back is zero before the region).
 __device__ __forceinline__ bool period_back(const FieldWords &w, uint64_t t, uint32_t p, uint64_t *back) {
@@ -9427,7 +9427,7 @@ __device__ __forceinline__ wide balance_diff(const FieldWords &w, const int32_t 
     return (wide)pqm[t * 2 * C + col] - back;
 }
 
-// [definition; the lead, November 30, #1314] **The chart's read at each open place** (the host's `ChartRows::read`): `s_j = Σ_(k<B)
+// [definition] **The chart's read at each open place** (the host's `ChartRows::read`): `s_j = Σ_(k<B)
 // rel(w_kjr Re Qm_k + w_kji Im Qm_k, 16)` from the last tick's charges of the field's last `B` circles (`pqm`, `[t][2C]`), on `2^(−16)`;
 // zero at a site that is no open place. One thread a site.
 extern "C" __global__ void field_chart_s(FieldWords w, const int32_t *pqm, uint32_t C, uint32_t B, uint32_t J, const int32_t *cw, int64_t *s, const uint32_t *periods, const int32_t *cb) {
@@ -9438,7 +9438,7 @@ extern "C" __global__ void field_chart_s(FieldWords w, const int32_t *pqm, uint3
                 for (uint32_t k = 0; k < B; k++) {
                     const wide qr = pqm[t * 2 * C + (C - B + k)], qi = pqm[t * 2 * C + C + (C - B + k)];
                     sum += rel((wide)cw[(k * 2) * J + j] * qr + (wide)cw[(k * 2 + 1) * J + j] * qi, FACE_BITS);
-                    // [the lead, December 1] the balance, where the chart reads one
+                    // the balance, where the chart reads one
                     if (periods) {
                         const wide dr = balance_diff(w, pqm, C, B, periods, t, k, 0), di = balance_diff(w, pqm, C, B, periods, t, k, 1);
                         sum += rel((wide)cb[(k * 2) * J + j] * dr + (wide)cb[(k * 2 + 1) * J + j] * di, FACE_BITS);
@@ -9450,7 +9450,7 @@ extern "C" __global__ void field_chart_s(FieldWords w, const int32_t *pqm, uint3
     }
 }
 
-// [definition; the lead, November 30, #1314] **The chart's term on the logits** (the host's `Constitution::chart_join`): `z(a) +=
+// [definition] **The chart's term on the logits** (the host's `Constitution::chart_join`): `z(a) +=
 // rel(Σ_j χ_j(a) s_j, 16)` at each open place, before the face is formed. One thread a site and symbol.
 extern "C" __global__ void field_chart_logits(FieldWords w, uint32_t J, const int32_t *chi, const int64_t *s, int64_t *z) {
     const uint64_t cells = (uint64_t)w.T * w.A;
@@ -9468,7 +9468,7 @@ extern "C" __global__ void field_chart_logits(FieldWords w, uint32_t J, const in
     }
 }
 
-// [definition; the lead, November 30, #1314] **The chart's read covector at each open place** (the host's `ChartRows::returned`):
+// [definition] **The chart's read covector at each open place** (the host's `ChartRows::returned`):
 // `g_j = rel(Σ_a δz(a) χ_j(a), 16)`, zero at a site that is no open place. One thread a site and chart column. [realization; the lead,
 // December 1] formed once a place, where the columns' covector had formed it again for every column part.
 extern "C" __global__ void field_chart_g(FieldWords w, uint32_t J, const int32_t *chi, const int64_t *dz, int64_t *g) {
@@ -9487,8 +9487,8 @@ extern "C" __global__ void field_chart_g(FieldWords w, uint32_t J, const int32_t
     }
 }
 
-// [definition; the lead, November 30, #1314] **The chart's columns' covector** (the host's `ChartRows::returned`): `δw_kjp = Σ_t
-// rel(g_j Qm_k part, 16)` over the open places. [realization; the lead, December 1] One warp an entry, its lanes striding the sites
+// [definition] **The chart's columns' covector** (the host's `ChartRows::returned`): `δw_kjp = Σ_t
+// rel(g_j Qm_k part, 16)` over the open places. [realization] One warp an entry, its lanes striding the sites
 // and joined by the warp's ring sum: each term is released before the sum, so any order gives the host's bits (`radix.release-quotient-
 // or-section`), where one thread an entry walked every site of the batch alone.
 extern "C" __global__ void field_chart_back(FieldWords w, const int32_t *pqm, uint32_t C, uint32_t B, uint32_t J, const int64_t *g, wide *dw) {
@@ -9512,7 +9512,7 @@ extern "C" __global__ void field_chart_back(FieldWords w, const int32_t *pqm, ui
     }
 }
 
-// [definition; the lead, December 1] **The balance's columns' covector** (the host's `ChartRows::returned`): `δb_kjp = Σ_t rel(g_j ΔQm_k part,
+// [definition] **The balance's columns' covector** (the host's `ChartRows::returned`): `δb_kjp = Σ_t rel(g_j ΔQm_k part,
 // 16)` over the open places. One warp an entry.
 extern "C" __global__ void field_chart_bal_back(FieldWords w, const int32_t *pqm, uint32_t C, uint32_t B, uint32_t J, const uint32_t *periods, const int64_t *g, wide *db) {
     const uint32_t lane = threadIdx.x & 31;
@@ -9534,7 +9534,7 @@ extern "C" __global__ void field_chart_bal_back(FieldWords w, const int32_t *pqm
     }
 }
 
-// [definition; the lead, December 1, Brandon's message of 00:58 UTC] **The chart's symbols' side's covector** (the host's
+// [definition] **The chart's symbols' side's covector** (the host's
 // `ChartRows::returned`): `δχ_j(a) = Σ_t rel(δz(a) s_j, 16)` over the open places, `s` the chart's read there (`field_chart_s`'s). One
 // warp an entry, its lanes striding the sites, joined by the warp's ring sum.
 extern "C" __global__ void field_chart_chi_back(FieldWords w, uint32_t J, const int64_t *s, const int64_t *dz, wide *dchi) {
@@ -9557,7 +9557,7 @@ extern "C" __global__ void field_chart_chi_back(FieldWords w, uint32_t J, const 
     }
 }
 
-// [definition; the lead, December 1, Brandon's message of 00:58 UTC] **The facets drive the circles they read** (the host's
+// [definition] **The facets drive the circles they read** (the host's
 // `ChartRows::drive` in `Constitution::tick`): at a known site its symbol's facets add `rel(Σ_j w_kpj χ_j(a), 16)` to the chart's circle
 // `k`'s drive `b` (part `p`), the chart's circles the field's last `B`. One thread a site and chart circle.
 extern "C" __global__ void field_facet_drive(FieldWords w, uint32_t B, uint32_t J, const int32_t *chi, const int32_t *cw, int64_t *pb) {
@@ -9581,7 +9581,7 @@ extern "C" __global__ void field_facet_drive(FieldWords w, uint32_t B, uint32_t 
     }
 }
 
-// [definition; the lead, December 1] **The facets' drive returned** (the host's `ChartRows::drive_returned` in `tick_return`): from the
+// [definition] **The facets' drive returned** (the host's `ChartRows::drive_returned` in `tick_return`): from the
 // circles' drive covector `δb` at the known sites, the columns' `δw_kpj += Σ_t rel(δb_kp(t) χ_j(a_t), 16)` into `dw` (`[B][2][J]`) and the
 // symbols' side's `δχ_j(a) += Σ_(t: a_t = a) Σ_kp rel(δb_kp(t) w_kpj, 16)` into `dchi` (`[A][J]`), summed across the ticks. One warp an
 // entry, its lanes striding the sites, joined by the warp's ring sum.
@@ -9625,7 +9625,7 @@ extern "C" __global__ void field_facet_drive_back(FieldWords w, uint32_t B, uint
     }
 }
 
-// [definition; the lead, December 1] **The chart's covector of the charges it read** (the host's `ChartRows::charges_returned`, joined
+// [definition] **The chart's covector of the charges it read** (the host's `ChartRows::charges_returned`, joined
 // to the open place's term of `Qm`'s covector in `tick_return`): at each open place `δQm_kp = Σ_j rel(g_j w_kpj, 16)` (`g` the chart's
 // read covector, `field_chart_g`'s), added to the pair's part `h` at that place (`field_pair_scan_pre`'s) for the chart's circles, so the
 // chain carries it back. The last tick's alone (the tick whose charges the chart read). One thread a site and chart circle.
@@ -9642,7 +9642,7 @@ extern "C" __global__ void field_chart_dq(FieldWords w, uint32_t B, uint32_t J, 
             dr += rel((wide)g[t * J + j] * (wide)cw[(k * 2) * J + j], FACE_BITS);
             di += rel((wide)g[t * J + j] * (wide)cw[(k * 2 + 1) * J + j], FACE_BITS);
         }
-        // [the lead, December 1] the balance's difference returns to the charge now, and (field_chart_dq_back) negated one period back
+        // the balance's difference returns to the charge now, and (field_chart_dq_back) negated one period back
         if (periods) {
             for (uint32_t j = 0; j < J; j++) {
                 dr += rel((wide)g[t * J + j] * (wide)cb[(k * 2) * J + j], FACE_BITS);
@@ -9655,7 +9655,7 @@ extern "C" __global__ void field_chart_dq(FieldWords w, uint32_t B, uint32_t J, 
     }
 }
 
-// [definition; the lead, December 1] **The balance's difference returned one period back**: at each open site, minus the difference's
+// [definition] **The balance's difference returned one period back**: at each open site, minus the difference's
 // covector of the open site one period after it (`Σ_j rel(g_j b_kj part, 16)` read there), so each site writes its own slot alone. After
 // `field_chart_dq`. One thread a site and chart circle.
 extern "C" __global__ void field_chart_dq_back(FieldWords w, uint32_t B, uint32_t J, const int64_t *g, int64_t *dh, const uint32_t *periods, const int32_t *cb) {
@@ -9682,7 +9682,7 @@ extern "C" __global__ void field_chart_dq_back(FieldWords w, uint32_t B, uint32_
     }
 }
 
-// [definition; the lead, December 1, Brandon's message of 05:43 UTC] **The fovea** (the host's `field::fovea` in the strand's pass). First
+// [definition] **The fovea** (the host's `field::fovea` in the strand's pass). First
 // the code the face before it gave each open place's symbol (zero at a region's first place), on `2^(−20)` bits. One thread a site.
 extern "C" __global__ void field_fovea_codes(FieldWords w, const uint64_t *masses, const uwide *totals, int64_t *codes) {
     for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
@@ -9703,30 +9703,30 @@ extern "C" __global__ void field_fovea_codes(FieldWords w, const uint64_t *masse
 // Then each open place's weight a class (`[t][A]` on `2^(−62)`, zero first): each lag's evidence, the codes of the places that agree back
 // from the place, its weight `2^(E − top)` read through the exponential's resident face and added to the class one lag back; and the
 // weight of no source, `2^(−top)`, beside them in `none`. One thread a site, its own row alone.
-// [the lead, December 2] With the prior relative to her act (`H` centres, `prior` their log-weights on `2^(−16)` bits, `acts` each site's
+// With the prior relative to her act (`H` centres, `prior` their log-weights on `2^(−16)` bits, `acts` each site's
 // act's first place or `0xffffffff`): each centre `c = 2a − h − 2` still ahead of the place stands whatever its agreement, its evidence the
 // mirror's plus `π_h`, its weight kept in `pw` and the class it reads in `pcls` (`[t][H]`, zero where it does not stand); the plain mirror's
 // loop leaves it to the prior (the host's `FoveaRows::hypotheses`).
-// [the lead, December 2] Where her state weighs the hypotheses (`K` kinds, `kt` `[t][K]` each kind's log-weight on `2^(−16)` bits from
+// Where her state weighs the hypotheses (`K` kinds, `kt` `[t][K]` each kind's log-weight on `2^(−16)` bits from
 // `field_fovea_kind_terms`; `K = 0` otherwise): each hypothesis's evidence takes its kind's, the kind of the first hypothesis carrying the
 // top evidence is kept in `tkind` (`0xffffffff` where the top is held at zero), and the mirrors' weights by class in `wmir`.
-// [the lead, December 2, the formal thread's G31 to G33] Where the acts' edges stand (`edged` one; the host's `FoveaRows::edged`): `H` counts
+// Where the acts' edges stand (`edged` one; the host's `FoveaRows::edged`): `H` counts
 // the centres and the close after them (its slot `H − 1`), `spans` `[t][3]` each act site's question's first place, head's end and
 // operand's end. Inside an act a hypothesis reads only the operand's places; the run that mapped the act's first place onto the operand's
 // opposite edge (a held lag reading the operand's end that read the head's end at `a`, a mirror or a centre reading the place before the
 // head's end that read the operand's last place) reads instead the place before the question, its evidence its own with the close's
 // log-weight in place of its kind's, its weight summed into the close's slot. The hypotheses are read in the host's order (held lags, the
 // mirrors, the centres), each close at its source's turn.
-// [the lead, December 2, the formal thread's G53] With `hedge` (the host's `FoveaRows::head_edge`): `H` counts the centres, the close and the
+// With `hedge` (the host's `FoveaRows::head_edge`): `H` counts the centres, the close and the
 // run from the head edge after it (its slot `H − 1`, the close's `H − 2`), the run reading `end + (i − a)` at each act site inside the
 // operand, standing whatever its agreement (the held lag `i − at`'s), its kind the last; it takes that held lag's place, read first.
 extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *codes, uwide *weights, uwide *none, int64_t *tops, uwide *weights2, uint32_t preview, uint32_t mirrors, const uint32_t *acts, const int32_t *prior, uint32_t H, uwide *pw, uint32_t *pcls, const int64_t *kt, uint32_t K, uint32_t *tkind, uwide *wmir, uint32_t edged, const uint32_t *spans, uint32_t hedge, uint32_t opening, uint32_t umark, uint32_t ub, uwide *wrun, uint32_t keyed, uwide *wkey, uint32_t ground, uwide *wslip, uint32_t fground, uwide *wfig) {
-    // [the lead, December 3, the formal thread's F2] `fground` the chart's ground where the figures stand (`0xffffffff` where they do not,
+    // `fground` the chart's ground where the figures stand (`0xffffffff` where they do not,
     // the host's `FoveaRows::figured`), `wfig` the runs begun at a figure's weights by class; the addresses' slots the last `FIG_ADDRESSES`
     // of `H`, after the units' edges'
     // [the formal thread's F1] `ground` the chart's ground (`0xffffffff` where no slip stands, the host's `FoveaRows::ground`), `wslip` the
     // slips' weights by class
-    // [the lead, December 2, the formal thread's E1] `umark` the unit mark's class (`0xffffffff` where the units do not stand), `ub` the
+    // `umark` the unit mark's class (`0xffffffff` where the units do not stand), `ub` the
     // first unit kind (`K` where they do not), `wrun` the runs begun at an edge's weights by class (the host's `FoveaRows::units`)
     // [the formal thread's V1] `keyed` whether the keys stand (the host's `FoveaRows::keyed`), `wkey` their weights by class
     const bool units = umark != 0xffffffffu;
@@ -9768,7 +9768,7 @@ extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *code
         const auto at_face = [&](wide e) -> wide { return rel(e, READ_BITS - FACE_BITS); };
         // a kind's log-weight from her state, on the evidence's grain
         const auto term = [&](uint32_t k) -> wide { return k < K ? (wide)kt[t * K + k] << (READ_BITS - FACE_BITS) : 0; };
-        // [the lead, December 1 23:00 UTC] a lag that grows by two a place: the mirror about `c`, at one bit under a held lag
+        // a lag that grows by two a place: the mirror about `c`, at one bit under a held lag
         const auto mirror = [&](uint64_t c, bool *met) -> wide {
             wide e = 0;
             uint64_t k = 1;
@@ -10116,7 +10116,7 @@ extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *code
             if (read_in(i - d)) {
                 const uwide wv = (uwide)below_one_face(at_face(raw + term(0)) - top, w.face, w.digits);
                 weights[t * w.A + cls(i - d)] += wv;
-                // [the lead, December 1] the parafovea: the source's next place, at the same weight (a lag past one)
+                // the parafovea: the source's next place, at the same weight (a lag past one)
                 if (preview && d >= 2) {
                     weights2[t * w.A + cls(i - d + 1)] += wv;
                 }
@@ -10218,8 +10218,8 @@ extern "C" __global__ void field_fovea_weights(FieldWords w, const int64_t *code
 
 // Then each place's shares, compacted: `share = (weight 2^16) / (none + Σ weight)` at each class whose share stands, in class order, with
 // their count. One thread a site.
-// [the lead, December 2] and each centre of the prior's share over the same total, `ps` `[t][H]` (zero where it does not stand).
-// [the lead, December 2] and each place's total in `ftot` (zero where the fovea reads nothing), for the kinds' return.
+// and each centre of the prior's share over the same total, `ps` `[t][H]` (zero where it does not stand).
+// and each place's total in `ftot` (zero where the fovea reads nothing), for the kinds' return.
 extern "C" __global__ void field_fovea_shares(FieldWords w, const uwide *weights, const uwide *none, uint32_t *fcls, int64_t *fval, uint32_t *fn, const uwide *weights2, uint32_t *fcls2, int64_t *fval2, uint32_t *fn2, uint32_t preview, const uwide *pw, uint32_t H, int64_t *ps, uwide *ftot) {
     for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
         uint32_t n = 0, n2 = 0;
@@ -10267,7 +10267,7 @@ extern "C" __global__ void field_fovea_shares(FieldWords w, const uwide *weights
 }
 
 // Then the fovea's term on the logits: `z(a) += rel(Σ_j M_(a c_j) f_j, 16)`. One thread a site and symbol.
-// [the lead, December 1 12:40 UTC] The fovea's term over the read symbol's word (the host's `FoveaRows::logits`): at each open site with
+// The fovea's term over the read symbol's word (the host's `FoveaRows::logits`): at each open site with
 // shares, the read `r = rel(Σ_j f_j E(c_j), 16)`, the lift `y = rel(K r, 16)` and `z(a) += rel(⟨E(a), y⟩, 16)`. One block a site, the read
 // and the lift in shared memory (`2D` words), its threads striding the width and the alphabet.
 extern "C" __global__ void field_fovea_logits(FieldWords w, const int32_t *k, const uint32_t *fcls, const int64_t *fval, const uint32_t *fn, int64_t *z, const uint32_t *fcls2, const int64_t *fval2, const uint32_t *fn2, uint32_t preview) {
@@ -10319,7 +10319,7 @@ extern "C" __global__ void field_fovea_logits(FieldWords w, const int32_t *k, co
     }
 }
 
-// [the lead, December 1] Under the fovea's budget (`HeardJoin::Fovea`) its shares are the second face's bins, `[t][A]` on `2^(−63)` (the
+// Under the fovea's budget (`HeardJoin::Fovea`) its shares are the second face's bins, `[t][A]` on `2^(−63)` (the
 // host's `out.shares` from `out.fovea`): each read symbol's share on `2^(−16)` carried to the bins' grain, every other symbol's zero.
 extern "C" __global__ void field_fovea_bins(FieldWords w, const uint32_t *fcls, const int64_t *fval, const uint32_t *fn, uint64_t *bins) {
     for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
@@ -10333,7 +10333,7 @@ extern "C" __global__ void field_fovea_bins(FieldWords w, const uint32_t *fcls, 
     }
 }
 
-// [the lead, December 1] The fovea's budget's gate reads the fovea's own evidence (the host's `Constitution::heard_mix_with`):
+// The fovea's budget's gate reads the fovea's own evidence (the host's `Constitution::heard_mix_with`):
 // `ℓ += rel(κ E, 16)`, `κ` the gate's entry after its bias, `E` the top lag's evidence on `2^(−16)` bits.
 extern "C" __global__ void field_fovea_gate_top(FieldWords w, const int32_t *gate, const int64_t *tops, int64_t *gt) {
     for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
@@ -10410,7 +10410,7 @@ extern "C" __global__ void field_fovea_kback(FieldWords w, const int64_t *dy, co
     }
 }
 
-// [definition; the lead, December 2] **The prior's covector** under the fovea's budget (the host's `FoveaRows::prior_returned`): at each
+// [definition] **The prior's covector** under the fovea's budget (the host's `FoveaRows::prior_returned`): at each
 // site, `S = Σ_j f_j δπ[c_j]` over the fovea's read shares, and each standing centre's `rel(ln 2 · rel(s_h (δπ[u_h] 2^16 − S), 48), LN2)`,
 // `δπ` the budget's covector of each symbol's share (`field_heard_second`'s, on `2^(−40)`). One block a centre, its threads striding the
 // sites, their terms summed exactly in a wide word (any partition gives the host's bits).
@@ -10447,14 +10447,14 @@ extern "C" __global__ void field_fovea_prior_back(FieldWords w, const uint32_t *
     }
 }
 
-// [definition; the lead, December 2] **Each kind's log-weight from her state** (the host's `FoveaRows::kind_terms`): at each open site
+// [definition] **Each kind's log-weight from her state** (the host's `FoveaRows::kind_terms`): at each open site
 // `kt[t][k] = rel(⟨a_k, r̂_t⟩, 24)`, with the held lags' and the mirrors' biases (`k < 2`); `weigh` the slopes `[K][D]` then the two biases.
 // One thread a site.
-// [the lead, December 2] Where the kinds read the question (`SW = 2D`), a site inside an act adds `⟨a'_k, q̄_t⟩` in the same release, `q̄`
+// Where the kinds read the question (`SW = 2D`), a site inside an act adds `⟨a'_k, q̄_t⟩` in the same release, `q̄`
 // from `field_fovea_question`; `SW = D` otherwise. The biases stand after the slopes, `weigh[K SW + k]`.
-// [the lead, December 2, the formal thread's G53] `he` the run from the head edge's kind (`0xffffffff` where none), its bias the weighing's
+// `he` the run from the head edge's kind (`0xffffffff` where none), its bias the weighing's
 // third.
-// [the lead, December 2, the formal thread's E1] `ub` the first unit kind (`K` where the units do not stand), `hb` whether the run from the
+// `ub` the first unit kind (`K` where the units do not stand), `hb` whether the run from the
 // head edge's bias stands before the unit kinds' biases (the host's `FoveaRows::kind_terms`).
 extern "C" __global__ void field_fovea_kind_terms(FieldWords w, const int32_t *fread, const int32_t *weigh, uint32_t K, int64_t *kt, uint32_t SW, const int32_t *qbar, const uint32_t *sacts, uint32_t he, uint32_t ub, uint32_t hb) {
     for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < w.T; t += (uint64_t)gridDim.x * blockDim.x) {
@@ -10475,7 +10475,7 @@ extern "C" __global__ void field_fovea_kind_terms(FieldWords w, const int32_t *f
     }
 }
 
-// [definition; the lead, December 2] **The question's mean read** at each open site inside an act (the host's `FoveaRows::question_mean`):
+// [definition] **The question's mean read** at each open site inside an act (the host's `FoveaRows::question_mean`):
 // her reads at the open places strictly between the question's first place and her act's, in the site's own region, summed and divided to
 // the nearest; zero outside every act. One thread a site and coordinate.
 extern "C" __global__ void field_fovea_question(FieldWords w, const int32_t *fread, const uint32_t *sacts, const uint32_t *squest, int32_t *qbar) {
@@ -10498,11 +10498,11 @@ extern "C" __global__ void field_fovea_question(FieldWords w, const int32_t *fre
     }
 }
 
-// [definition; the lead, December 2] **Each kind's covector at each site** under the fovea's budget (the host's `FoveaRows::kinds_returned`
+// [definition] **Each kind's covector at each site** under the fovea's budget (the host's `FoveaRows::kinds_returned`
 // and the top's path): `S = Σ_j f_j δπ[c_j]`; the held lags' and the mirrors' `rel(ln 2 · rel(Σ_u F_k(u)(δπ[u] 2^16 − S), 48), LN2)`, `F_k(u)`
 // the kind's share of class `u` over the place's total (the held lags' weights the class's less the mirrors' and the centres'); each
 // centre's as `field_fovea_prior_back` forms it; and the kind carrying the top evidence `rel(δℓ κ, 16)`. `dbk` `[t][K]`. One thread a site.
-// [the lead, December 2] With `own` (the fovea's own comparison, the host's `FoveaRows::hypotheses_own`), at each compared site (`wm`
+// With `own` (the fovea's own comparison, the host's `FoveaRows::hypotheses_own`), at each compared site (`wm`
 // nonzero, the fovea's shares standing) every kind also takes `(w_k 2^24)/T − (w_k(x) A 2^24)/(W_x A + N)`, `x` the site's symbol.
 // `own`: 0 none, 1 every kind, 2 the centres alone (`own-centres`).
 extern "C" __global__ void field_fovea_kinds_back(FieldWords w, const uint32_t *fcls, const int64_t *fval, const uint32_t *fn, const uwide *weights, const uwide *wmir, const uwide *ftot, const uwide *pw, const uint32_t *pcls, const int64_t *ps, uint32_t H, uint32_t K, const uint32_t *tkind, const wide *dg, const int32_t *gate, const wide *dpi, wide *dbk, const uwide *none, uint32_t own, const uint64_t *wm) {
@@ -10588,7 +10588,7 @@ extern "C" __global__ void field_fovea_kinds_back(FieldWords w, const uint32_t *
 
 // Then the kinds' material covector: `δa_k[j] = Σ_t δb_k(t) r̂_t[j]` (on `2^(−40)`, unreleased as a material family's is) and the bias's
 // `Σ_t δb_k(t)`, `out` `[K][D + 1]`. One block a kind, its threads striding `j ≤ D`, each summing the sites in order.
-// [the lead, December 2] Where the kinds read the question (`SW = 2D`), the slopes past `D` take `δb_k(t) q̄_t` (`out` `[K][SW + 1]`).
+// Where the kinds read the question (`SW = 2D`), the slopes past `D` take `δb_k(t) q̄_t` (`out` `[K][SW + 1]`).
 extern "C" __global__ void field_fovea_kinds_sum(FieldWords w, const wide *dbk, const int32_t *fread, uint32_t K, wide *out, uint32_t SW, const int32_t *qbar) {
     for (uint32_t k = blockIdx.x; k < K; k += gridDim.x) {
         for (uint32_t j = threadIdx.x; j <= SW; j += blockDim.x) {
@@ -10624,7 +10624,7 @@ extern "C" __global__ void field_fovea_kinds_dr(FieldWords w, const wide *dbk, c
     }
 }
 
-// [definition; the lead, November 30, Brandon's lens of 18:33 UTC] **A woven string's logarithm at one symbol** (the host's
+// [definition] **A woven string's logarithm at one symbol** (the host's
 // `crate::field::heard::woven_joint`): `ℓ_k[u] = log2_grain(max(s_k[u], 2^(−16))) − 24·2^16`, the string's share on `2^(−24)` floored at
 // the faces' grain, on `2^(−16)` bits.
 __device__ __forceinline__ int64_t woven_log(uint64_t bin) {
@@ -10642,7 +10642,7 @@ __device__ __forceinline__ int64_t woven_logit(const FieldWords &w, const uint64
     return L;
 }
 
-// [definition; the lead, November 30] **The woven joint at each open place** (the host's `woven_joint` in the strand's pass): the strings'
+// [definition] **The woven joint at each open place** (the host's `woven_joint` in the strand's pass): the strings'
 // rows `strings[k][t][A]` (each `field_heard_bins`' at its own tick and head, the block's own first), the joint `π ∝ 2^(L)` under the
 // field's exponential at temperature one, its shares `(m 2^24 + T/2) / T` written as a row's bins on `2^(−63)`, the row the second face
 // reads. Zero where the block's own string met no source. One warp a site.
@@ -10684,7 +10684,7 @@ extern "C" __global__ void field_heard_woven(FieldWords w, const uint64_t *strin
     }
 }
 
-// [definition; the lead, November 30] **The woven return at each open place** (the host's `Constitution::woven_return`): from the joint's
+// [definition] **The woven return at each open place** (the host's `Constitution::woven_return`): from the joint's
 // shares `π` (`joint`, the second face's row) and their covector `δπ` (`dpi`, `field_heard_second`'s, on the pair covector's grain),
 // `m = rel(Σ π δπ, 24)`, `δL[u] = rel(ln2 rel(π[u](δπ[u] − m), 24), LN2)`; each grip's `δw_k = Σ_u rel(δL[u] ℓ_k[u], 32)` (`wg[t][k]`) and
 // each string's shares' `δs_k[u] = bits(δL[u] w_k 2^8 / s_k[u])` above the floor, zero at it (`wdp[k][t][u]`). Where the second face formed
@@ -10737,7 +10737,7 @@ extern "C" __global__ void field_heard_woven_back(FieldWords w, const uint64_t *
     }
 }
 
-// [definition; the lead, November 30] **The grips' covector**: `gc[k] = Σ_t wg[t][k]`, the sites summed in order. One thread a grip.
+// [definition] **The grips' covector**: `gc[k] = Σ_t wg[t][k]`, the sites summed in order. One thread a grip.
 extern "C" __global__ void field_heard_woven_grips(FieldWords w, uint32_t K, const wide *wg, wide *gc) {
     for (uint32_t k = blockIdx.x * blockDim.x + threadIdx.x; k < K; k += gridDim.x * blockDim.x) {
         wide sum = 0;
@@ -10748,7 +10748,7 @@ extern "C" __global__ void field_heard_woven_grips(FieldWords w, uint32_t K, con
     }
 }
 
-// [realization; the run-time thread's law of November 30, the lead's card half] **The second face's gate into the place's read**:
+// [realization] **The second face's gate into the place's read**:
 // `dr̂_t[i] += rel(dg_t a_i, MATERIAL_BITS)` at each open place (added after `Rᵀ dy`, before the chart's adjoint), as the heard rows' gate
 // adds its own (`field_heard_back_dv`). One thread a site and coordinate.
 extern "C" __global__ void field_heard_second_dr(FieldWords w, const int32_t *gate, const wide *dg, int64_t *dr) {
@@ -10763,7 +10763,7 @@ extern "C" __global__ void field_heard_second_dr(FieldWords w, const int32_t *ga
     }
 }
 
-// [definition; the lead, November 30] **The bins' covector**: `dπ_t[u] = Σ_i E(u)_i dv_t[i]` on `2^(−40)`, the grain of a pair's `⟨δỹ, Dṽ⟩`,
+// [definition] **The bins' covector**: `dπ_t[u] = Σ_i E(u)_i dv_t[i]` on `2^(−40)`, the grain of a pair's `⟨δỹ, Dṽ⟩`,
 // which the heard head's rows add to each definite source's pair covector at the heard tick (`field_contact_rows`). One thread a site and
 // symbol.
 extern "C" __global__ void field_heard_back_dpi(FieldWords w, uint64_t enc, const int64_t *dv, wide *dpi) {

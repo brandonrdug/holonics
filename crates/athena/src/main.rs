@@ -31,7 +31,7 @@ fn run(args: &[String]) -> Result<()> {
     if mode == "reserve" {
         return reserve(rest);
     }
-    // [measurement; theory, November 13, P56 item 5] The card's attributes as the driver reports them (cuDeviceGetAttribute).
+    // [measurement] The card's attributes as the driver reports them (cuDeviceGetAttribute).
     if mode == "attributes" {
         let opened = Card::open(0)?;
         let c = opened.census();
@@ -54,7 +54,7 @@ fn run(args: &[String]) -> Result<()> {
     if mode == "train" && rest.get(1).map(String::as_str) == Some("read-open-rows") {
         return athena::store::read_open_rows(&rest[1..]);
     }
-    // [measurement; November 16] A reading of forms on the host's threads (beside the card's runs: it opens no card).
+    // [measurement] A reading of forms on the host's threads (beside the card's runs: it opens no card).
     if mode == "host" && rest.get(1).map(String::as_str) == Some("read-forms") {
         return athena::store::read_forms(&rest[1..], &mut holonics_engine::realization::Host);
     }
@@ -73,7 +73,7 @@ fn run(args: &[String]) -> Result<()> {
     if mode == "host" && rest.get(1).map(String::as_str) == Some("read-tension") {
         return athena::ruler::tension::read_tension(&rest[1..]);
     }
-    // [the lead, November 17] Passes over a small table on the host's threads (a study's state; it opens no card).
+    // Passes over a small table on the host's threads (a study's state; it opens no card).
     if mode == "host" && rest.get(1).map(String::as_str) == Some("try-passes") {
         return athena::ruler::tension::try_passes(&rest[1..], &mut holonics_engine::realization::Host);
     }
@@ -83,14 +83,14 @@ fn run(args: &[String]) -> Result<()> {
     if mode == "host" && rest.get(1).map(String::as_str) == Some("write-acts") {
         return athena::store::write_acts(&rest[1..], &mut holonics_engine::realization::Host);
     }
-    // [the lead, November 17] A study's state tool: it reads and writes a state alone, so it opens no card.
+    // A study's state tool: it reads and writes a state alone, so it opens no card.
     if mode == "host" && rest.get(1).map(String::as_str) == Some("hold-families") {
         return athena::store::hold_families(&rest[1..]);
     }
     if mode == "host" && rest.get(1).map(String::as_str) == Some("read-level") {
         return athena::ruler::tension::read_level(&rest[1..]);
     }
-    // [the lead, November 17] A ruler's writer of one place a read, on the host's threads beside the card's runs.
+    // A ruler's writer of one place a read, on the host's threads beside the card's runs.
     if mode == "host" && rest.get(1).map(String::as_str) == Some("write-next") {
         return athena::ruler::tension::write_next(&rest[1..], &mut holonics_engine::realization::Host);
     }
@@ -196,11 +196,11 @@ fn run(args: &[String]) -> Result<()> {
     if mode == "host" && rest.get(1).map(String::as_str) == Some("set-lattice") {
         return athena::store::set_lattice(&rest[1..]);
     }
-    // [the run-time thread, November 30] The lattice's window carried in the state: a save is a write.
+    // The lattice's window carried in the state: a save is a write.
     if mode == "host" && rest.get(1).map(String::as_str) == Some("set-lattice-window") {
         return athena::store::set_lattice_window(&rest[1..]);
     }
-    // [the lead, November 18] A ruler's forward on the host's threads: what a place at the frontier hears far.
+    // A ruler's forward on the host's threads: what a place at the frontier hears far.
     if mode == "host" && rest.get(1).map(String::as_str) == Some("read-strand-states") {
         return athena::ruler::tension::read_strand_states(&rest[1..]);
     }
@@ -213,7 +213,7 @@ fn run(args: &[String]) -> Result<()> {
     if mode == "host" && rest.get(1).map(String::as_str) == Some("read-section-covectors") {
         return athena::ruler::tension::read_section_covectors(&rest[1..]);
     }
-    // [the run-time thread, November 30] The streams' covectors against each other on the host's threads; `train` reads them on the card.
+    // The streams' covectors against each other on the host's threads; `train` reads them on the card.
     if mode == "host" && rest.get(1).map(String::as_str) == Some("read-kind-covectors") {
         return athena::ruler::tension::read_kind_covectors(&rest[1..], &mut holonics_engine::realization::Host);
     }
@@ -241,7 +241,7 @@ fn run(args: &[String]) -> Result<()> {
     if mode == "host" && rest.get(1).map(String::as_str) == Some("open-level") {
         return athena::store::open_level(&rest[1..]);
     }
-    // [the lead, November 18] A growth in carry circles reads and writes states alone, so it opens no card.
+    // A growth in carry circles reads and writes states alone, so it opens no card.
     if mode == "host" && rest.get(1).map(String::as_str) == Some("grow-carry") {
         return athena::store::grow_carry(&rest[1..]);
     }
@@ -326,7 +326,7 @@ fn run(args: &[String]) -> Result<()> {
     if mode == "host" && rest.get(1).map(String::as_str) == Some("found-circle-bank") {
         return athena::store::found_circle_bank(&rest[1..]);
     }
-    // [the lead, November 17] A founding from a ruler's words reads and writes states alone, so it opens no card.
+    // A founding from a ruler's words reads and writes states alone, so it opens no card.
     if mode == "host" && rest.get(1).map(String::as_str) == Some("found-closed") {
         return athena::store::found_closed(&rest[1..]);
     }
@@ -335,7 +335,7 @@ fn run(args: &[String]) -> Result<()> {
     }
     let opened = Card::open(0)?;
     let mut card = Resident::open(&opened)?;
-    // [agent-inferred, November 1] A declared reading (`FIELD_PROFILE`): every launch, transfer and
+    // A declared reading (`FIELD_PROFILE`): every launch, transfer and
     // allocation timed alone (`Resident::profile`), printed at the end as `FIELD_PROFILE` lines.
     if std::env::var_os("FIELD_PROFILE").is_some() {
         card.profile();
@@ -365,14 +365,14 @@ fn run(args: &[String]) -> Result<()> {
         t.landmark_ns / 1_000_000,
         started.elapsed().as_millis()
     );
-    // [measurement; theory, November 12, P50 step 1 and P51] The clock's skin store: octets a reserved entry and a site, the support entries beside the
+    // [measurement] The clock's skin store: octets a reserved entry and a site, the support entries beside the
     // dense pairs, the largest batch's, the reservation's peak and its cut, and the card's free memory at the open (P52: a split is read as the
     // desktop's use of the card, never the build's).
     println!(
         "FIELD_SKIN octets_a_entry={} octets_a_site={} clock_octets_a_site={} entries={} dense_pairs={} peak_batch_entries={} peak_batch_dense_pairs={} peak_skin_store={} peak_store={} batch_cut={} free_at_open={}",
         t.skin_entry_octets, t.skin_site_octets, t.clock_site_octets, t.skin_entries, t.skin_dense_pairs, t.skin_peak_entries, t.skin_peak_pairs, t.skin_store, t.peak_store, t.batch_cut, memory.free_bytes
     );
-    // [measurement; theory, November 12, P54 item 1] The ruler build's words' bits: by array and clock, the words read, the zero share, the largest
+    // [measurement] The ruler build's words' bits: by array and clock, the words read, the zero share, the largest
     // magnitude's bits and the 0.999 quantile's.
     #[cfg(feature = "ruler-bits")]
     if let Some(h) = card.bits_histograms() {
@@ -391,7 +391,7 @@ fn run(args: &[String]) -> Result<()> {
                     cum * 1000 >= count * 999
                 }).unwrap_or(largest);
                 println!("FIELD_BITS array={name} clock={k} words={count} zero={} zero_ppm={} largest_bits={largest} q999_bits={q999}", bins[0], bins[0] * 1_000_000 / count);
-                // [measurement; theory, November 13, P56 item 1] The shares' histograms whole: the count at every bit length 0 to 64.
+                // [measurement] The shares' histograms whole: the count at every bit length 0 to 64.
                 if name.starts_with("e_share") || *name == "ce" {
                     println!("FIELD_BITS_HIST array={name} clock={k} counts={}", bins[..65].iter().map(u64::to_string).collect::<Vec<_>>().join(","));
                 }
@@ -399,7 +399,7 @@ fn run(args: &[String]) -> Result<()> {
         }
     }
     if let Some(phases) = card.phased() {
-        // [measurement; theory, November 13, P56 item 4] With the profile, each phase's timed card ms and the host's rest.
+        // [measurement] With the profile, each phase's timed card ms and the host's rest.
         let cards: std::collections::BTreeMap<&str, u128> = card.phase_card().into_iter().collect();
         for (name, marks, ns) in phases {
             let c = cards.get(name).copied().unwrap_or(0);
@@ -416,7 +416,7 @@ fn run(args: &[String]) -> Result<()> {
             let [returns, sites, live_sites, entries, live] = p.blank_live;
             println!("FIELD_BLANK_LIVE returns={returns} sites={sites} live_sites={live_sites} entries={entries} live_entries={live}");
         }
-        // [measurement; theory, November 13, P61 item 3] A site's maps by launch kind, and under the trace their operands' bits and tiles.
+        // [measurement] A site's maps by launch kind, and under the trace their operands' bits and tiles.
         for ((entry, rows, cols, only_unresolved, add), (calls, ns, products)) in &p.maps {
             println!("FIELD_PROFILE_MAP entry={entry} rows={rows} cols={cols} only_unresolved={} add={} launches={calls} us={} us_a_launch={} products={products} products_a_launch={}", u8::from(*only_unresolved), u8::from(*add), ns / 1_000, ns / 1_000 / (*calls as u128).max(1), products / (*calls as u128).max(1));
         }
@@ -426,7 +426,7 @@ fn run(args: &[String]) -> Result<()> {
                 u8::from(*only_unresolved), u8::from(*add), b.launches, b.w_bits, b.bits[0], b.bits[1], b.sites, b.under31[0], b.under31[1], b.tiles, b.proved64, b.proved96, b.launches_all64, b.launches_all96
             );
         }
-        // [measurement; theory, November 12, P50 step 0] The launches made a head at a time, by head, with the head's kind and
+        // [measurement] The launches made a head at a time, by head, with the head's kind and
         // the pairs its forward contact met.
         for (h, pairs) in p.pairs_by_head.iter().enumerate() {
             println!("FIELD_PROFILE_PAIRS head={h} kind={} pairs={pairs}", p.head_kinds.get(h).copied().unwrap_or("-"));
@@ -444,11 +444,11 @@ fn run(args: &[String]) -> Result<()> {
                 ns * 1_000 / pairs.max(1)
             );
         }
-        // [measurement; theory, November 13, P56 item 4] Each copy and take by its call site's line in field.rs, and each zeroing by its take's.
+        // [measurement] Each copy and take by its call site's line in field.rs, and each zeroing by its take's.
         for ((kind, line), (calls, ns)) in &p.by_site {
             println!("FIELD_PROFILE_SITE kind={kind} line={line} calls={calls} ms={:.3}", *ns as f64 / 1e6);
         }
-        // [measurement; theory, November 13, P57 item 1] The trace (`FIELD_TRACE`): every launch in order, and each entry's lowering.
+        // [measurement] The trace (`FIELD_TRACE`): every launch in order, and each entry's lowering.
         for (seq, r) in p.trace.iter().enumerate() {
             let head = r.head.map_or("-".to_string(), |h| h.to_string());
             println!(
@@ -474,7 +474,7 @@ fn run(args: &[String]) -> Result<()> {
                 a.registers, a.static_shared, a.local, a.max_threads, a.blocks_a_multiprocessor
             );
         }
-        // [measurement; theory, November 13, G142] The takes that allocated, by line and class, with the live, kept and over-budget octets at each.
+        // [measurement] The takes that allocated, by line and class, with the live, kept and over-budget octets at each.
         for ((line, class), [n, live, kept, over]) in &p.pool_pressure {
             let k = (*n).max(1);
             println!("FIELD_PROFILE_POOLP line={line} class_octets={class} allocations={n} mean_live={} mean_kept={} mean_over_budget={}", live / k, kept / k, over / k);
@@ -483,7 +483,7 @@ fn run(args: &[String]) -> Result<()> {
             println!("FIELD_PROFILE_POOLFREED class_octets={class} frees={n}");
         }
         println!("FIELD_PROFILE_POOLPEAK live={} budget={}", p.pool_peak.0, p.pool_peak.1);
-        // [measurement; November 30] The card's block: what it served and held, and what it refused with how much stood free in how long a range.
+        // [measurement] The card's block: what it served and held, and what it refused with how much stood free in how long a range.
         println!("FIELD_PROFILE_BLOCK octets={} served={} peak={} refused={} refused_octets={} free_at_refusal={} longest_at_refusal={}", p.block[0], p.block[1], p.block[2], p.block[3], p.block[4], p.block[5], p.block[6]);
         // [measurement; G143] The live set at its peak by take line, and each phase's largest live set.
         println!("FIELD_PROFILE_PEAK phase={} live={}", p.peak_phase, p.pool_peak.0);
@@ -514,7 +514,7 @@ fn run(args: &[String]) -> Result<()> {
     result
 }
 
-/// [measurement; theory, November 12, P50 step 0b] `field_pass yardstick [ENTRIES] [SECONDS]`: the card's yardsticks
+/// [measurement] `field_pass yardstick [ENTRIES] [SECONDS]`: the card's yardsticks
 /// ([`Resident::yardsticks`]), narrow products a second and octets a second, each timed alone to at least SECONDS (default 1.5)
 /// of the card's time; ENTRIES (default 209) is a gathered row's count of entries of eight words.
 #[allow(clippy::float_arithmetic, reason = "a reading written at the exterior: printed milliseconds and rates (the precision law governs what the machinery stores and computes, not how a reading is written; October 18)")]
@@ -536,7 +536,7 @@ fn yardstick(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [measurement; theory, November 12, P51] `field_pass reserve KEY=VALUE…` (a STORE_DECLARATION line's fields: alphabet, lanes, lane_width, heads,
+/// [measurement] `field_pass reserve KEY=VALUE…` (a STORE_DECLARATION line's fields: alphabet, lanes, lane_width, heads,
 /// still, modes, contacts, carry, triads, ticks, frames, reach): the reservation of a training region (a return) as its coefficients, a region of `S`
 /// sites, `D` definite, needing `pair S² + site S + region + entry S (near_slots + D) + crowd_site S` octets ([`holonics_engine_cuda::hnn::field::read_octets`],
 /// [`holonics_engine_cuda::hnn::field::skin_octets`]). Host arithmetic, no card.

@@ -19,7 +19,7 @@ use crate::cuda::{
 };
 use crate::ffi::CUdeviceptr;
 
-/// [definition; November 14, C3 of #603] **The card's refusals**: the driver's, the census, a foreign buffer and a
+/// [definition] **The card's refusals**: the driver's, the census, a foreign buffer and a
 /// shape. They were cases of the October `DeviceError` (retired with its crate, C8 of #603); the card and the field's
 /// realization return only these.
 #[derive(Debug, thiserror::Error)]
@@ -60,7 +60,7 @@ pub struct DeviceCensus {
     pub shared_per_multiprocessor: u32,
     pub registers_per_block: u32,
     pub registers_per_multiprocessor: u32,
-    /// [measurement; theory, November 13, P56 item 5] The L2 cache's octets.
+    /// [measurement] The L2 cache's octets.
     pub l2_octets: u32,
     /// Free and total device memory at the open.
     pub memory: MemoryInfo,
@@ -143,7 +143,7 @@ impl DeviceCensus {
 /// [definition] **The card**: one context, one ordered stream in it and its census. See the module
 /// header.
 ///
-/// [realization; November 14, C3 of #603] A card opens with no image ([`Card::open`]): an owner that
+/// [realization] A card opens with no image ([`Card::open`]): an owner that
 /// launches from its own image loads it (the field's, `Resident::open`).
 pub struct Card {
     // Fields drop in declaration order: the stream before the context.
@@ -212,7 +212,7 @@ impl Card {
         })
     }
 
-    /// [realization; November 30] **A span of a block**: `len` elements of `T` from the octet `offset` of `block`, read as a buffer of
+    /// [realization] **A span of a block**: `len` elements of `T` from the octet `offset` of `block`, read as a buffer of
     /// this card. The octets stay the block's: the span is returned where no drop runs (a buffer's drop drains the stream and
     /// releases its address), and whoever holds it keeps the block alive for as long. Refused where the span leaves the block or
     /// its address is not whole in `T`'s alignment.

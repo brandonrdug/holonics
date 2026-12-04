@@ -25,7 +25,7 @@ use crate::hnn::card::{Card, CardBuffer, CardError};
 /// The dynamic shared memory a tiled affine map may take in a block, the default 48 KiB.
 pub(crate) const AFFINE_SHARED: usize = 48 * 1024;
 
-/// [agent-inferred, November 12; the triad record §4] The return of two blocks' tiling (`affine_two_tiled` in `kernels/field.cu`): a block passes
+/// The return of two blocks' tiling (`affine_two_tiled` in `kernels/field.cu`): a block passes
 /// `256/rows` sites, holding `W` at the stride `cols + 1`, `W₂` at the stride `cols₂ + 1` and the bias in 32-bit words, each site's joint carrier bound
 /// on 128 bits, then a pass's site rows of both blocks on 64 bits, where they fit a block's shared memory (the main line's `D = 64`, `f = 128`,
 /// `J = 16`: 46,912 of 49,152 octets).
@@ -65,14 +65,14 @@ pub(crate) const OUTER_WALK: u64 = 64;
 /// [realization; P61 item 4f] The outer passes' slots for their largest words, zeroed again each time they are spent.
 pub(crate) const OUTER_SLOTS: usize = 4096;
 
-/// [definition; agent-inferred, November 1] **The crowds a receiver of a region of `sites` hears**
+/// [definition] **The crowds a receiver of a region of `sites` hears**
 /// (the dispersing field's §14.10, the host's `crowd_ranges`): two an octave `level ≥ 2` with
 /// `2^level < sites`, one on each side.
 pub fn crowd_slots(sites: usize) -> usize {
     (2..usize::BITS).take_while(|&level| (1usize << level) < sites).count() * 2
 }
 
-/// [definition; agent-inferred, November 1] **The limbs a launch's rows need** (§14.11, §15.2: width is
+/// [definition] **The limbs a launch's rows need** (§14.11, §15.2: width is
 /// dynamic, never arbitrary): a row's carrier is as wide as the exponents its rows hold, `62` bits of face,
 /// `⌈log₂ reach⌉` of a crowd's count, the spread of whole bits `a − a₀` the widest
 /// row of the launch holds, the bits of the terms a row sums, `64 + ⌈log₂ reach⌉` of a value summed over the
@@ -82,7 +82,7 @@ pub fn crowd_slots(sites: usize) -> usize {
 /// past that bound is refused (the bound is where a row ends), and so is a carrier past the twenty limbs the
 /// card keeps.
 ///
-/// [realization; agent-inferred, November 15] The host's row weighs a source by `2^62` ([`WEIGHT_BITS`]) and the card
+/// [realization] The host's row weighs a source by `2^62` ([`WEIGHT_BITS`]) and the card
 /// by one, which leaves every quotient of the row the same (`kernels/field.cu`, beside `CONTACT_MIN_BLOCKS`), so the card's
 /// carrier is the host's need less those bits, every term's total still within it. The refusals stay the host's: a
 /// spread past the bound, or a host need past the twenty limbs, so the card refuses exactly where the host does.
@@ -141,23 +141,23 @@ pub(crate) struct Tick<'c> {
     pub(crate) read2: Pooled<'c, i32>,
     pub(crate) scale2: Pooled<'c, i128>,
     pub(crate) pa: Pooled<'c, i64>,
-    /// [theory, November 11 17:25 and November 12 (G98)] The carry circles' charts' reads `q`, `ℓ` `[t][2C]`, their gate `γ` `[t][2C]`, the scan's operand
+    /// The carry circles' charts' reads `q`, `ℓ` `[t][2C]`, their gate `γ` `[t][2C]`, the scan's operand
     /// `[t][2C]` and the coupled drive `κ b` `[t][2C]` (one slot each without them).
     pub(crate) pg: Pooled<'c, i64>,
     pub(crate) pgam: Pooled<'c, i32>,
     pub(crate) pqm: Pooled<'c, i32>,
     pub(crate) pkb: Pooled<'c, i32>,
-    /// [the lead, November 19] The pump chart's read `p` `[t][2C]` and the pump `η` `[t][2C]`, none where the circles are not pumped.
+    /// The pump chart's read `p` `[t][2C]` and the pump `η` `[t][2C]`, none where the circles are not pumped.
     pub(crate) pp: Option<Pooled<'c, i64>>,
     pub(crate) peta: Option<Pooled<'c, i32>>,
     pub(crate) pb: Pooled<'c, i64>,
     pub(crate) pc: Pooled<'c, i64>,
-    /// [theory, November 12; the triad record §3 and §4] The triads' chart read `abg` `[t][6J]`, their products `p` `[t][2J]` and `c^T` `[t][2J]`, kept
+    /// The triads' chart read `abg` `[t][6J]`, their products `p` `[t][2J]` and `c^T` `[t][2J]`, kept
     /// for the reverse; none where the field has no triads, so a field without them takes nothing more.
     pub(crate) pabg: Option<Pooled<'c, i64>>,
     pub(crate) ptp: Option<Pooled<'c, i64>>,
     pub(crate) pct: Option<Pooled<'c, i64>>,
-    /// [the lead, November 21] The friction's gate at each receiver `[t][H]` on `2^(−16)` bits an octave, none where the field has no gate.
+    /// The friction's gate at each receiver `[t][H]` on `2^(−16)` bits an octave, none where the field has no gate.
     pub(crate) fgate: Option<Pooled<'c, i64>>,
     /// The tick's carrier width: the binary length of its largest unit word.
     pub(crate) bits: Pooled<'c, u32>,
@@ -175,7 +175,7 @@ impl<'c> Resident<'c> {
         let probe_stride = 1usize << d.class_trits();
         let alloc64 = |len: usize| self.timed(Kind::Alloc, || self.take::<i64>(len.max(1))).map_err(device);
         let alloc32 = |len: usize| self.timed(Kind::Alloc, || self.take::<u32>(len.max(1))).map_err(device);
-        // [theory, November 12; the triad record §4] A triads' carrier `[t][rows J]`, none where the field has no triads.
+        // A triads' carrier `[t][rows J]`, none where the field has no triads.
         let triads = d.triads;
         let triad = |rows: usize| if triads > 0 { alloc64(sites * rows * triads).map(Some) } else { Ok(None) };
         Ok(Tick {
@@ -200,7 +200,7 @@ impl<'c> Resident<'c> {
             // The pairs' scores, then their shares, a word a pair; zeroed where the echo reads another tick's (a
             // pair absent from a row reads zero), else only the support's entries are ever written and read.
             sb: self.take::<i64>(if returning { (heads * pairs).max(1) } else { 1 }).map_err(device)?,
-            // [theory, November 13, P56 step 6] Taken without its zeroing where no dense reader runs (`dense`, at the call): every other word read is
+            // Taken without its zeroing where no dense reader runs (`dense`, at the call): every other word read is
             // written first in the same tick. The exposure (`field_exposure`) writes the score at every support entry `[i][j]` of every computed row of
             // every head; the contact (`contact_body`) reads it there and writes the share there; the rows, the skin's return and the rulers read only
             // those entries of computed rows, and the columns read them at the pairs whose covector `ds` they read beside, which is an unzeroed take
@@ -251,7 +251,7 @@ impl<'c> Resident<'c> {
         card.zero_octets(&tick.bits, 0, 16).map_err(device)?;
         // Every receiver's probe (§16.19), before the classes: a receiver's probed classes are its probe's.
         self.affine("field_affine_x32", words, words.probe, words.probe_bias, words.rprobe, m2, dw, tick.read.device_ptr(), dw, pr, m2, 0, false)?;
-        // [the lead, November 21] The friction's gate at each receiver, read from the tick's chart: `release(⟨a_h, r̂_t⟩, 24)` `[t][H]`.
+        // The friction's gate at each receiver, read from the tick's chart: `release(⟨a_h, r̂_t⟩, 24)` `[t][H]`.
         if let Some(fg) = tick.fgate.as_ref() {
             self.affine("field_affine_x32", words, words.gate_at, u64::MAX, words.rgate, heads, dw, tick.read.device_ptr(), dw, fg.device_ptr(), heads, 0, false)?;
         }
@@ -283,19 +283,19 @@ impl<'c> Resident<'c> {
                 }
             }
         }
-        // [the lead, November 30] The heard rows' tick stores its rows' shares in every forward (`Constitution::heard`): the writer's reads, which
+        // The heard rows' tick stores its rows' shares in every forward (`Constitution::heard`): the writer's reads, which
         // store none, bin them too (`field_heard_bins` reads shares, never scores).
-        // [the lead, November 30] Every woven string's tick as the heard tick (`HeardRows::weave`): p268's isolating parities read EQUAL for a
+        // Every woven string's tick as the heard tick (`HeardRows::weave`): p268's isolating parities read EQUAL for a
         // string at the heard tick and DIFFERS for one at a later or an earlier tick, whose rows were binned over a block never zeroed outside
         // their support.
         let heard_here = field.heard.as_ref().is_some_and(|hr| hr.strings().iter().any(|&(t, _)| t == k));
         let mut store = u32::from(stored || heard_here);
-        // [the lead, November 30] And the heard rows' tick (`Constitution::heard`): its open places' rows are binned whole by symbol after the tick.
+        // And the heard rows' tick (`Constitution::heard`): its open places' rows are binned whole by symbol after the tick.
         if (keep_last && k + 1 == d.ticks) || heard_here {
             // The last tick's rows are read whole: the entries outside its support read zero.
             card.zero_octets(&tick.e, 0, 8 * heads * pairs).map_err(device)?;
         }
-        // [definition; agent-inferred, November 1] **The series row's carrier is as wide as the exponents
+        // [definition] **The series row's carrier is as wide as the exponents
         // its rows hold** (§14.11, §15.2: width is dynamic, never arbitrary): the exposure reads each row's
         // least whole bit and the widest spread any row of the launch holds, and the contact is launched
         // with the limbs that spread needs, never past the declaration's bound (`row_bits`), where a row
@@ -339,7 +339,7 @@ impl<'c> Resident<'c> {
         self.chart(words, words.x, &tick.read2, &tick.scale2, false)?;
         self.affine("field_affine_x32", words, words.wa, words.a_bias, words.ra, f, dw, tick.read2.device_ptr(), dw, tick.pa.device_ptr(), f, 0, false)?;
         self.affine("field_affine_x32", words, words.wb, words.b_bias, words.rb, f, dw, tick.read2.device_ptr(), dw, tick.pb.device_ptr(), f, 0, false)?;
-        // [the lead, December 1] The chart's facets drive the circles they read (the host's `ChartRows::drive` in `Constitution::tick`).
+        // The chart's facets drive the circles they read (the host's `ChartRows::drive` in `Constitution::tick`).
         if let (Some(fc), true) = (*self.facet.borrow(), field.chart.is_some()) {
             let (mut b, mut j, mut xp, mut wp, mut pbp) = (fc.b, fc.j, fc.chi, fc.w, tick.pb.device_ptr());
             self.launch("field_facet_drive", Self::cells((sites * fc.b as usize) as u64), THREADS, &mut [arg(words), arg(&mut b), arg(&mut j), arg(&mut xp), arg(&mut wp), arg(&mut pbp)])?;
@@ -350,22 +350,22 @@ impl<'c> Resident<'c> {
             self.launch("field_pair", Self::cells((sites * plain) as u64), THREADS, &mut [arg(words)])?;
         }
         if circles > 0 {
-            // [theory, November 11 17:25 and November 12 (G98)] The carry circles: their charts' reads `q`, `ℓ` (one affine with its bias), the gate's
+            // The carry circles: their charts' reads `q`, `ℓ` (one affine with its bias), the gate's
             // two divisions and the drive's coupling through the leak off the chain on the pair's grid (one thread a site and circle, as
             // tower.field-scan-gate-once-a-site moved the root out), then the chain, one thread a (region, circle) in strand order.
             self.affine("field_affine_x32", words, words.wg, words.wgb, words.rg, 2 * circles, dw, tick.read2.device_ptr(), dw, tick.pg.device_ptr(), 2 * circles, 0, false)?;
-            // [the lead, November 19] The pump's chart beside the turn's and the leak's (`Declaration::pump`): one affine with its bias at the same grains.
+            // The pump's chart beside the turn's and the leak's (`Declaration::pump`): one affine with its bias at the same grains.
             if words.pump != 0 {
                 self.affine("field_affine_x32", words, words.wp, words.wpb, words.rp, 2 * circles, dw, tick.read2.device_ptr(), dw, words.pp, 2 * circles, 0, false)?;
             }
             self.launch("field_pair_gamma", Self::cells((sites * circles) as u64), THREADS, &mut [arg(words)])?;
             self.launch("field_pair_scan", Self::cells((words.r as usize * circles) as u64), THREADS, &mut [arg(words)])?;
-            // [realization; theory, November 16 05:40Z] The circles' faces `p = a Q(t∓1)` off the chain, from the operand the scan kept.
+            // [realization] The circles' faces `p = a Q(t∓1)` off the chain, from the operand the scan kept.
             self.launch("field_pair_scan_face", Self::cells((sites * circles) as u64), THREADS, &mut [arg(words)])?;
         }
         let triads = d.triads;
         if triads > 0 {
-            // [definition; theory, November 12; the triad record §3 and §4] The triads, after the carry scan and before the return: their chart's read
+            // [definition] The triads, after the carry scan and before the return: their chart's read
             // `abg` (one affine with its bias over the pair chart, at the grains `a` and `b` are read at), then the products `p` and `c^T` a site and
             // triad on the pair's grid (zero at a region's two ends); then the return's two blocks, `W c` and `W_T c^T`, summed whole in one wide sum
             // with the bias before its one release and added into `x`, the joint carrier bound read over both blocks.
@@ -379,11 +379,11 @@ impl<'c> Resident<'c> {
         Ok(())
     }
 
-    /// [realization; the lead, November 20] **A map's operand as digit planes** (`field_tc_planes`): `(kind, src, base, stride, rows, terms)` (kinds
+    /// [realization] **A map's operand as digit planes** (`field_tc_planes`): `(kind, src, base, stride, rows, terms)` (kinds
     /// as the kernel reads them: 0 and 1 the weight's rows and columns at `base`, 2 and 3 a 32-bit and a 64-bit operand at `src`) written as four
     /// planes of eight-bit digits, `8 ⌈terms/32⌉` words a row, beside a flag a row.
     #[allow(clippy::type_complexity)]
-    /// [realization; the lead, November 22] A weight's planes are cut in its family's unit ([`Resident::units`]): its words shifted down by the
+    /// [realization] A weight's planes are cut in its family's unit ([`Resident::units`]): its words shifted down by the
     /// places every entry holds under its read part, so a family on its lattice takes two planes; the returned `(wshift, wplanes)` go to the
     /// tile, which shifts its sum back once. A weight not in the table (a glue map, a bench's buffer) is read as it stands, four planes.
     #[allow(clippy::type_complexity)]
@@ -410,7 +410,7 @@ impl<'c> Resident<'c> {
         // sites, whatever the map's shape; the cell map and its tiling are retired with it.
         let x64 = entry.ends_with("x64");
         let grid = (rows as u64).div_ceil(64).saturating_mul((words.t as u64).div_ceil(64)).clamp(1, 65_535) as u32;
-        // [realization; the lead, November 20, the engineering report's site maps] A map on 32-bit inputs on the card's integer tensor units
+        // [realization] A map on 32-bit inputs on the card's integer tensor units
         // (`map_tile_tc`: each operand's words as four digit planes of eight bits, a tile of 64 outputs by 64 sites), the same integers as the
         // tile form.
         let launched = if x64 { "field_affine_tiled_x64" } else { "field_affine_tiled_tc_x32" };
@@ -425,7 +425,7 @@ impl<'c> Resident<'c> {
         self.map_record((launched, rows32, cols32, u != 0, add != 0), words, Some(cols), Some(wmax), None, &[(x, x64, xs as usize, cols)])
     }
 
-    /// [definition; theory, November 12; the triad record §3 and §4] **The return of two blocks** (`field_affine_two_x64`; tiled,
+    /// [definition] **The return of two blocks** (`field_affine_two_x64`; tiled,
     /// `field_affine_two_tiled_x64`, where both blocks' weights, the bias and a pass's site rows fit a block's shared memory, the same integers either
     /// way): `add[t][o] += release(Σ_i W[o][i] x_t[i] + Σ_j W₂[o][j] x₂_t[j] + bias[o] 2^24, 24)`, both blocks summed whole in one wide sum with the bias
     /// before the one release, the carrier bound read over both blocks together (the sum of each block's bound as [`Self::affine`] reads it) and refused
@@ -451,7 +451,7 @@ impl<'c> Resident<'c> {
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn transposed(&self, words: &mut Words, weight: u64, rows: usize, cols: usize, y: u64, y_stride: usize, out: u64, accumulate: bool, only_unresolved: bool) -> Result<()> {
         let (mut weight, mut rows32, mut cols32, mut y, mut ys, mut out, mut acc, mut u) = (weight, rows as u32, cols as u32, y, y_stride as u64, out, u32::from(accumulate), u32::from(only_unresolved));
-        // [realization; the lead, November 20] On the card's integer tensor units (`map_tile_tc`: the weight's columns and the covector's rows as
+        // [realization] On the card's integer tensor units (`map_tile_tc`: the weight's columns and the covector's rows as
         // digit planes), the same integers as the tile form.
         let grid = (cols as u64).div_ceil(64).saturating_mul((words.t as u64).div_ceil(64)).clamp(1, 65_535) as u32;
         // The covector's digits are cut as each chunk is staged (`field_transposed_tcs`): its 64-bit words, read whole to write their planes,
@@ -469,7 +469,7 @@ impl<'c> Resident<'c> {
         self.outer_biased(words, g, at, u64::MAX, rows, cols, y, y_stride, x, x_stride, x64, only_unresolved)
     }
 
-    /// [realization; November 16] The outer sum `g[at..] += Σ_t y_t ⊗ x_t` with its rows' bias `g[bias..] += Σ_t y_t` formed in the same
+    /// [realization] The outer sum `g[at..] += Σ_t y_t ⊗ x_t` with its rows' bias `g[bias..] += Σ_t y_t` formed in the same
     /// launch (`bias` the bias's address, `u64::MAX` for none): the tiles of the first column block sum the bias from the words they stage, where
     /// the bias had a launch of its own over the same `y` and sites. Integer sums: the same bits.
     #[allow(clippy::too_many_arguments)]
@@ -495,7 +495,7 @@ impl<'c> Resident<'c> {
         Ok(())
     }
 
-    /// [realization; November 15, the maps' second loop] The outer sum's grid and walk: a block a tile of 64 by 64 entries and a walk of
+    /// [realization] The outer sum's grid and walk: a block a tile of 64 by 64 entries and a walk of
     /// sites, the walk the sites that give the tiles one wave of two blocks a multiprocessor (the kernel's launch bounds), a multiple of 32
     /// (`MAP_KC`) from 64 to 512 (`field_outer_x32`'s comment gives the bench's reading); with no `x`, the bias's entries by `THREADS` and a
     /// walk of `OUTER_WALK`. The walk changes no bit: the partials go in by an integer sum.

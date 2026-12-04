@@ -1,4 +1,4 @@
-//! [definition; the lead, November 30, issue #1314 (the orchestration thread's ranked list, item 1) on GUESS_B3's read] **The circle
+//! [definition] **The circle
 //! bank read through the symbols' chart.** A bank of circles ([`crate::carry::bank_periods`]) reaches a symbol through the symbol's own
 //! chart `χ(a)` (`[A][J]` on `2^(−16)`): one column a circle's part, shared by every symbol, never a free row a symbol. At a strand's open
 //! place the face's logits take
@@ -33,7 +33,7 @@ pub struct ChartRows {
     pub chi: Vec<i32>,
     /// The chart's columns `w`, `[B][2][J]` on `2^(−16)`: material.
     pub w: Vec<i32>,
-    /// [definition; the lead, December 1, Brandon's message of 05:43 UTC (stereophonic balance)] **The balance**: each chart circle's
+    /// [definition] **The balance**: each chart circle's
     /// period (`[B]`, empty where the chart reads no balance), at which the chart reads the circle's charge beside its own charge one
     /// period back; their difference `ΔQm_k(t) = Qm_k(t) − Qm_k(t − P_k)` stands at zero in a steady regime and moves where the regime turns.
     pub periods: Vec<u32>,
@@ -41,7 +41,7 @@ pub struct ChartRows {
     pub bal: Vec<i32>,
 }
 
-/// [measurement; the lead, December 1] One row's pool read ([`crate::field::Constitution::chart_pool_read`]).
+/// [measurement] One row's pool read ([`crate::field::Constitution::chart_pool_read`]).
 #[derive(Clone, Debug, Default)]
 pub struct PoolRow {
     /// The chart's columns' covector over the row's places (`[B][2][J]`).
@@ -77,7 +77,7 @@ impl ChartRows {
         !self.periods.is_empty()
     }
 
-    /// [definition; the lead, December 1, the expression record §2] **The chart regrown at a grip**: the facets `keep` marks stay with
+    /// [definition] **The chart regrown at a grip**: the facets `keep` marks stay with
     /// their columns and their symbols' side as they stood, the rest go dormant (their body released), and the facets `extra_chi`
     /// (`[A][J₂]` on `2^(−16)`) are founded after them with their columns at zero. Also the map over the chart's material from each
     /// entry to the old entry it keeps (`None` for a founded facet's).
@@ -121,7 +121,7 @@ impl ChartRows {
         Ok((out, map))
     }
 
-    /// [definition; the lead, December 1] **The chart with its balance founded**: each circle's period read beside it, the balance's
+    /// [definition] **The chart with its balance founded**: each circle's period read beside it, the balance's
     /// columns at zero (every face kept bit for bit). Refused where the chart reads one or a period is not a circle's.
     pub fn with_balance(&self, periods: Vec<u32>) -> crate::field::Result<Self> {
         if self.balanced() || periods.len() != self.circles || periods.contains(&0) {
@@ -158,7 +158,7 @@ impl ChartRows {
             .collect())
     }
 
-    /// [definition; the lead, December 1] **The chart's covector of the charges it read** at one place, from the logits' covector `δz`
+    /// [definition] **The chart's covector of the charges it read** at one place, from the logits' covector `δz`
     /// there: `g_j = rel(Σ_a δz(a) χ_j(a), 16)`, then `δQm_k part = Σ_j rel(g_j w_kj part, 16)` (`[B]` real parts, then `[B]` imaginary).
     /// The circles carry it back through their scan, so a facet that drives its circles is returned through its own read of them (until
     /// December 1 the chart's return reached its columns alone and read the charges as a held store).
@@ -167,14 +167,14 @@ impl ChartRows {
         let g: Vec<i128> = (0..j).map(|f| crate::field::release(dz.iter().enumerate().map(|(a, &d)| i128::from(d) * i128::from(self.chi[a * j + f])).sum(), crate::field::FACE_BITS)).collect();
         let part = |cols: &[i32], k: usize, p: usize| -> i64 { (0..j).map(|f| crate::field::release(g[f] * i128::from(cols[(k * 2 + p) * j + f]), crate::field::FACE_BITS)).sum::<i128>() as i64 };
         let mut out: Vec<i64> = (0..b).map(|k| part(&self.w, k, 0)).chain((0..b).map(|k| part(&self.w, k, 1))).collect();
-        // [the lead, December 1] and, with the balance, the differences' covector after them (`[B]` real, `[B]` imaginary)
+        // and, with the balance, the differences' covector after them (`[B]` real, `[B]` imaginary)
         if self.balanced() {
             out.extend((0..b).map(|k| part(&self.bal, k, 0)).chain((0..b).map(|k| part(&self.bal, k, 1))));
         }
         out
     }
 
-    /// [definition; the lead, December 1, Brandon's message of 00:58 UTC and the expression record §3] **The facet's inward side**: the
+    /// [definition] **The facet's inward side**: the
     /// drive a known site's symbol `a` gives the chart's circles, the transpose of its read, `d_k = rel(Σ_j w_kj· χ_j(a), 16)` for each
     /// circle part (`[B]` real parts, then `[B]` imaginary, on `2^(−16)`, the drive's grain). It joins each circle's drive `b` before the
     /// coupling, so the facet both drives the circles it reads and folds from both directions.
@@ -215,7 +215,7 @@ impl ChartRows {
     /// the place, laid after the columns in `dw`.
     pub fn returned(&self, dz: &[i64], charges: &[i64], dw: &mut [i128]) {
         let b = self.circles;
-        // [the lead, December 1] the balance's columns read the charges' differences (`charges[2B..4B]`)
+        // the balance's columns read the charges' differences (`charges[2B..4B]`)
         if self.balanced() {
             let at = self.w.len() + self.chi.len();
             for j in 0..self.width {
@@ -245,14 +245,14 @@ impl ChartRows {
 }
 
 impl crate::field::Constitution {
-    /// [definition; the lead, November 30, #1314] **The tension at the chart's columns**: over each row read by two streams, the
+    /// [definition] **The tension at the chart's columns**: over each row read by two streams, the
     /// columns' covector from the places before `held_from` (the places from it on read and not compared), summed over the rows. The read
     /// a founding takes its operands from (atlas `contact.tension-founds-face`).
     pub fn chart_tension(&self, rows: &[Vec<usize>], held_from: usize, past: bool, second: bool) -> Result<Vec<i128>> {
         self.chart_tension_between(rows, 0, held_from, past, second)
     }
 
-    /// [measurement; the lead, December 1, Brandon's message of 00:58 UTC] **The tension at the chart's columns over the places
+    /// [measurement] **The tension at the chart's columns over the places
     /// `from..to`** of each row (the rest read and not compared): a facet located on one part of the material is read against the
     /// tension of another part, so a part is grown only where what presses on it on one half presses on the other.
     pub fn chart_tension_between(&self, rows: &[Vec<usize>], from: usize, to: usize, past: bool, second: bool) -> Result<Vec<i128>> {
@@ -278,7 +278,7 @@ impl crate::field::Constitution {
         Ok(out)
     }
 
-    /// [measurement; the lead, December 1] **Each row's chart tension before `held_from` and from it on**, one pass a row read twice by
+    /// [measurement] **Each row's chart tension before `held_from` and from it on**, one pass a row read twice by
     /// the return: the parts a ruler sums by rows or by places. Each is the chart's columns' covector followed by the face's read bias's
     /// (`A` entries).
     pub fn chart_tension_split(&self, rows: &[Vec<usize>], held_from: usize, past: bool, second: bool) -> Result<Vec<(Vec<i128>, Vec<i128>)>> {
@@ -300,7 +300,7 @@ impl crate::field::Constitution {
             .collect()
     }
 
-    /// [measurement; the lead, December 1] **A pool's read of each row in one pass**: the chart's columns' covector over every place
+    /// [measurement] **A pool's read of each row in one pass**: the chart's columns' covector over every place
     /// (the tension), the face's read bias's (`Σ_t δz_t`), and the circles' charges' sums and squares over the open places with their
     /// count (in the charges' order: the bank's real parts, then its imaginary ones): what a founding regresses and whitens with.
     pub fn chart_pool_read(&self, rows: &[Vec<usize>], past: bool, second: bool) -> Result<Vec<PoolRow>> {
@@ -325,7 +325,7 @@ impl crate::field::Constitution {
             .collect()
     }
 
-    /// [measurement; the lead, December 1, the expression record §2] **What each candidate facet removes**, read by a forward pass: for a
+    /// [measurement] **What each candidate facet removes**, read by a forward pass: for a
     /// facet `(χ, v)` (its symbols' side `[A]` on `2^(−16)`, its circles' side `[2B]` in the charges' order) the place's drive is `y_t =
     /// rel(Σ_p v_p Qm_p(t), 16)`, and over the open places `G = Σ_t rel(y_t Σ_a δz_t(a) χ(a), 40)` (the code's slope along the facet,
     /// `δz` the face's covector on `2^(−24)`) and `H' = Σ_t rel(y_t² F_t, 24)` with `F_t = rel(Σ_a p_a χ_a², 32) − rel((Σ_a p_a χ_a)², 56)` on `2^(−24)` (its curvature less `ln 2`,
@@ -374,12 +374,12 @@ impl crate::field::Constitution {
         Ok((out, n))
     }
 
-    /// [measurement; the lead, December 1] **A row's faces read by two streams** (a ruler's: the faces at every place, the first a blank).
+    /// [measurement] **A row's faces read by two streams** (a ruler's: the faces at every place, the first a blank).
     pub fn strand_faces_of(&self, classes: &[usize], past: bool, second: bool) -> Result<Vec<crate::field::TowerFace>> {
         Ok(self.strand_pass_with(classes, false, past, second)?.faces)
     }
 
-    /// [measurement; the lead, December 2] **Her read at chosen open places** of a passage read by two streams (the lane chart of the state
+    /// [measurement] **Her read at chosen open places** of a passage read by two streams (the lane chart of the state
     /// her face reads, `D` on `2^(−16)`, the read the budget's gate reads), with her acts' spans: a premise read for a part that would read
     /// her state there. A reading: nothing is trained.
     pub fn strand_reads_at(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize, usize)], places: &[usize]) -> Result<Vec<Vec<i32>>> {
@@ -398,7 +398,7 @@ impl crate::field::Constitution {
             .collect()
     }
 
-    /// [measurement; the Opus thread's order of December 4, 04:05 UTC (the ring's write-back, its heads on the medium)] **The medium at
+    /// [measurement] **The medium at
     /// chosen open places**: the state the first tick begins from at each place's open site (`x⁰`, its opening as the strand pass forms it),
     /// read as her read is (each lane a ratio to its own power, `lane_chart`), on `2^(−16)`: what the ring's heads read where they read the
     /// medium in place of her read. A ruler.
@@ -419,11 +419,11 @@ impl crate::field::Constitution {
             .collect()
     }
 
-    /// [measurement; the lead, December 2] **What each receiver puts on the written symbol at each open place**, read by two streams with
+    /// [measurement] **What each receiver puts on the written symbol at each open place**, read by two streams with
     /// her acts: `[g, f(x), p(x), q(x)]` on `2^(−16)`, the fovea's budget's gate (zero where no shares join her face), the fovea's share
     /// of the place's symbol, her own face's and the joined face's (place 0 none). A reading of which route codes a place.
     ///
-    /// [the lead, December 2] With a fifth entry, the share of the place's symbol under **the two receivers' precision-weighted meet** (the
+    /// With a fifth entry, the share of the place's symbol under **the two receivers' precision-weighted meet** (the
     /// formal thread's closure law of December 1 20:57 UTC, read here as a ruler before any build): `log₂ m(u) = (H_f log₂ p(u) + H_p log₂
     /// f(u)) / (H_p + H_f)`, normalized, `p` her own face, `f` the fovea's own face (its shares with the no-source share spread over the
     /// alphabet), `H` each one's entropy in bits: each receiver weighed by its precision, the inverse of its spread, with no gate learned.
@@ -470,7 +470,7 @@ impl crate::field::Constitution {
             .collect()
     }
 
-    /// [measurement; the lead, December 2, the formal thread's G5 and G6 of 05:57 UTC] **The two receivers' parts at each open place**, read
+    /// [measurement] **The two receivers' parts at each open place**, read
     /// by two streams with her acts: the written symbol, her own face's codes and the fovea's own face's (its shares with the no-source share
     /// spread over the alphabet), each on `2^(−20)` bits, their entropies, and the joined face's code of the symbol (`None` where the fovea's
     /// shares hold no symbol, place 0 none), and the fovea's own face's numerators over `2^16 A`. A ruler's operand for a meet weighed by
@@ -509,7 +509,7 @@ impl crate::field::Constitution {
             .collect()
     }
 
-    /// [measurement; the lead, December 2] **A meet's code of `x`** from the two receivers' codes, her face weighed `wf` and the fovea's `wp`
+    /// [measurement] **A meet's code of `x`** from the two receivers' codes, her face weighed `wf` and the fovea's `wp`
     /// in the pool's numerator (`log₂ m = −(wf c_p + wp c_f)/(wp + wf)`, so `wp ∝` her spread and `wf ∝` the fovea's), normalized under the
     /// field's exponential: with `wp = H_p`, `wf = H_f` it is [`Constitution::meet_terms`]'s meet. A ruler.
     pub fn meet_code(&self, cp: &[i64], cf: &[i64], wp: i128, wf: i128, x: usize) -> i64 {
@@ -524,7 +524,7 @@ impl crate::field::Constitution {
         crate::field::face_code(face.masses[x], face.total)
     }
 
-    /// [measurement; the lead, December 2, the formal thread's G21] **The fovea's hypotheses at each open place without the kinds' key**, read
+    /// [measurement] **The fovea's hypotheses at each open place without the kinds' key**, read
     /// by two streams with her acts: the written symbol, her own face's codes (the face the switched series joins, on `2^(−20)` bits), and
     /// each hypothesis as `(the class it reads, its evidence with no kind's log-weight on the codes' grain, its kind, the place it reads)`
     /// ([`crate::field::fovea::FoveaRows::hypothesis_lags`]), and the kinds' log-weights the field gives the place; place 0 none. A ruler
@@ -558,7 +558,7 @@ impl crate::field::Constitution {
             .collect()
     }
 
-    /// [measurement; the lead, December 2, the formal thread's G28] **The question's head's mean read for an act `(q, a)`** as the engine
+    /// [measurement] **The question's head's mean read for an act `(q, a)`** as the engine
     /// reads it ([`crate::field::fovea::FoveaRows::head_end`] over her face's codes before the fovea, then the question's mean read to that
     /// end), the end, and the operand's end read from the act's side ([`crate::field::fovea::FoveaRows::tail_start`]). A ruler's operand.
     pub fn strand_head_mean(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize, usize)], q: usize, a: usize) -> Result<(Vec<i32>, usize, usize)> {
@@ -583,7 +583,7 @@ impl crate::field::Constitution {
         Ok((crate::field::fovea::FoveaRows::question_mean(&reads, q, end, dw), end, tail))
     }
 
-    /// [measurement; the lead, December 2, the formal thread's G24] **What the switch outside every act needs at each open place**, read by
+    /// [measurement] **What the switch outside every act needs at each open place**, read by
     /// two streams with her acts: the written symbol, her own face's code of it, and where the fovea's shares hold a symbol its numerator of
     /// it `fnum(x)` and her mean of its numerators `Σ_u p(u) fnum(u)` (over `2^16 A`, the nearest quotient by her total, as
     /// [`Constitution::switch_evidence`] reads them), and the joined face's code of it as the field reads it (codes on `2^(−20)` bits; place
@@ -620,7 +620,7 @@ impl crate::field::Constitution {
             .collect()
     }
 
-    /// [measurement; the lead, December 2, the formal thread's G7 of 06:09 UTC] **A series meet's code of `x`**: the two receivers' evidence
+    /// [measurement] **A series meet's code of `x`**: the two receivers' evidence
     /// added, `log₂ m = −(c_p np/dp + c_f nf/df)` normalized under the field's exponential (each receiver's codes tempered by `n/d`; at
     /// `1/1` both, `m ∝ p f`). A ruler.
     pub fn series_code(&self, cp: &[i64], cf: &[i64], (np, dp): (i128, i128), (nf, df): (i128, i128), x: usize) -> i64 {
@@ -634,7 +634,7 @@ impl crate::field::Constitution {
         crate::field::face_code(face.masses[x], face.total)
     }
 
-    /// [measurement; the lead, December 2, the formal thread's G14] **Each kind's shares at each open place**, read by two streams with her
+    /// [measurement] **Each kind's shares at each open place**, read by two streams with her
     /// acts: the held lags' and the mirrors' shares by class and each standing centre's `(h, class, share)`, on `2^(−16)` (empty where the
     /// fovea's hypotheses are not weighed). A ruler's operand.
     #[allow(clippy::type_complexity)]
@@ -643,7 +643,7 @@ impl crate::field::Constitution {
         Ok((0..classes.len()).map(|t| (pass.fovea_kinds.get(t).cloned().unwrap_or_default(), pass.fovea_prior.get(t).cloned().unwrap_or_default())).collect())
     }
 
-    /// [measurement; the lead, December 2, the formal thread's G50 and G60] [`Constitution::strand_faces_acted`] with the switch's `ρ` at every
+    /// [measurement] [`Constitution::strand_faces_acted`] with the switch's `ρ` at every
     /// place (on `2^(−16)`, empty where the fovea holds no switch) and the fovea's shares by class (on `2^(−16)`).
     #[allow(clippy::type_complexity)]
     pub fn strand_faces_rho_acted(&self, classes: &[usize], past: bool, second: bool, acts: &[(usize, usize, usize)]) -> Result<(Vec<crate::field::TowerFace>, Vec<i64>, Vec<Vec<(usize, i64)>>)> {
@@ -651,7 +651,7 @@ impl crate::field::Constitution {
         Ok((pass.faces, pass.fovea_rho, pass.fovea))
     }
 
-    /// [measurement; the lead, December 2, the formal thread's V1] [`Constitution::strand_faces_rho_acted`] with each place's kinds' shares
+    /// [measurement] [`Constitution::strand_faces_rho_acted`] with each place's kinds' shares
     /// by class (the held lags', the mirrors', the runs begun at an edge and the keys, where they stand) and its centres' (each `(h, class,
     /// share)`, the units' edges among them), on `2^(−16)`: who paid a place's share of the written symbol.
     #[allow(clippy::type_complexity)]
@@ -665,7 +665,7 @@ impl crate::field::Constitution {
         Ok(self.strand_pass_acted(classes, false, past, second, &[], acts)?.faces)
     }
 
-    /// [measurement; the lead, December 1] **Each row's code over its own answer**, read by two streams: for each row and its answer's
+    /// [measurement] **Each row's code over its own answer**, read by two streams: for each row and its answer's
     /// first place `from` (her act's, [`crate::field::Region::acts`]), `Σ_(t ≥ from) −log₂ p̂_t(u_t)` on the code's grain, with the places counted. The reference answer's own code at
     /// the panel's rows, a read whose scatter is the rows' and not a draw's (a write is a draw at the field's temperature).
     pub fn strand_codes_from(&self, rows: &[(Vec<usize>, usize)], past: bool, second: bool) -> Result<Vec<(i64, usize)>> {
@@ -673,21 +673,21 @@ impl crate::field::Constitution {
         self.strand_codes_acted(&acted, past, second)
     }
 
-    /// [measurement; the lead, December 2, the formal thread's G34] [`Constitution::strand_codes_from`] with each row's acts given (a lined
+    /// [measurement] [`Constitution::strand_codes_from`] with each row's acts given (a lined
     /// row lays its known record and its own as acts, the last one's answer from `from`).
     #[allow(clippy::type_complexity)]
     pub fn strand_codes_acted(&self, rows: &[(Vec<usize>, usize, Vec<(usize, usize, usize)>)], past: bool, second: bool) -> Result<Vec<(i64, usize)>> {
         Ok(self.strand_codes_switched(rows, past, second)?.into_iter().map(|(c, n, _)| (c, n)).collect())
     }
 
-    /// [measurement; the lead, December 2, the formal thread's G40] [`Constitution::strand_codes_acted`] with the switch's `ρ` summed over
+    /// [measurement] [`Constitution::strand_codes_acted`] with the switch's `ρ` summed over
     /// each row's answer places (on `2^(−16)`, zero where the fovea holds no switch).
     #[allow(clippy::type_complexity)]
     pub fn strand_codes_switched(&self, rows: &[(Vec<usize>, usize, Vec<(usize, usize, usize)>)], past: bool, second: bool) -> Result<Vec<(i64, usize, i64)>> {
         use rayon::prelude::*;
         rows.par_iter()
             .map(|(classes, from, acts)| -> Result<(i64, usize, i64)> {
-                // [the lead, December 2] the reference is her act: the fovea's prior reads from its first place
+                // the reference is her act: the fovea's prior reads from its first place
                 let pass = self.strand_pass_acted(classes, false, past, second, &[], acts)?;
                 let mut code = 0i64;
                 let mut n = 0usize;
@@ -702,7 +702,7 @@ impl crate::field::Constitution {
             .collect()
     }
 
-    /// [measurement; the lead, November 30, #1314] **A row's code from `from` on**, read by two streams: `Σ_(t ≥ from) −log₂ p̂_t(u_t)`
+    /// [measurement] **A row's code from `from` on**, read by two streams: `Σ_(t ≥ from) −log₂ p̂_t(u_t)`
     /// on the code's grain, summed over the rows.
     pub fn strand_code_from(&self, rows: &[Vec<usize>], from: usize, past: bool, second: bool) -> Result<i64> {
         use rayon::prelude::*;
@@ -718,7 +718,7 @@ impl crate::field::Constitution {
 }
 
 impl crate::field::Constitution {
-    /// [measurement; the lead, November 30, #1314] **The bank's largest charge** at any open place of the rows, read by two streams: the
+    /// [measurement] **The bank's largest charge** at any open place of the rows, read by two streams: the
     /// scale a founding's search of the chart's columns is read against.
     pub fn chart_charge_top(&self, rows: &[Vec<usize>], past: bool, second: bool) -> Result<i64> {
         use rayon::prelude::*;

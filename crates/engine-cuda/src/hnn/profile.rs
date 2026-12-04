@@ -38,7 +38,7 @@ pub struct FieldTimes {
     /// reads and pairs above.
     pub landmarks: u64,
     pub landmark_ns: u128,
-    /// [measurement; theory, November 12, P50 step 1 and P51] The clock's skins ([`skin_octets`]): the largest batch's store, the octets a reserved
+    /// [measurement] The clock's skins ([`skin_octets`]): the largest batch's store, the octets a reserved
     /// support entry and a site (zero where no head is paced), the support entries `E2` and the dense pairs summed over the batches, and the largest
     /// batch's `E2` beside its dense pairs.
     pub skin_store: u64,
@@ -48,14 +48,14 @@ pub struct FieldTimes {
     pub skin_dense_pairs: u128,
     pub skin_peak_entries: u64,
     pub skin_peak_pairs: u64,
-    /// [measurement; theory, November 12, P50 step 2] A clock's near phases and skins: octets a site.
+    /// [measurement] A clock's near phases and skins: octets a site.
     pub clock_site_octets: u64,
     /// The batches' cut: four fifths of the batch budget less the exponential's face, the last run's.
     pub batch_cut: u64,
 }
 
-/// [measurement; theory, November 12, P54 item 1] The ruler build's arrays whose words' bits it reads, by clock (`field_yard_bits_*`).
-/// [measurement; theory, November 13, P56 item 1] After them, the share `e` by head and by the receiver's kind (definite, open), heads 0 to 3.
+/// [measurement] The ruler build's arrays whose words' bits it reads, by clock (`field_yard_bits_*`).
+/// [measurement] After them, the share `e` by head and by the receiver's kind (definite, open), heads 0 to 3.
 pub const BITS_NAMES: [&str; 31] = [
     "e_score", "e_share", "sb", "ds", "dpb", "skin_l0", "skin_l1", "skin_l2", "skin_l3", "skin_l4", "skin_l5", "skin_l6", "skin_l7", "vf", "qf", "pq", "qf32", "pq32", "ce", "sc", "sw", "sv",
     "e_share_h0_definite", "e_share_h0_open", "e_share_h1_definite", "e_share_h1_open", "e_share_h2_definite", "e_share_h2_open", "e_share_h3_definite", "e_share_h3_open", "dyh",
@@ -89,7 +89,7 @@ pub struct EntryAttributes {
     pub blocks_a_multiprocessor: u32,
 }
 
-/// [measurement; theory, November 13, P61 item 3] A site's map's launch kind: the entry, its rows and cols, whether it reads only the open
+/// [measurement] A site's map's launch kind: the entry, its rows and cols, whether it reads only the open
 /// sites, and whether it adds into its output (`add` for a forward map, `accumulate` for a transposed one).
 pub type MapKind = (&'static str, u32, u32, bool, bool);
 
@@ -137,38 +137,38 @@ pub const TRACE_LAUNCHES: usize = 2600;
 /// The offset of a return's tick in [`FieldProfile::by_tick`].
 pub const RETURN_TICK: u32 = 100;
 
-/// [agent-inferred, November 1] A declared reading (`Resident::profile`): every launch timed alone,
+/// A declared reading (`Resident::profile`): every launch timed alone,
 /// the card synchronized before and after it, by entry; every transfer and allocation timed after the
 /// card's stream has drained, so a run's wall time splits into kernels, copies, allocations and the
 /// host's own work. It moves nothing the field computes.
 #[derive(Clone, Debug, Default)]
 pub struct FieldProfile {
     pub kernels: std::collections::BTreeMap<&'static str, (u64, u128)>,
-    /// [measurement; theory, November 11] Each entry's blocks × block-threads summed over its launches (a reading of the launches' grids; the mean grid is this over the launches).
+    /// [measurement] Each entry's blocks × block-threads summed over its launches (a reading of the launches' grids; the mean grid is this over the launches).
     pub threads: std::collections::BTreeMap<&'static str, u128>,
     pub copies: (u64, u128),
     pub allocations: (u64, u128),
-    /// [measurement; theory, November 12, P50 step 0] The launches made a head at a time (the contact's return: its rows, its
+    /// [measurement] The launches made a head at a time (the contact's return: its rows, its
     /// columns, the skin's return, the spread), by entry and head: launches and ns.
     pub by_head: std::collections::BTreeMap<(&'static str, u32), (u64, u128)>,
-    /// [measurement; theory, November 15 20:38Z] The launches by entry and tick (`k` forward, `RETURN_TICK + k` return): launches and ns.
+    /// [measurement] The launches by entry and tick (`k` forward, `RETURN_TICK + k` return): launches and ns.
     pub by_tick: std::collections::BTreeMap<(&'static str, u32), (u64, u128)>,
     /// The site pairs the forward contact met a head, `Σ_i |S_i^h|` over every row and tick of the runs counted in `FieldTimes::pairs`.
     pub pairs_by_head: Vec<u128>,
     /// Each head's kind as the declaration reads it: `still`, `paced` (a turned ring set that is no depth ring, whose skin reads its
     /// own clock) or `depth`.
     pub head_kinds: Vec<&'static str>,
-    /// [measurement; theory, November 13, P56 item 4] Each copy and take by its call site's line in this file (`copy` or `take`): count and ns.
+    /// [measurement] Each copy and take by its call site's line in this file (`copy` or `take`): count and ns.
     pub by_site: std::collections::BTreeMap<(&'static str, u32), (u64, u128)>,
-    /// [measurement; theory, November 13, P56 item 4] A zeroed take's zeroing by its call site's line: count, ns (timed alone, the stream drained
+    /// [measurement] A zeroed take's zeroing by its call site's line: count, ns (timed alone, the stream drained
     /// before and after) and octets zeroed.
     pub zeroed: std::collections::BTreeMap<u32, (u64, u128, u128)>,
-    /// [measurement; theory, November 13, P61 item 3] A site's maps by launch kind (entry, rows, cols, only_unresolved, add or accumulate):
+    /// [measurement] A site's maps by launch kind (entry, rows, cols, only_unresolved, add or accumulate):
     /// launches, ns and products (sites times rows times cols as launched).
     pub maps: std::collections::BTreeMap<MapKind, (u64, u128, u128)>,
     /// [measurement; P61 item 3] Under `FIELD_TRACE`, each kind's operands' magnitudes and its tiles' proofs ([`MapBits`]).
     pub map_bits: std::collections::BTreeMap<MapKind, MapBits>,
-    /// [measurement; theory, November 13, P57 item 1] Under `FIELD_TRACE` (with the profile): every launch in order, up to
+    /// [measurement] Under `FIELD_TRACE` (with the profile): every launch in order, up to
     /// [`TRACE_LAUNCHES`], with the run it belongs to, the last phase marked, its grid, block, dynamic shared octets, its timed ns
     /// and its head; and each entry's attributes as the driver lowered it, at each block and dynamic shared it was launched with.
     pub trace_on: bool,
@@ -176,32 +176,32 @@ pub struct FieldProfile {
     /// Each traced run's batches' region lengths in sites.
     pub trace_regions: Vec<(u64, Vec<usize>)>,
     pub attributes: std::collections::BTreeMap<(&'static str, u32, u32), EntryAttributes>,
-    /// [measurement; theory, November 13, P58 item 1] The pool by a take's call site's line and its size class in octets: hits, misses (an
+    /// [measurement] The pool by a take's call site's line and its size class in octets: hits, misses (an
     /// allocation), the kept buffers a miss freed and their octets.
     /// [realization; P58 item 1] and the plain takes served by a larger kept buffer in place of an allocation.
     pub pool: std::collections::BTreeMap<(u32, u64), [u64; 5]>,
-    /// [measurement; theory, November 13, G142] At each take that allocated, by its line and class: the takes, and the live, kept and over-budget
+    /// [measurement] At each take that allocated, by its line and class: the takes, and the live, kept and over-budget
     /// octets summed at that take (live and kept before it; over budget the octets by which live, kept and the new buffer passed the batch's
     /// budget). Each kept buffer the budget freed, by its octets. The largest live set the batch's takes reached, and the budget.
     pub pool_pressure: std::collections::BTreeMap<(u32, u64), [u128; 4]>,
     pub pool_freed: std::collections::BTreeMap<u64, u64>,
     pub pool_peak: (u64, u64),
-    /// [measurement; November 30] The card's block: its octets, the takes it served, the most octets its ranges held at once, the
+    /// [measurement] The card's block: its octets, the takes it served, the most octets its ranges held at once, the
     /// takes it refused and their octets, and the free octets and the longest free range at the refusal that left the most free.
     pub block: [u64; 7],
     /// [measurement; G143] The phase (the last mark) of the live set's peak and the live octets by take line there; and each phase's largest live set.
     pub peak_phase: &'static str,
     pub peak_by_line: Vec<(u32, u64)>,
     pub phase_peak: std::collections::BTreeMap<&'static str, u64>,
-    /// [measurement; theory, November 13, P56 item 4] Every timed launch, copy, take and zeroing summed (ns): what a phase's wall holds of the card's.
+    /// [measurement] Every timed launch, copy, take and zeroing summed (ns): what a phase's wall holds of the card's.
     pub timed_ns: u128,
-    /// [measurement; theory, November 16, the blanks' outer sums] Under `FIELD_BLANK_LIVE` (with the profile), a blank's face covector `δz` read
+    /// [measurement] Under `FIELD_BLANK_LIVE` (with the profile), a blank's face covector `δz` read
     /// back after `field_blank_dz` at each return: the returns, the sites the blank kernels walk, the sites with a nonzero `δz` in any symbol, the
     /// entries (sites × symbols) and the nonzero entries.
     pub blank_live: [u128; 5],
 }
 
-/// [measurement; theory, November 12, P50 step 0b] The card's yardsticks ([`Resident::yardsticks`]): each reading as (rate a
+/// [measurement] The card's yardsticks ([`Resident::yardsticks`]): each reading as (rate a
 /// second, count, seconds).
 #[derive(Clone, Debug)]
 pub struct Yardsticks {
@@ -262,7 +262,7 @@ impl<'c> Resident<'c> {
         }
     }
 
-    /// [measurement; theory, November 13, P56 item 4] Each phase's timed card ns, when traced and profiled.
+    /// [measurement] Each phase's timed card ns, when traced and profiled.
     pub fn phase_card(&self) -> Vec<(&'static str, u128)> {
         self.phase_card.borrow().1.iter().map(|(k, v)| (*k, *v)).collect()
     }
@@ -272,7 +272,7 @@ impl<'c> Resident<'c> {
         self.profile.as_ref().map(|p| p.borrow().clone())
     }
 
-    /// [measurement; theory, November 12, P50 step 0b] **The card's yardsticks** (`kernels/field.cu`, `field_yard_*`): narrow
+    /// [measurement] **The card's yardsticks** (`kernels/field.cu`, `field_yard_*`): narrow
     /// products a second from a site's map held in shared memory (one thread a cell, and one thread a tile of four outputs by
     /// four sites), and octets a second on a store of 2^28 words of 32 bits read in order, written in order, and gathered eight
     /// words at a random entry of a random row of `entries` entries. Each reading is timed alone, after a calibrating launch,
@@ -361,7 +361,7 @@ impl<'c> Resident<'c> {
         out
     }
 
-    /// [measurement; theory, November 13, P61 item 3] **A site's map's launch read by kind**, under the profile: its launches, ns (the launch just
+    /// [measurement] **A site's map's launch read by kind**, under the profile: its launches, ns (the launch just
     /// made) and products (`words.t · rows · cols`). Under `FIELD_TRACE` its operands are read by the bits ruler (`field_yard_rows_max`, each site's
     /// largest word a row), and its tiles of [`MAP_TILE`] sites judged by [`tile_proves`]: `k` terms a sum, the weight's largest `wmax` (read from
     /// the material where not given) against the one operand (a forward or transposed map), or the covector against the input (an outer sum, `k`
@@ -423,7 +423,7 @@ impl<'c> Resident<'c> {
         Ok(())
     }
 
-    /// [measurement; theory, November 12, P50 step 3] The turn's series against the wide one on the card (`field_series_check`): for each argument
+    /// [measurement] The turn's series against the wide one on the card (`field_series_check`): for each argument
     /// `b`, the narrow series' face and `exp_series_dev(0, b)`'s, `[narrow re, narrow im, wide re, wide im]`.
     pub fn series_check(&self, bs: &[i64]) -> Result<Vec<i64>> {
         let card = self.card;
@@ -434,7 +434,7 @@ impl<'c> Resident<'c> {
         card.fetch_range(&out, 0, 4 * bs.len()).map_err(device)
     }
 
-    /// [measurement; theory, November 12, P54 item 1] The ruler build's histogram slot of one array at one clock.
+    /// [measurement] The ruler build's histogram slot of one array at one clock.
     #[cfg(feature = "ruler-bits")]
     pub(crate) fn bits_slot(&self, array: usize, tick: usize) -> Result<u64> {
         let mut b = self.bits.borrow_mut();
@@ -459,7 +459,7 @@ impl<'c> Resident<'c> {
         self.launch("field_yard_bits_words", Self::cells(count as u64), THREADS, &mut [arg(&mut ap), arg(&mut kd), arg(&mut n), arg(&mut slot)])
     }
 
-    /// [measurement; theory, November 12, P54 item 1] The ruler build's histograms: `[array][tick][bits]`, the arrays in `BITS_NAMES`' order.
+    /// [measurement] The ruler build's histograms: `[array][tick][bits]`, the arrays in `BITS_NAMES`' order.
     #[cfg(feature = "ruler-bits")]
     pub fn bits_histograms(&self) -> Option<Vec<u64>> {
         self.bits.borrow().as_ref().and_then(|b| self.card.fetch(b).ok())

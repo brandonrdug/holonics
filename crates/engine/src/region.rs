@@ -84,7 +84,7 @@ use crate::field::*;
 #[allow(unused_imports)]
 use rayon::prelude::*;
 
-/// [definition; agent-inferred, November 1] A region: each site's class, whether it is
+/// [definition] A region: each site's class, whether it is
 /// unresolved (read, and compared with its class), and the sites carried as faces. A site carried as
 /// a face (`faces[t]`, its classes' shares on `2^(−16)`, [`shares`]) opens on the mixture of its
 /// classes' rows, `Σ_a w_a E(a)`, and so for its strand neighbours' rows (`E₋`, `E₊`), and holds no
@@ -102,16 +102,16 @@ pub struct Region<'a> {
     pub locked: &'a [bool],
     /// Each carried site's echo (§15.3, [`Echo`]); empty where no site carries one.
     pub echo: &'a [Option<Echo>],
-    /// [definition; agent-inferred, November 2, §16.23] **The sites the open ones were drawn from**: `m` where the
+    /// [definition] **The sites the open ones were drawn from**: `m` where the
     /// region's `K` unresolved sites are a state of a reading order of `m` sites, so its code is weighed `m/K`
     /// ([`Region::weight`]); `None` where the open sites are the whole of what is read (weight one).
     pub domain: Option<usize>,
-    /// [definition; agent-inferred, November 3, §16.24] **The answer port**, where one is compared through its coupling:
+    /// [definition] **The answer port**, where one is compared through its coupling:
     /// every site from `start` to the region's end is open, and their faces are compared with `target` (the answer's
     /// cells, never the void) by the coupling at temperature one ([`crate::coupling::coupling_code`]), an
     /// unused place writing `void`. `None` where every open site is compared at its own place.
     pub port: Option<Port<'a>>,
-    /// [definition; the lead, November 18, the frontier record §6; `agent-inferred`] **A region read as a known stream**: every site hears only
+    /// [definition] **A region read as a known stream**: every site hears only
     /// what stands before it (the tick under [`crate::contact::Sided::Before`]: the support's and the crowds' side, a still head's class count,
     /// the opening's and the moments' after rows, the odd strand contacts, the circles from the right; the region's first site meets no
     /// source), the level is not heard, the field reads it once, and its opening is compared as the retarded one
@@ -120,7 +120,7 @@ pub struct Region<'a> {
     /// ([`Constitution::strand_pass`]). Where the field reads twice, the one read stands for both in the section's mean
     /// ([`Constitution::returned`]). Unset is the law as it stood.
     pub before: bool,
-    /// [definition; the lead, November 18, the frontier record §6; `agent-inferred`] **A passage read by two streams**
+    /// [definition] **A passage read by two streams**
     /// ([`Constitution::strand_pass`]): the region's sites, every one known, are the known stream (each hearing only what stands before
     /// it, as under [`Region::before`]), and at every place past the first an open place of a second stream reads what stands before it
     /// and is compared with the symbol there at weight one. Its faces are the open places', one a place (none at the first), so one
@@ -133,14 +133,14 @@ pub struct Region<'a> {
     /// for both reads where the field reads twice; the opening is compared as the retarded one. Refused where a site is open or
     /// carried, or the region has a port.
     pub strand: bool,
-    /// [definition; the lead, November 18, the record of the two streams §9; `agent-inferred`] **The strand's odd contacts face the past**:
+    /// [definition] **The strand's odd contacts face the past**:
     /// in a region read one-sided ([`Region::before`], [`Region::strand`]) an odd plain contact's mate is the second site before (the two
     /// nearest places that have arrived are then a site's two mates, as the sites before and after are under the law), and a circle of
     /// odd contact is scanned from the left with its own gate and drive. Unset, an odd contact has no mate in such a region and its
     /// circle stays at rest. Why: on the two-stream line's state the plain contacts carry 0.99 nats to the frontier and the circles
     /// 0.46 (`read-far`'s settings `8` and `7`), and half of each stood idle in a one-sided stream. No meaning on a region of the law.
     pub past: bool,
-    /// [definition; the lead, November 18, the record of the two streams §15; `agent-inferred`] **The row of the site after reads the
+    /// [definition] **The row of the site after reads the
     /// second site before**: in a region read one-sided ([`Region::before`], [`Region::strand`]) a site's opening takes, with its own
     /// row and the row of the site before it (`E₋`), the row `E₊` of the second site before it, and the open place at a place the row
     /// of the second known site before its place, where unset `E₊` reads no site there (the site after has not arrived). Why: read on
@@ -148,7 +148,7 @@ pub struct Region<'a> {
     /// half and the third at a fifth, and no tick carries a farther place in; the frontier binds about three places, and `E₊`'s
     /// entries, as many as `E₋`'s, stood idle in a one-sided stream. No meaning on a region of the law.
     pub second: bool,
-    /// [definition; the lead, November 23; `agent-inferred`] **What a
+    /// [definition] **What a
     /// strand's open places are compared with**: in a passage read by two streams ([`Region::strand`]) the known stream is `classes`
     /// and the open place at each place is compared with `targets` there, one a site. Her own draft can then stand in the known stream
     /// while the passage's own symbols are what each place is compared with: each place is read from what she wrote before it and
@@ -157,7 +157,7 @@ pub struct Region<'a> {
     /// compared with the known stream's own symbols. Refused on a region that is not read by two streams. A target of [`UNCOMPARED`]
     /// leaves its place uncompared: it is read and returns nothing (an act's own places, where the world answers the act).
     pub targets: Option<&'a [usize]>,
-    /// [definition; the lead, November 25, Fable's construction (the cut ruler's record of that day)] **A passage read as its
+    /// [definition] **A passage read as its
     /// consecutive stretches**: in a passage read by two streams ([`Region::strand`]), the known stream's places where a stretch after the
     /// first begins, ascending. Each is a cut at [`JOINED_MASK`]: an open place hears the definite sites of its own stretch one by one as
     /// the law's open row does, and those of the stretches before it only as a definite receiver hears far (its probe's classes one by
@@ -167,18 +167,18 @@ pub struct Region<'a> {
     /// stores and the address at a cut bring back half of what a cut costs (0.211 to 0.100 nats a place over the law, untrained). None
     /// where the passage is one stretch.
     pub stretches: Option<&'a [usize]>,
-    /// [definition; the lead, December 2, the formal thread's answer on the first item] **Her acts**: in a passage read by two streams, the
+    /// [definition] **Her acts**: in a passage read by two streams, the
     /// span of each of her acts, its first place and the place after its last, in ascending order (the writer's written places from her
     /// first, each terrain record's answer with its line feed, a panel row's reference), which the fovea's place-relative hypotheses are
     /// laid from ([`crate::field::fovea::FoveaRows::prior`]): a place inside an act reads that act's first place, and a place outside every
     /// act none. None where the region names no act. Why spans: a region holds several records, and a centre laid from one record's answer
-    /// would stand on through the records after it, reading their places as its mirror. [December 2] Each act carries its question's
+    /// would stand on through the records after it, reading their places as its mirror. Each act carries its question's
     /// first place before its span, `(question, first, after last)`: the question is what her act answers (a record's expression, a
     /// panel row's prompt, the writer's prompt), and the fovea's kinds read it ([`crate::field::fovea::FoveaRows::asked`]).
     pub acts: Option<&'a [(usize, usize, usize)]>,
 }
 
-/// [definition; agent-inferred, November 3, §16.24] **An answer port** ([`Region::port`]): the place its open strand
+/// [definition] **An answer port** ([`Region::port`]): the place its open strand
 /// starts, the void class an unused place writes, and the cells it is compared with; [§16.47] compared through the
 /// coupling, or at its boundary (`boundary`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -191,24 +191,24 @@ pub struct Port<'a> {
     /// takes no covector (the near field's margin a writer's state keeps past its front, so the faces before it are the
     /// whole room's).
     pub stop: Option<usize>,
-    /// [definition; agent-inferred, November 5, the unified-theory reading of 23:26] **Which of its places are heard** (none:
+    /// [definition] **Which of its places are heard** (none:
     /// every place before the stop), indexed by the region's sites: a place not heard is read and not compared, and takes no
     /// covector, as one past the stop. A writer's state compares its front octave whole and, past it, one keyed place an
     /// octave (b2's far share), the places between read on the one-rate clock and not compared.
     pub heard: Option<&'a [bool]>,
-    /// [definition; agent-inferred, November 6, the unified-theory reading of 06:50, E] **The room is cut to its windows**
+    /// [definition] **The room is cut to its windows**
     /// ([`Region::window`]): where set, a receiver's row is met only at the question's sites, the silent stretch's first
     /// place and the places within `(NEAR − 1)·ticks` of a heard one; every other receiver meets no source that tick. A field with carry
     /// circles keeps the room whole ([`Declaration::room_window`]): a circle carries a place's state the whole strand inside one tick.
     pub window: bool,
-    /// [definition; agent-inferred, November 6, the unified-theory reading of 11:49] **Compared on its letters off the void**: each
+    /// [definition] **Compared on its letters off the void**: each
     /// open place of the port on its target's class within the letters, `−log₂(m_a/(T − m_∅))`, the release's own draw where the
     /// end is given (a place before the end draws from its face restricted to the letters), so the void logit takes no covector
     /// there; a resolved place carries no face and is not compared ([`letters_reading`]).
     pub letters: bool,
 }
 
-/// [definition; agent-inferred, November 3, §16.24] **A port's reading**: its coupling code on `2^(−20)` bits and each
+/// [definition] **A port's reading**: its coupling code on `2^(−20)` bits and each
 /// place's covector `p̂_i − r_i` on the face covector's `2^(−24)` (the face's own shares less the target the coupling
 /// places there), from the faces at its places (each `(masses, total)`). The host's return and the card's read the same
 /// rows from the same faces.
@@ -239,7 +239,7 @@ pub fn port_reading(faces: &[(&[u128], u128)], port: &Port) -> Result<(Vec<Vec<i
     Ok((rows, read.code))
 }
 
-/// [definition; agent-inferred, November 5, §16.47] **A port compared at its boundary**: each place is compared with
+/// [definition] **A port compared at its boundary**: each place is compared with
 /// whether the answer has ended there, never with which letter it holds. Where the target holds a letter (a place before
 /// `target.len()`) the event is a letter, coded `−log₂(1 − p̂_void)`, and its covector `p̂ − r` takes `r` as the face's
 /// own letter shares renormalized off the void, `r_void = 0` and `r_a = p̂_a / (1 − p̂_void)`: the void's entry is
@@ -308,7 +308,7 @@ pub(crate) fn boundary_reading(faces: &[(&[u128], u128)], port: &Port) -> Result
 }
 
 impl Region<'_> {
-    /// [definition; agent-inferred, November 6, the unified-theory reading of 06:50, E] **The windows a cut room computes**
+    /// [definition] **The windows a cut room computes**
     /// ([`Port::window`]): every site before the port, the silent stretch's first place ([`Constitution::silent_stretch`]) and each
     /// heard open place, each with the `(NEAR − 1)·ticks` places on either side; none where the port does not cut its room.
     /// Why exact (the unified-theory reading of 06:50): a silent place is no one's far source, so in one tick a receiver hears
@@ -337,7 +337,7 @@ impl Region<'_> {
         Some(out)
     }
 
-    /// [definition; agent-inferred, November 2, §16.23] **A state's weight in the joint code**, `(m, K)`: of the `m`
+    /// [definition] **A state's weight in the joint code**, `(m, K)`: of the `m`
     /// sites of its domain `K` are open, so the region's code `Σ_open −log₂ p̂` read at `m/K` is an unbiased reading of
     /// the order-averaged joint code `E_σ L_σ` when `K` is uniform on `1..m` and the open set uniform given `K` (the
     /// order-agnostic bound). `(K, K)` where no domain is declared, and `(1, 1)` with nothing open. A port's sites are
@@ -351,7 +351,7 @@ impl Region<'_> {
     }
 }
 
-/// [definition; the lead, November 23, an act answered in kind; `agent-inferred`] **A place read and not compared**: a target of a
+/// [definition] **A place read and not compared**: a target of a
 /// passage read by two streams ([`Region::targets`]) that leaves its place out of the comparison. The place is read as every place is,
 /// in its known stream and as an open place, and its face takes no covector and counts in no code. Why: in an act answered in kind the
 /// act's own places are her draft, and a comparison there would deposit toward her own act (G169's drift) or against a passage that is
@@ -359,7 +359,7 @@ impl Region<'_> {
 /// the act as known context (the formal thread's record of November 23, §3.1).
 pub const UNCOMPARED: usize = usize::MAX;
 
-/// [definition; agent-inferred, November 1] **A read leaves its own echo out** (the dispersing field's
+/// [definition] **A read leaves its own echo out** (the dispersing field's
 /// §15.3): a site carried as a face is read through contacts both ways, so its face returns to it a
 /// round trip later; the read it meets is its cavity field, `z ← z − B ℓ`, with `ℓ` the logits its
 /// carried face was formed from and `B` its echo on `2^(−63)`, the round trip's share read on the read
@@ -401,7 +401,7 @@ impl Constitution {
             return refuse("a region needs one class and one resolution a site, and two sites to meet");
         }
         // A triad's third leg is read at the site after (`triad_products`), which a known stream's site has not met; no one-sided triad is built.
-        // [definition; the lead, November 22] A crossing triad's three legs stand at the site itself (`Declaration::crossing`), so the reason
+        // [definition] A crossing triad's three legs stand at the site itself (`Declaration::crossing`), so the reason
         // does not reach it: a known stream reads a crossing triad as every other place does.
         if self.sided(region) && self.declaration.triads > 0 && !self.declaration.crossing {
             return refuse("a known stream on a field with triads, whose third leg is the site after");
@@ -444,7 +444,7 @@ impl Constitution {
         Ok(())
     }
 
-    /// [definition; agent-inferred, November 1] **A definite site** (§14.1): known (resolved and
+    /// [definition] **A definite site** (§14.1): known (resolved and
     /// carrying no mixture) or locked (a foil). Only definite sources are heard past the near field.
     pub(crate) fn definite(region: &Region, t: usize) -> bool {
         (!region.unresolved[t] && Self::carried(region, t).is_none()) || region.locked.get(t).copied().unwrap_or(false)
@@ -455,14 +455,14 @@ impl Constitution {
         region.faces.get(t).and_then(Option::as_ref)
     }
 
-    /// [definition; agent-inferred, November 3, §16.28] **An open site is silent on the strand**: unresolved and carrying
+    /// [definition] **An open site is silent on the strand**: unresolved and carrying
     /// no face, nothing has arrived there, so it adds nothing to any site's moment and its clock runs at the strand's own
     /// place (`κ = 1`). Its own opening (`E(∗)` with its neighbours' contact rows) is its own and stays.
     pub(crate) fn silent(region: &Region, t: usize) -> bool {
         region.unresolved[t] && Self::carried(region, t).is_none()
     }
 
-    /// [definition; agent-inferred, November 5, the unified-theory reading of 21:07] **A silent stretch past the last arrival
+    /// [definition] **A silent stretch past the last arrival
     /// is one passage**: the first silent place past a region's last arrival (its last site that is not silent), or the
     /// region's length where none is. Past it every place runs the free clock at that place's rate (its expected duration
     /// from the tick before's face there, bare at the first tick), so a place `D` past the last arrival reads the clock
@@ -480,7 +480,7 @@ impl Constitution {
     }
 }
 
-/// [the lead, December 2] The first place of the act place `t` stands in ([`Region::acts`]), none outside every act.
+/// The first place of the act place `t` stands in ([`Region::acts`]), none outside every act.
 pub fn act_at(acts: &[(usize, usize, usize)], t: usize) -> Option<usize> {
     question_at(acts, t).map(|(_, a)| a)
 }

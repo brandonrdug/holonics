@@ -19,7 +19,7 @@ pub(crate) struct ClockReturn {
     pub(crate) gtau: Vec<Vec<i128>>,
     pub(crate) gsig: Vec<Vec<i128>>,
     pub(crate) dm: Vec<i128>,
-    /// [the lead, November 25] The second fades' moments' covector, where the pass's opening read them ([`Declaration::twin`]); empty
+    /// The second fades' moments' covector, where the pass's opening read them ([`Declaration::twin`]); empty
     /// elsewhere.
     pub(crate) dm_twin: Vec<i128>,
 }
@@ -32,7 +32,7 @@ impl ClockReturn {
 
 impl Constitution {
 
-    /// [definition; agent-inferred, November 5, §16.44] **A blank's clock returns through its face**: its rate
+    /// [definition] **A blank's clock returns through its face**: its rate
     /// `κ = 1 + Σ_a p_a c[a]` on each paced head moves with the face, so its covector `δκ` (the clocks' suffix sums at the
     /// blank) reaches the face's logits as `δz_b = Σ_h ln 2 · p_b (c_h[b] − Σ_a p_a c_h[a]) δκ_h` (the face's own Jacobian,
     /// `z` in bits), and then the readout's reverse at the state the face was read off: the encoding's bias and rows, the
@@ -90,7 +90,7 @@ impl Constitution {
     /// into `g` on each family's natural grain (a face family's `Σ δz` on `2^(−24)`, a material family's `Σ δz x` on
     /// `2^(−40)`), which the reverse's law tests read against the code's difference.
     pub(crate) fn returned(&self, region: &Region, pass: &Forward, g: &mut [i128]) -> Result<()> {
-        // [definition; the lead, November 18] A passage read by two streams returns through the strand's own reverse; read once, its return
+        // [definition] A passage read by two streams returns through the strand's own reverse; read once, its return
         // stands for both reads where the field reads twice (as a known stream's does, below).
         if let Some(strand) = pass.strand.as_deref() {
             for _ in 0..if self.declaration.mark { 2 } else { 1 } {
@@ -99,7 +99,7 @@ impl Constitution {
             return Ok(());
         }
         self.returned_with(region, pass, g, None, None, None, None, None, None, None)?;
-        // [definition; agent-inferred, November 14, G180] Where the field reads twice both reads are compared: the first read's own return is
+        // [definition] Where the field reads twice both reads are compared: the first read's own return is
         // added beside the second's, and the consumer halves the section's sum once ([`Constitution::read_and_return`]), so the comparison is the two
         // reads' mean and at the founding (the reads equal) it is the one read's, bit for bit. Why: G180 read the first read, which no
         // comparison reached, drifting off its agreement with the passage (0.012 nats a place at one-place masks, 0.060 at whole masks) while
@@ -107,7 +107,7 @@ impl Constitution {
         if let Some(first) = pass.first.as_deref() {
             self.returned_with(region, first, g, None, None, None, None, None, None, None)?;
         } else if self.declaration.mark && region.before {
-            // [definition; the lead, November 18; `agent-inferred`] A known stream is read once ([`Region::before`]). In a field that reads twice
+            // [definition] A known stream is read once ([`Region::before`]). In a field that reads twice
             // its one read stands for both: its return enters the section's sum twice, so the mean the consumer takes is its own covector
             // at the weight every other region's has. (A ruler's forward at `3` or `4` returns once and is halved with the rest: a reading.)
             self.returned_with(region, pass, g, None, None, None, None, None, None, None)?;
@@ -115,7 +115,7 @@ impl Constitution {
         Ok(())
     }
 
-    /// [agent-inferred, November 3, §16.39] **One tick's return**: the covector `dx` of a tick's output faces carried back
+    /// **One tick's return**: the covector `dx` of a tick's output faces carried back
     /// through its pair contact, its current and contact and its charts to the covector of its input faces, the material's
     /// covector added into `g`, the moments' into `dm` and the clocks' into `gtau` and `gsig` (with the contact covector's
     /// shares and the currents' covectors where read). A region's reverse reads its ticks through it in reverse order; a
@@ -151,7 +151,7 @@ impl Constitution {
         for t in 0..sites {
             transposed(&self.theta[l.w..l.w + dw * f], reaches.w, f, dxs[t], MATERIAL_BITS, &mut dc[t * f..(t + 1) * f])?;
         }
-        // [definition; theory, November 12, the triad record §4] **The triads' reverse** ([`Declaration::triads`]): `W_T`'s covector the outer
+        // [definition] **The triads' reverse** ([`Declaration::triads`]): `W_T`'s covector the outer
         // sum over sites of `δx(t)` against `c^T(t)` (unreleased, as `W`'s); `δc^T(t) = W_Tᵀ δx(t)` released to the covector's grain; then the
         // products' covectors through their producing operands ([`triad_back`]), each slot one place's. Their charts' covectors follow below.
         let (triads, j2, j6) = (d.triads, 2 * d.triads, 6 * d.triads);
@@ -189,13 +189,13 @@ impl Constitution {
                 db[s * f + half + e] = fit64(db[s * f + half + e] as i128 + release(ar * gi - ai * gr, FACE_BITS))?;
             }
         }
-        // [definition; theory, November 11 17:25 and November 12 (G98)] **The carry circles' reverse**, with the producing operands (`a`, `b`,
+        // [definition] **The carry circles' reverse**, with the producing operands (`a`, `b`,
         // `γ`, `q`, `ℓ` and `Q`'s operand `Qm(t) = Q(t ∓ 1)` of the forward), each circle in the opposite strand order, one release a step. With
         // `X(t)` the covector of `Qm(t)` and `u` the covector of `Q(t)` (`X(t ± 1)`, the next site of the reverse): `δa(t) = conj(Qm(t)) δp(t)`,
         // `δγ(t) = conj(Qm(t)) u` released at the face's grain, `X(t) = conj(a(t)) δp(t) + conj(γ(t)) u`; then off the chain the gate's and the
         // coupling's covectors `δq`, `δℓ` and the drive's `δb(t) = κ(t) u` ([`carry_gate_return`]).
         let mut dqh = vec![0i64; sites * c2];
-        // [the lead, November 19] The pump chart's covector where the circles are pumped ([`Declaration::pump`]).
+        // The pump chart's covector where the circles are pumped ([`Declaration::pump`]).
         let pumped = d.pump;
         let mut dph = vec![0i64; if pumped { sites * c2 } else { 0 }];
         // [the strand's known stream] A circle scanned from the right stood at rest there, and returns nothing.
@@ -224,7 +224,7 @@ impl Constitution {
                     da[o * f + e] = fit64(release(qr * ogr + qi * ogi, FACE_BITS))?;
                     da[o * f + half + e] = fit64(release(qr * ogi - qi * ogr, FACE_BITS))?;
                     (tr, ti) = (release(oar * ogr + oai * ogi, FACE_BITS), release(oar * ogi - oai * ogr, FACE_BITS));
-                    // [definition; the lead, December 1] Where the chart read this charge at the open place (the last tick), its covector
+                    // [definition] Where the chart read this charge at the open place (the last tick), its covector
                     // of `Qm(t)` joins the open place's ([`crate::field::chart::ChartRows::charges_returned`]).
                     if let (Some(cd), Some(c)) = (chart_dq, self.chart.as_ref()) {
                         if let Some(kk) = (k + c.circles).checked_sub(circles) {
@@ -233,7 +233,7 @@ impl Constitution {
                         }
                     }
                 }
-                // [the lead, November 19] The pump's reflection returns `η conj(u)` beside the turn's `conj(γ) u`, in the turn's one release
+                // The pump's reflection returns `η conj(u)` beside the turn's `conj(γ) u`, in the turn's one release
                 // ([`Declaration::pump`]); zero where the circles are not pumped.
                 let (er, ei) = if pumped { (cell.eta[t * c2 + k] as i128, cell.eta[t * c2 + circles + k] as i128) } else { (0, 0) };
                 xr = i128::from(fit64(release(ar * gr + ai * gi, FACE_BITS) + tr + release(yr * ur + yi * ui + er * ur + ei * ui, GAMMA_BITS))?);
@@ -258,7 +258,7 @@ impl Constitution {
                 dqh[t * c2 + circles + k] = dl;
             }
         }
-        // [definition; the lead, December 1] The chart's facets drove their circles at the known sites: their drives' covector, the circles'
+        // [definition] The chart's facets drove their circles at the known sites: their drives' covector, the circles'
         // `δb` there, returns to the facets' both sides ([`crate::field::chart::ChartRows::drive_returned`]).
         if let (Some(c), Some(at), false) = (self.chart.as_ref(), self.chart_at(), cell.facet_classes.is_empty()) {
             if g.len() < at + c.material_len() {
@@ -287,7 +287,7 @@ impl Constitution {
                 }
             }
             if pumped {
-                // [the lead, November 19] The pump's chart: `Σ_t δp(t) r̂(t)ᵀ` into `P`, and `Σ_t δp(t)` into its bias.
+                // The pump's chart: `Σ_t δp(t) r̂(t)ᵀ` into `P`, and `Σ_t δp(t)` into its bias.
                 let dphs: Vec<&[i64]> = dph.chunks_exact(c2).collect();
                 outer_sum(&mut g[l.pump..l.pump + c2 * dw], dw, &dphs, &r2s)?;
                 for row in &dphs {
@@ -298,7 +298,7 @@ impl Constitution {
             }
         }
         if triads > 0 {
-            // [theory, November 12, the triad record §4] The triads' charts: `Σ_t δ(α, β, γ)(t) r̂(t)ᵀ` into `A`, `B` and `G`, and `Σ_t δ(α, β, γ)(t)`
+            // The triads' charts: `Σ_t δ(α, β, γ)(t) r̂(t)ᵀ` into `A`, `B` and `G`, and `Σ_t δ(α, β, γ)(t)`
             // into their biases.
             let dabgs: Vec<&[i64]> = dabg.chunks_exact(j6).collect();
             outer_sum(&mut g[l.triad..l.triad + j6 * dw], dw, &dabgs, &r2s)?;
@@ -326,7 +326,7 @@ impl Constitution {
                 // The carry circles' charts read the pair chart as `a` and `b` do, so their transposed product joins the read's covector.
                 transposed(&self.theta[l.carry..l.carry + c2 * dw], reaches.carry, dw, &dqh[t * c2..(t + 1) * c2], MATERIAL_BITS, &mut rg)?;
                 if pumped {
-                    // [the lead, November 19] So does the pump's chart, into the same slot (an accumulating transposed read, as the card's).
+                    // So does the pump's chart, into the same slot (an accumulating transposed read, as the card's).
                     let mut rp = vec![0i64; dw];
                     transposed(&self.theta[l.pump..l.pump + c2 * dw], reaches.pump, dw, &dph[t * c2..(t + 1) * c2], MATERIAL_BITS, &mut rp)?;
                     for (slot, &v) in rg.iter_mut().zip(&rp) {
@@ -336,7 +336,7 @@ impl Constitution {
             }
             let mut dr: Vec<i64> = if circles > 0 { ra.iter().zip(&rb).zip(&rg).map(|((&p, &q), &r)| p + q + r).collect() } else { ra.iter().zip(&rb).map(|(&p, &q)| p + q).collect() };
             if triads > 0 {
-                // [theory, November 12] The triads' charts read the pair chart as `a` and `b` do, so their transposed product joins the read's covector
+                // The triads' charts read the pair chart as `a` and `b` do, so their transposed product joins the read's covector
                 // beside the drives' and the circles'.
                 transposed(&self.theta[l.triad..l.triad + j6 * dw], reaches.triad, dw, &dabg[t * j6..(t + 1) * j6], MATERIAL_BITS, &mut rt)?;
                 for (slot, &v) in dr.iter_mut().zip(&rt) {
@@ -370,7 +370,7 @@ impl Constitution {
         if let Some(c) = currents.as_deref_mut() {
             c.push(vec![0i64; heads * sites * span]);
         }
-        // [the lead, November 21] Each row's friction covector at its receiver, `release(δψ_i, 16)` on the face family's `2^(−24)` (`[t][h]`), for
+        // Each row's friction covector at its receiver, `release(δψ_i, 16)` on the face family's `2^(−24)` (`[t][h]`), for
         // the friction's gate ([`Declaration::friction_gate`]).
         let mut dgate = vec![0i64; if d.friction_gate { sites * heads } else { 0 }];
         for h in 0..heads {
@@ -472,8 +472,8 @@ impl Constitution {
                         (0..n).map(|l| { let decay = pd(h, l, i, j); dyi[l] as i128 * decayed(decay, vh[j * span + l]) + dyi[n + l] as i128 * decayed(decay, vh[j * span + n + l]) }).sum()
                     })
                     .collect();
-                // [definition; the lead, November 17] The closed face's covector on this row's shares, where the face read the row ([`crate::closed`]);
-                // [November 30] and the heard rows', where an open place's lift took this row's sources' encodings ([`crate::field::heard`]).
+                // [definition] The closed face's covector on this row's shares, where the face read the row ([`crate::closed`]);
+                // and the heard rows', where an open place's lift took this row's sources' encodings ([`crate::field::heard`]).
                 if let Some(extra) = closed_rows.map(|c| &c[h * sites + i]).filter(|e| !e.is_empty()) {
                     for (slot, &v) in dp.iter_mut().zip(extra) {
                         *slot += v;
@@ -490,7 +490,7 @@ impl Constitution {
                 let compare = |p: i128, dpk: i128| -> i128 { release(ln2 * release(p * (dpk - mean), SHARE_BITS), MOVE_BITS) };
                 let mut out = Vec::with_capacity(row.len());
                 let mut dt = 0i128;
-                // [the lead, November 21] The friction's covector, `−Σ δz ⌊log₂ d⌋` (a crowd's `δz` times its level), on the face family's
+                // The friction's covector, `−Σ δz ⌊log₂ d⌋` (a crowd's `δz` times its level), on the face family's
                 // `2^(−24)` from `δz` on `2^(−40)` ([`Declaration::friction`]).
                 let mut dpsi = 0i128;
                 let (mut row_w, mut row_u) = (0i128, 0i128);
@@ -555,7 +555,7 @@ impl Constitution {
             // lock (`δs (2 P 2^30 − 2 D Q)` over the lock's grains), then `δσ_i −= sgn b D E`, `δσ_j += sgn b D E`.
             if let Some(p) = paces.row[h].filter(|_| !d.is_depth(h)) {
                 let sigma = &paces.sigma[p];
-                // [the lead, November 24] Each turned slot's fade covector from its pairs and crowds ([`Declaration::fade`],
+                // Each turned slot's fade covector from its pairs and crowds ([`Declaration::fade`],
                 // [`Constitution::fade_covector`]): the skin's slope in the variation is the slot's rate of fade, and its homogeneity gives
                 // `∂L/∂ℓ = ln 2 Σ s ∂L/∂s`.
                 let mut fade_sums = vec![0i128; if d.fade { n } else { 0 }];
@@ -733,7 +733,7 @@ impl Constitution {
                 }
             }
         }
-        // [the lead, November 21] The friction's gate, a chart of the read with one output a head: `δa_h = Σ_t δψ_(t,h) r̂_t` on `2^(−40)`, and the
+        // The friction's gate, a chart of the read with one output a head: `δa_h = Σ_t δψ_(t,h) r̂_t` on `2^(−40)`, and the
         // read takes `a_h δψ_(t,h)` back ([`Declaration::friction_gate`]).
         if d.friction_gate {
             let (at, len) = (l.friction_gate, heads * dw);
@@ -758,7 +758,7 @@ impl Constitution {
         Ok(())
     }
 
-    /// [definition; the lead, November 18, the frontier record §6] **The strand's return**: the exact reverse of
+    /// [definition] **The strand's return**: the exact reverse of
     /// [`Constitution::strand_pass`] against the symbol at every place from the second, the code `Σ_(t≥1) −log₂ p̂_t(u_t)` of the passage
     /// in place order, its covector added into `g` on each family's natural grain. One return serves both streams:
     ///
@@ -774,12 +774,12 @@ impl Constitution {
     ///   and each open place's unresolved row and the row of the site before it.
     ///
     /// Refused on a loud face and where the forward kept no ticks. A place is compared at weight one.
-    /// [the lead, November 23] Each open place is compared with `targets` there ([`Region::targets`]); the known stream is `classes`.
+    /// Each open place is compared with `targets` there ([`Region::targets`]); the known stream is `classes`.
     pub(crate) fn strand_returned(&self, classes: &[usize], targets: &[usize], pass: &StrandForward, g: &mut [i128]) -> Result<()> {
         self.strand_returned_with(classes, targets, pass, g, None)
     }
 
-    /// [measurement; the lead, November 22] [`Constitution::strand_returned`] with the covector each tick's reverse receives (`λ^(k+1)` over
+    /// [measurement] [`Constitution::strand_returned`] with the covector each tick's reverse receives (`λ^(k+1)` over
     /// the strand's `2n` sites, the known stream's then the open places', on the covector's grain), pushed in the reverse's order where
     /// `lambdas` is given: what a founding reads on the writer's own regime ([`Constitution::strand_tension`]). The return is the same.
     pub(crate) fn strand_returned_with(&self, classes: &[usize], targets: &[usize], pass: &StrandForward, g: &mut [i128], lambdas: Option<&mut Vec<Vec<i64>>>) -> Result<()> {
@@ -822,11 +822,11 @@ impl Constitution {
         let moment_modes: Vec<bool> = (0..m).map(|c| d.carries_moment(c / d.modes) && !d.is_depth(c / d.modes)).collect();
         // Each open place's face against its symbol, through the readout into its last state.
         let mut dx = vec![0i64; sites * dw];
-        // [the run-time thread and the lead, November 30] The heard rows' covector on their row's shares (`[h · sites + i]`, a figure a
+        // The heard rows' covector on their row's shares (`[h · sites + i]`, a figure a
         // source; empty at every other row), for the heard tick's reverse.
-        // [the lead, November 30] One table a tick, so the strings woven at other ticks return to their own ticks' rows.
+        // One table a tick, so the strings woven at other ticks return to their own ticks' rows.
         let mut heard_dp: Vec<Vec<Vec<i128>>> = if self.heard.is_some() { vec![vec![Vec::new(); d.heads * sites]; d.ticks] } else { Vec::new() };
-        // [the lead, December 1] The chart's covector of the charges it read at each open place (`[n][2B]`), for the last tick's circles.
+        // The chart's covector of the charges it read at each open place (`[n][2B]`), for the last tick's circles.
         let mut chart_dq: Option<Vec<i64>> = self.chart.as_ref().map(|c| vec![0i64; n * 2 * c.circles]);
         {
             let reads: Vec<BlankRead> = (1..n).map(|t| self.face_of_heard(&pass.last[(n + t) * dw..(n + t + 1) * dw], &reaches, pass.heard_at(t, dw), pass.chart_at(t), pass.fovea_at(t))).collect::<Result<_>>()?;
@@ -835,14 +835,14 @@ impl Constitution {
                 // A place read and not compared ([`UNCOMPARED`]) takes no covector: its face's covector is zero, so every term it adds is
                 // (its row of the readout's outer sum stands beside the others', as the card's weight zero leaves it).
                 // [the review's step 3] Where the level's join reaches a place her covector is the joined face against its letter, `p − q`.
-                // [the run-time thread's build of November 29] Where the unit bank joins it, the bank's joined face against its letter.
-                // [the run-time thread, November 30] Where the heard shares joined her face ([`crate::field::heard`]'s second law) the
+                // Where the unit bank joins it, the bank's joined face against its letter.
+                // Where the heard shares joined her face ([`crate::field::heard`]'s second law) the
                 // comparison is the joined face's, and its covector parts three ways ([`Constitution::heard_second`]): her logits take her
                 // face's own share of the joined mass, and the gate and the row's shares take theirs below.
-                // [the formal thread, December 3] Where the walkers stand her face votes among what they offer
+                // Where the walkers stand her face votes among what they offer
                 // ([`Constitution::voted_terms`]); the second face's budget is not read.
                 let voting = self.votes() && pass.walk.is_some();
-                // [the Opus lead's order of December 3 (R1)] Where the ring stands its joined face is the comparison: the residual every
+                // Where the ring stands its joined face is the comparison: the residual every
                 // branch below takes at her final face is the ring's, `p′ − [· = x]` (the ring multiplies her final face, so her final
                 // face's log-masses take the joined residual whole). Beside the vote or the heard second face it is not built.
                 let ringed = pass.ring.as_ref().and_then(|r| r.scan.joined_at(t));
@@ -857,13 +857,13 @@ impl Constitution {
                 if ringed.is_some() && (outer.is_some() || voting || (second.is_some() && !self.switches() && !self.meets())) {
                     return refuse("the ring beside a level's join, a unit bank, the walkers' vote or the heard second face (not built)");
                 }
-                // [the formal thread, December 3] under the vote: its covectors at the written symbol, for the walkers' rates below
+                // under the vote: its covectors at the written symbol, for the walkers' rates below
                 let mut vote_back: Option<crate::face::VoteBack> = None;
                 let mut back: Option<(HeardMix, HeardBack)> = None;
-                // [the lead, December 2] under the meet ([`Constitution::meet_terms`]): the fovea's weight, its face's numerators and the
+                // under the meet ([`Constitution::meet_terms`]): the fovea's weight, its face's numerators and the
                 // meet's covector, for the kinds below
                 let mut meet_back: Option<(i128, Vec<u128>, Vec<i64>)> = None;
-                // [the lead, December 2] under the switched series: the fovea's own numerators, the switch and the joined covector
+                // under the switched series: the fovea's own numerators, the switch and the joined covector
                 let mut switch_back: Option<(Vec<u128>, i128, Vec<i64>)> = None;
                 let dz = match (outer, second) {
                     (Some(row), _) => row,
@@ -890,7 +890,7 @@ impl Constitution {
                     (None, Some(_)) if self.meets() => match self.meet_terms(read.own.as_ref().unwrap_or(&read.face), pass.shares.get(t).map_or(&[][..], Vec::as_slice)) {
                         Some(m) => {
                             let dz_m = covector(ringed.unwrap_or(&m.face), targets[t]);
-                            // her logits: `α c(v)`. [the formal thread, December 2 05:57 UTC] The path through the precisions is held (her
+                            // her logits: `α c(v)`. The path through the precisions is held (her
                             // logits' would be `(E_m[ℓ] − ℓ(x)) (αβ/H_p) p(v)(log₂ p(v) + H_p)`, `ℓ = log₂ p − log₂ f`, read exact on the host
                             // by the lead that morning): it pays a receiver for narrowing its face wherever it already beats the other, the
                             // learned gate's failure one link down
@@ -910,7 +910,7 @@ impl Constitution {
                 for (o, &dzo) in dz.iter().enumerate() {
                     g[l.read_bias + o] += dzo as i128;
                 }
-                // [the lead, November 30, #1314] The chart's columns take the logits' covector through the symbols' chart and the bank's
+                // The chart's columns take the logits' covector through the symbols' chart and the bank's
                 // charges at the place ([`crate::field::chart::ChartRows::returned`]).
                 if let (Some(c), Some(at), Some(q)) = (self.chart.as_ref(), self.chart_at(), pass.chart_at(t)) {
                     if g.len() < at + c.material_len() {
@@ -924,7 +924,7 @@ impl Constitution {
                         for (slot, &v) in cd[t * b2..(t + 1) * b2].iter_mut().zip(&back[..b2]) {
                             *slot += v;
                         }
-                        // [the lead, December 1] the balance's difference returns to the charge now and, negated, to the charge one period back
+                        // the balance's difference returns to the charge now and, negated, to the charge one period back
                         if c.balanced() {
                             for i in 0..b2 {
                                 let (kk, d) = (i % c.circles, back[b2 + i]);
@@ -937,7 +937,7 @@ impl Constitution {
                         }
                     }
                 }
-                // [the lead, December 1] The fovea's map takes the logits' covector through the fovea's shares at the place.
+                // The fovea's map takes the logits' covector through the fovea's shares at the place.
                 if let (Some(f), Some(at), Some(shares)) = (self.fovea.as_ref(), self.fovea_at(), pass.fovea_at(t)) {
                     if g.len() < at + f.k.len() {
                         return refuse("the fovea's return into a covector that does not span the field's material");
@@ -945,7 +945,7 @@ impl Constitution {
                     let enc = &self.theta[l.enc..l.enc + self.declaration.alphabet * dw];
                     f.returned(enc, &dz, shares, &mut g[at..at + f.k.len()]);
                 }
-                // [the formal thread, December 3, the walk's record §6] The walkers' rates take the vote's covectors at their own place
+                // The walkers' rates take the vote's covectors at their own place
                 // ([`crate::field::walkers::WalkerRows::returned`]): the switch at their log-odds and each offered symbol's share. The
                 // masses that came in are the page's settled posterior, so nothing passes back along the strand, and their operands'
                 // path into her reads is held.
@@ -972,7 +972,7 @@ impl Constitution {
                 }
                 let mut dr = vec![0i64; dw];
                 transposed(&self.theta[l.read..l.read + dw * dw], reaches.read, dw, &dy, MATERIAL_BITS, &mut dr)?;
-                // [the run-time thread and the lead, November 30] The heard rows' returns ([`Constitution::heard_returned`]); the covector on
+                // The heard rows' returns ([`Constitution::heard_returned`]); the covector on
                 // the row's shares waits for the heard tick's reverse, which adds each source's to its own before the row's mean.
                 if let (Some(hr), Some(v)) = (self.heard.as_ref(), pass.heard.get(t * dw..(t + 1) * dw)) {
                     let at_row = hr.head * sites + n + t;
@@ -981,7 +981,7 @@ impl Constitution {
                     let dpi = self.heard_returned(&dy, v, &read.read, &shares, g, &mut dr)?;
                     heard_dp[hr.tick][at_row] = row.iter().map(|src| shares.iter().zip(&dpi).find(|((u, _), _)| *u == classes[src.j as usize]).map_or(0, |(_, &d)| d)).collect();
                 }
-                // [the run-time thread, November 30] The second face's returns: the gate's covector into its slopes (with the place's read),
+                // The second face's returns: the gate's covector into its slopes (with the place's read),
                 // its bias and the read (with the slopes), as the heard rows' gate takes its own; and the shares' covector, which waits
                 // for the heard tick's reverse as the rows' does.
                 if let (Some(hr), Some(at), Some((mix, b))) = (self.heard.as_ref(), self.heard_at(), back.as_ref()) {
@@ -999,7 +999,7 @@ impl Constitution {
                         // the fovea's placement is held: its shares' covector returns nowhere; the gate's weight on its evidence takes
                         // the budget's covector times the evidence
                         g[at + dw + 1] += b.gate * i128::from(pass.fovea_top.get(t).copied().unwrap_or(0));
-                        // [the lead, December 2] the prior relative to her act: each centre standing at the place takes the shares'
+                        // the prior relative to her act: each centre standing at the place takes the shares'
                         // covector through its weight in the partition ([`crate::field::fovea::FoveaRows::prior_returned`])
                         if let (Some(f), Some(fat), Some(shares)) = (self.fovea.as_ref().filter(|f| !f.prior.is_empty() && f.weigh.is_empty()), self.fovea_at(), pass.fovea_at(t)) {
                             let dpi: Vec<(usize, i128)> = mix.shares.iter().zip(&b.shares).map(|(&(u, _), &d)| (u, d)).collect();
@@ -1008,7 +1008,7 @@ impl Constitution {
                                 g[fat + f.k.len() + h] += v;
                             }
                         }
-                        // [the lead, December 2] where her state weighs the hypotheses: each kind's covector at the place
+                        // where her state weighs the hypotheses: each kind's covector at the place
                         // ([`crate::field::fovea::FoveaRows::kinds_returned`]) to the centres' log-weights, the kinds' biases, their slopes
                         // (times her read) and her read (through the slopes)
                         if let (Some(f), Some(fat), Some(shares)) = (self.fovea.as_ref().filter(|f| !f.weigh.is_empty()), self.fovea_at(), pass.fovea_at(t)) {
@@ -1019,7 +1019,7 @@ impl Constitution {
                             if let Some(k) = pass.fovea_top_kind.get(t).copied().flatten() {
                                 back[k] += release(b.gate * i128::from(hr.gate[dw + 1]), FACE_BITS);
                             }
-                            // [the lead, December 2] and the fovea's own comparison, where it compares its own face (at the centres alone
+                            // and the fovea's own comparison, where it compares its own face (at the centres alone
                             // where it is so declared)
                             for (k, (slot, &v)) in back.iter_mut().zip(pass.fovea_own.get(t).map_or(&[][..], Vec::as_slice)).enumerate() {
                                 if !f.own_centres || k >= 2 {
@@ -1033,7 +1033,7 @@ impl Constitution {
                         let row = &pass.ticks[hr.tick].rows[at_row];
                         heard_dp[hr.tick][at_row] = row.iter().map(|src| mix.shares.iter().zip(&b.shares).find(|((u, _), _)| *u == classes[src.j as usize]).map_or(0, |(_, &d)| d)).collect();
                     } else {
-                        // [the lead, November 30] The woven return ([`Constitution::woven_return`]): the joint's covector back through the
+                        // The woven return ([`Constitution::woven_return`]): the joint's covector back through the
                         // strings' product into each string's shares and each grip.
                         let strings = hr.strings();
                         let here: Vec<Vec<i128>> = pass.strings.iter().map(|s| s.get(t).filter(|v| !v.is_empty()).cloned().unwrap_or_else(|| vec![0; d.alphabet])).collect();
@@ -1048,7 +1048,7 @@ impl Constitution {
                         }
                     }
                 }
-                // [the lead, December 2] under the meet, the fovea's kinds take the meet's covector through the fovea's own face
+                // under the meet, the fovea's kinds take the meet's covector through the fovea's own face
                 // ([`crate::field::fovea::FoveaRows::meet_returned`]); with a prior and no weighing, its centres alone
                 if let (Some((beta, fnum, dz_m)), Some(f), Some(fat)) = (meet_back.as_ref(), self.fovea.as_ref().filter(|f| !f.weigh.is_empty() || !f.prior.is_empty()), self.fovea_at()) {
                     let back = crate::field::fovea::FoveaRows::meet_returned(dz_m, fnum, *beta, pass.fovea_kinds.get(t).map_or(&[][..], Vec::as_slice), pass.fovea_prior.get(t).map_or(&[][..], Vec::as_slice), f.kinds() - 2, pass.fovea_figs.get(t).map_or(&[][..], Vec::as_slice), f.grade_base());
@@ -1060,12 +1060,12 @@ impl Constitution {
                         Self::fovea_kinds_route(f, fat, &back, &read.read, pass.kinds_question(f, t), g, &mut dr)?;
                     }
                 }
-                // [the lead, December 2] under the switched series, the kinds and the switch take theirs
+                // under the switched series, the kinds and the switch take theirs
                 // ([`crate::field::fovea::FoveaRows::switch_returned`]); the question's path back into her reads is held
                 if let (Some((fnum, rho, c)), Some(f), Some(fat)) = (switch_back.as_ref(), self.fovea.as_ref(), self.fovea_at()) {
                     let (mut back, dsw) = crate::field::fovea::FoveaRows::switch_returned(c, fnum, *rho, pass.fovea_kinds.get(t).map_or(&[][..], Vec::as_slice), pass.fovea_prior.get(t).map_or(&[][..], Vec::as_slice), f.kinds() - 2, pass.fovea_figs.get(t).map_or(&[][..], Vec::as_slice), f.grade_base());
                     let question = pass.switch_question(f, t);
-                    // [the lead, December 2, the formal thread's G29] and the fovea's own comparison, where it compares its own face (at
+                    // and the fovea's own comparison, where it compares its own face (at
                     // the centres alone where it is so declared), as under the budget
                     for (k, (slot, &v)) in back.iter_mut().zip(pass.fovea_own.get(t).map_or(&[][..], Vec::as_slice)).enumerate() {
                         if !f.own_centres || k >= 2 {
@@ -1085,7 +1085,7 @@ impl Constitution {
                             g[s0 + j] += dsw * i128::from(r);
                         }
                     }
-                    // [the lead, December 2, the formal thread's G22] a split bias: the act's inside every act, the other outside
+                    // a split bias: the act's inside every act, the other outside
                     g[s0 + if question.is_none() && f.switch_biases() == 2 { f.width + 1 } else { f.width }] += dsw;
                     // [the formal thread's S1] read at each place, the slopes over her read take its covector times her read inside an act (its
                     // path back into her read held); the gain takes none
@@ -1103,7 +1103,7 @@ impl Constitution {
             let xs: Vec<&[i32]> = reads.iter().map(|r| r.read.as_slice()).collect();
             outer_sum(&mut g[l.read..l.read + dw * dw], dw, &ys, &xs)?;
         }
-        // [the Opus lead's order of December 3 (R1)] The ring's rows take the joined residual of every compared place at their own
+        // The ring's rows take the joined residual of every compared place at their own
         // material ([`crate::field::ring::RingRows::returned`]): its gate, its kernels along each figure's steps, its stride, its tables,
         // operators and addresses, and the stores into the figures they are. Her read is held: nothing passes into her states.
         if let (Some(rg), Some(at), Some(rf)) = (self.ring.as_ref(), self.ring_at(), pass.ring.as_ref()) {
@@ -1120,7 +1120,7 @@ impl Constitution {
                 g[base + 1] += j.slopes[1];
             }
         }
-        // [the run-time thread's build of November 29] The unit bank's blocks take their covector at their own entries of the level's glue.
+        // The unit bank's blocks take their covector at their own entries of the level's glue.
         if let (Some(b), Some(s)) = (pass.bank.as_ref(), self.scale.as_deref()) {
             if let Some(off) = s.unit_bank_offsets() {
                 let base = self.theta.len() + s.coarse.theta.len() + off.drive[0];
@@ -1172,7 +1172,7 @@ impl Constitution {
         // The open places' moments: the retarded cavity moments of the known stream on its cavity clocks ([`Constitution::cavity_moments_sided`]),
         // returned once to the strands' rows before each place and to the clocks.
         self.cavity_moments_return(&region, &paces, &open_dm, g, &mut whole.gtau, &mut whole.gsig, false)?;
-        // [definition; the lead, November 18] Where the field compares its opening, the strand compares the retarded one at every place (the
+        // [definition] Where the field compares its opening, the strand compares the retarded one at every place (the
         // opening an open place begins from, [`Constitution::opening_compare_return`] on the known stream's region); its clocks' covectors
         // join the known stream's, folded into the strides below.
         if d.opening {
@@ -1185,7 +1185,7 @@ impl Constitution {
             }
         }
         self.moments_return_sided(&region, &paces, &whole.dm, g, &mut whole.gtau, &mut whole.gsig, false)?;
-        // [the lead, November 25] The second fades' chart over the known sites and the open places alike ([`Declaration::twin`]): the known
+        // The second fades' chart over the known sites and the open places alike ([`Declaration::twin`]): the known
         // stream's second moments and the open places' second cavity moments, each returned at the second fades.
         if d.twin {
             let known_twin = self.moments_with(&region, &paces, false, true)?;
@@ -1213,7 +1213,7 @@ impl Constitution {
                 if dk != 0 {
                     g[base + self.row(&region, k)] += dk << STATE_BITS;
                 }
-                // [the lead, November 25] The fade's row takes the skin clock's covector alone ([`Declaration::fade_rate`]).
+                // The fade's row takes the skin clock's covector alone ([`Declaration::fade_rate`]).
                 if let Some(fb) = fade_base {
                     let df = sgn * tail_sig;
                     if df != 0 {
@@ -1225,7 +1225,7 @@ impl Constitution {
         if let Some(out) = opening {
             *out = dx.clone();
         }
-        // [the Opus thread's order of December 4 (the write-back, arm A)] Where the ring writes into the medium, its rows take the
+        // Where the ring writes into the medium, its rows take the
         // medium's covector at its sources ([`crate::field::ring::RingRows::returned_written`]), as the card's return does.
         if let (true, Some(rg), Some(at), Some(w)) = (ring, self.ring.as_ref(), self.ring_at(), pass.ring_written.as_ref()) {
             if g.len() < at + rg.len() {
@@ -1267,7 +1267,7 @@ impl Constitution {
         Ok(())
     }
 
-    /// [definition; the run-time thread and the lead, November 30] **The heard rows' returns at one open place**, the exact reverse of
+    /// [definition] **The heard rows' returns at one open place**, the exact reverse of
     /// the term [`Constitution::face_of_heard`] adds to the lift, `y_i += release(g v_i, 16)` with `g = release(Σ_i a_i r̂_i, 24) + b` and
     /// `v_i = release(Σ_u π[u] E(u)_i, 63)`. With `δy` the lift's covector (`dy`, on `2^(−24)`):
     ///
@@ -1309,7 +1309,7 @@ impl Constitution {
         Ok(dpi)
     }
 
-    /// [definition; the lead, November 30] **The woven joint's return at one open place** ([`crate::field::heard::woven_joint`]): from
+    /// [definition] **The woven joint's return at one open place** ([`crate::field::heard::woven_joint`]): from
     /// the joint's shares `π` on `2^(−24)` and their covector `δπ` on `2^(−40)` ([`Constitution::heard_second`]'s), the logits' covector
     /// `δL[u] = rel(ln 2 rel(π[u] (δπ[u] − m), 24), 30)`, `m = rel(Σ π δπ, 24)` (the face of base two's return, as a pair's); each grip's
     /// `δw_k = Σ_u rel(δL[u] ℓ_k[u], 32)` on `2^(−24)`; and each string's shares' `δs_k[u] = bits(δL[u] w_k 2^8 / s_k[u])` on `2^(−40)` where
@@ -1340,7 +1340,7 @@ impl Constitution {
         Ok((per, grips_cov))
     }
 
-    /// [the lead, December 2] **The fovea's kinds' covector routed to its entries** (`fat` the fovea's first entry): each centre's to its
+    /// **The fovea's kinds' covector routed to its entries** (`fat` the fovea's first entry): each centre's to its
     /// log-weight, the held lags' and the mirrors' to their biases, every kind's to its slopes (times her read, and the question's mean read
     /// where the kinds read it), and her read's through the slopes into `dr`.
     fn fovea_kinds_route(f: &crate::field::fovea::FoveaRows, fat: usize, back: &[i128], read: &[i32], question: Option<&[i32]>, g: &mut [i128], dr: &mut [i64]) -> Result<()> {
@@ -1378,7 +1378,7 @@ impl Constitution {
         Ok(())
     }
 
-    /// [definition; the run-time thread, November 30] **The second face's covector at one open place** ([`crate::field::heard`]'s second
+    /// [definition] **The second face's covector at one open place** ([`crate::field::heard`]'s second
     /// law): the joined code `−log₂ q`, `q = (1 − g σ) p(x) + g s[x]`, against her logits, the budget's logit and the row's shares. With `p` her
     /// face on `2^(−24)` (as [`covector`] reads it), `m`, `T` her masses and their total, and `mix` the place's terms
     /// ([`Constitution::heard_mix`]):
@@ -1461,7 +1461,7 @@ impl Constitution {
         // The face, its covector weighed as the region's state in the joint code (§16.23): `release(δz · m/K)` on the
         // covector's grain, to the nearest, half away from zero.
         let mut dx = vec![0i64; sites * dw];
-        // [the lead, November 17] The closed face's covectors on the last tick's rows, `[h][t]` a value a source ([`crate::closed`]).
+        // The closed face's covectors on the last tick's rows, `[h][t]` a value a source ([`crate::closed`]).
         let known = Self::known_classes(region, d.alphabet);
         let mut closed_rows: Vec<Vec<i128>> = vec![Vec::new(); if d.closed > 0 { d.heads * sites } else { 0 }];
         {
@@ -1479,7 +1479,7 @@ impl Constitution {
                 if pass.skip.get(t).copied().unwrap_or(false) {
                     continue;
                 }
-                // [definition; the lead, November 17] Where the face is the closed face ([`crate::closed`]) the comparison returns through the mixture:
+                // [definition] Where the face is the closed face ([`crate::closed`]) the comparison returns through the mixture:
                 // the field's own covector scaled by the field's responsibility for the written class, each head's odds covector into the odds'
                 // rows (`δL_h += δz_h r̂ᵀ`, `δℓ_h += δz_h`) and through them into the chart's covector, and each head's covector on its last-tick
                 // row's shares, which the last tick's reverse adds to the row's own.
@@ -1523,7 +1523,7 @@ impl Constitution {
                     g[l.read_bias + o] += dzo as i128;
                 }
                 let y = &pass.lift[t * dw..(t + 1) * dw];
-                // [Brandon, November 15 02:06Z] Through a loud face's sharpness: `δv_a = release(β δz_a, 16)` takes `δz`'s place below, `δβ =
+                // Through a loud face's sharpness: `δv_a = release(β δz_a, 16)` takes `δz`'s place below, `δβ =
                 // release(Σ_a δz_a v_a, 16)`, then `δκ_ℓ = release(δβ λ_ℓ, 16)`, `δb = δβ`, and `δλ_ℓ = release(δβ κ_ℓ, 16)` returned radially into the
                 // state the face read ([`Constitution::loud_radial`]).
                 let sharp = self.loud_beta(&pass.scale[t * lanes..(t + 1) * lanes])?;
@@ -1573,7 +1573,7 @@ impl Constitution {
             }
             outer_sum(&mut g[l.read..l.read + dw * dw], dw, &ys, &xs)?;
         }
-        // [definition; the formal thread, November 21] The lane leak's strengths, and its stores' covector from the forward alone: each lane's
+        // [definition] The lane leak's strengths, and its stores' covector from the forward alone: each lane's
         // successive chart moves over the region's sites and the pass's ticks, `−Σ_(t, k≥1) ⟨Δr̂_t^k, Δr̂_t^(k−1)⟩` released by the face's grain
         // (the last move read from the state the last tick left).
         let leak_deltas: Option<Vec<i64>> = d.lane_leak.then(|| self.theta[l.lane_leak..l.lane_leak + d.lanes].iter().map(|&v| crate::contact::lane_leak_delta(v)).collect());
@@ -1602,7 +1602,7 @@ impl Constitution {
             }
         }
         let mut opening_owed = vec![0i128; if leak_deltas.is_some() { dx.len() } else { 0 }];
-        // [theory, November 13, the junction record §7] What a tick's return owes the state the tick before began from, `−Γ^(k+1) λ^(k+2)`.
+        // What a tick's return owes the state the tick before began from, `−Γ^(k+1) λ^(k+2)`.
         let mut owed: Option<Vec<i64>> = None;
         for (k, cell) in pass.ticks.iter().enumerate().rev() {
             let at = if cell.clock.is_some() { k + 1 } else { 0 };
@@ -1634,7 +1634,7 @@ impl Constitution {
                 }
             }
             owed = next_owed;
-            // [definition; the formal thread, November 21] The lane leak's return into the state this tick began from, `−δ_ℓ λ^(k+1)`, and, the
+            // [definition] The lane leak's return into the state this tick began from, `−δ_ℓ λ^(k+1)`, and, the
             // opening held, `+δ_ℓ λ^(k+1)` into the opening (owed there once the ticks have returned; at the first tick the two cancel).
             if let (Some(deltas), Some(lam)) = (leak_deltas.as_deref(), leak_lambda.take()) {
                 let lw = dw / deltas.len();
@@ -1650,7 +1650,7 @@ impl Constitution {
             // [measurement] A forward that did not hear the level (a ruler's at `3` or `4`, a known stream's) returns nothing to it.
             if let Some(s) = self.scale.as_deref().filter(|s| s.split == k && self.levelled(region)) {
                 let sp = pass.tower.as_ref().ok_or(TowerError::Refused("a tower's reverse reads a forward that held its scale"))?;
-                // [measurement; the lead, November 17] The covector at the level's locus, of the state the prolongation wrote, where read.
+                // [measurement] The covector at the level's locus, of the state the prolongation wrote, where read.
                 if let Some(out) = at_scale.as_deref_mut() {
                     *out = dx.clone();
                 }
@@ -1664,13 +1664,13 @@ impl Constitution {
                 }
             }
         }
-        // [the formal thread, November 21] What the lane leak owes the opening it holds.
+        // What the lane leak owes the opening it holds.
         if leak_deltas.is_some() {
             for (slot, &v) in dx.iter_mut().zip(&opening_owed) {
                 *slot = fit64(i128::from(*slot) + v)?;
             }
         }
-        // [measurement; November 13, the ring record's §4 first reading] The covector the opening receives, `λ⁰`, where read.
+        // [measurement] The covector the opening receives, `λ⁰`, where read.
         if let Some(out) = opening {
             *out = dx.clone();
         }
@@ -1693,12 +1693,12 @@ impl Constitution {
                 }
             }
         }
-        // [the lead, November 25] The second fades' chart into the face, and the second moments' covector for the pass's clock ([`Declaration::twin`]).
+        // The second fades' chart into the face, and the second moments' covector for the pass's clock ([`Declaration::twin`]).
         if d.twin {
             let dmt = self.twin_chart_return(&pass.twin_moment, &dx, 0..sites, g)?;
             returns[0].as_mut().ok_or(TowerError::Refused("a reverse without the pass's clock"))?.dm_twin = dmt;
         }
-        // [theory, November 13, P60 item 1e] The opening's comparison at every place, where the field has the opening's lift: its covector joins the
+        // The opening's comparison at every place, where the field has the opening's lift: its covector joins the
         // last tick's in this one return, and its clocks' covectors join the pass's own before they fold into the strides.
         if d.opening {
             let r = returns[0].as_mut().ok_or(TowerError::Refused("a reverse without the pass's clock"))?;
@@ -1770,7 +1770,7 @@ impl Constitution {
             let head = (0..d.heads).find(|&h| paces.row[h] == Some(p)).ok_or(TowerError::Refused("a paced head with no row"))?;
             let (mut tail_tau, mut tail_sig) = (0i128, 0i128);
             let mut dks = vec![0i128; sites];
-            // [the lead, November 25] The fade's row takes the skin clock's covector alone ([`Declaration::fade_rate`]).
+            // The fade's row takes the skin clock's covector alone ([`Declaration::fade_rate`]).
             let mut dfs = vec![0i128; if d.fade_rate { sites } else { 0 }];
             for k in (1..sites).rev() {
                 tail_tau += r.gtau[p][k];
@@ -1829,7 +1829,7 @@ impl Constitution {
         Ok(())
     }
 
-    /// [definition; the lead, December 2, the formal thread's G22] **Each act's terms for the key's gain** ([`crate::field::fovea::SwitchRow`]):
+    /// [definition] **Each act's terms for the key's gain** ([`crate::field::fovea::SwitchRow`]):
     /// for every region read by two streams, each of its acts in order, the switch's covector at the act's open places summed (the
     /// adjoint's own `δsw_t`, [`crate::field::fovea::FoveaRows::switch_returned`], at the place's switch and joined face) and the question's
     /// mean read it stands on; an act none of whose places carried a covector (the fovea held no symbol there) is left out, as it told the
@@ -1862,7 +1862,7 @@ impl Constitution {
                         }
                         let read = self.face_of_heard(&strand.last[(n + t) * dw..(n + t + 1) * dw], &reaches, strand.heard_at(t, dw), strand.chart_at(t), strand.fovea_at(t))?;
                         let Some(m) = self.switched_terms(read.own.as_ref().unwrap_or(&read.face), &strand.shares[t], strand.fovea_rho.get(t).copied().unwrap_or(0)) else { continue };
-                        // [the Opus lead's order of December 3 (R1)] where the ring stands the comparison is its joined face's, as the return's
+                        // where the ring stands the comparison is its joined face's, as the return's
                         let ringed = strand.ring.as_ref().and_then(|r| r.scan.joined_at(t));
                         let c = covector(ringed.unwrap_or(&m.face), targets[t]);
                         let (_, dsw) = crate::field::fovea::FoveaRows::switch_returned(&c, &m.fnum, m.beta, strand.fovea_kinds.get(t).map_or(&[][..], Vec::as_slice), strand.fovea_prior.get(t).map_or(&[][..], Vec::as_slice), f.kinds() - 2, strand.fovea_figs.get(t).map_or(&[][..], Vec::as_slice), f.grade_base());
@@ -1921,7 +1921,7 @@ pub(crate) fn lane_adjoint(read: &[i32], scales: &[i128], cov: &[i64]) -> Result
 
 // The items this object owns that stood in the October tower until C5 (#603), each as it stood.
 
-/// [definition; the run-time thread, November 30] **The second face's returns at one open place** ([`Constitution::heard_second`]): the
+/// [definition] **The second face's returns at one open place** ([`Constitution::heard_second`]): the
 /// budget's logit's covector on `2^(−24)` bits a bit of the logit (within one at every gate), and each heard symbol's share's
 /// on `2^(−40)`, in the shares' order.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

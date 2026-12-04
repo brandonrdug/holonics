@@ -377,7 +377,7 @@ impl Drop for Context {
 /// A loaded module (a PTX image JIT-compiled by the driver). Unloaded on drop (best-effort).
 pub struct Module {
     module: ffi::CUmodule,
-    /// [realization; November 15] Each entry's handle, looked up once: a launch reads the handle the module already gave, where it
+    /// [realization] Each entry's handle, looked up once: a launch reads the handle the module already gave, where it
     /// had asked the driver again by a new C string at every launch (about 2,900 launches a section of the store line).
     functions: std::cell::RefCell<std::collections::HashMap<String, ffi::CUfunction>>,
 }

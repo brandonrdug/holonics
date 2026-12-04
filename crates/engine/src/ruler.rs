@@ -14,7 +14,7 @@ use crate::field::*;
 #[allow(unused_imports)]
 use rayon::prelude::*;
 
-/// [measurement; agent-inferred, November 2] **A held read's rows at the answer sites by where their mass
+/// [measurement] **A held read's rows at the answer sites by where their mass
 /// lies** ([`Constitution::held_rows`]), one cell a tick and head, over the unresolved sites of the regions read:
 /// the rows, and the shares (on `2^(−63)`, summed) of the sources of three groups: `question`, the definite
 /// sites before the region's answer start; `soft_near`, the near field's sources that are not definite
@@ -22,7 +22,7 @@ use rayon::prelude::*;
 /// definite sites at or past the answer start, the crowds). `question_current` is the current's part from the
 /// question group, `Σ p · Σ_x |D ṽ_x|` over its sources (each source's `release(p Σ_x |D ṽ_x|, 63)`, on the
 /// value's grain).
-/// [measurement; agent-inferred, November 2] The question's far part (§16.19's far-contact review): `question_far`, the
+/// [measurement] The question's far part (§16.19's far-contact review): `question_far`, the
 /// shares of the question sources past the near field (`|i − j| ≥ NEAR`); per row its collision
 /// `C = Σ release(p², 63)` over them, and where `C > 0` its effective count of far sources, the Rényi-2 count
 /// `(Σ p)² / Σ p²` (a lower bound of `2^H`), on `2^(−8)`, summed in `far_effective` over the `far_rows` rows
@@ -37,12 +37,12 @@ pub struct HeldRows {
     pub question_far: u128,
     pub far_effective: u128,
     pub far_rows: u64,
-    /// [measurement; agent-inferred, November 3, §16.31] The shares of the near field's definite sources at or past the
+    /// [measurement] The shares of the near field's definite sources at or past the
     /// answer start (the answer's own resolved neighbours, `|i − j| < NEAR`), taken out of `other`.
     pub near_definite: u128,
 }
 
-/// [measurement; November 15, the theory thread's T6 (#841, `contact.crowd-slip-bound`)] **An open row's shares by where they lie**
+/// [measurement] **An open row's shares by where they lie**
 /// ([`Constitution::open_rows`]): at each tick and head (`[tick · heads + head]`), over a region's open receivers (not definite), the
 /// shares on `2^(−63)`, summed: `near` the near field's (`|i − j| < NEAR`), `crowd` the crowds' (none on an open row under the present law,
 /// §15.9), and the far sources' by octave `⌊log₂|i − j|⌋` (`OPEN_OCTAVES` bins, the last holding every farther source), each split by whether
@@ -80,7 +80,7 @@ impl OpenRows {
     }
 }
 
-/// [measurement; the run-time thread, November 30, the lead's ask of 10:41 UTC] **What one head's row brings an open place of the symbols
+/// [measurement] **What one head's row brings an open place of the symbols
 /// it hears, by three paths** ([`Constitution::strand_heard_forms`]): each class's pairing with the row's path, whole, beside the place's
 /// own logits. A reading only.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -97,7 +97,7 @@ pub struct HeardForms {
     pub value: Vec<i128>,
     /// Each class's pairing with the head's value through the tick's return, `Σ_i E(a)_i (O y)_i` over the head's modes, whole.
     pub out: Vec<i128>,
-    /// [the lead, November 30, the run-time thread's ask of 12:14 UTC] The place's own read `r̂` (its lane chart of the last state, the read the
+    /// The place's own read `r̂` (its lane chart of the last state, the read the
     /// lift and the heard rows' gate read), `D` words on `2^(−16)`.
     pub read: Vec<i32>,
     /// The place's gate on the heard rows, `rel(Σ_i a_i r̂_i, MATERIAL_BITS) + b` ([`Constitution::heard_gate`]); zero on a field
@@ -105,7 +105,7 @@ pub struct HeardForms {
     pub gate: i64,
 }
 
-/// [measurement; November 15, T7 of the theory thread's #841, `contact.crowd-slip-bound`] **An open row's far pairs heard as crowds where a
+/// [measurement] **An open row's far pairs heard as crowds where a
 /// band admits them** ([`Constitution::open_crowds`]): at each tick and head (`[tick · heads + head]`), over a region's open receivers, each
 /// octave's crowd of definite sources on each side (`crowd_ranges`) tested by the band `B_C = Σ_r (max − min of q_r on I_r)`, `q_r(c) =
 /// 2^(g+1) a_r c − c²` the lock's real `r` (the receiver's framed probe `a`), `I_r` the hull of `{D_lo, D_hi} × {min_r, max_r}` over the
@@ -140,7 +140,7 @@ pub struct OpenCrowds {
 pub const OPEN_GRAINS: usize = 9;
 pub const OPEN_GRAIN_LEAST: u32 = FACE_BITS - 6;
 
-/// [measurement; the theory thread, November 15 19:10Z] **A word tree** over a head's definite sources: each cell's members split by the
+/// [measurement] **A word tree** over a head's definite sources: each cell's members split by the
 /// median of their projections on one direction (the open rows' probes' principal directions in turn, then the words' power), down to one
 /// member. A ruler: nothing in the law reads it.
 struct WordTree {
@@ -275,7 +275,7 @@ impl OpenCrowds {
     }
 }
 
-/// [measurement; agent-inferred, November 4, §16.42] **A receiver's near field by offset** ([`Constitution::near_offsets`]): at
+/// [measurement] **A receiver's near field by offset** ([`Constitution::near_offsets`]): at
 /// each tick and head (`[tick · heads + head]`), the share on `2^(−63)` of the source `d` sites before the receiver
 /// (`before[d − 1]`) and `d` sites after it (`after[d − 1]`), `0 < d < NEAR`, zero where that source is not met; and the
 /// receiver's readout logits on `2^(−16)` bits where it is unresolved. Two shares of one row compare as their locks do:
@@ -287,7 +287,7 @@ pub struct NearOffsets {
     pub logits: Option<Vec<i64>>,
 }
 
-/// [measurement; agent-inferred, November 2] **A held answer row's current by where it comes from** (§16.21,
+/// [measurement] **A held answer row's current by where it comes from** (§16.21,
 /// [`Constitution::row_currents`]): one row (a tick, a head and an unresolved site), its framed current's part from the
 /// question past the near field (`far`, the definite sites before the answer start at `|i − j| ≥ NEAR`) and its part
 /// from the near field (`near`, every source at `|i − j| < NEAR`) and from every other source (`rest`: the answer's own
@@ -307,7 +307,7 @@ pub struct RowCurrent {
     pub covector: Vec<i64>,
 }
 
-/// [measurement; theory, November 13, the junction record §13.9; G157] **A turned head's reach on its own clock, its founding covector by
+/// [measurement] **A turned head's reach on its own clock, its founding covector by
 /// receiver row**: over one tick's receiver rows of one head and kind, each row's `r_w = −Σ_j ζ_ij log₂(max(Δσ_ij, 1)/d_ij)` and
 /// `r_u = −Σ_j ζ_ij frac(log₂ d_ij)` ([`reach_logs`], the logs on `2^(−16)`, `ζ` the reverse's score covector at a met source, a crowd taking the
 /// clock's term at the place its skin reads and no remainder): their sums, their sums in magnitude and their squares after a release of 32 bits
@@ -326,7 +326,7 @@ pub struct ReachSums {
 /// The octaves a [`TickNews`] histogram holds.
 pub const TICK_OCTAVES: usize = 160;
 
-/// [measurement; theory, November 15 20:38Z, the return on the clock of news] **What each site's tick moves, and what reaches it**, one tick:
+/// [measurement] **What each site's tick moves, and what reaches it**, one tick:
 /// for each site (`[0]` written, `[1]` open), with `Δx = x^(k+1) − x^k` the tick's own update and `λ^(k+1)` the covector its reverse
 /// receives, `a = ⟨λ^(k+1), Δx⟩` on `2^(−40)` bits (the code's first-order move were the site's tick held, the mirror's grain), counted by
 /// its octave (`0` where `a = 0`, else `⌊log₂|a|⌋ + 1`) with `Σ |a|`; the update against the state it moved, by the octave of
@@ -370,7 +370,7 @@ impl TickNews {
     }
 }
 
-/// [measurement; theory, November 15 21:16Z] **What holding the quiet written site-ticks costs** ([`Constitution::held_forward`]), one region:
+/// [measurement] **What holding the quiet written site-ticks costs** ([`Constitution::held_forward`]), one region:
 /// the compared places and written sites; the compared places' code on `2^(−20)` bits, whole and held (by `a`, the oracle, and by the
 /// chart's move at the oracle's count), a section each; and by section and tick the sites held, `Σ a` and `Σ |a|` held (`2^(−40)` bits),
 /// `Σ |a|` the chart's criterion holds, with `Σ a` and `Σ |a|` over every written site a tick.
@@ -457,7 +457,7 @@ pub(crate) fn round_trips(before: &[Vec<Source>], after: &[Vec<Source>], sites: 
 
 impl Constitution {
 
-    /// [measurement; November 15, T6 of #841] **An open row's shares by where they lie** ([`OpenRows`]), each tick and head of the region's
+    /// [measurement] **An open row's shares by where they lie** ([`OpenRows`]), each tick and head of the region's
     /// forward. A reading only.
     pub fn open_rows(&self, region: &Region) -> Result<Vec<OpenRows>> {
         let pass = self.pass(region, true)?;
@@ -507,7 +507,7 @@ impl Constitution {
         Ok(out)
     }
 
-    /// [measurement; agent-inferred, November 16, the theory thread's R2 of 19:12 UTC] **An open row's sources and their shares**, each tick
+    /// [measurement] **An open row's sources and their shares**, each tick
     /// and head of the region's forward: for each open site `i`, the sources `j` its row met and each one's share of the row's contact weight
     /// (on `SHARE_BITS`), near and far alike. A reading only: a ruler outside the machine sums them by where the sources stand.
     pub fn open_sources(&self, region: &Region) -> Result<Vec<(usize, usize, usize, Vec<(usize, u128)>)>> {
@@ -524,7 +524,7 @@ impl Constitution {
         Ok(out)
     }
 
-    /// [measurement; the run-time thread, November 30, the lead's ask of 10:41 UTC] **What one head's row brings an open place of the
+    /// [measurement] **What one head's row brings an open place of the
     /// symbols it hears, by three paths** ([`HeardForms`]), at every open place of a strand whose row at tick `tick` and head `head` met
     /// a source (`None` elsewhere): the heard rows themselves, `⟨E(a), Σ_j p_j E(u_j)⟩`; the head's transported value returned through
     /// its own value chart, `⟨V_h E(a), y_h − b_v⟩`; and the same value through the return the tick already makes, `⟨E(a), O_h y_h⟩`.
@@ -571,7 +571,7 @@ impl Constitution {
             .collect()
     }
 
-    /// [measurement; November 15, T7 of #841] **An open row's far pairs heard as crowds where a band admits them** ([`OpenCrowds`]), each tick
+    /// [measurement] **An open row's far pairs heard as crowds where a band admits them** ([`OpenCrowds`]), each tick
     /// and head of the region's forward. A reading only.
     pub fn open_crowds(&self, region: &Region) -> Result<Vec<OpenCrowds>> {
         let pass = self.pass(region, true)?;
@@ -707,7 +707,7 @@ impl Constitution {
         Ok(out)
     }
 
-    /// [measurement; November 15, the theory thread's ε from the field's own temperature] **How far a far pair's face moves between two
+    /// [measurement] **How far a far pair's face moves between two
     /// constitutions** (a lap's end and its mean): at each tick and head (`[tick · heads + head]`), over the region's open rows and their far
     /// sources (`|i − j| ≥ NEAR`), `|z_j(self) − z_j(other)|` with `z = release(T base, 24)` each at its own constitution's temper, on the
     /// face's grain, counted in octaves of its size (`[octave of distance][⌊log₂(1 + |Δz|)⌋]`, 40 bins). A reading only.
@@ -744,7 +744,7 @@ impl Constitution {
         Ok(out)
     }
 
-    /// [measurement; agent-inferred, November 2] **A held read's rows by where their mass lies** ([`HeldRows`]):
+    /// [measurement] **A held read's rows by where their mass lies** ([`HeldRows`]):
     /// for each tick and head (`[tick · heads + head]`), over the region's unresolved sites, the shares of
     /// the question group (definite sites before `question`), of the soft near field and of the rest, and the
     /// current's part from the question group. A reading only: nothing in the law reads it.
@@ -792,7 +792,7 @@ impl Constitution {
         Ok(out)
     }
 
-    /// [measurement; agent-inferred, November 2] **The contact covector by where its pairs lie** (§16.20): over
+    /// [measurement] **The contact covector by where its pairs lie** (§16.20): over
     /// `regions` read and returned, for each head `[near, far]`, `Σ |δs_ij|` over the near pairs (`|i − j| < NEAR`)
     /// and over the far pairs and the crowds, on the contact covector's grain. The far share, `far / (near + far)`, is
     /// the part of the probes' and keys' learning a far contact receives. A reading only.
@@ -807,7 +807,7 @@ impl Constitution {
         Ok(out.chunks_exact(2).map(|c| [c[0], c[1]]).collect())
     }
 
-    /// [measurement; agent-inferred, November 2] **The held answer rows' currents by where they come from**
+    /// [measurement] **The held answer rows' currents by where they come from**
     /// ([`RowCurrent`], §16.21): for each tick, head and unresolved site of `region` in that order, the framed current's
     /// part from the question past the near field (definite sites before `question`) and from the near field, the
     /// row's largest share and, with `returning`, the code's covector of the row's framed current. A reading only.
@@ -872,7 +872,7 @@ impl Constitution {
         Ok(self.pass(region, false)?.pairs)
     }
 
-    /// [measurement; agent-inferred, November 13, the ring record's §4 first reading] **The release carried as a face, at its founding**: for
+    /// [measurement] **The release carried as a face, at its founding**: for
     /// each site `t`, `r_t = ⟨λ⁰_t, D_t⟩`, the opening's covector `λ⁰` of the region's own comparison against the change the opening of `t`
     /// would take were every open site's row to move toward its carried face at strength `α`: `D_t = Δ_t(enc) + Δ_(t−1)(before) +
     /// Δ_(t+1)(after)`, `Δ_s(base) = release(Σ_c w_(s,c) E_base(c), 16) − E_base(∗)` at an open site `s` carrying `faces[s]` (its shares on
@@ -905,7 +905,7 @@ impl Constitution {
         Ok(r)
     }
 
-    /// [definition; agent-inferred, November 13, from the junction record §13.8 and the theory thread's last input of 20:26Z; G160] **The read's
+    /// [definition] **The read's
     /// mirror**: the forward read of head `h` is `x_i += Σ_j W_ij r̂_j` with `W_ij = p_ij D_ij O_h conj(U_i) U_j V_h` (the current's return over
     /// the framed, shared and decayed values of the sources' rays). Its mirror is the same read taken by each source of its readers,
     /// `μ_j = (1/n_j) Σ_i W_ijᵀ r̂_i`, with `n_j = Σ_i p_ij D̄_ij` the source's audience (`D̄` the mean of the head's skins over its modes; a crowd's
@@ -1006,7 +1006,7 @@ impl Constitution {
         Ok((out, audience))
     }
 
-    /// [measurement; theory, November 15 20:38Z] **What each site's tick moves, and what reaches it** ([`TickNews`]), one region's forward and
+    /// [measurement] **What each site's tick moves, and what reaches it** ([`TickNews`]), one region's forward and
     /// reverse, a [`TickNews`] a tick in the forward's order. A reading only.
     pub fn tick_news(&self, region: &Region) -> Result<Vec<TickNews>> {
         let pass = self.pass(region, true)?;
@@ -1055,7 +1055,7 @@ impl Constitution {
         Ok(out)
     }
 
-    /// [measurement; theory, November 15 21:16Z] **The forward with its quiet written site-ticks held** ([`HeldRead`]): one region's forward and
+    /// [measurement] **The forward with its quiet written site-ticks held** ([`HeldRead`]): one region's forward and
     /// reverse give each written site-tick its `a = ⟨λ^(k+1), Δx^k⟩` ([`TickNews`]); for each section `σ = 2^(40−e)` on `2^(−40)` bits (`e` in
     /// `sigmas`) the forward is read again with every written site-tick of `|a| < σ` held (the oracle), and again with as many written sites held
     /// at each tick by the chart's move (`Σ (r̂(x^(k+1)) − r̂(x^k))²` over the lanes' rays, least first: a criterion the forward can read), and
@@ -1110,7 +1110,7 @@ impl Constitution {
         Ok(out)
     }
 
-    /// [measurement; theory, November 15 21:45Z] **Half the held set** ([`Constitution::held_forward`]'s oracle at `σ = 2^(40−e)`), split in two
+    /// [measurement] **Half the held set** ([`Constitution::held_forward`]'s oracle at `σ = 2^(40−e)`), split in two
     /// complementary halves by a fixed mixing of the site and tick (a ruler's split, no symbol read): the compared places' code whole, under the
     /// full held set and under each half, on `2^(−20)` bits. Per-site curvature halves the rise; a crowd of held steps at a shared reader, quadratic
     /// in their sum, brings each half near a quarter. A reading only.
@@ -1141,7 +1141,7 @@ impl Constitution {
         Ok([code(&pass), code(&self.pass_held(region, &full)?), code(&self.pass_held(region, &half(false))?), code(&self.pass_held(region, &half(true))?)])
     }
 
-    /// [measurement; theory, November 15 22:04Z] **The held set a tick at a time** ([`Constitution::held_forward`]'s oracle at `σ = 2^(40−e)`):
+    /// [measurement] **The held set a tick at a time** ([`Constitution::held_forward`]'s oracle at `σ = 2^(40−e)`):
     /// the compared places' code whole, then with only tick `k`'s held written sites held, a tick each, on `2^(−20)` bits. A reading only.
     pub fn held_by_tick(&self, region: &Region, e: u32) -> Result<Vec<i128>> {
         let pass = self.pass(region, true)?;
@@ -1166,7 +1166,7 @@ impl Constitution {
         Ok(out)
     }
 
-    /// [measurement; theory, November 15 22:29Z] **The held set dropped and carried** ([`Constitution::held_forward`]'s oracle at each
+    /// [measurement] **The held set dropped and carried** ([`Constitution::held_forward`]'s oracle at each
     /// `σ = 2^(40−e)`): the compared places' code whole, then a section's oracle set dropped at every tick and carried one tick
     /// ([`Constitution::pass_carried`]), on `2^(−20)` bits, `[whole, dropped, carried]` a section. A reading only.
     pub fn held_carried(&self, region: &Region, sigmas: &[u32]) -> Result<Vec<[i128; 3]>> {
@@ -1194,7 +1194,7 @@ impl Constitution {
         Ok(out)
     }
 
-    /// [measurement; theory, November 13, the junction record §9 and the theory thread's order after G151, item (a)] **The return's chart covector
+    /// [measurement] **The return's chart covector
     /// by tick**: on a field with the junction's return, one region's forward and reverse, and for each tick with a return (past the first) its
     /// index, each site's `δℓ` (`[t]`, `ℓ`'s covector on `2^(−16)` at the covector's grain, [`junction_return`]) and the tick's opening chart `r̂`
     /// (`[t][D]`), with the code's covector over the whole material beside them. At the founding (`Γ = 0`) the forward is the built tick's and the
@@ -1211,7 +1211,7 @@ impl Constitution {
         Ok((by_tick.into_iter().map(|(k, dl)| (k, dl, pass.ticks[k].read.clone())).collect(), g))
     }
 
-    /// [measurement; agent-inferred, November 5, §16.44] **Each of `sites`' clocks by tick** ([`BlankClocks`]): whether a
+    /// [measurement] **Each of `sites`' clocks by tick** ([`BlankClocks`]): whether a
     /// blank gap's expected duration holds its written length, and whether the faces the clocks read still predict the
     /// byte. A reading only: nothing in the law reads it.
     pub fn blank_clocks(&self, region: &Region, sites: &[usize]) -> Result<Vec<BlankClocks>> {
@@ -1231,7 +1231,7 @@ impl Constitution {
             .collect())
     }
 
-    /// [measurement; agent-inferred, November 4, §16.42] **Each of `sites`' near field by offset** ([`NearOffsets`]): whether
+    /// [measurement] **Each of `sites`' near field by offset** ([`NearOffsets`]): whether
     /// a receiver tells its neighbouring offsets apart where their faces are equal, as a restated result needs (in
     /// `<<E=C>>D` the result C is written again as D, and D's `k`-th site reads C's `k`-th at offset `|C| + 2`). A reading
     /// only: nothing in the law reads it.
@@ -1267,7 +1267,7 @@ impl Constitution {
     }
 }
 
-/// [measurement; agent-inferred, November 4] **A tick's read of a region**: each site's chart `r̂` on `2^(−16)` and its scales (the
+/// [measurement] **A tick's read of a region**: each site's chart `r̂` on `2^(−16)` and its scales (the
 /// faces' power, one a lane) at the opening of each tick, the field's state as its ticks meet it (a reading of expansion and
 /// volume); and (§16.40) the pair contact's chart and scales, the state after the tick's current and before its pair contact.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -1280,7 +1280,7 @@ pub struct TickRead {
 
 impl Constitution {
 
-    /// [measurement; theory, November 13, P57 item 2 (G132)] **A region's charts by stage**: the chart `r̂` of every site's state at each tick's
+    /// [measurement] **A region's charts by stage**: the chart `r̂` of every site's state at each tick's
     /// opening (stage `k` the state before tick `k`, stage 0 the opening `x⁰`) and after the last tick (the stage the faces read), `[t][D]` on
     /// `2^(−16)` each. A reading: no state changes.
     pub fn tick_charts(&self, region: &Region) -> Result<Vec<Vec<i32>>> {
@@ -1290,7 +1290,7 @@ impl Constitution {
         Ok(stages)
     }
 
-    /// [measurement; Brandon, November 15 00:58Z; the record of November 13 on loudness beside surprise, §4 and test 1] **A region's lane
+    /// [measurement] **A region's lane
     /// powers by stage**: every site's lane scales `‖r_ℓ‖_rms` (the powers the chart divides by, [`lane_chart`]) at each tick's opening and
     /// after the last tick (the stage the faces read), `[t][L]` each, on the state's grain. Its stages are those of [`Constitution::tick_charts`]. A
     /// reading: no state changes.
@@ -1307,7 +1307,7 @@ impl Constitution {
         Ok(pass.ticks.iter().map(|c| TickRead { read: c.read.clone(), scale: c.scale.clone(), pair_read: c.read2.clone(), pair_scale: c.scale2.clone() }).collect())
     }
 
-    /// [measurement; the lead, November 16 21:40Z; atlas `contact.effective-tension`, `contact.pool-founding`] **The tension at the strand's
+    /// [measurement] **The tension at the strand's
     /// return, by tick** ([`CrossingTension`]): one region's forward and reverse, and for each tick the covector its reverse receives (`λ`, of
     /// the state the pair's and the triads' return wrote, weighed as the region's state in the joint code), the chart that return's operands
     /// read (`r̂′`, the pair chart), the current the tick gathered (`y`) and the triads' products as they stand (`c^T`), with each open site's
@@ -1375,7 +1375,7 @@ impl Constitution {
 }
 
 impl Constitution {
-    /// [measurement; the Opus thread's order of December 4, 05:29 UTC (arm B's founding read)] **What the ring's closures would be asked
+    /// [measurement] **What the ring's closures would be asked
     /// for at their sites**: a passage read by two streams with her face's comparison withheld at every place `withheld` names (its target
     /// [`crate::field::UNCOMPARED`]), the medium's covector at the ticks' start at each of the ring's closing sites (the known site's and
     /// the open place's, summed: what `E_w` would take there), with the news the closed figure would write (`q (P − P₀)` a ring, 40 numbers)
@@ -1403,7 +1403,7 @@ impl Constitution {
             .collect())
     }
 
-    /// [measurement; the lead, November 22] **The tension on the writer's own regime**: [`Constitution::crossing_tension`] for a passage read
+    /// [measurement] **The tension on the writer's own regime**: [`Constitution::crossing_tension`] for a passage read
     /// by two streams ([`Constitution::strand_pass`], `past` its odd contacts facing the past), its rows the open places, where the writer
     /// compares each place at its own frontier: for place `t` (one a class of `classes`), the covector each tick's reverse receives at its
     /// open place, that place's pair chart `r̂′`, opening chart, current and triads' products, and its face's code of `classes[t]` (none at
@@ -1432,7 +1432,7 @@ impl Constitution {
     }
 }
 
-/// [measurement; the lead, November 16 21:40Z] **A region's tension at the strand's return** ([`Constitution::crossing_tension`]), each list one
+/// [measurement] **A region's tension at the strand's return** ([`Constitution::crossing_tension`]), each list one
 /// entry a tick in tick order: `lambda` the covector the tick's reverse receives (`[t][D]`, on the covector's grain `2^(−24)`), `read` the
 /// pair chart `r̂′` (`[t][D]` on `2^(−16)`), `current` the gathered current `y` (`[t][2M]` on `2^(−16)`, each site's own frame), `products`
 /// the triads' `c^T` (`[t][2J]` on `2^(−16)`, empty without triads); and `codes` each open site's code of its class on `2^(−20)` bits.
@@ -1467,7 +1467,7 @@ pub struct CrossingTension {
 
 impl Learner {
 
-    /// [measurement; agent-inferred, November 3, §16.31] **Each family's step coherence**: over the family's entries, `Σ |m|`
+    /// [measurement] **Each family's step coherence**: over the family's entries, `Σ |m|`
     /// and `Σ √v` of the covector's two moments, so `Σ|m| / Σ√v` is near one where the family's covector keeps its sign
     /// from section to section (its step is driven) and near zero where its signs cancel (its step is noise). A reading only.
     pub fn step_coherence(&self) -> Vec<(usize, u128, u128)> {
@@ -1483,7 +1483,7 @@ impl Learner {
     }
 }
 
-/// [definition; theory, November 10 03:55] **An answer's letter balance**: each letter's count `N(a)` on `2^72` and the
+/// [definition] **An answer's letter balance**: each letter's count `N(a)` on `2^72` and the
 /// faces' summed share `F(a) = Σ_t f_t(a)` on `2^(−72)` (each share floored on `2^(−40)`, its remainder carried on `2^(−72)`).
 pub fn letter_balance(x: &[usize], faces: &[TowerFace]) -> (Vec<i128>, Vec<i128>) {
     let a = faces.first().map_or(0, |f| f.masses.len());

@@ -14,23 +14,23 @@ use crate::field::*;
 #[allow(unused_imports)]
 use rayon::prelude::*;
 
-/// [definition; theory, November 10 19:05] **The founded parts**: a part is a family of entries founded together, and steps at a rate
+/// [definition] **The founded parts**: a part is a family of entries founded together, and steps at a rate
 /// of its own ([`RateParts`]): `W`'s new columns, the new `a` rows, the new `b` rows (with the contacts' biases founded with them),
 /// and each lane family on its own (the second lane's coordinates, [`Constitution::laned`], of the encodings `E`, `E₋`, `E₊`, the key,
 /// value and probe charts, the current's return, the moment's chart, the readout's lift, the face biases together, and the lane's
 /// columns of `a` and `b`). The old entries (and `W`'s lane rows) are no part.
 ///
-/// [definition; theory, November 11 17:25] The carry circles are founded together and step at rates of their own ([`Declaration::carry`]):
+/// [definition] The carry circles are founded together and step at rates of their own ([`Declaration::carry`]):
 /// `carry` their charts `Q`, `H` and both biases (part 15, which was the retired carry's third chart, `g_chart`), `w_carry` their columns of `W`,
 /// `a_carry` and `b_carry` their rows of the pair drives with the drives' biases. A parts line carries the three circle parts only where the field
 /// has carry circles ([`RateParts`]).
 ///
-/// [definition; theory, November 11 21:15, G86] The first lane's letter rows are parts of their own: `enc_first`, `before_first` and
+/// [definition] The first lane's letter rows are parts of their own: `enc_first`, `before_first` and
 /// `after_first`, the encodings' rows (each class as itself, as the neighbour before and after) over the first lane's columns, old entries
 /// at the base rate until then. Why: a part's rate follows its polarization (its fall two laps on over its heat, read at lap means), and
 /// these rows are the field's most polarized blocks (G84, G86's premise), so they need a rate of their own.
 ///
-/// [definition; theory, November 12, the triad record §3.2 and §4] The triads are one part, `triad` (index 22, [`TRIAD_PART`]): their charts `A`,
+/// [definition] The triads are one part, `triad` (index 22, [`TRIAD_PART`]): their charts `A`,
 /// `B`, `G`, the charts' biases and their return `W_T`. Why one: the gauge `(α, β, γ, w) → (λα, μβ, νγ, (λμν)⁻¹ w)` leaves the return
 /// unchanged, so the legs and the return are one family that no receiver tells apart, and their covectors keep the scale identity at every
 /// state. Under a plain step at one rate that identity gives each leg the same squared norm to first order (the Manley–Rowe relation); this
@@ -38,18 +38,18 @@ use rayon::prelude::*;
 /// of the legs are no prediction for it. The part's one octave stands because an octave between the legs would be a rate set by hand. A parts
 /// line carries it only where the field has triads ([`written_parts`]).
 ///
-/// [definition; theory, November 13, P60 item 1f] The opening's lift is one part, `opening` (index 23, [`OPENING_PART`]): `R⁰` and `b⁰`. Why a part
+/// [definition] The opening's lift is one part, `opening` (index 23, [`OPENING_PART`]): `R⁰` and `b⁰`. Why a part
 /// of its own: it is a new block whose covector reaches it from the opening's comparison alone, and the part rates' law sets each block's rate
 /// from its own travel. A parts line carries it only where the field has the opening's lift ([`written_parts`]).
 ///
-/// [definition; theory, November 13, the junction record §7] The junction's chart is one part, `junction` (index 24, [`JUNCTION_PART`]): `L` and
+/// [definition] The junction's chart is one part, `junction` (index 24, [`JUNCTION_PART`]): `L` and
 /// `ℓ_b`. Why a part of its own: it is a new block whose covector reaches it only through the tick's return, founded where that covector stands
 /// at first order, and the part rates' law sets each block's rate from its own travel. A parts line carries it only where the tick has the return.
 ///
-/// [definition; agent-inferred, November 14, the ring record §4] The mark's strengths are one part, `mark` (index 25, [`MARK_PART`]): `α_b`.
+/// [definition] The mark's strengths are one part, `mark` (index 25, [`MARK_PART`]): `α_b`.
 /// Why a part of its own: a new block whose covector reaches it only through the second read's opening, founded where G175 read that covector,
 /// and the part rates' law sets each block's rate from its own travel. A parts line carries it only where the field reads twice.
-/// [definition; Brandon, November 15 02:06Z] The face's loudness is one part, `loud` (index 26, [`LOUD_PART`]): `κ_ℓ` and `b`. Why a part of its
+/// [definition] The face's loudness is one part, `loud` (index 26, [`LOUD_PART`]): `κ_ℓ` and `b`. Why a part of its
 /// own: a new block whose covector reaches it only through the readout's sharpness, founded at zero, and the part rates' law sets each block's
 /// rate from its own travel. A parts line carries it only where the face reads its sites' loudness.
 pub const PART_NAMES: [&str; 32] = ["w_new", "a_new", "b_new", "enc_lane", "before_lane", "after_lane", "q_lane", "v_lane", "probe_lane", "out_lane", "moment_face_lane", "read_lane", "face_biases_lane", "a_lane", "b_lane", "carry", "w_carry", "a_carry", "b_carry", "enc_first", "before_first", "after_first", "triad", "opening", "junction", "mark", "loud", "lane_leak", "friction", "fade", "fade_rate", "twin"];
@@ -69,23 +69,23 @@ pub const MARK_PART: usize = 25;
 /// The face's loudness's one part ([`PART_NAMES`] index 26), written last only where the face reads its sites' loudness.
 pub const LOUD_PART: usize = 26;
 
-/// [the formal thread, November 21] The lane leak's stores' one part ([`PART_NAMES`] index 27), written last only where the tick leaks
+/// The lane leak's stores' one part ([`PART_NAMES`] index 27), written last only where the tick leaks
 /// ([`Declaration::lane_leak`]).
 pub const LEAK_PART: usize = 27;
 
-/// [the lead, November 21] Each head's friction of distance, one part ([`PART_NAMES`] index 28), written after every other only where the field
+/// Each head's friction of distance, one part ([`PART_NAMES`] index 28), written after every other only where the field
 /// has it ([`Declaration::friction`]; the learner's parts line appends it to [`written_parts`]'s).
 pub const FRICTION_PART: usize = 28;
 
-/// [the lead, November 24] Each turned ring's fade, one part ([`PART_NAMES`] index 29), written last only where the rings hold their fades
+/// Each turned ring's fade, one part ([`PART_NAMES`] index 29), written last only where the rings hold their fades
 /// ([`Declaration::fade`]).
 pub const FADE_PART: usize = 29;
 
-/// [the lead, November 25] Each paced head's fade rate a class, one part ([`PART_NAMES`] index 30), written last only where the classes fade at
+/// Each paced head's fade rate a class, one part ([`PART_NAMES`] index 30), written last only where the classes fade at
 /// their own rates ([`Declaration::fade_rate`]).
 pub const FADE_RATE_PART: usize = 30;
 
-/// [the lead, November 25] The rings' second fades and their chart, one part ([`PART_NAMES`] index 31), written last only where the rings
+/// The rings' second fades and their chart, one part ([`PART_NAMES`] index 31), written last only where the rings
 /// hold a second fade ([`Declaration::twin`]).
 pub const TWIN_PART: usize = 31;
 
@@ -98,14 +98,14 @@ pub const CIRCLE_PARTS: std::ops::Range<usize> = 16..19;
 /// The first lane's letter rows' three parts (`enc_first`, `before_first`, `after_first`), written by every field.
 pub const FIRST_PARTS: std::ops::Range<usize> = 19..22;
 
-/// [definition; theory, November 11 21:15] **The parts a parts line carries, in its order**: the plain sixteen, the circles' three where the
+/// [definition] **The parts a parts line carries, in its order**: the plain sixteen, the circles' three where the
 /// field has circles, then the first lane's letter rows' three, then (November 12, the triad record §4) the triad's one where the field has
 /// triads. A line read is matched against this by its length, and an older line (fifteen or sixteen, or nineteen with circles: the lines before
 /// the letter rows' parts; or a triad field's line without the triad's octave) reads with the parts it lacks at octave 0. Why the triad's comes
 /// last and only with triads: at `J = 0` every line the field writes is the line before, so a build reproduces a line's lap and compares like
 /// with like.
 ///
-/// [definition; theory, November 13, P60 item 1f] The opening's one part comes after them only where the field has the opening's lift, for the
+/// [definition] The opening's one part comes after them only where the field has the opening's lift, for the
 /// same reason: a field without it writes every line it wrote before. So does the junction's one part, last, only where the tick has the return.
 pub fn written_parts(carry: usize, triads: usize, opening: bool, junction: bool, mark: bool, loud: bool, lane_leak: bool) -> Vec<usize> {
     let mut out: Vec<usize> = (0..PLAIN_PARTS).collect();
@@ -140,7 +140,7 @@ pub const PARTS: usize = PART_NAMES.len();
 /// The part of an entry no founded part holds.
 pub const OLD_PART: u8 = u8::MAX;
 
-/// [definition; theory, November 10 19:05] **A deposit rate per founded part**: part `p` steps at `2^(−(rate − octaves[p]))`, `octaves[p]`
+/// [definition] **A deposit rate per founded part**: part `p` steps at `2^(−(rate − octaves[p]))`, `octaves[p]`
 /// octaves faster than the old entries' `2^(−rate)`; `contacts_before` the contact count before the growth in contacts, which
 /// tells the new contacts ([`Constitution::founded_parts`]). Carried in the learner's text, with no run switch; moved between laps from the
 /// saved states by [`RateParts::updated`].
@@ -150,7 +150,7 @@ pub struct RateParts {
     pub octaves: [u32; PARTS],
 }
 
-/// [definition; theory, November 10 19:05] **A part's travel over two laps**: with `d₁ = S_(k−1) − S_(k−2)` and `d₂ = S_k − S_(k−1)` the
+/// [definition] **A part's travel over two laps**: with `d₁ = S_(k−1) − S_(k−2)` and `d₂ = S_k − S_(k−1)` the
 /// part's displacements over the entries it holds, `Σ d₁d₂`, `Σ d₁²` and `Σ d₂²` (on the material's integers, each within `i128`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct PartTravel {
@@ -184,7 +184,7 @@ impl PartTravel {
     }
 }
 
-/// [definition; theory, November 10 19:05] Each part's travel from three saved materials (`older`, `old`, `now`, each the field's
+/// [definition] Each part's travel from three saved materials (`older`, `old`, `now`, each the field's
 /// material in order) over the entries `parts` ([`Constitution::founded_parts`]) assigns it.
 pub fn part_travel(parts: &[u8], older: &[i32], old: &[i32], now: &[i32]) -> [PartTravel; PARTS] {
     let mut out = [PartTravel::default(); PARTS];
@@ -203,7 +203,7 @@ pub fn part_travel(parts: &[u8], older: &[i32], old: &[i32], now: &[i32]) -> [Pa
 }
 
 impl RateParts {
-    /// [definition; theory, November 10 19:05] **The update at a lap's end**: each part with `c > 1/2` goes one octave faster, each with
+    /// [definition] **The update at a lap's end**: each part with `c > 1/2` goes one octave faster, each with
     /// `c < 1/2` one slower, never under the old rate (`octaves 0`) nor past the rate's own bits (`rate_bits − 1`); a part whose
     /// travel equals its wander rests.
     pub fn updated(&self, travel: &[PartTravel; PARTS], rate_bits: u32) -> Self {
@@ -220,7 +220,7 @@ impl RateParts {
 }
 
 impl Constitution {
-    /// [definition; theory, November 10 19:05] **Each material entry's founded part** ([`PART_NAMES`] by index; [`OLD_PART`] none): the
+    /// [definition] **Each material entry's founded part** ([`PART_NAMES`] by index; [`OLD_PART`] none): the
     /// lane's entries (the face coordinates past the first lane, where the field has more than one) by family, the new contacts'
     /// (the pair drives' rows and their biases, the pair's return's columns, of the contacts past `contacts_before`'s: real parts
     /// `[before/2, f/2)`, imaginary `[f/2 + before/2, f)`) over them.
@@ -254,7 +254,7 @@ impl Constitution {
         for start in [l.out_bias, l.w_bias, l.moment_face_bias, l.lift_bias] {
             parts[start + lw..start + dw].fill(12);
         }
-        // [theory, November 11 21:15, G86] The first lane's letter rows: the encodings' columns over the first lane.
+        // The first lane's letter rows: the encodings' columns over the first lane.
         for (part, start) in [(FIRST_PARTS.start as u8, l.enc), (FIRST_PARTS.start as u8 + 1, l.before), (FIRST_PARTS.start as u8 + 2, l.after)] {
             for r in 0..a1 {
                 parts[start + r * dw..start + r * dw + lw].fill(part);
@@ -275,12 +275,12 @@ impl Constitution {
                 parts[l.w + r * f + e] = 0;
             }
         }
-        // [theory, November 11 17:25] The carry circles', over the lane's and the new contacts': their charts and biases, their columns of `W`
+        // The carry circles', over the lane's and the new contacts': their charts and biases, their columns of `W`
         // (real and imaginary parts), and their rows of `a` and `b` with the drives' biases.
         if d.carry > 0 {
             parts[l.carry..l.carry + 2 * d.carry * dw].fill(15);
             parts[l.carry_bias..l.carry_bias + 2 * d.carry].fill(15);
-            // [the lead, November 19] The pump's chart is the circles' gate's third chart: the `carry` part's ([`Declaration::pump`]).
+            // The pump's chart is the circles' gate's third chart: the `carry` part's ([`Declaration::pump`]).
             if d.pump {
                 parts[l.pump..l.pump + 2 * d.carry * dw].fill(15);
                 parts[l.pump_bias..l.pump_bias + 2 * d.carry].fill(15);
@@ -295,7 +295,7 @@ impl Constitution {
                 }
             }
         }
-        // [theory, November 12, the triad record §4] The triads', one part over the lane's: their charts `A`, `B`, `G`, the charts' biases and
+        // The triads', one part over the lane's: their charts `A`, `B`, `G`, the charts' biases and
         // their return `W_T` ([`TRIAD_PART`]).
         if d.triads > 0 {
             let (j2, j6) = (2 * d.triads, 6 * d.triads);
@@ -303,29 +303,29 @@ impl Constitution {
             parts[l.triad_bias..l.triad_bias + j6].fill(TRIAD_PART as u8);
             parts[l.w_triad..l.w_triad + dw * j2].fill(TRIAD_PART as u8);
         }
-        // [theory, November 13, P60 item 1f] The opening's lift, one part: `R⁰` and `b⁰` ([`OPENING_PART`]).
+        // The opening's lift, one part: `R⁰` and `b⁰` ([`OPENING_PART`]).
         if d.opening {
             parts[l.opening..l.opening + dw * dw].fill(OPENING_PART as u8);
             parts[l.opening_bias..l.opening_bias + dw].fill(OPENING_PART as u8);
         }
-        // [theory, November 13, the junction record §7] The junction's chart, one part: `L` and `ℓ_b` ([`JUNCTION_PART`]).
+        // The junction's chart, one part: `L` and `ℓ_b` ([`JUNCTION_PART`]).
         if d.junction {
             parts[l.junction..l.junction + dw].fill(JUNCTION_PART as u8);
             parts[l.junction_bias] = JUNCTION_PART as u8;
         }
-        // [agent-inferred, November 14, the ring record §4] The mark's strengths, one part ([`MARK_PART`]).
+        // The mark's strengths, one part ([`MARK_PART`]).
         if d.mark {
             parts[l.mark..l.mark + MARK_BASES].fill(MARK_PART as u8);
         }
-        // [Brandon, November 15 02:06Z] The face's loudness, one part ([`LOUD_PART`]).
+        // The face's loudness, one part ([`LOUD_PART`]).
         if d.loud {
             parts[l.loud..l.loud + d.lanes + 1].fill(LOUD_PART as u8);
         }
-        // [the formal thread, November 21] The lane leak's stores, one part ([`LEAK_PART`]).
+        // The lane leak's stores, one part ([`LEAK_PART`]).
         if d.lane_leak {
             parts[l.lane_leak..l.lane_leak + d.lanes].fill(LEAK_PART as u8);
         }
-        // [the lead, November 21] Each head's friction of distance, one part ([`FRICTION_PART`]).
+        // Each head's friction of distance, one part ([`FRICTION_PART`]).
         if d.friction {
             parts[l.friction..l.friction + 2 * d.heads].fill(FRICTION_PART as u8);
         }
@@ -333,15 +333,15 @@ impl Constitution {
         if d.friction_gate {
             parts[l.friction_gate..l.friction_gate + d.heads * d.width].fill(FRICTION_PART as u8);
         }
-        // [the lead, November 24] Each turned ring's fade, one part ([`FADE_PART`]).
+        // Each turned ring's fade, one part ([`FADE_PART`]).
         if d.fade {
             parts[l.fade..l.fade + d.turned_slots()].fill(FADE_PART as u8);
         }
-        // [the lead, November 25] Each paced head's fade rates, one part ([`FADE_RATE_PART`]).
+        // Each paced head's fade rates, one part ([`FADE_RATE_PART`]).
         if d.fade_rate {
             parts[l.fade_rate..l.fade_rate + d.paced_heads() * (d.alphabet + 1)].fill(FADE_RATE_PART as u8);
         }
-        // [the lead, November 25] The second fades and their chart, one part ([`TWIN_PART`]).
+        // The second fades and their chart, one part ([`TWIN_PART`]).
         if d.twin {
             parts[l.twin_face..l.twin_fade + d.turned_slots()].fill(TWIN_PART as u8);
         }
@@ -360,7 +360,7 @@ pub(crate) fn stepped(base: &Constitution, step: &[i128], halvings: u32) -> Resu
             *slot = fit32(*slot as i128 - s, "a deposited parameter outgrew its 32-bit carrier")?;
         }
     }
-    // [the formal thread, November 21] A lane leak's store is never under zero (the record of the store's leak, §3).
+    // A lane leak's store is never under zero (the record of the store's leak, §3).
     if candidate.declaration.lane_leak {
         let at = candidate.layout.lane_leak;
         for v in &mut candidate.theta[at..at + candidate.declaration.lanes] {
@@ -379,7 +379,7 @@ pub(crate) struct Scaled {
     pub(crate) standing: Option<(Constitution, Vec<Vec<Option<TowerFace>>>)>,
 }
 
-/// [definition; agent-inferred, November 1] **A step's size read in at most three reads**: the held
+/// [definition] **A step's size read in at most three reads**: the held
 /// step's read on the next regions ([`Learner::next_scale`]: no more bits), a declared
 /// comparison under [`Learner::read_held`] only. From November 1 to 5 it was also the
 /// certificate's law ([`Learner::section_realized`], `strict`: the stepped material had to code
@@ -447,7 +447,7 @@ pub(crate) fn scaled(base: &Constitution, step: &[i128], h0: u32, old: &Compared
     Ok(nowhere(h))
 }
 
-/// [measurement; theory, November 11] **The lap's mean of the material**: the sum, entry by entry, of the material as it stands after
+/// [measurement] **The lap's mean of the material**: the sum, entry by entry, of the material as it stands after
 /// each section's deposit over one lap, released to the grain (`Σ_s θ_s / n` to the nearest, a half away from zero). A reading: no
 /// deposit reads it and the learner's state is the same with it. Why (the readings of November 11): a deposit at rate `2^(−k)`
 /// holds each entry in a standing spread about a rest position (its cost `2^(−k) σ/4` an entry, in place within about a fifth of a
@@ -471,7 +471,7 @@ impl MaterialMean {
         self.join(field.material_len(), field.material().map(|&v| i64::from(v)))
     }
 
-    /// [definition; the lead, November 22, the second precision pass] The learner's whole words ([`Learner::whole_material`]: each read part
+    /// [definition] The learner's whole words ([`Learner::whole_material`]: each read part
     /// plus its rest under a lattice) join the sum; refused on a material of another length and past `2^31` states.
     pub fn take_whole(&mut self, learner: &Learner) -> Result<()> {
         self.join(learner.field.material_len(), learner.whole_material().into_iter())
@@ -488,7 +488,7 @@ impl MaterialMean {
         Ok(())
     }
 
-    /// [definition; the lead, November 22] The mean of each entry, to its nearest grain; refused before a state joined.
+    /// [definition] The mean of each entry, to its nearest grain; refused before a state joined.
     pub fn values(&self) -> Result<Vec<i64>> {
         if self.states == 0 {
             return refuse("a mean read before a state joined");
@@ -524,11 +524,11 @@ impl MaterialMean {
 
 impl Learner {
 
-    /// [definition; theory, November 10 19:05] **Each entry's deposit rate**: the learner's `rate_bits`, and for an entry of a founded
+    /// [definition] **Each entry's deposit rate**: the learner's `rate_bits`, and for an entry of a founded
     /// part ([`Constitution::founded_parts`]) that many bits less its part's octaves ([`RateParts`]), never under one bit; where the learner
     /// carries each entry's own rate ([`Learner::own_rates`], November 12), that rate.
     pub fn entry_rates(&self) -> Vec<u32> {
-        // [theory, November 12 00:20] An entry's own rate, where the learner carries the line, is its rate.
+        // An entry's own rate, where the learner carries the line, is its rate.
         if let Some(own) = &self.own_rates {
             return own.clone();
         }
@@ -543,7 +543,7 @@ impl Learner {
         rates
     }
 
-    /// [measurement; theory, November 12] **The founded parts a reading gathers by** ([`Constitution::founded_parts`]): the new contacts
+    /// [measurement] **The founded parts a reading gathers by** ([`Constitution::founded_parts`]): the new contacts
     /// told from the contact count the learner's parts' rates carry, and from the field's own count where it carries none (so no
     /// contact is new). A reading's partition; no rate is read from it.
     pub fn reading_parts(&self) -> Vec<u8> {
@@ -558,14 +558,14 @@ impl Learner {
 /// renews it).
 pub const FIRST_RATE: u32 = 3;
 
-/// [definition; the lead, November 17] **The rate past which an entry is held**: at an own rate of this many bits or more
+/// [definition] **The rate past which an entry is held**: at an own rate of this many bits or more
 /// ([`Learner::own_rates`]) an entry's step `((m ≪ grain) ≫ rate) / root` releases to zero for every moment (the ratio `m / root` is
 /// under about 4.2 and the grain at most 24 bits), so the entry is outside the deposit and its leak ([`Learner::leak`]) passes it by.
 pub const HELD_RATE: u32 = 64;
 
 pub const SECOND_RATE: u32 = 8;
 
-/// [definition; the lead, November 18] **The bits a step's carried remainder holds under its entry's grain** ([`crate::learner::Learner::remainder`]):
+/// [definition] **The bits a step's carried remainder holds under its entry's grain** ([`crate::learner::Learner::remainder`]):
 /// sixteen, so a face-grain entry's step is resolved to `2^(−32)`, the grain its first moment is carried on, and a rate of up to 28 bits
 /// still moves it.
 pub const REMAINDER_BITS: u32 = STEP_BITS - FACE_BITS;
@@ -608,7 +608,7 @@ pub fn deposit_over(m: i128, root: i128, grain: u32, rate: u32) -> i128 {
 /// pass 4, the most of two contacts that had stopped conducting, each moving `2^(−9)` every section,
 /// one from 0.64 at pass 2 to 15.9 at pass 5). A silent contact's drifted weights meet the residual
 /// stream at full scale when it conducts again. Moved by a grain, the moment reaches its input.
-/// [definition; the lead, November 21, E4 of #1088 (Lean `HNN/LatticeDeposit`, `release_tracks`)] **A moment moved toward its input with
+/// [definition] **A moment moved toward its input with
 /// its remainder carried**: `t = (g − m) + r`, `m + release(t, rate)`, and `r` keeps `t − release(t, rate) 2^rate`, inside half of
 /// `2^rate`. The forced grain of [`toward`] is a carried remainder here: a move under the moment's grain waits and moves it when it
 /// carries, so `m + r 2^(−rate)` tracks the moment's true mean within a grain and a moment always reaches its input.

@@ -26,7 +26,7 @@ pub fn count(s: &str) -> Result<usize> {
 /// The GSM8K boundary codec: the founded units, the units the passage uses (each one class, in
 /// unit order) and the answer's longest extent in classes.
 ///
-/// [definition; theory, November 12 (the record of the opening's room, §4 item 4)] **The void at a kept index**
+/// [definition] **The void at a kept index**
 /// (`field-codec-v3`): a codec founded on one passage holds the void as its last class (`field-codec-v2`, read and written
 /// as before); extended at a crossing to a store ([`Codec::extended`]) it keeps every class where it stood, the void
 /// among them, and takes the fresh units after them, so `used` lists the units in class order with the void's index
@@ -64,7 +64,7 @@ impl Codec {
         Self { units, used, class_of_unit, answer, void, kept_void }
     }
 
-    /// [definition; theory, November 12] **The codec extended by fresh units** at a crossing (`field-codec-v3`): every class keeps its
+    /// [definition] **The codec extended by fresh units** at a crossing (`field-codec-v3`): every class keeps its
     /// index, the void its own, and the fresh units take the classes after the last, in the order given. A unit the codec holds is refused.
     pub fn extended(&self, fresh: &[u32]) -> Result<Self> {
         if let Some(u) = fresh.iter().find(|u| self.class_of_unit.contains_key(u)) {
@@ -87,7 +87,7 @@ impl Codec {
         self.used.len() + 1
     }
 
-    /// [definition; the lead, December 2, the formal thread's G61 of 16:07 UTC] **The opening unit**, declared beside the void: what stands
+    /// [definition] **The opening unit**, declared beside the void: what stands
     /// before a passage's first place, a line's opening as a line end is. For a text chart its line end, the class the text `\n` parses
     /// to where the codec holds it; none where it does not (a chart whose stream opens on no unit). Why: an act closes as its line opened,
     /// and a passage's first place opens a line ([`crate::field::fovea::FoveaRows::opening`]).
@@ -95,7 +95,7 @@ impl Codec {
         self.encode(b"\n").ok().filter(|v| v.len() == 1).map(|v| v[0])
     }
 
-    /// [the lead, December 2, the formal thread's F1] **The chart's ground**: the class of the place between two figures (for text, the
+    /// **The chart's ground**: the class of the place between two figures (for text, the
     /// word break, a space), the second mark beside the opening unit; none where the codec writes it as more than one class.
     pub fn ground(&self) -> Option<usize> {
         self.encode(b" ").ok().filter(|v| v.len() == 1).map(|v| v[0])

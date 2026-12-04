@@ -25,12 +25,12 @@ impl Constitution {
         let exponential = Exponential::new(FACE_BITS);
         let decays = rings.iter().map(|&(n, _)| (0..declaration.reach).map(|d| skin_decay(d, n, pi, &exponential)).collect()).collect();
         let mut out = Self { declaration, theta, layout, rings, decays, exponential, fine: Exponential::new(MATERIAL_BITS), pi, scale: None, per_blank_clock: false, bare_stretch: false, mirror_strength: None, lock_carry: None, ruler_leak: None, ruler_leak_hold: false, ruler_scan_carry: false, ruler_friction: None, ruler_skin_k: None, ruler_skin_places: false, ruler_cut: None, fade_skin_k: None, twin_skin_k: Vec::new(), twin_decays: Vec::new(), ruler_state_grain: None, ruler_lane_grain: None, ruler_far: 0, ruler_level: 0, ruler_edges: None, mark: None, word: None, heard: None, chart: None, fovea: None, walkers: None, ring: None };
-        // [the lead, November 24] A field whose rings hold their fades forms their skins from its material ([`Declaration::fade`]).
+        // A field whose rings hold their fades forms their skins from its material ([`Declaration::fade`]).
         out.refresh_fade().expect("a fade past its chart");
         out
     }
 
-    /// [definition; agent-inferred, November 6] **A field's last `depth` turned ring sets become depth rings**
+    /// [definition] **A field's last `depth` turned ring sets become depth rings**
     /// ([`Declaration::depth`]): their increments founded at zero (the rings plain, each a still head's reading with
     /// frames that can turn), every other parameter kept; a turned head that becomes a ring gives up its clock and its moment.
     pub fn with_depth(mut self, depth: usize) -> Result<Self> {
@@ -58,7 +58,7 @@ impl Constitution {
         self.declaration.growth_draws(factor)
     }
 
-    /// [definition; agent-inferred, November 1; November 3, §16.29] **The field widened by `factor`**, by the tower's
+    /// [definition] **The field widened by `factor`**, by the tower's
     /// growth law (`hnn::tower::growth`): every face coordinate gets `f` equal copies (the encoding and every face bias
     /// repeated), every contact repeated, and every matrix entry that reads the face split over its `f` column copies
     /// into parts that sum to it; a matrix that writes the face (the current's return, the moment's chart, the pair's
@@ -82,7 +82,7 @@ impl Constitution {
             return refuse("a field with carry circles grows by lanes, not by copies (a copy would split a circle's scan)");
         }
         if self.declaration.triads > 0 {
-            // [theory, November 12, the triad record §4] The triads are founded last; a copy of their charts and return is not built.
+            // The triads are founded last; a copy of their charts and return is not built.
             return refuse("a field with triads grows by no copies (the triads are founded last; their copies are not built)");
         }
         let old = self.declaration;
@@ -213,7 +213,7 @@ impl Constitution {
         Ok((Self::with_theta(d, new), from))
     }
 
-    /// [definition; agent-inferred, November 4, §16.40] **The field with one more lane** (the tower record, D2): a lane of
+    /// [definition] **The field with one more lane** (the tower record, D2): a lane of
     /// `W` coordinates founded after the others as a founding founds them, the encoding's and the strand contacts' rows of
     /// every class uniform on `±1` (the unresolved row at zero) and the moment's chart into the lane uniform on `±√(3/2T)`
     /// at the turned modes, read from `keys` four bytes a draw in that order; every read from the lane (the key, value and
@@ -276,13 +276,13 @@ impl Constitution {
         ] {
             place(o, n, 1, len, len);
         }
-        // [theory, November 11 17:25] The carry circles' charts read the face as `a` and `b` do (its columns the coordinates): the lane's columns at
+        // The carry circles' charts read the face as `a` and `b` do (its columns the coordinates): the lane's columns at
         // zero; their biases as they were.
         if d.carry > 0 {
             place(ol.carry, layout.carry, 2 * d.carry, dw, dw2);
             place(ol.carry_bias, layout.carry_bias, 1, 2 * d.carry, 2 * d.carry);
         }
-        // [agent-inferred, November 14] The opening's lift reads the charted face as the read block does (`R⁰ r̂ + b⁰`, its rows the lift's
+        // The opening's lift reads the charted face as the read block does (`R⁰ r̂ + b⁰`, its rows the lift's
         // coordinates, its columns the face's): the lane's rows and columns at zero, its bias's lane at zero. The junction's row reads the charted
         // read (its columns the face's): the lane's columns at zero. The mark's strengths read no coordinate: as they were.
         if d.opening {
@@ -296,7 +296,7 @@ impl Constitution {
         if d.mark {
             place(ol.mark, layout.mark, 1, MARK_BASES, MARK_BASES);
         }
-        // [the lead, November 17] The triads' charts read the charted read as the pair drives do (their columns the face's coordinates): the
+        // The triads' charts read the charted read as the pair drives do (their columns the face's coordinates): the
         // lane's columns at zero, so no leg reads the lane and every product is the one before it; their biases as they were. The return
         // `W_T` writes into the face (its rows the coordinates): the lane's rows at zero. Why this is built now: on November 12 the triads were
         // founded last and a lane after them was refused as not built, so from lap 75 the line could not grow its face at all, and a part
@@ -307,7 +307,7 @@ impl Constitution {
             place(ol.triad_bias, layout.triad_bias, 1, j6, j6);
             place(ol.w_triad, layout.w_triad, dw, j2, j2);
         }
-        // [the lead, November 20] The pump's chart reads the charted read as the circles' own charts do (its columns the face's coordinates): the
+        // The pump's chart reads the charted read as the circles' own charts do (its columns the face's coordinates): the
         // lane's columns at zero, so no circle's pump reads the lane; its bias as it was.
         if d.pump {
             place(ol.pump, layout.pump, 2 * d.carry, dw, dw2);
@@ -343,14 +343,14 @@ impl Constitution {
         debug_assert_eq!(cursor, 4 * old.lane_draws());
         let mut out = Self::with_theta(d, new);
         (out.per_blank_clock, out.bare_stretch) = (self.per_blank_clock, self.bare_stretch);
-        // [agent-inferred, November 14] A tower grows the fine level's lanes alone: the level's field is kept, and the glue's reads and writes of
+        // A tower grows the fine level's lanes alone: the level's field is kept, and the glue's reads and writes of
         // the fine face (`A`'s columns of each harmonic, `B`'s rows and `b_B` of each harmonic) take the lane at zero, so the restriction reads no
         // lane coordinate and the prolongation writes none, and every face is kept. Each block is harmonic-major (`k D₀ + c`, [`charted`]).
         if let Some(sc) = &self.scale {
             if !sc.bank.is_empty() {
                 return refuse("a field's lanes grown under a level that holds a slow store (its block is not laid again)");
             }
-            // [the lead, November 20] The one-sided block's rows of the fine face (`B⁻`, `b_B⁻`, [`Scale::before_offsets`]) take the lane at
+            // The one-sided block's rows of the fine face (`B⁻`, `b_B⁻`, [`Scale::before_offsets`]) take the lane at
             // zero as `B`'s do, laid after the law's glue as before.
             let before = sc.before_offsets(dw);
             let (h, d1) = (sc.harmonics, sc.coarse.declaration.width);
@@ -406,7 +406,7 @@ impl Constitution {
 }
 
 impl Constitution {
-    /// [definition; theory, November 11 17:25] **The field with `circles` carry circles** ([`Declaration::carry`]): first the growth by
+    /// [definition] **The field with `circles` carry circles** ([`Declaration::carry`]): first the growth by
     /// `2 circles` pair contacts ([`Constitution::contacted`], its draws from `keys`), so the circles are the grown field's last `circles` complex
     /// contacts, their `a` and `b` drawn as a growth draws them, their columns of `W` and their biases at zero; then the circles' charts after
     /// every family: the turn rows `Q` drawn uniform on `±√(3/D)` at the material's grain from `keys` past the contacts' draws (four bytes a draw,
@@ -429,7 +429,7 @@ impl Constitution {
             return refuse("a field that already has carry circles");
         }
         if self.declaration.triads > 0 {
-            // [theory, November 12, the triad record §4] The triads' families stand after the circles'; circles grown after them are not built.
+            // The triads' families stand after the circles'; circles grown after them are not built.
             return refuse("a growth in carry circles of a field with triads (the triads are founded last; a growth after them is not built)");
         }
         if circles == 0 {
@@ -441,7 +441,7 @@ impl Constitution {
         let layout = Loci::new(&d);
         let dw = d.width;
         let mut theta = contacted.theta;
-        // [the lead, November 18] The circles' charts are laid after every family this founding knows. A field that already holds a later
+        // The circles' charts are laid after every family this founding knows. A field that already holds a later
         // family (the opening's lift, the junction, the mark, the loudness, closed characters) would have those entries read as the circles'
         // charts: refused here, where a debug assertion alone held it (a release build laid the charts over them; found by a test's fixture).
         if theta.len() != layout.carry {
@@ -463,7 +463,7 @@ impl Constitution {
         Ok((out, from))
     }
 
-    /// [definition; the lead, November 18, the record of the two streams §19] **The field with `circles` more carry circles**
+    /// [definition] **The field with `circles` more carry circles**
     /// ([`Declaration::more_carry`]), founded as its first were ([`Constitution::with_carry`]): `2 circles` pair contacts after the standing
     /// ones in each half (real parts, then imaginary), their drives `a` and `b` drawn uniform on `±√(3/D)` at the material's grain from `keys`
     /// (four bytes a draw, the new rows in order, `a` then `b`), their biases and their columns of `W` at zero; then the new circles' turn
@@ -534,7 +534,7 @@ impl Constitution {
                     }
                 }
             } else if ol_len > 0 && os == ol.pump {
-                // [the lead, November 30] A pumped field's chart `p = P r̂ + p_b`, its real rows `0..C` and then its imaginary rows, as the
+                // A pumped field's chart `p = P r̂ + p_b`, its real rows `0..C` and then its imaginary rows, as the
                 // carry's halves: each half's standing rows first in the grown half; a new circle's rows and biases at zero (unpumped).
                 for half in 0..2 {
                     for k in 0..c0 {
@@ -590,7 +590,7 @@ impl Constitution {
         Ok((out, from))
     }
 
-    /// [definition; the lead, November 30, #1314] **The field whose last `circles` circles are read through the symbols' chart `chi`**
+    /// [definition] **The field whose last `circles` circles are read through the symbols' chart `chi`**
     /// ([`crate::field::chart`]): the chart's columns laid last in the material at zero, so every face is the field's before it, bit for
     /// bit. Also the map over the whole material from each entry to the old one it copies (`None` for the columns). Refused where the field
     /// holds a chart, has fewer circles, or the chart is not the alphabet's.
@@ -605,7 +605,7 @@ impl Constitution {
         Ok((out, from))
     }
 
-    /// [definition; the lead, December 1, Brandon's message of 05:43 UTC] **The field whose chart reads the balance**
+    /// [definition] **The field whose chart reads the balance**
     /// ([`crate::field::chart::ChartRows::with_balance`]): each chart circle's period read from its own turn (the period whose bank chart,
     /// [`crate::carry::bank_chart`], stands nearest the turn's bias: the bank's turn row stands at zero and its bias moves at the held
     /// rate), the balance's columns laid last at zero.
@@ -635,7 +635,7 @@ impl Constitution {
         Ok((out, from))
     }
 
-    /// [definition; the lead, December 1] **The field with its chart regrown at a grip** ([`crate::field::chart::ChartRows::regrown`]):
+    /// [definition] **The field with its chart regrown at a grip** ([`crate::field::chart::ChartRows::regrown`]):
     /// the facets `keep` marks stay, the rest go dormant, `extra_chi` founded after them at zero columns; the material before the chart is
     /// kept. Also the map over the whole material from each entry to the old one it copies.
     pub fn with_chart_regrown(&self, keep: &[bool], extra_chi: &[i32]) -> Result<(Self, Vec<Option<usize>>)> {
@@ -647,7 +647,7 @@ impl Constitution {
         Ok((out, from))
     }
 
-    /// [definition; the lead, November 30, Brandon's message of 19:24 UTC and his lens of 18:33 UTC] **The field with a bank of circles at
+    /// [definition] **The field with a bank of circles at
     /// `periods`** ([`crate::carry::bank_periods`]): a growth by two circles a period ([`Constitution::more_carry`], one scanning from each
     /// side), each founded as a free turn that closes in its period and holds two of its turns ([`crate::carry::bank_chart`]): its turn row
     /// and its leak row at zero, so no site's read moves its turn or its leak, and its biases at the period's chart. Its drives `a` and `b`
@@ -680,7 +680,7 @@ impl Constitution {
         Ok((out, from))
     }
 
-    /// [definition; theory, November 12, the triad record §4] **The field with `triads` triads** ([`Declaration::triads`]): the triads'
+    /// [definition] **The field with `triads` triads** ([`Declaration::triads`]): the triads'
     /// families after every other ([`Loci::triad`]), every old entry kept at its offset; the charts' rows `A`, `B` and `G` drawn uniform on
     /// `±√(3/D)` at the material's grain from `keys`, four bytes a draw, the rows in order (`A`, then `B`, then `G`), as a growth in contacts draws
     /// the drives `a` and `b` ([`Constitution::contacted`]), so each leg's read opens at unit power; the charts' biases and the return `W_T` at zero. Every
@@ -696,21 +696,21 @@ impl Constitution {
         self.with_triads_at(triads, keys, false)
     }
 
-    /// [definition; theory, November 16 19:10Z, the crossing triad] **The field with crossing triads**: [`Constitution::with_triads`] with the triads'
+    /// [definition] **The field with crossing triads**: [`Constitution::with_triads`] with the triads'
     /// legs at the site ([`Declaration::crossing`]); the same families, founded the same way (`W_T` at zero, so every face is the field's before the
     /// growth, bit for bit).
     pub fn with_crossings(&self, triads: usize, keys: &[u8]) -> Result<(Self, Vec<Option<usize>>)> {
         self.with_triads_at(triads, keys, true)
     }
 
-    /// The triads' growth, their legs on the strand or at the site. [definition; November 16] The triads' families stand after the carry circles'
+    /// The triads' growth, their legs on the strand or at the site. [definition] The triads' families stand after the carry circles'
     /// and before the opening's lift, the junction, the mark and the loudness, so on a field that has any of those the growth inserts the triads'
     /// families where they stand and every later family moves by their length, each entry with its value (the map `from` says which old entry
     /// each new one copies). Why: the line of November 16 holds the opening's lift, the junction, the mark and the loudness, which were grown after
     /// the triads' place, and the November 13 refusal of a field with the opening's lift (`agent-inferred` then: "triads grown after it would move
     /// it") is answered by moving it.
     fn with_triads_at(&self, triads: usize, keys: &[u8], crossing: bool) -> Result<(Self, Vec<Option<usize>>)> {
-        // [November 16] A tower keeps its level as it stands with the strand's triads refused there as before; crossing triads grow on the fine
+        // A tower keeps its level as it stands with the strand's triads refused there as before; crossing triads grow on the fine
         // field alone, as the junction's return and the mark do, and the level's entries follow the fine field's in the material
         // (`agent-inferred`: the crossing reads the fine field's gathered currents, which the level does not hold).
         if self.scale.is_some() && !crossing {
@@ -752,7 +752,7 @@ impl Constitution {
         let mut out = Self::with_theta(d, theta);
         out.scale = self.scale.clone();
         (out.per_blank_clock, out.bare_stretch) = (self.per_blank_clock, self.bare_stretch);
-        // [the lead, December 4] The parts laid after the fine field and its level (the mark, the word, the heard rows, the chart, the fovea,
+        // The parts laid after the fine field and its level (the mark, the word, the heard rows, the chart, the fovea,
         // the walkers and the ring) stand as they were: `from` already maps their entries, and a growth that dropped them left a learner whose
         // moments outran its field (the refusal of December 4, 08:30 UTC, on the store line's state with the heard rows, the chart and the fovea).
         (out.mark, out.word, out.heard, out.chart, out.fovea, out.walkers, out.ring) =
@@ -760,7 +760,7 @@ impl Constitution {
         Ok((out, from))
     }
 
-    /// [definition; theory, November 13, P60 items 1a and 3] **The field with the opening's lift** ([`Declaration::opening`]): `R⁰` and `b⁰`
+    /// [definition] **The field with the opening's lift** ([`Declaration::opening`]): `R⁰` and `b⁰`
     /// appended at the end of the material, founded at zero, every standing entry kept at its index; no key is read and the draws do not move.
     /// With `R⁰ = 0` and `b⁰ = 0` the opening's face is the class biases' alone, and the first covector reaches the block through `δR⁰ = δy⁰ r̂ᵀ`.
     /// Also the map from each new entry to the old one it copies (`None` for the block). Refused on a tower, and on a field that has it.
@@ -786,7 +786,7 @@ impl Constitution {
         Ok((out, from))
     }
 
-    /// [definition; the lead, November 17, the founding records] **The field with closed characters** ([`Declaration::closed`]): the keys
+    /// [definition] **The field with closed characters** ([`Declaration::closed`]): the keys
     /// (`A × 2E` on `2^(−16)`) and the odds (`heads` rows of `D` on `2^(−24)`, then a bias a head on `2^(−16)`) appended at the end of the
     /// material from a ruler's words, every standing entry kept at its index; no key byte is read and the draws do not move. Also the map from
     /// each new entry to the old one it copies (`None` for the families). A tower keeps its level as it stands, and its entries follow the fine
@@ -818,7 +818,7 @@ impl Constitution {
         Ok((out, from))
     }
 
-    /// [definition; theory, November 13, the junction record §7] **The field with the junction's return** ([`Declaration::junction`]): `L`
+    /// [definition] **The field with the junction's return** ([`Declaration::junction`]): `L`
     /// and `ℓ_b` appended at the end of the fine field's material, founded at zero (the matched load, `Γ = 0`), every standing entry kept; no key is
     /// read and the draws do not move. A tower keeps its level as it stands (its ticks carry no return), and its entries follow the fine field's in
     /// the material ([`Constitution::material_len`]). Also the map over the whole material from each new entry to the old one it copies (`None` for the
@@ -845,7 +845,7 @@ impl Constitution {
         Ok((out, from))
     }
 
-    /// [definition; agent-inferred, November 14, the ring record §4] **The field that reads twice** ([`Declaration::mark`]): the mark's
+    /// [definition] **The field that reads twice** ([`Declaration::mark`]): the mark's
     /// strengths `α_b` appended at the end of the fine field's material, founded at zero, every standing entry kept; no key is read and the
     /// draws do not move. At zero the second read opens every silent site on its open row, so every face is the source's bit for bit. A tower
     /// keeps its level as it stands (it reads with the fine field). Also the map over the whole material from each new entry to the old one it
@@ -872,7 +872,7 @@ impl Constitution {
         Ok((out, from))
     }
 
-    /// [definition; Brandon, November 15 02:06Z] **The face that reads its sites' loudness** ([`Declaration::loud`]): `κ_ℓ` and `b` appended
+    /// [definition] **The face that reads its sites' loudness** ([`Declaration::loud`]): `κ_ℓ` and `b` appended
     /// at the end of the fine field's material, founded at zero, every standing entry kept; no key is read and the draws do not move. At zero
     /// every site's sharpness is one, so every face is the source's bit for bit. A tower keeps its level as it stands. Also the map over the
     /// whole material from each new entry to the old one it copies (`None` for the new block). Refused on a field whose face already reads it.
@@ -898,7 +898,7 @@ impl Constitution {
         Ok((out, from))
     }
 
-    /// [definition; the lead, November 19 (G-1119-7)] **The field whose carry circles are pumped** ([`Declaration::pump`]): the pump's chart
+    /// [definition] **The field whose carry circles are pumped** ([`Declaration::pump`]): the pump's chart
     /// `P` and `p_b` appended at the end of the fine field's material, founded at zero, every standing entry kept; no key is read and the draws do
     /// not move. At `p = 0` every circle's gate, coupling and move is the unpumped one's in integers ([`carry_gate_pumped`]), so every face is the
     /// source's bit for bit. A tower keeps its level as it stands. Also the map over the whole material from each new entry to the old one it
@@ -925,7 +925,7 @@ impl Constitution {
         Ok((out, from))
     }
 
-    /// [definition; the formal thread, November 21 (the record of the store's leak, §3)] **The field whose tick leaks by lane**
+    /// [definition] **The field whose tick leaks by lane**
     /// ([`Declaration::lane_leak`]): the stores `d`, one a face lane, appended at the end of the fine field's material, founded at zero, every
     /// standing entry kept; no key is read and the draws do not move. At `d = 0` the strength is zero ([`crate::contact::lane_leak_delta`]) and
     /// every tick is the built one bit for bit. A tower keeps its level as it stands. Also the map over the whole material from each new entry
@@ -952,7 +952,7 @@ impl Constitution {
         Ok((out, from))
     }
 
-    /// [definition; the lead, November 21 (the record of the reach)] **The field with each head's friction of distance**
+    /// [definition] **The field with each head's friction of distance**
     /// ([`Declaration::friction`]): `ψ`, two a head (its receivers' two kinds), appended at the end of the fine field's material, founded at
     /// zero, every standing entry kept; no key is read and the draws do not move. At `ψ = 0` every score is the built one bit for bit. A tower
     /// keeps its level as it stands, and the level's own field has none. Also the map over the whole material from each new entry to the old
@@ -979,7 +979,7 @@ impl Constitution {
         Ok((out, from))
     }
 
-    /// [definition; the lead, November 24, the record of the evening §3] **The field whose turned rings hold their fades**
+    /// [definition] **The field whose turned rings hold their fades**
     /// ([`Declaration::fade`]): `ℓ_s`, one a turned slot, appended at the end of the fine field's material, at `ell` (on `2^(−24)`, the
     /// temperatures' chart) on every ring of period `from` or more and at zero on the others, every standing entry kept; no key is read and the
     /// draws do not move. At `ell = 0` (or a `from` past every period) every score is the built one bit for bit. Founded displaced on part of
@@ -1020,7 +1020,7 @@ impl Constitution {
         Ok((out, from_map))
     }
 
-    /// [definition; the formal thread, November 27 08:22 UTC; the lead's build] **The field whose level's rings hold their fades**: the
+    /// [definition] **The field whose level's rings hold their fades**: the
     /// level's own field founded as [`Constitution::with_fade_between`] founds the fine field's (its turned slots' `ℓ_s` appended at the end
     /// of the level's material, at `ell` on the rings of period `from` to `to`, zero on the others), every other entry kept, the fine field
     /// and the glue as they stand. The level's sites are epochs, so a ring of period `n` faded at one e-fold a turn hears about `n` epochs
@@ -1038,7 +1038,7 @@ impl Constitution {
         Ok((out, from_map))
     }
 
-    /// [definition; the formal thread, November 27 08:51 UTC; the lead's build] **The field whose level holds a slow store** ([`Scale::bank`]):
+    /// [definition] **The field whose level holds a slow store** ([`Scale::bank`]):
     /// the bank's block appended at the end of the glue, `B_bank` at zero and each ring's fade at `ell` (on `2^(−24)`), so every face is the
     /// source's bit for bit until `B_bank` moves. Also the map over the whole material from each new entry to the old one it copies (`None`
     /// for the block). Refused on a field with no level, on a level without its one-sided block, or one that holds a bank.
@@ -1055,7 +1055,7 @@ impl Constitution {
         let mut out = self.clone();
         let mut sc = s.clone();
         sc.bank = periods.to_vec();
-        // [the lead, November 29] The bank's block is laid after the one-sided block and before the face's (and the join's), which keep
+        // The bank's block is laid after the one-sided block and before the face's (and the join's), which keep
         // their entries after it.
         let (at, bf, end) = sc.bank_offsets_unchecked(self.declaration.width);
         let tail = sc.glue.split_off(at);
@@ -1072,7 +1072,7 @@ impl Constitution {
         Ok((out, from))
     }
 
-    /// [definition; the review's step 2, the formal thread's law of November 28 17:13 UTC] **The level's face opened** ([`Scale::face`]):
+    /// [definition] **The level's face opened** ([`Scale::face`]):
     /// its blocks laid last in the glue on the unit store's rings, `W_i` and `w_esc` at zero, each ring's bias at half the logarithm of
     /// the leaky count its residue holds (`b₀ + b₁ = log₂ n_u` where a unit stands alone in its cells), and `b_esc` at the escape's
     /// logit of the founding crossing, `log₂ (epochs − held)/held`, so the face opens at the escaped unigram and a lap reads its news.
@@ -1114,7 +1114,7 @@ impl Constitution {
         Ok((out, from))
     }
 
-    /// [definition; the formal thread's arm of November 29 04:54 UTC] **The field whose face reads its level's slow store**
+    /// [definition] **The field whose face reads its level's slow store**
     /// ([`crate::field::Scale::face_bank`]): `B_face` (`D₁ × 2 R D₁`) laid last in the glue at zero, so every face reads as before and the
     /// face's covector reaches `B_face` and through it the bank. Refused on a level with no face, no slow store, a face whose covector does not
     /// reach its loci, or one that reads the bank already.
@@ -1135,7 +1135,7 @@ impl Constitution {
         Ok((out, from))
     }
 
-    /// [definition; the formal thread's law of November 29 13:07 UTC and its chart of 18:05 UTC] **The field whose face counts the units
+    /// [definition] **The field whose face counts the units
     /// met in the passage** ([`crate::field::Scale::face_count`]): the slopes' logarithms `eta` (ten octaves, on the faces' grain) laid after
     /// the join's slopes and before `B_face`: each [`crate::field::unit_count::COUNT_OFF`], where every face reads as before, or founded by
     /// the count's tension (`tools/count_tension.py`). Also the map over the whole material from each new entry to the old one it copies.
@@ -1158,7 +1158,7 @@ impl Constitution {
         Ok((out, from))
     }
 
-    /// [definition; the run-time thread's build of November 29 23:04 UTC] **The field whose unit bank joins her face**
+    /// [definition] **The field whose unit bank joins her face**
     /// ([`crate::field::Scale::unit_bank`]): the bank's blocks laid last in the glue as [`crate::field::unit_bank::bank_founding`] founds
     /// them (the drive rows drawn, the gates' weights at zero, their biases an octave apart, the readout at zero), so every face is hers bit
     /// for bit and the readout's covector is live. Every other entry is kept. Also the map over the whole material from each new entry to
@@ -1185,7 +1185,7 @@ impl Constitution {
         Ok((out, from))
     }
 
-    /// [definition; the lead, November 30, the second face's arm] **The field with its level's unit bank taken out** ([`Scale::unit_bank`]):
+    /// [definition] **The field with its level's unit bank taken out** ([`Scale::unit_bank`]):
     /// the bank's blocks (laid last in the glue) removed, every other entry kept in order; with the old indices of the kept entries and of
     /// the kept families ([`Constitution::families_all`]). Every face is unchanged where the bank's readout `R` stands at zero (a readout
     /// at zero forms no product in her face, the bank's founding). Why (`agent-inferred`): the heard shares' second face is refused where
@@ -1210,7 +1210,7 @@ impl Constitution {
         Ok((out, kept, families))
     }
 
-    /// [definition; the lead, November 30] **The field whose encodings are the symbol's word at first order** ([`Constitution::word`],
+    /// [definition] **The field whose encodings are the symbol's word at first order** ([`Constitution::word`],
     /// [`crate::field::symbol_word`]): the rings' rows on `periods` laid last in the material at zero, so the tables' rows are their sum's
     /// last term alone and every face is hers bit for bit; their covector is the fold of the rows'. Also the map over the whole material from
     /// each new entry to the old one it copies. Refused where the periods are not pairwise coprime (two or more, each two or more) or the
@@ -1243,7 +1243,7 @@ impl Constitution {
         Ok((out, from, powers))
     }
 
-    /// [definition; the lead, November 30] **The field whose open places hear their sources' encodings in the lift** ([`Constitution::heard`]):
+    /// [definition] **The field whose open places hear their sources' encodings in the lift** ([`Constitution::heard`]):
     /// the gate laid last at zero, so every face is hers bit for bit. Also the map over the whole material from each new entry to the old
     /// one it copies. Refused outside the ticks or heads, or on a field that holds heard rows.
     pub fn with_heard(&self, tick: usize, head: usize) -> Result<(Self, Vec<Option<usize>>)> {
@@ -1256,7 +1256,7 @@ impl Constitution {
         self.with_heard_woven(tick, head, join, Vec::new())
     }
 
-    /// [definition; the lead, November 30] [`Constitution::with_heard_joined`] with strings `weave` woven with the block's own
+    /// [definition] [`Constitution::with_heard_joined`] with strings `weave` woven with the block's own
     /// ([`crate::field::heard::HeardRows::weave`]), founded on its own string (its grip one, every woven string's zero). Refused where a
     /// woven string is outside the ticks or heads, is the block's own or woven twice, or the join is not the second face.
     pub fn with_heard_woven(&self, tick: usize, head: usize, join: crate::field::heard::HeardJoin, weave: Vec<(usize, usize)>) -> Result<(Self, Vec<Option<usize>>)> {
@@ -1272,7 +1272,7 @@ impl Constitution {
         let total = self.material_len();
         let mut out = self.clone();
         out.heard = Some(if weave.is_empty() { crate::field::heard::HeardRows::founded_joined(tick, head, self.declaration.width, join) } else { crate::field::heard::HeardRows::founded_woven(tick, head, self.declaration.width, weave) });
-        // [the lead, December 1] The heard block stands in the material before the chart and the fovea ([`Constitution::material`]), so
+        // The heard block stands in the material before the chart and the fovea ([`Constitution::material`]), so
         // the entries after it move by its length (until then the map laid it last, which held only on a field with neither).
         let at = out.heard_at().ok_or(TowerError::Refused("heard rows with no place in the material"))?;
         let len = out.material_len() - total;
@@ -1280,7 +1280,7 @@ impl Constitution {
         Ok((out, from))
     }
 
-    /// [definition; the review of November 27, its step 3] **The field whose level joins her face** ([`crate::field::Scale::join`]): the
+    /// [definition] **The field whose level joins her face** ([`crate::field::Scale::join`]): the
     /// join's slopes laid after the face's blocks at `g = a = 0`, so its exponent opens at zero and every face is hers bit for bit, the
     /// exponent's covector live there (the formal thread, 18:54 UTC). Every other entry is kept. Also the map over the whole material from each new entry to the old one
     /// it copies. Refused on a level with no face or one that joins.
@@ -1300,7 +1300,7 @@ impl Constitution {
         Ok((out, from))
     }
 
-    /// [definition; the lead, November 25] **The field whose classes fade at their own rates** ([`Declaration::fade_rate`]): `ρ_h`, one row of
+    /// [definition] **The field whose classes fade at their own rates** ([`Declaration::fade_rate`]): `ρ_h`, one row of
     /// `A + 1` a paced head, appended at the end of the fine field's material, founded at zero, every standing entry kept, so every skin
     /// clock is the turn's variation and every face the source's bit for bit. Also the map over the whole material from each new entry to the
     /// old one it copies (`None` for the rows). Refused on a field that holds them.
@@ -1326,7 +1326,7 @@ impl Constitution {
         Ok((out, from_map))
     }
 
-    /// [definition; the lead, November 25 (the fade record §11)] **The field whose turned rings hold a second fade** ([`Declaration::twin`]):
+    /// [definition] **The field whose turned rings hold a second fade** ([`Declaration::twin`]):
     /// the second fades' chart `C′` (`D × 2M`) founded at zero and each turned slot's second fade `ℓ′_s` founded at `ell` (on `2^(−24)`
     /// octaves of its skin, read through the temperatures' chart; the record founds it where a ring keeps half of itself over its turn,
     /// `γ′ = ln 2 / 2π`), appended at the end of the fine field's material, every standing entry kept, so every face is the source's bit for
@@ -1358,7 +1358,7 @@ impl Constitution {
         Ok((out, from_map))
     }
 
-    /// [definition; the lead, November 25 (the fade record §14)] **The field without its rings' fades**: the rings' fades, the classes' fade
+    /// [definition] **The field without its rings' fades**: the rings' fades, the classes' fade
     /// rates and the second fades (`Declaration::fade`, `fade_rate`, `twin`), the last families of the fine material, taken out, so every
     /// ring's skin stands at the skin's constant (`γ = 1`) as it did before they were founded, and every other entry kept, the level's and the
     /// glue's after the fine field's. Also the map over the whole material from each kept entry to the old one it copies. Refused on a field
@@ -1384,7 +1384,7 @@ impl Constitution {
         Ok((out, from))
     }
 
-    /// [definition; the lead, November 21 (the record of the reach, §6)] **The field whose friction is read from its receivers' state**
+    /// [definition] **The field whose friction is read from its receivers' state**
     /// ([`Declaration::friction_gate`]): `a_h`, a row of `D` a head, appended at the end of the fine field's material, founded at zero, every
     /// standing entry kept, so every friction is its head's and kind's and every face the source's bit for bit. Also the map over the whole
     /// material from each new entry to the old one it copies (`None` for the gate). Refused on a field without the friction or with its gate.
@@ -1410,7 +1410,7 @@ impl Constitution {
         Ok((out, from))
     }
 
-    /// [definition; theory, November 12 (the record of the opening's room, §4 item 4; corrected 18:44Z: the founding reads no key)]
+    /// [definition]
     /// **The field with `fresh` more letters**, founded at a passage's crossing: the fresh classes follow the standing ones, so every
     /// standing class keeps its index (the void's included, wherever the codec holds it), and the open row (the unresolved operand,
     /// row `A` of each family with one) moves to the end of its family, row `A + F`. A fresh class's rows of the encoding `E`, of the two
@@ -1431,7 +1431,7 @@ impl Constitution {
     ///
     /// No key is read. Refused for a tower's levels. `fresh = 0` returns the field as it stands. Returns the grown field and, for each
     /// entry, the old entry it carries (`None` for a fresh class's own).
-    /// [the lead, November 25, the wave slice's growth] On a tower the level keeps its field and glue: the level's field has an alphabet of
+    /// On a tower the level keeps its field and glue: the level's field has an alphabet of
     /// its own (its epochs' classes), and the glue's blocks are sized by the two fields' widths and the harmonics, so no family of the level
     /// indexes a fine class; the map then runs over the whole material, the level's and the glue's entries after the fine field's. Until
     /// that day a tower was refused ("a tower's levels take letters level by level"), which read the level's alphabet as the fine field's.
@@ -1465,7 +1465,7 @@ impl Constitution {
                 place(ol.pace + p * (a + 1) + r, layout.pace + p * (a2 + 1) + row(r));
             }
         }
-        // [the lead, November 25, the wave slice's growth] The classes' fade rates (`Declaration::fade_rate`), a row a class and the open row a
+        // The classes' fade rates (`Declaration::fade_rate`), a row a class and the open row a
         // paced head as the paces are: a fresh class's at zero, its skin clock the turn's variation, as the rows were founded.
         if old.fade_rate {
             for p in 0..paced {
@@ -1496,7 +1496,7 @@ impl Constitution {
         }
         let least = self.theta[ol.read_bias..ol.read_bias + a].iter().copied().min().unwrap_or(0);
         new[layout.read_bias + a..layout.read_bias + a2].fill(least);
-        // [theory, November 12, P49] The two coverage checks are refusals: a growth is rare, and a release build must not pass a family it
+        // The two coverage checks are refusals: a growth is rare, and a release build must not pass a family it
         // missed (the stretches no class indexes keep their lengths, and every standing entry is carried once).
         if stretches.iter().any(|&(o_from, o_to, n_from, n_to)| n_to - n_from != o_to - o_from) {
             return refuse("a growth by letters whose families no class indexes changed their lengths");
@@ -1516,7 +1516,7 @@ impl Constitution {
         Ok((out, from))
     }
 
-    /// [definition; theory, November 10 09:55] **The field with `added` more pair contacts** (the merge's `c = (aᵀs)(bᵀx)`
+    /// [definition] **The field with `added` more pair contacts** (the merge's `c = (aᵀs)(bᵀx)`
     /// joined to the face by `W`): the new contacts' `a` and `b` rows are the pair drives, drawn as a founding of this
     /// declaration draws them, uniform on `±√(3/D)` at the material's grain, read from `keys` four bytes a draw (the new set's
     /// rows in order, `a` then `b`); every family that writes the face from the contacts (the pair's return `W`, and in an
@@ -1600,7 +1600,7 @@ impl Constitution {
 
 impl Learner {
 
-    /// [definition; agent-inferred, November 1] **The learner widened** ([`Constitution::grown`]), its
+    /// [definition] **The learner widened** ([`Constitution::grown`]), its
     /// differences read from the founding key stream past every draw read before, and its moments
     /// lifted as the tower's are: split evenly, each grown coordinate's covector at the growth
     /// point is the old one divided among its `f` copies and the readout's the old one, so a grown
@@ -1625,7 +1625,7 @@ impl Learner {
         Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits, drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: None, own_rates: None, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
-    /// [definition; agent-inferred, November 4, §16.40] **The learner with one more lane** ([`Constitution::laned`]), the lane's
+    /// [definition] **The learner with one more lane** ([`Constitution::laned`]), the lane's
     /// draws read from the founding key stream past every draw read before. Every old entry keeps its moments; each of the
     /// lane's entries opens on its family's statistics, its first moment at zero and its second at the mean of its
     /// family's old second moments (a family no covector has reached opens at zero, at its own first covector, as a
@@ -1665,13 +1665,13 @@ impl Learner {
             }
         }
         let drawn = self.drawn + 4 * self.field.declaration.lane_draws();
-        // [agent-inferred, November 14] The founded parts' rates are kept (the lane's entries join the lane parts, [`Constitution::founded_parts`]), and
+        // The founded parts' rates are kept (the lane's entries join the lane parts, [`Constitution::founded_parts`]), and
         // where the learner carries each entry's own rate every standing entry keeps it and a lane entry takes `rate_bits`.
         let own_rates = self.own_rates.as_ref().map(|own| from.iter().map(|o| o.map_or(self.rate_bits, |i| own[i])).collect());
         Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
-    /// [definition; the lead, November 24] **The learner with the level's own lane** ([`Scale::lane`]): one more face lane on the fine field
+    /// [definition] **The learner with the level's own lane** ([`Scale::lane`]): one more face lane on the fine field
     /// ([`Learner::laned`]), made the level's: every entry [`Constitution::level_lane_held`] names set to zero with its moments (the lane's
     /// other writers, which the lane's founding drew, and the prolongation's rows of the old lanes, so the level hands the old lanes
     /// nothing), and the prolongation's rows of the lane drawn from `keys` past the lane's draws, four bytes a draw, uniform at the spread
@@ -1741,7 +1741,7 @@ impl Learner {
         }
     }
 
-    /// [definition; theory, November 11 17:25] **The learner with `circles` carry circles** ([`Constitution::with_carry`]), the circles' draws read from
+    /// [definition] **The learner with `circles` carry circles** ([`Constitution::with_carry`]), the circles' draws read from
     /// the founding key stream past every draw read before. Every old entry keeps its moments and its remainder; the circles' contacts' entries
     /// open as a growth in contacts opens them ([`Learner::contacted`]: the first moments at zero, the second at the mean of their family's
     /// old second moments), and the circles' charts' moments at zero (a family with no old entry). The draws advance past the contacts' and
@@ -1774,7 +1774,7 @@ impl Learner {
         Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates: None, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
-    /// [definition; the lead, November 30, #1314] **The learner whose last `circles` circles are read through the symbols' chart `chi`**
+    /// [definition] **The learner whose last `circles` circles are read through the symbols' chart `chi`**
     /// ([`Constitution::with_chart`]): the chart's columns appended at zero, every other line kept (the lattice's spreads and rests, the
     /// carried grains and the rates mapped, the columns' own rates at the learner's rate where it carries its entries' own).
     pub fn with_chart(&self, circles: usize, width: usize, chi: Vec<i32>) -> Result<Self> {
@@ -1785,7 +1785,7 @@ impl Learner {
         self.with_field_mapped(field, from_map)
     }
 
-    /// [definition; the lead, December 1] **The learner with a fovea** ([`crate::field::fovea`]): its map laid last at zero, so every face is
+    /// [definition] **The learner with a fovea** ([`crate::field::fovea`]): its map laid last at zero, so every face is
     /// the state's, bit for bit; its placement is her own coincidences, and only its map deposits. Refused where it holds one.
     pub fn with_fovea(&self) -> Result<Self> {
         if self.field.fovea.is_some() {
@@ -1798,7 +1798,7 @@ impl Learner {
         self.with_field_mapped(field, from)
     }
 
-    /// [definition; the formal thread, December 3] **The learner whose reader is one walk** ([`crate::field::walkers`]): the walkers' rows
+    /// [definition] **The learner whose reader is one walk** ([`crate::field::walkers`]): the walkers' rows
     /// laid last in the material, after the fovea, each opening its moments at zero. Where they stand the walk hands the join its shares
     /// and its mass in place of the fovea's hypotheses and switch, and her face votes among the walkers; the fovea's map over the read
     /// symbol's word stays, read through the walk's shares, and the fovea's kinds' and switch's rows stand unread. Refused without a
@@ -1821,7 +1821,7 @@ impl Learner {
         self.with_field_mapped(field, from)
     }
 
-    /// [definition; the Opus lead's order of December 3 (R1)] **The learner with the ring** ([`crate::field::ring`]): its rows laid last
+    /// [definition] **The learner with the ring** ([`crate::field::ring`]): its rows laid last
     /// in the material, every entry before them where it stood with its moments. Founded at zero ([`crate::field::ring::RingRows::founded`])
     /// every face is the state's, bit for bit. Refused where the field holds a ring already, or the rows are over another alphabet or read.
     pub fn with_ring(&self, rows: crate::field::ring::RingRows) -> Result<Self> {
@@ -1838,7 +1838,7 @@ impl Learner {
         self.with_field_mapped(field, from)
     }
 
-    /// [definition; the lead, December 1] **The learner whose fovea previews** ([`crate::field::fovea::FoveaRows::with_preview`]): the
+    /// [definition] **The learner whose fovea previews** ([`crate::field::fovea::FoveaRows::with_preview`]): the
     /// parafovea's map laid after the fovea's at zero, so every face is the state's, bit for bit. Refused where it holds no fovea.
     pub fn with_fovea_preview(&self) -> Result<Self> {
         let Some(f) = self.field.fovea.as_ref() else { return refuse("a preview on a field with no fovea") };
@@ -1849,7 +1849,7 @@ impl Learner {
         self.with_field_mapped(field, from)
     }
 
-    /// [definition; the lead, December 2] **The learner whose fovea holds the prior relative to her act**
+    /// [definition] **The learner whose fovea holds the prior relative to her act**
     /// ([`crate::field::fovea::FoveaRows::with_prior`]): `count` centres' log-weights laid after the fovea's maps at zero, each opening its
     /// moments at zero. Refused where it holds no fovea, no mirror, or a prior already.
     pub fn with_fovea_prior(&self, count: usize) -> Result<Self> {
@@ -1861,7 +1861,7 @@ impl Learner {
         self.with_field_mapped(field, from)
     }
 
-    /// [definition; the lead, December 2] **The learner whose fovea's hypotheses are weighed by her state**
+    /// [definition] **The learner whose fovea's hypotheses are weighed by her state**
     /// ([`crate::field::fovea::FoveaRows::with_weigh`]): the kinds' slopes and biases laid after the prior at zero, so every face is the
     /// state's, bit for bit. Refused where it holds no fovea, no mirror, or a weighing already.
     pub fn with_fovea_weigh(&self) -> Result<Self> {
@@ -1873,7 +1873,7 @@ impl Learner {
         self.with_field_mapped(field, from)
     }
 
-    /// [definition; the lead, December 2] **The learner whose fovea's kinds read the question**
+    /// [definition] **The learner whose fovea's kinds read the question**
     /// ([`crate::field::fovea::FoveaRows::with_asked`]): each kind's slopes widened by the question's at zero, every weighed entry carrying
     /// its moments to its new place. Refused where unweighed or asked already.
     pub fn with_fovea_asked(&self) -> Result<Self> {
@@ -1887,7 +1887,7 @@ impl Learner {
         self.with_field_mapped(field, from)
     }
 
-    /// [definition; the lead, December 2, the formal thread's G33] **The learner whose acts' edges stand**
+    /// [definition] **The learner whose acts' edges stand**
     /// ([`crate::field::fovea::FoveaRows::with_edged`]): the close's row of slopes laid after the kinds' at zero, every other entry (the
     /// switch's after the weighing among them) carrying its moments to its new place. Refused where unweighed or edged already.
     pub fn with_fovea_edged(&self) -> Result<Self> {
@@ -1906,7 +1906,7 @@ impl Learner {
         self.with_field_mapped(field, from)
     }
 
-    /// [the lead, December 2, the formal thread's G53] The state with the run from the head edge laid at zero ([`crate::field::fovea::FoveaRows::head_edge`]).
+    /// The state with the run from the head edge laid at zero ([`crate::field::fovea::FoveaRows::head_edge`]).
     pub fn with_fovea_head_edge(&self) -> Result<Self> {
         let Some(f) = self.field.fovea.as_ref() else { return refuse("a run from the head edge on a field with no fovea") };
         let at = self.field.fovea_at().ok_or(TowerError::Refused("a fovea with no place in the material"))?;
@@ -1923,7 +1923,7 @@ impl Learner {
         self.with_field_mapped(field, from)
     }
 
-    /// [definition; the lead, December 2, the formal thread's E1] **The learner whose fovea priors a move's first place at the units' edges**
+    /// [definition] **The learner whose fovea priors a move's first place at the units' edges**
     /// ([`crate::field::fovea::FoveaRows::units`]): the unit kinds' rows and biases laid at zero in the weighing, every other entry where it
     /// stood with its moments.
     pub fn with_fovea_units(&self) -> Result<Self> {
@@ -1942,7 +1942,7 @@ impl Learner {
         self.with_field_mapped(field, from)
     }
 
-    /// [definition; the lead, December 2, the formal thread's S1] **The learner whose switch is read at each place**
+    /// [definition] **The learner whose switch is read at each place**
     /// ([`crate::field::fovea::FoveaRows::placed`]): her read's slopes at zero and the running sum's gain at one after the switch's biases,
     /// every other entry where it stood with its moments.
     pub fn with_fovea_placed(&self) -> Result<Self> {
@@ -1961,7 +1961,7 @@ impl Learner {
         self.with_field_mapped(field, from)
     }
 
-    /// [definition; the lead, December 2, the formal thread's F1] **The learner whose runs slip past a figure's last place**
+    /// [definition] **The learner whose runs slip past a figure's last place**
     /// ([`crate::field::fovea::FoveaRows::slipped`]), `ground` the chart's ground: the slip's row and bias laid at zero in the weighing, every
     /// other entry where it stood with its moments.
     pub fn with_fovea_slip(&self, ground: usize) -> Result<Self> {
@@ -1980,7 +1980,7 @@ impl Learner {
         self.with_field_mapped(field, from)
     }
 
-    /// [definition; the lead, December 3, the formal thread's F2] **The learner whose fovea reads the figures' addresses**
+    /// [definition] **The learner whose fovea reads the figures' addresses**
     /// ([`crate::field::fovea::FoveaRows::figured`]), `ground` the chart's ground: the grades' rows and biases and the run begun at a figure's
     /// laid at zero in the weighing, every other entry where it stood with its moments.
     pub fn with_fovea_figured(&self, ground: usize) -> Result<Self> {
@@ -1999,7 +1999,7 @@ impl Learner {
         self.with_field_mapped(field, from)
     }
 
-    /// [definition; the lead, December 2, the formal thread's V1] **The learner whose fovea reads a key** ([`crate::field::fovea::FoveaRows::keyed`]):
+    /// [definition] **The learner whose fovea reads a key** ([`crate::field::fovea::FoveaRows::keyed`]):
     /// the key's row and bias laid at zero in the weighing, every other entry where it stood with its moments.
     pub fn with_fovea_key(&self) -> Result<Self> {
         let Some(f) = self.field.fovea.as_ref() else { return refuse("a key on a field with no fovea") };
@@ -2017,13 +2017,13 @@ impl Learner {
         self.with_field_mapped(field, from)
     }
 
-    /// [definition; the lead, December 1] **The learner whose chart reads the balance** ([`Constitution::with_chart_balance`]).
+    /// [definition] **The learner whose chart reads the balance** ([`Constitution::with_chart_balance`]).
     pub fn with_chart_balance(&self) -> Result<Self> {
         let (field, from_map) = self.field.with_chart_balance()?;
         self.with_field_mapped(field, from_map)
     }
 
-    /// [definition; the lead, December 1] **The learner with its chart regrown at a grip** ([`Constitution::with_chart_regrown`]): every kept
+    /// [definition] **The learner with its chart regrown at a grip** ([`Constitution::with_chart_regrown`]): every kept
     /// entry carries its moments, every founded entry opens at zero.
     pub fn with_chart_regrown(&self, keep: &[bool], extra_chi: &[i32]) -> Result<Self> {
         if self.held.is_some() {
@@ -2033,7 +2033,7 @@ impl Learner {
         self.with_field_mapped(field, from_map)
     }
 
-    /// [the lead, December 2] [`Learner::with_field_mapped`] for a tool that founds a part laid after the material with its own values
+    /// [`Learner::with_field_mapped`] for a tool that founds a part laid after the material with its own values
     /// (a switch founded from a ruler's fit): every old entry keeps its moments, every new one opens at zero.
     pub fn with_field_mapped_pub(&self, field: Constitution, from_map: Vec<Option<usize>>) -> Result<Self> {
         if from_map.len() != field.material_len() || from_map.iter().flatten().any(|&i| i >= self.field.material_len()) {
@@ -2044,12 +2044,12 @@ impl Learner {
 
     /// The learner over `field`, each entry's moments read from the old entry `from_map` names (zero where none).
     fn with_field_mapped(&self, field: Constitution, from_map: Vec<Option<usize>>) -> Result<Self> {
-        // [the formal thread, December 3] The walkers stand last in the material, and every growth before them maps its entries by their
+        // The walkers stand last in the material, and every growth before them maps its entries by their
         // place: a field that grows while they stand would read the walkers' moments into its new entries. They are founded last.
         if self.field.walkers.is_some() && field.material_len() != self.field.material_len() && field.ring.is_none() {
             return refuse("a growth of a field whose walkers stand: found the walkers last");
         }
-        // [the Opus lead's order of December 3 (R1)] and the ring after them: a growth while it stands would read its moments into the
+        // and the ring after them: a growth while it stands would read its moments into the
         // new entries
         if self.field.ring.is_some() && field.material_len() != self.field.material_len() {
             return refuse("a growth of a field whose ring stands: found the ring last");
@@ -2072,7 +2072,7 @@ impl Learner {
         Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
-    /// [definition; the lead, November 30] **The learner with a bank of circles at `periods`** ([`Constitution::with_circle_bank`]): the growth's
+    /// [definition] **The learner with a bank of circles at `periods`** ([`Constitution::with_circle_bank`]): the growth's
     /// moments, draws and rates as [`Learner::more_carry`] opens them, the bank's turn and leak rows and biases at their periods' charts.
     pub fn with_circle_bank(&self, periods: &[u32], keys: &[u8]) -> Result<Self> {
         let mut grown = self.more_carry(2 * periods.len(), keys)?;
@@ -2085,7 +2085,7 @@ impl Learner {
         Ok(grown)
     }
 
-    /// [definition; the lead, November 18, the record of the two streams §19] **The learner with `circles` more carry circles**
+    /// [definition] **The learner with `circles` more carry circles**
     /// ([`Constitution::more_carry`]), the draws read from the founding key stream past every draw read before. Every standing entry keeps
     /// its moments; a new contact's and a new circle's entries open as a growth opens them ([`Learner::with_carry`]): the first moments at
     /// zero, the second at the mean of their family's standing second moments (the circles' charts have standing entries now, so a new
@@ -2121,7 +2121,7 @@ impl Learner {
         Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
-    /// [definition; theory, November 12, the triad record §4] **The learner with `triads` triads** ([`Constitution::with_triads`]), the triads' draws read
+    /// [definition] **The learner with `triads` triads** ([`Constitution::with_triads`]), the triads' draws read
     /// from the founding key stream past every draw read before (`6 J D` draws, four bytes a draw). Every old entry keeps its moments and its
     /// remainder. The triads' first moments open at zero, and their second moments at the mean of their counterparts' old second moments: the
     /// charts `A`, `B` and `G` at the mean over the pair drives `a` and `b`, the charts' biases at the mean over the drives' biases, and `W_T` at the
@@ -2137,7 +2137,7 @@ impl Learner {
         self.with_triads_at(triads, keys, false)
     }
 
-    /// [definition; theory, November 16 19:10Z] **The learner with crossing triads** ([`Constitution::with_crossings`]), opened as
+    /// [definition] **The learner with crossing triads** ([`Constitution::with_crossings`]), opened as
     /// [`Learner::with_triads`] opens the strand's: every standing entry keeps its moments, its remainder and its rate at its new index.
     pub fn with_crossings(&self, triads: usize, keys: &[u8]) -> Result<Self> {
         self.with_triads_at(triads, keys, true)
@@ -2175,7 +2175,7 @@ impl Learner {
         // before later ones, so the rates are mapped, not appended).
         let own_rates = self.own_rates.as_ref().map(|own| from.iter().map(|o| o.map_or(self.rate_bits, |i| own[i])).collect::<Vec<_>>());
         let drawn = self.drawn + 4 * self.field.declaration.triad_draws(triads);
-        // [definition; the lead, November 22] Every standing entry keeps its carried remainders (the step's and the moments', E4 of #1088) and its
+        // [definition] Every standing entry keeps its carried remainders (the step's and the moments', E4 of #1088) and its
         // lattice's rest at its new index, and every family its spread; a family the growth adds opens with no spread, read whole until the next
         // save reads its spread (`Learner::refound_lattice`). Until this day the growth refused a learner on a lattice and opened every
         // remainder at zero, which dropped what each entry had carried.
@@ -2191,7 +2191,7 @@ impl Learner {
         Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
-    /// [definition; the lead, November 16 21:40Z; atlas `contact.pool-founding`, `contact.tension-founds-face`] **The learner with its triads' legs
+    /// [definition] **The learner with its triads' legs
     /// founded where the tension leads**: `legs` the charts `A`, `B` and `G` with their biases as [`Loci`] lays them (`6J × D` rows, then `6J`
     /// biases, on the material's grain), read by a ruler from the covector at the strand's return against products of the pair chart
     /// ([`Constitution::crossing_tension`]). With `ret` none the return `W_T` is set to zero, so every face reads bit for bit as the field's before
@@ -2219,7 +2219,7 @@ impl Learner {
             Some(r) => out.field.theta[l.w_triad..l.w_triad + dw * j2].copy_from_slice(r),
             None => out.field.theta[l.w_triad..l.w_triad + dw * j2].fill(0),
         }
-        // [definition; the lead, November 22] Under a lattice the founded families are read whole, their rests at zero, until the next save
+        // [definition] Under a lattice the founded families are read whole, their rests at zero, until the next save
         // reads their spread (`Learner::refound_lattice`); every other family keeps its lattice and every other entry its rest.
         let founded = [(l.triad, j6 * dw), (l.triad_bias, j6), (l.w_triad, dw * j2)];
         let families = out.field.families_all();
@@ -2247,7 +2247,7 @@ impl Learner {
         Ok(out)
     }
 
-    /// [definition; theory, November 13, P60 items 1f and 3] **The learner with the opening's lift** ([`Constitution::with_opening`]), founded at zero.
+    /// [definition] **The learner with the opening's lift** ([`Constitution::with_opening`]), founded at zero.
     /// Every standing entry keeps its moments, its remainder and its rate; the block's first moments open at zero and its second at the mean of
     /// its counterpart's standing second moments (`R⁰` the readout's lift `R`, `b⁰` the lift's bias `b_R`), as a growth opens a new block's
     /// ([`Learner::with_triads`]), so its first step is its covector over its counterpart's scale. Its rate: the founded parts' rates are kept
@@ -2288,7 +2288,7 @@ impl Learner {
         Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
-    /// [definition; the lead, November 17, the founding record] **The learner with closed characters** ([`Constitution::with_closed`]): every
+    /// [definition] **The learner with closed characters** ([`Constitution::with_closed`]): every
     /// standing entry keeps its moments, its remainder and its rate; the two families' moments open at zero and, where the learner carries each
     /// entry's own rate, their entries take `rate_bits`. They are no founded part: the odds step at the old entries' rate and the keys take no
     /// covector. The
@@ -2307,7 +2307,7 @@ impl Learner {
         Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
-    /// [definition; theory, November 13, the junction record §7] **The learner with the junction's return** ([`Constitution::with_junction`]), founded at
+    /// [definition] **The learner with the junction's return** ([`Constitution::with_junction`]), founded at
     /// the matched load. Every standing entry keeps its moments, its remainder and its rate. The chart's first moments open at zero and its second
     /// at the mean of its counterpart's standing second moments, as a growth opens a new block's ([`Learner::with_opening`]): `L` and `ℓ_b`
     /// read the site's chart as the carry circles' leak chart and its biases do, and where the field has no circles as the pair drive `a` and its
@@ -2347,7 +2347,7 @@ impl Learner {
         Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
-    /// [definition; the lead, November 19 (G-1119-7)] **The learner whose carry circles are pumped** ([`Constitution::with_pump`]), the pump's chart
+    /// [definition] **The learner whose carry circles are pumped** ([`Constitution::with_pump`]), the pump's chart
     /// founded at zero. Every standing entry keeps its moments, its remainder and its rate. The chart's first moments open at zero and its second at
     /// the mean of the circles' own charts' standing second moments (`Q`'s and `L`'s rows for `P`, their biases for `p_b`), as the junction's chart
     /// opens beside them ([`Learner::with_junction`]): `P` reads the site's pair chart into a circle as `Q` and `L` do. Its rate: the chart is the
@@ -2380,7 +2380,7 @@ impl Learner {
         Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
-    /// [definition; the formal thread, November 21 (the record of the store's leak, §3)] **The learner whose tick leaks by lane**
+    /// [definition] **The learner whose tick leaks by lane**
     /// ([`Constitution::with_lane_leak`]), its stores founded at zero. Every standing entry keeps its moments, its remainder and its rate; the
     /// stores' moments open at zero, so each opens at its own first covector (the deposit's law for a coordinate with no history), and their
     /// covector is the store's own news ([`Declaration::lane_leak`]). Its rate: the founded parts' rates are kept and the leak's part takes octave
@@ -2400,7 +2400,7 @@ impl Learner {
         Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
-    /// [definition; the lead, November 21 (the record of the reach)] **The learner whose heads carry a friction of distance**
+    /// [definition] **The learner whose heads carry a friction of distance**
     /// ([`Constitution::with_friction`]), founded at zero. Every standing entry keeps its moments, its remainder and its rate, so a section at
     /// the founding deposits every standing entry as the source would; the frictions' moments open at zero, so each opens at its own first
     /// covector (the deposit's law for a coordinate with no history). Its rate: the founded parts' rates are kept and the friction's part takes
@@ -2424,7 +2424,7 @@ impl Learner {
         Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
-    /// [definition; the lead, November 24] **The learner whose turned rings hold their fades** ([`Constitution::with_fade`]), founded at `ell`
+    /// [definition] **The learner whose turned rings hold their fades** ([`Constitution::with_fade`]), founded at `ell`
     /// on the rings of period `from` or more, as [`Learner::with_friction`] founds the friction: every standing entry keeps its moments, its
     /// remainder, its carried grains, its rate and its lattice's rest; the fades' moments open at zero; their part takes octave 0, and where
     /// the learner carries each entry's own rate the fades take `rate_bits`. On a lattice every family keeps its spread and the fades' family
@@ -2460,7 +2460,7 @@ impl Learner {
         Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
-    /// [definition; the lead, November 27] **The learner whose level's rings hold their fades** ([`Constitution::with_level_fade`]), founded
+    /// [definition] **The learner whose level's rings hold their fades** ([`Constitution::with_level_fade`]), founded
     /// as [`Learner::with_fade_between`] founds the fine field's: every standing entry keeps its moments, its remainder, its carried grains
     /// and its rate; the fades' moments open at zero and where the learner carries each entry's own rate they take `rate_bits`; on a lattice
     /// the level's fades take a family of their own after the level's others, read whole until a save reads its spread. Refused while a step
@@ -2491,7 +2491,7 @@ impl Learner {
         Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
-    /// [definition; the lead, November 27] **The learner whose level holds a slow store** ([`Constitution::with_bank`]): every standing entry
+    /// [definition] **The learner whose level holds a slow store** ([`Constitution::with_bank`]): every standing entry
     /// keeps its moments, its remainder, its carried grains and its rate; the block's moments open at zero and where the learner carries each
     /// entry's own rate they take `rate_bits`; on a lattice the block's two families (`B_bank`, the fades) are appended, read whole until a
     /// save reads their spreads. Refused while a step is held.
@@ -2549,7 +2549,7 @@ impl Learner {
         Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
-    /// [definition; the formal thread's arm of November 29 04:54 UTC] **The learner whose face reads its level's slow store**
+    /// [definition] **The learner whose face reads its level's slow store**
     /// ([`Constitution::with_face_bank`]), every other line of the state kept as [`Learner::with_face`] keeps them. Refused while a step is
     /// held.
     pub fn with_face_bank(&self) -> Result<Self> {
@@ -2577,7 +2577,7 @@ impl Learner {
         Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
-    /// [definition; the review of November 27, its step 3] **The learner whose level joins her face** ([`Constitution::with_join`]), every
+    /// [definition] **The learner whose level joins her face** ([`Constitution::with_join`]), every
     /// other line of the state kept as [`Learner::with_face`] keeps them. Refused while a step is held.
     pub fn with_join(&self) -> Result<Self> {
         if self.held.is_some() {
@@ -2604,7 +2604,7 @@ impl Learner {
         Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
-    /// [definition; the formal thread's law of November 29 13:07 UTC] **The learner whose face counts the units met in the passage**
+    /// [definition] **The learner whose face counts the units met in the passage**
     /// ([`Constitution::with_count`]), every other line of the state kept as [`Learner::with_join`] keeps them, the count's family read whole
     /// until a save reads its spread. Refused while a step is held.
     pub fn with_count(&self, eta: &[i32; crate::field::unit_count::COUNT_OCTAVES]) -> Result<Self> {
@@ -2634,7 +2634,7 @@ impl Learner {
         Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
-    /// [definition; the run-time thread's build of November 29 23:04 UTC] **The learner whose unit bank joins her face**
+    /// [definition] **The learner whose unit bank joins her face**
     /// ([`Constitution::with_unit_bank`]), every other line of the state kept as [`Learner::with_count`] keeps them, the bank's families read
     /// whole until a save reads their spreads. Refused while a step is held.
     pub fn with_unit_bank(&self) -> Result<Self> {
@@ -2662,7 +2662,7 @@ impl Learner {
         Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
-    /// [definition; the lead, November 30, the second face's arm] **The learner with its level's unit bank taken out**
+    /// [definition] **The learner with its level's unit bank taken out**
     /// ([`Constitution::without_unit_bank`]): every kept entry's moments, own rate, remainder, carried grains and lattice rest kept, and
     /// each kept family's spread. Refused while a step is held.
     pub fn without_unit_bank(&self) -> Result<Self> {
@@ -2688,7 +2688,7 @@ impl Learner {
         Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
-    /// [definition; the lead, November 30] **The learner whose encodings are the symbol's word at first order**
+    /// [definition] **The learner whose encodings are the symbol's word at first order**
     /// ([`Constitution::with_symbol_word`]): every other line of the state kept as [`Learner::with_unit_bank`] keeps them, the word's
     /// entries at zero moments and at `rate` bits where the learner carries its entries' own rates, the word's families read whole until
     /// a save reads their spreads. Refused while a step is held, and on a learner with a leak (`agent-inferred`: a leak relaxes a store by
@@ -2717,7 +2717,7 @@ impl Learner {
         Ok((Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() }, powers))
     }
 
-    /// [definition; the lead, November 30] **The learner whose open places hear their sources' encodings in the lift**
+    /// [definition] **The learner whose open places hear their sources' encodings in the lift**
     /// ([`Constitution::with_heard`]): every other line kept as [`Learner::with_symbol_word`] keeps them, the gate's entries at zero moments
     /// and at `rate` bits where the learner carries its entries' own rates, its families read whole until a save reads their spreads.
     pub fn with_heard(&self, tick: usize, head: usize, rate: u32) -> Result<Self> {
@@ -2753,7 +2753,7 @@ impl Learner {
         Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
-    /// [definition; the lead, November 25] **The learner whose classes fade at their own rates** ([`Constitution::with_fade_rate`]), founded at
+    /// [definition] **The learner whose classes fade at their own rates** ([`Constitution::with_fade_rate`]), founded at
     /// zero as [`Learner::with_fade_between`] founds the rings' fades: every other line of the state kept (the lattice's spreads and rests,
     /// the carried grains, the rates), the rows' family read whole until a save reads its spread. Refused while a step is held.
     pub fn with_fade_rate(&self) -> Result<Self> {
@@ -2781,7 +2781,7 @@ impl Learner {
         Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
-    /// [definition; the lead, November 25 (the fade record §14)] **The learner without its rings' fades** ([`Constitution::without_fades`]):
+    /// [definition] **The learner without its rings' fades** ([`Constitution::without_fades`]):
     /// every kept entry keeps its moments, rest, grains, remainder and rate, and on a lattice every kept family its spread, so the state
     /// differs from its source by the fades alone, which is what lets it run as an arm beside the source's own control. Refused while a step
     /// is held.
@@ -2808,7 +2808,7 @@ impl Learner {
         Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
-    /// [definition; the lead, November 25] **The learner whose turned rings hold a second fade** ([`Constitution::with_twin`]), founded as
+    /// [definition] **The learner whose turned rings hold a second fade** ([`Constitution::with_twin`]), founded as
     /// [`Learner::with_fade_rate`] founds the rows: every other line of the state kept (the lattice's spreads and rests, the carried grains,
     /// the rates), the chart's and the second fades' families read whole until a save reads their spreads. Refused while a step is held.
     pub fn with_twin(&self, ell: i32) -> Result<Self> {
@@ -2839,7 +2839,7 @@ impl Learner {
         Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
-    /// [definition; the lead, November 21 (the record of the reach, §6)] **The learner whose friction is read from its receivers' state**
+    /// [definition] **The learner whose friction is read from its receivers' state**
     /// ([`Constitution::with_friction_gate`]), founded at zero, as [`Learner::with_friction`] founds the friction: every standing entry keeps
     /// its moments, its remainder and its rate; the gate's moments open at zero; the gate is the friction's part. Refused while a step is held.
     pub fn with_friction_gate(&self) -> Result<Self> {
@@ -2857,7 +2857,7 @@ impl Learner {
         Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
-    /// [definition; agent-inferred, November 14, the ring record §4] **The learner that reads twice** ([`Constitution::with_mark`]), its strengths
+    /// [definition] **The learner that reads twice** ([`Constitution::with_mark`]), its strengths
     /// founded at zero. Every standing entry keeps its moments, its remainder and its rate. The strengths' moments open at zero, so each opens at
     /// its own first nonzero covector (the deposit's law for a coordinate with no history): a strength's covector sums a pairing over every
     /// marked site and coordinate, and no standing block's second moment is its scale (agent-inferred). Its rate: the founded parts' rates are
@@ -2883,7 +2883,7 @@ impl Learner {
         Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
-    /// [definition; Brandon, November 15 02:06Z] **The learner whose face reads its sites' loudness** ([`Constitution::with_loud`]): the new block's
+    /// [definition] **The learner whose face reads its sites' loudness** ([`Constitution::with_loud`]): the new block's
     /// moments open at zero, so its first step is its own covector's, and its part's rate at the old entries'. Refused while a step is held.
     pub fn with_loud(&self) -> Result<Self> {
         if self.lattice.is_some() {
@@ -2904,7 +2904,7 @@ impl Learner {
         Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
-    /// [definition; theory, November 12 (the record of the opening's room, §4 item 4)] **The learner with `fresh` more letters**
+    /// [definition] **The learner with `fresh` more letters**
     /// ([`Constitution::lettered`]), founded at a passage's crossing. No key is read and the draws do not move. Every standing entry keeps its
     /// moments and its remainder (the open rows' with them, at their new place); a fresh entry's first moment opens at zero and its second
     /// at the mean of its family's standing second moments, as a growth in contacts opens a new contact's ([`Learner::contacted`]), so its
@@ -2912,7 +2912,7 @@ impl Learner {
     /// rates are kept, and where the learner carries each entry's own rate ([`Learner::own_rates`]) every standing entry keeps it and a
     /// fresh one takes `rate_bits`. The held step and the last section's step, of the old layout, are dropped; the pass is kept. Refused while
     /// a step is held.
-    /// [the lead, November 25, the wave slice's growth] On a lattice every family keeps its spread and each standing entry its rest, and the
+    /// On a lattice every family keeps its spread and each standing entry its rest, and the
     /// carried grains and the remainders are each standing entry's (a fresh entry's at zero, on every lattice), so the grown learner differs
     /// from its source by the letters alone, which is what lets it run as an arm beside the source's own control. Until that day the lattice
     /// was refused and the grains and remainders were set to zero, which a crossing (where none is held yet) did not see.
@@ -2947,7 +2947,7 @@ impl Learner {
         Ok(Self { lattice, carried, remainder, field, first, second, rate_bits: self.rate_bits, drawn: self.drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
-    /// [definition; theory, November 10 09:55] **The learner with `added` more pair contacts** ([`Constitution::contacted`]), the
+    /// [definition] **The learner with `added` more pair contacts** ([`Constitution::contacted`]), the
     /// contacts' draws read from the founding key stream past every draw read before. Every old entry keeps its moments and its
     /// remainder, and the families' lengths (the families are the same ones); each new contact's entries open on the moments the
     /// lane's open on ([`Learner::laned`]): the first at zero, the second at the mean of the family's old second moments, so a
@@ -2981,7 +2981,7 @@ impl Learner {
         Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: None, own_rates: None, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
-    /// [definition; agent-inferred, November 3, the tower record] **The learner grown in scale**: its field grown in scale
+    /// [definition] **The learner grown in scale**: its field grown in scale
     /// ([`Constitution::scaled_up`], the key stream read on from the learner's drawn bytes), its moments kept on the fine field's
     /// material and opened at zero on the packets' field's and the glue's, which every coordinate opens at its own first
     /// nonzero covector.
@@ -2994,7 +2994,7 @@ impl Learner {
         let (mut first, mut second) = (self.first.clone(), self.second.clone());
         first.resize(len, 0);
         second.resize(len, 0);
-        // [November 13, G145; the November 11 failure of a state tool that dropped the part rates] The fine field's entries keep the rates the
+        // The fine field's entries keep the rates the
         // line carries (its parts' octaves, or each entry's own rate); the level's entries open at the base rate.
         let own_rates = self.own_rates.as_ref().map(|own| {
             let mut out = own.clone();
@@ -3004,7 +3004,7 @@ impl Learner {
         Ok(Self { lattice: None, carried: self.carried.as_ref().map(|_| (vec![0; field.material_len()], vec![0; field.material_len()])), remainder: self.remainder.as_ref().map(|_| vec![0; field.material_len()]), field, first, second, rate_bits: self.rate_bits, drawn, laps: self.laps, held: None, read_held: self.read_held, rate_parts: self.rate_parts, own_rates, leak: self.leak, budget: self.budget, last: None, pass: self.pass.clone() })
     }
 
-    /// [definition; the lead, November 18, the record of the two streams §11] **The learner whose level is opened to one-sided streams**
+    /// [definition] **The learner whose level is opened to one-sided streams**
     /// ([`Constitution::level_before`]): the block `B⁻`, `b_B⁻` at zero after the glue, the material's last entries; its moments open at
     /// zero there and every other entry, moment, rate and line is kept (an entry's own rate, where the state carries them, opens at
     /// the base rate; the step's remainder, where carried, keeps its entries and opens at zero).
@@ -3031,7 +3031,7 @@ impl Learner {
     }
 }
 
-/// [definition; the lead, December 1] **A lattice's spreads carried through a growth's map**: each family of the grown field takes the
+/// [definition] **A lattice's spreads carried through a growth's map**: each family of the grown field takes the
 /// spread of the old family its first entry comes from (zero, read whole, for a family the growth founds). Why: a block founded inside
 /// the material (the heard rows before the chart and the fovea) moves every family after it, and a spread list resized at its end then
 /// stood one family off from the families after the block (on December 1 the fovea's budget was refused at its founding, a rest outside

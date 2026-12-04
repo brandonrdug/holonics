@@ -29,7 +29,7 @@ pub(crate) fn tower(p: usize, reach: usize) -> Vec<usize> {
     out
 }
 
-/// [definition; agent-inferred, November 1] **The turned slots' ring periods**: the solenoid's two
+/// [definition] **The turned slots' ring periods**: the solenoid's two
 /// coprime towers, the dyadic `2, 4, 8, …` and the triadic `3, 9, 27, …`, each from its finest
 /// closure to the first that spans the reach. A tower's ring `p^(k+1)` reads the residue of ring
 /// `p^k` and its whole winding, so a tower read together is a place's residue and its windings at
@@ -59,7 +59,7 @@ pub fn ring_periods(slots: usize, reach: usize) -> Vec<usize> {
     out
 }
 
-/// [definition; agent-inferred, November 1] **The skin decay** `e^(−2π d/n)` on `2^(−30)` (the
+/// [definition] **The skin decay** `e^(−2π d/n)` on `2^(−30)` (the
 /// dispersing field's §12): a diffusive medium carries spatial period `n` with one e-fold of decay a
 /// radian of turn (`J ∝ e^(−(1+i)x/δ)`, the skin effect), read as `2^(−x)` with
 /// `x = 2π d/(n ln 2)` bits on `2^(−16)` through the exponential's face on `2^(−62)` and released
@@ -69,7 +69,7 @@ pub(crate) fn skin_decay(d: usize, n: usize, pi: i128, exponential: &Exponential
     skin_of((d as i128) << PACE_BITS, n, pi, exponential)
 }
 
-/// [definition; agent-inferred, November 2] **The skin across a turn's variation** `s` on `2^(−24)` (§16, Law 1):
+/// [definition] **The skin across a turn's variation** `s` on `2^(−24)` (§16, Law 1):
 /// `e^(−2π |s|/n)`, one e-fold a radian of turn, read as [`skin_decay`] reads a whole distance (the same bits at a
 /// whole `s`), so a head whose clock is its own decays by the turn it makes between two sites, not by their bytes.
 pub(crate) fn skin_of(s: i128, n: usize, pi: i128, exponential: &Exponential) -> i64 {
@@ -81,7 +81,7 @@ pub(crate) fn skin_denominator(n: usize) -> i128 {
     (n as i128 * ln2_face()) << PACE_BITS
 }
 
-/// [measurement; the lead, November 24, the calendar record §6 item 1] **The skin across a variation `s` with its denominator `k`**:
+/// [measurement] **The skin across a variation `s` with its denominator `k`**:
 /// `e^(−2π |s|/k)` read as [`skin_of`] reads it; a ring whose fade is `γ` e-folds a radian of its own turn has `k = n ln 2 2^24 / γ`
 /// ([`Constitution::set_ruler_fade`]), and at `γ = 1` the same bits as [`skin_of`].
 pub(crate) fn skin_of_k(s: i128, k: i128, pi: i128, exponential: &Exponential) -> i64 {
@@ -100,7 +100,7 @@ pub(crate) const BLANK_HELD: u32 = STATE_BITS;
 /// `T ≥ 2^(−23)`, above the material's grain.
 pub const TEMPER_TOP: i128 = 7;
 
-/// [definition; agent-inferred, November 2] **A temperature is a scale, carried in the ratio law's logarithmic
+/// [definition] **A temperature is a scale, carried in the ratio law's logarithmic
 /// chart** (§16.12, §15.10): the material holds `ℓ = log₂ T` on `2^(−24)`, so a step multiplies the temperature
 /// (`ℓ = log R`, the ratio of two scales), and the lock's sharpness moves by octaves however far it has come. `T =
 /// 2^c · 2^(ℓ − c)` with `c = ⌈ℓ⌉`, the fraction read through the exponential's navigator at `ℓ`'s own grain
@@ -124,7 +124,7 @@ pub(crate) fn temper_octave(ell: i32) -> Result<i128> {
     Ok(c)
 }
 
-/// [definition; agent-inferred, November 2] **A row's temperature covector in its own chart** (§16.12): the row's
+/// [definition] **A row's temperature covector in its own chart** (§16.12): the row's
 /// `δT = Σ release(δz S, 16)` over its sources and crowds, carried into `ℓ = log₂ T` as `δℓ = δT T ln 2`, on the same
 /// scale: `release(δT · release(T ln 2, 30), 24)`, one a receiver's row, so the rows' covectors sum in any order to
 /// the same bits (the card's `temper_chain`).
@@ -136,7 +136,7 @@ pub(crate) fn temperature_chain(temper: i128, dt: i128) -> Result<i128> {
 /// The refusal of a clock's covector past its 128-bit carrier.
 pub(crate) const PACE_RETURN: &str = "a clock's covector past its 128-bit carrier";
 
-/// [definition; agent-inferred, November 2] The lock's covector `δs` read as `2^40 ∂/∂D` of the code over a skin `D`
+/// [definition] The lock's covector `δs` read as `2^40 ∂/∂D` of the code over a skin `D`
 /// (§16): the probe's return reads `δs D ŵ_j / 2^(40 + 16 + g − 24)` as the covector of the word, and the base is the
 /// lock released `16 + 2g + 1` bits, so `∂code/∂base = δs / 2^56` and `2^40 ∂code/∂D = δs (∂lock/∂D on 2^(−g))
 /// / 2^(2·16 + 2g + 1 − 30)`: `LOCK_BACK_BITS + 2g − 30` bits with `LOCK_BACK_BITS = 2·16 + 1`.
@@ -156,12 +156,12 @@ pub(crate) fn skin_back(b: i128, decay: i128, e: i128) -> Result<i128> {
     Ok(release(release(at.checked_mul(b).ok_or(TowerError::Refused(PACE_RETURN))?, MOVE_BITS), 16))
 }
 
-/// [definition; agent-inferred, November 2] **The pace's grain**: a clock's rate `κ`, the clock `τ` and its
+/// [definition] **The pace's grain**: a clock's rate `κ`, the clock `τ` and its
 /// variation `σ` are on `2^(−24)`, the material's grain, so the rate is `1` plus a material row's pairing with the
 /// opening face released once.
 pub const PACE_BITS: u32 = MATERIAL_BITS;
 
-/// [definition; agent-inferred, November 2] **A turned head's own clock over a region** (§16, Law 1): for each head
+/// [definition] **A turned head's own clock over a region** (§16, Law 1): for each head
 /// that reads a pace ([`Declaration::paced_heads`], its index `row[h]`), the rate `κ_h(t) = 1 + ⟨c_h, x⁰_t⟩`,
 /// the clock `τ_h(t) = Σ_(0<k≤t) κ_h(k)` (an exact prefix sum: `τ_h(0) = 0`, each step into a site ticked by that
 /// site's face) and the turn's variation `σ_h(t) = Σ_(0<k≤t) |κ_h(k)|`, on `2^(−24)`; `plain[p]` where every rate
@@ -173,7 +173,7 @@ pub(crate) struct Paces {
     pub(crate) tau: Vec<Vec<i64>>,
     pub(crate) sigma: Vec<Vec<i64>>,
     pub(crate) plain: Vec<bool>,
-    /// [definition; the lead, November 25] Each paced head's skin-clock step `κ_h(t) + ρ_h[u_t]` where the classes fade at their own rates
+    /// [definition] Each paced head's skin-clock step `κ_h(t) + ρ_h[u_t]` where the classes fade at their own rates
     /// ([`Declaration::fade_rate`]); empty where they do not, and the skin clock steps by the turn's `|κ_h(t)|`.
     pub(crate) kappa_sigma: Vec<Vec<i64>>,
 }
@@ -194,7 +194,7 @@ pub(crate) fn ring_phasor(r: usize, n: usize, pi: i128) -> (i64, i64) {
     turn_phasor((r as i128) << PACE_BITS, n, pi)
 }
 
-/// [definition; agent-inferred, November 2] **The turn's face at a clock** `ρ` on `2^(−24)` (§16, Law 1):
+/// [definition] **The turn's face at a clock** `ρ` on `2^(−24)` (§16, Law 1):
 /// `e^(2πi ρ/n)`, `ρ` taken in `(−n/2, n/2]`, by [`ring_phasor`]'s series (the same bits at a whole `ρ`), the
 /// four quarter points held exactly.
 pub(crate) fn turn_phasor(rho: i128, n: usize, pi: i128) -> (i64, i64) {
@@ -232,12 +232,12 @@ pub(crate) struct BlankRead {
     pub(crate) scale: Vec<i128>,
     pub(crate) lift: Vec<i64>,
     pub(crate) face: TowerFace,
-    /// [the run-time thread, November 30] Her own face where `face` is the one joined with the heard shares ([`crate::field::heard`]'s
+    /// Her own face where `face` is the one joined with the heard shares ([`crate::field::heard`]'s
     /// second law); `None` where `face` is hers.
     pub(crate) own: Option<TowerFace>,
 }
 
-/// [measurement; agent-inferred, November 5, §16.44] **A blank's clocks by tick** ([`Constitution::blank_clocks`]): at each tick
+/// [measurement] **A blank's clocks by tick** ([`Constitution::blank_clocks`]): at each tick
 /// whose clocks the blanks set (`None` at a tick that reads the pass's), each paced head's rate `κ` at the site on
 /// `2^(−24)` and the face the clock read there.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -273,7 +273,7 @@ impl Constitution {
         (0..self.rings.len()).map(|slot| self.skin_denominator_of(slot)).collect()
     }
 
-    /// [definition; the lead, November 25] **The rings' second skins formed from their second fades** ([`Declaration::twin`]): each turned
+    /// [definition] **The rings' second skins formed from their second fades** ([`Declaration::twin`]): each turned
     /// slot's `γ′ = 2^(ℓ′)` read from the material through the temperatures' chart, its denominator `n ln 2 2^24 / γ′` and its decays at a
     /// whole distance formed again where it moved. A field whose rings hold no second fade is untouched.
     fn refresh_twin(&mut self) -> Result<()> {
@@ -302,12 +302,12 @@ impl Constitution {
         Ok(())
     }
 
-    /// [the lead, November 25] The rings' second skin denominators ([`Declaration::twin`]; empty where they hold none), for the card's upload.
+    /// The rings' second skin denominators ([`Declaration::twin`]; empty where they hold none), for the card's upload.
     pub fn twin_skin_denominators(&self) -> &[i128] {
         &self.twin_skin_k
     }
 
-    /// [the lead, November 25] The rings' second decays at a whole distance (`[slot][d]`, [`Declaration::twin`]; empty where they hold none).
+    /// The rings' second decays at a whole distance (`[slot][d]`, [`Declaration::twin`]; empty where they hold none).
     pub fn twin_decays(&self) -> &[Vec<i64>] {
         &self.twin_decays
     }
@@ -341,7 +341,7 @@ impl Constitution {
         if k == base { b } else { div_nearest(b * base, k) }
     }
 
-    /// [definition; the lead, November 24] **The rings' skins formed from their fades** ([`Declaration::fade`]): each turned slot's fade
+    /// [definition] **The rings' skins formed from their fades** ([`Declaration::fade`]): each turned slot's fade
     /// `γ_s = 2^(ℓ_s)` read from the material through the temperatures' chart, its skin denominator `k = n ln 2 2^24 / γ` and its decays at a
     /// whole distance formed again where `k` moved. A field whose rings do not hold their fades is untouched. At `ℓ = 0` every word is the
     /// constant skin's, bit for bit.
@@ -369,7 +369,7 @@ impl Constitution {
         Ok(())
     }
 
-    /// [measurement; the lead, November 24, the calendar record §6 item 1, a read before the fade is a law] **The rings of period `from` and
+    /// [measurement] **The rings of period `from` and
     /// more faded at `γ = 2^ℓ` e-folds a radian of their own turn** (`ℓ` on `2^(−24)`, read through the temperatures' chart), every other
     /// ring at one: each such ring's skin denominator `k = n ln 2 2^24 / γ` and its decays at a whole distance formed again. A ruler's
     /// setting on a clone of the field (`read-reach`'s `fade:FROM:MILLI`): not part of the state, and no reverse reads it.
@@ -399,7 +399,7 @@ impl Constitution {
         turn_phasor(rho, *n, self.pi)
     }
 
-    /// [definition; agent-inferred, November 2] **The turned heads' clocks over a region** ([`Paces`]), read on the
+    /// [definition] **The turned heads' clocks over a region** ([`Paces`]), read on the
     /// class sheet (§16.16): a site's rate is its own class's, `κ = 1 + c_h[u_t]` on `2^(−24)` (one at a silent open
     /// site, §16.28; a carried face's mixture `release(Σ_a w_a c_h[a], 16)`), one rate a codec cell, a navigator's
     /// resident face beside `E(u)`, opening at `κ ≡ 1` and deposited by the covector like every other parameter
@@ -409,7 +409,7 @@ impl Constitution {
         self.paces_with(region, &[])
     }
 
-    /// [definition; agent-inferred, November 4, §16.44] **A blank place runs at its expected duration**: the clocks
+    /// [definition] **A blank place runs at its expected duration**: the clocks
     /// ([`Constitution::paces`]) with each silent open site `t` that `blank` gives a face `p_t` running at
     /// `κ_h(t) = 1 + Σ_a p_t(a) c_h[a]`, the duration a written byte there would take in expectation, `release(Σ_a w_a c_h[a],
     /// 24)` as a carried face's mixture; every other site as in [`Constitution::paces`]. Why (the unified-theory reading of
@@ -437,7 +437,7 @@ impl Constitution {
                 // [§16.47] Past the last arrival every silent place runs at the first one's rate (one passage); under
                 // `bare_stretch` at its own place, which reads no face there, so at the bare rate.
                 let at = if t > stretch && !self.bare_stretch { stretch } else { t };
-                // [the unified-theory reading of November 6, 05:45] A depth ring takes no blank face: a silent site runs at
+                // A depth ring takes no blank face: a silent site runs at
                 // rate zero every tick (exact on what arrived; an expected increment `ζ^E[r]` would read a blank at full
                 // coherence and turn a closer's frame by its own guess).
                 let rate = match blank.get(at).and_then(Option::as_ref).filter(|_| Self::silent(region, at) && !d.is_depth(h)) {
@@ -446,7 +446,7 @@ impl Constitution {
                 };
                 // A depth ring's rate is its located increment alone (base zero, [`Declaration::depth`]).
                 let k = if d.is_depth(h) { rate } else { one + rate };
-                // [the lead, November 25] Where the classes fade at their own rates the skin clock steps by `κ + ρ[u]`, the fade's row read at a
+                // Where the classes fade at their own rates the skin clock steps by `κ + ρ[u]`, the fade's row read at a
                 // written site as the turn's is (a carried face by its shares) and zero at a silent one, whose fade is the turn's
                 // ([`Declaration::fade_rate`]).
                 let ks = match fade_base {
@@ -532,7 +532,7 @@ impl Constitution {
         release(div_nearest(2 * self.pi, self.rings[slot].0 as i128), FACE_BITS)
     }
 
-    /// [definition; the lead, November 24] **A turned slot's rate of fade** on `2^(−30)`: its turn rate `2π/n` times its fade `γ`
+    /// [definition] **A turned slot's rate of fade** on `2^(−30)`: its turn rate `2π/n` times its fade `γ`
     /// ([`Declaration::fade`]), read as `div_nearest(b n ln 2 2^24, k)` from its skin denominator `k = n ln 2 2^24/γ`, so at one e-fold a
     /// radian it is the turn rate bit for bit. The skin's slope in the clock's variation is this rate, where the frame's is the turn rate.
     pub fn skin_rate(&self, slot: usize) -> i128 {
@@ -541,7 +541,7 @@ impl Constitution {
         if k == base { b } else { div_nearest(b * base, k) }
     }
 
-    /// [definition; the lead, November 24] **A ring's fade covector from its skin's homogeneity** ([`Declaration::fade`]): the skin reads
+    /// [definition] **A ring's fade covector from its skin's homogeneity** ([`Declaration::fade`]): the skin reads
     /// her clock only through `γ |s|`, so `∂L/∂ℓ = ln 2 Σ_pairs s ∂L/∂s`. One pair's term, with `s` on `2^(−24)` and `term` its share of the
     /// clock covector (`2^24 ∂/∂σ`, so that `−sgn term` is the pair's `∂/∂s`), is `−release(ln 2 · release(|s| term, MATERIAL_BITS − FACE_BITS), LN2_FACE_BITS)` on the
     /// material's covector at the slot's fade (`2^40 ∂/∂ℓ`). Each term is released alone and the terms meet at that one grain, so their sum

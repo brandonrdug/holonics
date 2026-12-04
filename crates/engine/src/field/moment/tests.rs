@@ -833,7 +833,7 @@ fn a_paced_strand_equals_its_definition_bit_for_bit() {
     assert!(checked > 1000);
 }
 
-/// [theory, November 13, the design record §4.4a; P60's open point] **A place's own stride takes only the remainder of its cavity moment's
+/// **A place's own stride takes only the remainder of its cavity moment's
 /// releases**: with one receiver's cavity covector `δs_t` alone, on paced strands whose rates stop, run backward and are fractional, the covector
 /// of `t`'s own stride is `Σ_(k≥t) ∂τ_k` (every clock from `t` on holds it) and `Σ_(k≥t) ∂σ_k`. Its skin part is zero, bit for bit: each pair's
 /// skin term lands on its two ends with one integer, and both ends of every pair `t` reads on its after side stand at or past `t`. Its turn part

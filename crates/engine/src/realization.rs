@@ -14,7 +14,7 @@ use crate::field::*;
 #[allow(unused_imports)]
 use rayon::prelude::*;
 
-/// [definition; agent-inferred, November 1] **A read's logits and its echoes** (§15.3): each unresolved
+/// [definition] **A read's logits and its echoes** (§15.3): each unresolved
 /// site's readout logits on `2^(−16)` bits (its cavity field where it carries an [`Echo`]) and every
 /// site's echo `B_i` on `2^(−63)`: the mean over the heads and the consecutive ticks of the round
 /// trip `Σ_j p_ji^(t) p_ij^(t+1)`, `j` reading `i` at one tick and `i` reading `j` at the next. That is
@@ -27,20 +27,20 @@ pub struct ReadLogits {
     pub echo: Vec<u64>,
 }
 
-/// [definition; agent-inferred, November 1] **A realization of the field's read and return**: a
+/// [definition] **A realization of the field's read and return**: a
 /// region's faces and the covector over a section's regions, bit for bit the host's
 /// ([`Host`]). The card's realization is one such; a realization that cannot read a region
 /// refuses, never substitutes.
 pub trait Realization {
     fn read_and_return(&mut self, field: &Constitution, regions: &[Region]) -> Result<(Vec<Vec<Option<TowerFace>>>, Vec<i128>)>;
-    /// [realization; theory, November 13, P58 item 3] **The training path's faces**: each region's open sites' masses at their classes with
+    /// [realization] **The training path's faces**: each region's open sites' masses at their classes with
     /// their totals, `(m_c, T)` (what [`compared`] reads of a face before a port, [`faces_at_class`]), and the covector, from one read and
     /// return. By default read off the whole faces; a realization that gathers them fetches those words alone. The same pairs either way.
     fn read_and_return_at_class(&mut self, field: &Constitution, regions: &[Region]) -> Result<(Vec<Vec<Option<(u128, u128)>>>, Vec<i128>)> {
         let (faces, g) = self.read_and_return(field, regions)?;
         Ok((faces_at_class(&faces, regions), g))
     }
-    /// [realization; theory, November 13, P60 items 1d and 2] **The training path with the opening's codes**: [`Realization::read_and_return_at_class`]
+    /// [realization] **The training path with the opening's codes**: [`Realization::read_and_return_at_class`]
     /// and, where the field has the opening's lift, each region's opening code at every compared place ([`Constitution::opening_codes`]; empty without it).
     /// By default the codes are the host's; a realization that compares the opening in its own forward returns its own, the same words.
     #[allow(clippy::type_complexity)]
@@ -58,7 +58,7 @@ pub trait Realization {
     fn met_pairs(&self) -> Option<u128> {
         None
     }
-    /// [the lead, December 2, the formal thread's G22] **Each act's terms for the key's gain** from the last read and return on these
+    /// **Each act's terms for the key's gain** from the last read and return on these
     /// regions ([`crate::field::fovea::FoveaRows::gain`], [`crate::field::fovea::SwitchRow`]), in the order the section read its acts. A
     /// realization that does not keep them refuses a field whose key carries its gain.
     fn switch_rows(&mut self, field: &Constitution, _regions: &[Region]) -> Result<Vec<crate::field::fovea::SwitchRow>> {
@@ -67,7 +67,7 @@ pub trait Realization {
         }
         Ok(Vec::new())
     }
-    /// [measurement; theory, November 12] The realization's counters so far ([`RealizationCounters`]), where it keeps them: a reading for
+    /// [measurement] The realization's counters so far ([`RealizationCounters`]), where it keeps them: a reading for
     /// the receipts, which no law reads.
     fn counters(&self) -> Option<RealizationCounters> {
         None
@@ -90,18 +90,18 @@ pub trait Realization {
     fn read_ticks(&mut self, _field: &Constitution, _regions: &[Region]) -> Result<Vec<Vec<TickRead>>> {
         refuse("a realization that cannot read its ticks")
     }
-    /// [measurement; theory, November 13, P57 item 2 (G132)] Each region's faces and, by stage ([`Constitution::tick_charts`]: each tick's opening,
+    /// [measurement] Each region's faces and, by stage ([`Constitution::tick_charts`]: each tick's opening,
     /// then after the last tick), the open sites' chart rows in site order (`D` words each), a reading.
     fn read_tick_charts(&mut self, _field: &Constitution, _regions: &[Region]) -> Result<(Vec<Vec<Option<TowerFace>>>, Vec<Vec<Vec<i32>>>)> {
         refuse("a realization that cannot read its charts by stage")
     }
-    /// [measurement; Brandon, November 15 00:58Z; the record of November 13 on loudness beside surprise, test 1] Each region's faces and, by
+    /// [measurement] Each region's faces and, by
     /// stage ([`Constitution::tick_scales`]: each tick's opening, then after the last tick), the open sites' lane scales in site order (`L` each, the
     /// lanes' powers), a reading.
     fn read_tick_scales(&mut self, _field: &Constitution, _regions: &[Region]) -> Result<(Vec<Vec<Option<TowerFace>>>, Vec<Vec<Vec<i128>>>)> {
         refuse("a realization that cannot read its lane powers by stage")
     }
-    /// [measurement; the lead, November 24, Brandon's 17:36Z on iteration pace] Each region's faces, the open sites' charts by stage and their
+    /// [measurement] Each region's faces, the open sites' charts by stage and their
     /// lane scales by stage ([`Realization::read_tick_charts`], [`Realization::read_tick_scales`]), a reading. By default the two reads run
     /// one after the other and their faces are checked equal; a realization whose forward keeps both returns them from one pass, the same bits.
     #[allow(clippy::type_complexity)]
@@ -113,7 +113,7 @@ pub trait Realization {
         }
         Ok((faces, charts, scales))
     }
-    /// [measurement; theory, November 11 18:33, part P2] The faces of `regions` ([`Realization::read_faces`]) and the carry circles' gates
+    /// [measurement] The faces of `regions` ([`Realization::read_faces`]) and the carry circles' gates
     /// over their open sites ([`CarryGates`]), a reading. By default the faces are the realization's own read and the gates the host's
     /// ([`Constitution::carry_gates_of`]); a realization that holds the gates in its forward reads them from the same pass.
     fn read_faces_gated(&mut self, field: &Constitution, regions: &[Region]) -> Result<(Vec<Vec<Option<TowerFace>>>, CarryGates)> {
@@ -134,7 +134,7 @@ pub trait Realization {
     }
 }
 
-/// [measurement; theory, November 12] **A realization's counters** ([`Realization::counters`]): its forward reads and returns, the site
+/// [measurement] **A realization's counters** ([`Realization::counters`]): its forward reads and returns, the site
 /// pairs its contact met, the batches it split its reads into, and its largest batch's store in octets. A reading only.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct RealizationCounters {
@@ -214,7 +214,7 @@ impl Realization for Host {
     }
 }
 
-/// [agent-inferred, November 1] A held step read on regions it was not fit on
+/// A held step read on regions it was not fit on
 /// ([`Learner::read_step_on`]): its change to those regions' code (the stepped material's
 /// code less the material's before the step, on `2^(−20)` bits), the further halvings of the last
 /// size read ([`Learner::next_scale`]: the step stands at them unless refused), and whether
@@ -246,33 +246,33 @@ pub struct Receipt {
     /// the step fluxes): the section's own parabola `e(μ) = aμ + bμ²` with `a` the first and `a + b` the second.
     pub predicted: Option<i64>,
     pub change: Option<i64>,
-    /// [measurement; agent-inferred, November 4, §16.41] **The step before, priced on this section**: `Σ_i g_i Δθ_i` with `g`
+    /// [measurement] **The step before, priced on this section**: `Σ_i g_i Δθ_i` with `g`
     /// this section's covector at the material that stands and `Δθ` the step the section before stood at (its halvings
     /// released), on the codes' grain: the first-order change of this section's code were that step taken once more. Negative
     /// where the step before was short of what this section, which it was not fit on, would take; positive where it went
     /// past. `None` at a learner's first section, after a section that deposited nothing, or past its carrier.
     pub transfer: Option<i64>,
-    /// [measurement; agent-inferred, November 6, the unified-theory reading of 08:54] **The external price**, `p_ext =
+    /// [measurement] **The external price**, `p_ext =
     /// Σ_i g_i Δθᵉ_i` on the codes' grain, with `Δθᵉ` the step the moments would deposit before this section's covector
     /// moves them (`deposit_step(m_(s−1), v_(s−1))`): a step this section never shaped, priced on it as `transfer` prices the
     /// step before on the next section, with no self-alignment. `transfer − external` of the section before reads the
     /// step's curvature `ΔθᵀHΔθ` from the pass alone, with no reread. `None` past its carrier.
     pub external: Option<i64>,
-    /// [measurement; theory, November 12, G96's third branch] **The predicted change by founded part** ([`predicted_parts`]):
+    /// [measurement] **The predicted change by founded part** ([`predicted_parts`]):
     /// `predicted`'s terms gathered by part, [`PART_NAMES`] in order and the old entries last, each on the codes' grain; their sum
     /// stands within one unit a family and part under `predicted`. `None` past its carrier. A reading.
     pub predicted_parts: Option<[i64; PARTS + 1]>,
-    /// [measurement; theory, November 13, P60 item 1d] **The opening's code** by region, where the field has the opening's lift: the sum of
+    /// [measurement] **The opening's code** by region, where the field has the opening's lift: the sum of
     /// `−log₂ p̂⁰_t(u_t)` over the region's compared places on `2^(−20)` bits, and their count (empty without the lift). Read at the material the
     /// section's comparison read, before its deposit.
     pub opening: Vec<(i64, usize)>,
-    /// [measurement; the run-time thread's law of November 30 05:27 UTC] **The comparison's own code by region**: the sum of `−log₂ p̂_t(u_t)`
+    /// [measurement] **The comparison's own code by region**: the sum of `−log₂ p̂_t(u_t)`
     /// at the final face over the region's compared places on `2^(−20)` bits, and their count, in the regions' order, unweighed (the
     /// section's `code_before` weighs a region's sum by its weight where it carries one). Read at the material the section's comparison
     /// read, before its deposit. Why: a world's tension read at the opening's face holds 1.40 bits a place at the sentence world's answers
     /// where her final face codes them at 0.04, so a tension that is the news a reader can still absorb is read here.
     pub finals: Vec<(i64, usize)>,
-    /// [measurement; the run-time thread, November 30] **The comparison's own code by place**: `−log₂ p̂_t(u_t)` at the final face at each
+    /// [measurement] **The comparison's own code by place**: `−log₂ p̂_t(u_t)` at the final face at each
     /// compared place on `2^(−20)` bits, a region's compared places in place order and the regions in theirs, so region `r`'s places are
     /// the `finals[r].1` after those of the regions before it and `finals[r].0` is their sum. Why: under two streams a world's region
     /// compares its expressions' places with its answers', and the expressions' draws are news no reader absorbs (99.8% of the arithmetic
