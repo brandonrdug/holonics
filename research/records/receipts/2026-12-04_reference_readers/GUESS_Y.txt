@@ -1,0 +1,11 @@
+Arm Y (fixed 2026-12-04T18:01Z from date -u, before any step of Y). The lead (PC thread).
+Change against arm X: the same founding (224 crossing triads on the control's step-44 end state, no key, return at zero), with the
+triads' 402,752 entries at their own rate 2^(−9) where every other entry stays at 2^(−12) (the state's per-entry rates line; agent-inferred:
+a newborn part learns at its own uncertainty, gap 3; 2^(−9) is the reference reader's step, 2e-3). Arm X at 2^(−12) moved the held text
++0.0007 against the control at steps 52 to 54, and with its return zeroed at step 54 its own output moved the text 0.0006 and the streams
+0.0008: the junctions learned almost nothing in 1,000 sections.
+Control (P, already run, same build and sections): store600 at steps 52 to 54: 1.3462 1.3463 1.3449 (mean 1.3458); step-to-step sd 0.0012
+over steps 40 to 44.
+Guess: at the mean of steps 52 to 54, Y's store600 code stands at least 0.005 nats under the control's (at or under 1.3408), and at step 54
+Y's own junctions (return zeroed against as it stands) carry at least 0.003 nats of it. Less is a miss. Streams, facts, chains, moves and
+prose are reported beside it.

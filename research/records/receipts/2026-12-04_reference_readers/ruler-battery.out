@@ -1,0 +1,50 @@
+RULER_LM base params=1878144 layers=4 d=192 heads=4 window=0 tied=False mlp=True steps=16000 batch=64 ctx=256 bytes=262144000
+RULER_LM_STEP base step=2000 bytes=32768000 train=1.4810 held=1.6236 books=1.7440 code=1.3457 logic=1.8690 science=1.6520 theory=1.8116 web=1.5783 wikidata=1.4185 s=21
+RULER_LM_STEP base step=4000 bytes=65536000 train=1.3808 held=1.5255 books=1.6557 code=1.2268 logic=1.8030 science=1.5430 theory=1.7384 web=1.5011 wikidata=1.2715 s=39
+RULER_LM_STEP base step=6000 bytes=98304000 train=1.3239 held=1.4837 books=1.6205 code=1.1922 logic=1.7763 science=1.4981 theory=1.7004 web=1.4571 wikidata=1.2034 s=55
+RULER_LM_STEP base step=8000 bytes=131072000 train=1.3002 held=1.4536 books=1.6002 code=1.1575 logic=1.7454 science=1.4656 theory=1.6965 web=1.4292 wikidata=1.1505 s=71
+RULER_LM_STEP base step=10000 bytes=163840000 train=1.2617 held=1.4255 books=1.5734 code=1.1249 logic=1.7246 science=1.4475 theory=1.6690 web=1.4018 wikidata=1.1076 s=86
+RULER_LM_STEP base step=12000 bytes=196608000 train=1.2482 held=1.4033 books=1.5506 code=1.1009 logic=1.7179 science=1.4186 theory=1.6474 web=1.3845 wikidata=1.0736 s=101
+RULER_LM_STEP base step=14000 bytes=229376000 train=1.2314 held=1.3843 books=1.5404 code=1.0765 logic=1.6976 science=1.3986 theory=1.6422 web=1.3665 wikidata=1.0427 s=116
+RULER_LM_STEP base step=16000 bytes=262144000 train=1.2143 held=1.3753 books=1.5260 code=1.0734 logic=1.6859 science=1.3907 theory=1.6337 web=1.3594 wikidata=1.0323 s=131
+RULER_LM_DONE base s=131
+RULER_LM near6 params=1878144 layers=4 d=192 heads=4 window=6 tied=False mlp=True steps=16000 batch=64 ctx=256 bytes=262144000
+RULER_LM_STEP near6 step=2000 bytes=32768000 train=1.7729 held=1.8839 books=1.8018 code=1.6386 logic=2.2363 science=1.7354 theory=1.8999 web=1.7428 wikidata=2.1374 s=15
+RULER_LM_STEP near6 step=4000 bytes=65536000 train=1.6824 held=1.8135 books=1.7388 code=1.5592 logic=2.2214 science=1.6586 theory=1.8558 web=1.6726 wikidata=2.0009 s=30
+RULER_LM_STEP near6 step=6000 bytes=98304000 train=1.6313 held=1.7702 books=1.6921 code=1.5433 logic=2.1542 science=1.6204 theory=1.8233 web=1.6567 wikidata=1.9172 s=44
+RULER_LM_STEP near6 step=8000 bytes=131072000 train=1.6049 held=1.7424 books=1.6849 code=1.4998 logic=2.1459 science=1.5879 theory=1.8199 web=1.6180 wikidata=1.8629 s=59
+RULER_LM_STEP near6 step=10000 bytes=163840000 train=1.5695 held=1.7149 books=1.6653 code=1.4672 logic=2.1168 science=1.5602 theory=1.7981 web=1.5962 wikidata=1.8244 s=74
+RULER_LM_STEP near6 step=12000 bytes=196608000 train=1.5496 held=1.6924 books=1.6435 code=1.4440 logic=2.1142 science=1.5348 theory=1.7850 web=1.5769 wikidata=1.7752 s=89
+RULER_LM_STEP near6 step=14000 bytes=229376000 train=1.5363 held=1.6710 books=1.6321 code=1.4201 logic=2.0855 science=1.5165 theory=1.7663 web=1.5586 wikidata=1.7453 s=103
+RULER_LM_STEP near6 step=16000 bytes=262144000 train=1.5165 held=1.6637 books=1.6160 code=1.4177 logic=2.0892 science=1.5060 theory=1.7584 web=1.5500 wikidata=1.7358 s=118
+RULER_LM_DONE near6 s=118
+RULER_LM tied params=543552 layers=4 d=192 heads=4 window=0 tied=True mlp=True steps=16000 batch=64 ctx=256 bytes=262144000
+RULER_LM_STEP tied step=2000 bytes=32768000 train=1.6696 held=1.7966 books=1.8701 code=1.5039 logic=2.0499 science=1.8347 theory=1.9421 web=1.7414 wikidata=1.6763 s=15
+RULER_LM_STEP tied step=4000 bytes=65536000 train=1.5411 held=1.6803 books=1.7764 code=1.3953 logic=1.9481 science=1.7173 theory=1.8551 web=1.6296 wikidata=1.4909 s=30
+RULER_LM_STEP tied step=6000 bytes=98304000 train=1.4784 held=1.6340 books=1.7353 code=1.3480 logic=1.9051 science=1.6615 theory=1.8108 web=1.5889 wikidata=1.4392 s=44
+RULER_LM_STEP tied step=8000 bytes=131072000 train=1.4540 held=1.6050 books=1.7270 code=1.3087 logic=1.8764 science=1.6195 theory=1.8033 web=1.5624 wikidata=1.3949 s=59
+RULER_LM_STEP tied step=10000 bytes=163840000 train=1.4130 held=1.5757 books=1.6997 code=1.2717 logic=1.8626 science=1.5983 theory=1.7653 web=1.5316 wikidata=1.3552 s=73
+RULER_LM_STEP tied step=12000 bytes=196608000 train=1.4021 held=1.5528 books=1.6797 code=1.2559 logic=1.8398 science=1.5659 theory=1.7479 web=1.5148 wikidata=1.3218 s=88
+RULER_LM_STEP tied step=14000 bytes=229376000 train=1.3851 held=1.5332 books=1.6679 code=1.2343 logic=1.8174 science=1.5425 theory=1.7348 web=1.4979 wikidata=1.2957 s=102
+RULER_LM_STEP tied step=16000 bytes=262144000 train=1.3680 held=1.5247 books=1.6550 code=1.2264 logic=1.8138 science=1.5366 theory=1.7238 web=1.4890 wikidata=1.2854 s=117
+RULER_LM_DONE tied s=117
+RULER_LM nomlp params=693120 layers=4 d=192 heads=4 window=0 tied=False mlp=False steps=16000 batch=64 ctx=256 bytes=262144000
+RULER_LM_STEP nomlp step=2000 bytes=32768000 train=1.8767 held=2.0219 books=2.0860 code=1.7292 logic=2.2662 science=2.1022 theory=2.1620 web=1.9872 wikidata=1.8609 s=9
+RULER_LM_STEP nomlp step=4000 bytes=65536000 train=1.7442 held=1.8904 books=1.9868 code=1.5775 logic=2.1354 science=1.9622 theory=2.0368 web=1.8629 wikidata=1.7138 s=17
+RULER_LM_STEP nomlp step=6000 bytes=98304000 train=1.6660 held=1.8261 books=1.9227 code=1.5200 logic=2.0793 science=1.8877 theory=1.9834 web=1.8001 wikidata=1.6348 s=25
+RULER_LM_STEP nomlp step=8000 bytes=131072000 train=1.6280 held=1.7867 books=1.8946 code=1.4704 logic=2.0347 science=1.8443 theory=1.9696 web=1.7573 wikidata=1.5886 s=34
+RULER_LM_STEP nomlp step=10000 bytes=163840000 train=1.5763 held=1.7482 books=1.8594 code=1.4406 logic=2.0079 science=1.8056 theory=1.9190 web=1.7137 wikidata=1.5402 s=42
+RULER_LM_STEP nomlp step=12000 bytes=196608000 train=1.5611 held=1.7189 books=1.8297 code=1.4149 logic=1.9849 science=1.7685 theory=1.8798 web=1.6848 wikidata=1.5161 s=50
+RULER_LM_STEP nomlp step=14000 bytes=229376000 train=1.5393 held=1.6978 books=1.8197 code=1.3917 logic=1.9611 science=1.7455 theory=1.8687 web=1.6606 wikidata=1.4867 s=58
+RULER_LM_STEP nomlp step=16000 bytes=262144000 train=1.5218 held=1.6895 books=1.8065 code=1.3877 logic=1.9592 science=1.7305 theory=1.8595 web=1.6526 wikidata=1.4795 s=67
+RULER_LM_DONE nomlp s=67
+RULER_LM hers params=247296 layers=4 d=192 heads=4 window=6 tied=True mlp=False steps=16000 batch=64 ctx=256 bytes=262144000
+RULER_LM_STEP hers step=2000 bytes=32768000 train=2.1481 held=2.2333 books=2.0993 code=2.0065 logic=2.5387 science=2.1448 theory=2.1980 web=2.0785 wikidata=2.5578 s=9
+RULER_LM_STEP hers step=4000 bytes=65536000 train=2.0540 held=2.1614 books=2.0375 code=1.9241 logic=2.4842 science=2.0633 theory=2.1242 web=1.9978 wikidata=2.4884 s=17
+RULER_LM_STEP hers step=6000 bytes=98304000 train=2.0040 held=2.1254 books=2.0011 code=1.8981 logic=2.4481 science=2.0212 theory=2.0936 web=1.9683 wikidata=2.4385 s=25
+RULER_LM_STEP hers step=8000 bytes=131072000 train=1.9813 held=2.1019 books=1.9724 code=1.8682 logic=2.4408 science=1.9921 theory=2.0737 web=1.9421 wikidata=2.4159 s=33
+RULER_LM_STEP hers step=10000 bytes=163840000 train=1.9439 held=2.0698 books=1.9579 code=1.8394 logic=2.4055 science=1.9562 theory=2.0409 web=1.9164 wikidata=2.3644 s=42
+RULER_LM_STEP hers step=12000 bytes=196608000 train=1.9338 held=2.0478 books=1.9393 code=1.8079 logic=2.3817 science=1.9262 theory=2.0209 web=1.8947 wikidata=2.3568 s=50
+RULER_LM_STEP hers step=14000 bytes=229376000 train=1.9178 held=2.0321 books=1.9306 code=1.7945 logic=2.3703 science=1.9080 theory=2.0120 web=1.8770 wikidata=2.3264 s=58
+RULER_LM_STEP hers step=16000 bytes=262144000 train=1.9057 held=2.0276 books=1.9183 code=1.7994 logic=2.3709 science=1.8985 theory=2.0044 web=1.8698 wikidata=2.3255 s=66
+RULER_LM_DONE hers s=66

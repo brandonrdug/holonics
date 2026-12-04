@@ -1,0 +1,11 @@
+Arm Z (fixed 2026-12-04T18:42Z from date -u, before any step of Z). The lead (PC thread).
+Change against its control: the control's step-44 end state with its pass hopping (`set-hop`, build e5x7: each stretch of a slice read at a
+keyed place of its walk's next piece, closing the piece's visit, so a section's stretches of a slice stand in as many documents as it draws and
+none joins). e5x7 reproduces the control's step 45 from the same state (30 of 30 sections equal) where the pass does not hop.
+Premise (reference readers of her size on her text diet, a ruler): at a constant rate a reader codes the held store rows at 1.5008 nats a
+byte when each slice gives one current document read to its end, 1.4391 with eight read in turn, 1.3415 with each window drawn anywhere;
+her own held code moved 0.019 in six steps (45 to 51) as her pass moved through its documents.
+Control (P, already run on e5x6, same sections): store600 at steps 52 to 54: 1.3462 1.3463 1.3449 (mean 1.3458); step-to-step sd 0.0012
+over steps 40 to 44, but 0.0040 over steps 45 to 54 as the pass moves.
+Guess: at the mean of steps 52 to 54, Z's store600 code stands at least 0.010 nats under the control's (at or under 1.3358). Less is a miss.
+The six streams, the facts, chains, moves, prose, and a held passage of long rows (storelong) are reported beside it, not guessed.

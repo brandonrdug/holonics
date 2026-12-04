@@ -581,6 +581,7 @@ fn train_command(args: &[String], realization: &mut dyn Realization) -> Result<(
         Some("set-terrain") => athena::store::set_terrain(args),
         Some("set-tension") => athena::store::set_tension(args),
         Some("set-walk") => athena::store::set_walk(args),
+        Some("set-hop") => athena::store::set_hop(args),
         Some("set-trail") => athena::store::set_trail(args),
         Some("set-joined") => athena::store::set_joined(args),
         Some("found-fade") => athena::store::found_fade(args),

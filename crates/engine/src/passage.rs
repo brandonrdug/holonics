@@ -5,7 +5,7 @@
 //! keyed state is a mask (density `τ = u²`, `u` on `2^(−16)`, weighed back by its domain `⌊2√(mK)⌋`), the writer's (the run's first `k`
 //! places resolved, by octaves of their distance from the context) or, at the frontier, every place known but the last (weight `m` over
 //! one); its own state resolves `k = 2^o − 1`, `o = d mod (⌊log₂ a⌋ + 1)`; the cut takes the slice with least `taken_s/quota_s` (weighed by each slice's tension where the pass holds it; the
-//! earlier at a tie), its pieces in order from a cursor
+//! earlier at a tie), its pieces in order from a cursor, or where the pass hops each stretch at a keyed place of its walk's next piece
 //!
 //! Kind: chain over a pass's stretches, its place carried in the learner's state (`StorePass`); gate, a site, inside a stretch. Kernels:
 //! none; the cut is drawn on the host before any forward. A slice reads its bytes through [`PieceBytes`], and the store's file is the
@@ -287,7 +287,12 @@ pub struct Drawn {
     pub done: bool,
     /// Read at the frontier ([`frontier_cut_of`]): its context and the one place after it, a true end's first void where one follows.
     pub frontier: bool,
+    /// The place in its piece the stretch begins at: the slice's cursor, or where the pass hops ([`StorePass::hop`]) its keyed place.
+    pub cursor: u64,
 }
+
+/// The key that parts a hopping stretch's place in its piece from the stretch's other draws at the same count (`hop`'s octets).
+const HOP_KEY: u64 = 0x686F_7000_0000_0000;
 
 impl Drawn {
     /// The stretch's sites: its context, its run and the near tail where a true end follows; at the frontier, its context and one place.
@@ -519,21 +524,31 @@ impl Cut {
         let at = &self.pass.slices[slice];
         let piece = self.slices[slice].pieces[self.piece_of(slice, at.piece)];
         let d = self.pass.stretches + 1;
-        let rest = piece.places() - at.cursor;
+        // [definition] Where the pass hops ([`StorePass::hop`]), the stretch begins at a keyed place of its piece, any place from which a
+        // stretch of the least context and one place more still fits (the piece's first where none does).
+        let cursor = if self.pass.hop {
+            let room = piece.places().saturating_sub(self.pass.least + 1);
+            if room == 0 { 0 } else { mix(self.seed, d ^ HOP_KEY) % (room + 1) }
+        } else {
+            at.cursor
+        };
+        let rest = piece.places() - cursor;
         let frontier = frontier_here(self.seed, d, self.pass.frontier);
         let (q, a, ends, done) = if frontier {
             frontier_cut_of(self.seed, d, rest, piece.closes, self.pass.least, self.pass.octaves)
         } else {
             cut_of(self.seed, d, rest, piece.closes, self.pass.least, self.pass.octaves)
         };
-        Some(Drawn { slice, d, q, a, ends, done, frontier })
+        // A hopping stretch closes its piece's visit: the slice's next stretch reads its walk's next piece, and no stretch joins it.
+        let done = done || self.pass.hop;
+        Some(Drawn { slice, d, q, a, ends, done, frontier, cursor })
     }
 
     /// The drawn stretch taken: its region read from its slice's file, and the pass moved past it.
     pub fn take(&mut self, drawn: Drawn, codec: &Codec) -> Result<Stretch> {
         let at = self.pass.slices[drawn.slice].clone();
         let k = self.piece_of(drawn.slice, at.piece);
-        let bytes = self.slices[drawn.slice].bytes(k, at.cursor, drawn.q + drawn.a)?;
+        let bytes = self.slices[drawn.slice].bytes(k, drawn.cursor, drawn.q + drawn.a)?;
         let mut classes = codec.encode(&bytes)?;
         if classes.len() != bytes.len() {
             return Err("a stretch whose bytes are not one class each".into());

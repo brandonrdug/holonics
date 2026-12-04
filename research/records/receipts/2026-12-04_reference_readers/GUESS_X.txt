@@ -1,0 +1,12 @@
+Arm X (fixed 2026-12-04T16:49Z from date -u, before any step of X). The lead (PC thread).
+Change against its control: the control's step-44 end state with 224 crossing triads grown on it (build e5x6, no key: c^T = α β γ at every
+place, legs drawn, return W_T at zero, so every face is the state's before it): a junction of three legs at each place, written into the
+medium at every tick. 402,752 entries added (2,541,148 to 2,943,900). A section takes 1.43 s against the control's 1.03 s.
+Premise (reference readers of her size on her own text diet, a ruler, receipts sat/): with no per-place product a reader of 1.9 M entries
+codes the held store rows at 1.4554 nats a byte; with a junction of three legs at each place, 1.2470; with an MLP, 1.2598. Her field has
+no per-place product but some 32 plain pair contacts across strand mates.
+Control's spread of her code on the store's held rows (store600, 108,105 places), steps 40 to 44: 1.3369 1.3379 1.3395 1.3380 1.3364
+(mean 1.3377, sd 0.0012).
+Guess: at the mean of steps 52 to 54, X's store600 code stands at least 0.008 nats under the control's mean of the same steps, and the gap
+at steps 52 to 54 is wider than at steps 46 to 48. Less is a miss. Chains whole, moves, one-digit facts and the prose panel are written
+and reported beside it, not guessed.
