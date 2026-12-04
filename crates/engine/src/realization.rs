@@ -96,8 +96,8 @@ pub trait Realization {
         refuse("a realization that cannot read its charts by stage")
     }
     /// [measurement] **Her tension where she writes**: for each region, a passage read by two streams, its open places' covector
-    /// at each tick's reverse and pair chart `r̂′` by tick, with each place's code of its class ([`Constitution::strand_tension`]; the
-    /// currents, products and charts are left empty). A reading: no state changes.
+    /// at each tick's reverse and pair chart `r̂′` by tick, with each place's code of its class, and the same two at the known stream's
+    /// sites ([`Constitution::strand_tension`]; the currents, products and charts are left empty). A reading: no state changes.
     fn read_strand_tension(&mut self, _field: &Constitution, _regions: &[Region]) -> Result<Vec<CrossingTension>> {
         refuse("a realization that cannot read her tension")
     }
@@ -206,7 +206,7 @@ impl Realization for Host {
                     return refuse("her tension is read on whole passages read by two streams");
                 }
                 let t = field.strand_tension(r.classes, r.past, r.second)?;
-                Ok(CrossingTension { lambda: t.lambda, read: t.read, codes: t.codes, ..Default::default() })
+                Ok(CrossingTension { lambda: t.lambda, read: t.read, codes: t.codes, known_lambda: t.known_lambda, known_read: t.known_read, ..Default::default() })
             })
             .collect()
     }

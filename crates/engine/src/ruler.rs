@@ -1370,6 +1370,7 @@ impl Constitution {
             faces: pass.faces.iter().map(|f| f.as_ref().map(|f| (0..self.declaration.alphabet).map(|c| f.code(c)).collect())).collect(),
             charge: pass.ticks.iter().map(|c| c.qm.clone()).collect(),
             gate: pass.ticks.iter().map(|c| c.gam.clone()).collect(),
+            ..Default::default()
         })
     }
 }
@@ -1420,6 +1421,7 @@ impl Constitution {
         let (n, dw, m2, j2) = (classes.len(), d.width, 2 * d.complex(), 2 * d.triads);
         let open = |v: &[i64], w: usize| v[n * w..2 * n * w].to_vec();
         let open32 = |v: &[i32], w: usize| v[n * w..2 * n * w].to_vec();
+        let (known, known32) = (|v: &[i64], w: usize| v[..n * w].to_vec(), |v: &[i32], w: usize| v[..n * w].to_vec());
         let codes = (0..n).map(|t| if t == 0 { None } else { pass.faces.get(t).map(|f| f.code(classes[t])) }).collect();
         Ok(CrossingTension {
             lambda: lambda.iter().map(|l| open(l, dw)).collect(),
@@ -1428,6 +1430,8 @@ impl Constitution {
             current: pass.ticks.iter().map(|c| open(&c.y, m2)).collect(),
             products: pass.ticks.iter().map(|c| if j2 == 0 { Vec::new() } else { open(&c.ct, j2) }).collect(),
             codes,
+            known_lambda: lambda.iter().map(|l| known(l, dw)).collect(),
+            known_read: pass.ticks.iter().map(|c| known32(&c.read2, dw)).collect(),
             ..Default::default()
         })
     }
@@ -1463,6 +1467,10 @@ pub struct CrossingTension {
     /// Written by `read-tension` as `charge.i64` and `gate.i64`, so a ruler can read a circle's phase by harmonics its one product does not.
     pub charge: Vec<Vec<i64>>,
     pub gate: Vec<Vec<i64>>,
+    /// On a passage read by two streams, the known stream's sites (`[t][D]` each, the stream's places in order): the covector each tick's
+    /// reverse receives there and its pair chart `r̂′`. Every open place reads these sites, so a part acts on them as on the open places.
+    pub known_lambda: Vec<Vec<i64>>,
+    pub known_read: Vec<Vec<i32>>,
 }
 
 

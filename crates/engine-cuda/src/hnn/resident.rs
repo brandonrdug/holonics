@@ -798,6 +798,9 @@ pub struct Resident<'c> {
     /// batch's whole covector a tick in the reverse's order until the batch's regions take their rows.
     pub(crate) tick_pairs: std::cell::RefCell<Option<Vec<Vec<Vec<i32>>>>>,
     pub(crate) tick_lambdas: std::cell::RefCell<Option<Vec<Vec<Vec<i64>>>>>,
+    /// The same two at each region's known sites (the sites no place leaves open: a strand's known stream), where her tension is read.
+    pub(crate) known_pairs: std::cell::RefCell<Option<Vec<Vec<Vec<i32>>>>>,
+    pub(crate) known_lambdas: std::cell::RefCell<Option<Vec<Vec<Vec<i64>>>>>,
     pub(crate) lambda_raw: std::cell::RefCell<Vec<Vec<i64>>>,
     /// [measurement; P57 item 1] The last phase marked, which a trace's launches are read under.
     pub(crate) last_mark: std::cell::Cell<&'static str>,
@@ -858,7 +861,7 @@ impl<'c> Resident<'c> {
         // that remains, and every sum is schedule-free, so the bits are the same (a section's lines reproduce with and without it).
         let room = std::env::var("FIELD_ROOM_GIB").ok().and_then(|v| v.parse::<u64>().ok()).map_or(0, |g| g.saturating_mul(1024u64.pow(3)));
         let budget = free.min(BOARD_CEILING.saturating_sub(used)).saturating_sub(MARGIN).saturating_sub(room);
-        Ok(Self { card, module, budget, strand_heard: Default::default(), strand_run: Default::default(), strand_skip: Default::default(), strand_skip_run: Default::default(), strand_stretch: Default::default(), strand_stretch_run: Default::default(), strand_acts: Default::default(), strand_acts_run: Default::default(), prior_cov: Default::default(), weigh_cov: Default::default(), switch_cov: Default::default(), switch_layout: Default::default(), switch_rows_out: Default::default(), second_run: Default::default(), strand_cavity: Default::default(), second_fade: Default::default(), times: FieldTimes::default(), profile: None, head: Default::default(), tick: Default::default(), last_ns: Default::default(), outer_maxima: Default::default(), units: Default::default(), #[cfg(test)] unfilled: Default::default(), #[cfg(feature = "ruler-bits")] bits: Default::default(), pools: Default::default(), held_questions: Default::default(), covector_shares: Default::default(), heard_cov: Default::default(), chart_cov: Default::default(), facet: Default::default(), fovea_cov: Default::default(), fovea_run: Default::default(), fovea_key: Default::default(), fovea_slip: Default::default(), fovea_fig: Default::default(), walk_kept: Default::default(), walk_cov: Default::default(), ring_cov: Default::default(), ring_written: Default::default(), ring_dx: Default::default(), dx_only: Default::default(), row_questions: Default::default(), row_out: Default::default(), row_cov: Default::default(), held_cells: Default::default(), tick_reads: Default::default(), carry_gates: Default::default(), near_sites: Default::default(), near_out: Default::default(), clock_sites: Default::default(), clock_out: Default::default(), phases: None, phase_card: Default::default(), narrow: Default::default(), narrow_out: Default::default(), last_mark: std::cell::Cell::new("open"), tick_charts: Default::default(), tick_scales: Default::default(), tick_pairs: Default::default(), tick_lambdas: Default::default(), lambda_raw: Default::default(), opening_wanted: Default::default(), opening_out: Default::default() })
+        Ok(Self { card, module, budget, strand_heard: Default::default(), strand_run: Default::default(), strand_skip: Default::default(), strand_skip_run: Default::default(), strand_stretch: Default::default(), strand_stretch_run: Default::default(), strand_acts: Default::default(), strand_acts_run: Default::default(), prior_cov: Default::default(), weigh_cov: Default::default(), switch_cov: Default::default(), switch_layout: Default::default(), switch_rows_out: Default::default(), second_run: Default::default(), strand_cavity: Default::default(), second_fade: Default::default(), times: FieldTimes::default(), profile: None, head: Default::default(), tick: Default::default(), last_ns: Default::default(), outer_maxima: Default::default(), units: Default::default(), #[cfg(test)] unfilled: Default::default(), #[cfg(feature = "ruler-bits")] bits: Default::default(), pools: Default::default(), held_questions: Default::default(), covector_shares: Default::default(), heard_cov: Default::default(), chart_cov: Default::default(), facet: Default::default(), fovea_cov: Default::default(), fovea_run: Default::default(), fovea_key: Default::default(), fovea_slip: Default::default(), fovea_fig: Default::default(), walk_kept: Default::default(), walk_cov: Default::default(), ring_cov: Default::default(), ring_written: Default::default(), ring_dx: Default::default(), dx_only: Default::default(), row_questions: Default::default(), row_out: Default::default(), row_cov: Default::default(), held_cells: Default::default(), tick_reads: Default::default(), carry_gates: Default::default(), near_sites: Default::default(), near_out: Default::default(), clock_sites: Default::default(), clock_out: Default::default(), phases: None, phase_card: Default::default(), narrow: Default::default(), narrow_out: Default::default(), last_mark: std::cell::Cell::new("open"), tick_charts: Default::default(), tick_scales: Default::default(), tick_pairs: Default::default(), tick_lambdas: Default::default(), known_pairs: Default::default(), known_lambdas: Default::default(), lambda_raw: Default::default(), opening_wanted: Default::default(), opening_out: Default::default() })
     }
 
     /// The octets a batch's weight and contact stores may take.
@@ -2629,6 +2632,12 @@ impl<'c> Resident<'c> {
                 pair_rows = Some(ticks.iter().map(|tick| gather(tick.read2.device_ptr(), at)).collect::<Result<_>>()?);
             }
         }
+        // (and at the known sites, where they are read: each tick's whole `r̂′` fetched, the known sites kept below)
+        let known_rows: Option<Vec<Vec<i32>>> = if reading && self.known_pairs.borrow().is_some() {
+            Some(ticks.iter().map(|tick| self.timed(Kind::Copy, || card.fetch_range(&tick.read2, 0, sites * dw)).map_err(device)).collect::<Result<_>>()?)
+        } else {
+            None
+        };
         // [measurement] The lanes' scales by stage, where they are read: each tick's at its opening (below),
         // and after the last tick the face's (the stage the faces read). Every site's scales are fetched and the open sites' kept.
         let mut stage_scales: Option<Vec<Vec<i128>>> = None;
@@ -3543,6 +3552,12 @@ impl<'c> Resident<'c> {
                     let span = region_off[r] as usize..region_off[r + 1] as usize;
                     out.push(raw.iter().map(|s| span.clone().filter(|&t| unresolved[t] != 0).flat_map(|t| s[t * dw..(t + 1) * dw].iter().copied()).collect()).collect());
                 }
+                if let Some(known) = self.known_lambdas.borrow_mut().as_mut() {
+                    for r in 0..regions.len() {
+                        let span = region_off[r] as usize..region_off[r + 1] as usize;
+                        known.push(raw.iter().map(|s| span.clone().filter(|&t| unresolved[t] == 0).flat_map(|t| s[t * dw..(t + 1) * dw].iter().copied()).collect()).collect());
+                    }
+                }
             }
             // Where `E_w` takes its covector from its consumers alone, a second
             // reverse with her face withheld at every closing place (weight zero, as a place read and not compared), into a covector of its
@@ -3764,6 +3779,13 @@ impl<'c> Resident<'c> {
             for r in 0..regions.len() {
                 let span = region_off[r] as usize..region_off[r + 1] as usize;
                 out.push(stages.iter().map(|s| span.clone().filter(|&t| unresolved[t] != 0).flat_map(|t| s[t * lanes..(t + 1) * lanes].iter().copied()).collect()).collect());
+            }
+        }
+        // Her tension's pair charts at the known sites by tick, each region's in site order.
+        if let (Some(out), Some(stages)) = (self.known_pairs.borrow_mut().as_mut(), known_rows.as_ref()) {
+            for r in 0..regions.len() {
+                let span = region_off[r] as usize..region_off[r + 1] as usize;
+                out.push(stages.iter().map(|s| span.clone().filter(|&t| unresolved[t] == 0).flat_map(|t| s[t * dw..(t + 1) * dw].iter().copied()).collect()).collect());
             }
         }
         // Her tension's pair charts by tick, each region's open rows in site order.
@@ -3995,22 +4017,29 @@ impl Realization for Resident<'_> {
         }
         *self.tick_pairs.borrow_mut() = Some(Vec::new());
         *self.tick_lambdas.borrow_mut() = Some(Vec::new());
+        *self.known_pairs.borrow_mut() = Some(Vec::new());
+        *self.known_lambdas.borrow_mut() = Some(Vec::new());
         self.lambda_raw.borrow_mut().clear();
         let ran = self.run(field, regions, true, false, None);
         let pairs = self.tick_pairs.borrow_mut().take().unwrap_or_default();
         let lambdas = self.tick_lambdas.borrow_mut().take().unwrap_or_default();
+        let known_pairs = self.known_pairs.borrow_mut().take().unwrap_or_default();
+        let known_lambdas = self.known_lambdas.borrow_mut().take().unwrap_or_default();
         self.lambda_raw.borrow_mut().clear();
         let faces = ran?.0;
-        if pairs.len() != regions.len() || lambdas.len() != regions.len() || faces.len() != regions.len() {
+        if pairs.len() != regions.len() || lambdas.len() != regions.len() || faces.len() != regions.len() || known_pairs.len() != regions.len() || known_lambdas.len() != regions.len() {
             return Err(TowerError::Refused("a read of her tension that did not return one a region"));
         }
         Ok(regions
             .iter()
             .zip(faces)
             .zip(pairs.into_iter().zip(lambdas))
-            .map(|((r, fs), (read, lambda))| holonics_engine::field::CrossingTension {
+            .zip(known_pairs.into_iter().zip(known_lambdas))
+            .map(|(((r, fs), (read, lambda)), (known_read, known_lambda))| holonics_engine::field::CrossingTension {
                 lambda,
                 read,
+                known_lambda,
+                known_read,
                 codes: (0..r.classes.len()).map(|t| if t == 0 { None } else { fs.get(t).and_then(Option::as_ref).map(|f| f.code(r.classes[t])) }).collect(),
                 ..Default::default()
             })

@@ -3865,20 +3865,23 @@ pub fn read_ring_parts(args: &[String]) -> Result<()> {
     read_ring_parts_with(args, None)
 }
 
-/// `read-strand-tension UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT`: **her tension where she writes**, on
+/// `read-strand-tension UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT [known]`: **her tension where she writes**, on
 /// the realization it is called through (the card under `train`, the CPU under `host`). Each table row (label, prompt, reference) is read
 /// whole as one passage by two streams, as the state's pass reads its frontier, and at every open place past the first, at each tick: the
 /// covector that tick's reverse receives and the pair chart `r̂′` ([`holonics_engine::realization::Realization::read_strand_tension`]).
 /// A table row's fourth field `at=P,P,…`, where it stands, names the places written (by default every open place). `rows.tsv` gives a
 /// row's label, place, tick, the place's class, the reference's first place and the place's code of its class on `2^(−20)` bits;
 /// `lambda.i64` holds its covector (`D` words on `2^(−24)`) and `read.i32` its pair chart (`D` words on `2^(−16)`), with `dims.tsv`;
-/// `records.tsv` gives each record's label, its reference's first place and its classes. Why: the founding law locates a part's legs from the tension a place meets against products of her own charts; this read
+/// `records.tsv` gives each record's label, its reference's first place and its classes. With `known`, the known stream's sites are
+/// written too, every place of every row (`known_rows.tsv`: label, place, tick, class; `known_lambda.i64`, `known_read.i32`): every open
+/// place reads them, so a part acts there as at the open places. Why: the founding law locates a part's legs from the tension a place meets against products of her own charts; this read
 /// gives that tension on the writer's own regime at any place of a table. A reading: no state changes; the directory holds a private
 /// table's places.
 pub fn read_strand_tension(args: &[String], realization: &mut dyn holonics_engine::realization::Realization) -> Result<()> {
-    if args.len() != 10 {
-        return Err("read-strand-tension UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT".into());
+    if args.len() != 10 && !(args.len() == 11 && args[10] == "known") {
+        return Err("read-strand-tension UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT [known]".into());
     }
+    let with_known = args.len() == 11;
     let started = std::time::Instant::now();
     let units = units_of(&args[1], &args[2])?;
     let codec = Codec::from_text(&String::from_utf8(pinned_read(&args[3], &args[4], READ_BUDGET as usize)?)?, units)?;
@@ -3914,6 +3917,7 @@ pub fn read_strand_tension(args: &[String], realization: &mut dyn holonics_engin
     write_new(&out.join("dims.tsv"), format!("lambda\t{dw}\nread\t{dw}\ncurrent\t0\nproducts\t0\nticks\t{ticks}\n").as_bytes())?;
     let create = |name: &str| -> Result<std::io::BufWriter<std::fs::File>> { Ok(std::io::BufWriter::new(std::fs::OpenOptions::new().write(true).create_new(true).open(out.join(name))?)) };
     let (mut tsv, mut lambda, mut read, mut records) = (create("rows.tsv")?, create("lambda.i64")?, create("read.i32")?, create("records.tsv")?);
+    let mut known = if with_known { Some((create("known_rows.tsv")?, create("known_lambda.i64")?, create("known_read.i32")?)) } else { None };
     for (label, classes, from) in &rows {
         let cls: Vec<String> = classes.iter().map(usize::to_string).collect();
         writeln!(records, "{label}\t{from}\t{}", cls.join(" "))?;
@@ -3942,7 +3946,28 @@ pub fn read_strand_tension(args: &[String], realization: &mut dyn holonics_engin
                     written += 1;
                 }
             }
+            if let Some((kt, kl, kr)) = known.as_mut() {
+                if t.known_lambda.len() != ticks || t.known_read.len() != ticks || t.known_lambda.iter().any(|l| l.len() != n * dw) || t.known_read.iter().any(|r| r.len() != n * dw) {
+                    return Err(format!("a known stream of {} ticks for {n} places of width {dw}", t.known_lambda.len()).into());
+                }
+                for site in 0..n {
+                    for k in 0..ticks {
+                        writeln!(kt, "{label}\t{site}\t{k}\t{}", classes[site])?;
+                        for &v in &t.known_lambda[k][site * dw..(site + 1) * dw] {
+                            kl.write_all(&v.to_le_bytes())?;
+                        }
+                        for &v in &t.known_read[k][site * dw..(site + 1) * dw] {
+                            kr.write_all(&v.to_le_bytes())?;
+                        }
+                    }
+                }
+            }
         }
+    }
+    if let Some((kt, kl, kr)) = known.as_mut() {
+        kt.flush()?;
+        kl.flush()?;
+        kr.flush()?;
     }
     tsv.flush()?;
     records.flush()?;
