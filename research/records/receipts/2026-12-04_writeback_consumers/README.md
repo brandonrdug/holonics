@@ -31,3 +31,17 @@ return withholds every closing place at once, so a closure's rows take nothing f
 - **Gate 1.** `GATE1_EXIT 0` at 07:19:35 UTC; the engine's host tests 254 passed with 15 ignored (the new
   `read_from_its_consumers_each_encoding_takes_its_own_covector`). The 3-section parity follows once B′'s card run leaves the host's
   lock free.
+
+## The closures alone write (arm B2, December 4)
+
+The Opus thread's order of 07:25 UTC: B′ with `E_q` held at zero. `closes` on the write line (`news held consumers closes …`,
+`RingRows::closes_only`) leaves every figure's prediction out of the medium and skips `E_q`'s block in the return, so `E_q` stands at
+its founding zero (B2's step-1 mean reads `E_q rms 0.000000`). The card runs the same host functions (`scan_written`,
+`returned_written_from`).
+- **Its parity.** B2's founding (build `62bb1857`), one section on 8 host threads in the card's lock between two of B2's steps:
+  `read_and_return_opening unequal=0`, `switch_rows unequal=0`, `STORE_PARITY_DONE … EQUAL` at 07:36 UTC (card 1,658 ms, host
+  285,137 ms).
+- **Gate 1.** `GATE1_EXIT 0` at 07:35:23 UTC; the engine's host tests 255 passed with 15 ignored (the new
+  `where_the_closures_alone_write_the_prediction_writes_and_takes_nothing`).
+- **B′'s 3-section parity** was stopped at 07:28 UTC in its first section: its process held 13.5 GB of the card's pool through its host
+  reference and B2's first launch was refused the card's budget. It is owed in a gap of the card.
