@@ -79,3 +79,56 @@ the host's locks, between the arm's step-0 writes and its first step:
 The arm and its control run from F2's step-6 mean, both with `binary` in their terrain. The arm's ring is founded from the Opus lead's
 fitted line (`.local/run/r1/rows_fit.txt`, sha `ec68ffda…`). The run is `.local/run/r1/r1arm.sh`, and it is scored at its third step by
 the order's guess.
+
+**Scored at step 3** (December 4, 00:17 UTC), against the control at its step-3 mean. A's cavity and loudness at step 3 and the ring dump
+were cut by the Opus lead at 23:51 UTC, since R1 leaves the line however they read.
+
+- (a) misses: first departures at any answer digit of the 48 longer chains are C 14, A 13 (they were C 18, 18 and A 15, 12 at steps 1 and
+  2; at step 0, before training, C 11 and A 14).
+- (b) misses: whole chains of two places or more, 2 of 48 on each side.
+- (c) misses: binary records written whole, C 0 and A 2 of 143, A's two the plain one-place products.
+- (e) misses: the lined panel's difference fell from 53 to 46, close-digits from 31 to 27, close-capitals from 15 to 11; the code panel
+  from 226 to 221.
+- The lowercase reversals at step 3: C 25 of 32, A 24.
+
+## R1b, the ring founded at place value
+
+The Opus lead's order (`formal/r1/ORDER_R1b.md`, fixed at 23:46 UTC before any card read of R1b): R1's arm with one change, the
+founding line `.local/run/r1/rows_r1b.txt` (sha `1cc2b4dc…`), the Bombe's menu solved as a linear system on each ring. It ran on e5wl
+from R1's control state with that line founded (`.local/run/r1/r1b.sh`, 00:17:37 to 00:56:54 UTC), steps 0 to 2 writing the worked
+chains and the lined moves, step 3 every panel; R1's control is its control.
+
+| step | first departures at an answer digit (R1b / R1's arm / control) | whole chains of 56 (R1b / A / C) | lowercase reversals of 32 (R1b / C) |
+|---|---|---|---|
+| 0 | 10 / 14 / 11 | 7 / 3 / 3 | 22 / 20 |
+| 1 | 11 / 15 / 18 | 4 / 2 / 1 | 22 / 20 |
+| 2 | 9 / 12 / 18 | 5 / 8 / 5 | 22 / 23 |
+| 3 | 12 / 13 / 14 | 9 / 8 / 8 | 27 / 25 |
+
+At step 3: (a) misses (12 against a bar of 7), (b) misses (3 whole chains of two places or more against the control's 2, a bar of 5),
+(c) misses (1 of 143), (e) misses on the one-move kinds (the plain panel's product-w1 18 to 10, the lined panel's difference 53 to 49),
+the code panel holds (227 against 226). Deposition moved R1b's kernels by 41% of their founded magnitude (40 nonzero entries to 9,632),
+R1's by 0.42%. R1b does not enter the line.
+
+## The faster scan and return (a4285460b)
+
+A uniform kernel's term is read as zero without its logs (its ratio is one), each place's sums are taken once, and the kernel's return
+runs with no allocation. Build e5wm. The hold (`.local/run/r1/speed.sh`) ran 00:57 to 01:07 UTC on December 4, under the card's and the
+host's locks with the card's process list empty.
+
+- **Bits.** e5wm trained R1 arm step 1 whole from its founded state: `GATE_REPRO sections=100 line_lines=100 equal=100 EQUAL`, the
+  save at k = 100 EQUAL, and its STATE.100 and MEAN.100 equal step 1's byte for byte.
+- **Time.** After a declared warm-up, eight runs of 20 sections from the founded state in the order control, build, build, control,
+  control, build, build, control; each run's median section over sections 1 to 19:
+
+      control (e5wl)  2,225  2,230  2,230  2,277 ms
+      build   (e5wm)  1,888  1,910  1,895  1,927 ms
+
+  The control's spread is 52 ms and the build's 39 ms; the build saves about 330 ms a section (0.85 of the control). The guess fixed
+  before the read (G-S1, 23:25 UTC: about 1.6 s against 2.3 s) missed. The shortcut pays only while a kernel is flat, and deposition fills
+  the founding's zero kernels within the first sections (2,920 nonzero entries at the founding, 9,396 at step 1), so the gain is mostly
+  the place's sums and the return (`agent-inferred`).
+- **Gate 1** on the branch with main merged (a9afbd42b): `GATE1_EXIT 0` at 01:11:18 UTC on December 4, 43 gates of 43; the engine's host
+  tests 245 passed with 15 ignored; the width census holds at 127 literal shifts in the engine. No kernel changed and the bits run above
+  is the ring's own reproduction, so gate 3 was not run again (the line's state carries no ring, so its reproduction does not reach the
+  scan; `agent-inferred`).

@@ -61,3 +61,12 @@ fewer below, where few expressions are held.
     off`.
 - **Gate 3 was not run.** The word changes no law of the HNN or its kernels, only the records a section writes, and the reproduction
   above is the line's own check that the build with the word off is the line's machine (`agent-inferred`).
+
+## Where a free binary chain first parts from the page
+
+`binary_breaks.py FORMS` (the Opus lead's ask of December 3, 23:24 UTC) names the first place a write on the binary panel differs from
+its reference by the field of the chain's line: a state line's settled digits, operands (an operand's last place apart, since it is the
+digit the state's records take), multiplier and carry; each record's operands and answer; the answer line; a one-place product's plain
+answer. On R1's control at step 3 the commonest first departures are the opening state's restated second operand of a sum (22 of 64),
+form (15 of 64 sums) and the second record's first operand, its copy of the state's last digit (9 of 37 products and 9 of 42
+differences).

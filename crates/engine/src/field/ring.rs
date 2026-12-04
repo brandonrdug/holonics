@@ -35,6 +35,8 @@ use crate::field::{div_nearest, face_code, ln2_face, log2_face, log2_reading_at,
 /// [definition; the Opus lead's order of 19:23 UTC] The rings' periods: pairwise coprime, their lcm 9,009, ring 3 read as ring 9 taken
 /// modulo three. Seven and thirteen tell a word's letters apart where ring 9 only translates (`10 ≡ 1`). The gene.
 pub const RINGS: [usize; 4] = [7, 9, 11, 13];
+/// The longest ring, the carrier of a ring's covector on the stack (the rings stand ascending).
+const LONGEST: usize = RINGS[RINGS.len() - 1];
 /// The stores a unit keeps: its last four closed figures.
 pub const STORES: usize = 4;
 /// The operator slots `T_o` stands for, each class's operator a density over them.
@@ -244,6 +246,9 @@ pub struct RingRead {
     ops: Vec<Vec<u64>>,
     /// `[ring][SLOTS][q·q][q]`.
     tables: Vec<Vec<Vec<Vec<u64>>>>,
+    /// Each kernel's sum `[A][ring]`, and whether every entry of it is one value (a uniform kernel reads `L = 0` exactly).
+    ksum: Vec<[u128; 4]>,
+    kflat: Vec<[bool; 4]>,
 }
 
 /// One ring's prediction for a figure: the inputs mixed from the stores, the slots' weights, `Q`.
@@ -409,14 +414,17 @@ impl RingRows {
     pub fn read(&self, exp: &Exponential) -> RingRead {
         let (_, kern, table) = ring_starts();
         let dens = |v: &[i32]| softmax2(exp, &v.iter().map(|&x| i64::from(x)).collect::<Vec<_>>());
-        let kernels = (0..self.alphabet).map(|c| RINGS.iter().enumerate().map(|(ring, &q)| dens(&self.kernels[c * ring_sum() + kern[ring]..c * ring_sum() + kern[ring] + q])).collect()).collect();
+        let kernels: Vec<Vec<Vec<u64>>> = (0..self.alphabet).map(|c| RINGS.iter().enumerate().map(|(ring, &q)| dens(&self.kernels[c * ring_sum() + kern[ring]..c * ring_sum() + kern[ring] + q])).collect()).collect();
         let ops = (0..self.alphabet).map(|c| dens(&self.ops[c * SLOTS..(c + 1) * SLOTS])).collect();
         let tables = RINGS
             .iter()
             .enumerate()
             .map(|(ring, &q)| (0..SLOTS).map(|o| (0..q * q).map(|xy| { let b = table[ring] + o * q * q * q + xy * q; dens(&self.tables[b..b + q]) }).collect()).collect())
             .collect();
-        RingRead { kernels, ops, tables }
+        let kernels: Vec<Vec<Vec<u64>>> = kernels;
+        let ksum = kernels.iter().map(|k| std::array::from_fn(|ring| k[ring].iter().map(|&x| u128::from(x)).sum())).collect();
+        let kflat = kernels.iter().map(|k| std::array::from_fn(|ring| k[ring].iter().all(|&x| x == k[ring][0]))).collect();
+        RingRead { kernels, ops, tables, ksum, kflat }
     }
 
     fn head(&self, h: usize, read: &[i32]) -> i64 {
@@ -533,6 +541,10 @@ impl RingRows {
                     .map(|(ring, &q)| (0..q).map(|d| (0..q).map(|u| u128::from(ms[ring][u]) * u128::from(fig.predicted[ring].q[(u + d) % q])).sum()).collect())
                     .collect();
                 let sum = |v: &[u64]| v.iter().map(|&x| u128::from(x)).sum::<u128>();
+                // each ring's sums at the place: ΣM, ΣQ, ΣC (= ΣM ΣQ) and, for the close, ΣP and ⟨P, Q⟩
+                let sm: [u128; 4] = std::array::from_fn(|ring| sum(&ms[ring]));
+                let sq: [u128; 4] = std::array::from_fn(|ring| sum(&fig.predicted[ring].q));
+                let sc: [u128; 4] = std::array::from_fn(|ring| cx[ring].iter().sum());
                 let mut terms = vec![0i64; self.alphabet];
                 let mut inners = vec![[0u128; 4]; self.alphabet];
                 for a in 0..self.alphabet {
@@ -546,14 +558,21 @@ impl RingRows {
                         // L_q = log₂ q⟨P, Q⟩ − log₂ (ΣP ΣQ): each side an integer, so a uniform P or Q reads zero exactly
                         let (num, den, ip) = if closing {
                             let ip = inner(&before[ring], qd);
-                            (q as u128 * ip, sum(&before[ring]) * sum(qd), ip)
+                            (q as u128 * ip, sum(&before[ring]) * sq[ring], ip)
+                        } else if scan.read.kflat[a][ring] {
+                            // a uniform kernel: ⟨K, C⟩ = k ΣC and ΣC = ΣM ΣQ, so its ratio is one exactly and its term zero
+                            let ip90 = u128::from(scan.read.kernels[a][ring][0]) * sc[ring];
+                            inners[a][ring] = ip90 >> DENSITY_BITS;
+                            continue;
                         } else {
                             let k = &scan.read.kernels[a][ring];
                             let ip90: u128 = k.iter().zip(&cx[ring]).map(|(&kd, &c)| u128::from(kd) * c).sum();
-                            (q as u128 * ip90, sum(&ms[ring]) * sum(k) * sum(qd), ip90 >> DENSITY_BITS)
+                            (q as u128 * ip90, sm[ring] * scan.read.ksum[a][ring] * sq[ring], ip90 >> DENSITY_BITS)
                         };
                         inners[a][ring] = ip;
-                        l += (log2_reading_at(num.max(1), FACE_BITS) - log2_reading_at(den.max(1), FACE_BITS)) as i64;
+                        if num != den {
+                            l += (log2_reading_at(num.max(1), FACE_BITS) - log2_reading_at(den.max(1), FACE_BITS)) as i64;
+                        }
                     }
                     terms[a] = l;
                 }
@@ -689,9 +708,17 @@ impl RingRows {
                             d_q[cp.figure][ring][r] += release(dip * i128::from(before[ring][r]), DENSITY_BITS);
                         }
                     } else {
+                        // the kernel's covector at its entries, then at its logits (`softmax2_back`, its terms as they stand)
                         let k = &rd.kernels[a][ring];
-                        let dk: Vec<i128> = cs.iter().map(|&cv| release(dip * i128::from(cv), DENSITY_BITS)).collect();
-                        kern(g, a, ring, &dk);
+                        let mut dk = [0i128; LONGEST];
+                        for (d, slot) in dk.iter_mut().enumerate().take(q) {
+                            *slot = release(dip * i128::from(cs[d]), DENSITY_BITS);
+                        }
+                        let mean = release((0..q).map(|d| i128::from(k[d]) * dk[d]).sum::<i128>(), DENSITY_BITS);
+                        let base = off.kernels + a * ring_sum() + kern_at[ring];
+                        for e in 0..q {
+                            g[base + e] += release(ln2 * release(i128::from(k[e]) * (dk[e] - mean), DENSITY_BITS), LN2_BITS);
+                        }
                         for (d, slot) in dc.iter_mut().enumerate() {
                             *slot += release(dip * i128::from(k[d]), DENSITY_BITS);
                         }
@@ -1028,5 +1055,33 @@ mod tests {
             }
         }
         assert!(checked >= 20 && agreed * 10 >= checked * 9, "{agreed} of {checked} entries agree");
+    }
+
+    /// [measurement] The scan's and the return's time on a passage of the line's alphabet and read (a ruler of the realization, run by
+    /// hand: `cargo test --release -p holonics-engine ring::tests::time_ -- --ignored --nocapture`).
+    #[test]
+    #[ignore]
+    fn time_a_scan_and_its_return_at_the_lines_alphabet() {
+        let (a, d) = (257usize, 224usize);
+        let exp = Exponential::new(FACE_BITS);
+        let mut rows = RingRows::founded(a, d, 1, 4).unwrap();
+        let mut m = rows.material();
+        let mut z = 0x7469_6d65u64;
+        for v in m.iter_mut() {
+            z = z.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            *v = (z.rotate_left(31) % (2 << FACE_BITS)) as i32 - (1 << FACE_BITS);
+        }
+        rows.set_material(&m).unwrap();
+        let n = 350;
+        let classes: Vec<usize> = (0..n).map(|t| match t % 9 { 4 => 4, 8 if t % 27 == 26 => 1, _ => 16 + (t * 7) % 60 }).collect();
+        let reads: Vec<Vec<i32>> = (0..n).map(|t| (0..d).map(|i| ((t * 31 + i * 17) % 2001) as i32 * 33 - 33_000).collect()).collect();
+        let her: Vec<Option<TowerFace>> = (0..n).map(|t| (t > 0).then(|| face_of((0..a).map(|c| (((c * 13 + t) % 97) as u128 + 1) << (FACE_BITS + MATERIAL_BITS)).collect()))).collect();
+        let t0 = std::time::Instant::now();
+        let scan = rows.scan(&exp, &classes, &reads, &her).unwrap();
+        let t1 = std::time::Instant::now();
+        let mut g = vec![0i128; rows.len()];
+        rows.returned(&exp, &classes, &classes, &reads, &scan, &mut g).unwrap();
+        let t2 = std::time::Instant::now();
+        eprintln!("RING_TIME places={n} figures={} compared={} scan_ms={} return_ms={}", scan.figures.len(), scan.compared.len(), (t1 - t0).as_millis(), (t2 - t1).as_millis());
     }
 }
