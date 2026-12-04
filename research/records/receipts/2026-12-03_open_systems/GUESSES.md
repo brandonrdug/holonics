@@ -23,6 +23,10 @@ What a miss would say: a slowest fade above 0.80 in the arm alone says that a ri
 is the join R1 is built for arriving sooner than this guess allows. A miss in both says the rows or the state differ from
 F2's, and the base is read again first.
 
+**Scored** (2026-12-04 00:23Z; `open_chain.py` on the lead's `read-kind-parts` rows of the held prose panel at R1's s3 means):
+G-O1 **holds**. (a) The shared swing's slowest fade is 0.749 under the control and 0.750 under the arm. (b) The largest gain of
+one step of the space's own swing is 0.77 under both. Her prose read stays the open chain it was at F2's sixth step.
+
 ## G-O2: R1's near misses follow the reach of its kernels (fixed 2026-12-03T20:24Z from `date -u`)
 
 The read: [`ring_reach.py`](ring_reach.py) on the located digit kernels of R1's four rings at the state where R1's own guess
@@ -36,6 +40,12 @@ whose size does not divide the digit's error, so one ring that holds is enough t
 nothing.
 
 Scored as one of four cells: (a) holds and a ring holds; (a) misses and no ring holds; and the two cells that miss this guess.
+
+**Scored** (2026-12-04 00:23Z): G-O2 **misses**, in the cell where (a) misses and a ring holds. R1's (a) missed at s3 (13 against
+the control's 14, wide). Every ring's digit kernels stand at a mean fade of 1.000, each a turn, read by `ring_reach.py` on R1's
+founding. The kernels had moved 0.37% by s2, and the ring dump at s3 was cut. Reach is there and does not close near misses,
+because R1's check closes through free tables at a learned map and not at place value; R1b founds the ring at place value
+([the ring's receipts](../2026-12-03_ring/README.md), "R1b").
 
 ## Reads beside, with no bar
 

@@ -1,0 +1,29 @@
+lam 1.00: worked held 933.3->929.7 bits (answers' last 41.3->32.9, earlier 19.7->20.4) binary held 40806.0->39476.7 bits (answers' last 2458.9->1527.8, earlier 478.6->496.5)
+  ring  7: covector digits 0.162 (0.00534 an entry), other symbols 0.000663 an entry; mass at pivots -0.00 bits (d/dstep +0.000), at radix u=4 -105.04 bits (d/dstep -0.726); pivots on the radix 3/10
+  ring  9: covector digits 0.0932 (0.00293 an entry), other symbols 0.000736 an entry; mass at pivots -0.00 bits (d/dstep +0.001), at radix u=8 -141.31 bits (d/dstep -1.334); pivots on the radix 1/10
+  ring 11: covector digits 0.0955 (0.00217 an entry), other symbols 0.000396 an entry; mass at pivots -0.00 bits (d/dstep +0.001), at radix u=8 -106.57 bits (d/dstep -1.262); pivots on the radix 4/10
+  ring 13: covector digits 0.143 (0.00262 an entry), other symbols 0.000265 an entry; mass at pivots -0.00 bits (d/dstep +0.000), at radix u=1 -116.67 bits (d/dstep -1.215); pivots on the radix 3/10
+lam 0.60: worked held 933.3->929.8 bits (answers' last 41.3->33.1, earlier 19.7->20.3) binary held 40806.0->39503.2 bits (answers' last 2458.9->1568.8, earlier 478.6->494.9)
+  ring  7: covector digits 6.09 (0.192 an entry), other symbols 0.000659 an entry; mass at pivots -0.19 bits (d/dstep +0.019), at radix u=4 -63.22 bits (d/dstep -0.898); pivots on the radix 3/10
+  ring  9: covector digits 4.17 (0.139 an entry), other symbols 0.000741 an entry; mass at pivots -0.20 bits (d/dstep +0.025), at radix u=8 -84.98 bits (d/dstep -1.389); pivots on the radix 1/10
+  ring 11: covector digits 5.11 (0.114 an entry), other symbols 0.000397 an entry; mass at pivots -0.18 bits (d/dstep +0.027), at radix u=8 -64.12 bits (d/dstep -1.228); pivots on the radix 4/10
+  ring 13: covector digits 7.89 (0.154 an entry), other symbols 0.000264 an entry; mass at pivots -0.19 bits (d/dstep +0.023), at radix u=1 -70.18 bits (d/dstep -1.292); pivots on the radix 3/10
+lam 0.40: worked held 933.3->930.9 bits (answers' last 41.3->34.8, earlier 19.7->20.2) binary held 40806.0->39667.7 bits (answers' last 2458.9->1800.0, earlier 478.6->489.9)
+  ring  7: covector digits 30 (0.937 an entry), other symbols 0.000634 an entry; mass at pivots -1.32 bits (d/dstep +0.118), at radix u=4 -43.34 bits (d/dstep -0.834); pivots on the radix 3/10
+  ring  9: covector digits 24.6 (0.806 an entry), other symbols 0.000741 an entry; mass at pivots -1.50 bits (d/dstep +0.155), at radix u=8 -58.02 bits (d/dstep -1.213); pivots on the radix 1/10
+  ring 11: covector digits 31.3 (0.652 an entry), other symbols 0.000389 an entry; mass at pivots -1.46 bits (d/dstep +0.164), at radix u=8 -44.09 bits (d/dstep -1.022); pivots on the radix 4/10
+  ring 13: covector digits 51.6 (0.97 an entry), other symbols 0.000252 an entry; mass at pivots -1.61 bits (d/dstep +0.158), at radix u=1 -48.27 bits (d/dstep -1.115); pivots on the radix 3/10
+lam 0.25: worked held 933.3->934.1 bits (answers' last 41.3->38.7, earlier 19.7->19.8) binary held 40806.0->40047.4 bits (answers' last 2458.9->2234.2, earlier 478.6->482.0)
+  ring  7: covector digits 41.9 (1.37 an entry), other symbols 0.000566 an entry; mass at pivots -5.24 bits (d/dstep +0.305), at radix u=4 -31.50 bits (d/dstep -0.528); pivots on the radix 3/10
+  ring  9: covector digits 41.3 (1.36 an entry), other symbols 0.000698 an entry; mass at pivots -6.18 bits (d/dstep +0.474), at radix u=8 -41.51 bits (d/dstep -0.817); pivots on the radix 1/10
+  ring 11: covector digits 42 (0.802 an entry), other symbols 0.000356 an entry; mass at pivots -6.43 bits (d/dstep +0.444), at radix u=8 -33.08 bits (d/dstep -0.616); pivots on the radix 4/10
+  ring 13: covector digits 77.3 (1.4 an entry), other symbols 0.00021 an entry; mass at pivots -7.19 bits (d/dstep +0.516), at radix u=1 -36.36 bits (d/dstep -0.709); pivots on the radix 3/10
+lam 0.10: worked held 933.3->935.3 bits (answers' last 41.3->39.9, earlier 19.7->19.7) binary held 40806.0->40266.4 bits (answers' last 2458.9->2459.2, earlier 478.6->478.5)
+  ring  7: covector digits 11.4 (0.435 an entry), other symbols 0.000515 an entry; mass at pivots -16.24 bits (d/dstep +0.362), at radix u=4 -26.74 bits (d/dstep -0.109); pivots on the radix 3/10
+  ring  9: covector digits 6.07 (0.213 an entry), other symbols 0.000654 an entry; mass at pivots -18.83 bits (d/dstep -0.611), at radix u=8 -32.96 bits (d/dstep +0.081); pivots on the radix 1/10
+  ring 11: covector digits 6.41 (0.139 an entry), other symbols 0.000331 an entry; mass at pivots -20.42 bits (d/dstep +0.775), at radix u=8 -31.07 bits (d/dstep -0.322); pivots on the radix 4/10
+  ring 13: covector digits 9.4 (0.164 an entry), other symbols 0.000181 an entry; mass at pivots -22.28 bits (d/dstep +0.868), at radix u=1 -33.95 bits (d/dstep -0.188); pivots on the radix 3/10
+
+real	0m17.833s
+user	0m22.519s
+sys	0m8.564s

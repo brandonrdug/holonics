@@ -1854,3 +1854,84 @@ worked, binary and prose train halves. Read on the held panels, the answers' las
 places) and 5,364.2 to 3,467.5 (binary, 1,854). Every other worked place costs 4,203.2 to 4,206.5 over 7,115, and prose is
 unchanged with the gate at 0.00. The digits' pivots scatter, so she starts from a table and not from the radix. The ring handed
 the digit values, read beside as a ruler, would close two to three times as much.
+
+**Scored at s3** (the lead's writes, 2026-12-04 00:17Z, at the arm's and the control's s3 means; R1 was stopped before the arm's
+cavity and loudness, which no clause reads). **R1 does not enter the line**: (a), (b) and (e) miss.
+- (a) misses. First departures at every answer digit (the wide count) are 13 of 46 under the arm against the control's 14. The
+  bar was 7. The narrow count is 5 against 7. Over the steps the wide count ran 15, 12, 13 under the arm and 18, 18, 14 under the
+  control: the gap at s2 was the control's scatter, and it closed at s3.
+- (b) misses. Whole chains of two places or more are 2 of 48 on both sides; all chains are 8 of 56 on both.
+- (c) misses. Binary records written whole are 2 of 143 under the arm and 0 under the control. The arm's two are one-place
+  products (`1 * 110 =`, `0 * 110 =`); no chain is whole on either side. Both still break first at copying long operands into
+  the opening state and at the second record copying the state's last digit.
+- (d) misses. Her code at a prose word's fourth and later letters reads 1.36 bits a letter in books and 1.00 in web under both
+  (`prose_read.py` at both s3 means; 2,538 and 2,423 places). The bar was a fall of 0.05.
+- (e) misses. The lined panel stands 53 → 46 on its difference kind, close-digits 31 → 27 and close-capitals 15 → 11 (control →
+  arm), against product-w1 16 → 22, copy-lowercase 24 → 28 and reverse-brackets 27 → 31; the code panel is 226 against 221.
+- The stop line held at s3 under both (lowercase reversals 30 and 26 of 32, the arm 4 under).
+- The wholes by step, control | arm: lined 392, 420, 414 | 398, 393, 416; plain 425, 408, 422 | 411, 428, 428; code 225, 220,
+  226 | 227, 218, 221; rules 19, 18, 20 | 19, 24, 19.
+
+What the miss says, read before s3 on the host ([the ring's receipts](../2026-12-03_ring/README.md), "R1b"): R1's founding is a
+learned table, its kernels moved 0.37% by s2, and the covector at them sharpens the table at every softness. A check through free
+tables closes any map, so the ring gave her a table where the theory gives place value. R1b founds the same ring at place value.
+
+## R1b: R1's ring founded at place value by the Bombe's menu (fixed 2026-12-03T23:46Z from `date -u`, before any card read of R1b)
+
+**The change.** R1's founding line is replaced by one whose structure the Bombe's menu located. The menu treats the closure of the
+sum records as a linear system on each ring ([the receipts](../2026-12-03_ring/README.md), "R1b"):
+- on all four rings, stride `10 mod q` and pivots `u·d`;
+- every held sum closes, and so does every product record, which the solve never used.
+
+Everything else is R1's: the law, the base (F2's step 6), the diet, the sections and the reads. The control is R1's control A, whose
+three steps are run; R1b runs on the build A ran on.
+
+Why the change is the founding and not softer kernels: on R1's founding, a host read of the covector at the digit kernels sharpens
+the table's own pivots and lowers the radix's mass on every ring, at every softness from 1 to 0.25 of the founded one. On the state
+handed the digit values, the same read points toward the radix. A free table closes any map it has met, so deposition from R1's
+founding does not reach place value.
+
+**The guess, at R1b's third step against A's third step** (R1's clauses as amended):
+- (a) First departures at every answer digit of a record (the wide count) halve or better. The narrow count is reported beside it.
+- (b) Whole chains of two places or more number the control's plus 3 or more.
+- (c) Binary records written whole on the 143-row panel number the control's plus 5 or more. A miss is expected: binary's first
+  departures are at copying long operands into the opening state, which no check at the answer reaches.
+- (d) Her code at a prose word's fourth and later letters falls by 0.05 bits a letter or more, in books and in web. A miss is
+  expected: the founding moves prose by +1.8 bits over 20,598 places.
+- (e) Every one-move kind stands within 2 wholes, the code panel within 4, and the prose writes' share of words in the lexicon
+  within 0.02.
+- (f) Beside the rule: every digit's pivot stays on the radix family `u·d mod q` on all four rings at s3.
+
+R1b enters the line only if (a), (b) and (e) hold.
+
+**The stop.** R1b stops at s1 or s2 for either of these reasons:
+- its wide (a) count stands no lower than R1's arm at that step (15 at s1, 12 at s2, against the control's 18 and 18);
+- R1's stop line trips.
+
+**The reads, trimmed at 23:51Z.**
+- At s0 to s2, the chains panel and the lowercase moves panel.
+- At s3, every panel and the prose head reads.
+- Cavity, loudness and the ring-row dump, which (f) reads, only if R1b enters the line.
+
+Reason for the trim: writes took about 21 of a step's 25 minutes, and C's s3 cavity took 23.
+
+**Scored at s3** (the lead's writes, 2026-12-04 00:58Z, R1b's s3 mean against the control's, with R1's arm beside; no cavity or
+loudness, by the trim). **R1b does not enter the line**: (a), (b) and (e) miss.
+- (a) misses. The wide count is 12 against the control's 14 (R1's arm 13); the bar was 7. It ran 10, 11, 9, 12 over s0 to s3, so
+  it stands at the scatter. The narrow count is 3 against 7.
+- (b) misses. Whole chains of two places or more are 3 of 48 against 2; the bar was 5. All chains are 9 of 56 against 8.
+- (c) misses. One binary record is written whole (`0 * 110 =`), against the control's 0.
+- (d) misses. Her code at a prose word's fourth and later letters reads 1.37 bits in books and 1.00 in web, against the control's
+  1.36 and 1.00.
+- (e) misses. Two one-move kinds fall more than 2 wholes: the lined difference (53 → 49) and the plain one-place product
+  (18 → 10). The code panel is 227 against 226.
+- (f) holds. Every digit's pivot stays on `u·d mod q` on all four rings at s3, with 0.99 of its kernel's mass. The kernels' 41%
+  move is the other symbols' rows filling from zero (40 nonzero entries to 9,632).
+- Beside the rule, the wholes at s3 (control | R1's arm | R1b) are: lined 414 | 416 | 431; plain 422 | 428 | 435; rules
+  20 | 19 | 23; code 226 | 221 | 227. R1b's stop line read 27 of 32 (control 25).
+
+**What it says.** The check held place value through three steps and cut last-digit breaks to 3 against 7, but whole chains did not
+rise. 45 of 48 chains still depart, and the first departures moved to the copy of the operands into the opening state (19, 12 of
+them at its first place). Next come the product answer's leading digit (5) and the form (4). A closure is read at a figure's
+close. The first place of a copy is not a close, and `RingRows::scan` clears the stores at a mark, so the prompt's operands are
+gone when the opening state is written. The copy is the next loop's subject.
