@@ -290,6 +290,7 @@ mod unit_join_tests {
             mark: false,
             loud: false,
             crossing: false,
+            triad_key: false,
             closed: 0,
             pump: false,
             lane_leak: false,

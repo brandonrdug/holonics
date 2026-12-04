@@ -23,7 +23,7 @@ fn keys(n: usize) -> Vec<u8> {
 }
 
 fn tiny_declaration(still: usize) -> Declaration {
-    Declaration { alphabet: 5, width: 8, heads: 2, modes: 3, still, contacts: 4, ticks: 2, frames: 2, reach: 16, lanes: 1, depth: 0, carry: 0, triads: 0, opening: false, junction: false, mark: false, loud: false, crossing: false, closed: 0, pump: false, lane_leak: false, friction: false, friction_gate: false, fade: false, fade_rate: false, twin: false }
+    Declaration { alphabet: 5, width: 8, heads: 2, modes: 3, still, contacts: 4, ticks: 2, frames: 2, reach: 16, lanes: 1, depth: 0, carry: 0, triads: 0, opening: false, junction: false, mark: false, loud: false, crossing: false, triad_key: false, closed: 0, pump: false, lane_leak: false, friction: false, friction_gate: false, fade: false, fade_rate: false, twin: false }
 }
 
 /// A tiny field with every family drawn from the keys (the founding holds the returns and the
@@ -813,7 +813,7 @@ fn no_site_meets_itself() {
 /// head's lock of an equal word (`n` at unit power, half its `2n` reals) reads `2⌈log₂ reach⌉` bits.
 #[test]
 fn the_contact_s_gain_covers_the_falloff() {
-    let at = |modes: usize, reach: usize| Declaration { alphabet: 5, width: 8, heads: 2, modes, still: 1, contacts: 4, ticks: 2, frames: 2, reach, lanes: 1, depth: 0, carry: 0, triads: 0, opening: false, junction: false, mark: false, loud: false, crossing: false, closed: 0, pump: false, lane_leak: false, friction: false, friction_gate: false, fade: false, fade_rate: false, twin: false }.score_shift();
+    let at = |modes: usize, reach: usize| Declaration { alphabet: 5, width: 8, heads: 2, modes, still: 1, contacts: 4, ticks: 2, frames: 2, reach, lanes: 1, depth: 0, carry: 0, triads: 0, opening: false, junction: false, mark: false, loud: false, crossing: false, triad_key: false, closed: 0, pump: false, lane_leak: false, friction: false, friction_gate: false, fade: false, fade_rate: false, twin: false }.score_shift();
     assert_eq!(at(8, 2221), -2, "reading 8's declaration locks an equal word at 32 bits");
     assert_eq!(at(16, 16), 1);
     assert_eq!(at(3, 16), -2);
@@ -822,7 +822,7 @@ fn the_contact_s_gain_covers_the_falloff() {
         let gained = |b: i32| if b >= 0 { (modes as u128) >> b } else { (modes as u128) << -b };
         assert!(gained(beta) >= need && gained(beta + 1) < need, "the largest such shift: modes {modes} reach {reach}");
     }
-    let d = Declaration { alphabet: 5, width: 8, heads: 2, modes: 8, still: 1, contacts: 4, ticks: 2, frames: 2, reach: 2221, lanes: 1, depth: 0, carry: 0, triads: 0, opening: false, junction: false, mark: false, loud: false, crossing: false, closed: 0, pump: false, lane_leak: false, friction: false, friction_gate: false, fade: false, fade_rate: false, twin: false };
+    let d = Declaration { alphabet: 5, width: 8, heads: 2, modes: 8, still: 1, contacts: 4, ticks: 2, frames: 2, reach: 2221, lanes: 1, depth: 0, carry: 0, triads: 0, opening: false, junction: false, mark: false, loud: false, crossing: false, triad_key: false, closed: 0, pump: false, lane_leak: false, friction: false, friction_gate: false, fade: false, fade_rate: false, twin: false };
     assert_eq!((d.class_trits(), d.classes()), (4, 81), "81 classes at reading 8's reach");
     assert_eq!(Declaration { modes: 3, ..d }.class_trits(), 3);
     assert_eq!((Declaration { reach: 81, ..d }.class_trits(), Declaration { reach: 82, ..d }.class_trits()), (2, 3));
@@ -877,7 +877,7 @@ fn the_skin_decay_is_an_e_fold_a_radian_and_vanishes_below_the_grain() {
 /// and a turned field. Probes across a sheet are left out and counted.
 #[test]
 fn the_covector_matches_the_code_across_the_far_support() {
-    let d = Declaration { alphabet: 5, width: 8, heads: 2, modes: 3, still: 1, contacts: 4, ticks: 2, frames: 2, reach: 32, lanes: 1, depth: 0, carry: 0, triads: 0, opening: false, junction: false, mark: false, loud: false, crossing: false, closed: 0, pump: false, lane_leak: false, friction: false, friction_gate: false, fade: false, fade_rate: false, twin: false };
+    let d = Declaration { alphabet: 5, width: 8, heads: 2, modes: 3, still: 1, contacts: 4, ticks: 2, frames: 2, reach: 32, lanes: 1, depth: 0, carry: 0, triads: 0, opening: false, junction: false, mark: false, loud: false, crossing: false, triad_key: false, closed: 0, pump: false, lane_leak: false, friction: false, friction_gate: false, fade: false, fade_rate: false, twin: false };
     let classes: Vec<usize> = (0..26).map(|t| [1usize, 3, 2, 4, 0, 2, 1][t % 7]).collect();
     let open: Vec<bool> = (0..26).map(|t| t % 9 == 4 || t == 25).collect();
     let r = Region { acts: None, classes: &classes, unresolved: &open, faces: &[], locked: &[], echo: &[], domain: None, port: None, before: false, strand: false, past: false, second: false, targets: None, stretches: None };
@@ -965,7 +965,7 @@ fn the_covector_matches_the_code_across_the_far_support() {
 /// of a row, the loudest far source 0.005.)
 #[test]
 fn a_listener_s_founding_row_keeps_its_near_field() {
-    let d = Declaration { alphabet: 44, width: 32, heads: 5, modes: 8, still: 2, contacts: 32, ticks: 2, frames: 5, reach: 484, lanes: 1, depth: 0, carry: 0, triads: 0, opening: false, junction: false, mark: false, loud: false, crossing: false, closed: 0, pump: false, lane_leak: false, friction: false, friction_gate: false, fade: false, fade_rate: false, twin: false };
+    let d = Declaration { alphabet: 44, width: 32, heads: 5, modes: 8, still: 2, contacts: 32, ticks: 2, frames: 5, reach: 484, lanes: 1, depth: 0, carry: 0, triads: 0, opening: false, junction: false, mark: false, loud: false, crossing: false, triad_key: false, closed: 0, pump: false, lane_leak: false, friction: false, friction_gate: false, fade: false, fade_rate: false, twin: false };
     assert_eq!((d.score_shift(), d.listen_shift()), (-2, 2));
     let sites = 420;
     let classes = drawn_classes(7, sites, d.alphabet);
@@ -2036,7 +2036,7 @@ fn refinement_moves_the_end_one_place_a_read() {
 
 /// The level's field of the tower fixtures.
 fn coarse_declaration() -> Declaration {
-    Declaration { alphabet: 2, width: 8, heads: 2, modes: 3, still: 1, contacts: 4, ticks: 2, frames: 2, reach: 6, lanes: 1, depth: 0, carry: 0, triads: 0, opening: false, junction: false, mark: false, loud: false, crossing: false, closed: 0, pump: false, lane_leak: false, friction: false, friction_gate: false, fade: false, fade_rate: false, twin: false }
+    Declaration { alphabet: 2, width: 8, heads: 2, modes: 3, still: 1, contacts: 4, ticks: 2, frames: 2, reach: 6, lanes: 1, depth: 0, carry: 0, triads: 0, opening: false, junction: false, mark: false, loud: false, crossing: false, triad_key: false, closed: 0, pump: false, lane_leak: false, friction: false, friction_gate: false, fade: false, fade_rate: false, twin: false }
 }
 
 /// A level on [`opened`]`(still)` (the level reads the opening's news): six harmonics after the first of its two ticks, founded
@@ -5059,6 +5059,95 @@ fn crossing_shaped(still: usize, triads: usize) -> Constitution {
     out
 }
 
+/// [`crossing_shaped`] grown with the key's two products ([`Declaration::triad_key`]), every family drawn (the key's products included).
+fn keyed_shaped(still: usize, triads: usize) -> Constitution {
+    let plain = Constitution::found(four_contacts(still), &keys(1 << 14)).unwrap();
+    let (grown, _) = plain.with_keyed_crossings(triads, &keys(plain.declaration.triad_draws(triads))).unwrap();
+    drawn(grown)
+}
+
+/// [definition] **The keyed triads are the law at every site**: with the key's two products the key is `κ = γ + release(δ ε, 16)`,
+/// `c^T = release(p κ, 16)` where `Re κ > 0` and zero where it is not; the reverse writes `δκ = conj(p) u` into `γ`'s slot, `δδ = conj(ε) δκ`,
+/// `δε = conj(δ) δκ`, `δα`, `δβ` through `δp = conj(κ) u`, and nothing where the key is shut; the head line writes the crossing's word as two
+/// and reads back; each of the key's products carries a covector that the code's central difference reads.
+#[test]
+fn the_keyed_triads_are_the_law_at_every_site() {
+    let field = keyed_shaped(1, TRIADS);
+    let (j, sites) = (field.declaration.triads, CLASSES.len());
+    let (j2, jl) = (2 * j, 10 * j);
+    assert!(field.declaration.triad_key && field.declaration.crossing);
+    let line = field.declaration.to_text();
+    assert_eq!(Declaration::from_text(&line).unwrap(), field.declaration, "{line}");
+    let conj = |(zr, zi): (i128, i128), (ur, ui): (i128, i128)| (release(zr * ur + zi * ui, FACE_BITS), release(zr * ui - zi * ur, FACE_BITS));
+    let mul = |(ar, ai): (i128, i128), (br, bi): (i128, i128)| (release(ar * br - ai * bi, FACE_BITS), release(ar * bi + ai * br, FACE_BITS));
+    let leg = |v: &[i64], s: usize, base: usize, k: usize| (i128::from(v[s * jl + base + k]), i128::from(v[s * jl + base + j + k]));
+    let pair = |v: &[i64], s: usize, k: usize| (i128::from(v[s * j2 + k]), i128::from(v[s * j2 + j + k]));
+    let pass = field.pass(&region(), true).unwrap();
+    let mut keys_met = [0usize; 2];
+    for (tick, cell) in pass.ticks.iter().enumerate() {
+        assert_eq!(cell.abg.len(), sites * jl, "tick {tick}: ten legs a triad");
+        let dct: Vec<i64> = (0..sites * j2).map(|i| ((i % 7) as i64 - 3) << 30).collect();
+        let dabg = triad_back(j, sites, &cell.abg, &cell.tp, &dct, true, true).unwrap();
+        for t in 0..sites {
+            for k in 0..j {
+                let p = mul(leg(&cell.abg, t, 0, k), leg(&cell.abg, t, j2, k));
+                assert_eq!(pair(&cell.tp, t, k), p, "tick {tick} site {t} triad {k}: p = α β");
+                let (qr, qi) = mul(leg(&cell.abg, t, 3 * j2, k), leg(&cell.abg, t, 4 * j2, k));
+                let (gr, gi) = leg(&cell.abg, t, 2 * j2, k);
+                let kappa = (gr + qr, gi + qi);
+                let open = kappa.0 > 0;
+                keys_met[usize::from(open)] += 1;
+                assert_eq!(pair(&cell.ct, t, k), if open { mul(p, kappa) } else { (0, 0) }, "tick {tick} site {t} triad {k}: c^T = p κ where Re κ > 0");
+                let slots: Vec<(i128, i128)> = (0..5).map(|q| leg(&dabg, t, q * j2, k)).collect();
+                if !open {
+                    assert!(slots.iter().all(|&v| v == (0, 0)), "tick {tick} site {t} triad {k}: a shut key takes no covector");
+                    continue;
+                }
+                let u = pair(&dct, t, k);
+                let dk = conj(p, u);
+                let dp = conj(kappa, u);
+                assert_eq!(slots[2], dk, "tick {tick} site {t} triad {k}: δκ = conj(p) u in γ's slot");
+                assert_eq!(slots[0], conj(leg(&cell.abg, t, j2, k), dp), "tick {tick} site {t} triad {k}: δα = conj(β) δp");
+                assert_eq!(slots[1], conj(leg(&cell.abg, t, 0, k), dp), "tick {tick} site {t} triad {k}: δβ = conj(α) δp");
+                assert_eq!(slots[3], conj(leg(&cell.abg, t, 4 * j2, k), dk), "tick {tick} site {t} triad {k}: δδ = conj(ε) δκ");
+                assert_eq!(slots[4], conj(leg(&cell.abg, t, 3 * j2, k), dk), "tick {tick} site {t} triad {k}: δε = conj(δ) δκ");
+            }
+        }
+    }
+    assert!(keys_met[0] > 0 && keys_met[1] > 0, "the drawn keys fit at some sites and not at others: {keys_met:?}");
+    // The key's products' rows take a covector that the code's central difference reads.
+    let r = region();
+    let g = covector_of(&field, &r);
+    let (l, dw) = (field.layout.clone(), field.declaration.width);
+    let key_rows = l.triad + 6 * j * dw..l.triad + 10 * j * dw;
+    assert!(g[key_rows.clone()].iter().any(|&v| v != 0), "the key's products take a covector");
+    let sheets = |f: &Constitution| -> Vec<Vec<u32>> {
+        let pass = f.pass(&r, true).unwrap();
+        pass.ticks.iter().flat_map(|c| c.classes.iter().map(|l| l.off.iter().chain(&l.members).copied().chain(l.probes.iter().flat_map(|p| std::iter::once(u32::MAX).chain(p.iter().copied()))).collect())).collect()
+    };
+    let mut entries: Vec<usize> = key_rows.collect();
+    entries.sort_by_key(|&i| std::cmp::Reverse(g[i].unsigned_abs()));
+    let (mut read, mut seams) = (0usize, 0usize);
+    for i in entries.into_iter().take(6).filter(|&i| g[i] != 0) {
+        let moved = |delta: i32| {
+            let mut f = field.clone();
+            f.theta[i] += delta;
+            f
+        };
+        let straddles = |delta: i32| sheets(&moved(delta)) != sheets(&field) || sheets(&moved(-delta)) != sheets(&field);
+        let shift = 40 + MATERIAL_BITS - 20;
+        let Some((delta, h)) = probe_step(MATERIAL_BITS, &|delta: i32| (g[i] * 2 * delta as i128) >> shift, &straddles) else {
+            seams += 1;
+            continue;
+        };
+        read += 1;
+        let measured = moved(delta).code(&r).unwrap().0 - moved(-delta).code(&r).unwrap().0;
+        let predicted = (g[i] * 2 * delta as i128) >> shift;
+        assert!((measured as i128 - predicted).abs() <= predicted.abs() / 8 + (64 << h), "the key's entry {i} at {h} halvings: measured {measured}, predicted {predicted}");
+    }
+    assert!(read > 0 && 4 * seams <= read + 4, "read {read} of the key's entries, {seams} on a seam");
+}
+
 /// [definition] **The crossing triads are the law at every site, the region's ends included**: with
 /// the legs at the site, `p = release(α(t) β(t), 16)` and `c^T = release(p γ(t), 16)` at every site (a region of two sites included), and the
 /// reverse is each site's own three slots (`δγ(t) = conj(p) u`, `δp = conj(γ(t)) u`, `δα(t) = conj(β(t)) δp`, `δβ(t) = conj(α(t)) δp`); each leg
@@ -5090,7 +5179,7 @@ fn the_crossing_triads_are_the_law_at_every_site() {
         }
         assert!(cell.ct[..j2].iter().chain(&cell.ct[(sites - 1) * j2..]).any(|&v| v != 0), "tick {tick}: the crossing stands at the region's ends");
         let dct: Vec<i64> = (0..sites * j2).map(|i| ((i % 7) as i64 - 3) << 30).collect();
-        let dabg = triad_back(j, sites, &cell.abg, &cell.tp, &dct, true).unwrap();
+        let dabg = triad_back(j, sites, &cell.abg, &cell.tp, &dct, true, false).unwrap();
         for t in 0..sites {
             for k in 0..j {
                 if leg(&cell.abg, t, 2 * j2, k).0 <= 0 {
@@ -5170,7 +5259,7 @@ fn the_triads_are_the_law_site_by_site_with_none_at_a_regions_two_ends() {
         assert!(cell.ct.iter().any(|&v| v != 0), "tick {tick}: the triads stand inside the region");
         // The reverse against a covector standing at every site.
         let dct: Vec<i64> = (0..sites * j2).map(|i| ((i % 7) as i64 - 3) << 30).collect();
-        let dabg = triad_back(j, sites, &cell.abg, &cell.tp, &dct, false).unwrap();
+        let dabg = triad_back(j, sites, &cell.abg, &cell.tp, &dct, false, false).unwrap();
         for k in 0..j {
             for t in [0, sites - 1] {
                 assert_eq!(leg(&dabg, t, 0, k), (0, 0), "tick {tick} triad {k}: no δα at the end {t}");

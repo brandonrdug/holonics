@@ -298,7 +298,7 @@ impl Constitution {
         // The triads', one part over the lane's: their charts `A`, `B`, `G`, the charts' biases and
         // their return `W_T` ([`TRIAD_PART`]).
         if d.triads > 0 {
-            let (j2, j6) = (2 * d.triads, 6 * d.triads);
+            let (j2, j6) = (2 * d.triads, d.triad_legs() * d.triads);
             parts[l.triad..l.triad + j6 * dw].fill(TRIAD_PART as u8);
             parts[l.triad_bias..l.triad_bias + j6].fill(TRIAD_PART as u8);
             parts[l.w_triad..l.w_triad + dw * j2].fill(TRIAD_PART as u8);

@@ -295,8 +295,11 @@ pub(crate) fn carry_gate_return_pumped(exponential: &Exponential, gamma: (i64, i
 /// saving at one locus and a disturbance everywhere else, so its return moved on the disturbance (arm F, December 4: products 50 to 2,000
 /// times larger off the locus, and the covector on `W_T` there twice the locus's a row and orthogonal to it). A located `γ` whose real part
 /// crosses zero at the locus's edge is a lock past its bifurcation; a constant `γ` (the founding's `√2`) keeps every triad open as before.
-pub(crate) fn triad_products(triads: usize, sites: usize, abg: &[i64], crossing: bool) -> Result<(Vec<i64>, Vec<i64>)> {
-    let (j2, j6) = (2 * triads, 6 * triads);
+///
+/// [definition] With `keyed` ([`crate::field::Declaration::triad_key`]) each site holds two more legs, `δ` and `ε` (`abg` `[t][10J]`), and the
+/// key is `κ = γ + release(δ ε, 16)`, fitted to 64 bits: `c^T = release(p κ, 16)` where `Re κ > 0`.
+pub(crate) fn triad_products(triads: usize, sites: usize, abg: &[i64], crossing: bool, keyed: bool) -> Result<(Vec<i64>, Vec<i64>)> {
+    let (j2, j6) = (2 * triads, if keyed { 10 } else { 6 } * triads);
     let (mut p, mut c) = (vec![0i64; sites * j2], vec![0i64; sites * j2]);
     let (from, to) = if crossing { (0, sites) } else { (1, sites.saturating_sub(1)) };
     for t in from..to {
@@ -304,7 +307,7 @@ pub(crate) fn triad_products(triads: usize, sites: usize, abg: &[i64], crossing:
         for k in 0..triads {
             let (ar, ai) = (i128::from(abg[t * j6 + k]), i128::from(abg[t * j6 + triads + k]));
             let (br, bi) = (i128::from(abg[tb * j6 + j2 + k]), i128::from(abg[tb * j6 + j2 + triads + k]));
-            let (gr, gi) = (i128::from(abg[tg * j6 + 2 * j2 + k]), i128::from(abg[tg * j6 + 2 * j2 + triads + k]));
+            let (gr, gi) = key_of(abg, tg, j6, triads, k, keyed)?;
             let (pr, pi) = (fit64(release(ar * br - ai * bi, FACE_BITS))?, fit64(release(ar * bi + ai * br, FACE_BITS))?);
             (p[t * j2 + k], p[t * j2 + triads + k]) = (pr, pi);
             if gr <= 0 {
@@ -335,8 +338,11 @@ pub(crate) fn triad_products(triads: usize, sites: usize, abg: &[i64], crossing:
 /// site's three slots is still written by one place, its own.
 ///
 /// Where the key does not fit (`Re γ ≤ 0`, so `c^T` is zero), no leg takes a covector from that place: a shut triad is not written there.
-pub(crate) fn triad_back(triads: usize, sites: usize, abg: &[i64], p: &[i64], dct: &[i64], crossing: bool) -> Result<Vec<i64>> {
-    let (j2, j6) = (2 * triads, 6 * triads);
+///
+/// With `keyed`, `δκ = conj(p) u` is `γ`'s covector as before, and the key's products take `δδ = release(conj(ε) δκ, 16)` and
+/// `δε = release(conj(δ) δκ, 16)`; `δp = conj(κ) u`.
+pub(crate) fn triad_back(triads: usize, sites: usize, abg: &[i64], p: &[i64], dct: &[i64], crossing: bool, keyed: bool) -> Result<Vec<i64>> {
+    let (j2, j6) = (2 * triads, if keyed { 10 } else { 6 } * triads);
     let mut out = vec![0i64; sites * j6];
     let conj = |(zr, zi): (i128, i128), (ur, ui): (i128, i128)| -> Result<(i64, i64)> { Ok((fit64(release(zr * ur + zi * ui, FACE_BITS))?, fit64(release(zr * ui - zi * ur, FACE_BITS))?)) };
     let (from, to) = if crossing { (0, sites) } else { (1, sites.saturating_sub(1)) };
@@ -347,11 +353,18 @@ pub(crate) fn triad_back(triads: usize, sites: usize, abg: &[i64], p: &[i64], dc
             let pt = (i128::from(p[t * j2 + k]), i128::from(p[t * j2 + triads + k]));
             let alpha = (i128::from(abg[t * j6 + k]), i128::from(abg[t * j6 + triads + k]));
             let beta = (i128::from(abg[tb * j6 + j2 + k]), i128::from(abg[tb * j6 + j2 + triads + k]));
-            let gamma = (i128::from(abg[tg * j6 + 2 * j2 + k]), i128::from(abg[tg * j6 + 2 * j2 + triads + k]));
+            let gamma = key_of(abg, tg, j6, triads, k, keyed)?;
             if gamma.0 <= 0 {
                 continue;
             }
             let dgamma = conj(pt, u)?;
+            if keyed {
+                let leg = |base: usize| (i128::from(abg[tg * j6 + base + k]), i128::from(abg[tg * j6 + base + triads + k]));
+                let (delta, eps) = (leg(6 * triads), leg(8 * triads));
+                let dk = (i128::from(dgamma.0), i128::from(dgamma.1));
+                (out[tg * j6 + 6 * triads + k], out[tg * j6 + 7 * triads + k]) = conj(eps, dk)?;
+                (out[tg * j6 + 8 * triads + k], out[tg * j6 + 9 * triads + k]) = conj(delta, dk)?;
+            }
             let (dpr, dpi) = conj(gamma, u)?;
             let dp = (i128::from(dpr), i128::from(dpi));
             let dalpha = conj(beta, dp)?;
@@ -362,6 +375,18 @@ pub(crate) fn triad_back(triads: usize, sites: usize, abg: &[i64], p: &[i64], dc
         }
     }
     Ok(out)
+}
+
+/// A triad's key at site `t`: `γ_k(t)`, or with `keyed` `κ = γ + release(δ ε, 16)` fitted to 64 bits (the plain contact's product).
+fn key_of(abg: &[i64], t: usize, j6: usize, triads: usize, k: usize, keyed: bool) -> Result<(i128, i128)> {
+    let leg = |base: usize| (i128::from(abg[t * j6 + base + k]), i128::from(abg[t * j6 + base + triads + k]));
+    let (gr, gi) = leg(4 * triads);
+    if !keyed {
+        return Ok((gr, gi));
+    }
+    let ((dr, di), (er, ei)) = (leg(6 * triads), leg(8 * triads));
+    let (qr, qi) = (fit64(release(dr * er - di * ei, FACE_BITS))?, fit64(release(dr * ei + di * er, FACE_BITS))?);
+    Ok((i128::from(fit64(gr + i128::from(qr))?), i128::from(fit64(gi + i128::from(qi))?)))
 }
 
 /// [definition] **The pair's return with the triads' beside it, one sum released once**:

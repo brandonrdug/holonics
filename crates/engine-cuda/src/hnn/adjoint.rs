@@ -176,7 +176,7 @@ impl<'c> Resident<'c> {
         }
         if triads > 0 {
             // The triads' chart: `Σ_t δabg(t) r̂(t)ᵀ` into `A`, `B` and `G`, and `Σ_t δabg(t)` into their biases.
-            self.outer_biased(words, g, words.wt, words.wtb, 6 * triads, dw, dabgp, 6 * triads, tick.read2.device_ptr(), dw, false, false)?;
+            self.outer_biased(words, g, words.wt, words.wtb, d.triad_legs() * triads, dw, dabgp, d.triad_legs() * triads, tick.read2.device_ptr(), dw, false, false)?;
         }
         self.transposed(words, words.wa, f, dw, da.device_ptr(), f, ra.device_ptr(), false, false)?;
         self.transposed(words, words.wb, f, dw, db.device_ptr(), f, rb.device_ptr(), false, false)?;
@@ -189,7 +189,7 @@ impl<'c> Resident<'c> {
         }
         if triads > 0 {
             // The triads' chart reads the pair chart as `a`, `b` and the circles' do, so its transposed product joins the read's covector.
-            self.transposed(words, words.wt, 6 * triads, dw, dabgp, 6 * triads, rb.device_ptr(), true, false)?;
+            self.transposed(words, words.wt, d.triad_legs() * triads, dw, dabgp, d.triad_legs() * triads, rb.device_ptr(), true, false)?;
         }
         let (mut rap, mut rbp, mut cells) = (ra.device_ptr(), rb.device_ptr(), (sites * dw) as u64);
         self.launch("field_add", Self::cells(cells), THREADS, &mut [arg(words), arg(&mut rap), arg(&mut rbp), arg(&mut cells)])?;
@@ -324,7 +324,7 @@ impl<'c> Resident<'c> {
         let dpump = if d.pump { Some(alloc64(sites * 2 * d.carry)?) } else { None };
         // The triads' covectors, `δc^T` `[t][2J]` and `δabg` `[t][6J]`, none without triads.
         let triad = |rows: usize| if d.triads > 0 { alloc64(sites * rows * d.triads).map(Some) } else { Ok(None) };
-        let (dct, dabg) = (triad(2)?, triad(6)?);
+        let (dct, dabg) = (triad(2)?, triad(d.triad_legs())?);
         let ra = alloc64(sites * dw)?;
         let rb = alloc64(sites * dw)?;
         let dmid = alloc64(sites * dw)?;

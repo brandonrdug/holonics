@@ -302,7 +302,7 @@ impl Constitution {
         // founded last and a lane after them was refused as not built, so from lap 75 the line could not grow its face at all, and a part
         // founded beside the triads was refused with it; the growth needs no more than the triads' three families laid as `a`, `b` and `W` are.
         if d.triads > 0 {
-            let (j2, j6) = (2 * d.triads, 6 * d.triads);
+            let (j2, j6) = (2 * d.triads, d.triad_legs() * d.triads);
             place(ol.triad, layout.triad, j6, dw, dw2);
             place(ol.triad_bias, layout.triad_bias, 1, j6, j6);
             place(ol.w_triad, layout.w_triad, dw, j2, j2);
@@ -693,14 +693,20 @@ impl Constitution {
     /// the triads are not built. A lane after them is ([`Constitution::laned`], November 17). Returns the grown field and, for each entry, the old entry it carries (`None` for
     /// the triads' own).
     pub fn with_triads(&self, triads: usize, keys: &[u8]) -> Result<(Self, Vec<Option<usize>>)> {
-        self.with_triads_at(triads, keys, false)
+        self.with_triads_at(triads, keys, false, false)
     }
 
     /// [definition] **The field with crossing triads**: [`Constitution::with_triads`] with the triads'
     /// legs at the site ([`Declaration::crossing`]); the same families, founded the same way (`W_T` at zero, so every face is the field's before the
     /// growth, bit for bit).
     pub fn with_crossings(&self, triads: usize, keys: &[u8]) -> Result<(Self, Vec<Option<usize>>)> {
-        self.with_triads_at(triads, keys, true)
+        self.with_triads_at(triads, keys, true, false)
+    }
+
+    /// [definition] **The field with keyed crossing triads** ([`Declaration::triad_key`]): [`Constitution::with_crossings`] with the key's two
+    /// products laid after `γ` in the triads' charts and biases, at zero, so each key is `γ` and every face is the field's before the growth.
+    pub fn with_keyed_crossings(&self, triads: usize, keys: &[u8]) -> Result<(Self, Vec<Option<usize>>)> {
+        self.with_triads_at(triads, keys, true, true)
     }
 
     /// The triads' growth, their legs on the strand or at the site. [definition] The triads' families stand after the carry circles'
@@ -709,7 +715,7 @@ impl Constitution {
     /// each new one copies). Why: the line of November 16 holds the opening's lift, the junction, the mark and the loudness, which were grown after
     /// the triads' place, and the November 13 refusal of a field with the opening's lift (`agent-inferred` then: "triads grown after it would move
     /// it") is answered by moving it.
-    fn with_triads_at(&self, triads: usize, keys: &[u8], crossing: bool) -> Result<(Self, Vec<Option<usize>>)> {
+    fn with_triads_at(&self, triads: usize, keys: &[u8], crossing: bool, keyed: bool) -> Result<(Self, Vec<Option<usize>>)> {
         // A tower keeps its level as it stands with the strand's triads refused there as before; crossing triads grow on the fine
         // field alone, as the junction's return and the mark do, and the level's entries follow the fine field's in the material
         // (`agent-inferred`: the crossing reads the fine field's gathered currents, which the level does not hold).
@@ -722,7 +728,7 @@ impl Constitution {
         if triads == 0 {
             return refuse("a growth by no triads");
         }
-        let d = Declaration { triads, crossing, ..self.declaration };
+        let d = Declaration { triads, crossing, triad_key: keyed, ..self.declaration };
         d.admit()?;
         let layout = Loci::new(&d);
         let dw = d.width;
@@ -2134,25 +2140,30 @@ impl Learner {
     /// old entry's rate too, since a state tool that left the part rates behind once made every part train at the base rate with nothing refused.
     /// The held step and the last section's step, of the old layout, are dropped. Refused while a step is held.
     pub fn with_triads(&self, triads: usize, keys: &[u8]) -> Result<Self> {
-        self.with_triads_at(triads, keys, false)
+        self.with_triads_at(triads, keys, false, false)
     }
 
     /// [definition] **The learner with crossing triads** ([`Constitution::with_crossings`]), opened as
     /// [`Learner::with_triads`] opens the strand's: every standing entry keeps its moments, its remainder and its rate at its new index.
     pub fn with_crossings(&self, triads: usize, keys: &[u8]) -> Result<Self> {
-        self.with_triads_at(triads, keys, true)
+        self.with_triads_at(triads, keys, true, false)
     }
 
-    fn with_triads_at(&self, triads: usize, keys: &[u8], crossing: bool) -> Result<Self> {
+    /// [definition] **The learner with keyed crossing triads** ([`Constitution::with_keyed_crossings`]), opened as [`Learner::with_crossings`].
+    pub fn with_keyed_crossings(&self, triads: usize, keys: &[u8]) -> Result<Self> {
+        self.with_triads_at(triads, keys, true, true)
+    }
+
+    fn with_triads_at(&self, triads: usize, keys: &[u8], crossing: bool, keyed: bool) -> Result<Self> {
         if self.held.is_some() {
             return refuse("a learner takes triads after its held step is read");
         }
         let rest = keys.get(self.drawn..).ok_or(TowerError::Refused("fewer key bytes than the triads' draws"))?;
-        let (field, from) = if crossing { self.field.with_crossings(triads, rest)? } else { self.field.with_triads(triads, rest)? };
+        let (field, from) = if crossing { self.field.with_triads_at(triads, rest, true, keyed)? } else { self.field.with_triads(triads, rest)? };
         let first = from.iter().map(|o| o.map_or(0, |i| self.first[i])).collect();
         let mut second: Vec<i128> = from.iter().map(|o| o.map_or(0, |i| self.second[i])).collect();
         let (old, new) = (&self.field.layout, &field.layout);
-        let (dw, f, j2, j6) = (self.field.declaration.width, self.field.declaration.contacts, 2 * triads, 6 * triads);
+        let (dw, f, j2, j6) = (self.field.declaration.width, self.field.declaration.contacts, 2 * triads, field.declaration.triad_legs() * triads);
         // The mean term by term over the counterparts' old second moments (each under `2^126`, so a family's sum is not formed); zero where no
         // covector has reached them, as a founding's entries open.
         let mean = |ranges: &[(usize, usize)]| -> i128 {
@@ -2207,7 +2218,7 @@ impl Learner {
             return refuse("a learner's legs are founded after its held step is read");
         }
         let d = &self.field.declaration;
-        let (dw, f, j2, j6) = (d.width, d.contacts, 2 * d.triads, 6 * d.triads);
+        let (dw, f, j2, j6) = (d.width, d.contacts, 2 * d.triads, d.triad_legs() * d.triads);
         if d.triads == 0 || legs.len() != j6 * dw + j6 || ret.is_some_and(|r| r.len() != dw * j2) {
             return refuse("a triad material that is not its declaration's");
         }

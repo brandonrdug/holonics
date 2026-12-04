@@ -3874,13 +3874,13 @@ pub fn set_tension(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// [definition] `grow-crossings STATE STATE_SHA KEYS KEYS_SHA TRIADS OUT`: **the learner with crossing
+/// [definition] `grow-crossings STATE STATE_SHA KEYS KEYS_SHA TRIADS OUT [keyed]`: **the learner with crossing
 /// triads** ([`holonics_engine::field::Learner::with_crossings`]): `TRIADS` triads whose legs stand at the site, their charts drawn from the key
 /// stream past the learner's draws, their return `W_T` at zero, so every face the grown field reads is the field's before it, bit for bit; every
 /// standing entry keeps its value, its moments and its rate at its new index, and the pass is kept. Refused on a learner that has triads.
 pub fn grow_crossings(args: &[String]) -> Result<()> {
-    if args.len() != 7 {
-        return Err("grow-crossings STATE STATE_SHA KEYS KEYS_SHA TRIADS OUT".into());
+    if args.len() != 7 && !(args.len() == 8 && args[7] == "keyed") {
+        return Err("grow-crossings STATE STATE_SHA KEYS KEYS_SHA TRIADS OUT [keyed]".into());
     }
     let text = String::from_utf8(pinned_read(&args[1], &args[2], STATE_BUDGET)?)?;
     let keys = pinned_read(&args[3], &args[4], READ_BUDGET as usize)?;
@@ -3890,7 +3890,8 @@ pub fn grow_crossings(args: &[String]) -> Result<()> {
         return Err(format!("{} exists", out.display()).into());
     }
     let learner = Learner::from_text(&text).map_err(|e| e.to_string())?;
-    let grown = learner.with_crossings(triads, &keys).map_err(|e| e.to_string())?;
+    // `keyed`: each triad's key reads two products ([`holonics_engine::field::Declaration::triad_key`]), laid at zero.
+    let grown = if args.len() == 8 { learner.with_keyed_crossings(triads, &keys) } else { learner.with_crossings(triads, &keys) }.map_err(|e| e.to_string())?;
     let written = grown.to_text();
     let back = Learner::from_text(&written).map_err(|e| e.to_string())?;
     if back.to_text() != written || back.field != grown.field || back.pass != learner.pass {
@@ -3899,7 +3900,7 @@ pub fn grow_crossings(args: &[String]) -> Result<()> {
     std::fs::write(out, &written)?;
     let (old, new) = (learner.field.material_len(), grown.field.material_len());
     let d = grown.field.declaration;
-    println!("GROW_CROSSINGS triads={} crossing={} material_before={old} material_after={new} drawn_before={} drawn_after={}", d.triads, d.crossing, learner.drawn, grown.drawn);
+    println!("GROW_CROSSINGS triads={} crossing={} keyed={} material_before={old} material_after={new} drawn_before={} drawn_after={}", d.triads, d.crossing, d.triad_key, learner.drawn, grown.drawn);
     Ok(())
 }
 
@@ -4069,7 +4070,7 @@ pub fn found_crossing(args: &[String]) -> Result<()> {
     std::fs::write(out, &written)?;
     let d = founded.field.declaration;
     let l = founded.field.layout().clone();
-    let moved = learner.field.theta[l.triad..l.triad + 6 * d.triads * d.width].iter().zip(&founded.field.theta[l.triad..l.triad + 6 * d.triads * d.width]).filter(|(a, b)| a != b).count();
+    let moved = learner.field.theta[l.triad..l.triad + d.triad_legs() * d.triads * d.width].iter().zip(&founded.field.theta[l.triad..l.triad + d.triad_legs() * d.triads * d.width]).filter(|(a, b)| a != b).count();
     let standing = founded.field.theta[l.w_triad..l.w_triad + d.width * 2 * d.triads].iter().filter(|&&v| v != 0).count();
     println!("FOUND_CROSSING triads={} crossing={} legs_entries={} legs_moved={moved} return={} return_nonzero={standing}", d.triads, d.crossing, legs.len(), if ret.is_some() { "ruler" } else { "zero" });
     Ok(())
