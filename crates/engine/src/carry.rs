@@ -289,6 +289,12 @@ pub(crate) fn carry_gate_return_pumped(exponential: &Exponential, gamma: (i64, i
 ///
 /// [definition]] With `crossing` the three legs stand at the site, `p = α_k(t) β_k(t)` and
 /// `c^T = p γ_k(t)`, at every site of the region; each product is still one site's, so nothing is summed and no order chosen.
+///
+/// [definition] **The third leg is the triad's key**: `c^T` is written only where `Re γ > 0`, and is zero where the key does not fit (`p`
+/// is written either way). A triad founded where a tension leads acts at its locus alone: a part that acted at every place carried its
+/// saving at one locus and a disturbance everywhere else, so its return moved on the disturbance (arm F, December 4: products 50 to 2,000
+/// times larger off the locus, and the covector on `W_T` there twice the locus's a row and orthogonal to it). A located `γ` whose real part
+/// crosses zero at the locus's edge is a lock past its bifurcation; a constant `γ` (the founding's `√2`) keeps every triad open as before.
 pub(crate) fn triad_products(triads: usize, sites: usize, abg: &[i64], crossing: bool) -> Result<(Vec<i64>, Vec<i64>)> {
     let (j2, j6) = (2 * triads, 6 * triads);
     let (mut p, mut c) = (vec![0i64; sites * j2], vec![0i64; sites * j2]);
@@ -301,6 +307,9 @@ pub(crate) fn triad_products(triads: usize, sites: usize, abg: &[i64], crossing:
             let (gr, gi) = (i128::from(abg[tg * j6 + 2 * j2 + k]), i128::from(abg[tg * j6 + 2 * j2 + triads + k]));
             let (pr, pi) = (fit64(release(ar * br - ai * bi, FACE_BITS))?, fit64(release(ar * bi + ai * br, FACE_BITS))?);
             (p[t * j2 + k], p[t * j2 + triads + k]) = (pr, pi);
+            if gr <= 0 {
+                continue;
+            }
             let (pr, pi) = (i128::from(pr), i128::from(pi));
             c[t * j2 + k] = fit64(release(pr * gr - pi * gi, FACE_BITS))?;
             c[t * j2 + triads + k] = fit64(release(pr * gi + pi * gr, FACE_BITS))?;
@@ -324,6 +333,8 @@ pub(crate) fn triad_products(triads: usize, sites: usize, abg: &[i64], crossing:
 ///
 /// [definition]] With `crossing` every leg is the site's own and every site has them: each of the
 /// site's three slots is still written by one place, its own.
+///
+/// Where the key does not fit (`Re γ ≤ 0`, so `c^T` is zero), no leg takes a covector from that place: a shut triad is not written there.
 pub(crate) fn triad_back(triads: usize, sites: usize, abg: &[i64], p: &[i64], dct: &[i64], crossing: bool) -> Result<Vec<i64>> {
     let (j2, j6) = (2 * triads, 6 * triads);
     let mut out = vec![0i64; sites * j6];
@@ -337,6 +348,9 @@ pub(crate) fn triad_back(triads: usize, sites: usize, abg: &[i64], p: &[i64], dc
             let alpha = (i128::from(abg[t * j6 + k]), i128::from(abg[t * j6 + triads + k]));
             let beta = (i128::from(abg[tb * j6 + j2 + k]), i128::from(abg[tb * j6 + j2 + triads + k]));
             let gamma = (i128::from(abg[tg * j6 + 2 * j2 + k]), i128::from(abg[tg * j6 + 2 * j2 + triads + k]));
+            if gamma.0 <= 0 {
+                continue;
+            }
             let dgamma = conj(pt, u)?;
             let (dpr, dpi) = conj(gamma, u)?;
             let dp = (i128::from(dpr), i128::from(dpi));

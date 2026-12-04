@@ -5067,6 +5067,8 @@ fn crossing_shaped(still: usize, triads: usize) -> Constitution {
 #[test]
 fn the_crossing_triads_are_the_law_at_every_site() {
     let field = crossing_shaped(1, TRIADS);
+    // (the keys met open and shut: the drawn third legs' real parts stand on both sides of zero)
+    let mut keys = [0usize; 2];
     let (l, dw, j) = (field.layout.clone(), field.declaration.width, field.declaration.triads);
     let (j2, j6) = (2 * j, 6 * j);
     let sites = CLASSES.len();
@@ -5080,7 +5082,10 @@ fn the_crossing_triads_are_the_law_at_every_site() {
                 let ((ar, ai), (br, bi), (gr, gi)) = (leg(&cell.abg, t, 0, k), leg(&cell.abg, t, j2, k), leg(&cell.abg, t, 2 * j2, k));
                 let (pr, pi) = (release(ar * br - ai * bi, FACE_BITS), release(ar * bi + ai * br, FACE_BITS));
                 assert_eq!(pair(&cell.tp, t, k), (pr, pi), "tick {tick} site {t} triad {k}: p = α(t) β(t)");
-                assert_eq!(pair(&cell.ct, t, k), (release(pr * gr - pi * gi, FACE_BITS), release(pr * gi + pi * gr, FACE_BITS)), "tick {tick} site {t} triad {k}: c^T = p γ(t)");
+                let shut = gr <= 0;
+                keys[usize::from(shut)] += 1;
+                let expected = if shut { (0, 0) } else { (release(pr * gr - pi * gi, FACE_BITS), release(pr * gi + pi * gr, FACE_BITS)) };
+                assert_eq!(pair(&cell.ct, t, k), expected, "tick {tick} site {t} triad {k}: c^T = p γ(t) where its key fits, zero where Re γ ≤ 0");
             }
         }
         assert!(cell.ct[..j2].iter().chain(&cell.ct[(sites - 1) * j2..]).any(|&v| v != 0), "tick {tick}: the crossing stands at the region's ends");
@@ -5088,6 +5093,10 @@ fn the_crossing_triads_are_the_law_at_every_site() {
         let dabg = triad_back(j, sites, &cell.abg, &cell.tp, &dct, true).unwrap();
         for t in 0..sites {
             for k in 0..j {
+                if leg(&cell.abg, t, 2 * j2, k).0 <= 0 {
+                    assert!(dabg[t * j6..(t + 1) * j6].iter().enumerate().filter(|(i, _)| i % j == k).all(|(_, &v)| v == 0), "tick {tick} site {t} triad {k}: a shut key takes no covector");
+                    continue;
+                }
                 let u = pair(&dct, t, k);
                 let dp = conj(leg(&cell.abg, t, 2 * j2, k), u);
                 assert_eq!(leg(&dabg, t, 2 * j2, k), conj(pair(&cell.tp, t, k), u), "tick {tick} site {t} triad {k}: δγ(t) = conj(p) u");
@@ -5096,6 +5105,7 @@ fn the_crossing_triads_are_the_law_at_every_site() {
             }
         }
     }
+    assert!(keys[0] > 0 && keys[1] > 0, "the drawn keys fit at some sites and not at others: {keys:?}");
     let (two, open) = ([1usize, 3], [false, true]);
     let small = Region { acts: None, classes: &two, unresolved: &open, faces: &[], locked: &[], echo: &[], domain: None, port: None, before: false, strand: false, past: false, second: false, targets: None, stretches: None };
     assert!(field.pass(&small, true).unwrap().ticks.iter().any(|c| c.ct.iter().any(|&v| v != 0)), "a region of two sites holds crossing triads");
@@ -5153,7 +5163,8 @@ fn the_triads_are_the_law_site_by_site_with_none_at_a_regions_two_ends() {
                 let ((ar, ai), (br, bi), (gr, gi)) = (leg(&cell.abg, t, 0, k), leg(&cell.abg, t - 1, j2, k), leg(&cell.abg, t + 1, 2 * j2, k));
                 let (pr, pi) = (release(ar * br - ai * bi, FACE_BITS), release(ar * bi + ai * br, FACE_BITS));
                 assert_eq!(pair(&cell.tp, t, k), (pr, pi), "tick {tick} site {t} triad {k}: p = α(t) β(t − 1)");
-                assert_eq!(pair(&cell.ct, t, k), (release(pr * gr - pi * gi, FACE_BITS), release(pr * gi + pi * gr, FACE_BITS)), "tick {tick} site {t} triad {k}: c^T = p γ(t + 1)");
+                let expected = if gr <= 0 { (0, 0) } else { (release(pr * gr - pi * gi, FACE_BITS), release(pr * gi + pi * gr, FACE_BITS)) };
+                assert_eq!(pair(&cell.ct, t, k), expected, "tick {tick} site {t} triad {k}: c^T = p γ(t + 1) where its key fits, zero where Re γ ≤ 0");
             }
         }
         assert!(cell.ct.iter().any(|&v| v != 0), "tick {tick}: the triads stand inside the region");
@@ -5171,7 +5182,8 @@ fn the_triads_are_the_law_site_by_site_with_none_at_a_regions_two_ends() {
                 assert_eq!(leg(&dabg, t, 2 * j2, k), (0, 0), "tick {tick} triad {k}: no δγ at {t}, which no place before it reads");
             }
             for t in 1..sites - 1 {
-                let u = pair(&dct, t, k);
+                // (a place whose key does not fit writes none of its three slots)
+                let u = if leg(&cell.abg, t + 1, 2 * j2, k).0 <= 0 { (0, 0) } else { pair(&dct, t, k) };
                 let dp = conj(leg(&cell.abg, t + 1, 2 * j2, k), u);
                 assert_eq!(leg(&dabg, t + 1, 2 * j2, k), conj(pair(&cell.tp, t, k), u), "tick {tick} site {t} triad {k}: δγ(t + 1) = conj(p) u");
                 assert_eq!(leg(&dabg, t, 0, k), conj(leg(&cell.abg, t - 1, j2, k), dp), "tick {tick} site {t} triad {k}: δα(t) = conj(β(t − 1)) δp");
