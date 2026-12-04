@@ -2327,6 +2327,8 @@ places or more / narrow / wide / copy-brackets / reversals): s1 1/1, 12/14, 29/2
 0.090 and 0.098 from a founding at 0. The founding at 1/81 of a symbol row (0.076) is about one step's deposit, so from s1 the
 deposit set `E_w`'s direction and B tracked A3: narrow 16 and copy-brackets 26 at s3 on both. A founding along the consumers does
 not hold while the deposit that grows the encoding reads the ground's own face.
+Presence at B's s3: the closing site carries 0.47, 0.48, 0.49 and 0.39 (mean 0.458; A3 s3 0.453), and her read at the next
+figure's first place 0.10, 0.12, 0.13 and 0.14 (mean 0.122; A3 s3 0.122).
 
 ## The write-back, arm B′: the closure's encoding learns from the places that read it (fixed 2026-12-04T06:49Z from `date -u`, before any card read of B′ beyond its timing hold)
 
