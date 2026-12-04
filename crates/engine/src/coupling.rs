@@ -196,7 +196,7 @@ pub fn coupling<C: Eq>(h: &[C], t: &[C]) -> Result<Coupling, CouplingRefusal> {
     })
 }
 
-/// [definition; agent-inferred, November 3, the comparison record §3.1 (#601)] **The coupling at temperature one**: the
+/// [definition] **The coupling at temperature one**: the
 /// comparison of a released strand `H` (its faces at `n` places, a class `void` among their classes) with a target
 /// strand `T` of `m` cells, as the free energy of every order-keeping coupling. A coupling `c` places each of `T`'s cells
 /// at one place, in order; a place it does not use writes the void. Optionally (`omit`) a cell may be left unplaced at
@@ -255,7 +255,7 @@ pub const CODE_BITS: u32 = READ_BITS;
 /// A mass's mantissa lies in `[2^62, 2^63)`.
 pub const MANTISSA_BITS: u32 = 62;
 
-/// [definition; agent-inferred, November 3] **A mass carried with its own exponent**: `m · 2^e` with the mantissa `m` in
+/// [definition] **A mass carried with its own exponent**: `m · 2^e` with the mantissa `m` in
 /// `[2^62, 2^63)` (zero is `m = 0`), each product and sum released to the nearest at the mantissa's last bit. The
 /// sweeps' products of hundreds of probabilities keep their scale in the exponent, so no cell releases to zero beside
 /// a larger one, the way a row normalized as a whole on one grain did (§16.24's first build refused a GSM8K port so).

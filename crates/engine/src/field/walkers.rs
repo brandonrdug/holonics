@@ -1,4 +1,4 @@
-//! [definition; the formal thread, December 3] **The walkers: a reader as one walk over the written passage** (the record of December 3,
+//! [definition] **The walkers: a reader as one walk over the written passage** (the record of December 3,
 //! "a reader is one walk over the written passage", §2, §6 and §8; the float ruler `n1_walk.py` in the receipts of December 2). A
 //! **walker** is a place of the written passage that is read next, with a hand (forward or backward); a walker may also **hold** a place
 //! without reading. The reader's state at an open place is a mass over every walker and a remainder on none, on `2^(−62)`, and between two
@@ -36,7 +36,7 @@
 use crate::field::fovea::FoveaRows;
 use crate::field::{div_nearest, ln2_face, log2_reading_at, question_at, ratio_code, refuse, release, Exponential, Result, COVECTOR_BITS, FACE_BITS, LN2_BITS, MATERIAL_BITS, READ_BITS, UNIT_BITS};
 
-/// [definition; the formal thread, December 3] How many grounds ahead a walker may skip to: the first, the second or the third.
+/// [definition] How many grounds ahead a walker may skip to: the first, the second or the third.
 pub const GROUNDS: usize = 3;
 /// How many figures from a unit's first, and from its last, an address counts.
 pub const FIGURES: usize = 5;
@@ -77,7 +77,7 @@ pub const BIASES: usize = EDGE_AT + 1;
 const NEXT_UNIT: usize = GROUNDS + 1;
 const HOLD: usize = GROUNDS + 2;
 const LEAVE: usize = GROUNDS + 3;
-/// [the lead, December 3] The reader's last move, to the unit's mark.
+/// The reader's last move, to the unit's mark.
 const TO_MARK: usize = GROUNDS + 4;
 /// A reader's reading moves, the choices the own comparison credits: step, the skips, the next unit and the mark.
 const READER_READS: [usize; GROUNDS + 3] = {
@@ -106,7 +106,7 @@ const ANY_PLACE: usize = UNITS_BEHIND + 2;
 /// The unit of a mass and of a rate, on `2^(−62)`.
 const ONE: u64 = 1 << UNIT_BITS;
 
-/// [definition; the formal thread, December 3] **The walkers' rates**: one row over the operand `(r̂, q̄)` and its biases for each choice
+/// [definition] **The walkers' rates**: one row over the operand `(r̂, q̄)` and its biases for each choice
 /// of the walk. A declared part of the constitution, written `walkers A D mark M ground G[ agree][ own]` with its slopes' line, its
 /// biases' and (under `agree`) the agreement's weight.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -124,12 +124,12 @@ pub struct WalkerRows {
     pub slopes: Vec<i32>,
     /// The biases, `[BIASES]` on `2^(−16)` bits ([`BIASES`]): a walker's are its hand's own.
     pub biases: Vec<i32>,
-    /// [definition; the formal thread, December 3] **The agreement's weight** `κ` on `2^(−16)`, a declared word (`agree`): before the
+    /// [definition] **The agreement's weight** `κ` on `2^(−16)`, a declared word (`agree`): before the
     /// symbol is read the walkers' odds against the rest take `(A ⟨p, f⟩)^κ`, her face's agreement with what they offer (`A` the
     /// alphabet's count, `f` the walkers' own face). At zero the join is her face's vote, at one the join the fovea was built with
     /// (Lean `HolonicsResearch.HNN.WalkerJoin.built_eq_voted`); founded at zero, where nothing of it is computed.
     pub agree: Option<i32>,
-    /// [definition; the formal thread, December 3, the lead's correction of that day] **The walk's own comparison** (`own`): the walk
+    /// [definition] **The walk's own comparison** (`own`): the walk
     /// is a receiver of the passage in its own right, its code of the written symbol `−log₂(h/A + R(x))` (its mass on the symbol, the
     /// mass on none and on holders spread over the alphabet). Its covector reaches only a choice among reading targets, at its own
     /// place, with the incoming masses held: an entry's address, and which reading move a walker makes with the share of its mass that
@@ -137,14 +137,14 @@ pub struct WalkerRows {
     /// reader's own question and whether it is believed is the join's; an own code that raises the walkers' mass charges every world
     /// with nothing to read.
     pub own: bool,
-    /// [definition; the formal thread, December 3, guess N1x] **The close is the walk's own question too** (`closes`, beside `own`):
+    /// [definition] **The close is the walk's own question too** (`closes`, beside `own`):
     /// the own comparison also credits a reading walker's choice between the hold and the move to the unit's mark, the two at their
     /// joint share held, a hold's mass standing in the walk's own code spread over the alphabet as the rest's does. Why: the mark reads
     /// no place of the passage, so no symbol the passage holds by chance credits it (the reason the hold is otherwise the joint's
     /// alone), and where her face already writes the close the joint return credits the walk nothing, so a forward walker at its
     /// operand's end holds and leaves and the close of an unmet operand is never offered (N1s).
     pub closes: bool,
-    /// [definition; the lead thread, December 3, guesses N1z and N1za] **The particles' chemical potential** (`potential`): inside an
+    /// [definition] **The particles' chemical potential** (`potential`): inside an
     /// act, the bits the joined face has gained over her face alone at the act's places so far, over their count (the walk's own
     /// [`Walk::gain`], `log₂ Q` a place, `Q` the factor Bayes's rule gives the written symbol), is added to the entering share's
     /// log-odds and taken from every reader's and holder's leaving: a particle condenses from the vapour with it and evaporates
@@ -159,7 +159,7 @@ pub struct WalkerRows {
     pub potential: bool,
 }
 
-/// [definition; the formal thread, December 3] **A region's landmarks**, from the boundary chart's two marks: each place's unit (a mark
+/// [definition] **A region's landmarks**, from the boundary chart's two marks: each place's unit (a mark
 /// belongs to the unit it closes), its figure counted from the unit's first and last (a figure is a run of places between marks and
 /// grounds), whether it is a figure's first or last place, and the grounds ahead and behind. Every answer at an open place `t` reads the
 /// classes before `t` alone: a figure's last place is known once the place after it is written, and a unit's last figure once its mark
@@ -185,7 +185,7 @@ pub struct Landmarks {
     rank: Vec<usize>,
 }
 
-/// [definition; the formal thread, December 3] **The question's unit as it stood when her act began**: the unit of the place before her
+/// [definition] **The question's unit as it stood when her act began**: the unit of the place before her
 /// act's first, its figures read from the places before her act alone. An address in her own unit counts figures from this unit's last
 /// while she writes in it, and a walker's last-figure bias reads it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -350,7 +350,7 @@ impl Landmarks {
     }
 }
 
-/// [definition; the formal thread, December 3] **The carried posterior**: the mass on each reading walker and on each holding walker,
+/// [definition] **The carried posterior**: the mass on each reading walker and on each holding walker,
 /// by hand and by place, on `2^(−62)`. The mass on none is their complement to the unit.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Walk {
@@ -359,7 +359,7 @@ pub struct Walk {
     /// The mass on walkers that went to the unit's mark, between an open place's moves and its symbol: one number, whatever place
     /// and hand each came from. Zero once the symbol is read.
     pub marked: u64,
-    /// [definition; the lead thread, December 3] **The phase's gain over the act** (read under [`WalkerRows::potential`]): the act's
+    /// [definition] **The phase's gain over the act** (read under [`WalkerRows::potential`]): the act's
     /// first place the walk last offered in (none outside every act), the sum of `log₂ Q` over the act's places settled so far on
     /// `2^(−20)` bits, and their count. It opens at zero with each act.
     pub act: Option<usize>,
@@ -397,7 +397,7 @@ pub struct Rates {
     pub edge: [u64; 2],
 }
 
-/// [definition; the formal thread, December 3] **What the walk hands the join at one open place**, before its symbol is read: the
+/// [definition] **What the walk hands the join at one open place**, before its symbol is read: the
 /// readers' mass by the symbol each would read over their whole mass (`shares`, `(class, share on 2^(−16))`, the classes ascending:
 /// the layout of [`crate::field::fovea::FoveaRead::shares`]), and that whole mass `ρ` on `2^(−16)`, held a grain under one (with her
 /// face out of the join a place no walker reads would have no mass on its symbol). Beside them the same on `2^(−62)`, which Bayes's
@@ -424,7 +424,7 @@ impl Offer {
 /// The masses on walkers of each hand, `(place, mass on 2^(−62))`.
 pub type Masses = [Vec<(usize, u64)>; HANDS];
 
-/// [definition; the formal thread, December 3] **What the scan keeps of one open place for the return**: the masses that came in (the
+/// [definition] **What the scan keeps of one open place for the return**: the masses that came in (the
 /// posterior the page had settled, read and never trained through), every menu's rates, the pool and the entering mass, and the
 /// readers' mass, its parts by symbol and its pairing with her face before the agreement.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -547,7 +547,7 @@ fn decimal(text: &str, bits: u32) -> Result<i128> {
 }
 
 impl WalkerRows {
-    /// [definition; the formal thread, December 3] **Founded at zero slopes, at the ruler's opening rates**: every slope zero, and the
+    /// [definition] **Founded at zero slopes, at the ruler's opening rates**: every slope zero, and the
     /// biases the float ruler's fits began from, in bits: a reader steps at `4` nats over each other move whatever its next place, a
     /// holder stays at `2`, the entering share's log-odds are `−2` and the forward hand's `2`; the unit, the figure and the edge are
     /// flat. Both hands begin from the same biases.
@@ -636,7 +636,7 @@ impl WalkerRows {
         Ok(out)
     }
 
-    /// [definition; the formal thread, December 3] **Founded from a ruler's fitted rates at a share.** The text (one line a name, the
+    /// [definition] **Founded from a ruler's fitted rates at a share.** The text (one line a name, the
     /// name then its numbers in decimal, rows in order):
     ///
     /// ```text
@@ -892,7 +892,7 @@ impl WalkerRows {
         (mass, by, pairing)
     }
 
-    /// [definition; the formal thread, December 3] **One open place before its symbol is read**: the walkers' moves, the entries, and
+    /// [definition] **One open place before its symbol is read**: the walkers' moves, the entries, and
     /// (where weighed) the agreement; the walk is left holding the masses the symbol will meet. `marks` hold at least the `t` written
     /// places, `operand` is `(r̂_t, q̄_t)`, and `face(c)` her face's share of symbol `c` on `2^(−62)` **before the reader's chart
     /// term**, the face a walker's symbol is weighed by. Returns what the walk hands the join, and what the return reads where `keep`.
@@ -960,7 +960,7 @@ impl WalkerRows {
         (offer, kept)
     }
 
-    /// [definition; the formal thread, December 3] **Bayes's rule across the written symbol** `x`: with `h` the mass on none and on
+    /// [definition] **Bayes's rule across the written symbol** `x`: with `h` the mass on none and on
     /// holders, `ρ` the readers', `R(x)` theirs on the symbol and `P` their pairing with her face, the joined face gives the symbol
     /// `p(x) Q`, `Q = h + ρ R(x)/P`; the rest is divided by `Q`, a reader on the symbol takes `(ρ/P)/Q` and advances one place in its
     /// hand (off the passage's first place it is none's, and so is a walker that went to the mark), and every other reader is gone.
@@ -997,7 +997,7 @@ impl WalkerRows {
         ratio_code(u128::from((offer.held / self.alphabet as u64 + offer.on(x)).max(1)), u128::from(ONE))
     }
 
-    /// [definition; the formal thread, December 3] **One scan of a region**: from place `first` (the mass on none before it), each
+    /// [definition] **One scan of a region**: from place `first` (the mass on none before it), each
     /// open place's offer and then Bayes's rule across its written symbol. `operands[t]` is `(r̂_t, q̄_t)` and `face(t, c)` her face's
     /// share of symbol `c` at place `t` on `2^(−62)`, before the reader's chart term.
     pub fn scan(&self, exponential: &Exponential, marks: &Landmarks, acts: &[(usize, usize, usize)], operands: &[Vec<i32>], face: &dyn Fn(usize, usize) -> u64, first: usize, keep: bool) -> Scan {
@@ -1019,7 +1019,7 @@ impl WalkerRows {
         out
     }
 
-    /// [definition; the formal thread, December 3, the record's §6] **The rates' return at one open place: every rate is credited at
+    /// [definition] **The rates' return at one open place: every rate is credited at
     /// its own place.** The join hands back two covectors of the joined code of the written symbol `x`: `switch`, at the walkers'
     /// log-odds `log₂(ρ/(1 − ρ))` as the join read them (on `2^(−24)`, bits a bit: the prior less the posterior), and `by_share`, at
     /// each offered symbol's share (`(class, T)` on `2^(−24)`, nats of code a unit of share). The incoming masses are the posterior
@@ -1248,7 +1248,7 @@ mod tests {
         scan.offers.iter().zip(classes).map(|(o, &x)| (o.shares.iter().find(|&&(c, _)| c == x).map_or(0, |&(_, s)| s), o.rho)).collect()
     }
 
-    /// [definition; the formal thread, December 3] **A planted passage read by hand-set rates**: a forward walker entered at the
+    /// [definition] **A planted passage read by hand-set rates**: a forward walker entered at the
     /// first place of the unit behind reads a copy's items one by one; a backward walker entered at that unit's last place reads a
     /// reversal's; a walker whose next place is a figure's last place passes it for the ground (the slip), then reads on; and a
     /// backward walker whose next place is the ground after its unit's first figure goes to the mark and closes its unit. From
@@ -1308,7 +1308,7 @@ mod tests {
         (rows, classes, operands, faces)
     }
 
-    /// [definition; the formal thread, December 3] **The masses sum to the unit at every place**, before the symbol and after it:
+    /// [definition] **The masses sum to the unit at every place**, before the symbol and after it:
     /// the walkers' masses never pass the unit (the mass on none is their complement and no flow overdraws it), the readers' mass
     /// by symbol sums to their whole, and after Bayes's rule the readers hold the posterior's share `ρ R(x)/(h P + ρ R(x))` within
     /// a grain a walker. With and without the agreement.
@@ -1350,7 +1350,7 @@ mod tests {
         }
     }
 
-    /// [definition; the formal thread, December 3] **Tables laid from the written places answer as tables laid from the whole
+    /// [definition] **Tables laid from the written places answer as tables laid from the whole
     /// region**: at every open place the offer of a walk over the region's landmarks is, bit for bit, the offer of the same walk
     /// over landmarks laid from the places before it. So a writer lays them as it writes.
     #[test]
@@ -1397,7 +1397,7 @@ mod tests {
         assert!(WalkerRows::from_text(lines.next().unwrap(), &mut lines).is_err(), "the close with no own comparison is refused");
     }
 
-    /// [definition; the formal thread, December 3, guess N1x] **The close credits the mark against the hold and nothing else**: with
+    /// [definition] **The close credits the mark against the hold and nothing else**: with
     /// `closes` beside `own`, the return differs from the return without it only at a reader menu's hold and mark (every other entry
     /// bit for bit, with the two moves' slopes over her read), within each menu the two differences cancel to a grain (the pair's share
     /// is held), and summed over the places where the mark is written the mark's bias takes a descent (a negative covector) and the
@@ -1467,7 +1467,7 @@ mod tests {
         (-(unit(face[x]) * q).log2(), ((rho - beta) * grain).round() as i64, by_share)
     }
 
-    /// [measurement; the formal thread, December 3] **The scan and its return against the float ruler** (`n1_walk.py` run by
+    /// [measurement] **The scan and its return against the float ruler** (`n1_walk.py` run by
     /// `n1_walk_vectors.py` on a drawn passage, rates, reads and faces; `handed`, `mark`, `local`, `own given`, and `closes`). The rows are founded from
     /// the ruler's rates' text at a share of one. At each place of her act the readers' mass and its share on the written symbol
     /// stand within `2^(−16)` of the ruler's, and the joined code and the walk's own code within `2^(−16)` bits, with the
@@ -1620,7 +1620,7 @@ mod tests {
         TowerFace { masses, total }
     }
 
-    /// [definition; the formal thread, December 3; Lean `HolonicsResearch.HNN.WalkerJoin`] **The voted join's identities at the
+    /// [definition] **The voted join's identities at the
     /// engine's grains** ([`Constitution::voted_terms`]), at a mass of nothing, a quarter, a half and a grain under one:
     /// - a reader that says nothing (every symbol at one share) leaves her face within a grain a symbol (`voted_silent`), and a
     ///   reader that names no symbol leaves it as it stands;
@@ -1672,7 +1672,7 @@ mod tests {
         }
     }
 
-    /// [measurement; the formal thread, December 3] **The voted join's return against the differences of its code**
+    /// [measurement] **The voted join's return against the differences of its code**
     /// ([`crate::face::Vote::returned`]): a step of `2^(−6)` of a bit at one of her logits or at the walkers' log-odds, or of
     /// `2^(−6)` of the walkers' face moved from one offered symbol to another, moves the written symbol's code by the return's
     /// covector times the step, within a part in fifty and four grains of the code. The symbol is one the walkers offer, then one
@@ -1713,7 +1713,7 @@ mod tests {
         }
     }
 
-    /// [measurement; the formal thread, December 3] **The return against a finite difference of the place's joined code**, the
+    /// [measurement] **The return against a finite difference of the place's joined code**, the
     /// incoming masses held: at places of the drawn passage, a step of one entry of the rows (a bias of each menu and each digit,
     /// a slope, the agreement's weight, which stands at a half here) moves the joined code by the return's covector times the
     /// step, within a part in fifty of the larger and `2^(−11)` bits a bit (the exponential's grain over twice the step).
@@ -1768,7 +1768,7 @@ mod tests {
         assert!(moved > read / 10 && read > 200, "{moved} of {read} steps moved the code");
     }
 
-    /// [definition; the formal thread, December 3, the record's §11.5] **An entry founded through the kinds reads their log-weights**:
+    /// [definition] **An entry founded through the kinds reads their log-weights**:
     /// founded under `entries kinds K`, an entry's row over her read gives, at any read, the ruler's logit over the kinds' log-weights
     /// in bits, `b/ln 2 + Σ_k share · w_k/ln 2 · ℓ_k(r̂)` with `ℓ_k` the fovea's own ([`FoveaRows::kind_terms`]), within the grains its
     /// two roundings leave (each kind's term released once by the fovea, each coefficient once by the founding).

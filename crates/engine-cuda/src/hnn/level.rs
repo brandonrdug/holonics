@@ -40,7 +40,7 @@ pub(crate) struct TowerRun<'c> {
     /// (the host's `Constitution::scale_forward_before`): the block's offsets `B⁻`, `b_B⁻` in the glue and `B⁻`'s reach. The level's
     /// words then carry the known stream's word (`FieldWords::before`), so its ticks hear only the epochs before.
     pub(crate) before: Option<(usize, usize, u64)>,
-    /// [the lead, November 28, the review's step 2] The level's face (`Scale::face`), placed on the host beside the card: its covector
+    /// The level's face (`Scale::face`), placed on the host beside the card: its covector
     /// over the glue (added into the glue's after its fetch) and its reading, summed over the run's batches (a host realization of the
     /// engine's own `face_read` on the level's read the card formed; every bit the host's).
     pub(crate) face_g: Option<Vec<i128>>,
@@ -56,7 +56,7 @@ pub(crate) struct TowerRun<'c> {
     /// [`Scale::face_count`] each strand region's counted units' logit terms by its epochs (in `TowerBatch::unit_face`'s order), what the
     /// join reads its faces with.
     pub(crate) face_extras: Vec<Vec<Vec<(usize, i64)>>>,
-    /// [a realization, November 29] The held units the face is normalized over ([`holonics_engine::field::unit_face::FaceUnits`]), listed
+    /// The held units the face is normalized over ([`holonics_engine::field::unit_face::FaceUnits`]), listed
     /// once a run: the unit store stands through a run (a deposit founds units between runs), and listing it peels every cell of the
     /// store, which each batch's read and each join did again.
     pub(crate) face_units: Option<holonics_engine::field::unit_face::FaceUnits>,
@@ -102,20 +102,20 @@ pub(crate) struct TowerBatch<'c> {
     pub(crate) _stores: Vec<Pooled<'c, u32>>,
     /// A strand batch's tables ([`StrandTables`]).
     pub(crate) strand: Option<StrandTables<'c>>,
-    /// [the lead, November 23] The level's receipt (`Scale::receipt`, the host's `scale_forward_before`): the open places that read an
+    /// The level's receipt (`Scale::receipt`, the host's `scale_forward_before`): the open places that read an
     /// epoch (a mask over the fine sites) and each one's covector of its prolonged row through the opening's reader, written by the forward
     /// and joined on the level's route alone in the reverse.
     pub(crate) receipt: Option<(Pooled<'c, u8>, Pooled<'c, i64>)>,
-    /// [the lead, November 27] The level's strand face (`Scale::strand`, the host's `scale_forward_before`): each known site's terms on
+    /// The level's strand face (`Scale::strand`, the host's `scale_forward_before`): each known site's terms on
     /// the fine rings from its epoch's site (`[t][H]` on `2^(−30)`, zero at the open places) and its symbol's word read as a ratio to its
     /// own power (`[t][D₀]`), both from the engine's own `strand_face_terms` and `strand_face_reads`, which the restriction charts in
     /// place of the news harmonics and the reads at the split.
     pub(crate) face: Option<(Pooled<'c, i64>, Pooled<'c, i32>)>,
-    /// [the lead, November 27] The level's slow store (`Scale::bank`, the host's `bank_forward`): each epoch's turn on every ring
+    /// The level's slow store (`Scale::bank`, the host's `bank_forward`): each epoch's turn on every ring
     /// (`[j][R][2]` on `2^(−30)`, from the engine's own `bank_rotations`, each region's first epoch zero), and the bank's read with its
     /// lanes' scales, written by the forward and read by the reverse.
     pub(crate) bank: Option<BankBuffers<'c>>,
-    /// [the lead, November 28] The level's face (`Scale::face`): each strand region's first epoch in the batch, its known stream's anchors
+    /// The level's face (`Scale::face`): each strand region's first epoch in the batch, its known stream's anchors
     /// and its known classes, for the host's face beside the card, and the region's first site in the batch.
     pub(crate) unit_face: Vec<(usize, Vec<usize>, Vec<usize>, usize)>,
 }
@@ -129,7 +129,7 @@ pub(crate) struct BankBuffers<'c> {
 
 impl<'c> Resident<'c> {
 
-    /// [definition; agent-inferred, November 3] **A tower's packets' level on the card** (the host's `field::scale`): the
+    /// [definition] **A tower's packets' level on the card** (the host's `field::scale`): the
     /// packets' field uploaded beside the fine one (reading its resident exponential), the glue uploaded, and each level's
     /// covector where the run returns one.
     /// `one_sided`: the known stream's word of a run of passages read by two streams (`FieldWords::before`, one or two), zero otherwise.
@@ -162,7 +162,7 @@ impl<'c> Resident<'c> {
     /// A batch's epochs staged as the level's field's regions (an epoch definite where its every place is, keyed where any is: unresolved
     /// and carrying class 0 where keyed and not definite), each region cut from its places' `news` by the host's `level_cut`; each fine
     /// place's epoch and harmonics, the epochs' fine offsets, the level's clocks uploaded as the cut gives them and its per-pass buffers.
-    /// [realization; agent-inferred, November 14, the ring record §4] The level's ticks are each read's own ([`Resident::level_ticks`]): the
+    /// [realization] The level's ticks are each read's own ([`Resident::level_ticks`]): the
     /// news is the opening's comparison's face, which no mark enters (the host's `Constitution::level_news` reads `cavity_forward`), so a field that reads
     /// twice cuts its level once a batch and both reads stand on the cut.
     /// [the record of the two streams §11] A batch of passages read by two streams (`tr.before`; the host's `strand_level_cut`): each
@@ -192,7 +192,7 @@ impl<'c> Resident<'c> {
         // [`Scale::bank`] Each region's epochs' turns on the slow store's rings, from the level's clock.
         let fades: Vec<i32> = s.bank_offsets(d0).map_or(Vec::new(), |(_, bf, end)| s.glue[bf..end].to_vec());
         let mut bank_rot: Vec<i64> = Vec::new();
-        // [the lead, November 27] Every strand region's cut, on the host's threads (each region's own function of its news and classes, so
+        // Every strand region's cut, on the host's threads (each region's own function of its news and classes, so
         // the bits are the host's), the level's founded units over the known stream's classes as the host cuts them ([`Scale::units`]).
         let mut strand_cuts: Vec<Option<holonics_engine::field::StrandCut>> = if strand {
             use rayon::prelude::*;
@@ -484,7 +484,7 @@ impl<'c> Resident<'c> {
         self.launch("field_level_unchart", Self::cells((tb_fine_sites(words) * d0) as u64), THREADS, &mut [arg(words), arg(&mut vp), arg(&mut hp), arg(&mut ep), arg(&mut h32), arg(&mut w32), arg(&mut dst), arg(&mut add)])
     }
 
-    /// [realization; the lead, November 23] **The level's receipt on the card** (the host's `scale_forward_before` and `scale_return_before`
+    /// [realization] **The level's receipt on the card** (the host's `scale_forward_before` and `scale_return_before`
     /// under `Scale::receipt`): each prolonged row alone (`field_level_unchart` into its own buffer), read through the opening's reader at the
     /// masked open places (the chart, the opening's lift, the tied face at temperature one), compared with the staged class there (an open
     /// place's is its target) at unit gain, and carried back through the encoding, the opening's block and the chart's adjoint into `own_dx`,
@@ -531,7 +531,7 @@ impl<'c> Resident<'c> {
     /// The level's reverse at the split (the host's `scale_return`): `back.dx`, the covector of the fine faces after the prolongation,
     /// carried through the prolongation, the level's ticks and the restriction into the covector of the fine faces before it; the
     /// level's and the glue's covectors added into their own buffers. The cut is data and takes nothing.
-    /// [the lead, November 28, the review's step 2] **The level's face beside the card** (`Scale::face`): the level's read after its
+    /// **The level's face beside the card** (`Scale::face`): the level's read after its
     /// ticks fetched to the host, and the engine's own `face_read` run there on every compared epoch of the batch's strand regions,
     /// its covector summed into the run's glue covector on the host where the run returns and its reading summed beside.
     pub(crate) fn unit_face_host(&self, field: &Constitution, tr: &mut TowerRun<'c>, tb: &TowerBatch<'c>) -> Result<()> {
@@ -577,7 +577,7 @@ impl<'c> Resident<'c> {
                 .collect()
         };
         let extras: Vec<Vec<(usize, i64)>> = job_terms.iter().map(|t| holonics_engine::field::unit_count::count_extras(t)).collect();
-        // [the lead, November 28] The batch's realization of the face (`face_batch`): the epochs' faces on the host's threads, then each
+        // The batch's realization of the face (`face_batch`): the epochs' faces on the host's threads, then each
         // residue's row on a thread of its own; bit for bit the epochs' single reads. The face keeps its own comparison where the level joins
         // her face (`unit_join_host`); the level's read is kept for the join.
         // [step (a)] Where the face's covector reaches the level's own loci, its covector on the level's read, each compared epoch's,
@@ -612,7 +612,7 @@ impl<'c> Resident<'c> {
         Ok(())
     }
 
-    /// [the review's step 3; the formal thread's laws of November 28 18:32 and 18:54 UTC] **The level's join beside the card** (`Scale::join`):
+    /// **The level's join beside the card** (`Scale::join`):
     /// once her faces stand, each strand region's places read whole (`masses`, `totals`, the batch's sites), the engine's own `strand_join`
     /// run there on the level's read the forward formed. Returns each joined site's covector row (the joined face against its letter, set
     /// over her own covector there), its share at its letter and its joined face (what a reading of the site reads); the exponent's
@@ -668,7 +668,7 @@ impl<'c> Resident<'c> {
         Ok(((sites, rows), shares, faces))
     }
 
-    /// [the run-time thread's build of November 29 23:04 UTC] **The unit bank beside the card** (`Scale::unit_bank`): once her faces stand,
+    /// **The unit bank beside the card** (`Scale::unit_bank`): once her faces stand,
     /// each strand region's places read whole (`masses`, `totals`), the engine's own `strand_bank` run there on the known stream's epochs.
     /// Returns what [`Self::unit_join_host`] returns, each banked site's covector row (set over her own), its share at its letter and its
     /// joined face; the bank's blocks' covector is added into the run's glue covector.
@@ -683,7 +683,7 @@ impl<'c> Resident<'c> {
         }
         let d1 = s.coarse.declaration.width;
         let a = field.declaration.alphabet;
-        // [the run-time thread, November 30] The strands are cut into a share a thread, and each share sums its strands' covectors
+        // The strands are cut into a share a thread, and each share sums its strands' covectors
         // into one (`strand_bank_into`: the drive's rows a strand's epochs return to, and one rest), so no strand returns a vector
         // of the bank's length. The sums are of integers on one grain with no release between them: the same bits in any cut.
         // Reason: the line's bank is 591,884 entries of 128 bits, 9.5 MB, of which a strand writes about 1,500 in the drive; a
@@ -739,7 +739,7 @@ impl<'c> Resident<'c> {
         let s = field.scale.as_deref().ok_or(TowerError::Refused("a level's reverse of a field without a level"))?;
         let d0 = field.declaration.width;
         // [the level's receipt] The places' covectors with the receipt's joined on the level's route alone (the fine path keeps `back.dx`);
-        // [the lead, November 26] under `Scale::inside` the receipt's runs as a stream of its own that stops at the restriction's material.
+        // under `Scale::inside` the receipt's runs as a stream of its own that stops at the restriction's material.
         match tb.receipt.as_ref() {
             // [`Scale::rowless`] No fine site read the prolongation: no stream runs through her places; the receipt's stays in the level.
             Some((_, own_dx)) if s.rowless => self.level_stream_back(field, words, tr, tb, own_dx.device_ptr(), None, cb),

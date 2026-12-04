@@ -1,4 +1,4 @@
-//! [definition; the lead, November 17, the founding records; agent-inferred realization] **The closed face**: what a site's rows close to
+//! [definition] **The closed face**: what a site's rows close to
 //! on a ring whose keys were located from the field's own rows, mixed with the field's own face ([`Declaration::closed`]).
 //!
 //! A head's row at the last tick holds known sources `s` with shares `p_s` and classes `u_s`. On a ring with keys `K_e` (a member's

@@ -123,7 +123,7 @@ pub fn read_loudness(args: &[String], realization: &mut dyn Realization) -> Resu
     Ok(())
 }
 
-/// [measurement; the lead, December 2, the formal thread's G24 of 08:35 UTC] `read-switch-passage UNITS UNITS_SHA STORE STORE_SHA KEYS
+/// [measurement] `read-switch-passage UNITS UNITS_SHA STORE STORE_SHA KEYS
 /// KEYS_SHA CODEC CODEC_SHA PLACES STATE STATE_SHA OUT [ROLE]`: **the held passage read as strands, the fovea joined**: the stretches of
 /// [`read_loudness`], cut the same way, each read once by two streams on the host (every place open against the written stream before it,
 /// as the line trains prose), and for each open place the terms the switch outside every act needs

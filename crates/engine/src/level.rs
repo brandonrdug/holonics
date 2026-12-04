@@ -15,7 +15,7 @@ use rayon::prelude::*;
 
 impl Constitution {
 
-    /// [definition; agent-inferred, November 1] **The landmarks** (the dispersing field's §3
+    /// [definition] **The landmarks** (the dispersing field's §3
     /// receipt): for each of `sites`, the `count` sites before `question` carrying the most weight in
     /// its still heads' currents at the last tick, `Σ_(h still) e_ij / Σ_k e_ik` on `2^(−16)` (each
     /// with its weight), the places where the answer's contacts converge. A reading only; nothing

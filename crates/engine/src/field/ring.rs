@@ -16,7 +16,7 @@
 //!           (for the ground or the mark, its density as it stands: the close),  her face p′(a) ∝ p(a) 2^z(a)
 //! ```
 //!
-//! [definition; the Opus lead's order of December 4 (R2, `formal/r2/ORDER_R2.md`, fixed 02:43 UTC)] **The check one place ahead.** Where
+//! [definition] **The check one place ahead.** Where
 //! the rows hold the `located` symbols `S` (the menu's pivots) and the `ahead` head, the join weighs a figure that closes one place
 //! after the candidate:
 //!
@@ -82,7 +82,7 @@ fn cube_sum() -> usize {
     RINGS.iter().map(|&q| q * q * q).sum()
 }
 
-/// [definition; the Opus lead's order of December 3 (R1)] **The ring's rows.** A declared part of the constitution, written
+/// [definition] **The ring's rows.** A declared part of the constitution, written
 /// `ring A D mark M ground G` then its kernels', its operators', its tables', its slopes' and its biases' lines, laid last in the
 /// material in that order.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -104,36 +104,36 @@ pub struct RingRows {
     pub slopes: Vec<i32>,
     /// The heads' biases, `[heads()]` on `2^(−16)` bits.
     pub biases: Vec<i32>,
-    /// [the Opus lead's order of December 4 (R2)] The symbols the check one place ahead sums its next symbol over (the menu's located
+    /// The symbols the check one place ahead sums its next symbol over (the menu's located
     /// pivots), ascending; empty where the rows hold no ahead head.
     pub located: Vec<usize>,
     /// The ahead head's slopes over her read `[D]` on `2^(−24)`, then its bias on `2^(−16)` bits; empty where none.
     pub ahead: Vec<i32>,
-    /// [the Opus thread's order of December 4 (the write-back, arm A)] The encodings that write the ring into the medium: `E_w` then
+    /// The encodings that write the ring into the medium: `E_w` then
     /// `E_q`, each `[Σq][D]` on `2^(−24)` (a ring's residues, ring by ring, each a row over the medium's width); empty where the ring
     /// joins her face instead.
     pub write: Vec<i32>,
-    /// [the Opus thread's order of December 4, 04:46 UTC (arm A2)] Whether the encodings write each density's news over its flat part,
+    /// Whether the encodings write each density's news over its flat part,
     /// `q (P − P₀)` a ring (`P₀` flat for a closed figure, the prediction from flat stores for `Q`), in place of the density itself: a
     /// figure that closes flat, or whose prediction is the flat stores', writes zero. The text's line is `news` in place of `write`.
     pub news: bool,
-    /// [the Opus thread's order of December 4, 05:13 UTC (arm A3)] Whether the ring's own rows are held at their founding: its return
+    /// Whether the ring's own rows are held at their founding: its return
     /// writes into the two encodings alone, so its kernels, tables, operators and heads stand as founded (a kernel founded flat stays flat,
     /// and only the figures it locates write). The text's line is `news held` or `write held`.
     pub held: bool,
-    /// [the Opus thread's order of December 4, 06:38 UTC (arm B′)] Whether `E_w` takes its covector from its consumers alone: at the
+    /// Whether `E_w` takes its covector from its consumers alone: at the
     /// places where a figure closes, the medium's covector at the sources is read from a second return of the passage with her face's
     /// comparison withheld at every closing place ([`RingRows::withheld_at_closes`]), so `E_w` takes only what the later places' faces
     /// send back through the medium; `E_q` takes the pass's own. One second return withholds every closing place at once, so a closure's
     /// rows take nothing from a later closing place's own face either (`agent-inferred`: a return a closing place costs a reverse each).
     /// The text's line carries `consumers` after `news` or `write` (and `held`).
     pub consumers: bool,
-    /// [the Opus thread's order of December 4, 07:25 UTC (arm B2)] Whether the closures alone write: no figure's prediction goes into the
+    /// Whether the closures alone write: no figure's prediction goes into the
     /// medium at its open places and `E_q` takes no covector (it stands as founded). Reason (the order's): `E_q`'s deposit is drawn by
     /// the same place's face by construction, and it grew beside `E_w` in every arm whose copies fell. The text's line carries `closes`
     /// after the words before it.
     pub closes_only: bool,
-    /// [the Opus thread's order of December 4, 07:45 UTC (arm B3)] Where the rows are held, whether the heads are freed: the stride heads,
+    /// Where the rows are held, whether the heads are freed: the stride heads,
     /// the addresses and the gate (the [`heads`] rows' slopes and biases) take their covector through the figures' return while the kernels,
     /// the tables and the operators stand as founded. Under `consumers closes` the only covector reaching them is the closures' from the
     /// second return, so the heads learn to open a figure as the later places need its closure. The text's line carries `heads` after
@@ -241,7 +241,7 @@ fn closure(exp: &Exponential, g: u64, l: i64) -> (i64, i128, i128) {
     (z, r, s)
 }
 
-/// [definition; the Opus lead's order of December 4 (R2)] **The join with the check one place ahead**: `z = log₂(open + g0 2^L0 + g1 2^r1)`
+/// [definition] **The join with the check one place ahead**: `z = log₂(open + g0 2^L0 + g1 2^r1)`
 /// on `2^(−16)` bits, read as `M + log₂(open 2^(−M) + g0 2^(L0 − M) + g1 2^(r1 − M))` with `M = max(0, L0, r1)` so every exponential stays
 /// under one; with its slopes on `2^(−30)`, `s0 = ∂z/∂L0 = g0 2^L0/m` and `s1 = ∂z/∂r1 = g1 2^r1/m` (`m` the sum), whence in the heads'
 /// logits `∂z/∂h0 = s0 − g0` and `∂z/∂h1 = s1 − g1` (a bit of `z` a bit of logit, before the logit's `ln 2`). At `L0 = r1 = 0` it is zero
@@ -384,7 +384,7 @@ pub struct Compared {
     pub joined: TowerFace,
 }
 
-/// [the Opus lead's order of December 4 (R2)] A compared place's check one place ahead.
+/// A compared place's check one place ahead.
 #[derive(Clone, Debug)]
 struct Ahead {
     /// The three weights `(open, g0, g1)` on `2^(−30)`, `open = 1 − g0 − g1`.
@@ -409,7 +409,7 @@ pub struct RingScan {
     by_place: Vec<Option<usize>>,
 }
 
-/// [the Opus thread's order of December 4 (the write-back, arm A)] **What the ring writes into the medium** of one region read by two
+/// **What the ring writes into the medium** of one region read by two
 /// streams: its scan (the figures, their densities, stores and predictions), the read each figure opened with (the medium at the place
 /// before its first place, with what the ring wrote there, read as her read is), the places where a figure closed, and each place's
 /// source on the known site and on the open site (`D` wide on `2^(−16)`, zero where none).
@@ -471,7 +471,7 @@ impl RingRows {
         !self.write.is_empty()
     }
 
-    /// [the Opus lead's order of December 4 (R2)] These rows with the check one place ahead: the located symbols and the ahead head (its
+    /// These rows with the check one place ahead: the located symbols and the ahead head (its
     /// slopes over her read, then its bias). Refused where a located symbol is no class, the ground or the mark, or the head is not her
     /// read's width and one.
     pub fn with_ahead(mut self, located: Vec<usize>, ahead: Vec<i32>) -> Result<Self> {
@@ -725,7 +725,7 @@ impl RingRows {
             .collect()
     }
 
-    /// [definition; the Opus lead's order of December 3 (R1)] **The scan of a region**: the figures, their densities and stores, and at
+    /// [definition] **The scan of a region**: the figures, their densities and stores, and at
     /// each place `her` names (her face there) the joined face `p′(a) ∝ p(a) 2^z(a)`. `reads[t]` is her read at place `t` (`D` wide,
     /// on `2^(−16)`; zeros where none). Every answer at place `t` reads the classes before `t` and her read at `t` alone.
     pub fn scan(&self, exp: &Exponential, classes: &[usize], reads: &[Vec<i32>], her: &[Option<TowerFace>]) -> Result<RingScan> {
@@ -908,7 +908,7 @@ impl RingRows {
             .collect()
     }
 
-    /// [definition; the Opus thread's order of December 4, 04:09 UTC (the write-back, arm A)] **The ring written into the medium** of one
+    /// [definition] **The ring written into the medium** of one
     /// region read by two streams: the figures as [`RingRows::scan_with`] forms them, with no face joined. Each figure opens on the medium at
     /// the place before its first place (`x0[t − 1]`, the open site's opening, with what the ring wrote there; the passage's first place's
     /// own where none stands before), read as her read is (`lane_chart` over `lanes`), so a later figure's heads read the closures written
@@ -1077,7 +1077,7 @@ impl RingRows {
         self.figures_back(exp, classes, &w.reads, scan, d_after, d_q, d_stride, g)
     }
 
-    /// [definition; the Opus lead's order of December 3 (R1)] **The ring's return.** Each compared place's covector at the join, `p′ −
+    /// [definition] **The ring's return.** Each compared place's covector at the join, `p′ −
     /// [· = x]` on `2^(−24)` (`x = targets[t]`, the written class; a place whose target is [`crate::field::UNCOMPARED`] takes none), passed back through the gate, each candidate's inner product, the
     /// figure's steps to its first place (the kernels, the stride), its prediction (the tables, the slots' weights and the operators,
     /// the addresses) and the stores it read, into the figures those stores are; into `g` on the rows' material order (a logit's

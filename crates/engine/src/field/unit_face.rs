@@ -123,7 +123,7 @@ pub(crate) struct FaceMasses {
     pub(crate) m_hold: u128,
 }
 
-/// [a realization, November 29] **Whether a block's rows sum whole in 64 bits against the read `x`**: a row's word is at most `2^31`
+/// **Whether a block's rows sum whole in 64 bits against the read `x`**: a row's word is at most `2^31`
 /// in magnitude, so a row's sum of products is at most `len · max|x| · 2^31`, and where that stands within a 64-bit word the sum is
 /// carried in one. Read from the operands a call holds, never declared: a read too wide for it is summed in 128 bits, the same value.
 /// Reason: a sum carried in 128 bits takes a product and a carry a term, where the host's vector units take eight 64-bit terms at once;
@@ -217,7 +217,7 @@ fn epoch_face(field: &Constitution, glue: &[i32], off: &FaceOffsets, d1: usize, 
     EpochFace { code, escape, rings, counted }
 }
 
-/// [definition; Fable's check and the formal thread's order of November 28 20:43 UTC, its step (a)] **The face's covector on the level's
+/// [definition] **The face's covector on the level's
 /// read** (`Scale::face_through`): one compared epoch's `δx̂¹_c = release(Σ_i Σ_r (π_i − q_i)(r) W_i(r, c) + (p_esc − 1[esc]) w_esc(c), 24)`
 /// on `2^(−24)`, what the level's lane chart's adjoint carries into its ticks and restriction.
 #[allow(clippy::too_many_arguments)]
@@ -316,7 +316,7 @@ fn add_epoch(g: &mut [i128], off: &FaceOffsets, d1: usize, x: &[i32], fu: &FaceU
     }
 }
 
-/// [the lead, November 28; a realization of [`face_read`] over many epochs] **A batch of compared epochs through the face**: `jobs` are
+/// over many epochs] **A batch of compared epochs through the face**: `jobs` are
 /// `(e, target)` with `e` an epoch's place in `read` (`D₁` words an epoch). Returns the code summed on `2^(−20)` bits, the epochs and the
 /// escapes, and adds the covector into `g`'s face blocks, bit for bit the sum of [`face_read`] over the jobs: the epochs' faces are read
 /// on the host's threads, then each residue's row of `W_i` sums its epochs' products on a thread of its own. Integer sums, so any
@@ -334,7 +334,7 @@ pub fn face_batch_counted(field: &Constitution, glue: &[i32], off: &FaceOffsets,
     (code, counted)
 }
 
-/// [a realization, November 29] **[`face_batch`] with each job's covector on the level's read**: where `through`, the second return is
+/// **[`face_batch`] with each job's covector on the level's read**: where `through`, the second return is
 /// `[job][D₁]`, each job's [`face_back`] bit for bit, formed from the face the batch already read (empty otherwise). Reason: the card
 /// run read every compared epoch's face twice, once for the face's blocks and once more inside `face_back`, and summed every product
 /// in 128 bits; on W142b's line that was the level's face standing on the host while the card waited (the record of November 29).
@@ -553,7 +553,7 @@ mod unit_face_tests {
         (draw(i) as i64 % (2 * top) - top) as i32
     }
 
-    /// [measurement; November 29] **The batch reads each epoch's face once, and a sum carried in 64 bits is the sum carried in 128**:
+    /// [measurement] **The batch reads each epoch's face once, and a sum carried in 64 bits is the sum carried in 128**:
     /// `face_batch_through` returns the single reads' code and covector and each job's `face_back` bit for bit, on reads whose sums
     /// fit 64 bits and on reads at a 32-bit word's top, whose sums do not; each sum's two carriers agree where the narrow one is
     /// admitted.

@@ -1,4 +1,4 @@
-//! [definition; the lead, November 29, Brandon's direction of 19:15 UTC through the coordinator, and the composition review of 19:06 UTC]
+//! [definition]
 //! **The sentence world, one level up from the arithmetic world**: a regular language of sentences whose grammar recurs over a closed
 //! lexicon, each record `EXPRESSION = ANSWER` as the arithmetic world writes its records ([`crate::world`]), and each answer fixed by
 //! agreement with words that stand away from its places. Agreement does the carry's job: a subject's number crosses the phrases between

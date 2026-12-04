@@ -16,7 +16,7 @@ use crate::field::*;
 use rayon::prelude::*;
 
 /// Each family's `max |w|`, read once a pass.
-/// [definition; theory, November 11 00:22] The carry's `γ` grain: `2^(−30)`, the frames' (`|γ| ≤ 1`, so a value at most `2^30`).
+/// [definition] The carry's `γ` grain: `2^(−30)`, the frames' (`|γ| ≤ 1`, so a value at most `2^30`).
 pub(crate) const GAMMA_BITS: u32 = MOVE_BITS;
 
 /// The turn's carrier bound: `2^34 + q²` (on `2^(−32)`) must stay under `2^78`, so `|q| < 2^39` on `2^(−16)` (read first, so `q²` is
@@ -28,7 +28,7 @@ pub(crate) const CARRY_TURN_ROOT: u128 = 1 << 39;
 /// The friction's carrier bound: `d` (on `2^(−16)`) must stay under `2^47`.
 pub(crate) const CARRY_FRICTION_BOUND: i128 = 1 << 47;
 
-/// [definition; theory, November 11 19:56, G85, and November 12, G96's third branch] **A circle's founded friction** `d₀ = 1/(NEAR − 2)` on the
+/// [definition] **A circle's founded friction** `d₀ = 1/(NEAR − 2)` on the
 /// face's grain (`2^14` on `2^(−16)`): the leak's log chart reads `d = d₀ 2^ℓ` ([`carry_friction`]), so a circle founded at `ℓ = 0` has `d = 1/4`
 /// and `|γ| = 4/5` at every site, the group `N = (1 + d)/d` founded at `NEAR − 1` places, the near field's reach a tick on one side
 /// ([`Declaration::carry`]).
@@ -37,7 +37,7 @@ pub const CARRY_LEAK_FOUNDING: i32 = ((1usize << FACE_BITS) / (NEAR - 2)) as i32
 // The leak's return forms `δd ln 2 · d₀ · v` with `v` released to 47 bits: under `2^65 · 2^14 · 2^47 = 2^126` while `d₀` stays within `2^14`.
 const _: () = assert!(CARRY_LEAK_FOUNDING <= 1 << 14 && CARRY_LEAK_FOUNDING > 0);
 
-/// [definition; theory, November 12, G98; `CarryGate.lean`, `coupling_leak_zero`] **A circle's founded group** `N₀ = (1 + d₀)/d₀ = NEAR − 1`
+/// [definition] **A circle's founded group** `N₀ = (1 + d₀)/d₀ = NEAR − 1`
 /// places: the charge a circle founded at `d₀` holds under a constant drive, and the level its drive charges it toward at every friction
 /// ([`carry_coupling`]).
 pub const CARRY_GROUP_FOUNDING: i32 = (NEAR - 1) as i32;
@@ -45,7 +45,7 @@ pub const CARRY_GROUP_FOUNDING: i32 = (NEAR - 1) as i32;
 // `N₀ d₀ = 1 + d₀` on the face's grain, so the coupling is one at the founding and a founded circle's forward is the sum form's bit for bit.
 const _: () = assert!((1i64 << FACE_BITS) + CARRY_LEAK_FOUNDING as i64 == CARRY_GROUP_FOUNDING as i64 * CARRY_LEAK_FOUNDING as i64);
 
-/// [definition; theory, November 12, G98 (G97 (f)'s carrier); `CarryGate.lean`, `coupling`, `charge_step_le`, `charge_le`] **The drive is charged
+/// [definition] **The drive is charged
 /// through the leak**: a circle's charge is `Q(t) = γ(t) Qm(t) + κ(t) b(t)` with the coupling `κ = N₀ d/(1 + d)` ([`CARRY_GROUP_FOUNDING`]), the
 /// friction `d` the gate's ([`carry_friction`]), on `2^(−30)` from `d` on `2^(−16)` by one division to the nearest:
 /// `κ = (N₀ d) 2^30 / (2^16 + d)`, under `N₀ 2^30`. Why: `|γ| + κ/N₀ = 1/(1 + d) + d/(1 + d) = 1`, so the move is the implicit step of a
@@ -63,7 +63,7 @@ pub(crate) fn carry_drive(kappa: i128, b: i64) -> Result<i64> {
     fit64(release(kappa * i128::from(b), GAMMA_BITS))
 }
 
-/// [definition; theory, November 12, G96's third branch; `CarryGate.lean`, `leak`] **The leak's log chart**: from `ℓ` on `2^(−16)` (a site's leak
+/// [definition] **The leak's log chart**: from `ℓ` on `2^(−16)` (a site's leak
 /// read), the friction `d = d₀ 2^ℓ` on `2^(−16)`, `d₀` the founded friction ([`CARRY_LEAK_FOUNDING`]). `2^ℓ` is read through the field's exponential
 /// navigator as [`Constitution::face`] reads a score's term, `2^ℓ = v 2^(a − 61)` with `a = ⌊ℓ⌋` and `v` in `[2^61, 2^62)`, and the friction is that face
 /// released to the face's grain, at least one grain: `d = max(1, release(d₀ v, 61 − a))`. A friction is never released to zero by its chart, as a
@@ -88,7 +88,7 @@ pub(crate) fn carry_friction(exponential: &Exponential, l: i128) -> Result<(i128
     Ok((d, whole, v))
 }
 
-/// [definition; theory, November 13, the junction record §7] **The return's reflection on its log chart** ([`Declaration::junction`]): from
+/// [definition] **The return's reflection on its log chart** ([`Declaration::junction`]): from
 /// `ℓ` on `2^(−16)` (a site's junction read), `ρ = 2^ℓ` read through the field's exponential navigator as the carry's leak reads it
 /// ([`carry_friction`]: `a = ⌊ℓ⌋` and `v` in `[2^61, 2^62)`, so `ρ = v 2^(a − 61)`), and `Γ = (ρ − 1)/(ρ + 1)` on `2^(−30)` by one division to the
 /// nearest: `(v 2^a − 2^61)/(v 2^a + 2^61)` for `a ≥ 0`, `(v − 2^(61 − a))/(v + 2^(61 − a))` below. At `ℓ = 0`, `v = 2^61` and `Γ = 0`: the matched
@@ -109,14 +109,14 @@ pub(crate) const JUNCTION_WHOLE_FLOOR: i64 = -31;
 
 pub(crate) const JUNCTION_WHOLE_TOP: i64 = 30;
 
-/// [definition; theory, November 13, the junction record §7] **The return's sensitivity** `∂Γ/∂ℓ = (ln 2/2)(1 − Γ²)` on `2^(−30)`:
+/// [definition] **The return's sensitivity** `∂Γ/∂ℓ = (ln 2/2)(1 − Γ²)` on `2^(−30)`:
 /// `release(ln 2 · (2^60 − Γ²), 61)` with `ln 2` on `2^(−30)` ([`ln2_face`]) and `Γ` on `2^(−30)`, at most `ln 2/2`.
 pub(crate) fn junction_sensitivity(gamma: i64) -> i128 {
     let g = i128::from(gamma);
     release(ln2_face() * ((1i128 << (2 * GAMMA_BITS)) - g * g), 2 * GAMMA_BITS + 1)
 }
 
-/// [definition; theory, November 13, the junction record §7] **The return's covector at one site**: from the covector `λ` of the state the return
+/// [definition] **The return's covector at one site**: from the covector `λ` of the state the return
 /// formed (`x^(k+1)`, on the covector's grain), the difference `Δ = v^k − x^(k−1)` it carried and its `Γ`: the chart's `δℓ = release(S c, 46)` with
 /// `S = Σ_i λ_i Δ_i` and `c` the sensitivity ([`junction_sensitivity`]), so `δℓ` is `ℓ`'s covector on `2^(−16)` at the covector's grain (`Γ` on
 /// `2^(−30)` moves `x` by `Γ Δ 2^(−30)`, and `ℓ` on `2^(−16)` moves `Γ` by `c 2^(−16)`); and `r = release(Γ λ, 30)` an entry, so the output's
@@ -134,7 +134,7 @@ pub(crate) fn junction_return(lambda: &[i64], diff: &[i64], gamma: i64) -> Resul
 
 pub(crate) const JUNCTION_RETURN: &str = "a junction's return covector past its 128-bit carrier";
 
-/// [definition; theory, November 11 17:25 and November 12 (G96's third branch); `lean/Holonics/HNN/CarryGate.lean`] **The carry's gate, a turn and a
+/// [definition] **The carry's gate, a turn and a
 /// friction charted apart** ([`Declaration::carry`]): from `q` and `ℓ` on `2^(−16)` (a site's turn and leak charts), the friction `d` on the
 /// leak's log chart ([`carry_friction`]), and on `2^(−30)`, each part by one division to the nearest ([`div_nearest`], the card's own rounding),
 ///
@@ -201,7 +201,7 @@ pub(crate) fn carry_gate_return(exponential: &Exponential, gamma: (i64, i64), dg
 /// budget `n = |p_re| + |p_im|` stays under `2^40` and `2^16 + d + n` under `2^48`.
 pub(crate) const CARRY_PUMP_ROOT: u128 = 1 << 39;
 
-/// [definition; the lead, November 19 (G-1119-7); `CarryGate.lean`, `pumped_charge_step_le`] **The pumped circle's gate** ([`Declaration::pump`]):
+/// [definition] **The pumped circle's gate** ([`Declaration::pump`]):
 /// from `q`, `ℓ` and the pump's chart `p = (p_re, p_im)` on `2^(−16)`, the friction `d` on the leak's log chart ([`carry_friction`]) and the pump's
 /// budget `n = |p_re| + |p_im|`, with `one = 2^16 + d + n` and `den = (2^34 + q²) one`, on `2^(−30)` each by one division to the nearest:
 ///
@@ -233,7 +233,7 @@ pub(crate) fn carry_gate_pumped(exponential: &Exponential, q: i128, l: i128, p: 
     Ok(((fit64(re)?, fit64(im)?), (fit64(eta.0)?, fit64(eta.1)?), d, n, kappa))
 }
 
-/// [definition; the lead, November 19 (G-1119-7)] **The pumped gate's covectors** ([`carry_gate_pumped`]): from `δγ = conj(Qm) u` and `δη = u Qm`
+/// [definition] **The pumped gate's covectors** ([`carry_gate_pumped`]): from `δγ = conj(Qm) u` and `δη = u Qm`
 /// (each on the covector's grain, as the scan's reverse writes them), the drive `b` before its coupling, the covector `u` of the circle's charge,
 /// the producing `γ`, `η`, `q`, `ℓ` and `p`: `re = Re(conj(γ) δγ) + Re(conj(η) δη)` and `im = Im(conj(γ) δγ)`, each part one release from
 /// `2^(−30)`; `δq = im 2^34 / (2^34 + q²)`; with `one = 2^16 + d + n`, the friction's covectors `δd = −re 2^16 / one` and
@@ -273,7 +273,7 @@ pub(crate) fn carry_gate_return_pumped(exponential: &Exponential, gamma: (i64, i
     Ok(((fit64(dq)?, fit64(dl)?), (dp(fr, p.0)?, dp(fi, p.1)?), (carry_drive(kappa, du.0)?, carry_drive(kappa, du.1)?)))
 }
 
-/// [definition; theory, November 12, the triad record §3 and §4] **The triads' products** ([`Declaration::triads`]): from the charts' reads
+/// [definition] **The triads' products** ([`Declaration::triads`]): from the charts' reads
 /// `abg` (`[t][6J]` on `2^(−16)`: `α`'s real parts, then imaginary, then `β`'s, then `γ`'s), at each site with both strand mates in the region
 /// (`1 ≤ t ≤ sites − 2`) and each triad `k`,
 ///
@@ -287,7 +287,7 @@ pub(crate) fn carry_gate_return_pumped(exponential: &Exponential, gamma: (i64, i
 /// of the word is released at the face's grain as a plain contact is; each product is one site's, so no sum is formed and no order chosen, and
 /// the card's per-site products give the same bits.
 ///
-/// [definition; theory, November 16 19:10Z, [`Declaration::crossing`]] With `crossing` the three legs stand at the site, `p = α_k(t) β_k(t)` and
+/// [definition]] With `crossing` the three legs stand at the site, `p = α_k(t) β_k(t)` and
 /// `c^T = p γ_k(t)`, at every site of the region; each product is still one site's, so nothing is summed and no order chosen.
 pub(crate) fn triad_products(triads: usize, sites: usize, abg: &[i64], crossing: bool) -> Result<(Vec<i64>, Vec<i64>)> {
     let (j2, j6) = (2 * triads, 6 * triads);
@@ -309,7 +309,7 @@ pub(crate) fn triad_products(triads: usize, sites: usize, abg: &[i64], crossing:
     Ok((p, c))
 }
 
-/// [definition; theory, November 12, the triad record §4] **The triads' reverse**, by the product rule through the producing operands: with
+/// [definition] **The triads' reverse**, by the product rule through the producing operands: with
 /// `u = δc^T_k(t)` (`dct`, `[t][2J]` on the covector's grain) at each site with both strand mates and each triad `k`,
 ///
 /// ```text
@@ -322,7 +322,7 @@ pub(crate) fn triad_products(triads: usize, sites: usize, abg: &[i64], crossing:
 /// before it, so each slot is written by one place: nothing is summed and no order is chosen. `δα` is zero at the region's two ends, `δβ` at its
 /// last two sites and `δγ` at its first two.
 ///
-/// [definition; theory, November 16 19:10Z, [`Declaration::crossing`]] With `crossing` every leg is the site's own and every site has them: each of the
+/// [definition]] With `crossing` every leg is the site's own and every site has them: each of the
 /// site's three slots is still written by one place, its own.
 pub(crate) fn triad_back(triads: usize, sites: usize, abg: &[i64], p: &[i64], dct: &[i64], crossing: bool) -> Result<Vec<i64>> {
     let (j2, j6) = (2 * triads, 6 * triads);
@@ -350,7 +350,7 @@ pub(crate) fn triad_back(triads: usize, sites: usize, abg: &[i64], p: &[i64], dc
     Ok(out)
 }
 
-/// [definition; theory, November 12, the triad record §3 and §4] **The pair's return with the triads' beside it, one sum released once**:
+/// [definition] **The pair's return with the triads' beside it, one sum released once**:
 /// `out[o] = release(Σ_i w[o·cols + i] x[i] + Σ_j wt[o·cols_t + j] xt[j] + bias[o] 2^bias_shift, shift)`, `W c + W_T c^T + b_c` at a site. The
 /// carrier bound and its refusal are read over both blocks together, as the sum of each block's bound as [`affine`] reads it
 /// (`max|w| max|x| (cols + 1)`), refused at `2^126`; the sum runs in `i64` only where that joint bound is under `2^62`, and the integer is the
@@ -415,7 +415,7 @@ impl Constitution {
         }
     }
 
-    /// [definition; theory, November 13, the junction record §7] **The tick's return** ([`Declaration::junction`]), after a tick past the
+    /// [definition] **The tick's return** ([`Declaration::junction`]), after a tick past the
     /// first: at each site the chart `ℓ = L r̂(x^k) + ℓ_b` (one affine of the tick's opening chart, at the grains the carry's leak is read at), the
     /// reflection `Γ` ([`junction_gamma`]) and `x^(k+1) = v^k + release(Γ (v^k − x^(k−1)), 30)` an entry, with `x` holding `v^k` and `prev` the
     /// state the tick before began from. The reads are kept in the cell for the reverse.
@@ -437,7 +437,7 @@ impl Constitution {
         Ok(())
     }
 
-    /// [definition; theory, November 13, the junction record §7] **The return's reverse at its output**: with `dx` the covector `λ^(k+1)` of the
+    /// [definition] **The return's reverse at its output**: with `dx` the covector `λ^(k+1)` of the
     /// state the return formed, each site's chart covector `δℓ` and the output's covector `(1 + Γ) λ^(k+1)` written over `dx`
     /// ([`junction_return`]); returns `δℓ` (`[t]`) and what the state two ticks back takes, `−Γ λ^(k+1)` (`[t][D]`).
     pub(crate) fn junction_back(&self, cell: &TickCell, dx: &mut [i64]) -> Result<(Vec<i64>, Vec<i64>)> {
@@ -456,7 +456,7 @@ impl Constitution {
         Ok((dl, back))
     }
 
-    /// [definition; theory, November 13, the junction record §7] **The return's chart's reverse**: `Σ_t δℓ_t r̂_tᵀ` into `L`, `Σ_t δℓ_t` into `ℓ_b`,
+    /// [definition] **The return's chart's reverse**: `Σ_t δℓ_t r̂_tᵀ` into `L`, `Σ_t δℓ_t` into `ℓ_b`,
     /// and `Lᵀ δℓ_t` through the lane adjoint of the tick's opening chart into the covector of the state the tick began from.
     pub(crate) fn junction_chart_back(&self, cell: &TickCell, dl: &[i64], reaches: &Reaches, dx: &mut [i64], g: &mut [i128]) -> Result<()> {
         let (l, dw, lanes) = (&self.layout, self.declaration.width, self.declaration.lanes);
@@ -476,7 +476,7 @@ impl Constitution {
     }
 }
 
-/// [definition; agent-inferred, November 3, §16.34] **A site's strand mate for pair contact `e`**: the site before it at an
+/// [definition] **A site's strand mate for pair contact `e`**: the site before it at an
 /// even `e`, the one after at an odd, `None` past the region's ends. The parity survives growth by copies (a contact's copy
 /// stands at `c · f/2 + e`, `f/2` even), so a grown merge reads the old one exactly.
 pub fn strand_mate(t: usize, e: usize, sites: usize) -> Option<usize> {
@@ -489,7 +489,7 @@ pub fn strand_mate(t: usize, e: usize, sites: usize) -> Option<usize> {
 
 impl Constitution {
 
-    /// [measurement; theory, November 12, G90's first branch] **The carry circles' leaks and charges over a read pair chart**
+    /// [measurement] **The carry circles' leaks and charges over a read pair chart**
     /// (`TickRead::pair_read`, `[t][D]`), from the forward's own arithmetic on the chart the realization read: at every site and carry circle
     /// the leak read `ℓ = L r̂ + ℓ_b` on `2^(−16)` (the `ℓ` of [`carry_gate`]), and the circle's charge after the site, `|Q(t)|` on `2^(−16)`
     /// (the floor of the square root of `Q_re² + Q_im²`), the scan run as the forward runs it ([`Declaration::carry`]): `Q(t) = κ(t) b(t) +
@@ -503,7 +503,7 @@ impl Constitution {
         if d.carry == 0 {
             return refuse("a field without carry circles has no leak");
         }
-        // [the lead, November 19] This ruler scans the unpumped move; a pumped circle's charge it would misread.
+        // This ruler scans the unpumped move; a pumped circle's charge it would misread.
         if d.pump {
             return refuse("a reading of the carry's leaks on a field whose circles are pumped (the ruler scans the unpumped move)");
         }
@@ -544,7 +544,7 @@ impl Constitution {
         Ok((leak, charge))
     }
 
-    /// [measurement; theory, November 11 18:33, part P2] **The carry circles' gates over a region's open sites** ([`CarryGates`]): from the forward's
+    /// [measurement] **The carry circles' gates over a region's open sites** ([`CarryGates`]): from the forward's
     /// own cells (every tick's gate and leak read, [`carry_gate`]), at each unresolved site and every tick, each circle's `|γ|` on `2^(−30)` (the
     /// floor of the square root of `γ_re² + γ_im²`) added into its sum, its `ℓ ≥ 0` counted (the friction at its founding or above), and the reads
     /// counted. A reading: the field is not changed and no other read is.
@@ -570,7 +570,7 @@ impl Constitution {
     }
 }
 
-/// [measurement; theory, November 11 18:33, part P2] **The carry circles' gates over a read's open sites** ([`Constitution::carry_gates_of`],
+/// [measurement] **The carry circles' gates over a read's open sites** ([`Constitution::carry_gates_of`],
 /// [`Realization::read_faces_gated`]): `reads` the (open site, tick) pairs read, and for each carry circle `k` the sum of `|γ|` on `2^(−30)`
 /// over them and the count of them whose leak read `ℓ` stands at `0` or above (the friction at its founding or above, a reach of at most the near
 /// field's). Integers; a mean is `modulus[k] / reads`.
@@ -627,7 +627,7 @@ pub fn bank_periods(lo: u32, hi: u32) -> Vec<u32> {
     out
 }
 
-/// [definition; the lead, November 30] **A bank circle's chart**: the turn's bias `q_b` and the leak's `ℓ_b`, both on `2^(−16)`, for a
+/// [definition] **A bank circle's chart**: the turn's bias `q_b` and the leak's `ℓ_b`, both on `2^(−16)`, for a
 /// circle of period `P` that holds two of its turns. The turn: the Cayley step closes in `P` steps where `q = 2 tan(π/P)`
 /// ([`carry_gate`]: `γ̂(q)` turns by `2 atan(q/2)`), read as `tan x = x + x³/3 + 2x⁵/15 + 17x⁷/315` at `x = π/P` on the pair covector's grain (`CONTACT_BITS`, `2^(−40)`) (at `P ≥ 3`
 /// the next term is under a grain of `q` past `P = 9`; a bank's periods start at the passage's lowest, far past it). The leak: the group

@@ -12,7 +12,7 @@ use crate::field::*;
 #[allow(unused_imports)]
 use rayon::prelude::*;
 
-/// [agent-inferred, November 1] **A term's share of its row's mass** on `2^(−63)` (§14.11): formed
+/// **A term's share of its row's mass** on `2^(−63)` (§14.11): formed
 /// once, by one division of the exact series, for the return; the declared crossing into the step,
 /// whose own release is to the material's grain.
 pub const SHARE_BITS: u32 = 63;
@@ -23,12 +23,12 @@ pub(crate) const KEY_RETURN: &str = "a contact's key return past its 128-bit car
 /// The contact covector's grain, `2^(−40)` (`δz` and `δs`).
 pub const CONTACT_BITS: u32 = COVECTOR_BITS + FACE_BITS;
 
-/// [definition; the lead, November 21, E3 of #1088] **The contact return's release**: the probe's and the key's return `δs D ŵ` summed on
+/// [definition] **The contact return's release**: the probe's and the key's return `δs D ŵ` summed on
 /// `2^(−(CONTACT_BITS + FACE_BITS))` and released to the covector's grain, `CONTACT_BITS + FACE_BITS − COVECTOR_BITS` places (the skins' own
 /// places added at a turned head). The kernel's `CONTACT_BACK`, which stood as a number with no host name.
 pub const CONTACT_BACK: u32 = CONTACT_BITS + FACE_BITS - COVECTOR_BITS;
 
-/// [definition; the lead, November 21, E3 of #1088] **The kernel's twins of the host's widths**, by their kernel names: the card crate's build
+/// [definition] **The kernel's twins of the host's widths**, by their kernel names: the card crate's build
 /// script writes each as a `#define` of the kernels' generated `widths.cuh` from this list, so a width is declared once, here, and the
 /// kernel cannot drift from it (the twins of November 8's build order, step 2).
 pub fn kernel_widths() -> Vec<(&'static str, i128)> {
@@ -44,7 +44,7 @@ pub fn kernel_widths() -> Vec<(&'static str, i128)> {
         ("TEMPER_TOP", crate::navigator::TEMPER_TOP),
         ("LN2_FACE_BITS", i128::from(crate::navigator::LN2_FACE_BITS)),
         ("PACE_BITS", i128::from(crate::navigator::PACE_BITS)),
-        // [the lead, December 1] the codes' grain, which the fovea's evidence is read in
+        // the codes' grain, which the fovea's evidence is read in
         ("READ_BITS", i128::from(READ_BITS)),
     ]
 }

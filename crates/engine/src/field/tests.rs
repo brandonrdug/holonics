@@ -226,12 +226,12 @@ fn covector_matches_the_codes_difference() {
     const PATH: [bool; 7] = [false, true, false, false, true, false, true];
     let port = Port { start: 4, void: 0, target: &[2, 3], boundary: false, stop: None, heard: None, window: false, letters: false };
     let bounded = Port { boundary: true, ..port };
-    // [the unified-theory reading of November 6, 11:49] And a port on its letters off the void, with its middle place resolved
+    // And a port on its letters off the void, with its middle place resolved
     // (the writer's own state given its end).
     let lettered = Port { letters: true, target: &[2, 3, 1], ..port };
-    // [the depth rings, November 6] And with a depth ring among the turned sets (its rate the located increment alone, no
+    // And with a depth ring among the turned sets (its rate the located increment alone, no
     // skin, no moment).
-    // [the unified-theory reading of November 6, 10:31] And under the bare stretch (`Constitution::bare_stretch`: past the last arrival
+    // And under the bare stretch (`Constitution::bare_stretch`: past the last arrival
     // a silent place runs at the bare rate and returns nothing), declared beside the one-rate stretch.
     for (still, depth, bare, r) in [(0usize, 0usize, false), (1, 0, false), (2, 0, false), (0, 1, false), (1, 1, false), (0, 0, true), (1, 0, true)].into_iter().flat_map(|(still, depth, bare)| [(still, region()), (still, Region { acts: None, classes: &CLASSES, unresolved: &OPEN, faces: &carried, locked: &[], echo: &[], domain: None, port: None, before: false, strand: false, past: false, second: false, targets: None, stretches: None }), (still, Region { acts: None, classes: &CLASSES, unresolved: &PORTED, faces: &[], locked: &[], echo: &[], domain: None, port: Some(port), before: false, strand: false, past: false, second: false, targets: None, stretches: None }), (still, Region { acts: None, classes: &CLASSES, unresolved: &PORTED, faces: &[], locked: &[], echo: &[], domain: None, port: Some(bounded), before: false, strand: false, past: false, second: false, targets: None, stretches: None }), (still, Region { acts: None, classes: &CLASSES, unresolved: &PATH, faces: &[], locked: &[], echo: &[], domain: None, port: Some(bounded), before: false, strand: false, past: false, second: false, targets: None, stretches: None }), (still, Region { acts: None, classes: &CLASSES, unresolved: &PATH, faces: &[], locked: &[], echo: &[], domain: None, port: Some(lettered), before: false, strand: false, past: false, second: false, targets: None, stretches: None })].map(|(still, r)| (still, depth, bare, r))) {
         let mut field = shaped_with(Declaration { depth, ..tiny_declaration(still) });
@@ -300,7 +300,7 @@ fn covector_matches_the_codes_difference() {
     assert!(16 * seams <= read, "read {read} probes, {seams} on a seam at the smallest step");
 }
 
-/// [definition; agent-inferred, November 1; November 3, §16.38] **A still head weighs its faces, not its distances** (the
+/// [definition] **A still head weighs its faces, not its distances** (the
 /// dispersing field's §2.3, and conservation of faces): with every key and probe zero (so every site shares one class and
 /// meets every other, every source known), a still field's sources are one face and share its mass alike at every distance,
 /// to the shares' rounding (§14.11: each term keeps its own exponent); with its strand contacts silent it still reads the
@@ -338,7 +338,7 @@ fn the_falloff_weighs_a_source_by_the_octave_of_its_distance() {
     assert_eq!([1usize, 2, 3, 4, 5, 7, 8, 1000].map(octave), [0, 1, 1, 2, 2, 2, 3, 9]);
 }
 
-/// [definition; agent-inferred, November 1] **The class lists and the support** (§2.5, §12): each
+/// [definition] **The class lists and the support** (§2.5, §12): each
 /// site's class is its unframed word's shells over the head's first `b` modes; the lists are a stable
 /// counting sort, each class's definite sites first; a site's support is its near field and the
 /// definite members of its class past it, each site once, never itself (§14.1: directional).
@@ -394,7 +394,7 @@ fn the_classes_are_the_word_s_sheets_and_the_support_is_symmetric() {
     }
 }
 
-/// [definition; agent-inferred, November 1] **A lock is greatest at the equal word** (§2.1, §12, §15.2):
+/// [definition] **A lock is greatest at the equal word** (§2.1, §12, §15.2):
 /// the score of every met pair is the lock of the receiver's modes against the source as it arrives
 /// ([`lock`]), which at a still head is never above the receiver's own `|a|²/2` and reaches it exactly
 /// at an equal word; and each row's shares (its sources' and its crowds') sum to its whole `2^63` to
@@ -449,7 +449,7 @@ fn framed_field_reads_place() {
     assert!(order.iter().enumerate().any(|(n, &t)| permuted[n] != faces[t]));
 }
 
-/// [definition; §16.47, Brandon, November 5 17:32] **The step fluxes**: every section deposits its step at its size with no
+/// [definition] **The step fluxes**: every section deposits its step at its size with no
 /// reread (none is read after it), and over a few sections the regions' code falls from the founding's.
 #[test]
 fn fluxing_deposits_lower_the_code() {
@@ -841,7 +841,7 @@ fn drawn_classes(seed: u64, sites: usize, alphabet: usize) -> Vec<usize> {
         .collect()
 }
 
-/// [definition; agent-inferred, November 1] **The skin decay** (§12): one at no distance, one e-fold
+/// [definition] **The skin decay** (§12): one at no distance, one e-fold
 /// a radian of turn (`D(a + b) = D(a) D(b)` to the exponent's grain), read by the distance alone, and zero once it
 /// falls below the frames' grain, so a fine ring is heard only a few sites away and a coarse one far.
 #[test]
@@ -911,7 +911,7 @@ fn the_covector_matches_the_code_across_the_far_support() {
                     };
                     halvings += h;
                     let code = |f: &Constitution| f.code(&r).unwrap().0;
-                    // [agent-inferred, November 2] The slope through a wide window: a line fitted to 17 reads at
+                    // The slope through a wide window: a line fitted to 17 reads at
                     // `k δ/2`, `k = −8..8` (`±4δ`), read as its change over `2δ`, `4 Σ k c_k / Σ k²`; a window that
                     // crosses a sheet at any read is left out. Why: the integer forward's releases jump at steps no
                     // seam marks, and the paced field (§16) jumps more often, so one central difference cannot
@@ -954,11 +954,11 @@ fn the_covector_matches_the_code_across_the_far_support() {
 }
 
 
-/// [definition; agent-inferred, November 2] **A listener's founding row keeps its near field** (§15.10, §16.20):
+/// [definition] **A listener's founding row keeps its near field** (§15.10, §16.20):
 /// on a crib-sized region (420 sites, no word recurring, every other site of the last 40 open, so each open
 /// site's near field holds keyed sites: a site with no key is no source, §16.20), at the founding, an open
 /// receiver's row puts more of its mass on its near field than on its loudest far source, on the mean over
-/// its rows, at the listener's own temperature (`β = 2` at this reach, §16.20). [measurement, November 2] The
+/// its rows, at the listener's own temperature (`β = 2` at this reach, §16.20). The
 /// test prints it beside the class receiver's gain (`−2`), where the loudest far source outweighs the keyed near
 /// field (0.40 of a row against 0.14; at the listener's 0.035 against 0.30), the reason a listener's gain is its
 /// own. (The record's §15.10 read both before §16.20 at `β = 0` on a contiguous open block: the near field 0.818
@@ -1000,7 +1000,7 @@ fn a_listener_s_founding_row_keeps_its_near_field() {
 
 
 
-/// [agent-inferred, November 2] **The pace's covector against its code** (§16, Law 1): on the shaped field (every
+/// **The pace's covector against its code** (§16, Law 1): on the shaped field (every
 /// family drawn, the paces too, so the clocks run off the byte place at fractional, stopping and fast rates), on the
 /// plain region and a long far-support region, each paced head's three largest pace entries are read by the slope
 /// of the code over two windows, `±4δ` and `±8δ` (17 reads each, a line fitted), and both agree with the covector's
@@ -1176,7 +1176,7 @@ fn silent_moment_face(mut field: Constitution) -> Constitution {
     field
 }
 
-/// [definition; agent-inferred, November 2, §16.22] **A site opens on its moment**: two sites whose own class and both
+/// [definition] **A site opens on its moment**: two sites whose own class and both
 /// neighbours' agree open on one face where the moment's chart is silent, and apart where it reads their moments, which
 /// differ past the trigram (the word each stands in); a field with no turned mode has no moment and opens them alike.
 /// At the founding the moment encodings are zero, so the chart adds nothing: the faces are as before.
@@ -1205,7 +1205,7 @@ fn a_site_opens_on_its_moment() {
     assert_eq!(field.faces(&region()).unwrap(), silent.faces(&region()).unwrap());
 }
 
-/// [theory, November 13, the design record of that day §4.4a; P60 item 1c] **A place's cavity opening is its masked opening**: at every
+/// **A place's cavity opening is its masked opening**: at every
 /// place of each fixture region, written or open, the cavity opening formed from the region's standing sums
 /// ([`Constitution::cavity_openings`]) against the built opening of the region with that place unresolved and silent ([`Constitution::opening`]).
 /// The difference is printed by word, in the opening's last place (`2^(−16)`), and is not assumed zero: the cavity moment recomposes the
@@ -1273,12 +1273,12 @@ fn opening_code(field: &Constitution, region: &Region) -> i64 {
 const LONG: [usize; 16] = [2, 0, 4, 1, 1, 3, 0, 2, 4, 4, 1, 0, 3, 2, 1, 0];
 const LONG_OPEN: [bool; 16] = [false, false, true, false, false, false, true, true, false, false, false, true, false, false, false, true];
 
-/// [theory, November 13, P60 item 1h] **The opening's comparison returns its code's covector**: on tiny fields with the opening's lift (paced
+/// **The opening's comparison returns its code's covector**: on tiny fields with the opening's lift (paced
 /// heads, every family drawn), for each family the entries with the largest covectors are moved by `±δ` and the summed opening code's change is
 /// compared with the covector's prediction, as [`covector_matches_the_codes_difference`] reads the last tick's: the encoding's rows and bias
 /// through `tied`, the lift and its bias, the unresolved row, the neighbours' strand rows, the moment's chart and bias, the moment encodings
 /// (the others' terms) and the paces (their clocks). The opening's read crosses no sheet (the lane chart is smooth), so every probe is read.
-/// [the lead, November 18, the frontier record §6] Read again under the known stream (a ruler's forward at `3`), where the compared opening is
+/// Read again under the known stream (a ruler's forward at `3`), where the compared opening is
 /// the retarded one: the same families are reached but the two after rows, which take no covector there.
 #[test]
 fn the_opening_comparison_s_covector_matches_its_codes_difference() {
@@ -1341,7 +1341,7 @@ fn the_opening_comparison_s_covector_matches_its_codes_difference() {
     }
 }
 
-/// [theory, November 13, P60 items 1b and 1h] **A place's own row, own moment term and own stride are no operand of its comparison**: on the
+/// **A place's own row, own moment term and own stride are no operand of its comparison**: on the
 /// forward, a place's cavity opening and its opening face stand when the class written there changes (to every other class, written or open),
 /// to the moment's release carried through the chart (the bound of [`a_place_s_cavity_opening_is_its_masked_opening`]); on the return, one
 /// place's comparison alone, at a place whose class is written nowhere else in the region, returns nothing to that class's strand rows and
@@ -1405,7 +1405,7 @@ fn a_place_s_comparison_reaches_nothing_of_its_own() {
     }
 }
 
-/// [theory, November 13, P60 items 1a, 1f and 3] **A learner founds the opening's lift and keeps every line**: the founded learner's text equals
+/// **A learner founds the opening's lift and keeps every line**: the founded learner's text equals
 /// the source's but the declaration's head (`v14g` with the opening's word), the material, first and second moments (each the source's with the
 /// block appended), and the parts line (the opening's octave appended at 0); its field reads the same last-tick faces, restores from its text,
 /// and a section on it returns the opening's codes. A field read without the block reads as the declaration without it.
@@ -1635,7 +1635,7 @@ impl Realization for RegionsCounted {
     }
 }
 
-/// [agent-inferred, November 5] **A finished problem leaves the release's reads**: written together, each problem is written
+/// **A finished problem leaves the release's reads**: written together, each problem is written
 /// as it is alone, the same bits, and a read meets only the problems that still have a place to draw.
 #[test]
 fn a_finished_problem_leaves_the_reads() {
@@ -1658,7 +1658,7 @@ fn a_finished_problem_leaves_the_reads() {
     }
 }
 
-/// [measurement; the unified-theory reading of November 5, 18:53, its check 1] **The room past the front is heard only
+/// [measurement] **The room past the front is heard only
 /// through the near field**: a writer's state (its question resolved, the places of its first octaves resolved from a truth,
 /// the rest open and silent) read over the whole room and over the room cut past the front octave's end; at and before the
 /// front, cut at the end itself, some of the front's open faces differ, and cut `NEAR − 1` places past it every face is the
@@ -1692,7 +1692,7 @@ fn the_room_past_the_front_is_heard_only_through_the_near_field() {
     }
 }
 
-/// [definition; the unified-theory reading of November 6, 10:31] **Past the last arrival the bare rate**: under
+/// [definition] **Past the last arrival the bare rate**: under
 /// `Constitution::bare_stretch` every silent place past the region's last arrival runs at one on a turned head (its clock the place
 /// count), reads no face and takes no covector, while a silent place between arrivals keeps its own face's rate.
 #[test]
@@ -1720,7 +1720,7 @@ fn past_the_last_arrival_a_place_runs_at_the_bare_rate() {
     assert!(between, "a blank between arrivals never ran off the bare rate");
 }
 
-/// [definition; the unified-theory reading of November 6, 06:50, E] **A cut room reads and returns the whole room's bits**: the
+/// [definition] **A cut room reads and returns the whole room's bits**: the
 /// opening (the question resolved, every answer place silent) compared at its boundary at a few heard places, the front and
 /// far ones, with its room cut to their windows ([`Port::window`]), reads every tick's state at each heard place, each heard
 /// face, the port's code and the whole covector (the clock's among it) bit for bit as the whole room does, and meets fewer
@@ -1772,7 +1772,7 @@ fn a_cut_room_reads_and_returns_the_whole_rooms_bits() {
     }
 }
 
-/// [definition; theory, November 16 20:39Z] **A draft is redrawn once, place by place, the rest of its run kept**: the refine takes as many
+/// [definition] **A draft is redrawn once, place by place, the rest of its run kept**: the refine takes as many
 /// reads as the longest draft has places, keeps every place past each draft and the void out of each draft, keyed by its seed (the same
 /// seed the same bits), and a draft of no places is the run as written.
 #[test]
@@ -1839,7 +1839,7 @@ fn a_read_releases_a_run() {
     let _ = fewer;
 }
 
-/// [definition; the unified-theory reading of November 5, 22:38] **A void never unwrites a letter**: at every read of the
+/// [definition] **A void never unwrites a letter**: at every read of the
 /// sweeps every place written as a letter stays that letter (a place before the last letter draws from its letters, only a
 /// place past every letter from its whole face), the closing law still holds, and some write still ends before its last
 /// place, in one place a read and in runs.
@@ -1879,10 +1879,10 @@ fn a_void_never_unwrites_a_letter() {
     assert!(closed_early, "no write ended before its last place");
 }
 
-/// [definition; the unified-theory reading of November 6, 03:08] **A given length is kept**: with each answer's length given,
+/// [definition] **A given length is kept**: with each answer's length given,
 /// every write holds exactly that many letters and the void past them, in the sweeps and through the refine passes, in runs and
 /// one place a read.
-/// [definition; the unified-theory reading of November 6, 07:21] **One end, one draw, conditioned on the room**: a profile whose
+/// [definition] **One end, one draw, conditioned on the room**: a profile whose
 /// void mass rises to one half draws every `u` within the room (unconditioned, a `u` above one half ran to the room's end), the
 /// end at the first place past `u` of the largest void mass, exactly; a profile of totals that differ reads its shares, not its
 /// masses; no void mass anywhere is the room's extent.
@@ -1931,7 +1931,7 @@ fn a_given_length_is_kept() {
     }
 }
 
-/// [definition; the unified-theory reading of November 5, 22:38] **The writer's region ends `NEAR` places past its lowest
+/// [definition] **The writer's region ends `NEAR` places past its lowest
 /// void**: past a resolved void the read's faces are the region's cut there, every open place's face that of the cut region,
 /// none past the cut; before any void, and under the whole room, the region is read whole.
 #[test]
@@ -2071,7 +2071,7 @@ fn tower_covector(field: &Constitution, region: &Region) -> Vec<i128> {
     field.both_reads_mean(g)
 }
 
-/// [measurement; the lead, November 17, the level's design record §6] **The level's links are its forward's own, and the covector
+/// [measurement] **The level's links are its forward's own, and the covector
 /// read at its locus is the one its return consumes**: [`Constitution::level_links`] gives [`Constitution::level_trace`]'s reading
 /// with every link in its shape; at the founding the prolonged rows are zero; and on a live tower the prolongation's bias takes the
 /// chart of that covector, epoch by epoch (`δb_B = Σ_j release(Σ_(t∈e_j) h_k(φ_t) δx_t, 30)`), as the reverse deposits it.
@@ -2134,7 +2134,7 @@ fn a_tower_founded_on_a_field_reads_its_faces() {
     assert_eq!(Learner::from_text(&learner.to_text()).unwrap(), Learner { last: None, ..learner });
 }
 
-/// [definition; the lead, November 17] **The store's leak** ([`Learner::leak`]): a learner with a leak deposits the unleaked learner's
+/// [definition] **The store's leak** ([`Learner::leak`]): a learner with a leak deposits the unleaked learner's
 /// step and then relaxes every entry by `release(θ, leak)`; an entry held by its rate does not leak; the leak is carried in the learner's
 /// text, a state without the line has none, and a leak under one bit or past the carrier is refused.
 #[test]
@@ -2177,7 +2177,7 @@ fn the_stores_leak_relaxes_each_entry_after_its_step_and_is_carried_in_the_text(
     }
 }
 
-/// [definition; the lead, November 18] **The step's carried remainder** ([`Learner::remainder`]): at a rate where the truncated step
+/// [definition] **The step's carried remainder** ([`Learner::remainder`]): at a rate where the truncated step
 /// leaves a face-grain entry where it stands, the learner that carries its remainders moves it; over the sections the released steps and
 /// the remainder left sum to the finer steps with nothing lost; from one state the moments read the covector alone; and the remainders are carried in the
 /// learner's text, a state without the line has none, and a remainder outside one grain is refused.
@@ -2320,7 +2320,7 @@ fn a_lane_founded_beside_a_field_reads_its_faces() {
     assert_eq!(back, laned);
 }
 
-/// [definition; the lead, November 17] **A lane founded beside a field with triads keeps every face and every product**: on the drawn triad
+/// [definition] **A lane founded beside a field with triads keeps every face and every product**: on the drawn triad
 /// fixtures, with carry circles and without (every triad's return off zero, so every product reaches the face), the laned field reads
 /// every face the field read; the triads' charts' columns over the lane and their return's rows into it are zero and every standing entry
 /// of the three families keeps its place; the families tile the material and the text restores it; and the laned learner keeps every
@@ -2474,7 +2474,7 @@ fn grown_learner() -> Learner {
     learner.contacted(4, &stream).unwrap()
 }
 
-/// [definition; theory, November 10 19:05] **The founded parts tile the grown entries**: each of the fifteen parts holds entries, the
+/// [definition] **The founded parts tile the grown entries**: each of the fifteen parts holds entries, the
 /// old entries and `W`'s lane rows hold none, and a new contact's `W` column, `a` row and `b` row are its parts' at every face
 /// coordinate (the lane's included).
 #[test]
@@ -2509,7 +2509,7 @@ fn the_founded_parts_hold_the_lane_and_the_new_contacts() {
     assert!(parts[l.q] == OLD_PART && parts[l.q + 8] == 6);
 }
 
-/// [definition; theory, November 10 19:05] **The cosine rule**: a part whose two displacements run along one line (`c = 1`) goes one octave
+/// [definition] **The cosine rule**: a part whose two displacements run along one line (`c = 1`) goes one octave
 /// faster, one that reverses (`c = −1`) one slower, one at exactly `c = 1/2` rests, and a part with no travel goes slower; never
 /// under the old rate (`octaves 0`) nor past the rate's own bits; the travel is read from three materials by [`part_travel`].
 #[test]
@@ -2549,7 +2549,7 @@ fn the_cosine_rule_moves_a_part_one_octave_by_its_travel() {
     assert_eq!(t[0].entries, 64);
 }
 
-/// [measurement; theory, November 11] **The lap's mean of the material** ([`MaterialMean`]): each entry's sum over the states joined,
+/// [measurement] **The lap's mean of the material** ([`MaterialMean`]): each entry's sum over the states joined,
 /// released to the nearest with a half away from zero; the field it is released onto keeps its own material, and the entries that
 /// differ are counted with their squared distance; refused before a state joined and on a material of another length.
 #[test]
@@ -2583,7 +2583,7 @@ fn the_laps_mean_is_each_entrys_sum_released_to_the_nearest() {
     assert!(MaterialMean::new(base.material_len() + 1).released(&base).is_err());
 }
 
-/// [definition; theory, November 10 19:05] **A part steps at its own rate, and every part at the old rate is the plain deposit**: with
+/// [definition] **A part steps at its own rate, and every part at the old rate is the plain deposit**: with
 /// the parts' octaves zero, three sections give the plain learner's material and moments bit for bit; with a part at `k` octaves its
 /// entries' step is the deposit's at `rate − k` and the old entries' the plain rate's; and the parts' rates round-trip through the
 /// learner's text, a state without them reading as none.
@@ -2622,7 +2622,7 @@ fn a_part_steps_at_its_own_rate_and_the_plain_rate_is_the_plain_deposit() {
     assert_eq!(stripped, grown_learner_text_of(&fast), "the state's other lines are a plain state's");
 }
 
-/// [measurement; theory, November 12, G96's third branch] **The predicted change by part is the total's partition**: a covector and a
+/// [measurement] **The predicted change by part is the total's partition**: a covector and a
 /// step on one part's entries alone give that part the total and every other part zero; on the grown learner with its parts at their
 /// own rates, each section's parts sum to its predicted change less at most one unit a family and part (the releases' floors), and a
 /// part that holds no entry reads zero; without parts' rates the reading still partitions, no contact new.
@@ -2672,7 +2672,7 @@ fn grown_learner_text_of(learner: &Learner) -> String {
     plain.to_text()
 }
 
-/// [definition; theory, November 12 00:20] **An entry steps at its own rate where the learner carries it**: own rates equal to the parts'
+/// [definition] **An entry steps at its own rate where the learner carries it**: own rates equal to the parts'
 /// give the parts' deposit bit for bit over three sections; rates of their own (some entries under the base word, some over it) step each
 /// entry at its own rate; the line trails the state and round-trips through the learner's text, a state without it reads as none, and a
 /// line that is not one count an entry, or that holds a rate of zero or one past the step's carrier, is refused.
@@ -2714,7 +2714,7 @@ fn an_entry_steps_at_its_own_rate_where_the_learner_carries_it() {
     }
 }
 
-/// [measurement; theory, November 10 19:05] The founded parts and their travel read from saved states (`HOLONICS_PARTS_OLDER`,
+/// [measurement] The founded parts and their travel read from saved states (`HOLONICS_PARTS_OLDER`,
 /// `HOLONICS_PARTS_OLD`, `HOLONICS_PARTS_NOW`, `HOLONICS_PARTS_BEFORE`: the paths of three learner states of one line and the contact
 /// count before the growth): the entries each part holds and its travel's cosine in millionths, printed as `PART name entries c`, the
 /// line `tools/part_rates.py` is checked against. Reads saved text and computes no model; ignored by default.
@@ -2746,7 +2746,7 @@ fn circled_shaped(still: usize) -> Constitution {
     drawn(grown)
 }
 
-/// [definition; theory, November 11 17:25 and November 12] **The carry circles' declaration**: `C` even and at most `f/2` is admitted; `C = 0` is
+/// [definition] **The carry circles' declaration**: `C` even and at most `f/2` is admitted; `C = 0` is
 /// the `hnn-field-v14` line exactly (twelve words), `C > 0` writes `hnn-field-v14e` with `C` its thirteenth word and round-trips; the retired
 /// carries' heads (`hnn-field-v14k`, founded at zero friction, and `hnn-field-v14t`, the leak's linear chart) and a `v14e` head with no circle are
 /// refused.
@@ -2769,7 +2769,7 @@ fn the_carry_circles_are_even_among_the_contacts_and_the_retired_carries_are_ref
     assert!(Declaration::from_text(&format!("{} 0", plain.replacen("hnn-field-v14 ", "hnn-field-v14e ", 1))).is_err());
 }
 
-/// [definition; theory, November 11 17:25 and November 12, G96's third branch; `CarryGate.lean`] **The gate keeps its circle and its friction on
+/// [definition] **The gate keeps its circle and its friction on
 /// the leak's log chart**: at `q = ℓ = 0` the founded friction `d = 2^14` (`1/4`) and the gate `2^32/5` to the nearest (`|γ| = 4/5`); the turn
 /// alone is the Cayley tick at that friction (`q = 2` gives `4i/5`); `ℓ = 2` gives `d = 1`, which halves the turn; each whole step of `ℓ` doubles
 /// the friction, and from `ℓ = −14` down it keeps one grain; over a sweep of `q` and `ℓ` the friction is monotone in `ℓ`, stands between
@@ -2815,7 +2815,7 @@ fn the_carry_gate_keeps_its_circle_and_its_friction() {
     assert!(gate(0, i128::from(i64::MAX) + 1).is_err(), "a leak read past 64 bits");
 }
 
-/// [definition; theory, November 12, G96's third branch; `CarryGate.lean`, `leak_hasDerivAt`] **The gate's return reads the leak chart's
+/// [definition] **The gate's return reads the leak chart's
 /// derivative at every read**: with a fixed `δγ`, `δℓ = ln 2 · d · δd` where `δd = −Re(conj(γ) δγ)/(1 + d)`: against that product read at the
 /// friction's word, within a part in `2^10` wherever the word holds at least 64 grains; below the floor the chart's own derivative stands,
 /// nonzero and under the floor's (`2^ℓ` smaller).
@@ -2843,7 +2843,7 @@ fn the_gates_return_reads_the_leak_charts_derivative() {
     }
 }
 
-/// [definition; theory, November 12, G98; `CarryGate.lean`, `coupling_leak_zero`, `gate_and_coupling`, `charge_le`, `coupling_hasDerivAt`]
+/// [definition]
 /// **The drive is charged through the leak**: the coupling `κ = N₀ d/(1 + d)` is `2^30` at the founded friction, so there the coupled drive is
 /// the drive bit for bit and the coupled scan is the sum form's; `κ` is monotone in the friction and under `N₀`, and with the gate `|γ| + κ/N₀`
 /// is one within two grains; along a strand of the reach's sites under a constant drive (a turn of zero and of one), the coupled charge stays
@@ -2924,14 +2924,14 @@ fn the_drive_is_charged_through_the_leak() {
     }
 }
 
-/// [definition; the lead, November 18, the record of the two streams §19] **More carry circles keep every face, every standing circle and a
+/// [definition] **More carry circles keep every face, every standing circle and a
 /// tower's level** ([`Constitution::more_carry`]): on a field with circles and every family drawn, two more circles follow the standing ones
 /// as the last complex contacts; every face of the law and of a strand is kept bit for bit; a standing circle keeps its number, its turn
 /// row, its leak row and its gates; the new circles' `W` columns, leak rows and biases stand at zero and their turn rows are drawn; the new
 /// `W` columns have a covector; the map carries every standing entry once. On a tower with its one-sided block the level's entries are
 /// carried as they stood and a strand's faces are kept. A field with no circles, an odd count and a field with triads are refused. The
 /// learner keeps every standing moment, opens the new entries as a growth opens them and round-trips through its text.
-/// [definition; the lead, November 30, #1314] **The circle bank read through the symbols' chart**: founded at zero every strand face is
+/// [definition] **The circle bank read through the symbols' chart**: founded at zero every strand face is
 /// the field's; with its columns planted the faces move, the text round-trips, and the columns' covector matches the code's difference.
 #[test]
 fn a_chart_founded_at_zero_keeps_every_face_and_its_columns_return_their_codes_difference() {
@@ -2968,7 +2968,7 @@ fn a_chart_founded_at_zero_keeps_every_face_and_its_columns_return_their_codes_d
         eprintln!("CHART_PROBE k={k} measured={measured} predicted={predicted}");
     }
     assert!(read > 0 && 4 * agree >= 3 * read, "the columns' covector against the code's difference: {agree} of {read}");
-    // [the lead, December 1] the symbols' side is material too: its covector, laid after the columns', against the code's difference
+    // the symbols' side is material too: its covector, laid after the columns', against the code's difference
     let wl = planted.chart.as_ref().unwrap().w.len();
     let sides = &g[at + wl..at + planted.chart.as_ref().unwrap().material_len()];
     assert!(sides.iter().any(|&v| v != 0), "the symbols' side takes a covector: {sides:?}");
@@ -2983,7 +2983,7 @@ fn a_chart_founded_at_zero_keeps_every_face_and_its_columns_return_their_codes_d
         eprintln!("CHART_CHI_PROBE a={k} measured={measured} predicted={predicted}");
     }
     assert!(read > 0 && 4 * agree >= 3 * read, "the symbols' side's covector against the code's difference: {agree} of {read}");
-    // [the lead, December 1] The facets drive the circles they read, and the chart's read returns through those circles: the drive
+    // The facets drive the circles they read, and the chart's read returns through those circles: the drive
     // weights of the chart's circles (the `b` chart's rows there) take the covector the code's difference reads, the chart's paths
     // through the circles included (until December 1 the chart's return stopped at its columns, and these rows' covector missed it).
     let l = planted.layout.clone();
@@ -3005,7 +3005,7 @@ fn a_chart_founded_at_zero_keeps_every_face_and_its_columns_return_their_codes_d
         }
     }
     assert!(4 * agree >= 3 * read, "the chart's circles' drive rows against the code's difference: {agree} of {read}");
-    // [the lead, December 1] The balance: each chart circle's charge read beside its own one period back; with its columns planted, its
+    // The balance: each chart circle's charge read beside its own one period back; with its columns planted, its
     // columns and the chart circles' drive rows take the code's difference (the difference returns to both charges it reads).
     let mut balanced = planted.clone();
     {
@@ -3050,7 +3050,7 @@ fn a_chart_founded_at_zero_keeps_every_face_and_its_columns_return_their_codes_d
     assert!(4 * agree >= 3 * read, "the drive rows under the balance against the code's difference: {agree} of {read}");
 }
 
-/// [definition; the lead, December 1] **The fovea founded at zero keeps every face, and its map returns the code's difference**: on a strand
+/// [definition] **The fovea founded at zero keeps every face, and its map returns the code's difference**: on a strand
 /// that repeats itself the fovea's shares stand where the repeat's earlier symbol is, a fovea founded at zero leaves every face as it was,
 /// and with its map over the read's word (`K`, `[D][D]`) planted the map's covector matches the code's difference (its placement is held:
 /// what it reads moves no share).
@@ -3076,7 +3076,7 @@ fn a_fovea_founded_at_zero_keeps_every_face_and_its_map_returns_the_codes_differ
     let pass = planted.strand_pass(&classes, true, past).unwrap();
     let mut g = vec![0i128; planted.material_len()];
     planted.strand_returned(&classes, &classes, &pass, &mut g).unwrap();
-    // [the lead, December 1] the parafovea: founded at zero every face is as it was, and planted its map's covector meets the code too
+    // the parafovea: founded at zero every face is as it was, and planted its map's covector meets the code too
     let mut plain_pre = planted.clone();
     let before = plain_pre.strand_pass(&classes, false, past).unwrap().faces;
     plain_pre.fovea = Some(plain_pre.fovea.as_ref().unwrap().with_preview().unwrap());
@@ -3106,7 +3106,7 @@ fn a_fovea_founded_at_zero_keeps_every_face_and_its_map_returns_the_codes_differ
     assert!(read > 0 && 4 * agree >= 3 * read, "the fovea's map against the code's difference: {agree} of {read}");
 }
 
-/// [definition; the lead, December 1] **The fovea's shares joined with her face under a budget of their own** (`HeardJoin::Fovea`): on a
+/// [definition] **The fovea's shares joined with her face under a budget of their own** (`HeardJoin::Fovea`): on a
 /// strand that repeats itself the second face's shares are the fovea's at every place past the first repeat, and the budget's gate
 /// entries' covector matches the code's difference (the shares' placement held: what they read moves no share).
 #[test]
@@ -3150,7 +3150,7 @@ fn the_foveas_budget_joins_its_shares_with_her_face_and_its_gate_returns_the_cod
     assert!(read > 0 && 4 * agree >= 3 * read, "the budget's gate against the code's difference: {agree} of {read}");
 }
 
-/// [definition; the lead, December 2] **The prior relative to her act**: on a passage whose act reverses its prompt about a seam, the
+/// [definition] **The prior relative to her act**: on a passage whose act reverses its prompt about a seam, the
 /// fovea's centres laid from her act's first place stand at every place of the act and nowhere outside it, the prior's text round-trips,
 /// and each centre's covector under the budget is the code's difference when its log-weight moves.
 #[test]
@@ -3201,7 +3201,7 @@ fn the_foveas_prior_stands_inside_her_act_and_its_centres_return_the_codes_diffe
     assert!(read > 0 && 4 * agree >= 3 * read, "the prior's centres against the code's difference: {agree} of {read}");
 }
 
-/// [definition; the lead, December 2] **The fovea's hypotheses weighed by her state**: founded at zero every face is the state's, the
+/// [definition] **The fovea's hypotheses weighed by her state**: founded at zero every face is the state's, the
 /// weighing's text round-trips, and each kind's bias and slope, and each centre's log-weight, return the code's difference when they move.
 #[test]
 fn the_foveas_kinds_weighed_by_her_read_return_the_codes_difference() {
@@ -3267,7 +3267,7 @@ fn the_foveas_kinds_weighed_by_her_read_return_the_codes_difference() {
     assert!(read >= 6 && 4 * agree >= 3 * read, "the kinds' entries against the code's difference: {agree} of {read}");
 }
 
-/// [definition; the lead, December 2] **The fovea's own comparison**: its kinds' covector of its own code of the written symbol is that
+/// [definition] **The fovea's own comparison**: its kinds' covector of its own code of the written symbol is that
 /// code's difference when a kind's bias, slope or centre moves, and the word round-trips.
 #[test]
 fn the_foveas_own_comparison_returns_its_own_codes_difference() {
@@ -3328,7 +3328,7 @@ fn the_foveas_own_comparison_returns_its_own_codes_difference() {
     assert!(read >= 6 && 4 * agree >= 3 * read, "the own comparison against its own code's difference: {agree} of {read}");
 }
 
-/// [definition; the lead, December 2] **The kinds read the question**: widened at zero every face is the state's; the question's slopes
+/// [definition] **The kinds read the question**: widened at zero every face is the state's; the question's slopes
 /// return the code's difference through the question's mean read; and the own comparison at the centres alone leaves the held lags' and
 /// the mirrors' covector the budget's.
 #[test]
@@ -3399,7 +3399,7 @@ fn the_foveas_kinds_read_the_question_and_its_slopes_return_the_codes_difference
     assert!((0..3).any(|h| cg[at + h] != g[at + h]), "a centre takes its own comparison");
 }
 
-/// [definition; the lead, December 2] **The two receivers' meet**: the word round-trips, the joined face differs from the budget's, and
+/// [definition] **The two receivers' meet**: the word round-trips, the joined face differs from the budget's, and
 /// her logits' covector (through the fovea's map), the kinds' biases' and the centres' read against the code's difference, the precisions'
 /// own path held (a centre whose precision moves the meet most may read against it).
 #[test]
@@ -3462,7 +3462,7 @@ fn the_meet_pools_her_face_and_the_foveas_by_their_precisions_and_returns_the_co
     assert!(read >= 5 && 4 * agree >= 3 * read, "the meet's covector against the code's difference: {agree} of {read}");
 }
 
-/// [definition; the lead, December 2] **The switched series**: the word round-trips, and her logits' covector (through the fovea's map),
+/// [definition] **The switched series**: the word round-trips, and her logits' covector (through the fovea's map),
 /// the kinds' biases', the centres' and the switch's slopes' and bias's read against the code's difference.
 #[test]
 fn the_switched_series_adds_the_foveas_evidence_where_the_question_opens_it_and_returns_the_codes_difference() {
@@ -3524,7 +3524,7 @@ fn the_switched_series_adds_the_foveas_evidence_where_the_question_opens_it_and_
     assert!(read >= 8 && 4 * agree >= 3 * read, "the switched series' covector against the code's difference: {agree} of {read}");
 }
 
-/// [definition; the lead, December 2, the formal thread's G18] **The running switch**: the word round-trips; at each act's first place the
+/// [definition] **The running switch**: the word round-trips; at each act's first place the
 /// switch is the key's, and after it the key's with the act's evidence (`ρ` differs where a written place carried any); the switch's
 /// slopes' and bias's covector read against the code's difference (the evidence's path is held and reads no switch entry).
 #[test]
@@ -3585,7 +3585,7 @@ fn the_running_switch_reads_the_acts_own_evidence_after_its_key_and_its_key_retu
     assert!(read >= 4 && 4 * agree >= 3 * read, "the running switch's key's covector against the code's difference: {agree} of {read}");
 }
 
-/// [definition; the lead, December 2, the formal thread's S1] **The switch read at each place**: laid in with her read's slopes at zero and
+/// [definition] **The switch read at each place**: laid in with her read's slopes at zero and
 /// the running sum's gain at one, every place's switch is the line's as it stood and the word round-trips; with the gain at zero an act's
 /// places read the key alone; slopes over her read move the switch inside the acts and nowhere else; and their covector, her read at the
 /// place times the switch's, agrees with the code's difference.
@@ -3658,7 +3658,7 @@ fn the_switch_read_at_each_place_reproduces_the_line_at_its_founding_and_its_slo
     assert!(read >= 3 && 4 * agree >= 3 * read, "her read's slopes' covector against the code's difference: {agree} of {read}");
 }
 
-/// [definition; the lead, December 2, the formal thread's G22] **The key's own gain**: the word round-trips with its split bias; each act's
+/// [definition] **The key's own gain**: the word round-trips with its split bias; each act's
 /// row sums the switch's covector over its places, so the rows' covectors along `q̄` are the slopes' covector the return gives and their
 /// sum the act's bias's; and one act's Laplace step matches its rational form (`v = P x`, `d = 1 + ln 2 g² xᵀv`, `P − ln 2 g² v vᵀ/d`,
 /// `θ − g v/d`) within a count an entry.
@@ -3726,7 +3726,7 @@ fn the_keys_gain_takes_each_acts_covector_and_its_square_and_steps_the_key_by_sh
     assert_eq!(stepped.switch[dw + 1], fv.switch[dw + 1], "the bias outside every act takes no act's step");
 }
 
-/// [definition; the lead, December 2, the formal thread's G26] **The kinds' key read from the question alone**: the word round-trips after
+/// [definition] **The kinds' key read from the question alone**: the word round-trips after
 /// `asked`, its read slopes are the held entries (one block of the face width a kind), and with them at zero a kind's log-weight reads
 /// the question and its bias alone.
 #[test]
@@ -3756,7 +3756,7 @@ fn the_kinds_key_read_from_the_question_alone_holds_its_read_slopes() {
     assert_ne!(f.kind_terms(&read, Some(&q)), f.kind_terms(&read, None), "the question does");
 }
 
-/// [definition; the lead, December 2, the formal thread's G28] **A question's head ends where her news rises**: over a question coded
+/// [definition] **A question's head ends where her news rises**: over a question coded
 /// cheaply through its template and dearly through its operand the head ends at the operand's first place; with no rise there is no
 /// head; the word round-trips after `question`.
 #[test]
@@ -3782,7 +3782,7 @@ fn a_questions_head_ends_at_the_change_point_of_her_news() {
     assert_eq!(Constitution::from_text(&text).unwrap().to_text(), text, "the head's word round-trips");
 }
 
-/// [definition; the lead, December 2, the formal thread's G33] **The acts' edges and the close**: the word round-trips with the close's
+/// [definition] **The acts' edges and the close**: the word round-trips with the close's
 /// row; the close is the last kind, its row of slopes laid at zero after the kinds' with the biases carried; an operand's end read from the
 /// act's side stands where its tail begins.
 #[test]
@@ -3812,7 +3812,7 @@ fn the_acts_edges_lay_the_close_as_the_last_kind_and_read_the_operands_end() {
     assert_eq!(crate::field::fovea::FoveaRows::tail_start(&codes, 0, 12), 9, "the operand ends where the tail begins");
 }
 
-/// [definition; the lead, November 30] **A bank of circles at coprime periods**: its periods are primes spread by a circle's own band;
+/// [definition] **A bank of circles at coprime periods**: its periods are primes spread by a circle's own band;
 /// each circle's gate closes in its period (the `P`-fold turn of its Cayley step lands within a grain's turn of one full turn) and holds
 /// two of its turns (`|γ|` at `1 − 1/(2P)` within a grain); founded, every face of the law and of a strand is the field's before it.
 #[test]
@@ -3960,7 +3960,7 @@ fn more_carry_circles_keep_every_face_every_standing_circle_and_a_towers_level()
     assert!(back.to_text() == text && back.field == grown.field, "the grown learner reads back as itself");
 }
 
-/// [definition; theory, November 11 17:25] **A growth by carry circles keeps every face and returns through its circles**: on a field with every
+/// [definition] **A growth by carry circles keeps every face and returns through its circles**: on a field with every
 /// family drawn, [`Constitution::with_carry`] adds the circles as the last contacts (their `W` columns, leak rows and biases at zero, their turn rows
 /// drawn), reads every face bit for bit, and the circles' `W` columns have a covector; a lane keeps the faces again with the lane's columns of the
 /// circles' charts at zero; a second growth, a plain growth by contacts and a growth by copies are refused; the learner opens the circles' entries
@@ -4023,7 +4023,7 @@ fn a_growth_by_carry_circles_keeps_every_face_and_returns_through_its_circles() 
     assert_eq!(learner.to_text().lines().find(|l| l.starts_with("parts ")).unwrap().split(' ').count(), 2 + written_parts(0, 0, false, false, false, false, false).len(), "a field without carry circles writes nineteen: the plain sixteen and the first lane's letter rows");
 }
 
-/// [definition; theory, November 11 17:25 and November 12 (G98)] **The carry circles' scan is the law, site by site in strand order**: on a drawn
+/// [definition] **The carry circles' scan is the law, site by site in strand order**: on a drawn
 /// field with two circles, at every tick each plain contact is the built pair contact with its strand mate, each circle's gate is [`carry_gate`] of
 /// its charts' reads and its drive the pair's `b` coupled through the same leak ([`carry_coupling`]), and the circle's `p(t) = a(t) Qm(t)`,
 /// `Q(t) = κ(t) b(t) + γ(t) Qm(t)` hold in its strand order. With the current, the pair's
@@ -4094,7 +4094,7 @@ fn the_carry_circles_scan_is_the_law_site_by_site() {
     }
 }
 
-/// [definition; theory, November 11 17:25 and November 12 (G98)] **The carry circles' adjoint agrees with its code's central difference** on a
+/// [definition] **The carry circles' adjoint agrees with its code's central difference** on a
 /// drawn field with two circles (ticks two, three fixtures), their charts, biases and `W` columns off zero and the leak `ℓ` below zero on some sites
 /// and above on others (so the drive's coupling `κ` stands off one and its covector is read through `b` and `ℓ`): each family's three entries with
 /// the largest covectors (the circles' charts and biases, `a`, `b` and `W` among them) against
@@ -4156,7 +4156,7 @@ fn the_carry_circles_covector_matches_its_codes_difference() {
     assert!(read > 0 && 16 * seams <= read && charts_read > 0 && biases_read > 0, "read {read} probes, {seams} on a seam, {charts_read} of the charts, {biases_read} of the biases");
 }
 
-/// [definition; the lead, November 19 (G-1119-7); `CarryGate.lean`, `pumped_charge_step_le`] **The pumped gate at zero is the unpumped gate,
+/// [definition] **The pumped gate at zero is the unpumped gate,
 /// and its leak is shared**: over a sweep of `q` and `ℓ`, at `p = 0` the pumped gate, its pump, its friction and its coupling are
 /// [`carry_gate`]'s and [`carry_coupling`]'s in integers, and its return (whatever `δη`) is [`carry_gate_return`]'s; over a sweep of `p` the
 /// turn, the pump and the coupling share one leak, `|γ| + |η| + κ/N₀ ≤ 1` within three grains, and the pump stands at `p/(1 + d + n)`;
@@ -4196,7 +4196,7 @@ fn pumped_shaped(still: usize) -> Constitution {
     drawn(circled_shaped(still).with_pump().unwrap().0)
 }
 
-/// [definition; the lead, November 19] **A field pumped at zero keeps every face and returns through its pump**: [`Constitution::with_pump`]
+/// [definition] **A field pumped at zero keeps every face and returns through its pump**: [`Constitution::with_pump`]
 /// appends the pump's chart at zero; every face of the law and of a strand is the source's bit for bit and every standing entry's covector is
 /// the source's; the chart has a covector (`η`'s, `u Qm`, stands at `p = 0`); its head line is `hnn-field-v14p` and round-trips; a second pump
 /// and a field with no circles are refused; the chart is the `carry` part's; the learner keeps every standing moment, opens the chart's second
@@ -4251,7 +4251,7 @@ fn a_field_pumped_at_zero_keeps_every_face_and_returns_through_its_pump() {
     assert!(back.to_text() == text && back.field == pumped.field, "the pumped learner reads back as itself");
 }
 
-/// [definition; the lead, November 20] **A lane beside a tower's one-sided block keeps every face**: on a tower with its one-sided block drawn
+/// [definition] **A lane beside a tower's one-sided block keeps every face**: on a tower with its one-sided block drawn
 /// ([`Constitution::level_before`]) over a fine field with circles, pumped and drawn, and the opening's lift, [`Constitution::laned`] grows the
 /// fine level by one lane, the block's rows of the fine face taking the lane at zero as `B`'s do; every face of the law and of a strand (with and
 /// without the odd contacts facing the past) is the tower's before the lane, and every standing entry is carried once with its value.
@@ -4285,7 +4285,7 @@ fn a_lane_beside_a_towers_one_sided_block_keeps_every_face() {
     }
 }
 
-/// [definition; the lead, November 19] **The pumped circles' adjoint agrees with its code's central difference**, as the unpumped circles' does
+/// [definition] **The pumped circles' adjoint agrees with its code's central difference**, as the unpumped circles' does
 /// ([`the_carry_circles_covector_matches_its_codes_difference`]): on [`pumped_shaped`]'s fields (the pump's chart drawn, so `η` stands off zero at
 /// every site), each family's three entries with the largest covectors against the code's difference, the pump's chart and its bias read at
 /// least once each. The pump's budget `n = |p_re| + |p_im|` has a seam where a part of `p` crosses zero; no probe of this fixture moves one
@@ -4338,7 +4338,7 @@ fn the_pumped_circles_covector_matches_its_codes_difference() {
     assert!(read > 0 && pump_read > 0 && pump_bias_read > 0, "read {read} probes, {pump_read} of the pump's chart, {pump_bias_read} of its bias");
 }
 
-/// [definition; theory, November 11 17:25] **The carry circles are founded parts of their own**: the circles' charts and biases (part 15), their
+/// [definition] **The carry circles are founded parts of their own**: the circles' charts and biases (part 15), their
 /// `W` columns (16) and their `a` and `b` rows with the drives' biases (17, 18), over the new contacts' marks, so a field grown by circles alone
 /// has no new plain contact.
 #[test]
@@ -4355,7 +4355,7 @@ fn the_carry_circles_are_founded_parts_of_their_own() {
     assert_eq!(PART_NAMES[15], "carry");
 }
 
-/// [definition; theory, November 10 05:30] **An answer's root charge is its letters' counts against its faces' summed shares**
+/// [definition] **An answer's root charge is its letters' counts against its faces' summed shares**
 /// ([`root_charge`]): faces that share their mass evenly between letters 1 and 2 under an answer of three 1s and one 2 hold
 /// `F = (2, 2)` against `N = (3, 1)`, so the charge is `3 log₂(3/2) + log₂(1/2)` bits, positive, at the counts' `2^72`; and
 /// faces whose shares match the counts read none.
@@ -4371,7 +4371,7 @@ fn an_answers_root_charge_is_its_counts_against_its_summed_shares() {
     assert!(root_charge(&x, &matched).abs() < 64);
 }
 
-/// [definition; theory, November 10 04:40] **The re-draws through a lens code the stop place and certify every pass**
+/// [definition] **The re-draws through a lens code the stop place and certify every pass**
 /// ([`Constitution::redraw_lensed`]): with a lens that weighs the void four times at the stop place, each answer's code at the start is
 /// its lensed locked faces' code, the stop place at the void among them, and every pass that keeps changes lowers the pooled
 /// code by more than `h` for each one; every answer keeps its length and stops neutral or at rest.
@@ -4417,7 +4417,7 @@ fn the_lensed_redraw_codes_its_stop_place_and_certifies_every_pass() {
     }
 }
 
-/// [definition; theory, November 10 04:15] **A point re-draw proposal** ([`redraw_proposals`]): a place more than a nat past its
+/// [definition] **A point re-draw proposal** ([`redraw_proposals`]): a place more than a nat past its
 /// face's entropy is re-drawn to its face's top letter, never the void, only where that letter's price is at least a nat; the
 /// most surprised first, and no two claims within `NEAR − 1` of each other.
 #[test]
@@ -4441,7 +4441,7 @@ fn a_point_redraw_takes_the_top_letter_of_a_surprised_place() {
     assert!(out.iter().all(|(_, g)| *g > 0));
 }
 
-/// [definition; theory, November 10 04:15] **Point re-draws alternate with exchanges, certify every pass and stop** ([`Constitution::redraw`]):
+/// [definition] **Point re-draws alternate with exchanges, certify every pass and stop** ([`Constitution::redraw`]):
 /// on the settle's two answers, at `h` zero and at a quarter of a bit, each answer keeps its length and its void, the passes
 /// alternate re-draw (odd) and exchange (even), every pass that keeps changes lowers the pooled code by more than `h` for each
 /// one, a pass that keeps none leaves it as it was, and every answer stops neutral (its code at or under its entropy) or at
@@ -4483,7 +4483,7 @@ fn point_redraws_alternate_with_exchanges_certify_every_pass_and_stop() {
     }
 }
 
-/// [definition; theory, November 10 01:36] **The parallel certified settle holds composition, certifies every pass and rests**
+/// [definition] **The parallel certified settle holds composition, certifies every pass and rests**
 /// ([`Constitution::settle`]): on two answers of twenty letters, at `h` zero and at a quarter of a bit, each answer keeps its letters
 /// and its void, every pass that keeps exchanges lowers the pooled code by more than `h` for each one (each problem's kept set
 /// is certified whole), a pass that keeps none leaves it as it was, every problem rests, and its end is its final
@@ -4531,7 +4531,7 @@ fn the_parallel_settle_certifies_every_pass_and_rests() {
 }
 
 
-/// [measurement; theory, November 11 18:33, part P2; the founding of 19:56, G85] **The carry circles' gates, read**: on a drawn field grown by two
+/// [measurement] **The carry circles' gates, read**: on a drawn field grown by two
 /// carry circles (founded: the leak rows and the leak's bias at zero), every (open site, tick) read has `ℓ = 0`, so `d = 1/4` and `|γ| = 4/5`,
 /// `2^32/5` on `2^(−30)` within the rounding of its two parts, and `ℓ ≥ 0` (the friction at its founding or above) counts every read; a moved
 /// leak row turns some reads below zero and closes their count; the read changes no face.
@@ -4560,7 +4560,7 @@ fn the_carry_circles_gates_are_read_from_the_forwards_own_cells() {
     assert!(moved.friction[0] < moved.reads, "a moved leak row takes some reads below the founded friction");
 }
 
-/// [measurement; theory, November 12, G90's first branch and G96's third] **The carry circles' leaks and charges, read**: on a drawn field
+/// [measurement] **The carry circles' leaks and charges, read**: on a drawn field
 /// grown by two carry circles ([`circled_shaped`]), with circle 0's leak row moved so that some reads fall below zero (the friction below its
 /// founding on the leak's log chart), [`Constitution::carry_leaks`] over each tick's pair chart gives every site's leak read `ℓ` as the forward's own
 /// cell holds it (`qh`), and its charge after the site as the scan's value before the next site in scan order (`qm`, even contacts from the
@@ -4598,7 +4598,7 @@ fn the_carry_circles_leaks_and_charges_are_the_forwards_own() {
     assert!(shaped_with(four_contacts(1)).carry_leaks(&pass.ticks[0].read2).is_err(), "a field without circles refuses");
 }
 
-/// [definition; theory, November 11 19:56, G83's second defect, G85] **A field with carry circles keeps every room whole**: with the circles' charts,
+/// [definition] **A field with carry circles keeps every room whole**: with the circles' charts,
 /// biases and `W` columns drawn (so from the second tick a circle carries a place's state past any window), a region whose port cuts its room reads
 /// the same faces, the same port code and the same covector as the same region with the cut off, because [`Declaration::room_window`] admits
 /// no window where the field has circles; the same region on the field without circles still cuts.
@@ -4638,7 +4638,7 @@ fn a_field_with_carry_circles_keeps_every_room_whole() {
     }
 }
 
-/// [definition; theory, November 11 21:15, G86] **The parts line reads its own order and every older one**: a field without carry circles
+/// [definition] **The parts line reads its own order and every older one**: a field without carry circles
 /// writes nineteen parts (the plain sixteen, then the first lane's letter rows), one with circles twenty-two; a line of sixteen (before the
 /// letter rows' parts) reads with them at octave 0, and so does a circled field's line of nineteen (the turn-carry line); a learner's octaves
 /// round-trip through the text.
@@ -4696,7 +4696,7 @@ fn closed_shaped(still: usize) -> Constitution {
     field.with_closed(2, &ring_of_four(d.alphabet), &odds).unwrap().0
 }
 
-/// [the lead, November 17, the founding records] **The closed face** ([`crate::closed`]): with no class on the ring every face is the
+/// **The closed face** ([`crate::closed`]): with no class on the ring every face is the
 /// field's own; on a ring the faces move; the state reads back under `hnn-field-v14c`; and a learner's section runs through the reverse.
 #[test]
 fn the_closed_face_is_the_fields_own_with_no_ring_and_moves_on_one() {
@@ -4716,7 +4716,7 @@ fn the_closed_face_is_the_fields_own_with_no_ring_and_moves_on_one() {
     learner.section(&[region()]).unwrap();
 }
 
-/// [the lead, November 17, the founding records] **The closed face's covector matches its code's difference**: over every family of a
+/// **The closed face's covector matches its code's difference**: over every family of a
 /// field with closed characters (the odds' rows and biases among them, and the lock's material, which the mixture reaches through the
 /// last tick's rows), the reverse's covector at an entry predicts the code's change under a small step of that entry.
 #[test]
@@ -4783,7 +4783,7 @@ fn circled_triad_shaped(still: usize, triads: usize) -> Constitution {
     field
 }
 
-/// [definition; theory, November 12, the triad record §4] **The triads' head line, and every line at `J = 0` as before**: at `J = 0` the head is
+/// [definition] **The triads' head line, and every line at `J = 0` as before**: at `J = 0` the head is
 /// `hnn-field-v14` (twelve words) or `hnn-field-v14e` (thirteen), exactly the lines before, and the triads' three families stand zero long at the
 /// end; at `J = 16` it is `hnn-field-v14f`, the thirteen words of `v14e` with `C` written (also where it is zero), then `J`, and it round-trips;
 /// the triads' families follow every other (`6J` rows of `D`, `6J` biases and `D × 2J`), every old offset and family unchanged; a `v14f` line with
@@ -4823,7 +4823,7 @@ fn the_triads_head_line_is_v14f_and_at_no_triads_every_line_is_as_before() {
     }
 }
 
-/// [definition; theory, November 12, the triad record §4] **A growth by triads keeps every face, and its return has a covector**: on a drawn
+/// [definition] **A growth by triads keeps every face, and its return has a covector**: on a drawn
 /// field, with carry circles and without, [`Constitution::with_triads`] lays the triads' families after every other (the charts' rows drawn, their biases
 /// and `W_T` at zero), keeps every old entry at its offset, reads every face and the code bit for bit and restores from its text, and `W_T` has a
 /// covector while none yet reaches the charts (`∇_α ℓ = 0` while `W_T = 0`, §3.2); the draws counted are the draws read; a second growth, a growth
@@ -4920,7 +4920,7 @@ fn a_growth_by_triads_keeps_every_face_and_its_return_has_a_covector() {
     assert_eq!(grown_own.entry_rates(), rates);
 }
 
-/// [proved-derived; theory, November 12, the triad record §3.2; `lean/Holonics/HNN/TriadGauge.lean`] **The quarter-turn gauge leaves every face and
+/// **The quarter-turn gauge leaves every face and
 /// the code**: on a drawn field with triads and a nonzero `W_T`, with carry circles and without, turning every triad's `α` by `i` and its `β` by
 /// `−i` on `A`'s and `B`'s rows and their biases (`α_r ← −α_i`, `α_i ← α_r`; `β_r ← β_i`, `β_i ← −β_r`) changes every read of the two legs and leaves
 /// every product `p`, every `c^T`, every face and the code bit for bit, since `(iα)(−iβ) = αβ` holds on Gaussian integers and each read is one
@@ -4965,7 +4965,7 @@ fn the_quarter_turn_gauge_leaves_every_face_and_the_code() {
     }
 }
 
-/// [definition; theory, November 12, the triad record §4] **The triads' reverse agrees with the code's change along a direction**: on drawn fields
+/// [definition] **The triads' reverse agrees with the code's change along a direction**: on drawn fields
 /// with triads (three ring sets' stills, and one with carry circles beside the triads), each family's three entries with the largest covectors
 /// (the triads' charts, biases and `W_T` among them) are moved by `±δ` and the code's change is read against the covector's prediction by the
 /// probe law of [`the_carry_circles_covector_matches_its_codes_difference`] (a probe whose step moves a site across a sheet is left out and
@@ -5017,7 +5017,7 @@ fn the_triads_covector_matches_its_codes_difference() {
     assert!(read > 0 && 16 * seams <= read && charts > 0 && biases > 0 && returns > 0, "read {read} probes, {seams} on a seam, {charts} of the charts, {biases} of the biases, {returns} of the return");
 }
 
-/// [proved-derived; theory, November 12, the triad record §3.2 (the legs exchange equal quanta); `TriadGauge.lean`] **Each leg and the return
+/// **Each leg and the return
 /// carry one scale covector**: the return is unchanged under `(α_k, w_k) → (s α_k, w_k/s)` for real `s` (and so for `β_k` and for `γ_k`), so the
 /// code's derivative along that direction is zero at `s = 1` and the reverse gives `Re⟨α_k, ∇_α ℓ⟩ = Re⟨w_k, ∇_w ℓ⟩`, and likewise for `β_k` and
 /// `γ_k`: on drawn fields with triads, each triad's three legs (their two rows and two biases each) and its two columns of `W_T` read `Σ θ g` on
@@ -5059,7 +5059,7 @@ fn crossing_shaped(still: usize, triads: usize) -> Constitution {
     out
 }
 
-/// [definition; theory, November 16 19:10Z, the crossing triad] **The crossing triads are the law at every site, the region's ends included**: with
+/// [definition] **The crossing triads are the law at every site, the region's ends included**: with
 /// the legs at the site, `p = release(α(t) β(t), 16)` and `c^T = release(p γ(t), 16)` at every site (a region of two sites included), and the
 /// reverse is each site's own three slots (`δγ(t) = conj(p) u`, `δp = conj(γ(t)) u`, `δα(t) = conj(β(t)) δp`, `δβ(t) = conj(α(t)) δp`); each leg
 /// and the return carry one scale covector (the Manley–Rowe gauge, as the strand's legs do); and the declaration's head line reads and writes back
@@ -5121,7 +5121,7 @@ fn the_crossing_triads_are_the_law_at_every_site() {
     assert!(Declaration::from_text(&line.replace("hnn-field-v14x", "hnn-field-v14l")).is_err(), "a crossing word after a v14l head is no line");
 }
 
-/// [definition; theory, November 12, the triad record §3 and §4] **The triads are the law site by site, with no triad and no covector at a
+/// [definition] **The triads are the law site by site, with no triad and no covector at a
 /// region's two ends**: on a drawn field with triads, at every tick each site's reads `α, β, γ` are the charts' affine of its pair chart, and at
 /// every site with both strand mates `p = release(α(t) β(t − 1), 16)` and `c^T = release(p γ(t + 1), 16)`, while `p` and `c^T` are zero at the first
 /// and last sites; the reverse ([`triad_back`]) is each slot's one product (`δγ(t + 1) = conj(p) u`, `δp = conj(γ(t + 1)) u`,
@@ -5190,7 +5190,7 @@ fn the_triads_are_the_law_site_by_site_with_none_at_a_regions_two_ends() {
     assert!(g[..l.triad].iter().any(|&v| v != 0), "the region's covector stands elsewhere");
 }
 
-/// [definition; theory, November 12, the triad record §4] **The triad is one founded part, written only where the field has triads**: its charts,
+/// [definition] **The triad is one founded part, written only where the field has triads**: its charts,
 /// their biases and its return hold part 22, `triad`, and every old entry's part is as before; the parts line writes it after the first lane's
 /// letter rows only where the field has triads, so at `J = 0` the written parts are the lines before.
 #[test]
@@ -5226,7 +5226,7 @@ fn the_triad_is_one_founded_part_written_only_where_the_field_has_triads() {
     }
 }
 
-/// [definition; theory, November 12 (the record of the opening's room, §4 item 4)] **A growth by letters keeps every standing entry and reads
+/// [definition] **A growth by letters keeps every standing entry and reads
 /// each fresh letter at the least class bias**: on drawn fields (still heads or turned, plain, with carry circles, with triads), [`Constitution::lettered`]
 /// at no fresh class returns the field as it stands (its text byte for byte, every entry its own); at one and three fresh classes every standing
 /// entry keeps its value (the open rows at the end of their families), each fresh class's rows of the encodings, the moment encodings and the
@@ -5352,7 +5352,7 @@ fn a_growth_by_letters_keeps_every_standing_entry_and_reads_fresh_letters_at_the
     assert!(holding.lettered(1).is_err(), "refused while a step is held");
 }
 
-/// [definition; the lead, November 25, the wave slice's growth] **A growth by letters carries the classes' fade rates, the rings' fades and
+/// [definition] **A growth by letters carries the classes' fade rates, the rings' fades and
 /// second fades, and a learner's lattice, grains and remainders**: on a field holding the rings' fades, the classes' fade rates (drawn off zero)
 /// and the second fades, every standing entry is carried once at its value, each paced head's fade-rate rows keep the standing classes at their
 /// indices with a fresh class's at zero and the open row at the end, and the text round-trips; the learner on a lattice keeps every family's
@@ -5416,7 +5416,7 @@ fn a_growth_by_letters_carries_the_fade_rates_the_second_fades_and_the_lattice()
     assert_eq!(Learner::from_text(&grown.to_text()).unwrap().to_text(), grown.to_text(), "the learner's text round-trips");
 }
 
-/// [definition; the lead, November 25 (the fade record §14)] **A field without its fades is its source before they were founded**: the
+/// [definition] **A field without its fades is its source before they were founded**: the
 /// fades, fade rates and second fades founded and then drawn off zero, taken out, leave the field they were founded on entry for entry
 /// with its faces, and a learner on a lattice keeps every kept entry's moments, rest and spread.
 #[test]
@@ -5456,7 +5456,7 @@ fn a_field_without_its_fades_is_its_source_before_they_were_founded() {
     assert_eq!(Learner::from_text(&out.to_text()).unwrap().to_text(), out.to_text(), "the learner's text round-trips");
 }
 
-/// [definition; theory, November 12 (the record of the opening's room, §4 item 5)] **The pass's place is the learner's last line, written only
+/// [definition] **The pass's place is the learner's last line, written only
 /// where present**: a learner with no pass writes no pass line and reads back as it was; with one, its text is the text without it and the pass
 /// line after, and it reads back with it; a malformed pass line is refused.
 #[test]
@@ -5494,7 +5494,7 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     learner.pass = Some(pass.clone());
     let text = learner.to_text();
     assert_eq!(text, format!("{plain}{}\n", pass.to_line()), "the pass line follows every other line");
-    // [the lead, November 21] A terrain's line follows the pass line only where set, reads back as itself, and its share is its tension's.
+    // A terrain's line follows the pass line only where set, reads back as itself, and its share is its tension's.
     let held = StorePass { terrain: Some(PassTerrain { records: 4, met: 99, tension_world: 3_000_000, tension_passage: 1_000_000, suffix: false, strand: false, sentences: false, plain: false, worlds: None, drawn: false, kinds: None, answers: false, cross: false, wide: false, shown: false, products: false, mixed: false, unmarked: false, lengths: false, unfolded: false, worked: false, rules: false, tables: false, binary: false, code: false }), ..pass.clone() };
     learner.pass = Some(held.clone());
     let with_terrain = learner.to_text();
@@ -5507,11 +5507,11 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     assert_eq!(suffix.to_line(), "terrain 4 99 3000000 1000000 suffix");
     assert_eq!(PassTerrain::from_line(&suffix.to_line()).unwrap(), suffix);
     assert!(PassTerrain::from_line("terrain 4 99 1 2 prefix").is_err());
-    // [the lead, November 30] The sentence world in the plain frame writes `sentences plain` and reads back as itself.
+    // The sentence world in the plain frame writes `sentences plain` and reads back as itself.
     let plain_world = PassTerrain { strand: true, sentences: true, plain: true, ..t.clone() };
     assert_eq!(plain_world.to_line(), "terrain 4 99 3000000 1000000 strand sentences plain");
     assert_eq!(PassTerrain::from_line(&plain_world.to_line()).unwrap(), plain_world);
-    // [the lead, November 30] One tension a world writes `worlds T_S MET_S` last, reads back as itself, and shares a section by each
+    // One tension a world writes `worlds T_S MET_S` last, reads back as itself, and shares a section by each
     // world's tension: 41,490 sites at T_a 3,000,000, T_s 1,000,000 and T_p 1,000,000 give the worlds 24,894 and 8,298.
     let two = PassTerrain { strand: true, sentences: true, worlds: Some((1_000_000, 7)), ..t.clone() };
     assert_eq!(two.to_line(), "terrain 4 99 3000000 1000000 strand sentences worlds 1000000 7");
@@ -5522,7 +5522,7 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     let strand = PassTerrain { strand: true, ..t.clone() };
     assert_eq!(strand.to_line(), "terrain 4 99 3000000 1000000 strand");
     assert_eq!(PassTerrain::from_line(&strand.to_line()).unwrap(), strand);
-    // [the lead, December 2] The rules world's word stands after the cross world's, reads back as itself, and is refused with no cross
+    // The rules world's word stands after the cross world's, reads back as itself, and is refused with no cross
     // world or beside unfolded products; beside worked products (the lead, December 3) it stands after `worked`, reads back as itself,
     // and is refused ahead of it or beside the table world's.
     let rules = PassTerrain { cross: true, rules: true, ..strand.clone() };
@@ -5534,7 +5534,7 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     assert_eq!(PassTerrain::from_line(&worked_rules.to_line()).unwrap(), worked_rules);
     assert!(PassTerrain::from_line("terrain 4 99 1 2 strand cross rules worked").is_err(), "the worked word ahead of the rules world's");
     assert!(PassTerrain::from_line("terrain 4 99 1 2 strand cross worked rules tables").is_err());
-    // [the formal thread, December 3] The table world's word stands after the rules world's place, beside `rules` or without it, reads
+    // The table world's word stands after the rules world's place, beside `rules` or without it, reads
     // back as itself, and is refused with no cross world, beside unfolded or worked products, or ahead of `rules`; a line without the
     // word is written as it was.
     let tables = PassTerrain { tables: true, ..rules.clone() };
@@ -5549,13 +5549,13 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     assert!(PassTerrain::from_line("terrain 4 99 1 2 strand tables").is_err() && PassTerrain::from_line("terrain 4 99 1 2 strand rules tables").is_err());
     assert!(PassTerrain::from_line("terrain 4 99 1 2 strand cross unfolded tables").is_err() && PassTerrain::from_line("terrain 4 99 1 2 strand cross worked tables").is_err());
     assert!(PassTerrain::from_line("terrain 4 99 1 2 strand cross tables rules").is_err(), "the table world's word ahead of the rules world's");
-    // [the lead, November 29] The sentence world's word last, beside either opening word or none.
+    // The sentence world's word last, beside either opening word or none.
     let sentences = PassTerrain { sentences: true, ..strand.clone() };
     assert_eq!(sentences.to_line(), "terrain 4 99 3000000 1000000 strand sentences");
     assert_eq!(PassTerrain::from_line(&sentences.to_line()).unwrap(), sentences);
     assert_eq!(PassTerrain::from_line("terrain 4 99 1 2 sentences").unwrap().sentences, true);
     assert!(PassTerrain::from_line("terrain 4 99 1 2 sentences strand").is_err());
-    // [the run-time thread, November 30] A drawn count writes `drawn` last and reads back as itself, beside the worlds' word or without
+    // A drawn count writes `drawn` last and reads back as itself, beside the worlds' word or without
     // it; its bound is a power of two, two or more. Undrawn, a region holds `records` and its kind turns a region.
     let drawn = PassTerrain { records: 8, drawn: true, ..two.clone() };
     assert_eq!(drawn.to_line(), "terrain 8 99 3000000 1000000 strand sentences worlds 1000000 7 drawn");
@@ -5574,7 +5574,7 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     assert_ne!(counts[..64], (0..64).map(|m| drawn.region_records(0x5eee, m)).collect::<Vec<_>>()[..], "another seed draws other counts");
     let kinds: Vec<u64> = (0..6_000).map(|m| drawn.region_kind(0x5eed, m, 6)).collect();
     assert!((0..6).all(|k| kinds.iter().filter(|&&x| x == k).count().abs_diff(1_000) < 150));
-    // [the run-time thread, November 30] One tension a kind: its words stand after `worlds` and before `drawn`, a code, its places and
+    // One tension a kind: its words stand after `worlds` and before `drawn`, a code, its places and
     // the sites owed a kind and the count of turns, and `answers` only beside them.
     let by_kind = PassTerrain { kinds: Some(TerrainKinds { codes: vec![40, 0, 1u128 << 70], places: vec![8, 0, 40], owed: vec![7, 0, 35], turn: 4 }), ..strand.clone() };
     assert_eq!(by_kind.to_line(), format!("terrain 4 99 3000000 1000000 strand kinds 40 0 {} over 8 0 40 owed 7 0 35 turn 4", 1u128 << 70));
@@ -5582,7 +5582,7 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     let at_answers = PassTerrain { answers: true, drawn: true, records: 8, ..PassTerrain { kinds: Some(TerrainKinds::founded(&[1; 10])), ..two.clone() } };
     assert!(at_answers.to_line().ends_with(" worlds 1000000 7 kinds 1 1 1 1 1 1 1 1 1 1 over 0 0 0 0 0 0 0 0 0 0 owed 0 0 0 0 0 0 0 0 0 0 turn 0 answers drawn"), "{}", at_answers.to_line());
     assert_eq!(PassTerrain::from_line(&at_answers.to_line()).unwrap(), at_answers);
-    // [the lead, November 30] The cross world's word stands last, after `drawn`, only where set.
+    // The cross world's word stands last, after `drawn`, only where set.
     let crossed = PassTerrain { cross: true, ..at_answers.clone() };
     assert!(crossed.to_line().ends_with(" answers drawn cross") && !at_answers.to_line().contains("cross"), "{}", crossed.to_line());
     assert_eq!(PassTerrain::from_line(&crossed.to_line()).unwrap(), crossed);
@@ -5590,22 +5590,22 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     let wide = PassTerrain { wide: true, ..at_answers.clone() };
     assert!(wide.to_line().ends_with(" drawn wide") && PassTerrain::from_line(&wide.to_line()).unwrap() == wide);
     assert!(PassTerrain::from_line("terrain 2 9 1 2 strand cross wide").is_err(), "wide products beside the cross world");
-    // [the lead, November 30] The cross world's held pair shown: the word after `cross`, refused without it.
+    // The cross world's held pair shown: the word after `cross`, refused without it.
     let shown = PassTerrain { shown: true, ..crossed.clone() };
     assert!(shown.to_line().ends_with(" drawn cross shown") && PassTerrain::from_line(&shown.to_line()).unwrap() == shown);
     assert!(PassTerrain::from_line("terrain 2 9 1 2 strand shown").is_err(), "a pair shown with no cross world");
-    // [the lead, November 30] Products alone: the word last, refused beside the cross or the wide world.
+    // Products alone: the word last, refused beside the cross or the wide world.
     let products = PassTerrain { products: true, ..at_answers.clone() };
     assert!(products.to_line().ends_with(" drawn products") && PassTerrain::from_line(&products.to_line()).unwrap() == products);
     assert!(PassTerrain::from_line("terrain 2 9 1 2 strand wide products").is_err() && PassTerrain::from_line("terrain 2 9 1 2 strand cross products").is_err());
-    // [the lead, November 30] Mixed lines: the word after `cross` and `shown`, refused without `cross`.
+    // Mixed lines: the word after `cross` and `shown`, refused without `cross`.
     let mixed = PassTerrain { mixed: true, ..shown.clone() };
     assert!(mixed.to_line().ends_with(" drawn cross shown mixed") && PassTerrain::from_line(&mixed.to_line()).unwrap() == mixed);
     assert!(PassTerrain::from_line("terrain 2 9 1 2 strand mixed").is_err(), "mixed lines with no cross world");
     let unmarked = PassTerrain { unmarked: true, ..mixed.clone() };
     assert!(unmarked.to_line().ends_with(" cross shown mixed unmarked") && PassTerrain::from_line(&unmarked.to_line()).unwrap() == unmarked);
     assert!(PassTerrain::from_line("terrain 2 9 1 2 strand cross unmarked").is_err(), "unmarked with no mixed lines");
-    // [the lead, November 30] The code world: the word last, refused beside two worlds' tensions.
+    // The code world: the word last, refused beside two worlds' tensions.
     let coded = PassTerrain { code: true, cross: true, shown: true, mixed: true, ..strand.clone() };
     assert!(coded.to_line().ends_with(" strand cross shown mixed code") && PassTerrain::from_line(&coded.to_line()).unwrap() == coded);
     assert!(PassTerrain::from_line("terrain 2 9 1 2 strand sentences worlds 1000000 7 code").is_err(), "the code world beside two worlds");
@@ -5629,7 +5629,7 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     assert_eq!(ten.weights(&[10]).unwrap().0[..2], [600, 1]);
     assert_eq!((ten.means(&[6, 4]), ten.means(&[10])), (vec![100, 40], vec![76]));
     assert!(ten.weights(&[6, 3]).is_none() && ten.weights(&[10, 0]).is_none());
-    // [the run-time thread, November 30 06:50 UTC] A kind's tension is a store: a founded store stands on no place and takes its
+    // A kind's tension is a store: a founded store stands on no place and takes its
     // first reading whole; a reading adds its code and its places, so the tension is the mean over the places held; a reading of no
     // place moves nothing; and a store keeps no more places than its hold, its code released in that ratio before the reading joins.
     let mut store = TerrainKinds::founded(&[100, 7]);
@@ -5748,7 +5748,7 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     assert_eq!(StorePass::from_line(&named_own.to_line()).unwrap(), named_own, "a slice named `own` is a slice");
     let both = StorePass { own: true, ..named_own };
     assert_eq!(StorePass::from_line(&both.to_line()).unwrap(), both);
-    // [the theory thread's Build B, November 16] A world's clause stands last only where set; with `own` or without, it reads back as itself,
+    // A world's clause stands last only where set; with `own` or without, it reads back as itself,
     // and a world on a slice the pass lacks, a zero count, or a slice named `world` is refused.
     let world = StorePass { world: Some(PassWorld { slice: "books".into(), every: 8, records: 3, run: 48, refine: 0 }), ..pass.clone() };
     let refined = StorePass { world: Some(PassWorld { refine: 1, ..world.world.clone().unwrap() }), ..pass.clone() };
@@ -5765,7 +5765,7 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     }
     let named_world = StorePass { slices: vec![PassSlice { name: "world".into(), piece: 1, cursor: 2, taken: 3 }], ..pass.clone() };
     assert!(StorePass::from_line(&named_world.to_line()).is_err(), "a slice named `world` is refused");
-    // [the lead, November 18] The frontier's clause stands as the line's last two words only where set; with `own`, with a world or
+    // The frontier's clause stands as the line's last two words only where set; with `own`, with a world or
     // without, it reads back as itself; a share of zero or past eight, or a slice named `frontier`, is refused.
     let frontier = StorePass { frontier: 6, ..pass.clone() };
     assert_eq!(frontier.to_line(), format!("{} frontier 6", pass.to_line()));
@@ -5782,7 +5782,7 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     let with = learner.to_text();
     assert_eq!(with, format!("{plain}{}\n", frontier.to_line()));
     assert_eq!(Learner::from_text(&with).unwrap().to_text(), with, "a learner whose pass has a frontier reads and writes byte for byte");
-    // [the lead, November 18] The known streams' word stands after the frontier's share, only where set; it reads back as itself with
+    // The known streams' word stands after the frontier's share, only where set; it reads back as itself with
     // `own` and with a world; without a frontier's clause before it, or as a slice's name, it is refused.
     let known = StorePass { before: true, ..frontier.clone() };
     assert_eq!(known.to_line(), format!("{} frontier 6 before", pass.to_line()));
@@ -5796,7 +5796,7 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     learner.pass = Some(known.clone());
     let with = learner.to_text();
     assert_eq!(Learner::from_text(&with).unwrap().to_text(), with, "a learner whose frontier is read as known streams reads and writes byte for byte");
-    // [the lead, November 18] The two streams' word stands in the same place, `frontier E strand`, and reads back as itself.
+    // The two streams' word stands in the same place, `frontier E strand`, and reads back as itself.
     let strand = StorePass { strand: true, ..frontier.clone() };
     assert_eq!(strand.to_line(), format!("{} frontier 6 strand", pass.to_line()));
     for p in [strand.clone(), StorePass { own: true, ..strand.clone() }, StorePass { frontier: 8, strand: true, ..world.clone() }] {
@@ -5817,7 +5817,7 @@ fn the_pass_line_is_the_learners_last_line_and_only_where_present() {
     assert_eq!(Learner::from_text(&with).unwrap().to_text(), with, "a learner whose frontier is read by two streams reads and writes byte for byte");
 }
 
-/// [definition; the lead, November 17 and 18, the boundary chart (the record of the dwell §13, acceptance (b))] **A passage read at its
+/// [definition] **A passage read at its
 /// boundary reads nothing at or past a place**: under [`Constitution::chart_faces`] a place's face is the same bits when any symbol at it or
 /// after it is changed, on fields with a still head and without, with circles scanned from both ends and paces off their rest; and a
 /// changed symbol is read by places after it.
@@ -5843,7 +5843,7 @@ fn the_boundary_charts_face_reads_nothing_at_or_past_its_place() {
     }
 }
 
-/// [definition; the lead, November 23, play] **A strand compared with its targets** ([`Region::targets`]): its faces are the known
+/// [definition] **A strand compared with its targets** ([`Region::targets`]): its faces are the known
 /// stream's own (the targets move no face), its covector in a section is the strand's return against the targets, targets equal to the
 /// known stream give the covector of none, and other targets move it; targets on a region not read by two streams, or not one a site,
 /// are refused.
@@ -5876,7 +5876,7 @@ fn a_strand_compared_with_its_targets_reads_its_known_stream_and_returns_against
     assert!(field.read_and_return(&[r]).is_err(), "targets on a region not read by two streams are refused");
 }
 
-/// [definition; the lead, November 24] **The level's own lane** ([`Scale::lane`], [`Learner::level_laned`]): the founded learner's text
+/// [definition] **The level's own lane** ([`Scale::lane`], [`Learner::level_laned`]): the founded learner's text
 /// keeps the word; every entry the lane holds is zero and the lane's rows of the prolongation are drawn; in a passage read by two streams
 /// the prolongation writes the lane alone (the state before the split and after it differ only in the lane's coordinates); and sections
 /// leave every held entry at zero while the lane's readers open and then the lane's rows of the prolongation move.
@@ -5939,7 +5939,7 @@ fn the_levels_own_lane_is_written_by_the_prolongation_alone_and_a_section_keeps_
     }
 }
 
-/// [definition; the lead, November 23, an act answered in kind] **A place read and not compared** ([`UNCOMPARED`]): its faces are
+/// [definition] **A place read and not compared** ([`UNCOMPARED`]): its faces are
 /// the strand's own, a strand whose every target is uncompared returns nothing and counts in no code, the section's scored pairs and
 /// spans leave the uncompared places out, and a place's being left out moves the covector where a comparison at it would; a target
 /// outside the alphabet is refused.
@@ -5983,7 +5983,7 @@ fn a_strand_place_read_and_not_compared_takes_no_covector_and_counts_in_no_code(
     assert!(field.read_and_return(&[strand(&classes, &known, Some(&wide))]).is_err(), "a target outside the alphabet is refused");
 }
 
-/// [definition; the lead, November 18, the frontier record §6] **The strand's covector matches its code's difference, and the sum of its
+/// [definition] **The strand's covector matches its code's difference, and the sum of its
 /// frontier regions' covectors.** The code is the passage's in place order, `Σ_(t≥1) −log₂ p̂_t(u_t)` over the open places of
 /// [`Constitution::strand_pass`]; [`Constitution::strand_returned`] is its reverse. Family by family at its largest entries the covector
 /// matches the code's difference (a probe that moves a site across a sheet is counted apart, as in
@@ -6116,7 +6116,7 @@ fn draw_from(field: &mut Constitution, from: usize) {
     }
 }
 
-/// [definition; the lead, November 18, the record of the two streams §11] **The level as a passage read by two streams hears it**
+/// [definition] **The level as a passage read by two streams hears it**
 /// ([`Constitution::scale_forward_before`]). At its founding ([`Constitution::level_before`]) every face of a strand is the face the
 /// tower's strand read without the block, the families tile the material and the text restores it. With the block drawn: the level
 /// moves some face; a place's face is the same bits in the passage cut after it (nothing at or after a place is read through the
@@ -6229,7 +6229,7 @@ fn the_level_a_strand_hears_is_the_epoch_before_and_its_covector_matches_the_cod
     assert!(read >= 60 && fine_read >= 12 && 4 * seams <= read, "read {read} probes ({fine_read} of the fine field), {seams} on a seam");
 }
 
-/// [definition; the lead, November 23] **The level's receipt at its own grain** ([`Scale::receipt`]): with the word, a strand's faces are
+/// [definition] **The level's receipt at its own grain** ([`Scale::receipt`]): with the word, a strand's faces are
 /// the same bits (the receipt reads the prolonged rows alone and changes no state), the text keeps the word, the opening's reader takes no
 /// covector from it (the opening block and its bias move as without the word), the block `B⁻` takes one that differs from
 /// the one without it, and the covector of the block's largest entries matches the central difference of the code with the receipt's
@@ -6300,7 +6300,7 @@ fn the_levels_receipt_reads_its_prolonged_rows_and_returns_through_the_level_alo
     assert!(read >= 4, "read {read} probes, {seams} on a seam");
 }
 
-/// [definition; the lead, November 26] **The receipt's pull kept inside the level** ([`Scale::inside`]): with the words `receipt inside`
+/// [definition] **The receipt's pull kept inside the level** ([`Scale::inside`]): with the words `receipt inside`
 /// the text keeps both, a strand's faces are the same bits, the fine field's whole covector is the one it takes with no receipt (the
 /// receipt's stream stops at the restriction's material), where the joined receipt's differs from it, the block `B⁻` takes the
 /// receipt's covector, and the covector of the largest entries of `B⁻` and of `A` matches the central difference of the code with the
@@ -6373,7 +6373,7 @@ fn the_receipt_kept_inside_the_level_moves_the_levels_material_and_never_the_fin
     assert!(read >= 6, "read {read} probes, {seams} on a seam");
 }
 
-/// [definition; the lead, November 27] **The level's unit on its epoch's strand face** ([`Scale::strand`]): with the word the text keeps
+/// [definition] **The level's unit on its epoch's strand face** ([`Scale::strand`]): with the word the text keeps
 /// it; the strand face's terms are the constant term then each ring's turn back from the epoch's site (one at every site, then the
 /// first ring's cosine: a period 2's flips each place, and a field with no turned ring has the constant term alone); the level's restriction reads the symbols' words, so the faces move from the plain level's; and the
 /// covector of the largest entries of `A` and of `B⁻` matches the central difference of the code (the encoding, which the level reads as
@@ -6456,7 +6456,7 @@ fn the_strand_face_restricts_the_symbols_words_on_the_rings_and_its_covector_sto
     assert!(read >= 6, "read {read} probes, {seams} on a seam");
 }
 
-/// [definition; the lead, November 27] **The level's rings hold their fades** ([`Constitution::with_level_fade`]): founded at zero every face
+/// [definition] **The level's rings hold their fades** ([`Constitution::with_level_fade`]): founded at zero every face
 /// of a strand is the source's bit for bit and the text keeps the level's fades; opened at one e-fold a turn on every ring the level hears its
 /// epochs farther and the faces move; the fine field and the glue keep every entry, and the level's own entries stand where they stood.
 #[test]
@@ -6486,7 +6486,7 @@ fn the_levels_rings_hold_their_fades_founded_at_zero_bit_for_bit() {
     }
 }
 
-/// [definition; the lead, November 27] **The level's slow store** ([`Scale::bank`]): founded with `B_bank` at zero every face of a strand is
+/// [definition] **The level's slow store** ([`Scale::bank`]): founded with `B_bank` at zero every face of a strand is
 /// its source's bit for bit and the text keeps the bank; with `B_bank` drawn the faces move, and the covector of the largest entries of
 /// `B_bank` and of `A` matches the central difference of the code (the bank's reverse into the restricted states and the restriction).
 #[test]
@@ -6562,7 +6562,7 @@ fn the_levels_slow_store_reads_its_epochs_back_and_its_covector_meets_the_code()
     assert!(read >= 6, "read {read} probes, {seams} on a seam");
 }
 
-/// [definition; the lead, November 18, the record of the two streams §15] **The row of the site after reads the second site before**
+/// [definition] **The row of the site after reads the second site before**
 /// ([`Region::second`]) in a passage read by two streams: with the word some face moves; a place's face is the same bits in the
 /// passage cut after it; the region's own word reads the same forward and returns the same covector; the rows `E₊` take a covector
 /// (without the word a strand gives them none); and the covector matches the code's central difference on every family's largest
@@ -6634,7 +6634,7 @@ fn a_strands_row_of_the_second_place_before_is_read_and_returned() {
     assert!(read >= 60 && 8 * seams <= read, "read {read} probes, {seams} on a seam");
 }
 
-/// [definition; the lead, November 18, the record of the two streams §9] **A strand's place reads nothing at or after it**: the face of the
+/// [definition] **A strand's place reads nothing at or after it**: the face of the
 /// open place at place `t` of a passage read by two streams is the same bits as the last face of the passage cut after place `t`, at
 /// every place, with the strand's odd contacts at rest and facing the past, on fields with circles, with plain contacts and with the
 /// opening compared. A place's reading stands whatever follows it; and with the odd contacts facing the past some face differs from
@@ -6656,7 +6656,7 @@ fn a_strands_place_reads_nothing_at_or_after_it() {
     }
 }
 
-/// [definition; the lead, November 18, the frontier record §6] **The strand's two streams in one tick are the second tick's bits**: the
+/// [definition] **The strand's two streams in one tick are the second tick's bits**: the
 /// faces of [`Constitution::strand_pass`] (the open places as sites of the known stream's batch, read by their places) are those of
 /// [`Constitution::strand_faces`] (a second tick written for them) at every place, on fields with a still head and without, with
 /// circles and paces off their rest.
@@ -6676,7 +6676,7 @@ fn the_strands_two_streams_in_one_tick_are_the_second_ticks_bits() {
     }
 }
 
-/// [definition; the lead, November 18, the frontier record §6] **The return under the strand's known stream**: on a region whose places
+/// [definition] **The return under the strand's known stream**: on a region whose places
 /// are known but its last, read with every known place hearing only what stands before it (a ruler's forward at `3`), the covector
 /// matches the code's difference, family by family at its largest entries, as [`covector_matches_the_codes_difference`] reads the law's
 /// (a probe that moves a site across a sheet crosses a seam the covector does not read and is counted apart). The rows the forward left
@@ -6733,7 +6733,7 @@ fn the_covector_under_the_known_stream_matches_the_codes_difference() {
     assert!(read >= 60 && 8 * seams <= read, "read {read} probes, {seams} on a seam");
 }
 
-/// [definition; the lead, November 18, the frontier record §6] **A region read as a known stream is the ruler's forward at three, as the
+/// [definition] **A region read as a known stream is the ruler's forward at three, as the
 /// region's own word** ([`Region::before`]): on fields with circles, with the opening compared, with a level and with a level reading twice,
 /// a region carrying the word reads under the law the faces the same region reads under a ruler's forward at `3`, which are not the law's
 /// faces; its covector in a section is that forward's own return at the weight of any region's (in a field that reads twice the one read
@@ -6779,7 +6779,7 @@ fn a_region_read_as_a_known_stream_is_the_rulers_forward_at_three() {
     }
 }
 
-/// [definition; the lead, November 18, the frontier record §6] **The strand's open place is its frontier region's**: under
+/// [definition] **The strand's open place is its frontier region's**: under
 /// [`Constitution::strand_faces`] the face at place `t` is the same bits as the open last place of the region `[0, t]` read with every known
 /// place hearing only what stands before it (a ruler's forward at `3`) and its open place on the bare clock (`bare_stretch`: the strand's
 /// open places are not read again by a clock), at every place, on fields with a still head and without, with circles and paces off their
@@ -6805,7 +6805,7 @@ fn the_strands_open_place_is_its_frontier_regions() {
     }
 }
 
-/// [definition; the lead, November 18, the audit of that day §1.4] **A stretch read at the frontier is its context and the one place after
+/// [definition] **A stretch read at the frontier is its context and the one place after
 /// it**: the cut takes the stretch's own draw of a context and one place while the piece goes on by the least context or more; at a piece's
 /// end it takes every place left, the open place the true end's first void where the piece closes its document and the piece's last place
 /// where it does not; a piece walked by the frontier's cut alone is consumed whole, one compared place a stretch. The state has every place
@@ -6857,7 +6857,7 @@ fn a_stretch_at_the_frontier_is_its_context_and_the_next_place_alone() {
     }
 }
 
-/// [definition; theory, November 13, the record of the landmarks §5 and the design record §4.9] **A level's sites are the landmarks of its
+/// [definition] **A level's sites are the landmarks of its
 /// news**: on random streams the isolation's sites are the places no greater place reaches (`u ≻ t`: more news, or as much and earlier),
 /// read pair by pair; a place with a section of news or more is a site (statement 1); two sites stand a section or more apart (statement
 /// 2); under a flat face, each place carrying the section, every place is a site; a stream of equal places under a section is one epoch.
@@ -6891,7 +6891,7 @@ fn a_levels_sites_are_the_landmarks_of_its_news() {
     assert!(flat > 7 << 20 && flat < 8 << 20, "the section over 244 classes is the flat face's 7.93 bits");
 }
 
-/// [definition; theory, November 13, the design record §4.5 and §4.9] **The cut's phases and clock**: a place's phase is the news from its
+/// [definition] **The cut's phases and clock**: a place's phase is the news from its
 /// epoch's anchor in sections, its first harmonic one and its others the turn's faces at whole multiples of the phase (a whole section
 /// is a whole turn, half a section a half turn); the level's clock is the news between anchors in sections; every epoch's places follow
 /// its anchor.
@@ -6920,7 +6920,7 @@ fn four_ticks(still: usize) -> Constitution {
     shaped_with(Declaration { ticks: 4, contacts: 8, ..tiny_declaration(still) })
 }
 
-/// [definition; theory, November 13, the junction record §7] **The junction's return founded at the matched load keeps every face and the built
+/// [definition] **The junction's return founded at the matched load keeps every face and the built
 /// reverse**: grown onto a field (plain, with carry circles, with the opening's lift, and a tower), the chart `L` and `ℓ_b` are zero, every face
 /// is the source's, and the code's covector is the source's on every standing entry, with the chart's own covector beside it, nonzero where a
 /// return pairs a covector with a moved state; the head line is `hnn-field-v14j` and round-trips; a second growth is refused.
@@ -6965,7 +6965,7 @@ fn the_junctions_return_founded_at_the_matched_load_keeps_every_face_and_the_bui
     assert!(Declaration::from_text(&format!("{} 0", &line[..line.len() - 2])).is_err(), "a junction word of zero");
 }
 
-/// [definition; theory, November 13, the junction record §7] **The return's covector matches its code's difference**: on fields of four ticks with
+/// [definition] **The return's covector matches its code's difference**: on fields of four ticks with
 /// the return off its founding (`L` drawn and `ℓ_b` half a unit, so `Γ` stands off zero and most returns carry a rate), the
 /// code's covector predicts the code's central difference at the entries with the largest covector of each family, the chart's among them, as the
 /// carry's covector test reads it: so the output's `(1 + Γ) λ`, the owed `−Γ λ` two ticks back and the chart's term through the lane adjoint are
@@ -7027,7 +7027,7 @@ fn the_junctions_return_covector_matches_its_codes_difference() {
     assert!(read > 0 && 16 * seams <= read && charts_read > 0, "read {read} probes, {seams} on a seam, {charts_read} of the chart");
 }
 
-/// [definition; theory, November 13, the junction record §7] **The return's reflection** is zero at the matched load, odd in `ℓ`, under one at
+/// [definition] **The return's reflection** is zero at the matched load, odd in `ℓ`, under one at
 /// every admitted chart and refused past it; its sensitivity is `ln 2/2` at the founding.
 #[test]
 fn the_junctions_reflection_is_the_cayley_map_of_its_load() {
@@ -7061,7 +7061,7 @@ fn the_reachs_logs_are_zero_at_a_plain_clock() {
     assert_eq!(reach_logs(&fast, 20, 3).0, 1 << 16);
 }
 
-/// [definition; agent-inferred, November 14, the ring record §4] **The field that reads twice, founded at zero, keeps every face and the built
+/// [definition] **The field that reads twice, founded at zero, keeps every face and the built
 /// reverse**: grown onto a field (plain, with carry circles, with the opening's lift, with the junction's return, and a tower), the strengths are
 /// zero, every face is the source's, and the code's covector is the source's on every standing entry, with the strengths' own covector beside
 /// it, nonzero where a silent site's mark pairs with the opening's covector; the head line is `hnn-field-v14m` and round-trips; a second growth
@@ -7101,7 +7101,7 @@ fn the_mark_founded_at_zero_keeps_every_face_and_the_built_reverse() {
     assert!(Declaration::from_text(&format!("{} 0", &line[..line.len() - 2])).is_err(), "a mark word of zero");
 }
 
-/// [definition; agent-inferred, November 14, the ring record §4] **The mark's covector matches its code's difference**: on fields of four ticks
+/// [definition] **The mark's covector matches its code's difference**: on fields of four ticks
 /// reading twice with the strengths off their founding (a quarter, an eighth and three sixteenths), the code's covector predicts the code's
 /// central difference at the entries with the largest covector of each family, the strengths among them, as the junction's covector test reads
 /// it, the marks held at the unmoved field's first read (the first read's faces are data to the second) and the two reads' codes summed
@@ -7160,7 +7160,7 @@ fn the_marks_covector_matches_its_codes_difference() {
     assert!(read > 0 && 16 * seams <= read && strengths_read > 0, "read {read} probes, {seams} on a seam, {strengths_read} of the strengths");
 }
 
-/// [definition; agent-inferred, November 14, the ring record §4 and §5] **The mark's founding covector is the carried slope G175 read**: on a field
+/// [definition] **The mark's founding covector is the carried slope G175 read**: on a field
 /// reading twice at its founding, the strengths' covectors sum to `Σ_t ⟨λ⁰_t, D_t⟩` of [`Constitution::carried_slopes`] on the field before the growth,
 /// faced by its own first read, halved since both reads are compared and only the second is marked (G180); so the reading that sized the
 /// strength is the law's own first-order direction.
@@ -7183,7 +7183,7 @@ fn the_marks_founding_covector_is_the_carried_slope() {
 
 
 
-/// [definition; agent-inferred, November 14] **A lane founded beside a tower keeps every face**: on a field with the opening's block, on its
+/// [definition] **A lane founded beside a tower keeps every face**: on a field with the opening's block, on its
 /// tower (the level's prolongation drawn, so every path carries a covector), on that tower reading twice with the mark off its founding, and
 /// on a field whose tick has the junction's return, the laned field reads every face the field read; its map covers the whole material and
 /// its families tile it; its text restores it; every standing entry's covector is the one it had, the level's and the glue's included; and the
@@ -7225,7 +7225,7 @@ fn a_lane_founded_beside_a_tower_keeps_every_face() {
     }
 }
 
-/// [definition; Brandon, November 15 02:06Z] **The face's loudness founded at zero keeps every face and the built reverse**: on fields of four
+/// [definition] **The face's loudness founded at zero keeps every face and the built reverse**: on fields of four
 /// ticks, with carry circles, with the opening's lift, reading twice and with a level, the loudness's block is appended at zero, every face is the
 /// source's, the code's covector is the source's on every standing entry, and the new block has its own covector beside it; the head line is
 /// `hnn-field-v14l` and round-trips; a second growth is refused; a chart's face is refused without its lanes' powers.
@@ -7262,7 +7262,7 @@ fn the_loudness_founded_at_zero_keeps_every_face_and_the_built_reverse() {
     }
 }
 
-/// [definition; Brandon, November 15 02:06Z] **The face's loudness's covector matches its code's difference**: on fields of four ticks whose
+/// [definition] **The face's loudness's covector matches its code's difference**: on fields of four ticks whose
 /// face reads its sites' loudness off the founding (`κ` an eighth of a unit an octave, `b` a sixteenth below one), the code's covector predicts
 /// the code's central difference at the entries with the largest covector of each family, the loudness's among them, as the mark's test reads
 /// it: so the return through the sharpness, and its radial part into the state the face read, is the reverse of its forward.
@@ -7368,7 +7368,7 @@ fn deposit_serial(field: &Constitution, g: &[i128], first: &mut [i128], second: 
     DepositPass { step, transfer, external, predicted, parts }
 }
 
-/// [realization; the lead, November 20] **The deposit in one pass is the serial passes bit for bit**: on a grown learner (a lane and four new
+/// [realization] **The deposit in one pass is the serial passes bit for bit**: on a grown learner (a lane and four new
 /// contacts, so the founded parts gather unlike entries) whose moments are open, with a covector drawn near the line's scale (some entries
 /// zero, so a coordinate opens), the one-pass deposit ([`deposit_pass`]) forms the same step, moments, carried remainders and four prices as
 /// the serial passes it replaced, with and without a step before to transfer and a remainder carried, and at entry rates that differ.
@@ -7412,7 +7412,7 @@ fn the_deposit_in_one_pass_is_the_serial_passes_bit_for_bit() {
     assert_eq!(read, 4);
 }
 
-/// [measurement; the lead, November 20] **The one-pass deposit on a line's saved state**: the learner at `DEPOSIT_STATE` (a store line's
+/// [measurement] **The one-pass deposit on a line's saved state**: the learner at `DEPOSIT_STATE` (a store line's
 /// state), a covector drawn at the line's scale, the serial passes and the one pass each timed three times, every bit compared. A reading on
 /// the host; run with `DEPOSIT_STATE=… cargo test --release -p holonics-engine -- --ignored the_deposit_pass_on_a_lines_state`.
 #[test]
@@ -7453,7 +7453,7 @@ fn the_deposit_pass_on_a_lines_state() {
     eprintln!("DEPOSIT_PASS_STATE entries={n} families={} remainder={} threads={} serial_us={serial_us:?} pass_us={pass_us:?}", families.len(), learner.remainder.is_some(), rayon::current_num_threads());
 }
 
-/// [measurement; the lead, November 20, the engineering report's item A5] **A census of the material's carriers**: on the learner at
+/// [measurement] **A census of the material's carriers**: on the learner at
 /// `DEPOSIT_STATE`, each family of the layout (start, entries, grain) with the bits its largest entry needs and the bits at which 50%, 99%
 /// and 99.9% of its entries stand (an entry's bits: the length of its magnitude, sign apart). A ruler on the host; no state changes. Run with
 /// `DEPOSIT_STATE=… cargo test --release -p holonics-engine -- --ignored a_census_of_the_materials_carriers --nocapture`.
@@ -7513,7 +7513,7 @@ fn census_bits<T: Copy + Into<i128>>(v: &[T]) -> (usize, u32, u32, u32, u32) {
     (n, (0..129u32).rev().find(|&b| hist[b as usize] > 0).unwrap_or(0), at(500), at(990), at(999))
 }
 
-/// [measurement; the lead, November 20, the engineering report's item A5, its operands] **A census of a pass's carriers**: the learner at
+/// [measurement] **A census of a pass's carriers**: the learner at
 /// `DEPOSIT_STATE` reads one region of `CARRIER_SITES` sites cut from `CARRIER_TEXT` through the codec `CARRIER_CODEC` over the units
 /// `CARRIER_UNITS`, about five places in eleven open, every tick kept; each carrier the card keeps a tick, the chart's read, the words, the
 /// current, the contacts' operands, the carry circles' and the pump's, with the bits its entries need (the length of a magnitude). A ruler on
@@ -7563,7 +7563,7 @@ fn a_census_of_a_passes_carriers() {
     eprintln!("PASS_CARRIERS sites={} open={}", classes.len(), unresolved.iter().filter(|&&u| u).count());
 }
 
-/// [measurement; the lead, November 20, the hardware record §8's premise] **The trained tick's residual by tick**: the learner at
+/// [measurement] **The trained tick's residual by tick**: the learner at
 /// `DEPOSIT_STATE` with its ticks raised to `CARRIER_TICKS` reads one region of `CARRIER_SITES` sites cut from `CARRIER_TEXT` (as the census
 /// of a pass's carriers cuts it), every tick kept; for each tick `k`, over the region's sites, the state's step `‖x^(k+1) − x^k‖` against
 /// `‖x^k‖`, and the chart's step `‖r^(k+1) − r^k‖` (each site's chart, its lanes read as ratios to their powers) against `‖r^k‖`, each a sum of
@@ -7611,7 +7611,7 @@ fn the_trained_ticks_residual_by_tick() {
     eprintln!("TICK_RESIDUALS sites={} open={} ticks={ticks}", classes.len(), unresolved.iter().filter(|&&u| u).count());
 }
 
-/// [measurement; the lead, November 21, the lattice record §6.1's read before any leak is built] **The tick's gains by finite differences**:
+/// [measurement] **The tick's gains by finite differences**:
 /// the learner at `DEPOSIT_STATE`, its ticks raised past the largest of `PROBE_TICKS`, reads one region of `CARRIER_SITES` sites cut from
 /// `CARRIER_TEXT` (as the census of a pass's carriers cuts it). At each tick `k` of `PROBE_TICKS` and each site `t` of `PROBE_SITES`, every
 /// entry `d` of the site's state is moved by `±ε` (`ε` a lane's root mean square released by ten bits, at least `2^6`) and the perturbed
@@ -7690,7 +7690,7 @@ fn the_ticks_gains_by_finite_differences() {
     eprintln!("TICK_PROBES region_sites={} open={} ticks={:?} sites={probed:?}", classes.len(), unresolved.iter().filter(|&&u| u).count(), at);
 }
 
-/// [measurement; the lead, November 21, the news write's premise] **A leak's first deposit against the tick's gains**: a leak `x ← x + g(x) − Λ x`
+/// [measurement] **A leak's first deposit against the tick's gains**: a leak `x ← x + g(x) − Λ x`
 /// founded at `Λ = 0` reads every bit of the built tick, and its first descent is `ΔΛ ∝ M = Σ_(t,k) λ_t^(k+1) (x_t^k)ᵀ` (the covector each
 /// tick's return receives against the state the tick began from). The learner at `DEPOSIT_STATE` at its own declared ticks reads one region of
 /// `CARRIER_SITES` sites cut from `CARRIER_TEXT`, returns it, and writes `M` over the region (`grad_all.txt`) and each `PROBE_SITES` site's own
@@ -7792,7 +7792,7 @@ fn a_leaks_first_deposit_against_the_ticks_gains() {
     eprintln!("LEAK_PREMISE sites={} open={} ticks={ticks} probed={probed:?}", classes.len(), unresolved.iter().filter(|&&u| u).count());
 }
 
-/// [measurement; the lead, November 21, the lattice record §6.2's read] **A part's transport for its polygons**: the learner at `DEPOSIT_STATE`
+/// [measurement] **A part's transport for its polygons**: the learner at `DEPOSIT_STATE`
 /// writes its site maps, each a block of the material read as rows by columns (`affine`'s layout: `read` `D × D`, `out` `D × 2M`, `q` and `v`
 /// `2M × D`, `a` and `b` `f × D`, `w` `D × f`), to `PROBE_OUT/map_{name}.txt` (a line `rows cols`, then the entries), for the polygons of their
 /// one-step gains (`tools/tick_gains.py --polygons`). A ruler on the host; no state changes.
@@ -7818,7 +7818,7 @@ fn a_parts_transport_for_its_polygons() {
     eprintln!("PART_MAPS width={dw} contacts={f} m2={m2} lanes={}", field.declaration.lanes);
 }
 
-/// [measurement; the lead, November 21, the lattice record §6.3's read] **The fork's closing orders on the carry circles**: three pairs opened
+/// [measurement] **The fork's closing orders on the carry circles**: three pairs opened
 /// in one order, `([{`, closed in each of the six orders of `)]}`, inside one filler of `FORK_FILLERS` (`{f}` in each line of fillers is
 /// replaced by the brackets), each a region of its own through the codec; at the region's last site (the line's end) the last tick's scan
 /// operand `Q(t − 1)` of every circle is written, with the order and its crossings (inversions against the nested order), for the pumped
@@ -7873,7 +7873,7 @@ fn the_forks_closing_orders_on_the_carry_circles() {
     }
 }
 
-/// [measurement; the lead, November 21, the reads B1 to B5 and F3 the leak's founding record offers] **A lane leak's reads at set strengths**:
+/// [measurement] **A lane leak's reads at set strengths**:
 /// the learner at `DEPOSIT_STATE` reads one region of `CARRIER_SITES` sites cut from `CARRIER_TEXT` (as the census of a pass's carriers cuts
 /// it) with its ticks raised to `LEAK_TICKS` and the ruler's lane leak `x ← (1 − δ)x + g` at each `δ = n 2^(−b)` of `LEAK_DELTAS` (`n/b` pairs),
 /// and once at the line's own declared ticks with no leak. For each read and each face lane: the moves `m_k = r^(k+1) − r^k` of every site's chart
@@ -7990,7 +7990,7 @@ fn a_lane_leaks_reads_at_set_strengths() {
     }
 }
 
-/// [definition; the formal thread, November 21 (the record of the store's leak, §3)] **The lane leak founded at zero keeps every face and the
+/// [definition] **The lane leak founded at zero keeps every face and the
 /// built reverse**: grown onto a field (plain, with carry circles, with the opening's lift, and a tower), the stores are zero, every face is the
 /// source's, the code's covector is the source's on every standing entry, and the stores' covector, the store's own news, is
 /// `−Σ ⟨Δr̂^k, Δr̂^(k−1)⟩` released by the face's grain, read here from the pass's charts directly; the head line is `hnn-field-v14q` and
@@ -8059,7 +8059,7 @@ fn the_lane_leak_founded_at_zero_keeps_every_face_and_the_built_reverse() {
     assert!(Declaration::from_text(&format!("{} 0", &line[..line.len() - 2])).is_err(), "a leak word of zero");
 }
 
-/// [definition; the formal thread, November 21] **The lane leak's return matches its code's difference**: on fields of four ticks with the
+/// [definition] **The lane leak's return matches its code's difference**: on fields of four ticks with the
 /// stores drawn off zero (so every lane leaks, `δ` from about a tenth to a half), the code's covector predicts the code's central difference at
 /// the entries with the largest covector of each family but the stores' (whose covector is their own news, not the code's), as the carry's and
 /// the junction's covector tests read it: so the leak's `−δ λ^(k+1)` into the state each tick began from is the reverse of its forward.
@@ -8111,7 +8111,7 @@ fn the_lane_leaks_return_matches_its_codes_difference() {
     assert!(read > 0 && 16 * seams <= read, "read {read} probes, {seams} on a seam");
 }
 
-/// [measurement; the lead, November 21, the formal thread's read S4 (04:04Z)] **The circles' successive news**: the learner at `DEPOSIT_STATE`
+/// [measurement] **The circles' successive news**: the learner at `DEPOSIT_STATE`
 /// reads one region of `CARRIER_SITES` sites cut from `CARRIER_TEXT` at its own ticks; at each site the circle's news is the part of its move the
 /// turn does not carry, `u(t) = Q(t) − γ̂(t) Q(t∓1)` with `γ̂ = γ/|γ|` the gate's unit turn (`Q(t)` the scan's state after the site, the operand the
 /// next site in the scan's order holds), the tracker's `δ n(t)` (with the pump's reflection beside it where the circles are pumped); and by
@@ -8200,7 +8200,7 @@ fn the_circles_successive_news() {
     eprintln!("CIRCLE_NEWS gates delta=1-|gamma| median={:.3} p10={:.3} p90={:.3} white_drive_cosine=-delta/2={:.3}", deltas[deltas.len() / 2], deltas[deltas.len() / 10], deltas[deltas.len() * 9 / 10], -deltas[deltas.len() / 2] / 2.0);
 }
 
-/// [measurement; the lead, November 21, the formal thread's reads S1 and S2 (04:04Z)] **The circles' scan with its residue carried**: the learner
+/// [measurement] **The circles' scan with its residue carried**: the learner
 /// at `DEPOSIT_STATE` reads one region of `CARRIER_SITES` sites cut from `CARRIER_TEXT` at its own ticks, once as built and once with the ruler's
 /// scan that keeps the orbit 48 bits finer and releases it at each read ([`Constitution::ruler_scan_carry`]). S1: at the first tick, where both
 /// passes' operands are the same, each circle's operand `Q(t∓1)` against the carried orbit's, in grains of `2^(−16)` (share within one grain and the
@@ -8253,7 +8253,7 @@ fn the_circles_scan_with_its_residue_carried() {
     eprintln!("SCAN_CARRY held_code_nats built={:.5} carried={:.5} change={:+.5}", code(&pb), code(&pc), code(&pc) - code(&pb));
 }
 
-/// [measurement; the lead, November 21, the formal thread's gate law G (04:15Z), reads G1 and G2] **The circles' news at lighter gates**: the
+/// [measurement] **The circles' news at lighter gates**: the
 /// learner at `DEPOSIT_STATE` with every circle's friction `d` multiplied by `2^(−k)` (its leak chart's bias lowered by `k` on the log chart, the
 /// coupling `κ` following `d` as built), for each `k` of `NEWS_SHIFTS`, reads one region of `CARRIER_SITES` sites cut from `CARRIER_TEXT` at its own
 /// ticks: by circle the pooled cosine of successive news along its scan (as `the_circles_successive_news` reads it, over the pass's ticks), the
@@ -8340,7 +8340,7 @@ fn the_circles_news_at_lighter_gates() {
     }
 }
 
-/// [definition; the lead, November 21, the reach] **Each head's friction of distance, founded at zero, keeps every face and every standing
+/// [definition] **Each head's friction of distance, founded at zero, keeps every face and every standing
 /// covector** ([`Constitution::with_friction`]): on fields with still and turned heads, circles, four ticks and the opening, the founded field
 /// reads the same faces and returns the same covector at every standing entry, in a region and in a passage read by two streams; its line is
 /// `hnn-field-v14r` and reads back as written, with the pump's and the leak's words carried; a second founding is refused.
@@ -8384,7 +8384,7 @@ fn the_friction_founded_at_zero_keeps_every_face_and_every_standing_covector() {
     assert!(Declaration::from_text(&format!("{} 0", &line[..line.len() - 2])).is_err(), "a friction word of zero");
 }
 
-/// [definition; the lead, November 21, the reach] **The friction's return matches its code's difference**: with every head's frictions
+/// [definition] **The friction's return matches its code's difference**: with every head's frictions
 /// drawn off zero (a quarter of a bit to one bit an octave, of either sign), the code's covector predicts the code's central difference at
 /// each friction entry and at the entries of every family with the largest covector, in a region whose open sites listen and in a passage
 /// read by two streams with its odd contacts facing the past: so `δψ = −Σ δz ⌊log₂ d⌋` is the reverse of the friction's forward.
@@ -8449,7 +8449,7 @@ fn the_frictions_return_matches_its_codes_difference() {
     assert!(read >= 30 && 8 * seams <= read && frictions >= 12, "read {read} probes, {seams} on a seam, {frictions} at the frictions");
 }
 
-/// [definition; the lead, November 21, the reach §6] **The friction read from the receiver's state, founded at zero, keeps every face, and its
+/// [definition] **The friction read from the receiver's state, founded at zero, keeps every face, and its
 /// return matches its code's difference**: the gate founded on a field with its frictions drawn reads the same faces and returns the same
 /// covector at every standing entry, its line writes the friction word two and reads back; with the gate drawn off zero (a row of `D` a head),
 /// the code's covector predicts the code's central difference at the gate's entries and at every family's largest, in a region whose open sites
@@ -8537,7 +8537,7 @@ fn the_friction_read_from_the_receivers_state_keeps_every_face_at_zero_and_retur
     assert!(read >= 30 && 8 * seams <= read && gated >= 18, "read {read} probes, {seams} on a seam, {gated} at the gate");
 }
 
-/// [definition; the lead, November 21, E4 of #1088] **A moment with its remainder carried tracks its true mean within a grain and reaches its
+/// [definition] **A moment with its remainder carried tracks its true mean within a grain and reaches its
 /// input**: driven by a constant input, the carried moment ends at the input where the forced grain ends there too; driven by an input
 /// a quarter grain a section away, the carried moment's `m + r 2^(−rate)` stays within a grain of the exact mean `M ← M + (g − M) 2^(−rate)`
 /// at every section, and a learner's text with the carried lines reads back as itself.
@@ -8573,7 +8573,7 @@ fn a_moment_with_its_remainder_carried_tracks_its_mean() {
     assert_eq!(Learner::from_text(&text).unwrap().to_text(), text, "the carried lines read back");
 }
 
-/// [definition; the lead, November 21, E5 of #1088; re-founded November 22, the second precision pass] **The lattice deposit keeps the whole
+/// [definition] **The lattice deposit keeps the whole
 /// word and reads the read part, on each family's own spread**: founded from an end and a mean whose difference stands at a known spread by
 /// family, every family's places stand one place under its spread's power of two, every entry's read part plus its rest is the end's entry,
 /// and every read part stands on its family's lattice; the text reads back; over three sections the whole word moves by exactly the sum of
@@ -8646,7 +8646,7 @@ fn the_lattice_deposit_keeps_the_whole_word_and_reads_the_read_part() {
     assert_eq!(a.field, b.field, "a lattice with no spread changes nothing");
 }
 
-/// [definition; the run-time thread, November 30] **The lattice's window is the learner's, and a save is a write**: without a window a
+/// [definition] **The lattice's window is the learner's, and a save is a write**: without a window a
 /// tick changes nothing; from a state whose window is open at zero, a window of `K` sections re-founds where the trainer's saves every `K`
 /// sections did and gives their bits; a run cut at every section and taken up from its text ends at the text of the run that was never
 /// cut, a state saved inside a window carrying its count and its sums; the planted law, the saves' own cadence under the law before,
@@ -8743,7 +8743,7 @@ fn the_lattices_window_is_the_learners_and_a_save_is_a_write() {
     assert!(Learner::from_text(&format!("{}lattice_window 3 0\n", learner.to_text())).is_err(), "a window's line with no lattice");
 }
 
-/// [definition; the lead, November 22] **A growth carries the lattice and the remainders**: a learner on a lattice with carried remainders,
+/// [definition] **A growth carries the lattice and the remainders**: a learner on a lattice with carried remainders,
 /// grown by crossing triads, keeps every standing entry's whole word, read part, lattice rest and remainders at its new index and every
 /// family's spread; the families it adds open read whole with no rest; the grown learner reads back; and its legs founded at zero keep the
 /// lattice, the founded families read whole.
@@ -8800,7 +8800,7 @@ impl crate::passage::PieceBytes for UnreadBytes {
     }
 }
 
-/// [definition; the lead, November 24 and 25] **The cut held by its slices' tensions reads each slice at its quota weighed by its news, by
+/// [definition] **The cut held by its slices' tensions reads each slice at its quota weighed by its news, by
 /// each slice's own clock, and the quotas alone without them**: without tensions the slice behind its quota takes the next stretch; with
 /// them the slice whose clock stands furthest behind does, so over many stretches a slice at three times another's tension gives three
 /// times its places, whatever each had taken before the tensions were set (W113s: a slice that owed its history was never read); the
@@ -8885,7 +8885,7 @@ fn the_cut_held_by_its_slices_tensions_reads_a_slice_by_its_quota_weighed_by_its
     assert_eq!(Learner::from_text(&text).unwrap().pass, learner.pass, "and read back");
 }
 
-/// [definition; the lead, November 25] **The trail sets how often the flock looks at a slice**: with no trail every slice is looked at at
+/// [definition] **The trail sets how often the flock looks at a slice**: with no trail every slice is looked at at
 /// its quota's rate; with trails each at its quota times its trail held between the strongest and that over twice the count of slices; the
 /// trail line reads back as written.
 #[test]
@@ -8947,7 +8947,7 @@ fn the_trail_sets_how_often_the_flock_looks_at_a_slice() {
     assert_eq!(Learner::from_text(&text).unwrap().pass, learner.pass, "and read back");
 }
 
-/// [definition; the lead, November 25] **A slice walked on its golden stride reads every piece once and spreads its reads over the
+/// [definition] **A slice walked on its golden stride reads every piece once and spreads its reads over the
 /// slice**: the stride is coprime to the pieces left; the pieces before the walk's place keep their order; every piece from it is read once;
 /// consecutive pieces stand about 0.618 of the slice apart; the walk line reads back as written.
 #[test]
@@ -9004,7 +9004,7 @@ fn a_slice_walked_on_its_golden_stride_reads_every_piece_once_and_spreads_its_re
     assert_eq!(Learner::from_text(&text).unwrap().pass, learner.pass, "and read back");
 }
 
-/// [definition; the lead, November 25] **The classes' fade rates founded at zero keep every face, and their return matches their code's
+/// [definition] **The classes' fade rates founded at zero keep every face, and their return matches their code's
 /// difference**: a field whose classes fade at their own rates founded at zero reads every face of its source and returns the same covector
 /// at every standing entry, its line writes `hnn-field-v14s` and reads back; with the rates drawn off zero, the code's covector at each
 /// rate (the skin clock's covector alone, [`Declaration::fade_rate`]) predicts the code's central difference, in a region and in a passage
@@ -9077,7 +9077,7 @@ fn the_classes_fade_rates_founded_at_zero_keep_every_face_and_their_return_match
     assert!(read >= 12 && 8 * seams <= read.max(1), "read {read} probes, {seams} on a seam");
 }
 
-/// [definition; the lead, November 25] **The rings' second fades founded with their chart at zero keep every face, and their return
+/// [definition] **The rings' second fades founded with their chart at zero keep every face, and their return
 /// matches their code's difference** ([`Constitution::with_twin`]): a field whose turned rings hold a second fade, its chart `C′` founded at
 /// zero, reads every face of its source and returns the same covector at every standing entry, its chart's covector is not zero, and its
 /// line writes `hnn-field-v14s` and reads back; with the chart drawn off zero and the second fades off their founding, the code's covector
@@ -9166,7 +9166,7 @@ fn the_rings_second_fades_founded_with_their_chart_at_zero_keep_every_face_and_t
     assert!(read >= 16 && fades_read >= 4 && 8 * seams <= read.max(1), "read {read} probes ({fades_read} second fades), {seams} on a seam");
 }
 
-/// [definition; the lead, November 24] **The rings' fades founded at zero keep every face, and their return matches their code's
+/// [definition] **The rings' fades founded at zero keep every face, and their return matches their code's
 /// difference**: a field whose rings hold their fades founded at zero reads every face of its source and returns the same covector at
 /// every standing entry, its line writes `hnn-field-v14s` and reads back; with the fades drawn off zero, the code's covector at each fade
 /// (`ln 2 Σ s ∂L/∂s` from the skin's homogeneity, [`Constitution::fade_covector`]) predicts the code's central difference, in a region
@@ -9240,7 +9240,7 @@ fn the_rings_fades_founded_at_zero_keep_every_face_and_their_return_matches_thei
 }
 
 
-/// [definition; the lead, November 25, Fable's construction] **A passage read as its consecutive stretches** ([`Region::stretches`]): a
+/// [definition] **A passage read as its consecutive stretches** ([`Region::stretches`]): a
 /// passage of two stretches reads, bit for bit, as a ruler's cut at the second's first place letting [`JOINED_MASK`] across; with a third
 /// stretch every place before its first reads as the passage of two; the stretches move some face past the first cut; and the return
 /// through the joined passage predicts its code's central difference at the material's entries it reaches.
@@ -9295,7 +9295,7 @@ fn a_passage_read_as_its_stretches_hears_each_stretch_before_its_own_by_address_
     assert!(read >= 12 && 8 * seams <= read.max(1), "read {read} probes, {seams} on a seam");
 }
 
-/// [measurement; theory, November 25, what a region hands the next] **A ruler's cut of a passage read by two streams**
+/// [measurement] **A ruler's cut of a passage read by two streams**
 /// ([`Constitution::ruler_cut`]). Whatever the mask lets across, every place before the cut reads as under the law, bit for bit (a
 /// place of a one-sided stream reads nothing at or past it), unless the mask leaves those places untended. With nothing let across, the
 /// place at the cut reads the first face of the region that begins there, bit for bit, and every place past it reads that region's face
@@ -9356,7 +9356,7 @@ fn a_rulers_cut_reads_the_region_from_the_cut_alone_and_leaves_the_places_before
 
 
 
-/// [definition; the lead, November 30] **The symbol's word moves a row by its rings' terms**: founded at zero every face is the field's,
+/// [definition] **The symbol's word moves a row by its rings' terms**: founded at zero every face is the field's,
 /// the state's text reads back, and after a section each table row stands where the field without the word leaves it plus its rings'
 /// rows at its residues (`crate::field::symbol_word::unfold`), the word's own rows moved by the fold of the rows' covector; periods with a
 /// common factor are refused.
@@ -9447,7 +9447,7 @@ fn the_symbol_word_moves_a_row_by_its_rings_terms_and_reads_as_before_at_zero() 
     assert_eq!(back.field, keyed.field);
 }
 
-/// [definition; the lead, November 30] **The heard rows' gate founded at zero**: every face is the field's, the state's text reads back,
+/// [definition] **The heard rows' gate founded at zero**: every face is the field's, the state's text reads back,
 /// the gate's two families stand last (after a word, where one stands), and a tick or head outside the declaration is refused.
 #[test]
 fn the_heard_rows_gate_is_founded_at_zero_and_reads_back() {
@@ -9481,7 +9481,7 @@ fn heard_shaped(still: usize, tick: usize, head: usize, bias: i32) -> Constituti
     field
 }
 
-/// [definition; the run-time thread and the lead, November 30] **The heard rows' term returns its difference, operand by operand.** The
+/// [definition] **The heard rows' term returns its difference, operand by operand.** The
 /// term is `Δy_i = release(g v_i, 16)`, `g` the gate read from the place's read and `v` the row's sources' encodings at their shares
 /// ([`Constitution::face_of_heard`]). Against a covector `δy` on the lift, [`Constitution::heard_returned`] gives each operand its
 /// covector, and each is read here against the difference of `Σ_i δy_i Δy_i` under a step of that operand alone: the gate's slopes and
@@ -9554,7 +9554,7 @@ fn the_heard_rows_term_returns_its_difference_operand_by_operand() {
     assert!(g.iter().enumerate().all(|(i, &x)| x == 0 || (l.enc..l.enc + field.declaration.alphabet * dw).contains(&i) || i >= at), "the term returns to the encodings and the gate alone");
 }
 
-/// [definition; the run-time thread and the lead, November 30] **The strand's covector with heard rows in the lift matches its code's
+/// [definition] **The strand's covector with heard rows in the lift matches its code's
 /// difference**, family by family at its largest entries, the gate's two families among them, with the heard rows read at the last
 /// tick's still head and at the first tick's turned head ([`Constitution::strand_returned`] over [`Constitution::strand_pass`], as
 /// `the_strands_covector_matches_the_codes_difference` reads the strand without them). And the shares' return alone: with a head's
@@ -9660,7 +9660,7 @@ fn strand_covector_with_heard(shaped_at: &dyn Fn(usize, usize) -> Constitution) 
     }
 }
 
-/// [definition; the run-time thread and the lead, November 30] **Heard rows founded at zero leave the strand and its return as they
+/// [definition] **Heard rows founded at zero leave the strand and its return as they
 /// were, with the gate's covector live**: every open place's face and every entry of the field's own covector are the same bits as the
 /// field's without them, and the gate's bias and slopes take a covector, so a deposit opens it where a heard row agrees with the symbol
 /// a place is compared with.
@@ -9712,7 +9712,7 @@ fn shares_shaped(still: usize, tick: usize, head: usize, bias: i32) -> Constitut
     field
 }
 
-/// [definition; the run-time thread, November 30] **The heard shares' block founded at zero**: its join stands in the state's text
+/// [definition] **The heard shares' block founded at zero**: its join stands in the state's text
 /// (`heard TICK HEAD shares`) and reads back, the rows' block reads back as the rows', and every face of a region read with no strand
 /// is the field's (the second face stands at a strand's open places, where a founding at zero is the equal budget).
 #[test]
@@ -9736,7 +9736,7 @@ fn the_heard_shares_block_is_founded_at_zero_and_reads_back() {
     assert_ne!(rows.field, heard.field, "the two joins are two fields");
 }
 
-/// [definition; the run-time thread, November 30] **The second face joins hers under one budget** ([`Constitution::heard_joined`]).
+/// [definition] **The second face joins hers under one budget** ([`Constitution::heard_joined`]).
 /// The budget's split is a face of two receivers: a logit of zero is the equal budget, a logit of minus three bits gives the heard
 /// face one ninth, one seventeen bits or more under zero gives it nothing at its grain and the face is hers, and one far above zero is
 /// held a grain under one. Where the row holds no symbol the face is hers. Joined: the masses sum to the total and none passes a
@@ -9790,7 +9790,7 @@ fn the_second_face_joins_her_face_under_one_budget() {
     }
 }
 
-/// [definition; the run-time thread, November 30] **The second face's covector returns its code's difference, operand by operand**
+/// [definition] **The second face's covector returns its code's difference, operand by operand**
 /// ([`Constitution::heard_second`]): her logits, the budget's logit (through its bias) and the row's shares by symbol, each against
 /// the central difference of the joined code `−log₂ q` under a step of that operand alone, at a written symbol the head holds much
 /// of, one it holds little of, and two it does not hold. And the bound that the clamped gate lacked (the lead's arm of November 30
@@ -9874,7 +9874,7 @@ fn the_second_faces_covector_returns_its_difference_operand_by_operand() {
     assert!(up >= 20 && down >= 20 && near_one >= 6, "the bound is met from both sides: {up} up, {down} down, {near_one} past one half");
 }
 
-/// [definition; the lead, November 30] **The woven strings' covector matches the code's difference**: a second face woven of three
+/// [definition] **The woven strings' covector matches the code's difference**: a second face woven of three
 /// strings (the block's own at the last tick's still head, the first tick's still head, the last tick's turned head), its grips drawn
 /// off their founding and its gate near the equal budget; every family's largest entries, the grips' among them, against the code's
 /// central difference, and founded on its own string the joint is that string's pointing (every other grip at zero).
@@ -9942,7 +9942,7 @@ fn the_woven_strings_covector_matches_the_codes_difference() {
     assert!(read >= 40 && 8 * seams <= read && grips_read >= 2, "read {read} probes, {seams} on a seam, {grips_read} of the grips'");
 }
 
-/// [definition; the run-time thread, November 30] **The strand's covector with the heard shares as a second face matches its code's
+/// [definition] **The strand's covector with the heard shares as a second face matches its code's
 /// difference**, family by family at its largest entries, the gate's two families among them, and the shares' return alone, as
 /// `the_strands_covector_with_heard_rows_matches_the_codes_difference` reads the rows' form: the budget's logit stands within a third
 /// of a bit of zero at every place, so the heard face holds near one half of every budget.
@@ -9951,7 +9951,7 @@ fn the_strands_covector_with_the_second_face_matches_the_codes_difference() {
     strand_covector_with_heard(&|tick, head| shares_shaped(1, tick, head, 0));
 }
 
-/// [definition; the run-time thread, November 30] **The second face founded at zero is the equal budget, and far under zero it
+/// [definition] **The second face founded at zero is the equal budget, and far under zero it
 /// leaves the strand**: founded at zero every open place that hears a source reads the joined face (the first place hears none and
 /// keeps hers), the budget's bias and slopes take a covector, and a strand region's faces and covector are the strand's; with the
 /// bias twenty bits under zero every open place's face and every entry of the field's own covector are the same bits as the field's
@@ -9996,7 +9996,7 @@ fn the_second_face_founded_at_zero_is_the_equal_budget_and_far_under_zero_leaves
     }
 }
 
-/// [definition; the formal thread, December 3] **The walkers in the strand's pass** ([`crate::field::walkers`]): the word round-trips with
+/// [definition] **The walkers in the strand's pass** ([`crate::field::walkers`]): the word round-trips with
 /// the walkers laid last; the walk hands the join shares and a mass between none and one at the places it reads, her face votes among
 /// them there, and a field without walkers reads every face as before; the walkers' return lies along the code's descent (a step
 /// against it lowers the passage's code and a step with it raises it: the incoming masses are held, so the return is each rate's credit
@@ -10055,7 +10055,7 @@ fn the_walkers_vote_in_the_strands_pass_and_their_return_descends_the_code() {
     assert!(down < base && base < up, "the walkers' return along the code's descent: {down} < {base} < {up}");
 }
 
-/// [definition; the Opus lead's order of December 3 (R1)] **The ring in the strand's pass**: founded at zero every strand face is the
+/// [definition] **The ring in the strand's pass**: founded at zero every strand face is the
 /// field's and the covector at every entry before the ring is the field's, bit for bit; planted, the faces move, the text round-trips, the
 /// ring's rows take the strand's return at their own material, and a sample of them matches the code's difference.
 #[test]

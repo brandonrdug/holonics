@@ -58,7 +58,7 @@ fn draw(kind: usize, z: &mut u64) -> (String, String) {
             (format!("sum({})", show(&v)), v.iter().sum::<u64>().to_string())
         }
         "count" => {
-            // [the lead, November 30] Letters from a palette of three, so a letter stands in a word none to all of its times, and the
+            // Letters from a palette of three, so a letter stands in a word none to all of its times, and the
             // counted letter from the palette: drawn from the word itself, the count stood at one in eight of eight held records.
             let palette: Vec<u8> = (0..3).map(|_| LETTERS[next(LETTERS.len() as u64) as usize]).collect();
             let w: String = (0..3 + next(6)).map(|_| palette[next(3) as usize] as char).collect();
@@ -74,7 +74,7 @@ fn draw(kind: usize, z: &mut u64) -> (String, String) {
     }
 }
 
-/// [definition; the lead, November 30] **The code world's record of kind `kind` at draw `key`**: `>>> EXPRESSION` and the printed value,
+/// [definition] **The code world's record of kind `kind` at draw `key`**: `>>> EXPRESSION` and the printed value,
 /// never held ([`held`], one expression in sixteen by its own octets' key; a held draw is drawn again in its stream).
 pub fn record(kind: usize, key: u64) -> (Vec<u8>, Vec<u8>) {
     let mut z = mix(key ^ (kind as u64).wrapping_mul(0xA24B_AED4_963E_E407) ^ CODE_KEY);
@@ -87,7 +87,7 @@ pub fn record(kind: usize, key: u64) -> (Vec<u8>, Vec<u8>) {
     }
 }
 
-/// [measurement; the lead, November 30] **A held record of the code world** of kind `kind` at draw `key`: a ruler's row, never a section's.
+/// [measurement] **A held record of the code world** of kind `kind` at draw `key`: a ruler's row, never a section's.
 pub fn record_held(kind: usize, key: u64) -> (Vec<u8>, Vec<u8>) {
     let mut z = mix(key ^ (kind as u64).wrapping_mul(0xA24B_AED4_963E_E407) ^ CODE_KEY ^ 0x6865_6c64);
     loop {
@@ -103,7 +103,7 @@ pub fn record_held(kind: usize, key: u64) -> (Vec<u8>, Vec<u8>) {
 mod tests {
     use super::*;
 
-    /// [definition; the lead, November 30] Every kind writes its interpreter's value, no record is held, and every held record is.
+    /// [definition] Every kind writes its interpreter's value, no record is held, and every held record is.
     #[test]
     fn the_code_world_writes_what_the_interpreter_prints() {
         let mut z = 7u64;

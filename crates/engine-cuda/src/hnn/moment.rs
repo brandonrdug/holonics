@@ -32,7 +32,7 @@ pub(crate) fn moment_face(field: &Constitution) -> (u64, u64, u64) {
     (l.moment_face as u64, l.moment_face_bias as u64, reach)
 }
 
-/// [the lead, November 25] The second fades' chart into the face (the host's `Loci::twin_face`): its offset in the material and its reach
+/// The second fades' chart into the face (the host's `Loci::twin_face`): its offset in the material and its reach
 /// `max |C′|`. No bias.
 pub(crate) fn twin_face(field: &Constitution) -> (u64, u64) {
     let (l, d) = (field.layout(), field.declaration);
@@ -41,7 +41,7 @@ pub(crate) fn twin_face(field: &Constitution) -> (u64, u64) {
     (l.twin_face as u64, reach)
 }
 
-/// [realization; theory, November 13, P60 item 2] **The standing moments' operands, kept for the cavity's**: every moment mode's strands and their
+/// [realization] **The standing moments' operands, kept for the cavity's**: every moment mode's strands and their
 /// exact prefixes, the forward's admission flags and the modes' words (`moments` with `keep`), which the cavity moments read at their standing
 /// phases and the cavity's clock covector reads again.
 pub(crate) struct MomentKeep<'c> {
@@ -54,13 +54,13 @@ pub(crate) struct MomentKeep<'c> {
     pub(crate) cmap: Pooled<'c, u32>,
 }
 
-/// [realization; theory, November 13, P60 item 2] **The opening's comparison's forward on the card** (the host's `Constitution::cavity_forward` and
+/// [realization] **The opening's comparison's forward on the card** (the host's `Constitution::cavity_forward` and
 /// `Constitution::opening_read` at every compared place), kept for its return and its codes: the compared places (`mask`, the words' open-site mask while
 /// the opening is read), the cavity moments `[t][2M]` and their two sides `[u][t]`, the cavity openings, their charts, lifts and faces.
 pub(crate) struct Opening<'c> {
     /// The places the forward reads (held for its memory: the forward's kernels read it).
     pub(crate) _mask: Pooled<'c, u8>,
-    /// [the lead, November 23] The places compared: the mask less the places read and not compared (`Resident::strand_skip`), whose
+    /// The places compared: the mask less the places read and not compared (`Resident::strand_skip`), whose
     /// faces the forward still reads (the level's news reads them) and whose covector and codes are none.
     pub(crate) compare: Pooled<'c, u8>,
     pub(crate) keep: Option<MomentKeep<'c>>,
@@ -72,26 +72,26 @@ pub(crate) struct Opening<'c> {
     pub(crate) lift: Pooled<'c, i64>,
     pub(crate) masses: Pooled<'c, u64>,
     pub(crate) totals: Pooled<'c, i128>,
-    /// [the lead, November 25] The cavity at the rings' second fades ([`SecondFade`]): their kept operands, cavity moments and two sides.
+    /// The cavity at the rings' second fades ([`SecondFade`]): their kept operands, cavity moments and two sides.
     pub(crate) second: Option<Box<StrandBase<'c>>>,
 }
 
 impl<'c> Resident<'c> {
 
-    /// [the lead, November 25] **The second fades' words** ([`SecondFade`]): the words with the second decays, skin denominators and rates of
+    /// **The second fades' words** ([`SecondFade`]): the words with the second decays, skin denominators and rates of
     /// fade, the covector's second fades and the base clock's second skin addresses, skins and moments in place of the first's; none where the
     /// field holds no second fade. Every other word (the clock, the phases, the strands' encodings, the covectors of the clock) is the words'.
     pub(crate) fn second_words(&self, words: &Words) -> Option<Words> {
         self.second_fade.get().map(|s| Words { decay: s.decay, skin_k: s.skin_k, skin_b: s.skin_b, gfade: s.gfade, saddr: s.saddr, mskin: s.mskin, cskin: s.cskin, moment: s.moment, ..*words })
     }
 
-    /// [realization; theory, November 13, P60 item 2] **The opening's comparison's forward** (the host's `Constitution::cavity_forward` and
+    /// [realization] **The opening's comparison's forward** (the host's `Constitution::cavity_forward` and
     /// `Constitution::opening_read`): the cavity moments from the standing moments' kept operands (`field_cavity_moment_all`), the cavity openings
     /// (`field_cavity_open`, then the moment's chart on the cavity moment), and at every compared place the lane chart, the opening's lift `R⁰ r̂ + b⁰`,
     /// the face through the encoding and its masses, by the field's own entries with the words' open-site mask set to the compared places. Every
     /// word a later kernel reads is written first: the cavity moment is zeroed (its still modes stay zero), the chart, the lift and the face are read
     /// at the compared places alone. Launches a batch: one, two and the moment's chart's, then the chart, the lift, `tied` and the face.
-    /// [realization; theory, November 13, P60 item 2; cut out on November 18 for the strand's second stream] **The cavity moments' forward**
+    /// [realization] **The cavity moments' forward**
     /// (`field_cavity_moment_all`): the cavity moments `[t][2M]` (zeroed, their still modes stay zero) and their two sides `[u][t]`, from the
     /// standing moments' kept operands; zero moments where none were kept (a field with no moment mode).
     #[allow(clippy::type_complexity)]
@@ -118,7 +118,7 @@ impl<'c> Resident<'c> {
         let l = field.layout();
         // [the strand's two streams] In a passage read by two streams the compared places are the known stream's (`Resident::strand_heard`).
         let heard = self.strand_heard.borrow().clone();
-        // [the lead, November 23] A place read and not compared (`Resident::strand_skip`) is read (its face is the level's news there) and is no
+        // A place read and not compared (`Resident::strand_skip`) is read (its face is the level's news there) and is no
         // compared place of the opening: it leaves `compare`, which the covector and the codes read.
         let skip = self.strand_skip.borrow().clone();
         let mut mask = vec![0u8; sites.max(1)];
@@ -143,7 +143,7 @@ impl<'c> Resident<'c> {
         self.launch("field_cavity_open", Self::cells((sites * dw) as u64), THREADS, &mut [arg(words), arg(&mut cxp)])?;
         let (mface, mface_bias, rmface) = moment_face(field);
         self.affine("field_affine_x64", words, mface, mface_bias, rmface, dw, m2, cmoment.device_ptr(), m2, 0, dw, cx.device_ptr(), false)?;
-        // [the lead, November 25] The second fades' cavity moments and their chart on the cavity openings (the host's `cavity_forward_sided`).
+        // The second fades' cavity moments and their chart on the cavity openings (the host's `cavity_forward_sided`).
         let second = match (self.second_words(words), keep_second) {
             (Some(w2), Some(keep2)) => {
                 let (cm2, sb2, sa2) = self.cavity_forward(field, &w2, regions.len(), sites, keep2.as_ref())?;
@@ -174,7 +174,7 @@ impl<'c> Resident<'c> {
         Ok(Opening { _mask: mask, compare, keep, cmoment, sb, sa, read, scale, lift, masses, totals, second })
     }
 
-    /// [realization; theory, November 13, P60 item 2] **The opening's comparison's return** (the host's `Constitution::opening_compare_return`): at every
+    /// [realization] **The opening's comparison's return** (the host's `Constitution::opening_compare_return`): at every
     /// compared place the face covector at unit gain, through the class biases, the encoding (`tied`), the opening's lift and bias, the chart and its
     /// lanes, by the field's own entries under the compared places' mask; the cavity opening's covector into the unresolved row and the neighbours'
     /// strand rows (`field_encoding`), the moment's chart and bias, and the cavity moments' covector through their return and their clocks
@@ -250,7 +250,7 @@ impl<'c> Resident<'c> {
         let dm = self.timed(Kind::Alloc, || self.take_zeroed::<i128>((sites * m2).max(1))).map_err(device)?;
         let (mut cp, mut dmp) = (dq.device_ptr(), dm.device_ptr());
         self.launch("field_moment_accumulate", Self::cells((sites * m2) as u64), THREADS, &mut [arg(words), arg(&mut cp), arg(&mut dmp)])?;
-        // [realization; November 28, the fade's parity] The rings' fades take the cavity's share into `g`, the covector this return is handed, as
+        // [realization] The rings' fades take the cavity's share into `g`, the covector this return is handed, as
         // every other entry does. The words' own fade pointers (`FieldWords::gfade`, the second fades') stand in the pass's covector, and where the
         // field reads twice this return runs once into a buffer of its own that the run takes twice (G180, `Resident::batch`): through the words'
         // pointers the cavity's fade covector entered the pass's covector once and was halved with the two reads' sum, so on W134's state each
@@ -258,7 +258,7 @@ impl<'c> Resident<'c> {
         let mut fw = *words;
         fw.gfade = if d.fade { g.device_ptr() + 16 * l.fade as u64 } else { 0 };
         self.cavity_back(field, &fw, k, &op.sb, &op.sa, &dm, g, sites)?;
-        // [the lead, November 25] The second fades' chart on their cavity moments (the host's `opening_compare_return`): `δC′ += Σ_t δx_t s′_tᵀ`,
+        // The second fades' chart on their cavity moments (the host's `opening_compare_return`): `δC′ += Σ_t δx_t s′_tᵀ`,
         // `δs′_t = C′ᵀ δx_t`, returned through the second cavity at the second skins into `g`, the clocks' covectors and the second fades.
         if let (Some(sc), Some(mut w2)) = (op.second.as_deref(), self.second_words(words)) {
             w2.gfade = g.device_ptr() + 16 * l.twin_fade as u64;
@@ -277,7 +277,7 @@ impl<'c> Resident<'c> {
         Ok(())
     }
 
-    /// [realization; theory, November 13, P60 item 2; cut out on November 18 for the strand's second stream] **The cavity moments' return**
+    /// [realization] **The cavity moments' return**
     /// (the host's `Constitution::cavity_moments_return`): from the cavity moments' covector `dm` (`[t][2M]`, 128 bits), each moment mode's
     /// covector, admitted by the return's certificate, its released prefix and the cavity's far prefixes, the return at every site into the
     /// strands' rows (`g`), then the clocks' covector (the words' `gtau`, `gsig`), on the forward's kept operands and the cavity moments'
@@ -331,7 +331,7 @@ impl<'c> Resident<'c> {
         Ok(())
     }
 
-    /// [definition; agent-inferred, November 1] **The site moments of a batch** (§15.1; the host's
+    /// [definition] **The site moments of a batch** (§15.1; the host's
     /// `Constitution::moments_of`, [`holonics_engine::field::moment`]), every moment mode (a turned head that
     /// is turned, each of its modes) in the same launches: the strands' encodings of each mode's ring
     /// slot gathered at every site (`field_moment_strands_all`), admitted by the l1 certificate, scanned to
@@ -406,7 +406,7 @@ impl<'c> Resident<'c> {
         Ok((self.timed(Kind::Copy, || self.take_up(&packed)).map_err(device)?, self.timed(Kind::Copy, || self.take_up(&cmap)).map_err(device)?))
     }
 
-    /// [definition; agent-inferred, November 1] **The moments' return** of the covector at `dm` (§16.44: one a clock; the host's `Constitution::moments_return`,
+    /// [definition] **The moments' return** of the covector at `dm` (§16.44: one a clock; the host's `Constitution::moments_return`,
     /// the released law of §15.1): every moment mode's covector `dm` at its value (fit to 64 bits), admitted by
     /// the return's certificate, the prefix of the covector turned and released once a term, the return at
     /// every site, and the strands' encodings' rows (or a carried site's classes by their shares) added into

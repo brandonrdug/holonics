@@ -1,4 +1,4 @@
-//! [definition; theory, November 13, the design record of that day §4.2 to §4.9 (`agent-inferred`)] **The level above**: level 0 is
+//! [definition] **The level above**: level 0 is
 //! the field on the places; level 1 is a field of its own on **epochs**, each led by a **site**, a landmark of the news below it. After
 //! the fine field's first `split` ticks each epoch is opened on its places' reads charted by the **news phase**, the level's field runs its
 //! own ticks on **its own clock**, the news between its sites, each place receives its epoch back through the same chart, and the fine
@@ -37,7 +37,7 @@ pub struct Scale {
     /// `A` (`D₁ × H D₀`, an epoch's harmonics of its places' reads) and `b_A` (`D₁`), then `B` (`H D₀ × D₁`) and `b_B` (`H D₀`, a bias
     /// a harmonic); matrices on `2^(−24)`, biases on the faces' `2^(−16)`.
     pub glue: Vec<i32>,
-    /// [definition; the lead, November 23, the level's design record of November 17 §3 and §4 item 2; `agent-inferred`] **The level's
+    /// [definition] **The level's
     /// receipt at its own grain**: where set, on a passage read by two streams each open place that reads an epoch has its prolonged row
     /// alone (the level's state through `B⁻`, with no fine tick after it) read through the opening's reader and compared with the
     /// written symbol there; its covector returns through `B⁻`, the level's ticks and the restriction only, the reader taking none (a part
@@ -46,7 +46,7 @@ pub struct Scale {
     /// linear in the units relieves the fine comparison at the level's locus), and at a word's first letter her state holds the word two
     /// before at 24 thousandths (the play record of November 23, §6).
     pub receipt: bool,
-    /// [definition; the lead, November 26, the receipt record of November 23 §5 and the record of the class hairs §10] **The receipt's
+    /// [definition] **The receipt's
     /// pull kept inside the level**: where set beside [`Scale::receipt`], the reverse runs two streams through the level. The places'
     /// covector alone runs the whole route and returns into the fine states before the prolongation, as it does with no receipt; the
     /// receipt's covector alone runs `B⁻`, the level's ticks and the restriction's material (`A`, `b_A`) and stops there, so it changes the
@@ -55,7 +55,7 @@ pub struct Scale {
     /// register's code rose by about the same amount (+0.0355 nats a place over 140,564 places) while the level's face fell from 21.7 to
     /// 2.96 nats a place.
     pub inside: bool,
-    /// [definition; the formal thread, November 27 03:28 UTC, the record of the class hairs §14; the build the lead's] **The level's
+    /// [definition] **The level's
     /// unit is its epoch's strand face**: where set, the restriction sums each known site's symbol word
     /// `E(u_t)` (its encoding row read as a ratio to its own power, as a read is) on the fine field's rings' phases counted from the
     /// epoch's site, `m_k(j) = Σ_(t ∈ e_j) ρ_k(t − s_j) r̂(E(u_t))` with `ρ = (1, the turn back on each ring of the fine field's periods,
@@ -67,7 +67,7 @@ pub struct Scale {
     /// places 1 to 6 at 0.79 to 0.94 (`tools/level_unit_ruler.py`); and on G-L5 a second comparison through the shared fine field cost
     /// every register.
     pub strand: bool,
-    /// [definition; the formal thread, November 27 08:51 UTC, its law of the slow store; the lead's build] **The level's slow store**: the
+    /// [definition] **The level's slow store**: the
     /// periods `P` (in sections of news on the level's clock `τ¹`) of a bank of rings beside the level's state, each charged once by every
     /// closed epoch's restricted state before the level's ticks, `m_P(j) = Σ_(i ≤ j) e^(−2π γ_P (τ_j − τ_i)/P) e^(−2πi (τ_j − τ_i)/P) x¹_i`
     /// (the strand face one level up: the epochs are the level's symbols), each ring's fade `γ_P = 2^(ℓ_P)` e-folds a radian held as state
@@ -78,14 +78,14 @@ pub struct Scale {
     /// set. Why: on W133s's end the level after its ticks held the third byte of the epoch 4 and 8 back at 0.020 and 0.010, and such a bank,
     /// built on the host and untrained, at 0.147 and 0.082 (`tools/level_back_ruler.py`).
     pub bank: Vec<u32>,
-    /// [definition; the review of November 27, its build step 1; the lead's build] **The level's founded units** ([`units::Units`]):
+    /// [definition] **The level's founded units** ([`units::Units`]):
     /// where set and charged, the level's cut is its rise store's peaks (her mean news after the runs ending at each place, a property
     /// of the runs' types), so a recurring span is cut alike at every meeting, and its units are founded between those ends; charged and
     /// founded at a crossing (`found-units`), never stepped. Written as its own lines after the glue, only where set. Why: on November 27
     /// her epochs cut a word met again alike in 0.559 of its meetings, as her news moves the landmarks (the record of the class hairs §24);
     /// the store's peaks cut it alike in 0.948 (the record of November 28 §8).
     pub units: Option<super::units::Units>,
-    /// [definition; the review of November 27, its build step 2; the formal thread's laws of November 28 10:58 and 17:13 UTC] **The level's
+    /// [definition] **The level's
     /// face over the next unit** ([`super::unit_face`]): where set, the rings' periods its lanes stand on (the unit store's), its blocks
     /// laid last in the glue, after the slow store. After each closed epoch of a one-sided stream the level's read after its ticks codes
     /// the next epoch's unit through the held units' joint and an escape of its own; its covector enters its own blocks alone. Written as
@@ -93,7 +93,7 @@ pub struct Scale {
     /// the next unit 0.29 to 0.36 bits an epoch under the escaped unigram through a linear read (the record of November 28 §14, §16), and
     /// a level with no face of its own has no news at its own grain.
     pub face: Option<[usize; 2]>,
-    /// [definition; the review of November 27, its step 3; the formal thread's law of November 28 18:32 UTC] **The level joins her face**
+    /// [definition] **The level joins her face**
     /// ([`super::unit_join`]): where set (on a level with a face), the join's slopes `g` and `a` stand after the face's blocks, and at each
     /// known place a held unit continues her face is joined to the level's news over it, `p ∝ p_her · r^λ`, `λ = g + a ρ`; her covector is
     /// the joined face's, and the face keeps its own comparison. Written as the word `join` after the face's periods, only where set. Why:
@@ -101,7 +101,7 @@ pub struct Scale {
     /// with the level's two paths cost +0.134 bits a place at its opening (the record of November 28 §19), and under a product a factor
     /// that knows nothing costs nothing (Lean `flat_factor_normalizes`).
     pub join: bool,
-    /// [definition; Fable's check and the formal thread's order of November 28 20:43 UTC, step (a)] **The face's covector reaches the
+    /// [definition] **The face's covector reaches the
     /// level's own loci**: where set (on a level with a face), the face's comparison returns through the level's read into its ticks and
     /// its restriction's material (`A`, `b_A`) as a stream of its own that stops there (the `inside` route of November 26), so the level
     /// learns to foresee its next unit from its own comparison (the review's F6); her fine states take none of it. Written as the word
@@ -109,7 +109,7 @@ pub struct Scale {
     /// where she spelled it at 4.74, under her spelling on 9.5% of held units: the level's ticks and restriction were trained only by her
     /// comparison through the row it adds into her state, so it learned to help her letters and never to foresee units.
     pub face_through: bool,
-    /// [definition; Fable's check and the formal thread's order of November 28 20:43 UTC, step (b)] **The row out**: where set, the level
+    /// [definition] **The row out**: where set, the level
     /// adds nothing into her states (the prolongation through `B⁻`, `b_B⁻` and the slow store's `B_bank` is read by no fine site, and its
     /// return runs no stream through her places), so the level reaches her only through its face's join, and its own loci learn from its
     /// own comparison alone (`Scale::face_through`). Written as the word `rowless` after the level's counts (and `lane`), only where set.
@@ -117,7 +117,7 @@ pub struct Scale {
     /// W138t, once the face's comparison reached the shared restriction, her own code rose +0.0062 nats a place over W137f's end, 0.46 of it
     /// at the first letters of words.
     pub rowless: bool,
-    /// [definition; the formal thread's arm of November 29 04:54 UTC, after step (b)] **The slow store's read enters the face**: where set (on a
+    /// [definition] **The slow store's read enters the face**: where set (on a
     /// level with a face whose covector reaches its loci, and a slow store), the face reads `x̂_face(j) = x̂¹_j + release(B_face r̂(bank_j), 24)`,
     /// `B_face` (`D₁ × 2 R D₁`, founded at zero) laid last in the glue, so the bank's rings, whose periods reach past her skins, reach the
     /// face; the face's covector returns through `B_face` and the bank's reverse into the restricted states and the restriction's material,
@@ -125,7 +125,7 @@ pub struct Scale {
     /// rows at W138t's end the face coded under her spelling 0.216 of the units last met past her skins against 0.271 of units new to the
     /// passage (G-Z84 missed, 0.80 against at least 1.2): no ring of the level reached past her skins.
     pub face_bank: bool,
-    /// [definition; the formal thread's law of November 29 13:07 UTC and its chart of 18:05 UTC] **The face counts the units met in the
+    /// [definition] **The face counts the units met in the
     /// passage** ([`super::unit_count`]): where set (on a level with a face), each held unit's bias is `log₂ (n_u + Σ_o κ_o c_(u,o))`, its
     /// slot charged by each epoch's held successor and fading on ten octaves of the level's clock (2 to 1,024 epochs), `κ_o = 2^(η_o)` with
     /// the ten `η` on the faces' grain laid after the join's slopes and before `B_face` (each off, or founded by the count's tension). Written as the word `count` after the face's
@@ -134,7 +134,7 @@ pub struct Scale {
     /// ends), and the slow store read into the face moved that share by 0.02 (G-Z87 missed): no part of the level counted a unit's own
     /// recurrence in the passage.
     pub face_count: bool,
-    /// [definition; the run-time thread's build of November 29 23:04 UTC, its terms ordered by the lead's rulers of 23:15 to 23:22 UTC]
+    /// [definition]
     /// **The unit bank joins her face** ([`super::unit_bank`]): where set (on a level with a face), `BANK_CIRCLES` circles tick once at
     /// each closed epoch of the known stream, each keeping `g_c` of its charge and taking `1 − g_c` of the unit's own drive `w(u) = D₀[r₀] +
     /// D₁[r₁]` (the residues of the epoch's own bytes, held or not), `g_c` on the carry's leak chart with `ℓ_c = A_c · ŵ(u) + ℓ_b,c`; at each
@@ -165,7 +165,7 @@ impl Scale {
         glue_layout(self.harmonics, fine_width, self.coarse.declaration.width)
     }
 
-    /// [definition; the lead, November 18, the record of the two streams §11] **The block a one-sided stream reads the level through**:
+    /// [definition] **The block a one-sided stream reads the level through**:
     /// `B⁻` (`H D₀ × D₁`) and `b_B⁻` (`H D₀`) after the law's glue, where the level carries them ([`Constitution::level_before`]): their
     /// offsets and the glue's whole length. A place of a passage read by two streams takes the epoch before its own through them
     /// ([`Constitution::scale_forward_before`]). `None` where the glue is the law's alone.
@@ -239,7 +239,7 @@ impl Scale {
         glue_bank_len(self.harmonics, fine_width, self.coarse.declaration.width, self.bank.len())
     }
 
-    /// [definition; the lead, November 27] **The slow store's block** ([`Scale::bank`]): `B_bank` (`H D₀ × 2 R D₁`) and the rings' fades
+    /// [definition] **The slow store's block** ([`Scale::bank`]): `B_bank` (`H D₀ × 2 R D₁`) and the rings' fades
     /// (`R`, on `2^(−24)`) after the one-sided block: the offsets of `B_bank`, of the fades, and the glue's whole length. `None` where the
     /// level holds no bank (or no one-sided block, which the bank follows).
     pub fn bank_offsets(&self, fine_width: usize) -> Option<(usize, usize, usize)> {
@@ -309,7 +309,7 @@ pub fn face_bank_back(glue: &[i32], fb: usize, d1: usize, w: usize, dr: &[i64], 
     Ok(dbr)
 }
 
-/// [definition; the formal thread, November 27 08:51 UTC; the lead's build] **The slow store's turn at each epoch** ([`Scale::bank`]): for
+/// [definition] **The slow store's turn at each epoch** ([`Scale::bank`]): for
 /// epoch `j ≥ 1` of a region and each ring of period `P` and fade `ℓ`, `e^(−2π γ Δτ/P) e^(−2πi Δτ/P)` on `2^(−30)` (its real and imaginary
 /// parts, `[j][R][2]`), `Δτ = τ_j − τ_(j−1)` on the pace grain, the decay read as the fine field's faded skin reads it ([`skin_of_k`], its
 /// denominator `P ln 2 2^24/γ`) and the turn as a ring's phasor; the region's first epoch takes zero, so each region's bank opens empty.
@@ -395,7 +395,7 @@ fn glue_layout(harmonics: usize, fine: usize, coarse: usize) -> (usize, usize, u
     (a, ab, b, bb, bb + harmonics * fine)
 }
 
-/// [definition; theory, November 13, the design record §4.9 (`agent-inferred`)] **The level's field's declaration** over a field's `d`:
+/// [definition] **The level's field's declaration** over a field's `d`:
 /// the fine field's with an alphabet of two (a level names no symbol), no triads, no carry circles, no opening of its own, and the ticks
 /// the fine field has after its split (`d.ticks / 2` of them, the split [`level_split`]). Its reach is the fine field's: a region's
 /// epochs are at most its places.
@@ -412,14 +412,14 @@ pub fn level_split(d: &Declaration) -> usize {
 /// in real form; how many an epoch's interior needs is read on a state once epochs are cut).
 pub const LEVEL_HARMONICS: usize = 6;
 
-/// [definition; theory, November 13, the design record §4.6 and §4.9] **The level's section**: the flat face's code over `alphabet`
+/// [definition] **The level's section**: the flat face's code over `alphabet`
 /// classes, on the code's grain (`2^(−20)` bits), the news of one place nothing predicts, so that under a flat face every place carries a
 /// section and is a site (the founding is the identity).
 pub fn level_section(alphabet: usize) -> i64 {
     face_code(1, alphabet.max(2) as u128)
 }
 
-/// [definition; theory, November 13, the record of the landmarks §5] **Each place's isolation** `ρ_t` over a region's news `c`: the
+/// [definition] **Each place's isolation** `ρ_t` over a region's news `c`: the
 /// news to the nearest greater place on either side (`u ≻ t` where `c_u > c_t`, or `c_u = c_t` and `u < t`), `None` where no greater place
 /// stands on either side. Two nearest-greater reads, one each way, on integer sums.
 pub fn level_isolation(news: &[i64]) -> Vec<Option<i128>> {
@@ -468,7 +468,7 @@ pub fn level_isolation(news: &[i64]) -> Vec<Option<i128>> {
         .collect()
 }
 
-/// [definition; theory, November 13, the design record §4.2 and §4.9] **The anchors of a region's epochs**: its sites (`ρ_t ≥ σ`, a
+/// [definition] **The anchors of a region's epochs**: its sites (`ρ_t ≥ σ`, a
 /// place with no greater place on either side among them), each leading its epoch, after the region's first place where that is no site
 /// (the leading epoch). Increasing, the first `0`; empty for an empty region.
 pub fn level_anchors(news: &[i64], section: i64) -> Vec<usize> {
@@ -481,7 +481,7 @@ pub fn level_anchors(news: &[i64], section: i64) -> Vec<usize> {
     out
 }
 
-/// [measurement; the lead, November 18, the record of the two streams §10] **The anchors a one-sided stream can name**: a place is a
+/// [measurement] **The anchors a one-sided stream can name**: a place is a
 /// site where no earlier place within a section of news carries news at least its own (the left half of [`level_isolation`]; what
 /// stands after a place has not arrived). Increasing, the first `0`. A ruler's cut ([`Constitution::ruler_level`] at `4`).
 pub fn level_anchors_before(news: &[i64], section: i64) -> Vec<usize> {
@@ -521,7 +521,7 @@ pub struct LevelCut {
     pub tau: Vec<i64>,
 }
 
-/// [definition; theory, November 13, the design record §4.5 and §4.9] **A region's cut** from its news: the anchors, each place's phase
+/// [definition] **A region's cut** from its news: the anchors, each place's phase
 /// `φ_t = (S_t − S_(a_j))/σ` on the pace grain (`2^(−24)`) and its `harmonics` on the turn's grain (`2^(−30)`, the field's turn on a ring
 /// of one turn at `k φ_t`), and the level's clock `τ¹_j = (S_(a_j) − S_(a_0))/σ` on the pace grain, each a nearest quotient of the news's
 /// integer sums by the section (released there, at the pace grain).
@@ -538,7 +538,7 @@ pub fn level_cut_sided(news: &[i64], section: i64, harmonics: usize, pi: i128, b
 /// store's mean news after each place's next symbol ([`rise_expect`]), where formed.
 pub type LevelUnits<'a> = (&'a super::units::Units, &'a [usize], usize, Option<&'a [(i128, i128)]>);
 
-/// [definition; the formal thread, November 28 10:58 UTC] **Her face's expectation of the rise store's mean news after the next
+/// [definition] **Her face's expectation of the rise store's mean news after the next
 /// symbol**, at every place `t` of a stream: `(Σ_x m_t(x) V(x_(t−1), x), Σ_x m_t(x))` over the next classes `x` the store's table has
 /// met (`V ≥ 0`, [`super::units::Units::rise_table`]), `m_t` the masses of her face at `t`, the previous class the table's last row at
 /// a stream's first place or where it lies outside the alphabet. Integer sums, so any order of the classes gives the same bits.
@@ -561,7 +561,7 @@ pub fn rise_expect(table: &[i64], alphabet: usize, classes: &[usize], faces: &[T
         .collect()
 }
 
-/// [definition; the lead, November 27, the review's build step 1] [`level_cut_sided`] with the level's founded units
+/// [definition] [`level_cut_sided`] with the level's founded units
 /// ([`super::units::Units::anchors`]): where a run of `classes` is a founded unit it is held whole, closed at its end, read from the places
 /// before each anchor. `units` names the store, the region's classes and the alphabet.
 pub fn level_cut_units(news: &[i64], units: Option<LevelUnits>, section: i64, harmonics: usize, pi: i128, before: bool) -> Result<LevelCut> {
@@ -607,7 +607,7 @@ pub struct StrandCut {
     pub source: Vec<Option<usize>>,
 }
 
-/// [definition; the lead, November 18, the record of the two streams §11] **A strand's cut** from its places' news
+/// [definition] **A strand's cut** from its places' news
 /// ([`Constitution::scale_forward_before`]): the known stream cut where a one-sided stream can name a site ([`level_anchors_before`]);
 /// a known site of epoch `j` reads epoch `j − 1`; the open place at place `t ≥ 1` stands in the epoch of the place before it, at the
 /// phase `(S_(t−1) + ĉ_t − S_(a))/σ` its expected news `ĉ_t` (`open_news`) carries it to, and reads the same epoch before. Data: one
@@ -696,7 +696,7 @@ pub(crate) struct ScalePass {
     /// The level's receipt ([`Scale::receipt`]): each open place that reads an epoch, its site, the opening's read of its prolonged row
     /// alone and the written symbol it is compared with.
     receipt: Vec<(usize, crate::navigator::BlankRead, usize)>,
-    /// [measurement; the lead, November 27] Where the forward keeps for a reading under the receipt: each compared open place's
+    /// [measurement] Where the forward keeps for a reading under the receipt: each compared open place's
     /// prolonged row (`[r][D₀]`, in the receipt's order), for the level's standing state, the mean of its rows.
     receipt_rows: Vec<i64>,
     /// The slow store ([`Scale::bank`]): each epoch's turn `[j][R][2]`, and its bank's read `[j][2 R D₁]` with each lane's scale `[j][2 R]`.
@@ -764,7 +764,7 @@ impl ScalePass {
             .collect()
     }
 
-    /// [measurement; the formal thread's chart of November 29 18:05 UTC] **The count's tension over this pass's compared epochs**
+    /// [measurement] **The count's tension over this pass's compared epochs**
     /// ([`super::unit_count::count_tension_at`]) at the slopes the state holds (zero where the level does not count): each held successor's
     /// epoch adding the code's descent covector in `κ` (on `2^(−48)`) and its curvature (on `2^(−72)`), with the held epochs read and their
     /// held code (`−log₂ p(u)` over the held units, on `2^(−20)` bits; the escape's part does not move with the count). `None` where the
@@ -800,7 +800,7 @@ impl ScalePass {
         Some(super::unit_join::strand_join(field, &s.glue, &off, at, s.coarse.declaration.width, fu, &trie, &self.cut.anchors, classes, targets, &her, &totals, field.declaration.alphabet, self.face_inputs(), 0, &self.face_extras()))
     }
 
-    /// [definition; the run-time thread's build of November 29 23:04 UTC] **The strand's unit bank** ([`super::unit_bank::strand_bank`])
+    /// [definition] **The strand's unit bank** ([`super::unit_bank::strand_bank`])
     /// through this pass's cut, where the level holds one: each closed epoch's residues from its own bytes, `her` each place's own face,
     /// the known stream `classes` and the `targets` compared.
     pub(crate) fn bank(&self, field: &Constitution, s: &Scale, classes: &[usize], targets: &[usize], faces: &[TowerFace]) -> Result<Option<super::unit_bank::StrandBank>> {
@@ -826,7 +826,7 @@ impl ScalePass {
         (&self.cut.anchors, &self.source)
     }
 
-    /// [measurement; the lead, November 26, the level's face before a second level] Each compared open place of the receipt
+    /// [measurement] Each compared open place of the receipt
     /// ([`Scale::receipt`]) with its code at the prolonged row's face alone (the level through its own decoder and the receiver's face,
     /// no fine tick after it), on the codes' grain: a reading for a ruler ([`Constitution::strand_level_face`]).
     /// The compared open places' prolonged rows (`[r][D₀]`, the receipt's order), kept where the forward kept.
@@ -844,7 +844,7 @@ impl ScalePass {
         (&self.before_ticks, &self.coarse_read)
     }
 
-    /// [measurement; the lead, November 27, the record of the class hairs §13] What the restriction reads and what it sums: each known
+    /// [measurement] What the restriction reads and what it sums: each known
     /// site's read at the split (`[n][D₀]` on `2^(−16)`, the lane chart's ratio), each epoch's harmonics of its places' reads
     /// (`[j][H D₀]`, the chart's sums), each known site's harmonics of its news phase (`[n][H]` on `2^(−30)`) and the level's clock at
     /// each epoch (`τ¹_j`, on the pace grain), for a ruler of what the level's unit keeps of its epoch, link by link.
@@ -871,7 +871,7 @@ impl ScalePass {
     }
 }
 
-/// [definition; theory, November 13, the design record §4.3 and §4.9] **The level's clock** on a region's epochs for every turned head:
+/// [definition] **The level's clock** on a region's epochs for every turned head:
 /// `τ¹` the news between the anchors in sections, `κ¹_j = τ¹_j − τ¹_(j−1)` (the first epoch's rate one), its variation the same (the
 /// rates are not negative), plain where every rate is one exactly.
 fn level_paces(d: &Declaration, cut: &LevelCut) -> Result<Paces> {
@@ -906,7 +906,7 @@ fn charted<V: Copy + Into<i64>>(cut: &LevelCut, h: usize, rows: &[V], width: usi
     acc.into_iter().map(|v| fit64(release(v, MOVE_BITS))).collect()
 }
 
-/// [definition; the formal thread, November 27 03:28 UTC; the lead's build] **The strand face's terms** at each known site of a cut
+/// [definition] **The strand face's terms** at each known site of a cut
 /// ([`Scale::strand`]): `ρ(t − s_j)` on the turn's grain (`2^(−30)`), the constant term first, then for each distinct ring period `P` of
 /// the fine field's turned slots ([`crate::navigator::ring_periods`], ascending) the turn back by `t − s_j` places, `cos 2π(t − s_j)/P`
 /// and `−sin 2π(t − s_j)/P` (the period 2 by its cosine alone, its sine being zero), until the level's `h` terms are filled. Positions
@@ -965,58 +965,58 @@ impl Constitution {
         self.theta.len() + self.scale.as_ref().map_or(0, |s| s.coarse.theta.len() + s.glue.len()) + self.word.as_ref().map_or(0, |w| w.rows.len()) + self.heard.as_ref().map_or(0, |h| h.gate.len()) + self.chart.as_ref().map_or(0, |c| c.material_len()) + self.fovea_len() + self.walkers_len() + self.ring_len()
     }
 
-    /// [the formal thread, December 3] The walkers' rows' length (zero where the field holds none).
+    /// The walkers' rows' length (zero where the field holds none).
     pub fn walkers_len(&self) -> usize {
         self.walkers.as_ref().map_or(0, crate::field::walkers::WalkerRows::len)
     }
 
-    /// [definition; the formal thread, December 3] The walkers' rows' first entry in the material, where the field holds them
+    /// [definition] The walkers' rows' first entry in the material, where the field holds them
     /// ([`Constitution::walkers`]): after the fovea, before the ring.
     pub fn walkers_at(&self) -> Option<usize> {
         self.walkers.as_ref().map(|w| self.material_len() - self.ring_len() - w.len())
     }
 
-    /// [the Opus lead's order of December 3 (R1)] The ring's rows' length (zero where the field holds none).
+    /// The ring's rows' length (zero where the field holds none).
     pub fn ring_len(&self) -> usize {
         self.ring.as_ref().map_or(0, crate::field::ring::RingRows::len)
     }
 
-    /// [definition; the Opus lead's order of December 3 (R1)] The ring's rows' first entry in the material, where the field holds them
+    /// [definition] The ring's rows' first entry in the material, where the field holds them
     /// ([`Constitution::ring`]): laid last.
     pub fn ring_at(&self) -> Option<usize> {
         self.ring.as_ref().map(|r| self.material_len() - r.len())
     }
 
-    /// [the lead, December 1] The fovea's map's length (zero where the field holds none).
+    /// The fovea's map's length (zero where the field holds none).
     pub fn fovea_len(&self) -> usize {
         self.fovea.as_ref().map_or(0, crate::field::fovea::FoveaRows::len)
     }
 
-    /// [definition; the lead, December 1] The fovea's map's first entry in the material, where the field holds one ([`Constitution::fovea`]).
+    /// [definition] The fovea's map's first entry in the material, where the field holds one ([`Constitution::fovea`]).
     pub fn fovea_at(&self) -> Option<usize> {
         self.fovea.as_ref().map(|f| self.material_len() - self.walkers_len() - self.ring_len() - f.len())
     }
 
-    /// [definition; the lead, November 30, #1314] The chart's columns' first entry in the material, where the field holds a chart
+    /// [definition] The chart's columns' first entry in the material, where the field holds a chart
     /// ([`Constitution::chart`]).
     pub fn chart_at(&self) -> Option<usize> {
         self.chart.as_ref().map(|c| self.material_len() - self.walkers_len() - self.ring_len() - self.fovea_len() - c.material_len())
     }
 
-    /// [definition; the lead, November 30] The heard rows' gate's first entry in the material (`a`, then `b` after the lift's width), where
+    /// [definition] The heard rows' gate's first entry in the material (`a`, then `b` after the lift's width), where
     /// the field holds them ([`Constitution::heard`]).
     pub fn heard_at(&self) -> Option<usize> {
         self.heard.as_ref().map(|h| self.material_len() - self.walkers_len() - self.ring_len() - self.fovea_len() - self.chart.as_ref().map_or(0, |c| c.material_len()) - h.gate.len())
     }
 
-    /// [definition; the lead, November 30] The symbol's word's first entry in the material and its tables' starts, where the field holds
+    /// [definition] The symbol's word's first entry in the material and its tables' starts, where the field holds
     /// one ([`Constitution::word`]).
     pub fn word_at(&self) -> Option<(usize, Vec<crate::field::symbol_word::Table>)> {
         let after = self.heard.as_ref().map_or(0, |h| h.gate.len()) + self.chart.as_ref().map_or(0, |c| c.material_len()) + self.fovea_len() + self.walkers_len() + self.ring_len();
         self.word.as_ref().map(|w| (self.material_len() - after - w.rows.len(), self.word_tables(w.tables).unwrap_or_default()))
     }
 
-    /// [definition; the lead, November 30] The class tables a word ties, each `(start, width, rows)` in the material, with each table's grain
+    /// [definition] The class tables a word ties, each `(start, width, rows)` in the material, with each table's grain
     /// and fan-in: the three encodings; with 5 the two moment tables after them; with 6 the unit bank's readout too. `None` for another
     /// count, or for 6 on a field whose level holds no unit bank.
     pub fn word_tables_read(&self, count: usize) -> Option<Vec<(crate::field::symbol_word::Table, u32, u64)>> {
@@ -1075,8 +1075,8 @@ impl Constitution {
                 out.extend(off.families(p, d1, a, at));
             }
         }
-        // [the lead, November 30] The heard rows' gate after the word: `a` on the material's grain, `b` on the faces' (pushed below, last).
-        // [the lead, November 30] The word's three tables, each on the encodings' grain.
+        // The heard rows' gate after the word: `a` on the material's grain, `b` on the faces' (pushed below, last).
+        // The word's three tables, each on the encodings' grain.
         if let (Some(w), Some((base, _))) = (&self.word, self.word_at()) {
             let per: usize = w.periods.iter().sum();
             let mut at = base;
@@ -1088,42 +1088,42 @@ impl Constitution {
         if let Some(at) = self.heard_at() {
             let dw = self.declaration.width;
             out.extend([(at, dw, MATERIAL_BITS), (at + dw, 1, FACE_BITS)]);
-            // [the lead, December 1] the fovea's budget's weight on its evidence, on the faces' grain
+            // the fovea's budget's weight on its evidence, on the faces' grain
             if self.heard.as_ref().is_some_and(|h| h.join == crate::field::heard::HeardJoin::Fovea) {
                 out.push((at + dw + 1, 1, FACE_BITS));
             }
-            // [the lead, November 30] the woven strings' grips, on the faces' grain
+            // the woven strings' grips, on the faces' grain
             if let Some(n) = self.heard.as_ref().map(|h| h.weave.len()).filter(|&n| n > 0) {
                 out.push((at + dw + 1, n + 1, FACE_BITS));
             }
         }
-        // [the lead, November 30, #1314] the chart's columns, on the faces' grain; [December 1] its symbols' side after them
+        // the chart's columns, on the faces' grain; its symbols' side after them
         if let (Some(at), Some(c)) = (self.chart_at(), self.chart.as_ref()) {
             out.push((at, c.w.len(), FACE_BITS));
             out.push((at + c.w.len(), c.chi.len(), FACE_BITS));
-            // [the lead, December 1] the balance's columns, on the faces' grain
+            // the balance's columns, on the faces' grain
             if c.balanced() {
                 out.push((at + c.w.len() + c.chi.len(), c.bal.len(), FACE_BITS));
             }
         }
-        // [the lead, December 1] the fovea's map over the read's word, on the faces' grain
+        // the fovea's map over the read's word, on the faces' grain
         if let (Some(at), Some(f)) = (self.fovea_at(), self.fovea.as_ref()) {
             let dd = f.width * f.width;
             out.push((at, dd, FACE_BITS));
-            // [the lead, December 1] the parafovea's map after it, its own family
+            // the parafovea's map after it, its own family
             if f.previews() {
                 out.push((at + dd, dd, FACE_BITS));
             }
-            // [the lead, December 2] the prior relative to her act after the maps, bits of a log-weight on the faces' grain
+            // the prior relative to her act after the maps, bits of a log-weight on the faces' grain
             if !f.prior.is_empty() {
                 out.push((at + f.k.len(), f.prior.len(), FACE_BITS));
             }
-            // [the lead, December 2] the kinds' slopes over her read on the material's grain, their two biases on the faces'
+            // the kinds' slopes over her read on the material's grain, their two biases on the faces'
             if !f.weigh.is_empty() {
                 let (w0, slopes) = (at + f.k.len() + f.prior.len(), f.kinds() * f.slope_width());
                 out.extend([(w0, slopes, MATERIAL_BITS), (w0 + slopes, 2, FACE_BITS)]);
             }
-            // [the lead, December 2] the switch's slopes over the question on the material's grain, its bias on the faces'
+            // the switch's slopes over the question on the material's grain, its bias on the faces'
             if !f.switch.is_empty() {
                 let s0 = at + f.k.len() + f.prior.len() + f.weigh.len();
                 out.extend([(s0, f.width, MATERIAL_BITS), (s0 + f.width, f.switch_biases(), FACE_BITS)]);
@@ -1134,12 +1134,12 @@ impl Constitution {
                 }
             }
         }
-        // [the formal thread, December 3] the walkers' slopes over the operand on the material's grain, their biases and the agreement's
+        // the walkers' slopes over the operand on the material's grain, their biases and the agreement's
         // weight on the faces'
         if let (Some(at), Some(w)) = (self.walkers_at(), self.walkers.as_ref()) {
             out.extend([(at, w.slopes.len(), MATERIAL_BITS), (at + w.slopes.len(), w.biases.len() + usize::from(w.agree.is_some()), FACE_BITS)]);
         }
-        // [the Opus lead's order of December 3 (R1)] the ring's kernels, operators and tables on the faces' grain, its heads' slopes over
+        // the ring's kernels, operators and tables on the faces' grain, its heads' slopes over
         // her read on the material's and their biases on the faces'
         if let (Some(at), Some(r)) = (self.ring_at(), self.ring.as_ref()) {
             let o = r.offsets();
@@ -1156,7 +1156,7 @@ impl Constitution {
         out
     }
 
-    /// [definition; the lead, November 21, E5 of #1088] **Each family's read part by the lattice rule**: for a receiver whose code tolerance is
+    /// [definition] **Each family's read part by the lattice rule**: for a receiver whose code tolerance is
     /// `ε = 2^(−eps_bits)` nats at every symbol, the grain `L_R = 2/ε` (a face whose exponents are within `B` codes every symbol within `2B`,
     /// Lean `face_tail_moves_code`) and each family's places `L = ⌈log₂(2 L_R X)⌉` ([`lattice_exponent`]) by its fan-in `X`
     /// ([`Loci::fan_in`]; the level's families by the level's layout; the glue's maps by their input widths, their biases by one), one a family
@@ -1166,7 +1166,7 @@ impl Constitution {
         self.fan_ins().into_iter().map(|x| lattice_exponent(grain, u128::from(x))).collect()
     }
 
-    /// [definition; the lead, November 22, the second precision pass (G-R3)] **Each family's fan-in**, one a family of
+    /// [definition] **Each family's fan-in**, one a family of
     /// [`Constitution::families_all`]: [`Loci::fan_in`] for the fine and the level's families, the glue's maps by their input widths and their
     /// biases by one. A map's entries stand in rows of its fan-in, one row an output ([`crate::adjoint::affine`]'s `cols`).
     pub fn fan_ins(&self) -> Vec<u64> {
@@ -1202,14 +1202,14 @@ impl Constitution {
                 out.extend(super::unit_bank::bank_fan_ins(d1 as usize));
             }
         }
-        // [the lead, November 30] A word's row is read where its table's row is, at the encodings' fan-in (`agent-inferred`).
+        // A word's row is read where its table's row is, at the encodings' fan-in (`agent-inferred`).
         if let Some(w) = &self.word {
             out.extend(self.word_tables_read(w.tables).unwrap_or_default().into_iter().map(|t| t.2));
         }
         // the gate's slope reads the lift's width of terms, its bias one
         if let Some(h) = &self.heard {
             out.extend([self.declaration.width as u64, 1]);
-            // [the lead, December 1] the fovea's budget's weight reads one evidence
+            // the fovea's budget's weight reads one evidence
             if h.join == crate::field::heard::HeardJoin::Fovea {
                 out.push(1);
             }
@@ -1218,7 +1218,7 @@ impl Constitution {
                 out.push(self.declaration.alphabet as u64);
             }
         }
-        // [the lead, December 1] the chart's columns read their circles' two parts, its symbols' side its width of terms
+        // the chart's columns read their circles' two parts, its symbols' side its width of terms
         if let Some(c) = &self.chart {
             out.extend([2 * c.circles as u64, c.width as u64]);
             if c.balanced() {
@@ -1243,12 +1243,12 @@ impl Constitution {
                 out.extend([f.width as u64, 1]);
             }
         }
-        // [the formal thread, December 3] a walker's row reads the operand `(r̂, q̄)`, twice her read's width of terms; a bias and the
+        // a walker's row reads the operand `(r̂, q̄)`, twice her read's width of terms; a bias and the
         // agreement's weight read one
         if let Some(w) = &self.walkers {
             out.extend([2 * w.width as u64, 1]);
         }
-        // [the Opus lead's order of December 3 (R1)] a kernel's, an operator's or a table's logit reads one; a head's row her read's width
+        // a kernel's, an operator's or a table's logit reads one; a head's row her read's width
         if let Some(r) = &self.ring {
             out.extend([1, r.width as u64, 1]);
             // [R2] the ahead head's slopes read her read's width, its bias one
@@ -1263,7 +1263,7 @@ impl Constitution {
         out
     }
 
-    /// [definition; the lead, November 18, the record of the two streams §11] **The level opened to one-sided streams**: this tower with
+    /// [definition] **The level opened to one-sided streams**: this tower with
     /// the block `B⁻`, `b_B⁻` after its glue, at zero, so every face reads as before (a passage read by two streams then takes the epoch
     /// before each place through it, [`Constitution::scale_forward_before`]). Refused without a level or where the level carries it.
     pub fn level_before(&self) -> Result<Self> {
@@ -1306,14 +1306,14 @@ impl Constitution {
             Some(c) => (&mut c.w[..], &mut c.chi[..], &mut c.bal[..]),
             None => (&mut [], &mut [], &mut []),
         };
-        // [the formal thread, December 3] the walkers' slopes, biases and agreement's weight last
-        // [the Opus lead's order of December 3 (R1)] the ring's blocks after them
+        // the walkers' slopes, biases and agreement's weight last
+        // the ring's blocks after them
         let (rk, ro, rt, rs, rb, ra, rw): (&mut [i32], &mut [i32], &mut [i32], &mut [i32], &mut [i32], &mut [i32], &mut [i32]) = self.ring.as_mut().map_or((&mut [], &mut [], &mut [], &mut [], &mut [], &mut [], &mut []), |r| (&mut r.kernels[..], &mut r.ops[..], &mut r.tables[..], &mut r.slopes[..], &mut r.biases[..], &mut r.ahead[..], &mut r.write[..]));
         let (wslopes, wbiases, wagree): (&mut [i32], &mut [i32], &mut [i32]) = self.walkers.as_mut().map_or((&mut [], &mut [], &mut []), |w| (&mut w.slopes[..], &mut w.biases[..], w.agree.as_mut_slice()));
         self.theta.iter_mut().chain(coarse.iter_mut()).chain(glue.iter_mut()).chain(word.iter_mut()).chain(heard.iter_mut()).chain(chart.iter_mut()).chain(chi.iter_mut()).chain(bal.iter_mut()).chain(fov.iter_mut()).chain(prior.iter_mut()).chain(weigh.iter_mut()).chain(switch.iter_mut()).chain(wslopes.iter_mut()).chain(wbiases.iter_mut()).chain(wagree.iter_mut()).chain(rk.iter_mut()).chain(ro.iter_mut()).chain(rt.iter_mut()).chain(rs.iter_mut()).chain(rb.iter_mut()).chain(ra.iter_mut()).chain(rw.iter_mut())
     }
 
-    /// [definition; theory, November 13, the design record §4.4 and §4.9] **The news of every place** of a region, on the code's grain: at
+    /// [definition] **The news of every place** of a region, on the code's grain: at
     /// a written place (definite) the code of its class at its opening face, elsewhere the face's expected code `Σ_a p̃_t(a) code_t(a)`
     /// (a nearest quotient of the masses' sum by the total). An open place's class is its comparison's target and is never read here.
     /// Refused on a field without the opening's block.
@@ -1332,7 +1332,7 @@ impl Constitution {
             .collect()
     }
 
-    /// [definition; the formal thread, November 28 10:58 UTC] **Her face's expectation of the rise store's mean news at every place of a
+    /// [definition] **Her face's expectation of the rise store's mean news at every place of a
     /// region** ([`rise_expect`] on the opening's faces, the faces [`Constitution::level_news`] reads): `None` where the level holds no
     /// charged rise store, so a field without one reads as before.
     pub fn level_rise_expect(&self, region: &Region) -> Result<Option<Vec<(i128, i128)>>> {
@@ -1344,7 +1344,7 @@ impl Constitution {
         Ok(Some(rise_expect(&u.rise_table(alphabet), alphabet, &written, &faces)))
     }
 
-    /// [definition; theory, November 13, the design record §4.9] **Growth in scale**: this field with a level of `harmonics` after `split`
+    /// [definition] **Growth in scale**: this field with a level of `harmonics` after `split`
     /// of its ticks, the level's field founded on its own `declaration` from the key stream at `offset`, the restriction's `A` drawn after
     /// it on `±√(3/(H D₀))`, and `b_A`, `B`, `b_B` at zero, so every face reads as before. The level reads the opening's news, so the field
     /// carries the opening's block. Returns the tower and the key bytes read through.
@@ -1369,7 +1369,7 @@ impl Constitution {
         Ok((out, at))
     }
 
-    /// [measurement; the lead, November 17, the record of the dwell §19] **A region's level as its forward left it**, for a ruler on the
+    /// [measurement] **A region's level as its forward left it**, for a ruler on the
     /// host: each place's news ([`Constitution::level_news`]), the epochs' anchors, and each epoch's read after the level's last tick
     /// (`[j][D₁]` on `2^(−16)`, what the prolongation hands back to the epoch's places). `None` on a field without a level. A reading:
     /// the state is the same with it.
@@ -1382,7 +1382,7 @@ impl Constitution {
         Ok(pass.tower.map(|t| LevelTrace { news, anchors: t.cut.anchors, coarse_read: t.coarse_read, phase: Vec::new(), read: Vec::new(), moment: Vec::new(), restricted: Vec::new(), prolonged: Vec::new(), covector: Vec::new() }))
     }
 
-    /// [measurement; the lead, November 17, the level's design record §6] **A region's level link by link**, for a ruler on the host:
+    /// [measurement] **A region's level link by link**, for a ruler on the host:
     /// [`Constitution::level_trace`] with every link of the level's equation as the forward left it (the places' phases and reads at
     /// the split, the epochs' moments, their restricted states before the level's ticks, the prolonged rows) and the covector the
     /// region's reverse holds at the level's locus. `None` on a field without a level. A reading: the state is the same with it.
@@ -1541,7 +1541,7 @@ impl Constitution {
         Ok(out)
     }
 
-    /// [definition; the lead, November 24] **The entries the level's own lane holds at zero** ([`Scale::lane`]), as indices of the whole
+    /// [definition] **The entries the level's own lane holds at zero** ([`Scale::lane`]), as indices of the whole
     /// material (the fine field's, then the level's field's, then the glue, as a section's covector lays them): every writer into the fine
     /// field's last lane but the prolongation (the encodings' `E`, `E₋`, `E₊` columns of the lane, the current's return `out`, the pair
     /// contact's `W`, the triads' `W_T` and the moment's chart `C`, their rows of the lane, and their biases there), and the prolongation's
@@ -1586,7 +1586,7 @@ impl Constitution {
         Ok(Some(out))
     }
 
-    /// [definition; the lead, November 18, the record of the two streams §11; `agent-inferred`] **The level as a passage read by two
+    /// [definition] **The level as a passage read by two
     /// streams hears it**, at the split. `x` holds the `n` known sites and then the `n` open places.
     ///
     /// ```text
@@ -1727,7 +1727,7 @@ impl Constitution {
                 faces.push(f);
             }
         }
-        // [the formal thread, November 28 10:58 UTC] her retarded face's expectation of the rise store's mean news, where it is charged
+        // her retarded face's expectation of the rise store's mean news, where it is charged
         let alphabet = self.declaration.alphabet;
         let expect = units.map(|u| rise_expect(&u.rise_table(alphabet), alphabet, &classes[..faces.len()], &faces));
         Ok((known, open, expect))

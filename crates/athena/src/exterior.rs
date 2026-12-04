@@ -11,7 +11,7 @@ use std::process::{Command, Stdio};
 
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
-/// [agent-inferred, November 1] **The held-out read on `2^(−20)` bits to six decimals**
+/// **The held-out read on `2^(−20)` bits to six decimals**
 /// (millionths): `[opening, context, foil]`, each a code over its sites ([`held_out`]), and the question's
 /// effect, the foil's rate less the context's (signed), beside the context's. Why six decimals
 /// (reading 9): the held answer coded 5.629 bits a byte beside its own question and 5.629 beside a
@@ -37,13 +37,13 @@ pub fn micro_bits(num: i128, sites: i128) -> String {
     format!("{}{}.{:06}", if millionths < 0 { "-" } else { "" }, millionths.abs() / 1_000_000, millionths.abs() % 1_000_000)
 }
 
-/// [agent-inferred, November 4, §16.41] **The octave a lap's transfers read**: `+1` (the step doubles), `−1` (it halves) or
+/// **The octave a lap's transfers read**: `+1` (the step doubles), `−1` (it halves) or
 /// `0`. Each step's transfer `t` is the first-order change of the next section's code were the step taken once more, so along
 /// the lap's steps the joint code is `F(μ) = cμ + b′μ²` with `F′(1) = Σ t`; `b′` is read from the own curvatures `Σ b` of the
 /// steps priced (a section's own parabola, the receipt's `change − predicted`), so the joint parabola's least is
 /// `μ* = 1 − Σt / 2Σb`. The step halves where `μ* < 1/√2` and doubles where `μ* > √2`, the octave nearest `μ*` on the rate's
 /// own carrier, compared exactly (`u = 2Σb − Σt = 2Σb μ*`: halve where `u < 0` or `u² < 2(Σb)²`, double where `u² > 8(Σb)²`).
-/// Where no curvature is read (`Σ b ≤ 0`) the transfer's sign alone moves it. [the unified-theory reading of November 6, 08:54]
+/// Where no curvature is read (`Σ b ≤ 0`) the transfer's sign alone moves it. 
 /// Since the step fluxes (no reread, so no `change`), the trainer reads it as the lap's line search, `step_transfer(2Σt,
 /// Σ(t − p_ext))`: `μ* = −Σp_ext / Σ(t − p_ext)`, the curvature `t − p_ext` read from the pass alone ([`Receipt::external`]).
 /// Why the next sections and not the step's own:

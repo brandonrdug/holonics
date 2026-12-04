@@ -15,7 +15,7 @@ use crate::field::*;
 #[allow(unused_imports)]
 use rayon::prelude::*;
 
-/// [definition; agent-inferred, November 1] **The field's declared law**: an alphabet of `A`
+/// [definition] **The field's declared law**: an alphabet of `A`
 /// classes (the face's; the encoding carries one more row, the unresolved operand), a face width
 /// `D`, `H` heads of `n` complex modes each, `f` pair contacts and `K` ticks of the one
 /// constitution; `frames`, the founding's heads, whose ring sets every grown head copies (head `h`
@@ -37,7 +37,7 @@ pub struct Declaration {
     pub frames: usize,
     pub reach: usize,
     pub lanes: usize,
-    /// [definition; agent-inferred, November 6, the unified-theory readings of 04:34 to 04:47] **The depth rings**: the last
+    /// [definition] **The depth rings**: the last
     /// `depth` turned ring sets turn by located increments alone. A depth head's rate is `κ = r_h[u]` on its class sheet (its
     /// pace row, base zero: only a located increment turns it, so a matched opener and the site before its closer differ by
     /// exactly zero, an unmatched one by its net winding), its frames turn at `τ = Σ κ` on the solenoid's ring periods, its
@@ -45,7 +45,7 @@ pub struct Declaration {
     /// carries no moment (without a skin its moment would sum the whole region). The ring `ρ ← μρ + r` with `μ = 1` and `r`
     /// keyed by the arriving class; `r` is located by deposition, never authored.
     pub depth: usize,
-    /// [definition; theory, November 11 17:25 (the follow-up record §9 item 4) and November 12 (G96's third branch, G98), `lean/Holonics/HNN/CarryGate.lean`]
+    /// [definition]
     /// **The carry circles**: the last `C` of the `f/2` complex contacts carry the move `z → γ(t) z + κ(t) b(t)` along the strand inside one tick, each on
     /// a circle of its own; the first `f/2 − C` stay the built pair contact with their strand mate. On circle `k` (complex contact `e = f/2 − C + k`) the
     /// scan runs in strand order (`Q` zero before the region's first site): even `e` from the left, `p_e(t) = a_e(t) Q_e(t−1)` and `Q_e(t) = κ_e(t) b_e(t) +
@@ -105,7 +105,7 @@ pub struct Declaration {
     /// `hnn-field-v14e` exactly as before and every path is the one before it; `J > 0` writes `hnn-field-v14f`, the thirteen words of `v14e` with
     /// `C` written even where it is zero, then `J`.
     pub triads: usize,
-    /// [definition; theory, November 13, the design record of that day §4.4a (G132, G139)] **The opening is compared**: the cavity opening of every
+    /// [definition] **The opening is compared**: the cavity opening of every
     /// place of a region (§4.4: the unresolved row in place of the place's own, its two neighbours' strand rows, and the moment's chart on the moment
     /// the others bring at their standing phases, the place's own term absent and its own stride bare, [`Constitution::cavity_openings`]) is read through a
     /// lift of its own onto the one tied face, `p̃_t = face(tied(R⁰ chart(x^cav_t) + b⁰))` at temperature one, and compared at the class the passage
@@ -115,7 +115,7 @@ pub struct Declaration {
     /// as the last families. `false` writes every head line exactly as before; `true` writes `hnn-field-v14g`, the fourteen words of `v14f` with `C`
     /// and `J` written even at zero, then `1`. The declaration carries it; no variable, flag or argument decides it.
     pub opening: bool,
-    /// [definition; theory, November 13, the junction record §7 (atlas `tower.field-tick-return`, `junction.restitution-family`)] **The junction's
+    /// [definition] **The junction's
     /// return**: after each tick past the first, a site's state of two ticks before returns, half-turned about the tick's output and shortened by
     /// the reflection of the site's own load, `x^(k+1) = v^k + Γ^k (v^k − x^(k−1))` with `v^k` the built tick's output, `Γ = (ρ − 1)/(ρ + 1)`,
     /// `ρ = 2^ℓ` and `ℓ = L r̂(x^k) + ℓ_b` read from the site's own chart at the tick's opening ([`Loci::junction`], [`junction_gamma`]);
@@ -132,7 +132,7 @@ pub struct Declaration {
     /// the deposit locates `ℓ` from there. `false` writes every head line exactly as before; `true` writes `hnn-field-v14j`, the fifteen words of
     /// `v14g` with the opening's word written as `0` or `1`, then `1`.
     pub junction: bool,
-    /// [definition; agent-inferred, November 14, the ring record §4 and §5] **The release marked as the field's own**: the field reads a region
+    /// [definition] **The release marked as the field's own**: the field reads a region
     /// twice. The first read is the built read; the second opens each open, silent site `s` on `E_b(∗) + release(α_b (release(Σ_c w_(s,c)
     /// E_b(c), 16) − E_b(∗)), 24)` in each encoding `b` its row enters (its own `enc`, its neighbours' `before` and `after`), `w` the shares
     /// of the face the first read gave it, the site silent otherwise; the faces are the second read's. `α_b`, one strength an encoding on the
@@ -146,7 +146,7 @@ pub struct Declaration {
     /// keeps no rows of its own (a table of free rows indexed by a class is refused, November 12). `false` writes every head line exactly as
     /// before; `true` writes `hnn-field-v14m`, the sixteen words of `v14j` with the junction's word written as `0` or `1`, then `1`.
     pub mark: bool,
-    /// [definition; Brandon, November 15 02:06Z on the loudness reading; the record of November 15 on loudness beside surprise, §4] **The face
+    /// [definition] **The face
     /// reads a site's loudness as its own sharpness**: at each open site the face is `z(a) = release(β v_a, 16) + c_a`, `v_a =
     /// release(⟨E(a), y⟩, 16)` the plain face, with `β = 2^16 + release(Σ_ℓ κ_ℓ λ_ℓ, 16) + b` on `2^(−16)`, `λ_ℓ` the logarithm on the face's
     /// grain of lane `ℓ`'s power (the scale the chart divides that lane by, [`lane_chart`]) at the stage the face reads. `κ_ℓ` and `b`
@@ -159,7 +159,7 @@ pub struct Declaration {
     /// writes every head line exactly as before; `true` writes `hnn-field-v14l`, the seventeen words of `v14m` with the mark's word written
     /// as `0` or `1`, then `1`.
     pub loud: bool,
-    /// [definition; theory, November 16 19:10Z (the crossing triad); agent-inferred realization] **The triads' legs stand at the site**: with
+    /// [definition] **The triads' legs stand at the site**: with
     /// `true`, triad `k` at site `t` is `p = α_k(t) β_k(t)`, `c^T = p γ_k(t)`, all three legs charts of the site's own read after the current's
     /// return, which holds every head's gathered current, so a far pair the heads gathered meets at the site in one product and the third leg
     /// reads the site itself (`u_k(L) w_k(x) v_k(R)`, atlas `code.triad-character-of-composition`). Every site has its legs, the region's ends
@@ -171,7 +171,7 @@ pub struct Declaration {
     /// `α(r̂(x + W_out y))` (`agent-inferred`). Needs triads; `false` writes every head line exactly as before; `true` writes `hnn-field-v14x`,
     /// the eighteen words of `v14l` with the loudness's word written as `0` or `1`, then `1`.
     pub crossing: bool,
-    /// [definition; the lead, November 17 (the founding records); agent-inferred realization] **The closed characters**: `E` characters of a
+    /// [definition] **The closed characters**: `E` characters of a
     /// ring whose keys were located by closing a menu of the field's own rows (atlas `key.ring-closed-from-rows-menu`). Each class holds a
     /// key, `E` complex numbers on `2^(−16)` (a ring member's eigenvalue at unit modulus under each closed character; zero for a class off the
     /// ring), and each open site's face is the field's own mixed with what its heads' last-tick rows close to, at odds read from the chart
@@ -180,7 +180,7 @@ pub struct Declaration {
     /// `hnn-field-v14c`: the nineteen words of `v14x` with the crossing's word written as `0` or `1`, then `E`. An attempt: the card
     /// refuses a field with closed characters until its realization is built, and the keys take no deposit.
     pub closed: usize,
-    /// [definition; the lead, November 19 (G-1119-7, after Gemini 4 Neon's dihedral separator); `lean/Holonics/HNN/CarryGate.lean`, `pumped_charge_step_le`]
+    /// [definition]
     /// **The carry circles are pumped**: each circle's move turns, leaks and reflects, `Q(t) = κ(t) b(t) + γ(t) Qm(t) + η(t) conj(Qm(t))`, the
     /// parametron's degenerate pump on its circle (the `z̄` term couples the circle's two quadratures, so a site's move is a real-linear map of
     /// the plane that need not commute with the next site's). A site reads the pump's chart `p = P r̂ + p_b` (complex, on `2^(−16)`, [`Loci::pump`])
@@ -222,7 +222,7 @@ pub struct Declaration {
     /// field fixed it at one for a turned head and at zero for a still one. `false` writes every head line exactly as before; `true` writes
     /// `hnn-field-v14r`, the twenty-one words of `v14q` with the lane leak's word written as `0` or `1`, then `1`.
     pub friction: bool,
-    /// [definition; the lead, November 21 (the record of the reach, §6)] **The friction read from the receiver's own state**: with `true`, head
+    /// [definition] **The friction read from the receiver's own state**: with `true`, head
     /// `h`'s friction at receiver `i` is `ψ_(h,k) + release(⟨a_h, r̂_i⟩, 24)`, `r̂_i` the receiver's chart at the tick (the read its key, probe
     /// and value are charted from) and `a_h` a row of `D` a head on `2^(−24)` ([`Loci::friction_gate`], founded at zero), so the friction is a
     /// gate of the site as the carry circle's leak is. Its covector is the row's `δψ_i` against the read, `δa_h = Σ_i δψ_i r̂_i`, and the read
@@ -232,7 +232,7 @@ pub struct Declaration {
     /// the terrain's whole gain at a third of the text's price. Needs the friction; `false` writes every head line exactly as before; `true`
     /// writes the `hnn-field-v14r` line with its friction word `2`.
     pub friction_gate: bool,
-    /// [definition; the lead, November 24, the calendar record §6 item 1 and the record of the evening §3; `agent-inferred`] **Each turned
+    /// [definition] **Each turned
     /// ring's fade as its own state**: with `true`, turned slot `s`'s skin is `e^(−2π γ_s |σ_i − σ_j|/n_s)` with `γ_s = 2^(ℓ_s)` e-folds a
     /// radian of its own turn, `ℓ_s` on `2^(−24)` read through the temperatures' chart ([`Loci::fade`], one a turned slot), so its skin
     /// denominator is `n ln 2 2^24 / γ` ([`crate::field::Constitution::set_ruler_fade`]'s form). Its covector is the skin's homogeneity: the
@@ -243,7 +243,7 @@ pub struct Declaration {
     /// evening §3): a fade that can hear a count is founded where a ring keeps part of itself over a turn. `false` writes every head line as
     /// before; `true` writes `hnn-field-v14s`, the twenty-two words of `v14r` (its friction word zero, one or two), then `1`.
     pub fade: bool,
-    /// [definition; the lead, November 25, Gemini Neon's audit relayed by Brandon: a turn and a fade are two kinds of motion] **Each paced
+    /// [definition] **Each paced
     /// head's fade at its own rate a class**: with `true`, the skin's clock steps by `|κ_h(t) + ρ_h[u_t]|` where the turn's steps by `κ_h(t)`
     /// (a carried face's `ρ` by its shares; at a silent site, whose class is unwritten, by the turn's `|κ_h(t)|`),
     /// `ρ_h` one row a paced head on the class sheet ([`Loci::fade_rate`]), so a class's pace is a pair, a turn that winds a ring (reversible,
@@ -254,7 +254,7 @@ pub struct Declaration {
     /// and a count across a word cannot be heard (the calendar record §12). `false` writes every head line as before; `true` writes the
     /// `hnn-field-v14s` line with its fade word `2` (or `3` with the rings' fades).
     pub fade_rate: bool,
-    /// [definition; the lead, November 25, the formal thread's form 1 and `two_fades_read_gap`; the record of the fades §11] **Each turned
+    /// [definition] **Each turned
     /// ring's second fade**: with `true`, every turned slot's moment is formed again at its twin fade `γ′_s = 2^(ℓ′_s)` ([`Loci::twin_fade`],
     /// the rings' fades' chart), from the same encodings and on the same clock, `s′_t` (`[t][2M]`, the still heads' entries zero as the
     /// moment's are), and read into the opening by its own chart `C′` ([`Loci::twin_face`], `D × 2M`) beside the moment's wherever that chart
@@ -287,7 +287,7 @@ impl Declaration {
         (usize::BITS - self.reach.saturating_sub(1).leading_zeros()).max(1) as usize
     }
 
-    /// [definition; agent-inferred, November 1] **The contact's gain covers the falloff** (the
+    /// [definition] **The contact's gain covers the falloff** (the
     /// dispersing field's §2.5 and §15.2): the head's row is scored by its modes' locks ([`lock`]),
     /// whose sum at an equal word is half the word's power, `Σ_m |ŵ_m|²/2 = n` at unit power over its
     /// `2n` reals; an equal word at the farthest reach pays `⌊log₂ reach⌋` bits of falloff and must still
@@ -312,7 +312,7 @@ impl Declaration {
         beta
     }
 
-    /// [definition; agent-inferred, November 2] **A listener's opening temperature** (§15.10, §16.20): the
+    /// [definition] **A listener's opening temperature** (§15.10, §16.20): the
     /// largest gain `g = 2^(−β)` at which the random maximum of the lock over a listener's support stays within
     /// the falloff's own span over the support's octaves, `span = ⌊log₂ reach⌋ − 1`, from the near field's to the
     /// reach's: two unrelated words at unit power pair at a sum of `2n` products of unit variance, so the lock's
@@ -343,7 +343,7 @@ impl Declaration {
         beta
     }
 
-    /// [definition; agent-inferred, November 1] **The resonance classes' shells** (the dispersing
+    /// [definition] **The resonance classes' shells** (the dispersing
     /// field's §12): each of a head's first `b` modes is a trit of its unframed word, the sky plate
     /// (`Re > |Im|`, the in-phase part dominates: the mode locks and boosts), the ground plate
     /// (`Re < −|Im|`) or the bridge (`|Re| ≤ |Im|`, the quadrature dominates: it turns), the mode's
@@ -359,7 +359,7 @@ impl Declaration {
         self.modes.min(k)
     }
 
-    /// [agent-inferred, November 1] **The contact's return carrier**: the word's return sums, as the
+    /// **The contact's return carrier**: the word's return sums, as the
     /// probe, `δs D ŵ` (`D ≤ 2^30`, `ŵ` on 32 bits) and, as the key, `δs (D ŵ_i − D² ŵ_j/2^g)`, the
     /// lock's bracket released once by the skin's bits (two terms of at most `2^61`), over a support
     /// of at most the reach, so a contact covector `|δs| < 2^(126 − 62 − ⌈log₂ reach⌉)` keeps every
@@ -370,7 +370,7 @@ impl Declaration {
         (126 - 2 * MOVE_BITS - 2).saturating_sub(self.reach_bits() as u32)
     }
 
-    /// [definition; agent-inferred, November 1] **A series row's bound**, read from the declaration's
+    /// [definition] **A series row's bound**, read from the declaration's
     /// own bounds (§14.11, §15.2), never chosen: a mode's lock is at most `2^(−β)·n` above zero (half a
     /// head's whole power in one mode, `|ŵ|² ≤ 2n`) and at most `2^(−β)·3n` below it (`|a||b| + |b|²/2`),
     /// and the falloff at the reach below that, so a row's whole bits spread over `2^(−β)·4n +
@@ -406,7 +406,7 @@ impl Declaration {
         factor.saturating_sub(1) * self.width * (3 * 2 * self.complex() + 2 * self.contacts * factor)
     }
 
-    /// [definition; agent-inferred, November 3, §16.29] The declaration grown by `factor`: the width and the merge's
+    /// [definition] The declaration grown by `factor`: the width and the merge's
     /// contacts; the heads (their modes, ring sets and clocks) and the reach are kept. Why the heads are kept: the
     /// card's time follows the contact's site pairs, which follow the heads, while the field's memory lies in its
     /// width and its merge (a trained field widened with its heads read a section in 2.4 times the time; a founded
@@ -417,7 +417,7 @@ impl Declaration {
         Ok(Self { width: grow(self.width)?, contacts: grow(self.contacts)?, lanes: grow(self.lanes)?, ..*self })
     }
 
-    /// [definition; agent-inferred, November 4, §16.40] The declaration with one more lane ([`Constitution::laned`]): the width
+    /// [definition] The declaration with one more lane ([`Constitution::laned`]): the width
     /// grows by a lane's coordinates; the heads, contacts and reach are kept.
     pub fn laned(&self) -> Result<Self> {
         let width = self.width.checked_add(self.lane_width()).ok_or(TowerError::Refused("a laned width outgrew its carrier"))?;
@@ -431,7 +431,7 @@ impl Declaration {
         3 * self.alphabet * w + 2 * self.moment_modes() * w
     }
 
-    /// [definition; theory, November 10 09:55] The declaration with `added` more pair contacts ([`Constitution::contacted`]): the
+    /// [definition] The declaration with `added` more pair contacts ([`Constitution::contacted`]): the
     /// merge's contact count grows and nothing else (the width, heads, modes, lanes, ticks and reach are kept). The new contacts
     /// come in complex pairs even at each strand side, as the founding's do.
     pub fn contacted(&self, added: usize) -> Result<Self> {
@@ -450,7 +450,7 @@ impl Declaration {
         Ok(d)
     }
 
-    /// [definition; theory, November 12 (the record of the opening's room, §4 item 4)] The declaration with `fresh` more letters
+    /// [definition] The declaration with `fresh` more letters
     /// ([`Constitution::lettered`]): the alphabet grows and nothing else. No key is read.
     pub fn lettered(&self, fresh: usize) -> Result<Self> {
         let alphabet = self.alphabet.checked_add(fresh).ok_or(TowerError::Refused("an alphabet outgrew its carrier"))?;
@@ -471,7 +471,7 @@ impl Declaration {
         self.contact_draws(2 * circles) + circles * self.width
     }
 
-    /// [definition; the lead, November 18, the record of the two streams §19] The declaration with `circles` more carry circles
+    /// [definition] The declaration with `circles` more carry circles
     /// ([`Constitution::more_carry`]): the contact count grows by `2 circles` and the carry circles by `circles`, and nothing else. The new
     /// circles follow the standing ones as the last complex contacts, so every standing contact and circle keeps its complex index and its
     /// strand side. Refused for a field with no circles (its first are founded by [`Constitution::with_carry`]), for one with triads (a
@@ -504,7 +504,7 @@ impl Declaration {
         self.contacts / 2 - self.carry
     }
 
-    /// [definition; theory, November 11 19:56 (G83's second defect, G85)] **The cut room's admission**, one owner for the host's forward and the
+    /// [definition] **The cut room's admission**, one owner for the host's forward and the
     /// card's region upload: the region's windows ([`Region::window`]) where the field has no carry circle, and none (the room whole) where
     /// it has. Why: the cut reads the whole room's bits only because the near field and the strand's pair contact carry a place's state at
     /// most `NEAR − 1` places a tick; a carry circle's scan carries it the whole strand inside one tick, over every site, computed or not, so
@@ -524,7 +524,7 @@ impl Declaration {
         (self.frames - self.still) * self.modes
     }
 
-    /// [definition; agent-inferred, November 1] **The modes that carry a moment** (§15.1): every mode of
+    /// [definition] **The modes that carry a moment** (§15.1): every mode of
     /// a turned ring set, `T = H (frames − still)/frames · n`, numbered by head then mode. A still mode has no
     /// skin to bound its sum.
     pub fn moment_modes(&self) -> usize {
@@ -599,7 +599,7 @@ impl Declaration {
     }
 
     pub(crate) fn to_text(self) -> String {
-        // [theory, November 12, the triad record §4] With triads the head is `v14f`: `v14e`'s words with `C` written even at zero, then `J`; without
+        // With triads the head is `v14f`: `v14e`'s words with `C` written even at zero, then `J`; without
         // them the line before, exactly.
         let head = if self.fade || self.fade_rate || self.twin {
             "hnn-field-v14s"
@@ -662,18 +662,18 @@ impl Declaration {
         let words: Vec<&str> = line.split(' ').collect();
         // A v13 head line is a field with no depth ring (the line before the depth rings, its states the line's own).
         let n = |w: &str| w.parse::<usize>().map_err(|_| TowerError::Refused("a field's declaration that is not a count"));
-        // [theory, November 16 19:10Z] The crossing's word is read from `v14x` alone; every older head line is a field whose triads, if any, are the
+        // The crossing's word is read from `v14x` alone; every older head line is a field whose triads, if any, are the
         // strand's.
-        // [the lead, November 17] The closed characters' count is read from `v14c` alone, whose crossing word is zero or one.
-        // [the lead, November 19] The pump's word is read from `v14p` alone: the twenty words of `v14c`, the closed characters' count zero or more,
+        // The closed characters' count is read from `v14c` alone, whose crossing word is zero or one.
+        // The pump's word is read from `v14p` alone: the twenty words of `v14c`, the closed characters' count zero or more,
         // then one.
-        // [the formal thread, November 21] The lane leak's word is read from `v14q` alone: the twenty words of `v14p`, the pump's word zero or one,
+        // The lane leak's word is read from `v14q` alone: the twenty words of `v14p`, the pump's word zero or one,
         // then one.
-        // [the lead, November 21] The friction's word is read from `v14r` alone: the twenty-one words of `v14q`, the leak's word zero or one, then
+        // The friction's word is read from `v14r` alone: the twenty-one words of `v14q`, the leak's word zero or one, then
         // one.
-        // [the lead, November 24] The fade's word is read from `v14s` alone: the twenty-two words of `v14r`, its friction word zero, one or
+        // The fade's word is read from `v14s` alone: the twenty-two words of `v14r`, its friction word zero, one or
         // two, then one ([`Declaration::fade`]).
-        // [the lead, November 25] Its fade word is a sum: one (the rings' fades), two (the classes' fade rates, [`Declaration::fade_rate`]) and
+        // Its fade word is a sum: one (the rings' fades), two (the classes' fade rates, [`Declaration::fade_rate`]) and
         // four (the rings' second fades, [`Declaration::twin`]), from one to seven.
         let fade_line = words.first().copied() == Some("hnn-field-v14s") && words.len() == 24;
         let fade_word: u8 = if fade_line { words[23].parse().unwrap_or(0) } else { 0 };
@@ -688,7 +688,7 @@ impl Declaration {
             return refuse("an hnn-field-v14r head line whose pump or leak word is not zero or one or whose friction word is not one or two");
         }
         let friction = friction_line && words[22] != "0";
-        // [the lead, November 21] The friction word two: the friction read from the receiver's own state ([`Declaration::friction_gate`]).
+        // The friction word two: the friction read from the receiver's own state ([`Declaration::friction_gate`]).
         let friction_gate = friction_line && words[22] == "2";
         let friction_words = friction_line;
         let leak_line = words.first().copied() == Some("hnn-field-v14q") && words.len() == 22;
@@ -721,7 +721,7 @@ impl Declaration {
                 (o @ (0 | 1), j @ (0 | 1), m @ (0 | 1), l @ (0 | 1), 0 | 1) => (Some(words[11]), n(words[12])?, n(words[13])?, o == 1, j == 1, m == 1, l == 1),
                 _ => return refuse("an hnn-field-v14c head line whose opening, junction, mark, loudness or crossing word is not zero or one"),
             },
-            // [theory, November 16 19:10Z] The words of `v14l` with the loudness's word zero or one, then the crossing's word, one.
+            // The words of `v14l` with the loudness's word zero or one, then the crossing's word, one.
             (Some("hnn-field-v14x"), 19) => match (n(words[14])?, n(words[15])?, n(words[16])?, n(words[17])?, n(words[18])?) {
                 (o @ (0 | 1), j @ (0 | 1), m @ (0 | 1), l @ (0 | 1), 1) => (Some(words[11]), n(words[12])?, n(words[13])?, o == 1, j == 1, m == 1, l == 1),
                 _ => return refuse("an hnn-field-v14x head line whose opening, junction, mark or loudness word is not zero or one or whose crossing word is not one"),
@@ -731,29 +731,29 @@ impl Declaration {
                 0 => return refuse("an hnn-field-v14e head line with no carry circles (a field without them is hnn-field-v14)"),
                 c => (Some(words[11]), c, 0, false, false, false, false),
             },
-            // [theory, November 12, the triad record §4] `C` may be zero here, `J` may not, as `v14e` refuses `C = 0`.
+            // `C` may be zero here, `J` may not, as `v14e` refuses `C = 0`.
             (Some("hnn-field-v14f"), 14) => match n(words[13])? {
                 0 => return refuse("an hnn-field-v14f head line with no triads (a field without them is hnn-field-v14 or hnn-field-v14e)"),
                 j => (Some(words[11]), n(words[12])?, j, false, false, false, false),
             },
-            // [theory, November 13, §4.4a] The opening's word is one; a field without the comparison writes a line before `v14g`.
+            // The opening's word is one; a field without the comparison writes a line before `v14g`.
             (Some("hnn-field-v14g"), 15) => match n(words[14])? {
                 1 => (Some(words[11]), n(words[12])?, n(words[13])?, true, false, false, false),
                 _ => return refuse("an hnn-field-v14g head line whose opening word is not one (a field without the comparison writes the line before it)"),
             },
-            // [theory, November 13, the junction record §7] The opening's word is zero or one here and the junction's is one; a field without the
+            // The opening's word is zero or one here and the junction's is one; a field without the
             // return writes a line before `v14j`.
             (Some("hnn-field-v14j"), 16) => match (n(words[14])?, n(words[15])?) {
                 (o @ (0 | 1), 1) => (Some(words[11]), n(words[12])?, n(words[13])?, o == 1, true, false, false),
                 _ => return refuse("an hnn-field-v14j head line whose opening word is not zero or one or whose junction word is not one"),
             },
-            // [agent-inferred, November 14, the ring record §4] The opening's and the junction's words are zero or one here and the mark's is one; a
+            // The opening's and the junction's words are zero or one here and the mark's is one; a
             // field without the mark writes a line before `v14m`.
             (Some("hnn-field-v14m"), 17) => match (n(words[14])?, n(words[15])?, n(words[16])?) {
                 (o @ (0 | 1), j @ (0 | 1), 1) => (Some(words[11]), n(words[12])?, n(words[13])?, o == 1, j == 1, true, false),
                 _ => return refuse("an hnn-field-v14m head line whose opening or junction word is not zero or one or whose mark word is not one"),
             },
-            // [Brandon, November 15 02:06Z] The opening's, the junction's and the mark's words are zero or one here and the loudness's is one; a
+            // The opening's, the junction's and the mark's words are zero or one here and the loudness's is one; a
             // field whose face does not read its sites' loudness writes a line before `v14l`.
             (Some("hnn-field-v14l"), 18) => match (n(words[14])?, n(words[15])?, n(words[16])?, n(words[17])?) {
                 (o @ (0 | 1), j @ (0 | 1), m @ (0 | 1), 1) => (Some(words[11]), n(words[12])?, n(words[13])?, o == 1, j == 1, m == 1, true),
@@ -815,7 +815,7 @@ pub struct Loci {
     pub moment_face_bias: usize,
     /// The lift's bias `b_R` (`D`, §16.26).
     pub lift_bias: usize,
-    /// [definition; theory, November 11 17:25] **The carry circles' charts** ([`Declaration::carry`]), after every other family and present only
+    /// [definition] **The carry circles' charts** ([`Declaration::carry`]), after every other family and present only
     /// where `C > 0` (else at the end, zero long, and in no family): `carry`, `2C` rows of `D` on the material's grain, rows `0..C` the turn chart `Q`
     /// and rows `C..2C` the leak chart `L`, row `k` (and `C + k`) carry circle `k`, complex contact `e = f/2 − C + k`; `carry_bias`, `2C` on the
     /// face's grain, `q_b` then `ℓ_b`. A site reads `q = Q r̂ + q_b` and `ℓ = L r̂ + ℓ_b` from its pair chart `r̂`, at the grains `a` and `b` read
@@ -823,7 +823,7 @@ pub struct Loci {
     /// and its chart a logarithm.
     pub carry: usize,
     pub carry_bias: usize,
-    /// [definition; theory, November 12, the triad record §4] **The triads' families** ([`Declaration::triads`]), after the carry circles' and
+    /// [definition] **The triads' families** ([`Declaration::triads`]), after the carry circles' and
     /// present only where `J > 0` (else each at the end, zero long, and in no family, as the circles' are; every other offset is unchanged):
     /// `triad`, `6J` rows of `D` on the material's grain, rows `0..2J` the chart `A`, `2J..4J` the chart `B` and `4J..6J` the chart `G`, within each
     /// row `k` the real part and row `J + k` the imaginary part of triad `k`; `triad_bias`, `6J` on the face's grain, in the rows' order; `w_triad`,
@@ -832,21 +832,21 @@ pub struct Loci {
     pub triad: usize,
     pub triad_bias: usize,
     pub w_triad: usize,
-    /// [definition; theory, November 13, §4.4a] **The opening's lift** ([`Declaration::opening`]): `R⁰`, `D` rows of `D` columns on the
+    /// [definition] **The opening's lift** ([`Declaration::opening`]): `R⁰`, `D` rows of `D` columns on the
     /// material's grain, entry `(o, i)` at `opening + o·D + i` as the readout's lift `read` is laid, and its bias `b⁰`, `D` on the face's grain at
     /// `opening_bias`; the last families, zero long where the opening is not compared.
     pub opening: usize,
     pub opening_bias: usize,
-    /// [definition; theory, November 13, the junction record §7] **The junction's chart** ([`Declaration::junction`]): `L`, one row of `D` on
+    /// [definition] **The junction's chart** ([`Declaration::junction`]): `L`, one row of `D` on
     /// the material's grain at `junction`, and `ℓ_b`, one entry on the face's grain at `junction_bias`, so `ℓ = L r̂ + ℓ_b` on `2^(−16)` as the carry's
     /// leak is read; the last families, zero long where the tick has no return.
     pub junction: usize,
     pub junction_bias: usize,
-    /// [definition; agent-inferred, November 14, the ring record §4] **The mark's strengths** ([`Declaration::mark`]): `α_b`, one entry an
+    /// [definition] **The mark's strengths** ([`Declaration::mark`]): `α_b`, one entry an
     /// encoding (`enc`, `before`, `after`, in that order) on the material's grain, so `α_b = 2^24` marks a site's row at its whole face; the last
     /// family, zero long where the field reads once.
     pub mark: usize,
-    /// [definition; Brandon, November 15 02:06Z] **The face's loudness** ([`Declaration::loud`]): `κ_ℓ`, one entry a lane, then `b`, on the
+    /// [definition] **The face's loudness** ([`Declaration::loud`]): `κ_ℓ`, one entry a lane, then `b`, on the
     /// face's grain, so `β = 2^16 + release(Σ_ℓ κ_ℓ λ_ℓ, 16) + b`; the last family, zero long where the face does not read its sites' loudness.
     pub loud: usize,
     /// The closed characters' keys (`A × 2E`: a class's `E` real parts, then its `E` imaginary parts, on `2^(−16)`) and the odds each head's
@@ -855,38 +855,38 @@ pub struct Loci {
     pub closed_key: usize,
     pub closed_odds: usize,
     pub closed_odds_bias: usize,
-    /// [definition; the lead, November 19] **The pump's chart** ([`Declaration::pump`]): `pump`, `2C` rows of `D` on the material's grain, rows
+    /// [definition] **The pump's chart** ([`Declaration::pump`]): `pump`, `2C` rows of `D` on the material's grain, rows
     /// `0..C` the real parts and `C..2C` the imaginary parts of `P`, row `k` (and `C + k`) carry circle `k`, as the circles' own charts are laid;
     /// `pump_bias`, `2C` on the face's grain. A site reads `p = P r̂ + p_b` on `2^(−16)` from its pair chart, at the grains `a` and `b` are read
     /// at. The last families, zero long where the circles are not pumped.
     pub pump: usize,
     pub pump_bias: usize,
-    /// [definition; the formal thread, November 21] **The lane leak's stores** ([`Declaration::lane_leak`]): `d`, one a face lane on the face's
+    /// [definition] **The lane leak's stores** ([`Declaration::lane_leak`]): `d`, one a face lane on the face's
     /// grain, never under zero; the last family, zero long where the tick does not leak.
     pub lane_leak: usize,
-    /// [definition; the lead, November 21] **Each head's friction of distance** ([`Declaration::friction`]): `ψ`, entry `2 h + kind` on the face's
+    /// [definition] **Each head's friction of distance** ([`Declaration::friction`]): `ψ`, entry `2 h + kind` on the face's
     /// grain; the last family, zero long where the field has none.
     pub friction: usize,
-    /// [definition; the lead, November 21] **The friction's gate** ([`Declaration::friction_gate`]): `a_h`, a row of `D` a head on the
+    /// [definition] **The friction's gate** ([`Declaration::friction_gate`]): `a_h`, a row of `D` a head on the
     /// material's grain; the last family, zero long where the friction is not read from the receiver's state.
     pub friction_gate: usize,
-    /// [definition; the lead, November 24] **Each turned ring's fade** ([`Declaration::fade`]): `ℓ_s`, one a turned slot on the material's
+    /// [definition] **Each turned ring's fade** ([`Declaration::fade`]): `ℓ_s`, one a turned slot on the material's
     /// grain (the temperatures' chart, `γ = 2^ℓ`); zero long where the rings do not hold their fades.
     pub fade: usize,
-    /// [definition; the lead, November 25] **Each paced head's fade rate a class** ([`Declaration::fade_rate`]): `ρ_h`, one row of `A + 1` a
+    /// [definition] **Each paced head's fade rate a class** ([`Declaration::fade_rate`]): `ρ_h`, one row of `A + 1` a
     /// paced head on the material's grain, as the paces' rows; the last family, zero long where the classes do not fade at their own rates.
     pub fade_rate: usize,
-    /// [definition; the lead, November 25] **The second fades' chart** ([`Declaration::twin`]): `C′`, `D × 2M` on the material's grain, read
+    /// [definition] **The second fades' chart** ([`Declaration::twin`]): `C′`, `D × 2M` on the material's grain, read
     /// as the moment's chart is; zero long where the rings hold no second fade.
     pub twin_face: usize,
-    /// [definition; the lead, November 25] **Each turned ring's second fade** ([`Declaration::twin`]): `ℓ′_s`, one a turned slot on the
+    /// [definition] **Each turned ring's second fade** ([`Declaration::twin`]): `ℓ′_s`, one a turned slot on the
     /// material's grain (the rings' fades' chart); the last family, zero long where the rings hold no second fade.
     pub twin_fade: usize,
     pub len: usize,
     pub families: Vec<(usize, usize, u32)>,
 }
 
-/// [definition; the lead, November 21, E5 of #1088 (the October lattice rule, `hnn/field.rs` at `d5ed4adc1`; atlas `hnn.lattice-deposit`)]
+/// [definition]
 /// **The lattice rule's exponent**: `L = ⌈log₂(2 L_R X)⌉` places below the point for a receiver grain `L_R = ⌈1/ε⌉` and a locus's fan-in
 /// `X` (at least one). A face whose every exponent is within `B` has every symbol's code within `2B` (Lean `HNN/WidthTolerance`,
 /// `face_tail_moves_code`), and an entry read through `X` terms moves its sum by at most `X` times its own tail, so a read part at `L`
@@ -904,7 +904,7 @@ pub fn lattice_exponent(grain: u128, fan_in: u128) -> u32 {
 pub const MARK_BASES: usize = 3;
 
 impl Loci {
-    /// [definition; the lead, November 21, E5 of #1088] **A family's fan-in**: the count of terms an entry's product is summed among into one
+    /// [definition] **A family's fan-in**: the count of terms an entry's product is summed among into one
     /// output, the `X` of the lattice rule ([`lattice_exponent`]): a map's input width (`D` for a chart of the read, `2M` for a map of the
     /// current, `f` for the pair's return), the encodings' four (a symbol's three rows and the moment's chart into one coordinate), a
     /// moment encoding's reach (a moment sums a strand's sites), and one for a bias, a temperature, a rate or a strength read alone.

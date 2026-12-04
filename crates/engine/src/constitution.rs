@@ -14,7 +14,7 @@ use crate::field::*;
 #[allow(unused_imports)]
 use rayon::prelude::*;
 
-/// [definition; agent-inferred, November 1] **The field**: its declaration, its material `Θ`
+/// [definition] **The field**: its declaration, its material `Θ`
 /// (one vector, the families of [`Loci`] in order), the rings' resident faces and the
 /// exponential's.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -36,61 +36,61 @@ pub struct Constitution {
     pub(crate) pi: i128,
     /// The packets' level of a tower of scales ([`Constitution::scaled_up`]), none for a field on one scale.
     pub scale: Option<Box<Scale>>,
-    /// [definition; the lead, November 30] **The symbol's word at first order** ([`crate::field::symbol_word`]): the encoding tables'
+    /// [definition] **The symbol's word at first order** ([`crate::field::symbol_word`]): the encoding tables'
     /// shared rows on coprime rings, laid last in the material after the level; none where the tables hold free rows alone.
     pub word: Option<crate::field::symbol_word::SymbolWord>,
-    /// [definition; the lead, November 30] **The heard rows in the lift** ([`crate::field::heard`]): the tick and head whose rows carry
+    /// [definition] **The heard rows in the lift** ([`crate::field::heard`]): the tick and head whose rows carry
     /// their sources' encodings into an open place's lift under a gate, its entries laid last in the material after the word.
     pub heard: Option<crate::field::heard::HeardRows>,
-    /// [definition; the lead, November 30, #1314] **The circle bank read through the symbols' chart** ([`crate::field::chart`]): its columns
+    /// [definition] **The circle bank read through the symbols' chart** ([`crate::field::chart`]): its columns
     /// laid last in the material after the heard rows.
     pub chart: Option<crate::field::chart::ChartRows>,
-    /// [definition; the lead, December 1] **The fovea** ([`crate::field::fovea`]): its value map, laid last in the material.
+    /// [definition] **The fovea** ([`crate::field::fovea`]): its value map, laid last in the material.
     pub fovea: Option<crate::field::fovea::FoveaRows>,
-    /// [definition; the formal thread, December 3] **The walkers** ([`crate::field::walkers`]): the reader as one walk over the written
+    /// [definition] **The walkers** ([`crate::field::walkers`]): the reader as one walk over the written
     /// passage, its rates' rows laid last in the material after the fovea. Where they stand the walk hands the join its shares and its
     /// mass in place of the fovea's hypotheses and switch, and her face votes among the walkers ([`Constitution::voted_terms`]).
     pub walkers: Option<crate::field::walkers::WalkerRows>,
-    /// [definition; the Opus lead's order of December 3 (R1)] **The ring** ([`crate::field::ring`]): a closure on rings coprime to the
+    /// [definition] **The ring** ([`crate::field::ring`]): a closure on rings coprime to the
     /// radix over every place of every region, its rows laid last in the material after the walkers. Where it stands her face at each
     /// compared place is joined by its prediction of the open figure's closing residue.
     pub ring: Option<crate::field::ring::RingRows>,
-    /// [measurement; agent-inferred, November 6] Where set, every silent place runs its own per-blank rate past the last arrival
+    /// [measurement] Where set, every silent place runs its own per-blank rate past the last arrival
     /// too (the clock before §16.47's one-rate stretch), a declared comparison; not part of the state.
     pub per_blank_clock: bool,
-    /// [definition; agent-inferred, November 6, the unified-theory reading of 10:31] Where set, **past the last arrival a silent
+    /// [definition] Where set, **past the last arrival a silent
     /// place runs at the bare rate** (`κ = 1`, §16.28) and returns nothing: nothing arrives there, so no guessed duration
     /// drives its clock; between arrivals each blank keeps its expected duration (§16.44). Not part of the state.
     pub bare_stretch: bool,
-    /// [measurement; agent-inferred, November 13, G161] Where set, **the read's mirror at uniform strength** `s_h` a head on `2^(−16)`: after
+    /// [measurement] Where set, **the read's mirror at uniform strength** `s_h` a head on `2^(−16)`: after
     /// each tick but the last, `x_j ← x_j − release(s_h μ_j, 16)` summed over the heads ([`Constitution::mirror_route`], every head's mirror read from
     /// the state the tick left), a reading at finite strength before the stage is a law; not part of the state, and no reverse reads it.
     pub mirror_strength: Option<Vec<i64>>,
-    /// [measurement; the lead, November 16 23:00Z; the record of the lock, §4.5] Where set, **an open row carries its lock along the ticks**:
+    /// [measurement] Where set, **an open row carries its lock along the ticks**:
     /// with `γ` on `2^(−30)`, a listener's lock on source `j` at unit gain is `S^(k) = s^(k) + release(γ S^(k−1), 30)` (its fresh lock and what
     /// the row carried of the same source from the tick before), read through the temperature and the falloff as the fresh lock is,
     /// `z = T S − falloff`. A reading at a set `γ` of what a row that keeps its evidence does, before the stage is a law: not part of the
     /// state, and no reverse reads it.
     pub lock_carry: Option<i64>,
-    /// [measurement; the lead, November 21, the leak's founding record's reads B1 to B5] Where set, **a lane leak at a set strength** `δ = n 2^(−b)`
+    /// [measurement] Where set, **a lane leak at a set strength** `δ = n 2^(−b)`
     /// (`(n, b)`): after each tick, `x ← x − release(n x_began, b)` over every entry, `x_began` the state the tick began from, so the tick is
     /// `x ← (1 − δ) x + g` (the law founded at `δ = 0` is the built tick). A ruler's read of the leak before its stage is built: not part of the
     /// state, and no reverse reads it.
     pub ruler_leak: Option<(i64, u32)>,
-    /// [measurement; the lead, November 21, the formal thread's check of 02:52Z] Where set with [`Constitution::ruler_leak`], the ruler's leak holds
+    /// [measurement] Where set with [`Constitution::ruler_leak`], the ruler's leak holds
     /// the pass's opening, `x ← x − release(n (x_began − x⁰), b)`, as the lane leak's law does.
     pub ruler_leak_hold: bool,
-    /// [measurement; the lead, November 21, the formal thread's reads S1 and S2] Where set, **the circles' scan carries its residue**: the chain's
+    /// [measurement] Where set, **the circles' scan carries its residue**: the chain's
     /// state is kept 48 bits finer than the operand (`Q*`, the orbit released once at each read, `release.transported-residue`), and each site's
     /// operand is that orbit released to `2^(−16)`. A ruler's read of the scan's per-step section: not part of the state, and no reverse reads it.
     pub ruler_scan_carry: bool,
-    /// [measurement; the lead, November 21, the reach] Where set, **a head's friction of distance as a ruler sets it**: entry `2 h + kind` (kind
+    /// [measurement] Where set, **a head's friction of distance as a ruler sets it**: entry `2 h + kind` (kind
     /// one a listener) on `2^(−16)` bits an octave, so a source `d` places from its receiver scores `ψ ⌊log₂ d⌋` lower on top of the falloff
     /// that stands (a turned head's octave of distance, a still head's octave of its class's count), and an octave's crowd `ψ` times its
     /// level lower. The finite difference of a code under it is the slope a friction founded at zero would have (atlas
     /// `wave.matched-friction-reach`), read before the stage is a law: not part of the state, and no reverse reads it.
     pub ruler_friction: Option<Vec<i64>>,
-    /// [measurement; the lead, November 24] Each turned slot's skin denominator where a ruler fades its rings
+    /// [measurement] Each turned slot's skin denominator where a ruler fades its rings
     /// ([`Constitution::set_ruler_fade`]); `None` at one e-fold a radian. Not part of the state.
     pub ruler_skin_k: Option<Vec<i128>>,
     /// [measurement; the lead, November 24, the calendar record §5 ("a turn that counts her units and a fade that forgets across them are
@@ -98,7 +98,7 @@ pub struct Constitution {
     /// the skin's argument parted from the turn's. A ruler's setting on a clone of the field (`read-reach`'s `skin:places`); the moments keep
     /// their paced skin. Not part of the state.
     pub ruler_skin_places: bool,
-    /// [measurement; theory, November 25, what a region hands the next] **A ruler's cut of a passage read by two streams**: `(c, crosses)`.
+    /// [measurement] **A ruler's cut of a passage read by two streams**: `(c, crosses)`.
     /// Every place from `c` on is read as a region that begins at `c` would read it (its heads meet no site before `c`, its strand
     /// contacts no mate before `c`, its circles start at rest at `c`, its moments, its opening and its level hold nothing before `c`),
     /// except for what `crosses` names, each kept as the whole passage's forward has it. Five stores: [`CUT_MOMENTS`], the rings'
@@ -112,41 +112,41 @@ pub struct Constitution {
     /// [`CUT_SHARP`] it is the law, bit for bit (the two controls the read is held to). A reading of what carries what a place takes
     /// from before a cut, before anything is carried across one: not part of the state, forwards only, and no reverse reads it.
     pub ruler_cut: Option<(usize, u16)>,
-    /// [definition; the lead, November 24] Each turned slot's skin denominator formed from the fade its material holds
+    /// [definition] Each turned slot's skin denominator formed from the fade its material holds
     /// ([`Declaration::fade`], [`Constitution::refresh_fade`]); `None` on a field whose rings do not hold their fades. Derived from the
     /// material, so no part of the state's text.
     pub fade_skin_k: Option<Vec<i128>>,
-    /// [definition; the lead, November 25] Each turned slot's second skin denominator and its decays at a whole distance, formed from the
+    /// [definition] Each turned slot's second skin denominator and its decays at a whole distance, formed from the
     /// second fade the material holds ([`Declaration::twin`], [`Constitution::refresh_fade`]); empty on a field whose rings hold no second
     /// fade. Derived from the material, so no part of the state's text.
     pub twin_skin_k: Vec<i128>,
     pub(crate) twin_decays: Vec<Vec<i64>>,
-    /// [measurement; the lead, November 21, the precision pass's G-W3] Where set, **every state rounded to `2^(−g)` after each tick** of a
+    /// [measurement] Where set, **every state rounded to `2^(−g)` after each tick** of a
     /// passage read by two streams: `x ← release(x, 16 − g) ≪ (16 − g)` over every site, `x` on the state's `2^(−16)`. A ruler's read of how
     /// many of the state's places the code reads: not part of the state, and no reverse reads it.
     pub ruler_state_grain: Option<u32>,
-    /// [measurement; the lead, November 22, the second precision pass's G-R4] Where set to `(j, k, relative)`, **lane `j` of every site's
+    /// [measurement] Where set to `(j, k, relative)`, **lane `j` of every site's
     /// state rounded after each tick** of a passage read by two streams, the other lanes kept: a lane is the `j`-th of the
     /// `Declaration::lanes` equal blocks of a site's `D` coordinates, the block the readout reads as a ratio to its own power. With
     /// `relative` the lane is rounded to the power of two `k` places under that site's own lane's root mean square at that tick; without
     /// it, `k` places are dropped from the state's `2^(−16)` (a place under the point, or over it past 16). A ruler's read of how many of a
     /// lane's places the code reads and from which unit they count: not part of the state, and no reverse reads it.
     pub ruler_lane_grain: Option<(usize, u32, bool)>,
-    /// [measurement; the lead, November 18, the frontier record §5] **What an open receiver hears far, as a ruler reads it**: `0`, the law
+    /// [measurement] **What an open receiver hears far, as a ruler reads it**: `0`, the law
     /// (every definite site past its near field, each sharply, [`crate::contact::ClassLists::support`]); `1`, as a definite receiver hears
     /// (the definite members of its probe's classes sharply and each octave's crowd at its mean word); `2`, its near field alone; `4`, the
     /// law's hearing in one read with the level unheard; `3`, as `4` with every site hearing only what stands before it (the moments' and
     /// the opening's after rows absent, the support, the crowds and the strand's contacts one side), each site keeping its kind. A reading of
     /// which sources carry what a place at the frontier takes from many known places, before a read that compares every place at its
     /// frontier is built: not part of the state, and no reverse reads it (a forward under `1` or `2` is never returned).
-    /// [November 18, the known stream's trial] Two more split what `3` leaves out: `5`, the law's hearing in one read with the level heard
+    /// Two more split what `3` leaves out: `5`, the law's hearing in one read with the level heard
     /// (so `4` less `5` is the level's part and `5` less the law the second read's); `6`, as `3` with the field's second read kept (each
     /// silent site opened on the shares of the face its first read gave it, which under one-sided hearing changes the open places alone).
     /// Two more read what the strand's own contacts carry to the frontier in a known stream: `7`, as `3` with every carry circle at rest;
     /// `8`, as `3` with every plain strand contact unmet. Forwards only. And `9`, as `3` with the strand's odd contacts facing the past
     /// ([`crate::field::Region::past`]), the forward a card's batch of such regions runs under.
     pub ruler_far: u8,
-    /// [measurement; the lead, November 18, the record of the two streams §10] **How a ruler's forward hears the level**, to read by which
+    /// [measurement] **How a ruler's forward hears the level**, to read by which
     /// path the level reaches a place at the frontier before the level is made one-sided: `0`, as the law or [`Constitution::ruler_far`]
     /// has it. Under the law's hearing in one read with the level heard (`ruler_far` at `5`): `1`, no open place takes a prolonged row
     /// (the level reaches it through the known places' states alone); `2`, every place reads the epoch before its own, the first epoch's
@@ -158,12 +158,12 @@ pub struct Constitution {
     /// through its epoch) and which bounds what a one-sided level can hand the frontier on the state read. Forwards only: no reverse
     /// reads it, and it is not part of the state.
     pub ruler_level: u8,
-    /// [measurement; the lead, December 2, the formal thread's G46] Where set, **an act's edges held at offsets** `(H, L)`: under the acts'
+    /// [measurement] Where set, **an act's edges held at offsets** `(H, L)`: under the acts'
     /// edges ([`crate::field::fovea::FoveaRows::edged`]) an act with no earlier act to map it takes its operand as `[q + H, a − L)` in
     /// place of the news change points, `q` its question's first place and `a` its own. A ruler standing in for a held offset; never read
     /// from or written to a state.
     pub ruler_edges: Option<(usize, usize)>,
-    /// [measurement; agent-inferred, November 13, G176; the ring record's §4] Where set, **the release marked in the opening at strength**
+    /// [measurement] Where set, **the release marked in the opening at strength**
     /// `α` on `2^(−16)`: an open, silent site `s` with `marks[s]` (the face a read before gave it, its shares) opens on `E(∗) +
     /// release(α (release(Σ_c w_c E(c), 16) − E(∗)), 16)` in each encoding its row enters ([`Constitution::opening_term`]), and stays silent
     /// everywhere else (no voice, no moment, no clock of its own): the opening's part of the carried release, a ruler of the law's
@@ -172,24 +172,24 @@ pub struct Constitution {
 }
 
 impl Constitution {
-    /// [the lead, November 30] Where the carry circles' biases stand in the material (`q_b` a circle, then `ℓ_b` a circle), for a founding's check.
+    /// Where the carry circles' biases stand in the material (`q_b` a circle, then `ℓ_b` a circle), for a founding's check.
     pub fn carry_bias_at(&self) -> usize {
         self.layout.carry_bias
     }
 
-    /// [the lead, November 30] Where the carry circles' turn rows stand (then their leak rows), for a founding's rates.
+    /// Where the carry circles' turn rows stand (then their leak rows), for a founding's rates.
     pub fn carry_rows_at(&self) -> usize {
         self.layout.carry
     }
 
-    /// [the lead, November 30] Where the contacts' drives and readout stand: `a`, `a`'s biases, `b`, `b`'s biases and `W` (`W[r · f + e]`),
+    /// Where the contacts' drives and readout stand: `a`, `a`'s biases, `b`, `b`'s biases and `W` (`W[r · f + e]`),
     /// for a founding's rates.
     pub fn contact_charts_at(&self) -> (usize, usize, usize, usize, usize) {
         let l = &self.layout;
         (l.a, l.a_bias, l.b, l.b_bias, l.w)
     }
 
-    /// [the lead, November 30] Where a pumped field's pump rows and biases stand (`None` where the circles are not pumped).
+    /// Where a pumped field's pump rows and biases stand (`None` where the circles are not pumped).
     pub fn pump_at(&self) -> Option<(usize, usize)> {
         self.declaration.pump.then_some((self.layout.pump, self.layout.pump_bias))
     }
@@ -207,11 +207,11 @@ impl Constitution {
     pub fn found(declaration: Declaration, keys: &[u8]) -> Result<Self> {
         declaration.admit()?;
         if declaration.carry > 0 {
-            // [theory, November 11 17:25] The circles are grown onto a founded field, their `W` columns at zero ([`Constitution::with_carry`]).
+            // The circles are grown onto a founded field, their `W` columns at zero ([`Constitution::with_carry`]).
             return refuse("a founding with carry circles (they are grown onto a founded field, Constitution::with_carry)");
         }
         if declaration.triads > 0 {
-            // [theory, November 12, the triad record §4] The triads are grown onto a field, their return at zero ([`Constitution::with_triads`]).
+            // The triads are grown onto a field, their return at zero ([`Constitution::with_triads`]).
             return refuse("a founding with triads (they are grown onto a founded field, Constitution::with_triads)");
         }
         let layout = Loci::new(&declaration);
@@ -244,12 +244,12 @@ impl Constitution {
         for start in [layout.a, layout.b] {
             uniform(&mut theta[start..start + f * dw], three, dd, MATERIAL_BITS)?;
         }
-        // [agent-inferred, November 2, §16.19] Every receiver's probe is its own keyed draw, after the key's, the value's
+        // Every receiver's probe is its own keyed draw, after the key's, the value's
         // and the pair drives' (so their draws stand as before). Why not the key itself (the founding until
         // November 2): a probe equal to its key meets, from the founding, the sites whose word is its own, and so
         // the crowned contact was handed to the field rather than located by it.
         uniform(&mut theta[layout.probe..layout.probe + m2 * dw], three, dd, MATERIAL_BITS)?;
-        // [agent-inferred, November 2, §16.22] The moment's chart into the face is a read of the moments, drawn last (so
+        // The moment's chart into the face is a read of the moments, drawn last (so
         // every earlier draw stands) at `±√(3/2T)` over its `2T` moment reals, so a moment at unit power opens a unit-power
         // term; a still mode's column carries no moment and opens at zero. The moment encodings open at zero, so the
         // founding's faces are as before, and the chart gives the encodings a covector from the face's first deposit.
@@ -281,7 +281,7 @@ impl Constitution {
         temperature_of(self.theta[self.layout.temper + 2 * h + usize::from(listens)], &self.fine)
     }
 
-    /// [definition; the lead, November 21] **A head's friction of distance** for a receiver of `kind` (one a listener) on `2^(−16)` bits an
+    /// [definition] **A head's friction of distance** for a receiver of `kind` (one a listener) on `2^(−16)` bits an
     /// octave ([`Declaration::friction`]; zero where the field has none), with a ruler's beside it where one is set
     /// ([`Constitution::ruler_friction`]).
     pub fn friction(&self, h: usize, listens: bool) -> i128 {
@@ -296,7 +296,7 @@ impl Constitution {
         &self.decays
     }
 
-    /// [definition; agent-inferred, November 1] **The skin decay of local mode `l` of head `h` across
+    /// [definition] **The skin decay of local mode `l` of head `h` across
     /// `d` sites** (the dispersing field's §12) and the bits it is carried on: `e^(−2π d/n_m)` on
     /// `2^(−30)` in a turned head, one e-fold a radian of turn; in a still head (period infinite) the
     /// exact `1`, carried on no bits, so a still head's sums are the bare ones (the same integers a
@@ -310,7 +310,7 @@ impl Constitution {
         (self.decays[l * (dd.frames - dd.still) + set - dd.still][d] as i128, MOVE_BITS)
     }
 
-    /// [definition; agent-inferred, November 2] **The skin across a pair** (§16, Law 1): local mode `l` of head
+    /// [definition] **The skin across a pair** (§16, Law 1): local mode `l` of head
     /// `h` between sites `i` and `j`, `e^(−2π |σ_h(i) − σ_h(j)|/n)` on a head that reads a pace (its byte distance's
     /// [`Constitution::decay`] where the pace is plain), the exact `1` on a still head.
     pub(crate) fn pair_decay(&self, paces: &Paces, h: usize, l: usize, i: usize, j: usize) -> (i128, u32) {
@@ -353,7 +353,7 @@ impl Constitution {
     }
 
     /// The material's layout.
-    /// [definition; the lead, December 2, the formal thread's G51] **A head's strand face** ([`crate::field::fovea::FoveaRows::head_face`]):
+    /// [definition] **A head's strand face** ([`crate::field::fovea::FoveaRows::head_face`]):
     /// `m = Σ_(q ≤ t < s₀) Ĝ(t − q)⁻¹ E(u_t)`, each turned mode's moment encoding of the symbol (the strands' `E⁺` row of its class)
     /// turned back by its ring's phase `t − q` places, the products released once a term to `2^(−16)`, read without the rings' fade (an
     /// epoch read whole at its close); `D` wide, its first `2T` coordinates the face's real parts then its imaginary parts, the rest zero.
@@ -401,12 +401,12 @@ impl Constitution {
             let bank = if s.bank.is_empty() { String::new() } else { format!(" bank {}", s.bank.iter().map(u32::to_string).collect::<Vec<_>>().join(",")) };
             let face = s.face.map_or(String::new(), |p| format!(" face {} {}{}{}{}{}{}", p[0], p[1], if s.join { " join" } else { "" }, if s.face_through { " through" } else { "" }, if s.face_count { " count" } else { "" }, if s.face_bank { " bankface" } else { "" }, s.unit_bank.map_or(String::new(), |a| format!(" unitbank {a}"))));
             out.push_str(&format!("level {} {}{}{}{}{face}{bank}\n{}{}\n", s.harmonics, s.split, if s.strand { " strand" } else { "" }, if s.receipt { if s.inside { " receipt inside" } else { " receipt" } } else { "" }, if s.lane { if s.rowless { " lane rowless" } else { " lane" } } else if s.rowless { " rowless" } else { "" }, s.coarse.to_text(), glue.join(" ")));
-            // [the lead, November 27] The level's founded units on their own lines after the glue, where it holds them ([`Scale::units`]).
+            // The level's founded units on their own lines after the glue, where it holds them ([`Scale::units`]).
             if let Some(u) = &s.units {
                 out.push_str(&u.to_text());
             }
         }
-        // [the lead, November 30] The symbol's word last, its periods' line and its rows' line ([`Constitution::word`]).
+        // The symbol's word last, its periods' line and its rows' line ([`Constitution::word`]).
         if let Some(w) = &self.word {
             let rows: Vec<String> = w.rows.iter().map(i32::to_string).collect();
             out.push_str(&format!("word {}{}{}\n{}\n", w.periods.iter().map(usize::to_string).collect::<Vec<_>>().join(" "), match w.tables { 5 => " five", 6 => " six", _ => "" }, if w.pure { " pure" } else { "" }, rows.join(" ")));
@@ -414,23 +414,23 @@ impl Constitution {
                 out.push_str(&format!("key {}\n", k.iter().map(usize::to_string).collect::<Vec<_>>().join(" ")));
             }
         }
-        // [the lead, November 30] The heard rows last ([`Constitution::heard`]).
+        // The heard rows last ([`Constitution::heard`]).
         if let Some(h) = &self.heard {
             out.push_str(&h.to_text());
         }
-        // [the lead, November 30] The chart last ([`Constitution::chart`]).
+        // The chart last ([`Constitution::chart`]).
         if let Some(c) = &self.chart {
             out.push_str(&c.to_text());
         }
-        // [the lead, December 1] The fovea last ([`Constitution::fovea`]).
+        // The fovea last ([`Constitution::fovea`]).
         if let Some(f) = &self.fovea {
             out.push_str(&f.to_text());
         }
-        // [the formal thread, December 3] The walkers last ([`Constitution::walkers`]).
+        // The walkers last ([`Constitution::walkers`]).
         if let Some(w) = &self.walkers {
             out.push_str(&w.to_text());
         }
-        // [the Opus lead's order of December 3 (R1)] The ring after them ([`Constitution::ring`]).
+        // The ring after them ([`Constitution::ring`]).
         if let Some(r) = &self.ring {
             if !out.ends_with('\n') {
                 out.push('\n');
@@ -454,25 +454,25 @@ impl Constitution {
             return refuse("a field's material that is not its declaration's length");
         }
         let mut field = Self::with_theta(d, theta);
-        // [November 13, G145] A `scale` line held the packets of November 3, a superseded prototype: it is refused, never read as a level.
+        // A `scale` line held the packets of November 3, a superseded prototype: it is refused, never read as a level.
         if lines.peek().is_some_and(|l| l.starts_with("scale ")) {
             return refuse("a packets' scale (retired November 13 for the level above): found the level again");
         }
         if let Some(head) = lines.peek().copied().filter(|l| l.starts_with("level ")) {
             lines.next();
-            // [the lead, November 23] The word `receipt` after the two counts, where the level is compared at its own grain ([`Scale::receipt`]).
-            // [the lead, November 27] The word `bank` and its periods last, where the level holds a slow store ([`Scale::bank`]).
+            // The word `receipt` after the two counts, where the level is compared at its own grain ([`Scale::receipt`]).
+            // The word `bank` and its periods last, where the level holds a slow store ([`Scale::bank`]).
             let (head, bank) = match head.rsplit_once(" bank ") {
                 Some((h, periods)) => (h, periods.split(',').map(|w| w.parse::<u32>().map_err(|_| TowerError::Refused("a level's bank that is not its periods"))).collect::<Result<Vec<u32>>>()?),
                 None => (head, Vec::new()),
             };
-            // [the lead, November 28] The word `face` and its two periods before `bank`, where the level has its face ([`Scale::face`]).
-            // [the lead, November 28] The word `join` after the face's periods, where the level joins her face ([`Scale::join`]).
-            // [the lead, November 28] The word `through` last after them, where the face's covector reaches the level's own loci
+            // The word `face` and its two periods before `bank`, where the level has its face ([`Scale::face`]).
+            // The word `join` after the face's periods, where the level joins her face ([`Scale::join`]).
+            // The word `through` last after them, where the face's covector reaches the level's own loci
             // ([`Scale::face_through`]).
-            // [the lead, November 29] The word `count` after them and before `bankface`, where the face counts the units met in the passage
+            // The word `count` after them and before `bankface`, where the face counts the units met in the passage
             // ([`Scale::face_count`]).
-            // [the lead, November 29] The words `unitbank A` last after them, where the unit bank joins her face ([`Scale::unit_bank`]).
+            // The words `unitbank A` last after them, where the unit bank joins her face ([`Scale::unit_bank`]).
             let (head, face, join, face_through, face_count, face_bank, unit_bank) = match head.rsplit_once(" face ") {
                 Some((h, p)) => {
                     let (p, unit_bank) = match p.rsplit_once(" unitbank ") {
@@ -493,18 +493,18 @@ impl Constitution {
                 }
                 None => (head, None, false, false, false, false, None),
             };
-            // [the lead, November 24] The word `lane` last, where the fine field's last lane is the level's own ([`Scale::lane`]).
-            // [the lead, November 28] The word `rowless` last before the face, where the row is out ([`Scale::rowless`]).
+            // The word `lane` last, where the fine field's last lane is the level's own ([`Scale::lane`]).
+            // The word `rowless` last before the face, where the row is out ([`Scale::rowless`]).
             let rowless = head.ends_with(" rowless");
             let head = head.strip_suffix(" rowless").unwrap_or(head);
             let lane = head.ends_with(" lane");
             let head = head.strip_suffix(" lane").unwrap_or(head);
-            // [the lead, November 26] The word `inside` after `receipt`, where the receipt's pull stays in the level ([`Scale::inside`]).
+            // The word `inside` after `receipt`, where the receipt's pull stays in the level ([`Scale::inside`]).
             let inside = head.ends_with(" receipt inside");
             let head = head.strip_suffix(" inside").filter(|_| inside).unwrap_or(head);
             let receipt = head.ends_with(" receipt");
             let head = head.strip_suffix(" receipt").unwrap_or(head);
-            // [the lead, November 27] The word `strand` after the two counts, where the level's unit is its epoch's strand face ([`Scale::strand`]).
+            // The word `strand` after the two counts, where the level's unit is its epoch's strand face ([`Scale::strand`]).
             let strand = head.ends_with(" strand");
             let counts = head.strip_suffix(" strand").unwrap_or(head);
             let words: Vec<usize> = counts.split(' ').skip(1).map(|w| w.parse::<usize>().map_err(|_| TowerError::Refused("a level's line that is not two counts"))).collect::<Result<_>>()?;
@@ -525,7 +525,7 @@ impl Constitution {
             }
             field.scale = Some(Box::new(Scale { harmonics, split, coarse, glue, receipt, inside, strand, bank, lane, units, face, join, face_through, rowless, face_count, face_bank, unit_bank }));
         }
-        // [the lead, November 30] The symbol's word after the level, where the field holds one ([`Constitution::word`]).
+        // The symbol's word after the level, where the field holds one ([`Constitution::word`]).
         if let Some(head) = lines.peek().copied().filter(|l| l.starts_with("word ")) {
             lines.next();
             let pure = head.ends_with(" pure");
@@ -551,7 +551,7 @@ impl Constitution {
             };
             field.word = Some(crate::field::symbol_word::SymbolWord { periods, rows, pure, tables, key });
         }
-        // [the lead, November 30] The heard rows after the word, where the field holds them ([`Constitution::heard`]).
+        // The heard rows after the word, where the field holds them ([`Constitution::heard`]).
         if let Some(head) = lines.peek().copied().filter(|l| l.starts_with("heard ")) {
             lines.next();
             // (a third word `shares` where the row joins as a second face, [`crate::field::heard::HeardJoin`])
@@ -574,7 +574,7 @@ impl Constitution {
             }
             field.heard = Some(crate::field::heard::HeardRows { tick, head: h, gate, join, weave });
         }
-        // [the lead, November 30] The chart after the heard rows ([`Constitution::chart`]).
+        // The chart after the heard rows ([`Constitution::chart`]).
         if let Some(head) = lines.peek().copied().filter(|l| l.starts_with("chart ")) {
             lines.next();
             let w: Vec<usize> = head.split(' ').skip(1).map(|x| x.parse::<usize>().map_err(|_| TowerError::Refused("a chart whose counts are not counts"))).collect::<Result<_>>()?;
@@ -585,7 +585,7 @@ impl Constitution {
                 return refuse("a chart past the field's circles, of no width, or whose chart or columns are not the alphabet's and the bank's");
             }
             let mut chart = crate::field::chart::ChartRows { circles, width, chi, w: cols, periods: Vec::new(), bal: Vec::new() };
-            // [the lead, December 1] the chart's balance, where it reads one
+            // the chart's balance, where it reads one
             if let Some(head) = lines.peek().copied().filter(|l| l.starts_with("balance ")) {
                 lines.next();
                 let periods: Vec<u32> = head.split(' ').skip(1).map(|x| x.parse::<u32>().map_err(|_| TowerError::Refused("a balance whose periods are not counts"))).collect::<Result<_>>()?;
@@ -597,7 +597,7 @@ impl Constitution {
             }
             field.chart = Some(chart);
         }
-        // [the lead, December 1] The fovea after the chart ([`Constitution::fovea`]).
+        // The fovea after the chart ([`Constitution::fovea`]).
         if let Some(head) = lines.peek().copied().filter(|l| l.starts_with("fovea ")) {
             lines.next();
             let a: usize = head.split(' ').nth(1).and_then(|x| x.parse().ok()).ok_or(TowerError::Refused("a fovea whose alphabet is not a count"))?;
@@ -606,47 +606,47 @@ impl Constitution {
                 return refuse("a fovea that is not the field's alphabet's and width's");
             }
             let words: Vec<&str> = head.split(' ').skip(3).collect();
-            // [the lead, December 2] `gained` last ([`crate::field::fovea::FoveaRows::gain`])
+            // `gained` last ([`crate::field::fovea::FoveaRows::gain`])
             let gained = words.last() == Some(&"gained");
             let words: Vec<&str> = if gained { words[..words.len() - 1].to_vec() } else { words };
-            // [the lead, December 2] `switched running` last ([`crate::field::fovea::FoveaRows::running`])
+            // `switched running` last ([`crate::field::fovea::FoveaRows::running`])
             let running = words.last() == Some(&"running");
             let words: Vec<&str> = if running { words[..words.len() - 1].to_vec() } else { words };
-            // [the lead, December 2, the formal thread's S1] `switched placed` ([`crate::field::fovea::FoveaRows::placed`])
+            // `switched placed` ([`crate::field::fovea::FoveaRows::placed`])
             let placed = words.last() == Some(&"placed");
             let words: Vec<&str> = if placed { words[..words.len() - 1].to_vec() } else { words };
             if (running || gained || placed) && words.last() != Some(&"switched") {
                 return refuse("a fovea's `placed`, `running` or `gained` not after `switched`");
             }
-            // [the lead, December 2] `meet` or `switched` last ([`crate::field::fovea::FoveaRows::meet`], [`crate::field::fovea::FoveaRows::switch`])
+            // `meet` or `switched` last ([`crate::field::fovea::FoveaRows::meet`], [`crate::field::fovea::FoveaRows::switch`])
             let meet = words.last() == Some(&"meet");
             let switched = words.last() == Some(&"switched");
             let words: Vec<&str> = if meet || switched { words[..words.len() - 1].to_vec() } else { words };
-            // [the lead, December 2, the formal thread's F1] `ground G` after `opening C` ([`crate::field::fovea::FoveaRows::ground`])
+            // `ground G` after `opening C` ([`crate::field::fovea::FoveaRows::ground`])
             let ground = match words[..] {
                 [.., "ground", g] => Some(g.parse::<usize>().ok().filter(|&g| g < a).ok_or(TowerError::Refused("a fovea's ground that is not a class of its alphabet"))?),
                 _ => None,
             };
             let words: Vec<&str> = if ground.is_some() { words[..words.len() - 2].to_vec() } else { words };
-            // [the lead, December 2, the formal thread's G61] `opening C` after `edged` and `headedge` ([`crate::field::fovea::FoveaRows::opening`])
+            // `opening C` after `edged` and `headedge` ([`crate::field::fovea::FoveaRows::opening`])
             let opening = match words[..] {
                 [.., "opening", c] => Some(c.parse::<usize>().ok().filter(|&c| c < a).ok_or(TowerError::Refused("a fovea's opening that is not a class of its alphabet"))?),
                 _ => None,
             };
             let words: Vec<&str> = if opening.is_some() { words[..words.len() - 2].to_vec() } else { words };
-            // [the lead, December 3, the formal thread's F2] `figured` after `keyed` and `slip` ([`crate::field::fovea::FoveaRows::figured`])
+            // `figured` after `keyed` and `slip` ([`crate::field::fovea::FoveaRows::figured`])
             let figured = words.last() == Some(&"figured");
             let words: Vec<&str> = if figured { words[..words.len() - 1].to_vec() } else { words };
-            // [the lead, December 2, the formal thread's F1] `slip` after `keyed` or `units` ([`crate::field::fovea::FoveaRows::slipped`])
+            // `slip` after `keyed` or `units` ([`crate::field::fovea::FoveaRows::slipped`])
             let slipped = words.last() == Some(&"slip");
             let words: Vec<&str> = if slipped { words[..words.len() - 1].to_vec() } else { words };
             if (slipped || figured) != ground.is_some() {
                 return refuse("a fovea's `slip` or `figured` without its ground, or a ground with neither");
             }
-            // [the lead, December 2, the formal thread's V1] `keyed` after `units` ([`crate::field::fovea::FoveaRows::keyed`])
+            // `keyed` after `units` ([`crate::field::fovea::FoveaRows::keyed`])
             let keyed = words.last() == Some(&"keyed");
             let words: Vec<&str> = if keyed { words[..words.len() - 1].to_vec() } else { words };
-            // [the lead, December 2, the formal thread's E1] `units` after `edged` and `headedge` ([`crate::field::fovea::FoveaRows::units`])
+            // `units` after `edged` and `headedge` ([`crate::field::fovea::FoveaRows::units`])
             let units = words.last() == Some(&"units");
             if (keyed || slipped || figured) && !units {
                 return refuse("a fovea's `keyed`, `slip` or `figured` not after `units`");
@@ -655,11 +655,11 @@ impl Constitution {
             if units && opening.is_none() {
                 return refuse("a fovea's `units` with no opening unit to mark them");
             }
-            // [the lead, December 2] `mirror`, then `prior H` ([`crate::field::fovea::FoveaRows::prior`]), its line after the map's
-            // [the lead, December 2] then `weighed` ([`crate::field::fovea::FoveaRows::weigh`]), its line after the prior's
-            // [the lead, December 2] and after it `asked`, then `own` or `own-centres` ([`crate::field::fovea::FoveaRows::own`])
-            // [the lead, December 2] `edged` the weighing's last word ([`crate::field::fovea::FoveaRows::edged`])
-            // [the lead, December 2, the formal thread's G53] `headedge` after `edged` ([`crate::field::fovea::FoveaRows::head_edge`])
+            // `mirror`, then `prior H` ([`crate::field::fovea::FoveaRows::prior`]), its line after the map's
+            // then `weighed` ([`crate::field::fovea::FoveaRows::weigh`]), its line after the prior's
+            // and after it `asked`, then `own` or `own-centres` ([`crate::field::fovea::FoveaRows::own`])
+            // `edged` the weighing's last word ([`crate::field::fovea::FoveaRows::edged`])
+            // `headedge` after `edged` ([`crate::field::fovea::FoveaRows::head_edge`])
             let head_edge = words.last() == Some(&"headedge");
             let words: Vec<&str> = if head_edge { words[..words.len() - 1].to_vec() } else { words };
             let edged = words.last() == Some(&"edged");
@@ -673,22 +673,22 @@ impl Constitution {
             let own = words.last() == Some(&"own");
             let own_centres = words.last() == Some(&"own-centres");
             let words = if own || own_centres { &words[..words.len() - 1] } else { words };
-            // [the lead, December 2, the formal thread's G55] `headswitch` after `headface` ([`crate::field::fovea::FoveaRows::switch_head`])
+            // `headswitch` after `headface` ([`crate::field::fovea::FoveaRows::switch_head`])
             let switch_head = words.last() == Some(&"headswitch");
             let words = if switch_head { &words[..words.len() - 1] } else { words };
-            // [the lead, December 2, the formal thread's G51] `headface` after `head` ([`crate::field::fovea::FoveaRows::head_face`])
+            // `headface` after `head` ([`crate::field::fovea::FoveaRows::head_face`])
             let head_face = words.last() == Some(&"headface");
             if switch_head && !head_face {
                 return refuse("a fovea's `headswitch` not after `headface`");
             }
             let words = if head_face { &words[..words.len() - 1] } else { words };
-            // [the lead, December 2] `head` after `asked` and `question` ([`crate::field::fovea::FoveaRows::head`])
+            // `head` after `asked` and `question` ([`crate::field::fovea::FoveaRows::head`])
             let head = words.last() == Some(&"head");
             if head_face && !head {
                 return refuse("a fovea's `headface` not after `head`");
             }
             let words = if head { &words[..words.len() - 1] } else { words };
-            // [the lead, December 2] `question` after `asked` ([`crate::field::fovea::FoveaRows::question_only`])
+            // `question` after `asked` ([`crate::field::fovea::FoveaRows::question_only`])
             let question_only = words.last() == Some(&"question");
             let words = if question_only { &words[..words.len() - 1] } else { words };
             let asked = words.last() == Some(&"asked");
@@ -750,7 +750,7 @@ impl Constitution {
             if gained && gain.len() != fovea.gain_len() {
                 return refuse("a fovea's gain line that is not the upper triangle of its key's square");
             }
-            // [the lead, December 2, the formal thread's G22 and G25] the gain only with a split bias (the act's and the one outside every act);
+            // the gain only with a split bias (the act's and the one outside every act);
             // a split bias stands with or without it
             if gained && fovea.switch_biases() != 2 {
                 return refuse("a fovea's gain without its split bias");
@@ -758,7 +758,7 @@ impl Constitution {
             fovea.gain = gain;
             field.fovea = Some(fovea);
         }
-        // [the formal thread, December 3] The walkers after the fovea ([`Constitution::walkers`]), only beside one.
+        // The walkers after the fovea ([`Constitution::walkers`]), only beside one.
         if let Some(head) = lines.peek().copied().filter(|l| l.starts_with("walkers ")) {
             lines.next();
             let walkers = crate::field::walkers::WalkerRows::from_text(head, lines)?;
@@ -767,7 +767,7 @@ impl Constitution {
             }
             field.walkers = Some(walkers);
         }
-        // [the Opus lead's order of December 3 (R1)] The ring last ([`Constitution::ring`]), over the field's alphabet.
+        // The ring last ([`Constitution::ring`]), over the field's alphabet.
         if let Some(head) = lines.peek().copied().filter(|l| l.starts_with("ring ")) {
             lines.next();
             let ring = crate::field::ring::RingRows::from_text(head, lines)?;

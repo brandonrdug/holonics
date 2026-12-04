@@ -38,7 +38,7 @@ pub(crate) fn held_stretches(store: &Path, role: &str, name: &str, counts: &std:
     Ok(out)
 }
 
-/// [measurement; theory, November 13, P55 part B; the design record of November 13, §4.4] `read-cavity UNITS UNITS_SHA STORE STORE_SHA KEYS KEYS_SHA
+/// [measurement] `read-cavity UNITS UNITS_SHA STORE STORE_SHA KEYS KEYS_SHA
 /// CODEC CODEC_SHA PLACES STATE STATE_SHA OUT [ROLE]`: **a held place's news at its cavity opening**, a reading (with `ROLE` = `prefix`, the
 /// same reading on the documents the line trains on, G187). Each slice of the held role, alone and in the
 /// store's order, is cut afresh from stretch 1 with the key file's seed (as `read-store`, retired by C6 of #603, cut it), whole stretches until at least `PLACES` places.
@@ -48,24 +48,24 @@ pub(crate) fn held_stretches(store: &Path, role: &str, name: &str, counts: &std:
 /// read with the leading spaces of each line that begins inside it doubled (the copy cut at the stretch's bound of 1,022 places), `c0` at every
 /// place of the copy. Codes are on `2^(−20)` bits. One line a place to `OUT/cavity.tsv` (numbers only); a line a slice with the devices' times.
 ///
-/// [measurement; theory, November 13, P57 item 2 (G132)] With the faces, the realization reads each open place's chart `r̂` (64 words on
+/// [measurement] With the faces, the realization reads each open place's chart `r̂` (64 words on
 /// `2^(−16)`) at the opening, after ticks 1, 2 and 3 (each tick's opening) and after the last tick ([`Realization::read_tick_charts`]); the
 /// trained readout's code at each stage, `c0` to `c3` and `cK`, is the face of that chart at the written class (`c0` checked against the host's
 /// opening face, `cK` against the realization's face). The charts go to `OUT/words.bin` (the place rows' order, five stages of 64 little-endian
 /// 32-bit words a place). The same is read at the open places of each slice's whole masks, as `read-store` cut them (rows `W`,
 /// `OUT/words_whole.bin`). The output directory is private: it holds no text, but it is the held passage's places.
 pub fn read_cavity(args: &[String], realization: &mut dyn Realization) -> Result<()> {
-    // [measurement; the lead, November 16 23:10Z] A last word `carry=MILLI` reads the held passage with every open row carrying its lock along
+    // [measurement] A last word `carry=MILLI` reads the held passage with every open row carrying its lock along
     // the ticks ([`holonics_engine::field::Constitution::lock_carry`]): a ruler's forward on the host's realization, before the stage is a law.
-    // [measurement; the lead, November 18, the frontier record §6] A last word `known` reads the frontier's rows a second time with each region
+    // [measurement] A last word `known` reads the frontier's rows a second time with each region
     // a known stream ([`holonics_engine::field::Region::before`]: every known place hears only what stands before it), rows `K` of
     // `OUT/frontier.tsv` and a line of their own; a state whose pass reads its frontier so is read so without the word.
-    // [measurement; the lead, November 24, Brandon's 17:36Z on iteration pace] A last word `open` reads the rows the line's guesses are
+    // [measurement] A last word `open` reads the rows the line's guesses are
     // scored on: rows `P` (each place alone open) and `W` (the whole masks), their charts and the opening's codes, and the rows `S` (each
     // stretch one region by two streams, the comparison she writes by, 0.2 s a slice). The frontier's rows `F` and `K` and the code slice's
     // copies `C` are left unread, about a third of the read's time on the collection's held set; rows `P` and `W` are the same bits with
     // the word and without it (the receipt of that day).
-    // [measurement; the lead, November 24, Brandon's 17:36Z on iteration pace] A last word `loud` writes `OUT/loudness.tsv`, the rows
+    // [measurement] A last word `loud` writes `OUT/loudness.tsv`, the rows
     // `read-loudness` writes on the same store and places (rows `P` and `W`, each open place's code, rank, units and its lanes' powers by
     // stage), from the forward that reads the charts ([`Realization::read_tick_charts_scales`]), so the loudness costs no forward of its
     // own; the cavity's own rows are the same bits with the word and without it.
@@ -146,12 +146,12 @@ pub fn read_cavity(args: &[String], realization: &mut dyn Realization) -> Result
         learner.field.opening_codes(&views[0]).map_err(|e| e.to_string())
     };
     let cell = |v: Option<i64>| v.map_or("-".to_string(), |c| c.to_string());
-    // [Brandon, November 15 02:06Z] A face that reads its sites' loudness is read from a chart and its lanes' powers at the same stage
+    // A face that reads its sites' loudness is read from a chart and its lanes' powers at the same stage
     // (`face_of_chart`); the powers are read beside the charts only on such a field, so a field without it reads as before.
     let loud = learner.field.declaration.loud;
     let lanes = learner.field.declaration.lanes;
     let code_of_read = |r: &[i32], s: &[i128], class: usize| -> std::result::Result<i64, String> { Ok(learner.field.face_of_chart(r, s).map_err(|e| e.to_string())?.code(class)) };
-    // [measurement; the lead, November 24, Brandon's 17:36Z on iteration pace] On a loud field the charts and the lanes' powers are read from
+    // [measurement] On a loud field the charts and the lanes' powers are read from
     // one forward ([`Realization::read_tick_charts_scales`]), where until that day they were read by two, the same bits.
     #[allow(clippy::type_complexity)]
     let charts_powers = |realization: &mut dyn Realization, regions: &[OwnedRegion]| -> std::result::Result<(Vec<Vec<Option<holonics_engine::face::TowerFace>>>, Vec<Vec<Vec<i32>>>, Vec<Vec<Vec<i128>>>), String> {
@@ -329,7 +329,7 @@ pub fn read_cavity(args: &[String], realization: &mut dyn Realization) -> Result
             w_at = end;
         }
         let whole_ms = whole_start.elapsed().as_millis();
-        // [measurement; the lead, November 18, the audit of that day §1.4] The frontier: each place of a stretch read with every place before
+        // [measurement] The frontier: each place of a stretch read with every place before
         // it known, itself alone open and the region ending there (the trainer's frontier state on held text,
         // [`holonics_engine::passage::frontier_state_of`], and the state a writer in place order meets), a true end's first void among them.
         // One row a place from the stretch's second to `OUT/frontier.tsv` (`F`, the slice, the stretch, the place, which is also its count of known places, its class
@@ -378,7 +378,7 @@ pub fn read_cavity(args: &[String], realization: &mut dyn Realization) -> Result
                 println!("CAVITY_FRONTIER slice={name} places={} batches={f_batches} ms={}", fjobs.len(), frontier_start.elapsed().as_millis());
             }
         }
-        // [measurement; the lead, November 18, the frontier record §6] The same places read by two streams, where asked (the word `known`)
+        // [measurement] The same places read by two streams, where asked (the word `known`)
         // or where the state's pass reads its frontier so: each stretch one region carrying the word
         // ([`holonics_engine::field::Region::strand`]), whose face at a place is the open place's there. Rows `S` of `OUT/frontier.tsv`
         // (the columns of `F`) and a line of their own.

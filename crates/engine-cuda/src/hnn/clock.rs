@@ -19,7 +19,7 @@ use crate::cuda::{Dim3, Module};
 #[allow(unused_imports)]
 use crate::hnn::card::{Card, CardBuffer, CardError};
 
-/// [theory, November 12, P50 step 1 and P51] The clock's skin store of a region of `sites` sites, `definite` of them definite
+/// The clock's skin store of a region of `sites` sites, `definite` of them definite
 /// ([`Resident::skin_fill`]): 32 bits a paced head, support entry and mode over the row's support stride `K = NEAR_SLOTS + definite` (atlas
 /// `tower.field-support-stride`: every row's support fits it), and a paced head, site, crowd slot and mode. Returns (the region's octets, octets a
 /// reserved entry, octets a site's crowd edges, octets a site's near phases and skins).
@@ -27,7 +27,7 @@ pub fn skin_octets(d: &Declaration, sites: usize, definite: usize) -> (u64, u64,
     let per = 4 * d.paced_heads() as u64 * d.modes as u64;
     let (entry, site) = (per, per * crowd_slots(d.reach) as u64);
     let stride = (2 * (NEAR - 1) + definite) as u64;
-    // [theory, November 12, P50 step 2] A clock's near phases (two words) and skins (one), a moment mode and near offset of each site.
+    // A clock's near phases (two words) and skins (one), a moment mode and near offset of each site.
     let moment = if d.paced_heads() > 0 { 12 * (d.moment_modes() * CLOCK_NEAR) as u64 } else { 0 };
     (entry * sites as u64 * stride + (site + moment) * sites as u64, entry, site, moment)
 }
@@ -136,7 +136,7 @@ impl<'c> Resident<'c> {
         // The faces were read at the sites a clock reads alone (`blank_clock`), and return there alone.
         let unresolved = words.unresolved;
         words.unresolved = words.blank_read;
-        // [realization; November 16] The sites whose `δz` is nonzero in some class, marked (`live_at`, written at every site) and listed in
+        // [realization] The sites whose `δz` is nonzero in some class, marked (`live_at`, written at every site) and listed in
         // ascending order (`live`, its count `nlive`, by `field_blank_live_scan`): the outer sums walk the list and the lift's covector is zero
         // off it.
         let live_at = self.timed(Kind::Alloc, || self.take::<u8>(sites.max(1))).map_err(device)?;
@@ -148,7 +148,7 @@ impl<'c> Resident<'c> {
             let (mut lap, mut lp, mut nlp) = (live_at.device_ptr(), live.device_ptr(), nlive.device_ptr());
             self.launch("field_blank_live_scan", 1, BLANK_SCAN_THREADS, &mut [arg(words), arg(&mut lap), arg(&mut lp), arg(&mut nlp)])?;
         }
-        // [measurement; theory, November 16] Which of the walked sites the blank's outer sums meet with a nonzero term: a reading of `δz`,
+        // [measurement] Which of the walked sites the blank's outer sums meet with a nonzero term: a reading of `δz`,
         // which moves nothing the field computes.
         if let Some(profile) = self.profile.as_ref().filter(|_| std::env::var_os("FIELD_BLANK_LIVE").is_some()) {
             let z = self.timed(Kind::Copy, || self.card.fetch_range(&dz, 0, sites * a)).map_err(device)?;
@@ -181,7 +181,7 @@ impl<'c> Resident<'c> {
             want = resident("field_blank_lift_read")?;
             self.launch("field_blank_lift_read", Self::cells(want), THREADS, &mut [arg(words), arg(&mut gp), arg(&mut read), arg(&mut bias), arg(&mut dyp), arg(&mut rp), arg(&mut lp), arg(&mut nlp), arg(&mut want)])?;
         }
-        // [realization; theory, November 13, P58 item 2] `dr` and `back` unzeroed. `field_transposed` (no accumulation) writes every column of a
+        // [realization] `dr` and `back` unzeroed. `field_transposed` (no accumulation) writes every column of a
         // site the clock read (`blank_read`, set above), and `dr`'s one reader, `field_ratio_adjoint` on the same sites, reads its covector only
         // there. `field_ratio_adjoint` with no base writes every word of `back`, zero at a site it skips and every lane's coordinates elsewhere,
         // before `field_blank_dx` reads it.
@@ -202,7 +202,7 @@ impl<'c> Resident<'c> {
     pub(crate) fn blank_clock(&self, field: &Constitution, words: &mut Words, regions: usize, sites: usize) -> Result<CardClock<'c>> {
         let d = field.declaration;
         let (dw, a, n, m2, paced) = (d.width, d.alphabet, d.modes, 2 * d.complex(), d.paced_heads());
-        // [realization; theory, November 13, P58 item 2] The blank's read, scale, lift and totals are taken without zeroing where no clock is read
+        // [realization] The blank's read, scale, lift and totals are taken without zeroing where no clock is read
         // at named sites: the face kernels write each at the sites the clock reads (`blank_read`) and every reader reads them only there:
         // `field_affine` and `field_ratio_adjoint` (blank_back) on the same sites, `field_blank_bias_enc` and `field_blank_lift_read` only where
         // the blank's face covector `dz` and its lift's `dy` are nonzero (written zero off those sites, by `field_blank_dz` and `field_blank_dy`),
@@ -211,7 +211,7 @@ impl<'c> Resident<'c> {
         let zeroed = self.clock_sites.borrow().is_some();
         let fread = if zeroed { self.timed(Kind::Alloc, || self.take_zeroed::<i32>(sites * dw)) } else { self.timed(Kind::Alloc, || self.take::<i32>(sites * dw)) }.map_err(device)?;
         let fscale = if zeroed { self.timed(Kind::Alloc, || self.take_zeroed::<i128>(sites * d.lanes)) } else { self.timed(Kind::Alloc, || self.take::<i128>(sites * d.lanes)) }.map_err(device)?;
-        // [the unified-theory reading of November 6, 08:16] The faces are read only at the sites a clock reads (`blank_read`): the
+        // The faces are read only at the sites a clock reads (`blank_read`): the
         // face kernels read the open sites, so they are given those sites as the open ones, and the region's own are restored
         // before the clocks.
         let unresolved = words.unresolved;
@@ -260,7 +260,7 @@ impl<'c> Resident<'c> {
         Ok(clock)
     }
 
-    /// [definition; theory, November 12, P50 step 1 (G116 a)] **The clock's skins, formed once** (`field_skin_fill`): after the clock is set, every
+    /// [definition] **The clock's skins, formed once** (`field_skin_fill`): after the clock is set, every
     /// support pair's and crowd edge's skin of the paced heads where their pace is not plain, read by the lock, the numerators, the rows, the columns
     /// and the skin's return. A debug build, and a test build whose fill is withheld, first writes `SKIN_UNFILLED` over the store, so a reader of a word no fill formed is refused
     /// (`REFUSED_UNFILLED`); a level with no store (no paced head, the packets' plain clocks) forms none.
@@ -288,7 +288,7 @@ impl<'c> Resident<'c> {
         self.launch("field_skin_fill", Self::rows_grid((paced * sites) as u64, CONTACT_ROWS), (CONTACT_ROWS * 32) as u32, &mut [arg(words), arg(&mut pc)])
     }
 
-    /// [definition; theory, November 12, P50 step 2 (G116 b)] **The clock's phases and skins, formed once** (`field_clock_fill`): after a clock is set,
+    /// [definition] **The clock's phases and skins, formed once** (`field_clock_fill`): after a clock is set,
     /// every moment mode's near phases and skins at every site of a paced head, and its far skins into the crowd edges' store, read by the moments, the
     /// skinned prefixes, the moments' return and the clocks' covector, and by the contact's crowds. A debug build, and a test build whose fill is withheld, first writes `PHASE_UNFILLED` and
     /// `SKIN_UNFILLED` over the stores, so a reader of a word no fill formed is refused (`REFUSED_UNFILLED`).

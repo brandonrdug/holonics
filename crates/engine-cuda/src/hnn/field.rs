@@ -3,7 +3,7 @@
 //! §7, and `2026-11-01_THE_FIELD_DISPERSES_A_SITE_MEETS_ITS_RESONANCE_CLASS_AT_ITS_FALLOFF_AND_THE_ANSWER_LOCKS_UNDER_THE_PUMP`,
 //! §6).
 //!
-//! [definition; agent-inferred, November 1] `Resident` implements [`Realization`]: a section's
+//! [definition] `Resident` implements [`Realization`]: a section's
 //! regions read forward through the `K` ticks of the one constitution and returned exactly, and the
 //! certificate's rereads, bit for bit the host's [`holonics_engine::field::Host`]
 //! (`kernels/field.cu`). The work is laid out as the field is: a site is its global index in a
@@ -15,7 +15,7 @@
 //! the faces (or the logits) of the unresolved sites and the covector cross back. Every tick's
 //! carriers stay on the card through the reverse.
 //!
-//! [agent-inferred, November 1] **Memory: the weights are kept at their dense address, the regions
+//! **Memory: the weights are kept at their dense address, the regions
 //! batched by the card's measured memory.** A region of `S` sites reserves `H·S²` weights on `u64` a
 //! kept tick, the address `[i][j]` a column's return reads `e_ij` at without an index; only the
 //! support's entries are written and read, so the time follows the pairs met, and the reservation
@@ -61,7 +61,7 @@ mod tests {
         Declaration { alphabet: 122, width, heads, modes: 8, still: 2, contacts, ticks: 2, frames: 4, reach: 2221, lanes: 1, depth: 0, carry: 0, triads: 0, opening: false, junction: false, mark: false, loud: false, crossing: false, closed: 0, pump: false, lane_leak: false, friction: false, friction_gate: false, fade: false, fade_rate: false, twin: false }
     }
 
-    /// [measurement; theory, November 10 20:34] **The card's footprint by growth route** (host arithmetic, no card read): from the
+    /// [measurement] **The card's footprint by growth route** (host arithmetic, no card read): from the
     /// main line's declaration (width 64 in two lanes, 64 contacts, four heads of eight modes, four ticks, reach 3,771, 100 classes), each
     /// growth route at two and four times (`contacts`: f; `lane`: lanes, the width a lane's coordinates more each; `width`:
     /// [`Declaration::grown`], the width, the contacts and the lanes by the factor): the material's length, whether every affine map
@@ -255,7 +255,7 @@ mod tests {
         assert!(carriers > 1 << 30, "{carriers}");
     }
 
-    /// [theory, November 12; the triad record §4] **The triads' maps tile on the main line's declaration** (host arithmetic, no card read): at
+    /// **The triads' maps tile on the main line's declaration** (host arithmetic, no card read): at
     /// `D = 64`, `f = 128` and `J = 16`, the triads' chart (`6J × D` over the pair chart's 32-bit read) tiles as every chart does, and the return of two
     /// blocks (`D × f` over `c` beside `D × 2J` over `c^T`, 64-bit faces) tiles a block of four sites in 46,912 of the 49,152 shared octets, the weights
     /// at their odd strides (`f + 1`, `2J + 1`), the bias, the joint bounds on 128 bits and a pass's rows; a return past a block's shared memory is
@@ -270,7 +270,7 @@ mod tests {
         assert!(affine_two_tiling(512, f, 2 * triads).is_none(), "more rows than a block's threads");
     }
 
-    /// [theory, November 12; the triad record §4] **A region's octets count the triads' carriers, and none at `J = 0`**: a kept tick holds `abg`
+    /// **A region's octets count the triads' carriers, and none at `J = 0`**: a kept tick holds `abg`
     /// `[t][6J]`, `p` and `c^T` `[t][2J]` (80 J octets a site) and a return adds `δc^T` and `δabg` (64 J a site); at `J = 0` the count is the
     /// declaration's as before, term for term.
     #[test]
@@ -286,7 +286,7 @@ mod tests {
         }
     }
 
-    /// [measurement; Brandon, November 15 02:06Z] **The loud face on the card reads the host's bits** (needs the card): a field of
+    /// [measurement] **The loud face on the card reads the host's bits** (needs the card): a field of
     /// `declaration(32, 4, 32)` grown by two carry circles and a second lane, whose face reads its sites' loudness
     /// ([`holonics_engine::field::Learner::with_loud`]), its readout and current moved off zero from a keyed stream's tail and the loudness's
     /// `κ` and `b` off the founding, read and returned on regions of 2, 3, 5, 64 and 257 sites through the host and through the card: every face,
@@ -330,7 +330,7 @@ mod tests {
         println!("LOUD_PARITY covector_entries={} loud_covector={:?} faces_equal=1 covector_equal=1", card_g.len(), &card_g[l.loud..l.loud + d.lanes + 1]);
     }
 
-    /// [definition; the lead, November 19 (G-1119-7)] **The pumped circles on the card read the host's bits** (needs the card): a field of
+    /// [definition] **The pumped circles on the card read the host's bits** (needs the card): a field of
     /// `declaration(32, 4, 32)` grown by four carry circles and pumped ([`holonics_engine::field::Learner::with_pump`]), its readout, current and
     /// pair returns and the pump's chart and bias moved off zero from a keyed stream's tail (so every circle reflects at every site and the faces
     /// have a covector), read and returned through the host and through the card on regions of the law of 2, 3, 5, 64 and 257 sites, on passages
@@ -394,7 +394,7 @@ mod tests {
         }
     }
 
-    /// [definition; the lead, November 23, play] **A passage read by two streams and compared with its own targets on the card reads the
+    /// [definition] **A passage read by two streams and compared with its own targets on the card reads the
     /// host's bits** (needs the card; `Region::targets`): a pumped field with carry circles, its read, readout and pair returns moved off zero
     /// from a keyed stream's tail, read and returned on passages of 2, 3, 7, 64 and 300 places whose open places are compared with a second
     /// keyed sequence, through the host and through the card: every face and every covector entry equal. The faces are the passages' own
@@ -441,7 +441,7 @@ mod tests {
         println!("STRAND_TARGETS_PARITY regions={} covector_entries={} faces_equal=1 covector_equal=1", aimed.len(), card_g.len());
     }
 
-    /// [definition; the lead, November 25] **The classes' fade rates on the card read the host's bits** (needs the card;
+    /// [definition] **The classes' fade rates on the card read the host's bits** (needs the card;
     /// `Declaration::fade_rate`): the targets' parity field with its fade rates founded at zero reads every face and covector entry of the field
     /// without them, and with the rates drawn off zero the card's faces and every covector entry, the rates' among them, are the host's, on
     /// strands compared with targets and on regions with open places.
@@ -495,7 +495,7 @@ mod tests {
         }
     }
 
-    /// [definition; the lead, November 24] **The rings' fades on the card read the host's bits** (needs the card; `Declaration::fade`): the
+    /// [definition] **The rings' fades on the card read the host's bits** (needs the card; `Declaration::fade`): the
     /// targets' parity field with its rings' fades founded at zero reads every face and covector entry of the field without them, and with the
     /// fades drawn off zero (slower and faster, ring by ring) the card's faces and every covector entry, the fades' among them, are the host's,
     /// on strands compared with targets and on regions with open places.
@@ -549,7 +549,7 @@ mod tests {
         }
     }
 
-    /// [definition; the lead, November 25] **The rings' second fades on the card read the host's bits** (needs the card; `Declaration::twin`):
+    /// [definition] **The rings' second fades on the card read the host's bits** (needs the card; `Declaration::twin`):
     /// on the targets' parity field, on it with the opening compared, and on that with the mark and the rings' first fades (the line's parts),
     /// the second fades founded with their chart at zero read every face and covector entry of the field without them, and with the chart drawn
     /// off zero and the second fades spread about their founding the card's faces and every covector entry, the chart's and the second fades'
@@ -620,7 +620,7 @@ mod tests {
         }
     }
 
-    /// [definition; November 28, the fade's parity] **The opening compared in a field that reads twice returns the rings' fades on the card as
+    /// [definition] **The opening compared in a field that reads twice returns the rings' fades on the card as
     /// the host does** (needs the card; `Declaration::opening`, `mark`, `fade`, `fade_rate`, `twin`): on the targets' parity field with the
     /// opening compared, the mark (two reads) and the rings' fades, its opening's chart and its moments drawn off zero so that the comparison
     /// reaches the cavity moments' clocks, alone, with the classes' fade rates beside (the parts of W134's state) and with the rings' second
@@ -702,7 +702,7 @@ mod tests {
         }
     }
 
-    /// [definition; the lead, November 25, Fable's construction] **A passage read as its consecutive stretches on the card reads the host's
+    /// [definition] **A passage read as its consecutive stretches on the card reads the host's
     /// bits** (needs the card; `Region::stretches`): on the targets' parity field with its moments drawn, and on it with the opening and the
     /// mark, strands compared with targets and read as two to four stretches give the host's faces and every covector entry, and differ
     /// from the same strands read as one stretch.
@@ -743,7 +743,7 @@ mod tests {
         }
     }
 
-    /// [definition; the lead, November 23, an act answered in kind] **A strand with places read and not compared on the card reads the
+    /// [definition] **A strand with places read and not compared on the card reads the
     /// host's bits** (needs the card; `holonics_engine::field::UNCOMPARED`): the field and passages of the targets' parity, every third
     /// open place's target left out, on the field and on it with the opening compared (so the opening's comparison leaves them out too),
     /// read and returned through the host and through the card: every face and every covector entry equal, the faces those of the passages without
@@ -792,7 +792,7 @@ mod tests {
         }
     }
 
-    /// [definition; the lead, November 21, the reach] **Each head's friction of distance on the card reads the host's bits** (needs the card): a
+    /// [definition] **Each head's friction of distance on the card reads the host's bits** (needs the card): a
     /// field of `declaration(32, 4, 32)` grown by four carry circles, pumped, and given its frictions ([`holonics_engine::field::Learner::with_friction`]),
     /// its readout, current and pair returns moved off zero from a keyed stream's tail and its frictions drawn at a quarter of a bit to one bit an
     /// octave of either sign, read and returned through the host and through the card on regions of the law of 2, 3, 5, 64 and 257 sites (whose
@@ -860,7 +860,7 @@ mod tests {
         }
     }
 
-    /// [definition; the lead, November 21, the reach §6] **The friction read from the receiver's state on the card reads the host's bits** (needs
+    /// [definition] **The friction read from the receiver's state on the card reads the host's bits** (needs
     /// the card): the field of [`the_friction_of_distance_on_the_card_reads_the_hosts_bits`] with the friction's gate founded and then drawn (a
     /// row of `D` a head from a keyed stream), read and returned through the host and through the card on the same regions, passages and
     /// section: every face and every covector entry equal, the gate with a covector; at the founding the card's faces and covector are the
@@ -930,7 +930,7 @@ mod tests {
         }
     }
 
-    /// [measurement; theory, November 12; the triad record §4] **The triads on the card read the host's bits** (needs the card): a field of
+    /// [measurement] **The triads on the card read the host's bits** (needs the card): a field of
     /// `declaration(32, 4, 32)` grown by two carry circles and sixteen triads ([`holonics_engine::field::Learner::with_triads`]), its
     /// readout, current and pair returns, `W_T` and the triads' chart biases moved off zero from a keyed stream's tail (so the faces have a
     /// covector and every triad term, forward and reverse, is read), read and returned on regions of 2, 3, 5, 64 and 257 sites through the host and
@@ -984,7 +984,7 @@ mod tests {
         assert_eq!(card_charts.len(), regions.len());
         assert!(card_charts == host_charts, "the charts by stage differ between the card and the host");
         assert_eq!(card_charts[4].len(), field.declaration.ticks + 1);
-        // [Brandon, November 15 00:58Z] The open sites' lane powers by stage on the card are the host's, beside the same faces.
+        // The open sites' lane powers by stage on the card are the host's, beside the same faces.
         let (scales_faces, card_scales) = card_field.read_tick_scales(&field, &regions).unwrap();
         let (host_scales_faces, host_scales) = holonics_engine::field::Host.read_tick_scales(&field, &regions).unwrap();
         assert_eq!(scales_faces, host_scales_faces);
@@ -996,7 +996,7 @@ mod tests {
         }
     }
 
-    /// [measurement; theory, November 16 19:10Z, the crossing triad] **The crossing triads on the card read the host's bits** (the strand's test below
+    /// [measurement] **The crossing triads on the card read the host's bits** (the strand's test below
     /// with the triads' legs at the site, `Learner::with_crossings`) (needs the card): a field of
     /// `declaration(32, 4, 32)` grown by two carry circles and sixteen triads ([`holonics_engine::field::Learner::with_triads`]), its
     /// readout, current and pair returns, `W_T` and the triads' chart biases moved off zero from a keyed stream's tail (so the faces have a
@@ -1051,7 +1051,7 @@ mod tests {
         assert_eq!(card_charts.len(), regions.len());
         assert!(card_charts == host_charts, "the charts by stage differ between the card and the host");
         assert_eq!(card_charts[4].len(), field.declaration.ticks + 1);
-        // [Brandon, November 15 00:58Z] The open sites' lane powers by stage on the card are the host's, beside the same faces.
+        // The open sites' lane powers by stage on the card are the host's, beside the same faces.
         let (scales_faces, card_scales) = card_field.read_tick_scales(&field, &regions).unwrap();
         let (host_scales_faces, host_scales) = holonics_engine::field::Host.read_tick_scales(&field, &regions).unwrap();
         assert_eq!(scales_faces, host_scales_faces);
@@ -1063,7 +1063,7 @@ mod tests {
         }
     }
 
-    /// [realization; theory, November 13, P61 item 5] **A site's maps in the tile form read the definitions' integers** (needs the card): the
+    /// [realization] **A site's maps in the tile form read the definitions' integers** (needs the card): the
     /// forward map, the transposed map and the outer sum with its bound, at every shape the store line's declaration launches (P61's reading:
     /// forward 64 × 64 and 128 × 64 on 32-bit inputs, 64 × 64 and 64 × 128 on 64-bit ones; transposed 64 × 64, 64 × 128 and 128 × 64; outer
     /// 64 × 64 and 128 × 64 on 32-bit inputs, 64 × 64 and 64 × 128 on 64-bit ones, and the bias's sums of 64, 128 and 244), against the
@@ -1232,7 +1232,7 @@ mod tests {
         assert_eq!(checked, 3 * 2 * (5 + 4 + 7));
     }
 
-    /// [realization; November 15, the maps' second loop] **The outer sum's long walks read the definitions' integers** (needs the card): at
+    /// [realization] **The outer sum's long walks read the definitions' integers** (needs the card): at
     /// 20,298 sites the walk the host reads is 256 to 512 sites (`outer_grid`), so a walk holds eight to sixteen chunks whose proof is read as
     /// they are staged. Over 64 × 128 and 128 × 128 on 32-bit inputs and 128 × 128 on 64-bit ones, with narrow words, with words past `2^31` in
     /// a few sites (a walk that begins again in the wide form mid-walk), with a chunks' bound that passes `2^63` only after several chunks
@@ -1296,7 +1296,7 @@ mod tests {
         assert_eq!(checked, 2 * 3 * 3);
     }
 
-    /// [measurement; November 15, the maps' second loop] **The site maps timed at the store line's shapes** (needs the card): the forward map,
+    /// [measurement] **The site maps timed at the store line's shapes** (needs the card): the forward map,
     /// the transposed map and the outer sum at the shapes a section of the line launches most (`FIELD_PROFILE_MAP` of lap 31's 24 sections:
     /// 20,298 sites a launch, maps of 64 × 128, 128 × 128 and 128 × 64), on words of the widths the bits ruler read (weights 27 bits, inputs
     /// 21, covectors 26, where the line's tiles prove their sums), each entry `FIELD_MAPS_LAUNCHES` rounds (default 40) after a warm-up, the variants of a shape in turn, as millionths of a second a launch and products a
@@ -1405,7 +1405,7 @@ mod tests {
         assert_eq!(card.fetch(&status_buf).unwrap()[0], 0, "no word of the bench is refused");
     }
 
-    /// [measurement; the lead, November 20] **The site maps at width 224 on the tensor units and on the CUDA cores** (needs the card): the forward
+    /// [measurement] **The site maps at width 224 on the tensor units and on the CUDA cores** (needs the card): the forward
     /// map on 32-bit inputs and the transposed map at the shapes the store line's width-224 declaration launches most (1,088 contacts, 1,024 carry
     /// rows, 64 words; `D = 224`), 10,000 sites, words of the widths the carriers' census read (weights 25 bits, inputs 19, covectors 26); each
     /// entry timed alone between synchronizations, the least and the median of `FIELD_MAPS_LAUNCHES` rounds (default 30), the tensor-core
@@ -1496,7 +1496,7 @@ mod tests {
         assert_eq!(card.fetch(&status_buf).unwrap()[0], 0, "no word of the bench is refused");
     }
 
-    /// [measurement; theory, November 13, P60 item 2] **The opening's comparison on the card reads the host's bits** (needs the card): a field of
+    /// [measurement] **The opening's comparison on the card reads the host's bits** (needs the card): a field of
     /// two carry circles with the opening's lift, its readout, current, pair return and the lift moved off zero from a keyed stream's tail and its
     /// paces moved off zero (so the paced heads' clocks are not plain and the cavity clocks differ from the standing ones), read and returned on
     /// regions of 2, 3, 5, 64 and 257 sites (written and open places, the far crowds reached) through the host and through the card: every face,
@@ -1556,7 +1556,7 @@ mod tests {
         assert!(host_learner.to_text() == card_learner.to_text(), "the learner's state after a section differs between the host and the card");
     }
 
-    /// [definition; theory, November 13, the design record §4.9; G145] **The level above on the card reads the host's bits**: a learner with
+    /// [definition] **The level above on the card reads the host's bits**: a learner with
     /// carry circles and the opening's block, its read, out, contact, opening and pace blocks drawn, grown by a level (six harmonics after half
     /// its ticks), the level's prolongation drawn so every path of the level carries; the faces and the whole covector of a training read, and
     /// the faces of a read that does not return (the level reads the opening's news there too), equal on host and card.
@@ -1627,7 +1627,7 @@ mod tests {
             let word = &keys[tail + 4 * k..tail + 4 * k + 4];
             learner.field.theta[i] = i32::from_be_bytes([word[0], word[1], word[2], word[3]]) >> 14;
         }
-        // [theory, November 12, P50 step 1] The paces moved off zero from the words before the tail (a rate a class on `2^(−24)`, within `±2^(−5)`), so
+        // The paces moved off zero from the words before the tail (a rate a class on `2^(−24)`, within `±2^(−5)`), so
         // the paced heads' clocks are not plain: their skins are formed by the clock's fill and read from its store.
         let paces = d.paced_heads() * (d.alphabet + 1);
         let before = tail - 4 * paces;
@@ -1658,7 +1658,7 @@ mod tests {
         (learner, l, dw, fresh, classes, open, domains)
     }
 
-    /// [measurement; theory, November 12 (the record of the opening's room, §4 items 2 and 4)] **A lettered learner's section on the card
+    /// [measurement] **A lettered learner's section on the card
     /// reads the host's bits** (needs the card): a learner of 100 classes with two carry circles grown by five fresh letters
     /// ([`holonics_engine::field::Learner::lettered`]), its readout, current and pair returns moved off zero from a keyed stream's tail, takes
     /// one section of stretches as the store's trainer forms them (mask states over a whole stretch and past its context with their weighed
@@ -1688,7 +1688,7 @@ mod tests {
         assert_eq!(on_host.to_text(), on_card.to_text(), "the material and the moments after the deposit");
     }
 
-    /// [theory, November 12, P50 step 3] **The turn's series on its narrow words is the wide series** (needs the card): on a sweep of the turn's
+    /// **The turn's series on its narrow words is the wide series** (needs the card): on a sweep of the turn's
     /// arguments with its edges (zero, the least step, the faces just under a whole clock at the half turn, the largest admitted `⌊π 2^30⌉`, and every
     /// 2^13-th argument between), `turn_series_dev` and `exp_series_dev(0, b)` give the same integers on the card.
     #[test]
@@ -1711,7 +1711,7 @@ mod tests {
         println!("SERIES_CHECK arguments={} equal={} peak_part={peak} half_turn=({}, {})", bs.len(), bs.len() - differ.len(), out[4 * bt], out[4 * bt + 1]);
     }
 
-    /// [theory, November 12, P50 step 1] **A skin no fill formed is refused**: the lettered learner's read and return with the clock's fill withheld
+    /// **A skin no fill formed is refused**: the lettered learner's read and return with the clock's fill withheld
     /// (the test build writes `SKIN_UNFILLED` over the store before each fill) is refused by the card. So its readers read the clock's store, and a word
     /// no fill formed never enters a sum.
     #[test]
@@ -1787,7 +1787,7 @@ mod tests {
         (classes, open, carried, domains)
     }
 
-    /// [definition; agent-inferred, November 14, the ring record §4] **The field that reads twice on the card reads the host's bits** (needs the
+    /// [definition] **The field that reads twice on the card reads the host's bits** (needs the
     /// card): grown onto each of [`mark_cases`] ([`holonics_engine::field::Learner::with_mark`]) with its strengths at their founding
     /// and at [`MARK_STRENGTHS`], read and returned on [`mark_regions`] through the host and through the card: every face, every covector entry
     /// (the strengths' among them, nonzero), the faces of a read that does not return, the training path's words with the opening's codes, the
@@ -1841,7 +1841,7 @@ mod tests {
         }
     }
 
-    /// [measurement; the lead, November 18, the frontier record §6] **The known stream on the card reads the host's bits** (needs the card): each of
+    /// [measurement] **The known stream on the card reads the host's bits** (needs the card): each of
     /// [`mark_cases`], and each grown to read twice with its strengths at [`MARK_STRENGTHS`], under a ruler's forward at `3` (every site hears
     /// only what stands before it: the support's and the crowds' side, a still head's class count, the opening's and the moments' after rows, the
     /// odd strand contacts, the circles from the right, a region's first site; one read, the level unheard, the opening compared as the retarded
@@ -1918,7 +1918,7 @@ mod tests {
         }
     }
 
-    /// [definition; the lead, November 18, the frontier record §6] **A passage read by two streams on the card reads the host's bits** (needs
+    /// [definition] **A passage read by two streams on the card reads the host's bits** (needs
     /// the card): on each of [`mark_cases`], and each grown to read twice with its strengths at [`MARK_STRENGTHS`], passages of 2, 3, 7, 64
     /// and 300 places carrying the word (`Region::strand`: the known stream and an open place at every place, each on the bare clock and
     /// reading the retarded cavity moment of its place), alone and in a section beside regions of the law and known streams, read and
@@ -1996,7 +1996,7 @@ mod tests {
         }
     }
 
-    /// [definition; the lead, November 18, the record of the two streams §11] **The level a strand hears, on the card, step by step**
+    /// [definition] **The level a strand hears, on the card, step by step**
     /// (needs the card): the tower with its one-sided block at its founding and drawn, one passage of 2, 3, 7 and 64 places at a time,
     /// with and without the odd contacts facing the past: the forward alone and then the return, each the host's bits and none refused.
     /// (Its first runs were refused at random with a released value past its carrier: the news was read at the open places, whose rows
@@ -2053,7 +2053,7 @@ mod tests {
         }
     }
 
-    /// [definition; the lead, November 23] **The level's receipt on the card reads the host's bits** (needs the card; `Scale::receipt`): the
+    /// [definition] **The level's receipt on the card reads the host's bits** (needs the card; `Scale::receipt`): the
     /// tower with its one-sided block drawn and its level compared at its own grain, one passage of 3, 7 and 64 places at a time, with and
     /// without the odd contacts facing the past, read and returned through the host and through the card: every face and every covector
     /// entry equal, the faces those without the receipt and the covector not.
@@ -2077,7 +2077,7 @@ mod tests {
         let plain = live.field.clone();
         let card = Card::open(0).expect("a CUDA card with the field's kernels built");
         let mut card_field = Resident::open(&card).unwrap();
-        // [the lead, November 26] Both forms of the receipt: joined to the places' covector, and kept inside the level (`Scale::inside`),
+        // Both forms of the receipt: joined to the places' covector, and kept inside the level (`Scale::inside`),
         // whose fine field's covector is the plain field's.
         for inside in [false, true] {
             let mut field = plain.clone();
@@ -2108,7 +2108,7 @@ mod tests {
         }
     }
 
-    /// [definition; the lead, November 27] **The level's strand face on the card reads the host's bits** (`Scale::strand`; needs the card):
+    /// [definition] **The level's strand face on the card reads the host's bits** (`Scale::strand`; needs the card):
     /// on the tower among the mark cases with its one-sided block (the receipt parity's field), strands of 3, 7 and 64 places with and
     /// without the past: the faces and the whole covector equal the host's, and the strand face moves both from the plain level's.
     #[test]
@@ -2151,7 +2151,7 @@ mod tests {
                     assert!(plain_faces != card_faces || plain_g != card_g, "{n} places, past {past}: the strand face moves the read");
                 }
             }
-            // [the lead, November 27] The level's rings holding their fades, opened at one e-fold a turn (`Constitution::with_level_fade`).
+            // The level's rings holding their fades, opened at one e-fold a turn (`Constitution::with_level_fade`).
             let ell = i32::try_from(holonics_engine::field::div_nearest(-2651i128 << holonics_engine::field::MATERIAL_BITS, 1000)).unwrap();
             let mut faded = field.with_level_fade(0, usize::MAX, ell).unwrap().0;
             faded.scale.as_deref_mut().unwrap().coarse.refresh_fade().unwrap();
@@ -2164,7 +2164,7 @@ mod tests {
                 assert_eq!(host_faces, card_faces, "{n} places, past {past}, the level faded: the faces are the host's");
                 assert_eq!(unequal, 0, "{n} places, past {past}, the level faded: the covector is the host's");
             }
-            // [the lead, November 27] The level's slow store (`Scale::bank`) on rings of 2, 4 and 8 sections at one e-fold a turn, its block
+            // The level's slow store (`Scale::bank`) on rings of 2, 4 and 8 sections at one e-fold a turn, its block
             // drawn from a fixed stride so the bank moves the read.
             let mut banked = field.with_bank(&[2, 4, 8], ell).unwrap().0;
             {
@@ -2196,7 +2196,7 @@ mod tests {
         }
     }
 
-    /// [definition; agent-inferred, November 14, the ring record §4] **A marked learner's sections on the card read the host's bits** (needs the
+    /// [definition] **A marked learner's sections on the card read the host's bits** (needs the
     /// card): each of [`mark_cases`] and the lettered learner grown to read twice, its strengths at [`MARK_STRENGTHS`], takes two sections on
     /// [`mark_regions`] (the lettered one on its own stretches) through the host ([`holonics_engine::field::Host`]) and through the card:
     /// the receipts and the learner's whole state (the material, the strengths among it, and the moments) equal after each. [G180] Each section

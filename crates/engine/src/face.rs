@@ -17,7 +17,7 @@ use rayon::prelude::*;
 
 impl Constitution {
 
-    /// [definition; agent-inferred, November 1] **A score's term** (§14.11): `2^z` for `z` on
+    /// [definition] **A score's term** (§14.11): `2^z` for `z` on
     /// `2^(−16)` bits, as its whole bits `a = ⌊z⌋` and its fraction's face `2^(f − 1)` on `2^(−62)`
     /// (in `[2^61, 2^62)`), so a term is `face · 2^(a − 61)` and keeps its own exponent.
     pub fn face(&self, z: i64) -> (i64, u128) {
@@ -30,7 +30,7 @@ impl Constitution {
         self.face_of_heard(x, reaches, Heard::Nothing, None, None)
     }
 
-    /// [definition; the run-time thread and the lead, November 30] **The heard rows' gate at a place** ([`crate::field::heard`]): `g =
+    /// [definition] **The heard rows' gate at a place** ([`crate::field::heard`]): `g =
     /// release(Σ_i a_i r̂_i, 24) + b` on `2^(−16)`, `r̂` the lift's own read of the place's state, `a` on the material's grain and `b` on
     /// the faces'; zero on a field that holds no heard rows.
     pub(crate) fn heard_gate(&self, read: &[i32]) -> Result<i64> {
@@ -40,7 +40,7 @@ impl Constitution {
         fit64(release(sum, MATERIAL_BITS) + i128::from(h.gate[dw]))
     }
 
-    /// [definition; the lead, November 30, #1314] **The chart's term on her logits** ([`crate::field::chart`]): `z(a) += rel(Σ_j χ_j(a) s_j,
+    /// [definition] **The chart's term on her logits** ([`crate::field::chart`]): `z(a) += rel(Σ_j χ_j(a) s_j,
     /// 16)` from the bank's charges at the place; nothing where the field holds no chart or no charges are given.
     pub(crate) fn chart_join(&self, z: &mut [i64], charges: Option<&[i64]>) -> Result<()> {
         if let (Some(c), Some(q)) = (self.chart.as_ref(), charges) {
@@ -52,7 +52,7 @@ impl Constitution {
         Ok(())
     }
 
-    /// [definition; the lead, December 1] **The fovea's term on her logits** ([`crate::field::fovea`]): `z(a) += rel(⟨E(a), K r⟩, 16)`
+    /// [definition] **The fovea's term on her logits** ([`crate::field::fovea`]): `z(a) += rel(⟨E(a), K r⟩, 16)`
     /// from the fovea's shares at the place, through the read symbols' words; nothing where the field holds no fovea or no shares are given.
     pub(crate) fn fovea_join(&self, z: &mut [i64], fovea: Option<&[(usize, i64)]>) -> Result<()> {
         if let (Some(f), Some(shares)) = (self.fovea.as_ref(), fovea) {
@@ -64,14 +64,14 @@ impl Constitution {
         Ok(())
     }
 
-    /// [definition; the run-time thread and the lead, November 30] [`Constitution::face_of`] at a strand's open place whose row at the
+    /// [definition] [`Constitution::face_of`] at a strand's open place whose row at the
     /// heard tick and head carried `heard` ([`Heard`]; nothing at every other face). Under [`Heard::Rows`] the lift takes the heard rows
     /// under the place's gate, `y_i += release(g v_i, 16)` ([`Constitution::heard_gate`]), before the encoding reads it. Why the lift: the
     /// tied face pairs the lift with every symbol's own row, so a heard symbol's row arrives as itself whatever the moves were shown on
     /// (off the operands it was shown a transport is its founding, `lean/HolonicsResearch/HNN/MoveSpan.lean`). Under [`Heard::Shares`] the
     /// face she forms is joined with the row's shares by symbol under one budget ([`Constitution::heard_joined`]) and her own is kept
     /// beside it for the return. At a gate of zero every bit is [`Constitution::face_of`]'s under either.
-    /// [the lead, November 30, #1314] Where the field holds a chart ([`crate::field::chart`]) and `charges` are the bank's charges at the
+    /// Where the field holds a chart ([`crate::field::chart`]) and `charges` are the bank's charges at the
     /// place (its last tick's), the chart's term joins her logits before her face is formed.
     pub(crate) fn face_of_heard(&self, x: &[i64], reaches: &Reaches, heard: Heard<'_>, charges: Option<&[i64]>, fovea: Option<&[(usize, i64)]>) -> Result<BlankRead> {
         let (d, l) = (&self.declaration, &self.layout);
@@ -104,7 +104,7 @@ impl Constitution {
         })
     }
 
-    /// [definition; the run-time thread, November 30] **The second face's terms at one open place** ([`crate::field::heard`]'s second
+    /// [definition] **The second face's terms at one open place** ([`crate::field::heard`]'s second
     /// law), from the lift's own read of the place's state and its row's shares by symbol ([`Constitution::heard_shares`]): the heard
     /// face's share of the budget, `g`, the second mass of the two-receiver face `tempered([0, ℓ], 1)` over its total with `ℓ` the
     /// budget's logit as the place reads it ([`Constitution::heard_gate`]), held a grain under one; each heard symbol's share at the covector's grain, `s[u] =
@@ -142,13 +142,13 @@ impl Constitution {
         self.walkers.is_none() && self.fovea.as_ref().is_some_and(|f| !f.switch.is_empty()) && self.heard.as_ref().is_some_and(|h| h.join == crate::field::heard::HeardJoin::Fovea)
     }
 
-    /// [the formal thread, December 3] Whether her face votes among the walkers ([`Constitution::walkers`], [`Constitution::voted_terms`]):
+    /// Whether her face votes among the walkers ([`Constitution::walkers`], [`Constitution::voted_terms`]):
     /// the walk's shares and mass join her face in place of the fovea's switch, budget or meet.
     pub(crate) fn votes(&self) -> bool {
         self.walkers.is_some() && self.heard.as_ref().is_some_and(|h| h.join == crate::field::heard::HeardJoin::Fovea)
     }
 
-    /// [definition; the lead, December 2] **The switched series** at one place ([`crate::field::fovea::FoveaRows::switch`]): her face `p`
+    /// [definition] **The switched series** at one place ([`crate::field::fovea::FoveaRows::switch`]): her face `p`
     /// and the fovea's `f′ = (1 − ρ) u + ρ f` (`f` its shares on `2^(−16)` with the no-source share spread over the alphabet, its numerators
     /// `(2^16 − ρ) 2^16 + ρ (s_u A + N)` over `2^32 A`), joined as evidence added: `log₂ m = −(c_p(u) + c_f′(u))` (codes on `2^(−20)` bits,
     /// released to the faces' grain), normalized under the field's exponential. Returns the joined face and the fovea's own numerators;
@@ -179,7 +179,7 @@ impl Constitution {
         Some(Meet { face: self.tempered(&z, 1), alpha: 1 << FACE_BITS, beta: i128::from(rho), fnum })
     }
 
-    /// [definition; the lead, December 2, the formal thread's G18] **A written place's evidence for the fovea** ([`crate::field::fovea::FoveaRows::running`]):
+    /// [definition] **A written place's evidence for the fovea** ([`crate::field::fovea::FoveaRows::running`]):
     /// `log₂ m_s(x)/p(x) = log₂ f(x) − log₂ Σ_u p(u) f(u)` on `2^(−20)` bits, `p` her own face, `f` the fovea's own face (its shares on
     /// `2^(−16)` with the no-source share spread over the alphabet, numerators `s_u A + N` over `2^16 A`), `x` the written symbol: the
     /// mean numerator `Σ_u p(u) fnum(u)` (one nearest quotient of the masses' sum by her total) and `fnum(x)` (a grain where it is none)
@@ -211,7 +211,7 @@ impl Constitution {
         div_nearest((face.masses[1] as i128) << FACE_BITS, face.total as i128) as i64
     }
 
-    /// [definition; the formal thread, December 3, the record of that day §8; Lean `HolonicsResearch.HNN.WalkerJoin`] **The voted join**
+    /// [definition] **The voted join**
     /// at one place ([`crate::field::walkers`]): her face `p` votes among what the walkers offer before they are mixed in, `q(u) = p(u)
     /// ((1 − ρ) + ρ f(u)/⟨p, f⟩)`, `f` the walkers' own face (their shares on `2^(−16)` with what they leave unnamed spread over the
     /// alphabet, numerators `s_u A + N` over `2^16 A`, as [`Constitution::switched_terms`] reads the fovea's) and `ρ` their mass on
@@ -256,7 +256,7 @@ impl Constitution {
         self.walkers.is_none() && self.fovea.as_ref().is_some_and(|f| f.meet) && self.heard.as_ref().is_some_and(|h| h.join == crate::field::heard::HeardJoin::Fovea)
     }
 
-    /// [definition; the lead, December 2, the formal thread's closure law of December 1 20:57 UTC] **The two receivers' meet**: her face
+    /// [definition] **The two receivers' meet**: her face
     /// `p` and the fovea's own face `f` (its shares `s` on `2^(−16)` with the no-source share `N = 2^16 − Σ s` spread over the alphabet,
     /// `f(u) = (s_u A + N)/(2^16 A)`) pooled in the logarithm, each weighed by its precision, the inverse of its entropy: `log₂ m(u) =
     /// (H_f log₂ p(u) + H_p log₂ f(u))/(H_p + H_f)`, normalized under the field's exponential. The codes and entropies on `2^(−20)` bits
@@ -297,7 +297,7 @@ impl Constitution {
         Some(Meet { face: self.tempered(&z, 1), alpha, beta, fnum })
     }
 
-    /// [definition; the run-time thread, November 30] **Her face joined with the heard shares under one budget** ([`crate::field::heard`]'s
+    /// [definition] **Her face joined with the heard shares under one budget** ([`crate::field::heard`]'s
     /// second law): `J(a) = release(w m(a) + g s[a] T, CONTACT_BITS + ⌈log₂ A⌉)`, `m` her masses and `T` their total, the joined face's
     /// total the sum of its masses. `None` where the gate is held at zero or the row holds no symbol: the face is hers as it stands, bit
     /// for bit. The release takes the alphabet's places beside the budget's forty because her total stands up to `A` times a mass's top
@@ -320,7 +320,7 @@ impl Constitution {
         Ok(Some(TowerFace { masses, total }))
     }
 
-    /// [Brandon, November 15 02:06Z] **The readout's face of a state** `x_t`: [`Constitution::face_of`]'s face with the sharpness a loud face reads from
+    /// **The readout's face of a state** `x_t`: [`Constitution::face_of`]'s face with the sharpness a loud face reads from
     /// the state's lanes' powers ([`Constitution::loud_beta`]); the same face on a field whose face does not read its sites' loudness. The readings of a
     /// place's code at its opening read it (a blank's clock keeps `face_of`).
     pub(crate) fn readout_face(&self, x: &[i64], reaches: &Reaches) -> Result<TowerFace> {
@@ -360,7 +360,7 @@ impl Constitution {
         Ok(self.pass(region, false)?.logits)
     }
 
-    /// [definition; agent-inferred, November 1] **A face tempered at `β`** (the pump, §4):
+    /// [definition] **A face tempered at `β`** (the pump, §4):
     /// `p(a) = 2^(β ℓ(a)) / Σ_b 2^(β ℓ(b))` from logits `ℓ` on `2^(−16)` bits, the masses
     /// `2^(β(ℓ(a) − peak))` on the exponential's `2^(−62)`; at `β = 1` it is the field's own face.
     pub fn tempered(&self, logits: &[i64], beta: u64) -> TowerFace {
@@ -391,7 +391,7 @@ impl Constitution {
         Ok((code, count))
     }
 
-    /// [definition; agent-inferred, November 3, §16.26] **The face read through the encoding**: `z(a) = release(Σ_i E(a)_i
+    /// [definition] **The face read through the encoding**: `z(a) = release(Σ_i E(a)_i
     /// y_i, 16) + c_a` for every class `a`, `E(a)` its row of the encoding on `2^(−16)` and `y` the lift on `2^(−16)`.
     pub(crate) fn tied(&self, y: &[i64], z: &mut [i64]) -> Result<()> {
         let (dw, l) = (self.declaration.width, &self.layout);
@@ -403,7 +403,7 @@ impl Constitution {
         Ok(())
     }
 
-    /// [definition; Brandon, November 15 02:06Z] **A site's sharpness from its loudness** ([`Declaration::loud`]): `β = 2^16 +
+    /// [definition] **A site's sharpness from its loudness** ([`Declaration::loud`]): `β = 2^16 +
     /// release(Σ_ℓ κ_ℓ λ_ℓ, 16) + b` on `2^(−16)`, `λ_ℓ` the logarithm on the face's grain of lane `ℓ`'s power `s_ℓ` (the scale the chart divided
     /// it by); `None` on a field whose face does not read its sites' loudness. The readout's face is the one receiver that reads it: a blank's
     /// clock and the opening read their faces at temperature one, each its own receiver (`agent-inferred`: the code's comparison is the
@@ -420,7 +420,7 @@ impl Constitution {
         Ok(Some((beta, lambda)))
     }
 
-    /// [definition; Brandon, November 15 02:06Z] **The return through a loud face's sharpness**, given `δβ` (on `β`'s grain): `δκ_ℓ = release(δβ
+    /// [definition] **The return through a loud face's sharpness**, given `δβ` (on `β`'s grain): `δκ_ℓ = release(δβ
     /// λ_ℓ, 16)` and `δb = δβ` into the material's covector `g`, and `δλ_ℓ = release(δβ κ_ℓ, 16)` returned radially into the state the face read,
     /// written into `radial` (`D` words): `∂λ_ℓ/∂x_i = r̂_i / (W s_ℓ ln 2)` on the lane, `r̂` the chart on `2^(−16)`, `s_ℓ` the lane's power and `W`
     /// its width. The chart's own adjoint ([`lane_adjoint`]) keeps only the part off the ray; this is the part along it, which a face that reads
@@ -467,7 +467,7 @@ impl Constitution {
 
 impl Constitution {
 
-    /// [measurement; theory, November 13, P57 item 2 (G132)] **The readout's face from a chart** `r̂` (`D` words on `2^(−16)`): the lift
+    /// [measurement] **The readout's face from a chart** `r̂` (`D` words on `2^(−16)`): the lift
     /// `R r̂ + b_R`, the encoding and the face at temperature one, as [`Constitution::face_of`] reads a state after its chart. A reading.
     pub fn face_of_read(&self, read: &[i32]) -> Result<TowerFace> {
         if self.declaration.loud {
@@ -476,7 +476,7 @@ impl Constitution {
         self.face_of_chart(read, &[])
     }
 
-    /// [Brandon, November 15 02:06Z] **The readout's face from a chart and its lanes' powers**: as [`Constitution::face_of_read`], with the sharpness the
+    /// **The readout's face from a chart and its lanes' powers**: as [`Constitution::face_of_read`], with the sharpness the
     /// powers give where the face reads its sites' loudness ([`Constitution::loud_beta`]); the powers are not read on a field whose face does not. A
     /// reading.
     pub fn face_of_chart(&self, read: &[i32], scales: &[i128]) -> Result<TowerFace> {
@@ -522,7 +522,7 @@ pub(crate) fn code_of(c: &Compared, spans: &[(usize, u64, u64)]) -> i64 {
 }
 
 /// [definition; §16.47] The octave of a distance `d ≥ 1` from the question: `⌊log₂ d⌋`, so octave `j` holds `[2^j, 2^(j+1))`.
-/// [definition; agent-inferred, November 6, the unified-theory reading of 07:21] **One end, one draw, conditioned on the room**
+/// [definition] **One end, one draw, conditioned on the room**
 /// ([`Constitution::sample_runs`] with `one_end`): `room`'s faces at the release's first read, place by place, and `u` on `2^(−32)`; the
 /// length is the places before the first whose void mass passes `u M(R)`, `M(R)` the largest void mass over the room (the
 /// running maximum's last value), read exactly as `m_∅(t) T_R 2^32 > u m_R T_t` on 256-bit products; the room's extent where
@@ -538,7 +538,7 @@ pub fn one_end_length(room: &[Option<&TowerFace>], void: usize, u: u128) -> usiz
 /// The refusal of a second face's term past its 128-bit carrier ([`Constitution::heard_joined`]).
 const HEARD_CARRIER: &str = "a heard share's term past its 128-bit carrier";
 
-/// [definition; the run-time thread, November 30] **What an open place's face hears of its row** at the heard tick and head
+/// [definition] **What an open place's face hears of its row** at the heard tick and head
 /// ([`crate::field::heard`]): nothing (every face off a strand's open places, and every face of a field that holds no heard rows), the
 /// row's sources' encodings at their shares for the lift ([`Constitution::heard_rows`]), or the row's shares by symbol for the second
 /// face ([`Constitution::heard_shares`]).
@@ -552,9 +552,9 @@ pub(crate) enum Heard<'a> {
     Shares(&'a [(usize, u128)], i64, i64),
 }
 
-/// [definition; the run-time thread, November 30] **The second face's terms at one open place** ([`Constitution::heard_mix`]).
+/// [definition] **The second face's terms at one open place** ([`Constitution::heard_mix`]).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-/// [the lead, December 2] The two receivers' meet at one place ([`Constitution::meet_terms`]).
+/// The two receivers' meet at one place ([`Constitution::meet_terms`]).
 pub(crate) struct Meet {
     pub(crate) face: TowerFace,
     /// Her face's weight and the fovea's, on `2^(−16)`.
@@ -564,7 +564,7 @@ pub(crate) struct Meet {
     pub(crate) fnum: Vec<u128>,
 }
 
-/// [the formal thread, December 3] The voted join at one place ([`Constitution::voted_terms`]).
+/// The voted join at one place ([`Constitution::voted_terms`]).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Vote {
     pub(crate) face: TowerFace,
@@ -578,7 +578,7 @@ pub(crate) struct Vote {
     pub(crate) rho: i128,
 }
 
-/// [the formal thread, December 3] The voted join's covectors at one written symbol ([`Vote::returned`]).
+/// The voted join's covectors at one written symbol ([`Vote::returned`]).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct VoteBack {
     /// Her logits' covector on `2^(−24)`, bits a bit.
@@ -590,7 +590,7 @@ pub(crate) struct VoteBack {
 }
 
 impl Vote {
-    /// [definition; the formal thread, December 3] **The voted join's return** at the written symbol `x`. With `β = ρ m(x)/q(x)` the
+    /// [definition] **The voted join's return** at the written symbol `x`. With `β = ρ m(x)/q(x)` the
     /// walkers' share of the joined mass on the symbol (the posterior of `posterior_odds`, one nearest quotient on `2^(−24)`): her
     /// logits take `(1 − β) p(u) + β m(u) − [u = x]` (her face and the meet, each at its share of the symbol's mass, against the
     /// symbol); the walkers' log-odds take `ρ − β`, the prior less the posterior; and a symbol's share of the walkers' face takes
@@ -673,7 +673,7 @@ impl Default for TowerFace {
 /// The exact comparison of two sections' codes: does `new` code strictly fewer bits than `old`?
 /// `Π p_new > Π p_old`, over the products of their faces' numerators and denominators.
 ///
-/// [definition; agent-inferred, October 27] **The certificate decided by partition.** The products
+/// [definition] **The certificate decided by partition.** The products
 /// are compared through their logarithms first: each numerator and denominator `v` is read on
 /// `2^(−CERTIFICATE_DIGITS)` ([`log2_reading`]), whose reading lies within `CERTIFICATE_SLACK`
 /// grains of `log₂ v`. When the two sides' summed readings differ by more than every reading's
@@ -701,7 +701,7 @@ pub fn fewer_bits(old: &[(u128, u128)], new: &[(u128, u128)]) -> bool {
     fewer_bits_exact(old, new)
 }
 
-/// [definition; agent-inferred, November 2, the field's §16.23] **The certificate on a weighed code**: does `new` code
+/// [definition] **The certificate on a weighed code**: does `new` code
 /// strictly fewer bits than `old` when each region's code is weighed by its state's `m/K` (the order-averaged joint
 /// code)? `spans` gives each region's open sites (its run of consecutive pairs) and its `(m, K)`. Where every weight is
 /// one it is [`fewer_bits`], the products. Otherwise the products cannot be formed (a rational power of a product), so
@@ -745,7 +745,7 @@ pub fn fewer_bits_weighed(old: &[(u128, u128)], new: &[(u128, u128)], spans: &[(
 /// reading within one grain and `2^(−60)` of `log₂ v`, so three grains at `2^(−60)`).
 pub const WEIGHED_DIGITS: u32 = UNIT_BITS - 2;
 
-/// [definition; agent-inferred, November 2, the field's §16.23] **A weighed code** on `2^(−20)` bits: each region's
+/// [definition] **A weighed code** on `2^(−20)` bits: each region's
 /// code `Σ_(i∈r) −log₂ p_i` read at `m_r/K_r`, released once a region to the nearest (half away from zero), summed.
 pub fn weighed_code(pairs: &[(u128, u128)], spans: &[(usize, u64, u64)]) -> i64 {
     let mut at = 0usize;
@@ -758,13 +758,13 @@ pub fn weighed_code(pairs: &[(u128, u128)], spans: &[(usize, u64, u64)]) -> i64 
     sum
 }
 
-/// [measurement; November 30] **The comparison's own code by place** ([`crate::realization::Receipt::final_places`]): each compared pair's
+/// [measurement] **The comparison's own code by place** ([`crate::realization::Receipt::final_places`]): each compared pair's
 /// code on `2^(−20)` bits ([`face_code`]), in the pairs' order (a region's compared places in place order, the regions in theirs).
 pub fn place_codes(pairs: &[(u128, u128)]) -> Vec<i64> {
     pairs.par_iter().map(|&(mm, t)| face_code(mm, t)).collect()
 }
 
-/// [measurement; November 30] **The comparison's own code by region** ([`crate::realization::Receipt::finals`]): each span's code over its
+/// [measurement] **The comparison's own code by region** ([`crate::realization::Receipt::finals`]): each span's code over its
 /// compared places ([`place_codes`]) and their count, unweighed, in the spans' order; the coupled code stands apart.
 pub fn region_codes(places: &[i64], spans: &[(usize, u64, u64)]) -> Vec<(i64, usize)> {
     let mut at = 0usize;

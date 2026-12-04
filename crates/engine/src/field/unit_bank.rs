@@ -160,7 +160,7 @@ fn founded_leak(c: usize) -> i32 {
     release(code as i128, READ_BITS - FACE_BITS) as i32
 }
 
-/// [definition; the lead, November 29; its scale `agent-inferred`] **The bank at its founding**, [`bank_len`] words from its own base:
+/// [definition] **The bank at its founding**, [`bank_len`] words from its own base:
 /// `D` drawn uniform on `±√(3/2)` at the material's grain from a seeded mix of each entry's ring, residue and column
 /// ([`drive_draw`]), as the carry's turn rows are drawn from their keys, so each coordinate of `w(u) = D₀[r₀] + D₁[r₁]` opens at unit
 /// power; `A = 0`; `ℓ_b` at the hazards `2^(−(c + 1))` ([`founded_leak`]); `R = 0`; `a = b = 0`, the weight one at every place;
@@ -210,7 +210,7 @@ pub struct StrandBank {
     pub g: BankCovector,
 }
 
-/// [realization; the run-time thread, November 30] **The bank's covector over a strand, or over a sum of strands, held as what a
+/// [realization] **The bank's covector over a strand, or over a sum of strands, held as what a
 /// strand writes**: the drive's part as the rows its spelled epochs return to (`rows`, each a row's first entry from the bank's own
 /// base, and `drive`, `w` words a row; a row stands once for each epoch that returned to it) and the blocks after the drive whole
 /// (`rest`, from `rest_at`). [`Self::dense`] is the vector [`bank_len`] long, `g[k]` the glue's entry `off.drive[0] + k`. The sums

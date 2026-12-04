@@ -17,7 +17,7 @@
 //! This module holds the state's block (its tick, head and the gate's entries, laid last in the material after the word); the forward's
 //! term and its returns stand in the host's pass and adjoint and in the card's realization.
 //!
-//! [definition; the run-time thread, November 30, its guess GUESS_lock_shown.txt (LK8) and the lead's ask of 15:16 UTC] **The heard
+//! [definition] **The heard
 //! shares as a second face under one budget** ([`HeardJoin::Shares`]): the same head's row at the same tick, read by symbol and never
 //! through an encoding row, joins her face at the place by a mixture whose weight is a face of two receivers: the block's gate reads
 //! the budget's logit, and the field's own exponential splits the budget between her face and the heard one:
@@ -66,7 +66,7 @@
 //! September 30: that stage's address was an authored longest match and its weight a count; this address is the field's own lock and
 //! its weight a gate the comparison deposits.
 
-/// [definition; the lead, November 30] **A field's heard rows**: the tick and head whose rows carry their sources' encodings into the lift,
+/// [definition] **A field's heard rows**: the tick and head whose rows carry their sources' encodings into the lift,
 /// and the gate's entries `a` (`D`, on the material's grain) then `b` (one, on the faces'), laid last in the material.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct HeardRows {
@@ -75,14 +75,14 @@ pub struct HeardRows {
     pub gate: Vec<i32>,
     /// How the head's row joins the place's face ([`HeardJoin`]).
     pub join: HeardJoin,
-    /// [definition; the lead, November 30, Brandon's lens of 18:33 UTC ("You do not play a song with one string")] **The strings woven
+    /// [definition] **The strings woven
     /// with the block's own** (tick, head) under [`HeardJoin::Shares`]: where it holds any, the second face reads the product of the strings'
     /// pointings ([`woven_joint`]), each string's grip a weight laid after the gate (the block's own string first), and the weights' and
     /// every string's covector couple through the product's one normalization. Empty: the block's one string as it stands.
     pub weave: Vec<(usize, usize)>,
 }
 
-/// [definition; the lead, November 30] **The woven pointing at one open place**: each string `k`'s shares by symbol `s_k[u]` on `2^(−24)`,
+/// [definition] **The woven pointing at one open place**: each string `k`'s shares by symbol `s_k[u]` on `2^(−24)`,
 /// floored at the faces' grain (`2^(−16)`, a grain of every symbol, so a string that holds nothing of a symbol votes against it by sixteen
 /// bits and no more), its logarithm `ℓ_k[u] = log₂ max(s_k[u], 2^(−16))` on `2^(−16)` bits, and the joint logits `L[u] = Σ_k rel(w_k ℓ_k[u],
 /// 16)` with `w_k` the string's grip on `2^(−16)`; the joint is the face of `L` at temperature one under the field's exponential, its shares
@@ -105,7 +105,7 @@ pub fn woven_joint(strings: &[Vec<i128>], weights: &[i32], exponential: &dyn Fn(
     (shares, logs)
 }
 
-/// [definition; the run-time thread, November 30] **How a heard row joins the place's face**: its sources' encodings added into the
+/// [definition] **How a heard row joins the place's face**: its sources' encodings added into the
 /// lift under the gate ([`HeardJoin::Rows`], the block as it was founded on November 30 10:29 UTC), or its shares by symbol as a second
 /// face under one budget of mass, the gate the second face's share ([`HeardJoin::Shares`], the [module](self)'s second law).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -113,7 +113,7 @@ pub enum HeardJoin {
     #[default]
     Rows,
     Shares,
-    /// [definition; the lead, December 1, the record of that day §6.6] **The fovea's shares as the second face**: the shares joined with
+    /// [definition] **The fovea's shares as the second face**: the shares joined with
     /// her face under the budget are the fovea's at each open place ([`crate::field::fovea::FoveaRows::shares`], her own coincidences
     /// weighed by her own codes) and no head's row; the gate reads the place's read as the heard gate does, and the shares' covector
     /// returns nowhere (the fovea's placement is held). Why: the fovea's read and her face met as logits added, so its read could tilt
@@ -138,7 +138,7 @@ impl HeardRows {
         Self::len(width) + if weave > 0 { weave + 1 } else { 0 }
     }
 
-    /// [the lead, December 1] The block's entries under `join`: under the fovea's budget one more after the bias, the weight `κ` the gate
+    /// The block's entries under `join`: under the fovea's budget one more after the bias, the weight `κ` the gate
     /// reads the fovea's own evidence with ([`HeardJoin::Fovea`]).
     pub fn len_for(width: usize, join: HeardJoin, weave: usize) -> usize {
         Self::len_woven(width, weave) + usize::from(join == HeardJoin::Fovea)

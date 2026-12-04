@@ -11,7 +11,7 @@
 //! E(a), 16)` (the encodings' covector through this path is held). Its placement is her own coincidences weighed by her own codes, and
 //! its map is located by deposition, so it serves a copy, a reversal's mirror and a line's earlier word alike, and no copy is authored.
 //!
-//! [the lead, December 1 12:40 UTC] Why the word: the map was first `M` `[A][A]`, a table of free rows by the symbol it reads and the
+//! Why the word: the map was first `M` `[A][A]`, a table of free rows by the symbol it reads and the
 //! symbol it lifts, which the guide's rule on symbols bars (a symbol is a word, never a class index with free rows): what a copy of
 //! capitals taught, no lowercase letter's row held, and the line's mix holds the lowercase letters out of every move. Through the word,
 //! one map `K` takes every copy her mix shows, whatever its set (the afternoon's record §6.5).
@@ -27,10 +27,10 @@ pub struct FoveaRows {
     pub alphabet: usize,
     pub width: usize,
     pub k: Vec<i32>,
-    /// [the lead, December 2] Whether the fovea's hypotheses take the lags that grow by two (the mirror) beside the held ones: a declared
+    /// Whether the fovea's hypotheses take the lags that grow by two (the mirror) beside the held ones: a declared
     /// part, written `mirror` after the fovea's width, only where set.
     pub mirror: bool,
-    /// [definition; the lead, December 2, the formal thread's answer on the first item (00:11 UTC)] **The prior relative to her act**: one
+    /// [definition] **The prior relative to her act**: one
     /// log-weight a centre, `π_h` on `2^(−16)` bits, for the mirror centred `(h + 2)/2` places before the first place of her act (`c = 2a − h
     /// − 2`, `a` her act's first place, [`crate::field::Region::acts`]), added to that hypothesis's evidence at every place of the act from
     /// its first, where it stands in the partition with or without agreement. A declared part, written `prior H` after `mirror`, its line
@@ -41,7 +41,7 @@ pub struct FoveaRows {
     /// §6.10). The mirror's reading at +1,800 (GUESS_F19): a lowercase reversal's items 4 to 9 cost 0.19 to 1.06 bits a place and its
     /// items 1 to 3 still 3.40, and none of the 96 lowercase moves was written whole, each falling into code text at its first item.
     pub prior: Vec<i32>,
-    /// [definition; the lead, December 2, GUESS_F20's miss] **The hypotheses weighed by her state**: each kind of hypothesis (the held
+    /// [definition] **The hypotheses weighed by her state**: each kind of hypothesis (the held
     /// lags, the mirrors, each centre of the prior) adds to its evidence a log-weight read from her own read at the place, `ℓ_k =
     /// rel(⟨a_k, r̂⟩, 24) (+ b_k)`, `a_k` `[D]` on `2^(−24)` and the held lags' and the mirrors' biases on `2^(−16)` bits (a centre's bias is its
     /// `π_h`): the slopes `[(2 + H)][D]`, then the two biases. A declared part, written `weighed` after the prior (or the mirror), its line
@@ -51,7 +51,7 @@ pub struct FoveaRows {
     /// agreement stands a bit over the mirror; her read at her act's first place tells a reversal from a copy of the same set on held rows
     /// (0.91 for the lowercase letters, 0.97 to 1.00 for capitals, digits and brackets: `read-act-reads`, `tools/act_read_ruler.py`).
     pub weigh: Vec<i32>,
-    /// [definition; the lead, December 2, GUESS_F21's miss] **The fovea's own comparison**: the kinds' log-weights also take the
+    /// [definition] **The fovea's own comparison**: the kinds' log-weights also take the
     /// covector of the fovea's own code of the written symbol, `−log₂ q_f(x)`, `q_f(x) = f(x) + f_∅/A` (its shares, the no-source share
     /// spread over the alphabet): `δ_k = W_k − F_k(x)/q_f(x)` bits a bit, `W_k` the kind's whole share and `F_k(x)` its share on the written
     /// symbol. A declared word, `own` after `weighed`. Why: learning lives on the news, and at the first item of a move on a set her mix
@@ -60,7 +60,7 @@ pub struct FoveaRows {
     /// lowercase reversals' first items rose by 0.29 bits. The fovea is a receiver of the passage in its own right, and its own news is a
     /// comparison her face's sureness does not exhaust (a part with its own face and receipt, the record of November 17).
     pub own: bool,
-    /// [definition; the lead, December 2, GUESS_F22's reads] **The kinds read the question**: each kind's slopes read, beside her read at the
+    /// [definition] **The kinds read the question**: each kind's slopes read, beside her read at the
     /// place, the mean of her reads over the question of the act the place stands in (`q̄`, her reads at the open places strictly between
     /// the question's first place and her act's, zero outside every act): the slopes `[K][2D]`, her read's then the question's. A declared
     /// word, `asked` after `weighed`. Why: at her act's first place her read mixes the move with the set of symbols it moves, so what the
@@ -68,7 +68,7 @@ pub struct FoveaRows {
     /// over the question keep the move apart, and a fit on capitals, digits and brackets orders every lowercase reversal-copy pair at 0.91 of
     /// its gap (`read-act-reads … question=K`, the lead's read of 04:05 UTC). The question's path back into her reads is held.
     pub asked: bool,
-    /// [definition; the lead, December 2, the formal thread's G21 and G26] **The kinds' key reads the question alone**: under `asked`, each
+    /// [definition] **The kinds' key reads the question alone**: under `asked`, each
     /// kind's slopes over her read at the place stand at zero and take no covector, so a kind's log-weight is `rel(⟨a′_k, q̄⟩, 24) + b_k`
     /// (zero slopes outside every act, the bias alone). A declared word, `question` after `asked`. Why: her read at the act's place carries
     /// the set of symbols into the kinds' key as it did into the switch's (G10), so the mirror's weight at a lowercase reversal's first
@@ -76,7 +76,7 @@ pub struct FoveaRows {
     /// reversals coded at 1.50 bits a row against 4.70, their items 1 and 2 at 0.52 and 0.25 bits a place with the switch open against
     /// 1.42 and 0.98, and the copies at 6.08 against 12.69.
     pub question_only: bool,
-    /// [definition; the lead, December 2, the formal thread's G28 and G29] **The kinds' key reads the question's head**: under `asked`, the
+    /// [definition] **The kinds' key reads the question's head**: under `asked`, the
     /// kinds' slopes over the question read the mean of her reads at the question's places before its head ends ([`FoveaRows::head_end`],
     /// G17's change point of her news), while the switch reads the question's whole mean. A declared word, `head` after `asked` (and after
     /// `question` where both stand). Why: a key that serves every set reads where every set's rows converge; the head (`reverse `, `copy `)
@@ -86,7 +86,7 @@ pub struct FoveaRows {
     /// owncentres`): lowercase reversals 6.43 to 1.64 bits a row and copies 2.36 to 2.11, the expected whole writes over their 64 rows 11.98 to
     /// 24.40, the centres' share at a capital copy's first item 0.228 to 0.015.
     pub head: bool,
-    /// [definition; the lead, December 2, the formal thread's G31 to G33] **A source ends at its edge, and an act closes as its line
+    /// [definition] **A source ends at its edge, and an act closes as its line
     /// opened**: inside an act (from her act's first place `a`) the fovea's hypotheses read only the question's operand, the places from the
     /// head's end ([`FoveaRows::head_end`]) to the operand's end read from the act's side ([`FoveaRows::tail_start`]); the run that mapped the
     /// act's first place onto the operand's opposite edge (a held lag that read the head's end at `a`, a mirror or a centre that read the
@@ -97,7 +97,7 @@ pub struct FoveaRows {
     /// read on FWK0 as a training stream holds its rows, the lowercase reversals' stop coded at 27.2 bits a row as built, 17.4 with the edges
     /// released and 1.1 with the close, the copies' at 15.3, 11.5 and 0.18 (`tools/kind_ruler.py … stop`).
     pub edged: bool,
-    /// [definition; the lead, December 2, the formal thread's G51 of 13:32 UTC] **The keys read the head's strand face**: under `head`,
+    /// [definition] **The keys read the head's strand face**: under `head`,
     /// the kinds' key (and the switch's) read, in place of her reads' mean over the question's head, the head's own strand face
     /// `m = Σ_(q ≤ t < s₀) Ĝ(t − q)⁻¹ E(u_t)` ([`crate::field::Constitution::head_face`]): the head's symbols' moment encodings, each
     /// turned back by its ring's phase counted in places from the question's first place, summed; its first `2T` coordinates the
@@ -107,13 +107,13 @@ pub struct FoveaRows {
     /// rose 0.646 → 2.188 bits (G50); a template is what recurs across acts, and its strand face depends on its symbols alone
     /// (atlas `tower.level-unit-is-the-epochs-strand-face`).
     pub head_face: bool,
-    /// [definition; the lead, December 2, the formal thread's G55 of 14:02 UTC] **The switch's key reads the head's strand face** too:
+    /// [definition] **The switch's key reads the head's strand face** too:
     /// under `headface`, the switch's slopes read the head's strand face in place of the question's whole mean read. Written `headswitch`
     /// after `headface`. Why: the question's whole mean read carries the operand and what stands before the question, while the switch's
     /// prior at her act's first place is the template's alone; on Z3 the lowercase reversals' first item cost 0.696 bits under ρ 0.096,
     /// where the fovea's own face codes it at 0.057 (G54).
     pub switch_head: bool,
-    /// [definition; the lead, December 2, the formal thread's G53 of 13:44 UTC] **A run counted from the span's head edge**: under the
+    /// [definition] **A run counted from the span's head edge**: under the
     /// edges, at each place `i` of her act the run that reads the operand from its first place, `s₀ + (i − a)` (the held lag `d₀ = a − s₀`),
     /// stands as a hypothesis of its own kind (after the close's) whatever its agreement, its evidence that agreement and its kind's
     /// log-weight from the kinds' key; it takes the held lag `d₀`'s place among the held lags. Written `headedge` after `edged`. Why: a
@@ -122,14 +122,14 @@ pub struct FoveaRows {
     /// reads the head alone cannot place it among `a`-counted hypotheses (G51, G52: the lowercase copies' extra over Z, 0.93 of it at the
     /// first item, G53 a).
     pub head_edge: bool,
-    /// [definition; the lead, December 2, the formal thread's G61 of 16:07 UTC] **What stands before a passage's first place**: the class of
+    /// [definition] **What stands before a passage's first place**: the class of
     /// the boundary chart's opening unit (for text, its line end; [`crate::codec::Codec::opening`]), declared beside the void. An act
     /// closes as its line opened, and a passage's first place opens a line as a line end does, so the close of an act whose question opens
     /// the passage (`q = 0`) reads this class where an act after it reads the place before its question. Written `opening C` after `edged`
     /// (and `headedge`). Why: a plain row's question opens its passage, so no close stood there and her face closed or ran on alone (G59a:
     /// 9 of 64 plain lowercase moves ended their line where 59 of 64 lined ones did).
     pub opening: Option<usize>,
-    /// [definition; the lead, December 2, the formal thread's E1 of 22:11 UTC] **A move's first place has a prior at the units' edges**:
+    /// [definition] **A move's first place has a prior at the units' edges**:
     /// a move is located by coincidence, so its first place needs a prior; a move begins at a boundary, so the prior is both edges of the
     /// last units, counted in units (units delimited by [`FoveaRows::opening`]'s class, the chart's opening unit). Inside an act, at every
     /// place, kinds beside the held lags, the mirrors and the centres: `Begin(u)` reads the first place of the `u`-th unit behind and
@@ -142,7 +142,7 @@ pub struct FoveaRows {
     /// before agrees, so a run's first place has no hypothesis, and at a line's first place every earlier line's first symbol stands under
     /// one kind.
     pub units: bool,
-    /// [definition; the lead, December 2, the formal thread's V1 of 22:20 UTC] **A key: her unit's first place aligned on an earlier
+    /// [definition] **A key: her unit's first place aligned on an earlier
     /// unit's first place**: under the units, a held lag whose source maps the first place of the unit her place stands in onto the
     /// first place of an earlier unit (at any distance, the passage's first place included), and whose places have agreed from her
     /// unit's first place to the place before hers, stands under a kind of its own, after the units' kinds: its read the earlier
@@ -154,7 +154,7 @@ pub struct FoveaRows {
     /// overflow up), and a rule standing above her act is read only where its line's first place is aligned with hers: inside an act no
     /// held lag reads the question's head, where the table's lines stand, and the units' edges reach four units back.
     pub keyed: bool,
-    /// [definition; the lead, December 2, the formal thread's F1 of 23:47 UTC] **A run slips past a figure's last place**: a unit under
+    /// [definition] **A run slips past a figure's last place**: a unit under
     /// the line is a figure, a run of places between two ground places (the chart's ground, [`FoveaRows::ground`]: for text the word
     /// break). Under the units, where a held run with lag `d + 1` that agreed up to the place before `p` would next read a figure's last
     /// place `s = p − d − 1` (its next place `s + 1` the ground), the run slipped past it, lag `d` reading `s + 1`, stands at `p` under a
@@ -166,7 +166,7 @@ pub struct FoveaRows {
     /// strand, where the standing run offers the old strand's last digit (the unread strand shrinks by one each step); on 480 drawn chains
     /// the standing run holds that space at 0.000 to 0.004 of the places and the slipped run at 0.992 to 1.000.
     pub slipped: bool,
-    /// [definition; the lead, December 3, the formal thread's F2 of December 2 23:45 UTC and its order of December 3 12:16 UTC] **A figure's
+    /// [definition] **A figure's
     /// edges are addresses**: under the units, inside an act, at each place the first and the last place of the `k`-th figure from the end
     /// of the `u`-th unit behind (`u = 1..=UNIT_DEPTH`, `k = 1..=FIG_DEPTH`; a figure a run of places between two ground places,
     /// [`FoveaRows::ground`]) are hypotheses, each read whatever its agreement, its evidence its log-weight alone (as the units' edges'). The
@@ -183,22 +183,22 @@ pub struct FoveaRows {
     /// last place, and the place before agrees with no run), and on 480 drawn chains the operand stands at the last place of the fifth
     /// figure from the end of the line above at 1.000.
     pub figured: bool,
-    /// [the lead, December 2, the formal thread's F1] The class of the chart's ground ([`FoveaRows::slipped`], [`FoveaRows::figured`]),
+    /// The class of the chart's ground ([`FoveaRows::slipped`], [`FoveaRows::figured`]),
     /// declared beside the opening.
     pub ground: Option<usize>,
-    /// [the lead, December 2] The fovea's own comparison reaches the centres of the prior alone (`own-centres` after `weighed`): the held
+    /// The fovea's own comparison reaches the centres of the prior alone (`own-centres` after `weighed`): the held
     /// lags and the mirrors keep the budget's comparison. Why: on GUESS_F22's arm the own comparison at every kind raised the fovea's shares
     /// wherever a hypothesis read the written symbol, and the joined face paid where her face was the better receiver (the code panel 0.14
     /// bits a row, the long copies 4.5); a centre stands only inside an act, where the first item's news is the fovea's.
     pub own_centres: bool,
-    /// [definition; the lead, December 2] **Her face and the fovea's meet by their precisions** under the fovea's budget
+    /// [definition] **Her face and the fovea's meet by their precisions** under the fovea's budget
     /// ([`crate::field::Constitution::meet_terms`]): the joined face is the two receivers' log-pool, each weighed by the inverse of its
     /// own entropy at the place, in place of the budget's learned gate (whose entries stand unread). A declared word, `meet`, last on the
     /// fovea's line. Her covector is `α (m − e_x)`, the kinds' `β Σ_u (m(u) − e_x(u)) F_k(u)/f(u)` ([`FoveaRows::meet_returned`]); the
     /// precisions' own dependence on the faces is held (the formal thread, 05:57 UTC: it pays a receiver for narrowing its face wherever it
     /// already beats the other).
     pub meet: bool,
-    /// [definition; the lead, December 2, the formal thread's G8 to G10] **The switched series**: under the fovea's budget her face and the
+    /// [definition] **The switched series**: under the fovea's budget her face and the
     /// fovea's own face join as evidence added, `m ∝ p f′`, `f′ = (1 − ρ) u + ρ f` (`u` the uniform face): the fovea's evidence where it
     /// applies, and whether it applies is a switch read from the question, `ρ = σ₂(rel(⟨a′, q̄⟩, 24) + b)` (`q̄` the question's mean read of
     /// the act the place stands in, zero outside every act). `[a′ (D, on 2^(−24)), b (on 2^(−16))]`; a declared part, written `switched`
@@ -208,7 +208,7 @@ pub struct FoveaRows {
     /// she never made (ρ 0.66 and 0.84: 3.19 and 3.36 bits a row against her face's 23.9 and 13.5) and shuts on the closes (`read-switch-parts`,
     /// `tools/switch_ruler.py`). Her covector is the meet's own, `m − e_x`; the kinds' and the switch's are [`FoveaRows::switch_returned`]'s.
     pub switch: Vec<i32>,
-    /// [definition; the lead, December 2, the formal thread's G18 of 08:02 UTC] **The running switch**: whether the fovea applies is fixed
+    /// [definition] **The running switch**: whether the fovea applies is fixed
     /// over an act, so the switch runs along the act by Bayes, unit weight, nothing learned. At the act's first place its log-odds is the
     /// key's, `rel(⟨a′, q̄⟩, 24) + b`; each written place `j` of the act charges it with that place's evidence for the fovea,
     /// `log₂ m_s(x_j)/p(x_j) = log₂ f(x_j) − log₂ Σ_u p(u) f(u)` (`m_s ∝ p f` the series fully open, `p` her own face, `f` the fovea's own
@@ -221,7 +221,7 @@ pub struct FoveaRows {
     /// coded the lowercase reversals at 20.9 bits a row, their items 1 to 3 at 3.26 bits a place and 4 to 6 at 4.21; run along the act
     /// it coded them at 4.70, 1.58 and 0.013, close-capitals 2.22 against 2.20 and the code panel within 0.002 bits a row (G18 a to d).
     pub running: bool,
-    /// [definition; the lead, December 2, the formal thread's S1 of 23:34 UTC] **The switch read at each place**: inside an act the
+    /// [definition] **The switch read at each place**: inside an act the
     /// switch's log-odds also takes slopes over her own read at the place, `ℓ_i = rel(⟨a, r̂_i⟩, 24) + rel(⟨a′, q̄⟩, 24) + b` (the key over
     /// the question, and the bias, as before), and the running sum is heard through a gain `g` on `2^(−16)` held in the state: `ρ_i =
     /// σ₂(ℓ_i + rel(g Σ_(a ≤ j < i) e_j, 20))`. The switch's line holds `a` (`D`, on `2^(−24)`) and `g` after its biases; `a` founded at zero
@@ -233,7 +233,7 @@ pub struct FoveaRows {
     /// (`s1_switch.py`), a key over her read at the place with no running sum codes them at 5.92 nats a step against 9.53 as built, the
     /// far run's first place at 0.162 bits against 1.072 and the form at 0.187 against 0.288.
     pub placed: bool,
-    /// [definition; the lead, December 2, the formal thread's G13] **The switch's own gain**: the key's covariance `P` over `θ = (a′, b)`,
+    /// [definition] **The switch's own gain**: the key's covariance `P` over `θ = (a′, b)`,
     /// its upper triangle by rows on the key's own grain squared (`θ`'s entries are counts on `2^(−24)` and `2^(−16)`, so `P_ij` is a count
     /// of their product), empty where the key deposits at the line's rate. Where it stands the key leaves the deposit's moments, and each
     /// act a section reads takes one Laplace step ([`FoveaRows::gain_step`]): its information `I` at the key along `x = (q̄/2^24, 1)` joins
@@ -246,7 +246,7 @@ pub struct FoveaRows {
     pub gain: Vec<i64>,
 }
 
-/// [the lead, December 2, the formal thread's G13] **An act's terms for the key's gain** ([`FoveaRows::gain`]): the act's covector at the
+/// **An act's terms for the key's gain** ([`FoveaRows::gain`]): the act's covector at the
 /// key's log-odds, `G = Σ_t δsw_t` over its places (on `2^(−24)` nats a nat of log-odds), and the question's mean read it stands on, `q̄`
 /// (on `2^(−16)`), in the order the section read its acts.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -255,7 +255,7 @@ pub struct SwitchRow {
     pub question: Vec<i32>,
 }
 
-/// [the lead, December 2] One place's read by the fovea ([`FoveaRows::hypotheses`]): its shares, its top evidence, and each centre of the
+/// One place's read by the fovea ([`FoveaRows::hypotheses`]): its shares, its top evidence, and each centre of the
 /// prior relative to her act standing at the place, `(h, the class it reads, its share on 2^(−16))`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct FoveaRead {
@@ -297,7 +297,7 @@ enum Kind {
     FigRun,
 }
 
-/// [definition; the formal thread's F2, the lead's order of December 3 12:16 UTC] **How many figures from a unit's end an address
+/// [definition] **How many figures from a unit's end an address
 /// counts**: six, the figures a state line holds (`D X * m + c`, the operand, the sign, the multiplier, the plus and the carry); past
 /// the sixth from the end no address stands.
 pub const FIG_DEPTH: usize = 6;
@@ -422,7 +422,7 @@ fn unit_edges(marks: &[usize], p: usize) -> Vec<(usize, Kind)> {
     out
 }
 
-/// [the lead, December 2, the formal thread's G61] The read place of a close at a question that opens the passage: no place of the passage,
+/// The read place of a close at a question that opens the passage: no place of the passage,
 /// the boundary chart's opening unit ([`FoveaRows::opening`]); a hypothesis reading it reads that class, and its source has no place
 /// before it.
 pub const OPENING_AT: usize = usize::MAX;
@@ -498,7 +498,7 @@ impl FoveaRows {
         Ok((out, from))
     }
 
-    /// [the lead, December 2, the formal thread's G33] The act's edges laid on a weighed fovea ([`FoveaRows::edged`]): the close's row of
+    /// The act's edges laid on a weighed fovea ([`FoveaRows::edged`]): the close's row of
     /// slopes after the kinds' at zero, and the map from each new entry of the weighing to the old one it carries. Refused where unweighed or
     /// edged already.
     pub fn with_edged(&self) -> Result<(Self, Vec<Option<usize>>)> {
@@ -515,7 +515,7 @@ impl FoveaRows {
         Ok((out, from))
     }
 
-    /// [the lead, December 2, the formal thread's G53] The run from the head edge laid at zero ([`FoveaRows::head_edge`]): a kind's row more
+    /// The run from the head edge laid at zero ([`FoveaRows::head_edge`]): a kind's row more
     /// in the weighing, after the close's. Refused where the edges do not stand, or where it stands already.
     pub fn with_head_edge(&self) -> Result<(Self, Vec<Option<usize>>)> {
         if !self.edged || self.head_edge {
@@ -531,7 +531,7 @@ impl FoveaRows {
         Ok((out, from))
     }
 
-    /// [the lead, December 2, the formal thread's E1] The units' edges laid at zero ([`FoveaRows::units`]): `2 · UNIT_DEPTH` kinds' rows
+    /// The units' edges laid at zero ([`FoveaRows::units`]): `2 · UNIT_DEPTH` kinds' rows
     /// more in the weighing and their biases after the others'. Refused where the edges do not stand, where no opening unit is declared,
     /// or where they stand already.
     pub fn with_units(&self) -> Result<(Self, Vec<Option<usize>>)> {
@@ -549,7 +549,7 @@ impl FoveaRows {
         Ok((out, from))
     }
 
-    /// [the lead, December 2, the formal thread's V1] The key laid at zero ([`FoveaRows::keyed`]): a kind's row more in the weighing after
+    /// The key laid at zero ([`FoveaRows::keyed`]): a kind's row more in the weighing after
     /// the units', and its bias after theirs. Refused where the units do not stand, or where it stands already.
     pub fn with_key(&self) -> Result<(Self, Vec<Option<usize>>)> {
         if !self.units || self.keyed || self.slipped || self.figured || self.weigh.is_empty() {
@@ -566,7 +566,7 @@ impl FoveaRows {
         Ok((out, from))
     }
 
-    /// [the lead, December 3, the formal thread's F2] The figures laid at zero ([`FoveaRows::figured`]), the chart's ground `ground` declared
+    /// The figures laid at zero ([`FoveaRows::figured`]), the chart's ground `ground` declared
     /// (or the slip's where it stands): the grades' rows and biases after the units' edges' (before the run begun at an edge's), the run begun
     /// at a figure's row and bias the last. Refused where the units do not stand, where they stand already, or a ground that is no class, is
     /// the opening or differs from the slip's.
@@ -595,7 +595,7 @@ impl FoveaRows {
         Ok((out, from))
     }
 
-    /// [the lead, December 2, the formal thread's F1] The slip laid at zero ([`FoveaRows::slipped`]), the chart's ground `ground` declared: a
+    /// The slip laid at zero ([`FoveaRows::slipped`]), the chart's ground `ground` declared: a
     /// kind's row more in the weighing after the units' (and the key's), and its bias after theirs. Refused where the units do not stand, or
     /// where it stands already.
     pub fn with_slip(&self, ground: usize) -> Result<(Self, Vec<Option<usize>>)> {
@@ -614,7 +614,7 @@ impl FoveaRows {
         Ok((out, from))
     }
 
-    /// [definition; the lead, December 2, the formal thread's G17 and G28] **Where a question's head ends**: over the question's places `q + 1`
+    /// [definition] **Where a question's head ends**: over the question's places `q + 1`
     /// to `a − 1` (`q` its first place, `a` her act's), the split into two runs whose mean news most separates as a rise (`codes[t]` her face's
     /// code of each written symbol on `2^(−20)` bits; the separation `n1 n2 (m2 − m1)²/n` with `m2 > m1`, compared as rationals, each
     /// difference read at half the code's places so the square stays in its word): the first place of the later run, the operand's,
@@ -625,7 +625,7 @@ impl FoveaRows {
         Self::rise_split(&places).map_or(0, |k| q + 1 + k)
     }
 
-    /// [measurement; the lead, December 2, the formal thread's G31] **Where a question's operand ends**, read from the act's side: the same
+    /// [measurement] **Where a question's operand ends**, read from the act's side: the same
     /// split over the question's places taken from `a − 1` back to `q + 1`, the first place of the template that follows the operand (the
     /// operand's end), and `a` where no split rises.
     pub fn tail_start(codes: &[i64], q: usize, a: usize) -> usize {
@@ -633,7 +633,7 @@ impl FoveaRows {
         Self::rise_split(&places).map_or(a, |k| a.min(codes.len()) - k)
     }
 
-    /// [definition; the lead, December 2, the formal thread's tail law of 09:49 UTC] **An act's operand read off an earlier act of the same
+    /// [definition] **An act's operand read off an earlier act of the same
     /// template**: a move maps a unit onto a unit, so an earlier act whose answer is known shows both ends of its own operand. Over the acts
     /// before act `k` (latest first), a run that agrees over the earlier act's whole answer (its places before its line end), reading inside
     /// that act's question: a held lag `d` (`u_j = u_(j−d)`) or a mirror about `c` (`u_j = u_(c−j)`), the first found; its source
@@ -701,7 +701,7 @@ impl FoveaRows {
         best.2
     }
 
-    /// [the lead, December 2] **The question's mean read**: her reads at the open places strictly between the question's first place `q`
+    /// **The question's mean read**: her reads at the open places strictly between the question's first place `q`
     /// and her act's `a`, summed and divided to the nearest (`[D]` on `2^(−16)`; zeros where the question holds no such place).
     pub fn question_mean(reads: &[Vec<i32>], q: usize, a: usize, width: usize) -> Vec<i32> {
         let places = (q + 1..a).filter(|&p| p < reads.len()).count() as i128;
@@ -766,7 +766,7 @@ impl FoveaRows {
             return 0;
         }
         let slope = question.map_or(0, |q| release(self.switch[..dw].iter().zip(q).map(|(&a, &r)| i128::from(a) * i128::from(r)).sum(), MATERIAL_BITS) as i64);
-        // [the lead, December 2, the formal thread's G22] where the bias is split, the act's own inside every act, the other alone outside
+        // where the bias is split, the act's own inside every act, the other alone outside
         let bias = if question.is_none() && nb == 2 { self.switch[dw + 1] } else { self.switch[dw] };
         slope + i64::from(bias)
     }
@@ -811,7 +811,7 @@ impl FoveaRows {
         Ok((out, from))
     }
 
-    /// [the lead, December 2] The weighing's entries that take no covector where the kinds' key reads the question alone (each kind's
+    /// The weighing's entries that take no covector where the kinds' key reads the question alone (each kind's
     /// slopes over her read), as offsets into the weighing.
     pub fn held_read_slopes(&self) -> Vec<std::ops::Range<usize>> {
         if !(self.question_only && self.asked) || self.weigh.is_empty() {
@@ -829,7 +829,7 @@ impl FoveaRows {
         n * (n + 1) / 2
     }
 
-    /// [definition; the lead, December 2, the formal thread's G13 as fixed for G22 at 08:18 UTC] **One act's Laplace step on the key**
+    /// [definition] **One act's Laplace step on the key**
     /// ([`FoveaRows::gain`]): `x = (q̄/2^24, 1)` the act's direction on the log-odds' grain, `v = P x`, `V = xᵀ v` (counts of the log-odds'
     /// grain squared), `g = Σ_t δsw_t` the act's covector at its log-odds (bits of code a bit of log-odds, on `2^(−24)`), and its
     /// information the covector squared, `I = ln 2 · g²` (the act's regime is a hidden label, so its Fisher information is its expected
@@ -931,7 +931,7 @@ impl FoveaRows {
     /// [`FoveaRows::shares`] with the fovea's own evidence at the place: its top lag's `E_d` on `2^(−16)` bits (zero where no lag
     /// agrees), which the fovea's budget reads ([`crate::field::heard::HeardJoin::Fovea`]).
     ///
-    /// [the lead, December 1 18:10 UTC] With `preview` (the alphabet `A`), each lag `d ≥ 2` also reads the source's next place,
+    /// With `preview` (the alphabet `A`), each lag `d ≥ 2` also reads the source's next place,
     /// `u_(i−d+1)`, at its weight over the same total: the parafovea. Its shares follow the read's, each class offset by `A`. Why: at a
     /// copy's end the fovea's read is the source's space either way, and only the source's next place (an item, or the `=` that closes it)
     /// tells a copy that goes on from one that ends; on the line her long copies' cost stood in the band where her mix's copies end (items
@@ -951,7 +951,7 @@ impl FoveaRows {
         Self::hypotheses_own(exponential, classes, codes, i, preview, mirror, act, prior, terms, None)
     }
 
-    /// [measurement; the lead, December 2, the formal thread's G21] **Each hypothesis the fovea weighs at place `i`**, `(its read place, its
+    /// [measurement] **Each hypothesis the fovea weighs at place `i`**, `(its read place, its
     /// evidence on the codes' grain, its kind)`, the kind `0` a held lag, `1` a mirror, `2 + h` a centre of the prior; with `terms` empty its
     /// evidence carries no kind's log-weight (a ruler refits the kinds' key over these: `tools/kind_ruler.py`).
     pub fn hypothesis_lags(classes: &[usize], codes: &[i64], i: usize, mirror: bool, act: Option<usize>, prior: &[i32], terms: &[i64]) -> Vec<(usize, i64, usize)> {
@@ -959,7 +959,7 @@ impl FoveaRows {
         Self::lags_of(classes, codes, i, mirror, act, prior, terms, None, false, None, None, false, None, None).into_iter().map(|(at, e, k)| (at, e, kind_ix(k, lay))).collect()
     }
 
-    /// [measurement; the lead, December 2, the formal thread's G52] [`FoveaRows::hypothesis_lags`] with the act's edges where they stand
+    /// [measurement] [`FoveaRows::hypothesis_lags`] with the act's edges where they stand
     /// (`span`, [`FoveaRows::edged`]): the engine's in-span set, its close (the kind after the centres) and its spent source, the
     /// hypotheses a fit of the kinds compares where the field reads with its edges.
     #[allow(clippy::too_many_arguments)]
@@ -1037,7 +1037,7 @@ impl FoveaRows {
                 }
             }
         }
-        // [the lead, December 1 23:00 UTC; the formal thread's buildable of 21:41 UTC] **A lag that grows by two a place**: the mirror about a
+        // **A lag that grows by two a place**: the mirror about a
         // centre `c = 2a`, a place `j` read against `c − j`; its evidence the code of the places that agree back from `i − 1` while their
         // partners stand before them, and its read the place `c − i`, at half the weight of a held lag (one bit: the rate's own choice
         // between the two). Why: a move serving every set of symbols commutes with every change of their chart, so it may choose only
@@ -1054,7 +1054,7 @@ impl FoveaRows {
             }
             (e, k > 1)
         };
-        // [the lead, December 2] the centre of the prior a centre `c` is, where the place stands in an act and the field holds a prior
+        // the centre of the prior a centre `c` is, where the place stands in an act and the field holds a prior
         let of_prior = |c: usize| -> Option<usize> { act.filter(|&a| mirror && i >= a && c + 2 <= 2 * a).map(|a| 2 * a - c - 2).filter(|&h| h < prior.len()) };
         for c in (i..(2 * i).saturating_sub(2)).filter(|_| mirror) {
             if of_prior(c).is_some() {
@@ -1072,7 +1072,7 @@ impl FoveaRows {
                 lags.push((c - i, e - one_bit + (i64::from(p) << (READ_BITS - FACE_BITS)) + term(2 + h), Kind::Prior(h)));
             }
         }
-        // [the lead, December 2, the formal thread's G31 to G33] inside an act whose edges stand ([`FoveaRows::edged`]): only the operand's
+        // inside an act whose edges stand ([`FoveaRows::edged`]): only the operand's
         // places are read, and the run that mapped the act's first place onto the operand's opposite edge closes it, reading the place
         // before the question with its own evidence (its kind's log-weight given back, the close's own taken) as the last kind
         if let Some((q, a, end, tail)) = span.filter(|&(_, a, _, _)| i >= a) {
@@ -1225,7 +1225,7 @@ impl FoveaRows {
         let priors = by_h.into_iter().map(|(h, c, w)| (h, c, ((w << FACE_BITS) / total) as i64)).collect();
         // [the formal thread's F2] each address once, its share over the same total, its three grades take its covector
         let figs = lags.iter().filter_map(|&(at, e, kind)| if let Kind::Fig(j) = kind { Some((j, cls(at), ((weight(at_face(e)) << FACE_BITS) / total) as i64)) } else { None }).collect();
-        // [the lead, December 2] each weighed kind's shares by class, in class order: the held lags', then the mirrors', and (the formal
+        // each weighed kind's shares by class, in class order: the held lags', then the mirrors', and (the formal
         // thread's E1) the runs begun at an edge third, where the units stand
         let kinds = if terms.is_empty() {
             Vec::new()
@@ -1357,7 +1357,7 @@ impl FoveaRows {
         }
     }
 
-    /// [definition; the lead, December 2] **The prior's covector at one place** under the fovea's budget: `shares` the fovea's at the place
+    /// [definition] **The prior's covector at one place** under the fovea's budget: `shares` the fovea's at the place
     /// (`(class, share on 2^(−16))`, those past the alphabet the parafovea's and unread here), `dpi` the budget's covector of each read
     /// class's share (`δπ[u]`, bits of code a unit of share on `2^(−40)`, [`crate::field::Constitution::heard_second`]'s), and `priors`
     /// the centres standing at the place (`(h, the class it reads, its share w_h/T on 2^(−16))`). A centre's log-weight in bits moves each
@@ -1386,7 +1386,7 @@ impl FoveaRows {
         Ok(out)
     }
 
-    /// [definition; the lead, December 2] **Each kind's covector at one place** under the fovea's budget ([`FoveaRows::weigh`]): a kind's
+    /// [definition] **Each kind's covector at one place** under the fovea's budget ([`FoveaRows::weigh`]): a kind's
     /// log-weight moves each class's share by `ln 2 Σ_(hyp ∈ k) (w/T)([u_hyp = u] − f(u))`, so its covector is `ln 2 (Σ_u F_k(u) δs[u] −
     /// W_k Σ_u f(u) δs[u])`, `F_k(u)` the kind's share of class `u` and `W_k` its whole share: `rel(ln 2 · rel(Σ_u F_k(u)(δs[u] 2^16 − S),
     /// 48), LN2)` for the held lags and the mirrors (`kinds`, their shares by class), and each centre's as [`FoveaRows::prior_returned`]
@@ -1432,7 +1432,7 @@ impl FoveaRows {
         Ok(out)
     }
 
-    /// [definition; the lead, December 2] **Each kind's covector under the meet** at one place: `dz_m` the meet's covector `m − e_x` on
+    /// [definition] **Each kind's covector under the meet** at one place: `dz_m` the meet's covector `m − e_x` on
     /// `2^(−24)` (the comparison's), `fnum` the fovea's own face's numerators over `2^16 A`, `beta` the fovea's weight on `2^(−16)`: a
     /// kind's log-weight moves `log₂ f(u)` by `F_k(u)/f(u) − W_k` a bit, and the meet's logit by `β` of that, so its covector is `β Σ_u
     /// (m(u) − e_x(u)) F_k(u)/f(u)` (the `W_k` part cancels against `Σ_u (m(u) − e_x(u)) = 0`): `rel(β Σ_u div_nearest(dz_m(u) F_k(u) A,
@@ -1465,7 +1465,7 @@ impl FoveaRows {
         out
     }
 
-    /// [definition; the lead, December 2] **The kinds' and the switch's covectors under the switched series** at one place: `c` the
+    /// [definition] **The kinds' and the switch's covectors under the switched series** at one place: `c` the
     /// joined face's covector `m − e_x` (on `2^(−24)`), `fnum` the fovea's own face's numerators over `2^16 A`, `rho` the switch on
     /// `2^(−16)`. With `f′ = (1 − ρ) u + ρ f` (its numerators `(2^16 − ρ) 2^16 + ρ fnum` over `2^32 A`): a kind's log-weight moves `log₂
     /// f′(u)` by `ρ (F_k(u) − f(u) W_k)/f′(u)`, so its covector is `ρ (Σ_u c(u) F_k(u)/f′(u) − W_k Σ_u c(u) f(u)/f′(u))`; the switch's
@@ -1551,7 +1551,7 @@ impl FoveaRows {
 mod tests {
     use super::{fig_grades, FoveaRows, FIG_DEPTH, UNIT_DEPTH};
 
-    /// [definition; the lead, December 1] **A held lag and a lag that grows by two**: on a strand that copies, the fovea's shares stand on
+    /// [definition] **A held lag and a lag that grows by two**: on a strand that copies, the fovea's shares stand on
     /// the copied symbol; on a strand that reverses about a mark, they stand on the mirrored symbol, which no held lag reads.
     #[test]
     fn the_fovea_reads_a_copy_by_a_held_lag_and_a_reversal_by_a_lag_that_grows_by_two() {

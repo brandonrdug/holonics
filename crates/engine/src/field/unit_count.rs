@@ -1,4 +1,4 @@
-//! [definition; the formal thread's law of November 29 13:07 UTC and its chart of 18:05 UTC; `agent-inferred` in its grains] **The face
+//! [definition] **The face
 //! counts the units met in the passage** (`Scale::face_count`): a store charged by each epoch's successor and read at that unit's slot,
 //! the October leaky count (atlas `hnn.leaky-count`) with a held unit's address as its slot, on octaves of the level's own clock.
 //!

@@ -15,7 +15,7 @@ use crate::field::*;
 #[allow(unused_imports)]
 use rayon::prelude::*;
 
-/// [measurement; theory, November 13, P58 item 4] **The deposit's parts on the host**, summed over every section a process realizes (ns; a
+/// [measurement] **The deposit's parts on the host**, summed over every section a process realizes (ns; a
 /// reading, no state changes), in the order [`Learner::section_realized`] runs them ([`SECTION_PART_NAMES`]).
 pub static SECTION_PARTS: [std::sync::atomic::AtomicU64; 15] = [const { std::sync::atomic::AtomicU64::new(0) }; 15];
 
@@ -48,7 +48,7 @@ pub(crate) struct HeldStep {
 }
 
 /// Each unresolved site's face read at its class, the faces the section's code and the held read compare.
-/// [definition; agent-inferred, November 3, §16.24] **A section's compared reading**: each open site's face at its
+/// [definition] **A section's compared reading**: each open site's face at its
 /// class before its region's port (`(mass, total)`), and the ports' coupling codes summed on `2^(−20)` bits.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Compared {
@@ -57,9 +57,9 @@ pub(crate) struct Compared {
     pub(crate) ported: bool,
 }
 
-/// [realization; theory, November 13, P58 item 3] Each region's faces read at their classes, `(m_c, T)` where a site carries a face.
+/// [realization] Each region's faces read at their classes, `(m_c, T)` where a site carries a face.
 pub fn faces_at_class(faces: &[Vec<Option<TowerFace>>], regions: &[Region]) -> Vec<Vec<Option<(u128, u128)>>> {
-    // [the lead, November 23] A passage read by two streams is read at its targets ([`Region::targets`]), none at a place not compared.
+    // A passage read by two streams is read at its targets ([`Region::targets`]), none at a place not compared.
     faces.iter().zip(regions).map(|(f, r)| f.iter().zip(r.targets.unwrap_or(r.classes)).map(|(face, &c)| face.as_ref().filter(|_| c != UNCOMPARED).map(|face| (face.masses[c], face.total))).collect()).collect()
 }
 
@@ -88,14 +88,14 @@ pub(crate) fn compared(faces: &[Vec<Option<TowerFace>>], regions: &[Region]) -> 
 
 /// Each region's run of compared sites before its port and its weight in the joint code, `(K, m, K)`
 /// ([`Region::weight`], §16.23), in the order [`compared`] reads them.
-/// [the lead, November 18] A passage read by two streams ([`Region::strand`]) compares every place past its first at weight one: its
+/// A passage read by two streams ([`Region::strand`]) compares every place past its first at weight one: its
 /// compared places are its domain.
 pub(crate) fn spans_of(regions: &[Region]) -> Vec<(usize, u64, u64)> {
     regions
         .iter()
         .map(|r| {
             if r.strand {
-                // [the lead, November 23] Its places past the first that are compared ([`UNCOMPARED`]).
+                // Its places past the first that are compared ([`UNCOMPARED`]).
                 let places = (1..r.classes.len()).filter(|&t| r.targets.is_none_or(|tg| tg[t] != UNCOMPARED)).count();
                 return (places, places as u64, places as u64);
             }
@@ -115,7 +115,7 @@ pub(crate) fn fewer(old: &Compared, new: &Compared, spans: &[(usize, u64, u64)])
     }
 }
 
-/// [measurement; agent-inferred, November 4, §16.41] **A step's first-order change of the code it was fit on**: `Σ_i g_i Δθ_i`
+/// [measurement] **A step's first-order change of the code it was fit on**: `Σ_i g_i Δθ_i`
 /// with `Δθ = −step` at its full size and `g` the section's covector as its return gives it, on the codes' `2^(−20)` bits, a
 /// unit of `g Δθ` standing at `2^(−(40 + grain − 20))` bits on the material's families and `2^(−(24 + grain − 20))` on the
 /// faces' (the covector's grains, as `covector_matches_the_codes_difference` reads them); `None` where a product or the sum
@@ -136,7 +136,7 @@ pub(crate) fn predicted_change(field: &Constitution, g: &[i128], step: &[i128], 
     i64::try_from(total).ok()
 }
 
-/// [measurement; theory, November 12, G96's third branch] **A step's first-order change by founded part**: [`predicted_change`]'s
+/// [measurement] **A step's first-order change by founded part**: [`predicted_change`]'s
 /// sum with each family's terms gathered by the part each entry belongs to (`parts`, [`Constitution::founded_parts`]; index [`PARTS`] the
 /// old entries, which no part holds), each gathered family sum released onto the codes' `2^(−20)` bits as the total releases it.
 /// So the parts sum to the total less the releases' floors, at most one unit a family and part, which a reader keeps as the
@@ -208,7 +208,7 @@ fn price_term(sum: &mut Option<i128>, g: i128, s: i128) {
     *sum = sum.and_then(|a| g.checked_mul(-s).and_then(|p| a.checked_add(p)));
 }
 
-/// [realization; the lead, November 20, the engineering report's host deposit (A4 and the phases read)] **A section's deposit in one pass
+/// [realization] **A section's deposit in one pass
 /// a family**: for each entry, its external step from the moments before (`deposit_step` at its rate), its covector on the step's grain
 /// ([`on_step_grain`]), its moments moved ([`toward`], or opened at its first nonzero covector), its step from the moments after (with its
 /// carried remainder where the learner carries one), and its terms of the four prices: [`predicted_change`]'s sum for the transfer of the
@@ -235,7 +235,7 @@ pub(crate) fn deposit_pass(families: &[(usize, usize, u32)], g: &[i128], first: 
     let last = last.filter(|l| l.step.len() >= n);
     let mut step = vec![0i128; n];
     // The families as a partition: sorted by start, disjoint (the serial passes would have grained an entry once a family it lies in).
-    // [the formal thread's law of November 29 19:25 UTC] each family's fan-in where the step's budget is its chain's ([`Learner::budget`])
+    // each family's fan-in where the step's budget is its chain's ([`Learner::budget`])
     let shaped: Vec<(usize, usize, u32, u64)> = families.iter().enumerate().map(|(i, &(s, l, g))| (s, l, g, budget.and_then(|(b, _)| b.get(i).copied()).unwrap_or(1))).collect();
     let law = budget.map_or(BudgetLaw::Moments, |(_, l)| l);
     let mut sorted: Vec<(usize, usize, u32, u64)> = shaped.into_iter().filter(|&(start, len, _, _)| len > 0 && start < n).collect();
@@ -263,7 +263,7 @@ pub(crate) fn deposit_pass(families: &[(usize, usize, u32)], g: &[i128], first: 
         }
         at = start + len;
         let shift = if grain == MATERIAL_BITS { 40 + grain - 20 } else { 24 + grain - 20 };
-        // [definition; the formal thread's law of November 29 19:25 UTC, Brandon's limb lens of 19:03 UTC] **The step's budget is its
+        // [definition] **The step's budget is its
         // chain's**: in a material map read as rows of its fan-in, each entry's step is divided by its row's and its column's pooled second
         // moments over the map's, `√(R_i C_j / S)` (taken as `⌊√R_i⌋ ⌊√C_j⌋ / ⌊√S⌋ + 1`, each root inside its word), in place of its own
         // `⌊√v⌋ + 1`: the moments are the entries' own and move as they do, and only the divisor is pooled over the chain the entry
@@ -287,7 +287,7 @@ pub(crate) fn deposit_pass(families: &[(usize, usize, u32)], g: &[i128], first: 
             Some(r) => r[start..start + len].chunks_mut(CHUNK).map(Some).collect(),
             None => (0..chunks).map(|_| None).collect(),
         };
-        // [the lead, November 21, E4 of #1088] The moments' carried remainders, chunked as the moments are.
+        // The moments' carried remainders, chunked as the moments are.
         let cars: Vec<Option<(&mut [i32], &mut [i32])>> = match carried.as_mut() {
             Some((cf, cs)) => cf[start..start + len].chunks_mut(CHUNK).zip(cs[start..start + len].chunks_mut(CHUNK)).map(Some).collect(),
             None => (0..chunks).map(|_| None).collect(),
@@ -394,7 +394,7 @@ fn pooled_root(r: &(Vec<i128>, Vec<i128>, i128), i: usize, j: usize) -> i128 {
     r.0[i] * r.1[j] / r.2.max(1) + 1
 }
 
-/// [definition; the lead, November 29 21:50 UTC, on Brandon's limb lens of 19:03 UTC] **Which budget a map's steps share** ([`Learner::budget`]).
+/// [definition] **Which budget a map's steps share** ([`Learner::budget`]).
 /// `Moments`: each entry's divisor is its row's and its column's pooled second moments, the chain's history (`√(R_i C_j / S)` over `v`).
 /// `Present`: each entry's divisor is its chain's present coherent activity, the first moments' squares pooled over its row and its column
 /// (`√(R'_i C'_j / S')` over `m²`), scaled so the map's whole expected gain `Σ m² / divisor` stands at its own law's `Σ m² / (⌊√v⌋ + 1)`:
@@ -446,7 +446,7 @@ fn budget_divisors(law: BudgetLaw, m: &[i128], v: &[i128], cols: usize) -> Vec<i
     }
 }
 
-/// [realization; the formal thread's law of November 29 19:25 UTC] **A material map's deposit under its chain's budget** ([`deposit_pass`],
+/// [realization] **A material map's deposit under its chain's budget** ([`deposit_pass`],
 /// [`Learner::budget`]): the external step from the moments before, read through their pooled divisor; the moments moved as every entry's
 /// are; the step from the moments after, through theirs; the same prices, remainders and carried moments as the entry's own law. Integer
 /// sums, so the bits are the same on any partition of the map.
@@ -505,7 +505,7 @@ fn budget_family(law: BudgetLaw, start: usize, len: usize, cols: usize, grain: u
     Ok(sums)
 }
 
-/// [definition; agent-inferred, November 1] **The field's learner**: the field, the covector's two
+/// [definition] **The field's learner**: the field, the covector's two
 /// moments and the step's rate `2^(−k)`. The deposit is the tower's ([`super::TowerLearner`]),
 /// with one difference: a coordinate's moments open at its own first nonzero covector (`m = g`,
 /// `v = g²`), not at the section the learner first read. The returns and the readout open at zero,
@@ -545,7 +545,7 @@ pub struct Learner {
     /// keyed masks and order moving rather than replaying the first lap's).
     pub laps: u64,
     pub(crate) held: Option<HeldStep>,
-    /// [definition; agent-inferred, November 3, §16.30] Whether a deposited step is held and read on the next regions
+    /// [definition] Whether a deposited step is held and read on the next regions
     /// before it stands (the tower's acceptance 77). The field's law is `false`: a step stands at its size (certified
     /// on its own section, strictly fewer bits there, [`scaled`], until November 5; since then the step fluxes), and the
     /// next regions are read under it as they come. The reason below is the November 3 reading, when the certificate
@@ -556,17 +556,17 @@ pub struct Learner {
     /// section's about as often as gradient noise says, so the read mostly threw away and shrank good steps). `true`
     /// keeps the read as a declared comparison. Not carried in the learner's text.
     pub read_held: bool,
-    /// [definition; theory, November 10 19:05] The founded parts' deposit rates ([`RateParts`]), carried in the learner's text; none
+    /// [definition] The founded parts' deposit rates ([`RateParts`]), carried in the learner's text; none
     /// (every entry at `rate_bits`) in a state without them.
     pub rate_parts: Option<RateParts>,
-    /// [definition; theory, November 12 00:20, the Einstein record's U2] **Each entry's own deposit rate**, in bits (the entry steps at
+    /// [definition] **Each entry's own deposit rate**, in bits (the entry steps at
     /// `2^(−rate)`), set between laps by the host law (`tools/part_rates.py blocks`: every block of the material a part of its own, its
     /// rate following its polarization, under the base word where that stands under the floor's) and carried in the learner's text as a
     /// trailing `rates` line, one count an entry. Where it stands it is every entry's rate ([`Learner::entry_rates`]); the parts'
     /// line is kept beside it for its contacts count. None in a state without the line, and after every growth (the law sets it again) but the
     /// triads' ([`Learner::with_triads`]), which keeps each old entry's own rate and opens the triads' entries at the base rate.
     pub own_rates: Option<Vec<u32>>,
-    /// [definition; the lead, November 17, the step back's record §11] **The store's leak**, in bits: after a section's step every material
+    /// [definition] **The store's leak**, in bits: after a section's step every material
     /// entry relaxes toward rest by `2^(−leak)` of itself, `θ ← θ − release(θ, leak)` (to the nearest grain, a half away from zero, so an
     /// entry under `2^(leak − 1)` grains stands where it is). An entry held by its own rate (past [`HELD_RATE`] bits) is outside the
     /// deposit and does not leak. Why: no store is at rest (CLAUDE.md, November 11): a store holds by upkeep and relaxes through its one
@@ -582,7 +582,7 @@ pub struct Learner {
     /// the leak that keeps a part where it stands is `1 + 2 log₂(rms · 2^rate) − log₂ c` bits, 16 to 23 by block on the floor line of
     /// November 11, and one value rests no two parts alike.
     pub leak: Option<u32>,
-    /// [definition; the formal thread's law of November 29 19:25 UTC, Brandon's limb lens of 19:03 UTC] **The step's budget is its
+    /// [definition] **The step's budget is its
     /// chain's**: where set, each material map's entry steps over its row's and its column's pooled second moments, `√(R_i C_j / S)`, in
     /// place of its own (`budget_family`), so a law active along a chain is not averaged down by every other law that has touched the
     /// same entries. Carried in the learner's text as a trailing `budget` line after the leak's, only where set. Why: her deposit divided
@@ -598,7 +598,7 @@ pub struct Learner {
     /// rate of 16, which is what bars a cooler deposit from being read. Carried in the learner's text as a trailing `remainder` line after
     /// the leak's and only where present; a state without the line has the truncating step.
     pub remainder: Option<Vec<i64>>,
-    /// [definition; the lead, November 21, E4 of #1088 (the precision record §4.4; Lean `HNN/LatticeDeposit`, `release_tracks`)] **The moments'
+    /// [definition] **The moments'
     /// carried remainders**, one a moment an entry, each on the grain `2^(−rate)` of its moment's own grain. Where carried, a moment moves
     /// toward its input as `t = (g − m) + r`, `m ← m + release(t, rate)`, `r ← t − release(t, rate) 2^rate`: what a section's move drops under
     /// the moment's grain waits in `r` and moves the moment when it carries, so the moment stays within a grain of its true mean at any size.
@@ -616,7 +616,7 @@ pub struct Learner {
     /// place under its whole words' standing spread (the rms of a save's end less the mean of the states since the save before), read from
     /// the machine at a save and carried in this line, never a tolerance handed in by number ([`Lattice`]). Carried in the learner's text as
     /// two trailing lines (`lattice`, `lattice_rest`) after the moments' carried lines, and only where present.
-    /// [definition; the run-time thread, November 30] Where the lattice holds a window ([`LatticeWindow`]) the states its spread is read
+    /// [definition] Where the lattice holds a window ([`LatticeWindow`]) the states its spread is read
     /// over are counted here and the lattice is re-founded when the count closes ([`Learner::lattice_tick`]), a third trailing line
     /// (`lattice_window`); without one the trainer re-founds at its saves.
     pub lattice: Option<Lattice>,
@@ -624,13 +624,13 @@ pub struct Learner {
     /// [`Receipt::transfer`]; a reading's operand, not carried in the learner's text, cleared by every growth, and not
     /// kept under the held read (whose next section moves the step before pricing it).
     pub(crate) last: Option<HeldStep>,
-    /// [definition; theory, November 12 (the record of the opening's room, §4 item 5)] **The pass's place** over a store of documents
+    /// [definition] **The pass's place** over a store of documents
     /// ([`StorePass`]), carried as the learner's text's last line and only where present, so every state of the code line reads and
     /// writes byte for byte as before; none on a learner that has not crossed to a store. Kept by every growth.
     pub pass: Option<StorePass>,
 }
 
-/// [definition; theory, November 12 (the record of the opening's room, §4 items 1, 3 and 5)] **A pass's place over a store of
+/// [definition] **A pass's place over a store of
 /// documents**: the store's role read (its prefix, its training store) and the SHA-256 of its `STORE.tsv`, the stretches taken, the law
 /// of a stretch's two draws (contexts and runs each on an octave uniform over `least·[2^0, 2^1)` to `least·[2^(octaves−1), 2^octaves)`),
 /// the section's two declared bounds (its regions' pairs of sites and its sites), and each slice's place, in the store's order: its piece,
@@ -638,7 +638,7 @@ pub struct Learner {
 /// Why in the learner's state (the record §4 items 3 and 5): a section is the unit a deposit consumes, so its extent is law and is carried
 /// in the state, never read from the device or a run's argument; the pass's place is what a continued run reads on from.
 ///
-/// [definition; agent-inferred, November 15, the record of the states a field trains on, §3 and §5] `own`: **the states are the field's
+/// [definition] `own`: **the states are the field's
 /// own**, each stretch's one state the release's own at a crossing of its octaves ([`crate::passage::own_state_of`]) in place of a keyed
 /// draw ([`crate::passage::state_of`]). Written as the word `own` after the bounds and only where set, so every state of the line reads and
 /// writes byte for byte as before. Why in the state: which states a field trains on is law (it sets the temperature the field holds, the
@@ -654,10 +654,10 @@ pub struct StorePass {
     pub sites: u64,
     pub own: bool,
     pub slices: Vec<PassSlice>,
-    /// [definition; agent-inferred, November 16, the theory thread's Build B of 18:58 UTC] The world that answers the field's act, where one
+    /// [definition] The world that answers the field's act, where one
     /// is joined ([`PassWorld`]).
     pub world: Option<PassWorld>,
-    /// [definition; agent-inferred, the lead, November 18, the audit of that day §1.4 and the night's text run] **The frontier's share**: of
+    /// [definition] **The frontier's share**: of
     /// every eight stretches, keyed by the stretch's count, this many are read at the frontier ([`crate::passage::frontier_cut_of`],
     /// [`crate::passage::frontier_state_of`]): the context known and the next place alone open, the region ending there, which is the
     /// state a writer in place order meets at every place it writes. Zero where the pass has none. Written as the line's last two words,
@@ -667,25 +667,25 @@ pub struct StorePass {
     /// fifteen passes compared there alone took the panel written one place a read from 38% to 76% of its words in the lexicon (the
     /// level's design record of November 17, §12).
     pub frontier: u64,
-    /// [definition; the lead, November 18, the frontier record §6; `agent-inferred`] **The frontier's stretches are read as known streams**
+    /// [definition] **The frontier's stretches are read as known streams**
     /// ([`crate::field::Region::before`]): each known place of a stretch at the frontier hears only what stands before it, which is the row a
     /// passage read by two streams gives its open place ([`crate::field::Constitution::strand_pass`]), so a state trained on it stands in
     /// the regime that read is in. Written as the word `before` after the frontier's share (`frontier E before`), only where set; a pass
     /// with no frontier share has none.
     pub before: bool,
-    /// [definition; the lead, November 18, the frontier record §6; `agent-inferred`] **The frontier's stretches are read by two streams**
+    /// [definition] **The frontier's stretches are read by two streams**
     /// ([`crate::field::Region::strand`]): the stretch is its known stream and an open place at every place, so every place of it is
     /// compared at its own frontier in one forward, where a stretch read at the frontier compares its last place alone. Written as the
     /// word `strand` after the frontier's share (`frontier E strand`), only where set, and never beside `before`.
     pub strand: bool,
-    /// [the lead, November 18] **Their odd strand contacts face the past** ([`crate::field::Region::past`]): the word `past` after
+    /// **Their odd strand contacts face the past** ([`crate::field::Region::past`]): the word `past` after
     /// `before` or `strand` (`frontier E strand past`), only where set.
     pub past: bool,
-    /// [the lead, November 18, the record of the two streams §15] **Their row of the site after reads the second site before**
+    /// **Their row of the site after reads the second site before**
     /// ([`crate::field::Region::second`]): the word `second` last, after `before` or `strand` and after `past` where that stands
     /// (`frontier E strand past second`), only where set.
     pub second: bool,
-    /// [definition; the lead, November 21, Brandon's 04:54Z] The terrain whose own records the pass meets beside its slices, held by its
+    /// [definition] The terrain whose own records the pass meets beside its slices, held by its
     /// tension ([`PassTerrain`]); written as its own line after the pass line, only where set.
     pub terrain: Option<PassTerrain>,
     /// [definition; the lead, November 24, Brandon's 21:57Z ("ultimately I'd prefer simultaneous"); `agent-inferred`, a guess at the law
@@ -697,7 +697,7 @@ pub struct StorePass {
     /// with one (as its quota alone where none has). Written as its own line `tension T₀ … T_(k−1)` after the pass's (and its terrain's),
     /// only where set.
     pub slice_tension: Option<Vec<u64>>,
-    /// [definition; the lead, November 25, W113s's reading and Brandon's 03:03Z] **Each slice's own clock under its tension**:
+    /// [definition] **Each slice's own clock under its tension**:
     /// `c_s = Σ places / p_s` over the stretches it gave since its tension was set, `p_s = quota_s T_s / Σ_r quota_r T_r` its share of her
     /// news when it was read ([`crate::passage::clock_step`]), so the clock counts the passage's own places and a slice is due again a gap of
     /// `1/p_s` of them after its last read. Where the tensions are set the cut takes the slice whose clock stands furthest behind
@@ -708,7 +708,7 @@ pub struct StorePass {
     /// against 2,253 and 94,646 regions on its control. Written as a line `clock C₀ … C_(k−1)` after the tension line, only where the
     /// tensions are set; a tension line with no clock line reads every clock at zero.
     pub slice_clock: Option<Vec<u128>>,
-    /// [definition; the lead, November 25, Gemini Neon's audit relayed by Brandon (a coprime-stride walk); W113s's reading] **Each slice's
+    /// [definition] **Each slice's
     /// pieces walked on a golden stride**: where set, slice `s`'s pieces from `W_s` on (the count it had finished when the walk was set) are
     /// read in the order `W_s + (k g) mod M`, `M` the pieces left and `g` the stride nearest `M (√5 − 1)/2` coprime to `M`
     /// ([`crate::passage::golden_stride`]), so every piece is still read once a pass and the slice's stretches are spread over the whole
@@ -716,7 +716,7 @@ pub struct StorePass {
     /// toward the stretch she is in: on W113s wikidata, read at nearly three times its control's regions, coded its held stretches 0.048
     /// nats a place dearer. Written as a line `walk W₀ … W_(k−1)` after the clock line (or the tension line, or the pass's), only where set.
     pub slice_walk: Option<Vec<u64>>,
-    /// [definition; the lead, November 25, Brandon's 05:32Z and 06:14Z: power at her ports, foveated, read by a flock] **Each slice's trail
+    /// [definition] **Each slice's trail
     /// and its looks**: `(trail, looks)` a slice, the trail a store of the out-of-sample work a deposit did on the slice's stretches (millionths
     /// of a bit a place, `STORE_TRANSFER`), charged at each reading by `(x − trail)/R` with `R` the readings in a mean's window (its fade,
     /// the line's own clock), and the looks the stretches the slice has given since the trail was set. Where set, the cut takes the slice
@@ -725,12 +725,12 @@ pub struct StorePass {
     /// in a shorter look (W115t: looks shortened to the least octave cost their slices 0.03 to 0.05 nats a place).
     /// Written as a line `trail T₀ … T_(k−1) looks L₀ … L_(k−1)` after the walk line, only where set.
     pub slice_trail: Option<(Vec<i64>, Vec<u64>)>,
-    /// [definition; the lead, November 25, Fable's construction (the cut ruler's record of that day)] **The pass reads a slice's
+    /// [definition] **The pass reads a slice's
     /// consecutive stretches as one passage**: a section's stretches of one slice that follow each other in its text (none ending its
     /// piece before the next begins) are read as one region up to the field's reach, each stretch's first place a cut at the joined
     /// mask (`Region::stretches`). Written as a line `joined` after the trail's, only where set.
     pub joined: bool,
-    /// [definition; the lead, November 26, the formal thread's lever after the class hairs (the cut record's §8.3 and §11)] **A joined
+    /// [definition] **A joined
     /// passage heard whole**: with [`StorePass::joined`], its stretches are one region with no cut between them, so every open place hears
     /// every definite site of the stretches before its own, sharply, by the law; the same bound on its length and its pairs. Written as
     /// the line `joined whole` in place of `joined`, only where set.
@@ -760,7 +760,7 @@ pub struct PassTerrain {
     pub met: u64,
     pub tension_world: u64,
     pub tension_passage: u64,
-    /// [definition; the lead, November 21, W77's read at section 2000; `agent-inferred`] **The writer's state**: each region's records but its
+    /// [definition] **The writer's state**: each region's records but its
     /// last stand known whole, and the last record's answer is open from a keyed place to its line feed, where the region ends: the state a
     /// write in place order meets at that place (every earlier place known, nothing to its right). Where unset, every record's answer is
     /// open at once with the next record known to its right. Why: at W77's section 2000 (1.36 million records met, every answer open at
@@ -768,7 +768,7 @@ pub struct PassTerrain {
     /// form, while the November 17 dwell that founded sums compared a keyed part of a record's answer with the region ending there. Written
     /// as the word `suffix` after the four counts, only where set.
     pub suffix: bool,
-    /// [definition; the lead, November 21, the dwells of that morning] **Read by two streams**: each region is read as the pass reads its
+    /// [definition] **Read by two streams**: each region is read as the pass reads its
     /// frontier where the pass's word is `strand` ([`crate::region::OwnedRegion::strand`], with the pass's `past` and `second`), every place
     /// compared at its own frontier, the expressions' places with the answers'. Why: a dwell on sums from L76's end founded the held digit
     /// in two-sided regions (0.0005 nats) and wrote 0 of 95 held sums free, and the same dwell read by two streams wrote 67 of 96: the
@@ -776,27 +776,27 @@ pub struct PassTerrain {
     /// every place of its regions, the expressions' irreducible news included (`agent-inferred`: its share falls only as far as the
     /// answers' news does). Written as the word `strand` after the four counts, only where set, never beside `suffix`.
     pub strand: bool,
-    /// [definition; the lead, November 29, Brandon's direction of 19:15 UTC] **The sentence world beside the arithmetic one**: the regions'
+    /// [definition] **The sentence world beside the arithmetic one**: the regions'
     /// kinds turn over the arithmetic world's six and then the sentence world's four (`athena::sentences`), a regular language of sentences
     /// whose grammar recurs and whose answers are fixed by agreement, so every kind is met alike. Written as the word `sentences` last, only
     /// where set. Why: composition carried where one law recurs over short chains of units (67 of 96 held records whole at W136k) and no
     /// prose sentence held; a sentence world one level up gives words the slots their neighbours fill.
     pub sentences: bool,
-    /// [definition; the lead, November 30, the subject form's premise] **The sentence world written as plain sentences**: where set (beside
+    /// [definition] **The sentence world written as plain sentences**: where set (beside
     /// `sentences`), a sentence record is its expression, a space, its answer and a full stop (`the dogs near a red woman run.`), and under
     /// `strand` every place of it is compared, its subject's places with its answer's. Written as the word `plain` after `sentences`, only
     /// where set. Why: answers-only regions left the subjects' places with no comparison, and from section 200 to 600 her own code there
     /// rose about 0.4 bits a place while the bank's join cost them 0.035; and the equals sign's own place coded at 9.9 bits, a frame unlike
     /// her prose, where every place compared at once cost her cut rows +0.037 nats a place (the record of November 28 §22).
     pub plain: bool,
-    /// [definition; the run-time thread's law of November 30 02:36 UTC] **One tension a world**: where set (beside `sentences`), the
+    /// [definition] **One tension a world**: where set (beside `sentences`), the
     /// sentence world's tension `T_s` and its own count of records met; `tension_world` is then the arithmetic world's alone, and each
     /// world takes `sites · T_k / (T_p + T_a + T_s)` of a section, its regions drawn in its own turn of kinds, so a world's misses raise its
     /// own share (as the slices' tensions have since November 24). Written as `worlds T_S MET_S` last, only where set. Why: one budget and
     /// one tension over both worlds left arithmetic 0.355 of the terrain's sites (a sentence region is 97.6 sites, an arithmetic one 35.8),
     /// 0.37 of the line's arithmetic records a section for 1,400 sections, and its panel fell from 64 to 69 of 96 whole to 49 to 53.
     pub worlds: Option<(u64, u64)>,
-    /// [definition; the run-time thread's law of November 30 05:07 UTC] **A region's count of records drawn**: where set, a region holds
+    /// [definition] **A region's count of records drawn**: where set, a region holds
     /// a count of records drawn at its first record's key as a stretch's context is drawn ([`crate::passage::lengths_of`]): on an octave
     /// uniform over `[1, 2)` to `[RECORDS/2, RECORDS)` and uniform within it, so `RECORDS` (a power of two, two or more) bounds a region's
     /// count from above ([`PassTerrain::region_records`]), and a region's kind is drawn at that key too, since the count of records met
@@ -822,7 +822,7 @@ pub struct PassTerrain {
     /// tension does not see: a kind whose records repeat (the products' 1,000 expressions) reads cheap on the records it trains and
     /// says nothing of its held ones; a kind's tension is its news only where its records do not repeat.
     pub kinds: Option<TerrainKinds>,
-    /// [definition; the run-time thread's law of November 30 05:27 UTC; `agent-inferred`] **The tensions read where the law is compared**:
+    /// [definition] **The tensions read where the law is compared**:
     /// where set (beside `kinds`), a kind's tension is the comparison's own code at the places its world's law fixes (its answers and
     /// their line feeds, [`crate::realization::Receipt::final_places`]) and the passage's the comparison's own code at its compared places
     /// ([`crate::realization::Receipt::finals`]), in place of the opening's code over every compared place. Written as the word `answers`
@@ -833,7 +833,7 @@ pub struct PassTerrain {
     /// from November 21 to 29 the terrain's tension stood at 1.32 to 1.45 bits a place and it held 25 to 31% of every section's sites
     /// whatever its answers cost. A tension is the news a reader can still absorb, read at the face the law is compared at.
     pub answers: bool,
-    /// [definition; the lead, November 30, the run-time thread's world of 06:10 UTC] **The cross world in place of the arithmetic one's
+    /// [definition] **The cross world in place of the arithmetic one's
     /// records** (`athena::world::cross_record`): where set, the arithmetic world's regions hold sums and differences as before, products
     /// of a first operand of one to five digits by one digit, and closes, copies and reversals each over one of four sets of symbols (the
     /// digits, the lowercase letters, the capitals, the opening brackets), every set under every move's word; a first operand of four
@@ -843,37 +843,37 @@ pub struct PassTerrain {
     /// against 0.961 for sums: the moves were keyed by the symbols they had moved and the products recited, and a law is a move only
     /// where it stands over symbols and lengths that its records vary.
     pub cross: bool,
-    /// [definition; the lead, November 30, the coordinator's ask of 12:36 UTC] **Wide products in place of the arithmetic world's**
+    /// [definition] **Wide products in place of the arithmetic world's**
     /// (`athena::world::wide_record`): where set (never beside `cross`, which holds them), the arithmetic world's products are a first
     /// operand of one to five digits by one digit, a first operand of four digits never written, and every other kind is the world's own.
     /// Written as the word `wide` last, only where set. Why: at T5's states the held products of two digits by one were written whole in
     /// 0.480 of their records against 0.961 for sums, on 1,000 expressions that repeat: a product's law is read where its operand's length
     /// varies, one width held out.
     pub wide: bool,
-    /// [definition; the lead, November 30, the run-time thread's read of 13:49 UTC] **The cross world with its held pair shown**
+    /// [definition] **The cross world with its held pair shown**
     /// (`athena::world::cross_record_shown`): where set (only beside `cross`), the reversal on the capitals is written, so every move
     /// stands over the digits, the capitals and the brackets and the lowercase letters stay held under every move. Written as the word
     /// `shown` after `cross`, only where set. Why: a lock pays in full any part of a key its probe lacks, and at K's state the reversal's
     /// address read the capitals at 0.010 where the copy's, shown on them, read 0.913; a move shown on two sets of many symbols is read on
     /// a third it was never shown on.
     pub shown: bool,
-    /// [definition; the lead, November 30, GUESS_P3's miss] **Products in every arithmetic region** (`athena::world::product_record`):
+    /// [definition] **Products in every arithmetic region** (`athena::world::product_record`):
     /// where set (never beside `cross` or `wide`), every region of the arithmetic world holds the wide products' records whatever its
     /// kind. Written as the word `products` last, only where set. Why: at WC's section 2,000 the products by 2 to 9 past two digits
     /// write the length and the two end places and miss the interior at chance while the single-digit table stands at 16 of 24, read in
     /// a fifth of the regions a kind; products alone read whether the interior waits on the table or on the carry's composition.
     pub products: bool,
-    /// [definition; the lead, November 30, the run-time thread's form of 17:08 UTC] **The cross world with mixed lines**
+    /// [definition] **The cross world with mixed lines**
     /// (`athena::world::cross_record_mixed`): where set (only beside `cross`), half the copies and reversals are mixed lines, each item a
     /// mark of punctuation no move writes with probability one half and otherwise a symbol of the digits, capitals or brackets. Written as
     /// the word `mixed` after `cross` (and `shown`), only where set. Why: the second face's split is deposited only where her face and the
     /// head's shares differ on the written symbol, and on the shown world they tie at every answer (the run-time thread's read of DHE).
     pub mixed: bool,
-    /// [definition; the lead, November 30, the run-time thread's ask of 17:33 UTC] **Mixed lines of the shown symbols alone**
+    /// [definition] **Mixed lines of the shown symbols alone**
     /// (`athena::world::cross_record_mixed_unmarked`): where set (only beside `mixed`), a mixed line holds no mark of punctuation. Written
     /// as the word `unmarked` after `mixed`. Why: it parts the mixing of sets from the marks no move writes.
     pub unmarked: bool,
-    /// [definition; the lead, December 2, the formal thread's G62 of 16:30 UTC] **Moves at every length**
+    /// [definition] **Moves at every length**
     /// (`athena::world::cross_record_lengths`): where set (only beside `cross`), each move's operand (a close's, a copy's, a reversal's,
     /// a mixed line's) holds `L` items drawn with weight `1/L` over one to forty-eight, none privileged, in place of two to seven. Written
     /// as the word `lengths` after `mixed` (and `unmarked`), only where set. Why: a world whose copies end by their seventh item teaches a
@@ -881,14 +881,14 @@ pub struct PassTerrain {
     /// Z5's lined long copies her face ended the line at 0.88 to 0.9997 after the sixth to eighth item where the switch stood at its prior
     /// (GUESS_F1, the read at the separator).
     pub lengths: bool,
-    /// [definition; the lead, December 2, Brandon's lens of 18:12 UTC and the formal thread's unfolding record] **Products unfolded**
+    /// [definition] **Products unfolded**
     /// (`athena::world::unfolded`): where set (only beside `cross`), a product's answer is the chain of its states, each line one division
     /// with remainder of the line above (`839 * 3 + 0 9` … `25179`), a one-place operand's the plain answer. Written as the word
     /// `unfolded` after `lengths`, only where set. Why: her one lock is a written symbol, and her misses at the products are a bit passed
     /// silently through fading stores (27 of 32 missed sums one digit off by one; the held width four of the wrong length in 49 of 51);
     /// a chain whose every line keeps the class puts each computed symbol's operands on the line above it at held lags.
     pub unfolded: bool,
-    /// [definition; the lead, December 2, the formal thread's worked chain (the unfolding record §11)] **Products worked**
+    /// [definition] **Products worked**
     /// (`athena::world::worked`): where set (only beside `cross`, never beside `unfolded`), a product's answer is its worked chain, each
     /// step a state, the head's product and the head's sum as the world's plain records, so the head's operands stand where her table
     /// stands. It may stand beside `rules` (whose sentence gives the share). Written as the word `worked` after `unfolded`'s place, only
@@ -896,7 +896,7 @@ pub struct PassTerrain {
     /// agreed in 5 of 108 teacher-forced lines whose multiplier was 2 or more, where her own plain one-place products agreed in 1,101 of
     /// 1,121: her table answers at a plain record's place and not at a long line's head.
     pub worked: bool,
-    /// [definition; the lead, December 2, the formal thread's V1 world (`athena::world::rules_record`)] **Products under the rules that answer
+    /// [definition] **Products under the rules that answer
     /// them**: where set (only beside `cross`, never beside `unfolded`), a product's record is the rules world's: the table's
     /// lines, a record a line, then the product `A * m` in a radix drawn three to ten (seven held), as its expression, and its worked chain
     /// in that radix as its answer, so each meeting of the chain is a read of a line above. It may stand beside `worked`, and where both
@@ -909,7 +909,7 @@ pub struct PassTerrain {
     /// and 0.65 through the four arms after it, none of which wrote worked chains in base ten, so the rules world is kept beside the
     /// chains that built the wheels rather than in their place.
     pub rules: bool,
-    /// [definition; the formal thread, December 3, the table world (`athena::world::table_record`)] **Products under a table of drawn
+    /// [definition] **Products under a table of drawn
     /// letters**: where set (only beside `cross`, never beside `unfolded` or `worked`), a product's record is the table world's: the table
     /// of letters drawn afresh at the record's key, its expressions with their whole records, and the last question's chain as its answer.
     /// It may stand beside `rules`, and where both stand a product's record is the rules world's at an even key and the table world's at
@@ -917,7 +917,7 @@ pub struct PassTerrain {
     /// only where set. Why: no answer of this world stands anywhere but in the table above the question, so a record's value is read from
     /// the passage or it is not had; the rules world still writes arithmetic her stores of base ten answer beside the table.
     pub tables: bool,
-    /// [definition; the lead, December 3, the Opus lead's order of 18:55 UTC (the binary diet)] **Arithmetic in radix two beside the
+    /// [definition] **Arithmetic in radix two beside the
     /// cross world's** (`athena::world::binary_record`): where set (only beside `cross`), a sum's, a difference's or a product's record at
     /// a key the world's mixer picks one time in four (`athena::world::binary_at`; a quarter of each kind's records, beside whatever world
     /// the other words give the rest) is the binary world's of that kind: its operands in radix two, a product's multiplier of two or three places, and its
@@ -926,7 +926,7 @@ pub struct PassTerrain {
     /// (atlas `radix.uncoupled-bank-dihedral`), which in radix two holds for the ring of three, and the chain's moves are the same in
     /// every radix; a quarter keeps three of four records of each kind as the line wrote them (`agent-inferred`).
     pub binary: bool,
-    /// [definition; the lead, November 30, Brandon's message of 17:46 UTC] **The code world beside the arithmetic**
+    /// [definition] **The code world beside the arithmetic**
     /// (`athena::code::record`): where set, the terrain's kinds hold the code world's eight after the arithmetic world's (and the sentence
     /// world's where it stands), each a one-line Python expression and what the interpreter prints, written `>>> EXPRESSION`, a line feed,
     /// the value; under one tension a kind each is held by its own tension. Written as the word `code` last, only where set, and refused
@@ -937,7 +937,7 @@ pub struct PassTerrain {
 /// [definition; [`PassTerrain::kinds`]] Each kind's store (the code it holds, millionths of a bit, and the places that code stands on;
 /// its tension is the one over the other), the sites each kind is owed and the count of turns taken, the arithmetic world's kinds first.
 ///
-/// [the run-time thread, November 30 06:50 UTC; `agent-inferred`] **A kind's tension is a store, a kind is owed sites, and every kind
+/// **A kind's tension is a store, a kind is owed sites, and every kind
 /// has its turn.** The first form (05:27 UTC) held a kind's tension as its last section's reading and a clock a kind that stepped by
 /// its places over that reading's share ([`crate::passage::clock_step`]). At a share of a few regions a section a reading stands on
 /// one or two records, whose code is nearly nothing on most draws and large on a few, and a rate taken as places over a reading is the
@@ -1291,12 +1291,12 @@ impl PassTerrain {
     }
 }
 
-/// [definition; the lead, November 23, an act answered in kind] **The terrain's world**: a world whose slice is this name answers her acts
+/// [definition] **The terrain's world**: a world whose slice is this name answers her acts
 /// on the terrain's records ([`PassTerrain`]) in place of a slice's stretches (`athena`'s `set-world ... terrain EVERY RECORDS RUN`); no
 /// slice of a store bears it. Its records count is one or more: it is a world of records, never a draft world.
 pub const TERRAIN_WORLD: &str = "terrain";
 
-/// [definition; agent-inferred, November 16, the theory thread's Build B of 18:58 UTC, the friction record §3 and §5] **A world joined at the
+/// [definition] **A world joined at the
 /// pass's boundary**: a receiver outside the machine that answers the field's own act. One stretch in `every` of the slice `slice` (keyed by
 /// the stretch's count) becomes an act: its last `records` whole lines are the prompt, the field releases `run` places after them (its
 /// draft), and the world appends its reaction to the draft, which is the only part of the region compared; the prompt and the draft are
@@ -1308,7 +1308,7 @@ pub const TERRAIN_WORLD: &str = "terrain";
 pub struct PassWorld {
     pub slice: String,
     pub every: u64,
-    /// [definition; the lead, November 23; `agent-inferred`] Zero: **a draft world**. Its act is
+    /// [definition] Zero: **a draft world**. Its act is
     /// the stretch itself: the field drafts the stretch's last `run` places from the places before them, and the stretch is read by two
     /// streams with the draft in its known stream and the passage's own symbols what every place is compared with
     /// ([`crate::field::Region::targets`]). The passage's symbol at a drafted place is no function of the draft, so the draft carries no
@@ -1320,7 +1320,7 @@ pub struct PassWorld {
     /// against the passage is not play, which has no right answer and is answered in kind).
     pub records: u64,
     pub run: u64,
-    /// [definition; theory, November 16 20:39Z] Whether each act's draft is redrawn once after its predicted reaction is drawn
+    /// [definition] Whether each act's draft is redrawn once after its predicted reaction is drawn
     /// ([`Constitution::refine_drafts`]): one where it is, written as a fifth word of the clause only where set, so a clause without it reads
     /// and writes as before.
     pub refine: u64,
@@ -1423,14 +1423,14 @@ impl StorePass {
     }
 }
 
-/// [definition; the lead, November 21, E5 of #1088; re-founded November 22] A learner's lattice ([`Learner::lattice`]): each family's unit,
+/// [definition] A learner's lattice ([`Learner::lattice`]): each family's unit,
 /// the standing spread of its whole words (read part plus rest), the root mean square of a save's end less the mean of the states since the
 /// save before, on `2^(−MATERIAL_BITS)` whatever the family's grain (zero for a family that did not move), one a family of
 /// [`Constitution::families_all`]; and each entry's rest under its read part, on its family's grain.
 /// A family of spread `σ` reads its entries on the power of two one place under `σ`'s own ([`Lattice::places`]): the static rent of a place
 /// is `R (u/σ)² / 12` (the record's §3) and a store that jitters by `σ ≥ u` is read without bias (its frozen error, §6, under `10^(−9)` of a
 /// grain), so one place under is under a 48th of the store's own heat; a family that did not move is read whole.
-/// [definition; the run-time thread, November 30] **The window is the lattice's own** ([`LatticeWindow`]): where set, the states the
+/// [definition] **The window is the lattice's own** ([`LatticeWindow`]): where set, the states the
 /// spread is read against are counted in the learner's state, the lattice is re-founded when that count closes
 /// ([`Learner::lattice_tick`]), and a save is a write. Where it is not set the trainer re-founds at its saves, as built on November 22.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -1440,7 +1440,7 @@ pub struct Lattice {
     pub window: Option<LatticeWindow>,
 }
 
-/// [definition; the run-time thread, November 30] **The lattice's window**: `every`, the count of sections a spread is read over, and the
+/// [definition] **The lattice's window**: `every`, the count of sections a spread is read over, and the
 /// whole words' sum over the states met since the lattice was last re-founded (fewer than `every`). Carried in the learner's text as one
 /// trailing line after the lattice's two, `lattice_window EVERY STATES` and then one sum an entry where a state has joined.
 /// Reason: the spread is a save's end less the mean of the states since the save before, and for a store that walks that difference
@@ -1462,7 +1462,7 @@ impl LatticeWindow {
     }
 }
 
-/// [definition; the lead, November 22] **Each family's standing spread**: the root mean square of `end − mean` over its entries, each
+/// [definition] **Each family's standing spread**: the root mean square of `end − mean` over its entries, each
 /// difference on `2^(−MATERIAL_BITS)` (a family on a coarser grain shifted up), rounded down; one a family of `families`.
 pub fn family_spreads(families: &[(usize, usize, u32)], end: &[i64], mean: &[i64]) -> Vec<u64> {
     families
@@ -1521,7 +1521,7 @@ impl Lattice {
 }
 
 impl Learner {
-    /// [definition; the lead, November 22, the second precision pass] **The learner's whole words**: each entry's read part plus its rest
+    /// [definition] **The learner's whole words**: each entry's read part plus its rest
     /// ([`Learner::lattice`]), or its material where no lattice is set.
     pub fn whole_material(&self) -> Vec<i64> {
         match &self.lattice {
@@ -1530,7 +1530,7 @@ impl Learner {
         }
     }
 
-    /// [definition; the lead, November 24] **The learner with its lattice folded back into its material**: every entry its whole word (read
+    /// [definition] **The learner with its lattice folded back into its material**: every entry its whole word (read
     /// part and rest summed), no lattice set, every other line kept, so a growth that refuses a lattice can found its parts and the lattice
     /// be founded again after it ([`Learner::with_lattice_from`]). Refused where a whole word passes the material's 32-bit carrier.
     pub fn unlatticed(&self) -> Result<Self> {
@@ -1547,7 +1547,7 @@ impl Learner {
         Ok(out)
     }
 
-    /// [definition; the lead, November 22, the second precision pass (G-R5)] **The learner whose forward reads each family's read part on a
+    /// [definition] **The learner whose forward reads each family's read part on a
     /// lattice one place under its own spread** ([`Lattice`]), the spread read from this state as a save's end and `mean`'s whole words as the
     /// mean of the states before it: every entry split into its read part and its rest, so the whole word is this state's and every face
     /// reads the read part. Every other line is kept. Refused where a lattice is set or on a mean of another material.
@@ -1606,7 +1606,7 @@ impl Learner {
         Ok(moved.len())
     }
 
-    /// [definition; the run-time thread, November 30] **The learner whose lattice holds its own window** ([`LatticeWindow`]): `Some(every)`
+    /// [definition] **The learner whose lattice holds its own window** ([`LatticeWindow`]): `Some(every)`
     /// opens a window of `every` sections with no state joined, `None` takes the window off (the trainer then re-founds at its saves);
     /// every other line is kept. Refused without a lattice and for a window of no section.
     pub fn with_lattice_window(&self, every: Option<u64>) -> Result<Self> {
@@ -1620,7 +1620,7 @@ impl Learner {
         Ok(out)
     }
 
-    /// [definition; the run-time thread, November 30] **A section's tick of the lattice's window**, taken once after each section's
+    /// [definition] **A section's tick of the lattice's window**, taken once after each section's
     /// deposit: the whole words join the window's sum, and where the window then holds its `every` states the lattice is re-founded
     /// from their mean ([`Learner::refound_lattice`]) and the window opens again. Returns the families re-founded where the window
     /// closed, and `None` otherwise and where no window is set. The clock is the state's: a run cut at any section and taken up from
@@ -1642,7 +1642,7 @@ impl Learner {
         Ok(Some(self.refound_lattice(&values)?))
     }
 
-    /// [measurement; the lead, November 21, the precision pass's G-W4] The deposit's two moments, one entry each for the material: a reading.
+    /// [measurement] The deposit's two moments, one entry each for the material: a reading.
     pub fn moments(&self) -> (&[i128], &[i128]) {
         (&self.first, &self.second)
     }
@@ -1693,7 +1693,7 @@ impl Learner {
         Ok((faces, None, Some(next)))
     }
 
-    /// [definition; agent-inferred, November 1] **The held step read on regions it was not fit
+    /// [definition] **The held step read on regions it was not fit
     /// on** (the tower's acceptance 77, `TowerLearner::next_section`): the regions are read under
     /// the material before the step (`old`), and the step's size is read on them by [`scaled`]
     /// against `old`, standing where it codes them no higher. A refused step leaves the material
@@ -1725,9 +1725,9 @@ impl Learner {
     /// [`Learner::section`] on a declared realization of the field's read and return; the step
     /// is deposited at its size, and the moments and the step stay on the host.
     pub fn section_realized(&mut self, regions: &[Region], realization: &mut dyn Realization) -> Result<Receipt> {
-        // [the lead, November 24] The rings' skins formed from the fades the material holds now ([`Declaration::fade`]).
+        // The rings' skins formed from the fades the material holds now ([`Declaration::fade`]).
         self.field.refresh_fade()?;
-        // [the lead, November 27] And the level's, where its rings hold their fades (`Constitution::with_level_fade`).
+        // And the level's, where its rings hold their fades (`Constitution::with_level_fade`).
         if let Some(s) = self.field.scale.as_deref_mut() {
             s.coarse.refresh_fade()?;
         }
@@ -1736,9 +1736,9 @@ impl Learner {
             SECTION_PARTS[k].fetch_add(part.elapsed().as_nanos() as u64, std::sync::atomic::Ordering::Relaxed);
             part = std::time::Instant::now();
         };
-        // [realization; theory, November 13, P58 item 3] With no held step and no port the comparison reads each open site's face at its
+        // [realization] With no held step and no port the comparison reads each open site's face at its
         // class alone, so the realization is asked for those words ([`Realization::read_and_return_at_class`]); the same pairs.
-        // [theory, November 13, P60 item 1d] Where the field has the opening's lift the call returns its codes beside the faces and the covector.
+        // Where the field has the opening's lift the call returns its codes beside the faces and the covector.
         let (faces_old, g, next, codes) = if self.held.is_none() && regions.iter().all(|r| r.port.is_none()) {
             let (at_class, g, codes) = realization.read_and_return_opening(&self.field, regions)?;
             mark(0);
@@ -1751,7 +1751,7 @@ impl Learner {
         };
         let opening: Vec<(i64, usize)> = codes.iter().map(|c| (c.iter().flatten().sum(), c.iter().flatten().count())).collect();
         let mut g = g.ok_or(TowerError::Refused("a section's opening read returned no covector"))?;
-        // [definition; the lead, December 2, the formal thread's G22] **The key's own gain** ([`crate::field::fovea::FoveaRows::gain`]): where it
+        // [definition] **The key's own gain** ([`crate::field::fovea::FoveaRows::gain`]): where it
         // stands the key's entries (the slopes over the question and the act's bias) leave the deposit, and each act the section read takes
         // its Laplace step in the passage's order from the read's own terms ([`Realization::switch_rows`]); the bias outside every act keeps
         // the deposit at the line's rate.
@@ -1767,7 +1767,7 @@ impl Learner {
             g.resize(self.field.material_len(), 0);
             g[range.clone()].fill(0);
         }
-        // [the lead, December 2, the formal thread's G26] where the kinds' key reads the question alone, its slopes over her read take no
+        // where the kinds' key reads the question alone, its slopes over her read take no
         // covector and stand where they were founded (at zero)
         let held_read: Vec<std::ops::Range<usize>> = match (self.field.fovea.as_ref(), self.field.fovea_at()) {
             (Some(f), Some(at)) => {
@@ -1785,14 +1785,14 @@ impl Learner {
             g.resize(self.field.material_len(), 0);
             g[r.clone()].fill(0);
         }
-        // [definition; the lead, November 24] The level's own lane holds its other writers and the prolongation's other rows at zero: their
+        // [definition] The level's own lane holds its other writers and the prolongation's other rows at zero: their
         // covector is none ([`Constitution::level_lane_held`]).
         if let Some(held) = self.field.level_lane_held()? {
             for i in held {
                 g[i] = 0;
             }
         }
-        // [definition; the lead, November 30] The symbol's word takes the fold of its tables' covector ([`crate::field::symbol_word::fold`]).
+        // [definition] The symbol's word takes the fold of its tables' covector ([`crate::field::symbol_word::fold`]).
         let word = self.field.word.as_ref().map(|w| (w.periods.clone(), w.key.clone(), w.pure)).zip(self.field.word_at());
         if let Some(((periods, key, _), (base, tables))) = &word {
             g.resize(self.field.material_len(), 0);
@@ -1809,8 +1809,8 @@ impl Learner {
         let sites = spans.iter().filter(|s| s.0 > 0).map(|s| s.1 as usize).sum::<usize>()
             + regions.iter().filter_map(|r| r.port.map(|p| (p.start..p.stop.unwrap_or(r.classes.len()).min(r.classes.len())).filter(|&t| r.unresolved[t] && p.heard.is_none_or(|h| h[t])).count())).sum::<usize>();
         mark(1);
-        // [the unified-theory reading of November 6, 08:54] The external price is the step the moments would deposit before this section
-        // moves them, priced on this section: a step this section never shaped. [realization; the lead, November 20] The transfer, the
+        // The external price is the step the moments would deposit before this section
+        // moves them, priced on this section: a step this section never shaped. [realization] The transfer, the
         // external step and its price, the covector's grains, the moments, the step and its prices are one pass a family ([`deposit_pass`]),
         // every bit as the serial passes formed them; the parts `2`, `3`, `5`, `6`, `7`, `9`, `10` and `12` of [`SECTION_PART_NAMES`] read zero.
         let rates = self.entry_rates();
@@ -1824,7 +1824,7 @@ impl Learner {
         let pass = deposit_pass(&families, &g, &mut self.first, &mut self.second, &rates, self.remainder.as_deref_mut(), carried, last.as_ref(), &parts, shapes.as_ref().map(|(s, l)| (&s[..], *l)))?;
         drop(g);
         let DepositPass { mut step, transfer, external, predicted, parts: predicted_parts } = pass;
-        // [the lead, December 2, the formal thread's G22] the key moves by its own gain, act by act, before the rest of the step lands
+        // the key moves by its own gain, act by act, before the rest of the step lands
         for r in &held_read {
             step[r.clone()].fill(0);
         }
@@ -1836,12 +1836,12 @@ impl Learner {
                 f.gain_step(row.g, &row.question, ln2)?;
             }
         }
-        // [definition; the lead, November 30] A table row moves by its own term's step and its rings' terms' steps
+        // [definition] A table row moves by its own term's step and its rings' terms' steps
         // ([`crate::field::symbol_word::unfold`]); the step held for the next section's transfer keeps the word's entries at zero, since
         // their move stands in the rows' step and is priced there once.
         let word_entries = match &word {
             Some(((periods, key, pure), (base, tables))) => {
-                // [the lead, November 30] A pure word's rows take no step of their own (`SymbolWord::pure`).
+                // A pure word's rows take no step of their own (`SymbolWord::pure`).
                 if *pure {
                     for &(start, width, rows) in tables.iter() {
                         step[start..start + rows * width].fill(0);
@@ -1853,7 +1853,7 @@ impl Learner {
             None => None,
         };
         mark(8);
-        // [definition; Brandon, November 5 17:29 and 17:32] **The step fluxes**: it deposits at its size, and no reread of the
+        // [definition] **The step fluxes**: it deposits at its size, and no reread of the
         // section certifies it. The reread kept a step only where the regions reread under it coded strictly fewer bits, a
         // selection on the code (a maximum in effect) that discarded what an expansion measures ("you can't discard failure
         // or mistakes, knowing what causes contraction in contrast to expansion is equally important") and cost a full read
@@ -1861,7 +1861,7 @@ impl Learner {
         // the next section's own covector prices it at first order ([`Receipt::transfer`]), contraction and expansion
         // alike, and the moments carry every covector.
         let (mut candidate, moved) = stepped(&self.field, &step, 0)?;
-        // [definition; the lead, November 21, E5 of #1088] Under a lattice the step lands on the read part and its rest, and the read part moves
+        // [definition] Under a lattice the step lands on the read part and its rest, and the read part moves
         // only where their sum crosses a lattice point ([`Learner::lattice`]).
         if moved && let Some(lattice) = self.lattice.as_mut() {
             let (families, len) = (candidate.families_all(), candidate.material_len());
@@ -1886,7 +1886,7 @@ impl Learner {
         Ok(Receipt { sites, code_before, code_after: None, halvings: 0, deposited: true, next, predicted, change: None, transfer, external, predicted_parts, opening, finals, final_places })
     }
 
-    /// [definition; the lead, November 17] **The leak's relaxation** ([`Learner::leak`]): every material entry whose rate is under
+    /// [definition] **The leak's relaxation** ([`Learner::leak`]): every material entry whose rate is under
     /// [`HELD_RATE`] bits moves toward rest by `release(θ, leak)`; nothing where the learner carries no leak. Each entry reads only itself,
     /// so the order is free.
     pub(crate) fn relax(&mut self, rates: &[u32]) {
@@ -1907,14 +1907,14 @@ impl Learner {
             None => ("-".to_string(), String::new()),
         };
         {
-            // [definition; theory, November 10 19:05] The founded parts' rates, a trailing line a binary without them never reads.
+            // [definition] The founded parts' rates, a trailing line a binary without them never reads.
             // The parts the field has, in the line's order ([`written_parts`]): nineteen without carry circles, twenty-two with them, and the
             // triad's one more where the field has triads.
             let d = &self.field.declaration;
             let parts = self.rate_parts.map_or(String::new(), |rp| format!("parts {} {}\n", rp.contacts_before, written_parts(d.carry, d.triads, d.opening, d.junction, d.mark, d.loud, d.lane_leak).iter().chain(d.friction.then_some(&FRICTION_PART)).chain(d.fade.then_some(&FADE_PART)).chain(d.fade_rate.then_some(&FADE_RATE_PART)).chain(d.twin.then_some(&TWIN_PART)).map(|&p| rp.octaves[p].to_string()).collect::<Vec<_>>().join(" ")));
-            // [definition; theory, November 12 00:20] Each entry's own rate, a trailing line after the parts' (`rates r₀ … r_(n−1)`).
+            // [definition] Each entry's own rate, a trailing line after the parts' (`rates r₀ … r_(n−1)`).
             let own = self.own_rates.as_ref().map_or(String::new(), |r| format!("rates {}\n", r.iter().map(u32::to_string).collect::<Vec<_>>().join(" ")));
-            // [definition; theory, November 12] The pass's place over a store, the text's last line and only where present ([`StorePass`]).
+            // [definition] The pass's place over a store, the text's last line and only where present ([`StorePass`]).
             let pass = self.pass.as_ref().map_or(String::new(), |p| {
                 let tension = p.slice_tension.as_ref().map_or(String::new(), |t| format!("tension {}\n", t.iter().map(u64::to_string).collect::<Vec<_>>().join(" ")));
                 let clock = p.slice_clock.as_ref().map_or(String::new(), |c| format!("clock {}\n", c.iter().map(u128::to_string).collect::<Vec<_>>().join(" ")));
@@ -1928,22 +1928,22 @@ impl Learner {
                 let tension = format!("{tension}{clock}{walk}{trail}{joined}");
                 format!("{}\n{}{tension}", p.to_line(), p.terrain.as_ref().map_or(String::new(), |t| format!("{}\n", t.to_line())))
             });
-            // [definition; the lead, November 17] The store's leak, a trailing line after the rates' and only where set (`leak K`).
+            // [definition] The store's leak, a trailing line after the rates' and only where set (`leak K`).
             let leak = self.leak.map_or(String::new(), |k| format!("leak {k}\n"));
-            // [the formal thread's law of November 29 19:25 UTC] The step's budget, a trailing line after the leak's and only where set.
+            // The step's budget, a trailing line after the leak's and only where set.
             let leak = match self.budget {
                 Some(BudgetLaw::Moments) => format!("{leak}budget\n"),
                 Some(BudgetLaw::Present) => format!("{leak}budget present\n"),
                 Some(BudgetLaw::Signed) => format!("{leak}budget signed\n"),
                 None => leak,
             };
-            // [definition; the lead, November 18] The step's carried remainders, a trailing line after the leak's and only where carried.
+            // [definition] The step's carried remainders, a trailing line after the leak's and only where carried.
             let remainder = self.remainder.as_ref().map_or(String::new(), |r| format!("remainder {}\n", r.iter().map(i64::to_string).collect::<Vec<_>>().join(" ")));
-            // [the lead, November 21, E4 of #1088] The moments' carried remainders, two trailing lines after the remainder's, only where carried.
+            // The moments' carried remainders, two trailing lines after the remainder's, only where carried.
             let carried = self.carried.as_ref().map_or(String::new(), |(cf, cs)| format!("carried_first {}\ncarried_second {}\n", cf.iter().map(i32::to_string).collect::<Vec<_>>().join(" "), cs.iter().map(i32::to_string).collect::<Vec<_>>().join(" ")));
-            // [the lead, November 21, E5 of #1088] The lattice, two trailing lines after the moments' carried lines, only where set.
+            // The lattice, two trailing lines after the moments' carried lines, only where set.
             let lattice = self.lattice.as_ref().map_or(String::new(), |l| format!("lattice {}\nlattice_rest {}\n", l.spread.iter().map(u64::to_string).collect::<Vec<_>>().join(" "), l.rest.iter().map(i32::to_string).collect::<Vec<_>>().join(" ")));
-            // [the run-time thread, November 30] The lattice's window, one trailing line after the lattice's two, only where set: its count
+            // The lattice's window, one trailing line after the lattice's two, only where set: its count
             // of sections, the states joined, and one sum an entry where a state has joined.
             let window = self.lattice.as_ref().and_then(|l| l.window.as_ref()).map_or(String::new(), |w| {
                 let sums = if w.mean.states() == 0 { String::new() } else { format!(" {}", w.mean.sum.iter().map(i64::to_string).collect::<Vec<_>>().join(" ")) };
@@ -1981,33 +1981,33 @@ impl Learner {
                 Some(HeldStep { step, halvings })
             }
         };
-        // [definition; theory, November 10 19:05] The founded parts' rates, a trailing line (`parts CONTACTS_BEFORE k₀ … k₁₄`).
+        // [definition] The founded parts' rates, a trailing line (`parts CONTACTS_BEFORE k₀ … k₁₄`).
         let rate_parts = match lines.peek() {
             Some(l) if l.starts_with("parts ") => {
                 let v = read_numbers::<usize>(lines.next().and_then(|l| l.strip_prefix("parts ")))?;
                 // The line's parts in its order ([`written_parts`]); an older line (fifteen or sixteen parts, or nineteen with carry
                 // circles, or a triad field's line without the triad's octave: the line before its growth) reads its parts in order with the
                 // ones it lacks at the old rate.
-                // [theory, November 13, P60 item 1f] An opening field's line without the opening's octave (the line before its founding) reads with
+                // An opening field's line without the opening's octave (the line before its founding) reads with
                 // it at the old rate, as a triad field's line without the triad's.
-                // [theory, November 13, the junction record §7] So does a field with the return whose line lacks the junction's octave.
-                // [agent-inferred, November 14, the ring record §4] So does a field that reads twice whose line lacks the mark's octave.
-                // [Brandon, November 15 02:06Z] So does a field whose face reads its sites' loudness and whose line lacks the loudness's octave.
+                // So does a field with the return whose line lacks the junction's octave.
+                // So does a field that reads twice whose line lacks the mark's octave.
+                // So does a field whose face reads its sites' loudness and whose line lacks the loudness's octave.
                 let (carry, triads, opening, junction, mark, loud, lane_leak) = (field.declaration.carry, field.declaration.triads, field.declaration.opening, field.declaration.junction, field.declaration.mark, field.declaration.loud, field.declaration.lane_leak);
-                // [the lead, November 21] A field with the friction of distance appends its part; its line without it (the line before its
+                // A field with the friction of distance appends its part; its line without it (the line before its
                 // founding) reads with it at the old rate.
                 let friction = field.declaration.friction;
                 let unfrictioned = written_parts(carry, triads, opening, junction, mark, loud, lane_leak);
-                // [the lead, November 24] A field whose rings hold their fades appends their part; its line without it reads with it at the
+                // A field whose rings hold their fades appends their part; its line without it reads with it at the
                 // old rate.
                 let fade = field.declaration.fade;
                 let unfaded: Vec<usize> = unfrictioned.iter().copied().chain(friction.then_some(FRICTION_PART)).collect();
-                // [the lead, November 25] A field whose classes fade at their own rates appends their part; its line without it reads with it
+                // A field whose classes fade at their own rates appends their part; its line without it reads with it
                 // at the old rate.
                 let fade_rate = field.declaration.fade_rate;
                 let unrated: Vec<usize> = unfaded.iter().copied().chain(fade.then_some(FADE_PART)).collect();
                 let untwinned: Vec<usize> = unrated.iter().copied().chain(fade_rate.then_some(FADE_RATE_PART)).collect();
-                // [the lead, November 25] A field whose rings hold a second fade appends its part; its line without it reads with it at the old rate.
+                // A field whose rings hold a second fade appends its part; its line without it reads with it at the old rate.
                 let twin = field.declaration.twin;
                 let order: Vec<usize> = untwinned.iter().copied().chain(twin.then_some(TWIN_PART)).collect();
                 let unleaked = written_parts(carry, triads, opening, junction, mark, loud, false);
@@ -2053,7 +2053,7 @@ impl Learner {
             }
             _ => None,
         };
-        // [definition; theory, November 12 00:20] Each entry's own rate, a trailing line after the parts' (`rates r₀ … r_(n−1)`): one count
+        // [definition] Each entry's own rate, a trailing line after the parts' (`rates r₀ … r_(n−1)`): one count
         // an entry, each at least one bit and under the step's carrier (the deposit shifts an `i128`, [`deposit_step`]).
         let own_rates = match lines.peek() {
             Some(l) if l.starts_with("rates ") => {
@@ -2068,7 +2068,7 @@ impl Learner {
             }
             _ => None,
         };
-        // [definition; the lead, November 17] The store's leak, a trailing line after the rates' (`leak K`): at least one bit and under the
+        // [definition] The store's leak, a trailing line after the rates' (`leak K`): at least one bit and under the
         // material's 32-bit carrier.
         let leak = match lines.peek() {
             Some(l) if l.starts_with("leak ") => {
@@ -2080,7 +2080,7 @@ impl Learner {
             }
             _ => None,
         };
-        // [the formal thread's law of November 29 19:25 UTC] The step's budget, a trailing `budget` line after the leak's.
+        // The step's budget, a trailing `budget` line after the leak's.
         let budget = match lines.peek() {
             Some(&"budget") => Some(BudgetLaw::Moments),
             Some(&"budget present") => Some(BudgetLaw::Present),
@@ -2090,7 +2090,7 @@ impl Learner {
         if budget.is_some() {
             lines.next();
         }
-        // [definition; the lead, November 18] The step's carried remainders, a trailing line after the leak's (`remainder r₀ … r_(n−1)`):
+        // [definition] The step's carried remainders, a trailing line after the leak's (`remainder r₀ … r_(n−1)`):
         // one an entry, each inside one grain.
         let remainder = match lines.peek() {
             Some(l) if l.starts_with("remainder ") => {
@@ -2105,7 +2105,7 @@ impl Learner {
             }
             _ => None,
         };
-        // [definition; the lead, November 21, E4 of #1088] The moments' carried remainders, two trailing lines after the remainder's: one a
+        // [definition] The moments' carried remainders, two trailing lines after the remainder's: one a
         // moment an entry, each inside half of its rate's grain.
         let carried = match lines.peek() {
             Some(l) if l.starts_with("carried_first ") => {
@@ -2122,7 +2122,7 @@ impl Learner {
             }
             _ => None,
         };
-        // [definition; the lead, November 21, E5 of #1088; re-founded November 22] The lattice, two trailing lines after the moments' carried
+        // [definition] The lattice, two trailing lines after the moments' carried
         // lines: one spread a family, then one rest an entry, each under half its lattice's unit.
         let lattice = match lines.peek() {
             Some(l) if l.starts_with("lattice ") => {
@@ -2137,7 +2137,7 @@ impl Learner {
                 if lattice.rest.iter().zip(&drops).any(|(&r, &q)| if q == 0 { r != 0 } else { i128::from(r).abs() > 1i128 << (q - 1) }) {
                     return refuse("a lattice's rest outside half its lattice's unit");
                 }
-                // [the run-time thread, November 30] The lattice's window, one trailing line after the lattice's two, only where set: its
+                // The lattice's window, one trailing line after the lattice's two, only where set: its
                 // count of sections, the states joined (fewer than the count), and one sum an entry where a state has joined.
                 if lines.peek().is_some_and(|l| l.starts_with("lattice_window ")) {
                     let words = read_numbers::<i64>(lines.next().and_then(|l| l.strip_prefix("lattice_window ")))?;
@@ -2158,17 +2158,17 @@ impl Learner {
         if lines.peek().is_some_and(|l| l.starts_with("lattice_window ")) {
             return refuse("a lattice's window with no lattice before it, or a second window");
         }
-        // [definition; theory, November 12] The pass's place over a store, the text's last line where present ([`StorePass`]).
+        // [definition] The pass's place over a store, the text's last line where present ([`StorePass`]).
         let pass = match lines.peek() {
             Some(l) if l.starts_with("pass ") => Some(StorePass::from_line(lines.next().unwrap_or(""))?),
             _ => None,
         };
-        // [definition; the lead, November 21] The pass's terrain, a line after the pass line and only where set ([`PassTerrain`]).
+        // [definition] The pass's terrain, a line after the pass line and only where set ([`PassTerrain`]).
         let pass = match (pass, lines.peek()) {
             (Some(p), Some(l)) if l.starts_with("terrain ") => Some(StorePass { terrain: Some(PassTerrain::from_line(lines.next().unwrap_or(""))?), ..p }),
             (p, _) => p,
         };
-        // [definition; the lead, November 24] The slices' tensions, a line after the pass's (and its terrain's), only where set.
+        // [definition] The slices' tensions, a line after the pass's (and its terrain's), only where set.
         let pass = match (pass, lines.peek()) {
             (Some(p), Some(l)) if l.starts_with("tension ") => {
                 let t: Vec<u64> = lines.next().unwrap_or("").split_whitespace().skip(1).map(str::parse).collect::<std::result::Result<_, _>>().map_err(|_| TowerError::Refused("a tension line that is not `tension T₀ … T_(k−1)`"))?;
@@ -2179,7 +2179,7 @@ impl Learner {
             }
             (p, _) => p,
         };
-        // [definition; the lead, November 25] The slices' clocks under their tensions, a line after the tension line, only where set.
+        // [definition] The slices' clocks under their tensions, a line after the tension line, only where set.
         let pass = match (pass, lines.peek()) {
             (Some(p), Some(l)) if l.starts_with("clock ") && p.slice_tension.is_some() => {
                 let c: Vec<u128> = lines.next().unwrap_or("").split_whitespace().skip(1).map(str::parse).collect::<std::result::Result<_, _>>().map_err(|_| TowerError::Refused("a clock line that is not `clock C₀ … C_(k−1)`"))?;
@@ -2190,7 +2190,7 @@ impl Learner {
             }
             (p, _) => p,
         };
-        // [definition; the lead, November 25] The slices' walks, a line after the pass's (and its terrain, tension and clock lines), only where set.
+        // [definition] The slices' walks, a line after the pass's (and its terrain, tension and clock lines), only where set.
         let pass = match (pass, lines.peek()) {
             (Some(p), Some(l)) if l.starts_with("walk ") => {
                 let w: Vec<u64> = lines.next().unwrap_or("").split_whitespace().skip(1).map(str::parse).collect::<std::result::Result<_, _>>().map_err(|_| TowerError::Refused("a walk line that is not `walk W₀ … W_(k−1)`"))?;
@@ -2201,7 +2201,7 @@ impl Learner {
             }
             (p, _) => p,
         };
-        // [definition; the lead, November 25] The slices' trails and looks, a line after the walk's, only where set.
+        // [definition] The slices' trails and looks, a line after the walk's, only where set.
         let pass = match (pass, lines.peek()) {
             (Some(p), Some(l)) if l.starts_with("trail ") => {
                 let words: Vec<&str> = lines.next().unwrap_or("").split_whitespace().collect();
@@ -2215,7 +2215,7 @@ impl Learner {
             }
             (p, _) => p,
         };
-        // [definition; the lead, November 25] The pass reads a slice's consecutive stretches as one passage, a line after the trail's.
+        // [definition] The pass reads a slice's consecutive stretches as one passage, a line after the trail's.
         let pass = match (pass, lines.peek()) {
             (Some(p), Some(&"joined")) => {
                 lines.next();
@@ -2231,12 +2231,12 @@ impl Learner {
     }
 }
 
-/// [measurement; the lead, November 29 21:45 UTC, Brandon's 21:40 UTC: derive a change's mechanics before it runs] **What the chain's
+/// [measurement] **What the chain's
 /// budget does to each map's step, read from the moments alone**: for each material map of more than one column, `(start, len, cols, A,
 /// B, enlarged, octaves)` where `A = Σ m² / own` and `B = Σ m² / pooled` (the step's first-order gain against its expected covector `m`,
 /// under the entry's own divisor and under its chain's, each released at its family's grain), `enlarged` the entries whose pooled divisor
 /// stands under their own, and `octaves` `Σ log₂ (own / pooled)` over the entries on `2^(−16)`. A reading: the state is the same with it.
-/// [measurement; the run-time thread's test of November 29 22:24 UTC] **Gain and travel under the entry's own divisor and under the signed
+/// [measurement] **Gain and travel under the entry's own divisor and under the signed
 /// budget**, from the moments alone, the first moment standing for the next section's covector: for each material map of more than one
 /// column, `(start, len, cols, G_own, T_own, G_signed, T_signed, crossings)` with `G = Σ m · step` and `T = Σ step²` (each step `m /
 /// divisor` on the moment's grain over `2^16`), and the entries where `E < 0` (the chain's divisor stands over the own). A divisor moves
@@ -2301,7 +2301,7 @@ pub fn budget_reading(learner: &Learner) -> Vec<(usize, usize, u64, i128, i128, 
 mod budget_tests {
     use super::*;
 
-    /// [the formal thread's law of November 29 19:25 UTC] On a map whose second moments are one row's activity times one column's (rank
+    /// On a map whose second moments are one row's activity times one column's (rank
     /// one), the chain's budget steps every entry as its own moment does, within the roots' floors; where an entry's own moment stands far
     /// under its row's and its column's, the chain's budget steps it less than its own would; and the learner's text carries the word.
     #[test]
@@ -2348,7 +2348,7 @@ mod budget_tests {
 mod budget_present_tests {
     use super::*;
 
-    /// [the lead, November 29 21:50 UTC] The present budget keeps each map's expected gain at its own law's, within its integer floors, and
+    /// The present budget keeps each map's expected gain at its own law's, within its integer floors, and
     /// gives an entry whose history is loud (old, conflicting laws in its second moment) the step its chain takes now: under its own law that
     /// entry steps a quarter of the others for a history sixteen times as loud, and under the present budget it steps as they do (on a
     /// coherent first moment `√(R'_i C'_j / S') = |m_ij|`, so every entry of the chain moves at one pace).

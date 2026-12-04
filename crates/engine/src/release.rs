@@ -15,7 +15,7 @@ use crate::field::*;
 #[allow(unused_imports)]
 use rayon::prelude::*;
 
-/// [measurement; agent-inferred, November 5, §16.47] **One read of the release** ([`Constitution::sample_observed`]): its index
+/// [measurement] **One read of the release** ([`Constitution::sample_observed`]): its index
 /// (sweeps first, then the refine steps), its pass (zero for the sweeps, `p` for the `p`-th refine pass), and every
 /// problem's classes, open places and faces as the read meets them (no faces at the release's end).
 pub struct ReleaseRead<'a> {
@@ -69,7 +69,7 @@ impl Constitution {
         Some((i128::from(self.theta[self.layout.mark + self.mark_base(base)]), face))
     }
 
-    /// [definition; agent-inferred, November 14, G180] **The two reads' mean**: where the field reads twice, the section's summed covector of
+    /// [definition] **The two reads' mean**: where the field reads twice, the section's summed covector of
     /// both reads ([`Constitution::returned`]) released by one bit, once, after every region is summed, so the bits are the partition's sum on any
     /// partition; at the founding the two reads' covectors are equal and the mean is either. Unchanged where the field reads once.
     pub fn both_reads_mean(&self, mut g: Vec<i128>) -> Vec<i128> {
@@ -81,7 +81,7 @@ impl Constitution {
         g
     }
 
-    /// [definition; theory, November 10 01:36] **The parallel certified settle**: the exchange walk's law and `h`
+    /// [definition] **The parallel certified settle**: the exchange walk's law and `h`
     /// ([`Constitution::exchange_walk`]: composition held, two places' letters exchanged, each place's face `f_t(· | rest)`, the
     /// answer's code `C = Σ_t −log₂ f_t(x_t)` on the codes' `2^(−20)` bits), many exchanges a pass. Each pass, in each active
     /// problem: (1) **propose** greedily by bare gain `g = c_i(x_i) + c_j(x_j) − c_i(x_j) − c_j(x_i)` on the current faces (the
@@ -103,7 +103,7 @@ impl Constitution {
         Ok((out, records))
     }
 
-    /// [definition; theory, November 10 04:40] **The re-draws through a lens on the certificate** ([`Constitution::redraw`]'s law and
+    /// [definition] **The re-draws through a lens on the certificate** ([`Constitution::redraw`]'s law and
     /// stops): every face the walk reads (each answer's places and its stop place, the first void past its letters where the
     /// room holds it) passes through `lens` (the answer's letters and its faces in place order, the stop place's last), and the
     /// certificate's code is read on the lensed faces, the stop place's at the void among them; the proposals, `v`, the entropy
@@ -114,7 +114,7 @@ impl Constitution {
         self.certified_passes(problems, written, void, h, true, 1, 2, true, lens, realization, &mut |round, x, f| if round % 2 == 1 { redraw_proposals(x, f, void) } else { exchange_proposals(x, f, h) }, pass)
     }
 
-    /// [definition; theory, November 10 04:15] **Point re-draws at the highest surprise, alternating with exchanges**: the
+    /// [definition] **Point re-draws at the highest surprise, alternating with exchanges**: the
     /// odd passes re-draw ([`redraw_proposals`]: each place with `v_t = c_t(x_t) − H(f_t)` above a nat, the most first, to
     /// its face's top letter given the rest, where that letter's bare price `ln f_t(top) − ln f_t(x_t)` is at least a nat, the
     /// claims within `NEAR − 1` disjoint), the even passes exchange ([`exchange_proposals`], the settle's); each pass certified
@@ -126,7 +126,7 @@ impl Constitution {
         self.certified_passes(problems, written, void, h, true, 1, 2, false, &|_, _| {}, realization, &mut |round, x, f| if round % 2 == 1 { redraw_proposals(x, f, void) } else { exchange_proposals(x, f, h) }, pass)
     }
 
-    /// [definition; theory, November 10 01:36 and 03:55] **The certified passes** [`Constitution::settle`] and [`Constitution::redraw`] share:
+    /// [definition] **The certified passes** [`Constitution::settle`] and [`Constitution::redraw`] share:
     /// each pass, each active problem's proposals (`propose`, from its letters and its locked faces: each a set of places and
     /// the letters they take, its bare gain, the claims of different proposals disjoint), all applied and read once, each
     /// place's fall attributed to the proposal whose claim (the places within `NEAR − 1` of a place it rewrites) holds it, the
@@ -134,7 +134,7 @@ impl Constitution {
     /// (its fall above `h` × the kept), its weaker half by attributed fall (`⌈n/2⌉`) undone and the set re-read until it is.
     /// `propose` is shown the pass's number. A problem of fewer than `least` letters rests where it is written; one rests after
     /// `cycle` passes in a row that keep nothing (one of each proposer); where `neutral`, one stops at neutrality (its code at or
-    /// under its faces' summed entropy). [theory, November 10 04:40] Where `stop`, each answer's stop place (the first void past
+    /// under its faces' summed entropy). Where `stop`, each answer's stop place (the first void past
     /// its letters, where the room holds it) is read and coded at the void beside its letters, inside the claims near it; every
     /// face read passes through `lens` (the answer and its faces in place order) before anything reads it.
     #[allow(clippy::too_many_arguments)]
@@ -341,7 +341,7 @@ impl Constitution {
         Ok((out, records))
     }
 
-    /// [measurement; theory, November 10 02:03] **Every face of the answers `ks` with every other place locked**
+    /// [measurement] **Every face of the answers `ks` with every other place locked**
     /// (the exchange walks' read on main, kept for the transmission readings when the field was reset to the line, November 11), and with `stop` also the stop place, the first void past the
     /// letters, where the room holds it (its face last); in the order of `ks`.
     pub fn locked_faces(&self, problems: &[(&[usize], usize)], answers: &[Vec<usize>], ks: &[usize], void: usize, stop: bool, realization: &mut dyn Realization) -> Result<Vec<Vec<TowerFace>>> {
@@ -378,7 +378,7 @@ impl Constitution {
 
     /// A site's face at its pump: over every class before the extent is read, over every class but the
     /// void after it.
-    /// [definition; agent-inferred, November 3, §16.27, the comparison record's §3.3] **The release by the training clock run
+    /// [definition] **The release by the training clock run
     /// backwards**: training reads a region whose open sites are a uniform state of a random reading order (§16.23); the
     /// release runs that clock backwards. Every answer place opens unresolved beside its known question; over `sweeps`
     /// sweeps the open places are resolved by octaves of their distance from the question, each octave in its keyed order
@@ -393,13 +393,13 @@ impl Constitution {
         self.sample_observed(problems, sweeps, refine, void, seed, realization, sweep, &mut |_| {})
     }
 
-    /// [agent-inferred, November 5] **A release's read of the problems it still writes**: only the `active` problems' regions
+    /// **A release's read of the problems it still writes**: only the `active` problems' regions
     /// are read (a problem with no place this read is left out), and their faces are returned at their own problems'
     /// places, every other problem's empty. A region's faces are its own (each region is read alone), so the answers are the
     /// same bits; a finished problem no longer takes a region's read (the unified-theory reading of November 5, 17:41: about
     /// 60% of a 32-answer write's region reads were of finished problems).
     ///
-    /// [definition; agent-inferred, November 5, the unified-theory reading of 22:38] With `near_tail`, **the writer's region ends
+    /// [definition] With `near_tail`, **the writer's region ends
     /// `NEAR` places past its lowest resolved void**, as every training region and the withheld read do: the places past it are
     /// the void, resolved, and no field trained under the near tail met them (a refine pass redrew each place beside up to
     /// 2,000 of them). Its faces past the cut are none; every open place stands before it.
@@ -423,7 +423,7 @@ impl Constitution {
         Ok(faces)
     }
 
-    /// [definition; theory, November 16 20:39Z, Build B's refine] **An act's draft redrawn once, place by place, its predicted reaction known.**
+    /// [definition] **An act's draft redrawn once, place by place, its predicted reaction known.**
     /// Problem `k` is the prompt `prompts[k]` and the run `written[k]` the release wrote after it; its first `drafts[k]` places are the draft. The
     /// draft's places are opened (silent, as every open place is) and the rest of the run, the field's own predicted reaction, stays written.
     /// At each read every problem with a draft place left redraws one: the place whose written symbol carries the most news under the read's
@@ -493,7 +493,7 @@ impl Constitution {
         Ok(classes.iter().zip(&starts).map(|(c, &q)| c[q..].to_vec()).collect())
     }
 
-    /// [measurement; agent-inferred, November 5, §16.47] **The release, read as it writes** ([`Constitution::sample_realized`],
+    /// [measurement] **The release, read as it writes** ([`Constitution::sample_realized`],
     /// draw for draw): `observe` is shown every read the release makes (each sweep's and each refine step's), with every
     /// problem's classes, open places and faces as that read meets them, before its draws, and once more at the end with no
     /// faces. A reading only: nothing in the release reads it.
@@ -502,7 +502,7 @@ impl Constitution {
         self.release(problems, sweeps, refine, void, seed, 0, true, false, None, false, realization, sweep, observe)
     }
 
-    /// [definition; agent-inferred, November 5, the unified-theory reading of 17:41, its bound read without a maximum]
+    /// [definition]
     /// **A read releases a run** ([`Constitution::sample_observed`] with `run_bound` on the codes' `2^(−20)` bits; zero, one place a
     /// read): past each read's free places, the walk releases each next open place of its order (within the octave in the
     /// sweeps) while the entropies of the places it adds, read on this read's faces, sum within `run_bound`; a refine pass's
@@ -537,14 +537,14 @@ impl Constitution {
         let starts: Vec<usize> = problems.iter().map(|&(q, _)| q.len()).collect();
         let mut classes: Vec<Vec<usize>> = problems.iter().map(|&(q, n)| q.iter().copied().chain(std::iter::repeat_n(void, n)).collect()).collect();
         let mut open: Vec<Vec<bool>> = problems.iter().map(|&(q, n)| (0..q.len() + n).map(|t| t >= q.len()).collect()).collect();
-        // [definition; agent-inferred, November 6, the unified-theory reading of 04:03] With `one_end`, **one end, one draw**: at
+        // [definition] With `one_end`, **one end, one draw**: at
         // the release's first read (every answer place open, training's fully masked state) a place `d` is the void exactly when
         // the answer is shorter than `d`, so its void mass is the field's `P(L < d | q)`, the length's distribution; the end is
         // one uniform `u` against that profile, the answer's length the places before the first whose void mass passes `u` (an
         // exact integer comparison), and the sweeps then write given it. One `u`, not one draw a place: independent draws
         // multiply survivals, and the earliest void drawn is not the profile's draw.
         //
-        // [definition; agent-inferred, November 6, the unified-theory reading of 07:21] **The draw is conditioned on the room**:
+        // [definition] **The draw is conditioned on the room**:
         // the answer ends within it, so `P(L ≤ t | L ≤ R) = M(t)/M(R)`, `M` the running maximum of the void mass and `R` the
         // room's last place; the end is the first place whose void mass passes `u M(R)`, read as `m_∅(t) T_R 2^32 > u m_R T_t`
         // on 256-bit products (`m_R/T_R` the profile's largest void mass). Why: unconditioned, every `u` above the void mass at the
@@ -579,7 +579,7 @@ impl Constitution {
                 }
             }
         }
-        // [definition; agent-inferred, November 5, §16.47] **The answer is released by octaves of its distance from the
+        // [definition] **The answer is released by octaves of its distance from the
         // question** (the unified-theory reading of 15:04): octave `j` holds the places at distance `[2^j, 2^(j+1))` past
         // the question (the first place at distance one), and its places open to the draws only once every place of the
         // earlier octaves is resolved; within an octave the keyed order. Why: with exact faces every order draws the same
@@ -591,7 +591,7 @@ impl Constitution {
             .iter()
             .enumerate()
             .map(|(k, &(q, n))| {
-                // [definition; agent-inferred, November 6, the unified-theory reading of 00:14] With `place_order`, **the octave
+                // [definition] With `place_order`, **the octave
                 // law at every byte**: the order decides what each draw reads, and by octaves the end reads at least half its
                 // answer as written; measured from the writer's own front the same reason orders every place, so each octave
                 // is drawn in place order (the keyed order within an octave was the one grain where the law was dropped, a
@@ -653,7 +653,7 @@ impl Constitution {
                 runs.push(picked);
             }
             observe(ReleaseRead { read: done, pass: 0, classes: &classes, open: &open, faces: Some(&faces), bound, passed });
-            // [definition; agent-inferred, November 5, the unified-theory reading of 22:38] **A void never unwrites a letter**: in
+            // [definition] **A void never unwrites a letter**: in
             // the sweeps as in refine, a place before the last written letter draws from its face restricted to the letters
             // (the void's mass removed, an exact integer draw against the rest), and only a place past every letter draws
             // from its whole face, so the void is drawn only where it closes nothing written. A read's places are drawn from
@@ -700,7 +700,7 @@ impl Constitution {
                 classes[k][t] = c;
                 open[k][t] = false;
             }
-            // [definition; agent-inferred, November 3, §16.35] The void is the class past an answer's end, so a place drawn
+            // [definition] The void is the class past an answer's end, so a place drawn
             // as the void is the answer's boundary: every place past it is the void, resolved, as in every state training
             // reads (an answer, then its void tail). The boundary only moves in; a letter drawn past it is past the end.
             for (k, &(q, _)) in problems.iter().enumerate() {
@@ -724,7 +724,7 @@ impl Constitution {
                 break;
             }
         }
-        // [definition; agent-inferred, November 3, §16.36; November 5, §16.47] **The places keep moving** (the lens of
+        // [definition] **The places keep moving** (the lens of
         // November 1: an answer is a joint field whose parts move together until its faces align, never committed
         // surest-first): after every place is written, `refine` passes revisit the answer, the field's own one-place
         // resampling. Each pass walks each problem's keyed order of all its answer places, one place of each problem a
@@ -737,7 +737,7 @@ impl Constitution {
         // boundary drawn as a letter moved out one place, the new boundary waiting for the next pass, so the passes cut
         // deep and grew by one (segment 2's −4.8 places came all in its third pass, from its 14 short answers). A place
         // before the last letter whose face holds no letter mass keeps the letter it had. No place is chosen by its
-        // certainty. [agent-inferred, November 6, the unified-theory reading of 00:13] The passes stop where the answer's
+        // certainty. The passes stop where the answer's
         // redrawn code per byte reaches real text's on this field (the walk helps only while the answer is more surprising to
         // the field than the truth is); the withheld code reads it from above, and on code86's state the passes cross it
         // between passes 3 and 4, so `refine = 3` stands for that stop. A stop on the faces' own level (held letters at least
@@ -865,7 +865,7 @@ impl Constitution {
     }
 }
 
-/// [measurement; theory, November 10 01:36] **One pass of the parallel certified settle**, as it ends ([`Constitution::settle`]): its
+/// [measurement] **One pass of the parallel certified settle**, as it ends ([`Constitution::settle`]): its
 /// number (0 before the first), the problems still active after it, the exchanges it kept and undid, the answers' code summed
 /// over the problems, and of its apply-all re-read's code change (each place's `|c_t − c′_t|`, on the codes' `2^(−20)` bits)
 /// the part outside every claimed neighbourhood and the whole; and each problem's answer as it stands (its letters).
@@ -876,9 +876,9 @@ pub struct SettlePass<'a> {
     pub kept: usize,
     pub undone: usize,
     pub code: i128,
-    /// [measurement; theory, November 10 02:03] The faces' summed entropy `Σ_t H(f_t)` at the state ([`ExchangePass::entropy`]).
+    /// [measurement] The faces' summed entropy `Σ_t H(f_t)` at the state ([`ExchangePass::entropy`]).
     pub entropy: i128,
-    /// [measurement; theory, November 10 03:55] The answers' summed root charge ([`root_charge`]), the places whose surprise
+    /// [measurement] The answers' summed root charge ([`root_charge`]), the places whose surprise
     /// passes their face's entropy by more than a nat (`v > 1`), and the places.
     pub root: i128,
     pub over: usize,
@@ -893,7 +893,7 @@ pub struct SettlePass<'a> {
     pub answers: &'a [Vec<usize>],
 }
 
-/// [definition; theory, November 10 01:36] **The settle's exchange proposals** on an answer's letters `x` and its locked faces:
+/// [definition] **The settle's exchange proposals** on an answer's letters `x` and its locked faces:
 /// every pair with bare gain `g = c_i(x_i) + c_j(x_j) − c_i(x_j) − c_j(x_i)` above `h`, the most first (then the nearer pair,
 /// then the earlier), each admitted where its claim (the places within `NEAR − 1` of `i` and of `j`) touches no place already
 /// claimed; each the two places and the letters they take, with its gain.
@@ -927,7 +927,7 @@ pub fn exchange_proposals(x: &[usize], f: &[TowerFace], h: i128) -> Vec<(Vec<(us
     out
 }
 
-/// [definition; theory, November 10 04:15] **The point re-draw proposals** on an answer's letters `x` and its locked faces:
+/// [definition] **The point re-draw proposals** on an answer's letters `x` and its locked faces:
 /// every place with `v_t = c_t(x_t) − H(f_t)` above a nat, the most first (then the earlier), re-drawn to its face's top
 /// letter (the most mass, the void never, the earlier on a tie) where that letter's bare price
 /// `ln f_t(top) − ln f_t(x_t)` is at least a nat, each admitted where its claim (the places within `NEAR − 1`) touches no
@@ -959,7 +959,7 @@ pub fn redraw_proposals(x: &[usize], f: &[TowerFace], void: usize) -> Vec<(Vec<(
     out
 }
 
-/// [definition; theory, November 10 03:55] **One problem's certified walk** ([`Constitution::redraw`]): its places, its code at the
+/// [definition] **One problem's certified walk** ([`Constitution::redraw`]): its places, its code at the
 /// written answer and at its end, its faces' summed entropy and its root charge at its end, its kept changes and those undone,
 /// and how it stopped: at neutrality, at rest (a pass kept nothing), or neither (the walk was stopped).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -975,7 +975,7 @@ pub struct CertifiedRecord {
     pub neutral: bool,
 }
 
-/// [definition; theory, November 10 01:36] **One problem's settle** ([`Constitution::settle`]): its places, its answer's code at the
+/// [definition] **One problem's settle** ([`Constitution::settle`]): its places, its answer's code at the
 /// written answer and where the settle ended (on the codes' `2^(−20)` bits), its kept exchanges (each with its proposed gain
 /// and the fall attributed to it on the read that certified it), the exchanges undone, and whether it rested (a pass kept
 /// nothing).
@@ -989,7 +989,7 @@ pub struct SettleRecord {
     pub rested: bool,
 }
 
-/// [definition; theory, November 9 19:43 and 21:12] **One standing move of the certified exchange walk**
+/// [definition] **One standing move of the certified exchange walk**
 /// ([`Constitution::exchange_walk`]): the two places in the answer exchanged, the gain it was proposed on (read on the faces before
 /// it), and its certified fall in the answer's code (read on the faces after it), its heat; on the codes' `2^(−20)` bits.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -1000,7 +1000,7 @@ pub struct ExchangeMove {
     pub fall: i128,
 }
 
-/// [definition; theory, November 10 03:25 and 03:55] **An answer's root charge** `Σ_a N(a) log₂(N(a)/F(a))` on the codes'
+/// [definition] **An answer's root charge** `Σ_a N(a) log₂(N(a)/F(a))` on the codes'
 /// `2^(−20)` bits ([`letter_balance`]; each ratio read through [`crate::ratio::ratio_code`], its smaller side over its larger, both
 /// scaled down together to the width its quotient reads: a count on `2^72` passes the `2^66` [`crate::field::face_code`] can shift by
 /// its unit, which wrapped and read the November 10 128-problem run's root as −636,886 nats).
@@ -1016,7 +1016,7 @@ pub fn root_charge(x: &[usize], faces: &[TowerFace]) -> i128 {
         .sum()
 }
 
-/// [definition; theory, November 10 03:55] **One kept change of a certified walk** ([`Constitution::settle`], [`Constitution::redraw`]): each
+/// [definition] **One kept change of a certified walk** ([`Constitution::settle`], [`Constitution::redraw`]): each
 /// place it rewrote with its letter before and after, its bare gain, and the fall attributed to it on the read that certified
 /// it (on the codes' `2^(−20)` bits).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

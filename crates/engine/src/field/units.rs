@@ -161,7 +161,7 @@ impl Units {
         }
     }
 
-    /// [definition; `agent-inferred` in its realization, November 28] **The held units listed by peeling their cells**: a cell that holds
+    /// [definition] **The held units listed by peeling their cells**: a cell that holds
     /// one unit on a ring names it (its word sum, checked against its square sum); the unit is taken from its cells on both rings, which
     /// may leave another cell holding one, and so on until no cell holds one (an invertible table's listing: its sums are a quotient,
     /// so any order of the peel takes the same units). By length then word; a unit that shares every cell with others on both rings
@@ -289,7 +289,7 @@ impl Units {
         self.rise_anchors(classes, alphabet).unwrap_or_else(|| anchors.to_vec())
     }
 
-    /// [definition; the formal thread, November 28 10:58 UTC] **The rise store's table for the expected peak**: for each previous class
+    /// [definition] **The rise store's table for the expected peak**: for each previous class
     /// `a` (and a last row, index `A`, for no previous class) and each next class `x`, her mean news after the run `x` and the run `a x`
     /// joined by their counts, `(S₁(x) + S₂(a x)) / (N₁(x) + N₂(a x))` released once at her code's grain (`2^(−20)` bits), each depth
     /// read at its least-counted ring; `−1` where neither run was met. `[(A + 1) A]`, row-major by the previous class.
@@ -306,7 +306,7 @@ impl Units {
         out
     }
 
-    /// [definition; the formal thread, November 28 10:58 UTC (G-Z77 held at 11:30 UTC); the strand's open-news law of November 18] **The
+    /// [definition] **The
     /// peak named in time**: an end at `t + 1` where `ν̂` rises at `t` and the rise is not expected to continue under her face at `t + 1`,
     /// `E_(p_(t+1)) ν̂(t + 1 | x) ≤ ν̂(t)`, so the end is named from `x_(≤t)` and her face before `x_(t+1)` arrives. `expect[t]` is that
     /// expectation at the face of place `t` as its pair `(Σ_x m_t(x) V(x_(t−1), x), Σ_x m_t(x))` over the `x` the table has met
@@ -329,7 +329,7 @@ impl Units {
         Some(out)
     }
 
-    /// [definition; the formal thread, November 28 08:46 UTC; `agent-inferred` in its realization] **The cut as the level reads it**:
+    /// [definition] **The cut as the level reads it**:
     /// where the rise store holds meetings and the region is read with both sides of each place (`before` false: a region the trainer
     /// owns, or a cavity), each peak's end `a` stands at `a + 1`, so a site at `t` reads only the ends that `x_(<t)` names and stands in
     /// the epoch of the place before it; a one-sided stream (`before` true) already reads each open place in the epoch before its own
@@ -475,7 +475,7 @@ impl Units {
 }
 
 impl Constitution {
-    /// [definition; the lead, November 27, the review's build step 1; the rise store and the marks on residues, November 28] **A
+    /// [definition] **A
     /// crossing's founding on the level** ([`Units::charge_rise`], [`Units::found`]): the level's unit store founded where it has none
     /// (`circles`, `longest`); its rise store charged from every place of a sample read through the state (each row's classes, the
     /// anchors the level cut on it and her code at each place); and the closed epochs of the cut that stands, each with her code over its
