@@ -1,0 +1,91 @@
+init: sharpness [4.0, 4.0, 4.0, 4.0]
+  worked held 1004.6->1003.1 bits (gate 0.02)
+    answer: earlier (160): 14.1->14.1 bits, gate 0.02
+    answer: last (242): 47.7->46.1 bits, gate 0.02
+    answer: close (188): 5.2->5.2 bits, gate 0.02
+    other (2283): 937.6->937.7 bits, gate 0.02
+  binary held 41228.4->41122.7 bits (gate 0.02)
+    answer: earlier (356): 456.7->487.2 bits, gate 0.02
+    answer: last (1079): 2430.2->2284.7 bits, gate 0.02
+    answer: close (1076): 2.8->1.5 bits, gate 0.02
+    other (18837): 38338.6->38349.3 bits, gate 0.02
+  prose held 33821.0->33821.1 bits (gate 0.02)
+    other (15895): 33821.0->33821.1 bits, gate 0.02
+step 50 (42 s): sharpness [6.15, 6.26, 6.28, 6.31]
+  worked held 1004.6->971.6 bits (gate 0.26)
+    answer: earlier (160): 14.1->14.5 bits, gate 0.16
+    answer: last (242): 47.7->16.8 bits, gate 0.29
+    answer: close (188): 5.2->5.2 bits, gate 0.63
+    other (2283): 937.6->935.1 bits, gate 0.23
+  binary held 41228.4->39591.1 bits (gate 0.31)
+    answer: earlier (356): 456.7->591.4 bits, gate 0.14
+    answer: last (1079): 2430.2->683.7 bits, gate 0.46
+    answer: close (1076): 2.8->0.1 bits, gate 0.95
+    other (18837): 38338.6->38316.0 bits, gate 0.27
+  prose held 33821.0->33822.0 bits (gate 0.19)
+    other (15895): 33821.0->33822.0 bits, gate 0.19
+step 100 (83 s): sharpness [7.28, 7.54, 7.61, 7.69]
+  worked held 1004.6->970.1 bits (gate 0.27)
+    answer: earlier (160): 14.1->14.4 bits, gate 0.17
+    answer: last (242): 47.7->16.7 bits, gate 0.28
+    answer: close (188): 5.2->5.2 bits, gate 0.61
+    other (2283): 937.6->933.8 bits, gate 0.25
+  binary held 41228.4->39372.4 bits (gate 0.24)
+    answer: earlier (356): 456.7->587.3 bits, gate 0.10
+    answer: last (1079): 2430.2->458.7 bits, gate 0.46
+    answer: close (1076): 2.8->0.1 bits, gate 0.96
+    other (18837): 38338.6->38326.3 bits, gate 0.19
+  prose held 33821.0->33821.3 bits (gate 0.06)
+    other (15895): 33821.0->33821.3 bits, gate 0.06
+step 150 (125 s): sharpness [7.87, 8.18, 8.27, 8.38]
+  worked held 1004.6->970.1 bits (gate 0.41)
+    answer: earlier (160): 14.1->15.1 bits, gate 0.31
+    answer: last (242): 47.7->15.4 bits, gate 0.36
+    answer: close (188): 5.2->5.2 bits, gate 0.70
+    other (2283): 937.6->934.4 bits, gate 0.39
+  binary held 41228.4->39358.4 bits (gate 0.42)
+    answer: earlier (356): 456.7->598.4 bits, gate 0.15
+    answer: last (1079): 2430.2->393.6 bits, gate 0.49
+    answer: close (1076): 2.8->0.1 bits, gate 0.97
+    other (18837): 38338.6->38366.3 bits, gate 0.39
+  prose held 33821.0->33822.7 bits (gate 0.31)
+    other (15895): 33821.0->33822.7 bits, gate 0.31
+step 200 (163 s): sharpness [8.22, 8.54, 8.63, 8.76]
+  worked held 1004.6->972.7 bits (gate 0.33)
+    answer: earlier (160): 14.1->14.8 bits, gate 0.25
+    answer: last (242): 47.7->17.3 bits, gate 0.30
+    answer: close (188): 5.2->5.2 bits, gate 0.59
+    other (2283): 937.6->935.4 bits, gate 0.32
+  binary held 41228.4->39468.6 bits (gate 0.24)
+    answer: earlier (356): 456.7->561.1 bits, gate 0.10
+    answer: last (1079): 2430.2->476.6 bits, gate 0.40
+    answer: close (1076): 2.8->0.1 bits, gate 0.91
+    other (18837): 38338.6->38430.8 bits, gate 0.19
+  prose held 33821.0->33821.2 bits (gate 0.03)
+    other (15895): 33821.0->33821.2 bits, gate 0.03
+step 250 (202 s): sharpness [8.56, 8.87, 8.97, 9.12]
+  worked held 1004.6->970.1 bits (gate 0.36)
+    answer: earlier (160): 14.1->14.9 bits, gate 0.27
+    answer: last (242): 47.7->15.7 bits, gate 0.33
+    answer: close (188): 5.2->5.2 bits, gate 0.66
+    other (2283): 937.6->934.4 bits, gate 0.34
+  binary held 41228.4->39306.1 bits (gate 0.30)
+    answer: earlier (356): 456.7->580.4 bits, gate 0.10
+    answer: last (1079): 2430.2->373.8 bits, gate 0.43
+    answer: close (1076): 2.8->0.1 bits, gate 0.97
+    other (18837): 38338.6->38351.7 bits, gate 0.26
+  prose held 33821.0->33821.8 bits (gate 0.14)
+    other (15895): 33821.0->33821.8 bits, gate 0.14
+step 300 (240 s): sharpness [8.8, 9.1, 9.21, 9.37]
+  worked held 1004.6->968.7 bits (gate 0.44)
+    answer: earlier (160): 14.1->15.0 bits, gate 0.32
+    answer: last (242): 47.7->15.4 bits, gate 0.38
+    answer: close (188): 5.2->5.2 bits, gate 0.70
+    other (2283): 937.6->933.1 bits, gate 0.44
+  binary held 41228.4->39418.8 bits (gate 0.38)
+    answer: earlier (356): 456.7->679.0 bits, gate 0.17
+    answer: last (1079): 2430.2->342.0 bits, gate 0.55
+    answer: close (1076): 2.8->0.1 bits, gate 0.98
+    other (18837): 38338.6->38397.7 bits, gate 0.34
+  prose held 33821.0->33821.5 bits (gate 0.10)
+    other (15895): 33821.0->33821.5 bits, gate 0.10

@@ -107,3 +107,13 @@ lead's `read-kind-parts` rows of the held prose panel at both s3 means:
 **R1b at its third step** (scored in the unfolding guesses, "R1b"). [`r1b_pivots.out`](r1b_pivots.out) reads the lead's ring dumps
 at the founding and at the s3 mean: every digit's pivot stays at place value, and that scores (f).
 [`r1b_s3_prose_read.out`](r1b_s3_prose_read.out) scores (d); [`r1b_s3_open_chain.out`](r1b_s3_open_chain.out) stands beside it.
+
+## R1c: the same ring on P1's line (01:30 UTC, December 4)
+
+The founding is R1b's menu structure and counted tables, refitted to her read at P1 s6's mean: `r1_found.py build` with the lead's
+`p1cparts` rows, then [`r1_sharp.py`](r1_sharp.py) ([`r1c_sharp.out`](r1c_sharp.out)). The state with the lowest held code is kept,
+at step 250. The line's sha256 is `cbf56a4006a52ec1…`. Read on the held panels at P1 s6 ([`r1c_panels.out`](r1c_panels.out)):
+- worked answers' last symbols cost 101.0 → 28.1 bits;
+- binary answers' last symbols cost 5,170.3 → 905.1, with the close 15.4 → 0.1 and earlier symbols 1,066.3 → 1,342.6.
+
+The guess is in the unfolding guesses, "R1c".
