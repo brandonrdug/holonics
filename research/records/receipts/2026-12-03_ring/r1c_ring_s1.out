@@ -1,0 +1,18 @@
+== ring_R_0.txt (R1c's founding, as the card read it)
+ring 7: pivots [0, 4, 1, 5, 2, 6, 3, 0, 4, 1] (u·d: True); digit peak mean 0.984 min 0.984; other symbols' peak mean 0.143 (flat 0.143), over 2/q at 0 of 247
+   tables, argmax on the move / mass at the move, of 49 cells: + 46 0.597, - (y-x) 34 0.375, * 41 0.545
+ring 9: pivots [0, 8, 7, 6, 5, 4, 3, 2, 1, 0] (u·d: True); digit peak mean 0.983 min 0.983; other symbols' peak mean 0.111 (flat 0.111), over 2/q at 0 of 247
+   tables, argmax on the move / mass at the move, of 81 cells: + 66 0.419, - (y-x) 42 0.251, * 59 0.389
+ring 11: pivots [0, 5, 10, 4, 9, 3, 8, 2, 7, 1] (u·d: True); digit peak mean 0.980 min 0.980; other symbols' peak mean 0.091 (flat 0.091), over 2/q at 0 of 247
+   tables, argmax on the move / mass at the move, of 121 cells: + 79 0.305, - (y-x) 52 0.182, * 76 0.281
+ring 13: pivots [0, 3, 6, 9, 12, 2, 5, 8, 11, 1] (u·d: True); digit peak mean 0.979 min 0.979; other symbols' peak mean 0.077 (flat 0.077), over 2/q at 0 of 247
+   tables, argmax on the move / mass at the move, of 169 cells: + 96 0.226, - (y-x) 54 0.139, * 80 0.204
+== ring_R_1.txt (R1c's s1 mean)
+ring 7: pivots [0, 4, 1, 5, 2, 6, 3, 0, 4, 1] (u·d: True); digit peak mean 0.984 min 0.984; other symbols' peak mean 0.143 (flat 0.143), over 2/q at 0 of 247
+   tables, argmax on the move / mass at the move, of 49 cells: + 45 0.597, - (y-x) 36 0.375, * 42 0.545
+ring 9: pivots [0, 8, 7, 6, 5, 4, 3, 2, 1, 0] (u·d: True); digit peak mean 0.983 min 0.983; other symbols' peak mean 0.112 (flat 0.111), over 2/q at 0 of 247
+   tables, argmax on the move / mass at the move, of 81 cells: + 67 0.419, - (y-x) 49 0.251, * 67 0.389
+ring 11: pivots [0, 5, 10, 4, 9, 3, 8, 2, 7, 1] (u·d: True); digit peak mean 0.980 min 0.980; other symbols' peak mean 0.091 (flat 0.091), over 2/q at 0 of 247
+   tables, argmax on the move / mass at the move, of 121 cells: + 83 0.305, - (y-x) 53 0.182, * 82 0.281
+ring 13: pivots [0, 3, 6, 9, 12, 2, 5, 8, 11, 1] (u·d: True); digit peak mean 0.979 min 0.979; other symbols' peak mean 0.077 (flat 0.077), over 2/q at 0 of 247
+   tables, argmax on the move / mass at the move, of 169 cells: + 105 0.226, - (y-x) 59 0.139, * 87 0.203
