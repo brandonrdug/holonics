@@ -2320,3 +2320,122 @@ equal, prose −0.1; chains 3 of 48 whole (E = 0: 1); presence equals E = 0.
 
 Stop at any step where copy-brackets are under 27 and more than 4 under P1c (A3's guard). The line takes B if (a), (b) and (c) hold.
 B went to the card at 06:39:14Z.
+
+**B stopped at s3 (06:47Z, the run's own stop) on copy-brackets 26 against P1c's 31.** Per step, B against P1c (whole chains of two
+places or more / narrow / wide / copy-brackets / reversals): s1 1/1, 12/14, 29/22, 28/25, 24/27; s2 3/2, 9/11, 21/22, 28/32,
+29/29; s3 1/2, 16/10, 27/25, 26/31, 29/30. `E_w`'s row went 0.066, 0.092 and 0.105 (A3: 0.063, 0.090, 0.102), and `E_q`'s 0.066,
+0.090 and 0.098 from a founding at 0. The founding at 1/81 of a symbol row (0.076) is about one step's deposit, so from s1 the
+deposit set `E_w`'s direction and B tracked A3: narrow 16 and copy-brackets 26 at s3 on both. A founding along the consumers does
+not hold while the deposit that grows the encoding reads the ground's own face.
+Presence at B's s3: the closing site carries 0.47, 0.48, 0.49 and 0.39 (mean 0.458; A3 s3 0.453), and her read at the next
+figure's first place 0.10, 0.12, 0.13 and 0.14 (mean 0.122; A3 s3 0.122).
+
+## The write-back, arm B′: the closure's encoding learns from the places that read it (fixed 2026-12-04T06:49Z from `date -u`, before any card read of B′ beyond its timing hold)
+
+**The change, against B.** `E_w`'s deposit is read from its consumers only (build e5ww, `news held consumers`). A second reverse runs
+with every closing place uncompared, and `E_w` takes the medium's covector at the ticks' start; `E_q` keeps the pass's own. Founding,
+rows, news form, held ring and rates are B's. Every closing place is withheld at once, so `E_w` also takes nothing from later
+closing places' faces (the lead's inference; one reverse a place was not built). A closure's consumers are mostly the next figure's
+open places, so the loss is small.
+
+**The question.** Does a write's encoding that learns only from the places that read it carry the closure one figure on, where A3
+and B, whose deposit was pulled to the ground's own face, did not?
+
+**The guess, against P1c at the same step (B and A3 where named):**
+- (a) long chains whole at s10 at P1c's s10 plus 2 or more, and B′'s s10 at least its s3.
+- (b) her read at the next figure's first place 0.135 or more at s3 and 0.15 or more at s10 (A3 0.122, 0.128); the closing site
+  0.40 or more at s10.
+- (c) copy-brackets no more than 4 under P1c at every step; reversals within 3; code within 4.
+- (d) `E_w`'s row grows more slowly than B's: under 0.09 at s3 (B 0.105).
+- (e) binary product states whole before the departure 0.9 or more at s10 (A3 0.31, P1c 0.97).
+
+Stops: any step where copy-brackets are under 27 and more than 4 under P1c, and s3 if her read one figure on is under 0.125, where (b)
+is out of reach. The line takes B′ if (a), (b) and (c) hold.
+
+**B′ stopped at s2 (07:23Z, the run's own stop) on copy-brackets 24 against P1c's 32.** B′ against P1c (whole chains of two places
+or more / narrow / wide / copy-brackets / reversals): s1 2/1, 14/14, 27/22, 21/25, 30/27; s2 1/2, 11/11, 21/22, 24/32, 31/29.
+`E_w`'s row went 0.069 and 0.099 (B 0.066, 0.092), so (d) misses. The lead's numpy lag-one ruler (E = 0: her read 0.1115, the
+closing site 0.3449) reads B′ at s2: her read at the next figure's first place 0.112, 0.126, 0.136 and 0.146 (mean 0.130), the
+closing site 0.447; B at s3 read 0.124 on the same ruler. Under training, the deposit read from the consumers is the first to move
+her read one figure on, and it moves it in two steps further than A3 did in ten.
+
+The plain copy-brackets rows hold no digit (`copy [ ( ( ( ( [ { = …`). The held ring's kernels are flat on brackets, so no figure
+there writes news and neither `E_w` nor `E_q` writes in those rows. The fall in copies, common to A2, A3, B and B′, comes through the
+rows the panels share, trained where the writes stand.
+
+## The write-back, arm B2: `E_q` held at zero (fixed 2026-12-04T07:25Z from `date -u`, before any card read of B2)
+
+**The change, against B′.** `E_q` held at zero: no write at a figure's open sites and no deposit to `E_q`. `E_w` as B′ (founded on
+`rows_bal_1c` at 1/81 of a symbol row, deposit from its consumers only); news form, held ring and rates as B′.
+
+**Reason.** `E_q` writes the ring's running prediction at the open site where that same site's face reads it, so its deposit is that
+face's own by construction: the face's product of experts again, through the medium. In A3, B and B′ it grew beside `E_w` (a row of
+0.098 at B's s3) while copies fell in every write-back arm. The closure, `E_w`, is the write the law asks for; `E_q` is not.
+
+**The guess, against P1c at the same step:**
+- (a) long chains whole at s10 at P1c's s10 plus 2 or more, and B2's s10 at least its s3.
+- (b) her read at the next figure's first place 0.135 or more at s3 and 0.15 or more at s10; the closing site 0.40 or more at s10.
+- (c) copy-brackets no more than 4 under P1c at every step; reversals within 3; code within 4.
+- (d) narrow at s10 at P1c's or fewer.
+- (e) binary product states whole before the departure 0.9 or more at s10 (A3 0.31, P1c 0.97).
+
+Stops: s3 if her read one figure on is under 0.125, where (b) is out of reach; and from s3 on, any step where copy-brackets are under
+27 and more than 4 under P1c, so that the arm's question is read at s3 at least once (s1 and s2 are scored in (c), not stopped).
+The line takes B2 if (a), (b) and (c) hold.
+
+**B2 at s1 to s3 (07:44Z, the lead's reads).** B2 against P1c (whole chains of two places or more / narrow / wide / copy-brackets /
+reversals; `E_w`'s row): s1 2/1, 13/14, 23/22, 30/25, 27/27, 0.069; s2 0/2, 10/11, 23/22, 31/32, 26/29, 0.102; s3 3/2, 11/10,
+25/25, 28/31, 28/30, 0.118. `E_q` stays at zero. The card parity of `closes` is EQUAL on one section (#1454).
+- With no write at open sites, copy-brackets stay within 4 of P1c at every step through s3, where A2, A3, B and B′ fell 4 to 8 under
+  it. The open-site write was the fall's cause: it fed her face the ring's prediction directly, and the rows the panels share bent
+  to it.
+- Her read at the next figure's first place at s3: 0.111, 0.123, 0.137 and 0.145 (mean 0.129; the stop was 0.125, the bar 0.135).
+  The closing site carries 0.450. Both stand where B′'s s2 stood.
+- Binary at s3: products whole 0 against P1c's 1, the product's states whole before the departure 0.35 against 0.25.
+- So the closure is written at its site at 0.45 of its value, and the transport carries about 0.29 of the site's share one figure on,
+  near its 0.32 at E = 0. What the write adds at the site (0.105) arrives one figure on at about a sixth of itself.
+
+**B2 at s4 to s6 (08:00Z, the lead's reads).** B2 against P1c: s4 0/1, 12/9, 24, 30/31, 28/28, `E_w`'s row 0.130; s5 3/0, 16/14,
+27, 29/31, 30/29, 0.143; s6 0/3, 13/10, 26, 30/32, 29/29, 0.153. Presence at s6: her read one figure on 0.111, 0.120, 0.136 and
+0.144 (mean 0.128, against 0.129 at s3); the closing site 0.465, 0.482, 0.500 and 0.393 (mean 0.460, against 0.450). The write keeps
+growing at its site, and her contacts do not learn to carry more of it one figure on: through the deposit, the carry stands at
+about a sixth of what the write adds.
+
+## The write-back, arm B3: the ring's heads freed (fixed 2026-12-04T08:00Z from `date -u`, after B2's s6 presence and before any card read of B3)
+
+**The change, against B2.** The ring's heads (the stride heads, the three addresses and the gate) take their deposit
+(`news held heads consumers closes`, #1455), and under `closes consumers` it comes from the closures' consumer covector alone.
+Kernels, tables and operators stay held, so only numeral figures write.
+
+**The question.** A figure opens on the medium at the place before it, where the previous closure now stands (0.46 of its value at
+B2's s6). When the ring's heads learn there, do closures compose, so that her chains hold?
+
+**The guess, against P1c at the same step (B2 where named):**
+- (a) long chains whole at s10 at P1c's s10 plus 2 or more, and B3's s10 at least its s3.
+- (b) the closing site 0.47 or more at s10, and her read one figure on 0.125 or more. It need not rise: the carry here is the ring's,
+  not her contacts'.
+- (c) copy-brackets no more than 4 under P1c at every step; reversals within 3; code within 4.
+- (d) narrow at s10 at P1c's or fewer.
+- (e) binary products whole at s10 at P1c's or more, and the product's states whole before the departure 0.9 or more at s10.
+
+Stops: from s3 on, any step where copy-brackets are under 27 and more than 4 under P1c; and s6 if long chains whole at s3 and at s6
+both stand at P1c's or under, where no composition is in reach. The line takes B3 if (a), (c) and (e) hold.
+
+**B2 scored at s10 (08:14Z, the lead's reads).** B2 against P1c: s7 1/4, 14/13, 23, 28/32, 24/29, `E_w`'s row 0.164; s8 2/3, 14/16,
+24, 30/29, 25/28, 0.174; s9 2/6, 17/13, 29, 28/29, 27/30, 0.180; s10 0/2, 16/16, 27, 31/28, 27/28, 0.187. Her read one figure on
+0.129, 0.128 and 0.126 at s3, s6 and s10; the closing site 0.450, 0.460 and 0.469. Binary at s10: products whole 1 of 37 against 2,
+the product's states whole 0.53 against 0.97. Code 452 of 512 on both. The chains panel at s10 writes 1 of 56 whole against P1c's 6.
+- (a) MISS: 0 against 4, and under its own s3.
+- (b) MISS on her read (0.129 at s3, 0.126 at s10); the closing site holds.
+- (c) MISS on reversals at s7 (24 against 29); copy-brackets and code hold at every step.
+- (d) HOLDS: narrow 16 against 16.
+- (e) MISS: 0.53.
+- In the chains' writes B2 and P1c break at the same kind of place, a one-digit product's fact (`6 * 8 = 46`, `3 * 7 = 1`,
+  `2 * 8 = 18`), while the carry and the next state line before it stand (`0 6 * 8 + 4`). Where both run to the end of a long chain,
+  B2 writes every line of `522 * 4` and then `208` for 2088; P1c stops at `88`. The line does not take B2.
+
+**The arms stop (08:17Z).** B3 was stopped about three minutes into s1 and left no state: under `closes` nothing of the ring reaches
+an answer's places until the answer closes, and the chains break at one-digit facts written there, so B3 could not reach them. The
+lead's means of whole chains over s1 to s10 (P1c 3.7, A3 4.7, B2 4.0) show that the panel's swings from step to step (up to 8 of 56)
+exceed the arms' effects, so the stops on single steps read the panel's scatter. The read that follows is in the write-back's receipts
+(`factread.py`): the operands arrive at the answer's place (a 0.81, b 0.56 of their spread), the product does not (0.26 linearly).
