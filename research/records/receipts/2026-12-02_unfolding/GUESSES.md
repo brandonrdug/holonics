@@ -2382,3 +2382,15 @@ face's own by construction: the face's product of experts again, through the med
 Stops: s3 if her read one figure on is under 0.125, where (b) is out of reach; and from s3 on, any step where copy-brackets are under
 27 and more than 4 under P1c, so that the arm's question is read at s3 at least once (s1 and s2 are scored in (c), not stopped).
 The line takes B2 if (a), (b) and (c) hold.
+
+**B2 at s1 to s3 (07:44Z, the lead's reads).** B2 against P1c (whole chains of two places or more / narrow / wide / copy-brackets /
+reversals; `E_w`'s row): s1 2/1, 13/14, 23/22, 30/25, 27/27, 0.069; s2 0/2, 10/11, 23/22, 31/32, 26/29, 0.102; s3 3/2, 11/10,
+25/25, 28/31, 28/30, 0.118. `E_q` stays at zero. The card parity of `closes` is EQUAL on one section (#1454).
+- With no write at open sites, copy-brackets stay within 4 of P1c at every step through s3, where A2, A3, B and B′ fell 4 to 8 under
+  it. The open-site write was the fall's cause: it fed her face the ring's prediction directly, and the rows the panels share bent
+  to it.
+- Her read at the next figure's first place at s3: 0.111, 0.123, 0.137 and 0.145 (mean 0.129; the stop was 0.125, the bar 0.135).
+  The closing site carries 0.450. Both stand where B′'s s2 stood.
+- Binary at s3: products whole 0 against P1c's 1, the product's states whole before the departure 0.35 against 0.25.
+- So the closure is written at its site at 0.45 of its value, and the transport carries about 0.29 of the site's share one figure on,
+  near its 0.32 at E = 0. What the write adds at the site (0.105) arrives one figure on at about a sixth of itself.
