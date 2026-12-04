@@ -2097,3 +2097,80 @@ against 222. (e) misses: rules 17, past the cap of 15. Lowercase reversals 25 ag
 The line takes the write-back if (a), (b) and (c) hold. If (b) misses, the closure is not reaching her read, and the founding at the
 deposit's rate is the first suspect: arm B (the sparse-binding founding of `E_w` and `E_q`, atlas `hnn.sparse-binding`) runs next
 from the same state. Arm A stops at s1 if copy-brackets fall under 27 or the lowercase stop line trips.
+
+**Arm A at s1 and s2 (04:42Z and 04:46Z, the lead's reads), against P1c.**
+- At section 0, A equals P1c (the E = 0 check).
+- s1: whole chains of two places or more 1 against 1, narrow 12 against 14, wide 23 against 22, leading-digit departures 10 against
+  8, reversals 30 against 27, copy-brackets 27.
+- s2: whole chains 0 against 2, narrow 5 against 11, wide 8 against 22, leading-digit departures 3 against 10, reversals 26 against
+  29. Copy-brackets fell to 17, so (c) misses at s2.
+- 27 of the 48 chains depart at their form, for example a line feed where the reference has a space after `40 + 0`.
+- Brackets break two ways: they close (`copy { { ( { =` → `} } ] )`) or they flood with digits.
+- `E_w` and `E_q` reached a root mean square of about 0.02 an entry by s2. A row of `E_w` stands at about 0.34 against a symbol
+  row's 6.17, so the closures arrived at about a fifth of a symbol's weight in two steps.
+- The cause, read from the source's form: the ring's kernels are flat on all 247 non-digit classes, so a bracket or word figure
+  closes on the flat density. But `w(P)` is a density and always carries its flat part, so `E_w · flat` is a constant charge written
+  at every ground and mark, and `E_q · Q₀` (the prediction from flat stores) at every open site of every figure. The face join had
+  no such charge: its `L = log₂(q⟨C, K⟩)` is 0 wherever the kernels are flat.
+
+**Arm A scored at s3 (04:51Z, the lead's read; founded on rows_wb, checked).**
+- (a) misses: whole chains of two places or more 0 against P1c's 2, all chains 3 against 4.
+- (b) is read after this, on a host pass that writes the sources.
+- (c) misses: copy-brackets 21, reversals 26 against 30; code 224 against 222.
+- (d) holds: narrow 3.
+- (e) misses: rules 8, under the bar of 11.
+- A does not enter the line.
+
+Wholes, P1c against A: lined 410 / 363, plain 430 / 384, code 222 / 224, chains 4 / 3, rules 13 / 8, tasks 152 / 144, trec 5 / 4,
+binary 1 / 1. The largest falls were plain close-digits 31 → 18, copy-brackets 31 → 21, product-w1 12 → 4, lined close-digits 27 → 14
+and close-capitals 15 → 8. The chains' first departures: form 33 of 48, a line feed after the question 8, answer digits 5.
+
+`E_w` and `E_q` grew by a root mean square of 0.0095, 0.0226 and 0.0248 an entry over s1 to s3 (`E_q` 0.0113, 0.0248, 0.0264), and
+their growth levelled off after s2. The prose writes came apart into fragments. In prose every space is a ground, so the flat charge
+stood at every word's close.
+
+## The write-back, arm A2: the closure writes its news (fixed 2026-12-04T04:46Z from `date -u`, before any card read of A2)
+
+**The change, against A.** The source is the closure's ratio to flat, `w = q · (P − P₀)` on each ring. `P₀ = 1/q` for a closed figure,
+and for `E_q` it is the ring's prediction from flat stores. A figure the ring's kernels cannot tell from flat writes exactly zero.
+The founding, base and control are A's (rows_wb, P1 s6, P1c).
+
+**The guess, at A2's third step against P1c s3:** A's (a) to (e), and:
+- (f) copy-brackets within 27 to 32 at every step;
+- (g) departures at the form of a ground (a line feed for a space, or the reverse) no more than P1c's.
+
+The line takes A2 if (a), (b), (c) and (f) hold. A2 stops at s1 if copy-brackets fall under 27.
+
+**A2 stopped at s1 (04:54Z, the lead's read).**
+- Copy-brackets 23, under its stop of 27. Whole chains of two places or more 2 against P1c's 1 (A had 1), narrow 11 against 14,
+  leading-digit departures 10 against 8.
+- Cause, the lead's read: the ring's kernels did not stay flat. At founding 10 classes stood off flat, and by the s1 mean 152 did,
+  because her face's covector returns through `w` into the kernel of every symbol a figure steps through. A bracket's or a letter's
+  figure then had news, and wrote it.
+
+**A's presence (b), read on A's s3 mean (the lead's host pass with the sources written; `presence.py`, same halves).** Share of the
+closed figure's value one figure on, rings 7, 9, 11, 13:
+- Her read at the next figure's first place: 0.10, 0.11, 0.13, 0.14. P1 s6: 0.09 to 0.13. (b) misses.
+- x⁰ at the closing site, A's s3: 0.34, 0.35, 0.36, 0.36.
+- x⁰ at the closing site, the E = 0 baseline (P1 s6): 0.33, 0.34, 0.35, 0.36. This share is the ground's own neighbours.
+- So the closure's informative part did not arrive at its own site in a readable amount within three steps. The 0.37 a row that
+  `E_w` grew went to the flat charge and to the ground's form, because the strongest covector at a ground is that ground's own face.
+- This corrects the reading of 04:46 that the sizes settled the founding's speed.
+
+## The write-back, arm A3: the ring's rows held at founding (fixed 2026-12-04T05:13Z from `date -u`, before any card read of A3)
+
+**The change, against A2.** No deposit reaches the ring's kernels, tables or heads; `E_w` and `E_q` deposit as in A2. The ring's
+kernels then stay as the menu located them, flat on every non-digit class, so only numeral figures write news. The founding, base,
+news form and control are A2's. The arm runs up to s10, beside P1c (its s4 to s10 run as the control where they do not exist).
+
+**The guess, against P1c at the same step:**
+- (c) copy-brackets within 27 to 32 at every step; lowercase reversals within 3 of P1c's; code within 4.
+- (d) narrow at P1c's or fewer at s3 and s10.
+- (b1) x⁰ at the closing site carries the closed figure's value one figure on 5 points or more over the E = 0 baseline (0.33 to 0.36),
+  as a mean over the rings, by s6.
+- (b2) her read at the next figure's first place carries 0.16 or more, as a mean over the rings, by s10.
+- (a) whole chains of two places or more at P1c's plus 2 or more at s10, and the arm's count at s10 at least its count at s6.
+
+A3 stops at s3 if (b1) stands within 2 points of the baseline there: the deposit's rate does not found `E_w`, and the next arm
+founds it from a read along its consumer. It stops at any step where copy-brackets fall under 27. The line takes A3 if (a), (b2) and
+(c) hold.
