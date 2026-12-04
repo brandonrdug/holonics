@@ -12,3 +12,4 @@ States, tables and dumps are private run artifacts and stay on the PC; the scrip
 - `gates.sh`, `survival.py`, `survival_gamma_only.out`: the circles' gates alone on the worked chains (the first read, without the pump).
 - `pumps.sh`, `hold.py`, `hold.out`: the gates and the pump terms, the hold along the locked axis.
 - `state_reads.sh`, `length_presence.py`, `length_presence.out`: what her read holds of the answer's length at its first place.
+- `held96_write_next.out`, `nextwrite.sh`: the same 96 held sums written by write-next, the line's writer, before and after the dwell (the correction, §0).

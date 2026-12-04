@@ -6,6 +6,17 @@ states; two dwells on the card; no arm of the line]. Owners it reads: `crates/en
 `try-passes`); the formal library's `Objects/RelativeCompleteness`. Receipts: [`receipts/2026-12-04_structure/`](receipts/2026-12-04_structure/),
 with the ledger of parts from November 1 ([`ledger.md`](receipts/2026-12-04_structure/ledger.md)).
 
+## 0. Correction (December 4, 22:05 UTC): the dwell measured another regime
+
+The held sums of §2 to §6 were scored with `write-forms`, which reads her as `try-passes` trains her, each record with half its places
+masked. Written by `write-next`, the writer every panel of the line uses, the same 96 held sums stand at **93 of 96 whole on line L's
+step-74 state before any dwell** (the last digit right in 96, three-place answers included: `42 + 60 = 102`, `92 + 61 = 153`,
+`97 + 9 = 106`), and at **0 of 96 after the dwell's pass 125** (`receipts/2026-12-04_structure/held96_write_next.out`). The dwell moved her
+into the regime its scoring writer reads and wrecked the writing she had. So §2's "0 → 63", §3's heads, §5's length and §6's junctions
+describe that regime, not her line's failures, and are withdrawn as statements about her line; the near-field dwell and the stop read
+that followed in the thread read the same regime. The November 17 dwell (2 → 86 of 96) was scored with `write-forms` too. What stands:
+the ledger (§1), the circles' structure (§4, a property of the state), and line L's own writes.
+
 ## 1. The ledger
 
 Every part built from November 1 to today, with the role it was built for, the partial it showed and why its instance fell short as its
