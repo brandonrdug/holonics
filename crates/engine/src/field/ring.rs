@@ -133,6 +133,12 @@ pub struct RingRows {
     /// the same place's face by construction, and it grew beside `E_w` in every arm whose copies fell. The text's line carries `closes`
     /// after the words before it.
     pub closes_only: bool,
+    /// [the Opus thread's order of December 4, 07:45 UTC (arm B3)] Where the rows are held, whether the heads are freed: the stride heads,
+    /// the addresses and the gate (the [`heads`] rows' slopes and biases) take their covector through the figures' return while the kernels,
+    /// the tables and the operators stand as founded. Under `consumers closes` the only covector reaching them is the closures' from the
+    /// second return, so the heads learn to open a figure as the later places need its closure. The text's line carries `heads` after
+    /// `held`.
+    pub heads_free: bool,
 }
 
 /// Where each block stands in the rows' material.
@@ -447,6 +453,7 @@ impl RingRows {
             held: false,
             consumers: false,
             closes_only: false,
+            heads_free: false,
         })
     }
 
@@ -533,7 +540,7 @@ impl RingRows {
             out.push_str(&format!("\nlocated {}\nahead {}", self.located.iter().map(usize::to_string).collect::<Vec<_>>().join(" "), line(&self.ahead)));
         }
         if !self.write.is_empty() {
-            out.push_str(&format!("\n{}{}{}{} {}", if self.news { "news" } else { "write" }, if self.held { " held" } else { "" }, if self.consumers { " consumers" } else { "" }, if self.closes_only { " closes" } else { "" }, line(&self.write)));
+            out.push_str(&format!("\n{}{}{}{}{} {}", if self.news { "news" } else { "write" }, if self.held { " held" } else { "" }, if self.heads_free { " heads" } else { "" }, if self.consumers { " consumers" } else { "" }, if self.closes_only { " closes" } else { "" }, line(&self.write)));
         }
         out
     }
@@ -568,14 +575,17 @@ impl RingRows {
             lines.next();
             let words: Vec<&str> = l.split_whitespace().collect();
             let held = words.get(1) == Some(&"held");
-            let consumers = words.get(1 + usize::from(held)) == Some(&"consumers");
-            let closes_only = words.get(1 + usize::from(held) + usize::from(consumers)) == Some(&"closes");
-            let write: Vec<i32> = words[1 + usize::from(held) + usize::from(consumers) + usize::from(closes_only)..].iter().map(|w| w.parse::<i32>().map_err(|_| TowerError::Refused("ring: a `write` line that is not integers"))).collect::<Result<_>>()?;
+            let heads_free = held && words.get(2) == Some(&"heads");
+            let at = 1 + usize::from(held) + usize::from(heads_free);
+            let consumers = words.get(at) == Some(&"consumers");
+            let closes_only = words.get(at + usize::from(consumers)) == Some(&"closes");
+            let write: Vec<i32> = words[at + usize::from(consumers) + usize::from(closes_only)..].iter().map(|w| w.parse::<i32>().map_err(|_| TowerError::Refused("ring: a `write` line that is not integers"))).collect::<Result<_>>()?;
             out = out.with_write(write)?;
             out.news = l.starts_with("news ");
             out.held = held;
             out.consumers = consumers;
             out.closes_only = closes_only;
+            out.heads_free = heads_free;
         }
         Ok(out)
     }
@@ -1056,6 +1066,12 @@ impl RingRows {
         }
         // [A3] the ring's own rows held: the encodings alone take a covector
         if self.held {
+            // [B3] the heads freed: the figures' return, kept at the heads' rows alone
+            if self.heads_free {
+                let mut all = vec![0i128; off.end];
+                self.figures_back(exp, classes, &w.reads, scan, d_after, d_q, d_stride, &mut all)?;
+                g[off.slopes..off.ahead].iter_mut().zip(&all[off.slopes..off.ahead]).for_each(|(a, b)| *a += b);
+            }
             return Ok(());
         }
         self.figures_back(exp, classes, &w.reads, scan, d_after, d_q, d_stride, g)
@@ -1849,6 +1865,43 @@ mod tests {
         assert_eq!(g[off.write..off.write + half], closing[off.write..off.write + half], "E_w takes the closing places' covector");
         assert_eq!(g[off.write + half..off.end], own[off.write + half..off.end], "E_q takes the pass's own");
         assert_ne!(closing[off.write..off.write + half], own[off.write..off.write + half], "the two covectors differ at the closures");
+    }
+
+    /// [definition; arm B3] Held with its heads freed, the ring's heads (the slopes and biases of the stride heads, the addresses and the
+    /// gate) take the figures' covector as the unheld rows' return gives it, while the kernels, the operators and the tables take none,
+    /// and the encodings take theirs as before; the rows read back with `held heads`.
+    #[test]
+    fn held_with_its_heads_freed_only_the_heads_and_encodings_take_a_covector() {
+        let exp = Exponential::new(FACE_BITS);
+        let mut z = 0x68656164u64;
+        let write: Vec<i32> = (0..2 * ring_sum() * D)
+            .map(|i| {
+                z = z.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+                if i < ring_sum() * D { (z.rotate_left(31) % (2 << MATERIAL_BITS)) as i32 - (1 << MATERIAL_BITS) } else { 0 }
+            })
+            .collect();
+        let mut rows = drawn(0x6865_6164, 3 << FACE_BITS).with_write(write).unwrap();
+        (rows.news, rows.consumers, rows.closes_only) = (true, true, true);
+        let free = rows.clone();
+        let mut heads = rows.clone();
+        (heads.held, heads.heads_free) = (true, true);
+        let text = heads.to_text();
+        let mut lines = text.lines().peekable();
+        let head = lines.next().unwrap();
+        assert_eq!(RingRows::from_text(head, &mut lines).unwrap(), heads, "the `news held heads consumers closes` line reads back");
+        let classes = passage("12 * 7 = 84\n345 * 6 = 2070\n8 * 6 = 48\n");
+        let n = classes.len();
+        let w = rows.scan_written(&exp, &rows.read(&exp), &classes, &medium(n, 3), 1).unwrap();
+        let (vk, vo) = (medium(n, 5), medium(n, 7));
+        let (mut gf, mut gh) = (vec![0i128; rows.len()], vec![0i128; rows.len()]);
+        free.returned_written(&exp, &classes, &w, &vk, &vo, &mut gf).unwrap();
+        heads.returned_written(&exp, &classes, &w, &vk, &vo, &mut gh).unwrap();
+        let off = rows.offsets();
+        assert!(gh[off.kernels..off.slopes].iter().all(|&v| v == 0), "the kernels, the operators and the tables take none");
+        assert_eq!(gh[off.slopes..off.ahead], gf[off.slopes..off.ahead], "the heads take what the unheld return gives them");
+        assert!(gh[off.slopes..off.ahead].iter().any(|&v| v != 0), "the heads take a covector");
+        assert_eq!(gh[off.write..], gf[off.write..], "the encodings take theirs");
+        assert!(gf[off.kernels..off.slopes].iter().any(|&v| v != 0), "unheld, the kernels, operators or tables take one");
     }
 
     /// [definition; arm B2] Where the closures alone write, no figure's prediction reaches the medium and `E_q` takes no covector, while
