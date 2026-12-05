@@ -327,10 +327,12 @@ fn live(args: &[String]) -> Res<()> {
         let standing = lvl.contacts.iter().filter(|c| c.standing).count();
         print_by(
             &format!(
-                "LAP {} octets={read_octets} standing={standing} founded={} rested={} particles={} l1_bits={:.3} ms_in={} ms_card={} ms={}",
+                "LAP {} octets={read_octets} standing={standing} founded={} rested={} fill={:.4} particles={} l1_bits={:.3} ms_in={} ms_card={} ms={}",
                 lvl.lap,
                 lvl.founded,
                 lvl.rested,
+                // the share of the stores' slots the living contacts hold (read where the room is charged)
+                lvl.contacts.iter().map(|c| c.held).sum::<u64>() as f64 / lvl.total.max(1) as f64,
                 cl.news1.1,
                 cl.news1.0 as f64 / 65536.0 / cl.news1.1.max(1) as f64,
                 tin.as_millis(),
