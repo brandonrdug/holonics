@@ -42,6 +42,34 @@ pub fn save(dir: &str, lvl: &Level, cl: &CardLevel) -> Res<()> {
             fnv(s)
         ));
     }
+    let stores1 = cl.stores1()?;
+    for (j, s1) in stores1.iter().enumerate() {
+        let file = format!("sites1.{j}.bin");
+        let mut f = std::io::BufWriter::new(std::fs::File::create(format!("{dir}/{file}"))?);
+        for w in s1 {
+            f.write_all(&w.to_le_bytes())?;
+        }
+        f.flush()?;
+        p.push_str(&format!(
+            "part\tname=sites1.{j}\tobject=store1\tlaw=site-count\treads=contacts1\tdrives=face1.{j}\tring={}\troom={}\tfile={file}\twords={}\tcheck={:016x}\n",
+            holonics_hnn::upper::RINGS1[j],
+            cl.room1,
+            s1.len(),
+            fnv(s1)
+        ));
+    }
+    for c in &lvl.upper.contacts {
+        p.push_str(&format!(
+            "part\tname=contact1.{}\tobject=contact1\tlaw=product\treads=particles-behind:{}\tdrives=face1\tuid={}\torder={}\tseed={:016x}\tw={}\tg2={}\n",
+            c.uid,
+            c.order,
+            c.uid,
+            c.order,
+            c.seed,
+            list(c.w.iter().flatten()),
+            list(c.g2.iter().flatten())
+        ));
+    }
     p.push_str(&format!(
         "part\tname=face\tobject=face\tlaw=ratio-of-ratios\treads=sites\tdrives=receipt\tbuckets={BUCKETS}\tgrain=16\tstep=receipt-over-root-square\trate=2^-8\tleak=2^-12\n"
     ));
@@ -78,7 +106,7 @@ fn nums<T: std::str::FromStr>(s: &str) -> Vec<T> {
 }
 
 /// A loaded state: the level, its stores' rooms, and the stores' words where the state holds them.
-pub type Loaded = (Level, [u32; 3], Option<Vec<Vec<u32>>>);
+pub type Loaded = (Level, [u32; 3], Option<(Vec<Vec<u32>>, Vec<Vec<u32>>)>);
 
 pub fn load(dir: &str) -> Res<Loaded> {
     let text = std::fs::read_to_string(format!("{dir}/PARTS"))?;
@@ -86,6 +114,7 @@ pub fn load(dir: &str) -> Res<Loaded> {
     lvl.contacts.clear();
     let mut rooms = [0u32; 3];
     let mut stores = vec![Vec::new(); 3];
+    let mut stores1 = vec![Vec::new(); 5];
     for line in text.lines().skip(1) {
         let kv: BTreeMap<&str, &str> = line.split('\t').skip(1).filter_map(|t| t.split_once('=')).collect();
         match kv.get("object").copied() {
@@ -98,6 +127,33 @@ pub fn load(dir: &str) -> Res<Loaded> {
                     return Err(format!("{}: its check does not hold", kv["file"]).into());
                 }
                 stores[k] = words;
+            }
+            Some("store1") => {
+                let j: usize = kv["name"].trim_start_matches("sites1.").parse()?;
+                let bytes = std::fs::read(format!("{dir}/{}", kv["file"]))?;
+                let words: Vec<u32> = bytes.chunks_exact(4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]])).collect();
+                if format!("{:016x}", fnv(&words)) != kv["check"] {
+                    return Err(format!("{}: its check does not hold", kv["file"]).into());
+                }
+                stores1[j] = words;
+            }
+            Some("contact1") => {
+                let w: Vec<i32> = nums(kv["w"]);
+                let g2: Vec<u64> = nums(kv["g2"]);
+                let mut c = holonics_hnn::upper::Contact1 {
+                    uid: kv["uid"].parse()?,
+                    order: kv["order"].parse()?,
+                    seed: u64::from_str_radix(kv["seed"], 16)?,
+                    w: [[0; BUCKETS]; holonics_hnn::upper::DIGITS1],
+                    g2: [[0; BUCKETS]; holonics_hnn::upper::DIGITS1],
+                };
+                for j in 0..holonics_hnn::upper::DIGITS1 {
+                    for b in 0..BUCKETS {
+                        c.w[j][b] = w[j * BUCKETS + b];
+                        c.g2[j][b] = g2[j * BUCKETS + b];
+                    }
+                }
+                lvl.upper.contacts.push(c);
             }
             Some("founding") => {
                 lvl.lap = kv["lap"].parse()?;
@@ -138,5 +194,7 @@ pub fn load(dir: &str) -> Res<Loaded> {
         }
     }
     let have = stores.iter().all(|s| !s.is_empty());
-    Ok((lvl, rooms, have.then_some(stores)))
+    let have1 = stores1.iter().all(|s| !s.is_empty());
+    let stores1 = if have1 { stores1 } else { Vec::new() };
+    Ok((lvl, rooms, have.then_some((stores, stores1))))
 }

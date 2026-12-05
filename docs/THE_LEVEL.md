@@ -15,6 +15,7 @@ code and stays as the control until the level writes better than line L on the w
 | delay ring | a ring of length `n` (1 to 512) driven by the stream: it presents the unit `n` places behind; its charge is the run of places the stream agreed with it | `level::History`, `push` |
 | locked ring | the delay ring of most charge (the nearest on a tie): the lag at which the stream closes on itself | `level::locked` |
 | particle | a run of units closed where the level's news peaks (prose's syllables), named by the chain of its units; the last two closed and the open one are base sources | `level::push`, `open_word` |
+| level 1 | the level above over particles: its word on rings 5, 7, 9, 11, 13, its own face and receipt at each closure, contacts over the particles behind (by command), and its released word for the open particle, read by level 0 with the place in it (`INTENT`) | `upper::Upper` |
 | contact | a product of base sources: a site of a ring of a unit behind (lag 1 to 8), or the locked ring's unit and charge octave; its site at a place is their tuple | `level::Contact` |
 | site store | a slot of integer counts of which site of the next unit followed the contact's site | `level::Sites` |
 | face | each ring of the next unit's word released in turn, reading the sites already released | `level::Level::place` |
@@ -76,7 +77,7 @@ code does not know loads resting. `hnn part STATE` prints it.
 | Command | Does |
 |---|---|
 | `found OUT [rooms=a,b,c]` | a new state, the empty contact alone |
-| `live OUT STORE [from=STATE] [masks=STATE [extra=HEX,...]] [sections=N] [held=TSV] [panel=TSV] [every=E] [write=N] [save_at=L,...]` | reads her store's diet on the card, a lap a section; every `E` laps her held rows and the panel's writes; `masks` gives a saved state's structure by command, founding off, with `extra` contacts beside it |
+| `live OUT STORE [from=STATE] [masks=STATE [extra=HEX,...]] [upper=K] [sections=N] [held=TSV] [panel=TSV] [every=E] [write=N] [save_at=L,...]` | reads her store's diet on the card, a lap a section; every `E` laps her held rows and the panel's writes; `masks` gives a saved state's structure by command, founding off, with `extra` contacts beside it |
 | `write STATE PANEL N OUT` | each prompt of the panel continued `N` places |
 | `observe STATE HELD [live]` | her held rows by slice, with no deposit; with `live`, each row alone, depositing as she reads |
 | `part STATE` | the state's parts |
@@ -92,7 +93,9 @@ code does not know loads resting. `hnn part STATE` prints it.
   site's upkeep is the next law of the stores.
 - **One lock, no supply.** The locked ring takes all; the supply that pays for locks and the share between rings (two tubes) are owed.
 - **Rest without waking.** A rested contact's sites are emptied; the law of waking is owed.
-- **No closure or level 1** (step 3), **no tower** (step 4), **no junctions** (step 5).
+- **Level 1 reads but does not yet help.** Its first form (orders up to 2, one released word read by level 0) learns its particles and
+  moves level 0 by nothing (December 5, L1E). Its reach and the row as an operand are owed; **no tower** (step 4), **no junctions**
+  (step 5).
 - **Founding is chaotic.** One law founds structures whose held code spreads 0.07 between runs (the card's order of deposits moves the
   savings and founding turns that into another structure), while one structure given by command reproduces to 0.002. A founding
   change is read as the mean of several runs; a change to the step or the stores at a structure given by command. Trials drawn as

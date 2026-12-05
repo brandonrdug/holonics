@@ -44,6 +44,7 @@ unsafe extern "C" {
         extra: *mut *mut c_void,
     ) -> CUresult;
     fn cuGetErrorName(err: CUresult, s: *mut *const c_char) -> CUresult;
+    fn cuFuncSetAttribute(f: Handle, attribute: c_int, value: c_int) -> CUresult;
 }
 
 /// A driver fault, named by the driver.
@@ -183,6 +184,12 @@ macro_rules! arg {
 arg!(u32, u64, i32, i64);
 
 impl Kernel<'_> {
+    /// Allow `bytes` of dynamic shared memory a block (past the default 48 KB where the card allows it).
+    pub fn allow_shared(&self, bytes: u32) -> Result<()> {
+        // SAFETY: a plain attribute set on a loaded function. 8 = CU_FUNC_ATTRIBUTE_MAX_DYNAMIC_SHARED_SIZE_BYTES.
+        unsafe { check(cuFuncSetAttribute(self.f, 8, bytes as c_int), "cuFuncSetAttribute") }
+    }
+
     /// Launch on the default stream: `grid` blocks of `block` threads with `shared` bytes of dynamic shared memory.
     pub fn launch(&self, grid: u32, block: u32, shared: u32, args: &[&dyn Arg]) -> Result<()> {
         let mut params: Vec<*mut c_void> = args.iter().map(|a| (*a).ptr()).collect();

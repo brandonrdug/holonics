@@ -223,3 +223,27 @@ the level's own news and nobody's segmenter, are prose's rhythmic units in the s
 reusable constituents located by the stream. So the premise of level 1 holds: a face over particles has something to predict that
 level 0 does not reach, and its row is what level 0 should read (PR 1475 §7.3).
 
+## 10. Level 1's first form: its own face and receipt, its particle read by level 0 (L1E): built, no gain yet
+
+Built (`crates/hnn/src/upper.rs`; the card's `upper_pass`, `upper_close`): level 1 over the particles level 0 closes, each named on
+rings 5, 7, 9, 11 and 13 (45,045 names). Its face is level 0's law over its own stores, with contacts of orders 0, 1 and 2 over the
+particles behind, given by command; at each closure it reads the particle that closed against what it had given (its receipt, its
+step, its stores charged), then gives the open particle its released word, each ring's most likely site given the sites released
+before it. Level 0 reads that word and the place in the open particle as one base source (`level::INTENT`), the decoder's input. No
+covector crosses between the levels. The CPU tower and the card agree bit for bit on the check's stream: every place's news, both
+levels' exponents and every written unit. The writer runs level 1 at every closure of what it writes.
+
+[measured, `L1E`, at L0D's structure with the four particle contacts by command, lap 275; guess fixed at 05:29 UTC]
+
+| | held rows | the diet's news | level 1's code a particle |
+|---|---|---|---|
+| E0, the structure alone | 1.462 | 1.180 | |
+| E1, plus level 1 and three contacts reading its particle | 1.466 | 1.188 | 8.35 bits at lap 25, 7.39 at lap 275 |
+
+Level 1 learns (its code a particle falls by a bit over the run, under the guess of 12) but level 0 reads nothing from its particle:
+the held rows did not fall (guess 0.015) and her writes' kind moved within the panel's noise (books' windows kept 0.11 against 0.18,
+code's 0.27 against 0.16; guess for books missed). At 7.4 bits a particle of about 3.2 octets, level 1's released word is right too
+seldom to spell from, and with orders up to 2 it reaches no further back than level 0's own particle contacts. Its reach (orders past
+the octets level 0 reads) and the row as an operand (PR 1475 §7.3) in place of one released word are the next forms. The machinery
+stays: unused, level 1 holds no contacts and the level is as before.
+
