@@ -599,4 +599,33 @@ theorem prym_w2_alternating_square :
     ((8 : ℚ) ^ 2 - 8) / 2 = 28 ∧ ((2 * 8 * 2 : ℚ) - 2 * 2) / 2 = 14 ∧ ((2 : ℚ) ^ 2 - 0) / 2 = 2 := by
   norm_num
 
+/-! ### Where the rank-five object and the Prym `W₂` object fail -/
+
+/-- The mirror's Euler characteristics: on `C̃^(2)`, `χ(N^(2)(tH)) = 28 + ((7x + tH)·(7x + tH − K))/2 = 24t²`, with
+`(7x)² = 49`, `7x·H = 56`, `H² = 48`, `7x·K = 105`, `H·K = 112`. At `t = 1, 1/2, 1/3` this is `24 = χ_S(H − X)`,
+`96/16 = χ_S(−X)/2⁴` and `216/81 = χ_S(−X − H)/3⁴` on Beauville's degree-seven surface. -/
+theorem mirror_chi (t : ℚ) : 28 + (49 + 2 * 56 * t + 48 * t ^ 2 - 105 - 112 * t) / 2 = 24 * t ^ 2 := by
+  ring
+
+/-- On a minimal resolution with linear differentials `A(z) = Σ zᵢAᵢ`, `B(z) = Σ zⱼBⱼ`, `d² = 0` makes `AᵢBⱼ` antisymmetric,
+so the local class `c(β) = Σ βⁱʲ AᵢBⱼ` of a bivector is `2·AᵢBⱼ` on `eᵢ ∧ eⱼ`: one nonzero product blocks a direction. -/
+theorem linear_strand_antisymmetric {R : Type*} [Ring R] (ai aj bi bj : R) (h : (ai + aj) * (bi + bj) = 0)
+    (hi : ai * bi = 0) (hj : aj * bj = 0) : ai * bj = -(aj * bi) := by
+  have e : ai * bi + ai * bj + (aj * bi + aj * bj) = 0 := by
+    rw [← h]; noncomm_ring
+  rw [hi, hj, zero_add, add_zero] at e
+  exact eq_neg_of_add_eq_zero_left e
+
+/-- The ideal of the image itself, `O_S'` with `χ = 31` (the normalization's `33` less the two extra functions), is on no secant:
+`(1, 0, −4, 14, −31)` misses the norm row of `T = −7/2`, `N = 4`. -/
+theorem prym_w2_image_off_secant : (-31 : ℚ) ≠ -7 / 2 * 14 - 4 * (-4) := by
+  norm_num
+
+/-- The rank-two survivor of the scan, `P_a₁ ⊕ P_a₂ → φ_*L` with `L = 15x − θ̃`: `ch = (2, 0, −4, 0, 8)` on `x² + 2`, but the two
+sections meet in `L² = 15² − 2·15·9 + 72 = 27` points. -/
+theorem sigma_rank_two_survivor :
+    ((-4 : ℚ) = 0 * 0 - 2 * 2 ∧ (0 : ℚ) = 0 * (-4) - 2 * 0 ∧ (8 : ℚ) = 0 * 0 - 2 * (-4)) ∧
+      (15 * 15 - 2 * 15 * 9 + 72 : ℤ) = 27 := by
+  norm_num
+
 end HolonicsResearch.Hodge.TermwiseKernel

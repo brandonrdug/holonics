@@ -1,0 +1,15 @@
+complex-secant objects found (r <= 10, m_i <= 4, |alpha| <= 30, |beta| <= 4, L.D0 in [5, 12]): 21
+passing N2-N4: 6
+   r=2 m=(0, 0) L=15x-1t+0D0 (L.D0=5) T=0 N=2 Q(sqrt -2) joins<={0: 28}
+   r=5 m=(0, 1, 1, 1, 1) L=1x+0t-1D0 (L.D0=9) T=-5/2 N=2 Q(sqrt -7) joins<={0: 70, 1: 20}
+   r=5 m=(0, 1, 1, 1, 1) L=11x-1t-1D0 (L.D0=9) T=-5/4 N=1 Q(sqrt -39) joins<={0: 60, 1: 15}
+   r=7 m=(0, 0, 0, 1, 1, 1, 1) L=3x+0t-1D0 (L.D0=11) T=-7/4 N=1 Q(sqrt -15) joins<={0: 54, 1: 12}
+   r=8 m=(0, 0, 0, 0, 1, 1, 1, 1) L=4x+0t-1D0 (L.D0=12) T=-1 N=1/2 Q(sqrt -1) joins<={0: 47, 1: 9}
+   r=8 m=(0, 1, 1, 1, 1, 1, 1, 1) L=10x-1t-1D0 (L.D0=8) T=-9/5 N=6/5 Q(sqrt -39) joins<={0: 68, 1: 19}
+second pass on the survivors (exact where the class allows):
+   r=2 m=(0, 0) L=(15, -1, 0) Q(sqrt -2): two sections meet in M1.M2 = 27 points, so W -> phi_* L is not onto
+   r=5 m=(0, 1, 1, 1, 1) L=(1, 0, -1) Q(sqrt -7): m=0: M.x = 0 with x ample, so no section; m=1: K - M = {'t': 0, 'x': 7, 'd': 0}, joins = 0 < 6
+   r=5 m=(0, 1, 1, 1, 1) L=(11, -1, -1) Q(sqrt -39): m=1: K - M = {'t': 1, 'x': -3, 'd': 0}, joins = 0 < 6
+   r=7 m=(0, 0, 0, 1, 1, 1, 1) L=(3, 0, -1) Q(sqrt -15): m=1: K - M = {'t': 0, 'x': 5, 'd': 0}, joins = 0 < 6
+   r=8 m=(0, 0, 0, 0, 1, 1, 1, 1) L=(4, 0, -1) Q(sqrt -1): m=1: K - M = {'t': 0, 'x': 4, 'd': 0}, joins = 0 < 6
+   r=8 m=(0, 1, 1, 1, 1, 1, 1, 1) L=(10, -1, -1) Q(sqrt -39): m=0: M.x = 0 with x ample, so no section; m=1: K - M = {'t': 1, 'x': -2, 'd': 0}, joins = 0 < 6
