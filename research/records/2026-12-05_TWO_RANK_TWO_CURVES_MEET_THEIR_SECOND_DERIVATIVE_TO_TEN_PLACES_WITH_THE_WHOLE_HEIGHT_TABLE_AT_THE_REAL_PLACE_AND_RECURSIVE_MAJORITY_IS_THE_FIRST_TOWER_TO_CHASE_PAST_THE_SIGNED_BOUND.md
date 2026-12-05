@@ -39,6 +39,21 @@ Hsieh, work in. For 389a1, `a₅ = −3` and `a₇ = −5`, so 5 and 7 are ordin
 regulator at 5 and 7 against the second derivative of the `p`-adic L-function. It needs the `p`-adic sigma function, which these
 receipts do not hold.
 
+**Which pairs meet at a prime (added after the read of this pull request).** The canonical part is the basis, not only the
+normalization. Among `O`, `±P₁` and `±P₂` the only pair that meets at a prime is `P₁` with `−P₁`: `2·P₁ = (10/9, −35/27)` on
+389a1 meets at 3, and `2·P₁ = (−1/4, −7/8)` on 433a1 meets at 2. `2·P₂` is integral on both: `(3, 5)` and `(8, −27)`. Every other
+difference is integral (`P₁ ∓ P₂` above). The conductors are prime with `v_N(Δ) = 1`, so every point lies on the identity
+component at `N`. So Néron's symbol between `P₁` and `P₂`, and between either and the other's negative, is zero at every prime.
+**The off-diagonal entry is read at the real place alone, canonically.** The diagonal entry for `P₂` is too. The diagonal entry
+for `P₁` reads at the real place on `P₁` itself, but `4·ĥ(P₁) = ĥ(2·P₁)` reads at 3 (or 2), where `P₁` meets its negative. So the
+split of that entry over places depends on the point that represents the class, and the basis is what makes the table real. The
+same count holds for the `p`-adic pairing (Coleman and Gross). There the symbol at `l ≠ p` is an intersection number times
+`log_p l`, so the off-diagonal `p`-adic entry sits wholly at `p`. The same pair `(P₁, −P₁)` keeps the diagonal from doing so.
+The pair is read at two places: the same two points, at the real place and at `p`. Computing it is a different matter.
+Mazur, Stein and Tate compute at `p` through a multiple `m·P` in the formal group, and the denominators of `m·P` bring the places
+`l ≠ p` back into the arithmetic. Their paper ("Computation of p-adic heights and log convergence", 2006, cited from training)
+is the source to set the regulators at 5 and 7 against.
+
 How it was computed. The points are added in exact rational arithmetic. The real local height is Tate's series in a model
 translated so that every real point has `x ≥ 1`. Each canonical height agrees with eight doublings of the naive height to the
 `O(4⁻⁸)` the limit allows. `L''(E, 1) = 4·Σ_n (a_n/n)·G₂(2πn/√N)`, with `G₂(x) = ∫₀^∞ u·exp(−x·e^u) du` and `a_p = p − #` affine
@@ -62,7 +77,10 @@ So the limit leaf price of recursive majority lies in `[2, log₂ 5 ≈ 2.32]` a
 found no bound that moves either end. This search was not exhaustive. The chase is to decide whether the lower end moves: a
 recursive majority whose tower pays more than two per level would be the first function past the signed bound on its own tower.
 The first number is the formula size, or the depth, of `MAJ₃²` on nine inputs: between 16 and 25 in leaves and between 4 and 6
-in depth. An exhaustive search over formulas of depth five on nine inputs is out of reach without a solver, and the cloud here has
+in depth. One number at height two does not decide the limit (parity of three is already strictly subadditive in depth). Only two
+finite things move an end. A formula for `MAJ₃²` with fewer than 25 leaves moves the upper end below `log₂ 5`, because
+`L(f^(2k)) ≤ L(f²)^k`; finding one needs a search that only has to succeed once. A measure that multiplies under composition and
+is above 4 on `MAJ₃` moves the lower end. Ueno's 20 at height two moves neither, because its excess grows at a lower exponent. An exhaustive search over formulas of depth five on nine inputs is out of reach without a solver, and the cloud here has
 none installed. The step it needs is a satisfiability encoding of "a formula of depth five computes `MAJ₃²`", or the game of
 Karchmer and Wigderson on the 256 by 256 relation, cut by the symmetry of the wreath product of the threes (order 1,296).
 
