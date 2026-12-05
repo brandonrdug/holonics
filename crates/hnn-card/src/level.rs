@@ -104,7 +104,14 @@ pub struct CardLevel<'c> {
     out_news1: Buffer<i64>,
     /// Level 1's code of the particles that closed in the last section, summed in `2^-16` of a bit, and their count.
     pub news1: (i64, u64),
+    out_trace: Buffer<u32>,
+    /// The activity of the sections since it was last emptied, a histogram a ring: the places by their reach, then by how many
+    /// standing contacts hold them (`TRACE_W` words, as the kernel lays them out).
+    pub trace: Vec<u64>,
 }
+
+/// The activity histograms' width: a ring's reaches, then a ring's counts of holding contacts (0 to `MAXC`).
+pub const TRACE_W: usize = DIGITS * REACH + DIGITS * (MAXC + 1);
 
 impl<'c> CardLevel<'c> {
     /// Stores of `2^rooms[k]` slots on the card, and `blocks` walkers of `warps` streams reading `places` units a section.
@@ -154,6 +161,8 @@ impl<'c> CardLevel<'c> {
             out_g1: Buffer::zeroed(blocks as usize * NW1)?,
             out_news1: Buffer::zeroed(blocks as usize * 2)?,
             news1: (0, 0),
+            out_trace: Buffer::zeroed(blocks as usize * TRACE_W)?,
+            trace: vec![0; TRACE_W],
         })
     }
 
@@ -258,10 +267,15 @@ impl<'c> CardLevel<'c> {
                 &self.out_g1.ptr,
                 &self.out_news1.ptr,
                 &self.octet_of.ptr,
+                &self.out_trace.ptr,
             ],
         )?;
         self.card.sync()?;
         let code = self.code.all()?;
+        let ot = self.out_trace.all()?;
+        for (i, t) in self.trace.iter_mut().enumerate() {
+            *t += (0..self.blocks as usize).map(|b| u64::from(ot[b * TRACE_W + i])).sum::<u64>();
+        }
         if learn {
             let ow = self.out_w.all()?;
             let oh = self.out_h.all()?;

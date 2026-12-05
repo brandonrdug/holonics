@@ -15,6 +15,8 @@
 // the face's own exponents, one a ring and reach (level.rs `REACH` = MOST_SOURCES + 1), kept past the contacts' in the same arrays
 #define REACH (6 * DIGITS + 1)
 #define NWF (NW + DIGITS * REACH)
+// the section's activity, a histogram a ring: the place's reach, then how many standing contacts hold the place (main.rs TRACE)
+#define TRACE_W (DIGITS * REACH + DIGITS * (MAXC + 1))
 #define DELAYS 512
 #define COPY (1u << (LAGS * DIGITS))
 #define UNIT1 (COPY << 1)
@@ -548,7 +550,8 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                                          const u64* __restrict__ EX, const unsigned short* __restrict__ open2, u32 learn,
                                          Tables1 t1, const Contacts1* __restrict__ c1, const int* __restrict__ w10,
                                          const u64* __restrict__ g10, int* out_w1, u64* out_g1, i64* out_news1,
-                                         const unsigned char* __restrict__ octet_of) {
+                                         const unsigned char* __restrict__ octet_of, u32* out_trace) {
+    __shared__ u32 strace[TRACE_W];
     __shared__ int sw[NWF];
     __shared__ u64 sh[NWF];
     __shared__ i64 ssave[MAXC], sloo[MAXC];
@@ -569,6 +572,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
     }
     if (threadIdx.x < 2) snews1[threadIdx.x] = 0;
     for (int i = threadIdx.x; i < MAXC; i += blockDim.x) ssave[i] = sloo[i] = 0;
+    for (int i = threadIdx.x; i < TRACE_W; i += blockDim.x) strace[i] = 0;
     const u64 stream = (u64)blockIdx.x * warps + warp;
     if (lane < LAGS) shist[warp][lane] = hist_all[stream * LAGS + lane];
     Delays* dw = &sdl[warp];
@@ -642,7 +646,17 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                 int c = lane + 32 * q;
                 if (slot[q] >= 0 && cs->standing[c]) dep = max(dep, __popc(cs->mask[c]));
             }
-            const int reach = cs->reach == 2 ? 0 : min(wmax(dep), REACH - 1);
+            const int reach_here = min(wmax(dep), REACH - 1);
+            const int reach = cs->reach == 2 ? 0 : reach_here;
+            {
+                // the activity: this place's reach on the ring, and how many standing contacts hold it
+                const int holding = __popc(__ballot_sync(0xffffffffu, slot[0] >= 0 && cs->standing[lane])) +
+                                    __popc(__ballot_sync(0xffffffffu, slot[1] >= 0 && cs->standing[lane + 32]));
+                if (lane == 0) {
+                    atomicAdd(&strace[k * REACH + reach_here], 1u);
+                    atomicAdd(&strace[DIGITS * REACH + k * (MAXC + 1) + holding], 1u);
+                }
+            }
             const bool on = cs->reach != 0;
             const int fi = NW + k * REACH + reach;
             const i64 f = sw[fi];
@@ -734,6 +748,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
         out_save[(u64)blockIdx.x * MAXC + i] = ssave[i];
         out_loo[(u64)blockIdx.x * MAXC + i] = sloo[i];
     }
+    for (int i = threadIdx.x; i < TRACE_W; i += blockDim.x) out_trace[(u64)blockIdx.x * TRACE_W + i] = strace[i];
 }
 
 // The slots each contact holds (level.rs `Sites::held`): `idx_of[uid]` the contact's index in the section's list (255: none), the counts
