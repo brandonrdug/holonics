@@ -1547,6 +1547,7 @@ import HolonicsResearch.HNN.NestedEvidence
 import HolonicsResearch.Hodge.TwistChord
 import HolonicsResearch.Hodge.RankTwoWinding
 import HolonicsResearch.Hodge.WindingRemainder
+import HolonicsResearch.Hodge.EvenClasses
 import HolonicsResearch.Geometry.RingContact
 import HolonicsResearch.Geometry.AxesAndShells
 import HolonicsResearch.Geometry.ConicsInLattices
