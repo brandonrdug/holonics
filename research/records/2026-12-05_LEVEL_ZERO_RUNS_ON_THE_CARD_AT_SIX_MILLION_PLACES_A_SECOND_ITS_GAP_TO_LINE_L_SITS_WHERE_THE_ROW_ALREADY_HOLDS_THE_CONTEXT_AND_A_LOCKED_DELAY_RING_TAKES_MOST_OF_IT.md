@@ -141,3 +141,24 @@ sites between unrelated octets, the open item the premise read named.
 - **The room binds, and upkeep is next.** A quarter of the room costs 0.07 nats, and resting contacts that do not pay their way
   helped more than any founding: the stores need the law by which a site pays for its slot.
 - Next, in the plan's order: the supply and the share between locks (two tubes), a site's upkeep, then closure and level 1 for kind.
+
+## 7. Closure by the level's own news, as sources at level 0 (L0E): missed
+
+The first stage of step 3, built and read the same night. A unit closes where level 0's news peaks (the octet whose news stands above
+both neighbours' opens the next unit, read one place late); a unit is named by the chain of its octets. Three base sources were put in
+level 0's pool beside the delay ring: the last closed unit, the one before it, and the open unit (each drawn about as often as a near
+lag). The card and the CPU reference agreed bit for bit. Guess (fixed at 04:30 UTC): held rows at most 1.42, places with no held
+context at most 1.70, books' windows kept at 0.20 or more on average.
+
+[measured, lap 275, beside L0D] Held rows 1.592 against 1.506; places with no held context 1.883 against 1.783 (`copy_gap_L0E.txt`); the
+diet's news 1.291 against 1.211; books' windows kept 0.07 on average (L0D 0.11). Every guess missed and every slice is worse.
+
+- The units the peaks cut are syllables (mean 3.2 octets: `ana|ly|sis`, `de|fect`, `Less|er`), so the open unit is a context of one
+  to three octets.
+- The open unit alone saved 1.84 bits a place at lap 1 and was founded first; from then nearly every trial was a product with it, and
+  the products of the units behind that L0D founds (two to six octets, crossing a unit's start) were never proposed. Founding's draw,
+  which picks the standing contact to extend by its saving's rank, kept to the first winner.
+
+The change left the line. What it says for level 1: a unit cut by every peak of level 0's news is a syllable, and the level above's
+units belong to its own face, coupled to level 0 by what it holds and predicts, not as raw sources in level 0's pool.
+
