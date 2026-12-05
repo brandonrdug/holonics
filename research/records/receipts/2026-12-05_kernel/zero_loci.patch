@@ -1,0 +1,54 @@
+diff --git a/crates/athena/src/main.rs b/crates/athena/src/main.rs
+index 3395a83e8..82c2c6a4d 100644
+--- a/crates/athena/src/main.rs
++++ b/crates/athena/src/main.rs
+@@ -235,6 +235,9 @@ fn run(args: &[String]) -> Result<()> {
+     if mode == "host" && rest.get(1).map(String::as_str) == Some("set-frontier") {
+         return athena::store::set_frontier(&rest[1..]);
+     }
++    if mode == "host" && rest.get(1).map(String::as_str) == Some("zero-loci") {
++        return athena::store::zero_loci(&rest[1..]);
++    }
+     if mode == "host" && rest.get(1).map(String::as_str) == Some("zero-level-return") {
+         return athena::store::zero_level_return(&rest[1..]);
+     }
+diff --git a/crates/athena/src/store.rs b/crates/athena/src/store.rs
+index 0823aee3a..4c8f31828 100644
+--- a/crates/athena/src/store.rs
++++ b/crates/athena/src/store.rs
+@@ -6120,3 +6120,35 @@ mod tests {
+         assert_eq!(whole.iter().map(|r| (r.classes.len(), r.stretches.is_empty())).collect::<Vec<_>>(), vec![(11, true), (6, true), (6, true)], "and no cut between their stretches");
+     }
+ }
++
++/// A ruler's copy (temporary, the lead's kernel read of December 5; not for the tree): `zero-loci STATE STATE_SHA OUT NAME[,NAME…]` writes
++/// the state with each named locus's family (the family that starts at that locus of the fine field's layout) at zero.
++pub fn zero_loci(args: &[String]) -> Result<()> {
++    if args.len() != 5 {
++        return Err("zero-loci STATE STATE_SHA OUT NAME[,NAME…]".into());
++    }
++    let text = String::from_utf8(pinned_read(&args[1], &args[2], STATE_BUDGET)?)?;
++    let out = Path::new(&args[3]);
++    if out.exists() {
++        return Err(format!("{} exists", out.display()).into());
++    }
++    let mut learner = Learner::from_text(&text).map_err(|e| e.to_string())?;
++    let l = learner.field.layout().clone();
++    let fams = learner.field.families().to_vec();
++    for name in args[4].split(',') {
++        let at = match name {
++            "w" => l.w, "w_bias" => l.w_bias, "read" => l.read, "read_bias" => l.read_bias, "moment_before" => l.moment_before,
++            "moment_after" => l.moment_after, "temper" => l.temper, "probe" => l.probe, "pace" => l.pace, "moment_face" => l.moment_face,
++            "lift_bias" => l.lift_bias, "carry" => l.carry, "carry_bias" => l.carry_bias, "opening" => l.opening, "opening_bias" => l.opening_bias,
++            "mark" => l.mark, "pump" => l.pump, "pump_bias" => l.pump_bias, "friction" => l.friction, "friction_gate" => l.friction_gate,
++            "fade" => l.fade, "fade_rate" => l.fade_rate,
++            _ => return Err(format!("no locus {name}").into()),
++        };
++        let Some(&(s, n, _)) = fams.iter().find(|f| f.0 == at) else { return Err(format!("no family starts at {name}").into()) };
++        let moved = learner.field.theta[s..s + n].iter().filter(|&&v| v != 0).count();
++        learner.field.theta[s..s + n].fill(0);
++        println!("ZERO_LOCUS {name} start={s} len={n} nonzero_before={moved}");
++    }
++    std::fs::write(out, learner.to_text())?;
++    Ok(())
++}

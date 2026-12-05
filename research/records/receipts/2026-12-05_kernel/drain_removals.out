@@ -1,0 +1,25 @@
+dir                kind     first site  3 behind  64+ back  her code (bits)
+M74                books    0.129       0.018     0.589     1.73
+M74                code     0.147       0.020     0.626     0.03
+M74                raster   0.235       0.002     0.700     0.00
+M74                wave     0.200       0.016     0.655     2.03
+Z_carry            books    0.174       0.012     0.668     3.57
+Z_carry            code     0.153       0.016     0.609     3.49
+Z_carry            raster   0.171       0.006     0.917     0.08
+Z_carry            wave     0.089       0.018     0.540     6.31
+Z_pace             books    0.130       0.018     0.586     2.24
+Z_pace             code     0.145       0.020     0.598     0.62
+Z_pace             raster   0.118       0.017     0.719     0.81
+Z_pace             wave     0.198       0.016     0.622     1.86
+Z_opening          books    0.129       0.018     0.589     1.73
+Z_opening          code     0.147       0.020     0.626     0.03
+Z_opening          raster   0.235       0.002     0.700     0.00
+Z_opening          wave     0.200       0.016     0.655     2.03
+Z_mark             books    0.129       0.018     0.589     1.73
+Z_mark             code     0.147       0.020     0.626     0.03
+Z_mark             raster   0.235       0.002     0.700     0.00
+Z_mark             wave     0.200       0.016     0.655     2.03
+K_noC_targets_media books    0.573       0.009     0.819     5.84
+K_noC_targets_media code     0.470       0.010     0.771     5.54
+K_noC_targets_media raster   0.223       0.005     0.868     5.64
+K_noC_targets_media wave     0.246       0.015     0.665     2.51
