@@ -637,3 +637,19 @@ plain places halves in every slice (`tail_GAN_C1.txt`, `tail_GAN_G1.txt`). The f
 not met now matches their arrivals (8.0 against 8.4 percent on the first ring; whole, 9.2). Two guesses held; the third missed, since
 the exponents by reach still settle at 0.2 to 0.4. It is the law (`by_gain=0` reads each contact whole). A state saved before it
 says nothing of it and is read whole.
+
+## 28. The law from nothing, each contact by what it adds (L0J)
+
+**Her writes at lap 2750** (seed 2, the persistence panel). The text rows run 164 to 256 characters before their first octet that is
+no text, and four of the eight reach 256 (seed 1: 0 to 256, four at 256). They are runs of words and code mixed across the slices,
+with Lean's own syntax among them: the books row writes `(G : Matrix n n ℂ) (ω : ℂ)` and `{p : ℝ[X]} (hp : 0 ≤ n)`, the wikidata
+row `∑ i, c i • (1 : Matrix (Fin 2) ℝ)`, the logic row the module path `Holonics.Foundation…`, and the web row a DOI and then a
+block of Python. The sound row now leaves its own kind after 74 and 114 characters and writes text, and the raster row once after 152
+(the other run keeps it to 256), which no earlier panel showed: the leak now also runs the other way.
+
+**The held rows** (guess: each run at least 0.02 under its seed's L0K2 run, 1.399 and 1.392): 1.3385 and 1.3541 at lap 2750
+(`L0J_J1.tsv`, `L0J_J2.tsv`), held; founding at the capacity of 40 contacts (87 and 80 founded, 48 and 41 rested). By slice (seed 1)
+against line L's step 74: books 1.594 (1.603), code 1.267 (1.191), logic 1.078 (0.986), science 1.486 (1.499), theory 1.457
+(1.351), web 1.429 (1.435), wikidata 1.091 (1.141). Level 0 alone, from nothing on 2.7 G octets of her diet, reads under line L on
+books, science, web and wikidata; what is left (0.025 on the whole) is code, logic and theory, the slices whose places draw on
+context further back than a particle or two.

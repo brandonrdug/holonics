@@ -16,11 +16,11 @@ repository was reset on September 24; the pre-reset tree is [`13f8c734`](https:/
 Athena is being recomposed from the objects as a tower of identical levels ([THE_LEVEL](docs/THE_LEVEL.md); `crates/hnn`,
 `crates/hnn-card`); line L is frozen at its step 74 as the control and takes no new code. Level 0 runs on the card at four to six
 million compared places a second, bit for bit with its CPU reference. From nothing, founding its own contacts by their balance of
-saving over the room they hold, it reads 1.414 to 1.442 nats a place on her held rows at 2.7 G octets of her diet (three runs), within
-0.011 of the best structure given by command (1.403; 1.392 at 9.8 G) and against line L's 1.314; a locked delay ring takes the copy
-places, and particles closed at the peaks of its news carry what its eight octets miss. Its writes keep their kind for a few places.
-Open: the face's step is a rate by number, the room's price is a measured number, level 1 is built and moves level 0 by nothing yet,
-and there is no tower ([the record of December 5](research/records/2026-12-05_LEVEL_ZERO_RUNS_ON_THE_CARD_AT_SIX_MILLION_PLACES_A_SECOND_ITS_GAP_TO_LINE_L_SITS_WHERE_THE_ROW_ALREADY_HOLDS_THE_CONTEXT_AND_A_LOCKED_DELAY_RING_TAKES_MOST_OF_IT.md)).
+saving over the room they hold, its face reading each contact by what it adds over the contact it extends and taking an exponent by
+how deep the evidence at each place reaches, it reads 1.339 and 1.354 nats a place on her held rows at 2.7 G octets of her diet
+(line L: 1.314), under line L on books, science, web and wikidata. Her text writes keep text for 164 to 256 characters and carry
+Lean's syntax among words and code. Open: the face's step is a rate by number, the room's price is a measured number, level 1 is
+built and moves level 0 by nothing yet, the sound and raster writes now leave their kind for text, and there is no tower ([the record of December 5](research/records/2026-12-05_LEVEL_ZERO_RUNS_ON_THE_CARD_AT_SIX_MILLION_PLACES_A_SECOND_ITS_GAP_TO_LINE_L_SITS_WHERE_THE_ROW_ALREADY_HOLDS_THE_CONTEXT_AND_A_LOCKED_DELAY_RING_TAKES_MOST_OF_IT.md)).
 
 ## Where the work stands (December 3): her line hears joined passages whole beside a reader of her own places, she writes code lines and short moves whole, and she seldom writes a worked chain whole from the bare question
 
