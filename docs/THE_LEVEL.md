@@ -85,7 +85,7 @@ code does not know loads resting. `hnn part STATE` prints it.
 | `found OUT [rooms=a,b,c]` | a new state, the empty contact alone |
 | `live OUT STORE [from=STATE] [masks=STATE [extra=HEX,...]] [upper=K [futures=1]] [sections=N] [held=TSV] [panel=TSV] [every=E] [write=N] [save_at=L,...]` | reads her store's diet on the card, a lap a section; every `E` laps her held rows and the panel's writes; `masks` gives a saved state's structure by command, founding off, with `extra` contacts beside it |
 | `write STATE PANEL N OUT` | each prompt of the panel continued `N` places |
-| `observe STATE HELD [live]` | her held rows by slice, with no deposit; with `live`, each row alone, depositing as she reads |
+| `observe STATE HELD [live] [tail=1]` | her held rows by slice, with no deposit; with `live`, each row alone, depositing as she reads; with `tail=1`, on the CPU, the face's mass on octets past 0x7F and control octets beside their share |
 | `part STATE` | the state's parts |
 | `check` | the CPU reference against the card on one small stream |
 
@@ -99,9 +99,9 @@ code does not know loads resting. `hnn part STATE` prints it.
   site's upkeep is the next law of the stores.
 - **One lock, no supply.** The locked ring takes all; the supply that pays for locks and the share between rings (two tubes) are owed.
 - **Rest without waking.** A rested contact's sites are emptied; the law of waking is owed.
-- **No state keeps a passage's kind.** A write leaves its prompt at the first octet it draws of another kind (5 to 160 characters into
-  a text row at 9.8 G octets): past it every context is one the stores hold from raster and sound, and nothing slower than eight
-  octets and the delay rings carries the passage (December 5, §21).
+- **The face's tail.** At plain text the face gives 1.0 to 1.7 percent of its mass to octets that never come there (past 0x7F,
+  control), and a write leaves its prompt at the first such octet it draws (5 to 160 characters in at 9.8 G octets); past it every
+  context is one the stores hold from raster and sound (December 5, §21 and §22; `hnn observe STATE HELD tail=1`).
 - **Level 1 reads but does not yet help.** Its first form (orders up to 2, one released word read by level 0) learns its particles and
   moves level 0 by nothing (December 5, L1E). Its reach and the row as an operand are owed; **no tower** (step 4), **no junctions**
   (step 5).

@@ -467,3 +467,32 @@ next one is new (2.91 against 3.09 nats), worse at copies of runs of 8 octets an
 **The particles in the pool** (`by_balance=1 particles=1`, seeds 1 and 2; guess at most 1.41 at lap 2750): 1.431 and 1.442 (seed for
 seed against 1.442 and 1.414 without them): missed, inside the scatter. The particle contacts found in the first laps and stand to
 the end; they do not add to what founding by balance finds without them. The switch stays off.
+
+## 22. Where her writes leave their prompt: the face's tail at plain text
+
+Two reads of §21's finding, at L0M's state (lap 10000).
+
+**A slow mode of the stream carries nothing past its sparsity** (`slow_mode.py`, `slow_mode.txt`; a ruler on 4 M places of her diet
+cut as the live run cuts it). Each ring's residue of most charge in a count of the octets behind that fades by 1/512 a place, a word
+on the level's own rings, added to the last one to four octets as context: held-out code rises in every text slice at every depth
+(all slices, 2.29 to 2.41 nats at four octets back; each context drawn toward its parent with weight 4). Not built.
+
+**The face gives octets that never come at plain text a share of its mass** (`hnn observe STATE HELD tail=1`, the face over all 256
+octets at every place of her held rows on the CPU, `tail_L0M.txt`; the code it reads agrees with the card's to 0.017 a slice):
+
+| slice | code | mass past 0x7F | their share | control mass | at plain places: mass past 0x7F | control mass |
+|---|---|---|---|---|---|---|
+| books | 1.671 | 0.016 | 0.008 | 0.002 | 0.009 | 0.002 |
+| code | 1.382 | 0.015 | 0.001 | 0.004 | 0.012 | 0.003 |
+| logic | 1.140 | 0.031 | 0.025 | 0.002 | 0.009 | 0.001 |
+| science | 1.572 | 0.019 | 0.006 | 0.003 | 0.013 | 0.003 |
+| theory | 1.524 | 0.017 | 0.007 | 0.003 | 0.008 | 0.002 |
+| web | 1.521 | 0.013 | 0.002 | 0.002 | 0.010 | 0.002 |
+| wikidata | 1.151 | 0.160 | 0.156 | 0.004 | 0.014 | 0.003 |
+
+A plain place is one whose own octet and the eight behind it are printable text, tab, newline or return (72 to 96 percent of a text
+slice's places); no octet past 0x7F or control octet comes at one, and the face gives them 1.0 to 1.7 percent of its mass there. Over
+the code slice it gives octets past 0x7F twenty times their share. A write of 256 octets that draws from this face meets about three
+or four such draws in a text row, and the first one is where §21's writes leave their prompt (5 to 160 characters in). The face is
+miscalibrated in its tail, not short of context: the next step is to read which ring and which contacts carry that mass, and the law
+of the face's floor that removes it, judged by the writes on the panel.

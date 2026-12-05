@@ -863,35 +863,15 @@ impl Level {
     /// The same step run forward: each ring of the next unit's word released from the face. `draw` is a uniform word. Returns the
     /// unit and the news its draw cost, which closure reads as it reads any place's.
     pub fn release(&self, hist: &History, mut draw: impl FnMut() -> u64) -> (u8, i64) {
-        let lock = locked(hist);
-        let hr: Vec<Option<u64>> = self.contacts.iter().map(|c| contact_hash(c.seed, c.mask, hist, lock)).collect();
+        let hr = self.hashes(hist);
         let mut d = [0u8; DIGITS];
         let mut pre = PRE0;
         let mut news = 0i64;
         for k in 0..DIGITS {
-            let m = RINGS[k] as usize;
-            let open = open_sites(k, &d[..k]);
-            let mut zraw = [0i64; 9];
-            for (i, c) in self.contacts.iter().enumerate() {
-                if !c.standing {
-                    continue;
-                }
-                let Some(h) = hr[i] else { continue };
-                if let Some(s) = self.sites[k].find(digit_key(h, pre, k), c.uid) {
-                    let tot = self.sites[k].charge(s);
-                    let lt = lg(u64::from(PRIOR * tot + m as u32));
-                    let w = i64::from(c.w[k][bucket(tot)]);
-                    for r in 0..m {
-                        zraw[r] += w * (lg(u64::from(PRIOR * self.sites[k].count(s, r) + 1)) - lt);
-                    }
-                }
-            }
-            let z: Vec<i64> = zraw[..m].iter().map(|&v| v >> FACE_BITS).collect();
-            let mut e = [0u64; 9];
-            let s = face(&z, open, &mut e);
+            let (e, s, open) = self.ring_face(&hr, k, pre, &d[..k]);
             let mut x = draw() % s;
             let mut pick = 0;
-            for r in 0..m {
+            for r in 0..RINGS[k] as usize {
                 if open >> r & 1 == 1 {
                     pick = r;
                     if x < e[r] {
@@ -905,6 +885,61 @@ impl Level {
             pre = mix(pre, u64::from(d[k]) + 1);
         }
         (crate::boundary::octet(d).unwrap_or(b' '), news)
+    }
+
+    /// Each contact's hash at the history, where it reads one.
+    fn hashes(&self, hist: &History) -> Vec<Option<u64>> {
+        let lock = locked(hist);
+        self.contacts.iter().map(|c| contact_hash(c.seed, c.mask, hist, lock)).collect()
+    }
+
+    /// The face of ring `k` after the digits `d` (chained into `pre`): each open residue's mass and their sum.
+    fn ring_face(&self, hr: &[Option<u64>], k: usize, pre: u64, d: &[u8]) -> ([u64; 9], u64, u16) {
+        let m = RINGS[k] as usize;
+        let open = open_sites(k, d);
+        let mut zraw = [0i64; 9];
+        for (i, c) in self.contacts.iter().enumerate() {
+            if !c.standing {
+                continue;
+            }
+            let Some(h) = hr[i] else { continue };
+            if let Some(s) = self.sites[k].find(digit_key(h, pre, k), c.uid) {
+                let tot = self.sites[k].charge(s);
+                let lt = lg(u64::from(PRIOR * tot + m as u32));
+                let w = i64::from(c.w[k][bucket(tot)]);
+                for r in 0..m {
+                    zraw[r] += w * (lg(u64::from(PRIOR * self.sites[k].count(s, r) + 1)) - lt);
+                }
+            }
+        }
+        let z: Vec<i64> = zraw[..m].iter().map(|&v| v >> FACE_BITS).collect();
+        let mut e = [0u64; 9];
+        let s = face(&z, open, &mut e);
+        (e, s, open)
+    }
+
+    /// The face over every octet at the history (a ruler's read, not the machine's): each octet's mass as the product of its
+    /// three rings' shares, each share in `2^-FACE_BITS`, so the masses sum to about `2^(3 FACE_BITS)`.
+    pub fn octets(&self, hist: &History) -> Vec<u64> {
+        let hr = self.hashes(hist);
+        let mut out = vec![0u64; usize::from(u8::MAX) + 1];
+        let (e0, s0, _) = self.ring_face(&hr, 0, PRE0, &[]);
+        for r0 in 0..RINGS[0] as usize {
+            let p0 = (e0[r0] << FACE_BITS) / s0;
+            let pre0 = mix(PRE0, r0 as u64 + 1);
+            let (e1, s1, open1) = self.ring_face(&hr, 1, pre0, &[r0 as u8]);
+            for r1 in (0..RINGS[1] as usize).filter(|&r| open1 >> r & 1 == 1) {
+                let p1 = (e1[r1] << FACE_BITS) / s1;
+                let pre1 = mix(pre0, r1 as u64 + 1);
+                let (e2, s2, open2) = self.ring_face(&hr, 2, pre1, &[r0 as u8, r1 as u8]);
+                for r2 in (0..RINGS[2] as usize).filter(|&r| open2 >> r & 1 == 1) {
+                    if let Some(o) = crate::boundary::octet([r0 as u8, r1 as u8, r2 as u8]) {
+                        out[usize::from(o)] = p0 * p1 * ((e2[r2] << FACE_BITS) / s2);
+                    }
+                }
+            }
+        }
+        out
     }
 }
 

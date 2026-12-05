@@ -372,8 +372,15 @@ fn write_cmd(args: &[String]) -> Res<()> {
 /// stores are put back as the state holds them before every wave, so no row reads another's deposits.
 fn observe_cmd(args: &[String]) -> Res<()> {
     let (mut lvl, r, stores) = state::load(&args[0])?;
-    let stores = stores.ok_or("a state without stores")?;
+    let mut stores = stores.ok_or("a state without stores")?;
     let rows = store::rows(&args[1])?;
+    if opts(&args[2..]).get("tail").is_some_and(|v| v == "1") {
+        for (k, words) in stores.0.iter_mut().enumerate() {
+            lvl.sites[k].room = r[k];
+            lvl.sites[k].words = std::mem::take(words);
+        }
+        return tail(&lvl, &rows);
+    }
     let card = driver::Card::open()?;
     let mut cl = level::CardLevel::new(&card, r, card.multiprocessors, 24, 512)?;
     cl.load_stores(&stores)?;
@@ -434,6 +441,50 @@ fn observe_cmd(args: &[String]) -> Res<()> {
         if let Some(path) = o.get("out") {
             write_places(&format!("{path}.live.tsv"), &live_places)?;
         }
+    }
+    Ok(())
+}
+
+/// `observe STATE HELD tail=1`, on the CPU: at every place of her held rows the face over all 256 octets, and by slice the mass it
+/// gives the octets past 0x7F and the control octets (under 0x20 but tab, newline and return; and 0x7F) beside how often each
+/// comes; and the same at the places whose eight octets behind and whose own octet are plain text, where any such mass is a
+/// write's way out of its prompt.
+fn tail(lvl: &Level, rows: &[store::Row]) -> Res<()> {
+    let one = (1u64 << (3 * holonics_hnn::word::FACE_BITS)) as f64;
+    let plain = |o: u8| (0x20..0x7F).contains(&o) || o == b'\t' || o == b'\n' || o == b'\r';
+    let control = |o: u8| !plain(o) && o < 0x80;
+    // by slice: places, code, mass past 0x7F, count past 0x7F, control mass, control count; plain places, their mass past 0x7F and control
+    let mut by: BTreeMap<String, [f64; 9]> = BTreeMap::new();
+    for row in rows {
+        let mut h = holonics_hnn::level::empty_history();
+        let e = by.entry(row.slice.clone()).or_default();
+        for (j, &u) in row.text.iter().enumerate() {
+            if j > 0 {
+                let p = lvl.octets(&h);
+                let high: u64 = p[0x80..].iter().sum();
+                let ctl: u64 = (0..0x80).filter(|&o| control(o as u8)).map(|o| p[o]).sum();
+                e[0] += 1.0;
+                e[1] -= (p[usize::from(u)].max(1) as f64 / one).ln();
+                e[2] += high as f64 / one;
+                e[3] += f64::from(u8::from(u >= 0x80));
+                e[4] += ctl as f64 / one;
+                e[5] += f64::from(u8::from(control(u)));
+                if j >= 8 && row.text[j - 8..=j].iter().all(|&o| plain(o)) {
+                    e[6] += 1.0;
+                    e[7] += high as f64 / one;
+                    e[8] += ctl as f64 / one;
+                }
+            }
+            holonics_hnn::level::push(&mut h, u, 0);
+        }
+    }
+    println!("TAIL slice places code | past-0x7F: mass, share | control: mass, share | plain places: share, mass past 0x7F, control mass");
+    for (k, e) in &by {
+        let n = e[0].max(1.0);
+        println!(
+            "TAIL {k} {} {:.4} | {:.4} {:.4} | {:.4} {:.4} | {:.3} {:.4} {:.4}",
+            e[0], e[1] / n, e[2] / n, e[3] / n, e[4] / n, e[5] / n, e[6] / n, e[7] / e[6].max(1.0), e[8] / e[6].max(1.0)
+        );
     }
     Ok(())
 }
