@@ -670,3 +670,14 @@ with the trials' 24 it fills the card section's 64 contacts. The structure given
 binds the level past 3 G octets is the number of contacts it can hold, set by the section's width, not by the room's charge, which
 the theory's founding asks for (a part kept by its saving over its upkeep). The next construction widens the section so that the
 charge alone bounds the structure.
+
+## 30. More standing room does not lower the code (L0CA)
+
+The law as merged with 8 places for trials in a lap's pool in place of 24, so the standing contacts may fill 56 of the section's 64
+(`trials=8`, an arm's switch, taken out after it), from nothing to lap 2750, seeds 1 and 2. Guess: more than 40 standing by lap 1000,
+and each run at least 0.01 under its seed's L0J run. The level stood at 53 to 56 contacts from lap 1000 on (107 and 111 founded);
+the held rows read 1.3700 and 1.3517 against L0J's 1.3385 and 1.3541 (`L0CA_*.tsv`). The first guess held and the second missed:
+seed 1 is 0.031 worse and seed 2 0.002 better. More contacts share the same stores, each charged for the room it takes, and a third
+as many trials explore a third as fast. The contacts' number is not what flattens the long curve. The reading (`agent-inferred`, its fill not yet read lap by lap) is
+that the room is: once the stores of `2^27` slots a ring are full, a site is kept only as long as no newcomer displaces it. What the level keeps when
+its room is full, the stores' own upkeep, is the open law (THE_LEVEL, "upkeep is displacement, and the room binds").
