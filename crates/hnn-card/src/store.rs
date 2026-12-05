@@ -73,6 +73,10 @@ impl Diet {
         self.rng.wrapping_mul(0x2545_F491_4F6C_DD1D)
     }
 
+    pub fn slices(&self) -> usize {
+        self.slices.len()
+    }
+
     pub fn name(&self, slice: u8) -> &'static str {
         self.slices[slice as usize].name
     }
