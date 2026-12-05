@@ -464,6 +464,9 @@ fn tail(lvl: &Level, rows: &[store::Row]) -> Res<()> {
     let mut by: BTreeMap<String, [f64; 10]> = BTreeMap::new();
     // at plain places, by the sources the deepest contact with a site reads: places, mass past 0x7F and control, code
     let mut by_reach: BTreeMap<u32, [f64; 9]> = BTreeMap::new();
+    // on each ring, at every place a standing contact holds: places, arrivals the deepest contact had not met, the face's mass on
+    // what it had not met
+    let mut novel = [[0f64; 3]; 3];
     for row in rows {
         let mut h = holonics_hnn::level::empty_history();
         let e = by.entry(row.slice.clone()).or_default();
@@ -498,8 +501,21 @@ fn tail(lvl: &Level, rows: &[store::Row]) -> Res<()> {
                     }
                 }
             }
+            if j > 0 {
+                for (k, x) in lvl.novelty(&h, u).iter().enumerate() {
+                    if let Some((arrived, mass)) = x {
+                        novel[k][0] += 1.0;
+                        novel[k][1] += f64::from(u8::from(*arrived));
+                        novel[k][2] += *mass as f64 / f64::from(1u32 << holonics_hnn::word::FACE_BITS);
+                    }
+                }
+            }
             holonics_hnn::level::push(&mut h, u, 0);
         }
+    }
+    println!("NOVEL ring places | arrivals the deepest contact had not met | the face's mass on what it had not met");
+    for (k, n) in novel.iter().enumerate() {
+        println!("NOVEL {k} {} | {:.4} | {:.4}", n[0], n[1] / n[0].max(1.0), n[2] / n[0].max(1.0));
     }
     println!("TAIL slice places code | past-0x7F: mass, share | control: mass, share | plain places: share, mass past 0x7F, control mass, of it given at the last ring");
     for (k, e) in &by {

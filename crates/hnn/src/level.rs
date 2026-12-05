@@ -959,6 +959,39 @@ impl Level {
         (e, s, open)
     }
 
+    /// On each ring along the arrived octet's word (a ruler's read): whether the arrived residue is one the deepest standing contact
+    /// with a site there has never met, and the face's mass on every residue that contact has not met, in `2^-FACE_BITS`; `None` on
+    /// a ring where no standing contact holds the place.
+    pub fn novelty(&self, hist: &History, u: u8) -> [Option<(bool, u64)>; DIGITS] {
+        let hr = self.hashes(hist);
+        let d = word(u);
+        let mut out = [None; DIGITS];
+        let mut pre = PRE0;
+        for k in 0..DIGITS {
+            let m = RINGS[k] as usize;
+            let deepest = self
+                .contacts
+                .iter()
+                .zip(&hr)
+                .filter_map(|(c, h)| {
+                    let h = (*h)?;
+                    if !c.standing {
+                        return None;
+                    }
+                    self.sites[k].find(digit_key(h, pre, k), c.uid).map(|s| (c.mask.count_ones(), s))
+                })
+                .max_by_key(|&(depth, _)| depth);
+            if let Some((_, s)) = deepest {
+                let (e, sum, open) = self.ring_face(&hr, k, pre, &d[..k]);
+                let unmet = |r: usize| open >> r & 1 == 1 && self.sites[k].count(s, r) == 0;
+                let mass: u64 = (0..m).filter(|&r| unmet(r)).map(|r| (e[r] << FACE_BITS) / sum).sum();
+                out[k] = Some((unmet(usize::from(d[k])), mass));
+            }
+            pre = mix(pre, u64::from(d[k]) + 1);
+        }
+        out
+    }
+
     /// How many sources the deepest standing contact with a site of ring 0 at the history reads (a ruler's read): 0 where only
     /// the unit's own frequency answers.
     pub fn reach(&self, hist: &History) -> u32 {
