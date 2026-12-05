@@ -49,11 +49,15 @@ characters of the sign group answer to two whole pieces of the ring's states, on
 
 Two findings past the plan.
 
-1. **The halves need different moves.** The odd half is whole under the half shears and the dilations, with no Fourier; the even
-   half is whole under Fourier and the half shears, with no dilation. The half shears alone cut any state to one orbit `{c, −c}`
-   of the sign (`cut_mem`: `Σ_t ψ(−t·x)·Q_t f = p·(f cut to h·a² = x)`); on the odd half the dilations then carry one orbit to
-   every other, and on the even half the state at the site zero is fixed by every half shear and every dilation, so only Fourier
-   moves it.
+1. **Both halves need the same moves; the triangular moves alone hold only the odd half.** (Corrected the same day on the
+   Fable thread's read: the first text said the halves need different moves.) Every dilation is a word in Fourier and the half
+   shears: `Q_(u⁻¹)·F·Q_u·F·Q_(u⁻¹)·F` has the table `diag(u, u⁻¹)`, so by `Carries.unique` it is the dilation by `u` times a
+   nonzero scalar (`table_word_boost`, `dilate_is_word`), and Fourier with the half shears holds the odd half whole too
+   (`odd_irreducible_of_fourier`). The difference is under the triangular moves, the half shears and the dilations with no
+   Fourier: the half shears alone cut any state to one orbit `{c, −c}` of the sign (`cut_mem`:
+   `Σ_t ψ(−t·x)·Q_t f = p·(f cut to h·a² = x)`); on the odd half the dilations then carry one orbit to every other, so the odd
+   half stays whole (`odd_irreducible`), and on the even half the state at the site zero is fixed by every half shear and every
+   dilation, so the even half does not, and only Fourier moves that state.
 2. **Characteristic two breaks the even half.** On three sites over the field of four elements the state `δ₁ + δ₋₁` is kept by
    every move (Fourier carries it to itself), so the hypothesis `2 ≠ 0` is needed and not a convenience. The same hypothesis
    enters the Gauss square (`ringChar ≠ 2`).
@@ -97,8 +101,9 @@ same fact, not stated in Lean).
 1. **The cubic relation has two forms.** The plan wrote `(F after the half chirp)³ = γ·F²`. With the half shear by one the cube
    is `n·γ` with no `F²` (`table_cube`: `(S·T₁)³ = 1`); with the half shear by minus one it is `γ̄·F²` (`(S·T₋₁)³ = −1`). Both are
    proved; the plan's form is the second.
-2. **The full shear fails except on rings of `3k` sites.** `table_full_shear_cube`: the quarter turn after the shear by two cubes
-   to `[[−4, −3], [3, 2]]`, a scalar only where `3` divides `n`; on three sites the shear by two is the half shear by minus one.
+2. **The full shear's cube is a scalar only on rings of one or three sites.** `table_full_shear_cube`: the quarter turn after
+   the shear by two cubes to `[[−4, −3], [3, 2]]`, a scalar only where `n` divides `3` (corrected the same day on the Fable
+   thread's read: the first text said where `3` divides `n`); on three sites the shear by two is the half shear by minus one.
 3. **Irreducibility was not the longest step;** the commutant was. The fixed guess (1a, 1b and 1d a day each, 1c longer, the
    irreducibility longest) is scored a miss on time: the five steps stood in one session of the thread.
 

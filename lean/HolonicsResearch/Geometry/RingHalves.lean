@@ -20,13 +20,17 @@ What is proved.
    with each state, the state cut to the sites `a` with `h·a² = x`, for every `x`. On a prime ring those sites are `{c, −c}`
    (`sq_eq_sq_iff`).
 3. **The odd half is whole** (`odd_irreducible`): a nonzero space of odd states kept by the half shears and the dilations is the
-   whole odd half. Fourier is not needed.
+   whole odd half. Fourier is not needed: the triangular moves alone hold it.
 4. **The even half is whole** (`even_irreducible`): a nonzero space of even states kept by Fourier and the half shears is the
    whole even half. The dilations are not needed, and Fourier is: without it the state at the site zero alone is kept, because
    the half shears and the dilations fix it.
 5. **Only the identity and the sign commute with the moves** (`commutant_is_sign`): a linear operator that commutes with
    Fourier, every half shear and every dilation is `α + β·turn`. **Nothing crosses** (`no_crossing`): such an operator that
    carries the even half into the odd half is zero on it.
+6. **The dilations are words in Fourier and the half shears** (`table_word_boost`, `dilate_is_word`): the word
+   `Q_(u⁻¹)·F·Q_u·F·Q_(u⁻¹)·F` has the table `diag(u, u⁻¹)`, so it is the dilation by `u` times a nonzero scalar. So Fourier and
+   the half shears hold the odd half whole as well (`odd_irreducible_of_fourier`): both halves need the same moves, and they
+   differ under the triangular moves alone, where the odd half stays whole and the even half does not.
 
 This is the smallest case of Howe's correspondence: the sign group `{1, −1}` is the partner of the ring's group, and its two
 characters answer to the two halves, each whole and different from the other.
@@ -618,5 +622,115 @@ theorem no_crossing {ψ : AddChar (ZMod p) K} (hψ : ψ.IsPrimitive) {h : ZMod p
     rw [heven a] at this
     linear_combination this
   exact (mul_eq_zero.mp h2).resolve_left hK2
+
+/-! ## The dilations are words in Fourier and the half shears -/
+
+/-- [definition] Fourier as a linear map. -/
+def fourierL (ψ : AddChar (ZMod p) K) : (ZMod p → K) →ₗ[K] (ZMod p → K) where
+  toFun := ShiftClock.fourier ψ
+  map_add' f g := by funext j; simp [ShiftClock.fourier, mul_add, Finset.sum_add_distrib]
+  map_smul' c f := by funext j; simp [ShiftClock.fourier, Finset.mul_sum, mul_left_comm]
+
+/-- [definition] The half shear as a linear map. -/
+def chirpL (ψ : AddChar (ZMod p) K) (h t : ZMod p) : (ZMod p → K) →ₗ[K] (ZMod p → K) where
+  toFun := chirpBy ψ h t
+  map_add' f g := by funext a; simp [chirpBy, mul_add]
+  map_smul' c f := by funext a; simp [chirpBy, mul_left_comm]
+
+/-- [definition] The dilation as a linear map. -/
+def dilateL (u : (ZMod p)ˣ) : (ZMod p → K) →ₗ[K] (ZMod p → K) where
+  toFun := dilate u
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+/-- [definition] The word `Q_(u⁻¹)·F·Q_u·F·Q_(u⁻¹)·F`, whose table is the dilation's. -/
+def dilWord (ψ : AddChar (ZMod p) K) (h : ZMod p) (u : (ZMod p)ˣ) : (ZMod p → K) →ₗ[K] (ZMod p → K) :=
+  chirpL ψ h (↑u⁻¹ : ZMod p) ∘ₗ fourierL ψ ∘ₗ chirpL ψ h (u : ZMod p) ∘ₗ fourierL ψ ∘ₗ
+    chirpL ψ h (↑u⁻¹ : ZMod p) ∘ₗ fourierL ψ
+
+/-- [proved-standard] **The word's table is the boost's:** where `a·b = 1`, `T_b·S·T_a·S·T_b·S = diag(a, b)`. -/
+theorem table_word_boost {R : Type*} [CommRing R] (a b : R) (hab : a * b = 1) :
+    (!![1, 0; b, 1] : Matrix (Fin 2) (Fin 2) R) * (!![0, -1; 1, 0] * (!![1, 0; a, 1] * (!![0, -1; 1, 0] *
+      (!![1, 0; b, 1] * !![0, -1; 1, 0])))) = !![a, 0; 0, b] := by
+  simp only [Matrix.mul_fin_two]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp <;>
+    first
+    | linear_combination hab
+    | linear_combination -hab
+    | linear_combination b * hab
+    | linear_combination -b * hab
+
+/-- [proved-standard] The word carries the words of the ring by the dilation's table. -/
+theorem carries_dilWord (ψ : AddChar (ZMod p) K) {h : ZMod p} (hh : 2 * h = 1) (u : (ZMod p)ˣ) :
+    RingGroup.Carries ψ h (dilWord ψ h u) !![(u : ZMod p), 0; 0, (↑u⁻¹ : ZMod p)] := by
+  have hc := (RingGroup.carries_chirpBy ψ hh (↑u⁻¹ : ZMod p)).comp ((RingGroup.carries_fourier ψ hh).comp
+    ((RingGroup.carries_chirpBy ψ hh (u : ZMod p)).comp ((RingGroup.carries_fourier ψ hh).comp
+    ((RingGroup.carries_chirpBy ψ hh (↑u⁻¹ : ZMod p)).comp (RingGroup.carries_fourier ψ hh)))))
+  rw [table_word_boost _ _ (Units.mul_inv u)] at hc
+  exact hc
+
+/-- [proved-standard] Fourier loses nothing on a prime ring: twice it is turning around times `p`, and `p ≠ 0`. -/
+theorem fourier_injective {ψ : AddChar (ZMod p) K} (hψ : ψ.IsPrimitive) :
+    Function.Injective (ShiftClock.fourier ψ) := by
+  intro f g hfg
+  funext a
+  have h1 := RingFold.fourier_twice_turns_around hψ f (-a)
+  have h2 := RingFold.fourier_twice_turns_around hψ g (-a)
+  have e : ∀ k, ∑ l, ψ (k * l) * f l = ∑ l, ψ (k * l) * g l := fun k => congrFun hfg k
+  simp_rw [e, neg_neg] at h1
+  rw [h1, neg_neg] at h2
+  exact mul_left_cancel₀ (card_ne_zero hψ) h2
+
+/-- [proved-standard] A half shear loses nothing: it multiplies each site by a value of the character, never zero. -/
+theorem chirpBy_injective (ψ : AddChar (ZMod p) K) (h t : ZMod p) : Function.Injective (chirpBy ψ h t) := by
+  intro f g hfg
+  funext a
+  have e := congrFun hfg a
+  simp only [chirpBy] at e
+  have hne : ψ (h * t * (a * a)) ≠ 0 := by
+    intro h0
+    have := (AddChar.map_add_eq_mul ψ (h * t * (a * a)) (-(h * t * (a * a)))).symm
+    rw [add_neg_cancel, AddChar.map_zero_eq_one, h0, zero_mul] at this
+    exact zero_ne_one this
+  exact mul_left_cancel₀ hne e
+
+/-- [proved-standard] **The dilation is a word in Fourier and the half shears:** the word `Q_(u⁻¹)·F·Q_u·F·Q_(u⁻¹)·F` is
+the dilation by `u` times a nonzero scalar. -/
+theorem dilate_is_word {ψ : AddChar (ZMod p) K} (hψ : ψ.IsPrimitive) {h : ZMod p} (hh : 2 * h = 1) (u : (ZMod p)ˣ) :
+    ∃ μ : K, μ ≠ 0 ∧ ∀ f, dilWord ψ h u f = μ • dilate u f := by
+  obtain ⟨μ, hμ⟩ := RingGroup.Carries.unique hψ (dilWord ψ h u) (dilateL u) (dilateL u⁻¹) (carries_dilWord ψ hh u)
+    (RingGroup.carries_dilate ψ h u)
+    (fun f => by
+      show dilate u⁻¹ (dilate u f) = f
+      rw [RingGroup.dilate_dilate, inv_mul_cancel]; funext a; simp [dilate])
+    (fun f => by
+      show dilate u (dilate u⁻¹ f) = f
+      rw [RingGroup.dilate_dilate, mul_inv_cancel]; funext a; simp [dilate])
+  refine ⟨μ, fun hμ0 => ?_, fun f => hμ f⟩
+  have hinj : Function.Injective (dilWord ψ h u) := by
+    simp only [dilWord, LinearMap.coe_comp, fourierL, chirpL, LinearMap.coe_mk, AddHom.coe_mk]
+    exact (chirpBy_injective ψ h _).comp ((fourier_injective hψ).comp ((chirpBy_injective ψ h _).comp
+      ((fourier_injective hψ).comp ((chirpBy_injective ψ h _).comp (fourier_injective hψ)))))
+  have h1 : dilWord ψ h u (fun _ => 1) = dilWord ψ h u 0 := by
+    rw [hμ, hμ0, zero_smul, map_zero]
+  have := congrFun (hinj h1) 0
+  exact one_ne_zero this
+
+/-- [proved-standard] **Fourier and the half shears keep the odd half whole:** a nonzero space of odd states kept by Fourier
+and every half shear is the whole odd half. The dilations are words in those moves (`dilate_is_word`), so the two halves need
+the same moves. -/
+theorem odd_irreducible_of_fourier {ψ : AddChar (ZMod p) K} (hψ : ψ.IsPrimitive) {h : ZMod p} (hh : 2 * h = 1)
+    (hK2 : (2 : K) ≠ 0) {V : Submodule K (ZMod p → K)} (hV : V ≤ oddHalf)
+    (hF : ∀ f ∈ V, ShiftClock.fourier ψ f ∈ V) (hQ : ∀ t, ∀ f ∈ V, chirpBy ψ h t f ∈ V) (hne : V ≠ ⊥) :
+    V = oddHalf := by
+  refine odd_irreducible hψ hh hK2 hV hQ (fun u f hf => ?_) hne
+  obtain ⟨μ, hμ0, hμ⟩ := dilate_is_word hψ hh u
+  have hw : dilWord ψ h u f ∈ V := by
+    simp only [dilWord, LinearMap.coe_comp, fourierL, chirpL, LinearMap.coe_mk, AddHom.coe_mk, Function.comp_apply]
+    exact hQ _ _ (hF _ (hQ _ _ (hF _ (hQ _ _ (hF _ hf)))))
+  rw [hμ] at hw
+  have := V.smul_mem μ⁻¹ hw
+  rwa [inv_smul_smul₀ hμ0] at this
 
 end Holonics.Geometry.RingHalves

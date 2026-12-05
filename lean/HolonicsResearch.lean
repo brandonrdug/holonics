@@ -1531,6 +1531,8 @@ import HolonicsResearch.EllipticCurve.ConicPlaces
 import HolonicsResearch.Geometry.RingFold
 import HolonicsResearch.Geometry.RingGroup
 import HolonicsResearch.Geometry.RingHalves
+import HolonicsResearch.Geometry.GroupFold
+import HolonicsResearch.Geometry.RingProduct
 import HolonicsResearch.Computation.FormulaPrice
 import HolonicsResearch.EllipticCurve.PlaceSymbols
 import HolonicsResearch.Gauge.RingGauge
