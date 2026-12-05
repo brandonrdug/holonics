@@ -1546,3 +1546,4 @@ import HolonicsResearch.Gauge.TwoLevel
 import HolonicsResearch.HNN.NestedEvidence
 import HolonicsResearch.Hodge.TwistChord
 import HolonicsResearch.Geometry.RingContact
+import HolonicsResearch.Geometry.AxesAndShells
