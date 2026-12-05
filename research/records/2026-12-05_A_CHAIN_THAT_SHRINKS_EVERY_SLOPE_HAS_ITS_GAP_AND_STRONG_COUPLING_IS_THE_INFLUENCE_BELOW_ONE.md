@@ -65,6 +65,20 @@ is measured and written as a derivation, not in Lean. Next is 5c: the two-level 
 the whole is the mean of the lower level's plus the variance of its mean (Grunewald, Otto, Villani and Westdickenberg), then the
 two-dimensional case through it.
 
+## 5. The ring's length: flat at six, a window at five (added after the read of this pull request)
+
+The walk on a ring of `n` sites, uniform on stay, `+1` and `−1`, has curvature 1, 2/3 and 1/3 on 3, 4 and 5 sites, and 0 from
+six sites up (the receipts give 1/3 at five and 0 at 7, 11 and 13). A ring is curved exactly while it closes within five steps.
+The gauge theory of `ℤ_N` in four dimensions opens a window with no gap one site earlier. Creutz, Jacobs and Rebbi (Phys. Rev.
+D 20, 1979, abstract read December 5) find one first-order transition for `N ≤ 4` and two transitions for `N ≥ 5`. Elitzur,
+Pearson and Shigemitsu (Phys. Rev. D 19, 1979, abstract read December 5) find a massless phase like electrodynamics between the
+screened and the confined phases. The two do not coincide, and they need not. Curvature is a criterion at one step, sufficient,
+at strong coupling. The window is a statement under flow. The measure that turns exactly at five is the dimension of the locking
+harmonic `e^(iNθ)` at the point where vortices unbind: `N²/8` against the dimension 2, so `N² > 16` (José, Kadanoff, Kirkpatrick
+and Nelson, 1977, for the clock model in two dimensions, cited from training and not read at source). The ring is curved at its
+own scale, and from five sites up its discreteness stops mattering under flow. So the gap is a statement on the tower, as the
+plan holds.
+
 ## Owners
 
 - Lean: `lean/HolonicsResearch/Gauge/CurvatureGap.lean`.

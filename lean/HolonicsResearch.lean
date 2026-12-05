@@ -1540,3 +1540,4 @@ import HolonicsResearch.EllipticCurve.PlaceSymbols
 import HolonicsResearch.EllipticCurve.PlaceTwo
 import HolonicsResearch.Gauge.RingGauge
 import HolonicsResearch.Gauge.CurvatureGap
+import HolonicsResearch.Gauge.TwoLevel
