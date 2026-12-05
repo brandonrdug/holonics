@@ -1,0 +1,127 @@
+LIVE_OPEN card=NVIDIA GeForce RTX 4080 SUPER free=1380515840 total=16769024000 rooms=[27, 27, 27] streams=1920 places=512 section_places=983040 contacts=25
+EVENT lap 1 founds locked-ring saving 108031
+EVENT lap 1 founds 1back[9] saving 5599
+EVENT lap 1 founds 1back[7] saving 3450
+EVENT lap 1 founds 1back[5] saving 2433
+EVENT lap 2 founds 1back[7.9] saving 3074
+EVENT lap 2 founds 1back[5.9] saving 2710
+EVENT lap 2 founds locked-ring 1back[9] saving 1627
+EVENT lap 2 founds 1back[5.7] saving 1606
+EVENT lap 3 rests 1back[7] by its balance, saving -93
+EVENT lap 3 rests 1back[5] by its balance, saving -43
+EVENT lap 3 founds 1back[5.7] 2back[5] saving 480
+EVENT lap 3 founds 1back[whole] saving 442
+EVENT lap 3 founds locked-ring 1back[5.9] saving 433
+EVENT lap 3 founds locked-ring 1back[7.9] saving 421
+EVENT lap 4 founds 1back[5.9] 2back[9] saving 902
+EVENT lap 4 founds 1back[5.9] 2back[7] saving 508
+EVENT lap 4 founds locked-ring 1back[whole] 2back[5] saving 304
+EVENT lap 4 founds 1back[5.7] 2back[7] saving 230
+EVENT lap 5 founds 1back[whole] 2back[7.9] saving 2019
+EVENT lap 5 founds locked-ring 1back[whole] 2back[5] 4back[9] saving 306
+EVENT lap 5 founds 1back[whole] 2back[9] saving 47
+EVENT lap 5 founds 1back[5.7] 2back[7] 5back[9] saving 16
+EVENT lap 6 rests 1back[9] by its balance, saving -118
+EVENT lap 6 rests 1back[5.9] 2back[7] by its balance, saving -33
+EVENT lap 6 founds locked-ring 1back[whole] 2back[5] 3back[7] 4back[9] saving 1070
+EVENT lap 6 founds locked-ring 1back[whole] 2back[whole] 4back[9] saving 193
+EVENT lap 6 founds locked-ring 1back[whole] 2back[5.9] 4back[9] saving 130
+EVENT lap 7 rests 1back[7.9] by its balance, saving -9
+EVENT lap 7 founds locked-ring 1back[whole] 2back[5] 3back[7] 4back[9] 5back[5] saving 80
+EVENT lap 7 founds locked-ring 1back[whole] 2back[5.7] 4back[9] 5back[9] saving 59
+EVENT lap 7 founds 1back[whole] 2back[7.9] 5back[9] saving 7
+EVENT lap 8 rests locked-ring 1back[whole] 2back[5.9] 4back[9] by its balance, saving -180
+EVENT lap 8 founds 1back[whole] 2back[7.9] 3back[9] 5back[9] saving 2462
+EVENT lap 8 founds 1back[whole] 2back[7.9] 3back[9] saving 1329
+EVENT lap 9 founds 1back[whole] 2back[7.9] 3back[9] 5back[9] 7back[5] saving 62
+EVENT lap 9 founds locked-ring 1back[whole] 2back[whole] 3back[7.9] 4back[9] 5back[9] saving 25
+EVENT lap 10 rests 1back[whole] 2back[9] by its balance, saving -27
+EVENT lap 10 founds 1back[whole] 2back[7.9] 3back[7.9] 5back[9] saving 138
+EVENT lap 10 founds 1back[whole] 2back[7.9] 3back[9] 4back[5] saving 21
+EVENT lap 11 rests 1back[5.7] 2back[7] 5back[9] by its balance, saving -31
+EVENT lap 11 rests locked-ring 1back[whole] 2back[5.7] 4back[9] 5back[9] by its balance, saving -3
+EVENT lap 12 rests 1back[5.7] 2back[7] by its balance, saving -79
+EVENT lap 12 rests locked-ring 1back[whole] 2back[5] 4back[9] by its balance, saving -8
+EVENT lap 12 founds 1back[whole] 2back[7.9] 3back[7.9] 5back[9] 6back[9] saving 100
+EVENT lap 12 founds 1back[whole] 2back[7.9] 3back[7.9] 4back[5] 5back[9] saving 10
+EVENT lap 13 rests locked-ring 1back[9] by its balance, saving -15
+EVENT lap 13 rests 1back[5.7] by its balance, saving -40
+EVENT lap 15 rests locked-ring 1back[whole] 2back[5] 3back[7] 4back[9] by its balance, saving 34
+EVENT lap 23 rests 1back[whole] 2back[7.9] 5back[9] by its balance, saving -3
+EVENT lap 30 rests locked-ring 1back[7.9] by its balance, saving 3
+EVENT lap 38 rests 1back[5.9] by its balance, saving -4
+LAP 50 octets=49152000 standing=18 founded=34 rested=17 particles=0 l1_bits=0.000 ms_in=0 ms_card=156 ms=207 acts=1.3025 books=1.7261 code=1.1696 logic=1.0237 raster=0.7323 science=1.5681 theory=1.3763 wave=1.0062 web=1.4986 wikidata=0.9416 all=1.3520 places=983040
+LAP 100 octets=98304000 standing=18 founded=34 rested=17 particles=0 l1_bits=0.000 ms_in=0 ms_card=164 ms=215 acts=1.1844 books=1.6673 code=1.1163 logic=0.9851 raster=0.7429 science=1.5105 theory=1.2733 wave=1.0961 web=1.4634 wikidata=0.8395 all=1.2830 places=983040
+LAP 150 octets=147456000 standing=18 founded=34 rested=17 particles=0 l1_bits=0.000 ms_in=0 ms_card=162 ms=212 acts=1.2357 books=1.6625 code=1.1368 logic=0.9340 raster=0.5778 science=1.5090 theory=1.2728 wave=1.0428 web=1.4605 wikidata=0.7865 all=1.2931 places=983040
+EVENT lap 189 rests 1back[whole] 2back[7.9] 3back[9] by its balance, saving 3
+LAP 200 octets=196608000 standing=17 founded=34 rested=18 particles=0 l1_bits=0.000 ms_in=0 ms_card=164 ms=215 acts=1.1710 books=1.6791 code=1.1706 logic=0.9200 raster=0.6367 science=1.4841 theory=1.2151 wave=0.9879 web=1.4243 wikidata=0.8371 all=1.2720 places=983040
+LAP 250 octets=245760000 standing=17 founded=34 rested=18 particles=0 l1_bits=0.000 ms_in=0 ms_card=152 ms=203 acts=1.2210 books=1.6777 code=1.0968 logic=0.8808 raster=0.7243 science=1.4298 theory=1.2248 wave=1.2072 web=1.3903 wikidata=0.7859 all=1.2545 places=983040
+HELD 250 books=1.8167 code=1.5135 logic=1.3339 science=1.7490 theory=1.6644 web=1.7062 wikidata=1.4362 all=1.6002 places=108105
+LAP 300 octets=294912000 standing=17 founded=34 rested=18 particles=0 l1_bits=0.000 ms_in=0 ms_card=165 ms=217 acts=1.1182 books=1.6602 code=1.0834 logic=0.8731 raster=0.6799 science=1.5127 theory=1.1833 wave=1.0834 web=1.4226 wikidata=0.7783 all=1.2447 places=983040
+LAP 350 octets=344064000 standing=17 founded=34 rested=18 particles=0 l1_bits=0.000 ms_in=0 ms_card=146 ms=196 acts=1.0876 books=1.7102 code=1.1376 logic=0.8580 raster=0.6885 science=1.4494 theory=1.1760 wave=1.1014 web=1.4312 wikidata=0.7887 all=1.2568 places=983040
+LAP 400 octets=393216000 standing=17 founded=34 rested=18 particles=0 l1_bits=0.000 ms_in=0 ms_card=145 ms=196 acts=1.1139 books=1.6912 code=1.1236 logic=0.8484 raster=0.6839 science=1.4795 theory=1.1869 wave=1.0462 web=1.4349 wikidata=0.7317 all=1.2612 places=983040
+LAP 450 octets=442368000 standing=17 founded=34 rested=18 particles=0 l1_bits=0.000 ms_in=0 ms_card=107 ms=156 acts=1.1465 books=1.6321 code=1.1013 logic=0.8517 raster=0.7304 science=1.4533 theory=1.1599 wave=1.0538 web=1.4090 wikidata=0.7810 all=1.2399 places=983040
+LAP 500 octets=491520000 standing=17 founded=34 rested=18 particles=0 l1_bits=0.000 ms_in=0 ms_card=138 ms=187 acts=1.1934 books=1.6772 code=1.1193 logic=0.8271 raster=0.6555 science=1.4441 theory=1.1717 wave=1.0907 web=1.4107 wikidata=0.7609 all=1.2464 places=983040
+HELD 500 books=1.8059 code=1.4915 logic=1.3267 science=1.7310 theory=1.6422 web=1.6773 wikidata=1.4081 all=1.5807 places=108105
+LAP 550 octets=540672000 standing=17 founded=34 rested=18 particles=0 l1_bits=0.000 ms_in=0 ms_card=100 ms=148 acts=1.0605 books=1.6869 code=1.0867 logic=0.8722 raster=0.6921 science=1.4768 theory=1.1656 wave=1.1854 web=1.4574 wikidata=0.8300 all=1.2640 places=983040
+LAP 600 octets=589824000 standing=17 founded=34 rested=18 particles=0 l1_bits=0.000 ms_in=0 ms_card=156 ms=208 acts=1.2308 books=1.6404 code=1.0694 logic=0.8393 raster=0.6178 science=1.4394 theory=1.1365 wave=1.1399 web=1.4563 wikidata=0.7635 all=1.2307 places=983040
+LAP 650 octets=638976000 standing=17 founded=34 rested=18 particles=0 l1_bits=0.000 ms_in=0 ms_card=143 ms=192 acts=1.0924 books=1.6118 code=1.0948 logic=0.8348 raster=0.7041 science=1.4201 theory=1.1618 wave=0.9425 web=1.4420 wikidata=0.7859 all=1.2152 places=983040
+LAP 700 octets=688128000 standing=17 founded=34 rested=18 particles=0 l1_bits=0.000 ms_in=0 ms_card=107 ms=156 acts=1.0917 books=1.5938 code=1.1585 logic=0.7941 raster=0.7203 science=1.4571 theory=1.1480 wave=1.0100 web=1.4126 wikidata=0.7376 all=1.2281 places=983040
+LAP 750 octets=737280000 standing=17 founded=34 rested=18 particles=0 l1_bits=0.000 ms_in=0 ms_card=146 ms=196 acts=1.1897 books=1.6391 code=1.0866 logic=0.8145 raster=0.7734 science=1.4229 theory=1.1588 wave=1.0249 web=1.4267 wikidata=0.7466 all=1.2259 places=983040
+HELD 750 books=1.8100 code=1.4846 logic=1.3225 science=1.7243 theory=1.6421 web=1.6742 wikidata=1.3708 all=1.5727 places=108105
+LAP 800 octets=786432000 standing=17 founded=34 rested=18 particles=0 l1_bits=0.000 ms_in=0 ms_card=146 ms=197 acts=1.0830 books=1.6485 code=1.1166 logic=0.8327 raster=0.7049 science=1.4512 theory=1.1340 wave=1.1738 web=1.4207 wikidata=0.7759 all=1.2303 places=983040
+LAP 850 octets=835584000 standing=17 founded=34 rested=18 particles=0 l1_bits=0.000 ms_in=0 ms_card=153 ms=205 acts=1.1119 books=1.6538 code=1.0698 logic=0.8445 raster=0.7525 science=1.4474 theory=1.1508 wave=1.0490 web=1.4166 wikidata=0.7809 all=1.2233 places=983040
+EVENT lap 885 rests locked-ring 1back[5.9] by its balance, saving 5
+LAP 900 octets=884736000 standing=16 founded=34 rested=19 particles=0 l1_bits=0.000 ms_in=0 ms_card=151 ms=202 acts=1.1932 books=1.6282 code=1.0744 logic=0.8336 raster=0.6835 science=1.4364 theory=1.1506 wave=1.0270 web=1.4172 wikidata=0.7792 all=1.2153 places=983040
+LAP 950 octets=933888000 standing=16 founded=34 rested=19 particles=0 l1_bits=0.000 ms_in=0 ms_card=149 ms=199 acts=1.1104 books=1.6369 code=1.0883 logic=0.8102 raster=0.6542 science=1.3979 theory=1.1433 wave=0.9947 web=1.3571 wikidata=0.6947 all=1.2116 places=983040
+EVENT lap 951 rests 1back[5.9] 2back[9] by its balance, saving -4
+LAP 1000 octets=983040000 standing=15 founded=34 rested=20 particles=0 l1_bits=0.000 ms_in=0 ms_card=159 ms=212 acts=1.0687 books=1.6580 code=1.0569 logic=0.8334 raster=0.8294 science=1.4292 theory=1.1264 wave=1.0860 web=1.3920 wikidata=0.7701 all=1.2034 places=983040
+HELD 1000 books=1.8021 code=1.4786 logic=1.3131 science=1.7198 theory=1.6456 web=1.6648 wikidata=1.3690 all=1.5672 places=108105
+LAP 1050 octets=1032192000 standing=15 founded=34 rested=20 particles=0 l1_bits=0.000 ms_in=0 ms_card=121 ms=174 acts=1.0931 books=1.6433 code=1.0917 logic=0.8069 raster=0.7151 science=1.4340 theory=1.1440 wave=1.0829 web=1.3821 wikidata=0.7390 all=1.2112 places=983040
+LAP 1100 octets=1081344000 standing=15 founded=34 rested=20 particles=0 l1_bits=0.000 ms_in=0 ms_card=116 ms=167 acts=1.1603 books=1.6240 code=1.0879 logic=0.8198 raster=0.7831 science=1.4101 theory=1.1324 wave=0.9619 web=1.3958 wikidata=0.7472 all=1.2208 places=983040
+LAP 1150 octets=1130496000 standing=15 founded=34 rested=20 particles=0 l1_bits=0.000 ms_in=0 ms_card=161 ms=215 acts=1.0044 books=1.6372 code=1.0728 logic=0.8380 raster=0.6746 science=1.4250 theory=1.1281 wave=1.0681 web=1.4206 wikidata=0.7439 all=1.2114 places=983040
+LAP 1200 octets=1179648000 standing=15 founded=34 rested=20 particles=0 l1_bits=0.000 ms_in=0 ms_card=111 ms=162 acts=1.1048 books=1.6382 code=1.1208 logic=0.8272 raster=0.7037 science=1.4430 theory=1.1317 wave=0.9500 web=1.4212 wikidata=0.7562 all=1.2158 places=983040
+LAP 1250 octets=1228800000 standing=15 founded=34 rested=20 particles=0 l1_bits=0.000 ms_in=0 ms_card=146 ms=197 acts=1.0874 books=1.6479 code=1.0535 logic=0.8331 raster=0.6948 science=1.4317 theory=1.1306 wave=1.0432 web=1.4014 wikidata=0.7809 all=1.2188 places=983040
+HELD 1250 books=1.8021 code=1.4730 logic=1.3161 science=1.7232 theory=1.6434 web=1.6623 wikidata=1.3615 all=1.5656 places=108105
+LAP 1300 octets=1277952000 standing=15 founded=34 rested=20 particles=0 l1_bits=0.000 ms_in=0 ms_card=86 ms=134 acts=1.0687 books=1.6155 code=1.1170 logic=0.8283 raster=0.6238 science=1.4200 theory=1.1401 wave=1.0880 web=1.4101 wikidata=0.7655 all=1.2106 places=983040
+LAP 1350 octets=1327104000 standing=15 founded=34 rested=20 particles=0 l1_bits=0.000 ms_in=0 ms_card=130 ms=180 acts=1.0406 books=1.6254 code=1.0750 logic=0.8245 raster=0.7060 science=1.4207 theory=1.1210 wave=0.9797 web=1.3668 wikidata=0.7218 all=1.1957 places=983040
+LAP 1400 octets=1376256000 standing=15 founded=34 rested=20 particles=0 l1_bits=0.000 ms_in=0 ms_card=117 ms=169 acts=1.0640 books=1.6718 code=1.0978 logic=0.8054 raster=0.7377 science=1.4336 theory=1.1458 wave=1.0928 web=1.3982 wikidata=0.7138 all=1.2192 places=983040
+LAP 1450 octets=1425408000 standing=15 founded=34 rested=20 particles=0 l1_bits=0.000 ms_in=0 ms_card=109 ms=158 acts=1.0727 books=1.6537 code=1.0822 logic=0.8045 raster=0.6509 science=1.4294 theory=1.1309 wave=1.0885 web=1.4130 wikidata=0.7335 all=1.2052 places=983040
+LAP 1500 octets=1474560000 standing=15 founded=34 rested=20 particles=0 l1_bits=0.000 ms_in=0 ms_card=110 ms=160 acts=1.0701 books=1.6241 code=1.0794 logic=0.7924 raster=0.6814 science=1.4568 theory=1.1284 wave=1.0880 web=1.3930 wikidata=0.7264 all=1.2173 places=983040
+HELD 1500 books=1.7954 code=1.4635 logic=1.2988 science=1.7117 theory=1.6403 web=1.6550 wikidata=1.3589 all=1.5571 places=108105
+LAP 1550 octets=1523712000 standing=15 founded=34 rested=20 particles=0 l1_bits=0.000 ms_in=0 ms_card=98 ms=147 acts=1.1005 books=1.6524 code=1.1021 logic=0.8085 raster=0.6254 science=1.4465 theory=1.1113 wave=1.1723 web=1.4232 wikidata=0.7183 all=1.2209 places=983040
+LAP 1600 octets=1572864000 standing=15 founded=34 rested=20 particles=0 l1_bits=0.000 ms_in=0 ms_card=113 ms=164 acts=1.1159 books=1.6254 code=1.0642 logic=0.8085 raster=0.7743 science=1.4360 theory=1.1256 wave=1.0731 web=1.4209 wikidata=0.7376 all=1.2072 places=983040
+LAP 1650 octets=1622016000 standing=15 founded=34 rested=20 particles=0 l1_bits=0.000 ms_in=0 ms_card=117 ms=168 acts=1.1274 books=1.6027 code=1.0561 logic=0.7945 raster=0.6222 science=1.4172 theory=1.1411 wave=1.0800 web=1.3962 wikidata=0.7650 all=1.2040 places=983040
+LAP 1700 octets=1671168000 standing=15 founded=34 rested=20 particles=0 l1_bits=0.000 ms_in=0 ms_card=147 ms=199 acts=0.9731 books=1.6311 code=1.0619 logic=0.7896 raster=0.8182 science=1.4193 theory=1.1445 wave=1.1151 web=1.3969 wikidata=0.7553 all=1.2019 places=983040
+LAP 1750 octets=1720320000 standing=15 founded=34 rested=20 particles=0 l1_bits=0.000 ms_in=0 ms_card=155 ms=208 acts=1.1172 books=1.5981 code=1.0687 logic=0.8216 raster=0.6873 science=1.4234 theory=1.1463 wave=1.0656 web=1.4159 wikidata=0.7769 all=1.2062 places=983040
+HELD 1750 books=1.7993 code=1.4621 logic=1.3131 science=1.7198 theory=1.6435 web=1.6537 wikidata=1.3533 all=1.5601 places=108105
+LAP 1800 octets=1769472000 standing=15 founded=34 rested=20 particles=0 l1_bits=0.000 ms_in=0 ms_card=146 ms=198 acts=1.0907 books=1.6218 code=1.1117 logic=0.8043 raster=0.7976 science=1.4644 theory=1.1175 wave=0.9968 web=1.3738 wikidata=0.7355 all=1.2139 places=983040
+LAP 1850 octets=1818624000 standing=15 founded=34 rested=20 particles=0 l1_bits=0.000 ms_in=0 ms_card=134 ms=186 acts=1.0101 books=1.6264 code=1.0783 logic=0.8413 raster=0.6431 science=1.4293 theory=1.1339 wave=1.0560 web=1.4285 wikidata=0.7589 all=1.2123 places=983040
+LAP 1900 octets=1867776000 standing=15 founded=34 rested=20 particles=0 l1_bits=0.000 ms_in=0 ms_card=156 ms=209 acts=1.0697 books=1.6289 code=1.0644 logic=0.8012 raster=0.7022 science=1.4162 theory=1.1419 wave=0.9676 web=1.4163 wikidata=0.7475 all=1.2039 places=983040
+EVENT lap 1929 rests 1back[whole] by its balance, saving -11
+LAP 1950 octets=1916928000 standing=14 founded=34 rested=21 particles=0 l1_bits=0.000 ms_in=0 ms_card=144 ms=197 acts=1.1537 books=1.6158 code=1.0705 logic=0.8009 raster=0.6908 science=1.4088 theory=1.1432 wave=0.8986 web=1.3682 wikidata=0.7596 all=1.2004 places=983040
+EVENT lap 1966 founds 1back[whole] 2back[7.9] 3back[9] saving 6
+LAP 2000 octets=1966080000 standing=15 founded=35 rested=21 particles=0 l1_bits=0.000 ms_in=0 ms_card=115 ms=165 acts=1.1093 books=1.6223 code=1.0746 logic=0.8115 raster=0.6785 science=1.4423 theory=1.1187 wave=1.0440 web=1.3614 wikidata=0.7808 all=1.2126 places=983040
+HELD 2000 books=1.7940 code=1.4598 logic=1.2914 science=1.7053 theory=1.6341 web=1.6464 wikidata=1.3576 all=1.5522 places=108105
+LAP 2050 octets=2015232000 standing=15 founded=35 rested=21 particles=0 l1_bits=0.000 ms_in=0 ms_card=108 ms=159 acts=1.0990 books=1.6367 code=1.0495 logic=0.8350 raster=0.6977 science=1.4224 theory=1.1492 wave=0.9639 web=1.3649 wikidata=0.7512 all=1.1998 places=983040
+LAP 2100 octets=2064384000 standing=15 founded=35 rested=21 particles=0 l1_bits=0.000 ms_in=0 ms_card=112 ms=164 acts=1.0744 books=1.5864 code=1.0612 logic=0.8202 raster=0.8056 science=1.4666 theory=1.1291 wave=1.0421 web=1.4010 wikidata=0.7935 all=1.2100 places=983040
+LAP 2150 octets=2113536000 standing=15 founded=35 rested=21 particles=0 l1_bits=0.000 ms_in=0 ms_card=107 ms=157 acts=1.0725 books=1.6007 code=1.0853 logic=0.7987 raster=0.7541 science=1.4232 theory=1.1137 wave=0.9670 web=1.3873 wikidata=0.7232 all=1.1974 places=983040
+LAP 2200 octets=2162688000 standing=15 founded=35 rested=21 particles=0 l1_bits=0.000 ms_in=0 ms_card=113 ms=164 acts=1.0529 books=1.6408 code=1.0835 logic=0.7902 raster=0.7015 science=1.4461 theory=1.1290 wave=1.0806 web=1.3950 wikidata=0.7333 all=1.1952 places=983040
+LAP 2250 octets=2211840000 standing=15 founded=35 rested=21 particles=0 l1_bits=0.000 ms_in=0 ms_card=91 ms=139 acts=1.1202 books=1.6466 code=1.0539 logic=0.8059 raster=0.6404 science=1.4123 theory=1.1427 wave=1.2183 web=1.4000 wikidata=0.7280 all=1.2110 places=983040
+HELD 2250 books=1.7934 code=1.4565 logic=1.3020 science=1.7075 theory=1.6333 web=1.6472 wikidata=1.3347 all=1.5501 places=108105
+LAP 2300 octets=2260992000 standing=15 founded=35 rested=21 particles=0 l1_bits=0.000 ms_in=0 ms_card=108 ms=159 acts=1.1131 books=1.6361 code=1.0452 logic=0.8434 raster=0.6000 science=1.4284 theory=1.1105 wave=1.1397 web=1.3911 wikidata=0.7850 all=1.2124 places=983040
+LAP 2350 octets=2310144000 standing=16 founded=36 rested=21 particles=0 l1_bits=0.000 ms_in=0 ms_card=108 ms=158 acts=1.1118 books=1.6312 code=1.1082 logic=0.8062 raster=0.6048 science=1.4276 theory=1.1294 wave=1.0578 web=1.4211 wikidata=0.7125 all=1.2040 places=983040
+EVENT lap 2350 founds 1back[whole] 2back[7.9] 5back[9] saving 9
+LAP 2400 octets=2359296000 standing=16 founded=36 rested=21 particles=0 l1_bits=0.000 ms_in=0 ms_card=97 ms=145 acts=1.1923 books=1.6193 code=1.0389 logic=0.8068 raster=0.6334 science=1.4572 theory=1.1445 wave=1.0073 web=1.3950 wikidata=0.7002 all=1.1952 places=983040
+LAP 2450 octets=2408448000 standing=16 founded=36 rested=21 particles=0 l1_bits=0.000 ms_in=0 ms_card=162 ms=215 acts=1.1287 books=1.6382 code=1.0643 logic=0.8124 raster=0.7363 science=1.4167 theory=1.1207 wave=0.9553 web=1.4091 wikidata=0.7035 all=1.2110 places=983040
+LAP 2500 octets=2457600000 standing=16 founded=36 rested=21 particles=0 l1_bits=0.000 ms_in=0 ms_card=118 ms=168 acts=1.0676 books=1.6099 code=1.0698 logic=0.7927 raster=0.7074 science=1.4460 theory=1.1221 wave=1.0478 web=1.4107 wikidata=0.7407 all=1.1990 places=983040
+HELD 2500 books=1.7982 code=1.4664 logic=1.3011 science=1.7064 theory=1.6425 web=1.6495 wikidata=1.3441 all=1.5547 places=108105
+LAP 2550 octets=2506752000 standing=16 founded=36 rested=21 particles=0 l1_bits=0.000 ms_in=0 ms_card=119 ms=171 acts=1.1367 books=1.6155 code=1.0666 logic=0.8170 raster=0.6517 science=1.4059 theory=1.1253 wave=1.0730 web=1.4228 wikidata=0.7636 all=1.2122 places=983040
+LAP 2600 octets=2555904000 standing=16 founded=36 rested=21 particles=0 l1_bits=0.000 ms_in=0 ms_card=109 ms=159 acts=1.0640 books=1.5970 code=1.0640 logic=0.8204 raster=0.6259 science=1.4243 theory=1.1223 wave=1.1199 web=1.3986 wikidata=0.7153 all=1.1886 places=983040
+EVENT lap 2621 founds 1back[whole] 2back[7.9] 3back[7.9] saving 8
+EVENT lap 2622 rests 1back[whole] 2back[7.9] 3back[9] by its balance, saving -68
+LAP 2650 octets=2605056000 standing=16 founded=37 rested=22 particles=0 l1_bits=0.000 ms_in=0 ms_card=146 ms=197 acts=1.1092 books=1.6381 code=1.0587 logic=0.8056 raster=0.7501 science=1.4350 theory=1.1299 wave=1.1770 web=1.4127 wikidata=0.6977 all=1.2109 places=983040
+LAP 2700 octets=2654208000 standing=16 founded=37 rested=22 particles=0 l1_bits=0.000 ms_in=0 ms_card=149 ms=200 acts=1.1456 books=1.6320 code=1.0622 logic=0.7883 raster=0.6806 science=1.4414 theory=1.1335 wave=1.0286 web=1.3962 wikidata=0.7119 all=1.1935 places=983040
+LAP 2750 octets=2703360000 standing=16 founded=37 rested=22 particles=0 l1_bits=0.000 ms_in=0 ms_card=155 ms=208 acts=1.1306 books=1.6518 code=1.0572 logic=0.8244 raster=0.6271 science=1.4448 theory=1.1366 wave=1.0147 web=1.4008 wikidata=0.7290 all=1.2194 places=983040
+HELD 2750 books=1.7950 code=1.4628 logic=1.2960 science=1.7080 theory=1.6389 web=1.6474 wikidata=1.3266 all=1.5499 places=108105
+LIVE_DONE laps=2750 octets=2703360000 s=509

@@ -89,7 +89,7 @@ pub fn save(dir: &str, lvl: &Level, cl: &CardLevel) -> Res<()> {
     ));
     for c in &lvl.contacts {
         p.push_str(&format!(
-            "part\tname=contact.{}\tobject=contact\tlaw=product\treads={}\tdrives=face\tuid={}\tmask={:x}\tseed={:016x}\tstanding={}\tborn={}\trate={}\tw={}\tg2={}\n",
+            "part\tname=contact.{}\tobject=contact\tlaw=product\treads={}\tdrives=face\tuid={}\tmask={:x}\tseed={:016x}\tstanding={}\tborn={}\trate={}\tbalance={},{},{}\tw={}\tg2={}\n",
             c.uid,
             describe(c.mask).replace(' ', "+"),
             c.uid,
@@ -98,6 +98,9 @@ pub fn save(dir: &str, lvl: &Level, cl: &CardLevel) -> Res<()> {
             u8::from(c.standing),
             c.born,
             c.rate,
+            c.laps,
+            c.sum,
+            c.sq,
             list(c.w.iter().flatten()),
             list(c.g2.iter().flatten())
         ));
@@ -190,7 +193,14 @@ pub fn load(dir: &str) -> Res<Loaded> {
                     rate: kv["rate"].parse()?,
                     ever: true,
                     held: 0,
+                    laps: 0,
+                    sum: 0,
+                    sq: 0,
                 };
+                if let Some(b) = kv.get("balance") {
+                    let v: Vec<i64> = nums(b);
+                    (c.laps, c.sum, c.sq) = (v[0], v[1], v[2]);
+                }
                 for k in 0..DIGITS {
                     for b in 0..BUCKETS {
                         c.w[k][b] = w[k * BUCKETS + b];

@@ -306,7 +306,7 @@ equals the unit `n` behind against what independent phases give (`W p0`, `p0` th
 29, 82% agreeing), sound 0.210 (length 1, the wave's smoothness, then 2, 3 and 89), code 0.013 (lengths 1 to 6, indentation), dialogue
 0.005 (392), prose and the rest under 0.004. It reads what the charge census read (§4), without its eight.
 
-## 14. Without rest by balance, a late founding floods the stores (L0U)
+## 14. Without rest by balance (L0U); the late rise was the contacts' ids wrapping (§18)
 
 Two runs of founding where a contact rests only when a better trial displaces it at capacity (`balance=0`), to lap 2750. Guess (at
 most 1.48 at lap 2750, the runs within 0.005): missed. Held rows 1.517 and 1.503 at lap 1000, 1.505 and 1.493 at lap 2500, better than
@@ -314,7 +314,10 @@ L0T's eroding runs (1.530 at lap 2500), and then 1.703 and 1.531 at lap 2750. Bo
 locked ring, saving 98 and 140 in `2^-16` of a bit a place), and her diet's news rose lap after lap from then (one run
 1.25 to 1.41 in twelve laps, the other 1.21 to 1.25), live as well as on the held rows.
 
-A contact founded on full stores floods them: each place makes it up to three new sites, each displacing the site of least charge in
+*Corrected (§18):* the rise at lap 2738 is not a flood. Both runs had made 2^16 contacts by then, the ids wrapped, and the trials took
+the ids of the base contact and the first contacts founded, sharing their sites and emptying them when they died. The reading that
+follows, written before the wrap was found, stands only as the occasion of the room's charge, whose gain §15 measured on runs that
+never wrapped. A contact founded on full stores floods them: each place makes it up to three new sites, each displacing the site of least charge in
 its window, so every other contact loses sites it had read. Its saving was measured over one lap on its own trial sites and never
 charged for the room it takes from the rest; rest by balance (L0T) hides the flood by resting such contacts and with them good ones.
 The room's price is measured (L0B: a quarter of the room costs 0.072 nats, about 0.036 a halving), so a contact that takes a share `f`
@@ -354,7 +357,7 @@ its products with the unit one behind, and none holds a product of the units two
 the first winner leads every later draw, and the charge only makes the churn costlier. The particles help when the structure holds
 them beside the long products (§9, §11); founding's draw does not reach that structure. What founding lacks is a draw located where the
 face cannot bridge (the tension of THE_LEVEL's founding line, not built) or one that covers the products of base sources (PR 1475
-§7.2) under the charge. The switch stays off.
+§7.2) under the charge. The switch stays off. *(Read against the law's own scatter, the held rows of these runs are not shown worse: §19.)*
 
 ## 17. An even draw does not mend founding (L0X)
 
@@ -363,5 +366,80 @@ charge. Guesses missed: without the particles in the pool (within 0.01 of the la
 1.514 (the ranked draw with them: 1.526 and 1.551). The even draw spends its trials on contacts that save little and reaches neither the
 law's structure nor the particles' best. The ranked draw stays. Founding's draw is the level's open part: the structure that reads best
 (L0D's founded contacts with the particle contacts beside them, by command: 1.403 at lap 2750) is not one any draw read tonight
-reaches from nothing.
+reaches from nothing. *(Both runs lie inside the law's own scatter: §19.)*
 
+## 18. The law to 9.8 G octets, and the contacts' ids that wrapped (L0Y)
+
+The law as merged (founding charged for room, the ranked draw) from nothing to lap 10000, her held rows every 250 laps (`L0Y.tsv`).
+Guess (1.43 at lap 10000): missed, and the run does not read the law. Her held rows fell to 1.483 at lap 2750 (the two L0V runs:
+1.457 and 1.463) and to 1.478 at lap 3750, then jumped to 1.540 at lap 4000, fell again to 1.465 at lap 8750, and jumped to 1.560 at
+lap 9000 (1.502 at the end, 10 contacts standing, 72 founded and 63 rested). Each jump follows a cascade of rests by balance at laps
+3808 to 3821 and 8912 to 8955, of contacts that had stood for thousands of laps, each with a saving far under nothing in its lap (the
+first locked-ring products: -305, -938, -930; at lap 8919, -1790).
+
+The cascade is a defect of the code, not of the law. A contact's id is 16 bits; it keys the contact's sites and names them for the
+purge. The ids were handed out in turn and wrapped past 2^16 contacts made (trials included) with no check for the living contacts,
+so the 65,536th contact took the base contact's id, the next ones the first contacts founded: each such trial deposited sites under a
+standing contact's id and, when it failed, its purge emptied the standing contact's sites. The rests follow the founding order
+exactly (the contacts founded at laps 3, 5 and 9 rest at laps 3808, 3812 and 3819), and the saved counters agree: L0Y made 65,536
+contacts by lap 3808, 131,072 by lap 8919, and 142,649 at the end. The same wrap is the late rise of L0U (§14; both runs past 2^16 at
+lap 2738, their saved counters at 491). The other founding runs never reached it at lap 2750 (L0T 40,000 to 40,611 contacts made, L0V
+44,679 and 48,867, L0W 65,249 and 63,570, L0X 44,525 and 64,594), so §12, §15, §16 and §17 stand.
+
+A contact now never takes an id a living contact holds (`Level::add`, with a test). Before its first wrap L0Y read the law to lap 3750
+(1.478), and between the wraps it kept falling (1.465 at lap 8750); the law's long run is read again with the fix.
+
+## 19. A draw located by tension, and the law's own scatter (L0Z, L0Y2)
+
+Trials that extend a standing contact in proportion to the tension its locus leaves unbridged (each place's news credited to the
+deepest standing contact with a site there; `located=1`, the CPU and the card agreeing bit for bit), one run each to lap 2750 under
+the room's charge. Guesses missed: without the particles in the pool (at most 1.45) 1.515, founding done by lap 78 on 18 contacts;
+with them (at most 1.43) 1.525, standing on the open particle's products as L0W did. The located draw leaves the code.
+
+The law itself, run again to lap 10000 with the ids fixed (L0Y2, the panel written every 250 laps), read 1.541 at lap 2750 and 1.540
+at lap 10000 (guess: at most 1.46, missed; `L0Y2.tsv`): its last founding was at lap 11, and 14 contacts stood at lap 2750. The same law has now read, at lap 2750:
+
+| run | binary | held rows at lap 1000 | at lap 2750 | founded, rested |
+|---|---|---|---|---|
+| L0V V1 | the charge's merge | 1.474 | 1.457 | 33, 20 |
+| L0V V2 | the charge's merge | 1.478 | 1.463 | 42, 26 |
+| L0Y | the even draw's merge | 1.500 | 1.483 | 36, 21 |
+| L0Y2 | the ids fixed | 1.550 | 1.541 | 34, 21 |
+
+Every binary runs the same law; the trials drawn differ between them (the even draw's merge took the locked ring's one draw in
+eight from a different residue of the same word), and between two runs of one binary the card's order of deposits differs. Founding
+settles in its first laps on whichever contacts won them and keeps them (the last founding of L0V V1 at lap 232, of L0Y2 at lap 11,
+of L0T at lap 11; after it no trial measured over one lap from empty sites saves more than its upkeep against contacts whose sites
+have filled): its outcome scatters by 0.08 over runs of one law. L0V's
+two runs agreed by chance near the low end. §16 and §17 compared one or two runs of a draw with them, and every draw read tonight
+(even: 1.513, 1.514; the particles in the pool: 1.526, 1.551, 1.525; located: 1.515) lies inside the law's scatter: none is shown
+better or worse than the ranked draw. The founding runs without the charge (L0T) agreed to 0.003 over three runs of one binary.
+What the law lacks is not a better draw but decisions that do not hang on the lap's accidents.
+
+## 20. Founding and rest by the contact's balance (L0Q)
+
+A contact's balance is a store of its laps' net readings `r = saving - upkeep`: their number `n`, sum `S` and sum of squares `Q`,
+halved together when `n` reaches the stores' fill, as a site's counts are. Its mean stands past its standard error exactly when
+`S^2 > Q` (`(S/n)^2 > (Q - S^2/n) / (n (n-1))` reduces to it: the readings' cross terms are positive), so the balance decides only
+where it stands clear of its own spread, with no tolerance handed in: a trial founds where it clears above nothing and dies where it
+clears below, else stays a trial with its sites; of the standing contacts clear below nothing, the one of lowest mean rests, one a lap
+(a saving left out is read with every other contact standing). A trial's first lap never decides (`S^2 = Q`). Three runs by balance
+(`by_balance=1`, diet seeds 1, 2, 3) beside two more runs of the law (seeds 2, 3), to lap 2750:
+
+| | held rows at lap 1000 | at lap 2750 | standing, founded, rested at lap 2750 | foundings after lap 1000 |
+|---|---|---|---|---|
+| by balance, seed 1 | 1.458 | 1.442 | 28, 63, 36 | 11 |
+| by balance, seed 2 | 1.440 | 1.414 | 30, 73, 44 | 16 |
+| by balance, seed 3 | 1.456 | 1.427 | 29, 70, 42 | 14 |
+| the law, seed 2 | 1.567 | 1.550 | 16, 37, 22 | |
+| the law, seed 3 | 1.513 | 1.494 | 14, 93, 80 | |
+| the law's six runs (§19 and these) | | 1.457 to 1.550, mean 1.498 | | |
+| the best structure by command (L0S) | 1.418 | 1.403 | 20 by command | |
+
+Guess (the three within 0.02, their mean at most 1.47, the law's six spread over 0.05): the spread missed (0.028), the mean held
+(1.428), the law spread 0.093. Every run by balance reads under every run of the law, by 0.070 at the means, and the spread falls
+by a factor of three. Founding is a step of every lap again: trials found over 5 to 13 laps and contacts rest over 100 to 200 until the
+run's end, and the runs stand on 28 to 30 contacts where the law's settled on 13 to 17. The second run reads within 0.011 of the
+structure given by command, and under it on logic (1.129 against 1.142); the gap left is in books, web and theory (0.015 to 0.023)
+and is not yet over the scatter. Founding by balance is the law (`by_balance=0` reads the first form); its run to lap 10000 and the
+particles in its pool are read next.

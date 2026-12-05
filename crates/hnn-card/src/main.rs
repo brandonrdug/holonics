@@ -238,6 +238,10 @@ fn live(args: &[String]) -> Res<()> {
     lvl.particles = o.get("particles").is_some_and(|v| v == "1");
     // `even=1`: trials extend every standing contact alike
     lvl.even = o.get("even").is_some_and(|v| v == "1");
+    // `by_balance=0`: founding and rest by the lap's reading alone, not by the contact's balance (founding's first form)
+    if o.get("by_balance").is_some_and(|v| v == "0") {
+        lvl.by_balance = false;
+    }
     // `futures=1`: level 1 names the particles by their futures (its units and level 0's names behind)
     if o.get("futures").is_some_and(|v| v == "1") {
         lvl.upper.by_futures = true;

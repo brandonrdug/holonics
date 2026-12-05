@@ -20,7 +20,7 @@ code and stays as the control until the level writes better than line L on the w
 | site store | a slot of integer counts of which site of the next unit followed the contact's site | `level::Sites` |
 | face | each ring of the next unit's word released in turn, reading the sites already released | `level::Level::place` |
 | receipt | `t = q - p` at that ring's face | `level::Level::place` |
-| founding | trials of products of standing contacts beside the machine, founded by their measured saving each lap | `level::Level::decide` |
+| founding | trials of products of standing contacts beside the machine, founded or rested by the balance of their net saving | `level::Level::decide` |
 
 ## The law
 
@@ -46,10 +46,14 @@ saving          a standing contact: the news with it left out less the news with
                 a trial: the news of the standing face less the news with the trial added (second half of the lap)
 upkeep          charge_c = price x held_c / slots: the share of the stores' slots contact c holds, at the room's price (0.050 bits
                 a place for the whole room, measured: a halving of the stores costs her diet 0.035 bits a place)
-founding        each lap: a standing contact whose saving falls under its upkeep rests by its own balance and its sites are emptied;
-                up to 4 trials found, any whose saving passes its upkeep while under 40 standing, else one that passes it by 2^-10
-                bits a place and out-saves the weakest so charged, which rests; 24 new trials drawn: a standing contact times one
-                base source (the locked ring one draw in eight, else a near lag more often), or two standing contacts joined
+balance         each contact's store of its laps' net readings r = saving - upkeep: n, S = sum r, Q = sum r^2, all halved when n
+                reaches the stores' fill; it stands clear of its spread where S^2 > Q (the mean past its standard error: the
+                readings' cross terms are positive), with the sign of S
+founding        each lap: of the standing contacts whose balance stands clear below nothing, the one of lowest mean rests and its
+                sites are emptied (one a lap: a saving left out is read with every other contact standing); trials clear above
+                nothing found, best mean first, up to 4 a lap (at 40 standing a trial must out-mean the weakest, which rests);
+                trials clear below nothing die, the rest stay trials with their sites; the pool is refilled to 24: a standing
+                contact times one base source (the locked ring one draw in eight, else a near lag more often), or two joined
 by command      the empty contact (the unit's own frequency), and nothing else
 ```
 
@@ -100,8 +104,8 @@ code does not know loads resting. `hnn part STATE` prints it.
   (step 5).
 - **The room's price is a number.** Founding charges each contact the room its sites hold at a price measured once (L0P); the price as
   the stores' own state, read from the sites a newcomer displaces, is owed.
-- **Founding was chaotic.** One law founded structures whose held code spread 0.07 between runs (the card's order of deposits moves the
-  savings and founding turns that into another structure), while one structure given by command reproduces to 0.002. A founding
-  change is read as the mean of several runs; a change to the step or the stores at a structure given by command. Trials drawn as
-  pairs of units behind and the beat of the news as a base source each left the mean where it was (December 5).
+- **Founding still scatters.** Decided on one lap's reading, founding settled in its first laps on whatever won them, and its held code
+  spread 0.09 over six runs of one law; decided by balance it keeps founding all run and spreads 0.03 over three (December 5, §20 of
+  the level's record), while one structure given by command reproduces to 0.002. A founding change is read as the mean of several
+  runs; a change to the step or the stores at a structure given by command.
 - The capacity of 40 contacts, the trial of 24, the four foundings a lap and the grain of saving are set by hand.
