@@ -221,6 +221,10 @@ fn live(args: &[String]) -> Res<()> {
             (l, rooms(&o, [24, 24, 24]), None)
         }
     };
+    // `upper=K`: level 1 with contacts of orders 0 to K-1 by command (the particles behind)
+    if let Some(k) = o.get("upper").and_then(|v| v.parse::<usize>().ok()).filter(|_| lvl.upper.contacts.is_empty()) {
+        lvl.upper = holonics_hnn::upper::Upper::new(0).with_orders(k, (1 << holonics_hnn::word::FACE_BITS) * 3 / 10);
+    }
     let mut cl = level::CardLevel::new(&card, r, blocks, warps, places)?;
     if let Some(s) = stores {
         cl.load_stores(&s)?;
@@ -267,10 +271,12 @@ fn live(args: &[String]) -> Res<()> {
         let standing = lvl.contacts.iter().filter(|c| c.standing).count();
         print_by(
             &format!(
-                "LAP {} octets={read_octets} standing={standing} founded={} rested={} ms_in={} ms_card={} ms={}",
+                "LAP {} octets={read_octets} standing={standing} founded={} rested={} particles={} l1_bits={:.3} ms_in={} ms_card={} ms={}",
                 lvl.lap,
                 lvl.founded,
                 lvl.rested,
+                cl.news1.1,
+                cl.news1.0 as f64 / 65536.0 / cl.news1.1.max(1) as f64,
                 tin.as_millis(),
                 tcard.as_millis(),
                 ts.elapsed().as_millis()
@@ -408,8 +414,13 @@ fn check(_args: &[String]) -> Res<()> {
     cpu.add(holonics_hnn::level::UNIT1 | 0b111, true, quarter);
     cpu.add(holonics_hnn::level::UNIT2 | holonics_hnn::level::OPEN, true, quarter);
     cpu.add(holonics_hnn::level::OPEN, false, 0);
+    cpu.add(holonics_hnn::level::INTENT | 0b111, true, quarter);
+    cpu.add(holonics_hnn::level::INTENT, false, 0);
+    // level 1 with contacts of orders 0 to 2, its stores the card's room for them (two under the level's)
+    cpu.upper = holonics_hnn::upper::Upper::new(18).with_orders(3, quarter);
     let mut gpu = Level::new(0, true);
     gpu.contacts = cpu.contacts.clone();
+    gpu.upper.contacts = cpu.upper.contacts.clone();
     gpu.next_uid = cpu.next_uid;
     let mut cl = level::CardLevel::new(&card, [20, 20, 20], 1, 1, places)?;
     let mut hist = empty_history();
@@ -419,6 +430,7 @@ fn check(_args: &[String]) -> Res<()> {
         let c = cpu.place(&hist, u, read);
         cpu_code.push(c);
         push(&mut hist, u, c);
+        cpu.close(&mut hist, true);
     }
     let input: Vec<u16> = text.iter().enumerate().map(|(j, &u)| u16::from(u) | if j == 0 { 1 << 8 } else { 0 }).collect();
     let gpu_code = cl.section(&mut gpu, &input, true)?;
@@ -443,6 +455,7 @@ fn check(_args: &[String]) -> Res<()> {
         let (u, n) = cpu.release(&hist, &mut draw);
         cpu_w.push(u);
         push(&mut hist, u, n);
+        cpu.close(&mut hist, false);
     }
     let gpu_w = cl.release(&gpu, 256, seed)?;
     let wdiffer = (0..256).filter(|&j| cpu_w[j] != gpu_w[j]).count();
@@ -450,8 +463,13 @@ fn check(_args: &[String]) -> Res<()> {
     println!("WRITE card {}", shown(&gpu_w[..256]));
     let cs: i64 = cpu_code.iter().sum();
     let gs: i64 = gpu_code.iter().map(|&c| i64::from(c)).sum();
-    println!("CHECK places={places} differ={differ} contacts_differ={wdiff} writes_differ={wdiffer} cpu_bits={} card_bits={}", cs >> 16, gs >> 16);
-    if differ > 0 || wdiff > 0 || wdiffer > 0 {
+    let up_differ = cpu.upper.contacts.iter().zip(&gpu.upper.contacts).filter(|(a, b)| a.w != b.w || a.g2 != b.g2).count();
+    println!(
+        "CHECK places={places} differ={differ} contacts_differ={wdiff} level1_differ={up_differ} writes_differ={wdiffer} cpu_bits={} card_bits={}",
+        cs >> 16,
+        gs >> 16
+    );
+    if differ > 0 || wdiff > 0 || wdiffer > 0 || up_differ > 0 {
         return Err("the card and the CPU reference disagree".into());
     }
     Ok(())

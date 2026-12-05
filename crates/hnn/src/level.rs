@@ -43,9 +43,14 @@ pub fn mix(h: u64, v: u64) -> u64 {
     x
 }
 
-/// Words a site's slot takes at ring `k`: one for its tag and contact, then its counts two to a word.
+/// Words a slot takes for a ring of `m` sites: one for its tag and contact, then its counts two to a word.
+pub const fn slot_width(m: usize) -> usize {
+    1 + m.div_ceil(2)
+}
+
+/// Words a site's slot takes at level 0's ring `k`.
 pub const fn slot_words(k: usize) -> usize {
-    1 + (RINGS[k] as usize).div_ceil(2)
+    slot_width(RINGS[k] as usize)
 }
 
 /// The confidence octave of a site's charge.
@@ -66,7 +71,8 @@ pub const fn bucket(c: u32) -> usize {
 /// `tag << 16 | contact`, zero when empty; its counts follow, sixteen bits each.
 #[derive(Clone)]
 pub struct Sites {
-    pub k: usize,
+    /// The sites of the ring the store serves (5, 7 or 9 at level 0; up to 13 at level 1).
+    pub m: usize,
     pub room: u32,
     pub words: Vec<u32>,
     pub made: u64,
@@ -74,8 +80,13 @@ pub struct Sites {
 }
 
 impl Sites {
+    /// The store of level 0's ring `k`.
     pub fn new(k: usize, room: u32) -> Sites {
-        Sites { k, room, words: vec![0; slot_words(k) << room], made: 0, displaced: 0 }
+        Sites::of(RINGS[k] as usize, room)
+    }
+    /// A store for a ring of `m` sites.
+    pub fn of(m: usize, room: u32) -> Sites {
+        Sites { m, room, words: vec![0; slot_width(m) << room], made: 0, displaced: 0 }
     }
     fn mask(&self) -> usize {
         (1usize << self.room) - 1
@@ -87,14 +98,24 @@ impl Sites {
     pub fn find(&self, key: u64, uid: u16) -> Option<usize> {
         let h = Self::head(key, uid);
         let home = key as usize;
-        (0..WINDOW).map(|j| (home + j) & self.mask()).find(|&s| self.words[s * slot_words(self.k)] == h)
+        (0..WINDOW).map(|j| (home + j) & self.mask()).find(|&s| self.words[s * slot_width(self.m)] == h)
     }
     pub fn count(&self, slot: usize, r: usize) -> u32 {
-        let w = self.words[slot * slot_words(self.k) + 1 + r / 2];
+        let w = self.words[slot * slot_width(self.m) + 1 + r / 2];
         (w >> (16 * (r % 2))) & 0xFFFF
     }
+    /// A site's counts as a face reads them (up to 16 sites a ring) and their total.
+    pub fn seen(&self, slot: usize) -> ([u32; 16], u32) {
+        let mut c = [0u32; 16];
+        let mut tot = 0;
+        for (r, x) in c.iter_mut().enumerate().take(self.m) {
+            *x = self.count(slot, r);
+            tot += *x;
+        }
+        (c, tot)
+    }
     pub fn charge(&self, slot: usize) -> u32 {
-        (0..RINGS[self.k] as usize).map(|r| self.count(slot, r)).sum()
+        (0..self.m).map(|r| self.count(slot, r)).sum()
     }
     /// A slot for a new site: an empty one in the window, else the one of least charge, whose site is displaced.
     pub fn make(&mut self, key: u64, uid: u16) -> usize {
@@ -103,7 +124,7 @@ impl Sites {
         let mut least = u32::MAX;
         for j in 0..WINDOW {
             let s = (home + j) & self.mask();
-            if self.words[s * slot_words(self.k)] == 0 {
+            if self.words[s * slot_width(self.m)] == 0 {
                 best = s;
                 least = u32::MAX;
                 break;
@@ -118,24 +139,24 @@ impl Sites {
             self.displaced += 1;
         }
         self.made += 1;
-        let o = best * slot_words(self.k);
-        self.words[o..o + slot_words(self.k)].fill(0);
+        let o = best * slot_width(self.m);
+        self.words[o..o + slot_width(self.m)].fill(0);
         self.words[o] = Self::head(key, uid);
         best
     }
     /// Charge site `slot` with one arrival at `r`; where a count fills, the site's counts halve.
     pub fn deposit(&mut self, slot: usize, r: usize) {
-        let o = slot * slot_words(self.k) + 1;
+        let o = slot * slot_width(self.m) + 1;
         self.words[o + r / 2] += 1 << (16 * (r % 2));
         if self.count(slot, r) >= FILL {
-            for w in &mut self.words[o..o + slot_words(self.k) - 1] {
+            for w in &mut self.words[o..o + slot_width(self.m) - 1] {
                 *w = (*w >> 1) & 0x7FFF_7FFF;
             }
         }
     }
     /// Empty every slot whose contact is in `dead`.
     pub fn purge(&mut self, dead: &[bool]) {
-        let sw = slot_words(self.k);
+        let sw = slot_width(self.m);
         for s in self.words.chunks_mut(sw) {
             if s[0] != 0 && dead[(s[0] & 0xFFFF) as usize] {
                 s.fill(0);
@@ -147,7 +168,7 @@ impl Sites {
         let mut h = [0u64; 4];
         let mut live = 0;
         for s in 0..=self.mask() {
-            if self.words[s * slot_words(self.k)] != 0 {
+            if self.words[s * slot_width(self.m)] != 0 {
                 live += 1;
                 let c = self.charge(s);
                 h[if c <= 1 { 0 } else if c <= 3 { 1 } else if c <= 15 { 2 } else { 3 }] += 1;
@@ -187,6 +208,9 @@ pub const COPY: u32 = 1 << (LAGS * DIGITS);
 pub const UNIT1: u32 = COPY << 1;
 pub const UNIT2: u32 = COPY << 2;
 pub const OPEN: u32 = COPY << 3;
+/// The particle level 1 gives the open particle (its released word's name and code), with the place in the open particle: level 0
+/// spells the encoder's particle (bit 28; `upper::Upper::close`).
+pub const INTENT: u32 = COPY << 4;
 /// The seed of a particle's name.
 pub const UNIT_SEED: u64 = 0x6A09_E667_F3BC_C908;
 
@@ -203,7 +227,10 @@ pub struct History {
     pub news: [i64; 2],
     pub open: u64,
     pub since: u32,
-    pub closed: [u64; 2],
+    pub closed: [u64; crate::upper::ORDERS + 1],
+    /// Whether the last push closed a particle, and what level 1 gave the particle now open.
+    pub closed_now: bool,
+    pub intent: crate::upper::Intent,
 }
 
 /// A passage's start: no units behind, every ring uncharged.
@@ -216,7 +243,9 @@ pub fn empty_history() -> History {
         news: [0; 2],
         open: UNIT_SEED,
         since: 0,
-        closed: [0; 2],
+        closed: [0; crate::upper::ORDERS + 1],
+        closed_now: false,
+        intent: crate::upper::Intent { name: 0, bits: 15 },
     }
 }
 
@@ -230,10 +259,13 @@ pub fn push(h: &mut History, u: u8, news: i64) {
         let c = &mut h.charge[n - 1];
         *c = if n <= t && h.ring[(t - n) % DELAYS] == u { c.saturating_add(1) } else { 0 };
     }
+    h.closed_now = false;
     if t >= 1 {
         let before = u64::from(h.ring[(t - 1) % DELAYS]) + 1;
         if t >= 2 && h.since >= 1 && h.news[0] > h.news[1] && h.news[0] >= news {
-            h.closed = [h.open, h.closed[0]];
+            h.closed.rotate_right(1);
+            h.closed[0] = h.open;
+            h.closed_now = true;
             h.open = mix(UNIT_SEED, before);
             h.since = 1;
         } else {
@@ -271,7 +303,7 @@ pub fn locked(h: &History) -> Option<(u8, u8)> {
 /// A contact's site at a place, or none where it reads the locked ring and no ring is locked.
 pub fn contact_hash(seed: u64, mask: u32, hist: &History, lock: Option<(u8, u8)>) -> Option<u64> {
     let mut h = seed;
-    let mut m = mask & !(COPY | UNIT1 | UNIT2 | OPEN);
+    let mut m = mask & !(COPY | UNIT1 | UNIT2 | OPEN | INTENT);
     while m != 0 {
         let b = m.trailing_zeros() as usize;
         m &= m - 1;
@@ -289,6 +321,9 @@ pub fn contact_hash(seed: u64, mask: u32, hist: &History, lock: Option<(u8, u8)>
     }
     if mask & OPEN != 0 {
         h = mix(h, open_word(hist) ^ 0x33);
+    }
+    if mask & INTENT != 0 {
+        h = mix(h, mix(hist.intent.name, ((u64::from(hist.since.min(15)) << 4) | u64::from(hist.intent.bits)) + 0x55));
     }
     Some(h)
 }
@@ -321,6 +356,8 @@ pub struct Level {
     pub events: Vec<String>,
     pub founded: u32,
     pub rested: u32,
+    /// Level 1, over the particles this level closes (empty of contacts unless given).
+    pub upper: crate::upper::Upper,
 }
 
 /// The face's step on one exponent: its receipt moment `g = sum_r t_r ell_r` over the running root square of that moment, at a rate
@@ -336,7 +373,7 @@ pub fn step(w: &mut i32, g2: &mut u64, g: i64) {
 }
 
 /// The face of one ring at one place: each open site's exponentiated sum, their total, and the code of the arrived site.
-fn face(z: &[i64], open: u16, e: &mut [u64]) -> u64 {
+pub(crate) fn face(z: &[i64], open: u16, e: &mut [u64]) -> u64 {
     let zm = (0..z.len()).filter(|&r| open >> r & 1 == 1).map(|r| z[r]).max().unwrap_or(0);
     let mut s = 0u64;
     for r in 0..z.len() {
@@ -346,7 +383,7 @@ fn face(z: &[i64], open: u16, e: &mut [u64]) -> u64 {
     s
 }
 
-fn code(s: u64, e: u64) -> i64 {
+pub(crate) fn code(s: u64, e: u64) -> i64 {
     lg(s) - lg(e.max(1))
 }
 
@@ -364,6 +401,7 @@ impl Level {
             events: Vec::new(),
             founded: 0,
             rested: 0,
+            upper: crate::upper::Upper::new(room.min(20)),
         };
         l.add(0, true, ONE as i32);
         l
@@ -626,6 +664,17 @@ impl Level {
         }
     }
 
+    /// After a push that closed a particle, level 1 reads it (and steps and charges where `learn`) and gives the particle now open.
+    /// Returns the closed particle's code at level 1, if one closed and level 1 reads anything.
+    pub fn close(&mut self, hist: &mut History, learn: bool) -> Option<i64> {
+        if !hist.closed_now || self.upper.contacts.is_empty() {
+            return None;
+        }
+        let (news, intent) = self.upper.close(&hist.closed, learn);
+        hist.intent = intent;
+        Some(news)
+    }
+
     /// The same step run forward: each ring of the next unit's word released from the face. `draw` is a uniform word. Returns the
     /// unit and the news its draw cost, which closure reads as it reads any place's.
     pub fn release(&self, hist: &History, mut draw: impl FnMut() -> u64) -> (u8, i64) {
@@ -681,7 +730,7 @@ pub fn describe(mask: u32) -> String {
     }
     // the mask holds the locked ring's bit past the units behind
     let mut parts = Vec::new();
-    for (bit, name) in [(COPY, "locked-ring"), (UNIT1, "particle1"), (UNIT2, "particle2"), (OPEN, "open-particle")] {
+    for (bit, name) in [(COPY, "locked-ring"), (UNIT1, "particle1"), (UNIT2, "particle2"), (OPEN, "open-particle"), (INTENT, "intent")] {
         if mask & bit != 0 {
             parts.push(name.to_string());
         }

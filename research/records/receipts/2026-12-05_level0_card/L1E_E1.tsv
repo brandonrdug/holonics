@@ -1,0 +1,24 @@
+LIVE_OPEN card=4080S free=3210018816 total=16769024000 rooms=[27, 27, 27] streams=1920 places=512 section_places=983040 contacts=23
+HELD 25 books=1.7620 code=1.5363 logic=1.3112 science=1.7457 theory=1.6566 web=1.6821 wikidata=1.3900 all=1.5803 places=108105
+HELD 50 books=1.7313 code=1.4939 logic=1.2587 science=1.6909 theory=1.6321 web=1.6374 wikidata=1.3319 all=1.5355 places=108105
+HELD 75 books=1.7217 code=1.4714 logic=1.2270 science=1.6677 theory=1.6008 web=1.6181 wikidata=1.3127 all=1.5135 places=108105
+HELD 100 books=1.7136 code=1.4684 logic=1.2314 science=1.6676 theory=1.5923 web=1.6117 wikidata=1.3015 all=1.5089 places=108105
+HELD 125 books=1.7035 code=1.4585 logic=1.2201 science=1.6442 theory=1.5643 web=1.6011 wikidata=1.2875 all=1.4942 places=108105
+HELD 150 books=1.6857 code=1.4421 logic=1.2076 science=1.6281 theory=1.5577 web=1.5867 wikidata=1.2635 all=1.4784 places=108105
+HELD 175 books=1.6837 code=1.4352 logic=1.2092 science=1.6308 theory=1.5534 web=1.5768 wikidata=1.2577 all=1.4749 places=108105
+HELD 200 books=1.6874 code=1.4358 logic=1.2048 science=1.6331 theory=1.5531 web=1.5808 wikidata=1.2620 all=1.4764 places=108105
+HELD 225 books=1.6839 code=1.4313 logic=1.2025 science=1.6304 theory=1.5422 web=1.5704 wikidata=1.2360 all=1.4679 places=108105
+HELD 250 books=1.6798 code=1.4295 logic=1.1937 science=1.6319 theory=1.5420 web=1.5698 wikidata=1.2295 all=1.4649 places=108105
+HELD 275 books=1.6808 code=1.4232 logic=1.1952 science=1.6228 theory=1.5546 web=1.5697 wikidata=1.2379 all=1.4655 places=108105
+LIVE_DONE laps=275 octets=270336000 s=61
+LAP 25 octets=24576000 standing=23 founded=0 rested=0 particles=310160 l1_bits=8.348 ms_in=133 ms_card=123 ms=290 acts=1.3240 books=1.6338 code=1.1573 logic=1.0201 raster=0.7126 science=1.4938 theory=1.3657 wave=1.1003 web=1.4442 wikidata=0.8448 all=1.3067 places=983040
+LAP 50 octets=49152000 standing=23 founded=0 rested=0 particles=309987 l1_bits=8.072 ms_in=86 ms_card=106 ms=224 acts=1.1774 books=1.6236 code=1.1372 logic=0.9585 raster=0.6486 science=1.4340 theory=1.2683 wave=1.1322 web=1.4084 wikidata=0.7315 all=1.2619 places=983040
+LAP 75 octets=73728000 standing=23 founded=0 rested=0 particles=309419 l1_bits=7.916 ms_in=87 ms_card=106 ms=225 acts=1.2040 books=1.6047 code=1.1134 logic=0.8698 raster=0.6671 science=1.4154 theory=1.1884 wave=1.0279 web=1.3877 wikidata=0.8062 all=1.2349 places=983040
+LAP 100 octets=98304000 standing=23 founded=0 rested=0 particles=310551 l1_bits=7.772 ms_in=79 ms_card=104 ms=216 acts=1.1219 books=1.6294 code=1.0993 logic=0.8825 raster=0.7512 science=1.4353 theory=1.1899 wave=1.1941 web=1.3621 wikidata=0.7410 all=1.2298 places=983040
+LAP 125 octets=122880000 standing=23 founded=0 rested=0 particles=310497 l1_bits=7.687 ms_in=69 ms_card=106 ms=209 acts=1.1363 books=1.6128 code=1.0811 logic=0.8576 raster=0.7403 science=1.4022 theory=1.1880 wave=1.1959 web=1.3840 wikidata=0.7066 all=1.2084 places=983040
+LAP 150 octets=147456000 standing=23 founded=0 rested=0 particles=310393 l1_bits=7.661 ms_in=69 ms_card=105 ms=206 acts=1.1677 books=1.6012 code=1.0954 logic=0.8334 raster=0.7042 science=1.4015 theory=1.1731 wave=1.1079 web=1.3476 wikidata=0.7748 all=1.2199 places=983040
+LAP 175 octets=172032000 standing=23 founded=0 rested=0 particles=310004 l1_bits=7.605 ms_in=99 ms_card=105 ms=236 acts=1.1362 books=1.6194 code=1.0669 logic=0.8051 raster=0.5205 science=1.3930 theory=1.1284 wave=1.0738 web=1.3997 wikidata=0.7167 all=1.2015 places=983040
+LAP 200 octets=196608000 standing=23 founded=0 rested=0 particles=310061 l1_bits=7.504 ms_in=92 ms_card=106 ms=229 acts=1.1206 books=1.5771 code=1.0739 logic=0.8189 raster=0.7974 science=1.4057 theory=1.1075 wave=1.0814 web=1.3548 wikidata=0.7367 all=1.1975 places=983040
+LAP 225 octets=221184000 standing=23 founded=0 rested=0 particles=310508 l1_bits=7.553 ms_in=84 ms_card=106 ms=221 acts=1.0813 books=1.6351 code=1.1005 logic=0.8161 raster=0.6974 science=1.3891 theory=1.1266 wave=1.0488 web=1.3677 wikidata=0.7051 all=1.2062 places=983040
+LAP 250 octets=245760000 standing=23 founded=0 rested=0 particles=309740 l1_bits=7.444 ms_in=73 ms_card=104 ms=219 acts=1.1419 books=1.5718 code=1.0205 logic=0.7797 raster=0.7842 science=1.3536 theory=1.1026 wave=1.1477 web=1.3616 wikidata=0.7475 all=1.1754 places=983040
+LAP 275 octets=270336000 standing=23 founded=0 rested=0 particles=310100 l1_bits=7.390 ms_in=83 ms_card=106 ms=222 acts=1.2043 books=1.5620 code=1.0530 logic=0.8108 raster=0.7376 science=1.3585 theory=1.1033 wave=1.0100 web=1.3562 wikidata=0.7039 all=1.1776 places=983040

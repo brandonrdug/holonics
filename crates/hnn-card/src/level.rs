@@ -4,13 +4,34 @@
 
 use crate::driver::{Buffer, Card, Module, Result};
 use holonics_hnn::boundary::open_sites;
-use holonics_hnn::level::{slot_words, Level, BUCKETS, DELAYS, DIGITS, LAGS};
+use holonics_hnn::level::{slot_width, slot_words, Level, BUCKETS, DELAYS, DIGITS, LAGS};
+use holonics_hnn::upper::{DIGITS1, RINGS1};
 use holonics_hnn::word;
 
 pub const MAXC: usize = 64;
-/// Words of a stream's delay rings and closure on the card (the kernel's `Delays`: five 8-byte words, two 4-byte counts, the units
-/// and their charges).
-const DELAY_WORDS: usize = (5 * 8 + 2 * 4 + 2 * DELAYS) / 4;
+/// Bytes of a stream's delay rings, closure and intent on the card (the kernel's `Delays`: nine 8-byte words, four 4-byte counts, the
+/// units and their charges).
+const DELAY_BYTES: usize = 9 * 8 + 4 * 4 + 2 * DELAYS;
+const DELAY_WORDS: usize = DELAY_BYTES / 4;
+/// Level 1's contacts a section holds, and its exponents.
+pub const MAXC1: usize = 4;
+pub const NW1: usize = MAXC1 * DIGITS1 * BUCKETS;
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct Tables1 {
+    t: [u64; 5],
+    room: u32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+struct Contacts1 {
+    uid: [u32; MAXC1],
+    order: [u32; MAXC1],
+    seed: [u64; MAXC1],
+    n: u32,
+}
 pub const NW: usize = MAXC * DIGITS * BUCKETS;
 
 #[repr(C)]
@@ -30,7 +51,7 @@ struct Contacts {
     n: u32,
 }
 
-crate::arg!(Tables);
+crate::arg!(Tables, Tables1);
 
 impl Default for Contacts {
     fn default() -> Self {
@@ -44,6 +65,9 @@ pub struct CardLevel<'c> {
     module: Module,
     pub sites: Vec<Buffer<u32>>,
     pub rooms: [u32; 3],
+    /// Level 1's stores, a ring each, and their room.
+    pub sites1: Vec<Buffer<u32>>,
+    pub room1: u32,
     pub blocks: u32,
     pub warps: u32,
     pub places: u32,
@@ -62,6 +86,14 @@ pub struct CardLevel<'c> {
     ex: Buffer<u64>,
     open2: Buffer<u16>,
     dead: Buffer<u32>,
+    contacts1: Buffer<u64>,
+    w10: Buffer<i32>,
+    g10: Buffer<u64>,
+    out_w1: Buffer<i32>,
+    out_g1: Buffer<u64>,
+    out_news1: Buffer<i64>,
+    /// Level 1's code of the particles that closed in the last section, summed in `2^-16` of a bit, and their count.
+    pub news1: (i64, u64),
 }
 
 impl<'c> CardLevel<'c> {
@@ -70,6 +102,8 @@ impl<'c> CardLevel<'c> {
         let module = Module::load(include_bytes!(concat!(env!("OUT_DIR"), "/level.ptx")))?;
         let sites = (0..3).map(|k| Buffer::zeroed(slot_words(k) << rooms[k])).collect::<Result<Vec<_>>>()?;
         let streams = (blocks * warps) as usize;
+        let room1 = rooms.iter().copied().min().unwrap_or(20).saturating_sub(2);
+        let sites1 = (0..DIGITS1).map(|j| Buffer::zeroed(slot_width(RINGS1[j] as usize) << room1)).collect::<Result<Vec<_>>>()?;
         let open2: Vec<u16> = (0..5u8).flat_map(|a| (0..7u8).map(move |b| open_sites(2, &[a, b]))).collect();
         let empty = vec![0x00FF_FFFFu32; streams * LAGS];
         Ok(CardLevel {
@@ -77,6 +111,8 @@ impl<'c> CardLevel<'c> {
             module,
             sites,
             rooms,
+            sites1,
+            room1,
             blocks,
             warps,
             places,
@@ -95,6 +131,13 @@ impl<'c> CardLevel<'c> {
             ex: Buffer::from(&word::ex_table())?,
             open2: Buffer::from(&open2)?,
             dead: Buffer::zeroed(1 << 11)?,
+            contacts1: Buffer::zeroed(core::mem::size_of::<Contacts1>().div_ceil(8))?,
+            w10: Buffer::zeroed(NW1)?,
+            g10: Buffer::zeroed(NW1)?,
+            out_w1: Buffer::zeroed(blocks as usize * NW1)?,
+            out_g1: Buffer::zeroed(blocks as usize * NW1)?,
+            out_news1: Buffer::zeroed(blocks as usize * 2)?,
+            news1: (0, 0),
         })
     }
 
@@ -122,11 +165,31 @@ impl<'c> CardLevel<'c> {
         let out: Buffer<u8> = Buffer::zeroed(self.streams() * n as usize)?;
         let tables = Tables { t: [self.sites[0].ptr, self.sites[1].ptr, self.sites[2].ptr], room: self.rooms };
         let k = self.module.kernel("level_release")?;
+        let shared = self.warps * DELAY_BYTES as u32;
+        k.allow_shared(shared)?;
+        let t1 = self.tables1();
         k.launch(
             self.blocks,
             32 * self.warps,
-            0,
-            &[&self.hist.ptr, &self.delays.ptr, &tables, &self.contacts.ptr, &self.w0.ptr, &self.lg.ptr, &self.ex.ptr, &self.open2.ptr, &oo.ptr, &seed, &n, &out.ptr],
+            shared,
+            &[
+                &self.hist.ptr,
+                &self.delays.ptr,
+                &tables,
+                &self.contacts.ptr,
+                &self.w0.ptr,
+                &self.lg.ptr,
+                &self.ex.ptr,
+                &self.open2.ptr,
+                &oo.ptr,
+                &seed,
+                &n,
+                &out.ptr,
+                &t1,
+                &self.contacts1.ptr,
+                &self.w10.ptr,
+                &self.g10.ptr,
+            ],
         )?;
         self.card.sync()?;
         out.all()
@@ -145,12 +208,14 @@ impl<'c> CardLevel<'c> {
             room: self.rooms,
         };
         let k = self.module.kernel("level_section")?;
+        let shared = self.warps * DELAY_BYTES as u32;
+        k.allow_shared(shared)?;
         // the kernel's arguments in its order: in, places, hist, delays, Tables, contacts, w0, h0, out_w, out_h, out_save, out_loo, code,
         // LG, EX, open2, learn
         k.launch(
             self.blocks,
             32 * self.warps,
-            0,
+            shared,
             &[
                 &self.input.ptr,
                 &self.places,
@@ -169,6 +234,13 @@ impl<'c> CardLevel<'c> {
                 &self.ex.ptr,
                 &self.open2.ptr,
                 &u32::from(learn),
+                &self.tables1(),
+                &self.contacts1.ptr,
+                &self.w10.ptr,
+                &self.g10.ptr,
+                &self.out_w1.ptr,
+                &self.out_g1.ptr,
+                &self.out_news1.ptr,
             ],
         )?;
         self.card.sync()?;
@@ -198,7 +270,24 @@ impl<'c> CardLevel<'c> {
                     c.loo += ol[blk * MAXC + i];
                 }
             }
+            let ow1 = self.out_w1.all()?;
+            let og1 = self.out_g1.all()?;
+            let blocks = i128::from(self.blocks);
+            for (i, c) in level.upper.contacts.iter_mut().enumerate() {
+                for j in 0..DIGITS1 {
+                    for b in 0..BUCKETS {
+                        let x = (i * DIGITS1 + j) * BUCKETS + b;
+                        let (ws, gs) = (0..self.blocks as usize).fold((0i128, 0i128), |(a, g), blk| {
+                            (a + i128::from(ow1[blk * NW1 + x]), g + i128::from(og1[blk * NW1 + x]))
+                        });
+                        c.w[j][b] = (ws / blocks) as i32;
+                        c.g2[j][b] = (gs / blocks) as u64;
+                    }
+                }
+            }
         }
+        let on = self.out_news1.all()?;
+        self.news1 = (0..self.blocks as usize).fold((0, 0), |(s, n), blk| (s + on[blk * 2], n + on[blk * 2 + 1] as u64));
         Ok(code)
     }
 
@@ -231,6 +320,33 @@ impl<'c> CardLevel<'c> {
         self.contacts.put(0, &words)?;
         self.w0.put(0, &w0)?;
         self.h0.put(0, &h0)?;
+        // level 1: its contacts by command and their exponents
+        let up = &level.upper;
+        assert!(up.contacts.len() <= MAXC1, "more level-1 contacts than a section holds");
+        let mut c1 = Contacts1::default();
+        let mut w1 = vec![0i32; NW1];
+        let mut g1 = vec![0u64; NW1];
+        for (i, c) in up.contacts.iter().enumerate() {
+            c1.uid[i] = u32::from(c.uid);
+            c1.order[i] = c.order as u32;
+            c1.seed[i] = c.seed;
+            for j in 0..DIGITS1 {
+                for b in 0..BUCKETS {
+                    w1[(i * DIGITS1 + j) * BUCKETS + b] = c.w[j][b];
+                    g1[(i * DIGITS1 + j) * BUCKETS + b] = c.g2[j][b];
+                }
+            }
+        }
+        c1.n = up.contacts.len() as u32;
+        let mut words1 = vec![0u64; self.contacts1.len];
+        for (i, ch) in pod_bytes(&c1).chunks(8).enumerate() {
+            let mut b = [0u8; 8];
+            b[..ch.len()].copy_from_slice(ch);
+            words1[i] = u64::from_le_bytes(b);
+        }
+        self.contacts1.put(0, &words1)?;
+        self.w10.put(0, &w1)?;
+        self.g10.put(0, &g1)?;
         Ok((w0, h0))
     }
 
@@ -252,16 +368,42 @@ impl<'c> CardLevel<'c> {
         self.card.sync()
     }
 
+    fn tables1(&self) -> Tables1 {
+        Tables1 {
+            t: [self.sites1[0].ptr, self.sites1[1].ptr, self.sites1[2].ptr, self.sites1[3].ptr, self.sites1[4].ptr],
+            room: self.room1,
+        }
+    }
+
     /// The stores read back, ring by ring (for a saved state or a read of their census).
     pub fn stores(&self) -> Result<Vec<Vec<u32>>> {
         self.sites.iter().map(Buffer::all).collect()
     }
 
-    pub fn load_stores(&self, stores: &[Vec<u32>]) -> Result<()> {
-        for (b, s) in self.sites.iter().zip(stores) {
+    pub fn load_stores(&self, stores: &(Vec<Vec<u32>>, Vec<Vec<u32>>)) -> Result<()> {
+        for (b, s) in self.sites.iter().zip(&stores.0) {
             b.put(0, s)?;
         }
+        for (b, s) in self.sites1.iter().zip(&stores.1) {
+            if s.len() == b.len {
+                b.put(0, s)?;
+            }
+        }
         Ok(())
+    }
+
+    /// Level 1's stores read back.
+    pub fn stores1(&self) -> Result<Vec<Vec<u32>>> {
+        self.sites1.iter().map(Buffer::all).collect()
+    }
+}
+
+fn pod_bytes<T: Copy>(c: &T) -> &[u8] {
+    // SAFETY: called on `repr(C)` structs of integers; their bytes are read for the copy to the card, the trailing padding included
+    // (it is never read on the card).
+    #[allow(unsafe_code)]
+    unsafe {
+        core::slice::from_raw_parts(c as *const T as *const u8, core::mem::size_of::<T>())
     }
 }
 
