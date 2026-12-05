@@ -443,3 +443,27 @@ run's end, and the runs stand on 28 to 30 contacts where the law's settled on 13
 structure given by command, and under it on logic (1.129 against 1.142); the gap left is in books, web and theory (0.015 to 0.023)
 and is not yet over the scatter. Founding by balance is the law (`by_balance=0` reads the first form); its run to lap 10000 and the
 particles in its pool are read next.
+
+## 21. By balance to 9.8 G octets; the particles in its pool (L0M, L0N)
+
+**Her writes at lap 10000** (L0M, by balance, the persistence panel, 256 octets each; private rows, read here by what they keep).
+Of the eight text rows, the writes run 5 to 160 characters before their first octet that is no text (books 29, web 120, science 27,
+theory 160, logic 55, code 9, wikidata 29, acts 5), and past it they alternate runs of such octets with runs of words. Before it they keep
+the prompt's register: the web row continues an address into a repository path, the logic row a Lean module path
+(`s.Foundation.…`), the code row the closing of a licence string and its next comment line, the theory row a run of words in the
+guides' manner; the raster and sound rows write their own kind throughout. A drawn octet of another kind is where a write leaves its
+prompt: the contexts after it are ones the stores hold from raster and sound passages, and level 0 holds no state slower than its
+eight octets and its delay rings that keeps the passage's kind.
+
+**The held rows** (guess: at most 1.395 at lap 10000, founding at work past lap 5000): 1.418 at lap 2750, 1.417 at 5000, 1.413 at
+10000 (`L0M.tsv`); the guess missed on the reading and held on founding (117 founded, 90 rested, 28 standing at the end; long
+products found over 5 to 13 laps and rest after 150 to 250). The curve is flat past lap 2000 within its read-to-read scatter of 0.005,
+where the structure given by command (L0S, no upkeep) kept falling to 1.392. By the row's own context (`copy_gap_10000.txt`, beside
+line L's step 74): founding by balance reads better than the structure by command where the row holds a run of 4 to 16 octets and the
+next one is new (2.91 against 3.09 nats), worse at copies of runs of 8 octets and more (0.35 against 0.27; 16 and more, 0.20 against
+0.13), and 0.02 worse at places with no earlier run, which hold half of what is left to line L (1.669 against 1.648 and line L's
+1.598).
+
+**The particles in the pool** (`by_balance=1 particles=1`, seeds 1 and 2; guess at most 1.41 at lap 2750): 1.431 and 1.442 (seed for
+seed against 1.442 and 1.414 without them): missed, inside the scatter. The particle contacts found in the first laps and stand to
+the end; they do not add to what founding by balance finds without them. The switch stays off.
