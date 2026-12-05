@@ -692,3 +692,33 @@ by reading (`agent-inferred`, not counted), the sites emptied when trials die an
 stores, by the counts of the sites it keeps and by the newcomers that displace the sites of least charge. That §30 named the room
 as what flattens the curve past lap 4000 is not borne out by when it fills. What the level keeps on full stores is still the open
 law, read now by its effect over laps, not by its fill.
+
+## 32. On the worlds level 0 composes nothing: a move has no first place (WLD)
+
+Sections 18 to 31 judged level 0 by its code on her held rows and by its text writes; none read whether it composes. The terrain's
+panel (96 held rows, the six kinds of November 21) written from L0L's state at lap 10000 reads 0 of 96: its diet held no worlds.
+
+**The worlds as a slice of her store** (`tools/world_store.py`, a terrain: its truth is the authored routines of
+`tools/terrain_panel.py` and `tools/unfold_world.py`). Its documents are runs of records of one kind: the terrain's six kinds, and the
+unfolded product, quotient, sum and difference and the worked product, with no held expression. Its panel (`panel`) holds 16 held
+questions of each unfolded kind after three unheld records. Its score (`score`) reads whole chains and the line at which a chain
+first differs. `hnn live … world=8` reads the slice as 8 of the diet's 100. `hnn write` read with 32 warps and failed at every
+launch since the section's kernels were bounded; it reads with 24 now.
+
+**Her writes at lap 2750** (the law as merged, the worlds at 8, from nothing, seed 1, `WLD.tsv`, `scores_WLD.txt`): 1 of the 176
+held rows is whole (a product). Every other terrain kind reads 0 of 16, and every unfolded kind 0 of 16 with each chain wrong at its
+first line. The items that stand at the reference's place: close 47 of 83, reverse 13 of 84, copy 4 of 71. For example,
+`copy 0 6 9 = ` is answered `594`, `reverse 0 1 9 4 = ` by a new line and `83 * 8 = 24`, `{ [ [ [ [ = ` by `] ] ] ]`, and
+`64049 * 4 = ` by `36` and `36 + 0 + 0 354`, the head's first product without its state line. Lap 1000 reads the same. Guess
+(copy at least 8 of 16, reverse at most 2, sum, product and close at most 4, each unfolded kind at most 2 with the chains breaking
+at the first line whose new digit is the head's meeting): the bounds held and copy missed; the chains break before the first line.
+
+She writes each world's surface, its lines, its ` = `, its carries' places and its brackets, and makes no move with it. A copy
+needs the delay ring of the record's period, which holds no charge until one symbol has matched, so its first place is drawn from
+the context's habit. The head's operands stand 10 to 18 places back, past the eight units the contacts read. Line L met the same
+first place (the record of December 2, §11.11 and §11.12: a move begins at a boundary).
+
+**Nested evidence, read against the formal thread's theorems** (`HNN.NestedEvidence`, PR 1524; `hnn observe STATE HELD tail=1`,
+`JOINTS`, `joints_L0L.txt`). At every place of her held rows the face's coefficients under `by_gain` differ from the counting
+numbers, which count each region's evidence once. They differ by 19.7 summed over the contacts holding the place, and the most
+contacts holding the place on one reference average 2.8. One reference a contact is far from counting the level's 40 contacts once.

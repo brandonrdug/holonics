@@ -263,7 +263,8 @@ fn live(args: &[String]) -> Res<()> {
     }
     let held = o.get("held").map(|p| store::rows(p)).transpose()?.unwrap_or_default();
     let panel = o.get("panel").map(|p| store::prompts(p)).transpose()?.unwrap_or_default();
-    let diet = store::Diet::open(store_dir, opt(&o, "seed", 1))?;
+    // `world=W`: the worlds (the terrain's kinds and the unfolded chains, `tools/world_store.py`) as a slice of W in the diet's 100
+    let diet = store::Diet::open(store_dir, opt(&o, "seed", 1), o.get("world").and_then(|v| v.parse().ok()))?;
     let names: Vec<&'static str> = (0..diet.slices()).map(|i| diet.name(i as u8)).collect();
     let streams = cl.streams();
     // The diet is cut on a thread of its own, two sections ahead, so the card never waits on the octets (the card is the medium).
@@ -474,6 +475,9 @@ fn tail(lvl: &Level, rows: &[store::Row]) -> Res<()> {
     // on each ring, at every place a standing contact holds: places, arrivals the deepest contact had not met, the face's mass on
     // what it had not met
     let mut novel = [[0f64; 3]; 3];
+    // the joints: places read, places where the gain's coefficients differ from the counting numbers, their summed difference, and
+    // the most siblings on one reference, summed
+    let mut joints = [0f64; 4];
     for row in rows {
         let mut h = holonics_hnn::level::empty_history();
         let e = by.entry(row.slice.clone()).or_default();
@@ -509,6 +513,11 @@ fn tail(lvl: &Level, rows: &[store::Row]) -> Res<()> {
                 }
             }
             if j > 0 {
+                let (miss, sib) = lvl.joints(&h);
+                joints[0] += 1.0;
+                joints[1] += f64::from(u8::from(miss > 0));
+                joints[2] += miss as f64;
+                joints[3] += sib as f64;
                 for (k, x) in lvl.novelty(&h, u).iter().enumerate() {
                     if let Some((arrived, mass)) = x {
                         novel[k][0] += 1.0;
@@ -520,6 +529,11 @@ fn tail(lvl: &Level, rows: &[store::Row]) -> Res<()> {
             holonics_hnn::level::push(&mut h, u, 0);
         }
     }
+    let jn = joints[0].max(1.0);
+    println!(
+        "JOINTS places {} | where the gain's coefficients differ from the counting numbers {:.4} | their difference a place {:.3} | most siblings on one reference a place {:.2}",
+        joints[0], joints[1] / jn, joints[2] / jn, joints[3] / jn
+    );
     println!("NOVEL ring places | arrivals the deepest contact had not met | the face's mass on what it had not met");
     for (k, n) in novel.iter().enumerate() {
         println!("NOVEL {k} {} | {:.4} | {:.4}", n[0], n[1] / n[0].max(1.0), n[2] / n[0].max(1.0));
