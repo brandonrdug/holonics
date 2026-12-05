@@ -1528,6 +1528,7 @@ import HolonicsResearch.Geometry.ProjectiveTrace
 import HolonicsResearch.Hodge.InverseIsAWord
 import HolonicsResearch.Hodge.WeilType
 import HolonicsResearch.Hodge.SecantKernel
+import HolonicsResearch.Hodge.TermwiseKernel
 import HolonicsResearch.Geometry.RingMoves
 import HolonicsResearch.EllipticCurve.ConicPlaces
 import HolonicsResearch.Geometry.RingFold

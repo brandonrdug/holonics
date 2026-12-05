@@ -90,7 +90,9 @@ grows quadratically, the group has order `d + 1`, and the codomain of `σ` is fi
 at most finitely many `d`. Input 4 fails as in (a) provided the obstruction of each `W₂` along `ν` is not absorbed at the 6-point
 intersections. Here `W₂ ≅ C^{(2)}` has only the deformations of `C` (cited from training). At those points two surfaces meet in
 a fourfold and the union is not Cohen–Macaulay. That local computation is not made. The same holds for Markman's
-partially normalized variant in the same example.
+partially normalized variant in the same example. (Later the same day: `F_d`'s `2d(d + 1)` isolated points lose all six directions `⋀²B·(N, −T, 1)` outright, and so
+does the curve of entry (a); the record of the genus-three check, `2026-12-05_AT_GENUS_THREE_THE_LINE_BUNDLES_OBSTRUCTION_…`.
+The normalized variant is not decided.)
 
 **First failing input: number 4, the kernel equality, along the direction off the Jacobian locus.** It fails outright for (a)
 and for every entry of the genus-four table with one surface (its components are pairwise disjoint). For (b) it fails up to the
