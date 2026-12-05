@@ -1,0 +1,16 @@
+== Two receivers on one state (nats): joint = lcm reading, shared >= gcd reading
+a= 4 b= 6 lcm= 12 gcd=2: uniform I = 0.693147 = log gcd 0.693147; min over 2000 states of I - H(gcd reading) = 0.001566
+a= 6 b= 9 lcm= 18 gcd=3: uniform I = 1.098612 = log gcd 1.098612; min over 2000 states of I - H(gcd reading) = 0.002818
+a= 5 b= 7 lcm= 35 gcd=1: uniform I = 0.000000 = log gcd 0.000000; min over 2000 states of I - H(gcd reading) = 0.165403
+a=12 b=18 lcm= 36 gcd=6: uniform I = 1.791759 = log gcd 1.791759; min over 2000 states of I - H(gcd reading) = 0.017018
+a= 8 b=12 lcm= 24 gcd=4: uniform I = 1.386294 = log gcd 1.386294; min over 2000 states of I - H(gcd reading) = 0.008006
+
+== A crossing's mass never grows under a coarser fold (a' | a)
+violations of I(x mod a'; x mod b) <= I(x mod a; x mod b) over 8000 checks: 0
+
+== A marginal coupling's run is a shear: 1/g moves by -beta a level
+k=0: g=1/2, 1/g=2; k=1: g=10/19, 1/g=19/10; k=2: g=5/9, 1/g=9/5; k=3: g=10/17, 1/g=17/10; k=4: g=5/8, 1/g=8/5; k=5: g=2/3, 1/g=3/2; k=6: g=5/7, 1/g=7/5; k=7: g=10/13, 1/g=13/10
+the pole: 1/g reaches 0 at k = 1/(beta g0) = 20 levels
+
+== A tower whose halving passes the rest up keeps its total; plain halving loses it
+after 40 ticks: passed-up total 1080 (arrivals 1080), held {'a': 9, 'b': 9, 'c': 9, 'ab': 35, 'top': 1018}; plain halving holds 27
