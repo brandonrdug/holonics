@@ -437,7 +437,7 @@ theorem table_cube_inv :
 
 omit [NeZero n] in
 /-- [proved-standard] **The full shear does not close in three:** the quarter turn after the shear by two cubes to
-`[[−4, −3], [3, 2]]`, which is `−1` plus a table with `±3` in every place, so it is no scalar unless `3` divides `n` (and on a
+`[[−4, −3], [3, 2]]`, which is `−1` plus a table with `±3` in every place, so it is no scalar unless `n` divides `3` (and on a
 ring of three sites the shear by two is the half shear by minus one). -/
 theorem table_full_shear_cube :
     ((!![0, -1; 1, 0] : Matrix (Fin 2) (Fin 2) (ZMod n)) * !![1, 0; 2, 1]) * (!![0, -1; 1, 0] * !![1, 0; 2, 1]) *

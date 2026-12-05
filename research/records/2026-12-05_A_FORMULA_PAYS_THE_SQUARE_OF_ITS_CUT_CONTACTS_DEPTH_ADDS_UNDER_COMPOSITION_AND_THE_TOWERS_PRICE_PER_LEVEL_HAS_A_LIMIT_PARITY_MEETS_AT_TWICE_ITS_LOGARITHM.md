@@ -29,7 +29,9 @@ rejected ones is a pair `(a, b) ∈ A × B` that one place tells apart.
 
 The equality for two inputs is the composition conjecture in its smallest case: the floor (Khrapchenko's four contacts per pair
 squared) and the ceiling (one turn of each literal, `(x₀ ∧ ¬x₁) ∨ (¬x₀ ∧ x₁)`) meet at depth two, and the tower neither gains nor
-loses.
+loses. (Corrected the same day on the Fable thread's read: the equality of the limit price and the price is not the conjecture
+past two inputs. Parity of three inputs has price four and limit price `2·log₂ 3`; the conjecture is stated against the price with
+a bounded loss. Parity's limit price is `2·log₂ n` at every `n`; the record of the fold past the ring, §3, holds both.)
 
 ## 3. Step 3d: the signed adversary bound gives the same floor for every function
 

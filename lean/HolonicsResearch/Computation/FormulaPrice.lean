@@ -25,10 +25,17 @@ What is proved.
    (Fekete) at most the price of the base function.
 5. **Parity's limit price is at least `2·log₂ n`** (`tower_parity`, `parity_limitPrice`), and for two inputs the limit price and
    the price are both two (`limitPrice_parity_two`).
+6. **Parity's limit price is `2·log₂ n` at every `n`** (`parity_fin_depth`, `parity_depthPrice_le`, `limitPrice_parity`): halving
+   gives parity of `N ≤ 2^m` inputs a formula of depth `2·m`, so the tower of height `k` costs at most `2·⌈k·log₂ n⌉`, and the
+   rounding is lost per level. **The limit price is not the price past two inputs** (`parity_three`): parity of three inputs has
+   price four and limit price `2·log₂ 3 < 4`. The limit price is the smooth quantity and the depth its rounding up (a correction
+   of December 5, on the Fable thread's read: the first text called the composition conjecture "the limit price equals the
+   price").
 
 Limits. The game of Karchmer and Wigderson (step 3a) is not stated. Khrapchenko's price is local, a count of pairs over a
-rectangle, and cannot pass `n²`; the composition conjecture (the limit price equals the price) is stated only in its smallest
-case.
+rectangle, and cannot pass `n²`. The composition conjecture is stated against the price with a bounded loss,
+`depthPrice f − c ≤ limitPrice f`, and is not proved; parity of three forces `c ≥ 4 − 2·log₂ 3`. The second source of these
+statements is the record `research/records/2026-12-05_A_MOVES_LOOPS_ON_THE_COSETS_ARE_A_CLASS_FUNCTION_SUMMED_OVER_THE_SUBGROUP_AND_TWO_COPRIME_RINGS_GAUSS_SUMS_READ_THE_RECIPROCITY_SIGN.md`.
 
 Computational object: the pair contact read across a cut, and the tower. The accepted and rejected inputs are two regions of the
 input cube; the contacts are the pairs a single place tells apart; bridging `E` contacts across sides `|A|` and `|B|` costs at
@@ -744,5 +751,165 @@ theorem limitPrice_parity_two : limitPrice (parityFn (Fin 2)) = 2 ∧ depthPrice
     linarith
 
 end ParityTower
+
+
+/-! ### Parity's limit price is `2·log₂ n` at every `n`; parity of three inputs has price four -/
+
+section ParityCeiling
+
+/-- [definition] The turn of two formulas, `(p ∧ ¬q) ∨ (¬p ∧ q)`: two levels above the deeper one. -/
+def xorF {α : Type*} (p q : Formula α) : Formula α := .disj (.conj p q.neg) (.conj p.neg q)
+
+theorem eval_xorF {α : Type*} (p q : Formula α) (x : α → Bool) : (xorF p q).eval x = xor (p.eval x) (q.eval x) := by
+  simp only [xorF, Formula.eval, Formula.eval_neg]
+  cases p.eval x <;> cases q.eval x <;> rfl
+
+theorem depth_xorF {α : Type*} (p q : Formula α) : (xorF p q).depth = max p.depth q.depth + 2 := by
+  simp only [xorF, Formula.depth, Formula.depth_neg]
+  omega
+
+/-- [proved-standard] Parity of a joined row is the turn of the two parts' parities. -/
+theorem parity_split (a b : ℕ) (x : Fin (a + b) → Bool) :
+    parityFn (Fin (a + b)) x =
+      xor (parityFn (Fin a) (fun i => x (Fin.castAdd b i))) (parityFn (Fin b) (fun i => x (Fin.natAdd a i))) := by
+  have hs : parity x = parity (fun i => x (Fin.castAdd b i)) + parity (fun i => x (Fin.natAdd a i)) := by
+    simp only [parity]
+    exact Fin.sum_univ_add _
+  simp only [parityFn]
+  rw [hs]
+  generalize parity (fun i => x (Fin.castAdd b i)) = s
+  generalize parity (fun i => x (Fin.natAdd a i)) = t
+  fin_cases s <;> fin_cases t <;> rfl
+
+/-- [proved-standard] Parity does not see how the places are named. -/
+theorem parity_reindex {α β : Type*} [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β] (e : α ≃ β) (x : β → Bool) :
+    parityFn α (x ∘ e) = parityFn β x := by
+  simp only [parityFn, parity, Function.comp_apply]
+  rw [e.sum_comp (fun j => if x j then (1 : ZMod 2) else 0)]
+  congr
+
+theorem lit_computes_parity_one : Computes (.lit 0 true : Formula (Fin 1)) (parityFn (Fin 1)) := by
+  intro x
+  simp only [Formula.eval, parityFn, parity, Fin.sum_univ_one]
+  cases x 0 <;> rfl
+
+/-- [proved-standard] **Parity of `N ≤ 2^m` inputs has a formula of depth `2·m`**, by halving: each half's parity, turned
+against the other's. -/
+theorem parity_fin_depth (m : ℕ) : ∀ N : ℕ, 0 < N → N ≤ 2 ^ m →
+    ∃ f : Formula (Fin N), Computes f (parityFn (Fin N)) ∧ f.depth ≤ 2 * m := by
+  induction m with
+  | zero =>
+    intro N hN hle
+    have h1 : N = 1 := by simp at hle; omega
+    subst h1
+    exact ⟨_, lit_computes_parity_one, by simp [Formula.depth]⟩
+  | succ m ih =>
+    intro N hN hle
+    by_cases h1 : N = 1
+    · subst h1
+      exact ⟨_, lit_computes_parity_one, by simp [Formula.depth]⟩
+    · rw [pow_succ] at hle
+      obtain ⟨fa, hfa, hda⟩ := ih ((N + 1) / 2) (by omega) (by omega)
+      obtain ⟨fb, hfb, hdb⟩ := ih (N / 2) (by omega) (by omega)
+      have hab : (N + 1) / 2 + N / 2 = N := by omega
+      refine ⟨(xorF (fa.map (Fin.castAdd (N / 2))) (fb.map (Fin.natAdd ((N + 1) / 2)))).map (Fin.cast hab), ?_, ?_⟩
+      · intro x
+        rw [Formula.eval_map, eval_xorF, Formula.eval_map, Formula.eval_map, hfa, hfb]
+        rw [← parity_reindex (finCongr hab) x]
+        exact (parity_split _ _ _).symm
+      · rw [Formula.depth_map, depth_xorF, Formula.depth_map, Formula.depth_map]
+        omega
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- [proved-standard] **Parity's price is at most `2·⌈log₂ n⌉`.** -/
+theorem parity_depthPrice_le [Nonempty ι] : depthPrice (parityFn ι) ≤ 2 * Nat.clog 2 (Fintype.card ι) := by
+  obtain ⟨f, hf, hd⟩ := parity_fin_depth (Nat.clog 2 (Fintype.card ι)) (Fintype.card ι) Fintype.card_pos
+    (Nat.le_pow_clog (by norm_num) _)
+  let e := Fintype.equivFin ι
+  have hc : Computes (f.map e.symm) (parityFn ι) := fun x => by
+    rw [Formula.eval_map, hf, parity_reindex]
+  exact (depthPrice_le hc).trans (by rw [Formula.depth_map]; exact hd)
+
+theorem clog_le_logb (M : ℕ) (hM : 0 < M) : (Nat.clog 2 M : ℝ) ≤ Real.logb 2 M + 1 := by
+  rcases Nat.lt_or_ge 1 M with h | h
+  · have h1 := Nat.pow_pred_clog_lt_self (b := 2) (by norm_num) h
+    have h2 : ((2 : ℝ) ^ (Nat.clog 2 M).pred) < M := by exact_mod_cast h1
+    have h3 := Real.logb_lt_logb (b := 2) (by norm_num) (by positivity) h2
+    rw [Real.logb_pow, Real.logb_self_eq_one (by norm_num), mul_one] at h3
+    have hpos := Nat.clog_pos (b := 2) (by norm_num) h
+    have h4 : ((Nat.clog 2 M).pred : ℝ) = (Nat.clog 2 M : ℝ) - 1 := by
+      rw [Nat.pred_eq_sub_one, Nat.cast_sub hpos, Nat.cast_one]
+    linarith
+  · have : M = 1 := by omega
+    subst this
+    simp [Nat.clog_one_right]
+
+/-- [proved-standard] **Parity's limit price is `2·log₂ n` at every `n`:** Khrapchenko's floor survives the tower
+(`parity_limitPrice`), and halving gives the ceiling `2·⌈log₂ n^k⌉` at the height `k`, whose rounding is lost per level as `k`
+grows. -/
+theorem limitPrice_parity [Nonempty ι] : limitPrice (parityFn ι) = 2 * Real.logb 2 (Fintype.card ι) := by
+  refine le_antisymm ?_ parity_limitPrice
+  set L := Real.logb 2 (Fintype.card ι)
+  have hup : ∀ k : ℕ, 1 ≤ k → towerPrice (parityFn ι) k / k ≤ 2 * L + 2 / k := by
+    intro k hk
+    have hk' : (0 : ℝ) < k := by exact_mod_cast hk
+    unfold towerPrice
+    rw [tower_parity]
+    have h1 := parity_depthPrice_le (ι := Fin k → ι)
+    rw [Fintype.card_fun, Fintype.card_fin] at h1
+    have h2 := clog_le_logb (Fintype.card ι ^ k) (pow_pos Fintype.card_pos k)
+    rw [Nat.cast_pow, Real.logb_pow] at h2
+    have h1' : (depthPrice (parityFn (Fin k → ι)) : ℝ) ≤ 2 * (Nat.clog 2 (Fintype.card ι ^ k) : ℝ) := by
+      exact_mod_cast h1
+    rw [div_le_iff₀ hk']
+    have e : (2 * L + 2 / k) * k = 2 * (k * L + 1) := by field_simp
+    rw [e]
+    linarith
+  have ht : Filter.Tendsto (fun k : ℕ => 2 * L + 2 / (k : ℝ)) Filter.atTop (nhds (2 * L)) := by
+    simpa using (tendsto_const_nhds (x := 2 * L)).add (tendsto_const_div_atTop_nhds_zero_nat (2 : ℝ))
+  refine le_of_tendsto_of_tendsto (tendsto_limitPrice _) ht ?_
+  rw [Filter.EventuallyLE, Filter.eventually_atTop]
+  exact ⟨1, hup⟩
+
+/-- [definition] Parity of three inputs by two turns: depth four. -/
+def xorThree : Formula (Fin 3) := xorF (xorF (.lit 0 true) (.lit 1 true)) (.lit 2 true)
+
+theorem xorThree_computes : Computes xorThree (parityFn (Fin 3)) := by
+  intro x
+  simp only [xorThree, eval_xorF, Formula.eval, parityFn, parity, Fin.sum_univ_three]
+  cases x 0 <;> cases x 1 <;> cases x 2 <;> rfl
+
+/-- [proved-standard] **The limit price is not the price past two inputs:** parity of three inputs has price four (Khrapchenko's
+`9 ≤ 2^depth` forbids three, two turns give four) and limit price `2·log₂ 3 < 4`. The limit price is the smooth quantity and the
+depth its rounding up; the composition conjecture is stated against the price with a bounded loss. -/
+theorem parity_three :
+    depthPrice (parityFn (Fin 3)) = 4 ∧ limitPrice (parityFn (Fin 3)) = 2 * Real.logb 2 3 ∧
+      limitPrice (parityFn (Fin 3)) < depthPrice (parityFn (Fin 3)) := by
+  have hle : depthPrice (parityFn (Fin 3)) ≤ 4 := by
+    have := depthPrice_le xorThree_computes
+    have hd : xorThree.depth = 4 := by simp [xorThree, depth_xorF, Formula.depth]
+    omega
+  have hge : 4 ≤ depthPrice (parityFn (Fin 3)) := by
+    obtain ⟨f, hf, hd⟩ := exists_depthPrice (exists_formula (parityFn (Fin 3)))
+    have h := parity_depth f hf
+    rw [Fintype.card_fin, hd] at h
+    by_contra hlt
+    push Not at hlt
+    have : 2 ^ depthPrice (parityFn (Fin 3)) ≤ 2 ^ 3 := Nat.pow_le_pow_right (by norm_num) (by omega)
+    omega
+  have hprice : depthPrice (parityFn (Fin 3)) = 4 := le_antisymm hle hge
+  have hlim : limitPrice (parityFn (Fin 3)) = 2 * Real.logb 2 3 := by
+    rw [limitPrice_parity, Fintype.card_fin, Nat.cast_ofNat]
+  refine ⟨hprice, hlim, ?_⟩
+  rw [hprice, hlim]
+  have h3 : Real.logb 2 3 < Real.logb 2 4 := Real.logb_lt_logb (by norm_num) (by norm_num) (by norm_num)
+  have h4 : Real.logb 2 4 = 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.logb_pow, Real.logb_self_eq_one (by norm_num)]
+    norm_num
+  push_cast
+  linarith
+
+end ParityCeiling
 
 end Holonics.Computation.FormulaPrice
