@@ -231,9 +231,38 @@ fn live(args: &[String]) -> Res<()> {
     }
     let held = o.get("held").map(|p| store::rows(p)).transpose()?.unwrap_or_default();
     let panel = o.get("panel").map(|p| store::prompts(p)).transpose()?.unwrap_or_default();
-    let mut diet = store::Diet::open(store_dir, opt(&o, "seed", 1))?;
+    let diet = store::Diet::open(store_dir, opt(&o, "seed", 1))?;
+    let names: Vec<&'static str> = (0..diet.slices()).map(|i| diet.name(i as u8)).collect();
     let streams = cl.streams();
-    let mut cursors: Vec<store::Cursor> = (0..streams).map(|_| store::Cursor::default()).collect();
+    // The diet is cut on a thread of its own, two sections ahead, so the card never waits on the octets (the card is the medium).
+    let (tx, rx) = std::sync::mpsc::sync_channel::<Result<(Vec<u16>, Vec<u8>), String>>(2);
+    let cut_places = places as usize;
+    std::thread::spawn(move || {
+        let mut diet = diet;
+        let mut cursors: Vec<store::Cursor> = (0..streams).map(|_| store::Cursor::default()).collect();
+        for _ in 0..sections {
+            let mut input = vec![0u16; streams * cut_places];
+            let mut slices = vec![0u8; streams * cut_places];
+            let mut fault = None;
+            'cut: for (s, c) in cursors.iter_mut().enumerate() {
+                for j in 0..cut_places {
+                    match diet.next(c) {
+                        Ok((u, start, slice)) => {
+                            input[s * cut_places + j] = u16::from(u) | if start { 1 << 8 } else { 0 };
+                            slices[s * cut_places + j] = slice;
+                        }
+                        Err(e) => {
+                            fault = Some(e.to_string());
+                            break 'cut;
+                        }
+                    }
+                }
+            }
+            if tx.send(fault.map_or(Ok((input, slices)), Err)).is_err() {
+                return;
+            }
+        }
+    });
     let (free, total) = card.memory()?;
     println!(
         "LIVE_OPEN card={} free={free} total={total} rooms={r:?} streams={streams} places={places} section_places={} contacts={}",
@@ -245,22 +274,14 @@ fn live(args: &[String]) -> Res<()> {
     let mut read_octets: u64 = 0;
     for sec in 0..sections {
         let ts = Instant::now();
-        let mut input = vec![0u16; streams * places as usize];
-        let mut slices = vec![0u8; streams * places as usize];
-        for (s, c) in cursors.iter_mut().enumerate() {
-            for j in 0..places as usize {
-                let (u, start, slice) = diet.next(c)?;
-                input[s * places as usize + j] = u16::from(u) | if start { 1 << 8 } else { 0 };
-                slices[s * places as usize + j] = slice;
-            }
-        }
+        let (input, slices) = rx.recv().map_err(|e| e.to_string())??;
         let tin = ts.elapsed();
         let code = cl.section(&mut lvl, &input, true)?;
         let tcard = ts.elapsed() - tin;
         read_octets += input.len() as u64;
         let mut by: BTreeMap<String, (i64, u64)> = BTreeMap::new();
         for (j, &c) in code.iter().enumerate() {
-            let e = by.entry(diet.name(slices[j]).to_string()).or_default();
+            let e = by.entry(names[slices[j] as usize].to_string()).or_default();
             e.0 += i64::from(c);
             e.1 += 1;
         }
