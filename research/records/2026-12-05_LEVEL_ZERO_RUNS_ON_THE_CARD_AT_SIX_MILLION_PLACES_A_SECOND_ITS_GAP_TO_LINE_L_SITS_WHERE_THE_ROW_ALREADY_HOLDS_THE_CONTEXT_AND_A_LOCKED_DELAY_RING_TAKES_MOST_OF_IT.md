@@ -247,3 +247,25 @@ seldom to spell from, and with orders up to 2 it reaches no further back than le
 the octets level 0 reads) and the row as an operand (PR 1475 §7.3) in place of one released word are the next forms. The machinery
 stays: unused, level 1 holds no contacts and the level is as before.
 
+## 11. The best structure's data curve (L0S)
+
+L0D's 16 contacts and the four particle contacts by command, founding off, stores of `2^27`, 10,000 laps: 9.8 G octets of her diet,
+36 times her line's, in 20.7 minutes. Guess (1.43 at lap 2750, 1.41 at lap 10000) beaten at both. Her held rows, no deposit:
+
+| lap (G octets) | books | code | logic | science | theory | web | wikidata | all |
+|---|---|---|---|---|---|---|---|---|
+| 250 (0.25) | 1.683 | 1.424 | 1.187 | 1.628 | 1.542 | 1.567 | 1.227 | 1.462 |
+| 1000 (0.98) | 1.652 | 1.375 | 1.144 | 1.574 | 1.515 | 1.525 | 1.166 | 1.418 |
+| 2750 (2.7) | 1.645 | 1.360 | 1.142 | 1.558 | 1.507 | 1.492 | 1.149 | 1.403 |
+| 10000 (9.8) | 1.637 | 1.353 | 1.134 | 1.553 | 1.493 | 1.483 | 1.119 | 1.392 |
+| line L, step 74 | 1.603 | 1.191 | 0.986 | 1.499 | 1.351 | 1.435 | 1.141 | 1.314 |
+
+The curve flattens as the stores fill: past lap 2750 it gains 0.011 in 7,250 laps. Wikidata reads under line L; books are 0.034
+above it, code 0.162 and logic 0.148 above it (the slices whose places draw on context further back than a particle or two). Her
+writes still keep their kind for a few places (books' windows 0.08 on average, code 0.32, images 0.81, sound 0.55): a level with no
+held state.
+
+**The card waited on the CPU.** At this structure a lap took 175 ms of which the card ran 60: the diet was cut on the same thread
+between sections. Cut on its own thread two sections ahead, a lap takes 81 ms with the card running 62, and the code is unchanged
+(lap 60's diet news 1.2390 against 1.2386).
+

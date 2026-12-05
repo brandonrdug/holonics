@@ -352,6 +352,9 @@ impl<'c> CardLevel<'c> {
 
     /// Empty the sites of the contacts marked dead.
     pub fn purge(&self, dead: &[bool]) -> Result<()> {
+        if !dead.iter().any(|&d| d) {
+            return Ok(());
+        }
         let mut bits = vec![0u32; 1 << 11];
         for (uid, &d) in dead.iter().enumerate() {
             if d {
