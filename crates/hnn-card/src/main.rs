@@ -207,7 +207,7 @@ fn live(args: &[String]) -> Res<()> {
                     if kv.get("object") == Some(&"contact") && kv.get("standing") == Some(&"1") {
                         let mask = u32::from_str_radix(kv["mask"], 16)?;
                         if mask != 0 {
-                            l.add(mask, true, (1 << 16) * 3 / 10);
+                            l.add(mask, true, (1 << holonics_hnn::word::FACE_BITS) * 3 / 10);
                         }
                     }
                 }
