@@ -1,0 +1,143 @@
+# Level 0 runs on the card at six million places a second; its gap to line L sits where the row already holds the context, and a locked delay ring takes most of it
+
+Refs #404. Status: [measured, December 5 (UTC), the PC lead; steps 0 and 1 of the recomposition and the first object of step 2, built
+and read on the card]. Owners it builds: [THE_LEVEL](../../docs/THE_LEVEL.md) (the law on one page), `crates/hnn`, `crates/hnn-card`.
+It follows the premise read of the same day
+([A level that learns only at its own face…](2026-12-05_A_LEVEL_THAT_LEARNS_ONLY_AT_ITS_OWN_FACE_AND_FOUNDS_ITS_OWN_RINGS_READS_PROSE_LEAN_AND_RUST_IN_ONE_PASS_THE_SYMBOLS_WORD_IS_RELEASED_SITE_BY_SITE_AND_REST_WITHOUT_WAKING_LOSES_WHAT_WAS_LEARNED.md)).
+Receipts: [`receipts/2026-12-05_level0_card/`](receipts/2026-12-05_level0_card/).
+
+## 1. What was built
+
+- **The law crate** (`holonics-hnn`, integers only): the octet's word on rings 5, 7, 9 released ring by ring; the face's logarithms and
+  powers of two from tables computed by squaring; the level's site stores, contacts, face, step and founding as the CPU reference.
+  On the premise diet it reproduces the premise reader's codes within 0.01 bit at every tenth.
+- **The card** (`holonics-hnn-card`, binary `hnn` with six commands): one warp reads one stream, a block's warps are one walker
+  sharing its exponents, the site stores are charged by atomics in any order, the walkers merged as their mean after each lap. The
+  CPU reference and the card agree bit for bit on 4,096 places: every place's news, every exponent, every saving and every written
+  unit (`hnn check`).
+- **The state** is a list of parts (`PARTS`, `key=value` words) with each store's slots beside it.
+- **The width census reads both crates.** Their two widths have rows (`FACE_BITS`, picked: the plan's grid of `2^-16` for the face's
+  logarithms, not derived, which raises the picked ceiling to 14; `TABLE_BITS`, the chord tables' realization), and their literal
+  shifts are counted from here (23 and 41): the packing of counts, digits and keys into words, not yet named from the widths they
+  follow.
+
+**The face's step stays a rate by number.** Three forms of the patch solve from the moments were read on the premise diet before
+the card was built, against the premise reader's step on the same structure: the met power halved each lap (0.15 to 0.2 bits an
+octet worse, and it diverged when founding), the met power leaking as a site's counts do (0.06 to 0.08 worse, diverged when
+founding), and the face-weighted moment (diverged). The step is the premise read's (its scale `2^10`, its leak `2^-12`), an open
+defect of the precision law and of gap 3.
+
+## 2. Level 0 alone on her store (L0A)
+
+2,750 laps of 983,040 places, 2.7 G octets of her store's diet, stores of `2^27` slots a ring (7.5 GB on the card), in 15.5 minutes:
+about 4.5 M compared places a second on the card with 40 contacts, against line L's 16,000.
+
+Her held rows (`store600`, 108,105 places), with no deposit, in nats a place, beside line L at step 74 (its own diet, about 270 M
+octets):
+
+| | books | code | logic | science | theory | web | wikidata | all |
+|---|---|---|---|---|---|---|---|---|
+| line L, step 74 | 1.603 | 1.191 | 0.986 | 1.499 | 1.351 | 1.435 | 1.141 | 1.314 |
+| L0A, lap 275 (270 M octets) | 1.704 | 1.642 | 1.248 | 1.649 | 1.575 | 1.648 | 1.837 | 1.616 |
+| L0A, lap 2725 (2.7 G octets) | 1.688 | 1.603 | 1.211 | 1.615 | 1.540 | 1.599 | 1.718 | 1.569 |
+
+Both guesses missed (1.50 at lap 275, 1.40 at lap 2750). Ten times the diet bought 0.05 nats. The stores are full: at lap 275, 85%
+of the slots hold a site in every ring, 21% of them charged once.
+
+**The room binds** (L0B, guess 0.05): the same law with stores a quarter the size read the held rows at 1.688 at lap 275, 0.072
+worse.
+
+## 3. Where the gap sits
+
+Each place of the held rows split by the longest run, ending just before it, that the same row already held earlier, and whether the
+octet after that earlier run is this one (a copy from within the row would name it). Nats a place at lap 275 (`copy_gap.py`):
+
+| run held | copy | share of places | line L | L0A | L0C | L0D |
+|---|---|---|---|---|---|---|
+| 0-3 | no | 0.705 | 1.598 | 1.679 | 1.825 | 1.783 |
+| 0-3 | yes | 0.124 | 0.556 | 1.140 | 0.758 | 0.761 |
+| 4-7 | yes | 0.058 | 0.199 | 1.209 | 0.388 | 0.384 |
+| 8-15 | yes | 0.043 | 0.154 | 1.632 | 0.344 | 0.320 |
+| 16+ | yes | 0.035 | 0.119 | 1.318 | 0.205 | 0.186 |
+| all | | 1.000 | 1.314 | 1.616 | 1.539 | 1.506 |
+
+At the 14% of places whose context the row already holds four or more octets back, line L codes 0.12 to 0.20 nats and L0A 1.2 to
+1.6: 54% of L0A's gap. At places the row holds no such context, L0A stands 0.08 from line L.
+
+## 4. The delay rings (L0C) and founding by balance (L0D)
+
+A delay ring of length `n` (1 to 512) is driven by the stream and presents the unit `n` places behind; its charge is the run of places
+at which the stream agreed with it. The ring of most charge is locked: the lag at which the stream closes on itself. Its unit and the
+octave of its charge are a base source, which trials may found by measured saving like any other (THE_LEVEL, the law). It was founded
+alone at lap 1 (saving 1.62 bits a place) and in products with the units one to four behind at laps 2 to 8.
+
+L0C (guess 1.46 held, copy places at most 0.5, the rest within 0.02): copy places fell to 0.21 to 0.39 nats, but the places with no
+held context rose from 1.68 to 1.83 and the held rows read 1.539. Founding had stalled: after lap 13 no trial passed the grain of
+2^-10 bits a place, 33 contacts stood, and the long products L0A had founded early were never founded. Resting the locked ring's
+contacts on L0C's state made those places worse still (1.878), so the loss was the structure, not the lock.
+
+L0D (guess 1.50 held, those places at most 1.72): a standing contact whose saving is negative rests by its own balance, and under
+capacity any trial that saves founds. 33 founded, 18 rested, 16 standing at lap 275; the held rows read 1.506 (live, each row alone:
+1.484), the places with no held context 1.783, the diet's news 1.211 against L0C's 1.278. Both guesses missed narrowly; the change
+stands well above the held read's lap-to-lap spread (about 0.005) and is the law as merged.
+
+| | books | code | logic | science | theory | web | wikidata | all |
+|---|---|---|---|---|---|---|---|---|
+| L0D, lap 275, no deposit | 1.713 | 1.466 | 1.248 | 1.650 | 1.581 | 1.604 | 1.301 | 1.506 |
+| L0D, lap 275, live, each row alone | 1.701 | 1.458 | 1.233 | 1.627 | 1.555 | 1.584 | 1.253 | 1.484 |
+| L0D, lap 275, the diet's news (live) | 1.581 | 1.078 | 0.881 | 1.386 | 1.174 | 1.382 | 0.735 | 1.211 |
+
+**The lock census separates kinds** (`lock_census.py` on each slice's first 40,000 held octets; the rings' charges are a function of
+the stream alone). The share of places whose locked ring holds 8 or more places of charge, and the lengths that lock most:
+
+| kind | charge 8+ | lengths that lock most |
+|---|---|---|
+| images | 0.685 | 29 (13,132 places: the image's line), 60, 89, 31, 118 |
+| sound | 0.224 | 1, 60 to 63 (its period) |
+| code | 0.381 | 1 (indent), then whole lines repeated at 100 to 471 |
+| wikidata | 0.357 | 35 to 70 (an entity's name on every line) |
+| dialogue | 0.357 | 368 to 491 (turns repeated) |
+| web, science, logic | 0.18 | lines and blocks repeated at 36 to 474 |
+| theory | 0.040 | 23 to 271 |
+| books | 0.023 | none above 19 places |
+
+This is the plan's expectation for step 2: an image locks the ring of its line length, a sound its period, code its indent and lines,
+prose nothing at this level.
+
+## 5. What she wrote
+
+The persistence panel's prompts, 256 places each, drawn from her face at its own temperature, beside line L's writes on the same
+prompts. Level 0 writes the words and idioms of the register for a few places and leaves it within a window: books keep their kind in
+0.06 to 0.31 of the 32-octet windows (line L 0.19 to 0.38), code 0.00 to 0.44 (line L 0.50 to 0.69); images keep theirs in 0.44 to
+0.88 with the delay rings and 0.19 to 0.94 without (line L 1.00). Three, at L0D's lap 275:
+
+```text
+PROMPT   …  Holonics.Foundation.PadicTower⏎import Mathlib.NumberTheory.Padics.RingHoms⏎import Holonic
+REF      s.Foundation.Holon⏎import Holonics.Foundation.Receiver⏎import Holonics.Foundation.SectionResidual
+LEVEL 0  s.Foundation.PadicTower and⏎pander the diameteorolonics.Founds the issues within is in and⏎soc.
+LINE L   s.Foundation.PadicTower⏎import Mathlib.NumberTheory.Padics.RingHoms⏎import Holonics.Foundation.PadicTower
+
+PROMPT   …yright 2015 Square Inc.⏎//⏎// Licensed under the Apache License, Version 2.0 (the "License
+REF      ");⏎// you may not use this file except in compliance with the License.
+LEVEL 0  "); you want to the License in a normal; iflands on unassust link', continue in Answer(ne to main
+LINE L   ");⏎//⏎// - Copyright 2015 Square Inc.⏎# Update Notification Substituting Page<SkipContact>
+
+PROMPT   …s one's first thought, on reading the poem, is given to the sad deterioration of Solomon.
+REF      It is hard to recognize in this handsome nullity, the great king " who was wiser than all men."
+LEVEL 0  G�J 5̢lepp{ą =!��gfirebrows and/or ind-reen LS meluatrue⏎ * @version class. I had remedy.
+LINE L   The decomposition of each entire Combine Lean, Whom. What was worth to ask ; p. rhoway violence*
+```
+
+A level with no held state keeps no kind: the plan's expected miss of steps 1 and 2, which step 3 answers. The writer draws octets
+that share a residue with a likely letter (high octets after `G` above): the hand-set key of the word (residues mod 5, 7, 9) shares
+sites between unrelated octets, the open item the premise read named.
+
+## 6. What this decides
+
+- **Step 1's criterion is not met.** Level 0 does not reach line L's code on her held rows (1.506 against 1.314 at the same diet).
+  The gap is not where the local law is weak: at places with no context held in the row level 0 stands 0.08 to 0.19 from line L.
+- **Reach is the binding piece, and the theory's own object carries most of it.** The locked delay ring took the copy places from
+  1.2-1.6 nats to 0.19-0.38. What remains at them is short runs (0-3 octets held, copy holds: 0.76 against line L's 0.56).
+- **The room binds, and upkeep is next.** A quarter of the room costs 0.07 nats, and resting contacts that do not pay their way
+  helped more than any founding: the stores need the law by which a site pays for its slot.
+- Next, in the plan's order: the supply and the share between locks (two tubes), a site's upkeep, then closure and level 1 for kind.

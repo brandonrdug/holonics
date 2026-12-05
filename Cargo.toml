@@ -9,6 +9,8 @@ members = [
   "crates/athena",
   "crates/engine",
   "crates/engine-cuda",
+  "crates/hnn",
+  "crates/hnn-card",
 ]
 exclude = [
   "vendor/num-bigint",

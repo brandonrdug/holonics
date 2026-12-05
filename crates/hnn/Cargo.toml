@@ -1,0 +1,13 @@
+[package]
+name = "holonics-hnn"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+# The recomposed machine's law (the plan of December 5; docs/THE_LEVEL.md): one level of ring stores, keyed contacts, a face
+# and its receipt, founded by measured saving, in integers. Its CPU reference is the law the card realizes
+# (`crates/hnn-card`). It depends on no crate of the workspace and on nothing outside the standard library.
+[lib]
+name = "holonics_hnn"
+path = "src/lib.rs"

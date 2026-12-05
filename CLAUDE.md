@@ -150,6 +150,7 @@ stands in Lean or a guide, and git history is the archive.
 | `crates/engine/` | the engine (`holonics-engine`): the law that trains and its CPU reference, cut by object, with every part the line has grown |
 | `crates/engine-cuda/` | the card's realization (`holonics-engine-cuda`): the resident run, its reverse, the level, and the kernels |
 | `crates/athena/` | the commands (`athena`): training, writing, state tools, rulers, worlds; [THE_ENGINE §7](docs/THE_ENGINE.md#7-the-commands) lists them |
+| `crates/hnn/`, `crates/hnn-card/` | the recomposed machine ([THE_LEVEL](docs/THE_LEVEL.md)): the level's law in integers, its card realization and six commands (`hnn`) |
 | `lean/` | the Lean package `holonics`: `Holonics` (the `Framework` closure) and `HolonicsResearch` |
 | `docs/` | the guides, the canon and the atlas |
 | `research/` | dated records with their receipts, papers, notebook |

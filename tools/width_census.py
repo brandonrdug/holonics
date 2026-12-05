@@ -8,7 +8,7 @@
 Reason (the record of November 21, "a width is a tolerance"): the guide's precision law bars a width picked by hand, and
 from October 2 to November 20 five records found the engine's grains picked while nothing ran that read them. This check
 reads every constant that sets a width, a grain, a rate, a guard or a carrier's bound in `crates/engine`,
-`crates/engine-cuda` and `crates/athena`, and every such `#define` of the kernels, against
+`crates/engine-cuda`, `crates/athena`, `crates/hnn` and `crates/hnn-card`, and every such `#define` of the kernels, against
 `crates/engine/WIDTHS.tsv`, where each has a row: its value, its class and its need (the law that gives it, or the read
 that will). It refuses:
 
@@ -53,7 +53,7 @@ CLASSES = {
     'picked': 'no derivation on record (a defect: the campaign of the table ends when none is left)',
 }
 CEILED = ('picked', 'carrier', 'literal', 'dead')
-CRATES = ('engine', 'engine-cuda', 'athena')
+CRATES = ('engine', 'engine-cuda', 'athena', 'hnn', 'hnn-card')
 RUST = re.compile(r'^\s*(?:pub(?:\([a-z]+\))?\s+)?const\s+([A-Z][A-Z0-9_]*)\s*:\s*'
                   r'(u8|u16|u32|u64|u128|usize|i8|i16|i32|i64|i128|isize)\s*=\s*(.+?);')
 DEFINE = re.compile(r'^\s*#define\s+([A-Z][A-Z0-9_]*)\s+(\(?[-0-9A-Za-z_ ()*+<>]+?\)?)\s*(?://.*)?$')
@@ -254,7 +254,9 @@ def census(root):
             verb = 'lower the ceiling to' if counts[cls] < ceilings[cls] else 'the ceilings only fall; derive the width, or raise it to'
             problems.append(f'{TABLE}: {counts[cls]} rows of class `{cls}` against a ceiling of {ceilings[cls]}: {verb} {counts[cls]}')
     found = shifts(files)
-    for crate in CRATES:
+    # a crate the tree does not hold has no ceiling to keep (the controls' trees hold the engine's crates alone)
+    present = [c for c in CRATES if os.path.isdir(os.path.join(root, 'crates', c))]
+    for crate in present:
         key = f'shifts {crate}'
         if key not in ceilings:
             problems.append(f'{TABLE}: no line `# ceiling {key} COUNT` (the crate holds {found[crate]})')
@@ -263,7 +265,7 @@ def census(root):
                             f"{ceilings[key]}. A shift's count is a width: name it from the widths it follows from "
                             '(`<< (A_BITS - B_BITS)`), which the count does not read')
     handed = tolerances(files)
-    for crate in CRATES:
+    for crate in present:
         key = f'tolerances {crate}'
         if key not in ceilings:
             problems.append(f'{TABLE}: no line `# ceiling {key} COUNT` (the crate holds {handed[crate]})')

@@ -1,0 +1,685 @@
+//! One level: site stores charged by the stream, contacts that read the units behind, a face that releases the next unit's word
+//! ring by ring, the face's own step, and founding by measured saving as a step of every lap (docs/THE_LEVEL.md).
+//!
+//! This is the CPU reference of the law the card realizes (`crates/hnn-card`, `kernels/level.cu`): the same stores in the same
+//! layout, the same face and the same step, run as one walker. The premise read of December 5 is its source
+//! (research/records/receipts/2026-12-05_premise_level0/reader/main.rs); where this law departs from the reader, the departure is
+//! named at its line.
+
+use crate::boundary::{open_sites, word, RINGS};
+use crate::word::{ex, lg, FACE_BITS};
+use std::collections::HashMap;
+
+/// The rings of the unit's word.
+pub const DIGITS: usize = 3;
+/// The units behind a contact may read. The premise read's reach; reach past it belongs to the level above.
+pub const LAGS: usize = 8;
+/// A site's exponent is read by its charge, in octaves (0, 1, 2, 3-4, 5-8, 9-16, 17-32, 33 and more).
+pub const BUCKETS: usize = 8;
+/// The slots a site may take around its home.
+pub const WINDOW: usize = 4;
+/// The site's ratio is `(PRIOR c + 1) / (PRIOR C + n)`: a count of zero stands at an eighth of a count of one.
+pub const PRIOR: u32 = 8;
+/// A count fills here and its site's counts halve.
+pub const FILL: u32 = 255;
+/// Places in a lap: founding runs once a lap.
+pub const LAP: usize = 12 * 4096;
+/// Products tried beside the machine in a lap, founded at most in a lap, and the standing rings the level holds.
+pub const TRIAL: usize = 24;
+pub const FOUND_MOST: usize = 4;
+pub const CAPACITY: usize = 40;
+/// A trial is founded where it saves more than this, in `2^-FACE_BITS` of a bit a place: a thousandth of a bit.
+pub const GRAIN: i64 = ONE >> 10;
+/// The base sources a ring may hold.
+pub const MOST_SOURCES: u32 = 6 * DIGITS as u32;
+
+const ONE: i64 = 1 << FACE_BITS;
+
+pub fn mix(h: u64, v: u64) -> u64 {
+    let mut x = (h ^ v).wrapping_mul(0x9E37_79B9_7F4A_7C15);
+    x ^= x >> 32;
+    x = x.wrapping_mul(0xD6E8_FEB8_6659_FD93);
+    x ^= x >> 29;
+    x
+}
+
+/// Words a site's slot takes at ring `k`: one for its tag and contact, then its counts two to a word.
+pub const fn slot_words(k: usize) -> usize {
+    1 + (RINGS[k] as usize).div_ceil(2)
+}
+
+/// The confidence octave of a site's charge.
+pub const fn bucket(c: u32) -> usize {
+    match c {
+        0 => 0,
+        1 => 1,
+        2 => 2,
+        3..=4 => 3,
+        5..=8 => 4,
+        9..=16 => 5,
+        17..=32 => 6,
+        _ => 7,
+    }
+}
+
+/// The site stores of one ring of the word: slots of `slot_words(k)` words, `2^room` of them. A slot's first word is
+/// `tag << 16 | contact`, zero when empty; its counts follow, sixteen bits each.
+#[derive(Clone)]
+pub struct Sites {
+    pub k: usize,
+    pub room: u32,
+    pub words: Vec<u32>,
+    pub made: u64,
+    pub displaced: u64,
+}
+
+impl Sites {
+    pub fn new(k: usize, room: u32) -> Sites {
+        Sites { k, room, words: vec![0; slot_words(k) << room], made: 0, displaced: 0 }
+    }
+    fn mask(&self) -> usize {
+        (1usize << self.room) - 1
+    }
+    pub fn head(key: u64, uid: u16) -> u32 {
+        ((((key >> 48) as u32) | 1) << 16) | u32::from(uid)
+    }
+    /// The slot that holds the site `key` of contact `uid`, if any.
+    pub fn find(&self, key: u64, uid: u16) -> Option<usize> {
+        let h = Self::head(key, uid);
+        let home = key as usize;
+        (0..WINDOW).map(|j| (home + j) & self.mask()).find(|&s| self.words[s * slot_words(self.k)] == h)
+    }
+    pub fn count(&self, slot: usize, r: usize) -> u32 {
+        let w = self.words[slot * slot_words(self.k) + 1 + r / 2];
+        (w >> (16 * (r % 2))) & 0xFFFF
+    }
+    pub fn charge(&self, slot: usize) -> u32 {
+        (0..RINGS[self.k] as usize).map(|r| self.count(slot, r)).sum()
+    }
+    /// A slot for a new site: an empty one in the window, else the one of least charge, whose site is displaced.
+    pub fn make(&mut self, key: u64, uid: u16) -> usize {
+        let home = key as usize;
+        let mut best = usize::MAX;
+        let mut least = u32::MAX;
+        for j in 0..WINDOW {
+            let s = (home + j) & self.mask();
+            if self.words[s * slot_words(self.k)] == 0 {
+                best = s;
+                least = u32::MAX;
+                break;
+            }
+            let c = self.charge(s);
+            if c < least {
+                least = c;
+                best = s;
+            }
+        }
+        if least != u32::MAX {
+            self.displaced += 1;
+        }
+        self.made += 1;
+        let o = best * slot_words(self.k);
+        self.words[o..o + slot_words(self.k)].fill(0);
+        self.words[o] = Self::head(key, uid);
+        best
+    }
+    /// Charge site `slot` with one arrival at `r`; where a count fills, the site's counts halve.
+    pub fn deposit(&mut self, slot: usize, r: usize) {
+        let o = slot * slot_words(self.k) + 1;
+        self.words[o + r / 2] += 1 << (16 * (r % 2));
+        if self.count(slot, r) >= FILL {
+            for w in &mut self.words[o..o + slot_words(self.k) - 1] {
+                *w = (*w >> 1) & 0x7FFF_7FFF;
+            }
+        }
+    }
+    /// Empty every slot whose contact is in `dead`.
+    pub fn purge(&mut self, dead: &[bool]) {
+        let sw = slot_words(self.k);
+        for s in self.words.chunks_mut(sw) {
+            if s[0] != 0 && dead[(s[0] & 0xFFFF) as usize] {
+                s.fill(0);
+            }
+        }
+    }
+    /// Sites holding charge 1, 2-3, 4-15, 16 and more; and the live sites.
+    pub fn census(&self) -> ([u64; 4], u64) {
+        let mut h = [0u64; 4];
+        let mut live = 0;
+        for s in 0..=self.mask() {
+            if self.words[s * slot_words(self.k)] != 0 {
+                live += 1;
+                let c = self.charge(s);
+                h[if c <= 1 { 0 } else if c <= 3 { 1 } else if c <= 15 { 2 } else { 3 }] += 1;
+            }
+        }
+        (h, live)
+    }
+}
+
+/// A contact: a product of base sources (units behind, by lag and ring), whose site at a place is the tuple of their sites. Its
+/// exponents at the face are read by the site's charge octave, each with the running square of its receipt moment.
+#[derive(Clone)]
+pub struct Contact {
+    pub uid: u16,
+    /// Bit `lag * DIGITS + k`: the site of ring `k` of the unit `lag + 1` behind.
+    pub mask: u32,
+    pub seed: u64,
+    pub w: [[i32; BUCKETS]; DIGITS],
+    /// Each exponent's running square of its receipt moment (the step's scale).
+    pub g2: [[u64; BUCKETS]; DIGITS],
+    pub standing: bool,
+    pub born: u32,
+    /// Sums over the lap: a trial's saving beside the machine; a standing ring's saving left out.
+    pub save: i64,
+    pub loo: i64,
+    pub rate: i64,
+    pub ever: bool,
+}
+
+/// The delay rings a stream drives: a ring of length `n` (1 to `DELAYS`) presents the unit `n` places behind. `agent-inferred`: past
+/// the longest copy her held rows hold (rows of about 180 octets) and the reach of the premise read's passages' common repeats.
+pub const DELAYS: usize = 512;
+/// The base source of the locked delay ring: its unit and the octave of its charge (bit 24 of a contact's mask).
+pub const COPY: u32 = 1 << (LAGS * DIGITS);
+
+/// The units behind as a stream holds them: the last `LAGS` units' words (the contacts' base sources) and its delay rings: the last
+/// `DELAYS` units, and each ring's charge, the run of places at which the stream agreed with what that ring presented.
+#[derive(Clone)]
+pub struct History {
+    pub words: [[u8; DIGITS]; LAGS],
+    pub ring: Vec<u8>,
+    pub charge: Vec<u8>,
+    pub t: u32,
+}
+
+/// A passage's start: no units behind, every ring uncharged.
+pub fn empty_history() -> History {
+    History { words: [[255; DIGITS]; LAGS], ring: vec![0; DELAYS], charge: vec![0; DELAYS], t: 0 }
+}
+
+/// The unit `u` arrives: each ring that presented it gains a place of charge (to 255), each that did not loses all of it; then the
+/// unit enters the rings and the words behind.
+pub fn push(h: &mut History, u: u8) {
+    let t = h.t as usize;
+    for n in 1..=DELAYS {
+        let c = &mut h.charge[n - 1];
+        *c = if n <= t && h.ring[(t - n) % DELAYS] == u { c.saturating_add(1) } else { 0 };
+    }
+    h.ring[t % DELAYS] = u;
+    h.t += 1;
+    for l in (1..LAGS).rev() {
+        h.words[l] = h.words[l - 1];
+    }
+    h.words[0] = word(u);
+}
+
+/// The locked ring (docs/THE_LEVEL.md, the delay rings): the ring of most charge, the nearest on a tie; its presented unit and its
+/// charge's octave (1, 2-3, 4-7, 8-15, 16-31, 32 and more). None while no ring holds charge.
+pub fn locked(h: &History) -> Option<(u8, u8)> {
+    let (mut best, mut n) = (0u8, 0usize);
+    for (i, &c) in h.charge.iter().enumerate() {
+        if c > best {
+            best = c;
+            n = i + 1;
+        }
+    }
+    (best > 0).then(|| (h.ring[(h.t as usize - n) % DELAYS], (7 - best.leading_zeros() as u8).min(5)))
+}
+
+/// A contact's site at a place, or none where it reads the locked ring and no ring is locked.
+pub fn contact_hash(seed: u64, mask: u32, hist: &History, lock: Option<(u8, u8)>) -> Option<u64> {
+    let mut h = seed;
+    let mut m = mask & !COPY;
+    while m != 0 {
+        let b = m.trailing_zeros() as usize;
+        m &= m - 1;
+        h = mix(h, u64::from(hist.words[b / DIGITS][b % DIGITS]) + 1);
+    }
+    if mask & COPY != 0 {
+        let (u, o) = lock?;
+        h = mix(h, ((u64::from(u) << 8) | u64::from(o)) + 1);
+    }
+    Some(h)
+}
+
+/// The key of a site at ring `k` once the rings before it released `pre` (the word released site by site).
+pub fn digit_key(contact: u64, pre: u64, k: usize) -> u64 {
+    mix(contact, mix(pre, k as u64 + 77))
+}
+
+pub const PRE0: u64 = 0x5151;
+
+/// How a place is read: whether it deposits, whether the trials' saving is measured, and whether the standing rings are each left
+/// out to read what they save.
+#[derive(Clone, Copy)]
+pub struct Read {
+    pub learn: bool,
+    pub measure: bool,
+    pub loo: bool,
+}
+
+#[derive(Clone)]
+pub struct Level {
+    pub sites: Vec<Sites>,
+    pub contacts: Vec<Contact>,
+    pub next_uid: u16,
+    pub lap: u32,
+    pub failed: HashMap<u32, u32>,
+    pub rng: u64,
+    pub founding: bool,
+    pub events: Vec<String>,
+    pub founded: u32,
+    pub rested: u32,
+}
+
+/// The face's step on one exponent: its receipt moment `g = sum_r t_r ell_r` over the running root square of that moment, at a rate
+/// of `2^-8`, the square leaking `2^-12` a use (the premise read's rule). Both are rates by number: a defect of the precision law
+/// and of gap 3 (rates as stores), kept because three forms of the patch solve from the moments read worse on the premise diet
+/// (docs/THE_LEVEL.md, the step).
+pub fn step(w: &mut i32, g2: &mut u64, g: i64) {
+    let gq = g >> 4;
+    *g2 = *g2 - (*g2 >> 12) + (gq * gq) as u64;
+    let s = (*g2).isqrt() as i64 + 16;
+    let dw = ((g << 12) / s) >> 2;
+    *w = (i64::from(*w) + dw).clamp(-16 * ONE, 16 * ONE) as i32;
+}
+
+/// The face of one ring at one place: each open site's exponentiated sum, their total, and the code of the arrived site.
+fn face(z: &[i64], open: u16, e: &mut [u64]) -> u64 {
+    let zm = (0..z.len()).filter(|&r| open >> r & 1 == 1).map(|r| z[r]).max().unwrap_or(0);
+    let mut s = 0u64;
+    for r in 0..z.len() {
+        e[r] = if open >> r & 1 == 1 { ex(z[r] - zm).max(1) } else { 0 };
+        s += e[r];
+    }
+    s
+}
+
+fn code(s: u64, e: u64) -> i64 {
+    lg(s) - lg(e.max(1))
+}
+
+impl Level {
+    /// A level holding the empty ring alone (the unit's own frequency), the only ring by command, with stores of `2^room` slots.
+    pub fn new(room: u32, founding: bool) -> Level {
+        let mut l = Level {
+            sites: (0..DIGITS).map(|k| Sites::new(k, room)).collect(),
+            contacts: Vec::new(),
+            next_uid: 1,
+            lap: 0,
+            failed: HashMap::new(),
+            rng: 0x243F_6A88_85A3_08D3,
+            founding,
+            events: Vec::new(),
+            founded: 0,
+            rested: 0,
+        };
+        l.add(0, true, ONE as i32);
+        l
+    }
+
+    pub fn add(&mut self, mask: u32, standing: bool, w0: i32) {
+        let uid = self.next_uid;
+        self.next_uid = self.next_uid.wrapping_add(1).max(1);
+        self.contacts.push(Contact {
+            uid,
+            mask,
+            seed: mix(0xABCD_EF01_2345_6789, u64::from(mask).wrapping_add(u64::from(uid) * 0x1_0000_0000_0001)),
+            w: [[w0; BUCKETS]; DIGITS],
+            g2: [[0; BUCKETS]; DIGITS],
+            standing,
+            born: self.lap,
+            save: 0,
+            loo: 0,
+            rate: 0,
+            ever: standing,
+        });
+    }
+
+    fn rnd(&mut self) -> u64 {
+        self.rng ^= self.rng << 13;
+        self.rng ^= self.rng >> 7;
+        self.rng ^= self.rng << 17;
+        self.rng.wrapping_mul(0x2545_F491_4F6C_DD1D)
+    }
+
+    /// One place: the face reads the unit `u` ring by ring and, where `read.learn`, steps and charges every store it reached.
+    /// Returns the place's news in `2^-FACE_BITS` of a bit.
+    pub fn place(&mut self, hist: &History, u: u8, read: Read) -> i64 {
+        let n = self.contacts.len();
+        let d = word(u);
+        let lock = locked(hist);
+        let hr: Vec<Option<u64>> = self.contacts.iter().map(|c| contact_hash(c.seed, c.mask, hist, lock)).collect();
+        let mut news = 0i64;
+        let mut pre = PRE0;
+        let mut slot = vec![usize::MAX; n];
+        let mut key = vec![0u64; n];
+        let mut bk = vec![0usize; n];
+        let mut ell = vec![[0i64; 9]; n];
+        for k in 0..DIGITS {
+            let m = RINGS[k] as usize;
+            let open = open_sites(k, &d[..k]);
+            let tk = d[k] as usize;
+            for i in 0..n {
+                slot[i] = usize::MAX;
+                if !read.learn && !self.contacts[i].standing {
+                    continue;
+                }
+                let Some(h) = hr[i] else { continue };
+                key[i] = digit_key(h, pre, k);
+                if let Some(s) = self.sites[k].find(key[i], self.contacts[i].uid) {
+                    slot[i] = s;
+                    let tot = self.sites[k].charge(s);
+                    let lt = lg(u64::from(PRIOR * tot + m as u32));
+                    for r in 0..m {
+                        ell[i][r] = lg(u64::from(PRIOR * self.sites[k].count(s, r) + 1)) - lt;
+                    }
+                    bk[i] = bucket(tot);
+                }
+            }
+            let mut zraw = [0i64; 9];
+            for i in 0..n {
+                if self.contacts[i].standing && slot[i] != usize::MAX {
+                    let w = i64::from(self.contacts[i].w[k][bk[i]]);
+                    for r in 0..m {
+                        zraw[r] += w * ell[i][r];
+                    }
+                }
+            }
+            let z: Vec<i64> = zraw[..m].iter().map(|&v| v >> FACE_BITS).collect();
+            let mut e = [0u64; 9];
+            let s = face(&z, open, &mut e);
+            let here = code(s, e[tk]);
+            news += here;
+            if read.learn {
+                // p and the receipt t = q - p, in 2^-16
+                let p: Vec<i64> = (0..m).map(|r| ((e[r] << FACE_BITS) / s) as i64).collect();
+                let t: Vec<i64> = (0..m).map(|r| i64::from(r == tk) * ONE - p[r]).collect();
+                let mut e2 = [0u64; 9];
+                if read.loo {
+                    for i in 0..n {
+                        if self.contacts[i].standing && slot[i] != usize::MAX {
+                            let w = i64::from(self.contacts[i].w[k][bk[i]]);
+                            if w == 0 {
+                                continue;
+                            }
+                            let z2: Vec<i64> = (0..m).map(|r| (zraw[r] - w * ell[i][r]) >> FACE_BITS).collect();
+                            let s2 = face(&z2, open, &mut e2);
+                            self.contacts[i].loo += code(s2, e2[tk]) - here;
+                        }
+                    }
+                }
+                // trials beside the machine: each read with the standing face, saving measured, its own exponent stepped alone
+                for i in 0..n {
+                    if self.contacts[i].standing || slot[i] == usize::MAX {
+                        continue;
+                    }
+                    let b = bk[i];
+                    let w = i64::from(self.contacts[i].w[k][b]);
+                    let z2: Vec<i64> = (0..m).map(|r| (zraw[r] + w * ell[i][r]) >> FACE_BITS).collect();
+                    let s2 = face(&z2, open, &mut e2);
+                    if read.measure {
+                        self.contacts[i].save += here - code(s2, e2[tk]);
+                    }
+                    let p2: Vec<i64> = (0..m).map(|r| ((e2[r] << FACE_BITS) / s2) as i64).collect();
+                    let g: i64 = (0..m).map(|r| (i64::from(r == tk) * ONE - p2[r]) * ell[i][r]).sum::<i64>() >> FACE_BITS;
+                    let c = &mut self.contacts[i];
+                    step(&mut c.w[k][b], &mut c.g2[k][b], g);
+                }
+                for i in 0..n {
+                    if self.contacts[i].standing && slot[i] != usize::MAX {
+                        let g: i64 = (0..m).map(|r| t[r] * ell[i][r]).sum::<i64>() >> FACE_BITS;
+                        let b = bk[i];
+                        let c = &mut self.contacts[i];
+                        step(&mut c.w[k][b], &mut c.g2[k][b], g);
+                    }
+                }
+                // deposition: every store the place reached, standing or on trial; a site not held is founded here
+                for i in 0..n {
+                    if hr[i].is_none() {
+                        continue;
+                    }
+                    let o = if slot[i] != usize::MAX { slot[i] } else { self.sites[k].make(key[i], self.contacts[i].uid) };
+                    self.sites[k].deposit(o, tk);
+                }
+            }
+            pre = mix(pre, u64::from(d[k]) + 1);
+        }
+        news
+    }
+
+    /// The end of a lap: rates read, trials founded where they save, the weakest standing ring rested where a trial outsaves it
+    /// at capacity, the dead contacts' sites emptied, and the next trials proposed.
+    pub fn end_lap(&mut self, measured: usize, loos: usize) {
+        let dead = self.decide(measured, loos);
+        for s in &mut self.sites {
+            s.purge(&dead);
+        }
+    }
+
+    /// The lap's decisions without the stores: which contacts found, rest or die. Returns the dead contacts by id, whose sites the
+    /// holder of the stores empties (the CPU's in `end_lap`, the card's by its `purge`).
+    pub fn decide(&mut self, measured: usize, loos: usize) -> Vec<bool> {
+        self.lap += 1;
+        for c in &mut self.contacts {
+            c.rate = if c.standing { c.loo / loos.max(1) as i64 } else { c.save / measured.max(1) as i64 };
+            c.loo = 0;
+            c.save = 0;
+        }
+        if !self.founding {
+            return vec![false; 1 << 16];
+        }
+        let mut cand: Vec<usize> = (0..self.contacts.len()).filter(|&i| !self.contacts[i].standing).collect();
+        cand.sort_by_key(|&i| -self.contacts[i].rate);
+        let mut dead = vec![false; 1 << 16];
+        let mut taken = 0;
+        let lap = self.lap;
+        // a standing contact whose saving fell under nothing costs the face more than it gives: it rests by its own balance
+        // (L0D against L0C, December 5: her held rows 1.506 against 1.539 nats, the diet's news 1.211 against 1.278)
+        for c in &mut self.contacts {
+            if c.standing && c.mask != 0 && c.born + 1 < lap && c.rate < 0 {
+                self.events.push(format!("lap {lap} rests {} by its balance, saving {}", describe(c.mask), c.rate));
+                c.standing = false;
+                c.rate = i64::MIN;
+                dead[c.uid as usize] = true;
+                self.failed.insert(c.mask, lap);
+                self.rested += 1;
+            }
+        }
+        for &ci in &cand {
+            let rate = self.contacts[ci].rate;
+            let mut found = false;
+            let nstand = self.contacts.iter().filter(|c| c.standing).count();
+            // under capacity a trial that saves anything founds; at capacity it must pass the grain and out-save the weakest
+            let bar = if nstand < CAPACITY { 0 } else { GRAIN };
+            if taken < FOUND_MOST && rate > bar {
+                if nstand < CAPACITY {
+                    found = true;
+                } else if let Some(wi) = (0..self.contacts.len())
+                    .filter(|&i| self.contacts[i].standing && self.contacts[i].mask != 0 && self.contacts[i].born + 1 < lap)
+                    .min_by_key(|&i| self.contacts[i].rate)
+                {
+                    if rate > self.contacts[wi].rate {
+                        self.events.push(format!("lap {lap} rests {} saving {}", describe(self.contacts[wi].mask), self.contacts[wi].rate));
+                        self.contacts[wi].standing = false;
+                        self.contacts[wi].rate = i64::MIN;
+                        dead[self.contacts[wi].uid as usize] = true;
+                        self.failed.insert(self.contacts[wi].mask, lap);
+                        self.rested += 1;
+                        found = true;
+                    }
+                }
+            }
+            if found {
+                taken += 1;
+                self.founded += 1;
+                self.events.push(format!("lap {lap} founds {} saving {rate}", describe(self.contacts[ci].mask)));
+                let c = &mut self.contacts[ci];
+                c.standing = true;
+                c.ever = true;
+                c.born = lap;
+            } else {
+                dead[self.contacts[ci].uid as usize] = true;
+                self.failed.insert(self.contacts[ci].mask, lap);
+            }
+        }
+        self.contacts.retain(|c| c.standing);
+        self.propose();
+        dead
+    }
+
+    /// Draw the lap's trials: a standing ring times one base source (nearer lags drawn more often), or two standing rings joined;
+    /// the standing rings are drawn by their saving's rank, the best most often.
+    pub fn propose(&mut self) {
+        let mut order: Vec<usize> = (0..self.contacts.len()).collect();
+        order.sort_by_key(|&i| -self.contacts[i].rate);
+        let ns = order.len();
+        let mut have: Vec<u32> = self.contacts.iter().map(|c| c.mask).collect();
+        let mut added = 0;
+        let mut tries = 0;
+        // a draw in [0, n) with density falling linearly from its first index: the square of a uniform word
+        let skew = |x: u64, n: usize| -> usize {
+            let u = x >> 32;
+            (((u * u) >> 32) as usize * n) >> 32
+        };
+        while added < TRIAL && tries < 4000 {
+            tries += 1;
+            let x = self.rnd();
+            let a = self.contacts[order[skew(x, ns).min(ns - 1)]].mask;
+            let mask = if self.rnd() % 2 == 0 || ns < 2 {
+                // the base source: the locked delay ring's unit one draw in eight (`agent-inferred`: it stands among the
+                // near lags, which the skewed draw takes about that often each), else a ring of a unit behind
+                if self.rnd() % 8 == 0 {
+                    a | COPY
+                } else {
+                    let x = self.rnd();
+                    let lag = skew(x, LAGS).min(LAGS - 1);
+                    let k = (self.rnd() % DIGITS as u64) as usize;
+                    a | 1 << (lag * DIGITS + k)
+                }
+            } else {
+                let x = self.rnd();
+                a | self.contacts[order[skew(x, ns).min(ns - 1)]].mask
+            };
+            if mask == 0 || mask.count_ones() > MOST_SOURCES || have.contains(&mask) {
+                continue;
+            }
+            if let Some(&l) = self.failed.get(&mask) {
+                if self.lap < l + 16 {
+                    continue;
+                }
+            }
+            have.push(mask);
+            self.add(mask, false, 0);
+            added += 1;
+        }
+    }
+
+    /// The same step run forward: each ring of the next unit's word released from the face. `draw` is a uniform word.
+    pub fn release(&self, hist: &History, mut draw: impl FnMut() -> u64) -> u8 {
+        let lock = locked(hist);
+        let hr: Vec<Option<u64>> = self.contacts.iter().map(|c| contact_hash(c.seed, c.mask, hist, lock)).collect();
+        let mut d = [0u8; DIGITS];
+        let mut pre = PRE0;
+        for k in 0..DIGITS {
+            let m = RINGS[k] as usize;
+            let open = open_sites(k, &d[..k]);
+            let mut zraw = [0i64; 9];
+            for (i, c) in self.contacts.iter().enumerate() {
+                if !c.standing {
+                    continue;
+                }
+                let Some(h) = hr[i] else { continue };
+                if let Some(s) = self.sites[k].find(digit_key(h, pre, k), c.uid) {
+                    let tot = self.sites[k].charge(s);
+                    let lt = lg(u64::from(PRIOR * tot + m as u32));
+                    let w = i64::from(c.w[k][bucket(tot)]);
+                    for r in 0..m {
+                        zraw[r] += w * (lg(u64::from(PRIOR * self.sites[k].count(s, r) + 1)) - lt);
+                    }
+                }
+            }
+            let z: Vec<i64> = zraw[..m].iter().map(|&v| v >> FACE_BITS).collect();
+            let mut e = [0u64; 9];
+            let s = face(&z, open, &mut e);
+            let mut x = draw() % s;
+            let mut pick = 0;
+            for r in 0..m {
+                if open >> r & 1 == 1 {
+                    pick = r;
+                    if x < e[r] {
+                        break;
+                    }
+                    x -= e[r];
+                }
+            }
+            d[k] = pick as u8;
+            pre = mix(pre, u64::from(d[k]) + 1);
+        }
+        crate::boundary::octet(d).unwrap_or(b' ')
+    }
+}
+
+/// A contact's sources as words: `2back[5.9]` reads the sites of rings 5 and 9 of the unit two behind.
+pub fn describe(mask: u32) -> String {
+    if mask == 0 {
+        return "(the unit's own frequency)".into();
+    }
+    // the mask holds the locked ring's bit past the units behind
+    let mut parts = Vec::new();
+    if mask & COPY != 0 {
+        parts.push("locked-ring".to_string());
+    }
+    for lag in 0..LAGS {
+        let ks: Vec<String> = (0..DIGITS).filter(|k| mask >> (lag * DIGITS + k) & 1 == 1).map(|k| RINGS[k].to_string()).collect();
+        if ks.len() == DIGITS {
+            parts.push(format!("{}back[whole]", lag + 1));
+        } else if !ks.is_empty() {
+            parts.push(format!("{}back[{}]", lag + 1, ks.join(".")));
+        }
+    }
+    parts.join(" ")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A stream that repeats itself locks the ring of the repeat's length, which presents the unit that followed last time.
+    #[test]
+    fn a_repeat_locks_the_ring_of_its_length() {
+        let mut h = empty_history();
+        assert_eq!(locked(&h), None);
+        for &u in b"the quick brown fox; the quick" {
+            push(&mut h, u);
+        }
+        // "the quick" agreed with the ring of length 21 for nine places: charge octave 3 (8-15); it presents ' '
+        assert_eq!(locked(&h), Some((b' ', 3)));
+        push(&mut h, b'X');
+        assert_eq!(h.charge[20], 0, "a unit the ring did not present takes all its charge");
+    }
+
+    /// A site's counts are its own comparison with the stream: charge in equals the sum of counts until a count fills, and a fill
+    /// halves every count of the site, which is the store's leak.
+    #[test]
+    fn a_site_store_balances_its_charge_against_its_halving() {
+        let mut s = Sites::new(2, 4);
+        let o = s.make(0x1234_5678_9ABC_DEF0, 7);
+        assert_eq!(s.find(0x1234_5678_9ABC_DEF0, 7), Some(o));
+        let mut held: u64 = 0;
+        let mut leaked: u64 = 0;
+        for i in 0..2000u32 {
+            let r = if i % 3 == 0 { 4 } else { (i % 9) as usize };
+            let before = u64::from(s.charge(o));
+            s.deposit(o, r);
+            let after = u64::from(s.charge(o));
+            if after < before + 1 {
+                leaked += before + 1 - after;
+            }
+            held = after;
+        }
+        assert_eq!(2000, held + leaked, "charge in equals charge held plus charge released by halving");
+    }
+
+}

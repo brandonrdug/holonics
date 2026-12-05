@@ -1,0 +1,94 @@
+# The level: the recomposed machine's law on one page
+
+Athena is recomposed as a tower of identical levels (the recomposition plan of December 5, its step 0). This page is the law of one
+level as it runs: each line is stated at its consumer, the code that holds it is named, and what the law does not hold yet is said at
+the end. The law crate is `crates/hnn` (`holonics-hnn`, integers only); the card's realization and the commands are `crates/hnn-card`
+(`holonics-hnn-card`, the binary `hnn`). The engine of line L (`crates/engine`, `crates/engine-cuda`, `crates/athena`) takes no new
+code and stays as the control until the level writes better than line L on the whole panel.
+
+## The objects of a level
+
+| Object | What it is here | Code |
+|---|---|---|
+| unit | an octet at level 0; a run of a level's units that closed, one level up (not built) | `boundary` |
+| word | the unit named by one site on each of three rings of coprime length, 5, 7 and 9 (its residues) | `boundary::word` |
+| delay ring | a ring of length `n` (1 to 512) driven by the stream: it presents the unit `n` places behind; its charge is the run of places the stream agreed with it | `level::History`, `push` |
+| locked ring | the delay ring of most charge (the nearest on a tie): the lag at which the stream closes on itself | `level::locked` |
+| contact | a product of base sources: a site of a ring of a unit behind (lag 1 to 8), or the locked ring's unit and charge octave; its site at a place is their tuple | `level::Contact` |
+| site store | a slot of integer counts of which site of the next unit followed the contact's site | `level::Sites` |
+| face | each ring of the next unit's word released in turn, reading the sites already released | `level::Level::place` |
+| receipt | `t = q - p` at that ring's face | `level::Level::place` |
+| founding | trials of products of standing contacts beside the machine, founded by their measured saving each lap | `level::Level::decide` |
+
+## The law
+
+```text
+unit            u in 0..256, its word (u mod 5, u mod 7, u mod 9), released ring by ring in that order
+delay ring n    presents u(t-n); charge a_n <- a_n + 1 where u(t) = u(t-n), else 0 (to 255)
+lock            n* = the ring of most charge, the nearest on a tie; while a_n* > 0 it presents u(t-n*) with the octave of a_n*
+contact s       a set of base sources: (lag, ring) sites of the units behind, and the locked ring; its site at a place: their tuple
+                (a contact that reads the locked ring has no site where no ring holds charge)
+site key        hash(contact, its site, the sites of this unit already released, the ring)        the word released site by site
+site store      c_s[r] += 1 where site r of the next unit arrived; every count of the site halves when one fills at 255
+                charge in  =  charge held  +  charge released by halving                         (test: a_site_store_balances...)
+upkeep          a site not held when reached is founded in an empty slot of its window, else in the slot of least charge,
+                whose site is displaced
+face            ell_s(r)  =  log2( (8 c_s[r] + 1) / (8 C_s + n) )                  the site's ratio, a count of zero at an eighth of one
+                z(r)      =  sum over standing contacts with a site of  w_s,b * ell_s(r)       b: the site's charge octave
+                p(r)      =  2^z(r) / sum over open r' of 2^z(r')                   open: the sites some octet still answers
+news            -log2 p(arrived), summed over the three rings: the place's code at this level's face
+receipt         t(r) = q(r) - p(r)
+step            g = sum_r t(r) ell_s(r);   G <- G - G/2^12 + (g/16)^2;   w <- w + 2^10 g / (isqrt G + 16)      all in 2^-16
+saving          a standing contact: the news with it left out less the news with it (every fourth place)
+                a trial: the news of the standing face less the news with the trial added (second half of the lap)
+founding        each lap: a standing contact whose saving is negative rests by its own balance and its sites are emptied; up to 4
+                trials found, any that saves while under 40 standing, else one that passes 2^-10 bits a place and out-saves the
+                weakest, which rests; 24 new trials drawn: a standing contact times one base source (the locked ring one draw in
+                eight, else a near lag more often), or two standing contacts joined
+by command      the empty contact (the unit's own frequency), and nothing else
+```
+
+Every logarithm and power is an integer: `log2` reads the place of a count's leading digit and a table of `log2(1 + i/1024)`, and
+`2^z` multiplies by the powers of the root of `x^1024 = 1/2`, both tables computed by squaring in integers (`word`). No float and no
+transcendental is a term.
+
+**The face learns from its own receipt alone.** Nothing is carried back through the places or across levels; a site's store is its own
+comparison with the stream, and an exponent's step reads only its own face's receipt.
+
+## On the card
+
+`kernels/level.cu`, `level_section`: one warp reads one stream place by place, a lane holding two contacts; the warps of a block are
+one walker sharing the block's exponents (stepped by shared atomics); the site stores are shared by every warp and charged by global
+atomics in any order. After a section the walkers' exponents are merged as their mean. A section is a lap: founding is decided by the
+law crate and the dead contacts' sites emptied by `purge`. `level_release` runs the same face forward to write. The CPU reference and
+the card agree bit for bit on a stream of 4,096 places read by one warp (`hnn check`).
+
+## The state
+
+A directory: `PARTS`, one line a part as `key=value` words (`object`, `law`, `reads`, `drives`, its stores and numbers), and each
+store's slots beside it (`sites.k.bin`, with their count of words and a check). Nothing is read by position; a part whose object the
+code does not know loads resting. `hnn part STATE` prints it.
+
+## The commands
+
+| Command | Does |
+|---|---|
+| `found OUT [rooms=a,b,c]` | a new state, the empty contact alone |
+| `live OUT STORE [from=STATE] [sections=N] [held=TSV] [panel=TSV] [every=E] [write=N] [save_at=L,...]` | reads her store's diet on the card, a lap a section; every `E` laps her held rows and the panel's writes |
+| `write STATE PANEL N OUT` | each prompt of the panel continued `N` places |
+| `observe STATE HELD [live]` | her held rows by slice, with no deposit; with `live`, each row alone, depositing as she reads |
+| `part STATE` | the state's parts |
+| `check` | the CPU reference against the card on one small stream |
+
+## What the level does not hold yet
+
+- **The step is a rate by number.** The face's step is the premise read's rule (its scale `2^10` and its leak `2^-12`). Three forms of the patch solve
+  from the moments (the met power halved each lap; the met power leaking as a site's counts do; the face-weighted moment) each read
+  worse on the premise diet, and the last diverged. A rate as a store's own state is owed (gap 3).
+- **Upkeep is displacement, and the room binds.** A site leaks only by halving and by losing its slot to a newcomer; a site that does
+  not recur is not charged for its slot over time. Stores a quarter the size read her held rows 0.07 nats worse (December 5), so a
+  site's upkeep is the next law of the stores.
+- **One lock, no supply.** The locked ring takes all; the supply that pays for locks and the share between rings (two tubes) are owed.
+- **Rest without waking.** A rested contact's sites are emptied; the law of waking is owed.
+- **No closure or level 1** (step 3), **no tower** (step 4), **no junctions** (step 5).
+- The capacity of 40 contacts, the trial of 24, the four foundings a lap and the grain of saving are set by hand.
