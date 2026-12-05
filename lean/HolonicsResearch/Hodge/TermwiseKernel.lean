@@ -25,9 +25,13 @@ What is proved.
 2. **Genus three** (`genus_three_slice`, `genus_three_forces_trace_zero`): an Abel–Jacobi curve has `H²(O_C) = 0`, so `res = 0`;
    Markman's theorem gives `D = 0`; Torelli makes `h ≠ 0`. Then the dying directions are exactly `c·(w − 1, 0, 1)`, so on a secant
    line `T = 0` and `N = w − 1`: the number of curves fixes the secant.
-3. **Genus four** (`genus_four_smooth_kills_only_zero`, `genus_four_no_secant`): a smooth surface has `res` injective (Lefschetz)
-   and `h ≠ 0` (its class leaves the Hodge classes along `β`). If its bivector defect vanishes, as it does at genus three, and
-   `res(β)`, `h(β)` are independent, the only dying direction on a secant line has `N = T = 0`, which no secant with `T² < 4N` has.
+3. **The reduced criterion** (`Passes`, `passes_on_secant_iff`, `piece_fixes_trace`, `trace_mismatch`): the `F²` part is automatic
+   once the trace balances, so a codimension-two piece passes a secant direction exactly when its defect class in `H¹(N_Z)` is
+   `T` times `[h]`. A piece whose defect is a fixed multiple `μ` of `[h]` fixes the trace `T = μ`, and the class fixes the norm.
+   A surface cut out by two theta translates has `μ = −1` in the twist by `Θ` (`two_line_bundle_classes`, by Koszul). Section 12's
+   object sits on a secant of trace `−6` untwisted, against `−3` for its surfaces (`section_twelve_trace_gap`). An earlier
+   version of this file assumed the full defect `D = 0` at genus four. By the retraction, `D` has `F²` part `(1 − w)·β|_Z`, so
+   that hypothesis cannot hold on a surface with `w ≠ 1`, and those theorems are removed.
 4. **Pieces of codimension three or more** (`isolated_piece`, `isolated_piece_kills_no_secant`): they have no `Ext²` to the line
    bundle, so their own obstruction must vanish, and its bivector part sits in a quotient the other two copies cannot reach. A
    connected component that is a point or a spanning curve kills every secant direction.
@@ -88,21 +92,71 @@ theorem genus_three_forces_trace_zero (w N T : ℚ) (h : W) (hh : h ≠ 0)
   rcases (genus_three_slice w h hh N (-T) 1).mp hk with ⟨hT, hN⟩
   exact ⟨by linarith, by linarith⟩
 
-/-- Genus four, a smooth piece with no bivector defect and `res(β)`, `h(β)` independent: only `N = T = 0` dies. -/
-theorem genus_four_smooth_kills_only_zero (w N T : ℚ) (res h : W)
-    (hind : LinearIndependent ℚ ![res, h]) (hk : Killed w res h 0 N (-T) 1) : N = 0 ∧ T = 0 := by
-  have h1 := hk.1
-  rw [smul_zero, add_zero] at h1
-  rcases LinearIndependent.pair_iff.mp hind N (-T) h1 with ⟨hN, hT⟩
-  exact ⟨hN, by linarith⟩
+/-! ### The reduced criterion (the Fable thread's read of December 5)
 
-/-- So no secant line with `T² < 4N` dies on such a piece. -/
-theorem genus_four_no_secant (w N T : ℚ) (res h : W)
-    (hind : LinearIndependent ℚ ![res, h]) (hsec : T ^ 2 < 4 * N) : ¬ Killed w res h 0 N (-T) 1 := by
-  intro hk
-  rcases genus_four_smooth_kills_only_zero w N T res h hind hk with ⟨hN, hT⟩
-  rw [hN, hT] at hsec
-  norm_num at hsec
+Precomposition with `δ` retracts `Ext²(M, M)` onto `F² = H²(O_Z)`, and by naturality it sends `ev_M(ξ)` to `δ ∘ ev_L(ξ)`. So
+once the trace balances, the `F²` part of the filtered condition holds by itself, and what is left is one class in
+`F¹/F² = H¹(N_Z)`: `b·[h] + c·[D] = 0`. The `H²(O)` copy drops out. With a twist by `kΘ` the line bundle's obstruction is
+`a + b·k + c·k²`. Here `h` and `D` stand for the classes `[h(β)]` and `[D(β)]` in `H¹(N_Z)`. -/
+
+/-- The direction `β ⊗ (a, b, c)` passes a codimension-two piece of `I_Z(kΘ)`: one class in `H¹(N_Z)` and the trace. -/
+def Passes (w k : ℚ) (h D : W) (a b c : ℚ) : Prop :=
+  b • h + c • D = 0 ∧ w * c = a + b * k + c * k ^ 2
+
+/-- On the secant line `(N, −T, 1)`: the defect class is `T` times `[h]`, and the class is `(k − λ)(k − λ̄)`. -/
+theorem passes_on_secant_iff (w k N T : ℚ) (h D : W) :
+    Passes w k h D N (-T) 1 ↔ D = T • h ∧ w = N - T * k + k ^ 2 := by
+  unfold Passes
+  constructor
+  · rintro ⟨h1, h2⟩
+    refine ⟨?_, by linarith⟩
+    rw [one_smul, neg_smul] at h1
+    have := eq_neg_of_add_eq_zero_right h1
+    rw [this, neg_neg]
+  · rintro ⟨h1, h2⟩
+    refine ⟨by rw [h1, one_smul, neg_smul, neg_add_cancel], by rw [h2]; ring⟩
+
+/-- **Each piece fixes the trace.** If the piece's defect class is a fixed multiple `μ` of `[h] ≠ 0`, a secant direction passes
+exactly when `T = μ`, and the class then fixes the norm. -/
+theorem piece_fixes_trace (w k μ N T : ℚ) (h : W) (hh : h ≠ 0) :
+    Passes w k h (μ • h) N (-T) 1 ↔ T = μ ∧ w = N - μ * k + k ^ 2 := by
+  rw [passes_on_secant_iff]
+  constructor
+  · rintro ⟨h1, h2⟩
+    have hμ : μ = T := by
+      have : (μ - T) • h = 0 := by rw [sub_smul, h1, sub_self]
+      rcases smul_eq_zero.mp this with h3 | h3
+      · linarith
+      · exact absurd h3 hh
+    exact ⟨hμ.symm, by rw [h2, hμ]⟩
+  · rintro ⟨h1, h2⟩
+    exact ⟨by rw [h1], by rw [h2, h1]⟩
+
+/-- So an object whose character sits on a secant of trace `T ≠ μ` fails the condition on that piece. -/
+theorem trace_mismatch (w k μ N T : ℚ) (h : W) (hh : h ≠ 0) (hT : T ≠ μ) :
+    ¬ Passes w k h (μ • h) N (-T) 1 := by
+  rw [piece_fixes_trace w k μ N T h hh]
+  exact fun hp => hT hp.1
+
+/-- **Line bundles alone.** An object built from line bundles of classes `kᵢ` with no `Ext` between them in degrees one to three
+(Koszul on two theta translates: classes `−1, 0, 0` after the twist by `Θ`) passes `β ⊗ (N, −T, 1)` exactly when every `kᵢ` is a
+root of `x² − T·x + N`. For `−1` and `0` that is `T = −1` and `N = 0`: a surface cut out by two theta translates has `μ = −1`. -/
+theorem two_line_bundle_classes (N T : ℚ) :
+    ((-1) ^ 2 - T * (-1) + N = 0 ∧ (0 : ℚ) ^ 2 - T * 0 + N = 0) ↔ T = -1 ∧ N = 0 := by
+  constructor
+  · rintro ⟨h1, h2⟩
+    have hN : N = 0 := by linarith
+    exact ⟨by rw [hN] at h1; linarith, hN⟩
+  · rintro ⟨h1, h2⟩
+    rw [h1, h2]; norm_num
+
+/-- Section 12's object, untwisted, sits on the secant `x² + 6x + (d + 9)`, roots `−3 ± √−d` (the receipt `secant12.py`).
+A surface cut out by two theta translates has `μ = −3` untwisted (`−1` after the twist by `Θ`; a twist by `kΘ` moves every
+trace by `2k`).
+The traces differ, so the surfaces alone fail and the gluing has to carry the difference `−3`. -/
+theorem section_twelve_trace_gap (w d : ℚ) (h : W) (hh : h ≠ 0) :
+    ¬ Passes w 0 h ((-3 : ℚ) • h) (d + 9) (-(-6)) 1 :=
+  trace_mismatch w 0 (-3) (d + 9) (-6) h hh (by norm_num)
 
 /-- A piece with no `Ext²` to the line bundle (codimension three or more: a point, or a curve in a fourfold) has no neighbour
 to pass its share to, so its own obstruction must vanish. The `H²(O)` and `H¹(T)` copies act inside the filtered part `F1`; the
