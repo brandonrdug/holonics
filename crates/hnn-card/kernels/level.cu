@@ -31,10 +31,21 @@
 #define MAXC1 4
 #define NW1 (MAXC1 * D1 * BUCKETS)
 #define UNIT_SEED 0x6A09E667F3BCC908ull
+// A place's input word (level.rs `START`, `NONE`): the unit in its low octet, a passage's start above it, no unit at the top.
+#define START (1u << 8)
+#define NONE (1u << 15)
 
 typedef unsigned long long u64;
 typedef long long i64;
 typedef unsigned int u32;
+
+// A unit's three digits packed one octet apart, as the rings behind keep them (read back by `(h >> (8 * k)) & 0xFF`).
+__device__ __forceinline__ u32 pack_digits(u32 a, u32 b, u32 c) {
+    u32 h = 0;
+    const u32 d[3] = {a, b, c};
+    for (int k = 0; k < 3; k++) h |= d[k] << (8 * k);
+    return h;
+}
 
 __constant__ int RING[3] = {5, 7, 9};
 __constant__ int SLOTW[3] = {4, 5, 6};
@@ -55,6 +66,7 @@ struct Contacts {
     u32 reach;  // the face's exponent is read and stepped: 1 by reach, 2 one a ring (level.rs `by_reach`, `face_alone`)
     u32 refi[MAXC];  // the contact each contact extends, by index, 255 for none (level.rs `Level::references`)
     u32 gain;        // each contact read by what it adds over the contact it extends (level.rs `by_gain`)
+    u32 transport;   // a fill's release passes up and a new site is seeded from the site above (level.rs `transport`)
 };
 
 // Each contact's ratio less the ratio of the contact it extends, where both hold the place (level.rs `by_gain`): the warp's lanes
@@ -230,6 +242,118 @@ __device__ void make_slot(u32* t, u32 room, int sw, int m, u64 key, u32 uid, int
         __threadfence();
         atomicAdd(slot + 1 + r / 2, 1u << (16 * (r % 2)));
         return;
+    }
+}
+
+// A count takes half of a slot's 32-bit word, two counts a word (`count_of`); a site's head is its key's top half and its contact.
+#define HALF (32 / 2)
+
+// Transport (level.rs `Sites::deposit_released`, `add_capped`, `take`). A deposit whose count reaches the fill halves the site and
+// returns what each count gave up (c - c/2) in `rel`.
+__device__ bool deposit_released(u32* t, int k, u64 s, int r, u32 rel[9]) {
+    u32* slot = t + s * SLOTW[k];
+    u32 old = atomicAdd(slot + 1 + r / 2, 1u << (16 * (r % 2)));
+    u32 c = ((old >> (16 * (r % 2))) & 0xFFFF) + 1;
+    if (c != FILL) return false;
+    for (int q = 0; q < 9; q++) rel[q] = 0;
+    for (int w = 1; w < SLOTW[k]; w++) {
+        u32 cur = slot[w], seen;
+        do {
+            seen = cur;
+            cur = atomicCAS(slot + w, seen, (seen >> 1) & 0x7FFF7FFFu);
+        } while (cur != seen);
+        const int q0 = 2 * (w - 1), q1 = q0 + 1;
+        const u32 lo = seen & 0xFFFF, hi = seen >> HALF;
+        if (q0 < RING[k]) rel[q0] = lo - lo / 2;
+        if (q1 < RING[k]) rel[q1] = hi - hi / 2;
+    }
+    return true;
+}
+
+// Add to a site, each count held under the fill; returns what the fill refused. Capped adds in any order end alike.
+__device__ u64 add_capped(u32* t, int k, u64 s, const u32 add[9]) {
+    u32* slot = t + s * SLOTW[k];
+    u64 over = 0;
+    for (int w = 1; w < SLOTW[k]; w++) {
+        const int q0 = 2 * (w - 1), q1 = q0 + 1;
+        const u32 a0 = q0 < RING[k] ? add[q0] : 0, a1 = q1 < RING[k] ? add[q1] : 0;
+        if (a0 == 0 && a1 == 0) continue;
+        u32 cur = slot[w], seen, t0, t1;
+        do {
+            seen = cur;
+            const u32 lo = seen & 0xFFFF, hi = seen >> HALF;
+            t0 = min(a0, lo < FILL - 1 ? FILL - 1 - lo : 0u);
+            t1 = min(a1, hi < FILL - 1 ? FILL - 1 - hi : 0u);
+            cur = atomicCAS(slot + w, seen, ((hi + t1) << HALF) | (lo + t0));
+        } while (cur != seen);
+        over += (u64)(a0 - t0) + (a1 - t1);
+    }
+    return over;
+}
+
+// Take up to `want` at each count of a site, no count under zero; `got` is what was taken.
+__device__ void take_counts(u32* t, int k, u64 s, const u32 want[9], u32 got[9]) {
+    u32* slot = t + s * SLOTW[k];
+    for (int q = 0; q < 9; q++) got[q] = 0;
+    for (int w = 1; w < SLOTW[k]; w++) {
+        const int q0 = 2 * (w - 1), q1 = q0 + 1;
+        const u32 a0 = q0 < RING[k] ? want[q0] : 0, a1 = q1 < RING[k] ? want[q1] : 0;
+        if (a0 == 0 && a1 == 0) continue;
+        u32 cur = slot[w], seen, t0, t1;
+        do {
+            seen = cur;
+            const u32 lo = seen & 0xFFFF, hi = seen >> HALF;
+            t0 = min(a0, lo);
+            t1 = min(a1, hi);
+            cur = atomicCAS(slot + w, seen, ((hi - t1) << HALF) | (lo - t0));
+        } while (cur != seen);
+        if (q0 < RING[k]) got[q0] = t0;
+        if (q1 < RING[k]) got[q1] = t1;
+    }
+}
+
+// A slot for a new site with no deposit yet (make_slot without its arrival): the slot, and whether this warp founded it.
+__device__ int make_slot_open(u32* t, u32 room, int k, u64 key, u32 uid, bool* fresh) {
+    const int sw = SLOTW[k], m = RING[k];
+    const u32 head = ((((u32)(key >> (64 - HALF))) | 1u) << HALF) | uid;
+    u64 mask = (1ull << room) - 1;
+    for (int attempt = 0; attempt < WINDOW; attempt++) {
+        u64 best = 0;
+        u32 least = 0xFFFFFFFFu, seen = 0;
+        bool found = false;
+        for (int j = 0; j < WINDOW; j++) {
+            u64 s = ((u64)key + j) & mask;
+            u32 h = t[s * sw];
+            if (h == head) { *fresh = false; return (int)s; }
+            if (h == 0) { best = s; seen = 0; found = true; break; }
+            u32 c = 0;
+            for (int q = 0; q < m; q++) c += count_of(t + s * sw, q);
+            if (c < least) { least = c; best = s; seen = h; found = true; }
+        }
+        if (!found) continue;
+        u32* slot = t + best * sw;
+        if (atomicCAS(slot, seen, head) != seen) continue;
+        for (int w = 1; w < sw; w++) slot[w] = 0;
+        __threadfence();
+        *fresh = true;
+        return (int)best;
+    }
+    *fresh = false;
+    return -1;
+}
+
+// Each contact's extended contact's slot and its counts before this place's deposits, taken from the lane that holds them.
+__device__ __forceinline__ void parents(const Contacts* cs, u32 nc, int lane, const int slot[2], u32 cn[2][9], int pslot[2], u32 pcn[2][9]) {
+    for (int q = 0; q < 2; q++) {
+        const int c = lane + 32 * q;
+        const u32 rf = c < (int)nc ? cs->refi[c] : 255u;
+        const int src = (int)(rf & 31), sq = (int)((rf >> 5) & 1);
+        const int s0 = __shfl_sync(0xffffffffu, slot[0], src), s1 = __shfl_sync(0xffffffffu, slot[1], src);
+        pslot[q] = rf == 255u ? -1 : (sq ? s1 : s0);
+        for (int r = 0; r < 9; r++) {
+            const u32 v0 = __shfl_sync(0xffffffffu, cn[0][r], src), v1 = __shfl_sync(0xffffffffu, cn[1][r], src);
+            pcn[q][r] = sq ? v1 : v0;
+        }
     }
 }
 
@@ -550,8 +674,13 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                                          const u64* __restrict__ EX, const unsigned short* __restrict__ open2, u32 learn,
                                          Tables1 t1, const Contacts1* __restrict__ c1, const int* __restrict__ w10,
                                          const u64* __restrict__ g10, int* out_w1, u64* out_g1, i64* out_news1,
-                                         const unsigned char* __restrict__ octet_of, u32* out_trace) {
+                                         const unsigned char* __restrict__ octet_of, u32* out_trace, unsigned long long* out_flow,
+                                         unsigned long long* out_cycles) {
+    // the warps' clock cycles by phase (main.rs TRACE `cycles`): the contacts' keys, the sites' lookups, the face and its steps,
+    // the deposits, and the rest of a place (its rings behind, its closure)
+    __shared__ unsigned long long scyc[5];
     __shared__ u32 strace[TRACE_W];
+    __shared__ unsigned long long sflow[5];
     __shared__ int sw[NWF];
     __shared__ u64 sh[NWF];
     __shared__ i64 ssave[MAXC], sloo[MAXC];
@@ -573,6 +702,8 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
     if (threadIdx.x < 2) snews1[threadIdx.x] = 0;
     for (int i = threadIdx.x; i < MAXC; i += blockDim.x) ssave[i] = sloo[i] = 0;
     for (int i = threadIdx.x; i < TRACE_W; i += blockDim.x) strace[i] = 0;
+    if (threadIdx.x < 5) sflow[threadIdx.x] = scyc[threadIdx.x] = 0;
+    unsigned long long cyc[5] = {0, 0, 0, 0, 0};
     const u64 stream = (u64)blockIdx.x * warps + warp;
     if (lane < LAGS) shist[warp][lane] = hist_all[stream * LAGS + lane];
     Delays* dw = &sdl[warp];
@@ -582,14 +713,15 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
     u32* hist = shist[warp];
     for (u32 j = 0; j < places; j++) {
         const unsigned short x = in[stream * places + j];
-        if ((x >> 15) & 1) {  // no unit here (a stream shorter than the section)
+        if (x & NONE) {  // no unit here (a stream shorter than the section)
             if (lane == 0) code[stream * places + j] = 0;
             continue;
         }
-        if ((x >> 8) & 1) {
+        if (x & START) {
             if (lane < LAGS) hist[lane] = 0xFFFFFFu;
             reset_delays(dw, lane);
         }
+        long long ck = clock64();
         const u32 u = x & 0xFF;
         const int dg[3] = {(int)(u % 5), (int)(u % 7), (int)(u % 9)};
         const bool measure = j >= places / 2, loo = (j & 3) == 0;
@@ -603,15 +735,24 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
         }
         i64 news = 0;
         u64 pre = 0x5151;
+        {
+            const long long now = clock64();
+            cyc[0] += now - ck;
+            ck = now;
+        }
         for (int k = 0; k < DIGITS; k++) {
             const int m = RING[k];
             const u32 open = k < 2 ? (1u << m) - 1 : open2[dg[0] * 7 + dg[1]];
             const int tk = dg[k];
             i64 ell[2][9];
+            u32 cn[2][9];
             int slot[2], bk[2];
             u64 key[2];
             i64 zp[9];
-            for (int r = 0; r < 9; r++) zp[r] = ell[0][r] = ell[1][r] = 0;
+            for (int r = 0; r < 9; r++) {
+                zp[r] = ell[0][r] = ell[1][r] = 0;
+                cn[0][r] = cn[1][r] = 0;
+            }
             for (int q = 0; q < 2; q++) {
                 int c = lane + 32 * q;
                 slot[q] = -1;
@@ -628,7 +769,10 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                         tot += cnt[r];
                     }
                     i64 lt = lgq((u64)(PRIOR * tot + m), LG);
-                    for (int r = 0; r < m; r++) ell[q][r] = lgq((u64)(PRIOR * cnt[r] + 1), LG) - lt;
+                    for (int r = 0; r < m; r++) {
+                        ell[q][r] = lgq((u64)(PRIOR * cnt[r] + 1), LG) - lt;
+                        cn[q][r] = cnt[r];
+                    }
                     bk[q] = bucketq(tot);
                 }
             }
@@ -639,6 +783,11 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                     i64 w = sw[(c * DIGITS + k) * BUCKETS + bk[q]];
                     for (int r = 0; r < m; r++) zp[r] += w * ell[q][r];
                 }
+            }
+            {
+                const long long now = clock64();
+                cyc[1] += now - ck;
+                ck = now;
             }
             // the place's reach on this ring: the sources of the deepest standing contact with a site; the face's exponent there
             int dep = 0;
@@ -707,13 +856,70 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                     for (int r = 0; r < m; r++) gf += t[r] * (zraw[r] >> FB);
                     step_exponent(&sw[fi], &sh[fi], gf >> FB);
                 }
-                // deposition at every store the place reached; a site not held is founded here
-                for (int q = 0; q < 2; q++) {
-                    int c = lane + 32 * q;
-                    if (!act[q]) continue;
-                    if (slot[q] >= 0) deposit_site(tab.t[k], k, (u64)slot[q], tk);
-                    else make_site(tab.t[k], tab.room[k], k, key[q], cs->uid[c], tk);
+                {
+                    const long long now = clock64();
+                    cyc[2] += now - ck;
+                    ck = now;
                 }
+                // deposition at every store the place reached; a site not held is founded here
+                if (!cs->transport) {
+                    for (int q = 0; q < 2; q++) {
+                        int c = lane + 32 * q;
+                        if (!act[q]) continue;
+                        if (slot[q] >= 0) deposit_site(tab.t[k], k, (u64)slot[q], tk);
+                        else make_site(tab.t[k], tab.room[k], k, key[q], cs->uid[c], tk);
+                    }
+                } else {
+                    // transport (level.rs `place`): the sites held deposit, what a fill releases passes to the extended contact's
+                    // site, and a site founded here is seeded from that site's counts before this place, an eighth, taken from it
+                    int pslot[2];
+                    u32 pcn[2][9];
+                    parents(cs, nc, lane, slot, cn, pslot, pcn);
+                    u32 rel[2][9];
+                    bool fell[2] = {false, false};
+                    for (int q = 0; q < 2; q++) {
+                        if (!act[q] || slot[q] < 0) continue;
+                        fell[q] = deposit_released(tab.t[k], k, (u64)slot[q], tk, rel[q]);
+                        atomicAdd(&sflow[0], 1ull);
+                    }
+                    __syncwarp();  // every lane's deposits stand before any release passes up (level.rs's order)
+                    for (int q = 0; q < 2; q++) {
+                        if (!fell[q]) continue;
+                        u64 total = 0;
+                        for (int r = 0; r < m; r++) total += rel[q][r];
+                        if (pslot[q] >= 0) {
+                            const u64 over = add_capped(tab.t[k], k, (u64)pslot[q], rel[q]);
+                            atomicAdd(&sflow[1], (unsigned long long)(total - over));
+                            atomicAdd(&sflow[3], (unsigned long long)over);
+                        } else {
+                            atomicAdd(&sflow[2], (unsigned long long)total);
+                        }
+                    }
+                    __syncwarp();  // and every release stands before a site is founded and seeded
+                    for (int q = 0; q < 2; q++) {
+                        int c = lane + 32 * q;
+                        if (!act[q] || slot[q] >= 0) continue;
+                        bool fresh = false;
+                        const int o = make_slot_open(tab.t[k], tab.room[k], k, key[q], cs->uid[c], &fresh);
+                        if (o < 0) continue;
+                        if (fresh && pslot[q] >= 0) {
+                            u32 want[9], got[9];
+                            for (int r = 0; r < 9; r++) want[r] = r < m ? pcn[q][r] / PRIOR : 0;
+                            take_counts(tab.t[k], k, (u64)pslot[q], want, got);
+                            add_capped(tab.t[k], k, (u64)o, got);
+                            u64 g = 0;
+                            for (int r = 0; r < m; r++) g += got[r];
+                            atomicAdd(&sflow[4], (unsigned long long)g);
+                        }
+                        deposit_site(tab.t[k], k, (u64)o, tk);
+                        atomicAdd(&sflow[0], 1ull);
+                    }
+                }
+            }
+            {
+                const long long now = clock64();
+                cyc[learn ? 3 : 2] += now - ck;
+                ck = now;
             }
             pre = mix(pre, (u64)dg[k] + 1);
         }
@@ -721,7 +927,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
         __syncwarp();
         if (lane == 0) {
             for (int l = LAGS - 1; l > 0; l--) hist[l] = hist[l - 1];
-            hist[0] = (u32)dg[0] | ((u32)dg[1] << 8) | ((u32)dg[2] << 16);
+            hist[0] = pack_digits((u32)dg[0], (u32)dg[1], (u32)dg[2]);
         }
         push_delays(dw, lane, u, news);
         if (dw->closed_now && c1->n > 0) {
@@ -731,9 +937,12 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                 atomicAdd((unsigned long long*)&snews1[1], 1ull);
             }
         }
+        cyc[4] += clock64() - ck;
     }
     if (lane < LAGS) hist_all[stream * LAGS + lane] = hist[lane];
     store_delays(dl + stream, dw, lane);
+    if (lane == 0)
+        for (int i = 0; i < 5; i++) atomicAdd(&scyc[i], cyc[i]);
     __syncthreads();
     for (int i = threadIdx.x; i < NW1; i += blockDim.x) {
         out_w1[(u64)blockIdx.x * NW1 + i] = sw1[i];
@@ -749,6 +958,8 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
         out_loo[(u64)blockIdx.x * MAXC + i] = sloo[i];
     }
     for (int i = threadIdx.x; i < TRACE_W; i += blockDim.x) out_trace[(u64)blockIdx.x * TRACE_W + i] = strace[i];
+    if (threadIdx.x < 5) out_flow[(u64)blockIdx.x * 5 + threadIdx.x] = sflow[threadIdx.x];
+    if (threadIdx.x < 5) out_cycles[(u64)blockIdx.x * 5 + threadIdx.x] = scyc[threadIdx.x];
 }
 
 // The slots each contact holds (level.rs `Sites::held`): `idx_of[uid]` the contact's index in the section's list (255: none), the counts
@@ -883,11 +1094,148 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_release(u32* hist_all
         __syncwarp();
         if (lane == 0) {
             for (int l = LAGS - 1; l > 0; l--) hist[l] = hist[l - 1];
-            hist[0] = (u32)(u % 5) | ((u32)(u % 7) << 8) | ((u32)(u % 9) << 16);
+            hist[0] = pack_digits(u % 5, u % 7, u % 9);
         }
         push_delays(dw, lane, u, drawn);
         if (dw->closed_now && c1->n > 0) upper_close(dw, t1, c1, sw1, sg1, false, LG, EX, octet_of, lane);
     }
     if (lane < LAGS) hist_all[stream * LAGS + lane] = hist[lane];
     store_delays(dl + stream, dw, lane);
+}
+
+// The face of ring k after the digits chained into `pre`, over the standing contacts that hold the place (the writer's face, as
+// level_release reads it): each open residue's mass in `e` and their sum returned; `dep` the sources of the deepest one there.
+__device__ u64 probe_face(const Tables& tab, const Contacts* cs, const int* w0, const u64* LG, const u64* EX, u32 nc, int lane,
+                          const u64 hr[2], const bool act[2], int k, u64 pre, u32 open, u64 e[9], int* dep_out) {
+    const int m = RING[k];
+    i64 zp[9], ell[2][9], wq[2];
+    int slot[2];
+    for (int r = 0; r < 9; r++) zp[r] = ell[0][r] = ell[1][r] = 0;
+    int dep = 0;
+    for (int q = 0; q < 2; q++) {
+        int c = lane + 32 * q;
+        slot[q] = -1;
+        wq[q] = 0;
+        if (!act[q]) continue;
+        u64 key = mix(hr[q], mix(pre, (u64)k + 77));
+        int s = find_site(tab.t[k], tab.room[k], k, key, cs->uid[c]);
+        if (s < 0) continue;
+        slot[q] = s;
+        dep = max(dep, __popc(cs->mask[c]));
+        const u32* sl = tab.t[k] + (u64)s * SLOTW[k];
+        u32 tot = 0, cnt[9];
+        for (int r = 0; r < m; r++) {
+            cnt[r] = count_of(sl, r);
+            tot += cnt[r];
+        }
+        i64 lt = lgq((u64)(PRIOR * tot + m), LG);
+        wq[q] = w0[(c * DIGITS + k) * BUCKETS + bucketq(tot)];
+        for (int r = 0; r < m; r++) ell[q][r] = lgq((u64)(PRIOR * cnt[r] + 1), LG) - lt;
+    }
+    if (cs->gain) gains(cs, nc, lane, ell, slot);
+    for (int q = 0; q < 2; q++)
+        if (slot[q] >= 0)
+            for (int r = 0; r < m; r++) zp[r] += wq[q] * ell[q][r];
+    i64 z[9];
+    const int rr = min(wmax(dep), REACH - 1);
+    const i64 f = w0[NW + k * REACH + (cs->reach == 2 ? 0 : rr)];
+    for (int r = 0; r < m; r++) {
+        z[r] = wsum(zp[r]) >> FB;
+        if (cs->reach) z[r] = (z[r] * f) >> FB;
+    }
+    *dep_out = rr;
+    return face(z, m, open, e, EX);
+}
+
+// A probe of her rows with no deposit (main.rs `observe … probe=1`): at every place the arrived octet's code at the writer's face,
+// the face's mass on the octets that are no text (past 0x7F, and control octets but tab, newline and return) over its whole word,
+// in 2^-48, and the place's reach on the first ring. The rows' units then pass behind as the section's do.
+extern "C" __global__ void __launch_bounds__(768, 1) level_probe(const unsigned short* __restrict__ in, u32 places, u32* hist_all,
+                                         Delays* dl, Tables tab, const Contacts* __restrict__ cs, const int* __restrict__ w0,
+                                         const u64* __restrict__ LG, const u64* __restrict__ EX,
+                                         const unsigned short* __restrict__ open2, const unsigned char* __restrict__ octet_of,
+                                         int* out_code, u64* out_foreign, unsigned char* out_reach) {
+    __shared__ u32 shist[32][LAGS];
+    extern __shared__ unsigned char dyn[];
+    Delays* sdl = (Delays*)dyn;
+    const int lane = threadIdx.x & 31, warp = threadIdx.x >> 5, warps = blockDim.x >> 5;
+    const u64 stream = (u64)blockIdx.x * warps + warp;
+    u32* hist = shist[warp];
+    if (lane < LAGS) hist[lane] = hist_all[stream * LAGS + lane];
+    Delays* dw = &sdl[warp];
+    load_delays(dw, dl + stream, lane);
+    __syncwarp();
+    const u32 nc = cs->n;
+    for (u32 j = 0; j < places; j++) {
+        const unsigned short x = in[stream * places + j];
+        if (x & NONE) {
+            if (lane == 0) {
+                out_code[stream * places + j] = 0;
+                out_foreign[stream * places + j] = 0;
+                out_reach[stream * places + j] = 0;
+            }
+            continue;
+        }
+        if (x & START) {
+            if (lane < LAGS) hist[lane] = 0xFFFFFFu;
+            reset_delays(dw, lane);
+            __syncwarp();
+        }
+        const u32 u = x & 0xFF;
+        const u32 lk = lock_of(dw, lane);
+        u64 hr[2];
+        bool act[2];
+        for (int q = 0; q < 2; q++) {
+            int c = lane + 32 * q;
+            act[q] = c < (int)nc && cs->standing[c] && (!(cs->mask[c] & COPY) || lk);
+            hr[q] = act[q] ? contact_hash(cs->seed[c], cs->mask[c], hist, lk & 0xFFFF, dw) : 0;
+        }
+        const int dg[3] = {(int)(u % 5), (int)(u % 7), (int)(u % 9)};
+        // the arrived octet's code, ring by ring along its word
+        i64 news = 0;
+        u64 e0[9], e[9];
+        int dep0 = 0, dep = 0;
+        const u64 s0 = probe_face(tab, cs, w0, LG, EX, nc, lane, hr, act, 0, 0x5151, (1u << RING[0]) - 1, e0, &dep0);
+        news += codeq(s0, e0[dg[0]], LG);
+        {
+            u64 pre = mix(0x5151, (u64)dg[0] + 1);
+            u64 s1 = probe_face(tab, cs, w0, LG, EX, nc, lane, hr, act, 1, pre, (1u << RING[1]) - 1, e, &dep);
+            news += codeq(s1, e[dg[1]], LG);
+            pre = mix(pre, (u64)dg[1] + 1);
+            u64 s2 = probe_face(tab, cs, w0, LG, EX, nc, lane, hr, act, 2, pre, open2[dg[0] * 7 + dg[1]], e, &dep);
+            news += codeq(s2, e[dg[2]], LG);
+        }
+        // the face's mass on the octets that are no text, over its whole word
+        u64 foreign = 0;
+        for (int r0 = 0; r0 < RING[0]; r0++) {
+            const u64 p0 = (e0[r0] << FB) / s0;
+            const u64 pre1 = mix(0x5151, (u64)r0 + 1);
+            u64 e1[9];
+            const u64 s1 = probe_face(tab, cs, w0, LG, EX, nc, lane, hr, act, 1, pre1, (1u << RING[1]) - 1, e1, &dep);
+            for (int r1 = 0; r1 < RING[1]; r1++) {
+                const u64 p1 = (e1[r1] << FB) / s1;
+                const u32 open = open2[r0 * 7 + r1];
+                u64 e2[9];
+                const u64 s2 = probe_face(tab, cs, w0, LG, EX, nc, lane, hr, act, 2, mix(pre1, (u64)r1 + 1), open, e2, &dep);
+                for (int r2 = 0; r2 < RING[2]; r2++) {
+                    if (!((open >> r2) & 1)) continue;
+                    const unsigned char o = octet_of[(r0 * 7 + r1) * 9 + r2];
+                    const bool plain = (o >= 0x20 && o < 0x7F) || o == 9 || o == 10 || o == 13;
+                    if (!plain) foreign += p0 * p1 * ((e2[r2] << FB) / s2);
+                }
+            }
+        }
+        if (lane == 0) {
+            out_code[stream * places + j] = (int)news;
+            out_foreign[stream * places + j] = foreign;
+            out_reach[stream * places + j] = (unsigned char)dep0;
+        }
+        __syncwarp();
+        if (lane == 0) {
+            for (int l = LAGS - 1; l > 0; l--) hist[l] = hist[l - 1];
+            hist[0] = pack_digits((u32)dg[0], (u32)dg[1], (u32)dg[2]);
+        }
+        push_delays(dw, lane, u, news);
+        __syncwarp();
+    }
 }

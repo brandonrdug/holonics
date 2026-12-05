@@ -84,10 +84,10 @@ fn observe_into(lvl: &mut Level, cl: &mut level::CardLevel, rows: &[store::Row],
     let saved = cl.save_hist()?;
     let mut by: BTreeMap<String, (i64, u64)> = BTreeMap::new();
     for (ci, chunk) in rows.chunks(streams).enumerate() {
-        let mut input = vec![1u16 << 15; streams * places];
+        let mut input = vec![level::NONE; streams * places];
         for (s, row) in chunk.iter().enumerate() {
             for (j, &u) in row.text.iter().take(places).enumerate() {
-                input[s * places + j] = u16::from(u) | if j == 0 { 1 << 8 } else { 0 };
+                input[s * places + j] = u16::from(u) | if j == 0 { level::START } else { 0 };
             }
         }
         let code = cl.section(lvl, &input, false)?;
@@ -104,6 +104,60 @@ fn observe_into(lvl: &mut Level, cl: &mut level::CardLevel, rows: &[store::Row],
     }
     cl.load_hist(&saved)?;
     Ok(by)
+}
+
+/// The card's probe of her rows (`level_probe`): by slice, the code at the writer's face, the face's mass on octets that are no text
+/// over all places and over the plain places (the place's own octet and the eight behind printable, tab, newline or return), and the
+/// plain places' mass by the reach of the deepest contact holding them on the first ring. Sums of whole quantities, printed whole.
+fn probe_rows(lvl: &Level, cl: &mut level::CardLevel, rows: &[store::Row]) -> Res<()> {
+    let streams = cl.streams();
+    let places = cl.places as usize;
+    let plain = |o: u8| (0x20..0x7F).contains(&o) || o == b'\t' || o == b'\n' || o == b'\r';
+    let one = 2f64.powi(48);
+    // by slice: places, code in 2^-16 bits, mass everywhere, plain places, mass at plain places
+    let mut by: BTreeMap<String, [f64; 5]> = BTreeMap::new();
+    let mut by_reach: BTreeMap<u8, [f64; 2]> = BTreeMap::new();
+    let t0 = std::time::Instant::now();
+    for chunk in rows.chunks(streams) {
+        let mut input = vec![level::NONE; streams * places];
+        for (s, row) in chunk.iter().enumerate() {
+            for (j, &u) in row.text.iter().take(places).enumerate() {
+                input[s * places + j] = u16::from(u) | if j == 0 { level::START } else { 0 };
+            }
+        }
+        let (code, foreign, reach) = cl.probe(lvl, &input)?;
+        for (s, row) in chunk.iter().enumerate() {
+            let e = by.entry(row.slice.clone()).or_default();
+            for j in 1..row.text.len().min(places) {
+                let i = s * places + j;
+                e[0] += 1.0;
+                e[1] += f64::from(code[i]);
+                e[2] += foreign[i] as f64 / one;
+                if j >= 8 && row.text[j - 8..=j].iter().all(|&o| plain(o)) {
+                    e[3] += 1.0;
+                    e[4] += foreign[i] as f64 / one;
+                    let b = by_reach.entry(reach[i]).or_default();
+                    b[0] += 1.0;
+                    b[1] += foreign[i] as f64 / one;
+                }
+            }
+        }
+    }
+    println!("PROBE read on the card in {} ms", t0.elapsed().as_millis());
+    println!("PROBE slice places code | mass on octets that are no text: everywhere | plain places' share, mass there");
+    for (k, e) in &by {
+        let n = e[0].max(1.0);
+        println!(
+            "PROBE {k} {} {:.4} | {:.4} | {:.3} {:.4}",
+            e[0], e[1] / n / 65536.0 * std::f64::consts::LN_2, e[2] / n, e[3] / n, e[4] / e[3].max(1.0)
+        );
+    }
+    let all: f64 = by_reach.values().map(|b| b[0]).sum();
+    println!("PROBE_REACH reach | share of plain places | mass on octets that are no text there");
+    for (r, b) in &by_reach {
+        println!("PROBE_REACH {r} | {:.3} | {:.4}", b[0] / all.max(1.0), b[1] / b[0].max(1.0));
+    }
+    Ok(())
 }
 
 fn store_label(r: &store::Row) -> String {
@@ -127,11 +181,11 @@ fn write(lvl: &mut Level, cl: &mut level::CardLevel, panel: &[store::Prompt], n:
     let saved = cl.save_hist()?;
     let mut out = Vec::new();
     for chunk in panel.chunks(streams) {
-        let mut input = vec![1u16 << 15; streams * places];
+        let mut input = vec![level::NONE; streams * places];
         for (s, p) in chunk.iter().enumerate() {
             let tail = &p.prompt[p.prompt.len().saturating_sub(places)..];
             for (j, &u) in tail.iter().enumerate() {
-                input[s * places + j] = u16::from(u) | if j == 0 { 1 << 8 } else { 0 };
+                input[s * places + j] = u16::from(u) | if j == 0 { level::START } else { 0 };
             }
         }
         cl.section(lvl, &input, false)?;
@@ -249,6 +303,10 @@ fn live(args: &[String]) -> Res<()> {
         Some("2") => lvl.face_alone = true,
         _ => {}
     }
+    // `transport=1`: a fill's release passes to the extended contact's site, and a new site is seeded from it
+    if o.get("transport").is_some_and(|v| v == "1") {
+        lvl.transport = true;
+    }
     // each contact read by what it adds over the contact it extends is the law; `by_gain=0` reads every contact whole
     if o.get("by_gain").is_some_and(|v| v == "0") {
         lvl.by_gain = false;
@@ -281,7 +339,7 @@ fn live(args: &[String]) -> Res<()> {
                 for j in 0..cut_places {
                     match diet.next(c) {
                         Ok((u, start, slice)) => {
-                            input[s * cut_places + j] = u16::from(u) | if start { 1 << 8 } else { 0 };
+                            input[s * cut_places + j] = u16::from(u) | if start { level::START } else { 0 };
                             slices[s * cut_places + j] = slice;
                         }
                         Err(e) => {
@@ -305,11 +363,14 @@ fn live(args: &[String]) -> Res<()> {
     );
     let t0 = Instant::now();
     let mut read_octets: u64 = 0;
+    let mut cpu_ticks: u64 = 0;
     for sec in 0..sections {
         let ts = Instant::now();
         let (input, slices) = rx.recv().map_err(|e| e.to_string())??;
         let tin = ts.elapsed();
         cl.trace.iter_mut().for_each(|t| *t = 0);
+        cl.cycles = [0; 5];
+        lvl.flow = [0; 5];
         let code = cl.section(&mut lvl, &input, true)?;
         let tcard = ts.elapsed() - tin;
         read_octets += input.len() as u64;
@@ -343,15 +404,31 @@ fn live(args: &[String]) -> Res<()> {
             ),
             &by,
         );
+        // the host's own work this lap: its threads' CPU time (/proc/self/stat, user and system, in ticks of 10 ms)
+        let cpu_now = std::fs::read_to_string("/proc/self/stat")
+            .ok()
+            .and_then(|t| {
+                let f: Vec<&str> = t.rsplit(')').next()?.split_whitespace().collect();
+                Some(f.get(11)?.parse::<u64>().ok()? + f.get(12)?.parse::<u64>().ok()?)
+            })
+            .unwrap_or(0);
+        let cpu_lap = cpu_now.saturating_sub(cpu_ticks);
+        cpu_ticks = cpu_now;
         // the lap's activity whole, a histogram a ring, with the wall clock to align the card's own samples (gpu.csv)
         let w = holonics_hnn::level::REACH;
         let hist = |v: &[u64]| v.iter().map(u64::to_string).collect::<Vec<_>>().join(",");
         let (reach, hold) = cl.trace.split_at(holonics_hnn::level::DIGITS * w);
         let hw = hold.len() / holonics_hnn::level::DIGITS;
         println!(
-            "TRACE {} t={} reach={} | {} | {} holding={} | {} | {}",
+            "TRACE {} t={} host_cpu_ms={} wall_ms={} cycles_m={} flow={} reach={} | {} | {} holding={} | {} | {}",
             lvl.lap,
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis()),
+            cpu_lap * 10,
+            ts.elapsed().as_millis(),
+            // millions of the warps' clock cycles by phase: keys, lookups, face and steps, deposits, the rest
+            hist(&cl.cycles.map(|c| c / 1_000_000)),
+            // deposited, passed up, released with no site above, refused by a full site above, seeded down
+            hist(&lvl.flow),
             hist(&reach[..w]),
             hist(&reach[w..2 * w]),
             hist(&reach[2 * w..]),
@@ -425,6 +502,10 @@ fn observe_cmd(args: &[String]) -> Res<()> {
             }
         }
     }
+    // `probe=1`: the face's mass on octets that are no text at every place of the rows, read on the card
+    if o.get("probe").is_some_and(|v| v == "1") {
+        return probe_rows(&lvl, &mut cl, &rows);
+    }
     let mut sink = o.get("out").map(|_| Vec::new());
     let by = observe_into(&mut lvl, &mut cl, &rows, &mut sink)?;
     print_by("HELD", &by);
@@ -452,10 +533,10 @@ fn observe_cmd(args: &[String]) -> Res<()> {
         for wv in 0..waves {
             cl.load_stores(&stores)?;
             let wave: Vec<(usize, &store::Row)> = slices.values().filter_map(|v| v.get(wv).copied()).collect();
-            let mut input = vec![1u16 << 15; streams * places];
+            let mut input = vec![level::NONE; streams * places];
             for (s, (_, row)) in wave.iter().enumerate() {
                 for (j, &u) in row.text.iter().take(places).enumerate() {
-                    input[s * places + j] = u16::from(u) | if j == 0 { 1 << 8 } else { 0 };
+                    input[s * places + j] = u16::from(u) | if j == 0 { level::START } else { 0 };
                 }
             }
             let mut lv = lvl.clone();
@@ -649,10 +730,12 @@ fn check(args: &[String]) -> Res<()> {
     cpu.by_reach = opts(args).get("by_reach").is_none_or(|v| v != "0");
     cpu.face_alone = opts(args).get("by_reach").is_some_and(|v| v == "2");
     cpu.by_gain = opts(args).get("by_gain").is_none_or(|v| v != "0");
+    cpu.transport = opts(args).get("transport").is_some_and(|v| v == "1");
     let mut gpu = Level::new(0, true);
     gpu.by_reach = cpu.by_reach;
     gpu.face_alone = cpu.face_alone;
     gpu.by_gain = cpu.by_gain;
+    gpu.transport = cpu.transport;
     gpu.contacts = cpu.contacts.clone();
     gpu.upper.contacts = cpu.upper.contacts.clone();
     gpu.upper.by_futures = cpu.upper.by_futures;
@@ -667,7 +750,7 @@ fn check(args: &[String]) -> Res<()> {
         push(&mut hist, u, c);
         cpu.close(&mut hist, true);
     }
-    let input: Vec<u16> = text.iter().enumerate().map(|(j, &u)| u16::from(u) | if j == 0 { 1 << 8 } else { 0 }).collect();
+    let input: Vec<u16> = text.iter().enumerate().map(|(j, &u)| u16::from(u) | if j == 0 { level::START } else { 0 }).collect();
     let gpu_code = cl.section(&mut gpu, &input, true)?;
     let differ = (0..places as usize).filter(|&j| i64::from(gpu_code[j]) != cpu_code[j]).count();
     // the census of slots by contact, on both

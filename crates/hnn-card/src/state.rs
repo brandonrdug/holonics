@@ -76,9 +76,10 @@ pub fn save(dir: &str, lvl: &Level, cl: &CardLevel) -> Res<()> {
         u8::from(lvl.upper.by_futures)
     ));
     p.push_str(&format!(
-        "part\tname=face\tobject=face\tlaw=ratio-of-ratios\treads=sites\tdrives=receipt\tbuckets={BUCKETS}\tgrain=16\tstep=receipt-over-root-square\trate=2^-8\tleak=2^-12\tby_reach={}\tby_gain={}\tw={}\tg2={}\n",
+        "part\tname=face\tobject=face\tlaw=ratio-of-ratios\treads=sites\tdrives=receipt\tbuckets={BUCKETS}\tgrain=16\tstep=receipt-over-root-square\trate=2^-8\tleak=2^-12\tby_reach={}\tby_gain={}\ttransport={}\tw={}\tg2={}\n",
         if !lvl.by_reach { 0 } else if lvl.face_alone { 2 } else { 1 },
         u8::from(lvl.by_gain),
+        u8::from(lvl.transport),
         list(lvl.face_w.iter().flatten()),
         list(lvl.face_g2.iter().flatten())
     ));
@@ -184,6 +185,7 @@ pub fn load(dir: &str) -> Res<Loaded> {
             Some("face") => {
                 // a state that does not say how its face reads its contacts was trained on each contact whole
                 lvl.by_gain = kv.get("by_gain").is_some_and(|v| *v == "1");
+                lvl.transport = kv.get("transport").is_some_and(|v| *v == "1");
                 if let (Some(on), Some(w), Some(g2)) = (kv.get("by_reach"), kv.get("w"), kv.get("g2")) {
                     let (w, g2): (Vec<i32>, Vec<u64>) = (nums(w), nums(g2));
                     lvl.by_reach = *on == "1" || *on == "2";
