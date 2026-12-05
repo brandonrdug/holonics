@@ -438,6 +438,11 @@ pub struct Level {
     pub by_reach: bool,
     /// The face's own exponent, one a ring, not read by reach (an arm that tells the reach from the scale it carries).
     pub face_alone: bool,
+    /// Each contact read by what it adds over the contact it extends (`Level::references`): its term is
+    /// `w_c (ell_c(r) - ell_ref(c)(r))` where the contact it extends holds the place, else its whole ratio (the law, December 5,
+    /// §27: held code 0.05 lower at a fixed structure and half the face's mass on octets that are no text after plain text). Off,
+    /// every contact's whole ratio, which counts the evidence of the contacts it contains again.
+    pub by_gain: bool,
 }
 
 /// The face's step on one exponent: its receipt moment `g = sum_r t_r ell_r` over the running root square of that moment, at a rate
@@ -492,6 +497,7 @@ impl Level {
             face_g2: [[0; REACH]; DIGITS],
             by_reach: true,
             face_alone: false,
+            by_gain: true,
         };
         l.add(0, true, ONE as i32);
         l
@@ -533,6 +539,20 @@ impl Level {
 
     /// One place: the face reads the unit `u` ring by ring and, where `read.learn`, steps and charges every store it reached.
     /// Returns the place's news in `2^-FACE_BITS` of a bit.
+    /// The contact each contact extends: the deepest standing contact whose sources are a proper part of its own (the lowest index
+    /// on a tie), none for the contact of no sources. Read where `by_gain`.
+    pub fn references(&self) -> Vec<Option<usize>> {
+        let n = self.contacts.len();
+        (0..n)
+            .map(|i| {
+                let mi = self.contacts[i].mask;
+                (0..n)
+                    .filter(|&j| j != i && self.contacts[j].standing && self.contacts[j].mask & !mi == 0 && self.contacts[j].mask != mi)
+                    .max_by_key(|&j| (self.contacts[j].mask.count_ones(), std::cmp::Reverse(j)))
+            })
+            .collect()
+    }
+
     pub fn place(&mut self, hist: &History, u: u8, read: Read) -> i64 {
         let n = self.contacts.len();
         let d = word(u);
@@ -544,6 +564,7 @@ impl Level {
         let mut key = vec![0u64; n];
         let mut bk = vec![0usize; n];
         let mut ell = vec![[0i64; 9]; n];
+        let refs = if self.by_gain { self.references() } else { vec![None; n] };
         for k in 0..DIGITS {
             let m = RINGS[k] as usize;
             let open = open_sites(k, &d[..k]);
@@ -563,6 +584,17 @@ impl Level {
                         ell[i][r] = lg(u64::from(PRIOR * self.sites[k].count(s, r) + 1)) - lt;
                     }
                     bk[i] = bucket(tot);
+                }
+            }
+            // each contact by what it adds over the contact it extends, where that contact holds the place
+            let whole = ell.clone();
+            for i in 0..n {
+                if let Some(j) = refs[i] {
+                    if slot[i] != usize::MAX && slot[j] != usize::MAX {
+                        for r in 0..m {
+                            ell[i][r] = whole[i][r] - whole[j][r];
+                        }
+                    }
                 }
             }
             let mut zraw = [0i64; 9];
@@ -936,6 +968,9 @@ impl Level {
         let open = open_sites(k, d);
         let mut zraw = [0i64; 9];
         let mut reach = 0usize;
+        let n = self.contacts.len();
+        // each standing contact's site here, its ratio and its exponent
+        let mut held: Vec<Option<([i64; 9], i64)>> = vec![None; n];
         for (i, c) in self.contacts.iter().enumerate() {
             if !c.standing {
                 continue;
@@ -945,9 +980,19 @@ impl Level {
                 reach = reach.max(c.mask.count_ones() as usize);
                 let tot = self.sites[k].charge(s);
                 let lt = lg(u64::from(PRIOR * tot + m as u32));
-                let w = i64::from(c.w[k][bucket(tot)]);
+                let mut l = [0i64; 9];
                 for r in 0..m {
-                    zraw[r] += w * (lg(u64::from(PRIOR * self.sites[k].count(s, r) + 1)) - lt);
+                    l[r] = lg(u64::from(PRIOR * self.sites[k].count(s, r) + 1)) - lt;
+                }
+                held[i] = Some((l, i64::from(c.w[k][bucket(tot)])));
+            }
+        }
+        let refs = if self.by_gain { self.references() } else { vec![None; n] };
+        for i in 0..n {
+            if let Some((l, w)) = held[i] {
+                let base = refs[i].and_then(|j| held[j]).map(|(lj, _)| lj);
+                for r in 0..m {
+                    zraw[r] += w * (l[r] - base.map_or(0, |b| b[r]));
                 }
             }
         }

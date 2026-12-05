@@ -54,13 +54,15 @@ struct Contacts {
     standing: [u32; MAXC],
     n: u32,
     reach: u32,
+    refi: [u32; MAXC],
+    gain: u32,
 }
 
 crate::arg!(Tables, Tables1);
 
 impl Default for Contacts {
     fn default() -> Self {
-        Contacts { uid: [0; MAXC], mask: [0; MAXC], seed: [0; MAXC], standing: [0; MAXC], n: 0, reach: 0 }
+        Contacts { uid: [0; MAXC], mask: [0; MAXC], seed: [0; MAXC], standing: [0; MAXC], n: 0, reach: 0, refi: [255; MAXC], gain: 0 }
     }
 }
 
@@ -342,6 +344,12 @@ impl<'c> CardLevel<'c> {
         }
         cs.n = level.contacts.len() as u32;
         cs.reach = if !level.by_reach { 0 } else if level.face_alone { 2 } else { 1 };
+        cs.gain = u32::from(level.by_gain);
+        if level.by_gain {
+            for (i, r) in level.references().into_iter().enumerate() {
+                cs.refi[i] = r.map_or(255, |j| j as u32);
+            }
+        }
         let mut words = vec![0u64; self.contacts.len];
         // SAFETY of the copy: `Contacts` is plain integers laid out as the kernel's struct; the buffer is whole in 8-byte words.
         let bytes: &[u8] = unsafe_bytes(&cs);

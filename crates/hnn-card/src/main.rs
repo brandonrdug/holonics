@@ -249,6 +249,10 @@ fn live(args: &[String]) -> Res<()> {
         Some("2") => lvl.face_alone = true,
         _ => {}
     }
+    // each contact read by what it adds over the contact it extends is the law; `by_gain=0` reads every contact whole
+    if o.get("by_gain").is_some_and(|v| v == "0") {
+        lvl.by_gain = false;
+    }
     // `futures=1`: level 1 names the particles by their futures (its units and level 0's names behind)
     if o.get("futures").is_some_and(|v| v == "1") {
         lvl.upper.by_futures = true;
@@ -568,9 +572,11 @@ fn check(args: &[String]) -> Res<()> {
     // the face's own exponent by reach read and stepped on both (`by_reach=0` without it, `by_reach=2` one a ring)
     cpu.by_reach = opts(args).get("by_reach").is_none_or(|v| v != "0");
     cpu.face_alone = opts(args).get("by_reach").is_some_and(|v| v == "2");
+    cpu.by_gain = opts(args).get("by_gain").is_none_or(|v| v != "0");
     let mut gpu = Level::new(0, true);
     gpu.by_reach = cpu.by_reach;
     gpu.face_alone = cpu.face_alone;
+    gpu.by_gain = cpu.by_gain;
     gpu.contacts = cpu.contacts.clone();
     gpu.upper.contacts = cpu.upper.contacts.clone();
     gpu.upper.by_futures = cpu.upper.by_futures;

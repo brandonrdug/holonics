@@ -51,7 +51,30 @@ struct Contacts {
     u32 standing[MAXC];
     u32 n;
     u32 reach;  // the face's exponent is read and stepped: 1 by reach, 2 one a ring (level.rs `by_reach`, `face_alone`)
+    u32 refi[MAXC];  // the contact each contact extends, by index, 255 for none (level.rs `Level::references`)
+    u32 gain;        // each contact read by what it adds over the contact it extends (level.rs `by_gain`)
 };
+
+// Each contact's ratio less the ratio of the contact it extends, where both hold the place (level.rs `by_gain`): the warp's lanes
+// hand each other the ratios, so every lane takes part.
+__device__ __forceinline__ void gains(const Contacts* cs, u32 nc, int lane, i64 ell[2][9], const int slot[2]) {
+    i64 base[2][9];
+    int bslot[2];
+    for (int q = 0; q < 2; q++) {
+        const int c = lane + 32 * q;
+        const u32 rf = c < (int)nc ? cs->refi[c] : 255u;
+        const int src = (int)(rf & 31), sq = (int)((rf >> 5) & 1);
+        const int s0 = __shfl_sync(0xffffffffu, slot[0], src), s1 = __shfl_sync(0xffffffffu, slot[1], src);
+        bslot[q] = rf == 255u ? -1 : (sq ? s1 : s0);
+        for (int r = 0; r < 9; r++) {
+            const i64 v0 = __shfl_sync(0xffffffffu, ell[0][r], src), v1 = __shfl_sync(0xffffffffu, ell[1][r], src);
+            base[q][r] = sq ? v1 : v0;
+        }
+    }
+    for (int q = 0; q < 2; q++)
+        if (slot[q] >= 0 && bslot[q] >= 0)
+            for (int r = 0; r < 9; r++) ell[q][r] -= base[q][r];
+}
 
 __device__ __forceinline__ u64 mix(u64 h, u64 v) {
     u64 x = (h ^ v) * 0x9E3779B97F4A7C15ull;
@@ -584,7 +607,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
             int slot[2], bk[2];
             u64 key[2];
             i64 zp[9];
-            for (int r = 0; r < 9; r++) zp[r] = 0;
+            for (int r = 0; r < 9; r++) zp[r] = ell[0][r] = ell[1][r] = 0;
             for (int q = 0; q < 2; q++) {
                 int c = lane + 32 * q;
                 slot[q] = -1;
@@ -603,10 +626,14 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                     i64 lt = lgq((u64)(PRIOR * tot + m), LG);
                     for (int r = 0; r < m; r++) ell[q][r] = lgq((u64)(PRIOR * cnt[r] + 1), LG) - lt;
                     bk[q] = bucketq(tot);
-                    if (cs->standing[c]) {
-                        i64 w = sw[(c * DIGITS + k) * BUCKETS + bk[q]];
-                        for (int r = 0; r < m; r++) zp[r] += w * ell[q][r];
-                    }
+                }
+            }
+            if (cs->gain) gains(cs, nc, lane, ell, slot);
+            for (int q = 0; q < 2; q++) {
+                int c = lane + 32 * q;
+                if (slot[q] >= 0 && cs->standing[c]) {
+                    i64 w = sw[(c * DIGITS + k) * BUCKETS + bk[q]];
+                    for (int r = 0; r < m; r++) zp[r] += w * ell[q][r];
                 }
             }
             // the place's reach on this ring: the sources of the deepest standing contact with a site; the face's exponent there
@@ -744,7 +771,7 @@ extern "C" __global__ void purge(u32* t, u64 slots, int k, const u32* __restrict
 // Writing: the same face run forward. Warp w continues stream w from the units behind it (`hist_all`, left there by a section that
 // read its prompt), releasing `n` units: each ring's site drawn from the face given the sites already released, the unit named by
 // its word (`octet_of`, 315 words, 255 where a word names no octet), pushed behind, and written to `out`. Nothing is deposited.
-extern "C" __global__ void level_release(u32* hist_all, Delays* dl, Tables tab, const Contacts* __restrict__ cs,
+extern "C" __global__ void __launch_bounds__(768, 1) level_release(u32* hist_all, Delays* dl, Tables tab, const Contacts* __restrict__ cs,
                                          const int* __restrict__ w0, const u64* __restrict__ LG, const u64* __restrict__ EX,
                                          const unsigned short* __restrict__ open2, const unsigned char* __restrict__ octet_of,
                                          u64 seed, u32 n, unsigned char* out, Tables1 t1, const Contacts1* __restrict__ c1,
@@ -783,15 +810,19 @@ extern "C" __global__ void level_release(u32* hist_all, Delays* dl, Tables tab, 
         for (int k = 0; k < DIGITS; k++) {
             const int m = RING[k];
             const u32 open = k < 2 ? (1u << m) - 1 : open2[dg[0] * 7 + dg[1]];
-            i64 zp[9];
-            for (int r = 0; r < 9; r++) zp[r] = 0;
+            i64 zp[9], ell[2][9], wq[2];
+            int slot[2];
+            for (int r = 0; r < 9; r++) zp[r] = ell[0][r] = ell[1][r] = 0;
             int dep = 0;
             for (int q = 0; q < 2; q++) {
                 int c = lane + 32 * q;
+                slot[q] = -1;
+                wq[q] = 0;
                 if (!act[q]) continue;
                 u64 key = mix(hr[q], mix(pre, (u64)k + 77));
                 int s = find_site(tab.t[k], tab.room[k], k, key, cs->uid[c]);
                 if (s < 0) continue;
+                slot[q] = s;
                 dep = max(dep, __popc(cs->mask[c]));
                 const u32* sl = tab.t[k] + (u64)s * SLOTW[k];
                 u32 tot = 0, cnt[9];
@@ -800,9 +831,13 @@ extern "C" __global__ void level_release(u32* hist_all, Delays* dl, Tables tab, 
                     tot += cnt[r];
                 }
                 i64 lt = lgq((u64)(PRIOR * tot + m), LG);
-                i64 w = w0[(c * DIGITS + k) * BUCKETS + bucketq(tot)];
-                for (int r = 0; r < m; r++) zp[r] += w * (lgq((u64)(PRIOR * cnt[r] + 1), LG) - lt);
+                wq[q] = w0[(c * DIGITS + k) * BUCKETS + bucketq(tot)];
+                for (int r = 0; r < m; r++) ell[q][r] = lgq((u64)(PRIOR * cnt[r] + 1), LG) - lt;
             }
+            if (cs->gain) gains(cs, nc, lane, ell, slot);
+            for (int q = 0; q < 2; q++)
+                if (slot[q] >= 0)
+                    for (int r = 0; r < m; r++) zp[r] += wq[q] * ell[q][r];
             i64 z[9];
             u64 e[9];
             const int rr = min(wmax(dep), REACH - 1);
