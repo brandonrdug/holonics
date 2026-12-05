@@ -398,6 +398,8 @@ pub struct Level {
     pub total: u64,
     /// The particles (the last two closed, the open one) stand in the trials' pool beside the units behind and the locked ring.
     pub particles: bool,
+    /// Trials extend every standing contact alike, not the best saving most often.
+    pub even: bool,
 }
 
 /// The face's step on one exponent: its receipt moment `g = sum_r t_r ell_r` over the running root square of that moment, at a rate
@@ -446,6 +448,7 @@ impl Level {
             room_price: Some(ROOM_PRICE),
             total: 0,
             particles: false,
+            even: false,
         };
         l.add(0, true, ONE as i32);
         l
@@ -695,7 +698,9 @@ impl Level {
         while added < TRIAL && tries < 4000 {
             tries += 1;
             let x = self.rnd();
-            let a = self.contacts[order[skew(x, ns).min(ns - 1)]].mask;
+            // the standing contact extended: by its saving's rank (the first winner most often), or alike where `even`
+            let pick_a = if self.even { (x % ns as u64) as usize } else { skew(x, ns).min(ns - 1) };
+            let a = self.contacts[order[pick_a]].mask;
             let mask = if self.rnd() % 2 == 0 || ns < 2 {
                 // the base source: the locked delay ring's unit one draw in eight (`agent-inferred`: it stands among the
                 // near lags, which the skewed draw takes about that often each), else a ring of a unit behind
@@ -716,7 +721,7 @@ impl Level {
                 }
             } else {
                 let x = self.rnd();
-                a | self.contacts[order[skew(x, ns).min(ns - 1)]].mask
+                a | self.contacts[order[if self.even { (x % ns as u64) as usize } else { skew(x, ns).min(ns - 1) }]].mask
             };
             if mask == 0 || mask.count_ones() > MOST_SOURCES || have.contains(&mask) {
                 continue;

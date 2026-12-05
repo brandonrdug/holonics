@@ -236,6 +236,8 @@ fn live(args: &[String]) -> Res<()> {
     }
     // `particles=1`: the particles stand in the trials' pool
     lvl.particles = o.get("particles").is_some_and(|v| v == "1");
+    // `even=1`: trials extend every standing contact alike
+    lvl.even = o.get("even").is_some_and(|v| v == "1");
     // `futures=1`: level 1 names the particles by their futures (its units and level 0's names behind)
     if o.get("futures").is_some_and(|v| v == "1") {
         lvl.upper.by_futures = true;

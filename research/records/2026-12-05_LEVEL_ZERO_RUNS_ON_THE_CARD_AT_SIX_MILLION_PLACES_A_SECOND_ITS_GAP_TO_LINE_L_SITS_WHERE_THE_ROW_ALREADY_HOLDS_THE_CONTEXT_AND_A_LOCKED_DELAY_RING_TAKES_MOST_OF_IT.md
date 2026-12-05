@@ -356,3 +356,12 @@ them beside the long products (§9, §11); founding's draw does not reach that s
 face cannot bridge (the tension of THE_LEVEL's founding line, not built) or one that covers the products of base sources (PR 1475
 §7.2) under the charge. The switch stays off.
 
+## 17. An even draw does not mend founding (L0X)
+
+Trials that extend every standing contact alike (`even=1`), not the best saving most often, one run each to lap 2750 under the room's
+charge. Guesses missed: without the particles in the pool (within 0.01 of the law's 1.457 and 1.463), 1.513; with them (at most 1.44),
+1.514 (the ranked draw with them: 1.526 and 1.551). The even draw spends its trials on contacts that save little and reaches neither the
+law's structure nor the particles' best. The ranked draw stays. Founding's draw is the level's open part: the structure that reads best
+(L0D's founded contacts with the particle contacts beside them, by command: 1.403 at lap 2750) is not one any draw read tonight
+reaches from nothing.
+
