@@ -309,6 +309,7 @@ fn live(args: &[String]) -> Res<()> {
         let ts = Instant::now();
         let (input, slices) = rx.recv().map_err(|e| e.to_string())??;
         let tin = ts.elapsed();
+        cl.trace.iter_mut().for_each(|t| *t = 0);
         let code = cl.section(&mut lvl, &input, true)?;
         let tcard = ts.elapsed() - tin;
         read_octets += input.len() as u64;
@@ -341,6 +342,22 @@ fn live(args: &[String]) -> Res<()> {
                 ts.elapsed().as_millis()
             ),
             &by,
+        );
+        // the lap's activity whole, a histogram a ring, with the wall clock to align the card's own samples (gpu.csv)
+        let w = holonics_hnn::level::REACH;
+        let hist = |v: &[u64]| v.iter().map(u64::to_string).collect::<Vec<_>>().join(",");
+        let (reach, hold) = cl.trace.split_at(holonics_hnn::level::DIGITS * w);
+        let hw = hold.len() / holonics_hnn::level::DIGITS;
+        println!(
+            "TRACE {} t={} reach={} | {} | {} holding={} | {} | {}",
+            lvl.lap,
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis()),
+            hist(&reach[..w]),
+            hist(&reach[w..2 * w]),
+            hist(&reach[2 * w..]),
+            hist(&hold[..hw]),
+            hist(&hold[hw..2 * hw]),
+            hist(&hold[2 * hw..])
         );
         for e in lvl.events.drain(..) {
             println!("EVENT {e}");
@@ -468,72 +485,101 @@ fn tail(lvl: &Level, rows: &[store::Row]) -> Res<()> {
     let one = (1u64 << (3 * holonics_hnn::word::FACE_BITS)) as f64;
     let plain = |o: u8| (0x20..0x7F).contains(&o) || o == b'\t' || o == b'\n' || o == b'\r';
     let control = |o: u8| !plain(o) && o < 0x80;
-    // by slice: places, code, mass past 0x7F, count past 0x7F, control mass, control count; plain places, their mass past 0x7F and control
-    let mut by: BTreeMap<String, [f64; 10]> = BTreeMap::new();
-    // at plain places, by the sources the deepest contact with a site reads: places, mass past 0x7F and control, code
-    let mut by_reach: BTreeMap<u32, [f64; 9]> = BTreeMap::new();
-    // on each ring, at every place a standing contact holds: places, arrivals the deepest contact had not met, the face's mass on
-    // what it had not met
-    let mut novel = [[0f64; 3]; 3];
-    // the joints: places read, places where the gain's coefficients differ from the counting numbers, their summed difference, and
-    // the most siblings on one reference, summed
-    let mut joints = [0f64; 4];
-    // the multiplicity of each holding contact's evidence, its siblings, and the contacts holding a place, summed
-    let mut mult = [0f64; 3];
-    for row in rows {
-        let mut h = holonics_hnn::level::empty_history();
-        let e = by.entry(row.slice.clone()).or_default();
-        for (j, &u) in row.text.iter().enumerate() {
-            if j > 0 {
-                let p = lvl.octets(&h, 1 << holonics_hnn::word::FACE_BITS);
-                let high: u64 = p[0x80..].iter().sum();
-                let ctl: u64 = (0..0x80).filter(|&o| control(o as u8)).map(|o| p[o]).sum();
-                e[0] += 1.0;
-                e[1] -= (p[usize::from(u)].max(1) as f64 / one).ln();
-                e[2] += high as f64 / one;
-                e[3] += f64::from(u8::from(u >= 0x80));
-                e[4] += ctl as f64 / one;
-                e[5] += f64::from(u8::from(control(u)));
-                if j >= 8 && row.text[j - 8..=j].iter().all(|&o| plain(o)) {
-                    e[6] += 1.0;
-                    e[7] += high as f64 / one;
-                    e[8] += ctl as f64 / one;
-                    // of it, the foreign octets that share the arrived octet's first two digits: the mass the last ring gives away
-                    let same: u64 = (0..256usize).filter(|&o| !plain(o as u8) && o % 5 == usize::from(u) % 5 && o % 7 == usize::from(u) % 7).map(|o| p[o]).sum();
-                    e[9] += same as f64 / one;
-                    let b = by_reach.entry(lvl.reach(&h)).or_default();
-                    b[0] += 1.0;
-                    b[1] += (high + ctl) as f64 / one;
-                    b[2] -= (p[usize::from(u)].max(1) as f64 / one).ln();
-                    // the same face with every exponent scaled by 3/2, 2 and 3: its tail and its code
-                    for (i, sc) in [3i64, 4, 6].into_iter().enumerate() {
-                        let q = lvl.octets(&h, (sc << holonics_hnn::word::FACE_BITS) / 2);
-                        let foreign: u64 = (0..256).filter(|&o| !plain(o as u8)).map(|o| q[o]).sum();
-                        b[3 + 2 * i] += foreign as f64 / one;
-                        b[4 + 2 * i] -= (q[usize::from(u)].max(1) as f64 / one).ln();
+    type Acc = (BTreeMap<String, [f64; 10]>, BTreeMap<u32, [f64; 9]>, [[f64; 3]; 3], [f64; 4], [f64; 3]);
+    // the rows read on every thread of the host, each a share of the rows, and the shares' sums added: sums of whole counts, so
+    // the order they are added in changes nothing but the last bits of a float a printed reading rounds away
+    let work = |part: usize, parts: usize| -> Acc {
+        // by slice: places, code, mass past 0x7F, count past 0x7F, control mass, control count; plain places, their mass past 0x7F and control
+        let mut by: BTreeMap<String, [f64; 10]> = BTreeMap::new();
+        // at plain places, by the sources the deepest contact with a site reads: places, mass past 0x7F and control, code
+        let mut by_reach: BTreeMap<u32, [f64; 9]> = BTreeMap::new();
+        // on each ring, at every place a standing contact holds: places, arrivals the deepest contact had not met, the face's mass on
+        // what it had not met
+        let mut novel = [[0f64; 3]; 3];
+        // the joints: places read, places where the gain's coefficients differ from the counting numbers, their summed difference, and
+        // the most siblings on one reference, summed
+        let mut joints = [0f64; 4];
+        // the multiplicity of each holding contact's evidence, its siblings, and the contacts holding a place, summed
+        let mut mult = [0f64; 3];
+        for row in rows.iter().skip(part).step_by(parts) {
+            let mut h = holonics_hnn::level::empty_history();
+            let e = by.entry(row.slice.clone()).or_default();
+            for (j, &u) in row.text.iter().enumerate() {
+                if j > 0 {
+                    let p = lvl.octets(&h, 1 << holonics_hnn::word::FACE_BITS);
+                    let high: u64 = p[0x80..].iter().sum();
+                    let ctl: u64 = (0..0x80).filter(|&o| control(o as u8)).map(|o| p[o]).sum();
+                    e[0] += 1.0;
+                    e[1] -= (p[usize::from(u)].max(1) as f64 / one).ln();
+                    e[2] += high as f64 / one;
+                    e[3] += f64::from(u8::from(u >= 0x80));
+                    e[4] += ctl as f64 / one;
+                    e[5] += f64::from(u8::from(control(u)));
+                    if j >= 8 && row.text[j - 8..=j].iter().all(|&o| plain(o)) {
+                        e[6] += 1.0;
+                        e[7] += high as f64 / one;
+                        e[8] += ctl as f64 / one;
+                        // of it, the foreign octets that share the arrived octet's first two digits: the mass the last ring gives away
+                        let same: u64 = (0..256usize).filter(|&o| !plain(o as u8) && o % 5 == usize::from(u) % 5 && o % 7 == usize::from(u) % 7).map(|o| p[o]).sum();
+                        e[9] += same as f64 / one;
+                        let b = by_reach.entry(lvl.reach(&h)).or_default();
+                        b[0] += 1.0;
+                        b[1] += (high + ctl) as f64 / one;
+                        b[2] -= (p[usize::from(u)].max(1) as f64 / one).ln();
+                        // the same face with every exponent scaled by 3/2, 2 and 3: its tail and its code
+                        for (i, sc) in [3i64, 4, 6].into_iter().enumerate() {
+                            let q = lvl.octets(&h, (sc << holonics_hnn::word::FACE_BITS) / 2);
+                            let foreign: u64 = (0..256).filter(|&o| !plain(o as u8)).map(|o| q[o]).sum();
+                            b[3 + 2 * i] += foreign as f64 / one;
+                            b[4 + 2 * i] -= (q[usize::from(u)].max(1) as f64 / one).ln();
+                        }
                     }
                 }
-            }
-            if j > 0 {
-                let (miss, sib) = lvl.joints(&h);
-                let (mu, sb, held) = lvl.multiplicity(&h);
-                mult[0] += mu as f64;
-                mult[1] += sb as f64;
-                mult[2] += held as f64;
-                joints[0] += 1.0;
-                joints[1] += f64::from(u8::from(miss > 0));
-                joints[2] += miss as f64;
-                joints[3] += sib as f64;
-                for (k, x) in lvl.novelty(&h, u).iter().enumerate() {
-                    if let Some((arrived, mass)) = x {
-                        novel[k][0] += 1.0;
-                        novel[k][1] += f64::from(u8::from(*arrived));
-                        novel[k][2] += *mass as f64 / f64::from(1u32 << holonics_hnn::word::FACE_BITS);
+                if j > 0 {
+                    let (miss, sib) = lvl.joints(&h);
+                    let (mu, sb, held) = lvl.multiplicity(&h);
+                    mult[0] += mu as f64;
+                    mult[1] += sb as f64;
+                    mult[2] += held as f64;
+                    joints[0] += 1.0;
+                    joints[1] += f64::from(u8::from(miss > 0));
+                    joints[2] += miss as f64;
+                    joints[3] += sib as f64;
+                    for (k, x) in lvl.novelty(&h, u).iter().enumerate() {
+                        if let Some((arrived, mass)) = x {
+                            novel[k][0] += 1.0;
+                            novel[k][1] += f64::from(u8::from(*arrived));
+                            novel[k][2] += *mass as f64 / f64::from(1u32 << holonics_hnn::word::FACE_BITS);
+                        }
                     }
                 }
+                holonics_hnn::level::push(&mut h, u, 0);
             }
-            holonics_hnn::level::push(&mut h, u, 0);
         }
+        (by, by_reach, novel, joints, mult)
+    };
+    let parts = std::thread::available_parallelism().map_or(1, |n| n.get());
+    let shares: Vec<Acc> = std::thread::scope(|sc| {
+        let hs: Vec<_> = (0..parts).map(|p| sc.spawn(move || work(p, parts))).collect();
+        hs.into_iter().map(|h| h.join().expect("a share of the rows")).collect()
+    });
+    let mut by: BTreeMap<String, [f64; 10]> = BTreeMap::new();
+    let mut by_reach: BTreeMap<u32, [f64; 9]> = BTreeMap::new();
+    let (mut novel, mut joints, mut mult) = ([[0f64; 3]; 3], [0f64; 4], [0f64; 3]);
+    for (b, br, nv, jo, mu) in shares {
+        for (k, v) in b {
+            let e = by.entry(k).or_default();
+            e.iter_mut().zip(v).for_each(|(a, x)| *a += x);
+        }
+        for (k, v) in br {
+            let e = by_reach.entry(k).or_default();
+            e.iter_mut().zip(v).for_each(|(a, x)| *a += x);
+        }
+        for k in 0..3 {
+            novel[k].iter_mut().zip(nv[k]).for_each(|(a, x)| *a += x);
+        }
+        joints.iter_mut().zip(jo).for_each(|(a, x)| *a += x);
+        mult.iter_mut().zip(mu).for_each(|(a, x)| *a += x);
     }
     let jn = joints[0].max(1.0);
     println!(
