@@ -678,6 +678,25 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
     }
 }
 
+// The slots each contact holds (level.rs `Sites::held`): `idx_of[uid]` the contact's index in the section's list (255: none), the counts
+// summed into `out` a block at a time.
+extern "C" __global__ void census(const u32* __restrict__ t, u64 slots, int sw, const unsigned char* __restrict__ idx_of,
+                                  unsigned long long* out) {
+    __shared__ unsigned long long h[MAXC];
+    for (int i = threadIdx.x; i < MAXC; i += blockDim.x) h[i] = 0;
+    __syncthreads();
+    for (u64 s = (u64)blockIdx.x * blockDim.x + threadIdx.x; s < slots; s += (u64)gridDim.x * blockDim.x) {
+        u32 head = t[s * sw];
+        if (head != 0) {
+            unsigned char i = __ldg(idx_of + (head & 0xFFFF));
+            if (i < MAXC) atomicAdd(&h[i], 1ull);
+        }
+    }
+    __syncthreads();
+    for (int i = threadIdx.x; i < MAXC; i += blockDim.x)
+        if (h[i]) atomicAdd(out + i, h[i]);
+}
+
 // Empty every slot whose contact is marked in `dead` (a bit per contact id).
 extern "C" __global__ void purge(u32* t, u64 slots, int k, const u32* __restrict__ dead) {
     for (u64 s = (u64)blockIdx.x * blockDim.x + threadIdx.x; s < slots; s += (u64)gridDim.x * blockDim.x) {

@@ -189,6 +189,7 @@ pub fn load(dir: &str) -> Res<Loaded> {
                     loo: 0,
                     rate: kv["rate"].parse()?,
                     ever: true,
+                    held: 0,
                 };
                 for k in 0..DIGITS {
                     for b in 0..BUCKETS {

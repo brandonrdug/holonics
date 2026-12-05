@@ -362,6 +362,29 @@ impl<'c> CardLevel<'c> {
         Ok((w0, h0))
     }
 
+    /// The slots each of the level's contacts holds over every ring's store (`census`), into `Contact::held`, and the total.
+    pub fn held(&self, level: &mut Level) -> Result<()> {
+        let mut idx = vec![255u8; usize::from(u16::MAX) + 1];
+        for (i, c) in level.contacts.iter().enumerate() {
+            idx[c.uid as usize] = i as u8;
+        }
+        let map = Buffer::from(&idx)?;
+        let out: Buffer<u64> = Buffer::zeroed(MAXC)?;
+        let k = self.module.kernel("census")?;
+        for d in 0..3 {
+            let slots: u64 = 1 << self.rooms[d];
+            let sw = slot_words(d) as i32;
+            k.launch(self.card.multiprocessors * 8, 256, 0, &[&self.sites[d].ptr, &slots, &sw, &map.ptr, &out.ptr])?;
+        }
+        self.card.sync()?;
+        let h = out.all()?;
+        for (i, c) in level.contacts.iter_mut().enumerate() {
+            c.held = h[i];
+        }
+        level.total = self.rooms.iter().map(|&r| 1u64 << r).sum();
+        Ok(())
+    }
+
     /// Empty the sites of the contacts marked dead.
     pub fn purge(&self, dead: &[bool]) -> Result<()> {
         if !dead.iter().any(|&d| d) {

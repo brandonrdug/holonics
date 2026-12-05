@@ -321,3 +321,27 @@ The room's price is measured (L0B: a quarter of the room costs 0.072 nats, about
 of the slots costs the face about `0.05 f` nats a place. Founding owes that charge: a part kept by its saving over its upkeep, the
 upkeep here the room its sites hold.
 
+## 15. Founding charged for the room a contact holds (L0P, L0V)
+
+**The room's price at a fixed structure** (`L0P`; L0D's contacts and the particle contacts by command, lap 275, where runs agree to
+0.004): stores of `2^27`, `2^26` and `2^25` slots a ring read her held rows at 1.464, 1.476 and 1.503 and her diet at 1.180, 1.204 and
+1.239. A halving of the stores costs the held rows 0.012 nats and the diet 0.024 (L0B's 0.072 a quarter came from founding runs, inside
+founding's spread; guesses 0.020 and 0.045 missed on the low side). On the diet, which founding measures its savings on, a share `f`
+of the slots costs about `0.035 log2(1 / (1 - f))`, about `0.050 f`, bits a place.
+
+**Founding with that charge** (`L0V`): each lap a census counts the slots each contact holds over every ring's store (card and CPU
+agree); a contact's upkeep is its share of the slots at the room's price. A trial founds where its saving passes its upkeep, and a
+standing contact rests where its saving left out falls under it. Two runs from nothing to lap 2750:
+
+| | lap 1000 | lap 2500 | lap 2750 | standing at the end |
+|---|---|---|---|---|
+| founding without the charge, rest by balance (L0T, three runs) | 1.545 | 1.530 | 1.528 | 12 |
+| founding without rest by balance (L0U, two runs) | 1.517, 1.503 | 1.505, 1.493 | 1.703, 1.531 (a flood) | 37, 39 |
+| founding charged for room (L0V, two runs) | 1.474, 1.478 | 1.459, 1.470 | 1.457, 1.463 | 14, 17 |
+
+Guess: at most 1.48 at lap 2750 (held), the runs within 0.005 (missed by 0.001), no rise after a late founding (held: the held rows
+fall to the end in both runs, her diet's news 1.154 and 1.159 over laps 2700 to 2750). Founding by saving over upkeep, the theory's own
+rule, takes the level 0.07 under founding without it and within 0.06 of the best structure read tonight (1.403 at lap 2750 with the
+particle contacts by command, which these runs do not draw). It is the law as merged, with the price a measured number owed as the
+stores' own state.
+
