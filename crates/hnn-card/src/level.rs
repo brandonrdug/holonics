@@ -9,9 +9,9 @@ use holonics_hnn::upper::{DIGITS1, RINGS1};
 use holonics_hnn::word;
 
 pub const MAXC: usize = 64;
-/// Bytes of a stream's delay rings, closure and intent on the card (the kernel's `Delays`: nine 8-byte words, four 4-byte counts, the
-/// units and their charges).
-const DELAY_BYTES: usize = 9 * 8 + 4 * 4 + 2 * DELAYS;
+/// Bytes of a stream's delay rings, closure, names and intent on the card (the kernel's `Delays`: fourteen 8-byte words, six 4-byte
+/// counts, the units and their charges).
+const DELAY_BYTES: usize = 14 * 8 + 6 * 4 + 2 * DELAYS;
 const DELAY_WORDS: usize = DELAY_BYTES / 4;
 /// Level 1's contacts a section holds, and its exponents.
 pub const MAXC1: usize = 4;
@@ -21,7 +21,9 @@ pub const NW1: usize = MAXC1 * DIGITS1 * BUCKETS;
 #[derive(Clone, Copy)]
 struct Tables1 {
     t: [u64; 5],
+    f: [u64; 3],
     room: u32,
+    by_futures: u32,
 }
 
 #[repr(C)]
@@ -68,6 +70,9 @@ pub struct CardLevel<'c> {
     /// Level 1's stores, a ring each, and their room.
     pub sites1: Vec<Buffer<u32>>,
     pub room1: u32,
+    /// Level 1's future stores (the next particle's first octet, on rings 5, 7, 9), keyed by spelling.
+    pub futures: Vec<Buffer<u32>>,
+    octet_of: Buffer<u8>,
     pub blocks: u32,
     pub warps: u32,
     pub places: u32,
@@ -113,6 +118,12 @@ impl<'c> CardLevel<'c> {
             rooms,
             sites1,
             room1,
+            futures: (0..3).map(|k| Buffer::zeroed(slot_words(k) << room1)).collect::<Result<Vec<_>>>()?,
+            octet_of: Buffer::from(
+                &(0..315u32)
+                    .map(|i| holonics_hnn::boundary::octet([(i / 63) as u8, (i / 9 % 7) as u8, (i % 9) as u8]).unwrap_or(255))
+                    .collect::<Vec<u8>>(),
+            )?,
             blocks,
             warps,
             places,
@@ -167,7 +178,7 @@ impl<'c> CardLevel<'c> {
         let k = self.module.kernel("level_release")?;
         let shared = self.warps * DELAY_BYTES as u32;
         k.allow_shared(shared)?;
-        let t1 = self.tables1();
+        let t1 = self.tables1(level.upper.by_futures);
         k.launch(
             self.blocks,
             32 * self.warps,
@@ -234,13 +245,14 @@ impl<'c> CardLevel<'c> {
                 &self.ex.ptr,
                 &self.open2.ptr,
                 &u32::from(learn),
-                &self.tables1(),
+                &self.tables1(level.upper.by_futures),
                 &self.contacts1.ptr,
                 &self.w10.ptr,
                 &self.g10.ptr,
                 &self.out_w1.ptr,
                 &self.out_g1.ptr,
                 &self.out_news1.ptr,
+                &self.octet_of.ptr,
             ],
         )?;
         self.card.sync()?;
@@ -371,10 +383,12 @@ impl<'c> CardLevel<'c> {
         self.card.sync()
     }
 
-    fn tables1(&self) -> Tables1 {
+    fn tables1(&self, by_futures: bool) -> Tables1 {
         Tables1 {
             t: [self.sites1[0].ptr, self.sites1[1].ptr, self.sites1[2].ptr, self.sites1[3].ptr, self.sites1[4].ptr],
+            f: [self.futures[0].ptr, self.futures[1].ptr, self.futures[2].ptr],
             room: self.room1,
+            by_futures: u32::from(by_futures),
         }
     }
 
@@ -387,7 +401,7 @@ impl<'c> CardLevel<'c> {
         for (b, s) in self.sites.iter().zip(&stores.0) {
             b.put(0, s)?;
         }
-        for (b, s) in self.sites1.iter().zip(&stores.1) {
+        for (b, s) in self.sites1.iter().chain(&self.futures).zip(&stores.1) {
             if s.len() == b.len {
                 b.put(0, s)?;
             }
@@ -395,9 +409,9 @@ impl<'c> CardLevel<'c> {
         Ok(())
     }
 
-    /// Level 1's stores read back.
+    /// Level 1's stores read back: its five rings' stores, then its three future stores.
     pub fn stores1(&self) -> Result<Vec<Vec<u32>>> {
-        self.sites1.iter().map(Buffer::all).collect()
+        self.sites1.iter().chain(&self.futures).map(Buffer::all).collect()
     }
 }
 

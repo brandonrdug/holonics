@@ -269,3 +269,40 @@ held state.
 between sections. Cut on its own thread two sections ahead, a lap takes 81 ms with the card running 62, and the code is unchanged
 (lap 60's diet news 1.2390 against 1.2386).
 
+## 12. Founding run long settles, on a poor structure (L0T)
+
+Three runs of the merged law with founding (no structure by command), 2,750 laps each (2.7 G octets): her held rows 1.545, 1.546,
+1.545 at lap 1000 and 1.529, 1.527, 1.527 at lap 2750, each run founding 33 contacts and resting 22, 12 standing at the end. Long, the
+runs agree; they agree on a structure 0.13 worse than the best read tonight (L0D's by command with the particle contacts reads 1.403
+at the same lap, §11). The structure they settle on is the locked ring with near units and a chain of products of the units one to
+six behind (`L0T_T1.tsv`); resting by balance takes it to 12 contacts. Guess (a spread under 0.03, held) and its mean near 1.44
+(missed). Founding is the part of the level that most limits it: the law that founds by measured saving over one lap keeps what
+saves first and rests what saves little in its lap, and that is not the structure that reads best.
+
+## 13. Names by their futures (L1F); the lock read against the square-root floor
+
+Level 1's second form (PR 1480 section 7, item 1): a particle's name is located by deposition from what follows it. A future store,
+keyed by the particle's spelling, is charged at each closure with the octet that opened the next particle (on rings 5, 7, 9, chained
+as level 0's face is); the particle's name is the octet that store most often releases. Particles most often followed alike share a
+name (at most 257 names). Level 1 runs over names; level 0 can read the last two names (`level::NAME1`, `NAME2`) and level 1's released
+name (`INTENT`). The CPU tower and the card agree bit for bit with either naming (`hnn check futures=1`).
+
+[measured, `L1F`, at L0D's structure with the four particle contacts by command, lap 275; guess fixed at 07:09 UTC]
+
+| | held rows | the diet's news | level 1's code a name |
+|---|---|---|---|
+| F0, the structure (control) | 1.464 | 1.180 | |
+| F2, plus level 1 by futures and three contacts reading the names behind | 1.462 | 1.186 | 4.46 bits |
+| F1, as F2 plus three contacts reading level 1's released name | 1.459 | 1.193 | 4.45 bits |
+
+Both guesses (0.010 and 0.015 under) missed: 0.002 and 0.005, at the edge of the spread of a fixed structure (0.002 to 0.004), and
+the diet read while learning rose. A particle's most likely next octet is a summary level 0 already holds; the row itself, as the
+operand, and a name located among standing rows by its whole row (the review's founding of names where a row lies outside them) are
+what this naming leaves out. Both namings stay in the code (`futures=1`), level 1 unused by default.
+
+**The lock read against the square-root floor** (the review's item 3; `lock_floor.py`): for each ring length, the places whose unit
+equals the unit `n` behind against what independent phases give (`W p0`, `p0` the kind's own sum of squared octet shares), read as
+`(A - W p0)^2 / (W p0 (1 - p0))`, with no threshold by number. The strongest ring as a share of its ceiling: images 0.285 (length
+29, 82% agreeing), sound 0.210 (length 1, the wave's smoothness, then 2, 3 and 89), code 0.013 (lengths 1 to 6, indentation), dialogue
+0.005 (392), prose and the rest under 0.004. It reads what the charge census read (§4), without its eight.
+
