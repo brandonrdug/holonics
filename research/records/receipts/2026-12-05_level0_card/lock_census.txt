@@ -1,0 +1,10 @@
+books     places   40000  locked 0.978  charge 8+ 0.023  lengths at charge 8+: 65:19, 37:19, 114:14, 74:14, 66:13, 130:13
+web       places   40000  locked 0.973  charge 8+ 0.182  lengths at charge 8+: 474:348, 383:255, 202:234, 381:214, 36:195, 182:187
+science   places   40000  locked 0.973  charge 8+ 0.176  lengths at charge 8+: 232:481, 265:260, 253:234, 283:226, 113:176, 73:155
+theory    places   40000  locked 0.970  charge 8+ 0.040  lengths at charge 8+: 36:44, 102:35, 23:26, 33:21, 271:21, 68:21
+logic     places   40000  locked 0.972  charge 8+ 0.182  lengths at charge 8+: 439:138, 331:123, 56:83, 357:81, 36:78, 392:75
+code      places   40000  locked 0.975  charge 8+ 0.381  lengths at charge 8+: 1:304, 353:248, 295:244, 100:216, 471:186, 277:177
+wikidata  places   40000  locked 0.960  charge 8+ 0.357  lengths at charge 8+: 70:257, 69:245, 35:243, 36:234, 42:223, 48:220
+dialogue  places   40000  locked 0.974  charge 8+ 0.357  lengths at charge 8+: 392:2476, 406:897, 450:767, 368:687, 491:682, 409:645
+raster    places   40000  locked 0.996  charge 8+ 0.685  lengths at charge 8+: 29:13132, 60:942, 89:867, 31:783, 118:780, 1:663
+wave      places   40000  locked 0.998  charge 8+ 0.224  lengths at charge 8+: 1:578, 60:236, 61:183, 63:179, 62:135, 59:96

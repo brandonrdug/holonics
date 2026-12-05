@@ -70,6 +70,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "holonics-hnn"
+version = "0.1.0"
+
+[[package]]
+name = "holonics-hnn-card"
+version = "0.1.0"
+dependencies = [
+ "holonics-hnn",
+]
+
+[[package]]
 name = "num-bigint"
 version = "0.4.8"
 dependencies = [

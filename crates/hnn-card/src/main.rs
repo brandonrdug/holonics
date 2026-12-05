@@ -1,0 +1,432 @@
+//! `hnn`: the recomposed machine's commands (docs/THE_LEVEL.md). Six words:
+//!
+//! - `found OUT [rooms=a,b,c]`: a new state, the empty ring alone.
+//! - `live OUT STORE [from=STATE] [sections=N] [blocks=B] [warps=W] [places=P] [held=TSV] [panel=TSV] [every=E] [write=N]`: she
+//!   reads her store's diet on the card, a lap a section, founding at every lap; every `E` laps her held rows are read and the
+//!   panel is written; the state is saved at the end.
+//! - `write STATE PANEL N OUT`: each prompt of the panel continued `N` places (`OUT/forms.written`: label, prompt, write, reference).
+//! - `observe STATE HELD`: her held rows read with no deposit, the news by slice in nats a place.
+//! - `part STATE`: the state's parts.
+//! - `check`: the CPU reference and the card on one small stream, bit for bit.
+#![allow(clippy::disallowed_methods, clippy::disallowed_types, clippy::float_arithmetic, clippy::cast_precision_loss)]
+mod driver;
+mod level;
+mod state;
+mod store;
+
+use holonics_hnn::level::{empty_history, push, Level, Read};
+use std::collections::BTreeMap;
+use std::time::Instant;
+
+type Res<T> = Result<T, Box<dyn std::error::Error>>;
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    let word = args.get(1).map(String::as_str).unwrap_or("");
+    let result: Res<()> = match word {
+        "found" => found(&args[2..]),
+        "live" => live(&args[2..]),
+        "write" => write_cmd(&args[2..]),
+        "observe" => observe_cmd(&args[2..]),
+        "part" => part(&args[2..]),
+        "check" => check(&args[2..]),
+        _ => Err(format!("usage: hnn found|live|write|observe|part|check ...; got `{word}`").into()),
+    };
+    if let Err(e) = result {
+        eprintln!("hnn {word}: {e}");
+        std::process::exit(1);
+    }
+}
+
+/// `key=value` options after the positional words.
+fn opts(args: &[String]) -> BTreeMap<String, String> {
+    args.iter().filter_map(|a| a.split_once('=')).map(|(k, v)| (k.to_string(), v.to_string())).collect()
+}
+
+fn opt<T: std::str::FromStr>(o: &BTreeMap<String, String>, k: &str, d: T) -> T {
+    o.get(k).and_then(|v| v.parse().ok()).unwrap_or(d)
+}
+
+fn rooms(o: &BTreeMap<String, String>, d: [u32; 3]) -> [u32; 3] {
+    o.get("rooms").map_or(d, |v| {
+        let r: Vec<u32> = v.split(',').map(|x| x.parse().expect("rooms=a,b,c")).collect();
+        [r[0], r[1], r[2]]
+    })
+}
+
+fn found(args: &[String]) -> Res<()> {
+    let o = opts(args);
+    let r = rooms(&o, [24, 24, 24]);
+    let mut lvl = Level::new(0, true);
+    lvl.propose();
+    let card = driver::Card::open()?;
+    let cl = level::CardLevel::new(&card, r, 1, 1, 1)?;
+    state::save(&args[0], &lvl, &cl)?;
+    println!("FOUND {} rooms={:?}", args[0], r);
+    Ok(())
+}
+
+fn part(args: &[String]) -> Res<()> {
+    print!("{}", std::fs::read_to_string(format!("{}/PARTS", args[0]))?);
+    Ok(())
+}
+
+/// Her held rows read with no deposit on the card: the news of every place after the first, summed by slice.
+fn observe(lvl: &mut Level, cl: &mut level::CardLevel, rows: &[store::Row]) -> Res<BTreeMap<String, (i64, u64)>> {
+    observe_into(lvl, cl, rows, &mut None)
+}
+
+/// As `observe`, and each row's news place by place into `sink` (row index, place, news in 2^-16 of a bit).
+fn observe_into(lvl: &mut Level, cl: &mut level::CardLevel, rows: &[store::Row], sink: &mut Option<Vec<(usize, usize, i32)>>) -> Res<BTreeMap<String, (i64, u64)>> {
+    let streams = cl.streams();
+    let places = cl.places as usize;
+    let saved = cl.save_hist()?;
+    let mut by: BTreeMap<String, (i64, u64)> = BTreeMap::new();
+    for (ci, chunk) in rows.chunks(streams).enumerate() {
+        let mut input = vec![1u16 << 15; streams * places];
+        for (s, row) in chunk.iter().enumerate() {
+            for (j, &u) in row.text.iter().take(places).enumerate() {
+                input[s * places + j] = u16::from(u) | if j == 0 { 1 << 8 } else { 0 };
+            }
+        }
+        let code = cl.section(lvl, &input, false)?;
+        for (s, row) in chunk.iter().enumerate() {
+            let e = by.entry(row.slice.clone()).or_default();
+            for j in 1..row.text.len().min(places) {
+                e.0 += i64::from(code[s * places + j]);
+                e.1 += 1;
+                if let Some(v) = sink.as_mut() {
+                    v.push((ci * streams + s, j, code[s * places + j]));
+                }
+            }
+        }
+    }
+    cl.load_hist(&saved)?;
+    Ok(by)
+}
+
+fn store_label(r: &store::Row) -> String {
+    r.label.clone()
+}
+
+fn nats(sum: i64, n: u64) -> f64 {
+    sum as f64 / 65536.0 / n.max(1) as f64 * std::f64::consts::LN_2
+}
+
+fn print_by(tag: &str, by: &BTreeMap<String, (i64, u64)>) {
+    let (s, n) = by.values().fold((0i64, 0u64), |a, v| (a.0 + v.0, a.1 + v.1));
+    let parts: Vec<String> = by.iter().map(|(k, v)| format!("{k}={:.4}", nats(v.0, v.1))).collect();
+    println!("{tag} {} all={:.4} places={n}", parts.join(" "), nats(s, n));
+}
+
+/// Each prompt continued `n` places on the card: its prompt read with no deposit, then the face run forward.
+fn write(lvl: &mut Level, cl: &mut level::CardLevel, panel: &[store::Prompt], n: u32, seed: u64) -> Res<Vec<Vec<u8>>> {
+    let streams = cl.streams();
+    let places = cl.places as usize;
+    let saved = cl.save_hist()?;
+    let mut out = Vec::new();
+    for chunk in panel.chunks(streams) {
+        let mut input = vec![1u16 << 15; streams * places];
+        for (s, p) in chunk.iter().enumerate() {
+            let tail = &p.prompt[p.prompt.len().saturating_sub(places)..];
+            for (j, &u) in tail.iter().enumerate() {
+                input[s * places + j] = u16::from(u) | if j == 0 { 1 << 8 } else { 0 };
+            }
+        }
+        cl.section(lvl, &input, false)?;
+        let w = cl.release(lvl, n, seed)?;
+        for s in 0..chunk.len() {
+            out.push(w[s * n as usize..(s + 1) * n as usize].to_vec());
+        }
+    }
+    cl.load_hist(&saved)?;
+    Ok(out)
+}
+
+fn hex(b: &[u8]) -> String {
+    let mut s = String::from("hex:");
+    for x in b {
+        s.push_str(&format!("{x:02x}"));
+    }
+    s
+}
+
+fn shown(b: &[u8]) -> String {
+    String::from_utf8_lossy(b).replace('\n', "⏎").replace('\t', "⇥").replace('\r', "")
+}
+
+fn save_writes(out: &str, panel: &[store::Prompt], w: &[Vec<u8>]) -> Res<()> {
+    std::fs::create_dir_all(out)?;
+    let mut t = String::new();
+    for (p, w) in panel.iter().zip(w) {
+        t.push_str(&format!("{}\t{}\t{}\t{}\n", p.label, hex(&p.prompt), hex(w), hex(&p.reference)));
+    }
+    std::fs::write(format!("{out}/forms.written"), t)?;
+    Ok(())
+}
+
+fn print_writes(panel: &[store::Prompt], w: &[Vec<u8>], every_kind: usize) {
+    let mut seen: BTreeMap<String, usize> = BTreeMap::new();
+    for (p, w) in panel.iter().zip(w) {
+        let kind = p.label.split(':').nth(1).unwrap_or("").to_string();
+        let c = seen.entry(kind.clone()).or_default();
+        *c += 1;
+        if *c > every_kind {
+            continue;
+        }
+        let pr = &p.prompt[p.prompt.len().saturating_sub(80)..];
+        println!("WRITE {} PROMPT …{}", p.label, shown(pr));
+        println!("WRITE {} REFERENCE {}", p.label, shown(&p.reference[..p.reference.len().min(w.len())]));
+        println!("WRITE {} SHE WROTE {}", p.label, shown(w));
+    }
+}
+
+fn live(args: &[String]) -> Res<()> {
+    let out = &args[0];
+    let store_dir = &args[1];
+    let o = opts(&args[2..]);
+    let card = driver::Card::open()?;
+    let blocks: u32 = opt(&o, "blocks", card.multiprocessors);
+    let warps: u32 = opt(&o, "warps", 32);
+    let places: u32 = opt(&o, "places", 512);
+    let sections: u32 = opt(&o, "sections", 100);
+    let every: u32 = opt(&o, "every", 25);
+    let wn: u32 = opt(&o, "write", 256);
+    let (mut lvl, r, stores) = match o.get("from") {
+        Some(from) => state::load(from)?,
+        None => {
+            let mut l = Level::new(0, true);
+            l.propose();
+            (l, rooms(&o, [24, 24, 24]), None)
+        }
+    };
+    let mut cl = level::CardLevel::new(&card, r, blocks, warps, places)?;
+    if let Some(s) = stores {
+        cl.load_stores(&s)?;
+    }
+    let held = o.get("held").map(|p| store::rows(p)).transpose()?.unwrap_or_default();
+    let panel = o.get("panel").map(|p| store::prompts(p)).transpose()?.unwrap_or_default();
+    let mut diet = store::Diet::open(store_dir, opt(&o, "seed", 1))?;
+    let streams = cl.streams();
+    let mut cursors: Vec<store::Cursor> = (0..streams).map(|_| store::Cursor::default()).collect();
+    let (free, total) = card.memory()?;
+    println!(
+        "LIVE_OPEN card={} free={free} total={total} rooms={r:?} streams={streams} places={places} section_places={} contacts={}",
+        card.name,
+        streams * places as usize,
+        lvl.contacts.len()
+    );
+    let t0 = Instant::now();
+    let mut read_octets: u64 = 0;
+    for sec in 0..sections {
+        let ts = Instant::now();
+        let mut input = vec![0u16; streams * places as usize];
+        let mut slices = vec![0u8; streams * places as usize];
+        for (s, c) in cursors.iter_mut().enumerate() {
+            for j in 0..places as usize {
+                let (u, start, slice) = diet.next(c)?;
+                input[s * places as usize + j] = u16::from(u) | if start { 1 << 8 } else { 0 };
+                slices[s * places as usize + j] = slice;
+            }
+        }
+        let tin = ts.elapsed();
+        let code = cl.section(&mut lvl, &input, true)?;
+        let tcard = ts.elapsed() - tin;
+        read_octets += input.len() as u64;
+        let mut by: BTreeMap<String, (i64, u64)> = BTreeMap::new();
+        for (j, &c) in code.iter().enumerate() {
+            let e = by.entry(diet.name(slices[j]).to_string()).or_default();
+            e.0 += i64::from(c);
+            e.1 += 1;
+        }
+        let measured = streams * (places as usize - places as usize / 2);
+        let loos = streams * (places as usize).div_ceil(4);
+        let dead = lvl.decide(measured, loos);
+        cl.purge(&dead)?;
+        let standing = lvl.contacts.iter().filter(|c| c.standing).count();
+        print_by(
+            &format!(
+                "LAP {} octets={read_octets} standing={standing} founded={} rested={} ms_in={} ms_card={} ms={}",
+                lvl.lap,
+                lvl.founded,
+                lvl.rested,
+                tin.as_millis(),
+                tcard.as_millis(),
+                ts.elapsed().as_millis()
+            ),
+            &by,
+        );
+        for e in lvl.events.drain(..) {
+            println!("EVENT {e}");
+        }
+        if o.get("save_at").is_some_and(|v| v.split(',').any(|x| x == (sec + 1).to_string())) {
+            state::save(&format!("{out}_at{}", lvl.lap), &lvl, &cl)?;
+            println!("SAVED {out}_at{}", lvl.lap);
+        }
+        if (sec + 1) % every == 0 || sec + 1 == sections {
+            if !held.is_empty() {
+                let h = observe(&mut lvl, &mut cl, &held)?;
+                print_by(&format!("HELD {}", lvl.lap), &h);
+            }
+            if !panel.is_empty() {
+                let seed = u64::from(lvl.lap);
+                let w = write(&mut lvl, &mut cl, &panel, wn, seed)?;
+                save_writes(&format!("{out}/w_{}", lvl.lap), &panel, &w)?;
+                print_writes(&panel, &w, 1);
+            }
+        }
+    }
+    println!("LIVE_DONE laps={} octets={read_octets} s={}", lvl.lap, t0.elapsed().as_secs());
+    state::save(out, &lvl, &cl)?;
+    println!("SAVED {out}");
+    Ok(())
+}
+
+fn write_cmd(args: &[String]) -> Res<()> {
+    let (mut lvl, r, stores) = state::load(&args[0])?;
+    let panel = store::prompts(&args[1])?;
+    let n: u32 = args[2].parse()?;
+    let card = driver::Card::open()?;
+    let mut cl = level::CardLevel::new(&card, r, card.multiprocessors, 32, 512)?;
+    cl.load_stores(&stores.ok_or("a state without stores")?)?;
+    let w = write(&mut lvl, &mut cl, &panel, n, 1)?;
+    save_writes(&args[3], &panel, &w)?;
+    print_writes(&panel, &w, 2);
+    Ok(())
+}
+
+/// `observe STATE HELD [live]`: her held rows with no deposit; with `live`, each row read as she reads anything, depositing as she
+/// goes, and each row alone: the rows are read in waves of one row a slice (pieces of one document never share a wave), and the
+/// stores are put back as the state holds them before every wave, so no row reads another's deposits.
+fn observe_cmd(args: &[String]) -> Res<()> {
+    let (mut lvl, r, stores) = state::load(&args[0])?;
+    let stores = stores.ok_or("a state without stores")?;
+    let rows = store::rows(&args[1])?;
+    let card = driver::Card::open()?;
+    let mut cl = level::CardLevel::new(&card, r, card.multiprocessors, 24, 512)?;
+    cl.load_stores(&stores)?;
+    let o = opts(&args[2..]);
+    // `rest=locked`: the contacts that read the locked ring rest for this read (the state on disk is unchanged)
+    if o.get("rest").is_some_and(|v| v == "locked") {
+        for c in &mut lvl.contacts {
+            if c.mask & holonics_hnn::level::COPY != 0 {
+                c.standing = false;
+            }
+        }
+    }
+    let mut sink = o.get("out").map(|_| Vec::new());
+    let by = observe_into(&mut lvl, &mut cl, &rows, &mut sink)?;
+    print_by("HELD", &by);
+    let write_places = |path: &str, v: &[(usize, usize, i32)]| -> Res<()> {
+        let mut t = String::new();
+        for &(r, j, c) in v {
+            t.push_str(&format!("{}\t{j}\t{c}\n", store_label(&rows[r])));
+        }
+        std::fs::write(path, t)?;
+        Ok(())
+    };
+    if let (Some(path), Some(v)) = (o.get("out"), sink.as_ref()) {
+        write_places(&format!("{path}.frozen.tsv"), v)?;
+    }
+    if args.get(2).is_some_and(|a| a == "live") {
+        let mut live_places: Vec<(usize, usize, i32)> = Vec::new();
+        let mut slices: BTreeMap<String, Vec<(usize, &store::Row)>> = BTreeMap::new();
+        for (i, row) in rows.iter().enumerate() {
+            slices.entry(row.slice.clone()).or_default().push((i, row));
+        }
+        let waves = slices.values().map(Vec::len).max().unwrap_or(0);
+        let places = cl.places as usize;
+        let streams = cl.streams();
+        let mut live: BTreeMap<String, (i64, u64)> = BTreeMap::new();
+        for wv in 0..waves {
+            cl.load_stores(&stores)?;
+            let wave: Vec<(usize, &store::Row)> = slices.values().filter_map(|v| v.get(wv).copied()).collect();
+            let mut input = vec![1u16 << 15; streams * places];
+            for (s, (_, row)) in wave.iter().enumerate() {
+                for (j, &u) in row.text.iter().take(places).enumerate() {
+                    input[s * places + j] = u16::from(u) | if j == 0 { 1 << 8 } else { 0 };
+                }
+            }
+            let mut lv = lvl.clone();
+            let code = cl.section(&mut lv, &input, true)?;
+            for (s, (ri, row)) in wave.iter().enumerate() {
+                let e = live.entry(row.slice.clone()).or_default();
+                for j in 1..row.text.len().min(places) {
+                    e.0 += i64::from(code[s * places + j]);
+                    e.1 += 1;
+                    live_places.push((*ri, j, code[s * places + j]));
+                }
+            }
+        }
+        print_by("HELD_LIVE", &live);
+        if let Some(path) = o.get("out") {
+            write_places(&format!("{path}.live.tsv"), &live_places)?;
+        }
+    }
+    Ok(())
+}
+
+/// `check`: the CPU reference and the card read the same small stream from the same empty level, one walker of one warp, and
+/// every place's news and every exponent must agree.
+fn check(_args: &[String]) -> Res<()> {
+    let card = driver::Card::open()?;
+    println!("CARD {} multiprocessors={}", card.name, card.multiprocessors);
+    let places = 4096u32;
+    let mut text = Vec::new();
+    while text.len() < places as usize {
+        text.extend_from_slice(include_bytes!("../../hnn/src/level.rs"));
+    }
+    text.truncate(places as usize);
+    let mut cpu = Level::new(20, true);
+    cpu.propose();
+    // the locked ring read standing and on trial, alone and with the unit one behind, so the check reaches its every path
+    cpu.add(holonics_hnn::level::COPY, true, 1 << 14);
+    cpu.add(holonics_hnn::level::COPY | 0b111, true, 1 << 14);
+    cpu.add(holonics_hnn::level::COPY | 0b111_000, false, 0);
+    let mut gpu = Level::new(0, true);
+    gpu.contacts = cpu.contacts.clone();
+    gpu.next_uid = cpu.next_uid;
+    let mut cl = level::CardLevel::new(&card, [20, 20, 20], 1, 1, places)?;
+    let mut hist = empty_history();
+    let mut cpu_code = Vec::new();
+    for (j, &u) in text.iter().enumerate() {
+        let read = Read { learn: true, measure: j >= places as usize / 2, loo: j & 3 == 0 };
+        cpu_code.push(cpu.place(&hist, u, read));
+        push(&mut hist, u);
+    }
+    let input: Vec<u16> = text.iter().enumerate().map(|(j, &u)| u16::from(u) | if j == 0 { 1 << 8 } else { 0 }).collect();
+    let gpu_code = cl.section(&mut gpu, &input, true)?;
+    let differ = (0..places as usize).filter(|&j| i64::from(gpu_code[j]) != cpu_code[j]).count();
+    let wdiff = cpu
+        .contacts
+        .iter()
+        .zip(&gpu.contacts)
+        .filter(|(a, b)| a.w != b.w || a.g2 != b.g2 || a.save != b.save || a.loo != b.loo)
+        .count();
+    // the same face run forward: 256 units from the stream's end, the card's draw word for word
+    let seed = 7u64;
+    let mut rng = holonics_hnn::level::mix(seed, 1);
+    let mut draw = || {
+        rng ^= rng << 13;
+        rng ^= rng >> 7;
+        rng ^= rng << 17;
+        rng.wrapping_mul(0x2545_F491_4F6C_DD1D)
+    };
+    let mut cpu_w = Vec::new();
+    for _ in 0..256 {
+        let u = cpu.release(&hist, &mut draw);
+        cpu_w.push(u);
+        push(&mut hist, u);
+    }
+    let gpu_w = cl.release(&gpu, 256, seed)?;
+    let wdiffer = (0..256).filter(|&j| cpu_w[j] != gpu_w[j]).count();
+    println!("WRITE cpu  {}", shown(&cpu_w));
+    println!("WRITE card {}", shown(&gpu_w[..256]));
+    let cs: i64 = cpu_code.iter().sum();
+    let gs: i64 = gpu_code.iter().map(|&c| i64::from(c)).sum();
+    println!("CHECK places={places} differ={differ} contacts_differ={wdiff} writes_differ={wdiffer} cpu_bits={} card_bits={}", cs >> 16, gs >> 16);
+    if differ > 0 || wdiff > 0 || wdiffer > 0 {
+        return Err("the card and the CPU reference disagree".into());
+    }
+    Ok(())
+}

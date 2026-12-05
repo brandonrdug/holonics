@@ -1,0 +1,27 @@
+# Receipts: level 0 on the card (December 5)
+
+The record is
+[Level 0 runs on the card at six million places a second…](../../2026-12-05_LEVEL_ZERO_RUNS_ON_THE_CARD_AT_SIX_MILLION_PLACES_A_SECOND_ITS_GAP_TO_LINE_L_SITS_WHERE_THE_ROW_ALREADY_HOLDS_THE_CONTEXT_AND_A_LOCKED_DELAY_RING_TAKES_MOST_OF_IT.md).
+Her store, her held rows (`store600`) and the persistence panel are private and stay on the PC; these receipts hold only what was read
+off them.
+
+- `L0A.tsv`, `L0B.tsv`, `L0C.tsv`, `L0D.tsv`: each run's lines (`LAP` every lap for L0B to L0D and every 25th for L0A, `HELD` her held
+  rows with no deposit by slice in nats a place, `HELD_LIVE` the same rows read live each alone, `EVENT` foundings and rests).
+- `*.GUESS`: each run's guess, fixed before it ran.
+- `copy_gap.py` and `copy_gap_275.txt`: the code at lap 275 by how far back the row already holds the place's context, beside line L's
+  step 74 read by `read-strand-tension` on the same rows.
+- `persist_*.txt`: whether her writes keep the prompt's kind (`persist.py` of the observatory receipts), L0A, L0C, L0D at lap 275 and
+  line L at step 74.
+
+The runs, from the worktree's root, with `STORE` her store, `HELD` her held rows and `PANEL` the persistence panel:
+
+```bash
+PATH=/opt/cuda/bin:$PATH cargo build --release -p holonics-hnn-card
+target/release/hnn check
+target/release/hnn live OUT STORE sections=2750 every=25 warps=24 rooms=27,27,27 held=HELD panel=PANEL write=256 save_at=275
+target/release/hnn observe OUT_at275 HELD live out=PLACES
+python3 research/records/receipts/2026-12-05_level0_card/copy_gap.py HELD LINEL_ROWS NAME=PLACES.frozen.tsv ...
+```
+
+L0A was built without the delay rings and with founding by the grain alone; L0C added the delay rings; L0D is the law as merged
+(delay rings, founding by the contacts' own balance). L0B is L0A's law at stores of `2^25` slots.

@@ -16,7 +16,7 @@
 # count the code lines of each crate that hand a tolerance in by number (E5's `eps_bits` and `tolerance_bits`), and they
 # only fall.
 #
-# ceiling picked 13
+# ceiling picked 14
 # ceiling carrier 13
 # ceiling literal 0
 # ceiling dead 0
@@ -26,6 +26,10 @@
 # ceiling tolerances engine 2
 # ceiling tolerances engine-cuda 0
 # ceiling tolerances athena 0
+# ceiling shifts hnn 23
+# ceiling shifts hnn-card 41
+# ceiling tolerances hnn 0
+# ceiling tolerances hnn-card 0
 name	owner	value	class	need
 FACE_BITS	crates/engine/src/width.rs	16	picked	the root grain of states, faces, charts and currents. Its law: a state is a count in its lane's own power, the unit a lane's rms and never a place under the point (every read of a face is a ratio to the lane's power; Lean HNN/GrainRelation, lane_ratio_scale). Read (G-W3, the lead, November 21): rounding every state to 2^-5 moves the held code by under 0.0001 nats a place and to 2^-1 by 0.0012, so fifteen of its sixteen places under the point are read by nothing. Next read: each lane's rms beside the sweep written in places under it (G-R4, the second record of November 21, section 8)
 STATE_BITS	crates/engine/src/width.rs	16	picked	a class's share at a site; the face's grain under a second literal. Same law and read as FACE_BITS
@@ -79,3 +83,5 @@ WINDOW_LIMBS	crates/engine-cuda/kernels/field.cu	8	realization	the contact carri
 MOMENT_COEFFICIENT_BITS	crates/engine-cuda/kernels/field_moment.cuh	90	twin	= COEFFICIENT_BITS @ crates/engine/src/field/moment.rs
 MOMENT_RETURN_BITS	crates/engine-cuda/kernels/field_moment.cuh	84	twin	= RETURN_BITS @ crates/engine/src/field/moment.rs
 MOMENT_RETURN_RELEASE_BITS	crates/engine-cuda/kernels/field_moment.cuh	60	twin	= RETURN_RELEASE_BITS @ crates/engine/src/field/moment.rs
+FACE_BITS	crates/hnn/src/word.rs	16	picked	the recomposed level's face: logarithms of ratios of counts in 2^-16 of a bit (the recomposition plan of December 5, its face). Not derived: the counts are integers under 2^20, so the grid is far finer than a count's own step; next read: the level's held code with the face on 2^-8 beside 2^-16 (docs/THE_LEVEL.md)
+TABLE_BITS	crates/hnn/src/word.rs	10	realization	the chord tables of log2(1 + i/1024) and 2^(-i/1024): a chord's error lies under a hundredth of the face's grid (word::tests::a_chord_between_entries_stays_inside_the_grid), so the table keeps every place the face reads

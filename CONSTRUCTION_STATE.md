@@ -11,6 +11,16 @@ of November 5 to 13 at [`4ad4b800d`](https://github.com/brandonrdug/holonics/blo
 September 28 to November 2 at [`0a051ae5`](https://github.com/brandonrdug/holonics/blob/0a051ae5/CONSTRUCTION_STATE.md). The
 repository was reset on September 24; the pre-reset tree is [`13f8c734`](https://github.com/brandonrdug/holonics/tree/13f8c734).
 
+## December 5: the recomposition has begun on the card
+
+Athena is being recomposed from the objects as a tower of identical levels ([THE_LEVEL](docs/THE_LEVEL.md); `crates/hnn`,
+`crates/hnn-card`); line L is frozen at its step 74 as the control and takes no new code. Level 0 runs on the card at four to six
+million compared places a second, bit for bit with its CPU reference. On her held rows it reads 1.506 nats a place at her line's diet
+against line L's 1.314; at places whose context the row does not already hold it stands within 0.08 to 0.19 of line L, and a locked
+delay ring takes the copy places from 1.2-1.6 to 0.19-0.38 nats. Its writes keep their kind for a few places: a level with no held
+state. Open: the face's step is a rate by number, a site's upkeep (the room binds: a quarter of it costs 0.07 nats), the supply and
+the share between locks, closure and level 1 ([the record of December 5](research/records/2026-12-05_LEVEL_ZERO_RUNS_ON_THE_CARD_AT_SIX_MILLION_PLACES_A_SECOND_ITS_GAP_TO_LINE_L_SITS_WHERE_THE_ROW_ALREADY_HOLDS_THE_CONTEXT_AND_A_LOCKED_DELAY_RING_TAKES_MOST_OF_IT.md)).
+
 ## Where the work stands (December 3): her line hears joined passages whole beside a reader of her own places, she writes code lines and short moves whole, and she seldom writes a worked chain whole from the bare question
 
 Written from the records of the lead, who owns the line and its laps, and of the formal, the run-time and the senses' threads.

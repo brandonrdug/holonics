@@ -27,6 +27,12 @@ run guard-doctests env RUSTC_BOOTSTRAP=1 cargo test -p holonics-engine --doc
 run athena-guard-lints cargo clippy -p athena --all-targets --no-deps -- -D clippy::disallowed_types -D clippy::disallowed_methods \
   -D clippy::float_arithmetic
 run athena-tests cargo test -p athena
+# The recomposed machine (docs/THE_LEVEL.md, December 5): the law crate's tests and guard lints (no float, no file or process), and
+# the card crate's lints (the exterior: files, processes and printed floats are allowed by its own crate attribute).
+run hnn-tests cargo test -p holonics-hnn
+run hnn-guard-lints cargo clippy -p holonics-hnn --lib --no-deps -- -D clippy::disallowed_types -D clippy::disallowed_methods \
+  -D clippy::float_arithmetic
+run hnn-card-lints cargo clippy -p holonics-hnn-card --no-deps -- -D warnings
 run trunk-census-controls python3 tools/test_repo_census.py
 run travel-rank-controls python3 tools/test_state_travel.py
 run block-direction-controls python3 tools/test_block_directions.py
