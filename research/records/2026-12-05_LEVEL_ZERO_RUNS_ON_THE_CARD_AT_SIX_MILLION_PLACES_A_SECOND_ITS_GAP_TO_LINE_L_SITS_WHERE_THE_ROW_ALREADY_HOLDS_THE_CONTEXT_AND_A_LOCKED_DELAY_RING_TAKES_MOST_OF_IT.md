@@ -750,3 +750,51 @@ once, plus once for every contact above it whose reference does not contain it. 
 calibrating exponent of the formal thread's theorem is 1/2.17 = 0.46. The learned exponents are softer than that: the face's
 exponent by reach stands near 0.36 at the reaches most places take, and the standing contacts' exponents average 0.52, a product
 near 0.19. The multiplicity accounts for half the softness and leaves the rest unread.
+
+## 34. Transport in place of loss double counts: a child's halving loses resolution, not charge (TRN)
+
+The formal thread's `HNN/CrossingsAndFolds` (PR 1531) holds that nothing leaks to nothing: a site that gives up `l` of its charge `c`
+keeps `c - l` and its parent gains `l`. `transport=1` puts that in place of the fill's loss (`Level::transport`, `Sites::deposit_released`,
+`add_capped`, `take`; the card's `deposit_released`, `add_capped`, `take_counts`, `make_slot_open`, bit for bit with the CPU by
+`hnn check transport=1`; `transport_keeps_the_charge`). A fill's release (each count's `c - c/2`) passes to the site of the contact it
+extends at the same place, held under that site's fill, and a site founded where its extended contact holds the place is seeded with
+an eighth of that site's counts, taken from it. Each lap prints its flow (`TRACE … flow=`: deposited, passed up, released with no
+site above, refused by a full site above, seeded down).
+
+**The arms** (`TRN_*`, `TRN.GUESS`): transport against the law, from nothing to lap 2750, diet seeds 1 and 2, the persistence panel
+every 250 laps. Guess: the face's mass on octets that are no text after plain text at least 30 percent lower than the control's, seed
+for seed; the text writes' runs before their first such octet no shorter; the held rows within 0.01.
+
+**Her writes at lap 2750.** Both arms write surface patterns, and transport's cross genres more often. After the Solomon passage
+of the books row, transport (seed 1) wrote `Modeling in 2int law. The uninstall():⏎ text: 'ResourceUtils.addressStrange]` and the
+law `The dust owner, in decay, oral extent, Structures is much collapse.` After the wikidata row's place name, transport wrote
+`.m_Ptolet arith⏎ this.name=20⏎ this.code) const {g : R) :=` followed by indentation, and the law
+`metringUVectGE5Sitec orer kód ulice podle RÚ`. The text rows' runs before their first octet that is no text, laps 2000 to 2750, 32
+writes an arm (`runs_before.py`, `runs_before_TRN.txt`): 182 against 166 in seed 1 and 166 against 137 in seed 2. The control moves
+between 87 and 196 from one checkpoint to the next.
+
+**The reads** (the card's probe below, `probe_TRN.txt`). Held rows at lap 2750: 1.4179 against 1.3531 (seed 1), 1.4060 against
+1.3512 (seed 2). The control's step from one checkpoint to the next is near 0.003. Transport's held rows stand at 1.41 from lap 750,
+while the law's fall from 1.38 at lap 1000 to 1.35. The mass at plain places is 0.00477 against 0.00491 (3 percent lower) in seed 1
+and 0.00381 against 0.00507 (25 percent lower) in seed 2. The runs held and the other two parts of the guess missed. The change
+leaves the line.
+
+**Why.** Level 0 deposits each arrival at every contact that reaches the place, so the site of the contact a child extends already
+holds what the child holds, folded with its siblings. A child's halving loses its resolution, not the arrivals. Passing its release
+up counts them again. At lap 2750 (seed 1), 105 M a lap passed up on top of 186 M deposited, 29 M was refused by parent sites already
+at their fill, 27 M was released with no site above, and 62 M was seeded down. The stores' fill stood at 0.87, against the law's 0.78.
+A charge that is conserved by passing up needs each arrival held once along the nest: deposited at the deepest site that holds the
+place, and passed up to coarser sites as that site fills, so the nest becomes a cascade of time constants and the face counts each
+contact's evidence once. The probe reads that evidence counted 2.32 times at the control's state (`tail_TRN_C1.txt`, `MULTIPLICITY`).
+
+**The card's probe of her rows** (`hnn observe STATE HELD probe=1`, the kernel `level_probe`). It reads every place's code at the
+writer's face and the face's mass on the octets that are no text, by slice and by the reach of the deepest contact on the first ring.
+At SC1 its code matches the live run's `HELD` to the fourth place. Its mass at plain places matches the CPU ruler (`tail=1`) slice for
+slice, to the fourth place, and by reach exactly. It reads the 108,105 places in 146 ms, against 23 s on the host's 24 threads.
+
+**Where a lap's time goes** (`CYC.tsv`; the section kernel's clock counters by phase, summed over its warps, printed on every `TRACE`
+line as `cycles_m`, beside the host's CPU time `host_cpu_ms`). The law from nothing, 120 laps, seed 1. At lap 100: the contacts' keys
+26 G warp cycles a lap, the sites' lookups 685 G, the face and its steps 668 G, the deposits 118 G, and the rest of a place 74 G. That
+is 44, 43, 8 and 5 percent, with the keys under 2. The lookups grow from 251 G at lap 1 to 685 G at lap 100 as the stores fill, and
+the face from 531 G to 668 G. The host's CPU time equals the lap's wall time (370 ms against 361 ms at lap 100), because its thread
+spins on the card for the whole lap.

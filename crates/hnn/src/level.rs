@@ -84,6 +84,8 @@ pub struct Sites {
     pub words: Vec<u32>,
     pub made: u64,
     pub displaced: u64,
+    /// The charge the displaced sites held (lost with them).
+    pub displaced_charge: u64,
 }
 
 impl Sites {
@@ -93,7 +95,7 @@ impl Sites {
     }
     /// A store for a ring of `m` sites.
     pub fn of(m: usize, room: u32) -> Sites {
-        Sites { m, room, words: vec![0; slot_width(m) << room], made: 0, displaced: 0 }
+        Sites { m, room, words: vec![0; slot_width(m) << room], made: 0, displaced: 0, displaced_charge: 0 }
     }
     fn mask(&self) -> usize {
         (1usize << self.room) - 1
@@ -144,6 +146,7 @@ impl Sites {
         }
         if least != u32::MAX {
             self.displaced += 1;
+            self.displaced_charge += u64::from(least);
         }
         self.made += 1;
         let o = best * slot_width(self.m);
@@ -153,13 +156,50 @@ impl Sites {
     }
     /// Charge site `slot` with one arrival at `r`; where a count fills, the site's counts halve.
     pub fn deposit(&mut self, slot: usize, r: usize) {
+        self.deposit_released(slot, r);
+    }
+
+    /// The same deposit, returning what a fill released: each count keeps its half rounded down and gives up the rest
+    /// (`c - c/2`), so the site's charge and what it released sum to the charge it held.
+    pub fn deposit_released(&mut self, slot: usize, r: usize) -> Option<[u32; 16]> {
         let o = slot * slot_width(self.m) + 1;
         self.words[o + r / 2] += 1 << (16 * (r % 2));
-        if self.count(slot, r) >= FILL {
-            for w in &mut self.words[o..o + slot_width(self.m) - 1] {
-                *w = (*w >> 1) & 0x7FFF_7FFF;
-            }
+        if self.count(slot, r) < FILL {
+            return None;
         }
+        let mut out = [0u32; 16];
+        for (q, x) in out.iter_mut().enumerate().take(self.m) {
+            let c = self.count(slot, q);
+            *x = c - c / 2;
+        }
+        for w in &mut self.words[o..o + slot_width(self.m) - 1] {
+            *w = (*w >> 1) & 0x7FFF_7FFF;
+        }
+        Some(out)
+    }
+
+    /// Add charge to a site, each count held under its fill: returns what the fill would not take.
+    pub fn add_capped(&mut self, slot: usize, add: &[u32; 16]) -> u64 {
+        let mut over = 0u64;
+        for (q, &a) in add.iter().enumerate().take(self.m) {
+            let c = self.count(slot, q);
+            let room = (FILL - 1).saturating_sub(c);
+            let take = a.min(room);
+            over += u64::from(a - take);
+            self.words[slot * slot_width(self.m) + 1 + q / 2] += take << (16 * (q % 2));
+        }
+        over
+    }
+
+    /// Take from a site up to `take` at each count (no count goes under zero): returns what was taken.
+    pub fn take(&mut self, slot: usize, take: &[u32; 16]) -> [u32; 16] {
+        let mut got = [0u32; 16];
+        for (q, &t) in take.iter().enumerate().take(self.m) {
+            let c = self.count(slot, q);
+            got[q] = t.min(c);
+            self.words[slot * slot_width(self.m) + 1 + q / 2] -= got[q] << (16 * (q % 2));
+        }
+        got
     }
     /// Empty every slot whose contact is in `dead`.
     pub fn purge(&mut self, dead: &[bool]) {
@@ -443,6 +483,13 @@ pub struct Level {
     /// §27: held code 0.05 lower at a fixed structure and half the face's mass on octets that are no text after plain text). Off,
     /// every contact's whole ratio, which counts the evidence of the contacts it contains again.
     pub by_gain: bool,
+    /// Transport in place of loss: a site's fill passes what it releases to the site of the contact it extends at the same
+    /// place, and a site founded here is seeded from that site's counts, taken from it (`PRIOR`'s eighth of each count). Off,
+    /// a fill's release and a new site's floor are as before (December 5, the formal thread's `HNN/CrossingsAndFolds`).
+    pub transport: bool,
+    /// The lap's flow of charge: deposited, passed up, released with no site above to take it, refused by a full site above,
+    /// seeded down (the census of the transport; emptied by the caller; the displaced sites' charge is the stores' own).
+    pub flow: [u64; 5],
 }
 
 /// The face's step on one exponent: its receipt moment `g = sum_r t_r ell_r` over the running root square of that moment, at a rate
@@ -498,6 +545,8 @@ impl Level {
             by_reach: true,
             face_alone: false,
             by_gain: true,
+            transport: false,
+            flow: [0; 5],
         };
         l.add(0, true, ONE as i32);
         l
@@ -564,7 +613,8 @@ impl Level {
         let mut key = vec![0u64; n];
         let mut bk = vec![0usize; n];
         let mut ell = vec![[0i64; 9]; n];
-        let refs = if self.by_gain { self.references() } else { vec![None; n] };
+        let refs = if self.by_gain || self.transport { self.references() } else { vec![None; n] };
+        let mut snap = vec![[0u32; 16]; n];
         for k in 0..DIGITS {
             let m = RINGS[k] as usize;
             let open = open_sites(k, &d[..k]);
@@ -582,6 +632,7 @@ impl Level {
                     let lt = lg(u64::from(PRIOR * tot + m as u32));
                     for r in 0..m {
                         ell[i][r] = lg(u64::from(PRIOR * self.sites[k].count(s, r) + 1)) - lt;
+                        snap[i][r] = self.sites[k].count(s, r);
                     }
                     bk[i] = bucket(tot);
                 }
@@ -589,7 +640,7 @@ impl Level {
             // each contact by what it adds over the contact it extends, where that contact holds the place
             let whole = ell.clone();
             for i in 0..n {
-                if let Some(j) = refs[i] {
+                if let Some(j) = refs[i].filter(|_| self.by_gain) {
                     if slot[i] != usize::MAX && slot[j] != usize::MAX {
                         for r in 0..m {
                             ell[i][r] = whole[i][r] - whole[j][r];
@@ -671,12 +722,52 @@ impl Level {
                     step(&mut self.face_w[k][reach], &mut self.face_g2[k][reach], g);
                 }
                 // deposition: every store the place reached, standing or on trial; a site not held is founded here
-                for i in 0..n {
-                    if hr[i].is_none() {
-                        continue;
+                if !self.transport {
+                    for i in 0..n {
+                        if hr[i].is_none() {
+                            continue;
+                        }
+                        let o = if slot[i] != usize::MAX { slot[i] } else { self.sites[k].make(key[i], self.contacts[i].uid) };
+                        self.sites[k].deposit(o, tk);
                     }
-                    let o = if slot[i] != usize::MAX { slot[i] } else { self.sites[k].make(key[i], self.contacts[i].uid) };
-                    self.sites[k].deposit(o, tk);
+                } else {
+                    // transport: the sites held deposit first, keeping what a fill releases
+                    let mut released = vec![None; n];
+                    for i in 0..n {
+                        if hr[i].is_some() && slot[i] != usize::MAX {
+                            released[i] = self.sites[k].deposit_released(slot[i], tk);
+                            self.flow[0] += 1;
+                        }
+                    }
+                    // what a fill released passes to the site of the contact it extends, where that holds the place
+                    for i in 0..n {
+                        let Some(rel) = released[i] else { continue };
+                        let total: u64 = rel.iter().map(|&x| u64::from(x)).sum();
+                        match refs[i].filter(|&j| slot[j] != usize::MAX) {
+                            Some(j) => {
+                                let over = self.sites[k].add_capped(slot[j], &rel);
+                                self.flow[1] += total - over;
+                                self.flow[3] += over;
+                            }
+                            None => self.flow[2] += total,
+                        }
+                    }
+                    // a site founded here is seeded from the counts its extended contact's site held before this place's
+                    // deposits, an eighth of each, taken from that site; then it takes its own arrival
+                    for i in 0..n {
+                        if hr[i].is_none() || slot[i] != usize::MAX {
+                            continue;
+                        }
+                        let o = self.sites[k].make(key[i], self.contacts[i].uid);
+                        if let Some(j) = refs[i].filter(|&j| slot[j] != usize::MAX) {
+                            let want: [u32; 16] = std::array::from_fn(|q| snap[j][q] / PRIOR);
+                            let got = self.sites[k].take(slot[j], &want);
+                            self.sites[k].add_capped(o, &got);
+                            self.flow[4] += got.iter().map(|&x| u64::from(x)).sum::<u64>();
+                        }
+                        self.sites[k].deposit(o, tk);
+                        self.flow[0] += 1;
+                    }
                 }
             }
             pre = mix(pre, u64::from(d[k]) + 1);
@@ -1168,6 +1259,34 @@ pub fn describe(mask: u32) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Transport keeps the charge: a fill releases what its halving takes, the site above takes it under its own fill, and a site
+    /// founded below is seeded by what is taken from the site above (`HNN/CrossingsAndFolds`: nothing leaks to nothing).
+    #[test]
+    fn transport_keeps_the_charge() {
+        let mut s = Sites::of(9, 6);
+        let child = s.make(0x1111_2222_3333_4444, 3);
+        let parent = s.make(0x5555_6666_7777_8888, 2);
+        let mut passed = 0u64;
+        let mut refused = 0u64;
+        for i in 0..1000u32 {
+            let r = (i % 3) as usize;
+            if let Some(rel) = s.deposit_released(child, r) {
+                let total: u64 = rel.iter().map(|&x| u64::from(x)).sum();
+                let over = s.add_capped(parent, &rel);
+                passed += total - over;
+                refused += over;
+            }
+        }
+        assert!(passed > 0);
+        assert_eq!(u64::from(s.charge(child)) + u64::from(s.charge(parent)) + refused, 1000, "deposited = held + refused");
+        let born = s.make(0x9999_AAAA_BBBB_CCCC, 4);
+        let before = s.charge(parent);
+        let want: [u32; 16] = std::array::from_fn(|q| s.count(parent, q) / PRIOR);
+        let got = s.take(parent, &want);
+        s.add_capped(born, &got);
+        assert_eq!(s.charge(parent) + s.charge(born), before, "a seed is taken from the site above");
+    }
 
     /// A balance stands clear of its spread when its readings' cross terms are positive: two of one sign clear it, one never does.
     #[test]

@@ -8,6 +8,10 @@ use holonics_hnn::level::{slot_width, slot_words, Level, BUCKETS, DELAYS, DIGITS
 use holonics_hnn::upper::{DIGITS1, RINGS1};
 use holonics_hnn::word;
 
+/// A place's input word (`level_section`'s `in`): the unit in its low octet, `START` where a passage starts and the units behind are
+/// forgotten, `NONE` where no unit stands (a stream shorter than the section).
+pub const START: u16 = 1 << u8::BITS;
+pub const NONE: u16 = 1 << (u16::BITS - 1);
 pub const MAXC: usize = 64;
 /// Bytes of a stream's delay rings, closure, names and intent on the card (the kernel's `Delays`: fourteen 8-byte words, six 4-byte
 /// counts, the units and their charges).
@@ -56,13 +60,14 @@ struct Contacts {
     reach: u32,
     refi: [u32; MAXC],
     gain: u32,
+    transport: u32,
 }
 
 crate::arg!(Tables, Tables1);
 
 impl Default for Contacts {
     fn default() -> Self {
-        Contacts { uid: [0; MAXC], mask: [0; MAXC], seed: [0; MAXC], standing: [0; MAXC], n: 0, reach: 0, refi: [255; MAXC], gain: 0 }
+        Contacts { uid: [0; MAXC], mask: [0; MAXC], seed: [0; MAXC], standing: [0; MAXC], n: 0, reach: 0, refi: [255; MAXC], gain: 0, transport: 0 }
     }
 }
 
@@ -105,6 +110,10 @@ pub struct CardLevel<'c> {
     /// Level 1's code of the particles that closed in the last section, summed in `2^-16` of a bit, and their count.
     pub news1: (i64, u64),
     out_trace: Buffer<u32>,
+    out_flow: Buffer<u64>,
+    out_cycles: Buffer<u64>,
+    /// The warps' clock cycles by phase since last emptied: keys, lookups, the face and its steps, deposits, the rest of a place.
+    pub cycles: [u64; 5],
     /// The activity of the sections since it was last emptied, a histogram a ring: the places by their reach, then by how many
     /// standing contacts hold them (`TRACE_W` words, as the kernel lays them out).
     pub trace: Vec<u64>,
@@ -162,6 +171,9 @@ impl<'c> CardLevel<'c> {
             out_news1: Buffer::zeroed(blocks as usize * 2)?,
             news1: (0, 0),
             out_trace: Buffer::zeroed(blocks as usize * TRACE_W)?,
+            out_flow: Buffer::zeroed(blocks as usize * 5)?,
+            out_cycles: Buffer::zeroed(blocks as usize * 5)?,
+            cycles: [0; 5],
             trace: vec![0; TRACE_W],
         })
     }
@@ -178,6 +190,47 @@ impl<'c> CardLevel<'c> {
     pub fn load_hist(&self, h: &(Vec<u32>, Vec<u32>)) -> Result<()> {
         self.hist.put(0, &h.0)?;
         self.delays.put(0, &h.1)
+    }
+
+    /// A probe of `input` with no deposit (`level_probe`): every place's code at the writer's face in `2^-16` of a bit, its face's
+    /// mass on the octets that are no text in `2^-48`, and its reach on the first ring. The streams' units behind are put back.
+    pub fn probe(&mut self, level: &Level, input: &[u16]) -> Result<(Vec<i32>, Vec<u64>, Vec<u8>)> {
+        assert_eq!(input.len(), self.streams() * self.places as usize);
+        self.upload(level)?;
+        let saved = self.save_hist()?;
+        self.input.put(0, input)?;
+        let n = self.streams() * self.places as usize;
+        let foreign: Buffer<u64> = Buffer::zeroed(n)?;
+        let reach: Buffer<u8> = Buffer::zeroed(n)?;
+        let tables = Tables { t: [self.sites[0].ptr, self.sites[1].ptr, self.sites[2].ptr], room: self.rooms };
+        let k = self.module.kernel("level_probe")?;
+        let shared = self.warps * DELAY_BYTES as u32;
+        k.allow_shared(shared)?;
+        k.launch(
+            self.blocks,
+            32 * self.warps,
+            shared,
+            &[
+                &self.input.ptr,
+                &self.places,
+                &self.hist.ptr,
+                &self.delays.ptr,
+                &tables,
+                &self.contacts.ptr,
+                &self.w0.ptr,
+                &self.lg.ptr,
+                &self.ex.ptr,
+                &self.open2.ptr,
+                &self.octet_of.ptr,
+                &self.code.ptr,
+                &foreign.ptr,
+                &reach.ptr,
+            ],
+        )?;
+        self.card.sync()?;
+        let out = (self.code.all()?, foreign.all()?, reach.all()?);
+        self.load_hist(&saved)?;
+        Ok(out)
     }
 
     /// Each stream continued `n` units from the units behind it, with the standing face run forward (`level_release`).
@@ -268,11 +321,21 @@ impl<'c> CardLevel<'c> {
                 &self.out_news1.ptr,
                 &self.octet_of.ptr,
                 &self.out_trace.ptr,
+                &self.out_flow.ptr,
+                &self.out_cycles.ptr,
             ],
         )?;
         self.card.sync()?;
         let code = self.code.all()?;
         let ot = self.out_trace.all()?;
+        let of = self.out_flow.all()?;
+        let oc = self.out_cycles.all()?;
+        for (i, c) in self.cycles.iter_mut().enumerate() {
+            *c += (0..self.blocks as usize).map(|b| oc[b * 5 + i]).sum::<u64>();
+        }
+        for (i, f) in level.flow.iter_mut().enumerate() {
+            *f += (0..self.blocks as usize).map(|b| of[b * 5 + i]).sum::<u64>();
+        }
         for (i, t) in self.trace.iter_mut().enumerate() {
             *t += (0..self.blocks as usize).map(|b| u64::from(ot[b * TRACE_W + i])).sum::<u64>();
         }
@@ -359,7 +422,8 @@ impl<'c> CardLevel<'c> {
         cs.n = level.contacts.len() as u32;
         cs.reach = if !level.by_reach { 0 } else if level.face_alone { 2 } else { 1 };
         cs.gain = u32::from(level.by_gain);
-        if level.by_gain {
+        cs.transport = u32::from(level.transport);
+        if level.by_gain || level.transport {
             for (i, r) in level.references().into_iter().enumerate() {
                 cs.refi[i] = r.map_or(255, |j| j as u32);
             }
