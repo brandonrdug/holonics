@@ -491,7 +491,9 @@ octets at every place of her held rows on the CPU, `tail_L0M.txt`; the code it r
 | wikidata | 1.151 | 0.160 | 0.156 | 0.004 | 0.014 | 0.003 |
 
 A plain place is one whose own octet and the eight behind it are printable text, tab, newline or return (72 to 96 percent of a text
-slice's places); no octet past 0x7F or control octet comes at one, and the face gives them 1.0 to 1.7 percent of its mass there. Over
+slice's places), and the face gives octets past 0x7F and control octets 1.0 to 1.7 percent of its mass there. *(Corrected in §25: by
+that definition none comes at a plain place, but after eight plain octets one truly comes 0.01 to 1.1 percent of the time by slice;
+the face over-gives it three to a hundred times in most slices, not without limit.)* Over
 the code slice it gives octets past 0x7F twenty times their share. A write of 256 octets that draws from this face meets about three
 or four such draws in a text row, and the first one is where §21's writes leave their prompt (5 to 160 characters in). The face is
 miscalibrated in its tail, not short of context: the next step is to read which ring and which contacts carry that mass, and the law
@@ -553,3 +555,33 @@ and a write that draws such a class draws its last digit from that untried face.
 holds two to four plain octets and three to five of the others, so nothing earlier in the word tells text from the rest. A word that
 releases a leading digit of the octet's magnitude before the residues would carry that decision on a ring the code reads at every
 place; it is the next construction.
+
+## 25. A leading digit in the octet's word does not take the tail away (L0W2); the tail read against what truly comes
+
+**What truly comes** (`foreign_after_plain.py`, `foreign_after_plain.txt`). §22 to §24 read the face's mass on octets that are no
+text at places whose own octet and the eight behind are plain, where by that definition none comes. Read instead after eight plain
+octets, whatever comes next, such an octet comes 0.01 percent of the time in code, 0.08 in web, 0.2 to 0.3 in science, theory and
+books, 0.6 in logic and 1.1 in wikidata (UTF-8 in prose, Lean's symbols, names in other scripts). The face at L0K2's state gives them
+0.8 to 1.1 percent: a hundred times their share in code, ten in web, three to five in books, science and theory, one and a half in
+logic, and about their share in wikidata. The writes' way out is the face's excess in the slices whose text is plain.
+
+**The arm** (guess fixed before: held rows within 0.01 of L0K2 seed for seed, the face's mass on such octets at most 0.3 percent in
+every text slice, the text writes' median run at least 128 characters). The octet's word became its leading digit (`octet / 32`, its
+eighth of the alphabet) and then its residues on 5 and 7, so that the face decides text against the rest on a ring the code
+compares at every place. It was bit for bit on the CPU and the card. From nothing under the full law, to lap 2750:
+
+| seed | old word (L0K2) | leading digit (L0W2) |
+|---|---|---|
+| 1 | 1.3987 | 1.3965 |
+| 2 | 1.3921 | 1.4072 |
+
+The held rows are within 0.01 on seed 1 and 0.015 worse on seed 2. The mass on octets that are no text at plain places rose, to 1.1 to
+1.6 percent (`tail_L0W2_W1.txt`). Almost none of it now lies at the last ring (0.03 percent), so it moved to the leading digit itself,
+which the code compares at every place and still leaves too sure of the other kinds. The writes at lap 1000 ran 4 to 252 characters
+before their first such octet, no longer than the old word's. Guesses missed. The word goes back to residues on 5, 7 and 9 (the arm's
+code is the commit before its revert).
+
+The arm also shows that the excess is not a matter of which digit decides kind: a ring compared at every place still gives octets
+of the other kinds a percent where they come a hundredth of that. Every contact's site gives every residue a floor of one eighth of a
+count (`8 c + 1`), and a product of sites whose exponents sit under one keeps that floor's share where only a few contacts hold the
+place. The next construction reads the floor itself.
