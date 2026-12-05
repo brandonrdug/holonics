@@ -1,0 +1,26 @@
+1. Rank-two windings that pass every known integral obstruction (+) and that fail (.)
+   Delta:   3   4   7   8  11  12  15  16  19  20  23  24  27  28  31  32  35  36  39  40
+   g= 4:   .   +   +   +   .   +   +   +   .   +   +   +   .   +   +   +   .   +   +   +
+   g= 5:   .   +   +   +   .   +   +   +   .   +   +   +   .   +   +   +   .   +   +   +
+   g= 6:   +   .   .   +   +   +   +   .   .   +   +   +   +   .   .   +   +   +   +   .
+   g= 7:   .   .   .   +   .   +   +   .   .   +   +   +   .   .   .   +   .   +   +   .
+   g= 8:   .   +   +   +   .   +   +   +   .   +   +   +   .   +   +   +   .   +   +   +
+   g= 9:   +   .   .   +   +   +   +   .   .   +   +   +   +   .   .   +   +   +   +   .
+   g=10:   .   .   .   .   .   .   +   .   .   +   .   +   .   .   .   .   .   +   +   .
+   g=11:   .   .   .   .   .   .   +   .   .   +   .   +   .   .   .   .   .   +   +   .
+   g=12:   +   +   +   +   +   +   +   +   +   +   +   +   +   +   +   +   +   +   +   +
+
+2. The law (inert p with 2p <= g and p + 1 not dividing g obstructs; nothing else does) against the exhaustive
+   computation: 750 pairs (g = 4..18, Delta <= 100), 0 mismatches
+
+3. g = 6: 2 cos Theta = (2, 0, -2, 0, 2, 0, -2); T S T gives (0, 8, 8, 4, 0, -2, -2); n_5 = 3920 (mod 3 = 2); curves need 6 | n_5
+   Newton's closed form for n_5 agrees: 3920
+
+4. The circle law: x^g in F_p for every x in F_(p^2)^*  iff  (p + 1) | g
+   p = 2: the circle has 3 points; g-th powers all land in F_p for g in [3, 6, 9]
+   p = 3: the circle has 4 points; g-th powers all land in F_p for g in [4, 8, 12]
+   p = 5: the circle has 6 points; g-th powers all land in F_p for g in [6, 12, 18]
+   p = 7: the circle has 8 points; g-th powers all land in F_p for g in [8, 16, 24]
+
+5. Dimensions 4 <= g <= 10000 where p + 1 divides g for every prime p with 2p <= g: [12, 24]
+   divisors d >= 3 of 24: [3, 4, 6, 8, 12, 24]; d - 1: [2, 3, 5, 7, 11, 23], all prime
