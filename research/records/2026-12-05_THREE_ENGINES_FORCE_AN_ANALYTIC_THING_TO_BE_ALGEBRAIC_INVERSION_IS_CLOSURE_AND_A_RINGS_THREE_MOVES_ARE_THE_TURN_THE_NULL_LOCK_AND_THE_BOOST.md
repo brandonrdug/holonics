@@ -158,7 +158,54 @@ prove (the November method on the formal lift of a cycle; the same at rank two; 
 Hodge in codimension two as the absence of any floor but the class's own) were not searched against the literature and are not
 claimed as new.
 
-- Lean: `HolonicsResearch/Hodge/InverseIsAWord`, `HolonicsResearch/Geometry/RingMoves`.
+- Lean: `HolonicsResearch/Hodge/InverseIsAWord`, `HolonicsResearch/Geometry/RingMoves`; with §9,
+  `HolonicsResearch/EllipticCurve/ConicPlaces` and `HolonicsResearch/Geometry/RingFold`.
 - Atlas: `hodge.three-engines-analytic-to-algebraic`, `hodge.inverse-is-a-word-in-the-move`,
   `hodge.off-diagonal-part-keeps-a-floor`, `motion.chirp-shears-and-dilation-boosts-the-shift-clock-pair`,
-  `key.lower-bound-is-a-learner`, `bsd.site-kind-is-the-conics-real-place`.
+  `key.lower-bound-is-a-learner`, `bsd.site-kind-is-the-conics-real-place`; with §9,
+  `bsd.conic-kinds-of-two-rings-multiply-to-one`, `motion.ring-loops-equal-modes`, `motion.coprime-rings-share-one-mode`,
+  `motion.turning-around-is-fourier-twice`.
+
+## 9. Added the same night: a conic's places, loops against modes, and the sign
+
+Two of the constructions §5 named were made, and a question of Brandon's on the sign was answered from them. All of it is
+elementary and proved in Lean; the readings are marked.
+
+**A conic's kind at each place** (`EllipticCurve/ConicPlaces`). Over the reals with a positive determinant, `siteKind` is a turn
+exactly where `x² − a·x + q` has no zero and a boost exactly where it has two. On a ring of an odd prime `p` of sites the same
+form's zeros number the Legendre symbol of `t² − 4d` plus one (`card_fixed_directions`): two, one or none. A conic
+`a·x² + b·y² = 1` has a point on the ring of every odd prime dividing neither coefficient (`conic_point_at_good_prime`), so its
+arithmetic stands at finitely many places. The kinds two odd prime rings read in each other and the sign the pair fixes at the
+place two multiply to one (`kinds_of_two_rings_multiply_to_one`, quadratic reciprocity as a product): the first case of the law
+over every place. Among the word's rings, 5 and 13 read in every other prime ring what it reads in them, and 7 and 11 read
+opposite kinds in each other.
+
+**Loops against modes** (`Geometry/RingFold`). An operator that commutes with a ring's shift carries each mode to a multiple of
+itself, and for a primitive character the operator summed over the loops that close at once equals the sum of those multiples
+(`loops_eq_modes`). For any set `S` of modes closed under addition, the multiples summed over `S` are the count of `S` times the
+kernel summed over the sites every mode of `S` fixes (`sum_modes_of_subgroup`): folding a ring of `m·d` sites onto `m` keeps the
+modes the short ring's windings fix. Two rings share exactly the modes of the ring of their common divisor (`shared_modes`), so
+coprime rings share the mode that counts the whole and nothing else, and a chain of doublings repeats in each ring every mode of
+the ring before it. This is the statement on modes that `lock.rings-close-at-lcm` makes on states.
+
+**The sign.** The tree held that a sign is one section of a ring with no symmetric reading at an even modulus
+(`radix.section-gauge`, `radix.register-presets`), that a difference is a sum's cycle with its hand reversed (the record of
+October 25 on the newline closure, §11; `key.newline-closure-reflection`), and that the half-turn of a phase is the parametron's
+two sheets (`phase.half-turn-receiver`). Added here:
+
+- Turning around is Fourier applied twice, `(F F f)(j) = n·f(−j)` (`fourier_twice_turns_around`): two quarter turns of the
+  shift-and-clock pair, which is the dilation by the unit `−1`. The opposite of a site is the rest of its cycle,
+  `−x = (n − 1)·x` (`neg_eq_rest_of_cycle`), and on an even ring the half-way site reads `−1` in every primitive mode with no
+  angle (`half_turn_reads_neg_one`).
+- `−1` commutes with every transport of determinant one, and the squared trace over the determinant reads `G` and `−G` alike
+  (`sqTrace_smul` of the record earlier this day). So no reading by ratio sees the sign. It is read where two paths meet.
+- [interpretation] What the sign gives is cancellation. The determinant and the permanent hold the same terms: with the sign the
+  sum is short, and without it it is the hardest count (Valiant 1979). Of the three lines of §4, interference is the sign's.
+- [proved-standard, from the atlas] The half-turn landing on `−1` is why `π` is transcendental (`ratio.pi-period-of-exp`,
+  Lindemann), and a number is normal in a base exactly where the phases of its shifts cancel (Weyl 1916;
+  `radix.normal-shift-equidistribution`). Neither proves a named constant normal.
+- [interpretation] Cancellation needs no continuum: each clause above holds in the integers of a ring that has a root of unity.
+  A reading is continuous where it survives every fold.
+
+**For the level.** Turning around is the dilation contact of §7 at the unit `−1`, so a difference needs no mechanism beside a
+sum's. Her word's rings are odd, where every site but zero has an opposite distinct from itself.
