@@ -1536,4 +1536,5 @@ import HolonicsResearch.Geometry.RingProduct
 import HolonicsResearch.Geometry.GaussLift
 import HolonicsResearch.Computation.FormulaPrice
 import HolonicsResearch.EllipticCurve.PlaceSymbols
+import HolonicsResearch.EllipticCurve.PlaceTwo
 import HolonicsResearch.Gauge.RingGauge

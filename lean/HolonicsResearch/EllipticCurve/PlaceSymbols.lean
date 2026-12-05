@@ -31,8 +31,8 @@ What is proved.
    `p` divides neither coefficient the symbol is one and the conic has a point; where `p` divides one coefficient once,
    `(p·u, v)_p = (v | p)` and it is one exactly when `p·u·x² + v·y² = z²` has a primitive `p`-adic point.
 
-Limits: solvability at the place two and with `p` in both coefficients is not stated; Hasse and Minkowski's theorem is not
-stated.
+Limits: solvability at the place two is in `EllipticCurve/PlaceTwo` (both coefficients odd, or one carrying two once); with `p`
+in both coefficients it is not stated; Hasse and Minkowski's theorem is not stated.
 
 Computational object: a pair of numbers read at every place, each place a receiver whose receipt is a sign. No sign is global:
 every receipt can be `−1` alone, and the receipts multiply to one.
