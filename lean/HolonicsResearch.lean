@@ -1548,3 +1548,5 @@ import HolonicsResearch.Hodge.TwistChord
 import HolonicsResearch.Geometry.RingContact
 import HolonicsResearch.Geometry.AxesAndShells
 import HolonicsResearch.Geometry.ConicsInLattices
+import HolonicsResearch.HNN.CrossingsAndFolds
+import HolonicsResearch.Physics.Spacetime.HorizonCrossings
