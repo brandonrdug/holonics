@@ -681,3 +681,14 @@ seed 1 is 0.031 worse and seed 2 0.002 better. More contacts share the same stor
 as many trials explore a third as fast. The contacts' number is not what flattens the long curve. The reading (`agent-inferred`, its fill not yet read lap by lap) is
 that the room is: once the stores of `2^27` slots a ring are full, a site is kept only as long as no newcomer displaces it. What the level keeps when
 its room is full, the stores' own upkeep, is the open law (THE_LEVEL, "upkeep is displacement, and the room binds").
+
+## 31. The stores are as full as they get by lap 300 (FIL)
+
+Each lap now prints the share of the stores' slots the living contacts hold (`fill`). The law as merged ran from nothing to lap 4000,
+seed 1 (`FIL.tsv`). Guess: the fill passes 0.9 before lap 2000, and the held rows' fall slows where it does. The fill rose to 0.26
+at lap 50, 0.60 at lap 150 and 0.78 at lap 300, and stood between 0.77 and 0.80 from then to lap 4000. The rest of the slots are,
+by reading (`agent-inferred`, not counted), the sites emptied when trials die and contacts rest, before newcomers reach them. Meanwhile the held rows fell from 1.448 at lap 250 to
+1.362 at lap 1000 and 1.334 at lap 4000. Missed: the stores fill by lap 300, and the level learns ten times as long after on full
+stores, by the counts of the sites it keeps and by the newcomers that displace the sites of least charge. That §30 named the room
+as what flattens the curve past lap 4000 is not borne out by when it fills. What the level keeps on full stores is still the open
+law, read now by its effect over laps, not by its fill.
