@@ -628,4 +628,27 @@ theorem sigma_rank_two_survivor :
       (15 * 15 - 2 * 15 * 9 + 72 : ℤ) = 27 := by
   norm_num
 
+/-! ### Two ways an object can never reach a complex secant -/
+
+/-- A projectively flat summand of slope `μ` acts by the scalar `(N − Tμ + μ²)·β`. On a two-term complex of such summands,
+with no two of them alike, `Ext²(F, F)` is one `H²(O)` per summand and nothing cancels it. So a passing slope is a root of
+`x² − Tx + N`, and then the discriminant is a square: the secant is real. -/
+theorem projectively_flat_root_real (T N μ : ℚ) (h : μ ^ 2 - T * μ + N = 0) : T ^ 2 - 4 * N = (2 * μ - T) ^ 2 := by
+  linear_combination (-4 : ℚ) * h
+
+/-- The transform of a sheaf on a curve has character `(χ, −c, 0, 0, 0)` with `c ≠ 0`. On a secant the two middle rows force
+`N = 0` and then `T = 0`: both roots are `0`, and an integer twist keeps them equal. -/
+theorem curve_transform_on_a_double_root (χ c T N : ℚ) (hc : c ≠ 0) (h₂ : (0 : ℚ) = T * (-c) - N * χ)
+    (h₃ : (0 : ℚ) = T * 0 - N * (-c)) : N = 0 ∧ T = 0 := by
+  have hN : N = 0 := by
+    have hNc : N * c = 0 := by linarith
+    rcases mul_eq_zero.mp hNc with h | h
+    · exact h
+    · exact absurd h hc
+  refine ⟨hN, ?_⟩
+  have hTc : T * c = 0 := by rw [hN] at h₂; linarith
+  rcases mul_eq_zero.mp hTc with h | h
+  · exact h
+  · exact absurd h hc
+
 end HolonicsResearch.Hodge.TermwiseKernel
