@@ -34,8 +34,10 @@ typedef unsigned long long u64;
 typedef long long i64;
 typedef unsigned int u32;
 
-__constant__ int RING[3] = {5, 7, 9};
-__constant__ int SLOTW[3] = {4, 5, 6};
+// the octet's word (boundary.rs): its leading digit (octet / SPAN), then its residues on 5 and 7
+#define SPAN 32
+__constant__ int RING[3] = {8, 5, 7};
+__constant__ int SLOTW[3] = {5, 4, 5};
 __constant__ int RING1[D1] = {5, 7, 9, 11, 13};
 __constant__ int SLOTW1[D1] = {4, 5, 6, 7, 8};
 
@@ -381,7 +383,7 @@ __device__ __forceinline__ u64 future_key(u64 spelling, u64 pre, int k) {
 
 // The particle `spelling` was followed by a particle that opened with `first` (upper.rs `Upper::charge_future`). One lane charges.
 __device__ void charge_future(const Tables1& t1, u64 spelling, u32 first) {
-    const int d[3] = {(int)(first % 5), (int)(first % 7), (int)(first % 9)};
+    const int d[3] = {(int)(first / SPAN), (int)(first % 5), (int)(first % 7)};
     u64 pre = 0x5151;
     for (int k = 0; k < 3; k++) {
         u64 key = future_key(spelling, pre, k);
@@ -409,8 +411,8 @@ __device__ u64 name_of(const Tables1& t1, u64 spelling, const unsigned char* oct
         d[k] = r;
         pre = mix(pre, (u64)r + 1);
     }
-    u32 b = octet_of[(d[0] * 7 + d[1]) * 9 + d[2]];
-    u64 o = b == 255 && !((d[0] == 255 % 5) && (d[1] == 255 % 7) && (d[2] == 255 % 9)) ? 0x1FFull : (u64)b;
+    u32 b = octet_of[(d[0] * 5 + d[1]) * 7 + d[2]];
+    u64 o = b == 255 && !((d[0] == 255 / SPAN) && (d[1] == 255 % 5) && (d[2] == 255 % 7)) ? 0x1FFull : (u64)b;
     return mix(0x7137449FD1E2A5C3ull, o);
 }
 
@@ -564,7 +566,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
             reset_delays(dw, lane);
         }
         const u32 u = x & 0xFF;
-        const int dg[3] = {(int)(u % 5), (int)(u % 7), (int)(u % 9)};
+        const int dg[3] = {(int)(u / SPAN), (int)(u % 5), (int)(u % 7)};
         const bool measure = j >= places / 2, loo = (j & 3) == 0;
         const u32 lk = lock_of(dw, lane);
         u64 hr[2];
@@ -578,7 +580,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
         u64 pre = 0x5151;
         for (int k = 0; k < DIGITS; k++) {
             const int m = RING[k];
-            const u32 open = k < 2 ? (1u << m) - 1 : open2[dg[0] * 7 + dg[1]];
+            const u32 open = k < 2 ? (1u << m) - 1 : open2[dg[0] * 5 + dg[1]];
             const int tk = dg[k];
             i64 ell[2][9];
             int slot[2], bk[2];
@@ -743,7 +745,7 @@ extern "C" __global__ void purge(u32* t, u64 slots, int k, const u32* __restrict
 
 // Writing: the same face run forward. Warp w continues stream w from the units behind it (`hist_all`, left there by a section that
 // read its prompt), releasing `n` units: each ring's site drawn from the face given the sites already released, the unit named by
-// its word (`octet_of`, 315 words, 255 where a word names no octet), pushed behind, and written to `out`. Nothing is deposited.
+// its word (`octet_of`, 280 words, 255 where a word names no octet), pushed behind, and written to `out`. Nothing is deposited.
 extern "C" __global__ void level_release(u32* hist_all, Delays* dl, Tables tab, const Contacts* __restrict__ cs,
                                          const int* __restrict__ w0, const u64* __restrict__ LG, const u64* __restrict__ EX,
                                          const unsigned short* __restrict__ open2, const unsigned char* __restrict__ octet_of,
@@ -782,7 +784,7 @@ extern "C" __global__ void level_release(u32* hist_all, Delays* dl, Tables tab, 
         i64 drawn = 0;
         for (int k = 0; k < DIGITS; k++) {
             const int m = RING[k];
-            const u32 open = k < 2 ? (1u << m) - 1 : open2[dg[0] * 7 + dg[1]];
+            const u32 open = k < 2 ? (1u << m) - 1 : open2[dg[0] * 5 + dg[1]];
             i64 zp[9];
             for (int r = 0; r < 9; r++) zp[r] = 0;
             int dep = 0;
@@ -828,12 +830,12 @@ extern "C" __global__ void level_release(u32* hist_all, Delays* dl, Tables tab, 
             drawn += codeq(s, e[pick], LG);
             pre = mix(pre, (u64)pick + 1);
         }
-        unsigned char u = octet_of[(dg[0] * 7 + dg[1]) * 9 + dg[2]];
+        unsigned char u = octet_of[(dg[0] * 5 + dg[1]) * 7 + dg[2]];
         if (lane == 0) out[stream * n + j] = u;
         __syncwarp();
         if (lane == 0) {
             for (int l = LAGS - 1; l > 0; l--) hist[l] = hist[l - 1];
-            hist[0] = (u32)(u % 5) | ((u32)(u % 7) << 8) | ((u32)(u % 9) << 16);
+            hist[0] = (u32)(u / SPAN) | ((u32)(u % 5) << 8) | ((u32)(u % 7) << 16);
         }
         push_delays(dw, lane, u, drawn);
         if (dw->closed_now && c1->n > 0) upper_close(dw, t1, c1, sw1, sg1, false, LG, EX, octet_of, lane);
