@@ -225,6 +225,10 @@ fn live(args: &[String]) -> Res<()> {
     if let Some(k) = o.get("upper").and_then(|v| v.parse::<usize>().ok()).filter(|_| lvl.upper.contacts.is_empty()) {
         lvl.upper = holonics_hnn::upper::Upper::new(0).with_orders(k, (1 << holonics_hnn::word::FACE_BITS) * 3 / 10);
     }
+    // `futures=1`: level 1 names the particles by their futures (its units and level 0's names behind)
+    if o.get("futures").is_some_and(|v| v == "1") {
+        lvl.upper.by_futures = true;
+    }
     let mut cl = level::CardLevel::new(&card, r, blocks, warps, places)?;
     if let Some(s) = stores {
         cl.load_stores(&s)?;
@@ -416,7 +420,7 @@ fn observe_cmd(args: &[String]) -> Res<()> {
 
 /// `check`: the CPU reference and the card read the same small stream from the same empty level, one walker of one warp, and
 /// every place's news and every exponent must agree.
-fn check(_args: &[String]) -> Res<()> {
+fn check(args: &[String]) -> Res<()> {
     let card = driver::Card::open()?;
     println!("CARD {} multiprocessors={}", card.name, card.multiprocessors);
     let places = 4096u32;
@@ -437,11 +441,15 @@ fn check(_args: &[String]) -> Res<()> {
     cpu.add(holonics_hnn::level::OPEN, false, 0);
     cpu.add(holonics_hnn::level::INTENT | 0b111, true, quarter);
     cpu.add(holonics_hnn::level::INTENT, false, 0);
-    // level 1 with contacts of orders 0 to 2, its stores the card's room for them (two under the level's)
+    // level 1 with contacts of orders 0 to 2, its stores the card's room for them (two under the level's), naming by futures where
+    // asked, and level 0 reading the names behind
     cpu.upper = holonics_hnn::upper::Upper::new(18).with_orders(3, quarter);
+    cpu.upper.by_futures = opts(args).get("futures").is_some_and(|v| v == "1");
+    cpu.add(holonics_hnn::level::NAME1 | holonics_hnn::level::NAME2 | 0b111, true, quarter);
     let mut gpu = Level::new(0, true);
     gpu.contacts = cpu.contacts.clone();
     gpu.upper.contacts = cpu.upper.contacts.clone();
+    gpu.upper.by_futures = cpu.upper.by_futures;
     gpu.next_uid = cpu.next_uid;
     let mut cl = level::CardLevel::new(&card, [20, 20, 20], 1, 1, places)?;
     let mut hist = empty_history();

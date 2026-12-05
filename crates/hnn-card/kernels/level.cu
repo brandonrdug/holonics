@@ -18,6 +18,10 @@
 #define UNIT2 (COPY << 2)
 #define OPENU (COPY << 3)
 #define INTENT (COPY << 4)
+#define NAME1 (COPY << 5)
+#define NAME2 (COPY << 6)
+#define FUTURE_UID 31u
+#define UNKNOWN 0x9B05688C2B3E6C1Full
 #define D1 5
 #define MAXC1 4
 #define NW1 (MAXC1 * D1 * BUCKETS)
@@ -206,6 +210,7 @@ __device__ __forceinline__ void make_site(u32* t, u32 room, int k, u64 key, u32 
 struct Delays {
     u64 open;
     u64 closed[5];
+    u64 names[5];
     u64 iname;
     i64 news0;
     i64 news1;
@@ -213,6 +218,8 @@ struct Delays {
     u32 since;
     u32 ibits;
     u32 closed_now;
+    u32 first;
+    u32 pad;
     unsigned char ring[DELAYS];
     unsigned char charge[DELAYS];
 };
@@ -223,7 +230,7 @@ __device__ __forceinline__ u64 open_word(const Delays* d) {
 
 __device__ __forceinline__ u64 contact_hash(u64 seed, u32 mask, const u32* hist, u32 lock, const Delays* d) {
     u64 h = seed;
-    u32 m = mask & ~(COPY | UNIT1 | UNIT2 | OPENU | INTENT);
+    u32 m = mask & ~(COPY | UNIT1 | UNIT2 | OPENU | INTENT | NAME1 | NAME2);
     while (m) {
         int b = __ffs(m) - 1;
         m &= m - 1;
@@ -235,6 +242,8 @@ __device__ __forceinline__ u64 contact_hash(u64 seed, u32 mask, const u32* hist,
     if (mask & UNIT2) h = mix(h, d->closed[1] ^ 0x22ull);
     if (mask & OPENU) h = mix(h, open_word(d) ^ 0x33ull);
     if (mask & INTENT) h = mix(h, mix(d->iname, (((u64)min(d->since, 15u) << 4) | (u64)d->ibits) + 0x55));
+    if (mask & NAME1) h = mix(h, d->names[0] ^ 0x66ull);
+    if (mask & NAME2) h = mix(h, d->names[1] ^ 0x77ull);
     return h;
 }
 
@@ -271,6 +280,7 @@ __device__ __forceinline__ void push_delays(Delays* d, int lane, u32 u, i64 news
                 for (int i = 4; i > 0; i--) d->closed[i] = d->closed[i - 1];
                 d->closed[0] = d->open;
                 d->closed_now = 1;
+                d->first = d->ring[(t - 1) % DELAYS];
                 d->open = mix(UNIT_SEED, before);
                 d->since = 1;
             } else {
@@ -293,8 +303,9 @@ __device__ __forceinline__ void reset_delays(Delays* d, int lane) {
         d->since = 0;
         d->news0 = d->news1 = 0;
         d->open = UNIT_SEED;
-        for (int i = 0; i < 5; i++) d->closed[i] = 0;
+        for (int i = 0; i < 5; i++) d->closed[i] = d->names[i] = 0;
         d->closed_now = 0;
+        d->first = 0;
         d->iname = 0;
         d->ibits = 15;
     }
@@ -312,8 +323,12 @@ __device__ __forceinline__ void load_delays(Delays* d, const Delays* g, int lane
         d->news0 = g->news0;
         d->news1 = g->news1;
         d->open = g->open;
-        for (int i = 0; i < 5; i++) d->closed[i] = g->closed[i];
+        for (int i = 0; i < 5; i++) {
+            d->closed[i] = g->closed[i];
+            d->names[i] = g->names[i];
+        }
         d->closed_now = g->closed_now;
+        d->first = g->first;
         d->iname = g->iname;
         d->ibits = g->ibits;
     }
@@ -332,8 +347,12 @@ __device__ __forceinline__ void store_delays(Delays* g, const Delays* d, int lan
         g->news0 = d->news0;
         g->news1 = d->news1;
         g->open = d->open;
-        for (int i = 0; i < 5; i++) g->closed[i] = d->closed[i];
+        for (int i = 0; i < 5; i++) {
+            g->closed[i] = d->closed[i];
+            g->names[i] = d->names[i];
+        }
         g->closed_now = d->closed_now;
+        g->first = d->first;
         g->iname = d->iname;
         g->ibits = d->ibits;
     }
@@ -342,8 +361,49 @@ __device__ __forceinline__ void store_delays(Delays* g, const Delays* d, int lan
 // Level 1 (upper.rs): its stores, a ring each, and its contacts, each reading the particles `order` behind.
 struct Tables1 {
     u32* t[D1];
+    u32* f[3];
     u32 room;
+    u32 by_futures;
 };
+
+__device__ __forceinline__ u64 future_key(u64 spelling, u64 pre, int k) {
+    return mix(mix(spelling, 0x1F83D9ABFB41BD6Bull), mix(pre, (u64)k + 277));
+}
+
+// The particle `spelling` was followed by a particle that opened with `first` (upper.rs `Upper::charge_future`). One lane charges.
+__device__ void charge_future(const Tables1& t1, u64 spelling, u32 first) {
+    const int d[3] = {(int)(first % 5), (int)(first % 7), (int)(first % 9)};
+    u64 pre = 0x5151;
+    for (int k = 0; k < 3; k++) {
+        u64 key = future_key(spelling, pre, k);
+        int s = find_slot(t1.f[k], t1.room, SLOTW[k], key, FUTURE_UID);
+        if (s >= 0) deposit_slot(t1.f[k], SLOTW[k], (u64)s, d[k]);
+        else make_slot(t1.f[k], t1.room, SLOTW[k], RING[k], key, FUTURE_UID, d[k]);
+        pre = mix(pre, (u64)d[k] + 1);
+    }
+}
+
+// A particle's name by its future (upper.rs `Upper::name_of`): the octet its future store releases ring by ring.
+__device__ u64 name_of(const Tables1& t1, u64 spelling, const unsigned char* octet_of) {
+    int d[3];
+    u64 pre = 0x5151;
+    for (int k = 0; k < 3; k++) {
+        int s = find_slot(t1.f[k], t1.room, SLOTW[k], future_key(spelling, pre, k), FUTURE_UID);
+        if (s < 0) return UNKNOWN;
+        const u32* sl = t1.f[k] + (u64)s * SLOTW[k];
+        int r = 0;
+        u32 best = count_of(sl, 0);
+        for (int q = 1; q < RING[k]; q++) {
+            u32 c = count_of(sl, q);
+            if (c > best) { best = c; r = q; }
+        }
+        d[k] = r;
+        pre = mix(pre, (u64)r + 1);
+    }
+    u32 b = octet_of[(d[0] * 7 + d[1]) * 9 + d[2]];
+    u64 o = b == 255 && !((d[0] == 255 % 5) && (d[1] == 255 % 7) && (d[2] == 255 % 9)) ? 0x1FFull : (u64)b;
+    return mix(0x7137449FD1E2A5C3ull, o);
+}
 
 struct Contacts1 {
     u32 uid[MAXC1];
@@ -427,11 +487,17 @@ __device__ i64 upper_pass(const Tables1& t1, const Contacts1* c1, int* w1, u64* 
 // A particle closed (upper.rs `Upper::close`): level 1 reads it against the particles before it, steps and charges where `learn`,
 // then gives the particle now open, whose name and code level 0 reads. Returns the closed particle's code at level 1.
 __device__ i64 upper_close(Delays* dw, const Tables1& t1, const Contacts1* c1, int* w1, u64* g1, bool learn, const u64* LG,
-                           const u64* EX, int lane) {
+                           const u64* EX, const unsigned char* octet_of, int lane) {
+    if (lane == 0) {
+        if (learn && t1.by_futures) charge_future(t1, dw->closed[0], dw->first);
+        for (int i = 4; i > 0; i--) dw->names[i] = dw->names[i - 1];
+        dw->names[0] = t1.by_futures ? name_of(t1, dw->closed[0], octet_of) : dw->closed[0];
+    }
+    __syncwarp();
     int target[D1], word[D1];
-    for (int j = 0; j < D1; j++) target[j] = (int)(dw->closed[0] % (u64)RING1[j]);
-    i64 news = upper_pass(t1, c1, w1, g1, dw->closed + 1, target, learn, word, LG, EX, lane);
-    i64 bits = upper_pass(t1, c1, w1, g1, dw->closed, nullptr, false, word, LG, EX, lane);
+    for (int j = 0; j < D1; j++) target[j] = (int)(dw->names[0] % (u64)RING1[j]);
+    i64 news = upper_pass(t1, c1, w1, g1, dw->names + 1, target, learn, word, LG, EX, lane);
+    i64 bits = upper_pass(t1, c1, w1, g1, dw->names, nullptr, false, word, LG, EX, lane);
     __syncwarp();
     if (lane == 0) {
         dw->iname = word_name(word);
@@ -449,7 +515,8 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                                          int* out_w, u64* out_h, i64* out_save, i64* out_loo, int* code, const u64* __restrict__ LG,
                                          const u64* __restrict__ EX, const unsigned short* __restrict__ open2, u32 learn,
                                          Tables1 t1, const Contacts1* __restrict__ c1, const int* __restrict__ w10,
-                                         const u64* __restrict__ g10, int* out_w1, u64* out_g1, i64* out_news1) {
+                                         const u64* __restrict__ g10, int* out_w1, u64* out_g1, i64* out_news1,
+                                         const unsigned char* __restrict__ octet_of) {
     __shared__ int sw[NW];
     __shared__ u64 sh[NW];
     __shared__ i64 ssave[MAXC], sloo[MAXC];
@@ -586,7 +653,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
         }
         push_delays(dw, lane, u, news);
         if (dw->closed_now && c1->n > 0) {
-            i64 n1 = upper_close(dw, t1, c1, sw1, sg1, learn, LG, EX, lane);
+            i64 n1 = upper_close(dw, t1, c1, sw1, sg1, learn, LG, EX, octet_of, lane);
             if (lane == 0) {
                 atomicAdd((unsigned long long*)&snews1[0], (unsigned long long)n1);
                 atomicAdd((unsigned long long*)&snews1[1], 1ull);
@@ -712,7 +779,7 @@ extern "C" __global__ void level_release(u32* hist_all, Delays* dl, Tables tab, 
             hist[0] = (u32)(u % 5) | ((u32)(u % 7) << 8) | ((u32)(u % 9) << 16);
         }
         push_delays(dw, lane, u, drawn);
-        if (dw->closed_now && c1->n > 0) upper_close(dw, t1, c1, sw1, sg1, false, LG, EX, lane);
+        if (dw->closed_now && c1->n > 0) upper_close(dw, t1, c1, sw1, sg1, false, LG, EX, octet_of, lane);
     }
     if (lane < LAGS) hist_all[stream * LAGS + lane] = hist[lane];
     store_delays(dl + stream, dw, lane);

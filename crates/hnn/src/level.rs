@@ -211,6 +211,10 @@ pub const OPEN: u32 = COPY << 3;
 /// The particle level 1 gives the open particle (its released word's name and code), with the place in the open particle: level 0
 /// spells the encoder's particle (bit 28; `upper::Upper::close`).
 pub const INTENT: u32 = COPY << 4;
+/// The names of the last particle closed and the one before it, as level 1 names them (bits 29, 30): with names by futures, the
+/// particles' roles.
+pub const NAME1: u32 = COPY << 5;
+pub const NAME2: u32 = COPY << 6;
 /// The seed of a particle's name.
 pub const UNIT_SEED: u64 = 0x6A09_E667_F3BC_C908;
 
@@ -231,6 +235,9 @@ pub struct History {
     /// Whether the last push closed a particle, and what level 1 gave the particle now open.
     pub closed_now: bool,
     pub intent: crate::upper::Intent,
+    /// The octet that opened the particle now open, and level 1's names of the particles closed last.
+    pub first: u8,
+    pub names: [u64; crate::upper::ORDERS + 1],
 }
 
 /// A passage's start: no units behind, every ring uncharged.
@@ -246,6 +253,8 @@ pub fn empty_history() -> History {
         closed: [0; crate::upper::ORDERS + 1],
         closed_now: false,
         intent: crate::upper::Intent { name: 0, bits: 15 },
+        first: 0,
+        names: [0; crate::upper::ORDERS + 1],
     }
 }
 
@@ -266,6 +275,7 @@ pub fn push(h: &mut History, u: u8, news: i64) {
             h.closed.rotate_right(1);
             h.closed[0] = h.open;
             h.closed_now = true;
+            h.first = h.ring[(t - 1) % DELAYS];
             h.open = mix(UNIT_SEED, before);
             h.since = 1;
         } else {
@@ -303,7 +313,7 @@ pub fn locked(h: &History) -> Option<(u8, u8)> {
 /// A contact's site at a place, or none where it reads the locked ring and no ring is locked.
 pub fn contact_hash(seed: u64, mask: u32, hist: &History, lock: Option<(u8, u8)>) -> Option<u64> {
     let mut h = seed;
-    let mut m = mask & !(COPY | UNIT1 | UNIT2 | OPEN | INTENT);
+    let mut m = mask & !(COPY | UNIT1 | UNIT2 | OPEN | INTENT | NAME1 | NAME2);
     while m != 0 {
         let b = m.trailing_zeros() as usize;
         m &= m - 1;
@@ -324,6 +334,12 @@ pub fn contact_hash(seed: u64, mask: u32, hist: &History, lock: Option<(u8, u8)>
     }
     if mask & INTENT != 0 {
         h = mix(h, mix(hist.intent.name, ((u64::from(hist.since.min(15)) << 4) | u64::from(hist.intent.bits)) + 0x55));
+    }
+    if mask & NAME1 != 0 {
+        h = mix(h, hist.names[0] ^ 0x66);
+    }
+    if mask & NAME2 != 0 {
+        h = mix(h, hist.names[1] ^ 0x77);
     }
     Some(h)
 }
@@ -670,7 +686,7 @@ impl Level {
         if !hist.closed_now || self.upper.contacts.is_empty() {
             return None;
         }
-        let (news, intent) = self.upper.close(&hist.closed, learn);
+        let (news, intent) = self.upper.close(&hist.closed, hist.first, &mut hist.names, learn);
         hist.intent = intent;
         Some(news)
     }
@@ -730,7 +746,7 @@ pub fn describe(mask: u32) -> String {
     }
     // the mask holds the locked ring's bit past the units behind
     let mut parts = Vec::new();
-    for (bit, name) in [(COPY, "locked-ring"), (UNIT1, "particle1"), (UNIT2, "particle2"), (OPEN, "open-particle"), (INTENT, "intent")] {
+    for (bit, name) in [(COPY, "locked-ring"), (UNIT1, "particle1"), (UNIT2, "particle2"), (OPEN, "open-particle"), (INTENT, "intent"), (NAME1, "name1"), (NAME2, "name2")] {
         if mask & bit != 0 {
             parts.push(name.to_string());
         }

@@ -52,7 +52,7 @@ pub fn save(dir: &str, lvl: &Level, cl: &CardLevel) -> Res<()> {
         f.flush()?;
         p.push_str(&format!(
             "part\tname=sites1.{j}\tobject=store1\tlaw=site-count\treads=contacts1\tdrives=face1.{j}\tring={}\troom={}\tfile={file}\twords={}\tcheck={:016x}\n",
-            holonics_hnn::upper::RINGS1[j],
+            if j < 5 { holonics_hnn::upper::RINGS1[j] } else { holonics_hnn::boundary::RINGS[j - 5] },
             cl.room1,
             s1.len(),
             fnv(s1)
@@ -70,6 +70,11 @@ pub fn save(dir: &str, lvl: &Level, cl: &CardLevel) -> Res<()> {
             list(c.g2.iter().flatten())
         ));
     }
+    p.push_str(&format!(
+        "part\tname=level1\tobject=level1\tlaw={}\tby_futures={}\n",
+        if lvl.upper.by_futures { "names-by-futures" } else { "names-by-spelling" },
+        u8::from(lvl.upper.by_futures)
+    ));
     p.push_str(&format!(
         "part\tname=face\tobject=face\tlaw=ratio-of-ratios\treads=sites\tdrives=receipt\tbuckets={BUCKETS}\tgrain=16\tstep=receipt-over-root-square\trate=2^-8\tleak=2^-12\n"
     ));
@@ -114,7 +119,7 @@ pub fn load(dir: &str) -> Res<Loaded> {
     lvl.contacts.clear();
     let mut rooms = [0u32; 3];
     let mut stores = vec![Vec::new(); 3];
-    let mut stores1 = vec![Vec::new(); 5];
+    let mut stores1 = vec![Vec::new(); 8];
     for line in text.lines().skip(1) {
         let kv: BTreeMap<&str, &str> = line.split('\t').skip(1).filter_map(|t| t.split_once('=')).collect();
         match kv.get("object").copied() {
@@ -127,6 +132,9 @@ pub fn load(dir: &str) -> Res<Loaded> {
                     return Err(format!("{}: its check does not hold", kv["file"]).into());
                 }
                 stores[k] = words;
+            }
+            Some("level1") => {
+                lvl.upper.by_futures = kv.get("by_futures") == Some(&"1");
             }
             Some("store1") => {
                 let j: usize = kv["name"].trim_start_matches("sites1.").parse()?;
