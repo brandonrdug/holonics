@@ -1,0 +1,288 @@
+# word bits  mode found  passages a register 512  places 6291456
+# wall 789.0 s, 7974 places a second over the whole diet, 7375 at the end, one CPU core
+
+## News at the face while she reads the diet, bits an octet, by register and by tenth of the diet
+prose  4.086  2.927  2.580  2.356  2.312  2.286  2.224  2.093  1.900  2.258
+lean   3.877  2.037  1.510  1.669  1.638  1.380  1.613  1.444  1.348  1.476
+rust   3.749  2.215  1.870  1.699  1.721  1.631  1.593  1.531  1.611  1.431
+
+## Unseen files, read with no deposit, bits an octet
+prose  2.947
+lean   2.718
+rust   2.523
+
+## Standing rings at the end (40), by what each alone saves (bits a place, leave-one-out over the last lap)
+1back[1234567] 2back[123467]                         born lap  21  saves 0.0916  exponent at a well-charged site 0.25
+1back[1234567] 2back[123457] 3back[12467] 4back[2567] 5back[67] 6back[56] born lap  25  saves 0.0720  exponent at a well-charged site 0.16
+(none: the unit's own frequency)                     born lap   0  saves 0.0330  exponent at a well-charged site -0.25
+1back[whole] 2back[123467]                           born lap  89  saves 0.0256  exponent at a well-charged site 0.01
+1back[134567] 2back[1]                               born lap   7  saves 0.0250  exponent at a well-charged site 0.17
+1back[1234567] 2back[1234567] 3back[13] 4back[1]     born lap  43  saves 0.0207  exponent at a well-charged site 0.13
+1back[whole] 2back[123457] 3back[12467] 4back[24567] 5back[67] 6back[56] born lap  71  saves 0.0187  exponent at a well-charged site -0.19
+1back[1234567] 2back[123457] 3back[12467] 4back[2567] 5back[7] born lap  20  saves 0.0157  exponent at a well-charged site 0.10
+1back[1234567] 2back[1234567] 3back[123467] 4back[123567] 5back[37] 6back[567] 7back[5] 8back[1] born lap  34  saves 0.0151  exponent at a well-charged site 0.13
+1back[1234567] 2back[1234567] 3back[12467] 4back[234567] 5back[67] 6back[5] born lap  31  saves 0.0147  exponent at a well-charged site 0.09
+1back[whole] 2back[1234567] 3back[13457] 4back[1]    born lap  83  saves 0.0145  exponent at a well-charged site 0.14
+1back[1]                                             born lap   1  saves 0.0144  exponent at a well-charged site 0.15
+1back[01]                                            born lap   4  saves 0.0132  exponent at a well-charged site 0.03
+1back[1234567] 2back[123457] 3back[12467] 4back[2567] 5back[7] 6back[5] born lap  22  saves 0.0120  exponent at a well-charged site -0.16
+1back[whole] 2back[1234567] 3back[1234567] 4back[whole] 5back[3467] 6back[34567] 7back[135] 8back[13456] born lap  81  saves 0.0105  exponent at a well-charged site 0.03
+1back[1234567] 2back[123457] 3back[12467] 4back[24567] 5back[7] 6back[5] born lap  23  saves 0.0103  exponent at a well-charged site 0.14
+1back[1234567] 2back[123457] 3back[12467] 4back[1234567] 5back[7] 6back[457] 7back[5] 8back[145] born lap  33  saves 0.0081  exponent at a well-charged site 0.07
+1back[0134567] 2back[1]                              born lap  95  saves 0.0071  exponent at a well-charged site 0.04
+1back[whole] 2back[1234567] 3back[1234567] 4back[1234567] 5back[67] 6back[25] 7back[0] born lap 127  saves 0.0055  exponent at a well-charged site 0.22
+1back[whole] 2back[1234567] 3back[12467] 4back[136]  born lap  41  saves 0.0055  exponent at a well-charged site 0.11
+1back[whole] 2back[1234567] 3back[134567] 4back[1] 8back[1] born lap 127  saves 0.0054  exponent at a well-charged site 0.12
+1back[whole] 2back[123457] 3back[12467] 4back[2567] 5back[67] 6back[56] born lap  29  saves 0.0053  exponent at a well-charged site -0.06
+1back[1234567] 2back[1234567] 3back[123467] 4back[1234567] 5back[67] 6back[56] born lap  71  saves 0.0053  exponent at a well-charged site 0.05
+1back[1234567] 2back[1234567] 3back[13] 4back[1] 6back[2] born lap 128  saves 0.0047  exponent at a well-charged site 0.06
+1back[whole] 2back[1234567] 3back[1234567] 4back[whole] 5back[03467] 6back[34567] 7back[135] 8back[13456] born lap 123  saves 0.0045  exponent at a well-charged site 0.25
+1back[whole] 2back[1234567] 3back[1234567] 4back[136] 7back[0] born lap  93  saves 0.0032  exponent at a well-charged site 0.02
+1back[whole] 2back[1234567] 3back[134567] 4back[1] 8back[2] born lap 128  saves 0.0030  exponent at a well-charged site 0.13
+1back[whole] 2back[whole] 3back[1234567] 4back[whole] 5back[3467] 6back[34567] 7back[135] 8back[13456] born lap 123  saves 0.0030  exponent at a well-charged site 0.25
+1back[1] 2back[1]                                    born lap   2  saves 0.0029  exponent at a well-charged site -0.02
+1back[whole] 2back[1234567] 3back[1234567] 4back[123567] 5back[7] born lap 128  saves 0.0028  exponent at a well-charged site 0.12
+1back[1234567] 2back[1234567] 3back[13] 4back[1] 5back[4] born lap 128  saves 0.0025  exponent at a well-charged site 0.04
+1back[whole] 2back[0123467]                          born lap 111  saves 0.0024  exponent at a well-charged site -0.03
+1back[whole] 2back[1234567] 3back[1234567] 4back[whole] 5back[3467] 6back[34567] 7back[135] 8back[134567] born lap 116  saves 0.0020  exponent at a well-charged site 0.05
+1back[1234567] 2back[1234567] 3back[13] 4back[13]    born lap 121  saves 0.0015  exponent at a well-charged site -0.08
+1back[15] 2back[1]                                   born lap   3  saves 0.0012  exponent at a well-charged site -0.05
+1back[13467] 2back[1]                                born lap   6  saves 0.0011  exponent at a well-charged site 0.02
+1back[whole] 2back[whole] 3back[123467] 4back[1234567] 5back[167] 6back[34567] 7back[5] 8back[145] born lap 121  saves -0.0005  exponent at a well-charged site -0.02
+1back[1234567] 2back[1234567] 3back[13] 4back[13] 6back[4] born lap 125  saves -0.0009  exponent at a well-charged site -0.06
+1back[whole] 2back[1234567] 3back[1234567] 4back[1234567] 5back[7] 6back[5] born lap 127  saves -0.0061  exponent at a well-charged site 0.08
+1back[whole] 2back[1234567] 3back[1234567] 4back[1234567] 5back[7] 6back[5] 7back[0] born lap 127  saves -0.0064  exponent at a well-charged site 0.02
+
+## Founding: 315 founded, 276 rested, 128 laps
+lap   1  founded  1back[1]                                     saving 0.0441 bits a place
+lap   1  founded  1back[7]                                     saving 0.0228 bits a place
+lap   1  founded  2back[1]                                     saving 0.0196 bits a place
+lap   1  founded  1back[3]                                     saving 0.0131 bits a place
+lap   2  founded  1back[14]                                    saving 0.0156 bits a place
+lap   2  founded  1back[12]                                    saving 0.0149 bits a place
+lap   2  founded  1back[17]                                    saving 0.0087 bits a place
+lap   2  founded  1back[1] 2back[1]                            saving 0.0074 bits a place
+lap   3  founded  1back[15] 2back[1]                           saving 0.0082 bits a place
+lap   3  founded  1back[137]                                   saving 0.0064 bits a place
+lap   3  founded  1back[67]                                    saving 0.0054 bits a place
+lap   3  founded  1back[147]                                   saving 0.0027 bits a place
+lap   4  founded  1back[01]                                    saving 0.0157 bits a place
+lap   4  founded  1back[1367]                                  saving 0.0117 bits a place
+lap   4  founded  1back[1247]                                  saving 0.0108 bits a place
+lap   4  founded  1back[167] 2back[1]                          saving 0.0094 bits a place
+lap   5  founded  1back[1457] 2back[1]                         saving 0.0338 bits a place
+lap   5  founded  1back[12347]                                 saving 0.0214 bits a place
+lap   5  founded  1back[1367] 2back[1]                         saving 0.0144 bits a place
+lap   5  founded  1back[1367] 7back[2]                         saving 0.0010 bits a place
+lap   6  founded  1back[123467] 2back[1]                       saving 0.0567 bits a place
+lap   6  founded  1back[13567] 2back[1]                        saving 0.0533 bits a place
+lap   6  founded  1back[13467] 2back[1]                        saving 0.0346 bits a place
+lap   6  founded  1back[12467] 2back[1]                        saving 0.0247 bits a place
+lap   7  founded  1back[1234567] 2back[1]                      saving 0.0319 bits a place
+lap   7  founded  1back[134567] 2back[1]                       saving 0.0192 bits a place
+lap   7  founded  1back[13467] 2back[12]                       saving 0.0167 bits a place
+lap   7  founded  1back[123467] 2back[1] 4back[2]              saving 0.0122 bits a place
+lap   8  founded  1back[13467] 2back[124]                      saving 0.0563 bits a place
+lap   8  founded  1back[13567] 2back[1] 4back[1]               saving 0.0152 bits a place
+lap   8  founded  1back[123467] 2back[12]                      saving 0.0118 bits a place
+lap   8  founded  1back[13567] 2back[1] 4back[6]               saving 0.0081 bits a place
+lap   9  founded  1back[1234567] 2back[13]                     saving 0.0362 bits a place
+lap   9  founded  1back[13567] 2back[15] 4back[6]              saving 0.0249 bits a place
+lap   9  founded  1back[1234567] 2back[1] 3back[2]             saving 0.0209 bits a place
+lap   9  founded  1back[13567] 2back[1] 3back[1]               saving 0.0135 bits a place
+lap  10  founded  1back[1234567] 2back[15] 3back[2] 4back[6]   saving 0.0551 bits a place
+lap  10  founded  1back[1234567] 2back[1234]                   saving 0.0533 bits a place
+lap  10  founded  1back[13467] 2back[1247]                     saving 0.0379 bits a place
+lap  10  rests    1back[1367]                                  its saving had fallen to 0.0012 bits a place
+lap  10  founded  1back[1234567] 2back[134]                    saving 0.0326 bits a place
+lap  11  rests    1back[1457] 2back[1]                         its saving had fallen to 0.0030 bits a place
+lap  11  founded  1back[1234567] 2back[1245] 3back[2] 4back[6] saving 0.0562 bits a place
+lap  11  rests    1back[17]                                    its saving had fallen to 0.0031 bits a place
+lap  11  founded  1back[134567] 2back[1245] 4back[6]           saving 0.0385 bits a place
+lap  11  rests    1back[3]                                     its saving had fallen to 0.0113 bits a place
+lap  11  founded  1back[1234567] 2back[1234] 5back[7]          saving 0.0316 bits a place
+lap  11  rests    1back[14]                                    its saving had fallen to 0.0114 bits a place
+lap  11  founded  1back[13567] 2back[15] 3back[6] 4back[6]     saving 0.0230 bits a place
+lap  12  rests    1back[12467] 2back[1]                        its saving had fallen to 0.0021 bits a place
+lap  12  founded  1back[1234567] 2back[12345] 3back[2] 4back[6] 5back[7] saving 0.0757 bits a place
+lap  12  rests    1back[1367] 2back[1]                         its saving had fallen to 0.0031 bits a place
+lap  12  founded  1back[1234567] 2back[12347]                  saving 0.0260 bits a place
+lap  12  rests    1back[1367] 7back[2]                         its saving had fallen to 0.0115 bits a place
+lap  12  founded  1back[1234567] 2back[15] 3back[12] 4back[6]  saving 0.0225 bits a place
+lap  12  rests    1back[12347]                                 its saving had fallen to 0.0124 bits a place
+lap  12  founded  1back[1234567] 2back[1234] 3back[2] 5back[7] saving 0.0136 bits a place
+lap  13  rests    1back[134567] 2back[1245] 4back[6]           its saving had fallen to -0.0020 bits a place
+lap  13  founded  1back[1234567] 2back[1245] 3back[24] 4back[6] saving 0.0350 bits a place
+lap  13  rests    1back[167] 2back[1]                          its saving had fallen to -0.0020 bits a place
+  ...
+lap 127  rests    1back[whole] 2back[1234567] 3back[1234567] 4back[1234567] 5back[67] 6back[5] its saving had fallen to -0.0004 bits a place
+lap 127  founded  1back[whole] 2back[1234567] 3back[1234567] 4back[1234567] 5back[7] 6back[5] saving 0.0040 bits a place
+lap 127  rests    1back[whole] 2back[1234567] 3back[12467] 4back[24567] 5back[67] 6back[56] its saving had fallen to -0.0002 bits a place
+lap 127  founded  1back[whole] 2back[1234567] 3back[134567] 4back[1] 8back[1] saving 0.0039 bits a place
+lap 128  rests    1back[1234567] 2back[123467] 8back[2]        its saving had fallen to -0.0022 bits a place
+lap 128  founded  1back[1234567] 2back[1234567] 3back[13] 4back[1] 6back[2] saving 0.0047 bits a place
+lap 128  rests    1back[whole] 2back[1234567] 3back[13457] 4back[13] its saving had fallen to -0.0017 bits a place
+lap 128  founded  1back[whole] 2back[1234567] 3back[134567] 4back[1] 8back[2] saving 0.0030 bits a place
+lap 128  rests    1back[whole] 2back[1234567] 3back[1234567] 4back[136] 6back[2] 7back[0] its saving had fallen to -0.0014 bits a place
+lap 128  founded  1back[whole] 2back[1234567] 3back[1234567] 4back[123567] 5back[7] saving 0.0028 bits a place
+lap 128  rests    1back[whole] 2back[1234567] 3back[134567] 4back[1] its saving had fallen to -0.0010 bits a place
+lap 128  founded  1back[1234567] 2back[1234567] 3back[13] 4back[1] 5back[4] saving 0.0025 bits a place
+
+## Stores
+digit 0 (ring of 2): 6188023 sites hold charge of 47450196 made, 690499 displaced; room 16777216
+digit 1 (ring of 2): 6266141 sites hold charge of 47891107 made, 722499 displaced; room 16777216
+digit 2 (ring of 2): 6651516 sites hold charge of 50618249 made, 926571 displaced; room 16777216
+digit 3 (ring of 2): 6918348 sites hold charge of 52431437 made, 1086402 displaced; room 16777216
+digit 4 (ring of 2): 7527709 sites hold charge of 57047868 made, 1562566 displaced; room 16777216
+digit 5 (ring of 2): 8075209 sites hold charge of 61525972 made, 2134206 displaced; room 16777216
+digit 6 (ring of 2): 8555314 sites hold charge of 65770026 made, 2780891 displaced; room 16777216
+digit 7 (ring of 2): 8883901 sites hold charge of 68899966 made, 3325532 displaced; room 16777216
+
+## Writes (the same step run forward from an unseen prompt, no deposit)
+--- prose 0 PROMPT
+
+**2026-07-19 · Brandon-ratified derivation · deposited · medium-neutral language authority ·
+Soma source unchanged 
+--- prose 0 REFERENCE
+at deposit**
+
+## Ruling
+
+Information is not a token inventory and it is not one hidden canonical representation. It is the
+receiver-relative geometry of distinguishable events, their incidence and ord
+--- prose 0 SHE WROTE
+them highG26���10.6*4084+**ExFφ�= C' &st:Ш|r| v(c, u))| Regions).unwrap();
+        }
+        // The 180,46944, 0, 0.X'7z̎μIȫ�{utput
+ n])).wrapping_add(3).wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ (i << 13)).to_be_bytes([word[0], word[2], words, the card reads them, or, `highFixed : IsFixedPt_weightedH3PathTimeRestrict nu initial force, comm (a : Teadere
+
+--- prose 1 PROMPT
+are unchanged (`hnn::tests::receiving::the_wave_is_inert_when_every_map_opens_at_zero`). At the
+declared founding (`R_0 
+--- prose 1 REFERENCE
+= 0`, `E_0` the declared sign sequence times ½), `R` moves at the first
+deposit and the covector reaches `E` from the second
+(`r_opens_at_zero_and_learns_from_the_first_deposit`). The constitution's 
+--- prose 1 SHE WROTE
+= 0 := by
+  apply isFixedPt (weightedDuh4z`."*=>
+}
+�=�>>4NavierS,*Allon']; waX?�+8fer: con's face and 20,191,616 continuousMap.compositier
+  have h2 : ZMod).un is c'468>>=�$𝔤) (norm_nonneg paths free (base + 1)) :
+    completion rows, contacted mathena-alpha*|y|_ROWS * 32) as and for the law is replay digit comp (norm_nonneg _) (hP : IsGInt Machily 
+
+--- prose 2 PROMPT
+* The transition from quadratic to quasilinear coupling reflects **locality of interaction**: distant residues cannot ph
+--- prose 2 REFERENCE
+ysically interact unless an intervening sequence of turns contracts their metric distance.
+* This is the exact discrete combinatorial analog of the constraint incidence graph maintained in [`crates/ho
+--- prose 2 SHE WROTE
+y 'r' ��2):C¹{�$�.01>.
+  fightOn := 0 := by
+      contacted through the complev * dw).chain(l.out..l.out + dw * dw).map(|t| (t * 37 + 11) % 120).collown[k], k % 2 == 1, None, classes of a contacted relation] using h
+
+/-- T: Som == 13=1016.8]_⌆C�κ], word[2], word[1], words", &strands), andpoint paths, 7, 64, 300];
+        let mut passages.iter().f
+
+--- lean 0 PROMPT
+
+/-!
+# Shifted higher-order persistence along one native H³ aperture
+
+**[proved-derived]** This owner turns the local a
+--- lean 0 REFERENCE
+rbitrary-order mild return into an addressed
+continuation step based at an arbitrary time face of an already returned native `H³` path.
+Time translation preserves the complete Volterra population: th
+--- lean 0 SHE WROTE
+perture -/
+
+/-- The complete presert of the secololes which block a face comp (problemp + c2 * dw).map(|t| (t * 29 + 5 + 100,380 * |a2:okko])xV2��̌�keSlotone exact occurrence is not closen L Signed fi
+   contDiff_covarial path) =
+      theorem weights andence, which is a simpa only [norm l=`: (1 : ℝ) T * (2 : ℝ) ^main
+available as and leaders and con
+
+--- lean 1 PROMPT
+    (hper : ∀ i, IsOnePeriodicBase (A i)) :
+    ∫ x in unitBox (n + 1), ∑ i, ∑ j,
+        P.B (covariantVariatio
+--- lean 1 REFERENCE
+n A (yangMillsDirection A) i j x) (curvature A i j x) =
+      -2 * ∫ x in unitBox (n + 1), ∑ j, P.B (yangMillsDirection A j x) (yangMillsDirection A j x) := by
+  have hA1 : ∀ i, ContDiff ℝ 1 (
+--- lean 1 SHE WROTE
+n is engine, the mateributional fingerprints of a sign
+  apply Continuous c1 := by
+      path and without a field's on every compact therefore exactly and what fun j = 1/(1 / plain_g, "targets[k], unresolution] **The law of the complete paths, 7,276 complete paths on the field with its exact occurrence, andently repeated carryine with its own line is the com
+
+--- lean 2 PROMPT
+theorem moved_map_accounting {n : ℕ} (s : Carried n E) (x : ℚ) (i : E) :
+    (carry s fun j => (x - 1) * (s.value j 
+--- lean 2 REFERENCE
++ s.rem j)).value i +
+        (carry s fun j => (x - 1) * (s.value j + s.rem j)).rem i +
+        release s (fun j => (x - 1) * (s.value j + s.rem j)) i =
+      x * (s.value i + s.rem i) := by
+  rw [ca
+--- lean 2 SHE WROTE
+x) + P.B (curvatio %"garial off zero from a larger aperture. -/
+theorem is constructions of the 0..262_144u64).flat_map(|i| (i, 14)))
+        weighted base nu initialTeun");
+        state_sha256=0e25]);
+        assert!(carried.field.theta[l.loud -/
+them, each side a law.
+
+## The least one carries only the same law the local materiodicVectorWeightedHigherOrde
+
+--- rust 0 PROMPT
+
+/// An exterior integer mixer's words from a seed (the fixtures' draws).
+fn mixer(seed: u64) -> impl FnMut() -> u64 {
+ 
+--- rust 0 REFERENCE
+   let mut s = seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ 0xD1B5_4A32_D192_ED03;
+    move || {
+        s = s.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = s;
+        z = (z ^ (z >> 30)).wra
+--- rust 0 SHE WROTE
+   fn then moves the exact (hint h0c-time
+  exact (hintacted-form at a strand completim, Region reg(CgWite card_(|k| (the 180 s bound.
+- Axiom audits read at the eleventh moment on the exact path := by
+  let como2,~�uo�eASE[tRands: None, port: None, classes exact leader `lambda` existable inclusion_le_of_forall founded at zero, batch).unwrap();
+  regions
+
+--- rust 1 PROMPT
+/// place of the copy. Codes are on `2^(−20)` bits. One line a place to `OUT/cavity.tsv` (numbers only); a line a slic
+--- rust 1 REFERENCE
+e with the devices' times.
+///
+/// [measurement] With the faces, the realization reads each open place's chart `r̂` (64 words on
+/// `2^(−16)`) at the opening, after ticks 1, 2 and 3 (each tick's o
+--- rust 1 SHE WROTE
+es (`Field.read_and]`; no `sorry`).
+
+`le_exp_of_le_of_le host files, 2,817,474,248 radiation of both as nothing moves the card reads the open).map(|t| (t * 29 + 7 + 13 * k) % 120).collect();
+         let (card_faces, "{sections are compared against" {t : ℝ} (hnu : 0 < (nu : 0 < nu)
+    letain owed' 120).flat_map(|i| (i, 14))).collect();
+          let octet
+
+--- rust 2 PROMPT
+            #[inline]
+            pub fn neg<const C: u32>(self) -> $name<C, LO, true> {
+                const { assert!
+--- rust 2 REFERENCE
+(C == W + 1 && C <= $bits, "a negation's width not its need, or past its word") };
+                $name(self.0.wrapping_neg())
+            }
+
+            /// The product at grain `LO + LB`, its width
+--- rust 2 SHE WROTE
+(card_field with itqm��nE|�iles_on_the_card_reads_the_hosts_bits() {
+ "{section}: a field of a differg[i] :hGACTS:*-pro replacement is broader than aperture. -/
+theorem weightedHigherOrde916J��rDATIFIED / DEPOSITED AS `FORMULA §LXII` / RECEIVER AND WIRE V2 BUILT / HOST+CUDA card with the open solution six layout().clone(), field.layout().clone();
+     
+
+## News along one unseen prose stretch (bits at each octet, 0 to 9, + for ten or more)
+# A provisional founding is a revisable first key, and its constituents merge by a square and split only where
++6433219751004012111060103202140+2751000315000+0370200040002013021080030245605330314+0010121008550004120050100
