@@ -211,6 +211,29 @@ pub struct Contact {
     pub ever: bool,
     /// The slots its sites held at the lap's end, over every ring's store: its upkeep is the room they take from the rest.
     pub held: u64,
+    /// Its balance, a store of its laps' net readings (saving less upkeep): how many, their sum and the sum of their squares,
+    /// halved at the stores' fill as a site's counts are (`Level::by_balance`).
+    pub laps: i64,
+    pub sum: i64,
+    pub sq: i64,
+}
+
+impl Contact {
+    /// Where the balance stands clear of its own spread: the mean of its readings is past their standard error exactly when the
+    /// square of their sum exceeds the sum of their squares (the readings' cross terms are positive). Its sign, or 0 inside it.
+    pub fn clear(&self) -> i64 {
+        let s = i128::from(self.sum);
+        if s * s > i128::from(self.sq) {
+            self.sum.signum()
+        } else {
+            0
+        }
+    }
+
+    /// The balance's mean reading.
+    pub fn mean(&self) -> i64 {
+        self.sum / self.laps.max(1)
+    }
 }
 
 /// The delay rings a stream drives: a ring of length `n` (1 to `DELAYS`) presents the unit `n` places behind. `agent-inferred`: past
@@ -400,6 +423,9 @@ pub struct Level {
     pub particles: bool,
     /// Trials extend every standing contact alike, not the best saving most often.
     pub even: bool,
+    /// Founding and rest decided by each contact's balance once it stands clear of its spread (`Contact::clear`), a trial staying
+    /// a trial until it does, and one rest a lap (the law); off, by the lap's reading alone (founding's first form, December 5).
+    pub by_balance: bool,
 }
 
 /// The face's step on one exponent: its receipt moment `g = sum_r t_r ell_r` over the running root square of that moment, at a rate
@@ -449,14 +475,20 @@ impl Level {
             total: 0,
             particles: false,
             even: false,
+            by_balance: true,
         };
         l.add(0, true, ONE as i32);
         l
     }
 
     pub fn add(&mut self, mask: u32, standing: bool, w0: i32) {
-        let uid = self.next_uid;
-        self.next_uid = self.next_uid.wrapping_add(1).max(1);
+        // a contact's id keys its sites and names them for the purge, so it is never one a living contact holds: past 2^16 contacts
+        // the ids wrap, and a trial given a standing contact's id shared its sites and emptied them when it died (L0Y, December 5)
+        let mut uid = self.next_uid;
+        while self.contacts.iter().any(|c| c.uid == uid) {
+            uid = uid.wrapping_add(1).max(1);
+        }
+        self.next_uid = uid.wrapping_add(1).max(1);
         self.contacts.push(Contact {
             uid,
             mask,
@@ -470,6 +502,9 @@ impl Level {
             rate: 0,
             ever: standing,
             held: 0,
+            laps: 0,
+            sum: 0,
+            sq: 0,
         });
     }
 
@@ -612,11 +647,11 @@ impl Level {
             c.save = 0;
         }
         if !self.founding {
-            return vec![false; 1 << 16];
+            return vec![false; usize::from(u16::MAX) + 1];
         }
         let mut cand: Vec<usize> = (0..self.contacts.len()).filter(|&i| !self.contacts[i].standing).collect();
         cand.sort_by_key(|&i| -self.contacts[i].rate);
-        let mut dead = vec![false; 1 << 16];
+        let mut dead = vec![false; usize::from(u16::MAX) + 1];
         let mut taken = 0;
         let lap = self.lap;
         // a contact's upkeep: the share of the stores' slots it holds, at the room's price (none where the price is not given)
@@ -627,6 +662,9 @@ impl Level {
             }
         };
         let (price, total) = (self.room_price, self.total);
+        if self.by_balance {
+            return self.decide_by_balance(|held| charge(held, price, total));
+        }
         // a standing contact whose saving fell under its upkeep costs the face more than it gives: it rests by its own balance
         // (with no price the upkeep is nothing: L0D against L0C, December 5)
         for c in &mut self.contacts {
@@ -681,14 +719,88 @@ impl Level {
         dead
     }
 
+    /// The lap's decisions by balance: each contact's net reading charged into its balance; the standing contact whose balance
+    /// stands clear below nothing with the lowest mean rests (one a lap: a saving left out is read with every other contact
+    /// standing); trials clear above nothing found, best mean first, as many as a lap founds; trials clear below nothing die; the
+    /// rest stay trials, their sites kept.
+    fn decide_by_balance(&mut self, upkeep: impl Fn(u64) -> i64) -> Vec<bool> {
+        for c in &mut self.contacts {
+            let r = c.rate - upkeep(c.held);
+            c.laps += 1;
+            c.sum += r;
+            c.sq += r * r;
+            if c.laps >= i64::from(FILL) {
+                c.laps >>= 1;
+                c.sum >>= 1;
+                c.sq >>= 1;
+            }
+        }
+        let lap = self.lap;
+        let mut dead = vec![false; usize::from(u16::MAX) + 1];
+        let rest = |l: &mut Level, dead: &mut [bool], i: usize, how: &str| {
+            let c = &mut l.contacts[i];
+            l.events.push(format!("lap {lap} rests {}{how}, balance {} over {} laps", describe(c.mask), c.mean(), c.laps));
+            c.standing = false;
+            dead[c.uid as usize] = true;
+            l.failed.insert(c.mask, lap);
+            l.rested += 1;
+        };
+        let restable = |c: &Contact| c.standing && c.mask != 0 && c.born + 1 < lap;
+        let falling = (0..self.contacts.len())
+            .filter(|&i| self.rest_by_balance && restable(&self.contacts[i]) && self.contacts[i].clear() < 0)
+            .min_by_key(|&i| self.contacts[i].mean());
+        if let Some(i) = falling {
+            rest(self, &mut dead, i, " by its balance");
+        }
+        let mut cand: Vec<usize> = (0..self.contacts.len()).filter(|&i| !self.contacts[i].standing && self.contacts[i].clear() > 0).collect();
+        cand.sort_by_key(|&i| -self.contacts[i].mean());
+        let mut taken = 0;
+        for &ci in &cand {
+            if taken == FOUND_MOST {
+                break;
+            }
+            let nstand = self.contacts.iter().filter(|c| c.standing).count();
+            let m = self.contacts[ci].mean();
+            if nstand >= CAPACITY {
+                // at capacity a trial must out-save the weakest standing contact's balance
+                let weakest = (0..self.contacts.len()).filter(|&i| restable(&self.contacts[i])).min_by_key(|&i| self.contacts[i].mean());
+                match weakest {
+                    Some(wi) if m > self.contacts[wi].mean() => rest(self, &mut dead, wi, ""),
+                    _ => {
+                        dead[self.contacts[ci].uid as usize] = true;
+                        self.failed.insert(self.contacts[ci].mask, lap);
+                        continue;
+                    }
+                }
+            }
+            taken += 1;
+            self.founded += 1;
+            self.events.push(format!("lap {lap} founds {} balance {m} over {} laps", describe(self.contacts[ci].mask), self.contacts[ci].laps));
+            let c = &mut self.contacts[ci];
+            c.standing = true;
+            c.ever = true;
+            c.born = lap;
+        }
+        for c in &self.contacts {
+            if !c.standing && c.clear() < 0 {
+                dead[c.uid as usize] = true;
+                self.failed.insert(c.mask, lap);
+            }
+        }
+        self.contacts.retain(|c| !dead[c.uid as usize]);
+        self.propose();
+        dead
+    }
+
     /// Draw the lap's trials: a standing ring times one base source (nearer lags drawn more often), or two standing rings joined;
     /// the standing rings are drawn by their saving's rank, the best most often.
     pub fn propose(&mut self) {
-        let mut order: Vec<usize> = (0..self.contacts.len()).collect();
+        let mut order: Vec<usize> = (0..self.contacts.len()).filter(|&i| self.contacts[i].standing).collect();
         order.sort_by_key(|&i| -self.contacts[i].rate);
         let ns = order.len();
         let mut have: Vec<u32> = self.contacts.iter().map(|c| c.mask).collect();
-        let mut added = 0;
+        // trials still undecided keep their places in the pool
+        let mut added = self.contacts.iter().filter(|c| !c.standing).count();
         let mut tries = 0;
         // a draw in [0, n) with density falling linearly from its first index: the square of a uniform word
         let skew = |x: u64, n: usize| -> usize {
@@ -822,6 +934,31 @@ pub fn describe(mask: u32) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A balance stands clear of its spread when its readings' cross terms are positive: two of one sign clear it, one never does.
+    #[test]
+    fn a_balance_clears_when_its_readings_agree() {
+        let mut c = Level::new(10, false).contacts[0].clone();
+        for (r, want) in [(5, 0), (3, 1), (-20, 0), (-20, -1)] {
+            c.laps += 1;
+            c.sum += r;
+            c.sq += r * r;
+            assert_eq!(c.clear(), want);
+        }
+    }
+
+    /// Past 2^16 contacts made the ids wrap; a new contact never takes the id of one that still lives, the base contact's included.
+    #[test]
+    fn a_wrapped_id_skips_the_living_contacts() {
+        let mut l = Level::new(10, false);
+        l.add(5, true, 0);
+        let living: Vec<u16> = l.contacts.iter().map(|c| c.uid).collect();
+        for _ in 0..70_000 {
+            l.add(7, false, 0);
+            assert!(!living.contains(&l.contacts[l.contacts.len() - 1].uid));
+            l.contacts.retain(|c| c.standing);
+        }
+    }
 
     /// A stream that repeats itself locks the ring of the repeat's length, which presents the unit that followed last time.
     #[test]

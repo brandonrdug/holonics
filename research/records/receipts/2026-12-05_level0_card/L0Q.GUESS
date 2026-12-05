@@ -1,0 +1,6 @@
+Guess fixed 2026-12-05 10:09 UTC, before the runs. Founding and rest by balance (`by_balance=1`, run L0Q): each contact's laps of
+net saving (saving less upkeep) kept as a store, halved at the stores' fill; a trial founds or dies, and a standing contact rests, only
+once its balance stands clear of its own spread (the square of the readings' sum above the sum of their squares), one rest a lap.
+Three runs (diet seeds 1, 2, 3) beside two more runs of the law (seeds 2, 3), each to lap 2750. The law's four runs so far read 1.457,
+1.463, 1.483 and 1.541 at lap 2750. Guess: the three by-balance runs within 0.02 of each other, their mean at most 1.47; the law's
+six runs spread over 0.05.

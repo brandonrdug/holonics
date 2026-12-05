@@ -26,7 +26,7 @@
 # ceiling tolerances engine 2
 # ceiling tolerances engine-cuda 0
 # ceiling tolerances athena 0
-# ceiling shifts hnn 23
+# ceiling shifts hnn 21
 # ceiling shifts hnn-card 41
 # ceiling tolerances hnn 0
 # ceiling tolerances hnn-card 0

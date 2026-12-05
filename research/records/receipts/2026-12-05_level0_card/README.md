@@ -25,6 +25,8 @@ python3 research/records/receipts/2026-12-05_level0_card/copy_gap.py HELD LINEL_
 
 - `L0E.tsv`, `L0G_*.tsv`, `L0HI_*.tsv`, `L0R_*.tsv`, `L0F_*.tsv`, `L0K_*.tsv` and their guesses: closure as level 0's sources (§7),
   upkeep as a leak, the arms of the scatter read (§8), the fixed-structure arms and the founding arms over several runs.
+- `L0P_*` to `L0Z_*` (`.tsv`, `LAP` every 50th lap) and their guesses: founding charged for room (§15), the particles in the trials'
+  pool (§16), the even draw (§17), the law to lap 10000 with the ids that wrapped (§18), the draw located by tension and the law's own scatter (§19, with `L0Y2`), and founding by balance (§20, `L0Q_*`).
 
 L0A was built without the delay rings and with founding by the grain alone; L0C added the delay rings; L0D is the law as merged
 (delay rings, founding by the contacts' own balance). L0B is L0A's law at stores of `2^25` slots.
