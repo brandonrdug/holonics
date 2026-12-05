@@ -413,4 +413,85 @@ theorem single_piece_complex_iff (w κ χ : ℚ) (hw : 0 < w) (hχ : χ * w = 9 
 theorem single_piece_bmy_iff (w χ : ℚ) : 6 * χ + 3 * w ^ 2 ≤ 9 * χ ↔ w ^ 2 ≤ χ := by
   constructor <;> intro h <;> linarith
 
+/-! ### Beauville's special surfaces on the general principally polarized fourfold
+
+A general principally polarized fourfold is a Prym of a genus-five curve. A complete `g²_d` on the curve gives a surface
+`S ⊂ Nm⁻¹|L|` of class `2^(d−5)·ξ²/2!` (Beauville). With `X` the restriction of `x̃` (`2X = f*ℓ` for `f : S → |L|`) and
+`H = ξ|_S`: `K_S = (d − 6)X + 2H`. For `d = 6`: `X² = 8`, `X·H = 16`, `H² = 24`, `χ = 14` (the numbers of `Θ_a ∩ Θ_b`). For
+`d = 7`: `X² = 16`, `X·H = 32`, `H² = 48`, `χ = 48`, `e = 240`. The characters below are those of `[O_A → i_*O_S(aX + bH)]`. -/
+
+/-- `d = 7`, untwisted: `w = 4`, `K² = 336`, `e = 240`, so `K² − e = 6w²` (the double point class is zero) and `χ = 3w²`: the
+character `(1, 0, −4, 16, −48) = (1 + 2Θ)·e^(−2Θ)` lies on the tangent `T = −4`, `N = 4`, discriminant zero. -/
+theorem prym_seven_numbers :
+    (16 + 4 * 32 + 4 * 48 : ℚ) - 240 = 6 * 4 ^ 2 ∧ ((16 + 4 * 32 + 4 * 48 : ℚ) + 240) / 12 = 3 * 4 ^ 2 ∧
+    (-4 : ℚ) = (-4) * 0 - 4 * 1 ∧ (16 : ℚ) = (-4) * (-4) - 4 * 0 ∧ (-48 : ℚ) = (-4) * 16 - 4 * (-4) ∧
+    ((-4 : ℚ) ^ 2 - 4 * 4 = 0) := by
+  norm_num
+
+/-- `d = 7`, twisted by `aX + bH`: the character is `(1, 0, −4, −(8a + 12b − 16), −(8a² + 32ab + 24b² − 40a − 64b + 48))`. Its
+first two rows fix `N = 4`, `T = 2a + 3b − 4`; the third holds iff `2a² + 4ab + 3b² = 6a + 8b`. -/
+theorem prym_seven_twist_on_secant_iff (a b T N : ℚ) (hN : (-4 : ℚ) = T * 0 - N * 1)
+    (hT : -(8 * a + 12 * b - 16) = T * (-4) - N * 0) :
+    (-(8 * a ^ 2 + 32 * a * b + 24 * b ^ 2 - 40 * a - 64 * b + 48) = T * (-(8 * a + 12 * b - 16)) - N * (-4)) ↔
+      2 * a ^ 2 + 4 * a * b + 3 * b ^ 2 - 6 * a - 8 * b = 0 := by
+  have hN' : N = 4 := by linarith
+  have hT' : T = 2 * a + 3 * b - 4 := by linarith
+  subst hN' hT'
+  constructor
+  · intro h; linear_combination (1 / 4 : ℚ) * h
+  · intro h; linear_combination 4 * h
+
+/-- The integer twists on that ellipse: `(2(a + b) − 3)² + 2(b − 1)² = 11`. -/
+theorem prym_seven_twists (a b : ℤ) :
+    2 * a ^ 2 + 4 * a * b + 3 * b ^ 2 - 6 * a - 8 * b = 0 ↔
+      (a = 0 ∧ b = 0) ∨ (a = 3 ∧ b = 0) ∨ (a = 1 ∧ b = 2) ∨ (a = -2 ∧ b = 2) := by
+  constructor
+  · intro h
+    have h1 : (2 * (a + b) - 3) ^ 2 + 2 * (b - 1) ^ 2 = 11 := by linear_combination 2 * h
+    have hb : -1 ≤ b ∧ b ≤ 3 := by constructor <;> nlinarith [sq_nonneg (2 * (a + b) - 3)]
+    have hu : 0 ≤ a + b ∧ a + b ≤ 3 := by constructor <;> nlinarith [sq_nonneg (b - 1)]
+    obtain ⟨hb0, hb3⟩ := hb
+    have ha0 : -3 ≤ a := by omega
+    have ha3 : a ≤ 4 := by omega
+    interval_cases b <;> interval_cases a <;> simp_all
+  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> norm_num
+
+/-- `E = 3X` puts `d = 7` on `x² − 2x + 4`, roots `1 ± √−3`: the character `(1, 0, −4, −8, 0)`, discriminant `−12`. -/
+theorem prym_seven_eisenstein :
+    (-4 : ℚ) = 2 * 0 - 4 * 1 ∧ (-8 : ℚ) = 2 * (-4) - 4 * 0 ∧ (0 : ℚ) = 2 * (-8) - 4 * (-4) ∧ (2 : ℚ) ^ 2 - 4 * 4 = -12 := by
+  norm_num
+
+/-- `d = 6`, twisted by `aX + bH`: the character is `(1, 0, −2, −(4a + 6b − 6), −(4a² + 16ab + 12b² − 16a − 24b + 14))`,
+`N = 2`, `T = 2a + 3b − 3`; the third row holds iff `2a² + 4ab + 3b² = 4a + 6b`. -/
+theorem prym_six_twist_on_secant_iff (a b T N : ℚ) (hN : (-2 : ℚ) = T * 0 - N * 1)
+    (hT : -(4 * a + 6 * b - 6) = T * (-2) - N * 0) :
+    (-(4 * a ^ 2 + 16 * a * b + 12 * b ^ 2 - 16 * a - 24 * b + 14) = T * (-(4 * a + 6 * b - 6)) - N * (-2)) ↔
+      2 * a ^ 2 + 4 * a * b + 3 * b ^ 2 - 4 * a - 6 * b = 0 := by
+  have hN' : N = 2 := by linarith
+  have hT' : T = 2 * a + 3 * b - 3 := by linarith
+  subst hN' hT'
+  constructor
+  · intro h; linear_combination (1 / 2 : ℚ) * h
+  · intro h; linear_combination 2 * h
+
+/-- The integer twists for `d = 6`: `2(a + b − 1)² + (b − 1)² = 3`. -/
+theorem prym_six_twists (a b : ℤ) :
+    2 * a ^ 2 + 4 * a * b + 3 * b ^ 2 - 4 * a - 6 * b = 0 ↔
+      (a = 0 ∧ b = 0) ∨ (a = 2 ∧ b = 0) ∨ (a = 0 ∧ b = 2) ∨ (a = -2 ∧ b = 2) := by
+  constructor
+  · intro h
+    have h1 : 2 * (a + b - 1) ^ 2 + (b - 1) ^ 2 = 3 := by linear_combination h
+    have hb : -1 ≤ b ∧ b ≤ 3 := by constructor <;> nlinarith [sq_nonneg (a + b - 1)]
+    have hu : -1 ≤ a + b ∧ a + b ≤ 3 := by constructor <;> nlinarith [sq_nonneg (b - 1)]
+    obtain ⟨hb0, hb3⟩ := hb
+    have ha0 : -4 ≤ a := by omega
+    have ha3 : a ≤ 4 := by omega
+    interval_cases b <;> interval_cases a <;> simp_all
+  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> norm_num
+
+/-- `E = 2X` puts `d = 6` on `x² − x + 2`, roots `(1 ± √−7)/2`: the character `(1, 0, −2, −2, 2)`, discriminant `−7`. -/
+theorem prym_six_seven :
+    (-2 : ℚ) = 1 * 0 - 2 * 1 ∧ (-2 : ℚ) = 1 * (-2) - 2 * 0 ∧ (2 : ℚ) = 1 * (-2) - 2 * (-2) ∧ (1 : ℚ) ^ 2 - 4 * 2 = -7 := by
+  norm_num
+
 end HolonicsResearch.Hodge.TermwiseKernel
