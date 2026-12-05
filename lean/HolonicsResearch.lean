@@ -1529,3 +1529,5 @@ import HolonicsResearch.Hodge.InverseIsAWord
 import HolonicsResearch.Geometry.RingMoves
 import HolonicsResearch.EllipticCurve.ConicPlaces
 import HolonicsResearch.Geometry.RingFold
+import HolonicsResearch.Geometry.RingGroup
+import HolonicsResearch.Geometry.RingHalves
