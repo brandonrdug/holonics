@@ -585,3 +585,24 @@ The arm also shows that the excess is not a matter of which digit decides kind: 
 of the other kinds a percent where they come a hundredth of that. Every contact's site gives every residue a floor of one eighth of a
 count (`8 c + 1`), and a product of sites whose exponents sit under one keeps that floor's share where only a few contacts hold the
 place. The next construction reads the floor itself.
+
+## 26. The residues the deepest contact has not met (a premise read)
+
+`hnn observe STATE HELD tail=1` now also reads, on each ring along the arrived octet's word, whether the arrived residue is one the
+deepest standing contact with a site there has never met, beside the face's mass on all such residues (`Level::novelty`,
+`novel_L0M.txt`, at L0M's state, every place of her held rows):
+
+| ring | arrivals the deepest contact had not met | the face's mass on what it had not met |
+|---|---|---|
+| 5 | 0.038 | 0.048 |
+| 7 | 0.031 | 0.048 |
+| 9 | 0.008 | 0.017 |
+
+The face gives the residues its deepest evidence has not met 1.3, 1.5 and 2.2 times as much as they arrive. An exponent of its own
+on them, by ring and reach, would be learned where every place compares it. But the miss it would mend is worth about a
+thousandth of a nat a ring, and it is far from the three to a hundred times by which the face over-gives the other kinds after plain
+text (§25). That excess sits in the face's softness as a whole: its exponent by reach settles near 0.3 at every reach (§23). The reading
+(`agent-inferred`, not yet measured apart) is that contacts reading nested contexts count the same evidence again, and the step
+shrinks their sum to stay calibrated on the octets that come; with that sum soft, the floor of every site keeps about a percent on
+what never comes. The face's law takes each contact's evidence whole, beside the contacts it contains. The next construction of the
+face reads each contact only by what it adds over the contact it extends, its ratio taken against that contact's face.
