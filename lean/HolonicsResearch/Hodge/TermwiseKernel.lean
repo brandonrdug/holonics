@@ -329,4 +329,88 @@ theorem cubic_shapes (v q : ℤ) (hq : 0 ≤ q) (heq : 8 * q = 3 * v * (10 - v))
   · right
     constructor <;> omega
 
+/-! ### One piece not cut out by divisors (the record of December 5 on single surfaces) -/
+
+/-- A smooth surface `S` with `[S] = wΘ²/2` and `i_*K_S = κΘ³` has, by GRR on the abelian fourfold,
+`ch(I_S(Θ)) = (1, 1, 1 − w, 1 − 3w + 3κ, 1 − 6w + 12κ − χ(O_S))`. Its first two Hankel rows fix the secant:
+`T·w = 2w − 3κ` and `N·w = (1 + w)·w − 3κ`. The third row then fixes `χ(O_S)`. -/
+theorem single_piece_secant (w κ T N : ℚ) (h2 : 1 - w = T * 1 - N * 1)
+    (h3 : 1 - 3 * w + 3 * κ = T * (1 - w) - N * 1) :
+    T * w = 2 * w - 3 * κ ∧ N * w = (1 + w) * w - 3 * κ := by
+  constructor
+  · linear_combination h3 - h2
+  · linear_combination w * h2 + h3 - h2
+
+/-- Calibration on `W₂ ≅ C⁽²⁾` (`w = 1`, `K·H = 16`, so `κ = 2/3`): `T = N = 0`, the degenerate secant of the earlier record. -/
+theorem single_piece_w_two (T N : ℚ) (h2 : 1 - 1 = T * 1 - N * 1)
+    (h3 : 1 - 3 * 1 + 3 * (2 / 3 : ℚ) = T * (1 - 1) - N * 1) : T = 0 ∧ N = 0 := by
+  norm_num at h2 h3
+  constructor <;> linarith
+
+/-- Calibration on `Θ_a ∩ Θ_b` (`w = 2`, `K = 2H`, `K·H = 48`, so `κ = 2`): `T = −1`, `N = 0`, as the Koszul count gave
+(`two_line_bundle_classes`). -/
+theorem single_piece_two_thetas (T N : ℚ) (h2 : 1 - 2 = T * 1 - N * 1)
+    (h3 : 1 - 3 * 2 + 3 * (2 : ℚ) = T * (1 - 2) - N * 1) : T = -1 ∧ N = 0 := by
+  norm_num at h2 h3
+  constructor <;> linarith
+
+/-- At trace zero (`μ = 0` in the twist by `Θ`): `κ = 2w/3` and `χ = 4w − w²`, so `K² = 6χ + 3w² = 24w − 3w²` by the double
+point formula and Noether. Bogomolov–Miyaoka–Yau, `K² ≤ 9χ`, leaves `w ≤ 2`. At `w = 2` it is an equality: a ball quotient. -/
+theorem trace_zero_bmy (w : ℚ) (hw : 0 < w)
+    (hbmy : 6 * (4 * w - w ^ 2) + 3 * w ^ 2 ≤ 9 * (4 * w - w ^ 2)) : w ≤ 2 := by
+  nlinarith
+
+/-- `m` translates of `W₂` in a chain, glued along `m − 1` Abel–Jacobi curves, untwisted: `s = (1, 0, −m, 3m − 1, −6m + 3)`,
+`N = m`, `T·(−m) = 3m − 1`. The third row holds only at `m = 1`: `(m − 1)³ = 0`. -/
+theorem w_two_chain (m T : ℚ) (hT : T * (-m) = 3 * m - 1)
+    (h4 : -6 * m + 3 = T * (3 * m - 1) - m * (-m)) : m = 1 := by
+  have h : (m - 1) ^ 3 = 0 := by linear_combination (-m) * h4 + (3 * m - 1) * hT
+  have := pow_eq_zero_iff (n := 3) (by norm_num) |>.mp h
+  linarith
+
+/-- `m` translates of `W₂` in a cycle, glued along `m` curves, untwisted: `s = (1, 0, −m, 3m, −6m)`, `T = −3`, `N = m`. The third
+row holds only at `m = 3`: the secant `x² + 3x + 3` over `ℚ(√−3)`, if no isolated point is left between the sheets. -/
+theorem w_two_cycle (m T : ℚ) (hm : m ≠ 0) (hT : T * (-m) = 3 * m)
+    (h4 : -6 * m = T * (3 * m) - m * (-m)) : m = 3 := by
+  have h : m * (m - 3) = 0 := by linear_combination (-1 : ℚ) * h4 + 3 * hT
+  rcases mul_eq_zero.mp h with h0 | h0
+  · exact absurd h0 hm
+  · linarith
+
+/-- The third row fixes `χ`: `χ·w = 9κ² − w³` (the Fable thread's form `χ = 9κ²/w − w²`). Calibrations: `W₂` gives `χ = 3`;
+`Θ ∩ Θ_x` gives `χ = 14`, Krämer's value (arXiv 1309.4739). -/
+theorem single_piece_chi (w κ T N χ : ℚ) (hT : T * w = 2 * w - 3 * κ) (hN : N * w = (1 + w) * w - 3 * κ)
+    (h4 : 1 - 6 * w + 12 * κ - χ = T * (1 - 3 * w + 3 * κ) - N * (1 - w)) : χ * w = 9 * κ ^ 2 - w ^ 3 := by
+  linear_combination (-w) * h4 - (1 - 3 * w + 3 * κ) * hT + (1 - w) * hN
+
+/-- The discriminant of the secant: `(T² − 4N)·w² = 9κ² − 4w³`. -/
+theorem single_piece_disc (w κ T N : ℚ) (hT : T * w = 2 * w - 3 * κ) (hN : N * w = (1 + w) * w - 3 * κ) :
+    (T ^ 2 - 4 * N) * w ^ 2 = 9 * κ ^ 2 - 4 * w ^ 3 := by
+  linear_combination (T * w + (2 * w - 3 * κ)) * hT - 4 * w * hN
+
+/-- The Hodge index theorem on `S`, `(K·H)² ≥ K²·H²` with `K·H = 24κ`, `H² = 12w` and `K² = 6χ + 3w²`, reads `2κ² ≤ w³`. -/
+theorem single_piece_hodge_index (w κ χ : ℚ) (hχ : χ * w = 9 * κ ^ 2 - w ^ 3)
+    (hH : (6 * χ + 3 * w ^ 2) * (12 * w) ≤ (24 * κ) ^ 2) : 2 * κ ^ 2 ≤ w ^ 3 := by
+  nlinarith [hχ, hH]
+
+/-- Equality in the Hodge index theorem (`K` proportional to `Θ|_S`) puts the piece on a real secant: `T² − 4N = w/2`. -/
+theorem single_piece_proportional_is_real (w κ T N : ℚ) (hw : 0 < w)
+    (hd : (T ^ 2 - 4 * N) * w ^ 2 = 9 * κ ^ 2 - 4 * w ^ 3) (he : 2 * κ ^ 2 = w ^ 3) : T ^ 2 - 4 * N = w / 2 := by
+  have h : (T ^ 2 - 4 * N) * w ^ 2 = (w / 2) * w ^ 2 := by rw [hd]; linear_combination (9 / 2 : ℚ) * he
+  exact mul_right_cancel₀ (pow_ne_zero 2 hw.ne') h
+
+/-- So a complex secant is `χ < 3w²`, and Bogomolov–Miyaoka–Yau (`K² ≤ 9χ`) is `w² ≤ χ`: the window `w² ≤ χ < 3w²`. -/
+theorem single_piece_complex_iff (w κ χ : ℚ) (hw : 0 < w) (hχ : χ * w = 9 * κ ^ 2 - w ^ 3) :
+    9 * κ ^ 2 < 4 * w ^ 3 ↔ χ < 3 * w ^ 2 := by
+  constructor
+  · intro h
+    by_contra hc
+    have := mul_le_mul_of_nonneg_right (not_lt.mp hc) hw.le
+    nlinarith
+  · intro h
+    nlinarith [mul_lt_mul_of_pos_right h hw]
+
+theorem single_piece_bmy_iff (w χ : ℚ) : 6 * χ + 3 * w ^ 2 ≤ 9 * χ ↔ w ^ 2 ≤ χ := by
+  constructor <;> intro h <;> linarith
+
 end HolonicsResearch.Hodge.TermwiseKernel
