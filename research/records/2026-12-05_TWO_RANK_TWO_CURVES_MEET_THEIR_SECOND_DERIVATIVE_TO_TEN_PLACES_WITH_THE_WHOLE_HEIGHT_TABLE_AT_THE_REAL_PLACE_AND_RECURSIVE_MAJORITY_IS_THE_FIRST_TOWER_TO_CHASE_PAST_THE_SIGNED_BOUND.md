@@ -37,7 +37,7 @@ over places is a choice of normalization; it does not cut the pairing into place
 is the `p`-adic height pairing, one for each good ordinary `p`, and that is the form Darmon, Lauder and Rotger, and Castella and
 Hsieh, work in. For 389a1, `a₅ = −3` and `a₇ = −5`, so 5 and 7 are ordinary. The next number of step 4d is the `p`-adic
 regulator at 5 and 7 against the second derivative of the `p`-adic L-function. It needs the `p`-adic sigma function, which these
-receipts do not hold.
+receipts do not hold. (Computed the same day, and met at 5 and 7: [the record of the `p`-adic tables](2026-12-05_THE_P_ADIC_HEIGHT_TABLES_OF_THE_TWO_RANK_TWO_CURVES_MEET_MAZUR_STEIN_AND_TATE_AND_AT_AN_ANOMALOUS_PRIME_THE_EULER_FACTOR_IS_THE_INDEX_OF_THE_KERNEL_OF_REDUCTION.md).)
 
 **Which pairs meet at a prime (added after the read of this pull request).** The canonical part is the basis, not only the
 normalization. Among `O`, `±P₁` and `±P₂` the only pair that meets at a prime is `P₁` with `−P₁`: `2·P₁ = (10/9, −35/27)` on
