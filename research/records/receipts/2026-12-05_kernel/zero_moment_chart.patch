@@ -1,0 +1,43 @@
+diff --git a/crates/athena/src/main.rs b/crates/athena/src/main.rs
+index 3395a83e8..16e093447 100644
+--- a/crates/athena/src/main.rs
++++ b/crates/athena/src/main.rs
+@@ -235,6 +235,9 @@ fn run(args: &[String]) -> Result<()> {
+     if mode == "host" && rest.get(1).map(String::as_str) == Some("set-frontier") {
+         return athena::store::set_frontier(&rest[1..]);
+     }
++    if mode == "host" && rest.get(1).map(String::as_str) == Some("zero-moment-chart") {
++        return athena::store::zero_moment_chart(&rest[1..]);
++    }
+     if mode == "host" && rest.get(1).map(String::as_str) == Some("zero-level-return") {
+         return athena::store::zero_level_return(&rest[1..]);
+     }
+diff --git a/crates/athena/src/store.rs b/crates/athena/src/store.rs
+index 0823aee3a..e143e22fc 100644
+--- a/crates/athena/src/store.rs
++++ b/crates/athena/src/store.rs
+@@ -6120,3 +6120,24 @@ mod tests {
+         assert_eq!(whole.iter().map(|r| (r.classes.len(), r.stretches.is_empty())).collect::<Vec<_>>(), vec![(11, true), (6, true), (6, true)], "and no cut between their stretches");
+     }
+ }
++
++/// A ruler's copy (temporary, the lead's kernel read of December 5; not for the tree): `zero-moment-chart STATE STATE_SHA OUT` writes the
++/// state with the moment's chart `C` (`x⁰_t = … + C s_t + b_s`) at zero, so the moment no longer enters any opening.
++pub fn zero_moment_chart(args: &[String]) -> Result<()> {
++    if args.len() != 4 {
++        return Err("zero-moment-chart STATE STATE_SHA OUT".into());
++    }
++    let text = String::from_utf8(pinned_read(&args[1], &args[2], STATE_BUDGET)?)?;
++    let out = Path::new(&args[3]);
++    if out.exists() {
++        return Err(format!("{} exists", out.display()).into());
++    }
++    let mut learner = Learner::from_text(&text).map_err(|e| e.to_string())?;
++    let (dw, m2) = (learner.field.declaration.width, 2 * learner.field.declaration.moment_modes());
++    let at = learner.field.layout().moment_face;
++    let moved = learner.field.theta[at..at + dw * m2].iter().filter(|&&v| v != 0).count();
++    learner.field.theta[at..at + dw * m2].fill(0);
++    std::fs::write(out, learner.to_text())?;
++    println!("ZERO_MOMENT_CHART entries={} nonzero_before={moved}", dw * m2);
++    Ok(())
++}

@@ -3872,7 +3872,8 @@ pub fn read_ring_parts(args: &[String]) -> Result<()> {
 
 /// `read-strand-tension UNITS UNITS_SHA CODEC CODEC_SHA TABLE TABLE_SHA STATE STATE_SHA OUT [known]`: **her tension where she writes**, on
 /// the realization it is called through (the card under `train`, the CPU under `host`). Each table row (label, prompt, reference) is read
-/// whole as one passage by two streams, as the state's pass reads its frontier, and at every open place past the first, at each tick: the
+/// whole as one passage by two streams (its prompt and reference escaped or `hex:` octets, [`row_octets`]), as the state's pass reads its
+/// frontier, and at every open place past the first, at each tick: the
 /// covector that tick's reverse receives and the pair chart `r̂′` ([`holonics_engine::realization::Realization::read_strand_tension`]).
 /// A table row's fourth field `at=P,P,…`, where it stands, names the places written (by default every open place). `rows.tsv` gives a
 /// row's label, place, tick, the place's class, the reference's first place and the place's code of its class on `2^(−20)` bits;
@@ -3905,9 +3906,9 @@ pub fn read_strand_tension(args: &[String], realization: &mut dyn holonics_engin
             [label, prompt, reference, at] => (label, prompt, reference, at.strip_prefix("at=")),
             _ => return Err("a row that is not its label, its prompt and its reference".into()),
         };
-        let mut classes = codec.encode(&prompt.replace("\\n", "\n").into_bytes())?;
+        let mut classes = codec.encode(&row_octets(prompt)?)?;
         let from = classes.len();
-        classes.extend(codec.encode(&reference.replace("\\n", "\n").into_bytes())?);
+        classes.extend(codec.encode(&row_octets(reference)?)?);
         let at: Option<Vec<usize>> = match at {
             None => None,
             Some(a) => Some(a.split(',').map(|p| p.parse::<usize>().ok().filter(|&p| p > 0 && p < classes.len())).collect::<Option<Vec<usize>>>().ok_or("an `at=` place that is not an open place past the first")?),

@@ -52,6 +52,8 @@ places; `organs_tables_L74.out`):
 - **A near organ.** Heads 2 and 3 at ticks 0 and 1 put 0.45 to 0.69 of their rows on the 5 places behind, on every text kind.
 - **A far organ.** Head 0 from tick 1 on puts 0.53 to 0.74 of its row 32 or more places back, on every text kind: the hearing that pays
   where a span recurs (the record of November 25, §5).
+  *Corrected the same day:* in text, much of that far share is a sink on the passage's first site (head 0 parks 0.50 of its row there
+  at tick 2 on books, 0.59 on her own writes), read in [the record of the drain](2026-12-05_HER_LEARNING_DRAINS_INTO_A_PASSAGES_FIRST_SITE_IN_TEXT_HER_FAR_HEAD_PARKS_HALF_ITS_ROW_THERE_AND_WHAT_SHE_ROUTES_FORWARD_IS_NOT_WHAT_SHE_LEARNS_FROM.md) §3.
 - **A line-above organ in images.** On images head 0's share on the place 28 to 30 back (a line is 29) grows tick by tick: 0.03, 0.17,
   0.26, 0.29; heads 2 and 3 go from 0.89 and 1.00 near at tick 0 to 0.53 and 0.56 far at tick 1. Images reorganize the whole field.
 - **One layout for all text.** Books, theory, logic and code differ by a median 0.04 of a row across ticks and heads (at most 0.13).
