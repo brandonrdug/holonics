@@ -798,3 +798,40 @@ line as `cycles_m`, beside the host's CPU time `host_cpu_ms`). The law from noth
 is 44, 43, 8 and 5 percent, with the keys under 2. The lookups grow from 251 G at lap 1 to 685 G at lap 100 as the stores fill, and
 the face from 531 G to 668 G. The host's CPU time equals the lap's wall time (370 ms against 361 ms at lap 100), because its thread
 spins on the card for the whole lap.
+
+## 35. A lap in 173 ms, and the worlds in every panel
+
+**Where the card waits** (`tools/card_stalls.py`, CUPTI's continuous PC sampling of `level_section`, four laps from SC1). Of the
+warps' sampled cycles, 87 percent waited on a load. Of those, 43 percent waited on the kernel's own spilled arrays (`LDL`: a place's
+log ratios, counts and face, held in local memory because every loop over a ring's sites ran to a count read at run time), 27 percent
+on the stores, and 15 percent on the tables and the contacts.
+
+**What changed** (each step bit for bit with the CPU by `hnn check`, with and without `transport=1` and `by_gain=0`; the law from
+nothing, the worlds at 8, 120 laps, laps 100 to 120, `CYC_*.tsv`):
+
+| step | lap (median ms) | card ms |
+|---|---|---|
+| as merged in PR 1537 (`CYC_base0`) | 342 | 306 |
+| the later rings' sites asked of the L2 at a place's start (`CYC_pf`, reverted) | 380 | 361 |
+| the face's quotients by one reciprocal, its root without division (`CYC_ar`) | 341 | 306 |
+| each ring's body compiled for its own count of sites (`CYC_tk`) | 201 | 175 |
+| log ratios in 32 bits, the tables and the contacts in shared memory (`CYC_sh`) | 192 | 164 |
+| rare paths called rather than inlined, one face for leave-one-out and trial (`CYC_ni2`, `CYC_h`) | 170 to 173 | 141 |
+| one body for every ring, its sites' count read at run time (`CYC_A`, reverted) | 205 | 168 |
+| a window's first slot read whole with its head (`CYC_sp`) | 175 | 144 |
+
+The sampler then reads 42 percent of the samples waiting on instructions (`no_instructions`): the section's code is 470 KB, past what
+the card's instruction caches hold. Of the waits on loads, half are the stores' own (`LDG`) and 16 percent spills. Between laps the
+host takes 30 ms: the slots' census is a sweep of the stores on the card (12 ms), the purge another (15 ms, run in every lap read
+here), the decision under 1 ms (`held_ms`, `decide_ms`, `purge_ms` on each `TRACE` line). The lap's code is summed by slice index,
+where it formed a string at each of 983,040 places (50 ms between laps before, 29 after).
+
+The card's seeding under `transport=1` races where several siblings found at one place whose parent just filled: the CPU takes
+from the parent in contact order and the card in the lanes' arrival. With the transport's helpers called rather than inlined, the
+check reads 9 contacts apart; inlined, it agrees.
+
+**The worlds in every panel.** The panel every run writes is the persistence rows (160) and the worlds' (176: the terrain's six
+kinds and the unfolded chains). Each checkpoint prints `SCORE LAP KIND whole=…/16 lines=… units=…`: the rows written whole by the
+worlds' own rule (every line of the reference as it wrote it), each row's lines right before its first wrong one, and its units
+right. On WLD's state at lap 2750 it reads what `tools/world_store.py score` reads row for row, and 1 of 176 whole (a product), as
+§32 read. The card's probe runs at every checkpoint beside the held rows.

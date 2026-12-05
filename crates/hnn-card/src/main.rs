@@ -236,6 +236,34 @@ fn print_writes(panel: &[store::Prompt], w: &[Vec<u8>], every_kind: usize) {
     }
 }
 
+/// The panel's score, by kind (a label's fields before its last): the rows written whole, every line of the reference as the
+/// reference wrote it (the worlds' own rule, `tools/world_store.py score`); each row's lines right before its first wrong one; and
+/// each row's units written as the reference wrote them before the first that differs. A ruler: it reads the writes and changes
+/// nothing. A world's chain is read by its lines, prose by its units.
+fn print_scores(lap: u32, panel: &[store::Prompt], w: &[Vec<u8>]) {
+    // by kind: rows, rows whole, each row's lines right, each row's units right
+    type Score = (usize, usize, Vec<String>, Vec<String>);
+    let mut by: BTreeMap<&str, Score> = BTreeMap::new();
+    for (p, w) in panel.iter().zip(w) {
+        if p.reference.is_empty() {
+            continue;
+        }
+        let kind = p.label.rsplit_once(':').map_or(p.label.as_str(), |(k, _)| k);
+        let rl: Vec<&[u8]> = p.reference.split(|&b| b == b'\n').collect();
+        let wl: Vec<&[u8]> = w.split(|&b| b == b'\n').collect();
+        let lines = rl.iter().zip(&wl).take_while(|(a, b)| a == b).count();
+        let units = p.reference.iter().zip(w).take_while(|(a, b)| a == b).count();
+        let e = by.entry(kind).or_default();
+        e.0 += 1;
+        e.1 += usize::from(lines == rl.len());
+        e.2.push(format!("{lines}/{}", rl.len()));
+        e.3.push(units.to_string());
+    }
+    for (kind, (n, whole, lines, units)) in by {
+        println!("SCORE {lap} {kind} whole={whole}/{n} lines={} units={}", lines.join(","), units.join(","));
+    }
+}
+
 fn live(args: &[String]) -> Res<()> {
     let out = &args[0];
     let store_dir = &args[1];
@@ -374,19 +402,27 @@ fn live(args: &[String]) -> Res<()> {
         let code = cl.section(&mut lvl, &input, true)?;
         let tcard = ts.elapsed() - tin;
         read_octets += input.len() as u64;
-        let mut by: BTreeMap<String, (i64, u64)> = BTreeMap::new();
+        // the lap's code by slice, summed by the slice's index and named once
+        let mut sums = vec![(0i64, 0u64); names.len()];
         for (j, &c) in code.iter().enumerate() {
-            let e = by.entry(names[slices[j] as usize].to_string()).or_default();
+            let e = &mut sums[slices[j] as usize];
             e.0 += i64::from(c);
             e.1 += 1;
         }
+        let by: BTreeMap<String, (i64, u64)> =
+            names.iter().zip(&sums).filter(|(_, e)| e.1 > 0).map(|(n, &e)| ((*n).to_string(), e)).collect();
         let measured = streams * (places as usize - places as usize / 2);
         let loos = streams * (places as usize).div_ceil(4);
+        // the host's part of the lap, timed by piece: the census of the stores' slots (a sweep on the card), the decision, the purge
+        let th = Instant::now();
         if lvl.room_price.is_some() {
             cl.held(&mut lvl)?;
         }
+        let t_held = th.elapsed();
         let dead = lvl.decide(measured, loos);
+        let t_decide = th.elapsed() - t_held;
         cl.purge(&dead)?;
+        let t_purge = th.elapsed() - t_held - t_decide;
         let standing = lvl.contacts.iter().filter(|c| c.standing).count();
         print_by(
             &format!(
@@ -420,11 +456,14 @@ fn live(args: &[String]) -> Res<()> {
         let (reach, hold) = cl.trace.split_at(holonics_hnn::level::DIGITS * w);
         let hw = hold.len() / holonics_hnn::level::DIGITS;
         println!(
-            "TRACE {} t={} host_cpu_ms={} wall_ms={} cycles_m={} flow={} reach={} | {} | {} holding={} | {} | {}",
+            "TRACE {} t={} host_cpu_ms={} wall_ms={} held_ms={} decide_ms={} purge_ms={} cycles_m={} flow={} reach={} | {} | {} holding={} | {} | {}",
             lvl.lap,
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis()),
             cpu_lap * 10,
             ts.elapsed().as_millis(),
+            t_held.as_millis(),
+            t_decide.as_millis(),
+            t_purge.as_millis(),
             // millions of the warps' clock cycles by phase: keys, lookups, face and steps, deposits, the rest
             hist(&cl.cycles.map(|c| c / 1_000_000)),
             // deposited, passed up, released with no site above, refused by a full site above, seeded down
@@ -447,12 +486,15 @@ fn live(args: &[String]) -> Res<()> {
             if !held.is_empty() {
                 let h = observe(&mut lvl, &mut cl, &held)?;
                 print_by(&format!("HELD {}", lvl.lap), &h);
+                // the card's probe of the same rows at every checkpoint: the face's mass on octets that are no text, by slice and reach
+                probe_rows(&lvl, &mut cl, &held)?;
             }
             if !panel.is_empty() {
                 let seed = u64::from(lvl.lap);
                 let w = write(&mut lvl, &mut cl, &panel, wn, seed)?;
                 save_writes(&format!("{out}/w_{}", lvl.lap), &panel, &w)?;
                 print_writes(&panel, &w, 1);
+                print_scores(lvl.lap, &panel, &w);
             }
         }
     }
@@ -473,6 +515,7 @@ fn write_cmd(args: &[String]) -> Res<()> {
     let w = write(&mut lvl, &mut cl, &panel, n, 1)?;
     save_writes(&args[3], &panel, &w)?;
     print_writes(&panel, &w, 2);
+    print_scores(lvl.lap, &panel, &w);
     Ok(())
 }
 
