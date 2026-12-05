@@ -606,3 +606,34 @@ text (§25). That excess sits in the face's softness as a whole: its exponent by
 shrinks their sum to stay calibrated on the octets that come; with that sum soft, the floor of every site keeps about a percent on
 what never comes. The face's law takes each contact's evidence whole, beside the contacts it contains. The next construction of the
 face reads each contact only by what it adds over the contact it extends, its ratio taken against that contact's face.
+
+## 27. Each contact read by what it adds over the contact it extends (GAN)
+
+**Her writes at lap 275** (seed 2, L0M's structure by command, the persistence panel). The text rows run 43 to 256 characters
+before their first octet that is no text (three of them reach 256), against 12 to 256 without (seed 1: 23 to 256 against 11 to 224).
+The web row writes an address and then a Java test (`@Test(new CustomEventHandler…`), the code row a comment line and a call
+(`the Login("h;`), the science and books rows runs of words, the logic row the Lean module path, and the wikidata row a shell
+command and then a numbered list.
+
+**The law.** A contact's reference is the deepest standing contact whose sources are a proper part of its own (the contact it
+extends; the contact of no sources has none). Its term in the face is `w_c,b (ell_c(r) - ell_ref(c)(r))` where its reference holds
+the place, else its whole ratio, and its step reads the same difference (`Level::references`, `Level::by_gain`). Before it the face
+counted the evidence of every contact a contact contains once for each contact that contains it. On a chain of nested contacts
+with exponents of one the terms telescope to the deepest contact's own ratio; with the exponents the step learns, each contact
+weighs what it adds. On the card a lane takes its reference's ratios from the lane that holds them. The CPU and the card agree bit
+for bit with it and without it; the writer's kernel was bounded to the section's 768 threads, where its registers had run out.
+
+**The arms** (guess: held rows at least 0.01 under the controls seed for seed, the face's mass on octets that are no text at plain
+places at least 30 percent lower, its exponents by reach nearer one). L0M's structure by command, from empty stores to lap 275:
+
+| | seed 1: held | diet | seed 2: held | diet | plain places, mass on no text (seed 1) |
+|---|---|---|---|---|---|
+| each contact whole | 1.437 | 1.125 | 1.430 | 1.123 | 0.95 to 1.35 percent |
+| by what it adds | 1.386 | 1.110 | 1.382 | 1.108 | 0.47 to 0.75 percent |
+
+The held rows fall by 0.052 and 0.048, every slice by 0.026 (wikidata) to 0.061 (`GAN_*.tsv`), and both runs read at lap 275
+under what the structure by command read at lap 10000 without it (1.392). The mass on octets that are no text at
+plain places halves in every slice (`tail_GAN_C1.txt`, `tail_GAN_G1.txt`). The face's mass on the residues its deepest contact has
+not met now matches their arrivals (8.0 against 8.4 percent on the first ring; whole, 9.2). Two guesses held; the third missed, since
+the exponents by reach still settle at 0.2 to 0.4. It is the law (`by_gain=0` reads each contact whole). A state saved before it
+says nothing of it and is read whole.
