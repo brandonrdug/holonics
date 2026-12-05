@@ -44,10 +44,12 @@ receipt         t(r) = q(r) - p(r)
 step            g = sum_r t(r) ell_s(r);   G <- G - G/2^12 + (g/16)^2;   w <- w + 2^10 g / (isqrt G + 16)      all in 2^-16
 saving          a standing contact: the news with it left out less the news with it (every fourth place)
                 a trial: the news of the standing face less the news with the trial added (second half of the lap)
-founding        each lap: a standing contact whose saving is negative rests by its own balance and its sites are emptied; up to 4
-                trials found, any that saves while under 40 standing, else one that passes 2^-10 bits a place and out-saves the
-                weakest, which rests; 24 new trials drawn: a standing contact times one base source (the locked ring one draw in
-                eight, else a near lag more often), or two standing contacts joined
+upkeep          charge_c = price x held_c / slots: the share of the stores' slots contact c holds, at the room's price (0.050 bits
+                a place for the whole room, measured: a halving of the stores costs her diet 0.035 bits a place)
+founding        each lap: a standing contact whose saving falls under its upkeep rests by its own balance and its sites are emptied;
+                up to 4 trials found, any whose saving passes its upkeep while under 40 standing, else one that passes it by 2^-10
+                bits a place and out-saves the weakest so charged, which rests; 24 new trials drawn: a standing contact times one
+                base source (the locked ring one draw in eight, else a near lag more often), or two standing contacts joined
 by command      the empty contact (the unit's own frequency), and nothing else
 ```
 
@@ -96,7 +98,9 @@ code does not know loads resting. `hnn part STATE` prints it.
 - **Level 1 reads but does not yet help.** Its first form (orders up to 2, one released word read by level 0) learns its particles and
   moves level 0 by nothing (December 5, L1E). Its reach and the row as an operand are owed; **no tower** (step 4), **no junctions**
   (step 5).
-- **Founding is chaotic.** One law founds structures whose held code spreads 0.07 between runs (the card's order of deposits moves the
+- **The room's price is a number.** Founding charges each contact the room its sites hold at a price measured once (L0P); the price as
+  the stores' own state, read from the sites a newcomer displaces, is owed.
+- **Founding was chaotic.** One law founded structures whose held code spread 0.07 between runs (the card's order of deposits moves the
   savings and founding turns that into another structure), while one structure given by command reproduces to 0.002. A founding
   change is read as the mean of several runs; a change to the step or the stores at a structure given by command. Trials drawn as
   pairs of units behind and the beat of the news as a base source each left the mean where it was (December 5).

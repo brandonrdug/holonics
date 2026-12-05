@@ -229,6 +229,11 @@ fn live(args: &[String]) -> Res<()> {
     if o.get("balance").is_some_and(|v| v == "0") {
         lvl.rest_by_balance = false;
     }
+    // `price=P`: founding and rest charge each contact the share of the stores' slots it holds at P (in `2^-16` of a bit a place for
+    // the whole room; the law's measured price by default, `price=0` for none)
+    if let Some(p) = o.get("price").and_then(|v| v.parse::<i64>().ok()) {
+        lvl.room_price = (p > 0).then_some(p);
+    }
     // `futures=1`: level 1 names the particles by their futures (its units and level 0's names behind)
     if o.get("futures").is_some_and(|v| v == "1") {
         lvl.upper.by_futures = true;
@@ -295,6 +300,9 @@ fn live(args: &[String]) -> Res<()> {
         }
         let measured = streams * (places as usize - places as usize / 2);
         let loos = streams * (places as usize).div_ceil(4);
+        if lvl.room_price.is_some() {
+            cl.held(&mut lvl)?;
+        }
         let dead = lvl.decide(measured, loos);
         cl.purge(&dead)?;
         let standing = lvl.contacts.iter().filter(|c| c.standing).count();
@@ -468,6 +476,17 @@ fn check(args: &[String]) -> Res<()> {
     let input: Vec<u16> = text.iter().enumerate().map(|(j, &u)| u16::from(u) | if j == 0 { 1 << 8 } else { 0 }).collect();
     let gpu_code = cl.section(&mut gpu, &input, true)?;
     let differ = (0..places as usize).filter(|&j| i64::from(gpu_code[j]) != cpu_code[j]).count();
+    // the census of slots by contact, on both
+    let mut held = vec![0u64; usize::from(u16::MAX) + 1];
+    for st in &cpu.sites {
+        st.held(&mut held);
+    }
+    cl.held(&mut gpu)?;
+    let held_differ = gpu.contacts.iter().filter(|c| c.held != held[c.uid as usize]).count();
+    println!("HELD census: contacts whose slots differ {held_differ} (slots {} on the card)", gpu.contacts.iter().map(|c| c.held).sum::<u64>());
+    if held_differ > 0 {
+        return Err("the card's census of slots disagrees with the CPU's".into());
+    }
     let wdiff = cpu
         .contacts
         .iter()

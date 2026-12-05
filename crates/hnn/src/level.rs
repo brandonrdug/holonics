@@ -32,6 +32,10 @@ pub const CAPACITY: usize = 40;
 pub const GRAIN: i64 = ONE >> 10;
 /// The base sources a ring may hold.
 pub const MOST_SOURCES: u32 = 6 * DIGITS as u32;
+/// The room's price, in `2^-FACE_BITS` of a bit a place for every slot of the stores: measured (L0P, December 5) at a fixed structure,
+/// where a halving of the stores cost her diet 0.024 nats (0.035 bits) a place, so a share `f` of the slots costs about `0.050 f` bits.
+/// A measured number handed in: owed as a store's own state, its marginal value read from the sites it displaces (gap 3).
+pub const ROOM_PRICE: i64 = 3300;
 
 const ONE: i64 = 1 << FACE_BITS;
 
@@ -164,6 +168,15 @@ impl Sites {
         }
     }
     /// Sites holding charge 1, 2-3, 4-15, 16 and more; and the live sites.
+    /// The slots each contact holds: `held[uid]` over every slot of the store.
+    pub fn held(&self, held: &mut [u64]) {
+        let sw = slot_width(self.m);
+        for s in self.words.chunks(sw) {
+            if s[0] != 0 {
+                held[(s[0] & 0xFFFF) as usize] += 1;
+            }
+        }
+    }
     pub fn census(&self) -> ([u64; 4], u64) {
         let mut h = [0u64; 4];
         let mut live = 0;
@@ -196,6 +209,8 @@ pub struct Contact {
     pub loo: i64,
     pub rate: i64,
     pub ever: bool,
+    /// The slots its sites held at the lap's end, over every ring's store: its upkeep is the room they take from the rest.
+    pub held: u64,
 }
 
 /// The delay rings a stream drives: a ring of length `n` (1 to `DELAYS`) presents the unit `n` places behind. `agent-inferred`: past
@@ -376,6 +391,11 @@ pub struct Level {
     pub upper: crate::upper::Upper,
     /// A standing contact whose saving left out is negative rests (read beside the level where only a better trial displaces one).
     pub rest_by_balance: bool,
+    /// The room's price: what the face's code would rise by, in `2^-FACE_BITS` of a bit a place, if every slot of the stores were
+    /// taken from it; a contact holding a share of the slots is charged that share of it (`Contact::held`, `total`). None: no charge.
+    pub room_price: Option<i64>,
+    /// The slots of every ring's store together.
+    pub total: u64,
 }
 
 /// The face's step on one exponent: its receipt moment `g = sum_r t_r ell_r` over the running root square of that moment, at a rate
@@ -421,6 +441,8 @@ impl Level {
             rested: 0,
             upper: crate::upper::Upper::new(room.min(20)),
             rest_by_balance: true,
+            room_price: Some(ROOM_PRICE),
+            total: 0,
         };
         l.add(0, true, ONE as i32);
         l
@@ -441,6 +463,7 @@ impl Level {
             loo: 0,
             rate: 0,
             ever: standing,
+            held: 0,
         });
     }
 
@@ -559,6 +582,14 @@ impl Level {
     /// The end of a lap: rates read, trials founded where they save, the weakest standing ring rested where a trial outsaves it
     /// at capacity, the dead contacts' sites emptied, and the next trials proposed.
     pub fn end_lap(&mut self, measured: usize, loos: usize) {
+        let mut held = vec![0u64; usize::from(u16::MAX) + 1];
+        for s in &self.sites {
+            s.held(&mut held);
+        }
+        for c in &mut self.contacts {
+            c.held = held[c.uid as usize];
+        }
+        self.total = self.sites.iter().map(|s| 1u64 << s.room).sum();
         let dead = self.decide(measured, loos);
         for s in &mut self.sites {
             s.purge(&dead);
@@ -582,10 +613,18 @@ impl Level {
         let mut dead = vec![false; 1 << 16];
         let mut taken = 0;
         let lap = self.lap;
-        // a standing contact whose saving fell under nothing costs the face more than it gives: it rests by its own balance
-        // (L0D against L0C, December 5: her held rows 1.506 against 1.539 nats, the diet's news 1.211 against 1.278)
+        // a contact's upkeep: the share of the stores' slots it holds, at the room's price (none where the price is not given)
+        let charge = |held: u64, price: Option<i64>, total: u64| -> i64 {
+            match price {
+                Some(p) if total > 0 => ((i128::from(p) * i128::from(held)) / i128::from(total)) as i64,
+                _ => 0,
+            }
+        };
+        let (price, total) = (self.room_price, self.total);
+        // a standing contact whose saving fell under its upkeep costs the face more than it gives: it rests by its own balance
+        // (with no price the upkeep is nothing: L0D against L0C, December 5)
         for c in &mut self.contacts {
-            if self.rest_by_balance && c.standing && c.mask != 0 && c.born + 1 < lap && c.rate < 0 {
+            if self.rest_by_balance && c.standing && c.mask != 0 && c.born + 1 < lap && c.rate < charge(c.held, price, total) {
                 self.events.push(format!("lap {lap} rests {} by its balance, saving {}", describe(c.mask), c.rate));
                 c.standing = false;
                 c.rate = i64::MIN;
@@ -595,7 +634,7 @@ impl Level {
             }
         }
         for &ci in &cand {
-            let rate = self.contacts[ci].rate;
+            let rate = self.contacts[ci].rate - charge(self.contacts[ci].held, price, total);
             let mut found = false;
             let nstand = self.contacts.iter().filter(|c| c.standing).count();
             // under capacity a trial that saves anything founds; at capacity it must pass the grain and out-save the weakest
@@ -605,9 +644,9 @@ impl Level {
                     found = true;
                 } else if let Some(wi) = (0..self.contacts.len())
                     .filter(|&i| self.contacts[i].standing && self.contacts[i].mask != 0 && self.contacts[i].born + 1 < lap)
-                    .min_by_key(|&i| self.contacts[i].rate)
+                    .min_by_key(|&i| self.contacts[i].rate - charge(self.contacts[i].held, price, total))
                 {
-                    if rate > self.contacts[wi].rate {
+                    if rate > self.contacts[wi].rate - charge(self.contacts[wi].held, price, total) {
                         self.events.push(format!("lap {lap} rests {} saving {}", describe(self.contacts[wi].mask), self.contacts[wi].rate));
                         self.contacts[wi].standing = false;
                         self.contacts[wi].rate = i64::MIN;
