@@ -1,0 +1,51 @@
+1. Ideals of surfaces cut on a divisor of |m Theta| by k Theta
+   m=1 k=1: ideal (1, 0, -2, 6, -14)  Hankel 0  real chord (points -m, -2m)
+   m=1 k=2: ideal (1, 0, -4, 18, -64)  Hankel -4  off every secant
+   m=1 k=3: ideal (1, 0, -6, 36, -174)  Hankel -36  off every secant
+   m=1 k=4: ideal (1, 0, -8, 60, -368)  Hankel -144  off every secant
+   m=2 k=2: ideal (1, 0, -8, 48, -224)  Hankel 0  real chord (points -m, -2m)
+   m=2 k=3: ideal (1, 0, -12, 90, -528)  Hankel -36  off every secant
+   m=2 k=4: ideal (1, 0, -16, 144, -1024)  Hankel -256  off every secant
+   m=3 k=3: ideal (1, 0, -18, 162, -1134)  Hankel 0  real chord (points -m, -2m)
+   m=3 k=4: ideal (1, 0, -24, 252, -2064)  Hankel -144  off every secant
+   m=4 k=4: ideal (1, 0, -32, 384, -3584)  Hankel 0  real chord (points -m, -2m)
+   every winding target has Hankel determinant 0 (it is on its secant); no surface on a factorial divisor reaches one
+2. Divisors of |m Theta| through the targets (w, chi, K.H = 24 kappa)
+   (counted from the least m with m H^2 > K.H, so that mH - K has positive degree; below it h2(O_S(mH)) = h0(K - mH) need not vanish and h0(m Theta) - chi bounds nothing; m = 1 is excluded anyway, a theta divisor being smooth)
+   (3, 18): least m = 3, at least 9 members, 162 expected nodes on S, Cayley-Bacharach for |6 Theta|
+   (4, 20): least m = 4, at least 44 members, 480 expected nodes on S, Cayley-Bacharach for |8 Theta|
+   (4, 33): least m = 4, at least 63 members, 416 expected nodes on S, Cayley-Bacharach for |8 Theta|
+      (the Prym W2 surface is not normal; its row is the embedded numbers' formula, not its own)
+   (5, 55): least m = 4, at least 41 members, 470 expected nodes on S, Cayley-Bacharach for |8 Theta|
+   (6, 60): least m = 4, at least 4 members, 600 expected nodes on S, Cayley-Bacharach for |8 Theta|
+   (7, 63): least m = 5, at least 72 members, 1274 expected nodes on S, Cayley-Bacharach for |10 Theta|
+3. The two turns lifted to sheaves on a principally polarized fourfold (g = 4)
+   Fourier x4: k(0) -> O -> k(0)[-4] -> O[-4] -> k(0)[-8]
+   Fourier x4: O -> k(0)[-4] -> O[-4] -> k(0)[-8] -> O[-8]
+   Fourier x4: O(1Theta) -> O(-1Theta) -> O(1Theta)[-4] -> O(-1Theta)[-4] -> O(1Theta)[-8]
+   Fourier x4: O(-1Theta) -> O(1Theta)[-4] -> O(-1Theta)[-4] -> O(1Theta)[-8] -> O(-1Theta)[-8]
+   order-three turn x3 (twist by -Theta, then Fourier): k(0) -> O -> O(1Theta)[-4] -> k(0)[-8]
+   order-three turn x3 (twist by -Theta, then Fourier): O -> O(1Theta)[-4] -> k(0)[-8] -> O[-8]
+   both cycles return shifted by 8 = 2g; re-shifting: Fourier closes with k = 2, the order-three turn needs 3k = 8
+   g= 1: shift per cycle  2; Fourier turn closes: False; order-three turn closes: False
+   g= 2: shift per cycle  4; Fourier turn closes: True; order-three turn closes: False
+   g= 3: shift per cycle  6; Fourier turn closes: False; order-three turn closes: True
+   g= 4: shift per cycle  8; Fourier turn closes: True; order-three turn closes: False
+   g= 5: shift per cycle 10; Fourier turn closes: False; order-three turn closes: False
+   g= 6: shift per cycle 12; Fourier turn closes: True; order-three turn closes: True
+   g= 7: shift per cycle 14; Fourier turn closes: False; order-three turn closes: False
+   g= 8: shift per cycle 16; Fourier turn closes: True; order-three turn closes: False
+   g= 9: shift per cycle 18; Fourier turn closes: False; order-three turn closes: True
+   g=10: shift per cycle 20; Fourier turn closes: True; order-three turn closes: False
+   g=11: shift per cycle 22; Fourier turn closes: False; order-three turn closes: False
+   g=12: shift per cycle 24; Fourier turn closes: True; order-three turn closes: True
+4. Point pairs reduced under twist, Fourier and duality (forms A x^2 + B x y + C y^2, Gauss reduction)
+   rank two, Delta=3 (x^2 - x + 1): discriminant -3, reduced (1, 1, 1): corner rho (the order-three turn's fixed point)
+   rank two, Delta=4 (x^2 + 1): discriminant -4, reduced (1, 0, 1): corner i (the Fourier turn's fixed point)
+   (3, 18): x^2 + 3x + 3: discriminant -3, reduced (1, 1, 1): corner rho (the order-three turn's fixed point)
+   (4, 20): x^2 + 3x + 4: discriminant -7, reduced (1, 1, 2): wall (fixed by a reflection: self-dual up to twist and Fourier)
+   (4, 33): 2x^2 + 7x + 8: discriminant -15, reduced (2, 1, 2): wall (fixed by a reflection: self-dual up to twist and Fourier)
+   (5, 55): x^2 + 4x + 5: discriminant -4, reduced (1, 0, 1): corner i (the Fourier turn's fixed point)
+   (6, 60): x^2 + 4x + 6: discriminant -8, reduced (1, 0, 2): wall (fixed by a reflection: self-dual up to twist and Fourier)
+   (7, 63): x^2 + 4x + 7: discriminant -12, reduced (1, 0, 3): wall (fixed by a reflection: self-dual up to twist and Fourier)
+   chiral cell of discriminant -23: 2x^2 + xy + 3y^2: discriminant -23, reduced (2, 1, 3): interior (chiral: its mirror is a different class)
