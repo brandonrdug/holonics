@@ -89,7 +89,7 @@ code does not know loads resting. `hnn part STATE` prints it.
 | `found OUT [rooms=a,b,c]` | a new state, the empty contact alone |
 | `live OUT STORE [from=STATE] [masks=STATE [extra=HEX,...]] [upper=K [futures=1]] [sections=N] [held=TSV] [panel=TSV] [every=E] [write=N] [save_at=L,...]` | reads her store's diet on the card, a lap a section; every `E` laps her held rows and the panel's writes; `masks` gives a saved state's structure by command, founding off, with `extra` contacts beside it |
 | `write STATE PANEL N OUT` | each prompt of the panel continued `N` places |
-| `observe STATE HELD [live] [tail=1] [probe=1]` | her held rows by slice, with no deposit; with `live`, each row alone, depositing as she reads; with `tail=1`, on the CPU, the face's mass on octets past 0x7F and control octets beside their share; with `probe=1`, on the card, the face's code and its mass on octets that are no text at every place, by slice and by reach |
+| `observe STATE HELD [live] [tail=1] [probe=1] [joints=1]` | her held rows by slice, with no deposit; with `live`, each row alone, depositing as she reads; with `tail=1`, on the CPU, the face's mass on octets past 0x7F and control octets beside their share; with `probe=1`, on the card, the face's code and its mass on octets that are no text at every place, by slice and by reach; with `joints=1`, on the CPU's threads, the code with the face's coefficients as read and at the counting numbers, each with the learned exponents and with every exponent one |
 | `part STATE` | the state's parts |
 | `check [by_gain=0] [transport=1]` | the CPU reference against the card on one small stream |
 

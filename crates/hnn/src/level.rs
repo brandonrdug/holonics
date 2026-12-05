@@ -1055,6 +1055,14 @@ impl Level {
 
     /// The same face with every exponent scaled by `scale` in `2^-FACE_BITS` (a ruler's read; the machine's face is `scale = 1`).
     fn ring_face_at(&self, hr: &[Option<u64>], k: usize, pre: u64, d: &[u8], scale: i64) -> ([u64; 9], u64, u16) {
+        self.ring_face_with(hr, k, pre, d, scale, Coefficients::AsRead)
+    }
+
+    /// The face of ring k with each standing contact's ratio taken at the coefficients `how` names (a ruler's read of the joints,
+    /// `HNN.NestedEvidence`): as the level reads them, or each contact's whole ratio at its counting number over the contacts that
+    /// hold the place (`kappa_c = 1 - sum of kappa over the holding contacts whose sources contain its own`, so a region's evidence
+    /// is counted once); either with the learned exponents or with every exponent one.
+    fn ring_face_with(&self, hr: &[Option<u64>], k: usize, pre: u64, d: &[u8], scale: i64, how: Coefficients) -> ([u64; 9], u64, u16) {
         let m = RINGS[k] as usize;
         let open = open_sites(k, d);
         let mut zraw = [0i64; 9];
@@ -1078,12 +1086,31 @@ impl Level {
                 held[i] = Some((l, i64::from(c.w[k][bucket(tot)])));
             }
         }
-        let refs = if self.by_gain { self.references() } else { vec![None; n] };
-        for i in 0..n {
-            if let Some((l, w)) = held[i] {
-                let base = refs[i].and_then(|j| held[j]).map(|(lj, _)| lj);
+        let unit = matches!(how, Coefficients::AsReadUnit | Coefficients::CountingUnit);
+        if matches!(how, Coefficients::Counting | Coefficients::CountingUnit) {
+            let mut order: Vec<usize> = (0..n).filter(|&i| held[i].is_some()).collect();
+            order.sort_by_key(|&i| std::cmp::Reverse(self.contacts[i].mask.count_ones()));
+            let mut kappa = vec![0i64; n];
+            for &i in &order {
+                let mi = self.contacts[i].mask;
+                let above: i64 =
+                    order.iter().filter(|&&j| j != i && self.contacts[j].mask & mi == mi && self.contacts[j].mask != mi).map(|&j| kappa[j]).sum();
+                kappa[i] = 1 - above;
+                let (l, w) = held[i].expect("held");
+                let w = if unit { ONE } else { w };
                 for r in 0..m {
-                    zraw[r] += w * (l[r] - base.map_or(0, |b| b[r]));
+                    zraw[r] += kappa[i] * w * l[r];
+                }
+            }
+        } else {
+            let refs = if self.by_gain { self.references() } else { vec![None; n] };
+            for i in 0..n {
+                if let Some((l, w)) = held[i] {
+                    let w = if unit { ONE } else { w };
+                    let base = refs[i].and_then(|j| held[j]).map(|(lj, _)| lj);
+                    for r in 0..m {
+                        zraw[r] += w * (l[r] - base.map_or(0, |b| b[r]));
+                    }
                 }
             }
         }
@@ -1208,6 +1235,21 @@ impl Level {
             .unwrap_or(0)
     }
 
+    /// The arrived octet's code at the history under the face's coefficients `how` (a ruler's read), in `2^-FACE_BITS` of a bit:
+    /// on each ring the logarithm of the face's total over the arrived residue's share, as the card's `codeq` reads it.
+    pub fn code_with(&self, hist: &History, u: u8, how: Coefficients) -> i64 {
+        let hr = self.hashes(hist);
+        let d = word(u);
+        let mut pre = PRE0;
+        let mut code = 0i64;
+        for k in 0..DIGITS {
+            let (e, s, _) = self.ring_face_with(&hr, k, pre, &d[..k], ONE, how);
+            code += lg(s.max(1)) - lg(e[usize::from(d[k])].max(1));
+            pre = mix(pre, u64::from(d[k]) + 1);
+        }
+        code
+    }
+
     /// The face over every octet at the history (a ruler's read, not the machine's): each octet's mass as the product of its
     /// three rings' shares, each share in `2^-FACE_BITS`, so the masses sum to about `2^(3 FACE_BITS)`.
     pub fn octets(&self, hist: &History, scale: i64) -> Vec<u64> {
@@ -1231,6 +1273,16 @@ impl Level {
         }
         out
     }
+}
+
+/// The coefficients a ruler reads the face at (`Level::code_with`): as the level reads them, or at the counting numbers, each with
+/// the learned exponents or with every exponent one.
+#[derive(Clone, Copy, Debug)]
+pub enum Coefficients {
+    AsRead,
+    AsReadUnit,
+    Counting,
+    CountingUnit,
 }
 
 /// A contact's sources as words: `2back[5.9]` reads the sites of rings 5 and 9 of the unit two behind.

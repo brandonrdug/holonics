@@ -526,12 +526,13 @@ fn observe_cmd(args: &[String]) -> Res<()> {
     let (mut lvl, r, stores) = state::load(&args[0])?;
     let mut stores = stores.ok_or("a state without stores")?;
     let rows = store::rows(&args[1])?;
-    if opts(&args[2..]).get("tail").is_some_and(|v| v == "1") {
+    let ruler = |o: &str| opts(&args[2..]).get(o).is_some_and(|v| v == "1");
+    if ruler("tail") || ruler("joints") {
         for (k, words) in stores.0.iter_mut().enumerate() {
             lvl.sites[k].room = r[k];
             lvl.sites[k].words = std::mem::take(words);
         }
-        return tail(&lvl, &rows);
+        return if ruler("joints") { joint_codes(&lvl, &rows) } else { tail(&lvl, &rows) };
     }
     let card = driver::Card::open()?;
     let mut cl = level::CardLevel::new(&card, r, card.multiprocessors, 24, 512)?;
@@ -598,6 +599,52 @@ fn observe_cmd(args: &[String]) -> Res<()> {
             write_places(&format!("{path}.live.tsv"), &live_places)?;
         }
     }
+    Ok(())
+}
+
+/// `observe STATE HELD joints=1`, on the CPU's threads (a premise read of the joints counted once, `HNN.NestedEvidence`): by
+/// slice, the held rows' code in nats a place with the face's coefficients as the state reads them and at the counting numbers,
+/// each with the learned exponents and with every exponent one. The state's exponents were learned under its own coefficients.
+fn joint_codes(lvl: &Level, rows: &[store::Row]) -> Res<()> {
+    use holonics_hnn::level::Coefficients as C;
+    let hows = [C::AsRead, C::AsReadUnit, C::Counting, C::CountingUnit];
+    let work = |part: usize, parts: usize| -> BTreeMap<String, [f64; 5]> {
+        let mut by: BTreeMap<String, [f64; 5]> = BTreeMap::new();
+        for row in rows.iter().skip(part).step_by(parts) {
+            let mut h = holonics_hnn::level::empty_history();
+            let e = by.entry(row.slice.clone()).or_default();
+            for (j, &u) in row.text.iter().enumerate() {
+                if j > 0 {
+                    e[0] += 1.0;
+                    for (i, &how) in hows.iter().enumerate() {
+                        e[1 + i] += lvl.code_with(&h, u, how) as f64 / 65536.0 * std::f64::consts::LN_2;
+                    }
+                }
+                holonics_hnn::level::push(&mut h, u, 0);
+            }
+        }
+        by
+    };
+    let parts = std::thread::available_parallelism().map_or(1, |n| n.get());
+    let shares: Vec<BTreeMap<String, [f64; 5]>> = std::thread::scope(|sc| {
+        let hs: Vec<_> = (0..parts).map(|p| sc.spawn(move || work(p, parts))).collect();
+        hs.into_iter().map(|h| h.join().expect("a share of the rows")).collect()
+    });
+    let mut by: BTreeMap<String, [f64; 5]> = BTreeMap::new();
+    for b in shares {
+        for (k, v) in b {
+            by.entry(k).or_default().iter_mut().zip(v).for_each(|(a, x)| *a += x);
+        }
+    }
+    println!("JOINTCODE slice places | as read | as read, exponents one | counting numbers | counting numbers, exponents one (nats a place)");
+    let mut all = [0f64; 5];
+    for (k, e) in &by {
+        let n = e[0].max(1.0);
+        println!("JOINTCODE {k} {} | {:.4} | {:.4} | {:.4} | {:.4}", e[0], e[1] / n, e[2] / n, e[3] / n, e[4] / n);
+        all.iter_mut().zip(e).for_each(|(a, x)| *a += x);
+    }
+    let n = all[0].max(1.0);
+    println!("JOINTCODE all {} | {:.4} | {:.4} | {:.4} | {:.4}", all[0], all[1] / n, all[2] / n, all[3] / n, all[4] / n);
     Ok(())
 }
 
