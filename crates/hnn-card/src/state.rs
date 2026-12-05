@@ -4,7 +4,7 @@
 
 use crate::level::CardLevel;
 use holonics_hnn::boundary::RINGS;
-use holonics_hnn::level::{describe, slot_words, Contact, Level, BUCKETS, CAPACITY, DIGITS, FILL, FOUND_MOST, GRAIN, LAGS, PRIOR, TRIAL, WINDOW};
+use holonics_hnn::level::{describe, slot_words, Contact, Level, BUCKETS, CAPACITY, DIGITS, FILL, FOUND_MOST, GRAIN, LAGS, PRIOR, REACH, TRIAL, WINDOW};
 use std::collections::BTreeMap;
 use std::io::Write;
 
@@ -76,7 +76,10 @@ pub fn save(dir: &str, lvl: &Level, cl: &CardLevel) -> Res<()> {
         u8::from(lvl.upper.by_futures)
     ));
     p.push_str(&format!(
-        "part\tname=face\tobject=face\tlaw=ratio-of-ratios\treads=sites\tdrives=receipt\tbuckets={BUCKETS}\tgrain=16\tstep=receipt-over-root-square\trate=2^-8\tleak=2^-12\n"
+        "part\tname=face\tobject=face\tlaw=ratio-of-ratios\treads=sites\tdrives=receipt\tbuckets={BUCKETS}\tgrain=16\tstep=receipt-over-root-square\trate=2^-8\tleak=2^-12\tby_reach={}\tw={}\tg2={}\n",
+        if !lvl.by_reach { 0 } else if lvl.face_alone { 2 } else { 1 },
+        list(lvl.face_w.iter().flatten()),
+        list(lvl.face_g2.iter().flatten())
     ));
     p.push_str(&format!(
         "part\tname=founding\tobject=founding\tlaw=measured-saving\tlap={}\tcapacity={CAPACITY}\ttrial={TRIAL}\tmost={FOUND_MOST}\tgrain={GRAIN}\tlags={LAGS}\tnext={}\trng={:016x}\tfounded={}\trested={}\tfailed={}\n",
@@ -175,6 +178,19 @@ pub fn load(dir: &str) -> Res<Loaded> {
                 for f in kv["failed"].split(',').filter(|x| !x.is_empty()) {
                     let (m, l) = f.split_once(':').ok_or("failed=mask:lap")?;
                     lvl.failed.insert(u32::from_str_radix(m, 16)?, l.parse()?);
+                }
+            }
+            Some("face") => {
+                if let (Some(on), Some(w), Some(g2)) = (kv.get("by_reach"), kv.get("w"), kv.get("g2")) {
+                    let (w, g2): (Vec<i32>, Vec<u64>) = (nums(w), nums(g2));
+                    lvl.by_reach = *on == "1" || *on == "2";
+                    lvl.face_alone = *on == "2";
+                    for k in 0..DIGITS {
+                        for r in 0..REACH {
+                            lvl.face_w[k][r] = w[k * REACH + r];
+                            lvl.face_g2[k][r] = g2[k * REACH + r];
+                        }
+                    }
                 }
             }
             Some("contact") => {

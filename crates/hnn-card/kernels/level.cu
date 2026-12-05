@@ -12,6 +12,9 @@
 #define FILL 255u
 #define FB 16
 #define NW (MAXC * DIGITS * BUCKETS)
+// the face's own exponents, one a ring and reach (level.rs `REACH` = MOST_SOURCES + 1), kept past the contacts' in the same arrays
+#define REACH (6 * DIGITS + 1)
+#define NWF (NW + DIGITS * REACH)
 #define DELAYS 512
 #define COPY (1u << (LAGS * DIGITS))
 #define UNIT1 (COPY << 1)
@@ -47,6 +50,7 @@ struct Contacts {
     u64 seed[MAXC];
     u32 standing[MAXC];
     u32 n;
+    u32 reach;  // the face's exponent is read and stepped: 1 by reach, 2 one a ring (level.rs `by_reach`, `face_alone`)
 };
 
 __device__ __forceinline__ u64 mix(u64 h, u64 v) {
@@ -126,6 +130,11 @@ __device__ __forceinline__ void step_exponent(int* w, u64* g2, i64 g) {
     i64 now = (i64)old + dw;
     if (now > 16 * (1ll << FB)) atomicMin(w, 16 * (1 << FB));
     if (now < -16 * (1ll << FB)) atomicMax(w, -16 * (1 << FB));
+}
+
+__device__ __forceinline__ int wmax(int v) {
+    for (int o = 16; o > 0; o >>= 1) v = max(v, __shfl_xor_sync(0xffffffffu, v, o));
+    return v;
 }
 
 __device__ __forceinline__ i64 wsum(i64 v) {
@@ -517,8 +526,8 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                                          Tables1 t1, const Contacts1* __restrict__ c1, const int* __restrict__ w10,
                                          const u64* __restrict__ g10, int* out_w1, u64* out_g1, i64* out_news1,
                                          const unsigned char* __restrict__ octet_of) {
-    __shared__ int sw[NW];
-    __shared__ u64 sh[NW];
+    __shared__ int sw[NWF];
+    __shared__ u64 sh[NWF];
     __shared__ i64 ssave[MAXC], sloo[MAXC];
     __shared__ u32 shist[32][LAGS];
     __shared__ int sw1[NW1];
@@ -527,7 +536,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
     extern __shared__ unsigned char dyn[];
     Delays* sdl = (Delays*)dyn;
     const int lane = threadIdx.x & 31, warp = threadIdx.x >> 5, warps = blockDim.x >> 5;
-    for (int i = threadIdx.x; i < NW; i += blockDim.x) {
+    for (int i = threadIdx.x; i < NWF; i += blockDim.x) {
         sw[i] = w0[i];
         sh[i] = h0[i];
     }
@@ -600,11 +609,21 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                     }
                 }
             }
+            // the place's reach on this ring: the sources of the deepest standing contact with a site; the face's exponent there
+            int dep = 0;
+            for (int q = 0; q < 2; q++) {
+                int c = lane + 32 * q;
+                if (slot[q] >= 0 && cs->standing[c]) dep = max(dep, __popc(cs->mask[c]));
+            }
+            const int reach = cs->reach == 2 ? 0 : min(wmax(dep), REACH - 1);
+            const bool on = cs->reach != 0;
+            const int fi = NW + k * REACH + reach;
+            const i64 f = sw[fi];
             i64 zraw[9], z[9];
             u64 e[9];
             for (int r = 0; r < m; r++) {
                 zraw[r] = wsum(zp[r]);
-                z[r] = zraw[r] >> FB;
+                z[r] = on ? ((zraw[r] >> FB) * f) >> FB : zraw[r] >> FB;
             }
             u64 s = face(z, m, open, e, EX);
             i64 here = codeq(s, e[tk], LG);
@@ -622,18 +641,30 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                     i64 g = 0;
                     if (cs->standing[c]) {
                         if (loo && w != 0) {
-                            for (int r = 0; r < m; r++) z2[r] = (zraw[r] - w * ell[q][r]) >> FB;
+                            for (int r = 0; r < m; r++) {
+                                z2[r] = (zraw[r] - w * ell[q][r]) >> FB;
+                                if (on) z2[r] = (z2[r] * f) >> FB;
+                            }
                             u64 s2 = face(z2, m, open, e2, EX);
                             atomicAdd((unsigned long long*)&sloo[c], (unsigned long long)(codeq(s2, e2[tk], LG) - here));
                         }
                         for (int r = 0; r < m; r++) g += t[r] * ell[q][r];
                     } else {
-                        for (int r = 0; r < m; r++) z2[r] = (zraw[r] + w * ell[q][r]) >> FB;
+                        for (int r = 0; r < m; r++) {
+                            z2[r] = (zraw[r] + w * ell[q][r]) >> FB;
+                            if (on) z2[r] = (z2[r] * f) >> FB;
+                        }
                         u64 s2 = face(z2, m, open, e2, EX);
                         if (measure) atomicAdd((unsigned long long*)&ssave[c], (unsigned long long)(here - codeq(s2, e2[tk], LG)));
                         for (int r = 0; r < m; r++) g += ((r == tk ? (1ll << FB) : 0) - (i64)((e2[r] << FB) / s2)) * ell[q][r];
                     }
-                    step_exponent(&sw[wi], &sh[wi], g >> FB);
+                    step_exponent(&sw[wi], &sh[wi], on ? ((g >> FB) * f) >> FB : g >> FB);
+                }
+                // the face's own exponent at this reach: its receipt moment over the contacts' sum (one lane steps it)
+                if (on && lane == 0) {
+                    i64 gf = 0;
+                    for (int r = 0; r < m; r++) gf += t[r] * (zraw[r] >> FB);
+                    step_exponent(&sw[fi], &sh[fi], gf >> FB);
                 }
                 // deposition at every store the place reached; a site not held is founded here
                 for (int q = 0; q < 2; q++) {
@@ -668,9 +699,9 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
         out_g1[(u64)blockIdx.x * NW1 + i] = sg1[i];
     }
     if (threadIdx.x < 2) out_news1[(u64)blockIdx.x * 2 + threadIdx.x] = snews1[threadIdx.x];
-    for (int i = threadIdx.x; i < NW; i += blockDim.x) {
-        out_w[(u64)blockIdx.x * NW + i] = sw[i];
-        out_h[(u64)blockIdx.x * NW + i] = sh[i];
+    for (int i = threadIdx.x; i < NWF; i += blockDim.x) {
+        out_w[(u64)blockIdx.x * NWF + i] = sw[i];
+        out_h[(u64)blockIdx.x * NWF + i] = sh[i];
     }
     for (int i = threadIdx.x; i < MAXC; i += blockDim.x) {
         out_save[(u64)blockIdx.x * MAXC + i] = ssave[i];
@@ -754,12 +785,14 @@ extern "C" __global__ void level_release(u32* hist_all, Delays* dl, Tables tab, 
             const u32 open = k < 2 ? (1u << m) - 1 : open2[dg[0] * 7 + dg[1]];
             i64 zp[9];
             for (int r = 0; r < 9; r++) zp[r] = 0;
+            int dep = 0;
             for (int q = 0; q < 2; q++) {
                 int c = lane + 32 * q;
                 if (!act[q]) continue;
                 u64 key = mix(hr[q], mix(pre, (u64)k + 77));
                 int s = find_site(tab.t[k], tab.room[k], k, key, cs->uid[c]);
                 if (s < 0) continue;
+                dep = max(dep, __popc(cs->mask[c]));
                 const u32* sl = tab.t[k] + (u64)s * SLOTW[k];
                 u32 tot = 0, cnt[9];
                 for (int r = 0; r < m; r++) {
@@ -772,7 +805,12 @@ extern "C" __global__ void level_release(u32* hist_all, Delays* dl, Tables tab, 
             }
             i64 z[9];
             u64 e[9];
-            for (int r = 0; r < m; r++) z[r] = wsum(zp[r]) >> FB;
+            const int rr = min(wmax(dep), REACH - 1);
+            const i64 f = w0[NW + k * REACH + (cs->reach == 2 ? 0 : rr)];
+            for (int r = 0; r < m; r++) {
+                z[r] = wsum(zp[r]) >> FB;
+                if (cs->reach) z[r] = (z[r] * f) >> FB;
+            }
             u64 s = face(z, m, open, e, EX);
             rng ^= rng << 13;
             rng ^= rng >> 7;

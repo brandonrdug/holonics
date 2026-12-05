@@ -242,6 +242,13 @@ fn live(args: &[String]) -> Res<()> {
     if o.get("by_balance").is_some_and(|v| v == "0") {
         lvl.by_balance = false;
     }
+    // the face's own exponent on each ring, read by the place's reach, is the law; `by_reach=0` reads without it, `by_reach=2` with
+    // one such exponent a ring, not read by reach
+    match o.get("by_reach").map(String::as_str) {
+        Some("0") => lvl.by_reach = false,
+        Some("2") => lvl.face_alone = true,
+        _ => {}
+    }
     // `futures=1`: level 1 names the particles by their futures (its units and level 0's names behind)
     if o.get("futures").is_some_and(|v| v == "1") {
         lvl.upper.by_futures = true;
@@ -455,12 +462,14 @@ fn tail(lvl: &Level, rows: &[store::Row]) -> Res<()> {
     let control = |o: u8| !plain(o) && o < 0x80;
     // by slice: places, code, mass past 0x7F, count past 0x7F, control mass, control count; plain places, their mass past 0x7F and control
     let mut by: BTreeMap<String, [f64; 9]> = BTreeMap::new();
+    // at plain places, by the sources the deepest contact with a site reads: places, mass past 0x7F and control, code
+    let mut by_reach: BTreeMap<u32, [f64; 9]> = BTreeMap::new();
     for row in rows {
         let mut h = holonics_hnn::level::empty_history();
         let e = by.entry(row.slice.clone()).or_default();
         for (j, &u) in row.text.iter().enumerate() {
             if j > 0 {
-                let p = lvl.octets(&h);
+                let p = lvl.octets(&h, 1 << holonics_hnn::word::FACE_BITS);
                 let high: u64 = p[0x80..].iter().sum();
                 let ctl: u64 = (0..0x80).filter(|&o| control(o as u8)).map(|o| p[o]).sum();
                 e[0] += 1.0;
@@ -473,6 +482,17 @@ fn tail(lvl: &Level, rows: &[store::Row]) -> Res<()> {
                     e[6] += 1.0;
                     e[7] += high as f64 / one;
                     e[8] += ctl as f64 / one;
+                    let b = by_reach.entry(lvl.reach(&h)).or_default();
+                    b[0] += 1.0;
+                    b[1] += (high + ctl) as f64 / one;
+                    b[2] -= (p[usize::from(u)].max(1) as f64 / one).ln();
+                    // the same face with every exponent scaled by 3/2, 2 and 3: its tail and its code
+                    for (i, sc) in [3i64, 4, 6].into_iter().enumerate() {
+                        let q = lvl.octets(&h, (sc << holonics_hnn::word::FACE_BITS) / 2);
+                        let foreign: u64 = (0..256).filter(|&o| !plain(o as u8)).map(|o| q[o]).sum();
+                        b[3 + 2 * i] += foreign as f64 / one;
+                        b[4 + 2 * i] -= (q[usize::from(u)].max(1) as f64 / one).ln();
+                    }
                 }
             }
             holonics_hnn::level::push(&mut h, u, 0);
@@ -484,6 +504,15 @@ fn tail(lvl: &Level, rows: &[store::Row]) -> Res<()> {
         println!(
             "TAIL {k} {} {:.4} | {:.4} {:.4} | {:.4} {:.4} | {:.3} {:.4} {:.4}",
             e[0], e[1] / n, e[2] / n, e[3] / n, e[4] / n, e[5] / n, e[6] / n, e[7] / e[6].max(1.0), e[8] / e[6].max(1.0)
+        );
+    }
+    let all: f64 = by_reach.values().map(|b| b[0]).sum();
+    println!("TAIL_REACH sources of the deepest contact with a site | share of plain places | foreign mass, code: as it stands | exponents x1.5 | x2 | x3");
+    for (r, b) in &by_reach {
+        let n = b[0].max(1.0);
+        println!(
+            "TAIL_REACH {r} | {:.3} | {:.4} {:.4} | {:.4} {:.4} | {:.4} {:.4} | {:.4} {:.4}",
+            b[0] / all.max(1.0), b[1] / n, b[2] / n, b[3] / n, b[4] / n, b[5] / n, b[6] / n, b[7] / n, b[8] / n
         );
     }
     Ok(())
@@ -517,7 +546,12 @@ fn check(args: &[String]) -> Res<()> {
     cpu.upper = holonics_hnn::upper::Upper::new(18).with_orders(3, quarter);
     cpu.upper.by_futures = opts(args).get("futures").is_some_and(|v| v == "1");
     cpu.add(holonics_hnn::level::NAME1 | holonics_hnn::level::NAME2 | 0b111, true, quarter);
+    // the face's own exponent by reach read and stepped on both (`by_reach=0` without it, `by_reach=2` one a ring)
+    cpu.by_reach = opts(args).get("by_reach").is_none_or(|v| v != "0");
+    cpu.face_alone = opts(args).get("by_reach").is_some_and(|v| v == "2");
     let mut gpu = Level::new(0, true);
+    gpu.by_reach = cpu.by_reach;
+    gpu.face_alone = cpu.face_alone;
     gpu.contacts = cpu.contacts.clone();
     gpu.upper.contacts = cpu.upper.contacts.clone();
     gpu.upper.by_futures = cpu.upper.by_futures;
@@ -551,7 +585,8 @@ fn check(args: &[String]) -> Res<()> {
         .iter()
         .zip(&gpu.contacts)
         .filter(|(a, b)| a.w != b.w || a.g2 != b.g2 || a.save != b.save || a.loo != b.loo)
-        .count();
+        .count()
+        + usize::from(cpu.face_w != gpu.face_w || cpu.face_g2 != gpu.face_g2);
     // the same face run forward: 256 units from the stream's end, the card's draw word for word
     let seed = 7u64;
     let mut rng = holonics_hnn::level::mix(seed, 1);

@@ -37,11 +37,13 @@ site store      c_s[r] += 1 where site r of the next unit arrived; every count o
 upkeep          a site not held when reached is founded in an empty slot of its window, else in the slot of least charge,
                 whose site is displaced
 face            ell_s(r)  =  log2( (8 c_s[r] + 1) / (8 C_s + n) )                  the site's ratio, a count of zero at an eighth of one
-                z(r)      =  sum over standing contacts with a site of  w_s,b * ell_s(r)       b: the site's charge octave
+                z(r)      =  F_k(a) * sum over standing contacts with a site of  w_s,b * ell_s(r)       b: the site's charge octave
+                a         =  the place's reach on ring k: the sources the deepest standing contact with a site there reads (0 to 18)
                 p(r)      =  2^z(r) / sum over open r' of 2^z(r')                   open: the sites some octet still answers
 news            -log2 p(arrived), summed over the three rings: the place's code at this level's face
 receipt         t(r) = q(r) - p(r)
-step            g = sum_r t(r) ell_s(r);   G <- G - G/2^12 + (g/16)^2;   w <- w + 2^10 g / (isqrt G + 16)      all in 2^-16
+step            g = F_k(a) sum_r t(r) ell_s(r);   G <- G - G/2^12 + (g/16)^2;   w <- w + 2^10 g / (isqrt G + 16)      all in 2^-16
+                the face's own exponent F_k(a) by the same step, its g = sum_r t(r) sum_s w_s,b ell_s(r)
 saving          a standing contact: the news with it left out less the news with it (every fourth place)
                 a trial: the news of the standing face less the news with the trial added (second half of the lap)
 upkeep          charge_c = price x held_c / slots: the share of the stores' slots contact c holds, at the room's price (0.050 bits
