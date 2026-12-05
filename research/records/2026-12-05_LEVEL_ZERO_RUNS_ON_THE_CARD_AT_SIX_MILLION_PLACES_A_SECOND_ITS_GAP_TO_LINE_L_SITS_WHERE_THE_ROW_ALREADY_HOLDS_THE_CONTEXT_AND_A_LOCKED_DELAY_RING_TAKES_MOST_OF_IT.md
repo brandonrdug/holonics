@@ -345,3 +345,14 @@ rule, takes the level 0.07 under founding without it and within 0.06 of the best
 particle contacts by command, which these runs do not draw). It is the law as merged, with the price a measured number owed as the
 stores' own state.
 
+## 16. Under the charge, the particles in the trials' pool still pull founding to the open particle (L0W)
+
+Founding charged for room with the particles in the trials' pool (`particles=1`: the last particle one draw in eight, the one before
+it and the open one one in sixteen each). Guess (at most 1.43 at lap 2750, the runs within 0.01): missed. Held rows 1.526 and 1.551 at
+lap 2750 against the law's 1.457 and 1.463 without them; 87 and 74 founded, 70 and 58 rested. Both runs stand on the open particle and
+its products with the unit one behind, and none holds a product of the units two and three behind whole: as without the charge (§7),
+the first winner leads every later draw, and the charge only makes the churn costlier. The particles help when the structure holds
+them beside the long products (§9, §11); founding's draw does not reach that structure. What founding lacks is a draw located where the
+face cannot bridge (the tension of THE_LEVEL's founding line, not built) or one that covers the products of base sources (PR 1475
+§7.2) under the charge. The switch stays off.
+

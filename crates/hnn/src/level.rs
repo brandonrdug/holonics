@@ -396,6 +396,8 @@ pub struct Level {
     pub room_price: Option<i64>,
     /// The slots of every ring's store together.
     pub total: u64,
+    /// The particles (the last two closed, the open one) stand in the trials' pool beside the units behind and the locked ring.
+    pub particles: bool,
 }
 
 /// The face's step on one exponent: its receipt moment `g = sum_r t_r ell_r` over the running root square of that moment, at a rate
@@ -443,6 +445,7 @@ impl Level {
             rest_by_balance: true,
             room_price: Some(ROOM_PRICE),
             total: 0,
+            particles: false,
         };
         l.add(0, true, ONE as i32);
         l
@@ -696,8 +699,15 @@ impl Level {
             let mask = if self.rnd() % 2 == 0 || ns < 2 {
                 // the base source: the locked delay ring's unit one draw in eight (`agent-inferred`: it stands among the
                 // near lags, which the skewed draw takes about that often each), else a ring of a unit behind
-                if self.rnd() % 8 == 0 {
+                let pick = self.rnd() % 16;
+                if pick < 2 {
                     a | COPY
+                } else if self.particles && pick < 4 {
+                    a | UNIT1
+                } else if self.particles && pick == 4 {
+                    a | UNIT2
+                } else if self.particles && pick == 5 {
+                    a | OPEN
                 } else {
                     let x = self.rnd();
                     let lag = skew(x, LAGS).min(LAGS - 1);
