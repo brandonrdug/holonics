@@ -1,0 +1,2 @@
+27 x 27 table; colours per cell >= 1: True; total 3564; largest one-colour rectangle 216; bound 3564/216 = 16.5
+height one: total 4.5, largest rectangle 1, bound 4.5

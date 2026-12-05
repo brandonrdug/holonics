@@ -60,3 +60,26 @@ majority formulas for different copies of the same block. None of the 9,265 has 
   protocol depth and its rectangle partition number are finite computations at this size, and a monotone depth of 6 would be a
   proof. No integer-program or SAT solver is in this environment, so the solver has to be written. The De Morgan game is
   `256 × 256`.
+
+## 5. The lower end, read at source (added the same day)
+
+The Fable thread's read of this record set the rectangle bound of Karchmer, Kushilevitz and Nisan on the monotone `27 × 27`
+table. Rows are the minterms, columns the zero sets of the maximal zeros, and a cell's colours are the variables the two share.
+Its weights, in units of `1/216`, depend on the shared set: one variable `16`; two in one block `−4`; two across blocks `−3`;
+three `−6`; four `0`. The total is `3564`, and every one-colour rectangle sums to at most `216`, so `L_m(MAJ₃²) ≥ 16.5`, that is
+`≥ 17`. At height one the same program gives `4.5` (weights `1` off the diagonal and `−1/2` on it). Checked independently here:
+receipt `rectangle_weights.py` with its output.
+
+That number is superseded by a known one. **Ueno, arXiv 0902.2146 (STACS 2009), read at source**, adds clique constraints to the
+rectangle program and proves three things. The monotone formula size of `MAJ₃²` is at least `20`. The unbalanced tower has
+`L(URecMAJ₃^h) = L_m(URecMAJ₃^h) = 4h + 1`. And `4^h + (13/36)·(8/3)^h ≤ L_m(BRecMAJ₃^h)` for every `h`, so the `4^h` lower bound is
+not optimal in the monotone case. **Ueno, MFCS 2010**, introduced the quasi-additive bound and proved `QA(T) = CP(T) = L(f)`: one
+more family of constraints makes the program exact. That statement is read at source through Ueno's note arXiv 1012.5130, which
+also shows the program is the dual of the relaxed integer program for the protocol partition number, with no gap. The MFCS paper
+itself is not read here. The exact program ranges over every rectangle of the table and every split of it, `2^27 · 2^27`
+rectangles at height two, so it is not computable at this size as stated. Ueno, "Candidate Boolean functions towards super-quadratic
+formula size" (IEICE Trans. E98-D(3), 2015; abstract read) discusses why majority's formula size is harder to settle than
+parity's, through the structure of an optimal protocol partition.
+
+So at height two: **monotone `20 ≤ L_m ≤ 25`**, De Morgan `16 ≤ L ≤ 25`. The walk of §3 finds nothing at 24 in either basis.
+Correction to §4: "no lower bound above 16 is proved" holds for De Morgan formulas only; the monotone floor is Ueno's 20.
