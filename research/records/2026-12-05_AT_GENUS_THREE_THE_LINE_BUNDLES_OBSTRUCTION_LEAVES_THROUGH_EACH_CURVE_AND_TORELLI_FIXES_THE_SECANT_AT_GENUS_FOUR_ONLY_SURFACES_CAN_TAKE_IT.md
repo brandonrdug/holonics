@@ -90,30 +90,55 @@ sequence, since `H²(N_C) = 0`. Two consequences (`isolated_piece_kills_no_secan
 are joined to the surfaces by the class of `0 → O_Z → ν_*O_Z̃ → ⊕ O_p → 0` in `Ext¹(O_p, O_Z)`, and `Ext^q(O_p, O_Z) ≠ 0` for
 `q = 2, 3, 4`. So the right term is `N = ν_*O_Z̃` as one piece.
 
-**What a smooth surface piece must do.** On a smooth codimension-two piece at genus four:
+**What a smooth surface piece must do (corrected the same day, on the Fable thread's read).** The first version of this
+section treated `res(β)`, `h(β)` and `D(β)` as three independent vectors in `F¹`. It concluded that a surface with `D = 0` passes
+no secant. That hypothesis cannot hold. Precomposition with `δ`, `ρ = (− ∘ δ) : Ext²(M, M) → Ext²(L, M) = H²(O_Z)`, retracts onto
+`F²`. By naturality `ρ(ev_M ξ) = δ ∘ ev_L ξ = (a + b + c)·β|_Z`, and `ρ(ψφ) = δ ∘ (φ∘δ)` is the same once the trace balances. So
+the `F²` part of the filtered condition holds by itself, the `H²(O)` copy drops out, and **one class in `H¹(N_Z)` is left:
+`b·[h(β)] + c·[D(β)] = 0`** (Lean `Passes`, `passes_on_secant_iff`). The same retraction gives `ρ(D) = (1 − w)·β|_Z`, so `D ≠ 0` on
+every surface with `w ≠ 1`. The faithful analogue of genus three is `[D] = 0` in `H¹(N_Z)`, which gives `T = 0`, not "no secant".
+Here `[h(β)] ≠ 0`: semiregularity sends it to `w·β·Θ ≠ 0` in `H^(1,3)`, so `[Z]` leaves the Hodge classes along `β`; and
+`E∞^(1,1) = H¹(N_Z)` because `H³(O_Z) = 0`.
 
-- `res(β) ≠ 0` and lies in `F²`. Semiregularity sends it to `β ∪ [Z]`, nonzero by hard Lefschetz.
-- `h(β)` is not in `F²`. Semiregularity sends it to `w·β·Θ ≠ 0` in `H^(1,3)`, so `[Z]` leaves the Hodge classes along `β`, the
-  surface cannot follow, and the image in `H¹(N_Z)` is nonzero. Here `E∞^(1,1) = H¹(N_Z)`, since `H³(O_Z) = 0`.
-- So `res(β)` and `h(β)` are independent. **The piece passes the six directions only if its bivector defect is
-  `D(β) = T·h(β) − N·res(β) ≠ 0`.**
+**Each piece fixes the trace, and the class fixes the norm.** If a piece's defect class is a fixed multiple `μ·[h]`, a secant
+direction passes it exactly when `T = μ` (`piece_fixes_trace`). The trace row then gives `w = N − μk + k²` in the twist by `kΘ`.
+Two values of `μ` are known, both in the twist by `Θ`:
 
-At genus three the defect is zero. If it is zero on smooth surfaces as well, then **no object made of `O(Θ)` and disjoint
-smooth surfaces passes any secant direction** (`genus_four_no_secant`). The six directions would then have to be carried by the
-gluing: the curves `Z_i ∩ Z_(i+1)` along which Markman's surfaces meet, and the normalized points. That would be the reason his
-§12 object is glued rather than a disjoint union.
+- Abel–Jacobi curves at genus three: `μ = 0` (§2).
+- A surface cut out by two theta translates, `Z = Θ_a ∩ Θ_b`: `μ = −1`. The Fable thread's computation, checked here: Koszul builds
+  `I_Z(Θ)` from three line bundles of classes `−1, 0, 0`. No `Ext` joins distinct ones in degrees one to three, so
+  `Ext²(F, F) = H²(O)³` and `ev_F(β ⊗ (a, b, c)) = (a − b + c, a, a)·β`. That dies on `c·(0, 1, 1)` only, so `T = −1` and `N = 0`
+  (`two_line_bundle_classes`). The criterion gives the same thing with `w = 2`: `[D] = −[h]`.
 
-The one check of `D = 0` at genus four made here is a product case, and it is weak: `Z = A' × {p}` in `A' × A''`, untwisted. By
-Künneth the bivector acts as `1 ⊗ β|_p` or as zero, which is `ψ(r(β))`. Restriction `H²(O_X) → H²(O_Z)` is not injective
-there, so the case is not of the type that matters.
+**Section 12 against its pieces (receipt `secant12.py`).** Markman's object `[O_X → ν_*O_Z̃]` has `n = (d + 9)/2` surfaces
+`Z_i = D_i ∩ D_(i+1)` on a cycle of theta translates. Adjacent surfaces meet in the curves `D_i ∩ D_(i+1) ∩ D_(i+2)`. Pairs at
+distance two meet in 24 points on those curves, which the consecutive triples cancel. Pairs at distance three or more meet in 24
+isolated points, `(d + 9)(3d − 3)` in all, of which `(d + 9)(2d − 1)` are normalized. Every local configuration is a monomial one,
+so inclusion and exclusion hold. The character, untwisted, is
+`s = (1, 0, −(d + 9), 6(d + 9), −(d + 9)(27 − d))`. **It lies on the secant `x² + 6x + (d + 9)`, roots `−3 ± √−d`**, with the third
+recursion checked at `d = 3, 5, 7, 11, 15, 19`. After the twist by `Θ` the roots are `−2 ± √−d` (`T = −4`), and the roots `±√−d`
+come after the twist by `3Θ`. Markman's text writes the twist by `Θ`; by this count it is `3Θ`. The field `ℚ(√−d)` is the same.
 
-## 4. Next
+Its surfaces have `μ = −3` untwisted, and the object needs `T = −6` (`section_twelve_trace_gap`). The gap of `−3` is exactly the
+curves' share of the character: `n` surfaces give `−6n` in the `Θ³/6` coefficient, and the `n` curves give another `−6n`. So the
+surfaces alone fail the `H¹(N)` condition, and **the gluing has to carry the difference**. In the filtration the curves sit one
+step further down, at `O_(C_i)[−2]`. There they have a join to `O_X` in total degree one, through `Ext³(O_C, O_X) = H¹(O_C)^*`,
+and joins to the two surfaces they glue. That is the one place in these objects where a longer differential lives.
 
-1. The bivector defect `D` on one smooth surface at genus four: `W₂` in a Jacobian, or `D_i ∩ D_(i+1)`. Is it zero?
-2. If it is, the defect produced at one curve of intersection `Z_i ∩ Z_(i+1)` of §12's glued surface. The local model is two
-   smooth surfaces in a fourfold meeting transversally along a curve inside one divisor `D_(i+1)`.
-3. The trace condition `w = N − T + 1` already holds for §12's object, since its character lies on the secant line. The open
-   condition is the filtered one.
+**Markman's other object of Example 8.2.3** (`d + 1` translates of `W₂`, 4 of the 6 meeting points normalized per pair, twist
+`Θ`) has no curves. Its secant has `T = 0`. One `W₂` twisted by `Θ` has character `(1, 1, 0, 0, 0)` (receipt), the same shape as
+one Abel–Jacobi curve at genus three, so the character puts `W₂` at `μ = 0`. If `[D] = 0` holds on `W₂` in `H¹(N)`, as on a
+curve at genus three, its pieces match the object's trace. What is left is the trace row, which the character satisfies, and
+the two meeting points left in each pair.
+
+## 4. Next (rewritten with the correction)
+
+1. The local model at `Z_i ∩ Z_(i+1)`: two smooth surfaces in a fourfold meeting transversally along a curve inside `D_(i+1)`.
+   The question is whether the curve's join through `Ext³(O_C, O_X)` and to the two surfaces moves the defect class by `−3·[h]`
+   per surface.
+2. `[D] = 0` on `W₂` in `H¹(N)`. If it holds, it settles the pieces of Example 8.2.3's normalized object.
+3. A check of the Yoneda-product route on `Θ_a ∩ Θ_b`, where the answer `μ = −1` is known. On an abelian variety
+   `HH* = ⋀* HH¹` as algebras, so `ev_F` on `HT²` is the product of `ev_F` on translations and line-bundle twists.
 
 Limits: `D = 0` at genus three is taken from Markman's theorem, not derived. The identification of `ψ` with the identity on the
 top quotient, the action of each copy of `⋀²B` on a filtration piece, and the survival of the top parts are standard
