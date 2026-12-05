@@ -180,4 +180,75 @@ theorem isolated_piece_kills_no_secant (F1 : Submodule ℚ W) (res h biv : W) (h
   intro hk
   exact one_ne_zero (isolated_piece F1 res h biv hres hh hbiv N (-T) 1 hk)
 
+/-! ### Arrangements resolved by line bundles, and crossings left unjoined
+
+The record of December 5 on unjoined crossings. An arrangement resolved by line bundles with no `Ext` between distinct ones
+dies on a secant exactly when every class of the resolution is a root of `x² − T x + N`. -/
+
+/-- Two distinct rational classes on the secant fix it, and its discriminant is a positive square: the secant is real, never
+a CM one. -/
+theorem two_classes_fix_a_real_secant (k₁ k₂ T N : ℚ) (hne : k₁ ≠ k₂)
+    (h₁ : k₁ ^ 2 - T * k₁ + N = 0) (h₂ : k₂ ^ 2 - T * k₂ + N = 0) :
+    T = k₁ + k₂ ∧ N = k₁ * k₂ ∧ 0 < T ^ 2 - 4 * N := by
+  have hsub : (k₁ - k₂) * (k₁ + k₂ - T) = 0 := by linear_combination h₁ - h₂
+  have hk : k₁ - k₂ ≠ 0 := sub_ne_zero.mpr hne
+  have hT : T = k₁ + k₂ := by
+    have := (mul_eq_zero.mp hsub).resolve_left hk
+    linarith
+  have hN : N = k₁ * k₂ := by
+    rw [hT] at h₁
+    linear_combination h₁
+  have hd : T ^ 2 - 4 * N = (k₁ - k₂) ^ 2 := by rw [hT, hN]; ring
+  refine ⟨hT, hN, ?_⟩
+  rw [hd]
+  exact lt_of_le_of_ne (sq_nonneg _) (Ne.symm (pow_ne_zero 2 hk))
+
+/-- The 4-cycle `I = (x₁x₃, x₂x₄)`, Koszul with classes `−2, −2 | −4`: the secant `(N, −T, 1) = (8, 6, 1)`. -/
+theorem four_cycle_secant (T N : ℚ) (h₁ : (-2) ^ 2 - T * (-2) + N = 0) (h₂ : (-4) ^ 2 - T * (-4) + N = 0) :
+    T = -6 ∧ N = 8 := by
+  obtain ⟨hT, hN, -⟩ := two_classes_fix_a_real_secant (-2) (-4) T N (by norm_num) h₁ h₂
+  norm_num at hT hN
+  exact ⟨hT, hN⟩
+
+/-- The chain of three `D₁D₂ ∪ D₂D₃ ∪ D₃D₄`, Hilbert–Burch with classes `−2, −2, −2 | −3, −3`: the secant `(6, 5, 1)`. -/
+theorem chain_of_three_secant (T N : ℚ) (h₁ : (-2) ^ 2 - T * (-2) + N = 0) (h₂ : (-3) ^ 2 - T * (-3) + N = 0) :
+    T = -5 ∧ N = 6 := by
+  obtain ⟨hT, hN, -⟩ := two_classes_fix_a_real_secant (-2) (-3) T N (by norm_num) h₁ h₂
+  norm_num at hT hN
+  exact ⟨hT, hN⟩
+
+/-- A theta arrangement (surfaces `Dᵢ ∩ Dⱼ`, curves `Dᵢ ∩ Dⱼ ∩ D_k`) has `s₁ = 0`, `s₂ = −2 n_S`, `s₃ = 6 n_S + 6 n_C`. The
+Hankel row `s₃ = T s₂ − N s₁` gives `T = −3 − 3 n_C / n_S`. Each surface alone has `μ = −3` (untwisted), so the curves carry
+`−3` each in total. -/
+theorem arrangement_trace (nS nC T : ℚ) (h : 6 * nS + 6 * nC = T * (-2 * nS)) : nS * (T + 3) = -3 * nC := by
+  linear_combination (1 / 2 : ℚ) * h
+
+/-- The share is not local. On the chain of three the ends meet one curve and the middle surface two. A curve's local
+configuration is symmetric under `D₁ ↔ D₃`. If it moved each of its sheets by one multiple `s·[h]`, the ends would need
+`s = T − μ` and the middle `2s = T − μ`. No `s` does both when `T ≠ μ`. -/
+theorem chain_share_is_not_local (T μ s : ℚ) (hT : T ≠ μ) : ¬ (s = T - μ ∧ 2 * s = T - μ) := by
+  rintro ⟨h1, h2⟩
+  exact hT (by linarith)
+
+/-- Plücker coordinates of `u ∧ v` in `⋀²ℚ⁴`, in the order `12, 13, 14, 23, 24, 34`. -/
+def wedge (u v : Fin 4 → ℚ) : Fin 6 → ℚ :=
+  ![u 0 * v 1 - u 1 * v 0, u 0 * v 2 - u 2 * v 0, u 0 * v 3 - u 3 * v 0,
+    u 1 * v 2 - u 2 * v 1, u 1 * v 3 - u 3 * v 1, u 2 * v 3 - u 3 * v 2]
+
+/-- At a crossing `T_pX = T₁ ⊕ T₂` of two surfaces left unjoined, the point piece carries `c·β|_p`. The sheets' `Ext²` reaches
+only `⋀²T₁ ⊕ ⋀²T₂` (the receipt computes the Koszul cohomology), and `Ext³(O_p, O_X) = 0`. So `β` passes the crossing only if
+it lies in `⋀²T₁ ⊕ ⋀²T₂` (`isolated_piece`, with `F1` the sheets' reach). Two crossings in general position:
+`T₁ = ⟨e₁, e₂⟩, T₂ = ⟨e₃, e₄⟩` and `T₁' = ⟨e₁ + e₃, e₂ + e₄⟩, T₂' = ⟨e₁ + e₂, e₃ − e₄⟩`. No bivector but zero lies in both. -/
+theorem two_crossings_leave_no_direction (a b a' b' : ℚ)
+    (h : a • wedge ![1, 0, 0, 0] ![0, 1, 0, 0] + b • wedge ![0, 0, 1, 0] ![0, 0, 0, 1] =
+      a' • wedge ![1, 0, 1, 0] ![0, 1, 0, 1] + b' • wedge ![1, 1, 0, 0] ![0, 0, 1, -1]) :
+    a = 0 ∧ b = 0 ∧ a' = 0 ∧ b' = 0 := by
+  have h0 := congrFun h 0
+  have h1 := congrFun h 1
+  have h2 := congrFun h 2
+  have h3 := congrFun h 3
+  have h5 := congrFun h 5
+  simp [wedge] at h0 h1 h2 h3 h5
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
+
 end HolonicsResearch.Hodge.TermwiseKernel

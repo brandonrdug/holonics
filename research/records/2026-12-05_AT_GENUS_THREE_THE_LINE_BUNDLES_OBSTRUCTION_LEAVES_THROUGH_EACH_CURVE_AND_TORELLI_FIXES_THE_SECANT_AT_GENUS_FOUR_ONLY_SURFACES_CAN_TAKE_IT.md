@@ -136,6 +136,8 @@ the two meeting points left in each pair.
 1. The local model at `Z_i ∩ Z_(i+1)`: two smooth surfaces in a fourfold meeting transversally along a curve inside `D_(i+1)`.
    The question is whether the curve's join through `Ext³(O_C, O_X)` and to the two surfaces moves the defect class by `−3·[h]`
    per surface.
+   (Answered as posed by [the record on unjoined crossings](2026-12-05_AN_UNJOINED_CROSSING_KEEPS_THE_MIXED_PART_OF_THE_BIVECTOR_SO_MARKMANS_PARTLY_JOINED_OBJECTS_LOSE_ALL_SIX_DIRECTIONS_AND_A_CURVES_SHARE_OF_THE_TRACE_IS_SET_BY_THE_WHOLE_ARRANGEMENT.md) §4: each curve carries `−3` in total, but on the chain of
+   three no share fixed at the curve fits; its §2 also settles the unjoined points of Example 8.2.3 and §12: all six are lost.)
 2. `[D] = 0` on `W₂` in `H¹(N)`. If it holds, it settles the pieces of Example 8.2.3's normalized object.
 3. A check of the Yoneda-product route on `Θ_a ∩ Θ_b`, where the answer `μ = −1` is known. On an abelian variety
    `HH* = ⋀* HH¹` as algebras, so `ev_F` on `HT²` is the product of `ev_F` on translations and line-bundle twists.
