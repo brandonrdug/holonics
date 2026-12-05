@@ -161,8 +161,9 @@ diet's news 1.291 against 1.211; books' windows kept 0.07 on average (L0D 0.11).
   the products of the units behind that L0D founds (two to six octets, crossing a unit's start) were never proposed. Founding's draw,
   which picks the standing contact to extend by its saving's rank, kept to the first winner.
 
-The change left the line. What it says for level 1: a unit cut by every peak of level 0's news is a syllable, and the level above's
-units belong to its own face, coupled to level 0 by what it holds and predicts, not as raw sources in level 0's pool.
+The change left the line. **Revised (§9):** at a fixed structure the same particles, read by contacts given by command, take the held
+rows 0.044 lower; L0E's loss is inside founding's spread (§8), and what it showed is founding's draw keeping to its first winner, not
+particles that carry nothing.
 
 ## 8. Founding is the scatter: one law founds structures that read 1.506 to 1.579
 
@@ -202,4 +203,23 @@ foundings are the same in every run (the locked ring at lap 1, then single rings
 long products are drawn. The structures that read best hold the whole unit one behind joined with whole or nearly whole units two and
 three behind. Both changes left the line, with the step paid once a pair and upkeep as a claim; `hnn live masks=STATE` stays, to
 read the step and the stores at one structure.
+
+## 9. The particles carry what level 0's eight octets miss (the premise read for level 1)
+
+At a fixed structure (L0D's 16 contacts by command, founding off, lap 275; the spread there is 0.002), contacts given by command that
+read the particles closed at the peaks of level 0's news (`L1P`; the particle named by the chain of its octets, as in §7):
+
+| contacts added | held rows | the diet's news, laps 251-275 |
+|---|---|---|
+| none (control) | 1.502 | 1.215 |
+| the last particle with the unit one behind; the last two particles with it | 1.485 | 1.194 |
+| the open particle with the last particle; the open particle alone | 1.468 | 1.186 |
+| all four | 1.458 | 1.180 |
+
+Guesses (0.010, 0.015, 0.020 under) were each exceeded. Every slice is lower (all four: books 1.714 to 1.683, code 1.461 to 1.412,
+logic 1.244 to 1.187, science 1.650 to 1.614, theory 1.582 to 1.547, web 1.600 to 1.564, wikidata 1.284 to 1.227), and the gain lands
+at the places the row gives no earlier context for (1.785 to 1.731 nats, `copy_gap_L1P.txt`), where line L led. The particles, cut by
+the level's own news and nobody's segmenter, are prose's rhythmic units in the sense of the Holonic Encoding record of September 11:
+reusable constituents located by the stream. So the premise of level 1 holds: a face over particles has something to predict that
+level 0 does not reach, and its row is what level 0 should read (PR 1475 §7.3).
 

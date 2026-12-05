@@ -8,8 +8,9 @@ use holonics_hnn::level::{slot_words, Level, BUCKETS, DELAYS, DIGITS, LAGS};
 use holonics_hnn::word;
 
 pub const MAXC: usize = 64;
-/// Words of a stream's delay rings on the card (the kernel's `Delays`: its units, their charges, and the units pushed).
-const DELAY_WORDS: usize = (2 * DELAYS + 4) / 4;
+/// Words of a stream's delay rings and closure on the card (the kernel's `Delays`: five 8-byte words, two 4-byte counts, the units
+/// and their charges).
+const DELAY_WORDS: usize = (5 * 8 + 2 * 4 + 2 * DELAYS) / 4;
 pub const NW: usize = MAXC * DIGITS * BUCKETS;
 
 #[repr(C)]

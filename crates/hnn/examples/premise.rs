@@ -38,7 +38,7 @@ fn main() {
                 let c = m.place(&hist, u, read);
                 acc[reg][p * 10 / npass] += c;
                 cnt[reg][p * 10 / npass] += 1;
-                push(&mut hist, u);
+                push(&mut hist, u, c);
                 places += 1;
                 in_lap += 1;
                 meas += usize::from(read.measure);
@@ -68,9 +68,10 @@ fn main() {
             for pas in held[reg].chunks(PASSAGE) {
                 let mut hist = empty_history();
                 for &u in pas {
-                    tot += m.place(&hist, u, Read { learn, measure: false, loo: false });
+                    let c = m.place(&hist, u, Read { learn, measure: false, loo: false });
+                    tot += c;
                     n += 1;
-                    push(&mut hist, u);
+                    push(&mut hist, u, c);
                 }
             }
             println!("{:5}  {:.3}", regs[reg], tot as f64 / 65536.0 / n as f64);

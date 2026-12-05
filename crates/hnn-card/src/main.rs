@@ -211,6 +211,10 @@ fn live(args: &[String]) -> Res<()> {
                         }
                     }
                 }
+                // `extra=HEX,...`: more contacts by command beside the saved structure
+                for m in o.get("extra").map(String::as_str).unwrap_or("").split(',').filter(|x| !x.is_empty()) {
+                    l.add(u32::from_str_radix(m, 16)?, true, (1 << holonics_hnn::word::FACE_BITS) * 3 / 10);
+                }
             } else {
                 l.propose();
             }
@@ -400,6 +404,10 @@ fn check(_args: &[String]) -> Res<()> {
     cpu.add(holonics_hnn::level::COPY, true, 1 << 14);
     cpu.add(holonics_hnn::level::COPY | 0b111, true, 1 << 14);
     cpu.add(holonics_hnn::level::COPY | 0b111_000, false, 0);
+    let quarter = (1 << holonics_hnn::word::FACE_BITS) / 4;
+    cpu.add(holonics_hnn::level::UNIT1 | 0b111, true, quarter);
+    cpu.add(holonics_hnn::level::UNIT2 | holonics_hnn::level::OPEN, true, quarter);
+    cpu.add(holonics_hnn::level::OPEN, false, 0);
     let mut gpu = Level::new(0, true);
     gpu.contacts = cpu.contacts.clone();
     gpu.next_uid = cpu.next_uid;
@@ -408,8 +416,9 @@ fn check(_args: &[String]) -> Res<()> {
     let mut cpu_code = Vec::new();
     for (j, &u) in text.iter().enumerate() {
         let read = Read { learn: true, measure: j >= places as usize / 2, loo: j & 3 == 0 };
-        cpu_code.push(cpu.place(&hist, u, read));
-        push(&mut hist, u);
+        let c = cpu.place(&hist, u, read);
+        cpu_code.push(c);
+        push(&mut hist, u, c);
     }
     let input: Vec<u16> = text.iter().enumerate().map(|(j, &u)| u16::from(u) | if j == 0 { 1 << 8 } else { 0 }).collect();
     let gpu_code = cl.section(&mut gpu, &input, true)?;
@@ -431,9 +440,9 @@ fn check(_args: &[String]) -> Res<()> {
     };
     let mut cpu_w = Vec::new();
     for _ in 0..256 {
-        let u = cpu.release(&hist, &mut draw);
+        let (u, n) = cpu.release(&hist, &mut draw);
         cpu_w.push(u);
-        push(&mut hist, u);
+        push(&mut hist, u, n);
     }
     let gpu_w = cl.release(&gpu, 256, seed)?;
     let wdiffer = (0..256).filter(|&j| cpu_w[j] != gpu_w[j]).count();
