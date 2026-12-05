@@ -9,6 +9,7 @@
 //!
 //! Lean owner: `HolonicsResearch.Compression.SymbolWord` (the word on coprime rings); the face and step are level 0's.
 
+use crate::boundary::{octet, word, RINGS};
 use crate::level::{bucket, code, face, mix, step, Sites, BUCKETS, PRIOR};
 use crate::word::{lg, FACE_BITS};
 
@@ -48,7 +49,18 @@ pub struct Contact1 {
 pub struct Upper {
     pub sites: Vec<Sites>,
     pub contacts: Vec<Contact1>,
+    /// Each particle's future: the counts of the octet that opened the particle after it, on the octet's own rings (5, 7, 9),
+    /// keyed by the particle's spelling with the sites already released, as level 0's face keys its sites.
+    pub futures: Vec<Sites>,
+    /// Name the particles by their futures (the particle's most likely next octet and that octet's share), in place of their
+    /// spelling (PR 1480 section 7, item 1).
+    pub by_futures: bool,
 }
+
+/// The contact id the future store's sites carry.
+pub const FUTURE_UID: u16 = 31;
+/// The name of a particle whose future the store does not hold.
+pub const UNKNOWN: u64 = 0x9B05_688C_2B3E_6C1F;
 
 /// What level 1 gives the particle now open: its released word's name and that word's code in whole bits (to 15).
 #[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
@@ -60,7 +72,48 @@ pub struct Intent {
 impl Upper {
     /// Level 1 with stores of `2^room` slots a ring and no contacts (it reads nothing until contacts are given).
     pub fn new(room: u32) -> Upper {
-        Upper { sites: RINGS1.iter().map(|&m| Sites::of(m as usize, room)).collect(), contacts: Vec::new() }
+        Upper {
+            sites: RINGS1.iter().map(|&m| Sites::of(m as usize, room)).collect(),
+            contacts: Vec::new(),
+            futures: RINGS.iter().map(|&m| Sites::of(m as usize, room)).collect(),
+            by_futures: false,
+        }
+    }
+
+    fn future_key(spelling: u64, pre: u64, k: usize) -> u64 {
+        mix(mix(spelling, 0x1F83_D9AB_FB41_BD6B), mix(pre, k as u64 + 277))
+    }
+
+    /// The particle `spelling` was followed by a particle that opened with `first`: its future is charged, ring by ring.
+    pub fn charge_future(&mut self, spelling: u64, first: u8) {
+        let d = word(first);
+        let mut pre = 0x5151u64;
+        for k in 0..RINGS.len() {
+            let key = Self::future_key(spelling, pre, k);
+            let o = match self.futures[k].find(key, FUTURE_UID) {
+                Some(s) => s,
+                None => self.futures[k].make(key, FUTURE_UID),
+            };
+            self.futures[k].deposit(o, d[k] as usize);
+            pre = mix(pre, u64::from(d[k]) + 1);
+        }
+    }
+
+    /// A particle's name by its future (docs/THE_LEVEL.md, level 1): the octet its future store releases ring by ring, each ring's
+    /// most charged site given the sites released before it, so particles that are most often followed alike share a name.
+    /// `UNKNOWN` where the store holds nothing of it.
+    pub fn name_of(&self, spelling: u64) -> u64 {
+        let mut d = [0u8; 3];
+        let mut pre = 0x5151u64;
+        for k in 0..RINGS.len() {
+            let Some(s) = self.futures[k].find(Self::future_key(spelling, pre, k), FUTURE_UID) else { return UNKNOWN };
+            let (c, _) = self.futures[k].seen(s);
+            let m = RINGS[k] as usize;
+            let r = (0..m).max_by_key(|&r| (c[r], std::cmp::Reverse(r))).unwrap_or(0);
+            d[k] = r as u8;
+            pre = mix(pre, r as u64 + 1);
+        }
+        mix(0x7137_449F_D1E2_A5C3, octet(d).map_or(0x1FF, u64::from))
     }
 
     /// Contacts of every order up to `orders`, each from an opening exponent of `w0`, by command.
@@ -144,11 +197,19 @@ impl Upper {
         (news, released)
     }
 
-    /// A particle closed (the newest of `closed`): level 1 reads it against the particles before it, steps and charges where
-    /// `learn`, then gives the particle now open. Returns the closed particle's code at level 1 and the intent.
-    pub fn close(&mut self, closed: &[u64; ORDERS + 1], learn: bool) -> (i64, Intent) {
-        let (news, _) = self.pass(&closed[1..], Some(digits(closed[0])), learn);
-        let (bits, word) = self.pass(&closed[..ORDERS], None, false);
+    /// A particle closed (the newest of `closed`, spellings), followed by a particle that opened with `first`: where level 1 names by
+    /// futures its future is charged (where `learn`) and its name joins `names`; level 1 reads the newest unit (name or spelling)
+    /// against the ones before it, steps and charges where `learn`, then gives the particle now open. Returns the closed particle's
+    /// code at level 1 and the intent.
+    pub fn close(&mut self, closed: &[u64; ORDERS + 1], first: u8, names: &mut [u64; ORDERS + 1], learn: bool) -> (i64, Intent) {
+        if learn && self.by_futures {
+            self.charge_future(closed[0], first);
+        }
+        names.rotate_right(1);
+        names[0] = if self.by_futures { self.name_of(closed[0]) } else { closed[0] };
+        let units = *names;
+        let (news, _) = self.pass(&units[1..], Some(digits(units[0])), learn);
+        let (bits, word) = self.pass(&units[..ORDERS], None, false);
         (news, Intent { name: word_name(&word), bits: (bits >> FACE_BITS).clamp(0, 15) as u8 })
     }
 }
@@ -163,13 +224,34 @@ mod tests {
         let mut up = Upper::new(10).with_orders(2, (1 << FACE_BITS) / 4);
         let (a, b) = (0xAAAA_0000_1234u64, 0xBBBB_0000_5678u64);
         let mut costs = Vec::new();
+        let mut names = [0u64; ORDERS + 1];
         for _ in 0..30 {
-            let (news, _) = up.close(&[b, a, 0, 0, 0], true);
+            names = [a, 0, 0, 0, 0];
+            let (news, _) = up.close(&[b, a, 0, 0, 0], b'x', &mut names, true);
             costs.push(news);
-            up.close(&[a, b, 0, 0, 0], true);
+            names = [b, 0, 0, 0, 0];
+            up.close(&[a, b, 0, 0, 0], b'x', &mut names, true);
         }
         assert!(costs[29] < costs[0] / 4, "{costs:?}");
-        let (_, intent) = up.close(&[a, b, 0, 0, 0], false);
+        names = [b, 0, 0, 0, 0];
+        let (_, intent) = up.close(&[a, b, 0, 0, 0], b'x', &mut names, false);
         assert_eq!(intent.name, word_name(&digits(b)), "after `a` level 1 gives `b`");
+    }
+
+    /// Particles followed alike share a name: two spellings each followed by a space are one name, one followed by `e` another.
+    #[test]
+    fn particles_followed_alike_share_a_name() {
+        let mut up = Upper::new(10);
+        up.by_futures = true;
+        let (the, an, wh) = (0x111u64, 0x222u64, 0x333u64);
+        assert_eq!(up.name_of(the), UNKNOWN);
+        for _ in 0..6 {
+            up.charge_future(the, b' ');
+            up.charge_future(an, b' ');
+            up.charge_future(wh, b'e');
+        }
+        up.charge_future(an, b'd');
+        assert_eq!(up.name_of(the), up.name_of(an), "both most often followed by a space");
+        assert_ne!(up.name_of(the), up.name_of(wh));
     }
 }

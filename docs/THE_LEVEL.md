@@ -15,7 +15,7 @@ code and stays as the control until the level writes better than line L on the w
 | delay ring | a ring of length `n` (1 to 512) driven by the stream: it presents the unit `n` places behind; its charge is the run of places the stream agreed with it | `level::History`, `push` |
 | locked ring | the delay ring of most charge (the nearest on a tie): the lag at which the stream closes on itself | `level::locked` |
 | particle | a run of units closed where the level's news peaks (prose's syllables), named by the chain of its units; the last two closed and the open one are base sources | `level::push`, `open_word` |
-| level 1 | the level above over particles: its word on rings 5, 7, 9, 11, 13, its own face and receipt at each closure, contacts over the particles behind (by command), and its released word for the open particle, read by level 0 with the place in it (`INTENT`) | `upper::Upper` |
+| level 1 | the level above over particles: its word on rings 5, 7, 9, 11, 13, its own face and receipt at each closure, contacts over the particles behind (by command), and its released word for the open particle, read by level 0 with the place in it (`INTENT`); a particle named by its spelling, or by its future (the octet its future store most often releases after it), the last two names readable at level 0 (`NAME1`, `NAME2`) | `upper::Upper` |
 | contact | a product of base sources: a site of a ring of a unit behind (lag 1 to 8), or the locked ring's unit and charge octave; its site at a place is their tuple | `level::Contact` |
 | site store | a slot of integer counts of which site of the next unit followed the contact's site | `level::Sites` |
 | face | each ring of the next unit's word released in turn, reading the sites already released | `level::Level::place` |
@@ -77,7 +77,7 @@ code does not know loads resting. `hnn part STATE` prints it.
 | Command | Does |
 |---|---|
 | `found OUT [rooms=a,b,c]` | a new state, the empty contact alone |
-| `live OUT STORE [from=STATE] [masks=STATE [extra=HEX,...]] [upper=K] [sections=N] [held=TSV] [panel=TSV] [every=E] [write=N] [save_at=L,...]` | reads her store's diet on the card, a lap a section; every `E` laps her held rows and the panel's writes; `masks` gives a saved state's structure by command, founding off, with `extra` contacts beside it |
+| `live OUT STORE [from=STATE] [masks=STATE [extra=HEX,...]] [upper=K [futures=1]] [sections=N] [held=TSV] [panel=TSV] [every=E] [write=N] [save_at=L,...]` | reads her store's diet on the card, a lap a section; every `E` laps her held rows and the panel's writes; `masks` gives a saved state's structure by command, founding off, with `extra` contacts beside it |
 | `write STATE PANEL N OUT` | each prompt of the panel continued `N` places |
 | `observe STATE HELD [live]` | her held rows by slice, with no deposit; with `live`, each row alone, depositing as she reads |
 | `part STATE` | the state's parts |
