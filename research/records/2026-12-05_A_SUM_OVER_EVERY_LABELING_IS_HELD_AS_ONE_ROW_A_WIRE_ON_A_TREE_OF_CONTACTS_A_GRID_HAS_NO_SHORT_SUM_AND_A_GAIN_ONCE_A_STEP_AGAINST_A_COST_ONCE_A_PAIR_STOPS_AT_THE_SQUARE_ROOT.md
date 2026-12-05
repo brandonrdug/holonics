@@ -3,7 +3,7 @@
 [interpretation, on outside theorems taken as stated, with the elementary parts proved in Lean; a thread of December 5, at
 Brandon's request to read what OpenAI's mathematics repository added since the last pass and the work that followed the Lean proof of
 the Riemann hypothesis] Status: sixteen papers and one proof outline read as text, nothing compiled here; what the tree already held;
-the laws on the objects; four Lean modules; four consequences for the level of the recomposed machine, sent to its lead.
+the laws on the objects; four Lean modules; five consequences for the level of the recomposed machine, sent to its lead.
 
 ## 1. What was read, and what the tree already held
 
@@ -162,10 +162,13 @@ unchanged, which is a measure of how much of the first proof was search.
 - **Superpolynomial diameter of simple polytopes:** a walk along edges can be forced through many bends by constraints
   `z_i ≥ |x − a_i|`. A route's length is not bounded by the count of faces.
 
-## 7. The level: four consequences for the recomposition
+## 7. The level: five consequences for the recomposition
 
 The level of the recomposed machine ([THE_LEVEL](../../docs/THE_LEVEL.md), merged December 5) was read at `crates/hnn/src/level.rs`
-before these were written. Each is stated at its consumer. They went to the level's lead, who owns the order and the card.
+before these were written. Each is stated at its consumer. They went to the level's lead, who owns the order and the card. The
+level's first arm toward level 1 (L0E, §7 of [its record](2026-12-05_LEVEL_ZERO_RUNS_ON_THE_CARD_AT_SIX_MILLION_PLACES_A_SECOND_ITS_GAP_TO_LINE_L_SITS_WHERE_THE_ROW_ALREADY_HOLDS_THE_CONTEXT_AND_A_LOCKED_DELAY_RING_TAKES_MOST_OF_IT.md)) was merged while this
+section was being written and was read after 7.1 to 7.4 stood; where it bears on them it is cited as a measured instance, and 7.5
+answers it.
 
 ### 7.1 The step: every standing contact steps from one receipt, and the cost is paid once a pair
 
@@ -196,7 +199,9 @@ stands, so the pair is never drawn. On her mixed diet a member can stand for pro
 statement: a whole that no route reaches except through a part with no saving of its own. The change at the consumer: a share of
 the draws are pairs of base sources on one ring with neither standing, measured as a pair (84 such pairs at eight lags and three
 rings). Where the operands do not sit at fixed lags, the pair's members are the locked ring's unit and a lag, or a source from the
-level above.
+level above. L0E measured the same law from its other side: the open unit was founded first, nearly every later trial was a product
+with it, and the products that the level founds without it were never proposed. A draw taken only from what stands reaches only
+what the first winner leads to.
 
 ### 7.3 Level 1 and the tower: what crosses between levels is a row for each open unit
 
@@ -207,7 +212,9 @@ any cut of a tower of `L` levels there is one open unit a level, so the tower ho
 reads the sites of `k` levels at once holds up to `315^k` sites. Rows go between a level and its neighbour, joined at a contact,
 and a level locks before the level above reads it as a site. Two things to refuse: a contact founded as a product across several
 levels, and a held state that touches its neighbours in time and its neighbours in level at every place with nothing locked, which
-is the grid of §2.
+is the grid of §2. L0E put the open unit into level 0's pool as a site named by the chain of its octets, which is a contact over
+every octet of the unit at once, and every slice read worse; its record concludes that the level above's units belong to its own
+face, coupled to level 0 by what it holds and predicts. The row is that coupling stated as an equation.
 
 ### 7.4 A word's rings must multiply past the count of kinds
 
@@ -216,12 +223,29 @@ smallest case; `HolonicsResearch/Compression/SymbolWord`). A unit of level 1 is 
 coprime ring added multiplies the kinds told apart and adds only its own sites (rings 5, 7, 9, 11, 13: 45 sites, 45,045 kinds).
 What a run's key must not depend on is listed in §4: the scale of its strands, the frame, the place the loop is entered.
 
+### 7.5 Closure: a unit closes where the bridge across the cut is narrowest
+
+L0E closed a unit where level 0's news peaks and its units were syllables. A peak of the news says that one octet is hard to read
+from its left; it is one place of one side. The cut lemma of §2 measures a cut by its bridge: what the two sides share across it.
+At the level that is the saving the places after the cut draw from sources before it:
+
+```text
+news_j(u)   the code of place u read by the sources at lags 1 to j alone        (j = 0: the unit's own frequency)
+bridge(t)   =  Σ_(j = 0..7)  [ news_j(t + j) − news(t + j) ]                     what places t to t + 7 save from sources before t
+```
+
+A unit closes at `t` where `bridge(t)` stands below both neighbours'. Inside a word the octets before a syllable's start still read
+the rest of the word (`ana` reads `lysis`), so the bridge is wide though the news peaks; between words it is narrower, between
+sentences narrower again. The cuts nest by depth of the minimum, which gives the level above its cuts from the same reading (the
+nested cuts of a formula in §2). The cost is eight more faces a place, each the face with its far sources left out, read eight
+places late. This is derivation; it was not run.
+
 ## 8. Limits
 
 Nothing of OpenAI's or of the Riemann hypothesis proofs was compiled here; the papers were read at their introductions and named
 sections, and the 28,800 Lean files that accompany them were not opened. The Lean of this record is the elementary part of each
 argument: no lower bound, no separation, no statement about four-manifolds and no step of the proof of the Riemann hypothesis is
-proved or assumed in it. §7 is derivation from the level's law as written; none of the four was run on the card, and what the three
+proved or assumed in it. §7 is derivation from the level's law as written; none of the five was run on the card, and what the three
 diverging solves computed was read from the level's record, not from their code.
 
 ## 9. Owners
@@ -229,7 +253,8 @@ diverging solves computed was read from the level's record, not from their code.
 - Lean: `HolonicsResearch/Computation/StateSumCut`, `HolonicsResearch/Computation/FacePairs`,
   `HolonicsResearch/Zeta/MainTermCancels`, `HolonicsResearch/Geometry/ProjectiveTrace`.
 - Atlas: `receiver.region-terminals-sum-to-boundary`, `receiver.displaced-supply-saving`, `holarchy.tree-sum-held-row`,
-  `holarchy.open-units-across-a-cut`, `receiver.joint-step-pays-once-a-pair`, `holarchy.sources-that-save-only-together`,
+  `holarchy.open-units-across-a-cut`, `holarchy.unit-closes-at-narrowest-bridge`, `receiver.joint-step-pays-once-a-pair`,
+  `holarchy.sources-that-save-only-together`,
   `rh.main-term-cancels-unread`, `rh.root-is-the-chains-length`, `trace.projective-squared-trace`; `rh.rh-statement` carries the
   reported checks.
 - The level: [THE_LEVEL](../../docs/THE_LEVEL.md), `crates/hnn/src/level.rs` (`step`, `propose`).
