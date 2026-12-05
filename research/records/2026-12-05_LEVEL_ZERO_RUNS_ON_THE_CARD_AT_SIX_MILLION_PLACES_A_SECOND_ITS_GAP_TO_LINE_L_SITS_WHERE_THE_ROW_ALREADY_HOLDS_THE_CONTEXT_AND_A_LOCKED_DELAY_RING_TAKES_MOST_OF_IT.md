@@ -653,3 +653,20 @@ against line L's step 74: books 1.594 (1.603), code 1.267 (1.191), logic 1.078 (
 (1.351), web 1.429 (1.435), wikidata 1.091 (1.141). Level 0 alone, from nothing on 2.7 G octets of her diet, reads under line L on
 books, science, web and wikidata; what is left (0.025 on the whole) is code, logic and theory, the slices whose places draw on
 context further back than a particle or two.
+
+## 29. The law to 9.8 G octets stops founding at its capacity (L0L)
+
+**Her writes at lap 10000** (seed 1, the persistence panel). Six of the eight text rows run 100 to 256 characters before their first
+octet that is no text (books and theory reach 256; web 21, code 70). The wikidata row writes a typed Lean binder
+`(q : ContDiff ℝ 1 (f : ℝ → ℝ → …` and repeats `ℝ →` to the end of its window, a loop the face does not leave; the acts row writes
+`(nu : ℝ) :` among code; the logic row `noncomputable section` and a doc comment's close `-/`. The sound and raster rows write their
+own kind for 182 and 230 characters and then text.
+
+**The held rows** (guess: at most 1.32 at lap 10000, still falling past lap 5000): 1.3448 at lap 2750, 1.3389 at 5000, 1.3367 at
+10000 (`L0L.tsv`): missed. The curve falls 0.006 from lap 2750 to 5000 and 0.002 from 5000 to 10000, inside its read-to-read
+scatter. Founding stands at its capacity of 40 contacts from lap 11 on and founds six contacts after lap 5000, each in place of a
+weaker one (84 in all, 45 rested). At capacity a trial must out-mean the weakest standing contact's balance. The 40 is not a law:
+with the trials' 24 it fills the card section's 64 contacts. The structure given by command, with 20 contacts and no upkeep, kept falling to lap 10000 (§11). What
+binds the level past 3 G octets is the number of contacts it can hold, set by the section's width, not by the room's charge, which
+the theory's founding asks for (a part kept by its saving over its upkeep). The next construction widens the section so that the
+charge alone bounds the structure.
