@@ -1525,3 +1525,5 @@ import HolonicsResearch.Computation.StateSumCut
 import HolonicsResearch.Computation.FacePairs
 import HolonicsResearch.Zeta.MainTermCancels
 import HolonicsResearch.Geometry.ProjectiveTrace
+import HolonicsResearch.Hodge.InverseIsAWord
+import HolonicsResearch.Geometry.RingMoves
