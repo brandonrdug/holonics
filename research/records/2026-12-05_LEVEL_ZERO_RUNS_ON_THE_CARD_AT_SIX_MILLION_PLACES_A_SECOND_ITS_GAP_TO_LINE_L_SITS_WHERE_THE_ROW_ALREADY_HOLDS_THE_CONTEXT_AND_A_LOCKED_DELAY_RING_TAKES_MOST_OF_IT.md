@@ -835,3 +835,22 @@ kinds and the unfolded chains). Each checkpoint prints `SCORE LAP KIND whole=…
 worlds' own rule (every line of the reference as it wrote it), each row's lines right before its first wrong one, and its units
 right. On WLD's state at lap 2750 it reads what `tools/world_store.py score` reads row for row, and 1 of 176 whole (a product), as
 §32 read. The card's probe runs at every checkpoint beside the held rows.
+
+## 36. The joints counted once at the face read far worse than one reference a contact (a premise read)
+
+The medium page's fifth step puts the counting numbers in place of one reference a contact (`HNN.NestedEvidence`,
+`counting_face_counts_each_once`). Before any build, its consumer was read on the saved states (`hnn observe STATE HELD joints=1`,
+`Level::code_with`, `jointcode_TRN.txt`): the held rows' code at the face as the state reads it, and with each holding contact's
+whole ratio at its counting number over the contacts holding the place, each with the learned exponents and with every exponent one.
+
+| state | as read | as read, exponents one | counting numbers | counting numbers, exponents one |
+|---|---|---|---|---|
+| SC1 (the law, lap 2750, seed 1) | 1.3531 | 2.0494 | 8.8972 | 4.2778 |
+| SC2 (seed 2) | 1.3512 | 2.0682 | 18.9986 | 3.7673 |
+
+The first column is the live run's `HELD` to the fourth place. At every exponent one the counting numbers read 2.1 and 1.7 nats a place
+worse than one reference a contact; with the exponents learned under the reference they read 7.5 and 17.6 worse. Over whole ratios
+the counting numbers are alternating sums whose terms are log ratios of contexts of different depth, so each place's face takes the
+differences of many noisy terms at once; one reference a contact takes one difference. The step does not go on the line as a face
+over whole ratios. The double count the transport arm met (§34) and the multiplicity of §33 stand, and the learned exponents carry
+them.

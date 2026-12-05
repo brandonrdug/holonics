@@ -1,0 +1,20 @@
+== SC1
+JOINTCODE slice places | as read | as read, exponents one | counting numbers | counting numbers, exponents one (nats a place)
+JOINTCODE books 16109 | 1.6056 | 2.4270 | 8.9665 | 4.3483
+JOINTCODE code 16112 | 1.2779 | 1.9718 | 8.7343 | 4.1086
+JOINTCODE logic 16110 | 1.0895 | 1.7439 | 8.7294 | 4.3601
+JOINTCODE science 16112 | 1.5045 | 2.2286 | 8.9425 | 4.3662
+JOINTCODE theory 11459 | 1.4702 | 2.2122 | 8.8353 | 4.2736
+JOINTCODE web 16110 | 1.4354 | 2.1989 | 8.8950 | 4.2117
+JOINTCODE wikidata 16093 | 1.1224 | 1.6098 | 9.1594 | 4.2750
+JOINTCODE all 108105 | 1.3531 | 2.0494 | 8.8972 | 4.2778
+== SC2
+JOINTCODE slice places | as read | as read, exponents one | counting numbers | counting numbers, exponents one (nats a place)
+JOINTCODE books 16109 | 1.6078 | 2.4347 | 20.3806 | 3.9479
+JOINTCODE code 16112 | 1.2737 | 2.0045 | 18.5216 | 3.6327
+JOINTCODE logic 16110 | 1.0825 | 1.7422 | 19.6691 | 3.3268
+JOINTCODE science 16112 | 1.5083 | 2.2658 | 18.7409 | 3.8118
+JOINTCODE theory 11459 | 1.4683 | 2.2289 | 20.4883 | 3.8665
+JOINTCODE web 16110 | 1.4383 | 2.2116 | 19.7737 | 3.7924
+JOINTCODE wikidata 16093 | 1.1133 | 1.6357 | 15.8432 | 4.0218
+JOINTCODE all 108105 | 1.3512 | 2.0682 | 18.9986 | 3.7673
