@@ -225,6 +225,10 @@ fn live(args: &[String]) -> Res<()> {
     if let Some(k) = o.get("upper").and_then(|v| v.parse::<usize>().ok()).filter(|_| lvl.upper.contacts.is_empty()) {
         lvl.upper = holonics_hnn::upper::Upper::new(0).with_orders(k, (1 << holonics_hnn::word::FACE_BITS) * 3 / 10);
     }
+    // `balance=0`: no contact rests by its own balance; one rests only where a trial outsaves it at capacity
+    if o.get("balance").is_some_and(|v| v == "0") {
+        lvl.rest_by_balance = false;
+    }
     // `futures=1`: level 1 names the particles by their futures (its units and level 0's names behind)
     if o.get("futures").is_some_and(|v| v == "1") {
         lvl.upper.by_futures = true;

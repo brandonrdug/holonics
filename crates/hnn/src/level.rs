@@ -374,6 +374,8 @@ pub struct Level {
     pub rested: u32,
     /// Level 1, over the particles this level closes (empty of contacts unless given).
     pub upper: crate::upper::Upper,
+    /// A standing contact whose saving left out is negative rests (read beside the level where only a better trial displaces one).
+    pub rest_by_balance: bool,
 }
 
 /// The face's step on one exponent: its receipt moment `g = sum_r t_r ell_r` over the running root square of that moment, at a rate
@@ -418,6 +420,7 @@ impl Level {
             founded: 0,
             rested: 0,
             upper: crate::upper::Upper::new(room.min(20)),
+            rest_by_balance: true,
         };
         l.add(0, true, ONE as i32);
         l
@@ -582,7 +585,7 @@ impl Level {
         // a standing contact whose saving fell under nothing costs the face more than it gives: it rests by its own balance
         // (L0D against L0C, December 5: her held rows 1.506 against 1.539 nats, the diet's news 1.211 against 1.278)
         for c in &mut self.contacts {
-            if c.standing && c.mask != 0 && c.born + 1 < lap && c.rate < 0 {
+            if self.rest_by_balance && c.standing && c.mask != 0 && c.born + 1 < lap && c.rate < 0 {
                 self.events.push(format!("lap {lap} rests {} by its balance, saving {}", describe(c.mask), c.rate));
                 c.standing = false;
                 c.rate = i64::MIN;
