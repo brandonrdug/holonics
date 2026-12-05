@@ -31,6 +31,8 @@
 #define MAXC1 4
 #define NW1 (MAXC1 * D1 * BUCKETS)
 #define UNIT_SEED 0x6A09E667F3BCC908ull
+// The logarithm's and the power's tables: an entry each 1024th of the unit and the unit's own (word.rs `TABLE` and one).
+#define TABN 1025
 // A place's input word (level.rs `START`, `NONE`): the unit in its low octet, a passage's start above it, no unit at the top.
 #define START (1u << 8)
 #define NONE (1u << 15)
@@ -69,10 +71,17 @@ struct Contacts {
     u32 transport;   // a fill's release passes up and a new site is seeded from the site above (level.rs `transport`)
 };
 
+// A ring's index as a type, so a ring's body is compiled for its own count of sites.
+template <int K>
+struct RingK {
+    static constexpr int value = K;
+};
+
 // Each contact's ratio less the ratio of the contact it extends, where both hold the place (level.rs `by_gain`): the warp's lanes
 // hand each other the ratios, so every lane takes part.
-__device__ __forceinline__ void gains(const Contacts* cs, u32 nc, int lane, i64 ell[2][9], const int slot[2]) {
-    i64 base[2][9];
+template <typename T>
+__device__ __forceinline__ void gains(const Contacts* cs, u32 nc, int lane, T ell[2][9], const int slot[2]) {
+    T base[2][9];
     int bslot[2];
     for (int q = 0; q < 2; q++) {
         const int c = lane + 32 * q;
@@ -81,7 +90,7 @@ __device__ __forceinline__ void gains(const Contacts* cs, u32 nc, int lane, i64 
         const int s0 = __shfl_sync(0xffffffffu, slot[0], src), s1 = __shfl_sync(0xffffffffu, slot[1], src);
         bslot[q] = rf == 255u ? -1 : (sq ? s1 : s0);
         for (int r = 0; r < 9; r++) {
-            const i64 v0 = __shfl_sync(0xffffffffu, ell[0][r], src), v1 = __shfl_sync(0xffffffffu, ell[1][r], src);
+            const T v0 = __shfl_sync(0xffffffffu, ell[0][r], src), v1 = __shfl_sync(0xffffffffu, ell[1][r], src);
             base[q][r] = sq ? v1 : v0;
         }
     }
@@ -103,7 +112,7 @@ __device__ __forceinline__ i64 lgq(u64 c, const u64* __restrict__ T) {
     u64 m = c << (63 - k);
     u32 i = (u32)((m >> 53) & 1023);
     u64 rest = (m >> 21) & 0xFFFFFFFFull;
-    u64 a = __ldg(T + i), b = __ldg(T + i + 1);
+    u64 a = T[i], b = T[i + 1];
     u64 frac = a + (((b - a) * rest) >> 32);
     return ((i64)k << FB) + (i64)((frac + (1ull << 13)) >> 14);
 }
@@ -115,7 +124,7 @@ __device__ __forceinline__ u64 exq(i64 z, const u64* __restrict__ E) {
     u64 f = d & 0xFFFF;
     u32 i = (u32)(f >> 6);
     u64 rest = f & 63;
-    u64 a = __ldg(E + i), b = __ldg(E + i + 1);
+    u64 a = E[i], b = E[i + 1];
     u64 v = a - (((a - b) * rest) >> 6);
     return v >> n;
 }
@@ -144,14 +153,28 @@ __device__ __forceinline__ int bucketq(u32 c) {
     return c == 0 ? 0 : c == 1 ? 1 : c == 2 ? 2 : c <= 4 ? 3 : c <= 8 ? 4 : c <= 16 ? 5 : c <= 32 ? 6 : 7;
 }
 
+// The floor of a square root, digit by digit in base 4 (level.rs `step` reads `u64::isqrt`, the same floor): no division.
 __device__ __forceinline__ u64 isqrt64(u64 n) {
     if (n == 0) return 0;
-    u64 x = 1ull << ((64 - __clzll((i64)n) + 1) / 2);
-    for (;;) {
-        u64 y = (x + n / x) >> 1;
-        if (y >= x) return x;
-        x = y;
+    u64 bit = 1ull << ((63 - __clzll((i64)n)) & ~1), x = 0;
+    while (bit) {
+        const bool take = n >= x + bit;
+        n -= take ? x + bit : 0;
+        x = (x >> 1) + (take ? bit : 0);
+        bit >>= 2;
     }
+    return x;
+}
+
+// A divisor's reciprocal for exact floor quotients of many numerators by one divisor: one division for all of them. With
+// inv = floor((2^64 - 1) / d), umulhi(n, inv) is the quotient or one under it, and one comparison of the remainder settles it.
+struct Recip {
+    u64 d, inv;
+};
+__device__ __forceinline__ Recip recip(u64 d) { return Recip{d, ~0ull / d}; }
+__device__ __forceinline__ u64 quot(u64 n, const Recip& r) {
+    u64 q = __umul64hi(n, r.inv);
+    return q + (n - q * r.d >= r.d ? 1 : 0);
 }
 
 // The face's step on one exponent (level.rs `step`): the receipt moment over the running root square of that moment, at 2^-8, the
@@ -181,9 +204,12 @@ __device__ __forceinline__ i64 wsum(i64 v) {
 
 __device__ __forceinline__ u32 count_of(const u32* slot, int r) { return (slot[1 + r / 2] >> (16 * (r % 2))) & 0xFFFF; }
 
+// A site's head word: its key's top sixteen places (never zero) above its contact's id (level.rs `Sites::head`).
+__device__ __forceinline__ u32 site_head(u64 key, u32 uid) { return ((((u32)(key >> 48)) | 1u) << 16) | uid; }
+
 // The stores, for a ring whose slots are `sw` words and whose sites are `m` (level.rs `Sites`).
 __device__ int find_slot(const u32* t, u32 room, int sw, u64 key, u32 uid) {
-    u32 head = ((((u32)(key >> 48)) | 1u) << 16) | uid;
+    u32 head = site_head(key, uid);
     u64 mask = (1ull << room) - 1;
     for (int j = 0; j < WINDOW; j++) {
         u64 s = ((u64)key + j) & mask;
@@ -209,8 +235,8 @@ __device__ void deposit_slot(u32* t, int sw, u64 s, int r) {
 
 // A slot for a new site (level.rs `Sites::make`): an empty one in the window, else the one of least charge, whose site is displaced.
 // Where another warp takes the chosen slot first, the window is read again.
-__device__ void make_slot(u32* t, u32 room, int sw, int m, u64 key, u32 uid, int r) {
-    u32 head = ((((u32)(key >> 48)) | 1u) << 16) | uid;
+__device__ __noinline__ void make_slot(u32* t, u32 room, int sw, int m, u64 key, u32 uid, int r) {
+    u32 head = site_head(key, uid);
     u64 mask = (1ull << room) - 1;
     for (int attempt = 0; attempt < WINDOW; attempt++) {
         u64 best = 0;
@@ -529,7 +555,7 @@ __device__ __forceinline__ u64 future_key(u64 spelling, u64 pre, int k) {
 }
 
 // The particle `spelling` was followed by a particle that opened with `first` (upper.rs `Upper::charge_future`). One lane charges.
-__device__ void charge_future(const Tables1& t1, u64 spelling, u32 first) {
+__device__ __noinline__ void charge_future(const Tables1& t1, u64 spelling, u32 first) {
     const int d[3] = {(int)(first % 5), (int)(first % 7), (int)(first % 9)};
     u64 pre = 0x5151;
     for (int k = 0; k < 3; k++) {
@@ -542,7 +568,7 @@ __device__ void charge_future(const Tables1& t1, u64 spelling, u32 first) {
 }
 
 // A particle's name by its future (upper.rs `Upper::name_of`): the octet its future store releases ring by ring.
-__device__ u64 name_of(const Tables1& t1, u64 spelling, const unsigned char* octet_of) {
+__device__ __noinline__ u64 name_of(const Tables1& t1, u64 spelling, const unsigned char* octet_of) {
     int d[3];
     u64 pre = 0x5151;
     for (int k = 0; k < 3; k++) {
@@ -579,7 +605,7 @@ __device__ __forceinline__ u64 word_name(const int* d) {
 // One pass of level 1's face over the next particle's word (upper.rs `Upper::pass`): `ctx` the particles behind it, newest first.
 // With `target` each ring is read at the target's site (and stepped and charged where `learn`), else each releases its most likely
 // site into `released`. Returns the word's code. Lane q < n holds contact q; the block's warps share its exponents.
-__device__ i64 upper_pass(const Tables1& t1, const Contacts1* c1, int* w1, u64* g1, const u64* ctx, const int* target, bool learn,
+__device__ __noinline__ i64 upper_pass(const Tables1& t1, const Contacts1* c1, int* w1, u64* g1, const u64* ctx, const int* target, bool learn,
                           int* released, const u64* LG, const u64* EX, int lane) {
     const int n = (int)c1->n;
     u64 key = 0;
@@ -644,7 +670,7 @@ __device__ i64 upper_pass(const Tables1& t1, const Contacts1* c1, int* w1, u64* 
 
 // A particle closed (upper.rs `Upper::close`): level 1 reads it against the particles before it, steps and charges where `learn`,
 // then gives the particle now open, whose name and code level 0 reads. Returns the closed particle's code at level 1.
-__device__ i64 upper_close(Delays* dw, const Tables1& t1, const Contacts1* c1, int* w1, u64* g1, bool learn, const u64* LG,
+__device__ __noinline__ i64 upper_close(Delays* dw, const Tables1& t1, const Contacts1* c1, int* w1, u64* g1, bool learn, const u64* LG,
                            const u64* EX, const unsigned char* octet_of, int lane) {
     if (lane == 0) {
         if (learn && t1.by_futures) charge_future(t1, dw->closed[0], dw->first);
@@ -669,9 +695,9 @@ __device__ i64 upper_close(Delays* dw, const Tables1& t1, const Contacts1* c1, i
 // here, the units behind are forgotten; bit 15: no unit, the place is passed over). `learn` deposits and steps; else the standing
 // face reads alone. Each place's news is written to `code`.
 extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigned short* __restrict__ in, u32 places, u32* hist_all, Delays* dl, Tables tab,
-                                         const Contacts* __restrict__ cs, const int* __restrict__ w0, const u64* __restrict__ h0,
-                                         int* out_w, u64* out_h, i64* out_save, i64* out_loo, int* code, const u64* __restrict__ LG,
-                                         const u64* __restrict__ EX, const unsigned short* __restrict__ open2, u32 learn,
+                                         const Contacts* __restrict__ cs_g, const int* __restrict__ w0, const u64* __restrict__ h0,
+                                         int* out_w, u64* out_h, i64* out_save, i64* out_loo, int* code, const u64* __restrict__ LG_g,
+                                         const u64* __restrict__ EX_g, const unsigned short* __restrict__ open2, u32 learn,
                                          Tables1 t1, const Contacts1* __restrict__ c1, const int* __restrict__ w10,
                                          const u64* __restrict__ g10, int* out_w1, u64* out_g1, i64* out_news1,
                                          const unsigned char* __restrict__ octet_of, u32* out_trace, unsigned long long* out_flow,
@@ -688,9 +714,18 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
     __shared__ int sw1[NW1];
     __shared__ u64 sg1[NW1];
     __shared__ i64 snews1[2];
+    // the contacts and the logarithm's and power's tables, read at every place by every lane, held in the block's shared memory
+    __shared__ Contacts scs;
+    __shared__ u64 LG[TABN], EX[TABN];
     extern __shared__ unsigned char dyn[];
     Delays* sdl = (Delays*)dyn;
     const int lane = threadIdx.x & 31, warp = threadIdx.x >> 5, warps = blockDim.x >> 5;
+    for (int i = threadIdx.x; i < (int)(sizeof(Contacts) / sizeof(u32)); i += blockDim.x) ((u32*)&scs)[i] = ((const u32*)cs_g)[i];
+    for (int i = threadIdx.x; i < TABN; i += blockDim.x) {
+        LG[i] = LG_g[i];
+        EX[i] = EX_g[i];
+    }
+    const Contacts* cs = &scs;
     for (int i = threadIdx.x; i < NWF; i += blockDim.x) {
         sw[i] = w0[i];
         sh[i] = h0[i];
@@ -740,11 +775,15 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
             cyc[0] += now - ck;
             ck = now;
         }
-        for (int k = 0; k < DIGITS; k++) {
-            const int m = RING[k];
+        // each ring's body compiled for its own ring (its sites' count `m` fixed), so every array a place keeps is indexed by a
+        // constant and may stay in registers; the rings run in order, as the loop over them did
+        auto ring = [&](auto kc) {
+            constexpr int k = decltype(kc)::value;
+            constexpr int m = k == 0 ? 5 : k == 1 ? 7 : 9;  // RING[k]
             const u32 open = k < 2 ? (1u << m) - 1 : open2[dg[0] * 7 + dg[1]];
             const int tk = dg[k];
-            i64 ell[2][9];
+            // a contact's log ratio on each site, under 2^22 in 2^-16 of a bit (its counts are under 2^16), held in 32 bits
+            int ell[2][9];
             u32 cn[2][9];
             int slot[2], bk[2];
             u64 key[2];
@@ -759,18 +798,37 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                 bk[q] = 0;
                 if (!act[q]) continue;
                 key[q] = mix(hr[q], mix(pre, (u64)k + 77));
-                int s = find_site(tab.t[k], tab.room[k], k, key[q], cs->uid[c]);
+                // the window's first slot read whole, head and counts at once (find_slot's first step): where the site stands
+                // there, its counts come with the one read; else the window's other slots are read as find_slot reads them
+                constexpr int sw_k = m / 2 + 2;  // SLOTW[k]: the head, then two counts a word
+                const u64 s0 = key[q] & ((1ull << tab.room[k]) - 1);
+                const u32* p0 = tab.t[k] + s0 * sw_k;
+                u32 wd[sw_k];
+                for (int i = 0; i < sw_k; i++) wd[i] = p0[i];
+                const u32 head = site_head(key[q], cs->uid[c]);
+                int s = (int)s0;
+                if (wd[0] != head) {
+                    s = -1;
+                    for (int jj = 1; jj < WINDOW; jj++) {
+                        const u64 sj = (key[q] + jj) & ((1ull << tab.room[k]) - 1);
+                        if (tab.t[k][sj * sw_k] == head) {
+                            s = (int)sj;
+                            break;
+                        }
+                    }
+                    if (s >= 0)
+                        for (int i = 1; i < sw_k; i++) wd[i] = tab.t[k][(u64)s * sw_k + i];
+                }
                 slot[q] = s;
                 if (s >= 0) {
-                    const u32* sl = tab.t[k] + (u64)s * SLOTW[k];
                     u32 tot = 0, cnt[9];
                     for (int r = 0; r < m; r++) {
-                        cnt[r] = count_of(sl, r);
+                        cnt[r] = (wd[1 + r / 2] >> (16 * (r % 2))) & 0xFFFF;  // count_of
                         tot += cnt[r];
                     }
                     i64 lt = lgq((u64)(PRIOR * tot + m), LG);
                     for (int r = 0; r < m; r++) {
-                        ell[q][r] = lgq((u64)(PRIOR * cnt[r] + 1), LG) - lt;
+                        ell[q][r] = (int)(lgq((u64)(PRIOR * cnt[r] + 1), LG) - lt);
                         cn[q][r] = cnt[r];
                     }
                     bk[q] = bucketq(tot);
@@ -820,7 +878,8 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
             news += here;
             if (learn) {
                 i64 t[9];
-                for (int r = 0; r < m; r++) t[r] = (r == tk ? (1ll << FB) : 0) - (i64)((e[r] << FB) / s);
+                const Recip rs = recip(s);
+                for (int r = 0; r < m; r++) t[r] = (r == tk ? (1ll << FB) : 0) - (i64)quot(e[r] << FB, rs);
                 for (int q = 0; q < 2; q++) {
                     int c = lane + 32 * q;
                     if (slot[q] < 0) continue;
@@ -829,25 +888,27 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                     i64 z2[9];
                     u64 e2[9];
                     i64 g = 0;
-                    if (cs->standing[c]) {
-                        if (loo && w != 0) {
-                            for (int r = 0; r < m; r++) {
-                                z2[r] = (zraw[r] - w * ell[q][r]) >> FB;
-                                if (on) z2[r] = (z2[r] * f) >> FB;
-                            }
-                            u64 s2 = face(z2, m, open, e2, EX);
-                            atomicAdd((unsigned long long*)&sloo[c], (unsigned long long)(codeq(s2, e2[tk], LG) - here));
-                        }
-                        for (int r = 0; r < m; r++) g += t[r] * ell[q][r];
-                    } else {
+                    // the face without a standing contact (its leave-one-out, every fourth place) or with a contact on trial: one
+                    // face read either way, the contact's own sum taken out or put in
+                    const bool standing = cs->standing[c];
+                    if (!standing || (loo && w != 0)) {
+                        const i64 wq = standing ? -w : w;
                         for (int r = 0; r < m; r++) {
-                            z2[r] = (zraw[r] + w * ell[q][r]) >> FB;
+                            z2[r] = (zraw[r] + wq * ell[q][r]) >> FB;
                             if (on) z2[r] = (z2[r] * f) >> FB;
                         }
-                        u64 s2 = face(z2, m, open, e2, EX);
-                        if (measure) atomicAdd((unsigned long long*)&ssave[c], (unsigned long long)(here - codeq(s2, e2[tk], LG)));
-                        for (int r = 0; r < m; r++) g += ((r == tk ? (1ll << FB) : 0) - (i64)((e2[r] << FB) / s2)) * ell[q][r];
+                        const u64 s2 = face(z2, m, open, e2, EX);
+                        const i64 c2 = codeq(s2, e2[tk], LG);
+                        if (standing) {
+                            atomicAdd((unsigned long long*)&sloo[c], (unsigned long long)(c2 - here));
+                        } else {
+                            if (measure) atomicAdd((unsigned long long*)&ssave[c], (unsigned long long)(here - c2));
+                            const Recip rs2 = recip(s2);
+                            for (int r = 0; r < m; r++) g += ((r == tk ? (1ll << FB) : 0) - (i64)quot(e2[r] << FB, rs2)) * ell[q][r];
+                        }
                     }
+                    if (standing)
+                        for (int r = 0; r < m; r++) g += t[r] * ell[q][r];
                     step_exponent(&sw[wi], &sh[wi], on ? ((g >> FB) * f) >> FB : g >> FB);
                 }
                 // the face's own exponent at this reach: its receipt moment over the contacts' sum (one lane steps it)
@@ -922,7 +983,10 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                 ck = now;
             }
             pre = mix(pre, (u64)dg[k] + 1);
-        }
+        };
+        ring(RingK<0>{});
+        ring(RingK<1>{});
+        ring(RingK<2>{});
         if (lane == 0) code[stream * places + j] = (int)news;
         __syncwarp();
         if (lane == 0) {
