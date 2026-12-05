@@ -182,6 +182,13 @@ pub struct Contact {
 pub const DELAYS: usize = 512;
 /// The base source of the locked delay ring: its unit and the octave of its charge (bit 24 of a contact's mask).
 pub const COPY: u32 = 1 << (LAGS * DIGITS);
+/// The particles (docs/THE_LEVEL.md, closure): the last particle closed at a peak of the level's news, the one before it, and the
+/// particle still open, each named by the chain of its octets (bits 25, 26, 27). Read by contacts given by command.
+pub const UNIT1: u32 = COPY << 1;
+pub const UNIT2: u32 = COPY << 2;
+pub const OPEN: u32 = COPY << 3;
+/// The seed of a particle's name.
+pub const UNIT_SEED: u64 = 0x6A09_E667_F3BC_C908;
 
 /// The units behind as a stream holds them: the last `LAGS` units' words (the contacts' base sources) and its delay rings: the last
 /// `DELAYS` units, and each ring's charge, the run of places at which the stream agreed with what that ring presented.
@@ -191,27 +198,61 @@ pub struct History {
     pub ring: Vec<u8>,
     pub charge: Vec<u8>,
     pub t: u32,
+    /// Closure: the news of the last two places, the open particle's name over its settled octets and their count, and the two
+    /// particles closed last.
+    pub news: [i64; 2],
+    pub open: u64,
+    pub since: u32,
+    pub closed: [u64; 2],
 }
 
 /// A passage's start: no units behind, every ring uncharged.
 pub fn empty_history() -> History {
-    History { words: [[255; DIGITS]; LAGS], ring: vec![0; DELAYS], charge: vec![0; DELAYS], t: 0 }
+    History {
+        words: [[255; DIGITS]; LAGS],
+        ring: vec![0; DELAYS],
+        charge: vec![0; DELAYS],
+        t: 0,
+        news: [0; 2],
+        open: UNIT_SEED,
+        since: 0,
+        closed: [0; 2],
+    }
 }
 
-/// The unit `u` arrives: each ring that presented it gains a place of charge (to 255), each that did not loses all of it; then the
-/// unit enters the rings and the words behind.
-pub fn push(h: &mut History, u: u8) {
+/// The unit `u` arrives with the news `news` it cost: each ring that presented it gains a place of charge (to 255), each that did not
+/// loses all of it; then the unit enters the rings and the words behind. Closure: the octet before this one was unsettled; where its
+/// news stood above both neighbours' (a peak of the level's news), it opens the next particle and the open one closes, else it joins
+/// the open particle's name.
+pub fn push(h: &mut History, u: u8, news: i64) {
     let t = h.t as usize;
     for n in 1..=DELAYS {
         let c = &mut h.charge[n - 1];
         *c = if n <= t && h.ring[(t - n) % DELAYS] == u { c.saturating_add(1) } else { 0 };
     }
+    if t >= 1 {
+        let before = u64::from(h.ring[(t - 1) % DELAYS]) + 1;
+        if t >= 2 && h.since >= 1 && h.news[0] > h.news[1] && h.news[0] >= news {
+            h.closed = [h.open, h.closed[0]];
+            h.open = mix(UNIT_SEED, before);
+            h.since = 1;
+        } else {
+            h.open = mix(h.open, before);
+            h.since += 1;
+        }
+    }
+    h.news = [news, h.news[0]];
     h.ring[t % DELAYS] = u;
     h.t += 1;
     for l in (1..LAGS).rev() {
         h.words[l] = h.words[l - 1];
     }
     h.words[0] = word(u);
+}
+
+/// The open particle's name as a source reads it: its settled octets and the unsettled one.
+pub fn open_word(h: &History) -> u64 {
+    if h.t == 0 { h.open } else { mix(h.open, u64::from(h.ring[(h.t as usize - 1) % DELAYS]) + 1) }
 }
 
 /// The locked ring (docs/THE_LEVEL.md, the delay rings): the ring of most charge, the nearest on a tie; its presented unit and its
@@ -230,7 +271,7 @@ pub fn locked(h: &History) -> Option<(u8, u8)> {
 /// A contact's site at a place, or none where it reads the locked ring and no ring is locked.
 pub fn contact_hash(seed: u64, mask: u32, hist: &History, lock: Option<(u8, u8)>) -> Option<u64> {
     let mut h = seed;
-    let mut m = mask & !COPY;
+    let mut m = mask & !(COPY | UNIT1 | UNIT2 | OPEN);
     while m != 0 {
         let b = m.trailing_zeros() as usize;
         m &= m - 1;
@@ -239,6 +280,15 @@ pub fn contact_hash(seed: u64, mask: u32, hist: &History, lock: Option<(u8, u8)>
     if mask & COPY != 0 {
         let (u, o) = lock?;
         h = mix(h, ((u64::from(u) << 8) | u64::from(o)) + 1);
+    }
+    if mask & UNIT1 != 0 {
+        h = mix(h, hist.closed[0] ^ 0x11);
+    }
+    if mask & UNIT2 != 0 {
+        h = mix(h, hist.closed[1] ^ 0x22);
+    }
+    if mask & OPEN != 0 {
+        h = mix(h, open_word(hist) ^ 0x33);
     }
     Some(h)
 }
@@ -576,12 +626,14 @@ impl Level {
         }
     }
 
-    /// The same step run forward: each ring of the next unit's word released from the face. `draw` is a uniform word.
-    pub fn release(&self, hist: &History, mut draw: impl FnMut() -> u64) -> u8 {
+    /// The same step run forward: each ring of the next unit's word released from the face. `draw` is a uniform word. Returns the
+    /// unit and the news its draw cost, which closure reads as it reads any place's.
+    pub fn release(&self, hist: &History, mut draw: impl FnMut() -> u64) -> (u8, i64) {
         let lock = locked(hist);
         let hr: Vec<Option<u64>> = self.contacts.iter().map(|c| contact_hash(c.seed, c.mask, hist, lock)).collect();
         let mut d = [0u8; DIGITS];
         let mut pre = PRE0;
+        let mut news = 0i64;
         for k in 0..DIGITS {
             let m = RINGS[k] as usize;
             let open = open_sites(k, &d[..k]);
@@ -615,9 +667,10 @@ impl Level {
                 }
             }
             d[k] = pick as u8;
+            news += code(s, e[pick]);
             pre = mix(pre, u64::from(d[k]) + 1);
         }
-        crate::boundary::octet(d).unwrap_or(b' ')
+        (crate::boundary::octet(d).unwrap_or(b' '), news)
     }
 }
 
@@ -628,8 +681,10 @@ pub fn describe(mask: u32) -> String {
     }
     // the mask holds the locked ring's bit past the units behind
     let mut parts = Vec::new();
-    if mask & COPY != 0 {
-        parts.push("locked-ring".to_string());
+    for (bit, name) in [(COPY, "locked-ring"), (UNIT1, "particle1"), (UNIT2, "particle2"), (OPEN, "open-particle")] {
+        if mask & bit != 0 {
+            parts.push(name.to_string());
+        }
     }
     for lag in 0..LAGS {
         let ks: Vec<String> = (0..DIGITS).filter(|k| mask >> (lag * DIGITS + k) & 1 == 1).map(|k| RINGS[k].to_string()).collect();
@@ -652,12 +707,29 @@ mod tests {
         let mut h = empty_history();
         assert_eq!(locked(&h), None);
         for &u in b"the quick brown fox; the quick" {
-            push(&mut h, u);
+            push(&mut h, u, 0);
         }
         // "the quick" agreed with the ring of length 21 for nine places: charge octave 3 (8-15); it presents ' '
         assert_eq!(locked(&h), Some((b' ', 3)));
-        push(&mut h, b'X');
+        push(&mut h, b'X', 0);
         assert_eq!(h.charge[20], 0, "a unit the ring did not present takes all its charge");
+    }
+
+    /// A particle closes where the level's news peaks: the octet at the peak opens the next particle, and a particle is named by its
+    /// own octets, whatever came before it.
+    #[test]
+    fn a_peak_of_news_closes_a_particle() {
+        let mut a = empty_history();
+        for (u, n) in [(b'a', 5), (b'b', 1), (b'c', 9), (b'd', 2)] {
+            push(&mut a, u, n);
+        }
+        let mut b = empty_history();
+        for (u, n) in [(b'x', 1), (b'y', 3), (b'z', 0), (b'a', 7), (b'b', 1), (b'c', 9), (b'd', 2)] {
+            push(&mut b, u, n);
+        }
+        assert_eq!(a.closed[0], mix(mix(UNIT_SEED, u64::from(b'a') + 1), u64::from(b'b') + 1));
+        assert_eq!(a.closed[0], b.closed[0], "a particle's name is its own octets'");
+        assert_eq!(open_word(&a), open_word(&b), "the open particle `cd`");
     }
 
     /// A site's counts are its own comparison with the stream: charge in equals the sum of counts until a count fills, and a fill

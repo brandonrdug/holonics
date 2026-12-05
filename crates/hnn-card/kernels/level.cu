@@ -14,6 +14,10 @@
 #define NW (MAXC * DIGITS * BUCKETS)
 #define DELAYS 512
 #define COPY (1u << (LAGS * DIGITS))
+#define UNIT1 (COPY << 1)
+#define UNIT2 (COPY << 2)
+#define OPENU (COPY << 3)
+#define UNIT_SEED 0x6A09E667F3BCC908ull
 
 typedef unsigned long long u64;
 typedef long long i64;
@@ -184,25 +188,39 @@ __device__ void make_site(u32* t, u32 room, int k, u64 key, u32 uid, int r) {
     }
 }
 
-__device__ __forceinline__ u64 contact_hash(u64 seed, u32 mask, const u32* hist, u32 lock) {
+// The delay rings and the closure of a warp's stream (level.rs `History`, `push`, `locked`): each lane holds the rings of lengths
+// lane + 1 + 32 i; lane 0 keeps the closure.
+struct Delays {
+    u64 open;
+    u64 closed0;
+    u64 closed1;
+    i64 news0;
+    i64 news1;
+    u32 t;
+    u32 since;
+    unsigned char ring[DELAYS];
+    unsigned char charge[DELAYS];
+};
+
+__device__ __forceinline__ u64 open_word(const Delays* d) {
+    return d->t == 0 ? d->open : mix(d->open, (u64)d->ring[(d->t - 1) % DELAYS] + 1);
+}
+
+__device__ __forceinline__ u64 contact_hash(u64 seed, u32 mask, const u32* hist, u32 lock, const Delays* d) {
     u64 h = seed;
-    u32 m = mask & ~COPY;
+    u32 m = mask & ~(COPY | UNIT1 | UNIT2 | OPENU);
     while (m) {
         int b = __ffs(m) - 1;
         m &= m - 1;
-        u32 d = (hist[b / DIGITS] >> (8 * (b % DIGITS))) & 0xFF;
-        h = mix(h, (u64)d + 1);
+        u32 x = (hist[b / DIGITS] >> (8 * (b % DIGITS))) & 0xFF;
+        h = mix(h, (u64)x + 1);
     }
     if (mask & COPY) h = mix(h, (u64)lock + 1);
+    if (mask & UNIT1) h = mix(h, d->closed0 ^ 0x11ull);
+    if (mask & UNIT2) h = mix(h, d->closed1 ^ 0x22ull);
+    if (mask & OPENU) h = mix(h, open_word(d) ^ 0x33ull);
     return h;
 }
-
-// The delay rings of a warp's stream (level.rs `push`, `locked`): each lane holds the rings of lengths lane + 1 + 32 i.
-struct Delays {
-    unsigned char ring[DELAYS];
-    unsigned char charge[DELAYS];
-    u32 t;
-};
 
 // The locked ring: the most charge, the nearest on a tie. Returns (unit << 8 | octave) + (1 << 16) when locked, else 0.
 __device__ __forceinline__ u32 lock_of(const Delays* d, int lane) {
@@ -221,7 +239,7 @@ __device__ __forceinline__ u32 lock_of(const Delays* d, int lane) {
     return (1u << 16) | (unit << 8) | oct;
 }
 
-__device__ __forceinline__ void push_delays(Delays* d, int lane, u32 u) {
+__device__ __forceinline__ void push_delays(Delays* d, int lane, u32 u, i64 news) {
     const u32 t = d->t;
     for (int i = 0; i < DELAYS / 32; i++) {
         u32 len = lane + 1 + 32 * i;
@@ -230,8 +248,34 @@ __device__ __forceinline__ void push_delays(Delays* d, int lane, u32 u) {
     }
     __syncwarp();
     if (lane == 0) {
+        if (t >= 1) {
+            u64 before = (u64)d->ring[(t - 1) % DELAYS] + 1;
+            if (t >= 2 && d->since >= 1 && d->news0 > d->news1 && d->news0 >= news) {
+                d->closed1 = d->closed0;
+                d->closed0 = d->open;
+                d->open = mix(UNIT_SEED, before);
+                d->since = 1;
+            } else {
+                d->open = mix(d->open, before);
+                d->since += 1;
+            }
+        }
+        d->news1 = d->news0;
+        d->news0 = news;
         d->ring[t % DELAYS] = (unsigned char)u;
         d->t = t + 1;
+    }
+    __syncwarp();
+}
+
+__device__ __forceinline__ void reset_delays(Delays* d, int lane) {
+    for (int i = lane; i < DELAYS; i += 32) d->charge[i] = 0;
+    if (lane == 0) {
+        d->t = 0;
+        d->since = 0;
+        d->news0 = d->news1 = 0;
+        d->open = UNIT_SEED;
+        d->closed0 = d->closed1 = 0;
     }
     __syncwarp();
 }
@@ -241,7 +285,15 @@ __device__ __forceinline__ void load_delays(Delays* d, const Delays* g, int lane
         d->ring[i] = g->ring[i];
         d->charge[i] = g->charge[i];
     }
-    if (lane == 0) d->t = g->t;
+    if (lane == 0) {
+        d->t = g->t;
+        d->since = g->since;
+        d->news0 = g->news0;
+        d->news1 = g->news1;
+        d->open = g->open;
+        d->closed0 = g->closed0;
+        d->closed1 = g->closed1;
+    }
     __syncwarp();
 }
 
@@ -251,7 +303,15 @@ __device__ __forceinline__ void store_delays(Delays* g, const Delays* d, int lan
         g->ring[i] = d->ring[i];
         g->charge[i] = d->charge[i];
     }
-    if (lane == 0) g->t = d->t;
+    if (lane == 0) {
+        g->t = d->t;
+        g->since = d->since;
+        g->news0 = d->news0;
+        g->news1 = d->news1;
+        g->open = d->open;
+        g->closed0 = d->closed0;
+        g->closed1 = d->closed1;
+    }
 }
 
 // One section: warp w of block b reads stream b * warps + w, `places` units of `in` (low octet: the unit; bit 8: a passage starts
@@ -287,9 +347,7 @@ extern "C" __global__ void level_section(const unsigned short* __restrict__ in, 
         }
         if ((x >> 8) & 1) {
             if (lane < LAGS) hist[lane] = 0xFFFFFFu;
-            for (int i = lane; i < DELAYS; i += 32) dw->charge[i] = 0;
-            if (lane == 0) dw->t = 0;
-            __syncwarp();
+            reset_delays(dw, lane);
         }
         const u32 u = x & 0xFF;
         const int dg[3] = {(int)(u % 5), (int)(u % 7), (int)(u % 9)};
@@ -300,7 +358,7 @@ extern "C" __global__ void level_section(const unsigned short* __restrict__ in, 
         for (int q = 0; q < 2; q++) {
             int c = lane + 32 * q;
             act[q] = c < (int)nc && (learn || cs->standing[c]) && (!(cs->mask[c] & COPY) || lk);
-            hr[q] = act[q] ? contact_hash(cs->seed[c], cs->mask[c], hist, lk & 0xFFFF) : 0;
+            hr[q] = act[q] ? contact_hash(cs->seed[c], cs->mask[c], hist, lk & 0xFFFF, dw) : 0;
         }
         i64 news = 0;
         u64 pre = 0x5151;
@@ -388,7 +446,7 @@ extern "C" __global__ void level_section(const unsigned short* __restrict__ in, 
             for (int l = LAGS - 1; l > 0; l--) hist[l] = hist[l - 1];
             hist[0] = (u32)dg[0] | ((u32)dg[1] << 8) | ((u32)dg[2] << 16);
         }
-        push_delays(dw, lane, u);
+        push_delays(dw, lane, u, news);
     }
     if (lane < LAGS) hist_all[stream * LAGS + lane] = hist[lane];
     store_delays(dl + stream, dw, lane);
@@ -441,10 +499,11 @@ extern "C" __global__ void level_release(u32* hist_all, Delays* dl, Tables tab, 
         for (int q = 0; q < 2; q++) {
             int c = lane + 32 * q;
             act[q] = c < (int)nc && cs->standing[c] && (!(cs->mask[c] & COPY) || lk);
-            hr[q] = act[q] ? contact_hash(cs->seed[c], cs->mask[c], hist, lk & 0xFFFF) : 0;
+            hr[q] = act[q] ? contact_hash(cs->seed[c], cs->mask[c], hist, lk & 0xFFFF, dw) : 0;
         }
         int dg[3] = {0, 0, 0};
         u64 pre = 0x5151;
+        i64 drawn = 0;
         for (int k = 0; k < DIGITS; k++) {
             const int m = RING[k];
             const u32 open = k < 2 ? (1u << m) - 1 : open2[dg[0] * 7 + dg[1]];
@@ -483,6 +542,7 @@ extern "C" __global__ void level_release(u32* hist_all, Delays* dl, Tables tab, 
                 }
             }
             dg[k] = pick;
+            drawn += codeq(s, e[pick], LG);
             pre = mix(pre, (u64)pick + 1);
         }
         unsigned char u = octet_of[(dg[0] * 7 + dg[1]) * 9 + dg[2]];
@@ -492,7 +552,7 @@ extern "C" __global__ void level_release(u32* hist_all, Delays* dl, Tables tab, 
             for (int l = LAGS - 1; l > 0; l--) hist[l] = hist[l - 1];
             hist[0] = (u32)(u % 5) | ((u32)(u % 7) << 8) | ((u32)(u % 9) << 16);
         }
-        push_delays(dw, lane, u);
+        push_delays(dw, lane, u, drawn);
     }
     if (lane < LAGS) hist_all[stream * LAGS + lane] = hist[lane];
     store_delays(dl + stream, dw, lane);
