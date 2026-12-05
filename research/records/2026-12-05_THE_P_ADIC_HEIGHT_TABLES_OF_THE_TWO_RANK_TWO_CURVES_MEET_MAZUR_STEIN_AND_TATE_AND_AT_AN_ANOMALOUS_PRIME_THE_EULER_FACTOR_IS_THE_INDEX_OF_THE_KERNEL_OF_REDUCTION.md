@@ -64,8 +64,14 @@ valuation exactly one. In the `p`-adic conjecture of Mazur, Tate and Teitelbaum 
 `(1 − 1/α)²` (cited from training), of valuation `2k`. **The Euler factor is the square of the largest index the reduction can
 cut, so the product of the two is always integral,** given the pairing is integral on the kernel (measured here; Mazur and Tate's
 integrality of the sigma function, cited from training). At 433a1 and 5 the bound is met and the product is a unit, as in the
-three cases with `m` prime to `p` (389a1 at 5 and 7, 433a1 at 7), whose regulators are units. This is likely known; it was not
-searched.
+three cases with `m` prime to `p` (389a1 at 5 and 7, 433a1 at 7), whose regulators are units.
+
+The bound is sharp only where the reduction cuts the whole `p`-part: the regulator loses `2·j` places for the index `p^j` that
+the reduction of `E(ℚ)` actually cuts, and `j` can be less than `k`. The agreement of `(1 − 1/α)²` with `#E(𝔽_p)²` is known on the
+algebraic side of the conjecture, where the leading term of the Selmer group's characteristic series carries `#E(𝔽_p)²`
+(Schneider, "p-adic height pairings II", 1985; Perrin-Riou, 1993; both cited from training, from the read of this pull request).
+What this record adds is the lattice reading only: the factor is the square of the index the reduction cuts, shown on a curve
+where the cut is the whole 5-part. (Added after the read of the pull request.)
 
 ## 5. What it says for step 4d
 
