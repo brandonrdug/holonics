@@ -1037,6 +1037,43 @@ impl Level {
         out
     }
 
+    /// The joints at the history on ring 0 (a ruler's read, for the nested-evidence theorems, `HNN.NestedEvidence`): over the
+    /// standing contacts with a site, the coefficient each whole ratio takes in the face as `by_gain` reads it (one less the
+    /// contacts holding the place that take it as their reference), beside its counting number (one less the counting numbers of
+    /// every contact holding the place whose sources contain its own). Returns the sum over contacts of the two's difference in
+    /// absolute value, and the most contacts holding the place that share one reference.
+    pub fn joints(&self, hist: &History) -> (i64, usize) {
+        let hr = self.hashes(hist);
+        let refs = self.references();
+        let n = self.contacts.len();
+        let holds: Vec<bool> = (0..n)
+            .map(|i| {
+                let c = &self.contacts[i];
+                c.standing && hr[i].is_some_and(|h| self.sites[0].find(digit_key(h, PRE0, 0), c.uid).is_some())
+            })
+            .collect();
+        let mut order: Vec<usize> = (0..n).filter(|&i| holds[i]).collect();
+        order.sort_by_key(|&i| std::cmp::Reverse(self.contacts[i].mask.count_ones()));
+        let mut kappa = vec![0i64; n];
+        for &i in &order {
+            let mi = self.contacts[i].mask;
+            let above: i64 = order
+                .iter()
+                .filter(|&&j| j != i && self.contacts[j].mask & mi == mi && self.contacts[j].mask != mi)
+                .map(|&j| kappa[j])
+                .sum();
+            kappa[i] = 1 - above;
+        }
+        let mut miss = 0i64;
+        let mut siblings = 0usize;
+        for &i in &order {
+            let children = order.iter().filter(|&&j| refs[j] == Some(i)).count();
+            siblings = siblings.max(children);
+            miss += (1 - children as i64 - kappa[i]).abs();
+        }
+        (miss, siblings)
+    }
+
     /// How many sources the deepest standing contact with a site of ring 0 at the history reads (a ruler's read): 0 where only
     /// the unit's own frequency answers.
     pub fn reach(&self, hist: &History) -> u32 {

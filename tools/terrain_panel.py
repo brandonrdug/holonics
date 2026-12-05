@@ -108,6 +108,9 @@ def score(reads):
     for name, d in reads:
         whole, items = {}, {}
         rows = [l.rstrip('\n').split('\t') for l in open(d + '/forms.written', newline='\n')]
+        # `hnn write` writes its fields as `hex:`, the line's writes as escaped text: both read as escaped text
+        text = lambda f: bytes.fromhex(f[4:]).decode('utf-8', 'replace').replace('\n', '\\n') if f.startswith('hex:') else f
+        rows = [[r[0]] + [text(x) for x in r[1:]] for r in rows]
         for label, _, written, reference in rows:
             kind, first = label.split(':')[1], written.split('\\n')[0]
             whole[kind] = whole.get(kind, 0) + (first == reference)

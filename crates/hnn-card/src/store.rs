@@ -47,9 +47,10 @@ pub struct Cursor {
 }
 
 impl Diet {
-    pub fn open(dir: &str, seed: u64) -> Res<Diet> {
+    /// The diet's slices, and the worlds' (`tools/world_store.py`) at `world` passages in the diet's 100 where it is given.
+    pub fn open(dir: &str, seed: u64, world: Option<u32>) -> Res<Diet> {
         let mut slices = Vec::new();
-        for (name, share) in DIET {
+        for (name, share) in DIET.into_iter().chain(world.map(|w| ("world", w))) {
             let file = File::open(format!("{dir}/DOCS_{name}.bin"))?;
             let tsv = std::fs::read_to_string(format!("{dir}/DOCS_{name}.tsv"))?;
             let mut docs = Vec::new();
