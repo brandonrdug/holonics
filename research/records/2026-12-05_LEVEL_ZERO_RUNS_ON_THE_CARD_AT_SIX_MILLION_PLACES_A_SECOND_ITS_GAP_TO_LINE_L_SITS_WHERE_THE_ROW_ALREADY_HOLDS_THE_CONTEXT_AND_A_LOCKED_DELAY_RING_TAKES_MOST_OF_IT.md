@@ -306,3 +306,18 @@ equals the unit `n` behind against what independent phases give (`W p0`, `p0` th
 29, 82% agreeing), sound 0.210 (length 1, the wave's smoothness, then 2, 3 and 89), code 0.013 (lengths 1 to 6, indentation), dialogue
 0.005 (392), prose and the rest under 0.004. It reads what the charge census read (§4), without its eight.
 
+## 14. Without rest by balance, a late founding floods the stores (L0U)
+
+Two runs of founding where a contact rests only when a better trial displaces it at capacity (`balance=0`), to lap 2750. Guess (at
+most 1.48 at lap 2750, the runs within 0.005): missed. Held rows 1.517 and 1.503 at lap 1000, 1.505 and 1.493 at lap 2500, better than
+L0T's eroding runs (1.530 at lap 2500), and then 1.703 and 1.531 at lap 2750. Both runs founded at lap 2738 (long products with the
+locked ring, saving 98 and 140 in `2^-16` of a bit a place), and her diet's news rose lap after lap from then (one run
+1.25 to 1.41 in twelve laps, the other 1.21 to 1.25), live as well as on the held rows.
+
+A contact founded on full stores floods them: each place makes it up to three new sites, each displacing the site of least charge in
+its window, so every other contact loses sites it had read. Its saving was measured over one lap on its own trial sites and never
+charged for the room it takes from the rest; rest by balance (L0T) hides the flood by resting such contacts and with them good ones.
+The room's price is measured (L0B: a quarter of the room costs 0.072 nats, about 0.036 a halving), so a contact that takes a share `f`
+of the slots costs the face about `0.05 f` nats a place. Founding owes that charge: a part kept by its saving over its upkeep, the
+upkeep here the room its sites hold.
+
