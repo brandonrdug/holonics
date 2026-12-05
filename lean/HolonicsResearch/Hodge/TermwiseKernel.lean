@@ -494,4 +494,77 @@ theorem prym_six_seven :
     (-2 : ℚ) = 1 * 0 - 2 * 1 ∧ (-2 : ℚ) = 1 * (-2) - 2 * 0 ∧ (2 : ℚ) = 1 * (-2) - 2 * (-2) ∧ (1 : ℚ) ^ 2 - 4 * 2 = -7 := by
   norm_num
 
+/-! ### The defect class in closed form: the rank-two identities
+
+On a smooth surface `S` with local generators `zⁱ = B_ij zʲ` of its ideal, put `M_u = u(B_ij)·B_ij⁻¹|_S` and `t_u = tr M_u`
+for a translation `u`. The Čech–Koszul model gives the `H¹(N)` part of `ū·v̄ − ψ(ū ∧ v̄)` as
+`D(u, v) = (M_u v̄ − M_v ū) − 2(t_u v̄ − t_v ū)`. Write `a ∧ b = a₁b₂ − a₂b₁` on the rank-two normal bundle. -/
+
+/-- A traceless endomorphism of a rank-two bundle drops out of every wedge: `Ma ∧ b + a ∧ Mb = tr M · (a ∧ b)`. -/
+theorem rank_two_trace_wedge {R : Type*} [CommRing R] (m₁₁ m₁₂ m₂₁ m₂₂ a₁ a₂ b₁ b₂ : R) :
+    ((m₁₁ * a₁ + m₁₂ * a₂) * b₂ - (m₂₁ * a₁ + m₂₂ * a₂) * b₁) +
+      (a₁ * (m₂₁ * b₁ + m₂₂ * b₂) - a₂ * (m₁₁ * b₁ + m₁₂ * b₂)) = (m₁₁ + m₂₂) * (a₁ * b₂ - a₂ * b₁) := by
+  ring
+
+/-- Every alternating trilinear expression on a rank-two space vanishes: `(r∧u)(v∧w) + (r∧v)(w∧u) + (r∧w)(u∧v) = 0`. So in
+`Σ_cyc t_u·(v̄ ∧ w̄)` only the tangential part of `t` survives. -/
+theorem rank_two_alternating {R : Type*} [CommRing R] (r₁ r₂ u₁ u₂ v₁ v₂ w₁ w₂ : R) :
+    (r₁ * u₂ - r₂ * u₁) * (v₁ * w₂ - v₂ * w₁) + (r₁ * v₂ - r₂ * v₁) * (w₁ * u₂ - w₂ * u₁) +
+      (r₁ * w₂ - r₂ * w₁) * (u₁ * v₂ - u₂ * v₁) = 0 := by
+  ring
+
+/-- The weights `1 : −2` are the only ones that survive the syzygy ambiguity `B ↦ B + r ⊗ (z₂, −z₁)`. With `U, W` the normal
+vectors in frame `j`, `P = B|_S` and `r = Pρ`, the change of `M_u v̄ − M_v ū` is `−2(U ∧ W)·r` and the change of
+`t_u v̄ − t_v ū` is `P((ρ ∧ U)W − (ρ ∧ W)U) = −(U ∧ W)·r`, first component shown. -/
+theorem defect_syzygy_invariant {R : Type*} [CommRing R] (p₁₁ p₁₂ ρ₁ ρ₂ U₁ U₂ W₁ W₂ : R) :
+    let r₁ := p₁₁ * ρ₁ + p₁₂ * ρ₂
+    let wedge := U₁ * W₂ - U₂ * W₁
+    (-2 * wedge * r₁) - 2 * (p₁₁ * ((ρ₁ * U₂ - ρ₂ * U₁) * W₁ - (ρ₁ * W₂ - ρ₂ * W₁) * U₁) +
+      p₁₂ * ((ρ₁ * U₂ - ρ₂ * U₁) * W₂ - (ρ₁ * W₂ - ρ₂ * W₁) * U₂)) = 0 := by
+  intro r₁ wedge
+  simp only [r₁, wedge]
+  ring
+
+/-- Calibration on a complete intersection of `D₁ ∈ |a₁Θ|` and `D₂ ∈ |a₂Θ|`: `M_u = diag(a₁, a₂)·θ_u`, so the defect on the
+first summand is `−(a₁ + 2a₂)·h` and on the second `−(2a₁ + a₂)·h`. One slope exactly when `a₁ = a₂ = a`: `T₀ = −3a`. -/
+theorem defect_on_split_normal {R : Type*} [CommRing R] (a₁ a₂ θu θv u₁ v₁ : R) :
+    (a₁ * θu * v₁ - a₁ * θv * u₁) - 2 * ((a₁ + a₂) * θu * v₁ - (a₁ + a₂) * θv * u₁) =
+      -(a₁ + 2 * a₂) * (θu * v₁ - θv * u₁) := by
+  ring
+
+/-- The alternating part of `D − T·h` is `2·Σ_cyc s_u (v̄ ∧ w̄)` with `s = −(3/2)·t − T·θ`; through `⋀³V ≅ H⁰(Ω_X)` it reads
+`(3K + 2T·H) ∧ ω = 0` in `H^(2,1)(S)`. With `q(S) = 4` that is `i_*(3K + 2TH) = 0`: `3κ + T·w = 0`, the character's trace. -/
+theorem alternating_part_is_the_character (w κ T : ℚ) (hw : w ≠ 0) : 3 * κ + T * w = 0 ↔ T = -3 * κ / w := by
+  constructor
+  · intro h; field_simp; linarith
+  · intro h; rw [h]; field_simp; ring
+
+/-- The two rank-five survivors on the degree-seven surface. `O⁴ ⊕ O(−Θ)` onto `O_S(2X)`: `(5, −1, −3, −1, 1)` on
+`T = N = 1/2`. `O ⊕ O(−Θ)⁴` onto `O_S(2X − H)`: `(5, −4, 0, 8, −20)` on `T = −5/2`, `N = 2`. Both have discriminant `−7/4`. -/
+theorem rank_five_survivors :
+    ((-3 : ℚ) = 1 / 2 * (-1) - 1 / 2 * 5 ∧ (-1 : ℚ) = 1 / 2 * (-3) - 1 / 2 * (-1) ∧ (1 : ℚ) = 1 / 2 * (-1) - 1 / 2 * (-3) ∧
+      (1 / 2 : ℚ) ^ 2 - 4 * (1 / 2) = -7 / 4) ∧
+    ((0 : ℚ) = -5 / 2 * (-4) - 2 * 5 ∧ (8 : ℚ) = -5 / 2 * 0 - 2 * (-4) ∧ (-20 : ℚ) = -5 / 2 * 8 - 2 * 0 ∧
+      (-5 / 2 : ℚ) ^ 2 - 4 * 2 = -7 / 4) := by
+  norm_num
+
+/-- The Gaussian object `ker(O(Θ) ⊕ O(−Θ) → O_S(2H − X))` has `ch = (2, 0, −2, 0, 2) = 2 cos Θ`, on `x² + 1`; it fails at the
+top because `(2X − H)·X = 2·16 − 32 = 0` with `X` ample, so `2X − H` is never effective. -/
+theorem gaussian_object :
+    ((-2 : ℚ) = 0 * 0 - 1 * 2 ∧ (0 : ℚ) = 0 * (-2) - 1 * 0 ∧ (2 : ℚ) = 0 * 0 - 1 * (-2)) ∧ (2 * 16 - 32 : ℤ) = 0 := by
+  norm_num
+
+/-- A product of curves added into the fourfold is never on a secant. With `x = g₁ − 1`, `y = g₂ − 1`, `eᵢ = Θ·Cᵢ`, the
+Pontryagin product gives `8w = e₁e₂` when each `[Cᵢ]` is a multiple of `Θ³/6`, and the double point formula `K² − e = 6w²` with
+`K² = 8xy`, `e = 4xy` gives `4xy = 6w²`. Then `K·H = 2xe₂ + 2ye₁` has `(K·H)² ≥ 16xy·e₁e₂ = 192w³`, while a single surface on a
+secant has `(K·H)² = 160w³`. -/
+theorem product_of_curves_off_the_secant (x y e₁ e₂ w : ℚ) (h₁ : 0 < e₁) (h₂ : 0 < e₂)
+    (hw : 8 * w = e₁ * e₂) (hχ : 4 * (x * y) = 6 * w ^ 2) : 160 * w ^ 3 < (2 * x * e₂ + 2 * y * e₁) ^ 2 := by
+  have hw0 : 0 < w := by nlinarith [mul_pos h₁ h₂]
+  have amgm : 16 * (x * y) * (e₁ * e₂) ≤ (2 * x * e₂ + 2 * y * e₁) ^ 2 := by
+    nlinarith [sq_nonneg (2 * x * e₂ - 2 * y * e₁)]
+  have : 16 * (x * y) * (e₁ * e₂) = 192 * w ^ 3 := by
+    rw [← hw]; nlinarith [hχ]
+  nlinarith [pow_pos hw0 3]
+
 end HolonicsResearch.Hodge.TermwiseKernel
