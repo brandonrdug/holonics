@@ -1521,3 +1521,7 @@ import HolonicsResearch.Mathematics.Unfolding
 import HolonicsResearch.Mathematics.AdderBlends
 import HolonicsResearch.Mathematics.TableChain
 import HolonicsResearch.HNN.WalkerJoin
+import HolonicsResearch.Computation.StateSumCut
+import HolonicsResearch.Computation.FacePairs
+import HolonicsResearch.Zeta.MainTermCancels
+import HolonicsResearch.Geometry.ProjectiveTrace
