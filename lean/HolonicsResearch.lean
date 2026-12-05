@@ -1526,6 +1526,7 @@ import HolonicsResearch.Computation.FacePairs
 import HolonicsResearch.Zeta.MainTermCancels
 import HolonicsResearch.Geometry.ProjectiveTrace
 import HolonicsResearch.Hodge.InverseIsAWord
+import HolonicsResearch.Hodge.WeilType
 import HolonicsResearch.Geometry.RingMoves
 import HolonicsResearch.EllipticCurve.ConicPlaces
 import HolonicsResearch.Geometry.RingFold
