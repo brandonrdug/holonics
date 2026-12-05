@@ -23,5 +23,8 @@ target/release/hnn observe OUT_at275 HELD live out=PLACES
 python3 research/records/receipts/2026-12-05_level0_card/copy_gap.py HELD LINEL_ROWS NAME=PLACES.frozen.tsv ...
 ```
 
+- `L0E.tsv`, `L0G_*.tsv`, `L0HI_*.tsv`, `L0R_*.tsv`, `L0F_*.tsv`, `L0K_*.tsv` and their guesses: closure as level 0's sources (§7),
+  upkeep as a leak, the arms of the scatter read (§8), the fixed-structure arms and the founding arms over several runs.
+
 L0A was built without the delay rings and with founding by the grain alone; L0C added the delay rings; L0D is the law as merged
 (delay rings, founding by the contacts' own balance). L0B is L0A's law at stores of `2^25` slots.

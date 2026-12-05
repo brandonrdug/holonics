@@ -1,0 +1,77 @@
+LIVE_OPEN card=4080S free=7289634816 total=16769024000 rooms=[27, 27, 27] streams=1920 places=512 section_places=983040 contacts=25
+EVENT lap 1 founds locked-ring saving 105598
+EVENT lap 1 founds 1back[9] saving 5736
+EVENT lap 1 founds 1back[7] saving 3385
+EVENT lap 1 founds 1back[5] saving 2217
+EVENT lap 2 founds 1back[7.9] saving 2978
+EVENT lap 2 founds 1back[5.9] saving 2620
+EVENT lap 2 founds 1back[5.7] saving 1554
+EVENT lap 2 founds locked-ring 1back[9] saving 1519
+EVENT lap 3 rests 1back[7] by its balance, saving -113
+EVENT lap 3 rests 1back[5] by its balance, saving -47
+EVENT lap 3 founds locked-ring 1back[9] 2back[7] saving 851
+EVENT lap 3 founds 1back[5.9] 2back[5] saving 708
+EVENT lap 3 founds locked-ring 1back[7.9] saving 451
+EVENT lap 3 founds locked-ring 1back[5.9] saving 431
+EVENT lap 4 founds locked-ring 1back[5.9] 2back[5.7] saving 1136
+EVENT lap 4 founds 1back[whole] 2back[5] saving 690
+EVENT lap 4 founds locked-ring 1back[9] 2back[5.7] saving 246
+EVENT lap 4 founds 1back[5.9] 2back[5] 5back[9] saving 97
+EVENT lap 5 founds 1back[whole] 2back[5] 3back[9] saving 1489
+EVENT lap 5 founds locked-ring 1back[5.9] 2back[5.7] 3back[5] saving 590
+EVENT lap 5 founds locked-ring 1back[9] 2back[5.7] 3back[5] saving 169
+EVENT lap 5 founds beat 1back[5.9] 2back[5] 5back[9] saving 28
+EVENT lap 6 rests locked-ring 1back[9] by its balance, saving -41
+EVENT lap 6 rests 1back[5.9] by its balance, saving -76
+EVENT lap 6 rests locked-ring 1back[9] 2back[5.7] by its balance, saving -2
+EVENT lap 6 founds 1back[whole] 2back[5.7] 3back[9] saving 1552
+EVENT lap 6 founds locked-ring 1back[5.9] 2back[5.7] 3back[5] 5back[9] saving 168
+EVENT lap 7 rests 1back[9] by its balance, saving -64
+EVENT lap 7 rests 1back[5.7] by its balance, saving -51
+EVENT lap 7 rests locked-ring 1back[9] 2back[5.7] 3back[5] by its balance, saving -172
+EVENT lap 7 founds beat 1back[whole] 2back[5.7] 3back[9] saving 94
+EVENT lap 8 founds beat 1back[whole] 2back[5.7] 3back[9] 5back[9] saving 383
+EVENT lap 8 founds 1back[whole] 2back[5.7] 3back[9] 5back[9] saving 272
+EVENT lap 8 founds locked-ring 1back[5.9] 2back[5.7] 3back[5] 4back[7] 5back[9] saving 103
+EVENT lap 8 founds 1back[whole] 2back[5.7] 3back[9] 6back[9] saving 9
+EVENT lap 9 rests 1back[5.9] 2back[5] 5back[9] by its balance, saving -15
+EVENT lap 9 founds 1back[whole] 2back[5.7] 3back[9] 4back[9] saving 519
+EVENT lap 9 founds beat 1back[whole] 2back[5.7] 3back[9] 4back[5] 5back[9] saving 220
+EVENT lap 9 founds locked-ring 1back[whole] 2back[5.7] 3back[5.9] 4back[7] 5back[9] 6back[9] saving 84
+EVENT lap 9 founds 1back[whole] 2back[5] 3back[9] 4back[9] saving 11
+EVENT lap 10 rests beat 1back[whole] 2back[5.7] 3back[9] by its balance, saving -50
+EVENT lap 11 rests locked-ring 1back[9] 2back[7] by its balance, saving -5
+EVENT lap 11 rests 1back[whole] 2back[5] 3back[9] by its balance, saving -32
+EVENT lap 11 rests 1back[whole] 2back[5] 3back[9] 4back[9] by its balance, saving -90
+EVENT lap 13 founds 1back[whole] 2back[5.7] 3back[7.9] 4back[9] saving 99
+EVENT lap 14 rests beat 1back[whole] 2back[5.7] 3back[9] 5back[9] by its balance, saving -10
+EVENT lap 15 rests locked-ring 1back[5.9] 2back[5.7] 3back[5] 5back[9] by its balance, saving -14
+EVENT lap 20 rests 1back[whole] 2back[5.7] 3back[9] 4back[9] by its balance, saving -34
+HELD 25 books=1.9020 code=1.6612 logic=1.5123 science=1.9162 theory=1.7798 web=1.8219 wikidata=1.5886 all=1.7386 places=108105
+EVENT lap 46 rests beat 1back[5.9] 2back[5] 5back[9] by its balance, saving -13
+EVENT lap 50 founds 1back[whole] 2back[5.7] 3back[7.9] 4back[5.9] saving 6
+HELD 50 books=1.8663 code=1.6038 logic=1.4304 science=1.8468 theory=1.7337 web=1.7698 wikidata=1.5189 all=1.6792 places=108105
+EVENT lap 68 rests 1back[7.9] by its balance, saving -1
+HELD 75 books=1.8471 code=1.5741 logic=1.3882 science=1.8111 theory=1.6969 web=1.7321 wikidata=1.4827 all=1.6453 places=108105
+HELD 100 books=1.8315 code=1.5558 logic=1.3733 science=1.7959 theory=1.6789 web=1.7157 wikidata=1.4691 all=1.6295 places=108105
+HELD 125 books=1.8248 code=1.5454 logic=1.3643 science=1.7795 theory=1.6612 web=1.7050 wikidata=1.4456 all=1.6161 places=108105
+HELD 150 books=1.8074 code=1.5307 logic=1.3489 science=1.7627 theory=1.6557 web=1.6909 wikidata=1.4316 all=1.6018 places=108105
+EVENT lap 173 rests locked-ring 1back[5.9] by its balance, saving -2
+HELD 175 books=1.8063 code=1.5307 logic=1.3470 science=1.7570 theory=1.6547 web=1.6831 wikidata=1.4292 all=1.5989 places=108105
+HELD 200 books=1.8059 code=1.5281 logic=1.3432 science=1.7515 theory=1.6479 web=1.6818 wikidata=1.4262 all=1.5957 places=108105
+HELD 225 books=1.8055 code=1.5275 logic=1.3477 science=1.7549 theory=1.6432 web=1.6827 wikidata=1.4066 all=1.5934 places=108105
+HELD 250 books=1.7945 code=1.5187 logic=1.3257 science=1.7420 theory=1.6341 web=1.6700 wikidata=1.4097 all=1.5829 places=108105
+HELD 275 books=1.8004 code=1.5139 logic=1.3350 science=1.7405 theory=1.6458 web=1.6738 wikidata=1.4009 all=1.5847 places=108105
+LIVE_DONE laps=275 octets=270336000 s=70
+HELD books=1.8004 code=1.5139 logic=1.3350 science=1.7405 theory=1.6458 web=1.6738 wikidata=1.4009 all=1.5847 places=108105
+LAP 25 octets=24576000 standing=17 founded=32 rested=16 ms_in=121 ms_card=161 ms=320 acts=1.4299 books=1.7382 code=1.2325 logic=1.1374 raster=0.7215 science=1.6091 theory=1.4830 wave=1.1047 web=1.5444 wikidata=0.9638 all=1.4045 places=983040
+LAP 50 octets=49152000 standing=17 founded=33 rested=17 ms_in=87 ms_card=149 ms=276 acts=1.2740 books=1.7258 code=1.1989 logic=1.0662 raster=0.6518 science=1.5496 theory=1.3587 wave=1.1397 web=1.4978 wikidata=0.8385 all=1.3515 places=983040
+LAP 75 octets=73728000 standing=16 founded=33 rested=18 ms_in=89 ms_card=171 ms=299 acts=1.2917 books=1.6926 code=1.1674 logic=0.9411 raster=0.6623 science=1.5089 theory=1.2616 wave=1.0355 web=1.4602 wikidata=0.9072 all=1.3078 places=983040
+LAP 100 octets=98304000 standing=16 founded=33 rested=18 ms_in=85 ms_card=162 ms=284 acts=1.1949 books=1.7121 code=1.1423 logic=0.9569 raster=0.7501 science=1.5291 theory=1.2459 wave=1.1929 web=1.4463 wikidata=0.8256 all=1.2978 places=983040
+LAP 125 octets=122880000 standing=16 founded=33 rested=18 ms_in=68 ms_card=107 ms=210 acts=1.2133 books=1.6929 code=1.1248 logic=0.9198 raster=0.7354 science=1.4981 theory=1.2356 wave=1.1978 web=1.4691 wikidata=0.7860 all=1.2744 places=983040
+LAP 150 octets=147456000 standing=16 founded=33 rested=18 ms_in=68 ms_card=150 ms=256 acts=1.2276 books=1.6749 code=1.1426 logic=0.8928 raster=0.7047 science=1.5023 theory=1.2310 wave=1.1126 web=1.4263 wikidata=0.8650 all=1.2865 places=983040
+LAP 175 octets=172032000 standing=15 founded=33 rested=19 ms_in=78 ms_card=141 ms=258 acts=1.2013 books=1.7005 code=1.1069 logic=0.8527 raster=0.5149 science=1.4794 theory=1.1795 wave=1.0720 web=1.4787 wikidata=0.8029 all=1.2632 places=983040
+LAP 200 octets=196608000 standing=15 founded=33 rested=19 ms_in=63 ms_card=110 ms=210 acts=1.1851 books=1.6554 code=1.1118 logic=0.8804 raster=0.8049 science=1.4927 theory=1.1433 wave=1.0790 web=1.4362 wikidata=0.8236 all=1.2588 places=983040
+LAP 225 octets=221184000 standing=15 founded=33 rested=19 ms_in=58 ms_card=144 ms=238 acts=1.1497 books=1.7117 code=1.1335 logic=0.8619 raster=0.6889 science=1.4685 theory=1.1595 wave=1.0426 web=1.4419 wikidata=0.7866 all=1.2620 places=983040
+LAP 250 octets=245760000 standing=15 founded=33 rested=19 ms_in=51 ms_card=148 ms=236 acts=1.1973 books=1.6494 code=1.0563 logic=0.8271 raster=0.7863 science=1.4406 theory=1.1384 wave=1.1499 web=1.4405 wikidata=0.8208 all=1.2334 places=983040
+LAP 275 octets=270336000 standing=15 founded=33 rested=19 ms_in=58 ms_card=151 ms=246 acts=1.2716 books=1.6401 code=1.0866 logic=0.8560 raster=0.7244 science=1.4494 theory=1.1433 wave=1.0112 web=1.4308 wikidata=0.7881 all=1.2364 places=983040
