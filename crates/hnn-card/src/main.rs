@@ -234,6 +234,8 @@ fn live(args: &[String]) -> Res<()> {
     if let Some(p) = o.get("price").and_then(|v| v.parse::<i64>().ok()) {
         lvl.room_price = (p > 0).then_some(p);
     }
+    // `particles=1`: the particles stand in the trials' pool
+    lvl.particles = o.get("particles").is_some_and(|v| v == "1");
     // `futures=1`: level 1 names the particles by their futures (its units and level 0's names behind)
     if o.get("futures").is_some_and(|v| v == "1") {
         lvl.upper.by_futures = true;
