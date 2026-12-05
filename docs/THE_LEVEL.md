@@ -101,9 +101,10 @@ code does not know loads resting. `hnn part STATE` prints it.
   site's upkeep is the next law of the stores.
 - **One lock, no supply.** The locked ring takes all; the supply that pays for locks and the share between rings (two tubes) are owed.
 - **Rest without waking.** A rested contact's sites are emptied; the law of waking is owed.
-- **The face's tail.** At plain text the face gives 1.0 to 1.7 percent of its mass to octets that never come there (past 0x7F,
-  control), and a write leaves its prompt at the first such octet it draws (5 to 160 characters in at 9.8 G octets); past it every
-  context is one the stores hold from raster and sound (December 5, §21 and §22; `hnn observe STATE HELD tail=1`).
+- **The face's tail.** After plain text the face gives octets that are no text (past 0x7F, control) about a percent of its mass,
+  three to a hundred times how often they come in most slices, and a write leaves its prompt at the first such octet it draws (12 to
+  256 characters in at 2.7 G octets); past it every context is one the stores hold from raster and sound. A leading digit in the
+  word did not take it away; the sites' floor is read next (December 5, §22 to §25; `hnn observe STATE HELD tail=1`).
 - **Level 1 reads but does not yet help.** Its first form (orders up to 2, one released word read by level 0) learns its particles and
   moves level 0 by nothing (December 5, L1E). Its reach and the row as an operand are owed; **no tower** (step 4), **no junctions**
   (step 5).
