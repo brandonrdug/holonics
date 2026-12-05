@@ -722,3 +722,31 @@ first place (the record of December 2, §11.11 and §11.12: a move begins at a b
 `JOINTS`, `joints_L0L.txt`). At every place of her held rows the face's coefficients under `by_gain` differ from the counting
 numbers, which count each region's evidence once. They differ by 19.7 summed over the contacts holding the place, and the most
 contacts holding the place on one reference average 2.8. One reference a contact is far from counting the level's 40 contacts once.
+
+## 33. The medium's first reads: which rings her stream answers, and how often a contact's evidence is counted
+
+Two of the four reads the medium's page names ("Level 0's medium", Claude Doc of December 5; the formal thread's record "A ring's
+medium read locally", PR 1527). Receipts: `receipts/2026-12-05_medium_reads/`.
+
+**Which rings her stream answers** (`ring_answers.py`, `ring_answers.txt`; 1 M octets a slice of passages cut as the live run cuts
+them). A ring of `n` sites carried one site a tick presents what arrived `n` ticks before. Its match with the stream is its gain on
+the modes `n` shares with the stream's periods. Beside each slice's floor, the match its octets' frequencies give with no period:
+
+| slice | floor | rings answering most (sites: match) |
+|---|---|---|
+| raster | 0.612 | 29: 0.821, 58: 0.767, 87: 0.720 (a row of 29 octets and its multiples) |
+| wave | 0.077 | 1: 0.624, 2: 0.522, 3: 0.471, falling smoothly (a slow signal, no period up to 128) |
+| world | 0.144 | 2: 0.291, 4: 0.251, 12: 0.232, 14: 0.229 (the space between tokens, the records' lengths) |
+| code | 0.067 | 1: 0.177 to 8: 0.114, falling (runs of one octet: indentation) |
+| wikidata | 0.034 | 6: 0.070, then 41 to 58 at 0.065 (a line that repeats a name) |
+| books, science, theory, web, logic | 0.053 to 0.066 | 4 and 9 at most 0.016 above the floor |
+
+The structured kinds answer fixed rings, and prose answers none. Its units have no fixed length, so no ring carried one site a tick
+shares a mode with it. A ring that answers prose must be moved by the units themselves, which is the medium's located drive.
+
+**How often a contact's evidence is counted** (`Level::multiplicity`, `observe tail=1`, `MULTIPLICITY`, `joints_L0L.txt`; L0L's state
+at lap 10000, every place of her held rows). A place is held by 35.4 contacts on average. Each one's evidence is counted 2.17 times:
+once, plus once for every contact above it whose reference does not contain it. It has 0.49 siblings on its reference. The
+calibrating exponent of the formal thread's theorem is 1/2.17 = 0.46. The learned exponents are softer than that: the face's
+exponent by reach stands near 0.36 at the reaches most places take, and the standing contacts' exponents average 0.52, a product
+near 0.19. The multiplicity accounts for half the softness and leaves the rest unread.
