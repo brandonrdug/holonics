@@ -530,3 +530,26 @@ The exponents it learns lie at 0.2 to 0.4 at every reach it meets. The contacts'
 2.6 times the control's), and the gain is in how `F` differs between reaches. The text writes run 5 to 255 characters before their first foreign octet in both arms (medians 39
 and 97 without, 59 and 60 with, on eight rows each): the tail at plain text is still the writes' way out. The exponent by reach is the
 law (`by_reach=0` reads without it).
+
+## 24. The law from nothing with the exponent by reach (L0K2); the tail sits in the word's untried branches
+
+**Her writes at lap 2750** (seed 2, the persistence panel). The text rows run 12 to 254 characters before their first foreign
+octet (seed 1: 18 to 256, two rows none in 256). They keep the prompt's register for longer than before, in runs of English words
+and of code: the books row writes a clause of words and the web row a block of code. The logic row continues the Lean module path
+and writes a `/-- [proved-…` doc comment and a typed binder `(z : ℝ → ℝ :`. The raster and sound rows keep their kind.
+
+**The held rows** (guess: each run at least 0.015 under its seed's run by balance without the exponent, 1.442 and 1.414): 1.399
+and 1.392 at lap 2750 (`L0K2_K1.tsv`, `L0K2_K2.tsv`), held. Both runs stand at the capacity of 40 contacts (149 and 120 founded, 110
+and 81 rested), and both read under the best structure given by command at the same lap (1.403). The second equals that structure's
+reading at lap 10000 (1.392): founding by balance with the face's exponent by reach reaches in 2.7 G octets what the structure by
+command took 9.8 G to read. By slice (seed 2) against line L's step 74: books 1.640 (1.603), code 1.338 (1.191), logic 1.116 (0.986),
+science 1.554 (1.499), theory 1.500 (1.351), web 1.494 (1.435), wikidata 1.134 (1.141).
+
+**Where the tail sits** (`tail_L0K2_K2.txt`). At plain places this state gives octets that never come there 0.8 to 1.1 percent of its
+mass. Of that, 0.10 to 0.12 percent lies in the arrived octet's own class of the first two rings (the octets that share its residues
+on 5 and 7, which the last ring separates); the rest, near nine tenths, lies in classes that did not arrive. The code reads the last
+ring's face only under the class that arrived, so its face under every other class at that place is never compared with anything,
+and a write that draws such a class draws its last digit from that untried face. On rings 5, 7 and 9 every class of the first two
+holds two to four plain octets and three to five of the others, so nothing earlier in the word tells text from the rest. A word that
+releases a leading digit of the octet's magnitude before the residues would carry that decision on a ring the code reads at every
+place; it is the next construction.

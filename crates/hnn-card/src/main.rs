@@ -461,7 +461,7 @@ fn tail(lvl: &Level, rows: &[store::Row]) -> Res<()> {
     let plain = |o: u8| (0x20..0x7F).contains(&o) || o == b'\t' || o == b'\n' || o == b'\r';
     let control = |o: u8| !plain(o) && o < 0x80;
     // by slice: places, code, mass past 0x7F, count past 0x7F, control mass, control count; plain places, their mass past 0x7F and control
-    let mut by: BTreeMap<String, [f64; 9]> = BTreeMap::new();
+    let mut by: BTreeMap<String, [f64; 10]> = BTreeMap::new();
     // at plain places, by the sources the deepest contact with a site reads: places, mass past 0x7F and control, code
     let mut by_reach: BTreeMap<u32, [f64; 9]> = BTreeMap::new();
     for row in rows {
@@ -482,6 +482,9 @@ fn tail(lvl: &Level, rows: &[store::Row]) -> Res<()> {
                     e[6] += 1.0;
                     e[7] += high as f64 / one;
                     e[8] += ctl as f64 / one;
+                    // of it, the foreign octets that share the arrived octet's first two digits: the mass the last ring gives away
+                    let same: u64 = (0..256usize).filter(|&o| !plain(o as u8) && o % 5 == usize::from(u) % 5 && o % 7 == usize::from(u) % 7).map(|o| p[o]).sum();
+                    e[9] += same as f64 / one;
                     let b = by_reach.entry(lvl.reach(&h)).or_default();
                     b[0] += 1.0;
                     b[1] += (high + ctl) as f64 / one;
@@ -498,12 +501,12 @@ fn tail(lvl: &Level, rows: &[store::Row]) -> Res<()> {
             holonics_hnn::level::push(&mut h, u, 0);
         }
     }
-    println!("TAIL slice places code | past-0x7F: mass, share | control: mass, share | plain places: share, mass past 0x7F, control mass");
+    println!("TAIL slice places code | past-0x7F: mass, share | control: mass, share | plain places: share, mass past 0x7F, control mass, of it given at the last ring");
     for (k, e) in &by {
         let n = e[0].max(1.0);
         println!(
-            "TAIL {k} {} {:.4} | {:.4} {:.4} | {:.4} {:.4} | {:.3} {:.4} {:.4}",
-            e[0], e[1] / n, e[2] / n, e[3] / n, e[4] / n, e[5] / n, e[6] / n, e[7] / e[6].max(1.0), e[8] / e[6].max(1.0)
+            "TAIL {k} {} {:.4} | {:.4} {:.4} | {:.4} {:.4} | {:.3} {:.4} {:.4} {:.4}",
+            e[0], e[1] / n, e[2] / n, e[3] / n, e[4] / n, e[5] / n, e[6] / n, e[7] / e[6].max(1.0), e[8] / e[6].max(1.0), e[9] / e[6].max(1.0)
         );
     }
     let all: f64 = by_reach.values().map(|b| b[0]).sum();
