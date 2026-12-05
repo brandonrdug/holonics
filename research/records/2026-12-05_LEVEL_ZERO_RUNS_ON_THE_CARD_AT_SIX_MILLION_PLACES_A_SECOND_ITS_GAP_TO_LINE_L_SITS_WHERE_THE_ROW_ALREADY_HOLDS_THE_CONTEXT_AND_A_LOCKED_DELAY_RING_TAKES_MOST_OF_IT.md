@@ -496,3 +496,37 @@ the code slice it gives octets past 0x7F twenty times their share. A write of 25
 or four such draws in a text row, and the first one is where §21's writes leave their prompt (5 to 160 characters in). The face is
 miscalibrated in its tail, not short of context: the next step is to read which ring and which contacts carry that mass, and the law
 of the face's floor that removes it, judged by the writes on the panel.
+
+## 23. The face's own exponent, read by the place's reach (RCH, RCA)
+
+**The premise** (`hnn observe STATE HELD tail=1`, its `TAIL_REACH` table at L0M's state). A place's reach on a ring is the number of
+sources the deepest standing contact with a site there reads. 78 percent of plain places reach 16; there the face gives octets that
+never come 0.5 percent of its mass. At the 22 percent that reach 14 or less it gives them 2 to 50 percent, and those places carry
+about 70 percent of the tail. Every exponent scaled by 3/2 lowers the code at reaches 4 to 11 (by 0.05 to 0.25 nats) and raises it at
+12 and over: the face is too unsure where only shallow contacts hold the place, and its exponents are fitted to the deep places that
+are most of the stream.
+
+**The law.** The face takes one more exponent on each ring, read by the place's reach, `z(r) = F_k(a) sum_s w_s,b ell_s(r)`. It is
+stepped as the contacts' are, its receipt moment `sum_r t(r) sum_s w_s,b ell_s(r)`, and each contact's step carries the factor `F_k(a)`
+(`Level::face_w`; the card's arrays carry it past the contacts' exponents). The CPU and the card agree bit for bit with it, without
+it, and with one such exponent a ring not read by reach.
+
+**The arms**, at L0M's structure by command (28 contacts, founding off), from empty stores to lap 275, diet seeds 1 and 2; held rows
+at lap 275, her diet's news over laps 251 to 275:
+
+| | seed 1: held | diet | seed 2: held | diet |
+|---|---|---|---|---|
+| without (`by_reach=0`) | 1.468 | 1.164 | 1.456 | 1.162 |
+| one exponent a ring, not by reach (`by_reach=2`) | 1.468 | 1.137 | 1.459 | 1.136 |
+| by reach (`by_reach=1`) | 1.440 | 1.125 | 1.431 | 1.123 |
+
+Guesses. RCH: at least 0.005 under the controls, which would agree within 0.004, held: 0.028 and 0.025 under, every slice, though
+the seeds spread the controls by 0.012. RCH, at least 30 percent less mass on foreign octets at plain places: missed, unchanged
+(1.0 to 1.4 percent; `tail_RCH_C1.txt`, `tail_RCH_R1.txt`). RCA, one exponent a ring within 0.005 of the reach arms: missed. It
+reads with the controls on the held rows and between them on the diet. The reach carries the held gain; the face's scale alone, which
+it learns near 0.2 a ring, only makes the stream's own news cheaper.
+
+The exponents it learns lie at 0.2 to 0.4 at every reach it meets. The contacts' exponents grow to carry the scale (their mean size
+2.6 times the control's), and the gain is in how `F` differs between reaches. The text writes run 5 to 255 characters before their first foreign octet in both arms (medians 39
+and 97 without, 59 and 60 with, on eight rows each): the tail at plain text is still the writes' way out. The exponent by reach is the
+law (`by_reach=0` reads without it).

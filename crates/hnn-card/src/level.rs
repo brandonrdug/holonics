@@ -4,7 +4,7 @@
 
 use crate::driver::{Buffer, Card, Module, Result};
 use holonics_hnn::boundary::open_sites;
-use holonics_hnn::level::{slot_width, slot_words, Level, BUCKETS, DELAYS, DIGITS, LAGS};
+use holonics_hnn::level::{slot_width, slot_words, Level, BUCKETS, DELAYS, DIGITS, LAGS, REACH};
 use holonics_hnn::upper::{DIGITS1, RINGS1};
 use holonics_hnn::word;
 
@@ -35,6 +35,8 @@ struct Contacts1 {
     n: u32,
 }
 pub const NW: usize = MAXC * DIGITS * BUCKETS;
+/// The exponents a section carries: the contacts', then the face's own by ring and reach (`Level::face_w`).
+pub const NWF: usize = NW + DIGITS * REACH;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -51,13 +53,14 @@ struct Contacts {
     seed: [u64; MAXC],
     standing: [u32; MAXC],
     n: u32,
+    reach: u32,
 }
 
 crate::arg!(Tables, Tables1);
 
 impl Default for Contacts {
     fn default() -> Self {
-        Contacts { uid: [0; MAXC], mask: [0; MAXC], seed: [0; MAXC], standing: [0; MAXC], n: 0 }
+        Contacts { uid: [0; MAXC], mask: [0; MAXC], seed: [0; MAXC], standing: [0; MAXC], n: 0, reach: 0 }
     }
 }
 
@@ -132,10 +135,10 @@ impl<'c> CardLevel<'c> {
             input: Buffer::zeroed(streams * places as usize)?,
             code: Buffer::zeroed(streams * places as usize)?,
             contacts: Buffer::zeroed(core::mem::size_of::<Contacts>().div_ceil(8))?,
-            w0: Buffer::zeroed(NW)?,
-            h0: Buffer::zeroed(NW)?,
-            out_w: Buffer::zeroed(blocks as usize * NW)?,
-            out_h: Buffer::zeroed(blocks as usize * NW)?,
+            w0: Buffer::zeroed(NWF)?,
+            h0: Buffer::zeroed(NWF)?,
+            out_w: Buffer::zeroed(blocks as usize * NWF)?,
+            out_h: Buffer::zeroed(blocks as usize * NWF)?,
             out_save: Buffer::zeroed(blocks as usize * MAXC)?,
             out_loo: Buffer::zeroed(blocks as usize * MAXC)?,
             lg: Buffer::from(&word::lg_table())?,
@@ -270,8 +273,8 @@ impl<'c> CardLevel<'c> {
                         let blocks = i128::from(self.blocks);
                         let (mut ws, mut gs) = (0i128, 0i128);
                         for blk in 0..self.blocks as usize {
-                            ws += i128::from(ow[blk * NW + j]);
-                            gs += i128::from(oh[blk * NW + j]);
+                            ws += i128::from(ow[blk * NWF + j]);
+                            gs += i128::from(oh[blk * NWF + j]);
                         }
                         c.w[k][b] = (ws / blocks) as i32;
                         c.g2[k][b] = (gs / blocks) as u64;
@@ -280,6 +283,17 @@ impl<'c> CardLevel<'c> {
                 for blk in 0..self.blocks as usize {
                     c.save += os[blk * MAXC + i];
                     c.loo += ol[blk * MAXC + i];
+                }
+            }
+            // the face's own exponents, merged as the contacts' are
+            for k in 0..DIGITS {
+                for r in 0..REACH {
+                    let j = NW + k * REACH + r;
+                    let blocks = i128::from(self.blocks);
+                    let (ws, gs) = (0..self.blocks as usize)
+                        .fold((0i128, 0i128), |(a, g), blk| (a + i128::from(ow[blk * NWF + j]), g + i128::from(oh[blk * NWF + j])));
+                    level.face_w[k][r] = (ws / blocks) as i32;
+                    level.face_g2[k][r] = (gs / blocks) as u64;
                 }
             }
             let ow1 = self.out_w1.all()?;
@@ -306,8 +320,14 @@ impl<'c> CardLevel<'c> {
     /// The level's contacts and exponents put on the card; returns the exponents and their squares as put.
     fn upload(&self, level: &Level) -> Result<(Vec<i32>, Vec<u64>)> {
         let mut cs = Contacts::default();
-        let mut w0 = vec![0i32; NW];
-        let mut h0 = vec![0u64; NW];
+        let mut w0 = vec![0i32; NWF];
+        let mut h0 = vec![0u64; NWF];
+        for k in 0..DIGITS {
+            for r in 0..REACH {
+                w0[NW + k * REACH + r] = level.face_w[k][r];
+                h0[NW + k * REACH + r] = level.face_g2[k][r];
+            }
+        }
         for (i, c) in level.contacts.iter().enumerate() {
             cs.uid[i] = u32::from(c.uid);
             cs.mask[i] = c.mask;
@@ -321,6 +341,7 @@ impl<'c> CardLevel<'c> {
             }
         }
         cs.n = level.contacts.len() as u32;
+        cs.reach = if !level.by_reach { 0 } else if level.face_alone { 2 } else { 1 };
         let mut words = vec![0u64; self.contacts.len];
         // SAFETY of the copy: `Contacts` is plain integers laid out as the kernel's struct; the buffer is whole in 8-byte words.
         let bytes: &[u8] = unsafe_bytes(&cs);

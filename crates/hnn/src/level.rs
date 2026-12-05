@@ -32,6 +32,9 @@ pub const CAPACITY: usize = 40;
 pub const GRAIN: i64 = ONE >> 10;
 /// The base sources a ring may hold.
 pub const MOST_SOURCES: u32 = 6 * DIGITS as u32;
+/// The face's reaches: a place's reach is the number of sources the deepest standing contact with a site there reads, 0 to
+/// `MOST_SOURCES`.
+pub const REACH: usize = MOST_SOURCES as usize + 1;
 /// The room's price, in `2^-FACE_BITS` of a bit a place for every slot of the stores: measured (L0P, December 5) at a fixed structure,
 /// where a halving of the stores cost her diet 0.024 nats (0.035 bits) a place, so a share `f` of the slots costs about `0.050 f` bits.
 /// A measured number handed in: owed as a store's own state, its marginal value read from the sites it displaces (gap 3).
@@ -426,6 +429,15 @@ pub struct Level {
     /// Founding and rest decided by each contact's balance once it stands clear of its spread (`Contact::clear`), a trial staying
     /// a trial until it does, and one rest a lap (the law); off, by the lap's reading alone (founding's first form, December 5).
     pub by_balance: bool,
+    /// The face's own exponent on each ring, read by the place's reach (`REACH`), and its running square: the face is
+    /// `z(r) = F_k(reach) sum_c w_c ell_c(r)`, so the face is as sure as the evidence that holds the place, read by how deep it
+    /// reaches (the law, December 5, §23: held code 0.026 lower at a fixed structure, where one such exponent a ring, not read by
+    /// reach, moved it by nothing). Off (`by_reach`), `F` is one and never stepped.
+    pub face_w: [[i32; REACH]; DIGITS],
+    pub face_g2: [[u64; REACH]; DIGITS],
+    pub by_reach: bool,
+    /// The face's own exponent, one a ring, not read by reach (an arm that tells the reach from the scale it carries).
+    pub face_alone: bool,
 }
 
 /// The face's step on one exponent: its receipt moment `g = sum_r t_r ell_r` over the running root square of that moment, at a rate
@@ -476,6 +488,10 @@ impl Level {
             particles: false,
             even: false,
             by_balance: true,
+            face_w: [[ONE as i32; REACH]; DIGITS],
+            face_g2: [[0; REACH]; DIGITS],
+            by_reach: true,
+            face_alone: false,
         };
         l.add(0, true, ONE as i32);
         l
@@ -558,7 +574,18 @@ impl Level {
                     }
                 }
             }
-            let z: Vec<i64> = zraw[..m].iter().map(|&v| v >> FACE_BITS).collect();
+            // the place's reach on this ring and the face's exponent there
+            let reach = (0..n)
+                .filter(|&i| self.contacts[i].standing && slot[i] != usize::MAX)
+                .map(|i| self.contacts[i].mask.count_ones() as usize)
+                .max()
+                .unwrap_or(0)
+                .min(REACH - 1);
+            let reach = if self.face_alone { 0 } else { reach };
+            let on = self.by_reach;
+            let f = i64::from(self.face_w[k][reach]);
+            let sc = |v: i64| if on { (v * f) >> FACE_BITS } else { v };
+            let z: Vec<i64> = zraw[..m].iter().map(|&v| sc(v >> FACE_BITS)).collect();
             let mut e = [0u64; 9];
             let s = face(&z, open, &mut e);
             let here = code(s, e[tk]);
@@ -575,7 +602,7 @@ impl Level {
                             if w == 0 {
                                 continue;
                             }
-                            let z2: Vec<i64> = (0..m).map(|r| (zraw[r] - w * ell[i][r]) >> FACE_BITS).collect();
+                            let z2: Vec<i64> = (0..m).map(|r| sc((zraw[r] - w * ell[i][r]) >> FACE_BITS)).collect();
                             let s2 = face(&z2, open, &mut e2);
                             self.contacts[i].loo += code(s2, e2[tk]) - here;
                         }
@@ -588,23 +615,28 @@ impl Level {
                     }
                     let b = bk[i];
                     let w = i64::from(self.contacts[i].w[k][b]);
-                    let z2: Vec<i64> = (0..m).map(|r| (zraw[r] + w * ell[i][r]) >> FACE_BITS).collect();
+                    let z2: Vec<i64> = (0..m).map(|r| sc((zraw[r] + w * ell[i][r]) >> FACE_BITS)).collect();
                     let s2 = face(&z2, open, &mut e2);
                     if read.measure {
                         self.contacts[i].save += here - code(s2, e2[tk]);
                     }
                     let p2: Vec<i64> = (0..m).map(|r| ((e2[r] << FACE_BITS) / s2) as i64).collect();
-                    let g: i64 = (0..m).map(|r| (i64::from(r == tk) * ONE - p2[r]) * ell[i][r]).sum::<i64>() >> FACE_BITS;
+                    let g = sc((0..m).map(|r| (i64::from(r == tk) * ONE - p2[r]) * ell[i][r]).sum::<i64>() >> FACE_BITS);
                     let c = &mut self.contacts[i];
                     step(&mut c.w[k][b], &mut c.g2[k][b], g);
                 }
                 for i in 0..n {
                     if self.contacts[i].standing && slot[i] != usize::MAX {
-                        let g: i64 = (0..m).map(|r| t[r] * ell[i][r]).sum::<i64>() >> FACE_BITS;
+                        let g = sc((0..m).map(|r| t[r] * ell[i][r]).sum::<i64>() >> FACE_BITS);
                         let b = bk[i];
                         let c = &mut self.contacts[i];
                         step(&mut c.w[k][b], &mut c.g2[k][b], g);
                     }
+                }
+                // the face's own exponent at this reach: its receipt moment over the contacts' sum
+                if on {
+                    let g: i64 = (0..m).map(|r| t[r] * (zraw[r] >> FACE_BITS)).sum::<i64>() >> FACE_BITS;
+                    step(&mut self.face_w[k][reach], &mut self.face_g2[k][reach], g);
                 }
                 // deposition: every store the place reached, standing or on trial; a site not held is founded here
                 for i in 0..n {
@@ -895,15 +927,22 @@ impl Level {
 
     /// The face of ring `k` after the digits `d` (chained into `pre`): each open residue's mass and their sum.
     fn ring_face(&self, hr: &[Option<u64>], k: usize, pre: u64, d: &[u8]) -> ([u64; 9], u64, u16) {
+        self.ring_face_at(hr, k, pre, d, 1 << FACE_BITS)
+    }
+
+    /// The same face with every exponent scaled by `scale` in `2^-FACE_BITS` (a ruler's read; the machine's face is `scale = 1`).
+    fn ring_face_at(&self, hr: &[Option<u64>], k: usize, pre: u64, d: &[u8], scale: i64) -> ([u64; 9], u64, u16) {
         let m = RINGS[k] as usize;
         let open = open_sites(k, d);
         let mut zraw = [0i64; 9];
+        let mut reach = 0usize;
         for (i, c) in self.contacts.iter().enumerate() {
             if !c.standing {
                 continue;
             }
             let Some(h) = hr[i] else { continue };
             if let Some(s) = self.sites[k].find(digit_key(h, pre, k), c.uid) {
+                reach = reach.max(c.mask.count_ones() as usize);
                 let tot = self.sites[k].charge(s);
                 let lt = lg(u64::from(PRIOR * tot + m as u32));
                 let w = i64::from(c.w[k][bucket(tot)]);
@@ -912,26 +951,41 @@ impl Level {
                 }
             }
         }
-        let z: Vec<i64> = zraw[..m].iter().map(|&v| v >> FACE_BITS).collect();
+        let reach = if self.face_alone { 0 } else { reach.min(REACH - 1) };
+        let f = if self.by_reach { i64::from(self.face_w[k][reach]) } else { ONE };
+        let z: Vec<i64> = zraw[..m].iter().map(|&v| ((((v >> FACE_BITS) * f) >> FACE_BITS) * scale) >> FACE_BITS).collect();
         let mut e = [0u64; 9];
         let s = face(&z, open, &mut e);
         (e, s, open)
     }
 
+    /// How many sources the deepest standing contact with a site of ring 0 at the history reads (a ruler's read): 0 where only
+    /// the unit's own frequency answers.
+    pub fn reach(&self, hist: &History) -> u32 {
+        let hr = self.hashes(hist);
+        self.contacts
+            .iter()
+            .zip(&hr)
+            .filter(|(c, h)| c.standing && h.is_some_and(|h| self.sites[0].find(digit_key(h, PRE0, 0), c.uid).is_some()))
+            .map(|(c, _)| c.mask.count_ones())
+            .max()
+            .unwrap_or(0)
+    }
+
     /// The face over every octet at the history (a ruler's read, not the machine's): each octet's mass as the product of its
     /// three rings' shares, each share in `2^-FACE_BITS`, so the masses sum to about `2^(3 FACE_BITS)`.
-    pub fn octets(&self, hist: &History) -> Vec<u64> {
+    pub fn octets(&self, hist: &History, scale: i64) -> Vec<u64> {
         let hr = self.hashes(hist);
         let mut out = vec![0u64; usize::from(u8::MAX) + 1];
-        let (e0, s0, _) = self.ring_face(&hr, 0, PRE0, &[]);
+        let (e0, s0, _) = self.ring_face_at(&hr, 0, PRE0, &[], scale);
         for r0 in 0..RINGS[0] as usize {
             let p0 = (e0[r0] << FACE_BITS) / s0;
             let pre0 = mix(PRE0, r0 as u64 + 1);
-            let (e1, s1, open1) = self.ring_face(&hr, 1, pre0, &[r0 as u8]);
+            let (e1, s1, open1) = self.ring_face_at(&hr, 1, pre0, &[r0 as u8], scale);
             for r1 in (0..RINGS[1] as usize).filter(|&r| open1 >> r & 1 == 1) {
                 let p1 = (e1[r1] << FACE_BITS) / s1;
                 let pre1 = mix(pre0, r1 as u64 + 1);
-                let (e2, s2, open2) = self.ring_face(&hr, 2, pre1, &[r0 as u8, r1 as u8]);
+                let (e2, s2, open2) = self.ring_face_at(&hr, 2, pre1, &[r0 as u8, r1 as u8], scale);
                 for r2 in (0..RINGS[2] as usize).filter(|&r| open2 >> r & 1 == 1) {
                     if let Some(o) = crate::boundary::octet([r0 as u8, r1 as u8, r2 as u8]) {
                         out[usize::from(o)] = p0 * p1 * ((e2[r2] << FACE_BITS) / s2);
