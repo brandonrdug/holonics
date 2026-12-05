@@ -372,7 +372,8 @@ fn write_cmd(args: &[String]) -> Res<()> {
     let panel = store::prompts(&args[1])?;
     let n: u32 = args[2].parse()?;
     let card = driver::Card::open()?;
-    let mut cl = level::CardLevel::new(&card, r, card.multiprocessors, 32, 512)?;
+    // 24 warps a block: the section's kernels are bounded to 768 threads, as the live run reads them
+    let mut cl = level::CardLevel::new(&card, r, card.multiprocessors, 24, 512)?;
     cl.load_stores(&stores.ok_or("a state without stores")?)?;
     let w = write(&mut lvl, &mut cl, &panel, n, 1)?;
     save_writes(&args[3], &panel, &w)?;
