@@ -567,4 +567,36 @@ theorem product_of_curves_off_the_secant (x y e₁ e₂ w : ℚ) (h₁ : 0 < e�
     rw [← hw]; nlinarith [hχ]
   nlinarith [pow_pos hw0 3]
 
+/-! ### The Prym analogue of `W₂`
+
+On `C̃ × C̃` (`g(C̃) = 9`, `ι` the free involution) write a class as `(f₁, f₂, d, γ)` in `F₁ = {pt} × C̃`, `F₂ = C̃ × {pt}`, the
+diagonal `Δ` and the graph `Γ_ι`: `F₁·F₂ = 1`, `Fᵢ² = 0`, `Fᵢ·Δ = Fᵢ·Γ_ι = 1`, `Δ² = Γ_ι² = 2 − 2g`, `Δ·Γ_ι = 0` (no fixed
+point). -/
+
+/-- The intersection form on `(F₁, F₂, Δ, Γ_ι)` of `C × C` for a curve of genus `g` with a free involution. -/
+def curvePairForm (g : ℤ) (x y : ℤ × ℤ × ℤ × ℤ) : ℤ :=
+  x.1 * y.2.1 + x.2.1 * y.1 + (x.1 + x.2.1) * (y.2.2.1 + y.2.2.2) + (x.2.2.1 + x.2.2.2) * (y.1 + y.2.1) +
+    (2 - 2 * g) * (x.2.2.1 * y.2.2.1 + x.2.2.2 * y.2.2.2)
+
+/-- `π^*H = 8F₁ + 8F₂ − Δ + Γ_ι` and `π^*K = 16F₁ + 16F₂ − Δ` on `C̃ × C̃`, halved on `C̃^(2)`: `H² = 48` (so `w = 4`),
+`H·Γ = 0` (the curve `{p + ιp} ≅ C` is contracted), `K·H = 112` (so `κ = 14/3`), `Γ² = −8`. The same form at genus four with
+`π^*Θ = 5F₁ + 5F₂ − Δ` and `π^*K = 6F₁ + 6F₂ − Δ` returns `W₂`'s `Θ² = 12`, `K·Θ = 16`. -/
+theorem prym_w2_numbers :
+    curvePairForm 9 (8, 8, -1, 1) (8, 8, -1, 1) = 2 * 48 ∧ curvePairForm 9 (8, 8, -1, 1) (0, 0, 0, 1) = 0 ∧
+      curvePairForm 9 (16, 16, -1, 0) (8, 8, -1, 1) = 2 * 112 ∧ curvePairForm 9 (0, 0, 0, 1) (0, 0, 0, 1) = 2 * (-8) ∧
+      curvePairForm 4 (5, 5, -1, 0) (5, 5, -1, 0) = 2 * 12 ∧ curvePairForm 4 (6, 6, -1, 0) (5, 5, -1, 0) = 2 * 16 := by
+  decide
+
+/-- `ch(Rφ_*O_Y) = (0, 0, 4, −14, 28)`; the contracted curve adds `h¹(O_C) = 5` points, so `[O_P → φ_*O_Y]` has character
+`(1, 0, −4, 14, −33)`, on `T = −7/2`, `N = 4`: `2x² + 7x + 8`, discriminant `−15`. Without the five points the norm row fails. -/
+theorem prym_w2_on_secant :
+    ((-4 : ℚ) = -7 / 2 * 0 - 4 * 1 ∧ (14 : ℚ) = -7 / 2 * (-4) - 4 * 0 ∧ (-33 : ℚ) = -7 / 2 * 14 - 4 * (-4) ∧
+      (-7 / 2 : ℚ) ^ 2 - 4 * 4 = -15 / 4 ∧ (28 + 5 : ℤ) = 33) ∧ (-28 : ℚ) ≠ -7 / 2 * 14 - 4 * (-4) := by
+  norm_num
+
+/-- The alternating square of `ch V = 8 + 2Θ`: `(ch(V)² − ψ²ch(V))/2 = 28 + 14Θ + 2Θ²`, whose transform is `(0, 0, 4, −14, 28)`. -/
+theorem prym_w2_alternating_square :
+    ((8 : ℚ) ^ 2 - 8) / 2 = 28 ∧ ((2 * 8 * 2 : ℚ) - 2 * 2) / 2 = 14 ∧ ((2 : ℚ) ^ 2 - 0) / 2 = 2 := by
+  norm_num
+
 end HolonicsResearch.Hodge.TermwiseKernel
