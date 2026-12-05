@@ -1,0 +1,15 @@
+ring Z_5: curvature on an edge = 1/3; largest |mu| below 1 = 0.539345
+ring Z_7: curvature on an edge = 0; largest |mu| below 1 = 0.748993
+ring Z_11: curvature on an edge = 0; largest |mu| below 1 = 0.894169
+ring Z_13: curvature on an edge = 0; largest |mu| below 1 = 0.923637
+S_3 transpositions: curvature on an edge = 1/2 = 0.500000 (edges from e: [Fraction(1, 2)]); 1 - kappa = 0.500000; largest |mu| below 1 = 0.500000
+S_4 transpositions: curvature on an edge = 2/7 = 0.285714 (edges from e: [Fraction(2, 7)]); 1 - kappa = 0.714286; largest |mu| below 1 = 0.714286
+S_5 transpositions: curvature on an edge = 2/11 = 0.181818 (edges from e: [Fraction(2, 11)]); 1 - kappa = 0.818182; largest |mu| below 1 = 0.818182
+per move (continuous time):
+  ring Z_7: curvature 0, gap per move 0.753020 (= 2(1 - cos(2 pi/n)) = 0.753020)
+  ring Z_11: curvature 0, gap per move 0.317493 (= 2(1 - cos(2 pi/n)) = 0.317493)
+  ring Z_13: curvature 0, gap per move 0.229088 (= 2(1 - cos(2 pi/n)) = 0.229088)
+  S_3: k = 3, curvature per move (k+1)*kappa = 2, gap per move 3.000000, lowest mu -0.500000 = -(k-1)/(k+1) = -0.500000
+  S_4: k = 6, curvature per move (k+1)*kappa = 2, gap per move 4.000000, lowest mu -0.714286 = -(k-1)/(k+1) = -0.714286
+  S_5: k = 10, curvature per move (k+1)*kappa = 2, gap per move 5.000000, lowest mu -0.818182 = -(k-1)/(k+1) = -0.818182
+  S_6: k = 15, curvature per move (k+1)*kappa = 2, gap per move 6.000000, lowest mu -0.875000 = -(k-1)/(k+1) = -0.875000
