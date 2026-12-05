@@ -1,0 +1,12 @@
+octets a slice 1000000, passages of up to 4096; rings 1 to 128; floor = sum of squared octet shares
+books     floor 0.066 | rings answering most (sites: match): 4: 0.075, 13: 0.071, 9: 0.071, 14: 0.071, 48: 0.070, 15: 0.070, 44: 0.070, 53: 0.070
+code      floor 0.067 | rings answering most (sites: match): 1: 0.177, 2: 0.160, 3: 0.151, 4: 0.142, 5: 0.136, 6: 0.128, 7: 0.122, 8: 0.114
+logic     floor 0.058 | rings answering most (sites: match): 2: 0.080, 4: 0.075, 5: 0.075, 3: 0.074, 7: 0.073, 6: 0.072, 10: 0.070, 9: 0.070
+science   floor 0.053 | rings answering most (sites: match): 4: 0.061, 9: 0.059, 14: 0.059, 11: 0.059, 12: 0.059, 10: 0.059, 24: 0.058, 13: 0.058
+theory    floor 0.053 | rings answering most (sites: match): 9: 0.065, 4: 0.063, 8: 0.063, 12: 0.062, 18: 0.061, 10: 0.061, 13: 0.061, 14: 0.060
+web       floor 0.058 | rings answering most (sites: match): 4: 0.075, 5: 0.073, 3: 0.072, 9: 0.070, 8: 0.070, 7: 0.068, 44: 0.068, 48: 0.067
+wikidata  floor 0.034 | rings answering most (sites: match): 6: 0.070, 45: 0.067, 41: 0.066, 47: 0.065, 13: 0.065, 50: 0.065, 58: 0.065, 56: 0.065
+acts      floor 0.047 | rings answering most (sites: match): 5: 0.081, 3: 0.081, 4: 0.080, 2: 0.080, 9: 0.077, 7: 0.076, 1: 0.075, 6: 0.075
+world     floor 0.144 | rings answering most (sites: match): 2: 0.291, 4: 0.251, 12: 0.232, 14: 0.229, 10: 0.210, 6: 0.199, 26: 0.197, 22: 0.191
+raster    floor 0.612 | rings answering most (sites: match): 29: 0.821, 58: 0.767, 1: 0.755, 28: 0.731, 87: 0.720, 30: 0.712, 2: 0.711, 27: 0.694
+wave      floor 0.077 | rings answering most (sites: match): 1: 0.624, 2: 0.522, 3: 0.471, 4: 0.431, 5: 0.403, 6: 0.379, 7: 0.359, 8: 0.340

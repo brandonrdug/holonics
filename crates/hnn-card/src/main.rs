@@ -478,6 +478,8 @@ fn tail(lvl: &Level, rows: &[store::Row]) -> Res<()> {
     // the joints: places read, places where the gain's coefficients differ from the counting numbers, their summed difference, and
     // the most siblings on one reference, summed
     let mut joints = [0f64; 4];
+    // the multiplicity of each holding contact's evidence, its siblings, and the contacts holding a place, summed
+    let mut mult = [0f64; 3];
     for row in rows {
         let mut h = holonics_hnn::level::empty_history();
         let e = by.entry(row.slice.clone()).or_default();
@@ -514,6 +516,10 @@ fn tail(lvl: &Level, rows: &[store::Row]) -> Res<()> {
             }
             if j > 0 {
                 let (miss, sib) = lvl.joints(&h);
+                let (mu, sb, held) = lvl.multiplicity(&h);
+                mult[0] += mu as f64;
+                mult[1] += sb as f64;
+                mult[2] += held as f64;
                 joints[0] += 1.0;
                 joints[1] += f64::from(u8::from(miss > 0));
                 joints[2] += miss as f64;
@@ -533,6 +539,13 @@ fn tail(lvl: &Level, rows: &[store::Row]) -> Res<()> {
     println!(
         "JOINTS places {} | where the gain's coefficients differ from the counting numbers {:.4} | their difference a place {:.3} | most siblings on one reference a place {:.2}",
         joints[0], joints[1] / jn, joints[2] / jn, joints[3] / jn
+    );
+    println!(
+        "MULTIPLICITY contacts holding a place {:.2} | each one's evidence counted {:.3} times | siblings on its reference {:.3} | calibrating exponent 1/multiplicity {:.3}",
+        mult[2] / jn,
+        mult[0] / mult[2].max(1.0),
+        mult[1] / mult[2].max(1.0),
+        mult[2] / mult[0].max(1.0)
     );
     println!("NOVEL ring places | arrivals the deepest contact had not met | the face's mass on what it had not met");
     for (k, n) in novel.iter().enumerate() {

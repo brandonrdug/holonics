@@ -1074,6 +1074,36 @@ impl Level {
         (miss, siblings)
     }
 
+    /// For each standing contact holding ring 0's place at the history (a ruler's read, `forest_upset_weight`): one plus the
+    /// contacts holding the place above it whose reference does not contain it, which count its evidence again, and the contacts
+    /// holding the place that share its reference. Summed over the contacts, with their count.
+    pub fn multiplicity(&self, hist: &History) -> (u64, u64, u64) {
+        let hr = self.hashes(hist);
+        let refs = self.references();
+        let n = self.contacts.len();
+        let holds: Vec<usize> = (0..n)
+            .filter(|&i| {
+                let c = &self.contacts[i];
+                c.standing && hr[i].is_some_and(|h| self.sites[0].find(digit_key(h, PRE0, 0), c.uid).is_some())
+            })
+            .collect();
+        let contains = |a: u32, b: u32| a & b == b;
+        let (mut mult, mut sib) = (0u64, 0u64);
+        for &i in &holds {
+            let mi = self.contacts[i].mask;
+            let again = holds
+                .iter()
+                .filter(|&&j| {
+                    let mj = self.contacts[j].mask;
+                    j != i && contains(mj, mi) && mj != mi && refs[j].is_none_or(|r| !contains(self.contacts[r].mask, mi))
+                })
+                .count() as u64;
+            mult += 1 + again;
+            sib += holds.iter().filter(|&&j| j != i && refs[j].is_some() && refs[j] == refs[i]).count() as u64;
+        }
+        (mult, sib, holds.len() as u64)
+    }
+
     /// How many sources the deepest standing contact with a site of ring 0 at the history reads (a ruler's read): 0 where only
     /// the unit's own frequency answers.
     pub fn reach(&self, hist: &History) -> u32 {
