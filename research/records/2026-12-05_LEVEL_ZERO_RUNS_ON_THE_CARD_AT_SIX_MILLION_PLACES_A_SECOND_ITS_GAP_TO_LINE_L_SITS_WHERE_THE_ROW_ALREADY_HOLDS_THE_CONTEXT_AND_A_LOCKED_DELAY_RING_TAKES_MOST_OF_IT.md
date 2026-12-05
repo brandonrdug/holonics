@@ -78,8 +78,10 @@ contacts on L0C's state made those places worse still (1.878), so the loss was t
 
 L0D (guess 1.50 held, those places at most 1.72): a standing contact whose saving is negative rests by its own balance, and under
 capacity any trial that saves founds. 33 founded, 18 rested, 16 standing at lap 275; the held rows read 1.506 (live, each row alone:
-1.484), the places with no held context 1.783, the diet's news 1.211 against L0C's 1.278. Both guesses missed narrowly; the change
-stands well above the held read's lap-to-lap spread (about 0.005) and is the law as merged.
+1.484), the places with no held context 1.783, the diet's news 1.211 against L0C's 1.278. Both guesses missed narrowly. **Correction
+(§8):** the spread that judges a founding change is run to run, not lap to lap. The same law run four times reads 1.506 to 1.579 at
+lap 275, so this gain over L0C is inside it; founding by balance stays in the law by the theory's rule (a part is kept or rested by its
+own balance), not by this measurement.
 
 | | books | code | logic | science | theory | web | wikidata | all |
 |---|---|---|---|---|---|---|---|---|
@@ -161,4 +163,43 @@ diet's news 1.291 against 1.211; books' windows kept 0.07 on average (L0D 0.11).
 
 The change left the line. What it says for level 1: a unit cut by every peak of level 0's news is a syllable, and the level above's
 units belong to its own face, coupled to level 0 by what it holds and predicts, not as raw sources in level 0's pool.
+
+## 8. Founding is the scatter: one law founds structures that read 1.506 to 1.579
+
+[measured] The same law (L0D's), run again from nothing on the same diet with the same draws, read her held rows at lap 275 at 1.506
+(L0D), about 1.53 (L0G's control, 1.537 at lap 250 and 1.524 at lap 300), 1.568 and 1.579 (`L0R`): a spread of 0.07. The card's
+order of deposits changes the savings in their last places, and founding turns that into another structure. The structure L0D
+founded (16 contacts), given by command to a level that founds nothing, reads 1.504 and 1.502 in two runs from nothing: one
+structure reproduces to 0.002. So a structure accounts for the code, founding finds structures 0.07 apart, and a founding change
+read in one run proves nothing under that size. Three readings above stand inside the spread and are withdrawn as measurements:
+L0D over L0C (§4), L0E's loss (1.592, §7), and two arms read the same night, upkeep as a slot's claim (1.555, then 1.593) and the beat
+of the news as a base source (1.585). The copy places' fall under the delay rings (§3, §4: 1.2-1.6 to 0.2-0.4 nats) stands far
+above it.
+
+**Arms at a fixed structure** (L0D's 16 contacts by command, founding off, lap 275; `L0F`), where the spread is 0.002:
+
+| | held rows | the diet's news, laps 251-275 |
+|---|---|---|
+| control, two runs | 1.504, 1.502 | 1.216, 1.216 |
+| the face's step paid once a pair (PR 1475 §7.1: `d_s = g_s / (a_s Σ a)`, no rate by number) | 1.493 | 1.340 |
+| upkeep as a slot's claim (a site's charge, halved per turnover of the room since its last visit, decides only which site gives up its slot) | 1.501 | 1.216 |
+
+The step paid once a pair reads the held rows 0.010 lower and the diet, which she reads while learning, 0.124 higher: its steps are
+sized for the worst pair, so the exponents move too slowly to follow her stream. It is not taken. Upkeep as a claim changes nothing
+by lap 275. Upkeep as a leak of the counts themselves (L0G, from nothing with founding, to lap 1000) read 1.561 against its control's
+1.494 and the diet 1.285 against 1.197; that difference is near the founding spread and is not counted either way, but halving a rare
+site's counts between visits takes the precision the face reads it with.
+
+**Founding arms over several runs** (`L0K`; held rows at lap 275, the control's three runs 1.506, 1.568, 1.579, mean 1.551):
+
+| | runs | mean |
+|---|---|---|
+| a quarter of the trials drawn as pairs of units behind on one ring, neither standing (PR 1475 §7.2) | 1.579, 1.562, 1.506 | 1.549 |
+| the beat of the news (places since its last peak, the last particle's length) in the trials' pool | 1.585, 1.544, 1.549 | 1.559 |
+
+Neither moved the mean or narrowed the spread (the pairs' guess, 0.02 under, missed; the beat's, within 0.02, held). The first
+foundings are the same in every run (the locked ring at lap 1, then single rings of the unit one behind); the runs part where the
+long products are drawn. The structures that read best hold the whole unit one behind joined with whole or nearly whole units two and
+three behind. Both changes left the line, with the step paid once a pair and upkeep as a claim; `hnn live masks=STATE` stays, to
+read the step and the stores at one structure.
 

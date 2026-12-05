@@ -74,7 +74,7 @@ code does not know loads resting. `hnn part STATE` prints it.
 | Command | Does |
 |---|---|
 | `found OUT [rooms=a,b,c]` | a new state, the empty contact alone |
-| `live OUT STORE [from=STATE] [sections=N] [held=TSV] [panel=TSV] [every=E] [write=N] [save_at=L,...]` | reads her store's diet on the card, a lap a section; every `E` laps her held rows and the panel's writes |
+| `live OUT STORE [from=STATE] [masks=STATE] [sections=N] [held=TSV] [panel=TSV] [every=E] [write=N] [save_at=L,...]` | reads her store's diet on the card, a lap a section; every `E` laps her held rows and the panel's writes; `masks` gives a saved state's structure by command, founding off |
 | `write STATE PANEL N OUT` | each prompt of the panel continued `N` places |
 | `observe STATE HELD [live]` | her held rows by slice, with no deposit; with `live`, each row alone, depositing as she reads |
 | `part STATE` | the state's parts |
@@ -91,4 +91,8 @@ code does not know loads resting. `hnn part STATE` prints it.
 - **One lock, no supply.** The locked ring takes all; the supply that pays for locks and the share between rings (two tubes) are owed.
 - **Rest without waking.** A rested contact's sites are emptied; the law of waking is owed.
 - **No closure or level 1** (step 3), **no tower** (step 4), **no junctions** (step 5).
+- **Founding is chaotic.** One law founds structures whose held code spreads 0.07 between runs (the card's order of deposits moves the
+  savings and founding turns that into another structure), while one structure given by command reproduces to 0.002. A founding
+  change is read as the mean of several runs; a change to the step or the stores at a structure given by command. Trials drawn as
+  pairs of units behind and the beat of the news as a base source each left the mean where it was (December 5).
 - The capacity of 40 contacts, the trial of 24, the four foundings a lap and the grain of saving are set by hand.

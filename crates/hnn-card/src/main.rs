@@ -1,9 +1,10 @@
 //! `hnn`: the recomposed machine's commands (docs/THE_LEVEL.md). Six words:
 //!
 //! - `found OUT [rooms=a,b,c]`: a new state, the empty ring alone.
-//! - `live OUT STORE [from=STATE] [sections=N] [blocks=B] [warps=W] [places=P] [held=TSV] [panel=TSV] [every=E] [write=N]`: she
-//!   reads her store's diet on the card, a lap a section, founding at every lap; every `E` laps her held rows are read and the
-//!   panel is written; the state is saved at the end.
+//! - `live OUT STORE [from=STATE] [masks=STATE] [sections=N] [blocks=B] [warps=W] [places=P] [held=TSV] [panel=TSV] [every=E]
+//!   [write=N]`: she reads her store's diet on the card, a lap a section, founding at every lap (with `masks`, the standing contacts
+//!   of a saved state by command and founding off); every `E` laps her held rows are read and the panel is written; the state is
+//!   saved at the end.
 //! - `write STATE PANEL N OUT`: each prompt of the panel continued `N` places (`OUT/forms.written`: label, prompt, write, reference).
 //! - `observe STATE HELD`: her held rows read with no deposit, the news by slice in nats a place.
 //! - `part STATE`: the state's parts.
@@ -196,7 +197,23 @@ fn live(args: &[String]) -> Res<()> {
         Some(from) => state::load(from)?,
         None => {
             let mut l = Level::new(0, true);
-            l.propose();
+            if let Some(src) = o.get("masks") {
+                // structure by command: the standing contacts of a saved state, each from nothing, founding off (a change to the
+                // step or the stores is read at one structure, where runs agree to 0.002; founding's runs spread 0.07)
+                l.founding = false;
+                let text = std::fs::read_to_string(format!("{src}/PARTS"))?;
+                for line in text.lines() {
+                    let kv: BTreeMap<&str, &str> = line.split('\t').skip(1).filter_map(|t| t.split_once('=')).collect();
+                    if kv.get("object") == Some(&"contact") && kv.get("standing") == Some(&"1") {
+                        let mask = u32::from_str_radix(kv["mask"], 16)?;
+                        if mask != 0 {
+                            l.add(mask, true, (1 << 16) * 3 / 10);
+                        }
+                    }
+                }
+            } else {
+                l.propose();
+            }
             (l, rooms(&o, [24, 24, 24]), None)
         }
     };
