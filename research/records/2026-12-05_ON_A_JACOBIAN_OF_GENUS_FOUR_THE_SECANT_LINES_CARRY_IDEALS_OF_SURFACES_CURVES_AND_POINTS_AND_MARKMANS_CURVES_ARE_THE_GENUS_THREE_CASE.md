@@ -67,7 +67,8 @@ the pairs (`F`, its negative translate) taken from this table. The two likeliest
 `X × X̂`, is the image semiregular after a quotient by a finite group? In Markman's genus-three case that needed the image to be
 a simple reflexive sheaf, and then an injective semiregularity map, which he computed. The same computation for the first row is
 the next step, and it is the wall or the way. This list was derived here. It was not checked against the second paper's section
-12, which is still unread.
+12, which is still unread. (Answered the same day: both candidates fail Markman's kernel equality in the one direction off the Jacobian
+locus, and section 12 builds from translates of `Θ`; [the record of the wall at genus four](2026-12-05_AT_GENUS_FOUR_THE_NUMBERS_PASS_ON_EVERY_SECANT_LINE_AND_THE_ABEL_JACOBI_OBJECTS_FAIL_MARKMANS_KERNEL_EQUALITY_IN_THE_ONE_DIRECTION_OFF_THE_JACOBIAN_LOCUS.md).)
 
 ## Owners
 
