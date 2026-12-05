@@ -251,4 +251,82 @@ theorem two_crossings_leave_no_direction (a b a' b' : ℚ)
   simp [wedge] at h0 h1 h2 h3 h5
   refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
 
+/-! ### A joined crossing keeps the pure part (corrected the same day, on the Fable thread's read)
+
+At a joined crossing the sheets are separate summands `M₁ ⊕ M₂` near the point, so `ev_M` is block diagonal and the cross term
+`δ₁φ₂ ∈ Ext²(M₂, M₁) = ⋀²N_(Z₂, q)` must vanish. The top part forces `φ₂ = c·r₂(β)`, and `δ₁φ₂` is its value at the crossing:
+the `⋀²T₁` part of `c·β`. So a joined crossing passes only bivectors with no pure part, where an unjoined one passes only
+bivectors with no mixed part. -/
+
+/-- The pairing `β ∧ γ ∈ ⋀⁴ℚ⁴ = ℚ` in Plücker coordinates `12, 13, 14, 23, 24, 34`. `β` has no `⋀²T₁` part at a crossing
+`T₁ ⊕ T₂` exactly when `β ∧ w₂ = 0` for `w₂` spanning `⋀²T₂`. -/
+def pair (β γ : Fin 6 → ℚ) : ℚ :=
+  β 0 * γ 5 - β 1 * γ 4 + β 2 * γ 3 + β 3 * γ 2 - β 4 * γ 1 + β 5 * γ 0
+
+/-- Three joined crossings in general position leave no bivector: the standard frame, the second frame of
+`two_crossings_leave_no_direction`, and `⟨e₁ − e₂, e₂ − e₃⟩ ⊕ ⟨e₃, e₄ − e₁⟩`. One joined crossing imposes two conditions, two
+impose four (the receipt). -/
+theorem three_joined_crossings_leave_no_direction (β : Fin 6 → ℚ)
+    (h1 : pair β (wedge ![1, 0, 0, 0] ![0, 1, 0, 0]) = 0) (h2 : pair β (wedge ![0, 0, 1, 0] ![0, 0, 0, 1]) = 0)
+    (h3 : pair β (wedge ![1, 0, 1, 0] ![0, 1, 0, 1]) = 0) (h4 : pair β (wedge ![1, 1, 0, 0] ![0, 0, 1, -1]) = 0)
+    (h5 : pair β (wedge ![1, -1, 0, 0] ![0, 1, -1, 0]) = 0) (h6 : pair β (wedge ![0, 0, 1, 0] ![-1, 0, 0, 1]) = 0) :
+    β 0 = 0 ∧ β 1 = 0 ∧ β 2 = 0 ∧ β 3 = 0 ∧ β 4 = 0 ∧ β 5 = 0 := by
+  simp [pair, wedge] at h1 h2 h3 h4 h5 h6
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> linarith
+
+/-- A graph of theta translates with every isolated crossing joined has the character
+`(1, 0, −2n, 6n − 6c₃, −14n + 36c₃ − 24c₄)` (the receipt's inclusion and exclusion). Its Hankel determinant is
+`4·(12nc₄ − 9c₃² + 2n²(n − 1))`, so it lies on a secant exactly when `12nc₄ = 9c₃² − 2n²(n − 1)`. -/
+theorem joined_arrangement_on_secant_iff (n c3 c4 : ℚ) :
+    (-2 * n) * (-14 * n + 36 * c3 - 24 * c4) - (6 * n - 6 * c3) ^ 2 - (-2 * n) ^ 3 = 0 ↔
+      12 * n * c4 = 9 * c3 ^ 2 - 2 * n ^ 2 * (n - 1) := by
+  constructor
+  · intro h
+    linear_combination (1 / 4 : ℚ) * h
+  · intro h
+    linear_combination 4 * h
+
+/-- A cubic graph with no triangle on `v` vertices and `q` four-cycles has `n = 3v/2`, `c₃ = −3v` and `c₄ = v + q` (a star at
+each vertex, each four-cycle once). On a secant: `8q = 3v(10 − v)`. -/
+theorem cubic_counts_on_secant (v q : ℚ) (hv : v ≠ 0) :
+    12 * (3 * v / 2) * (v + q) = 9 * (-3 * v) ^ 2 - 2 * (3 * v / 2) ^ 2 * (3 * v / 2 - 1) ↔
+      8 * q = 3 * v * (10 - v) := by
+  constructor
+  · intro h
+    have h' : v * (8 * q - 3 * v * (10 - v)) = 0 := by linear_combination (4 / 9 : ℚ) * h
+    rcases mul_eq_zero.mp h' with h0 | h0
+    · exact absurd h0 hv
+    · linarith
+  · intro h
+    linear_combination (9 * v / 4) * h
+
+/-- The secant of a cubic graph with no triangle is complex (`9(n − c₃)² < 8n³`) exactly when `4v > 27`. -/
+theorem cubic_complex_iff (v : ℚ) (hv : 0 < v) :
+    9 * (3 * v / 2 - (-3 * v)) ^ 2 < 8 * (3 * v / 2) ^ 3 ↔ 27 < 4 * v := by
+  have e1 : 9 * (3 * v / 2 - (-3 * v)) ^ 2 = 729 / 4 * v ^ 2 := by ring
+  have e2 : 8 * (3 * v / 2) ^ 3 = 27 * v ^ 3 := by ring
+  rw [e1, e2]
+  have hv2 : 0 < v ^ 2 := by positivity
+  constructor
+  · intro h
+    by_contra hc
+    have := mul_le_mul_of_nonneg_right (not_lt.mp hc) hv2.le
+    nlinarith
+  · intro h
+    nlinarith [mul_lt_mul_of_pos_right h hv2]
+
+/-- By count alone, the cubic graphs with no triangle on a complex secant are `v = 8, q = 6` (the cube) and `v = 10, q = 0`
+(girth five on ten vertices: the Petersen graph). Both have isolated crossings (6 and 15 four-sets), joined or not, so the
+six directions do not survive them (`three_joined_crossings_leave_no_direction`, `two_crossings_leave_no_direction`). -/
+theorem cubic_shapes (v q : ℤ) (hq : 0 ≤ q) (heq : 8 * q = 3 * v * (10 - v)) (hcx : 27 < 4 * v) (hev : Even v) :
+    (v = 8 ∧ q = 6) ∨ (v = 10 ∧ q = 0) := by
+  have h10 : v ≤ 10 := by nlinarith
+  obtain ⟨k, hk⟩ := hev
+  have hv : v = 8 ∨ v = 10 := by omega
+  rcases hv with rfl | rfl
+  · left
+    constructor <;> omega
+  · right
+    constructor <;> omega
+
 end HolonicsResearch.Hodge.TermwiseKernel
