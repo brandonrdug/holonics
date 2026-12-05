@@ -1084,7 +1084,7 @@ mod tests {
     /// halves every count of the site, which is the store's leak.
     #[test]
     fn a_site_store_balances_its_charge_against_its_halving() {
-        let mut s = Sites::of(9, 4);
+        let mut s = Sites::new(2, 4);
         let o = s.make(0x1234_5678_9ABC_DEF0, 7);
         assert_eq!(s.find(0x1234_5678_9ABC_DEF0, 7), Some(o));
         let mut held: u64 = 0;

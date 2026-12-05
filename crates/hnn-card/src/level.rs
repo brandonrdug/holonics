@@ -73,7 +73,7 @@ pub struct CardLevel<'c> {
     /// Level 1's stores, a ring each, and their room.
     pub sites1: Vec<Buffer<u32>>,
     pub room1: u32,
-    /// Level 1's future stores (the next particle's first octet, on the octet's own rings), keyed by spelling.
+    /// Level 1's future stores (the next particle's first octet, on rings 5, 7, 9), keyed by spelling.
     pub futures: Vec<Buffer<u32>>,
     octet_of: Buffer<u8>,
     pub blocks: u32,
@@ -112,7 +112,7 @@ impl<'c> CardLevel<'c> {
         let streams = (blocks * warps) as usize;
         let room1 = rooms.iter().copied().min().unwrap_or(20).saturating_sub(2);
         let sites1 = (0..DIGITS1).map(|j| Buffer::zeroed(slot_width(RINGS1[j] as usize) << room1)).collect::<Result<Vec<_>>>()?;
-        let open2: Vec<u16> = (0..8u8).flat_map(|a| (0..5u8).map(move |b| open_sites(2, &[a, b]))).collect();
+        let open2: Vec<u16> = (0..5u8).flat_map(|a| (0..7u8).map(move |b| open_sites(2, &[a, b]))).collect();
         let empty = vec![0x00FF_FFFFu32; streams * LAGS];
         Ok(CardLevel {
             card,
@@ -123,8 +123,8 @@ impl<'c> CardLevel<'c> {
             room1,
             futures: (0..3).map(|k| Buffer::zeroed(slot_words(k) << room1)).collect::<Result<Vec<_>>>()?,
             octet_of: Buffer::from(
-                &(0..280u32)
-                    .map(|i| holonics_hnn::boundary::octet([(i / 35) as u8, (i / 7 % 5) as u8, (i % 7) as u8]).unwrap_or(255))
+                &(0..315u32)
+                    .map(|i| holonics_hnn::boundary::octet([(i / 63) as u8, (i / 9 % 7) as u8, (i % 9) as u8]).unwrap_or(255))
                     .collect::<Vec<u8>>(),
             )?,
             blocks,
@@ -172,8 +172,8 @@ impl<'c> CardLevel<'c> {
     /// Each stream continued `n` units from the units behind it, with the standing face run forward (`level_release`).
     pub fn release(&mut self, level: &Level, n: u32, seed: u64) -> Result<Vec<u8>> {
         self.upload(level)?;
-        let octet_of: Vec<u8> = (0..280u32)
-            .map(|i| holonics_hnn::boundary::octet([(i / 35) as u8, (i / 7 % 5) as u8, (i % 7) as u8]).unwrap_or(255))
+        let octet_of: Vec<u8> = (0..315u32)
+            .map(|i| holonics_hnn::boundary::octet([(i / 63) as u8, (i / 9 % 7) as u8, (i % 9) as u8]).unwrap_or(255))
             .collect();
         let oo = Buffer::from(&octet_of)?;
         let out: Buffer<u8> = Buffer::zeroed(self.streams() * n as usize)?;
