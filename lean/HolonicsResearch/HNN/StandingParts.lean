@@ -19,6 +19,10 @@ The family's mass is read from its counts, where no exponent enters: under a spr
 `E[X_s]/(K − 1) = (1 + v_s G)/(1 + G)`, `v_s` its inverse reach; summed over `n` sites to `A = Σ X_s/(K − 1)` and `V = Σ v_s`, the
 pooled balance `A(1 + G) = n + G V` solves to `G = (n − A)/(A − V)` (`family_spread_from_dispersion`). Record of December 6, §4e.
 
+Two switches compose into one: the switch of rate `β` then the switch of rate `α` is the switch of rate `γ = α + β − 2αβ`
+(`switch_composes`), and `1 − 2γ = (1 − 2α)(1 − 2β)` (`switch_contraction_multiplies`), so `n` laps of the switch are one switch of
+rate `(1 − (1 − 2α)ⁿ)/2`, which a site untouched for `n` laps takes at its next touch. Record of December 6, §4f.
+
 All statements are [proved-derived; formal-checked].
 -/
 
@@ -57,5 +61,20 @@ theorem family_spread_from_dispersion {K : Type*} [Field K] (A V n G : K) (hAV :
     (h : A * (1 + G) = n + G * V) : G = (n - A) / (A - V) := by
   rw [eq_div_iff hAV]
   linear_combination h
+
+theorem switch_composes {K : Type*} [Field K] (α β x : K) (hb : β * x + 1 - β ≠ 0)
+    (ha : α * (((1 - β) * x + β) / (β * x + 1 - β)) + 1 - α ≠ 0)
+    (hg : (α + β - 2 * α * β) * x + 1 - (α + β - 2 * α * β) ≠ 0) :
+    ((1 - α) * (((1 - β) * x + β) / (β * x + 1 - β)) + α) /
+        (α * (((1 - β) * x + β) / (β * x + 1 - β)) + 1 - α)
+      = ((1 - (α + β - 2 * α * β)) * x + (α + β - 2 * α * β)) /
+        ((α + β - 2 * α * β) * x + 1 - (α + β - 2 * α * β)) := by
+  rw [div_eq_div_iff ha hg]
+  field_simp
+  ring
+
+theorem switch_contraction_multiplies {K : Type*} [CommRing K] (α β : K) :
+    1 - 2 * (α + β - 2 * α * β) = (1 - 2 * α) * (1 - 2 * β) := by
+  ring
 
 end Holonics.HNN.StandingParts
