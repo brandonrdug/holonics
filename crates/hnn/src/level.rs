@@ -694,6 +694,25 @@ pub fn digit_key(contact: u64, pre: u64, k: usize) -> u64 {
 
 pub const PRE0: u64 = 0x5151;
 
+/// [definition] The two-point Shapley share of a place's group (the formal record of December 6, §4k): `j` the tips' saving
+/// together (the code with every tip removed less the code with all), `x[c] = a_c + l_c` each tip's saving alone (restored over
+/// all removed) and left out. Tip `c` takes `(a_c + l_c)/2 + (j - sum_d (a_d + l_d)/2)/m`, Shapley's share exactly for up to three
+/// tips. Each share is the floor of `(m x_c + 2 j - sum x) / 2m`; the shares' remainder, under `m` grains of the face, goes a
+/// grain each to the first tips (by index) where `whole`, so the shares sum to `j` exactly, and to none otherwise (a trial's
+/// group, the trial read last, whose own share alone is kept).
+pub fn group_shares(j: i64, x: &[i64], whole: bool) -> Vec<i64> {
+    let m = x.len() as i64;
+    let s: i64 = x.iter().sum();
+    let mut out: Vec<i64> = x.iter().map(|&xc| (m * xc + 2 * j - s).div_euclid(2 * m)).collect();
+    if whole {
+        let rem = j - out.iter().sum::<i64>();
+        for (r, o) in out.iter_mut().enumerate() {
+            *o += i64::from((r as i64) < rem);
+        }
+    }
+    out
+}
+
 /// How a place is read: whether it deposits, whether the trials' saving is measured, and whether the standing rings are each left
 /// out to read what they save.
 #[derive(Clone, Copy)]
@@ -831,6 +850,13 @@ pub struct Level {
     /// §27: held code 0.05 lower at a fixed structure and half the face's mass on octets that are no text after plain text). Off,
     /// every contact's whole ratio, which counts the evidence of the contacts it contains again.
     pub by_gain: bool,
+    /// Founding's credit shared by a place's reading tips (the formal record of December 6, §4k): the tips are the parts, standing
+    /// or on trial, whose sites hold the place and none of whose descendants (by `references`) holds it, and each takes the
+    /// two-point Shapley share of what the tips save together (`group_shares`) in place of its saving left out; a trial takes
+    /// its parent's place among the standing tips. Ancestors keep their saving left out. Every part's credit is read at the places
+    /// of leave-one-out (a trial's in the measured half), so the trials' rate is over those places (the caller's `measured`).
+    /// Off, every part's saving left out, and a trial's saving at every measured place.
+    pub group: bool,
     /// Transport in place of loss: a site's fill passes what it releases to the site of the contact it extends at the same
     /// place, and a site founded here is seeded from that site's counts, taken from it (`PRIOR`'s eighth of each count). Off,
     /// a fill's release and a new site's floor are as before (December 5, the formal thread's `HNN/CrossingsAndFolds`).
@@ -1079,6 +1105,7 @@ impl Level {
             by_reach: true,
             face_alone: false,
             by_gain: true,
+            group: false,
             transport: false,
             flow: [0; 5],
         };
@@ -1309,7 +1336,7 @@ impl Level {
         let mut key = vec![0u64; n];
         let mut bk = vec![0usize; n];
         let mut ell = vec![[0i64; 9]; n];
-        let refs = if self.by_gain || self.transport || self.parent_open { self.references() } else { vec![None; n] };
+        let refs = if self.by_gain || self.transport || self.parent_open || self.group { self.references() } else { vec![None; n] };
         let mut snap = vec![[0u32; 16]; n];
         for k in 0..DIGITS {
             let m = RINGS[k] as usize;
@@ -1428,8 +1455,71 @@ impl Level {
                 }
                 let t: Vec<i64> = (0..m).map(|r| i64::from(r == tk) * ONE - p[r]).collect();
                 let mut e2 = [0u64; 9];
+                // founding's group credit (the formal record's §4k): the standing holders none of whose descendants holds the place
+                // are its tips; `zn` is the face's sum with every tip's term taken out
+                let hold: Vec<bool> = (0..n).map(|i| self.contacts[i].standing && slot[i] != usize::MAX).collect();
+                let tv: Vec<[i64; 9]> = (0..n)
+                    .map(|i| {
+                        let w = i64::from(self.contacts[i].w[k][bk[i]]);
+                        std::array::from_fn(|r| if slot[i] != usize::MAX { w * ell[i][r] } else { 0 })
+                    })
+                    .collect();
+                let holds = |i: usize| hold[i];
+                let term = |i: usize, r: usize| tv[i][r];
+                let read_at = |zv: &[i64]| {
+                    let mut e3 = [0u64; 9];
+                    let z: Vec<i64> = zv[..m].iter().map(|&v| sc(v >> FACE_BITS)).collect();
+                    let s3 = face(&z, open, &mut e3);
+                    code(s3, e3[tk])
+                };
+                let mut tips = Vec::new();
+                let mut tip = vec![false; n];
+                let mut zn = [0i64; 9];
+                let mut credit = vec![None; n];
+                if self.group && read.loo {
+                    let mut anc = vec![false; n];
+                    for i in (0..n).filter(|&i| holds(i)) {
+                        let mut a = refs[i];
+                        while let Some(j) = a {
+                            anc[j] = true;
+                            a = refs[j];
+                        }
+                    }
+                    tips = (0..n).filter(|&i| holds(i) && !anc[i]).collect();
+                    for &i in &tips {
+                        tip[i] = true;
+                    }
+                    zn[..m].copy_from_slice(&zraw[..m]);
+                    for &i in &tips {
+                        for r in 0..m {
+                            zn[r] -= term(i, r);
+                        }
+                    }
+                    // each standing tip's share, where two or more read the place (one tip's share is its saving left out)
+                    if tips.len() >= 2 {
+                        let none = read_at(&zn);
+                        let x: Vec<i64> = tips
+                            .iter()
+                            .map(|&i| {
+                                let (mut zl, mut za) = (zraw, zn);
+                                for r in 0..m {
+                                    zl[r] -= term(i, r);
+                                    za[r] += term(i, r);
+                                }
+                                (read_at(&zl) - here) + (none - read_at(&za))
+                            })
+                            .collect();
+                        for (&i, c) in tips.iter().zip(group_shares(none - here, &x, true)) {
+                            credit[i] = Some(c);
+                        }
+                    }
+                }
                 if read.loo {
                     for i in 0..n {
+                        if let Some(c) = credit[i] {
+                            self.contacts[i].loo += c;
+                            continue;
+                        }
                         if self.contacts[i].standing && slot[i] != usize::MAX {
                             let w = i64::from(self.contacts[i].w[k][bk[i]]);
                             if w == 0 {
@@ -1450,7 +1540,38 @@ impl Level {
                     let w = i64::from(self.contacts[i].w[k][b]);
                     let z2: Vec<i64> = (0..m).map(|r| sc((zraw[r] + w * ell[i][r]) >> FACE_BITS)).collect();
                     let s2 = face(&z2, open, &mut e2);
-                    if read.measure {
+                    if read.measure && read.loo && self.group {
+                        // the trial among the tips: it takes the place of its nearest holding ancestor where that is a tip, and its
+                        // share is read on the face with it put in
+                        let here_t = code(s2, e2[tk]);
+                        let mut a = refs[i];
+                        while let Some(j) = a.filter(|&j| !holds(j)) {
+                            a = refs[j];
+                        }
+                        let a = a.filter(|&j| tip[j]);
+                        let mut znt = zn;
+                        let mut zat = zraw;
+                        for r in 0..m {
+                            znt[r] += a.map_or(0, |j| term(j, r));
+                            zat[r] += w * ell[i][r];
+                        }
+                        let none = read_at(&znt);
+                        let mut za = znt;
+                        for r in 0..m {
+                            za[r] += w * ell[i][r];
+                        }
+                        // the trial's own reading first, then each standing tip's beside it
+                        let mut x = vec![(here - here_t) + (none - read_at(&za))];
+                        for &d in tips.iter().filter(|&&d| Some(d) != a) {
+                            let (mut zl, mut za) = (zat, znt);
+                            for r in 0..m {
+                                zl[r] -= term(d, r);
+                                za[r] += term(d, r);
+                            }
+                            x.push((read_at(&zl) - here_t) + (none - read_at(&za)));
+                        }
+                        self.contacts[i].save += group_shares(none - here_t, &x, false)[0];
+                    } else if read.measure && !self.group {
                         self.contacts[i].save += here - code(s2, e2[tk]);
                     }
                     let p2: Vec<i64> = (0..m).map(|r| ((e2[r] << FACE_BITS) / s2) as i64).collect();
@@ -2563,6 +2684,55 @@ mod tests {
         let got = s.take(parent, &want);
         s.add_capped(born, &got);
         assert_eq!(s.charge(parent) + s.charge(born), before, "a seed is taken from the site above");
+    }
+
+    /// Group credit's two-point share is Shapley's for up to three tips, and the shares of any group sum to its saving.
+    #[test]
+    fn group_shares_are_shapleys_up_to_three_tips_and_sum_to_the_groups_saving() {
+        // a game of up to three tips: v(A) the saving of the tips in A restored over all removed, on multiples of 12 so every
+        // share is whole; Shapley's share against the two-point form
+        let mut g = 0x9E37_79B9_7F4A_7C15u64;
+        let mut draw = || {
+            g ^= g << 13;
+            g ^= g >> 7;
+            g ^= g << 17;
+            (g % 2001) as i64 - 1000
+        };
+        for m in 1..=3usize {
+            for _ in 0..200 {
+                let mut v = vec![0i64; 1 << m];
+                for a in 1..(1 << m) {
+                    v[a] = 12 * draw();
+                }
+                let j = v[(1 << m) - 1];
+                let x: Vec<i64> = (0..m).map(|c| v[1 << c] + (j - v[((1 << m) - 1) ^ (1 << c)])).collect();
+                let fact = |n: usize| (1..=n as i64).product::<i64>();
+                let shapley: Vec<i64> = (0..m)
+                    .map(|c| {
+                        (0..(1usize << m))
+                            .filter(|a| a & (1 << c) == 0)
+                            .map(|a| {
+                                let s = a.count_ones() as usize;
+                                fact(s) * fact(m - s - 1) * (v[a | (1 << c)] - v[a])
+                            })
+                            .sum::<i64>()
+                            / fact(m)
+                    })
+                    .collect();
+                assert_eq!(group_shares(j, &x, true), shapley);
+            }
+        }
+        // any group: the shares sum to its saving exactly, and a trial's floor is under its whole share by less than a grain
+        for m in 1..=12usize {
+            for _ in 0..200 {
+                let x: Vec<i64> = (0..m).map(|_| draw()).collect();
+                let j = draw();
+                let sh = group_shares(j, &x, true);
+                assert_eq!(sh.iter().sum::<i64>(), j);
+                let fl = group_shares(j, &x, false);
+                assert!(sh.iter().zip(&fl).all(|(a, b)| a - b == 0 || a - b == 1));
+            }
+        }
     }
 
     /// A balance stands clear of its spread when its readings' cross terms are positive: two of one sign clear it, one never does.

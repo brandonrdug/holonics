@@ -531,6 +531,8 @@ fn live(args: &[String]) -> Res<()> {
     lvl.upkeep_by_fill = o.get("upfill").is_some_and(|v| v == "1");
     // `logface=1`: the face's exponent by reach stepped on its logarithm, so it cannot cross zero (the formal thread, 14:03 UTC)
     lvl.log_face = o.get("logface").is_some_and(|v| v == "1");
+    // `group=1`: founding's credit shared by a place's reading tips, the two-point Shapley share (the formal record's §4k)
+    lvl.group = o.get("group").is_some_and(|v| v == "1");
     // `leak=N`: the collision's stores leak `2^-N` a tick (the read of `LEAK_BITS`, a picked width)
     if let Some(n) = o.get("leak").and_then(|v| v.parse::<u32>().ok()) {
         lvl.leak = holonics_hnn::level::Leak::with(n);
@@ -688,7 +690,10 @@ fn live(args: &[String]) -> Res<()> {
                 }
             }
         }
-        let measured = if lvl.arena { streams * places as usize } else { streams * (places as usize - places as usize / 2) };
+        // the trials' places: the measured half (the whole section under the arena), and of it only the places of leave-one-out
+        // where the credit is the group's (`Level::group`)
+        let half = if lvl.arena { 0 } else { places as usize / 2 };
+        let measured = if lvl.group { streams * ((places as usize).div_ceil(4) - half.div_ceil(4)) } else { streams * (places as usize - half) };
         let loos = streams * (places as usize).div_ceil(4);
         // the host's part of the lap, timed by piece: the census of the stores' slots (a sweep on the card), the decision, the purge
         let th = Instant::now();
@@ -1198,6 +1203,9 @@ fn check(args: &[String]) -> Res<()> {
     // `logface=1`: the face's exponent by reach stepped on its logarithm, on both
     gpu.log_face = opts(args).get("logface").is_some_and(|v| v == "1");
     cpu.log_face = gpu.log_face;
+    // `group=1`: founding's credit shared by a place's reading tips, on both
+    gpu.group = opts(args).get("group").is_some_and(|v| v == "1");
+    cpu.group = gpu.group;
     gpu.contacts = cpu.contacts.clone();
     gpu.upper.contacts = cpu.upper.contacts.clone();
     gpu.upper.by_futures = cpu.upper.by_futures;

@@ -95,13 +95,15 @@ struct Contacts {
     nodep: u32,
     /// The face's exponent by reach stepped on its logarithm (`Level::log_face`).
     logface: u32,
+    /// Founding's credit shared by a place's reading tips (`Level::group`).
+    group: u32,
 }
 
 crate::arg!(Tables, Tables1, KLeak);
 
 impl Default for Contacts {
     fn default() -> Self {
-        Contacts { uid: [0; MAXC], mask: [0; MAXC], seed: [0; MAXC], standing: [0; MAXC], n: 0, reach: 0, refi: [255; MAXC], gain: 0, transport: 0, navs: [0; NAVS], nslot: [0; MAXC], whole: 0, popen: [0; DIGITS], plearn: 0, pcount: 0, fade: 0, lap: 0, fades: [0; 256], nodep: 0, logface: 0 }
+        Contacts { uid: [0; MAXC], mask: [0; MAXC], seed: [0; MAXC], standing: [0; MAXC], n: 0, reach: 0, refi: [255; MAXC], gain: 0, transport: 0, navs: [0; NAVS], nslot: [0; MAXC], whole: 0, popen: [0; DIGITS], plearn: 0, pcount: 0, fade: 0, lap: 0, fades: [0; 256], nodep: 0, logface: 0, group: 0 }
     }
 }
 
@@ -601,6 +603,7 @@ impl<'c> CardLevel<'c> {
         cs.pcount = u32::from(level.parent_open && level.parent_counts);
         cs.nodep = u32::from(self.nodep);
         cs.logface = u32::from(level.log_face);
+        cs.group = u32::from(level.group);
         if level.fade {
             cs.fade = 1;
             cs.lap = level.lap & u32::from(u8::MAX);
@@ -608,7 +611,7 @@ impl<'c> CardLevel<'c> {
                 *f = u32::try_from(v).unwrap_or(u32::MAX);
             }
         }
-        if level.by_gain || level.transport || level.parent_open {
+        if level.by_gain || level.transport || level.parent_open || level.group {
             for (i, r) in level.references().into_iter().enumerate() {
                 cs.refi[i] = r.map_or(255, |j| j as u32);
             }

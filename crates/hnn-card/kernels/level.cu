@@ -86,6 +86,7 @@ struct Contacts {
     u32 fades[256];
     u32 nodep;  // a section that learns with no deposit (the still read's, level.rs `Level::still`)
     u32 logface;  // the face's exponent by reach stepped on its logarithm (level.rs `log_face`, `step_ratio`)
+    u32 group;    // founding's credit shared by a place's reading tips (level.rs `group`, `group_shares`)
 };
 
 // A ring's index as a type, so a ring's body is compiled for its own count of sites.
@@ -289,6 +290,17 @@ __device__ __forceinline__ int wmax(int v) {
 __device__ __forceinline__ i64 wmax64(i64 v) {
     for (int o = 16; o > 0; o >>= 1) v = max(v, (i64)__shfl_xor_sync(0xffffffffu, (long long)v, o));
     return v;
+}
+
+__device__ __forceinline__ u32 wor(u32 v) {
+    for (int o = 16; o > 0; o >>= 1) v |= __shfl_xor_sync(0xffffffffu, v, o);
+    return v;
+}
+
+// The floor of a quotient by a positive divisor (level.rs `group_shares` reads `div_euclid`).
+__device__ __forceinline__ i64 floordiv(i64 a, i64 b) {
+    const i64 q = a / b;
+    return q - (a % b < 0 ? 1 : 0);
 }
 
 __device__ __forceinline__ i64 wsum(i64 v) {
@@ -1174,6 +1186,125 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                     }
                     __syncwarp();
                 }
+                // founding's group credit (level.rs `group`, the formal record's §4k): the standing holders none of whose
+                // descendants holds the place are its tips; a standing tip's credit at a place of leave-one-out, and a trial's at
+                // such a place in the measured half, is the two-point Shapley share of what the tips save together (level.rs
+                // `group_shares`); a trial takes no credit at the measured half's other places
+                i64 gcr[2] = {0, 0};
+                bool gon[2] = {false, false};
+                if (cs->group && loo) {
+                    auto rc = [&](const i64* zv) -> i64 {
+                        i64 zz[9];
+                        u64 ee[9];
+                        for (int r = 0; r < m; r++) {
+                            zz[r] = zv[r] >> FB;
+                            if (on) zz[r] = (zz[r] * f) >> FB;
+                        }
+                        const u64 ss = face(zz, m, open, ee, EX);
+                        return codeq(ss, ee[tk], LG);
+                    };
+                    bool hq[2];
+                    i64 wq[2];
+                    u64 an = 0;
+                    for (int q = 0; q < 2; q++) {
+                        const int c = lane + 32 * q;
+                        hq[q] = c < (int)nc && cs->standing[c] && slot[q] >= 0;
+                        wq[q] = slot[q] >= 0 ? sw[(c * DIGITS + k) * BUCKETS + bk[q]] : 0;
+                        if (hq[q])
+                            for (u32 a = cs->refi[c]; a != 255u; a = cs->refi[a]) an |= 1ull << a;
+                    }
+                    an = (u64)wor((u32)an) | ((u64)wor((u32)(an >> 32)) << 32);
+                    const u64 hold = (u64)__ballot_sync(0xffffffffu, hq[0]) | ((u64)__ballot_sync(0xffffffffu, hq[1]) << 32);
+                    const u64 tips = hold & ~an;
+                    const int mt = __popcll(tips);
+                    const bool tq[2] = {((tips >> lane) & 1) != 0, ((tips >> (lane + 32)) & 1) != 0};
+                    i64 zn[9];
+                    for (int r = 0; r < m; r++) {
+                        i64 v = 0;
+                        for (int q = 0; q < 2; q++)
+                            if (tq[q]) v += wq[q] * ell[q][r];
+                        zn[r] = zraw[r] - wsum(v);
+                    }
+                    // each standing tip's share, where two or more read the place (one tip's share is its saving left out)
+                    if (loo && mt >= 2) {
+                        const i64 none = rc(zn);
+                        i64 x[2] = {0, 0};
+                        for (int q = 0; q < 2; q++)
+                            if (tq[q]) {
+                                i64 zl[9], za[9];
+                                for (int r = 0; r < m; r++) {
+                                    const i64 tv = wq[q] * ell[q][r];
+                                    zl[r] = zraw[r] - tv;
+                                    za[r] = zn[r] + tv;
+                                }
+                                x[q] = (rc(zl) - here) + (none - rc(za));
+                            }
+                        const i64 sx = wsum(x[0] + x[1]), jg = none - here;
+                        i64 fl[2] = {0, 0};
+                        for (int q = 0; q < 2; q++)
+                            if (tq[q]) fl[q] = floordiv((i64)mt * x[q] + 2 * jg - sx, 2 * (i64)mt);
+                        const i64 rem = jg - wsum(fl[0] + fl[1]);
+                        for (int q = 0; q < 2; q++)
+                            if (tq[q]) {
+                                const int c = lane + 32 * q;
+                                gcr[q] = fl[q] + (__popcll(tips & ((1ull << c) - 1)) < rem ? 1 : 0);
+                                gon[q] = true;
+                            }
+                    }
+                    // the trials among the tips: each takes the place of its nearest holding ancestor where that is a tip, and its
+                    // share is read on the face with it put in; the standing tips' terms are handed lane to lane
+                    if (measure)
+                        for (int q = 0; q < 2; q++) {
+                            const int c = lane + 32 * q;
+                            const bool tr = c < (int)nc && !cs->standing[c] && slot[q] >= 0;
+                            if (!__any_sync(0xffffffffu, tr)) continue;
+                            int a = -1;
+                            if (tr) {
+                                u32 jj = cs->refi[c];
+                                while (jj != 255u && !((hold >> jj) & 1)) jj = cs->refi[jj];
+                                if (jj != 255u && ((tips >> jj) & 1)) a = (int)jj;
+                            }
+                            i64 znt[9], zat[9], za[9];
+                            for (int r = 0; r < m; r++) {
+                                const int src = a < 0 ? lane : (a & 31);
+                                const i64 v0 = __shfl_sync(0xffffffffu, (long long)(wq[0] * ell[0][r]), src);
+                                const i64 v1 = __shfl_sync(0xffffffffu, (long long)(wq[1] * ell[1][r]), src);
+                                const i64 tva = a < 0 ? 0 : ((a >> 5) ? v1 : v0);
+                                const i64 tvt = wq[q] * ell[q][r];
+                                znt[r] = zn[r] + tva;
+                                zat[r] = zraw[r] + tvt;
+                                za[r] = znt[r] + tvt;
+                            }
+                            i64 here_t = 0, none = 0, x = 0, sx = 0, mm = 1;
+                            if (tr) {
+                                here_t = rc(zat);
+                                none = rc(znt);
+                                x = (here - here_t) + (none - rc(za));
+                                sx = x;
+                            }
+                            for (u64 rest = tips; rest; rest &= rest - 1) {
+                                const int d = __ffsll((long long)rest) - 1;
+                                i64 tvd[9];
+                                for (int r = 0; r < m; r++) {
+                                    const i64 v = (d >> 5) ? wq[1] * ell[1][r] : wq[0] * ell[0][r];
+                                    tvd[r] = __shfl_sync(0xffffffffu, (long long)v, d & 31);
+                                }
+                                if (tr && d != a) {
+                                    i64 zl[9], zb[9];
+                                    for (int r = 0; r < m; r++) {
+                                        zl[r] = zat[r] - tvd[r];
+                                        zb[r] = znt[r] + tvd[r];
+                                    }
+                                    sx += (rc(zl) - here_t) + (none - rc(zb));
+                                    mm++;
+                                }
+                            }
+                            if (tr) {
+                                gcr[q] = floordiv(mm * x + 2 * (none - here_t) - sx, 2 * mm);
+                                gon[q] = true;
+                            }
+                        }
+                }
                 for (int q = 0; q < 2; q++) {
                     int c = lane + 32 * q;
                     if (slot[q] < 0) continue;
@@ -1186,7 +1317,9 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                     // the face without a standing contact (its leave-one-out, every fourth place) or with a contact on trial: one
                     // face read either way, the contact's own sum taken out or put in
                     const bool standing = cs->standing[c];
-                    if (!standing || (loo && w != 0)) {
+                    if (standing && gon[q]) {
+                        atomicAdd((unsigned long long*)&sloo[c], (unsigned long long)gcr[q]);
+                    } else if (!standing || (loo && w != 0)) {
                         const i64 wq = standing ? -w : w;
                         for (int r = 0; r < m; r++) {
                             z2[r] = (zraw[r] + wq * ell[q][r]) >> FB;
@@ -1197,7 +1330,8 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                         if (standing) {
                             atomicAdd((unsigned long long*)&sloo[c], (unsigned long long)(c2 - here));
                         } else {
-                            if (measure) atomicAdd((unsigned long long*)&ssave[c], (unsigned long long)(here - c2));
+                            if (measure && !cs->group) atomicAdd((unsigned long long*)&ssave[c], (unsigned long long)(here - c2));
+                            if (gon[q]) atomicAdd((unsigned long long*)&ssave[c], (unsigned long long)gcr[q]);
                             const Recip rs2 = recip(s2);
                             for (int r = 0; r < m; r++) g += ((r == tk ? (1ll << FB) : 0) - (i64)quot(e2[r] << FB, rs2)) * ell[q][r];
                         }
