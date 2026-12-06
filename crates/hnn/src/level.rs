@@ -741,6 +741,13 @@ pub struct Level {
     pub rng: u64,
     pub founding: bool,
     pub events: Vec<String>,
+    /// Each lap's trials at founding's decision (`decide_by_balance`), as `sources:laps:rate:upkeep:verdict` (rate and upkeep on
+    /// `2^-16` of a bit a place; `F` founded, `X` failed, `.` read on), for founding's span.
+    pub trials: String,
+    /// A slot's price scaled by the stores' fill (`decide`).
+    pub upkeep_by_fill: bool,
+    /// The face's exponent by reach stepped on its logarithm (`step_ratio`); off, on itself (`step`), where it can cross zero.
+    pub log_face: bool,
     /// Founding by the arena (the formal thread's record of December 6, §4): every standing contact extended by one source is a
     /// candidate with a share, the trials are drawn by share, a trial's share is multiplied by two to its saving's bits on the lap,
     /// fixed share keeps every candidate above a floor, and a trial is founded when its cumulative saving passes its description and
@@ -837,12 +844,27 @@ pub struct Level {
 /// of `2^-8`, the square leaking `2^-12` a use (the premise read's rule). Both are rates by number: a defect of the precision law
 /// and of gap 3 (rates as stores), kept because three forms of the patch solve from the moments read worse on the premise diet
 /// (docs/THE_LEVEL.md, the step).
+/// [definition] The same step taken on a ratio's logarithm (the formal thread's answer of December 6, 14:03 UTC): the face's exponent
+/// by reach `F` is a scale, a ratio, whose coordinate is `phi = ln F`; its covector is `F g`, its root square is held in `g2`, and
+/// `F` moves by `F dphi` (rounded toward zero), so it never reaches zero nor crosses it, and the sign the pair `(F, w)` could trade
+/// across zero (`z = F sum w ell` is even in the pair) is carried by the contacts' exponents alone.
+pub fn step_ratio(w: &mut i32, g2: &mut u64, g: i64) {
+    let f = i64::from(*w);
+    let dp = root_square(g2, (f * g) >> FACE_BITS);
+    *w = (f + f * dp / ONE).clamp(-16 * ONE, 16 * ONE) as i32;
+}
+
 pub fn step(w: &mut i32, g2: &mut u64, g: i64) {
+    let dw = root_square(g2, g);
+    *w = (i64::from(*w) + dw).clamp(-16 * ONE, 16 * ONE) as i32;
+}
+
+/// The root square's move for the receipt moment `g`, its running square leaked into `g2`.
+fn root_square(g2: &mut u64, g: i64) -> i64 {
     let gq = g >> 4;
     *g2 = *g2 - (*g2 >> 12) + (gq * gq) as u64;
     let s = (*g2).isqrt() as i64 + 16;
-    let dw = ((g << 12) / s) >> 2;
-    *w = (i64::from(*w) + dw).clamp(-16 * ONE, 16 * ONE) as i32;
+    ((g << 12) / s) >> 2
 }
 
 /// The leak of a store's mass and charge a tick of the shared clock, one tick a place: `lambda = 1 - 2^-LEAK_BITS`. Carried over
@@ -1016,6 +1038,9 @@ impl Level {
             rng: 0x243F_6A88_85A3_08D3,
             founding,
             events: Vec::new(),
+            trials: String::new(),
+            upkeep_by_fill: false,
+            log_face: false,
             arena: false,
             pool: Vec::new(),
             keep_rested: false,
@@ -1408,7 +1433,11 @@ impl Level {
                     if self.fuse {
                         collide(&mut self.face_w[k][reach], &mut self.face_g2[k][reach], &mut self.face_p[k][reach], g, lf, ln2);
                     } else {
-                        step(&mut self.face_w[k][reach], &mut self.face_g2[k][reach], g);
+                        if self.log_face {
+                            step_ratio(&mut self.face_w[k][reach], &mut self.face_g2[k][reach], g);
+                        } else {
+                            step(&mut self.face_w[k][reach], &mut self.face_g2[k][reach], g);
+                        }
                     }
                 }
                 // deposition: every store the place reached, standing or on trial; a site not held is founded here
@@ -1532,9 +1561,12 @@ impl Level {
         let mut taken = 0;
         let lap = self.lap;
         // a contact's upkeep: the share of the stores' slots it holds, at the room's price (none where the price is not given)
-        let charge = |held: u64, price: Option<i64>, total: u64| -> i64 {
+        // where `upkeep_by_fill`, a slot's price is scaled by the stores' fill, the share of their slots the contacts hold: a free slot
+        // displaces nothing, so it costs nothing until the stores are full (the formal thread's answer of December 6, 13:37 UTC)
+        let held_all: u64 = if self.upkeep_by_fill { self.contacts.iter().map(|c| c.held).sum::<u64>().min(self.total) } else { self.total };
+        let charge = move |held: u64, price: Option<i64>, total: u64| -> i64 {
             match price {
-                Some(p) if total > 0 => ((i128::from(p) * i128::from(held)) / i128::from(total)) as i64,
+                Some(p) if total > 0 => ((i128::from(p) * i128::from(held) * i128::from(held_all)) / (i128::from(total) * i128::from(total))) as i64,
                 _ => 0,
             }
         };
@@ -1629,6 +1661,12 @@ impl Level {
         if let Some(i) = falling {
             rest(self, &mut dead, i, " by its balance");
         }
+        let trial_read: Vec<(u16, u32, i64, i64, i64)> = self
+            .contacts
+            .iter()
+            .filter(|c| !c.standing)
+            .map(|c| (c.uid, c.mask.count_ones(), c.laps, c.rate, upkeep(c.held)))
+            .collect();
         let mut cand: Vec<usize> = (0..self.contacts.len()).filter(|&i| !self.contacts[i].standing && self.contacts[i].clear() > 0).collect();
         cand.sort_by_key(|&i| -self.contacts[i].mean());
         let mut taken = 0;
@@ -1664,6 +1702,12 @@ impl Level {
                 self.failed.insert(c.key(), lap);
             }
         }
+        let verdict = |uid: u16| match self.contacts.iter().find(|c| c.uid == uid) {
+            Some(c) if c.standing => 'F',
+            _ if dead[usize::from(uid)] => 'X',
+            _ => '.',
+        };
+        self.trials = trial_read.iter().map(|&(u, d, l, r, k)| format!("{d}:{l}:{r}:{k}:{}", verdict(u))).collect::<Vec<_>>().join(" ");
         self.contacts.retain(|c| !dead[c.uid as usize]);
         self.propose();
         dead

@@ -51,6 +51,38 @@ pub struct Law {
     pub d: Vec<u64>,
 }
 
+/// The walk's law lap by lap, shared by the lap's loop that reads it and the thread that cuts the diet ahead of the card. The cutter
+/// reads the law of a fixed lap for each section (`Diet::begin`), so what it cuts does not depend on how far ahead it runs. Until
+/// December 6 it read the law as it stood, a lap or two late by the host's load: the line's runs from nothing moved with it
+/// (the level-0 record, §57).
+pub struct Laws {
+    v: std::sync::Mutex<Vec<Law>>,
+    ready: std::sync::Condvar,
+}
+
+impl Laws {
+    pub fn new(first: Law) -> std::sync::Arc<Laws> {
+        std::sync::Arc::new(Laws { v: std::sync::Mutex::new(vec![first]), ready: std::sync::Condvar::new() })
+    }
+    /// The law after `k` laps, waiting for the lap's loop to read it.
+    fn at(&self, k: usize) -> Res<Law> {
+        let mut v = self.v.lock().map_err(|_| "the walk's lock")?;
+        while v.len() <= k {
+            v = self.ready.wait(v).map_err(|_| "the walk's lock")?;
+        }
+        Ok(v[k].clone())
+    }
+    fn last(&self) -> Res<Law> {
+        let v = self.v.lock().map_err(|_| "the walk's lock")?;
+        Ok(v[v.len() - 1].clone())
+    }
+    fn push(&self, law: Law) -> Res<()> {
+        self.v.lock().map_err(|_| "the walk's lock")?.push(law);
+        self.ready.notify_all();
+        Ok(())
+    }
+}
+
 /// The retained mass's unit: a place, on `2^-16`.
 const PLACE: u64 = 1 << holonics_hnn::word::FACE_BITS;
 
@@ -81,7 +113,7 @@ pub fn leaked(mass: u64, tau: u64, k: u64) -> u64 {
 /// it is the stores' own lifetime, `1/(delta + h ln 2)` with `delta` the sites displaced and `h` the sites halved at their fill, a tick
 /// and a held site each (`agent-inferred`: a slice's sites turn over as the stores do).
 pub struct Estimate {
-    law: std::sync::Arc<std::sync::Mutex<Law>>,
+    law: std::sync::Arc<Laws>,
     mass: Vec<u64>,
     sums: Vec<[i128; 5]>,
     last: Vec<Option<(u64, u64, i64)>>,
@@ -91,14 +123,14 @@ pub struct Estimate {
 }
 
 impl Estimate {
-    pub fn new(law: std::sync::Arc<std::sync::Mutex<Law>>, n: usize) -> Estimate {
+    pub fn new(law: std::sync::Arc<Laws>, n: usize) -> Estimate {
         Estimate { law, mass: vec![PLACE; n], sums: vec![[0; 5]; n], last: vec![None; n], rise: vec![(0, 0); n], tick: 0, lap: 0 }
     }
 
     /// One lap's reading: each slice's news summed and its places (`sums`), over `ticks` places cut in all; the stores' turnover in
     /// the lap: the sites held, halved and displaced.
     pub fn read(&mut self, sums: &[(i64, u64)], ticks: u64, held: u64, halved: u64, displaced: u64) -> Res<()> {
-        let mut law = self.law.lock().map_err(|_| "the walk's lock")?.clone();
+        let mut law = self.law.last()?;
         // the stores' lifetime in ticks: held sites times the lap's ticks over the sites lost, a halving losing ln 2 of a site
         let lost = u128::from(displaced) + ((u128::from(halved) * u128::from(holonics_hnn::word::LN2)) >> u64::BITS);
         let store_tau = if lost == 0 { 0 } else { u64::try_from(u128::from(held) * u128::from(ticks) / lost).unwrap_or(u64::MAX) };
@@ -145,13 +177,12 @@ impl Estimate {
             self.last[s] = Some((self.lap, self.tick + ticks, y));
         }
         self.tick += ticks;
-        *self.law.lock().map_err(|_| "the walk's lock")? = law;
-        Ok(())
+        self.law.push(law)
     }
 
     /// The walk's state by slice, for its trace line: retained places, lifetime in ticks and free directions.
     pub fn shown(&self) -> Res<String> {
-        let law = self.law.lock().map_err(|_| "the walk's lock")?;
+        let law = self.law.last()?;
         Ok((0..self.mass.len()).map(|s| format!("{}:{},{},{}", s, self.mass[s] >> holonics_hnn::word::FACE_BITS, law.tau[s], law.d[s])).collect::<Vec<_>>().join(" "))
     }
 }
@@ -171,7 +202,9 @@ pub struct Diet {
     /// worth most, `q_s tau_s d_s / (2 N_s^2)`, its retained mass `N_s` leaked over its lifetime; the estimates come from the lap's loop
     /// (`Estimate`), and the clock is the places cut.
     forget: bool,
-    pub law: std::sync::Arc<std::sync::Mutex<Law>>,
+    pub law: std::sync::Arc<Laws>,
+    /// The section being cut: it reads the walk's law after the lap two before it (`begin`).
+    section: usize,
     tick: u64,
 }
 
@@ -230,7 +263,8 @@ impl Diet {
             reader: false,
             tension: std::sync::Arc::new(std::sync::Mutex::new(vec![0; n])),
             forget: false,
-            law: std::sync::Arc::new(std::sync::Mutex::new(law)),
+            law: Laws::new(law),
+            section: 0,
             tick: 0,
         })
     }
@@ -241,6 +275,11 @@ impl Diet {
     }
 
     /// The walk with forgetting on (`reader=2`).
+    /// The cutter starts section `s` (from zero): it will read the walk's law after lap `s - 2`, the initial law for the first two.
+    pub fn begin(&mut self, s: usize) {
+        self.section = s;
+    }
+
     pub fn read_by_value(&mut self) {
         self.reader = true;
         self.forget = true;
@@ -251,7 +290,7 @@ impl Diet {
     /// not yet read is the longest one read (the walk's age where none is); free directions not yet read are the most read, so an
     /// unread slice is read to learn them.
     fn value_next(&mut self) -> Res<usize> {
-        let law = self.law.lock().map_err(|_| "the walk's lock")?.clone();
+        let law = self.law.at(self.section.saturating_sub(1))?;
         let now = self.tick;
         for (s, sl) in self.slices.iter_mut().enumerate() {
             sl.mass = leaked(sl.mass, law.tau[s], now - sl.seen);

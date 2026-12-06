@@ -85,6 +85,7 @@ struct Contacts {
     u32 lap;
     u32 fades[256];
     u32 nodep;  // a section that learns with no deposit (the still read's, level.rs `Level::still`)
+    u32 logface;  // the face's exponent by reach stepped on its logarithm (level.rs `log_face`, `step_ratio`)
 };
 
 // A ring's index as a type, so a ring's body is compiled for its own count of sites.
@@ -195,15 +196,30 @@ __device__ __forceinline__ u64 quot(u64 n, const Recip& r) {
 
 // The face's step on one exponent (level.rs `step`): the receipt moment over the running root square of that moment, at 2^-8, the
 // square leaking 2^-12 a use. The block's warps share the exponent: its square is the last writer's, its step is added atomically.
-__device__ __forceinline__ void step_exponent(int* w, u64* g2, i64 g) {
+// The root square's move for the receipt moment `g`, its running square leaked into `g2` (level.rs `root_square`).
+__device__ __forceinline__ i64 root_square(u64* g2, i64 g) {
     i64 gq = g >> 4;
     u64 v = *g2;
     v = v - (v >> 12) + (u64)(gq * gq);
     *g2 = v;
     i64 sq = (i64)isqrt64(v) + 16;
-    i64 dw = ((g << 12) / sq) >> 2;
+    return ((g << 12) / sq) >> 2;
+}
+
+__device__ __forceinline__ void step_exponent(int* w, u64* g2, i64 g) {
+    const i64 dw = root_square(g2, g);
     int old = atomicAdd(w, (int)dw);
     i64 now = (i64)old + dw;
+    if (now > 16 * (1ll << FB)) atomicMin(w, 16 * (1 << FB));
+    if (now < -16 * (1ll << FB)) atomicMax(w, -16 * (1 << FB));
+}
+
+// The same step on a ratio's logarithm (level.rs `step_ratio`): F moves by F dphi, its covector F g, so it never crosses zero.
+__device__ __forceinline__ void step_ratio(int* w, u64* g2, i64 g) {
+    const i64 f = *w;
+    const i64 df = f * root_square(g2, (f * g) >> FB) / (1ll << FB);
+    int old = atomicAdd(w, (int)df);
+    i64 now = (i64)old + df;
     if (now > 16 * (1ll << FB)) atomicMin(w, 16 * (1 << FB));
     if (now < -16 * (1ll << FB)) atomicMax(w, -16 * (1 << FB));
 }
@@ -1180,7 +1196,8 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                     if (leak.on)
                         collide(&sw[fi], &sh[fi], &sp[fi], gf >> FB, lf, leak.ln2);
                     else
-                        step_exponent(&sw[fi], &sh[fi], gf >> FB);
+                        if (cs->logface) step_ratio(&sw[fi], &sh[fi], gf >> FB);
+                        else step_exponent(&sw[fi], &sh[fi], gf >> FB);
                 }
                 {
                     const long long now = clock64();

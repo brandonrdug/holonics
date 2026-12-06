@@ -447,6 +447,10 @@ fn live(args: &[String]) -> Res<()> {
     lvl.fade = o.get("fade").is_some_and(|v| v == "1");
     // `keep=1`: under the arena a part that rests keeps its sites, fading, and wakes as itself when drawn again (the formal record's §4g)
     lvl.keep_rested = o.get("keep").is_some_and(|v| v == "1");
+    // `upfill=1`: a slot's price scaled by the stores' fill (founding's span, the formal thread's answer of December 6, 13:37 UTC)
+    lvl.upkeep_by_fill = o.get("upfill").is_some_and(|v| v == "1");
+    // `logface=1`: the face's exponent by reach stepped on its logarithm, so it cannot cross zero (the formal thread, 14:03 UTC)
+    lvl.log_face = o.get("logface").is_some_and(|v| v == "1");
     // `leak=N`: the collision's stores leak `2^-N` a tick (the read of `LEAK_BITS`, a picked width)
     if let Some(n) = o.get("leak").and_then(|v| v.parse::<u32>().ok()) {
         lvl.leak = holonics_hnn::level::Leak::with(n);
@@ -494,7 +498,8 @@ fn live(args: &[String]) -> Res<()> {
     std::thread::spawn(move || {
         let mut diet = diet;
         let mut cursors: Vec<store::Cursor> = (0..streams).map(|_| store::Cursor::default()).collect();
-        for _ in 0..sections {
+        for sec in 0..sections {
+            diet.begin(sec as usize);
             let mut input = vec![0u16; streams * cut_places];
             let mut slices = vec![0u8; streams * cut_places];
             let mut fault = None;
@@ -623,6 +628,10 @@ fn live(args: &[String]) -> Res<()> {
         // a still lap's evidence is not founding's (the formal thread's ask of December 6, 12:35 UTC)
         let dead = if quiet { lvl.pass_lap() } else { lvl.decide(measured, loos) };
         let t_decide = th.elapsed() - t_held;
+        // the lap's trials at founding's decision: sources:laps:rate:upkeep:verdict
+        if !lvl.trials.is_empty() {
+            println!("TRIALS {} {}", lvl.lap, std::mem::take(&mut lvl.trials));
+        }
         cl.purge(&dead, &lvl)?;
         let t_purge = th.elapsed() - t_held - t_decide;
         let standing = lvl.contacts.iter().filter(|c| c.standing).count();
@@ -1099,6 +1108,9 @@ fn check(args: &[String]) -> Res<()> {
     // `fade=1`: the claim at contention faded by a site's idle laps, on both
     gpu.fade = opts(args).get("fade").is_some_and(|v| v == "1");
     cpu.fade = gpu.fade;
+    // `logface=1`: the face's exponent by reach stepped on its logarithm, on both
+    gpu.log_face = opts(args).get("logface").is_some_and(|v| v == "1");
+    cpu.log_face = gpu.log_face;
     gpu.contacts = cpu.contacts.clone();
     gpu.upper.contacts = cpu.upper.contacts.clone();
     gpu.upper.by_futures = cpu.upper.by_futures;
