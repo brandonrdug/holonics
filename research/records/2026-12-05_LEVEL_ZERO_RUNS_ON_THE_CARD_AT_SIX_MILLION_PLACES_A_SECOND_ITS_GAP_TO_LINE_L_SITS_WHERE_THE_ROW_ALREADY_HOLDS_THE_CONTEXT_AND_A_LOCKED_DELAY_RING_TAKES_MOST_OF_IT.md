@@ -944,3 +944,13 @@ contacts hold seventeen navigators of forty. Guess: the unfolded sums at least 1
 close (1.44 and 1.14 times) missed. The worlds' rows whole came out well above the guess's "within 2". The held rows were within
 0.015 in seed 1 and missed in seed 2. Copy stays at its first place: its operand starts at the record's first word, which no walk
 anchored at a unit the draw weighs reaches.
+
+## 40. Every unit as an anchor thins the draw, and copy's walk is not found (NAV3)
+
+As §39, but the eight heaviest self-anchored triggers were also anchored at every unit, either way. That is 4,096 more candidates a
+lap on the host's threads, with the lap's wall time unchanged (`NAV3_*`, `NAV3.GUESS`). The walk copy needs (set at its `=` from the
+end of its first word) was not founded in either seed, and copy's units right stayed at 0.2 and 0.0. With many light candidates
+sharing the draw, `=` walked back was founded in neither seed. The worlds' rows whole over laps 2000 to 2750 were 5 and 16, against
+§39's 26 and 19 and the law's 6 and 5. Reverse and the unfolded chains held their gain: reverse 3.4 and 3.3, the unfolded sums 2.9 and
+3.1 units right. Held rows at lap 2750 were 1.4060 and 1.3986. Guess (copy at least 1.0 in one seed, the rows whole at least 15 in
+each, the held rows within 0.03): copy and the first seed's rows missed. The change leaves the line, and the draw stays as in §39.
