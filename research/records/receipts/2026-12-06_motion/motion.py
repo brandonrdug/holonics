@@ -316,8 +316,9 @@ def motion_line(row, mo, cons):
     long = [x for x in ar if x[1] - x[0] >= 8]
     lrep = sum(1 for x in long if x[4])
     fr = ' '.join('<tspan fill="%s">%s %d</tspan>' % (FRAMES[k], esc(k), by[k]) for k in FRAMES if by[k])
-    return ('motion: %d arcs, the unit repeats on %d%% · %d reach 8 places or more (%d%% repeat) · %d crossing pairs, %d nested · %s'
-            % (len(ar), round(100 * rep / len(ar)), len(long), round(100 * lrep / len(long)) if long else 0, cr, ne, fr), FG)
+    return [('motion: %d arcs, the unit repeats on %d%% · %d reach 8 places or more (%d%% repeat) · %d crossing pairs, %d nested'
+             % (len(ar), round(100 * rep / len(ar)), len(long), round(100 * lrep / len(long)) if long else 0, cr, ne), FG),
+            ('arcs by the frame that carries them: ' + fr, FG)]
 
 
 def code_line(row, frm):
@@ -787,9 +788,7 @@ def text_kind_plates(kind, ref, wri, mref, mwri, cons, nrows):
         r = ref[key]
         frm = r[0][1]
         lines = [('%s · %s · the true text: grey is the prompt she is given, white what follows' % (kind, key), FG), code_line(r, frm)]
-        ml = motion_line(r, mref.get(key), cons)
-        if ml:
-            lines.append(ml)
+        lines += motion_line(r, mref.get(key), cons) or []
         out.append(text_svg(r, mref.get(key), cons, kind, lines, frm))
         if key in wri:
             w = wri[key]
@@ -806,9 +805,7 @@ def text_kind_plates(kind, ref, wri, mref, mwri, cons, nrows):
                       'the longest run of her prompt she writes again: %d' % (len(cont_h), same, lcs_run(cont_h, cont_t),
                                                                               lcs_run(cont_h, ro[1:frm])), NEWS)
             lines = [l1, code_line(w, frm)]
-            ml = motion_line(w, mwri.get(key), cons)
-            if ml:
-                lines.append(ml)
+            lines += motion_line(w, mwri.get(key), cons) or []
             out.append(text_svg(w, mwri.get(key), cons, kind, lines, frm))
     head = ''
     if arith and tot:

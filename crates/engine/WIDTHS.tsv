@@ -26,7 +26,7 @@
 # ceiling tolerances engine 2
 # ceiling tolerances engine-cuda 0
 # ceiling tolerances athena 0
-# ceiling shifts hnn 21
+# ceiling shifts hnn 16
 # ceiling shifts hnn-card 27
 # ceiling tolerances hnn 0
 # ceiling tolerances hnn-card 0
@@ -87,3 +87,4 @@ FACE_BITS	crates/hnn/src/word.rs	16	picked	the recomposed level's face: logarith
 TABLE_BITS	crates/hnn/src/word.rs	10	realization	the chord tables of log2(1 + i/1024) and 2^(-i/1024): a chord's error lies under a hundredth of the face's grid (word::tests::a_chord_between_entries_stays_inside_the_grid), so the table keeps every place the face reads
 LEAK_BITS	crates/hnn/src/level.rs	12	picked	the leak of an exponent's store, mass and charge alike, 2^-12 a tick of the shared clock (one tick a place), where its step is the collision (the formal thread's record of December 6, section 3a). Not derived: carried over from the root-square step's leak a use; the record says the leak survives and does not give its rate. Its law is gap 3 (a rate as a store's own state with its balance); next read: the collision's arm beside its control at the leak an octave either side (the level-0 record, section 46)
 SITE_SWITCH_BITS	crates/hnn/src/level.rs	8	picked	a site's idle fade, its claim at contention W (1 - 2^-7)^n over the laps n since its last deposit: the stand/rest switch's contraction at 2^-8 a lap (the formal thread's record of December 6, §4f and §4g, agent-inferred there: it caps a balance near 8 bits and a stamp's 256 laps match it). Not derived: its law is gap 3 (a rate as a store's own state); next read: the fade an octave either side at one fixed structure (the level-0 record, section 54)
+SKEW_BITS	crates/hnn/src/level.rs	16	identity	FACE_BITS, the face's grain: founding's positions hold their shares of the trials at the grain every ratio of the level is read (the level-0 record, section 61)

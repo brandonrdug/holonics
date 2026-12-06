@@ -54,6 +54,8 @@ __device__ __forceinline__ u32 pack_digits(u32 a, u32 b, u32 c) {
 }
 
 __constant__ int RING[3] = {5, 7, 9};
+// the writer's clocks' turns (level.rs `TURNS`): the inverse powers of the root of x^4 = x + 1 on 2^-64 of a turn
+__constant__ u64 TURNS[DIGITS] = {0xd1b54a32d192ed03ull, 0xabc98388fb8fac02ull, 0x8cb92ba72f3d8dd7ull};
 __constant__ int SLOTW[3] = {4, 5, 6};
 __constant__ int RING1[D1] = {5, 7, 9, 11, 13};
 __constant__ int SLOTW1[D1] = {4, 5, 6, 7, 8};
@@ -1536,7 +1538,7 @@ extern "C" __global__ void purge(u32* t, u64 slots, int k, const u32* __restrict
 extern "C" __global__ void __launch_bounds__(768, 1) level_release(u32* hist_all, Delays* dl, Tables tab, const Contacts* __restrict__ cs,
                                          const int* __restrict__ w0, const u64* __restrict__ LG, const u64* __restrict__ EX,
                                          const unsigned short* __restrict__ open2, const unsigned char* __restrict__ octet_of,
-                                         u64 seed, u32 n, unsigned char* out, Tables1 t1, const Contacts1* __restrict__ c1,
+                                         u32 n, unsigned char* out, Tables1 t1, const Contacts1* __restrict__ c1,
                                          const int* __restrict__ w10, const u64* __restrict__ g10) {
     __shared__ u32 shist[32][LAGS];
     __shared__ int sw1[NW1];
@@ -1555,7 +1557,9 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_release(u32* hist_all
     Delays* dw = &sdl[warp];
     load_delays(dw, dl + stream, lane);
     __syncwarp();
-    u64 rng = mix(seed, stream + 1);
+    // the writer's clocks (level.rs `Clocks`): one a ring, turned by its own step as its digit is released; stream s starts at turn s + 1
+    u64 clk[DIGITS];
+    for (int k = 0; k < DIGITS; k++) clk[k] = (stream + 1) * TURNS[k];
     const u32 nc = cs->n;
     u32* snw = (u32*)(dyn + warps * sizeof(Delays)) + warp * NAVS * (NAV_WORDS + 1);
     int* sun = (int*)(snw + NAVS * NAV_WORDS);
@@ -1630,10 +1634,8 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_release(u32* hist_all
                 if (cs->reach) z[r] = (z[r] * f) >> FB;
             }
             u64 s = face(z, m, open, e, EX);
-            rng ^= rng << 13;
-            rng ^= rng >> 7;
-            rng ^= rng << 17;
-            u64 x = (rng * 0x2545F4914F6CDD1Dull) % s;
+            clk[k] += TURNS[k];
+            u64 x = __umul64hi(clk[k], s);
             int pick = 0;
             for (int r = 0; r < m; r++) {
                 if ((open >> r) & 1) {

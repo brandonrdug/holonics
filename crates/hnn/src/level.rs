@@ -48,6 +48,44 @@ const STAMP_AT: u32 = u16::BITS + u8::BITS;
 
 const ONE: i64 = 1 << FACE_BITS;
 
+/// The grain of a position's share (`skew_share`): the face's, at which every ratio of the level is read.
+pub const SKEW_BITS: u32 = FACE_BITS;
+
+/// [definition] The share of index `i` of `n` under the skewed density the trials were once drawn by (a uniform word squared, scaled
+/// to `n`): `sqrt((i + 1) / n) - sqrt(i / n)` on `2^-SKEW_BITS`, each end rounded up, so the shares sum to one whole and nearer
+/// indices weigh more, falling as `1/sqrt`.
+pub fn skew_share(i: usize, n: usize) -> u128 {
+    let t = |i: usize| -> u128 {
+        let x = ((i as u128) << SKEW_BITS).div_ceil(n as u128) << SKEW_BITS;
+        let s = x.isqrt();
+        (if s * s < x { s + 1 } else { s }).min(1 << SKEW_BITS)
+    };
+    t(i + 1) - t(i)
+}
+
+/// The writer's clocks' turns: the first three powers of the inverse of the root of `x^4 = x + 1` (1.2207440846…), the
+/// golden ratio's kin for three clocks, on 2^-64 of a whole turn.
+pub const TURNS: [u64; DIGITS] = [0xd1b5_4a32_d192_ed03, 0xabc9_8388_fb8f_ac02, 0x8cb9_2ba7_2f3d_8dd7];
+
+/// [definition] The writer's clocks: one for each ring of the word, each turned by its own step (`TURNS`) as its ring's digit is
+/// released, so the three phases fill the cube of the word's rings evenly together. A digit is released where its clock's phase
+/// falls on the face's mass (`Level::release`): no draw, so the same state and stream write the same. Stream `s` starts at the
+/// phases of turn `s + 1`.
+#[derive(Clone, Copy, Debug)]
+pub struct Clocks(pub [u64; DIGITS]);
+
+impl Clocks {
+    pub fn new(stream: u64) -> Clocks {
+        Clocks(std::array::from_fn(|k| (stream + 1).wrapping_mul(TURNS[k])))
+    }
+
+    /// Ring `k`'s clock turned once: its new phase.
+    pub fn turn(&mut self, k: usize) -> u64 {
+        self.0[k] = self.0[k].wrapping_add(TURNS[k]);
+        self.0[k]
+    }
+}
+
 pub fn mix(h: u64, v: u64) -> u64 {
     let mut x = (h ^ v).wrapping_mul(0x9E37_79B9_7F4A_7C15);
     x ^= x >> 32;
@@ -757,7 +795,8 @@ pub struct Level {
     /// The navigators' founding bound read on the last lap's stream (`HNN/Navigators`): candidate navigators, each weighed by the
     /// news its walk covers times the spread of the units it lands on there. Where it holds any, a navigator is drawn by it.
     pub nav_spread: Vec<(Navigator, u64)>,
-    pub rng: u64,
+    /// The balance owed to each position founding could try (`propose`, `owed_take`): what takes its trials in place of a draw.
+    pub owed: std::collections::BTreeMap<u64, i128>,
     pub founding: bool,
     pub events: Vec<String>,
     /// Each lap's trials at founding's decision (`decide_by_balance`), as `sources:laps:rate:upkeep:verdict` (rate and upkeep on
@@ -1063,7 +1102,7 @@ impl Level {
             navigators: false,
             landmarks: vec![0; usize::from(u8::MAX) + 1],
             nav_spread: Vec::new(),
-            rng: 0x243F_6A88_85A3_08D3,
+            owed: std::collections::BTreeMap::new(),
             founding,
             events: Vec::new(),
             trials: String::new(),
@@ -1148,13 +1187,6 @@ impl Level {
             wp: [[0; BUCKETS]; DIGITS],
             bank: 0,
         });
-    }
-
-    fn rnd(&mut self) -> u64 {
-        self.rng ^= self.rng << 13;
-        self.rng ^= self.rng >> 7;
-        self.rng ^= self.rng << 17;
-        self.rng.wrapping_mul(0x2545_F491_4F6C_DD1D)
     }
 
     /// One place: the face reads the unit `u` ring by ring and, where `read.learn`, steps and charges every store it reached.
@@ -2071,28 +2103,17 @@ impl Level {
         let floor = lg(((1u64 << crate::word::EX_PLACES) / (k * k)).max(1)) - unit;
         let on: std::collections::HashSet<u64> = self.contacts.iter().filter(|c| !c.standing).map(Contact::key).collect();
         let mut picks: Vec<usize> = (0..self.pool.len()).filter(|&i| self.pool[i].share > floor + (1 << FACE_BITS)).collect();
+        // taken by the balance owed to each (`owed_take`), with no draw; a position gone from the pool takes its balance with it
+        let idx: HashMap<u64, usize> = (0..self.pool.len()).map(|i| (self.pool[i].key(), i)).collect();
+        self.owed.retain(|k, _| idx.contains_key(k));
         if picks.len() > room {
-            let mut w: Vec<u64> = picks.iter().map(|&i| ex((self.pool[i].share - z).min(0)).max(1)).collect();
-            let mut drawn = Vec::new();
-            while drawn.len() < room && !picks.is_empty() {
-                let total: u64 = w.iter().sum();
-                let mut x = self.rnd() % total.max(1);
-                let mut q = 0;
-                while q + 1 < w.len() && x >= w[q] {
-                    x -= w[q];
-                    q += 1;
-                }
-                drawn.push(picks.swap_remove(q));
-                w.swap_remove(q);
-            }
-            picks = drawn;
+            let open: Vec<(u64, u128)> = picks.iter().map(|&i| (self.pool[i].key(), u128::from(ex((self.pool[i].share - z).min(0)).max(1)))).collect();
+            picks = self.owed_take(open, room).iter().map(|k| idx[k]).collect();
         } else if picks.len() < room {
-            // the card's remaining room drawn among the rest by share (all at the floor alike)
-            let mut rest: Vec<usize> = (0..self.pool.len()).filter(|i| !picks.contains(i)).collect();
-            while picks.len() < room && !rest.is_empty() {
-                let q = (self.rnd() % rest.len() as u64) as usize;
-                picks.push(rest.swap_remove(q));
-            }
+            // the card's remaining room taken among the rest (all at the floor alike)
+            let open: Vec<(u64, u128)> = (0..self.pool.len()).filter(|i| !picks.contains(i)).map(|i| (self.pool[i].key(), 1)).collect();
+            let more: Vec<usize> = self.owed_take(open, room - picks.len()).iter().map(|k| idx[k]).collect();
+            picks.extend(more);
         }
         // the card's trials: those drawn again keep their stores; the rest go, the new ones enter
         for &i in &picks {
@@ -2146,94 +2167,92 @@ impl Level {
         dead
     }
 
-    /// Draw the lap's trials: a standing ring times one base source (nearer lags drawn more often), or two standing rings joined;
-    /// the standing rings are drawn by their saving's rank, the best most often.
+    /// [definition] The lap's trials, with no draw: every position founding could try (a standing contact extended by one base
+    /// source, or two standing contacts joined) holds a balance owed to it. Its share is the density the draw once gave it: the
+    /// standing contact by its saving's rank (`skew_share`, the best most often; alike where `even`), the source by its kind, a ring of
+    /// a unit behind by its nearness. Each slot of the pool adds every open position's share to its balance and takes the position
+    /// owed most (`owed_take`), so each is tried in its share's proportion, as the reader takes the slice whose clock stands furthest
+    /// behind (`Diet::read_next`).
     pub fn propose(&mut self) {
         let mut order: Vec<usize> = (0..self.contacts.len()).filter(|&i| self.contacts[i].standing).collect();
-        order.sort_by_key(|&i| -self.contacts[i].rate);
+        order.sort_by_key(|&i| (-self.contacts[i].rate, self.contacts[i].uid));
         let ns = order.len();
-        let mut have: Vec<u64> = self.contacts.iter().map(Contact::key).collect();
         // trials still undecided keep their places in the pool
-        let mut added = self.contacts.iter().filter(|c| !c.standing).count();
-        let mut tries = 0;
-        // a draw in [0, n) with density falling linearly from its first index: the square of a uniform word
-        let skew = |x: u64, n: usize| -> usize {
-            let u = x >> 32;
-            (((u * u) >> 32) as usize * n) >> 32
-        };
+        let added = self.contacts.iter().filter(|c| !c.standing).count();
+        if ns == 0 || added >= TRIAL {
+            return;
+        }
+        let have: Vec<u64> = self.contacts.iter().map(Contact::key).collect();
+        // the standing contacts' shares on one denominator: the skewed density's on its grain, or one each where `even`
+        let (rank, den): (Vec<u128>, u128) =
+            if self.even { (vec![1; ns], ns as u128) } else { ((0..ns).map(|i| skew_share(i, ns)).collect(), 1 << SKEW_BITS) };
+        let lag: Vec<u128> = (0..LAGS).map(|l| skew_share(l, LAGS)).collect();
+        // a slot of the sixteen the base source was once drawn from, on the lag's whole and the digit's three
+        let slot: u128 = (1u128 << SKEW_BITS) * DIGITS as u128;
         let marks: u64 = self.landmarks.iter().sum();
-        while added < TRIAL && tries < 4000 {
-            tries += 1;
-            let x = self.rnd();
-            // the standing contact extended: by its saving's rank (the first winner most often), or alike where `even`
-            let pick_a = if self.even { (x % ns as u64) as usize } else { skew(x, ns).min(ns - 1) };
-            let a = self.contacts[order[pick_a]].mask;
-            let mut nav = self.contacts[order[pick_a]].nav;
-            let mut nav2 = self.contacts[order[pick_a]].nav2;
-            let mask = if self.rnd() % 2 == 0 || ns < 2 {
-                // the base source: the locked delay ring's unit one draw in eight (`agent-inferred`: it stands among the
-                // near lags, which the skewed draw takes about that often each), else a ring of a unit behind
-                let pick = self.rnd() % 16;
-                if pick < 2 {
-                    a | COPY
-                } else if self.particles && pick < 4 {
-                    a | UNIT1
-                } else if self.particles && pick == 4 {
-                    a | UNIT2
-                } else if self.particles && pick == 5 {
-                    a | OPEN
-                } else if self.particles && self.upper.by_futures && pick == 6 {
-                    // where level 1 names the particles by their futures, its names behind and its released name stand in the
-                    // pool beside the particles (`agent-inferred`: one draw in sixteen each, as the open particle)
-                    a | NAME1
-                } else if self.particles && self.upper.by_futures && pick == 7 {
-                    a | INTENT
-                } else if self.navigators && (8..10).contains(&pick) && a & NAV == 0 && marks > 0 {
-                    // a navigator set at the landmarks the level's news located: its trigger a unit drawn by the tension it
-                    // left behind in the last lap, its anchor the trigger itself or a second such unit, its direction either
-                    // (`agent-inferred`: two draws in sixteen, as the locked ring)
-                    let spread: u64 = self.nav_spread.iter().map(|x| x.1).sum();
-                    let (self_anchored, back) = (self.rnd() % 2 == 0, self.rnd() % 2 == 1);
-                    let drawn = (spread > 0).then(|| {
-                        let mut x = self.rnd() % spread;
-                        let mut i = 0usize;
-                        while x >= self.nav_spread[i].1 {
-                            x -= self.nav_spread[i].1;
-                            i += 1;
-                        }
-                        self.nav_spread[i].0
-                    });
-                    let mut mark = || {
-                        let mut x = self.rnd() % marks;
-                        let mut u = 0usize;
-                        while x >= self.landmarks[u] {
-                            x -= self.landmarks[u];
-                            u += 1;
-                        }
-                        u as u8
-                    };
-                    nav2 = None;
-                    nav = match drawn {
-                        // the bound read on the last lap's stream: trigger, anchor and direction drawn together by it
-                        Some(n) => n,
-                        // before any bound is read: the trigger by its tension, the anchor itself or a second such unit
-                        None => {
-                            let t = mark();
-                            let an = if self_anchored { t } else { mark() };
-                            Navigator { t, a: an, back }
-                        }
-                    };
-                    a | NAV
-                } else {
-                    let x = self.rnd();
-                    let lag = skew(x, LAGS).min(LAGS - 1);
-                    let k = (self.rnd() % DIGITS as u64) as usize;
-                    a | 1 << (lag * DIGITS + k)
+        let mut pos: std::collections::BTreeMap<u64, (u32, Navigator, Option<Navigator>, u128)> = std::collections::BTreeMap::new();
+        let mut put = |mask: u32, nav: Navigator, nav2: Option<Navigator>, w: u128| {
+            let (nav, nav2) = if mask & NAV == 0 { (Navigator::default(), None) } else { (nav, nav2) };
+            if w > 0 && mask != 0 && mask.count_ones() <= MOST_SOURCES {
+                pos.entry(source_key(mask, nav, nav2)).or_insert((mask, nav, nav2, 0)).3 += w;
+            }
+        };
+        for (ia, &ca) in order.iter().enumerate() {
+            let (a, nav, nav2) = (self.contacts[ca].mask, self.contacts[ca].nav, self.contacts[ca].nav2);
+            // the standing contact extended (half the pool where two stand): its share times the source's, on the join's scale
+            let ext = rank[ia] * den;
+            let mut ring_slots = 14u128;
+            put(a | COPY, nav, nav2, ext * 2 * slot);
+            if self.particles {
+                put(a | UNIT1, nav, nav2, ext * 2 * slot);
+                put(a | UNIT2, nav, nav2, ext * slot);
+                put(a | OPEN, nav, nav2, ext * slot);
+                ring_slots -= 4;
+                if self.upper.by_futures {
+                    // where level 1 names the particles by their futures, its names behind and its released name stand beside them
+                    put(a | NAME1, nav, nav2, ext * slot);
+                    put(a | INTENT, nav, nav2, ext * slot);
+                    ring_slots -= 2;
                 }
-            } else {
-                let x = self.rnd();
-                let b = &self.contacts[order[if self.even { (x % ns as u64) as usize } else { skew(x, ns).min(ns - 1) }]];
-                // two navigators' readers join where their walkers number two at most: the junction reads both at one site
+            }
+            if self.navigators && a & NAV == 0 && marks > 0 {
+                // a navigator set at the landmarks the level's news located: by the bound read on the last lap's stream where it
+                // holds any, else its trigger by the tension a unit left behind, its anchor the trigger itself or a second such unit,
+                // either direction (two slots of sixteen, as the locked ring)
+                ring_slots -= 2;
+                let spread: u64 = self.nav_spread.iter().map(|x| x.1).sum();
+                // the navigator's fraction of its two slots read on the face's grain (`agent-inferred`: the shares' products stay in
+                // their word)
+                let two = (ext * 2 * slot) >> FACE_BITS;
+                if spread > 0 {
+                    for &(n, s) in &self.nav_spread {
+                        put(a | NAV, n, None, two * (u128::from(s) << FACE_BITS) / u128::from(spread));
+                    }
+                } else {
+                    let m = u128::from(marks);
+                    for (t, &mt) in self.landmarks.iter().enumerate().filter(|x| *x.1 > 0) {
+                        for (an, &ma) in self.landmarks.iter().enumerate().filter(|x| *x.1 > 0) {
+                            let f = ((u128::from(mt) * (if an == t { m } else { 0 } + u128::from(ma))) << FACE_BITS) / (4 * m * m);
+                            for back in [false, true] {
+                                put(a | NAV, Navigator { t: t as u8, a: an as u8, back }, None, two * f);
+                            }
+                        }
+                    }
+                }
+            }
+            // a ring of a unit behind: the slots left, nearer lags more often, each digit alike
+            for (l, &wl) in lag.iter().enumerate() {
+                for k in 0..DIGITS {
+                    put(a | 1 << (l * DIGITS + k), nav, nav2, ext * ring_slots * wl);
+                }
+            }
+            if ns < 2 {
+                continue;
+            }
+            // two standing contacts joined (the other half): the second by the same rank, two navigators' walkers at most
+            for (ib, &cb) in order.iter().enumerate() {
+                let b = &self.contacts[cb];
+                let (mut n1, mut n2) = (nav, nav2);
                 if b.mask & NAV != 0 {
                     let mut walkers: Vec<Navigator> = if a & NAV != 0 { std::iter::once(nav).chain(nav2).collect() } else { Vec::new() };
                     for n in std::iter::once(b.nav).chain(b.nav2) {
@@ -2244,40 +2263,61 @@ impl Level {
                     if walkers.len() > 2 {
                         continue;
                     }
-                    nav = walkers[0];
-                    nav2 = walkers.get(1).copied();
+                    n1 = walkers[0];
+                    n2 = walkers.get(1).copied();
                 }
-                a | b.mask
-            };
-            if mask & NAV == 0 {
-                nav = Navigator::default();
-                nav2 = None;
+                put(a | b.mask, n1, n2, rank[ia] * rank[ib] * 16 * slot);
             }
-            let key = source_key(mask, nav, nav2);
-            if mask == 0 || mask.count_ones() > MOST_SOURCES || have.contains(&key) {
-                continue;
-            }
-            // the card keeps at most `NAVS` navigators for the level at once
-            if mask & NAV != 0 {
-                let mut bank = navigators_read(&self.contacts);
-                for n in std::iter::once(nav).chain(nav2) {
-                    if !bank.contains(&n) {
-                        bank.push(n);
-                    }
-                }
-                if bank.len() > NAVS {
-                    continue;
-                }
-            }
-            if let Some(&l) = self.failed.get(&key) {
-                if self.lap < l + 16 {
-                    continue;
-                }
-            }
-            have.push(key);
-            self.add_with(mask, nav, nav2, false, 0);
-            added += 1;
         }
+        // the positions open this lap: none standing or on trial, none failed in the last sixteen laps, the card's navigators
+        let lap = self.lap;
+        let bank = navigators_read(&self.contacts);
+        let open: Vec<(u64, u128)> = pos
+            .iter()
+            .filter(|(k, p)| {
+                !have.contains(k)
+                    && self.failed.get(k).is_none_or(|&l| lap >= l + 16)
+                    && (p.0 & NAV == 0 || {
+                        let mut b = bank.clone();
+                        for n in std::iter::once(p.1).chain(p.2) {
+                            if !b.contains(&n) {
+                                b.push(n);
+                            }
+                        }
+                        b.len() <= NAVS
+                    })
+            })
+            .map(|(&k, p)| (k, p.3))
+            .collect();
+        // a balance is kept only for a position that stands open or barred: a position gone takes its balance with it
+        self.owed.retain(|k, _| pos.contains_key(k));
+        for k in self.owed_take(open, TRIAL - added) {
+            let (mask, nav, nav2, _) = pos[&k];
+            self.add_with(mask, nav, nav2, false, 0);
+        }
+    }
+
+    /// [definition] `n` positions taken from `open` (each with its share) by the balance owed to it: each round adds every open
+    /// position's share to its balance, takes the position owed most (the lower key where two are owed alike), and charges it the
+    /// round's whole share; a position taken leaves the round. Over rounds each position is taken in its share's proportion, and the
+    /// balances' sum never grows.
+    fn owed_take(&mut self, mut open: Vec<(u64, u128)>, n: usize) -> Vec<u64> {
+        let mut taken = Vec::new();
+        while taken.len() < n && !open.is_empty() {
+            let total: u128 = open.iter().map(|x| x.1).sum();
+            let mut best = 0;
+            for (i, &(k, w)) in open.iter().enumerate() {
+                let b = self.owed.entry(k).or_insert(0);
+                *b += w as i128;
+                if i > 0 && *b > self.owed[&open[best].0] {
+                    best = i;
+                }
+            }
+            let (k, _) = open.remove(best);
+            *self.owed.get_mut(&k).expect("a balance for each open position") -= total as i128;
+            taken.push(k);
+        }
+        taken
     }
 
     /// After a push that closed a particle, level 1 reads it (and steps and charges where `learn`) and gives the particle now open.
@@ -2291,16 +2331,16 @@ impl Level {
         Some(news)
     }
 
-    /// The same step run forward: each ring of the next unit's word released from the face. `draw` is a uniform word. Returns the
-    /// unit and the news its draw cost, which closure reads as it reads any place's.
-    pub fn release(&self, hist: &History, mut draw: impl FnMut() -> u64) -> (u8, i64) {
+    /// The same step run forward: each ring of the next unit's word released from the face at its clock's phase (`Clocks`).
+    /// Returns the unit and the news its release cost, which closure reads as it reads any place's.
+    pub fn release(&self, hist: &History, clocks: &mut Clocks) -> (u8, i64) {
         let hr = self.hashes(hist);
         let mut d = [0u8; DIGITS];
         let mut pre = PRE0;
         let mut news = 0i64;
         for k in 0..DIGITS {
             let (e, s, open) = self.ring_face(&hr, k, pre, &d[..k]);
-            let mut x = draw() % s;
+            let mut x = mulhi(clocks.turn(k), s);
             let mut pick = 0;
             for r in 0..RINGS[k] as usize {
                 if open >> r & 1 == 1 {
@@ -2614,6 +2654,47 @@ mod tests {
         }
         let heavy = parent_opened(&[0, 0, 0, 0, 5000], &np, u64::from(PARENT_MASS) << FACE_BITS);
         assert!(heavy[4] > -(ONE / 256) && heavy[0] < -8 * ONE, "{heavy:?}");
+    }
+
+    /// The skewed draw's shares count every 2^32 word once, nearer indices more; the balances take each position in its share's
+    /// proportion with no draw, and the same balances take the same positions.
+    #[test]
+    fn balances_take_each_position_in_its_share_with_no_draw() {
+        for n in [1, 2, 8, 37] {
+            let w: Vec<u128> = (0..n).map(|i| skew_share(i, n)).collect();
+            assert_eq!(w.iter().sum::<u128>(), 1 << SKEW_BITS, "{n}");
+            assert!(w.windows(2).all(|p| p[0] >= p[1]), "{n}: {w:?}");
+        }
+        let mut l = Level::new(8, false);
+        let mut seen = HashMap::new();
+        let share = [5u128, 3, 1, 1];
+        for _ in 0..1000 {
+            for k in l.owed_take(share.iter().enumerate().map(|(k, &w)| (k as u64, w)).collect(), 1) {
+                *seen.entry(k).or_insert(0u32) += 1;
+            }
+        }
+        assert_eq!([seen[&0], seen[&1], seen[&2], seen[&3]], [500, 300, 100, 100]);
+        let (mut a, mut b) = (Level::new(8, false), Level::new(8, false));
+        let open: Vec<(u64, u128)> = (0..40).map(|k| (k, skew_share(k as usize, 40))).collect();
+        for _ in 0..50 {
+            assert_eq!(a.owed_take(open.clone(), 3), b.owed_take(open.clone(), 3));
+        }
+        let mut c = Level::new(8, false);
+        let three = c.owed_take(open, 3);
+        assert_eq!(three.len(), 3);
+        assert!(three.windows(2).all(|p| p[0] != p[1]), "a position is taken once a round");
+    }
+
+    /// The writer's clocks fill the cube of the three rings evenly: over a thousand turns every cell of 5 x 7 x 9 is reached.
+    #[test]
+    fn the_writers_clocks_reach_every_word() {
+        let mut c = Clocks::new(0);
+        let mut hit = std::collections::HashSet::new();
+        for _ in 0..1000 {
+            let d: Vec<u64> = (0..DIGITS).map(|k| mulhi(c.turn(k), u64::from(RINGS[k]))).collect();
+            hit.insert(d);
+        }
+        assert_eq!(hit.len(), 5 * 7 * 9);
     }
 
     /// Fixed share on the stand-rest switch carries at most about `log2 k` bits of odds either way, and keeps even odds even.

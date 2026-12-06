@@ -335,8 +335,9 @@ impl<'c> CardLevel<'c> {
         Ok(out)
     }
 
-    /// Each stream continued `n` units from the units behind it, with the standing face run forward (`level_release`).
-    pub fn release(&mut self, level: &Level, n: u32, seed: u64) -> Result<Vec<u8>> {
+    /// Each stream continued `n` units from the units behind it, with the standing face run forward (`level_release`), each digit
+    /// released at its clock's phase (`holonics_hnn::level::Clocks`).
+    pub fn release(&mut self, level: &Level, n: u32) -> Result<Vec<u8>> {
         self.upload(level)?;
         let octet_of: Vec<u8> = (0..315u32)
             .map(|i| holonics_hnn::boundary::octet([(i / 63) as u8, (i / 9 % 7) as u8, (i % 9) as u8]).unwrap_or(255))
@@ -362,7 +363,6 @@ impl<'c> CardLevel<'c> {
                 &self.ex.ptr,
                 &self.open2.ptr,
                 &oo.ptr,
-                &seed,
                 &n,
                 &out.ptr,
                 &t1,

@@ -189,12 +189,9 @@ impl Estimate {
 
 pub struct Diet {
     slices: Vec<Slice>,
-    total: u32,
-    rng: u64,
     /// The reader of line L's pass (the engine's `StorePass`, December 4, §6): each slice's documents read on its golden walk, each to
     /// its end, and the slice read next the one whose own clock stands furthest behind, the clocks moved by the places read over the
-    /// slice's share of her news. Off, the passages are drawn at random as before.
-    reader: bool,
+    /// slice's share of her news. It is the diet's only reader: no passage is drawn.
     /// Each slice's tension, the news a place it delivered in the last lap read (`2^-16` of a bit), shared with the lap's loop; zero
     /// where unread.
     pub tension: std::sync::Arc<std::sync::Mutex<Vec<u64>>>,
@@ -237,7 +234,7 @@ pub struct Cursor {
 
 impl Diet {
     /// The diet's slices, and the worlds' (`tools/world_store.py`) at `world` passages in the diet's 100 where it is given.
-    pub fn open(dir: &str, seed: u64, world: Option<u32>) -> Res<Diet> {
+    pub fn open(dir: &str, world: Option<u32>) -> Res<Diet> {
         let mut slices = Vec::new();
         for (name, share) in DIET.into_iter().chain(world.map(|w| ("world", w))) {
             let file = File::open(format!("{dir}/DOCS_{name}.bin"))?;
@@ -253,25 +250,16 @@ impl Diet {
             let stride = golden_stride(docs.len() as u64);
             slices.push(Slice { name, share, file, docs, begun: 0, at: 0, stride, clock: 0, mass: PLACE, seen: 0 });
         }
-        let total = slices.iter().map(|s| s.share).sum();
         let n = slices.len();
         let law = Law { tau: vec![0; n], d: vec![0; n] };
         Ok(Diet {
             slices,
-            total,
-            rng: 0x9E37_79B9_7F4A_7C15 ^ seed,
-            reader: false,
             tension: std::sync::Arc::new(std::sync::Mutex::new(vec![0; n])),
             forget: false,
             law: Laws::new(law),
             section: 0,
             tick: 0,
         })
-    }
-
-    /// The reader on (`reader`).
-    pub fn read_by_tension(&mut self) {
-        self.reader = true;
     }
 
     /// The walk with forgetting on (`reader=2`).
@@ -281,7 +269,6 @@ impl Diet {
     }
 
     pub fn read_by_value(&mut self) {
-        self.reader = true;
         self.forget = true;
     }
 
@@ -340,13 +327,6 @@ impl Diet {
         Ok((si, off + at, take))
     }
 
-    fn rnd(&mut self) -> u64 {
-        self.rng ^= self.rng << 13;
-        self.rng ^= self.rng >> 7;
-        self.rng ^= self.rng << 17;
-        self.rng.wrapping_mul(0x2545_F491_4F6C_DD1D)
-    }
-
     pub fn slices(&self) -> usize {
         self.slices.len()
     }
@@ -358,27 +338,10 @@ impl Diet {
     /// The stream's next unit, whether a passage starts at it, and its slice.
     pub fn next(&mut self, c: &mut Cursor) -> Res<(u8, bool, u8)> {
         let mut start = false;
-        while c.pos >= c.bytes.len() && self.reader {
+        while c.pos >= c.bytes.len() {
             let (si, at, take) = self.read_next()?;
             c.bytes.resize(take as usize, 0);
             self.slices[si].file.read_exact_at(&mut c.bytes, at)?;
-            c.pos = 0;
-            c.slice = si as u8;
-            start = true;
-        }
-        while c.pos >= c.bytes.len() {
-            let mut x = (self.rnd() % u64::from(self.total)) as u32;
-            let mut si = 0;
-            while x >= self.slices[si].share {
-                x -= self.slices[si].share;
-                si += 1;
-            }
-            let d = (self.rnd() % self.slices[si].docs.len() as u64) as usize;
-            let (off, len) = self.slices[si].docs[d];
-            let take = len.min(PASSAGE);
-            let at = if len > take { self.rnd() % (len - take + 1) } else { 0 };
-            c.bytes.resize(take as usize, 0);
-            self.slices[si].file.read_exact_at(&mut c.bytes, off + at)?;
             c.pos = 0;
             c.slice = si as u8;
             start = true;

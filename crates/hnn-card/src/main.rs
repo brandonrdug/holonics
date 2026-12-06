@@ -264,7 +264,7 @@ fn print_by(tag: &str, by: &BTreeMap<String, (i64, u64)>) {
 }
 
 /// Each prompt continued `n` places on the card: its prompt read with no deposit, then the face run forward.
-fn write(lvl: &mut Level, cl: &mut level::CardLevel, panel: &[store::Prompt], n: u32, seed: u64) -> Res<Vec<Vec<u8>>> {
+fn write(lvl: &mut Level, cl: &mut level::CardLevel, panel: &[store::Prompt], n: u32) -> Res<Vec<Vec<u8>>> {
     let streams = cl.streams();
     let places = cl.places as usize;
     let saved = cl.save_hist()?;
@@ -278,7 +278,7 @@ fn write(lvl: &mut Level, cl: &mut level::CardLevel, panel: &[store::Prompt], n:
             }
         }
         cl.section(lvl, &input, false)?;
-        let w = cl.release(lvl, n, seed)?;
+        let w = cl.release(lvl, n)?;
         for s in 0..chunk.len() {
             out.push(w[s * n as usize..(s + 1) * n as usize].to_vec());
         }
@@ -519,10 +519,6 @@ fn live(args: &[String]) -> Res<()> {
         lvl.reopen_stores();
     }
     lvl.fuse = fuse;
-    // `seed=S` also seeds founding's draws, so arms from nothing can be read as the mean over seeds, each seed's draws alike in both
-    if let Some(sd) = o.get("seed").and_then(|v| v.parse::<u64>().ok()) {
-        lvl.rng ^= holonics_hnn::level::mix(sd, 2);
-    }
     // `arena=1`: founding by the arena (the formal record's §4): trials drawn by share, shares moved by the whole lap's saving,
     // fixed share, founding at the crossing of the cumulative saving over the description and the switch
     lvl.arena = o.get("arena").is_some_and(|v| v == "1");
@@ -575,12 +571,9 @@ fn live(args: &[String]) -> Res<()> {
     let held = o.get("held").map(|p| store::rows(p)).transpose()?.unwrap_or_default();
     let panel = o.get("panel").map(|p| store::prompts(p)).transpose()?.unwrap_or_default();
     // `world=W`: the worlds (the terrain's kinds and the unfolded chains, `tools/world_store.py`) as a slice of W in the diet's 100
-    let mut diet = store::Diet::open(store_dir, opt(&o, "seed", 1), o.get("world").and_then(|v| v.parse().ok()))?;
-    // `reader=1`: line L's reader (the engine's `StorePass`): each slice on its golden walk, the slice read next by its clock over
-    // its share of her news, no draw
-    if o.get("reader").is_some_and(|v| v == "1") {
-        diet.read_by_tension();
-    }
+    // the diet's reader, line L's (the engine's `StorePass`): each slice on its golden walk, the slice read next by its clock over its
+    // share of her news, no draw (`reader=1` names it, as before)
+    let mut diet = store::Diet::open(store_dir, o.get("world").and_then(|v| v.parse().ok()))?;
     // `reader=2`: the walk with forgetting (the formal thread's record of December 6, §1a): the read worth most, its estimates read
     // on this loop each lap
     let mut walk = None;
@@ -821,8 +814,7 @@ fn live(args: &[String]) -> Res<()> {
                 probe_rows(&lvl, &mut cl, &held)?;
             }
             if !panel.is_empty() {
-                let seed = u64::from(lvl.lap);
-                let w = write(&mut lvl, &mut cl, &panel, wn, seed)?;
+                let w = write(&mut lvl, &mut cl, &panel, wn)?;
                 save_writes(&format!("{out}/w_{}", lvl.lap), &panel, &w)?;
                 print_writes(&panel, &w, 1);
                 print_scores(lvl.lap, &panel, &w);
@@ -879,7 +871,7 @@ fn write_cmd(args: &[String]) -> Res<()> {
     // 24 warps a block: the section's kernels are bounded to 768 threads, as the live run reads them
     let mut cl = level::CardLevel::new(&card, r, card.multiprocessors, 24, 512)?;
     cl.load_stores(&stores.ok_or("a state without stores")?)?;
-    let w = write(&mut lvl, &mut cl, &panel, n, 1)?;
+    let w = write(&mut lvl, &mut cl, &panel, n)?;
     save_writes(&args[3], &panel, &w)?;
     print_writes(&panel, &w, 2);
     print_scores(lvl.lap, &panel, &w);
@@ -1265,22 +1257,15 @@ fn check(args: &[String]) -> Res<()> {
         .count()
         + usize::from(cpu.face_w != gpu.face_w || cpu.face_g2 != gpu.face_g2 || cpu.parent_g != gpu.parent_g);
     // the same face run forward: 256 units from the stream's end, the card's draw word for word
-    let seed = 7u64;
-    let mut rng = holonics_hnn::level::mix(seed, 1);
-    let mut draw = || {
-        rng ^= rng << 13;
-        rng ^= rng >> 7;
-        rng ^= rng << 17;
-        rng.wrapping_mul(0x2545_F491_4F6C_DD1D)
-    };
+    let mut clocks = holonics_hnn::level::Clocks::new(0);
     let mut cpu_w = Vec::new();
     for _ in 0..256 {
-        let (u, n) = cpu.release(&hist, &mut draw);
+        let (u, n) = cpu.release(&hist, &mut clocks);
         cpu_w.push(u);
         push(&mut hist, u, n);
         cpu.close(&mut hist, false);
     }
-    let gpu_w = cl.release(&gpu, 256, seed)?;
+    let gpu_w = cl.release(&gpu, 256)?;
     let wdiffer = (0..256).filter(|&j| cpu_w[j] != gpu_w[j]).count();
     println!("WRITE cpu  {}", shown(&cpu_w));
     println!("WRITE card {}", shown(&gpu_w[..256]));
