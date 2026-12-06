@@ -1418,3 +1418,23 @@ the line's bad seed (0.043 under it on seed 2) and closes the span across seeds 
 the fixed structure, no negative face, no held read over 1.55 at lap 250): the first two held, the third missed (seed 2 read 1.5272 at
 lap 250). `logface=1` joins the line: the walk with forgetting, the parent's opening at five, the still read at sixteen, the face's
 scale on its logarithm.
+
+## 58. On the new line one seed's runs vary as much as six seeds do: from nothing the span is the card's races, about 0.015 (WID, DET)
+
+The line (`still=16 open=parent logface=1`) from nothing, one binary, interleaved, 750 laps (`WID_*`, `WID.GUESS`, `S58.tsv`): seeds 1
+to 6 read 1.3863, 1.4040, 1.3704, 1.3910, 1.3678, 1.3665 (mean 1.3810, standard deviation 0.0152), and seed 1 twice more 1.3700 and
+1.4004, three runs of one seed with a deviation of 0.0152 as well. No run ended with a negative face (0 of 14). The seed adds nothing
+measurable: the span is the card's interleavings, which founding amplifies to about 0.015 by lap 750. Two runs differ by about 0.021,
+so six paired runs resolve about 0.018 at two deviations and twelve about 0.012; a change smaller than that is read at the fixed
+structure, a founding change by batches of twelve. With the fill-scaled upkeep (`upfill=1`) six seeds read 1.3674, 1.3716, 1.3783,
+1.3904, 1.3913, 1.3930 (mean 1.3820, paired differences averaging +0.001): it stays off. Guesses (the span across six seeds under
+0.02, seed 1's runs within 0.01, upfill within 0.005): the third held, the first two missed.
+
+Where two runs of one seed part (`DET`, the states after laps 1, 2 and 3): at lap 1 already the stores differ in a fifth of their
+live words, 25 contacts' exponents and the face differ. Every part the formal thread named (the counts' halving between deposits,
+the founding of sites in a full window, the block's shared steps) moves at the first lap. A schedule that makes the lap the grain
+(each stream reading the settled stores and its own deposits, the rest merged at the lap's end, the block's steps fused) would make
+runs repeat; it is not built. The guide takes the card as a medium whose outcomes need not repeat, the schedule costs cross-stream
+recency within a lap and a trial's first-lap evidence, and its build is a day. Founding's verdicts take batches of twelve meanwhile.
+Level 1's stores and future stores now take a token room where level 1 holds no contact and names no futures: at rooms of 2^27 they
+took about 6 GB of the card for nothing.
