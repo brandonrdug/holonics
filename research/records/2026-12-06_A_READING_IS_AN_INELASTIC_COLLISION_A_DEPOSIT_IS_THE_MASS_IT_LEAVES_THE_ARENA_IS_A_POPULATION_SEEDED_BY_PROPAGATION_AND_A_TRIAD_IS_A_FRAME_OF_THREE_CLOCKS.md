@@ -658,6 +658,32 @@ with 0.33 to 2.0 million claims denied a lap.
   slice of sections read with no deposit (one in sixteen; burst.py's slice found the held best): a few hundred values and about
   6 percent of the diet's deposits, no store memory. The slow row comes after it, read through that learned form, if it falls short.
 
+## 4i. The face's scale moves on its logarithm, by a ratio whose logarithm is odd
+
+The face reads `z = F Σ_c w_c ℓ_c` on each ring by reach, `F` the ring's shared scale and `w` each contact's own exponent (signed,
+since under `by_gain` a parent's coefficient is its exponent less its children's). The face is unchanged under `(F, w) → (−F, −w)`
+and under `(F, w) → (aF, w/a)`. On the card (the lead) a step carried the pair across zero: ring 0's face read negative at every
+reach, and while `F` passed zero the ring's face was flat (one run's held rows read 7.52 bits an octet at lap 500, near uniform;
+lap-250 spikes of 1.55 to 1.72 against about 1.46 in runs without the still read; three of five runs of the line ended negative).
+
+* **A scale's coordinate is its logarithm.** `F = e^φ`, `φ` stepped on the covector `g_φ = F g_F`, which no move can carry to
+  zero; the sign is the contacts' alone. Near small `F` the move slows by `F`, so the overshoot that crossed is gone.
+* **The move is the Cayley ratio** `F ← F (2 + x)/(2 − x)`, `x` the step in `φ`: positive for `|x| < 2`
+  (`cayley_ratio_pos`), undone exactly by the opposite move (`cayley_step_reverses`), rational, and second order in `e^x`. Its
+  logarithm is odd in `x` (`cayley_log_odd`), so moves without bias leave `ln F` without drift; the linear form
+  `F ← F(1 + x)` drifts by `ln(1 + x) = x − x²/2 + …`, and on the card, with a block's 24 warps adding moves read from one `F`,
+  it collapsed `F` past reach 6 to 0.03 to 0.06 against the line's 0.3 to 0.45. Each warp's move is one place's step, applied
+  by a compare-and-swap so the 24 places in flight compose as products, as the CPU's places do in sequence.
+* **The gauge is fixed each section.** A move on `ln F` is scale-free and a root-square move on `w` is not, so the pair slid
+  along `(aF, w/a)`: `F` past reach 3 fell to 0.005 to 0.1 while `w` rose to its bound of 16. At each section's close each ring's
+  standing `w` are divided by their mean `|w|` and every reach's `F` multiplied by it, the face unchanged; each `w`'s running
+  square takes the factor squared (its covector scales with `F`), `F`'s none (`g_φ` is invariant).
+* **Read** (the lead; one batch, three seeds from nothing, 750 laps): held rows 1.3875, 1.3820, 1.3887 (spread 0.0067) against
+  the line's 1.3859, 1.4254, 1.3842 (spread 0.041); at the fixed structure 1.3869/1.3629, level with the line. No run ended with
+  a negative face. Founding's span across seeds closed sixfold: the crossings, landing in founding's window, were much of it. The
+  fill-scaled upkeep, under the line in every seed on the old face, did not hold on top (1.3944, 1.4145, 1.3656), nor add deep
+  contacts early; its earlier gain was likely founding against faces broken by crossings. The face on its logarithm joins the line.
+
 ## 5. The navigator's upkeep (ask 4)
 
 A navigator `(t, a, d)` among `U` units pays:
