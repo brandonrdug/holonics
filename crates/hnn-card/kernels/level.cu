@@ -166,6 +166,17 @@ __device__ __forceinline__ u64 face(const i64* z, int m, u32 open, u64* e, const
 
 __device__ __forceinline__ i64 codeq(u64 s, u64 e, const u64* T) { return lgq(s, T) - lgq(e ? e : 1, T); }
 
+// The face's expected code over its open digits (its entropy), in 2^-16 of a bit: each digit's code at its own share (the field's ruler).
+// [0..9) the code, entropy, deepest holder and holders; [9..18) tension, flow and loudness by ring; [18..22) the two contacts in
+// most tension over the three rings, each with its share
+#define FIELD_WORDS 22
+__device__ __forceinline__ i64 entq(u64 s, const u64* e, int m, u32 open, const u64* T) {
+    i64 h = 0;
+    for (int r = 0; r < m; r++)
+        if ((open >> r) & 1) h += (i64)(((e[r] << FB) / s) * (u64)codeq(s, e[r], T)) >> FB;
+    return h;
+}
+
 __device__ __forceinline__ int bucketq(u32 c) {
     return c == 0 ? 0 : c == 1 ? 1 : c == 2 ? 2 : c <= 4 ? 3 : c <= 8 ? 4 : c <= 16 ? 5 : c <= 32 ? 6 : 7;
 }
@@ -272,6 +283,11 @@ __device__ __forceinline__ void collide(int* w, u64* M, i64* P, i64 g, u64 f, u6
 
 __device__ __forceinline__ int wmax(int v) {
     for (int o = 16; o > 0; o >>= 1) v = max(v, __shfl_xor_sync(0xffffffffu, v, o));
+    return v;
+}
+
+__device__ __forceinline__ i64 wmax64(i64 v) {
+    for (int o = 16; o > 0; o >>= 1) v = max(v, (i64)__shfl_xor_sync(0xffffffffu, (long long)v, o));
     return v;
 }
 
@@ -1513,39 +1529,24 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_release(u32* hist_all
 
 // The face of ring k after the digits chained into `pre`, over the standing contacts that hold the place (the writer's face, as
 // level_release reads it): each open residue's mass in `e` and their sum returned; `dep` the sources of the deepest one there.
-__device__ u64 probe_face(const Tables& tab, const Contacts* cs, const int* w0, const u64* LG, const u64* EX, u32 nc, int lane,
-                          const u64 hr[2], const bool act[2], int k, u64 pre, u32 open, u64 e[9], int* dep_out) {
-    const int m = RING[k];
+// The face's exponent on a ring from its holders' counts (the law `probe_face` reads, taken out so the field's ruler reads it again
+// after one deposit of the arrived unit): each holder's code from its counts, opened at its parent's law, by gain, weighed and
+// summed over the warp. Where `vq` is given it takes each of this lane's holders' push, its weighed term of the exponent unit by
+// unit (zero where it holds no site), and `vs` their sum over the warp.
+__device__ __forceinline__ void face_exponent(const Contacts* cs, const int* w0, const u64* LG, u32 nc, int lane, int k, int m,
+                                              const int slot[2], u32 cn[2][9], int rr, i64 z[9], i64 (*vq)[9] = nullptr,
+                                              i64* vs = nullptr) {
     i64 zp[9], ell[2][9], wq[2];
-    int slot[2];
-    u32 cn[2][9];
-    for (int r = 0; r < 9; r++) {
-        zp[r] = ell[0][r] = ell[1][r] = 0;
-        cn[0][r] = cn[1][r] = 0;
-    }
-    int dep = 0;
+    for (int r = 0; r < 9; r++) zp[r] = ell[0][r] = ell[1][r] = 0;
     for (int q = 0; q < 2; q++) {
-        int c = lane + 32 * q;
-        slot[q] = -1;
+        const int c = lane + 32 * q;
         wq[q] = 0;
-        if (!act[q]) continue;
-        u64 key = mix(hr[q], mix(pre, (u64)k + 77));
-        int s = find_site(tab.t[k], tab.room[k], k, key, cs->uid[c]);
-        if (s < 0) continue;
-        slot[q] = s;
-        dep = max(dep, __popc(cs->mask[c]));
-        const u32* sl = tab.t[k] + (u64)s * SLOTW[k];
-        u32 tot = 0, cnt[9];
-        for (int r = 0; r < m; r++) {
-            cnt[r] = count_of(sl, r);
-            tot += cnt[r];
-        }
-        i64 lt = lgq((u64)(PRIOR * tot + m), LG);
+        if (slot[q] < 0) continue;
+        u32 tot = 0;
+        for (int r = 0; r < m; r++) tot += cn[q][r];
+        const i64 lt = lgq((u64)(PRIOR * tot + m), LG);
         wq[q] = w0[(c * DIGITS + k) * BUCKETS + bucketq(tot)];
-        for (int r = 0; r < m; r++) {
-            ell[q][r] = lgq((u64)(PRIOR * cnt[r] + 1), LG) - lt;
-            cn[q][r] = cnt[r];
-        }
+        for (int r = 0; r < m; r++) ell[q][r] = lgq((u64)(PRIOR * cn[q][r] + 1), LG) - lt;
     }
     int pslot[2];
     u32 pcn[2][9];
@@ -1554,15 +1555,104 @@ __device__ u64 probe_face(const Tables& tab, const Contacts* cs, const int* w0, 
     for (int q = 0; q < 2; q++)
         if (slot[q] >= 0)
             for (int r = 0; r < m; r++) zp[r] += wq[q] * ell[q][r];
-    i64 z[9];
-    const int rr = min(wmax(dep), REACH - 1);
+    if (vq)
+        for (int q = 0; q < 2; q++)
+            for (int r = 0; r < 9; r++) vq[q][r] = slot[q] >= 0 && r < m ? (wq[q] * ell[q][r]) >> FB : 0;
     const i64 f = w0[NW + k * REACH + (cs->reach == 2 ? 0 : rr)];
     for (int r = 0; r < m; r++) {
         z[r] = wsum(zp[r]) >> FB;
+        if (vs) vs[r] = z[r];
         if (cs->reach) z[r] = (z[r] * f) >> FB;
     }
+}
+
+// The field's measures on a ring beyond the code (main.rs `field=1`), written where `fx` is given: [0] the place's tension, the push
+// of its holders that cancels in their sum, `Σ_c |v_c|² − |Σ_c v_c|²` in the face's own measure over the open units, each push
+// centred there (positive where the holders' pushes oppose, negative where they cohere; atlas `receiver.half-is-incoherence`,
+// `receiver.two-receivers-meet-keep-heat`); [1] the flow, the code the arrived unit sheds when every holder takes one deposit of it
+// (the port's flow beside the news, its effort: atlas `wave.emanation-infall-split`); [2] the loudness, the count the deepest holder
+// has heard; [3], [4] this lane's two contacts' shares of the tension, `⟨v_c, v_c − Σ_d v_d⟩`. Squares in 2^-16 of a bit squared.
+#define FX_WORDS 5
+__device__ u64 probe_face(const Tables& tab, const Contacts* cs, const int* w0, const u64* LG, const u64* EX, u32 nc, int lane,
+                          const u64 hr[2], const bool act[2], int k, u64 pre, u32 open, u64 e[9], int* dep_out,
+                          u32* hold_out = nullptr, int* deep_out = nullptr, int unit = -1, i64* fx = nullptr) {
+    const int m = RING[k];
+    int slot[2];
+    u32 cn[2][9];
+    for (int r = 0; r < 9; r++) cn[0][r] = cn[1][r] = 0;
+    int dep = 0;
+    for (int q = 0; q < 2; q++) {
+        int c = lane + 32 * q;
+        slot[q] = -1;
+        if (!act[q]) continue;
+        u64 key = mix(hr[q], mix(pre, (u64)k + 77));
+        int s = find_site(tab.t[k], tab.room[k], k, key, cs->uid[c]);
+        if (s < 0) continue;
+        slot[q] = s;
+        dep = max(dep, __popc(cs->mask[c]));
+        const u32* sl = tab.t[k] + (u64)s * SLOTW[k];
+        for (int r = 0; r < m; r++) cn[q][r] = count_of(sl, r);
+    }
+    // the field's ruler (main.rs `field=1`): the contacts with a site here, a bit each, and the deepest of them (most sources, the
+    // first in the level's order among equals)
+    int mine = -1, mc = 64;
+    for (int q = 0; q < 2; q++) {
+        const int c = lane + 32 * q, p = __popc(cs->mask[c]);
+        if (slot[q] >= 0 && (p > mine || (p == mine && c < mc))) mine = p, mc = c;
+    }
+    const int top = wmax(mine);
+    const int dc = top < 0 ? -1 : -wmax(-(mine == top ? mc : 64));
+    if (hold_out) {
+        hold_out[0] = __ballot_sync(0xffffffffu, slot[0] >= 0);
+        hold_out[1] = __ballot_sync(0xffffffffu, slot[1] >= 0);
+        *deep_out = dc;
+    }
+    const int rr = min(wmax(dep), REACH - 1);
+    i64 z[9], vq[2][9], vs[9];
+    if (fx)
+        face_exponent(cs, w0, LG, nc, lane, k, m, slot, cn, rr, z, vq, vs);
+    else
+        face_exponent(cs, w0, LG, nc, lane, k, m, slot, cn, rr, z);
     *dep_out = rr;
-    return face(z, m, open, e, EX);
+    const u64 s = face(z, m, open, e, EX);
+    if (fx && unit >= 0) {
+        // the tension: each push centred in the face's measure, then its square less its pairing with the sum
+        i64 mq[9], vbar = 0, cq[2] = {0, 0};
+        for (int r = 0; r < 9; r++) {
+            mq[r] = r < m ? (i64)((e[r] << FB) / s) : 0;
+            vbar += (mq[r] * vs[r]) >> FB;
+        }
+        for (int q = 0; q < 2; q++) {
+            i64 cbar = 0;
+            for (int r = 0; r < m; r++) cbar += (mq[r] * vq[q][r]) >> FB;
+            for (int r = 0; r < m; r++) {
+                const i64 d = vq[q][r] - cbar;
+                cq[q] += (((mq[r] * d) >> FB) * (d - (vs[r] - vbar))) >> FB;
+            }
+            if (slot[q] < 0) cq[q] = 0;
+        }
+        // the flow
+        u32 tq[2] = {0, 0}, cn2[2][9];
+        for (int q = 0; q < 2; q++)
+            for (int r = 0; r < 9; r++) {
+                cn2[q][r] = cn[q][r];
+                tq[q] += cn[q][r];
+            }
+        for (int q = 0; q < 2; q++)
+            if (slot[q] >= 0 && cn2[q][unit] < 0xFFFFu) cn2[q][unit]++;
+        i64 z2[9];
+        u64 e2[9];
+        face_exponent(cs, w0, LG, nc, lane, k, m, slot, cn2, rr, z2);
+        const u64 s2 = face(z2, m, open, e2, EX);
+        const int src = dc < 0 ? 0 : dc % 32;
+        const u32 l0 = __shfl_sync(0xffffffffu, tq[0], src), l1 = __shfl_sync(0xffffffffu, tq[1], src);
+        fx[0] = wsum(cq[0] + cq[1]);
+        fx[1] = codeq(s, e[unit], LG) - codeq(s2, e2[unit], LG);
+        fx[2] = dc < 0 ? 0 : (dc < 32 ? l0 : l1);
+        fx[3] = cq[0];
+        fx[4] = cq[1];
+    }
+    return s;
 }
 
 // A probe of her rows with no deposit (main.rs `observe … probe=1`): at every place the arrived octet's code at the writer's face,
@@ -1572,7 +1662,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_probe(const unsigned 
                                          Delays* dl, Tables tab, const Contacts* __restrict__ cs, const int* __restrict__ w0,
                                          const u64* __restrict__ LG, const u64* __restrict__ EX,
                                          const unsigned short* __restrict__ open2, const unsigned char* __restrict__ octet_of,
-                                         int* out_code, u64* out_foreign, unsigned char* out_reach) {
+                                         int* out_code, u64* out_foreign, unsigned char* out_reach, int* out_field) {
     __shared__ u32 shist[32][LAGS];
     extern __shared__ unsigned char dyn[];
     Delays* sdl = (Delays*)dyn;
@@ -1595,6 +1685,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_probe(const unsigned 
                 out_code[stream * places + j] = 0;
                 out_foreign[stream * places + j] = 0;
                 out_reach[stream * places + j] = 0;
+                for (int k = 0; k < FIELD_WORDS; k++) out_field[(stream * places + j) * FIELD_WORDS + k] = 0;
             }
             continue;
         }
@@ -1625,15 +1716,29 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_probe(const unsigned 
         i64 news = 0;
         u64 e0[9], e[9];
         int dep0 = 0, dep = 0;
-        const u64 s0 = probe_face(tab, cs, w0, LG, EX, nc, lane, hr, act, 0, 0x5151, (1u << RING[0]) - 1, e0, &dep0);
-        news += codeq(s0, e0[dg[0]], LG);
+        // the field: each ring's code and the face's own expected code (its entropy) there, along the arrived word, in 2^-16 of a bit;
+        // the deepest contact with a site on the first ring, and every contact with one
+        int fc[3], fh[3], deep = -1;
+        u32 hold[2] = {0, 0};
+        i64 fx[3][FX_WORDS];
+        const u64 s0 = probe_face(tab, cs, w0, LG, EX, nc, lane, hr, act, 0, 0x5151, (1u << RING[0]) - 1, e0, &dep0, hold, &deep, dg[0],
+                                  fx[0]);
+        fc[0] = (int)codeq(s0, e0[dg[0]], LG);
+        fh[0] = (int)entq(s0, e0, RING[0], (1u << RING[0]) - 1, LG);
+        news += fc[0];
         {
             u64 pre = mix(0x5151, (u64)dg[0] + 1);
-            u64 s1 = probe_face(tab, cs, w0, LG, EX, nc, lane, hr, act, 1, pre, (1u << RING[1]) - 1, e, &dep);
-            news += codeq(s1, e[dg[1]], LG);
+            u64 s1 = probe_face(tab, cs, w0, LG, EX, nc, lane, hr, act, 1, pre, (1u << RING[1]) - 1, e, &dep, nullptr, nullptr, dg[1],
+                                fx[1]);
+            fc[1] = (int)codeq(s1, e[dg[1]], LG);
+            fh[1] = (int)entq(s1, e, RING[1], (1u << RING[1]) - 1, LG);
+            news += fc[1];
             pre = mix(pre, (u64)dg[1] + 1);
-            u64 s2 = probe_face(tab, cs, w0, LG, EX, nc, lane, hr, act, 2, pre, open2[dg[0] * 7 + dg[1]], e, &dep);
-            news += codeq(s2, e[dg[2]], LG);
+            const u32 op2 = open2[dg[0] * 7 + dg[1]];
+            u64 s2 = probe_face(tab, cs, w0, LG, EX, nc, lane, hr, act, 2, pre, op2, e, &dep, nullptr, nullptr, dg[2], fx[2]);
+            fc[2] = (int)codeq(s2, e[dg[2]], LG);
+            fh[2] = (int)entq(s2, e, RING[2], op2, LG);
+            news += fc[2];
         }
         // the face's mass on the octets that are no text, over its whole word
         u64 foreign = 0;
@@ -1659,6 +1764,34 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_probe(const unsigned 
             out_code[stream * places + j] = (int)news;
             out_foreign[stream * places + j] = foreign;
             out_reach[stream * places + j] = (unsigned char)dep0;
+            int* f = out_field + (stream * places + j) * FIELD_WORDS;
+            for (int k = 0; k < 3; k++) {
+                f[k] = fc[k];
+                f[3 + k] = fh[k];
+            }
+            f[6] = deep;
+            f[7] = (int)hold[0];
+            f[8] = (int)hold[1];
+            for (int k = 0; k < 3; k++)
+                for (int v = 0; v < 3; v++) f[9 + 3 * v + k] = (int)fx[k][v];
+        }
+        // the two contacts whose pushes the others cancel most over the three rings (the lowest index among equals)
+        {
+            i64 key[2];
+            for (int q = 0; q < 2; q++) {
+                const int c = lane + 32 * q;
+                const i64 h = fx[0][3 + q] + fx[1][3 + q] + fx[2][3 + q];
+                key[q] = c < (int)nc && h > 0 ? h * MAXC + (MAXC - 1 - c) : -1;
+            }
+            const i64 k1 = wmax64(max(key[0], key[1]));
+            const i64 k2 = wmax64(max(key[0] == k1 ? -1 : key[0], key[1] == k1 ? -1 : key[1]));
+            if (lane == 0) {
+                int* f = out_field + (stream * places + j) * FIELD_WORDS;
+                f[18] = k1 < 0 ? -1 : (int)(MAXC - 1 - k1 % MAXC);
+                f[19] = k1 < 0 ? 0 : (int)(k1 / MAXC);
+                f[20] = k2 < 0 ? -1 : (int)(MAXC - 1 - k2 % MAXC);
+                f[21] = k2 < 0 ? 0 : (int)(k2 / MAXC);
+            }
         }
         __syncwarp();
         if (lane == 0) {

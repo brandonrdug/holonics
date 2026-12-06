@@ -105,6 +105,20 @@ impl Default for Contacts {
     }
 }
 
+/// The field's words a place (kernel `FIELD_WORDS`): each ring's code, each ring's expected code, the deepest contact with a site on
+/// the first ring, and the contacts with one there, two words of bits; then by ring the tension (the holders' push that cancels in
+/// their sum), the flow (the code the arrived unit sheds after one deposit of it at every holder) and the loudness (the deepest
+/// holder's count); then the two contacts whose push the others cancel most, each with its share.
+pub const FIELD_WORDS: usize = 22;
+
+/// A probe's reading, place by place (`CardLevel::probe`).
+pub struct Probe {
+    pub code: Vec<i32>,
+    pub foreign: Vec<u64>,
+    pub reach: Vec<u8>,
+    pub field: Vec<i32>,
+}
+
 /// The card's side of a level: its stores, its streams' units behind, and the buffers a section reads and writes.
 pub struct CardLevel<'c> {
     pub card: &'c Card,
@@ -260,8 +274,9 @@ impl<'c> CardLevel<'c> {
     }
 
     /// A probe of `input` with no deposit (`level_probe`): every place's code at the writer's face in `2^-16` of a bit, its face's
-    /// mass on the octets that are no text in `2^-48`, and its reach on the first ring. The streams' units behind are put back.
-    pub fn probe(&mut self, level: &Level, input: &[u16]) -> Result<(Vec<i32>, Vec<u64>, Vec<u8>)> {
+    /// mass on the octets that are no text in `2^-48`, its reach on the first ring and its field. The streams' units behind are put
+    /// back.
+    pub fn probe(&mut self, level: &Level, input: &[u16]) -> Result<Probe> {
         assert_eq!(input.len(), self.streams() * self.places as usize);
         self.upload(level)?;
         let saved = self.save_hist()?;
@@ -269,6 +284,7 @@ impl<'c> CardLevel<'c> {
         let n = self.streams() * self.places as usize;
         let foreign: Buffer<u64> = Buffer::zeroed(n)?;
         let reach: Buffer<u8> = Buffer::zeroed(n)?;
+        let field: Buffer<i32> = Buffer::zeroed(n * FIELD_WORDS)?;
         let tables = Tables { t: [self.sites[0].ptr, self.sites[1].ptr, self.sites[2].ptr], room: self.rooms };
         let k = self.module.kernel("level_probe")?;
         let shared = self.warps * (DELAY_BYTES + NAV_BYTES) as u32;
@@ -292,10 +308,11 @@ impl<'c> CardLevel<'c> {
                 &self.code.ptr,
                 &foreign.ptr,
                 &reach.ptr,
+                &field.ptr,
             ],
         )?;
         self.card.sync()?;
-        let out = (self.code.all()?, foreign.all()?, reach.all()?);
+        let out = Probe { code: self.code.all()?, foreign: foreign.all()?, reach: reach.all()?, field: field.all()? };
         self.load_hist(&saved)?;
         Ok(out)
     }
