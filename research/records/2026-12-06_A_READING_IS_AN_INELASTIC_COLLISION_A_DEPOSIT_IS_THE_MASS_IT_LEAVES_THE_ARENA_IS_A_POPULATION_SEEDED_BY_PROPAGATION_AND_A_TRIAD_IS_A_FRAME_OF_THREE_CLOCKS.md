@@ -484,7 +484,7 @@ and rest empties its stores. The line keeps those contacts, and they carry its h
   * with the exponent at 0.6 beside the parent's 0.4: the exponent already pulls the site toward its parent, so the opening's
     mass falls. `G = 5` is best: +2,005 to +2,429 in lap 1 against −292 to −673, a debt of 23,000 to 24,000 against 42,000 to
     44,000, and a late rate 3 to 4 percent above the uniform opening; `G = 20` is 3 to 4 percent below it late and `G = 80` 23 to
-    25 percent below. The mass is the family's spread read on the face, not on the counts alone (agent-inferred from one sweep).
+    25 percent below. At a fixed exponent the face's best mass sits below the family's spread; §4e reads the mass from the counts instead.
 * **A trial leaves when a candidate of higher share needs its slot, not at a level.** At the parent opening a worthwhile trial
   reads positive from its first lap, but at 0.43 to 0.47 of its later rate in lap 1 and 0.85 to 0.86 by lap 20, so an exit at a
   level drops it while it learns. The Thompson draw by share already prices the card's trial slots; that is the exit.
@@ -515,12 +515,60 @@ against the line with the parent's 1.3822, 1.3643, 1.3636 (spread 0.058 against 
   opened at 1): from `G` = 1, 5 and 40 the descent joins one path within the first lap, at exponent 0.6 to 6.4, 5.7, 5.2, 4.9 at
   laps 1, 5, 20, 60 (the sweep's best fixed mass is 5) and at exponent 1 to 19.5, 17.6, 18.2, 18.3 (best 20); its saving at laps
   41 to 60 is 4,994 and 5,616 bits a lap against the best fixed mass's 4,993 and 5,610.
+  On the card, among contacts that share the place, the descent fell on every ring and lost the opening's gain (§4e).
 * **The mass and the exponent pull the same way.** Both draw the site toward its parent, so stepped each on its own mass they
   can trade against each other. Where they do, the pair takes one collision step with a 2 × 2 mass, `M ← λM + g gᵀ`,
   `Δ = −M⁻¹ g` (not simulated).
 * **Site-by-site release** is §4a's capped odds at a site's scale: a site keeps a leaky balance of what its counts save on the
   face against reading its parent (`l = ln q_P` at that place), less its store's upkeep, and goes back to its parent when the
   balance falls below zero. At exponent 1 the balance's rate is `r_s D(p̂_s ‖ q_P)` a lap.
+
+## 4e. The opening mass is the family's spread, read from its counts
+
+The descent of §4d, built (the lead; `ln G` per ring, the covector over the standing parent-opened sites with each site's
+coefficient its exponent less its children's under `by_gain`), fell on every ring: `G` 3.67, 2.08, 0.37 at lap 50 and 1.91, 0.73,
+0.08 at lap 500 on rings 5, 7, 9, and held rows read 1.3991 and 1.3759 at laps 250 and 500 against the opening at five's 1.3925
+and 1.3708. With each site's exponent alone in place of that coefficient it fell to 0.41, 0.025, 0.000 by lap 50.
+
+* **Young and grown sites want different masses at a fixed exponent, and the descent still finds the held best.** Receipt
+  [`burst.py`](receipts/2026-12-06_standing_parts/burst.py) (rare.py's family read in documents of 2,000 places, each child's law
+  drawn afresh in each document around its corpus law, spread `β`; one pass reads every mass of a grid, since the counts do not
+  depend on it; exponent 0.6): sites under 32 counts read best at `G = 10`, sites at 128 or more best at the grid's floor 0.5, all
+  places and 30 fresh documents read with no deposit both best at 5, at `β` = ∞, 30 and 10. The descent over every place ends at
+  4.81, 4.70, 4.44; read only on a tenth of the documents, read with no deposit, at 4.81, 4.69, 4.35. A young-only read would take
+  10 and lose overall; a mass that falls with the count would redo what `G/(W + G)` already does.
+* **The split is the exponent's.** One exponent pulls a site toward its parent at every age, so at grown sites it flattens what
+  their counts know and they ask the mass to sharpen them back. Freed, the split goes. Receipt
+  [`spread.py`](receipts/2026-12-06_standing_parts/spread.py) (rare.py's world, 40 laps, two seeds; the face `ln q_P + θ(l − ln q_P)`
+  with `θ` on the collision step): with the mass stepped beside it, `θ` goes to 1.03 and `G` to 18.3 and 19.9; with `G` fixed at 5,
+  `θ` climbs only to 0.84 and the late laps read 5,216 and 4,957 bits a lap against 5,455 and 5,210.
+* **So the mass is read where no exponent enters: the family's own counts.** Under a spread `G` a site's dispersion about its
+  parent's law, `X_s = Σ_x (p̂_s(x) − q(x))²/q(x)`, has `E[X_s]/(K − 1) = (1 + v_s G)/(1 + G)` with `v_s = Σw²/(Σw)²` its inverse
+  reach (`1/W` before any halving; `Σw²` kept as a second count, one a deposit, a quarter at a halving). Pooled over the family's
+  `n` sites with `A = Σ X_s/(K − 1)` and `V = Σ v_s`, `A(1 + G) = n + G V`, so
+
+      G = (n − A)/(A − V)                                                (`family_spread_from_dispersion`)
+
+  read at each lap's end over sites of 16 counts or more, with no step and no mass. In the receipt it reads 20.2 and 23.0 (true
+  20; sites under 16 counts pull it to 13 and 18, their few-count terms at small `q` being heavy), and with it `θ` goes to 1.05 and
+  1.06 and the late laps read 5,456 and 5,209, level with the pair stepped together.
+* **On the card** the exponents stay between 0.2 and 0.8 because contacts share each place. The falling mass is then the mass
+  undoing that sharing at grown sites, which it cannot do. Two reads decide it there: the diet's news with deposits for the
+  learned mass against five (if the learned mass wins there and loses on the held rows, the diet and the held rows want different
+  masses, and the counts' read settles between them), and the counts' mass against five at one structure. Whether the counts'
+  mass beats five rests on the exponents rising to meet it, which no receipt here reads with contacts that share a place.
+* **Read on the card** (the lead; the counts' read per ring as each site passes 16 and 64 counts, before any halving, so
+  `v = 1/W`): `G` on rings 5, 7, 9 reads 8.37, 7.43, 71.1 at lap 50, 5.26, 5.90, 21.6 at lap 250 and 4.14, 4.10, 19.6 at lap 500;
+  held rows 1.3960 and 1.3726 at laps 250 and 500 against five's 1.3925 and 1.3708. The diet's news with deposits, laps 251 to 500:
+  the counts' mass 1.0276, five 1.0276, the descent's 1.0228, the line without the opening 1.0354. The descent wins the diet by
+  0.005 and loses the held rows by 0.005: the two reads want different masses, and five stays.
+* **Why the two reads differ.** The halving makes every grown site a recency estimate, its last few hundred arrivals weighted by
+  halves. Read with deposits, those counts hold the current document's own earlier places, and trusting them pays; read with no
+  deposit on fresh documents, they hold other documents, and drawing them toward the parent's longer law pays. burst.py did not
+  show it because its documents touch each deep site only a few times, where text repeats its own contexts. One mass cannot serve
+  both; each site needs §2's two crystals: the halved counts as the fast one, what each halving drops gathered into a slow one
+  opened at the parent with the counts' mass, the fast one opened at the slow one with its own mass read on the diet. The held rows
+  then read the slow crystal and the diet both (derived, not simulated; one more count row on sites past their first halving).
 
 ## 5. The navigator's upkeep (ask 4)
 

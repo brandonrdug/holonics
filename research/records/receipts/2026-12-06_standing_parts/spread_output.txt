@@ -1,0 +1,15 @@
+The family's spread from its counts (true 20), and the exponent and the mass together; rare.py's world, 40 laps
+  seed 1
+    G fixed at 5                 lap 1 exponent 0.73 G 5.0, lap 5 exponent 0.78 G 5.0, lap 20 exponent 0.80 G 5.0, lap 40 exponent 0.84 G 5.0;  lap 1 2474, laps 31-40 5216
+    G stepped with the exponent  lap 1 exponent 0.96 G 16.8, lap 5 exponent 1.04 G 18.2, lap 20 exponent 1.02 G 19.5, lap 40 exponent 1.03 G 18.3;  lap 1 2653, laps 31-40 5455
+    G read from the counts       lap 1 exponent 0.73 G 21.4, lap 5 exponent 1.05 G 20.8, lap 20 exponent 1.01 G 20.2, lap 40 exponent 1.05 G 20.2;  lap 1 2474, laps 31-40 5456
+    moment read over 19565 sites with W >=   2: G = 13.07
+    moment read over  5140 sites with W >=  16: G = 20.16
+    moment read over   600 sites with W >= 128: G = 19.56
+  seed 2
+    G fixed at 5                 lap 1 exponent 0.69 G 5.0, lap 5 exponent 0.79 G 5.0, lap 20 exponent 0.80 G 5.0, lap 40 exponent 0.84 G 5.0;  lap 1 2216, laps 31-40 4957
+    G stepped with the exponent  lap 1 exponent 0.91 G 17.3, lap 5 exponent 1.06 G 19.4, lap 20 exponent 1.01 G 18.8, lap 40 exponent 1.03 G 19.9;  lap 1 2334, laps 31-40 5210
+    G read from the counts       lap 1 exponent 0.69 G 22.1, lap 5 exponent 1.09 G 24.9, lap 20 exponent 1.04 G 24.2, lap 40 exponent 1.06 G 23.0;  lap 1 2216, laps 31-40 5209
+    moment read over 19576 sites with W >=   2: G = 17.60
+    moment read over  5096 sites with W >=  16: G = 22.98
+    moment read over   599 sites with W >= 128: G = 22.95
