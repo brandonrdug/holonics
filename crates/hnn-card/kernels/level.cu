@@ -75,6 +75,7 @@ struct Contacts {
     u32 transport;   // a fill's release passes up and a new site is seeded from the site above (level.rs `transport`)
     u32 navs[NAVS];  // the navigators the level's contacts read, each once (level.rs `navigators_read`), 0 for an empty place
     u32 nslot[MAXC]; // each contact's navigators as places in `navs`, one more, an octet apart (0: none)
+    u32 whole;       // a trial's saving measured on the whole section, not its second half (level.rs `arena`)
 };
 
 // A ring's index as a type, so a ring's body is compiled for its own count of sites.
@@ -813,7 +814,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                                          Tables1 t1, const Contacts1* __restrict__ c1, const int* __restrict__ w10,
                                          const u64* __restrict__ g10, int* out_w1, u64* out_g1, i64* out_news1,
                                          const unsigned char* __restrict__ octet_of, u32* out_trace, unsigned long long* out_flow,
-                                         unsigned long long* out_cycles, int* census_delta, const i64* __restrict__ p0, i64* out_p, Leak leak) {
+                                         unsigned long long* out_cycles, int* census_delta, const i64* __restrict__ p0, i64* out_p, Leak leak, i64* out_learn) {
     // the warps' clock cycles by phase (main.rs TRACE `cycles`): the contacts' keys, the sites' lookups, the face and its steps,
     // the deposits, and the rest of a place (its rings behind, its closure)
     __shared__ unsigned long long scyc[5];
@@ -823,6 +824,11 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
     __shared__ int sw[NWF];
     __shared__ u64 sh[NWF];
     __shared__ i64 ssave[MAXC], sloo[MAXC];
+    // under the arena, each contact's expected learning this section: a deposit at a site of N counts on K residues carries
+    // ((K - 1)/2) log2((N + 1 + K)/(N + K)) (the formal record's §4a; level.rs `Level::arena_lap`), read on a site's first fill only:
+    // past its first halving a site's counts saw between half and whole, and what it pays there is the leak's tracking, which a
+    // standing part pays alike (`agent-inferred`: below half the fill a site has never halved)
+    __shared__ i64 slearn[MAXC];
     __shared__ u32 shist[32][LAGS];
     __shared__ int sw1[NW1];
     __shared__ u64 sg1[NW1];
@@ -852,7 +858,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
         sg1[i] = g10[i];
     }
     if (threadIdx.x < 2) snews1[threadIdx.x] = 0;
-    for (int i = threadIdx.x; i < MAXC; i += blockDim.x) ssave[i] = sloo[i] = 0;
+    for (int i = threadIdx.x; i < MAXC; i += blockDim.x) ssave[i] = sloo[i] = slearn[i] = 0;
     for (int i = threadIdx.x; i < TRACE_W; i += blockDim.x) strace[i] = 0;
     if (threadIdx.x < 5) scyc[threadIdx.x] = 0;
     if (threadIdx.x < 7) sflow[threadIdx.x] = 0;
@@ -885,7 +891,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
         long long ck = clock64();
         const u32 u = x & 0xFF;
         const int dg[3] = {(int)(u % 5), (int)(u % 7), (int)(u % 9)};
-        const bool measure = j >= places / 2, loo = (j & 3) == 0;
+        const bool measure = cs->whole || j >= places / 2, loo = (j & 3) == 0;
         const u32 lk = lock_of(dw, lane);
         u64 hr[2];
         bool act[2];
@@ -1067,6 +1073,13 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                     for (int q = 0; q < 2; q++) {
                         int c = lane + 32 * q;
                         if (!act[q]) continue;
+                        u32 tot = 0;
+                        if (cs->whole && slot[q] >= 0)
+                            for (int r = 0; r < m; r++) tot += cn[q][r];
+                        if (cs->whole && tot < FILL / 2) {
+                            const i64 inc = ((i64)(m - 1) * (lgq((u64)tot + 1 + m, LG) - lgq((u64)tot + m, LG))) >> 1;
+                            atomicAdd((unsigned long long*)&slearn[c], (unsigned long long)inc);
+                        }
                         if (slot[q] >= 0) {
                             if (deposit_site(tab.t[k], k, (u64)slot[q], tk)) atomicAdd(&sflow[5], 1ull);
                         } else if (make_site(tab.t[k], tab.room[k], k, key[q], cs->uid[c], tk, census_delta)) {
@@ -1171,6 +1184,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
     }
     for (int i = threadIdx.x; i < MAXC; i += blockDim.x) {
         out_save[(u64)blockIdx.x * MAXC + i] = ssave[i];
+        out_learn[(u64)blockIdx.x * MAXC + i] = slearn[i];
         out_loo[(u64)blockIdx.x * MAXC + i] = sloo[i];
     }
     for (int i = threadIdx.x; i < TRACE_W; i += blockDim.x) out_trace[(u64)blockIdx.x * TRACE_W + i] = strace[i];

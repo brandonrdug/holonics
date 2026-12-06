@@ -1154,3 +1154,34 @@ in the mean): missed, by 0.04 the other way, with the seeds' differences −0.04
 seed to seed by more than it differs from its control: founding from nothing scatters by about 0.09 at lap 750 under one law, so three
 seeds do not settle a change of 0.04. The opening stays an option, off. A family taken over every bucket mixes the charge octaves a
 bucket separates; a family a bucket is the next form to read, at more seeds.
+
+## 50. Founding by the arena: less scatter and a faster opening, then each rest law fails a different way (ARN)
+
+The formal record's §4 and §4a with the formal thread's answers of the night (`arena=1`; `Level::positions`, `Level::arena_lap`,
+`switch_carry`; `ARN_*`, `ARN.GUESS`). Every standing contact extended by one source is a candidate (a few thousand positions, a new
+one entering at the floor; the seeding by tension propagated through the standing contacts is not built). A trial's share is
+multiplied by two to its saving's bits over the standing mixture on the whole lap (the card measures a trial's saving on the whole
+section under the arena), renormalized and mixed toward the floor by fixed share (`a = 1/K`); the trials are the candidates above
+the floor where the card has room (64 contacts less the standing), else drawn by share without replacement. Each arm three runs from
+nothing (`seed=1,2,3` seeding founding's draws), the walk with forgetting, the root square step, held rows at laps 250, 500, 750,
+against the line's founding (B: the fixed odds and each trial's balance; means 1.5000, 1.4196, 1.3917, spread at 750 0.019 and at
+250 0.054):
+
+| arm | founding | rest | mean 250 / 500 / 750 | spread 750 | founded / rested |
+|---|---|---|---|---|---|
+| A | cumulative saving past `2 log2 K` | the balance, begun afresh at founding | 1.4602, 1.4262, 1.4099 | 0.013 | ~116 / ~84 |
+| K | as A | a bank of the candidate's saving and each lap's leave-one-out saving less upkeep | 1.4942, 1.4412, 1.4241 | 0.029 | ~65 / ~26 |
+| L | log-odds opening at `-2 log2 K`, past zero (§4a) | log-odds with fixed share on the stand-rest switch | 1.4581, 1.4163, 1.4039 | 0.029 | ~42 / ~15 |
+| M | L, the lap's expected site learning added back at every deposit (§4a) | as L, with the add-back | 1.8371, 1.8041, 1.8014 (seed 1) | | 153 / 114 |
+| N | as M, the add-back on a site's first fill only | as M | 2.3818, 2.3628, 2.3471 (seed 1) | | 190 / 151 |
+
+A's opening is faster and less scattered (0.013 against 0.054 at lap 250), and its churn costs 0.018 at lap 750: a founded part,
+its balance begun afresh, rests two laps on. K's bank of the early laps' large savings entrenches the first parts. L stops churning,
+but its standing stays at 26 to 29 under the capacity of 40 from lap 10: a trial's whole-lap saving carries its sites' learning, one
+bad lap ends it, and its stores are emptied (seed 3 read 1.3858, under B's 1.3990). M and N add back the Laplace site's expected
+learning, `((K − 1)/2) log2((N + 1 + K)/(N + K))` a deposit: past a site's first fill the counts saw between half and whole and
+that increment never ends (M), and even on first fills alone it is some 16 bits a site, a million bits a lap for a trial against
+standing parts' few hundred (N), so fresh trials displace standing parts each lap. The face does not pay a site's own code: it
+reads a site through `ell` times its exponent, beside the other contacts, so the learning a trial carries is the face's, not the
+site's. Guesses: A's spread held and its mean missed; K, L, M and N missed. The arena stays an option, off; the face's own learning
+increment for a trial and the propagation seeding went to the formal thread.

@@ -79,13 +79,15 @@ struct Contacts {
     /// navigators as places in it, one more, an octet apart (0: none).
     navs: [u32; NAVS],
     nslot: [u32; MAXC],
+    /// A trial's saving measured on the whole section (the arena's evidence), not its second half.
+    whole: u32,
 }
 
 crate::arg!(Tables, Tables1, KLeak);
 
 impl Default for Contacts {
     fn default() -> Self {
-        Contacts { uid: [0; MAXC], mask: [0; MAXC], seed: [0; MAXC], standing: [0; MAXC], n: 0, reach: 0, refi: [255; MAXC], gain: 0, transport: 0, navs: [0; NAVS], nslot: [0; MAXC] }
+        Contacts { uid: [0; MAXC], mask: [0; MAXC], seed: [0; MAXC], standing: [0; MAXC], n: 0, reach: 0, refi: [255; MAXC], gain: 0, transport: 0, navs: [0; NAVS], nslot: [0; MAXC], whole: 0 }
     }
 }
 
@@ -114,6 +116,7 @@ pub struct CardLevel<'c> {
     out_w: Buffer<i32>,
     out_h: Buffer<u64>,
     out_save: Buffer<i64>,
+    out_learn: Buffer<i64>,
     out_loo: Buffer<i64>,
     lg: Buffer<u64>,
     ex: Buffer<u64>,
@@ -191,6 +194,7 @@ impl<'c> CardLevel<'c> {
             out_w: Buffer::zeroed(blocks as usize * NWF)?,
             out_h: Buffer::zeroed(blocks as usize * NWF)?,
             out_save: Buffer::zeroed(blocks as usize * MAXC)?,
+            out_learn: Buffer::zeroed(blocks as usize * MAXC)?,
             out_loo: Buffer::zeroed(blocks as usize * MAXC)?,
             lg: Buffer::from(&word::lg_table())?,
             ex: Buffer::from(&word::ex_table())?,
@@ -370,6 +374,7 @@ impl<'c> CardLevel<'c> {
                 &self.p0.ptr,
                 &self.out_p.ptr,
                 &kleak,
+                &self.out_learn.ptr,
             ],
         )?;
         self.card.sync()?;
@@ -393,6 +398,7 @@ impl<'c> CardLevel<'c> {
             let ow = self.out_w.all()?;
             let oh = self.out_h.all()?;
             let os = self.out_save.all()?;
+            let olearn = self.out_learn.all()?;
             let ol = self.out_loo.all()?;
             let op = self.out_p.all()?;
             let nb = self.blocks as usize;
@@ -448,6 +454,7 @@ impl<'c> CardLevel<'c> {
                     }
                 }
                 for blk in 0..nb {
+                    c.learn += olearn[blk * MAXC + i];
                     c.save += os[blk * MAXC + i];
                     c.loo += ol[blk * MAXC + i];
                 }
@@ -528,6 +535,7 @@ impl<'c> CardLevel<'c> {
         cs.reach = if !level.by_reach { 0 } else if level.face_alone { 2 } else { 1 };
         cs.gain = u32::from(level.by_gain);
         cs.transport = u32::from(level.transport);
+        cs.whole = u32::from(level.arena);
         if level.by_gain || level.transport {
             for (i, r) in level.references().into_iter().enumerate() {
                 cs.refi[i] = r.map_or(255, |j| j as u32);
