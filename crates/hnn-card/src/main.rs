@@ -343,7 +343,11 @@ fn navigator_spread(input: &[u16], code: &[i32], places: usize) -> Vec<(holonics
         .flat_map(|&(_, t)| tops.iter().filter(move |x| x.1 != t).flat_map(move |&(_, a)| [false, true].map(|back| Navigator { t, a, back })))
         .collect();
     let wp = weigh_all(&pairs);
-    selfs.into_iter().zip(ws).chain(pairs.into_iter().zip(wp)).filter(|x| x.1 > 0).collect()
+    // the draw is among the thirty-two that weigh most: many light walks together would otherwise outweigh the few that name news
+    let mut all: Vec<(Navigator, u64)> = selfs.into_iter().zip(ws).chain(pairs.into_iter().zip(wp)).filter(|x| x.1 > 0).collect();
+    all.sort_unstable_by(|a, b| b.1.cmp(&a.1));
+    all.truncate(32);
+    all
 }
 
 fn live(args: &[String]) -> Res<()> {

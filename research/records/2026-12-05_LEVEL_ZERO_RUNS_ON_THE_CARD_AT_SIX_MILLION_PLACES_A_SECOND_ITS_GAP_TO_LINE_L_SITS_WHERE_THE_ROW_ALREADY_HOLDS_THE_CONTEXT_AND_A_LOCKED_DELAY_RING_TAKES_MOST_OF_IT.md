@@ -954,3 +954,15 @@ sharing the draw, `=` walked back was founded in neither seed. The worlds' rows 
 §39's 26 and 19 and the law's 6 and 5. Reverse and the unfolded chains held their gain: reverse 3.4 and 3.3, the unfolded sums 2.9 and
 3.1 units right. Held rows at lap 2750 were 1.4060 and 1.3986. Guess (copy at least 1.0 in one seed, the rows whole at least 15 in
 each, the held rows within 0.03): copy and the first seed's rows missed. The change leaves the line, and the draw stays as in §39.
+
+## 41. The draw among the thirty-two heaviest walks founds `=` walked back in both seeds (NAV4)
+
+As §39, but the draw is among the thirty-two candidate walks that weigh most, and the rest are never drawn (`NAV4_*`,
+`NAV4.GUESS`). `navigator[=:= back]` was founded in both seeds. Beside it stood the column above, `*` walked on from `*`, the space on
+to the newline, and in seed 1 `=` on from the space (four contacts). Her writes at lap 2750, seed 1, closed 24 of the 64 bracket rows
+of laps 2000 to 2750 whole (6.8 units right, against the law's 3.9). The worlds' rows whole at each checkpoint from lap 250: 0 0 5 6 9
+10 7 8 9 7 8 and 1 3 3 2 4 1 2 1 5 2 2. Over laps 2000 to 2750 that is 32 and 10, against the law's 6 and 5; close made 24 and 4 of
+them. Units right over those laps: the unfolded sums 2.8 and 2.8, reverse 2.9 and 2.5, the worked products 4.8 and 4.4 (the law 0.9
+and 0.8, 1.1 and 1.3, 0.4 and 0.4). Held rows at lap 2750: 1.4021 and 1.4019, against the law's 1.3967 and 1.3643; §39's seed 2 read
+1.4266. Guess (`=` walked back in both seeds, at least 15 rows whole and 8 brackets closed in each, the held rows within 0.03): the
+first held, and the rest held in seed 1 and missed in seed 2. The draw stays on the line in this form.
