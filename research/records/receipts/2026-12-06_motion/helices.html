@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Her walk on her three rings</title>
+<style>
+  :root { --bg: #0a0a0c; --fg: #e8e8ea; --dim: #8b8b92; --faint: #34343a; --her: #ff5fa2; --owed: #3fd0ff; --whole: #4be08a; --off: #ff6b3d; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 13px/1.4 ui-sans-serif, system-ui, sans-serif; }
+  #stage { position: fixed; left: 0; top: 0; right: 400px; bottom: 64px; }
+  #side { position: fixed; right: 0; top: 0; bottom: 0; width: 400px; overflow-y: auto; border-left: 1px solid var(--faint); padding: 10px 12px; }
+  #bar { position: fixed; left: 0; right: 400px; bottom: 0; height: 64px; border-top: 1px solid var(--faint); padding: 8px 12px; display: flex; gap: 10px; align-items: center; }
+  #bar input[type=range] { flex: 1; }
+  button, select { background: #17171b; color: var(--fg); border: 1px solid var(--faint); border-radius: 4px; padding: 4px 9px; font: inherit; cursor: pointer; }
+  button.on { border-color: var(--her); }
+  h1 { font-size: 14px; margin: 0 0 4px; font-weight: 600; }
+  h2 { font-size: 12px; margin: 12px 0 4px; color: var(--dim); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .rows div { padding: 3px 6px; border-radius: 4px; cursor: pointer; display: flex; justify-content: space-between; gap: 6px; }
+  .rows div:hover { background: #16161a; }
+  .rows div.sel { background: #1d1d23; outline: 1px solid var(--faint); }
+  .rows span.c { color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  td, th { padding: 1px 4px; text-align: right; }
+  th { color: var(--dim); font-weight: 500; }
+  td:first-child, th:first-child { text-align: left; }
+  .her { color: var(--her); } .tru { color: #cfcfd4; } .dim { color: var(--dim); } .ok { color: var(--whole); } .off { color: var(--off); }
+  #place { font-variant-numeric: tabular-nums; min-width: 160px; }
+  .key { color: var(--dim); font-size: 12px; margin: 4px 0 0; }
+  .parts span { display: inline-block; min-width: 26px; text-align: center; margin: 1px; padding: 0 3px; border-radius: 3px; background: #16161a; font-variant-numeric: tabular-nums; }
+  .parts span.w { background: #12301f; color: var(--whole); }
+  .parts span.at { outline: 1px solid var(--fg); }
+  tr.at td { background: #1d1d23; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="side">
+  <h1>Her walk on her rings of 5, 7 and 9</h1>
+  <p class="key">Each row of the panel stands as three cylinders, one for each of her rings. A place is a height and a digit is an
+  angle, so a step of the digit is a turn of the strand to one hand or the other. The true row is the grey strand and hers is in
+  colour: they are one strand where they agree on a ring and two where they part. The prompt is below the floor and her write is
+  above it. A chord on the chosen row is a return within the view: the deepest contact's sources keyed a site the row had already reached, so a loop closed in its frame. At the head, every holder's return is drawn.
+  Red beads mark where she leaves the true digit on a ring, sized by how sure her face was against it.</p>
+  <h2>Rows</h2>
+  <div class="rows" id="rows"></div>
+  <div id="detail"></div>
+</div>
+<div id="bar">
+  <button id="play">play</button>
+  <button id="all" title="all rows">all rows</button>
+  <input id="t" type="range" min="0" max="1" value="0">
+  <span id="place"></span>
+  <select id="writer" title="her writer"></select>
+  <select id="chords" title="chords">
+    <option value="hers">returns: hers</option>
+    <option value="true">returns: true</option>
+    <option value="none">returns: none</option>
+  </select>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+'use strict';
+const TAU = Math.PI * 2, HS = 0.14, RAD = p => 0.12 * p, XR = [-2.3, 0, 2.6], COLS = 4, XS = 10, ZS = 9, W = 40;
+const WCOL = {clock: '#ff5fa2', owed: '#3fd0ff'};
+const $ = id => document.getElementById(id);
+let dly = 1, D = window.HELICES || null, focus = 0, writer = 0, t = 0, playing = false, tMin = 0, tMax = 1;
+const scene = new THREE.Scene();
+const renderer = new THREE.WebGLRenderer({antialias: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+$('stage').appendChild(renderer.domElement);
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 600);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+const world = new THREE.Group(), detail = new THREE.Group(), head = new THREE.Group();
+scene.add(world, detail, head);
+
+function size() {
+  const w = $('stage').clientWidth, h = $('stage').clientHeight;
+  renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+addEventListener('resize', size);
+
+const origin = i => [((i % COLS) - (COLS - 1) / 2) * XS, -Math.floor(i / COLS) * ZS];
+// a point on ring p's cylinder: digit d, height y; a step of +s is a right-handed turn (angle up, y up)
+function at(p, d, y, x0, z0, R) { const a = TAU * d / p; return [x0 + R * Math.cos(a), y, z0 - R * Math.sin(a)]; }
+const step = (p, d0, d1) => { let s = ((d1 - d0) % p + p) % p; return s > p / 2 ? s - p : s; };
+const glyph = u => u < 0 ? '' : u === 32 ? '·' : u === 10 ? '↵' : (u > 32 && u < 127) ? String.fromCharCode(u) : u.toString(16).padStart(2, '0');
+const name = c => { const k = D.contacts[c]; if (!k) return '#' + c; if (k.locked) return 'the locked ring'; if (!k.reads.length) return 'her own frequency';
+  return k.reads.map(([d, p]) => 'i−' + d + ' on ' + p).join(' · '); };
+
+// the strand of one walk on ring p from place index i0 to i1 (heights from the row's floor), each step the shorter way round
+function strand(oct, p, x0, z0, from, i0, i1) {
+  const R = RAD(p), pts = [], starts = [];
+  for (let i = i0; i < i1; i++) {
+    starts.push(pts.length / 3);
+    const u = oct[i]; if (u < 0) continue;
+    const y = (i + 1 - from) * HS, d = u % p;
+    if (pts.length && i > i0 && oct[i - 1] >= 0) {
+      const d0 = oct[i - 1] % p, s = step(p, d0, d), y0 = (i - from) * HS, n = Math.max(1, Math.abs(s) * 3);
+      for (let k = 1; k <= n; k++) pts.push(...at(p, d0 + s * k / n, y0 + (y - y0) * k / n, x0, z0, R));
+    } else pts.push(...at(p, d, y, x0, z0, R));
+  }
+  starts.push(pts.length / 3);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); g.userData = {starts, i0}; return g;
+}
+// the fovea of the view: every strand and bead shown only within W places of the head
+const windowed = [];
+function win(obj, from, i0, i1) { obj.userData.win = {from, i0, i1}; windowed.push(obj); return obj; }
+function updateWindow() {
+  for (const o of windowed) {
+    const {from, i0, i1} = o.userData.win, c = from - 1 + t, a = Math.max(i0, c - W), b = Math.min(i1, c + W);
+    if (o.isLine) { const st = o.geometry.userData.starts, j0 = o.geometry.userData.i0;
+      if (b <= a) { o.visible = false; continue; } o.visible = true;
+      const s0 = st[Math.max(0, a - j0)], s1 = st[Math.min(st.length - 1, b - j0)]; o.geometry.setDrawRange(s0, Math.max(0, s1 - s0)); }
+    else o.visible = i0 >= a && i0 < b;
+  }
+}
+function line(g, col, op) { return new THREE.Line(g, new THREE.LineBasicMaterial({color: col, transparent: op < 1, opacity: op})); }
+function sprite(text, col, h) {
+  const c = document.createElement('canvas'), x = c.getContext('2d'); x.font = '600 44px system-ui'; const w = x.measureText(text).width + 16;
+  c.width = w; c.height = 60; x.font = '600 44px system-ui'; x.fillStyle = col; x.textBaseline = 'middle'; x.fillText(text, 8, 32);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false}));
+  s.scale.set(h * w / 60, h, 1); return s;
+}
+// a chord from place index i back to place index a on ring p, bowed outward by its span
+function chord(oct, p, x0, z0, from, i, a, col, op) {
+  if (oct[i] < 0 || oct[a] < 0) return null;
+  const R = RAD(p), A = at(p, oct[i] % p, (i + 1 - from) * HS, x0, z0, R), B = at(p, oct[a] % p, (a + 1 - from) * HS, x0, z0, R);
+  const bow = 1 + Math.min(1.6, 0.012 * (i - a)), mid = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2];
+  const M = [x0 + (mid[0] - x0) * bow + (mid[0] === x0 ? R * bow : 0), mid[1], z0 + (mid[2] - z0) * bow];
+  const cv = new THREE.QuadraticBezierCurve3(new THREE.Vector3(...A), new THREE.Vector3(...M), new THREE.Vector3(...B));
+  return line(new THREE.BufferGeometry().setFromPoints(cv.getPoints(16)), col, op);
+}
+
+function her(row) { return row.hers[Math.min(writer, row.hers.length - 1)]; }
+function counts(row) {
+  const h = her(row), f = row.from - 1, n = row.true.length, out = {rings: []};
+  D.rings.forEach((p, k) => {
+    let agree = 0, first = -1, hs = [0, 0, 0], ts = [0, 0, 0], wh = 0, wt = 0;
+    for (let i = f; i < n; i++) {
+      const a = row.true[i], b = h.octets[i]; if (a < 0 || b < 0) continue;
+      if (a % p === b % p) agree++; else if (first < 0) first = i - f;
+      if (i > f) { const sh = step(p, h.octets[i - 1] % p, b % p), st = step(p, row.true[i - 1] % p, a % p);
+        hs[sh > 0 ? 0 : sh < 0 ? 1 : 2]++; ts[st > 0 ? 0 : st < 0 ? 1 : 2]++; wh += sh; wt += st; }
+    }
+    out.rings.push({p, agree, places: n - f, first, hs, ts, wind: wh - wt});
+  });
+  // a step's hand: the product of two rings' turn signs (a ring alone has none); + where both turn the same way, − opposite
+  out.hands = [[0, 1], [0, 2], [1, 2]].map(([a, b]) => {
+    const pa = D.rings[a], pb = D.rings[b], hh = [0, 0, 0], th = [0, 0, 0];
+    for (let i = f + 1; i < n; i++) for (const [o, c] of [[h.octets, hh], [row.true, th]]) {
+      if (o[i] < 0 || o[i - 1] < 0) continue;
+      const sa = Math.sign(step(pa, o[i - 1] % pa, o[i] % pa)), sb = Math.sign(step(pb, o[i - 1] % pb, o[i] % pb));
+      c[sa * sb > 0 ? 0 : sa * sb < 0 ? 1 : 2]++;
+    }
+    return {pair: pa + '·' + pb, hh, th};
+  });
+  out.whole = h.whole.reduce((a, b) => a + b, 0); out.parts = row.parts.length;
+  return out;
+}
+// a part as a cycle: the walk from the place before it to its last place, closed on a ring where both ends sit on one digit; its
+// class on that ring is its winding in whole turns (null where it does not close there)
+function cls(o, a, b) {
+  return D.rings.map(p => { if (o[a - 2] < 0 || o[b - 2] < 0 || o[a - 2] % p !== o[b - 2] % p) return null;
+    let w = 0; for (let i = a - 1; i < b - 1; i++) { if (o[i] < 0 || o[i - 1] < 0) return null; w += step(p, o[i - 1] % p, o[i] % p); } return w / p; });
+}
+const clsText = c => c.every(x => x === null) ? 'open' : '(' + c.map(x => x === null ? '·' : x).join(', ') + ')';
+// a frame: ring p read at delay d, the plane of (the digit d places back, the digit here); its counts over the row's write
+function plane(o, p, d, f, n) { const g = Array.from({length: p}, () => new Array(p).fill(0));
+  for (let i = Math.max(f, d); i < n; i++) if (o[i] >= 0 && o[i - d] >= 0) g[o[i - d] % p][o[i] % p]++; return g; }
+const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
+const turns = (w, p) => { if (w === 0) return '0'; const g = gcd(w, p); return p / g === 1 ? String(w / g) : (w / g) + '/' + (p / g); };
+
+function build() {
+  world.clear(); windowed.length = 0;
+  const col = WCOL[D.rows[0].hers[writer] ? D.rows[0].hers[writer].writer : 'clock'] || '#ff5fa2';
+  tMin = 0; tMax = 1;
+  D.rows.forEach((row, ri) => {
+    const [x0, z0] = origin(ri), h = her(row), f = row.from - 1, n = row.true.length;
+    tMin = Math.min(tMin, -f); tMax = Math.max(tMax, n - f);
+    D.rings.forEach((p, k) => {
+      const xr = x0 + XR[k];
+      const dim = ri === focus ? 1 : 0.45;
+      world.add(win(line(strand(row.true, p, xr, z0, row.from, 0, f + 1), '#9a9aa2', 0.3 * dim), row.from, 0, f + 1));
+      world.add(win(line(strand(row.true, p, xr, z0, row.from, f, n), '#d8d8de', 0.6 * dim), row.from, f, n));
+      world.add(win(line(strand(h.octets, p, xr, z0, row.from, f, n), col, 0.95 * dim), row.from, f, n));
+      // the floor: the ring's circle where her write begins, its digits marked
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(RAD(p), 0.012, 4, 48), new THREE.MeshBasicMaterial({color: '#4a4a52'}));
+      ring.rotation.x = Math.PI / 2; ring.position.set(xr, 0, z0); world.add(ring);
+      for (let d = 0; d < p; d++) { const q = at(p, d, 0, xr, z0, RAD(p) + 0.09);
+        const m = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 4), new THREE.MeshBasicMaterial({color: '#6a6a72'})); m.position.set(...q); world.add(m); }
+      const lab = sprite(String(p), '#8b8b92', 0.35); lab.position.set(xr, -0.4, z0 + RAD(p) + 0.3); world.add(lab);
+      // where she leaves the true digit on this ring: a bead sized by her face's 1-in-k for the true digit
+      for (let i = f; i < n; i++) {
+        const a = row.true[i], b = h.octets[i]; if (a < 0 || b < 0 || a % p === b % p) continue;
+        const prevSame = i === f || row.true[i - 1] < 0 || h.octets[i - 1] < 0 || row.true[i - 1] % p === h.octets[i - 1] % p;
+        if (!prevSame) continue;
+        const k1 = h.code[i][k] || 1, m = new THREE.Mesh(new THREE.SphereGeometry(0.035 + 0.012 * Math.min(10, Math.log2(k1)), 10, 8),
+          new THREE.MeshBasicMaterial({color: '#ff6b3d'}));
+        m.position.set(...at(p, b % p, (i + 1 - row.from) * HS, xr, z0, RAD(p))); world.add(win(m, row.from, i, i + 1));
+      }
+    });
+    const tl = sprite(row.title, ri === focus ? '#ffffff' : '#9a9aa2', 0.55); tl.position.set(x0, -1.3, z0 + 1.8); world.add(tl);
+  });
+  buildDetail(); updateWindow(); placeHead(); list(); side();
+}
+
+// the focused row: its returns as chords (the deepest holder's at every place), its parts as rings at their closures
+function deepest(rs) { let best = null; for (const [c, a] of rs) { const s = D.contacts[c] ? D.contacts[c].sources : 0; if (!best || s > best[2]) best = [c, a, s]; } return best; }
+function ringsOf(c) { const k = D.contacts[c]; if (!k || !k.reads.length) return [2]; return [...new Set(k.reads.map(([, p]) => D.rings.indexOf(p)))]; }
+function buildDetail() {
+  detail.clear();
+  const row = D.rows[focus], h = her(row), [x0, z0] = origin(focus), f = row.from - 1, n = row.true.length, which = $('chords').value;
+  if (which !== 'none') {
+    const oct = which === 'hers' ? h.octets : row.true, rets = which === 'hers' ? h.returns : row.treturns;
+    const col = which === 'hers' ? (WCOL[h.writer] || '#ff5fa2') : '#d8d8de';
+    const c0 = f + t;
+    for (let i = Math.max(f, c0 - W); i < Math.min(n, c0 + W); i++) {
+      const b = deepest(rets[i] || []); if (!b) continue;
+      const a = b[1] - 1; if (a < 0 || i - a > W) continue;
+      for (const k of ringsOf(b[0])) { const c = chord(oct, D.rings[k], x0 + XR[k], z0, row.from, i, a, col, 0.28); if (c) detail.add(c); }
+    }
+  }
+  row.parts.forEach(([a, b], j) => {
+    const whole = h.whole[j], y = (b - row.from) * HS;
+    if (Math.abs(b - 1 - (f + t)) > W) return;
+    D.rings.forEach((p, k) => {
+      const m = new THREE.Mesh(new THREE.TorusGeometry(RAD(p) + 0.04, whole ? 0.022 : 0.01, 4, 40),
+        new THREE.MeshBasicMaterial({color: whole ? '#4be08a' : '#55555d'}));
+      m.rotation.x = Math.PI / 2; m.position.set(x0 + XR[k], y, z0); detail.add(m);
+    });
+  });
+}
+
+// the place under the head: every row's digits there, and the focused row's returns of every holder
+function placeHead() {
+  head.clear();
+  D.rows.forEach((row, ri) => {
+    const [x0, z0] = origin(ri), h = her(row), i = row.from - 1 + t;
+    if (i < 0 || i >= row.true.length) return;
+    D.rings.forEach((p, k) => {
+      const xr = x0 + XR[k], y = (i + 1 - row.from) * HS;
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(RAD(p) * 1.25, 32), new THREE.MeshBasicMaterial({color: '#ffffff', transparent: true, opacity: 0.05, side: THREE.DoubleSide}));
+      disc.rotation.x = -Math.PI / 2; disc.position.set(xr, y, z0); head.add(disc);
+      for (const [oct, col, r] of [[row.true, '#ffffff', 0.07], [h.octets, WCOL[h.writer] || '#ff5fa2', 0.1]]) {
+        if (oct[i] < 0) continue;
+        const m = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), new THREE.MeshBasicMaterial({color: col, transparent: true, opacity: 0.9}));
+        m.position.set(...at(p, oct[i] % p, y, xr, z0, RAD(p))); head.add(m);
+      }
+    });
+    if (ri === focus) {
+      for (const [oct, rets, col] of [[row.true, row.treturns, '#ffffff'], [h.octets, h.returns, WCOL[h.writer] || '#ff5fa2']])
+        for (const [c, a] of (rets[i] || [])) for (const k of ringsOf(c)) { const ch = chord(oct, D.rings[k], x0 + XR[k], z0, row.from, i, a - 1, col, 0.8); if (ch) head.add(ch); }
+    }
+  });
+  side();
+}
+
+function list() {
+  $('rows').innerHTML = D.rows.map((row, i) => { const c = counts(row);
+    return `<div data-i="${i}" class="${i === focus ? 'sel' : ''}"><span>${row.title}</span><span class="c">${c.rings.map(r => r.agree + '/' + r.places).join(' ')} · ${c.whole}/${c.parts}</span></div>`; }).join('');
+  for (const el of $('rows').children) el.onclick = () => { focus = +el.dataset.i; aim(); build(); };
+}
+function side() {
+  const row = D.rows[focus], h = her(row), c = counts(row), f = row.from - 1, i = f + t, hc = WCOL[h.writer] || '#ff5fa2';
+  let s = `<h2>${row.title}: counts</h2><p class="dim">prompt ${row.from} places, written ${row.true.length - f}; agreement per ring, places where her digit is the true one</p>`;
+  s += '<table><tr><th>ring</th><th>agree</th><th>leaves at</th><th>her winding less the true</th></tr>';
+  for (const r of c.rings) s += `<tr><td>${r.p}</td><td>${r.agree}/${r.places}</td><td>${r.first < 0 ? 'never' : r.first}</td><td>${turns(r.wind, r.p)} turns</td></tr>`;
+  s += '</table><table style="margin-top:6px"><tr><th>hand of</th><th>hers + / − / still</th><th>true + / − / still</th></tr>';
+  for (const x of c.hands) s += `<tr><td>rings ${x.pair}</td><td style="color:${hc}">${x.hh.join(' / ')}</td><td>${x.th.join(' / ')}</td></tr>`;
+  s += '</table><p class="key">A step\'s hand is the product of two rings\' turn signs: + where both turn the same way, − where they turn opposite ways, still where either stays. A ring alone has no hand. Winding is her strand\'s turns less the true strand\'s.</p>';
+  s += `<h2>closed parts as cycles: ${c.whole} of ${c.parts} written whole</h2><table><tr><th>places</th><th>bits</th><th>true class</th><th>her class</th></tr>` +
+    row.parts.map(([a, b, B], j) => `<tr class="${i >= a - 1 && i < b - 1 ? 'at' : ''}"><td>${a - row.from}–${b - row.from}</td><td>${B}</td><td>${clsText(cls(row.true, a, b))}</td><td class="${h.whole[j] ? 'ok' : ''}">${clsText(cls(h.octets, a, b))}</td></tr>`).join('') + '</table>';
+  s += '<p class="key">A part is a cycle where its walk returns to the digit it left; its class is its winding on rings 5, 7 and 9 in whole turns (· where it does not close on that ring). Green: written octet for octet. Bits: what her face gave the true part.</p>';
+  s += `<h2>frames: ring and delay</h2><p class="dim">delay <select id="dly">${[1, 2, 3, 4, 5, 6, 7, 8].map(d => `<option ${d === dly ? 'selected' : ''}>${d}</option>`).join('')}</select> — each cell a pair (digit d back, digit here); grey the true row, colour hers</p><div id="planes"></div>`;
+  s += '<h2>frequencies of frequencies</h2><table><tr><th>visits</th>' + [1, 2, 3, 4, 5, 6, 7, '8+'].map(r => `<th>${r}</th>`).join('') + '</tr>';
+  s += '<tr><td>true</td>' + row.tfreq.map(v => `<td>${v}</td>`).join('') + '</tr><tr><td style="color:' + hc + '">hers</td>' + h.freq.map(v => `<td>${v}</td>`).join('') + '</tr></table>';
+  s += '<p class="key">How many of her contacts\' sites the row reached once, twice and so on.</p>';
+  if (i >= 0 && i < row.true.length) {
+    const tu = row.true[i], hu = h.octets[i];
+    s += `<h2>at place ${t}</h2><table><tr><th></th><th>octet</th>` + D.rings.map(p => `<th>mod ${p}</th>`).join('') + D.rings.map(p => `<th>1 in k, ${p}</th>`).join('') + '</tr>';
+    s += `<tr><td>true</td><td>${glyph(tu)}</td>` + D.rings.map(p => `<td>${tu < 0 ? '' : tu % p}</td>`).join('') + row.tcode[i].map(k => `<td>${k}</td>`).join('') + '</tr>';
+    if (i >= f) s += `<tr><td style="color:${hc}">hers</td><td>${glyph(hu)}</td>` + D.rings.map(p => `<td class="${hu % p !== tu % p ? 'off' : ''}">${hu < 0 ? '' : hu % p}</td>`).join('') + h.code[i].map(k => `<td>${k}</td>`).join('') + '</tr>';
+    s += '</table>';
+    const rets = (i >= f ? h.returns[i] : row.treturns[i]) || [];
+    s += `<p class="dim">${rets.length} returns here: each contact, and how many places back its site was last reached</p><table>` +
+      rets.slice().sort((a, b) => (D.contacts[b[0]] || {}).sources - (D.contacts[a[0]] || {}).sources).slice(0, 14)
+        .map(([c, a]) => `<tr><td>${name(c)}</td><td>${i + 1 - a} back</td></tr>`).join('') + '</table>';
+  }
+  $('detail').innerHTML = s;
+  $('dly').onchange = e => { dly = +e.target.value; side(); };
+  drawPlanes(row, h, f, hc);
+  $('place').textContent = `place ${t} (${t < 0 ? 'prompt' : 'her write'})`;
+}
+
+function drawPlanes(row, h, f, hc) {
+  const box = $('planes'), n = row.true.length; box.innerHTML = '';
+  for (const p of D.rings) {
+    const gt = plane(row.true, p, dly, f, n), gh = plane(h.octets, p, dly, f, n), c = document.createElement('canvas'), cs = 14, W = p * cs + 2;
+    c.width = W * 2; c.height = W * 2; c.style.width = W + 'px'; c.style.height = W + 'px'; c.style.margin = '0 8px 4px 0'; c.title = 'ring ' + p + ', delay ' + dly;
+    const x = c.getContext('2d'); x.scale(2, 2); let mt = 1, mh = 1;
+    gt.forEach(r => r.forEach(v => mt = Math.max(mt, v))); gh.forEach(r => r.forEach(v => mh = Math.max(mh, v)));
+    for (let a = 0; a < p; a++) for (let b = 0; b < p; b++) {
+      x.fillStyle = `rgba(220,220,226,${gt[a][b] ? 0.12 + 0.6 * gt[a][b] / mt : 0.03})`; x.fillRect(1 + b * cs, 1 + (p - 1 - a) * cs, cs - 1, cs - 1);
+      if (gh[a][b]) { x.fillStyle = hc; x.beginPath(); x.arc(1 + b * cs + cs / 2 - 0.5, 1 + (p - 1 - a) * cs + cs / 2 - 0.5, 1 + 4.5 * Math.sqrt(gh[a][b] / mh), 0, TAU); x.fill(); }
+    }
+    const keys = g => g.filter(r => r.filter(v => v).length === 1).length, pts = g => g.reduce((s, r) => s + r.filter(v => v).length, 0);
+    const d = document.createElement('div'); d.style.display = 'inline-block'; d.style.verticalAlign = 'top';
+    d.appendChild(c); const t = document.createElement('div'); t.className = 'key';
+    t.innerHTML = `ring ${p}: points ${pts(gt)} / <span style="color:${hc}">${pts(gh)}</span>, keys ${keys(gt)} / <span style="color:${hc}">${keys(gh)}</span>`;
+    d.appendChild(t); box.appendChild(d);
+  }
+  const k = document.createElement('p'); k.className = 'key';
+  k.textContent = 'Points: the pairs the row reaches. Keys: the digits back that are followed by one digit only, the contexts this frame locks.';
+  box.appendChild(k);
+}
+function aim() {
+  const [x0, z0] = origin(focus), y = t * HS;
+  controls.target.set(x0, y, z0); camera.position.set(x0 + 7, y + 7, z0 + 17); controls.update();
+}
+function overview() { const y = t * HS; controls.target.set(0, y, -ZS * 1.5); camera.position.set(0, y + 26, 34); controls.update(); }
+function setT(v) {
+  const t0 = t; t = Math.max(tMin, Math.min(tMax - 1, v)); $('t').value = t;
+  const dy = (t - t0) * HS; controls.target.y += dy; camera.position.y += dy;
+  updateWindow(); buildDetail(); placeHead();
+}
+$('t').oninput = e => setT(+e.target.value);
+$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'stop' : 'play'; $('play').classList.toggle('on', playing); };
+$('writer').onchange = e => { writer = +e.target.value; build(); };
+$('chords').onchange = () => { buildDetail(); };
+$('all').onclick = overview;
+let last = performance.now(), acc = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.max(0, now - last); last = now;
+  if (playing && D) { acc += dt; while (acc > 70) { acc -= 70; setT(t + 1 >= tMax ? tMin : t + 1); } }
+  controls.update(); renderer.render(scene, camera);
+}
+requestAnimationFrame(frame);
+async function start() {
+  if (!D) D = await (await fetch('helices.json')).json();
+  $('writer').innerHTML = D.rows[0].hers.map((h, i) => `<option value="${i}">her writer: ${h.writer}</option>`).join('');
+  size(); build(); $('t').min = tMin; $('t').max = tMax - 1; setT(0); overview();
+}
+start();
+</script>
+</body>
+</html>

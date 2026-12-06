@@ -1658,8 +1658,9 @@ their parts barely move.
 **CPU against the card.** `hnn check ... cycle=R` reads the check's stream again from no history with no deposit, on the CPU and on the
 card. Each warp's row sites are charged by its lanes in any order: at `R = 16`, where the row's tables do not fill, the card's section
 and the CPU agree at every place on both option sets (8,885 and 8,281 bits); at `R = 11` they differ at 235 and 232 of 4,096 places,
-which sites claim a slot first. The card's probe reads the field's own face (no parent's opening, no log face), so its code is printed
-beside the section's and not matched.
+which sites claim a slot first. The card's probe reads the face by the section's own law, the parent's opening and the log face
+included (an earlier draft of this paragraph said otherwise); the places where its code parts from the section's (2,830 of 4,096 at
+`R = 0`) are not yet located, so it is printed beside the section's and not matched.
 
 **Her walk on her rings** (`rings.py`, `rings.html`; the artifact of that name). Every octet is one word of rings 5, 7 and 9, drawn on
 one torus: around the big circle rings 5 and 9 as their one residue of 45, around the tube ring 7, so octets one apart are neighbours
@@ -1670,3 +1671,58 @@ lags 3 to 8 close loops 16 places back, the copy's distance, while on her own wr
 line: she copies the line's shape (`copy 2`), not its digits. The saw of period 12 closes one loop, winding twice round ring 7.
 
 The line is now `reader=2 open=parent still=16 logface=1 group=1 cycle=11 rooms=27,28,28`.
+
+## 63. Her writer's face is her read's; the clock released tails it held at 2^-11, and the balance owed at the row's site writes every oscillator whole but loops on prose (WRT, OWD)
+
+**The writer's face** (`field=1` now writes `written_picks.tsv`: at every released place and ring the code of her release and of the
+digit her face held most, at the writer's own face). WRT ran the line to lap 250. At every oscillator's first departure the writer's
+face priced its own pick at 10.4 to 13.4 bits on ring 5 and held the true digit at 0.00 bits; the sum of its three rings' codes equals
+her read of the same write to 0.01 to 0.15 bits. The writer and the read are one face, and the departures were not a face that differs:
+the clock's phase fell in a tail of `2^-10` to `2^-13` of a face that was sure. The clock (`level::Clocks`) walks its phase evenly
+through the face's mass, so it takes a tail of mass `2^-b` once in about `2^b` places wherever the tail stands, and at the same places
+every lap, since the clock is a fixed sequence: a draw in all but name. Over the panel her picks cost 1.17 bits a place on the
+oscillators and 1.37 to 2.08 on the other kinds, against 0.63 and 0.73 to 1.18 for the digit her face held most; 26 to 42% of her
+places released a digit other than the most held on some ring.
+
+**The balance owed** (`release=owed`, `Level::owed_pick`, the card's `level_release`; THE_LEVEL's `release` line). At each ring the
+writer finds the deepest standing contact holding the place, reads the row's own counts at its site (`n_r` over `N` visits; the row's
+charge of §62), and releases the open residue most owed, `(N + 1) e_r / s - n_r`, the lowest among equals. It is her own state alone.
+At a first visit it releases the digit her face holds most; a residue held at `2^-b` is released at a site only past about `2^(b-1)`
+visits there. `agent-inferred`: the deepest holder's site as the site. The CPU against the card: writes equal at `cycle=0` and at
+`cycle=16` with the line's options.
+
+**Both writers from one state** (OWD, the line with `release=both`: at lap 250 the clock's writes and then the balance's, from the same
+state; held 1.4172 here against WRT's 1.4027, the two runs' spread under the card's claim races). Closed parts written whole (§62's
+ruler, the 2^-B sum the face's own expectation):
+
+| kind | parts | sum 2^-B | the clock | the balance |
+|---|---|---|---|---|
+| oscillators | 213 | 157.66 | 114 | 138 |
+| sound | 441 | 6.63 | 1 | 4 |
+| Lean | 88 | 13.29 | 0 | 1 |
+| theory | 42 | 1.10 | 0 | 1 |
+| web | 76 | 6.95 | 1 | 0 |
+| code, wikidata, image, arithmetic | 133, 80, 134, 176 | 8.47, 2.55, 0.94, 1.54 | 2, 1, 1, 2 | 2, 1, 1, 2 |
+
+Oscillator rows whole: 5 of 15 against 3; the sine of period 12 and the square of period 8 are written whole on every ring (the clock
+10 of 21 and 14 of 32 periods). Code holds its licence: `// you may not use the Apache License as a constant and the Apache
+License.` where the clock wrote `void folda Hong as shown here.` Prose loops: `Consequence of the same construction of Solomon sequences
+of the poem by the poem is construction of Solomon sequences of the poem by the poem is construction ...`. The loop is read in the
+frequencies of frequencies of her contacts' sites over the row (how many sites the row reaches once, twice, ...): on the books row
+the true row reaches 9,190 sites once, 59 four times and 38 five times; the clock's write 7,952, 86 and 52; the balance's 3,752, 517
+and 431. Where her face is sure at a context she has already written, the row's charge adds her release back at its site, and the
+balance owes the held digit again until about half the inverse of the tail's share has passed. `release=owed` joins the line; the
+loop is the next construction.
+
+**Her walk as helices** (`helices.py`, `helices.html`; the artifact "Her walk on her rings", rebuilt). Each ring stands as a cylinder,
+the place as its height and the digit as its angle, a step taken the shorter way round; the true row and hers are strands on the same
+cylinders, one strand where their digits agree on that ring and two where they part; returns are chords back to the place where the
+contact's site was last reached; one row of each domain stands side by side, and only the places within 40 of the head are drawn.
+Every reading is a count, for each writer: agreement per ring; her winding against the true strand's in turns of the ring; a step's
+hand as the product of two rings' turn signs (a ring alone has none: the November 22 record); each closed part as a cycle, its class
+its winding on rings 5, 7 and 9 in whole turns where its walk returns to the digit it left (a sine's period bounds, class (0, 0, 0);
+the code row's lines carry (0, 2, 1), (2, 2, 1), (5, 2, -1)); each frame (a ring read at a delay) as the plane of pairs (digit `d`
+back, digit here) with the pairs the row reaches and its keys, the digits back followed by one digit only; and the frequencies of
+frequencies.
+
+The line is now `reader=2 open=parent still=16 logface=1 group=1 cycle=11 release=owed rooms=27,28,28`.

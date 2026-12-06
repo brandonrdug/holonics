@@ -70,6 +70,7 @@ struct Cycle {
     t: [u64; 3],
     room: u32,
     on: u32,
+    owed: u32,
 }
 
 #[repr(C)]
@@ -155,6 +156,8 @@ pub struct CardLevel<'c> {
     pub nodep: bool,
     /// The row's own charge (`set_cycle`): every stream's sites of the row it reads, charged where a read does not deposit.
     cycle: Option<(Vec<Buffer<u32>>, u32)>,
+    /// The writer releases by the balance owed at the row's site, not at its clocks' phases (`level.cu` `Cycle::owed`).
+    pub owed: bool,
     pub places: u32,
     hist: Buffer<u32>,
     delays: Buffer<u32>,
@@ -276,6 +279,7 @@ impl<'c> CardLevel<'c> {
             turn: [0; 2],
             nodep: false,
             cycle: None,
+            owed: false,
             trace: vec![0; TRACE_W],
         })
     }
@@ -299,8 +303,8 @@ impl<'c> CardLevel<'c> {
 
     fn cycle_arg(&self) -> Cycle {
         match &self.cycle {
-            Some((t, room)) => Cycle { t: [t[0].ptr, t[1].ptr, t[2].ptr], room: *room, on: 1 },
-            None => Cycle { t: [0; 3], room: 0, on: 0 },
+            Some((t, room)) => Cycle { t: [t[0].ptr, t[1].ptr, t[2].ptr], room: *room, on: 1, owed: u32::from(self.owed) },
+            None => Cycle { t: [0; 3], room: 0, on: 0, owed: u32::from(self.owed) },
         }
     }
 
@@ -372,12 +376,20 @@ impl<'c> CardLevel<'c> {
     /// Each stream continued `n` units from the units behind it, with the standing face run forward (`level_release`), each digit
     /// released at its clock's phase (`holonics_hnn::level::Clocks`).
     pub fn release(&mut self, level: &Level, n: u32) -> Result<Vec<u8>> {
+        Ok(self.release_coded(level, n, false)?.0)
+    }
+
+    /// `release`, and where `coded`, at every released place and ring the code of her release and of her face's most held digit at
+    /// her own face (`2^-16` of a bit), two words a ring.
+    pub fn release_coded(&mut self, level: &Level, n: u32, coded: bool) -> Result<(Vec<u8>, Vec<i32>)> {
         self.upload(level)?;
         let octet_of: Vec<u8> = (0..315u32)
             .map(|i| holonics_hnn::boundary::octet([(i / 63) as u8, (i / 9 % 7) as u8, (i % 9) as u8]).unwrap_or(255))
             .collect();
         let oo = Buffer::from(&octet_of)?;
         let out: Buffer<u8> = Buffer::zeroed(self.streams() * n as usize)?;
+        let picks: Option<Buffer<i32>> = if coded { Some(Buffer::zeroed(self.streams() * n as usize * DIGITS * 2)?) } else { None };
+        let pick_ptr: u64 = picks.as_ref().map_or(0, |b| b.ptr);
         let tables = Tables { t: [self.sites[0].ptr, self.sites[1].ptr, self.sites[2].ptr], room: self.rooms };
         let cyc = self.cycle_arg();
         let k = self.module.kernel("level_release")?;
@@ -405,10 +417,11 @@ impl<'c> CardLevel<'c> {
                 &self.w10.ptr,
                 &self.g10.ptr,
                 &cyc,
+                &pick_ptr,
             ],
         )?;
         self.card.sync()?;
-        out.all()
+        Ok((out.all()?, picks.map(|b| b.all()).transpose()?.unwrap_or_default()))
     }
 
     /// One section: `input` holds `places` units for each stream in turn (see `level_section`). Returns each place's news, in
