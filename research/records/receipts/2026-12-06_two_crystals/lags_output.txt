@@ -1,0 +1,20 @@
+walk q 1e-06, common lap noise 0, target's own lap jitter 0: lag-one excess 0.049, lag-eight 0.849; slope 0.114, intercept -0.027
+   memory from lag one     167.2 ticks: error 1.358e-04;   from the slope     134.4 ticks: error 1.335e-04
+   memory    64: error 1.662e-04
+   memory   512: error 2.444e-04
+   memory  4096: error 2.105e-03
+walk q 1e-06, common lap noise 0.02, target's own lap jitter 0: lag-one excess 1.821, lag-eight 2.735; slope 0.131, intercept 1.734
+   memory from lag one      27.9 ticks: error 5.564e-04;   from the slope     207.6 ticks: error 2.111e-04
+   memory    64: error 3.112e-04
+   memory   512: error 3.324e-04
+   memory  4096: error 2.321e-03
+walk q 0, common lap noise 0.02, target's own lap jitter 0: lag-one excess 1.401, lag-eight 1.456; slope 0.008, intercept 1.395
+   memory from lag one      31.7 ticks: error 4.639e-04;   from the slope     785.7 ticks: error 2.689e-05
+   memory    64: error 2.598e-04
+   memory   512: error 3.963e-05
+   memory  4096: error 6.332e-06
+walk q 1e-06, common lap noise 0, target's own lap jitter 0.02: lag-one excess 1.615, lag-eight 2.849; slope 0.176, intercept 1.498
+   memory from lag one      29.6 ticks: error 4.240e-04;   from the slope     170.9 ticks: error 4.620e-04
+   memory    64: error 3.879e-04
+   memory   512: error 6.692e-04
+   memory  4096: error 2.817e-03

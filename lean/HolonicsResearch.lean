@@ -1554,6 +1554,7 @@ import HolonicsResearch.HNN.Navigators
 import HolonicsResearch.HNN.CollisionsAndFixes
 import HolonicsResearch.HNN.SpellingAndMeaning
 import HolonicsResearch.HNN.LeakAndForgetting
+import HolonicsResearch.HNN.TwoCrystals
 import HolonicsResearch.Geometry.RingContact
 import HolonicsResearch.Geometry.AxesAndShells
 import HolonicsResearch.Geometry.ConicsInLattices
