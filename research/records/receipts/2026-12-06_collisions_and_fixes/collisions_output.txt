@@ -1,0 +1,20 @@
+read: heat sum == least-squares residual: True | final place == fit: True
+deposit: Laplace probability == 1/(multinomial * C(N+K-1,K-1)): True
+  code bits = mixing 68.282 + naming 13.591
+  halving at 255: total mass saws between 169 and 339 so the gain swings by 2.0 set by the busiest residue, not by heat
+fusion G0=0: mean 1.0000  fused 1.0000  sum 4.0000
+fusion G0=1: mean 0.5000  fused 0.8000  sum 2.0000
+fusion G0=10: mean 0.0909  fused 0.2857  sum 0.3636
+fusion G0=1000: mean 0.0010  fused 0.0040  sum 0.0040
+  equipartition: residual heat 6.972 against B - 1 = 7 when the blocks agree
+arena: response of a ring to a tension at part 0, by distance: [1.3421, 0.5132, 0.1974, 0.0789, 0.0395] | one-hop list: [0, 1, 0, 0, 0]
+triad: clocks 5,7,9 locate all 315 places with weights 126,225,280 (sum 631 = 1 mod 315): True
+  closure phase drops the leg gains: True
+  bispectrum keeps no trace of a shift: True | the power spectrum keeps no phase, the bispectrum keeps the relative phases
+  a + b from anchors a, b, 0 needs weights (1, 1, -1): outside the simplex a row's shares live in
+cycles: third Hankel == w1 w2 w3 Vandermonde^2: True
+  Bogomolov 2r c2 - (r-1) c1^2 == -(1/2) sum (xi - xj)^2: True
+walk: golden strides on rings 5..200, every prefix: at most 3 distinct gaps (three-gap theorem)
+  excess heat now == drop since half the mass: True
+  best reading split (257, 99, 244) | sqrt(q d) split [257, 99, 244] | places over q e at the best split [6605, 6534, 6615] (equal: places read go as q times excess heat)
+site: after the law moves, the fast crystal wins at arrival 10; the halving store's top residue moves at arrival 289
