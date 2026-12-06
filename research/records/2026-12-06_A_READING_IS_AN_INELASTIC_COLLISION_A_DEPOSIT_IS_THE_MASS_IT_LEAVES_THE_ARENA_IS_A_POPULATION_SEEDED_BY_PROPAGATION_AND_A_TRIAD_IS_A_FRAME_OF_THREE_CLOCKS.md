@@ -342,7 +342,8 @@ with `σ_f²` the family's spread. It is least exactly at `G = 1/σ_f²` (`trial
 **So:** a fresh exponent opens at its family's barycentre with mass `1/σ_f²` (§3c's last point, now derived from the lap's own
 cost), and founding adds the learning cost back: found where `(S_lap + Σ_exponents ½ ln(1 + N_e σ_f²))/places` passes the upkeep
 rate. A trial worth nothing then reads zero, not minus its learning; a slow-learning trial is no longer passed over for a lucky
-fast one; and the founded set stops depending on the opening.
+fast one; and the founded set stops depending on the opening. (Superseded in part by §4b: on the card the learning is read out where the stores are
+grown, by a mask or a placebo twin, not added back by a model; the opening at `1/σ_f²` stands.)
 
 Receipt [`opening.py`](receipts/2026-12-06_two_crystals/opening.py) (20,000 trials, one exponent each, laps of 512 readings, family spread 0.3, upkeep 0.001
 nats a place, a scatter of 0.05 nats on each place's saving; half the trials worth founding): read as measured, 11 to 17% are
@@ -405,7 +406,7 @@ at random laps, an opening bonus of 3,000 bits fading over 30 laps, 200 bits to 
 of the standing parts less relearning, 24.5 Mbit for the restarted balance (right 0.707 of the time), 18.8 for the bank (0.591),
 27.4 for the capped odds with no relearning price, 30.7 with it (0.815). Lean: `HNN/StandingParts`.
 
-## 4b. Founding stalled under the arena: a trial's learning is paid once and judged apart from its rate
+## 4b. Founding stalled under the arena: keep a trial's stores until its odds decide, and read its evidence where its sites are grown
 
 Built with §4a's odds, the arena's first seed held 27 to 29 standing parts from lap 10 on, under a capacity of 40 (the line
 fills 40 by lap 20): after lap 10 almost no candidate's odds crossed zero. A trial's whole-lap prequential saving carries the
@@ -414,18 +415,45 @@ its sites emptied, so each draw paid that learning again and its evidence never 
 
 * **Keep the stores until the odds decide.** A stepped trial stays on the card until it crosses to found or falls back to its
   entry; one that leaves goes dormant with its odds kept and its stores released.
-* **Learning does not end after the first lap.** A Laplace site pays `(K_s − 1)/2` bits for each doubling of its arrivals: its
-  lap from `N_s` to `N_s + n_s` carries `((K_s − 1)/2) log₂((N_s + n_s + K_s)/(N_s + K_s))` bits, and an exponent
-  `½ log₂((G + M + m)/(G + M))` (§3e). The drag falls only as the harmonic series, and the line's second-half read still carries
-  `(K_s − 1)/2` bits a site.
-* **So the founding evidence a lap** is the whole-lap prequential saving plus that lap's expected learning increment over the
-  trial's sites and exponents: the rate it would keep standing. A trial worth nothing reads zero. The same add-back, small at
-  large mass, goes on a standing part's leave-one-out evidence, so the two meet at one crossing. The one-time cost is what a draw
-  spends, the arena's exploration budget, which the Thompson draw by share already prices; it stays out of the candidate's odds.
+* **The learning is not added back by a model.** This section first added each site's own Laplace increment
+  `((K_s − 1)/2) log₂((N_s + n_s + K_s)/(N_s + K_s))` to a trial's evidence and to the standing parts' leave-one-out. On the
+  card (the lead, three seeds from nothing, means at laps 250/500/750; line 1.5000/1.4196/1.3917, capped odds alone
+  1.4581/1.4163/1.4039) it swamped the evidence: added at every deposit, seed 1 read 1.8371/1.8041/1.8014 with 153 founded
+  and 114 rested; added in first fills only, 2.3818/2.3471 with 190 founded and 151 rested, about 16 bits a site over some
+  70,000 fresh sites, 1.1 Mbit a lap against standing odds of 150 to 900 bits. Two premises failed.
+  * The store halves at 256, so a site's count stays between 128 and 255 for good. Past its first fill its estimate never
+    sharpens: its noise is a floor every standing part pays too, a rate and not a debt, and the increment credited it forever.
+  * The face does not pay the site's own code. It reads the site through its exponent `θ_s` beside the other contacts, and to
+    second order its excess over its mature self is
 
-Receipt [`learning.py`](receipts/2026-12-06_standing_parts/learning.py) (a Laplace site, 16 residues, laps of 4,000 arrivals, 400
-sites): laps 2 to 6 read 7.5, 4.4, 3.0, 2.4, 1.9 bits against the law's 7.5, 4.4, 3.1, 2.4, 2.0; the first lap 64.8 against
-59.8 (the start from no counts costs a little more).
+        (θ_s²/2) · v · Σ_x f(x)(1 − f(x))/p_s(x)      nats a place
+
+    with `f` the face's own law at the place, `p_s` the site's law and `v` the count's inverse reach: `1/(W + K/8)` in the first
+    fill (the face's prior is an eighth of a count a residue), and once halving begins `Σw²/(Σw)²` over the arrivals' halved
+    weights, `(128/3 + m)/(128 + m)²` at `m` arrivals since the last halving, about 1/356 and not `1/W`. Where the other contacts
+    make `f` confident, the cost shrinks.
+* **No model is precise enough to add it back.** Receipt [`face.py`](receipts/2026-12-06_standing_parts/face.py) (2,000 sites
+  of 16 residues, 1,024 deposits each, the lead's estimator and halving; θ at 0.2, 0.5, 0.8; diffuse places, and confident
+  places of four kinds whose mean the site sees): in the first fill the law holds within half at `W ≥ 8` (2 to 51 percent) and
+  overstates 2.4 to 2.9 times below; at the floor it holds within 14 percent at the reach and overstates 1.8 to 2.1 times at
+  `1/W` (integer floor halving reads 1.2 to 1.6 times the law, from its rounding). A site's first 128 deposits cost the face 1.2
+  to 1.8 bits at θ 0.2, 7 to 10 at 0.5 and 18 to 25 at 0.8, against the 23.8 the Laplace add-back credited; its next 768
+  deposits cost 0.8 to 22 bits of floor against 41 credited. Summed over tens of thousands of fresh sites the transient is
+  10⁵ bits or more a lap, while the odds it would move are a few hundred: a model would have to be right to a part in a
+  thousand.
+* **So the evidence is read where the sites are grown.**
+  (a) A maturity mask: a trial's evidence counts only at places whose site has passed its first fill (`W ≥ 128`), and the same
+  mask goes on the standing parts' leave-one-out. There a site's youth sits at the floor both pay, and it cancels. A trial whose
+  contexts are rare gathers evidence slowly, which is right: its worth is small and slow to learn.
+  (b) Where the mask leaves too little early, a placebo twin: the same trial structure on the source shifted by one lap pays
+  the same youth on the same contexts and carries no signal, so the evidence is real less placebo, the learning cancelled
+  whatever the face does with it, at the cost of a second trial slot.
+  The one-time learning stays what a draw spends, the arena's exploration budget, which the Thompson draw by share prices; it is
+  kept out of the odds. Until (a) is built the arena stays off, and the balance begun afresh is its stand-in.
+
+Receipt [`learning.py`](receipts/2026-12-06_standing_parts/learning.py) reads a site's own learning, which the face does not pay
+in full (a Laplace site, 16 residues, laps of 4,000 arrivals, 400 sites, no halving): laps 2 to 6 read 7.5, 4.4, 3.0, 2.4, 1.9
+bits against the law's 7.5, 4.4, 3.1, 2.4, 2.0; the first lap 64.8 against 59.8.
 
 ## 5. The navigator's upkeep (ask 4)
 
