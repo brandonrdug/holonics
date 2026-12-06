@@ -331,6 +331,8 @@ fn live(args: &[String]) -> Res<()> {
         Some("2") => lvl.face_alone = true,
         _ => {}
     }
+    // `navigators=1`: navigators set at the units that open particles stand in the trials' pool
+    lvl.navigators = o.get("navigators").is_some_and(|v| v == "1");
     // `transport=1`: a fill's release passes to the extended contact's site, and a new site is seeded from it
     if o.get("transport").is_some_and(|v| v == "1") {
         lvl.transport = true;
@@ -401,6 +403,8 @@ fn live(args: &[String]) -> Res<()> {
         lvl.flow = [0; 5];
         let code = cl.section(&mut lvl, &input, true)?;
         let tcard = ts.elapsed() - tin;
+        // the tension each unit left behind in the section: the landmarks the founding draws navigators at
+        lvl.landmarks.copy_from_slice(&cl.trace[level::TRACE_W - level::LANDMARKS..]);
         read_octets += input.len() as u64;
         // the lap's code by slice, summed by the slice's index and named once
         let mut sums = vec![(0i64, 0u64); names.len()];
@@ -459,10 +463,10 @@ fn live(args: &[String]) -> Res<()> {
         // the lap's activity whole, a histogram a ring, with the wall clock to align the card's own samples (gpu.csv)
         let w = holonics_hnn::level::REACH;
         let hist = |v: &[u64]| v.iter().map(u64::to_string).collect::<Vec<_>>().join(",");
-        let (reach, hold) = cl.trace.split_at(holonics_hnn::level::DIGITS * w);
+        let (reach, hold) = cl.trace[..level::TRACE_W - level::LANDMARKS].split_at(holonics_hnn::level::DIGITS * w);
         let hw = hold.len() / holonics_hnn::level::DIGITS;
         println!(
-            "TRACE {} t={} host_cpu_ms={} wall_ms={} held_ms={} decide_ms={} purge_ms={} cycles_m={} flow={} reach={} | {} | {} holding={} | {} | {}",
+            "TRACE {} t={} host_cpu_ms={} wall_ms={} held_ms={} decide_ms={} purge_ms={} cycles_m={} flow={} marks={} reach={} | {} | {} holding={} | {} | {}",
             lvl.lap,
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis()),
             cpu_lap * 10,
@@ -474,6 +478,12 @@ fn live(args: &[String]) -> Res<()> {
             hist(&cl.cycles.map(|c| c / 1_000_000)),
             // deposited, passed up, released with no site above, refused by a full site above, seeded down
             hist(&lvl.flow),
+            // the eight units that left the most tension behind, as octet:bits
+            {
+                let mut m: Vec<(u64, usize)> = lvl.landmarks.iter().enumerate().map(|(u, &c)| (c, u)).filter(|x| x.0 > 0).collect();
+                m.sort_unstable_by(|a, b| b.cmp(a));
+                m.iter().take(8).map(|(c, u)| format!("{u:02x}:{c}")).collect::<Vec<_>>().join(",")
+            },
             hist(&reach[..w]),
             hist(&reach[w..2 * w]),
             hist(&reach[2 * w..]),
@@ -817,6 +827,11 @@ fn check(args: &[String]) -> Res<()> {
     cpu.add(holonics_hnn::level::OPEN, false, 0);
     cpu.add(holonics_hnn::level::INTENT | 0b111, true, quarter);
     cpu.add(holonics_hnn::level::INTENT, false, 0);
+    // navigators: the column above, a record read back from its `=`, and one on trial set at `;` from the last `l`
+    let nav = |t: u8, a: u8, back: bool| holonics_hnn::level::Navigator { t, a, back };
+    cpu.add_with(holonics_hnn::level::NAV, nav(b'\n', b'\n', false), true, quarter);
+    cpu.add_with(holonics_hnn::level::NAV | 0b111, nav(b'=', b'=', true), true, quarter);
+    cpu.add_with(holonics_hnn::level::NAV, nav(b';', b'l', false), false, 0);
     // level 1 with contacts of orders 0 to 2, its stores the card's room for them (two under the level's), naming by futures where
     // asked, and level 0 reading the names behind
     cpu.upper = holonics_hnn::upper::Upper::new(18).with_orders(3, quarter);

@@ -17,6 +17,8 @@ pub const MAXC: usize = 64;
 /// counts, the units and their charges).
 const DELAY_BYTES: usize = 14 * 8 + 6 * 4 + 2 * DELAYS;
 const DELAY_WORDS: usize = DELAY_BYTES / 4;
+/// Bytes of a warp's navigators in the dynamic shared memory after the delay rings (the kernel's `NAV_WORDS` words a contact).
+const NAV_BYTES: usize = MAXC * 3 * 4;
 /// Level 1's contacts a section holds, and its exponents.
 pub const MAXC1: usize = 4;
 pub const NW1: usize = MAXC1 * DIGITS1 * BUCKETS;
@@ -61,13 +63,15 @@ struct Contacts {
     refi: [u32; MAXC],
     gain: u32,
     transport: u32,
+    /// Each contact's navigator word where it reads `NAV` (`Navigator::code`), else 0.
+    nav: [u32; MAXC],
 }
 
 crate::arg!(Tables, Tables1);
 
 impl Default for Contacts {
     fn default() -> Self {
-        Contacts { uid: [0; MAXC], mask: [0; MAXC], seed: [0; MAXC], standing: [0; MAXC], n: 0, reach: 0, refi: [255; MAXC], gain: 0, transport: 0 }
+        Contacts { uid: [0; MAXC], mask: [0; MAXC], seed: [0; MAXC], standing: [0; MAXC], n: 0, reach: 0, refi: [255; MAXC], gain: 0, transport: 0, nav: [0; MAXC] }
     }
 }
 
@@ -124,7 +128,10 @@ pub struct CardLevel<'c> {
 }
 
 /// The activity histograms' width: a ring's reaches, then a ring's counts of holding contacts (0 to `MAXC`).
-pub const TRACE_W: usize = DIGITS * REACH + DIGITS * (MAXC + 1);
+pub const TRACE_W: usize = DIGITS * REACH + DIGITS * (MAXC + 1) + LANDMARKS;
+/// The trace's last words: the tension each unit left behind in the section, the news in whole bits of the four places after it
+/// (the landmarks a navigator is drawn at).
+pub const LANDMARKS: usize = u8::MAX as usize + 1;
 
 impl<'c> CardLevel<'c> {
     /// Stores of `2^rooms[k]` slots on the card, and `blocks` walkers of `warps` streams reading `places` units a section.
@@ -210,7 +217,7 @@ impl<'c> CardLevel<'c> {
         let reach: Buffer<u8> = Buffer::zeroed(n)?;
         let tables = Tables { t: [self.sites[0].ptr, self.sites[1].ptr, self.sites[2].ptr], room: self.rooms };
         let k = self.module.kernel("level_probe")?;
-        let shared = self.warps * DELAY_BYTES as u32;
+        let shared = self.warps * (DELAY_BYTES + NAV_BYTES) as u32;
         k.allow_shared(shared)?;
         k.launch(
             self.blocks,
@@ -249,7 +256,7 @@ impl<'c> CardLevel<'c> {
         let out: Buffer<u8> = Buffer::zeroed(self.streams() * n as usize)?;
         let tables = Tables { t: [self.sites[0].ptr, self.sites[1].ptr, self.sites[2].ptr], room: self.rooms };
         let k = self.module.kernel("level_release")?;
-        let shared = self.warps * DELAY_BYTES as u32;
+        let shared = self.warps * (DELAY_BYTES + NAV_BYTES) as u32;
         k.allow_shared(shared)?;
         let t1 = self.tables1(level.upper.by_futures);
         k.launch(
@@ -292,7 +299,7 @@ impl<'c> CardLevel<'c> {
             room: self.rooms,
         };
         let k = self.module.kernel("level_section")?;
-        let shared = self.warps * DELAY_BYTES as u32;
+        let shared = self.warps * (DELAY_BYTES + NAV_BYTES) as u32;
         k.allow_shared(shared)?;
         // the kernel's arguments in its order: in, places, hist, delays, Tables, contacts, w0, h0, out_w, out_h, out_save, out_loo, code,
         // LG, EX, open2, learn
@@ -419,6 +426,7 @@ impl<'c> CardLevel<'c> {
             cs.mask[i] = c.mask;
             cs.seed[i] = c.seed;
             cs.standing[i] = u32::from(c.standing);
+            cs.nav[i] = if c.mask & holonics_hnn::level::NAV != 0 { c.nav.code() } else { 0 };
             for k in 0..DIGITS {
                 for b in 0..BUCKETS {
                     w0[(i * DIGITS + k) * BUCKETS + b] = c.w[k][b];

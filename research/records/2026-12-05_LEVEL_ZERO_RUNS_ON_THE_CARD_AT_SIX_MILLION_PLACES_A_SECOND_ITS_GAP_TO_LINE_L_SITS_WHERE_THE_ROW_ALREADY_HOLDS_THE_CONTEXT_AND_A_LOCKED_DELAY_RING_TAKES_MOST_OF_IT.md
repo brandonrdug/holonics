@@ -877,3 +877,35 @@ and the displaced site's contact loses one. `held` reads the census so moved, an
 sweeps the stores only where a contact dies. Against a sweep every lap (`census=check`, 150 laps from nothing,
 `census_check.txt`) it differs at no contact in any lap. The lap from nothing at laps 100 to 120 reads 152 ms (`CYC_cen`), of which
 the census takes none and the purge 13 to 17.
+
+## 38. Navigators set at landmarks: founding locates the column above, and the chains' first lines copy their operands (NAV)
+
+**Two premise reads** (held out, train on three quarters of 4 M octets a slice, read the rest; rulers that pick their sources by
+hand). A turn summing the arriving units' residues since a space or newline (`turn_read.py`, `turn_read.txt`) takes 0.48 bits an
+octet off the last two units on books, against the open particle's name's 0.58, and 0.002 on the worlds: a commutative sum is a
+coarser receiver of the particle. A navigator (`nav_read.py`, `nav_read.txt`) is set when its trigger arrives, at the last anchor
+before it (at the trigger's own place where the anchor is the trigger and it walks back), one place on in its direction, and
+walks a place a tick; the unit it stands on is the source. On the worlds the column above (newline to newline, on) takes 0.26 off
+every place, and set at `=` walking back 0.48 off the answer places.
+
+**Built** (`Navigator`, `NAV`, `Contact::nav`; the card's `nav_push`, `nav_set`, `nav_unit`). On the CPU the navigator's unit is read
+from the history by its definition. On the card each lane keeps its contacts' navigators place by place, set from the delay rings'
+window at a section's start, with walking on the shift and walking back the dilation by -1 (the formal thread's `HNN/Navigators`,
+PR 1541). The card agrees with the CPU bit for bit with navigators standing and on trial (`hnn check`, with `by_gain=0` and
+`futures=1`; under `transport=1` the seeding race of §35 parts them at four contacts' slots). Founding draws a standing contact
+times a navigator two draws in sixteen (`navigators=1`). The trigger is a unit drawn by the tension it left behind in the last
+lap, the news in whole bits of the four places after it (the trace's `marks`), and the anchor is the trigger itself or a second
+such unit, the direction either. No unit is named by command.
+
+**The arms** (`NAV_*`, `NAV.GUESS`; the controls are TWR's law arms, the same diet, seeds, panel and held rows). Founding located the
+column above in both seeds, `navigator[0a:0a on]` (three foundings in seed 1, four in seed 2), and with it `+` to `+` and `*` to `*`
+on, newline back from the space, and in seed 2 a raster octet walked back (eleven foundings). Her writes at lap 2750, seed 1: after
+`7642 + 319 = ` she wrote `⏎764 + 0 + 0 1`, the first operand without its last place and the line's digit right where the law wrote
+`37 + 1 64`; after `581 + 6 = ` she wrote `⏎581 + 3 + 0 52`; after `{ [ [ [ [ = ` she wrote `] ] ] ]` (the reference closes with
+` }`). The units right before the first wrong one, laps 2000 to 2750: the unfolded sums 1.7 and 2.1 against 0.9 and 0.8, reverse
+1.7 and 1.3 against 1.1 and 1.3, close 4.2 and 4.2 against 3.9 and 4.2. The worlds' rows whole over those laps: 1 and 5 against 6
+and 5. Held rows at lap 2750: 1.3834 and 1.3866 against 1.3967 and 1.3643. Guess (reverse and close whole in at least 4 of 32,
+their units at least twice the law's, the held rows within 0.01): missed. A navigator set at `=` was never drawn, since `=` leaves
+less tension behind than the space and the letters. The formal thread's founding bound (PR 1541) draws the trigger by the news
+its reach covers and the anchor and direction by the spread of what the walk lands on at those peaks. Here the anchor and the
+direction were drawn blind.
