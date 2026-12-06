@@ -519,6 +519,9 @@ pub struct Level {
     /// The tension each unit left behind in the last lap, the news of the four places after it (the card's sum): the landmarks a
     /// navigator is drawn at.
     pub landmarks: Vec<u64>,
+    /// The navigators' founding bound read on the last lap's stream (`HNN/Navigators`): candidate navigators, each weighed by the
+    /// news its walk covers times the spread of the units it lands on there. Where it holds any, a navigator is drawn by it.
+    pub nav_spread: Vec<(Navigator, u64)>,
     pub rng: u64,
     pub founding: bool,
     pub events: Vec<String>,
@@ -601,6 +604,7 @@ impl Level {
             failed: HashMap::new(),
             navigators: false,
             landmarks: vec![0; usize::from(u8::MAX) + 1],
+            nav_spread: Vec::new(),
             rng: 0x243F_6A88_85A3_08D3,
             founding,
             events: Vec::new(),
@@ -1072,7 +1076,17 @@ impl Level {
                     // a navigator set at the landmarks the level's news located: its trigger a unit drawn by the tension it
                     // left behind in the last lap, its anchor the trigger itself or a second such unit, its direction either
                     // (`agent-inferred`: two draws in sixteen, as the locked ring)
+                    let spread: u64 = self.nav_spread.iter().map(|x| x.1).sum();
                     let (self_anchored, back) = (self.rnd() % 2 == 0, self.rnd() % 2 == 1);
+                    let drawn = (spread > 0).then(|| {
+                        let mut x = self.rnd() % spread;
+                        let mut i = 0usize;
+                        while x >= self.nav_spread[i].1 {
+                            x -= self.nav_spread[i].1;
+                            i += 1;
+                        }
+                        self.nav_spread[i].0
+                    });
                     let mut mark = || {
                         let mut x = self.rnd() % marks;
                         let mut u = 0usize;
@@ -1082,9 +1096,16 @@ impl Level {
                         }
                         u as u8
                     };
-                    let t = mark();
-                    let an = if self_anchored { t } else { mark() };
-                    nav = Navigator { t, a: an, back };
+                    nav = match drawn {
+                        // the bound read on the last lap's stream: trigger, anchor and direction drawn together by it
+                        Some(n) => n,
+                        // before any bound is read: the trigger by its tension, the anchor itself or a second such unit
+                        None => {
+                            let t = mark();
+                            let an = if self_anchored { t } else { mark() };
+                            Navigator { t, a: an, back }
+                        }
+                    };
                     a | NAV
                 } else {
                     let x = self.rnd();

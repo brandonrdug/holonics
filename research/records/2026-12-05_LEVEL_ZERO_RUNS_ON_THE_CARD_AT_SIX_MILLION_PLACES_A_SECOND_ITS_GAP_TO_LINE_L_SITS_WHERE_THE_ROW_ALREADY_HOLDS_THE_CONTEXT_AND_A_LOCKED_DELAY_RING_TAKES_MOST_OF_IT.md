@@ -909,3 +909,38 @@ their units at least twice the law's, the held rows within 0.01): missed. A navi
 less tension behind than the space and the letters. The formal thread's founding bound (PR 1541) draws the trigger by the news
 its reach covers and the anchor and direction by the spread of what the walk lands on at those peaks. Here the anchor and the
 direction were drawn blind.
+
+## 39. Navigators drawn by what their walk names: level 0 closes brackets and writes its first chains whole (NAV2)
+
+**The draw** (`navigator_spread`; the formal thread's third answer, PR 1541, made a reading of what a walk tells). After each lap the
+host's threads read a quarter of the lap's streams while the card runs the next lap. For each candidate walk they table, at the
+places it covers, the news by the unit it lands on against the unit that arrives. A walk weighs the news its table names right past
+the best single unit: for each landed unit, the news of the unit that most often arrives there, summed, less the news of the unit that
+most often arrives anywhere the walk covers. A walk that lands on one unit wherever it covers weighs nothing. Every unit is weighed as
+a trigger anchored at itself, either way; the sixteen heaviest are then each anchored at every other, either way. A navigator is drawn
+by that weight (`Level::nav_spread`), one lap behind, about nine host cores busy and the lap's wall time unchanged (`TRACE … navs=`).
+An opening of 300 laps ranks the newline first, then the space, `*`, `t` and `=`. No unit is named by command.
+
+**The arms** (`NAV2_*`, `NAV2.GUESS`; controls TWR's law arms). Founding located `navigator[=:= back]` in seed 1 and `*` walked back to
+`=` and `=` on to the newline in seed 2, beside the column above and the space on to the newline in both. Her writes at lap 2750, seed
+1: after `{ { [ [ = ` she wrote `] ] } }`, after `( ( { { = ` `} } ) )`, after `{ [ ( [ = ` `] ) ] }` and after `[ ( { [ { = ` `} ] } ) ]`,
+each whole; after `8 * 7 = ` the chain `56` whole, after `0 / 7 = ` `0 r 0` whole. The worlds' rows whole at each checkpoint from lap
+250: 1 3 0 2 3 3 6 9 3 6 8 and 1 2 4 3 1 3 6 4 2 6 7, against the law's 3 1 2 1 1 1 1 1 2 1 2 and 1 1 1 2 1 1 0 2 0 1 2. Over laps 2000
+to 2750 that is 26 and 19 rows, against 6 and 5. Close made 15 and 3 of them, against 0 and 1. The units right before the first wrong
+one over those laps, against the law's:
+
+| kind | navigators | law |
+|---|---|---|
+| close | 5.6, 4.8 | 3.9, 4.2 |
+| reverse | 2.6, 3.2 | 1.1, 1.3 |
+| unfolded sum | 2.8, 2.9 | 0.9, 0.8 |
+| unfolded difference | 3.7, 2.6 | 1.0, 0.9 |
+| unfolded product | 2.5, 2.8 | 0.7, 0.7 |
+| worked product | 3.5, 6.0 | 0.4, 0.4 |
+| copy | 0.2, 0.0 | 0.2, 0.2 |
+
+Held rows at lap 2750: 1.3915 and 1.4266, against 1.3967 and 1.3643. Seed 2 reads 0.06 worse from lap 250 on, and its standing
+contacts hold seventeen navigators of forty. Guess: the unfolded sums at least 1.6 held; reverse at least 1.5 times the law's held;
+close (1.44 and 1.14 times) missed. The worlds' rows whole came out well above the guess's "within 2". The held rows were within
+0.015 in seed 1 and missed in seed 2. Copy stays at its first place: its operand starts at the record's first word, which no walk
+anchored at a unit the draw weighs reaches.
