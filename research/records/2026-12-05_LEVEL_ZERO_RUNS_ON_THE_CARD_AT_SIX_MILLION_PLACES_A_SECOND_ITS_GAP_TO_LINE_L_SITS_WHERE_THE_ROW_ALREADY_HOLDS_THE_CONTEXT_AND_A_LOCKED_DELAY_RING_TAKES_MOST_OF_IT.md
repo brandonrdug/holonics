@@ -1041,3 +1041,60 @@ December 6 (Brandon, 8:30 PM: no word in place of a mechanic).
 - The navigators' landmarks are the 16 heaviest self-anchored walks, their draw is among the 32 heaviest, and a unit's tension is the
   news of the 4 places after it.
 - The walk over her store sets its rate by a lap's mean news a place and shares set by command.
+
+## 46. The walk by the formal thread's law reads in bursts and loses what unread slices held (WLK)
+
+The formal thread's record of December 6 (§1) gives the walk over her store: read next the slice with the largest `q_s e_s / N_s`,
+`N_s` the places it has given, `e_s = T_s(N/2) − T_s(N)` the news a place still carries above its floor, `q_s` its share of the
+admitted future. Built in place of line L's clock (`reader=1`): `e_s` was the drop of her news between the last two completed octaves
+of the slice's measured places, handed back a lap late, a slice with fewer than two octaves read at the others' mean; within a slice the
+documents on the golden walk as before (`WLK_W.tsv`, `WLK.GUESS`; control RDR's R). A 300-lap opening already read in bursts: whole
+slices took a lap and others none, since a slice's pull changes only by a lap's share of its mass and its `e_s` only when an octave
+completes. Held rows 1.5399, 1.4043, 1.3874, 1.3992, then 1.9607 at lap 1250, 1.4752, 1.4162, 1.8325, 2.0657 at lap 2250, 1.5187,
+1.6323 at lap 2750, against R's 1.3496: the slices left unread for laps lose what they held, because the stores leak and halve at fill
+whether or not a slice is read. Guess (above R by at least 0.01): held. The law has no term for that loss, nor an estimate of `e_s`
+that moves every lap; both went to the formal thread. The walk is back on line L's clock (§44).
+
+## 47. The step as a collision with the store's mass and charge: on one stream it equals the root square; on the card it learns by local walkers
+
+**The law built** (the formal thread's record of December 6, §3 and §3a; `fuse=1`; `level::collide`, `level::open_store`,
+`level.cu` `collide`, `CardLevel::section`). Each exponent's store holds a mass `M` (in `g2`) and a charge `P = M θ` (`wp`, `face_p`).
+A reading of receipt `g` (the code's descent, in `2^-16` of a bit a unit) carries the mass `m = ln 2 g²` on `2^-32` and meets the store:
+`P ← P + m θ + g`, `M ← M + m`, so the place `θ = P / M` moves by `g / (M + m)`, with no root square and no rate. Mass and charge leak
+`λ = 1 − 2^-LEAK_BITS` a tick of the shared clock, a tick a place. Both are held leaked to the section's end, a reading at tick `t`
+weighed by `λ^(T−t)` (`Leak::lambda`, the powers of `λ` squared from `λ`): the common factor leaves the place as it is, the leak
+acts on the start and every reading alike, and a block's readings are integer sums, the same in any order (shared atomics, no lock).
+At a section's start a store with no mass opens at one nat a unit squared (`2^32 / ln 2` on its grain; `ln 2` is the series word
+`word::LN2`), its mass held between the opening and the bound `i64::MAX / 16`, its charge scaled with it, then leaked to `T`. After the
+section the host fuses the blocks without a mean: `G = Σ_b G_b − (B − 1) G_0`, `P = Σ_b P_b − (B − 1) P_0`, the place `P / G`. The CPU
+and the card agree bit for bit on the check's stream, with the step and without (`hnn check fuse=1`). The root square stays the line's
+step; `fuse=1` and `leak=N` select the collision.
+
+**On one stream** (`opening_read.rs`, `opening_read.txt`: the check's CPU stream, 16384 places, one walker, the structure fixed by
+command, a section every 512 places): the collision at `2^-12` a tick reads 51746 bits against the root square's 51584, and at four
+to sixty-four times the opening mass 51265 to 51180, under it. A faster leak reads worse there: 52409 bits at `2^-9`, 63277 at `2^-6`.
+One walker gains by remembering long.
+
+**On the card** (80 blocks of 24 streams, 512 ticks a section, from nothing; control RDR's R, held rows 1.4751, 1.4258, 1.3943, 1.3823,
+1.3756 at laps 250 to 1250):
+- At `2^-12` (`COL_C.tsv`, `COL.GUESS`): 1.7342, 1.5797, 1.5471, 1.5164, 1.5045; stopped at lap 1250 as a miss. At lap 60 its
+  contacts' exponents stood smaller than the root square's (standing `|θ|` at the ninetieth percentile 0.48 against 0.83) and the
+  face's deep-reach exponents higher (0.60 to 0.70 against 0.31 to 0.44). The mass taken as the exact curvature at her own law (the
+  spread of the read logarithms under her face, the left side of the information identity, in place of the sampled `g²`) read worse
+  at lap 60 (2.0607 against 1.9445), so the mass's estimate is not what holds it back; that form was removed.
+- The first read of the leak (`LKS_*`, `LKS.GUESS`) set the opening's floor after the leak to the section's end, which put a store's
+  mass at the section's start at the opening over `λ^T`; corrected, the leak was read again (`LKS2_*`, `LKS2.GUESS`).
+- At `2^-9`: 1.6492, 1.5045, 1.4456, 1.4177, 1.4118. At `2^-6`: 1.4633, 1.4284, 1.3993, 1.3907, 1.3818, at R's rows within 0.012 at
+  every stop and above it by 0.006 at lap 1250, R's own step-to-step spread being about 0.004. The worlds' and terrains' rows whole at
+  lap 1250: 2 at `2^-6` and `2^-9`, 5 at `2^-12`, 1 for R. Guess (both above R; `2^-9` within 0.02 of the first read's 1.4389; `2^-6`
+  under `2^-9`): two of three held.
+
+**What it shows.** The card's order of the leak is the reverse of one stream's. A store whose memory is many sections of every stream
+carries the average exponent of all 1920 streams, and within a section each block's place hardly moves, since the shared start weighs
+on it with every other block's past readings: the fused store is one walker that takes one step a section. At `2^-6` the shared mass
+leaks within a section, each block's place follows its own 24 streams' last sixty-four ticks, and the fusion weighs the blocks' places
+by their recent masses, close to their mean: the collision then reads as the root square does, by local walkers merged. The exponents
+serve two roles, a law shared by every stream and an adaptation to the passages a block is reading, and one store with one leak holds
+only one. The formal record's §2 already holds that shape for a site's counts: a fast crystal and a slow one, the slow absorbing
+the fast where they agree and melting where the switch's `j` bits buy a shorter code, with no `λ`. Its form for an exponent's store
+(the fast crystal a block's, the slow the fused law) went to the formal thread. The width `LEAK_BITS` is picked (`WIDTHS.tsv`; the picked ceiling 14 to 15) until then.

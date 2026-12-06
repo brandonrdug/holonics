@@ -7,7 +7,7 @@
 //! named at its line.
 
 use crate::boundary::{open_sites, word, RINGS};
-use crate::word::{ex, lg, FACE_BITS};
+use crate::word::{ex, lg, mulhi, FACE_BITS, LN2};
 use std::collections::HashMap;
 
 /// The rings of the unit's word.
@@ -263,6 +263,9 @@ pub struct Contact {
     /// located operands read at one site).
     pub nav: Navigator,
     pub nav2: Option<Navigator>,
+    /// Each exponent's charge where its step is the collision (`Level::fuse`): its mass (held in `g2`) times its place, on the
+    /// mass's grain, leaked as the mass is.
+    pub wp: [[i64; BUCKETS]; DIGITS],
 }
 
 impl Contact {
@@ -592,6 +595,18 @@ pub struct Level {
     /// reach, moved it by nothing). Off (`by_reach`), `F` is one and never stepped.
     pub face_w: [[i32; REACH]; DIGITS],
     pub face_g2: [[u64; REACH]; DIGITS],
+    /// The face exponents' charges where their step is the collision.
+    pub face_p: [[i64; REACH]; DIGITS],
+    /// Each exponent's step is the collision of a reading with its store (`collide`; the formal thread's record of December 6,
+    /// §3a): the store holds a mass and a charge, both leaking on the shared clock, and the card's walkers are fused by adding
+    /// their charges and masses with the shared start counted once (`CardLevel::section`). Off, the step over the running root
+    /// square (`step`) and the mean of the walkers' places.
+    pub fuse: bool,
+    /// The collision's constants, and the section's clock: the place's tick and the tick it ends at, where every reading is
+    /// leaked to (`open_section`).
+    pub leak: Leak,
+    pub tick: u64,
+    pub horizon: u64,
     pub by_reach: bool,
     /// The face's own exponent, one a ring, not read by reach (an arm that tells the reach from the scale it carries).
     pub face_alone: bool,
@@ -619,6 +634,118 @@ pub fn step(w: &mut i32, g2: &mut u64, g: i64) {
     let s = (*g2).isqrt() as i64 + 16;
     let dw = ((g << 12) / s) >> 2;
     *w = (i64::from(*w) + dw).clamp(-16 * ONE, 16 * ONE) as i32;
+}
+
+/// The leak of a store's mass and charge a tick of the shared clock, one tick a place: `lambda = 1 - 2^-LEAK_BITS`. Carried over
+/// from the root-square step's leak a use (`step`); a rate by number, a defect of gap 3 (rates as stores) until the formal thread
+/// derives it.
+pub const LEAK_BITS: u32 = 12;
+
+/// `lambda^(2^i)` is held for `i` under this; a longer stretch leaks every unit of the word.
+pub const LEAK_POWERS: usize = 20;
+
+/// The mass's bound: the charge `M theta` stays a signed word with the place bounded by `BOUND` units.
+const BOUND: i64 = 16;
+
+/// [definition] The collision's constants (the formal thread's record of December 6, §3a): `ln 2` in `2^-64` (a reading's mass in
+/// bits is `ln 2 g^2`, `g` its receipt), the opening mass (one nat a unit squared: `2^32 / ln 2` on the mass's grain, the square
+/// of the receipt's `2^-16`), the mass's bound (`BOUND`), and the leak's powers `lambda^(2^i)` in `2^-64`, each the square of the
+/// last (the card reads the same words).
+#[derive(Clone, Copy, Debug)]
+#[repr(C)]
+pub struct Leak {
+    pub ln2: u64,
+    pub open: u64,
+    pub cap: u64,
+    pub pow: [u64; LEAK_POWERS],
+}
+
+impl Default for Leak {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Leak {
+    pub fn new() -> Leak {
+        Self::with(LEAK_BITS)
+    }
+
+    /// The constants with the leak `2^-bits` a tick (the leak's read beside `LEAK_BITS`).
+    pub fn with(bits: u32) -> Leak {
+        let mut pow = [0u64; LEAK_POWERS];
+        pow[0] = u64::MAX - (u64::MAX >> bits);
+        for i in 1..LEAK_POWERS {
+            pow[i] = mulhi(pow[i - 1], pow[i - 1]);
+        }
+        let open = ((1u128 << (2 * FACE_BITS + u64::BITS)) / u128::from(LN2)) as u64;
+        Leak { ln2: LN2, open, cap: (i64::MAX / BOUND) as u64, pow }
+    }
+
+    /// `lambda^k` in `2^-64`: the powers of the set digits of `k`, multiplied from the lowest; `None` for `k = 0` (one, above
+    /// the word).
+    pub fn lambda(&self, k: u64) -> Option<u64> {
+        if k >> LEAK_POWERS != 0 {
+            return Some(0);
+        }
+        let mut f = None;
+        for (i, &p) in self.pow.iter().enumerate() {
+            if k >> i & 1 == 1 {
+                f = Some(f.map_or(p, |a| mulhi(a, p)));
+            }
+        }
+        f
+    }
+
+    /// `x lambda^k` for the factor `f = lambda(k)`; a signed word by its magnitude.
+    pub fn by(x: u64, f: Option<u64>) -> u64 {
+        f.map_or(x, |f| mulhi(x, f))
+    }
+
+    pub fn by_signed(x: i64, f: Option<u64>) -> i64 {
+        let a = Self::by(x.unsigned_abs(), f) as i64;
+        if x < 0 { -a } else { a }
+    }
+}
+
+/// The place a store's charge and mass hold, `theta = P / M` on the face's grain, bounded by `BOUND` units.
+pub fn place_of(p: i64, m: u64) -> i32 {
+    ((i128::from(p) << FACE_BITS) / i128::from(m.max(1))).clamp(-i128::from(BOUND * ONE), i128::from(BOUND * ONE)) as i32
+}
+
+/// [definition] The collision of one reading with an exponent's store (the formal thread's record of December 6, §3a, Lean
+/// `step_is_receipt_over_mass`, `fused_blocks_are_one_walker`). The reading carries the receipt `g` (in `2^-16` of a bit a unit of
+/// the exponent, `g = sum_r t_r ell_r`, the code's descent: the record's receipt with its sign turned) and the mass `m = ln 2 g^2`
+/// (on `2^-32`): a spring whose least lies at `theta + g/m`. It meets the store's mass `M` and charge `P = M theta`:
+/// `P <- P + m theta + g`, `M <- M + m`, so the place moves by `g / (M + m)`, the receipt over the mass, with no root square and no
+/// rate. The store and the reading are both held leaked to the section's end, `f = lambda^(T - t)`
+/// for a reading at tick `t`: the common factor leaves the place as it is, the leak acts on the start and every reading alike, and
+/// a sum of readings is a sum of words, the same in any order.
+pub fn collide(w: &mut i32, m: &mut u64, p: &mut i64, g: i64, f: Option<u64>, ln2: u64) {
+    let mq = mulhi((g * g) as u64, ln2);
+    let dp = ((i128::from(mq) * i128::from(*w)) >> FACE_BITS) as i64 + (g << FACE_BITS);
+    *m = m.wrapping_add(Leak::by(mq, f));
+    *p = p.wrapping_add(Leak::by_signed(dp, f));
+    *w = place_of(*p, *m);
+}
+
+/// [definition] A store at a section's start: one with no mass opens at one nat a unit squared, its place as it stands; its mass
+/// at the start is kept between the opening's and the bound (an untouched store's place stays and its mass rests at the opening,
+/// `agent-inferred`: the prior's spread does not leak), the charge scaled with it so the place holds; then mass and charge are
+/// held leaked to the section's end `T`, and its place is read from them.
+pub fn open_store(w: &mut i32, m: &mut u64, p: &mut i64, f: Option<u64>, lk: &Leak) {
+    if *m == 0 {
+        *m = lk.open;
+        *p = ((i128::from(lk.open) * i128::from(*w)) >> FACE_BITS) as i64;
+    }
+    let to = (*m).clamp(lk.open, lk.cap);
+    if to != *m {
+        *p = (i128::from(*p) * i128::from(to) / i128::from(*m)) as i64;
+        *m = to;
+    }
+    *m = Leak::by(*m, f);
+    *p = Leak::by_signed(*p, f);
+    *w = place_of(*p, *m);
 }
 
 /// The face of one ring at one place: each open site's exponentiated sum, their total, and the code of the arrived site.
@@ -662,6 +789,11 @@ impl Level {
             by_balance: true,
             face_w: [[ONE as i32; REACH]; DIGITS],
             face_g2: [[0; REACH]; DIGITS],
+            face_p: [[0; REACH]; DIGITS],
+            fuse: false,
+            leak: Leak::new(),
+            tick: 0,
+            horizon: 0,
             by_reach: true,
             face_alone: false,
             by_gain: true,
@@ -703,6 +835,7 @@ impl Level {
             sq: 0,
             nav,
             nav2,
+            wp: [[0; BUCKETS]; DIGITS],
         });
     }
 
@@ -715,6 +848,39 @@ impl Level {
 
     /// One place: the face reads the unit `u` ring by ring and, where `read.learn`, steps and charges every store it reached.
     /// Returns the place's news in `2^-FACE_BITS` of a bit.
+    /// A section of `horizon` places opens (where the step is the collision): the clock set to its first tick, and every store
+    /// opened and leaked to the section's end (`open_store`).
+    pub fn open_section(&mut self, horizon: u64) {
+        self.tick = 0;
+        self.horizon = horizon;
+        if !self.fuse {
+            return;
+        }
+        let lk = self.leak;
+        let f = lk.lambda(horizon);
+        for c in &mut self.contacts {
+            for k in 0..DIGITS {
+                for b in 0..BUCKETS {
+                    open_store(&mut c.w[k][b], &mut c.g2[k][b], &mut c.wp[k][b], f, &lk);
+                }
+            }
+        }
+        for k in 0..DIGITS {
+            for r in 0..REACH {
+                open_store(&mut self.face_w[k][r], &mut self.face_g2[k][r], &mut self.face_p[k][r], f, &lk);
+            }
+        }
+    }
+
+    /// Every exponent's store emptied, its place kept: a state learned by one step read by the other (the root square's running
+    /// squares are not masses), the stores open afresh at the next section.
+    pub fn reopen_stores(&mut self) {
+        for c in &mut self.contacts {
+            (c.g2, c.wp) = ([[0; BUCKETS]; DIGITS], [[0; BUCKETS]; DIGITS]);
+        }
+        (self.face_g2, self.face_p) = ([[0; REACH]; DIGITS], [[0; REACH]; DIGITS]);
+    }
+
     /// The contact each contact extends: the deepest standing contact whose sources are a proper part of its own (the lowest index
     /// on a tie), none for the contact of no sources. Read where `by_gain`.
     pub fn references(&self) -> Vec<Option<usize>> {
@@ -736,6 +902,10 @@ impl Level {
     }
 
     pub fn place(&mut self, hist: &History, u: u8, read: Read) -> i64 {
+        // the shared clock: this place's reading leaked to the section's end
+        let lf = self.leak.lambda(self.horizon.saturating_sub(self.tick));
+        let ln2 = self.leak.ln2;
+        self.tick += 1;
         let n = self.contacts.len();
         let d = word(u);
         let lock = locked(hist);
@@ -839,20 +1009,32 @@ impl Level {
                     let p2: Vec<i64> = (0..m).map(|r| ((e2[r] << FACE_BITS) / s2) as i64).collect();
                     let g = sc((0..m).map(|r| (i64::from(r == tk) * ONE - p2[r]) * ell[i][r]).sum::<i64>() >> FACE_BITS);
                     let c = &mut self.contacts[i];
-                    step(&mut c.w[k][b], &mut c.g2[k][b], g);
+                    if self.fuse {
+                        collide(&mut c.w[k][b], &mut c.g2[k][b], &mut c.wp[k][b], g, lf, ln2);
+                    } else {
+                        step(&mut c.w[k][b], &mut c.g2[k][b], g);
+                    }
                 }
                 for i in 0..n {
                     if self.contacts[i].standing && slot[i] != usize::MAX {
                         let g = sc((0..m).map(|r| t[r] * ell[i][r]).sum::<i64>() >> FACE_BITS);
                         let b = bk[i];
                         let c = &mut self.contacts[i];
-                        step(&mut c.w[k][b], &mut c.g2[k][b], g);
+                        if self.fuse {
+                            collide(&mut c.w[k][b], &mut c.g2[k][b], &mut c.wp[k][b], g, lf, ln2);
+                        } else {
+                            step(&mut c.w[k][b], &mut c.g2[k][b], g);
+                        }
                     }
                 }
                 // the face's own exponent at this reach: its receipt moment over the contacts' sum
                 if on {
                     let g: i64 = (0..m).map(|r| t[r] * (zraw[r] >> FACE_BITS)).sum::<i64>() >> FACE_BITS;
-                    step(&mut self.face_w[k][reach], &mut self.face_g2[k][reach], g);
+                    if self.fuse {
+                        collide(&mut self.face_w[k][reach], &mut self.face_g2[k][reach], &mut self.face_p[k][reach], g, lf, ln2);
+                    } else {
+                        step(&mut self.face_w[k][reach], &mut self.face_g2[k][reach], g);
+                    }
                 }
                 // deposition: every store the place reached, standing or on trial; a site not held is founded here
                 if !self.transport {

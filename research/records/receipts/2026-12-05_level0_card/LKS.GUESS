@@ -1,0 +1,9 @@
+Guess fixed 2026-12-06 06:02 UTC, before the run. The collision step's arm COL (leak 2^-12 a tick) stopped at lap 1250, a miss:
+held rows 1.7342, 1.5797, 1.5471, 1.5164, 1.5045 at laps 250 to 1250 against R's 1.4751, 1.4258, 1.3943, 1.3823, 1.3756. At lap 60
+its contacts' exponents stand smaller than the root square's (standing |w| p90 0.48 against 0.83) and its face's deep-reach
+exponents higher (0.60 to 0.70 against 0.31 to 0.44): it moves less. Its store remembers 4096 ticks of every stream, eight laps,
+while the counts its logarithms are read from fill and halve within a lap; a store that remembers past the terrain's own drift
+averages exponents for counts that no longer stand. The mass as the curvature at her own law (fuse=2) read worse still at lap 60
+(2.0607 against 1.9445), so the mass's estimate is not what holds it back. The read of LEAK_BITS: the leak 2^-9 a tick (one lap's
+memory) and 2^-6 (an eighth of a lap), fuse=1, from nothing to lap 1250, the rest as COL.
+Guess: both below COL's 1.5045 at lap 1250 by at least 0.05; neither passes R's 1.3756.

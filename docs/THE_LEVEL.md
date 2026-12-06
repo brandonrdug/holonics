@@ -47,6 +47,8 @@ news            -log2 p(arrived), summed over the three rings: the place's code 
 receipt         t(r) = q(r) - p(r)
 step            g = F_k(a) sum_r t(r) (ell_s(r) - ell_ref(s)(r));   G <- G - G/2^12 + (g/16)^2;   w <- w + 2^10 g / (isqrt G + 16)      all in 2^-16
                 the face's own exponent F_k(a) by the same step, its g = sum_r t(r) sum_s w_s,b ell_s(r)
+                (`fuse=1`) the collision: M <- M + ln2 g^2, P <- P + ln2 g^2 w + g, w = P/M, both leaking 2^-LEAK_BITS a tick and held
+                leaked to the section's end; the blocks fused by G = sum_b G_b - (B-1) G_0, P likewise (level-0 record, section 47)
 saving          a standing contact: the news with it left out less the news with it (every fourth place)
                 a trial: the news of the standing face less the news with the trial added (second half of the lap)
 upkeep          charge_c = price x held_c / slots: the share of the stores' slots contact c holds, at the room's price (0.050 bits
@@ -73,7 +75,8 @@ comparison with the stream, and an exponent's step reads only its own face's rec
 
 `kernels/level.cu`, `level_section`: one warp reads one stream place by place, a lane holding two contacts; the warps of a block are
 one walker sharing the block's exponents (stepped by shared atomics); the site stores are shared by every warp and charged by global
-atomics in any order. After a section the walkers' exponents are merged as their mean. A section is a lap: founding is decided by the
+atomics in any order. After a section the walkers' exponents are merged as their mean (with `fuse=1`, their stores' masses and charges
+added, the start counted once). A section is a lap: founding is decided by the
 law crate and the dead contacts' sites emptied by `purge`. `level_release` runs the same face forward to write. The CPU reference and
 the card agree bit for bit on a stream of 4,096 places read by one warp (`hnn check`).
 
@@ -88,11 +91,11 @@ code does not know loads resting. `hnn part STATE` prints it.
 | Command | Does |
 |---|---|
 | `found OUT [rooms=a,b,c]` | a new state, the empty contact alone |
-| `live OUT STORE [from=STATE] [masks=STATE [extra=HEX,...]] [upper=K [futures=1]] [sections=N] [held=TSV] [panel=TSV] [every=E] [write=N] [save_at=L,...] [navigators=1] [reader=1]` | reads her store's diet on the card, a lap a section; every `E` laps her held rows and the panel's writes; `masks` gives a saved state's structure by command, founding off, with `extra` contacts beside it; `navigators=1` puts navigators in the founding's pool; `reader=1` reads her store as line L's pass did: each slice on its golden walk, the slice read next by its clock over its share of her news, no draw |
+| `live OUT STORE [from=STATE] [masks=STATE [extra=HEX,...]] [upper=K [futures=1]] [sections=N] [held=TSV] [panel=TSV] [every=E] [write=N] [save_at=L,...] [navigators=1] [reader=1] [fuse=1 [leak=N]]` | reads her store's diet on the card, a lap a section; every `E` laps her held rows and the panel's writes; `masks` gives a saved state's structure by command, founding off, with `extra` contacts beside it; `navigators=1` puts navigators in the founding's pool; `reader=1` reads her store as line L's pass did: each slice on its golden walk, the slice read next by its clock over its share of her news, no draw; `fuse=1` steps each exponent as a collision with its store's mass and charge and fuses the blocks by adding them, `leak=N` its leak `2^-N` a tick |
 | `write STATE PANEL N OUT` | each prompt of the panel continued `N` places |
 | `observe STATE HELD [live] [tail=1] [probe=1] [joints=1]` | her held rows by slice, with no deposit; with `live`, each row alone, depositing as she reads; with `tail=1`, on the CPU, the face's mass on octets past 0x7F and control octets beside their share; with `probe=1`, on the card, the face's code and its mass on octets that are no text at every place, by slice and by reach; with `joints=1`, on the CPU's threads, the code with the face's coefficients as read and at the counting numbers, each with the learned exponents and with every exponent one |
 | `part STATE` | the state's parts |
-| `check [by_gain=0] [transport=1]` | the CPU reference against the card on one small stream |
+| `check [by_gain=0] [transport=1] [fuse=1]` | the CPU reference against the card on one small stream |
 
 ## What the level does not hold yet
 

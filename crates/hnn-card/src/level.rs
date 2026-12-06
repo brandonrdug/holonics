@@ -4,7 +4,7 @@
 
 use crate::driver::{Buffer, Card, Module, Result};
 use holonics_hnn::boundary::open_sites;
-use holonics_hnn::level::{navigators_read, slot_width, slot_words, Level, BUCKETS, DELAYS, DIGITS, LAGS, NAVS, REACH};
+use holonics_hnn::level::{navigators_read, place_of, slot_width, slot_words, Level, BUCKETS, DELAYS, DIGITS, LAGS, LEAK_POWERS, NAVS, REACH};
 use holonics_hnn::upper::{DIGITS1, RINGS1};
 use holonics_hnn::word;
 
@@ -45,6 +45,17 @@ pub const NW: usize = MAXC * DIGITS * BUCKETS;
 /// The exponents a section carries: the contacts', then the face's own by ring and reach (`Level::face_w`).
 pub const NWF: usize = NW + DIGITS * REACH;
 
+/// The collision's constants as the kernel reads them (`level.cu` `Leak`): `ln 2` and the leak's powers in `2^-64`, and whether
+/// the level's step is the collision.
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct KLeak {
+    ln2: u64,
+    pow: [u64; LEAK_POWERS],
+    on: u32,
+    pad: u32,
+}
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct Tables {
@@ -70,7 +81,7 @@ struct Contacts {
     nslot: [u32; MAXC],
 }
 
-crate::arg!(Tables, Tables1);
+crate::arg!(Tables, Tables1, KLeak);
 
 impl Default for Contacts {
     fn default() -> Self {
@@ -123,6 +134,9 @@ pub struct CardLevel<'c> {
     out_trace: Buffer<u32>,
     out_flow: Buffer<u64>,
     out_cycles: Buffer<u64>,
+    /// Each exponent's charge as put and as each block leaves it (where the step is the collision).
+    p0: Buffer<i64>,
+    out_p: Buffer<i64>,
     /// The warps' clock cycles by phase since last emptied: keys, lookups, the face and its steps, deposits, the rest of a place.
     pub cycles: [u64; 5],
     /// The activity of the sections since it was last emptied, a histogram a ring: the places by their reach, then by how many
@@ -189,6 +203,8 @@ impl<'c> CardLevel<'c> {
             out_trace: Buffer::zeroed(blocks as usize * TRACE_W)?,
             out_flow: Buffer::zeroed(blocks as usize * 5)?,
             out_cycles: Buffer::zeroed(blocks as usize * 5)?,
+            p0: Buffer::zeroed(NWF)?,
+            out_p: Buffer::zeroed(blocks as usize * NWF)?,
             cycles: [0; 5],
             trace: vec![0; TRACE_W],
         })
@@ -295,14 +311,18 @@ impl<'c> CardLevel<'c> {
     pub fn section(&mut self, level: &mut Level, input: &[u16], learn: bool) -> Result<Vec<i32>> {
         assert_eq!(input.len(), self.streams() * self.places as usize);
         assert!(level.contacts.len() <= MAXC, "more contacts than a section holds");
-        let (_w0, _h0) = self.upload(level)?;
+        // where the step is the collision, every store opens and leaks to the section's end before it is put (`Level::open_section`)
+        level.open_section(u64::from(self.places));
+        let (_w0, h0, p0) = self.upload(level)?;
+        let kleak = KLeak { ln2: level.leak.ln2, pow: level.leak.pow, on: u32::from(level.fuse), pad: 0 };
         self.input.put(0, input)?;
         let tables = Tables {
             t: [self.sites[0].ptr, self.sites[1].ptr, self.sites[2].ptr],
             room: self.rooms,
         };
         let k = self.module.kernel("level_section")?;
-        let shared = self.warps * (DELAY_BYTES + NAV_BYTES) as u32;
+        // the warps' delay rings and navigator banks, then the block's charge on each exponent
+        let shared = self.warps * (DELAY_BYTES + NAV_BYTES) as u32 + (NWF * 8) as u32;
         k.allow_shared(shared)?;
         // the kernel's arguments in its order: in, places, hist, delays, Tables, contacts, w0, h0, out_w, out_h, out_save, out_loo, code,
         // LG, EX, open2, learn
@@ -340,6 +360,9 @@ impl<'c> CardLevel<'c> {
                 &self.out_flow.ptr,
                 &self.out_cycles.ptr,
                 &self.census_delta.ptr,
+                &self.p0.ptr,
+                &self.out_p.ptr,
+                &kleak,
             ],
         )?;
         self.card.sync()?;
@@ -361,22 +384,45 @@ impl<'c> CardLevel<'c> {
             let oh = self.out_h.all()?;
             let os = self.out_save.all()?;
             let ol = self.out_loo.all()?;
+            let op = self.out_p.all()?;
+            let nb = self.blocks as usize;
+            let cap = i128::from(level.leak.cap);
+            // [definition] Where the step is the collision (`Level::fuse`; the formal thread's record of December 6, §3 and §3a, Lean
+            // `fused_blocks_are_one_walker`), the blocks' readings are fluxes into one store and add: every block began from the
+            // start `(G_0, P_0)` leaked to the section's end, so the store keeps `G = sum_b G_b - (B - 1) G_0` and
+            // `P = sum_b P_b - (B - 1) P_0`, the start counted once, and its place is `P / G`; a mass past the bound is cut to it
+            // with its charge scaled alike.
+            let fuse = |j: usize| -> (i32, u64, i64) {
+                let less = (nb as i128 - 1) * i128::from(h0[j]);
+                let mut g: i128 = (0..nb).map(|b| i128::from(oh[b * NWF + j])).sum::<i128>() - less;
+                let mut p: i128 = (0..nb).map(|b| i128::from(op[b * NWF + j])).sum::<i128>() - (nb as i128 - 1) * i128::from(p0[j]);
+                if g > cap {
+                    p = p * cap / g;
+                    g = cap;
+                }
+                let (g, p) = (g.max(1) as u64, p as i64);
+                (place_of(p, g), g, p)
+            };
             for (i, c) in level.contacts.iter_mut().enumerate() {
                 for k in 0..DIGITS {
                     for b in 0..BUCKETS {
                         let j = (i * DIGITS + k) * BUCKETS + b;
-                        // the walkers merged as the mean of their exponents and of their running squares (all began at w0)
+                        // the running squares, the step's own scale, merged as their mean (all began at h0)
                         let blocks = i128::from(self.blocks);
-                        let (mut ws, mut gs) = (0i128, 0i128);
-                        for blk in 0..self.blocks as usize {
-                            ws += i128::from(ow[blk * NWF + j]);
-                            gs += i128::from(oh[blk * NWF + j]);
+                        if level.fuse {
+                            (c.w[k][b], c.g2[k][b], c.wp[k][b]) = fuse(j);
+                        } else {
+                            let (mut ws, mut gs) = (0i128, 0i128);
+                            for blk in 0..nb {
+                                ws += i128::from(ow[blk * NWF + j]);
+                                gs += i128::from(oh[blk * NWF + j]);
+                            }
+                            c.g2[k][b] = (gs / blocks) as u64;
+                            c.w[k][b] = (ws / blocks) as i32;
                         }
-                        c.w[k][b] = (ws / blocks) as i32;
-                        c.g2[k][b] = (gs / blocks) as u64;
                     }
                 }
-                for blk in 0..self.blocks as usize {
+                for blk in 0..nb {
                     c.save += os[blk * MAXC + i];
                     c.loo += ol[blk * MAXC + i];
                 }
@@ -386,10 +432,14 @@ impl<'c> CardLevel<'c> {
                 for r in 0..REACH {
                     let j = NW + k * REACH + r;
                     let blocks = i128::from(self.blocks);
-                    let (ws, gs) = (0..self.blocks as usize)
-                        .fold((0i128, 0i128), |(a, g), blk| (a + i128::from(ow[blk * NWF + j]), g + i128::from(oh[blk * NWF + j])));
-                    level.face_w[k][r] = (ws / blocks) as i32;
-                    level.face_g2[k][r] = (gs / blocks) as u64;
+                    if level.fuse {
+                        (level.face_w[k][r], level.face_g2[k][r], level.face_p[k][r]) = fuse(j);
+                    } else {
+                        let (ws, gs) =
+                            (0..nb).fold((0i128, 0i128), |(a, g), blk| (a + i128::from(ow[blk * NWF + j]), g + i128::from(oh[blk * NWF + j])));
+                        level.face_g2[k][r] = (gs / blocks) as u64;
+                        level.face_w[k][r] = (ws / blocks) as i32;
+                    }
                 }
             }
             let ow1 = self.out_w1.all()?;
@@ -413,15 +463,17 @@ impl<'c> CardLevel<'c> {
         Ok(code)
     }
 
-    /// The level's contacts and exponents put on the card; returns the exponents and their squares as put.
-    fn upload(&self, level: &Level) -> Result<(Vec<i32>, Vec<u64>)> {
+    /// The level's contacts and exponents put on the card; returns the exponents, their squares (or masses) and charges as put.
+    fn upload(&self, level: &Level) -> Result<(Vec<i32>, Vec<u64>, Vec<i64>)> {
         let mut cs = Contacts::default();
         let mut w0 = vec![0i32; NWF];
         let mut h0 = vec![0u64; NWF];
+        let mut p0 = vec![0i64; NWF];
         for k in 0..DIGITS {
             for r in 0..REACH {
                 w0[NW + k * REACH + r] = level.face_w[k][r];
                 h0[NW + k * REACH + r] = level.face_g2[k][r];
+                p0[NW + k * REACH + r] = level.face_p[k][r];
             }
         }
         // the navigators the contacts read, each once: the card's bank, a lane each
@@ -443,6 +495,7 @@ impl<'c> CardLevel<'c> {
                 for b in 0..BUCKETS {
                     w0[(i * DIGITS + k) * BUCKETS + b] = c.w[k][b];
                     h0[(i * DIGITS + k) * BUCKETS + b] = c.g2[k][b];
+                    p0[(i * DIGITS + k) * BUCKETS + b] = c.wp[k][b];
                 }
             }
         }
@@ -466,6 +519,7 @@ impl<'c> CardLevel<'c> {
         self.contacts.put(0, &words)?;
         self.w0.put(0, &w0)?;
         self.h0.put(0, &h0)?;
+        self.p0.put(0, &p0)?;
         // level 1: its contacts by command and their exponents
         let up = &level.upper;
         assert!(up.contacts.len() <= MAXC1, "more level-1 contacts than a section holds");
@@ -493,7 +547,7 @@ impl<'c> CardLevel<'c> {
         self.contacts1.put(0, &words1)?;
         self.w10.put(0, &w1)?;
         self.g10.put(0, &g1)?;
-        Ok((w0, h0))
+        Ok((w0, h0, p0))
     }
 
     /// The slots each of the level's contacts holds over every ring's store, into `Contact::held`, and the total. The first read sweeps
