@@ -63,6 +63,15 @@ struct Tables {
     room: [u32; 3],
 }
 
+/// A row's own charge as the kernels read it (`level.cu` `Cycle`): each stream's sites of the row it reads, `2^room` a ring.
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct Cycle {
+    t: [u64; 3],
+    room: u32,
+    on: u32,
+}
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct Contacts {
@@ -99,7 +108,7 @@ struct Contacts {
     group: u32,
 }
 
-crate::arg!(Tables, Tables1, KLeak);
+crate::arg!(Tables, Tables1, KLeak, Cycle);
 
 impl Default for Contacts {
     fn default() -> Self {
@@ -144,6 +153,8 @@ pub struct CardLevel<'c> {
     pub warps: u32,
     /// The next sections learn with no deposit (the still read's, `Level::still`).
     pub nodep: bool,
+    /// The row's own charge (`set_cycle`): every stream's sites of the row it reads, charged where a read does not deposit.
+    cycle: Option<(Vec<Buffer<u32>>, u32)>,
     pub places: u32,
     hist: Buffer<u32>,
     delays: Buffer<u32>,
@@ -264,12 +275,33 @@ impl<'c> CardLevel<'c> {
             cycles: [0; 5],
             turn: [0; 2],
             nodep: false,
+            cycle: None,
             trace: vec![0; TRACE_W],
         })
     }
 
     pub fn streams(&self) -> usize {
         (self.blocks * self.warps) as usize
+    }
+
+    /// The reads that do not deposit (the held rows, the field's probe, a prompt and her writes) charge the row's own sites, `2^room`
+    /// a ring for each stream, added to the stores' counts where they are read and released where a row starts (`level.cu` `Cycle`):
+    /// the deposit a learning read makes at every place, held for the row's cycle. `room` 0 reads the stores alone.
+    pub fn set_cycle(&mut self, room: u32) -> Result<()> {
+        let streams = self.streams();
+        self.cycle = if room == 0 {
+            None
+        } else {
+            Some(((0..3).map(|k| Buffer::zeroed(streams * (slot_words(k) << room))).collect::<Result<Vec<_>>>()?, room))
+        };
+        Ok(())
+    }
+
+    fn cycle_arg(&self) -> Cycle {
+        match &self.cycle {
+            Some((t, room)) => Cycle { t: [t[0].ptr, t[1].ptr, t[2].ptr], room: *room, on: 1 },
+            None => Cycle { t: [0; 3], room: 0, on: 0 },
+        }
     }
 
     /// Every stream's units behind and its delay rings, to be put back after a read that borrows the streams.
@@ -302,6 +334,7 @@ impl<'c> CardLevel<'c> {
         let mo: Option<Buffer<i32>> = if motion { Some(Buffer::zeroed(n * MOTION_WORDS)?) } else { None };
         let mo_ptr: u64 = mo.as_ref().map_or(0, |b| b.ptr);
         let tables = Tables { t: [self.sites[0].ptr, self.sites[1].ptr, self.sites[2].ptr], room: self.rooms };
+        let cyc = self.cycle_arg();
         let k = self.module.kernel("level_probe")?;
         let shared = self.warps * (DELAY_BYTES + NAV_BYTES) as u32;
         k.allow_shared(shared)?;
@@ -326,6 +359,7 @@ impl<'c> CardLevel<'c> {
                 &reach.ptr,
                 &field.ptr,
                 &mo_ptr,
+                &cyc,
             ],
         )?;
         self.card.sync()?;
@@ -345,6 +379,7 @@ impl<'c> CardLevel<'c> {
         let oo = Buffer::from(&octet_of)?;
         let out: Buffer<u8> = Buffer::zeroed(self.streams() * n as usize)?;
         let tables = Tables { t: [self.sites[0].ptr, self.sites[1].ptr, self.sites[2].ptr], room: self.rooms };
+        let cyc = self.cycle_arg();
         let k = self.module.kernel("level_release")?;
         let shared = self.warps * (DELAY_BYTES + NAV_BYTES) as u32;
         k.allow_shared(shared)?;
@@ -369,6 +404,7 @@ impl<'c> CardLevel<'c> {
                 &self.contacts1.ptr,
                 &self.w10.ptr,
                 &self.g10.ptr,
+                &cyc,
             ],
         )?;
         self.card.sync()?;
@@ -390,6 +426,7 @@ impl<'c> CardLevel<'c> {
             t: [self.sites[0].ptr, self.sites[1].ptr, self.sites[2].ptr],
             room: self.rooms,
         };
+        let cyc = self.cycle_arg();
         let k = self.module.kernel("level_section")?;
         // the warps' delay rings and navigator banks, then the block's charge on each exponent
         let shared = self.warps * (DELAY_BYTES + NAV_BYTES + MAXC * 4) as u32 + (NWF * 8) as u32;
@@ -434,6 +471,7 @@ impl<'c> CardLevel<'c> {
                 &self.out_p.ptr,
                 &kleak,
                 &self.out_gp.ptr,
+                &cyc,
             ],
         )?;
         self.card.sync()?;

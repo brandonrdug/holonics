@@ -903,6 +903,10 @@ pub struct Level {
     /// The lap's flow of charge: deposited, passed up, released with no site above to take it, refused by a full site above,
     /// seeded down (the census of the transport; emptied by the caller; the displaced sites' charge is the stores' own).
     pub flow: [u64; 5],
+    /// The row's own charge (`set_cycle`): a read that does not deposit (the held rows, a prompt, her writes, a ruler's read)
+    /// charges the sites of the row it reads, and each site it reads adds them to the stores' counts; `open_cycle` releases them
+    /// where a row starts. The deposit a learning read makes at every place, held for the row's cycle, without a step.
+    pub cycle: Option<Vec<Sites>>,
 }
 
 /// The face's step on one exponent: its receipt moment `g = sum_r t_r ell_r` over the running root square of that moment, at a rate
@@ -1147,6 +1151,7 @@ impl Level {
             group: false,
             transport: false,
             flow: [0; 5],
+            cycle: None,
         };
         l.add(0, true, ONE as i32);
         l
@@ -1381,13 +1386,22 @@ impl Level {
                 }
                 let Some(h) = hr[i] else { continue };
                 key[i] = digit_key(h, pre, k);
+                let mut cnt = [0u32; 16];
                 if let Some(s) = self.sites[k].find(key[i], self.contacts[i].uid) {
                     slot[i] = s;
-                    let tot = self.sites[k].charge(s);
+                    for (r, c) in cnt.iter_mut().enumerate().take(m) {
+                        *c = self.sites[k].count(s, r);
+                    }
+                }
+                if !read.learn {
+                    slot[i] = self.cycle_read(k, key[i], self.contacts[i].uid, &mut cnt, slot[i]);
+                }
+                if slot[i] != usize::MAX {
+                    let tot: u32 = cnt[..m].iter().sum();
                     let lt = lg(u64::from(PRIOR * tot + m as u32));
                     for r in 0..m {
-                        ell[i][r] = lg(u64::from(PRIOR * self.sites[k].count(s, r) + 1)) - lt;
-                        snap[i][r] = self.sites[k].count(s, r);
+                        ell[i][r] = lg(u64::from(PRIOR * cnt[r] + 1)) - lt;
+                        snap[i][r] = cnt[r];
                     }
                     bk[i] = bucket(tot);
                 }
@@ -1698,10 +1712,49 @@ impl Level {
                         self.flow[0] += 1;
                     }
                 }
+            } else if self.cycle.is_some() {
+                for i in 0..n {
+                    if self.contacts[i].standing && hr[i].is_some() {
+                        self.cycle_charge(k, key[i], self.contacts[i].uid, tk);
+                    }
+                }
             }
             pre = mix(pre, u64::from(d[k]) + 1);
         }
         news
+    }
+
+    /// The row's own charge of `2^room` sites a ring (`cycle`), or none where `room` is 0.
+    pub fn set_cycle(&mut self, room: u32) {
+        self.cycle = (room > 0).then(|| (0..DIGITS).map(|k| Sites::new(k, room)).collect());
+    }
+
+    /// A row starts: its own charge is released whole.
+    pub fn open_cycle(&mut self) {
+        for st in self.cycle.iter_mut().flatten() {
+            st.words.fill(0);
+        }
+    }
+
+    /// A contact's site in the row's own charge, its counts added to `cnt`; where the stores hold none (`slot` empty), its slot is
+    /// counted past the stores' room, so the place reads it as held (the card's `cycle_read`).
+    fn cycle_read(&self, k: usize, key: u64, uid: u16, cnt: &mut [u32; 16], slot: usize) -> usize {
+        let Some(cy) = &self.cycle else { return slot };
+        let Some(f) = cy[k].find(key, uid) else { return slot };
+        for (r, c) in cnt.iter_mut().enumerate().take(cy[k].m) {
+            *c += cy[k].count(f, r);
+        }
+        if slot == usize::MAX { (1usize << self.sites[k].room) + f } else { slot }
+    }
+
+    /// The arrived residue `r` deposited at a contact's site in the row's own charge, the site founded there where it stands nowhere.
+    fn cycle_charge(&mut self, k: usize, key: u64, uid: u16, r: usize) {
+        let Some(cy) = &mut self.cycle else { return };
+        let f = match cy[k].find(key, uid) {
+            Some(f) => f,
+            None => cy[k].make(key, uid),
+        };
+        cy[k].deposit(f, r);
     }
 
     /// The end of a lap: rates read, trials founded where they save, the weakest standing ring rested where a trial outsaves it
@@ -2333,7 +2386,7 @@ impl Level {
 
     /// The same step run forward: each ring of the next unit's word released from the face at its clock's phase (`Clocks`).
     /// Returns the unit and the news its release cost, which closure reads as it reads any place's.
-    pub fn release(&self, hist: &History, clocks: &mut Clocks) -> (u8, i64) {
+    pub fn release(&mut self, hist: &History, clocks: &mut Clocks) -> (u8, i64) {
         let hr = self.hashes(hist);
         let mut d = [0u8; DIGITS];
         let mut pre = PRE0;
@@ -2353,6 +2406,14 @@ impl Level {
             }
             d[k] = pick as u8;
             news += code(s, e[pick]);
+            // she reads her own release: it charges the row's own sites as an arrived unit would
+            if self.cycle.is_some() {
+                for i in 0..self.contacts.len() {
+                    if let (true, Some(h)) = (self.contacts[i].standing, hr[i]) {
+                        self.cycle_charge(k, digit_key(h, pre, k), self.contacts[i].uid, pick);
+                    }
+                }
+            }
             pre = mix(pre, u64::from(d[k]) + 1);
         }
         (crate::boundary::octet(d).unwrap_or(b' '), news)
@@ -2392,14 +2453,23 @@ impl Level {
                 continue;
             }
             let Some(h) = hr[i] else { continue };
-            if let Some(s) = self.sites[k].find(digit_key(h, pre, k), c.uid) {
+            let key = digit_key(h, pre, k);
+            let mut cnt = [0u32; 16];
+            let mut slot = usize::MAX;
+            if let Some(s) = self.sites[k].find(key, c.uid) {
+                slot = s;
+                for (r, x) in cnt.iter_mut().enumerate().take(m) {
+                    *x = self.sites[k].count(s, r);
+                }
+            }
+            if self.cycle_read(k, key, c.uid, &mut cnt, slot) != usize::MAX {
                 reach = reach.max(c.mask.count_ones() as usize);
-                let tot = self.sites[k].charge(s);
+                let tot: u32 = cnt[..m].iter().sum();
                 let lt = lg(u64::from(PRIOR * tot + m as u32));
                 let mut l = [0i64; 9];
                 for r in 0..m {
-                    l[r] = lg(u64::from(PRIOR * self.sites[k].count(s, r) + 1)) - lt;
-                    counts[i][r] = self.sites[k].count(s, r);
+                    l[r] = lg(u64::from(PRIOR * cnt[r] + 1)) - lt;
+                    counts[i][r] = cnt[r];
                 }
                 held[i] = Some((l, i64::from(c.w[k][bucket(tot)])));
             }
@@ -2683,6 +2753,38 @@ mod tests {
         let three = c.owed_take(open, 3);
         assert_eq!(three.len(), 3);
         assert!(three.windows(2).all(|p| p[0] != p[1]), "a position is taken once a round");
+    }
+
+    /// A read that does not deposit charges the row's own sites (`cycle`): on a text of period eight, a contact reading the unit
+    /// eight places behind codes the later periods far under the first, where the same read without the row's charge codes every
+    /// period alike; the stores take nothing, and a new row starts from no charge.
+    #[test]
+    fn a_row_charges_its_own_sites_and_releases_them() {
+        let text: Vec<u8> = b"abcdefgh".iter().copied().cycle().take(96).collect();
+        let read = Read { learn: false, measure: false, loo: false, deposit: false };
+        let run = |cycle: u32| {
+            let mut l = Level::new(10, false);
+            l.add(0b111 << (7 * DIGITS), true, ONE as i32);
+            l.set_cycle(cycle);
+            l.open_cycle();
+            let mut h = empty_history();
+            let mut c = Vec::new();
+            for &u in &text {
+                let n = l.place(&h, u, read);
+                c.push(n);
+                push(&mut h, u, n);
+            }
+            assert!(l.sites.iter().all(|st| st.words.iter().all(|&w| w == 0)), "a read with no deposit leaves the stores as they were");
+            (c, l)
+        };
+        let late = |c: &[i64]| c[64..].iter().sum::<i64>();
+        let first = |c: &[i64]| c[8..40].iter().sum::<i64>();
+        let (bare, _) = run(0);
+        assert_eq!(late(&bare), first(&bare), "with no row's charge every period codes alike");
+        let (own, mut l) = run(8);
+        assert!(late(&own) * 4 < first(&own), "the later periods {} against the first {}", late(&own), first(&own));
+        l.open_cycle();
+        assert!(l.cycle.iter().flatten().all(|st| st.words.iter().all(|&w| w == 0)));
     }
 
     /// The writer's clocks fill the cube of the three rings evenly: over a thousand turns every cell of 5 x 7 x 9 is reached.

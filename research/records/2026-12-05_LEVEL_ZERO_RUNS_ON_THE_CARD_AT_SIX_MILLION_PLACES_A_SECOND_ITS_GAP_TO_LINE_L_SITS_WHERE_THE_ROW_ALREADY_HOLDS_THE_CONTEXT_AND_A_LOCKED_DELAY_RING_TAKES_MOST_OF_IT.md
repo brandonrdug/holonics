@@ -1585,3 +1585,88 @@ against its control), the long products sit in the drawn runs' range (L 24 to 29
 run of the same arm. The two GD runs, which differ only by the card's races, are 0.0003 apart at lap 750; the two D runs 0.0087.
 
 The line is now `reader=2 open=parent still=16 logface=1 group=1 rooms=27,28,28`, with nothing drawn.
+
+## 62. A row's reads charge its own sites: the oscillators read their cycles back and she writes the period-8 saw whole; text, images, sound and arithmetic barely move (OSC, OSC2)
+
+**The premise.** A read that deposits nothing (the held rows, the field's probe, a prompt, her writes) reads the stores as training
+left them, so nothing a row shows her before a place reaches that place's face. Fifteen oscillators (sine, square and saw, periods
+8, 12, 23, 47 and 95, each a prompt of 180 to 190 samples and 256 to continue; `receipts/2026-12-06_motion/oscillators.py`) were put
+beside the panel of a run of the line from nothing to lap 750 (OSC). At lap 750 the period-8 sine costs her 1.84 bits a sample in every
+quarter of its continuation, as in its prompt's last quarter, and her writes meet the true level at 18, 1, 25, 26 and 3 of 256
+places on the five sines (table below): she never reads a cycle the row has just shown her.
+
+**The change** (`cycle=R`, THE_LEVEL's law): each stream holds its own sites, `2^R` slots a ring, emptied at the row's start; where a
+read deposits nothing, each standing contact that holds the place charges its row site by the unit that arrived (the writer by the
+digit it released), and a read adds those counts to the store's; a contact the stores do not hold reads its row site alone
+(`a_row_charges_its_own_sites_and_releases_them`). A read that learns never touches them, so training is the control's. OSC2 ran the
+same line with `cycle=11` from nothing to lap 750 beside OSC. Guess fixed before it ran: on the period-8 sine her bits a sample under
+0.5 by the continuation's second quarter, and the held code at lap 750 at least 0.02 nats a place under OSC's 1.3571 (the guess's
+note gave OSC's sine as 2.65 by a slip of unit; the control is 1.84 bits).
+
+Bits a sample over the continuation's four quarters, and her write's samples equal to the true one of 256 (first departure in brackets):
+
+| oscillator | OSC bits | OSC right | OSC2 bits | OSC2 right |
+|---|---|---|---|---|
+| sine 8 | 1.84 1.84 1.84 1.84 | 18 | 0.01 0.00 0.00 0.00 | 136 (121) |
+| sine 12 | 1.53 1.56 1.56 1.53 | 1 | 0.02 0.01 0.01 0.00 | 41 (41) |
+| sine 23 | 1.33 1.33 1.31 1.37 | 25 | 0.07 0.05 0.03 0.03 | 2 (2) |
+| sine 47 | 1.10 1.18 1.01 1.04 | 26 | 0.24 0.21 0.20 0.20 | 41 (5) |
+| sine 95 | 0.87 0.61 0.72 0.86 | 3 | 0.80 0.56 0.60 0.66 | 15 (0) |
+| square 8 | 1.47 1.47 1.47 1.47 | 1 | 0.01 0.00 0.00 0.00 | 120 (116) |
+| square 12 | 1.03 0.95 0.91 1.03 | 0 | 0.02 0.01 0.01 0.01 | 36 (36) |
+| square 23 | 0.91 0.90 0.82 0.91 | 0 | 0.07 0.07 0.05 0.05 | 73 (31) |
+| square 47 | 0.55 0.50 0.55 0.40 | 0 | 0.12 0.10 0.09 0.08 | 71 (13) |
+| square 95 | 0.39 0.30 0.38 0.25 | 0 | 0.27 0.13 0.15 0.13 | 26 (0) |
+| saw 8 | 1.99 1.99 1.99 1.99 | 24 | 0.01 0.00 0.00 0.00 | 256 (none) |
+| saw 12 | 1.90 1.89 1.87 1.90 | 18 | 0.02 0.01 0.01 0.00 | 107 (107) |
+| saw 23 | 1.54 1.39 1.51 1.56 | 20 | 0.06 0.04 0.03 0.02 | 21 (4) |
+| saw 47 | 0.84 0.99 0.84 0.81 | 20 | 0.48 0.52 0.39 0.41 | 33 (9) |
+| saw 95 | 0.66 0.53 0.80 0.66 | 28 | 0.68 0.63 0.88 0.62 | 21 (12) |
+
+The reads of periods up to 23 fall to hundredths of a bit; at 95 the row's charge does not reach (the prompt shows a cycle of 95 samples
+about twice). Her writes hold the cycle for 36 to 121 samples at periods 8 and 12, then leave it and seldom come back; past
+period 12 they leave within a cycle or two, while her reads of the same rows cost under a tenth of a bit: the writer, not the read,
+loses the cycle.
+
+Her held code (nats a place) at the three checkpoints, the two runs differing in training only by the card's races (§61: two runs of
+one arm 0.0003 to 0.0087 apart at lap 750):
+
+| lap | OSC | OSC2 |
+|---|---|---|
+| 250 | 1.4247 | 1.3981 |
+| 500 | 1.3734 | 1.3507 |
+| 750 | 1.3571 | 1.3308 |
+
+Both guesses held; the row's charge joins the line.
+
+**By closed part** (the formal record's §4l, `parts.py`: a part is written whole in `2^-B` of writes, `B` her bits over it on the true
+row), at lap 750:
+
+| kind | parts | median B, OSC | OSC2 | B < 1, OSC | OSC2 | written whole, OSC | OSC2 |
+|---|---|---|---|---|---|---|---|
+| oscillators (a cycle) | 213 | 15.9 | 0.1 | 0 | 172 | 0 | 76 |
+| arithmetic (an answer) | 176 | 12.8 | 13.3 | 2 | 2 | 3 | 3 |
+| sound (a cycle of the clip) | 441 | 9.6 | 9.5 | 0 | 0 | 3 | 1 |
+| images (a row) | 134 | 31.6 | 33.2 | 0 | 0 | 1 | 0 |
+| Lean (a line) | 88 | 26.6 | 27.7 | 16 | 15 | 1 | 3 |
+| code (a line) | 133 | 27.8 | 27.6 | 8 | 10 | 2 | 2 |
+| wikidata (a line) | 80 | 40.7 | 30.2 | 2 | 2 | 1 | 2 |
+
+Where a row repeats itself exactly, her reads take it; text, images, sound and arithmetic do not repeat exactly within a row, and
+their parts barely move.
+
+**CPU against the card.** `hnn check ... cycle=R` reads the check's stream again from no history with no deposit, on the CPU and on the
+card. Each warp's row sites are charged by its lanes in any order: at `R = 16`, where the row's tables do not fill, the card's section
+and the CPU agree at every place on both option sets (8,885 and 8,281 bits); at `R = 11` they differ at 235 and 232 of 4,096 places,
+which sites claim a slot first. The card's probe reads the field's own face (no parent's opening, no log face), so its code is printed
+beside the section's and not matched.
+
+**Her walk on her rings** (`rings.py`, `rings.html`; the artifact of that name). Every octet is one word of rings 5, 7 and 9, drawn on
+one torus: around the big circle rings 5 and 9 as their one residue of 45, around the tube ring 7, so octets one apart are neighbours
+on one strand. A row is a walk on it; at each place every frame whose contact reads a site charged earlier in the row stands its loop
+(the walk from the place that charged the site to here) on its own shell above the walk, with its winding about the two circles; the
+row's time shows by frame how deep the closing contacts go. On the copy terrain's last line (OSC2, lap 750) the true row's contacts of
+lags 3 to 8 close loops 16 places back, the copy's distance, while on her own write they close 108 places back at the row's first
+line: she copies the line's shape (`copy 2`), not its digits. The saw of period 12 closes one loop, winding twice round ring 7.
+
+The line is now `reader=2 open=parent still=16 logface=1 group=1 cycle=11 rooms=27,28,28`.
