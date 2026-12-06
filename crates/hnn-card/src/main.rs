@@ -436,6 +436,8 @@ fn live(args: &[String]) -> Res<()> {
     lvl.family_open = o.get("open").is_some_and(|v| v == "family");
     // `open=parent`: each site of a contact that extends another opens at the parent site's law (the formal record's §4c)
     lvl.parent_open = o.get("open").is_some_and(|v| v == "parent");
+    // `parent=learn`: the opening's mass on each ring read by descent on the face's code (the formal record's §4c)
+    lvl.parent_learn = o.get("parent").is_some_and(|v| v == "learn");
     // `leak=N`: the collision's stores leak `2^-N` a tick (the read of `LEAK_BITS`, a picked width)
     if let Some(n) = o.get("leak").and_then(|v| v.parse::<u32>().ok()) {
         lvl.leak = holonics_hnn::level::Leak::with(n);
@@ -555,6 +557,10 @@ fn live(args: &[String]) -> Res<()> {
         }
         let by: BTreeMap<String, (i64, u64)> =
             names.iter().zip(&sums).filter(|(_, e)| e.1 > 0).map(|(n, &e)| ((*n).to_string(), e)).collect();
+        if lvl.parent_learn && (sec + 1) % 50 == 0 {
+            let g: Vec<String> = lvl.parent_g.iter().map(|&g| format!("{:.3}", g as f64 / 65536.0)).collect();
+            println!("PARENT {} G={}", sec + 1, g.join(","));
+        }
         if let Some(w) = walk.as_mut() {
             let held: u64 = lvl.contacts.iter().map(|c| c.held).sum();
             w.read(&sums, code.len() as u64, held, cl.turn[0], cl.turn[1])?;
@@ -1019,6 +1025,9 @@ fn check(args: &[String]) -> Res<()> {
     // `open=parent`: each site of a contact that extends another opens at the parent site's law, on both
     gpu.parent_open = opts(args).get("open").is_some_and(|v| v == "parent");
     cpu.parent_open = gpu.parent_open;
+    // `parent=learn`: the opening's mass stepped by the face's code, on both
+    gpu.parent_learn = opts(args).get("parent").is_some_and(|v| v == "learn");
+    cpu.parent_learn = gpu.parent_learn;
     gpu.contacts = cpu.contacts.clone();
     gpu.upper.contacts = cpu.upper.contacts.clone();
     gpu.upper.by_futures = cpu.upper.by_futures;
@@ -1035,6 +1044,8 @@ fn check(args: &[String]) -> Res<()> {
         push(&mut hist, u, c);
         cpu.close(&mut hist, true);
     }
+    // the CPU's section closes as the card's does (the card's closes inside `section`)
+    cpu.close_section(u64::from(places));
     let input: Vec<u16> = text.iter().enumerate().map(|(j, &u)| u16::from(u) | if j == 0 { level::START } else { 0 }).collect();
     let gpu_code = cl.section(&mut gpu, &input, true)?;
     let differ = (0..places as usize).filter(|&j| i64::from(gpu_code[j]) != cpu_code[j]).count();
@@ -1055,7 +1066,7 @@ fn check(args: &[String]) -> Res<()> {
         .zip(&gpu.contacts)
         .filter(|(a, b)| a.w != b.w || a.g2 != b.g2 || a.save != b.save || a.loo != b.loo)
         .count()
-        + usize::from(cpu.face_w != gpu.face_w || cpu.face_g2 != gpu.face_g2);
+        + usize::from(cpu.face_w != gpu.face_w || cpu.face_g2 != gpu.face_g2 || cpu.parent_g != gpu.parent_g);
     // the same face run forward: 256 units from the stream's end, the card's draw word for word
     let seed = 7u64;
     let mut rng = holonics_hnn::level::mix(seed, 1);

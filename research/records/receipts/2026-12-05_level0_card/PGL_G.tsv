@@ -1,0 +1,7 @@
+LIVE_OPEN card=NVIDIA GeForce RTX 4080 SUPER free=894304256 total=16769024000 rooms=[27, 27, 27] streams=1920 places=512 section_places=983040 contacts=40
+LAP 50 octets=49152000 standing=40 founded=0 rested=0 fill=0.9723 particles=0 l1_bits=0.000 ms_in=0 ms_card=177 ms=179 acts=0.8881 books=1.5893 code=0.9860 logic=1.0039 raster=0.5409 science=1.3374 theory=1.4282 web=1.3324 wikidata=0.5685 world=1.0985 all=1.1119 places=983040
+LAP 100 octets=98304000 standing=40 founded=0 rested=0 fill=0.9991 particles=0 l1_bits=0.000 ms_in=0 ms_card=175 ms=177 acts=1.0452 books=1.4788 code=0.8056 logic=0.8492 raster=0.6223 science=1.3072 theory=1.3456 web=1.3101 wikidata=0.5539 world=1.0550 all=1.0428 places=983040
+LAP 150 octets=147456000 standing=40 founded=0 rested=0 fill=1.0000 particles=0 l1_bits=0.000 ms_in=0 ms_card=175 ms=177 acts=0.8959 books=1.6081 code=0.9350 logic=1.0158 raster=0.6278 science=1.2639 theory=1.3466 wave=1.1178 web=1.3592 wikidata=0.5157 world=1.0135 all=1.0936 places=983040
+PARENT 50 G=0.405,0.025,0.000
+PARENT 100 G=0.287,0.009,0.000
+PARENT 150 G=0.279,0.011,0.000

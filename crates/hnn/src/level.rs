@@ -364,17 +364,31 @@ fn log_sum(ls: impl Iterator<Item = i64> + Clone) -> i64 {
 /// (five of 5, 20, 80 at an exponent of 0.6 beside the parent's 0.4); its read as the family's spread on the face is owed.
 pub const PARENT_MASS: u32 = 5;
 
-/// A site's logarithms at the parent's opening (`PARENT_MASS`), on `2^-16` of a bit: its counts `n` over `m` residues beside the
-/// parent site's counts `np`.
-pub fn parent_opened(n: &[u32], np: &[u32], g: u32) -> [i64; 9] {
+/// A site's logarithms at the parent's opening, on `2^-16` of a bit: its counts `n` over `m` residues beside the parent site's
+/// counts `np`, the opening's mass `g` on `2^-16`.
+pub fn parent_opened(n: &[u32], np: &[u32], g: u64) -> [i64; 9] {
     let m = n.len() as u64;
     let w: u64 = n.iter().map(|&c| u64::from(c)).sum();
     let wp: u64 = np.iter().map(|&c| u64::from(c)).sum();
     let dp = u64::from(PRIOR) * wp + m;
-    let den = lg((w + u64::from(g)) * dp);
+    let den = lg(((w << FACE_BITS) + g) * dp);
     let mut out = [0i64; 9];
     for r in 0..n.len() {
-        out[r] = lg(u64::from(n[r]) * dp + u64::from(g) * (u64::from(PRIOR) * u64::from(np[r]) + 1)) - den;
+        out[r] = lg(((u64::from(n[r]) * dp) << FACE_BITS) + g * (u64::from(PRIOR) * u64::from(np[r]) + 1)) - den;
+    }
+    out
+}
+
+/// The parent's share of each residue's estimate at the parent's opening, `pi_x = G q_x / (n_x + G q_x)` on `2^-16`: the derivative of
+/// the site's logarithm at `x` by `ln G` (its normalizer's derivative is the same at every residue and cancels at the face).
+pub fn parent_shares(n: &[u32], np: &[u32], g: u64) -> [i64; 9] {
+    let m = n.len() as u64;
+    let wp: u64 = np.iter().map(|&c| u64::from(c)).sum();
+    let dp = u64::from(PRIOR) * wp + m;
+    let mut out = [0i64; 9];
+    for r in 0..n.len() {
+        let a = g * (u64::from(PRIOR) * u64::from(np[r]) + 1);
+        out[r] = ((u128::from(a) << FACE_BITS) / u128::from(((u64::from(n[r]) * dp) << FACE_BITS) + a).max(1)) as i64;
     }
     out
 }
@@ -682,6 +696,14 @@ pub struct Level {
     pub fuse: bool,
     /// Each site of a contact that extends another opens at the parent site's law (`parent_opened`); off, at the uniform one.
     pub parent_open: bool,
+    /// The opening's mass on each ring (on `2^-16`), and where `parent_learn`, its logarithm stepped by the face's code (the formal
+    /// thread's record of December 6, §4c): the lap's covector `g = -theta (pi_y - sum_x face(x) pi_x)` summed over the places read
+    /// through the ring's parent-opened sites, and its square, met by the collision step on a mass leaked as an exponent's is.
+    pub parent_g: [u64; DIGITS],
+    pub parent_learn: bool,
+    pub parent_m: [u64; DIGITS],
+    pub g_sum: [i64; DIGITS],
+    pub g_sq: [u64; DIGITS],
     /// Fresh stores open at their family's barycentre with mass one over its spread (`family`); off, at their own place with one nat a
     /// unit squared.
     pub family_open: bool,
@@ -906,6 +928,11 @@ impl Level {
             face_p: [[0; REACH]; DIGITS],
             fuse: false,
             parent_open: false,
+            parent_g: [u64::from(PARENT_MASS) << FACE_BITS; DIGITS],
+            parent_learn: false,
+            parent_m: [1 << (2 * FACE_BITS); DIGITS],
+            g_sum: [0; DIGITS],
+            g_sq: [0; DIGITS],
             family_open: false,
             leak: Leak::new(),
             tick: 0,
@@ -998,6 +1025,30 @@ impl Level {
         }
     }
 
+    /// A section closes (where the opening's mass is read): each ring's mass on the logarithm of `G` leaks over the section's ticks and
+    /// meets the section's squared covectors, and `ln G` takes the collision step `-sum g / M`, applied to `G` as a power of two (the
+    /// formal thread's record of December 6, §4c). The section's sums are emptied.
+    pub fn close_section(&mut self, horizon: u64) {
+        if !(self.parent_open && self.parent_learn) {
+            return;
+        }
+        let f = self.leak.lambda(horizon);
+        for k in 0..DIGITS {
+            self.parent_m[k] = Leak::by(self.parent_m[k], f).saturating_add(self.g_sq[k]).max(1);
+            // the step in nats on 2^-16, then in bits: -sum g 2^32 / M, times 1 / ln 2
+            let du = -(i128::from(self.g_sum[k]) << (2 * FACE_BITS)) / i128::from(self.parent_m[k]);
+            let db = ((du << u64::BITS) / i128::from(self.leak.ln2)) as i64;
+            let g = u128::from(self.parent_g[k]);
+            let next = if db <= 0 {
+                (g * u128::from(ex(db))) >> crate::word::EX_PLACES
+            } else {
+                (g << crate::word::EX_PLACES) / u128::from(ex(-db).max(1))
+            };
+            self.parent_g[k] = (next as u64).clamp(1, u64::from(u32::MAX));
+            (self.g_sum[k], self.g_sq[k]) = (0, 0);
+        }
+    }
+
     /// Every exponent's store emptied, its place kept: a state learned by one step read by the other (the root square's running
     /// squares are not masses), the stores open afresh at the next section.
     pub fn reopen_stores(&mut self) {
@@ -1071,7 +1122,7 @@ impl Level {
                 for i in 0..n {
                     if let Some(j) = refs[i] {
                         if slot[i] != usize::MAX && slot[j] != usize::MAX {
-                            let o = parent_opened(&snap[i][..m], &snap[j][..m], PARENT_MASS);
+                            let o = parent_opened(&snap[i][..m], &snap[j][..m], self.parent_g[k]);
                             ell[i][..m].copy_from_slice(&o[..m]);
                         }
                     }
@@ -1116,6 +1167,34 @@ impl Level {
             if read.learn {
                 // p and the receipt t = q - p, in 2^-16
                 let p: Vec<i64> = (0..m).map(|r| ((e[r] << FACE_BITS) / s) as i64).collect();
+                // the opening's mass: the face's covector by its logarithm at this place. A standing parent-opened site enters the face
+                // through its own term and, where `by_gain`, through each standing child's that holds the place, subtracted: its
+                // coefficient is its exponent less its children's
+                if self.parent_open && self.parent_learn {
+                    let theta = |i: usize| sc(i64::from(self.contacts[i].w[k][bk[i]]));
+                    let mut kappa: Vec<i64> = (0..n).map(|i| if self.contacts[i].standing && slot[i] != usize::MAX { theta(i) } else { 0 }).collect();
+                    if self.by_gain {
+                        for c in 0..n {
+                            if let Some(i) = refs[c] {
+                                if self.contacts[c].standing && slot[c] != usize::MAX && slot[i] != usize::MAX {
+                                    kappa[i] -= theta(c);
+                                }
+                            }
+                        }
+                    }
+                    let mut g = 0i64;
+                    for i in 0..n {
+                        let Some(j) = refs[i] else { continue };
+                        if !self.contacts[i].standing || slot[i] == usize::MAX || slot[j] == usize::MAX {
+                            continue;
+                        }
+                        let pi = parent_shares(&snap[i][..m], &snap[j][..m], self.parent_g[k]);
+                        let mean: i64 = (0..m).map(|r| p[r] * pi[r]).sum::<i64>() >> FACE_BITS;
+                        g -= (kappa[i] * (pi[tk] - mean)) >> FACE_BITS;
+                    }
+                    self.g_sum[k] += g;
+                    self.g_sq[k] += (g * g) as u64;
+                }
                 let t: Vec<i64> = (0..m).map(|r| i64::from(r == tk) * ONE - p[r]).collect();
                 let mut e2 = [0u64; 9];
                 if read.loo {
@@ -1878,7 +1957,7 @@ impl Level {
             for i in 0..n {
                 if let (Some(j), Some((_, w))) = (refs[i], held[i]) {
                     if held[j].is_some() {
-                        held[i] = Some((parent_opened(&counts[i][..m], &counts[j][..m], PARENT_MASS), w));
+                        held[i] = Some((parent_opened(&counts[i][..m], &counts[j][..m], self.parent_g[k]), w));
                     }
                 }
             }
@@ -2114,13 +2193,13 @@ mod tests {
     #[test]
     fn a_fresh_site_reads_its_parent() {
         let np = [30u32, 10, 0, 0, 0];
-        let own = parent_opened(&[0; 5], &np, PARENT_MASS);
+        let own = parent_opened(&[0; 5], &np, u64::from(PARENT_MASS) << FACE_BITS);
         let dp = u64::from(PRIOR) * 40 + 5;
         for r in 0..5 {
             let parent = lg(u64::from(PRIOR) * u64::from(np[r]) + 1) - lg(dp);
             assert!((own[r] - parent).abs() <= 2, "{r}: {} against {parent}", own[r]);
         }
-        let heavy = parent_opened(&[0, 0, 0, 0, 5000], &np, PARENT_MASS);
+        let heavy = parent_opened(&[0, 0, 0, 0, 5000], &np, u64::from(PARENT_MASS) << FACE_BITS);
         assert!(heavy[4] > -(ONE / 256) && heavy[0] < -8 * ONE, "{heavy:?}");
     }
 

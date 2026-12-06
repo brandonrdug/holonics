@@ -1215,3 +1215,19 @@ orders it (V: no mask, a part's evidence read where it acts with its upkeep ther
 share takes its slot, the capped log-odds, the parent's opening): 1.3666, 1.4247, 1.3762 (mean 1.3892, spread 0.058), against W's
 1.3700 and 0.019. Its first seed reads 0.016 under W's and its second 0.060 over it. Guess (V within 0.005 of W, its spread under
 W's): missed. The arena stays off; the line is the balance founding with the walk with forgetting and the parent's opening.
+
+## 53. The parent's mass read by descent on the face falls on every ring and loses the opening's gain (PGL)
+
+The formal thread's step for `G` (§4c's answer; `parent=learn`; `Level::close_section`, `parent_shares`, the section kernel's row
+of coefficients): `ln G` on each ring takes the collision step at each section's end, its covector at each place
+`g = −Σ_i κ_i (π_i(y) − Σ_x face(x) π_i(x))` over the standing parent-opened sites, `π_i(x) = G q_x/(n_x + G q_x)`, the place's sum
+squared for its mass, the mass leaked as an exponent's, opening at one nat. Under `by_gain` a site enters the face through its own
+term and through each standing child's that holds the place, subtracted, so its coefficient `κ_i` is its exponent less its
+children's; the first read took the exponent alone and `G` fell to 0.41, 0.025 and 0.000 on rings 5, 7, 9 by lap 50 (`PGL_G`,
+stopped). With the children's terms (`PGL_H`): `G` 3.67, 2.08, 0.37 at lap 50; 2.92, 1.14, 0.10 at lap 100; 1.91, 0.73, 0.08 at lap
+500. Held rows 1.3991 and 1.3759 at laps 250 and 500 against the opening at five's 1.3925 and 1.3708 and the line's 1.4007 and 1.3720
+(one structure, `PGL.GUESS`). CPU and card agree bit for bit, `G` included. Guess (`G` settling between 3 and 10 by lap 100, held
+rows within 0.002 of the opening at five): missed. The descent reads the face over every place, and almost every place the line's
+stores read is held by a site long past its youth, where the parent's share only blurs counts that already know: it moves `G`
+toward what grown sites want, which is nothing, and the fresh sites the opening is for pay. The exponent and `G` both pull toward the
+parent (the formal thread's caution). `parent=learn` stays off; the line keeps `G` at five.
