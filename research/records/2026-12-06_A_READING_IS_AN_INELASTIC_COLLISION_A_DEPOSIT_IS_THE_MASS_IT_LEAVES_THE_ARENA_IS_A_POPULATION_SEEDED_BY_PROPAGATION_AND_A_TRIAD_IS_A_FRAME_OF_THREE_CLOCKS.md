@@ -231,6 +231,126 @@ correlation ignored at 4.75e−3; (D) on a trend the excess moves correlate at 1
 leak; the arms at `2⁻⁹` and `2⁻⁶` then check the law's choice. An `r` well under a 192nd would say staleness is not the cause and
 the miss lies elsewhere (the opening mass, or the start's share in the fused mass).
 
+## 3c. Two crystals for an exponent's store (the lead's arms of the leak)
+
+The lead's arms from nothing on the card (80 blocks of 24 streams, 512 ticks a section; held rows at lap 1250): leak `2⁻¹²` 1.5045,
+`2⁻⁹` 1.4118, `2⁻⁶` 1.3818, against the running root square's 1.3756 (spread about 0.004). On one stream the order reverses
+(51,746 bits at `2⁻¹²` against 52,409 at `2⁻⁹` and 63,277 at `2⁻⁶`; the root square 51,584). Its first reading (every
+block starting the section from the shared mass, one walker taking one step a section) asked for a store with two roles, a law
+every stream shares and the passages a block reads. Its own check then withdrew that reading: at a fixed structure (R's 40
+standing contacts, founding off, 275 laps, runs agreeing to 0.0001) the collision at `2⁻¹²` reads 1.4063 against the root
+square's 1.4052 and 1.4053, `2⁻⁹` 1.4239 and `2⁻⁶` 1.4262, the order of one stream; the reversal came from founding (a rerun
+of the `2⁻¹²` arm from nothing read 1.5243 at lap 250 against 1.7342, with 58 parts founded by lap 50 against 40). The form
+below stands for an exponent shared by blocks whose laws spread around one law, and its own instrument (the blocks' heat
+against each other) says whether they do; the card's order is not evidence for it.
+
+* **The two crystals.** The slow crystal is the shared law (mass `M_S`, place `θ_S`); the fast crystal is the block's own
+  readings since the section began (mass `M_b`, charge `C_b`, barycentre `f_b = C_b/M_b`). The blocks' laws spread around the
+  shared one by `1/A`.
+* **What the face reads: their barycentre, not the switch's winner.** The block's two codes add to the barycentre's plus the
+  heat of the meeting (`two_crystals_meet`), so the least code at the block is the barycentre of the slow law entered at its
+  spread mass and the fast crystal. The slow law's own uncertainty adds in series: the block opens at
+  `A_b = A M_S/(A + M_S)` (`opening_in_series`), and each reading takes §3a's step with the start's mass replaced by it:
+
+      θ_b ← θ_b − g/(A_b + M_b + m),    M_b ← M_b + m,    C_b ← C_b + m y        (`block_step`)
+
+  The winner would be right only if each block's law were either the shared one or unrelated to it. The blocks' heat against
+  each other says which: a spread of excess shaped like the noise's is a spread, and the barycentre is its least code.
+* **The spread is read among the blocks, at one time.** `H = Σ_b M_b (f_b − f̄)²` with `f̄` the blocks' mass-weighted mean:
+  `H = (B − 1) + W'/A` in expectation, `W' = Σ M_b − Σ M_b²/Σ M_b`. Siblings in one section share the shared law's drift, so it
+  does not enter. The spread is named only where its gain passes its naming cost, half a log of the degrees counted (§2's crossing
+  of free energies); else `A` is without bound. One block names no spread. With readings correlated along streams, `H` is read in
+  §3b's stream-group unit.
+* **When the slow absorbs the fast.** At the section's end each fast crystal is an observation of the shared law with noise
+  `1/M_b + 1/A`, so the slow crystal absorbs it with the reduced mass `ν_b = A M_b/(A + M_b)` (the collision of two crystals),
+  below both (`absorbed_mass_below_both`) and short of `M_b` by `M_b²/(A + M_b)` (`absorbed_shortfall`). With no spread this is
+  today's fusion; with a spread each block adds at most `A` a section, and the shared law cannot freeze into the average of 1,920
+  streams.
+* **The slow crystal's life.** It melts by §2's rule: when a fresh crystal's two-part code on the section's absorbed barycentre,
+  `½ ln(1 + ν̄/G)` plus `j` bits, beats staying, `(κ/2)(f̄_ν − θ_S)²` with `κ = ν̄M_S/(ν̄ + M_S)`. Where the shared law also drifts,
+  §3b's law read at the section's grain (`r` from the heat between consecutive absorbed barycentres; `(1 − λ_S)²/λ_S = 3r`, one
+  where `r ≤ 0`) is its decay. **`LEAK_BITS` goes:** nothing leaks a tick; the fast crystal lives a section, the slow one until it
+  melts or as its read drift says.
+* **The opening mass.** A fresh exponent opens at its family's barycentre with mass `G = 1/σ_f²`, `σ_f²` the family's spread read
+  the same way (its members' heat against each other at their own masses, less their noise). `G = 1` nat a unit squared is right
+  only for a family spread by one unit; contact exponents with a p90 of 0.5 to 0.8 put `G` near 4 to 10, inside the 4 to 64 that
+  read better on one stream.
+
+Receipt [`crystals.py`](receipts/2026-12-06_two_crystals/crystals.py) (16 blocks of 24 streams, 512 ticks a section, the face's excess code ×10⁻⁴; leak `2⁻¹²`,
+leak `2⁻⁶`, two crystals with the slow crystal's drift read):
+
+| world | `2⁻¹²` | `2⁻⁶` | two crystals |
+|---|---|---|---|
+| one shared law | 0.462 | 1.904 | 0.165 |
+| blocks spread by 0.3 | 841.8 | 236.5 | 6.74 |
+| blocks spread by 0.01 (near the noise) | 1.415 | 2.193 | 0.771 |
+| spread by 0.1, the shared law jumps by 1 halfway | 838.6 | 67.9 | 5.44 (one melt) |
+| one block, shared law | 0.410 | 3.482 | 0.864 |
+| one block whose law moves between sections | 3.071 | 3.791 | 2.908 |
+
+One block is the one case the picked `2⁻¹²` wins: its drift is too small for 60 sections' heats to name, and that leak happens to
+sit near the memory such a drift asks. Opening a fresh member (first 64 readings): `G = 1/σ_f²` is least at each spread (64.4
+against 79.9 for `G = 64` at `σ_f = 0.1`; 412 against 471 for `G = 4` at 0.5; 684 against 723 for `G = 1` at 1).
+
+**What it predicts.** Where the blocks' heat against each other names no spread, the form is today's fusion with the slow
+crystal's life read instead of a leak picked; where it names one, each block follows its own streams inside the section while
+keeping the shared law at mass `A_b`. Lean: `HNN/TwoCrystals`.
+
+## 3d. The ruler named 550 ticks and the fixed structure prefers 2⁻¹²: lap noise common to every block
+
+The lead ran §3b's ruler on the `2⁻¹²` arm: `r` 0.29 at lap 60 and 0.16 at lap 250 pooled over contacts (memories of 550 and 743
+ticks, a leak near `2⁻⁹`), face rings 0.2 to 0.96 at lap 60; yet at the fixed structure `2⁻⁹` reads 0.018 worse than `2⁻¹²`.
+Both of its explanations are one thing. The unit `H_w` is the heat among the 80 blocks inside a lap. Every block in a lap reads
+against the same shared state (the same counts, the same exponents just fused), so a fluctuation of that state moves all
+blocks' readings at once. The heat among blocks cannot see it; the heat between laps can, and the lag-one excess takes it for
+drift.
+
+**Read two lags.** For a walk under a common lap noise `J` (in the unit `H_w`), adjacent lap means differ by `qn(ℓ − 1/3)` at
+lag `ℓ` in mean square, so the excess at lag `ℓ` is `V_ℓ = J + s(ℓ − 1/3)`: at lags one and eight (eight laps being the long
+memory's span), `s = (V₈ − V₁)/7` is the drift and `J = V₁ − 2s/3` the common noise (`slope_and_intercept`). In the lap's whole
+unit `1 + J`, `m̄q = 2s/((1 + J)n²)`; the memory then follows §3b's law. A common noise is not followed; a target that itself
+jumps from lap to lap is, and only the face's code beside the reading tells those two apart. The fixed structure's order (the
+long leak best) says the lead's intercept is noise.
+
+Receipt [`lags.py`](receipts/2026-12-06_two_crystals/lags.py) (one exponent, 64 streams in 8 groups, 64 ticks a lap, 1,200 laps; tracking error):
+
+| world | memory from lag one | memory from the slope | 64 / 512 / 4096 |
+|---|---|---|---|
+| walk only | 167 ticks, 1.36e−4 | 134 ticks, 1.34e−4 | 1.66e−4 / 2.44e−4 / 2.11e−3 |
+| walk under a common lap noise | 28 ticks, 5.56e−4 | 208 ticks, 2.11e−4 | 3.11e−4 / 3.32e−4 / 2.32e−3 |
+| common lap noise, no walk | 32 ticks, 4.64e−4 | 786 ticks, 2.69e−5 | 2.60e−4 / 3.96e−5 / 6.33e−6 |
+| walk, target jumps each lap | 30 ticks, 4.24e−4 | 171 ticks, 4.62e−4 | 3.88e−4 / 6.69e−4 / 2.82e−3 |
+
+**Read next on the card:** `V₁` and `V₈` on the fixed structure's `2⁻¹²` arm, pooled as before. An intercept near the lag-one
+excess and a slope near zero say the long leak is right and could be longer; the slope names it.
+
+## 3e. A trial's exponent in its one lap: the opening, and the cost founding must add back
+
+Trials are stepped beside the machine for one lap and founded on what they save, so how fast a fresh exponent learns decides
+which stand. The step for a light store needs nothing new: the collision step from an opening mass `G` is the posterior's place
+at every mass. What decides founding is what the lap's saving carries. A trial pays to learn its exponents during the lap; a
+standing part does not pay it again. For one exponent read `N` times, opened at its family's barycentre with mass `G`, the face's
+expected cost of the exponent's error over the lap is
+
+    R(G) = ½ ln(1 + N/G) − N/(2(G + N)) + σ_f² G N/(2(G + N))      (nats)
+
+with `σ_f²` the family's spread. It is least exactly at `G = 1/σ_f²` (`trial_cost_stationary`), where the last two terms cancel
+(`trial_cost_at_family_spread`):
+
+    R = ½ ln(1 + N σ_f²)      per exponent, the half log of the readings in the family's own unit
+
+**So:** a fresh exponent opens at its family's barycentre with mass `1/σ_f²` (§3c's last point, now derived from the lap's own
+cost), and founding adds the learning cost back: found where `(S_lap + Σ_exponents ½ ln(1 + N_e σ_f²))/places` passes the upkeep
+rate. A trial worth nothing then reads zero, not minus its learning; a slow-learning trial is no longer passed over for a lucky
+fast one; and the founded set stops depending on the opening.
+
+Receipt [`opening.py`](receipts/2026-12-06_two_crystals/opening.py) (20,000 trials, one exponent each, laps of 512 readings, family spread 0.3, upkeep 0.001
+nats a place, a scatter of 0.05 nats on each place's saving; half the trials worth founding): read as measured, 11 to 17% are
+founded and the founded are worth 1,615 to 2,321 nats a lap across `G` from 1 to 64; with the cost added back at `G = 1/σ_f²`
+(11.1), 54% are founded, 66% of decisions are right and the founded are worth 3,192 (2,861 at `G = 1`, 3,158 at 4; at 64 the
+heavy opening's misfit varies from trial to trial and adding its mean back mis-ranks: 1,625). The read learning cost matches
+`R(G)` within 0.03 nats at every `G`.
+
 ## 4. The arena: a population of candidate parts in a propagating medium (ask 3)
 
 **What propagates** is tension: the news at a locus that standing parts do not bridge. It spreads through the medium of standing

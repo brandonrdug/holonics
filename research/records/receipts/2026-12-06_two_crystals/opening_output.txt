@@ -1,0 +1,9 @@
+20000 trials, lap of 512 readings, family spread 0.3, upkeep 0.001 nats a place; 0.493 worth founding
+  G   1.0 (learning cost read 2.65, expected 2.67 nats)  measured  : founded 0.107, right 0.585, worth of the founded   1614.6 nats a lap
+  G   1.0 (learning cost read 2.65, expected 2.67 nats)  added back: founded 0.555, right 0.643, worth of the founded   2861.1 nats a lap
+  G   4.0 (learning cost read 2.13, expected 2.11 nats)  measured  : founded 0.144, right 0.608, worth of the founded   2068.1 nats a lap
+  G   4.0 (learning cost read 2.13, expected 2.11 nats)  added back: founded 0.538, right 0.660, worth of the founded   3158.3 nats a lap
+  G  11.1 (learning cost read 1.95, expected 1.93 nats)  measured  : founded 0.168, right 0.620, worth of the founded   2321.2 nats a lap
+  G  11.1 (learning cost read 1.95, expected 1.93 nats)  added back: founded 0.543, right 0.661, worth of the founded   3192.1 nats a lap
+  G  64.0 (learning cost read 3.24, expected 3.21 nats)  measured  : founded 0.164, right 0.613, worth of the founded   2144.4 nats a lap
+  G  64.0 (learning cost read 3.24, expected 3.21 nats)  added back: founded 0.637, right 0.583, worth of the founded   1624.9 nats a lap
