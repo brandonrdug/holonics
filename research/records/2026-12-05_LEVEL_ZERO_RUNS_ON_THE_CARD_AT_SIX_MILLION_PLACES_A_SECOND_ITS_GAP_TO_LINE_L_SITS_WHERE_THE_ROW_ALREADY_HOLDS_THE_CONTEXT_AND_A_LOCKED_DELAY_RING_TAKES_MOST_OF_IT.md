@@ -1504,3 +1504,84 @@ in the line's spread on most parts. The second run without the still read is dea
 wikidata is dearer in both (27,728 and 27,333 against at most 26,870). The line keeps all three.
 
 The CPU reference and the card agree on every place of `hnn check` with the probe built in.
+
+## 61. Group credit raises the long products standing in every run of the line; tension as read does not locate a trial; nothing in a run is drawn (GRP, NXT, DRW)
+
+**Group credit.** `group=1` gives each trial, in place of its saving left out, the two-point Shapley share of what a place's reading
+tips save together (the formal record's §4k, `level::group_shares`, on the CPU and the card: `hnn check` with it reads 17,392 bits on
+both). Four arms ran from nothing to lap 750, judged by the long octet products standing at lap 750 (the standing contacts that read both the unit two behind and the unit three
+behind, `receipts/2026-12-06_motion/longprod.py`):
+- X, the particles;
+- GX, X with group credit (guess before it ran: at least 20);
+- L, the line;
+- GL, L with group credit (guess before its second and third runs: at least 24 in each).
+
+| arm | first run | second | third | held code at lap 750, nats a place |
+|---|---|---|---|---|
+| X | 21 | 3 | | 1.3468, 1.3681 |
+| GX | 9 | | | 1.3977 |
+| L | 27 | 24 | 29 | 1.3763, 1.3914, 1.3818 |
+| GL | 33 | 29 | 30 | 1.3744, 1.3732, 1.3675 |
+
+GX missed and leaves. GL held its guess and stands above L in every pair, and its held code is under L's at lap 750 in every pair;
+group credit joins the line.
+
+**The motion ruler** (`receipts/2026-12-06_motion/motion.py`). The card's probe writes, at every place of the panel's rows, each
+holder's ring-0 slot and its own flow (`Probe.motion`); a contact whose slot at this place it last held at an earlier place of the row
+read that place back, and the ruler draws it as an arc from there, coloured by the frame that carries it (the locked ring, lag 1 to
+8, the particles, a navigator; the root, whose one site joins every place to the one before, is left out). Units are the true rows
+cut where her news peaks, the rule her particles close by. Each kind of the panel is drawn in its own lattice: arithmetic, copy and
+close, code and Lean as text with her answer beside the true one; images on the 28-place row with her write as she wrote it and laid
+at 28; sound as the wave, its slopes, its running sum and its spectrogram. The page (artifact "Her writes and her field by part,
+lap 750") reads GD's second run (below) at lap 750:
+- **Arithmetic**: she answers 2 of the 176 panel items right, a terrain product and an unfolded product.
+- **Images**: her rows run 19, 21, 16, 20, 28, 28 and 28, 28, 32, 26, 60, 77 where every true row runs 28 (on L's line with the draw,
+  GL's second run, they ran 123, 58, 29, 28, 1 and 76, 39, 11, 42, 39: two states, so this does not say which change did it). On the
+  true read the background (57 to 69% of places) holds none of the news and none of the power and 53 to 61% of the loudness: the full
+  background stores shed little, which is why loudness reads as power's inverse; the edges (27 to 37%) hold 90 to 96% of the news.
+- **Sound**: the true clips repeat every 47, 96 and 75 samples (correlation 0.94, 0.93, 0.96, each lag read over its own overlap);
+  hers repeat at 127 (0.33) and nowhere. On the first clip her cycles run 39, 32, 31, 31, 32, 51 samples against the true 48, 47,
+  and her reader reads back most at spans 1, 46, 44, 45 and 47: the motion holds the true period her writes shorten.
+- **Her units** on her own writes are mostly a character with the space beside it (`␣+`, `␣0`, `␣␣`); 24% (her acts) to 62%
+  (language) of them are units of the true rows.
+
+**Two premises read before a build.**
+- *A gradient frame* (a ring reading a difference of the units behind in place of the units): on the held rows its counts code worse
+  than the absolute keys on both kinds that ask for it (wave 1.72 against 1.62 bits a unit, raster 0.854 against 0.757; `premise/gradient_frame.py`). Not built.
+- *Founding by tension* (gap 1: a trial placed where the stores' tension cannot be bridged). On L's first run at lap 250, the
+  probe's tension (the two contacts of largest share at a place, summed over the held rows) against what a trial saves, by an
+  adaptive count of the held rows: over 31 lag contacts the best one-source extension's saving ranks against the parent's tension at
+  −0.34 (Spearman), and the quarter of least tension saves in 7 of 7 where the most tense saves in 4 of 7 (the most tense contacts
+  are the deep ones, which one more source does not help); over 183 joins the rank agreement is −0.01, and none of the most tense fifth
+  saves. The trials L founded between laps 250 and 500 sit at the extension of contacts of tension rank 2 to 18 of 37 and at joins of
+  pairs of rank 83 and 401 of 547 or of no tension. Tension as the probe reads it does not locate a trial; a located founding needs a
+  tension that names the source, not only the contact (`premise/extension_by_tension.py`, `join_by_tension.py`,
+  `founded_at_tension.py`). Not built.
+
+**Nothing in a run is drawn.** A run now depends only on its data and the card:
+- *Founding* (`Level::propose`, `owed_take`): each position it could try (a standing contact times one base source, or two joined)
+  holds a balance owed to it; each slot of the pool adds every open position's share (the density the draw gave it: the contact by
+  its saving's rank, the locked ring an eighth of the sources, a near lag more often, `skew_share` on the face's grain) and takes the
+  position owed most, which pays the slot's whole share. Each position is tried in its share's proportion and the same state takes
+  the same trials (`balances_take_each_position_in_its_share_with_no_draw`). The arena takes its trials the same way.
+- *Her writer* (`Clocks`, `level_release`): each ring's digit is released where its own clock's phase falls on the face's mass, the
+  three clocks turned by the inverse powers of the root of `x^4 = x + 1`, so over a thousand turns they reach all 315 words
+  (`the_writers_clocks_reach_every_word`).
+- *The diet* reads only on its walk; the runs of this record already did (`reader=2`). `seed=` is gone.
+
+`hnn check` on the three option sets: every place, contact and write agrees (17,922, 17,922 and 17,529 bits on both). What still
+tells two runs apart is the card's races, sites claimed first come.
+
+Two runs each from nothing to lap 750, the line (D) and the line with group credit (GD), in one batch (DRW):
+
+| arm | first run | second | held code at lap 750, nats a place |
+|---|---|---|---|
+| D | 26 | 28 | 1.3609, 1.3696 |
+| GD | 29 | 30 | 1.3578, 1.3581 |
+
+No guess was fixed before these ran: the change removes the draws because a run must depend only on its data and the card, not for a
+gain. Read against the drawn runs of the batch before it (§58: the card's state moves runs between batches, so this is not an arm
+against its control), the long products sit in the drawn runs' range (L 24 to 29, GL 29 to 33) and the held code under every drawn
+run of the same arm. The two GD runs, which differ only by the card's races, are 0.0003 apart at lap 750; the two D runs 0.0087.
+
+The line is now `reader=2 open=parent still=16 logface=1 group=1 rooms=27,28,28`, with nothing drawn.

@@ -520,18 +520,35 @@ def raster_svg(ref, wri, mo, cons, title):
 
 
 def period(levels):
+    """The lag of the wave's strongest repeat past its first fall below zero correlation, each lag's correlation read over its own
+    overlap; with that correlation. (0, 0) where it never falls below zero or nothing repeats."""
     a = np.array([x for x in levels if x is not None], dtype=float)
-    if len(a) < 16:
-        return 0
+    n = len(a)
+    if n < 16:
+        return 0, 0.0
     a = a - a.mean()
     if not a.any():
-        return 0
-    ac = np.correlate(a, a, 'full')[len(a) - 1:]
-    ac = ac / (ac[0] or 1)
-    for t in range(2, len(ac) - 1):
-        if ac[t] > ac[t - 1] and ac[t] >= ac[t + 1] and ac[t] > 0.3:
-            return t
-    return 0
+        return 0, 0.0
+    def r(t):
+        u, v = a[:n - t], a[t:]
+        d = float(np.sqrt((u * u).sum() * (v * v).sum()))
+        return float((u * v).sum()) / d if d else 0.0
+    ac = [r(t) for t in range(n // 2)]
+    z = next((t for t in range(1, n // 2) if ac[t] < 0), None)
+    if z is None:
+        return 0, 0.0
+    t = max(range(z, n // 2), key=lambda t: ac[t])
+    return (t, ac[t]) if ac[t] > 0 else (0, 0.0)
+
+
+def cycles(levels):
+    """The lengths between the wave's successive rises through its own middle level."""
+    a = [x for x in levels if x is not None]
+    if len(a) < 4:
+        return []
+    m = (max(a) + min(a)) / 2
+    up = [j for j in range(1, len(a)) if a[j - 1] < m <= a[j]]
+    return [up[i + 1] - up[i] for i in range(len(up) - 1)]
 
 
 def wave_svg(ref, wri, mo, cons, title, out, name):
@@ -561,8 +578,13 @@ def wave_svg(ref, wri, mo, cons, title, out, name):
     o.append(poly(lt, y, 120, FG, lambda v: v - 6))
     o.append(poly(lh, y, 120, NEWS, lambda v: v - 6))
     pt, ph = period(lt[frm:]), period(lh[frm:])
-    o.append('<text x="8" y="%d" fill="%s" font-size="11" font-family="monospace">the wave: true in white, hers in pink · its period by '
-             'its own correlation: true %s, hers %s</text>' % (y - 4, FG, '%d samples' % pt if pt else 'none', '%d samples' % ph if ph else 'none'))
+    ct, ch = cycles(lt[frm:]), cycles(lh[frm:])
+
+    def rep(p):
+        return 'every %d samples (correlation %.2f)' % p if p[0] else 'nowhere'
+    o.append('<text x="8" y="%d" fill="%s" font-size="11" font-family="monospace">the wave: true in white, hers in pink · the true repeats '
+             '%s, hers %s · cycles, true %s; hers %s</text>' % (y - 4, FG, rep(pt), rep(ph), ' '.join(map(str, ct[:8])) or 'none',
+                                                                ' '.join(map(str, ch[:8])) or 'none'))
     ar = arcs_of(ref, mo, cons, octs) if mo else []
     y += 136
     if ar:
