@@ -980,6 +980,12 @@ impl Level {
                     a | UNIT2
                 } else if self.particles && pick == 5 {
                     a | OPEN
+                } else if self.particles && self.upper.by_futures && pick == 6 {
+                    // where level 1 names the particles by their futures, its names behind and its released name stand in the
+                    // pool beside the particles (`agent-inferred`: one draw in sixteen each, as the open particle)
+                    a | NAME1
+                } else if self.particles && self.upper.by_futures && pick == 7 {
+                    a | INTENT
                 } else {
                     let x = self.rnd();
                     let lag = skew(x, LAGS).min(LAGS - 1);

@@ -235,7 +235,15 @@ __device__ void deposit_slot(u32* t, int sw, u64 s, int r) {
 
 // A slot for a new site (level.rs `Sites::make`): an empty one in the window, else the one of least charge, whose site is displaced.
 // Where another warp takes the chosen slot first, the window is read again.
-__device__ __noinline__ void make_slot(u32* t, u32 room, int sw, int m, u64 key, u32 uid, int r) {
+// A founding's change to the census (`delta`, by contact id; level 1's stores pass none): the founder gains a slot, the displaced
+// site's contact loses one.
+__device__ __forceinline__ void census_moved(int* delta, u32 head, u32 seen) {
+    if (!delta) return;
+    atomicAdd(delta + (head & 0xFFFF), 1);
+    if (seen) atomicSub(delta + (seen & 0xFFFF), 1);
+}
+
+__device__ __noinline__ void make_slot(u32* t, u32 room, int sw, int m, u64 key, u32 uid, int r, int* delta) {
     u32 head = site_head(key, uid);
     u64 mask = (1ull << room) - 1;
     for (int attempt = 0; attempt < WINDOW; attempt++) {
@@ -264,6 +272,7 @@ __device__ __noinline__ void make_slot(u32* t, u32 room, int sw, int m, u64 key,
         }
         u32* slot = t + best * sw;
         if (atomicCAS(slot, seen, head) != seen) continue;
+        census_moved(delta, head, seen);
         for (int w = 1; w < sw; w++) slot[w] = 0;
         __threadfence();
         atomicAdd(slot + 1 + r / 2, 1u << (16 * (r % 2)));
@@ -339,7 +348,7 @@ __device__ void take_counts(u32* t, int k, u64 s, const u32 want[9], u32 got[9])
 }
 
 // A slot for a new site with no deposit yet (make_slot without its arrival): the slot, and whether this warp founded it.
-__device__ int make_slot_open(u32* t, u32 room, int k, u64 key, u32 uid, bool* fresh) {
+__device__ int make_slot_open(u32* t, u32 room, int k, u64 key, u32 uid, bool* fresh, int* delta) {
     const int sw = SLOTW[k], m = RING[k];
     const u32 head = ((((u32)(key >> (64 - HALF))) | 1u) << HALF) | uid;
     u64 mask = (1ull << room) - 1;
@@ -359,6 +368,7 @@ __device__ int make_slot_open(u32* t, u32 room, int k, u64 key, u32 uid, bool* f
         if (!found) continue;
         u32* slot = t + best * sw;
         if (atomicCAS(slot, seen, head) != seen) continue;
+        census_moved(delta, head, seen);
         for (int w = 1; w < sw; w++) slot[w] = 0;
         __threadfence();
         *fresh = true;
@@ -385,8 +395,8 @@ __device__ __forceinline__ void parents(const Contacts* cs, u32 nc, int lane, co
 
 __device__ __forceinline__ int find_site(const u32* t, u32 room, int k, u64 key, u32 uid) { return find_slot(t, room, SLOTW[k], key, uid); }
 __device__ __forceinline__ void deposit_site(u32* t, int k, u64 s, int r) { deposit_slot(t, SLOTW[k], s, r); }
-__device__ __forceinline__ void make_site(u32* t, u32 room, int k, u64 key, u32 uid, int r) {
-    make_slot(t, room, SLOTW[k], RING[k], key, uid, r);
+__device__ __forceinline__ void make_site(u32* t, u32 room, int k, u64 key, u32 uid, int r, int* delta) {
+    make_slot(t, room, SLOTW[k], RING[k], key, uid, r, delta);
 }
 
 // The delay rings and the closure of a warp's stream (level.rs `History`, `push`, `locked`): each lane holds the rings of lengths
@@ -562,7 +572,7 @@ __device__ __noinline__ void charge_future(const Tables1& t1, u64 spelling, u32 
         u64 key = future_key(spelling, pre, k);
         int s = find_slot(t1.f[k], t1.room, SLOTW[k], key, FUTURE_UID);
         if (s >= 0) deposit_slot(t1.f[k], SLOTW[k], (u64)s, d[k]);
-        else make_slot(t1.f[k], t1.room, SLOTW[k], RING[k], key, FUTURE_UID, d[k]);
+        else make_slot(t1.f[k], t1.room, SLOTW[k], RING[k], key, FUTURE_UID, d[k], nullptr);
         pre = mix(pre, (u64)d[k] + 1);
     }
 }
@@ -659,7 +669,7 @@ __device__ __noinline__ i64 upper_pass(const Tables1& t1, const Contacts1* c1, i
                 step_exponent(&w1[wi], &g1[wi], g >> FB);
                 deposit_slot(t1.t[j], SLOTW1[j], (u64)slot, d);
             } else {
-                make_slot(t1.t[j], t1.room, SLOTW1[j], m, kj, c1->uid[lane], d);
+                make_slot(t1.t[j], t1.room, SLOTW1[j], m, kj, c1->uid[lane], d, nullptr);
             }
         }
         released[j] = d;
@@ -701,7 +711,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                                          Tables1 t1, const Contacts1* __restrict__ c1, const int* __restrict__ w10,
                                          const u64* __restrict__ g10, int* out_w1, u64* out_g1, i64* out_news1,
                                          const unsigned char* __restrict__ octet_of, u32* out_trace, unsigned long long* out_flow,
-                                         unsigned long long* out_cycles) {
+                                         unsigned long long* out_cycles, int* census_delta) {
     // the warps' clock cycles by phase (main.rs TRACE `cycles`): the contacts' keys, the sites' lookups, the face and its steps,
     // the deposits, and the rest of a place (its rings behind, its closure)
     __shared__ unsigned long long scyc[5];
@@ -928,7 +938,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                         int c = lane + 32 * q;
                         if (!act[q]) continue;
                         if (slot[q] >= 0) deposit_site(tab.t[k], k, (u64)slot[q], tk);
-                        else make_site(tab.t[k], tab.room[k], k, key[q], cs->uid[c], tk);
+                        else make_site(tab.t[k], tab.room[k], k, key[q], cs->uid[c], tk, census_delta);
                     }
                 } else {
                     // transport (level.rs `place`): the sites held deposit, what a fill releases passes to the extended contact's
@@ -961,7 +971,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                         int c = lane + 32 * q;
                         if (!act[q] || slot[q] >= 0) continue;
                         bool fresh = false;
-                        const int o = make_slot_open(tab.t[k], tab.room[k], k, key[q], cs->uid[c], &fresh);
+                        const int o = make_slot_open(tab.t[k], tab.room[k], k, key[q], cs->uid[c], &fresh, census_delta);
                         if (o < 0) continue;
                         if (fresh && pslot[q] >= 0) {
                             u32 want[9], got[9];
@@ -1045,17 +1055,29 @@ extern "C" __global__ void census(const u32* __restrict__ t, u64 slots, int sw, 
         if (h[i]) atomicAdd(out + i, h[i]);
 }
 
-// Empty every slot whose contact is marked in `dead` (a bit per contact id).
-extern "C" __global__ void purge(u32* t, u64 slots, int k, const u32* __restrict__ dead) {
+// Empty every slot whose contact is marked in `dead` (a bit per contact id), and count the slots that stay by contact (`idx_of`, as
+// `census` reads them): the sweep that purges is the census the next laps' foundings move.
+extern "C" __global__ void purge(u32* t, u64 slots, int k, const u32* __restrict__ dead, const unsigned char* __restrict__ idx_of,
+                                 unsigned long long* out) {
+    __shared__ unsigned long long hc[MAXC];
+    for (int i = threadIdx.x; i < MAXC; i += blockDim.x) hc[i] = 0;
+    __syncthreads();
     for (u64 s = (u64)blockIdx.x * blockDim.x + threadIdx.x; s < slots; s += (u64)gridDim.x * blockDim.x) {
         u32* sl = t + s * SLOTW[k];
         u32 h = sl[0];
         if (h != 0) {
             u32 uid = h & 0xFFFF;
-            if ((dead[uid >> 5] >> (uid & 31)) & 1)
+            if ((dead[uid >> 5] >> (uid & 31)) & 1) {
                 for (int w = 0; w < SLOTW[k]; w++) sl[w] = 0;
+            } else {
+                const unsigned char i = __ldg(idx_of + uid);
+                if (i < MAXC) atomicAdd(&hc[i], 1ull);
+            }
         }
     }
+    __syncthreads();
+    for (int i = threadIdx.x; i < MAXC; i += blockDim.x)
+        if (hc[i]) atomicAdd(out + i, hc[i]);
 }
 
 // Writing: the same face run forward. Warp w continues stream w from the units behind it (`hist_all`, left there by a section that

@@ -417,11 +417,17 @@ fn live(args: &[String]) -> Res<()> {
         let th = Instant::now();
         if lvl.room_price.is_some() {
             cl.held(&mut lvl)?;
+            // `census=check`: the census the foundings moved, against a sweep of the stores, every lap
+            if o.get("census").is_some_and(|v| v == "check") {
+                let swept = cl.sweep(&lvl)?;
+                let differ = lvl.contacts.iter().zip(&swept).filter(|(c, h)| c.held != **h).count();
+                println!("CENSUS_CHECK {} contacts={} differ={differ}", lvl.lap, lvl.contacts.len());
+            }
         }
         let t_held = th.elapsed();
         let dead = lvl.decide(measured, loos);
         let t_decide = th.elapsed() - t_held;
-        cl.purge(&dead)?;
+        cl.purge(&dead, &lvl)?;
         let t_purge = th.elapsed() - t_held - t_decide;
         let standing = lvl.contacts.iter().filter(|c| c.standing).count();
         print_by(

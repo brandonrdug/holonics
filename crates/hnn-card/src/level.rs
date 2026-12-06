@@ -101,6 +101,10 @@ pub struct CardLevel<'c> {
     ex: Buffer<u64>,
     open2: Buffer<u16>,
     dead: Buffer<u32>,
+    /// The census as the section's foundings move it: by contact id, the slots gained less the slots displaced since it was last
+    /// read (`census_moved`), and the census at that read (`census_base`, by id; `None` until a sweep has read it).
+    census_delta: Buffer<i32>,
+    census_base: Option<Vec<i64>>,
     contacts1: Buffer<u64>,
     w10: Buffer<i32>,
     g10: Buffer<u64>,
@@ -163,6 +167,8 @@ impl<'c> CardLevel<'c> {
             ex: Buffer::from(&word::ex_table())?,
             open2: Buffer::from(&open2)?,
             dead: Buffer::zeroed(1 << 11)?,
+            census_delta: Buffer::zeroed(usize::from(u16::MAX) + 1)?,
+            census_base: None,
             contacts1: Buffer::zeroed(core::mem::size_of::<Contacts1>().div_ceil(8))?,
             w10: Buffer::zeroed(NW1)?,
             g10: Buffer::zeroed(NW1)?,
@@ -323,6 +329,7 @@ impl<'c> CardLevel<'c> {
                 &self.out_trace.ptr,
                 &self.out_flow.ptr,
                 &self.out_cycles.ptr,
+                &self.census_delta.ptr,
             ],
         )?;
         self.card.sync()?;
@@ -469,13 +476,49 @@ impl<'c> CardLevel<'c> {
         Ok((w0, h0))
     }
 
-    /// The slots each of the level's contacts holds over every ring's store (`census`), into `Contact::held`, and the total.
-    pub fn held(&self, level: &mut Level) -> Result<()> {
+    /// The slots each of the level's contacts holds over every ring's store, into `Contact::held`, and the total. The first read sweeps
+    /// the stores (`census`); after it the census is the last one moved by the sections' foundings (`census_moved`), each a slot
+    /// gained by its founder and one lost by the site it displaced, and set again by every purge's sweep.
+    pub fn held(&mut self, level: &mut Level) -> Result<()> {
+        let n = usize::from(u16::MAX) + 1;
+        let base = match self.census_base.take() {
+            Some(mut base) => {
+                let delta = self.census_delta.all()?;
+                for (b, &d) in base.iter_mut().zip(&delta) {
+                    *b += i64::from(d);
+                }
+                base
+            }
+            None => {
+                let h = self.sweep(level)?;
+                let mut base = vec![0i64; n];
+                for (i, c) in level.contacts.iter().enumerate() {
+                    base[c.uid as usize] = h[i] as i64;
+                }
+                base
+            }
+        };
+        self.census_delta.put(0, &vec![0i32; n])?;
+        for c in level.contacts.iter_mut() {
+            c.held = base[c.uid as usize].max(0) as u64;
+        }
+        self.census_base = Some(base);
+        level.total = self.rooms.iter().map(|&r| 1u64 << r).sum();
+        Ok(())
+    }
+
+    /// The contacts' index by id for the census kernels (255: none).
+    fn index_of(level: &Level) -> Vec<u8> {
         let mut idx = vec![255u8; usize::from(u16::MAX) + 1];
         for (i, c) in level.contacts.iter().enumerate() {
             idx[c.uid as usize] = i as u8;
         }
-        let map = Buffer::from(&idx)?;
+        idx
+    }
+
+    /// The slots each contact holds, read by a sweep of every ring's store (`census`).
+    pub fn sweep(&self, level: &Level) -> Result<Vec<u64>> {
+        let map = Buffer::from(&Self::index_of(level))?;
         let out: Buffer<u64> = Buffer::zeroed(MAXC)?;
         let k = self.module.kernel("census")?;
         for d in 0..3 {
@@ -484,16 +527,12 @@ impl<'c> CardLevel<'c> {
             k.launch(self.card.multiprocessors * 8, 256, 0, &[&self.sites[d].ptr, &slots, &sw, &map.ptr, &out.ptr])?;
         }
         self.card.sync()?;
-        let h = out.all()?;
-        for (i, c) in level.contacts.iter_mut().enumerate() {
-            c.held = h[i];
-        }
-        level.total = self.rooms.iter().map(|&r| 1u64 << r).sum();
-        Ok(())
+        out.all()
     }
 
-    /// Empty the sites of the contacts marked dead.
-    pub fn purge(&self, dead: &[bool]) -> Result<()> {
+    /// Empty the sites of the contacts marked dead; the sweep counts the slots that stay for the level's contacts as they stand after
+    /// its decision, which is the census the next laps' foundings move.
+    pub fn purge(&mut self, dead: &[bool], level: &Level) -> Result<()> {
         if !dead.iter().any(|&d| d) {
             return Ok(());
         }
@@ -504,13 +543,23 @@ impl<'c> CardLevel<'c> {
             }
         }
         self.dead.put(0, &bits)?;
+        let map = Buffer::from(&Self::index_of(level))?;
+        let out: Buffer<u64> = Buffer::zeroed(MAXC)?;
         let k = self.module.kernel("purge")?;
         for d in 0..3 {
             let slots: u64 = 1 << self.rooms[d];
             let digit = d as i32;
-            k.launch(self.card.multiprocessors * 8, 256, 0, &[&self.sites[d].ptr, &slots, &digit, &self.dead.ptr])?;
+            k.launch(self.card.multiprocessors * 8, 256, 0, &[&self.sites[d].ptr, &slots, &digit, &self.dead.ptr, &map.ptr, &out.ptr])?;
         }
-        self.card.sync()
+        self.card.sync()?;
+        let h = out.all()?;
+        let mut base = vec![0i64; usize::from(u16::MAX) + 1];
+        for (i, c) in level.contacts.iter().enumerate() {
+            base[c.uid as usize] = h[i] as i64;
+        }
+        self.census_delta.put(0, &vec![0i32; usize::from(u16::MAX) + 1])?;
+        self.census_base = Some(base);
+        Ok(())
     }
 
     fn tables1(&self, by_futures: bool) -> Tables1 {

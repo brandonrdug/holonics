@@ -854,3 +854,26 @@ the counting numbers are alternating sums whose terms are log ratios of contexts
 differences of many noisy terms at once; one reference a contact takes one difference. The step does not go on the line as a face
 over whole ratios. The double count the transport arm met (§34) and the multiplicity of §33 stand, and the learned exponents carry
 them.
+
+## 37. Level 1 reaches no further on the worlds than level 0 (TWR), and the census moves with the foundings
+
+**The arms** (`TWR_*`, `TWR.GUESS`). Level 1 by futures (`upper=3 futures=1`) with the particles, its names behind and its released
+name in the founding's pool (`particles=1`; `NAME1` and `INTENT` one draw in sixteen each where level 1 names by futures), against the
+law, both from nothing to lap 2750 with the worlds at 8 of the diet's 100, seeds 1 and 2, the panel (160 persistence rows and the
+worlds' 176) written and scored every 250 laps. Guess: the worlds' rows whole within 2 of the law's seed for seed, every unfolded
+chain still wrong at its first line, the held rows within 0.01.
+
+**Her writes.** Both write the worlds' surface: chains of ` * `, ` + `, ` = ` and their lines, bracket runs, `copy` and `reverse`
+records with digits that are not the prompt's. After `copy 1 5 2 0 4 7 7 = ` level 1 (seed 1) wrote `6 4 9 8⏎copy 3 3 9 = 2 4 4 6`,
+the law `9 4 0 3 = 1 9 4 2 5 9 2`. The worlds' rows whole at each checkpoint from lap 250 to 2750: level 1 3 1 3 1 0 4 1 3 1 2 3 and
+1 0 2 2 2 3 1 1 1 1 2, the law 3 1 2 1 1 1 1 1 2 1 2 and 1 1 1 2 1 1 0 2 0 1 2. At lap 2750 every whole row is a terrain product or
+sum, and every unfolded chain is wrong at its first line. The units right before the first wrong one, laps 2000 to 2750: close 4.2
+and 4.3 against 3.9 and 4.2, copy 0.3 against 0.2. Held rows at lap 2750: 1.4295 and 1.4108 against 1.3967 and 1.3643. The first two
+parts of the guess held; the held rows missed by 0.03 and 0.05. Level 1's orders reach two particles behind, and the worlds'
+operands stand ten to eighteen places back.
+
+**The census kept by the foundings.** Each founding of a level-0 site moves the census (`census_moved`): its contact gains a slot
+and the displaced site's contact loses one. `held` reads the census so moved, and a purge's sweep counts the slots that stay. A lap
+sweeps the stores only where a contact dies. Against a sweep every lap (`census=check`, 150 laps from nothing,
+`census_check.txt`) it differs at no contact in any lap. The lap from nothing at laps 100 to 120 reads 152 ms (`CYC_cen`), of which
+the census takes none and the purge 13 to 17.
