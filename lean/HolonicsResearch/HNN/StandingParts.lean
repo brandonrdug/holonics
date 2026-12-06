@@ -10,6 +10,11 @@ lie strictly between `α/(1 − α)` and `(1 − α)/α` whatever came before (`
 about `j = log₂(1/α)` of past evidence into a lap, so the early laps' large savings cannot entrench it and a restarted balance is
 not needed. Record of December 6, §4a.
 
+A deep site whose arrivals are rare opens at its parent's law `q` with mass `G`: its estimate `(n + G q)/(W + G)` is the
+barycentre of its own frequency `n/W` and the parent, weighted by `W` and `G` (`parent_opening_is_barycentre`); with no counts it
+is the parent itself (`parent_opening_at_no_counts`), so a fresh site leaves the face where the parent leaves it whenever the
+exponents of parent and site sum to one (`fresh_site_leaves_the_face`). Record of December 6, §4c.
+
 All statements are [proved-derived; formal-checked].
 -/
 
@@ -31,5 +36,17 @@ theorem switch_caps_odds (α x : ℝ) (h0 : 0 < α) (h1 : α < 1 / 2) (hx : 0 < 
   constructor
   · rw [div_lt_div_iff₀ hb hd]; nlinarith [mul_pos h0 hx, mul_pos hb hx]
   · rw [div_lt_div_iff₀ hd h0]; nlinarith [mul_pos h0 hx, mul_pos hb hx]
+
+theorem parent_opening_is_barycentre {K : Type*} [Field K] (n W G q : K) (hW : W ≠ 0) (hWG : W + G ≠ 0) :
+    (n + G * q) / (W + G) = W / (W + G) * (n / W) + G / (W + G) * q := by
+  field_simp
+
+theorem parent_opening_at_no_counts {K : Type*} [Field K] (G q : K) (hG : G ≠ 0) :
+    (0 + G * q) / (0 + G) = q := by
+  rw [zero_add, zero_add, mul_comm, mul_div_cancel_right₀ q hG]
+
+theorem fresh_site_leaves_the_face {K : Type*} [Field K] (θP θc ℓ : K) (h : θP + θc = 1) :
+    θP * ℓ + θc * ℓ = ℓ := by
+  rw [← add_mul, h, one_mul]
 
 end Holonics.HNN.StandingParts

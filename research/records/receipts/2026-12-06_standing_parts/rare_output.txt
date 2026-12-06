@@ -1,0 +1,67 @@
+Deep contact: 20000 child sites over 40 parents, K 16, 20000 places a lap, 120 laps; saving in bits a lap
+  seed 1
+    th 0.6, uniform opening  lap 1     -292  2    1136  5    2408  20    3859  laps 61-120    5050 (sd  133);  debt over laps 1-20    42965
+                             masked share of places 0.224 lap 1, 0.740 late; masked saving late    4252
+                             fit S_k = S_inf - D/k on laps 2..L, L  4: S_inf    2938 D    3594 predicts    2896;  L  8: S_inf    3461 D    4899 predicts    3405;  L 16: S_inf    3801 D    5922 predicts    3733
+    th 0.6, at parent, G 20  lap 1     2248  2    2963  5    3512  20    4163  laps 61-120    4836 (sd   88);  debt over laps 1-20    21707
+                             masked share of places 0.224 lap 1, 0.740 late; masked saving late    3991
+                             fit S_k = S_inf - D/k on laps 2..L, L  4: S_inf    3547 D    1157 predicts    3533;  L  8: S_inf    4009 D    2295 predicts    3983;  L 16: S_inf    4185 D    2831 predicts    4153
+    th 0.6, at parent, G 5   lap 1     2429  2    3192  5    3795  20    4482  laps 61-120    5200 (sd   97);  debt over laps 1-20    23032
+                             masked share of places 0.224 lap 1, 0.740 late; masked saving late    4259
+                             fit S_k = S_inf - D/k on laps 2..L, L  4: S_inf    3838 D    1285 predicts    3823;  L  8: S_inf    4359 D    2566 predicts    4329;  L 16: S_inf    4517 D    3047 predicts    4482
+    th 0.6, at parent, G 80  lap 1     1630  2    2217  5    2659  20    3221  laps 61-120    3808 (sd   76);  debt over laps 1-20    19043
+                             masked share of places 0.224 lap 1, 0.740 late; masked saving late    3267
+                             fit S_k = S_inf - D/k on laps 2..L, L  4: S_inf    2668 D     891 predicts    2658;  L  8: S_inf    3044 D    1814 predicts    3024;  L 16: S_inf    3210 D    2319 predicts    3183
+    th 1, uniform opening    lap 1    -7418  2   -3953  5   -1056  20    2328  laps 61-120    5025 (sd  275);  debt over laps 1-20    98522
+                             masked share of places 0.224 lap 1, 0.740 late; masked saving late    4805
+                             fit S_k = S_inf - D/k on laps 2..L, L  4: S_inf     319 D    8562 predicts     220;  L  8: S_inf    1388 D   11239 predicts    1259;  L 16: S_inf    2187 D   13660 predicts    2030
+    th 1, at parent, G 20    lap 1     2691  2    3575  5    4260  20    5003  laps 61-120    5840 (sd  121);  debt over laps 1-20    26185
+                             masked share of places 0.224 lap 1, 0.740 late; masked saving late    4830
+                             fit S_k = S_inf - D/k on laps 2..L, L  4: S_inf    4213 D    1253 predicts    4199;  L  8: S_inf    4870 D    2867 predicts    4837;  L 16: S_inf    5063 D    3460 predicts    5023
+    th 1, at parent, G 5     lap 1     2054  2    2969  5    3698  20    4508  laps 61-120    5585 (sd  156);  debt over laps 1-20    31805
+                             masked share of places 0.224 lap 1, 0.740 late; masked saving late    4849
+                             fit S_k = S_inf - D/k on laps 2..L, L  4: S_inf    3626 D    1296 predicts    3611;  L  8: S_inf    4389 D    3172 predicts    4353;  L 16: S_inf    4556 D    3688 predicts    4514
+  seed 2
+    th 0.6, uniform opening  lap 1     -673  2     869  5    2176  20    3676  laps 61-120    4873 (sd  146);  debt over laps 1-20    43817
+                             masked share of places 0.221 lap 1, 0.741 late; masked saving late    4093
+                             fit S_k = S_inf - D/k on laps 2..L, L  4: S_inf    3010 D    4259 predicts    2961;  L  8: S_inf    3353 D    5132 predicts    3294;  L 16: S_inf    3574 D    5803 predicts    3508
+    th 0.6, at parent, G 20  lap 1     2045  2    2711  5    3349  20    4013  laps 61-120    4713 (sd  100);  debt over laps 1-20    22477
+                             masked share of places 0.221 lap 1, 0.741 late; masked saving late    3876
+                             fit S_k = S_inf - D/k on laps 2..L, L  4: S_inf    3709 D    1964 predicts    3687;  L  8: S_inf    3903 D    2448 predicts    3875;  L 16: S_inf    4014 D    2787 predicts    3982
+    th 0.6, at parent, G 5   lap 1     2199  2    2917  5    3593  20    4321  laps 61-120    5054 (sd  110);  debt over laps 1-20    24003
+                             masked share of places 0.221 lap 1, 0.741 late; masked saving late    4120
+                             fit S_k = S_inf - D/k on laps 2..L, L  4: S_inf    4005 D    2122 predicts    3981;  L  8: S_inf    4190 D    2588 predicts    4160;  L 16: S_inf    4295 D    2905 predicts    4262
+    th 0.6, at parent, G 80  lap 1     1473  2    2029  5    2557  20    3109  laps 61-120    3734 (sd   88);  debt over laps 1-20    19530
+                             masked share of places 0.221 lap 1, 0.741 late; masked saving late    3199
+                             fit S_k = S_inf - D/k on laps 2..L, L  4: S_inf    2843 D    1614 predicts    2824;  L  8: S_inf    3009 D    2030 predicts    2986;  L 16: S_inf    3120 D    2367 predicts    3093
+    th 1, uniform opening    lap 1    -8037  2   -4292  5   -1265  20    2200  laps 61-120    4882 (sd  289);  debt over laps 1-20   100363
+                             masked share of places 0.221 lap 1, 0.741 late; masked saving late    4678
+                             fit S_k = S_inf - D/k on laps 2..L, L  4: S_inf     511 D    9598 predicts     401;  L  8: S_inf    1330 D   11663 predicts    1196;  L 16: S_inf    1957 D   13566 predicts    1801
+    th 1, at parent, G 20    lap 1     2441  2    3291  5    4066  20    4838  laps 61-120    5722 (sd  135);  debt over laps 1-20    27441
+                             masked share of places 0.221 lap 1, 0.741 late; masked saving late    4718
+                             fit S_k = S_inf - D/k on laps 2..L, L  4: S_inf    4475 D    2306 predicts    4449;  L  8: S_inf    4730 D    2941 predicts    4696;  L 16: S_inf    4858 D    3330 predicts    4820
+    th 1, at parent, G 5     lap 1     1798  2    2694  5    3484  20    4375  laps 61-120    5468 (sd  172);  debt over laps 1-20    33249
+                             masked share of places 0.221 lap 1, 0.741 late; masked saving late    4728
+                             fit S_k = S_inf - D/k on laps 2..L, L  4: S_inf    3932 D    2376 predicts    3904;  L  8: S_inf    4183 D    3006 predicts    4149;  L 16: S_inf    4317 D    3408 predicts    4277
+  seed 3
+    th 0.6, uniform opening  lap 1     -666  2     877  5    1922  20    3338  laps 61-120    4431 (sd  142);  debt over laps 1-20    42387
+                             masked share of places 0.221 lap 1, 0.741 late; masked saving late    3644
+                             fit S_k = S_inf - D/k on laps 2..L, L  4: S_inf    2379 D    3123 predicts    2343;  L  8: S_inf    2664 D    3800 predicts    2621;  L 16: S_inf    3062 D    5020 predicts    3004
+    th 0.6, at parent, G 20  lap 1     1837  2    2551  5    3016  20    3637  laps 61-120    4277 (sd   99);  debt over laps 1-20    21520
+                             masked share of places 0.221 lap 1, 0.741 late; masked saving late    3432
+                             fit S_k = S_inf - D/k on laps 2..L, L  4: S_inf    3222 D    1397 predicts    3206;  L  8: S_inf    3355 D    1709 predicts    3335;  L 16: S_inf    3536 D    2258 predicts    3510
+    th 0.6, at parent, G 5   lap 1     2005  2    2766  5    3253  20    3959  laps 61-120    4606 (sd  107);  debt over laps 1-20    23041
+                             masked share of places 0.221 lap 1, 0.741 late; masked saving late    3665
+                             fit S_k = S_inf - D/k on laps 2..L, L  4: S_inf    3473 D    1476 predicts    3457;  L  8: S_inf    3605 D    1782 predicts    3585;  L 16: S_inf    3807 D    2397 predicts    3779
+    th 0.6, at parent, G 80  lap 1     1284  2    1855  5    2261  20    2756  laps 61-120    3342 (sd   89);  debt over laps 1-20    18730
+                             masked share of places 0.221 lap 1, 0.741 late; masked saving late    2801
+                             fit S_k = S_inf - D/k on laps 2..L, L  4: S_inf    2427 D    1183 predicts    2413;  L  8: S_inf    2538 D    1445 predicts    2522;  L 16: S_inf    2686 D    1889 predicts    2664
+    th 1, uniform opening    lap 1    -7767  2   -4164  5   -1634  20    1720  laps 61-120    4273 (sd  289);  debt over laps 1-20    98038
+                             masked share of places 0.221 lap 1, 0.741 late; masked saving late    4089
+                             fit S_k = S_inf - D/k on laps 2..L, L  4: S_inf    -434 D    7684 predicts    -522;  L  8: S_inf     296 D    9457 predicts     188;  L 16: S_inf    1229 D   12307 predicts    1088
+    th 1, at parent, G 20    lap 1     2187  2    3055  5    3608  20    4357  laps 61-120    5140 (sd  136);  debt over laps 1-20    26196
+                             masked share of places 0.221 lap 1, 0.741 late; masked saving late    4129
+                             fit S_k = S_inf - D/k on laps 2..L, L  4: S_inf    3869 D    1709 predicts    3849;  L  8: S_inf    4013 D    2043 predicts    3989;  L 16: S_inf    4226 D    2688 predicts    4195
+    th 1, at parent, G 5     lap 1     1579  2    2435  5    3008  20    3903  laps 61-120    4875 (sd  168);  debt over laps 1-20    32186
+                             masked share of places 0.221 lap 1, 0.741 late; masked saving late    4139
+                             fit S_k = S_inf - D/k on laps 2..L, L  4: S_inf    3285 D    1794 predicts    3265;  L  8: S_inf    3427 D    2119 predicts    3403;  L 16: S_inf    3676 D    2880 predicts    3643

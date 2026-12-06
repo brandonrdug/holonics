@@ -455,6 +455,47 @@ Receipt [`learning.py`](receipts/2026-12-06_standing_parts/learning.py) reads a 
 in full (a Laplace site, 16 residues, laps of 4,000 arrivals, 400 sites, no halving): laps 2 to 6 read 7.5, 4.4, 3.0, 2.4, 1.9
 bits against the law's 7.5, 4.4, 3.1, 2.4, 2.0; the first lap 64.8 against 59.8.
 
+## 4c. A part whose sites are rare by design: read it where it acts, and open each site at its parent
+
+The mask, built (the lead, three seeds from nothing, held rows at lap 750: 1.4427, 1.4358, 1.4945 against the line's 1.3917),
+thins the standing parts: seed 1 held 40, 40, 38, 30 at laps 20, 50, 200, 750, seed 2 held 34, 34, 28, 17. A deep contact (six
+to eight sources) seldom has a site at 128 counts. It reads little masked evidence while it pays its full upkeep, so it rests,
+and rest empties its stores. The line keeps those contacts, and they carry its held rows.
+
+* **Evidence and upkeep are read over the same places, where the part acts.** A comparison is an agreement at one receiver
+  over one partition; the mask read the evidence on a subset and the upkeep on the whole. Masking the upkeep as well would make
+  a deep part free and freeze its odds. For a part whose sites are rare by design, youth is not a transient: it is the state the
+  part stands in, so its cost belongs to the part's rate, standing or on trial. Receipt
+  [`rare.py`](receipts/2026-12-06_standing_parts/rare.py) (20,000 child sites under 40 parents, children near their parent at a
+  family spread of 20, drawn at Zipf rates by 20,000 places a lap, 120 laps, three seeds): the contact's saving keeps rising for
+  the whole run, by 16 to 33 percent from lap 20 to laps 61 to 120, because rarer sites keep coming of age. There is no grown rate
+  to mask to, and none to extrapolate to: a fit `S_∞ − D/k` on laps 2 to 16 reads the late laps 14 to 32 percent low (60 to 75
+  percent for the uniform opening carrying the place alone).
+* **So youth is made cheap, not priced away: a site opens at its parent.** A deep site's estimate is `(n + G q_P)/(W + G)`: the
+  barycentre of its own frequency and its parent's law weighted by `W` and `G` (`parent_opening_is_barycentre`), the parent
+  itself with no counts (`parent_opening_at_no_counts`), so a fresh site leaves the face where the parent leaves it when the two
+  exponents sum to one (`fresh_site_leaves_the_face`). This is §3e's opening at the family's barycentre carried to counts, and
+  §3c's two crystals at the family's scale: the parent's law is the slow crystal, the site's counts the fast one. In the receipt,
+  against the lead's uniform opening `(8n + 1)/(8W + K)`:
+  * with the deep term carrying the place alone (exponent 1): the uniform opening reads −7,418 to −8,037 bits in lap 1 and is
+    still below zero at lap 5. Opened at the parent with the family's mass `G = 20` it reads +2,187 to +2,691 in lap 1; its debt
+    over the first 20 laps falls from about 99,000 bits to 26,000 to 27,000; its late rate is 16 to 20 percent higher (5,140 to
+    5,840 bits a lap against 4,273 to 5,025).
+  * with the exponent at 0.6 beside the parent's 0.4: the exponent already pulls the site toward its parent, so the opening's
+    mass falls. `G = 5` is best: +2,005 to +2,429 in lap 1 against −292 to −673, a debt of 23,000 to 24,000 against 42,000 to
+    44,000, and a late rate 3 to 4 percent above the uniform opening; `G = 20` is 3 to 4 percent below it late and `G = 80` 23 to
+    25 percent below. The mass is the family's spread read on the face, not on the counts alone (agent-inferred from one sweep).
+* **A trial leaves when a candidate of higher share needs its slot, not at a level.** At the parent opening a worthwhile trial
+  reads positive from its first lap, but at 0.43 to 0.47 of its later rate in lap 1 and 0.85 to 0.86 by lap 20, so an exit at a
+  level drops it while it learns. The Thompson draw by share already prices the card's trial slots; that is the exit.
+* **Upkeep counts live sites, and rest releases site by site.** An unvisited deep site reads its parent and needs no store (a
+  step touches only what it reaches). A site whose own information over its expected arrivals, `r_s D(p̂_s ‖ q_P)` a lap, falls
+  below its store's upkeep goes back to its parent at no loss, and the part keeps its form. Releasing a whole deep part pays its
+  debt again: 26,000 to 27,000 bits over 20 laps at the parent opening, about 99,000 at the uniform one (this rule derived, not
+  simulated).
+* **The halving is not these sites' floor.** A rare site never reaches 256, so the halving, and §2's recrystallization that
+  would replace it where sites fill, never acts on it. Its floor is the parent's law it opens at.
+
 ## 5. The navigator's upkeep (ask 4)
 
 A navigator `(t, a, d)` among `U` units pays:
