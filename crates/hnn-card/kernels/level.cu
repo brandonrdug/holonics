@@ -54,6 +54,8 @@ __device__ __forceinline__ u32 pack_digits(u32 a, u32 b, u32 c) {
 }
 
 __constant__ int RING[3] = {5, 7, 9};
+// the writer's clocks' turns (level.rs `TURNS`): the inverse powers of the root of x^4 = x + 1 on 2^-64 of a turn
+__constant__ u64 TURNS[DIGITS] = {0xd1b54a32d192ed03ull, 0xabc98388fb8fac02ull, 0x8cb92ba72f3d8dd7ull};
 __constant__ int SLOTW[3] = {4, 5, 6};
 __constant__ int RING1[D1] = {5, 7, 9, 11, 13};
 __constant__ int SLOTW1[D1] = {4, 5, 6, 7, 8};
@@ -86,6 +88,7 @@ struct Contacts {
     u32 fades[256];
     u32 nodep;  // a section that learns with no deposit (the still read's, level.rs `Level::still`)
     u32 logface;  // the face's exponent by reach stepped on its logarithm (level.rs `log_face`, `step_ratio`)
+    u32 group;    // founding's credit shared by a place's reading tips (level.rs `group`, `group_shares`)
 };
 
 // A ring's index as a type, so a ring's body is compiled for its own count of sites.
@@ -289,6 +292,17 @@ __device__ __forceinline__ int wmax(int v) {
 __device__ __forceinline__ i64 wmax64(i64 v) {
     for (int o = 16; o > 0; o >>= 1) v = max(v, (i64)__shfl_xor_sync(0xffffffffu, (long long)v, o));
     return v;
+}
+
+__device__ __forceinline__ u32 wor(u32 v) {
+    for (int o = 16; o > 0; o >>= 1) v |= __shfl_xor_sync(0xffffffffu, v, o);
+    return v;
+}
+
+// The floor of a quotient by a positive divisor (level.rs `group_shares` reads `div_euclid`).
+__device__ __forceinline__ i64 floordiv(i64 a, i64 b) {
+    const i64 q = a / b;
+    return q - (a % b < 0 ? 1 : 0);
 }
 
 __device__ __forceinline__ i64 wsum(i64 v) {
@@ -1174,6 +1188,128 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                     }
                     __syncwarp();
                 }
+                // founding's group credit (level.rs `group`, the formal record's §4k): the standing holders none of whose
+                // descendants holds the place are its tips; a standing tip's credit at a place of leave-one-out, and a trial's at
+                // such a place in the measured half, is the two-point Shapley share of what the tips save together (level.rs
+                // `group_shares`); a trial takes no credit at the measured half's other places
+                i64 gcr[2] = {0, 0};
+                bool gon[2] = {false, false};
+                if (cs->group && loo) {
+                    auto rc = [&](const i64* zv) -> i64 {
+                        i64 zz[9];
+                        u64 ee[9];
+                        for (int r = 0; r < m; r++) {
+                            zz[r] = zv[r] >> FB;
+                            if (on) zz[r] = (zz[r] * f) >> FB;
+                        }
+                        const u64 ss = face(zz, m, open, ee, EX);
+                        return codeq(ss, ee[tk], LG);
+                    };
+                    // the warp's contacts as two halves of 32 lanes, a bit a contact: the standing holders, their ancestors, the tips
+                    bool hq[2];
+                    i64 wq[2];
+                    u32 an[2] = {0, 0};
+                    for (int q = 0; q < 2; q++) {
+                        const int c = lane + 32 * q;
+                        hq[q] = c < (int)nc && cs->standing[c] && slot[q] >= 0;
+                        wq[q] = slot[q] >= 0 ? sw[(c * DIGITS + k) * BUCKETS + bk[q]] : 0;
+                        if (hq[q])
+                            for (u32 a = cs->refi[c]; a != 255u; a = cs->refi[a]) an[a / 32] |= 1u << (a % 32);
+                    }
+                    u32 hold[2], tips[2];
+                    for (int h = 0; h < 2; h++) {
+                        hold[h] = __ballot_sync(0xffffffffu, hq[h]);
+                        tips[h] = hold[h] & ~wor(an[h]);
+                    }
+                    const int mt = __popc(tips[0]) + __popc(tips[1]);
+                    const bool tq[2] = {((tips[0] >> lane) & 1) != 0, ((tips[1] >> lane) & 1) != 0};
+                    // a contact's bit, and how many tips stand before it
+                    auto bit = [](const u32* v, u32 c) { return ((v[c / 32] >> (c % 32)) & 1) != 0; };
+                    i64 zn[9];
+                    for (int r = 0; r < m; r++) {
+                        i64 v = 0;
+                        for (int q = 0; q < 2; q++)
+                            if (tq[q]) v += wq[q] * ell[q][r];
+                        zn[r] = zraw[r] - wsum(v);
+                    }
+                    // each standing tip's share, where two or more read the place (one tip's share is its saving left out)
+                    if (mt >= 2) {
+                        const i64 none = rc(zn);
+                        i64 x[2] = {0, 0};
+                        for (int q = 0; q < 2; q++)
+                            if (tq[q]) {
+                                i64 zl[9], za[9];
+                                for (int r = 0; r < m; r++) {
+                                    const i64 tv = wq[q] * ell[q][r];
+                                    zl[r] = zraw[r] - tv;
+                                    za[r] = zn[r] + tv;
+                                }
+                                x[q] = (rc(zl) - here) + (none - rc(za));
+                            }
+                        const i64 sx = wsum(x[0] + x[1]), jg = none - here;
+                        i64 fl[2] = {0, 0};
+                        for (int q = 0; q < 2; q++)
+                            if (tq[q]) fl[q] = floordiv((i64)mt * x[q] + 2 * jg - sx, 2 * (i64)mt);
+                        const i64 rem = jg - wsum(fl[0] + fl[1]);
+                        for (int q = 0; q < 2; q++)
+                            if (tq[q]) {
+                                const int rank = q == 0 ? __popc(tips[0] & ((1u << lane) - 1)) : __popc(tips[0]) + __popc(tips[1] & ((1u << lane) - 1));
+                                gcr[q] = fl[q] + (rank < rem ? 1 : 0);
+                                gon[q] = true;
+                            }
+                    }
+                    // the trials among the tips: each takes the place of its nearest holding ancestor where that is a tip, and its
+                    // share is read on the face with it put in; the standing tips' terms are handed lane to lane
+                    if (measure)
+                        for (int q = 0; q < 2; q++) {
+                            const int c = lane + 32 * q;
+                            const bool tr = c < (int)nc && !cs->standing[c] && slot[q] >= 0;
+                            if (!__any_sync(0xffffffffu, tr)) continue;
+                            int a = -1;
+                            if (tr) {
+                                u32 jj = cs->refi[c];
+                                while (jj != 255u && !bit(hold, jj)) jj = cs->refi[jj];
+                                if (jj != 255u && bit(tips, jj)) a = (int)jj;
+                            }
+                            i64 znt[9], zat[9], za[9];
+                            for (int r = 0; r < m; r++) {
+                                const int src = a < 0 ? lane : (a % 32);
+                                const i64 v0 = __shfl_sync(0xffffffffu, (long long)(wq[0] * ell[0][r]), src);
+                                const i64 v1 = __shfl_sync(0xffffffffu, (long long)(wq[1] * ell[1][r]), src);
+                                const i64 tva = a < 0 ? 0 : (a / 32 ? v1 : v0);
+                                const i64 tvt = wq[q] * ell[q][r];
+                                znt[r] = zn[r] + tva;
+                                zat[r] = zraw[r] + tvt;
+                                za[r] = znt[r] + tvt;
+                            }
+                            i64 here_t = 0, none = 0, x = 0, sx = 0, mm = 1;
+                            if (tr) {
+                                here_t = rc(zat);
+                                none = rc(znt);
+                                x = (here - here_t) + (none - rc(za));
+                                sx = x;
+                            }
+                            for (int h = 0; h < 2; h++)
+                                for (u32 rest = tips[h]; rest; rest &= rest - 1) {
+                                    const int dl = __ffs(rest) - 1, d = dl + 32 * h;
+                                    i64 tvd[9];
+                                    for (int r = 0; r < m; r++) tvd[r] = __shfl_sync(0xffffffffu, (long long)(wq[h] * ell[h][r]), dl);
+                                    if (tr && d != a) {
+                                        i64 zl[9], zb[9];
+                                        for (int r = 0; r < m; r++) {
+                                            zl[r] = zat[r] - tvd[r];
+                                            zb[r] = znt[r] + tvd[r];
+                                        }
+                                        sx += (rc(zl) - here_t) + (none - rc(zb));
+                                        mm++;
+                                    }
+                                }
+                            if (tr) {
+                                gcr[q] = floordiv(mm * x + 2 * (none - here_t) - sx, 2 * mm);
+                                gon[q] = true;
+                            }
+                        }
+                }
                 for (int q = 0; q < 2; q++) {
                     int c = lane + 32 * q;
                     if (slot[q] < 0) continue;
@@ -1186,7 +1322,9 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                     // the face without a standing contact (its leave-one-out, every fourth place) or with a contact on trial: one
                     // face read either way, the contact's own sum taken out or put in
                     const bool standing = cs->standing[c];
-                    if (!standing || (loo && w != 0)) {
+                    if (standing && gon[q]) {
+                        atomicAdd((unsigned long long*)&sloo[c], (unsigned long long)gcr[q]);
+                    } else if (!standing || (loo && w != 0)) {
                         const i64 wq = standing ? -w : w;
                         for (int r = 0; r < m; r++) {
                             z2[r] = (zraw[r] + wq * ell[q][r]) >> FB;
@@ -1197,7 +1335,8 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                         if (standing) {
                             atomicAdd((unsigned long long*)&sloo[c], (unsigned long long)(c2 - here));
                         } else {
-                            if (measure) atomicAdd((unsigned long long*)&ssave[c], (unsigned long long)(here - c2));
+                            if (measure && !cs->group) atomicAdd((unsigned long long*)&ssave[c], (unsigned long long)(here - c2));
+                            if (gon[q]) atomicAdd((unsigned long long*)&ssave[c], (unsigned long long)gcr[q]);
                             const Recip rs2 = recip(s2);
                             for (int r = 0; r < m; r++) g += ((r == tk ? (1ll << FB) : 0) - (i64)quot(e2[r] << FB, rs2)) * ell[q][r];
                         }
@@ -1399,7 +1538,7 @@ extern "C" __global__ void purge(u32* t, u64 slots, int k, const u32* __restrict
 extern "C" __global__ void __launch_bounds__(768, 1) level_release(u32* hist_all, Delays* dl, Tables tab, const Contacts* __restrict__ cs,
                                          const int* __restrict__ w0, const u64* __restrict__ LG, const u64* __restrict__ EX,
                                          const unsigned short* __restrict__ open2, const unsigned char* __restrict__ octet_of,
-                                         u64 seed, u32 n, unsigned char* out, Tables1 t1, const Contacts1* __restrict__ c1,
+                                         u32 n, unsigned char* out, Tables1 t1, const Contacts1* __restrict__ c1,
                                          const int* __restrict__ w10, const u64* __restrict__ g10) {
     __shared__ u32 shist[32][LAGS];
     __shared__ int sw1[NW1];
@@ -1418,7 +1557,9 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_release(u32* hist_all
     Delays* dw = &sdl[warp];
     load_delays(dw, dl + stream, lane);
     __syncwarp();
-    u64 rng = mix(seed, stream + 1);
+    // the writer's clocks (level.rs `Clocks`): one a ring, turned by its own step as its digit is released; stream s starts at turn s + 1
+    u64 clk[DIGITS];
+    for (int k = 0; k < DIGITS; k++) clk[k] = (stream + 1) * TURNS[k];
     const u32 nc = cs->n;
     u32* snw = (u32*)(dyn + warps * sizeof(Delays)) + warp * NAVS * (NAV_WORDS + 1);
     int* sun = (int*)(snw + NAVS * NAV_WORDS);
@@ -1493,10 +1634,8 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_release(u32* hist_all
                 if (cs->reach) z[r] = (z[r] * f) >> FB;
             }
             u64 s = face(z, m, open, e, EX);
-            rng ^= rng << 13;
-            rng ^= rng >> 7;
-            rng ^= rng << 17;
-            u64 x = (rng * 0x2545F4914F6CDD1Dull) % s;
+            clk[k] += TURNS[k];
+            u64 x = __umul64hi(clk[k], s);
             int pick = 0;
             for (int r = 0; r < m; r++) {
                 if ((open >> r) & 1) {
@@ -1572,10 +1711,13 @@ __device__ __forceinline__ void face_exponent(const Contacts* cs, const int* w0,
 // `receiver.two-receivers-meet-keep-heat`); [1] the flow, the code the arrived unit sheds when every holder takes one deposit of it
 // (the port's flow beside the news, its effort: atlas `wave.emanation-infall-split`); [2] the loudness, the count the deepest holder
 // has heard; [3], [4] this lane's two contacts' shares of the tension, `⟨v_c, v_c − Σ_d v_d⟩`. Squares in 2^-16 of a bit squared.
+// Where `hflow` is given, each of this lane's holders' own flow is added to it: the code the arrived unit sheds when that holder alone
+// takes one deposit of it (the motion's weight, main.rs `field=1`'s motion.tsv); where `slot_out` is given, this lane's holders' sites.
 #define FX_WORDS 5
 __device__ u64 probe_face(const Tables& tab, const Contacts* cs, const int* w0, const u64* LG, const u64* EX, u32 nc, int lane,
                           const u64 hr[2], const bool act[2], int k, u64 pre, u32 open, u64 e[9], int* dep_out,
-                          u32* hold_out = nullptr, int* deep_out = nullptr, int unit = -1, i64* fx = nullptr) {
+                          u32* hold_out = nullptr, int* deep_out = nullptr, int unit = -1, i64* fx = nullptr, i64* hflow = nullptr,
+                          int* slot_out = nullptr) {
     const int m = RING[k];
     int slot[2];
     u32 cn[2][9];
@@ -1593,6 +1735,7 @@ __device__ u64 probe_face(const Tables& tab, const Contacts* cs, const int* w0, 
         const u32* sl = tab.t[k] + (u64)s * SLOTW[k];
         for (int r = 0; r < m; r++) cn[q][r] = count_of(sl, r);
     }
+    if (slot_out) slot_out[0] = slot[0], slot_out[1] = slot[1];
     // the field's ruler (main.rs `field=1`): the contacts with a site here, a bit each, and the deepest of them (most sources, the
     // first in the level's order among equals)
     int mine = -1, mc = 64;
@@ -1646,6 +1789,21 @@ __device__ u64 probe_face(const Tables& tab, const Contacts* cs, const int* w0, 
         const u64 s2 = face(z2, m, open, e2, EX);
         const int src = dc < 0 ? 0 : dc % 32;
         const u32 l0 = __shfl_sync(0xffffffffu, tq[0], src), l1 = __shfl_sync(0xffffffffu, tq[1], src);
+        // each holder's own flow: the same deposit at that holder alone, every other holder as it stands
+        if (hflow)
+            for (int h = 0; h < 2; h++)
+                for (u32 rest = __ballot_sync(0xffffffffu, slot[h] >= 0); rest; rest &= rest - 1) {
+                    const int dl = __ffs(rest) - 1;
+                    u32 cn3[2][9];
+                    for (int q = 0; q < 2; q++)
+                        for (int r = 0; r < 9; r++) cn3[q][r] = cn[q][r];
+                    if (lane == dl && cn3[h][unit] < 0xFFFFu) cn3[h][unit]++;
+                    i64 z3[9];
+                    u64 e3[9];
+                    face_exponent(cs, w0, LG, nc, lane, k, m, slot, cn3, rr, z3);
+                    const u64 s3 = face(z3, m, open, e3, EX);
+                    if (lane == dl) hflow[h] += codeq(s, e[unit], LG) - codeq(s3, e3[unit], LG);
+                }
         fx[0] = wsum(cq[0] + cq[1]);
         fx[1] = codeq(s, e[unit], LG) - codeq(s2, e2[unit], LG);
         fx[2] = dc < 0 ? 0 : (dc < 32 ? l0 : l1);
@@ -1662,7 +1820,8 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_probe(const unsigned 
                                          Delays* dl, Tables tab, const Contacts* __restrict__ cs, const int* __restrict__ w0,
                                          const u64* __restrict__ LG, const u64* __restrict__ EX,
                                          const unsigned short* __restrict__ open2, const unsigned char* __restrict__ octet_of,
-                                         int* out_code, u64* out_foreign, unsigned char* out_reach, int* out_field) {
+                                         int* out_code, u64* out_foreign, unsigned char* out_reach, int* out_field,
+                                         int* out_motion) {
     __shared__ u32 shist[32][LAGS];
     extern __shared__ unsigned char dyn[];
     Delays* sdl = (Delays*)dyn;
@@ -1687,6 +1846,11 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_probe(const unsigned 
                 out_reach[stream * places + j] = 0;
                 for (int k = 0; k < FIELD_WORDS; k++) out_field[(stream * places + j) * FIELD_WORDS + k] = 0;
             }
+            if (out_motion)
+                for (int q = 0; q < 2; q++) {
+                    out_motion[(stream * places + j) * (2 * MAXC) + lane + 32 * q] = -1;
+                    out_motion[(stream * places + j) * (2 * MAXC) + MAXC + lane + 32 * q] = 0;
+                }
             continue;
         }
         if (x & START) {
@@ -1721,25 +1885,35 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_probe(const unsigned 
         int fc[3], fh[3], deep = -1;
         u32 hold[2] = {0, 0};
         i64 fx[3][FX_WORDS];
+        // the motion (where `out_motion` is given): each holder's site on the first ring and its own flow over the three rings
+        i64 hf[2] = {0, 0};
+        int s0q[2] = {-1, -1};
+        i64* hfp = out_motion ? hf : nullptr;
         const u64 s0 = probe_face(tab, cs, w0, LG, EX, nc, lane, hr, act, 0, 0x5151, (1u << RING[0]) - 1, e0, &dep0, hold, &deep, dg[0],
-                                  fx[0]);
+                                  fx[0], hfp, s0q);
         fc[0] = (int)codeq(s0, e0[dg[0]], LG);
         fh[0] = (int)entq(s0, e0, RING[0], (1u << RING[0]) - 1, LG);
         news += fc[0];
         {
             u64 pre = mix(0x5151, (u64)dg[0] + 1);
             u64 s1 = probe_face(tab, cs, w0, LG, EX, nc, lane, hr, act, 1, pre, (1u << RING[1]) - 1, e, &dep, nullptr, nullptr, dg[1],
-                                fx[1]);
+                                fx[1], hfp);
             fc[1] = (int)codeq(s1, e[dg[1]], LG);
             fh[1] = (int)entq(s1, e, RING[1], (1u << RING[1]) - 1, LG);
             news += fc[1];
             pre = mix(pre, (u64)dg[1] + 1);
             const u32 op2 = open2[dg[0] * 7 + dg[1]];
-            u64 s2 = probe_face(tab, cs, w0, LG, EX, nc, lane, hr, act, 2, pre, op2, e, &dep, nullptr, nullptr, dg[2], fx[2]);
+            u64 s2 = probe_face(tab, cs, w0, LG, EX, nc, lane, hr, act, 2, pre, op2, e, &dep, nullptr, nullptr, dg[2], fx[2], hfp);
             fc[2] = (int)codeq(s2, e[dg[2]], LG);
             fh[2] = (int)entq(s2, e, RING[2], op2, LG);
             news += fc[2];
         }
+        if (out_motion)
+            for (int q = 0; q < 2; q++) {
+                int* mo = out_motion + (stream * places + j) * (2 * MAXC);
+                mo[lane + 32 * q] = s0q[q];
+                mo[MAXC + lane + 32 * q] = (int)hf[q];
+            }
         // the face's mass on the octets that are no text, over its whole word
         u64 foreign = 0;
         for (int r0 = 0; r0 < RING[0]; r0++) {

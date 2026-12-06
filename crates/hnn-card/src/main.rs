@@ -163,8 +163,11 @@ fn probe_rows(lvl: &Level, cl: &mut level::CardLevel, rows: &[store::Row]) -> Re
 /// The field's ruler (`live … field=1`): at every place of `rows`, read on the card with no deposit, each ring's code and the face's
 /// expected code there (2^-16 of a bit, along the arrived word), the reach and the deepest contact with a site on the first ring, and
 /// every contact with one (two words of bits); `from[r]` is the place where row `r`'s continuation starts (its prompt before it).
-/// Written whole to `path`, a line a place, for a ruler that reads the field part by part.
-fn field_rows(lvl: &Level, cl: &mut level::CardLevel, rows: &[store::Row], from: &[usize], path: &str) -> Res<()> {
+/// Written whole to `path`, a line a place, for a ruler that reads the field part by part. Where `motion` names a file, the motion
+/// beside it, a line a place: each contact holding the place as `index:site:flow` (its site on the first ring, and the code the
+/// arrived unit sheds when it alone takes one deposit of it), so a ruler can draw a deposit's path from the places that charged a site
+/// to the places that read it.
+fn field_rows(lvl: &Level, cl: &mut level::CardLevel, rows: &[store::Row], from: &[usize], path: &str, motion: Option<&str>) -> Res<()> {
     let streams = cl.streams();
     let places = cl.places as usize;
     let fw = level::FIELD_WORDS;
@@ -172,6 +175,8 @@ fn field_rows(lvl: &Level, cl: &mut level::CardLevel, rows: &[store::Row], from:
         "label\tplace\tfrom\toctet\tcode5\tcode7\tcode9\tent5\tent7\tent9\treach\tdeep\thold\theat5\theat7\theat9\tflow5\tflow7\tflow9\t\
          loud5\tloud7\tloud9\ttense1\theat1\ttense2\theat2\n",
     );
+    let mut mt = String::from("label\tplace\tholders (index:site:flow)\n");
+    let mw = level::MOTION_WORDS;
     for (ci, chunk) in rows.chunks(streams).enumerate() {
         let mut input = vec![level::NONE; streams * places];
         for (s, row) in chunk.iter().enumerate() {
@@ -179,10 +184,15 @@ fn field_rows(lvl: &Level, cl: &mut level::CardLevel, rows: &[store::Row], from:
                 input[s * places + j] = u16::from(u) | if j == 0 { level::START } else { 0 };
             }
         }
-        let level::Probe { reach, field, .. } = cl.probe(lvl, &input)?;
+        let level::Probe { reach, field, motion: mo, .. } = cl.probe_motion(lvl, &input, motion.is_some())?;
         for (s, row) in chunk.iter().enumerate() {
             for j in 1..row.text.len().min(places) {
                 let i = s * places + j;
+                if motion.is_some() {
+                    let m = &mo[i * mw..(i + 1) * mw];
+                    let held: Vec<String> = (0..mw / 2).filter(|&c| m[c] >= 0).map(|c| format!("{c}:{}:{}", m[c], m[mw / 2 + c])).collect();
+                    mt.push_str(&format!("{}\t{j}\t{}\n", row.label, held.join(" ")));
+                }
                 let f = &field[i * fw..(i + 1) * fw];
                 t.push_str(&format!(
                     "{}\t{j}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{:08x}{:08x}\t{}\n",
@@ -205,14 +215,18 @@ fn field_rows(lvl: &Level, cl: &mut level::CardLevel, rows: &[store::Row], from:
         }
     }
     std::fs::write(path, t)?;
+    if let Some(mp) = motion {
+        std::fs::write(mp, mt)?;
+    }
     Ok(())
 }
 
 /// The field's rulers at a checkpoint (`live … field=1`): the held rows, the panel's prompts with their references, the panel's prompts
-/// with what she wrote, and the contacts by their place in the level's order.
+/// with what she wrote (these two with their motion), and the contacts by their place in the level's order.
 fn field_at(lvl: &Level, cl: &mut level::CardLevel, held: &[store::Row], panel: &[store::Prompt], w: &[Vec<u8>], dir: &str) -> Res<()> {
     std::fs::create_dir_all(dir)?;
-    field_rows(lvl, cl, held, &vec![0; held.len()], &format!("{dir}/held.tsv"))?;
+    // the held rows without their motion: the panel's rows carry it, and the held rows' would cost the card its memory for no reader
+    field_rows(lvl, cl, held, &vec![0; held.len()], &format!("{dir}/held.tsv"), None)?;
     let rows = |cont: &dyn Fn(usize) -> Vec<u8>| -> Vec<store::Row> {
         panel
             .iter()
@@ -225,8 +239,8 @@ fn field_at(lvl: &Level, cl: &mut level::CardLevel, held: &[store::Row], panel: 
             .collect()
     };
     let from: Vec<usize> = panel.iter().map(|p| p.prompt.len()).collect();
-    field_rows(lvl, cl, &rows(&|i| panel[i].reference.clone()), &from, &format!("{dir}/reference.tsv"))?;
-    field_rows(lvl, cl, &rows(&|i| w[i].clone()), &from, &format!("{dir}/written.tsv"))?;
+    field_rows(lvl, cl, &rows(&|i| panel[i].reference.clone()), &from, &format!("{dir}/reference.tsv"), Some(&format!("{dir}/reference_motion.tsv")))?;
+    field_rows(lvl, cl, &rows(&|i| w[i].clone()), &from, &format!("{dir}/written.tsv"), Some(&format!("{dir}/written_motion.tsv")))?;
     let mut t = String::from("index\tuid\tmask\tsources\tstanding\tborn\treads\n");
     for (i, c) in lvl.contacts.iter().enumerate() {
         t.push_str(&format!("{i}\t{}\t{:x}\t{}\t{}\t{}\t{}\n", c.uid, c.mask, c.mask.count_ones(), u8::from(c.standing), c.born, c.describe()));
@@ -250,7 +264,7 @@ fn print_by(tag: &str, by: &BTreeMap<String, (i64, u64)>) {
 }
 
 /// Each prompt continued `n` places on the card: its prompt read with no deposit, then the face run forward.
-fn write(lvl: &mut Level, cl: &mut level::CardLevel, panel: &[store::Prompt], n: u32, seed: u64) -> Res<Vec<Vec<u8>>> {
+fn write(lvl: &mut Level, cl: &mut level::CardLevel, panel: &[store::Prompt], n: u32) -> Res<Vec<Vec<u8>>> {
     let streams = cl.streams();
     let places = cl.places as usize;
     let saved = cl.save_hist()?;
@@ -264,7 +278,7 @@ fn write(lvl: &mut Level, cl: &mut level::CardLevel, panel: &[store::Prompt], n:
             }
         }
         cl.section(lvl, &input, false)?;
-        let w = cl.release(lvl, n, seed)?;
+        let w = cl.release(lvl, n)?;
         for s in 0..chunk.len() {
             out.push(w[s * n as usize..(s + 1) * n as usize].to_vec());
         }
@@ -505,10 +519,6 @@ fn live(args: &[String]) -> Res<()> {
         lvl.reopen_stores();
     }
     lvl.fuse = fuse;
-    // `seed=S` also seeds founding's draws, so arms from nothing can be read as the mean over seeds, each seed's draws alike in both
-    if let Some(sd) = o.get("seed").and_then(|v| v.parse::<u64>().ok()) {
-        lvl.rng ^= holonics_hnn::level::mix(sd, 2);
-    }
     // `arena=1`: founding by the arena (the formal record's §4): trials drawn by share, shares moved by the whole lap's saving,
     // fixed share, founding at the crossing of the cumulative saving over the description and the switch
     lvl.arena = o.get("arena").is_some_and(|v| v == "1");
@@ -531,6 +541,8 @@ fn live(args: &[String]) -> Res<()> {
     lvl.upkeep_by_fill = o.get("upfill").is_some_and(|v| v == "1");
     // `logface=1`: the face's exponent by reach stepped on its logarithm, so it cannot cross zero (the formal thread, 14:03 UTC)
     lvl.log_face = o.get("logface").is_some_and(|v| v == "1");
+    // `group=1`: founding's credit shared by a place's reading tips, the two-point Shapley share (the formal record's §4k)
+    lvl.group = o.get("group").is_some_and(|v| v == "1");
     // `leak=N`: the collision's stores leak `2^-N` a tick (the read of `LEAK_BITS`, a picked width)
     if let Some(n) = o.get("leak").and_then(|v| v.parse::<u32>().ok()) {
         lvl.leak = holonics_hnn::level::Leak::with(n);
@@ -559,12 +571,9 @@ fn live(args: &[String]) -> Res<()> {
     let held = o.get("held").map(|p| store::rows(p)).transpose()?.unwrap_or_default();
     let panel = o.get("panel").map(|p| store::prompts(p)).transpose()?.unwrap_or_default();
     // `world=W`: the worlds (the terrain's kinds and the unfolded chains, `tools/world_store.py`) as a slice of W in the diet's 100
-    let mut diet = store::Diet::open(store_dir, opt(&o, "seed", 1), o.get("world").and_then(|v| v.parse().ok()))?;
-    // `reader=1`: line L's reader (the engine's `StorePass`): each slice on its golden walk, the slice read next by its clock over
-    // its share of her news, no draw
-    if o.get("reader").is_some_and(|v| v == "1") {
-        diet.read_by_tension();
-    }
+    // the diet's reader, line L's (the engine's `StorePass`): each slice on its golden walk, the slice read next by its clock over its
+    // share of her news, no draw (`reader=1` names it, as before)
+    let mut diet = store::Diet::open(store_dir, o.get("world").and_then(|v| v.parse().ok()))?;
     // `reader=2`: the walk with forgetting (the formal thread's record of December 6, §1a): the read worth most, its estimates read
     // on this loop each lap
     let mut walk = None;
@@ -688,7 +697,10 @@ fn live(args: &[String]) -> Res<()> {
                 }
             }
         }
-        let measured = if lvl.arena { streams * places as usize } else { streams * (places as usize - places as usize / 2) };
+        // the trials' places: the measured half (the whole section under the arena), and of it only the places of leave-one-out
+        // where the credit is the group's (`Level::group`)
+        let half = if lvl.arena { 0 } else { places as usize / 2 };
+        let measured = if lvl.group { streams * ((places as usize).div_ceil(4) - half.div_ceil(4)) } else { streams * (places as usize - half) };
         let loos = streams * (places as usize).div_ceil(4);
         // the host's part of the lap, timed by piece: the census of the stores' slots (a sweep on the card), the decision, the purge
         let th = Instant::now();
@@ -802,8 +814,7 @@ fn live(args: &[String]) -> Res<()> {
                 probe_rows(&lvl, &mut cl, &held)?;
             }
             if !panel.is_empty() {
-                let seed = u64::from(lvl.lap);
-                let w = write(&mut lvl, &mut cl, &panel, wn, seed)?;
+                let w = write(&mut lvl, &mut cl, &panel, wn)?;
                 save_writes(&format!("{out}/w_{}", lvl.lap), &panel, &w)?;
                 print_writes(&panel, &w, 1);
                 print_scores(lvl.lap, &panel, &w);
@@ -860,7 +871,7 @@ fn write_cmd(args: &[String]) -> Res<()> {
     // 24 warps a block: the section's kernels are bounded to 768 threads, as the live run reads them
     let mut cl = level::CardLevel::new(&card, r, card.multiprocessors, 24, 512)?;
     cl.load_stores(&stores.ok_or("a state without stores")?)?;
-    let w = write(&mut lvl, &mut cl, &panel, n, 1)?;
+    let w = write(&mut lvl, &mut cl, &panel, n)?;
     save_writes(&args[3], &panel, &w)?;
     print_writes(&panel, &w, 2);
     print_scores(lvl.lap, &panel, &w);
@@ -1198,6 +1209,9 @@ fn check(args: &[String]) -> Res<()> {
     // `logface=1`: the face's exponent by reach stepped on its logarithm, on both
     gpu.log_face = opts(args).get("logface").is_some_and(|v| v == "1");
     cpu.log_face = gpu.log_face;
+    // `group=1`: founding's credit shared by a place's reading tips, on both
+    gpu.group = opts(args).get("group").is_some_and(|v| v == "1");
+    cpu.group = gpu.group;
     gpu.contacts = cpu.contacts.clone();
     gpu.upper.contacts = cpu.upper.contacts.clone();
     gpu.upper.by_futures = cpu.upper.by_futures;
@@ -1243,22 +1257,15 @@ fn check(args: &[String]) -> Res<()> {
         .count()
         + usize::from(cpu.face_w != gpu.face_w || cpu.face_g2 != gpu.face_g2 || cpu.parent_g != gpu.parent_g);
     // the same face run forward: 256 units from the stream's end, the card's draw word for word
-    let seed = 7u64;
-    let mut rng = holonics_hnn::level::mix(seed, 1);
-    let mut draw = || {
-        rng ^= rng << 13;
-        rng ^= rng >> 7;
-        rng ^= rng << 17;
-        rng.wrapping_mul(0x2545_F491_4F6C_DD1D)
-    };
+    let mut clocks = holonics_hnn::level::Clocks::new(0);
     let mut cpu_w = Vec::new();
     for _ in 0..256 {
-        let (u, n) = cpu.release(&hist, &mut draw);
+        let (u, n) = cpu.release(&hist, &mut clocks);
         cpu_w.push(u);
         push(&mut hist, u, n);
         cpu.close(&mut hist, false);
     }
-    let gpu_w = cl.release(&gpu, 256, seed)?;
+    let gpu_w = cl.release(&gpu, 256)?;
     let wdiffer = (0..256).filter(|&j| cpu_w[j] != gpu_w[j]).count();
     println!("WRITE cpu  {}", shown(&cpu_w));
     println!("WRITE card {}", shown(&gpu_w[..256]));

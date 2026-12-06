@@ -86,10 +86,10 @@ pub fn save(dir: &str, lvl: &Level, cl: &CardLevel) -> Res<()> {
         list(lvl.face_p.iter().flatten())
     ));
     p.push_str(&format!(
-        "part\tname=founding\tobject=founding\tlaw=measured-saving\tlap={}\tcapacity={CAPACITY}\ttrial={TRIAL}\tmost={FOUND_MOST}\tgrain={GRAIN}\tlags={LAGS}\tnext={}\trng={:016x}\tfounded={}\trested={}\tfailed={}\n",
+        "part\tname=founding\tobject=founding\tlaw=measured-saving\tlap={}\tcapacity={CAPACITY}\ttrial={TRIAL}\tmost={FOUND_MOST}\tgrain={GRAIN}\tlags={LAGS}\tnext={}\towed={}\tfounded={}\trested={}\tfailed={}\n",
         lvl.lap,
         lvl.next_uid,
-        lvl.rng,
+        list(lvl.owed.iter().map(|(k, b)| format!("{k:x}:{b}"))),
         lvl.founded,
         lvl.rested,
         list(lvl.failed.iter().map(|(m, l)| format!("{m:x}:{l}")))
@@ -184,7 +184,11 @@ pub fn load(dir: &str) -> Res<Loaded> {
             Some("founding") => {
                 lvl.lap = kv["lap"].parse()?;
                 lvl.next_uid = kv["next"].parse()?;
-                lvl.rng = u64::from_str_radix(kv["rng"], 16)?;
+                // a state from before the balances were kept opens them at nothing (its draw word is read by no law now)
+                for f in kv.get("owed").map_or("", |v| v).split(',').filter(|x| !x.is_empty()) {
+                    let (k, b) = f.split_once(':').ok_or("owed=key:balance")?;
+                    lvl.owed.insert(u64::from_str_radix(k, 16)?, b.parse()?);
+                }
                 lvl.founded = kv["founded"].parse()?;
                 lvl.rested = kv["rested"].parse()?;
                 for f in kv["failed"].split(',').filter(|x| !x.is_empty()) {

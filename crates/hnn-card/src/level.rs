@@ -95,13 +95,15 @@ struct Contacts {
     nodep: u32,
     /// The face's exponent by reach stepped on its logarithm (`Level::log_face`).
     logface: u32,
+    /// Founding's credit shared by a place's reading tips (`Level::group`).
+    group: u32,
 }
 
 crate::arg!(Tables, Tables1, KLeak);
 
 impl Default for Contacts {
     fn default() -> Self {
-        Contacts { uid: [0; MAXC], mask: [0; MAXC], seed: [0; MAXC], standing: [0; MAXC], n: 0, reach: 0, refi: [255; MAXC], gain: 0, transport: 0, navs: [0; NAVS], nslot: [0; MAXC], whole: 0, popen: [0; DIGITS], plearn: 0, pcount: 0, fade: 0, lap: 0, fades: [0; 256], nodep: 0, logface: 0 }
+        Contacts { uid: [0; MAXC], mask: [0; MAXC], seed: [0; MAXC], standing: [0; MAXC], n: 0, reach: 0, refi: [255; MAXC], gain: 0, transport: 0, navs: [0; NAVS], nslot: [0; MAXC], whole: 0, popen: [0; DIGITS], plearn: 0, pcount: 0, fade: 0, lap: 0, fades: [0; 256], nodep: 0, logface: 0, group: 0 }
     }
 }
 
@@ -117,7 +119,14 @@ pub struct Probe {
     pub foreign: Vec<u64>,
     pub reach: Vec<u8>,
     pub field: Vec<i32>,
+    /// Where asked (`CardLevel::probe_motion`), `MOTION_WORDS` a place: each contact's site on the first ring (-1 where it holds
+    /// none), then each contact's own flow over the three rings (the code the arrived unit sheds when that contact alone takes one
+    /// deposit of it, `2^-16` of a bit).
+    pub motion: Vec<i32>,
 }
+
+/// The motion's words a place (`Probe::motion`): a site and a flow for each of the level's contacts.
+pub const MOTION_WORDS: usize = 2 * MAXC;
 
 /// The card's side of a level: its stores, its streams' units behind, and the buffers a section reads and writes.
 pub struct CardLevel<'c> {
@@ -277,6 +286,11 @@ impl<'c> CardLevel<'c> {
     /// mass on the octets that are no text in `2^-48`, its reach on the first ring and its field. The streams' units behind are put
     /// back.
     pub fn probe(&mut self, level: &Level, input: &[u16]) -> Result<Probe> {
+        self.probe_motion(level, input, false)
+    }
+
+    /// A probe as `probe`, with the motion where `motion` (each contact's site on the first ring and its own flow, `Probe::motion`).
+    pub fn probe_motion(&mut self, level: &Level, input: &[u16], motion: bool) -> Result<Probe> {
         assert_eq!(input.len(), self.streams() * self.places as usize);
         self.upload(level)?;
         let saved = self.save_hist()?;
@@ -285,6 +299,8 @@ impl<'c> CardLevel<'c> {
         let foreign: Buffer<u64> = Buffer::zeroed(n)?;
         let reach: Buffer<u8> = Buffer::zeroed(n)?;
         let field: Buffer<i32> = Buffer::zeroed(n * FIELD_WORDS)?;
+        let mo: Option<Buffer<i32>> = if motion { Some(Buffer::zeroed(n * MOTION_WORDS)?) } else { None };
+        let mo_ptr: u64 = mo.as_ref().map_or(0, |b| b.ptr);
         let tables = Tables { t: [self.sites[0].ptr, self.sites[1].ptr, self.sites[2].ptr], room: self.rooms };
         let k = self.module.kernel("level_probe")?;
         let shared = self.warps * (DELAY_BYTES + NAV_BYTES) as u32;
@@ -309,16 +325,19 @@ impl<'c> CardLevel<'c> {
                 &foreign.ptr,
                 &reach.ptr,
                 &field.ptr,
+                &mo_ptr,
             ],
         )?;
         self.card.sync()?;
-        let out = Probe { code: self.code.all()?, foreign: foreign.all()?, reach: reach.all()?, field: field.all()? };
+        let motion = mo.map(|b| b.all()).transpose()?.unwrap_or_default();
+        let out = Probe { code: self.code.all()?, foreign: foreign.all()?, reach: reach.all()?, field: field.all()?, motion };
         self.load_hist(&saved)?;
         Ok(out)
     }
 
-    /// Each stream continued `n` units from the units behind it, with the standing face run forward (`level_release`).
-    pub fn release(&mut self, level: &Level, n: u32, seed: u64) -> Result<Vec<u8>> {
+    /// Each stream continued `n` units from the units behind it, with the standing face run forward (`level_release`), each digit
+    /// released at its clock's phase (`holonics_hnn::level::Clocks`).
+    pub fn release(&mut self, level: &Level, n: u32) -> Result<Vec<u8>> {
         self.upload(level)?;
         let octet_of: Vec<u8> = (0..315u32)
             .map(|i| holonics_hnn::boundary::octet([(i / 63) as u8, (i / 9 % 7) as u8, (i % 9) as u8]).unwrap_or(255))
@@ -344,7 +363,6 @@ impl<'c> CardLevel<'c> {
                 &self.ex.ptr,
                 &self.open2.ptr,
                 &oo.ptr,
-                &seed,
                 &n,
                 &out.ptr,
                 &t1,
@@ -601,6 +619,7 @@ impl<'c> CardLevel<'c> {
         cs.pcount = u32::from(level.parent_open && level.parent_counts);
         cs.nodep = u32::from(self.nodep);
         cs.logface = u32::from(level.log_face);
+        cs.group = u32::from(level.group);
         if level.fade {
             cs.fade = 1;
             cs.lap = level.lap & u32::from(u8::MAX);
@@ -608,7 +627,7 @@ impl<'c> CardLevel<'c> {
                 *f = u32::try_from(v).unwrap_or(u32::MAX);
             }
         }
-        if level.by_gain || level.transport || level.parent_open {
+        if level.by_gain || level.transport || level.parent_open || level.group {
             for (i, r) in level.references().into_iter().enumerate() {
                 cs.refi[i] = r.map_or(255, |j| j as u32);
             }
