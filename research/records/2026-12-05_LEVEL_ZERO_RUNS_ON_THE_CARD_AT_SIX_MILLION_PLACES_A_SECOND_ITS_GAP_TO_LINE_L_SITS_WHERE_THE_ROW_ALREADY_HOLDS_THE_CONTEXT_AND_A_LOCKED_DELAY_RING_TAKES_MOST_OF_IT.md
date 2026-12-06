@@ -1239,3 +1239,104 @@ Held rows 1.3960 and 1.3726 against `G = 5`'s 1.3925 and 1.3708: within 0.002 at
 mean of each lap's code, laps 251 to 500) the counts' `G` reads 1.0276 as five does, and the descent's 1.0228: the descent wins the
 diet by 0.005 and loses the held rows by 0.005. The diet the walk reads and the held rows ask for different `G`, and neither read
 passes five on the held rows. `G` stays at five.
+
+## 54. Counts at 8 bits cost an exchange a deposit; a site's own balance releases almost nothing and its hold on slots loses; two masses lose the held rows (PAK, REL, MAS)
+
+The formal record's §4f and §4g, at one fixed structure (R's 40 contacts by command, founding off, the walk with forgetting, the
+parent's opening, 500 laps). The line's own repeats read 1.3922 to 1.3939 at lap 250 and 1.3692 to 1.3708 at lap 500, a spread of
+0.0017 and 0.0016, not §51's 0.0002 (`PAK_O`, `REL_C`, `MAS_C`, §51's `POP_Q`; every arm's summary line in `S54_56.tsv`).
+
+**Counts in a byte** (`PAK`). Four counts to a word read as today's store bit for bit: on the check's stream (16885, 16547, 17284,
+16846 bits on its four paths, CPU and card) and in a unit test through every fill, capped add and take on rings 5 to 13. At the
+fixed structure the held rows sit inside the line's spread (1.3913 and 1.3709). But a byte has no room above it: a plain atomic add
+at a count of 255 carries into the next count, so every deposit becomes a compare-and-swap, and a lap costs 244 ms against 137. The
+shallow contacts' few sites are written by 1,920 warps at once, so the exchanges retry. Opening the exchange at the word as the face
+read it costs more (268 ms: the word has nearly always moved). A plain add with the filling thread decoding the wrapped byte runs at
+137 ms but cannot tell a wrapped count from a halved one when two counts of a site fill together. Any count under a plain add needs a
+sink bit above it (9 bits, or today's 16), so the packing is set aside: today's layout already leaves the high half of each site's
+last count word free (every ring is odd), and the balance and the stamp go there. The formal thread's slow crystal then needs words
+of its own (its receipt: 5-bit mantissas hold 60 to 173 arrivals' worth against today's counts' 298 to 333; 10-bit 2,325 to 10,947).
+
+**A site's balance** (`release=read|1|2` at commit `ce0b30ef2`; `REL`). Each standing parent-opened site's saving against reading its parent at each
+touch: the face with the site's own logarithms put back to the parent's law, its exponent as it stands, before the deposit; added
+with stochastic rounding keyed on the site and the place. The exact form (the switch of `2^-8` a lap applied at each touch over the
+laps since the stamp, an exchange a touch) is bit for bit on CPU and card and makes a lap 439 ms against 155. On the card each touch
+then adds by a plain reduction at a half-bit grain, and a sweep at each lap's end carries every balance through the switch and
+releases a site past -4 bits. That form is also bit for bit, releases included, at 244 ms; about 60 ms of it is the extra face read
+per touch. About 100 million touches a lap (some 100 a place), a mean saving of 0.006 to 0.007 bits a touch, 8 to 17 percent leaving
+a balance under zero; by lap 250 every slot of the stores holds a balanced site (402,653,143 of 402,653,184).
+
+| arm | held rows 250 / 500 | the lap's end |
+|---|---|---|
+| the read, no release | 1.3941 / 1.3730, 1.3934 / 1.3713 | 2,600 to 6,000 sites past -4 bits |
+| release past -4 bits, displacement by least charge | 1.3948 / 1.3730 | 5,700 released a lap |
+| release and the slot held by the higher balance (§4g), carry rounded to nearest | 1.4265 / 1.4033 | 0.68 then 2.0 million claims denied a lap |
+| the same, carry rounded by a draw | 1.4475 / 1.4339 | 0.33 million denied a lap |
+
+Release acts on a few thousand of 402 million sites a lap and changes nothing beyond the read, which itself sits 0.002 over the line
+at lap 500 in both runs (its lap is 1.6 times as long). The balances' hold on slots loses 0.03 to 0.06. A carry rounded to nearest
+never moves a balance under `2^(j-1)` grains toward even (`(1 - 2^-7) b` rounds back to `b`), so every slightly positive site held
+forever; rounded by a draw it fades, and the hold still loses. Least charge keeps the heavy sites and recycles the light ones; the
+balance protects a site whose counts beat its parent by a sliver for hundreds of laps, and at zero hands a one-arrival claimant the
+slot of a site holding hundreds of counts that agree with its parent. Under the parent's opening a site's counts are also its
+children's opening, which its own term against its parent does not price (the formal thread's correction to §4g). Guesses (`REL.GUESS`):
+the read within the spread, missed by 0.002 at lap 500; the lap within 20 percent, missed; release under the line by 0.003, missed.
+The balance leaves the code (its two forms are commits `1cbd17fe5` and `ce0b30ef2`); contention stays with least charge.
+
+**Two masses** (`masses=2`; `MAS`, `MAS.GUESS`): the descent's `G` (`parent=learn`) where a read deposits, five where it does not
+(the held rows, the writer). The diet's own news (each lap's mean code, laps 251 to 500) keeps the descent's gain, 1.0230 against
+the descent's 1.0224 and five's 1.0267; the held rows read 1.4170 / 1.3799 against the descent's 1.3988 / 1.3760 and five's 1.3934 /
+1.3702. The exponents learned beside the descent's `G` (1.96, 0.73, 0.08 on rings 5, 7, 9 at lap 500) do not hold when the mass jumps
+to five at read time. Missed; `masses=2` stays off.
+
+## 55. Least charge faded by a site's idle laps is neutral on the line; under the arena, rest that keeps a part's sites ties the line (FAD, KEP)
+
+The formal thread's correction to §4g: contention stays with least charge, a site's charge read through the switch's contraction
+over the laps since its last deposit, `W (1 - 2^-7)^n` (`fade=1`; `Sites::make_at`, `site_fades`); each deposit stamps the lap in
+the free byte of the site's last count word, a plain byte store on the card (every writer in a lap writes the same value). A heavy
+site gone quiet keeps its slot against light claimants for about a hundred laps; its claim halves by about 90. Under the arena
+(`keep=1`), a part that rests leaves the section with its exponents and keeps its sites, which fade and yield at contention; drawn
+again within 256 laps it wakes as itself and finds them (`Level::dormant`). CPU and card agree bit for bit with the fade. The width
+`SITE_SWITCH_BITS` (8) has a row as picked, which raises that ceiling to 16: its law is gap 3 (a rate as a store's own state), and the
+formal thread's 2^-8 is agent-inferred there.
+
+At one fixed structure (`FAD_F`, `FAD_C`, `FAD.GUESS`): 1.3936 / 1.3694 against the line's 1.3942 / 1.3706 on the same binary, 139
+ms a lap against 138. Guess (within the line's spread, at the same speed): held. Neutral; it may join the line where rest keeps sites.
+
+From nothing, three paired seeds, 750 laps (`KEP_*`, `KEP.GUESS`), the arena with keep and fade (K) against the line (W), on one binary:
+
+| | lap 250 | lap 500 | lap 750 | spread at 750 |
+|---|---|---|---|---|
+| K | 1.4175, 1.4529, 1.4029 (1.4244) | 1.3899, 1.4208, 1.3774 (1.3960) | 1.3614, 1.4126, 1.3668 (1.3803) | 0.051 |
+| W | 1.4654, 1.4544, 1.4485 (1.4561) | 1.4092, 1.4012, 1.3962 (1.4022) | 1.3889, 1.3802, 1.3679 (1.3790) | 0.021 |
+| the arena without keep (§52) | | | 1.3666, 1.4247, 1.3762 (1.3892) | 0.058 |
+
+Parts woke 90, 27 and 103 times (110, 38 and 128 rests). Keeping the sites takes 0.009 off the arena's mean at lap 750, each seed
+gaining (0.005, 0.012, 0.009); it leads the line by 0.032 at lap 250 and 0.006 at lap 500 and ties it at lap 750, with the second
+seed's loss still there. The line's own reruns from nothing on the same seeds differ by 0.007, 0.016 and 0.004 (§52 against here), so
+one pair a seed resolves about 0.01. Guess (mean within 0.005 of W's, spread under 0.03, wakes in every seed): the mean and the wakes
+held, the spread missed. The arena stays off; `keep` and `fade` stay as options.
+
+## 56. A still read with its own exponents, learned on one section in sixteen read with no deposit, reads the held rows under the line (STL, STN)
+
+The formal thread's answer to §54's two masses: a read form fit on one kind of read does not hold on another, so the held rows get a
+read form of their own that learns. The still read (`still=N`; `Level::swap_forms`, `Exponents`, `FaceForm`, `CardLevel::nodep`):
+every contact's exponents, the face's own and the opening's mass in a second form, opened at the deposit read's at the first swap;
+every `N`-th section reads in it, stepping it, with no deposit (`Read::deposit`, the kernel's `nodep`); the held rows and the writer
+read in it. CPU and card agree bit for bit on a section with no deposit (32761 bits on the check's stream on three paths).
+
+At one fixed structure, 500 laps (`STL_*`, `STL.GUESS`), against the line's six runs (1.3922 to 1.3942 at lap 250, 1.3692 to 1.3708
+at lap 500):
+
+| arm | held rows 250 / 500 | the diet's own news, deposit laps 251-500 | ms a lap |
+|---|---|---|---|
+| still=16, the descent's `G` on the deposit read | 1.3873 / 1.3678, 1.3884 / 1.3678 | 1.0284, 1.0291 | 168 |
+| still=16, five on both forms | 1.3888 / 1.3677 | 1.0304 | 135 |
+| still=8, the descent's `G` | 1.3925 / 1.3706 | 1.0333 | 163 |
+| the line | | 1.0266, 1.0267 | 138 to 152 |
+
+The gain is the exponents', not the mass's: with five on both forms the still read reads as it does with the descent's `G` on the
+deposit read. One section in sixteen reads the held rows 0.005 under the line at lap 250 and 0.002 at lap 500 (three runs within
+0.0015 of each other, about three of the line's standard deviations at lap 500); one in eight gains nothing. The diet's own news
+over its deposit laps reads 0.002 to 0.004 worse. The panel's whole rows stay at two or three. Guess (held rows within 0.002 of
+five's, the diet within 0.001 of the descent's): the held rows held and better, the diet missed.

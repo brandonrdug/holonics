@@ -4,8 +4,7 @@
 
 use crate::driver::{Buffer, Card, Module, Result};
 use holonics_hnn::boundary::open_sites;
-use holonics_hnn::level::{navigators_read, place_of, slot_width, slot_words, Level, BALANCE_BITS, BUCKETS, DELAYS, DIGITS, LAGS, LEAK_POWERS, NAVS, REACH, RELEASE_DEPTH, SITE_SWITCH_BITS};
-use holonics_hnn::word::{EX_PLACES, FACE_BITS};
+use holonics_hnn::level::{navigators_read, place_of, slot_width, slot_words, Level, BUCKETS, DELAYS, DIGITS, LAGS, LEAK_POWERS, NAVS, REACH};
 use holonics_hnn::upper::{DIGITS1, RINGS1};
 use holonics_hnn::word;
 
@@ -43,9 +42,6 @@ struct Contacts1 {
     n: u32,
 }
 pub const NW: usize = MAXC * DIGITS * BUCKETS;
-/// The section's flows a block writes (`level.cu` `FLOWS`): transport's five, the stores' turnover two, the balances' four (the touches
-/// read, those that left a balance under zero, the touches' savings summed, the claims denied).
-const FLOWS: usize = 11;
 /// The exponents a section carries: the contacts', then the face's own by ring and reach (`Level::face_w`).
 pub const NWF: usize = NW + DIGITS * REACH;
 
@@ -90,19 +86,20 @@ struct Contacts {
     popen: [u32; DIGITS],
     plearn: u32,
     pcount: u32,
-    /// Each standing parent-opened site's balance (`Level::site_release`): 0 off, 1 read, 2 read and released past `rdepth` at a lap's
-    /// end (the balance's grain, two's complement), 3 that and the slot held by the higher balance at contention; the balance's grain
-    /// under the face's.
-    release: u32,
-    rdepth: u32,
-    rgrain: u32,
+    /// A site's claim at contention faded by its idle laps (`Level::fade`): on, the lap each deposit stamps (mod 256), and the fade
+    /// over `n` laps on `2^-16` (`site_fades`).
+    fade: u32,
+    lap: u32,
+    fades: [u32; 256],
+    /// A section that learns with no deposit (`CardLevel::nodep`; the still read's sections, `Level::still`).
+    nodep: u32,
 }
 
 crate::arg!(Tables, Tables1, KLeak);
 
 impl Default for Contacts {
     fn default() -> Self {
-        Contacts { uid: [0; MAXC], mask: [0; MAXC], seed: [0; MAXC], standing: [0; MAXC], n: 0, reach: 0, refi: [255; MAXC], gain: 0, transport: 0, navs: [0; NAVS], nslot: [0; MAXC], whole: 0, popen: [0; DIGITS], plearn: 0, pcount: 0, release: 0, rdepth: 0, rgrain: 0 }
+        Contacts { uid: [0; MAXC], mask: [0; MAXC], seed: [0; MAXC], standing: [0; MAXC], n: 0, reach: 0, refi: [255; MAXC], gain: 0, transport: 0, navs: [0; NAVS], nslot: [0; MAXC], whole: 0, popen: [0; DIGITS], plearn: 0, pcount: 0, fade: 0, lap: 0, fades: [0; 256], nodep: 0 }
     }
 }
 
@@ -120,6 +117,8 @@ pub struct CardLevel<'c> {
     octet_of: Buffer<u8>,
     pub blocks: u32,
     pub warps: u32,
+    /// The next sections learn with no deposit (the still read's, `Level::still`).
+    pub nodep: bool,
     pub places: u32,
     hist: Buffer<u32>,
     delays: Buffer<u32>,
@@ -225,7 +224,7 @@ impl<'c> CardLevel<'c> {
             out_news1: Buffer::zeroed(blocks as usize * 2)?,
             news1: (0, 0),
             out_trace: Buffer::zeroed(blocks as usize * TRACE_W)?,
-            out_flow: Buffer::zeroed(blocks as usize * FLOWS)?,
+            out_flow: Buffer::zeroed(blocks as usize * 7)?,
             out_cycles: Buffer::zeroed(blocks as usize * 5)?,
             p0: Buffer::zeroed(NWF)?,
             out_p: Buffer::zeroed(blocks as usize * NWF)?,
@@ -233,6 +232,7 @@ impl<'c> CardLevel<'c> {
             dump: None,
             cycles: [0; 5],
             turn: [0; 2],
+            nodep: false,
             trace: vec![0; TRACE_W],
         })
     }
@@ -255,7 +255,7 @@ impl<'c> CardLevel<'c> {
     /// mass on the octets that are no text in `2^-48`, and its reach on the first ring. The streams' units behind are put back.
     pub fn probe(&mut self, level: &Level, input: &[u16]) -> Result<(Vec<i32>, Vec<u64>, Vec<u8>)> {
         assert_eq!(input.len(), self.streams() * self.places as usize);
-        self.upload(level, false)?;
+        self.upload(level)?;
         let saved = self.save_hist()?;
         self.input.put(0, input)?;
         let n = self.streams() * self.places as usize;
@@ -294,7 +294,7 @@ impl<'c> CardLevel<'c> {
 
     /// Each stream continued `n` units from the units behind it, with the standing face run forward (`level_release`).
     pub fn release(&mut self, level: &Level, n: u32, seed: u64) -> Result<Vec<u8>> {
-        self.upload(level, false)?;
+        self.upload(level)?;
         let octet_of: Vec<u8> = (0..315u32)
             .map(|i| holonics_hnn::boundary::octet([(i / 63) as u8, (i / 9 % 7) as u8, (i % 9) as u8]).unwrap_or(255))
             .collect();
@@ -340,7 +340,7 @@ impl<'c> CardLevel<'c> {
         assert!(level.contacts.len() <= MAXC, "more contacts than a section holds");
         // where the step is the collision, every store opens and leaks to the section's end before it is put (`Level::open_section`)
         level.open_section(u64::from(self.places));
-        let (_w0, h0, p0) = self.upload(level, learn)?;
+        let (_w0, h0, p0) = self.upload(level)?;
         let kleak = KLeak { ln2: level.leak.ln2, pow: level.leak.pow, on: u32::from(level.fuse), pad: 0 };
         self.input.put(0, input)?;
         let tables = Tables {
@@ -402,13 +402,10 @@ impl<'c> CardLevel<'c> {
             *c += (0..self.blocks as usize).map(|b| oc[b * 5 + i]).sum::<u64>();
         }
         for (i, f) in level.flow.iter_mut().enumerate() {
-            *f += (0..self.blocks as usize).map(|b| of[b * FLOWS + i]).sum::<u64>();
+            *f += (0..self.blocks as usize).map(|b| of[b * 7 + i]).sum::<u64>();
         }
         for (i, t) in self.turn.iter_mut().enumerate() {
-            *t += (0..self.blocks as usize).map(|b| of[b * FLOWS + 5 + i]).sum::<u64>();
-        }
-        for (i, at) in [(7, 0), (8, 1), (9, 4), (10, 5)] {
-            level.release_flow[at] += (0..self.blocks as usize).map(|b| of[b * FLOWS + i] as i64).sum::<i64>();
+            *t += (0..self.blocks as usize).map(|b| of[b * 7 + 5 + i]).sum::<u64>();
         }
         for (i, t) in self.trace.iter_mut().enumerate() {
             *t += (0..self.blocks as usize).map(|b| u64::from(ot[b * TRACE_W + i])).sum::<u64>();
@@ -526,9 +523,7 @@ impl<'c> CardLevel<'c> {
     }
 
     /// The level's contacts and exponents put on the card; returns the exponents, their squares (or masses) and charges as put.
-    /// The level's contacts and exponents put on the card; `deposits` where the reads that follow deposit (the opening's mass,
-    /// `Level::opening_mass`).
-    fn upload(&self, level: &Level, deposits: bool) -> Result<(Vec<i32>, Vec<u64>, Vec<i64>)> {
+    fn upload(&self, level: &Level) -> Result<(Vec<i32>, Vec<u64>, Vec<i64>)> {
         let mut cs = Contacts::default();
         let mut w0 = vec![0i32; NWF];
         let mut h0 = vec![0u64; NWF];
@@ -570,15 +565,18 @@ impl<'c> CardLevel<'c> {
         cs.whole = u32::from(level.arena);
         if level.parent_open {
             for k in 0..DIGITS {
-                cs.popen[k] = u32::try_from(level.opening_mass(k, deposits)).unwrap_or(u32::MAX);
+                cs.popen[k] = u32::try_from(level.parent_g[k]).unwrap_or(u32::MAX);
             }
         }
         cs.plearn = u32::from(level.parent_open && level.parent_learn);
         cs.pcount = u32::from(level.parent_open && level.parent_counts);
-        if level.parent_open && level.site_release > 0 {
-            cs.release = u32::from(level.site_release);
-            cs.rdepth = RELEASE_DEPTH as i32 as u32;
-            cs.rgrain = FACE_BITS - BALANCE_BITS;
+        cs.nodep = u32::from(self.nodep);
+        if level.fade {
+            cs.fade = 1;
+            cs.lap = level.lap & u32::from(u8::MAX);
+            for (f, &v) in cs.fades.iter_mut().zip(&level.fades) {
+                *f = u32::try_from(v).unwrap_or(u32::MAX);
+            }
         }
         if level.by_gain || level.transport || level.parent_open {
             for (i, r) in level.references().into_iter().enumerate() {
@@ -679,35 +677,6 @@ impl<'c> CardLevel<'c> {
         }
         self.card.sync()?;
         out.all()
-    }
-
-    /// The balances' lap's end over every ring's store (`level.cu` `balances`, level.rs `Sites::sweep`), its census added to the
-    /// level's (`Level::add_sweep`). Run between sections, where no warp deposits.
-    pub fn sweep_balances(&self, level: &mut Level) -> Result<()> {
-        if !level.parent_open || level.site_release == 0 {
-            return Ok(());
-        }
-        let map: Vec<u8> = level.balanced.iter().map(|&b| u8::from(b)).collect();
-        let bal = Buffer::from(&map)?;
-        let k = self.module.kernel("balances")?;
-        let (act, depth, grain) = (u32::from(level.site_release >= 2), RELEASE_DEPTH as i32, FACE_BITS - BALANCE_BITS);
-        let one: u64 = 1 << EX_PLACES;
-        let rate = one >> SITE_SWITCH_BITS;
-        for d in 0..3 {
-            let out: Buffer<u64> = Buffer::zeroed(5)?;
-            let slots: u64 = 1 << self.rooms[d];
-            let sw = slot_words(d) as i32;
-            k.launch(
-                self.card.multiprocessors * 8,
-                256,
-                0,
-                &[&self.sites[d].ptr, &slots, &sw, &bal.ptr, &act, &depth, &grain, &rate, &one, &self.lg.ptr, &self.ex.ptr, &level.lap, &out.ptr],
-            )?;
-            self.card.sync()?;
-            let o = out.all()?;
-            level.add_sweep(&[o[0] as i64, o[1] as i64, o[2] as i64, o[3] as i64, o[4] as i64]);
-        }
-        Ok(())
     }
 
     /// Empty the sites of the contacts marked dead; the sweep counts the slots that stay for the level's contacts as they stand after
