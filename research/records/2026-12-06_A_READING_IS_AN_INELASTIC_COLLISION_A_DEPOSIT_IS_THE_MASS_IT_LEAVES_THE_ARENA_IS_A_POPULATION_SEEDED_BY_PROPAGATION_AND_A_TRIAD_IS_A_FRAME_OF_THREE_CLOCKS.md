@@ -405,6 +405,28 @@ at random laps, an opening bonus of 3,000 bits fading over 30 laps, 200 bits to 
 of the standing parts less relearning, 24.5 Mbit for the restarted balance (right 0.707 of the time), 18.8 for the bank (0.591),
 27.4 for the capped odds with no relearning price, 30.7 with it (0.815). Lean: `HNN/StandingParts`.
 
+## 4b. Founding stalled under the arena: a trial's learning is paid once and judged apart from its rate
+
+Built with §4a's odds, the arena's first seed held 27 to 29 standing parts from lap 10 on, under a capacity of 40 (the line
+fills 40 by lap 20): after lap 10 almost no candidate's odds crossed zero. A trial's whole-lap prequential saving carries the
+learning of every count site it starts and every exponent it opens, and a trial not drawn again was taken off the card with
+its sites emptied, so each draw paid that learning again and its evidence never amortized it.
+
+* **Keep the stores until the odds decide.** A stepped trial stays on the card until it crosses to found or falls back to its
+  entry; one that leaves goes dormant with its odds kept and its stores released.
+* **Learning does not end after the first lap.** A Laplace site pays `(K_s − 1)/2` bits for each doubling of its arrivals: its
+  lap from `N_s` to `N_s + n_s` carries `((K_s − 1)/2) log₂((N_s + n_s + K_s)/(N_s + K_s))` bits, and an exponent
+  `½ log₂((G + M + m)/(G + M))` (§3e). The drag falls only as the harmonic series, and the line's second-half read still carries
+  `(K_s − 1)/2` bits a site.
+* **So the founding evidence a lap** is the whole-lap prequential saving plus that lap's expected learning increment over the
+  trial's sites and exponents: the rate it would keep standing. A trial worth nothing reads zero. The same add-back, small at
+  large mass, goes on a standing part's leave-one-out evidence, so the two meet at one crossing. The one-time cost is what a draw
+  spends, the arena's exploration budget, which the Thompson draw by share already prices; it stays out of the candidate's odds.
+
+Receipt [`learning.py`](receipts/2026-12-06_standing_parts/learning.py) (a Laplace site, 16 residues, laps of 4,000 arrivals, 400
+sites): laps 2 to 6 read 7.5, 4.4, 3.0, 2.4, 1.9 bits against the law's 7.5, 4.4, 3.1, 2.4, 2.0; the first lap 64.8 against
+59.8 (the start from no counts costs a little more).
+
 ## 5. The navigator's upkeep (ask 4)
 
 A navigator `(t, a, d)` among `U` units pays:

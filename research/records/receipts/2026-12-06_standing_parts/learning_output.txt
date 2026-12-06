@@ -1,0 +1,7 @@
+Laplace site, K 16, laps of 4000 arrivals, 400 sites (law drawn from Dirichlet 1/2): learning a lap in bits, read against predicted
+  lap 1:   64.8    59.8
+  lap 2:    7.5     7.5
+  lap 3:    4.4     4.4
+  lap 4:    3.0     3.1
+  lap 5:    2.4     2.4
+  lap 6:    1.9     2.0
