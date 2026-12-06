@@ -987,3 +987,15 @@ unfolded sums 2.0 and 2.9, the unfolded products 3.2 and 4.0. Held rows at lap 2
 seed, the unfolded sums at least 3.5 in one, at least 15 rows whole in each, the held rows within 0.03): the junctions held. The
 sums, seed 2's rows and its held rows missed. Seed 1's held rows came in under the law's. Which walks founding finds first decides
 the rest: where the column above is taken nine times over, `=` walked back is never drawn.
+
+## 43. A walk's weight shared among its readers evens the worlds across diet orders and costs the held rows (NAV6)
+
+As §42, with a walk's weight in the draw divided among the contacts that already read it (`NAV6_*`, `NAV6.GUESS`). The worlds' rows
+whole over laps 2000 to 2750 came out 45 and 43, against §42's 71 and 10 and the law's 6 and 5, with close 29 and 25 of them. The units
+right on close were 6.7 and 7.0. Held rows at lap 2750: 1.4064 and 1.4461, against the law's 1.3967 and 1.3643. In the second diet
+order thirteen standing contacts read the space walked on from the space, and five more read it beside the column above: dividing
+the weight did not stop one walk from taking the places. Guess (no walk read by more than five, `=` walked back in both, at least 20
+rows whole in each, the held rows within 0.02): the rows held, and the readers' count and the held rows missed. The change leaves the
+line. A walk that takes many places is the navigators' limit itself: a head fixed to one site cannot slip. The participation of
+October 28 (heads that lock where their pairing closes through the modes' transport and slip elsewhere, reach released by friction)
+is the general form, and it is taken up next.
