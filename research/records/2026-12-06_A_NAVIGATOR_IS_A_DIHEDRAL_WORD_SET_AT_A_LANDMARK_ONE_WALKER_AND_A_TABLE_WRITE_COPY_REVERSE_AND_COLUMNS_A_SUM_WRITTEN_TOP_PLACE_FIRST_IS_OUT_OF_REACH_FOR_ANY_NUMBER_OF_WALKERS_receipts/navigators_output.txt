@@ -1,0 +1,7 @@
+1. bottom place first, next digit = (a_i + b_i + [y_(i-1) < a_(i-1) + b_(i-1)]) mod 10: 0 errors in 20000 sums
+2. top place first: 288 of 288 navigators (every t, a, d over 12 units) stand on the same unit at the
+   first answer tick in both inputs; the stream before it is the same; the sums begin 100... and 999...
+3. copy: one walker (t='|', a=newline, d=+1) reads 'navigate'; reverse (t=a='|', d=-1) reads 'etagivan'
+   columns: the walker set at the last newline (t = a = newline, d=+1) stands on 'x = 31', the line above, column by column
+4. ring of 512: separations by meetings a lap {0: 256, 2: 256}
+4. ring of 509: separations by meetings a lap {1: 509}
