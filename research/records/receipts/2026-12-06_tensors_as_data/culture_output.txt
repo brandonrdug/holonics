@@ -1,0 +1,30 @@
+model SmolLM2-135M: vocabulary 49152, width 576; 49135 tokens read as byte words (17 special left out)
+M1 spelling, held-out half: byte code on clocks [1, 2, 3, 5, 7, 11, 13] (3072 columns) explains 0.057 of the embedding's energy;
+   the free positional byte tables (left 8 places, tail, last 4) explain 0.070; the shuffled control -0.029
+   tokens of 1-1 bytes:    235, spelling share (fit on all) 0.465
+   tokens of 2-3 bytes:   6089, spelling share (fit on all) 0.197
+   tokens of 4-6 bytes:  19062, spelling share (fit on all) 0.082
+   tokens of 7-99 bytes:  23749, spelling share (fit on all) 0.076
+M3 meaning remainder: 0.902 of the energy; components for half of it 156, for 90% 428 of 576; participation ratio 72
+   ' king'     meaning: [' King', ' kings', 'King', ' Queen', ' emperor'] | spelling: [' kins', ' kind', ' kings', ' kin', ' kiln']
+   ' Paris'    meaning: ['Paris', ' London', ' French', ' France', ' ('] | spelling: [' Paras', ' Parse', ' Parts', ' Pars', ' Parish']
+   ' running'  meaning: [' run', 'running', ' runs', ' Running', 'Running'] | spelling: [' rinsing', ' renting', ' ringing', ' ranging', ' cunning']
+   ' seven'    meaning: [' six', ' eight', ' nine', ' five', ' four'] | spelling: [' sevent', ' sever', ' severe', ' save', ' saved']
+   ' blue'     meaning: [' Blue', 'blue', ' red', ' green', ' yellow'] | spelling: [' blu', ' blur', ' blues', ' bile', ' blat']
+M2 digits 0-9, raw embedding (n=10): power by harmonic k=1..5 (period n/k): 1:0.44, 2:0.20, 3:0.12, 4:0.12, 5:0.12
+M2 months, raw (n=12): power by harmonic k=1..6 (period n/k): 1:0.32, 2:0.18, 3:0.13, 4:0.12, 5:0.13, 6:0.12
+M2 months, meaning (n=12): power by harmonic k=1..6 (period n/k): 1:0.28, 2:0.19, 3:0.13, 4:0.14, 5:0.13, 6:0.13
+M2 weekdays, raw (n=7): power by harmonic k=1..3 (period n/k): 1:0.55, 2:0.25, 3:0.21
+M2 weekdays, meaning (n=7): power by harmonic k=1..3 (period n/k): 1:0.52, 2:0.25, 3:0.22
+M4 heads as clocks: 9 heads, 3 key heads, 64 wide, rotary base 100000; band periods 6.3 to 438460 places; rotation-averaged query-key power by band period (places):
+   layer  0-16  16-256  256-8192  8192-inf
+       0  0.10  0.16  0.21  0.53
+       1  0.03  0.18  0.31  0.47
+       2  0.04  0.17  0.29  0.49
+       5  0.04  0.13  0.31  0.52
+      10  0.04  0.20  0.31  0.45
+      15  0.01  0.05  0.22  0.72
+      20  0.01  0.05  0.18  0.77
+      25  0.03  0.16  0.30  0.51
+      29  0.04  0.13  0.23  0.60
+   all    0.03  0.12  0.26  0.59
