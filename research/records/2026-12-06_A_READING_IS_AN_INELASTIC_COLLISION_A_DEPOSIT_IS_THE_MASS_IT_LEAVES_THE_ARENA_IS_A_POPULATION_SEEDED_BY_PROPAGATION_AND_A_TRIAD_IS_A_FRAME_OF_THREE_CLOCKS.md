@@ -683,6 +683,53 @@ lap-250 spikes of 1.55 to 1.72 against about 1.46 in runs without the still read
   a negative face. Founding's span across seeds closed sixfold: the crossings, landing in founding's window, were much of it. The
   fill-scaled upkeep, under the line in every seed on the old face, did not hold on top (1.3944, 1.4145, 1.3656), nor add deep
   contacts early; its earlier gain was likely founding against faces broken by crossings. The face on its logarithm joins the line.
+  **Superseded in part (§4j):** six seeds, and three runs of one seed, each span 0.0152 by deviation; the 0.0067 was luck.
+
+## 4j. Runs from nothing repeat only if the lap is the medium's one propagation time
+
+**Read** (the lead; one binary, runs interleaved, held rows at lap 750, the line with the still read, the parent opening and the
+face on its logarithm): seeds 1 to 6 read 1.3863, 1.4040, 1.3704, 1.3910, 1.3678, 1.3665 (deviation 0.0152); seed 1 twice more
+read 1.3700 and 1.4004, and its three runs deviate by 0.0152 as well. One seed's runs vary as much as the seeds do: the span from
+nothing is the card's interleavings, amplified by founding, and §4i's 0.0067 was luck. The difference of two runs deviates by
+about 0.021, so six pairs resolve about 0.018 at two deviations and twelve about 0.012. The fill-scaled upkeep, paired over six
+seeds, moved the mean by +0.001 and stays off. No run of the fourteen ended with a negative face.
+
+* **Where order enters** (`level.cu` as merged). Counts are added by integer adds, the same in any order. Order enters where a
+  step between the adds is not a sum: a site halves when one count reaches `FILL`, between deposits; a new site takes the slot of
+  least charge in its window against whoever came first; a block's 24 warps step shared exponents with a last-writer running
+  square, a last-writer place after the collision, and a compare-and-swap Cayley step; and every read sees other streams'
+  deposits at the moment it happens. A site read alone has the same total code in every order of its arrivals (the
+  Dirichlet-multinomial code depends on the counts only), so the scatter grows through the nonlinear steps: the face's mixture
+  and step, halving, slot contention.
+* **The schedule.** Each warp reads the settled store plus its own deposits of the lap, kept in a hash of its own; its own reads
+  carry its row's recency, where copying lives. At the lap's end the deltas merge by integer adds (`merge_is_order_free`) and
+  each touched site then halves whole until every count is under `FILL`. Halving between deposits is a release between the
+  terms, and then the order moves the state: from `(254, 0)`, a deposit on the first symbol then the second gives `(127, 1)`, the
+  other order `(127, 0)` (`halving_between_deposits_is_ordered`). Sites founded in the lap take their slots at the merge in a
+  fixed order, key then stream; two streams founding one key make one site. The block's face steps once per place on the
+  integer sums of its warps' `g` and `g²`, between two barriers. Sizes (agent-inferred, from the card's opening line: 1920
+  streams, 512 places, 25 contacts): about 25M deposits a lap; a second copy of the count words, about 6 GB at rooms `2^27`,
+  does not fit in the 1.2 GB free, while a hash of 16K entries a warp is about 250 MB.
+* **What the stale read costs.** `S` streams that deposit `n/S` arrivals each on a site of mass `W + G`, each reading only its
+  own, pay each its own learning: `(K − 1)/2 [S log₂(1 + x/S) − log₂(1 + x)]`, `x = n/(W + G)`, never negative since
+  `(1 + x/S)^S ≥ 1 + x` (`stale_read_never_cheaper`); for small `x` it is `(K − 1)x²(1 − 1/S)/(4 ln 2)`, so a lap cut into `g`
+  launches with a merge between costs a grown site `1/g` as much. Measured exactly (receipt `delay.py`, sites opened at their
+  parent at `G = 5`; the formula overstates fresh sites by about a third), at `K = 7`: a grown site (`W = 2000`, 24 streams of 4)
+  0.003 bits a lap; `W = 500`, 200 streams of 2, about 0.6 to 0.9; `W = 40`, about 20 to 24; a fresh site, 200 streams of 2, 190
+  bits, 24 of 4, 34, 4 of 6, 4. The price lands on fresh sites that many streams touch in one lap: a trial's first lap, and the
+  laps where the terrain switches. A trial's first-lap evidence reads low by it. It is measured (one lap from a saved state both
+  ways, saving by contact, trials apart), never added back to the trial's odds (§4b's lesson).
+* **No law reads another stream within a lap.** Every place is still predicted before it is seen; founding judges at the lap's
+  end; the face across blocks already merges only there. The schedule gives the medium one propagation time, the lap, the same
+  for every stream, in place of the interleavings' random delays, and it makes each founding verdict readable at small sizes.
+  The atlas already holds the law it builds: a job reads the state at a named crossing and joins at a later one, the same at
+  every relative speed (`holarchy.crossing-join-schedule-free`); adds need no barrier, and only a release that decides on the
+  whole waits for one (`holarchy.coordination-free-monotone`): here the halving, the slot contest and the face's step.
+* **Not built now** (the lead, its record §58): two runs of one seed already differ at lap 1 in a fifth of the stores' live words,
+  in 25 contacts' exponents and in the face. The build is a day's, and it costs cross-stream recency and a trial's first-lap
+  evidence; founding verdicts are judged in batches of twelve instead, and the schedule comes back if founding needs resolution
+  under 0.012. A diff slot by slot counts a site placed in another slot of its window as a difference; a diff by contact and key
+  separates the stores' content from their placement (agent-inferred).
 
 ## 5. The navigator's upkeep (ask 4)
 
