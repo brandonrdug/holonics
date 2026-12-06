@@ -106,8 +106,9 @@ code does not know loads resting. `hnn part STATE` prints it.
   worse on the premise diet, and the last diverged. The collision with the store's mass and charge (`fuse=1`) has no rate and reads
   as the root square does at one structure (level-0 record, §47); its leak a tick is a number until the excess heat sets it (gap 3).
 - **Upkeep is displacement, and the room binds.** A site leaks only by halving and by losing its slot to a newcomer; a site that does
-  not recur is not charged for its slot over time. Stores a quarter the size read her held rows 0.07 nats worse (December 5), so a
-  site's upkeep is the next law of the stores.
+  not recur is not charged for its slot over time. Stores a quarter the size read her held rows 0.07 nats worse (December 5), and
+  rings 7 and 9 at twice the room read them 0.013 better (the line's rooms are 27, 28, 28; level-0 record §59), so a site's upkeep is
+  the next law of the stores, and the card's memory its bound.
 - **One lock, no supply.** The locked ring takes all; the supply that pays for locks and the share between rings (two tubes) are owed.
 - **Rest without waking.** A rested contact's sites are emptied; under the arena `keep=1` keeps them, fading, for the part to wake to
   (§55, off with the arena).
