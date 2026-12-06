@@ -137,6 +137,9 @@ pub struct CardLevel<'c> {
     /// Each exponent's charge as put and as each block leaves it (where the step is the collision).
     p0: Buffer<i64>,
     out_p: Buffer<i64>,
+    /// Where set, the next section's stores as put and as each block leaves them are written here (a ruler's read: the excess
+    /// heat of the formal thread's record of December 6, §3b, `tools/excess_heat.py`).
+    pub dump: Option<String>,
     /// The warps' clock cycles by phase since last emptied: keys, lookups, the face and its steps, deposits, the rest of a place.
     pub cycles: [u64; 5],
     /// The activity of the sections since it was last emptied, a histogram a ring: the places by their reach, then by how many
@@ -205,6 +208,7 @@ impl<'c> CardLevel<'c> {
             out_cycles: Buffer::zeroed(blocks as usize * 5)?,
             p0: Buffer::zeroed(NWF)?,
             out_p: Buffer::zeroed(blocks as usize * NWF)?,
+            dump: None,
             cycles: [0; 5],
             trace: vec![0; TRACE_W],
         })
@@ -386,6 +390,21 @@ impl<'c> CardLevel<'c> {
             let ol = self.out_loo.all()?;
             let op = self.out_p.all()?;
             let nb = self.blocks as usize;
+            // the ruler's dump: blocks, exponents, each contact's id, then the stores as put and as each block left them
+            if let Some(path) = self.dump.take() {
+                let mut b: Vec<u8> = Vec::new();
+                for v in [nb as u64, NWF as u64, MAXC as u64] {
+                    b.extend_from_slice(&v.to_le_bytes());
+                }
+                for i in 0..MAXC {
+                    b.extend_from_slice(&u64::from(level.contacts.get(i).map_or(0, |c| c.uid)).to_le_bytes());
+                }
+                h0.iter().for_each(|v| b.extend_from_slice(&v.to_le_bytes()));
+                p0.iter().for_each(|v| b.extend_from_slice(&v.to_le_bytes()));
+                oh.iter().for_each(|v| b.extend_from_slice(&v.to_le_bytes()));
+                op.iter().for_each(|v| b.extend_from_slice(&v.to_le_bytes()));
+                std::fs::write(path, b).map_err(|e| crate::driver::Fault { call: "write the heat dump", name: e.to_string() })?;
+            }
             let cap = i128::from(level.leak.cap);
             // [definition] Where the step is the collision (`Level::fuse`; the formal thread's record of December 6, §3 and §3a, Lean
             // `fused_blocks_are_one_walker`), the blocks' readings are fluxes into one store and add: every block began from the

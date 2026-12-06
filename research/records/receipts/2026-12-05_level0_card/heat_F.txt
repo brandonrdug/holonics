@@ -1,0 +1,10 @@
+HEAT lap=60 face ring 0 exponents=14 r=0.4306 memory_walk=450 memory_trend=339 leak_bits_walk=8.8
+HEAT lap=60 face ring 1 exponents=15 r=0.0274 memory_walk=1787 memory_trend=850 leak_bits_walk=10.8
+HEAT lap=60 face ring 2 exponents=15 r=-0.2932 memory_walk=inf memory_trend=inf leak_bits_walk=inf
+HEAT lap=60 contacts pooled exponents=727 r=0.0187 memory_walk=2162 memory_trend=965 leak_bits_walk=11.1
+HEAT lap=60 contact families=120 r p10=-0.6260 median=-0.1073 p90=0.7989
+HEAT lap=250 face ring 0 exponents=14 r=0.2093 memory_walk=646 memory_trend=431 leak_bits_walk=9.3
+HEAT lap=250 face ring 1 exponents=15 r=-0.3910 memory_walk=inf memory_trend=inf leak_bits_walk=inf
+HEAT lap=250 face ring 2 exponents=15 r=-0.3530 memory_walk=inf memory_trend=inf leak_bits_walk=inf
+HEAT lap=250 contacts pooled exponents=705 r=-0.0734 memory_walk=inf memory_trend=inf leak_bits_walk=inf
+HEAT lap=250 contact families=120 r p10=-0.6474 median=-0.1068 p90=0.5752

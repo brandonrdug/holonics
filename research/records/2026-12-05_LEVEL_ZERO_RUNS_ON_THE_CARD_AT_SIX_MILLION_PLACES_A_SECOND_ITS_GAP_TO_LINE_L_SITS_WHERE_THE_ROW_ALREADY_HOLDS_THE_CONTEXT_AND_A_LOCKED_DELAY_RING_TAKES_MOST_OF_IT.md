@@ -1055,7 +1055,7 @@ completes. Held rows 1.5399, 1.4043, 1.3874, 1.3992, then 1.9607 at lap 1250, 1.
 whether or not a slice is read. Guess (above R by at least 0.01): held. The law has no term for that loss, nor an estimate of `e_s`
 that moves every lap; both went to the formal thread. The walk is back on line L's clock (§44).
 
-## 47. The step as a collision with the store's mass and charge: on one stream it equals the root square; on the card it learns by local walkers
+## 47. The step as a collision with the store's mass and charge equals the root square at one structure; from nothing its leak moves founding
 
 **The law built** (the formal thread's record of December 6, §3 and §3a; `fuse=1`; `level::collide`, `level::open_store`,
 `level.cu` `collide`, `CardLevel::section`). Each exponent's store holds a mass `M` (in `g2`) and a charge `P = M θ` (`wp`, `face_p`).
@@ -1089,12 +1089,21 @@ One walker gains by remembering long.
   lap 1250: 2 at `2^-6` and `2^-9`, 5 at `2^-12`, 1 for R. Guess (both above R; `2^-9` within 0.02 of the first read's 1.4389; `2^-6`
   under `2^-9`): two of three held.
 
-**What it shows.** The card's order of the leak is the reverse of one stream's. A store whose memory is many sections of every stream
-carries the average exponent of all 1920 streams, and within a section each block's place hardly moves, since the shared start weighs
-on it with every other block's past readings: the fused store is one walker that takes one step a section. At `2^-6` the shared mass
-leaks within a section, each block's place follows its own 24 streams' last sixty-four ticks, and the fusion weighs the blocks' places
-by their recent masses, close to their mean: the collision then reads as the root square does, by local walkers merged. The exponents
-serve two roles, a law shared by every stream and an adaptation to the passages a block is reading, and one store with one leak holds
-only one. The formal record's §2 already holds that shape for a site's counts: a fast crystal and a slow one, the slow absorbing
-the fast where they agree and melting where the switch's `j` bits buy a shorter code, with no `λ`. Its form for an exponent's store
-(the fast crystal a block's, the slow the fused law) went to the formal thread. The width `LEAK_BITS` is picked (`WIDTHS.tsv`; the picked ceiling 14 to 15) until then.
+**At one structure** (`FXS_*`, `FXS.GUESS`; the house rule for a change to the step, which the arms above did not keep: R's 40 standing
+contacts at lap 2750 by command, each from nothing, founding off, 275 laps): the root square 1.4052 and 1.4053 (two runs), the
+collision at `2^-12` 1.4063, at `2^-9` 1.4239, at `2^-6` 1.4262. At one structure the collision with the long leak equals the root
+square within 0.001, with no rate, and a faster leak reads worse, as on one stream. Guess (the faster leak better; `2^-6` within 0.004
+of the root square; `2^-12` above it by at least 0.02): all three missed.
+
+**What the arms from nothing measured** was founding. The arm at `2^-12` run again from nothing (`HEAT`) read 1.5243 at lap 250
+against COL's 1.7342, with 58 contacts founded by lap 50 against 40: trials are stepped beside the machine for one lap and founded on
+what they save, so how fast a fresh exponent learns in its one lap decides which trials stand, and the faster leaks founded better.
+The reading of §47's first draft (one store with one leak cannot hold both a shared law and each block's adaptation, merged as
+PR 1553) is withdrawn.
+
+**The excess heat** (`tools/excess_heat.py`, the formal record's §3b; `hnn live … heat=L` writes each block's adds of laps `L − 1`
+and `L`; `heat_S.txt`, `heat_F.txt`). Pooled over the contacts' exponents, the excess `r = H_between/H_within − 1` reads 0.29 at lap
+60 and 0.16 at lap 250 from nothing (a memory of 550 and 743 ticks, a leak near `2^-9`), and 0.019 and −0.07 at one structure (a memory
+of 2162 ticks, then none to read): the law names a long memory where the structure stands, as the arms there read, and a short one
+while founding moves the targets. What decides founding at the step is a trial's exponent in its one lap, a store with little mass,
+and its opening; that went to the formal thread. The width `LEAK_BITS` is picked (`WIDTHS.tsv`; the picked ceiling 14 to 15) until then.
