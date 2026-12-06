@@ -1,0 +1,41 @@
+SPN 2a exit=0 all=1.4777 all=1.4134 all=1.3926  whole=3 standing=40 founded=94 rested=55
+SPN 2b exit=0 all=1.4491 all=1.3866 all=1.3711  whole=1 standing=40 founded=93 rested=54
+SPN 1a exit=0 all=1.4533 all=1.4060 all=1.3808  whole=1 standing=40 founded=97 rested=58
+SPN 1b exit=0 all=1.4957 all=1.4304 all=1.4065  whole=0 standing=40 founded=85 rested=46
+SPN 3a exit=0 all=1.4671 all=1.4045 all=1.3782  whole=2 standing=40 founded=89 rested=50
+SPN 3b exit=0 all=1.6493 all=1.4103 all=1.3839  whole=2 standing=40 founded=95 rested=56
+DRF O1 exit=0 all=1.5205 all=1.4422 all=1.4208  standing=40 founded=95 rested=56
+DRF M1 exit=0 all=1.4671 all=1.4073 all=1.3902  standing=40 founded=94 rested=55
+DRF O2 exit=0 all=1.4794 all=1.4270 all=1.4030  standing=40 founded=91 rested=52
+DRF M2 exit=0 all=1.4718 all=1.4154 all=1.3970  standing=40 founded=90 rested=51
+UPF C0 exit=0 all=1.3879 all=1.3647  whole= 
+UPF U1 exit=0 all=1.7156 all=1.3915 all=1.3699  whole=3 standing=40 founded=89 rested=50
+UPF L1 exit=0 all=1.4791 all=1.4239 all=1.3992  whole=2 standing=40 founded=88 rested=49
+UPF U2 exit=0 all=1.4848 all=1.4156 all=1.3905  whole=2 standing=40 founded=86 rested=47
+UPF L2 exit=0 all=1.4930 all=7.5229 all=1.4032  whole=2 standing=40 founded=82 rested=43
+UPF U3 exit=0 all=1.4373 all=1.3893 all=1.3710  whole=1 standing=40 founded=104 rested=65
+UPF L3 exit=0 all=1.4388 all=1.3975 all=1.3757  whole=1 standing=40 founded=103 rested=64
+UPR R3 exit=0 all=1.4610 all=1.4022 all=1.3779  whole=2 standing=40 founded=93 rested=54
+UPR R2 exit=0 all=1.5448 all=1.4688 all=1.5626  whole=4 standing=40 founded=85 rested=46
+LGF check : CHECK places=4096 differ=0 contacts_differ=0 level1_differ=0 writes_differ=0 cpu_bits=17392 card_bits=17392
+LGF check open=parent: CHECK places=4096 differ=0 contacts_differ=0 level1_differ=0 writes_differ=0 cpu_bits=17074 card_bits=17074
+LGF check logface=1: CHECK places=4096 differ=0 contacts_differ=0 level1_differ=0 writes_differ=0 cpu_bits=17374 card_bits=17374
+LGF check open=parent logface=1: CHECK places=4096 differ=0 contacts_differ=0 level1_differ=0 writes_differ=0 cpu_bits=17048 card_bits=17048
+LGF check open=parent logface=1 nodep=1: CHECK places=4096 differ=0 contacts_differ=0 level1_differ=0 writes_differ=0 cpu_bits=32761 card_bits=32761
+LGF check fuse=1 logface=1: CHECK places=4096 differ=0 contacts_differ=0 level1_differ=0 writes_differ=0 cpu_bits=17729 card_bits=17729
+LGF FG exit=0 all=1.3880 all=1.3645   neg_face_rings=0
+LGF FC exit=0 all=1.3890 all=1.3653   neg_face_rings=0
+LGF G1 exit=0 all=1.4876 all=1.4373 all=1.4144  standing=40 founded=77 rested=38 neg_face_rings=2
+LGU check open=parent logface=1: CHECK places=4096 differ=0 contacts_differ=0 level1_differ=0 writes_differ=0 cpu_bits=17097 card_bits=17097
+LGU check open=parent logface=1 nodep=1: CHECK places=4096 differ=0 contacts_differ=0 level1_differ=0 writes_differ=0 cpu_bits=32761 card_bits=32761
+LGU check logface=1: CHECK places=4096 differ=0 contacts_differ=0 level1_differ=0 writes_differ=0 cpu_bits=17391 card_bits=17391
+LGU FB exit=0 all=1.3869 all=1.3629   neg_face_rings=0
+LGU B1 exit=0 all=1.4781 all=1.4226 all=1.3944  standing=40 founded=75 rested=36 neg_face_rings=0
+LGU L1 exit=0 all=1.4718 all=1.4151 all=1.3859  standing=40 founded=90 rested=51 neg_face_rings=0
+LGU G1 exit=0 all=1.4708 all=1.4084 all=1.3875  standing=40 founded=82 rested=43 neg_face_rings=0
+LGU B2 exit=0 all=1.4963 all=1.4356 all=1.4145  standing=40 founded=79 rested=40 neg_face_rings=0
+LGU L2 exit=0 all=1.5125 all=1.4553 all=1.4254  standing=40 founded=92 rested=53 neg_face_rings=0
+LGU G2 exit=0 all=1.5272 all=1.4176 all=1.3820  standing=40 founded=78 rested=39 neg_face_rings=0
+LGU B3 exit=0 all=1.4375 all=1.3849 all=1.3656  standing=40 founded=82 rested=43 neg_face_rings=0
+LGU L3 exit=0 all=1.4652 all=1.4112 all=1.3842  standing=40 founded=97 rested=58 neg_face_rings=0
+LGU G3 exit=0 all=1.4699 all=1.4152 all=1.3887  standing=40 founded=87 rested=48 neg_face_rings=0
