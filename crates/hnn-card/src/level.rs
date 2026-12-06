@@ -95,14 +95,13 @@ struct Contacts {
     nodep: u32,
     /// The face's exponent by reach stepped on its logarithm (`Level::log_face`).
     logface: u32,
-    lockturn: u32,
 }
 
 crate::arg!(Tables, Tables1, KLeak);
 
 impl Default for Contacts {
     fn default() -> Self {
-        Contacts { uid: [0; MAXC], mask: [0; MAXC], seed: [0; MAXC], standing: [0; MAXC], n: 0, reach: 0, refi: [255; MAXC], gain: 0, transport: 0, navs: [0; NAVS], nslot: [0; MAXC], whole: 0, popen: [0; DIGITS], plearn: 0, pcount: 0, fade: 0, lap: 0, fades: [0; 256], nodep: 0, logface: 0, lockturn: 0 }
+        Contacts { uid: [0; MAXC], mask: [0; MAXC], seed: [0; MAXC], standing: [0; MAXC], n: 0, reach: 0, refi: [255; MAXC], gain: 0, transport: 0, navs: [0; NAVS], nslot: [0; MAXC], whole: 0, popen: [0; DIGITS], plearn: 0, pcount: 0, fade: 0, lap: 0, fades: [0; 256], nodep: 0, logface: 0 }
     }
 }
 
@@ -602,7 +601,6 @@ impl<'c> CardLevel<'c> {
         cs.pcount = u32::from(level.parent_open && level.parent_counts);
         cs.nodep = u32::from(self.nodep);
         cs.logface = u32::from(level.log_face);
-        cs.lockturn = u32::from(level.lock_turn);
         if level.fade {
             cs.fade = 1;
             cs.lap = level.lap & u32::from(u8::MAX);

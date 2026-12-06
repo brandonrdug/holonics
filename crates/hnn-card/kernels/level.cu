@@ -86,7 +86,6 @@ struct Contacts {
     u32 fades[256];
     u32 nodep;  // a section that learns with no deposit (the still read's, level.rs `Level::still`)
     u32 logface;  // the face's exponent by reach stepped on its logarithm (level.rs `log_face`, `step_ratio`)
-    u32 lockturn;  // the locked ring read with its turn (level.rs `lock_turn`)
 };
 
 // A ring's index as a type, so a ring's body is compiled for its own count of sites.
@@ -603,7 +602,7 @@ __device__ __forceinline__ void nav_units(u32 slots, const int* units, int* n1, 
     if (s2 >= 0 && *n2 < 0) *n1 = -1;
 }
 
-__device__ __forceinline__ u64 contact_hash(u64 seed, u32 mask, const u32* hist, u64 lock, const Delays* d, int nav, int nav2) {
+__device__ __forceinline__ u64 contact_hash(u64 seed, u32 mask, const u32* hist, u32 lock, const Delays* d, int nav, int nav2) {
     u64 h = seed;
     u32 m = mask & ~(COPY | UNIT1 | UNIT2 | OPENU | INTENT | NAME1 | NAME2 | NAV);
     while (m) {
@@ -625,7 +624,7 @@ __device__ __forceinline__ u64 contact_hash(u64 seed, u32 mask, const u32* hist,
 }
 
 // The locked ring: the most charge, the nearest on a tie. Returns (unit << 8 | octave) + (1 << 16) when locked, else 0.
-__device__ __forceinline__ u32 lock_of(const Delays* d, int lane, u32* turn = nullptr) {
+__device__ __forceinline__ u32 lock_of(const Delays* d, int lane) {
     u32 best = 0, n = 0;
     for (int i = 0; i < DELAYS / 32; i++) {
         u32 len = lane + 1 + 32 * i, c = d->charge[len - 1];
@@ -638,18 +637,7 @@ __device__ __forceinline__ u32 lock_of(const Delays* d, int lane, u32* turn = nu
     if (best == 0) return 0;
     u32 unit = d->ring[(d->t - n) % DELAYS];
     u32 oct = min(31 - __clz(best), 5);
-    if (turn) {
-        // the lock turned by one place each way (level.rs `lock_turn`): the units one lag nearer and one farther, each plus one
-        const u32 t = d->t;
-        auto at = [&](u32 lag) -> u32 { return (lag >= 1 && lag <= t && lag <= DELAYS) ? d->ring[(t - lag) % DELAYS] + 1u : 0u; };
-        *turn = at(n - 1) | (at(n + 1) << (OCTET + 1));
-    }
     return (1u << 16) | (unit << 8) | oct;
-}
-
-// The lock's key a contact reads: its unit and octave, with its turn where the level reads it (level.rs `contact_hash`).
-__device__ __forceinline__ u64 lock_key(u32 lk, u32 turn, const Contacts* cs) {
-    return (u64)(lk & 0xFFFF) | (cs->lockturn ? (u64)turn << (2 * OCTET) : 0);
 }
 
 __device__ __forceinline__ void push_delays(Delays* d, int lane, u32 u, i64 news) {
@@ -985,8 +973,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
         const u32 u = x & 0xFF;
         const int dg[3] = {(int)(u % 5), (int)(u % 7), (int)(u % 9)};
         const bool measure = cs->whole || j >= places / 2, loo = (j & 3) == 0;
-        u32 turn = 0;
-        const u32 lk = lock_of(dw, lane, &turn);
+        const u32 lk = lock_of(dw, lane);
         u64 hr[2];
         bool act[2];
         // the bank's units at this place, a lane each, read by every contact that reads them (none where the bank is empty)
@@ -999,7 +986,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
             int nv = -1, nv2 = -2;
             if (c < (int)nc) nav_units(cs->nslot[c], sun, &nv, &nv2);
             act[q] = c < (int)nc && (learn || cs->standing[c]) && (!(cs->mask[c] & COPY) || lk) && (!(cs->mask[c] & NAV) || nv >= 0);
-            hr[q] = act[q] ? contact_hash(cs->seed[c], cs->mask[c], hist, lock_key(lk, turn, cs), dw, nv, nv2) : 0;
+            hr[q] = act[q] ? contact_hash(cs->seed[c], cs->mask[c], hist, lk & 0xFFFF, dw, nv, nv2) : 0;
         }
         i64 news = 0;
         u64 pre = 0x5151;
@@ -1438,8 +1425,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_release(u32* hist_all
     if (lane < NAVS) nav_set(snw + lane * NAV_WORDS, cs->navs[lane], dw);
     __syncwarp();
     for (u32 j = 0; j < n; j++) {
-        u32 turn = 0;
-        const u32 lk = lock_of(dw, lane, &turn);
+        const u32 lk = lock_of(dw, lane);
         u64 hr[2];
         bool act[2];
         // the bank's units at this place, a lane each, read by every contact that reads them (none where the bank is empty)
@@ -1452,7 +1438,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_release(u32* hist_all
             int nv = -1, nv2 = -2;
             if (c < (int)nc) nav_units(cs->nslot[c], sun, &nv, &nv2);
             act[q] = c < (int)nc && cs->standing[c] && (!(cs->mask[c] & COPY) || lk) && (!(cs->mask[c] & NAV) || nv >= 0);
-            hr[q] = act[q] ? contact_hash(cs->seed[c], cs->mask[c], hist, lock_key(lk, turn, cs), dw, nv, nv2) : 0;
+            hr[q] = act[q] ? contact_hash(cs->seed[c], cs->mask[c], hist, lk & 0xFFFF, dw, nv, nv2) : 0;
         }
         int dg[3] = {0, 0, 0};
         u64 pre = 0x5151;
@@ -1710,8 +1696,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_probe(const unsigned 
             __syncwarp();
         }
         const u32 u = x & 0xFF;
-        u32 turn = 0;
-        const u32 lk = lock_of(dw, lane, &turn);
+        const u32 lk = lock_of(dw, lane);
         u64 hr[2];
         bool act[2];
         // the bank's units at this place, a lane each, read by every contact that reads them (none where the bank is empty)
@@ -1724,7 +1709,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_probe(const unsigned 
             int nv = -1, nv2 = -2;
             if (c < (int)nc) nav_units(cs->nslot[c], sun, &nv, &nv2);
             act[q] = c < (int)nc && cs->standing[c] && (!(cs->mask[c] & COPY) || lk) && (!(cs->mask[c] & NAV) || nv >= 0);
-            hr[q] = act[q] ? contact_hash(cs->seed[c], cs->mask[c], hist, lock_key(lk, turn, cs), dw, nv, nv2) : 0;
+            hr[q] = act[q] ? contact_hash(cs->seed[c], cs->mask[c], hist, lk & 0xFFFF, dw, nv, nv2) : 0;
         }
         const int dg[3] = {(int)(u % 5), (int)(u % 7), (int)(u % 9)};
         // the arrived octet's code, ring by ring along its word

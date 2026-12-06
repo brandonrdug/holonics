@@ -1448,3 +1448,59 @@ and 9 at 2^28 slots, ring 5 at 2^27 (`rooms=27,28,28`; 1.3 GB of the card left f
 and 2. Guess (under by at least 0.004 in both pairs, the lap within 10%): held. The formal thread's number for an evenly spread bind,
 about 0.02 for doubling two rings of three, is not reached: part of the bind sits on ring 5 or elsewhere. The line's rooms are now
 27, 28, 28.
+
+## 60. News, flow and power sit on the outline and the sound's turns; lap by lap the stores' tension moves onto the boundaries; the lock's turn misses (FNX, FNW, LTH, FLE)
+
+**The field.** Surprise is one face of what crosses a place. `field=1` now writes, by ring at every place of the held rows and the
+panel, three more words beside the code and the face's expected code (`kernels/level.cu`, `probe_face`), and the ruler reads five
+measures from them:
+- **news**, the code past the face's own expected code, signed: the comparison's effort;
+- **tension**, `Σ_c |v_c|² − |Σ_c v_c|²` over the contacts' pushes `v_c = w_c ℓ_c` on the open units, centred at the meet: positive
+  where her stores pull against each other at the place, negative where they cohere; each contact's share is `⟨v_c, v_c − V⟩`, and
+  the two contacts of largest share over the three rings are written with their shares;
+- **flow**, the code the arrived unit sheds when every holder takes one deposit of it, read through the same face;
+- **power**, news times flow: in where the news falls in and is taken, out where the unit was easier than the face expected and the
+  deposit still moves her; news no mode carries has none;
+- **loudness**, the deepest holder's count, and temperature, loudness over code (the count a bit costs).
+
+Each is summed over a part in its kind's own geometry (`plate.py`, which draws the images by measure, the sounds with their
+spectrograms and the field in strips, and the text with arcs from a letter to the sources its most opposed contact adds). Two runs of
+the line from nothing (FNX, FNW), at lap 750:
+- **Images** (the panel past its prompts). The edge across where the row above differs is 879 places of 4,096 (21%) and holds 1,648
+  and 1,641 bits of news (82% and 82%), 58% and 53% of the tension, 80% and 83% of the flow and 86% and 89% of the power in. The
+  background, 2,579 places (63%), holds 74% and 69% of the coherence; its temperature is 1,419 and 1,404 counts a bit against 62 and
+  52 on that edge.
+- **Sound.** Turning samples, 1,343 places (33%), hold 69% and 69% of the news, 57% and 57% of the tension, 65% and 67% of the flow and
+  73% and 79% of the power in; their deepest holders' counts have medians 20 and 11 against 208 and 171 on held samples. Over the
+  sixteen wave clips the field's spectrum (news, tension, flow) is flat to 8 kHz within about 7 dB where the sound's falls 20 dB.
+- **Text.** In the books, words' first letters (17% of the letters) hold 22% of the news and 26% and 25% of the tension; symbols (4%)
+  hold 27% and 25% of the power in. Every text kind repeats the shape.
+
+**Lap by lap** (the checkpoints 250, 500, 750): the news on each part holds (the image edge 1,808, 1,739, 1,648 bits; turning samples
+1,751, 1,741, 1,745; the books' first letters 2,171, 2,147, 2,142) while its flow falls (719, 616, 526; 1,307, 990, 882; 1,832,
+1,659, 1,570). The tension moves onto the boundaries: on the image edge 33,483 to 44,911 bits² and 32,915 to 47,267; on turning samples
+32,691 to 63,362 and 40,768 to 61,995; on words' first letters it rises in every text kind of both runs (books 64,242 to 89,501 and
+55,730 to 77,598; logic 79,493 to 96,164 and 85,247 to 102,169), and their share of the kind's tension rises in every text kind of
+both runs (books 20% to 26% and 19% to 25%). Inside words (the second letter on) it falls in every text kind of both runs but the acts
+of the first (books 160,076 to 140,151 and 142,996 to 131,064; wikidata 311,358 to 295,801 and 266,333 to 234,913). The field does
+not settle: the stores' opposition gathers where a part begins while the news stays. This tension is the operand founding's law
+names (gap 1: a part is founded where the tension at its locus cannot be bridged by the parts that stand); it is now read on the card,
+by place and by contact.
+
+**Which edges carry it** differ by run, since each run founds its own contacts; in both the root (the unit's own frequency) carries 8%
+to 25% of a kind's tension, and in the first the locked ring 11% of the images'.
+
+**The lock's turn (LTH).** `lockturn=1` gave a contact that reads the locked ring the units one lag nearer and one farther beside it
+(an image's row above at the column's two neighbours, a wave's period at its two). Guess (`LTH.GUESS`): the image edge under the line by
+at least 250 bits in both pairs, the rest within the line's spread. Held code by part at lap 750 (`PARTS_750.txt`, `parts.py`): the
+image edge 3,439 and 3,473 bits against 3,719 and 3,489, under all four line runs, but pair 2 only 16 under; theory 24,017 and 23,637
+and wikidata 27,560 and 26,987 dearer than all four line runs (22,898 to 23,579; 25,978 to 26,870); turning samples 24 under and 19
+over. It missed and leaves the line (the code is in the commit before this record's).
+
+**The day's three changes taken out one at a time (FLE).** Still read out (`S`), rooms back at 27, 27, 27 (`R`), the face's scale
+stepped on itself (`G`), and all three out (`C`), two runs each, against the four line runs part by part (`PARTS_750.txt`): each sits
+in the line's spread on most parts. The second run without the still read is dearer in every text kind (books 39,707 against at most
+39,143); the linear face scale is dearer on the image edge in both runs (3,783 and 3,747 against at most 3,736); without all three,
+wikidata is dearer in both (27,728 and 27,333 against at most 26,870). The line keeps all three.
+
+The CPU reference and the card agree on every place of `hnn check` with the probe built in.

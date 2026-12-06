@@ -531,8 +531,6 @@ fn live(args: &[String]) -> Res<()> {
     lvl.upkeep_by_fill = o.get("upfill").is_some_and(|v| v == "1");
     // `logface=1`: the face's exponent by reach stepped on its logarithm, so it cannot cross zero (the formal thread, 14:03 UTC)
     lvl.log_face = o.get("logface").is_some_and(|v| v == "1");
-    // `lockturn=1`: a contact that reads the locked ring reads its turn too, the units one lag nearer and one farther
-    lvl.lock_turn = o.get("lockturn").is_some_and(|v| v == "1");
     // `leak=N`: the collision's stores leak `2^-N` a tick (the read of `LEAK_BITS`, a picked width)
     if let Some(n) = o.get("leak").and_then(|v| v.parse::<u32>().ok()) {
         lvl.leak = holonics_hnn::level::Leak::with(n);
@@ -1200,9 +1198,6 @@ fn check(args: &[String]) -> Res<()> {
     // `logface=1`: the face's exponent by reach stepped on its logarithm, on both
     gpu.log_face = opts(args).get("logface").is_some_and(|v| v == "1");
     cpu.log_face = gpu.log_face;
-    // `lockturn=1`: the locked ring read with its turn, on both
-    gpu.lock_turn = opts(args).get("lockturn").is_some_and(|v| v == "1");
-    cpu.lock_turn = gpu.lock_turn;
     gpu.contacts = cpu.contacts.clone();
     gpu.upper.contacts = cpu.upper.contacts.clone();
     gpu.upper.by_futures = cpu.upper.by_futures;

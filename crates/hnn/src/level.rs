@@ -608,28 +608,8 @@ pub fn locked(h: &History) -> Option<(u8, u8)> {
     (best > 0).then(|| (h.ring[(h.t as usize - n) % DELAYS], (7 - best.leading_zeros() as u8).min(5)))
 }
 
-/// The locked ring turned by one place each way (the swing's turn about the lock's origin, `Level::lock_turn`): the units at the
-/// lags one nearer and one farther than the lock's, each as its unit and one, none (zero) where that place is not behind; the
-/// nearer in the low nine bits, the farther above them. Zero while no ring is locked.
-pub fn lock_turn(h: &History) -> u32 {
-    let (mut best, mut n) = (0u8, 0usize);
-    for (i, &c) in h.charge.iter().enumerate() {
-        if c > best {
-            best = c;
-            n = i + 1;
-        }
-    }
-    if best == 0 {
-        return 0;
-    }
-    let t = h.t as usize;
-    let at = |lag: usize| if lag >= 1 && lag <= t && lag <= DELAYS { u32::from(h.ring[(t - lag) % DELAYS]) + 1 } else { 0 };
-    at(n - 1) | (at(n + 1) << (u8::BITS + 1))
-}
-
-/// A contact's site at a place, or none where it reads the locked ring and no ring is locked. `turn` is the lock's turn
-/// (`lock_turn`) where the level reads it, else zero, which leaves the lock's key as it was.
-pub fn contact_hash(seed: u64, mask: u32, hist: &History, lock: Option<(u8, u8)>, turn: u32, nav: Option<(u8, Option<u8>)>) -> Option<u64> {
+/// A contact's site at a place, or none where it reads the locked ring and no ring is locked.
+pub fn contact_hash(seed: u64, mask: u32, hist: &History, lock: Option<(u8, u8)>, nav: Option<(u8, Option<u8>)>) -> Option<u64> {
     let mut h = seed;
     let mut m = mask & !(COPY | UNIT1 | UNIT2 | OPEN | INTENT | NAME1 | NAME2 | NAV);
     while m != 0 {
@@ -639,7 +619,7 @@ pub fn contact_hash(seed: u64, mask: u32, hist: &History, lock: Option<(u8, u8)>
     }
     if mask & COPY != 0 {
         let (u, o) = lock?;
-        h = mix(h, ((u64::from(u) << 8) | u64::from(o) | (u64::from(turn) << (2 * u8::BITS))) + 1);
+        h = mix(h, ((u64::from(u) << 8) | u64::from(o)) + 1);
     }
     if mask & UNIT1 != 0 {
         h = mix(h, hist.closed[0] ^ 0x11);
@@ -768,9 +748,6 @@ pub struct Level {
     pub upkeep_by_fill: bool,
     /// The face's exponent by reach stepped on its logarithm (`step_ratio`); off, on itself (`step`), where it can cross zero.
     pub log_face: bool,
-    /// The locked ring read with its turn (`lock_turn`): a contact that reads the lock reads the units one place nearer and one
-    /// farther beside it (an image's row above at the column's two neighbours, a wave's period at its two neighbours).
-    pub lock_turn: bool,
     /// Founding by the arena (the formal thread's record of December 6, §4): every standing contact extended by one source is a
     /// candidate with a share, the trials are drawn by share, a trial's share is multiplied by two to its saving's bits on the lap,
     /// fixed share keeps every candidate above a floor, and a trial is founded when its cumulative saving passes its description and
@@ -1066,7 +1043,6 @@ impl Level {
             trials: String::new(),
             upkeep_by_fill: false,
             log_face: false,
-            lock_turn: false,
             arena: false,
             pool: Vec::new(),
             keep_rested: false,
@@ -1326,8 +1302,7 @@ impl Level {
         let n = self.contacts.len();
         let d = word(u);
         let lock = locked(hist);
-        let turn = if self.lock_turn { lock_turn(hist) } else { 0 };
-        let hr: Vec<Option<u64>> = self.contacts.iter().map(|c| contact_hash(c.seed, c.mask, hist, lock, turn, nav_units(c, hist))).collect();
+        let hr: Vec<Option<u64>> = self.contacts.iter().map(|c| contact_hash(c.seed, c.mask, hist, lock, nav_units(c, hist))).collect();
         let mut news = 0i64;
         let mut pre = PRE0;
         let mut slot = vec![usize::MAX; n];
@@ -2225,8 +2200,7 @@ impl Level {
     /// Each contact's hash at the history, where it reads one.
     fn hashes(&self, hist: &History) -> Vec<Option<u64>> {
         let lock = locked(hist);
-        let turn = if self.lock_turn { lock_turn(hist) } else { 0 };
-        self.contacts.iter().map(|c| contact_hash(c.seed, c.mask, hist, lock, turn, nav_units(c, hist))).collect()
+        self.contacts.iter().map(|c| contact_hash(c.seed, c.mask, hist, lock, nav_units(c, hist))).collect()
     }
 
     /// The face of ring `k` after the digits `d` (chained into `pre`): each open residue's mass and their sum.
