@@ -115,6 +115,25 @@ pub fn ex(z: i64) -> u64 {
     v >> n
 }
 
+/// [definition] `ln 2` in `2^-64` of one: the series `sum_k 1/(k 2^k)`, each term the whole quotient `floor(2^(64-k)/k)`, summed while
+/// a term stands above the grain. Each quotient drops under one unit, so the word lies within 64 units of `2^-64` under `ln 2`
+/// (`ln2_is_the_series_word`). A reading's mass is its squared receipt in nats, and the face counts in bits, so the mass of a
+/// receipt `g` read in bits is `ln 2 g^2` (the formal thread's record of December 6, §3a).
+pub const LN2: u64 = {
+    let mut s: u128 = 0;
+    let mut k: u32 = 1;
+    while k < u64::BITS {
+        s += ((1u128 << u64::BITS) >> k) / k as u128;
+        k += 1;
+    }
+    s as u64
+};
+
+/// The high word of a product: `x y / 2^64`, the fraction's product where `y` is a fraction of one in `2^-64`.
+pub fn mulhi(x: u64, y: u64) -> u64 {
+    ((u128::from(x) * u128::from(y)) >> u64::BITS) as u64
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -142,6 +161,14 @@ mod tests {
                 assert!(d.abs() <= 2, "lg({a}*{b}) off by {d}");
             }
         }
+    }
+
+    /// The series word of `ln 2` against its known digits (`0xB17217F7D1CF79AB`, rounded down): under them by at most the
+    /// terms' count.
+    #[test]
+    fn ln2_is_the_series_word() {
+        let known: u64 = 0xB172_17F7_D1CF_79AB;
+        assert!(LN2 <= known && known - LN2 <= 64, "{LN2:x}");
     }
 
     /// `ex` undoes `lg` on a ratio: `2^(lg c - lg C)` is `c / C` to the grid.

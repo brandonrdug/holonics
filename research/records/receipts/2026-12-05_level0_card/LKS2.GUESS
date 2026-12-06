@@ -1,0 +1,6 @@
+Guess fixed 2026-12-06 06:07 UTC, before the run. LKS read the leak with the opening's floor applied after the leak to the section's
+end, which set a store's mass at the section's start at the opening over lambda^T (1.13 times it at 2^-12, 2.7 at 2^-9, 2981 at
+2^-6). Its readings: 2^-9 held 1.5672, 1.5080, 1.4788, 1.4537, 1.4389 at laps 250 to 1250; 2^-6 held 1.4975 at lap 250 (stopped).
+The floor now holds the mass at the section's start, the leak after it; the check's stream reads 17284 bits (16857 before, the
+root square 16885), so the lighter opening reads worse there. LKS2 reads the leak again with the floor in place: 2^-9 and 2^-6.
+Guess: both above R at lap 1250 (1.3756); 2^-9 within 0.02 of LKS's 1.4389; 2^-6 under 2^-9.

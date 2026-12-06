@@ -417,6 +417,18 @@ fn live(args: &[String]) -> Res<()> {
         Some("2") => lvl.face_alone = true,
         _ => {}
     }
+    // `fuse=1`: each exponent's step is the collision with its store's mass and charge, and the card's walkers are fused by adding
+    // them, the start counted once (the formal thread's record of December 6, §3 and §3a). A state learned by the other step holds
+    // running squares where this one holds masses: its exponents' stores open afresh, their places kept.
+    let fuse = o.get("fuse").is_some_and(|v| v == "1");
+    if fuse != lvl.fuse {
+        lvl.reopen_stores();
+    }
+    lvl.fuse = fuse;
+    // `leak=N`: the collision's stores leak `2^-N` a tick (the read of `LEAK_BITS`, a picked width)
+    if let Some(n) = o.get("leak").and_then(|v| v.parse::<u32>().ok()) {
+        lvl.leak = holonics_hnn::level::Leak::with(n);
+    }
     // `navigators=1`: navigators set at the units that open particles stand in the trials' pool
     lvl.navigators = o.get("navigators").is_some_and(|v| v == "1");
     // `transport=1`: a fill's release passes to the extended contact's site, and a new site is seeded from it
@@ -966,11 +978,16 @@ fn check(args: &[String]) -> Res<()> {
     gpu.face_alone = cpu.face_alone;
     gpu.by_gain = cpu.by_gain;
     gpu.transport = cpu.transport;
+    // `fuse=1`: the step as the collision, on both; the card's one walker fused by its mass and charge must give its own place
+    gpu.fuse = opts(args).get("fuse").is_some_and(|v| v == "1");
+    cpu.fuse = gpu.fuse;
     gpu.contacts = cpu.contacts.clone();
     gpu.upper.contacts = cpu.upper.contacts.clone();
     gpu.upper.by_futures = cpu.upper.by_futures;
     gpu.next_uid = cpu.next_uid;
     let mut cl = level::CardLevel::new(&card, [20, 20, 20], 1, 1, places)?;
+    // the CPU's section opens as the card's does (the card's opens inside `section`)
+    cpu.open_section(u64::from(places));
     let mut hist = empty_history();
     let mut cpu_code = Vec::new();
     for (j, &u) in text.iter().enumerate() {

@@ -76,12 +76,14 @@ pub fn save(dir: &str, lvl: &Level, cl: &CardLevel) -> Res<()> {
         u8::from(lvl.upper.by_futures)
     ));
     p.push_str(&format!(
-        "part\tname=face\tobject=face\tlaw=ratio-of-ratios\treads=sites\tdrives=receipt\tbuckets={BUCKETS}\tgrain=16\tstep=receipt-over-root-square\trate=2^-8\tleak=2^-12\tby_reach={}\tby_gain={}\ttransport={}\tw={}\tg2={}\n",
+        "part\tname=face\tobject=face\tlaw=ratio-of-ratios\treads=sites\tdrives=receipt\tbuckets={BUCKETS}\tgrain=16\t{}\tby_reach={}\tby_gain={}\ttransport={}\tw={}\tg2={}\tp={}\n",
+        if lvl.fuse { "step=collision\tleak=2^-12-a-tick" } else { "step=receipt-over-root-square\trate=2^-8\tleak=2^-12" },
         if !lvl.by_reach { 0 } else if lvl.face_alone { 2 } else { 1 },
         u8::from(lvl.by_gain),
         u8::from(lvl.transport),
         list(lvl.face_w.iter().flatten()),
-        list(lvl.face_g2.iter().flatten())
+        list(lvl.face_g2.iter().flatten()),
+        list(lvl.face_p.iter().flatten())
     ));
     p.push_str(&format!(
         "part\tname=founding\tobject=founding\tlaw=measured-saving\tlap={}\tcapacity={CAPACITY}\ttrial={TRIAL}\tmost={FOUND_MOST}\tgrain={GRAIN}\tlags={LAGS}\tnext={}\trng={:016x}\tfounded={}\trested={}\tfailed={}\n",
@@ -94,7 +96,7 @@ pub fn save(dir: &str, lvl: &Level, cl: &CardLevel) -> Res<()> {
     ));
     for c in &lvl.contacts {
         p.push_str(&format!(
-            "part\tname=contact.{}\tobject=contact\tlaw=product\treads={}\tdrives=face\tuid={}\tmask={:x}\tnav={:x}\tnav2={:x}\tseed={:016x}\tstanding={}\tborn={}\trate={}\tbalance={},{},{}\tw={}\tg2={}\n",
+            "part\tname=contact.{}\tobject=contact\tlaw=product\treads={}\tdrives=face\tuid={}\tmask={:x}\tnav={:x}\tnav2={:x}\tseed={:016x}\tstanding={}\tborn={}\trate={}\tbalance={},{},{}\tw={}\tg2={}\tp={}\n",
             c.uid,
             c.describe().replace(' ', "+"),
             c.uid,
@@ -109,7 +111,8 @@ pub fn save(dir: &str, lvl: &Level, cl: &CardLevel) -> Res<()> {
             c.sum,
             c.sq,
             list(c.w.iter().flatten()),
-            list(c.g2.iter().flatten())
+            list(c.g2.iter().flatten()),
+            list(c.wp.iter().flatten())
         ));
     }
     std::fs::write(format!("{dir}/PARTS"), p)?;
@@ -197,10 +200,14 @@ pub fn load(dir: &str) -> Res<Loaded> {
                     let (w, g2): (Vec<i32>, Vec<u64>) = (nums(w), nums(g2));
                     lvl.by_reach = *on == "1" || *on == "2";
                     lvl.face_alone = *on == "2";
+                    // the step the exponents were learned by: their `g2` are masses where it was the collision, with charges
+                    lvl.fuse = kv.get("step") == Some(&"collision");
+                    let p: Vec<i64> = kv.get("p").map(|v| nums(v)).unwrap_or_default();
                     for k in 0..DIGITS {
                         for r in 0..REACH {
                             lvl.face_w[k][r] = w[k * REACH + r];
                             lvl.face_g2[k][r] = g2[k * REACH + r];
+                            lvl.face_p[k][r] = p.get(k * REACH + r).copied().unwrap_or(0);
                         }
                     }
                 }
@@ -227,7 +234,17 @@ pub fn load(dir: &str) -> Res<Loaded> {
                     // a navigator's word: its trigger, its anchor and its direction (`Navigator::code`); none in a state before it
                     nav: kv.get("nav").and_then(|v| u32::from_str_radix(v, 16).ok()).map_or_else(Default::default, navigator_of),
                     nav2: kv.get("nav2").and_then(|v| u32::from_str_radix(v, 16).ok()).filter(|&w| w != 0).map(navigator_of),
+                    wp: [[0; BUCKETS]; DIGITS],
                 };
+                // each exponent's charge where its step was the collision; none in a state before it
+                if let Some(p) = kv.get("p") {
+                    let p: Vec<i64> = nums(p);
+                    for k in 0..DIGITS {
+                        for b in 0..BUCKETS {
+                            c.wp[k][b] = p.get(k * BUCKETS + b).copied().unwrap_or(0);
+                        }
+                    }
+                }
                 if let Some(b) = kv.get("balance") {
                     let v: Vec<i64> = nums(b);
                     (c.laps, c.sum, c.sq) = (v[0], v[1], v[2]);

@@ -16,7 +16,7 @@
 # count the code lines of each crate that hand a tolerance in by number (E5's `eps_bits` and `tolerance_bits`), and they
 # only fall.
 #
-# ceiling picked 14
+# ceiling picked 15
 # ceiling carrier 13
 # ceiling literal 0
 # ceiling dead 0
@@ -85,3 +85,4 @@ MOMENT_RETURN_BITS	crates/engine-cuda/kernels/field_moment.cuh	84	twin	= RETURN_
 MOMENT_RETURN_RELEASE_BITS	crates/engine-cuda/kernels/field_moment.cuh	60	twin	= RETURN_RELEASE_BITS @ crates/engine/src/field/moment.rs
 FACE_BITS	crates/hnn/src/word.rs	16	picked	the recomposed level's face: logarithms of ratios of counts in 2^-16 of a bit (the recomposition plan of December 5, its face). Not derived: the counts are integers under 2^20, so the grid is far finer than a count's own step; next read: the level's held code with the face on 2^-8 beside 2^-16 (docs/THE_LEVEL.md)
 TABLE_BITS	crates/hnn/src/word.rs	10	realization	the chord tables of log2(1 + i/1024) and 2^(-i/1024): a chord's error lies under a hundredth of the face's grid (word::tests::a_chord_between_entries_stays_inside_the_grid), so the table keeps every place the face reads
+LEAK_BITS	crates/hnn/src/level.rs	12	picked	the leak of an exponent's store, mass and charge alike, 2^-12 a tick of the shared clock (one tick a place), where its step is the collision (the formal thread's record of December 6, section 3a). Not derived: carried over from the root-square step's leak a use; the record says the leak survives and does not give its rate. Its law is gap 3 (a rate as a store's own state with its balance); next read: the collision's arm beside its control at the leak an octave either side (the level-0 record, section 46)

@@ -1,0 +1,10 @@
+Guess fixed 2026-12-06 05:55 UTC, before the run. The step as a collision (the formal thread's record of December 6, §3a; `fuse=1`):
+each reading meets its exponent's store, mass `ln 2 g^2` and charge `m theta + g` added, the place `P/M`; mass and charge leak
+`2^-12` a tick of the shared clock, the start alike; the 80 blocks fused by adding masses and charges, the start counted once. No
+root square, no rate. Check: CPU and card bit for bit, one walker (16857 bits against the old step's 16885 on the check's stream).
+A 60-lap opening from nothing reads slower than R (lap 60: books 1.87 against 1.64, code 1.17 against 1.06; standing 40 at lap 40
+against 20): a Newton step on one walker whose memory is 4096 ticks of 1920 streams moves far less a lap than 80 root-square walkers.
+From nothing to lap 2750, reader=1 (line L's clock), worlds at 8, the panel every 250 laps. Control: RDR's R, held rows 1.4751 at
+250 and 1.3496 at 2750, its step-to-step spread at the tail about 0.004.
+Guess: lap 250 above R's by at least 0.03; lap 2750 within 0.01 of R's 1.3496 (the store's memory of eight laps is long against the
+counts' own drift, so it does not pass R by more than its spread).

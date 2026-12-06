@@ -198,6 +198,47 @@ __device__ __forceinline__ void step_exponent(int* w, u64* g2, i64 g) {
     if (now < -16 * (1ll << FB)) atomicMax(w, -16 * (1 << FB));
 }
 
+// The collision's constants (hnn level.rs `Leak`): ln 2 in 2^-64, the leak's powers lambda^(2^i) in 2^-64, and whether the
+// level's step is the collision (`fuse`).
+#define LEAK_POWERS 20
+struct Leak {
+    u64 ln2;
+    u64 pow[LEAK_POWERS];
+    u32 on;
+    u32 pad;
+};
+
+// lambda^k in 2^-64 (level.rs `Leak::lambda`), k at least one: the powers of k's set digits multiplied from the lowest.
+__device__ __forceinline__ u64 lambda_of(const Leak& lk, u32 k) {
+    if (k >> LEAK_POWERS) return 0;
+    u64 f = 0;
+    bool first = true;
+    for (int i = 0; i < LEAK_POWERS; i++)
+        if ((k >> i) & 1) {
+            f = first ? lk.pow[i] : __umul64hi(f, lk.pow[i]);
+            first = false;
+        }
+    return f;
+}
+
+// The collision of one reading with an exponent's store (level.rs `collide`): mass m = ln 2 g^2, charge m theta + g, both leaked to
+// the section's end by f, added to the store's words (a sum of words, the same in any order); the place read from them. The
+// block's warps share the store: its words are added atomically, the place is the last writer's.
+__device__ __forceinline__ void collide(int* w, u64* M, i64* P, i64 g, u64 f, u64 ln2) {
+    const u64 mq = __umul64hi((u64)(g * g), ln2);
+    const i64 dp = (i64)(((__int128)mq * (__int128)(*w)) >> FB) + (g << FB);
+    const u64 dm = __umul64hi(mq, f);
+    const u64 ap = __umul64hi(dp < 0 ? (u64)(-dp) : (u64)dp, f);
+    const i64 dpl = dp < 0 ? -(i64)ap : (i64)ap;
+    const u64 nm = atomicAdd((unsigned long long*)M, (unsigned long long)dm) + dm;
+    const i64 np = (i64)atomicAdd((unsigned long long*)P, (unsigned long long)dpl) + dpl;
+    const __int128 bound = (__int128)16 << FB;
+    __int128 q = ((__int128)np << FB) / (__int128)(nm ? nm : 1);
+    if (q > bound) q = bound;
+    if (q < -bound) q = -bound;
+    *w = (int)q;
+}
+
 __device__ __forceinline__ int wmax(int v) {
     for (int o = 16; o > 0; o >>= 1) v = max(v, __shfl_xor_sync(0xffffffffu, v, o));
     return v;
@@ -767,7 +808,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                                          Tables1 t1, const Contacts1* __restrict__ c1, const int* __restrict__ w10,
                                          const u64* __restrict__ g10, int* out_w1, u64* out_g1, i64* out_news1,
                                          const unsigned char* __restrict__ octet_of, u32* out_trace, unsigned long long* out_flow,
-                                         unsigned long long* out_cycles, int* census_delta) {
+                                         unsigned long long* out_cycles, int* census_delta, const i64* __restrict__ p0, i64* out_p, Leak leak) {
     // the warps' clock cycles by phase (main.rs TRACE `cycles`): the contacts' keys, the sites' lookups, the face and its steps,
     // the deposits, and the rest of a place (its rings behind, its closure)
     __shared__ unsigned long long scyc[5];
@@ -792,9 +833,13 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
         EX[i] = EX_g[i];
     }
     const Contacts* cs = &scs;
+    // each exponent's charge (where the step is the collision), after the warps' delay rings and navigator banks in the dynamic
+    // shared memory; its mass is `sh`
+    i64* sp = (i64*)(dyn + warps * (sizeof(Delays) + NAVS * (NAV_WORDS + 1) * sizeof(u32)));
     for (int i = threadIdx.x; i < NWF; i += blockDim.x) {
         sw[i] = w0[i];
         sh[i] = h0[i];
+        sp[i] = p0[i];
     }
     for (int i = threadIdx.x; i < NW1; i += blockDim.x) {
         sw1[i] = w10[i];
@@ -819,6 +864,8 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
     __syncwarp();
     for (u32 j = 0; j < places; j++) {
         const unsigned short x = in[stream * places + j];
+        // the shared clock: this place's readings leaked to the section's end (level.rs `Level::place`)
+        const u64 lf = leak.on ? lambda_of(leak, places - j) : 0;
         if (x & NONE) {  // no unit here (a stream shorter than the section)
             if (lane == 0) code[stream * places + j] = 0;
             continue;
@@ -988,13 +1035,20 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                     }
                     if (standing)
                         for (int r = 0; r < m; r++) g += t[r] * ell[q][r];
-                    step_exponent(&sw[wi], &sh[wi], on ? ((g >> FB) * f) >> FB : g >> FB);
+                    const i64 gs = on ? ((g >> FB) * f) >> FB : g >> FB;
+                    if (leak.on)
+                        collide(&sw[wi], &sh[wi], &sp[wi], gs, lf, leak.ln2);
+                    else
+                        step_exponent(&sw[wi], &sh[wi], gs);
                 }
                 // the face's own exponent at this reach: its receipt moment over the contacts' sum (one lane steps it)
                 if (on && lane == 0) {
                     i64 gf = 0;
                     for (int r = 0; r < m; r++) gf += t[r] * (zraw[r] >> FB);
-                    step_exponent(&sw[fi], &sh[fi], gf >> FB);
+                    if (leak.on)
+                        collide(&sw[fi], &sh[fi], &sp[fi], gf >> FB, lf, leak.ln2);
+                    else
+                        step_exponent(&sw[fi], &sh[fi], gf >> FB);
                 }
                 {
                     const long long now = clock64();
@@ -1103,6 +1157,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
     for (int i = threadIdx.x; i < NWF; i += blockDim.x) {
         out_w[(u64)blockIdx.x * NWF + i] = sw[i];
         out_h[(u64)blockIdx.x * NWF + i] = sh[i];
+        out_p[(u64)blockIdx.x * NWF + i] = sp[i];
     }
     for (int i = threadIdx.x; i < MAXC; i += blockDim.x) {
         out_save[(u64)blockIdx.x * MAXC + i] = ssave[i];
