@@ -763,6 +763,48 @@ so the twins' credit goes to whoever stood first.
   count far outside the scatter; the held rows need twelve pairs. Group credit changes the line's founding among its own octet
   twins too, so the line with it is an arm of its own.
 
+**Scored** (the lead's record §61). The line with group credit stands 33, 29, 30 long products at lap 750 against the line's
+27, 24, 29, and joins the line. The particles with group credit stand 9 (guess: at least 20): a miss. Group credit prices twins
+fairly among parts that enter by founding; it does not seat a long product beside parts that stand by command from lap 1.
+
+## 4l. A write keeps a part with the volume of its cell, so bits are summed over closed parts and never averaged over places
+
+(Lean, `HNN/WriteKeepsAFace`; receipt `receipts/2026-12-06_write_keeps_a_face/write_closure.py`.)
+
+**The law.** Her writer releases each place from her face. Laid on the torus of the release's phases, the writes that follow a
+given part are a cell, and the cell's volume is the product of the face's masses on the part's units: `2^(−B)`, `B` the bits she
+pays over the whole part on the true row (`write_keeps_part`). The cells of the alternatives tile the torus. Two sums of bits are
+therefore lawful and no third:
+- **along a part**, bits add (the chain rule; the part's action), and the keeping multiplies;
+- **across alternatives**, volumes add: a face that several parts share (a row's length, a wave's period, an answer's value) has
+  the volume `Σ 2^(−B)` over the parts in it, and a panel's expected whole count is `Σ_parts 2^(−B_part)`.
+
+A mean of bits over places is the logarithm of no cell. Over a panel it understates the whole count
+(`whole_count_at_least_mean`, Jensen), and the two move apart: on 176 parts whose bits spread from 0.3 to 14 (receipt, part 2;
+set by hand), the mean is 8.23 bits, `176 · 2^(−mean)` is 0.59, and the whole count is 7.97; lowering only the parts over 8 bits
+by 3 moves the mean to 6.63 and the whole count to 8.51.
+
+**Held.** A part is kept in most writes exactly when its bits sum to under one (`kept_in_most_writes_iff`), which is the reading
+of a lock on the writes: a row that still mixes pays a little at every place, and `n` places at `b` bits with `n b ≥ 1` are kept
+in at most half (`thin_bits_lose_a_long_part`). A face that leaks `ε` a place holds no part much longer than `1/ε`, however sure
+each place reads. On the lead's figures (its record §60, `PARTS_750.txt`) the images' flat places, 2,579 of 4,096, hold 186 to
+382 bits across fourteen runs, 0.07 to 0.15 bits a place: 28 flat places are 2.0 to 4.1 bits, written whole in 6 to 25% of
+writes. Her written rows ran 28 in 4 of 12 (its §61).
+
+**Her writer's clocks** (`Clocks`, `TURNS`). Each ring's clock is a rotation, so its successive phases are tied: eleven steps
+of ring 5's clock, three of ring 7's and twenty of ring 9's come back within 0.011, 0.013 and 0.006 of a whole turn. Where the true digit moves from place to place the release
+keeps what a draw keeps (receipt, part 4: 0.600, 0.361, 0.221, 0.048 against 0.602, 0.362, 0.218, 0.047). Where it stands
+still (an image's flat places, a wave's held samples), one clock's misses come at three spacings (Steinhaus): 11, 61, 72 places
+on ring 5's clock, 3, 70, 73 on ring 7's, 20, 71, 91 on ring 9's, at a miss mass of 1/32; a miss is followed by another 3, 11 or
+20 places on in most cases, and no stretch of 96 still places is kept in any stream where a draw keeps 5%. Her written image rows
+and sound cycles carry this beside her face; the true rows' bits do not.
+
+**The read to take** (sent to the lead): by kind, for each closed part of the panel, its bits `B` on the true row and the one
+place that holds most of them; the count under one bit; `Σ 2^(−B)` beside the count she writes whole (the two agree where the
+writer is faithful, and their gap on still kinds beside moving kinds is the clocks'); and for a face the data fixes (a row ends
+at 28), the bits of that face alone, `Σ −log₂` of her mass on the true unit's class. Arms are told apart by the parts that cross
+one bit, named.
+
 ## 5. The navigator's upkeep (ask 4)
 
 A navigator `(t, a, d)` among `U` units pays:

@@ -170,8 +170,37 @@ when `(x₁ − x₂)² = −Δ` (`winding_self_pairing`). The sign is `(−1)^{
   For the bundle at `i` on fourfolds the next count is equivariant: the quarter-turn on `A × Â` fixes the 256 points of `A[2]`,
   and the Lefschetz count needs the action on the fibres at those points (named, not done).
 
+## 5a. The pairing is a pair potential between roots: twist translates them, Fourier inverts them
+
+(Lean, `Hodge/PairPotential`.) For two characters on the theta line with roots `xᵢ`, `y_k` and weights `wᵢ`, `v_k`,
+`χ(E, F) = Σᵢ Σ_k wᵢ v_k (y_k − xᵢ)^g` (`pairing_is_pair_potential`): the self-pairing of §5 is the case `E = F`. It reads only
+differences of roots.
+
+- **The symmetries.** A twist by `cΘ` translates every root by `c`; Fourier sends `x` to `−1/x` with the weight factor `x^g`; and
+  every unimodular `x ↦ (ax + b)/(cx + d)` with the factor `(cx + d)^g` keeps every pair term (`mobius_keeps_every_pair`,
+  `twist_keeps_every_pair`, `fourier_keeps_every_pair`). Characters are the binary forms of degree `g`, a root is a point of
+  their rational normal curve, and the pairing is their one invariant form: symmetric in even dimension, alternating in odd
+  (`exchange_parity`).
+- **What each keeps (Noether).** Translation gives closed forces, `Σᵢ Σ_k wᵢ w_k (xᵢ − x_k)^{g−1} = 0` in even dimension
+  (`forces_close`): `χ(E, E(tΘ))` is even in `t`. A turn `(ax + b)/(−bx + a)` fixes `±i` (`turn_fixes_i`); on the secant through
+  them it keeps the product of the two weights and moves their phase by `g` times its angle (`turn_keeps_weight_product`), which
+  is why a turn of order `n` closes on an object only where the phase does (§5's clocks). A secant is the fixed pair of a
+  one-parameter group: of a turn when its roots are conjugate, of a boost when they are real.
+- **Closure on fourfolds** (standard, not re-proved here: Donaldson and Thomas 1998, Borisov and Joyce 2017, Oh and Thomas
+  2023). With trivial canonical class in dimension four, Serre's pairing on `Ext²` is a nondegenerate quadratic form and the
+  obstruction map lands on its null cone, so the conditions on an object are half of `ext²`: `1 − χ/2 = 1 − Δ²` for the
+  rank-two winding with unit weights, −8, −15, −48 at `Δ` = 3, 4, 7. Halved, the count is still negative: a winding on a
+  fourfold stands only where a symmetry makes its obstruction vanish identically, and the symmetry at hand is the turn that
+  fixes its root pair. In dimension six the middle pairing is alternating and carries no first-order condition (§5).
+- **Reading, not proved:** the Chern character is the trace of the exponential of the curvature, a class function, so it is a
+  face in the sense of the conservation of faces (carrying conjugates the curvature); an object follows a deformation of the
+  variety only if that deformation keeps the face of type `(p, p)`, and where the trace map from `Ext²` to the faces is
+  injective (semiregularity, Buchweitz and Flenner 2003) that is also enough. The windings of §5 have more `ext²` than faces
+  (at least 32 against 28 on a fourfold), so their obstruction has a part no face reads.
+
 ## 6. Owners
 
-Lean: `HNN/SpellingAndMeaning` (nine theorems), `Hodge/WindingSelfPairing` (ten). Atlas:
+Lean: `HNN/SpellingAndMeaning` (nine theorems), `Hodge/WindingSelfPairing` (ten), `Hodge/PairPotential` (eight). Atlas:
 `hnn.spelling-closes-tokenization-cycles-and-the-rest-is-a-shared-lexicon`,
-`hodge.winding-self-pairing-changes-sign-with-half-the-dimension`. Receipts as above; the tensors themselves are not committed.
+`hodge.winding-self-pairing-changes-sign-with-half-the-dimension`,
+`hodge.pairing-is-a-pair-potential-between-roots`. Receipts as above; the tensors themselves are not committed.
