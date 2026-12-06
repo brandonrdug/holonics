@@ -1023,3 +1023,21 @@ The lineage this reading belongs to: October 28's participation (heads that lock
 3.1 to 7.9 times the lap with no gain on held text, its heads collapsing onto one site where the gradient that would teach them
 where to look vanishes); November 1's field, whose crib failure a navigator's own clock met by hand; and today's navigators, a head
 locked at one site with founding's balance locating the lock (§38 to §43).
+
+## 45. Founding's sources drawn by what each names alone builds a worse structure (POOL), and what stands by hand on the path
+
+An arm drew each trial's base source by the news its value-against-arrival table names past the best single unit, read on the last
+lap's stream: each ring's site of each unit behind, the locked ring, and the navigators together. These weights replaced the fixed
+odds (`POOL_P`, `POOL.GUESS`; with the walk over her store and navigators; the control is RDR's RN). The held rows read 1.7399 at lap
+250 against RN's 1.5168, and 1.4448 at lap 2750 against 1.3769. The worlds' rows whole over laps 2000 to 2750 numbered 6, against
+RN's 7. A source weighed alone is not what it adds to the part it joins, so the draw founds parts that repeat each other's evidence.
+Guess (at least 20 rows whole, the held rows at or under RN's): missed. The change leaves the line and its code is removed.
+
+On the machine's own path the following stand by hand, by number or by a mean. Each went to the formal thread for its law on
+December 6 (Brandon, 8:30 PM: no word in place of a mechanic).
+- The walkers' exponent steps are merged by their mean across the card's blocks.
+- A site's counts take one an arrival and halve together at 255.
+- Founding draws up to 24 trials a lap by fixed odds.
+- The navigators' landmarks are the 16 heaviest self-anchored walks, their draw is among the 32 heaviest, and a unit's tension is the
+  news of the 4 places after it.
+- The walk over her store sets its rate by a lap's mean news a place and shares set by command.
