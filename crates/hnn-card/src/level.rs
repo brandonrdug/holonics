@@ -142,6 +142,8 @@ pub struct CardLevel<'c> {
     pub dump: Option<String>,
     /// The warps' clock cycles by phase since last emptied: keys, lookups, the face and its steps, deposits, the rest of a place.
     pub cycles: [u64; 5],
+    /// The stores' turnover since last emptied: the sites halved at their fill and the sites displaced by a new one (level 0).
+    pub turn: [u64; 2],
     /// The activity of the sections since it was last emptied, a histogram a ring: the places by their reach, then by how many
     /// standing contacts hold them (`TRACE_W` words, as the kernel lays them out).
     pub trace: Vec<u64>,
@@ -204,12 +206,13 @@ impl<'c> CardLevel<'c> {
             out_news1: Buffer::zeroed(blocks as usize * 2)?,
             news1: (0, 0),
             out_trace: Buffer::zeroed(blocks as usize * TRACE_W)?,
-            out_flow: Buffer::zeroed(blocks as usize * 5)?,
+            out_flow: Buffer::zeroed(blocks as usize * 7)?,
             out_cycles: Buffer::zeroed(blocks as usize * 5)?,
             p0: Buffer::zeroed(NWF)?,
             out_p: Buffer::zeroed(blocks as usize * NWF)?,
             dump: None,
             cycles: [0; 5],
+            turn: [0; 2],
             trace: vec![0; TRACE_W],
         })
     }
@@ -378,7 +381,10 @@ impl<'c> CardLevel<'c> {
             *c += (0..self.blocks as usize).map(|b| oc[b * 5 + i]).sum::<u64>();
         }
         for (i, f) in level.flow.iter_mut().enumerate() {
-            *f += (0..self.blocks as usize).map(|b| of[b * 5 + i]).sum::<u64>();
+            *f += (0..self.blocks as usize).map(|b| of[b * 7 + i]).sum::<u64>();
+        }
+        for (i, t) in self.turn.iter_mut().enumerate() {
+            *t += (0..self.blocks as usize).map(|b| of[b * 7 + 5 + i]).sum::<u64>();
         }
         for (i, t) in self.trace.iter_mut().enumerate() {
             *t += (0..self.blocks as usize).map(|b| u64::from(ot[b * TRACE_W + i])).sum::<u64>();

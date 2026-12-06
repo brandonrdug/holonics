@@ -36,6 +36,124 @@ struct Slice {
     at: u64,
     stride: u64,
     clock: u128,
+    /// The slice's retained mass (`forget`): what the stores still hold of it, in places on `2^-16`, the opening's unit and every place
+    /// read, leaked over its lifetime; and the tick it was last leaked to.
+    mass: u64,
+    seen: u64,
+}
+
+/// [definition] The walk's estimates by slice, handed from the lap's loop to the cutting thread (the formal thread's record of
+/// December 6, §1a): each slice's lifetime `tau_s` in ticks (places cut) and its free directions `d_s` (on `2^-16` of a bit, a place
+/// times a place), zero where not yet read.
+#[derive(Clone, Default)]
+pub struct Law {
+    pub tau: Vec<u64>,
+    pub d: Vec<u64>,
+}
+
+/// The retained mass's unit: a place, on `2^-16`.
+const PLACE: u64 = 1 << holonics_hnn::word::FACE_BITS;
+
+/// [definition] A retained mass leaked over `k` ticks of a lifetime `tau`: `1 + (N - 1) (1 - 1/tau)^k`, the opening's unit kept
+/// (`retained_mass`); the factor's powers squared from it, multiplied from the lowest digit of `k`.
+pub fn leaked(mass: u64, tau: u64, k: u64) -> u64 {
+    if tau == 0 || k == 0 || mass <= PLACE {
+        return mass;
+    }
+    let mut f: Option<u64> = None;
+    let mut p = u64::MAX - u64::MAX / tau;
+    let mut k = k;
+    while k > 0 {
+        if k & 1 == 1 {
+            f = Some(f.map_or(p, |a| holonics_hnn::word::mulhi(a, p)));
+        }
+        p = holonics_hnn::word::mulhi(p, p);
+        k >>= 1;
+    }
+    PLACE + f.map_or(mass - PLACE, |f| holonics_hnn::word::mulhi(mass - PLACE, f))
+}
+
+/// [definition] The walk's estimator (the formal thread's record of December 6, §1a), read on the lap's loop. Each slice keeps its
+/// retained mass as the walk leaks it, and at every lap that read it the point (`1/(2 N_s)`, her news a place on it): a least-squares
+/// line through those points, five running sums, gives its free directions `d_s` (the slope, since the excess is `d_s/(2 N_s)`) and
+/// its floor. Its lifetime is read from the rise of its excess between two reads with laps unread between them, `alpha d/tau` with
+/// `alpha` one (`lifetime_from_rise`), pooled as the sum of the gaps' ticks over the sum of their rises in nats; until a rise is read,
+/// it is the stores' own lifetime, `1/(delta + h ln 2)` with `delta` the sites displaced and `h` the sites halved at their fill, a tick
+/// and a held site each (`agent-inferred`: a slice's sites turn over as the stores do).
+pub struct Estimate {
+    law: std::sync::Arc<std::sync::Mutex<Law>>,
+    mass: Vec<u64>,
+    sums: Vec<[i128; 5]>,
+    last: Vec<Option<(u64, u64, i64)>>,
+    rise: Vec<(u128, u128)>,
+    tick: u64,
+    lap: u64,
+}
+
+impl Estimate {
+    pub fn new(law: std::sync::Arc<std::sync::Mutex<Law>>, n: usize) -> Estimate {
+        Estimate { law, mass: vec![PLACE; n], sums: vec![[0; 5]; n], last: vec![None; n], rise: vec![(0, 0); n], tick: 0, lap: 0 }
+    }
+
+    /// One lap's reading: each slice's news summed and its places (`sums`), over `ticks` places cut in all; the stores' turnover in
+    /// the lap: the sites held, halved and displaced.
+    pub fn read(&mut self, sums: &[(i64, u64)], ticks: u64, held: u64, halved: u64, displaced: u64) -> Res<()> {
+        let mut law = self.law.lock().map_err(|_| "the walk's lock")?.clone();
+        // the stores' lifetime in ticks: held sites times the lap's ticks over the sites lost, a halving losing ln 2 of a site
+        let lost = u128::from(displaced) + ((u128::from(halved) * u128::from(holonics_hnn::word::LN2)) >> u64::BITS);
+        let store_tau = if lost == 0 { 0 } else { u64::try_from(u128::from(held) * u128::from(ticks) / lost).unwrap_or(u64::MAX) };
+        self.lap += 1;
+        let x_one: i128 = 1 << (2 * holonics_hnn::word::FACE_BITS + u8::BITS);
+        for (s, &(code, places)) in sums.iter().enumerate() {
+            if self.rise[s].1 == 0 {
+                law.tau[s] = store_tau;
+            }
+            self.mass[s] = leaked(self.mass[s], law.tau[s], ticks);
+            if places == 0 {
+                continue;
+            }
+            self.mass[s] += places << holonics_hnn::word::FACE_BITS;
+            let y = code / places as i64;
+            let x = x_one / (2 * i128::from((self.mass[s] >> holonics_hnn::word::FACE_BITS).max(1)));
+            let m = &mut self.sums[s];
+            for (v, a) in m.iter_mut().zip([1, x, i128::from(y), x * x, x * i128::from(y)]) {
+                *v += a;
+            }
+            let (n, sx, sy, sxx, sxy) = (m[0], m[1], m[2], m[3], m[4]);
+            let den = n * sxx - sx * sx;
+            let mut floor = None;
+            if n >= 3 && den > 0 {
+                let num = n * sxy - sx * sy;
+                if num > 0 {
+                    law.d[s] = u64::try_from(num * x_one / den).unwrap_or(u64::MAX);
+                }
+                floor = Some((sy - num * sx / den) / n);
+            }
+            // the rise of the excess over the laps the slice sat unread
+            if let (Some((lap0, t0, y0)), Some(b)) = (self.last[s], floor) {
+                let (e0, e1) = (i128::from(y0) - b, i128::from(y) - b);
+                if lap0 + 1 < self.lap && e0 > 0 && e1 > e0 {
+                    let up = holonics_hnn::word::lg(e1 as u64) - holonics_hnn::word::lg(e0 as u64);
+                    let r = &mut self.rise[s];
+                    r.0 += u128::from(self.tick + ticks - t0);
+                    r.1 += up as u128;
+                    // tau = ticks / (rise in bits times ln 2), the rise on 2^-16 of a bit
+                    let nats = (r.1 * u128::from(holonics_hnn::word::LN2)) >> u64::BITS;
+                    law.tau[s] = u64::try_from((r.0 << holonics_hnn::word::FACE_BITS) / nats.max(1)).unwrap_or(u64::MAX);
+                }
+            }
+            self.last[s] = Some((self.lap, self.tick + ticks, y));
+        }
+        self.tick += ticks;
+        *self.law.lock().map_err(|_| "the walk's lock")? = law;
+        Ok(())
+    }
+
+    /// The walk's state by slice, for its trace line: retained places, lifetime in ticks and free directions.
+    pub fn shown(&self) -> Res<String> {
+        let law = self.law.lock().map_err(|_| "the walk's lock")?;
+        Ok((0..self.mass.len()).map(|s| format!("{}:{},{},{}", s, self.mass[s] >> holonics_hnn::word::FACE_BITS, law.tau[s], law.d[s])).collect::<Vec<_>>().join(" "))
+    }
 }
 
 pub struct Diet {
@@ -49,6 +167,12 @@ pub struct Diet {
     /// Each slice's tension, the news a place it delivered in the last lap read (`2^-16` of a bit), shared with the lap's loop; zero
     /// where unread.
     pub tension: std::sync::Arc<std::sync::Mutex<Vec<u64>>>,
+    /// The walk with forgetting (`reader=2`, the formal thread's record of December 6, §1a): the slice read next the one whose read is
+    /// worth most, `q_s tau_s d_s / (2 N_s^2)`, its retained mass `N_s` leaked over its lifetime; the estimates come from the lap's loop
+    /// (`Estimate`), and the clock is the places cut.
+    forget: bool,
+    pub law: std::sync::Arc<std::sync::Mutex<Law>>,
+    tick: u64,
 }
 
 /// [definition] The golden stride of `m` pieces (the engine's `passage::golden_stride`): the stride nearest `m (sqrt 5 - 1)/2` that is
@@ -94,16 +218,57 @@ impl Diet {
                 off += len;
             }
             let stride = golden_stride(docs.len() as u64);
-            slices.push(Slice { name, share, file, docs, begun: 0, at: 0, stride, clock: 0 });
+            slices.push(Slice { name, share, file, docs, begun: 0, at: 0, stride, clock: 0, mass: PLACE, seen: 0 });
         }
         let total = slices.iter().map(|s| s.share).sum();
         let n = slices.len();
-        Ok(Diet { slices, total, rng: 0x9E37_79B9_7F4A_7C15 ^ seed, reader: false, tension: std::sync::Arc::new(std::sync::Mutex::new(vec![0; n])) })
+        let law = Law { tau: vec![0; n], d: vec![0; n] };
+        Ok(Diet {
+            slices,
+            total,
+            rng: 0x9E37_79B9_7F4A_7C15 ^ seed,
+            reader: false,
+            tension: std::sync::Arc::new(std::sync::Mutex::new(vec![0; n])),
+            forget: false,
+            law: std::sync::Arc::new(std::sync::Mutex::new(law)),
+            tick: 0,
+        })
     }
 
     /// The reader on (`reader`).
     pub fn read_by_tension(&mut self) {
         self.reader = true;
+    }
+
+    /// The walk with forgetting on (`reader=2`).
+    pub fn read_by_value(&mut self) {
+        self.reader = true;
+        self.forget = true;
+    }
+
+    /// [definition] The slice the walk with forgetting reads next (§1a): every slice's retained mass leaked to now, then the largest
+    /// `q_s tau_s d_s / (2 N_s^2)`, compared as its logarithm (`lg`, on `2^-16` of a bit) so no product leaves its word. A lifetime
+    /// not yet read is the longest one read (the walk's age where none is); free directions not yet read are the most read, so an
+    /// unread slice is read to learn them.
+    fn value_next(&mut self) -> Res<usize> {
+        let law = self.law.lock().map_err(|_| "the walk's lock")?.clone();
+        let now = self.tick;
+        for (s, sl) in self.slices.iter_mut().enumerate() {
+            sl.mass = leaked(sl.mass, law.tau[s], now - sl.seen);
+            sl.seen = now;
+        }
+        let tau_open = law.tau.iter().copied().max().filter(|&t| t > 0).unwrap_or(now.max(1));
+        let d_open = law.d.iter().copied().max().filter(|&d| d > 0).unwrap_or(1);
+        let lg = holonics_hnn::word::lg;
+        (0..self.slices.len())
+            .filter(|&i| !self.slices[i].docs.is_empty())
+            .min_by_key(|&i| {
+                let sl = &self.slices[i];
+                let tau = if law.tau[i] > 0 { law.tau[i] } else { tau_open };
+                let d = if law.d[i] > 0 { law.d[i] } else { d_open };
+                (2 * lg((sl.mass >> holonics_hnn::word::FACE_BITS).max(1)) - lg(u64::from(sl.share).max(1)) - lg(tau) - lg(d), i)
+            })
+            .ok_or_else(|| "no slice to read".into())
     }
 
     /// [definition] The next passage of the reader: the slice whose clock stands furthest behind, its current piece on the golden walk
@@ -116,7 +281,11 @@ impl Diet {
         let unread = if quota == 0 { 1 } else { (flux / quota).max(1) };
         let w: Vec<u128> = t.iter().map(|&v| if v > 0 { u128::from(v) } else { unread }).collect();
         let z: u128 = w.iter().zip(&self.slices).map(|(&w, s)| u128::from(s.share) * w).sum::<u128>().max(1);
-        let si = (0..self.slices.len()).filter(|&i| !self.slices[i].docs.is_empty()).min_by_key(|&i| (self.slices[i].clock, i)).ok_or("no slice to read")?;
+        let si = if self.forget {
+            self.value_next()?
+        } else {
+            (0..self.slices.len()).filter(|&i| !self.slices[i].docs.is_empty()).min_by_key(|&i| (self.slices[i].clock, i)).ok_or("no slice to read")?
+        };
         let sl = &mut self.slices[si];
         let m = sl.docs.len() as u64;
         let (off, len) = sl.docs[((u128::from(sl.begun % m) * u128::from(sl.stride)) % u128::from(m)) as usize];
@@ -127,6 +296,8 @@ impl Diet {
             (sl.begun, sl.at) = (sl.begun + 1, 0);
         }
         sl.clock += u128::from(take) * z / (u128::from(sl.share) * w[si]).max(1);
+        sl.mass += take << holonics_hnn::word::FACE_BITS;
+        self.tick += take;
         Ok((si, off + at, take))
     }
 
