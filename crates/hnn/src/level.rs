@@ -266,6 +266,13 @@ pub struct Contact {
     /// Each exponent's charge where its step is the collision (`Level::fuse`): its mass (held in `g2`) times its place, on the
     /// mass's grain, leaked as the mass is.
     pub wp: [[i64; BUCKETS]; DIGITS],
+    /// Under the arena, a standing contact's log-odds that it should stand (on `2^-16` of a bit): its candidate's at its founding,
+    /// then each lap's leave-one-out saving less its upkeep added to the carried odds after fixed share on the stand-rest switch
+    /// (`switch_carry`); it rests where they fall under zero (`Level::arena_lap`; the formal thread's record of December 6, §4a).
+    pub bank: i64,
+    /// Under the arena, the expected learning its sites carried over the lap (on `2^-16` of a bit, summed on the card): what a
+    /// part starting from fewer counts pays, added back to its evidence so the evidence reads the rate it keeps once learned (§4a).
+    pub learn: i64,
 }
 
 impl Contact {
@@ -305,6 +312,52 @@ impl Contact {
     pub fn mean(&self) -> i64 {
         self.sum / self.laps.max(1)
     }
+}
+
+/// [definition] A candidate of the arena (the formal thread's record of December 6, §4): a standing contact extended by one source,
+/// its share's logarithm (on `2^-16` of a bit, the population's shares summing to one) and its log-odds that it should stand (on
+/// `2^-16` of a bit): minus its description and the switch at its entry, then each lap it is stepped its saving over the standing
+/// mixture less its upkeep on the odds carried by fixed share (`switch_carry`).
+#[derive(Clone, Debug)]
+pub struct Candidate {
+    pub mask: u32,
+    pub nav: Navigator,
+    pub nav2: Option<Navigator>,
+    pub share: i64,
+    pub saving: i64,
+    /// Its odds when it was last put on the card: it stays there, its stores kept, until its odds found it or fall back under this.
+    pub entry: i64,
+}
+
+impl Candidate {
+    pub fn key(&self) -> u64 {
+        source_key(self.mask, self.nav, self.nav2)
+    }
+}
+
+/// [definition] Fixed share on a two-state switch (stand or rest), carried into the next lap (the formal thread's record of
+/// December 6, §4a): log-odds `L` (on `2^-16` of a bit) become `log2((1 - a) 2^L + a) - log2(a 2^L + 1 - a)`, `a = 1/k`, so the
+/// evidence a lap carries forward is capped near `log2 k` either way; each power read at the power table's grain (`ex`).
+pub fn switch_carry(l: i64, k: u64) -> i64 {
+    let one: u64 = 1 << crate::word::EX_PLACES;
+    let a = (one / k.max(2)).max(1);
+    let b = one - a;
+    let mul = |x: u64, y: u64| ((u128::from(x) * u128::from(y)) >> crate::word::EX_PLACES) as u64;
+    if l >= 0 {
+        let p = ex(-l);
+        lg((b + mul(a, p)).max(1)) - lg((a + mul(b, p)).max(1))
+    } else {
+        let p = ex(l);
+        lg((mul(b, p) + a).max(1)) - lg((mul(a, p) + b).max(1))
+    }
+}
+
+/// `log2` of a sum of powers of two given as logarithms on `2^-16` of a bit (the shares' normalizer): their largest plus the
+/// logarithm of the sum of each power under it, each at the power's grain (`ex`).
+fn log_sum(ls: impl Iterator<Item = i64> + Clone) -> i64 {
+    let top = ls.clone().max().unwrap_or(0);
+    let s: u64 = ls.map(|l| ex(l - top)).sum::<u64>().max(1);
+    top + lg(s) - (i64::from(crate::word::EX_PLACES) << FACE_BITS)
 }
 
 /// The delay rings a stream drives: a ring of length `n` (1 to `DELAYS`) presents the unit `n` places behind. `agent-inferred`: past
@@ -571,6 +624,12 @@ pub struct Level {
     pub rng: u64,
     pub founding: bool,
     pub events: Vec<String>,
+    /// Founding by the arena (the formal thread's record of December 6, §4): every standing contact extended by one source is a
+    /// candidate with a share, the trials are drawn by share, a trial's share is multiplied by two to its saving's bits on the lap,
+    /// fixed share keeps every candidate above a floor, and a trial is founded when its cumulative saving passes its description and
+    /// the switch's bits (`Level::arena_lap`). Off, by the fixed odds and each contact's balance.
+    pub arena: bool,
+    pub pool: Vec<Candidate>,
     pub founded: u32,
     pub rested: u32,
     /// Level 1, over the particles this level closes (empty of contacts unless given).
@@ -810,6 +869,8 @@ impl Level {
             rng: 0x243F_6A88_85A3_08D3,
             founding,
             events: Vec::new(),
+            arena: false,
+            pool: Vec::new(),
             founded: 0,
             rested: 0,
             upper: crate::upper::Upper::new(room.min(20)),
@@ -869,6 +930,8 @@ impl Level {
             nav,
             nav2,
             wp: [[0; BUCKETS]; DIGITS],
+            bank: 0,
+            learn: 0,
         });
     }
 
@@ -1153,13 +1216,28 @@ impl Level {
     /// holder of the stores empties (the CPU's in `end_lap`, the card's by its `purge`).
     pub fn decide(&mut self, measured: usize, loos: usize) -> Vec<bool> {
         self.lap += 1;
+        // the trials' savings over the lap, whole (the arena's evidence), before the rates are read off them
+        // with each one's learning added back (the formal record's §4a: the lap's expected learning increment)
+        let lap_save: Vec<i64> = self.contacts.iter().map(|c| c.save + c.learn).collect();
+        let lap_learn: Vec<i64> = self.contacts.iter().map(|c| c.learn).collect();
         for c in &mut self.contacts {
+            c.learn = 0;
             c.rate = if c.standing { c.loo / loos.max(1) as i64 } else { c.save / measured.max(1) as i64 };
             c.loo = 0;
             c.save = 0;
         }
         if !self.founding {
             return vec![false; usize::from(u16::MAX) + 1];
+        }
+        if self.arena {
+            let (price, total) = (self.room_price, self.total);
+            let upkeep = move |held: u64| -> i64 {
+                match price {
+                    Some(p) if total > 0 => ((i128::from(p) * i128::from(held)) / i128::from(total)) as i64,
+                    _ => 0,
+                }
+            };
+            return self.arena_lap(&lap_save, &lap_learn, measured, upkeep);
         }
         let mut cand: Vec<usize> = (0..self.contacts.len()).filter(|&i| !self.contacts[i].standing).collect();
         cand.sort_by_key(|&i| -self.contacts[i].rate);
@@ -1301,6 +1379,251 @@ impl Level {
         }
         self.contacts.retain(|c| !dead[c.uid as usize]);
         self.propose();
+        dead
+    }
+
+    /// [definition] The arena's positions: each standing contact extended by one base source (a ring of a unit behind, the locked
+    /// ring, the particles and level 1's names where they are read, a navigator of the bound read on the last lap's stream) or by
+    /// another standing contact's sources, at most `MOST_SOURCES` sources and two walkers, none a standing contact's key.
+    pub fn positions(&self) -> Vec<(u32, Navigator, Option<Navigator>)> {
+        let standing: Vec<&Contact> = self.contacts.iter().filter(|c| c.standing).collect();
+        let mut base: Vec<(u32, Option<Navigator>)> = (0..LAGS * DIGITS).map(|b| (1u32 << b, None)).collect();
+        base.push((COPY, None));
+        if self.particles {
+            base.extend([(UNIT1, None), (UNIT2, None), (OPEN, None)]);
+            if self.upper.by_futures {
+                base.extend([(NAME1, None), (INTENT, None)]);
+            }
+        }
+        if self.navigators {
+            base.extend(self.nav_spread.iter().map(|&(n, _)| (NAV, Some(n))));
+        }
+        let mut seen: std::collections::HashSet<u64> = self.contacts.iter().filter(|c| c.standing).map(Contact::key).collect();
+        let mut out = Vec::new();
+        let mut push = |mask: u32, nav: Navigator, nav2: Option<Navigator>, out: &mut Vec<(u32, Navigator, Option<Navigator>)>| {
+            let (nav, nav2) = if mask & NAV == 0 { (Navigator::default(), None) } else { (nav, nav2) };
+            if mask == 0 || mask.count_ones() > MOST_SOURCES {
+                return;
+            }
+            if seen.insert(source_key(mask, nav, nav2)) {
+                out.push((mask, nav, nav2));
+            }
+        };
+        for a in &standing {
+            for &(s, n) in &base {
+                if a.mask & s == s && s != NAV {
+                    continue;
+                }
+                match n {
+                    Some(n) if a.mask & NAV != 0 => {
+                        // a second walker joins the contact's own where it reads one (the junction), else the walk is its own
+                        if a.nav2.is_none() && a.nav != n {
+                            push(a.mask | NAV, a.nav, Some(n), &mut out);
+                        }
+                    }
+                    Some(n) => push(a.mask | NAV, n, None, &mut out),
+                    None => push(a.mask | s, a.nav, a.nav2, &mut out),
+                }
+            }
+            for b in &standing {
+                if b.mask & NAV != 0 && a.mask & NAV != 0 {
+                    let mut walkers: Vec<Navigator> = std::iter::once(a.nav).chain(a.nav2).collect();
+                    for n in std::iter::once(b.nav).chain(b.nav2) {
+                        if !walkers.contains(&n) {
+                            walkers.push(n);
+                        }
+                    }
+                    if walkers.len() <= 2 {
+                        push(a.mask | b.mask, walkers[0], walkers.get(1).copied(), &mut out);
+                    }
+                } else if b.mask & NAV != 0 {
+                    push(a.mask | b.mask, b.nav, b.nav2, &mut out);
+                } else {
+                    push(a.mask | b.mask, a.nav, a.nav2, &mut out);
+                }
+            }
+        }
+        out
+    }
+
+    /// [definition] One lap of the arena (the formal thread's record of December 6, §4, with its answers of the same night). Its
+    /// population is every position (`positions`), a new one entering at the floor. Each trial stepped this lap multiplies its share
+    /// by `2^S`, `S` its saving in bits over the standing mixture on the whole lap's arrivals (its prequential code, its learning in
+    /// it), and its log-odds take `S` less its upkeep on the odds carried by fixed share, opening at minus its description (the
+    /// positions naming its contact and source, `log2 K`) and the switch's `j = log2 K` bits; a trial whose odds pass zero is founded
+    /// (at capacity, only past the odds of the standing part of least odds and that part's switch, which then rests). A standing
+    /// part's odds take its leave-one-out saving less upkeep the same way, and the part of least odds under zero rests, one a lap
+    /// (§4a). Resting empties its stores, so revival relearns: that cost in the switch is owed. The shares are renormalized and mixed toward the floor by fixed share,
+    /// `m <- (1 - a) m + a / K` with `a = 2^-j`, `j = log2 K`, so a decayed candidate can revive. The next lap's trials are every
+    /// candidate above the floor where the card has room, else drawn by share without replacement (Thompson's draw, the share being
+    /// the posterior that the candidate explains best); a candidate not stepped keeps its share but for the mixing. A standing
+    /// contact rests by its balance as before. Returns the contacts whose sites are to be emptied.
+    fn arena_lap(&mut self, lap_save: &[i64], lap_learn: &[i64], places: usize, upkeep: impl Fn(u64) -> i64) -> Vec<bool> {
+        let lap = self.lap;
+        let mut dead = vec![false; usize::from(u16::MAX) + 1];
+        // the standing contacts' balances, and a rest by balance (as `decide_by_balance`)
+        for c in self.contacts.iter_mut().filter(|c| c.standing) {
+            let r = c.rate - upkeep(c.held);
+            c.laps += 1;
+            c.sum += r;
+            c.sq += r * r;
+            if c.laps >= i64::from(FILL) {
+                c.laps >>= 1;
+                c.sum >>= 1;
+                c.sq >>= 1;
+            }
+        }
+        // each standing contact's log-odds: the lap's leave-one-out saving less its upkeep on the odds carried by fixed share; the
+        // part of least odds under zero rests, one a lap (a twin's leave-one-out rises once its pair is gone)
+        let kk = self.pool.len().max(2) as u64;
+        for (i, c) in self.contacts.iter_mut().enumerate().filter(|(_, c)| c.standing) {
+            c.bank = (c.rate - upkeep(c.held)) * places as i64 + lap_learn[i] + switch_carry(c.bank, kk);
+        }
+        let restable = |c: &Contact| c.standing && c.mask != 0 && c.born + 1 < lap;
+        if let Some(i) = (0..self.contacts.len()).filter(|&i| self.rest_by_balance && restable(&self.contacts[i]) && self.contacts[i].bank < 0).min_by_key(|&i| self.contacts[i].bank) {
+            let c = &mut self.contacts[i];
+            self.events.push(format!("lap {lap} rests {} by its odds, {} bits", c.describe(), c.bank >> FACE_BITS));
+            c.standing = false;
+            dead[c.uid as usize] = true;
+            self.rested += 1;
+        }
+        // the evidence: each trial's share and cumulative saving
+        let at: HashMap<u64, usize> = self.pool.iter().enumerate().map(|(i, c)| (c.key(), i)).collect();
+        let k = self.pool.len().max(2) as u64;
+        let j = lg(k);
+        for (ci, c) in self.contacts.iter().enumerate() {
+            if c.standing || dead[c.uid as usize] {
+                continue;
+            }
+            if let Some(&pi) = at.get(&c.key()) {
+                let p = &mut self.pool[pi];
+                p.share += lap_save[ci];
+                p.saving = lap_save[ci] - upkeep(c.held) * places as i64 + switch_carry(p.saving, k);
+            }
+        }
+        // founding: the crossing of the cumulative saving over the description and the switch
+        let mut order: Vec<usize> = (0..self.contacts.len()).filter(|&i| !self.contacts[i].standing && !dead[self.contacts[i].uid as usize]).collect();
+        order.sort_by_key(|&i| at.get(&self.contacts[i].key()).map_or(0, |&pi| -self.pool[pi].saving));
+        let mut taken = 0;
+        for ci in order {
+            let Some(&pi) = at.get(&self.contacts[ci].key()) else { continue };
+            if self.pool[pi].saving <= 0 || taken == FOUND_MOST {
+                continue;
+            }
+            let nstand = self.contacts.iter().filter(|c| c.standing).count();
+            if nstand >= CAPACITY {
+                // at capacity a candidate displaces the standing contact of least odds where its own odds pass that part's and the
+                // displaced part's switch
+                let saving = self.pool[pi].saving;
+                let weakest = (0..self.contacts.len()).filter(|&i| restable(&self.contacts[i])).min_by_key(|&i| self.contacts[i].bank);
+                match weakest {
+                    Some(wi) if saving > self.contacts[wi].bank + j => {
+                        let w = &mut self.contacts[wi];
+                        self.events.push(format!("lap {lap} rests {}, odds {} bits", w.describe(), w.bank >> FACE_BITS));
+                        w.standing = false;
+                        dead[w.uid as usize] = true;
+                        self.rested += 1;
+                    }
+                    _ => continue,
+                }
+            }
+            taken += 1;
+            self.founded += 1;
+            let c = &mut self.contacts[ci];
+            self.events.push(format!("lap {lap} founds {} odds {} bits", c.describe(), self.pool[pi].saving >> FACE_BITS));
+            (c.standing, c.ever, c.born) = (true, true, lap);
+            (c.laps, c.sum, c.sq) = (0, 0, 0);
+            c.bank = self.pool[pi].saving;
+        }
+        self.contacts.retain(|c| !dead[c.uid as usize]);
+        // the population: every position, a new one at the floor, the founded and the lost gone
+        let positions = self.positions();
+        let old: HashMap<u64, Candidate> = self.pool.drain(..).map(|c| (c.key(), c)).collect();
+        let floor0 = -lg(positions.len().max(2) as u64) * 2;
+        self.pool = positions
+            .into_iter()
+            .map(|(mask, nav, nav2)| {
+                let key = source_key(mask, nav, nav2);
+                // a new candidate's odds open at minus its description and the switch, `2 log2 K`
+                old.get(&key).cloned().unwrap_or(Candidate { mask, nav, nav2, share: floor0, saving: floor0, entry: floor0 })
+            })
+            .collect();
+        // renormalize, then fixed share toward the floor a / K, a = 1 / K
+        let k = self.pool.len().max(2) as u64;
+        let z = log_sum(self.pool.iter().map(|c| c.share));
+        let unit = i64::from(crate::word::EX_PLACES) << FACE_BITS;
+        for c in &mut self.pool {
+            let m = ex((c.share - z).min(0));
+            let mixed = m - m / k + ((1u64 << crate::word::EX_PLACES) / (k * k)).max(1);
+            c.share = lg(mixed) - unit;
+        }
+        // the trials: those undecided stay on the card with their stores (their odds neither founded them nor fell back under their
+        // entry); the room left goes to every candidate above the floor, else drawn by share without replacement; a trial that
+        // leaves goes dormant, its odds kept and its stores released
+        // the card's room: the contacts a section holds (the standing contacts' capacity and the trials beside them) less the standing
+        let room = (CAPACITY + TRIAL).saturating_sub(self.contacts.iter().filter(|c| c.standing).count());
+        let floor = lg(((1u64 << crate::word::EX_PLACES) / (k * k)).max(1)) - unit;
+        let on: std::collections::HashSet<u64> = self.contacts.iter().filter(|c| !c.standing).map(Contact::key).collect();
+        let stay: Vec<usize> = (0..self.pool.len()).filter(|&i| on.contains(&self.pool[i].key()) && self.pool[i].saving >= self.pool[i].entry).take(room).collect();
+        let room = room - stay.len();
+        let mut picks: Vec<usize> =
+            (0..self.pool.len()).filter(|&i| !on.contains(&self.pool[i].key()) && self.pool[i].share > floor + (1 << FACE_BITS)).collect();
+        if picks.len() > room {
+            let mut w: Vec<u64> = picks.iter().map(|&i| ex((self.pool[i].share - z).min(0)).max(1)).collect();
+            let mut drawn = Vec::new();
+            while drawn.len() < room && !picks.is_empty() {
+                let total: u64 = w.iter().sum();
+                let mut x = self.rnd() % total.max(1);
+                let mut q = 0;
+                while q + 1 < w.len() && x >= w[q] {
+                    x -= w[q];
+                    q += 1;
+                }
+                drawn.push(picks.swap_remove(q));
+                w.swap_remove(q);
+            }
+            picks = drawn;
+        } else if picks.len() < room {
+            // the card's remaining room drawn among the rest by share (all at the floor alike)
+            let mut rest: Vec<usize> = (0..self.pool.len()).filter(|i| !picks.contains(i) && !on.contains(&self.pool[*i].key())).collect();
+            while picks.len() < room && !rest.is_empty() {
+                let q = (self.rnd() % rest.len() as u64) as usize;
+                picks.push(rest.swap_remove(q));
+            }
+        }
+        // the card's trials: those that stay keep their stores; the rest go, the new ones enter at their odds
+        for &i in &picks {
+            self.pool[i].entry = self.pool[i].saving;
+        }
+        picks.extend(stay);
+        let want: std::collections::HashSet<u64> = picks.iter().map(|&i| self.pool[i].key()).collect();
+        for c in &self.contacts {
+            if !c.standing && !want.contains(&c.key()) {
+                dead[c.uid as usize] = true;
+            }
+        }
+        self.contacts.retain(|c| !dead[c.uid as usize]);
+        let have: std::collections::HashSet<u64> = self.contacts.iter().map(Contact::key).collect();
+        let mut bank = navigators_read(&self.contacts);
+        for &i in &picks {
+            let p = self.pool[i].clone();
+            if have.contains(&p.key()) {
+                continue;
+            }
+            if p.mask & NAV != 0 {
+                let mut b2 = bank.clone();
+                for n in std::iter::once(p.nav).chain(p.nav2) {
+                    if !b2.contains(&n) {
+                        b2.push(n);
+                    }
+                }
+                if b2.len() > NAVS {
+                    continue;
+                }
+                bank = b2;
+            }
+            self.add_with(p.mask, p.nav, p.nav2, false, 0);
+        }
         dead
     }
 
@@ -1745,6 +2068,20 @@ pub fn describe(mask: u32) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Fixed share on the stand-rest switch carries at most about `log2 k` bits of odds either way, and keeps even odds even.
+    #[test]
+    fn a_switch_carries_its_odds_capped_by_its_positions() {
+        let k = 4096u64;
+        let cap = lg(k - 1);
+        for l in [100 * ONE, 40 * ONE, -40 * ONE, -100 * ONE] {
+            let c = switch_carry(l, k);
+            assert!((c.abs() - cap).abs() <= ONE / 64, "{l}: {c} against {cap}");
+            assert_eq!(c.signum(), l.signum());
+        }
+        assert!(switch_carry(0, k).abs() <= 2);
+        assert!((switch_carry(ONE, k) - ONE).abs() <= ONE / 64);
+    }
 
     /// A family opens a fresh store at its members' barycentre with mass one over their spread and the barycentre's uncertainty in
     /// series (the formal record's §3e): two heavy members a unit either side of zero give one nat a unit squared; members inside

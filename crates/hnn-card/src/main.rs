@@ -429,6 +429,9 @@ fn live(args: &[String]) -> Res<()> {
     if let Some(sd) = o.get("seed").and_then(|v| v.parse::<u64>().ok()) {
         lvl.rng ^= holonics_hnn::level::mix(sd, 2);
     }
+    // `arena=1`: founding by the arena (the formal record's §4): trials drawn by share, shares moved by the whole lap's saving,
+    // fixed share, founding at the crossing of the cumulative saving over the description and the switch
+    lvl.arena = o.get("arena").is_some_and(|v| v == "1");
     // `open=family`: fresh stores open at their family's barycentre with mass one over its spread (the formal record's §3e)
     lvl.family_open = o.get("open").is_some_and(|v| v == "family");
     // `leak=N`: the collision's stores leak `2^-N` a tick (the read of `LEAK_BITS`, a picked width)
@@ -566,7 +569,7 @@ fn live(args: &[String]) -> Res<()> {
                 }
             }
         }
-        let measured = streams * (places as usize - places as usize / 2);
+        let measured = if lvl.arena { streams * places as usize } else { streams * (places as usize - places as usize / 2) };
         let loos = streams * (places as usize).div_ceil(4);
         // the host's part of the lap, timed by piece: the census of the stores' slots (a sweep on the card), the decision, the purge
         let th = Instant::now();
