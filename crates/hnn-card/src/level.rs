@@ -119,7 +119,14 @@ pub struct Probe {
     pub foreign: Vec<u64>,
     pub reach: Vec<u8>,
     pub field: Vec<i32>,
+    /// Where asked (`CardLevel::probe_motion`), `MOTION_WORDS` a place: each contact's site on the first ring (-1 where it holds
+    /// none), then each contact's own flow over the three rings (the code the arrived unit sheds when that contact alone takes one
+    /// deposit of it, `2^-16` of a bit).
+    pub motion: Vec<i32>,
 }
+
+/// The motion's words a place (`Probe::motion`): a site and a flow for each of the level's contacts.
+pub const MOTION_WORDS: usize = 2 * MAXC;
 
 /// The card's side of a level: its stores, its streams' units behind, and the buffers a section reads and writes.
 pub struct CardLevel<'c> {
@@ -279,6 +286,11 @@ impl<'c> CardLevel<'c> {
     /// mass on the octets that are no text in `2^-48`, its reach on the first ring and its field. The streams' units behind are put
     /// back.
     pub fn probe(&mut self, level: &Level, input: &[u16]) -> Result<Probe> {
+        self.probe_motion(level, input, false)
+    }
+
+    /// A probe as `probe`, with the motion where `motion` (each contact's site on the first ring and its own flow, `Probe::motion`).
+    pub fn probe_motion(&mut self, level: &Level, input: &[u16], motion: bool) -> Result<Probe> {
         assert_eq!(input.len(), self.streams() * self.places as usize);
         self.upload(level)?;
         let saved = self.save_hist()?;
@@ -287,6 +299,8 @@ impl<'c> CardLevel<'c> {
         let foreign: Buffer<u64> = Buffer::zeroed(n)?;
         let reach: Buffer<u8> = Buffer::zeroed(n)?;
         let field: Buffer<i32> = Buffer::zeroed(n * FIELD_WORDS)?;
+        let mo: Option<Buffer<i32>> = if motion { Some(Buffer::zeroed(n * MOTION_WORDS)?) } else { None };
+        let mo_ptr: u64 = mo.as_ref().map_or(0, |b| b.ptr);
         let tables = Tables { t: [self.sites[0].ptr, self.sites[1].ptr, self.sites[2].ptr], room: self.rooms };
         let k = self.module.kernel("level_probe")?;
         let shared = self.warps * (DELAY_BYTES + NAV_BYTES) as u32;
@@ -311,10 +325,12 @@ impl<'c> CardLevel<'c> {
                 &foreign.ptr,
                 &reach.ptr,
                 &field.ptr,
+                &mo_ptr,
             ],
         )?;
         self.card.sync()?;
-        let out = Probe { code: self.code.all()?, foreign: foreign.all()?, reach: reach.all()?, field: field.all()? };
+        let motion = mo.map(|b| b.all()).transpose()?.unwrap_or_default();
+        let out = Probe { code: self.code.all()?, foreign: foreign.all()?, reach: reach.all()?, field: field.all()?, motion };
         self.load_hist(&saved)?;
         Ok(out)
     }

@@ -163,8 +163,11 @@ fn probe_rows(lvl: &Level, cl: &mut level::CardLevel, rows: &[store::Row]) -> Re
 /// The field's ruler (`live … field=1`): at every place of `rows`, read on the card with no deposit, each ring's code and the face's
 /// expected code there (2^-16 of a bit, along the arrived word), the reach and the deepest contact with a site on the first ring, and
 /// every contact with one (two words of bits); `from[r]` is the place where row `r`'s continuation starts (its prompt before it).
-/// Written whole to `path`, a line a place, for a ruler that reads the field part by part.
-fn field_rows(lvl: &Level, cl: &mut level::CardLevel, rows: &[store::Row], from: &[usize], path: &str) -> Res<()> {
+/// Written whole to `path`, a line a place, for a ruler that reads the field part by part. Where `motion` names a file, the motion
+/// beside it, a line a place: each contact holding the place as `index:site:flow` (its site on the first ring, and the code the
+/// arrived unit sheds when it alone takes one deposit of it), so a ruler can draw a deposit's path from the places that charged a site
+/// to the places that read it.
+fn field_rows(lvl: &Level, cl: &mut level::CardLevel, rows: &[store::Row], from: &[usize], path: &str, motion: Option<&str>) -> Res<()> {
     let streams = cl.streams();
     let places = cl.places as usize;
     let fw = level::FIELD_WORDS;
@@ -172,6 +175,8 @@ fn field_rows(lvl: &Level, cl: &mut level::CardLevel, rows: &[store::Row], from:
         "label\tplace\tfrom\toctet\tcode5\tcode7\tcode9\tent5\tent7\tent9\treach\tdeep\thold\theat5\theat7\theat9\tflow5\tflow7\tflow9\t\
          loud5\tloud7\tloud9\ttense1\theat1\ttense2\theat2\n",
     );
+    let mut mt = String::from("label\tplace\tholders (index:site:flow)\n");
+    let mw = level::MOTION_WORDS;
     for (ci, chunk) in rows.chunks(streams).enumerate() {
         let mut input = vec![level::NONE; streams * places];
         for (s, row) in chunk.iter().enumerate() {
@@ -179,10 +184,15 @@ fn field_rows(lvl: &Level, cl: &mut level::CardLevel, rows: &[store::Row], from:
                 input[s * places + j] = u16::from(u) | if j == 0 { level::START } else { 0 };
             }
         }
-        let level::Probe { reach, field, .. } = cl.probe(lvl, &input)?;
+        let level::Probe { reach, field, motion: mo, .. } = cl.probe_motion(lvl, &input, motion.is_some())?;
         for (s, row) in chunk.iter().enumerate() {
             for j in 1..row.text.len().min(places) {
                 let i = s * places + j;
+                if motion.is_some() {
+                    let m = &mo[i * mw..(i + 1) * mw];
+                    let held: Vec<String> = (0..mw / 2).filter(|&c| m[c] >= 0).map(|c| format!("{c}:{}:{}", m[c], m[mw / 2 + c])).collect();
+                    mt.push_str(&format!("{}\t{j}\t{}\n", row.label, held.join(" ")));
+                }
                 let f = &field[i * fw..(i + 1) * fw];
                 t.push_str(&format!(
                     "{}\t{j}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{:08x}{:08x}\t{}\n",
@@ -205,6 +215,9 @@ fn field_rows(lvl: &Level, cl: &mut level::CardLevel, rows: &[store::Row], from:
         }
     }
     std::fs::write(path, t)?;
+    if let Some(mp) = motion {
+        std::fs::write(mp, mt)?;
+    }
     Ok(())
 }
 
@@ -212,7 +225,7 @@ fn field_rows(lvl: &Level, cl: &mut level::CardLevel, rows: &[store::Row], from:
 /// with what she wrote, and the contacts by their place in the level's order.
 fn field_at(lvl: &Level, cl: &mut level::CardLevel, held: &[store::Row], panel: &[store::Prompt], w: &[Vec<u8>], dir: &str) -> Res<()> {
     std::fs::create_dir_all(dir)?;
-    field_rows(lvl, cl, held, &vec![0; held.len()], &format!("{dir}/held.tsv"))?;
+    field_rows(lvl, cl, held, &vec![0; held.len()], &format!("{dir}/held.tsv"), Some(&format!("{dir}/held_motion.tsv")))?;
     let rows = |cont: &dyn Fn(usize) -> Vec<u8>| -> Vec<store::Row> {
         panel
             .iter()
@@ -225,8 +238,8 @@ fn field_at(lvl: &Level, cl: &mut level::CardLevel, held: &[store::Row], panel: 
             .collect()
     };
     let from: Vec<usize> = panel.iter().map(|p| p.prompt.len()).collect();
-    field_rows(lvl, cl, &rows(&|i| panel[i].reference.clone()), &from, &format!("{dir}/reference.tsv"))?;
-    field_rows(lvl, cl, &rows(&|i| w[i].clone()), &from, &format!("{dir}/written.tsv"))?;
+    field_rows(lvl, cl, &rows(&|i| panel[i].reference.clone()), &from, &format!("{dir}/reference.tsv"), Some(&format!("{dir}/reference_motion.tsv")))?;
+    field_rows(lvl, cl, &rows(&|i| w[i].clone()), &from, &format!("{dir}/written.tsv"), Some(&format!("{dir}/written_motion.tsv")))?;
     let mut t = String::from("index\tuid\tmask\tsources\tstanding\tborn\treads\n");
     for (i, c) in lvl.contacts.iter().enumerate() {
         t.push_str(&format!("{i}\t{}\t{:x}\t{}\t{}\t{}\t{}\n", c.uid, c.mask, c.mask.count_ones(), u8::from(c.standing), c.born, c.describe()));

@@ -2691,11 +2691,9 @@ mod tests {
     fn group_shares_are_shapleys_up_to_three_tips_and_sum_to_the_groups_saving() {
         // a game of up to three tips: v(A) the saving of the tips in A restored over all removed, on multiples of 12 so every
         // share is whole; Shapley's share against the two-point form
-        let mut g = 0x9E37_79B9_7F4A_7C15u64;
+        let mut g = 1u64;
         let mut draw = || {
-            g ^= g << 13;
-            g ^= g >> 7;
-            g ^= g << 17;
+            g = mix(g, 3);
             (g % 2001) as i64 - 1000
         };
         for m in 1..=3usize {
