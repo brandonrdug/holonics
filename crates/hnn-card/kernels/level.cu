@@ -214,14 +214,19 @@ __device__ __forceinline__ void step_exponent(int* w, u64* g2, i64 g) {
     if (now < -16 * (1ll << FB)) atomicMax(w, -16 * (1 << FB));
 }
 
-// The same step on a ratio's logarithm (level.rs `step_ratio`): F moves by F dphi, its covector F g, so it never crosses zero.
+// The same step on a ratio's logarithm (level.rs `step_ratio`): F moves to F (2 + dphi)/(2 - dphi), its covector F g, so it never
+// crosses zero.
+// The block's warps step one F at once, so the ratio is applied in one exchange to F as it stands: a sum of moves each read
+// against an earlier F could carry it across zero.
 __device__ __forceinline__ void step_ratio(int* w, u64* g2, i64 g) {
-    const i64 f = *w;
-    const i64 df = f * root_square(g2, (f * g) >> FB) / (1ll << FB);
-    int old = atomicAdd(w, (int)df);
-    i64 now = (i64)old + df;
-    if (now > 16 * (1ll << FB)) atomicMin(w, 16 * (1 << FB));
-    if (now < -16 * (1ll << FB)) atomicMax(w, -16 * (1 << FB));
+    const i64 one = 1ll << FB;
+    const i64 dp = root_square(g2, ((i64)*w * g) >> FB);
+    int cur = *w, seen;
+    do {
+        seen = cur;
+        const i64 nf = min(max((i64)seen * (2 * one + dp) / (2 * one - dp), -16 * one), 16 * one);
+        cur = atomicCAS(w, seen, (int)nf);
+    } while (cur != seen);
 }
 
 // The collision's constants (hnn level.rs `Leak`): ln 2 in 2^-64, the leak's powers lambda^(2^i) in 2^-64, and whether the

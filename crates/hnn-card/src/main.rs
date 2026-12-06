@@ -1131,6 +1131,9 @@ fn check(args: &[String]) -> Res<()> {
     }
     // the CPU's section closes as the card's does (the card's closes inside `section`)
     cpu.close_section(u64::from(places));
+    if cpu.log_face {
+        cpu.fix_gauge();
+    }
     let input: Vec<u16> = text.iter().enumerate().map(|(j, &u)| u16::from(u) | if j == 0 { level::START } else { 0 }).collect();
     let gpu_code = cl.section(&mut gpu, &input, true)?;
     let differ = (0..places as usize).filter(|&j| i64::from(gpu_code[j]) != cpu_code[j]).count();

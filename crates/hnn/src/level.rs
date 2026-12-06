@@ -846,12 +846,14 @@ pub struct Level {
 /// (docs/THE_LEVEL.md, the step).
 /// [definition] The same step taken on a ratio's logarithm (the formal thread's answer of December 6, 14:03 UTC): the face's exponent
 /// by reach `F` is a scale, a ratio, whose coordinate is `phi = ln F`; its covector is `F g`, its root square is held in `g2`, and
-/// `F` moves by `F dphi` (rounded toward zero), so it never reaches zero nor crosses it, and the sign the pair `(F, w)` could trade
-/// across zero (`z = F sum w ell` is even in the pair) is carried by the contacts' exponents alone.
+/// `F` moves to `F (2 + dphi)/(2 - dphi)` (the Cayley ratio: `e^dphi` to second order, positive for `|dphi| < 2`, which the root
+/// square's move keeps under a quarter, and a step of `x` then `-x` returns `F` exactly up to its rounding toward zero), so it never
+/// reaches zero nor crosses it, and the sign the pair `(F, w)` could trade across zero (`z = F sum w ell` is even in the pair) is
+/// carried by the contacts' exponents alone.
 pub fn step_ratio(w: &mut i32, g2: &mut u64, g: i64) {
     let f = i64::from(*w);
     let dp = root_square(g2, (f * g) >> FACE_BITS);
-    *w = (f + f * dp / ONE).clamp(-16 * ONE, 16 * ONE) as i32;
+    *w = (f * (2 * ONE + dp) / (2 * ONE - dp)).clamp(-16 * ONE, 16 * ONE) as i32;
 }
 
 pub fn step(w: &mut i32, g2: &mut u64, g: i64) {
@@ -1214,6 +1216,51 @@ impl Level {
 
     /// The contact each contact extends: the deepest standing contact whose sources are a proper part of its own (the lowest index
     /// on a tie), none for the contact of no sources. Read where `by_gain`.
+    /// [definition] The face's gauge fixed once a section, after the walkers' exponents are merged (where `log_face`) (the formal thread's answer of December 6, 14:03 UTC): `z = F sum w ell`
+    /// keeps one flat direction, `(F, w) -> (a F, w / a)`, along which the step on `ln F` and the contacts' steps on `w` drift (at one
+    /// fixed structure the face's `F` fell to 0.005-0.1 past reach three while the contacts' `w` rose to their bound of 16). On each
+    /// ring the standing contacts' exponents are divided by their mean size (over the charge octaves a step has reached) and every
+    /// reach's `F` multiplied by it, so the face is unchanged; each exponent's running square, held in its own units, takes the
+    /// factor's square, and `F`'s (held on `ln F`) none. A reach not yet reached opens at the nearest reached reach's `F`.
+    pub fn fix_gauge(&mut self) {
+        for k in 0..DIGITS {
+            let (mut sum, mut n) = (0i128, 0i128);
+            for c in self.contacts.iter().filter(|c| c.standing) {
+                for b in 0..BUCKETS {
+                    if c.g2[k][b] > 0 {
+                        sum += i128::from(c.w[k][b]).abs();
+                        n += 1;
+                    }
+                }
+            }
+            if n == 0 || sum == 0 {
+                continue;
+            }
+            let a = (sum / n).max(1);
+            let one = i128::from(ONE);
+            for c in &mut self.contacts {
+                for b in 0..BUCKETS {
+                    c.w[k][b] = (i128::from(c.w[k][b]) * one / a) as i32;
+                    c.g2[k][b] = (u128::from(c.g2[k][b]) * (a * a) as u128 / (one * one) as u128).min(u128::from(u64::MAX)) as u64;
+                }
+            }
+            for r in 0..REACH {
+                self.face_w[k][r] = (i128::from(self.face_w[k][r]) * a / one).clamp(-16 * one, 16 * one) as i32;
+            }
+            // a reach no step has reached opens at the nearest reached one below it (above, where none is below), not at the
+            // gauge's running product
+            let reached: Vec<usize> = (0..REACH).filter(|&r| self.face_g2[k][r] > 0).collect();
+            if let (Some(&lo), false) = (reached.first(), reached.is_empty()) {
+                for r in 0..REACH {
+                    if self.face_g2[k][r] == 0 {
+                        let near = reached.iter().copied().filter(|&q| q < r).last().unwrap_or(lo);
+                        self.face_w[k][r] = self.face_w[k][near];
+                    }
+                }
+            }
+        }
+    }
+
     /// The read forms exchanged: every contact's exponents and the face's with their other form, and the opening's mass with its
     /// own; a form not yet held opens at the one in use. Twice is none.
     pub fn swap_forms(&mut self) {

@@ -1,0 +1,437 @@
+LIVE_OPEN card=NVIDIA GeForce RTX 4080 SUPER free=1165426688 total=16769024000 rooms=[27, 27, 27] streams=1920 places=512 section_places=983040 contacts=25
+EVENT lap 2 founds locked-ring balance 154232 over 2 laps
+EVENT lap 2 founds 1back[9] balance 32135 over 2 laps
+EVENT lap 2 founds 1back[7] balance 24174 over 2 laps
+EVENT lap 2 founds 2back[9] balance 21338 over 2 laps
+EVENT lap 3 founds 3back[9] balance 12175 over 3 laps
+EVENT lap 3 founds 1back[5] balance 11748 over 3 laps
+EVENT lap 3 founds 4back[9] balance 11228 over 3 laps
+EVENT lap 3 founds 2back[7] balance 11136 over 3 laps
+EVENT lap 4 founds locked-ring 1back[9] balance 8437 over 2 laps
+EVENT lap 4 founds 5back[9] balance 7829 over 4 laps
+EVENT lap 4 founds 6back[9] balance 7502 over 4 laps
+EVENT lap 4 founds 7back[9] balance 7482 over 4 laps
+EVENT lap 5 founds 8back[9] balance 5862 over 5 laps
+EVENT lap 5 founds 3back[7] balance 5362 over 5 laps
+EVENT lap 5 founds locked-ring 1back[7] balance 5236 over 3 laps
+EVENT lap 5 founds 4back[7] balance 5055 over 5 laps
+EVENT lap 6 founds locked-ring 1back[9] 2back[9] balance 6611 over 2 laps
+EVENT lap 6 founds 5back[7] balance 3822 over 6 laps
+EVENT lap 6 founds 6back[7] balance 3695 over 6 laps
+EVENT lap 6 founds 7back[7] balance 3649 over 6 laps
+EVENT lap 7 founds 8back[7] balance 3053 over 7 laps
+EVENT lap 7 founds 2back[5] balance 2784 over 7 laps
+EVENT lap 7 founds locked-ring 2back[9] balance 2736 over 5 laps
+EVENT lap 7 founds 3back[5] balance 2224 over 7 laps
+EVENT lap 8 founds locked-ring 1back[7.9] balance 2168 over 2 laps
+EVENT lap 8 founds 5back[5] balance 1597 over 8 laps
+EVENT lap 8 founds 7back[5] balance 1518 over 8 laps
+EVENT lap 8 founds 6back[5] balance 1514 over 8 laps
+EVENT lap 9 founds 8back[5] balance 1298 over 9 laps
+EVENT lap 9 founds 1back[7] 2back[9] balance 1200 over 7 laps
+EVENT lap 9 founds locked-ring 1back[7] 2back[7] balance 1136 over 3 laps
+EVENT lap 9 founds locked-ring 2back[7] balance 1135 over 6 laps
+EVENT lap 10 founds locked-ring 1back[9] 2back[9] 3back[5] balance 3102 over 2 laps
+EVENT lap 10 founds locked-ring 1back[7] 3back[5] balance 822 over 4 laps
+EVENT lap 10 founds locked-ring 1back[9] 2back[9] 8back[5] balance 614 over 3 laps
+EVENT lap 10 founds locked-ring 4back[9] balance 601 over 7 laps
+EVENT lap 11 founds 2back[5.7] balance 437 over 4 laps
+EVENT lap 11 founds locked-ring 1back[9] 5back[9] balance 431 over 5 laps
+EVENT lap 11 founds 1back[5] 2back[5] balance 390 over 8 laps
+EVENT lap 12 rests locked-ring 1back[9] 2back[9] 8back[5], balance 482 over 5 laps
+EVENT lap 12 founds locked-ring 1back[7] 3back[5.9] balance 1290 over 2 laps
+EVENT lap 13 rests 1back[5] 2back[5], balance 337 over 10 laps
+EVENT lap 13 founds locked-ring 1back[7.9] 2back[9] 3back[5] balance 844 over 2 laps
+EVENT lap 13 rests locked-ring 1back[9] 5back[9], balance 376 over 7 laps
+EVENT lap 13 founds locked-ring 1back[9] 2back[5.9] balance 681 over 2 laps
+EVENT lap 13 rests 2back[5.7], balance 466 over 6 laps
+EVENT lap 13 founds locked-ring 1back[7.9] 2back[7] balance 565 over 2 laps
+EVENT lap 14 rests locked-ring 1back[7] 3back[5], balance 462 over 8 laps
+EVENT lap 14 founds 1back[7] 2back[7.9] balance 1413 over 2 laps
+EVENT lap 15 rests locked-ring 4back[9], balance 453 over 12 laps
+EVENT lap 15 founds locked-ring 1back[9] 2back[9] 3back[5] 5back[9] balance 953 over 2 laps
+EVENT lap 15 rests locked-ring 1back[7.9] 2back[7], balance 496 over 4 laps
+EVENT lap 15 founds locked-ring 1back[9] 2back[5.9] 7back[9] balance 510 over 2 laps
+EVENT lap 18 rests locked-ring 2back[7], balance 493 over 14 laps
+EVENT lap 18 founds 1back[7] 2back[9] 3back[9] balance 845 over 2 laps
+EVENT lap 19 rests locked-ring 1back[7] 2back[7], balance 605 over 12 laps
+EVENT lap 19 founds locked-ring 1back[7.9] 2back[7.9] 3back[5] 5back[9] balance 771 over 2 laps
+EVENT lap 22 rests 8back[5], balance 548 over 21 laps
+EVENT lap 22 founds 1back[5.7] 2back[9] balance 620 over 2 laps
+EVENT lap 24 rests 6back[5], balance 515 over 23 laps
+EVENT lap 24 founds 1back[7] 2back[7.9] 3back[9] balance 1049 over 2 laps
+EVENT lap 24 rests 7back[5], balance 518 over 23 laps
+EVENT lap 24 founds locked-ring 1back[7.9] 2back[7.9] 3back[5] 4back[7] 5back[9] balance 858 over 2 laps
+EVENT lap 24 rests 5back[5], balance 545 over 23 laps
+EVENT lap 24 founds locked-ring 1back[7.9] 2back[7.9] 3back[5.9] 5back[9] balance 577 over 2 laps
+EVENT lap 26 rests locked-ring 1back[7.9] 2back[7.9] 3back[5.9] 5back[9], balance 456 over 4 laps
+EVENT lap 26 founds 1back[7] 2back[7.9] 3back[7.9] balance 1974 over 2 laps
+EVENT lap 30 rests 1back[7] 2back[9] 3back[9], balance 479 over 14 laps
+EVENT lap 30 founds 1back[5.7] 2back[7.9] 3back[7.9] balance 2293 over 2 laps
+EVENT lap 30 rests 3back[5], balance 525 over 29 laps
+EVENT lap 30 founds 1back[7] 2back[7.9] 3back[7.9] 8back[7] balance 778 over 2 laps
+EVENT lap 30 rests locked-ring 2back[9], balance 527 over 27 laps
+EVENT lap 30 founds locked-ring 1back[7.9] 2back[7.9] 3back[7.9] balance 660 over 2 laps
+EVENT lap 33 rests locked-ring 1back[9] 2back[9] 3back[5] 5back[9], balance 525 over 18 laps
+EVENT lap 33 founds 1back[5.7] 2back[7.9] 3back[7.9] 6back[5] balance 971 over 2 laps
+EVENT lap 34 rests 2back[5], balance 601 over 32 laps
+EVENT lap 34 founds 1back[5.7] 2back[7.9] 3back[7.9] 7back[7] balance 665 over 2 laps
+EVENT lap 38 rests 1back[7] 2back[7.9] 3back[7.9] 8back[7], balance 453 over 9 laps
+EVENT lap 38 founds 1back[5.7] 2back[7.9] 3back[7.9] 4back[9] 7back[7] balance 1543 over 2 laps
+EVENT lap 46 rests 1back[5.7] 2back[9], balance 422 over 25 laps
+EVENT lap 46 founds 1back[5.7] 2back[7.9] 3back[7.9] 4back[9] 6back[5] balance 530 over 2 laps
+HOLD 50 1:0:41 3:1:410 4:1:410 5:1:410 6:1:42478 7:1:328 8:1:410 9:1:328 10:1:246 11:1:328 13:1:410 14:1:410 15:1:328 18:1:328 21:1:410 22:1:410 23:1:328 24:1:328 25:1:328 26:2:238395 28:2:194204 29:2:2909 34:3:1102618 46:3:625860 52:4:2873879 62:4:2182152 70:4:2191739 78:5:4401214 84:3:18344 94:5:6996282 121:7:12999034 161:8:17277552 162:4:143222 173:5:457851 211:7:7034134 213:6:862418 242:7:2025286 244:7:2353362 283:8:4331432 336:8:2241950
+LAP 50 octets=49152000 standing=40 founded=60 rested=21 fill=0.1979 particles=0 l1_bits=0.000 ms_in=0 ms_card=152 ms=171 acts=1.3638 books=1.8425 code=1.0817 logic=1.2460 raster=0.6802 science=1.5806 theory=1.5567 wave=1.4261 web=1.5651 wikidata=0.8561 world=1.2124 all=1.3364 places=983040
+EVENT lap 51 rests 8back[7], balance 434 over 48 laps
+EVENT lap 51 founds 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 6back[5] balance 515 over 2 laps
+EVENT lap 55 rests locked-ring 1back[9] 2back[5.9] 7back[9], balance 408 over 39 laps
+EVENT lap 55 founds 1back[5.7] 2back[7.9] 3back[7.9] 4back[9] 7back[7.9] balance 440 over 2 laps
+EVENT lap 62 rests 7back[7], balance 360 over 59 laps
+EVENT lap 62 founds 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 5back[9] 6back[5] balance 623 over 2 laps
+EVENT lap 66 rests 6back[7], balance 348 over 62 laps
+EVENT lap 66 founds locked-ring 1back[whole] 2back[7.9] 3back[whole] 4back[9] 5back[9] 7back[7.9] balance 359 over 2 laps
+EVENT lap 87 rests 5back[7], balance 270 over 82 laps
+EVENT lap 87 founds 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 5back[9] 6back[5] 7back[7] balance 374 over 2 laps
+HOLD 100 1:0:41 3:1:410 4:1:410 5:1:410 6:1:43962 7:1:328 8:1:410 9:1:328 10:1:246 13:1:410 14:1:410 18:1:328 21:1:410 22:1:410 23:1:328 26:2:254681 28:2:206669 29:2:2911 34:3:1231756 46:3:714553 52:4:3386933 62:4:2610364 70:4:2663259 78:5:5624865 84:3:18391 121:7:19425806 161:8:29499802 162:4:154489 173:5:569873 211:7:12629985 213:6:1232519 242:7:3192013 244:7:3835896 283:8:8827156 336:8:7018985 366:9:8844826 397:9:12386284 460:10:12354464 483:13:33471563 634:11:9817245
+LAP 100 octets=98304000 standing=40 founded=65 rested=26 fill=0.5023 particles=0 l1_bits=0.000 ms_in=0 ms_card=168 ms=185 acts=1.1272 books=1.6358 code=0.9783 logic=0.8968 raster=0.6690 science=1.4484 theory=1.4629 wave=1.0124 web=1.4030 wikidata=0.6554 world=1.1507 all=1.1783 places=983040
+EVENT lap 115 rests 4back[7], balance 222 over 108 laps
+EVENT lap 115 founds 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 5back[9] 6back[5] 7back[7] 8back[9] balance 462 over 2 laps
+EVENT lap 118 rests 3back[7], balance 230 over 111 laps
+EVENT lap 118 founds 1back[whole] 2back[7.9] 3back[7.9] balance 250 over 2 laps
+HOLD 150 1:0:41 3:1:410 4:1:410 5:1:410 6:1:43908 8:1:410 9:1:328 10:1:246 13:1:410 14:1:410 21:1:410 22:1:410 23:1:328 26:2:251255 28:2:204579 29:2:2910 34:3:1210276 46:3:704932 52:4:3332037 62:4:2570156 70:4:2630900 78:5:5592622 84:3:18397 121:7:19734638 161:8:30698519 162:4:155609 173:5:584674 211:7:13363871 213:6:1290647 242:7:3368762 244:7:4061316 283:8:9654325 336:8:7946405 366:9:10471291 397:9:15145972 460:10:16515568 483:13:48272796 634:11:20937054 840:12:21131669 872:7:1150751
+LAP 150 octets=147456000 standing=40 founded=67 rested=28 fill=0.6350 particles=0 l1_bits=0.000 ms_in=0 ms_card=181 ms=200 acts=1.0291 books=1.6125 code=0.9279 logic=1.0781 raster=0.6591 science=1.3838 theory=1.4112 wave=1.0875 web=1.3586 wikidata=0.6596 world=1.0753 all=1.1429 places=983040
+EVENT lap 172 rests 8back[9], balance 173 over 162 laps
+EVENT lap 172 founds 1back[5.7] 2back[7.9] 3back[whole] 4back[5.9] 5back[9] 6back[5] 7back[7] 8back[9] balance 175 over 2 laps
+EVENT lap 189 rests 6back[9], balance 159 over 178 laps
+EVENT lap 189 founds locked-ring 1back[whole] 2back[7.9] 3back[whole] 4back[9] 5back[9] 6back[5] 7back[7.9] balance 183 over 2 laps
+HOLD 200 1:0:41 3:1:410 5:1:410 6:1:43676 8:1:410 9:1:328 10:1:246 13:1:410 21:1:410 22:1:410 23:1:328 26:2:248846 28:2:202572 29:2:2908 34:3:1189361 46:3:693293 52:4:3250062 62:4:2510267 70:4:2572827 78:5:5431512 84:3:18394 121:7:18926694 161:8:29343691 162:4:156035 173:5:589903 211:7:13054219 213:6:1304967 242:7:3384410 244:7:4077494 283:8:9691899 336:8:8090280 366:9:10752929 397:9:15592158 460:10:17323615 483:13:49528123 634:11:23639414 840:12:28798385 872:7:1428596 1234:13:15962998 1357:14:13818397
+LAP 200 octets=196608000 standing=40 founded=69 rested=30 fill=0.7496 particles=0 l1_bits=0.000 ms_in=0 ms_card=185 ms=202 acts=0.8686 books=1.6668 code=0.9108 logic=0.8566 raster=0.6530 science=1.3054 theory=1.4117 wave=0.9157 web=1.3185 wikidata=0.5004 world=1.0438 all=1.0843 places=983040
+EVENT lap 226 rests 7back[9], balance 133 over 212 laps
+EVENT lap 226 founds 1back[whole] 2back[7.9] 3back[7.9] 4back[5.9] 6back[5] balance 145 over 3 laps
+HOLD 250 1:0:41 3:1:410 6:1:43368 8:1:410 9:1:328 10:1:246 13:1:410 21:1:410 22:1:410 23:1:328 26:2:245728 28:2:200219 29:2:2909 34:3:1164970 46:3:681676 52:4:3152529 62:4:2438856 70:4:2498783 78:5:5213468 84:3:18400 121:7:17505465 161:8:26561643 162:4:156727 173:5:595064 211:7:12223333 213:6:1310879 242:7:3345318 244:7:4018018 283:8:9407810 336:8:7930927 366:9:10469687 397:9:15016076 460:10:16665897 483:13:43459289 634:11:22833668 840:12:28633385 872:7:1534333 1234:13:21809078 1357:14:27330074 1565:10:5081514
+LAP 250 octets=245760000 standing=40 founded=70 rested=31 fill=0.7946 particles=0 l1_bits=0.000 ms_in=0 ms_card=200 ms=216 acts=1.2663 books=1.6764 code=0.8861 logic=0.9302 raster=0.6512 science=1.2934 theory=1.3279 wave=1.4242 web=1.3359 wikidata=0.4998 world=1.0516 all=1.1183 places=983040
+TRACE 250 t=1796567437104 host_cpu_ms=220 wall_ms=217 held_ms=0 decide_ms=0 purge_ms=14 cycles_m=35997,398474,367570,77414,52797 flow=0,0,0,0,0 marks=20:986362,65:328197,74:212709,61:195227,6e:191205,6f:177874,73:173131,69:166656 read=227376,134305,126668,82089,81211,73153,75156,57583,14024,27008,84467 navs= reach=0,0,0,0,4,431,542,4917,6668,15103,51529,40736,17290,232234,613586,0,0,0,0 | 0,0,0,2,232,2281,1386,12146,14082,28111,72000,48005,22422,246132,536241,0,0,0,0 | 0,0,0,187,2719,5249,2388,24934,20149,32792,78492,50739,25128,243936,496327,0,0,0,0 holding=0,0,0,0,0,0,0,0,0,0,0,0,2,41,60,117,183,438,404,551,915,1416,2172,3209,4438,3969,20470,1691,2185,2739,3540,5133,8292,12634,20228,33955,43703,46030,92019,93402,579104,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 | 0,0,0,0,0,0,0,0,0,0,0,2,33,222,225,415,507,1006,900,1294,1960,2848,3641,4284,5235,5282,18631,4539,5907,7648,9418,12701,16525,21925,29846,42105,51222,54693,94575,96335,489116,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 | 0,0,0,0,0,0,0,0,0,0,0,58,297,642,543,1169,1510,2463,2441,2853,3447,4105,4924,5659,7111,7854,20421,8857,10363,11968,13898,17106,21048,25377,32179,44101,52858,56224,90072,93116,440376,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+HELD 250 books=1.7431 code=1.4231 logic=1.2047 science=1.6111 theory=1.4999 web=1.5888 wikidata=1.2394 all=1.4718 places=108105
+SCORE 250 persist:acts whole=0/16 lines=0/1,0/2,0/2,0/2,0/4,0/5,0/3,0/1,0/6,0/6,0/1,0/5,0/1,0/2,0/4,0/2 units=0,4,0,0,0,0,0,7,2,0,1,0,0,4,7,7
+SCORE 250 persist:books whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,1,0,0,0,0,0,0,0,1,2,5,0,2,1,0
+SCORE 250 persist:code whole=0/16 lines=0/8,0/6,0/15,0/6,0/4,0/14,0/6,0/12,0/6,0/16,0/13,0/10,0/9,0/10,0/6,0/8 units=3,0,0,1,1,0,2,14,0,2,10,0,2,3,0,1
+SCORE 250 persist:logic whole=0/16 lines=0/9,1/7,0/5,0/5,0/7,0/5,0/9,0/11,0/5,0/5,0/5,0/4,0/5,0/10,0/5,0/7 units=13,1,6,0,1,0,2,2,1,1,0,1,0,9,0,28
+SCORE 250 persist:raster whole=0/16 lines=0/9,0/9,0/9,0/9,0/9,0/9,0/10,0/10,0/10,0/10,0/10,0/9,0/10,0/9,0/9,0/9 units=6,8,12,7,15,14,1,1,1,1,1,7,1,19,7,8
+SCORE 250 persist:science whole=0/16 lines=0/3,0/2,0/3,0/3,0/3,0/3,0/4,0/4,0/4,0/2,0/2,0/1,0/1,0/1,0/3,0/5 units=0,0,0,0,0,10,3,0,15,2,0,1,0,1,0,0
+SCORE 250 persist:theory whole=0/16 lines=0/4,0/4,0/4,0/4,0/4,0/4,0/3,0/3,0/4,0/4,0/3,0/4,0/3,0/3,0/4,0/3 units=1,1,1,0,0,1,0,2,5,0,1,0,2,0,2,0
+SCORE 250 persist:wave whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,5,3,2,1,0,0,0,1,2,0,0,0,1,0,0
+SCORE 250 persist:web whole=0/16 lines=0/4,0/10,0/4,0/6,0/3,0/4,0/3,0/19,0/4,0/6,0/2,0/3,0/7,0/4,0/7,0/6 units=0,2,0,1,1,1,0,2,0,0,0,0,0,1,2,1
+SCORE 250 persist:wikidata whole=0/16 lines=0/8,0/3,0/4,0/2,0/8,0/4,0/6,0/6,0/6,0/10,0/4,0/9,0/10,0/3,0/7,0/6 units=0,17,20,0,0,1,0,3,2,2,1,0,3,2,0,0
+SCORE 250 terrain:close whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=4,4,7,7,4,4,4,4,5,4,7,2,3,4,4,3
+SCORE 250 terrain:copy whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+SCORE 250 terrain:difference whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0
+SCORE 250 terrain:product whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,1,0,0,0,0,0,0,0,0,2,0
+SCORE 250 terrain:reverse whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=4,0,2,0,0,2,2,0,0,0,0,0,0,0,0,0
+SCORE 250 terrain:sum whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+SCORE 250 world:unfolded-difference whole=0/16 lines=1/4,1/4,0/4,0/4,0/5,1/5,0/5,0/4,1/4,0/4,0/4,0/5,1/5,1/5,1/4,1/3 units=1,1,0,0,0,2,0,0,2,0,0,0,1,1,1,1
+SCORE 250 world:unfolded-product whole=0/16 lines=0/4,1/5,1/6,0/4,1/5,1/4,1/5,1/5,1/6,1/5,0/5,0/4,0/6,0/6,0/1,1/4 units=0,1,1,0,1,1,1,1,3,1,0,0,0,0,0,1
+SCORE 250 world:unfolded-quotient whole=0/16 lines=0/1,0/1,1/4,0/1,0/1,0/1,1/4,1/5,0/1,1/6,0/1,0/1,0/1,1/4,1/4,0/1 units=0,0,5,0,0,0,1,1,0,1,4,0,0,9,1,0
+SCORE 250 world:unfolded-sum whole=0/16 lines=1/5,1/5,1/3,1/4,1/4,1/4,0/1,1/3,1/4,0/1,1/5,1/5,0/3,0/5,1/5,1/5 units=1,1,1,1,10,1,1,1,2,0,1,1,0,0,1,1
+SCORE 250 world:worked-product whole=0/16 lines=0/8,0/8,0/17,0/14,1/14,0/17,0/11,0/17,0/11,1/17,1/11,0/14,0/11,1/8,0/8,0/14 units=0,0,0,0,1,0,0,0,0,1,1,0,0,1,0,0
+EVENT lap 262 rests 5back[9], balance 119 over 246 laps
+EVENT lap 262 founds 1back[5.7] 2back[7.9] 3back[7.9] 4back[9] 6back[5.9] balance 132 over 2 laps
+EVENT lap 291 rests 4back[9], balance 108 over 145 laps
+EVENT lap 291 founds 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 5back[7] 6back[5] balance 117 over 3 laps
+HOLD 300 1:0:41 3:1:410 6:1:42857 8:1:410 9:1:328 10:1:246 22:1:410 23:1:328 26:2:241966 28:2:197173 29:2:2909 34:3:1137460 46:3:662407 52:4:3055462 62:4:2362802 70:4:2420155 78:5:5007868 84:3:18398 121:7:16491937 161:8:24724765 162:4:155600 173:5:584462 211:7:11585290 213:6:1279657 242:7:3254679 244:7:3906857 283:8:9080431 336:8:7690697 366:9:10123184 397:9:14458947 460:10:16000853 483:13:39452766 634:11:21913350 840:12:27724259 872:7:1534339 1234:13:22917542 1357:14:29074252 1565:10:6551423 1798:9:6232881 1972:10:4445656
+LAP 300 octets=294912000 standing=40 founded=73 rested=34 fill=0.7894 particles=0 l1_bits=0.000 ms_in=0 ms_card=207 ms=226 acts=0.8691 books=1.5741 code=0.9312 logic=0.9681 raster=0.6542 science=1.3571 theory=1.3814 wave=0.8836 web=1.3093 wikidata=0.5266 world=1.0452 all=1.0966 places=983040
+EVENT lap 300 rests 2back[7], balance 101 over 154 laps
+EVENT lap 300 founds locked-ring 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 5back[9] 6back[5] 7back[7] 8back[9] balance 107 over 3 laps
+EVENT lap 307 rests 3back[9], balance 106 over 160 laps
+EVENT lap 307 founds 1back[whole] 2back[7.9] 3back[7.9] 4back[5.9] 6back[5] 7back[7.9] balance 117 over 3 laps
+EVENT lap 346 rests 1back[5], balance 87 over 197 laps
+EVENT lap 346 founds 1back[whole] 2back[7.9] 3back[7.9] 4back[7] balance 91 over 3 laps
+HOLD 350 1:0:41 6:1:42561 8:1:410 9:1:328 22:1:410 26:2:237869 28:2:194136 29:2:2908 34:3:1104476 46:3:643509 52:4:2935597 62:4:2272683 70:4:2327609 78:5:4755275 84:3:18395 121:7:15139063 161:8:22205921 162:4:154895 173:5:575696 211:7:10695074 213:6:1248895 242:7:3136263 244:7:3752564 283:8:8568313 336:8:7296639 366:9:9510168 397:9:13438116 460:10:14722157 483:13:33452700 634:11:19842172 840:12:24717394 872:7:1507149 1234:13:21009029 1357:14:25544459 1565:10:6668250 1798:9:6972791 1972:10:6846955 2038:13:18287821 2073:12:8867879 2342:8:1102941
+LAP 350 octets=344064000 standing=40 founded=75 rested=36 fill=0.8313 particles=0 l1_bits=0.000 ms_in=0 ms_card=217 ms=238 acts=1.0592 books=1.6311 code=0.8912 logic=0.8107 raster=0.5957 science=1.2796 theory=1.3325 wave=0.8437 web=1.3201 wikidata=0.5802 world=1.0303 all=1.0791 places=983040
+EVENT lap 362 rests 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 5back[7] 6back[5], balance 66 over 70 laps
+EVENT lap 362 founds 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 5back[9] 6back[5] 7back[9] balance 74 over 3 laps
+EVENT lap 363 rests locked-ring 1back[whole] 2back[7.9] 3back[whole] 4back[9] 5back[9] 6back[5] 7back[7.9], balance 80 over 165 laps
+EVENT lap 363 founds 1back[5.7] 2back[7.9] 3back[whole] 4back[5.9] 5back[9] 6back[5] 7back[5.7] 8back[9] balance 84 over 3 laps
+EVENT lap 376 rests 1back[whole] 2back[7.9] 3back[7.9] 4back[5.9] 6back[5], balance 76 over 144 laps
+EVENT lap 376 founds 1back[whole] 2back[7.9] 3back[7.9] 4back[7.9] balance 115 over 3 laps
+EVENT lap 393 rests 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 5back[9] 6back[5] 7back[9], balance 61 over 32 laps
+EVENT lap 393 founds 1back[whole] 2back[7.9] 3back[7.9] 4back[7.9] 6back[5.9] balance 74 over 4 laps
+HOLD 400 1:0:41 6:1:42431 8:1:410 9:1:328 22:1:410 26:2:236401 28:2:192697 29:2:2909 34:3:1095437 46:3:636980 52:4:2908597 62:4:2252537 70:4:2304537 78:5:4699648 84:3:18395 121:7:14901392 161:8:21809811 162:4:154795 173:5:574223 211:7:10555873 213:6:1244737 242:7:3122957 244:7:3736904 283:8:8521919 336:8:7272494 366:9:9480314 397:9:13396933 460:10:14696770 483:13:32999998 634:11:19927746 840:12:25051773 872:7:1529459 1234:13:22022149 1798:9:7959382 2038:13:22730988 2073:12:11516201 2342:8:2057972 2447:14:12575363 2535:9:2437816 2615:11:3935279
+LAP 400 octets=393216000 standing=40 founded=79 rested=40 fill=0.8115 particles=0 l1_bits=0.000 ms_in=0 ms_card=116 ms=118 acts=0.8926 books=1.5127 code=0.9532 logic=0.8168 raster=0.6219 science=1.2999 theory=1.3288 wave=1.2311 web=1.2857 wikidata=0.5693 world=1.0228 all=1.0800 places=983040
+EVENT lap 417 rests 2back[9], balance 75 over 135 laps
+EVENT lap 417 founds 1back[whole] 2back[7.9] 3back[whole] 4back[whole] 5back[9] 6back[5.9] 7back[5.7] 8back[9] balance 107 over 2 laps
+HOLD 450 1:0:41 6:1:42221 8:1:410 9:1:328 26:2:234547 28:2:191352 29:2:2908 34:3:1084019 46:3:633657 52:4:2862841 62:4:2220077 70:4:2274369 78:5:4618635 84:3:18397 121:7:14409088 161:8:20899632 162:4:155203 173:5:576417 211:7:10268099 213:6:1247644 242:7:3102453 244:7:3703696 283:8:8362212 336:8:7165279 366:9:9305501 397:9:13076038 460:10:14309621 483:13:31034726 634:11:19314717 840:12:24197852 872:7:1553153 1234:13:21591358 1798:9:8270696 2038:13:22766455 2073:12:12267725 2342:8:2354785 2447:14:14761071 2535:9:3152011 2615:11:6675271 2745:17:11197853
+LAP 450 octets=442368000 standing=40 founded=80 rested=41 fill=0.8417 particles=0 l1_bits=0.000 ms_in=0 ms_card=218 ms=238 acts=0.8775 books=1.4634 code=0.9172 logic=0.8521 raster=0.6209 science=1.2759 theory=1.2785 wave=0.9258 web=1.2909 wikidata=0.5869 world=1.0401 all=1.0588 places=983040
+EVENT lap 452 rests locked-ring 1back[7], balance 70 over 166 laps
+EVENT lap 452 founds locked-ring 1back[7.9] 2back[whole] 3back[7.9] balance 94 over 3 laps
+EVENT lap 472 rests 1back[5.7] 2back[7.9] 3back[whole] 4back[5.9] 5back[9] 6back[5] 7back[7] 8back[9], balance 70 over 155 laps
+EVENT lap 472 founds 1back[whole] 2back[7.9] 3back[7.9] 4back[7.9] 6back[5.9] 8back[7] balance 94 over 3 laps
+HOLD 500 1:0:41 6:1:42210 8:1:410 9:1:328 26:2:233902 29:2:2908 34:3:1075654 46:3:627504 52:4:2837586 62:4:2202059 70:4:2252968 78:5:4560950 84:3:18398 121:7:14222423 161:8:20629662 162:4:154765 173:5:572886 211:7:10152005 213:6:1239238 242:7:3079596 244:7:3675252 283:8:8302577 336:8:7122782 366:9:9254146 397:9:13013285 460:10:14245697 483:13:30799620 634:11:19294770 840:12:24319750 872:7:1556720 1798:9:8702995 2038:13:24388215 2073:12:13292628 2342:8:2553832 2447:14:16804527 2535:9:3575833 2615:11:7976453 2745:17:14979487 2918:8:4940964 3016:12:8231883
+LAP 500 octets=491520000 standing=40 founded=82 rested=43 fill=0.8190 particles=0 l1_bits=0.000 ms_in=0 ms_card=213 ms=232 acts=1.0321 books=1.6156 code=0.8922 logic=0.9286 raster=0.6252 science=1.2784 theory=1.1866 wave=0.1540 web=1.2921 wikidata=0.5375 world=1.0084 all=1.0445 places=983040
+TRACE 500 t=1796567493531 host_cpu_ms=240 wall_ms=232 held_ms=0 decide_ms=0 purge_ms=16 cycles_m=38944,441415,379363,106572,58494 flow=0,0,0,0,0 marks=20:995232,65:331048,74:214934,6e:197263,61:196656,6f:181723,69:173625,73:171620 read=228084,131795,134331,80181,85122,71631,72461,58810,13759,27397,79469 navs= reach=0,0,0,0,0,72,109,1526,3930,21460,12560,27953,75724,52853,52520,0,0,734333,0 | 0,0,0,3,38,797,660,5812,10257,41330,18962,39502,89453,56381,58457,0,0,661388,0 | 0,0,0,80,950,3610,1820,12600,17813,52827,21175,43726,92155,56984,59792,0,0,619508,0 holding=0,0,0,0,0,0,0,20,43,107,161,289,337,436,505,616,888,1329,1629,2183,2600,2870,3552,3832,4317,5449,18054,4618,6174,8304,10939,13676,17645,22035,28980,35567,41731,50874,82142,114267,496871,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 | 0,0,0,0,0,3,21,180,243,405,496,755,756,973,1185,1626,2122,2721,3286,3983,4477,4944,5851,6447,7446,9137,19581,9927,12258,15007,17679,20396,24468,28769,35667,41699,47413,55671,81896,109291,406261,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 | 0,0,0,0,0,56,262,724,561,959,1151,1750,1930,2257,2962,3465,4024,4639,5434,6268,6840,7686,8829,9490,10728,12448,21548,13228,15352,17458,19994,22865,26636,30910,37255,43052,48380,54643,75770,101590,361896,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+HELD 500 books=1.6983 code=1.3806 logic=1.1334 science=1.5521 theory=1.4243 web=1.5288 wikidata=1.1906 all=1.4151 places=108105
+SCORE 500 persist:acts whole=0/16 lines=0/1,0/2,0/2,0/2,0/4,0/5,0/3,0/1,0/6,0/6,0/1,0/5,0/1,0/2,0/4,0/2 units=0,3,0,1,0,3,1,7,2,0,0,0,0,3,2,7
+SCORE 500 persist:books whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,1,0,0,0,0,0,0,0,1,1,1,0,0,0,1
+SCORE 500 persist:code whole=0/16 lines=0/8,0/6,0/15,0/6,0/4,0/14,0/6,0/12,0/6,0/16,1/13,0/10,0/9,0/10,0/6,0/8 units=3,0,1,1,0,0,3,14,0,0,13,0,6,0,7,1
+SCORE 500 persist:logic whole=0/16 lines=0/9,1/7,0/5,0/5,0/7,0/5,0/9,0/11,0/5,0/5,0/5,0/4,0/5,0/10,0/5,0/7 units=13,1,5,1,1,0,2,2,0,1,0,0,0,8,0,28
+SCORE 500 persist:raster whole=0/16 lines=0/9,0/9,0/9,0/9,0/9,0/9,0/10,0/10,0/10,1/10,0/10,0/9,0/10,0/9,0/9,0/9 units=6,9,11,7,15,7,1,1,1,8,1,7,1,10,7,12
+SCORE 500 persist:science whole=0/16 lines=0/3,0/2,0/3,0/3,0/3,0/3,0/4,0/4,0/4,0/2,0/2,0/1,0/1,0/1,0/3,0/5 units=0,0,1,4,0,42,2,0,1,2,0,1,0,1,0,0
+SCORE 500 persist:theory whole=0/16 lines=0/4,0/4,0/4,0/4,0/4,0/4,0/3,0/3,0/4,0/4,0/3,0/4,0/3,0/3,0/4,0/3 units=0,1,1,0,0,1,1,0,0,0,0,0,3,0,1,0
+SCORE 500 persist:wave whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=2,2,3,0,0,1,0,0,4,0,0,0,1,1,0,0
+SCORE 500 persist:web whole=0/16 lines=0/4,0/10,0/4,0/6,0/3,0/4,0/3,0/19,0/4,0/6,0/2,0/3,0/7,0/4,0/7,0/6 units=0,2,0,0,0,1,0,4,0,0,4,0,0,0,11,1
+SCORE 500 persist:wikidata whole=0/16 lines=0/8,0/3,0/4,0/2,0/8,0/4,0/6,0/6,0/6,0/10,0/4,0/9,0/10,0/3,0/7,0/6 units=6,13,21,1,0,0,0,3,1,0,1,0,0,1,10,0
+SCORE 500 terrain:close whole=1/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,1/1,0/1,0/1,0/1 units=5,6,3,3,4,4,5,4,6,3,3,4,7,4,6,4
+SCORE 500 terrain:copy whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,2,0,0,0,2,0,0,0,0
+SCORE 500 terrain:difference whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0
+SCORE 500 terrain:product whole=2/16 lines=0/1,0/1,1/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,1/1,0/1,0/1 units=0,0,1,0,0,0,0,0,0,0,0,0,0,1,1,0
+SCORE 500 terrain:reverse whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,2,0,0,0,6,0,0,3,0,4,0,5,4,0
+SCORE 500 terrain:sum whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0
+SCORE 500 world:unfolded-difference whole=0/16 lines=1/4,0/4,1/4,1/4,1/5,1/5,0/5,1/4,1/4,0/4,1/4,1/5,0/5,0/5,1/4,1/3 units=1,0,1,1,1,2,0,1,1,0,1,1,0,0,1,2
+SCORE 500 world:unfolded-product whole=0/16 lines=1/4,1/5,1/6,0/4,0/5,0/4,1/5,1/5,0/6,0/5,1/5,0/4,0/6,0/6,0/1,0/4 units=1,1,1,0,0,0,1,1,0,0,1,0,0,0,0,0
+SCORE 500 world:unfolded-quotient whole=0/16 lines=0/1,0/1,1/4,0/1,0/1,0/1,1/4,1/5,0/1,1/6,0/1,0/1,0/1,1/4,1/4,0/1 units=0,0,5,0,0,0,9,5,0,5,0,0,0,5,1,0
+SCORE 500 world:unfolded-sum whole=0/16 lines=1/5,1/5,1/3,0/4,1/4,0/4,0/1,1/3,0/4,0/1,1/5,1/5,1/3,0/5,1/5,1/5 units=1,1,1,0,1,0,0,1,0,0,1,1,1,0,1,1
+SCORE 500 world:worked-product whole=0/16 lines=0/8,0/8,0/17,0/14,0/14,0/17,0/11,0/17,0/11,1/17,0/11,0/14,0/11,0/8,0/8,1/14 units=0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,3
+EVENT lap 501 rests 1back[whole] 2back[7.9] 3back[7.9] 4back[7.9] 6back[5.9], balance 71 over 105 laps
+EVENT lap 501 founds 1back[whole] 2back[7.9] 3back[whole] 4back[whole] 5back[9] 6back[5.9] 7back[whole] 8back[9] balance 82 over 3 laps
+EVENT lap 517 rests 1back[9], balance 68 over 229 laps
+EVENT lap 517 founds 1back[whole] 2back[7.9] 3back[whole] 4back[7.9] balance 79 over 3 laps
+HOLD 550 1:0:41 6:1:42143 9:1:328 26:2:232266 29:2:2908 34:3:1064284 46:3:619939 52:4:2796664 62:4:2169852 70:4:2219620 78:5:4474254 84:3:18401 121:7:13799005 161:8:19887479 162:4:154590 173:5:570090 211:7:9870338 213:6:1228278 242:7:3042990 244:7:3628733 283:8:8152294 336:8:7009640 366:9:9076541 397:9:12715981 460:10:13891474 483:13:29258158 634:11:18722969 840:12:23480021 872:7:1549287 1798:9:8725279 2038:13:23528819 2073:12:13326131 2342:8:2627985 2447:14:16950845 2535:9:3720053 2745:17:15643219 2918:8:5418022 3016:12:9861530 3157:18:11831720 3259:10:2399816
+LAP 550 octets=540672000 standing=40 founded=84 rested=45 fill=0.8412 particles=0 l1_bits=0.000 ms_in=0 ms_card=219 ms=237 acts=0.7764 books=1.5595 code=0.8739 logic=0.8831 raster=0.5635 science=1.2571 theory=1.1476 wave=1.1872 web=1.2497 wikidata=0.5783 world=0.9826 all=1.0374 places=983040
+EVENT lap 551 rests locked-ring 1back[9] 2back[5.9], balance 78 over 250 laps
+EVENT lap 551 founds 1back[whole] 2back[7.9] 3back[whole] 4back[7.9] 6back[5.9] balance 95 over 3 laps
+EVENT lap 570 rests 1back[5.7] 2back[7.9] 3back[7.9] 4back[9] 6back[5.9], balance 69 over 163 laps
+EVENT lap 570 founds 1back[whole] 2back[7.9] 3back[7.9] 4back[whole] 5back[9] 6back[5.9] 7back[7] 8back[7] balance 92 over 3 laps
+HOLD 600 1:0:41 6:1:41943 9:1:328 26:2:230937 29:2:2909 34:3:1056389 46:3:616324 52:4:2771127 62:4:2152852 78:5:4425103 84:3:18403 121:7:13540214 161:8:19405940 162:4:154630 173:5:569960 211:7:9702736 213:6:1227145 242:7:3026439 244:7:3606341 283:8:8062830 336:8:6943936 366:9:8963641 397:9:12519879 460:10:13655675 483:13:28187328 634:11:18361038 840:12:22976084 872:7:1555713 2038:13:23072903 2073:12:13485968 2342:8:2712254 2447:14:17205078 2535:9:3869753 2745:17:16198327 2918:8:5779189 3016:12:10773148 3157:18:13567415 3259:10:2983723 3445:12:5723013 3553:15:9335581
+LAP 600 octets=589824000 standing=40 founded=86 rested=47 fill=0.8938 particles=0 l1_bits=0.000 ms_in=0 ms_card=223 ms=239 acts=0.9589 books=1.5473 code=0.7662 logic=0.7164 raster=0.6284 science=1.2522 theory=1.1935 wave=1.1681 web=1.2528 wikidata=0.5037 world=0.9980 all=1.0038 places=983040
+EVENT lap 605 rests 1back[whole] 2back[7.9] 3back[7.9] 4back[5.9] 6back[5] 7back[7.9], balance 48 over 155 laps
+EVENT lap 605 founds locked-ring 1back[7.9] 2back[7.9] 3back[whole] 4back[7] 5back[9] balance 53 over 4 laps
+EVENT lap 619 rests 1back[whole] 2back[7.9] 3back[whole] 4back[whole] 5back[9] 6back[5.9] 7back[whole] 8back[9], balance 61 over 114 laps
+EVENT lap 619 founds 1back[whole] 2back[7.9] 3back[7.9] 4back[whole] 5back[9] 6back[5.9] 7back[7] 8back[7.9] balance 86 over 3 laps
+EVENT lap 649 rests locked-ring 1back[7.9] 2back[7.9] 3back[whole] 4back[7] 5back[9], balance 45 over 45 laps
+EVENT lap 649 founds 1back[whole] 2back[7.9] 3back[whole] 4back[whole] 5back[9] 6back[5.9] 7back[5.7] 8back[7.9] balance 82 over 3 laps
+HOLD 650 1:0:41 6:1:42034 9:1:328 26:2:232418 29:2:2909 34:3:1062297 46:3:618940 52:4:2790691 62:4:2164134 78:5:4464673 84:3:18396 121:7:13739773 161:8:19759136 162:4:154619 173:5:571061 211:7:9855065 213:6:1234086 242:7:3056015 244:7:3643285 283:8:8178403 336:8:7051173 366:9:9120251 397:9:12756979 460:10:13959560 483:13:29128485 634:11:18872610 840:12:23768586 872:7:1577416 2038:13:25114003 2342:8:2870144 2447:14:18834291 2535:9:4165354 2745:17:18125781 2918:8:6434793 3016:12:12359142 3259:10:3520466 3445:12:7320550 3553:15:13041222 3837:16:11035081 4027:18:4469420
+LAP 650 octets=638976000 standing=40 founded=89 rested=50 fill=0.8176 particles=0 l1_bits=0.000 ms_in=0 ms_card=218 ms=240 acts=0.8670 books=1.5204 code=0.9112 logic=0.8062 raster=0.6475 science=1.2289 theory=1.3385 wave=1.1177 web=1.2651 wikidata=0.5271 world=0.9924 all=1.0526 places=983040
+EVENT lap 692 rests 1back[5.7] 2back[7.9] 3back[whole] 4back[5.9] 5back[9] 6back[5] 7back[5.7] 8back[9], balance 65 over 183 laps
+EVENT lap 692 founds 1back[whole] 2back[7.9] 3back[whole] 4back[whole] 5back[9] 6back[5.9] 7back[7] 8back[7.9] balance 70 over 3 laps
+HOLD 700 1:0:41 6:1:41878 9:1:328 26:2:230870 29:2:2909 34:3:1056646 46:3:616158 52:4:2772816 62:4:2151987 78:5:4434117 84:3:18397 121:7:13582315 161:8:19482536 162:4:154799 173:5:572374 211:7:9765189 213:6:1235933 242:7:3050525 244:7:3634391 283:8:8146073 336:8:7033594 366:9:9090872 397:9:12684686 460:10:13882755 483:13:28480747 634:11:18716516 840:12:23516020 872:7:1588260 2038:13:24743855 2342:8:2935736 2535:9:4277926 2745:17:18465283 2918:8:6617332 3016:12:12828205 3259:10:3760227 3445:12:7951050 3553:15:14175432 3837:16:13407467 4027:18:12181924 4273:17:7379441
+LAP 700 octets=688128000 standing=40 founded=90 rested=51 fill=0.8405 particles=0 l1_bits=0.000 ms_in=0 ms_card=221 ms=240 acts=0.8447 books=1.5582 code=0.9060 logic=0.7516 raster=0.6284 science=1.2941 theory=1.1885 wave=1.0010 web=1.2912 wikidata=0.5211 world=0.9719 all=1.0434 places=983040
+HOLD 750 1:0:41 6:1:41916 9:1:328 26:2:230393 29:2:2909 34:3:1051584 46:3:611600 52:4:2755206 62:4:2138588 78:5:4390047 84:3:18396 121:7:13383633 161:8:19148643 162:4:154553 173:5:570223 211:7:9624125 213:6:1228999 242:7:3032285 244:7:3611706 283:8:8078863 336:8:6979406 366:9:9010000 397:9:12555189 460:10:13731069 483:13:27809724 634:11:18491430 840:12:23193516 872:7:1579646 2038:13:24302359 2342:8:2955355 2535:9:4321701 2745:17:18600152 2918:8:6688321 3016:12:13085875 3259:10:3884639 3445:12:8302664 3553:15:14811678 3837:16:14468438 4027:18:13790980 4273:17:11841569
+LAP 750 octets=737280000 standing=40 founded=90 rested=51 fill=0.8517 particles=0 l1_bits=0.000 ms_in=0 ms_card=221 ms=238 acts=0.9545 books=1.5508 code=0.9518 logic=0.8511 raster=0.5834 science=1.2595 theory=1.2558 wave=1.0796 web=1.3023 wikidata=0.5670 world=0.9767 all=1.0757 places=983040
+TRACE 750 t=1796567552467 host_cpu_ms=240 wall_ms=238 held_ms=0 decide_ms=0 purge_ms=15 cycles_m=40781,482669,386211,83593,63633 flow=0,0,0,0,0 marks=20:1019646,65:334252,74:215914,6e:195412,61:193748,6f:182672,73:175013,69:167940 read=230486,135832,129139,83047,80455,73739,73849,54225,13478,27094,81696 navs= reach=0,0,0,0,0,65,99,1185,3629,6332,32863,8468,91902,42790,0,19278,7940,79369,689120 | 0,0,0,4,41,758,604,4858,9771,13256,57524,11447,107553,42960,0,20555,9709,88967,615033 | 0,0,0,103,865,3374,1722,11608,16692,17614,69904,12011,109861,41831,0,20616,10480,92665,573694 holding=0,0,0,0,0,0,14,44,105,117,228,307,295,498,613,808,1283,1975,2534,3006,3802,3719,3674,3769,4537,5850,8444,21471,13127,17348,22324,27563,33237,33473,31439,29935,33599,44025,72942,96813,460122,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 | 0,0,0,0,4,20,186,181,341,398,624,811,943,1448,1707,2192,2977,4047,4492,5314,5918,6242,6755,7598,9296,11668,15189,26020,20650,24355,28112,32192,36837,36628,34390,33777,38293,48414,71126,91705,372190,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 | 0,0,0,0,63,230,640,526,908,1077,1628,2271,2832,3325,3815,4486,5422,6574,7147,7615,8719,9115,10059,11217,12886,14998,18139,27741,22614,25503,29287,33414,37266,36766,34694,34684,38753,47440,65567,84456,331163,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+HELD 750 books=1.6756 code=1.3473 logic=1.1033 science=1.5130 theory=1.4109 web=1.4993 wikidata=1.1589 all=1.3859 places=108105
+SCORE 750 persist:acts whole=0/16 lines=0/1,0/2,0/2,0/2,0/4,0/5,0/3,0/1,0/6,0/6,0/1,0/5,0/1,0/2,0/4,0/2 units=0,3,0,0,0,0,1,7,2,0,0,0,1,3,0,8
+SCORE 750 persist:books whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=1,0,3,0,0,1,0,0,0,0,1,5,0,2,1,0
+SCORE 750 persist:code whole=0/16 lines=1/8,0/6,0/15,0/6,0/4,0/14,0/6,0/12,0/6,0/16,0/13,0/10,0/9,0/10,0/6,0/8 units=30,13,6,1,0,0,2,1,4,1,7,0,16,0,0,2
+SCORE 750 persist:logic whole=0/16 lines=0/9,1/7,0/5,0/5,0/7,0/5,0/9,0/11,0/5,0/5,0/5,0/4,0/5,0/10,0/5,0/7 units=13,1,6,0,1,0,2,2,3,1,0,0,0,8,0,28
+SCORE 750 persist:raster whole=0/16 lines=0/9,0/9,0/9,0/9,0/9,0/9,0/10,0/10,0/10,1/10,0/10,0/9,0/10,0/9,0/9,0/9 units=6,9,12,7,15,14,1,1,1,9,1,7,1,19,7,4
+SCORE 750 persist:science whole=0/16 lines=0/3,0/2,0/3,0/3,0/3,0/3,0/4,0/4,0/4,0/2,0/2,0/1,0/1,0/1,0/3,0/5 units=0,0,0,2,0,42,3,0,5,2,0,1,0,1,0,0
+SCORE 750 persist:theory whole=0/16 lines=0/4,0/4,0/4,0/4,0/4,0/4,0/3,0/3,0/4,0/4,0/3,0/4,0/3,0/3,0/4,0/3 units=0,0,1,1,3,0,0,0,5,1,0,0,3,1,1,1
+SCORE 750 persist:wave whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=2,5,7,0,1,0,0,0,10,1,0,0,0,1,1,0
+SCORE 750 persist:web whole=0/16 lines=0/4,0/10,0/4,0/6,0/3,0/4,0/3,0/19,0/4,0/6,0/2,0/3,0/7,0/4,0/7,0/6 units=0,0,0,0,0,1,0,2,0,0,2,0,1,1,0,0
+SCORE 750 persist:wikidata whole=0/16 lines=0/8,0/3,0/4,0/2,0/8,0/4,0/6,0/6,0/6,0/10,0/4,0/9,0/10,0/3,0/7,0/6 units=0,17,16,0,0,0,0,3,2,0,1,0,0,5,0,0
+SCORE 750 terrain:close whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=3,3,4,3,4,3,4,3,4,3,4,4,6,5,4,4
+SCORE 750 terrain:copy whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,2,0,0,0,2,0,0,0,0,0,0,0,0
+SCORE 750 terrain:difference whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0
+SCORE 750 terrain:product whole=3/16 lines=0/1,0/1,1/1,0/1,1/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,1/1,0/1,0/1 units=1,0,1,1,2,0,0,0,0,0,0,0,0,1,0,0
+SCORE 750 terrain:reverse whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,2,0,4,4,5,0,0,0,4,0,0,0,0,2,0
+SCORE 750 terrain:sum whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,1,0,0,0,1,0,1,0,0,0,0
+SCORE 750 world:unfolded-difference whole=0/16 lines=1/4,0/4,1/4,1/4,1/5,1/5,1/5,0/4,1/4,0/4,1/4,0/5,1/5,1/5,1/4,0/3 units=1,0,2,1,1,1,1,0,1,0,2,0,1,1,1,0
+SCORE 750 world:unfolded-product whole=0/16 lines=0/4,0/5,0/6,0/4,0/5,1/4,1/5,1/5,1/6,1/5,1/5,0/4,1/6,1/6,0/1,1/4 units=0,0,0,0,0,1,1,1,1,1,1,0,1,1,0,3
+SCORE 750 world:unfolded-quotient whole=0/16 lines=0/1,0/1,1/4,0/1,0/1,0/1,1/4,1/5,0/1,1/6,0/1,0/1,0/1,1/4,1/4,0/1 units=0,4,1,0,0,0,1,1,0,5,0,0,0,5,5,0
+SCORE 750 world:unfolded-sum whole=0/16 lines=1/5,1/5,1/3,1/4,0/4,0/4,0/1,1/3,0/4,0/1,1/5,1/5,1/3,0/5,0/5,0/5 units=1,1,1,4,0,0,0,1,0,0,1,1,1,0,0,0
+SCORE 750 world:worked-product whole=0/16 lines=0/8,0/8,1/17,0/14,0/14,0/17,0/11,0/17,0/11,0/17,0/11,0/14,0/11,0/8,0/8,0/14 units=0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0
+FORMS 1 (the unit's own frequency) ring=0 sources=0 deposit=1.000,1.000,1.000,1.000,1.000,1.000,1.000,2.351 still=1.000,1.000,1.000,1.000,1.000,1.000,1.000,2.014
+FORMS 1 (the unit's own frequency) ring=1 sources=0 deposit=1.000,1.000,1.000,1.000,1.000,1.000,1.000,2.395 still=1.000,1.000,1.000,1.000,1.000,1.000,1.000,2.140
+FORMS 1 (the unit's own frequency) ring=2 sources=0 deposit=1.000,1.000,1.000,1.033,0.976,1.042,1.151,2.389 still=1.000,1.000,1.000,1.033,0.976,1.042,1.151,1.917
+FORMS 6 locked-ring ring=0 sources=1 deposit=0.000,0.148,0.211,0.296,0.510,0.784,0.978,0.794 still=0.000,0.125,0.194,0.276,0.482,0.751,0.947,0.903
+FORMS 6 locked-ring ring=1 sources=1 deposit=-0.000,1.279,1.457,1.695,1.674,1.560,1.426,1.092 still=-0.000,1.239,1.434,1.709,1.699,1.599,1.461,1.147
+FORMS 6 locked-ring ring=2 sources=1 deposit=-0.000,2.170,1.993,1.954,1.895,1.866,1.854,1.404 still=-0.000,2.081,1.873,1.809,1.635,1.522,1.456,1.180
+FORMS 9 1back[7] ring=0 sources=1 deposit=0.000,0.000,0.000,0.000,0.000,0.000,0.000,1.570 still=0.000,0.000,0.000,0.000,0.000,0.000,0.000,1.186
+FORMS 9 1back[7] ring=1 sources=1 deposit=0.000,0.000,0.000,0.000,0.000,0.043,0.207,1.441 still=0.000,0.000,0.000,0.000,0.000,0.043,0.207,1.074
+FORMS 9 1back[7] ring=2 sources=1 deposit=0.000,0.027,0.090,0.146,0.331,0.453,0.595,1.623 still=0.000,0.027,0.090,0.146,0.331,0.456,0.596,1.237
+FORMS 26 locked-ring 1back[9] ring=0 sources=2 deposit=0.001,0.418,0.442,0.517,0.574,0.607,0.730,0.614 still=0.001,0.355,0.391,0.473,0.511,0.518,0.573,0.667
+FORMS 26 locked-ring 1back[9] ring=1 sources=2 deposit=0.011,0.809,0.800,0.831,0.819,0.807,0.823,0.725 still=0.011,0.705,0.767,0.799,0.771,0.797,0.921,0.743
+FORMS 26 locked-ring 1back[9] ring=2 sources=2 deposit=0.017,0.954,0.913,0.999,1.145,1.320,1.375,0.796 still=0.017,0.639,0.642,0.633,0.641,0.699,0.780,0.761
+FORMS 29 1back[7] 2back[9] ring=0 sources=2 deposit=0.000,-0.002,-0.004,-0.007,0.014,0.044,0.116,1.607 still=0.000,-0.002,-0.004,-0.007,0.014,0.044,0.116,1.235
+FORMS 29 1back[7] 2back[9] ring=1 sources=2 deposit=0.000,-0.128,-0.011,-0.025,0.099,0.145,0.325,1.533 still=0.000,-0.128,-0.011,-0.025,0.099,0.145,0.325,1.301
+FORMS 29 1back[7] 2back[9] ring=2 sources=2 deposit=-0.001,-0.029,0.162,0.182,0.284,0.372,0.554,1.548 still=-0.001,-0.031,0.162,0.181,0.280,0.358,0.522,1.143
+FORMS 34 locked-ring 1back[9] 2back[9] ring=0 sources=3 deposit=-0.013,0.284,0.343,0.388,0.420,0.485,0.550,0.530 still=-0.009,0.356,0.393,0.421,0.390,0.377,0.428,0.566
+FORMS 34 locked-ring 1back[9] 2back[9] ring=1 sources=3 deposit=-0.010,0.462,0.407,0.425,0.562,0.628,0.676,0.566 still=-0.008,0.434,0.470,0.394,0.376,0.396,0.478,0.613
+FORMS 34 locked-ring 1back[9] 2back[9] ring=2 sources=3 deposit=-0.008,0.026,0.040,0.136,0.285,0.459,0.565,0.529 still=-0.008,-0.000,0.030,0.034,0.087,0.199,0.334,0.478
+FORMS 46 locked-ring 1back[7.9] ring=0 sources=3 deposit=0.002,0.273,0.371,0.449,0.490,0.454,0.456,0.083 still=0.002,0.276,0.381,0.472,0.546,0.569,0.514,0.145
+FORMS 46 locked-ring 1back[7.9] ring=1 sources=3 deposit=-0.008,0.746,0.725,0.721,0.739,0.757,0.712,0.189 still=-0.008,0.523,0.622,0.684,0.736,0.717,0.635,0.196
+FORMS 46 locked-ring 1back[7.9] ring=2 sources=3 deposit=-0.008,0.476,0.607,0.642,0.746,0.826,0.839,0.391 still=-0.008,0.497,0.556,0.615,0.615,0.639,0.652,0.380
+FORMS 52 locked-ring 1back[9] 2back[9] 3back[5] ring=0 sources=4 deposit=0.001,0.092,0.140,0.189,0.264,0.370,0.380,0.458 still=0.004,0.284,0.323,0.301,0.259,0.245,0.277,0.497
+FORMS 52 locked-ring 1back[9] 2back[9] 3back[5] ring=1 sources=4 deposit=-0.001,0.420,0.336,0.356,0.438,0.471,0.481,0.533 still=0.000,0.326,0.301,0.257,0.184,0.210,0.324,0.535
+FORMS 52 locked-ring 1back[9] 2back[9] 3back[5] ring=2 sources=4 deposit=-0.015,0.312,0.296,0.291,0.289,0.342,0.393,0.502 still=-0.006,0.212,0.164,0.134,0.106,0.179,0.222,0.416
+FORMS 62 locked-ring 1back[7] 3back[5.9] ring=0 sources=4 deposit=0.006,0.260,0.284,0.291,0.392,0.463,0.502,0.171 still=0.006,0.445,0.477,0.481,0.418,0.386,0.328,0.204
+FORMS 62 locked-ring 1back[7] 3back[5.9] ring=1 sources=4 deposit=-0.007,1.266,0.819,0.779,0.810,0.740,0.681,0.225 still=-0.006,0.575,0.554,0.529,0.472,0.478,0.484,0.277
+FORMS 62 locked-ring 1back[7] 3back[5.9] ring=2 sources=4 deposit=-0.010,0.590,0.595,0.603,0.665,0.704,0.658,0.307 still=-0.004,0.173,0.151,0.205,0.312,0.435,0.478,0.270
+FORMS 78 locked-ring 1back[7.9] 2back[9] 3back[5] ring=0 sources=5 deposit=-0.002,0.309,0.438,0.569,0.633,0.642,0.638,0.452 still=-0.002,0.276,0.325,0.367,0.455,0.497,0.540,0.498
+FORMS 78 locked-ring 1back[7.9] 2back[9] 3back[5] ring=1 sources=5 deposit=-0.016,0.477,0.506,0.519,0.630,0.614,0.618,0.501 still=-0.015,0.426,0.382,0.386,0.474,0.541,0.561,0.507
+FORMS 78 locked-ring 1back[7.9] 2back[9] 3back[5] ring=2 sources=5 deposit=-0.029,0.394,0.363,0.339,0.413,0.441,0.472,0.385 still=-0.016,0.322,0.288,0.244,0.311,0.335,0.354,0.332
+FORMS 84 1back[7] 2back[7.9] ring=0 sources=3 deposit=0.000,-0.200,-0.028,-0.054,0.085,0.190,0.372,1.618 still=0.000,-0.200,-0.028,-0.054,0.085,0.190,0.372,1.285
+FORMS 84 1back[7] 2back[7.9] ring=1 sources=3 deposit=0.000,0.046,0.154,0.358,0.578,0.705,0.822,1.633 still=0.000,0.046,0.153,0.355,0.579,0.683,0.815,1.386
+FORMS 84 1back[7] 2back[7.9] ring=2 sources=3 deposit=-0.003,0.659,0.792,1.018,1.148,1.268,1.405,1.592 still=-0.003,0.559,0.660,0.872,0.965,1.025,1.033,1.208
+FORMS 121 locked-ring 1back[7.9] 2back[7.9] 3back[5] 5back[9] ring=0 sources=7 deposit=-0.014,0.531,0.592,0.699,0.729,0.663,0.654,0.538 still=0.001,0.569,0.545,0.552,0.617,0.608,0.567,0.559
+FORMS 121 locked-ring 1back[7.9] 2back[7.9] 3back[5] 5back[9] ring=1 sources=7 deposit=-0.021,0.482,0.534,0.608,0.713,0.767,0.738,0.597 still=0.002,0.563,0.568,0.584,0.685,0.711,0.680,0.605
+FORMS 121 locked-ring 1back[7.9] 2back[7.9] 3back[5] 5back[9] ring=2 sources=7 deposit=-0.045,0.283,0.284,0.294,0.457,0.644,0.642,0.591 still=-0.006,0.280,0.253,0.269,0.394,0.498,0.547,0.518
+FORMS 161 locked-ring 1back[7.9] 2back[7.9] 3back[5] 4back[7] 5back[9] ring=0 sources=8 deposit=-0.048,0.508,0.553,0.608,0.652,0.713,0.739,0.596 still=-0.008,0.484,0.506,0.566,0.601,0.654,0.650,0.571
+FORMS 161 locked-ring 1back[7.9] 2back[7.9] 3back[5] 4back[7] 5back[9] ring=1 sources=8 deposit=-0.036,0.395,0.413,0.440,0.563,0.646,0.709,0.635 still=0.001,0.442,0.431,0.456,0.557,0.604,0.665,0.578
+FORMS 161 locked-ring 1back[7.9] 2back[7.9] 3back[5] 4back[7] 5back[9] ring=2 sources=8 deposit=-0.005,0.427,0.323,0.284,0.352,0.409,0.460,0.582 still=0.001,0.351,0.277,0.269,0.309,0.348,0.362,0.474
+FORMS 162 1back[7] 2back[7.9] 3back[9] ring=0 sources=4 deposit=0.000,-0.268,0.091,0.381,0.403,0.503,0.601,1.762 still=0.000,-0.266,0.089,0.374,0.400,0.478,0.559,1.408
+FORMS 162 1back[7] 2back[7.9] 3back[9] ring=1 sources=4 deposit=0.000,0.593,0.664,0.874,1.017,1.198,1.365,1.730 still=0.000,0.585,0.648,0.798,0.924,0.916,0.944,1.449
+FORMS 162 1back[7] 2back[7.9] 3back[9] ring=2 sources=4 deposit=-0.005,1.181,1.221,1.349,1.404,1.449,1.423,1.570 still=-0.005,0.658,0.741,0.802,0.848,0.921,0.997,1.233
+FORMS 173 1back[7] 2back[7.9] 3back[7.9] ring=0 sources=5 deposit=0.003,0.697,0.842,0.993,1.113,1.222,1.453,1.773 still=0.003,0.551,0.726,0.847,0.942,0.865,0.842,1.478
+FORMS 173 1back[7] 2back[7.9] 3back[7.9] ring=1 sources=5 deposit=-0.003,1.832,1.778,1.792,1.769,1.711,1.650,1.780 still=-0.002,1.031,1.135,1.226,1.249,1.264,1.307,1.543
+FORMS 173 1back[7] 2back[7.9] 3back[7.9] ring=2 sources=5 deposit=-0.001,1.517,1.544,1.586,1.584,1.547,1.535,1.600 still=-0.004,0.815,0.846,0.912,1.026,1.082,1.134,1.245
+FORMS 211 locked-ring 1back[7.9] 2back[7.9] 3back[7.9] ring=0 sources=7 deposit=0.014,1.799,1.527,1.301,1.133,0.953,0.837,0.533 still=0.004,1.556,1.270,1.155,1.070,0.890,0.761,0.424
+FORMS 211 locked-ring 1back[7.9] 2back[7.9] 3back[7.9] ring=1 sources=7 deposit=0.003,1.145,1.119,1.018,0.883,0.737,0.615,0.358 still=0.005,0.961,0.897,0.829,0.750,0.658,0.577,0.300
+FORMS 211 locked-ring 1back[7.9] 2back[7.9] 3back[7.9] ring=2 sources=7 deposit=-0.002,0.125,0.207,0.279,0.350,0.431,0.382,0.099 still=-0.002,0.150,0.237,0.286,0.328,0.335,0.328,0.110
+FORMS 213 1back[5.7] 2back[7.9] 3back[7.9] ring=0 sources=6 deposit=-0.000,1.468,1.395,1.424,1.356,1.334,1.360,1.322 still=-0.000,0.772,0.879,0.937,0.947,0.897,0.918,1.084
+FORMS 213 1back[5.7] 2back[7.9] 3back[7.9] ring=1 sources=6 deposit=0.000,2.110,1.951,1.910,1.841,1.723,1.665,1.435 still=0.002,1.216,1.210,1.297,1.346,1.344,1.330,1.257
+FORMS 213 1back[5.7] 2back[7.9] 3back[7.9] ring=2 sources=6 deposit=0.003,1.385,1.451,1.473,1.516,1.581,1.598,1.443 still=0.001,1.069,1.061,1.109,1.169,1.182,1.175,1.158
+FORMS 242 1back[5.7] 2back[7.9] 3back[7.9] 6back[5] ring=0 sources=7 deposit=0.005,0.693,0.630,0.625,0.631,0.623,0.635,0.557 still=0.001,0.551,0.533,0.523,0.542,0.573,0.588,0.511
+FORMS 242 1back[5.7] 2back[7.9] 3back[7.9] 6back[5] ring=1 sources=7 deposit=0.005,0.408,0.417,0.456,0.523,0.653,0.694,0.563 still=0.007,0.579,0.586,0.568,0.590,0.598,0.647,0.534
+FORMS 242 1back[5.7] 2back[7.9] 3back[7.9] 6back[5] ring=2 sources=7 deposit=0.008,0.253,0.264,0.268,0.343,0.384,0.464,0.528 still=-0.000,0.339,0.359,0.334,0.366,0.362,0.413,0.461
+FORMS 244 1back[5.7] 2back[7.9] 3back[7.9] 7back[7] ring=0 sources=7 deposit=0.004,0.645,0.539,0.535,0.547,0.587,0.544,0.229 still=0.000,0.477,0.360,0.329,0.346,0.360,0.422,0.194
+FORMS 244 1back[5.7] 2back[7.9] 3back[7.9] 7back[7] ring=1 sources=7 deposit=0.002,0.290,0.276,0.311,0.468,0.588,0.604,0.213 still=0.000,0.311,0.341,0.349,0.404,0.444,0.487,0.203
+FORMS 244 1back[5.7] 2back[7.9] 3back[7.9] 7back[7] ring=2 sources=7 deposit=0.002,0.084,0.059,0.066,0.163,0.236,0.328,0.199 still=0.000,0.100,0.113,0.120,0.133,0.214,0.236,0.148
+FORMS 283 1back[5.7] 2back[7.9] 3back[7.9] 4back[9] 7back[7] ring=0 sources=8 deposit=-0.002,0.367,0.358,0.372,0.427,0.392,0.333,0.261 still=0.002,0.546,0.544,0.474,0.400,0.336,0.240,0.181
+FORMS 283 1back[5.7] 2back[7.9] 3back[7.9] 4back[9] 7back[7] ring=1 sources=8 deposit=-0.015,0.237,0.245,0.291,0.395,0.445,0.392,0.236 still=-0.010,0.326,0.413,0.407,0.436,0.419,0.368,0.224
+FORMS 283 1back[5.7] 2back[7.9] 3back[7.9] 4back[9] 7back[7] ring=2 sources=8 deposit=-0.022,0.129,0.101,0.123,0.223,0.344,0.343,0.231 still=-0.013,0.158,0.212,0.244,0.281,0.318,0.288,0.213
+FORMS 336 1back[5.7] 2back[7.9] 3back[7.9] 4back[9] 6back[5] ring=0 sources=8 deposit=0.005,0.622,0.680,0.647,0.630,0.602,0.521,0.610 still=0.008,0.672,0.578,0.591,0.573,0.530,0.527,0.541
+FORMS 336 1back[5.7] 2back[7.9] 3back[7.9] 4back[9] 6back[5] ring=1 sources=8 deposit=-0.003,0.551,0.585,0.614,0.692,0.678,0.662,0.626 still=-0.002,0.604,0.603,0.656,0.685,0.637,0.610,0.588
+FORMS 336 1back[5.7] 2back[7.9] 3back[7.9] 4back[9] 6back[5] ring=2 sources=8 deposit=-0.012,0.418,0.402,0.445,0.478,0.577,0.614,0.620 still=-0.009,0.382,0.407,0.433,0.476,0.510,0.532,0.519
+FORMS 366 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 6back[5] ring=0 sources=9 deposit=0.011,0.686,0.646,0.632,0.671,0.697,0.744,0.763 still=-0.003,0.616,0.590,0.614,0.611,0.615,0.655,0.673
+FORMS 366 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 6back[5] ring=1 sources=9 deposit=-0.002,0.570,0.586,0.576,0.653,0.720,0.749,0.791 still=-0.005,0.604,0.615,0.620,0.631,0.650,0.668,0.703
+FORMS 366 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 6back[5] ring=2 sources=9 deposit=-0.024,0.534,0.549,0.539,0.578,0.620,0.604,0.768 still=-0.002,0.515,0.523,0.514,0.509,0.523,0.569,0.658
+FORMS 397 1back[5.7] 2back[7.9] 3back[7.9] 4back[9] 7back[7.9] ring=0 sources=9 deposit=-0.005,0.480,0.421,0.436,0.527,0.577,0.597,0.411 still=-0.001,0.462,0.424,0.450,0.469,0.479,0.488,0.380
+FORMS 397 1back[5.7] 2back[7.9] 3back[7.9] 4back[9] 7back[7.9] ring=1 sources=9 deposit=-0.007,0.277,0.258,0.297,0.397,0.522,0.586,0.399 still=0.002,0.306,0.309,0.357,0.414,0.483,0.537,0.377
+FORMS 397 1back[5.7] 2back[7.9] 3back[7.9] 4back[9] 7back[7.9] ring=2 sources=9 deposit=-0.022,0.273,0.257,0.234,0.333,0.465,0.459,0.417 still=-0.005,0.262,0.258,0.276,0.311,0.372,0.411,0.335
+FORMS 460 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 5back[9] 6back[5] ring=0 sources=10 deposit=-0.016,0.915,0.892,0.870,0.926,0.946,0.967,0.880 still=-0.015,0.789,0.771,0.792,0.778,0.808,0.807,0.771
+FORMS 460 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 5back[9] 6back[5] ring=1 sources=10 deposit=-0.016,0.802,0.804,0.842,0.945,1.058,1.081,0.957 still=-0.015,0.753,0.768,0.810,0.846,0.943,0.977,0.868
+FORMS 460 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 5back[9] 6back[5] ring=2 sources=10 deposit=-0.026,0.781,0.771,0.773,0.897,0.990,1.044,0.944 still=-0.008,0.666,0.682,0.685,0.730,0.807,0.859,0.814
+FORMS 483 locked-ring 1back[whole] 2back[7.9] 3back[whole] 4back[9] 5back[9] 7back[7.9] ring=0 sources=13 deposit=0.011,1.368,1.370,1.293,1.192,1.045,0.916,0.540 still=0.000,1.134,1.113,1.125,1.035,0.927,0.810,0.479
+FORMS 483 locked-ring 1back[whole] 2back[7.9] 3back[whole] 4back[9] 5back[9] 7back[7.9] ring=1 sources=13 deposit=-0.031,0.613,0.675,0.732,0.837,0.825,0.774,0.440 still=0.000,0.526,0.586,0.658,0.754,0.754,0.648,0.435
+FORMS 483 locked-ring 1back[whole] 2back[7.9] 3back[whole] 4back[9] 5back[9] 7back[7.9] ring=2 sources=13 deposit=0.002,0.217,0.200,0.236,0.361,0.533,0.536,0.319 still=0.000,0.208,0.233,0.305,0.374,0.420,0.391,0.278
+FORMS 634 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 5back[9] 6back[5] 7back[7] ring=0 sources=11 deposit=-0.020,0.780,0.763,0.777,0.846,0.898,0.920,0.913 still=0.009,0.736,0.691,0.692,0.724,0.767,0.775,0.789
+FORMS 634 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 5back[9] 6back[5] 7back[7] ring=1 sources=11 deposit=-0.046,0.688,0.688,0.696,0.797,0.890,0.949,0.959 still=-0.009,0.669,0.653,0.671,0.727,0.803,0.852,0.877
+FORMS 634 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 5back[9] 6back[5] 7back[7] ring=2 sources=11 deposit=-0.014,0.642,0.635,0.661,0.740,0.816,0.838,0.874 still=-0.005,0.541,0.525,0.549,0.606,0.658,0.695,0.792
+FORMS 840 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 5back[9] 6back[5] 7back[7] 8back[9] ring=0 sources=12 deposit=-0.001,0.677,0.668,0.723,0.817,0.941,1.000,1.045 still=-0.007,0.644,0.651,0.707,0.761,0.834,0.892,0.927
+FORMS 840 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 5back[9] 6back[5] 7back[7] 8back[9] ring=1 sources=12 deposit=-0.038,0.639,0.689,0.704,0.799,0.919,1.026,1.052 still=-0.017,0.624,0.634,0.703,0.751,0.870,0.938,1.012
+FORMS 840 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 5back[9] 6back[5] 7back[7] 8back[9] ring=2 sources=12 deposit=-0.019,0.626,0.652,0.671,0.760,0.883,0.951,1.002 still=-0.001,0.507,0.578,0.594,0.623,0.695,0.754,0.820
+FORMS 872 1back[whole] 2back[7.9] 3back[7.9] ring=0 sources=7 deposit=0.002,1.798,1.609,1.512,1.416,1.393,1.343,0.884 still=-0.001,1.169,1.143,1.094,1.045,0.942,0.928,0.683
+FORMS 872 1back[whole] 2back[7.9] 3back[7.9] ring=1 sources=7 deposit=-0.010,1.632,1.548,1.540,1.541,1.563,1.579,1.100 still=-0.007,1.100,1.078,1.138,1.181,1.203,1.236,0.932
+FORMS 872 1back[whole] 2back[7.9] 3back[7.9] ring=2 sources=7 deposit=-0.005,1.326,1.337,1.365,1.447,1.535,1.598,1.281 still=-0.005,0.911,0.859,0.941,1.019,1.120,1.160,1.014
+FORMS 2038 locked-ring 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 5back[9] 6back[5] 7back[7] 8back[9] ring=0 sources=13 deposit=-0.053,0.734,0.878,0.841,0.740,0.676,0.682,0.648 still=-0.006,0.630,0.668,0.645,0.560,0.531,0.534,0.529
+FORMS 2038 locked-ring 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 5back[9] 6back[5] 7back[7] 8back[9] ring=1 sources=13 deposit=-0.060,0.571,0.650,0.652,0.609,0.571,0.551,0.572 still=0.001,0.484,0.497,0.488,0.438,0.375,0.416,0.430
+FORMS 2038 locked-ring 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 5back[9] 6back[5] 7back[7] 8back[9] ring=2 sources=13 deposit=-0.018,0.336,0.392,0.446,0.440,0.361,0.458,0.551 still=-0.003,0.261,0.278,0.319,0.282,0.305,0.279,0.336
+FORMS 2342 1back[whole] 2back[7.9] 3back[7.9] 4back[7] ring=0 sources=8 deposit=0.003,1.433,1.195,1.066,0.935,0.815,0.797,0.728 still=-0.000,0.964,0.804,0.714,0.603,0.498,0.533,0.601
+FORMS 2342 1back[whole] 2back[7.9] 3back[7.9] 4back[7] ring=1 sources=8 deposit=-0.010,1.105,1.092,1.098,1.044,0.965,0.934,0.776 still=-0.006,0.789,0.759,0.765,0.757,0.700,0.714,0.638
+FORMS 2342 1back[whole] 2back[7.9] 3back[7.9] 4back[7] ring=2 sources=8 deposit=-0.014,0.802,0.803,0.816,0.833,0.831,0.851,0.828 still=-0.007,0.514,0.454,0.503,0.504,0.544,0.572,0.617
+FORMS 2535 1back[whole] 2back[7.9] 3back[7.9] 4back[7.9] ring=0 sources=9 deposit=0.014,0.916,0.828,0.777,0.730,0.703,0.732,0.863 still=0.000,0.568,0.495,0.485,0.475,0.491,0.517,0.692
+FORMS 2535 1back[whole] 2back[7.9] 3back[7.9] 4back[7.9] ring=1 sources=9 deposit=-0.004,0.702,0.713,0.729,0.699,0.701,0.717,0.788 still=-0.005,0.488,0.471,0.486,0.510,0.507,0.556,0.696
+FORMS 2535 1back[whole] 2back[7.9] 3back[7.9] 4back[7.9] ring=2 sources=9 deposit=-0.018,0.519,0.553,0.584,0.569,0.575,0.580,0.744 still=0.002,0.355,0.349,0.331,0.394,0.333,0.383,0.589
+FORMS 2745 1back[whole] 2back[7.9] 3back[whole] 4back[whole] 5back[9] 6back[5.9] 7back[5.7] 8back[9] ring=0 sources=17 deposit=-0.024,0.498,0.492,0.462,0.465,0.416,0.476,0.570 still=-0.008,0.502,0.422,0.387,0.349,0.357,0.408,0.566
+FORMS 2745 1back[whole] 2back[7.9] 3back[whole] 4back[whole] 5back[9] 6back[5.9] 7back[5.7] 8back[9] ring=1 sources=17 deposit=-0.026,0.516,0.518,0.500,0.437,0.388,0.373,0.512 still=-0.001,0.532,0.475,0.416,0.344,0.312,0.325,0.520
+FORMS 2745 1back[whole] 2back[7.9] 3back[whole] 4back[whole] 5back[9] 6back[5.9] 7back[5.7] 8back[9] ring=2 sources=17 deposit=-0.018,0.543,0.535,0.497,0.489,0.366,0.288,0.375 still=-0.001,0.489,0.459,0.382,0.327,0.228,0.203,0.314
+FORMS 2918 locked-ring 1back[7.9] 2back[whole] 3back[7.9] ring=0 sources=8 deposit=0.013,0.868,0.816,0.740,0.599,0.523,0.561,0.363 still=0.005,0.692,0.693,0.576,0.510,0.491,0.525,0.356
+FORMS 2918 locked-ring 1back[7.9] 2back[whole] 3back[7.9] ring=1 sources=8 deposit=0.013,0.407,0.461,0.487,0.420,0.426,0.405,0.190 still=0.004,0.321,0.364,0.396,0.392,0.370,0.398,0.196
+FORMS 2918 locked-ring 1back[7.9] 2back[whole] 3back[7.9] ring=2 sources=8 deposit=-0.012,0.270,0.222,0.188,0.120,0.103,0.117,0.052 still=-0.006,0.163,0.126,0.098,0.076,0.033,0.032,-0.045
+FORMS 3016 1back[whole] 2back[7.9] 3back[7.9] 4back[7.9] 6back[5.9] 8back[7] ring=0 sources=12 deposit=-0.007,0.682,0.663,0.657,0.579,0.510,0.491,0.527 still=-0.007,0.597,0.570,0.554,0.502,0.435,0.441,0.469
+FORMS 3016 1back[whole] 2back[7.9] 3back[7.9] 4back[7.9] 6back[5.9] 8back[7] ring=1 sources=12 deposit=-0.013,0.411,0.491,0.522,0.542,0.546,0.510,0.494 still=-0.013,0.365,0.389,0.419,0.429,0.440,0.467,0.435
+FORMS 3016 1back[whole] 2back[7.9] 3back[7.9] 4back[7.9] 6back[5.9] 8back[7] ring=2 sources=12 deposit=-0.017,0.171,0.232,0.301,0.362,0.407,0.429,0.457 still=-0.003,0.106,0.129,0.164,0.232,0.269,0.292,0.314
+FORMS 3259 1back[whole] 2back[7.9] 3back[whole] 4back[7.9] ring=0 sources=10 deposit=-0.009,0.505,0.454,0.422,0.364,0.368,0.357,0.453 still=-0.009,0.443,0.425,0.427,0.381,0.327,0.305,0.385
+FORMS 3259 1back[whole] 2back[7.9] 3back[whole] 4back[7.9] ring=1 sources=10 deposit=-0.002,0.544,0.497,0.481,0.446,0.402,0.372,0.380 still=0.004,0.424,0.405,0.387,0.357,0.329,0.295,0.322
+FORMS 3259 1back[whole] 2back[7.9] 3back[whole] 4back[7.9] ring=2 sources=10 deposit=-0.018,0.588,0.516,0.484,0.446,0.370,0.334,0.331 still=-0.000,0.407,0.340,0.306,0.317,0.273,0.187,0.290
+FORMS 3445 1back[whole] 2back[7.9] 3back[whole] 4back[7.9] 6back[5.9] ring=0 sources=12 deposit=-0.011,0.615,0.588,0.581,0.485,0.452,0.422,0.279 still=-0.010,0.509,0.495,0.491,0.427,0.348,0.303,0.242
+FORMS 3445 1back[whole] 2back[7.9] 3back[whole] 4back[7.9] 6back[5.9] ring=1 sources=12 deposit=-0.017,0.523,0.520,0.517,0.515,0.479,0.469,0.358 still=0.000,0.419,0.417,0.410,0.383,0.380,0.378,0.304
+FORMS 3445 1back[whole] 2back[7.9] 3back[whole] 4back[7.9] 6back[5.9] ring=2 sources=12 deposit=-0.025,0.405,0.414,0.446,0.396,0.387,0.431,0.363 still=-0.007,0.255,0.247,0.251,0.253,0.286,0.315,0.279
+FORMS 3553 1back[whole] 2back[7.9] 3back[7.9] 4back[whole] 5back[9] 6back[5.9] 7back[7] 8back[7] ring=0 sources=15 deposit=-0.016,0.581,0.578,0.512,0.447,0.449,0.464,0.548 still=-0.005,0.584,0.518,0.466,0.400,0.331,0.386,0.493
+FORMS 3553 1back[whole] 2back[7.9] 3back[7.9] 4back[whole] 5back[9] 6back[5.9] 7back[7] 8back[7] ring=1 sources=15 deposit=-0.015,0.435,0.446,0.449,0.400,0.398,0.375,0.487 still=-0.003,0.419,0.398,0.368,0.316,0.320,0.309,0.410
+FORMS 3553 1back[whole] 2back[7.9] 3back[7.9] 4back[whole] 5back[9] 6back[5.9] 7back[7] 8back[7] ring=2 sources=15 deposit=-0.038,0.426,0.430,0.407,0.352,0.327,0.379,0.413 still=-0.001,0.309,0.306,0.274,0.273,0.248,0.258,0.251
+FORMS 3837 1back[whole] 2back[7.9] 3back[7.9] 4back[whole] 5back[9] 6back[5.9] 7back[7] 8back[7.9] ring=0 sources=16 deposit=0.002,0.522,0.471,0.410,0.326,0.301,0.268,0.399 still=-0.002,0.473,0.372,0.332,0.275,0.221,0.226,0.363
+FORMS 3837 1back[whole] 2back[7.9] 3back[7.9] 4back[whole] 5back[9] 6back[5.9] 7back[7] 8back[7.9] ring=1 sources=16 deposit=-0.006,0.559,0.545,0.428,0.357,0.273,0.282,0.295 still=-0.008,0.522,0.425,0.349,0.288,0.270,0.230,0.233
+FORMS 3837 1back[whole] 2back[7.9] 3back[7.9] 4back[whole] 5back[9] 6back[5.9] 7back[7] 8back[7.9] ring=2 sources=16 deposit=-0.021,0.622,0.585,0.510,0.393,0.299,0.236,0.290 still=-0.000,0.465,0.363,0.345,0.286,0.279,0.270,0.143
+FORMS 4027 1back[whole] 2back[7.9] 3back[whole] 4back[whole] 5back[9] 6back[5.9] 7back[5.7] 8back[7.9] ring=0 sources=18 deposit=-0.016,0.447,0.402,0.323,0.262,0.189,0.216,0.338 still=-0.007,0.426,0.373,0.348,0.269,0.261,0.218,0.295
+FORMS 4027 1back[whole] 2back[7.9] 3back[whole] 4back[whole] 5back[9] 6back[5.9] 7back[5.7] 8back[7.9] ring=1 sources=18 deposit=-0.016,0.500,0.435,0.355,0.278,0.185,0.228,0.264 still=-0.006,0.481,0.439,0.372,0.350,0.288,0.299,0.227
+FORMS 4027 1back[whole] 2back[7.9] 3back[whole] 4back[whole] 5back[9] 6back[5.9] 7back[5.7] 8back[7.9] ring=2 sources=18 deposit=-0.019,0.579,0.457,0.401,0.252,0.171,0.146,0.163 still=-0.005,0.539,0.410,0.398,0.349,0.347,0.338,0.211
+FORMS 4273 1back[whole] 2back[7.9] 3back[whole] 4back[whole] 5back[9] 6back[5.9] 7back[7] 8back[7.9] ring=0 sources=17 deposit=0.003,0.476,0.369,0.305,0.284,0.282,0.342,0.298 still=0.000,0.420,0.354,0.332,0.335,0.369,0.410,0.284
+FORMS 4273 1back[whole] 2back[7.9] 3back[whole] 4back[whole] 5back[9] 6back[5.9] 7back[7] 8back[7.9] ring=1 sources=17 deposit=-0.009,0.587,0.436,0.357,0.302,0.279,0.287,0.326 still=0.001,0.545,0.410,0.416,0.406,0.471,0.474,0.401
+FORMS 4273 1back[whole] 2back[7.9] 3back[whole] 4back[whole] 5back[9] 6back[5.9] 7back[7] 8back[7.9] ring=2 sources=17 deposit=-0.008,0.801,0.631,0.470,0.352,0.307,0.332,0.270 still=-0.002,0.631,0.490,0.501,0.437,0.495,0.434,0.344
+FORMS 4541 6back[9] ring=0 sources=1 deposit=0.000,-0.003,0.003,0.001,-0.005,0.005,0.006,0.014 still=0.000,-0.003,0.003,0.001,-0.005,0.005,0.006,-0.020
+FORMS 4541 6back[9] ring=1 sources=1 deposit=0.000,-0.011,-0.002,-0.004,0.000,0.016,0.070,-0.084 still=0.000,-0.011,-0.002,-0.004,0.000,0.016,0.070,-0.126
+FORMS 4541 6back[9] ring=2 sources=1 deposit=0.000,0.004,0.023,0.009,0.063,0.189,0.245,0.299 still=0.000,0.004,0.023,0.009,0.066,0.190,0.247,0.162
+FORMS 4594 1back[7] 2back[7.9] 3back[7.9] 5back[7] ring=0 sources=6 deposit=0.001,0.264,0.317,0.353,0.337,0.338,0.292,0.063 still=0.001,0.264,0.317,0.353,0.337,0.338,0.292,0.063
+FORMS 4594 1back[7] 2back[7.9] 3back[7.9] 5back[7] ring=1 sources=6 deposit=-0.004,0.382,0.362,0.418,0.423,0.369,0.299,0.075 still=-0.004,0.382,0.362,0.418,0.423,0.369,0.299,0.075
+FORMS 4594 1back[7] 2back[7.9] 3back[7.9] 5back[7] ring=2 sources=6 deposit=-0.003,-0.123,-0.108,-0.060,0.026,0.044,0.060,0.017 still=-0.003,-0.123,-0.108,-0.060,0.026,0.044,0.060,0.017
+FORMS 4596 locked-ring 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 6back[5] ring=0 sources=10 deposit=0.001,0.489,0.499,0.418,0.334,0.206,0.154,-0.147 still=0.001,0.489,0.499,0.418,0.334,0.206,0.154,-0.147
+FORMS 4596 locked-ring 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 6back[5] ring=1 sources=10 deposit=-0.004,0.128,0.164,0.173,0.119,0.068,0.072,-0.085 still=-0.004,0.128,0.164,0.173,0.119,0.068,0.072,-0.085
+FORMS 4596 locked-ring 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 6back[5] ring=2 sources=10 deposit=-0.003,-0.178,-0.263,-0.232,-0.148,-0.058,-0.084,-0.163 still=-0.003,-0.178,-0.263,-0.232,-0.148,-0.058,-0.084,-0.163
+FORMS 4601 locked-ring 1back[9] 7back[7] ring=0 sources=3 deposit=-0.003,-0.037,0.103,0.192,0.227,0.273,0.279,0.157 still=-0.003,-0.037,0.103,0.192,0.227,0.273,0.279,0.157
+FORMS 4601 locked-ring 1back[9] 7back[7] ring=1 sources=3 deposit=0.003,0.027,0.071,0.197,0.253,0.239,0.224,0.130 still=0.003,0.027,0.071,0.197,0.253,0.239,0.224,0.130
+FORMS 4601 locked-ring 1back[9] 7back[7] ring=2 sources=3 deposit=0.003,-0.448,-0.341,-0.222,-0.151,-0.090,-0.042,0.074 still=0.003,-0.448,-0.341,-0.222,-0.151,-0.090,-0.042,0.074
+FORMS 4611 locked-ring 1back[7.9] 5back[7] ring=0 sources=4 deposit=-0.001,0.085,0.211,0.269,0.285,0.333,0.305,0.173 still=-0.001,0.085,0.211,0.269,0.285,0.333,0.305,0.173
+FORMS 4611 locked-ring 1back[7.9] 5back[7] ring=1 sources=4 deposit=0.001,0.110,0.157,0.256,0.301,0.276,0.234,0.137 still=0.001,0.110,0.157,0.256,0.301,0.276,0.234,0.137
+FORMS 4611 locked-ring 1back[7.9] 5back[7] ring=2 sources=4 deposit=-0.007,-0.290,-0.261,-0.163,-0.042,0.016,-0.049,0.127 still=-0.007,-0.290,-0.261,-0.163,-0.042,0.016,-0.049,0.127
+FORMS 4615 1back[whole] 2back[7.9] 3back[7.9] 4back[9] 7back[7] ring=0 sources=9 deposit=-0.000,0.251,0.260,0.336,0.337,0.245,0.231,0.196 still=-0.000,0.251,0.260,0.336,0.337,0.245,0.231,0.196
+FORMS 4615 1back[whole] 2back[7.9] 3back[7.9] 4back[9] 7back[7] ring=1 sources=9 deposit=-0.000,-0.005,0.008,0.128,0.228,0.220,0.167,0.148 still=-0.000,-0.005,0.008,0.128,0.228,0.220,0.167,0.148
+FORMS 4615 1back[whole] 2back[7.9] 3back[7.9] 4back[9] 7back[7] ring=2 sources=9 deposit=0.001,-0.223,-0.272,-0.212,-0.126,-0.049,0.083,0.004 still=0.001,-0.223,-0.272,-0.212,-0.126,-0.049,0.083,0.004
+FORMS 4617 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 6back[5.9] ring=0 sources=10 deposit=-0.000,0.230,0.301,0.322,0.323,0.288,0.253,0.191 still=-0.000,0.230,0.301,0.322,0.323,0.288,0.253,0.191
+FORMS 4617 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 6back[5.9] ring=1 sources=10 deposit=-0.004,-0.059,0.036,0.162,0.220,0.242,0.187,0.029 still=-0.004,-0.059,0.036,0.162,0.220,0.242,0.187,0.029
+FORMS 4617 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 6back[5.9] ring=2 sources=10 deposit=-0.002,-0.360,-0.326,-0.201,-0.130,-0.075,-0.005,0.003 still=-0.002,-0.360,-0.326,-0.201,-0.130,-0.075,-0.005,0.003
+FORMS 4619 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 6back[5] 7back[7.9] ring=0 sources=11 deposit=-0.000,0.241,0.301,0.335,0.344,0.321,0.317,0.250 still=-0.000,0.241,0.301,0.335,0.344,0.321,0.317,0.250
+FORMS 4619 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 6back[5] 7back[7.9] ring=1 sources=11 deposit=-0.001,-0.063,0.074,0.187,0.276,0.294,0.243,0.092 still=-0.001,-0.063,0.074,0.187,0.276,0.294,0.243,0.092
+FORMS 4619 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 6back[5] 7back[7.9] ring=2 sources=11 deposit=-0.001,-0.378,-0.373,-0.191,-0.107,0.010,0.080,0.039 still=-0.001,-0.378,-0.373,-0.191,-0.107,0.010,0.080,0.039
+FORMS 4620 locked-ring 1back[whole] 2back[7.9] 3back[whole] 7back[7] ring=0 sources=10 deposit=0.001,0.552,0.478,0.387,0.312,0.233,0.196,0.108 still=0.001,0.552,0.478,0.387,0.312,0.233,0.196,0.108
+FORMS 4620 locked-ring 1back[whole] 2back[7.9] 3back[whole] 7back[7] ring=1 sources=10 deposit=-0.002,0.152,0.188,0.182,0.156,0.195,0.169,-0.029 still=-0.002,0.152,0.188,0.182,0.156,0.195,0.169,-0.029
+FORMS 4620 locked-ring 1back[whole] 2back[7.9] 3back[whole] 7back[7] ring=2 sources=10 deposit=-0.001,-0.159,-0.275,-0.261,-0.136,-0.160,-0.029,-0.119 still=-0.001,-0.159,-0.275,-0.261,-0.136,-0.160,-0.029,-0.119
+FORMS 4624 5back[9] ring=0 sources=1 deposit=0.000,0.000,0.000,-0.001,-0.003,-0.002,0.002,0.030 still=0.000,0.000,0.000,-0.001,-0.003,-0.002,0.002,0.030
+FORMS 4624 5back[9] ring=1 sources=1 deposit=0.000,-0.010,0.000,0.012,0.013,0.007,-0.038,-0.056 still=0.000,-0.010,0.000,0.012,0.013,0.007,-0.038,-0.056
+FORMS 4624 5back[9] ring=2 sources=1 deposit=0.000,0.016,0.032,0.006,0.173,0.178,0.217,0.283 still=0.000,0.016,0.032,0.006,0.173,0.178,0.217,0.283
+FORMS 4627 locked-ring 1back[9] 2back[7.9] ring=0 sources=4 deposit=-0.001,0.093,0.127,0.220,0.237,0.246,0.206,0.071 still=-0.001,0.093,0.127,0.220,0.237,0.246,0.206,0.071
+FORMS 4627 locked-ring 1back[9] 2back[7.9] ring=1 sources=4 deposit=-0.005,0.057,0.136,0.120,0.151,0.131,0.068,0.079 still=-0.005,0.057,0.136,0.120,0.151,0.131,0.068,0.079
+FORMS 4627 locked-ring 1back[9] 2back[7.9] ring=2 sources=4 deposit=-0.001,-0.381,-0.352,-0.325,-0.294,-0.291,-0.249,-0.100 still=-0.001,-0.381,-0.352,-0.325,-0.294,-0.291,-0.249,-0.100
+FORMS 4628 locked-ring 1back[whole] 2back[7.9] 3back[7.9] 4back[7.9] 6back[5.9] 8back[7] ring=0 sources=13 deposit=0.001,0.244,0.200,0.246,0.180,0.249,0.326,0.285 still=0.001,0.244,0.200,0.246,0.180,0.249,0.326,0.285
+FORMS 4628 locked-ring 1back[whole] 2back[7.9] 3back[7.9] 4back[7.9] 6back[5.9] 8back[7] ring=1 sources=13 deposit=0.003,-0.139,-0.028,0.008,0.109,0.103,0.218,0.174 still=0.003,-0.139,-0.028,0.008,0.109,0.103,0.218,0.174
+FORMS 4628 locked-ring 1back[whole] 2back[7.9] 3back[7.9] 4back[7.9] 6back[5.9] 8back[7] ring=2 sources=13 deposit=-0.000,-0.516,-0.467,-0.378,-0.260,-0.136,-0.105,-0.014 still=-0.000,-0.516,-0.467,-0.378,-0.260,-0.136,-0.105,-0.014
+FORMS 4629 locked-ring 1back[7.9] 2back[7.9] 3back[5.9] ring=0 sources=7 deposit=-0.006,0.139,0.206,0.181,0.185,0.127,0.145,0.089 still=-0.006,0.139,0.206,0.181,0.185,0.127,0.145,0.089
+FORMS 4629 locked-ring 1back[7.9] 2back[7.9] 3back[5.9] ring=1 sources=7 deposit=-0.002,-0.027,-0.031,-0.014,0.061,0.114,0.080,0.042 still=-0.002,-0.027,-0.031,-0.014,0.061,0.114,0.080,0.042
+FORMS 4629 locked-ring 1back[7.9] 2back[7.9] 3back[5.9] ring=2 sources=7 deposit=-0.000,-0.569,-0.567,-0.450,-0.393,-0.347,-0.361,-0.503 still=-0.000,-0.569,-0.567,-0.450,-0.393,-0.347,-0.361,-0.503
+FORMS 4630 3back[5] ring=0 sources=1 deposit=0.000,0.000,0.000,0.002,-0.001,-0.015,0.011,-0.002 still=0.000,0.000,0.000,0.002,-0.001,-0.015,0.011,-0.002
+FORMS 4630 3back[5] ring=1 sources=1 deposit=0.000,0.004,0.000,0.001,0.004,-0.025,0.000,-0.140 still=0.000,0.004,0.000,0.001,0.004,-0.025,0.000,-0.140
+FORMS 4630 3back[5] ring=2 sources=1 deposit=0.000,0.008,0.014,-0.006,0.113,0.147,0.240,0.254 still=0.000,0.008,0.014,-0.006,0.113,0.147,0.240,0.254
+FORMS 4631 1back[7] 2back[7.9] 6back[5] ring=0 sources=4 deposit=0.000,-0.253,-0.119,0.026,0.081,0.129,0.154,-0.000 still=0.000,-0.253,-0.119,0.026,0.081,0.129,0.154,-0.000
+FORMS 4631 1back[7] 2back[7.9] 6back[5] ring=1 sources=4 deposit=-0.002,-0.156,-0.057,0.082,0.149,0.162,0.153,0.069 still=-0.002,-0.156,-0.057,0.082,0.149,0.162,0.153,0.069
+FORMS 4631 1back[7] 2back[7.9] 6back[5] ring=2 sources=4 deposit=-0.004,-0.386,-0.343,-0.231,-0.223,-0.172,-0.101,-0.053 still=-0.004,-0.386,-0.343,-0.231,-0.223,-0.172,-0.101,-0.053
+FORMS 4632 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 5back[9] 6back[5] 7back[5.7] 8back[9] ring=0 sources=13 deposit=-0.007,0.020,0.134,0.197,0.263,0.236,0.242,0.180 still=-0.007,0.020,0.134,0.197,0.263,0.236,0.242,0.180
+FORMS 4632 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 5back[9] 6back[5] 7back[5.7] 8back[9] ring=1 sources=13 deposit=-0.002,-0.193,0.037,0.146,0.242,0.114,0.130,0.004 still=-0.002,-0.193,0.037,0.146,0.242,0.114,0.130,0.004
+FORMS 4632 1back[5.7] 2back[7.9] 3back[7.9] 4back[5.9] 5back[9] 6back[5] 7back[5.7] 8back[9] ring=2 sources=13 deposit=-0.002,-0.505,-0.245,-0.146,-0.004,0.133,0.126,0.162 still=-0.002,-0.505,-0.245,-0.146,-0.004,0.133,0.126,0.162
+FORMS 4633 1back[7] 2back[7.9] 3back[7.9] 4back[5] ring=0 sources=6 deposit=-0.002,-0.067,0.124,0.092,0.139,0.151,0.104,0.040 still=-0.002,-0.067,0.124,0.092,0.139,0.151,0.104,0.040
+FORMS 4633 1back[7] 2back[7.9] 3back[7.9] 4back[5] ring=1 sources=6 deposit=-0.002,0.023,0.033,0.107,0.133,0.074,0.024,-0.018 still=-0.002,0.023,0.033,0.107,0.133,0.074,0.024,-0.018
+FORMS 4633 1back[7] 2back[7.9] 3back[7.9] 4back[5] ring=2 sources=6 deposit=-0.003,-0.463,-0.355,-0.302,-0.245,-0.138,-0.089,-0.033 still=-0.003,-0.463,-0.355,-0.302,-0.245,-0.138,-0.089,-0.033
+FORMS 4634 locked-ring 1back[whole] 2back[7.9] 3back[whole] 4back[7] 5back[9] ring=0 sources=11 deposit=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000 still=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+FORMS 4634 locked-ring 1back[whole] 2back[7.9] 3back[whole] 4back[7] 5back[9] ring=1 sources=11 deposit=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000 still=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+FORMS 4634 locked-ring 1back[whole] 2back[7.9] 3back[whole] 4back[7] 5back[9] ring=2 sources=11 deposit=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000 still=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+FORMS 4635 locked-ring 1back[7] 2back[7.9] ring=0 sources=4 deposit=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000 still=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+FORMS 4635 locked-ring 1back[7] 2back[7.9] ring=1 sources=4 deposit=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000 still=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+FORMS 4635 locked-ring 1back[7] 2back[7.9] ring=2 sources=4 deposit=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000 still=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+FORMS 4636 locked-ring 1back[whole] 2back[7.9] 3back[5] 5back[9] ring=0 sources=8 deposit=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000 still=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+FORMS 4636 locked-ring 1back[whole] 2back[7.9] 3back[5] 5back[9] ring=1 sources=8 deposit=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000 still=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+FORMS 4636 locked-ring 1back[whole] 2back[7.9] 3back[5] 5back[9] ring=2 sources=8 deposit=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000 still=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+FORMS 4637 locked-ring 1back[5.9] ring=0 sources=3 deposit=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000 still=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+FORMS 4637 locked-ring 1back[5.9] ring=1 sources=3 deposit=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000 still=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+FORMS 4637 locked-ring 1back[5.9] ring=2 sources=3 deposit=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000 still=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+FORMS 4638 locked-ring 1back[whole] 2back[7.9] 3back[7.9] 4back[7.9] ring=0 sources=10 deposit=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000 still=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+FORMS 4638 locked-ring 1back[whole] 2back[7.9] 3back[7.9] 4back[7.9] ring=1 sources=10 deposit=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000 still=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+FORMS 4638 locked-ring 1back[whole] 2back[7.9] 3back[7.9] 4back[7.9] ring=2 sources=10 deposit=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000 still=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+FORMS 4639 locked-ring 1back[9] 6back[7] ring=0 sources=3 deposit=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000 still=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+FORMS 4639 locked-ring 1back[9] 6back[7] ring=1 sources=3 deposit=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000 still=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+FORMS 4639 locked-ring 1back[9] 6back[7] ring=2 sources=3 deposit=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000 still=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+FORMS 4640 1back[whole] 2back[7.9] 3back[7.9] 4back[5.9] 5back[9] 6back[5] 7back[7] ring=0 sources=12 deposit=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000 still=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+FORMS 4640 1back[whole] 2back[7.9] 3back[7.9] 4back[5.9] 5back[9] 6back[5] 7back[7] ring=1 sources=12 deposit=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000 still=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+FORMS 4640 1back[whole] 2back[7.9] 3back[7.9] 4back[5.9] 5back[9] 6back[5] 7back[7] ring=2 sources=12 deposit=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000 still=0.000,0.000,0.000,0.000,0.000,0.000,0.000,0.000
+FORMS face ring=0 deposit=0.979,0.687,0.510,0.530,0.440,0.113,0.144,0.235,0.302,0.298,0.340,0.345,0.362,0.365,0.347,0.368,0.362,0.386,0.378 still=0.979,0.687,0.510,0.538,0.440,0.447,0.354,0.336,0.378,0.373,0.414,0.393,0.424,0.414,0.405,0.425,0.427,0.443,0.443
+FORMS face ring=1 deposit=0.717,0.580,0.475,0.444,0.142,0.199,0.236,0.271,0.289,0.289,0.327,0.327,0.348,0.359,0.355,0.360,0.369,0.383,0.384 still=0.717,0.580,0.475,0.470,0.322,0.265,0.296,0.327,0.342,0.345,0.372,0.375,0.398,0.400,0.400,0.419,0.427,0.429,0.447
+FORMS face ring=2 deposit=0.955,0.542,0.446,0.290,0.237,0.258,0.288,0.309,0.321,0.331,0.356,0.358,0.373,0.398,0.380,0.395,0.402,0.418,0.457 still=0.955,0.542,0.462,0.457,0.326,0.344,0.379,0.405,0.405,0.405,0.443,0.454,0.484,0.510,0.494,0.515,0.527,0.545,0.583
+LIVE_DONE laps=750 octets=737280000 s=161

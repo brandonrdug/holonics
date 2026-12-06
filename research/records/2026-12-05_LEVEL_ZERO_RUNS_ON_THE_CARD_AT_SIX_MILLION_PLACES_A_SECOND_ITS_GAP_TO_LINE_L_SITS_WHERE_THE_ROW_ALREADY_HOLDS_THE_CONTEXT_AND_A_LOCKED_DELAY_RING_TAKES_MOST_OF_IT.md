@@ -1367,3 +1367,54 @@ with eleven such contacts, its worst (1.4296) at 7.08 with five. The worst did n
 alike (58 and 65 parts to lap 100, all shallow; 10 and 11 to lap 300, the deep ones there). Past lap 300 the worst founded 15 parts
 and rested 15 (nine of them of ten or more sources) where the best founded and rested 26; seed 3 alike (16 against 30). No contact of
 ten or more sources rests before lap 100 in any run. Founding stalls late on some runs, and what it rests late is deep.
+
+## 57. Founding's span: deep parts are not starved; the line from nothing moved with the card's state; the face's scale crossed zero, and stepped on its logarithm it cannot (SPN, DRF, UPF, LGF, LGU)
+
+**Deep parts are not starved** (`SPN_*`, `SPN.GUESS`, `founding_hold.py`; `HOLD` lines, each standing contact's live sites every tenth
+lap). The line from nothing, seeds 2, 1 and 3 twice each: contacts of ten or more sources hold 123 to 198 million of the stores'
+402 million slots by lap 250 and 177 to 241 million by lap 750, and of 66 late rests of such contacts none followed a fall of its
+live sites (at its rest a deep contact holds its peak, median 1.00). The formal thread's H1 (a full table starving deep sites) is
+refuted. Within each seed the better run had founded more deep contacts by lap 150 (5, 7 and 5 against 3, 4 and 3) and held about
+1.5 times their slots at lap 250. Deep trials are drawn plenty in laps 101 to 250 (some 600 trial-laps a run, 4 or 5 founded, 200
+failed; `TRIALS` lines): judging decides, not the proposal. Guess (the worse run's deep contacts lose slots before they rest): missed.
+
+**The line from nothing moved with the card's state, not its code** (`DRF_*`, `DRF.GUESS`). Its means at lap 750 over the day's
+batches were 1.3700, 1.3790, 1.3970 and 1.4280 (seed 3: 1.3636, 1.3679, 1.3853, 1.4073). The morning's binary, run again in the
+afternoon on seed 3, read 1.4208 and 1.4030 where it read 1.3636 at 09:00; today's read 1.3902 and 1.3970. The data did not change,
+and the code reads main's check stream bit for bit. One coupling to the host was found and fixed: the diet is cut on a thread up to
+two sections ahead, and with `reader=2` it read the walk's law as it stood, a lag that moved with the host's load; each section now
+reads the law after the lap two before it, from a lap-by-lap history (`store::Laws`, `Diet::begin`). The diet's slice shares over
+750 laps were the same to a tenth of a percent in every run, so the rest of the drift is taken to be the card's own: 1,920 warps
+racing on shared stores, whose interleavings decide which deposits a read sees. From nothing, arms compare only within one batch.
+
+**A slot's price scaled by the stores' fill** (`upfill=1`; `UPF_*`, `UPF.GUESS`; the formal thread: a free slot displaces nothing, so it
+costs nothing until the stores are full, and the per-slot charge taxed deep trials in exactly the laps where runs split). One batch,
+three paired seeds: 1.3699, 1.3905, 1.3710 (mean 1.3771) against the line's 1.3992, 1.4032, 1.3757 (1.3927), under it in every seed,
+with more contacts of ten or more sources at lap 250 (7, 9, 9 against 5, 6, 8). With the face's new step below, the same change read
+1.3944, 1.4145, 1.3656 against that step alone's 1.3875, 1.3820, 1.3887: worse in two seeds, and its early deep contacts no more. Held
+as an option.
+
+**The face's scale crossed zero.** `z = F sum w ell` is even in the pair `(F, w)`, and the root square's steps carried it across: of
+the 24 runs without the new step that printed their two forms, ring 0's face exponent by reach ended negative at every reach in four,
+and one such run read its held rows at 7.5229 bits an octet at lap 500 (the still form stood flipped against the deposit
+form mid-crossing). The formal thread: a scale's coordinate is its logarithm (`logface=1`; `step_ratio`): the covector `F g`, the
+root square's move on `ln F`, applied as the Cayley ratio `F (2 + dphi)/(2 - dphi)`, which is `e^dphi` to second order, keeps `F`'s
+sign for `|dphi| < 2` (the root square keeps it under a quarter here), and has no drift in `ln F` because `ln((2 + x)/(2 - x))` is odd.
+Three faults on the way, each read: the linear form `F + F dphi` summed the block's 24 warps' moves against one stale `F` and crossed
+anyway, and its `ln(1 + x) = x - x²/2` drift pulled every deep reach's `F` to 0.03 to 0.06 (`LGF_G1`); with one compare-and-swap a
+move the ratio composes exactly; then `F` and the contacts' `w` slid along the gauge `(aF, w/a)` (`F` past reach three at 0.005 to
+0.1, `w` to its bound of 16), so once a section, after the walkers merge, each ring's standing `w` are divided by their mean size
+and every reach's `F` multiplied by it (`Level::fix_gauge`), a reach not yet reached opening at the nearest reached one. CPU and card
+agree bit for bit on every path.
+
+| arm (`LGU_*`, `LGU.GUESS`) | fixed structure 250 / 500 | from nothing, lap 750, seeds 1-3 | mean | spread |
+|---|---|---|---|---|
+| the line | 1.3879-1.3890 / 1.3647-1.3653 | 1.3859, 1.4254, 1.3842 | 1.3985 | 0.041 |
+| `logface=1` | 1.3869 / 1.3629 | 1.3875, 1.3820, 1.3887 | 1.3861 | 0.0067 |
+| `logface=1 upfill=1` | | 1.3944, 1.4145, 1.3656 | 1.3915 | 0.049 |
+
+No run of the batch ended with a negative face. The face on its logarithm reads the fixed structure alike, and from nothing it takes
+the line's bad seed (0.043 under it on seed 2) and closes the span across seeds from 0.041 to 0.0067. Guess (`LGF.GUESS`: alike at
+the fixed structure, no negative face, no held read over 1.55 at lap 250): the first two held, the third missed (seed 2 read 1.5272 at
+lap 250). `logface=1` joins the line: the walk with forgetting, the parent's opening at five, the still read at sixteen, the face's
+scale on its logarithm.

@@ -503,6 +503,10 @@ impl<'c> CardLevel<'c> {
                     }
                 }
             }
+            // the face's gauge, on the merged exponents (`Level::fix_gauge`)
+            if level.log_face {
+                level.fix_gauge();
+            }
             let ow1 = self.out_w1.all()?;
             let og1 = self.out_g1.all()?;
             let blocks = i128::from(self.blocks);
