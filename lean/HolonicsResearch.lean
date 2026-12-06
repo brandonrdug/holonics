@@ -1550,12 +1550,14 @@ import HolonicsResearch.Hodge.WindingRemainder
 import HolonicsResearch.Hodge.EvenClasses
 import HolonicsResearch.Hodge.InertPrimes
 import HolonicsResearch.Hodge.WindingSelfPairing
+import HolonicsResearch.Hodge.PairPotential
 import HolonicsResearch.HNN.Navigators
 import HolonicsResearch.HNN.CollisionsAndFixes
 import HolonicsResearch.HNN.SpellingAndMeaning
 import HolonicsResearch.HNN.LeakAndForgetting
 import HolonicsResearch.HNN.TwoCrystals
 import HolonicsResearch.HNN.StandingParts
+import HolonicsResearch.HNN.WriteKeepsAFace
 import HolonicsResearch.Geometry.RingContact
 import HolonicsResearch.Geometry.AxesAndShells
 import HolonicsResearch.Geometry.ConicsInLattices
