@@ -999,3 +999,27 @@ rows whole in each, the held rows within 0.02): the rows held, and the readers' 
 line. A walk that takes many places is the navigators' limit itself: a head fixed to one site cannot slip. The participation of
 October 28 (heads that lock where their pairing closes through the modes' transport and slip elsewhere, reach released by friction)
 is the general form, and it is taken up next.
+
+## 44. Line L's reader taken up at level 0: her held rows read 0.03 under both random orders (RDR)
+
+Level 0 cut its diet by a seeded random draw: a slice drawn by its share, a document drawn in it, a window at a random place
+(`store::Diet::next`). Line L had already derived how she reads (the engine's `StorePass`; the record of December 4, §6). There each
+slice's documents are read on a golden walk, each to its end, and the slice read next is the one whose clock stands furthest behind,
+the clocks moved by the places read over the slice's share of her news, `share_s T_s / Z`. On line L the reading order alone moved
+the held rows from 1.50 to 1.34. The recomposition dropped it. It is taken up (`reader=1`, `Diet::read_by_tension`, the golden stride computed in whole numbers after the arms, within one of
+the fixed-point form they read,
+`golden_stride`): `T_s` is the news a place the slice delivered in the last lap the cutting thread saw, fed back from the lap's code
+by slice, and there is no draw and no diet order. Each lap's `TRACE … read=` gives the places each slice gave.
+
+**The arms** (`RDR_*`, `RDR.GUESS`; one run an arm, since the reader has no order to vary). R, the law with the reader; RN, the
+reader with navigators (the draw of §42). The reader gave books 136 thousand places a lap and the worlds 60 thousand, against 100 and
+79 by their shares, and acts 41 thousand. Held rows at lap 2750: R 1.3496, against the law's two random orders 1.3967 and 1.3643, under
+both and 0.031 under their mean; RN 1.3769. The worlds' rows whole over laps 2000 to 2750: R 10 (products), RN 7, against the law's 6
+and 5 and navigators' 71 and 10 under random orders. In RN no navigator walking back from `=` was founded: the reader's worlds stand
+at the tension the worlds' news gives them. Guess (R at 1.3605 or under, RN at least 20 rows whole and 1.38 or under): R held, RN's
+held rows held, and RN's rows missed. The reader stays on the line.
+
+The lineage this reading belongs to: October 28's participation (heads that lock and slip on the passage, set aside October 31 at
+3.1 to 7.9 times the lap with no gain on held text, its heads collapsing onto one site where the gradient that would teach them
+where to look vanishes); November 1's field, whose crib failure a navigator's own clock met by hand; and today's navigators, a head
+locked at one site with founding's balance locating the lock (§38 to §43).
