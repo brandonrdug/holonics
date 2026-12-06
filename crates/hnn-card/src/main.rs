@@ -438,7 +438,13 @@ fn live(args: &[String]) -> Res<()> {
     let held = o.get("held").map(|p| store::rows(p)).transpose()?.unwrap_or_default();
     let panel = o.get("panel").map(|p| store::prompts(p)).transpose()?.unwrap_or_default();
     // `world=W`: the worlds (the terrain's kinds and the unfolded chains, `tools/world_store.py`) as a slice of W in the diet's 100
-    let diet = store::Diet::open(store_dir, opt(&o, "seed", 1), o.get("world").and_then(|v| v.parse().ok()))?;
+    let mut diet = store::Diet::open(store_dir, opt(&o, "seed", 1), o.get("world").and_then(|v| v.parse().ok()))?;
+    // `reader=1`: line L's reader (the engine's `StorePass`): each slice on its golden walk, the slice read next by its clock over
+    // its share of her news, no draw
+    if o.get("reader").is_some_and(|v| v == "1") {
+        diet.read_by_tension();
+    }
+    let tension = diet.tension.clone();
     let names: Vec<&'static str> = (0..diet.slices()).map(|i| diet.name(i as u8)).collect();
     let streams = cl.streams();
     // The diet is cut on a thread of its own, two sections ahead, so the card never waits on the octets (the card is the medium).
@@ -510,6 +516,14 @@ fn live(args: &[String]) -> Res<()> {
         }
         let by: BTreeMap<String, (i64, u64)> =
             names.iter().zip(&sums).filter(|(_, e)| e.1 > 0).map(|(n, &e)| ((*n).to_string(), e)).collect();
+        // each slice's news a place this lap, the reader's tension (it cuts a section or two ahead, so it reads it a lap or two late)
+        if let Ok(mut t) = tension.lock() {
+            for (i, e) in sums.iter().enumerate() {
+                if e.1 > 0 {
+                    t[i] = (e.0.max(1) as u64) / e.1;
+                }
+            }
+        }
         let measured = streams * (places as usize - places as usize / 2);
         let loos = streams * (places as usize).div_ceil(4);
         // the host's part of the lap, timed by piece: the census of the stores' slots (a sweep on the card), the decision, the purge
@@ -561,7 +575,7 @@ fn live(args: &[String]) -> Res<()> {
         let (reach, hold) = cl.trace[..level::TRACE_W - level::LANDMARKS].split_at(holonics_hnn::level::DIGITS * w);
         let hw = hold.len() / holonics_hnn::level::DIGITS;
         println!(
-            "TRACE {} t={} host_cpu_ms={} wall_ms={} held_ms={} decide_ms={} purge_ms={} cycles_m={} flow={} marks={} navs={} reach={} | {} | {} holding={} | {} | {}",
+            "TRACE {} t={} host_cpu_ms={} wall_ms={} held_ms={} decide_ms={} purge_ms={} cycles_m={} flow={} marks={} read={} navs={} reach={} | {} | {} holding={} | {} | {}",
             lvl.lap,
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis()),
             cpu_lap * 10,
@@ -579,6 +593,8 @@ fn live(args: &[String]) -> Res<()> {
                 m.sort_unstable_by(|a, b| b.cmp(a));
                 m.iter().take(8).map(|(c, u)| format!("{u:02x}:{c}")).collect::<Vec<_>>().join(",")
             },
+            // the places each slice gave this lap, in the diet's order
+            sums.iter().map(|e| e.1.to_string()).collect::<Vec<_>>().join(","),
             // the four navigators the bound weighs most, as trigger:anchor:direction:weight
             {
                 let mut v = lvl.nav_spread.clone();

@@ -30,12 +30,44 @@ struct Slice {
     share: u32,
     file: File,
     docs: Vec<(u64, u64)>,
+    /// The reader's place in the slice (`reader`): the pieces begun on its golden walk, the octets of the current piece read, the
+    /// walk's stride and the slice's own clock.
+    begun: u64,
+    at: u64,
+    stride: u64,
+    clock: u128,
 }
 
 pub struct Diet {
     slices: Vec<Slice>,
     total: u32,
     rng: u64,
+    /// The reader of line L's pass (the engine's `StorePass`, December 4, §6): each slice's documents read on its golden walk, each to
+    /// its end, and the slice read next the one whose own clock stands furthest behind, the clocks moved by the places read over the
+    /// slice's share of her news. Off, the passages are drawn at random as before.
+    reader: bool,
+    /// Each slice's tension, the news a place it delivered in the last lap read (`2^-16` of a bit), shared with the lap's loop; zero
+    /// where unread.
+    pub tension: std::sync::Arc<std::sync::Mutex<Vec<u64>>>,
+}
+
+/// [definition] The golden stride of `m` pieces (the engine's `passage::golden_stride`): the stride nearest `m (sqrt 5 - 1)/2` that is
+/// coprime to `m`, so `k -> k g mod m` reads every piece once a pass and consecutive reads stand about 0.618 of the slice apart.
+pub fn golden_stride(m: u64) -> u64 {
+    if m <= 1 {
+        return 1;
+    }
+    // m (sqrt 5 - 1)/2 in whole numbers: the floor of m sqrt 5 is the root of 5 m^2, so no grain is handed in
+    let m2 = u128::from(m) * u128::from(m);
+    let mut g = (((5 * m2).isqrt() - u128::from(m)) / 2).max(1) as u64;
+    while gcd(g, m) != 1 {
+        g += 1;
+    }
+    g % m
+}
+
+fn gcd(a: u64, b: u64) -> u64 {
+    if b == 0 { a } else { gcd(b, a % b) }
 }
 
 /// A stream's place in its passage.
@@ -61,10 +93,41 @@ impl Diet {
                 docs.push((off, len));
                 off += len;
             }
-            slices.push(Slice { name, share, file, docs });
+            let stride = golden_stride(docs.len() as u64);
+            slices.push(Slice { name, share, file, docs, begun: 0, at: 0, stride, clock: 0 });
         }
         let total = slices.iter().map(|s| s.share).sum();
-        Ok(Diet { slices, total, rng: 0x9E37_79B9_7F4A_7C15 ^ seed })
+        let n = slices.len();
+        Ok(Diet { slices, total, rng: 0x9E37_79B9_7F4A_7C15 ^ seed, reader: false, tension: std::sync::Arc::new(std::sync::Mutex::new(vec![0; n])) })
+    }
+
+    /// The reader on (`reader`).
+    pub fn read_by_tension(&mut self) {
+        self.reader = true;
+    }
+
+    /// [definition] The next passage of the reader: the slice whose clock stands furthest behind, its current piece on the golden walk
+    /// read on from where the last passage left it, at most `PASSAGE` octets; the slice's clock moves by those octets over its share
+    /// `p_s = share_s T_s / Z` (`Z` the shares' sum weighted by tension, a slice not yet read at the read ones' mean, every tension one
+    /// before any is read), as the engine's `Cut::slice_weights` and `clock_step`.
+    fn read_next(&mut self) -> Res<(usize, u64, u64)> {
+        let t = self.tension.lock().map_err(|_| "the tension's lock")?.clone();
+        let (flux, quota) = t.iter().zip(&self.slices).filter(|(v, _)| **v > 0).fold((0u128, 0u128), |(f, q), (v, s)| (f + u128::from(s.share) * u128::from(*v), q + u128::from(s.share)));
+        let unread = if quota == 0 { 1 } else { (flux / quota).max(1) };
+        let w: Vec<u128> = t.iter().map(|&v| if v > 0 { u128::from(v) } else { unread }).collect();
+        let z: u128 = w.iter().zip(&self.slices).map(|(&w, s)| u128::from(s.share) * w).sum::<u128>().max(1);
+        let si = (0..self.slices.len()).filter(|&i| !self.slices[i].docs.is_empty()).min_by_key(|&i| (self.slices[i].clock, i)).ok_or("no slice to read")?;
+        let sl = &mut self.slices[si];
+        let m = sl.docs.len() as u64;
+        let (off, len) = sl.docs[((u128::from(sl.begun % m) * u128::from(sl.stride)) % u128::from(m)) as usize];
+        let take = (len - sl.at.min(len)).min(PASSAGE);
+        let at = sl.at;
+        sl.at += take;
+        if sl.at >= len {
+            (sl.begun, sl.at) = (sl.begun + 1, 0);
+        }
+        sl.clock += u128::from(take) * z / (u128::from(sl.share) * w[si]).max(1);
+        Ok((si, off + at, take))
     }
 
     fn rnd(&mut self) -> u64 {
@@ -85,6 +148,14 @@ impl Diet {
     /// The stream's next unit, whether a passage starts at it, and its slice.
     pub fn next(&mut self, c: &mut Cursor) -> Res<(u8, bool, u8)> {
         let mut start = false;
+        while c.pos >= c.bytes.len() && self.reader {
+            let (si, at, take) = self.read_next()?;
+            c.bytes.resize(take as usize, 0);
+            self.slices[si].file.read_exact_at(&mut c.bytes, at)?;
+            c.pos = 0;
+            c.slice = si as u8;
+            start = true;
+        }
         while c.pos >= c.bytes.len() {
             let mut x = (self.rnd() % u64::from(self.total)) as u32;
             let mut si = 0;
