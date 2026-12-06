@@ -124,6 +124,38 @@ Heat well above `B − 1` says the blocks found different basins: past that poin
 to a point between basins; the split temperature is the annealing row's (`compression.anneal-split-temperature`).
 [agent-inferred: the threshold reads equipartition for a Gaussian law.]
 
+## 3a. The step each block must take for the fusion to hold (the lead's measured conflict)
+
+Built as first written, the blocks kept the old step (the receipt over a leaky running root square, at a rate set for the
+mean) and the host fused them by mass. From the second lap the start weighed about half of each block's mass, so the fused move
+was about half the sum of 80 lone walkers' steps, some forty times the mean step, and the code ran away (3.83 a place at lap 1,
+4.71 at lap 4, 22.2 at lap 11). The fusion of §3 is right only if each block's step already counts the store's mass. For an
+exponent `θ` learned from receipt moments, in the objects:
+
+* **The reading's mass** is `m = g²`, `g` the receipt in nats per unit of `θ`. For a code in nats the expected squared receipt is
+  the expected curvature at her own law (the information identity), so a reading is a spring of stiffness `g²`. In bits the mass
+  is `ln 2 · g²`.
+* **The slip** is `y − θ = −g/m`, `y` the reading's own target (the least of its spring). The collision moves the place by
+  `m/(M + m)` of it: `Δθ = −g/(M + m)`.
+* **The store's mass in a block partway through a section** is `M = λᵏ G₀ + Σ (the block's own readings so far, each leaked to
+  now)`, `G₀` the store's mass at the section's start and `k` the ticks since. Other blocks' readings are not in it. Each reading:
+  `θ ← θ − g/(λM + m)`, `M ← λM + m`.
+* **The leak survives** as the decay of mass and charge on the shared clock, applied to the start alike: at the section's end
+  `G₀ ← λᵀ G₀ + Σ_b g_b`, the `g_b` the blocks' leaked section masses. Without it the steps fall as one over the places read and
+  the store freezes. The square root does not survive, nor the `+16`, nor the `>> 2`: the step is the receipt over the mass, with
+  no rate.
+* **The opening.** A store with no mass jumps to its first reading's target (`massless_store_jumps`), so it opens with a prior
+  mass: half a nat to move the exponent by its own unit, `G_open = 1` per unit squared. This replaces the `+16`. [agent-inferred:
+  the exponent's unit as the prior's spread.]
+* **Grains.** If `g` is held on the grain `2^(−a)`, its square is on `2^(−2a)` and the step `g/M` comes out multiplied by `2^a`.
+
+Lean: `fused_blocks_are_one_walker` (any number of blocks, a leak on the shared clock; mass and charge each, so the place too) and
+`step_is_receipt_over_mass` (the place form). With receipts affine in `θ` (a quadratic code) the fused blocks are the one walker
+reading every block's arrivals, with no remainder (receipt `onewalker.py` (a), rationals). With her code the receipts are read at each
+block's place rather than the walker's, and the gap is second order in the section's step: a logistic face in nats, 80 blocks
+of 50 places, fused blocks stay within 0.031 of one walker reading every place in order, the largest gap in the first section
+where the store is lightest; the old step fused by mass runs away as on the card (receipt (b)).
+
 ## 4. The arena: a population of candidate parts in a propagating medium (ask 3)
 
 **What propagates** is tension: the news at a locus that standing parts do not bridge. It spreads through the medium of standing

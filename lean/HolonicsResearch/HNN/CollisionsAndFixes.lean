@@ -336,4 +336,40 @@ theorem twist_keeps_hankel_two {R : Type*} [CommRing R] (s₀ s₁ s₂ k : R) :
 
 end Cycles
 
+/-! ## The step a block takes, so that fusing blocks is one walker -/
+
+section OneWalker
+
+variable {R : Type*} [CommRing R]
+
+/-- A store's mass, or its charge, on the shared clock: each tick it leaks by `λ` and takes that tick's readings. -/
+def onClock (lam s₀ : R) (r : ℕ → R) : ℕ → R
+  | 0 => s₀
+  | T + 1 => lam * onClock lam s₀ r T + r T
+
+/-- Fusing blocks (their states summed, the start counted once at its leaked weight) is one walker reading every block's
+arrivals at their ticks. Mass and charge each obey it; the place is charge over mass. -/
+theorem fused_blocks_are_one_walker {ι : Type*} (s : Finset ι) (lam s₀ : R) (r : ι → ℕ → R) (T : ℕ) :
+    ∑ b ∈ s, onClock lam s₀ (r b) T - ((s.card : R) - 1) * (lam ^ T * s₀)
+      = onClock lam s₀ (fun t => ∑ b ∈ s, r b t) T := by
+  induction T with
+  | zero => simp only [onClock, pow_zero, one_mul, sum_const, nsmul_eq_mul]; ring
+  | succ T ih =>
+    simp only [onClock]
+    rw [sum_add_distrib, ← mul_sum, ← ih]
+    ring
+
+end OneWalker
+
+/-- The reading in place form: with the receipt read at the current place, `g = m(θ − y)`, the collision moves the place by
+`−g/(λM + m)` and the mass becomes `λM + m`; the charge `Mθ` leaks with the mass, so a leak moves no place. -/
+theorem step_is_receipt_over_mass {K : Type*} [Field K] {lam M m θ y : K} (h : lam * M + m ≠ 0) :
+    (lam * (M * θ) + m * y) / (lam * M + m) = θ - m * (θ - y) / (lam * M + m) := by
+  field_simp; ring
+
+/-- A store with no mass jumps to the reading's own target: an opening mass is required. -/
+theorem massless_store_jumps {K : Type*} [Field K] {lam θ m y : K} (h : m ≠ 0) :
+    (lam * (0 * θ) + m * y) / (lam * 0 + m) = y := by
+  simp only [zero_mul, mul_zero, zero_add]; field_simp
+
 end Holonics.HNN.CollisionsAndFixes
