@@ -1,0 +1,544 @@
+LIVE_OPEN card=NVIDIA GeForce RTX 4080 SUPER free=1319895040 total=16769024000 rooms=[27, 27, 27] streams=1920 places=512 section_places=983040 contacts=25
+EVENT lap 2 founds locked-ring balance 143067 over 2 laps
+EVENT lap 2 founds 1back[9] balance 24894 over 2 laps
+EVENT lap 2 founds 1back[7] balance 18362 over 2 laps
+EVENT lap 2 founds 2back[9] balance 14682 over 2 laps
+EVENT lap 3 founds 1back[5] balance 9589 over 3 laps
+EVENT lap 3 founds 2back[7] balance 7784 over 3 laps
+EVENT lap 3 founds 3back[9] balance 7777 over 3 laps
+EVENT lap 3 founds 4back[9] balance 7173 over 3 laps
+EVENT lap 4 founds locked-ring 1back[7] balance 6826 over 2 laps
+EVENT lap 4 founds 5back[9] balance 4740 over 4 laps
+EVENT lap 4 founds 6back[9] balance 4537 over 4 laps
+EVENT lap 4 founds 7back[9] balance 4500 over 4 laps
+EVENT lap 5 founds locked-ring 1back[9] balance 4680 over 2 laps
+EVENT lap 5 founds 8back[9] balance 3499 over 5 laps
+EVENT lap 5 founds 3back[7] balance 3450 over 5 laps
+EVENT lap 5 founds 4back[7] balance 3320 over 5 laps
+EVENT lap 6 founds navigator[0a:0a on] 1back[9] balance 2786 over 4 laps
+EVENT lap 6 founds 1back[9] 2back[9] balance 2582 over 4 laps
+EVENT lap 6 founds 2back[5] balance 2413 over 6 laps
+EVENT lap 6 founds 5back[7] balance 2373 over 6 laps
+EVENT lap 7 founds locked-ring 1back[9] 3back[7] balance 2635 over 2 laps
+EVENT lap 7 founds 6back[7] balance 1970 over 7 laps
+EVENT lap 7 founds 7back[7] balance 1930 over 7 laps
+EVENT lap 7 founds 8back[7] balance 1889 over 7 laps
+EVENT lap 8 founds locked-ring 1back[7] 3back[9] balance 1839 over 2 laps
+EVENT lap 8 founds locked-ring 1back[5] balance 1456 over 5 laps
+EVENT lap 8 founds 3back[5] balance 1393 over 8 laps
+EVENT lap 8 founds 5back[5] balance 1133 over 8 laps
+EVENT lap 9 founds 6back[5] balance 962 over 9 laps
+EVENT lap 9 founds 7back[5] balance 950 over 9 laps
+EVENT lap 9 founds 8back[5] balance 922 over 9 laps
+EVENT lap 9 founds navigator[*:* on] 2back[7] balance 764 over 5 laps
+EVENT lap 10 founds locked-ring 1back[5] 2back[7] balance 1752 over 2 laps
+EVENT lap 10 founds navigator[*:20 on] 4back[7] balance 674 over 5 laps
+EVENT lap 10 founds locked-ring 4back[9] balance 595 over 7 laps
+EVENT lap 10 founds navigator[0a:0a on] 1back[9] 2back[9] balance 506 over 4 laps
+EVENT lap 11 founds navigator[0a:0a on] 1back[5.9] balance 1425 over 2 laps
+EVENT lap 11 founds locked-ring 1back[9] 2back[9] balance 606 over 2 laps
+EVENT lap 11 founds locked-ring navigator[20:20 on] 1back[9] balance 528 over 2 laps
+EVENT lap 13 rests locked-ring 4back[9], balance 431 over 10 laps
+EVENT lap 13 founds locked-ring 1back[7.9] 2back[9] balance 1433 over 2 laps
+EVENT lap 13 rests navigator[*:20 on] 4back[7], balance 509 over 8 laps
+EVENT lap 13 founds navigator[0a:0a on] 1back[9] 2back[9] 4back[7] balance 616 over 2 laps
+EVENT lap 14 rests navigator[*:* on] 2back[7], balance 549 over 10 laps
+EVENT lap 14 founds locked-ring 1back[7] 2back[5] 3back[9] balance 1195 over 2 laps
+EVENT lap 15 rests 8back[5], balance 548 over 15 laps
+EVENT lap 15 founds locked-ring 1back[9] 3back[7] 4back[7] balance 555 over 2 laps
+EVENT lap 17 rests 7back[5], balance 497 over 17 laps
+EVENT lap 17 founds locked-ring 1back[9] 2back[9] 3back[9] balance 810 over 2 laps
+EVENT lap 19 rests 6back[5], balance 449 over 19 laps
+EVENT lap 19 founds navigator[a:20 on] 1back[9] 2back[9] balance 886 over 2 laps
+EVENT lap 21 rests 5back[5], balance 423 over 21 laps
+EVENT lap 21 founds locked-ring 1back[7.9] 2back[5.9] 3back[9] balance 1049 over 2 laps
+EVENT lap 21 rests 3back[5], balance 524 over 21 laps
+EVENT lap 21 founds locked-ring 1back[whole] 2back[7.9] balance 775 over 2 laps
+EVENT lap 25 rests 8back[7], balance 518 over 25 laps
+EVENT lap 25 founds navigator[a:20 on] 1back[9] 2back[9] 3back[7] balance 936 over 2 laps
+EVENT lap 27 rests 7back[7], balance 490 over 27 laps
+EVENT lap 27 founds navigator[a:20 on] 1back[7.9] 2back[9] 3back[7] balance 602 over 2 laps
+EVENT lap 32 rests 6back[7], balance 421 over 32 laps
+EVENT lap 32 founds navigator[a:20 on] 1back[9] 2back[9] 3back[7] 6back[9] balance 777 over 2 laps
+EVENT lap 37 rests 5back[7], balance 375 over 37 laps
+EVENT lap 37 founds locked-ring 1back[7.9] 2back[5.9] 3back[9] 5back[9] balance 631 over 2 laps
+EVENT lap 44 rests 2back[5], balance 317 over 44 laps
+EVENT lap 44 founds locked-ring 1back[7.9] 2back[5.9] 3back[7.9] 4back[7] balance 587 over 2 laps
+EVENT lap 48 rests locked-ring 1back[5] 2back[7], balance 324 over 40 laps
+EVENT lap 48 founds navigator[a:20 on] 1back[9] 2back[9] 3back[7] 4back[9] balance 544 over 2 laps
+LAP 50 octets=49152000 standing=40 founded=53 rested=14 fill=0.1723 particles=0 l1_bits=0.000 ms_in=0 ms_card=124 ms=144 acts=0.5520 books=1.7849 code=1.1814 logic=1.2808 raster=0.5866 science=1.6776 theory=1.7075 wave=1.0682 web=1.6464 wikidata=1.1403 world=1.2900 all=1.4532 places=983040
+EVENT lap 57 rests locked-ring 1back[9] 2back[9] 3back[9], balance 262 over 42 laps
+EVENT lap 57 founds navigator[a:20 on] 1back[9] 2back[9] 3back[7] 6back[9] 7back[9] balance 297 over 2 laps
+EVENT lap 79 rests locked-ring 1back[5], balance 194 over 76 laps
+EVENT lap 79 founds navigator[a:20 on]+navigator[0a:0a on] 1back[9] 2back[9] 3back[7] 6back[9] 7back[9] balance 231 over 2 laps
+EVENT lap 82 rests 4back[7], balance 191 over 82 laps
+EVENT lap 82 founds navigator[a:20 on] 1back[9] 2back[9] 3back[7] 4back[9] 6back[9] 7back[9] balance 279 over 3 laps
+EVENT lap 98 rests locked-ring 1back[7] 2back[5] 3back[9], balance 157 over 86 laps
+EVENT lap 98 founds navigator[a:20 on] 1back[9] 2back[9] 3back[7] 4back[9] 5back[9] balance 161 over 2 laps
+LAP 100 octets=98304000 standing=40 founded=57 rested=18 fill=0.4931 particles=0 l1_bits=0.000 ms_in=0 ms_card=131 ms=150 acts=1.2610 books=1.7735 code=0.9612 logic=1.2324 raster=0.6437 science=1.5614 theory=1.6335 wave=1.5702 web=1.5198 wikidata=0.3606 world=1.2422 all=1.3314 places=983040
+EVENT lap 116 rests 3back[7], balance 137 over 116 laps
+EVENT lap 116 founds locked-ring navigator[a:20 on]+navigator[20:20 on] 1back[9] 2back[9] 3back[7] 6back[9] 7back[9] balance 172 over 3 laps
+EVENT lap 136 rests 8back[9], balance 119 over 136 laps
+EVENT lap 136 founds locked-ring navigator[a:20 on]+navigator[20:20 on] 1back[7.9] 2back[5.9] 3back[7.9] 5back[9] 6back[9] 7back[9] balance 147 over 3 laps
+LAP 150 octets=147456000 standing=40 founded=59 rested=20 fill=0.6658 particles=0 l1_bits=0.000 ms_in=0 ms_card=143 ms=164 acts=0.1185 books=1.7511 code=1.1400 logic=1.0544 raster=0.5659 science=1.4815 theory=1.5559 wave=0.9457 web=1.4621 wikidata=0.9542 world=1.2169 all=1.3488 places=983040
+EVENT lap 163 rests 6back[9], balance 101 over 163 laps
+EVENT lap 163 founds navigator[.:. on] balance 328 over 2 laps
+EVENT lap 163 rests 7back[9], balance 102 over 163 laps
+EVENT lap 163 founds navigator[20:. back] balance 138 over 2 laps
+EVENT lap 163 rests 5back[9], balance 106 over 163 laps
+EVENT lap 163 founds navigator[20:20 on] balance 129 over 2 laps
+EVENT lap 165 rests navigator[20:. back], balance 77 over 4 laps
+EVENT lap 165 founds navigator[E:20 back] 1back[9] balance 111 over 2 laps
+EVENT lap 165 rests locked-ring navigator[a:20 on]+navigator[20:20 on] 1back[9] 2back[9] 3back[7] 6back[9] 7back[9], balance 97 over 52 laps
+EVENT lap 165 founds navigator[a:20 on] 1back[9] 2back[7.9] 3back[7] 4back[9] 5back[9] balance 110 over 4 laps
+EVENT lap 167 rests navigator[20:20 on], balance 93 over 6 laps
+EVENT lap 167 founds locked-ring navigator[G:G on] 1back[whole] 2back[7.9] balance 224 over 2 laps
+EVENT lap 167 rests navigator[a:20 on]+navigator[0a:0a on] 1back[9] 2back[9] 3back[7] 6back[9] 7back[9], balance 112 over 90 laps
+EVENT lap 167 founds locked-ring navigator[;:; on] 1back[whole] 2back[7.9] balance 170 over 2 laps
+EVENT lap 171 rests locked-ring navigator[;:; on] 1back[whole] 2back[7.9], balance 62 over 6 laps
+EVENT lap 171 founds locked-ring navigator[0a:0a on] 1back[7.9] 2back[5.9] 3back[7.9] 4back[7] balance 109 over 3 laps
+EVENT lap 176 rests locked-ring navigator[G:G on] 1back[whole] 2back[7.9], balance 37 over 11 laps
+EVENT lap 176 founds navigator[=:20 on] balance 61 over 2 laps
+EVENT lap 180 rests navigator[E:20 back] 1back[9], balance 48 over 17 laps
+EVENT lap 180 founds navigator[0a:0a on] 1back[whole] balance 72 over 3 laps
+EVENT lap 189 rests navigator[.:. on], balance 75 over 28 laps
+EVENT lap 189 founds navigator[a:20 on]+navigator[0a:0a on] 1back[9] 2back[9] 3back[7] 6back[9] 7back[9] balance 108 over 3 laps
+EVENT lap 192 rests 4back[9], balance 102 over 192 laps
+EVENT lap 192 founds navigator[=:20 on]+navigator[a:20 on] 1back[9] 2back[9] 3back[7] 6back[9] 7back[9] balance 124 over 3 laps
+LAP 200 octets=196608000 standing=40 founded=71 rested=32 fill=0.6981 particles=0 l1_bits=0.000 ms_in=0 ms_card=142 ms=162 acts=0.1008 books=1.7542 code=1.0555 logic=1.2219 raster=0.5892 science=1.4540 theory=1.5317 wave=1.1215 web=1.4579 wikidata=0.8079 world=1.1459 all=1.3235 places=983040
+EVENT lap 217 rests 3back[9], balance 98 over 217 laps
+EVENT lap 217 founds navigator[a:20 on] 1back[9] 2back[9] 3back[7] 4back[9] 5back[9] 6back[9] 7back[9] balance 113 over 4 laps
+EVENT lap 240 rests navigator[a:20 on]+navigator[0a:0a on] 1back[9] 2back[9] 3back[7] 6back[9] 7back[9], balance 59 over 54 laps
+EVENT lap 240 founds navigator[20:, back] balance 139 over 2 laps
+EVENT lap 242 rests locked-ring 1back[7] 3back[9], balance 89 over 236 laps
+EVENT lap 242 founds locked-ring navigator[*:* on] 1back[9] 3back[7] 4back[7] balance 260 over 2 laps
+LAP 250 octets=245760000 standing=40 founded=74 rested=35 fill=0.7372 particles=0 l1_bits=0.000 ms_in=0 ms_card=147 ms=165 acts=0.2866 books=1.6844 code=1.0916 logic=0.9790 raster=0.5178 science=1.4390 theory=1.5346 wave=0.9722 web=1.4522 wikidata=0.7950 world=1.1221 all=1.2966 places=983040
+HELD 250 books=1.8995 code=1.6474 logic=1.6139 science=1.8708 theory=1.8030 web=1.7807 wikidata=1.5818 all=1.7399 places=108105
+SCORE 250 persist:acts whole=0/16 lines=0/1,0/2,0/2,0/2,0/4,0/5,0/3,0/1,0/6,0/6,0/1,0/5,0/1,0/2,0/4,0/2 units=0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1
+SCORE 250 persist:books whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,1,2,0,0,0,0,0,0,0,1,5,0,2,1,1
+SCORE 250 persist:code whole=0/16 lines=0/8,0/6,0/15,0/6,0/4,0/14,0/6,0/12,0/6,0/16,0/13,0/10,0/9,0/10,0/6,0/8 units=2,19,5,1,0,0,0,8,0,2,2,0,7,3,0,0
+SCORE 250 persist:logic whole=0/16 lines=0/9,0/7,0/5,0/5,0/7,0/5,0/9,1/11,0/5,0/5,0/5,0/4,0/5,0/10,0/5,0/7 units=3,0,6,0,1,0,0,3,0,1,2,1,0,8,2,28
+SCORE 250 persist:raster whole=0/16 lines=0/9,0/9,0/9,0/9,0/9,0/9,1/10,1/10,1/10,1/10,1/10,0/9,1/10,0/9,0/9,0/9 units=6,9,12,7,15,3,11,14,11,12,9,7,16,19,6,12
+SCORE 250 persist:science whole=0/16 lines=0/3,0/2,0/3,0/3,0/3,0/3,0/4,0/4,0/4,0/2,0/2,0/1,0/1,0/1,0/3,0/5 units=0,0,0,4,0,42,0,0,1,2,0,0,0,1,0,0
+SCORE 250 persist:theory whole=0/16 lines=0/4,0/4,0/4,0/4,0/4,0/4,0/3,0/3,0/4,0/4,0/3,0/4,0/3,0/3,0/4,0/3 units=1,1,0,0,0,1,0,0,5,0,0,0,3,0,3,0
+SCORE 250 persist:wave whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,5,4,0,2,0,1,0,9,0,0,0,1,1,2,0
+SCORE 250 persist:web whole=0/16 lines=0/4,0/10,0/4,0/6,0/3,0/4,0/3,0/19,0/4,0/6,0/2,0/3,0/7,0/4,0/7,0/6 units=0,4,0,1,0,1,0,0,0,0,0,0,0,0,6,1
+SCORE 250 persist:wikidata whole=0/16 lines=0/8,0/3,0/4,0/2,0/8,0/4,0/6,0/6,0/6,0/10,0/4,0/9,0/10,0/3,0/7,0/6 units=0,4,3,0,0,0,0,3,2,0,0,0,1,0,1,0
+SCORE 250 terrain:close whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=1,1,1,1,0,0,1,2,0,4,4,0,3,2,1,2
+SCORE 250 terrain:copy whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+SCORE 250 terrain:difference whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0
+SCORE 250 terrain:product whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+SCORE 250 terrain:reverse whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=2,0,0,0,0,0,0,0,0,0,2,0,0,0,2,0
+SCORE 250 terrain:sum whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0
+SCORE 250 world:unfolded-difference whole=0/16 lines=0/4,0/4,1/4,1/4,1/5,1/5,0/5,1/4,1/4,0/4,1/4,1/5,1/5,0/5,0/4,1/3 units=0,0,3,3,1,3,0,4,2,0,2,2,3,0,0,2
+SCORE 250 world:unfolded-product whole=0/16 lines=0/4,1/5,1/6,1/4,1/5,1/4,1/5,0/5,1/6,1/5,1/5,0/4,0/6,0/6,0/1,0/4 units=0,5,1,1,4,2,1,0,4,3,5,0,0,0,0,0
+SCORE 250 world:unfolded-quotient whole=0/16 lines=0/1,0/1,1/4,0/1,0/1,0/1,0/4,0/5,0/1,1/6,0/1,0/1,0/1,0/4,1/4,0/1 units=0,0,1,1,0,0,0,0,0,1,0,0,0,0,1,0
+SCORE 250 world:unfolded-sum whole=0/16 lines=1/5,1/5,1/3,1/4,1/4,1/4,0/1,1/3,0/4,0/1,1/5,1/5,0/3,1/5,0/5,0/5 units=4,1,2,3,3,2,0,1,0,0,1,4,0,2,0,0
+SCORE 250 world:worked-product whole=0/16 lines=0/8,0/8,0/17,0/14,0/14,0/17,1/11,0/17,0/11,0/17,0/11,1/14,1/11,0/8,0/8,0/14 units=0,0,0,0,0,0,1,0,0,0,0,2,3,0,0,0
+EVENT lap 257 rests navigator[20:, back], balance 54 over 19 laps
+EVENT lap 257 founds locked-ring navigator[20:i on] balance 55 over 3 laps
+EVENT lap 262 rests 2back[7], balance 81 over 134 laps
+EVENT lap 262 founds navigator[a:20 on] 1back[9] 2back[7.9] 3back[7] 4back[9] 5back[9] 6back[9] balance 87 over 4 laps
+EVENT lap 283 rests locked-ring navigator[20:i on], balance 33 over 29 laps
+EVENT lap 283 founds navigator[a:20 on]+navigator[=:20 on] 1back[9] 2back[9] 3back[7] 4back[9] 6back[9] 7back[9] balance 34 over 3 laps
+LAP 300 octets=294912000 standing=40 founded=77 rested=38 fill=0.7701 particles=0 l1_bits=0.000 ms_in=0 ms_card=151 ms=171 acts=1.1853 books=1.7383 code=1.0049 logic=0.9975 raster=0.5139 science=1.4510 theory=1.4562 wave=0.8435 web=1.4426 wikidata=0.7863 world=1.0668 all=1.2766 places=983040
+EVENT lap 312 rests locked-ring 1back[9] 3back[7] 4back[7], balance 51 over 171 laps
+EVENT lap 312 founds locked-ring navigator[,:, on] balance 189 over 2 laps
+EVENT lap 340 rests locked-ring navigator[,:, on], balance 49 over 30 laps
+EVENT lap 340 founds navigator[a:20 on]+navigator[0a:0a on] 1back[9] 2back[7.9] 3back[7] 4back[9] 5back[9] 6back[9] balance 74 over 4 laps
+EVENT lap 340 rests 2back[9], balance 58 over 212 laps
+EVENT lap 340 founds navigator[0a:0a on]+navigator[a:20 on] 1back[9] 2back[9] 3back[7] 4back[9] 6back[9] 7back[9] balance 59 over 3 laps
+EVENT lap 345 rests 1back[5], balance 60 over 217 laps
+EVENT lap 345 founds navigator[-:- on] balance 70 over 2 laps
+LAP 350 octets=344064000 standing=40 founded=81 rested=42 fill=0.7933 particles=0 l1_bits=0.000 ms_in=0 ms_card=147 ms=167 acts=1.1850 books=1.6900 code=1.0367 logic=0.9544 raster=0.5660 science=1.4066 theory=1.4728 wave=1.1506 web=1.4238 wikidata=0.7837 world=1.0974 all=1.2754 places=983040
+EVENT lap 357 rests navigator[-:- on], balance 24 over 14 laps
+EVENT lap 357 founds navigator[a:20 on] 1back[whole] 2back[9] 3back[7] balance 26 over 6 laps
+EVENT lap 363 rests navigator[0a:0a on]+navigator[a:20 on] 1back[9] 2back[9] 3back[7] 4back[9] 6back[9] 7back[9], balance 25 over 26 laps
+EVENT lap 363 founds locked-ring navigator[20:20 on]+navigator[a:20 on] 1back[9] 2back[7.9] 3back[7] 4back[9] 5back[9] 6back[9] balance 27 over 6 laps
+EVENT lap 387 rests locked-ring navigator[20:20 on]+navigator[a:20 on] 1back[9] 2back[7.9] 3back[7] 4back[9] 5back[9] 6back[9], balance 17 over 30 laps
+EVENT lap 387 founds locked-ring navigator[=:20 on] balance 21 over 7 laps
+EVENT lap 390 rests locked-ring navigator[=:20 on], balance 32 over 10 laps
+EVENT lap 390 founds navigator[a:20 on] 1back[9] 2back[9] 3back[7.9] 4back[9] balance 48 over 6 laps
+LAP 400 octets=393216000 standing=40 founded=85 rested=46 fill=0.7817 particles=0 l1_bits=0.000 ms_in=0 ms_card=142 ms=162 acts=1.0331 books=1.5487 code=0.9548 logic=1.0655 raster=0.5672 science=1.3844 theory=1.4262 wave=1.3959 web=1.4194 wikidata=0.5527 world=1.0858 all=1.2243 places=983040
+EVENT lap 427 rests locked-ring 1back[9] 3back[7], balance 36 over 166 laps
+EVENT lap 427 founds navigator[a:20 on] 1back[5.9] 2back[9] 3back[7] 4back[9] 6back[9] 7back[9] balance 40 over 5 laps
+LAP 450 octets=442368000 standing=40 founded=86 rested=47 fill=0.8483 particles=0 l1_bits=0.000 ms_in=0 ms_card=150 ms=169 acts=0.3792 books=1.6853 code=0.9956 logic=0.8975 raster=0.5523 science=1.3767 theory=1.4163 wave=0.8447 web=1.3683 wikidata=0.7202 world=1.0511 all=1.1921 places=983040
+EVENT lap 470 rests navigator[0a:0a on] 1back[9] 2back[9] 4back[7], balance 29 over 203 laps
+EVENT lap 470 founds navigator[a:20 on]+navigator[=:20 on] 1back[5.9] 2back[9] 3back[7] 4back[9] 6back[9] 7back[9] balance 32 over 4 laps
+LAP 500 octets=491520000 standing=40 founded=88 rested=49 fill=0.7909 particles=0 l1_bits=0.000 ms_in=0 ms_card=148 ms=170 acts=1.2061 books=1.7499 code=0.9306 logic=1.0602 raster=0.4255 science=1.3739 theory=1.3234 wave=0.7791 web=1.3927 wikidata=0.7026 world=1.0672 all=1.2232 places=983040
+EVENT lap 500 rests navigator[a:20 on]+navigator[=:20 on] 1back[9] 2back[9] 3back[7] 4back[9] 6back[9] 7back[9], balance 27 over 220 laps
+EVENT lap 500 founds navigator[a:20 on] 1back[whole] 2back[9] 3back[7.9] 4back[9] balance 55 over 5 laps
+HELD 500 books=1.8392 code=1.5968 logic=1.4898 science=1.8022 theory=1.7260 web=1.7134 wikidata=1.5023 all=1.6646 places=108105
+SCORE 500 persist:acts whole=0/16 lines=0/1,0/2,0/2,0/2,0/4,0/5,0/3,0/1,0/6,0/6,0/1,0/5,0/1,0/2,0/4,0/2 units=0,3,0,0,0,3,1,0,2,0,0,0,1,0,0,0
+SCORE 500 persist:books whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=1,0,0,1,0,2,0,0,1,1,1,5,0,0,0,0
+SCORE 500 persist:code whole=0/16 lines=0/8,0/6,0/15,0/6,0/4,0/14,0/6,1/12,0/6,0/16,0/13,0/10,0/9,0/10,0/6,0/8 units=3,3,0,1,0,0,4,20,0,2,2,0,6,0,0,1
+SCORE 500 persist:logic whole=0/16 lines=0/9,1/7,0/5,0/5,0/7,0/5,0/9,0/11,0/5,0/5,0/5,0/4,0/5,0/10,0/5,0/7 units=2,1,5,5,1,0,0,2,0,1,0,1,0,8,0,28
+SCORE 500 persist:raster whole=0/16 lines=0/9,0/9,0/9,0/9,0/9,0/9,1/10,1/10,1/10,1/10,1/10,0/9,1/10,0/9,0/9,0/9 units=6,9,12,7,15,14,11,13,17,13,9,7,16,15,7,13
+SCORE 500 persist:science whole=0/16 lines=0/3,0/2,0/3,0/3,0/3,0/3,0/4,0/4,0/4,0/2,0/2,0/1,0/1,0/1,0/3,0/5 units=1,0,0,2,0,23,2,0,1,2,0,0,0,3,0,0
+SCORE 500 persist:theory whole=0/16 lines=0/4,0/4,0/4,0/4,0/4,0/4,0/3,0/3,0/4,0/4,0/3,0/4,0/3,0/3,0/4,0/3 units=0,1,0,0,0,1,0,0,0,0,1,0,3,0,2,1
+SCORE 500 persist:wave whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=2,5,8,0,1,0,0,0,10,1,0,0,0,1,0,0
+SCORE 500 persist:web whole=0/16 lines=0/4,0/10,0/4,0/6,0/3,0/4,0/3,0/19,0/4,0/6,0/2,0/3,0/7,0/4,0/7,0/6 units=0,0,0,1,3,1,0,3,0,1,2,0,0,0,6,0
+SCORE 500 persist:wikidata whole=0/16 lines=0/8,0/3,0/4,0/2,0/8,0/4,0/6,0/6,0/6,0/10,0/4,0/9,0/10,0/3,0/7,0/6 units=0,1,0,0,0,0,1,0,2,0,1,0,1,0,0,1
+SCORE 500 terrain:close whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=1,3,2,1,3,2,2,3,2,6,0,1,1,2,2,1
+SCORE 500 terrain:copy whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+SCORE 500 terrain:difference whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0
+SCORE 500 terrain:product whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0
+SCORE 500 terrain:reverse whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=4,0,0,0,0,2,0,0,0,2,0,0,0,0,2,0
+SCORE 500 terrain:sum whole=1/16 lines=1/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=2,1,1,0,0,0,0,0,0,0,0,0,0,1,0,0
+SCORE 500 world:unfolded-difference whole=0/16 lines=1/4,0/4,0/4,1/4,0/5,1/5,0/5,1/4,0/4,0/4,1/4,1/5,1/5,1/5,1/4,1/3 units=1,0,0,3,0,1,0,4,0,0,1,3,1,5,3,2
+SCORE 500 world:unfolded-product whole=0/16 lines=0/4,1/5,1/6,1/4,1/5,1/4,1/5,0/5,1/6,0/5,1/5,1/4,1/6,0/6,0/1,1/4 units=0,3,3,2,2,2,1,0,2,0,3,3,4,0,1,3
+SCORE 500 world:unfolded-quotient whole=0/16 lines=0/1,0/1,1/4,0/1,0/1,0/1,0/4,1/5,0/1,1/6,0/1,0/1,0/1,1/4,1/4,0/1 units=0,0,1,0,0,0,0,1,0,1,0,0,0,1,1,0
+SCORE 500 world:unfolded-sum whole=0/16 lines=0/5,1/5,1/3,1/4,1/4,0/4,0/1,0/3,1/4,0/1,0/5,0/5,1/3,1/5,0/5,1/5 units=0,1,2,1,1,0,0,0,1,0,0,0,2,5,0,1
+SCORE 500 world:worked-product whole=0/16 lines=0/8,0/8,0/17,1/14,0/14,0/17,0/11,0/17,1/11,1/17,0/11,0/14,1/11,1/8,1/8,0/14 units=0,0,0,3,0,0,0,0,2,1,0,0,1,3,6,0
+EVENT lap 511 rests navigator[=:20 on]+navigator[a:20 on] 1back[9] 2back[9] 3back[7] 6back[9] 7back[9], balance 28 over 194 laps
+EVENT lap 511 founds navigator[a:20 on] 1back[9] 2back[9] 3back[7] 4back[9] 5back[9] 8back[9] balance 43 over 5 laps
+EVENT lap 531 rests navigator[a:20 on] 1back[5.9] 2back[9] 3back[7] 4back[9] 6back[9] 7back[9], balance 24 over 109 laps
+EVENT lap 531 founds locked-ring 1back[7.9] 2back[5.9] 3back[7.9] 4back[7] 5back[9] balance 44 over 6 laps
+EVENT lap 537 rests 1back[7], balance 23 over 153 laps
+EVENT lap 537 founds navigator[a:20 on]+navigator[0a:0a on] 1back[9] 2back[7.9] 3back[7] 4back[9] 5back[9] 6back[9] 8back[9] balance 26 over 4 laps
+EVENT lap 545 rests locked-ring 1back[7], balance 40 over 159 laps
+EVENT lap 545 founds navigator[a:20 on] 1back[whole] 2back[9] 3back[7.9] 4back[9] 6back[9] 7back[9] balance 49 over 6 laps
+LAP 550 octets=540672000 standing=40 founded=92 rested=53 fill=0.7925 particles=0 l1_bits=0.000 ms_in=0 ms_card=154 ms=175 acts=0.4146 books=1.5931 code=0.9938 logic=0.9779 raster=0.4957 science=1.4287 theory=1.3561 wave=0.8547 web=1.3909 wikidata=0.7914 world=1.0680 all=1.2122 places=983040
+LAP 600 octets=589824000 standing=40 founded=92 rested=53 fill=0.8294 particles=0 l1_bits=0.000 ms_in=0 ms_card=152 ms=168 acts=1.1000 books=1.6839 code=0.9941 logic=1.0345 raster=0.4811 science=1.3828 theory=1.3661 wave=1.2712 web=1.3417 wikidata=0.9016 world=1.0288 all=1.2328 places=983040
+EVENT lap 607 rests navigator[a:20 on]+navigator[0a:0a on] 1back[9] 2back[7.9] 3back[7] 4back[9] 5back[9] 6back[9], balance 16 over 143 laps
+EVENT lap 607 founds navigator[a:20 on] 1back[whole] 2back[9] 3back[7.9] 4back[9] 5back[9] 6back[9] 7back[9] 8back[9] balance 47 over 5 laps
+EVENT lap 644 rests navigator[a:20 on] 1back[9] 2back[9] 3back[7.9] 4back[9], balance 26 over 132 laps
+EVENT lap 644 founds locked-ring navigator[*:* on] 1back[7.9] 2back[5.9] 3back[7.9] 4back[7] balance 32 over 4 laps
+LAP 650 octets=638976000 standing=40 founded=94 rested=55 fill=0.8108 particles=0 l1_bits=0.000 ms_in=0 ms_card=151 ms=169 acts=0.6310 books=1.6268 code=1.0917 logic=1.0425 raster=0.5593 science=1.3194 theory=1.2812 wave=0.9519 web=1.3397 wikidata=0.7130 world=1.0270 all=1.2187 places=983040
+EVENT lap 689 rests navigator[a:20 on] 1back[9] 2back[9] 3back[7] 4back[9] 5back[9] 8back[9], balance 14 over 183 laps
+EVENT lap 689 founds locked-ring navigator[20:0a on] balance 17 over 7 laps
+EVENT lap 698 rests navigator[a:20 on]+navigator[=:20 on] 1back[5.9] 2back[9] 3back[7] 4back[9] 6back[9] 7back[9], balance 35 over 232 laps
+EVENT lap 698 founds navigator[=:20 on]+navigator[0a:0a on] 1back[9] balance 39 over 4 laps
+LAP 700 octets=688128000 standing=40 founded=96 rested=57 fill=0.7926 particles=0 l1_bits=0.000 ms_in=0 ms_card=153 ms=172 acts=0.2551 books=1.5669 code=0.8860 logic=0.8693 raster=0.5675 science=1.3494 theory=1.3197 wave=1.2409 web=1.3552 wikidata=0.7632 world=1.0174 all=1.1623 places=983040
+EVENT lap 742 rests navigator[=:20 on]+navigator[0a:0a on] 1back[9], balance 48 over 48 laps
+EVENT lap 742 founds navigator[0a:. on] balance 83 over 2 laps
+LAP 750 octets=737280000 standing=40 founded=97 rested=58 fill=0.8130 particles=0 l1_bits=0.000 ms_in=0 ms_card=146 ms=164 acts=0.9705 books=1.5659 code=1.0509 logic=0.9183 raster=0.5753 science=1.3325 theory=1.2424 wave=0.7806 web=1.3944 wikidata=0.8405 world=1.0246 all=1.2018 places=983040
+HELD 750 books=1.8020 code=1.5575 logic=1.4433 science=1.7485 theory=1.6870 web=1.6730 wikidata=1.4426 all=1.6192 places=108105
+SCORE 750 persist:acts whole=0/16 lines=0/1,0/2,0/2,0/2,0/4,0/5,0/3,0/1,0/6,0/6,0/1,0/5,0/1,0/2,0/4,0/2 units=0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,1
+SCORE 750 persist:books whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,1,0,0,0,1,1,5,0,0,0,0
+SCORE 750 persist:code whole=0/16 lines=1/8,0/6,0/15,0/6,0/4,0/14,0/6,1/12,0/6,0/16,0/13,0/10,0/9,0/10,0/6,0/8 units=25,1,6,1,0,0,2,20,0,2,2,0,13,0,7,0
+SCORE 750 persist:logic whole=0/16 lines=0/9,1/7,0/5,0/5,0/7,0/5,0/9,0/11,0/5,0/5,0/5,0/4,0/5,0/10,0/5,0/7 units=13,1,6,0,1,1,2,2,0,1,0,1,0,8,0,28
+SCORE 750 persist:raster whole=0/16 lines=0/9,0/9,0/9,0/9,0/9,0/9,1/10,1/10,1/10,1/10,1/10,0/9,1/10,0/9,0/9,0/9 units=6,9,10,6,9,14,11,14,17,12,9,7,16,15,6,11
+SCORE 750 persist:science whole=0/16 lines=0/3,0/2,0/3,0/3,0/3,0/3,0/4,0/4,0/4,0/2,0/2,0/1,0/1,0/1,0/3,0/5 units=0,0,0,0,0,41,2,0,5,2,0,1,0,0,0,0
+SCORE 750 persist:theory whole=0/16 lines=0/4,0/4,0/4,0/4,0/4,0/4,0/3,0/3,0/4,0/4,0/3,0/4,0/3,0/3,0/4,0/3 units=0,1,0,1,0,0,2,0,5,1,0,0,2,0,1,0
+SCORE 750 persist:wave whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,5,9,0,1,1,0,0,10,0,1,0,1,1,0,0
+SCORE 750 persist:web whole=0/16 lines=0/4,0/10,0/4,0/6,0/3,0/4,0/3,0/19,0/4,0/6,0/2,0/3,0/7,0/4,0/7,0/6 units=0,5,0,0,0,1,0,4,1,0,2,0,0,0,6,1
+SCORE 750 persist:wikidata whole=0/16 lines=0/8,0/3,0/4,0/2,0/8,0/4,0/6,0/6,0/6,1/10,0/4,0/9,0/10,0/3,0/7,0/6 units=0,2,20,0,0,1,0,4,2,6,0,0,3,1,0,0
+SCORE 750 terrain:close whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,2,2,4,5,3,2,4,4,4,2,2,4,1,4,1
+SCORE 750 terrain:copy whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,0,1,0,0,0,2,0
+SCORE 750 terrain:difference whole=1/16 lines=0/1,0/1,1/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,2,0,0,0,0,0,1,0,1,0,1,0,2,0
+SCORE 750 terrain:product whole=1/16 lines=0/1,0/1,1/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0
+SCORE 750 terrain:reverse whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=4,0,2,0,0,0,0,2,0,0,0,0,0,0,0,0
+SCORE 750 terrain:sum whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0
+SCORE 750 world:unfolded-difference whole=0/16 lines=1/4,0/4,0/4,1/4,0/5,1/5,0/5,1/4,0/4,0/4,1/4,1/5,0/5,1/5,1/4,1/3 units=3,0,0,1,0,4,0,1,0,0,2,2,0,8,3,5
+SCORE 750 world:unfolded-product whole=0/16 lines=1/4,1/5,1/6,0/4,0/5,0/4,1/5,0/5,1/6,0/5,0/5,0/4,0/6,1/6,0/1,1/4 units=1,1,1,0,0,0,2,0,1,0,0,0,0,3,0,1
+SCORE 750 world:unfolded-quotient whole=0/16 lines=0/1,0/1,1/4,0/1,0/1,0/1,1/4,1/5,0/1,0/6,0/1,0/1,0/1,0/4,1/4,0/1 units=0,4,5,0,0,0,5,1,0,0,0,4,0,0,1,1
+SCORE 750 world:unfolded-sum whole=0/16 lines=1/5,1/5,1/3,1/4,0/4,0/4,0/1,1/3,1/4,0/1,1/5,0/5,1/3,0/5,0/5,1/5 units=1,1,3,3,0,0,0,2,2,0,4,0,1,0,0,2
+SCORE 750 world:worked-product whole=0/16 lines=0/8,0/8,0/17,0/14,0/14,1/17,1/11,1/17,1/11,0/17,2/11,1/14,1/11,1/8,0/8,0/14 units=0,0,0,0,0,1,1,1,2,0,19,12,1,1,0,0
+EVENT lap 752 rests navigator[0a:. on], balance 17 over 12 laps
+EVENT lap 752 founds navigator[20:20 on] balance 34 over 4 laps
+EVENT lap 755 rests navigator[20:20 on], balance 55 over 7 laps
+EVENT lap 755 founds locked-ring navigator[/:/ on] 1back[7.9] 2back[9] balance 58 over 3 laps
+EVENT lap 758 rests navigator[=:20 on], balance 58 over 200 laps
+EVENT lap 758 founds navigator[f:f on] balance 81 over 2 laps
+EVENT lap 761 rests navigator[f:f on], balance 32 over 5 laps
+EVENT lap 761 founds locked-ring navigator[a:20 on] 1back[whole] 2back[5.9] 3back[7.9] 4back[9] 5back[9] 6back[9] 7back[9] 8back[9] balance 45 over 4 laps
+LAP 800 octets=786432000 standing=40 founded=101 rested=62 fill=0.8183 particles=0 l1_bits=0.000 ms_in=0 ms_card=156 ms=176 acts=0.3524 books=1.6087 code=1.0259 logic=0.9538 raster=0.4876 science=1.3397 theory=1.2898 wave=0.6757 web=1.3649 wikidata=0.6241 world=1.0377 all=1.2006 places=983040
+EVENT lap 838 rests locked-ring navigator[a:20 on] 1back[whole] 2back[5.9] 3back[7.9] 4back[9] 5back[9] 6back[9] 7back[9] 8back[9], balance 7 over 81 laps
+EVENT lap 838 founds locked-ring navigator[a:20 on]+navigator[/:/ on] 1back[7.9] 2back[9] 3back[7] 6back[9] balance 42 over 2 laps
+EVENT lap 843 rests locked-ring navigator[/:/ on] 1back[7.9] 2back[9], balance 25 over 91 laps
+EVENT lap 843 founds navigator[a:20 on] 1back[7.9] 2back[9] 3back[7] 4back[9] 5back[9] 6back[9] 7back[9] balance 34 over 6 laps
+LAP 850 octets=835584000 standing=40 founded=103 rested=64 fill=0.8112 particles=0 l1_bits=0.000 ms_in=0 ms_card=155 ms=175 acts=1.4405 books=1.4802 code=0.9539 logic=0.8964 raster=0.5240 science=1.3213 theory=1.2599 wave=1.3127 web=1.3494 wikidata=0.6323 world=1.0316 all=1.1932 places=983040
+EVENT lap 892 rests navigator[a:20 on] 1back[7.9] 2back[9] 3back[7] 4back[9] 5back[9] 6back[9] 7back[9], balance 27 over 55 laps
+EVENT lap 892 founds locked-ring navigator[a:20 on]+navigator[20:0a on] 1back[9] 2back[9] 3back[7] 6back[9] 7back[9] balance 35 over 4 laps
+LAP 900 octets=884736000 standing=40 founded=104 rested=65 fill=0.8277 particles=0 l1_bits=0.000 ms_in=0 ms_card=155 ms=175 acts=0.1602 books=1.6140 code=0.9953 logic=0.7963 raster=0.5064 science=1.3333 theory=1.2513 web=1.3095 wikidata=0.6105 world=1.0111 all=1.1754 places=983040
+EVENT lap 932 rests locked-ring navigator[a:20 on]+navigator[/:/ on] 1back[7.9] 2back[9] 3back[7] 6back[9], balance 16 over 96 laps
+EVENT lap 932 founds navigator[20:y on] balance 22 over 2 laps
+EVENT lap 934 rests navigator[20:y on], balance 24 over 4 laps
+EVENT lap 934 founds navigator[x:x on] balance 199 over 2 laps
+LAP 950 octets=933888000 standing=40 founded=106 rested=67 fill=0.8158 particles=0 l1_bits=0.000 ms_in=0 ms_card=153 ms=175 acts=0.8580 books=1.6549 code=1.0288 logic=1.0447 raster=0.5663 science=1.3005 theory=1.2492 web=1.3582 wikidata=0.7890 world=0.9764 all=1.2065 places=983040
+LAP 1000 octets=983040000 standing=40 founded=106 rested=67 fill=0.8268 particles=0 l1_bits=0.000 ms_in=0 ms_card=154 ms=175 acts=0.2536 books=1.5709 code=1.0102 logic=0.9627 raster=0.5320 science=1.3936 theory=1.2712 wave=1.2344 web=1.3226 wikidata=0.6895 world=0.9919 all=1.1786 places=983040
+HELD 1000 books=1.7845 code=1.5422 logic=1.4160 science=1.7286 theory=1.6712 web=1.6485 wikidata=1.4292 all=1.6000 places=108105
+SCORE 1000 persist:acts whole=0/16 lines=0/1,0/2,0/2,0/2,0/4,0/5,0/3,0/1,0/6,0/6,0/1,0/5,0/1,0/2,0/4,0/2 units=0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,1
+SCORE 1000 persist:books whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,5,0,0,3,0,0,0,1,1,5,0,2,0,1
+SCORE 1000 persist:code whole=0/16 lines=3/8,0/6,0/15,0/6,0/4,0/14,0/6,1/12,0/6,0/16,0/13,0/10,0/9,0/10,0/6,0/8 units=117,20,0,2,0,0,0,24,0,2,2,0,13,0,0,0
+SCORE 1000 persist:logic whole=0/16 lines=0/9,1/7,0/5,0/5,0/7,0/5,0/9,0/11,0/5,0/5,0/5,0/4,0/5,0/10,0/5,0/7 units=13,1,6,0,1,0,2,2,0,1,9,0,0,9,0,28
+SCORE 1000 persist:raster whole=0/16 lines=0/9,0/9,0/9,0/9,0/9,0/9,1/10,0/10,1/10,1/10,1/10,0/9,1/10,0/9,0/9,0/9 units=6,10,12,7,15,12,11,0,17,12,9,7,16,19,6,3
+SCORE 1000 persist:science whole=0/16 lines=0/3,0/2,0/3,0/3,0/3,0/3,0/4,0/4,0/4,0/2,0/2,0/1,0/1,0/1,0/3,0/5 units=0,0,0,2,0,43,0,0,5,2,0,0,0,1,0,0
+SCORE 1000 persist:theory whole=0/16 lines=0/4,0/4,0/4,0/4,0/4,0/4,0/3,0/3,0/4,0/4,0/3,0/4,0/3,0/3,0/4,0/3 units=0,1,0,0,0,1,3,0,6,0,1,0,3,0,1,0
+SCORE 1000 persist:wave whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=2,5,4,2,1,0,0,0,0,0,0,2,0,0,0,0
+SCORE 1000 persist:web whole=0/16 lines=0/4,0/10,0/4,0/6,0/3,0/4,0/3,0/19,0/4,0/6,0/2,0/3,0/7,0/4,0/7,0/6 units=0,0,0,0,4,1,0,4,0,0,2,0,0,0,11,1
+SCORE 1000 persist:wikidata whole=0/16 lines=0/8,0/3,0/4,0/2,0/8,0/4,0/6,0/6,0/6,0/10,0/4,0/9,0/10,0/3,0/7,0/6 units=1,8,0,1,1,0,0,3,2,0,8,0,3,0,0,0
+SCORE 1000 terrain:close whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=1,4,2,1,2,2,2,8,4,4,3,2,1,3,2,1
+SCORE 1000 terrain:copy whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,2,2,0,0,0,0,0,0,0,0,0,0,0,0
+SCORE 1000 terrain:difference whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+SCORE 1000 terrain:product whole=1/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,1/1,0/1,0/1 units=0,0,0,0,0,1,0,1,0,0,1,0,0,1,0,0
+SCORE 1000 terrain:reverse whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,2,0,0,0,0,0,0,0,1,1,0,0,0,2,2
+SCORE 1000 terrain:sum whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0
+SCORE 1000 world:unfolded-difference whole=0/16 lines=1/4,0/4,1/4,1/4,1/5,1/5,0/5,1/4,1/4,1/4,1/4,0/5,0/5,0/5,0/4,1/3 units=2,0,6,1,1,3,0,3,2,2,2,0,0,0,0,1
+SCORE 1000 world:unfolded-product whole=0/16 lines=0/4,1/5,1/6,0/4,0/5,1/4,1/5,0/5,1/6,1/5,1/5,0/4,1/6,0/6,0/1,0/4 units=0,3,4,0,0,2,5,0,3,5,1,0,6,0,0,0
+SCORE 1000 world:unfolded-quotient whole=0/16 lines=0/1,0/1,0/4,0/1,0/1,0/1,1/4,1/5,0/1,1/6,0/1,0/1,0/1,1/4,1/4,0/1 units=0,4,0,0,0,0,1,1,0,5,0,0,0,5,1,0
+SCORE 1000 world:unfolded-sum whole=0/16 lines=1/5,1/5,1/3,1/4,0/4,1/4,0/1,1/3,1/4,0/1,1/5,1/5,1/3,0/5,1/5,1/5 units=2,1,2,6,0,3,0,2,2,0,3,2,2,0,1,3
+SCORE 1000 world:worked-product whole=0/16 lines=0/8,0/8,0/17,0/14,1/14,1/17,0/11,1/17,1/11,1/17,1/11,0/14,0/11,2/8,0/8,0/14 units=0,0,0,0,1,1,0,2,2,1,2,0,0,18,0,0
+EVENT lap 1037 rests navigator[x:x on], balance 21 over 105 laps
+EVENT lap 1037 founds navigator[20:20 on] 1back[9] balance 32 over 3 laps
+EVENT lap 1047 rests navigator[20:20 on] 1back[9], balance 32 over 13 laps
+EVENT lap 1047 founds navigator[20:20 on]+navigator[a:20 on] 1back[whole] 2back[9] 3back[7.9] 4back[9] 5back[9] 6back[9] 7back[9] 8back[9] balance 37 over 5 laps
+LAP 1050 octets=1032192000 standing=40 founded=108 rested=69 fill=0.8452 particles=0 l1_bits=0.000 ms_in=0 ms_card=154 ms=173 acts=1.1022 books=1.5346 code=0.8138 logic=0.8974 raster=0.4683 science=1.3891 theory=1.2387 wave=1.0111 web=1.2784 wikidata=0.6238 world=1.0044 all=1.1360 places=983040
+LAP 1100 octets=1081344000 standing=40 founded=108 rested=69 fill=0.8491 particles=0 l1_bits=0.000 ms_in=0 ms_card=155 ms=172 acts=1.0162 books=1.6385 code=0.9744 logic=1.0588 raster=0.5960 science=1.3421 theory=1.2272 wave=1.1833 web=1.3594 wikidata=0.6521 world=1.0135 all=1.1983 places=983040
+EVENT lap 1139 rests locked-ring navigator[a:20 on]+navigator[20:0a on] 1back[9] 2back[9] 3back[7] 6back[9] 7back[9], balance 46 over 251 laps
+EVENT lap 1139 founds navigator[[:[ on] balance 132 over 2 laps
+LAP 1150 octets=1130496000 standing=40 founded=109 rested=70 fill=0.8165 particles=0 l1_bits=0.000 ms_in=0 ms_card=150 ms=168 acts=0.4592 books=1.6095 code=0.7562 logic=0.7740 raster=0.5117 science=1.3164 theory=1.2735 wave=1.2109 web=1.3211 wikidata=0.8404 world=0.9977 all=1.1206 places=983040
+EVENT lap 1175 rests navigator[[:[ on], balance 30 over 38 laps
+EVENT lap 1175 founds locked-ring navigator[20:0a on]+navigator[0a:0a on] 1back[9] 2back[9] balance 40 over 5 laps
+LAP 1200 octets=1179648000 standing=40 founded=110 rested=71 fill=0.8349 particles=0 l1_bits=0.000 ms_in=0 ms_card=170 ms=191 acts=0.2408 books=1.6100 code=0.9589 logic=0.9466 raster=0.4505 science=1.3530 theory=1.2223 wave=1.0532 web=1.3510 wikidata=0.7226 world=0.9818 all=1.1847 places=983040
+LAP 1250 octets=1228800000 standing=40 founded=110 rested=71 fill=0.8329 particles=0 l1_bits=0.000 ms_in=0 ms_card=164 ms=184 acts=0.1362 books=1.5893 code=0.9748 logic=0.8969 raster=0.5435 science=1.3259 theory=1.2343 wave=1.3398 web=1.3193 wikidata=0.6490 world=1.0098 all=1.1773 places=983040
+HELD 1250 books=1.7731 code=1.5263 logic=1.4065 science=1.7186 theory=1.6612 web=1.6373 wikidata=1.4184 all=1.5887 places=108105
+SCORE 1250 persist:acts whole=0/16 lines=0/1,0/2,0/2,0/2,0/4,0/5,0/3,0/1,0/6,0/6,0/1,0/5,0/1,0/2,0/4,0/2 units=0,3,0,0,0,3,1,0,3,0,1,0,1,0,0,0
+SCORE 1250 persist:books whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,3,0,1,10,0,0,4,1,1,1,0,2,0,0
+SCORE 1250 persist:code whole=0/16 lines=1/8,0/6,0/15,0/6,0/4,0/14,0/6,0/12,0/6,0/16,0/13,0/10,0/9,0/10,0/6,0/8 units=25,23,6,2,0,0,2,2,0,2,2,0,7,0,0,2
+SCORE 1250 persist:logic whole=0/16 lines=0/9,1/7,0/5,0/5,0/7,0/5,0/9,2/11,0/5,0/5,0/5,0/4,0/5,0/10,0/5,0/7 units=13,1,9,0,1,0,0,4,0,1,0,1,0,8,0,1
+SCORE 1250 persist:raster whole=0/16 lines=0/9,0/9,0/9,0/9,0/9,0/9,0/10,1/10,1/10,1/10,1/10,0/9,1/10,0/9,0/9,0/9 units=6,9,10,7,13,14,0,14,9,9,9,8,16,18,6,16
+SCORE 1250 persist:science whole=0/16 lines=0/3,0/2,0/3,0/3,0/3,0/3,0/4,0/4,0/4,0/2,0/2,0/1,0/1,0/1,0/3,0/5 units=0,0,2,0,0,43,0,0,5,2,0,0,0,0,0,0
+SCORE 1250 persist:theory whole=0/16 lines=0/4,0/4,0/4,0/4,0/4,0/4,0/3,0/3,0/4,0/4,0/3,0/4,0/3,0/3,0/4,0/3 units=1,1,1,0,0,1,0,0,0,0,1,0,3,0,1,1
+SCORE 1250 persist:wave whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=2,5,6,0,0,0,0,0,1,0,1,0,1,0,1,0
+SCORE 1250 persist:web whole=0/16 lines=0/4,0/10,0/4,0/6,0/3,0/4,0/3,0/19,0/4,0/6,0/2,0/3,0/7,0/4,0/7,0/6 units=0,4,0,0,2,1,0,5,0,0,0,0,1,0,6,1
+SCORE 1250 persist:wikidata whole=0/16 lines=0/8,0/3,0/4,0/2,0/8,0/4,0/6,0/6,1/6,0/10,0/4,0/9,0/10,0/3,0/7,0/6 units=0,5,2,1,1,0,1,5,15,0,1,2,3,0,0,1
+SCORE 1250 terrain:close whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=4,2,3,2,0,3,2,2,4,3,0,6,4,2,1,1
+SCORE 1250 terrain:copy whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4
+SCORE 1250 terrain:difference whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0
+SCORE 1250 terrain:product whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+SCORE 1250 terrain:reverse whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,2,2,5,0,0,0,0,0,2,0,0,0,0,2,0
+SCORE 1250 terrain:sum whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0
+SCORE 1250 world:unfolded-difference whole=0/16 lines=0/4,0/4,0/4,1/4,1/5,1/5,1/5,1/4,1/4,0/4,1/4,0/5,1/5,1/5,1/4,1/3 units=0,0,0,1,5,5,2,3,3,0,3,0,1,4,1,1
+SCORE 1250 world:unfolded-product whole=0/16 lines=0/4,1/5,0/6,1/4,0/5,1/4,1/5,1/5,0/6,1/5,0/5,1/4,1/6,0/6,0/1,1/4 units=0,1,0,3,0,1,1,1,0,2,0,1,5,0,0,2
+SCORE 1250 world:unfolded-quotient whole=0/16 lines=0/1,0/1,1/4,0/1,0/1,0/1,0/4,1/5,0/1,1/6,0/1,0/1,0/1,1/4,1/4,0/1 units=0,0,1,0,0,0,0,1,0,1,0,0,0,1,1,0
+SCORE 1250 world:unfolded-sum whole=0/16 lines=0/5,1/5,1/3,1/4,1/4,1/4,0/1,1/3,0/4,0/1,1/5,1/5,0/3,0/5,0/5,0/5 units=0,2,1,1,1,1,0,1,0,0,2,3,0,0,0,0
+SCORE 1250 world:worked-product whole=0/16 lines=0/8,0/8,0/17,1/14,0/14,1/17,0/11,1/17,1/11,0/17,0/11,0/14,1/11,0/8,1/8,0/14 units=0,0,0,2,0,2,0,4,2,0,0,0,1,0,6,0
+LAP 1300 octets=1277952000 standing=40 founded=110 rested=71 fill=0.8212 particles=0 l1_bits=0.000 ms_in=0 ms_card=168 ms=189 acts=0.1632 books=1.5147 code=1.0176 logic=0.7763 raster=0.5007 science=1.3696 theory=1.2449 wave=0.5054 web=1.3426 wikidata=0.6783 world=1.0149 all=1.1695 places=983040
+EVENT lap 1314 rests navigator[a:20 on] 1back[9] 2back[9] 3back[7] 6back[9], balance 41 over 132 laps
+EVENT lap 1314 founds navigator[20:e back] balance 60 over 2 laps
+EVENT lap 1315 rests navigator[a:20 on] 1back[9] 2back[9] 3back[7] 4back[9], balance 64 over 245 laps
+EVENT lap 1315 founds navigator[,:, on] 1back[9] 2back[9] balance 119 over 2 laps
+EVENT lap 1315 rests navigator[0a:0a on] 1back[9] 2back[9], balance 81 over 157 laps
+EVENT lap 1315 founds navigator[.:. on] 1back[9] 2back[9] balance 109 over 2 laps
+EVENT lap 1316 rests navigator[20:e back], balance 38 over 4 laps
+EVENT lap 1316 founds navigator[,:20 back] balance 88 over 2 laps
+EVENT lap 1323 rests navigator[,:20 back], balance 39 over 9 laps
+EVENT lap 1323 founds navigator[.:e back] balance 88 over 2 laps
+EVENT lap 1324 rests navigator[,:, on] 1back[9] 2back[9], balance 47 over 11 laps
+EVENT lap 1324 founds locked-ring navigator[e:- back] balance 159 over 2 laps
+EVENT lap 1338 rests navigator[.:e back], balance 22 over 17 laps
+EVENT lap 1338 founds locked-ring navigator[20:0a on]+navigator[a:20 on] 1back[9] 2back[9] 3back[7] 4back[9] 5back[9] balance 35 over 6 laps
+LAP 1350 octets=1327104000 standing=40 founded=117 rested=78 fill=0.8245 particles=0 l1_bits=0.000 ms_in=0 ms_card=158 ms=180 acts=1.3624 books=1.5263 code=0.9518 logic=1.0715 raster=0.4911 science=1.3397 theory=1.2795 wave=0.9300 web=1.2985 wikidata=0.5296 world=0.9776 all=1.1822 places=983040
+EVENT lap 1378 rests locked-ring navigator[e:- back], balance 17 over 56 laps
+EVENT lap 1378 founds 1back[7.9] 2back[9] balance 20 over 3 laps
+EVENT lap 1390 rests navigator[.:. on] 1back[9] 2back[9], balance 23 over 77 laps
+EVENT lap 1390 founds locked-ring 1back[7.9] 2back[whole] 3back[9] balance 34 over 6 laps
+LAP 1400 octets=1376256000 standing=40 founded=119 rested=80 fill=0.8178 particles=0 l1_bits=0.000 ms_in=0 ms_card=167 ms=191 acts=1.1982 books=1.5779 code=0.8360 logic=0.8869 raster=0.5867 science=1.3593 theory=1.1397 wave=1.1745 web=1.3558 wikidata=0.7158 world=0.9957 all=1.1564 places=983040
+LAP 1450 octets=1425408000 standing=40 founded=119 rested=80 fill=0.8442 particles=0 l1_bits=0.000 ms_in=0 ms_card=155 ms=173 acts=0.9942 books=1.5047 code=1.0322 logic=0.8844 raster=0.5522 science=1.3733 theory=1.2256 wave=1.1939 web=1.3304 wikidata=0.5569 world=1.0096 all=1.1792 places=983040
+EVENT lap 1454 rests locked-ring 1back[7.9] 2back[whole] 3back[9], balance 16 over 70 laps
+EVENT lap 1454 founds navigator[20:20 on] 1back[7.9] 2back[9] balance 31 over 4 laps
+EVENT lap 1458 rests locked-ring navigator[20:0a on]+navigator[a:20 on] 1back[9] 2back[9] 3back[7] 4back[9] 5back[9], balance 36 over 126 laps
+EVENT lap 1458 founds locked-ring navigator[a:20 on] 1back[whole] 2back[7.9] 3back[7.9] 4back[9] 5back[9] 6back[9] 7back[9] 8back[9] balance 132 over 2 laps
+EVENT lap 1458 rests navigator[20:20 on] 1back[7.9] 2back[9], balance 76 over 8 laps
+EVENT lap 1458 founds locked-ring navigator[a:20 on] 1back[7.9] 2back[5.9] 3back[7.9] 4back[9] 5back[9] 6back[9] 7back[9] balance 116 over 3 laps
+EVENT lap 1472 rests locked-ring navigator[a:20 on] 1back[7.9] 2back[5.9] 3back[7.9] 4back[9] 5back[9] 6back[9] 7back[9], balance 38 over 17 laps
+EVENT lap 1472 founds 1back[7.9] 2back[7.9] balance 65 over 2 laps
+LAP 1500 octets=1474560000 standing=40 founded=123 rested=84 fill=0.8436 particles=0 l1_bits=0.000 ms_in=0 ms_card=155 ms=175 acts=0.1481 books=1.4723 code=0.9943 logic=0.8680 raster=0.5234 science=1.3111 theory=1.2051 wave=1.0563 web=1.3601 wikidata=0.6335 world=0.9943 all=1.1536 places=983040
+HELD 1500 books=1.7568 code=1.5025 logic=1.3835 science=1.6884 theory=1.6379 web=1.6190 wikidata=1.3702 all=1.5624 places=108105
+SCORE 1500 persist:acts whole=0/16 lines=0/1,0/2,0/2,0/2,0/4,0/5,0/3,0/1,0/6,0/6,0/1,0/5,0/1,0/2,0/4,0/2 units=0,0,0,0,0,0,0,1,2,1,1,0,0,0,0,1
+SCORE 1500 persist:books whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,1,3,0,0,0,0,0,0,1,1,1,0,2,0,0
+SCORE 1500 persist:code whole=0/16 lines=4/8,0/6,0/15,0/6,0/4,0/14,0/6,1/12,0/6,0/16,0/13,0/10,0/9,0/10,0/6,0/8 units=121,1,1,1,0,0,5,20,0,6,2,0,6,0,0,1
+SCORE 1500 persist:logic whole=0/16 lines=0/9,1/7,0/5,0/5,1/7,0/5,0/9,0/11,0/5,0/5,0/5,0/4,0/5,0/10,0/5,0/7 units=1,1,6,0,2,0,2,2,0,1,0,1,0,8,0,28
+SCORE 1500 persist:raster whole=0/16 lines=0/9,0/9,0/9,0/9,0/9,0/9,1/10,1/10,1/10,1/10,0/10,0/9,1/10,0/9,0/9,0/9 units=6,10,12,7,5,14,2,4,17,13,1,7,4,6,6,17
+SCORE 1500 persist:science whole=0/16 lines=0/3,0/2,0/3,0/3,0/3,0/3,0/4,0/4,0/4,0/2,0/2,0/1,0/1,0/1,0/3,0/5 units=0,0,0,6,0,43,0,0,1,2,0,1,0,0,0,0
+SCORE 1500 persist:theory whole=0/16 lines=0/4,0/4,0/4,0/4,0/4,0/4,0/3,0/3,0/4,0/4,0/3,0/4,0/3,0/3,0/4,0/3 units=1,1,0,0,1,1,0,0,1,0,1,0,3,0,0,1
+SCORE 1500 persist:wave whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=2,8,7,0,0,1,0,0,2,0,0,1,1,1,2,0
+SCORE 1500 persist:web whole=0/16 lines=0/4,0/10,0/4,0/6,0/3,0/4,0/3,0/19,0/4,0/6,0/2,0/3,0/7,0/4,0/7,0/6 units=1,4,0,0,0,1,0,2,0,0,0,0,1,1,7,1
+SCORE 1500 persist:wikidata whole=0/16 lines=0/8,0/3,0/4,0/2,0/8,0/4,0/6,0/6,0/6,0/10,0/4,0/9,0/10,0/3,0/7,0/6 units=0,15,20,0,0,0,1,2,2,1,1,1,3,0,9,0
+SCORE 1500 terrain:close whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=2,2,1,2,0,2,2,0,4,1,2,4,1,2,2,1
+SCORE 1500 terrain:copy whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+SCORE 1500 terrain:difference whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0
+SCORE 1500 terrain:product whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0
+SCORE 1500 terrain:reverse whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0
+SCORE 1500 terrain:sum whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+SCORE 1500 world:unfolded-difference whole=0/16 lines=0/4,0/4,0/4,1/4,1/5,1/5,0/5,0/4,1/4,0/4,1/4,1/5,1/5,1/5,0/4,0/3 units=0,0,0,3,2,2,0,0,1,0,4,4,1,3,0,0
+SCORE 1500 world:unfolded-product whole=0/16 lines=1/4,0/5,0/6,0/4,1/5,0/4,1/5,0/5,0/6,1/5,0/5,1/4,1/6,0/6,0/1,1/4 units=1,0,0,0,4,0,7,0,0,1,0,4,6,0,0,3
+SCORE 1500 world:unfolded-quotient whole=0/16 lines=0/1,0/1,1/4,0/1,0/1,0/1,0/4,1/5,0/1,0/6,0/1,0/1,0/1,1/4,0/4,0/1 units=0,0,1,0,0,0,0,2,0,0,0,0,0,5,0,0
+SCORE 1500 world:unfolded-sum whole=0/16 lines=1/5,0/5,1/3,1/4,0/4,0/4,0/1,1/3,1/4,0/1,1/5,1/5,1/3,0/5,0/5,0/5 units=1,0,1,1,0,0,0,3,3,0,3,2,1,0,0,0
+SCORE 1500 world:worked-product whole=0/16 lines=1/8,0/8,0/17,0/14,0/14,1/17,1/11,0/17,0/11,1/17,1/11,0/14,1/11,0/8,0/8,0/14 units=1,0,0,0,0,4,3,0,0,5,1,0,3,0,0,0
+LAP 1550 octets=1523712000 standing=40 founded=123 rested=84 fill=0.8348 particles=0 l1_bits=0.000 ms_in=0 ms_card=155 ms=175 acts=0.9552 books=1.6171 code=0.8780 logic=0.8043 raster=0.4327 science=1.3725 theory=1.2663 wave=1.1210 web=1.3333 wikidata=0.6851 world=0.9591 all=1.1609 places=983040
+EVENT lap 1564 rests locked-ring navigator[a:20 on] 1back[whole] 2back[7.9] 3back[7.9] 4back[9] 5back[9] 6back[9] 7back[9] 8back[9], balance 33 over 108 laps
+EVENT lap 1564 founds 1back[7.9] 2back[7.9] 3back[9] balance 86 over 3 laps
+LAP 1600 octets=1572864000 standing=40 founded=124 rested=85 fill=0.8473 particles=0 l1_bits=0.000 ms_in=0 ms_card=159 ms=177 acts=0.7614 books=1.5511 code=0.9598 logic=0.9553 raster=0.5324 science=1.3148 theory=1.2054 wave=0.5248 web=1.3066 wikidata=0.6450 world=0.9974 all=1.1413 places=983040
+LAP 1650 octets=1622016000 standing=40 founded=124 rested=85 fill=0.8316 particles=0 l1_bits=0.000 ms_in=0 ms_card=157 ms=176 acts=1.0867 books=1.5702 code=0.9328 logic=0.8701 raster=0.5526 science=1.3295 theory=1.1851 wave=0.9759 web=1.3080 wikidata=0.6385 world=0.9786 all=1.1541 places=983040
+EVENT lap 1663 rests locked-ring navigator[*:* on] 1back[9] 3back[7] 4back[7], balance 81 over 143 laps
+EVENT lap 1663 founds 1back[whole] 2back[7.9] 3back[9] balance 89 over 3 laps
+LAP 1700 octets=1671168000 standing=40 founded=125 rested=86 fill=0.8512 particles=0 l1_bits=0.000 ms_in=0 ms_card=157 ms=175 acts=1.0358 books=1.6181 code=1.0158 logic=0.8479 raster=0.5999 science=1.3126 theory=1.2342 wave=0.9524 web=1.3468 wikidata=0.6930 world=0.9831 all=1.1902 places=983040
+EVENT lap 1741 rests navigator[0a:0a on] 1back[5.9], balance 94 over 196 laps
+EVENT lap 1741 founds 1back[7.9] 2back[7.9] 3back[7.9] balance 146 over 3 laps
+LAP 1750 octets=1720320000 standing=40 founded=126 rested=87 fill=0.8733 particles=0 l1_bits=0.000 ms_in=0 ms_card=159 ms=178 acts=0.1939 books=1.5154 code=0.8302 logic=0.8171 raster=0.5231 science=1.3003 theory=1.1680 wave=1.1309 web=1.3077 wikidata=0.7749 world=0.9734 all=1.1142 places=983040
+HELD 1750 books=1.7215 code=1.4540 logic=1.3246 science=1.6292 theory=1.5842 web=1.5746 wikidata=1.3137 all=1.5116 places=108105
+SCORE 1750 persist:acts whole=0/16 lines=0/1,0/2,0/2,0/2,0/4,0/5,0/3,0/1,0/6,0/6,0/1,0/5,0/1,0/2,0/4,0/2 units=0,0,0,0,0,0,1,1,0,0,0,0,0,3,0,2
+SCORE 1750 persist:books whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,0,1,5,0,2,0,0
+SCORE 1750 persist:code whole=0/16 lines=1/8,0/6,0/15,0/6,0/4,0/14,0/6,1/12,0/6,0/16,0/13,0/10,0/9,0/10,0/6,0/8 units=49,1,0,1,1,0,5,20,0,2,2,0,7,0,0,0
+SCORE 1750 persist:logic whole=0/16 lines=0/9,1/7,0/5,0/5,0/7,0/5,0/9,0/11,0/5,0/5,0/5,0/4,0/5,0/10,0/5,0/7 units=13,1,6,0,1,0,0,2,0,1,0,1,0,8,0,28
+SCORE 1750 persist:raster whole=0/16 lines=0/9,0/9,0/9,0/9,0/9,0/9,1/10,1/10,1/10,0/10,1/10,0/9,1/10,0/9,0/9,0/9 units=6,9,12,7,15,7,11,9,16,0,9,7,15,19,7,16
+SCORE 1750 persist:science whole=0/16 lines=0/3,0/2,0/3,0/3,0/3,0/3,0/4,0/4,0/4,0/2,0/2,0/1,0/1,0/1,0/3,0/5 units=0,0,0,4,0,21,0,0,1,2,0,1,0,0,2,0
+SCORE 1750 persist:theory whole=0/16 lines=0/4,0/4,0/4,0/4,0/4,0/4,0/3,0/3,0/4,0/4,0/3,0/4,0/3,0/3,0/4,0/3 units=0,1,0,0,1,1,0,0,6,0,1,0,2,1,1,1
+SCORE 1750 persist:wave whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=2,5,3,0,1,0,0,0,4,0,0,0,0,1,1,0
+SCORE 1750 persist:web whole=0/16 lines=0/4,0/10,0/4,0/6,0/3,0/4,0/3,0/19,0/4,0/6,0/2,0/3,0/7,0/4,0/7,0/6 units=0,0,0,1,0,1,6,4,0,0,2,0,0,0,7,0
+SCORE 1750 persist:wikidata whole=0/16 lines=0/8,0/3,0/4,0/2,0/8,0/4,0/6,0/6,0/6,0/10,0/4,0/9,0/10,0/3,0/7,0/6 units=1,9,10,0,0,0,0,3,2,1,0,0,2,0,0,0
+SCORE 1750 terrain:close whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=2,1,1,1,2,0,3,4,6,5,0,2,4,4,3,2
+SCORE 1750 terrain:copy whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+SCORE 1750 terrain:difference whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0
+SCORE 1750 terrain:product whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0
+SCORE 1750 terrain:reverse whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,2,2,0,0,0,2,0,0,2,0,0,0,2,0,2
+SCORE 1750 terrain:sum whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+SCORE 1750 world:unfolded-difference whole=0/16 lines=1/4,0/4,0/4,1/4,0/5,0/5,1/5,0/4,1/4,0/4,1/4,1/5,1/5,1/5,0/4,1/3 units=1,0,0,1,0,0,3,0,4,0,2,2,3,3,0,2
+SCORE 1750 world:unfolded-product whole=0/16 lines=1/4,0/5,0/6,0/4,0/5,0/4,0/5,0/5,1/6,0/5,0/5,0/4,0/6,1/6,0/1,0/4 units=10,0,0,0,0,0,0,0,2,0,0,0,0,5,0,0
+SCORE 1750 world:unfolded-quotient whole=0/16 lines=0/1,0/1,0/4,0/1,0/1,0/1,0/4,1/5,0/1,1/6,0/1,0/1,0/1,1/4,1/4,0/1 units=0,4,0,0,0,0,0,1,0,1,1,0,0,5,1,0
+SCORE 1750 world:unfolded-sum whole=0/16 lines=1/5,1/5,1/3,1/4,1/4,0/4,0/1,1/3,1/4,0/1,1/5,0/5,0/3,0/5,1/5,1/5 units=2,1,3,3,3,0,0,1,2,0,1,0,0,0,5,1
+SCORE 1750 world:worked-product whole=0/16 lines=0/8,0/8,0/17,1/14,0/14,0/17,0/11,1/17,1/11,0/17,0/11,1/14,1/11,0/8,0/8,0/14 units=0,0,0,1,0,0,0,2,2,0,0,4,3,0,0,0
+LAP 1800 octets=1769472000 standing=40 founded=126 rested=87 fill=0.8641 particles=0 l1_bits=0.000 ms_in=0 ms_card=159 ms=177 acts=0.5229 books=1.6567 code=0.8287 logic=0.8887 raster=0.5049 science=1.3472 theory=1.2321 wave=0.7747 web=1.3305 wikidata=0.6341 world=0.9896 all=1.1441 places=983040
+EVENT lap 1843 rests locked-ring navigator[20:20 on] 1back[9], balance 94 over 170 laps
+EVENT lap 1843 founds locked-ring 1back[7.9] 2back[7.9] 3back[7.9] balance 96 over 3 laps
+LAP 1850 octets=1818624000 standing=40 founded=127 rested=88 fill=0.8370 particles=0 l1_bits=0.000 ms_in=0 ms_card=160 ms=180 acts=0.9234 books=1.5954 code=0.9371 logic=0.9118 raster=0.5243 science=1.2956 theory=1.1880 wave=0.9127 web=1.2544 wikidata=0.5093 world=0.9432 all=1.1372 places=983040
+LAP 1900 octets=1867776000 standing=40 founded=127 rested=88 fill=0.8094 particles=0 l1_bits=0.000 ms_in=0 ms_card=164 ms=189 acts=0.1639 books=1.5153 code=0.9345 logic=0.7671 raster=0.4796 science=1.2981 theory=1.2162 wave=1.0218 web=1.3378 wikidata=0.5875 world=0.9885 all=1.1407 places=983040
+EVENT lap 1946 rests navigator[a:20 on] 1back[9] 2back[9] 3back[7] 6back[9] 7back[9], balance 92 over 227 laps
+EVENT lap 1946 founds locked-ring navigator[m:m back] balance 126 over 2 laps
+EVENT lap 1947 rests locked-ring 1back[9], balance 109 over 152 laps
+EVENT lap 1947 founds navigator[m:m on] balance 143 over 2 laps
+LAP 1950 octets=1916928000 standing=40 founded=129 rested=90 fill=0.7960 particles=0 l1_bits=0.000 ms_in=0 ms_card=152 ms=172 acts=0.2873 books=1.4865 code=0.9821 logic=0.7636 raster=0.5285 science=1.2825 theory=1.1659 wave=0.9092 web=1.3039 wikidata=0.7168 world=1.0072 all=1.1370 places=983040
+EVENT lap 1955 rests navigator[m:m on], balance 31 over 10 laps
+EVENT lap 1955 founds navigator[20:0a back] 1back[7.9] 2back[7.9] balance 32 over 5 laps
+EVENT lap 1971 rests locked-ring navigator[m:m back], balance 16 over 27 laps
+EVENT lap 1971 founds 1back[7.9] 2back[7.9] 3back[whole] balance 80 over 3 laps
+EVENT lap 1996 rests navigator[20:0a back] 1back[7.9] 2back[7.9], balance 82 over 46 laps
+EVENT lap 1996 founds navigator[20:0a on] 1back[7.9] 2back[7.9] 3back[7.9] balance 87 over 4 laps
+LAP 2000 octets=1966080000 standing=40 founded=132 rested=93 fill=0.8302 particles=0 l1_bits=0.000 ms_in=0 ms_card=158 ms=179 acts=1.1172 books=1.5976 code=0.8446 logic=0.7847 raster=0.5570 science=1.2994 theory=1.1946 wave=0.9879 web=1.3040 wikidata=0.6363 world=0.9623 all=1.1361 places=983040
+HELD 2000 books=1.7018 code=1.4195 logic=1.2869 science=1.5988 theory=1.5492 web=1.5535 wikidata=1.2979 all=1.4841 places=108105
+SCORE 2000 persist:acts whole=0/16 lines=0/1,0/2,0/2,0/2,0/4,0/5,0/3,0/1,0/6,0/6,0/1,0/5,0/1,0/2,0/4,0/2 units=1,3,0,0,2,1,1,1,2,0,0,0,0,0,0,1
+SCORE 2000 persist:books whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,1,1,5,0,2,0,0
+SCORE 2000 persist:code whole=0/16 lines=0/8,0/6,0/15,0/6,0/4,0/14,0/6,0/12,0/6,0/16,0/13,0/10,0/9,0/10,0/6,0/8 units=3,4,0,1,0,0,2,8,1,2,2,0,7,0,0,1
+SCORE 2000 persist:logic whole=0/16 lines=0/9,1/7,0/5,0/5,0/7,0/5,0/9,0/11,0/5,0/5,0/5,0/4,0/5,0/10,0/5,0/7 units=12,1,6,1,1,0,2,2,3,1,1,1,0,9,6,1
+SCORE 2000 persist:raster whole=0/16 lines=0/9,0/9,0/9,0/9,0/9,0/9,1/10,1/10,1/10,1/10,1/10,0/9,1/10,0/9,0/9,0/9 units=6,9,12,7,15,10,11,5,5,9,9,7,16,19,7,16
+SCORE 2000 persist:science whole=0/16 lines=0/3,0/2,0/3,0/3,0/3,1/3,0/4,0/4,0/4,0/2,0/2,0/1,0/1,0/1,0/3,0/5 units=1,0,0,0,0,56,0,0,0,2,0,0,0,0,0,0
+SCORE 2000 persist:theory whole=0/16 lines=0/4,0/4,0/4,0/4,0/4,0/4,0/3,0/3,0/4,0/4,0/3,0/4,0/3,0/3,0/4,0/3 units=1,1,0,1,0,1,0,0,0,0,0,0,3,1,1,1
+SCORE 2000 persist:wave whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=2,5,3,0,1,1,0,0,2,0,1,0,2,0,1,0
+SCORE 2000 persist:web whole=0/16 lines=0/4,0/10,0/4,0/6,0/3,0/4,0/3,0/19,0/4,0/6,0/2,0/3,0/7,0/4,0/7,0/6 units=0,5,0,1,0,1,0,4,0,0,0,1,0,0,7,0
+SCORE 2000 persist:wikidata whole=0/16 lines=0/8,0/3,0/4,0/2,0/8,0/4,0/6,0/6,0/6,1/10,0/4,0/9,0/10,0/3,0/7,0/6 units=5,9,0,2,0,0,1,3,2,6,1,0,3,2,0,0
+SCORE 2000 terrain:close whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=2,2,4,1,6,3,2,3,4,6,2,1,4,4,2,2
+SCORE 2000 terrain:copy whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+SCORE 2000 terrain:difference whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+SCORE 2000 terrain:product whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=1,0,0,0,1,0,1,0,0,0,1,0,0,0,0,0
+SCORE 2000 terrain:reverse whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,0,0,0,2,0,4,0
+SCORE 2000 terrain:sum whole=1/16 lines=1/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+SCORE 2000 world:unfolded-difference whole=0/16 lines=1/4,0/4,1/4,1/4,0/5,1/5,1/5,0/4,0/4,0/4,1/4,1/5,1/5,1/5,1/4,1/3 units=4,0,1,4,0,2,1,0,0,0,2,2,3,5,2,2
+SCORE 2000 world:unfolded-product whole=0/16 lines=0/4,1/5,0/6,0/4,1/5,0/4,1/5,0/5,1/6,1/5,0/5,1/4,1/6,1/6,0/1,1/4 units=0,3,0,0,4,0,3,0,3,2,0,4,6,1,0,3
+SCORE 2000 world:unfolded-quotient whole=0/16 lines=0/1,0/1,1/4,0/1,0/1,0/1,1/4,0/5,0/1,1/6,0/1,0/1,0/1,1/4,0/4,0/1 units=0,0,1,0,0,0,1,0,1,5,0,0,0,1,0,0
+SCORE 2000 world:unfolded-sum whole=0/16 lines=1/5,1/5,1/3,1/4,0/4,1/4,0/1,1/3,1/4,0/1,1/5,1/5,0/3,0/5,0/5,0/5 units=4,1,1,3,0,4,0,2,2,0,2,2,0,0,0,0
+SCORE 2000 world:worked-product whole=0/16 lines=0/8,0/8,0/17,1/14,0/14,1/17,1/11,0/17,0/11,0/17,1/11,1/14,1/11,1/8,0/8,1/14 units=0,0,0,4,0,14,1,0,0,0,3,4,4,1,0,3
+LAP 2050 octets=2015232000 standing=40 founded=132 rested=93 fill=0.8220 particles=0 l1_bits=0.000 ms_in=0 ms_card=158 ms=181 acts=1.0264 books=1.4767 code=0.7679 logic=0.9057 raster=0.5667 science=1.2818 theory=1.1579 wave=0.9094 web=1.2965 wikidata=0.6493 world=0.9582 all=1.0875 places=983040
+EVENT lap 2066 rests locked-ring navigator[20:0a on], balance 122 over 232 laps
+EVENT lap 2066 founds navigator[{:{ on] 1back[9] 2back[9] balance 732 over 2 laps
+EVENT lap 2066 rests locked-ring 1back[7.9] 2back[5.9] 3back[9] 5back[9], balance 128 over 239 laps
+EVENT lap 2066 founds navigator[,:, on] balance 223 over 2 laps
+EVENT lap 2066 rests navigator[0a:0a on] 1back[whole], balance 136 over 225 laps
+EVENT lap 2066 founds locked-ring navigator[20:, back] balance 210 over 2 laps
+EVENT lap 2066 rests locked-ring navigator[20:0a on]+navigator[0a:0a on] 1back[9] 2back[9], balance 143 over 128 laps
+EVENT lap 2066 founds navigator[e:. on] balance 210 over 2 laps
+EVENT lap 2068 rests navigator[e:. on], balance 113 over 4 laps
+EVENT lap 2068 founds navigator[}:} on] balance 186 over 2 laps
+EVENT lap 2076 rests navigator[,:, on], balance 40 over 12 laps
+EVENT lap 2076 founds navigator[20:0a back] 1back[7.9] 2back[7.9] 3back[whole] balance 60 over 4 laps
+LAP 2100 octets=2064384000 standing=40 founded=138 rested=99 fill=0.8397 particles=0 l1_bits=0.000 ms_in=0 ms_card=151 ms=170 acts=0.9759 books=1.6678 code=0.7931 logic=0.8475 raster=0.4963 science=1.2739 theory=1.1858 wave=1.1313 web=1.2576 wikidata=0.6208 world=0.9690 all=1.1183 places=983040
+EVENT lap 2108 rests navigator[}:} on], balance 28 over 42 laps
+EVENT lap 2108 founds navigator[20:20 on] 1back[7.9] 2back[7.9] 3back[7.9] balance 54 over 6 laps
+EVENT lap 2137 rests locked-ring navigator[20:, back], balance 40 over 73 laps
+EVENT lap 2137 founds 1back[7.9] 2back[7.9] 3back[9] 4back[9] balance 55 over 4 laps
+LAP 2150 octets=2113536000 standing=40 founded=140 rested=101 fill=0.8270 particles=0 l1_bits=0.000 ms_in=0 ms_card=161 ms=182 acts=1.5594 books=1.6641 code=0.9563 logic=0.7974 raster=0.4968 science=1.3099 theory=1.1838 wave=1.1048 web=1.2815 wikidata=0.6219 world=0.9907 all=1.1840 places=983040
+EVENT lap 2152 rests navigator[{:{ on] 1back[9] 2back[9], balance 41 over 88 laps
+EVENT lap 2152 founds locked-ring navigator[20:20 on]+navigator[a:20 on] 1back[whole] 2back[5.9] 3back[7.9] 4back[9] 5back[9] 6back[9] 7back[9] 8back[9] balance 60 over 4 laps
+EVENT lap 2192 rests locked-ring navigator[20:20 on]+navigator[a:20 on] 1back[whole] 2back[5.9] 3back[7.9] 4back[9] 5back[9] 6back[9] 7back[9] 8back[9], balance 76 over 44 laps
+EVENT lap 2192 founds 1back[whole] 2back[7.9] 3back[5.9] balance 77 over 5 laps
+LAP 2200 octets=2162688000 standing=40 founded=142 rested=103 fill=0.8236 particles=0 l1_bits=0.000 ms_in=0 ms_card=158 ms=180 acts=1.5231 books=1.6438 code=0.9047 logic=0.8202 raster=0.4873 science=1.2769 theory=1.2203 wave=1.4182 web=1.2786 wikidata=0.6262 world=0.9912 all=1.1669 places=983040
+LAP 2250 octets=2211840000 standing=40 founded=142 rested=103 fill=0.8229 particles=0 l1_bits=0.000 ms_in=0 ms_card=162 ms=183 acts=0.9698 books=1.5498 code=0.9029 logic=0.7213 raster=0.5084 science=1.2971 theory=1.2119 wave=1.3172 web=1.2702 wikidata=0.6245 world=1.0021 all=1.1377 places=983040
+HELD 2250 books=1.6839 code=1.4010 logic=1.2646 science=1.5684 theory=1.5176 web=1.5309 wikidata=1.2812 all=1.4617 places=108105
+SCORE 2250 persist:acts whole=0/16 lines=0/1,0/2,0/2,0/2,0/4,0/5,0/3,0/1,0/6,0/6,0/1,0/5,0/1,0/2,0/4,0/2 units=0,0,0,0,0,1,1,3,2,1,0,1,2,0,0,0
+SCORE 2250 persist:books whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=3,3,3,0,0,0,0,0,0,1,1,5,0,2,0,0
+SCORE 2250 persist:code whole=0/16 lines=4/8,0/6,0/15,0/6,0/4,0/14,0/6,0/12,0/6,0/16,0/13,0/10,0/9,0/10,0/6,0/8 units=121,1,6,1,0,0,2,1,2,2,2,0,5,1,0,0
+SCORE 2250 persist:logic whole=0/16 lines=0/9,1/7,0/5,0/5,0/7,0/5,0/9,0/11,0/5,0/5,0/5,0/4,0/5,0/10,0/5,0/7 units=13,1,5,0,1,1,0,2,0,1,7,1,0,0,0,28
+SCORE 2250 persist:raster whole=0/16 lines=0/9,0/9,0/9,0/9,0/9,0/9,1/10,1/10,0/10,1/10,0/10,0/9,1/10,0/9,0/9,0/9 units=6,1,11,7,14,14,11,14,1,12,1,7,13,19,6,16
+SCORE 2250 persist:science whole=0/16 lines=0/3,0/2,0/3,0/3,0/3,0/3,0/4,0/4,0/4,0/2,0/2,0/1,0/1,0/1,0/3,0/5 units=0,0,0,6,0,0,0,0,1,2,0,1,0,2,0,1
+SCORE 2250 persist:theory whole=0/16 lines=0/4,0/4,0/4,0/4,0/4,0/4,0/3,0/3,0/4,0/4,0/3,0/4,0/3,0/3,0/4,0/3 units=1,1,0,0,1,1,0,0,0,0,0,1,2,1,1,1
+SCORE 2250 persist:wave whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=3,3,3,0,1,0,0,0,10,0,0,1,0,1,0,0
+SCORE 2250 persist:web whole=0/16 lines=0/4,0/10,0/4,0/6,0/3,0/4,0/3,0/19,0/4,0/6,0/2,0/3,0/7,0/4,0/7,0/6 units=0,4,0,0,3,1,0,4,0,0,0,0,1,0,6,0
+SCORE 2250 persist:wikidata whole=0/16 lines=0/8,0/3,0/4,0/2,0/8,0/4,0/6,0/6,0/6,1/10,0/4,0/9,0/10,0/3,0/7,0/6 units=0,20,0,3,0,0,0,3,2,8,1,0,1,2,0,0
+SCORE 2250 terrain:close whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=2,1,1,2,0,1,2,2,4,2,1,1,1,1,4,2
+SCORE 2250 terrain:copy whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0
+SCORE 2250 terrain:difference whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,1,0,1,1,0,0,0,0,0,0,0,0,0,0
+SCORE 2250 terrain:product whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=1,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0
+SCORE 2250 terrain:reverse whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,2,0,0,2,0,0,0,2,0,0,0,0,0,0
+SCORE 2250 terrain:sum whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0
+SCORE 2250 world:unfolded-difference whole=0/16 lines=1/4,0/4,1/4,1/4,0/5,1/5,1/5,1/4,1/4,0/4,1/4,1/5,0/5,1/5,1/4,1/3 units=1,0,2,3,0,2,1,1,3,0,3,5,0,3,2,3
+SCORE 2250 world:unfolded-product whole=0/16 lines=0/4,1/5,1/6,1/4,1/5,1/4,1/5,0/5,1/6,1/5,0/5,1/4,0/6,0/6,0/1,1/4 units=0,3,4,2,4,2,3,0,2,1,0,1,0,0,0,3
+SCORE 2250 world:unfolded-quotient whole=0/16 lines=0/1,0/1,1/4,0/1,0/1,0/1,0/4,1/5,0/1,1/6,0/1,0/1,0/1,1/4,1/4,0/1 units=2,4,1,0,0,0,0,1,0,5,1,0,0,1,1,0
+SCORE 2250 world:unfolded-sum whole=0/16 lines=1/5,1/5,1/3,1/4,1/4,1/4,0/1,0/3,0/4,0/1,1/5,0/5,1/3,0/5,0/5,0/5 units=3,1,5,1,1,4,0,0,0,0,3,0,2,0,0,0
+SCORE 2250 world:worked-product whole=0/16 lines=0/8,0/8,1/17,1/14,0/14,1/17,0/11,0/17,0/11,0/17,0/11,1/14,0/11,0/8,0/8,1/14 units=0,0,1,1,0,2,0,0,0,0,0,3,0,0,0,4
+LAP 2300 octets=2260992000 standing=40 founded=142 rested=103 fill=0.8121 particles=0 l1_bits=0.000 ms_in=0 ms_card=162 ms=183 acts=1.0976 books=1.6666 code=0.9386 logic=0.8376 raster=0.5175 science=1.3182 theory=1.1409 wave=1.1428 web=1.2755 wikidata=0.7524 world=0.9949 all=1.1696 places=983040
+LAP 2350 octets=2310144000 standing=40 founded=142 rested=103 fill=0.8139 particles=0 l1_bits=0.000 ms_in=0 ms_card=163 ms=184 acts=0.8185 books=1.5095 code=0.9567 logic=0.8937 raster=0.4587 science=1.3132 theory=1.2138 wave=1.0430 web=1.3298 wikidata=0.6392 world=0.9738 all=1.1499 places=983040
+LAP 2400 octets=2359296000 standing=40 founded=142 rested=103 fill=0.8396 particles=0 l1_bits=0.000 ms_in=0 ms_card=162 ms=181 acts=1.0634 books=1.5299 code=0.9256 logic=0.8484 raster=0.5436 science=1.2933 theory=1.2026 wave=0.7704 web=1.2750 wikidata=0.6690 world=0.9756 all=1.1407 places=983040
+LAP 2450 octets=2408448000 standing=40 founded=142 rested=103 fill=0.8233 particles=0 l1_bits=0.000 ms_in=0 ms_card=161 ms=181 acts=1.0237 books=1.5277 code=0.9263 logic=0.8464 raster=0.5317 science=1.3326 theory=1.1754 wave=1.2164 web=1.2660 wikidata=0.6040 world=0.9727 all=1.1385 places=983040
+LAP 2500 octets=2457600000 standing=40 founded=142 rested=103 fill=0.8271 particles=0 l1_bits=0.000 ms_in=0 ms_card=177 ms=202 acts=0.9091 books=1.5041 code=0.9067 logic=0.8726 raster=0.5034 science=1.2797 theory=1.2031 wave=1.1618 web=1.3016 wikidata=0.6502 world=0.9793 all=1.1247 places=983040
+HELD 2500 books=1.6807 code=1.3859 logic=1.2500 science=1.5675 theory=1.5232 web=1.5224 wikidata=1.2614 all=1.4530 places=108105
+SCORE 2500 persist:acts whole=0/16 lines=0/1,0/2,0/2,0/2,0/4,0/5,0/3,0/1,0/6,0/6,0/1,0/5,0/1,0/2,0/4,0/2 units=0,0,0,0,0,0,0,7,2,0,1,1,0,0,2,9
+SCORE 2500 persist:books whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,1,0,0,0,0,0,0,0,1,1,5,0,2,0,0
+SCORE 2500 persist:code whole=0/16 lines=1/8,0/6,0/15,0/6,0/4,0/14,0/6,0/12,0/6,0/16,0/13,0/10,0/9,0/10,0/6,0/8 units=12,13,8,1,0,0,7,3,0,2,2,0,6,0,0,1
+SCORE 2500 persist:logic whole=0/16 lines=0/9,3/7,0/5,0/5,0/7,0/5,0/9,0/11,0/5,0/5,0/5,0/4,0/5,0/10,0/5,0/7 units=13,8,8,0,1,0,2,2,0,1,0,0,0,9,6,28
+SCORE 2500 persist:raster whole=0/16 lines=0/9,0/9,0/9,0/9,0/9,0/9,1/10,1/10,1/10,1/10,1/10,0/9,1/10,0/9,0/9,0/9 units=6,9,12,7,1,14,11,14,17,12,9,7,8,19,6,16
+SCORE 2500 persist:science whole=0/16 lines=0/3,0/2,0/3,0/3,0/3,1/3,0/4,0/4,0/4,0/2,0/2,0/1,0/1,0/1,0/3,0/5 units=0,0,0,6,0,63,1,0,1,2,0,1,0,1,0,0
+SCORE 2500 persist:theory whole=0/16 lines=0/4,0/4,0/4,0/4,0/4,0/4,0/3,0/3,0/4,0/4,0/3,0/4,0/3,0/3,0/4,0/3 units=0,1,0,0,0,1,0,2,0,0,0,0,3,2,1,1
+SCORE 2500 persist:wave whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,5,5,0,1,0,0,0,5,0,0,0,0,1,0,0
+SCORE 2500 persist:web whole=0/16 lines=0/4,0/10,0/4,0/6,0/3,0/4,0/3,0/19,0/4,0/6,0/2,0/3,0/7,0/4,0/7,0/6 units=0,6,0,1,0,1,0,4,0,0,0,0,0,1,6,0
+SCORE 2500 persist:wikidata whole=0/16 lines=0/8,0/3,0/4,0/2,0/8,0/4,0/6,0/6,1/6,0/10,0/4,0/9,0/10,0/3,0/7,0/6 units=0,5,0,0,1,0,0,3,15,0,1,0,3,2,0,0
+SCORE 2500 terrain:close whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=1,3,2,6,2,2,2,0,6,5,2,4,3,4,2,2
+SCORE 2500 terrain:copy whole=1/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,1/1,0/1 units=0,0,0,0,0,0,0,0,0,3,0,0,0,0,3,0
+SCORE 2500 terrain:difference whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0
+SCORE 2500 terrain:product whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+SCORE 2500 terrain:reverse whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,2,2,0,0,0,0,0,2,2,0,0,1,2,0
+SCORE 2500 terrain:sum whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+SCORE 2500 world:unfolded-difference whole=0/16 lines=1/4,0/4,1/4,1/4,0/5,1/5,0/5,1/4,1/4,0/4,1/4,1/5,1/5,0/5,1/4,1/3 units=12,0,4,1,0,1,0,2,6,0,2,3,1,0,2,1
+SCORE 2500 world:unfolded-product whole=0/16 lines=0/4,0/5,1/6,0/4,1/5,1/4,0/5,1/5,1/6,0/5,0/5,1/4,1/6,0/6,0/1,0/4 units=0,0,4,0,5,1,0,1,5,0,0,3,2,0,0,0
+SCORE 2500 world:unfolded-quotient whole=0/16 lines=0/1,0/1,1/4,0/1,0/1,0/1,0/4,1/5,0/1,1/6,0/1,0/1,0/1,0/4,0/4,0/1 units=0,4,1,0,0,0,0,1,0,11,2,0,0,0,0,1
+SCORE 2500 world:unfolded-sum whole=0/16 lines=1/5,1/5,0/3,1/4,1/4,0/4,0/1,1/3,1/4,0/1,1/5,1/5,1/3,1/5,0/5,0/5 units=3,3,0,1,3,0,0,1,1,0,2,2,1,2,0,0
+SCORE 2500 world:worked-product whole=0/16 lines=1/8,0/8,0/17,1/14,0/14,0/17,0/11,1/17,1/11,1/17,1/11,0/14,1/11,0/8,0/8,1/14 units=6,0,0,1,0,0,0,3,3,4,1,0,5,0,0,1
+LAP 2550 octets=2506752000 standing=40 founded=142 rested=103 fill=0.8437 particles=0 l1_bits=0.000 ms_in=0 ms_card=191 ms=213 acts=0.5664 books=1.5869 code=0.8891 logic=0.9200 raster=0.5055 science=1.3008 theory=1.2058 wave=1.1174 web=1.2848 wikidata=0.5846 world=0.9912 all=1.1194 places=983040
+LAP 2600 octets=2555904000 standing=40 founded=142 rested=103 fill=0.8393 particles=0 l1_bits=0.000 ms_in=0 ms_card=173 ms=193 acts=1.0700 books=1.4637 code=0.9169 logic=0.8786 raster=0.5028 science=1.3066 theory=1.1846 wave=0.8533 web=1.2564 wikidata=0.7252 world=0.9488 all=1.1266 places=983040
+LAP 2650 octets=2605056000 standing=40 founded=142 rested=103 fill=0.8529 particles=0 l1_bits=0.000 ms_in=0 ms_card=173 ms=193 acts=1.2699 books=1.7147 code=0.9334 logic=0.7448 raster=0.4920 science=1.3771 theory=1.2310 wave=1.1389 web=1.3464 wikidata=0.5877 world=0.9370 all=1.1847 places=983040
+LAP 2700 octets=2654208000 standing=40 founded=142 rested=103 fill=0.8365 particles=0 l1_bits=0.000 ms_in=0 ms_card=172 ms=193 acts=1.1439 books=1.5479 code=0.9138 logic=0.7293 raster=0.4751 science=1.2641 theory=1.1301 wave=0.8838 web=1.2859 wikidata=0.5695 world=0.9980 all=1.1249 places=983040
+LAP 2750 octets=2703360000 standing=40 founded=142 rested=103 fill=0.8276 particles=0 l1_bits=0.000 ms_in=0 ms_card=172 ms=192 acts=0.7208 books=1.5432 code=0.8909 logic=0.7292 raster=0.4888 science=1.2792 theory=1.1480 wave=1.2860 web=1.2141 wikidata=0.6227 world=0.9622 all=1.1034 places=983040
+HELD 2750 books=1.6759 code=1.3712 logic=1.2359 science=1.5552 theory=1.5189 web=1.5164 wikidata=1.2610 all=1.4448 places=108105
+SCORE 2750 persist:acts whole=0/16 lines=0/1,0/2,0/2,0/2,0/4,0/5,0/3,0/1,0/6,0/6,0/1,0/5,0/1,0/2,0/4,0/2 units=0,4,0,0,0,0,0,0,2,0,0,1,0,0,4,10
+SCORE 2750 persist:books whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=1,0,3,0,2,0,0,0,0,0,1,5,0,2,0,0
+SCORE 2750 persist:code whole=0/16 lines=4/8,0/6,0/15,0/6,0/4,0/14,0/6,1/12,0/6,0/16,2/13,0/10,0/9,0/10,0/6,0/8 units=121,1,6,1,0,0,5,20,0,0,36,0,7,0,0,1
+SCORE 2750 persist:logic whole=0/16 lines=0/9,1/7,0/5,0/5,0/7,0/5,0/9,0/11,0/5,0/5,0/5,0/4,0/5,0/10,0/5,0/7 units=12,1,5,0,1,0,2,2,0,1,0,1,0,9,2,28
+SCORE 2750 persist:raster whole=0/16 lines=0/9,0/9,0/9,0/9,0/9,0/9,1/10,1/10,1/10,1/10,1/10,0/9,1/10,0/9,0/9,0/9 units=6,9,12,7,15,14,11,14,8,13,9,7,16,18,6,17
+SCORE 2750 persist:science whole=0/16 lines=0/3,0/2,0/3,0/3,0/3,0/3,0/4,0/4,0/4,0/2,0/2,0/1,0/1,0/1,0/3,0/5 units=0,0,0,0,2,10,3,0,1,2,0,1,0,0,0,0
+SCORE 2750 persist:theory whole=0/16 lines=0/4,0/4,0/4,0/4,0/4,0/4,0/3,0/3,0/4,0/4,0/3,0/4,0/3,0/3,0/4,0/3 units=2,1,1,0,0,1,0,0,1,0,1,0,2,1,1,1
+SCORE 2750 persist:wave whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,6,1,1,0,0,2,0,1,0,1,2,1,1,0
+SCORE 2750 persist:web whole=0/16 lines=0/4,0/10,0/4,0/6,0/3,0/4,0/3,0/19,0/4,0/6,0/2,0/3,0/7,0/4,0/7,0/6 units=0,5,0,0,0,1,0,2,0,0,0,0,1,1,6,0
+SCORE 2750 persist:wikidata whole=0/16 lines=0/8,0/3,0/4,0/2,0/8,0/4,0/6,0/6,0/6,1/10,0/4,0/9,0/10,0/3,0/7,0/6 units=6,5,0,0,0,0,0,3,2,9,1,1,3,0,1,0
+SCORE 2750 terrain:close whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=2,4,2,4,1,2,2,3,4,5,2,2,3,2,1,1
+SCORE 2750 terrain:copy whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,1,1,0,0,0,0,2,0,0,0,0,0
+SCORE 2750 terrain:difference whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+SCORE 2750 terrain:product whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,1,0,0,0,0,0,1,0,1,0,0,0,0
+SCORE 2750 terrain:reverse whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,3,0,2,0,0,0,0,1,0,0,0,0,0,0
+SCORE 2750 terrain:sum whole=1/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,1/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,1,0,0,3,0,0,0,1,1,1,1,0
+SCORE 2750 world:unfolded-difference whole=0/16 lines=0/4,0/4,0/4,1/4,0/5,1/5,0/5,1/4,1/4,0/4,1/4,1/5,1/5,1/5,1/4,1/3 units=0,0,0,1,0,2,0,3,1,0,2,3,3,3,2,2
+SCORE 2750 world:unfolded-product whole=0/16 lines=0/4,1/5,1/6,0/4,1/5,1/4,0/5,1/5,1/6,1/5,1/5,0/4,1/6,0/6,0/1,0/4 units=0,2,1,0,3,2,0,3,3,1,3,0,1,0,0,0
+SCORE 2750 world:unfolded-quotient whole=0/16 lines=0/1,0/1,0/4,0/1,0/1,0/1,1/4,1/5,0/1,1/6,0/1,0/1,0/1,1/4,0/4,0/1 units=0,4,0,0,0,0,1,1,0,5,1,0,0,5,0,0
+SCORE 2750 world:unfolded-sum whole=0/16 lines=1/5,1/5,1/3,1/4,1/4,0/4,0/1,1/3,0/4,0/1,0/5,0/5,0/3,0/5,0/5,1/5 units=1,4,1,8,3,0,0,1,0,0,0,0,0,0,0,1
+SCORE 2750 world:worked-product whole=0/16 lines=0/8,0/8,1/17,1/14,1/14,1/17,1/11,1/17,1/11,0/17,0/11,1/14,0/11,0/8,1/8,0/14 units=0,0,3,3,1,1,1,3,2,0,0,1,0,0,11,0
+LIVE_DONE laps=2750 octets=2703360000 s=489
