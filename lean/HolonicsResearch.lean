@@ -1550,6 +1550,7 @@ import HolonicsResearch.Hodge.WindingRemainder
 import HolonicsResearch.Hodge.EvenClasses
 import HolonicsResearch.Hodge.InertPrimes
 import HolonicsResearch.HNN.Navigators
+import HolonicsResearch.HNN.CollisionsAndFixes
 import HolonicsResearch.Geometry.RingContact
 import HolonicsResearch.Geometry.AxesAndShells
 import HolonicsResearch.Geometry.ConicsInLattices
