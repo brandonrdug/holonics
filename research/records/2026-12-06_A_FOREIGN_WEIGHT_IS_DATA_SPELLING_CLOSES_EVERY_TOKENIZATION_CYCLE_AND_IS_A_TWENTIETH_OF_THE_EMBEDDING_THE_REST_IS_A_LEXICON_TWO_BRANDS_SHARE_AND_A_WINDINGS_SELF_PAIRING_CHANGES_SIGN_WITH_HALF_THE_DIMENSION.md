@@ -198,6 +198,30 @@ differences of roots.
   injective (semiregularity, Buchweitz and Flenner 2003) that is also enough. The windings of §5 have more `ext²` than faces
   (at least 32 against 28 on a fourfold), so their obstruction has a part no face reads.
 
+## 5b. What the quarter turn fixes: the polarized directions, and a self-dual sign on the two-torsion
+
+(Receipt [`receipts/2026-12-06_quarter_turn/quarter_turn.py`](receipts/2026-12-06_quarter_turn/quarter_turn.py); linear algebra
+read by machine, no Lean.)
+
+- **On the directions.** Fourier acts on twists and translations, `W = H¹(O) ⊕ H⁰(T)`, as `J(u, u′) = (−u′, u)` once the
+  polarization identifies the two summands, and on the `2g² − g` first-order directions of the derived category,
+  `∧²W = H²(O) ⊕ H¹(T) ⊕ H⁰(∧²T)`, as `∧²J`: trace `g`, `g²` directions fixed, `g² − g` flipped (receipt, part 1, `g` = 2 to 6).
+  On `H¹(T) = U ⊗ U′` it is the swap, so the `g(g+1)/2` polarized directions are fixed and the `g(g−1)/2` that move `Θ` off type
+  `(1,1)` are flipped: 10 and 6 on a fourfold. The other 6 fixed are sums of a gerbe direction and a bivector direction.
+- **For an object the quarter turn fixes**, the obstruction along a polarized direction is therefore invariant and the
+  obstruction along a direction that moves `Θ` anti-invariant: the two sit in different eigenspaces of `Ext²`. The faces of
+  §5a read the second kind. The bundle at `i` follows the ten polarized directions exactly when ten invariant classes on the
+  null cone vanish.
+- **On the two-torsion** (agent-inferred; signs up to one global sign). The fixed object has `(−1)^*E ≅ E`, with trace
+  `τ(p) ∈ {2, 0, −2}` on its fibre at each `p ∈ A[2]`. Fourier identifies the fibre at `p` with `H²(E ⊗ P_p)`, and the holomorphic
+  Lefschetz formula at the `2^{2g}` fixed points of `−1` then reads `τ(p) = ± 2^{−g} Σ_q (−1)^{e(p,q)} τ(q)`: `τ` is carried to
+  itself by the finite Fourier transform of the Weil pairing. Where every fibre is scalar, `τ/2` is a self-dual sign, and the
+  signs of the 256 quadratic forms with polar form `e` (the theta characteristics) are all self-dual, 136 with `+` and 120 with
+  `−` (receipt, part 2). The same formula on `End E`, with `ext¹ = 8` and `ext² = 46`, gives `256 − 8e` scalar points, `e` the
+  dimension of the part of `Ext²` on which `(−1)^*` acts by `−1`: each such class costs eight non-scalar points.
+- **Next.** The fixed object's `τ` decides `e`; the case `e = 0` with a theta characteristic's sign is the one to construct or
+  exclude.
+
 ## 6. Owners
 
 Lean: `HNN/SpellingAndMeaning` (nine theorems), `Hodge/WindingSelfPairing` (ten), `Hodge/PairPotential` (eight). Atlas:
