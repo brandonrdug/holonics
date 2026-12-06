@@ -23,6 +23,10 @@ Two switches compose into one: the switch of rate `β` then the switch of rate `
 (`switch_composes`), and `1 − 2γ = (1 − 2α)(1 − 2β)` (`switch_contraction_multiplies`), so `n` laps of the switch are one switch of
 rate `(1 − (1 − 2α)ⁿ)/2`, which a site untouched for `n` laps takes at its next touch. Record of December 6, §4f.
 
+A positive scale moves by the Cayley ratio `F ← F (2 + x)/(2 − x)`: positive for `|x| < 2` (`cayley_ratio_pos`), undone exactly
+by the opposite move (`cayley_step_reverses`), and its logarithm is odd in `x` (`cayley_log_odd`), so moves without bias leave
+`ln F` without drift, where the linear form `ln(1 + x) = x − x²/2 + …` pulls it down. Record of December 6, §4i.
+
 All statements are [proved-derived; formal-checked].
 -/
 
@@ -76,5 +80,23 @@ theorem switch_composes {K : Type*} [Field K] (α β x : K) (hb : β * x + 1 - �
 theorem switch_contraction_multiplies {K : Type*} [CommRing K] (α β : K) :
     1 - 2 * (α + β - 2 * α * β) = (1 - 2 * α) * (1 - 2 * β) := by
   ring
+
+theorem cayley_ratio_pos (x : ℝ) (h1 : -2 < x) (h2 : x < 2) : 0 < (2 + x) / (2 - x) :=
+  div_pos (by linarith) (by linarith)
+
+theorem cayley_step_reverses {K : Type*} [Field K] (F x : K) (hp : 2 + x ≠ 0) (hm : 2 - x ≠ 0) :
+    F * ((2 + x) / (2 - x)) * ((2 + -x) / (2 - -x)) = F := by
+  have hm' : 2 - -x = 2 + x := by ring
+  have hp' : 2 + -x = 2 - x := by ring
+  rw [hm', hp']
+  field_simp
+
+theorem cayley_log_odd (x : ℝ) (h1 : -2 < x) (h2 : x < 2) :
+    Real.log ((2 + -x) / (2 - -x)) = -Real.log ((2 + x) / (2 - x)) := by
+  have hp : (0 : ℝ) < 2 + x := by linarith
+  have hm : (0 : ℝ) < 2 - x := by linarith
+  have e : (2 + -x) / (2 - -x) = ((2 + x) / (2 - x))⁻¹ := by
+    rw [inv_div]; congr 1; ring
+  rw [e, Real.log_inv]
 
 end Holonics.HNN.StandingParts
