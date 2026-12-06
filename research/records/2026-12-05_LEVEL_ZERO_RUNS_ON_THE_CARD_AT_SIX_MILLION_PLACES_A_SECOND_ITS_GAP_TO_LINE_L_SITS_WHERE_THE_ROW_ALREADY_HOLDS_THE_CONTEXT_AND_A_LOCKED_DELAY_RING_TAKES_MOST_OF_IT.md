@@ -1317,7 +1317,7 @@ seed's loss still there. The line's own reruns from nothing on the same seeds di
 one pair a seed resolves about 0.01. Guess (mean within 0.005 of W's, spread under 0.03, wakes in every seed): the mean and the wakes
 held, the spread missed. The arena stays off; `keep` and `fade` stay as options.
 
-## 56. A still read with its own exponents, learned on one section in sixteen read with no deposit, reads the held rows under the line (STL, STN)
+## 56. A still read with its own exponents, learned on one section in sixteen read with no deposit, reads the held rows under the line and joins it (STL, STN)
 
 The formal thread's answer to §54's two masses: a read form fit on one kind of read does not hold on another, so the held rows get a
 read form of their own that learns. The still read (`still=N`; `Level::swap_forms`, `Exponents`, `FaceForm`, `CardLevel::nodep`):
@@ -1330,13 +1330,40 @@ at lap 500):
 
 | arm | held rows 250 / 500 | the diet's own news, deposit laps 251-500 | ms a lap |
 |---|---|---|---|
-| still=16, the descent's `G` on the deposit read | 1.3873 / 1.3678, 1.3884 / 1.3678 | 1.0284, 1.0291 | 168 |
-| still=16, five on both forms | 1.3888 / 1.3677 | 1.0304 | 135 |
+| still=16, the descent's `G` on the deposit read | 1.3873 / 1.3678, 1.3884 / 1.3678, 1.3884 / 1.3691 | 1.0284, 1.0291 | 168 |
+| still=16, five on both forms | 1.3888 / 1.3677, 1.3886 / 1.3662 | 1.0304 | 135 |
 | still=8, the descent's `G` | 1.3925 / 1.3706 | 1.0333 | 163 |
 | the line | | 1.0266, 1.0267 | 138 to 152 |
 
 The gain is the exponents', not the mass's: with five on both forms the still read reads as it does with the descent's `G` on the
-deposit read. One section in sixteen reads the held rows 0.005 under the line at lap 250 and 0.002 at lap 500 (three runs within
-0.0015 of each other, about three of the line's standard deviations at lap 500); one in eight gains nothing. The diet's own news
-over its deposit laps reads 0.002 to 0.004 worse. The panel's whole rows stay at two or three. Guess (held rows within 0.002 of
-five's, the diet within 0.001 of the descent's): the held rows held and better, the diet missed.
+deposit read. One section in sixteen reads the held rows 0.005 under the line at lap 250 and 0.002 at lap 500 (five runs within
+0.003 of each other, about three of the line's standard deviations at lap 500); one in eight gains nothing. The diet's own news over
+its deposit laps reads 0.002 to 0.004 worse; the line's diet falls 0.00011 a lap near lap 375, so the 23 laps of deposits the still
+laps take by then cost about 0.0025, nearly all of it. The panel's whole rows stay at two or three. Guess (held rows within 0.002
+of five's, the diet within 0.001 of the descent's): the held rows held and better, the diet missed.
+
+The two forms side by side at lap 500 (`FORMS` lines, `STL_F16b`): the deposit read's exponents stand above the still read's at every
+grown charge octave, by +0.25 at the last octave only on contacts of up to two sources, by +0.07 to +0.29 rising with charge on three
+to six, and by +0.15 to +0.20 on every octave from the first on seven and more and on the locked ring's and the navigators'; the
+face's own exponent by reach stands lower in the deposit read (0.25 to 0.36 against 0.37 to 0.63 past reach three). The deposit read
+trusts its counts more, as counts that hold the current document's own earlier places should be trusted; the still read gives the
+face's scale what it takes from the contacts. With the descent on both forms the still read's mass settles higher (3.25, 2.06, 0.42
+on rings 5, 7, 9 at lap 500 against the deposit read's 2.00, 0.75, 0.08), as the formal thread's §4e said the held rows ask.
+
+From nothing (`STN_*`, `STN.GUESS`; five on both forms, founding still taking the still laps' evidence), three paired seeds at lap
+750: 1.3855, 1.4069, 1.3837 (mean 1.3920) against the line's 1.3760, 1.4296, 1.3853 (1.3970); under it in two seeds. The line's own
+nine runs from nothing today (§52, §55 and here) pool to 1.3853 and span 0.065 on seed 2 alone, so from nothing this resolves only
+harm larger than founding's scatter, and there is none. Again with founding skipping the still laps' evidence (`Level::pass_lap`;
+founding prices a part by what it saves while depositing; `STO_*`, `STO.GUESS`): 1.4112, 1.3753, 1.4230 (mean 1.4032) against the
+line's 1.4020, 1.4747, 1.4073 (1.4280), under it in two seeds. The line's runs from nothing worsened batch by batch through the day
+(means 1.3700, 1.3790, 1.3970, 1.4280 at lap 750; seed 3 1.3636, 1.3679, 1.3853, 1.4073) while its data did not change and its code
+reads the check's stream as main's does, bit for bit (16885, 17284, 16846 bits on the stream of main's `level.rs`); the cause is not
+found. The still read joins the line on the fixed structure's reading: the line is the walk with forgetting, the parent's opening at
+five, and `still=16` with founding skipping its laps.
+
+**Founding's span** (`FOUNDING_SPAN.tsv`, `founding_span.py`). Over the line's nine runs from nothing, the held code at lap 750 correlates -0.64 with the standing contacts'
+mean depth and -0.52 with the count of contacts of twelve or more sources. Seed 2's best run (1.3643) ended at a mean depth of 8.60
+with eleven such contacts, its worst (1.4296) at 7.08 with five. The worst did not lose deep parts early: to lap 300 both founded
+alike (58 and 65 parts to lap 100, all shallow; 10 and 11 to lap 300, the deep ones there). Past lap 300 the worst founded 15 parts
+and rested 15 (nine of them of ten or more sources) where the best founded and rested 26; seed 3 alike (16 against 30). No contact of
+ten or more sources rests before lap 100 in any run. Founding stalls late on some runs, and what it rests late is deep.

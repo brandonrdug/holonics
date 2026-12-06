@@ -614,6 +614,12 @@ fn live(args: &[String]) -> Res<()> {
             }
         }
         let t_held = th.elapsed();
+        // every tenth lap each standing contact's live sites before the decision, as uid:sources:slots (founding's span, the formal
+        // thread's H1 of December 6, 12:56 UTC: whether deep contacts lose their sites before they rest)
+        if lvl.room_price.is_some() && (sec + 1) % 10 == 0 {
+            let v: Vec<String> = lvl.contacts.iter().filter(|c| c.standing).map(|c| format!("{}:{}:{}", c.uid, c.mask.count_ones(), c.held)).collect();
+            println!("HOLD {} {}", lvl.lap + 1, v.join(" "));
+        }
         // a still lap's evidence is not founding's (the formal thread's ask of December 6, 12:35 UTC)
         let dead = if quiet { lvl.pass_lap() } else { lvl.decide(measured, loos) };
         let t_decide = th.elapsed() - t_held;

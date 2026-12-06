@@ -34,3 +34,17 @@ STL S exit=0 all=1.3873 all=1.3678  whole=2 ms=168.0
 STL2 S2 exit=0 all=1.3884 all=1.3678  whole=2 ms=168.4
 STL2 S8 exit=0 all=1.3925 all=1.3706  whole=3 ms=162.8
 STL2 F16 exit=0 all=1.3888 all=1.3677  whole=2 ms=134.6
+STL3 F16b exit=0 all=1.3886 all=1.3662  whole=2 ms=134.5
+STL3 Sb exit=0 all=1.3884 all=1.3691  whole=2 ms=168.5
+STN Q1 exit=0 all=1.4556 all=1.4086 all=1.3855  whole=2 standing=40 founded=108 rested=69
+STN W1 exit=0 all=1.4665 all=1.4074 all=1.3760  whole=3 standing=40 founded=97 rested=58
+STN Q2 exit=0 all=1.4911 all=1.4295 all=1.4069  whole=1 standing=40 founded=91 rested=52
+STN W2 exit=0 all=1.5130 all=1.4463 all=1.4296  whole=3 standing=40 founded=83 rested=44
+STN Q3 exit=0 all=1.4722 all=1.4084 all=1.3837  whole=3 standing=40 founded=88 rested=49
+STN W3 exit=0 all=1.4544 all=1.4041 all=1.3853  whole=3 standing=40 founded=88 rested=49
+STO Q1 exit=0 all=1.4851 all=1.4306 all=1.4112  whole=2 standing=40 founded=89 rested=50
+STO W1 exit=0 all=1.4919 all=1.4227 all=1.4020  whole=2 standing=40 founded=93 rested=54
+STO Q2 exit=0 all=1.4392 all=1.3947 all=1.3753  whole=2 standing=40 founded=92 rested=53
+STO W2 exit=0 all=1.5536 all=1.4857 all=1.4747  whole=2 standing=40 founded=81 rested=42
+STO Q3 exit=0 all=1.5989 all=1.4437 all=1.4230  whole=3 standing=40 founded=95 rested=56
+STO W3 exit=0 all=1.4837 all=1.4256 all=1.4073  whole=3 standing=40 founded=91 rested=52
