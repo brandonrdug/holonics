@@ -125,7 +125,7 @@ fn probe_rows(lvl: &Level, cl: &mut level::CardLevel, rows: &[store::Row]) -> Re
                 input[s * places + j] = u16::from(u) | if j == 0 { level::START } else { 0 };
             }
         }
-        let (code, foreign, reach) = cl.probe(lvl, &input)?;
+        let level::Probe { code, foreign, reach, .. } = cl.probe(lvl, &input)?;
         for (s, row) in chunk.iter().enumerate() {
             let e = by.entry(row.slice.clone()).or_default();
             for j in 1..row.text.len().min(places) {
@@ -157,6 +157,81 @@ fn probe_rows(lvl: &Level, cl: &mut level::CardLevel, rows: &[store::Row]) -> Re
     for (r, b) in &by_reach {
         println!("PROBE_REACH {r} | {:.3} | {:.4}", b[0] / all.max(1.0), b[1] / b[0].max(1.0));
     }
+    Ok(())
+}
+
+/// The field's ruler (`live … field=1`): at every place of `rows`, read on the card with no deposit, each ring's code and the face's
+/// expected code there (2^-16 of a bit, along the arrived word), the reach and the deepest contact with a site on the first ring, and
+/// every contact with one (two words of bits); `from[r]` is the place where row `r`'s continuation starts (its prompt before it).
+/// Written whole to `path`, a line a place, for a ruler that reads the field part by part.
+fn field_rows(lvl: &Level, cl: &mut level::CardLevel, rows: &[store::Row], from: &[usize], path: &str) -> Res<()> {
+    let streams = cl.streams();
+    let places = cl.places as usize;
+    let fw = level::FIELD_WORDS;
+    let mut t = String::from(
+        "label\tplace\tfrom\toctet\tcode5\tcode7\tcode9\tent5\tent7\tent9\treach\tdeep\thold\theat5\theat7\theat9\tflow5\tflow7\tflow9\t\
+         loud5\tloud7\tloud9\ttense1\theat1\ttense2\theat2\n",
+    );
+    for (ci, chunk) in rows.chunks(streams).enumerate() {
+        let mut input = vec![level::NONE; streams * places];
+        for (s, row) in chunk.iter().enumerate() {
+            for (j, &u) in row.text.iter().take(places).enumerate() {
+                input[s * places + j] = u16::from(u) | if j == 0 { level::START } else { 0 };
+            }
+        }
+        let level::Probe { reach, field, .. } = cl.probe(lvl, &input)?;
+        for (s, row) in chunk.iter().enumerate() {
+            for j in 1..row.text.len().min(places) {
+                let i = s * places + j;
+                let f = &field[i * fw..(i + 1) * fw];
+                t.push_str(&format!(
+                    "{}\t{j}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{:08x}{:08x}\t{}\n",
+                    row.label,
+                    from[ci * streams + s],
+                    row.text[j],
+                    f[0],
+                    f[1],
+                    f[2],
+                    f[3],
+                    f[4],
+                    f[5],
+                    reach[i],
+                    f[6],
+                    f[8] as u32,
+                    f[7] as u32,
+                    f[9..].iter().map(|v| v.to_string()).collect::<Vec<_>>().join("\t")
+                ));
+            }
+        }
+    }
+    std::fs::write(path, t)?;
+    Ok(())
+}
+
+/// The field's rulers at a checkpoint (`live … field=1`): the held rows, the panel's prompts with their references, the panel's prompts
+/// with what she wrote, and the contacts by their place in the level's order.
+fn field_at(lvl: &Level, cl: &mut level::CardLevel, held: &[store::Row], panel: &[store::Prompt], w: &[Vec<u8>], dir: &str) -> Res<()> {
+    std::fs::create_dir_all(dir)?;
+    field_rows(lvl, cl, held, &vec![0; held.len()], &format!("{dir}/held.tsv"))?;
+    let rows = |cont: &dyn Fn(usize) -> Vec<u8>| -> Vec<store::Row> {
+        panel
+            .iter()
+            .enumerate()
+            .map(|(i, p)| store::Row {
+                label: p.label.clone(),
+                slice: p.label.split(':').nth(1).unwrap_or("").to_string(),
+                text: [p.prompt.clone(), cont(i)].concat(),
+            })
+            .collect()
+    };
+    let from: Vec<usize> = panel.iter().map(|p| p.prompt.len()).collect();
+    field_rows(lvl, cl, &rows(&|i| panel[i].reference.clone()), &from, &format!("{dir}/reference.tsv"))?;
+    field_rows(lvl, cl, &rows(&|i| w[i].clone()), &from, &format!("{dir}/written.tsv"))?;
+    let mut t = String::from("index\tuid\tmask\tsources\tstanding\tborn\treads\n");
+    for (i, c) in lvl.contacts.iter().enumerate() {
+        t.push_str(&format!("{i}\t{}\t{:x}\t{}\t{}\t{}\t{}\n", c.uid, c.mask, c.mask.count_ones(), u8::from(c.standing), c.born, c.describe()));
+    }
+    std::fs::write(format!("{dir}/contacts.tsv"), t)?;
     Ok(())
 }
 
@@ -384,6 +459,11 @@ fn live(args: &[String]) -> Res<()> {
                     l.add(u32::from_str_radix(m, 16)?, true, (1 << holonics_hnn::word::FACE_BITS) * 3 / 10);
                 }
             } else {
+                // `extra=HEX,...` from nothing: contacts standing by command from the first lap, founding at work around them (and free
+                // to rest them by their balance)
+                for m in o.get("extra").map(String::as_str).unwrap_or("").split(',').filter(|x| !x.is_empty()) {
+                    l.add(u32::from_str_radix(m, 16)?, true, (1 << holonics_hnn::word::FACE_BITS) * 3 / 10);
+                }
                 l.propose();
             }
             (l, rooms(&o, [24, 24, 24]), None)
@@ -451,6 +531,8 @@ fn live(args: &[String]) -> Res<()> {
     lvl.upkeep_by_fill = o.get("upfill").is_some_and(|v| v == "1");
     // `logface=1`: the face's exponent by reach stepped on its logarithm, so it cannot cross zero (the formal thread, 14:03 UTC)
     lvl.log_face = o.get("logface").is_some_and(|v| v == "1");
+    // `lockturn=1`: a contact that reads the locked ring reads its turn too, the units one lag nearer and one farther
+    lvl.lock_turn = o.get("lockturn").is_some_and(|v| v == "1");
     // `leak=N`: the collision's stores leak `2^-N` a tick (the read of `LEAK_BITS`, a picked width)
     if let Some(n) = o.get("leak").and_then(|v| v.parse::<u32>().ok()) {
         lvl.leak = holonics_hnn::level::Leak::with(n);
@@ -727,6 +809,10 @@ fn live(args: &[String]) -> Res<()> {
                 save_writes(&format!("{out}/w_{}", lvl.lap), &panel, &w)?;
                 print_writes(&panel, &w, 1);
                 print_scores(lvl.lap, &panel, &w);
+                // `field=1`: the field read part by part at this checkpoint, beside the writes
+                if o.get("field").is_some_and(|v| v == "1") {
+                    field_at(&lvl, &mut cl, &held, &panel, &w, &format!("{out}/field_{}", lvl.lap))?;
+                }
             }
             if lvl.still > 0 {
                 lvl.swap_forms();
@@ -1114,6 +1200,9 @@ fn check(args: &[String]) -> Res<()> {
     // `logface=1`: the face's exponent by reach stepped on its logarithm, on both
     gpu.log_face = opts(args).get("logface").is_some_and(|v| v == "1");
     cpu.log_face = gpu.log_face;
+    // `lockturn=1`: the locked ring read with its turn, on both
+    gpu.lock_turn = opts(args).get("lockturn").is_some_and(|v| v == "1");
+    cpu.lock_turn = gpu.lock_turn;
     gpu.contacts = cpu.contacts.clone();
     gpu.upper.contacts = cpu.upper.contacts.clone();
     gpu.upper.by_futures = cpu.upper.by_futures;
