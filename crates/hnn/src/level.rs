@@ -39,16 +39,19 @@ pub const REACH: usize = MOST_SOURCES as usize + 1;
 /// where a halving of the stores cost her diet 0.024 nats (0.035 bits) a place, so a share `f` of the slots costs about `0.050 f` bits.
 /// A measured number handed in: owed as a store's own state, its marginal value read from the sites it displaces (gap 3).
 pub const ROOM_PRICE: i64 = 3300;
-/// A site's lap stamp: a byte, the upper of the two its slot leaves free (the high half of its last count word, every ring being odd).
-pub const STAMP_BITS: u32 = u8::BITS;
-/// A site's stand/rest switch carries `2^-SITE_SWITCH_BITS` a lap: it caps the balance near `SITE_SWITCH_BITS` bits, and a stamp's
-/// laps match it (the formal thread's record of December 6, §4f, and its answer of 11:25 UTC).
-pub const SITE_SWITCH_BITS: u32 = STAMP_BITS;
-/// A site's balance is a signed byte on `2^-BALANCE_BITS` of a bit: its places less its sign span twice the switch's cap.
-pub const BALANCE_BITS: u32 = u8::BITS - 1 - (2 * SITE_SWITCH_BITS).ilog2();
-/// A site is released to its parent on its own where its balance falls past half the switch's cap, in the balance's grain: a site
-/// confidently worse than its parent (`agent-inferred` by the formal thread; at zero a young site at its parent flips on noise).
+/// A site's stand/rest switch carries `2^-SITE_SWITCH_BITS` a lap, which caps its balance near `SITE_SWITCH_BITS` bits (the formal
+/// thread's record of December 6, §4f, and its answer of 11:25 UTC, `agent-inferred` there).
+pub const SITE_SWITCH_BITS: u32 = 8;
+/// A site's balance is the high half of its last count word (every ring being odd, that half holds no count): a flag, read this lap,
+/// under fifteen signed places on `2^-BALANCE_BITS` of a bit, whose span must hold one lap's savings at the busiest site. Picked; next
+/// read: the largest balance a lap's sweep finds (the `RELEASE` line's `top`) against the span.
+pub const BALANCE_BITS: u32 = 1;
+/// A site is released to its parent on its own where its balance falls past half the switch's cap: a site confidently worse than its
+/// parent (`agent-inferred` by the formal thread; at zero a young site at its parent would flip on noise).
 pub const RELEASE_DEPTH: i64 = -((SITE_SWITCH_BITS / 2) as i64) << BALANCE_BITS;
+/// The flag a touch sets on its site's balance word, and the place the balance starts at.
+const TOUCHED: u32 = 1 << u16::BITS;
+const BALANCE_AT: u32 = u16::BITS + 1;
 
 const ONE: i64 = 1 << FACE_BITS;
 
@@ -139,10 +142,6 @@ impl Sites {
     }
     /// A slot for a new site: an empty one in the window, else the one of least charge, whose site is displaced.
     pub fn make(&mut self, key: u64, uid: u16) -> usize {
-        self.make_at(key, uid, 0)
-    }
-    /// A slot for a new site made at lap `stamp` (its balance at zero).
-    pub fn make_at(&mut self, key: u64, uid: u16, stamp: u8) -> usize {
         let home = key as usize;
         let mut best = usize::MAX;
         let mut least = u32::MAX;
@@ -163,67 +162,88 @@ impl Sites {
             self.displaced += 1;
             self.displaced_charge += u64::from(least);
         }
-        self.put(best, key, uid, stamp);
+        self.put(best, key, uid);
         best
     }
-    fn put(&mut self, s: usize, key: u64, uid: u16, stamp: u8) {
+    /// A new site in slot `s`: its counts empty, its balance at zero and read this lap (a claimant is the most recent).
+    fn put(&mut self, s: usize, key: u64, uid: u16) {
         self.made += 1;
         let o = s * slot_width(self.m);
         self.words[o..o + slot_width(self.m)].fill(0);
         self.words[o] = Self::head(key, uid);
-        self.words[o + slot_width(self.m) - 1] = u32::from(stamp) << (u16::BITS + u8::BITS);
+        self.words[o + slot_width(self.m) - 1] = TOUCHED;
     }
     /// A slot for a new site under the balances' contention (the formal thread's answer of December 6, 11:25 UTC): a site's upkeep
     /// is the slot it denies another. An empty slot in the window; else, for a claimant whose contact keeps balances (`balanced`,
-    /// by contact id; it counts zero), the balanced occupant of least balance after its idle switch, the longer idle on a tie, taken
-    /// only where it stands under zero, or at zero and idle since an earlier lap; else none, and the arrival is not kept. Occupants
-    /// that keep no balance hold. A claimant that keeps none takes the least charge as before.
-    pub fn claim(&mut self, key: u64, uid: u16, lap: u8, balanced: &[bool]) -> Option<usize> {
+    /// by contact id; it counts zero and is read this lap), the balanced occupant of least balance, one not read this lap before one
+    /// read on a tie, taken only where it stands under zero, or at zero and not read this lap; else none, and the arrival is not
+    /// kept. Occupants that keep no balance hold. A claimant that keeps none takes the least charge as before.
+    pub fn claim(&mut self, key: u64, uid: u16, balanced: &[bool]) -> Option<usize> {
         if !balanced[usize::from(uid)] {
-            return Some(self.make_at(key, uid, lap));
+            return Some(self.make(key, uid));
         }
         let sw = slot_width(self.m);
-        let mut victim: Option<(i8, u8, usize)> = None;
+        let mut victim: Option<(i64, bool, usize)> = None;
         for j in 0..WINDOW {
             let s = (key as usize + j) & self.mask();
             let h = self.words[s * sw];
             if h == 0 {
-                self.put(s, key, uid, lap);
+                self.put(s, key, uid);
                 return Some(s);
             }
             if !balanced[(h & u32::from(u16::MAX)) as usize] {
                 continue;
             }
-            let (b, st) = self.balance(s);
-            let held = site_balance(b, st, lap, 0, 0);
-            let idle = lap.wrapping_sub(st);
-            if victim.is_none_or(|(vb, vi, _)| held < vb || (held == vb && idle > vi)) {
-                victim = Some((held, idle, s));
+            let (b, read) = self.balance(s);
+            if victim.is_none_or(|(vb, vr, _)| (b, read) < (vb, vr)) {
+                victim = Some((b, read, s));
             }
         }
-        let (held, idle, s) = victim?;
-        if held > 0 || (held == 0 && idle == 0) {
+        let (b, read, s) = victim?;
+        if b > 0 || (b == 0 && read) {
             return None;
         }
         self.displaced += 1;
         self.displaced_charge += u64::from(self.charge(s));
-        self.put(s, key, uid, lap);
+        self.put(s, key, uid);
         Some(s)
     }
-    /// A site's balance (on `2^-BALANCE_BITS` of a bit) and the lap it was last read at: the high half of its last count word.
-    pub fn balance(&self, slot: usize) -> (i8, u8) {
-        let w = self.words[(slot + 1) * slot_width(self.m) - 1] >> u16::BITS;
-        (w as u8 as i8, (w >> u8::BITS) as u8)
+    /// A site's balance (on `2^-BALANCE_BITS` of a bit) and whether a touch read it this lap.
+    pub fn balance(&self, slot: usize) -> (i64, bool) {
+        let w = self.words[(slot + 1) * slot_width(self.m) - 1];
+        (i64::from((w as i32) >> BALANCE_AT), w & TOUCHED != 0)
     }
-    pub fn set_balance(&mut self, slot: usize, b: i8, stamp: u8) {
+    /// A touch's increment added to a site's balance, which it marks read this lap.
+    pub fn touch(&mut self, slot: usize, inc: i64) {
         let w = &mut self.words[(slot + 1) * slot_width(self.m) - 1];
-        *w = (*w & u32::from(u16::MAX)) | ((u32::from(b as u8) | (u32::from(stamp) << u8::BITS)) << u16::BITS);
+        *w = w.wrapping_add((inc as i32 as u32) << BALANCE_AT) | TOUCHED;
     }
-    /// A site released to its parent: its counts emptied and its balance at zero, read at lap `stamp`; it keeps its slot.
-    pub fn release(&mut self, slot: usize, stamp: u8) {
-        let o = slot * slot_width(self.m);
-        self.words[o + 1..o + slot_width(self.m)].fill(0);
-        self.set_balance(slot, 0, stamp);
+    /// A lap's end over the store (the card's `balances`): each site of a balanced contact past `RELEASE_DEPTH` released to its
+    /// parent where `act` (its counts emptied, its balance at zero; it keeps its slot), each other carried through its switch (drawn
+    /// by its slot and the lap), and its flag cleared. Returns the balanced sites, those under zero, past the depth, released, and the largest balance's size.
+    pub fn sweep(&mut self, balanced: &[bool], act: bool, lap: u32) -> [i64; 5] {
+        let sw = slot_width(self.m);
+        let mut out = [0i64; 5];
+        for s in 0..=self.mask() {
+            let h = self.words[s * sw];
+            if h == 0 || !balanced[(h & u32::from(u16::MAX)) as usize] {
+                continue;
+            }
+            let (b, _) = self.balance(s);
+            out[0] += 1;
+            out[1] += i64::from(b < 0);
+            out[2] += i64::from(b < RELEASE_DEPTH);
+            out[4] = out[4].max(b.abs());
+            let last = (s + 1) * sw - 1;
+            if act && b < RELEASE_DEPTH {
+                self.words[s * sw + 1..=last].fill(0);
+                out[3] += 1;
+            } else {
+                let h = mix(s as u64, u64::from(lap));
+                self.words[last] = (self.words[last] & u32::from(u16::MAX)) | ((site_carry(b, h) as i32 as u32) << BALANCE_AT);
+            }
+        }
+        out
     }
     /// Charge site `slot` with one arrival at `r`; where a count fills, the site's counts halve.
     pub fn deposit(&mut self, slot: usize, r: usize) {
@@ -429,37 +449,16 @@ pub fn switch_by(l: i64, a: u64) -> i64 {
     }
 }
 
-/// [definition] A site's switch carried over `n` laps: two switches compose to one of rate `a + b - 2ab` (`switch_composes`), whose
-/// contraction `1 - 2c` is the product of theirs, so `n` laps of rate `2^-SITE_SWITCH_BITS` are one of rate `(1 - (1 - 2a)^n)/2`, on
-/// `2^-EX_PLACES`.
-pub fn site_switch_rate(n: u32) -> u64 {
-    let one: u64 = 1 << crate::word::EX_PLACES;
-    let mut base = one - (one >> (SITE_SWITCH_BITS - 1));
-    let (mut p, mut e) = (one, n);
-    while e > 0 {
-        if e & 1 == 1 {
-            p = (p * base) >> crate::word::EX_PLACES;
-        }
-        base = (base * base) >> crate::word::EX_PLACES;
-        e >>= 1;
-    }
-    (one - p) / 2
-}
-
-/// [definition] A site's balance after a touch (the formal thread's record of December 6, §4f, and its answer of 11:25 UTC): its odds
-/// `b` (on `2^-BALANCE_BITS` of a bit), stamped at lap `stamp`, carried through the switch over the laps since, then this place's
-/// saving against its parent (on `2^-16` of a bit) added with stochastic rounding by the draw `h`, held in its byte. No upkeep is
-/// charged for idle laps: a site's upkeep is the slot it denies another, paid at contention.
-pub fn site_balance(b: i8, stamp: u8, lap: u8, saving: i64, h: u64) -> i8 {
+/// [definition] A site's balance (on `2^-BALANCE_BITS` of a bit) carried into the next lap through its stand/rest switch of rate
+/// `2^-SITE_SWITCH_BITS` (the formal thread's record of December 6, §4a and §4f), rounded to the balance's grain by the draw `h`. A lap's touches add
+/// their savings between two carries; no upkeep is charged for idle laps (its answer of 11:25 UTC: a site's upkeep is the slot it
+/// denies another, paid at contention).
+pub fn site_carry(b: i64, h: u64) -> i64 {
     let grain = FACE_BITS - BALANCE_BITS;
-    let n = u32::from(lap.wrapping_sub(stamp));
-    let mut l = i64::from(b);
-    if n > 0 {
-        let x = switch_by(l << grain, site_switch_rate(n));
-        l = (x + (1 << (grain - 1))) >> grain;
-    }
-    l += (saving + (h & ((1 << grain) - 1)) as i64) >> grain;
-    l.clamp(i64::from(i8::MIN), i64::from(i8::MAX)) as i8
+    let one: u64 = 1 << crate::word::EX_PLACES;
+    // rounded by the draw `h`, not to nearest: the switch moves a balance under `2^(SITE_SWITCH_BITS - 1)` grains by less than half
+    // a grain a lap, so rounding to nearest would hold it where it stands for good
+    (switch_by(b << grain, one >> SITE_SWITCH_BITS) + (h & ((1 << grain) - 1)) as i64) >> grain
 }
 
 /// `log2` of a sum of powers of two given as logarithms on `2^-16` of a bit (the shares' normalizer): their largest plus the
@@ -839,6 +838,10 @@ pub struct Level {
     /// `v_s = 1/W`; `A = sum X_s/(K - 1)`, `V = sum v_s`, `n` the sites, and `G = (n - A)/(A - V)` at the section's end, since
     /// `E[X_s]/(K - 1) = (1 + v_s G)/(1 + G)` under a family spread `G`. Sums on `2^-16`.
     pub parent_counts: bool,
+    /// Two opening masses (the formal thread's answer of December 6, 11:25 UTC): the mass as `parent_learn` or `parent_counts` reads it
+    /// where a read deposits, and `PARENT_MASS` where it does not (the held rows, the writer). The diet read with deposits and the
+    /// held rows asked for different masses (the level-0 record, §53).
+    pub two_masses: bool,
     pub gc: [[u64; 3]; DIGITS],
     pub parent_m: [u64; DIGITS],
     pub g_sum: [i64; DIGITS],
@@ -866,11 +869,13 @@ pub struct Level {
     /// The lap's flow of charge: deposited, passed up, released with no site above to take it, refused by a full site above,
     /// seeded down (the census of the transport; emptied by the caller; the displaced sites' charge is the stores' own).
     pub flow: [u64; 5],
-    /// Each standing parent-opened site's balance (`site_balance`): 0 off, 1 read at every touch with no release, 2 read and the site
-    /// released to its parent past `RELEASE_DEPTH`. Its lap's census: the touches read, those whose balance stood under zero and past
-    /// the depth after the touch, the sites released, and the sum of the touches' savings on `2^-16` of a bit.
+    /// Each standing parent-opened site's balance: each touch's saving against reading its parent added, carried through its switch
+    /// at each lap's end (`site_carry`). 0 off, 1 read with no release, 2 read and the site released to its parent past
+    /// `RELEASE_DEPTH` at a lap's end, 3 that and the slot held by the higher balance at contention (`Sites::claim`). Its lap's census: the touches read,
+    /// those that left the balance under zero, the sites past the depth at the lap's end, those released, the touches' savings
+    /// summed on `2^-16` of a bit, the claims denied, the balanced sites, and the largest balance's size.
     pub site_release: u8,
-    pub release_flow: [i64; 6],
+    pub release_flow: [i64; 8],
     /// By contact id, whether its sites keep balances (standing, and extending a contact that stands): read by the stores'
     /// contention where sites are released (`Sites::claim`), set at each section's opening.
     pub balanced: Vec<bool>,
@@ -1078,6 +1083,7 @@ impl Level {
             parent_g: [u64::from(PARENT_MASS) << FACE_BITS; DIGITS],
             parent_learn: false,
             parent_counts: false,
+            two_masses: false,
             gc: [[0; 3]; DIGITS],
             parent_m: [1 << (2 * FACE_BITS); DIGITS],
             g_sum: [0; DIGITS],
@@ -1092,7 +1098,7 @@ impl Level {
             transport: false,
             flow: [0; 5],
             site_release: 0,
-            release_flow: [0; 6],
+            release_flow: [0; 8],
             balanced: Vec::new(),
         };
         l.add(0, true, ONE as i32);
@@ -1150,7 +1156,7 @@ impl Level {
         self.tick = 0;
         self.horizon = horizon;
         self.balanced = vec![false; usize::from(u16::MAX) + 1];
-        if self.parent_open && self.site_release == 2 {
+        if self.parent_open && self.site_release > 0 {
             for (i, r) in self.references().into_iter().enumerate() {
                 self.balanced[usize::from(self.contacts[i].uid)] = self.contacts[i].standing && r.is_some();
             }
@@ -1234,6 +1240,11 @@ impl Level {
 
     /// The contact each contact extends: the deepest standing contact whose sources are a proper part of its own (the lowest index
     /// on a tie), none for the contact of no sources. Read where `by_gain`.
+    /// The opening mass a read on ring `k` takes: the level's own, or `PARENT_MASS` where `two_masses` and the read deposits nothing.
+    pub fn opening_mass(&self, k: usize, deposits: bool) -> u64 {
+        if self.two_masses && !deposits { u64::from(PARENT_MASS) << FACE_BITS } else { self.parent_g[k] }
+    }
+
     pub fn references(&self) -> Vec<Option<usize>> {
         let n = self.contacts.len();
         (0..n)
@@ -1296,7 +1307,7 @@ impl Level {
                 for i in 0..n {
                     if let Some(j) = refs[i] {
                         if slot[i] != usize::MAX && slot[j] != usize::MAX {
-                            let o = parent_opened(&snap[i][..m], &snap[j][..m], self.parent_g[k]);
+                            let o = parent_opened(&snap[i][..m], &snap[j][..m], self.opening_mass(k, read.learn));
                             ell[i][..m].copy_from_slice(&o[..m]);
                         }
                     }
@@ -1423,7 +1434,7 @@ impl Level {
                 // each standing parent-opened site's saving against reading its parent at this place, before its deposit: the face
                 // with the site's own logarithms put back to its parent's law (its exponent as it stands), into its balance
                 if self.parent_open && self.site_release > 0 {
-                    let lap = self.lap as u8;
+                    let grain = FACE_BITS - BALANCE_BITS;
                     for i in 0..n {
                         let Some(j) = refs[i] else { continue };
                         if !self.contacts[i].standing || slot[i] == usize::MAX || slot[j] == usize::MAX {
@@ -1436,18 +1447,12 @@ impl Level {
                         let saving = code(s2, e2[tk]) - here;
                         let tot: u32 = snap[i][..m].iter().sum();
                         let h = mix(key[i], (u64::from(tot) << u8::BITS) | tk as u64);
-                        let (b, st) = self.sites[k].balance(slot[i]);
-                        let nb = i64::from(site_balance(b, st, lap, saving, h));
+                        let inc = (saving + (h & ((1 << grain) - 1)) as i64) >> grain;
+                        let (b, _) = self.sites[k].balance(slot[i]);
                         self.release_flow[0] += 1;
-                        self.release_flow[1] += i64::from(nb < 0);
-                        self.release_flow[2] += i64::from(nb < RELEASE_DEPTH);
+                        self.release_flow[1] += i64::from(b + inc < 0);
                         self.release_flow[4] += saving;
-                        if nb < RELEASE_DEPTH && self.site_release == 2 {
-                            self.sites[k].release(slot[i], lap);
-                            self.release_flow[3] += 1;
-                        } else {
-                            self.sites[k].set_balance(slot[i], nb as i8, lap);
-                        }
+                        self.sites[k].touch(slot[i], inc);
                     }
                 }
                 for i in 0..n {
@@ -1479,8 +1484,8 @@ impl Level {
                         }
                         let o = if slot[i] != usize::MAX {
                             slot[i]
-                        } else if self.site_release == 2 {
-                            match self.sites[k].claim(key[i], self.contacts[i].uid, self.lap as u8, &self.balanced) {
+                        } else if self.site_release == 3 {
+                            match self.sites[k].claim(key[i], self.contacts[i].uid, &self.balanced) {
                                 Some(o) => o,
                                 None => {
                                     self.release_flow[5] += 1;
@@ -1488,7 +1493,7 @@ impl Level {
                                 }
                             }
                         } else {
-                            self.sites[k].make_at(key[i], self.contacts[i].uid, self.lap as u8)
+                            self.sites[k].make(key[i], self.contacts[i].uid)
                         };
                         self.sites[k].deposit(o, tk);
                     }
@@ -1540,6 +1545,7 @@ impl Level {
     /// The end of a lap: rates read, trials founded where they save, the weakest standing ring rested where a trial outsaves it
     /// at capacity, the dead contacts' sites emptied, and the next trials proposed.
     pub fn end_lap(&mut self, measured: usize, loos: usize) {
+        self.sweep_balances();
         let mut held = vec![0u64; usize::from(u16::MAX) + 1];
         for s in &self.sites {
             s.held(&mut held);
@@ -1552,6 +1558,24 @@ impl Level {
         for s in &mut self.sites {
             s.purge(&dead);
         }
+    }
+
+    /// The balances' lap's end over every store (`Sites::sweep`), its census added to `release_flow`.
+    pub fn sweep_balances(&mut self) {
+        if !self.parent_open || self.site_release == 0 {
+            return;
+        }
+        for k in 0..DIGITS {
+            let o = self.sites[k].sweep(&self.balanced, self.site_release >= 2, self.lap);
+            self.add_sweep(&o);
+        }
+    }
+    /// A sweep's census into the lap's: the balanced sites, past the depth, released, and the largest balance.
+    pub fn add_sweep(&mut self, o: &[i64; 5]) {
+        self.release_flow[6] += o[0];
+        self.release_flow[2] += o[2];
+        self.release_flow[3] += o[3];
+        self.release_flow[7] = self.release_flow[7].max(o[4]);
     }
 
     /// The lap's decisions without the stores: which contacts found, rest or die. Returns the dead contacts by id, whose sites the
@@ -2188,7 +2212,7 @@ impl Level {
             for i in 0..n {
                 if let (Some(j), Some((_, w))) = (refs[i], held[i]) {
                     if held[j].is_some() {
-                        held[i] = Some((parent_opened(&counts[i][..m], &counts[j][..m], self.parent_g[k]), w));
+                        held[i] = Some((parent_opened(&counts[i][..m], &counts[j][..m], self.opening_mass(k, false)), w));
                     }
                 }
             }
@@ -2558,6 +2582,57 @@ mod tests {
         assert_eq!(a.closed[0], mix(mix(UNIT_SEED, u64::from(b'a') + 1), u64::from(b'b') + 1));
         assert_eq!(a.closed[0], b.closed[0], "a particle's name is its own octets'");
         assert_eq!(open_word(&a), open_word(&b), "the open particle `cd`");
+    }
+
+    /// A site's balance shares its last count word with its last count and never touches it; a lap's end carries each balanced
+    /// site's balance through its switch toward even and releases one past the depth; at contention the lower balance yields, an
+    /// unread one before a read one at a tie, and a claimant is kept out where every balanced occupant stands above zero.
+    #[test]
+    fn a_site_balance_is_carried_released_and_holds_its_slot() {
+        let mut s = Sites::of(5, 2);
+        let mut balanced = vec![false; usize::from(u16::MAX) + 1];
+        balanced[7] = true;
+        balanced[8] = true;
+        let a = s.make(0, 7);
+        for _ in 0..300 {
+            s.deposit(a, 4);
+        }
+        let c4 = s.count(a, 4);
+        assert_eq!(s.balance(a), (0, true), "a new site stands at zero, read this lap");
+        s.touch(a, 40);
+        s.touch(a, -3);
+        assert_eq!(s.balance(a), (37, true));
+        assert_eq!(s.count(a, 4), c4, "the balance leaves the count beside it");
+        s.deposit(a, 4);
+        assert_eq!(s.balance(a).0, 37, "a halving leaves the balance");
+        // the lap's end: carried toward even, unread
+        let o = s.sweep(&balanced, true, 1);
+        let (b, read) = s.balance(a);
+        assert!(!read && b > 0 && b < 37, "{b}");
+        assert_eq!(o[0], 1);
+        // a site past the depth is released where the level acts, its slot kept
+        s.touch(a, RELEASE_DEPTH - b - 1);
+        let o = s.sweep(&balanced, true, 1);
+        assert_eq!((o[2], o[3]), (1, 1));
+        assert_eq!(s.charge(a), 0);
+        assert_eq!(s.balance(a), (0, false));
+        assert_eq!(s.find(0, 7), Some(a));
+        // contention: fill the window (keys 0..3 land on slots 0..3)
+        let mut s = Sites::of(5, 2);
+        for (j, u) in [(0u64, 7u16), (1, 7), (2, 8), (3, 8)] {
+            let o = s.make(j, u);
+            s.touch(o, 2);
+        }
+        assert_eq!(s.claim(0x10, 8, &balanced), None, "every occupant stands above zero");
+        let o = s.find(2, 8).unwrap();
+        s.touch(o, -2);
+        let o1 = s.find(1, 7).unwrap();
+        s.touch(o1, -2);
+        s.sweep(&balanced, false, 1);
+        // both at zero and unread, then one read: the unread one yields
+        s.touch(o, 0);
+        assert_eq!(s.claim(0x10, 8, &balanced), Some(o1), "an unread site at zero yields before a read one");
+        assert_eq!(s.claim(0x20, 7, &balanced), None, "a read site at zero holds");
     }
 
     /// A site's counts are its own comparison with the stream: charge in equals the sum of counts until a count fills, and a fill

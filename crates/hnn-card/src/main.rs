@@ -440,11 +440,15 @@ fn live(args: &[String]) -> Res<()> {
     lvl.parent_learn = o.get("parent").is_some_and(|v| v == "learn");
     // `parent=counts`: the opening's mass on each ring read from the family's spread in its counts (the formal record's §4e)
     lvl.parent_counts = o.get("parent").is_some_and(|v| v == "counts");
+    // `masses=2`: the mass as `parent=` reads it where a read deposits, and five where it does not (the held rows, the writer)
+    lvl.two_masses = o.get("masses").is_some_and(|v| v == "2");
     // `release=read`: each standing parent-opened site's balance against reading its parent, read at every touch with no release;
-    // `release=1`: read, and a site released to its parent past the depth (the formal record's §4f)
+    // `release=1`: read, and a site released to its parent past the depth at a lap's end (the formal record's §4f); `release=2`: that,
+    // and the slot held by the higher balance at contention
     lvl.site_release = match o.get("release").map(String::as_str) {
         Some("read") => 1,
         Some("1") => 2,
+        Some("2") => 3,
         _ => 0,
     };
     // `leak=N`: the collision's stores leak `2^-N` a tick (the read of `LEAK_BITS`, a picked width)
@@ -536,7 +540,7 @@ fn live(args: &[String]) -> Res<()> {
         cl.trace.iter_mut().for_each(|t| *t = 0);
         cl.cycles = [0; 5];
         lvl.flow = [0; 5];
-        lvl.release_flow = [0; 6];
+        lvl.release_flow = [0; 8];
         // `heat=L,...`: the stores of laps L - 8, L - 1 and L written for the excess heat's ruler at lags one and eight
         // (`tools/excess_heat.py`)
         if let Some(v) = o.get("heat") {
@@ -547,6 +551,8 @@ fn live(args: &[String]) -> Res<()> {
             }
         }
         let code = cl.section(&mut lvl, &input, true)?;
+        // the balances' lap's end: each site past the depth released, the rest carried through their switch
+        cl.sweep_balances(&mut lvl)?;
         let tcard = ts.elapsed() - tin;
         // the tension each unit left behind in the section: the landmarks the founding draws navigators at
         lvl.landmarks.copy_from_slice(&cl.trace[level::TRACE_W - level::LANDMARKS..]);
@@ -571,18 +577,21 @@ fn live(args: &[String]) -> Res<()> {
             let g: Vec<String> = lvl.parent_g.iter().map(|&g| format!("{:.3}", g as f64 / 65536.0)).collect();
             println!("PARENT {} G={}", sec + 1, g.join(","));
         }
-        // the parent-opened sites' balances this lap: touches read, under zero and past the depth after the touch, released, and the
-        // mean saving of a touch against reading the parent, in bits
+        // the parent-opened sites' balances this lap: touches read and those that left a balance under zero, the balanced sites at
+        // the lap's end, those past the depth and released, the claims denied, the largest balance (in its grain), and the mean
+        // saving of a touch against reading the parent, in bits
         if lvl.site_release > 0 {
             let f = lvl.release_flow;
             println!(
-                "RELEASE {} touches={} under={} past={} released={} denied={} saving={:.4}",
+                "RELEASE {} touches={} under={} sites={} past={} released={} denied={} top={} saving={:.4}",
                 sec + 1,
                 f[0],
                 f[1],
+                f[6],
                 f[2],
                 f[3],
                 f[5],
+                f[7],
                 f[4] as f64 / 65536.0 / f[0].max(1) as f64
             );
         }
@@ -1010,7 +1019,9 @@ fn check(args: &[String]) -> Res<()> {
         text.extend_from_slice(include_bytes!("../../hnn/src/level.rs"));
     }
     text.truncate(places as usize);
-    let mut cpu = Level::new(20, true);
+    // `room=R`: the stores' room on both (20 by default; a small room fills the windows, so the stores' contention is read)
+    let room: u32 = opts(args).get("room").and_then(|v| v.parse().ok()).unwrap_or(20);
+    let mut cpu = Level::new(room, true);
     cpu.propose();
     // the locked ring read standing and on trial, alone and with the unit one behind, so the check reaches its every path
     cpu.add(holonics_hnn::level::COPY, true, 1 << 14);
@@ -1059,6 +1070,7 @@ fn check(args: &[String]) -> Res<()> {
     gpu.site_release = match opts(args).get("release").map(String::as_str) {
         Some("read") => 1,
         Some("1") => 2,
+        Some("2") => 3,
         _ => 0,
     };
     cpu.site_release = gpu.site_release;
@@ -1066,7 +1078,7 @@ fn check(args: &[String]) -> Res<()> {
     gpu.upper.contacts = cpu.upper.contacts.clone();
     gpu.upper.by_futures = cpu.upper.by_futures;
     gpu.next_uid = cpu.next_uid;
-    let mut cl = level::CardLevel::new(&card, [20, 20, 20], 1, 1, places)?;
+    let mut cl = level::CardLevel::new(&card, [room, room, room], 1, 1, places)?;
     // the CPU's section opens as the card's does (the card's opens inside `section`)
     cpu.open_section(u64::from(places));
     let mut hist = empty_history();
@@ -1082,6 +1094,9 @@ fn check(args: &[String]) -> Res<()> {
     cpu.close_section(u64::from(places));
     let input: Vec<u16> = text.iter().enumerate().map(|(j, &u)| u16::from(u) | if j == 0 { level::START } else { 0 }).collect();
     let gpu_code = cl.section(&mut gpu, &input, true)?;
+    // the balances' lap's end on both
+    cpu.sweep_balances();
+    cl.sweep_balances(&mut gpu)?;
     let differ = (0..places as usize).filter(|&j| i64::from(gpu_code[j]) != cpu_code[j]).count();
     // the census of slots by contact, on both
     let mut held = vec![0u64; usize::from(u16::MAX) + 1];
