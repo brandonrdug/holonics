@@ -264,6 +264,88 @@ fn print_scores(lap: u32, panel: &[store::Prompt], w: &[Vec<u8>]) {
     }
 }
 
+/// The navigators' founding draw read on a lap's own stream (the formal thread's `HNN/Navigators`, its third answer, made a reading
+/// of what a walk tells). A walk's weight is the news its table names right past the best single unit: at the places it covers,
+/// the news tabled by the unit it lands on against the unit that arrives, the news of the unit that most often arrives at each
+/// landed unit summed, less the news of the unit that most often arrives anywhere it covers. A walk that lands on one unit
+/// wherever it covers names nothing past it and weighs nothing. First every unit is weighed as a trigger anchored at itself, either
+/// way; then the sixteen that weigh most are each anchored at every one of the sixteen, either way. Read on a quarter of the lap's
+/// streams, on the host's threads while the card runs the next lap; each stream's walk starts with the lap.
+fn navigator_spread(input: &[u16], code: &[i32], places: usize) -> Vec<(holonics_hnn::level::Navigator, u64)> {
+    use holonics_hnn::level::Navigator;
+    let rows: Vec<(&[u16], &[i32])> = input.chunks(places).zip(code.chunks(places)).step_by(4).collect();
+    let weigh = |n: &Navigator, table: &mut Vec<u64>| -> u64 {
+        table.iter_mut().for_each(|x| *x = 0);
+        for &(units, news) in &rows {
+            // the walk's state in the row's places: the trigger's last arrival, the anchor set then, the anchor's last arrival
+            let (mut pt, mut an, mut la): (Option<usize>, Option<usize>, Option<usize>) = (None, None, None);
+            for j in 0..places {
+                let x = units[j];
+                if x & level::NONE != 0 {
+                    break;
+                }
+                if x & level::START != 0 {
+                    (pt, an, la) = (None, None, None);
+                }
+                let u = (x & 0xFF) as usize;
+                if let (Some(p), Some(a)) = (pt, an) {
+                    let steps = j - p;
+                    let pos = if n.back { a.checked_sub(steps) } else { Some(a + steps) };
+                    if let Some(pos) = pos.filter(|&q| q < j && news[j] > 0) {
+                        table[((units[pos] & 0xFF) as usize) * 256 + u] += news[j] as u64;
+                    }
+                }
+                if u == usize::from(n.t) {
+                    an = if n.back && n.a == n.t { Some(j) } else { la };
+                    pt = Some(j);
+                }
+                if u == usize::from(n.a) {
+                    la = Some(j);
+                }
+            }
+        }
+        let named: u64 = table.chunks(256).map(|row| row.iter().copied().max().unwrap_or(0)).sum();
+        let mut by_arrival = vec![0u64; 256];
+        for row in table.chunks(256) {
+            by_arrival.iter_mut().zip(row).for_each(|(a, x)| *a += x);
+        }
+        named.saturating_sub(by_arrival.into_iter().max().unwrap_or(0)) >> holonics_hnn::word::FACE_BITS
+    };
+    let parts = std::thread::available_parallelism().map_or(1, |n| n.get());
+    let weigh_all = |cands: &[Navigator]| -> Vec<u64> {
+        let wf = &weigh;
+        std::thread::scope(|sc| {
+            let hs: Vec<_> = (0..parts)
+                .map(|p| {
+                    sc.spawn(move || {
+                        let mut table = vec![0u64; 256 * 256];
+                        cands.iter().skip(p).step_by(parts).map(|c| wf(c, &mut table)).collect::<Vec<_>>()
+                    })
+                })
+                .collect();
+            let shares: Vec<Vec<u64>> = hs.into_iter().map(|h| h.join().expect("a share of the navigators")).collect();
+            (0..cands.len()).map(|i| shares[i % parts][i / parts]).collect()
+        })
+    };
+    // every unit a trigger anchored at itself, either way
+    let selfs: Vec<Navigator> = (0..=u8::MAX).flat_map(|t| [false, true].map(|back| Navigator { t, a: t, back })).collect();
+    let ws = weigh_all(&selfs);
+    let mut best = vec![0u64; 256];
+    for (n, &w) in selfs.iter().zip(&ws) {
+        best[usize::from(n.t)] = best[usize::from(n.t)].max(w);
+    }
+    let mut tops: Vec<(u64, u8)> = best.iter().enumerate().filter(|x| *x.1 > 0).map(|(u, &w)| (w, u as u8)).collect();
+    tops.sort_unstable_by(|a, b| b.cmp(a));
+    tops.truncate(16);
+    // the sixteen that weigh most, each anchored at every one of them (itself already weighed), either way
+    let pairs: Vec<Navigator> = tops
+        .iter()
+        .flat_map(|&(_, t)| tops.iter().filter(move |x| x.1 != t).flat_map(move |&(_, a)| [false, true].map(|back| Navigator { t, a, back })))
+        .collect();
+    let wp = weigh_all(&pairs);
+    selfs.into_iter().zip(ws).chain(pairs.into_iter().zip(wp)).filter(|x| x.1 > 0).collect()
+}
+
 fn live(args: &[String]) -> Res<()> {
     let out = &args[0];
     let store_dir = &args[1];
@@ -394,6 +476,8 @@ fn live(args: &[String]) -> Res<()> {
     let t0 = Instant::now();
     let mut read_octets: u64 = 0;
     let mut cpu_ticks: u64 = 0;
+    // the navigators' bound of the lap before, read on the host's threads while the card runs this one
+    let mut spread: Option<std::thread::JoinHandle<Vec<(holonics_hnn::level::Navigator, u64)>>> = None;
     for sec in 0..sections {
         let ts = Instant::now();
         let (input, slices) = rx.recv().map_err(|e| e.to_string())??;
@@ -405,6 +489,13 @@ fn live(args: &[String]) -> Res<()> {
         let tcard = ts.elapsed() - tin;
         // the tension each unit left behind in the section: the landmarks the founding draws navigators at
         lvl.landmarks.copy_from_slice(&cl.trace[level::TRACE_W - level::LANDMARKS..]);
+        if lvl.navigators {
+            if let Some(h) = spread.take() {
+                lvl.nav_spread = h.join().map_err(|_| "the navigators' bound")?;
+            }
+            let (inp, cod, pl) = (input.clone(), code.clone(), places as usize);
+            spread = Some(std::thread::spawn(move || navigator_spread(&inp, &cod, pl)));
+        }
         read_octets += input.len() as u64;
         // the lap's code by slice, summed by the slice's index and named once
         let mut sums = vec![(0i64, 0u64); names.len()];
@@ -466,7 +557,7 @@ fn live(args: &[String]) -> Res<()> {
         let (reach, hold) = cl.trace[..level::TRACE_W - level::LANDMARKS].split_at(holonics_hnn::level::DIGITS * w);
         let hw = hold.len() / holonics_hnn::level::DIGITS;
         println!(
-            "TRACE {} t={} host_cpu_ms={} wall_ms={} held_ms={} decide_ms={} purge_ms={} cycles_m={} flow={} marks={} reach={} | {} | {} holding={} | {} | {}",
+            "TRACE {} t={} host_cpu_ms={} wall_ms={} held_ms={} decide_ms={} purge_ms={} cycles_m={} flow={} marks={} navs={} reach={} | {} | {} holding={} | {} | {}",
             lvl.lap,
             std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis()),
             cpu_lap * 10,
@@ -483,6 +574,12 @@ fn live(args: &[String]) -> Res<()> {
                 let mut m: Vec<(u64, usize)> = lvl.landmarks.iter().enumerate().map(|(u, &c)| (c, u)).filter(|x| x.0 > 0).collect();
                 m.sort_unstable_by(|a, b| b.cmp(a));
                 m.iter().take(8).map(|(c, u)| format!("{u:02x}:{c}")).collect::<Vec<_>>().join(",")
+            },
+            // the four navigators the bound weighs most, as trigger:anchor:direction:weight
+            {
+                let mut v = lvl.nav_spread.clone();
+                v.sort_unstable_by(|a, b| b.1.cmp(&a.1));
+                v.iter().take(4).map(|(n, w)| format!("{:02x}:{:02x}:{}:{w}", n.t, n.a, if n.back { "b" } else { "o" })).collect::<Vec<_>>().join(",")
             },
             hist(&reach[..w]),
             hist(&reach[w..2 * w]),
