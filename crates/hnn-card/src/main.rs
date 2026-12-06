@@ -565,6 +565,8 @@ fn live(args: &[String]) -> Res<()> {
     let level1 = !lvl.upper.contacts.is_empty() || lvl.upper.by_futures || stores.is_some();
     let room1 = if level1 { r.iter().copied().min().unwrap_or(20).saturating_sub(2) } else { u8::BITS };
     let mut cl = level::CardLevel::with_room1(&card, r, room1, blocks, warps, places)?;
+    // `cycle=R`: the reads that do not deposit charge the row's own sites, 2^R a ring for each stream (`CardLevel::set_cycle`)
+    cl.set_cycle(opt(&o, "cycle", 0))?;
     if let Some(s) = stores {
         cl.load_stores(&s)?;
     }
@@ -1219,6 +1221,10 @@ fn check(args: &[String]) -> Res<()> {
     let mut cl = level::CardLevel::new(&card, [20, 20, 20], 1, 1, places)?;
     // `nodep=1`: the section learns with no deposit (the still read's), on both
     cl.nodep = opts(args).get("nodep").is_some_and(|v| v == "1");
+    // `cycle=R`: the reads that do not deposit charge the row's own sites, 2^R a ring, on both
+    let cycle: u32 = opt(&opts(args), "cycle", 0);
+    cl.set_cycle(cycle)?;
+    cpu.set_cycle(cycle);
     // the CPU's section opens as the card's does (the card's opens inside `section`)
     cpu.open_section(u64::from(places));
     let mut hist = empty_history();
@@ -1269,6 +1275,29 @@ fn check(args: &[String]) -> Res<()> {
     let wdiffer = (0..256).filter(|&j| cpu_w[j] != gpu_w[j]).count();
     println!("WRITE cpu  {}", shown(&cpu_w));
     println!("WRITE card {}", shown(&gpu_w[..256]));
+    // the same text read again from no history with no deposit (the held rows' read; with `cycle=R`, its own charge): the CPU, the
+    // card's section and the card's probe
+    cpu.open_cycle();
+    cpu.open_section(u64::from(places));
+    let mut h2 = empty_history();
+    let mut cpu_read = Vec::new();
+    for &u in &text {
+        let c = cpu.place(&h2, u, Read { learn: false, measure: false, loo: false, deposit: false });
+        cpu_read.push(c);
+        push(&mut h2, u, c);
+        cpu.close(&mut h2, false);
+    }
+    let gpu_read = cl.section(&mut gpu, &input, false)?;
+    let probe = cl.probe(&gpu, &input)?;
+    let rdiffer = (0..places as usize).filter(|&j| i64::from(gpu_read[j]) != cpu_read[j]).count();
+    // the probe reads the field's own face (no parent's opening, no log face), so its code is printed beside the section's, not matched
+    let pdiffer = (0..places as usize).filter(|&j| probe.code[j] != gpu_read[j]).count();
+    println!(
+        "READ no deposit, cycle={cycle}: card section against the CPU differ={rdiffer}, cpu_bits={} card_bits={}; probe places apart from the section {pdiffer}, probe_bits={}",
+        cpu_read.iter().sum::<i64>() >> 16,
+        gpu_read.iter().map(|&c| i64::from(c)).sum::<i64>() >> 16,
+        probe.code.iter().take(places as usize).map(|&c| i64::from(c)).sum::<i64>() >> 16
+    );
     let cs: i64 = cpu_code.iter().sum();
     let gs: i64 = gpu_code.iter().map(|&c| i64::from(c)).sum();
     let up_differ = cpu.upper.contacts.iter().zip(&gpu.upper.contacts).filter(|(a, b)| a.w != b.w || a.g2 != b.g2).count();
@@ -1277,7 +1306,7 @@ fn check(args: &[String]) -> Res<()> {
         cs >> 16,
         gs >> 16
     );
-    if differ > 0 || wdiff > 0 || wdiffer > 0 || up_differ > 0 {
+    if differ > 0 || wdiff > 0 || wdiffer > 0 || up_differ > 0 || rdiffer > 0 {
         return Err("the card and the CPU reference disagree".into());
     }
     Ok(())

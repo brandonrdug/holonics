@@ -65,6 +65,16 @@ struct Tables {
     u32 room[3];
 };
 
+// A row's own charge (main.rs `cycle=R`): each stream's sites of the row it reads, `2^room` a ring, charged by each place's arrived
+// unit where the read does not deposit (the held rows, the field's probe, a prompt and her own writes) and emptied where a row
+// starts. A read adds them to the stores' counts: the deposit a learning read makes at every place, held for the row's cycle and
+// released with it, without a step.
+struct Cycle {
+    u32* t[3];
+    u32 room;
+    u32 on;
+};
+
 struct Contacts {
     u32 uid[MAXC];
     u32 mask[MAXC];
@@ -545,6 +555,41 @@ __device__ __forceinline__ bool make_site(u32* t, u32 room, int k, u64 key, u32 
     return make_slot(t, room, SLOTW[k], RING[k], key, uid, r, delta, cs);
 }
 
+// The row's own charge of a stream on ring k (`Cycle`).
+__device__ __forceinline__ u32* cycle_of(const Cycle& cy, int k, u64 stream) { return cy.t[k] + ((stream * (u64)SLOTW[k]) << cy.room); }
+
+// A contact's site in the row's own charge, its counts added to `cn` (the ring's `m`); where the stores hold none, its slot is
+// counted past the stores' room (`2^room_k` and its slot in the row's table), so the place reads it as held.
+__device__ __forceinline__ void cycle_read(const Cycle& cy, int k, u64 stream, u32 room_k, u64 key, u32 uid, int m, u32* cn, int* slot) {
+    if (!cy.on) return;
+    const u32* t = cycle_of(cy, k, stream);
+    const int f = find_site(t, cy.room, k, key, uid);
+    if (f < 0) return;
+    for (int r = 0; r < m; r++) cn[r] += count_of(t + (u64)f * SLOTW[k], r);
+    if (*slot < 0) *slot = (1 << room_k) + f;
+}
+
+// The arrived unit's residue `r` deposited at a contact's site in the row's own charge, the site founded there where it stands nowhere.
+__device__ __forceinline__ void cycle_charge(const Cycle& cy, int k, u64 stream, u64 key, u32 uid, int r) {
+    u32* t = cycle_of(cy, k, stream);
+    const int f = find_site(t, cy.room, k, key, uid);
+    if (f >= 0)
+        deposit_slot(t, SLOTW[k], (u64)f, r);
+    else
+        make_slot(t, cy.room, SLOTW[k], RING[k], key, uid, r, nullptr);
+}
+
+// A row starts: the stream's own charge is released whole.
+__device__ __forceinline__ void cycle_clear(const Cycle& cy, u64 stream, int lane) {
+    if (!cy.on) return;
+    for (int k = 0; k < DIGITS; k++) {
+        u32* t = cycle_of(cy, k, stream);
+        const u64 n = (u64)SLOTW[k] << cy.room;
+        for (u64 i = lane; i < n; i += 32) t[i] = 0;
+    }
+    __syncwarp();
+}
+
 // The delay rings and the closure of a warp's stream (level.rs `History`, `push`, `locked`): each lane holds the rings of lengths
 // lane + 1 + 32 i; lane 0 keeps the closure.
 struct Delays {
@@ -907,7 +952,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                                          Tables1 t1, const Contacts1* __restrict__ c1, const int* __restrict__ w10,
                                          const u64* __restrict__ g10, int* out_w1, u64* out_g1, i64* out_news1,
                                          const unsigned char* __restrict__ octet_of, u32* out_trace, unsigned long long* out_flow,
-                                         unsigned long long* out_cycles, int* census_delta, const i64* __restrict__ p0, i64* out_p, Leak leak, long long* out_gp) {
+                                         unsigned long long* out_cycles, int* census_delta, const i64* __restrict__ p0, i64* out_p, Leak leak, long long* out_gp, Cycle cy) {
     // the warps' clock cycles by phase (main.rs TRACE `cycles`): the contacts' keys, the sites' lookups, the face and its steps,
     // the deposits, and the rest of a place (its rings behind, its closure)
     __shared__ unsigned long long scyc[5];
@@ -982,6 +1027,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
             if (lane < LAGS) hist[lane] = 0xFFFFFFu;
             reset_delays(dw, lane);
             if (lane < NAVS) nav_set(snw + lane * NAV_WORDS, cs->navs[lane], dw);
+            if (!learn) cycle_clear(cy, stream, lane);
         }
         long long ck = clock64();
         const u32 u = x & 0xFF;
@@ -1054,12 +1100,12 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                         for (int i = 1; i < sw_k; i++) wd[i] = tab.t[k][(u64)s * sw_k + i];
                 }
                 slot[q] = s;
-                if (s >= 0) {
-                    u32 tot = 0, cnt[9];
-                    for (int r = 0; r < m; r++) {
-                        cnt[r] = (wd[1 + r / 2] >> (16 * (r % 2))) & 0xFFFF;  // count_of
-                        tot += cnt[r];
-                    }
+                u32 cnt[9];
+                for (int r = 0; r < m; r++) cnt[r] = s >= 0 ? (wd[1 + r / 2] >> (16 * (r % 2))) & 0xFFFF : 0;  // count_of
+                if (!learn) cycle_read(cy, k, stream, tab.room[k], key[q], cs->uid[c], m, cnt, &slot[q]);
+                if (slot[q] >= 0) {
+                    u32 tot = 0;
+                    for (int r = 0; r < m; r++) tot += cnt[r];
                     i64 lt = lgq((u64)(PRIOR * tot + m), LG);
                     for (int r = 0; r < m; r++) {
                         ell[q][r] = (int)(lgq((u64)(PRIOR * cnt[r] + 1), LG) - lt);
@@ -1424,6 +1470,9 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                         atomicAdd(&sflow[0], 1ull);
                     }
                 }
+            } else if (cy.on) {
+                for (int q = 0; q < 2; q++)
+                    if (act[q]) cycle_charge(cy, k, stream, key[q], cs->uid[lane + 32 * q], tk);
             }
             {
                 const long long now = clock64();
@@ -1539,7 +1588,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_release(u32* hist_all
                                          const int* __restrict__ w0, const u64* __restrict__ LG, const u64* __restrict__ EX,
                                          const unsigned short* __restrict__ open2, const unsigned char* __restrict__ octet_of,
                                          u32 n, unsigned char* out, Tables1 t1, const Contacts1* __restrict__ c1,
-                                         const int* __restrict__ w10, const u64* __restrict__ g10) {
+                                         const int* __restrict__ w10, const u64* __restrict__ g10, Cycle cy) {
     __shared__ u32 shist[32][LAGS];
     __shared__ int sw1[NW1];
     __shared__ u64 sg1[NW1];
@@ -1595,22 +1644,22 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_release(u32* hist_all
                 cn[0][r] = cn[1][r] = 0;
             }
             int dep = 0;
+            u64 kq[2] = {0, 0};
             for (int q = 0; q < 2; q++) {
                 int c = lane + 32 * q;
                 slot[q] = -1;
                 wq[q] = 0;
                 if (!act[q]) continue;
                 u64 key = mix(hr[q], mix(pre, (u64)k + 77));
+                kq[q] = key;
                 int s = find_site(tab.t[k], tab.room[k], k, key, cs->uid[c]);
-                if (s < 0) continue;
-                slot[q] = s;
-                dep = max(dep, __popc(cs->mask[c]));
-                const u32* sl = tab.t[k] + (u64)s * SLOTW[k];
                 u32 tot = 0, cnt[9];
-                for (int r = 0; r < m; r++) {
-                    cnt[r] = count_of(sl, r);
-                    tot += cnt[r];
-                }
+                for (int r = 0; r < m; r++) cnt[r] = s >= 0 ? count_of(tab.t[k] + (u64)s * SLOTW[k], r) : 0;
+                slot[q] = s;
+                cycle_read(cy, k, stream, tab.room[k], key, cs->uid[c], m, cnt, &slot[q]);
+                if (slot[q] < 0) continue;
+                dep = max(dep, __popc(cs->mask[c]));
+                for (int r = 0; r < m; r++) tot += cnt[r];
                 i64 lt = lgq((u64)(PRIOR * tot + m), LG);
                 wq[q] = w0[(c * DIGITS + k) * BUCKETS + bucketq(tot)];
                 for (int r = 0; r < m; r++) {
@@ -1646,6 +1695,10 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_release(u32* hist_all
             }
             dg[k] = pick;
             drawn += codeq(s, e[pick], LG);
+            // she reads her own release: it charges the row's own sites as an arrived unit would
+            if (cy.on)
+                for (int q = 0; q < 2; q++)
+                    if (act[q]) cycle_charge(cy, k, stream, kq[q], cs->uid[lane + 32 * q], pick);
             pre = mix(pre, (u64)pick + 1);
         }
         unsigned char u = octet_of[(dg[0] * 7 + dg[1]) * 9 + dg[2]];
@@ -1717,7 +1770,7 @@ __device__ __forceinline__ void face_exponent(const Contacts* cs, const int* w0,
 __device__ u64 probe_face(const Tables& tab, const Contacts* cs, const int* w0, const u64* LG, const u64* EX, u32 nc, int lane,
                           const u64 hr[2], const bool act[2], int k, u64 pre, u32 open, u64 e[9], int* dep_out,
                           u32* hold_out = nullptr, int* deep_out = nullptr, int unit = -1, i64* fx = nullptr, i64* hflow = nullptr,
-                          int* slot_out = nullptr) {
+                          int* slot_out = nullptr, const Cycle* cy = nullptr, u64 stream = 0) {
     const int m = RING[k];
     int slot[2];
     u32 cn[2][9];
@@ -1729,11 +1782,12 @@ __device__ u64 probe_face(const Tables& tab, const Contacts* cs, const int* w0, 
         if (!act[q]) continue;
         u64 key = mix(hr[q], mix(pre, (u64)k + 77));
         int s = find_site(tab.t[k], tab.room[k], k, key, cs->uid[c]);
-        if (s < 0) continue;
+        if (s >= 0)
+            for (int r = 0; r < m; r++) cn[q][r] = count_of(tab.t[k] + (u64)s * SLOTW[k], r);
         slot[q] = s;
+        if (cy) cycle_read(*cy, k, stream, tab.room[k], key, cs->uid[c], m, cn[q], &slot[q]);
+        if (slot[q] < 0) continue;
         dep = max(dep, __popc(cs->mask[c]));
-        const u32* sl = tab.t[k] + (u64)s * SLOTW[k];
-        for (int r = 0; r < m; r++) cn[q][r] = count_of(sl, r);
     }
     if (slot_out) slot_out[0] = slot[0], slot_out[1] = slot[1];
     // the field's ruler (main.rs `field=1`): the contacts with a site here, a bit each, and the deepest of them (most sources, the
@@ -1821,7 +1875,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_probe(const unsigned 
                                          const u64* __restrict__ LG, const u64* __restrict__ EX,
                                          const unsigned short* __restrict__ open2, const unsigned char* __restrict__ octet_of,
                                          int* out_code, u64* out_foreign, unsigned char* out_reach, int* out_field,
-                                         int* out_motion) {
+                                         int* out_motion, Cycle cy) {
     __shared__ u32 shist[32][LAGS];
     extern __shared__ unsigned char dyn[];
     Delays* sdl = (Delays*)dyn;
@@ -1857,6 +1911,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_probe(const unsigned 
             if (lane < LAGS) hist[lane] = 0xFFFFFFu;
             reset_delays(dw, lane);
             if (lane < NAVS) nav_set(snw + lane * NAV_WORDS, cs->navs[lane], dw);
+            cycle_clear(cy, stream, lane);
             __syncwarp();
         }
         const u32 u = x & 0xFF;
@@ -1889,21 +1944,23 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_probe(const unsigned 
         i64 hf[2] = {0, 0};
         int s0q[2] = {-1, -1};
         i64* hfp = out_motion ? hf : nullptr;
+        const Cycle* cyp = cy.on ? &cy : nullptr;
         const u64 s0 = probe_face(tab, cs, w0, LG, EX, nc, lane, hr, act, 0, 0x5151, (1u << RING[0]) - 1, e0, &dep0, hold, &deep, dg[0],
-                                  fx[0], hfp, s0q);
+                                  fx[0], hfp, s0q, cyp, stream);
         fc[0] = (int)codeq(s0, e0[dg[0]], LG);
         fh[0] = (int)entq(s0, e0, RING[0], (1u << RING[0]) - 1, LG);
         news += fc[0];
         {
             u64 pre = mix(0x5151, (u64)dg[0] + 1);
             u64 s1 = probe_face(tab, cs, w0, LG, EX, nc, lane, hr, act, 1, pre, (1u << RING[1]) - 1, e, &dep, nullptr, nullptr, dg[1],
-                                fx[1], hfp);
+                                fx[1], hfp, nullptr, cyp, stream);
             fc[1] = (int)codeq(s1, e[dg[1]], LG);
             fh[1] = (int)entq(s1, e, RING[1], (1u << RING[1]) - 1, LG);
             news += fc[1];
             pre = mix(pre, (u64)dg[1] + 1);
             const u32 op2 = open2[dg[0] * 7 + dg[1]];
-            u64 s2 = probe_face(tab, cs, w0, LG, EX, nc, lane, hr, act, 2, pre, op2, e, &dep, nullptr, nullptr, dg[2], fx[2], hfp);
+            u64 s2 = probe_face(tab, cs, w0, LG, EX, nc, lane, hr, act, 2, pre, op2, e, &dep, nullptr, nullptr, dg[2], fx[2], hfp, nullptr,
+                                cyp, stream);
             fc[2] = (int)codeq(s2, e[dg[2]], LG);
             fh[2] = (int)entq(s2, e, RING[2], op2, LG);
             news += fc[2];
@@ -1920,12 +1977,14 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_probe(const unsigned 
             const u64 p0 = (e0[r0] << FB) / s0;
             const u64 pre1 = mix(0x5151, (u64)r0 + 1);
             u64 e1[9];
-            const u64 s1 = probe_face(tab, cs, w0, LG, EX, nc, lane, hr, act, 1, pre1, (1u << RING[1]) - 1, e1, &dep);
+            const u64 s1 = probe_face(tab, cs, w0, LG, EX, nc, lane, hr, act, 1, pre1, (1u << RING[1]) - 1, e1, &dep, nullptr, nullptr, -1,
+                                      nullptr, nullptr, nullptr, cyp, stream);
             for (int r1 = 0; r1 < RING[1]; r1++) {
                 const u64 p1 = (e1[r1] << FB) / s1;
                 const u32 open = open2[r0 * 7 + r1];
                 u64 e2[9];
-                const u64 s2 = probe_face(tab, cs, w0, LG, EX, nc, lane, hr, act, 2, mix(pre1, (u64)r1 + 1), open, e2, &dep);
+                const u64 s2 = probe_face(tab, cs, w0, LG, EX, nc, lane, hr, act, 2, mix(pre1, (u64)r1 + 1), open, e2, &dep, nullptr, nullptr,
+                                          -1, nullptr, nullptr, nullptr, cyp, stream);
                 for (int r2 = 0; r2 < RING[2]; r2++) {
                     if (!((open >> r2) & 1)) continue;
                     const unsigned char o = octet_of[(r0 * 7 + r1) * 9 + r2];
@@ -1965,6 +2024,15 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_probe(const unsigned 
                 f[19] = k1 < 0 ? 0 : (int)(k1 / MAXC);
                 f[20] = k2 < 0 ? -1 : (int)(MAXC - 1 - k2 % MAXC);
                 f[21] = k2 < 0 ? 0 : (int)(k2 / MAXC);
+            }
+        }
+        // the arrived unit charges the row's own sites of every contact that read it
+        if (cy.on) {
+            u64 pre = 0x5151;
+            for (int k = 0; k < DIGITS; k++) {
+                for (int q = 0; q < 2; q++)
+                    if (act[q]) cycle_charge(cy, k, stream, mix(hr[q], mix(pre, (u64)k + 77)), cs->uid[lane + 32 * q], dg[k]);
+                pre = mix(pre, (u64)dg[k] + 1);
             }
         }
         __syncwarp();
