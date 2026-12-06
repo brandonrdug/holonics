@@ -1434,7 +1434,17 @@ Where two runs of one seed part (`DET`, the states after laps 1, 2 and 3): at la
 live words, 25 contacts' exponents and the face differ. Every part the formal thread named (the counts' halving between deposits,
 the founding of sites in a full window, the block's shared steps) moves at the first lap. A schedule that makes the lap the grain
 (each stream reading the settled stores and its own deposits, the rest merged at the lap's end, the block's steps fused) would make
-runs repeat; it is not built. The guide takes the card as a medium whose outcomes need not repeat, the schedule costs cross-stream
-recency within a lap and a trial's first-lap evidence, and its build is a day. Founding's verdicts take batches of twelve meanwhile.
+runs repeat; it is not built: it costs cross-stream recency within a lap and a trial's first-lap evidence, and its build is a day
+(its design and price are the formal record's §4j). Founding's verdicts take batches of twelve meanwhile.
 Level 1's stores and future stores now take a token room where level 1 holds no contact and names no futures: at rooms of 2^27 they
 took about 6 GB of the card for nothing.
+
+## 59. Rings 7 and 9 at twice the room read the held rows 0.013 under the line at one fixed structure (ROOM)
+
+The room binds (December 5: stores a quarter the size read the held rows 0.07 worse), and §58 freed the card's memory for it. Rings 7
+and 9 at 2^28 slots, ring 5 at 2^27 (`rooms=27,28,28`; 1.3 GB of the card left free), at one fixed structure (the line, 500 laps; `ROOM_*`,
+`ROOM.GUESS`), against today's rooms, each twice: 1.3750 / 1.3569 and 1.3742 / 1.3490 at laps 250 and 500 against 1.3893 / 1.3658 and
+1.3877 / 1.3653, 0.014 and 0.013 under on the means, at the same lap time (150 ms against 152). The panel's whole rows 2 and 3 against 2
+and 2. Guess (under by at least 0.004 in both pairs, the lap within 10%): held. The formal thread's number for an evenly spread bind,
+about 0.02 for doubling two rings of three, is not reached: part of the bind sits on ring 5 or elsewhere. The line's rooms are now
+27, 28, 28.
