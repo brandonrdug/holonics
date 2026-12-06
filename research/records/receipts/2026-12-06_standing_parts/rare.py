@@ -63,26 +63,27 @@ def fit(S, L):
     return a, d
 
 
-out = [f"Deep contact: {NC} child sites over {NP} parents, K {K}, {PLACES} places a lap, {LAPS} laps; saving in bits a lap"]
-late = np.arange(61, LAPS + 1)
-ARMS = ((0.4, 0.6, "uniform", None), (0.4, 0.6, "parent", 20.0), (0.4, 0.6, "parent", 5.0), (0.4, 0.6, "parent", 80.0),
-        (0.0, 1.0, "uniform", None), (0.0, 1.0, "parent", 20.0), (0.0, 1.0, "parent", 5.0))
-for seed in (1, 2, 3):
-    w = world(seed)
-    out.append(f"  seed {seed}")
-    for thp, thc, mode, G in ARMS:
-        S, Sm, share = run(w, mode, G if G else 20.0, thp, thc)
-        name = (f"th {thc:g}, " + ("uniform opening" if mode == "uniform" else f"at parent, G {G:g}"))
-        lr = S[60:].mean(); sd = S[60:].std()
-        out.append(f"    {name:24s} lap 1 {S[0]:8.0f}  2 {S[1]:7.0f}  5 {S[4]:7.0f}  20 {S[19]:7.0f}  laps 61-120 {lr:7.0f}"
-                   f" (sd {sd:4.0f});  debt over laps 1-20 {np.sum(lr - S[:20]):8.0f}")
-        out.append(f"    {'':24s} masked share of places {share[0]:.3f} lap 1, {share[60:].mean():.3f} late;"
-                   f" masked saving late {Sm[60:].mean():7.0f}")
-        preds = []
-        for L in (4, 8, 16):
-            a, d = fit(S, L)
-            pred = a - d * np.mean(1 / late)
-            preds.append(f"L {L:2d}: S_inf {a:7.0f} D {d:7.0f} predicts {pred:7.0f}")
-        out.append(f"    {'':24s} fit S_k = S_inf - D/k on laps 2..L, " + ";  ".join(preds))
-print("\n".join(out))
-open(__file__.replace("rare.py", "rare_output.txt"), "w").write("\n".join(out) + "\n")
+if __name__ == "__main__":
+    out = [f"Deep contact: {NC} child sites over {NP} parents, K {K}, {PLACES} places a lap, {LAPS} laps; saving in bits a lap"]
+    late = np.arange(61, LAPS + 1)
+    ARMS = ((0.4, 0.6, "uniform", None), (0.4, 0.6, "parent", 20.0), (0.4, 0.6, "parent", 5.0), (0.4, 0.6, "parent", 80.0),
+            (0.0, 1.0, "uniform", None), (0.0, 1.0, "parent", 20.0), (0.0, 1.0, "parent", 5.0))
+    for seed in (1, 2, 3):
+        w = world(seed)
+        out.append(f"  seed {seed}")
+        for thp, thc, mode, G in ARMS:
+            S, Sm, share = run(w, mode, G if G else 20.0, thp, thc)
+            name = (f"th {thc:g}, " + ("uniform opening" if mode == "uniform" else f"at parent, G {G:g}"))
+            lr = S[60:].mean(); sd = S[60:].std()
+            out.append(f"    {name:24s} lap 1 {S[0]:8.0f}  2 {S[1]:7.0f}  5 {S[4]:7.0f}  20 {S[19]:7.0f}  laps 61-120 {lr:7.0f}"
+                       f" (sd {sd:4.0f});  debt over laps 1-20 {np.sum(lr - S[:20]):8.0f}")
+            out.append(f"    {'':24s} masked share of places {share[0]:.3f} lap 1, {share[60:].mean():.3f} late;"
+                       f" masked saving late {Sm[60:].mean():7.0f}")
+            preds = []
+            for L in (4, 8, 16):
+                a, d = fit(S, L)
+                pred = a - d * np.mean(1 / late)
+                preds.append(f"L {L:2d}: S_inf {a:7.0f} D {d:7.0f} predicts {pred:7.0f}")
+            out.append(f"    {'':24s} fit S_k = S_inf - D/k on laps 2..L, " + ";  ".join(preds))
+    print("\n".join(out))
+    open(__file__.replace("rare.py", "rare_output.txt"), "w").write("\n".join(out) + "\n")
