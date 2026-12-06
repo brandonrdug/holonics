@@ -1549,8 +1549,10 @@ import HolonicsResearch.Hodge.RankTwoWinding
 import HolonicsResearch.Hodge.WindingRemainder
 import HolonicsResearch.Hodge.EvenClasses
 import HolonicsResearch.Hodge.InertPrimes
+import HolonicsResearch.Hodge.WindingSelfPairing
 import HolonicsResearch.HNN.Navigators
 import HolonicsResearch.HNN.CollisionsAndFixes
+import HolonicsResearch.HNN.SpellingAndMeaning
 import HolonicsResearch.Geometry.RingContact
 import HolonicsResearch.Geometry.AxesAndShells
 import HolonicsResearch.Geometry.ConicsInLattices
