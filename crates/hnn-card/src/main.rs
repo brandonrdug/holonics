@@ -223,7 +223,15 @@ fn field_rows(lvl: &Level, cl: &mut level::CardLevel, rows: &[store::Row], from:
 
 /// The field's rulers at a checkpoint (`live … field=1`): the held rows, the panel's prompts with their references, the panel's prompts
 /// with what she wrote (these two with their motion), and the contacts by their place in the level's order.
-fn field_at(lvl: &Level, cl: &mut level::CardLevel, held: &[store::Row], panel: &[store::Prompt], w: &[Vec<u8>], dir: &str) -> Res<()> {
+fn field_at(
+    lvl: &Level,
+    cl: &mut level::CardLevel,
+    held: &[store::Row],
+    panel: &[store::Prompt],
+    w: &[Vec<u8>],
+    picks: &[Vec<i32>],
+    dir: &str,
+) -> Res<()> {
     std::fs::create_dir_all(dir)?;
     // the held rows without their motion: the panel's rows carry it, and the held rows' would cost the card its memory for no reader
     field_rows(lvl, cl, held, &vec![0; held.len()], &format!("{dir}/held.tsv"), None)?;
@@ -241,6 +249,17 @@ fn field_at(lvl: &Level, cl: &mut level::CardLevel, held: &[store::Row], panel: 
     let from: Vec<usize> = panel.iter().map(|p| p.prompt.len()).collect();
     field_rows(lvl, cl, &rows(&|i| panel[i].reference.clone()), &from, &format!("{dir}/reference.tsv"), Some(&format!("{dir}/reference_motion.tsv")))?;
     field_rows(lvl, cl, &rows(&|i| w[i].clone()), &from, &format!("{dir}/written.tsv"), Some(&format!("{dir}/written_motion.tsv")))?;
+    // her writer's own face at each place she wrote: by ring the code of her release and of the digit her face held most, in 2^-16 of
+    // a bit (the place counted as in written.tsv: the continuation's octet j at the prompt's length plus j)
+    let mut t = String::from("label	place	pick5	most5	pick7	most7	pick9	most9
+");
+    for (i, p) in picks.iter().enumerate() {
+        for (j, c) in p.chunks(6).enumerate() {
+            t.push_str(&format!("{}	{}	{}	{}	{}	{}	{}	{}
+", panel[i].label, from[i] + j, c[0], c[1], c[2], c[3], c[4], c[5]));
+        }
+    }
+    std::fs::write(format!("{dir}/written_picks.tsv"), t)?;
     let mut t = String::from("index\tuid\tmask\tsources\tstanding\tborn\treads\n");
     for (i, c) in lvl.contacts.iter().enumerate() {
         t.push_str(&format!("{i}\t{}\t{:x}\t{}\t{}\t{}\t{}\n", c.uid, c.mask, c.mask.count_ones(), u8::from(c.standing), c.born, c.describe()));
@@ -264,11 +283,12 @@ fn print_by(tag: &str, by: &BTreeMap<String, (i64, u64)>) {
 }
 
 /// Each prompt continued `n` places on the card: its prompt read with no deposit, then the face run forward.
-fn write(lvl: &mut Level, cl: &mut level::CardLevel, panel: &[store::Prompt], n: u32) -> Res<Vec<Vec<u8>>> {
+fn write(lvl: &mut Level, cl: &mut level::CardLevel, panel: &[store::Prompt], n: u32, coded: bool) -> Res<(Vec<Vec<u8>>, Vec<Vec<i32>>)> {
     let streams = cl.streams();
     let places = cl.places as usize;
     let saved = cl.save_hist()?;
     let mut out = Vec::new();
+    let mut picks = Vec::new();
     for chunk in panel.chunks(streams) {
         let mut input = vec![level::NONE; streams * places];
         for (s, p) in chunk.iter().enumerate() {
@@ -278,13 +298,17 @@ fn write(lvl: &mut Level, cl: &mut level::CardLevel, panel: &[store::Prompt], n:
             }
         }
         cl.section(lvl, &input, false)?;
-        let w = cl.release(lvl, n)?;
+        let (w, p) = cl.release_coded(lvl, n, coded)?;
+        let pw = n as usize * holonics_hnn::level::DIGITS * 2;
         for s in 0..chunk.len() {
             out.push(w[s * n as usize..(s + 1) * n as usize].to_vec());
+            if coded {
+                picks.push(p[s * pw..(s + 1) * pw].to_vec());
+            }
         }
     }
     cl.load_hist(&saved)?;
-    Ok(out)
+    Ok((out, picks))
 }
 
 fn hex(b: &[u8]) -> String {
@@ -567,6 +591,11 @@ fn live(args: &[String]) -> Res<()> {
     let mut cl = level::CardLevel::with_room1(&card, r, room1, blocks, warps, places)?;
     // `cycle=R`: the reads that do not deposit charge the row's own sites, 2^R a ring for each stream (`CardLevel::set_cycle`)
     cl.set_cycle(opt(&o, "cycle", 0))?;
+    // `release=owed`: the writer releases by the balance owed at the row's site, not at its clocks' phases (`Level::owed_pick`);
+    // `release=both`: at each checkpoint the clocks' writes, then the balance's beside them (`w_N_owed`, `field_N_owed`)
+    let both = o.get("release").is_some_and(|v| v == "both");
+    lvl.release_owed = o.get("release").is_some_and(|v| v == "owed");
+    cl.owed = lvl.release_owed;
     if let Some(s) = stores {
         cl.load_stores(&s)?;
     }
@@ -816,13 +845,28 @@ fn live(args: &[String]) -> Res<()> {
                 probe_rows(&lvl, &mut cl, &held)?;
             }
             if !panel.is_empty() {
-                let w = write(&mut lvl, &mut cl, &panel, wn)?;
+                let field = o.get("field").is_some_and(|v| v == "1");
+                let (w, picks) = write(&mut lvl, &mut cl, &panel, wn, field)?;
                 save_writes(&format!("{out}/w_{}", lvl.lap), &panel, &w)?;
                 print_writes(&panel, &w, 1);
                 print_scores(lvl.lap, &panel, &w);
                 // `field=1`: the field read part by part at this checkpoint, beside the writes
-                if o.get("field").is_some_and(|v| v == "1") {
-                    field_at(&lvl, &mut cl, &held, &panel, &w, &format!("{out}/field_{}", lvl.lap))?;
+                if field {
+                    field_at(&lvl, &mut cl, &held, &panel, &w, &picks, &format!("{out}/field_{}", lvl.lap))?;
+                }
+                if both {
+                    lvl.release_owed = true;
+                    cl.owed = true;
+                    let (w, picks) = write(&mut lvl, &mut cl, &panel, wn, field)?;
+                    println!("RELEASE owed");
+                    save_writes(&format!("{out}/w_{}_owed", lvl.lap), &panel, &w)?;
+                    print_writes(&panel, &w, 1);
+                    print_scores(lvl.lap, &panel, &w);
+                    if field {
+                        field_at(&lvl, &mut cl, &held, &panel, &w, &picks, &format!("{out}/field_{}_owed", lvl.lap))?;
+                    }
+                    lvl.release_owed = false;
+                    cl.owed = false;
                 }
             }
             if lvl.still > 0 {
@@ -873,7 +917,7 @@ fn write_cmd(args: &[String]) -> Res<()> {
     // 24 warps a block: the section's kernels are bounded to 768 threads, as the live run reads them
     let mut cl = level::CardLevel::new(&card, r, card.multiprocessors, 24, 512)?;
     cl.load_stores(&stores.ok_or("a state without stores")?)?;
-    let w = write(&mut lvl, &mut cl, &panel, n)?;
+    let (w, _) = write(&mut lvl, &mut cl, &panel, n, false)?;
     save_writes(&args[3], &panel, &w)?;
     print_writes(&panel, &w, 2);
     print_scores(lvl.lap, &panel, &w);
@@ -1225,6 +1269,9 @@ fn check(args: &[String]) -> Res<()> {
     let cycle: u32 = opt(&opts(args), "cycle", 0);
     cl.set_cycle(cycle)?;
     cpu.set_cycle(cycle);
+    // `release=owed`: the writer by the balance owed at the row's site, on both
+    cpu.release_owed = opts(args).get("release").is_some_and(|v| v == "owed");
+    cl.owed = cpu.release_owed;
     // the CPU's section opens as the card's does (the card's opens inside `section`)
     cpu.open_section(u64::from(places));
     let mut hist = empty_history();
@@ -1290,7 +1337,8 @@ fn check(args: &[String]) -> Res<()> {
     let gpu_read = cl.section(&mut gpu, &input, false)?;
     let probe = cl.probe(&gpu, &input)?;
     let rdiffer = (0..places as usize).filter(|&j| i64::from(gpu_read[j]) != cpu_read[j]).count();
-    // the probe reads the field's own face (no parent's opening, no log face), so its code is printed beside the section's, not matched
+    // the probe reads the face by the section's law (the parent's opening and the log face included); the places where its code parts
+    // from the section's are not yet located, so it is printed beside the section's, not matched
     let pdiffer = (0..places as usize).filter(|&j| probe.code[j] != gpu_read[j]).count();
     println!(
         "READ no deposit, cycle={cycle}: card section against the CPU differ={rdiffer}, cpu_bits={} card_bits={}; probe places apart from the section {pdiffer}, probe_bits={}",

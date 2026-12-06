@@ -73,6 +73,7 @@ struct Cycle {
     u32* t[3];
     u32 room;
     u32 on;
+    u32 owed;  // the writer releases by the balance owed at the row's site (main.rs `release=owed`)
 };
 
 struct Contacts {
@@ -1588,7 +1589,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_release(u32* hist_all
                                          const int* __restrict__ w0, const u64* __restrict__ LG, const u64* __restrict__ EX,
                                          const unsigned short* __restrict__ open2, const unsigned char* __restrict__ octet_of,
                                          u32 n, unsigned char* out, Tables1 t1, const Contacts1* __restrict__ c1,
-                                         const int* __restrict__ w10, const u64* __restrict__ g10, Cycle cy) {
+                                         const int* __restrict__ w10, const u64* __restrict__ g10, Cycle cy, int* out_pick) {
     __shared__ u32 shist[32][LAGS];
     __shared__ int sw1[NW1];
     __shared__ u64 sg1[NW1];
@@ -1644,6 +1645,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_release(u32* hist_all
                 cn[0][r] = cn[1][r] = 0;
             }
             int dep = 0;
+            u32 deepest = 0;
             u64 kq[2] = {0, 0};
             for (int q = 0; q < 2; q++) {
                 int c = lane + 32 * q;
@@ -1658,6 +1660,8 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_release(u32* hist_all
                 slot[q] = s;
                 cycle_read(cy, k, stream, tab.room[k], key, cs->uid[c], m, cnt, &slot[q]);
                 if (slot[q] < 0) continue;
+                // the deepest contact holding the place, the lowest index among equals (`release=owed`)
+                deepest = max(deepest, ((u32)__popc(cs->mask[c]) << 8) | (u32)(255 - c));
                 dep = max(dep, __popc(cs->mask[c]));
                 for (int r = 0; r < m; r++) tot += cnt[r];
                 i64 lt = lgq((u64)(PRIOR * tot + m), LG);
@@ -1683,18 +1687,61 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_release(u32* hist_all
                 if (cs->reach) z[r] = (z[r] * f) >> FB;
             }
             u64 s = face(z, m, open, e, EX);
-            clk[k] += TURNS[k];
-            u64 x = __umul64hi(clk[k], s);
             int pick = 0;
-            for (int r = 0; r < m; r++) {
-                if ((open >> r) & 1) {
-                    pick = r;
-                    if (x < e[r]) break;
-                    x -= e[r];
+            if (cy.owed) {
+                // the release by the balance owed at the row's site (level.rs `Level::owed_pick`): at the site of the deepest
+                // contact holding the place, the row has released or read `n_r` of each residue over `N` visits; residue r is owed
+                // `(N + 1) e_r / s - n_r`, and the most owed is released (the lowest residue among equals). No clock: the same state
+                // writes the same, and a residue her face holds at `2^-b` is released at a site only past about `2^(b-1)` visits.
+                deepest = __reduce_max_sync(0xffffffffu, deepest);
+                const int cb = deepest ? 255 - (int)(deepest & 255) : -1;
+                u32 nv[9];
+                for (int r = 0; r < 9; r++) nv[r] = 0;
+                if (cy.on && cb >= 0 && (cb & 31) == lane) {
+                    const u32* t = cycle_of(cy, k, stream);
+                    const int f = find_site(t, cy.room, k, kq[cb >> 5], cs->uid[cb]);
+                    if (f >= 0)
+                        for (int r = 0; r < m; r++) nv[r] = count_of(t + (u64)f * SLOTW[k], r);
+                }
+                u64 nn = 0;
+                for (int r = 0; r < m; r++) {
+                    nv[r] = __shfl_sync(0xffffffffu, nv[r], cb >= 0 ? (cb & 31) : 0);
+                    nn += nv[r];
+                }
+                bool first = true;
+                __int128 most = 0;
+                for (int r = 0; r < m; r++) {
+                    if (!((open >> r) & 1)) continue;
+                    const __int128 ow = (__int128)(nn + 1) * (__int128)e[r] - (__int128)nv[r] * (__int128)s;
+                    if (first || ow > most) {
+                        most = ow;
+                        pick = r;
+                        first = false;
+                    }
+                }
+            } else {
+                clk[k] += TURNS[k];
+                u64 x = __umul64hi(clk[k], s);
+                for (int r = 0; r < m; r++) {
+                    if ((open >> r) & 1) {
+                        pick = r;
+                        if (x < e[r]) break;
+                        x -= e[r];
+                    }
                 }
             }
             dg[k] = pick;
             drawn += codeq(s, e[pick], LG);
+            // where `out_pick` is given (main.rs `field=1`): on each ring the code of her release and of her face's most held digit,
+            // at her own face, in 2^-16 of a bit
+            if (out_pick && lane == 0) {
+                u64 most = 0;
+                for (int r = 0; r < m; r++)
+                    if ((open >> r) & 1) most = max(most, e[r]);
+                int* op = out_pick + ((stream * n + j) * DIGITS + k) * 2;
+                op[0] = (int)codeq(s, e[pick], LG);
+                op[1] = (int)codeq(s, most, LG);
+            }
             // she reads her own release: it charges the row's own sites as an arrived unit would
             if (cy.on)
                 for (int q = 0; q < 2; q++)

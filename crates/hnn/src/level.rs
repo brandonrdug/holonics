@@ -907,6 +907,9 @@ pub struct Level {
     /// charges the sites of the row it reads, and each site it reads adds them to the stores' counts; `open_cycle` releases them
     /// where a row starts. The deposit a learning read makes at every place, held for the row's cycle, without a step.
     pub cycle: Option<Vec<Sites>>,
+    /// [definition] **The release by the balance owed** (`owed_pick`): the writer releases each ring's digit by what her own state
+    /// owes at the row's site, not at its clocks' phases. Off, the clocks (`Clocks`).
+    pub release_owed: bool,
 }
 
 /// The face's step on one exponent: its receipt moment `g = sum_r t_r ell_r` over the running root square of that moment, at a rate
@@ -1152,6 +1155,7 @@ impl Level {
             transport: false,
             flow: [0; 5],
             cycle: None,
+            release_owed: false,
         };
         l.add(0, true, ONE as i32);
         l
@@ -2393,15 +2397,19 @@ impl Level {
         let mut news = 0i64;
         for k in 0..DIGITS {
             let (e, s, open) = self.ring_face(&hr, k, pre, &d[..k]);
-            let mut x = mulhi(clocks.turn(k), s);
             let mut pick = 0;
-            for r in 0..RINGS[k] as usize {
-                if open >> r & 1 == 1 {
-                    pick = r;
-                    if x < e[r] {
-                        break;
+            if self.release_owed {
+                pick = self.owed_pick(&hr, k, pre, &e, s, open);
+            } else {
+                let mut x = mulhi(clocks.turn(k), s);
+                for r in 0..RINGS[k] as usize {
+                    if open >> r & 1 == 1 {
+                        pick = r;
+                        if x < e[r] {
+                            break;
+                        }
+                        x -= e[r];
                     }
-                    x -= e[r];
                 }
             }
             d[k] = pick as u8;
@@ -2417,6 +2425,54 @@ impl Level {
             pre = mix(pre, u64::from(d[k]) + 1);
         }
         (crate::boundary::octet(d).unwrap_or(b' '), news)
+    }
+
+    /// [definition] The release by the balance owed at the row's site (`release_owed`). At the site, in the row's own charge, of the
+    /// deepest standing contact holding the place (most sources; the lowest index among equals), the row has read or released
+    /// `n_r` of each residue over `N = sum n_r` visits; at this visit residue `r` is owed `(N + 1) e_r / s - n_r`, her face's share
+    /// of the visits less what the site already took, and the most owed open residue is released (the lowest among equals). It is
+    /// her own state alone: no clock, so the same state writes the same, and a residue her face holds at `2^-b` is released at a
+    /// site only past about `2^(b-1)` visits, where a clock's phase falls on it once in `2^b` places wherever it stands. At a first
+    /// visit it releases the residue her face holds most. `agent-inferred`: the deepest holder's site as the site (the most
+    /// specific context the place is held at). Why (the level-0 record §63): at every oscillator's first departure her writer's own
+    /// face held the true digit at 0.00 bits and its clock released one it priced at 10 to 13 bits.
+    fn owed_pick(&self, hr: &[Option<u64>], k: usize, pre: u64, e: &[u64; 9], s: u64, open: u16) -> usize {
+        let m = RINGS[k] as usize;
+        let mut deepest: Option<(u32, usize, u64)> = None;
+        for (i, c) in self.contacts.iter().enumerate() {
+            if !c.standing {
+                continue;
+            }
+            let Some(h) = hr[i] else { continue };
+            let key = digit_key(h, pre, k);
+            let held = self.sites[k].find(key, c.uid).is_some() || self.cycle.as_ref().is_some_and(|cy| cy[k].find(key, c.uid).is_some());
+            let depth = c.mask.count_ones();
+            if held && deepest.is_none_or(|(d, _, _)| depth > d) {
+                deepest = Some((depth, i, key));
+            }
+        }
+        let mut n = [0u32; 9];
+        if let (Some((_, i, key)), Some(cy)) = (deepest, &self.cycle) {
+            if let Some(f) = cy[k].find(key, self.contacts[i].uid) {
+                for (r, x) in n.iter_mut().enumerate().take(m) {
+                    *x = cy[k].count(f, r);
+                }
+            }
+        }
+        let visits: u64 = n[..m].iter().map(|&x| u64::from(x)).sum();
+        let mut pick = 0;
+        let mut most: Option<i128> = None;
+        for r in 0..m {
+            if open >> r & 1 == 0 {
+                continue;
+            }
+            let owed = i128::from(visits + 1) * i128::from(e[r]) - i128::from(n[r]) * i128::from(s);
+            if most.is_none_or(|v| owed > v) {
+                most = Some(owed);
+                pick = r;
+            }
+        }
+        pick
     }
 
     /// Each contact's hash at the history, where it reads one.
@@ -2785,6 +2841,38 @@ mod tests {
         assert!(late(&own) * 4 < first(&own), "the later periods {} against the first {}", late(&own), first(&own));
         l.open_cycle();
         assert!(l.cycle.iter().flatten().all(|st| st.words.iter().all(|&w| w == 0)));
+    }
+
+    /// The release by the balance owed (`owed_pick`): a row of period eight read with no deposit and its own charge, then continued
+    /// from that charge alone, is written whole for four periods, where the release reads nothing but her own state; the same
+    /// state written at the clocks' phases departs within those places (each ring's face holds a tail of a few hundredths there).
+    #[test]
+    fn the_balance_owed_writes_a_charged_period_whole() {
+        let text: Vec<u8> = b"abcdefgh".iter().copied().cycle().take(96).collect();
+        let read = Read { learn: false, measure: false, loo: false, deposit: false };
+        let write = |owed: bool| {
+            let mut l = Level::new(10, false);
+            l.add(0b111 << (7 * DIGITS), true, ONE as i32);
+            l.set_cycle(8);
+            l.open_cycle();
+            l.release_owed = owed;
+            let mut h = empty_history();
+            for &u in &text {
+                let n = l.place(&h, u, read);
+                push(&mut h, u, n);
+            }
+            let mut clocks = Clocks::new(0);
+            let mut out = Vec::new();
+            for _ in 0..32 {
+                let (u, n) = l.release(&h, &mut clocks);
+                out.push(u);
+                push(&mut h, u, n);
+            }
+            out
+        };
+        let whole: Vec<u8> = b"abcdefgh".iter().copied().cycle().take(32).collect();
+        assert_eq!(write(true), whole);
+        assert_ne!(write(false), whole);
     }
 
     /// The writer's clocks fill the cube of the three rings evenly: over a thousand turns every cell of 5 x 7 x 9 is reached.
