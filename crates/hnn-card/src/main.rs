@@ -469,7 +469,10 @@ fn live(args: &[String]) -> Res<()> {
     if o.get("futures").is_some_and(|v| v == "1") {
         lvl.upper.by_futures = true;
     }
-    let mut cl = level::CardLevel::new(&card, r, blocks, warps, places)?;
+    // level 1's stores take their room only where level 1 reads (contacts, futures) or a state brings them
+    let level1 = !lvl.upper.contacts.is_empty() || lvl.upper.by_futures || stores.is_some();
+    let room1 = if level1 { r.iter().copied().min().unwrap_or(20).saturating_sub(2) } else { u8::BITS };
+    let mut cl = level::CardLevel::with_room1(&card, r, room1, blocks, warps, places)?;
     if let Some(s) = stores {
         cl.load_stores(&s)?;
     }

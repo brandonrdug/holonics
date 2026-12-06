@@ -178,10 +178,16 @@ pub const LANDMARKS: usize = u8::MAX as usize + 1;
 impl<'c> CardLevel<'c> {
     /// Stores of `2^rooms[k]` slots on the card, and `blocks` walkers of `warps` streams reading `places` units a section.
     pub fn new(card: &'c Card, rooms: [u32; 3], blocks: u32, warps: u32, places: u32) -> Result<CardLevel<'c>> {
+        let room1 = rooms.iter().copied().min().unwrap_or(20).saturating_sub(2);
+        Self::with_room1(card, rooms, room1, blocks, warps, places)
+    }
+
+    /// As `new`, level 1's stores and its future stores at `room1`: a level whose level 1 holds no contact and names no futures
+    /// gives them a token room, and the card keeps the 6 GB they would take at rooms of 2^25.
+    pub fn with_room1(card: &'c Card, rooms: [u32; 3], room1: u32, blocks: u32, warps: u32, places: u32) -> Result<CardLevel<'c>> {
         let module = Module::load(include_bytes!(concat!(env!("OUT_DIR"), "/level.ptx")))?;
         let sites = (0..3).map(|k| Buffer::zeroed(slot_words(k) << rooms[k])).collect::<Result<Vec<_>>>()?;
         let streams = (blocks * warps) as usize;
-        let room1 = rooms.iter().copied().min().unwrap_or(20).saturating_sub(2);
         let sites1 = (0..DIGITS1).map(|j| Buffer::zeroed(slot_width(RINGS1[j] as usize) << room1)).collect::<Result<Vec<_>>>()?;
         let open2: Vec<u16> = (0..5u8).flat_map(|a| (0..7u8).map(move |b| open_sites(2, &[a, b]))).collect();
         let empty = vec![0x00FF_FFFFu32; streams * LAGS];
