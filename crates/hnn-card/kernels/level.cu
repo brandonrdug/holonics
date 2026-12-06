@@ -76,6 +76,7 @@ struct Contacts {
     u32 navs[NAVS];  // the navigators the level's contacts read, each once (level.rs `navigators_read`), 0 for an empty place
     u32 nslot[MAXC]; // each contact's navigators as places in `navs`, one more, an octet apart (0: none)
     u32 whole;       // a trial's saving measured on the whole section, not its second half (level.rs `arena`)
+    u32 popen;       // the parent's opening mass (level.rs `PARENT_MASS`), 0 for the uniform opening (level.rs `parent_open`)
 };
 
 // A ring's index as a type, so a ring's body is compiled for its own count of sites.
@@ -443,6 +444,28 @@ __device__ __forceinline__ void parents(const Contacts* cs, u32 nc, int lane, co
             const u32 v0 = __shfl_sync(0xffffffffu, cn[0][r], src), v1 = __shfl_sync(0xffffffffu, cn[1][r], src);
             pcn[q][r] = sq ? v1 : v0;
         }
+    }
+}
+
+// Where a contact extends another that holds the place, its site opens at the parent's law (level.rs `parent_opened`): every lane
+// takes part, as in `parents`.
+template <typename T>
+__device__ __forceinline__ void parent_open(const Contacts* cs, u32 nc, int lane, int m, const int slot[2], u32 cn[2][9], T ell[2][9],
+                                            const u64* LG) {
+    if (!cs->popen) return;
+    int pslot[2];
+    u32 pcn[2][9];
+    parents(cs, nc, lane, slot, cn, pslot, pcn);
+    for (int q = 0; q < 2; q++) {
+        if (slot[q] < 0 || pslot[q] < 0) continue;
+        u64 w = 0, wp = 0;
+        for (int r = 0; r < m; r++) {
+            w += cn[q][r];
+            wp += pcn[q][r];
+        }
+        const u64 dp = PRIOR * wp + m;
+        const i64 den = lgq((w + cs->popen) * dp, LG);
+        for (int r = 0; r < m; r++) ell[q][r] = (T)(lgq((u64)cn[q][r] * dp + (u64)cs->popen * (PRIOR * pcn[q][r] + 1), LG) - den);
     }
 }
 
@@ -968,6 +991,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                     bk[q] = bucketq(tot);
                 }
             }
+            parent_open(cs, nc, lane, m, slot, cn, ell, LG);
             if (cs->gain) gains(cs, nc, lane, ell, slot);
             for (int q = 0; q < 2; q++) {
                 int c = lane + 32 * q;
@@ -1025,15 +1049,6 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                     // the face without a standing contact (its leave-one-out, every fourth place) or with a contact on trial: one
                     // face read either way, the contact's own sum taken out or put in
                     const bool standing = cs->standing[c];
-                    // under the arena, evidence is read only where the contact's site has passed half its fill: there a site's
-                    // youth sits at the floor the halving holds every site to, alike for trials and standing parts (the formal
-                    // record's §4b, its maturity mask)
-                    bool mature = !cs->whole;
-                    if (cs->whole) {
-                        u32 tot = 0;
-                        for (int r = 0; r < m; r++) tot += cn[q][r];
-                        mature = tot >= FILL / 2;
-                    }
                     if (!standing || (loo && w != 0)) {
                         const i64 wq = standing ? -w : w;
                         for (int r = 0; r < m; r++) {
@@ -1043,9 +1058,9 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                         const u64 s2 = face(z2, m, open, e2, EX);
                         const i64 c2 = codeq(s2, e2[tk], LG);
                         if (standing) {
-                            if (mature) atomicAdd((unsigned long long*)&sloo[c], (unsigned long long)(c2 - here));
+                            atomicAdd((unsigned long long*)&sloo[c], (unsigned long long)(c2 - here));
                         } else {
-                            if (measure && mature) atomicAdd((unsigned long long*)&ssave[c], (unsigned long long)(here - c2));
+                            if (measure) atomicAdd((unsigned long long*)&ssave[c], (unsigned long long)(here - c2));
                             const Recip rs2 = recip(s2);
                             for (int r = 0; r < m; r++) g += ((r == tk ? (1ll << FB) : 0) - (i64)quot(e2[r] << FB, rs2)) * ell[q][r];
                         }
@@ -1287,7 +1302,11 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_release(u32* hist_all
             const u32 open = k < 2 ? (1u << m) - 1 : open2[dg[0] * 7 + dg[1]];
             i64 zp[9], ell[2][9], wq[2];
             int slot[2];
-            for (int r = 0; r < 9; r++) zp[r] = ell[0][r] = ell[1][r] = 0;
+            u32 cn[2][9];
+            for (int r = 0; r < 9; r++) {
+                zp[r] = ell[0][r] = ell[1][r] = 0;
+                cn[0][r] = cn[1][r] = 0;
+            }
             int dep = 0;
             for (int q = 0; q < 2; q++) {
                 int c = lane + 32 * q;
@@ -1307,8 +1326,12 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_release(u32* hist_all
                 }
                 i64 lt = lgq((u64)(PRIOR * tot + m), LG);
                 wq[q] = w0[(c * DIGITS + k) * BUCKETS + bucketq(tot)];
-                for (int r = 0; r < m; r++) ell[q][r] = lgq((u64)(PRIOR * cnt[r] + 1), LG) - lt;
+                for (int r = 0; r < m; r++) {
+                    ell[q][r] = lgq((u64)(PRIOR * cnt[r] + 1), LG) - lt;
+                    cn[q][r] = cnt[r];
+                }
             }
+            parent_open(cs, nc, lane, m, slot, cn, ell, LG);
             if (cs->gain) gains(cs, nc, lane, ell, slot);
             for (int q = 0; q < 2; q++)
                 if (slot[q] >= 0)
@@ -1363,7 +1386,11 @@ __device__ u64 probe_face(const Tables& tab, const Contacts* cs, const int* w0, 
     const int m = RING[k];
     i64 zp[9], ell[2][9], wq[2];
     int slot[2];
-    for (int r = 0; r < 9; r++) zp[r] = ell[0][r] = ell[1][r] = 0;
+    u32 cn[2][9];
+    for (int r = 0; r < 9; r++) {
+        zp[r] = ell[0][r] = ell[1][r] = 0;
+        cn[0][r] = cn[1][r] = 0;
+    }
     int dep = 0;
     for (int q = 0; q < 2; q++) {
         int c = lane + 32 * q;
@@ -1383,8 +1410,12 @@ __device__ u64 probe_face(const Tables& tab, const Contacts* cs, const int* w0, 
         }
         i64 lt = lgq((u64)(PRIOR * tot + m), LG);
         wq[q] = w0[(c * DIGITS + k) * BUCKETS + bucketq(tot)];
-        for (int r = 0; r < m; r++) ell[q][r] = lgq((u64)(PRIOR * cnt[r] + 1), LG) - lt;
+        for (int r = 0; r < m; r++) {
+            ell[q][r] = lgq((u64)(PRIOR * cnt[r] + 1), LG) - lt;
+            cn[q][r] = cnt[r];
+        }
     }
+    parent_open(cs, nc, lane, m, slot, cn, ell, LG);
     if (cs->gain) gains(cs, nc, lane, ell, slot);
     for (int q = 0; q < 2; q++)
         if (slot[q] >= 0)

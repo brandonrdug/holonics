@@ -434,6 +434,8 @@ fn live(args: &[String]) -> Res<()> {
     lvl.arena = o.get("arena").is_some_and(|v| v == "1");
     // `open=family`: fresh stores open at their family's barycentre with mass one over its spread (the formal record's §3e)
     lvl.family_open = o.get("open").is_some_and(|v| v == "family");
+    // `open=parent`: each site of a contact that extends another opens at the parent site's law (the formal record's §4c)
+    lvl.parent_open = o.get("open").is_some_and(|v| v == "parent");
     // `leak=N`: the collision's stores leak `2^-N` a tick (the read of `LEAK_BITS`, a picked width)
     if let Some(n) = o.get("leak").and_then(|v| v.parse::<u32>().ok()) {
         lvl.leak = holonics_hnn::level::Leak::with(n);
@@ -1014,6 +1016,9 @@ fn check(args: &[String]) -> Res<()> {
     // `fuse=1`: the step as the collision, on both; the card's one walker fused by its mass and charge must give its own place
     gpu.fuse = opts(args).get("fuse").is_some_and(|v| v == "1");
     cpu.fuse = gpu.fuse;
+    // `open=parent`: each site of a contact that extends another opens at the parent site's law, on both
+    gpu.parent_open = opts(args).get("open").is_some_and(|v| v == "parent");
+    cpu.parent_open = gpu.parent_open;
     gpu.contacts = cpu.contacts.clone();
     gpu.upper.contacts = cpu.upper.contacts.clone();
     gpu.upper.by_futures = cpu.upper.by_futures;
