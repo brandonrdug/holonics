@@ -270,9 +270,6 @@ pub struct Contact {
     /// then each lap's leave-one-out saving less its upkeep added to the carried odds after fixed share on the stand-rest switch
     /// (`switch_carry`); it rests where they fall under zero (`Level::arena_lap`; the formal thread's record of December 6, §4a).
     pub bank: i64,
-    /// Under the arena, the expected learning its sites carried over the lap (on `2^-16` of a bit, summed on the card): what a
-    /// part starting from fewer counts pays, added back to its evidence so the evidence reads the rate it keeps once learned (§4a).
-    pub learn: i64,
 }
 
 impl Contact {
@@ -931,7 +928,6 @@ impl Level {
             nav2,
             wp: [[0; BUCKETS]; DIGITS],
             bank: 0,
-            learn: 0,
         });
     }
 
@@ -1217,11 +1213,8 @@ impl Level {
     pub fn decide(&mut self, measured: usize, loos: usize) -> Vec<bool> {
         self.lap += 1;
         // the trials' savings over the lap, whole (the arena's evidence), before the rates are read off them
-        // with each one's learning added back (the formal record's §4a: the lap's expected learning increment)
-        let lap_save: Vec<i64> = self.contacts.iter().map(|c| c.save + c.learn).collect();
-        let lap_learn: Vec<i64> = self.contacts.iter().map(|c| c.learn).collect();
+        let lap_save: Vec<i64> = self.contacts.iter().map(|c| c.save).collect();
         for c in &mut self.contacts {
-            c.learn = 0;
             c.rate = if c.standing { c.loo / loos.max(1) as i64 } else { c.save / measured.max(1) as i64 };
             c.loo = 0;
             c.save = 0;
@@ -1237,7 +1230,7 @@ impl Level {
                     _ => 0,
                 }
             };
-            return self.arena_lap(&lap_save, &lap_learn, measured, upkeep);
+            return self.arena_lap(&lap_save, measured, upkeep);
         }
         let mut cand: Vec<usize> = (0..self.contacts.len()).filter(|&i| !self.contacts[i].standing).collect();
         cand.sort_by_key(|&i| -self.contacts[i].rate);
@@ -1458,7 +1451,7 @@ impl Level {
     /// candidate above the floor where the card has room, else drawn by share without replacement (Thompson's draw, the share being
     /// the posterior that the candidate explains best); a candidate not stepped keeps its share but for the mixing. A standing
     /// contact rests by its balance as before. Returns the contacts whose sites are to be emptied.
-    fn arena_lap(&mut self, lap_save: &[i64], lap_learn: &[i64], places: usize, upkeep: impl Fn(u64) -> i64) -> Vec<bool> {
+    fn arena_lap(&mut self, lap_save: &[i64], places: usize, upkeep: impl Fn(u64) -> i64) -> Vec<bool> {
         let lap = self.lap;
         let mut dead = vec![false; usize::from(u16::MAX) + 1];
         // the standing contacts' balances, and a rest by balance (as `decide_by_balance`)
@@ -1476,8 +1469,8 @@ impl Level {
         // each standing contact's log-odds: the lap's leave-one-out saving less its upkeep on the odds carried by fixed share; the
         // part of least odds under zero rests, one a lap (a twin's leave-one-out rises once its pair is gone)
         let kk = self.pool.len().max(2) as u64;
-        for (i, c) in self.contacts.iter_mut().enumerate().filter(|(_, c)| c.standing) {
-            c.bank = (c.rate - upkeep(c.held)) * places as i64 + lap_learn[i] + switch_carry(c.bank, kk);
+        for c in self.contacts.iter_mut().filter(|c| c.standing) {
+            c.bank = (c.rate - upkeep(c.held)) * places as i64 + switch_carry(c.bank, kk);
         }
         let restable = |c: &Contact| c.standing && c.mask != 0 && c.born + 1 < lap;
         if let Some(i) = (0..self.contacts.len()).filter(|&i| self.rest_by_balance && restable(&self.contacts[i]) && self.contacts[i].bank < 0).min_by_key(|&i| self.contacts[i].bank) {
