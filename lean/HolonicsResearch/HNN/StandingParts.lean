@@ -34,6 +34,12 @@ to the same total (`merge_is_order_free`); a halving between deposits is a relea
 state: from `(254, 0)`, a deposit on the first symbol then the second gives `(127, 1)`, the other order `(127, 0)`
 (`halving_between_deposits_is_ordered`). Record of December 6, §4j.
 
+At a place read by several tips (parts that hold it and none of whose descendants do), each tip's credit is its Shapley share of
+what the group saves. Leave-one-out plus equal shares of the group's surplus adds one amount to every tip, so it never changes their
+order (`equal_shares_keep_the_order`). The two-point form, the mean of a tip's saving alone and its leave-one-out plus an equal share
+of what is left, is the Shapley value exactly for two tips (`two_point_is_shapley_at_two`) and for three
+(`two_point_is_shapley_at_three`). Record of December 6, §4k.
+
 All statements are [proved-derived; formal-checked].
 -/
 
@@ -130,5 +136,22 @@ theorem halving_between_deposits_is_ordered :
     depositSecond (depositFirst (254, 0)) = (127, 1) ∧
       depositFirst (depositSecond (254, 0)) = (127, 0) := by
   decide
+
+theorem equal_shares_keep_the_order (la lb s : ℝ) : la + s ≤ lb + s ↔ la ≤ lb :=
+  add_le_add_iff_right s
+
+/-- Two tips `a`, `b`: `va`, `vb` their savings alone, `J` the pair's.  Leave-one-out of `a` is `J - vb`. -/
+theorem two_point_is_shapley_at_two {K : Type*} [Field K] [CharZero K] (va vb J : K) :
+    (va + (J - vb)) / 2 + (J - ((va + (J - vb)) / 2 + (vb + (J - va)) / 2)) / 2
+      = va / 2 + (J - vb) / 2 := by
+  ring
+
+/-- Three tips `a`, `b`, `c`: savings alone `va vb vc`, of pairs `vab vac vbc`, of all three `J`.  Shapley's share of `a` weighs
+its saving alone and its leave-one-out by a third each and its two middle steps by a sixth each. -/
+theorem two_point_is_shapley_at_three {K : Type*} [Field K] [CharZero K] (va vb vc vab vac vbc J : K) :
+    (va + (J - vbc)) / 2
+        + (J - ((va + (J - vbc)) / 2 + (vb + (J - vac)) / 2 + (vc + (J - vab)) / 2)) / 3
+      = va / 3 + (vab - vb) / 6 + (vac - vc) / 6 + (J - vbc) / 3 := by
+  ring
 
 end Holonics.HNN.StandingParts
