@@ -570,6 +570,30 @@ and 1.3708. With each site's exponent alone in place of that coefficient it fell
   opened at the parent with the counts' mass, the fast one opened at the slow one with its own mass read on the diet. The held rows
   then read the slow crystal and the diet both (derived, not simulated; one more count row on sites past their first halving).
 
+## 4f. A site's balance in a byte, and both crystals in today's count words
+
+Site-by-site release needs a balance at every site, and the card's stores leave no word for it (the lead: 4, 5 and 6 words a
+slot on rings 5, 7, 9, a head then counts two to a word at 16 bits, about 8 GB, 1.1 GB free in a live run). The counts never pass
+255, so they pack four to a word at 8 bits.
+
+* **Packing loses nothing if no add is dropped.** An add refused at a count of 255 lands after the halving, never in place of it:
+  the refused add is always the dominant residue of a nearly fixed site, and dropping it would bias each site where it knows most.
+  At 255 halving first gives `(255 >> 1) + 1 = 128 = (255 + 1) >> 1`, so the packed store reads as today's bit for bit.
+* **The balance is a byte.** It is §4a's capped odds at the site's scale, which the switch holds within about `±j` bits: a signed
+  byte at an eighth of a bit spans `±16`. Each place's saving is added with stochastic rounding keyed on the place's hash, which is
+  unbiased and draws alike on the CPU and the card.
+* **The switch is applied at a touch.** The switch of rate `β` then of rate `α` is the switch of rate `α + β − 2αβ`
+  (`switch_composes`), whose contraction `1 − 2γ` is the product of theirs (`switch_contraction_multiplies`). So a site untouched for
+  `n` laps takes one switch of rate `(1 − (1 − 2α)ⁿ)/2` and `n` laps of upkeep at its next touch, and needs only a lap stamp
+  (a byte, read modulo 256: by then the odds have mostly returned toward even).
+* **Both crystals fit.** At 8 bits a slot holds the fast counts (today's), the slow crystal of §4e (`K` mantissa bytes and one
+  shared scale byte; it takes what each halving drops, `c − (c >> 1)` a residue, at its scale, and when a mantissa would pass 255
+  the scale rises by one and every mantissa halves) and the balance: 12, 16 and 20 bytes on rings 5, 7, 9, which are today's 3, 4
+  and 5 count words. Every arrival is then kept between the two crystals, and the scale carries the slow crystal's `W` that
+  `G/(W + G)` reads. The stamp goes in the head's spare bits. The floor in the halving loses the odd halves (face.py's integer
+  halving read 1.2 to 1.6 times the floor's law); stochastic rounding there, keyed alike, removes the bias, and with the slow
+  crystal the dropped halves are kept anyway.
+
 ## 5. The navigator's upkeep (ask 4)
 
 A navigator `(t, a, d)` among `U` units pays:
