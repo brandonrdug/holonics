@@ -621,10 +621,42 @@ level 1's 11 and 13, are odd), and the balance byte and the lap stamp byte live 
   `−h`, `h = 4` bits (half the cap; agent-inferred): a young site hovering at its parent would cross zero on noise and lose its
   counts each time. Where two sites contend for a slot the higher balance after its idle switch holds it, a claimant counting zero,
   and a tie goes to the more recently stamped, so a young active site keeps its slot and one gone quiet yields.
+  (Superseded by §4h: on the card this release is inert and this contention rule costs 0.03 to 0.06; the slot goes by count
+  mass, read through the idle fade.)
 * **A part still rests whole by its own odds**, since its upkeep is the reading it costs at every place it touches, which the sites'
   balances do not price; a part with no live sites saves nothing and rests as the limiting case. Rest no longer empties its sites:
   they stay with their odds fading toward even, give up their slots at contention, and a part revived within the stamp's range
   finds them where it left them, so §4a's relearning price falls to what contention took.
+
+## 4h. A site's worth is what its counts hold for every reader, so the slot goes by count mass
+
+Built and read at one fixed structure (the lead; R's 40 contacts, the parent's opening, founding off, 500 laps; the line's repeats
+spread 0.0017 and 0.0016 at laps 250 and 500). The balance of §4g, kept in the free half word, took a plain reduction a touch at a
+half-bit grain and a sweep at each lap's end through the switch (244 ms a lap against 155; the exact form, a switch at each touch,
+cost 439). About 100 million touches a lap saved 0.006 to 0.007 bits each against reading the parent; at a lap's end 2,600 to 6,000
+of 402 million balanced sites stood past −4 bits, and every slot held a balanced site by lap 250. Held rows at laps 250 and 500:
+the balance read alone 1.3941/1.3730 and 1.3934/1.3713; release past −4 with today's displacement by least charge 1.3948/1.3730, no
+change; release with §4g's contention rule 1.4265/1.4033 (carry rounded to nearest) and 1.4475/1.4339 (carry rounded by a draw),
+with 0.33 to 2.0 million claims denied a lap.
+
+* **Why the balance loses.** It prices only a site's own term against its parent. Under the parent's opening a site's counts are
+  also every child's opening, so its worth is what its counts hold for every reader: itself and each child that opens at it. A
+  site that agrees with its parent saves nothing on its own term and is still what its children stand on; the balance handed its
+  slot to a one-arrival claimant. Count mass is the honest proxy for that worth, and the line's least-charge displacement already
+  reads it (the lead's reading, taken).
+* **So contention stays with count mass, read through the idle fade.** A site's claim at contention is
+  `W (1 − 2α)ⁿ`, `α = 2⁻⁸`, `n` the laps since its stamp: the switch's own contraction (§4f), so a site touched this lap claims
+  its whole charge, today's rule exactly, and one left untouched (a rested part's) keeps its slot against light claimants for
+  about a hundred laps, its claim halving by about 90 and reaching `e⁻²` by 256. The balance and its release are dropped (inert,
+  and about 60 ms of face reads a lap); the stamp stays, written by a plain byte store, since every writer in a lap writes the
+  same value. A rested part keeps its sites under this rule.
+* **Two masses at read time fail; a second read form must learn.** The descent's mass where a read deposits and five where it
+  does not (the lead, one structure, 500 laps): held rows 1.4170/1.3799 at laps 250 and 500 against five's 1.3934/1.3702 and the
+  descent's alone 1.3988/1.3760; the diet 1.0230 against 1.0224 and 1.0267. The exponents learned beside masses near 2, 0.7 and
+  0.08 do not hold when the mass jumps to five. A slow crystal read alone at held time would fail the same way, its form being one
+  the exponents never learned on. What closes the split is a no-deposit read with its own mass and exponents, stepped only on a
+  slice of sections read with no deposit (one in sixteen; burst.py's slice found the held best): a few hundred values and about
+  6 percent of the diet's deposits, no store memory. The slow row comes after it, read through that learned form, if it falls short.
 
 ## 5. The navigator's upkeep (ask 4)
 
