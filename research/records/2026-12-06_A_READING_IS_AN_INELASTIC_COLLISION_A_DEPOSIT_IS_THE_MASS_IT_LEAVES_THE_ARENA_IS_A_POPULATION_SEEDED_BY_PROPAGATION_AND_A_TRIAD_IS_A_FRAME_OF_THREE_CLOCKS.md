@@ -61,6 +61,37 @@ her; nothing else is needed. Within a slice the golden stride `k ↦ k g mod M` 
 three gap lengths (the three-gap theorem, Steinhaus and Sós; receipt §7 checks rings 5 to 200, every prefix), the most even
 cover one clock gives. It is the trajectory; the reading is the collision at each place.
 
+## 1a. The walk with the stores' forgetting in it (the lead's second measured miss)
+
+Built as §1 states it, the walk read 1.6323 a place on held rows at lap 2750 against 1.3496 for line L's clock, with swings to
+2.07 when slices sat unread for laps and lost what they held. The law of §1 has no term for that loss: `N_s` counts reads ever,
+so an unread slice's pull stays frozen while the stores, which leak and halve at fill whether or not it is read, let its share of
+the retained quotient fall.
+
+* **The slice's retained mass.** `Ñ_s` is what the stores still hold of slice `s`: the opening's unit plus every deposit, each
+  leaked by `λ` a tick and halved at each halving of the site it sits at. Its lifetime is `τ_s = 1/((1 − λ) + h_s ln 2)`, `h_s`
+  the halvings a tick at the sites slice `s` deposits to (read from the count stores each lap), and between reads
+  `Ñ_s ← 1 + (Ñ_s − 1) e^(−Δt/τ_s)`; a read adds its places. A mass that gains `a` a tick stands at `a/(1 − λ)`
+  (`retained_mass`).
+* **The value of a read.** A place adds one unit to `Ñ_s`; the unit lives `τ_s` (`read_value_sums`: a saving kept by the leak sums
+  to the lifetime), and over its life it lowers the admitted future's code by `q_s τ_s (−dT_s/dÑ_s)`. With §1's excess
+  `e_s = d_s/(2Ñ_s)`, `−dT_s/dÑ_s = e_s/Ñ_s`, so
+
+      read next the slice with the largest  q_s · τ_s · e_s / Ñ_s  =  q_s τ_s d_s / (2 Ñ_s²).
+
+  With nothing forgotten (`Ñ_s = N_s`, one lifetime for all) this is §1's law. An unread slice's value rises as its mass leaks
+  (`unread_value_rises`), by about `e^(2Δt/τ_s)`, so it is read again before it is lost; the frozen pull was the miss. At the steady
+  state the reads split as `π_s ∝ √(q_s d_s/τ_s)`: a slice the stores forget fast is read more often, to be held.
+* **`e_s` every lap, not at each doubling.** `e_s = d_s/(2Ñ_s)` moves with `Ñ_s` at every tick, read or not. `d_s` and the floor
+  `h_s` are the line of her news at each read against `1/(2Ñ_s)`: five running sums a slice, a least-squares line (§0's heat),
+  and forgetting moves `Ñ_s` both ways, which spreads the points the line needs. Where halving counts are not kept, `τ_s` is read
+  from the rise of a slice's news between two reads (`lifetime_from_rise`).
+
+Receipt [`walk.py`](receipts/2026-12-06_leak_and_forgetting/walk.py) (twelve slices, lifetimes 413 to 4,277 ticks, one bit of scatter on each place's news, 300,000
+ticks): §1's law as built leaves every slice whose octave drop came out negative unread for good (4.97 bits a place; with the
+drop held positive 2.95, a swing of 1.05 and a slice unread for 190,688 ticks); the law above 1.1754, with `d_s` read every lap
+1.1756, against the steady bound 1.1754; reading by share alone 1.1894. Lean: `HNN/LeakAndForgetting`.
+
 ## 2. To deposit is to crystallize (ask 2)
 
 **Charge under arrival.** A count `+1` on a site of total `N` moves its shares to the barycentre of the old shares (mass `N`)
@@ -155,6 +186,50 @@ reading every block's arrivals, with no remainder (receipt `onewalker.py` (a), r
 block's place rather than the walker's, and the gap is second order in the section's step: a logistic face in nats, 80 blocks
 of 50 places, fused blocks stay within 0.031 of one walker reading every place in order, the largest gap in the first section
 where the store is lightest; the old step fused by mass runs away as on the card (receipt (b)).
+
+## 3b. The leak a tick is read from the store (the lead's first measured miss)
+
+Built as §3a states it, the step held bit for bit, CPU against card, and from nothing it learned slower than the running root
+square: held rows 1.7342 to 1.5045 at laps 250 to 1250 against 1.4751 to 1.3756. Its leak `λ = 1 − 2⁻¹²` a tick holds about
+4,096 ticks, eight laps, while the counts its readings come from fill and halve within a lap: the one walker averages exponents
+for counts that no longer stand. The leak was the one picked number left in §3a. It is not free.
+
+* **The law.** A store whose readings bring mass `m` a tick and whose target moves by a mean square `q` a tick predicts with
+  precision `M/(1 + qM)` before each reading. Its standing mass solves `qM² = m(1 + qM)` (`standing_mass`), and the leak it
+  amounts to, `λ = 1/(1 + qM)`, satisfies
+
+      (1 − λ)² / λ  =  m q          (`leak_law`; memory 1/(1 − λ) ≈ 1/√(mq) for a small leak)
+
+  the memory at which the noise a store keeps, `1/(mL)`, meets the staleness it keeps, `qL`.
+* **Reading `mq` every lap: the excess heat.** Each lap's barycentre `b_k` is the lap's charge add over its mass add, both of
+  which the store adds anyway. Two consecutive laps meet with reduced mass `μ = a_k a_(k−1)/(a_k + a_(k−1))` (`a/2` for equal
+  masses, `two_laps_reduced_mass`) and heat `H_b = μ (b_k − b_(k−1))²`. The unit of noise `H_w` is the same heat among groups of
+  streams inside one lap: groups of streams are independent, and readings correlated along a stream raise both heats alike.
+  The excess `r = H_b/H_w − 1` (`excess_heat`). For a target that walks, adjacent lap means differ by `2nq/3` in mean square, so
+  with `n` ticks a lap and `m̄` the mass a tick in the noise unit, `m̄ q = 3r/n²` (`rate_from_heat`) and the memory in ticks solves
+
+      L² − L = n² / (3r),     L ≈ n / √(3r)          (`memory_from_heat`)
+
+* **The picked leaks as heats** (`picked_leaks`, 512 ticks a lap): `2⁻¹²` is `r = 64/12285`, a lap moving the target by a 192nd of
+  its noise; `2⁻⁹` is `512/1533`, about a third; `2⁻⁶` is `4096/189`, about 22. Counts that turn over within a lap put `r` near one
+  or above, and the memory near a lap or under.
+* **A trend.** From nothing the counts grow and the target trends rather than walks: consecutive excess moves then correlate at
+  one (a walk gives a quarter). The excess gives `m̄ v² = 2r/n³`, and the error `v²L² + 1/(2m̄L)` is least at
+  `L³ = 1/(4m̄v²)`, that is `L = n/(2∛r)` (`trend_memory`).
+* **Whose leak.** Exponents that read the same counts share their turnover: `r` is pooled over a family (the contact exponents of
+  a site's counts, the face exponents of theirs) and each family keeps its own leak, `r` itself a leaky mean on the family's own
+  memory: the rate is a store's state (the engine's third gap).
+
+Receipt [`leak.py`](receipts/2026-12-06_leak_and_forgetting/leak.py) (two seconds): (A) the tracking error is least at the law's memory (1.36e−4 against 1.63e−4 at
+half and 1.86e−4 at double; 1.25e−3 against 1.59e−3 at both); (B) the excess heat gives `m̄q` 6.30e−3 against the true 6.40e−3
+with no knowledge of `q` (at a small drift, r near 0.09, 1.1e−4 against 6.4e−5 over 800 laps: pool); (C) with readings
+correlated along streams, the leak read in the stream-group unit tracks at 3.41e−3, the uncorrected heat at 5.74e−3 and the
+correlation ignored at 4.75e−3; (D) on a trend the excess moves correlate at 1.00 and the heat names the least-error memory
+(9.9 ticks, the cube law's 9.9).
+
+**What to read before any arm.** `r` by family on the saved states of the arm from nothing at laps 60 and 250. It names the
+leak; the arms at `2⁻⁹` and `2⁻⁶` then check the law's choice. An `r` well under a 192nd would say staleness is not the cause and
+the miss lies elsewhere (the opening mass, or the start's share in the fused mass).
 
 ## 4. The arena: a population of candidate parts in a propagating medium (ask 3)
 
