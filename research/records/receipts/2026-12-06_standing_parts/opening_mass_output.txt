@@ -1,0 +1,9 @@
+Opening mass by descent on the face (rare.py's world, seed 1, 60 laps); saving in bits a lap
+  exponent 0.6: fixed masses  G 2: lap 1 2142, laps 41-60 4912, G 5: lap 1 2429, laps 41-60 4993, G 10: lap 1 2413, laps 41-60 4893, G 20: lap 1 2248, laps 41-60 4635, G 40: lap 1 1975, laps 41-60 4209
+    descent from G    1: G at laps 1, 5, 20, 60 = 6.4, 5.7, 5.2, 4.9;  lap 1 2433, laps 41-60 4994
+    descent from G    5: G at laps 1, 5, 20, 60 = 6.4, 5.7, 5.2, 4.9;  lap 1 2439, laps 41-60 4994
+    descent from G   40: G at laps 1, 5, 20, 60 = 6.4, 5.7, 5.2, 4.9;  lap 1 2437, laps 41-60 4994
+  exponent 1: fixed masses  G 2: lap 1 648, laps 41-60 4603, G 5: lap 1 2054, laps 41-60 5266, G 10: lap 1 2554, laps 41-60 5550, G 20: lap 1 2691, laps 41-60 5610, G 40: lap 1 2570, laps 41-60 5419
+    descent from G    1: G at laps 1, 5, 20, 60 = 19.5, 17.6, 18.2, 18.3;  lap 1 2653, laps 41-60 5616
+    descent from G    5: G at laps 1, 5, 20, 60 = 19.5, 17.6, 18.2, 18.3;  lap 1 2681, laps 41-60 5616
+    descent from G   40: G at laps 1, 5, 20, 60 = 19.5, 17.6, 18.2, 18.3;  lap 1 2686, laps 41-60 5616

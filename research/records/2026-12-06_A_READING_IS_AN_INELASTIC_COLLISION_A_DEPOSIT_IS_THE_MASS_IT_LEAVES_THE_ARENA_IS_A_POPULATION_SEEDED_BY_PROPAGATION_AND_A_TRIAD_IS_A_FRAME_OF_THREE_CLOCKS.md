@@ -496,6 +496,32 @@ and rest empties its stores. The line keeps those contacts, and they carry its h
 * **The halving is not these sites' floor.** A rare site never reaches 256, so the halving, and §2's recrystallization that
   would replace it where sites fill, never acts on it. Its floor is the parent's law it opens at.
 
+## 4d. The opening mass is read on the face, and a site is released by its own balance
+
+The parent's opening joined the line (the lead, `G = 5`, `q_P` the parent site's own law; CPU and card bit for bit): at a fixed
+structure, held rows at laps 250 and 500 read 1.3925 and 1.3708 against 1.4007 and 1.3720; from nothing, three paired seeds at
+lap 750 read 1.3822, 1.3643, 1.3636 against 1.3962, 1.3798, 1.3990. The arena as §4c orders it read 1.3666, 1.4247, 1.3762
+against the line with the parent's 1.3822, 1.3643, 1.3636 (spread 0.058 against 0.019), and stays off.
+
+* **The mass's step.** With `u = ln G`, one per ring family, the site reads `l(x) = ln((n_x + G q_x)/(W + G))` and the face
+  `θ_c l`. The term `1/(W + G)` is common to every residue and cancels in the face's normalizer, so at the drawn `y` the covector
+  of the face's code is
+
+      g = −θ_c (π_y − Σ_x face(x) π_x),    π_x = G q_x/(n_x + G q_x)
+
+  the parent's share of residue `x`'s estimate, read at each place before its deposit. A site with no counts has `π = 1`
+  everywhere and moves nothing; a grown one moves little. `u` takes the face's own collision step, `M ← λM + g²`, `u ← u − g/M`.
+  Receipt [`opening_mass.py`](receipts/2026-12-06_standing_parts/opening_mass.py) (rare.py's world, 60 laps, `λ = 1 − 2⁻¹²`, `M`
+  opened at 1): from `G` = 1, 5 and 40 the descent joins one path within the first lap, at exponent 0.6 to 6.4, 5.7, 5.2, 4.9 at
+  laps 1, 5, 20, 60 (the sweep's best fixed mass is 5) and at exponent 1 to 19.5, 17.6, 18.2, 18.3 (best 20); its saving at laps
+  41 to 60 is 4,994 and 5,616 bits a lap against the best fixed mass's 4,993 and 5,610.
+* **The mass and the exponent pull the same way.** Both draw the site toward its parent, so stepped each on its own mass they
+  can trade against each other. Where they do, the pair takes one collision step with a 2 × 2 mass, `M ← λM + g gᵀ`,
+  `Δ = −M⁻¹ g` (not simulated).
+* **Site-by-site release** is §4a's capped odds at a site's scale: a site keeps a leaky balance of what its counts save on the
+  face against reading its parent (`l = ln q_P` at that place), less its store's upkeep, and goes back to its parent when the
+  balance falls below zero. At exponent 1 the balance's rate is `r_s D(p̂_s ‖ q_P)` a lap.
+
 ## 5. The navigator's upkeep (ask 4)
 
 A navigator `(t, a, d)` among `U` units pays:
