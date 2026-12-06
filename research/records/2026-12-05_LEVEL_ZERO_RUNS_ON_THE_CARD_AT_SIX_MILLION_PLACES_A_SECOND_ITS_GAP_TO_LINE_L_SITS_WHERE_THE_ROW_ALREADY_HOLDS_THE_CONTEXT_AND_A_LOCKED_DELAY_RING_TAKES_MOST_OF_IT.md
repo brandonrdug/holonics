@@ -1183,5 +1183,12 @@ learning, `((K − 1)/2) log2((N + 1 + K)/(N + K))` a deposit: past a site's fir
 that increment never ends (M), and even on first fills alone it is some 16 bits a site, a million bits a lap for a trial against
 standing parts' few hundred (N), so fresh trials displace standing parts each lap. The face does not pay a site's own code: it
 reads a site through `ell` times its exponent, beside the other contacts, so the learning a trial carries is the face's, not the
-site's. Guesses: A's spread held and its mean missed; K, L, M and N missed. The arena stays an option, off; the face's own learning
-increment for a trial and the propagation seeding went to the formal thread.
+site's. Guesses: A's spread held and its mean missed; K, L, M and N missed.
+
+The formal thread then dropped the add-back (the face reads a site's youth to second order, through its exponent squared, and a
+site's counts past the first fill sit at the halving's floor for good) and put a maturity mask in its place: a trial's saving and a
+standing part's leave-one-out saving are read only at places where the contact's site holds half the fill or more (P, `ARN_P*`;
+capped log-odds, undecided trials kept). Held rows 1.5226, 1.4522, 1.4427; 1.5662, 1.4589, 1.4358; 1.5501, 1.5079, 1.4945; mean at
+lap 750 1.4577, spread 0.059. The standing parts thin as the laps pass (40, 40, 38, 30 at laps 20, 50, 200, 750 in seed 1; 34, 34,
+28, 17 in seed 2): a deep contact whose sites rarely reach half the fill reads little evidence and pays its upkeep in full, so its
+odds fall under zero. Missed. The arena stays off.

@@ -814,7 +814,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                                          Tables1 t1, const Contacts1* __restrict__ c1, const int* __restrict__ w10,
                                          const u64* __restrict__ g10, int* out_w1, u64* out_g1, i64* out_news1,
                                          const unsigned char* __restrict__ octet_of, u32* out_trace, unsigned long long* out_flow,
-                                         unsigned long long* out_cycles, int* census_delta, const i64* __restrict__ p0, i64* out_p, Leak leak, i64* out_learn) {
+                                         unsigned long long* out_cycles, int* census_delta, const i64* __restrict__ p0, i64* out_p, Leak leak) {
     // the warps' clock cycles by phase (main.rs TRACE `cycles`): the contacts' keys, the sites' lookups, the face and its steps,
     // the deposits, and the rest of a place (its rings behind, its closure)
     __shared__ unsigned long long scyc[5];
@@ -824,11 +824,6 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
     __shared__ int sw[NWF];
     __shared__ u64 sh[NWF];
     __shared__ i64 ssave[MAXC], sloo[MAXC];
-    // under the arena, each contact's expected learning this section: a deposit at a site of N counts on K residues carries
-    // ((K - 1)/2) log2((N + 1 + K)/(N + K)) (the formal record's §4a; level.rs `Level::arena_lap`), read on a site's first fill only:
-    // past its first halving a site's counts saw between half and whole, and what it pays there is the leak's tracking, which a
-    // standing part pays alike (`agent-inferred`: below half the fill a site has never halved)
-    __shared__ i64 slearn[MAXC];
     __shared__ u32 shist[32][LAGS];
     __shared__ int sw1[NW1];
     __shared__ u64 sg1[NW1];
@@ -858,7 +853,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
         sg1[i] = g10[i];
     }
     if (threadIdx.x < 2) snews1[threadIdx.x] = 0;
-    for (int i = threadIdx.x; i < MAXC; i += blockDim.x) ssave[i] = sloo[i] = slearn[i] = 0;
+    for (int i = threadIdx.x; i < MAXC; i += blockDim.x) ssave[i] = sloo[i] = 0;
     for (int i = threadIdx.x; i < TRACE_W; i += blockDim.x) strace[i] = 0;
     if (threadIdx.x < 5) scyc[threadIdx.x] = 0;
     if (threadIdx.x < 7) sflow[threadIdx.x] = 0;
@@ -1030,6 +1025,15 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                     // the face without a standing contact (its leave-one-out, every fourth place) or with a contact on trial: one
                     // face read either way, the contact's own sum taken out or put in
                     const bool standing = cs->standing[c];
+                    // under the arena, evidence is read only where the contact's site has passed half its fill: there a site's
+                    // youth sits at the floor the halving holds every site to, alike for trials and standing parts (the formal
+                    // record's §4b, its maturity mask)
+                    bool mature = !cs->whole;
+                    if (cs->whole) {
+                        u32 tot = 0;
+                        for (int r = 0; r < m; r++) tot += cn[q][r];
+                        mature = tot >= FILL / 2;
+                    }
                     if (!standing || (loo && w != 0)) {
                         const i64 wq = standing ? -w : w;
                         for (int r = 0; r < m; r++) {
@@ -1039,9 +1043,9 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                         const u64 s2 = face(z2, m, open, e2, EX);
                         const i64 c2 = codeq(s2, e2[tk], LG);
                         if (standing) {
-                            atomicAdd((unsigned long long*)&sloo[c], (unsigned long long)(c2 - here));
+                            if (mature) atomicAdd((unsigned long long*)&sloo[c], (unsigned long long)(c2 - here));
                         } else {
-                            if (measure) atomicAdd((unsigned long long*)&ssave[c], (unsigned long long)(here - c2));
+                            if (measure && mature) atomicAdd((unsigned long long*)&ssave[c], (unsigned long long)(here - c2));
                             const Recip rs2 = recip(s2);
                             for (int r = 0; r < m; r++) g += ((r == tk ? (1ll << FB) : 0) - (i64)quot(e2[r] << FB, rs2)) * ell[q][r];
                         }
@@ -1073,13 +1077,6 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                     for (int q = 0; q < 2; q++) {
                         int c = lane + 32 * q;
                         if (!act[q]) continue;
-                        u32 tot = 0;
-                        if (cs->whole && slot[q] >= 0)
-                            for (int r = 0; r < m; r++) tot += cn[q][r];
-                        if (cs->whole && tot < FILL / 2) {
-                            const i64 inc = ((i64)(m - 1) * (lgq((u64)tot + 1 + m, LG) - lgq((u64)tot + m, LG))) >> 1;
-                            atomicAdd((unsigned long long*)&slearn[c], (unsigned long long)inc);
-                        }
                         if (slot[q] >= 0) {
                             if (deposit_site(tab.t[k], k, (u64)slot[q], tk)) atomicAdd(&sflow[5], 1ull);
                         } else if (make_site(tab.t[k], tab.room[k], k, key[q], cs->uid[c], tk, census_delta)) {
@@ -1184,7 +1181,6 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
     }
     for (int i = threadIdx.x; i < MAXC; i += blockDim.x) {
         out_save[(u64)blockIdx.x * MAXC + i] = ssave[i];
-        out_learn[(u64)blockIdx.x * MAXC + i] = slearn[i];
         out_loo[(u64)blockIdx.x * MAXC + i] = sloo[i];
     }
     for (int i = threadIdx.x; i < TRACE_W; i += blockDim.x) out_trace[(u64)blockIdx.x * TRACE_W + i] = strace[i];
