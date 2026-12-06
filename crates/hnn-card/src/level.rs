@@ -81,13 +81,15 @@ struct Contacts {
     nslot: [u32; MAXC],
     /// A trial's saving measured on the whole section (the arena's evidence), not its second half.
     whole: u32,
+    /// The parent's opening mass, 0 for the uniform opening (`Level::parent_open`).
+    popen: u32,
 }
 
 crate::arg!(Tables, Tables1, KLeak);
 
 impl Default for Contacts {
     fn default() -> Self {
-        Contacts { uid: [0; MAXC], mask: [0; MAXC], seed: [0; MAXC], standing: [0; MAXC], n: 0, reach: 0, refi: [255; MAXC], gain: 0, transport: 0, navs: [0; NAVS], nslot: [0; MAXC], whole: 0 }
+        Contacts { uid: [0; MAXC], mask: [0; MAXC], seed: [0; MAXC], standing: [0; MAXC], n: 0, reach: 0, refi: [255; MAXC], gain: 0, transport: 0, navs: [0; NAVS], nslot: [0; MAXC], whole: 0, popen: 0 }
     }
 }
 
@@ -531,7 +533,8 @@ impl<'c> CardLevel<'c> {
         cs.gain = u32::from(level.by_gain);
         cs.transport = u32::from(level.transport);
         cs.whole = u32::from(level.arena);
-        if level.by_gain || level.transport {
+        cs.popen = if level.parent_open { holonics_hnn::level::PARENT_MASS } else { 0 };
+        if level.by_gain || level.transport || level.parent_open {
             for (i, r) in level.references().into_iter().enumerate() {
                 cs.refi[i] = r.map_or(255, |j| j as u32);
             }

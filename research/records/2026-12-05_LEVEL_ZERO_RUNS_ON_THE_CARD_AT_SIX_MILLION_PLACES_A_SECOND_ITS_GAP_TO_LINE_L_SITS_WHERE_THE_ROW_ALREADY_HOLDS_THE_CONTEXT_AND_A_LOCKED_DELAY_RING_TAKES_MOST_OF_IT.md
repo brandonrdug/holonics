@@ -1192,3 +1192,26 @@ capped log-odds, undecided trials kept). Held rows 1.5226, 1.4522, 1.4427; 1.566
 lap 750 1.4577, spread 0.059. The standing parts thin as the laps pass (40, 40, 38, 30 at laps 20, 50, 200, 750 in seed 1; 34, 34,
 28, 17 in seed 2): a deep contact whose sites rarely reach half the fill reads little evidence and pays its upkeep in full, so its
 odds fall under zero. Missed. The arena stays off.
+
+## 51. A deep site opened at its parent's law reads 0.008 under the line at lap 250 and 0.001 at lap 500, at one structure (POP)
+
+The formal record's §4c (`open=parent`; `level::parent_opened`, `PARENT_MASS`, the kernels' `parent_open`). Where a contact extends
+another that holds the place, its site reads `(n_r + G q_p(r))/(W + G)` with `q_p = (8 n_p + 1)/(8 W_p + K)` the parent site's own
+law, in place of `(8 n_r + 1)/(8 W + K)`: a site with no counts reads its parent, and a fresh deep site leaves the face where the
+parent left it. `G` is five, the formal receipt's best at an exponent of 0.6 beside the parent's 0.4 (`agent-inferred`); its read as
+the family's spread on the face is owed. The section, the writer and the probe read it alike, and the CPU and the card agree bit for
+bit (`hnn check open=parent`, 16547 bits on the check's stream against 16885; with the collision 16705 against 17284). At one
+structure (R's 40 contacts by command, founding off, the walk with forgetting, 500 laps; `POP_Q`, `POP_C`): held rows 1.3925 and
+1.3708 at laps 250 and 500 against the line's 1.4007 and 1.3720 (and 1.4005, 1.3721 in FXS2: runs agree to 0.0002). The worlds' and
+terrains' rows whole at lap 500: 3 against 2. Guess (under the line by at least 0.005 at lap 500): missed in size; the gain is the
+opening's, as the sites come of age, and stands above the spread at both stops. The parent's opening joins the line.
+
+## 52. From nothing the parent's opening reads under the line in every seed; the arena with it, unmasked, does not (ARN V, W)
+
+Three paired seeds from nothing, 750 laps, the walk with forgetting (`ARN_V*`, `ARN_W*`, `ARN.GUESS`). The line with the parent's
+opening (W) against the line without it (B, §50, the same seeds): held rows at lap 750 1.3822, 1.3643, 1.3636 against 1.3962,
+1.3798, 1.3990, under it in each seed by 0.014, 0.016 and 0.035 (mean 1.3700 against 1.3917). The arena as the formal record's §4c
+orders it (V: no mask, a part's evidence read where it acts with its upkeep there, a trial leaving only when a candidate of higher
+share takes its slot, the capped log-odds, the parent's opening): 1.3666, 1.4247, 1.3762 (mean 1.3892, spread 0.058), against W's
+1.3700 and 0.019. Its first seed reads 0.016 under W's and its second 0.060 over it. Guess (V within 0.005 of W, its spread under
+W's): missed. The arena stays off; the line is the balance founding with the walk with forgetting and the parent's opening.

@@ -357,6 +357,28 @@ fn log_sum(ls: impl Iterator<Item = i64> + Clone) -> i64 {
     top + lg(s) - (i64::from(crate::word::EX_PLACES) << FACE_BITS)
 }
 
+/// [definition] The parent's opening of a site (the formal thread's record of December 6, §4c): where a contact extends another
+/// that holds the place, its site reads `(n_r + G q_p(r)) / (W + G)`, `q_p = (8 n_p + 1)/(8 W_p + K)` the parent site's own law, in place
+/// of `(8 n_r + 1)/(8 W + K)`: a site with no counts reads its parent, so a fresh deep site leaves the face where the parent left it,
+/// and its counts are the fast crystal on the parent's slow one. `G` is this mass, `agent-inferred` from the formal receipt's best
+/// (five of 5, 20, 80 at an exponent of 0.6 beside the parent's 0.4); its read as the family's spread on the face is owed.
+pub const PARENT_MASS: u32 = 5;
+
+/// A site's logarithms at the parent's opening (`PARENT_MASS`), on `2^-16` of a bit: its counts `n` over `m` residues beside the
+/// parent site's counts `np`.
+pub fn parent_opened(n: &[u32], np: &[u32], g: u32) -> [i64; 9] {
+    let m = n.len() as u64;
+    let w: u64 = n.iter().map(|&c| u64::from(c)).sum();
+    let wp: u64 = np.iter().map(|&c| u64::from(c)).sum();
+    let dp = u64::from(PRIOR) * wp + m;
+    let den = lg((w + u64::from(g)) * dp);
+    let mut out = [0i64; 9];
+    for r in 0..n.len() {
+        out[r] = lg(u64::from(n[r]) * dp + u64::from(g) * (u64::from(PRIOR) * u64::from(np[r]) + 1)) - den;
+    }
+    out
+}
+
 /// The delay rings a stream drives: a ring of length `n` (1 to `DELAYS`) presents the unit `n` places behind. `agent-inferred`: past
 /// the longest copy her held rows hold (rows of about 180 octets) and the reach of the premise read's passages' common repeats.
 pub const DELAYS: usize = 512;
@@ -658,6 +680,8 @@ pub struct Level {
     /// their charges and masses with the shared start counted once (`CardLevel::section`). Off, the step over the running root
     /// square (`step`) and the mean of the walkers' places.
     pub fuse: bool,
+    /// Each site of a contact that extends another opens at the parent site's law (`parent_opened`); off, at the uniform one.
+    pub parent_open: bool,
     /// Fresh stores open at their family's barycentre with mass one over its spread (`family`); off, at their own place with one nat a
     /// unit squared.
     pub family_open: bool,
@@ -881,6 +905,7 @@ impl Level {
             face_g2: [[0; REACH]; DIGITS],
             face_p: [[0; REACH]; DIGITS],
             fuse: false,
+            parent_open: false,
             family_open: false,
             leak: Leak::new(),
             tick: 0,
@@ -1017,7 +1042,7 @@ impl Level {
         let mut key = vec![0u64; n];
         let mut bk = vec![0usize; n];
         let mut ell = vec![[0i64; 9]; n];
-        let refs = if self.by_gain || self.transport { self.references() } else { vec![None; n] };
+        let refs = if self.by_gain || self.transport || self.parent_open { self.references() } else { vec![None; n] };
         let mut snap = vec![[0u32; 16]; n];
         for k in 0..DIGITS {
             let m = RINGS[k] as usize;
@@ -1039,6 +1064,17 @@ impl Level {
                         snap[i][r] = self.sites[k].count(s, r);
                     }
                     bk[i] = bucket(tot);
+                }
+            }
+            // where a contact extends another that holds the place, its site opens at the parent's law
+            if self.parent_open {
+                for i in 0..n {
+                    if let Some(j) = refs[i] {
+                        if slot[i] != usize::MAX && slot[j] != usize::MAX {
+                            let o = parent_opened(&snap[i][..m], &snap[j][..m], PARENT_MASS);
+                            ell[i][..m].copy_from_slice(&o[..m]);
+                        }
+                    }
                 }
             }
             // each contact by what it adds over the contact it extends, where that contact holds the place
@@ -1550,17 +1586,14 @@ impl Level {
             let mixed = m - m / k + ((1u64 << crate::word::EX_PLACES) / (k * k)).max(1);
             c.share = lg(mixed) - unit;
         }
-        // the trials: those undecided stay on the card with their stores (their odds neither founded them nor fell back under their
-        // entry); the room left goes to every candidate above the floor, else drawn by share without replacement; a trial that
-        // leaves goes dormant, its odds kept and its stores released
+        // the trials: every candidate above the floor where the card has room, else drawn by share without replacement, the trials on
+        // the card among them; a trial leaves only when a candidate of higher share takes its slot (the formal record's §4c), going
+        // dormant with its odds kept and its stores released, and one drawn again keeps its stores
         // the card's room: the contacts a section holds (the standing contacts' capacity and the trials beside them) less the standing
         let room = (CAPACITY + TRIAL).saturating_sub(self.contacts.iter().filter(|c| c.standing).count());
         let floor = lg(((1u64 << crate::word::EX_PLACES) / (k * k)).max(1)) - unit;
         let on: std::collections::HashSet<u64> = self.contacts.iter().filter(|c| !c.standing).map(Contact::key).collect();
-        let stay: Vec<usize> = (0..self.pool.len()).filter(|&i| on.contains(&self.pool[i].key()) && self.pool[i].saving >= self.pool[i].entry).take(room).collect();
-        let room = room - stay.len();
-        let mut picks: Vec<usize> =
-            (0..self.pool.len()).filter(|&i| !on.contains(&self.pool[i].key()) && self.pool[i].share > floor + (1 << FACE_BITS)).collect();
+        let mut picks: Vec<usize> = (0..self.pool.len()).filter(|&i| self.pool[i].share > floor + (1 << FACE_BITS)).collect();
         if picks.len() > room {
             let mut w: Vec<u64> = picks.iter().map(|&i| ex((self.pool[i].share - z).min(0)).max(1)).collect();
             let mut drawn = Vec::new();
@@ -1578,17 +1611,18 @@ impl Level {
             picks = drawn;
         } else if picks.len() < room {
             // the card's remaining room drawn among the rest by share (all at the floor alike)
-            let mut rest: Vec<usize> = (0..self.pool.len()).filter(|i| !picks.contains(i) && !on.contains(&self.pool[*i].key())).collect();
+            let mut rest: Vec<usize> = (0..self.pool.len()).filter(|i| !picks.contains(i)).collect();
             while picks.len() < room && !rest.is_empty() {
                 let q = (self.rnd() % rest.len() as u64) as usize;
                 picks.push(rest.swap_remove(q));
             }
         }
-        // the card's trials: those that stay keep their stores; the rest go, the new ones enter at their odds
+        // the card's trials: those drawn again keep their stores; the rest go, the new ones enter
         for &i in &picks {
-            self.pool[i].entry = self.pool[i].saving;
+            if !on.contains(&self.pool[i].key()) {
+                self.pool[i].entry = self.pool[i].saving;
+            }
         }
-        picks.extend(stay);
         let want: std::collections::HashSet<u64> = picks.iter().map(|&i| self.pool[i].key()).collect();
         for c in &self.contacts {
             if !c.standing && !want.contains(&c.key()) {
@@ -1820,6 +1854,7 @@ impl Level {
         let n = self.contacts.len();
         // each standing contact's site here, its ratio and its exponent
         let mut held: Vec<Option<([i64; 9], i64)>> = vec![None; n];
+        let mut counts: Vec<[u32; 9]> = vec![[0; 9]; n];
         for (i, c) in self.contacts.iter().enumerate() {
             if !c.standing {
                 continue;
@@ -1832,8 +1867,20 @@ impl Level {
                 let mut l = [0i64; 9];
                 for r in 0..m {
                     l[r] = lg(u64::from(PRIOR * self.sites[k].count(s, r) + 1)) - lt;
+                    counts[i][r] = self.sites[k].count(s, r);
                 }
                 held[i] = Some((l, i64::from(c.w[k][bucket(tot)])));
+            }
+        }
+        // where a contact extends another that holds the place, its site opens at the parent's law (as `place` reads it)
+        if self.parent_open {
+            let refs = self.references();
+            for i in 0..n {
+                if let (Some(j), Some((_, w))) = (refs[i], held[i]) {
+                    if held[j].is_some() {
+                        held[i] = Some((parent_opened(&counts[i][..m], &counts[j][..m], PARENT_MASS), w));
+                    }
+                }
             }
         }
         let unit = matches!(how, Coefficients::AsReadUnit | Coefficients::CountingUnit);
@@ -2061,6 +2108,21 @@ pub fn describe(mask: u32) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A site with no counts reads its parent's law at the parent's opening (`parent_opened`; the formal record's
+    /// `parent_opening_at_no_counts`); with counts far past the opening's mass it reads its own.
+    #[test]
+    fn a_fresh_site_reads_its_parent() {
+        let np = [30u32, 10, 0, 0, 0];
+        let own = parent_opened(&[0; 5], &np, PARENT_MASS);
+        let dp = u64::from(PRIOR) * 40 + 5;
+        for r in 0..5 {
+            let parent = lg(u64::from(PRIOR) * u64::from(np[r]) + 1) - lg(dp);
+            assert!((own[r] - parent).abs() <= 2, "{r}: {} against {parent}", own[r]);
+        }
+        let heavy = parent_opened(&[0, 0, 0, 0, 5000], &np, PARENT_MASS);
+        assert!(heavy[4] > -(ONE / 256) && heavy[0] < -8 * ONE, "{heavy:?}");
+    }
 
     /// Fixed share on the stand-rest switch carries at most about `log2 k` bits of odds either way, and keeps even odds even.
     #[test]
