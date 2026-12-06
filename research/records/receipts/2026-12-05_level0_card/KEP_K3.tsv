@@ -1,0 +1,481 @@
+LIVE_OPEN card=NVIDIA GeForce RTX 4080 SUPER free=1171849216 total=16769024000 rooms=[27, 27, 27] streams=1920 places=512 section_places=983040 contacts=25
+EVENT lap 2 founds locked-ring odds 2356648 bits
+EVENT lap 2 founds 1back[9] odds 500766 bits
+EVENT lap 2 founds 1back[7] odds 378740 bits
+EVENT lap 2 founds 2back[9] odds 342552 bits
+EVENT lap 3 founds 1back[5.9] odds 92244 bits
+EVENT lap 3 founds locked-ring 1back[7] odds 82279 bits
+EVENT lap 3 founds locked-ring 1back[5] odds 75302 bits
+EVENT lap 3 founds locked-ring 2back[9] odds 51487 bits
+EVENT lap 4 rests 1back[7] by its odds, -1238 bits
+EVENT lap 4 founds 1back[5.9] 2back[7] odds 50411 bits
+EVENT lap 4 founds locked-ring 1back[9] 2back[9] odds 44556 bits
+EVENT lap 4 founds 1back[5.9] 2back[5] odds 33208 bits
+EVENT lap 4 founds 1back[5.9] 3back[7] odds 29551 bits
+EVENT lap 5 founds 1back[5.9] 2back[5] 3back[9] odds 47890 bits
+EVENT lap 5 founds 1back[whole] 3back[7] odds 30120 bits
+EVENT lap 5 founds locked-ring 1back[7] 3back[9] odds 25790 bits
+EVENT lap 5 founds locked-ring 1back[5.9] 2back[5.9] odds 25696 bits
+EVENT lap 5 wakes 1back[7]
+EVENT lap 6 founds 1back[whole] 2back[5] 3back[7.9] odds 45670 bits
+EVENT lap 6 founds 1back[5.9] 2back[5] 3back[5.9] odds 33618 bits
+EVENT lap 6 founds locked-ring 1back[5.9] 2back[5.9] 4back[7] odds 13504 bits
+EVENT lap 6 founds 1back[5.9] 2back[7.9] odds 13455 bits
+EVENT lap 7 rests locked-ring 1back[5] by its odds, -127 bits
+EVENT lap 7 founds 1back[5.9] 2back[7.9] 3back[9] odds 16644 bits
+EVENT lap 7 founds 1back[5.9] 2back[5] 3back[5.9] 6back[9] odds 16474 bits
+EVENT lap 7 founds 1back[5.9] 2back[5] 3back[5.9] 5back[5] odds 15968 bits
+EVENT lap 7 founds 1back[5.9] 2back[7.9] 3back[7] odds 12534 bits
+EVENT lap 8 founds 1back[5.9] 2back[5] 3back[5.9] 4back[9] 5back[5] odds 24797 bits
+EVENT lap 8 founds 1back[5.9] 2back[7.9] 3back[9] 5back[9] odds 14114 bits
+EVENT lap 8 founds 1back[whole] 2back[5] 3back[7.9] 7back[7] odds 8238 bits
+EVENT lap 8 founds 1back[5.9] 2back[5] 3back[5.9] 6back[9] 7back[7] odds 8037 bits
+EVENT lap 9 rests 1back[5.9] 2back[5] 3back[9] by its odds, -291 bits
+EVENT lap 9 founds 1back[5.9] 2back[5] 3back[5.9] 4back[9] 5back[5] 6back[9] 7back[7] odds 9215 bits
+EVENT lap 9 founds 1back[5.9] 2back[7.9] 3back[9] 4back[5] 5back[9] odds 8389 bits
+EVENT lap 9 founds 1back[5.9] 2back[5] 3back[5.9] 4back[5.9] 5back[5] odds 7243 bits
+EVENT lap 9 founds locked-ring 1back[5.9] 2back[5.9] 3back[5.9] 4back[7] 6back[9] odds 4621 bits
+EVENT lap 10 founds 1back[5.9] 2back[5] 3back[5.9] 4back[9] 5back[5] 6back[9] 7back[7] 8back[9] odds 1592 bits
+EVENT lap 10 founds 1back[5.9] 2back[whole] 3back[5.9] 4back[5.9] 5back[5.9] 6back[9] 7back[7] odds 960 bits
+EVENT lap 10 founds 1back[5.9] 2back[7.9] 3back[9] 4back[5] 5back[9] 6back[5] odds 370 bits
+EVENT lap 12 founds 1back[whole] 2back[whole] 3back[7.9] odds 1993 bits
+EVENT lap 16 founds locked-ring 1back[5.9] 2back[whole] 3back[9] 4back[5.7] 5back[9] odds 2159 bits
+EVENT lap 16 founds locked-ring 1back[5.9] 2back[5] 3back[5.9] 4back[9] 5back[5] 6back[9] 7back[7] 8back[9] odds 465 bits
+EVENT lap 16 founds 1back[5.9] 2back[5] 3back[5.9] 4back[9] 5back[5] 8back[9] odds 6 bits
+EVENT lap 18 founds 1back[whole] 2back[whole] 3back[whole] 4back[9] 5back[5] odds 403 bits
+EVENT lap 21 rests 1back[5.9] 2back[7.9] 3back[7] by its odds, -66 bits
+EVENT lap 23 rests 1back[5.9] 2back[5] 3back[5.9] 4back[9] 5back[5] by its odds, -126 bits
+EVENT lap 24 rests 1back[5.9] 2back[5] 3back[5.9] 5back[5] by its odds, -6 bits
+EVENT lap 25 rests 1back[whole] 2back[5] 3back[7.9] 7back[7] by its odds, -36 bits
+EVENT lap 26 founds 1back[5.9] 2back[7.9] 3back[9] 4back[5] 5back[9] 6back[5] 8back[5] odds 2287 bits
+EVENT lap 28 wakes 1back[whole] 2back[5] 3back[7.9] 7back[7]
+EVENT lap 29 wakes 1back[5.9] 2back[7.9] 3back[7]
+EVENT lap 30 founds 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[5] odds 3233 bits
+EVENT lap 30 founds 1back[5.9] 2back[7.9] 3back[9] 4back[5] 5back[9] 6back[5] 8back[7] odds 268 bits
+EVENT lap 31 rests 1back[5.9] 2back[5] 3back[5.9] 4back[9] 5back[5] 8back[9] by its odds, -111 bits
+EVENT lap 31 wakes 1back[5.9] 2back[5] 3back[9]
+EVENT lap 38 wakes locked-ring 1back[5]
+EVENT lap 41 founds locked-ring 1back[5.9] 2back[whole] 3back[5.9] 4back[5.7] 5back[9] 6back[9] 7back[7] odds 719 bits
+EVENT lap 43 rests 1back[5.9] 2back[7.9] 3back[9] 4back[5] 5back[9] 6back[5] 8back[5] by its odds, -261 bits
+EVENT lap 45 founds 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[5.9] 7back[7] 8back[9] odds 174 bits
+EVENT lap 46 rests 1back[5.9] 2back[7.9] 3back[9] 4back[5] 5back[9] 6back[5] by its odds, -171 bits
+LAP 50 octets=49152000 standing=36 founded=45 rested=10 fill=0.5255 particles=0 l1_bits=0.000 ms_in=0 ms_card=202 ms=223 acts=1.0651 books=1.6043 code=0.9103 logic=0.9743 raster=0.6523 science=1.3726 theory=1.4017 wave=1.5225 web=1.3681 wikidata=0.6170 world=1.0892 all=1.1423 places=983040
+EVENT lap 52 rests locked-ring 1back[5.9] 2back[whole] 3back[5.9] 4back[5.7] 5back[9] 6back[9] 7back[7] by its odds, -51 bits
+EVENT lap 60 founds locked-ring 1back[5.9] 2back[whole] 3back[5.9] 4back[5.7] 5back[9] 6back[5.9] 8back[7] odds 297 bits
+EVENT lap 61 rests 1back[5.9] 2back[5] 3back[5.9] 4back[9] 5back[5] 6back[9] 7back[7] 8back[9] by its odds, -126 bits
+EVENT lap 65 founds 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[5.9] 7back[7] 8back[7.9] odds 2799 bits
+EVENT lap 65 founds 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[5.9] 7back[7.9] 8back[9] odds 156 bits
+EVENT lap 65 founds 1back[whole] 2back[whole] 3back[whole] 4back[whole] 5back[5.9] 6back[5.9] 7back[7] 8back[9] odds 12 bits
+EVENT lap 66 rests 2back[9] by its odds, -6 bits
+EVENT lap 66 wakes 1back[5.9] 2back[5] 3back[5.9] 4back[9] 5back[5] 6back[9] 7back[7] 8back[9]
+EVENT lap 67 rests 1back[whole] 2back[whole] 3back[whole] 4back[whole] 5back[5.9] 6back[5.9] 7back[7] 8back[9] by its odds, -790 bits
+EVENT lap 70 rests 1back[5.9] 2back[7.9] 3back[9] 4back[5] 5back[9] 6back[5] 8back[7] by its odds, -276 bits
+EVENT lap 78 wakes 1back[5.9] 2back[7.9] 3back[9] 4back[5] 5back[9] 6back[5]
+EVENT lap 80 rests 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[5.9] 7back[7.9] 8back[9] by its odds, -36 bits
+EVENT lap 82 wakes locked-ring 1back[5.9] 2back[whole] 3back[5.9] 4back[5.7] 5back[9] 6back[9] 7back[7]
+EVENT lap 83 wakes 1back[5.9] 2back[5] 3back[5.9] 5back[5]
+EVENT lap 85 rests locked-ring 1back[5.9] 2back[whole] 3back[5.9] 4back[5.7] 5back[9] 6back[5.9] 8back[7] by its odds, -51 bits
+EVENT lap 87 founds locked-ring 1back[5.9] 2back[5] 3back[5.9] 4back[9] 5back[5] 6back[7.9] 7back[7] 8back[9] odds 798 bits
+EVENT lap 87 founds locked-ring 1back[5.9] 2back[5.9] 3back[5.9] 4back[7] 6back[9] 8back[9] odds 210 bits
+EVENT lap 89 wakes 2back[9]
+EVENT lap 89 wakes 1back[whole] 2back[whole] 3back[whole] 4back[whole] 5back[5.9] 6back[5.9] 7back[7] 8back[9]
+EVENT lap 90 rests locked-ring 1back[5.9] 2back[5] 3back[5.9] 4back[9] 5back[5] 6back[9] 7back[7] 8back[9] by its odds, -636 bits
+EVENT lap 90 founds 2back[9] odds 52 bits
+EVENT lap 99 founds locked-ring 1back[5.9] 2back[5.9] 3back[5.9] 4back[7.9] 5back[5] 6back[7.9] 7back[7] 8back[9] odds 66 bits
+LAP 100 octets=98304000 standing=35 founded=53 rested=19 fill=0.4930 particles=0 l1_bits=0.000 ms_in=0 ms_card=209 ms=230 acts=1.0051 books=1.5442 code=0.8861 logic=0.8460 raster=0.6862 science=1.3430 theory=1.3598 wave=1.0105 web=1.2959 wikidata=0.5669 world=1.0266 all=1.0762 places=983040
+EVENT lap 100 rests locked-ring 1back[5.9] 2back[5.9] 3back[5.9] 4back[7] 6back[9] 8back[9] by its odds, -516 bits
+EVENT lap 102 rests 2back[9] by its odds, -51 bits
+EVENT lap 104 wakes 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[5.9] 7back[7.9] 8back[9]
+EVENT lap 111 founds locked-ring 1back[5.9] 2back[5] 3back[5.9] 4back[9] 5back[5.7] 6back[7.9] 7back[7] 8back[9] odds 420 bits
+EVENT lap 111 founds 1back[5.9] 2back[5] 3back[5.9] 4back[9] 6back[9] odds 209 bits
+EVENT lap 111 wakes 2back[9]
+EVENT lap 113 rests locked-ring 1back[5.9] 2back[5.9] 3back[5.9] 4back[7.9] 5back[5] 6back[7.9] 7back[7] 8back[9] by its odds, -336 bits
+EVENT lap 127 wakes locked-ring 1back[5.9] 2back[5.9] 3back[5.9] 4back[7] 6back[9] 8back[9]
+EVENT lap 128 rests 1back[5.9] 2back[5] 3back[5.9] 4back[9] 6back[9] by its odds, -171 bits
+EVENT lap 129 founds 1back[whole] 2back[5] 3back[7.9] 7back[9] odds 497 bits
+EVENT lap 129 founds locked-ring 1back[7] 3back[5.9] odds 440 bits
+EVENT lap 131 wakes locked-ring 1back[5.9] 2back[5.9] 3back[5.9] 4back[7.9] 5back[5] 6back[7.9] 7back[7] 8back[9]
+EVENT lap 132 founds 1back[whole] 2back[5] 3back[whole] 4back[5.9] 5back[5] 7back[9] odds 646 bits
+EVENT lap 132 founds locked-ring 1back[5.9] 2back[5.9] 8back[9] odds 183 bits
+EVENT lap 137 rests locked-ring 1back[5.9] 2back[5] 3back[5.9] 4back[9] 5back[5.7] 6back[7.9] 7back[7] 8back[9] by its odds, -351 bits
+EVENT lap 137 founds 1back[whole] 2back[whole] 3back[7.9] 7back[5] odds 134 bits
+EVENT lap 137 founds 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[whole] 6back[5.9] 7back[7] 8back[9] odds 129 bits
+EVENT lap 137 founds 1back[whole] 2back[5] 3back[whole] 4back[5.9] 5back[5] 6back[9] 7back[7.9] odds 63 bits
+EVENT lap 141 rests 1back[whole] 2back[5] 3back[7.9] 7back[9] by its odds, -66 bits
+EVENT lap 142 rests 1back[5.9] 2back[5] 3back[5.9] 4back[9] 5back[5] 6back[9] 7back[7] by its odds, -96 bits
+EVENT lap 143 rests 1back[5.9] 2back[5] 3back[5.9] 6back[9] 7back[7] by its odds, -516 bits
+EVENT lap 144 rests 1back[5.9] 2back[5] 3back[5.9] 6back[9] by its odds, -385 bits
+EVENT lap 144 founds locked-ring 1back[5.9] 2back[5.7] 3back[5.9] 4back[9] 5back[5] 6back[7.9] 7back[7] 8back[9] odds 142 bits
+EVENT lap 145 founds locked-ring 1back[7] 6back[9] odds 26 bits
+EVENT lap 149 founds 1back[5.9] 2back[5.7] 3back[5.9] odds 135 bits
+LAP 150 octets=147456000 standing=38 founded=65 rested=28 fill=0.5782 particles=0 l1_bits=0.000 ms_in=0 ms_card=225 ms=247 acts=0.9452 books=1.4998 code=0.8763 logic=0.9791 raster=0.6241 science=1.2890 theory=1.3567 wave=1.0936 web=1.2859 wikidata=0.6067 world=1.0192 all=1.0695 places=983040
+EVENT lap 150 rests 1back[whole] 2back[5] 3back[whole] 4back[5.9] 5back[5] 7back[9] by its odds, -36 bits
+EVENT lap 153 rests locked-ring 1back[7] 6back[9] by its odds, -172 bits
+EVENT lap 153 wakes locked-ring 1back[5.9] 2back[5] 3back[5.9] 4back[9] 5back[5.7] 6back[7.9] 7back[7] 8back[9]
+EVENT lap 154 rests 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[whole] 6back[5.9] 7back[7] 8back[9] by its odds, -291 bits
+EVENT lap 155 founds locked-ring 1back[5.9] 2back[5.9] 3back[5] odds 302 bits
+EVENT lap 156 rests locked-ring 1back[5.9] 2back[5.9] 8back[9] by its odds, -156 bits
+EVENT lap 158 founds 8back[7] odds 6 bits
+EVENT lap 159 wakes 1back[5.9] 2back[5] 3back[5.9] 6back[9]
+EVENT lap 162 rests locked-ring 1back[5.9] 2back[5.7] 3back[5.9] 4back[9] 5back[5] 6back[7.9] 7back[7] 8back[9] by its odds, -21 bits
+EVENT lap 162 founds 1back[whole] 2back[whole] 3back[whole] 4back[7.9] 5back[5] odds 352 bits
+EVENT lap 163 founds 1back[5.9] 2back[whole] 3back[5.9] 4back[5.9] 5back[5.9] 6back[5.9] 7back[7] odds 606 bits
+EVENT lap 163 founds locked-ring 1back[5.9] 2back[whole] 3back[9] 4back[5.7] 5back[9] 7back[9] odds 104 bits
+EVENT lap 166 wakes locked-ring 1back[5.9] 2back[5.7] 3back[5.9] 4back[9] 5back[5] 6back[7.9] 7back[7] 8back[9]
+EVENT lap 168 wakes 1back[whole] 2back[5] 3back[7.9] 7back[9]
+EVENT lap 172 rests 1back[5.9] 2back[5.7] 3back[5.9] by its odds, -51 bits
+EVENT lap 172 founds 1back[whole] 2back[whole] 3back[whole] 4back[whole] 5back[5] 6back[9] 7back[7.9] odds 150 bits
+EVENT lap 174 founds locked-ring 1back[whole] 3back[5.9] odds 390 bits
+EVENT lap 177 rests 1back[whole] 2back[whole] 3back[7.9] 7back[5] by its odds, -141 bits
+EVENT lap 177 wakes 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[whole] 6back[5.9] 7back[7] 8back[9]
+EVENT lap 178 rests 1back[whole] 2back[5] 3back[whole] 4back[5.9] 5back[5] 6back[9] 7back[7.9] by its odds, -25 bits
+EVENT lap 178 founds 1back[whole] 2back[5] 3back[5.9] odds 92 bits
+EVENT lap 179 rests locked-ring 1back[9] 2back[9] by its odds, -36 bits
+EVENT lap 180 rests locked-ring 1back[5.9] 2back[whole] 3back[9] 4back[5.7] 5back[9] 7back[9] by its odds, -51 bits
+EVENT lap 182 rests locked-ring 2back[9] by its odds, -21 bits
+EVENT lap 184 founds 1back[whole] 2back[7.9] 3back[9] odds 89 bits
+EVENT lap 186 founds 1back[whole] 2back[whole] 3back[whole] 4back[whole] 5back[5] 6back[9] 7back[7.9] 8back[5] odds 957 bits
+EVENT lap 187 founds locked-ring 1back[5.9] 2back[5.9] 3back[5.9] 4back[7] 6back[9] 7back[5] odds 166 bits
+EVENT lap 187 founds locked-ring 1back[whole] 3back[5.9] 8back[5] odds 94 bits
+EVENT lap 190 rests 1back[5.9] 2back[whole] 3back[5.9] 4back[5.9] 5back[5.9] 6back[5.9] 7back[7] by its odds, -186 bits
+EVENT lap 191 wakes locked-ring 1back[5.9] 2back[5.9] 8back[9]
+EVENT lap 193 founds 1back[whole] 2back[whole] 3back[whole] odds 793 bits
+EVENT lap 194 rests 1back[whole] 2back[5] 3back[5.9] by its odds, -36 bits
+EVENT lap 196 rests 1back[whole] 2back[whole] 3back[whole] 4back[whole] 5back[5] 6back[9] 7back[7.9] by its odds, -21 bits
+EVENT lap 197 rests locked-ring 1back[5.9] 2back[5.9] 3back[5] by its odds, -6 bits
+EVENT lap 199 wakes 1back[5.9] 2back[whole] 3back[5.9] 4back[5.9] 5back[5.9] 6back[5.9] 7back[7]
+LAP 200 octets=196608000 standing=37 founded=78 rested=42 fill=0.5953 particles=0 l1_bits=0.000 ms_in=0 ms_card=224 ms=246 acts=0.8284 books=1.5403 code=0.8633 logic=0.8109 raster=0.6180 science=1.2530 theory=1.2847 wave=0.9102 web=1.3009 wikidata=0.4902 world=1.0021 all=1.0293 places=983040
+EVENT lap 201 founds 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[5.9] 7back[5.7] 8back[9] odds 352 bits
+EVENT lap 203 rests 1back[whole] 2back[7.9] 3back[9] by its odds, -81 bits
+EVENT lap 204 rests locked-ring 1back[5.9] 2back[5.9] 3back[5.9] 4back[7] 6back[9] 7back[5] by its odds, -67 bits
+EVENT lap 204 founds 1back[whole] 2back[whole] 3back[7.9] 5back[7] odds 6 bits
+EVENT lap 204 wakes locked-ring 1back[7] 6back[9]
+EVENT lap 210 founds locked-ring 1back[whole] 2back[7.9] 3back[9] 5back[9] odds 15 bits
+EVENT lap 211 rests locked-ring 1back[whole] 3back[5.9] 8back[5] by its odds, -81 bits
+EVENT lap 211 wakes locked-ring 1back[5.9] 2back[5.9] 3back[5.9] 4back[7] 6back[9] 7back[5]
+EVENT lap 211 wakes locked-ring 2back[9]
+EVENT lap 213 wakes 1back[whole] 2back[whole] 3back[7.9] 7back[5]
+EVENT lap 214 wakes locked-ring 1back[5.9] 2back[whole] 3back[9] 4back[5.7] 5back[9] 7back[9]
+EVENT lap 217 founds 1back[whole] 2back[whole] 3back[whole] 4back[whole] 5back[5] 6back[9] 7back[7.9] 8back[5.7] odds 392 bits
+EVENT lap 217 wakes 1back[whole] 2back[7.9] 3back[9]
+EVENT lap 218 rests 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[5.9] 7back[5.7] 8back[9] by its odds, -216 bits
+EVENT lap 220 founds 1back[5.9] 2back[whole] 3back[5.9] 4back[5.9] 5back[5.9] 6back[5.9] 7back[7] odds 83 bits
+EVENT lap 220 wakes 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[5.9] 7back[5.7] 8back[9]
+EVENT lap 223 founds locked-ring 1back[5.9] 2back[5.9] 3back[5.9] 4back[7] 6back[9] 8back[5] odds 201 bits
+EVENT lap 225 founds locked-ring 1back[5.9] 2back[7.9] 3back[9] odds 347 bits
+EVENT lap 225 rests 1back[5.9] 2back[7], odds 114 bits
+EVENT lap 225 founds locked-ring 1back[5.9] 2back[5.9] 4back[7.9] odds 196 bits
+EVENT lap 228 rests 1back[whole] 2back[whole] 3back[whole] 4back[whole] 5back[5] 6back[9] 7back[7.9] 8back[5] by its odds, -141 bits
+EVENT lap 229 rests locked-ring 1back[whole] 2back[7.9] 3back[9] 5back[9] by its odds, -66 bits
+EVENT lap 231 rests locked-ring 1back[5.9] 2back[5.9] 4back[7.9] by its odds, -66 bits
+EVENT lap 235 rests locked-ring 1back[5.9] 2back[5.9] 3back[5.9] 4back[7] 6back[9] 8back[5] by its odds, -51 bits
+EVENT lap 235 wakes 1back[5.9] 2back[5.7] 3back[5.9]
+EVENT lap 237 wakes 1back[whole] 2back[5] 3back[5.9]
+EVENT lap 238 founds locked-ring 1back[whole] 2back[5.9] 3back[5.9] odds 129 bits
+EVENT lap 238 wakes locked-ring 1back[5.9] 2back[5.9] 3back[5.9] 4back[7] 6back[9] 8back[5]
+EVENT lap 239 rests 1back[whole] 2back[whole] 3back[7.9] 5back[7] by its odds, -81 bits
+EVENT lap 240 founds locked-ring 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[5] odds 16 bits
+EVENT lap 243 wakes locked-ring 1back[whole] 2back[7.9] 3back[9] 5back[9]
+EVENT lap 243 wakes locked-ring 1back[whole] 3back[5.9] 8back[5]
+EVENT lap 247 founds 1back[whole] 2back[whole] 3back[7.9] 4back[9] odds 204 bits
+EVENT lap 247 wakes locked-ring 1back[5.9] 2back[5.9] 3back[5]
+LAP 250 octets=245760000 standing=38 founded=89 rested=52 fill=0.6504 particles=0 l1_bits=0.000 ms_in=0 ms_card=220 ms=239 acts=1.1527 books=1.5564 code=0.8152 logic=0.8653 raster=0.6270 science=1.2379 theory=1.2341 wave=1.1677 web=1.2532 wikidata=0.5214 world=1.0109 all=1.0424 places=983040
+TRACE 250 t=1796559626555 host_cpu_ms=240 wall_ms=239 held_ms=0 decide_ms=0 purge_ms=17 cycles_m=39907,465370,434752,50779,60987 flow=0,0,0,0,0 marks=20:957078,65:314215,74:201267,6e:182257,61:179668,6f:165015,73:162360,69:153980 read=230772,129867,128904,80892,82831,71879,74223,58549,15766,27818,81539 navs= reach=0,0,0,0,0,2,419,521,3251,10830,993,12773,36247,3191,82285,29474,0,26544,776510 | 0,0,0,0,0,160,2144,1177,6265,24147,1431,22474,47594,3947,92096,31760,0,30100,719745 | 0,0,2,2,478,1885,5735,1387,8992,38540,1625,25493,49230,4144,94543,32849,0,30669,687466 holding=0,0,0,0,0,0,0,0,0,0,4,21,55,167,347,712,1274,1327,1867,3545,3949,3262,4061,4402,6381,19431,6666,10104,15963,20868,26153,31777,35228,37008,46640,47262,72224,100082,482260,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 | 0,0,0,0,0,0,0,0,0,10,62,187,321,643,1150,1939,2395,2534,3071,4944,5281,5542,7045,8697,11401,23380,14097,17787,22941,26896,30945,36209,39951,41492,50329,50393,71097,95351,406950,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 | 0,0,0,0,2,1,4,22,98,226,566,983,1483,2138,2869,3410,3576,4227,5173,7203,8375,9143,11118,12807,15286,25644,16894,19908,24265,28092,32456,37569,41101,41609,50118,49101,65715,88913,372945,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+HELD 250 books=1.6647 code=1.3468 logic=1.1398 science=1.5255 theory=1.4363 web=1.5133 wikidata=1.2035 all=1.4029 places=108105
+SCORE 250 persist:acts whole=0/16 lines=0/1,0/2,0/2,0/2,0/4,0/5,0/3,0/1,0/6,0/6,0/1,0/5,0/1,0/2,0/4,0/2 units=0,1,0,0,0,0,1,7,2,0,0,1,1,3,7,9
+SCORE 250 persist:books whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,3,0,0,0,0,0,0,0,1,3,0,2,3,0
+SCORE 250 persist:code whole=0/16 lines=1/8,0/6,0/15,0/6,0/4,0/14,0/6,0/12,0/6,0/16,0/13,0/10,0/9,0/10,0/6,0/8 units=4,1,6,2,1,0,2,2,4,2,2,0,13,0,0,2
+SCORE 250 persist:logic whole=0/16 lines=0/9,1/7,0/5,0/5,0/7,0/5,0/9,0/11,0/5,0/5,0/5,0/4,0/5,0/10,0/5,0/7 units=13,1,6,0,1,1,2,2,0,1,0,1,0,9,0,28
+SCORE 250 persist:raster whole=0/16 lines=0/9,0/9,0/9,0/9,0/9,0/9,0/10,0/10,0/10,0/10,0/10,0/9,0/10,0/9,0/9,0/9 units=6,9,12,7,9,14,1,0,1,0,1,7,0,4,7,16
+SCORE 250 persist:science whole=0/16 lines=0/3,0/2,0/3,0/3,0/3,0/3,0/4,0/4,0/4,0/2,0/2,0/1,0/1,0/1,0/3,0/5 units=0,0,0,5,0,42,3,0,4,2,0,1,0,0,0,0
+SCORE 250 persist:theory whole=0/16 lines=0/4,0/4,0/4,0/4,0/4,0/4,0/3,0/3,0/4,0/4,0/3,0/4,0/3,0/3,0/4,0/3 units=0,1,1,0,0,0,0,0,5,0,1,0,2,0,1,1
+SCORE 250 persist:wave whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=2,5,6,0,1,2,0,0,10,0,0,0,0,1,2,0
+SCORE 250 persist:web whole=0/16 lines=0/4,0/10,0/4,0/6,0/3,0/4,0/3,0/19,0/4,0/6,0/2,0/3,0/7,0/4,0/7,0/6 units=0,4,0,1,0,1,0,3,0,0,2,0,0,0,0,1
+SCORE 250 persist:wikidata whole=0/16 lines=0/8,0/3,0/4,0/2,0/8,0/4,0/6,0/6,1/6,0/10,0/4,0/9,0/10,0/3,0/7,0/6 units=6,13,1,0,0,0,0,3,15,0,1,1,3,2,0,2
+SCORE 250 terrain:close whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=4,4,4,4,4,3,7,4,6,4,3,3,3,4,5,4
+SCORE 250 terrain:copy whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+SCORE 250 terrain:difference whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+SCORE 250 terrain:product whole=2/16 lines=0/1,0/1,1/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,1/1,0/1,0/1 units=0,0,1,1,0,0,0,0,0,0,0,0,0,1,0,0
+SCORE 250 terrain:reverse whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,1,0,3,0,5,0,0,6,0,0,0,0,0,1,4
+SCORE 250 terrain:sum whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0
+SCORE 250 world:unfolded-difference whole=0/16 lines=1/4,0/4,1/4,0/4,0/5,1/5,0/5,0/4,1/4,0/4,1/4,1/5,0/5,1/5,1/4,1/3 units=6,0,1,0,0,1,0,0,1,0,2,1,0,1,2,1
+SCORE 250 world:unfolded-product whole=0/16 lines=0/4,1/5,1/6,0/4,0/5,0/4,1/5,1/5,0/6,0/5,1/5,1/4,1/6,1/6,0/1,0/4 units=0,1,1,0,0,0,1,1,0,0,1,1,1,1,0,0
+SCORE 250 world:unfolded-quotient whole=0/16 lines=0/1,0/1,1/4,0/1,0/1,0/1,1/4,1/5,0/1,1/6,0/1,0/1,0/1,1/4,1/4,0/1 units=0,0,1,0,0,0,5,7,0,1,0,0,0,1,1,0
+SCORE 250 world:unfolded-sum whole=0/16 lines=1/5,1/5,1/3,1/4,1/4,0/4,0/1,0/3,1/4,0/1,1/5,1/5,0/3,0/5,0/5,1/5 units=1,1,1,3,1,0,0,0,1,0,1,1,0,0,0,1
+SCORE 250 world:worked-product whole=0/16 lines=1/8,1/8,0/17,1/14,0/14,0/17,0/11,0/17,0/11,0/17,0/11,0/14,1/11,0/8,0/8,1/14 units=1,1,0,1,0,0,0,0,0,0,0,0,1,0,0,1
+EVENT lap 255 rests locked-ring 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[5] by its odds, -261 bits
+EVENT lap 259 founds 1back[whole] 2back[whole] 3back[whole] 4back[whole] 5back[5.9] odds 203 bits
+EVENT lap 262 wakes 1back[5.9] 2back[7]
+EVENT lap 265 founds locked-ring 1back[5.9] 2back[5.9] 3back[5.9] 4back[7.9] 5back[5] 6back[7.9] 7back[7] 8back[9] odds 242 bits
+EVENT lap 268 wakes 1back[whole] 2back[whole] 3back[7.9] 5back[7]
+EVENT lap 271 founds 1back[5.9] 2back[whole] 3back[5.9] 4back[5.9] 5back[5.9] 6back[5.9] 7back[7] 8back[5] odds 575 bits
+EVENT lap 275 wakes locked-ring 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[5]
+EVENT lap 278 rests 1back[5.9] 2back[7.9] 3back[9] by its odds, -21 bits
+EVENT lap 286 rests locked-ring 1back[5.9] 2back[5.9] 3back[5.9] 4back[7.9] 5back[5] 6back[7.9] 7back[7] 8back[9] by its odds, -36 bits
+EVENT lap 288 founds locked-ring 1back[5.9] 2back[5.9] 3back[5.9] 4back[whole] 5back[5] 6back[9] odds 406 bits
+EVENT lap 289 founds locked-ring 1back[5.9] 2back[5] 3back[5.9] 4back[9] 5back[5] 6back[7.9] 7back[7.9] 8back[9] odds 30 bits
+EVENT lap 293 wakes locked-ring 1back[5.9] 2back[5.9] 3back[5.9] 4back[7.9] 5back[5] 6back[7.9] 7back[7] 8back[9]
+LAP 300 octets=294912000 standing=40 founded=94 rested=55 fill=0.7133 particles=0 l1_bits=0.000 ms_in=0 ms_card=224 ms=244 acts=0.8652 books=1.5957 code=0.8463 logic=0.8765 raster=0.6145 science=1.2764 theory=1.4009 wave=0.9057 web=1.2519 wikidata=0.5242 world=0.9856 all=1.0455 places=983040
+EVENT lap 301 wakes locked-ring 1back[5.9] 2back[5.9] 4back[7.9]
+EVENT lap 302 rests 1back[5.9] 2back[7.9] 3back[9] 5back[9] by its odds, -6 bits
+EVENT lap 302 wakes 1back[5.9] 2back[7.9] 3back[9]
+EVENT lap 305 founds locked-ring 1back[whole] 2back[whole] 3back[whole] 4back[9] odds 34 bits
+EVENT lap 306 rests locked-ring 1back[5.9] 2back[5.9] 3back[5.9] 4back[whole] 5back[5] 6back[9], odds 9 bits
+EVENT lap 306 founds 1back[5.9] 2back[whole] 3back[5.9] 4back[5.9] 5back[5.9] 6back[5.9] 7back[7] 8back[9] odds 730 bits
+EVENT lap 307 rests 1back[whole] 2back[whole] 3back[7.9] 4back[9] by its odds, -21 bits
+EVENT lap 308 rests 1back[5.9] 2back[whole] 3back[5.9] 4back[5.9] 5back[5.9] 6back[5.9] 7back[7] 8back[5] by its odds, -66 bits
+EVENT lap 311 rests locked-ring 1back[5.9] 2back[7.9] 3back[9] by its odds, -51 bits
+EVENT lap 313 rests locked-ring 1back[5.9] 2back[5] 3back[5.9] 4back[9] 5back[5] 6back[7.9] 7back[7.9] 8back[9] by its odds, -21 bits
+EVENT lap 315 founds 1back[whole] 2back[whole] 3back[whole] 4back[whole] 5back[5.9] 6back[5] odds 304 bits
+EVENT lap 316 founds 1back[whole] 2back[7.9] 3back[7] odds 178 bits
+EVENT lap 317 rests 1back[whole] 2back[whole] 3back[whole] 4back[whole] 5back[5.9] by its odds, -96 bits
+EVENT lap 317 founds locked-ring 1back[5.9] 2back[5.9] 8back[5] odds 10 bits
+EVENT lap 317 wakes locked-ring 1back[5.9] 2back[5.9] 3back[5.9] 4back[whole] 5back[5] 6back[9]
+EVENT lap 318 founds locked-ring 1back[5.9] 2back[5.9] 3back[7] odds 29 bits
+EVENT lap 327 rests 1back[5.9] 2back[7.9] by its odds, -66 bits
+EVENT lap 331 rests locked-ring 1back[5.9] 2back[5.9] 3back[7] by its odds, -66 bits
+EVENT lap 331 founds locked-ring 1back[5.9] 2back[whole] 3back[5.9] 4back[whole] 5back[5.9] odds 157 bits
+EVENT lap 332 wakes 1back[whole] 2back[whole] 3back[whole] 4back[whole] 5back[5.9]
+EVENT lap 336 founds 1back[whole] 2back[7.9] 3back[7] 4back[9] odds 150 bits
+EVENT lap 338 rests locked-ring 1back[5.9] 2back[5.9] 8back[5] by its odds, -6 bits
+EVENT lap 338 founds locked-ring 1back[whole] 2back[5.9] 3back[7.9] odds 102 bits
+EVENT lap 339 rests locked-ring 1back[whole] 2back[whole] 3back[whole] 4back[9] by its odds, -321 bits
+EVENT lap 340 wakes 1back[5.9] 2back[whole] 3back[5.9] 4back[5.9] 5back[5.9] 6back[5.9] 7back[7] 8back[5]
+EVENT lap 342 rests 1back[whole] 2back[7.9] 3back[7] by its odds, -36 bits
+EVENT lap 343 founds 1back[5.9] 2back[7.9] 3back[9] 4back[5.9] 5back[9] odds 240 bits
+EVENT lap 343 wakes locked-ring 1back[whole] 2back[whole] 3back[whole] 4back[9]
+LAP 350 octets=344064000 standing=39 founded=105 rested=67 fill=0.6836 particles=0 l1_bits=0.000 ms_in=0 ms_card=224 ms=243 acts=0.5065 books=1.5127 code=0.8695 logic=0.7086 raster=0.5959 science=1.2412 theory=1.2814 wave=1.2459 web=1.2588 wikidata=0.5681 world=0.9849 all=1.0123 places=983040
+EVENT lap 350 founds 1back[whole] 2back[whole] 3back[7.9] 5back[7] odds 17 bits
+EVENT lap 351 wakes locked-ring 1back[5.9] 2back[5.9] 3back[7]
+EVENT lap 353 rests 1back[whole] 2back[7.9] 3back[7] 4back[9] by its odds, -171 bits
+EVENT lap 354 founds 1back[5.9] 2back[whole] 3back[5.9] 4back[whole] 5back[5.9] 6back[5.9] 7back[7] 8back[9] odds 203 bits
+EVENT lap 355 wakes locked-ring 1back[5.9] 2back[5] 3back[5.9] 4back[9] 5back[5] 6back[7.9] 7back[7.9] 8back[9]
+EVENT lap 356 rests 1back[whole] 2back[whole] 3back[whole] 4back[whole] 5back[5.9] 6back[5] by its odds, -36 bits
+EVENT lap 359 founds locked-ring 1back[5.9] 2back[5.9] 8back[7] odds 27 bits
+EVENT lap 362 founds locked-ring 1back[5.9] 2back[5] 3back[5.9] 4back[9] 5back[5] 6back[7.9] 7back[5.7] 8back[9] odds 41 bits
+EVENT lap 363 wakes 1back[whole] 2back[whole] 3back[whole] 4back[whole] 5back[5.9] 6back[5]
+EVENT lap 365 rests locked-ring 1back[5.9] 2back[whole] 3back[5.9] 4back[whole] 5back[5.9] by its odds, -246 bits
+EVENT lap 367 wakes locked-ring 1back[5.9] 2back[5.9] 8back[5]
+EVENT lap 368 rests locked-ring 1back[5.9] 2back[5.9] 8back[7] by its odds, -21 bits
+EVENT lap 370 founds locked-ring 1back[5.9] 2back[5.9] 5back[9] odds 101 bits
+EVENT lap 371 founds 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[5] 8back[9] odds 369 bits
+EVENT lap 373 rests 1back[5.9] 2back[whole] 3back[5.9] 4back[whole] 5back[5.9] 6back[5.9] 7back[7] 8back[9] by its odds, -276 bits
+EVENT lap 382 rests 1back[whole] 2back[whole] 3back[7.9] 5back[7] by its odds, -6 bits
+EVENT lap 383 founds 1back[5.9] 2back[7.9] 3back[9] 4back[5.7] 5back[9] odds 153 bits
+EVENT lap 384 wakes 1back[5.9] 2back[whole] 3back[5.9] 4back[whole] 5back[5.9] 6back[5.9] 7back[7] 8back[9]
+EVENT lap 385 wakes locked-ring 1back[5.9] 2back[whole] 3back[5.9] 4back[whole] 5back[5.9]
+EVENT lap 386 founds 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[5] 7back[9] 8back[9] odds 341 bits
+EVENT lap 389 rests locked-ring 1back[5.9] 2back[5.9] 5back[9] by its odds, -36 bits
+EVENT lap 392 rests 1back[5.9] 2back[7.9] 3back[9] 4back[5.9] 5back[9] by its odds, -51 bits
+LAP 400 octets=393216000 standing=38 founded=112 rested=75 fill=0.7039 particles=0 l1_bits=0.000 ms_in=0 ms_card=232 ms=254 acts=0.2760 books=1.4441 code=0.8126 logic=0.7801 raster=0.6025 science=1.2408 theory=1.2818 wave=1.0146 web=1.2608 wikidata=0.5125 world=0.9912 all=0.9776 places=983040
+EVENT lap 402 rests locked-ring 1back[5.9] 2back[5] 3back[5.9] 4back[9] 5back[5] 6back[7.9] 7back[5.7] 8back[9] by its odds, -51 bits
+EVENT lap 404 founds locked-ring 1back[whole] 2back[5] 3back[5.9] 4back[9] 5back[5] 6back[7.9] 7back[7] 8back[9] odds 48 bits
+EVENT lap 414 founds 1back[5.9] 2back[whole] 3back[9] 4back[5.7] 5back[9] odds 175 bits
+EVENT lap 415 founds 1back[5.9] 2back[whole] 3back[5.9] 4back[5.9] 5back[whole] 6back[5.9] 7back[7] odds 227 bits
+EVENT lap 417 wakes 1back[whole] 2back[whole] 3back[7.9] 5back[7]
+EVENT lap 420 rests 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[5] 8back[9] by its odds, -141 bits
+EVENT lap 420 wakes locked-ring 1back[5.9] 2back[5.9] 8back[7]
+EVENT lap 423 wakes locked-ring 1back[5.9] 2back[5.9] 5back[9]
+EVENT lap 431 founds locked-ring 1back[whole] 2back[whole] 3back[5.9] 4back[5.9] 5back[whole] 6back[5.9] 7back[7] odds 160 bits
+EVENT lap 432 rests locked-ring 1back[whole] 2back[5] 3back[5.9] 4back[9] 5back[5] 6back[7.9] 7back[7] 8back[9] by its odds, -36 bits
+EVENT lap 437 rests 1back[5.9] 2back[whole] 3back[5.9] 4back[5.9] 5back[whole] 6back[5.9] 7back[7] by its odds, -186 bits
+EVENT lap 437 founds 1back[whole] 2back[5] 3back[5.9] odds 80 bits
+EVENT lap 438 founds locked-ring 1back[whole] 3back[5.9] 8back[7] odds 157 bits
+EVENT lap 438 wakes 1back[whole] 2back[whole] 3back[7.9] 4back[9]
+EVENT lap 442 wakes 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[5] 8back[9]
+EVENT lap 445 rests 1back[whole] 2back[5] 3back[5.9], odds 204 bits
+EVENT lap 445 founds 1back[5.9] 2back[7.9] 3back[9] 4back[5] 5back[9] 7back[9] odds 483 bits
+LAP 450 octets=442368000 standing=40 founded=119 rested=80 fill=0.7055 particles=0 l1_bits=0.000 ms_in=0 ms_card=234 ms=256 acts=0.5466 books=1.5810 code=0.8872 logic=0.7911 raster=0.6094 science=1.2589 theory=1.2078 wave=0.6705 web=1.2622 wikidata=0.5564 world=0.9829 all=1.0054 places=983040
+EVENT lap 455 wakes 1back[5.9] 2back[whole] 3back[5.9] 4back[5.9] 5back[whole] 6back[5.9] 7back[7]
+EVENT lap 459 rests locked-ring 1back[whole] 3back[5.9] 8back[7], odds 39 bits
+EVENT lap 459 founds 1back[5.9] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[5.9] 7back[7] 8back[9] odds 217 bits
+EVENT lap 459 wakes locked-ring 1back[5.9] 2back[5] 3back[5.9] 4back[9] 5back[5] 6back[7.9] 7back[5.7] 8back[9]
+EVENT lap 460 rests 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[5.9] 7back[7] 8back[9] by its odds, -81 bits
+EVENT lap 462 rests locked-ring 1back[whole] 2back[whole] 3back[5.9] 4back[5.9] 5back[whole] 6back[5.9] 7back[7] by its odds, -21 bits
+EVENT lap 463 wakes 1back[5.9] 2back[7.9] 3back[9] 4back[5.9] 5back[9]
+EVENT lap 464 wakes 1back[whole] 2back[5] 3back[5.9]
+EVENT lap 465 wakes locked-ring 1back[whole] 3back[5.9] 8back[7]
+EVENT lap 466 founds locked-ring 1back[5.9] 2back[5] 3back[5.9] 4back[5.9] 5back[5] odds 311 bits
+EVENT lap 466 founds 1back[5.9] 2back[whole] 3back[9] 4back[5] 5back[9] odds 305 bits
+EVENT lap 467 rests 1back[5.9] 2back[7.9] 3back[9] 4back[5] 5back[9] 7back[9] by its odds, -51 bits
+EVENT lap 472 wakes 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[5.9] 7back[7] 8back[9]
+EVENT lap 476 rests 1back[5.9] 2back[whole] 3back[9] 4back[5.7] 5back[9] by its odds, -96 bits
+EVENT lap 477 founds locked-ring 1back[5.9] 2back[whole] 3back[9] 4back[5.7] 5back[9] 6back[9] odds 45 bits
+EVENT lap 478 founds 1back[5.9] 2back[whole] 3back[5.9] 4back[5.9] 5back[5.9] 6back[5.9] 7back[7.9] odds 185 bits
+EVENT lap 479 wakes locked-ring 1back[whole] 2back[5] 3back[5.9] 4back[9] 5back[5] 6back[7.9] 7back[7] 8back[9]
+EVENT lap 480 rests locked-ring 1back[5.9] 2back[5] 3back[5.9] 4back[5.9] 5back[5] by its odds, -231 bits
+EVENT lap 487 founds 1back[whole] 2back[5.7] 3back[7.9] odds 112 bits
+EVENT lap 489 rests 8back[7] by its odds, -21 bits
+EVENT lap 490 wakes 1back[5.9] 2back[7.9] 3back[9] 4back[5] 5back[9] 7back[9]
+EVENT lap 493 rests 1back[5.9] 2back[whole] 3back[9] 4back[5] 5back[9] by its odds, -67 bits
+EVENT lap 495 founds locked-ring 1back[5.9] 2back[7.9] 3back[9] 4back[5] 5back[9] odds 178 bits
+EVENT lap 495 wakes locked-ring 1back[5.9] 2back[5] 3back[5.9] 4back[5.9] 5back[5]
+EVENT lap 499 rests locked-ring 1back[5.9] 2back[whole] 3back[9] 4back[5.7] 5back[9] 6back[9] by its odds, -201 bits
+EVENT lap 499 founds 1back[5.9] 2back[whole] 3back[5.9] 4back[5.9] 5back[5.9] 6back[5.9] 7back[5.7] 8back[9] odds 358 bits
+LAP 500 octets=491520000 standing=39 founded=127 rested=89 fill=0.7000 particles=0 l1_bits=0.000 ms_in=0 ms_card=232 ms=253 acts=0.9430 books=1.5530 code=0.8825 logic=0.8916 raster=0.6609 science=1.2066 theory=1.2503 wave=0.9306 web=1.2424 wikidata=0.5183 world=0.9824 all=1.0294 places=983040
+TRACE 500 t=1796559689245 host_cpu_ms=260 wall_ms=253 held_ms=0 decide_ms=0 purge_ms=19 cycles_m=40101,509593,434591,76656,66160 flow=0,0,0,0,0 marks=20:973666,65:319784,74:207878,61:191921,6e:185718,6f:173435,73:162958,69:160086 read=237530,127884,124848,79509,87243,70152,72220,57581,14526,27840,83707 navs= reach=0,0,0,0,0,6,96,166,1819,11373,900,10575,38743,2231,85047,23335,26177,0,782572 | 0,0,0,0,3,169,933,702,4766,25036,1297,18071,52987,2831,96784,26723,27868,0,724870 | 0,0,3,15,392,1379,4088,1329,7547,39363,1398,20978,55674,3015,99928,28196,28182,0,691553 holding=0,0,0,0,0,0,0,5,38,100,182,428,645,929,1244,1533,3238,3500,2451,3046,3979,4547,6102,8070,10659,16583,25973,18006,22857,27257,23329,26119,28290,26284,28621,38582,45173,66490,110804,427976,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 | 0,0,0,0,0,0,2,83,291,408,576,1164,1496,1926,2265,2989,4669,5404,5182,6554,7965,9332,11449,14178,17266,22312,29021,22177,26213,30935,27142,30555,31849,29742,32391,40897,46553,63993,100458,355603,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 | 0,0,0,3,9,11,159,495,874,1032,1645,2849,3235,3804,4404,5507,7225,8297,8518,9899,11599,13094,14634,16683,18832,22248,28580,23161,27884,32332,28706,31734,32529,29961,32222,39291,44564,59439,92412,325169,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+HELD 500 books=1.6524 code=1.3321 logic=1.0996 science=1.5090 theory=1.3942 web=1.4882 wikidata=1.1714 all=1.3774 places=108105
+SCORE 500 persist:acts whole=0/16 lines=0/1,0/2,0/2,0/2,0/4,0/5,0/3,0/1,0/6,0/6,0/1,0/5,0/1,0/2,0/4,0/2 units=0,3,0,0,0,0,1,18,3,0,0,1,0,3,0,10
+SCORE 500 persist:books whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,2,1,0,0,0,0,0,1,1,3,0,3,0,0
+SCORE 500 persist:code whole=0/16 lines=1/8,0/6,0/15,0/6,0/4,0/14,0/6,0/12,0/6,0/16,0/13,0/10,0/9,0/10,0/6,0/8 units=12,1,6,1,3,0,2,14,0,6,2,0,0,0,6,0
+SCORE 500 persist:logic whole=0/16 lines=0/9,1/7,0/5,0/5,0/7,0/5,0/9,0/11,0/5,0/5,0/5,0/4,0/5,0/10,0/5,0/7 units=1,1,5,0,1,0,2,2,0,1,0,0,0,9,0,1
+SCORE 500 persist:raster whole=0/16 lines=0/9,0/9,0/9,0/9,0/9,0/9,0/10,0/10,0/10,0/10,0/10,0/9,0/10,0/9,0/9,0/9 units=6,6,12,7,15,8,1,0,1,0,1,7,1,19,6,8
+SCORE 500 persist:science whole=0/16 lines=0/3,0/2,0/3,0/3,0/3,0/3,0/4,0/4,0/4,0/2,0/2,0/1,0/1,0/1,0/3,0/5 units=0,0,0,0,0,0,0,0,1,2,0,1,0,0,0,0
+SCORE 500 persist:theory whole=0/16 lines=0/4,0/4,0/4,0/4,0/4,0/4,0/3,0/3,0/4,0/4,0/3,0/4,0/3,0/3,0/4,0/3 units=1,1,0,0,1,0,1,0,1,0,1,1,3,0,1,1
+SCORE 500 persist:wave whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=1,0,3,0,1,1,0,0,10,0,0,0,1,1,0,0
+SCORE 500 persist:web whole=0/16 lines=0/4,0/10,0/4,0/6,0/3,0/4,0/3,0/19,0/4,0/6,0/2,0/3,0/7,0/4,0/7,0/6 units=0,0,0,1,0,1,0,2,0,0,3,0,1,0,3,0
+SCORE 500 persist:wikidata whole=0/16 lines=0/8,0/3,0/4,0/2,0/8,0/4,0/6,0/6,0/6,0/10,0/4,0/9,0/10,0/3,0/7,0/6 units=6,19,1,0,0,0,0,3,2,1,2,0,5,2,1,0
+SCORE 500 terrain:close whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=4,3,3,4,4,3,3,4,4,4,4,4,4,4,3,4
+SCORE 500 terrain:copy whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,2,0,0,0,0,0,0,0,2,0,0,0,0
+SCORE 500 terrain:difference whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,1,0,0,0,0,1,0,1,0,0
+SCORE 500 terrain:product whole=2/16 lines=0/1,0/1,1/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,1/1,0/1,0/1 units=1,0,1,1,0,0,0,0,0,0,0,0,0,1,1,0
+SCORE 500 terrain:reverse whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,3,0,0,0,0,2,0,0,0,0,6,4,0
+SCORE 500 terrain:sum whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0
+SCORE 500 world:unfolded-difference whole=0/16 lines=1/4,0/4,1/4,1/4,0/5,1/5,1/5,0/4,0/4,0/4,0/4,1/5,1/5,1/5,1/4,1/3 units=2,0,1,1,0,1,4,0,0,0,0,1,1,1,1,1
+SCORE 500 world:unfolded-product whole=0/16 lines=0/4,0/5,0/6,0/4,1/5,1/4,1/5,1/5,1/6,1/5,1/5,1/4,0/6,0/6,0/1,1/4 units=0,0,0,0,1,1,1,1,1,1,1,1,0,0,0,1
+SCORE 500 world:unfolded-quotient whole=0/16 lines=0/1,0/1,1/4,0/1,0/1,0/1,0/4,1/5,0/1,1/6,0/1,0/1,0/1,1/4,1/4,0/1 units=0,0,1,0,0,0,0,1,0,5,0,0,0,1,1,0
+SCORE 500 world:unfolded-sum whole=0/16 lines=0/5,1/5,1/3,1/4,1/4,1/4,0/1,1/3,0/4,0/1,1/5,0/5,0/3,0/5,1/5,0/5 units=0,1,1,1,1,1,0,1,0,0,1,0,0,0,1,0
+SCORE 500 world:worked-product whole=0/16 lines=0/8,0/8,1/17,1/14,1/14,1/17,0/11,1/17,1/11,0/17,1/11,1/14,1/11,0/8,0/8,0/14 units=0,0,1,1,1,1,0,2,1,0,1,1,1,0,0,0
+EVENT lap 503 founds locked-ring 1back[5.9] 2back[5.9] 3back[7] odds 16 bits
+EVENT lap 504 wakes 8back[7]
+EVENT lap 506 rests 1back[5.9] 2back[whole] 3back[5.9] 4back[5.9] 5back[5.9] 6back[5.9] 7back[7.9] by its odds, -66 bits
+EVENT lap 508 wakes locked-ring 1back[5.9] 2back[whole] 3back[9] 4back[5.7] 5back[9] 6back[9]
+EVENT lap 511 founds locked-ring 1back[5.9] 2back[5] 3back[5.9] 4back[7.9] 5back[5] 6back[7.9] 7back[7] 8back[9] odds 41 bits
+EVENT lap 512 rests locked-ring 1back[5.9] 2back[5.9] 3back[7] by its odds, -36 bits
+EVENT lap 513 rests 1back[5.9] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[5.9] 7back[7] 8back[9] by its odds, -126 bits
+EVENT lap 513 wakes 1back[5.9] 2back[whole] 3back[9] 4back[5] 5back[9]
+EVENT lap 514 founds 1back[whole] 2back[whole] 3back[whole] 4back[7.9] 5back[5.7] odds 256 bits
+EVENT lap 515 rests locked-ring 1back[5.9] 2back[7.9] 3back[9] 4back[5] 5back[9] by its odds, -156 bits
+EVENT lap 517 founds locked-ring 1back[5.9] 2back[whole] 3back[5.9] 4back[whole] 5back[5.9] 6back[5.9] 7back[5.7] 8back[9] odds 75 bits
+EVENT lap 519 founds 1back[whole] 2back[5.9] 3back[7.9] odds 116 bits
+EVENT lap 522 rests 1back[5.9] 2back[whole] 3back[5.9] 4back[5.9] 5back[5.9] 6back[5.9] 7back[5.7] 8back[9] by its odds, -216 bits
+EVENT lap 527 founds 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[9] 7back[7] odds 331 bits
+EVENT lap 534 rests locked-ring 1back[5.9] 2back[5] 3back[5.9] 4back[7.9] 5back[5] 6back[7.9] 7back[7] 8back[9] by its odds, -141 bits
+EVENT lap 537 wakes 1back[5.9] 2back[whole] 3back[5.9] 4back[5.9] 5back[5.9] 6back[5.9] 7back[7.9]
+EVENT lap 540 founds locked-ring 1back[whole] 2back[5.9] 3back[5.9] 4back[9] 5back[5] 6back[7.9] 7back[7] 8back[9] odds 162 bits
+LAP 550 octets=540672000 standing=40 founded=134 rested=95 fill=0.7181 particles=0 l1_bits=0.000 ms_in=0 ms_card=232 ms=253 acts=0.6879 books=1.5269 code=0.8301 logic=0.8343 raster=0.5910 science=1.2353 theory=1.1945 wave=1.0972 web=1.1871 wikidata=0.5202 world=0.9759 all=0.9967 places=983040
+EVENT lap 550 wakes 1back[5.9] 2back[whole] 3back[9] 4back[5.7] 5back[9]
+EVENT lap 551 wakes 1back[5.9] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[5.9] 7back[7] 8back[9]
+EVENT lap 553 wakes 1back[5.9] 2back[whole] 3back[5.9] 4back[5.9] 5back[5.9] 6back[5.9] 7back[5.7] 8back[9]
+EVENT lap 555 rests 1back[whole] 2back[5.9] 3back[7.9], odds 38 bits
+EVENT lap 555 founds locked-ring 7back[9] odds 115 bits
+EVENT lap 556 wakes locked-ring 1back[5.9] 2back[7.9] 3back[9] 4back[5] 5back[9]
+EVENT lap 557 rests locked-ring 1back[whole] 2back[5.9] 3back[5.9] 4back[9] 5back[5] 6back[7.9] 7back[7] 8back[9] by its odds, -246 bits
+EVENT lap 558 wakes locked-ring 1back[5.9] 2back[5.9] 3back[7]
+EVENT lap 561 rests 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[9] 7back[7] by its odds, -21 bits
+EVENT lap 561 founds 1back[5.9] 2back[whole] 3back[5.9] 4back[5.9] 5back[5.9] 6back[5.9] 7back[7] 8back[7] odds 540 bits
+EVENT lap 564 rests locked-ring 7back[9] by its odds, -111 bits
+EVENT lap 565 wakes locked-ring 7back[9]
+EVENT lap 576 rests 1back[5.9] 2back[whole] 3back[5.9] 4back[5.9] 5back[5.9] 6back[5.9] 7back[7] 8back[9] by its odds, -36 bits
+EVENT lap 576 founds locked-ring 1back[whole] 3back[5.9] 8back[5] odds 22 bits
+EVENT lap 577 founds locked-ring 1back[whole] 2back[5.9] 3back[5.9] 5back[7] odds 22 bits
+EVENT lap 580 founds 1back[5.9] 2back[5] 3back[5.9] 4back[5.9] 5back[5] 6back[7] odds 37 bits
+EVENT lap 583 rests 1back[whole] 2back[whole] 3back[whole] 4back[7.9] 5back[5.7] by its odds, -96 bits
+EVENT lap 585 rests locked-ring 1back[5.9] 2back[whole] 3back[5.9] 4back[whole] 5back[5.9] 6back[5.9] 7back[5.7] 8back[9] by its odds, -66 bits
+EVENT lap 585 wakes 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[9] 7back[7]
+EVENT lap 586 rests locked-ring 1back[whole] 3back[5.9] 8back[5] by its odds, -21 bits
+EVENT lap 586 wakes locked-ring 1back[whole] 2back[whole] 3back[5.9] 4back[5.9] 5back[whole] 6back[5.9] 7back[7]
+EVENT lap 587 founds locked-ring 1back[whole] 2back[5] 3back[5.9] 4back[9] 5back[5] 6back[7.9] 7back[7] 8back[9] odds 87 bits
+EVENT lap 593 founds 1back[whole] 2back[5] 3back[whole] odds 191 bits
+EVENT lap 595 founds 7back[7] odds 15 bits
+EVENT lap 595 wakes locked-ring 1back[5.9] 2back[5] 3back[5.9] 4back[7.9] 5back[5] 6back[7.9] 7back[7] 8back[9]
+LAP 600 octets=589824000 standing=40 founded=142 rested=103 fill=0.6783 particles=0 l1_bits=0.000 ms_in=0 ms_card=231 ms=252 acts=0.5359 books=1.6285 code=0.9135 logic=0.7224 raster=0.6157 science=1.2554 theory=1.2113 wave=0.8248 web=1.2708 wikidata=0.5104 world=0.9800 all=1.0096 places=983040
+EVENT lap 603 rests 1back[5.9] 2back[5] 3back[5.9] 4back[5.9] 5back[5] 6back[7], odds 114 bits
+EVENT lap 603 founds 1back[5.9] 2back[7.9] 3back[9] 4back[5.9] 5back[9] odds 470 bits
+EVENT lap 605 wakes 1back[whole] 2back[whole] 3back[whole] 4back[7.9] 5back[5.7]
+EVENT lap 605 wakes 1back[5.9] 2back[5] 3back[5.9] 4back[5.9] 5back[5] 6back[7]
+EVENT lap 607 rests 1back[5.9] 2back[7.9] 3back[9] 4back[5.7] 5back[9] by its odds, -351 bits
+EVENT lap 607 founds 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[5] 7back[9] 8back[7.9] odds 562 bits
+EVENT lap 608 rests locked-ring 1back[whole] 2back[5] 3back[5.9] 4back[9] 5back[5] 6back[7.9] 7back[7] 8back[9] by its odds, -96 bits
+EVENT lap 612 wakes 1back[5.9] 2back[7.9] 3back[9] 4back[5.7] 5back[9]
+EVENT lap 614 founds locked-ring 1back[5.9] 2back[whole] 3back[9] 4back[5.7] 5back[9] 7back[9] odds 100 bits
+EVENT lap 615 wakes locked-ring 1back[whole] 2back[5.9] 3back[5.9] 4back[9] 5back[5] 6back[7.9] 7back[7] 8back[9]
+EVENT lap 616 rests locked-ring 1back[whole] 2back[5.9] 3back[5.9] 5back[7] by its odds, -126 bits
+EVENT lap 624 founds 1back[5.9] 2back[whole] 3back[5.9] 4back[5.9] 5back[5.9] 6back[5.9] 7back[5.7] 8back[7] odds 34 bits
+EVENT lap 628 wakes locked-ring 1back[whole] 2back[5.9] 3back[5.9] 5back[7]
+EVENT lap 635 wakes 1back[whole] 2back[5.9] 3back[7.9]
+EVENT lap 638 rests 1back[whole] 2back[5] 3back[whole] by its odds, -21 bits
+EVENT lap 640 founds locked-ring 1back[5.9] 2back[5] 3back[5.9] 4back[9] 5back[5.7] 6back[7.9] 7back[7] 8back[9] odds 94 bits
+EVENT lap 642 rests locked-ring 1back[5.9] 2back[whole] 3back[9] 4back[5.7] 5back[9] 7back[9] by its odds, -51 bits
+EVENT lap 643 founds 1back[whole] 2back[5.9] 3back[7.9] odds 232 bits
+EVENT lap 644 rests 1back[5.9] 2back[whole] 3back[5.9] 4back[5.9] 5back[5.9] 6back[5.9] 7back[5.7] 8back[7] by its odds, -201 bits
+EVENT lap 645 wakes locked-ring 1back[5.9] 2back[whole] 3back[9] 4back[5.7] 5back[9] 7back[9]
+EVENT lap 647 founds 1back[whole] 2back[whole] 3back[whole] 4back[whole] 5back[5.9] 6back[5] 7back[9] 8back[9] odds 163 bits
+LAP 650 octets=638976000 standing=40 founded=149 rested=110 fill=0.7045 particles=0 l1_bits=0.000 ms_in=0 ms_card=231 ms=251 acts=0.3384 books=1.4811 code=0.9053 logic=0.8162 raster=0.5743 science=1.2424 theory=1.1660 wave=0.9199 web=1.2736 wikidata=0.5316 world=0.9489 all=0.9875 places=983040
+EVENT lap 652 rests 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[5] 7back[9] 8back[7.9] by its odds, -171 bits
+EVENT lap 654 wakes 1back[whole] 2back[5] 3back[whole]
+EVENT lap 655 wakes 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[5] 7back[9] 8back[7.9]
+EVENT lap 657 founds 1back[whole] 2back[whole] 3back[7.9] 4back[9] odds 68 bits
+EVENT lap 661 wakes 1back[5.9] 2back[whole] 3back[5.9] 4back[5.9] 5back[5.9] 6back[5.9] 7back[7] 8back[9]
+EVENT lap 663 wakes locked-ring 1back[whole] 2back[5] 3back[5.9] 4back[9] 5back[5] 6back[7.9] 7back[7] 8back[9]
+EVENT lap 670 rests 7back[7], odds 189 bits
+EVENT lap 670 founds 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[5] 7back[9] odds 205 bits
+EVENT lap 671 rests 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[5] 7back[9] 8back[9] by its odds, -276 bits
+EVENT lap 671 founds 1back[whole] 2back[5.7] 3back[whole] odds 230 bits
+EVENT lap 674 rests 1back[whole] 2back[5.9] 3back[7.9] by its odds, -111 bits
+EVENT lap 679 rests 1back[5.9] 2back[7.9] 3back[9] 4back[5.9] 5back[9] by its odds, -66 bits
+EVENT lap 681 rests 1back[whole] 2back[whole] 3back[whole] 4back[whole] 5back[5.9] 6back[5] 7back[9] 8back[9] by its odds, -51 bits
+EVENT lap 682 wakes 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[5] 7back[9] 8back[9]
+EVENT lap 684 founds 1back[whole] 2back[whole] 3back[whole] 4back[whole] 5back[5.9] 6back[5] odds 32 bits
+EVENT lap 686 founds locked-ring 1back[whole] 2back[whole] 3back[whole] odds 20 bits
+EVENT lap 688 wakes 1back[whole] 2back[5.9] 3back[7.9]
+EVENT lap 688 wakes 1back[5.9] 2back[whole] 3back[5.9] 4back[5.9] 5back[5.9] 6back[5.9] 7back[5.7] 8back[7]
+EVENT lap 688 wakes 7back[7]
+EVENT lap 689 rests locked-ring 1back[5.9] 2back[5] 3back[5.9] 4back[9] 5back[5.7] 6back[7.9] 7back[7] 8back[9] by its odds, -126 bits
+EVENT lap 689 founds 7back[7] odds 21 bits
+EVENT lap 689 wakes locked-ring 1back[whole] 3back[5.9] 8back[5]
+EVENT lap 690 founds locked-ring 1back[5.9] 2back[5.9] 3back[5.9] 4back[7] 6back[9] 8back[9] odds 82 bits
+EVENT lap 691 wakes 1back[5.9] 2back[7.9] 3back[9] 4back[5.9] 5back[9]
+EVENT lap 692 rests 1back[whole] 2back[whole] 3back[7.9] 4back[9], odds 39 bits
+EVENT lap 692 founds locked-ring 1back[whole] 3back[5.9] 8back[5] odds 89 bits
+EVENT lap 693 rests 7back[7], odds 114 bits
+EVENT lap 693 founds 1back[5.9] 2back[whole] 3back[5.9] 4back[5.9] 5back[5.9] 6back[5.9] 7back[7.9] odds 607 bits
+EVENT lap 694 rests locked-ring 1back[5.9] 2back[5.9] 3back[5.9] 4back[7] 6back[9] 8back[9] by its odds, -201 bits
+EVENT lap 699 rests 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[5] 7back[9] by its odds, -111 bits
+LAP 700 octets=688128000 standing=38 founded=158 rested=121 fill=0.6096 particles=0 l1_bits=0.000 ms_in=0 ms_card=222 ms=243 acts=0.9355 books=1.5297 code=0.8799 logic=0.7780 raster=0.6461 science=1.2749 theory=1.1988 wave=0.9542 web=1.2376 wikidata=0.5216 world=0.9880 all=1.0244 places=983040
+EVENT lap 703 rests locked-ring 1back[whole] 3back[5.9] 8back[5] by its odds, -141 bits
+EVENT lap 704 wakes 7back[7]
+EVENT lap 705 rests 1back[whole] 2back[5.7] 3back[whole] by its odds, -36 bits
+EVENT lap 705 founds 7back[7] odds 76 bits
+EVENT lap 706 wakes 1back[whole] 2back[whole] 3back[7.9] 4back[9]
+EVENT lap 715 wakes locked-ring 1back[5.9] 2back[5] 3back[5.9] 4back[9] 5back[5.7] 6back[7.9] 7back[7] 8back[9]
+EVENT lap 720 wakes 1back[whole] 2back[whole] 3back[whole] 4back[5.9] 5back[5.9] 6back[5] 7back[9]
+EVENT lap 721 rests locked-ring 1back[whole] 2back[5.9] 3back[7.9] by its odds, -66 bits
+EVENT lap 722 founds locked-ring 1back[5.9] 2back[5] 3back[5.9] 4back[9] 5back[5.9] 6back[7.9] 7back[7] 8back[9] odds 656 bits
+EVENT lap 722 founds 1back[5.9] 2back[7.9] 3back[9] 4back[5] 5back[9] 6back[9] odds 561 bits
+EVENT lap 722 wakes locked-ring 1back[5.9] 2back[5.9] 3back[5.9] 4back[7] 6back[9] 8back[9]
+EVENT lap 724 wakes locked-ring 1back[whole] 3back[5.9] 8back[5]
+EVENT lap 726 founds locked-ring 1back[5.9] 2back[5.9] 3back[5.9] 4back[7] 6back[9] 8back[9] odds 2 bits
+EVENT lap 731 rests 1back[5.9] 2back[whole] 3back[5.9] 4back[5.9] 5back[5.9] 6back[5.9] 7back[7.9] by its odds, -51 bits
+EVENT lap 731 wakes locked-ring 1back[whole] 2back[5.9] 3back[7.9]
+EVENT lap 738 founds 1back[5.9] 2back[7.9] 3back[9] 4back[5] 5back[9] 6back[5] odds 44 bits
+EVENT lap 739 founds locked-ring 1back[5.9] 2back[5] 3back[5.9] 4back[9] 5back[5] 6back[7.9] 7back[7.9] 8back[9] odds 21 bits
+EVENT lap 740 rests locked-ring 1back[5.9] 2back[5] 3back[5.9] 4back[9] 5back[5.9] 6back[7.9] 7back[7] 8back[9] by its odds, -111 bits
+EVENT lap 744 rests locked-ring 1back[5.9] 2back[5.9] 3back[5.9] 4back[7] 6back[9] 8back[9] by its odds, -81 bits
+EVENT lap 746 rests 1back[5.9] 2back[7.9] 3back[9] 4back[5] 5back[9] 6back[9] by its odds, -186 bits
+EVENT lap 749 wakes 1back[5.9] 2back[whole] 3back[5.9] 4back[5.9] 5back[5.9] 6back[5.9] 7back[7.9]
+LAP 750 octets=737280000 standing=37 founded=164 rested=128 fill=0.6281 particles=0 l1_bits=0.000 ms_in=0 ms_card=226 ms=250 acts=1.6967 books=1.4604 code=0.9045 logic=0.8498 raster=0.5731 science=1.1994 theory=1.1869 wave=0.9848 web=1.2513 wikidata=0.4945 world=0.9878 all=1.0681 places=983040
+TRACE 750 t=1796559752020 host_cpu_ms=250 wall_ms=250 held_ms=0 decide_ms=0 purge_ms=21 cycles_m=39192,495376,371602,107290,64216 flow=0,0,0,0,0 marks=20:961887,65:322923,74:208918,6e:186739,61:185779,6f:172226,73:167309,69:159352 read=226878,135630,130348,79841,83267,71038,72805,56682,15382,28949,82220 navs= reach=0,0,0,0,0,14,626,1857,5572,12088,3932,9496,34194,2020,26474,102925,0,0,783842 | 0,0,0,0,15,658,3807,3466,6980,18941,7313,15570,48309,2627,33378,114890,0,0,727086 | 0,0,1,18,1832,4648,6932,3267,7067,27333,10784,17830,52023,2852,36158,117807,0,0,694488 holding=0,0,0,0,0,0,0,0,5,34,90,120,315,811,1643,2286,3703,4198,3873,4497,4323,5794,6094,7937,21188,9879,13288,15576,19563,20703,28590,29782,43149,45193,51772,107922,127921,402791,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 | 0,0,0,0,0,0,0,3,65,257,356,548,1771,3646,4219,4054,5087,4793,4609,6006,6692,8989,10095,13224,24469,17587,20249,21097,24044,25453,33711,35443,48214,49206,54972,100898,115883,337400,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 | 0,0,0,0,1,2,9,150,501,1158,2427,3645,5344,5210,4523,4463,6088,6303,6885,8764,9974,12228,13899,16522,26227,20258,21675,22888,25743,27591,35614,36151,48897,47923,54068,91825,106522,309562,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+HELD 750 books=1.6459 code=1.3161 logic=1.0863 science=1.4905 theory=1.4165 web=1.4756 wikidata=1.1509 all=1.3668 places=108105
+SCORE 750 persist:acts whole=0/16 lines=0/1,0/2,0/2,0/2,0/4,0/5,0/3,0/1,0/6,0/6,0/1,0/5,0/1,0/2,0/4,0/2 units=0,6,0,0,0,0,1,7,3,0,0,0,0,3,0,7
+SCORE 750 persist:books whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,1,0,0,0,1,1,1,0,2,0,0
+SCORE 750 persist:code whole=0/16 lines=1/8,0/6,0/15,0/6,0/4,0/14,0/6,0/12,0/6,0/16,0/13,0/10,0/9,0/10,0/6,0/8 units=12,1,5,1,0,0,4,9,0,2,2,0,6,0,0,2
+SCORE 750 persist:logic whole=0/16 lines=0/9,0/7,0/5,0/5,0/7,0/5,0/9,0/11,0/5,0/5,0/5,0/4,0/5,0/10,0/5,0/7 units=13,0,6,1,1,1,2,2,0,2,2,0,0,9,0,1
+SCORE 750 persist:raster whole=0/16 lines=0/9,0/9,0/9,0/9,0/9,0/9,0/10,0/10,0/10,0/10,0/10,0/9,1/10,0/9,0/9,0/9 units=7,9,12,7,15,14,1,0,1,1,1,7,16,10,6,7
+SCORE 750 persist:science whole=0/16 lines=0/3,0/2,0/3,0/3,0/3,0/3,0/4,0/4,0/4,0/2,0/2,0/1,0/1,0/1,0/3,0/5 units=0,0,0,0,0,43,0,2,5,2,0,1,0,0,0,0
+SCORE 750 persist:theory whole=0/16 lines=0/4,0/4,0/4,0/4,0/4,0/4,0/3,0/3,0/4,0/4,0/3,0/4,0/3,0/3,0/4,0/3 units=0,1,0,0,0,1,0,0,0,0,1,0,2,0,1,1
+SCORE 750 persist:wave whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,4,4,0,1,1,0,0,10,1,1,0,0,1,4,1
+SCORE 750 persist:web whole=0/16 lines=0/4,0/10,0/4,0/6,0/3,0/4,0/3,0/19,0/4,0/6,0/2,0/3,0/7,0/4,0/7,0/6 units=0,4,0,1,0,1,0,2,1,0,0,0,2,0,7,0
+SCORE 750 persist:wikidata whole=0/16 lines=0/8,0/3,0/4,0/2,0/8,0/4,0/6,1/6,0/6,1/10,0/4,0/9,0/10,0/3,0/7,0/6 units=0,15,1,3,0,0,0,10,2,8,1,0,3,5,0,0
+SCORE 750 terrain:close whole=1/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,1/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=4,4,4,5,3,6,7,3,5,6,4,6,4,4,4,4
+SCORE 750 terrain:copy whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+SCORE 750 terrain:difference whole=0/16 lines=0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0
+SCORE 750 terrain:product whole=2/16 lines=0/1,0/1,1/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,1/1,0/1,0/1 units=0,0,1,0,1,0,0,0,0,0,0,0,0,1,0,0
+SCORE 750 terrain:reverse whole=1/16 lines=0/1,1/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=3,5,0,4,0,4,0,4,0,2,5,3,0,0,1,4
+SCORE 750 terrain:sum whole=1/16 lines=1/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1,0/1 units=2,0,2,0,0,0,0,1,0,1,0,0,0,0,1,0
+SCORE 750 world:unfolded-difference whole=0/16 lines=1/4,0/4,0/4,0/4,1/5,0/5,0/5,1/4,1/4,0/4,1/4,1/5,1/5,1/5,1/4,1/3 units=1,0,0,0,1,0,0,1,1,0,2,1,1,1,1,2
+SCORE 750 world:unfolded-product whole=0/16 lines=0/4,1/5,1/6,0/4,1/5,0/4,1/5,1/5,1/6,1/5,1/5,0/4,0/6,0/6,0/1,1/4 units=0,1,1,0,1,0,1,1,1,1,1,0,0,0,0,1
+SCORE 750 world:unfolded-quotient whole=0/16 lines=0/1,0/1,0/4,0/1,0/1,0/1,1/4,1/5,0/1,1/6,0/1,0/1,0/1,1/4,1/4,0/1 units=0,0,0,0,0,0,1,9,0,5,0,0,0,1,5,0
+SCORE 750 world:unfolded-sum whole=0/16 lines=1/5,1/5,1/3,1/4,1/4,1/4,0/1,1/3,1/4,0/1,1/5,1/5,0/3,0/5,1/5,1/5 units=1,2,1,1,1,1,0,1,1,0,3,1,0,0,1,1
+SCORE 750 world:worked-product whole=0/16 lines=1/8,0/8,0/17,0/14,0/14,0/17,0/11,0/17,0/11,1/17,0/11,0/14,1/11,0/8,0/8,0/14 units=1,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0
+LIVE_DONE laps=750 octets=737280000 s=183

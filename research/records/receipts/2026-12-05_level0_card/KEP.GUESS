@@ -1,0 +1,7 @@
+KEP (December 6, 05:10 PST). The arena with rest keeping a part's sites (the formal thread's correction to §4g): a part that rests
+leaves the section with its exponents, its sites stay unread and fade in their claim at contention (least charge times
+(1 - 2^-7)^n over their idle laps), and a part drawn again within 256 laps wakes as itself. K = arena=1 keep=1 fade=1 open=parent;
+W = the line (open=parent). Three paired seeds from nothing, 750 laps.
+Before (ARN7, §52): the arena V read 1.3666, 1.4247, 1.3762 at lap 750 (mean 1.3892, spread 0.058) against W's 1.3822, 1.3643,
+1.3636 (mean 1.3700, spread 0.019).
+Guess: K's mean within 0.005 of W's and its spread under 0.03 (rest stops re-paying a part's learning); parts wake in every seed.

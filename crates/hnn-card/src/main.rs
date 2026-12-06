@@ -440,6 +440,13 @@ fn live(args: &[String]) -> Res<()> {
     lvl.parent_learn = o.get("parent").is_some_and(|v| v == "learn");
     // `parent=counts`: the opening's mass on each ring read from the family's spread in its counts (the formal record's §4e)
     lvl.parent_counts = o.get("parent").is_some_and(|v| v == "counts");
+    // `still=N`: a second read form, the held rows' own, with its own exponents and opening mass, which learns on every N-th section
+    // read with no deposit and reads the held rows and the writer (the formal thread's answer of December 6, 12:06 UTC)
+    lvl.still = opt(&o, "still", 0);
+    // `fade=1`: a site's claim at contention is its charge faded by the laps since its last deposit (the formal record's §4g)
+    lvl.fade = o.get("fade").is_some_and(|v| v == "1");
+    // `keep=1`: under the arena a part that rests keeps its sites, fading, and wakes as itself when drawn again (the formal record's §4g)
+    lvl.keep_rested = o.get("keep").is_some_and(|v| v == "1");
     // `leak=N`: the collision's stores leak `2^-N` a tick (the read of `LEAK_BITS`, a picked width)
     if let Some(n) = o.get("leak").and_then(|v| v.parse::<u32>().ok()) {
         lvl.leak = holonics_hnn::level::Leak::with(n);
@@ -538,7 +545,17 @@ fn live(args: &[String]) -> Res<()> {
                 cl.dump = Some(format!("{out}_heat/lap{lap}.bin"));
             }
         }
+        // the still read's section: its form swapped in, stepped with no deposit
+        let quiet = lvl.still > 0 && (sec + 1) % lvl.still == 0;
+        if quiet {
+            lvl.swap_forms();
+            cl.nodep = true;
+        }
         let code = cl.section(&mut lvl, &input, true)?;
+        if quiet {
+            cl.nodep = false;
+            lvl.swap_forms();
+        }
         let tcard = ts.elapsed() - tin;
         // the tension each unit left behind in the section: the landmarks the founding draws navigators at
         lvl.landmarks.copy_from_slice(&cl.trace[level::TRACE_W - level::LANDMARKS..]);
@@ -561,7 +578,11 @@ fn live(args: &[String]) -> Res<()> {
             names.iter().zip(&sums).filter(|(_, e)| e.1 > 0).map(|(n, &e)| ((*n).to_string(), e)).collect();
         if (lvl.parent_learn || lvl.parent_counts) && (sec + 1) % 50 == 0 {
             let g: Vec<String> = lvl.parent_g.iter().map(|&g| format!("{:.3}", g as f64 / 65536.0)).collect();
-            println!("PARENT {} G={}", sec + 1, g.join(","));
+            // the still read's own mass beside the deposit read's
+            let still = lvl.other_face.as_ref().map_or(String::new(), |f| {
+                format!(" still={}", f.parent_g.iter().map(|&g| format!("{:.3}", g as f64 / 65536.0)).collect::<Vec<_>>().join(","))
+            });
+            println!("PARENT {} G={}{still}", sec + 1, g.join(","));
         }
         if let Some(w) = walk.as_mut() {
             let held: u64 = lvl.contacts.iter().map(|c| c.held).sum();
@@ -593,7 +614,14 @@ fn live(args: &[String]) -> Res<()> {
             }
         }
         let t_held = th.elapsed();
-        let dead = lvl.decide(measured, loos);
+        // every tenth lap each standing contact's live sites before the decision, as uid:sources:slots (founding's span, the formal
+        // thread's H1 of December 6, 12:56 UTC: whether deep contacts lose their sites before they rest)
+        if lvl.room_price.is_some() && (sec + 1) % 10 == 0 {
+            let v: Vec<String> = lvl.contacts.iter().filter(|c| c.standing).map(|c| format!("{}:{}:{}", c.uid, c.mask.count_ones(), c.held)).collect();
+            println!("HOLD {} {}", lvl.lap + 1, v.join(" "));
+        }
+        // a still lap's evidence is not founding's (the formal thread's ask of December 6, 12:35 UTC)
+        let dead = if quiet { lvl.pass_lap() } else { lvl.decide(measured, loos) };
         let t_decide = th.elapsed() - t_held;
         cl.purge(&dead, &lvl)?;
         let t_purge = th.elapsed() - t_held - t_decide;
@@ -671,6 +699,10 @@ fn live(args: &[String]) -> Res<()> {
             println!("SAVED {out}_at{}", lvl.lap);
         }
         if (sec + 1) % every == 0 || sec + 1 == sections {
+            // the held rows and the writer read in the still form where there is one
+            if lvl.still > 0 {
+                lvl.swap_forms();
+            }
             if !held.is_empty() {
                 let h = observe(&mut lvl, &mut cl, &held)?;
                 print_by(&format!("HELD {}", lvl.lap), &h);
@@ -683,6 +715,38 @@ fn live(args: &[String]) -> Res<()> {
                 save_writes(&format!("{out}/w_{}", lvl.lap), &panel, &w)?;
                 print_writes(&panel, &w, 1);
                 print_scores(lvl.lap, &panel, &w);
+            }
+            if lvl.still > 0 {
+                lvl.swap_forms();
+            }
+        }
+    }
+    // the two read forms side by side: each contact's exponents by ring and charge octave, the deposit read's then the still read's,
+    // and the face's own by ring and reach (the formal thread's ask of December 6, 12:35 UTC: their difference is a map of where the
+    // diet and the held rows part)
+    if lvl.still > 0 {
+        let x = |w: i32| format!("{:.3}", f64::from(w) / 65536.0);
+        for c in &lvl.contacts {
+            if let Some(o) = &c.other {
+                for k in 0..holonics_hnn::level::DIGITS {
+                    println!(
+                        "FORMS {} {} ring={k} sources={} deposit={} still={}",
+                        c.uid,
+                        c.describe(),
+                        c.mask.count_ones(),
+                        c.w[k].iter().map(|&w| x(w)).collect::<Vec<_>>().join(","),
+                        o.w[k].iter().map(|&w| x(w)).collect::<Vec<_>>().join(",")
+                    );
+                }
+            }
+        }
+        if let Some(f) = &lvl.other_face {
+            for k in 0..holonics_hnn::level::DIGITS {
+                println!(
+                    "FORMS face ring={k} deposit={} still={}",
+                    lvl.face_w[k].iter().map(|&w| x(w)).collect::<Vec<_>>().join(","),
+                    f.w[k].iter().map(|&w| x(w)).collect::<Vec<_>>().join(",")
+                );
             }
         }
     }
@@ -1032,17 +1096,22 @@ fn check(args: &[String]) -> Res<()> {
     cpu.parent_learn = gpu.parent_learn;
     gpu.parent_counts = opts(args).get("parent").is_some_and(|v| v == "counts");
     cpu.parent_counts = gpu.parent_counts;
+    // `fade=1`: the claim at contention faded by a site's idle laps, on both
+    gpu.fade = opts(args).get("fade").is_some_and(|v| v == "1");
+    cpu.fade = gpu.fade;
     gpu.contacts = cpu.contacts.clone();
     gpu.upper.contacts = cpu.upper.contacts.clone();
     gpu.upper.by_futures = cpu.upper.by_futures;
     gpu.next_uid = cpu.next_uid;
     let mut cl = level::CardLevel::new(&card, [20, 20, 20], 1, 1, places)?;
+    // `nodep=1`: the section learns with no deposit (the still read's), on both
+    cl.nodep = opts(args).get("nodep").is_some_and(|v| v == "1");
     // the CPU's section opens as the card's does (the card's opens inside `section`)
     cpu.open_section(u64::from(places));
     let mut hist = empty_history();
     let mut cpu_code = Vec::new();
     for (j, &u) in text.iter().enumerate() {
-        let read = Read { learn: true, measure: j >= places as usize / 2, loo: j & 3 == 0 };
+        let read = Read { learn: true, measure: j >= places as usize / 2, loo: j & 3 == 0, deposit: !cl.nodep };
         let c = cpu.place(&hist, u, read);
         cpu_code.push(c);
         push(&mut hist, u, c);

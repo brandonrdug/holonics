@@ -34,7 +34,7 @@ fn main() {
         for reg in 0..3 {
             let mut hist = empty_history();
             for &u in &diet[reg][p * PASSAGE..(p + 1) * PASSAGE] {
-                let read = Read { learn: true, measure: in_lap >= LAP / 2, loo: places & 3 == 0 };
+                let read = Read { learn: true, measure: in_lap >= LAP / 2, loo: places & 3 == 0, deposit: true };
                 let c = m.place(&hist, u, read);
                 acc[reg][p * 10 / npass] += c;
                 cnt[reg][p * 10 / npass] += 1;
@@ -68,7 +68,7 @@ fn main() {
             for pas in held[reg].chunks(PASSAGE) {
                 let mut hist = empty_history();
                 for &u in pas {
-                    let c = m.place(&hist, u, Read { learn, measure: false, loo: false });
+                    let c = m.place(&hist, u, Read { learn, measure: false, loo: false, deposit: true });
                     tot += c;
                     n += 1;
                     push(&mut hist, u, c);

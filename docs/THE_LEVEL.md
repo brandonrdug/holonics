@@ -33,10 +33,12 @@ closure         where news(t-1) > news(t-2) and news(t-1) >= news(t), the octet 
 contact s       a set of base sources: (lag, ring) sites of the units behind, and the locked ring; its site at a place: their tuple
                 (a contact that reads the locked ring has no site where no ring holds charge)
 site key        hash(contact, its site, the sites of this unit already released, the ring)        the word released site by site
-site store      c_s[r] += 1 where site r of the next unit arrived; every count of the site halves when one fills at 255
+site store      c_s[r] += 1 where site r of the next unit arrived; every count of the site halves when one fills at 255; counts are
+                16 bits, two to a word (a plain atomic add needs the room above a count), and the high half of a site's last
+                count word (every ring is odd) holds the lap of its last deposit where `fade=1`
                 charge in  =  charge held  +  charge released by halving                         (test: a_site_store_balances...)
 upkeep          a site not held when reached is founded in an empty slot of its window, else in the slot of least charge,
-                whose site is displaced
+                whose site is displaced; where `fade=1` a site's charge is read through (1 - 2^-7)^n over its n idle laps
 face            ell_s(r)  =  log2( (8 c_s[r] + 1) / (8 C_s + n) )                  the site's ratio, a count of zero at an eighth of one
                 z(r)      =  F_k(a) * sum over standing contacts with a site of  w_s,b * (ell_s(r) - ell_ref(s)(r))
                              b: the site's charge octave; ref(s): the deepest standing contact whose sources are a proper part of
@@ -91,11 +93,11 @@ code does not know loads resting. `hnn part STATE` prints it.
 | Command | Does |
 |---|---|
 | `found OUT [rooms=a,b,c]` | a new state, the empty contact alone |
-| `live OUT STORE [from=STATE] [masks=STATE [extra=HEX,...]] [upper=K [futures=1]] [sections=N] [held=TSV] [panel=TSV] [every=E] [write=N] [save_at=L,...] [navigators=1] [reader=1|2] [fuse=1 [leak=N] [heat=L,...] [open=family]] [open=parent [parent=learn|counts]] [arena=1] [seed=S]` | reads her store's diet on the card, a lap a section; every `E` laps her held rows and the panel's writes; `masks` gives a saved state's structure by command, founding off, with `extra` contacts beside it; `navigators=1` puts navigators in the founding's pool; `reader=1` reads her store as line L's pass did: each slice on its golden walk, the slice read next by its clock over its share of her news, no draw; `reader=2` reads next the slice whose read is worth most, `q_s tau_s d_s / (2 N_s^2)`, its retained mass leaked over its lifetime (the line's walk, level-0 record §48); `fuse=1` steps each exponent as a collision with its store's mass and charge and fuses the blocks by adding them, `leak=N` its leak `2^-N` a tick, `heat=L,...` writes each block's adds of laps `L - 8`, `L - 1` and `L` for `tools/excess_heat.py`, `open=family` opens a fresh exponent at its family's barycentre with mass one over its spread; `open=parent` opens each site of a contact that extends another at the parent site's law (the line's, level-0 record §51), `parent=learn` steps its mass by the face's code and `parent=counts` reads it from the family's spread in its counts (§53, both off); `arena=1` founds by the arena (level-0 record §50); `seed=S` also seeds founding's draws |
+| `live OUT STORE [from=STATE] [masks=STATE [extra=HEX,...]] [upper=K [futures=1]] [sections=N] [held=TSV] [panel=TSV] [every=E] [write=N] [save_at=L,...] [navigators=1] [reader=1|2] [fuse=1 [leak=N] [heat=L,...] [open=family]] [open=parent [parent=learn|counts]] [still=N] [arena=1 [keep=1]] [fade=1] [seed=S]` | reads her store's diet on the card, a lap a section; every `E` laps her held rows and the panel's writes; `masks` gives a saved state's structure by command, founding off, with `extra` contacts beside it; `navigators=1` puts navigators in the founding's pool; `reader=1` reads her store as line L's pass did: each slice on its golden walk, the slice read next by its clock over its share of her news, no draw; `reader=2` reads next the slice whose read is worth most, `q_s tau_s d_s / (2 N_s^2)`, its retained mass leaked over its lifetime (the line's walk, level-0 record §48); `fuse=1` steps each exponent as a collision with its store's mass and charge and fuses the blocks by adding them, `leak=N` its leak `2^-N` a tick, `heat=L,...` writes each block's adds of laps `L - 8`, `L - 1` and `L` for `tools/excess_heat.py`, `open=family` opens a fresh exponent at its family's barycentre with mass one over its spread; `open=parent` opens each site of a contact that extends another at the parent site's law (the line's, level-0 record §51), `parent=learn` steps its mass by the face's code and `parent=counts` reads it from the family's spread in its counts (§53, both off); `still=N` gives the held rows and the writer their own read form, its exponents and opening mass learned on every `N`-th section read with no deposit, founding skipping those sections (the line's at 16, §56); `arena=1` founds by the arena (level-0 record §50), `keep=1` lets a part that rests keep its sites and wake as itself (§55); `fade=1` fades a site's claim at contention by its idle laps, each deposit stamping its lap (§55); `seed=S` also seeds founding's draws |
 | `write STATE PANEL N OUT` | each prompt of the panel continued `N` places |
 | `observe STATE HELD [live] [tail=1] [probe=1] [joints=1]` | her held rows by slice, with no deposit; with `live`, each row alone, depositing as she reads; with `tail=1`, on the CPU, the face's mass on octets past 0x7F and control octets beside their share; with `probe=1`, on the card, the face's code and its mass on octets that are no text at every place, by slice and by reach; with `joints=1`, on the CPU's threads, the code with the face's coefficients as read and at the counting numbers, each with the learned exponents and with every exponent one |
 | `part STATE` | the state's parts |
-| `check [by_gain=0] [transport=1] [fuse=1] [open=parent [parent=learn|counts]]` | the CPU reference against the card on one small stream |
+| `check [by_gain=0] [transport=1] [fuse=1] [open=parent [parent=learn|counts]] [fade=1] [nodep=1]` | the CPU reference against the card on one small stream |
 
 ## What the level does not hold yet
 
@@ -107,7 +109,8 @@ code does not know loads resting. `hnn part STATE` prints it.
   not recur is not charged for its slot over time. Stores a quarter the size read her held rows 0.07 nats worse (December 5), so a
   site's upkeep is the next law of the stores.
 - **One lock, no supply.** The locked ring takes all; the supply that pays for locks and the share between rings (two tubes) are owed.
-- **Rest without waking.** A rested contact's sites are emptied; the law of waking is owed.
+- **Rest without waking.** A rested contact's sites are emptied; under the arena `keep=1` keeps them, fading, for the part to wake to
+  (§55, off with the arena).
 - **The face's tail.** After plain text the face gives octets that are no text (past 0x7F, control) about a percent of its mass,
   three to a hundred times how often they come in most slices, and a write leaves its prompt at the first such octet it draws (12 to
   256 characters in at 2.7 G octets); past it every context is one the stores hold from raster and sound. A leading digit in the

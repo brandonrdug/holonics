@@ -86,13 +86,20 @@ struct Contacts {
     popen: [u32; DIGITS],
     plearn: u32,
     pcount: u32,
+    /// A site's claim at contention faded by its idle laps (`Level::fade`): on, the lap each deposit stamps (mod 256), and the fade
+    /// over `n` laps on `2^-16` (`site_fades`).
+    fade: u32,
+    lap: u32,
+    fades: [u32; 256],
+    /// A section that learns with no deposit (`CardLevel::nodep`; the still read's sections, `Level::still`).
+    nodep: u32,
 }
 
 crate::arg!(Tables, Tables1, KLeak);
 
 impl Default for Contacts {
     fn default() -> Self {
-        Contacts { uid: [0; MAXC], mask: [0; MAXC], seed: [0; MAXC], standing: [0; MAXC], n: 0, reach: 0, refi: [255; MAXC], gain: 0, transport: 0, navs: [0; NAVS], nslot: [0; MAXC], whole: 0, popen: [0; DIGITS], plearn: 0, pcount: 0 }
+        Contacts { uid: [0; MAXC], mask: [0; MAXC], seed: [0; MAXC], standing: [0; MAXC], n: 0, reach: 0, refi: [255; MAXC], gain: 0, transport: 0, navs: [0; NAVS], nslot: [0; MAXC], whole: 0, popen: [0; DIGITS], plearn: 0, pcount: 0, fade: 0, lap: 0, fades: [0; 256], nodep: 0 }
     }
 }
 
@@ -110,6 +117,8 @@ pub struct CardLevel<'c> {
     octet_of: Buffer<u8>,
     pub blocks: u32,
     pub warps: u32,
+    /// The next sections learn with no deposit (the still read's, `Level::still`).
+    pub nodep: bool,
     pub places: u32,
     hist: Buffer<u32>,
     delays: Buffer<u32>,
@@ -223,6 +232,7 @@ impl<'c> CardLevel<'c> {
             dump: None,
             cycles: [0; 5],
             turn: [0; 2],
+            nodep: false,
             trace: vec![0; TRACE_W],
         })
     }
@@ -560,6 +570,14 @@ impl<'c> CardLevel<'c> {
         }
         cs.plearn = u32::from(level.parent_open && level.parent_learn);
         cs.pcount = u32::from(level.parent_open && level.parent_counts);
+        cs.nodep = u32::from(self.nodep);
+        if level.fade {
+            cs.fade = 1;
+            cs.lap = level.lap & u32::from(u8::MAX);
+            for (f, &v) in cs.fades.iter_mut().zip(&level.fades) {
+                *f = u32::try_from(v).unwrap_or(u32::MAX);
+            }
+        }
         if level.by_gain || level.transport || level.parent_open {
             for (i, r) in level.references().into_iter().enumerate() {
                 cs.refi[i] = r.map_or(255, |j| j as u32);

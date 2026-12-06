@@ -1,0 +1,50 @@
+PAK N exit=0 all=1.3913 all=1.3709  whole=2 ms=243.8
+PAK O exit=0 all=1.3922 all=1.3692  whole=2 ms=136.8
+PAKV V1 exit=0 all=1.4910  whole= ms=243.5
+PAKV V2 exit=0 all=1.4937  whole= ms=136.8
+PAKV O1 exit=0 all=1.4917  whole= ms=135.9
+PAKV V3 exit=0 all=1.4906  whole= ms=268.2
+REL R exit=0 all=1.3941 all=1.3730  whole=3 ms=438.6
+REL C exit=0 all=1.3939 all=1.3696  whole=3 ms=155.0
+RELT NC exit=0 all=1.4933  whole= ms=212.6
+RELT RC exit=0 all=1.4935  whole= ms=448.3
+RELT C0 exit=0 all=1.4917  whole= ms=149.8
+RELT RD exit=0 all=1.4930  whole= ms=425.1
+REL2 A exit=0 all=1.4265 all=1.4033  whole=2 ms=262.1
+REL2 R exit=0 all=1.3934 all=1.3713  whole=1 ms=244.0
+REL2 C exit=0 all=1.3931 all=1.3693  whole=3 ms=151.6
+REL3 B exit=0 all=1.3948 all=1.3730  whole=2 ms=244.1
+REL3 H exit=0 all=1.4475 all=1.4339  whole=2 ms=255.7
+MAS T exit=0 all=1.4170 all=1.3799  whole=2 ms=184.5
+MAS L exit=0 all=1.3988 all=1.3760  whole=2 ms=184.5
+MAS C exit=0 all=1.3934 all=1.3702  whole=3 ms=151.9
+FAD F exit=0 all=1.3936 all=1.3694  whole=2 ms=138.7
+FAD C exit=0 all=1.3942 all=1.3706  whole=2 ms=137.8
+KEP K1 exit=0 all=1.4175 all=1.3899 all=1.3614  whole=0 standing=40 founded=149 rested=110 wakes=90
+KEP W1 exit=0 all=1.4654 all=1.4092 all=1.3889  whole=1 standing=40 founded=94 rested=55 wakes=0
+KEP K2 exit=0 all=1.4529 all=1.4208 all=1.4126  whole=4 standing=40 founded=77 rested=38 wakes=27
+KEP W2 exit=0 all=1.4544 all=1.4012 all=1.3802  whole=3 standing=40 founded=102 rested=63 wakes=0
+KEP K3 exit=0 all=1.4029 all=1.3774 all=1.3668  whole=5 standing=37 founded=164 rested=128 wakes=103
+KEP W3 exit=0 all=1.4485 all=1.3962 all=1.3679  whole=2 standing=40 founded=89 rested=50 wakes=0
+STL check open=parent: CHECK places=4096 differ=0 contacts_differ=0 level1_differ=0 writes_differ=0 cpu_bits=17074 card_bits=17074
+STL check open=parent nodep=1: CHECK places=4096 differ=0 contacts_differ=0 level1_differ=0 writes_differ=0 cpu_bits=32761 card_bits=32761
+STL check nodep=1: CHECK places=4096 differ=0 contacts_differ=0 level1_differ=0 writes_differ=0 cpu_bits=32761 card_bits=32761
+STL check open=parent fuse=1 nodep=1: CHECK places=4096 differ=0 contacts_differ=0 level1_differ=0 writes_differ=0 cpu_bits=32761 card_bits=32761
+STL S exit=0 all=1.3873 all=1.3678  whole=2 ms=168.0
+STL2 S2 exit=0 all=1.3884 all=1.3678  whole=2 ms=168.4
+STL2 S8 exit=0 all=1.3925 all=1.3706  whole=3 ms=162.8
+STL2 F16 exit=0 all=1.3888 all=1.3677  whole=2 ms=134.6
+STL3 F16b exit=0 all=1.3886 all=1.3662  whole=2 ms=134.5
+STL3 Sb exit=0 all=1.3884 all=1.3691  whole=2 ms=168.5
+STN Q1 exit=0 all=1.4556 all=1.4086 all=1.3855  whole=2 standing=40 founded=108 rested=69
+STN W1 exit=0 all=1.4665 all=1.4074 all=1.3760  whole=3 standing=40 founded=97 rested=58
+STN Q2 exit=0 all=1.4911 all=1.4295 all=1.4069  whole=1 standing=40 founded=91 rested=52
+STN W2 exit=0 all=1.5130 all=1.4463 all=1.4296  whole=3 standing=40 founded=83 rested=44
+STN Q3 exit=0 all=1.4722 all=1.4084 all=1.3837  whole=3 standing=40 founded=88 rested=49
+STN W3 exit=0 all=1.4544 all=1.4041 all=1.3853  whole=3 standing=40 founded=88 rested=49
+STO Q1 exit=0 all=1.4851 all=1.4306 all=1.4112  whole=2 standing=40 founded=89 rested=50
+STO W1 exit=0 all=1.4919 all=1.4227 all=1.4020  whole=2 standing=40 founded=93 rested=54
+STO Q2 exit=0 all=1.4392 all=1.3947 all=1.3753  whole=2 standing=40 founded=92 rested=53
+STO W2 exit=0 all=1.5536 all=1.4857 all=1.4747  whole=2 standing=40 founded=81 rested=42
+STO Q3 exit=0 all=1.5989 all=1.4437 all=1.4230  whole=3 standing=40 founded=95 rested=56
+STO W3 exit=0 all=1.4837 all=1.4256 all=1.4073  whole=3 standing=40 founded=91 rested=52

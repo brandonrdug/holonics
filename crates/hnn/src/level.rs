@@ -39,6 +39,12 @@ pub const REACH: usize = MOST_SOURCES as usize + 1;
 /// where a halving of the stores cost her diet 0.024 nats (0.035 bits) a place, so a share `f` of the slots costs about `0.050 f` bits.
 /// A measured number handed in: owed as a store's own state, its marginal value read from the sites it displaces (gap 3).
 pub const ROOM_PRICE: i64 = 3300;
+/// A site's idle fade: the stand/rest switch's contraction `1 - 2^(1 - SITE_SWITCH_BITS)` a lap it stands untouched (the formal
+/// thread's record of December 6, §4f and its correction to §4g; its rate `agent-inferred` there).
+pub const SITE_SWITCH_BITS: u32 = 8;
+/// A site's stamp, the lap of its last deposit mod 256: the upper byte of its last count word, whose high half holds no count
+/// (every ring is odd).
+const STAMP_AT: u32 = u16::BITS + u8::BITS;
 
 const ONE: i64 = 1 << FACE_BITS;
 
@@ -95,6 +101,7 @@ impl Sites {
     }
     /// A store for a ring of `m` sites.
     pub fn of(m: usize, room: u32) -> Sites {
+        assert!(m % 2 == 1, "a ring of odd sites leaves its last count word's high half for the site's stamp");
         Sites { m, room, words: vec![0; slot_width(m) << room], made: 0, displaced: 0, displaced_charge: 0 }
     }
     fn mask(&self) -> usize {
@@ -128,6 +135,12 @@ impl Sites {
     }
     /// A slot for a new site: an empty one in the window, else the one of least charge, whose site is displaced.
     pub fn make(&mut self, key: u64, uid: u16) -> usize {
+        self.make_at(key, uid, 0, None)
+    }
+    /// A slot for a new site made at lap `lap`: an empty one in the window, else the one of least claim, whose site is displaced. A
+    /// site's claim is its charge, faded where `fade` is given by its idle laps since its stamp (`site_fades`):
+    /// `W (1 - 2a)^n`, the switch's contraction over the laps it stood untouched (the formal thread's correction to §4g).
+    pub fn make_at(&mut self, key: u64, uid: u16, lap: u8, fade: Option<&[u64]>) -> usize {
         let home = key as usize;
         let mut best = usize::MAX;
         let mut least = u32::MAX;
@@ -138,7 +151,11 @@ impl Sites {
                 least = u32::MAX;
                 break;
             }
-            let c = self.charge(s);
+            let w = self.charge(s);
+            let c = match fade {
+                Some(f) => ((u64::from(w) * f[usize::from(lap.wrapping_sub(self.stamp_of(s)))]) >> FACE_BITS) as u32,
+                None => w,
+            };
             if c < least {
                 least = c;
                 best = s;
@@ -146,13 +163,22 @@ impl Sites {
         }
         if least != u32::MAX {
             self.displaced += 1;
-            self.displaced_charge += u64::from(least);
+            self.displaced_charge += u64::from(self.charge(best));
         }
         self.made += 1;
         let o = best * slot_width(self.m);
         self.words[o..o + slot_width(self.m)].fill(0);
         self.words[o] = Self::head(key, uid);
+        self.stamp(best, lap);
         best
+    }
+    /// The lap of a site's last deposit, mod 256.
+    pub fn stamp_of(&self, slot: usize) -> u8 {
+        (self.words[(slot + 1) * slot_width(self.m) - 1] >> STAMP_AT) as u8
+    }
+    pub fn stamp(&mut self, slot: usize, lap: u8) {
+        let w = &mut self.words[(slot + 1) * slot_width(self.m) - 1];
+        *w = (*w & !(u32::from(u8::MAX) << STAMP_AT)) | (u32::from(lap) << STAMP_AT);
     }
     /// Charge site `slot` with one arrival at `r`; where a count fills, the site's counts halve.
     pub fn deposit(&mut self, slot: usize, r: usize) {
@@ -172,9 +198,13 @@ impl Sites {
             let c = self.count(slot, q);
             *x = c - c / 2;
         }
-        for w in &mut self.words[o..o + slot_width(self.m) - 1] {
+        let last = o + slot_width(self.m) - 2;
+        for w in &mut self.words[o..last] {
             *w = (*w >> 1) & 0x7FFF_7FFF;
         }
+        // the last word holds one count; its high half is the site's stamp
+        let low = u32::from(u16::MAX);
+        self.words[last] = (self.words[last] & !low) | ((self.words[last] & low) >> 1);
         Some(out)
     }
 
@@ -266,6 +296,8 @@ pub struct Contact {
     /// Each exponent's charge where its step is the collision (`Level::fuse`): its mass (held in `g2`) times its place, on the
     /// mass's grain, leaked as the mass is.
     pub wp: [[i64; BUCKETS]; DIGITS],
+    /// Its exponents in the read form not in use (`Level::swap_forms`); none until the first swap, which opens it at these.
+    pub other: Option<Box<Exponents>>,
     /// Under the arena, a standing contact's log-odds that it should stand (on `2^-16` of a bit): its candidate's at its founding,
     /// then each lap's leave-one-out saving less its upkeep added to the carried odds after fixed share on the stand-rest switch
     /// (`switch_carry`); it rests where they fall under zero (`Level::arena_lap`; the formal thread's record of December 6, §4a).
@@ -347,6 +379,18 @@ pub fn switch_carry(l: i64, k: u64) -> i64 {
         let p = ex(l);
         lg((mul(b, p) + a).max(1)) - lg((mul(a, p) + b).max(1))
     }
+}
+
+/// [definition] A site's idle fade over `n` laps, `(1 - 2a)^n` with `a = 2^-SITE_SWITCH_BITS` (the contraction two switches multiply,
+/// `switch_contraction_multiplies`), on the face's grain `2^-FACE_BITS`, for `n` in `0..256`.
+pub fn site_fades() -> Vec<u64> {
+    let one: u64 = 1 << FACE_BITS;
+    let c = one - (one >> (SITE_SWITCH_BITS - 1));
+    let mut f = vec![one; 1 << u8::BITS];
+    for n in 1..f.len() {
+        f[n] = (f[n - 1] * c) >> FACE_BITS;
+    }
+    f
 }
 
 /// `log2` of a sum of powers of two given as logarithms on `2^-16` of a bit (the shares' normalizer): their largest plus the
@@ -657,6 +701,26 @@ pub struct Read {
     pub learn: bool,
     pub measure: bool,
     pub loo: bool,
+    /// Where it learns, whether the place deposits: off in the still read's sections (`Level::still`), which step and do not deposit.
+    pub deposit: bool,
+}
+
+/// A contact's exponents in one read form (`Level::still`): the deposit read's, or the still read's.
+#[derive(Clone)]
+pub struct Exponents {
+    pub w: [[i32; BUCKETS]; DIGITS],
+    pub g2: [[u64; BUCKETS]; DIGITS],
+    pub wp: [[i64; BUCKETS]; DIGITS],
+}
+
+/// The face's exponents and the opening's mass in one read form.
+#[derive(Clone)]
+pub struct FaceForm {
+    pub w: [[i32; REACH]; DIGITS],
+    pub g2: [[u64; REACH]; DIGITS],
+    pub p: [[i64; REACH]; DIGITS],
+    pub parent_g: [u64; DIGITS],
+    pub parent_m: [u64; DIGITS],
 }
 
 #[derive(Clone)]
@@ -683,6 +747,16 @@ pub struct Level {
     /// the switch's bits (`Level::arena_lap`). Off, by the fixed odds and each contact's balance.
     pub arena: bool,
     pub pool: Vec<Candidate>,
+    /// Under the arena, a part that rests keeps its sites (the formal thread's correction to §4g): it leaves the section, its sites
+    /// stay in the stores unread, their claims fading (`fade`) until contention takes them, and it waits here with its exponents; a
+    /// part drawn again within the stamp's 256 laps returns as itself and finds its sites where it left them. Off, rest empties them.
+    pub keep_rested: bool,
+    pub dormant: Vec<Contact>,
+    /// The still read (the formal thread's answer of December 6, 12:06 UTC): a second read form with its own exponents and opening
+    /// mass, the held rows' own form, which learns on every `still`-th section read with no deposit and reads the held rows and the
+    /// writer; the deposit read keeps its own. 0: one form. `other_face` holds the form not in use.
+    pub still: u32,
+    pub other_face: Option<Box<FaceForm>>,
     pub founded: u32,
     pub rested: u32,
     /// Level 1, over the particles this level closes (empty of contacts unless given).
@@ -726,6 +800,10 @@ pub struct Level {
     /// `v_s = 1/W`; `A = sum X_s/(K - 1)`, `V = sum v_s`, `n` the sites, and `G = (n - A)/(A - V)` at the section's end, since
     /// `E[X_s]/(K - 1) = (1 + v_s G)/(1 + G)` under a family spread `G`. Sums on `2^-16`.
     pub parent_counts: bool,
+    /// A site's claim at contention faded by its idle laps (`Sites::make_at`, `site_fades`); off, its charge as it stands. Each
+    /// deposit stamps its site with the lap.
+    pub fade: bool,
+    pub fades: Vec<u64>,
     pub gc: [[u64; 3]; DIGITS],
     pub parent_m: [u64; DIGITS],
     pub g_sum: [i64; DIGITS],
@@ -940,6 +1018,10 @@ impl Level {
             events: Vec::new(),
             arena: false,
             pool: Vec::new(),
+            keep_rested: false,
+            dormant: Vec::new(),
+            still: 0,
+            other_face: None,
             founded: 0,
             rested: 0,
             upper: crate::upper::Upper::new(room.min(20)),
@@ -957,6 +1039,8 @@ impl Level {
             parent_g: [u64::from(PARENT_MASS) << FACE_BITS; DIGITS],
             parent_learn: false,
             parent_counts: false,
+            fade: false,
+            fades: site_fades(),
             gc: [[0; 3]; DIGITS],
             parent_m: [1 << (2 * FACE_BITS); DIGITS],
             g_sum: [0; DIGITS],
@@ -984,7 +1068,7 @@ impl Level {
         // a contact's id keys its sites and names them for the purge, so it is never one a living contact holds: past 2^16 contacts
         // the ids wrap, and a trial given a standing contact's id shared its sites and emptied them when it died (L0Y, December 5)
         let mut uid = self.next_uid;
-        while self.contacts.iter().any(|c| c.uid == uid) {
+        while self.contacts.iter().chain(&self.dormant).any(|c| c.uid == uid) {
             uid = uid.wrapping_add(1).max(1);
         }
         self.next_uid = uid.wrapping_add(1).max(1);
@@ -1004,6 +1088,7 @@ impl Level {
             laps: 0,
             sum: 0,
             sq: 0,
+            other: None,
             nav,
             nav2,
             wp: [[0; BUCKETS]; DIGITS],
@@ -1104,6 +1189,21 @@ impl Level {
 
     /// The contact each contact extends: the deepest standing contact whose sources are a proper part of its own (the lowest index
     /// on a tie), none for the contact of no sources. Read where `by_gain`.
+    /// The read forms exchanged: every contact's exponents and the face's with their other form, and the opening's mass with its
+    /// own; a form not yet held opens at the one in use. Twice is none.
+    pub fn swap_forms(&mut self) {
+        for c in &mut self.contacts {
+            let mine = Exponents { w: c.w, g2: c.g2, wp: c.wp };
+            let other = c.other.take().map_or_else(|| mine.clone(), |b| *b);
+            (c.w, c.g2, c.wp) = (other.w, other.g2, other.wp);
+            c.other = Some(Box::new(mine));
+        }
+        let mine = FaceForm { w: self.face_w, g2: self.face_g2, p: self.face_p, parent_g: self.parent_g, parent_m: self.parent_m };
+        let other = self.other_face.take().map_or_else(|| mine.clone(), |b| *b);
+        (self.face_w, self.face_g2, self.face_p, self.parent_g, self.parent_m) = (other.w, other.g2, other.p, other.parent_g, other.parent_m);
+        self.other_face = Some(Box::new(mine));
+    }
+
     pub fn references(&self) -> Vec<Option<usize>> {
         let n = self.contacts.len();
         (0..n)
@@ -1312,13 +1412,23 @@ impl Level {
                     }
                 }
                 // deposition: every store the place reached, standing or on trial; a site not held is founded here
-                if !self.transport {
+                if !read.deposit {
+                } else if !self.transport {
                     for i in 0..n {
                         if hr[i].is_none() {
                             continue;
                         }
-                        let o = if slot[i] != usize::MAX { slot[i] } else { self.sites[k].make(key[i], self.contacts[i].uid) };
+                        let o = if slot[i] != usize::MAX {
+                            slot[i]
+                        } else if self.fade {
+                            self.sites[k].make_at(key[i], self.contacts[i].uid, self.lap as u8, Some(&self.fades))
+                        } else {
+                            self.sites[k].make(key[i], self.contacts[i].uid)
+                        };
                         self.sites[k].deposit(o, tk);
+                        if self.fade {
+                            self.sites[k].stamp(o, self.lap as u8);
+                        }
                     }
                 } else {
                     // transport: the sites held deposit first, keeping what a fill releases
@@ -1380,6 +1490,16 @@ impl Level {
         for s in &mut self.sites {
             s.purge(&dead);
         }
+    }
+
+    /// A lap whose evidence founding does not take (the still read's, which deposits nothing: founding prices a part by what it saves
+    /// while depositing): its savings dropped, the lap counted, no contact found, rested or dead.
+    pub fn pass_lap(&mut self) -> Vec<bool> {
+        self.lap += 1;
+        for c in &mut self.contacts {
+            (c.save, c.loo) = (0, 0);
+        }
+        vec![false; usize::from(u16::MAX) + 1]
     }
 
     /// The lap's decisions without the stores: which contacts found, rest or die. Returns the dead contacts by id, whose sites the
@@ -1647,12 +1767,16 @@ impl Level {
             c.bank = (c.rate - upkeep(c.held)) * places as i64 + switch_carry(c.bank, kk);
         }
         let restable = |c: &Contact| c.standing && c.mask != 0 && c.born + 1 < lap;
+        let mut kept: Vec<Contact> = Vec::new();
         if let Some(i) = (0..self.contacts.len()).filter(|&i| self.rest_by_balance && restable(&self.contacts[i]) && self.contacts[i].bank < 0).min_by_key(|&i| self.contacts[i].bank) {
             let c = &mut self.contacts[i];
             self.events.push(format!("lap {lap} rests {} by its odds, {} bits", c.describe(), c.bank >> FACE_BITS));
             c.standing = false;
             dead[c.uid as usize] = true;
             self.rested += 1;
+            if self.keep_rested {
+                kept.push(c.clone());
+            }
         }
         // the evidence: each trial's share and cumulative saving
         let at: HashMap<u64, usize> = self.pool.iter().enumerate().map(|(i, c)| (c.key(), i)).collect();
@@ -1690,6 +1814,9 @@ impl Level {
                         w.standing = false;
                         dead[w.uid as usize] = true;
                         self.rested += 1;
+                        if self.keep_rested {
+                            kept.push(w.clone());
+                        }
                     }
                     _ => continue,
                 }
@@ -1787,8 +1914,23 @@ impl Level {
                 }
                 bank = b2;
             }
+            // a part that rested within the stamp's laps returns as itself, its exponents and its sites as it left them
+            if let Some(d) = self.dormant.iter().position(|d| d.key() == p.key()) {
+                let mut c = self.dormant.swap_remove(d);
+                (c.born, c.save, c.loo, c.rate) = (lap, 0, 0, 0);
+                self.events.push(format!("lap {lap} wakes {}", c.describe()));
+                self.contacts.push(c);
+                continue;
+            }
             self.add_with(p.mask, p.nav, p.nav2, false, 0);
         }
+        // the parts that rested this lap leave the section with their sites kept: not purged, and dormant from this lap
+        for mut c in kept {
+            dead[c.uid as usize] = false;
+            c.born = lap;
+            self.dormant.push(c);
+        }
+        self.dormant.retain(|c| lap.saturating_sub(c.born) < 1 << u8::BITS);
         dead
     }
 
@@ -2386,6 +2528,61 @@ mod tests {
         assert_eq!(a.closed[0], mix(mix(UNIT_SEED, u64::from(b'a') + 1), u64::from(b'b') + 1));
         assert_eq!(a.closed[0], b.closed[0], "a particle's name is its own octets'");
         assert_eq!(open_word(&a), open_word(&b), "the open particle `cd`");
+    }
+
+    /// A site's claim at contention is its charge faded by its idle laps: a heavy site idle for long yields to a lighter one
+    /// deposited this lap, and with no fade the lighter one yields as before. The stamp shares the last count word and leaves its
+    /// count, through a halving too.
+    #[test]
+    fn an_idle_site_yields_its_slot_by_its_faded_charge() {
+        let fades = site_fades();
+        assert_eq!(fades[0], 1 << FACE_BITS);
+        assert!(fades[90] * 2 < fades[0] + fades[0] / 8 && fades[90] * 2 > fades[0] - fades[0] / 8, "half by about 90 laps");
+        let mut s = Sites::of(5, 2);
+        let heavy = s.make_at(0, 1, 0, Some(&fades));
+        for _ in 0..200 {
+            s.deposit(heavy, 4);
+        }
+        assert_eq!(s.stamp_of(heavy), 0);
+        for (j, k) in [(1u64, 30u32), (2, 30), (3, 30)] {
+            let o = s.make_at(j, 2, 200, Some(&fades));
+            for _ in 0..k {
+                s.deposit(o, 0);
+            }
+        }
+        let c4 = s.count(heavy, 4);
+        s.stamp(heavy, 7);
+        assert_eq!((s.stamp_of(heavy), s.count(heavy, 4)), (7, c4));
+        s.stamp(heavy, 0);
+        let mut later = s.clone();
+        // at lap 200 the heavy site (200 counts, idle 200 laps) claims 200 x 0.21 = 41 against the lighter ones' 30: it holds
+        assert_ne!(s.make_at(0x10, 3, 200, Some(&fades)), heavy);
+        // at lap 255, the lighter ones deposited that lap, it claims 200 x 0.13 = 26 against their 30: it yields
+        for j in 1..4u64 {
+            let o = later.find(j, 2).unwrap();
+            later.stamp(o, 255);
+        }
+        let mut plain = later.clone();
+        assert_eq!(later.make_at(0x10, 3, 255, Some(&fades)), heavy);
+        assert_ne!(plain.make_at(0x10, 3, 255, None), heavy, "with no fade the heavy site holds");
+    }
+
+    /// Two read forms: a swap opens the other form at the one in use, the forms then step apart, and a second swap restores each.
+    #[test]
+    fn two_read_forms_swap_and_swap_back() {
+        let mut l = Level::new(8, false);
+        l.add(0b1, true, 100);
+        let w0 = l.contacts.iter().map(|c| c.w).collect::<Vec<_>>();
+        let (fw0, g0) = (l.face_w, l.parent_g);
+        l.swap_forms();
+        assert_eq!(l.contacts.iter().map(|c| c.w).collect::<Vec<_>>(), w0, "the other form opens at the one in use");
+        l.contacts[1].w[0][0] = 7;
+        l.parent_g[1] = 3;
+        l.swap_forms();
+        assert_eq!(l.contacts.iter().map(|c| c.w).collect::<Vec<_>>(), w0);
+        assert_eq!((l.face_w, l.parent_g), (fw0, g0));
+        l.swap_forms();
+        assert_eq!((l.contacts[1].w[0][0], l.parent_g[1]), (7, 3));
     }
 
     /// A site's counts are its own comparison with the stream: charge in equals the sum of counts until a count fills, and a fill

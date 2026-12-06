@@ -79,6 +79,12 @@ struct Contacts {
     u32 popen[DIGITS];  // the parent's opening mass on each ring, on 2^-16 (level.rs `parent_g`), 0 for the uniform opening
     u32 plearn;         // the opening's mass stepped by the face's code (level.rs `parent_learn`)
     u32 pcount;         // the opening's mass read from the counts (level.rs `parent_counts`)
+    // a site's claim at contention faded by its idle laps (level.rs `fade`, `Sites::make_at`): on, the lap (mod 256) each deposit
+    // stamps, and the fade over n laps (level.rs `site_fades`) on 2^-16
+    u32 fade;
+    u32 lap;
+    u32 fades[256];
+    u32 nodep;  // a section that learns with no deposit (the still read's, level.rs `Level::still`)
 };
 
 // A ring's index as a type, so a ring's body is compiled for its own count of sites.
@@ -269,6 +275,11 @@ __device__ int find_slot(const u32* t, u32 room, int sw, u64 key, u32 uid) {
     return -1;
 }
 
+// A count word halved, two counts each; the last word holds one count, its high half the site's stamp, kept.
+__device__ __forceinline__ u32 halve_word(u32 seen, bool last) {
+    return last ? (seen & 0xFFFF0000u) | ((seen & 0xFFFFu) >> 1) : (seen >> 1) & 0x7FFF7FFFu;
+}
+
 // Returns whether the deposit filled the site and halved it.
 __device__ bool deposit_slot(u32* t, int sw, u64 s, int r) {
     u32* slot = t + s * sw;
@@ -279,7 +290,7 @@ __device__ bool deposit_slot(u32* t, int sw, u64 s, int r) {
             u32 cur = slot[w], seen;
             do {
                 seen = cur;
-                cur = atomicCAS(slot + w, seen, (seen >> 1) & 0x7FFF7FFFu);
+                cur = atomicCAS(slot + w, seen, halve_word(seen, w == sw - 1));
             } while (cur != seen);
         }
         return true;
@@ -297,8 +308,10 @@ __device__ __forceinline__ void census_moved(int* delta, u32 head, u32 seen) {
     if (seen) atomicSub(delta + (seen & 0xFFFF), 1);
 }
 
-// Returns whether the new site displaced a standing one.
-__device__ __noinline__ bool make_slot(u32* t, u32 room, int sw, int m, u64 key, u32 uid, int r, int* delta) {
+// Returns whether the new site displaced a standing one. Where `cs` fades, a site's claim is its charge faded by its idle laps
+// since its stamp, and the new site is stamped with the lap (level.rs `Sites::make_at`).
+__device__ __noinline__ bool make_slot(u32* t, u32 room, int sw, int m, u64 key, u32 uid, int r, int* delta, const Contacts* cs = nullptr) {
+    const bool fade = cs && cs->fade;
     u32 head = site_head(key, uid);
     u64 mask = (1ull << room) - 1;
     for (int attempt = 0; attempt < WINDOW; attempt++) {
@@ -319,6 +332,10 @@ __device__ __noinline__ bool make_slot(u32* t, u32 room, int sw, int m, u64 key,
             }
             u32 c = 0;
             for (int q = 0; q < m; q++) c += count_of(t + s * sw, q);
+            if (fade) {
+                const u32 st = t[s * sw + sw - 1] >> (16 + 8);
+                c = (u32)(((u64)c * cs->fades[(cs->lap - st) & 0xFFu]) >> FB);
+            }
             if (c < least) {
                 least = c;
                 best = s;
@@ -329,6 +346,7 @@ __device__ __noinline__ bool make_slot(u32* t, u32 room, int sw, int m, u64 key,
         if (atomicCAS(slot, seen, head) != seen) continue;
         census_moved(delta, head, seen);
         for (int w = 1; w < sw; w++) slot[w] = 0;
+        if (fade) slot[sw - 1] = cs->lap << (16 + 8);
         __threadfence();
         atomicAdd(slot + 1 + r / 2, 1u << (16 * (r % 2)));
         return seen != 0;
@@ -351,7 +369,7 @@ __device__ bool deposit_released(u32* t, int k, u64 s, int r, u32 rel[9]) {
         u32 cur = slot[w], seen;
         do {
             seen = cur;
-            cur = atomicCAS(slot + w, seen, (seen >> 1) & 0x7FFF7FFFu);
+            cur = atomicCAS(slot + w, seen, halve_word(seen, w == SLOTW[k] - 1));
         } while (cur != seen);
         const int q0 = 2 * (w - 1), q1 = q0 + 1;
         const u32 lo = seen & 0xFFFF, hi = seen >> HALF;
@@ -472,8 +490,8 @@ __device__ __forceinline__ void parent_open(const Contacts* cs, u32 nc, int lane
 
 __device__ __forceinline__ int find_site(const u32* t, u32 room, int k, u64 key, u32 uid) { return find_slot(t, room, SLOTW[k], key, uid); }
 __device__ __forceinline__ bool deposit_site(u32* t, int k, u64 s, int r) { return deposit_slot(t, SLOTW[k], s, r); }
-__device__ __forceinline__ bool make_site(u32* t, u32 room, int k, u64 key, u32 uid, int r, int* delta) {
-    return make_slot(t, room, SLOTW[k], RING[k], key, uid, r, delta);
+__device__ __forceinline__ bool make_site(u32* t, u32 room, int k, u64 key, u32 uid, int r, int* delta, const Contacts* cs) {
+    return make_slot(t, room, SLOTW[k], RING[k], key, uid, r, delta, cs);
 }
 
 // The delay rings and the closure of a warp's stream (level.rs `History`, `push`, `locked`): each lane holds the rings of lengths
@@ -1170,13 +1188,16 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                     ck = now;
                 }
                 // deposition at every store the place reached; a site not held is founded here
-                if (!cs->transport) {
+                if (cs->nodep) {
+                } else if (!cs->transport) {
                     for (int q = 0; q < 2; q++) {
                         int c = lane + 32 * q;
                         if (!act[q]) continue;
                         if (slot[q] >= 0) {
                             if (deposit_site(tab.t[k], k, (u64)slot[q], tk)) atomicAdd(&sflow[5], 1ull);
-                        } else if (make_site(tab.t[k], tab.room[k], k, key[q], cs->uid[c], tk, census_delta)) {
+                            // the site's stamp: a byte store, every writer in a lap writing the same lap (level.rs `Sites::stamp`)
+                            if (cs->fade) ((unsigned char*)(tab.t[k] + (u64)slot[q] * SLOTW[k] + SLOTW[k] - 1))[3] = (unsigned char)cs->lap;
+                        } else if (make_site(tab.t[k], tab.room[k], k, key[q], cs->uid[c], tk, census_delta, cs)) {
                             atomicAdd(&sflow[6], 1ull);
                         }
                     }

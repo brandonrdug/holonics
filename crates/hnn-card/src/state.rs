@@ -235,6 +235,7 @@ pub fn load(dir: &str) -> Res<Loaded> {
                     nav: kv.get("nav").and_then(|v| u32::from_str_radix(v, 16).ok()).map_or_else(Default::default, navigator_of),
                     nav2: kv.get("nav2").and_then(|v| u32::from_str_radix(v, 16).ok()).filter(|&w| w != 0).map(navigator_of),
                     wp: [[0; BUCKETS]; DIGITS],
+                    other: None,
                     bank: 0,
                 };
                 // each exponent's charge where its step was the collision; none in a state before it
