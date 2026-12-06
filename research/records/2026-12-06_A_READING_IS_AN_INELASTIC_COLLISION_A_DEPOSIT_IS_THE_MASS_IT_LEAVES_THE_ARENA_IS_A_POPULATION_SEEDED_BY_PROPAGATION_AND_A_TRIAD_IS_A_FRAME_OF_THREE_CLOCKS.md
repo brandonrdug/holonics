@@ -373,6 +373,38 @@ its description plus the switch (`j` bits), the same free-energy crossing as §2
 every candidate above the fixed-share floor (the floor is `2^(−j)` a position); `rnd() % 16` and the measured odds become the
 wave's arrival (seeding) and the replicator (selection).
 
+## 4a. When a standing part rests (the lead's arena, built)
+
+The arena is built as §4 states it, and its founding works: from nothing, three paired seeds, its held rows spread 0.013 at
+lap 250 against the line's 0.054. Its standing parts' rest was the open piece. Rested by the old balance, begun afresh at
+founding, they churned: about 116 founded and 84 rested, 0.018 worse at lap 750. Banking every lap's leave-one-out saving since
+founding entrenched the first parts, whose early savings were large because the whole machine was poor then (two seeds 1.4207
+and 1.4402).
+
+* **A standing part is not a rival hypothesis.** It is a component the machine uses beside the others, so its state is the odds
+  `L` (bits) that it should stand, not a share in the candidates' simplex. Each lap:
+
+      L ← S − u + log₂((1 − α)2^L + α) − log₂(α2^L + 1 − α),    α = 2^(−j)
+
+  `S` is its leave-one-out saving over the mixture without it, `u` its upkeep; the log terms are fixed share on its stand/rest
+  switch, a two-state chain (`two_state_odds`). It rests where `L < 0`: founding's crossing run back on current evidence.
+* **The switch caps what it carries.** For `0 < α < 1/2` the odds carried into a lap lie strictly between `α/(1 − α)` and
+  `(1 − α)/α` (`switch_caps_odds`): at most about `j` bits of past evidence, whatever came before. The restarted balance carried
+  none; the bank carried all.
+* **The switch's price.** `j = log₂ K` where rest keeps the part's form dormant. Where rest releases its stores, reviving it pays
+  §3e's relearning again, `Σ_e ½ log₂(1 + N_e σ_f²)`, and that is the hysteresis a crossing must pass.
+* **Occam.** None beyond the upkeep if `S` is prequential (each place coded before its deposit, the part masked then): that code
+  prices the learning, and the description was paid at founding. Read after the lap's updates instead, `S` is optimistic by
+  `Σ_e ½ log₂(1 + n_e/M_e)` a lap.
+* **Capacity and twins.** A candidate displaces the standing part of least `L` when its own odds pass that part's `L` plus its
+  switch price. Leave-one-out underprices two parts that cover each other, so at most one part rests a lap and the rest read
+  again.
+
+Receipt [`rest.py`](receipts/2026-12-06_standing_parts/rest.py) (200 parts over 750 laps, each lap's evidence with a scatter of 300 bits, worths that change sign
+at random laps, an opening bonus of 3,000 bits fading over 30 laps, 200 bits to relearn a released part; three seeds): net worth
+of the standing parts less relearning, 24.5 Mbit for the restarted balance (right 0.707 of the time), 18.8 for the bank (0.591),
+27.4 for the capped odds with no relearning price, 30.7 with it (0.815). Lean: `HNN/StandingParts`.
+
 ## 5. The navigator's upkeep (ask 4)
 
 A navigator `(t, a, d)` among `U` units pays:
