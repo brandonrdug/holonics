@@ -425,6 +425,12 @@ fn live(args: &[String]) -> Res<()> {
         lvl.reopen_stores();
     }
     lvl.fuse = fuse;
+    // `seed=S` also seeds founding's draws, so arms from nothing can be read as the mean over seeds, each seed's draws alike in both
+    if let Some(sd) = o.get("seed").and_then(|v| v.parse::<u64>().ok()) {
+        lvl.rng ^= holonics_hnn::level::mix(sd, 2);
+    }
+    // `open=family`: fresh stores open at their family's barycentre with mass one over its spread (the formal record's §3e)
+    lvl.family_open = o.get("open").is_some_and(|v| v == "family");
     // `leak=N`: the collision's stores leak `2^-N` a tick (the read of `LEAK_BITS`, a picked width)
     if let Some(n) = o.get("leak").and_then(|v| v.parse::<u32>().ok()) {
         lvl.leak = holonics_hnn::level::Leak::with(n);
@@ -455,6 +461,13 @@ fn live(args: &[String]) -> Res<()> {
     // its share of her news, no draw
     if o.get("reader").is_some_and(|v| v == "1") {
         diet.read_by_tension();
+    }
+    // `reader=2`: the walk with forgetting (the formal thread's record of December 6, §1a): the read worth most, its estimates read
+    // on this loop each lap
+    let mut walk = None;
+    if o.get("reader").is_some_and(|v| v == "2") {
+        diet.read_by_value();
+        walk = Some(store::Estimate::new(diet.law.clone(), diet.slices()));
     }
     let tension = diet.tension.clone();
     let names: Vec<&'static str> = (0..diet.slices()).map(|i| diet.name(i as u8)).collect();
@@ -507,10 +520,11 @@ fn live(args: &[String]) -> Res<()> {
         cl.trace.iter_mut().for_each(|t| *t = 0);
         cl.cycles = [0; 5];
         lvl.flow = [0; 5];
-        // `heat=L,...`: the stores of laps L - 1 and L written for the excess heat's ruler (`tools/excess_heat.py`)
+        // `heat=L,...`: the stores of laps L - 8, L - 1 and L written for the excess heat's ruler at lags one and eight
+        // (`tools/excess_heat.py`)
         if let Some(v) = o.get("heat") {
             let lap = sec as u64 + 1;
-            if v.split(',').filter_map(|x| x.parse::<u64>().ok()).any(|l| lap + 1 == l || lap == l) {
+            if v.split(',').filter_map(|x| x.parse::<u64>().ok()).any(|l| lap + 8 == l || lap + 1 == l || lap == l) {
                 std::fs::create_dir_all(format!("{out}_heat"))?;
                 cl.dump = Some(format!("{out}_heat/lap{lap}.bin"));
             }
@@ -536,6 +550,14 @@ fn live(args: &[String]) -> Res<()> {
         }
         let by: BTreeMap<String, (i64, u64)> =
             names.iter().zip(&sums).filter(|(_, e)| e.1 > 0).map(|(n, &e)| ((*n).to_string(), e)).collect();
+        if let Some(w) = walk.as_mut() {
+            let held: u64 = lvl.contacts.iter().map(|c| c.held).sum();
+            w.read(&sums, code.len() as u64, held, cl.turn[0], cl.turn[1])?;
+            cl.turn = [0; 2];
+            if (sec + 1) % 50 == 0 {
+                println!("WALK {} {}", sec + 1, w.shown()?);
+            }
+        }
         // each slice's news a place this lap, the reader's tension (it cuts a section or two ahead, so it reads it a lap or two late)
         if let Ok(mut t) = tension.lock() {
             for (i, e) in sums.iter().enumerate() {

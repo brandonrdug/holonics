@@ -1107,3 +1107,50 @@ and `L`; `heat_S.txt`, `heat_F.txt`). Pooled over the contacts' exponents, the e
 of 2162 ticks, then none to read): the law names a long memory where the structure stands, as the arms there read, and a short one
 while founding moves the targets. What decides founding at the step is a trial's exponent in its one lap, a store with little mass,
 and its opening; that went to the formal thread. The width `LEAK_BITS` is picked (`WIDTHS.tsv`; the picked ceiling 14 to 15) until then.
+
+## 48. The leak is flat from 2^-10 to 2^-12 where the lag read puts it, and the walk with forgetting reads 0.007 under line L's clock (FXS2)
+
+**The lag read** (the formal record's §3d; `tools/excess_heat.py` now reads lags one and eight, `heat=L` writing laps `L − 8`, `L − 1`
+and `L`; `heat_G.txt`). On the fixed structure's arm at `2^-12`, pooled over contacts: at lap 60 `V₁` −0.027 and `V₈` 0.37, a drift
+of 0.057 under a common lap noise of −0.065, a memory of 1463 ticks; at lap 250 `V₁` −0.033 and `V₈` 1.47, drift 0.215, a memory of 709
+ticks; the face's rings 1474 and 288. The lag-one excess was the common noise; the drift names a leak between `2^-9.5` and `2^-10.5`.
+At one structure (`FXS2_L11`, `FXS2_L10`; 275 laps) the leak reads 1.4061 at `2^-11` and 1.4063 at `2^-10`, beside 1.4063 at
+`2^-12` and 1.4239 at `2^-9`: flat over the span the law names and the long leak, falling off below it. Guess (`2^-11` and `2^-10`
+under `2^-12` by at least 0.002): missed; the root square reads 1.4052.
+
+**The walk with forgetting** (the formal record's §1a; `reader=2`; `store::Estimate`, `store::leaked`, `Diet::value_next`). Each
+slice keeps its retained mass `Ñ_s`, the opening's place plus every place read, leaked as `1 + (Ñ_s − 1)(1 − 1/τ_s)^Δt` over the
+places cut; the walk reads the slice with the largest `q_s τ_s d_s / (2 Ñ_s²)`, compared as logarithms. The lap's loop reads each
+slice's free directions `d_s` as the slope of her news a place against `1/(2Ñ_s)` (five running sums), and its lifetime from the rise
+of its excess between two reads with laps unread between them; until a rise is read the lifetime is the stores' own,
+`1/(δ + h ln 2)`, from the sites the lap displaced (`δ`) and halved at their fill (`h`) a held site and a tick, which the section
+kernel now counts (`agent-inferred`: a slice's sites turn over as the stores do). The stores' lifetime read about 3·10⁷ places, some
+thirty laps. Without it (a first form with no lifetime), a slice whose news fell to its floor in its first laps was never read again:
+its mass never fell. At one structure (`FXS2_C500`, `FXS2_W500`; 500 laps): held rows 1.4005 and 1.3721 at laps 250 and 500 against
+line L's clock's 1.4068 and 1.3792. By slice at lap 500 it reads logic 1.0922 against 1.1307, theory 1.3859 against 1.4092, wikidata
+1.1463 against 1.2308, and books 1.6638 against 1.6136, science 1.5080 against 1.4803: it read books, code and logic less (134, 133 and
+78 thousand places a lap against 163, 165 and 133) and raster, theory and wikidata more. The worlds' and terrains' rows whole at
+lap 500: 2 and 2. Guess (under line L's clock by at least 0.003 at lap 500): held. The walk with forgetting is the line's reader.
+
+## 49. A fresh exponent opened at its family's barycentre reads worse in two seeds of three, inside a founding scatter of 0.09 (OPN)
+
+The formal record's §3e: a fresh exponent opens at its family's barycentre with mass `1/(σ_f² + 1/M)`, `σ_f²` its members' spread
+about the barycentre at their own masses less their noise, `M` the barycentre's mass (`level::family`, `open=family`; the family is a
+ring's contact exponents over every bucket, or a ring's face exponents). The learning cost §3e adds back to a trial's saving is not
+built: the card measures a trial's saving on the second half of its lap, where at the family's mass the cost left is at most half a
+nat an exponent, some 10⁻⁶ bits a measured place against founding's grain of 10⁻³ (the formal thread read it the same way). Founding
+is on, so each arm is three runs from nothing; `seed=S` now seeds founding's draws, alike in both arms (`OPN_*`, `OPN.GUESS`; the
+collision at `2^-12`, the walk with forgetting). Held rows at laps 250, 500 and 750:
+
+| seed | plain opening | family's opening |
+|---|---|---|
+| 1 | 1.5930, 1.4761, 1.4487 | 1.4745, 1.4196, 1.4015 |
+| 2 | 1.5024, 1.4330, 1.4180 | 1.6900, 1.5378, 1.5056 |
+| 3 | 1.5258, 1.4455, 1.4277 | 1.6154, 1.5202, 1.5038 |
+| mean | 1.5404, 1.4515, 1.4315 | 1.5933, 1.4925, 1.4703 |
+
+Founded by lap 50: 56, 54, 50 against 63, 54, 46. Guess (under the plain opening by at least 0.01 at lap 250 and 0.003 at lap 750
+in the mean): missed, by 0.04 the other way, with the seeds' differences −0.047, +0.088 and +0.076 at lap 750. The arm differs from
+seed to seed by more than it differs from its control: founding from nothing scatters by about 0.09 at lap 750 under one law, so three
+seeds do not settle a change of 0.04. The opening stays an option, off. A family taken over every bucket mixes the charge octaves a
+bucket separates; a family a bucket is the next form to read, at more seeds.

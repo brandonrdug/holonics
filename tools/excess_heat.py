@@ -94,6 +94,21 @@ def main(argv):
                 line(f'face ring {fam[1]}', hb, hw, cnt)
         if 'contact' in tot:
             line('contacts pooled', *tot['contact'])
+        # the formal record's §3d: the excess at lags one and eight, V_l = J + s (l - 1/3); the drift s, the common lap noise J,
+        # and the memory the drift alone names, L^2 - L = (1 + J) n^2 / (2 s)
+        import os
+        if os.path.exists(f'{d}/lap{L - 8}.bin'):
+            far = heats(lap(f'{d}/lap{L}.bin'), lap(f'{d}/lap{L - 8}.bin'))
+            for kind in ('contact', 'face'):
+                v1 = pooled(fams, kind)
+                v8 = pooled(far, kind)
+                if v1[1] > 0 and v8[1] > 0:
+                    V1, V8 = v1[0] / v1[1] - 1, v8[0] / v8[1] - 1
+                    sl = (V8 - V1) / 7
+                    J = V1 - 2 * sl / 3
+                    mem = (0.5 + math.sqrt(0.25 + (1 + J) * n * n / (2 * sl))) if sl > 0 else float('inf')
+                    print(f'HEAT lap={L} {kind} lags V1={V1:.4f} V8={V8:.4f} drift={sl:.4f} common={J:.4f} memory_drift={mem:.0f} '
+                          f'leak_bits={math.log2(mem) if mem != float("inf") else float("inf"):.1f}')
         rs = sorted(hb / hw - 1 for fam, (hb, hw, cnt) in fams.items() if fam[0] == 'contact')
         if rs:
             q = lambda f: rs[min(len(rs) - 1, int(f * len(rs)))]

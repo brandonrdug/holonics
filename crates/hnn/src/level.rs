@@ -602,6 +602,9 @@ pub struct Level {
     /// their charges and masses with the shared start counted once (`CardLevel::section`). Off, the step over the running root
     /// square (`step`) and the mean of the walkers' places.
     pub fuse: bool,
+    /// Fresh stores open at their family's barycentre with mass one over its spread (`family`); off, at their own place with one nat a
+    /// unit squared.
+    pub family_open: bool,
     /// The collision's constants, and the section's clock: the place's tick and the tick it ends at, where every reading is
     /// leaked to (`open_section`).
     pub leak: Leak,
@@ -733,12 +736,18 @@ pub fn collide(w: &mut i32, m: &mut u64, p: &mut i64, g: i64, f: Option<u64>, ln
 /// at the start is kept between the opening's and the bound (an untouched store's place stays and its mass rests at the opening,
 /// `agent-inferred`: the prior's spread does not leak), the charge scaled with it so the place holds; then mass and charge are
 /// held leaked to the section's end `T`, and its place is read from them.
-pub fn open_store(w: &mut i32, m: &mut u64, p: &mut i64, f: Option<u64>, lk: &Leak) {
-    if *m == 0 {
-        *m = lk.open;
-        *p = ((i128::from(lk.open) * i128::from(*w)) >> FACE_BITS) as i64;
-    }
-    let to = (*m).clamp(lk.open, lk.cap);
+/// `fresh`: where its family names one, the place and mass a store with no mass opens at (`family`); the floor at the opening is
+/// kept for stores that had mass.
+pub fn open_store(w: &mut i32, m: &mut u64, p: &mut i64, f: Option<u64>, lk: &Leak, fresh: Option<(i32, u64)>) {
+    let floor = if *m == 0 {
+        let (w0, g) = fresh.unwrap_or((*w, lk.open));
+        (*w, *m) = (w0, g);
+        *p = ((i128::from(g) * i128::from(w0)) >> FACE_BITS) as i64;
+        g.min(lk.open)
+    } else {
+        lk.open
+    };
+    let to = (*m).clamp(floor, lk.cap);
     if to != *m {
         *p = (i128::from(*p) * i128::from(to) / i128::from(*m)) as i64;
         *m = to;
@@ -746,6 +755,29 @@ pub fn open_store(w: &mut i32, m: &mut u64, p: &mut i64, f: Option<u64>, lk: &Le
     *m = Leak::by(*m, f);
     *p = Leak::by_signed(*p, f);
     *w = place_of(*p, *m);
+}
+
+/// [definition] A family's opening (the formal thread's record of December 6, §3c and §3e): its members' barycentre at their own
+/// masses, and their spread about it less their noise (a member's noise is one over its mass in nats). A fresh store opens at the
+/// barycentre with mass `1/(sigma^2 + 1/M)`, `M` the barycentre's own mass (its members' sum): a new member's predictive spread is
+/// the family's plus the barycentre's uncertainty, in series (`opening_in_series`). It is `1/sigma^2` where the family is well read,
+/// least for the face's expected code over a fresh exponent's first lap (`trial_cost_stationary`), and `M` where no spread is named.
+/// `None` under two members.
+pub fn family(members: &[(i32, u64)], lk: &Leak) -> Option<(i32, u64)> {
+    let ms: Vec<(i32, u64)> = members.iter().copied().filter(|&(_, m)| m > 0).collect();
+    if ms.len() < 2 {
+        return None;
+    }
+    let total: u128 = ms.iter().map(|&(_, m)| u128::from(m)).sum();
+    let bar = (ms.iter().map(|&(w, m)| i128::from(w) * i128::from(m)).sum::<i128>() / total as i128) as i32;
+    let spread = ms.iter().map(|&(w, m)| u128::from(m) * (i128::from(w) - i128::from(bar)).unsigned_abs().pow(2)).sum::<u128>() / total;
+    // the members' noise at their masses, on the place's grain squared: n / total in nats, 2^64 / (M ln 2) a member
+    let noise = ((((ms.len() as u128) << u64::BITS) / total) << u64::BITS) / u128::from(lk.ln2);
+    let var = spread.saturating_sub(noise);
+    // the barycentre's own uncertainty, one over its mass in nats, on the same grain
+    let bar_noise = (((1u128 << u64::BITS) / total) << u64::BITS) / u128::from(lk.ln2);
+    let mass = (u128::from(lk.open) << (2 * FACE_BITS)) / (var + bar_noise).max(1);
+    Some((bar, u64::try_from(mass).unwrap_or(lk.cap).clamp(1, lk.cap)))
 }
 
 /// The face of one ring at one place: each open site's exponentiated sum, their total, and the code of the arrived site.
@@ -791,6 +823,7 @@ impl Level {
             face_g2: [[0; REACH]; DIGITS],
             face_p: [[0; REACH]; DIGITS],
             fuse: false,
+            family_open: false,
             leak: Leak::new(),
             tick: 0,
             horizon: 0,
@@ -858,16 +891,25 @@ impl Level {
         }
         let lk = self.leak;
         let f = lk.lambda(horizon);
+        // each ring's families, where fresh stores open at their members' barycentre (`family_open`)
+        let mut fam = [[None; 2]; DIGITS];
+        if self.family_open {
+            for (k, fk) in fam.iter_mut().enumerate() {
+                let members: Vec<(i32, u64)> = self.contacts.iter().flat_map(|c| (0..BUCKETS).map(move |b| (c.w[k][b], c.g2[k][b]))).collect();
+                let faces: Vec<(i32, u64)> = (0..REACH).map(|r| (self.face_w[k][r], self.face_g2[k][r])).collect();
+                *fk = [family(&members, &lk), family(&faces, &lk)];
+            }
+        }
         for c in &mut self.contacts {
-            for k in 0..DIGITS {
+            for (k, fk) in fam.iter().enumerate() {
                 for b in 0..BUCKETS {
-                    open_store(&mut c.w[k][b], &mut c.g2[k][b], &mut c.wp[k][b], f, &lk);
+                    open_store(&mut c.w[k][b], &mut c.g2[k][b], &mut c.wp[k][b], f, &lk, fk[0]);
                 }
             }
         }
-        for k in 0..DIGITS {
+        for (k, fk) in fam.iter().enumerate() {
             for r in 0..REACH {
-                open_store(&mut self.face_w[k][r], &mut self.face_g2[k][r], &mut self.face_p[k][r], f, &lk);
+                open_store(&mut self.face_w[k][r], &mut self.face_g2[k][r], &mut self.face_p[k][r], f, &lk, fk[1]);
             }
         }
     }
@@ -1703,6 +1745,34 @@ pub fn describe(mask: u32) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A family opens a fresh store at its members' barycentre with mass one over their spread and the barycentre's uncertainty in
+    /// series (the formal record's §3e): two heavy members a unit either side of zero give one nat a unit squared; members inside
+    /// their own noise name no spread, and the opening takes the barycentre's mass; one member names no family.
+    #[test]
+    fn a_family_opens_at_its_barycentre_with_one_over_its_spread() {
+        let lk = Leak::new();
+        let heavy = lk.open * 1_000_000;
+        let (w, g) = family(&[(ONE as i32, heavy), (-(ONE as i32), heavy)], &lk).expect("a family");
+        assert_eq!(w, 0);
+        assert!(g.abs_diff(lk.open) <= lk.open / 1000, "{g} against {}", lk.open);
+        let (_, g) = family(&[(1, lk.open), (-1, lk.open)], &lk).expect("a family");
+        assert!(g.abs_diff(2 * lk.open) <= 2, "{g} against {}", 2 * lk.open);
+        assert!(family(&[(5, heavy)], &lk).is_none());
+    }
+
+    /// The collision on one exponent: from the opening, a reading of receipt `g` moves the place by `g` over the store's mass and the
+    /// reading's, and the charge stays the mass times the place (to the place's grain).
+    #[test]
+    fn a_collision_moves_the_place_by_the_receipt_over_the_mass() {
+        let lk = Leak::new();
+        let (mut w, mut m, mut p) = (0i32, lk.open, 0i64);
+        let g = ONE / 4;
+        collide(&mut w, &mut m, &mut p, g, None, lk.ln2);
+        let want = ((i128::from(g) << (2 * FACE_BITS)) / i128::from(m)) as i32;
+        assert!((w - want).abs() <= 1, "{w} against {want}");
+        assert!((p - ((i128::from(m) * i128::from(w)) >> FACE_BITS) as i64).abs() <= (m >> FACE_BITS) as i64);
+    }
 
     /// Transport keeps the charge: a fill releases what its halving takes, the site above takes it under its own fill, and a site
     /// founded below is seeded by what is taken from the site above (`HNN/CrossingsAndFolds`: nothing leaks to nothing).
