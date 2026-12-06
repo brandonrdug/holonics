@@ -91,7 +91,7 @@ code does not know loads resting. `hnn part STATE` prints it.
 | Command | Does |
 |---|---|
 | `found OUT [rooms=a,b,c]` | a new state, the empty contact alone |
-| `live OUT STORE [from=STATE] [masks=STATE [extra=HEX,...]] [upper=K [futures=1]] [sections=N] [held=TSV] [panel=TSV] [every=E] [write=N] [save_at=L,...] [navigators=1] [reader=1] [fuse=1 [leak=N]]` | reads her store's diet on the card, a lap a section; every `E` laps her held rows and the panel's writes; `masks` gives a saved state's structure by command, founding off, with `extra` contacts beside it; `navigators=1` puts navigators in the founding's pool; `reader=1` reads her store as line L's pass did: each slice on its golden walk, the slice read next by its clock over its share of her news, no draw; `fuse=1` steps each exponent as a collision with its store's mass and charge and fuses the blocks by adding them, `leak=N` its leak `2^-N` a tick |
+| `live OUT STORE [from=STATE] [masks=STATE [extra=HEX,...]] [upper=K [futures=1]] [sections=N] [held=TSV] [panel=TSV] [every=E] [write=N] [save_at=L,...] [navigators=1] [reader=1] [fuse=1 [leak=N] [heat=L,...]]` | reads her store's diet on the card, a lap a section; every `E` laps her held rows and the panel's writes; `masks` gives a saved state's structure by command, founding off, with `extra` contacts beside it; `navigators=1` puts navigators in the founding's pool; `reader=1` reads her store as line L's pass did: each slice on its golden walk, the slice read next by its clock over its share of her news, no draw; `fuse=1` steps each exponent as a collision with its store's mass and charge and fuses the blocks by adding them, `leak=N` its leak `2^-N` a tick, `heat=L,...` writes each block's adds of laps `L - 1` and `L` for `tools/excess_heat.py` |
 | `write STATE PANEL N OUT` | each prompt of the panel continued `N` places |
 | `observe STATE HELD [live] [tail=1] [probe=1] [joints=1]` | her held rows by slice, with no deposit; with `live`, each row alone, depositing as she reads; with `tail=1`, on the CPU, the face's mass on octets past 0x7F and control octets beside their share; with `probe=1`, on the card, the face's code and its mass on octets that are no text at every place, by slice and by reach; with `joints=1`, on the CPU's threads, the code with the face's coefficients as read and at the counting numbers, each with the learned exponents and with every exponent one |
 | `part STATE` | the state's parts |
@@ -101,7 +101,8 @@ code does not know loads resting. `hnn part STATE` prints it.
 
 - **The step is a rate by number.** The face's step is the premise read's rule (its scale `2^10` and its leak `2^-12`). Three forms of the patch solve
   from the moments (the met power halved each lap; the met power leaking as a site's counts do; the face-weighted moment) each read
-  worse on the premise diet, and the last diverged. A rate as a store's own state is owed (gap 3).
+  worse on the premise diet, and the last diverged. The collision with the store's mass and charge (`fuse=1`) has no rate and reads
+  as the root square does at one structure (level-0 record, §47); its leak a tick is a number until the excess heat sets it (gap 3).
 - **Upkeep is displacement, and the room binds.** A site leaks only by halving and by losing its slot to a newcomer; a site that does
   not recur is not charged for its slot over time. Stores a quarter the size read her held rows 0.07 nats worse (December 5), so a
   site's upkeep is the next law of the stores.

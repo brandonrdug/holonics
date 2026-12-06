@@ -50,6 +50,7 @@ run live-set-controls python3 tools/test_live_set.py
 run measure-controls python3 tools/test_measure.py
 run loudness-table-controls python3 tools/test_loudness_table.py
 run tension-ruler-controls python3 tools/test_tension_ruler.py
+run excess-heat-controls python3 tools/test_excess_heat.py
 run world-covectors-controls python3 tools/test_world_covectors.py
 run terrain-panel-controls python3 tools/test_terrain_panel.py
 run row-span-controls python3 tools/test_row_span.py

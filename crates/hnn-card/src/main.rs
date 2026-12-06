@@ -507,6 +507,14 @@ fn live(args: &[String]) -> Res<()> {
         cl.trace.iter_mut().for_each(|t| *t = 0);
         cl.cycles = [0; 5];
         lvl.flow = [0; 5];
+        // `heat=L,...`: the stores of laps L - 1 and L written for the excess heat's ruler (`tools/excess_heat.py`)
+        if let Some(v) = o.get("heat") {
+            let lap = sec as u64 + 1;
+            if v.split(',').filter_map(|x| x.parse::<u64>().ok()).any(|l| lap + 1 == l || lap == l) {
+                std::fs::create_dir_all(format!("{out}_heat"))?;
+                cl.dump = Some(format!("{out}_heat/lap{lap}.bin"));
+            }
+        }
         let code = cl.section(&mut lvl, &input, true)?;
         let tcard = ts.elapsed() - tin;
         // the tension each unit left behind in the section: the landmarks the founding draws navigators at
