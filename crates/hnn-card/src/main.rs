@@ -222,10 +222,11 @@ fn field_rows(lvl: &Level, cl: &mut level::CardLevel, rows: &[store::Row], from:
 }
 
 /// The field's rulers at a checkpoint (`live … field=1`): the held rows, the panel's prompts with their references, the panel's prompts
-/// with what she wrote, and the contacts by their place in the level's order.
+/// with what she wrote (these two with their motion), and the contacts by their place in the level's order.
 fn field_at(lvl: &Level, cl: &mut level::CardLevel, held: &[store::Row], panel: &[store::Prompt], w: &[Vec<u8>], dir: &str) -> Res<()> {
     std::fs::create_dir_all(dir)?;
-    field_rows(lvl, cl, held, &vec![0; held.len()], &format!("{dir}/held.tsv"), Some(&format!("{dir}/held_motion.tsv")))?;
+    // the held rows without their motion: the panel's rows carry it, and the held rows' would cost the card its memory for no reader
+    field_rows(lvl, cl, held, &vec![0; held.len()], &format!("{dir}/held.tsv"), None)?;
     let rows = |cont: &dyn Fn(usize) -> Vec<u8>| -> Vec<store::Row> {
         panel
             .iter()
