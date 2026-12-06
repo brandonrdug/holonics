@@ -16,7 +16,9 @@
 #define REACH (6 * DIGITS + 1)
 #define NWF (NW + DIGITS * REACH)
 // the section's activity, a histogram a ring: the place's reach, then how many standing contacts hold the place (main.rs TRACE)
-#define TRACE_W (DIGITS * REACH + DIGITS * (MAXC + 1))
+// the activity's histograms (level.rs `TRACE_W`): reach and holding a ring, then the tension each unit left behind
+#define TRACE_LM (DIGITS * REACH + DIGITS * (MAXC + 1))
+#define TRACE_W (TRACE_LM + 256)
 #define DELAYS 512
 #define COPY (1u << (LAGS * DIGITS))
 #define UNIT1 (COPY << 1)
@@ -25,6 +27,7 @@
 #define INTENT (COPY << 4)
 #define NAME1 (COPY << 5)
 #define NAME2 (COPY << 6)
+#define NAV (COPY << 7)
 #define FUTURE_UID 31u
 #define UNKNOWN 0x9B05688C2B3E6C1Full
 #define D1 5
@@ -69,6 +72,7 @@ struct Contacts {
     u32 refi[MAXC];  // the contact each contact extends, by index, 255 for none (level.rs `Level::references`)
     u32 gain;        // each contact read by what it adds over the contact it extends (level.rs `by_gain`)
     u32 transport;   // a fill's release passes up and a new site is seeded from the site above (level.rs `transport`)
+    u32 nav[MAXC];   // each contact's navigator word where it reads NAV (level.rs `Navigator::code`), else 0
 };
 
 // A ring's index as a type, so a ring's body is compiled for its own count of sites.
@@ -422,9 +426,48 @@ __device__ __forceinline__ u64 open_word(const Delays* d) {
     return d->t == 0 ? d->open : mix(d->open, (u64)d->ring[(d->t - 1) % DELAYS] + 1);
 }
 
-__device__ __forceinline__ u64 contact_hash(u64 seed, u32 mask, const u32* hist, u32 lock, const Delays* d) {
+// A navigator (level.rs `Navigator`), kept place by place for each contact a lane holds: [0] the trigger's last arrival, [1] the
+// anchor it was set at, [2] the anchor unit's last arrival, each a place in the stream's count (`Delays::t`), NAV_NONE for none.
+#define NAV_NONE 0xFFFFFFFFu
+// a navigator's word holds its trigger, its anchor and its direction an octet apart (level.rs `Navigator::code`)
+#define OCTET 8
+#define NAV_WORDS 3
+// The unit `u` arrives at place `p`: a trigger sets the navigator at the anchor's last arrival before it (at its own place where
+// the anchor is the trigger and it walks back); the anchor's last arrival moves after.
+__device__ __forceinline__ void nav_push(u32* st, u32 code, u32 u, u32 p) {
+    if (!code) return;
+    const u32 T = code & 0xFF, A = (code >> OCTET) & 0xFF;
+    const bool back = (code >> (2 * OCTET)) & 1;
+    if (u == T) {
+        st[1] = (back && A == T) ? p : st[2];
+        st[0] = p;
+    }
+    if (u == A) st[2] = p;
+}
+// At a section's start (or a passage's): the navigator replayed over the delay rings' window, as its pushes would have left it;
+// what lay before the window is past its reach either way.
+__device__ __forceinline__ void nav_set(u32* st, u32 code, const Delays* d) {
+    st[0] = st[1] = st[2] = NAV_NONE;
+    if (!code) return;
+    const u32 t = d->t, reach = min(t, (u32)DELAYS);
+    for (u32 k = reach; k >= 1; k--) nav_push(st, code, d->ring[(t - k) % DELAYS], t - k);
+}
+// The unit the navigator stands on at the stream's next place, or -1 where its trigger, its anchor or its place lies past reach.
+__device__ __forceinline__ int nav_unit(const u32* st, u32 code, const Delays* d) {
+    if (!code) return -1;
+    const bool back = (code >> (2 * OCTET)) & 1;
+    const u32 t = d->t, pt = st[0], an = st[1];
+    if (pt == NAV_NONE || an == NAV_NONE || t - pt > DELAYS || t - an > DELAYS) return -1;
+    const u32 steps = t - pt;
+    if (back && an < steps) return -1;
+    const u32 pos = back ? an - steps : an + steps;
+    if (pos >= t || t - pos > DELAYS) return -1;
+    return d->ring[pos % DELAYS];
+}
+
+__device__ __forceinline__ u64 contact_hash(u64 seed, u32 mask, const u32* hist, u32 lock, const Delays* d, int nav) {
     u64 h = seed;
-    u32 m = mask & ~(COPY | UNIT1 | UNIT2 | OPENU | INTENT | NAME1 | NAME2);
+    u32 m = mask & ~(COPY | UNIT1 | UNIT2 | OPENU | INTENT | NAME1 | NAME2 | NAV);
     while (m) {
         int b = __ffs(m) - 1;
         m &= m - 1;
@@ -438,6 +481,7 @@ __device__ __forceinline__ u64 contact_hash(u64 seed, u32 mask, const u32* hist,
     if (mask & INTENT) h = mix(h, mix(d->iname, (((u64)min(d->since, 15u) << 4) | (u64)d->ibits) + 0x55));
     if (mask & NAME1) h = mix(h, d->names[0] ^ 0x66ull);
     if (mask & NAME2) h = mix(h, d->names[1] ^ 0x77ull);
+    if (mask & NAV) h = mix(h, ((u64)nav + 1) ^ 0x99);
     return h;
 }
 
@@ -756,6 +800,10 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
     __syncthreads();
     const u32 nc = cs->n;
     u32* hist = shist[warp];
+    // the navigators of the warp's contacts, after the delay rings in the dynamic shared memory
+    u32* snw = (u32*)(dyn + warps * sizeof(Delays)) + warp * MAXC * NAV_WORDS;
+    for (int q = 0; q < 2; q++)
+        if (lane + 32 * q < (int)nc) nav_set(snw + (lane + 32 * q) * NAV_WORDS, cs->nav[lane + 32 * q], dw);
     for (u32 j = 0; j < places; j++) {
         const unsigned short x = in[stream * places + j];
         if (x & NONE) {  // no unit here (a stream shorter than the section)
@@ -765,6 +813,8 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
         if (x & START) {
             if (lane < LAGS) hist[lane] = 0xFFFFFFu;
             reset_delays(dw, lane);
+            for (int q = 0; q < 2; q++)
+                if (lane + 32 * q < (int)nc) nav_set(snw + (lane + 32 * q) * NAV_WORDS, cs->nav[lane + 32 * q], dw);
         }
         long long ck = clock64();
         const u32 u = x & 0xFF;
@@ -775,8 +825,9 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
         bool act[2];
         for (int q = 0; q < 2; q++) {
             int c = lane + 32 * q;
-            act[q] = c < (int)nc && (learn || cs->standing[c]) && (!(cs->mask[c] & COPY) || lk);
-            hr[q] = act[q] ? contact_hash(cs->seed[c], cs->mask[c], hist, lk & 0xFFFF, dw) : 0;
+            const int nv = c < (int)nc ? nav_unit(snw + c * NAV_WORDS, cs->nav[c], dw) : -1;
+            act[q] = c < (int)nc && (learn || cs->standing[c]) && (!(cs->mask[c] & COPY) || lk) && (!(cs->mask[c] & NAV) || nv >= 0);
+            hr[q] = act[q] ? contact_hash(cs->seed[c], cs->mask[c], hist, lk & 0xFFFF, dw, nv) : 0;
         }
         i64 news = 0;
         u64 pre = 0x5151;
@@ -1003,6 +1054,15 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
             for (int l = LAGS - 1; l > 0; l--) hist[l] = hist[l - 1];
             hist[0] = pack_digits((u32)dg[0], (u32)dg[1], (u32)dg[2]);
         }
+        // the tension each unit leaves behind: the place's news, in whole bits, charged to each of the four units before it (the
+        // landmarks the founding draws navigators at, main.rs `landmarks`)
+        if (lane == 0 && news > 0)
+            for (u32 l = 1; l <= 4 && l <= dw->t; l++) atomicAdd(&strace[TRACE_LM + dw->ring[(dw->t - l) % DELAYS]], (u32)(news >> FB));
+        {
+            const u32 tp = dw->t;
+            for (int q = 0; q < 2; q++)
+                if (lane + 32 * q < (int)nc) nav_push(snw + (lane + 32 * q) * NAV_WORDS, cs->nav[lane + 32 * q], u, tp);
+        }
         push_delays(dw, lane, u, news);
         if (dw->closed_now && c1->n > 0) {
             i64 n1 = upper_close(dw, t1, c1, sw1, sg1, learn, LG, EX, octet_of, lane);
@@ -1107,14 +1167,18 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_release(u32* hist_all
     __syncwarp();
     u64 rng = mix(seed, stream + 1);
     const u32 nc = cs->n;
+    u32* snw = (u32*)(dyn + warps * sizeof(Delays)) + warp * MAXC * NAV_WORDS;
+    for (int q = 0; q < 2; q++)
+        if (lane + 32 * q < (int)nc) nav_set(snw + (lane + 32 * q) * NAV_WORDS, cs->nav[lane + 32 * q], dw);
     for (u32 j = 0; j < n; j++) {
         const u32 lk = lock_of(dw, lane);
         u64 hr[2];
         bool act[2];
         for (int q = 0; q < 2; q++) {
             int c = lane + 32 * q;
-            act[q] = c < (int)nc && cs->standing[c] && (!(cs->mask[c] & COPY) || lk);
-            hr[q] = act[q] ? contact_hash(cs->seed[c], cs->mask[c], hist, lk & 0xFFFF, dw) : 0;
+            const int nv = c < (int)nc ? nav_unit(snw + c * NAV_WORDS, cs->nav[c], dw) : -1;
+            act[q] = c < (int)nc && cs->standing[c] && (!(cs->mask[c] & COPY) || lk) && (!(cs->mask[c] & NAV) || nv >= 0);
+            hr[q] = act[q] ? contact_hash(cs->seed[c], cs->mask[c], hist, lk & 0xFFFF, dw, nv) : 0;
         }
         int dg[3] = {0, 0, 0};
         u64 pre = 0x5151;
@@ -1181,6 +1245,11 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_release(u32* hist_all
         if (lane == 0) {
             for (int l = LAGS - 1; l > 0; l--) hist[l] = hist[l - 1];
             hist[0] = pack_digits(u % 5, u % 7, u % 9);
+        }
+        {
+            const u32 tp = dw->t;
+            for (int q = 0; q < 2; q++)
+                if (lane + 32 * q < (int)nc) nav_push(snw + (lane + 32 * q) * NAV_WORDS, cs->nav[lane + 32 * q], u, tp);
         }
         push_delays(dw, lane, u, drawn);
         if (dw->closed_now && c1->n > 0) upper_close(dw, t1, c1, sw1, sg1, false, LG, EX, octet_of, lane);
@@ -1252,6 +1321,9 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_probe(const unsigned 
     load_delays(dw, dl + stream, lane);
     __syncwarp();
     const u32 nc = cs->n;
+    u32* snw = (u32*)(dyn + warps * sizeof(Delays)) + warp * MAXC * NAV_WORDS;
+    for (int q = 0; q < 2; q++)
+        if (lane + 32 * q < (int)nc) nav_set(snw + (lane + 32 * q) * NAV_WORDS, cs->nav[lane + 32 * q], dw);
     for (u32 j = 0; j < places; j++) {
         const unsigned short x = in[stream * places + j];
         if (x & NONE) {
@@ -1265,6 +1337,8 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_probe(const unsigned 
         if (x & START) {
             if (lane < LAGS) hist[lane] = 0xFFFFFFu;
             reset_delays(dw, lane);
+            for (int q = 0; q < 2; q++)
+                if (lane + 32 * q < (int)nc) nav_set(snw + (lane + 32 * q) * NAV_WORDS, cs->nav[lane + 32 * q], dw);
             __syncwarp();
         }
         const u32 u = x & 0xFF;
@@ -1273,8 +1347,9 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_probe(const unsigned 
         bool act[2];
         for (int q = 0; q < 2; q++) {
             int c = lane + 32 * q;
-            act[q] = c < (int)nc && cs->standing[c] && (!(cs->mask[c] & COPY) || lk);
-            hr[q] = act[q] ? contact_hash(cs->seed[c], cs->mask[c], hist, lk & 0xFFFF, dw) : 0;
+            const int nv = c < (int)nc ? nav_unit(snw + c * NAV_WORDS, cs->nav[c], dw) : -1;
+            act[q] = c < (int)nc && cs->standing[c] && (!(cs->mask[c] & COPY) || lk) && (!(cs->mask[c] & NAV) || nv >= 0);
+            hr[q] = act[q] ? contact_hash(cs->seed[c], cs->mask[c], hist, lk & 0xFFFF, dw, nv) : 0;
         }
         const int dg[3] = {(int)(u % 5), (int)(u % 7), (int)(u % 9)};
         // the arrived octet's code, ring by ring along its word
@@ -1320,6 +1395,11 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_probe(const unsigned 
         if (lane == 0) {
             for (int l = LAGS - 1; l > 0; l--) hist[l] = hist[l - 1];
             hist[0] = pack_digits((u32)dg[0], (u32)dg[1], (u32)dg[2]);
+        }
+        {
+            const u32 tp = dw->t;
+            for (int q = 0; q < 2; q++)
+                if (lane + 32 * q < (int)nc) nav_push(snw + (lane + 32 * q) * NAV_WORDS, cs->nav[lane + 32 * q], u, tp);
         }
         push_delays(dw, lane, u, news);
         __syncwarp();

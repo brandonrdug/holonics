@@ -259,9 +259,28 @@ pub struct Contact {
     pub laps: i64,
     pub sum: i64,
     pub sq: i64,
+    /// Where it reads `NAV`: the navigator whose unit it reads.
+    pub nav: Navigator,
 }
 
 impl Contact {
+    /// Its sources as words, its navigator named where it reads one: `navigator[=:= back]` is set at `=` and walks back from it.
+    pub fn describe(&self) -> String {
+        let d = describe(self.mask);
+        if self.mask & NAV == 0 {
+            return d;
+        }
+        let name = |u: u8| if u.is_ascii_graphic() { (u as char).to_string() } else { format!("{u:02x}") };
+        let nav = format!("navigator[{}:{} {}]", name(self.nav.t), name(self.nav.a), if self.nav.back { "back" } else { "on" });
+        d.replacen("navigator", &nav, 1)
+    }
+
+    /// The contact's sources as one key (the founding's pool and its memory of failed draws): its mask, and its navigator where it
+    /// reads one.
+    pub fn key(&self) -> u64 {
+        u64::from(self.mask) | if self.mask & NAV != 0 { u64::from(self.nav.code()) << u32::BITS } else { 0 }
+    }
+
     /// Where the balance stands clear of its own spread: the mean of its readings is past their standard error exactly when the
     /// square of their sum exceeds the sum of their squares (the readings' cross terms are positive). Its sign, or 0 inside it.
     pub fn clear(&self) -> i64 {
@@ -296,6 +315,45 @@ pub const INTENT: u32 = COPY << 4;
 /// particles' roles.
 pub const NAME1: u32 = COPY << 5;
 pub const NAME2: u32 = COPY << 6;
+/// The unit a contact's navigator stands on (bit 31; `Navigator`).
+pub const NAV: u32 = COPY << 7;
+
+/// A navigator (docs/THE_LEVEL.md, the objects of a level): an initial configuration set at a landmark and a clock. When its trigger `t`
+/// arrives it is set at the last `a` before it (at the trigger's own place where `a` is `t` and it walks back), one place on in
+/// its direction, and walks one place a tick; the unit it stands on is a source. Walking on is the shift and walking back the dilation by
+/// the unit -1 (`Geometry/RingMoves`, `HNN/Navigators`), so a
+/// record read backwards needs no part beside one read forwards. Its reach is the delay rings': a trigger, an anchor or a place
+/// past it gives nothing.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
+pub struct Navigator {
+    pub t: u8,
+    pub a: u8,
+    pub back: bool,
+}
+
+impl Navigator {
+    /// The unit it stands on at the history, read from the history by its definition.
+    pub fn unit(&self, h: &History) -> Option<u8> {
+        let t = h.t as usize;
+        let reach = t.min(DELAYS);
+        let at = |i: usize| h.ring[i % DELAYS];
+        let pt = (1..=reach).map(|k| t - k).find(|&i| at(i) == self.t)?;
+        let anchor = if self.back && self.a == self.t {
+            pt
+        } else {
+            (1..=reach).map(|k| t - k).filter(|&i| i < pt).find(|&i| at(i) == self.a)?
+        };
+        let steps = t - pt;
+        let pos = if self.back { anchor.checked_sub(steps)? } else { anchor + steps };
+        (pos < t && t - pos <= DELAYS).then(|| at(pos))
+    }
+
+    /// The navigator as one word, as the card reads it and the founding's memory keys it: the trigger, the anchor, the direction,
+    /// never zero.
+    pub fn code(&self) -> u32 {
+        u32::from(self.t) | (u32::from(self.a) << u8::BITS) | (u32::from(self.back) << (2 * u8::BITS)) | (1 << (3 * u8::BITS))
+    }
+}
 /// The seed of a particle's name.
 pub const UNIT_SEED: u64 = 0x6A09_E667_F3BC_C908;
 
@@ -392,9 +450,9 @@ pub fn locked(h: &History) -> Option<(u8, u8)> {
 }
 
 /// A contact's site at a place, or none where it reads the locked ring and no ring is locked.
-pub fn contact_hash(seed: u64, mask: u32, hist: &History, lock: Option<(u8, u8)>) -> Option<u64> {
+pub fn contact_hash(seed: u64, mask: u32, hist: &History, lock: Option<(u8, u8)>, nav: Option<u8>) -> Option<u64> {
     let mut h = seed;
-    let mut m = mask & !(COPY | UNIT1 | UNIT2 | OPEN | INTENT | NAME1 | NAME2);
+    let mut m = mask & !(COPY | UNIT1 | UNIT2 | OPEN | INTENT | NAME1 | NAME2 | NAV);
     while m != 0 {
         let b = m.trailing_zeros() as usize;
         m &= m - 1;
@@ -422,7 +480,15 @@ pub fn contact_hash(seed: u64, mask: u32, hist: &History, lock: Option<(u8, u8)>
     if mask & NAME2 != 0 {
         h = mix(h, hist.names[1] ^ 0x77);
     }
+    if mask & NAV != 0 {
+        h = mix(h, (u64::from(nav?) + 1) ^ 0x99);
+    }
     Some(h)
+}
+
+/// The unit a contact's navigator stands on, where the contact reads one.
+fn nav_unit(c: &Contact, hist: &History) -> Option<u8> {
+    if c.mask & NAV != 0 { c.nav.unit(hist) } else { None }
 }
 
 /// The key of a site at ring `k` once the rings before it released `pre` (the word released site by site).
@@ -447,7 +513,12 @@ pub struct Level {
     pub contacts: Vec<Contact>,
     pub next_uid: u16,
     pub lap: u32,
-    pub failed: HashMap<u32, u32>,
+    pub failed: HashMap<u64, u32>,
+    /// Navigators stand in the trials' pool, set at the units that leave the most tension behind them (`landmarks`).
+    pub navigators: bool,
+    /// The tension each unit left behind in the last lap, the news of the four places after it (the card's sum): the landmarks a
+    /// navigator is drawn at.
+    pub landmarks: Vec<u64>,
     pub rng: u64,
     pub founding: bool,
     pub events: Vec<String>,
@@ -528,6 +599,8 @@ impl Level {
             next_uid: 1,
             lap: 0,
             failed: HashMap::new(),
+            navigators: false,
+            landmarks: vec![0; usize::from(u8::MAX) + 1],
             rng: 0x243F_6A88_85A3_08D3,
             founding,
             events: Vec::new(),
@@ -553,6 +626,11 @@ impl Level {
     }
 
     pub fn add(&mut self, mask: u32, standing: bool, w0: i32) {
+        self.add_with(mask, Navigator::default(), standing, w0);
+    }
+
+    /// A contact reading `mask`, and the navigator `nav` where the mask reads `NAV`.
+    pub fn add_with(&mut self, mask: u32, nav: Navigator, standing: bool, w0: i32) {
         // a contact's id keys its sites and names them for the purge, so it is never one a living contact holds: past 2^16 contacts
         // the ids wrap, and a trial given a standing contact's id shared its sites and emptied them when it died (L0Y, December 5)
         let mut uid = self.next_uid;
@@ -576,6 +654,7 @@ impl Level {
             laps: 0,
             sum: 0,
             sq: 0,
+            nav,
         });
     }
 
@@ -597,6 +676,7 @@ impl Level {
                 let mi = self.contacts[i].mask;
                 (0..n)
                     .filter(|&j| j != i && self.contacts[j].standing && self.contacts[j].mask & !mi == 0 && self.contacts[j].mask != mi)
+                    .filter(|&j| self.contacts[j].mask & NAV == 0 || self.contacts[j].nav == self.contacts[i].nav)
                     .max_by_key(|&j| (self.contacts[j].mask.count_ones(), std::cmp::Reverse(j)))
             })
             .collect()
@@ -606,7 +686,7 @@ impl Level {
         let n = self.contacts.len();
         let d = word(u);
         let lock = locked(hist);
-        let hr: Vec<Option<u64>> = self.contacts.iter().map(|c| contact_hash(c.seed, c.mask, hist, lock)).collect();
+        let hr: Vec<Option<u64>> = self.contacts.iter().map(|c| contact_hash(c.seed, c.mask, hist, lock, nav_unit(c, hist))).collect();
         let mut news = 0i64;
         let mut pre = PRE0;
         let mut slot = vec![usize::MAX; n];
@@ -824,11 +904,11 @@ impl Level {
         // (with no price the upkeep is nothing: L0D against L0C, December 5)
         for c in &mut self.contacts {
             if self.rest_by_balance && c.standing && c.mask != 0 && c.born + 1 < lap && c.rate < charge(c.held, price, total) {
-                self.events.push(format!("lap {lap} rests {} by its balance, saving {}", describe(c.mask), c.rate));
+                self.events.push(format!("lap {lap} rests {} by its balance, saving {}", c.describe(), c.rate));
                 c.standing = false;
                 c.rate = i64::MIN;
                 dead[c.uid as usize] = true;
-                self.failed.insert(c.mask, lap);
+                self.failed.insert(c.key(), lap);
                 self.rested += 1;
             }
         }
@@ -846,11 +926,11 @@ impl Level {
                     .min_by_key(|&i| self.contacts[i].rate - charge(self.contacts[i].held, price, total))
                 {
                     if rate > self.contacts[wi].rate - charge(self.contacts[wi].held, price, total) {
-                        self.events.push(format!("lap {lap} rests {} saving {}", describe(self.contacts[wi].mask), self.contacts[wi].rate));
+                        self.events.push(format!("lap {lap} rests {} saving {}", self.contacts[wi].describe(), self.contacts[wi].rate));
                         self.contacts[wi].standing = false;
                         self.contacts[wi].rate = i64::MIN;
                         dead[self.contacts[wi].uid as usize] = true;
-                        self.failed.insert(self.contacts[wi].mask, lap);
+                        self.failed.insert(self.contacts[wi].key(), lap);
                         self.rested += 1;
                         found = true;
                     }
@@ -859,14 +939,14 @@ impl Level {
             if found {
                 taken += 1;
                 self.founded += 1;
-                self.events.push(format!("lap {lap} founds {} saving {rate}", describe(self.contacts[ci].mask)));
+                self.events.push(format!("lap {lap} founds {} saving {rate}", self.contacts[ci].describe()));
                 let c = &mut self.contacts[ci];
                 c.standing = true;
                 c.ever = true;
                 c.born = lap;
             } else {
                 dead[self.contacts[ci].uid as usize] = true;
-                self.failed.insert(self.contacts[ci].mask, lap);
+                self.failed.insert(self.contacts[ci].key(), lap);
             }
         }
         self.contacts.retain(|c| c.standing);
@@ -894,10 +974,10 @@ impl Level {
         let mut dead = vec![false; usize::from(u16::MAX) + 1];
         let rest = |l: &mut Level, dead: &mut [bool], i: usize, how: &str| {
             let c = &mut l.contacts[i];
-            l.events.push(format!("lap {lap} rests {}{how}, balance {} over {} laps", describe(c.mask), c.mean(), c.laps));
+            l.events.push(format!("lap {lap} rests {}{how}, balance {} over {} laps", c.describe(), c.mean(), c.laps));
             c.standing = false;
             dead[c.uid as usize] = true;
-            l.failed.insert(c.mask, lap);
+            l.failed.insert(c.key(), lap);
             l.rested += 1;
         };
         let restable = |c: &Contact| c.standing && c.mask != 0 && c.born + 1 < lap;
@@ -923,14 +1003,14 @@ impl Level {
                     Some(wi) if m > self.contacts[wi].mean() => rest(self, &mut dead, wi, ""),
                     _ => {
                         dead[self.contacts[ci].uid as usize] = true;
-                        self.failed.insert(self.contacts[ci].mask, lap);
+                        self.failed.insert(self.contacts[ci].key(), lap);
                         continue;
                     }
                 }
             }
             taken += 1;
             self.founded += 1;
-            self.events.push(format!("lap {lap} founds {} balance {m} over {} laps", describe(self.contacts[ci].mask), self.contacts[ci].laps));
+            self.events.push(format!("lap {lap} founds {} balance {m} over {} laps", self.contacts[ci].describe(), self.contacts[ci].laps));
             let c = &mut self.contacts[ci];
             c.standing = true;
             c.ever = true;
@@ -939,7 +1019,7 @@ impl Level {
         for c in &self.contacts {
             if !c.standing && c.clear() < 0 {
                 dead[c.uid as usize] = true;
-                self.failed.insert(c.mask, lap);
+                self.failed.insert(c.key(), lap);
             }
         }
         self.contacts.retain(|c| !dead[c.uid as usize]);
@@ -953,7 +1033,7 @@ impl Level {
         let mut order: Vec<usize> = (0..self.contacts.len()).filter(|&i| self.contacts[i].standing).collect();
         order.sort_by_key(|&i| -self.contacts[i].rate);
         let ns = order.len();
-        let mut have: Vec<u32> = self.contacts.iter().map(|c| c.mask).collect();
+        let mut have: Vec<u64> = self.contacts.iter().map(Contact::key).collect();
         // trials still undecided keep their places in the pool
         let mut added = self.contacts.iter().filter(|c| !c.standing).count();
         let mut tries = 0;
@@ -962,12 +1042,14 @@ impl Level {
             let u = x >> 32;
             (((u * u) >> 32) as usize * n) >> 32
         };
+        let marks: u64 = self.landmarks.iter().sum();
         while added < TRIAL && tries < 4000 {
             tries += 1;
             let x = self.rnd();
             // the standing contact extended: by its saving's rank (the first winner most often), or alike where `even`
             let pick_a = if self.even { (x % ns as u64) as usize } else { skew(x, ns).min(ns - 1) };
             let a = self.contacts[order[pick_a]].mask;
+            let mut nav = self.contacts[order[pick_a]].nav;
             let mask = if self.rnd() % 2 == 0 || ns < 2 {
                 // the base source: the locked delay ring's unit one draw in eight (`agent-inferred`: it stands among the
                 // near lags, which the skewed draw takes about that often each), else a ring of a unit behind
@@ -986,6 +1068,24 @@ impl Level {
                     a | NAME1
                 } else if self.particles && self.upper.by_futures && pick == 7 {
                     a | INTENT
+                } else if self.navigators && (8..10).contains(&pick) && a & NAV == 0 && marks > 0 {
+                    // a navigator set at the landmarks the level's news located: its trigger a unit drawn by the tension it
+                    // left behind in the last lap, its anchor the trigger itself or a second such unit, its direction either
+                    // (`agent-inferred`: two draws in sixteen, as the locked ring)
+                    let (self_anchored, back) = (self.rnd() % 2 == 0, self.rnd() % 2 == 1);
+                    let mut mark = || {
+                        let mut x = self.rnd() % marks;
+                        let mut u = 0usize;
+                        while x >= self.landmarks[u] {
+                            x -= self.landmarks[u];
+                            u += 1;
+                        }
+                        u as u8
+                    };
+                    let t = mark();
+                    let an = if self_anchored { t } else { mark() };
+                    nav = Navigator { t, a: an, back };
+                    a | NAV
                 } else {
                     let x = self.rnd();
                     let lag = skew(x, LAGS).min(LAGS - 1);
@@ -994,18 +1094,30 @@ impl Level {
                 }
             } else {
                 let x = self.rnd();
-                a | self.contacts[order[if self.even { (x % ns as u64) as usize } else { skew(x, ns).min(ns - 1) }]].mask
+                let b = &self.contacts[order[if self.even { (x % ns as u64) as usize } else { skew(x, ns).min(ns - 1) }]];
+                // two navigators' readers do not join: a contact reads one navigator
+                if a & b.mask & NAV != 0 && b.nav != nav {
+                    continue;
+                }
+                if b.mask & NAV != 0 {
+                    nav = b.nav;
+                }
+                a | b.mask
             };
-            if mask == 0 || mask.count_ones() > MOST_SOURCES || have.contains(&mask) {
+            if mask & NAV == 0 {
+                nav = Navigator::default();
+            }
+            let key = u64::from(mask) | if mask & NAV != 0 { u64::from(nav.code()) << u32::BITS } else { 0 };
+            if mask == 0 || mask.count_ones() > MOST_SOURCES || have.contains(&key) {
                 continue;
             }
-            if let Some(&l) = self.failed.get(&mask) {
+            if let Some(&l) = self.failed.get(&key) {
                 if self.lap < l + 16 {
                     continue;
                 }
             }
-            have.push(mask);
-            self.add(mask, false, 0);
+            have.push(key);
+            self.add_with(mask, nav, false, 0);
             added += 1;
         }
     }
@@ -1051,7 +1163,7 @@ impl Level {
     /// Each contact's hash at the history, where it reads one.
     fn hashes(&self, hist: &History) -> Vec<Option<u64>> {
         let lock = locked(hist);
-        self.contacts.iter().map(|c| contact_hash(c.seed, c.mask, hist, lock)).collect()
+        self.contacts.iter().map(|c| contact_hash(c.seed, c.mask, hist, lock, nav_unit(c, hist))).collect()
     }
 
     /// The face of ring `k` after the digits `d` (chained into `pre`): each open residue's mass and their sum.
@@ -1298,7 +1410,7 @@ pub fn describe(mask: u32) -> String {
     }
     // the mask holds the locked ring's bit past the units behind
     let mut parts = Vec::new();
-    for (bit, name) in [(COPY, "locked-ring"), (UNIT1, "particle1"), (UNIT2, "particle2"), (OPEN, "open-particle"), (INTENT, "intent"), (NAME1, "name1"), (NAME2, "name2")] {
+    for (bit, name) in [(COPY, "locked-ring"), (UNIT1, "particle1"), (UNIT2, "particle2"), (OPEN, "open-particle"), (INTENT, "intent"), (NAME1, "name1"), (NAME2, "name2"), (NAV, "navigator")] {
         if mask & bit != 0 {
             parts.push(name.to_string());
         }

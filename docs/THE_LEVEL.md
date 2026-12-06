@@ -16,7 +16,8 @@ code and stays as the control until the level writes better than line L on the w
 | locked ring | the delay ring of most charge (the nearest on a tie): the lag at which the stream closes on itself | `level::locked` |
 | particle | a run of units closed where the level's news peaks (prose's syllables), named by the chain of its units; the last two closed and the open one are base sources | `level::push`, `open_word` |
 | level 1 | the level above over particles: its word on rings 5, 7, 9, 11, 13, its own face and receipt at each closure, contacts over the particles behind (by command), and its released word for the open particle, read by level 0 with the place in it (`INTENT`); a particle named by its spelling, or by its future (the octet its future store most often releases after it), the last two names readable at level 0 (`NAME1`, `NAME2`) | `upper::Upper` |
-| contact | a product of base sources: a site of a ring of a unit behind (lag 1 to 8), or the locked ring's unit and charge octave; its site at a place is their tuple | `level::Contact` |
+| navigator | an initial configuration set at a landmark and a walk: when its trigger unit arrives it is set at the last anchor unit before it (at the trigger where the anchor is the trigger and it walks back), one place on, and walks a place a tick, on (the shift) or back (the dilation by -1); the unit it stands on is a base source (`NAV`), within the delay rings' 512 places; drawn into founding at the units that leave the most tension behind (`navigators=1`) | `level::Navigator` |
+| contact | a product of base sources: a site of a ring of a unit behind (lag 1 to 8), the locked ring's unit and charge octave, or a navigator's unit; its site at a place is their tuple | `level::Contact` |
 | site store | a slot of integer counts of which site of the next unit followed the contact's site | `level::Sites` |
 | face | each ring of the next unit's word released in turn, reading the sites already released | `level::Level::place` |
 | receipt | `t = q - p` at that ring's face | `level::Level::place` |
@@ -87,7 +88,7 @@ code does not know loads resting. `hnn part STATE` prints it.
 | Command | Does |
 |---|---|
 | `found OUT [rooms=a,b,c]` | a new state, the empty contact alone |
-| `live OUT STORE [from=STATE] [masks=STATE [extra=HEX,...]] [upper=K [futures=1]] [sections=N] [held=TSV] [panel=TSV] [every=E] [write=N] [save_at=L,...]` | reads her store's diet on the card, a lap a section; every `E` laps her held rows and the panel's writes; `masks` gives a saved state's structure by command, founding off, with `extra` contacts beside it |
+| `live OUT STORE [from=STATE] [masks=STATE [extra=HEX,...]] [upper=K [futures=1]] [sections=N] [held=TSV] [panel=TSV] [every=E] [write=N] [save_at=L,...] [navigators=1]` | reads her store's diet on the card, a lap a section; every `E` laps her held rows and the panel's writes; `masks` gives a saved state's structure by command, founding off, with `extra` contacts beside it; `navigators=1` puts navigators in the founding's pool |
 | `write STATE PANEL N OUT` | each prompt of the panel continued `N` places |
 | `observe STATE HELD [live] [tail=1] [probe=1] [joints=1]` | her held rows by slice, with no deposit; with `live`, each row alone, depositing as she reads; with `tail=1`, on the CPU, the face's mass on octets past 0x7F and control octets beside their share; with `probe=1`, on the card, the face's code and its mass on octets that are no text at every place, by slice and by reach; with `joints=1`, on the CPU's threads, the code with the face's coefficients as read and at the counting numbers, each with the learned exponents and with every exponent one |
 | `part STATE` | the state's parts |

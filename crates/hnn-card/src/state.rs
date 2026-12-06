@@ -4,7 +4,7 @@
 
 use crate::level::CardLevel;
 use holonics_hnn::boundary::RINGS;
-use holonics_hnn::level::{describe, slot_words, Contact, Level, BUCKETS, CAPACITY, DIGITS, FILL, FOUND_MOST, GRAIN, LAGS, PRIOR, REACH, TRIAL, WINDOW};
+use holonics_hnn::level::{slot_words, Contact, Level, Navigator, BUCKETS, CAPACITY, DIGITS, FILL, FOUND_MOST, GRAIN, LAGS, PRIOR, REACH, TRIAL, WINDOW};
 use std::collections::BTreeMap;
 use std::io::Write;
 
@@ -94,11 +94,12 @@ pub fn save(dir: &str, lvl: &Level, cl: &CardLevel) -> Res<()> {
     ));
     for c in &lvl.contacts {
         p.push_str(&format!(
-            "part\tname=contact.{}\tobject=contact\tlaw=product\treads={}\tdrives=face\tuid={}\tmask={:x}\tseed={:016x}\tstanding={}\tborn={}\trate={}\tbalance={},{},{}\tw={}\tg2={}\n",
+            "part\tname=contact.{}\tobject=contact\tlaw=product\treads={}\tdrives=face\tuid={}\tmask={:x}\tnav={:x}\tseed={:016x}\tstanding={}\tborn={}\trate={}\tbalance={},{},{}\tw={}\tg2={}\n",
             c.uid,
-            describe(c.mask).replace(' ', "+"),
+            c.describe().replace(' ', "+"),
             c.uid,
             c.mask,
+            if c.mask & holonics_hnn::level::NAV != 0 { c.nav.code() } else { 0 },
             c.seed,
             u8::from(c.standing),
             c.born,
@@ -179,7 +180,7 @@ pub fn load(dir: &str) -> Res<Loaded> {
                 lvl.rested = kv["rested"].parse()?;
                 for f in kv["failed"].split(',').filter(|x| !x.is_empty()) {
                     let (m, l) = f.split_once(':').ok_or("failed=mask:lap")?;
-                    lvl.failed.insert(u32::from_str_radix(m, 16)?, l.parse()?);
+                    lvl.failed.insert(u64::from_str_radix(m, 16)?, l.parse()?);
                 }
             }
             Some("face") => {
@@ -217,6 +218,12 @@ pub fn load(dir: &str) -> Res<Loaded> {
                     laps: 0,
                     sum: 0,
                     sq: 0,
+                    // a navigator's word: its trigger, its anchor and its direction (`Navigator::code`); none in a state before it
+                    nav: kv.get("nav").and_then(|v| u32::from_str_radix(v, 16).ok()).map_or_else(Default::default, |w| Navigator {
+                        t: w as u8,
+                        a: (w >> u8::BITS) as u8,
+                        back: (w >> (2 * u8::BITS)) & 1 == 1,
+                    }),
                 };
                 if let Some(b) = kv.get("balance") {
                     let v: Vec<i64> = nums(b);
