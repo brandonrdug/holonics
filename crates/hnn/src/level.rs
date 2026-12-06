@@ -259,8 +259,10 @@ pub struct Contact {
     pub laps: i64,
     pub sum: i64,
     pub sq: i64,
-    /// Where it reads `NAV`: the navigator whose unit it reads.
+    /// Where it reads `NAV`: the navigator whose unit it reads, and a second where two walkers meet at it (the junction: two
+    /// located operands read at one site).
     pub nav: Navigator,
+    pub nav2: Option<Navigator>,
 }
 
 impl Contact {
@@ -271,14 +273,18 @@ impl Contact {
             return d;
         }
         let name = |u: u8| if u.is_ascii_graphic() { (u as char).to_string() } else { format!("{u:02x}") };
-        let nav = format!("navigator[{}:{} {}]", name(self.nav.t), name(self.nav.a), if self.nav.back { "back" } else { "on" });
+        let one = |n: &Navigator| format!("navigator[{}:{} {}]", name(n.t), name(n.a), if n.back { "back" } else { "on" });
+        let nav = match self.nav2 {
+            Some(n2) => format!("{}+{}", one(&self.nav), one(&n2)),
+            None => one(&self.nav),
+        };
         d.replacen("navigator", &nav, 1)
     }
 
     /// The contact's sources as one key (the founding's pool and its memory of failed draws): its mask, and its navigator where it
     /// reads one.
     pub fn key(&self) -> u64 {
-        u64::from(self.mask) | if self.mask & NAV != 0 { u64::from(self.nav.code()) << u32::BITS } else { 0 }
+        source_key(self.mask, self.nav, self.nav2)
     }
 
     /// Where the balance stands clear of its own spread: the mean of its readings is past their standard error exactly when the
@@ -450,7 +456,7 @@ pub fn locked(h: &History) -> Option<(u8, u8)> {
 }
 
 /// A contact's site at a place, or none where it reads the locked ring and no ring is locked.
-pub fn contact_hash(seed: u64, mask: u32, hist: &History, lock: Option<(u8, u8)>, nav: Option<u8>) -> Option<u64> {
+pub fn contact_hash(seed: u64, mask: u32, hist: &History, lock: Option<(u8, u8)>, nav: Option<(u8, Option<u8>)>) -> Option<u64> {
     let mut h = seed;
     let mut m = mask & !(COPY | UNIT1 | UNIT2 | OPEN | INTENT | NAME1 | NAME2 | NAV);
     while m != 0 {
@@ -481,15 +487,52 @@ pub fn contact_hash(seed: u64, mask: u32, hist: &History, lock: Option<(u8, u8)>
         h = mix(h, hist.names[1] ^ 0x77);
     }
     if mask & NAV != 0 {
-        h = mix(h, (u64::from(nav?) + 1) ^ 0x99);
+        let (u1, u2) = nav?;
+        h = mix(h, (u64::from(u1) + 1) ^ 0x99);
+        if let Some(u2) = u2 {
+            h = mix(h, (u64::from(u2) + 1) ^ 0xAA);
+        }
     }
     Some(h)
 }
 
-/// The unit a contact's navigator stands on, where the contact reads one.
-fn nav_unit(c: &Contact, hist: &History) -> Option<u8> {
-    if c.mask & NAV != 0 { c.nav.unit(hist) } else { None }
+/// The units a contact's navigators stand on, where it reads them: none where one it reads stands on nothing.
+fn nav_units(c: &Contact, hist: &History) -> Option<(u8, Option<u8>)> {
+    if c.mask & NAV == 0 {
+        return None;
+    }
+    let u1 = c.nav.unit(hist)?;
+    match c.nav2 {
+        Some(n2) => Some((u1, Some(n2.unit(hist)?))),
+        None => Some((u1, None)),
+    }
 }
+
+/// A contact's sources as one key: its mask, and its navigators where it reads them (the pair's words folded into the key's top
+/// half; two pairs that fold alike only share a place in the founding's memory).
+pub fn source_key(mask: u32, nav: Navigator, nav2: Option<Navigator>) -> u64 {
+    if mask & NAV == 0 {
+        return u64::from(mask);
+    }
+    let w = nav.code() ^ nav2.map_or(0, |n| n.code().rotate_left(u8::BITS + 5));
+    u64::from(mask) | (u64::from(w) << u32::BITS)
+}
+
+/// The navigators the level's contacts read, each once (the card keeps them as one bank, at most `NAVS`).
+pub fn navigators_read(contacts: &[Contact]) -> Vec<Navigator> {
+    let mut v: Vec<Navigator> = Vec::new();
+    for c in contacts.iter().filter(|c| c.mask & NAV != 0) {
+        for n in std::iter::once(c.nav).chain(c.nav2) {
+            if !v.contains(&n) {
+                v.push(n);
+            }
+        }
+    }
+    v
+}
+
+/// The navigators the card keeps for a level at once (its bank, a lane each).
+pub const NAVS: usize = 16;
 
 /// The key of a site at ring `k` once the rings before it released `pre` (the word released site by site).
 pub fn digit_key(contact: u64, pre: u64, k: usize) -> u64 {
@@ -630,11 +673,11 @@ impl Level {
     }
 
     pub fn add(&mut self, mask: u32, standing: bool, w0: i32) {
-        self.add_with(mask, Navigator::default(), standing, w0);
+        self.add_with(mask, Navigator::default(), None, standing, w0);
     }
 
     /// A contact reading `mask`, and the navigator `nav` where the mask reads `NAV`.
-    pub fn add_with(&mut self, mask: u32, nav: Navigator, standing: bool, w0: i32) {
+    pub fn add_with(&mut self, mask: u32, nav: Navigator, nav2: Option<Navigator>, standing: bool, w0: i32) {
         // a contact's id keys its sites and names them for the purge, so it is never one a living contact holds: past 2^16 contacts
         // the ids wrap, and a trial given a standing contact's id shared its sites and emptied them when it died (L0Y, December 5)
         let mut uid = self.next_uid;
@@ -659,6 +702,7 @@ impl Level {
             sum: 0,
             sq: 0,
             nav,
+            nav2,
         });
     }
 
@@ -680,7 +724,12 @@ impl Level {
                 let mi = self.contacts[i].mask;
                 (0..n)
                     .filter(|&j| j != i && self.contacts[j].standing && self.contacts[j].mask & !mi == 0 && self.contacts[j].mask != mi)
-                    .filter(|&j| self.contacts[j].mask & NAV == 0 || self.contacts[j].nav == self.contacts[i].nav)
+                    .filter(|&j| {
+                        // a navigator's reader extends only one whose navigators it reads too
+                        let (cj, ci) = (&self.contacts[j], &self.contacts[i]);
+                        let reads = |n: &Navigator| ci.nav == *n || ci.nav2 == Some(*n);
+                        cj.mask & NAV == 0 || (reads(&cj.nav) && cj.nav2.is_none_or(|n| reads(&n)))
+                    })
                     .max_by_key(|&j| (self.contacts[j].mask.count_ones(), std::cmp::Reverse(j)))
             })
             .collect()
@@ -690,7 +739,7 @@ impl Level {
         let n = self.contacts.len();
         let d = word(u);
         let lock = locked(hist);
-        let hr: Vec<Option<u64>> = self.contacts.iter().map(|c| contact_hash(c.seed, c.mask, hist, lock, nav_unit(c, hist))).collect();
+        let hr: Vec<Option<u64>> = self.contacts.iter().map(|c| contact_hash(c.seed, c.mask, hist, lock, nav_units(c, hist))).collect();
         let mut news = 0i64;
         let mut pre = PRE0;
         let mut slot = vec![usize::MAX; n];
@@ -1054,6 +1103,7 @@ impl Level {
             let pick_a = if self.even { (x % ns as u64) as usize } else { skew(x, ns).min(ns - 1) };
             let a = self.contacts[order[pick_a]].mask;
             let mut nav = self.contacts[order[pick_a]].nav;
+            let mut nav2 = self.contacts[order[pick_a]].nav2;
             let mask = if self.rnd() % 2 == 0 || ns < 2 {
                 // the base source: the locked delay ring's unit one draw in eight (`agent-inferred`: it stands among the
                 // near lags, which the skewed draw takes about that often each), else a ring of a unit behind
@@ -1096,6 +1146,7 @@ impl Level {
                         }
                         u as u8
                     };
+                    nav2 = None;
                     nav = match drawn {
                         // the bound read on the last lap's stream: trigger, anchor and direction drawn together by it
                         Some(n) => n,
@@ -1116,21 +1167,41 @@ impl Level {
             } else {
                 let x = self.rnd();
                 let b = &self.contacts[order[if self.even { (x % ns as u64) as usize } else { skew(x, ns).min(ns - 1) }]];
-                // two navigators' readers do not join: a contact reads one navigator
-                if a & b.mask & NAV != 0 && b.nav != nav {
-                    continue;
-                }
+                // two navigators' readers join where their walkers number two at most: the junction reads both at one site
                 if b.mask & NAV != 0 {
-                    nav = b.nav;
+                    let mut walkers: Vec<Navigator> = if a & NAV != 0 { std::iter::once(nav).chain(nav2).collect() } else { Vec::new() };
+                    for n in std::iter::once(b.nav).chain(b.nav2) {
+                        if !walkers.contains(&n) {
+                            walkers.push(n);
+                        }
+                    }
+                    if walkers.len() > 2 {
+                        continue;
+                    }
+                    nav = walkers[0];
+                    nav2 = walkers.get(1).copied();
                 }
                 a | b.mask
             };
             if mask & NAV == 0 {
                 nav = Navigator::default();
+                nav2 = None;
             }
-            let key = u64::from(mask) | if mask & NAV != 0 { u64::from(nav.code()) << u32::BITS } else { 0 };
+            let key = source_key(mask, nav, nav2);
             if mask == 0 || mask.count_ones() > MOST_SOURCES || have.contains(&key) {
                 continue;
+            }
+            // the card keeps at most `NAVS` navigators for the level at once
+            if mask & NAV != 0 {
+                let mut bank = navigators_read(&self.contacts);
+                for n in std::iter::once(nav).chain(nav2) {
+                    if !bank.contains(&n) {
+                        bank.push(n);
+                    }
+                }
+                if bank.len() > NAVS {
+                    continue;
+                }
             }
             if let Some(&l) = self.failed.get(&key) {
                 if self.lap < l + 16 {
@@ -1138,7 +1209,7 @@ impl Level {
                 }
             }
             have.push(key);
-            self.add_with(mask, nav, false, 0);
+            self.add_with(mask, nav, nav2, false, 0);
             added += 1;
         }
     }
@@ -1184,7 +1255,7 @@ impl Level {
     /// Each contact's hash at the history, where it reads one.
     fn hashes(&self, hist: &History) -> Vec<Option<u64>> {
         let lock = locked(hist);
-        self.contacts.iter().map(|c| contact_hash(c.seed, c.mask, hist, lock, nav_unit(c, hist))).collect()
+        self.contacts.iter().map(|c| contact_hash(c.seed, c.mask, hist, lock, nav_units(c, hist))).collect()
     }
 
     /// The face of ring `k` after the digits `d` (chained into `pre`): each open residue's mass and their sum.

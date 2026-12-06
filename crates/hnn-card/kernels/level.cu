@@ -28,6 +28,7 @@
 #define NAME1 (COPY << 5)
 #define NAME2 (COPY << 6)
 #define NAV (COPY << 7)
+#define NAVS 16
 #define FUTURE_UID 31u
 #define UNKNOWN 0x9B05688C2B3E6C1Full
 #define D1 5
@@ -72,7 +73,8 @@ struct Contacts {
     u32 refi[MAXC];  // the contact each contact extends, by index, 255 for none (level.rs `Level::references`)
     u32 gain;        // each contact read by what it adds over the contact it extends (level.rs `by_gain`)
     u32 transport;   // a fill's release passes up and a new site is seeded from the site above (level.rs `transport`)
-    u32 nav[MAXC];   // each contact's navigator word where it reads NAV (level.rs `Navigator::code`), else 0
+    u32 navs[NAVS];  // the navigators the level's contacts read, each once (level.rs `navigators_read`), 0 for an empty place
+    u32 nslot[MAXC]; // each contact's navigators as places in `navs`, one more, an octet apart (0: none)
 };
 
 // A ring's index as a type, so a ring's body is compiled for its own count of sites.
@@ -465,7 +467,16 @@ __device__ __forceinline__ int nav_unit(const u32* st, u32 code, const Delays* d
     return d->ring[pos % DELAYS];
 }
 
-__device__ __forceinline__ u64 contact_hash(u64 seed, u32 mask, const u32* hist, u32 lock, const Delays* d, int nav) {
+// The units a contact's navigators stand on, from the bank's (`units`, -1 where a navigator stands on nothing): its first, or -1
+// where it reads none or one it reads stands on nothing; its second, or -2 where it reads one navigator.
+__device__ __forceinline__ void nav_units(u32 slots, const int* units, int* n1, int* n2) {
+    const int s1 = (int)(slots & 0xFF) - 1, s2 = (int)((slots >> OCTET) & 0xFF) - 1;
+    *n1 = s1 >= 0 ? units[s1] : -1;
+    *n2 = s2 >= 0 ? units[s2] : -2;
+    if (s2 >= 0 && *n2 < 0) *n1 = -1;
+}
+
+__device__ __forceinline__ u64 contact_hash(u64 seed, u32 mask, const u32* hist, u32 lock, const Delays* d, int nav, int nav2) {
     u64 h = seed;
     u32 m = mask & ~(COPY | UNIT1 | UNIT2 | OPENU | INTENT | NAME1 | NAME2 | NAV);
     while (m) {
@@ -482,6 +493,7 @@ __device__ __forceinline__ u64 contact_hash(u64 seed, u32 mask, const u32* hist,
     if (mask & NAME1) h = mix(h, d->names[0] ^ 0x66ull);
     if (mask & NAME2) h = mix(h, d->names[1] ^ 0x77ull);
     if (mask & NAV) h = mix(h, ((u64)nav + 1) ^ 0x99);
+    if ((mask & NAV) && nav2 >= 0) h = mix(h, ((u64)nav2 + 1) ^ 0xAA);
     return h;
 }
 
@@ -801,9 +813,10 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
     const u32 nc = cs->n;
     u32* hist = shist[warp];
     // the navigators of the warp's contacts, after the delay rings in the dynamic shared memory
-    u32* snw = (u32*)(dyn + warps * sizeof(Delays)) + warp * MAXC * NAV_WORDS;
-    for (int q = 0; q < 2; q++)
-        if (lane + 32 * q < (int)nc) nav_set(snw + (lane + 32 * q) * NAV_WORDS, cs->nav[lane + 32 * q], dw);
+    u32* snw = (u32*)(dyn + warps * sizeof(Delays)) + warp * NAVS * (NAV_WORDS + 1);
+    int* sun = (int*)(snw + NAVS * NAV_WORDS);
+    if (lane < NAVS) nav_set(snw + lane * NAV_WORDS, cs->navs[lane], dw);
+    __syncwarp();
     for (u32 j = 0; j < places; j++) {
         const unsigned short x = in[stream * places + j];
         if (x & NONE) {  // no unit here (a stream shorter than the section)
@@ -813,8 +826,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
         if (x & START) {
             if (lane < LAGS) hist[lane] = 0xFFFFFFu;
             reset_delays(dw, lane);
-            for (int q = 0; q < 2; q++)
-                if (lane + 32 * q < (int)nc) nav_set(snw + (lane + 32 * q) * NAV_WORDS, cs->nav[lane + 32 * q], dw);
+            if (lane < NAVS) nav_set(snw + lane * NAV_WORDS, cs->navs[lane], dw);
         }
         long long ck = clock64();
         const u32 u = x & 0xFF;
@@ -823,11 +835,17 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
         const u32 lk = lock_of(dw, lane);
         u64 hr[2];
         bool act[2];
+        // the bank's units at this place, a lane each, read by every contact that reads them (none where the bank is empty)
+        if (cs->navs[0]) {
+            if (lane < NAVS) sun[lane] = nav_unit(snw + lane * NAV_WORDS, cs->navs[lane], dw);
+            __syncwarp();
+        }
         for (int q = 0; q < 2; q++) {
             int c = lane + 32 * q;
-            const int nv = c < (int)nc ? nav_unit(snw + c * NAV_WORDS, cs->nav[c], dw) : -1;
+            int nv = -1, nv2 = -2;
+            if (c < (int)nc) nav_units(cs->nslot[c], sun, &nv, &nv2);
             act[q] = c < (int)nc && (learn || cs->standing[c]) && (!(cs->mask[c] & COPY) || lk) && (!(cs->mask[c] & NAV) || nv >= 0);
-            hr[q] = act[q] ? contact_hash(cs->seed[c], cs->mask[c], hist, lk & 0xFFFF, dw, nv) : 0;
+            hr[q] = act[q] ? contact_hash(cs->seed[c], cs->mask[c], hist, lk & 0xFFFF, dw, nv, nv2) : 0;
         }
         i64 news = 0;
         u64 pre = 0x5151;
@@ -1060,8 +1078,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
             for (u32 l = 1; l <= 4 && l <= dw->t; l++) atomicAdd(&strace[TRACE_LM + dw->ring[(dw->t - l) % DELAYS]], (u32)(news >> FB));
         {
             const u32 tp = dw->t;
-            for (int q = 0; q < 2; q++)
-                if (lane + 32 * q < (int)nc) nav_push(snw + (lane + 32 * q) * NAV_WORDS, cs->nav[lane + 32 * q], u, tp);
+            if (lane < NAVS && cs->navs[0]) nav_push(snw + lane * NAV_WORDS, cs->navs[lane], u, tp);
         }
         push_delays(dw, lane, u, news);
         if (dw->closed_now && c1->n > 0) {
@@ -1167,18 +1184,25 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_release(u32* hist_all
     __syncwarp();
     u64 rng = mix(seed, stream + 1);
     const u32 nc = cs->n;
-    u32* snw = (u32*)(dyn + warps * sizeof(Delays)) + warp * MAXC * NAV_WORDS;
-    for (int q = 0; q < 2; q++)
-        if (lane + 32 * q < (int)nc) nav_set(snw + (lane + 32 * q) * NAV_WORDS, cs->nav[lane + 32 * q], dw);
+    u32* snw = (u32*)(dyn + warps * sizeof(Delays)) + warp * NAVS * (NAV_WORDS + 1);
+    int* sun = (int*)(snw + NAVS * NAV_WORDS);
+    if (lane < NAVS) nav_set(snw + lane * NAV_WORDS, cs->navs[lane], dw);
+    __syncwarp();
     for (u32 j = 0; j < n; j++) {
         const u32 lk = lock_of(dw, lane);
         u64 hr[2];
         bool act[2];
+        // the bank's units at this place, a lane each, read by every contact that reads them (none where the bank is empty)
+        if (cs->navs[0]) {
+            if (lane < NAVS) sun[lane] = nav_unit(snw + lane * NAV_WORDS, cs->navs[lane], dw);
+            __syncwarp();
+        }
         for (int q = 0; q < 2; q++) {
             int c = lane + 32 * q;
-            const int nv = c < (int)nc ? nav_unit(snw + c * NAV_WORDS, cs->nav[c], dw) : -1;
+            int nv = -1, nv2 = -2;
+            if (c < (int)nc) nav_units(cs->nslot[c], sun, &nv, &nv2);
             act[q] = c < (int)nc && cs->standing[c] && (!(cs->mask[c] & COPY) || lk) && (!(cs->mask[c] & NAV) || nv >= 0);
-            hr[q] = act[q] ? contact_hash(cs->seed[c], cs->mask[c], hist, lk & 0xFFFF, dw, nv) : 0;
+            hr[q] = act[q] ? contact_hash(cs->seed[c], cs->mask[c], hist, lk & 0xFFFF, dw, nv, nv2) : 0;
         }
         int dg[3] = {0, 0, 0};
         u64 pre = 0x5151;
@@ -1248,8 +1272,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_release(u32* hist_all
         }
         {
             const u32 tp = dw->t;
-            for (int q = 0; q < 2; q++)
-                if (lane + 32 * q < (int)nc) nav_push(snw + (lane + 32 * q) * NAV_WORDS, cs->nav[lane + 32 * q], u, tp);
+            if (lane < NAVS && cs->navs[0]) nav_push(snw + lane * NAV_WORDS, cs->navs[lane], u, tp);
         }
         push_delays(dw, lane, u, drawn);
         if (dw->closed_now && c1->n > 0) upper_close(dw, t1, c1, sw1, sg1, false, LG, EX, octet_of, lane);
@@ -1321,9 +1344,10 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_probe(const unsigned 
     load_delays(dw, dl + stream, lane);
     __syncwarp();
     const u32 nc = cs->n;
-    u32* snw = (u32*)(dyn + warps * sizeof(Delays)) + warp * MAXC * NAV_WORDS;
-    for (int q = 0; q < 2; q++)
-        if (lane + 32 * q < (int)nc) nav_set(snw + (lane + 32 * q) * NAV_WORDS, cs->nav[lane + 32 * q], dw);
+    u32* snw = (u32*)(dyn + warps * sizeof(Delays)) + warp * NAVS * (NAV_WORDS + 1);
+    int* sun = (int*)(snw + NAVS * NAV_WORDS);
+    if (lane < NAVS) nav_set(snw + lane * NAV_WORDS, cs->navs[lane], dw);
+    __syncwarp();
     for (u32 j = 0; j < places; j++) {
         const unsigned short x = in[stream * places + j];
         if (x & NONE) {
@@ -1337,19 +1361,24 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_probe(const unsigned 
         if (x & START) {
             if (lane < LAGS) hist[lane] = 0xFFFFFFu;
             reset_delays(dw, lane);
-            for (int q = 0; q < 2; q++)
-                if (lane + 32 * q < (int)nc) nav_set(snw + (lane + 32 * q) * NAV_WORDS, cs->nav[lane + 32 * q], dw);
+            if (lane < NAVS) nav_set(snw + lane * NAV_WORDS, cs->navs[lane], dw);
             __syncwarp();
         }
         const u32 u = x & 0xFF;
         const u32 lk = lock_of(dw, lane);
         u64 hr[2];
         bool act[2];
+        // the bank's units at this place, a lane each, read by every contact that reads them (none where the bank is empty)
+        if (cs->navs[0]) {
+            if (lane < NAVS) sun[lane] = nav_unit(snw + lane * NAV_WORDS, cs->navs[lane], dw);
+            __syncwarp();
+        }
         for (int q = 0; q < 2; q++) {
             int c = lane + 32 * q;
-            const int nv = c < (int)nc ? nav_unit(snw + c * NAV_WORDS, cs->nav[c], dw) : -1;
+            int nv = -1, nv2 = -2;
+            if (c < (int)nc) nav_units(cs->nslot[c], sun, &nv, &nv2);
             act[q] = c < (int)nc && cs->standing[c] && (!(cs->mask[c] & COPY) || lk) && (!(cs->mask[c] & NAV) || nv >= 0);
-            hr[q] = act[q] ? contact_hash(cs->seed[c], cs->mask[c], hist, lk & 0xFFFF, dw, nv) : 0;
+            hr[q] = act[q] ? contact_hash(cs->seed[c], cs->mask[c], hist, lk & 0xFFFF, dw, nv, nv2) : 0;
         }
         const int dg[3] = {(int)(u % 5), (int)(u % 7), (int)(u % 9)};
         // the arrived octet's code, ring by ring along its word
@@ -1398,8 +1427,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_probe(const unsigned 
         }
         {
             const u32 tp = dw->t;
-            for (int q = 0; q < 2; q++)
-                if (lane + 32 * q < (int)nc) nav_push(snw + (lane + 32 * q) * NAV_WORDS, cs->nav[lane + 32 * q], u, tp);
+            if (lane < NAVS && cs->navs[0]) nav_push(snw + lane * NAV_WORDS, cs->navs[lane], u, tp);
         }
         push_delays(dw, lane, u, news);
         __syncwarp();

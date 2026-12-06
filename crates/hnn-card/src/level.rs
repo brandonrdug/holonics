@@ -4,7 +4,7 @@
 
 use crate::driver::{Buffer, Card, Module, Result};
 use holonics_hnn::boundary::open_sites;
-use holonics_hnn::level::{slot_width, slot_words, Level, BUCKETS, DELAYS, DIGITS, LAGS, REACH};
+use holonics_hnn::level::{navigators_read, slot_width, slot_words, Level, BUCKETS, DELAYS, DIGITS, LAGS, NAVS, REACH};
 use holonics_hnn::upper::{DIGITS1, RINGS1};
 use holonics_hnn::word;
 
@@ -17,8 +17,9 @@ pub const MAXC: usize = 64;
 /// counts, the units and their charges).
 const DELAY_BYTES: usize = 14 * 8 + 6 * 4 + 2 * DELAYS;
 const DELAY_WORDS: usize = DELAY_BYTES / 4;
-/// Bytes of a warp's navigators in the dynamic shared memory after the delay rings (the kernel's `NAV_WORDS` words a contact).
-const NAV_BYTES: usize = MAXC * 3 * 4;
+/// Bytes of a warp's navigators in the dynamic shared memory after the delay rings: the bank's `NAV_WORDS` words a navigator, then
+/// the unit each stands on.
+const NAV_BYTES: usize = NAVS * (3 + 1) * 4;
 /// Level 1's contacts a section holds, and its exponents.
 pub const MAXC1: usize = 4;
 pub const NW1: usize = MAXC1 * DIGITS1 * BUCKETS;
@@ -63,15 +64,17 @@ struct Contacts {
     refi: [u32; MAXC],
     gain: u32,
     transport: u32,
-    /// Each contact's navigator word where it reads `NAV` (`Navigator::code`), else 0.
-    nav: [u32; MAXC],
+    /// The navigators the level's contacts read, each once (`navigators_read`), 0 for an empty place; and each contact's
+    /// navigators as places in it, one more, an octet apart (0: none).
+    navs: [u32; NAVS],
+    nslot: [u32; MAXC],
 }
 
 crate::arg!(Tables, Tables1);
 
 impl Default for Contacts {
     fn default() -> Self {
-        Contacts { uid: [0; MAXC], mask: [0; MAXC], seed: [0; MAXC], standing: [0; MAXC], n: 0, reach: 0, refi: [255; MAXC], gain: 0, transport: 0, nav: [0; MAXC] }
+        Contacts { uid: [0; MAXC], mask: [0; MAXC], seed: [0; MAXC], standing: [0; MAXC], n: 0, reach: 0, refi: [255; MAXC], gain: 0, transport: 0, navs: [0; NAVS], nslot: [0; MAXC] }
     }
 }
 
@@ -421,12 +424,21 @@ impl<'c> CardLevel<'c> {
                 h0[NW + k * REACH + r] = level.face_g2[k][r];
             }
         }
+        // the navigators the contacts read, each once: the card's bank, a lane each
+        let bank = navigators_read(&level.contacts);
+        assert!(bank.len() <= NAVS, "the level reads {} navigators, past the card's bank of {NAVS}", bank.len());
+        for (j, n) in bank.iter().enumerate() {
+            cs.navs[j] = n.code();
+        }
         for (i, c) in level.contacts.iter().enumerate() {
             cs.uid[i] = u32::from(c.uid);
             cs.mask[i] = c.mask;
             cs.seed[i] = c.seed;
             cs.standing[i] = u32::from(c.standing);
-            cs.nav[i] = if c.mask & holonics_hnn::level::NAV != 0 { c.nav.code() } else { 0 };
+            if c.mask & holonics_hnn::level::NAV != 0 {
+                let place = |n: &holonics_hnn::level::Navigator| bank.iter().position(|b| b == n).map_or(0, |p| p as u32 + 1);
+                cs.nslot[i] = place(&c.nav) | c.nav2.map_or(0, |n| place(&n) << u8::BITS);
+            }
             for k in 0..DIGITS {
                 for b in 0..BUCKETS {
                     w0[(i * DIGITS + k) * BUCKETS + b] = c.w[k][b];
