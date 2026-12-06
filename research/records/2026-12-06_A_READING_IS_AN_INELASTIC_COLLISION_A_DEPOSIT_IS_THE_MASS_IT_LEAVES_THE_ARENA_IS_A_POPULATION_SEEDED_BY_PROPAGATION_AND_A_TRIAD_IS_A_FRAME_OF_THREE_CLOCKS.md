@@ -731,6 +731,38 @@ seeds, moved the mean by +0.001 and stays off. No run of the fourteen ended with
   under 0.012. A diff slot by slot counts a site placed in another slot of its window as a difference; a diff by contact and key
   separates the stores' content from their placement (agent-inferred).
 
+## 4k. Twins share their credit: a place's reading tips by the two-point Shapley share
+
+**Read** (the lead; the four particle contacts standing by command from lap 1, X, against the line, L; six paired seeds, one
+batch): held rows at laps 250, 500, 750 read X 1.4143, 1.3801, 1.3663 against L 1.4615, 1.4031, 1.3789 (X under in six, five,
+three seeds). At lap 750 X stands 14, 4, 2, 16, 4, 7 long octet products (contacts reading both units 2 and 3 behind) against L's
+30, 26, 32, 27, 29, 31, and founds 7 to 20 contacts that extend the particles, most in laps 2 to 4; within X, held code follows the
+long products (16 and 14 read 1.3402 and 1.3595, 2 reads 1.3925). The guess sent before the read (under by 0.005 to 0.01, long
+products fewer) held. At the fixed structure the particles and the long products both stand by command and read 0.019 under; from
+nothing, a long product's trial is priced by its saving beside the particles that already stand, which cover part of its places,
+so the twins' credit goes to whoever stood first.
+
+* **One credit for every part.** A trial's saving beside the standing mixture is its leave-one-out in the set that holds it, so a
+  trial and a standing part take their evidence from the same rule. Upkeep, odds and the switch are unchanged.
+* **The group at a place is its reading tips:** the parts, standing or trial, whose sites hold the place and none of whose
+  descendants (by the `by_gain` references) hold it. A trial descends from what it extends and takes its parent's place among the
+  tips; ancestors stay out, since along a chain each leave-one-out is already its increment (`HNN/NestedEvidence`); siblings are
+  tips and share. A tip is removed as leave-one-out removes it, falling back to its nearest holding ancestor, and the group's
+  saving `J` is the code with every tip removed less the code with all.
+* **The share.** The game is `v(A)`, the saving of the tips in `A` restored over all removed; the fair share is Shapley's.
+  Leave-one-out plus equal shares of the surplus, `ℓ_c + (J − Σℓ)/m` (the rule first sent), adds one amount to every tip of the
+  group, so it lifts the group above upkeep without changing which twin ranks lowest (`equal_shares_keep_the_order`). The
+  two-point form `(a_c + ℓ_c)/2 + (J − Σ_d (a_d + ℓ_d)/2)/m`, `a_c` the tip's saving alone, is Shapley's share exactly for two tips
+  (`two_point_is_shapley_at_two`) and for three (`two_point_is_shapley_at_three`), at one more read a tip, each `O(K)` from the
+  per-contact terms leave-one-out already holds. On simulated log-linear faces with twin tips (receipt `credit.py`, all subsets,
+  `K` = 5, 7, 9), per place: two-point within 0.03 to 0.05 bits of Shapley at eight tips, equal shares 0.04 to 0.11 at three to
+  eight, leave-one-out 0.20 to 0.39; summed over 300 places, a configuration's least-credit tip is Shapley's in 60 to 100% of
+  configurations under the two-point form and 40 to 90% under the other two. A first form with a multiplicative rescale and a
+  floor at `J ≤ 0` was worse than equal shares; a place's `J` is often negative, and the residual is shared additively.
+* **Judged first by structure:** standing long products at lap 750 under group credit against X's 2 to 16 and L's 26 to 32, a
+  count far outside the scatter; the held rows need twelve pairs. Group credit changes the line's founding among its own octet
+  twins too, so the line with it is an arm of its own.
+
 ## 5. The navigator's upkeep (ask 4)
 
 A navigator `(t, a, d)` among `U` units pays:
