@@ -930,9 +930,11 @@ fn check(args: &[String]) -> Res<()> {
     cpu.add(holonics_hnn::level::INTENT, false, 0);
     // navigators: the column above, a record read back from its `=`, and one on trial set at `;` from the last `l`
     let nav = |t: u8, a: u8, back: bool| holonics_hnn::level::Navigator { t, a, back };
-    cpu.add_with(holonics_hnn::level::NAV, nav(b'\n', b'\n', false), true, quarter);
-    cpu.add_with(holonics_hnn::level::NAV | 0b111, nav(b'=', b'=', true), true, quarter);
-    cpu.add_with(holonics_hnn::level::NAV, nav(b';', b'l', false), false, 0);
+    cpu.add_with(holonics_hnn::level::NAV, nav(b'\n', b'\n', false), None, true, quarter);
+    cpu.add_with(holonics_hnn::level::NAV | 0b111, nav(b'=', b'=', true), None, true, quarter);
+    // two walkers meeting at one contact (the junction)
+    cpu.add_with(holonics_hnn::level::NAV | 0b111_000, nav(b'\n', b'\n', false), Some(nav(b'=', b'=', true)), true, quarter);
+    cpu.add_with(holonics_hnn::level::NAV, nav(b';', b'l', false), None, false, 0);
     // level 1 with contacts of orders 0 to 2, its stores the card's room for them (two under the level's), naming by futures where
     // asked, and level 0 reading the names behind
     cpu.upper = holonics_hnn::upper::Upper::new(18).with_orders(3, quarter);

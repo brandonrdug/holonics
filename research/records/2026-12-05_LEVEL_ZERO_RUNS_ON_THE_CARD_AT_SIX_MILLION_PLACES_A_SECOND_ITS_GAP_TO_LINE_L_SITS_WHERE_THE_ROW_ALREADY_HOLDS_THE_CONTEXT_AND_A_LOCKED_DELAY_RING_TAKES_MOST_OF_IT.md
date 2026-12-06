@@ -966,3 +966,24 @@ them. Units right over those laps: the unfolded sums 2.8 and 2.8, reverse 2.9 an
 and 0.8, 1.1 and 1.3, 0.4 and 0.4). Held rows at lap 2750: 1.4021 and 1.4019, against the law's 1.3967 and 1.3643; §39's seed 2 read
 1.4266. Guess (`=` walked back in both seeds, at least 15 rows whole and 8 brackets closed in each, the held rows within 0.03): the
 first held, and the rest held in seed 1 and missed in seed 2. The draw stays on the line in this form.
+
+## 42. Two walkers at one contact: seed 1 closes 12 of 16 brackets and reads its held rows 0.03 under the law; seed 2 does not (NAV5)
+
+**The junction** (the plan's eighth organ; `Contact::nav2`, `navigators_read`, `NAVS`). Two standing contacts that read different
+navigators may join where their walkers number two at most, and the joined contact reads both units at one site. That is what the
+formal thread's first answer asks of a sum written bottom place first. The card keeps the level's navigators as one bank of sixteen,
+a lane each, so contacts that share a walker share its state and every contact reads the units the bank stands on (the card's
+`nav_units`). It agrees with the CPU bit for bit with a junction standing (`hnn check`, with `by_gain=0` and `futures=1`).
+
+**The arms** (`NAV5_*`, `NAV5.GUESS`; the draw as in §41). Junction contacts stood in both seeds: `*` on with the column above in
+seed 1, and the space on from the space with the space on to the newline in seed 2 (three). `=` walked back was founded in seed 1 and
+not in seed 2. Her writes at lap 2750, seed 1, closed 12 of the 16 bracket rows whole, six deep among them: after
+`( ( ( ( ( { = ` she wrote `} ) ) ) ) )`, after `{ { { [ ( ( = ` `) ) ] } } }`, after `[ ( { [ { = ` `} ] } ) ]`. She also wrote
+`42 + 5 = 47`. The quotients written whole are those whose dividend is 0 (`0 / 7 = 0 r 0`). The worlds' rows whole at each checkpoint
+from lap 250: 2 6 6 11 14 12 16 16 18 17 20 in seed 1 and 2 1 4 4 2 4 4 2 2 3 3 in seed 2. Over laps 2000 to 2750 that is 71 (close
+41 of 64, quotients 16) and 10, against the law's 6 and 5. Units right over those laps: close 8.2 and 4.2, reverse 3.9 and 3.2, the
+unfolded sums 2.0 and 2.9, the unfolded products 3.2 and 4.0. Held rows at lap 2750: 1.3645 and 1.4354, against the law's 1.3967 and
+1.3643. In seed 2 eighteen standing contacts read navigators, nine of them the column above. Guess (a junction standing in each
+seed, the unfolded sums at least 3.5 in one, at least 15 rows whole in each, the held rows within 0.03): the junctions held. The
+sums, seed 2's rows and its held rows missed. Seed 1's held rows came in under the law's. Which walks founding finds first decides
+the rest: where the column above is taken nine times over, `=` walked back is never drawn.

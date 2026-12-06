@@ -94,12 +94,13 @@ pub fn save(dir: &str, lvl: &Level, cl: &CardLevel) -> Res<()> {
     ));
     for c in &lvl.contacts {
         p.push_str(&format!(
-            "part\tname=contact.{}\tobject=contact\tlaw=product\treads={}\tdrives=face\tuid={}\tmask={:x}\tnav={:x}\tseed={:016x}\tstanding={}\tborn={}\trate={}\tbalance={},{},{}\tw={}\tg2={}\n",
+            "part\tname=contact.{}\tobject=contact\tlaw=product\treads={}\tdrives=face\tuid={}\tmask={:x}\tnav={:x}\tnav2={:x}\tseed={:016x}\tstanding={}\tborn={}\trate={}\tbalance={},{},{}\tw={}\tg2={}\n",
             c.uid,
             c.describe().replace(' ', "+"),
             c.uid,
             c.mask,
             if c.mask & holonics_hnn::level::NAV != 0 { c.nav.code() } else { 0 },
+            c.nav2.map_or(0, |n| n.code()),
             c.seed,
             u8::from(c.standing),
             c.born,
@@ -121,6 +122,11 @@ fn nums<T: std::str::FromStr>(s: &str) -> Vec<T> {
 
 /// A loaded state: the level, its stores' rooms, and the stores' words where the state holds them.
 pub type Loaded = (Level, [u32; 3], Option<(Vec<Vec<u32>>, Vec<Vec<u32>>)>);
+
+/// A navigator from its word (`Navigator::code`).
+fn navigator_of(w: u32) -> Navigator {
+    Navigator { t: w as u8, a: (w >> u8::BITS) as u8, back: (w >> (2 * u8::BITS)) & 1 == 1 }
+}
 
 pub fn load(dir: &str) -> Res<Loaded> {
     let text = std::fs::read_to_string(format!("{dir}/PARTS"))?;
@@ -219,11 +225,8 @@ pub fn load(dir: &str) -> Res<Loaded> {
                     sum: 0,
                     sq: 0,
                     // a navigator's word: its trigger, its anchor and its direction (`Navigator::code`); none in a state before it
-                    nav: kv.get("nav").and_then(|v| u32::from_str_radix(v, 16).ok()).map_or_else(Default::default, |w| Navigator {
-                        t: w as u8,
-                        a: (w >> u8::BITS) as u8,
-                        back: (w >> (2 * u8::BITS)) & 1 == 1,
-                    }),
+                    nav: kv.get("nav").and_then(|v| u32::from_str_radix(v, 16).ok()).map_or_else(Default::default, navigator_of),
+                    nav2: kv.get("nav2").and_then(|v| u32::from_str_radix(v, 16).ok()).filter(|&w| w != 0).map(navigator_of),
                 };
                 if let Some(b) = kv.get("balance") {
                     let v: Vec<i64> = nums(b);
