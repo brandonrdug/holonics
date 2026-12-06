@@ -27,6 +27,13 @@ A positive scale moves by the Cayley ratio `F ← F (2 + x)/(2 − x)`: positive
 by the opposite move (`cayley_step_reverses`), and its logarithm is odd in `x` (`cayley_log_odd`), so moves without bias leave
 `ln F` without drift, where the linear form `ln(1 + x) = x − x²/2 + …` pulls it down. Record of December 6, §4i.
 
+Streams that read the settled store plus their own deposits, the others' landing at the lap's end, pay each its own learning:
+`S` streams of `n/S` arrivals each from mass `M` pay `S ln(1 + x/S)` in place of `ln(1 + x)`, `x = n/M`, and since
+`(1 + x/S)^S ≥ 1 + x` (Bernoulli) the stale read never saves (`stale_read_never_cheaper`). The lap's merge adds deltas in any order
+to the same total (`merge_is_order_free`); a halving between deposits is a release between the terms, and the order then moves the
+state: from `(254, 0)`, a deposit on the first symbol then the second gives `(127, 1)`, the other order `(127, 0)`
+(`halving_between_deposits_is_ordered`). Record of December 6, §4j.
+
 All statements are [proved-derived; formal-checked].
 -/
 
@@ -98,5 +105,30 @@ theorem cayley_log_odd (x : ℝ) (h1 : -2 < x) (h2 : x < 2) :
   have e : (2 + -x) / (2 - -x) = ((2 + x) / (2 - x))⁻¹ := by
     rw [inv_div]; congr 1; ring
   rw [e, Real.log_inv]
+
+theorem stale_read_never_cheaper (x : ℝ) (S : ℕ) (hS : 0 < S) (hx : 0 ≤ x) :
+    1 + x ≤ (1 + x / S) ^ S := by
+  have hS' : (0 : ℝ) < S := by exact_mod_cast hS
+  have ha : (-2 : ℝ) ≤ x / S := by
+    have : 0 ≤ x / S := div_nonneg hx hS'.le
+    linarith
+  have h := one_add_mul_le_pow ha S
+  rwa [mul_div_cancel₀ x hS'.ne'] at h
+
+theorem merge_is_order_free {l₁ l₂ : List ℕ} (h : l₁.Perm l₂) : l₁.sum = l₂.sum :=
+  h.sum_eq
+
+/-- A deposit on one symbol of a two-symbol site whose counts halve together when that symbol reaches 255 (the card's `FILL`). -/
+def depositFirst (s : ℕ × ℕ) : ℕ × ℕ :=
+  if s.1 + 1 = 255 then ((s.1 + 1) / 2, s.2 / 2) else (s.1 + 1, s.2)
+
+/-- The same deposit on the other symbol. -/
+def depositSecond (s : ℕ × ℕ) : ℕ × ℕ :=
+  if s.2 + 1 = 255 then (s.1 / 2, (s.2 + 1) / 2) else (s.1, s.2 + 1)
+
+theorem halving_between_deposits_is_ordered :
+    depositSecond (depositFirst (254, 0)) = (127, 1) ∧
+      depositFirst (depositSecond (254, 0)) = (127, 0) := by
+  decide
 
 end Holonics.HNN.StandingParts
