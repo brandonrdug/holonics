@@ -76,7 +76,8 @@ struct Contacts {
     u32 navs[NAVS];  // the navigators the level's contacts read, each once (level.rs `navigators_read`), 0 for an empty place
     u32 nslot[MAXC]; // each contact's navigators as places in `navs`, one more, an octet apart (0: none)
     u32 whole;       // a trial's saving measured on the whole section, not its second half (level.rs `arena`)
-    u32 popen;       // the parent's opening mass (level.rs `PARENT_MASS`), 0 for the uniform opening (level.rs `parent_open`)
+    u32 popen[DIGITS];  // the parent's opening mass on each ring, on 2^-16 (level.rs `parent_g`), 0 for the uniform opening
+    u32 plearn;         // the opening's mass stepped by the face's code (level.rs `parent_learn`)
 };
 
 // A ring's index as a type, so a ring's body is compiled for its own count of sites.
@@ -450,11 +451,10 @@ __device__ __forceinline__ void parents(const Contacts* cs, u32 nc, int lane, co
 // Where a contact extends another that holds the place, its site opens at the parent's law (level.rs `parent_opened`): every lane
 // takes part, as in `parents`.
 template <typename T>
-__device__ __forceinline__ void parent_open(const Contacts* cs, u32 nc, int lane, int m, const int slot[2], u32 cn[2][9], T ell[2][9],
-                                            const u64* LG) {
-    if (!cs->popen) return;
-    int pslot[2];
-    u32 pcn[2][9];
+__device__ __forceinline__ void parent_open(const Contacts* cs, u32 nc, int lane, int m, u32 g, const int slot[2], u32 cn[2][9],
+                                            T ell[2][9], const u64* LG, int pslot[2], u32 pcn[2][9]) {
+    pslot[0] = pslot[1] = -1;
+    if (!g) return;
     parents(cs, nc, lane, slot, cn, pslot, pcn);
     for (int q = 0; q < 2; q++) {
         if (slot[q] < 0 || pslot[q] < 0) continue;
@@ -464,8 +464,8 @@ __device__ __forceinline__ void parent_open(const Contacts* cs, u32 nc, int lane
             wp += pcn[q][r];
         }
         const u64 dp = PRIOR * wp + m;
-        const i64 den = lgq((w + cs->popen) * dp, LG);
-        for (int r = 0; r < m; r++) ell[q][r] = (T)(lgq((u64)cn[q][r] * dp + (u64)cs->popen * (PRIOR * pcn[q][r] + 1), LG) - den);
+        const i64 den = lgq(((w << FB) + g) * dp, LG);
+        for (int r = 0; r < m; r++) ell[q][r] = (T)(lgq((((u64)cn[q][r] * dp) << FB) + (u64)g * (PRIOR * pcn[q][r] + 1), LG) - den);
     }
 }
 
@@ -837,13 +837,16 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                                          Tables1 t1, const Contacts1* __restrict__ c1, const int* __restrict__ w10,
                                          const u64* __restrict__ g10, int* out_w1, u64* out_g1, i64* out_news1,
                                          const unsigned char* __restrict__ octet_of, u32* out_trace, unsigned long long* out_flow,
-                                         unsigned long long* out_cycles, int* census_delta, const i64* __restrict__ p0, i64* out_p, Leak leak) {
+                                         unsigned long long* out_cycles, int* census_delta, const i64* __restrict__ p0, i64* out_p, Leak leak, long long* out_gp) {
     // the warps' clock cycles by phase (main.rs TRACE `cycles`): the contacts' keys, the sites' lookups, the face and its steps,
     // the deposits, and the rest of a place (its rings behind, its closure)
     __shared__ unsigned long long scyc[5];
     __shared__ u32 strace[TRACE_W];
     // the flow of charge (transport's five), then the stores' turnover: the sites halved at their fill and the sites displaced
     __shared__ unsigned long long sflow[7];
+    // the opening's mass: the section's covector by its logarithm and its square, a ring each (level.rs `g_sum`, `g_sq`)
+    __shared__ long long sgp[DIGITS];
+    __shared__ unsigned long long sgq[DIGITS];
     __shared__ int sw[NWF];
     __shared__ u64 sh[NWF];
     __shared__ i64 ssave[MAXC], sloo[MAXC];
@@ -866,6 +869,8 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
     // each exponent's charge (where the step is the collision), after the warps' delay rings and navigator banks in the dynamic
     // shared memory; its mass is `sh`
     i64* sp = (i64*)(dyn + warps * (sizeof(Delays) + NAVS * (NAV_WORDS + 1) * sizeof(u32)));
+    // each warp's row of the opening's coefficients (`plearn`), after the charges
+    int* skap = (int*)(sp + NWF);
     for (int i = threadIdx.x; i < NWF; i += blockDim.x) {
         sw[i] = w0[i];
         sh[i] = h0[i];
@@ -880,6 +885,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
     for (int i = threadIdx.x; i < TRACE_W; i += blockDim.x) strace[i] = 0;
     if (threadIdx.x < 5) scyc[threadIdx.x] = 0;
     if (threadIdx.x < 7) sflow[threadIdx.x] = 0;
+    if (threadIdx.x < DIGITS) sgp[threadIdx.x] = sgq[threadIdx.x] = 0;
     unsigned long long cyc[5] = {0, 0, 0, 0, 0};
     const u64 stream = (u64)blockIdx.x * warps + warp;
     if (lane < LAGS) shist[warp][lane] = hist_all[stream * LAGS + lane];
@@ -991,7 +997,9 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                     bk[q] = bucketq(tot);
                 }
             }
-            parent_open(cs, nc, lane, m, slot, cn, ell, LG);
+            int pslot[2];
+            u32 pcn[2][9];
+            parent_open(cs, nc, lane, m, cs->popen[k], slot, cn, ell, LG, pslot, pcn);
             if (cs->gain) gains(cs, nc, lane, ell, slot);
             for (int q = 0; q < 2; q++) {
                 int c = lane + 32 * q;
@@ -1038,11 +1046,59 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                 i64 t[9];
                 const Recip rs = recip(s);
                 for (int r = 0; r < m; r++) t[r] = (r == tk ? (1ll << FB) : 0) - (i64)quot(e[r] << FB, rs);
+                // the opening's mass: the face's covector by ln G at this place (level.rs `place`). A standing parent-opened site
+                // enters through its own term and, where `gain`, through each standing child's that holds the place, subtracted: its
+                // coefficient is its exponent less its children's, gathered in the warp's own row of shared memory
+                if (cs->plearn) {
+                    int* kap = skap + warp * MAXC;
+                    i64 th[2];
+                    for (int q = 0; q < 2; q++) {
+                        const int c = lane + 32 * q;
+                        th[q] = 0;
+                        if (c < (int)nc && cs->standing[c] && slot[q] >= 0) {
+                            const i64 w = sw[(c * DIGITS + k) * BUCKETS + bk[q]];
+                            th[q] = on ? (w * f) >> FB : w;
+                        }
+                        kap[c] = (int)th[q];
+                    }
+                    __syncwarp();
+                    if (cs->gain)
+                        for (int q = 0; q < 2; q++) {
+                            const int c = lane + 32 * q;
+                            if (th[q] != 0 && pslot[q] >= 0) atomicSub(&kap[cs->refi[c]], (int)th[q]);
+                        }
+                    __syncwarp();
+                    i64 acc = 0;
+                    for (int q = 0; q < 2; q++) {
+                        const int c = lane + 32 * q;
+                        if (c >= (int)nc || !cs->standing[c] || slot[q] < 0 || pslot[q] < 0) continue;
+                        u64 wp = 0;
+                        for (int r = 0; r < m; r++) wp += pcn[q][r];
+                        const u64 dp = PRIOR * wp + m;
+                        const u64 gk = cs->popen[k];
+                        i64 pi[9], mean = 0;
+                        for (int r = 0; r < m; r++) {
+                            const u64 a = gk * (PRIOR * pcn[q][r] + 1);
+                            const u64 d = (((u64)cn[q][r] * dp) << FB) + a;
+                            pi[r] = (i64)((a << FB) / (d ? d : 1));
+                            mean += ((r == tk ? (1ll << FB) : 0) - t[r]) * pi[r];
+                        }
+                        mean >>= FB;
+                        acc -= ((i64)kap[c] * (pi[tk] - mean)) >> FB;
+                    }
+                    const i64 gg = wsum(acc);
+                    if (lane == 0) {
+                        atomicAdd((unsigned long long*)&sgp[k], (unsigned long long)gg);
+                        atomicAdd(&sgq[k], (unsigned long long)(gg * gg));
+                    }
+                    __syncwarp();
+                }
                 for (int q = 0; q < 2; q++) {
                     int c = lane + 32 * q;
                     if (slot[q] < 0) continue;
                     const int wi = (c * DIGITS + k) * BUCKETS + bk[q];
                     const i64 w = sw[wi];
+
                     i64 z2[9];
                     u64 e2[9];
                     i64 g = 0;
@@ -1200,6 +1256,10 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
     }
     for (int i = threadIdx.x; i < TRACE_W; i += blockDim.x) out_trace[(u64)blockIdx.x * TRACE_W + i] = strace[i];
     if (threadIdx.x < 7) out_flow[(u64)blockIdx.x * 7 + threadIdx.x] = sflow[threadIdx.x];
+    if (threadIdx.x < DIGITS) {
+        out_gp[(u64)blockIdx.x * 2 * DIGITS + threadIdx.x] = sgp[threadIdx.x];
+        out_gp[(u64)blockIdx.x * 2 * DIGITS + DIGITS + threadIdx.x] = (long long)sgq[threadIdx.x];
+    }
     if (threadIdx.x < 5) out_cycles[(u64)blockIdx.x * 5 + threadIdx.x] = scyc[threadIdx.x];
 }
 
@@ -1331,7 +1391,9 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_release(u32* hist_all
                     cn[q][r] = cnt[r];
                 }
             }
-            parent_open(cs, nc, lane, m, slot, cn, ell, LG);
+            int pslot[2];
+            u32 pcn[2][9];
+            parent_open(cs, nc, lane, m, cs->popen[k], slot, cn, ell, LG, pslot, pcn);
             if (cs->gain) gains(cs, nc, lane, ell, slot);
             for (int q = 0; q < 2; q++)
                 if (slot[q] >= 0)
@@ -1415,7 +1477,9 @@ __device__ u64 probe_face(const Tables& tab, const Contacts* cs, const int* w0, 
             cn[q][r] = cnt[r];
         }
     }
-    parent_open(cs, nc, lane, m, slot, cn, ell, LG);
+    int pslot[2];
+    u32 pcn[2][9];
+    parent_open(cs, nc, lane, m, cs->popen[k], slot, cn, ell, LG, pslot, pcn);
     if (cs->gain) gains(cs, nc, lane, ell, slot);
     for (int q = 0; q < 2; q++)
         if (slot[q] >= 0)

@@ -81,15 +81,17 @@ struct Contacts {
     nslot: [u32; MAXC],
     /// A trial's saving measured on the whole section (the arena's evidence), not its second half.
     whole: u32,
-    /// The parent's opening mass, 0 for the uniform opening (`Level::parent_open`).
-    popen: u32,
+    /// The parent's opening mass on each ring, on `2^-16`, 0 for the uniform opening (`Level::parent_g`), and whether it is
+    /// stepped by the face's code (`Level::parent_learn`).
+    popen: [u32; DIGITS],
+    plearn: u32,
 }
 
 crate::arg!(Tables, Tables1, KLeak);
 
 impl Default for Contacts {
     fn default() -> Self {
-        Contacts { uid: [0; MAXC], mask: [0; MAXC], seed: [0; MAXC], standing: [0; MAXC], n: 0, reach: 0, refi: [255; MAXC], gain: 0, transport: 0, navs: [0; NAVS], nslot: [0; MAXC], whole: 0, popen: 0 }
+        Contacts { uid: [0; MAXC], mask: [0; MAXC], seed: [0; MAXC], standing: [0; MAXC], n: 0, reach: 0, refi: [255; MAXC], gain: 0, transport: 0, navs: [0; NAVS], nslot: [0; MAXC], whole: 0, popen: [0; DIGITS], plearn: 0 }
     }
 }
 
@@ -141,6 +143,8 @@ pub struct CardLevel<'c> {
     /// Each exponent's charge as put and as each block leaves it (where the step is the collision).
     p0: Buffer<i64>,
     out_p: Buffer<i64>,
+    /// Each block's covector by the logarithm of the parent's opening mass and its square, a ring each.
+    out_gp: Buffer<i64>,
     /// Where set, the next section's stores as put and as each block leaves them are written here (a ruler's read: the excess
     /// heat of the formal thread's record of December 6, §3b, `tools/excess_heat.py`).
     pub dump: Option<String>,
@@ -214,6 +218,7 @@ impl<'c> CardLevel<'c> {
             out_cycles: Buffer::zeroed(blocks as usize * 5)?,
             p0: Buffer::zeroed(NWF)?,
             out_p: Buffer::zeroed(blocks as usize * NWF)?,
+            out_gp: Buffer::zeroed(blocks as usize * 2 * DIGITS)?,
             dump: None,
             cycles: [0; 5],
             turn: [0; 2],
@@ -333,7 +338,7 @@ impl<'c> CardLevel<'c> {
         };
         let k = self.module.kernel("level_section")?;
         // the warps' delay rings and navigator banks, then the block's charge on each exponent
-        let shared = self.warps * (DELAY_BYTES + NAV_BYTES) as u32 + (NWF * 8) as u32;
+        let shared = self.warps * (DELAY_BYTES + NAV_BYTES + MAXC * 4) as u32 + (NWF * 8) as u32;
         k.allow_shared(shared)?;
         // the kernel's arguments in its order: in, places, hist, delays, Tables, contacts, w0, h0, out_w, out_h, out_save, out_loo, code,
         // LG, EX, open2, learn
@@ -374,6 +379,7 @@ impl<'c> CardLevel<'c> {
                 &self.p0.ptr,
                 &self.out_p.ptr,
                 &kleak,
+                &self.out_gp.ptr,
             ],
         )?;
         self.card.sync()?;
@@ -397,6 +403,15 @@ impl<'c> CardLevel<'c> {
             let ow = self.out_w.all()?;
             let oh = self.out_h.all()?;
             let os = self.out_save.all()?;
+            // the opening's mass: the blocks' covectors and squares summed, then its step at the section's end
+            let ogp = self.out_gp.all()?;
+            for k in 0..DIGITS {
+                for blk in 0..self.blocks as usize {
+                    level.g_sum[k] += ogp[blk * 2 * DIGITS + k];
+                    level.g_sq[k] = level.g_sq[k].wrapping_add(ogp[blk * 2 * DIGITS + DIGITS + k] as u64);
+                }
+            }
+            level.close_section(u64::from(self.places));
             let ol = self.out_loo.all()?;
             let op = self.out_p.all()?;
             let nb = self.blocks as usize;
@@ -533,7 +548,12 @@ impl<'c> CardLevel<'c> {
         cs.gain = u32::from(level.by_gain);
         cs.transport = u32::from(level.transport);
         cs.whole = u32::from(level.arena);
-        cs.popen = if level.parent_open { holonics_hnn::level::PARENT_MASS } else { 0 };
+        if level.parent_open {
+            for k in 0..DIGITS {
+                cs.popen[k] = u32::try_from(level.parent_g[k]).unwrap_or(u32::MAX);
+            }
+        }
+        cs.plearn = u32::from(level.parent_open && level.parent_learn);
         if level.by_gain || level.transport || level.parent_open {
             for (i, r) in level.references().into_iter().enumerate() {
                 cs.refi[i] = r.map_or(255, |j| j as u32);
