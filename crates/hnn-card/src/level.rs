@@ -4,7 +4,8 @@
 
 use crate::driver::{Buffer, Card, Module, Result};
 use holonics_hnn::boundary::open_sites;
-use holonics_hnn::level::{navigators_read, place_of, slot_width, slot_words, Level, BUCKETS, DELAYS, DIGITS, LAGS, LEAK_POWERS, NAVS, REACH};
+use holonics_hnn::level::{navigators_read, place_of, site_switch_rate, slot_width, slot_words, Level, BALANCE_BITS, BUCKETS, DELAYS, DIGITS, LAGS, LEAK_POWERS, NAVS, REACH, RELEASE_DEPTH};
+use holonics_hnn::word::{EX_PLACES, FACE_BITS};
 use holonics_hnn::upper::{DIGITS1, RINGS1};
 use holonics_hnn::word;
 
@@ -42,6 +43,8 @@ struct Contacts1 {
     n: u32,
 }
 pub const NW: usize = MAXC * DIGITS * BUCKETS;
+/// The section's flows a block writes (`level.cu` `FLOWS`): transport's five, the stores' turnover two, the balances' six.
+const FLOWS: usize = 13;
 /// The exponents a section carries: the contacts', then the face's own by ring and reach (`Level::face_w`).
 pub const NWF: usize = NW + DIGITS * REACH;
 
@@ -86,13 +89,21 @@ struct Contacts {
     popen: [u32; DIGITS],
     plearn: u32,
     pcount: u32,
+    /// Each standing parent-opened site's balance (`Level::site_release`): 0 off, 1 read, 2 read and released past `rdepth` (the
+    /// balance's grain, two's complement); the lap a touch stamps, mod 256; the balance's grain under the face's; the switch's rate
+    /// over `n` laps (`site_switch_rate`), its unit at 256.
+    release: u32,
+    lap: u32,
+    rdepth: u32,
+    rgrain: u32,
+    srate: [u64; 257],
 }
 
 crate::arg!(Tables, Tables1, KLeak);
 
 impl Default for Contacts {
     fn default() -> Self {
-        Contacts { uid: [0; MAXC], mask: [0; MAXC], seed: [0; MAXC], standing: [0; MAXC], n: 0, reach: 0, refi: [255; MAXC], gain: 0, transport: 0, navs: [0; NAVS], nslot: [0; MAXC], whole: 0, popen: [0; DIGITS], plearn: 0, pcount: 0 }
+        Contacts { uid: [0; MAXC], mask: [0; MAXC], seed: [0; MAXC], standing: [0; MAXC], n: 0, reach: 0, refi: [255; MAXC], gain: 0, transport: 0, navs: [0; NAVS], nslot: [0; MAXC], whole: 0, popen: [0; DIGITS], plearn: 0, pcount: 0, release: 0, lap: 0, rdepth: 0, rgrain: 0, srate: [0; 257] }
     }
 }
 
@@ -215,7 +226,7 @@ impl<'c> CardLevel<'c> {
             out_news1: Buffer::zeroed(blocks as usize * 2)?,
             news1: (0, 0),
             out_trace: Buffer::zeroed(blocks as usize * TRACE_W)?,
-            out_flow: Buffer::zeroed(blocks as usize * 7)?,
+            out_flow: Buffer::zeroed(blocks as usize * FLOWS)?,
             out_cycles: Buffer::zeroed(blocks as usize * 5)?,
             p0: Buffer::zeroed(NWF)?,
             out_p: Buffer::zeroed(blocks as usize * NWF)?,
@@ -392,10 +403,13 @@ impl<'c> CardLevel<'c> {
             *c += (0..self.blocks as usize).map(|b| oc[b * 5 + i]).sum::<u64>();
         }
         for (i, f) in level.flow.iter_mut().enumerate() {
-            *f += (0..self.blocks as usize).map(|b| of[b * 7 + i]).sum::<u64>();
+            *f += (0..self.blocks as usize).map(|b| of[b * FLOWS + i]).sum::<u64>();
         }
         for (i, t) in self.turn.iter_mut().enumerate() {
-            *t += (0..self.blocks as usize).map(|b| of[b * 7 + 5 + i]).sum::<u64>();
+            *t += (0..self.blocks as usize).map(|b| of[b * FLOWS + 5 + i]).sum::<u64>();
+        }
+        for (i, t) in level.release_flow.iter_mut().enumerate() {
+            *t += (0..self.blocks as usize).map(|b| of[b * FLOWS + 7 + i] as i64).sum::<i64>();
         }
         for (i, t) in self.trace.iter_mut().enumerate() {
             *t += (0..self.blocks as usize).map(|b| u64::from(ot[b * TRACE_W + i])).sum::<u64>();
@@ -560,6 +574,16 @@ impl<'c> CardLevel<'c> {
         }
         cs.plearn = u32::from(level.parent_open && level.parent_learn);
         cs.pcount = u32::from(level.parent_open && level.parent_counts);
+        cs.lap = level.lap & u32::from(u8::MAX);
+        if level.parent_open && level.site_release > 0 {
+            cs.release = u32::from(level.site_release);
+            cs.rdepth = RELEASE_DEPTH as i32 as u32;
+            cs.rgrain = FACE_BITS - BALANCE_BITS;
+            for (n, r) in cs.srate.iter_mut().enumerate().take(256) {
+                *r = site_switch_rate(n as u32);
+            }
+            cs.srate[256] = 1 << EX_PLACES;
+        }
         if level.by_gain || level.transport || level.parent_open {
             for (i, r) in level.references().into_iter().enumerate() {
                 cs.refi[i] = r.map_or(255, |j| j as u32);

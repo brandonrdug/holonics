@@ -440,6 +440,13 @@ fn live(args: &[String]) -> Res<()> {
     lvl.parent_learn = o.get("parent").is_some_and(|v| v == "learn");
     // `parent=counts`: the opening's mass on each ring read from the family's spread in its counts (the formal record's §4e)
     lvl.parent_counts = o.get("parent").is_some_and(|v| v == "counts");
+    // `release=read`: each standing parent-opened site's balance against reading its parent, read at every touch with no release;
+    // `release=1`: read, and a site released to its parent past the depth (the formal record's §4f)
+    lvl.site_release = match o.get("release").map(String::as_str) {
+        Some("read") => 1,
+        Some("1") => 2,
+        _ => 0,
+    };
     // `leak=N`: the collision's stores leak `2^-N` a tick (the read of `LEAK_BITS`, a picked width)
     if let Some(n) = o.get("leak").and_then(|v| v.parse::<u32>().ok()) {
         lvl.leak = holonics_hnn::level::Leak::with(n);
@@ -529,6 +536,7 @@ fn live(args: &[String]) -> Res<()> {
         cl.trace.iter_mut().for_each(|t| *t = 0);
         cl.cycles = [0; 5];
         lvl.flow = [0; 5];
+        lvl.release_flow = [0; 6];
         // `heat=L,...`: the stores of laps L - 8, L - 1 and L written for the excess heat's ruler at lags one and eight
         // (`tools/excess_heat.py`)
         if let Some(v) = o.get("heat") {
@@ -562,6 +570,21 @@ fn live(args: &[String]) -> Res<()> {
         if (lvl.parent_learn || lvl.parent_counts) && (sec + 1) % 50 == 0 {
             let g: Vec<String> = lvl.parent_g.iter().map(|&g| format!("{:.3}", g as f64 / 65536.0)).collect();
             println!("PARENT {} G={}", sec + 1, g.join(","));
+        }
+        // the parent-opened sites' balances this lap: touches read, under zero and past the depth after the touch, released, and the
+        // mean saving of a touch against reading the parent, in bits
+        if lvl.site_release > 0 {
+            let f = lvl.release_flow;
+            println!(
+                "RELEASE {} touches={} under={} past={} released={} denied={} saving={:.4}",
+                sec + 1,
+                f[0],
+                f[1],
+                f[2],
+                f[3],
+                f[5],
+                f[4] as f64 / 65536.0 / f[0].max(1) as f64
+            );
         }
         if let Some(w) = walk.as_mut() {
             let held: u64 = lvl.contacts.iter().map(|c| c.held).sum();
@@ -1032,6 +1055,13 @@ fn check(args: &[String]) -> Res<()> {
     cpu.parent_learn = gpu.parent_learn;
     gpu.parent_counts = opts(args).get("parent").is_some_and(|v| v == "counts");
     cpu.parent_counts = gpu.parent_counts;
+    // `release=read` or `release=1`: each parent-opened site's balance, read or acted on, on both
+    gpu.site_release = match opts(args).get("release").map(String::as_str) {
+        Some("read") => 1,
+        Some("1") => 2,
+        _ => 0,
+    };
+    cpu.site_release = gpu.site_release;
     gpu.contacts = cpu.contacts.clone();
     gpu.upper.contacts = cpu.upper.contacts.clone();
     gpu.upper.by_futures = cpu.upper.by_futures;
@@ -1099,7 +1129,12 @@ fn check(args: &[String]) -> Res<()> {
         cs >> 16,
         gs >> 16
     );
-    if differ > 0 || wdiff > 0 || wdiffer > 0 || up_differ > 0 {
+    // the parent-opened sites' balances: touches, under zero, past the depth, released, savings summed
+    if cpu.site_release > 0 {
+        println!("RELEASE cpu  {:?}", cpu.release_flow);
+        println!("RELEASE card {:?}", gpu.release_flow);
+    }
+    if differ > 0 || wdiff > 0 || wdiffer > 0 || up_differ > 0 || cpu.release_flow != gpu.release_flow {
         return Err("the card and the CPU reference disagree".into());
     }
     Ok(())

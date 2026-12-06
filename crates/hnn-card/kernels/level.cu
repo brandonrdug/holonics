@@ -19,6 +19,8 @@
 // the activity's histograms (level.rs `TRACE_W`): reach and holding a ring, then the tension each unit left behind
 #define TRACE_LM (DIGITS * REACH + DIGITS * (MAXC + 1))
 #define TRACE_W (TRACE_LM + 256)
+// the section's flows (main.rs `flow`, `turn`, level.rs `release_flow`): transport's five, the stores' turnover two, the balances' six
+#define FLOWS 13
 #define DELAYS 512
 #define COPY (1u << (LAGS * DIGITS))
 #define UNIT1 (COPY << 1)
@@ -79,6 +81,14 @@ struct Contacts {
     u32 popen[DIGITS];  // the parent's opening mass on each ring, on 2^-16 (level.rs `parent_g`), 0 for the uniform opening
     u32 plearn;         // the opening's mass stepped by the face's code (level.rs `parent_learn`)
     u32 pcount;         // the opening's mass read from the counts (level.rs `parent_counts`)
+    // each standing parent-opened site's balance (level.rs `site_release`, `site_balance`): 0 off, 1 read, 2 read and released past
+    // `rdepth` (on the balance's grain, two's complement); the lap a touch stamps (mod 256); the balance's grain under the face's
+    // (FB less level.rs `BALANCE_BITS`); and the switch's rate over n laps (level.rs `site_switch_rate`), its unit at [256]
+    u32 release;
+    u32 lap;
+    u32 rdepth;
+    u32 rgrain;
+    u64 srate[257];
 };
 
 // A ring's index as a type, so a ring's body is compiled for its own count of sites.
@@ -269,6 +279,11 @@ __device__ int find_slot(const u32* t, u32 room, int sw, u64 key, u32 uid) {
     return -1;
 }
 
+// A count word halved, two counts each; the last word holds one count, its high half the site's balance and stamp, kept.
+__device__ __forceinline__ u32 halve_word(u32 seen, bool last) {
+    return last ? (seen & 0xFFFF0000u) | ((seen & 0xFFFFu) >> 1) : (seen >> 1) & 0x7FFF7FFFu;
+}
+
 // Returns whether the deposit filled the site and halved it.
 __device__ bool deposit_slot(u32* t, int sw, u64 s, int r) {
     u32* slot = t + s * sw;
@@ -279,11 +294,44 @@ __device__ bool deposit_slot(u32* t, int sw, u64 s, int r) {
             u32 cur = slot[w], seen;
             do {
                 seen = cur;
-                cur = atomicCAS(slot + w, seen, (seen >> 1) & 0x7FFF7FFFu);
+                cur = atomicCAS(slot + w, seen, halve_word(seen, w == sw - 1));
             } while (cur != seen);
         }
         return true;
     }
+    return false;
+}
+
+// A count takes half of a slot's 32-bit word, two counts a word (`count_of`); a site's head is its key's top half and its contact.
+#define HALF (32 / 2)
+
+// The odds `l` (on 2^-16 of a bit) through a stand/rest switch of rate `a` on the unit `one` (level.rs `switch_by`).
+__device__ __forceinline__ i64 switch_by(i64 l, u64 a, u64 one, const u64* T, const u64* E) {
+    const int places = 63 - __clzll((long long)one);
+    const u64 b = one - a;
+    if (l >= 0) {
+        const u64 p = exq(-l, E);
+        return lgq(max(b + ((a * p) >> places), 1ull), T) - lgq(max(a + ((b * p) >> places), 1ull), T);
+    }
+    const u64 p = exq(l, E);
+    return lgq(max(((b * p) >> places) + a, 1ull), T) - lgq(max(((a * p) >> places) + b, 1ull), T);
+}
+
+// A site's balance after a touch (level.rs `site_balance`): carried through the switch over the laps since its stamp, then the
+// place's saving added with stochastic rounding by the draw `h`, held in its byte.
+__device__ __forceinline__ i64 site_balance(i64 b, u32 stamp, const Contacts* cs, i64 saving, u64 h, const u64* T, const u64* E) {
+    const int grain = (int)cs->rgrain;
+    const u32 n = (cs->lap - stamp) & 0xFFu;
+    i64 l = b;
+    if (n > 0) l = (switch_by(l << grain, cs->srate[n], cs->srate[256], T, E) + (1ll << (grain - 1))) >> grain;
+    l += (saving + (i64)(h & ((1ull << grain) - 1))) >> grain;
+    return min(max(l, -128ll), 127ll);
+}
+
+// Whether a contact's sites keep balances (level.rs `Level::balanced`): one of the section's contacts, standing, extending another.
+__device__ __forceinline__ bool balanced(const Contacts* cs, u32 uid) {
+    for (u32 i = 0; i < cs->n; i++)
+        if (cs->uid[i] == uid) return cs->standing[i] && cs->refi[i] != 255u;
     return false;
 }
 
@@ -297,25 +345,47 @@ __device__ __forceinline__ void census_moved(int* delta, u32 head, u32 seen) {
     if (seen) atomicSub(delta + (seen & 0xFFFF), 1);
 }
 
-// Returns whether the new site displaced a standing one.
-__device__ __noinline__ bool make_slot(u32* t, u32 room, int sw, int m, u64 key, u32 uid, int r, int* delta) {
+// Returns 1 where the new site displaced a standing one, 2 where the balances' contention kept it out (level.rs `Sites::claim`:
+// where `cs` releases sites and the claimant keeps a balance, the balanced occupant of least balance after its idle switch, the
+// longer idle on a tie, yields only under zero or at zero idle since an earlier lap), else 0.
+__device__ __noinline__ int make_slot(u32* t, u32 room, int sw, int m, u64 key, u32 uid, int r, int* delta, u32 stamp = 0,
+                                      const Contacts* cs = nullptr, const u64* LG = nullptr, const u64* EX = nullptr) {
     u32 head = site_head(key, uid);
     u64 mask = (1ull << room) - 1;
+    const bool rule = cs && cs->release == 2 && balanced(cs, uid);
     for (int attempt = 0; attempt < WINDOW; attempt++) {
         u64 best = 0;
         u32 least = 0xFFFFFFFFu, seen = 0;
+        bool any = false;
+        i64 vb = 0;
+        u32 vi = 0;
         for (int j = 0; j < WINDOW; j++) {
             u64 s = ((u64)key + j) & mask;
             u32 h = t[s * sw];
             if (h == head) {  // another warp founded this very site meanwhile
                 deposit_slot(t, sw, s, r);
-                return false;
+                return 0;
             }
             if (h == 0) {
                 best = s;
                 least = 0xFFFFFFFFu;
                 seen = 0;
+                any = true;
                 break;
+            }
+            if (rule) {
+                if (!balanced(cs, h & 0xFFFFu)) continue;
+                const u32 hi = t[s * sw + sw - 1] >> HALF, st = hi >> (HALF / 2);
+                const i64 held = site_balance((i64)(signed char)(hi & 0xFFu), st, cs, 0, 0, LG, EX);
+                const u32 idle = (cs->lap - st) & 0xFFu;
+                if (!any || held < vb || (held == vb && idle > vi)) {
+                    vb = held;
+                    vi = idle;
+                    best = s;
+                    seen = h;
+                    any = true;
+                }
+                continue;
             }
             u32 c = 0;
             for (int q = 0; q < m; q++) c += count_of(t + s * sw, q);
@@ -325,19 +395,19 @@ __device__ __noinline__ bool make_slot(u32* t, u32 room, int sw, int m, u64 key,
                 seen = h;
             }
         }
+        if (rule && (!any || (seen != 0 && (vb > 0 || (vb == 0 && vi == 0))))) return 2;
         u32* slot = t + best * sw;
         if (atomicCAS(slot, seen, head) != seen) continue;
         census_moved(delta, head, seen);
         for (int w = 1; w < sw; w++) slot[w] = 0;
+        // the site's balance at zero, stamped at the lap it is made (level.rs `Sites::make_at`)
+        slot[sw - 1] = stamp << (HALF + HALF / 2);
         __threadfence();
         atomicAdd(slot + 1 + r / 2, 1u << (16 * (r % 2)));
-        return seen != 0;
+        return seen != 0 ? 1 : 0;
     }
-    return false;
+    return 0;
 }
-
-// A count takes half of a slot's 32-bit word, two counts a word (`count_of`); a site's head is its key's top half and its contact.
-#define HALF (32 / 2)
 
 // Transport (level.rs `Sites::deposit_released`, `add_capped`, `take`). A deposit whose count reaches the fill halves the site and
 // returns what each count gave up (c - c/2) in `rel`.
@@ -351,7 +421,7 @@ __device__ bool deposit_released(u32* t, int k, u64 s, int r, u32 rel[9]) {
         u32 cur = slot[w], seen;
         do {
             seen = cur;
-            cur = atomicCAS(slot + w, seen, (seen >> 1) & 0x7FFF7FFFu);
+            cur = atomicCAS(slot + w, seen, halve_word(seen, w == SLOTW[k] - 1));
         } while (cur != seen);
         const int q0 = 2 * (w - 1), q1 = q0 + 1;
         const u32 lo = seen & 0xFFFF, hi = seen >> HALF;
@@ -472,9 +542,11 @@ __device__ __forceinline__ void parent_open(const Contacts* cs, u32 nc, int lane
 
 __device__ __forceinline__ int find_site(const u32* t, u32 room, int k, u64 key, u32 uid) { return find_slot(t, room, SLOTW[k], key, uid); }
 __device__ __forceinline__ bool deposit_site(u32* t, int k, u64 s, int r) { return deposit_slot(t, SLOTW[k], s, r); }
-__device__ __forceinline__ bool make_site(u32* t, u32 room, int k, u64 key, u32 uid, int r, int* delta) {
-    return make_slot(t, room, SLOTW[k], RING[k], key, uid, r, delta);
+__device__ __forceinline__ int make_site(u32* t, u32 room, int k, u64 key, u32 uid, int r, int* delta, const Contacts* cs, const u64* LG,
+                                         const u64* EX) {
+    return make_slot(t, room, SLOTW[k], RING[k], key, uid, r, delta, cs->lap, cs, LG, EX);
 }
+
 
 // The delay rings and the closure of a warp's stream (level.rs `History`, `push`, `locked`): each lane holds the rings of lengths
 // lane + 1 + 32 i; lane 0 keeps the closure.
@@ -844,7 +916,9 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
     __shared__ unsigned long long scyc[5];
     __shared__ u32 strace[TRACE_W];
     // the flow of charge (transport's five), then the stores' turnover: the sites halved at their fill and the sites displaced
-    __shared__ unsigned long long sflow[7];
+    // then each parent-opened site's balance: the touches read, those under zero and past the depth after, the sites released,
+    // and the touches' savings summed (two's complement)
+    __shared__ unsigned long long sflow[FLOWS];
     // the opening's mass: the section's covector by its logarithm and its square, a ring each (level.rs `g_sum`, `g_sq`)
     __shared__ long long sgp[DIGITS];
     __shared__ unsigned long long sgq[DIGITS];
@@ -886,7 +960,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
     for (int i = threadIdx.x; i < MAXC; i += blockDim.x) ssave[i] = sloo[i] = 0;
     for (int i = threadIdx.x; i < TRACE_W; i += blockDim.x) strace[i] = 0;
     if (threadIdx.x < 5) scyc[threadIdx.x] = 0;
-    if (threadIdx.x < 7) sflow[threadIdx.x] = 0;
+    if (threadIdx.x < FLOWS) sflow[threadIdx.x] = 0;
     if (threadIdx.x < DIGITS) sgp[threadIdx.x] = sgq[threadIdx.x] = sgc[threadIdx.x][0] = sgc[threadIdx.x][1] = sgc[threadIdx.x][2] = 0;
     unsigned long long cyc[5] = {0, 0, 0, 0, 0};
     const u64 stream = (u64)blockIdx.x * warps + warp;
@@ -1119,6 +1193,58 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                     }
                     __syncwarp();
                 }
+                // each standing parent-opened site's saving against reading its parent at this place, before its deposit: the face
+                // with the site's own logarithms put back to its parent's law, into its balance (level.rs `place`)
+                if (cs->release)
+                    for (int q = 0; q < 2; q++) {
+                        const int c = lane + 32 * q;
+                        if (c >= (int)nc || !cs->standing[c] || slot[q] < 0 || pslot[q] < 0) continue;
+                        u64 w = 0, wp = 0;
+                        for (int r = 0; r < m; r++) {
+                            w += cn[q][r];
+                            wp += pcn[q][r];
+                        }
+                        const u64 dp = PRIOR * wp + m, gk = cs->popen[k];
+                        const i64 den = lgq(((w << FB) + gk) * dp, LG), aden = lgq(gk * dp, LG);
+                        const i64 wx = sw[(c * DIGITS + k) * BUCKETS + bk[q]];
+                        i64 z3[9];
+                        u64 e3[9];
+                        for (int r = 0; r < m; r++) {
+                            const u64 a = gk * (PRIOR * pcn[q][r] + 1);
+                            const i64 whole = lgq((((u64)cn[q][r] * dp) << FB) + a, LG) - den;
+                            z3[r] = (zraw[r] + wx * (lgq(a, LG) - aden - whole)) >> FB;
+                            if (on) z3[r] = (z3[r] * f) >> FB;
+                        }
+                        const u64 s3 = face(z3, m, open, e3, EX);
+                        const i64 saving = codeq(s3, e3[tk], LG) - here;
+                        const u64 h = mix(key[q], (w << OCTET) | (u64)tk);
+                        u32* sl = tab.t[k] + (u64)slot[q] * SLOTW[k];
+                        u32* bw = sl + SLOTW[k] - 1;
+                        u32 cur = __ldcg(bw), seen;
+                        i64 nb;
+                        bool rel = false;
+                        // a site already stamped this lap whose touch rounds to nothing keeps its balance as it stands: no exchange
+                        // (a stamp never moves back within a lap, so the read is exact where it reads this lap)
+                        const i64 inc = (saving + (i64)(h & ((1ull << cs->rgrain) - 1))) >> cs->rgrain;
+                        if (inc == 0 && ((cur >> HALF) >> OCTET) == cs->lap) {
+                            nb = (i64)(signed char)((cur >> HALF) & 0xFFu);
+                        } else do {
+                            seen = cur;
+                            const u32 hi = seen >> HALF;
+                            nb = site_balance((i64)(signed char)(hi & 0xFFu), hi >> OCTET, cs, saving, h, LG, EX);
+                            rel = cs->release == 2 && nb < (i64)(int)cs->rdepth;
+                            const u32 nhi = (cs->lap << OCTET) | (rel ? 0u : (u32)(unsigned char)(signed char)nb);
+                            cur = atomicCAS(bw, seen, (nhi << HALF) | (rel ? 0u : (seen & 0xFFFFu)));
+                        } while (cur != seen);
+                        // released: its counts emptied, its slot kept (level.rs `Sites::release`)
+                        if (rel)
+                            for (int v = 1; v < SLOTW[k] - 1; v++) atomicExch(sl + v, 0u);
+                        atomicAdd(&sflow[7], 1ull);
+                        if (nb < 0) atomicAdd(&sflow[8], 1ull);
+                        if (nb < (i64)(int)cs->rdepth) atomicAdd(&sflow[9], 1ull);
+                        if (rel) atomicAdd(&sflow[10], 1ull);
+                        atomicAdd(&sflow[11], (unsigned long long)saving);
+                    }
                 for (int q = 0; q < 2; q++) {
                     int c = lane + 32 * q;
                     if (slot[q] < 0) continue;
@@ -1176,8 +1302,10 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                         if (!act[q]) continue;
                         if (slot[q] >= 0) {
                             if (deposit_site(tab.t[k], k, (u64)slot[q], tk)) atomicAdd(&sflow[5], 1ull);
-                        } else if (make_site(tab.t[k], tab.room[k], k, key[q], cs->uid[c], tk, census_delta)) {
-                            atomicAdd(&sflow[6], 1ull);
+                        } else {
+                            const int mk = make_site(tab.t[k], tab.room[k], k, key[q], cs->uid[c], tk, census_delta, cs, LG, EX);
+                            if (mk == 1) atomicAdd(&sflow[6], 1ull);
+                            if (mk == 2) atomicAdd(&sflow[12], 1ull);
                         }
                     }
                 } else {
@@ -1281,7 +1409,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
         out_loo[(u64)blockIdx.x * MAXC + i] = sloo[i];
     }
     for (int i = threadIdx.x; i < TRACE_W; i += blockDim.x) out_trace[(u64)blockIdx.x * TRACE_W + i] = strace[i];
-    if (threadIdx.x < 7) out_flow[(u64)blockIdx.x * 7 + threadIdx.x] = sflow[threadIdx.x];
+    if (threadIdx.x < FLOWS) out_flow[(u64)blockIdx.x * FLOWS + threadIdx.x] = sflow[threadIdx.x];
     if (threadIdx.x < DIGITS) {
         out_gp[(u64)blockIdx.x * 5 * DIGITS + threadIdx.x] = sgp[threadIdx.x];
         out_gp[(u64)blockIdx.x * 5 * DIGITS + DIGITS + threadIdx.x] = (long long)sgq[threadIdx.x];

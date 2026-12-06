@@ -39,6 +39,16 @@ pub const REACH: usize = MOST_SOURCES as usize + 1;
 /// where a halving of the stores cost her diet 0.024 nats (0.035 bits) a place, so a share `f` of the slots costs about `0.050 f` bits.
 /// A measured number handed in: owed as a store's own state, its marginal value read from the sites it displaces (gap 3).
 pub const ROOM_PRICE: i64 = 3300;
+/// A site's lap stamp: a byte, the upper of the two its slot leaves free (the high half of its last count word, every ring being odd).
+pub const STAMP_BITS: u32 = u8::BITS;
+/// A site's stand/rest switch carries `2^-SITE_SWITCH_BITS` a lap: it caps the balance near `SITE_SWITCH_BITS` bits, and a stamp's
+/// laps match it (the formal thread's record of December 6, §4f, and its answer of 11:25 UTC).
+pub const SITE_SWITCH_BITS: u32 = STAMP_BITS;
+/// A site's balance is a signed byte on `2^-BALANCE_BITS` of a bit: its places less its sign span twice the switch's cap.
+pub const BALANCE_BITS: u32 = u8::BITS - 1 - (2 * SITE_SWITCH_BITS).ilog2();
+/// A site is released to its parent on its own where its balance falls past half the switch's cap, in the balance's grain: a site
+/// confidently worse than its parent (`agent-inferred` by the formal thread; at zero a young site at its parent flips on noise).
+pub const RELEASE_DEPTH: i64 = -((SITE_SWITCH_BITS / 2) as i64) << BALANCE_BITS;
 
 const ONE: i64 = 1 << FACE_BITS;
 
@@ -95,6 +105,7 @@ impl Sites {
     }
     /// A store for a ring of `m` sites.
     pub fn of(m: usize, room: u32) -> Sites {
+        assert!(m % 2 == 1, "a ring of odd sites leaves its last count word's high half for the site's balance and stamp");
         Sites { m, room, words: vec![0; slot_width(m) << room], made: 0, displaced: 0, displaced_charge: 0 }
     }
     fn mask(&self) -> usize {
@@ -128,6 +139,10 @@ impl Sites {
     }
     /// A slot for a new site: an empty one in the window, else the one of least charge, whose site is displaced.
     pub fn make(&mut self, key: u64, uid: u16) -> usize {
+        self.make_at(key, uid, 0)
+    }
+    /// A slot for a new site made at lap `stamp` (its balance at zero).
+    pub fn make_at(&mut self, key: u64, uid: u16, stamp: u8) -> usize {
         let home = key as usize;
         let mut best = usize::MAX;
         let mut least = u32::MAX;
@@ -148,11 +163,67 @@ impl Sites {
             self.displaced += 1;
             self.displaced_charge += u64::from(least);
         }
+        self.put(best, key, uid, stamp);
+        best
+    }
+    fn put(&mut self, s: usize, key: u64, uid: u16, stamp: u8) {
         self.made += 1;
-        let o = best * slot_width(self.m);
+        let o = s * slot_width(self.m);
         self.words[o..o + slot_width(self.m)].fill(0);
         self.words[o] = Self::head(key, uid);
-        best
+        self.words[o + slot_width(self.m) - 1] = u32::from(stamp) << (u16::BITS + u8::BITS);
+    }
+    /// A slot for a new site under the balances' contention (the formal thread's answer of December 6, 11:25 UTC): a site's upkeep
+    /// is the slot it denies another. An empty slot in the window; else, for a claimant whose contact keeps balances (`balanced`,
+    /// by contact id; it counts zero), the balanced occupant of least balance after its idle switch, the longer idle on a tie, taken
+    /// only where it stands under zero, or at zero and idle since an earlier lap; else none, and the arrival is not kept. Occupants
+    /// that keep no balance hold. A claimant that keeps none takes the least charge as before.
+    pub fn claim(&mut self, key: u64, uid: u16, lap: u8, balanced: &[bool]) -> Option<usize> {
+        if !balanced[usize::from(uid)] {
+            return Some(self.make_at(key, uid, lap));
+        }
+        let sw = slot_width(self.m);
+        let mut victim: Option<(i8, u8, usize)> = None;
+        for j in 0..WINDOW {
+            let s = (key as usize + j) & self.mask();
+            let h = self.words[s * sw];
+            if h == 0 {
+                self.put(s, key, uid, lap);
+                return Some(s);
+            }
+            if !balanced[(h & u32::from(u16::MAX)) as usize] {
+                continue;
+            }
+            let (b, st) = self.balance(s);
+            let held = site_balance(b, st, lap, 0, 0);
+            let idle = lap.wrapping_sub(st);
+            if victim.is_none_or(|(vb, vi, _)| held < vb || (held == vb && idle > vi)) {
+                victim = Some((held, idle, s));
+            }
+        }
+        let (held, idle, s) = victim?;
+        if held > 0 || (held == 0 && idle == 0) {
+            return None;
+        }
+        self.displaced += 1;
+        self.displaced_charge += u64::from(self.charge(s));
+        self.put(s, key, uid, lap);
+        Some(s)
+    }
+    /// A site's balance (on `2^-BALANCE_BITS` of a bit) and the lap it was last read at: the high half of its last count word.
+    pub fn balance(&self, slot: usize) -> (i8, u8) {
+        let w = self.words[(slot + 1) * slot_width(self.m) - 1] >> u16::BITS;
+        (w as u8 as i8, (w >> u8::BITS) as u8)
+    }
+    pub fn set_balance(&mut self, slot: usize, b: i8, stamp: u8) {
+        let w = &mut self.words[(slot + 1) * slot_width(self.m) - 1];
+        *w = (*w & u32::from(u16::MAX)) | ((u32::from(b as u8) | (u32::from(stamp) << u8::BITS)) << u16::BITS);
+    }
+    /// A site released to its parent: its counts emptied and its balance at zero, read at lap `stamp`; it keeps its slot.
+    pub fn release(&mut self, slot: usize, stamp: u8) {
+        let o = slot * slot_width(self.m);
+        self.words[o + 1..o + slot_width(self.m)].fill(0);
+        self.set_balance(slot, 0, stamp);
     }
     /// Charge site `slot` with one arrival at `r`; where a count fills, the site's counts halve.
     pub fn deposit(&mut self, slot: usize, r: usize) {
@@ -172,9 +243,13 @@ impl Sites {
             let c = self.count(slot, q);
             *x = c - c / 2;
         }
-        for w in &mut self.words[o..o + slot_width(self.m) - 1] {
+        let last = o + slot_width(self.m) - 2;
+        for w in &mut self.words[o..last] {
             *w = (*w >> 1) & 0x7FFF_7FFF;
         }
+        // the last word holds one count; its high half is the site's balance and stamp
+        let low = u32::from(u16::MAX);
+        self.words[last] = (self.words[last] & !low) | ((self.words[last] & low) >> 1);
         Some(out)
     }
 
@@ -337,7 +412,12 @@ impl Candidate {
 /// evidence a lap carries forward is capped near `log2 k` either way; each power read at the power table's grain (`ex`).
 pub fn switch_carry(l: i64, k: u64) -> i64 {
     let one: u64 = 1 << crate::word::EX_PLACES;
-    let a = (one / k.max(2)).max(1);
+    switch_by(l, (one / k.max(2)).max(1))
+}
+
+/// The odds `l` (on `2^-16` of a bit) carried through a stand/rest switch of rate `a` (on `2^-EX_PLACES`).
+pub fn switch_by(l: i64, a: u64) -> i64 {
+    let one: u64 = 1 << crate::word::EX_PLACES;
     let b = one - a;
     let mul = |x: u64, y: u64| ((u128::from(x) * u128::from(y)) >> crate::word::EX_PLACES) as u64;
     if l >= 0 {
@@ -347,6 +427,39 @@ pub fn switch_carry(l: i64, k: u64) -> i64 {
         let p = ex(l);
         lg((mul(b, p) + a).max(1)) - lg((mul(a, p) + b).max(1))
     }
+}
+
+/// [definition] A site's switch carried over `n` laps: two switches compose to one of rate `a + b - 2ab` (`switch_composes`), whose
+/// contraction `1 - 2c` is the product of theirs, so `n` laps of rate `2^-SITE_SWITCH_BITS` are one of rate `(1 - (1 - 2a)^n)/2`, on
+/// `2^-EX_PLACES`.
+pub fn site_switch_rate(n: u32) -> u64 {
+    let one: u64 = 1 << crate::word::EX_PLACES;
+    let mut base = one - (one >> (SITE_SWITCH_BITS - 1));
+    let (mut p, mut e) = (one, n);
+    while e > 0 {
+        if e & 1 == 1 {
+            p = (p * base) >> crate::word::EX_PLACES;
+        }
+        base = (base * base) >> crate::word::EX_PLACES;
+        e >>= 1;
+    }
+    (one - p) / 2
+}
+
+/// [definition] A site's balance after a touch (the formal thread's record of December 6, §4f, and its answer of 11:25 UTC): its odds
+/// `b` (on `2^-BALANCE_BITS` of a bit), stamped at lap `stamp`, carried through the switch over the laps since, then this place's
+/// saving against its parent (on `2^-16` of a bit) added with stochastic rounding by the draw `h`, held in its byte. No upkeep is
+/// charged for idle laps: a site's upkeep is the slot it denies another, paid at contention.
+pub fn site_balance(b: i8, stamp: u8, lap: u8, saving: i64, h: u64) -> i8 {
+    let grain = FACE_BITS - BALANCE_BITS;
+    let n = u32::from(lap.wrapping_sub(stamp));
+    let mut l = i64::from(b);
+    if n > 0 {
+        let x = switch_by(l << grain, site_switch_rate(n));
+        l = (x + (1 << (grain - 1))) >> grain;
+    }
+    l += (saving + (h & ((1 << grain) - 1)) as i64) >> grain;
+    l.clamp(i64::from(i8::MIN), i64::from(i8::MAX)) as i8
 }
 
 /// `log2` of a sum of powers of two given as logarithms on `2^-16` of a bit (the shares' normalizer): their largest plus the
@@ -753,6 +866,14 @@ pub struct Level {
     /// The lap's flow of charge: deposited, passed up, released with no site above to take it, refused by a full site above,
     /// seeded down (the census of the transport; emptied by the caller; the displaced sites' charge is the stores' own).
     pub flow: [u64; 5],
+    /// Each standing parent-opened site's balance (`site_balance`): 0 off, 1 read at every touch with no release, 2 read and the site
+    /// released to its parent past `RELEASE_DEPTH`. Its lap's census: the touches read, those whose balance stood under zero and past
+    /// the depth after the touch, the sites released, and the sum of the touches' savings on `2^-16` of a bit.
+    pub site_release: u8,
+    pub release_flow: [i64; 6],
+    /// By contact id, whether its sites keep balances (standing, and extending a contact that stands): read by the stores'
+    /// contention where sites are released (`Sites::claim`), set at each section's opening.
+    pub balanced: Vec<bool>,
 }
 
 /// The face's step on one exponent: its receipt moment `g = sum_r t_r ell_r` over the running root square of that moment, at a rate
@@ -970,6 +1091,9 @@ impl Level {
             by_gain: true,
             transport: false,
             flow: [0; 5],
+            site_release: 0,
+            release_flow: [0; 6],
+            balanced: Vec::new(),
         };
         l.add(0, true, ONE as i32);
         l
@@ -1025,6 +1149,12 @@ impl Level {
     pub fn open_section(&mut self, horizon: u64) {
         self.tick = 0;
         self.horizon = horizon;
+        self.balanced = vec![false; usize::from(u16::MAX) + 1];
+        if self.parent_open && self.site_release == 2 {
+            for (i, r) in self.references().into_iter().enumerate() {
+                self.balanced[usize::from(self.contacts[i].uid)] = self.contacts[i].standing && r.is_some();
+            }
+        }
         if !self.fuse {
             return;
         }
@@ -1290,6 +1420,36 @@ impl Level {
                         step(&mut c.w[k][b], &mut c.g2[k][b], g);
                     }
                 }
+                // each standing parent-opened site's saving against reading its parent at this place, before its deposit: the face
+                // with the site's own logarithms put back to its parent's law (its exponent as it stands), into its balance
+                if self.parent_open && self.site_release > 0 {
+                    let lap = self.lap as u8;
+                    for i in 0..n {
+                        let Some(j) = refs[i] else { continue };
+                        if !self.contacts[i].standing || slot[i] == usize::MAX || slot[j] == usize::MAX {
+                            continue;
+                        }
+                        let w = i64::from(self.contacts[i].w[k][bk[i]]);
+                        let alt = parent_opened(&[0; 9][..m], &snap[j][..m], self.parent_g[k]);
+                        let z2: Vec<i64> = (0..m).map(|r| sc((zraw[r] + w * (alt[r] - whole[i][r])) >> FACE_BITS)).collect();
+                        let s2 = face(&z2, open, &mut e2);
+                        let saving = code(s2, e2[tk]) - here;
+                        let tot: u32 = snap[i][..m].iter().sum();
+                        let h = mix(key[i], (u64::from(tot) << u8::BITS) | tk as u64);
+                        let (b, st) = self.sites[k].balance(slot[i]);
+                        let nb = i64::from(site_balance(b, st, lap, saving, h));
+                        self.release_flow[0] += 1;
+                        self.release_flow[1] += i64::from(nb < 0);
+                        self.release_flow[2] += i64::from(nb < RELEASE_DEPTH);
+                        self.release_flow[4] += saving;
+                        if nb < RELEASE_DEPTH && self.site_release == 2 {
+                            self.sites[k].release(slot[i], lap);
+                            self.release_flow[3] += 1;
+                        } else {
+                            self.sites[k].set_balance(slot[i], nb as i8, lap);
+                        }
+                    }
+                }
                 for i in 0..n {
                     if self.contacts[i].standing && slot[i] != usize::MAX {
                         let g = sc((0..m).map(|r| t[r] * ell[i][r]).sum::<i64>() >> FACE_BITS);
@@ -1317,7 +1477,19 @@ impl Level {
                         if hr[i].is_none() {
                             continue;
                         }
-                        let o = if slot[i] != usize::MAX { slot[i] } else { self.sites[k].make(key[i], self.contacts[i].uid) };
+                        let o = if slot[i] != usize::MAX {
+                            slot[i]
+                        } else if self.site_release == 2 {
+                            match self.sites[k].claim(key[i], self.contacts[i].uid, self.lap as u8, &self.balanced) {
+                                Some(o) => o,
+                                None => {
+                                    self.release_flow[5] += 1;
+                                    continue;
+                                }
+                            }
+                        } else {
+                            self.sites[k].make_at(key[i], self.contacts[i].uid, self.lap as u8)
+                        };
                         self.sites[k].deposit(o, tk);
                     }
                 } else {
