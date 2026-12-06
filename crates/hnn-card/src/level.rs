@@ -85,13 +85,14 @@ struct Contacts {
     /// stepped by the face's code (`Level::parent_learn`).
     popen: [u32; DIGITS],
     plearn: u32,
+    pcount: u32,
 }
 
 crate::arg!(Tables, Tables1, KLeak);
 
 impl Default for Contacts {
     fn default() -> Self {
-        Contacts { uid: [0; MAXC], mask: [0; MAXC], seed: [0; MAXC], standing: [0; MAXC], n: 0, reach: 0, refi: [255; MAXC], gain: 0, transport: 0, navs: [0; NAVS], nslot: [0; MAXC], whole: 0, popen: [0; DIGITS], plearn: 0 }
+        Contacts { uid: [0; MAXC], mask: [0; MAXC], seed: [0; MAXC], standing: [0; MAXC], n: 0, reach: 0, refi: [255; MAXC], gain: 0, transport: 0, navs: [0; NAVS], nslot: [0; MAXC], whole: 0, popen: [0; DIGITS], plearn: 0, pcount: 0 }
     }
 }
 
@@ -218,7 +219,7 @@ impl<'c> CardLevel<'c> {
             out_cycles: Buffer::zeroed(blocks as usize * 5)?,
             p0: Buffer::zeroed(NWF)?,
             out_p: Buffer::zeroed(blocks as usize * NWF)?,
-            out_gp: Buffer::zeroed(blocks as usize * 2 * DIGITS)?,
+            out_gp: Buffer::zeroed(blocks as usize * 5 * DIGITS)?,
             dump: None,
             cycles: [0; 5],
             turn: [0; 2],
@@ -407,8 +408,12 @@ impl<'c> CardLevel<'c> {
             let ogp = self.out_gp.all()?;
             for k in 0..DIGITS {
                 for blk in 0..self.blocks as usize {
-                    level.g_sum[k] += ogp[blk * 2 * DIGITS + k];
-                    level.g_sq[k] = level.g_sq[k].wrapping_add(ogp[blk * 2 * DIGITS + DIGITS + k] as u64);
+                    let at = blk * 5 * DIGITS;
+                    level.g_sum[k] += ogp[at + k];
+                    level.g_sq[k] = level.g_sq[k].wrapping_add(ogp[at + DIGITS + k] as u64);
+                    for i in 0..3 {
+                        level.gc[k][i] += ogp[at + (2 + i) * DIGITS + k] as u64;
+                    }
                 }
             }
             level.close_section(u64::from(self.places));
@@ -554,6 +559,7 @@ impl<'c> CardLevel<'c> {
             }
         }
         cs.plearn = u32::from(level.parent_open && level.parent_learn);
+        cs.pcount = u32::from(level.parent_open && level.parent_counts);
         if level.by_gain || level.transport || level.parent_open {
             for (i, r) in level.references().into_iter().enumerate() {
                 cs.refi[i] = r.map_or(255, |j| j as u32);

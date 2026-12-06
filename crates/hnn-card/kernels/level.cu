@@ -78,6 +78,7 @@ struct Contacts {
     u32 whole;       // a trial's saving measured on the whole section, not its second half (level.rs `arena`)
     u32 popen[DIGITS];  // the parent's opening mass on each ring, on 2^-16 (level.rs `parent_g`), 0 for the uniform opening
     u32 plearn;         // the opening's mass stepped by the face's code (level.rs `parent_learn`)
+    u32 pcount;         // the opening's mass read from the counts (level.rs `parent_counts`)
 };
 
 // A ring's index as a type, so a ring's body is compiled for its own count of sites.
@@ -847,6 +848,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
     // the opening's mass: the section's covector by its logarithm and its square, a ring each (level.rs `g_sum`, `g_sq`)
     __shared__ long long sgp[DIGITS];
     __shared__ unsigned long long sgq[DIGITS];
+    __shared__ unsigned long long sgc[DIGITS][3];
     __shared__ int sw[NWF];
     __shared__ u64 sh[NWF];
     __shared__ i64 ssave[MAXC], sloo[MAXC];
@@ -885,7 +887,7 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
     for (int i = threadIdx.x; i < TRACE_W; i += blockDim.x) strace[i] = 0;
     if (threadIdx.x < 5) scyc[threadIdx.x] = 0;
     if (threadIdx.x < 7) sflow[threadIdx.x] = 0;
-    if (threadIdx.x < DIGITS) sgp[threadIdx.x] = sgq[threadIdx.x] = 0;
+    if (threadIdx.x < DIGITS) sgp[threadIdx.x] = sgq[threadIdx.x] = sgc[threadIdx.x][0] = sgc[threadIdx.x][1] = sgc[threadIdx.x][2] = 0;
     unsigned long long cyc[5] = {0, 0, 0, 0, 0};
     const u64 stream = (u64)blockIdx.x * warps + warp;
     if (lane < LAGS) shist[warp][lane] = hist_all[stream * LAGS + lane];
@@ -1049,6 +1051,30 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
                 // the opening's mass: the face's covector by ln G at this place (level.rs `place`). A standing parent-opened site
                 // enters through its own term and, where `gain`, through each standing child's that holds the place, subtracted: its
                 // coefficient is its exponent less its children's, gathered in the warp's own row of shared memory
+                // the opening's mass read from the counts: each standing parent-opened site as it passes 16 and 64 counts
+                // (level.rs `spread_read`)
+                if (cs->pcount)
+                    for (int q = 0; q < 2; q++) {
+                        const int c = lane + 32 * q;
+                        if (c >= (int)nc || !cs->standing[c] || slot[q] < 0 || pslot[q] < 0) continue;
+                        u64 w = 0, wp = 0;
+                        for (int r = 0; r < m; r++) {
+                            w += cn[q][r];
+                            wp += pcn[q][r];
+                        }
+                        if (w != 16 && w != 64) continue;
+                        const u64 d = PRIOR * wp + m;
+                        u64 x = 0;
+                        for (int r = 0; r < m; r++) {
+                            const u64 a = PRIOR * pcn[q][r] + 1;
+                            const i64 df = (i64)cn[q][r] * (i64)d - (i64)w * (i64)a;
+                            const u64 ad = (u64)(df < 0 ? -df : df);
+                            x += ((ad * ad) << FB) / (w * w * d * a);
+                        }
+                        atomicAdd(&sgc[k][0], x / (u64)(m - 1));
+                        atomicAdd(&sgc[k][1], (1ull << FB) / w);
+                        atomicAdd(&sgc[k][2], 1ull << FB);
+                    }
                 if (cs->plearn) {
                     int* kap = skap + warp * MAXC;
                     i64 th[2];
@@ -1257,8 +1283,9 @@ extern "C" __global__ void __launch_bounds__(768, 1) level_section(const unsigne
     for (int i = threadIdx.x; i < TRACE_W; i += blockDim.x) out_trace[(u64)blockIdx.x * TRACE_W + i] = strace[i];
     if (threadIdx.x < 7) out_flow[(u64)blockIdx.x * 7 + threadIdx.x] = sflow[threadIdx.x];
     if (threadIdx.x < DIGITS) {
-        out_gp[(u64)blockIdx.x * 2 * DIGITS + threadIdx.x] = sgp[threadIdx.x];
-        out_gp[(u64)blockIdx.x * 2 * DIGITS + DIGITS + threadIdx.x] = (long long)sgq[threadIdx.x];
+        out_gp[(u64)blockIdx.x * 5 * DIGITS + threadIdx.x] = sgp[threadIdx.x];
+        out_gp[(u64)blockIdx.x * 5 * DIGITS + DIGITS + threadIdx.x] = (long long)sgq[threadIdx.x];
+        for (int i = 0; i < 3; i++) out_gp[(u64)blockIdx.x * 5 * DIGITS + (2 + i) * DIGITS + threadIdx.x] = (long long)sgc[threadIdx.x][i];
     }
     if (threadIdx.x < 5) out_cycles[(u64)blockIdx.x * 5 + threadIdx.x] = scyc[threadIdx.x];
 }

@@ -393,6 +393,26 @@ pub fn parent_shares(n: &[u32], np: &[u32], g: u64) -> [i64; 9] {
     out
 }
 
+/// [definition] A site's read of its family's spread (`Level::parent_counts`), where its counts total 16 or 64 (so each site is read
+/// once at each, before any halving): `X = sum_x (n_x/W - q_x)^2 / q_x` against the parent's law `q = (8 n_p + 1)/(8 W_p + K)`, and
+/// `v = 1/W`, both on `2^-16`.
+pub fn spread_read(n: &[u32], np: &[u32]) -> Option<(u64, u64)> {
+    let w: u64 = n.iter().map(|&c| u64::from(c)).sum();
+    if w != 16 && w != 64 {
+        return None;
+    }
+    let m = n.len() as u64;
+    let wp: u64 = np.iter().map(|&c| u64::from(c)).sum();
+    let d = u64::from(PRIOR) * wp + m;
+    let mut x = 0u64;
+    for r in 0..n.len() {
+        let a = u64::from(PRIOR) * u64::from(np[r]) + 1;
+        let diff = (i128::from(n[r]) * i128::from(d) - i128::from(w) * i128::from(a)).unsigned_abs();
+        x += ((diff * diff) << FACE_BITS) as u64 / (w * w * d * a);
+    }
+    Some((x, (1u64 << FACE_BITS) / w))
+}
+
 /// The delay rings a stream drives: a ring of length `n` (1 to `DELAYS`) presents the unit `n` places behind. `agent-inferred`: past
 /// the longest copy her held rows hold (rows of about 180 octets) and the reach of the premise read's passages' common repeats.
 pub const DELAYS: usize = 512;
@@ -701,6 +721,12 @@ pub struct Level {
     /// through the ring's parent-opened sites, and its square, met by the collision step on a mass leaked as an exponent's is.
     pub parent_g: [u64; DIGITS],
     pub parent_learn: bool,
+    /// The opening's mass read from the counts instead (the formal thread's record of December 6, §4e): on each ring, over its
+    /// standing parent-opened sites as each passes 16 and 64 counts, `X_s = sum_x (n_x/W - q_x)^2 / q_x` against the parent's law and
+    /// `v_s = 1/W`; `A = sum X_s/(K - 1)`, `V = sum v_s`, `n` the sites, and `G = (n - A)/(A - V)` at the section's end, since
+    /// `E[X_s]/(K - 1) = (1 + v_s G)/(1 + G)` under a family spread `G`. Sums on `2^-16`.
+    pub parent_counts: bool,
+    pub gc: [[u64; 3]; DIGITS],
     pub parent_m: [u64; DIGITS],
     pub g_sum: [i64; DIGITS],
     pub g_sq: [u64; DIGITS],
@@ -930,6 +956,8 @@ impl Level {
             parent_open: false,
             parent_g: [u64::from(PARENT_MASS) << FACE_BITS; DIGITS],
             parent_learn: false,
+            parent_counts: false,
+            gc: [[0; 3]; DIGITS],
             parent_m: [1 << (2 * FACE_BITS); DIGITS],
             g_sum: [0; DIGITS],
             g_sq: [0; DIGITS],
@@ -1029,6 +1057,22 @@ impl Level {
     /// meets the section's squared covectors, and `ln G` takes the collision step `-sum g / M`, applied to `G` as a power of two (the
     /// formal thread's record of December 6, §4c). The section's sums are emptied.
     pub fn close_section(&mut self, horizon: u64) {
+        if self.parent_open && self.parent_counts {
+            for k in 0..DIGITS {
+                let [a, v, n] = self.gc[k];
+                if n > 0 {
+                    // G = (n - A)/(A - V) on 2^-16; no spread past the noise, the largest G; none past the sites, the least
+                    self.parent_g[k] = if a <= v {
+                        u64::from(u32::MAX)
+                    } else if n <= a {
+                        1
+                    } else {
+                        (((u128::from(n - a)) << FACE_BITS) / u128::from(a - v)).clamp(1, u128::from(u32::MAX)) as u64
+                    };
+                }
+                self.gc[k] = [0; 3];
+            }
+        }
         if !(self.parent_open && self.parent_learn) {
             return;
         }
@@ -1167,6 +1211,21 @@ impl Level {
             if read.learn {
                 // p and the receipt t = q - p, in 2^-16
                 let p: Vec<i64> = (0..m).map(|r| ((e[r] << FACE_BITS) / s) as i64).collect();
+                // the opening's mass read from the counts: each standing parent-opened site as it passes 16 and 64 counts
+                if self.parent_open && self.parent_counts {
+                    for i in 0..n {
+                        let Some(j) = refs[i] else { continue };
+                        if !self.contacts[i].standing || slot[i] == usize::MAX || slot[j] == usize::MAX {
+                            continue;
+                        }
+                        let x = spread_read(&snap[i][..m], &snap[j][..m]);
+                        if let Some((xs, vs)) = x {
+                            self.gc[k][0] += xs / (m as u64 - 1);
+                            self.gc[k][1] += vs;
+                            self.gc[k][2] += 1 << FACE_BITS;
+                        }
+                    }
+                }
                 // the opening's mass: the face's covector by its logarithm at this place. A standing parent-opened site enters the face
                 // through its own term and, where `by_gain`, through each standing child's that holds the place, subtracted: its
                 // coefficient is its exponent less its children's

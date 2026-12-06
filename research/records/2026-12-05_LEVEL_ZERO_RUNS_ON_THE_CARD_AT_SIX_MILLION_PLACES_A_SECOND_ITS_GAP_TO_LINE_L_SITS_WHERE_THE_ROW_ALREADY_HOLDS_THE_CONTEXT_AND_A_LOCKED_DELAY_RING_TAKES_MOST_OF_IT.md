@@ -1231,3 +1231,11 @@ rows within 0.002 of the opening at five): missed. The descent reads the face ov
 stores read is held by a site long past its youth, where the parent's share only blurs counts that already know: it moves `G`
 toward what grown sites want, which is nothing, and the fresh sites the opening is for pay. The exponent and `G` both pull toward the
 parent (the formal thread's caution). `parent=learn` stays off; the line keeps `G` at five.
+
+`G` read from the counts instead (the formal record's §4e; `parent=counts`; `level::spread_read`): on each ring, over its standing
+parent-opened sites as each passes 16 and 64 counts, `X_s` their chi-square against the parent's law, `v_s = 1/W`, and
+`G = (n − A)/(A − V)` at each section's end (`PGL_K`). `G` 8.37, 7.43, 71.1 on rings 5, 7, 9 at lap 50; 4.14, 4.10, 19.6 at lap 500.
+Held rows 1.3960 and 1.3726 against `G = 5`'s 1.3925 and 1.3708: within 0.002 at lap 500, not under. On the diet's own news (the
+mean of each lap's code, laps 251 to 500) the counts' `G` reads 1.0276 as five does, and the descent's 1.0228: the descent wins the
+diet by 0.005 and loses the held rows by 0.005. The diet the walk reads and the held rows ask for different `G`, and neither read
+passes five on the held rows. `G` stays at five.

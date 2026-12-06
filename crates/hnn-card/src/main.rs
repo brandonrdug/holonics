@@ -438,6 +438,8 @@ fn live(args: &[String]) -> Res<()> {
     lvl.parent_open = o.get("open").is_some_and(|v| v == "parent");
     // `parent=learn`: the opening's mass on each ring read by descent on the face's code (the formal record's §4c)
     lvl.parent_learn = o.get("parent").is_some_and(|v| v == "learn");
+    // `parent=counts`: the opening's mass on each ring read from the family's spread in its counts (the formal record's §4e)
+    lvl.parent_counts = o.get("parent").is_some_and(|v| v == "counts");
     // `leak=N`: the collision's stores leak `2^-N` a tick (the read of `LEAK_BITS`, a picked width)
     if let Some(n) = o.get("leak").and_then(|v| v.parse::<u32>().ok()) {
         lvl.leak = holonics_hnn::level::Leak::with(n);
@@ -557,7 +559,7 @@ fn live(args: &[String]) -> Res<()> {
         }
         let by: BTreeMap<String, (i64, u64)> =
             names.iter().zip(&sums).filter(|(_, e)| e.1 > 0).map(|(n, &e)| ((*n).to_string(), e)).collect();
-        if lvl.parent_learn && (sec + 1) % 50 == 0 {
+        if (lvl.parent_learn || lvl.parent_counts) && (sec + 1) % 50 == 0 {
             let g: Vec<String> = lvl.parent_g.iter().map(|&g| format!("{:.3}", g as f64 / 65536.0)).collect();
             println!("PARENT {} G={}", sec + 1, g.join(","));
         }
@@ -1028,6 +1030,8 @@ fn check(args: &[String]) -> Res<()> {
     // `parent=learn`: the opening's mass stepped by the face's code, on both
     gpu.parent_learn = opts(args).get("parent").is_some_and(|v| v == "learn");
     cpu.parent_learn = gpu.parent_learn;
+    gpu.parent_counts = opts(args).get("parent").is_some_and(|v| v == "counts");
+    cpu.parent_counts = gpu.parent_counts;
     gpu.contacts = cpu.contacts.clone();
     gpu.upper.contacts = cpu.upper.contacts.clone();
     gpu.upper.by_futures = cpu.upper.by_futures;
