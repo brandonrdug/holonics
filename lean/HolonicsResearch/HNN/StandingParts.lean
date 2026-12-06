@@ -15,6 +15,10 @@ barycentre of its own frequency `n/W` and the parent, weighted by `W` and `G` (`
 is the parent itself (`parent_opening_at_no_counts`), so a fresh site leaves the face where the parent leaves it whenever the
 exponents of parent and site sum to one (`fresh_site_leaves_the_face`). Record of December 6, §4c.
 
+The family's mass is read from its counts, where no exponent enters: under a spread `G` a site's dispersion about its parent has
+`E[X_s]/(K − 1) = (1 + v_s G)/(1 + G)`, `v_s` its inverse reach; summed over `n` sites to `A = Σ X_s/(K − 1)` and `V = Σ v_s`, the
+pooled balance `A(1 + G) = n + G V` solves to `G = (n − A)/(A − V)` (`family_spread_from_dispersion`). Record of December 6, §4e.
+
 All statements are [proved-derived; formal-checked].
 -/
 
@@ -48,5 +52,10 @@ theorem parent_opening_at_no_counts {K : Type*} [Field K] (G q : K) (hG : G ≠ 
 theorem fresh_site_leaves_the_face {K : Type*} [Field K] (θP θc ℓ : K) (h : θP + θc = 1) :
     θP * ℓ + θc * ℓ = ℓ := by
   rw [← add_mul, h, one_mul]
+
+theorem family_spread_from_dispersion {K : Type*} [Field K] (A V n G : K) (hAV : A - V ≠ 0)
+    (h : A * (1 + G) = n + G * V) : G = (n - A) / (A - V) := by
+  rw [eq_div_iff hAV]
+  linear_combination h
 
 end Holonics.HNN.StandingParts
