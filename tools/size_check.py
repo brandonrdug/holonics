@@ -54,6 +54,7 @@ def measures():
         "records_files": len(under("research/records/")),
         "research_octets": octets(under("research/")),
         "lean_lines": lines([p for p in under("lean/") if p.endswith(".lean")]),
+        "law_lines": lines(under("law/")),
     }
 
 

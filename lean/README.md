@@ -3,7 +3,7 @@
 [definition] This project develops Holonics as a reusable mathematics of situated objects,
 interaction, transport and receiver-relative description. Lean holds the mathematics; Rust holds
 what runs. Begin with the framework, then follow a physical, computational or target-specific
-realization. The [framework guide](../docs/FORMAL_FRAMEWORK.md) explains the connections, and the
+realization. The [framework guide](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/FORMAL_FRAMEWORK.md) explains the connections, and the
 [elementary objects](../docs/ELEMENTARY_OBJECTS.md) own the vocabulary.
 
 [definition] The Lake package is `holonics`, with two libraries. `Holonics` (sources under
@@ -66,7 +66,7 @@ radical and complete preimage fibres; `Transport/SituatedReturnedDifference.lean
 dependent connection-square return. `Transport/ChangingReceiver`, with its mechanical and
 nonlinear-fluid instances `Physics/MechanicalReceiver` and `Physics/FluidReceiverClosure`, joins
 changing constitutive geometry, receiver scales and retained feedback in one difference calculus
-([guide](../docs/FORMAL_FRAMEWORK.md#changing-constitution-and-changing-grain-are-one-returned-comparison)).
+([guide](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/FORMAL_FRAMEWORK.md#changing-constitution-and-changing-grain-are-one-returned-comparison)).
 [`Physics/ConstitutiveModulation`](Holonics/Physics/ConstitutiveModulation.lean) connects
 changing conformation and internal current to the complete coupled response.
 
@@ -94,7 +94,7 @@ same change. `python3 tools/lean_census.py` reads this from the text and runs in
 target built them while five atlas rows were graded `formal-checked` on them, and ten research
 modules were built by the glob alone, never beside the rest. The targets are
 instances of Holonic Compression and landmark discovery
-([the line](../docs/THE_MACHINE.md#the-line-the-rebuild-serves)), not a separate category,
+([the line](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/THE_MACHINE.md#the-line-the-rebuild-serves)), not a separate category,
 so their Lean is filed by subject:
 
 | Directory | Subject |
