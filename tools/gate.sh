@@ -49,10 +49,7 @@ run link-check-controls python3 tools/test_link_check.py
 # The boundary chart of a sampled wave (tools/wave_passage.py): levels of equal mass, the store's form, chart and remainder returning
 # every sample, no held group training, on synthetic raw sources (no decoder runs). November 25.
 run wave-passage-controls python3 tools/test_wave_passage.py
-# Two controls under tools/ stood outside this list until December 3. `tools/gsm8k/test_tools.py` (the partition's and the framing's
-# forms) reads only the rows it writes into a temporary directory, with the standard library, so it joins. `tools/test_corpus_passage.py`
-# stays outside: it writes parquet shards with `pyarrow`, which the PC's Python lacks (THE_CONSOLIDATION, C8d), so it would stop here
-# at its import and read nothing. It runs under a python that holds pyarrow (its own first lines name one).
+# `tools/test_corpus_passage.py` stays outside this list: it writes parquet shards with `pyarrow`, which the PC's Python lacks.
 run gsm8k-tools-controls python3 tools/gsm8k/test_tools.py
 # The image panels (tools/raster_panel.py): a marked slice is the unmarked one with a line end after every row, under one chart, and
 # the ruler reads both forms alike, on synthetic images (no download runs). December 3.
@@ -77,6 +74,8 @@ run lean-census python3 tools/lean_census.py
 # engine's grains picked by hand, and nothing that runs read them.
 run width-census-controls python3 tools/test_width_census.py
 run width-census python3 tools/width_census.py
+# The law's derived outcomes (docs/THE_LAW.md): the reference arithmetic still prints them. An outcome changes only with its line.
+run law-outcomes bash -c 'python3 law/derive.py | diff - law/OUTCOMES.txt'
 # The tree's sizes against their ceilings (SIZES.tsv): the rulebook, the crates, the tools, the guides, the atlas, the records and the
 # Lean library only fall, and a ceiling rises only in a diff that says why. December 6: nothing had ever had to get smaller.
 run size-check python3 tools/size_check.py

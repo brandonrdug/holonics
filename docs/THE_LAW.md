@@ -1,0 +1,130 @@
+# The law: one step
+
+This page states the machine that is to be built. It was written on December 6 and accepted as the plan. Nothing has been built
+from it. The outcomes of its five experiments were derived first, by [`law/derive.py`](../law/derive.py), and an implementation is
+held to those counts ([`law/OUTCOMES.txt`](../law/OUTCOMES.txt)). The order of the work is in [`law/README.md`](../law/README.md).
+Neither machine in `crates/` implements this page ([the two machines, read plainly](../crates/README.md)).
+
+## What exists
+
+- **A ring.** Places in a closed stroke, and a brush that stands on one of them. The brush is the ring's own time. It moves one
+  place for each arrival the ring takes, and by nothing else. A place holds a pile of counts and at most one contact.
+- **A contact.** It leaves one place and reaches places on any rings. At each place it reaches it keeps a depth, which is a count.
+  It deals in a fixed order.
+- **A count.** One unit, never scaled, split or copied. Counts gather into piles, and the size of a pile is the only magnitude.
+
+## The one step
+
+A pile leaves a place by its contact.
+
+1. **Land.** The contact deals the pile out one count at a time over the places it reaches, in order. A place takes as many
+   counts in a round as its depth. The counts wait where they land.
+2. **Come.** Each ring that received counts moves its brush one place on.
+3. **Meet.** Whatever lies on the place where the brush arrives has met it, whether it landed just now or has waited.
+4. **Go on.** What has met leaves together, as one pile, by that place's contact. On a rest (a place with no contact) it stays.
+5. **Wear.** The contact notes how far ahead of the arriving brush its counts landed. Where that distance is the same as the
+   last time at that place, the contact is deeper by one. Where it differs, it is shallower by one, and at nothing it lets the
+   place go.
+6. **Reach.** A contact left holding no place reaches the place where the brush came, at depth one. A rest that holds a pile
+   does the same, and so takes its first contact.
+
+Only the one contact that carried the pile is changed by a step. Piles are taken in the order they left. There is no clock over the
+whole network.
+
+**What an implementation needs beyond the six lines.**
+
+- A contact keeps its position in the round between piles.
+- A distance is counted forward round the ring, from the place where the brush arrived to the place where the counts landed.
+  Nought is in step. The first landing on a place only notes its distance. A place let go is forgotten with its distance.
+- When one pile lands on several rings, the rings are taken in a fixed order.
+- The boundary's brush does not step, so a landing there is judged when the world next sets the brush: in step if the world came
+  to that symbol, a miss if it did not.
+
+## Listening, writing and learning are this step
+
+The boundary is a ring whose places are the symbols and whose brush is the world's.
+
+- **Listening.** Between symbols her counts land on the boundary and wait. The world sets the brush on a symbol and one new
+  count enters there. The counts that were waiting on that symbol are met with it and go on together, so a symbol she expected
+  enters as a larger pile. The contacts that had landed counts are judged by lines 5 and 6.
+- **Writing.** The world lets the brush go. The first of her counts to land sets it. That symbol then goes on as a heard symbol
+  does, without a new count. The brush did not come to her count, her count set it, so line 5 deepens nothing at the boundary: she
+  does not confirm herself there.
+- **Learning** is lines 5 and 6, in both.
+
+## What is kept, and where the arrow is
+
+Counts are kept: one enters with each heard symbol, none is made or destroyed inside her, and every count is on exactly one place.
+A ring's length is kept. Landing, coming, meeting and going on can be run backward exactly, the dealer and the brush each stepping
+back, except where piles from two contacts merged on one place. Wear and reach cannot be run backward. So the step has an arrow in
+two places only: the merge and the learning.
+
+## The two surfaces
+
+The work of one arrival is at one place: gather what waits there from every contact that reaches it. Many arrivals at once is a
+sweep over waiting counts, which suits the card. The piles in flight, the dealing, the wear and the reach are small irregular
+lists, which suit the processor. The port between them carries lists of (ring, place, count). Neither surface is a copy of the
+other.
+
+## Each line beside its nearest classical method
+
+| Line | Nearest classical method | The difference the theory forces | What it should make her do |
+|---|---|---|---|
+| 1 Land | A rotor walk with repeated exits (Holroyd and Propp): a pointer hands tokens to the exits in turn. Attention weights as shares. | A share is exact over one round, with no division and no draw. | A weak signal follows the deep channel; a strong one spreads. |
+| 2 Come | A counter modulo d; an oscillator whose phase is advanced by each pulse. | The brush has no clock of its own. Its time is its arrivals. | A ring fed by one source counts. A ring fed by several is where their timings are compared. |
+| 3 Meet | A coincidence detector; a key matched to a query; a delay line for what is late. | What is late is not lost. It waits at most one turn and still goes on. | Signals that overlap on a place compound, some at once and some a turn later. |
+| 4 Go on | Integrate and fire; an odometer's carry where a ring has one way out; chip firing. | Counts are conserved through every exchange. | Carry is native: a ring with one way out passes one pile a turn. |
+| 5 Wear | A phase-locked loop, which locks at a constant phase difference and not only at nought. Firing that is time-locked at fixed delays (Izhikevich's polychronous groups). Hebbian strengthening with a decrease on a miss. | Agreement is a steady distance, whatever the distance. Only the contact that carried the pile changes. | She keeps a timing that repeats, in step or at a fixed gap, and lets go of one that drifts. A loop can close. |
+| 6 Reach | Hebbian wiring of events that coincide. The nearest thing here to back-propagation: a correction that returns one contact back, along the road actually taken. | No gradient is passed through the network. The map is corrected by where the brush was found. | A wrong guess leaves a new road from the same junction toward what happened. |
+
+The family is token networks: Petri nets, chip firing, rotor networks, the abelian networks of Bond and Levine. At the boundary
+line 5 is, plainly, a count predictor. Not found in the twins: time as a ring's own arrivals, waiting counts as the stored tension
+of a contact, and one rule that does the wiring, the learning and the birth.
+
+## The geometry
+
+The ring is the smallest closed stroke, and the complex is built from it: places are points, a step along a ring is an edge, a
+contact is an edge between rings, and a path through contacts that comes home is a cycle. Several rings read together are one
+point moving on a torus; when their lengths share no factor the point draws one closed line through every place before it repeats
+(`lean/Holonics/Geometry/PairResonance.lean:79`). A ring has no endpoints. Tension is applied where rings bear on each other, at
+the contacts, and it is a count: the counts a contact has waiting. Where two rings cross, which brush came first is the direction
+of the contact; no sign is written. The mechanisms and their checked statements are on the [network page](NETWORK.md).
+
+## The five experiments and their derived outcomes
+
+Each isolates one mechanism, on the processor, with no training run. An implementation prints the lines of
+[`law/OUTCOMES.txt`](../law/OUTCOMES.txt) exactly.
+
+| Experiment | Set up | Outcome derived |
+|---|---|---|
+| 1. Two rings | Rings A and B are each moved one place a tick. Once a turn A sends one count to B by a contact of depth one. | Where B makes a whole number of turns between one count and the next (lengths 6 and 7, 13 and 7, 9 and 5), the counts land the same distance ahead every time and the contact is deeper by one each turn: depth 600 after 600 turns. Elsewhere (5 and 5, 5 and 7, 4 and 6, 7 and 5) the distance changes every turn and depth never passes one. Every count is still met. |
+| 2. Carry | Three rings of ten, each with one way out and nine rests. Learning off. N counts enter. | The brushes read the last three digits of N. For N = 347 the rings take 347, 34 and 3 arrivals and hold 313, 31 and 3 counts: none is lost. |
+| 3. Deposit | A thousand contacts; piles go through one. | Depths change on that one contact and on no other. To measure: the time for a step stays flat from a thousand contacts to a million. |
+| 4. Address | A clock ring of 35 rests hears a start mark and a string. Then the clock is set back, the boundary is let go, and the clock is ticked. | Each rest takes a contact that reaches the next symbol. A string of 31 symbols is written whole, and reversed when the clock is ticked the other way. After 40 symbols the first five places hold the 36th to the 40th. A string heard twice survives one hearing of another; heard once, it is replaced. |
+| 5. A loop | Rings in a loop, each moved one place a tick, each with one way out. One count is put on the loop. | Rings of equal length hold the count from most starting positions (three of seven: 44 of 49; two of ten: 10 of 10; four of six: 183 of 216), each contact deeper by one a lap. Rings of 5, 7 and 9, or of 4 and 6, never hold it. A loop closes when every ring on it makes a whole number of turns in a lap. |
+
+In experiments 1 and 5 "moved one place a tick" is the experimenter's device. It stands for a steady stream of arrivals from
+elsewhere, and it is not a seventh line.
+
+**Why line 5 reads as it does.** `python3 law/derive.py rules` runs three rules side by side. Under the first wording (deeper
+only where the counts and the brush arrive together) no loop holds from any start: the returning pile lands where the brush has
+just left, waits one turn, and the wait costs the contact its place. Under the classical count table (the place where the brush
+came is deeper every time, and nothing is ever shallower) a contact spreads evenly over a ring it does not resonate with, the
+oldest string is never replaced, and the loop still fails. A wait that is the same on every lap is a rhythm and not an error.
+
+## What this does not settle
+
+- **Line 5 at the boundary.** The world's brush jumps, so the distance there would be counted in symbols. Only distance nought
+  has been run: deeper where the world came next, shallower where it did not.
+- **One continuation or several.** Line 6 as run lets a junction hold one continuation at a time. Letting a miss add a second
+  place beside the first would give a junction several continuations with shares; under the count table that is what sent the
+  loop's one count onto a rest.
+- **Whether prose comes.** The December recomposition was a count predictor and wrote 0 of 96. What differs here has to come
+  from the rings: time as place, waiting, and carry. That is argued, not shown.
+- **Births.** Which way a rest first reaches (in experiment 4, the boundary, by fiat), contacts between inner rings, new rings,
+  and what sets a ring's length.
+- **Dying.** Counts are conserved, so a pile on a loop fades only by being held on rests, by merging, or by leaving at the
+  boundary. No decay rate was added, because a rate is a picked number.
+- **Waiting or going back.** A count that lands where the brush does not come waits there. That is what gives a ring its memory
+  in experiment 4 and its carry in experiment 2. A count that went back would give the sender a second try instead.
+- **Numerals to counts**, and the cost of the card's sweep.

@@ -4,8 +4,8 @@ Holonics is Brandon's mathematical and physical theory. The HNN is the machine b
 sound and images as one stream, learns while she acts, and is judged by what she writes. The aim is the whole theory running on one
 consumer computer, and a theory that reaches biology.
 
-This page holds facts, bounds and checks. It holds no theory and no rule about tone. The theory is stated in
-[ELEMENTARY_OBJECTS](docs/ELEMENTARY_OBJECTS.md) and [THE_MACHINE](docs/THE_MACHINE.md). The state of the work is the State section of
+This page holds facts, bounds and checks. It holds no theory and no rule about tone. The machine to build is stated on one page,
+[THE_LAW](docs/THE_LAW.md); [ELEMENTARY_OBJECTS](docs/ELEMENTARY_OBJECTS.md) is the vocabulary of the Lean library and the crates. The state of the work is the State section of
 the [README](README.md), and nowhere else. The 15 KB guide this page replaced on December 6 is at commit
 [`fd10fe83`](https://github.com/brandonrdug/holonics/blob/fd10fe83/CLAUDE.md).
 
@@ -50,7 +50,8 @@ is never committed); a summary of them does not govern. He is at UTC-8.
 | `crates/engine`, `crates/engine-cuda`, `crates/athena` | the older engine, its card code and its 140 commands (`athena`) |
 | `crates/hnn`, `crates/hnn-card` | the December recomposition and its six commands (`hnn`); it shares no code with the older engine |
 | `lean/` | the Lean package `holonics`: `Holonics` and `HolonicsResearch` |
-| `docs/` | the guides, the canon and the atlas |
+| `law/` | the build of the one step: reference arithmetic, derived outcomes, the C |
+| `docs/` | three guides (THE_LAW, NETWORK, ELEMENTARY_OBJECTS), the crates' two, the atlas |
 | `research/` | one summary of the records; the rest is at `fd10fe83` |
 | `tools/` | checks, census, run dispatch, world and panel builders |
 
@@ -64,6 +65,7 @@ Bash, with CUDA at `PATH=/opt/cuda/bin:$PATH`.
 - A change to the card's code: the GPU suite alone on an idle card,
   `flock .local/gpu.lock cargo test -p holonics-engine-cuda -- --include-ignored --test-threads=1`.
 - Lean: `bash tools/lean_check.sh <modules>` on the changed modules and their library.
+- The law: `python3 law/derive.py | diff - law/OUTCOMES.txt`.
 
 ## Git and runs
 

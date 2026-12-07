@@ -3,7 +3,7 @@
 Compiled December 6, 2026 from the dated records and the working notes on them. Each number points at its record, which is the
 authority; the records are whole at [`fd10fe83`](https://github.com/brandonrdug/holonics/tree/fd10fe83/research/records). Panels differ
 from row to row, so no two rows here compare unless a line says so. What the two machines are is in
-[crates/README](../../crates/README.md); what was withdrawn is in [RETRACTIONS](../../docs/RETRACTIONS.md).
+[crates/README](../../crates/README.md); what was withdrawn is in [RETRACTIONS](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/RETRACTIONS.md).
 
 ## October: towers, units, the first arithmetic reads
 

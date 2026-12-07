@@ -7,7 +7,7 @@ The engine is the attempt that trains: the field law of `holonics_engine::field`
 [THE_CONSOLIDATION](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/plans/THE_CONSOLIDATION.md) (#603). It names each phase's object, its equations at their widths,
 the files and kernels that realize it, its kind of computation, and its Lean and atlas owners. The objects are the
 [elementary objects](ELEMENTARY_OBJECTS.md). The derivations are in the dated records each module's first lines link.
-[THE_MACHINE](THE_MACHINE.md) states the line the engine serves, and [HNN_FORMULA](HNN_FORMULA.md) its
+[THE_MACHINE](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/THE_MACHINE.md) states the line the engine serves, and [HNN_FORMULA](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/HNN_FORMULA.md) its
 classical restrictions. A build of the engine is one attempt (CLAUDE.md, Method): this guide describes the attempt
 that stands, never the law.
 
@@ -647,7 +647,7 @@ Three modes take no command word: `athena yardstick` times the card's products, 
 The October machine's twenty-two guards each keep one of three ends (C8c of #603). Where a guard holds on the
 engine, gate 1 runs it. Where it holds as a practice rule, CLAUDE.md states it with its reason. Where its object
 retired, the law it guarded stands in the guide, Lean or the atlas row named; THE_MACHINE's
-[guards section](THE_MACHINE.md#guards-that-make-the-rejected-forms-impossible) keeps the constructions as their record.
+[guards section](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/THE_MACHINE.md#guards-that-make-the-rejected-forms-impossible) keeps the constructions as their record.
 
 | Guard | End | Where it holds now |
 |---|---|---|

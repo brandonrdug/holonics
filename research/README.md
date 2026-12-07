@@ -1,10 +1,9 @@
 # Research
 
-What stood under `research/` until December 6 is whole at commit
-[`fd10fe83`](https://github.com/brandonrdug/holonics/tree/fd10fe83/research). The working tree keeps one page of it:
-[what the records established, by era](records/SUMMARY.md). Nothing here schedules work or states the theory. The theory is in
-[ELEMENTARY_OBJECTS](../docs/ELEMENTARY_OBJECTS.md) and [THE_MACHINE](../docs/THE_MACHINE.md), the mechanisms with their checked
-statements are on the [network page](../docs/NETWORK.md), and the state of the work is the [README](../README.md).
+What left the working tree on December 6 is whole at commit
+[`fd10fe83`](https://github.com/brandonrdug/holonics/tree/fd10fe83). The working tree keeps one page of it:
+[what the records established, by era](records/SUMMARY.md). Nothing here schedules work or states the theory. The machine to build is [the law](../docs/THE_LAW.md), the mechanisms with
+their checked statements are on the [network page](../docs/NETWORK.md), and the state of the work is the [README](../README.md).
 
 | What left the tree | Files | Where it stands |
 |---|---|---|
@@ -13,12 +12,42 @@ statements are on the [network page](../docs/NETWORK.md), and the state of the w
 | the August drawing pages | 119 | [`research/design`](https://github.com/brandonrdug/holonics/tree/fd10fe83/research/design) |
 | the symbolic workbook and one-off measurement scripts | 64 | [`research/notebook`](https://github.com/brandonrdug/holonics/tree/fd10fe83/research/notebook) |
 | fixtures and run pins | 27 | [`research/fixtures`](https://github.com/brandonrdug/holonics/tree/fd10fe83/research/fixtures), [`research/runs`](https://github.com/brandonrdug/holonics/tree/fd10fe83/research/runs) |
+| the canon and sixteen guides, listed below | 60 | [`docs`](https://github.com/brandonrdug/holonics/tree/fd10fe83/docs) |
+| rulers and one-off probes | 130 | [`tools`](https://github.com/brandonrdug/holonics/tree/fd10fe83/tools) |
 
 ```bash
 git show fd10fe83:research/<path>             # one file as it stood
-git grep -n '<term>' fd10fe83 -- research     # search all of it
+git grep -n '<term>' fd10fe83 -- research docs   # search all of it
 git checkout fd10fe83 -- research/papers      # bring a part back into a working tree
 ```
+
+## The guides
+
+Sixteen guides left on December 6, when [the law](../docs/THE_LAW.md) was written on one page. Three guides remain:
+the law, the [network page](../docs/NETWORK.md) of mechanisms with their checked statements, and
+[ELEMENTARY_OBJECTS](../docs/ELEMENTARY_OBJECTS.md), the vocabulary of the Lean library and the crates. The two crates' own guides
+(THE_ENGINE, THE_LEVEL) stay while their crates do. A Lean docstring or an atlas row that names one of the pages below means the
+page at the commit above.
+
+| Guide | What it holds |
+|---|---|
+| [THE_MACHINE](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/THE_MACHINE.md) | the machine in its geometry and its law, as stated in November |
+| [HNN_FORMULA](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/HNN_FORMULA.md) | the formula of October, with the classical networks read as restrictions of it |
+| [FORMAL_FRAMEWORK](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/FORMAL_FRAMEWORK.md) | formal statements of objects, interaction and changing geometry, with their Lean owners |
+| [HOLON](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/HOLON.md) | the computational Holon and the helical pair interaction |
+| [RECEIVER_HOLARCHY](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/RECEIVER_HOLARCHY.md) | the receiver as a Holon: perspective, flux, compression |
+| [WINDING_CARRY_AND_PLACEMENT](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/WINDING_CARRY_AND_PLACEMENT.md) | winding, carry, faces and placement under the helical pair |
+| [HELICAL_GEOMETRY](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/HELICAL_GEOMETRY.md) | screw generators, paired faces and continuing transport |
+| [MASS_ENERGY_AND_CAUSAL_TRANSPORT](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/MASS_ENERGY_AND_CAUSAL_TRANSPORT.md) | mass, energy and causal transport as one construction |
+| [HOLONIC_FLUID_CONSTRUCTION](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/HOLONIC_FLUID_CONSTRUCTION.md) | from the half-turn to Euler, stress and diffusion |
+| [FLUID_REFLECTION_AND_CONCENTRATED_INTERIORS](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/FLUID_REFLECTION_AND_CONCENTRATED_INTERIORS.md) | lightning leaders, torus friction and collisions as fluid reflection |
+| [ANALYTIC_FLUX_AND_RECEIVING_BASINS](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/ANALYTIC_FLUX_AND_RECEIVING_BASINS.md) | analytic flux, evolving sources and receiving basins |
+| [CONSTRAINT_MODES_AND_RECEIVER_FACES](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/CONSTRAINT_MODES_AND_RECEIVER_FACES.md) | named constants as constraint modes |
+| [THE_MEDIUM](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/THE_MEDIUM.md) | one step and four faces of the modelling library |
+| [HOLONIC_NOTATION](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/HOLONIC_NOTATION.md) | the notation |
+| [RETRACTIONS](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/RETRACTIONS.md) | the dated index of retracted capabilities |
+| [EXTERNAL_RESOURCES](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/references/EXTERNAL_RESOURCES.md) | the external reading list |
+| [the canon](https://github.com/brandonrdug/holonics/tree/fd10fe83/docs/canon) | 44 pages of doctrine and tablets from July to September, each dated |
 
 ## The papers
 

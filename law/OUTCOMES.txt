@@ -1,0 +1,27 @@
+two_rings 6 7 turns=600 places=1 deepest=600 waiting=0
+two_rings 13 7 turns=600 places=1 deepest=600 waiting=0
+two_rings 9 5 turns=600 places=1 deepest=600 waiting=0
+two_rings 5 5 turns=600 places=1 deepest=1 waiting=1
+two_rings 5 7 turns=600 places=1 deepest=1 waiting=0
+two_rings 4 6 turns=600 places=1 deepest=1 waiting=0
+two_rings 7 5 turns=600 places=1 deepest=1 waiting=1
+carry N=7 brushes=0,0,7 arrivals=7,0,0 held=7,0,0 total=7
+carry N=10 brushes=0,1,0 arrivals=10,1,0 held=9,1,0 total=10
+carry N=99 brushes=0,9,9 arrivals=99,9,0 held=90,9,0 total=99
+carry N=100 brushes=1,0,0 arrivals=100,10,1 held=90,9,1 total=100
+carry N=347 brushes=3,4,7 arrivals=347,34,3 held=313,31,3 total=347
+carry N=999 brushes=9,9,9 arrivals=999,99,9 held=900,90,9 total=999
+deposit contacts=10 steps=1000 contacts_changed=1 depth_changes=1999
+deposit contacts=100 steps=1000 contacts_changed=1 depth_changes=1999
+deposit contacts=1000 steps=1000 contacts_changed=1 depth_changes=1999
+address whole='copy this string whole, please.'
+address reversed='.esaelp ,elohw gnirts siht ypoc'
+address forty_on_35='5678956789012345678901234567890123456789'
+address once_then_another='A SECOND STRING, AS LONG AS IT.'
+address twice_then_another='copy this string whole, please.'
+loop 7,7,7 starts=49 holds=44 passes_in_1000_ticks=77,167 learning_off=167
+loop 5,5,5 starts=25 holds=22 passes_in_1000_ticks=111,112,250 learning_off=250
+loop 10,10 starts=10 holds=10 passes_in_1000_ticks=111,112 learning_off=111
+loop 6,6,6,6 starts=216 holds=183 passes_in_1000_ticks=59,91,200 learning_off=200
+loop 5,7,9 starts=63 holds=0 passes_in_1000_ticks=- learning_off=125
+loop 4,6 starts=6 holds=0 passes_in_1000_ticks=- learning_off=200
