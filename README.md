@@ -9,12 +9,12 @@ Brandon works on it with AI agents (Claude, and earlier Codex) that write most o
 work is public so that anyone who finds it can see what we think, how far it has come and where it has failed. Nothing here is for
 sale.
 
-## State (December 6, 2026)
+## State (December 7, 2026)
 
 Training is paused. This section is the one place the state is kept; it is rewritten in place.
 
-- **The machine to build is on one page:** [the law](docs/THE_LAW.md), one step that listens, writes and learns. Nothing is built from
-  it yet. Its five experiments had their outcomes derived first ([law/](law/README.md)).
+- **The machine to build is on one page:** [the law](docs/THE_LAW.md), one step that listens, writes and learns. It is built once,
+  in C ([law/](law/README.md)), and prints the outcomes its five experiments had derived first.
 - **Two machines stand in `crates/`, share no code, and neither holds the law.** Each is read part by part beside its classical
   method in [crates/README](crates/README.md). They were never read on the same prompts.
 - **The older engine** (`engine`, `engine-cuda`, `athena`; 87,763 lines) is a masked attention network trained by backpropagation and
@@ -29,13 +29,12 @@ Training is paused. This section is the one place the state is kept; it is rewri
 - **The tree was cut on December 6** from 16,328 files to 2,269. The records, papers, 60 guides and 130 rulers that left are whole at
   `fd10fe83` and listed in [research/README](research/README.md). The atlas stays as the index into the Lean library.
 
-Next, in order, with no training run before the first four ([law/README](law/README.md) has the detail):
+Next, in order, with no training run before the first three ([law/README](law/README.md) has the detail):
 
-1. the step in C on the processor, printing the derived outcomes exactly;
-2. the deposit measured from a thousand contacts to a million;
-3. the law's open choices, each as an experiment with its outcome derived first;
-4. one table of her writes from the older engine's saved states, on fixed prompts;
-5. the plan for the card and the first text she hears, with those in hand.
+1. the deposit measured from a thousand contacts to a million;
+2. the law's open choices, each as an experiment with its outcome derived first;
+3. one table of her writes from the older engine's saved states, on fixed prompts;
+4. the plan for the card and the first text she hears, with those in hand.
 
 ## Where everything is
 

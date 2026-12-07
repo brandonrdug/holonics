@@ -6,15 +6,19 @@
 |---|---|
 | [`derive.py`](derive.py) | the reference arithmetic: the six lines written the slow, obvious way, and the five experiments |
 | [`OUTCOMES.txt`](OUTCOMES.txt) | its output: the outcomes derived before anything was built |
+| [`law.h`](law.h), [`law.c`](law.c) | the state and the one step, in C |
+| [`experiments.c`](experiments.c) | the five experiments, set up as `derive.py` sets them up; `law time` times experiment 3 |
+| [`check.sh`](check.sh) | holds the reference and the C to `OUTCOMES.txt` (gate step `law-outcomes`) |
 
 ## The order of the work
 
 Nothing below starts a training run. Each step ends with its printed lines shown whole.
 
-1. **The step in C on the processor.** One file for the state and the step, one for the experiments. Whole numbers only. The
-   program prints the lines of `OUTCOMES.txt` exactly; a difference is a fault in the C or in the law, and which one is said
-   before either is changed. `derive.py` scans every contact at each meeting, which is why it is the reference and not the
-   machine: the C keeps what waits on a place at that place, so that a step touches one place and one contact.
+1. **The step in C on the processor** (built December 7). Whole numbers only. It prints the lines of `OUTCOMES.txt` exactly; a
+   difference is a fault in the C or in the law, and which one is said before either is changed. `derive.py` scans every
+   contact at each meeting, which is why it is the reference and not the machine: the C keeps what waits on a place at that
+   place (one count waiting, one count lying on a rest), so that a step touches the places it lands on and comes to, and one
+   contact. Which contact a waiting count came from is not kept: the meeting merges them and no line reads it.
 2. **Experiment 3 measured.** The time for one step with a thousand, ten thousand, a hundred thousand and a million contacts.
    The derived outcome is that it stays flat. This is the one experiment the reference cannot show.
 3. **The open choices, each as an experiment with its outcome derived first** in `derive.py`, then run in C: the distance at the
@@ -38,6 +42,7 @@ Nothing below starts a training run. Each step ends with its printed lines shown
 ## Checks
 
 ```bash
-python3 law/derive.py | diff - law/OUTCOMES.txt     # the reference still gives the derived outcomes
+bash law/check.sh                                   # the reference and the C each print the derived outcomes
 python3 law/derive.py rules                         # the law beside the two rules that were set aside
+target/law/law time                                 # experiment 3 measured, after check.sh has built it
 ```

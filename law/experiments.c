@@ -1,0 +1,240 @@
+/* experiments.c: the five experiments of docs/THE_LAW.md, set up as law/derive.py sets them up, run by the step in law.c.
+ *
+ *   law          prints the lines of law/OUTCOMES.txt
+ *   law time     experiment 3 measured: the time for a step with a thousand to a million contacts
+ *
+ * Everything here is the experimenter's: the rings and contacts each experiment builds, the tick that stands for a steady stream
+ * of arrivals from elsewhere (experiments 1 and 5), and in experiment 4 the clock set back, the boundary's guesses cleared and
+ * the clock ticked. None of it is a line of the law.
+ */
+#define _POSIX_C_SOURCE 200809L
+#include "law.h"
+
+#include <stdio.h>
+#include <string.h>
+#include <time.h>
+
+static void tick(Net *n, u32 r) { net_meet(n, r, net_come(n, r)); net_run(n); }
+
+/* Experiment 1. Rings A and B are each moved one place a tick; each time A's brush comes to its place 0, one count leaves for B by
+ * a contact that starts on B's place 0 at depth one. Only that contact lands on B, so what waits on B is its waiting. */
+static void two_rings(u32 dA, u32 dB) {
+    const u32 turns = 600;
+    Net n;
+    net_init(&n, 1);
+    u32 B = net_ring(&n, dB, 0, 0), c = net_contact(&n, NONE, 0);
+    net_reach(&n, c, B, 0, 1);
+    for (u32 t = 0, a = 0; t < dA * turns; t++) {
+        a = (a + 1) % dA;
+        if (a == 0) net_send(&n, c, 1);
+        tick(&n, B);
+    }
+    u32 deepest = 0, waiting = 0;
+    for (u32 j = 0; j < n.contact[c].n; j++)
+        if (n.contact[c].reach[j].depth > deepest) deepest = n.contact[c].reach[j].depth;
+    for (u32 j = 0; j < dB; j++) waiting += n.place[n.ring[B].base + j].wait;
+    printf("two_rings %u %u turns=%u places=%u deepest=%u waiting=%u\n", dA, dB, turns, n.contact[c].n, deepest, waiting);
+    net_free(&n);
+}
+
+/* Experiment 2. Three rings of ten, each with one way out (its place 0) and nine rests. A feeder reaches every place of the next
+ * ring once, in the order the brush comes to them. Learning is off. */
+static u32 held(const Net *n, u32 r) {
+    u32 s = 0;
+    for (u32 j = 0; j < n->ring[r].len; j++) s += n->place[n->ring[r].base + j].lying;
+    return s;
+}
+
+static void carry(u32 N) {
+    const u32 d = 10;
+    Net n;
+    net_init(&n, 0);
+    u32 R = net_ring(&n, d, 0, 0), S = net_ring(&n, d, 0, 0), T = net_ring(&n, d, 0, 0);
+    u32 w = net_contact(&n, NONE, 0), r = net_contact(&n, R, 0), s = net_contact(&n, S, 0);
+    for (u32 j = 0; j < d; j++) {
+        net_reach(&n, w, R, (j + 1) % d, 1);
+        net_reach(&n, r, S, (j + 1) % d, 1);
+        net_reach(&n, s, T, (j + 1) % d, 1);
+    }
+    for (u32 k = 0; k < N; k++) net_send(&n, w, 1);
+    u32 hR = held(&n, R), hS = held(&n, S), hT = held(&n, T), out = n.place[n.ring[T].base].out;
+    printf("carry N=%u brushes=%u,%u,%u arrivals=%llu,%llu,%llu held=%u,%u,%u total=%llu\n", N, n.ring[T].brush, n.ring[S].brush,
+           n.ring[R].brush, (unsigned long long)n.ring[R].arrivals, (unsigned long long)n.ring[S].arrivals,
+           (unsigned long long)n.ring[T].arrivals, hR, hS, hT,
+           (unsigned long long)hR + hS + hT + (out == NONE ? 0 : n.contact[out].passed));
+    net_free(&n);
+}
+
+/* Experiment 3. K rings of eight places, one contact a ring. Piles go through the first contact only (or, timed, through each in
+ * turn). Reported: how many contacts had a depth changed, and how many depth changes there were. */
+static void deposit_net(Net *n, u32 K) {
+    net_init(n, 1);
+    for (u32 i = 0; i < K; i++) net_reach(n, net_contact(n, NONE, 0), net_ring(n, 8, 0, 0), 0, 1);
+}
+
+static void deposit_counts(const Net *n, u32 *changed, u64 *changes) {
+    *changed = 0, *changes = 0;
+    for (u32 c = 0; c < n->ncontacts; c++) *changed += n->contact[c].changed > 0, *changes += n->contact[c].changed;
+}
+
+static void deposit(u32 K) {
+    const u32 steps = 1000;
+    Net n;
+    deposit_net(&n, K);
+    for (u32 s = 0; s < steps; s++) net_send(&n, 0, 1);
+    u32 changed;
+    u64 changes;
+    deposit_counts(&n, &changed, &changes);
+    printf("deposit contacts=%u steps=%u contacts_changed=%u depth_changes=%llu\n", K, steps, changed, (unsigned long long)changes);
+    net_free(&n);
+}
+
+static u64 now_ns(void) {
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return (u64)t.tv_sec * 1000000000u + (u64)t.tv_nsec;
+}
+
+/* Experiment 3 timed. `one`: every pile through the first contact, as derived. `each`: pile s through contact s mod K, so that a
+ * step's place and contact are cold once the state outgrows the cache. Three holds of each; the counts are reported beside. */
+static void deposit_time(void) {
+    const u32 steps = 1000000;
+    for (u32 K = 1000; K <= 1000000; K *= 10) {
+        for (u32 each = 0; each < 2; each++) {
+            u64 ns[3];
+            u32 changed = 0;
+            u64 changes = 0;
+            for (u32 hold = 0; hold < 3; hold++) {
+                Net n;
+                deposit_net(&n, K);
+                u64 t0 = now_ns();
+                for (u32 s = 0; s < steps; s++) net_send(&n, each ? s % K : 0, 1);
+                ns[hold] = now_ns() - t0;
+                deposit_counts(&n, &changed, &changes);
+                net_free(&n);
+            }
+            printf("deposit_time through=%s contacts=%u steps=%u ns=%llu,%llu,%llu ns_per_step=%llu,%llu,%llu contacts_changed=%u "
+                   "depth_changes=%llu\n", each ? "each" : "one", K, steps, (unsigned long long)ns[0], (unsigned long long)ns[1],
+                   (unsigned long long)ns[2], (unsigned long long)(ns[0] / steps), (unsigned long long)(ns[1] / steps),
+                   (unsigned long long)(ns[2] / steps), changed, (unsigned long long)changes);
+        }
+    }
+}
+
+/* Experiment 4. A clock ring of 35 rests and the boundary of 256 symbols. Hearing: the world sets its brush on a symbol, which judges
+ * the landings that waited for it; one count goes to the clock, lands where the clock's brush comes, and what lies there tries the
+ * boundary by that place's contact (a rest takes one, which line 6 gives its first place). Then the experimenter sets the clock
+ * back, lets the boundary's brush go and ticks the clock; what lands on the boundary is what she writes. */
+typedef struct { Net n; u32 C, W, drive; } Clock;
+
+static void clear(Clock *k) {           /* the counts that guessed a symbol are cleared in this experiment; in the law they wait */
+    for (u32 j = 0; j < 256; j++) k->n.place[k->n.ring[k->W].base + j].wait = 0;
+}
+
+static void hear(Clock *k, unsigned char ch) {
+    Net *n = &k->n;
+    net_world_sets(n, k->W, ch);
+    clear(k);
+    net_send(n, k->drive, 1);
+    u32 p = n->ring[k->C].brush, x = n->ring[k->C].base + p, m = n->place[x].lying;
+    n->place[x].lying = 0;
+    if (n->place[x].out == NONE) net_contact(n, k->C, p);
+    u32 c = n->place[x].out;
+    if (net_deal(n, c, m) == 0) n->place[x].lying += m;
+    net_pend(n, c, k->W);
+}
+
+static void address(char *out, const char *text, u32 back, u32 twice, const char *then) {
+    const u32 d = 35;
+    Clock k;
+    net_init(&k.n, 1);
+    k.C = net_ring(&k.n, d, 0, 0);
+    k.W = net_ring(&k.n, 256, 0, 1);
+    k.drive = net_contact(&k.n, NONE, 0);
+    for (u32 j = 0; j < d; j++) net_reach(&k.n, k.drive, k.C, (j + 1) % d, 1);
+    const char *parts[3] = {text, twice ? text : NULL, *then ? then : NULL};
+    for (u32 i = 0; i < 3; i++) {
+        if (!parts[i]) continue;
+        k.n.ring[k.C].brush = 0;
+        k.n.npend = k.n.npool = 0;
+        hear(&k, '^');                  /* the start mark */
+        for (const char *ch = parts[i]; *ch; ch++) hear(&k, (unsigned char)*ch);
+    }
+    k.n.learn = 0;
+    u32 L = (u32)strlen(*then ? then : text), o = 0;
+    k.n.ring[k.C].brush = back ? (L + 1) % d : 0;
+    for (u32 s = 0; s < L; s++) {
+        u32 p = (k.n.ring[k.C].brush + (back ? d - 1 : 1)) % d, c = k.n.place[k.n.ring[k.C].base + p].out;
+        k.n.ring[k.C].brush = p;
+        u32 nl = c == NONE ? 0 : net_deal(&k.n, c, 1);
+        for (u32 e = 0; e < nl; e++) out[o++] = (char)k.n.landed[e].at;
+        if (!nl) out[o++] = '_';
+        clear(&k);
+    }
+    out[o] = 0;
+    net_free(&k.n);
+}
+
+/* Experiment 5. Rings in a loop, each moved one place a tick, each with one way out (its place 0) whose contact starts on the next
+ * ring's place 0. One count is put on the first ring's place 0. Returned: the counts passed by each way out in the last half. */
+static void loop(const u32 *ds, u32 nr, const u32 *offs, u32 learn, u32 *got) {
+    const u32 ticks = 2000;
+    Net n;
+    net_init(&n, learn);
+    u32 half[8] = {0};
+    for (u32 i = 0; i < nr; i++) net_ring(&n, ds[i], offs[i], 0);
+    for (u32 i = 0; i < nr; i++) net_reach(&n, net_contact(&n, i, 0), (i + 1) % nr, 0, 1);
+    n.place[n.ring[0].base].lying += 1;
+    for (u32 t = 0; t < ticks; t++) {
+        if (t == ticks / 2)
+            for (u32 i = 0; i < nr; i++) half[i] = (u32)n.contact[i].passed;
+        for (u32 i = 0; i < nr; i++) tick(&n, i);
+    }
+    for (u32 i = 0; i < nr; i++) got[i] = (u32)n.contact[i].passed - half[i];
+    net_free(&n);
+}
+
+static void loops(const u32 *ds, u32 nr) {
+    u32 offs[8] = {0}, got[8], laps[512], nlaps = 0, starts = 0, holds = 0;
+    for (;;) {
+        starts++;
+        loop(ds, nr, offs, 1, got);
+        u32 lo = got[0], hi = got[0];
+        for (u32 i = 1; i < nr; i++) lo = got[i] < lo ? got[i] : lo, hi = got[i] > hi ? got[i] : hi;
+        if (lo > 0) {
+            holds++;
+            u32 j = 0;
+            while (j < nlaps && laps[j] < hi) j++;
+            if (j == nlaps || laps[j] != hi) { memmove(&laps[j + 1], &laps[j], (nlaps - j) * sizeof *laps); laps[j] = hi; nlaps++; }
+        }
+        u32 i = nr;                     /* the next start: the later rings' offsets, the last turning fastest */
+        while (--i > 0 && ++offs[i] == ds[i]) offs[i] = 0;
+        if (i == 0) break;
+    }
+    u32 zero[8] = {0};
+    loop(ds, nr, zero, 0, got);
+    printf("loop ");
+    for (u32 i = 0; i < nr; i++) printf(i ? ",%u" : "%u", ds[i]);
+    printf(" starts=%u holds=%u passes_in_1000_ticks=", starts, holds);
+    for (u32 j = 0; j < nlaps; j++) printf(j ? ",%u" : "%u", laps[j]);
+    printf("%s learning_off=%u\n", nlaps ? "" : "-", got[0]);
+}
+
+int main(int argc, char **argv) {
+    if (argc == 2 && !strcmp(argv[1], "time")) { deposit_time(); return 0; }
+    static const u32 pairs[7][2] = {{6, 7}, {13, 7}, {9, 5}, {5, 5}, {5, 7}, {4, 6}, {7, 5}};
+    for (u32 i = 0; i < 7; i++) two_rings(pairs[i][0], pairs[i][1]);
+    static const u32 ns[6] = {7, 10, 99, 100, 347, 999};
+    for (u32 i = 0; i < 6; i++) carry(ns[i]);
+    for (u32 K = 10; K <= 1000; K *= 10) deposit(K);
+    const char *text = "copy this string whole, please.", *other = "A SECOND STRING, AS LONG AS IT.";
+    char out[256];
+    address(out, text, 0, 0, ""), printf("address whole='%s'\n", out);
+    address(out, text, 1, 0, ""), printf("address reversed='%s'\n", out);
+    address(out, "0123456789012345678901234567890123456789", 0, 0, ""), printf("address forty_on_35='%s'\n", out);
+    address(out, text, 0, 0, other), printf("address once_then_another='%s'\n", out);
+    address(out, text, 0, 1, other), printf("address twice_then_another='%s'\n", out);
+    static const u32 l1[] = {7, 7, 7}, l2[] = {5, 5, 5}, l3[] = {10, 10}, l4[] = {6, 6, 6, 6}, l5[] = {5, 7, 9}, l6[] = {4, 6};
+    loops(l1, 3), loops(l2, 3), loops(l3, 2), loops(l4, 4), loops(l5, 3), loops(l6, 2);
+    return 0;
+}
