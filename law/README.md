@@ -52,7 +52,7 @@ Nothing below starts a training run. Each step ends with its printed lines shown
 8. **She heard the world records the older engine heard** (December 7, 1,560,341 symbols) and was read on the six panels of
    step 4: 0 of 1,249 rows whole, as derived, where the best older state wrote 518 of 672 plain rows. She writes the latest
    successor of a space for every row ending in `= `; the variant wrote 0 too. Counts are kept, so the pile at a heard symbol
-   grows with all she has heard, and the C, dealing one count at a time, took 3 minutes for the world.
+   grows with all she has heard: dealt one count at a time, the world took 3 minutes in C, and whole, 0.5 s.
 9. **The card's sweep at arrivals** (the gathering of what waits on many places at once), once step 8 shows the processor's
    share of a step.
 

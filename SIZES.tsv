@@ -11,4 +11,4 @@ atlas_rows	4524	lines of docs/atlas/*.tsv
 records_files	2	tracked files under research/records
 research_octets	14545	everything tracked under research/
 lean_lines	766917	lines of lean/**/*.lean
-law_lines	1209	every tracked line under law/
+law_lines	1215	every tracked line under law/
