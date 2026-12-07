@@ -7,6 +7,7 @@
  *   experiments wide       experiment 10, proposed: a wide boundary, the lines of reference/WIDE.txt
  *   experiments widths     the segments each experiment's piles make under the regions schedule: reference/WIDTH.txt
  *   experiments scale      how wide those segments get as a wide boundary widens: reference/SCALE.txt
+ *   experiments scale W    one width alone (to 1024), with the time its hearing and its writing took, which no file holds
  *   experiments regions .. any of these with every network on the regions schedule
  *   experiments cores ..   the same, its phases split over a thread on each physical core (cores=N: at most N)
  *
@@ -403,11 +404,12 @@ static void two_back(const char *prompt) {
  * frame: a bar moving right, the same bar moving left or mirrored, two bars crossing. She hears the frames `laps` times and the first
  * once more, then writes. Where a contact holding no place reaches is the experimenter's: its own receptor, its neighbours too, or
  * every receptor; one at a time in the receptors' order (`listed`), or outward, a distance at a moment, both ways at once. */
+enum { WIDEST = 1024 };                         /* the widest boundary a program here sets */
 static const char *scope;
 static int together;
 
 static void spread(Net *n, u32 c, const u32 *r, const u32 *at, u32 w) {
-    u32 i = n->contact[c].ring, lo = 0, hi = w, rr[64], aa[64];
+    u32 i = n->contact[c].ring, lo = 0, hi = w, rr[WIDEST], aa[WIDEST];
     if (i != NONE && scope[0] == 'o') lo = i, hi = i + 1;
     if (i != NONE && scope[0] == 'n') lo = i ? i - 1 : 0, hi = i + 2 < w ? i + 2 : w;
     for (u32 d = 0; d < w; d++) {               /* d receptors away; listed: every one alone, in order */
@@ -482,25 +484,32 @@ static void wides(void) {
             for (u32 k = 0; k < 3; k++) wide(then[s], names[then[s]], 8, kinds[k], "superposed");
 }
 
-/* How wide the step gets as the boundary widens (reference/SCALE.txt): a bar crossing w receptors, a grating moving over them. */
-static void scale(void) {
+/* How wide the step gets as the boundary widens (reference/SCALE.txt): a bar crossing w receptors, a grating moving over them. With a
+ * width named (`scale W`, at most WIDEST), that width alone, and the time its frames took and its writing took, which no file holds. */
+static void scale(u32 from, u32 to, int timed) {
     scope = "near", together = 0;
-    for (u32 w = 8; w <= 32; w *= 2)
+    static u32 r[WIDEST], at[WIDEST];
+    for (u32 w = from; w <= to; w *= 2)
         for (u32 g = 0; g < 2; g++) {
             Net n;
             net_init(&n, 1);
             n.regions = 1;
-            u32 r[32], at[32], period = g ? 8 : w, laps = g ? 4 : 2, size[8];
+            u32 period = g ? 8 : w, laps = g ? 4 : 2, size[8];
             for (u32 i = 0; i < w; i++) r[i] = net_ring(&n, 256, 0, 1);
+            u64 t0 = now_ns();
             for (u32 t = 0; t < period * laps + 1; t++) {
                 for (u32 j = 0; j < w; j++) at[j] = (g ? (j + t) % 4 < 2 : j == t % period) ? '#' : '.';
                 net_frame(&n, r, at, w, spread);
             }
+            u64 t1 = now_ns();
             Landing *f = malloc((size_t)8 * w * 256 * sizeof *f);
             net_write_superposed(&n, 8, f, size);
-            fprintf(out, "scale %s receptors=%u laps=%u piles=%llu segments=%llu mean=%llu widest=%llu\n", g ? "grating" : "bar", w, laps,
+            u64 t2 = now_ns();
+            fprintf(out, "scale %s receptors=%u laps=%u piles=%llu segments=%llu mean=%llu widest=%llu", g ? "grating" : "bar", w, laps,
                     (unsigned long long)n.piles, (unsigned long long)n.segments, (unsigned long long)(n.piles / n.segments),
                     (unsigned long long)n.widest);
+            if (timed) fprintf(out, " hear_ns=%llu write_ns=%llu", (unsigned long long)(t1 - t0), (unsigned long long)(t2 - t1));
+            fputc('\n', out);
             free(f);
             net_free(&n);
         }
@@ -515,7 +524,13 @@ int main(int argc, char **argv) {
     }
     if (argc == 2 && !strcmp(argv[1], "time")) { deposit_time(); return 0; }
     if (argc == 2 && !strcmp(argv[1], "wide")) { wides(); return 0; }
-    if (argc == 2 && !strcmp(argv[1], "scale")) { scale(); return 0; }
+    if (argc == 2 && !strcmp(argv[1], "scale")) { scale(8, 32, 0); return 0; }
+    if (argc == 3 && !strcmp(argv[1], "scale")) {
+        u32 w = (u32)atoi(argv[2]);
+        if (w < 1 || w > WIDEST) return fprintf(stderr, "scale: a width from 1 to %u\n", WIDEST), 2;
+        scale(w, w, 1);
+        return 0;
+    }
     carriers_only = argc == 2 && !strcmp(argv[1], "carriers");
     widths = argc == 2 && !strcmp(argv[1], "widths");
     if (widths) net_regions = 1;
