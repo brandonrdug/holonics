@@ -4,10 +4,10 @@
 
 | File | What it is |
 |---|---|
-| [`derive.py`](derive.py) | the reference arithmetic: the six lines written the slow, obvious way, and the five experiments |
+| [`derive.py`](derive.py) | the reference arithmetic: the six lines written the slow, obvious way, and the experiments |
 | [`OUTCOMES.txt`](OUTCOMES.txt) | its output: the outcomes derived before anything was built |
 | [`law.h`](law.h), [`law.c`](law.c) | the state and the one step, in C |
-| [`experiments.c`](experiments.c) | the five experiments, set up as `derive.py` sets them up; `law time` times experiment 3 |
+| [`experiments.c`](experiments.c) | the experiments, set up as `derive.py` sets them up; `law time` times experiment 3 |
 | [`check.sh`](check.sh) | holds the reference and the C to `OUTCOMES.txt` (gate step `law-outcomes`) |
 
 ## The order of the work
@@ -33,8 +33,9 @@ Nothing below starts a training run. Each step ends with its printed lines shown
    thousand and 36 to 46 at a million. The counts are as derived. The reference, which scans every contact at a meeting,
    takes 6, 36 and 339 µs a step at a hundred, a thousand and ten thousand.
 3. **The open choices, each as an experiment with its outcome derived first** in `derive.py`, then run in C: the distance at the
-   boundary counted in symbols; one continuation or several at a junction. Each changes a line of the law page or changes
-   nothing.
+   boundary counted in symbols; one continuation or several at a junction. Both were settled on December 7 by experiment 6, one
+   contact and the boundary alone, and the six lines stand: the boundary is judged at nought, and line 6 holds one
+   continuation. The readings set aside are rules `places`, `heard` and `several` in `derive.py rules`; the law page says why.
 4. **One table of her writes** from the older engine's saved states: the same fixed prompts for every state, her output shown
    whole, read on the PC. It reads states and trains nothing. It is the row every later machine is set beside.
 5. **Stop and report.** What the card holds, the first text she hears, and the first run are planned after these four, with

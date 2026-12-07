@@ -1,6 +1,6 @@
 # The law: one step
 
-This page states the machine. It was written on December 6 and accepted as the plan. The outcomes of its five experiments were
+This page states the machine. It was written on December 6 and accepted as the plan. The outcomes of its experiments were
 derived first, by [`law/derive.py`](../law/derive.py), and its one build, the step in C in [`law/`](../law/README.md), prints
 those counts exactly ([`law/OUTCOMES.txt`](../law/OUTCOMES.txt)). The order of the work is in the same README.
 Neither machine in `crates/` implements this page ([the two machines, read plainly](../crates/README.md)).
@@ -90,7 +90,7 @@ point moving on a torus; when their lengths share no factor the point draws one 
 the contacts, and it is a count: the counts a contact has waiting. Where two rings cross, which brush came first is the direction
 of the contact; no sign is written. The mechanisms and their checked statements are on the [network page](NETWORK.md).
 
-## The five experiments and their derived outcomes
+## The experiments and their derived outcomes
 
 Each isolates one mechanism, on the processor, with no training run. An implementation prints the lines of
 [`law/OUTCOMES.txt`](../law/OUTCOMES.txt) exactly.
@@ -102,23 +102,29 @@ Each isolates one mechanism, on the processor, with no training run. An implemen
 | 3. Deposit | A thousand contacts; piles go through one. | Depths change on that one contact and on no other. Measured in C: 26 to 38 ns a step from a thousand contacts to a million. |
 | 4. Address | A clock ring of 35 rests hears a start mark and a string. Then the clock is set back, the boundary is let go, and the clock is ticked. | Each rest takes a contact that reaches the next symbol. A string of 31 symbols is written whole, and reversed when the clock is ticked the other way. After 40 symbols the first five places hold the 36th to the 40th. A string heard twice survives one hearing of another; heard once, it is replaced. |
 | 5. A loop | Rings in a loop, each moved one place a tick, each with one way out. One count is put on the loop. | Rings of equal length hold the count from most starting positions (three of seven: 44 of 49; two of ten: 10 of 10; four of six: 183 of 216), each contact deeper by one a lap. Rings of 5, 7 and 9, or of 4 and 6, never hold it. A loop closes when every ring on it makes a whole number of turns in a lap. |
+| 6. The boundary | One contact and the boundary alone; its first guess is a symbol the world never says. Each turn a pile goes through it and the world says the script's next symbol. | The world says b four times, then c eight: 7 of 12 counts are met and the contact ends on c at depth five. b six times, then c six: 5 of 12, ending on c. b three times, then c and b in turn, piles of two: 12 of 24, holding b. b twice for each c: 11 of 18, holding b at depth six. |
 
 In experiments 1 and 5 "moved one place a tick" is the experimenter's device. It stands for a steady stream of arrivals from
 elsewhere, and it is not a seventh line.
 
-**Why line 5 reads as it does.** `python3 law/derive.py rules` runs three rules side by side. Under the first wording (deeper
+**Why line 5 reads as it does.** `python3 law/derive.py rules` runs the law beside five rules set aside. Under the first wording (deeper
 only where the counts and the brush arrive together) no loop holds from any start: the returning pile lands where the brush has
 just left, waits one turn, and the wait costs the contact its place. Under the classical count table (the place where the brush
 came is deeper every time, and nothing is ever shallower) a contact spreads evenly over a ring it does not resonate with, the
 oldest string is never replaced, and the loop still fails. A wait that is the same on every lap is a rhythm and not an error.
 
+**Why the boundary is judged at nought.** The world's brush jumps, so a distance there carries no time. Counted in symbols round
+the boundary (`places`), a guess wrong the same way every time grows deeper; counted in symbols heard (`heard`), a guess the
+world never comes to is never judged. Either way the first wrong guess of experiment 6 is never corrected (0 of 12 met), and
+under `heard` a string heard once is not replaced in experiment 4.
+
+**Why line 6 holds one continuation.** Letting a miss also reach where the brush came, beside the places held (`several`),
+leaves experiments 1 to 5 as they are. In experiment 6 it meets two counts more of 24 where c and b come in turn, one more of 12
+after b six times and c six, as many after b four times and c eight, and two fewer of 18 where b comes twice for each c. It
+writes by the round, not by depth: after b six times and c six it holds b at one and c at two, and writes b.
+
 ## What this does not settle
 
-- **Line 5 at the boundary.** The world's brush jumps, so the distance there would be counted in symbols. Only distance nought
-  has been run: deeper where the world came next, shallower where it did not.
-- **One continuation or several.** Line 6 as run lets a junction hold one continuation at a time. Letting a miss add a second
-  place beside the first would give a junction several continuations with shares; under the count table that is what sent the
-  loop's one count onto a rest.
 - **Whether prose comes.** The December recomposition was a count predictor and wrote 0 of 96. What differs here has to come
   from the rings: time as place, waiting, and carry. That is argued, not shown.
 - **Births.** Which way a rest first reaches (in experiment 4, the boundary, by fiat), contacts between inner rings, new rings,
