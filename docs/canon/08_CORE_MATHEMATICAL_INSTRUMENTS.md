@@ -40,12 +40,12 @@ invariant are distinct objects. Reidemeister moves preserve ambient-isotopy clas
 identity or causal history. Likewise, lawful recharting can preserve a machine's declared
 doctrinal structure while retaining which path and return actually occurred.
 
-Current spine: `H.0015` in [`foundations.typ`](../../research/papers/source/holonics/foundations.typ) and
+Current spine: `H.0015` in `foundations.typ` and
 `H.0287–H.0288` in
-[`manifold-knot-geometry.typ`](../../research/papers/source/holonics/manifold-knot-geometry.typ). The legacy
-[`causal-soul.typ`](../../research/papers/source/mathematics/definitions/causal-soul.typ),
-[`soul-sameness-hierarchy.typ`](../../research/papers/source/mathematics/theorems/soul-sameness-hierarchy.typ),
-and [`situated-knot-receiver.typ`](../../research/papers/source/mathematics/definitions/situated-knot-receiver.typ)
+`manifold-knot-geometry.typ`. The legacy
+`causal-soul.typ`,
+`soul-sameness-hierarchy.typ`,
+and `situated-knot-receiver.typ`
 are supporting source material, not independently promoted authority.
 
 ### 1.1 Unqualified equality is occurrence identity; every other equality is typed
@@ -133,8 +133,8 @@ universal interaction of every four objects. Coincident points, zero determinant
 carriers, and nonprojective interactions require their own law or remain open.
 
 Current spine: `H.0201–H.0202` in
-[`geometry-calculus.typ`](../../research/papers/source/holonics/geometry-calculus.typ). The legacy
-[`four-member-projective-swing.typ`](../../research/papers/source/mathematics/theorems/four-member-projective-swing.typ)
+`geometry-calculus.typ`. The legacy
+`four-member-projective-swing.typ`
 is supporting source material.
 
 ## 3. Bit-pure standing

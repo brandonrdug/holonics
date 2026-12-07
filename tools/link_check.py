@@ -28,6 +28,7 @@ docs/plans/THE_CONSOLIDATION.md). A host instrument: it reads tracked files and 
 
 ROOT defaults to the directory above this file. The tracked paths are git's index, or every file under ROOT where it is no repository.
 """
+import functools
 import os
 import posixpath
 import re
@@ -322,16 +323,12 @@ def split_owner(body):
 
 
 PIN = "fd10fe83"  # the tree before the December 6 cut: the records and the guides that left the working tree stand there
-_PINNED = None
-
-
+@functools.lru_cache(maxsize=None)
 def pinned(root):
-    """The paths of the tree at PIN, read once; empty where the clone does not hold that commit."""
-    global _PINNED
-    if _PINNED is None:
-        out = subprocess.run(["git", "-C", root, "ls-tree", "-r", "--name-only", "-z", PIN], capture_output=True)
-        _PINNED = frozenset(p for p in out.stdout.decode("utf-8", "surrogateescape").split("\0") if p) if out.returncode == 0 else frozenset()
-    return _PINNED
+    """The paths of the tree at PIN, files and directories, read once; empty where the clone does not hold that commit."""
+    out = subprocess.run(["git", "-C", root, "ls-tree", "-r", "--name-only", "-z", PIN], capture_output=True)
+    files = out.stdout.decode("utf-8", "surrogateescape").split("\0") if out.returncode == 0 else []
+    return frozenset(p[:i] for p in files for i in range(1, len(p) + 1) if i == len(p) or p[i] == "/")
 
 
 def owner_reason(tree, crates, kind, body):
@@ -378,8 +375,8 @@ def owner_reason(tree, crates, kind, body):
         name = body.split()[0].split("#")[0] if body.split() else ""
         return (None if "research/records/" + name in tree.tracked or name in tree.tracked or "research/records/" + name in old or name in old else "no tracked record"), True
     if kind == "P":
-        name = body.split()[0].split("#")[0] if body.split() else ""
-        return (None if tree.stands("research/papers/source/" + name) or tree.stands(name) else "no tracked paper source"), True
+        name = (body.split()[0].split("#")[0] if body.split() else "").rstrip("/")
+        return (None if tree.stands("research/papers/source/" + name) or tree.stands(name) or "research/papers/source/" + name in old or name in old else "no tracked paper source"), True
     return "an owner of no kind the atlas declares", True
 
 
