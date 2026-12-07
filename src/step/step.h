@@ -9,6 +9,7 @@
 #ifndef STEP_H
 #define STEP_H
 
+#include "cores/cores.h"
 #include "number/number.h"
 
 #define NONE UINT32_MAX /* no ring, no place, no contact */
@@ -16,13 +17,13 @@
 typedef struct { u32 from, count, next; } Wait;  /* counts that came by contact `from`, landed and not yet met */
 typedef struct { u32 into, out, next; } Road;    /* counts that came by contact `into` go on by contact `out` */
 typedef struct {
-    u32 base, len, brush, start, world, first, seg, heard;
+    u32 base, len, brush, start, world, first, seg, last, heard;
     Count turns;
     Wait *wait; u32 nwait, waitcap, spare;       /* the waits on its places, and the first free for reuse: a ring keeps its own */
     Road *road; u32 nroad, roadcap;              /* the roads leaving its places */
 } Ring; /* world: a boundary ring, whose brush the world
                                                 * sets; first: where her first count to land on it since then landed, NONE if none;
-                                                * seg: the last segment that came to it, under regions; heard: the last frame
+                                                * seg, last: under regions, the last segment that came to it and its last pile there; heard: the last frame
                                                 * that set it;
                                                 * turns: the ring's winding, its whole turns from start */
 typedef struct {
@@ -46,8 +47,17 @@ typedef struct { u32 contact, count; } Pile;
 typedef struct { u32 contact, count, deepest; } Going; /* a pile leaving a place, with its road's deepest depth as the meet read it */
 typedef struct { u32 contact, from, n; } Pending; /* a pile's landings on the boundary, kept in the pool from `from` */
 typedef struct { u32 has, deepest; } View;        /* what a meet reads of a road's contact: whether it reaches, and how deep */
-typedef struct { u32 ring, at; View after; } Came; /* under regions: where a pile's ring's brush came, and its contact once judged there */
-typedef struct { Pile pile; u32 lfrom, ln, cfrom, cn; View before, judged; } Turn; /* a segment's pile: its landings in `lpool`, the
+typedef struct { u32 ring, at; View after; u32 turn, next; } Came; /* next: the ring's next pile this segment */ /* under regions: where a pile's ring's brush came, and its contact once judged there */
+typedef struct { Pile pile; u32 lfrom, ln, cfrom, cn; View before, judged; } Turn;
+typedef struct { u32 contact, count, turn, ring, order; } Leaving; /* a pile a segment's meet sent on, and where it goes in the queue */
+typedef struct {                                  /* what one core holds while it works its part of a phase */
+    Landing *landed;  u32 *from; u32 nlanded, landedcap, fromcap; /* where the pile it deals landed, and by which reach */
+    Going *go;        u32 gocap;                  /* the piles leaving the place it meets, before they are ordered */
+    u32 turn, now;                                /* the segment's pile whose meet it runs (NONE if none), and that ring's entry */
+    u32 keep, key;                                /* keep: its meets' piles wait in `out` under `key`, and births in `born` */
+    Leaving *out;     u32 nout, outcap;           /* the piles its meets sent on, for the queue in the order they would leave */
+    u32 *born;        u32 nborn, borncap;         /* (key, ring, road or NONE, contact): roads made and roads to reach, in order */
+} Core; /* a segment's pile: its landings in `lpool`, the
                                                   * rings it came to in `came`, and its contact before the segment's judging and after */
 
 typedef struct {
@@ -55,9 +65,9 @@ typedef struct {
     Place *place;     u32 nplaces, placecap;
     Contact *contact; u32 ncontacts, contactcap;
     Pile *queue;      u32 head, inflight, queuecap; /* piles in flight, taken in the order they left */
-    Going *go;        u32 gocap;                    /* the piles leaving the place being met, before they are ordered */
-    Landing *landed;  u32 nlanded, landedcap;       /* where the pile being dealt landed, in the order it first reached each place */
-    u32 *from;        u32 fromcap;                  /* the reach each of those landings is */
+    Core *core;       u32 ncores;                   /* core 0 runs whatever is not split; net_deal leaves its landings in core[0] */
+    Crew *crew;       u32 *order, ordercap;         /* the cores a phase is split over; the parts, in the order they are taken */
+    u64 *key;         u32 keycap;                   /* sort keys for putting parts in order */
     Pending *pend;    u32 npend, pendcap;           /* landings on the boundary, judged when the world next sets its brush */
     Landing *pool;    u32 npool, poolcap;
     u32 *seen;        u32 nseen, seencap;           /* the boundary places her counts landed on since the world last set it, in order */
@@ -66,14 +76,15 @@ typedef struct {
     u32 frames;       /* frames the world has set on a wide boundary */
     u32 regions;      /* the schedule: piles a segment at a time (reference/derive.py regions), or one at a time */
     u32 defer;        /* while a segment deals: counts landing on an inner ring wait for their pile's turn there */
-    u32 segno, turn, now; /* the segment being taken; the pile whose meet is running (NONE outside a segment's meets), and its ring */
+    u32 segno;        /* the segment being taken */
     u64 segments, widest, rings;                    /* under regions: segments taken, the widest, and the rings they came to */
-    Turn *seg;        u32 segcap;                   /* the segment's piles */
+    Turn *seg;        u32 nseg, segcap;             /* the segment's piles */
     Landing *lpool;   u32 nl, lpoolcap;
     Came *came;       u32 nc, camecap;
 } Net;
 
 extern u32 net_regions;                             /* the schedule a network takes when it is made: the experimenter's */
+extern Crew *net_crew;                              /* and the cores it splits its phases over (none: the caller's alone) */
 
 typedef void Spread(Net *n, u32 c, const u32 *r, const u32 *at, u32 w); /* where a contact holding no place reaches on a wide
                                                   * boundary: the experimenter's, by net_take */
@@ -87,7 +98,7 @@ void net_reach(Net *n, u32 c, u32 ring, u32 at, u32 depth);  /* one place more, 
 void net_take(Net *n, u32 c, const u32 *ring, const u32 *at, u32 m); /* m places at depth one, taken at one moment */
 
 u32 net_next(Net *n, u32 c);                             /* the reach its next count lands on; a new round if every place is full */
-u32 net_deal(Net *n, u32 c, u32 k);                      /* line 1; returns the places landed on, which n->landed holds */
+u32 net_deal(Net *n, u32 c, u32 k);                      /* line 1; returns the places landed on, which n->core[0].landed holds */
 void net_wear(Net *n, u32 c, const Landing *l, u32 nl, u32 r, u32 at); /* line 5 */
 u32 net_come(Net *n, u32 r);                             /* line 2; returns the place the brush came to */
 void net_meet(Net *n, u32 r, u32 at);                    /* lines 3 and 4 */
