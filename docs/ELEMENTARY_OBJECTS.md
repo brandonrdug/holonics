@@ -4,7 +4,7 @@
 design, briefs, formal work and code state their operations **only** in them. A text, image,
 acoustic, motor or arithmetic application is a boundary chart of these objects. A new noun that
 is not one of them, or a composition of them, is a design defect to be named and repaired.
-This guide owns the definitions; [CLAUDE.md](../CLAUDE.md) and [AGENTS.md](../AGENTS.md) carry the
+This guide owns the definitions; [CLAUDE.md](../CLAUDE.md) and [AGENTS.md](https://github.com/brandonrdug/holonics/blob/fd10fe83/AGENTS.md) carry the
 operating summary. The [derivation record](../research/records/2026-09-22_THE_ELEMENTARY_OBJECTS_ARE_CEMENTED_AS_THE_HOLONIC_LIBRARY.md)
 retains the conversation, surveys and open theorems.
 

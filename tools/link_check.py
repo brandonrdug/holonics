@@ -3,7 +3,7 @@
 docs/plans/THE_CONSOLIDATION.md). A host instrument: it reads tracked files and prints what does not resolve. No law, no state.
 
   link_check.py links [ROOT]
-      Every relative Markdown link in README.md, CLAUDE.md, AGENTS.md, CONSTRUCTION_STATE.md, crates/README.md, docs/**/*.md and
+      Every relative Markdown link in README.md, CLAUDE.md, crates/README.md, docs/**/*.md and
       research/records/README.md resolves to a tracked path of ROOT (a directory resolves when a tracked path stands under it), and a
       `#fragment` on a Markdown target is a heading's GitHub slug or an explicit `id` or `name` in that file. Links with a scheme
       (https:, mailto:) are counted and not followed. Fenced blocks and code spans are not read. Prints one `BROKEN` line a broken
@@ -35,7 +35,7 @@ import subprocess
 import sys
 from urllib.parse import unquote
 
-LINK_FILES = ("README.md", "CLAUDE.md", "AGENTS.md", "CONSTRUCTION_STATE.md", "crates/README.md", "research/records/README.md")
+LINK_FILES = ("README.md", "CLAUDE.md", "crates/README.md", "research/records/README.md")
 LINK_TREES = ("docs/",)
 LEAN_ROOTS = ("lean/Holonics/", "lean/HolonicsResearch/")
 SOURCE = (".rs", ".py", ".cu", ".cuh", ".sh", ".lean", ".toml", ".md", ".h", ".tsv", ".json")

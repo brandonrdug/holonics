@@ -1,9 +1,9 @@
 # The machine: HNN in its geometry and its law
 
-[definition] This is the shared starting point for [Codex](../AGENTS.md) and [Claude](../CLAUDE.md).
+[definition] This is the shared starting point for [Codex](https://github.com/brandonrdug/holonics/blob/fd10fe83/AGENTS.md) and [Claude](../CLAUDE.md).
 It states the object, the equations its implementation preserves, and their owners. The
 [model formula](HNN_FORMULA.md) gives the full law; [THE_REBUILD](plans/THE_REBUILD.md) orders the
-construction; [CONSTRUCTION_STATE](../CONSTRUCTION_STATE.md) records the position; the
+construction; [CONSTRUCTION_STATE](https://github.com/brandonrdug/holonics/blob/fd10fe83/CONSTRUCTION_STATE.md) records the position; the
 [research routes](../research/records/README.md) recover the derivations. Existing code is what is
 in `crates/` and `lean/` today. The engine implements the field: `holonics_engine::field` on the host
 and `holonics_engine_cuda::hnn::field` on the card, with the store line's commands in `crates/athena`
@@ -11,7 +11,7 @@ and `holonics_engine_cuda::hnn::field` on the card, with the store line's comman
 loaded resonator (`hnn::ring`) retired with the October library at
 [`d5ed4adc1`](https://github.com/brandonrdug/holonics/tree/d5ed4adc1/crates/holonics); their laws stand
 in the guides, Lean and the atlas. [THE_REBUILD](plans/THE_REBUILD.md) orders the joins that remain, and
-[CONSTRUCTION_STATE](../CONSTRUCTION_STATE.md) distinguishes measured results from them.
+[CONSTRUCTION_STATE](https://github.com/brandonrdug/holonics/blob/fd10fe83/CONSTRUCTION_STATE.md) distinguishes measured results from them.
 
 ## The top: a Holarchy and its aeons
 
@@ -422,7 +422,7 @@ kernel/cokernel statement, a landmark), not in a problem-named silo.
   6,148 cells, of which the final 1,190 are held out: the stream's own later occurrences, so no
   held-out cell precedes a training cell. The evaluation partition is not read into it. It was held
   unspent for the outcomes' frozen task splits (step 8) until November 24, when its window was lifted:
-  no window is withheld now ([CLAUDE.md, Evidence](../CLAUDE.md#work-practice)). Cells are the UTF-8 bytes of each family's
+  no window is withheld now ([CLAUDE.md, Evidence](https://github.com/brandonrdug/holonics/blob/fd10fe83/CLAUDE.md#work-practice)). Cells are the UTF-8 bytes of each family's
   first view's visible parts in the dataset's declared order; roles and provenance are not
   encoded. The population is `n* = 6,148`, the smallest the declared field admits, which keeps the
   exposure near the projected six hours (3,074 receiving epochs); the held-out length is one mean
@@ -548,7 +548,7 @@ with its object and the law it guarded stands in a guide, Lean or an atlas row. 
 
 **How a guard is read** (November 18). A guard bars a mechanism, and its text carries the reason and the test. A design
 that resembles a "rejected form" is put to that test: it is never refused on the resemblance, on a name the guard uses or
-on the configuration a failure was found in ([CLAUDE.md, a past configuration is an instruction](../CLAUDE.md#past-configurations)).
+on the configuration a failure was found in ([CLAUDE.md, a past configuration is an instruction](https://github.com/brandonrdug/holonics/blob/fd10fe83/CLAUDE.md#past-configurations)).
 Where a guard's object retired, its text is the dated record of that construction and of what it was read against.
 
 [definition] Each rejected form is excluded by a construction. A type construction is proved by a

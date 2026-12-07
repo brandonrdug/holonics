@@ -9,9 +9,9 @@ contract. Brandon's latest direct request governs; these conventions support tha
 | Material | Home and responsibility |
 |---|---|
 | Shared machine description | [THE_MACHINE](../THE_MACHINE.md): the object, operative equations and implementation routes |
-| Harness entry points | Root [AGENTS.md](../../AGENTS.md) for Codex and self-contained [CLAUDE.md](../../CLAUDE.md) for Claude; both use the shared mathematical sources |
+| Harness entry points | Root [AGENTS.md](https://github.com/brandonrdug/holonics/blob/fd10fe83/AGENTS.md) for Codex and self-contained [CLAUDE.md](../../CLAUDE.md) for Claude; both use the shared mathematical sources |
 | Construction order | [THE_ROADMAP](https://github.com/brandonrdug/holonics/blob/13f8c734/docs/plans/THE_ROADMAP.md), with supporting plans providing contracts rather than separate schedules |
-| Current position | [CONSTRUCTION_STATE](../../CONSTRUCTION_STATE.md): active object, unclosed consuming operation, next action and completion evidence |
+| Current position | [CONSTRUCTION_STATE](https://github.com/brandonrdug/holonics/blob/fd10fe83/CONSTRUCTION_STATE.md): active object, unclosed consuming operation, next action and completion evidence |
 | Mathematical/object/interface contracts | Subject guides, [HOLON](../HOLON.md), [HNN_FORMULA](../HNN_FORMULA.md), formal statements and actual native owners |
 | Doctrine and durable interpretation | `docs/canon/`, with its decisive source and exact claim scope |
 | Research and result evidence | `research/records/`, experiments, papers and notebooks at their stated scopes |

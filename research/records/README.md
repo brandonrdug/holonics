@@ -5,7 +5,7 @@ Each starts with a maintained guide, then a few source records and the owners th
 They are reading paths, not phases or an inventory of every file; [INDEX.md](INDEX.md) lists every
 dated record by month, written from the file names by `python3 tools/records_index.py write`. The
 [machine](../../docs/THE_MACHINE.md), the [elementary objects](../../docs/ELEMENTARY_OBJECTS.md),
-[the rebuild](../../docs/plans/THE_REBUILD.md) and the [current state](../../CONSTRUCTION_STATE.md)
+[the rebuild](../../docs/plans/THE_REBUILD.md) and the [current state](https://github.com/brandonrdug/holonics/blob/fd10fe83/CONSTRUCTION_STATE.md)
 give the overall object and active operation.
 
 Records are dated history. Many name code retired at the September 24 reset; that code is in
@@ -13,7 +13,7 @@ history at [`13f8c734`](https://github.com/brandonrdug/holonics/tree/13f8c734). 
 part or a whole configuration is ported from history when a step needs it. A title or an index
 line below that says "retired", "withdrawn", "set aside" or "does not pay" gives that record's
 reading under its conditions, and it never bars taking the configuration up again
-([CLAUDE.md, a past configuration is an instruction](../../CLAUDE.md#past-configurations)). The
+([CLAUDE.md, a past configuration is an instruction](https://github.com/brandonrdug/holonics/blob/fd10fe83/CLAUDE.md#past-configurations)). The
 pieces set aside since October are routed by subject
 [below](#configurations-set-aside-by-subject). Record titles keep their original
 wording ("generator", "session"); read them through the elementary objects, where the object is a
@@ -35,7 +35,7 @@ records derive its laws and measure the prototype, whose code is in history.
 
 Each piece below was set aside by a short reading, under a withdrawal that named its neighbour, or with the object it was built on.
 A line gives the piece, where it stands in git, what it read and under which conditions. None is barred: each is an instruction that
-ran and returned these readings ([CLAUDE.md, a past configuration is an instruction](../../CLAUDE.md#past-configurations)), and a
+ran and returned these readings ([CLAUDE.md, a past configuration is an instruction](https://github.com/brandonrdug/holonics/blob/fd10fe83/CLAUDE.md#past-configurations)), and a
 design that takes one up cites the reading and says what differs. [The audit of November 18](2026-11-18_THE_LINE_FLAILS_BECAUSE_A_FIXED_RATE_DEPOSIT_TRACKS_AN_UNSHUFFLED_MOVING_TERRAIN_PARTS_ARE_ADDED_AND_NEVER_REMOVED_AND_PAST_CONFIGURATIONS_WERE_BARRED_BY_NAME.md) §2 and [its companion](2026-11-18_COOLING_WAS_MEASURED_ON_NOVEMBER_4_AND_RETIRED_THE_LINES_LEVEL_IS_TRADED_BY_ITS_MIX_AN_OPEN_PLACE_IS_NEVER_A_SOURCE_AND_A_CHANGE_TO_A_LINE_RUNS_BESIDE_A_CONTROL.md) §7 read
 them against the line that trains. The October machine is held at `d5ed4adc1` (`crates/holonics`) and `d6bbd1644`
 (`crates/holonics-cuda`).

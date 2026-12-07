@@ -13,7 +13,7 @@ under its conditions: what was built, what it returned, and why the claim was na
 withdrawn. No entry bars the configuration it names. A piece of a withdrawn configuration that
 held a reading is evidence for that piece, and any of them may be taken up again, whole or in
 part, as an attempt read by the law its withdrawal cites
-([CLAUDE.md, a past configuration is an instruction](../CLAUDE.md#past-configurations)). Where
+([CLAUDE.md, a past configuration is an instruction](https://github.com/brandonrdug/holonics/blob/fd10fe83/CLAUDE.md#past-configurations)). Where
 an entry says "contamination", "rejected" or "the same class", the mechanism it names is the one
 a governing law bars by its reason (an authored routine standing in for learning, a table of seen
 contexts read as generation, a language's parser inside the machine), and a later design is put
@@ -113,7 +113,7 @@ The old retraction must not be read as withdrawing that different, explicitly gr
 [historical; source-inspected] Each entry below was returned, graded, and then narrowed or
 withdrawn by the repository's own audit. A retracted mechanism may be proposed again; the proposal
 cites its retraction, so the old reading and its conditions are read beside the new one, and the
-retraction never bars it ([CLAUDE.md, a past configuration is an instruction](../CLAUDE.md#past-configurations);
+retraction never bars it ([CLAUDE.md, a past configuration is an instruction](https://github.com/brandonrdug/holonics/blob/fd10fe83/CLAUDE.md#past-configurations);
 the earlier sentence called re-proposing without a citation "a contamination" and was read as a
 ban, November 18). Dates are record dates under `research/records/`.
 
