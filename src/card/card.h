@@ -1,0 +1,33 @@
+/* card.h: the port to the card (docs/NETWORK.md, module `card`).
+ *
+ * The card is one of the machine's two media, not an accelerator of the other: what runs there is the library's own code (each module's
+ * kernels call the same steps its C calls), and what crosses is lists of words in both directions. The driver library is opened when a
+ * program asks for the card, so a machine with no card builds and checks everything else, and nothing of NVIDIA's is linked.
+ *
+ * Each module's kernels are compiled by nvcc to PTX (build/card/<module>.ptx, `make card`), which the driver compiles for the card it
+ * finds. Every call succeeds or stops the program with the driver's reason; a card that does not answer is reported, not guessed at.
+ */
+#ifndef CARD_H
+#define CARD_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+typedef uint32_t u32;
+typedef uint64_t u64;
+
+typedef struct Card Card;
+
+Card *card_open(const char **why);                         /* NULL, with the reason, where no card answers */
+void card_close(Card *c);
+const char *card_name(const Card *c);
+u32 card_processors(const Card *c);                       /* its streaming multiprocessors */
+void card_load(Card *c, const char *module);              /* build/card/<module>.ptx */
+u64 card_alloc(Card *c, size_t size);                     /* an address on the card */
+void card_free(Card *c, u64 at);
+void card_put(Card *c, u64 at, const void *from, size_t size);
+void card_get(Card *c, void *to, u64 at, size_t size);
+void card_launch(Card *c, const char *kernel, u32 blocks, u32 threads, void **args);
+void card_wait(Card *c);
+
+#endif

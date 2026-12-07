@@ -14,19 +14,19 @@ not part of the library: each sets up an experiment, a world or a reading, runs 
 
 | Module | It owns | Its mathematics | Built |
 |---|---|---|---|
-| `number` | A value as a class on a graph of places: its grain and its width, widened by need; closing edges (an open ray, a path Z/2^n, a ring Z/(2^n - 1), a twisted ring Z/(2^n + 1), coprime rings), each reduction returning its winding; release with its remainder, by one named rounding; a refusal word for a value that does not fit. One limb carrier for both media. | Positional and mixed radix (Knuth, vol. 2); the place complex and Smith normal form | next |
-| `planes` | Values held bit-sliced: plane k holds place k of 64 values on the processor, 32 on a warp. Add, compare and release run on every lane at once. | Carry as a boundary step, a + b = (a XOR b) + 2(a AND b); adders as bracketings of one carry (Kogge and Stone; Brent and Kung) | next |
+| `number` | A value as a class on a graph of places: its grain and its width, widened by need; closing edges (an open ray, a path Z/2^n, a ring Z/(2^n - 1), a twisted ring Z/(2^n + 1), coprime rings), each reduction returning its winding; release with its remainder, by one named rounding; a refusal word for a value that does not fit. One limb carrier for both media. | Positional and mixed radix (Knuth, vol. 2); the place complex and Smith normal form | [`src/number`](../src/number/number.h), December 7 |
+| `planes` | Values held bit-sliced: plane k holds place k of 64 values on the processor, 32 on a warp. Add, compare and release run on every lane at once. | Carry as a boundary step, a + b = (a XOR b) + 2(a AND b); adders as bracketings of one carry (Kogge and Stone; Brent and Kung) | [`src/planes`](../src/planes/planes.h), both media, December 7 |
 | `group` | Rings Z/d with a step that keeps its winding; products of rings and the Chinese remainder theorem with mixed-radix reconstruction; the dihedral reading of a ring (a rotation is the brush, a reflection the return); the twisted ring; shears. | Cyclic and dihedral groups; Krohn and Rhodes for machines; [`RadixItinerary`](../lean/HolonicsResearch/Mathematics/RadixItinerary.lean), [`ResidueStacks`](../lean/HolonicsResearch/Mathematics/ResidueStacks.lean), [`PairResonance`](../lean/Holonics/Geometry/PairResonance.lean) | |
 | `graph` | Rings, places, contacts and reaches in pools linked by index and addressed by place, never by a hash; roads as the line graph; loops; classes by future; growth that maps the old shape onto the new. | Incidence structures, path algebras, Nerode classes, causal states (Crutchfield) | |
 | `step` | The six lines: land, come, meet, go on, wear, reach; listening and writing. | [The law](THE_LAW.md) | [`src/step`](../src/step/step.h), December 7 |
-| `card` | The card's half: its kernels, the driver opened at run time, the port, the schedule that keeps both media busy, and the parity harness that holds the two halves equal. | | |
+| `card` | The card's half: its kernels, the driver opened at run time, the port, the schedule that keeps both media busy, and the parity harness that holds the two halves equal. | | [`src/card`](../src/card/card.h): the port, December 7 |
 | `store` | The state on disk: tensors of counts with their shapes and their widths named in a header, written new and never over. | | |
 
 ## What the Rust taught, part by part
 
-Seven maps read the five crates on December 7, with every claim at a line of `8d019d50`. Each mechanic below recurs across them.
+Seven maps read the five crates on December 7, each claim at a line of `8d019d50`.
 
-- **Numbers.** The older engine held a full number owner ([`number/`](https://github.com/brandonrdug/holonics/tree/8d019d50/crates/engine/src/number)): widths as needs, closing edges with windings, presets and a release with remainder. No code outside that directory called it. The field computed on raw `i32`, `i64` and `i128` with literal shifts, and the card on `__int128` and multi-limb carriers chosen per launch. The library writes every module against `number`, so there is one carrier for both media.
+- **Numbers.** The older engine held a full number owner ([`number/`](https://github.com/brandonrdug/holonics/tree/8d019d50/crates/engine/src/number)): widths as needs, closing edges with windings, presets and a release with remainder. No code outside that directory called it. The field computed on raw `i32`, `i64` and `i128` with literal shifts, and the card on `__int128` and multi-limb carriers chosen per launch. Every module is written against `number`: one carrier for both media.
 - **Rings and clocks.** Four families of period stood apart (fixed rings of 7, 9, 11 and 13; dyadic and triadic towers; pairs of primes; word periods). The navigator's clock kept its winding as an unreduced sum and reduced only to look up a phase, and it stepped by one plus a learned rate. `group` holds the one ring with its winding; a step size is a value, not a literal.
 - **Carry.** A sequential scan over a strand on the host, a 128-bit atomic made of two 64-bit atomics on the card, and the closings' end-around carries are one operation. Nothing in the Rust was bit-sliced; `planes` is new.
 - **Sums in any order.** The card kept its results exact by making every final sum order-free and every refusal an OR into a status word. The library keeps both rules.
@@ -51,8 +51,7 @@ run time, so a machine without a card builds and checks everything else.
 
 ## The order of the build
 
-1. `number` and `planes`, with the older engine's number checks ported as programs and their expected lines; the card's half of
-   `planes` (a warp's lanes) beside the processor's, held equal.
+1. `number` and `planes` on both media, held to the reference and to each other (built December 7).
 2. The law's quantities as values of `number`; every outcome line the same, plus the lines a word dropped: windings, widths.
 3. `group` and `graph`, with the experiments of December 7 (loops, classes by future, merging on an agreeing lap, colour through a
    crossing) as programs.
