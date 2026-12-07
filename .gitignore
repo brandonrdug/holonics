@@ -1,4 +1,5 @@
-# Reproducible Cargo/Lake output and private runtime material.
+# Build output (make, Lake) and private runtime material.
+/build/
 /target/
 /.local/
 **/.lake/

@@ -1,9 +1,9 @@
 # The law: one step
 
 This page states the machine. It was written on December 6 and accepted as the plan. The outcomes of its experiments were
-derived first, by [`law/derive.py`](../law/derive.py), and its one build, the step in C in [`law/`](../law/README.md), prints
-those counts exactly ([`law/OUTCOMES.txt`](../law/OUTCOMES.txt)). The order of the work is in the same README.
-Neither machine in `crates/` implements this page ([the two machines, read plainly](../crates/README.md)).
+derived first, by [`reference/derive.py`](../reference/derive.py), and its one build, the step in C in
+[`src/step/`](../src/step/step.h), prints those counts exactly ([`reference/OUTCOMES.txt`](../reference/OUTCOMES.txt)). The
+library it sits in is laid out in [the network guide](NETWORK.md); the state of the work is in the [README](../README.md).
 
 ## What exists
 
@@ -105,13 +105,13 @@ of the contact; no sign is written. The mechanisms and their checked statements 
 ## The experiments and their derived outcomes
 
 Each isolates one mechanism, on the processor, with no training run. An implementation prints the lines of
-[`law/OUTCOMES.txt`](../law/OUTCOMES.txt) exactly.
+[`reference/OUTCOMES.txt`](../reference/OUTCOMES.txt) exactly.
 
 | Experiment | Set up | Outcome derived |
 |---|---|---|
 | 1. Two rings | Rings A and B are each moved one place a tick. Once a turn A sends one count to B by a contact of depth one. | Where B makes a whole number of turns between one count and the next (lengths 6 and 7, 13 and 7, 9 and 5), the counts land the same distance ahead every time and the contact is deeper by one each turn: depth 600 after 600 turns. Elsewhere (5 and 5, 5 and 7, 4 and 6, 7 and 5) the distance changes every turn and depth never passes one. Every count is still met. |
 | 2. Carry | Three rings of ten, each with one way out and nine rests. Learning off. N counts enter. | The brushes read the last three digits of N. For N = 347 the rings take 347, 34 and 3 arrivals and hold 313, 31 and 3 counts: none is lost. |
-| 3. Deposit | A thousand contacts; piles go through one. | Depths change on that one contact and on no other. Measured in C: 26 to 38 ns a step from a thousand contacts to a million (before roads were kept; [law/README](../law/README.md) step 9). |
+| 3. Deposit | A thousand contacts; piles go through one. | Depths change on that one contact and on no other. Measured in C: 26 to 38 ns a step from a thousand contacts to a million (before roads were kept; [the build's order of work](https://github.com/brandonrdug/holonics/blob/8d019d50/law/README.md), step 9). |
 | 4. Address | A clock ring of 35 rests hears a start mark and a string. Then the clock is set back, the boundary is let go, and the clock is ticked. | Each rest takes a contact that reaches the next symbol. A string of 31 symbols is written whole, and reversed when the clock is ticked the other way. After 40 symbols the first five places hold the 36th to the 40th. A string heard twice survives one hearing of another; heard once, it is replaced. |
 | 5. A loop | Rings in a loop, each moved one place a tick, each with one way out. One count is put on the loop. | Rings of equal length hold the count from most starting positions (three of seven: 44 of 49; two of ten: 10 of 10; four of six: 183 of 216), each contact deeper by one a lap. Rings of 5, 7 and 9, or of 4 and 6, never hold it. A loop closes when every ring on it makes a whole number of turns in a lap. |
 | 6. The boundary | One contact and the boundary alone; its first guess is a symbol the world never says. Each turn a pile goes through it and the world says the script's next symbol. | The world says b four times, then c eight: 7 of 12 counts are met and the contact ends on c at depth five. b six times, then c six: 5 of 12, ending on c. b three times, then c and b in turn, piles of two: 12 of 24, holding b. b twice for each c: 11 of 18, holding b at depth six. |
@@ -122,7 +122,7 @@ Each isolates one mechanism, on the processor, with no training run. An implemen
 In experiments 1 and 5 "moved one place a tick" is the experimenter's device. It stands for a steady stream of arrivals from
 elsewhere, and it is not a seventh line.
 
-**Why line 5 reads as it does.** `python3 law/derive.py rules` runs the law beside five rules set aside. Under the first
+**Why line 5 reads as it does.** `python3 reference/derive.py rules` runs the law beside five rules set aside. Under the first
 wording (deeper only where the counts and the brush arrive together) no loop holds from any start: the returning pile lands where
 the brush has just left, waits one turn, and the wait costs the contact its place. Under the classical count table (the place
 where the brush came is deeper every time, and nothing is ever shallower) a contact spreads evenly over a ring it does not

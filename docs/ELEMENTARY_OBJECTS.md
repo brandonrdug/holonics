@@ -218,7 +218,7 @@ history at [`d5ed4adc1`](https://github.com/brandonrdug/holonics/blob/d5ed4adc1/
 `holonics-cuda::hnn` at [`d6bbd1644`](https://github.com/brandonrdug/holonics/tree/d6bbd1644/crates/holonics-cuda/src/hnn).
 Their laws stand in Lean, in the guides and in the atlas, and a step ports one from history when it
 needs it. The Target column's Rust names are those modules' and name no code that stands. The Rust
-that runs is the engine's, cut by object ([THE_ENGINE §3](THE_ENGINE.md#3-the-pipeline)):
+that runs is the engine's, cut by object ([THE_ENGINE §3](https://github.com/brandonrdug/holonics/blob/8d019d50/docs/THE_ENGINE.md#3-the-pipeline)):
 
 | Row of the contract | The engine's module |
 |---|---|
@@ -1544,10 +1544,10 @@ each owner that founds reads that residual at one place:
   coordinate no flux reaches costing nothing (`code.rank-one-founding`, proved-derived without Lean;
   its instances `hnn.pair-contact-split`, `hnn.sparse-binding`).
 
-The engine's growths (`crates/engine/src/founding.rs`) found a part at zero or with drawn operands
+The engine's growths (`crates/engine/src/founding.rs` at `8d019d50`) found a part at zero or with drawn operands
 so that every face reads as before, and which entries they open is the realization's choice; the
 residual law above stands in a host ruler (`tools/tension_ruler.py`) and in `found-crossing`,
-unused ([THE_ENGINE §10](THE_ENGINE.md#10-what-is-owed)).
+unused ([THE_ENGINE §10](https://github.com/brandonrdug/holonics/blob/8d019d50/docs/THE_ENGINE.md#10-what-is-owed)).
 
 [definition] π and `e` are constraint identities; the identity is the navigator and carries no
 error. Digits are a receiver face (`RadixWindowReceiver`), and error enters only in how a face is

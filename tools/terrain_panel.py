@@ -1,6 +1,6 @@
 """The terrain's held panel (November 21): for each of the world's six kinds, 16 held expressions (FNV-1a of the expression's octets, mixed,
 modulo 16 is zero, as `athena::world::held`), each after three unheld records of its kind, written `EXPRESSION = ANSWER` a line, the
-held one's answer the reference. A ruler outside the machine; the world's law mirrored from crates/athena/src/world.rs.
+held one's answer the reference. A ruler outside the machine; the world's law mirrored from crates/athena/src/world.rs (at 8d019d50).
 
 `python3 tools/terrain_panel.py OUT [BEFORE]` writes the panel with `BEFORE` records before each held one (3 where not given: the
 panel of November 21, byte for byte). The 96 held records and the three records nearest each are the same at every `BEFORE`: fewer
