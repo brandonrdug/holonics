@@ -30,7 +30,7 @@ void net_free(Net *n) {
 u32 net_ring(Net *n, u32 len, u32 brush, u32 world) {
     u32 r = n->nrings++;
     n->ring = grow(n->ring, &n->ringcap, n->nrings, sizeof *n->ring);
-    n->ring[r] = (Ring){n->nplaces, len, brush, brush, world, NONE, 0, {0}};
+    n->ring[r] = (Ring){n->nplaces, len, brush, brush, world, NONE, 0, 0, {0}};
     n->place = grow(n->place, &n->placecap, n->nplaces + len, sizeof *n->place);
     for (u32 j = 0; j < len; j++) n->place[n->nplaces + j] = (Place){0, 0, NONE, 0, NONE, NONE};
     HELD_ADD(&n->nplaces, n->nplaces, len, "the places");
@@ -197,6 +197,11 @@ static View look(const Net *n, u32 o) {
     return k->turn < n->turn ? n->seg[k->turn].judged : k->turn == n->turn ? n->came[n->now].after : n->seg[k->turn].before;
 }
 
+static int by_depth(const void *p, const void *q) {
+    const Going *a = p, *b = q;
+    return a->deepest != b->deepest ? (a->deepest < b->deepest) - (a->deepest > b->deepest) : (a->contact > b->contact) - (a->contact < b->contact);
+}
+
 /* Lines 3 and 4. Whatever lies where the brush arrives has met it, landed now or waited. The counts of each road go on by the
  * place's road for it; counts that came by no road, or by one with no way on from here, go by the place's plain road, or stay on a
  * rest. The piles leave the deepest road first, then in the order the roads were made. With `born` (the boundary while listening)
@@ -204,17 +209,18 @@ static View look(const Net *n, u32 o) {
 static void meet(Net *n, u32 r, u32 at, u32 born) {
     Place *x = place(n, r, at);
     if (!x->lying && !x->stray && x->wait == NONE) return;
-    u32 plain, ng = 0;
+    u32 plain, ng = 0, e = x->road, before = NONE;  /* the waits and the roads are both in their contacts' order: one walk */
     HELD_ADD(&plain, x->lying, x->stray, "a plain pile");
     x->lying = x->stray = 0;
     for (u32 w = x->wait; w != NONE; w = n->wait[w].next) {
         u32 k = n->wait[w].count, from = n->wait[w].from, o = NONE;
         if (!k) continue;
-        for (u32 e = x->road; e != NONE && o == NONE; e = n->road[e].next)
-            if (n->road[e].into == from) o = n->road[e].out;
-        if (o != NONE && look(n, o).has) {
+        while (e != NONE && n->road[e].into < from) before = e, e = n->road[e].next;
+        if (e != NONE && n->road[e].into == from) o = n->road[e].out;
+        View v = o != NONE ? look(n, o) : (View){0, 0};
+        if (v.has) {
             n->go = grow(n->go, &n->gocap, ng + 2, sizeof *n->go);
-            n->go[ng++] = (Pile){o, k};
+            n->go[ng++] = (Going){o, k, v.deepest};
             continue;
         }
         HELD_ADD(&plain, plain, k, "a plain pile");
@@ -223,21 +229,19 @@ static void meet(Net *n, u32 r, u32 at, u32 born) {
             o = net_contact(n, NONE, 0);
             n->contact[o].ring = r;
             n->road = grow(n->road, &n->roadcap, n->nroad + 1, sizeof *n->road);
-            n->road[n->nroad] = (Road){from, o, x->road};
-            x->road = n->nroad++;
+            n->road[n->nroad] = (Road){from, o, e};
+            if (before == NONE) x->road = n->nroad;
+            else n->road[before].next = n->nroad;
+            before = n->nroad++;
         }
         pend_none(n, o);
     }
     net_clear(n, r, at);
     n->go = grow(n->go, &n->gocap, ng + 1, sizeof *n->go);
-    if (plain && (x->out == NONE || !look(n, x->out).has)) x->lying = plain;
-    else if (plain) n->go[ng++] = (Pile){x->out, plain};
-    for (u32 j = 1; j < ng; j++)                 /* the deepest road first, then the order the roads were made */
-        for (u32 e = j; e > 0; e--) {
-            u32 a = look(n, n->go[e - 1].contact).deepest, b = look(n, n->go[e].contact).deepest;
-            if (a > b || (a == b && n->go[e - 1].contact < n->go[e].contact)) break;
-            Pile t = n->go[e]; n->go[e] = n->go[e - 1]; n->go[e - 1] = t;
-        }
+    View v = x->out != NONE ? look(n, x->out) : (View){0, 0};
+    if (plain && !v.has) x->lying = plain;
+    else if (plain) n->go[ng++] = (Going){x->out, plain, v.deepest};
+    qsort(n->go, ng, sizeof *n->go, by_depth);   /* the deepest road first, then the order the roads were made */
     for (u32 j = 0; j < ng; j++) {
         Contact *o = &n->contact[n->go[j].contact];
         HELD_ADD(&o->passed, o->passed, n->go[j].count, "the counts a road passed");
@@ -288,12 +292,14 @@ void net_judge(Net *n, u32 c, const Landing *l, u32 nl, u32 r, u32 at) {
     }
 }
 
-/* At the boundary a count that landed where the world did not come has lost its road: it waits there as a plain count. */
+/* At the boundary a count that landed where the world did not come has lost its road: it waits there as a plain count. With r
+ * NONE, on every ring the world set in the frame just heard, where its brush stands. */
 static void lose_way(Net *n, u32 r, u32 at) {
     for (u32 j = 0; j < n->npend; j++)
         for (u32 e = n->pend[j].from; e < n->pend[j].from + n->pend[j].n; e++) {
-            if (n->pool[e].ring != r || n->pool[e].at == at) continue;
-            Place *x = place(n, r, n->pool[e].at);
+            const Ring *g = &n->ring[n->pool[e].ring];
+            if (r == NONE ? g->heard != n->frames || n->pool[e].at == g->brush : n->pool[e].ring != r || n->pool[e].at == at) continue;
+            Place *x = place(n, n->pool[e].ring, n->pool[e].at);
             for (u32 w = x->wait; w != NONE; w = n->wait[w].next)
                 if (n->wait[w].from == n->pend[j].contact) {
                     u32 k = n->pool[e].count < n->wait[w].count ? n->pool[e].count : n->wait[w].count;
@@ -477,10 +483,15 @@ u32 net_write(Net *n, u32 r, u32 *out, u32 most) {
 /* A wide boundary. The world sets every ring of r at once: each landing that waited is judged on its own ring, and a contact left
  * holding no place reaches, after the last of them, where `spread` says. One count enters on each, and what waited there goes on. */
 void net_frame(Net *n, const u32 *r, const u32 *at, u32 w, Spread *spread) {
-    for (u32 i = 0; i < w; i++) n->ring[r[i]].brush = at[i], lose_way(n, r[i], at[i]);
+    HELD_ADD(&n->frames, n->frames, 1u, "the frames heard");
+    for (u32 i = 0; i < w; i++) n->ring[r[i]].brush = at[i], n->ring[r[i]].heard = n->frames;
+    lose_way(n, NONE, 0);
     for (u32 j = 0; j < n->npend; j++) {
         u32 c = n->pend[j].contact;
-        for (u32 i = 0; i < w; i++) net_wear(n, c, n->pool + n->pend[j].from, n->pend[j].n, r[i], at[i]);
+        for (u32 e = n->pend[j].from; e < n->pend[j].from + n->pend[j].n; e++) {
+            const Ring *g = &n->ring[n->pool[e].ring];
+            if (g->heard == n->frames) net_wear(n, c, n->pool + e, 1, n->pool[e].ring, g->brush);
+        }
         if (n->learn && n->contact[c].n == 0) spread(n, c, r, at, w), n->contact[c].changed++;
     }
     n->npend = n->npool = 0;

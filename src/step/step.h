@@ -13,9 +13,10 @@
 
 #define NONE UINT32_MAX /* no ring, no place, no contact */
 
-typedef struct { u32 base, len, brush, start, world, first, seg; Count turns; } Ring; /* world: a boundary ring, whose brush the world
+typedef struct { u32 base, len, brush, start, world, first, seg, heard; Count turns; } Ring; /* world: a boundary ring, whose brush the world
                                                 * sets; first: where her first count to land on it since then landed, NONE if none;
-                                                * seg: the last segment that came to it, under regions;
+                                                * seg: the last segment that came to it, under regions; heard: the last frame
+                                                * that set it;
                                                 * turns: the ring's winding, its whole turns from start */
 typedef struct { u32 from, count, next; } Wait;  /* counts that came by contact `from`, landed and not yet met */
 typedef struct { u32 into, out, next; } Road;    /* counts that came by contact `into` go on by contact `out` */
@@ -23,8 +24,9 @@ typedef struct {
     u32 lying, stray, out, since;                /* lying: met and staying on a rest; stray: landed on the boundary where the world
                                                   * did not come, its road lost; out: the plain road, for counts that came by none;
                                                   * since: on the boundary, her counts landed here since the world last set it */
-    u32 wait, road;                              /* first of its waits, by the contact they came by in its order, and of its roads:
-                                                  * one for each road that comes in and has gone on from here; NONE if none */
+    u32 wait, road;                              /* first of its waits, by the contact they came by in its order, and of its roads,
+                                                  * by the contact they came in by: one for each road that comes in and has gone on
+                                                  * from here; NONE if none */
 } Place;
 typedef struct { u32 ring, at, depth, gap, noted, taken, slot, moment; } Reach; /* gap: how far ahead of the brush its counts last
                                                   * landed; taken: its counts this round; slot: used while dealing; moment: when it
@@ -35,6 +37,7 @@ typedef struct { Reach *reach; u32 n, cap, i, ring, moments, held, seg, turn; u6
                                                   * seg, turn: the segment it deals in under the regions schedule, and its pile's turn */
 typedef struct { u32 ring, at, count; } Landing;
 typedef struct { u32 contact, count; } Pile;
+typedef struct { u32 contact, count, deepest; } Going; /* a pile leaving a place, with its road's deepest depth as the meet read it */
 typedef struct { u32 contact, from, n; } Pending; /* a pile's landings on the boundary, kept in the pool from `from` */
 typedef struct { u32 has, deepest; } View;        /* what a meet reads of a road's contact: whether it reaches, and how deep */
 typedef struct { u32 ring, at; View after; } Came; /* under regions: where a pile's ring's brush came, and its contact once judged there */
@@ -46,7 +49,7 @@ typedef struct {
     Place *place;     u32 nplaces, placecap;
     Contact *contact; u32 ncontacts, contactcap;
     Pile *queue;      u32 head, inflight, queuecap; /* piles in flight, taken in the order they left */
-    Pile *go;         u32 gocap;                    /* the piles leaving the place being met, before they are ordered */
+    Going *go;        u32 gocap;                    /* the piles leaving the place being met, before they are ordered */
     Wait *wait;       u32 nwait, waitcap, spare;    /* the pool of waits; spare: the first wait free for reuse */
     Road *road;       u32 nroad, roadcap;           /* the pool of roads */
     Landing *landed;  u32 nlanded, landedcap;       /* where the pile being dealt landed, in the order it first reached each place */
@@ -56,6 +59,7 @@ typedef struct {
     u32 *seen;        u32 nseen, seencap;           /* the boundary places her counts landed on since the world last set it, in order */
     u32 learn;        /* lines 5 and 6 run; an experiment may turn them off */
     u64 piles;        /* piles dealt */
+    u32 frames;       /* frames the world has set on a wide boundary */
     u32 regions;      /* the schedule: piles a segment at a time (reference/derive.py regions), or one at a time */
     u32 defer;        /* while a segment deals: counts landing on an inner ring wait for their pile's turn there */
     u32 segno, turn, now; /* the segment being taken; the pile whose meet is running (NONE outside a segment's meets), and its ring */
