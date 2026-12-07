@@ -66,8 +66,10 @@ class Contact:
 
     def deal(self, k):
         landed = defaultdict(int)
+        if not self.order:                   # a contact holding no place deals nothing: the pile is where it was
+            return landed
         k, self.held = k + self.held, 0
-        while k and self.order:
+        while k:
             j = self.i if self.runs else self.next()
             same = [q for q in self.order if self.moment[q] == self.moment[self.order[j]]]   # taken at one moment with it
             level = [self.order[j]] if self.runs else [q for q in same if self.taken.get(q, 0) < self.depth[q]]

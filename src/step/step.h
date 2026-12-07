@@ -13,22 +13,27 @@
 
 #define NONE UINT32_MAX /* no ring, no place, no contact */
 
-typedef struct { u32 base, len, brush, start, world; Count turns; } Ring; /* world: the boundary, whose brush the world sets;
-                                                                          * turns: the ring's winding, its whole turns from start */
+typedef struct { u32 base, len, brush, start, world, first; Count turns; } Ring; /* world: a boundary ring, whose brush the world
+                                                * sets; first: where her first count to land on it since then landed, NONE if none;
+                                                * turns: the ring's winding, its whole turns from start */
 typedef struct { u32 from, count, next; } Wait;  /* counts that came by contact `from`, landed and not yet met */
 typedef struct { u32 into, out, next; } Road;    /* counts that came by contact `into` go on by contact `out` */
 typedef struct {
-    u32 lying, stray, out;                       /* lying: met and staying on a rest; stray: landed on the boundary where the world
-                                                  * did not come, its road lost; out: the plain road, for counts that came by none */
+    u32 lying, stray, out, since;                /* lying: met and staying on a rest; stray: landed on the boundary where the world
+                                                  * did not come, its road lost; out: the plain road, for counts that came by none;
+                                                  * since: on the boundary, her counts landed here since the world last set it */
     u32 wait, road;                              /* first of its waits, by the contact they came by in its order, and of its roads:
                                                   * one for each road that comes in and has gone on from here; NONE if none */
 } Place;
-typedef struct { u32 ring, at, depth, gap, noted, taken, slot; } Reach; /* gap: how far ahead of the brush its counts last landed;
-                                                                         * taken: its counts this round; slot: used while dealing */
-typedef struct { Reach *reach; u32 n, cap, i; u64 changed, passed; } Contact; /* i: its position in the round, the place it tries next */
+typedef struct { u32 ring, at, depth, gap, noted, taken, slot, moment; } Reach; /* gap: how far ahead of the brush its counts last
+                                                  * landed; taken: its counts this round; slot: used while dealing; moment: when it
+                                                  * was taken, shared by places taken at once */
+typedef struct { Reach *reach; u32 n, cap, i, ring, moments, held; u64 changed, passed; } Contact; /* i: its position in the round,
+                                                  * the place it tries next; ring: the ring of the place it leaves, NONE if none;
+                                                  * held: a remainder too few for the places it came to, waiting for its next pile */
 typedef struct { u32 ring, at, count; } Landing;
 typedef struct { u32 contact, count; } Pile;
-typedef struct { u32 contact, from, n; } Pending; /* landings on the boundary, kept in the pool from `from` */
+typedef struct { u32 contact, from, n; } Pending; /* a pile's landings on the boundary, kept in the pool from `from` */
 
 typedef struct {
     Ring *ring;       u32 nrings, ringcap;
@@ -42,19 +47,25 @@ typedef struct {
     u32 *from;        u32 fromcap;                  /* the reach each of those landings is */
     Pending *pend;    u32 npend, pendcap;           /* landings on the boundary, judged when the world next sets its brush */
     Landing *pool;    u32 npool, poolcap;
+    u32 *seen;        u32 nseen, seencap;           /* the boundary places her counts landed on since the world last set it, in order */
     u32 learn;        /* lines 5 and 6 run; an experiment may turn them off */
-    u32 first;        /* where the first of her counts to land on the boundary since the world last set it landed; NONE if none */
+    u64 piles;        /* piles dealt */
 } Net;
+
+typedef void Spread(Net *n, u32 c, const u32 *r, const u32 *at, u32 w); /* where a contact holding no place reaches on a wide
+                                                  * boundary: the experimenter's, by net_take */
 
 void net_init(Net *n, u32 learn);
 void net_free(Net *n);
 u32 net_ring(Net *n, u32 len, u32 brush, u32 world);
 void net_arrivals(Count *a, const Net *n, u32 r);         /* a ring's arrivals, its time: its turns round, less its start */
 u32 net_contact(Net *n, u32 ring, u32 at);               /* the plain road of (ring, at); NONE for a contact that leaves no place */
-void net_reach(Net *n, u32 c, u32 ring, u32 at, u32 depth);
+void net_reach(Net *n, u32 c, u32 ring, u32 at, u32 depth);  /* one place more, taken after those it holds */
+void net_take(Net *n, u32 c, const u32 *ring, const u32 *at, u32 m); /* m places at depth one, taken at one moment */
 
 u32 net_next(Net *n, u32 c);                             /* the reach its next count lands on; a new round if every place is full */
 u32 net_deal(Net *n, u32 c, u32 k);                      /* line 1; returns the places landed on, which n->landed holds */
+void net_wear(Net *n, u32 c, const Landing *l, u32 nl, u32 r, u32 at); /* line 5 */
 u32 net_come(Net *n, u32 r);                             /* line 2; returns the place the brush came to */
 void net_meet(Net *n, u32 r, u32 at);                    /* lines 3 and 4 */
 u32 net_waiting(const Net *n, u32 r, u32 at);            /* the counts that landed on (r, at) and wait, strays with them */
@@ -62,9 +73,16 @@ void net_clear(Net *n, u32 r, u32 at);                   /* an experimenter's de
 void net_judge(Net *n, u32 c, const Landing *l, u32 nl, u32 r, u32 at); /* lines 5 and 6 */
 void net_run(Net *n);                                    /* the step, for every pile in flight */
 void net_send(Net *n, u32 c, u32 k);                     /* a pile of k counts leaves by contact c, and the step runs */
-void net_pend(Net *n, u32 c, u32 r);                     /* the landings on boundary ring r wait for the world's brush */
+void net_pend(Net *n, u32 c);                            /* the pile's landings on the boundary wait for the world */
 void net_world_sets(Net *n, u32 r, u32 at);              /* the world sets the boundary's brush; what waited is judged */
 void net_hear(Net *n, u32 r, u32 at);                    /* listening: the world sets the brush and one count enters there */
 u32 net_write(Net *n, u32 r, u32 *out, u32 most);        /* writing: her first count to land sets the brush; returns how many */
+
+/* A wide boundary (experiment 10, proposed): the w boundary rings r are set at once. Writing picks on each ring the place her first
+ * count landed on, or (`most`) the one most of hers landed on, or picks nothing: then every place she landed on meets, and a frame is
+ * the landings, ring by ring (`frame` holds them, `size` how many each frame has). Each returns the frames written. */
+void net_frame(Net *n, const u32 *r, const u32 *at, u32 w, Spread *spread);
+u32 net_write_frames(Net *n, const u32 *r, u32 w, u32 most, u32 by_most, u32 *out);
+u32 net_write_superposed(Net *n, u32 most, Landing *frame, u32 *size);
 
 #endif

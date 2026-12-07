@@ -4,6 +4,7 @@
  *   experiments            prints the lines of reference/OUTCOMES.txt
  *   experiments carriers   what a word would drop or have to hold: the lines of reference/CARRIERS.txt
  *   experiments time       experiment 3 measured: the time for a step with a thousand to a million contacts
+ *   experiments wide       experiment 10, proposed: a wide boundary, the lines of reference/WIDE.txt
  *
  * Everything here is the experimenter's: the rings and contacts each experiment builds, the tick that stands for a steady stream
  * of arrivals from elsewhere (experiments 1 and 5), and in experiment 4 the clock set back, the boundary's guesses cleared and
@@ -192,7 +193,7 @@ static void hear(Clock *k, unsigned char ch) {
     if (n->place[x].out == NONE) net_contact(n, k->C, p);
     u32 c = n->place[x].out;
     if (net_deal(n, c, m) == 0) n->place[x].lying += m;
-    net_pend(n, c, k->W);
+    net_pend(n, c);
 }
 
 static void address(char *out, const char *text, u32 back, u32 twice, const char *then) {
@@ -363,8 +364,92 @@ static void two_back(const char *prompt) {
     net_free(&n);
 }
 
+/* Experiment 10 (proposed). A wide boundary of eight receptors, each a ring of 256 places whose brush the world sets, all at once each
+ * frame: a bar moving right, the same bar moving left or mirrored, two bars crossing. She hears the frames `laps` times and the first
+ * once more, then writes. Where a contact holding no place reaches is the experimenter's: its own receptor, its neighbours too, or
+ * every receptor; one at a time in the receptors' order (`listed`), or outward, a distance at a moment, both ways at once. */
+static const char *scope;
+static int together;
+
+static void spread(Net *n, u32 c, const u32 *r, const u32 *at, u32 w) {
+    u32 i = n->contact[c].ring, lo = 0, hi = w, rr[8], aa[8];
+    if (i != NONE && scope[0] == 'o') lo = i, hi = i + 1;
+    if (i != NONE && scope[0] == 'n') lo = i ? i - 1 : 0, hi = i + 2 < w ? i + 2 : w;
+    for (u32 d = 0; d < w; d++) {               /* d receptors away; listed: every one alone, in order */
+        u32 m = 0;
+        for (u32 y = lo; y < hi; y++)
+            if (i == NONE || !together ? d == 0 : y + d == i || y == i + d) rr[m] = r[y], aa[m++] = at[y];
+        for (u32 j = 0; j < m && !together; j++) net_take(n, c, rr + j, aa + j, 1);
+        if (m && together) net_take(n, c, rr, aa, m);
+    }
+}
+
+static char frames[4][8][9];                    /* right, left, mirror, cross */
+
+static void wide(u32 s, const char *name, u32 laps, const char *kind, const char *writing) {
+    Net n;
+    net_init(&n, 1);
+    scope = kind;
+    u32 r[8], at[8], heard = laps * 8 + 1, nf, out[64], size[8], fig = 0, on = 0, ahead = 0, held = 0;
+    for (u32 i = 0; i < 8; i++) r[i] = net_ring(&n, 256, 0, 1);
+    for (u32 t = 0; t < heard; t++) {
+        for (u32 i = 0; i < 8; i++) at[i] = (unsigned char)frames[s][t % 8][i];
+        net_frame(&n, r, at, 8, spread);
+    }
+    u64 piles = n.piles;
+    if (writing[0] == 's') {
+        Landing *f = malloc(8 * 8 * 256 * sizeof *f), *l = f;
+        nf = net_write_superposed(&n, 8, f, size);
+        for (u32 t = 0; t < nf; l += size[t++])
+            for (u32 e = 0; e < size[t]; e++) {
+                if (l[e].at != '#') continue;
+                fig += l[e].count;
+                on += frames[s][(t + 1) % 8][l[e].ring] == '#' ? l[e].count : 0;
+                ahead += frames[s][(t + 2) % 8][l[e].ring] == '#' ? l[e].count : 0;
+            }
+        for (u32 c = 0; c < n.ncontacts; c++) held += n.contact[c].held;
+        printf("wide %s laps=%u reach=%s dealt=%s writing=superposed figure_on_truth=%u/%u figure_a_frame_early=%u/%u frames=%u "
+               "piles/frame=%llu/%u waiting=%u\n", name, laps, kind, together ? "together" : "listed", on, fig, ahead, fig, nf,
+               (unsigned long long)piles, heard, held);
+        free(f);
+    } else {
+        nf = net_write_frames(&n, r, 8, 8, writing[0] == 'm', out);
+        u32 right = 0, whole = 0, roads = 0, places = 0;
+        for (u32 t = 0; t < nf; t++) {
+            u32 same = 0;
+            for (u32 i = 0; i < 8; i++) same += out[t * 8 + i] == (unsigned char)frames[s][(t + 1) % 8][i];
+            right += same, whole += same == 8;
+        }
+        for (u32 c = 0; c < n.ncontacts; c++) roads += n.contact[c].n > 0, places += n.contact[c].n;
+        printf("wide %s laps=%u reach=%s writing=%s right=%u/64 whole=%u/8 roads=%u places=%u piles/frame=%llu/%u wrote=", name, laps,
+               kind, writing, right, whole, roads, places, (unsigned long long)piles, heard);
+        for (u32 t = 0; t < nf && t < 3; t++)
+            for (u32 i = 0; i < 8; i++) printf("%s%c", t && !i ? "|" : "", out[t * 8 + i] == NONE ? '_' : (char)out[t * 8 + i]);
+        putchar('\n');
+    }
+    net_free(&n);
+}
+
+static void wides(void) {
+    for (u32 t = 0; t < 8; t++)
+        for (u32 j = 0; j < 8; j++) {
+            frames[0][t][j] = j == t ? '#' : '.';
+            frames[1][t][j] = j == (8 - t) % 8 ? '#' : '.';
+            frames[2][t][j] = j == 7 - t ? '#' : '.';
+            frames[3][t][j] = j == t || j == (8 - t) % 8 ? '#' : '.';
+        }
+    static const char *kinds[3] = {"own", "near", "all"}, *names[4] = {"right", "left", "mirror", "cross"};
+    static const u32 first[3] = {0, 1, 3}, then[3] = {0, 2, 3};
+    for (u32 s = 0; s < 3; s++)
+        for (u32 k = 0; k < 3; k++) wide(first[s], names[first[s]], 4, kinds[k], "first"), wide(first[s], names[first[s]], 4, kinds[k], "most");
+    for (together = 0; together < 2; together++)
+        for (u32 s = 0; s < 3; s++)
+            for (u32 k = 0; k < 3; k++) wide(then[s], names[then[s]], 8, kinds[k], "superposed");
+}
+
 int main(int argc, char **argv) {
     if (argc == 2 && !strcmp(argv[1], "time")) { deposit_time(); return 0; }
+    if (argc == 2 && !strcmp(argv[1], "wide")) { wides(); return 0; }
     carriers_only = argc == 2 && !strcmp(argv[1], "carriers");
     static const u32 pairs[7][2] = {{6, 7}, {13, 7}, {9, 5}, {5, 5}, {5, 7}, {4, 6}, {7, 5}};
     for (u32 i = 0; i < 7; i++) two_rings(pairs[i][0], pairs[i][1]);
