@@ -60,7 +60,7 @@ with the Rust machines (`crates/`) is `8d019d50`.
 
 ## Building and checking
 
-Bash, with CUDA at `PATH=/opt/cuda/bin:$PATH`.
+Bash, and clang for the C23 library on both media.
 
 - Any change: `bash tools/gate.sh`, on any machine. It builds the library with every warning an error, holds the outcomes three ways
   (`make check`: the reference, the programs, the programs under the sanitizers), reads the bounds off the code, and checks links,

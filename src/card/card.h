@@ -4,8 +4,8 @@
  * kernels call the same steps its C calls), and what crosses is lists of words in both directions. The driver library is opened when a
  * program asks for the card, so a machine with no card builds and checks everything else, and nothing of NVIDIA's is linked.
  *
- * Each module's kernels are compiled by nvcc to PTX (build/card/<module>.ptx, `make card`), which the driver compiles for the card it
- * finds. Every call succeeds or stops the program with the driver's reason; a card that does not answer is reported, not guessed at.
+ * Each module's kernels (`<module>.card.c`, plain C23 like the rest) are compiled by clang to PTX (build/card/<module>.ptx, `make
+ * card`), which the driver compiles for the card it finds. Every call succeeds or stops the program with the driver's reason; a card that does not answer is reported, not guessed at.
  */
 #ifndef CARD_H
 #define CARD_H

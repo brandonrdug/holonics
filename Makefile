@@ -1,28 +1,28 @@
-# The library and its programs (docs/NETWORK.md). Every module is a directory of src/ holding its header, its C and its card kernels;
-# every program in programs/ is linked against all of them. Nothing is installed and nothing outside build/ is written.
+# The library and its programs (docs/NETWORK.md). Every module is a directory of src/ holding its header, its C and its card kernels
+# (<module>.card.c), all C23, which clang builds for both media; every program in programs/ is linked against the library.
 #
 #   make              the programs; every warning an error, an implicit narrowing or change of sign among them
 #   make check        the lines held three ways: the reference arithmetic, the programs, the programs under the sanitizers; and the
-#                     card's kernels compiled, where nvcc stands
+#                     card's kernels compiled
 #   make card         the card's kernels, one PTX image a module (build/card/<module>.ptx), which the driver compiles for its card
 #   make check-card   the programs' lines with their card steps run on the card, which must be the same lines
 #   make clean        removes build/
 
-CC        := cc
-NVCC      := $(or $(shell command -v nvcc 2>/dev/null),$(wildcard /opt/cuda/bin/nvcc))
-CARD_ARCH := compute_89
+CC        := clang
+CARD_ARCH := sm_89
 WARN      := -Wall -Wextra -Werror -Wconversion -Wsign-conversion
-CFLAGS    := -std=c11 -O2 $(WARN) -Isrc
-SANITIZE  := -std=c11 -O1 -g $(WARN) -Isrc -fsanitize=address,undefined -fno-sanitize-recover=all
+CFLAGS    := -std=c23 -O2 $(WARN) -Isrc
+SANITIZE  := -std=c23 -O1 -g $(WARN) -Isrc -fsanitize=address,undefined -fno-sanitize-recover=all
+CARDFLAGS := -std=c23 -O2 $(WARN) -Isrc -ffreestanding --target=nvptx64-nvidia-cuda -march=$(CARD_ARCH)
 LDLIBS    := -ldl
 
-LIB      := $(wildcard src/*/*.c)
+KERNELS  := $(wildcard src/*/*.card.c)
+LIB      := $(filter-out $(KERNELS),$(wildcard src/*/*.c))
 HEADERS  := $(wildcard src/*/*.h)
-KERNELS  := $(wildcard src/*/*.cu)
-IMAGES   := $(addprefix build/card/,$(notdir $(KERNELS:.cu=.ptx)))
+IMAGES   := $(addprefix build/card/,$(notdir $(KERNELS:.card.c=.ptx)))
 PROGRAMS := experiments numbers
 
-vpath %.cu $(sort $(dir $(KERNELS)))
+vpath %.card.c $(sort $(dir $(KERNELS)))
 
 all: $(PROGRAMS:%=build/%)
 
@@ -34,13 +34,13 @@ build/sanitized/%: programs/%.c $(LIB) $(HEADERS)
 	@mkdir -p build/sanitized
 	$(CC) $(SANITIZE) -o $@ $< $(LIB) $(LDLIBS)
 
-build/card/%.ptx: %.cu $(HEADERS)
+build/card/%.ptx: %.card.c $(HEADERS)
 	@mkdir -p build/card
-	$(NVCC) -ptx -arch=$(CARD_ARCH) -Isrc -Werror all-warnings -o $@ $<
+	$(CC) $(CARDFLAGS) -S -o $@ $<
 
 card: $(IMAGES)
 
-check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) $(if $(NVCC),card)
+check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) card
 	python3 reference/derive.py | diff - reference/OUTCOMES.txt
 	build/experiments | diff - reference/OUTCOMES.txt
 	build/sanitized/experiments | diff - reference/OUTCOMES.txt
