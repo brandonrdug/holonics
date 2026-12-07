@@ -62,7 +62,7 @@ typedef struct { char name[16]; Count turns; } Wound;
 
 static int by_name(const void *a, const void *b) { return strcmp(((const Wound *)a)->name, ((const Wound *)b)->name); }
 
-static void report(const Net *n, const char *line, const char *names) {
+static void report(Net *n, const char *line, const char *names) {
     if (!carriers_only) { fprintf(out, "%s\n", line); return; }
     u32 spaces = 0, i = 0, nw = 0, still = 0, deepest = 0, pile = 0;
     u64 kept = 0;
@@ -87,6 +87,7 @@ static void report(const Net *n, const char *line, const char *names) {
         for (u32 j = 0; j < n->contact[c].n; j++) deepest = n->contact[c].reach[j].depth > deepest ? n->contact[c].reach[j].depth : deepest;
     for (u32 r = 0; r < n->nrings; r++)
         for (u32 x = n->ring[r].base; x < n->ring[r].base + n->ring[r].len; x++) {
+            net_settle(n, r, x - n->ring[r].base);  /* one wait a contact, so a pile is all one contact's counts */
             const Place *p = &n->place[x];
             const Wait *w = n->ring[r].wait;
             pile = p->lying > pile ? p->lying : pile, pile = p->stray > pile ? p->stray : pile, kept += (u64)p->lying + p->stray;

@@ -79,18 +79,52 @@ void net_take(Net *n, u32 c, const u32 *ring, const u32 *at, u32 m) {
 
 static Place *place(Net *n, u32 r, u32 at) { return &n->place[n->ring[r].base + at]; }
 
-/* Counts that came by contact c land on x, a place of ring g, and wait there, kept by c, the contacts in their order. */
+/* Counts that came by contact c land on x, a place of ring g, and wait there, kept by c. A wait is put first on the place's list,
+ * or joins the first if it came by the same contact; the list is put in its contacts' order, one wait a contact, when it is read. */
 static void wait_on(Ring *g, Place *x, u32 c, u32 k) {
-    u32 prev = NONE, w = x->wait;
-    for (; w != NONE && g->wait[w].from < c; w = g->wait[w].next) prev = w;
+    u32 w = x->wait;
     if (w != NONE && g->wait[w].from == c) { HELD_ADD(&g->wait[w].count, g->wait[w].count, k, "a waiting pile"); return; }
     u32 e = g->spare;
     if (e != NONE) g->spare = g->wait[e].next;
     else g->wait = grow(g->wait, &g->waitcap, g->nwait + 1, sizeof *g->wait), e = g->nwait++;
     g->wait[e] = (Wait){c, k, w};
-    if (prev == NONE) x->wait = e;
-    else g->wait[prev].next = e;
+    x->wait = e;
 }
+
+static u32 merged(Wait *w, u32 a, u32 b) {      /* two lists in their contacts' order, as one */
+    u32 head = NONE, *tail = &head;
+    while (a != NONE && b != NONE)
+        if (w[b].from < w[a].from) *tail = b, tail = &w[b].next, b = w[b].next;
+        else *tail = a, tail = &w[a].next, a = w[a].next;
+    *tail = a != NONE ? a : b;
+    return head;
+}
+
+/* The waits on x in their contacts' order, those of one contact joined: a merge sort of the list, its runs kept in bins by length. */
+static void settle(Ring *g, Place *x) {
+    u32 bin[33], top = 0, e = x->wait;
+    while (e != NONE && g->wait[e].next != NONE && g->wait[g->wait[e].next].from >= g->wait[e].from) e = g->wait[e].next;
+    if (e == NONE || g->wait[e].next == NONE) goto join;    /* already in order */
+    for (e = x->wait; e != NONE;) {
+        u32 run = e, i = 0;
+        e = g->wait[e].next, g->wait[run].next = NONE;
+        for (; i < top && bin[i] != NONE; i++) run = merged(g->wait, run, bin[i]), bin[i] = NONE;
+        if (i == top) top++;
+        bin[i] = run;
+    }
+    x->wait = NONE;
+    for (u32 i = 0; i < top; i++)
+        if (bin[i] != NONE) x->wait = merged(g->wait, x->wait, bin[i]);
+join:
+    for (e = x->wait; e != NONE && g->wait[e].next != NONE;) {
+        u32 f = g->wait[e].next;
+        if (g->wait[f].from != g->wait[e].from) { e = f; continue; }
+        HELD_ADD(&g->wait[e].count, g->wait[e].count, g->wait[f].count, "a waiting pile");
+        g->wait[e].next = g->wait[f].next, g->wait[f].next = g->spare, g->spare = f;
+    }
+}
+
+void net_settle(Net *n, u32 r, u32 at) { settle(&n->ring[r], place(n, r, at)); }
 
 u32 net_waiting(const Net *n, u32 r, u32 at) {
     const Ring *g = &n->ring[r];
@@ -235,6 +269,7 @@ static void meet(Net *n, Core *h, u32 r, u32 at, u32 born) {
     Place *x = place(n, r, at);
     Ring *g = &n->ring[r];
     if (!x->lying && !x->stray && x->wait == NONE) return;
+    settle(g, x);
     u32 plain, ng = 0, e = x->road, before = NONE;  /* the waits and the roads are both in their contacts' order: one walk */
     HELD_ADD(&plain, x->lying, x->stray, "a plain pile");
     x->lying = x->stray = 0;
@@ -338,10 +373,11 @@ static void lose_way(Net *n, u32 r, u32 at) {
             if (r == NONE ? g->heard != n->frames || n->pool[e].at == g->brush : n->pool[e].ring != r || n->pool[e].at == at) continue;
             Place *x = place(n, n->pool[e].ring, n->pool[e].at);
             Wait *pool = n->ring[n->pool[e].ring].wait;
-            for (u32 w = x->wait; w != NONE; w = pool[w].next)
+            u32 left = n->pool[e].count;
+            for (u32 w = x->wait; w != NONE && left; w = pool[w].next)
                 if (pool[w].from == n->pend[j].contact) {
-                    u32 k = n->pool[e].count < pool[w].count ? n->pool[e].count : pool[w].count;
-                    pool[w].count -= k;
+                    u32 k = left < pool[w].count ? left : pool[w].count;
+                    pool[w].count -= k, left -= k;
                     HELD_ADD(&x->stray, x->stray, k, "a stray pile");
                 }
         }
