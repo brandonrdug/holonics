@@ -19,6 +19,7 @@ not part of the library: each sets up an experiment, a world or a reading, runs 
 | `group` | Rings Z/d with a step that keeps its winding; products of rings and the Chinese remainder theorem with mixed-radix reconstruction; the dihedral reading of a ring (a rotation is the brush, a reflection the return); the twisted ring; shears. | Cyclic and dihedral groups; Krohn and Rhodes for machines; [`RadixItinerary`](../lean/HolonicsResearch/Mathematics/RadixItinerary.lean), [`ResidueStacks`](../lean/HolonicsResearch/Mathematics/ResidueStacks.lean), [`PairResonance`](../lean/Holonics/Geometry/PairResonance.lean) | |
 | `graph` | Rings, places, contacts and reaches in pools linked by index and addressed by place, never by a hash; roads as the line graph; loops; classes by future; growth that maps the old shape onto the new. | Incidence structures, path algebras, Nerode classes, causal states (Crutchfield) | |
 | `step` | The six lines: land, come, meet, go on, wear, reach; listening and writing. | [The law](THE_LAW.md) | [`src/step`](../src/step/step.h), December 7 |
+| `cores` | The processor's half: a crew of threads, one pinned to each physical core, that runs a phase's parts at once; each part owns what it touches (a contact, a ring), so the result is the same on any number of cores. | Bulk-synchronous phases (Valiant); owner computes | [`src/cores`](../src/cores/cores.h), December 7 |
 | `card` | The card's half: its kernels, the driver opened at run time, the port, the schedule that keeps both media busy, and the parity harness that holds the two halves equal. | | [`src/card`](../src/card/card.h): the port, December 7 |
 | `store` | The state on disk: tensors of counts with their shapes and their widths named in a header, written new and never over. | | |
 
@@ -62,7 +63,8 @@ piles at 8 receptors, 680 at 32, 10,000 at 128 and 40,000 at 256 (`SCALE.txt` to
 3. A wide boundary (experiment 10): the world sets many receptors at once, which gives the media width, about 80 piles a frame on
    eight receptors against 1.3 a symbol of text. Built December 7; the C prints `WIDE.txt` in 0.1 s, the reference in 2.
 4. The step on every core and on the card: regions in the derived order, a core group a half; the sweep over waiting counts at
-   arrivals, with the port and the parity harness.
+   arrivals, with the port and the parity harness. The cores built December 7: a segment's deal and judging split by contact,
+   its waits and meets by ring, a frame's judging by contact and its meets by ring; every line the same on any number of cores.
 5. `group` and `graph`, with the experiments of December 7 (loops, classes by future, merging on an agreeing lap, colour through a
    crossing) as programs.
 6. `store`, then her first run again on both media.

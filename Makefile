@@ -2,8 +2,8 @@
 # (<module>.card.c), all C23, which clang builds for both media; every program in programs/ is linked against the library.
 #
 #   make              the programs; every warning an error, an implicit narrowing or change of sign among them
-#   make check        the lines held three ways: the reference arithmetic, the programs, the programs under the sanitizers; and the
-#                     card's kernels compiled
+#   make check        the lines held three ways: the reference arithmetic, the programs, the programs under the sanitizers; with
+#                     the step's phases split over every core, plain and under the thread sanitizer; and the card's kernels compiled
 #   make card         the card's kernels, one PTX image a module (build/card/<module>.ptx), which the driver compiles for its card
 #   make check-card   the programs' lines with their card steps run on the card, which must be the same lines
 #   make clean        removes build/
@@ -13,8 +13,9 @@ CARD_ARCH := sm_89
 WARN      := -Wall -Wextra -Werror -Wconversion -Wsign-conversion
 CFLAGS    := -std=c23 -O2 $(WARN) -Isrc
 SANITIZE  := -std=c23 -O1 -g $(WARN) -Isrc -fsanitize=address,undefined -fno-sanitize-recover=all
+THREADED  := -std=c23 -O1 -g $(WARN) -Isrc -fsanitize=thread
 CARDFLAGS := -std=c23 -O2 $(WARN) -Isrc -ffreestanding --target=nvptx64-nvidia-cuda -march=$(CARD_ARCH)
-LDLIBS    := -ldl
+LDLIBS    := -ldl -pthread
 
 KERNELS  := $(wildcard src/*/*.card.c)
 LIB      := $(filter-out $(KERNELS),$(wildcard src/*/*.c))
@@ -34,13 +35,17 @@ build/sanitized/%: programs/%.c $(LIB) $(HEADERS)
 	@mkdir -p build/sanitized
 	$(CC) $(SANITIZE) -o $@ $< $(LIB) $(LDLIBS)
 
+build/threaded/%: programs/%.c $(LIB) $(HEADERS)
+	@mkdir -p build/threaded
+	$(CC) $(THREADED) -o $@ $< $(LIB) $(LDLIBS)
+
 build/card/%.ptx: %.card.c $(HEADERS)
 	@mkdir -p build/card
 	$(CC) $(CARDFLAGS) -S -o $@ $<
 
 card: $(IMAGES)
 
-check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) card
+check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) build/threaded/experiments card
 	python3 reference/derive.py | diff - reference/OUTCOMES.txt
 	python3 reference/derive.py regions | diff - reference/OUTCOMES.txt
 	python3 reference/derive.py width | diff - reference/WIDTH.txt
@@ -56,6 +61,13 @@ check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) card
 	python3 reference/derive.py scale | diff - reference/SCALE.txt
 	build/experiments scale | diff - reference/SCALE.txt
 	build/sanitized/experiments scale | diff - reference/SCALE.txt
+	build/experiments cores | diff - reference/OUTCOMES.txt
+	build/experiments cores wide | diff - reference/WIDE.txt
+	build/experiments cores scale | diff - reference/SCALE.txt
+	build/threaded/experiments cores | diff - reference/OUTCOMES.txt
+	build/threaded/experiments cores wide | diff - reference/WIDE.txt
+	build/threaded/experiments cores widths | diff - reference/WIDTH.txt
+	build/threaded/experiments cores scale | diff - reference/SCALE.txt
 	python3 reference/derive.py carriers | diff - reference/CARRIERS.txt
 	build/experiments carriers | diff - reference/CARRIERS.txt
 	build/sanitized/experiments carriers | diff - reference/CARRIERS.txt

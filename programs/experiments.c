@@ -8,6 +8,7 @@
  *   experiments widths     the segments each experiment's piles make under the regions schedule: reference/WIDTH.txt
  *   experiments scale      how wide those segments get as a wide boundary widens: reference/SCALE.txt
  *   experiments regions .. any of these with every network on the regions schedule
+ *   experiments cores ..   the same, its phases split over a thread on each physical core (cores=N: at most N)
  *
  * Everything here is the experimenter's: the rings and contacts each experiment builds, the tick that stands for a steady stream
  * of arrivals from elsewhere (experiments 1 and 5), and in experiment 4 the clock set back, the boundary's guesses cleared and
@@ -253,7 +254,7 @@ static void address(char *out, const char *text, u32 back, u32 twice, const char
         u32 p = (k.n.ring[k.C].brush + (back ? d - 1 : 1)) % d, c = k.n.place[k.n.ring[k.C].base + p].out;
         k.n.ring[k.C].brush = p;
         u32 nl = c == NONE ? 0 : net_deal(&k.n, c, 1);
-        for (u32 e = 0; e < nl; e++) out[o++] = (char)k.n.landed[e].at;
+        for (u32 e = 0; e < nl; e++) out[o++] = (char)k.n.core[0].landed[e].at;
         if (!nl) out[o++] = '_';
         clear(&k);
     }
@@ -508,6 +509,10 @@ static void scale(void) {
 int main(int argc, char **argv) {
     out = stdout;
     if (argc > 1 && !strcmp(argv[1], "regions")) net_regions = 1, argc--, argv++;
+    if (argc > 1 && !strncmp(argv[1], "cores", 5)) {      /* cores, or cores=N: the regions schedule split over the cores */
+        net_regions = 1, net_crew = crew_open(argv[1][5] == '=' ? (u32)atoi(argv[1] + 6) : 0), argc--, argv++;
+        fprintf(stderr, "cores=%u\n", crew_size(net_crew));
+    }
     if (argc == 2 && !strcmp(argv[1], "time")) { deposit_time(); return 0; }
     if (argc == 2 && !strcmp(argv[1], "wide")) { wides(); return 0; }
     if (argc == 2 && !strcmp(argv[1], "scale")) { scale(); return 0; }
