@@ -2,7 +2,7 @@
 
 **Status, November 7:** a historical supplement. Its mathematics (§§1–5) stays cited by the guides
 and records; its consumer table, briefs and issue drafts (§§6–8) are the October 4 record.
-[THE_REBUILD](THE_REBUILD.md) holds the order and [CONSTRUCTION_STATE](../../CONSTRUCTION_STATE.md)
+[THE_REBUILD](THE_REBUILD.md) holds the order and [CONSTRUCTION_STATE](https://github.com/brandonrdug/holonics/blob/fd10fe83/CONSTRUCTION_STATE.md)
 the position. The pause recorded below ended on October 8, when the lead passed to Claude, with
 Epime coordinating and reviewing.
 
@@ -871,7 +871,7 @@ Remove an unconsumed superseded realization together with those registrations; r
 attempts and receipts needed by the present audit. Compatibility aliases are not used to reopen
 retired saves. A whole configuration from history is restored as an attempt beside the one that
 stands, to be read, and never as a silent replacement of it
-([CLAUDE.md, a past configuration is an instruction](../../CLAUDE.md#past-configurations); amended
+([CLAUDE.md, a past configuration is an instruction](https://github.com/brandonrdug/holonics/blob/fd10fe83/CLAUDE.md#past-configurations); amended
 November 18, where this sentence had barred a wholesale restore of pre-reset crates). The separate cleanup work owns actual
 retirement patches; this foundation adds no parallel Rust learner, new proof axiom or code owner.
 

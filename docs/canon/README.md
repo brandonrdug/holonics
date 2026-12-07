@@ -29,7 +29,7 @@ part or a word by its name or its history. Where a governing law of [CLAUDE.md](
 states the same refusal with its reason (precision, retention, no catered machinery, stores and
 caches), that law governs and is applied by its test; where none does, the passage is evidence,
 and what it names may be taken up again as an attempt
-([a past configuration is an instruction](../../CLAUDE.md#past-configurations)). The canon said
+([a past configuration is an instruction](https://github.com/brandonrdug/holonics/blob/fd10fe83/CLAUDE.md#past-configurations)). The canon said
 as much of itself: a ban is on the jurisdiction, never on the word
 ([TABLET_THE_RESONANCE](TABLET_THE_RESONANCE.md), [THE_HOLOBROCHOS_SPINE](THE_HOLOBROCHOS_SPINE.md)).
 
@@ -48,7 +48,7 @@ standard in force; CLAUDE.md cites it.
 | Receivers, receipts and the Holarchy | [RECEIVER_HOLARCHY](../RECEIVER_HOLARCHY.md) |
 | Winding, carry, helices and notation | [WINDING_CARRY_AND_PLACEMENT](../WINDING_CARRY_AND_PLACEMENT.md), [HELICAL_GEOMETRY](../HELICAL_GEOMETRY.md), [HOLONIC_NOTATION](../HOLONIC_NOTATION.md) |
 | Constraint modes, fluids, mass–energy and the formal framework | [CONSTRAINT_MODES_AND_RECEIVER_FACES](../CONSTRAINT_MODES_AND_RECEIVER_FACES.md), [HOLONIC_FLUID_CONSTRUCTION](../HOLONIC_FLUID_CONSTRUCTION.md), [FLUID_REFLECTION_AND_CONCENTRATED_INTERIORS](../FLUID_REFLECTION_AND_CONCENTRATED_INTERIORS.md), [MASS_ENERGY_AND_CAUSAL_TRANSPORT](../MASS_ENERGY_AND_CAUSAL_TRANSPORT.md), [FORMAL_FRAMEWORK](../FORMAL_FRAMEWORK.md) |
-| The line and the order of work; the current position | [THE_REBUILD](../plans/THE_REBUILD.md); [CONSTRUCTION_STATE](../../CONSTRUCTION_STATE.md) |
+| The line and the order of work; the current position | [THE_REBUILD](../plans/THE_REBUILD.md); [CONSTRUCTION_STATE](https://github.com/brandonrdug/holonics/blob/fd10fe83/CONSTRUCTION_STATE.md) |
 | Formal statements | [`lean/`](../../lean/README.md): `Holonics.Framework` and the research umbrella |
 | Executable law | `crates/engine` (the law and its host reference), `crates/engine-cuda` (the card), `crates/athena` (the commands); [THE_ENGINE](../THE_ENGINE.md) |
 | Research routes and withdrawn claims | [records README](../../research/records/README.md); [RETRACTIONS](../RETRACTIONS.md) |

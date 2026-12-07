@@ -3,7 +3,7 @@
 **Status: December 3.** This plan is the construction's one order: the steps with their issues and
 done conditions, the campaign under way, and the rules every step keeps. The laws live in their
 guides and owners ([the elementary objects](../ELEMENTARY_OBJECTS.md), [THE_MACHINE](../THE_MACHINE.md)),
-[CONSTRUCTION_STATE](../../CONSTRUCTION_STATE.md) is the position, and dated records hold the
+[CONSTRUCTION_STATE](https://github.com/brandonrdug/holonics/blob/fd10fe83/CONSTRUCTION_STATE.md) is the position, and dated records hold the
 derivations and the measurements.
 
 The plan was rewritten on November 7 as the current order, at Brandon's word that the construction
@@ -84,7 +84,7 @@ GSM8K's test split is the held yardstick and is never trained. The code passage 
 line before it. By November 24 the passage was the wide store (the registers of open text, the
 curated collection, the Lean and the theory); from November 25 the store holds a slice of sampled
 wave, and from November 26 a slice's joined passages are heard whole; and the terrain's worlds have
-grown beside the arithmetic world. [CONSTRUCTION_STATE](../../CONSTRUCTION_STATE.md) names each with its record.
+grown beside the arithmetic world. [CONSTRUCTION_STATE](https://github.com/brandonrdug/holonics/blob/fd10fe83/CONSTRUCTION_STATE.md) names each with its record.
 
 **The engine.** The line trains through `holonics_engine::field` in `crates/engine`, its card
 realization `holonics_engine_cuda::hnn::field` in `crates/engine-cuda` and the commands of
@@ -119,7 +119,7 @@ before the read and scored, a miss included, and the lap ends in its receipt.
 - An iteration between saved states stays within one hour on the card (Brandon, November 6); a run
   that would pass it is a design change, not a longer run.
 
-**Where it stands.** [CONSTRUCTION_STATE](../../CONSTRUCTION_STATE.md) holds the position: each
+**Where it stands.** [CONSTRUCTION_STATE](https://github.com/brandonrdug/holonics/blob/fd10fe83/CONSTRUCTION_STATE.md) holds the position: each
 line that trains, its state, its readings by region and what is owed, in order. This plan restates
 none of its readings.
 
@@ -167,7 +167,7 @@ none of its readings.
   history (`13f8c734`, the October machine at `d5ed4adc1` and `d6bbd1644`, any commit) when a step
   needs it: read, rewritten against the current objects, and tested by the law it implements. A
   whole configuration may be restored as an attempt to be read beside the one that stands; nothing
-  is kept for compatibility ([CLAUDE.md, a past configuration is an instruction](../../CLAUDE.md#past-configurations)).
+  is kept for compatibility ([CLAUDE.md, a past configuration is an instruction](https://github.com/brandonrdug/holonics/blob/fd10fe83/CLAUDE.md#past-configurations)).
   - The census at `13f8c734` locates history's owners
     ([`RUST_R0.tsv`](https://github.com/brandonrdug/holonics/blob/13f8c734/docs/plans/census/RUST_R0.tsv),
     [`LEAN_R0.tsv`](https://github.com/brandonrdug/holonics/blob/13f8c734/docs/plans/census/LEAN_R0.tsv)),
@@ -217,7 +217,7 @@ none of its readings.
 - **The evaluation partition.** The September dataset's evaluation window (September 3 to 7) was
   withheld until November 24, when Brandon lifted it: its families are one specimen among many, and
   no window is withheld now, by `tools/human_messages.py` or by the store's history slices
-  ([CLAUDE.md, Evidence](../../CLAUDE.md#work-practice)). The September protocol kept those families
+  ([CLAUDE.md, Evidence](https://github.com/brandonrdug/holonics/blob/fd10fe83/CLAUDE.md#work-practice)). The September protocol kept those families
   for one read by F5 (§6); the clause of November 24 names no such reservation. GSM8K's test split
   stays held and is never trained (§3).
 - **Budgets.** Each run is projected before it launches (CLAUDE.md, the waiting standard): its time

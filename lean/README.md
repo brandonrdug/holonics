@@ -110,7 +110,7 @@ so their Lean is filed by subject:
 Author and conjecture names stay as source attribution and statement coordinates. The retired August 28
 [catalogue](https://github.com/brandonrdug/holonics/blob/2d34b819/lean/TARGETS_FORMAL_CATALOG.md) is historical scope
 testimony; order and position
-belong to [THE_REBUILD](../docs/plans/THE_REBUILD.md) and [CONSTRUCTION_STATE](../CONSTRUCTION_STATE.md).
+belong to [THE_REBUILD](../docs/plans/THE_REBUILD.md) and [CONSTRUCTION_STATE](https://github.com/brandonrdug/holonics/blob/fd10fe83/CONSTRUCTION_STATE.md).
 
 [definition] Lean's mathematical `ℝ` and `ℂ`, classical mathematics and Mathlib are admitted
 mathematical charts, not device floats. Physical interpretation still needs units, constitutive

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Brandon's messages about this repository, with their provenance, from local logs.
 
-CLAUDE.md and AGENTS.md ("Evidence"): Brandon's direct messages govern, and they live in the
+CLAUDE.md ("Who decides"): Brandon's direct messages govern, and they live in the
 harnesses' private logs. This prints them in time order, so that recovering them is one command
 instead of a fresh parse of two log formats each time. It reads only the local logs, writes
 nothing, and is never run in CI. Its output is private conversation: read it, and never commit it,

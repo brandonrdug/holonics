@@ -129,7 +129,7 @@ retain only the scope of their original evidence, not a novel native-language cl
   numeric ecologies, and formed dependent formal artifacts from the returned organs.
 - **Consolidated floor — `implemented-exact`.** The present body identity, old-laboratory
   inheritance, capability floor, and unnumbered mathematics-production direction are recorded in
-  [`CONSTRUCTION_STATE.md`](../../CONSTRUCTION_STATE.md) and
+  [`CONSTRUCTION_STATE.md`](https://github.com/brandonrdug/holonics/blob/fd10fe83/CONSTRUCTION_STATE.md) and
   [`archive/plans/legacy/EROS_MATHEMATICS_PRODUCTION_FLOOR.md`](https://github.com/brandonrdug/holonics/blob/6bcf6599abeaf601f7e31f3ddbd46292abbdb145/archive/plans/legacy/EROS_MATHEMATICS_PRODUCTION_FLOOR.md).
   Numbered construction labels are receipt provenance only.
 

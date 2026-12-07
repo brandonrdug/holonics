@@ -54,7 +54,6 @@ run excess-heat-controls python3 tools/test_excess_heat.py
 run world-covectors-controls python3 tools/test_world_covectors.py
 run terrain-panel-controls python3 tools/test_terrain_panel.py
 run row-span-controls python3 tools/test_row_span.py
-run mailbox-controls python3 tools/test_agent_mailbox.py
 run copy-length-controls python3 tools/test_copy_length.py
 run unfold-world-controls python3 tools/test_unfold_world.py
 run human-messages-controls python3 tools/test_human_messages.py
@@ -92,4 +91,7 @@ run width-census-controls python3 tools/test_width_census.py
 run width-census python3 tools/width_census.py
 # The records' index is what the file names give today; where it is behind: python3 tools/records_index.py write
 run records-index-controls python3 tools/test_records_index.py
+# The tree's sizes against their ceilings (SIZES.tsv): the rulebook, the crates, the tools, the guides, the atlas, the records and the
+# Lean library only fall, and a ceiling rises only in a diff that says why. December 6: nothing had ever had to get smaller.
+run size-check python3 tools/size_check.py
 exit $status

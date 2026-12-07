@@ -8,7 +8,7 @@ actual source, domain and evidence.
 
 [definition] This is doctrine about the construction, not a component census or current-status
 page. [The roadmap](https://github.com/brandonrdug/holonics/blob/13f8c734/docs/plans/THE_ROADMAP.md) orders work and
-[CONSTRUCTION_STATE](../../CONSTRUCTION_STATE.md) records its returned position.
+[CONSTRUCTION_STATE](https://github.com/brandonrdug/holonics/blob/fd10fe83/CONSTRUCTION_STATE.md) records its returned position.
 [Development](https://github.com/brandonrdug/holonics/blob/13f8c734/docs/DEVELOPMENT.md#mathematical-implementation-and-continuation) gives the working
 method; [the owner map](https://github.com/brandonrdug/holonics/blob/13f8c734/docs/ARCHITECTURE_MAP.md) locates formal and executable implementations.
 

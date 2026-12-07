@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The census of the trunk contract (CLAUDE.md and AGENTS.md, "Git: the trunk contract").
+"""The census of the trunk contract (CLAUDE.md, "Git and runs").
 
 It prints the main checkout's state, every branch against `origin/main`, every worktree, each violation of the
 contract, and the steps that would repair them. With no flag it changes nothing and needs no network.

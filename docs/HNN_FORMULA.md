@@ -15,7 +15,7 @@ contract's HNN row: the word, deposition and
 the collapse of campaigns 1–2 and the loaded resonator (`hnn::ring`); a loaded ring's mode quotient
 (campaign 3's first construction) is Lean's `HNN/ModeQuotient` ([§4](#the-loaded-rings-mode-quotient)).
 Holonic Encoding's founding law on declared transports was `hnn::encoding` (Lean `HNN/Encoding`, [below](#holonic-encoding)); joint prediction's native form was `hnn::prediction`, the receiving bank's lock iteration, with learning as key location then deposition (`hnn::keys`, `hnn::executed::pair_deposit`; the release's own comparison and its descent move retired October 5, the library spine's S2) (U6, [below](#generation-as-field-refinement-and-boundary-radiation)); release through modes has no owner yet. [THE_MACHINE](THE_MACHINE.md) states the object,
-[THE_REBUILD](plans/THE_REBUILD.md) the order and [CONSTRUCTION_STATE](../CONSTRUCTION_STATE.md) the
+[THE_REBUILD](plans/THE_REBUILD.md) the order and [CONSTRUCTION_STATE](https://github.com/brandonrdug/holonics/blob/fd10fe83/CONSTRUCTION_STATE.md) the
 position; the [elementary objects](ELEMENTARY_OBJECTS.md) own the vocabulary.
 The HNN is the compression machine at scale ([the line](THE_MACHINE.md#the-line-the-rebuild-serves)):
 - its retention is the kernel quotient of Holonic Compression, the future-sufficient quotient
