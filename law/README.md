@@ -19,8 +19,19 @@ Nothing below starts a training run. Each step ends with its printed lines shown
    contact at each meeting, which is why it is the reference and not the machine: the C keeps what waits on a place at that
    place (one count waiting, one count lying on a rest), so that a step touches the places it lands on and comes to, and one
    contact. Which contact a waiting count came from is not kept: the meeting merges them and no line reads it.
-2. **Experiment 3 measured.** The time for one step with a thousand, ten thousand, a hundred thousand and a million contacts.
-   The derived outcome is that it stays flat. This is the one experiment the reference cannot show.
+2. **Experiment 3 measured.** The time for one step with a thousand, ten thousand, a hundred thousand and a million contacts
+   (`law time`), a million steps each, three holds. Derived before it ran (December 7), two ways of sending the piles:
+   - *through one* contact, as derived: the same contact, ring and places every step, so the time stays flat; one contact
+     changes, with 1,999,999 depth changes.
+   - *through each* contact in turn (pile s through contact s mod K): the same work a step, every contact changes, with
+     2,000,000 − K depth changes. The state is about 190 octets a contact and leaves the processor's 2 MB second cache near ten
+     thousand contacts; past that a step fetches its few lines from farther out. The time may rise by that fetch, a bounded
+     factor, and not with K: a million within twice a hundred thousand.
+
+   Measured the same day on a four-core 2.1 GHz Xeon, three runs of three holds: through one, 26 to 38 ns a step at every
+   size (50 and 52 in the first holds of one run); through each, 25 to 41 ns to ten thousand contacts, 28 to 47 at a hundred
+   thousand and 36 to 46 at a million. The counts are as derived. The reference, which scans every contact at a meeting,
+   takes 6, 36 and 339 µs a step at a hundred, a thousand and ten thousand.
 3. **The open choices, each as an experiment with its outcome derived first** in `derive.py`, then run in C: the distance at the
    boundary counted in symbols; one continuation or several at a junction. Each changes a line of the law page or changes
    nothing.
