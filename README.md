@@ -13,32 +13,30 @@ sale.
 
 Training is paused for a step back. This section is the one place the state is kept; it is rewritten in place.
 
-- **Two machines stand in `crates/` and share no code.** The older engine (`engine`, `engine-cuda`, `athena`; 87,763 lines) wrote, on
-  December 4 and by its own writer, 93 of 96 held sums whole, products at 30, 28 and 17 of 32 by length, 59 of 64 lowercase copy and
-  reverse moves and 222 of 256 code lines, and no prose. The December recomposition (`hnn`, `hnn-card`; 9,106 lines) wrote, on its own
-  panels, 0 of 96 terrain rows, 4 of 71 copies and 13 of 84 reverses. The two were never read on the same prompts, and no thread set the
-  two generations side by side while the work went on.
-- **The recomposition, read plainly, is a count-and-mix byte compressor** of the PAQ family described in the theory's words: hashed
-  contexts over the last eight bytes, a four-slot table of counts, signed fixed-point weights, a softmax, a match model, and a greedy
-  selection of contexts. A write deposits nothing. Of the theory's 27 elementary objects it realizes one, the face. The theory's central
-  demands (one mechanism for listening, writing and learning; a step that touches only what it reaches; attention; closure; nothing
-  random; no floats) are not in it.
-- **What carried the older engine's arithmetic has not yet been read plainly.** No crate is cut before that reading.
+- **Two machines stand in `crates/`, share no code, and neither holds her law.** Each is read part by part beside its classical method
+  in [crates/README](crates/README.md). They were never read on the same prompts.
+- **The older engine** (`engine`, `engine-cuda`, `athena`; 87,763 lines) is a masked attention network trained by backpropagation and
+  an integer Adam, with a keyed pseudo-random stream in its founding, masks, taught rows and writes. On December 4 it wrote 93 of 96
+  two-digit sums, products at 30, 28 and 17 of 32 by length, 25 of 32 copies and 30 of 32 reverses, and no prose. Its heads align digits
+  by place; nothing in it composes a digit with its carry, and its hold does not establish sums she had never met.
+- **The recomposition** (`hnn`, `hnn-card`; 9,106 lines) is a count-and-mix byte compressor of the PAQ family: hashed contexts, counts,
+  signed fixed-point weights, a softmax, a match model. It wrote 0 of 96 terrain rows, 4 of 71 copies and 13 of 84 reverses.
+- **In neither:** one step that listens, writes and learns; attention as nodes that persist and close; nothing random; no pointed or
+  signed number. A deposit only where the stream passed is in the recomposition's counts alone.
 - **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem. It holds identities and bounded cases
   around RH, Hodge, Navier–Stokes and BSD, and the machine uses almost none of it.
 - **The text outgrew its readers:** 13,272 files under `research/records`, 4,524 atlas rows (none owned by the recomposition), 189 tools.
 
-What happens next, in order, with no training run before the first six are done:
+Done: the rulebook (the [operating page](CLAUDE.md), this page, a [size check](SIZES.tsv) that fails when the tree grows) and the plain
+reading. Next, in order, with no training run before the first four:
 
-1. this rulebook (the [operating page](CLAUDE.md), this page, and a [size check](SIZES.tsv) that fails when the tree grows);
-2. a plain reading of both machines: what state exists, what one step does, what carried each thing she could write;
-3. one network page: each mechanism with its names, the Lean that proves it, its physics, its counterpart in tissue, and which machine
+1. one network page: each mechanism with its names, the Lean that proves it, its physics, its counterpart in tissue, and which machine
    holds it;
-4. the repository cut (records to one summary a subject, the guides to three, the tools to what the checks run);
-5. her law on one page: one step for listening, writing and learning, and what each surface holds;
-6. isolated experiments, each with its outcome derived first: two rings locking, a located address copied, a carry across two places, a
+2. the repository cut (records to one summary a subject, the guides to three, the tools to what the checks run);
+3. her law on one page: one step for listening, writing and learning, and what each surface holds;
+4. isolated experiments, each with its outcome derived first: two rings locking, a located address copied, a carry across two places, a
    deposit only where current crossed, one cycle closing;
-7. one table of her writes, on fixed prompts, across every saved state.
+5. one table of her writes, on fixed prompts, across every saved state.
 
 ## Where everything is
 
