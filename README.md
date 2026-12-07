@@ -15,7 +15,7 @@ Training is paused. This section is the one place the state is kept; it is rewri
 
 - **The machine to build is on one page:** [the law](docs/THE_LAW.md), one step that listens, writes and learns. It is built once,
   in C ([law/](law/README.md)), prints the outcomes its experiments derived first, and takes about 30 ns a step from a
-  thousand contacts to a million. Its two open choices were settled by experiment and the six lines stand.
+  thousand contacts to a million. Its open choices were settled by experiment.
 - **Two machines stand in `crates/`, share no code, and neither holds the law.** Each is read part by part beside its classical
   method in [crates/README](crates/README.md). They were never read on the same prompts.
 - **The older engine** (`engine`, `engine-cuda`, `athena`; 87,763 lines) is a masked attention network trained by backpropagation and
@@ -25,15 +25,14 @@ Training is paused. This section is the one place the state is kept; it is rewri
 - **The recomposition** (`hnn`, `hnn-card`; 9,106 lines) is a count-and-mix byte compressor of the PAQ family. It wrote 0 of 96
   terrain rows, 4 of 71 copies and 13 of 84 reverses.
 - **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem. Of 177 of its strongest theorems on the
-  machine's mechanisms, 25 carry an argument of their own. None states one step that listens, writes and learns. The
-  [network page](docs/NETWORK.md) gives each mechanism once, with what is checked.
-- **The tree was cut on December 6** from 16,328 files to 2,269. The records, papers, 60 guides and 130 rulers that left are whole at
-  `fd10fe83` and listed in [research/README](research/README.md). The atlas stays as the index into the Lean library.
+  machine's mechanisms, 25 carry an argument of their own. The [network page](docs/NETWORK.md) gives each mechanism once.
+- **The tree was cut on December 6** from 16,328 files to 2,269. What left (records, papers, 60 guides, 130 rulers) is whole at
+  `fd10fe83` and listed in [research/README](research/README.md). The atlas indexes the Lean library.
 
-Next, in order, with no training run before the first ([law/README](law/README.md) has the detail):
-
-1. one table of her writes from the older engine's saved states, on fixed prompts;
-2. the plan for the card and the first text she hears, with those in hand.
+Eight of the older engine's states were read on six fixed panels on December 7 (best: 518 of 672 plain rows, 70 of 96
+terrain). Next, in order ([law/README](law/README.md)): listening and writing as the law states them; time as place,
+clock rings moved by what she hears; her first run, on the world records the older engine heard, read beside its states; the
+card's sweep at arrivals.
 
 ## Where everything is
 

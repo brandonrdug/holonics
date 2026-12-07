@@ -17,8 +17,8 @@ Neither machine in `crates/` implements this page ([the two machines, read plain
 
 A pile leaves a place by its contact.
 
-1. **Land.** The contact deals the pile out one count at a time over the places it reaches, in order. A place takes as many
-   counts in a round as its depth. The counts wait where they land.
+1. **Land.** The contact deals the pile out one count at a time, in passes over the places it reaches, in order. A pass gives
+   one count to each place that has not yet taken as many in the round as its depth. The counts wait where they land.
 2. **Come.** Each ring that received counts moves its brush one place on.
 3. **Meet.** Whatever lies on the place where the brush arrives has met it, whether it landed just now or has waited.
 4. **Go on.** What has met leaves together, as one pile, by that place's contact. On a rest (a place with no contact) it stays.
@@ -33,7 +33,8 @@ whole network.
 
 **What an implementation needs beyond the six lines.**
 
-- A contact keeps its position in the round between piles.
+- A contact keeps its position in the round between piles, and the counts each place has taken in the round. When every place
+  has taken its depth, a new round begins at that position.
 - A distance is counted forward round the ring, from the place where the brush arrived to the place where the counts landed.
   Nought is in step. The first landing on a place only notes its distance. A place let go is forgotten with its distance.
 - When one pile lands on several rings, the rings are taken in a fixed order.
@@ -70,7 +71,7 @@ other.
 
 | Line | Nearest classical method | The difference the theory forces | What it should make her do |
 |---|---|---|---|
-| 1 Land | A rotor walk with repeated exits (Holroyd and Propp): a pointer hands tokens to the exits in turn. Attention weights as shares. | A share is exact over one round, with no division and no draw. | A weak signal follows the deep channel; a strong one spreads. |
+| 1 Land | A rotor walk with repeated exits (Holroyd and Propp): a pointer hands tokens to the exits in turn. Interleaved weighted round robin, which serves each queue once a pass up to its weight. Attention weights as shares. | A share is exact over one round, with no division and no draw. A place deepened for keeping step still takes one count a pass, so its agreement does not put it out of step. | A weak signal follows the deep channel; a strong one spreads. A contact that keeps step with a ring keeps every place on it. |
 | 2 Come | A counter modulo d; an oscillator whose phase is advanced by each pulse. | The brush has no clock of its own. Its time is its arrivals. | A ring fed by one source counts. A ring fed by several is where their timings are compared. |
 | 3 Meet | A coincidence detector; a key matched to a query; a delay line for what is late. | What is late is not lost. It waits at most one turn and still goes on. | Signals that overlap on a place compound, some at once and some a turn later. |
 | 4 Go on | Integrate and fire; an odometer's carry where a ring has one way out; chip firing. | Counts are conserved through every exchange. | Carry is native: a ring with one way out passes one pile a turn. |
@@ -103,6 +104,7 @@ Each isolates one mechanism, on the processor, with no training run. An implemen
 | 4. Address | A clock ring of 35 rests hears a start mark and a string. Then the clock is set back, the boundary is let go, and the clock is ticked. | Each rest takes a contact that reaches the next symbol. A string of 31 symbols is written whole, and reversed when the clock is ticked the other way. After 40 symbols the first five places hold the 36th to the 40th. A string heard twice survives one hearing of another; heard once, it is replaced. |
 | 5. A loop | Rings in a loop, each moved one place a tick, each with one way out. One count is put on the loop. | Rings of equal length hold the count from most starting positions (three of seven: 44 of 49; two of ten: 10 of 10; four of six: 183 of 216), each contact deeper by one a lap. Rings of 5, 7 and 9, or of 4 and 6, never hold it. A loop closes when every ring on it makes a whole number of turns in a lap. |
 | 6. The boundary | One contact and the boundary alone; its first guess is a symbol the world never says. Each turn a pile goes through it and the world says the script's next symbol. | The world says b four times, then c eight: 7 of 12 counts are met and the contact ends on c at depth five. b six times, then c six: 5 of 12, ending on c. b three times, then c and b in turn, piles of two: 12 of 24, holding b. b twice for each c: 11 of 18, holding b at depth six. |
+| 7. In step | One ring, and one contact that reaches each of its places at depth one in the order the brush comes to them. A pile of one count goes through it each turn, and nothing else moves the ring. | Every count lands where the brush comes. After fifty laps on rings of 2, 7 and 35 places the contact holds every place, each at depth fifty. |
 
 In experiments 1 and 5 "moved one place a tick" is the experimenter's device. It stands for a steady stream of arrivals from
 elsewhere, and it is not a seventh line.
@@ -111,7 +113,8 @@ elsewhere, and it is not a seventh line.
 wording (deeper only where the counts and the brush arrive together) no loop holds from any start: the returning pile lands where
 the brush has just left, waits one turn, and the wait costs the contact its place. Under the classical count table (the place
 where the brush came is deeper every time, and nothing is ever shallower) a contact spreads evenly over a ring it does not
-resonate with, the oldest string is never replaced, and the loop still fails. A wait that is the same on every lap is a rhythm
+resonate with, the oldest string is never let go (after one hearing of another, each rest holds both symbols), and the loop
+still fails. A wait that is the same on every lap is a rhythm
 and not an error.
 
 **Why the boundary is judged at nought.** The world's brush jumps, so a distance there carries no time. Counted in symbols round
@@ -119,10 +122,19 @@ the boundary (`places`), a guess wrong the same way every time grows deeper; cou
 world never comes to is never judged. Either way the first wrong guess of experiment 6 is never corrected (0 of 12 met), and
 under `heard` a string heard once is not replaced in experiment 4.
 
+**Why line 1 deals in passes.** Until December 7 a place took its counts of a round one after another (rule `runs`). In
+experiment 7 the contact then keeps step for two laps, which deepens every place to two. From there it hands a place two counts
+in a row; the second lands one place behind the brush, the miss wears the place away, and the contact ends holding one place
+that it points somewhere new every turn. Its agreement undid itself: on a ring of two, 93 of 100 counts land where the brush did
+not come; on 35 places, 1,677 of 1,750. Dealt in passes, no line of experiments 1 to 6 changes; the two readings differ only for
+a contact that holds several places.
+
 **Why line 6 holds one continuation.** Letting a miss also reach where the brush came, beside the places held (`several`),
-leaves experiments 1 to 5 as they are. In experiment 6 it meets two counts more of 24 where c and b come in turn, one more of 12
-after b six times and c six, as many after b four times and c eight, and two fewer of 18 where b comes twice for each c. It
-writes by the round, not by depth: after b six times and c six it holds b at one and c at two, and writes b.
+leaves experiments 1, 5 and 7 as they are. In experiment 4 a string heard twice no longer survives one hearing of another. In
+experiment 6 it follows a change sooner (10 of 12 met after b four times and c eight, and after b six and c six; the law, 7 and
+5) and loses a steady mixture (8 of 24 where c and b come in turn, 6 of 18 where b comes twice for each c; the law, 12 and 11),
+ending with b and c at one each: each miss on one place is the other's hit, so neither deepens. One continuation keeps what was
+confirmed until misses wear it away.
 
 ## What this does not settle
 

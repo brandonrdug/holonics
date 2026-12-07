@@ -19,7 +19,7 @@ void net_init(Net *n, u32 learn) { memset(n, 0, sizeof *n); n->learn = learn; }
 
 void net_free(Net *n) {
     for (u32 c = 0; c < n->ncontacts; c++) free(n->contact[c].reach);
-    free(n->ring); free(n->place); free(n->contact); free(n->queue); free(n->landed); free(n->pend); free(n->pool);
+    free(n->ring); free(n->place); free(n->contact); free(n->queue); free(n->landed); free(n->from); free(n->pend); free(n->pool);
     memset(n, 0, sizeof *n);
 }
 
@@ -44,8 +44,7 @@ u32 net_contact(Net *n, u32 ring, u32 at) {
 void net_reach(Net *n, u32 c, u32 ring, u32 at, u32 depth) {
     Contact *k = &n->contact[c];
     k->reach = grow(k->reach, &k->cap, k->n + 1, sizeof *k->reach);
-    k->reach[k->n++] = (Reach){ring, at, depth, 0, 0};
-    if (k->n == 1) { k->i = 0; k->left = depth; }
+    k->reach[k->n++] = (Reach){ring, at, depth, 0, 0, 0, NONE};
 }
 
 static Place *place(Net *n, u32 r, u32 at) { return &n->place[n->ring[r].base + at]; }
@@ -54,29 +53,38 @@ static Place *place(Net *n, u32 r, u32 at) { return &n->place[n->ring[r].base + 
 static void let_go(Contact *k, u32 j) {
     memmove(&k->reach[j], &k->reach[j + 1], (size_t)(k->n - j - 1) * sizeof *k->reach);
     k->n--;
-    if (k->n == 0) { k->i = 0; k->left = 0; }
-    else if (j < k->i) k->i--;
-    else if (j == k->i) { k->i %= k->n; k->left = k->reach[k->i].depth; }
+    if (j < k->i) k->i--;
+    if (k->i >= k->n) k->i = 0;
 }
 
-/* Line 1. The pile is dealt one count at a time over the places reached, in order, a place taking as many in a round as its depth.
- * The counts wait where they land. A run of counts to one place is dealt at once; the order and the counts are the same. */
+/* The first place from the contact's position that has not taken its depth this round. When every place has, a new round begins
+ * at that position. A scan passes over the places that are full, so a round costs the passes times the places. */
+u32 net_next(Net *n, u32 c) {
+    Contact *t = &n->contact[c];
+    for (u32 m = 0, j = t->i; m < t->n; m++, j = j + 1 == t->n ? 0 : j + 1)
+        if (t->reach[j].taken < t->reach[j].depth) return j;
+    for (u32 j = 0; j < t->n; j++) t->reach[j].taken = 0;
+    return t->i;
+}
+
+/* Line 1. The pile is dealt one count at a time, in passes over the places reached, in order: a pass gives one count to each place
+ * that has not yet taken as many in the round as its depth. The counts wait where they land. */
 u32 net_deal(Net *n, u32 c, u32 k) {
     Contact *t = &n->contact[c];
     n->nlanded = 0;
     if (t->n == 0) return 0;
     n->landed = grow(n->landed, &n->landedcap, t->n, sizeof *n->landed);
-    for (u32 moves = 0; k;) {
-        Reach *p = &t->reach[t->i];
-        u32 give = k < t->left ? k : t->left;
-        u32 e = moves < t->n ? moves : moves % t->n;
-        if (e == n->nlanded) n->landed[n->nlanded++] = (Landing){p->ring, p->at, 0};
-        n->landed[e].count += give;
-        place(n, p->ring, p->at)->wait += give;
-        t->left -= give;
-        k -= give;
-        if (t->left == 0) { t->i = (t->i + 1) % t->n; t->left = t->reach[t->i].depth; moves++; }
+    n->from = grow(n->from, &n->fromcap, t->n, sizeof *n->from);
+    for (; k; k--) {
+        u32 j = net_next(n, c);
+        Reach *p = &t->reach[j];
+        if (p->slot == NONE) { p->slot = n->nlanded; n->from[n->nlanded] = j; n->landed[n->nlanded++] = (Landing){p->ring, p->at, 0}; }
+        n->landed[p->slot].count++;
+        p->taken++;
+        place(n, p->ring, p->at)->wait++;
+        t->i = j + 1 == t->n ? 0 : j + 1;
     }
+    for (u32 e = 0; e < n->nlanded; e++) t->reach[n->from[e]].slot = NONE;
     return n->nlanded;
 }
 

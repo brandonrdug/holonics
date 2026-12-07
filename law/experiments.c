@@ -240,7 +240,27 @@ static void boundary(const char *script, u32 pile) {
     const Contact *k = &n.contact[c];
     printf("boundary script=%s pile=%u met=%u sent=%u reach=", script, pile, met, sent);
     for (u32 j = 0; j < k->n; j++) printf(j ? ",%c:%u" : "%c:%u", (char)k->reach[j].at, k->reach[j].depth);
-    printf("%s writes=%c\n", k->n ? "" : "-", k->n ? (char)k->reach[k->i].at : '_');
+    printf("%s writes=%c\n", k->n ? "" : "-", k->n ? (char)k->reach[net_next(&n, c)].at : '_');
+    net_free(&n);
+}
+
+/* Experiment 7. A ring of d places and one contact that reaches each of them at depth one, in the order the brush comes to them. A
+ * pile of one count goes through it each turn, and nothing else moves the ring. Reported: the places it still reaches, their least
+ * and greatest depth, and the counts that landed where the brush did not come. */
+static void in_step(u32 d) {
+    const u32 laps = 50;
+    Net n;
+    net_init(&n, 1);
+    u32 R = net_ring(&n, d, 0, 0), c = net_contact(&n, NONE, 0), off = 0, lo = UINT32_MAX, hi = 0;
+    for (u32 j = 0; j < d; j++) net_reach(&n, c, R, (j + 1) % d, 1);
+    for (u32 s = 0; s < d * laps; s++) {
+        u32 at = n.contact[c].reach[net_next(&n, c)].at;
+        net_send(&n, c, 1);
+        off += at != n.ring[R].brush;
+    }
+    const Contact *k = &n.contact[c];
+    for (u32 j = 0; j < k->n; j++) lo = k->reach[j].depth < lo ? k->reach[j].depth : lo, hi = k->reach[j].depth > hi ? k->reach[j].depth : hi;
+    printf("in_step ring=%u sends=%u places=%u depths=%u..%u off_step=%u\n", d, d * laps, k->n, lo, hi, off);
     net_free(&n);
 }
 
@@ -261,5 +281,6 @@ int main(int argc, char **argv) {
     static const u32 l1[] = {7, 7, 7}, l2[] = {5, 5, 5}, l3[] = {10, 10}, l4[] = {6, 6, 6, 6}, l5[] = {5, 7, 9}, l6[] = {4, 6};
     loops(l1, 3), loops(l2, 3), loops(l3, 2), loops(l4, 4), loops(l5, 3), loops(l6, 2);
     boundary("bbbbcccccccc", 1), boundary("bbbbbbcccccc", 1), boundary("bbbcbcbcbcbc", 2), boundary("bbcbbcbbcbbcbbcbbc", 1);
+    in_step(2), in_step(7), in_step(35);
     return 0;
 }

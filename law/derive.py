@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""The law's reference arithmetic: the outcomes of the five experiments, derived before anything is built (docs/THE_LAW.md).
+"""The law's reference arithmetic: the outcomes of its experiments, derived before anything is built (docs/THE_LAW.md).
 
 This is not her implementation. It is the six lines written the slow, obvious way, so that an implementation in C can be held to the
 same counts. It uses whole numbers only: no float, no random draw, no hash, and no minus sign in the state. A distance is counted
 forward round a ring.
 
   python3 law/derive.py            the outcomes under the law, one line each (law/OUTCOMES.txt is this output)
-  python3 law/derive.py rules      the same experiments under the five rules that were set aside, beside the law
+  python3 law/derive.py rules      the same experiments under the six rules that were set aside, beside the law
 
+The rule for line 1:
+  runs    a place takes its counts of a round one after another, not one a pass (set aside: it undoes its own agreement)
 The rules for lines 5 and 6:
   steady  the law: the same distance ahead of the brush as last time is agreement; a contact left with no place reaches; at the
           boundary, whose brush jumps, only nought is agreement
@@ -22,32 +24,43 @@ import sys
 from collections import defaultdict, deque
 
 WORLD = "world"      # the boundary ring: its brush is the world's
-STEADY = ("steady", "places", "heard", "several")   # the law, and the law with one open choice taken the other way
+STEADY = ("steady", "runs", "places", "heard", "several")   # the law, and the law with one choice taken the other way
 
 
 class Contact:
-    """Leaves one place; reaches places, each with a depth; deals a pile one count at a time, in order, depth-many to a place a round."""
+    """Leaves one place; reaches places, each with a depth; deals a pile one count at a time over them in passes, a place taking as
+    many counts in a round as its depth. Under `runs` (set aside) a place takes its counts of a round one after another instead."""
 
-    def __init__(self, name, reach):
-        self.name = name
+    def __init__(self, name, reach, runs=False):
+        self.name, self.runs = name, runs
         self.depth = dict(reach)
         self.order = [p for p, _ in reach]
-        self.i = 0
-        self.left = reach[0][1] if reach else 0
+        self.i = 0                       # its position in the round: the next place it tries
+        self.taken = {}                  # the counts each place has taken this round
+        self.left = reach[0][1] if reach else 0      # under `runs`: the counts left in the run at the place it is on
         self.wait = defaultdict(int)     # its counts waiting on each place
         self.gap = {}                    # the distance ahead at which its counts last landed on each place
 
+    def next(self):
+        """The first place from its position that has not taken its depth this round; when every place has, a new round."""
+        n = len(self.order)
+        for m in range(self.i, self.i + n):
+            if self.taken.get(self.order[m % n], 0) < self.depth[self.order[m % n]]:
+                return m % n
+        self.taken = {}
+        return self.i
+
     def deal(self, k):
         landed = defaultdict(int)
-        for _ in range(k):
-            if not self.order:
-                break
-            p = self.order[self.i]
+        for _ in range(k if self.order else 0):
+            j = self.i if self.runs else self.next()
+            p = self.order[j]
+            self.taken[p] = self.taken.get(p, 0) + 1
             self.wait[p] += 1
             landed[p] += 1
             self.left -= 1
-            if self.left == 0:
-                self.i = (self.i + 1) % len(self.order)
+            if not self.runs or self.left == 0:
+                self.i = (j + 1) % len(self.order)
                 self.left = self.depth[self.order[self.i]]
         return landed
 
@@ -56,19 +69,16 @@ class Contact:
         self.order.pop(j)
         del self.depth[p]
         self.gap.pop(p, None)
-        if not self.order:
-            self.i, self.left = 0, 0
-        elif j < self.i:
-            self.i -= 1
-        elif j == self.i:
-            self.i %= len(self.order)
-            self.left = self.depth[self.order[self.i]]
+        self.taken.pop(p, None)
+        on = j == self.i
+        self.i = (self.i - (j < self.i)) % len(self.order) if self.order else 0
+        self.left = self.depth[self.order[self.i]] if self.order and on else self.left if self.order else 0
 
     def take(self, p):
         self.depth[p] = 1
         self.order.append(p)
         if len(self.order) == 1:
-            self.i, self.left = 0, 1
+            self.left = 1
 
 
 class Net:
@@ -88,7 +98,7 @@ class Net:
         self.d[name], self.brush[name] = d, brush
 
     def contact(self, src, reach, name=None):
-        c = Contact(name or str(src), list(reach))
+        c = Contact(name or str(src), list(reach), self.rule == "runs")
         self.contacts.append(c)
         if src is not None:
             self.out[src] = c
@@ -311,8 +321,24 @@ def boundary(script, pile=1, rule="steady"):
         met += n.pending[-1][1].get(x, 0)
         n.world_sets(x)
     reach = ",".join(f"{chr(p[1])}:{c.depth[p]}" for p in c.order) or "-"
-    writes = chr(c.order[c.i][1]) if c.order else "_"
+    writes = chr(c.order[c.next()][1]) if c.order else "_"
     return f"boundary script={script} pile={pile} met={met} sent={pile * len(script)} reach={reach} writes={writes}"
+
+
+def in_step(d, rule="steady", laps=50):
+    """Experiment 7. A ring of d places and one contact that reaches each of them at depth one, in the order the brush comes to them.
+    A pile of one count goes through it each turn, and nothing else moves the ring. Reported: the places it still reaches, their
+    least and greatest depth, and the counts that landed where the brush did not come."""
+    n = Net(rule)
+    n.ring("R", d)
+    c = n.contact(None, [(("R", (j + 1) % d), 1) for j in range(d)], "c")
+    off = 0
+    for _ in range(d * laps):
+        p = c.order[c.next()]
+        n.send(c)
+        off += p != ("R", n.brush["R"])
+    ds = c.depth.values()
+    return f"in_step ring={d} sends={d * laps} places={len(c.order)} depths={min(ds)}..{max(ds)} off_step={off}"
 
 
 def loop(ds, offs, rule="steady", learn=True, ticks=2000):
@@ -362,12 +388,13 @@ def outcomes(rule="steady"):
               f"address twice_then_another={address([TEXT, TEXT, OTHER], rule)!r}"]
     lines += [loops(ds, rule) for ds in [(7, 7, 7), (5, 5, 5), (10, 10), (6, 6, 6, 6), (5, 7, 9), (4, 6)]]
     lines += [boundary(sc, k, rule) for sc, k in [("bbbbcccccccc", 1), ("bbbbbbcccccc", 1), ("bbbcbcbcbcbc", 2), ("bbcbbcbbcbbcbbcbbc", 1)]]
+    lines += [in_step(d, rule) for d in (2, 7, 35)]
     return lines
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["rules"]:
-        for rule in ("steady", "first", "table", "places", "heard", "several"):
+        for rule in ("steady", "runs", "first", "table", "places", "heard", "several"):
             print(f"# rule {rule}")
             print("\n".join(outcomes(rule)))
     else:
