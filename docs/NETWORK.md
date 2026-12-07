@@ -65,6 +65,9 @@ piles at 8 receptors, 680 at 32, 10,000 at 128 and 40,000 at 256 (`SCALE.txt` to
 4. The step on every core and on the card: regions in the derived order, a core group a half; the sweep over waiting counts at
    arrivals, with the port and the parity harness. The cores built December 7: a segment's deal and judging split by contact,
    its waits and meets by ring, a frame's judging by contact and its meets by ring; every line the same on any number of cores.
+   For the card, a contact is two halves: its wiring (lines 1, 5 and 6: reaches, depths, its place in the round, in one pool;
+   [`step/wiring.h`](../src/step/wiring.h), plain C both media run), which goes to the card, and its road record (lines 2 to 4:
+   the segment, the counts carried, its wiring as last told), which stays with the rings on the cores.
 5. `group` and `graph`, with the experiments of December 7 (loops, classes by future, merging on an agreeing lap, colour through a
    crossing) as programs.
 6. `store`, then her first run again on both media.

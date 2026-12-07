@@ -11,6 +11,7 @@
 
 #include "cores/cores.h"
 #include "number/number.h"
+#include "step/wiring.h"
 
 #define NONE UINT32_MAX /* no ring, no place, no contact */
 
@@ -35,19 +36,13 @@ typedef struct {
                                                   * the contact they came in by: one for each road that comes in and has gone on from
                                                   * here, room for as many as the power of two at or above `roads` */
 } Place;
-typedef struct { u32 ring, at, depth, gap, noted, taken, slot, moment; } Reach; /* gap: how far ahead of the brush its counts last
-                                                  * landed; taken: its counts this round; slot: used while dealing; moment: when it
-                                                  * was taken, shared by places taken at once */
-typedef struct { Reach *reach; u32 n, cap, i, ring, moments, held, seg, turn, deepest; u64 changed, passed; } Contact; /* i: its position in the round,
-                                                  * the place it tries next; ring: the ring of the place it leaves, NONE if none;
-                                                  * held: a remainder too few for the places it came to, waiting for its next pile;
-                                                  * seg, turn: the segment it deals in under the regions schedule, and its pile's turn;
-                                                  * deepest: its deepest depth, kept as depths change */
-typedef struct { u32 ring, at, count; } Landing;
+typedef struct { u32 ring, seg, turn; View view; u64 passed; } Contact; /* a contact as the rings know it, its wiring (wiring.h)
+                                                  * apart: ring: the ring of the place it leaves, NONE if none; seg, turn: the segment
+                                                  * it deals in under the regions schedule, and its pile's turn; view: its wiring as
+                                                  * the meets read it, told after each change; passed: the counts it carried on */
 typedef struct { u32 contact, count; } Pile;
 typedef struct { u32 contact, count, deepest; } Going; /* a pile leaving a place, with its road's deepest depth as the meet read it */
 typedef struct { u32 contact, from, n; } Pending; /* a pile's landings on the boundary, kept in the pool from `from` */
-typedef struct { u32 has, deepest; } View;        /* what a meet reads of a road's contact: whether it reaches, and how deep */
 typedef struct { u32 ring, at; View after; u32 turn, next; } Came; /* next: the ring's next pile this segment */ /* under regions: where a pile's ring's brush came, and its contact once judged there */
 typedef struct { Pile pile; u32 lfrom, ln, cfrom, cn; View before, judged; } Turn;
 typedef struct { u32 contact, count, turn, ring, order; } Leaving; /* a pile a segment's meet sent on, and where it goes in the queue */
@@ -65,7 +60,7 @@ typedef struct {                                  /* what one core holds while i
 
 enum {                                           /* the phases of a segment and of a frame, for reading where the time goes */
     NET_QUEUE, NET_DEAL, NET_BOUNDARY, NET_PEND, NET_JUDGE, NET_MEET, NET_LEAVE,
-    NET_LOSE, NET_GROUP, NET_WEAR, NET_FRAME_MEET, NET_COMMIT, NET_PHASES
+    NET_LOSE, NET_GROUP, NET_WEAR, NET_REACH, NET_FRAME_MEET, NET_COMMIT, NET_PHASES
 };
 extern const char *const net_phase[NET_PHASES];   /* their names */
 
@@ -73,6 +68,8 @@ typedef struct {
     Ring *ring;       u32 nrings, ringcap;
     Place *place;     u32 nplaces, placecap;
     Contact *contact; u32 ncontacts, contactcap;
+    Wiring *wiring;   u32 wiringcap;                /* each contact's wiring, and the pool its reaches lie in */
+    Reach *reach;     u32 nreach, reachcap;
     Pile *queue;      u32 head, inflight, queuecap; /* piles in flight, taken in the order they left */
     Core *core;       u32 ncores;                   /* core 0 runs whatever is not split; net_deal leaves its landings in core[0] */
     Crew *crew;       u32 *order, ordercap;         /* the cores a phase is split over; the parts, in the order they are taken */
@@ -105,6 +102,7 @@ u32 net_ring(Net *n, u32 len, u32 brush, u32 world);
 void net_arrivals(Count *a, const Net *n, u32 r);         /* a ring's arrivals, its time: its turns round, less its start */
 u32 net_contact(Net *n, u32 ring, u32 at);               /* the plain road of (ring, at); NONE for a contact that leaves no place */
 void net_reach(Net *n, u32 c, u32 ring, u32 at, u32 depth);  /* one place more, taken after those it holds */
+static inline Reach *net_reaches(const Net *n, u32 c) { return n->reach + n->wiring[c].first; } /* contact c's, in order */
 void net_take(Net *n, u32 c, const u32 *ring, const u32 *at, u32 m); /* m places at depth one, taken at one moment */
 
 u32 net_next(Net *n, u32 c);                             /* the reach its next count lands on; a new round if every place is full */
