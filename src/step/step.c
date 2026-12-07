@@ -107,9 +107,9 @@ static void move_part(void *ctx, u32 t, u32 from, u32 to) {
     for (u32 j = from; j < to; j++) p->n->byte[at[p->n->key[j] >> p->shift & 255]++] = p->n->key[j];
 }
 
-static void by_upper(Net *n, u32 m) {
+static void by_upper(Net *n, u32 m, u32 below) {  /* every upper word below `below` */
     n->byte = grow(n->byte, &n->bytecap, m, sizeof *n->byte);
-    for (u32 shift = 32; shift < 64 && m; shift += 8) {
+    for (u32 shift = 32; shift < 64 && m && (below - 1) >> (shift - 32); shift += 8) {
         Pass p = {n, shift};
         for (u32 t = 0; t < n->ncores; t++) memset(n->core[t].digits, 0, sizeof n->core[t].digits);
         crew_run(n->crew, m, count_part, &p);
@@ -223,7 +223,7 @@ static void card_flush(Net *n) {
     u32 m = n->norders, groups = 0;
     n->key = grow(n->key, &n->keycap, m, sizeof *n->key);
     for (u32 j = 0; j < m; j++) n->key[j] = (u64)n->orders[j].contact << 32 | j;
-    by_upper(n, m);
+    by_upper(n, m, n->ncontacts);
     Order *sorted = malloc((size_t)m * sizeof *sorted);
     u32 *group = malloc((size_t)m * sizeof *group), *from = malloc((size_t)(m + 1) * sizeof *from);
     if (!sorted || !group || !from) { fputs("step: out of memory\n", stderr); exit(1); }
@@ -979,6 +979,28 @@ u32 net_write(Net *n, u32 r, u32 *out, u32 most) {
 
 /* A wide boundary. The world sets every ring of r at once: each landing that waited is judged on its own ring, and a contact left
  * holding no place reaches, after the last of them, where `spread` says. One count enters on each, and what waited there goes on. */
+/* The pending grouped by contact, each core a run: the keys; then, sorted, each entry's place and where each contact's run starts. */
+static void key_part(void *ctx, u32 t, u32 from, u32 to) {
+    Net *n = ctx;
+    (void)t;
+    for (u32 j = from; j < to; j++) n->key[j] = (u64)n->pend[j].contact << 32 | j;
+}
+
+static u32 starts(const Net *n, u32 j) { return !j || n->key[j] >> 32 != n->key[j - 1] >> 32; } /* a contact's first entry */
+
+static void starts_part(void *ctx, u32 t, u32 from, u32 to) {
+    Net *n = ctx;
+    u32 k = 0;
+    for (u32 j = from; j < to; j++) n->order[j] = (u32)n->key[j], k += starts(n, j);
+    n->core[t].starts = k;
+}
+
+static void group_part(void *ctx, u32 t, u32 from, u32 to) {
+    Net *n = ctx;
+    for (u32 j = from, g = n->core[t].starts; j < to; j++)
+        if (starts(n, j)) n->order[n->npend + g++] = j;
+}
+
 typedef struct { Net *n; const u32 *r, *at; u32 w; Spread *spread; } Frame;
 
 
@@ -1146,12 +1168,11 @@ void net_frame(Net *n, const u32 *r, const u32 *at, u32 w, Spread *spread) {
     n->order = grow(n->order, &n->ordercap, 2 * n->npend + 1, sizeof *n->order);
     n->key = grow(n->key, &n->keycap, n->npend, sizeof *n->key);
     u32 groups = 0;                              /* the pending landings by contact, each contact's in the order they pended */
-    for (u32 j = 0; j < n->npend; j++) n->key[j] = (u64)n->pend[j].contact << 32 | j;
-    by_upper(n, n->npend);
-    for (u32 j = 0; j < n->npend; j++) {
-        n->order[j] = (u32)n->key[j];
-        if (!j || n->key[j] >> 32 != n->key[j - 1] >> 32) n->order[n->npend + groups++] = j;
-    }
+    crew_run(n->crew, n->npend, key_part, n);
+    by_upper(n, n->npend, n->ncontacts);
+    crew_run(n->crew, n->npend, starts_part, n);
+    for (u32 t = 0, k; t < n->ncores; t++) k = n->core[t].starts, n->core[t].starts = groups, groups += k;
+    crew_run(n->crew, n->npend, group_part, n);
     n->order[n->npend + groups] = n->npend;
     spent(n, NET_GROUP, &t);
     if (n->card && n->learn) card_wears(n, groups);

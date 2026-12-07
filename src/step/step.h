@@ -60,6 +60,7 @@ typedef struct {                                  /* what one core holds while i
                                                   * to reach: in order */
     Road *made;       u32 nmade, madecap;         /* the roads a meet makes, in their contacts' order */
     u32 *bare;        u32 nbare, barecap;         /* the contacts it judged that were left holding no place, in order */
+    u32 starts;                                   /* its run of a frame's grouped pending: the contacts it starts, then their first */
     u32 digits[256];                              /* its run of keys sorted a byte at a time: how many have each byte, then where
                                                   * the first of them goes */
     u32 nl;                                       /* a segment's run of piles: their room for landings, then where it starts */
