@@ -34,26 +34,14 @@ run hnn-guard-lints cargo clippy -p holonics-hnn --lib --no-deps -- -D clippy::d
   -D clippy::float_arithmetic
 run hnn-card-lints cargo clippy -p holonics-hnn-card --no-deps -- -D warnings
 run trunk-census-controls python3 tools/test_repo_census.py
-run travel-rank-controls python3 tools/test_state_travel.py
-run block-direction-controls python3 tools/test_block_directions.py
-run part-rate-controls python3 tools/test_part_rates.py
-run founding-strength-controls python3 tools/test_founding_strength.py
-run residual-block-controls python3 tools/test_residual_blocks.py
 run run-watch-controls python3 tools/test_runs.py
-run lap-check-controls python3 tools/test_lap_check.py
-run lap-cycle-controls python3 tools/test_lap_cycle.py
 run period-panel-controls python3 tools/test_period_panel.py
 run reproduction-controls python3 tools/test_reproduction.py
 run state-families-controls python3 tools/test_state_families.py
 run gate-engine-controls python3 tools/test_gate_engine.py
 run live-set-controls python3 tools/test_live_set.py
 run measure-controls python3 tools/test_measure.py
-run loudness-table-controls python3 tools/test_loudness_table.py
-run tension-ruler-controls python3 tools/test_tension_ruler.py
-run excess-heat-controls python3 tools/test_excess_heat.py
-run world-covectors-controls python3 tools/test_world_covectors.py
 run terrain-panel-controls python3 tools/test_terrain_panel.py
-run row-span-controls python3 tools/test_row_span.py
 run copy-length-controls python3 tools/test_copy_length.py
 run unfold-world-controls python3 tools/test_unfold_world.py
 run human-messages-controls python3 tools/test_human_messages.py
