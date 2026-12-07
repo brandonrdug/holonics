@@ -13,13 +13,18 @@
 
 #define NONE UINT32_MAX /* no ring, no place, no contact */
 
-typedef struct { u32 base, len, brush, start, world, first, seg, heard; Count turns; } Ring; /* world: a boundary ring, whose brush the world
+typedef struct { u32 from, count, next; } Wait;  /* counts that came by contact `from`, landed and not yet met */
+typedef struct { u32 into, out, next; } Road;    /* counts that came by contact `into` go on by contact `out` */
+typedef struct {
+    u32 base, len, brush, start, world, first, seg, heard;
+    Count turns;
+    Wait *wait; u32 nwait, waitcap, spare;       /* the waits on its places, and the first free for reuse: a ring keeps its own */
+    Road *road; u32 nroad, roadcap;              /* the roads leaving its places */
+} Ring; /* world: a boundary ring, whose brush the world
                                                 * sets; first: where her first count to land on it since then landed, NONE if none;
                                                 * seg: the last segment that came to it, under regions; heard: the last frame
                                                 * that set it;
                                                 * turns: the ring's winding, its whole turns from start */
-typedef struct { u32 from, count, next; } Wait;  /* counts that came by contact `from`, landed and not yet met */
-typedef struct { u32 into, out, next; } Road;    /* counts that came by contact `into` go on by contact `out` */
 typedef struct {
     u32 lying, stray, out, since;                /* lying: met and staying on a rest; stray: landed on the boundary where the world
                                                   * did not come, its road lost; out: the plain road, for counts that came by none;
@@ -31,10 +36,11 @@ typedef struct {
 typedef struct { u32 ring, at, depth, gap, noted, taken, slot, moment; } Reach; /* gap: how far ahead of the brush its counts last
                                                   * landed; taken: its counts this round; slot: used while dealing; moment: when it
                                                   * was taken, shared by places taken at once */
-typedef struct { Reach *reach; u32 n, cap, i, ring, moments, held, seg, turn; u64 changed, passed; } Contact; /* i: its position in the round,
+typedef struct { Reach *reach; u32 n, cap, i, ring, moments, held, seg, turn, deepest; u64 changed, passed; } Contact; /* i: its position in the round,
                                                   * the place it tries next; ring: the ring of the place it leaves, NONE if none;
                                                   * held: a remainder too few for the places it came to, waiting for its next pile;
-                                                  * seg, turn: the segment it deals in under the regions schedule, and its pile's turn */
+                                                  * seg, turn: the segment it deals in under the regions schedule, and its pile's turn;
+                                                  * deepest: its deepest depth, kept as depths change */
 typedef struct { u32 ring, at, count; } Landing;
 typedef struct { u32 contact, count; } Pile;
 typedef struct { u32 contact, count, deepest; } Going; /* a pile leaving a place, with its road's deepest depth as the meet read it */
@@ -50,8 +56,6 @@ typedef struct {
     Contact *contact; u32 ncontacts, contactcap;
     Pile *queue;      u32 head, inflight, queuecap; /* piles in flight, taken in the order they left */
     Going *go;        u32 gocap;                    /* the piles leaving the place being met, before they are ordered */
-    Wait *wait;       u32 nwait, waitcap, spare;    /* the pool of waits; spare: the first wait free for reuse */
-    Road *road;       u32 nroad, roadcap;           /* the pool of roads */
     Landing *landed;  u32 nlanded, landedcap;       /* where the pile being dealt landed, in the order it first reached each place */
     u32 *from;        u32 fromcap;                  /* the reach each of those landings is */
     Pending *pend;    u32 npend, pendcap;           /* landings on the boundary, judged when the world next sets its brush */

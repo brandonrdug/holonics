@@ -83,11 +83,13 @@ static void report(const Net *n, const char *line, const char *names) {
     free(w);
     for (u32 c = 0; c < n->ncontacts; c++)
         for (u32 j = 0; j < n->contact[c].n; j++) deepest = n->contact[c].reach[j].depth > deepest ? n->contact[c].reach[j].depth : deepest;
-    for (u32 x = 0; x < n->nplaces; x++) {
-        const Place *p = &n->place[x];
-        pile = p->lying > pile ? p->lying : pile, pile = p->stray > pile ? p->stray : pile, kept += (u64)p->lying + p->stray;
-        for (u32 e = p->wait; e != NONE; e = n->wait[e].next) pile = n->wait[e].count > pile ? n->wait[e].count : pile, kept += n->wait[e].count;
-    }
+    for (u32 r = 0; r < n->nrings; r++)
+        for (u32 x = n->ring[r].base; x < n->ring[r].base + n->ring[r].len; x++) {
+            const Place *p = &n->place[x];
+            const Wait *w = n->ring[r].wait;
+            pile = p->lying > pile ? p->lying : pile, pile = p->stray > pile ? p->stray : pile, kept += (u64)p->lying + p->stray;
+            for (u32 e = p->wait; e != NONE; e = w[e].next) pile = w[e].count > pile ? w[e].count : pile, kept += w[e].count;
+        }
     fprintf(out, " deepest_width=%u pile_width=%u kept_width=%u\n", stdc_bit_width(deepest), stdc_bit_width(pile), stdc_bit_width(kept));
 }
 
