@@ -9,6 +9,7 @@ forward round a ring.
   python3 reference/derive.py rules   the same experiments under the six rules that were set aside, beside the law
   python3 reference/derive.py regions the law's outcomes with the piles taken a segment at a time, region by region (the same lines)
   python3 reference/derive.py width   how wide those segments are in each experiment: the work the media can share at once
+  python3 reference/derive.py wide    experiment 10, proposed: a wide boundary, many receptors set at once (reference/WIDE.txt)
 
 The rule for line 1:
   runs    a place takes its counts of a round one after another, not one a pass (set aside: it undoes its own agreement)
@@ -87,6 +88,11 @@ class Contact:
             self.left = 1
 
 
+def on_boundary(r):
+    """Whether ring r is a boundary ring, whose brush the world sets: the boundary, or one of the receptors of a wide one."""
+    return r == WORLD or (type(r) is tuple and r[0] == WORLD)
+
+
 def view(c):
     """What a meet reads of a road's contact: whether it reaches any place, and its deepest depth."""
     return bool(c.order), max(c.depth.values(), default=0)
@@ -106,8 +112,10 @@ class Net:
         self.arrivals = defaultdict(int)
         self.passed = defaultdict(int)        # counts that left by each place's contact
         self.changed = defaultdict(int)       # depth changes, by contact
-        self.first = None                     # where the first count of the latest pile to land on the boundary landed
+        self.firsts = {}                      # each boundary ring's first place her counts landed on since the world last set it
         self.schedule = SCHEDULE
+        self.piles = 0                        # piles dealt
+        self.since = defaultdict(int)         # her counts landed on each boundary place since the world last set its ring
 
     def ring(self, name, d, brush=0):
         self.d[name], self.brush[name] = d, brush
@@ -116,6 +124,7 @@ class Net:
         """A contact leaving place src. With `into`, it is the road at src for counts that came by contact `into`; without, the
         place's plain road, for counts that came by no road."""
         c = Contact(name or str(src), list(reach), self.rule == "runs", len(self.contacts))
+        c.src = src
         self.contacts.append(c)
         if src is not None:
             self.out[(src, into)] = c
@@ -125,14 +134,15 @@ class Net:
         """At the boundary a count that landed where the world did not come has lost its road: it waits there as a plain count."""
         for c, landed, _ in self.pending:
             for p, k in landed.items():
-                if p != x:
+                if p[0] == x[0] and p != x:
                     k = min(k, c.wait.get(p, 0))
                     c.wait[p] -= k
                     self.stray[p] += k
 
-    def judge(self, c, landed, x, heard=0):
+    def judge(self, c, landed, x, heard=0, reach=None):
         """Lines 5 and 6 for the one contact c, whose counts landed on `landed` when the brush of x's ring came to x. Under `heard`,
-        a landing on the boundary is judged only when the world comes to it, `heard` symbols late."""
+        a landing on the boundary is judged only when the world comes to it, `heard` symbols late. `reach`: the places line 6
+        reaches, where the world sets many brushes at once (none: line 6 waits for the last of them); by default x."""
         if not self.learn:
             return
         if self.rule == "table":
@@ -143,13 +153,13 @@ class Net:
                 c.take(x)
             return
         hit = missed = False
-        far = x[0] != WORLD or self.rule in ("places", "heard")      # a distance is noted, not only nought
+        far = not on_boundary(x[0]) or self.rule in ("places", "heard")      # a distance is noted, not only nought
         for p in list(landed):
             if p[0] != x[0] or p not in c.depth:
                 continue
             self.changed[c.name] += 1
             if self.rule in STEADY and far:
-                g = heard if self.rule == "heard" and x[0] == WORLD else (p[1] - x[1]) % self.d[x[0]]   # how far ahead
+                g = heard if self.rule == "heard" and on_boundary(x[0]) else (p[1] - x[1]) % self.d[x[0]]   # how far ahead
                 if c.gap.get(p) == g:
                     c.depth[p] += 1
                 elif p in c.gap:
@@ -169,10 +179,11 @@ class Net:
                     c.let_go(p)
         if self.rule in STEADY:
             # line 6: a contact left holding no place reaches where the brush came; under `several`, so does one that missed
-            if not c.order or (self.rule == "several" and missed and x not in c.depth):
-                c.take(x)
-                if far:
-                    c.gap[x] = 0
+            if reach != () and (not c.order or (self.rule == "several" and missed and x not in c.depth)):
+                for y in reach or (x,):
+                    c.take(y)
+                    if far:
+                        c.gap[y] = 0
                 self.changed[c.name] += 1
         elif not hit and x not in c.depth:
             c.take(x)
@@ -242,17 +253,23 @@ class Net:
         while self.queue:
             c, k = self.queue.popleft()
             landed = c.deal(k)                             # line 1
-            for r in sorted({p[0] for p in landed}):
-                if r == WORLD:
-                    self.pending.append((c, {p: k for p, k in landed.items() if p[0] == WORLD}, self.heard))
-                    if self.first is None:                 # the first of her counts to land
-                        self.first = next(p for p in landed if p[0] == WORLD)
-                    continue
+            self.piles += 1
+            self.land_on_boundary(c, landed)
+            for r in sorted({p[0] for p in landed if not on_boundary(p[0])}):
                 self.brush[r] = (self.brush[r] + 1) % self.d[r]      # line 2
                 self.arrivals[r] += 1
                 x = (r, self.brush[r])
                 self.judge(c, landed, x)                   # lines 5 and 6
                 self.meet(x)                               # lines 3 and 4
+
+    def land_on_boundary(self, c, landed):
+        """Her counts that landed on the boundary wait for the world; the first to land on each boundary ring is noted."""
+        at = {p: k for p, k in landed.items() if on_boundary(p[0])}
+        if at:
+            self.pending.append((c, at, self.heard))
+            for p, k in at.items():
+                self.firsts.setdefault(p[0], p)
+                self.since[p] += k
 
     def run_regions(self):
         """The same step, its piles taken a segment at a time: the longest run from the front of the queue in which no contact comes
@@ -270,20 +287,17 @@ class Net:
                 c, k = seg[j]
                 landed[j] = c.deal(k)
                 for p, m in landed[j].items():
-                    if p[0] != WORLD:
+                    if not on_boundary(p[0]):
                         c.wait[p] -= m
             for j, (c, _) in enumerate(seg):             # the boundary, in the order the piles left
-                at = {p: m for p, m in landed[j].items() if p[0] == WORLD}
-                if at:
-                    self.pending.append((c, at, self.heard))
-                    if self.first is None:
-                        self.first = next(p for p in landed[j] if p[0] == WORLD)
-            rings_of = [sorted({p[0] for p in landed[j]} - {WORLD}) for j in range(len(seg))]
+                self.land_on_boundary(c, landed[j])
+            rings_of = [sorted({p[0] for p in landed[j] if not on_boundary(p[0])}) for j in range(len(seg))]
             piles_at = defaultdict(list)
             for j, rs in enumerate(rings_of):
                 for r in rs:
                     piles_at[r].append(j)
             SEGMENTS.append((len(seg), len(piles_at)))
+            self.piles += len(seg)
             came = {}
             for r in sorted(piles_at, reverse=True):     # line 2, each ring on its own: one place on for each pile that came
                 for j in piles_at[r]:
@@ -323,7 +337,7 @@ class Net:
         pile and reaches where the world next sets the brush (line 6: a rest that holds a pile takes its first contact)."""
         x = (WORLD, ord(ch))
         self.world_sets(x)
-        self.first = None
+        self.firsts = {}
         self.rest[x] += 1
         born = [] if self.learn else None
         self.meet(x, born)
@@ -334,14 +348,71 @@ class Net:
             self.pending.append((r, {}, self.heard))
         self.run()
 
+    def frame_sets(self, xs, scope):
+        """A wide boundary: the world sets the brush of every receptor at once, on xs. Each landing that waited is judged on its own
+        receptor; a contact left holding no place reaches, after the last receptor, the places `scope` names for it."""
+        for x in xs:
+            self.lose_way(x)
+        for c, landed, _ in self.pending:
+            for x in xs:
+                self.judge(c, landed, x, reach=())
+            if self.learn and not c.order:
+                for y in scope(c, xs):
+                    c.take(y)
+                self.changed[c.name] += 1
+        self.pending = []
+        self.heard += 1
+
+    def hear_frame(self, frame, scope):
+        """Listening on a wide boundary: every receptor is set at once, one new count enters on each, and what waited on each goes on
+        with it, receptor by receptor; then the step runs for all of them together."""
+        xs = [((WORLD, i), ord(ch)) for i, ch in enumerate(frame)]
+        self.frame_sets(xs, scope)
+        self.firsts, self.since = {}, defaultdict(int)
+        born = [] if self.learn else None
+        for x in xs:
+            self.rest[x] += 1
+            self.meet(x, born)
+            plain = self.out.get((x, None))
+            if self.learn and not (plain and plain.order):
+                born.append(plain or self.contact(x, []))
+        for r in born or ():
+            self.pending.append((r, {}, self.heard))
+        self.run()
+
+    def write_frames(self, width, most, writing="first"):
+        """Writing on a wide boundary: every receptor's brush is let go; on each, her first count to land sets it (`most`: the place
+        most of her counts landed on, the first of them on a tie). A receptor none of her counts reached is written "_"."""
+        frames = []
+        while len(frames) < most:
+            xs = []
+            for i in range(width):
+                on = [p for p in self.since if p[0] == (WORLD, i)]
+                pick = self.firsts.get((WORLD, i)) if writing == "first" else max(on, key=lambda p: self.since[p], default=None)
+                xs.append(pick)
+            if not any(xs):
+                break
+            for x in xs:
+                if x:
+                    self.lose_way(x)
+            self.firsts, self.pending, self.since = {}, [], defaultdict(int)
+            frames.append("".join(chr(x[1]) if x else "_" for x in xs))
+            for x in xs:
+                if x:
+                    self.brush[x[0]] = x[1]
+                    self.meet(x)
+            self.run()
+        self.pending = []
+        return frames
+
     def write(self, most):
         """Writing. The world lets the brush go. The first of her counts to land sets it, and that symbol goes on as a heard symbol
         does, without a new count. Nothing at the boundary is judged. She stops at a symbol whose pile stays."""
         out = []
-        while len(out) < most and self.first:
-            x = self.first
+        while len(out) < most and WORLD in self.firsts:
+            x = self.firsts[WORLD]
             self.lose_way(x)
-            self.first, self.pending = None, []
+            self.firsts, self.pending = {}, []
             self.brush[WORLD] = x[1]
             out.append(chr(x[1]))
             self.meet(x)
@@ -543,6 +614,56 @@ def loops(ds, rule="steady"):
     return f"loop {','.join(map(str, ds))} starts={len(starts)} holds={holds} passes_in_1000_ticks={','.join(map(str, sorted(laps))) or '-'} learning_off={off[0]}"
 
 
+def scope_of(kind):
+    """Where a contact on a wide boundary reaches when it holds no place: on its own receptor, on its receptor and its two
+    neighbours, or on every receptor."""
+    def scope(c, xs):
+        i = c.src[0][1] if c.src is not None and type(c.src[0]) is tuple else None
+        if kind == "all" or i is None:
+            return xs
+        if kind == "near":
+            return xs[max(i - 1, 0):i + 2]
+        return [xs[i]]
+    return scope
+
+
+def wide(name, frames, laps, kind, writing="first", most=8):
+    """Experiment 10 (proposed). A wide boundary of as many receptors as a frame is long, each a ring of 256 places whose brush the
+    world sets, all at once each frame. She hears the frames `laps` times and the first frame once more, then writes. Reported: the
+    receptors she wrote right of those written against the stream's own continuation, the frames whole, the roads that reach and
+    the places they hold, the piles dealt per frame heard, and the first frames she wrote."""
+    w = len(frames[0])
+    n = Net()
+    for i in range(w):
+        n.ring((WORLD, i), 256)
+    heard = frames * laps + frames[:1]
+    for f in heard:
+        n.hear_frame(f, scope_of(kind))
+    piles = n.piles
+    wrote = n.write_frames(w, most, writing)
+    truth = [frames[(1 + t) % len(frames)] for t in range(len(wrote))]
+    right = sum(a == b for f, g in zip(wrote, truth) for a, b in zip(f, g))
+    whole = sum(f == g for f, g in zip(wrote, truth))
+    roads = [c for c in n.contacts if c.order]
+    return (f"wide {name} laps={laps} reach={kind} writing={writing} right={right}/{w * most} whole={whole}/{most} roads={len(roads)} "
+            f"places={sum(len(c.order) for c in roads)} piles/frame={piles}/{len(heard)} wrote={'|'.join(wrote[:3])}")
+
+
+RIGHT = ["".join("#" if j == t else "." for j in range(8)) for t in range(8)]
+LEFT = [RIGHT[(8 - t) % 8] for t in range(8)]
+CROSS = ["".join("#" if j in (t, (8 - t) % 8) else "." for j in range(8)) for t in range(8)]
+
+
+def wides():
+    """Experiment 10 (proposed, not the law): a bar moving right, the same bar moving left, and two bars crossing, under each
+    reach and writing rule. The receptors meet in their order 0 to 7, so a rule that writes one direction and not its mirror has
+    taken that order as a direction."""
+    for name, frames in (("right", RIGHT), ("left", LEFT), ("cross", CROSS)):
+        for kind in ("own", "near", "all"):
+            for writing in ("first", "most"):
+                print(wide(name, frames, 4, kind, writing))
+
+
 TEXT = "copy this string whole, please."
 OTHER = "A SECOND STRING, AS LONG AS IT."
 
@@ -593,6 +714,8 @@ if __name__ == "__main__":
         print("\n".join(outcomes()))
     elif sys.argv[1:] == ["width"]:
         width()
+    elif sys.argv[1:] == ["wide"]:
+        wides()
     elif sys.argv[1:] == ["rules"]:
         for rule in ("steady", "merged", "runs", "first", "table", "places", "heard", "several"):
             print(f"# rule {rule}")

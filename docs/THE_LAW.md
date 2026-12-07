@@ -174,4 +174,9 @@ confirmed until misses wear it away.
   boundary. No decay rate was added, because a rate is a picked number.
 - **Waiting or going back.** A count that lands where the brush does not come waits there. That is what gives a ring its memory
   in experiment 4 and its carry in experiment 2. A count that went back would give the sender a second try instead.
+- **A wide boundary.** The world sets one brush a tick, so the step moves about one pile at a time (`reference/WIDTH.txt`).
+  Setting many receptors at once gives the media width, about 60 piles a frame on eight receptors (experiment 10, proposed,
+  `reference/WIDE.txt`). No rule tried learns motion without taking the receptors' order as a direction: reaching a receptor's
+  neighbours and writing by the first count writes a bar moving right in 7 frames of 8, and the same bar moving left in none;
+  two bars crossing are written by no rule. How several counts landing on one receptor at once decide it is open.
 - **Numerals to counts**, and the cost of the card's sweep.
