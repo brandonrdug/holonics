@@ -3,7 +3,8 @@
 #
 #   make              the programs; every warning an error, an implicit narrowing or change of sign among them
 #   make check        the lines held three ways: the reference arithmetic, the programs, the programs under the sanitizers; with
-#                     the step's phases split over every core, plain and under the thread sanitizer; and the card's kernels compiled
+#                     the step's phases split over every core, plain and under the thread sanitizer; the card's kernels compiled,
+#                     and run with the processor standing in for the card (each module's .card.c is built for both media)
 #   make card         the card's kernels, one PTX image a module (build/card/<module>.ptx), which the driver compiles for its card
 #   make check-card   the programs' lines with their card steps run on the card, which must be the same lines
 #   make clean        removes build/
@@ -18,7 +19,7 @@ CARDFLAGS := -std=c23 -O2 $(WARN) -Isrc -ffreestanding --target=nvptx64-nvidia-c
 LDLIBS    := -ldl -pthread
 
 KERNELS  := $(wildcard src/*/*.card.c)
-LIB      := $(filter-out $(KERNELS),$(wildcard src/*/*.c))
+LIB      := $(wildcard src/*/*.c)
 HEADERS  := $(wildcard src/*/*.h)
 IMAGES   := $(addprefix build/card/,$(notdir $(KERNELS:.card.c=.ptx)))
 PROGRAMS := experiments numbers
@@ -68,6 +69,13 @@ check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) build/threaded/expe
 	build/threaded/experiments cores wide | diff - reference/WIDE.txt
 	build/threaded/experiments cores widths | diff - reference/WIDTH.txt
 	build/threaded/experiments cores scale | diff - reference/SCALE.txt
+	build/experiments card=here | diff - reference/OUTCOMES.txt
+	build/sanitized/experiments card=here | diff - reference/OUTCOMES.txt
+	build/experiments card=here wide | diff - reference/WIDE.txt
+	build/sanitized/experiments card=here wide | diff - reference/WIDE.txt
+	build/experiments card=here widths | diff - reference/WIDTH.txt
+	build/experiments card=here scale | diff - reference/SCALE.txt
+	build/threaded/experiments cores card=here wide | diff - reference/WIDE.txt
 	python3 reference/derive.py carriers | diff - reference/CARRIERS.txt
 	build/experiments carriers | diff - reference/CARRIERS.txt
 	build/sanitized/experiments carriers | diff - reference/CARRIERS.txt
@@ -75,8 +83,14 @@ check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) build/threaded/expe
 	build/numbers | diff - reference/NUMBERS.txt
 	build/sanitized/numbers | diff - reference/NUMBERS.txt
 
-check-card: build/numbers card
+check-card: build/numbers build/experiments card
 	build/numbers card | diff - reference/NUMBERS.txt
+	build/experiments card | diff - reference/OUTCOMES.txt
+	build/experiments card wide | diff - reference/WIDE.txt
+	build/experiments card widths | diff - reference/WIDTH.txt
+	build/experiments card scale | diff - reference/SCALE.txt
+	build/experiments card carriers | diff - reference/CARRIERS.txt
+	build/experiments cores card wide | diff - reference/WIDE.txt
 
 clean:
 	rm -rf build

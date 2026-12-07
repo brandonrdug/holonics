@@ -17,16 +17,21 @@ typedef uint32_t u32;
 typedef uint64_t u64;
 
 typedef struct Card Card;
+typedef struct { const char *name; void (*lane)(void *const *operands); } CardLane; /* a kernel as the stand-in runs it */
 
 Card *card_open(const char **why);                         /* NULL, with the reason, where no card answers */
+Card *card_here(void);                                    /* the processor standing in for the card: its memory, each kernel
+                                                           * the module's own C run lane after lane; for checking anywhere */
 void card_close(Card *c);
 const char *card_name(const Card *c);
 u32 card_processors(const Card *c);                       /* its streaming multiprocessors */
-void card_load(Card *c, const char *module);              /* build/card/<module>.ptx */
+void card_load(Card *c, const char *module, const CardLane *lanes); /* build/card/<module>.ptx; the stand-in takes `lanes`,
+                                                           * the module's kernels compiled for the processor, ending in a null name */
 u64 card_alloc(Card *c, size_t size);                     /* an address on the card */
 void card_free(Card *c, u64 at);
 void card_put(Card *c, u64 at, const void *from, size_t size);
 void card_get(Card *c, void *to, u64 at, size_t size);
+void card_move(Card *c, u64 to, u64 from, size_t size);   /* within the card */
 void card_launch(Card *c, const char *kernel, u32 blocks, u32 threads, void **args);
 void card_wait(Card *c);
 

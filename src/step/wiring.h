@@ -23,9 +23,9 @@ typedef struct { u32 first, n, cap, i, moments, held, deepest; u64 changed; } Wi
                                                   * held: a remainder too few for the places it came to, waiting for its next pile;
                                                   * deepest: its deepest depth, kept as depths change; changed: its reaches judged */
 typedef struct { u32 ring, at, count; } Landing;
-typedef struct { u32 has, deepest; } View;        /* what a meet reads of a road's contact: whether it reaches, and how deep */
+typedef struct { u32 places, deepest; } View;     /* what a meet reads of a road's contact: how many places it reaches, how deep */
 
-static inline View wire_view(const Wiring *k) { return (View){k->n > 0, k->deepest}; }
+static inline View wire_view(const Wiring *k) { return (View){k->n, k->deepest}; }
 
 /* The first place from the contact's position that has not taken its depth this round. When every place has, a new round begins
  * at that position. A scan passes over the places that are full, so a round costs the passes times the places. */
@@ -135,6 +135,33 @@ static inline void wire_judge(Wiring *k, Reach *R, const Landing *l, u32 nl, u32
     wire_reach(k, R, r, at, 1);
     if (!world) R[0].gap = 0, R[0].noted = 1;
     k->changed++;
+}
+
+/* The port, while the wiring lives on the card (step.card.c): each kernel takes its operands as one structure, and a lane is a
+ * pile (deals, judges) or a contact (orders, wears). The rings ask for changes as orders, in the order asked; the room each needs
+ * the processor has made already, so `move` gives where a contact's reaches go. */
+typedef struct { u32 contact, kind, a, b, c; } Order;
+enum { ORDER_MOVE, ORDER_REACH, ORDER_TOGETHER, ORDER_CHANGED }; /* move: its reaches to a, room b; reach: (ring a, place b, depth c);
+                                                  * together: its last a places taken at one moment; changed: judged once more */
+typedef struct { u32 ring, at, len, world; } Brush; /* where the brush of a ring of len places came (world: a boundary ring) */
+typedef struct { Landing l; Brush b; } Seen;      /* a landing judged where the brush of its ring came */
+typedef struct { Wiring *w; Reach *R; const Order *order; const u32 *contact, *from; u32 contacts; } Orders;
+typedef struct { Wiring *w; Reach *R; const u32 *contact, *count, *lfrom; Landing *landed; u32 *from, *ln; u32 piles; } Deals;
+typedef struct {
+    Wiring *w; Reach *R; const u32 *contact, *lfrom, *ln, *cfrom, *cn; const Landing *landed; const Brush *came;
+    View *after, *judged; u32 piles, learn;
+} Judges;
+typedef struct { Wiring *w; Reach *R; const u32 *contact, *from; const Seen *seen; View *view; u32 contacts; } Wears;
+
+static inline void wire_orders(Wiring *k, Reach *R, const Order *d, u32 m) { /* one contact's orders, in order */
+    for (; m--; d++) {
+        if (d->kind == ORDER_MOVE) {
+            for (u32 j = 0; j < k->n; j++) R[d->a + j] = R[k->first + j];
+            k->first = d->a, k->cap = d->b;
+        } else if (d->kind == ORDER_REACH) wire_reach(k, R + k->first, d->a, d->b, d->c);
+        else if (d->kind == ORDER_TOGETHER) for (u32 j = 0; j < d->a; j++) R[k->first + k->n - 1 - j].moment = k->moments;
+        else k->changed++;
+    }
 }
 
 #endif

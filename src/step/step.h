@@ -9,6 +9,7 @@
 #ifndef STEP_H
 #define STEP_H
 
+#include "card/card.h"
 #include "cores/cores.h"
 #include "number/number.h"
 #include "step/wiring.h"
@@ -88,10 +89,18 @@ typedef struct {
     Landing *lpool;   u32 nl, lpoolcap;
     Came *came;       u32 nc, camecap;
     u64 spent[NET_PHASES];                          /* nanoseconds each phase has taken, on the experimenter's clock (net_phase) */
+    Card *card;       u32 away, sent;               /* the card the wiring goes to (none: it stays on the processor), whether it is
+                                                     * there, and how many contacts' wiring it holds. While it is there the processor
+                                                     * keeps of each contact only its room (first, cap), its places and its deepest */
+    u64 dwiring, dreach; u32 dwiringcap, dreachcap; /* the wiring and the reach pool on the card */
+    u64 droom[16];    size_t droomcap[16];          /* a phase's operands on the card */
+    Order *orders;    u32 norders, orderscap;       /* what the rings asked of the wiring there, in order, not yet sent */
 } Net;
 
 extern u32 net_regions;                             /* the schedule a network takes when it is made: the experimenter's */
 extern Crew *net_crew;                              /* and the cores it splits its phases over (none: the caller's alone) */
+extern Card *net_card;                              /* and the card its wiring lives on (none: the processor) */
+extern const CardLane step_lanes[];                 /* step.card.c's kernels, for a stand-in */
 
 typedef void Spread(Net *n, u32 c, const u32 *r, const u32 *at, u32 w); /* where a contact holding no place reaches on a wide
                                                   * boundary: the experimenter's, by net_take */
@@ -102,7 +111,8 @@ u32 net_ring(Net *n, u32 len, u32 brush, u32 world);
 void net_arrivals(Count *a, const Net *n, u32 r);         /* a ring's arrivals, its time: its turns round, less its start */
 u32 net_contact(Net *n, u32 ring, u32 at);               /* the plain road of (ring, at); NONE for a contact that leaves no place */
 void net_reach(Net *n, u32 c, u32 ring, u32 at, u32 depth);  /* one place more, taken after those it holds */
-static inline Reach *net_reaches(const Net *n, u32 c) { return n->reach + n->wiring[c].first; } /* contact c's, in order */
+Reach *net_reaches(Net *n, u32 c);                       /* contact c's reaches, in order, brought home if they were on the card */
+void net_home(Net *n);                                   /* the wiring brought home from the card, to be read here */
 void net_take(Net *n, u32 c, const u32 *ring, const u32 *at, u32 m); /* m places at depth one, taken at one moment */
 
 u32 net_next(Net *n, u32 c);                             /* the reach its next count lands on; a new round if every place is full */

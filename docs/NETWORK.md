@@ -20,7 +20,7 @@ not part of the library: each sets up an experiment, a world or a reading, runs 
 | `graph` | Rings, places, contacts and reaches in pools linked by index and addressed by place, never by a hash; roads as the line graph; loops; classes by future; growth that maps the old shape onto the new. | Incidence structures, path algebras, Nerode classes, causal states (Crutchfield) | |
 | `step` | The six lines: land, come, meet, go on, wear, reach; listening and writing. | [The law](THE_LAW.md) | [`src/step`](../src/step/step.h), December 7 |
 | `cores` | The processor's half: a crew of threads, one pinned to each physical core, that runs a phase's parts at once; each part owns what it touches (a contact, a ring), so the result is the same on any number of cores. | Bulk-synchronous phases (Valiant); owner computes | [`src/cores`](../src/cores/cores.h), December 7 |
-| `card` | The card's half: its kernels, the driver opened at run time, the port, the schedule that keeps both media busy, and the parity harness that holds the two halves equal. | | [`src/card`](../src/card/card.h): the port, December 7 |
+| `card` | The card's half: its kernels, the driver opened at run time, the port, the schedule that keeps both media busy, and the parity harness that holds the two halves equal. | | [`src/card`](../src/card/card.h): the port and its stand-in, December 7 |
 | `store` | The state on disk: tensors of counts with their shapes and their widths named in a header, written new and never over. | | |
 
 ## What the Rust taught, part by part
@@ -66,8 +66,12 @@ piles at 8 receptors, 680 at 32, 10,000 at 128 and 40,000 at 256 (`SCALE.txt` to
    arrivals, with the port and the parity harness. The cores built December 7: a segment's deal and judging split by contact,
    its waits and meets by ring, a frame's judging by contact and its meets by ring; every line the same on any number of cores.
    For the card, a contact is two halves: its wiring (lines 1, 5 and 6: reaches, depths, its place in the round, in one pool;
-   [`step/wiring.h`](../src/step/wiring.h), plain C both media run), which goes to the card, and its road record (lines 2 to 4:
-   the segment, the counts carried, its wiring as last told), which stays with the rings on the cores.
+   [`step/wiring.h`](../src/step/wiring.h), plain C both media run), which lives on the card, and its road record (lines 2 to 4:
+   the segment, the counts carried, its wiring as last told), which stays with the rings on the cores. The card deals a segment's
+   piles, judges them where their rings' brushes came, and wears a frame's landings, a pile or a contact to a lane
+   ([`step.card.c`](../src/step/step.card.c)); the cores keep each contact's room and the view the meets read, and send what the
+   rings ask of the wiring as orders. The wiring is on one medium at a time and comes home whole only when the processor reads it.
+   `card=here` runs the same kernels with the processor standing in, so `make check` holds the card's half on any machine.
 5. `group` and `graph`, with the experiments of December 7 (loops, classes by future, merging on an agreeing lap, colour through a
    crossing) as programs.
 6. `store`, then her first run again on both media.
