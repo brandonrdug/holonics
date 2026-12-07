@@ -7,6 +7,8 @@ forward round a ring.
 
   python3 reference/derive.py         the outcomes under the law, one line each (reference/OUTCOMES.txt is this output)
   python3 reference/derive.py rules   the same experiments under the six rules that were set aside, beside the law
+  python3 reference/derive.py regions the law's outcomes with the piles taken a segment at a time, region by region (the same lines)
+  python3 reference/derive.py width   how wide those segments are in each experiment: the work the media can share at once
 
 The rule for line 1:
   runs    a place takes its counts of a round one after another, not one a pass (set aside: it undoes its own agreement)
@@ -26,6 +28,8 @@ import sys
 from collections import defaultdict, deque
 
 WORLD = "world"      # the boundary ring: its brush is the world's
+SCHEDULE = "queue"   # how the piles in flight are taken: "queue", one at a time, or "regions", a segment at a time
+SEGMENTS = []        # under "regions": for each segment, its piles and the rings they came to
 STEADY = ("steady", "runs", "places", "heard", "several", "merged")   # the law, and the law with one choice taken the other way
 
 
@@ -83,6 +87,11 @@ class Contact:
             self.left = 1
 
 
+def view(c):
+    """What a meet reads of a road's contact: whether it reaches any place, and its deepest depth."""
+    return bool(c.order), max(c.depth.values(), default=0)
+
+
 class Net:
     def __init__(self, rule="steady", learn=True):
         self.rule, self.learn = rule, learn
@@ -98,6 +107,7 @@ class Net:
         self.passed = defaultdict(int)        # counts that left by each place's contact
         self.changed = defaultdict(int)       # depth changes, by contact
         self.first = None                     # where the first count of the latest pile to land on the boundary landed
+        self.schedule = SCHEDULE
 
     def ring(self, name, d, brush=0):
         self.d[name], self.brush[name] = d, brush
@@ -186,11 +196,14 @@ class Net:
         self.pending = keep
         self.heard += 1
 
-    def meet(self, x, born=None):
+    def meet(self, x, born=None, look=None, emit=None):
         """Lines 3 and 4 at place x: everything lying there has met the brush. The counts of each road go on by the place's road
         for it, the deepest road first; counts that came by no road, or by one with no way on from here, go by the place's plain
         road, or stay on a rest. On the boundary while listening (`born`), a road with no way on reaches where the world next sets
-        the brush (line 6). Under `merged` everything leaves as one pile by the plain road."""
+        the brush (line 6). Under `merged` everything leaves as one pile by the plain road. `look` is what the meet reads of a
+        road's contact (whether it reaches, and how deep), and `emit` where a pile goes; both default to the contact and the queue as
+        they stand."""
+        look = look or view
         plain = self.rest.pop(x, 0) + self.stray.pop(x, 0)
         piles = {}
         for c in self.contacts:
@@ -199,7 +212,7 @@ class Net:
                 continue
             c.wait[x] = 0
             r = None if self.rule == "merged" else self.out.get((x, c))
-            if r is not None and r.order:
+            if r is not None and look(r)[0]:
                 piles[r] = piles.get(r, 0) + k
                 continue
             plain += k
@@ -207,12 +220,12 @@ class Net:
                 born.append(r or self.contact(x, [], into=c))
         if plain:
             r = self.out.get((x, None))
-            if r is not None and r.order:
+            if r is not None and look(r)[0]:
                 piles[r] = piles.get(r, 0) + plain
             else:
                 self.rest[x] += plain
-        for r, k in sorted(piles.items(), key=lambda rk: (-max(rk[0].depth.values()), rk[0].id)):
-            self.queue.append((r, k))
+        for r, k in sorted(piles.items(), key=lambda rk: (-look(rk[0])[1], rk[0].id)):
+            (emit or self.queue.append)((r, k))
             self.passed[x] += k
         return plain + sum(piles.values())
 
@@ -224,6 +237,8 @@ class Net:
         self.run()
 
     def run(self):
+        if self.schedule == "regions":
+            return self.run_regions()
         while self.queue:
             c, k = self.queue.popleft()
             landed = c.deal(k)                             # line 1
@@ -238,6 +253,65 @@ class Net:
                 x = (r, self.brush[r])
                 self.judge(c, landed, x)                   # lines 5 and 6
                 self.meet(x)                               # lines 3 and 4
+
+    def run_regions(self):
+        """The same step, its piles taken a segment at a time: the longest run from the front of the queue in which no contact comes
+        twice. Within a segment each contact deals and is judged on its own, and each ring takes the piles that came to it in the
+        order they left, on its own. A meet reads a road's contact as it stood at its own pile's turn: before the segment if that
+        contact's pile comes later, after its judgement if earlier, and after the rings already judged if it is the same pile. The
+        contacts are taken in reverse and the rings in reverse order here, to show that neither order matters."""
+        while self.queue:
+            seg, seen = [], set()
+            while self.queue and self.queue[0][0].id not in seen:
+                seg.append(self.queue.popleft())
+                seen.add(seg[-1][0].id)
+            landed = [None] * len(seg)
+            for j in reversed(range(len(seg))):          # line 1, each contact on its own; the counts wait for their turn
+                c, k = seg[j]
+                landed[j] = c.deal(k)
+                for p, m in landed[j].items():
+                    if p[0] != WORLD:
+                        c.wait[p] -= m
+            for j, (c, _) in enumerate(seg):             # the boundary, in the order the piles left
+                at = {p: m for p, m in landed[j].items() if p[0] == WORLD}
+                if at:
+                    self.pending.append((c, at, self.heard))
+                    if self.first is None:
+                        self.first = next(p for p in landed[j] if p[0] == WORLD)
+            rings_of = [sorted({p[0] for p in landed[j]} - {WORLD}) for j in range(len(seg))]
+            piles_at = defaultdict(list)
+            for j, rs in enumerate(rings_of):
+                for r in rs:
+                    piles_at[r].append(j)
+            SEGMENTS.append((len(seg), len(piles_at)))
+            came = {}
+            for r in sorted(piles_at, reverse=True):     # line 2, each ring on its own: one place on for each pile that came
+                for j in piles_at[r]:
+                    self.brush[r] = (self.brush[r] + 1) % self.d[r]
+                    self.arrivals[r] += 1
+                    came[(j, r)] = (r, self.brush[r])
+            turn = {c.id: j for j, (c, _) in enumerate(seg)}
+            before, after, judged = {c.id: view(c) for c, _ in seg}, {}, {}
+            for j in reversed(range(len(seg))):          # lines 5 and 6, each contact on its own, its rings in order
+                c = seg[j][0]
+                for r in rings_of[j]:
+                    self.judge(c, landed[j], came[(j, r)])
+                    after[(j, r)] = view(c)
+                judged[c.id] = view(c)
+            out = []
+            for r in sorted(piles_at, reverse=True):     # lines 3 and 4, each ring on its own, in the order the piles left
+                for j in piles_at[r]:
+                    c = seg[j][0]
+                    for p, m in landed[j].items():
+                        if p[0] == r:
+                            c.wait[p] += m
+
+                    def look(o, j=j, r=r):
+                        i = turn.get(o.id)
+                        return view(o) if i is None else judged[o.id] if i < j else after[(j, r)] if i == j else before[o.id]
+
+                    self.meet(came[(j, r)], look=look, emit=lambda pile, j=j, r=r: out.append(((j, r, len(out)), pile)))
+            self.queue.extend(pile for _, pile in sorted(out, key=lambda e: e[0]))
 
     def send(self, c, k=1):
         self.queue.append((c, k))
@@ -473,27 +547,53 @@ TEXT = "copy this string whole, please."
 OTHER = "A SECOND STRING, AS LONG AS IT."
 
 
-def outcomes(rule="steady"):
-    lines = [two_rings(a, b, rule) for a, b in [(6, 7), (13, 7), (9, 5), (5, 5), (5, 7), (4, 6), (7, 5)]]
+def experiments(rule="steady"):
+    """Each outcome line, as a call that derives it."""
+    lines = [lambda a=a, b=b: two_rings(a, b, rule) for a, b in [(6, 7), (13, 7), (9, 5), (5, 5), (5, 7), (4, 6), (7, 5)]]
     if rule == "steady":
-        lines += [carry(N) for N in (7, 10, 99, 100, 347, 999)]
-        lines += [deposit(K) for K in (10, 100, 1000)]
-    lines += [f"address whole={address([TEXT], rule)!r}",
-              f"address reversed={address([TEXT], rule, back=True)!r}",
-              f"address forty_on_35={address(['0123456789' * 4], rule)!r}",
-              f"address once_then_another={address([TEXT, OTHER], rule)!r}",
-              f"address twice_then_another={address([TEXT, TEXT, OTHER], rule)!r}"]
-    lines += [loops(ds, rule) for ds in [(7, 7, 7), (5, 5, 5), (10, 10), (6, 6, 6, 6), (5, 7, 9), (4, 6)]]
-    lines += [boundary(sc, k, rule) for sc, k in [("bbbbcccccccc", 1), ("bbbbbbcccccc", 1), ("bbbcbcbcbcbc", 2), ("bbcbbcbbcbbcbbcbbc", 1)]]
-    lines += [in_step(d, rule) for d in (2, 7, 35)]
-    lines += [listen(t, k, p, rule) for t, k, p in [("ab", 4, "a"), ("abc", 3, "a"), ("abcb", 3, "a"), (TEXT, 1, "c"), (TEXT, 2, "c")]]
-    lines += [listen(TEXT, 8, "c", rule, len(TEXT))]
-    lines += [two_back(p, rule) for p in ("ab", "db")]
+        lines += [lambda N=N: carry(N) for N in (7, 10, 99, 100, 347, 999)]
+        lines += [lambda K=K: deposit(K) for K in (10, 100, 1000)]
+    lines += [lambda: f"address whole={address([TEXT], rule)!r}",
+              lambda: f"address reversed={address([TEXT], rule, back=True)!r}",
+              lambda: f"address forty_on_35={address(['0123456789' * 4], rule)!r}",
+              lambda: f"address once_then_another={address([TEXT, OTHER], rule)!r}",
+              lambda: f"address twice_then_another={address([TEXT, TEXT, OTHER], rule)!r}"]
+    lines += [lambda ds=ds: loops(ds, rule) for ds in [(7, 7, 7), (5, 5, 5), (10, 10), (6, 6, 6, 6), (5, 7, 9), (4, 6)]]
+    lines += [lambda sc=sc, k=k: boundary(sc, k, rule)
+              for sc, k in [("bbbbcccccccc", 1), ("bbbbbbcccccc", 1), ("bbbcbcbcbcbc", 2), ("bbcbbcbbcbbcbbcbbc", 1)]]
+    lines += [lambda d=d: in_step(d, rule) for d in (2, 7, 35)]
+    lines += [lambda t=t, k=k, p=p: listen(t, k, p, rule)
+              for t, k, p in [("ab", 4, "a"), ("abc", 3, "a"), ("abcb", 3, "a"), (TEXT, 1, "c"), (TEXT, 2, "c")]]
+    lines += [lambda: listen(TEXT, 8, "c", rule, len(TEXT))]
+    lines += [lambda p=p: two_back(p, rule) for p in ("ab", "db")]
     return lines
 
 
+def outcomes(rule="steady"):
+    return [line() for line in experiments(rule)]
+
+
+def width():
+    """For each experiment, the piles taken under the region schedule, the segments they made, the widest segment, and the rings
+    the segments came to, summed: how much of the step the media can take at once."""
+    global SCHEDULE
+    SCHEDULE = "regions"
+    for derive in experiments():
+        SEGMENTS.clear()
+        words = derive().split(" ")
+        if SEGMENTS:
+            piles, rings = sum(p for p, _ in SEGMENTS), sum(r for _, r in SEGMENTS)
+            print(f"width {' '.join(words[:3])[:48]} piles={piles} segments={len(SEGMENTS)} widest={max(p for p, _ in SEGMENTS)} "
+                  f"rings={rings}")
+
+
 if __name__ == "__main__":
-    if sys.argv[1:] == ["rules"]:
+    if sys.argv[1:] == ["regions"]:
+        SCHEDULE = "regions"
+        print("\n".join(outcomes()))
+    elif sys.argv[1:] == ["width"]:
+        width()
+    elif sys.argv[1:] == ["rules"]:
         for rule in ("steady", "merged", "runs", "first", "table", "places", "heard", "several"):
             print(f"# rule {rule}")
             print("\n".join(outcomes(rule)))

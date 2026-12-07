@@ -49,6 +49,9 @@ lanes in warps of 32. The same step runs on both, and experiments are read on bo
 what is fast and what waits. The library is C23 and clang builds both halves: a module's `<module>.card.c` becomes PTX that
 the driver loads at run time; a machine without a card checks the rest.
 
+Regions work at once in the order `derive.py regions` derives: piles a segment at a time (no contact twice), each contact dealt
+and judged alone, each ring meeting its piles alone in the order they left; every outcome is the same. `WIDTH.txt` holds the width.
+
 ## The order of the build
 
 1. `number` and `planes` on both media, held to the reference and to each other (built December 7).
