@@ -23,20 +23,20 @@ Training is paused for a step back. This section is the one place the state is k
   signed fixed-point weights, a softmax, a match model. It wrote 0 of 96 terrain rows, 4 of 71 copies and 13 of 84 reverses.
 - **In neither:** one step that listens, writes and learns; attention as nodes that persist and close; nothing random; no pointed or
   signed number. A deposit only where the stream passed is in the recomposition's counts alone.
-- **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem. It holds identities and bounded cases
-  around RH, Hodge, Navier–Stokes and BSD, and the machine uses almost none of it.
+- **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem. Of 177 of its strongest theorems on the
+  machine's mechanisms, 25 carry an argument of their own; the rest restate classical facts. None states one step that listens, writes
+  and learns, and sparse binding has no Lean.
 - **The text outgrew its readers:** 13,272 files under `research/records`, 4,524 atlas rows (none owned by the recomposition), 189 tools.
 
-Done: the rulebook (the [operating page](CLAUDE.md), this page, a [size check](SIZES.tsv) that fails when the tree grows) and the plain
-reading. Next, in order, with no training run before the first four:
+Done: the rulebook (the [operating page](CLAUDE.md), this page, a [size check](SIZES.tsv) that fails when the tree grows), the plain
+reading, and the [network page](docs/NETWORK.md): each mechanism once, with its names, its Lean, its physics, its
+counterpart in tissue and which machine holds it. Next, in order, with no training run before the first three:
 
-1. one network page: each mechanism with its names, the Lean that proves it, its physics, its counterpart in tissue, and which machine
-   holds it;
-2. the repository cut (records to one summary a subject, the guides to three, the tools to what the checks run);
-3. her law on one page: one step for listening, writing and learning, and what each surface holds;
-4. isolated experiments, each with its outcome derived first: two rings locking, a located address copied, a carry across two places, a
+1. the repository cut (records to one summary a subject, the guides to three, the tools to what the checks run);
+2. her law on one page: one step for listening, writing and learning, and what each surface holds;
+3. isolated experiments, each with its outcome derived first: two rings locking, a located address copied, a carry across two places, a
    deposit only where current crossed, one cycle closing;
-5. one table of her writes, on fixed prompts, across every saved state.
+4. one table of her writes, on fixed prompts, across every saved state.
 
 ## Where everything is
 
@@ -48,10 +48,9 @@ reading. Next, in order, with no training run before the first four:
 | [`research/records/`](research/records/README.md) | the dated records, with an [index](research/records/INDEX.md) |
 | `tools/` | checks, census, run dispatch, rulers |
 
-Failures are published with the same care as results: [RETRACTIONS](docs/RETRACTIONS.md) lists the claims withdrawn and why. The longer
-statement of the theory, the reading routes and the list of what has not worked, which this page carried until December 6, are at
-[`fd10fe83`](https://github.com/brandonrdug/holonics/blob/fd10fe83/README.md), with the position file and the agents' guides of that
-date beside it ([CONSTRUCTION_STATE](https://github.com/brandonrdug/holonics/blob/fd10fe83/CONSTRUCTION_STATE.md),
+Failures are published with the same care as results: [RETRACTIONS](docs/RETRACTIONS.md) lists the claims withdrawn and why. The page this one
+replaced on December 6 is at [`fd10fe83`](https://github.com/brandonrdug/holonics/blob/fd10fe83/README.md), with the position file and
+the agents' guides of that date ([CONSTRUCTION_STATE](https://github.com/brandonrdug/holonics/blob/fd10fe83/CONSTRUCTION_STATE.md),
 [CLAUDE](https://github.com/brandonrdug/holonics/blob/fd10fe83/CLAUDE.md),
 [AGENTS](https://github.com/brandonrdug/holonics/blob/fd10fe83/AGENTS.md)).
 

@@ -5,7 +5,7 @@ operations in its own nouns and adds an application of its own. This file routes
 the object and operation it is a chart of, to the atlas rows that hold what is already derived, and
 to what stays behind in the discipline. It asserts nothing: every claim belongs to the row or record
 it points at. The older, wider index of field vocabularies is the canon's
-[correspondence atlas](../canon/THE_CORRESPONDENCE_ATLAS.md) (August, historical).
+[correspondence atlas](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/canon/THE_CORRESPONDENCE_ATLAS.md) (August, historical).
 
 ## How to pivot through a discipline
 
