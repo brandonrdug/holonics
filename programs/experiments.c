@@ -538,6 +538,10 @@ int main(int argc, char **argv) {
         if (!net_card) return fprintf(stderr, "experiments: no card: %s\n", why), 2;
         card_load(net_card, "step", step_lanes), argc--, argv++;
         fprintf(stderr, "card=%s\n", card_name(net_card));
+        if (argc > 1 && sscanf(argv[1], "share=%u/%u", &net_shares, &net_round) == 2) { /* of every round contacts, shares the card's */
+            if (!net_round || net_shares > net_round) return fprintf(stderr, "experiments: a share from 0/q to q/q\n"), 2;
+            fprintf(stderr, "share=%u/%u\n", net_shares, net_round), argc--, argv++;
+        }
     }
     if (argc == 2 && !strcmp(argv[1], "time")) { deposit_time(); return 0; }
     if (argc == 2 && !strcmp(argv[1], "wide")) { wides(); return 0; }

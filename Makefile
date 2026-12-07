@@ -6,7 +6,8 @@
 #                     the step's phases split over every core, plain and under the thread sanitizer; the card's kernels compiled,
 #                     and run with the processor standing in for the card (each module's .card.c is built for both media)
 #   make card         the card's kernels, one PTX image a module (build/card/<module>.ptx), which the driver compiles for its card
-#   make check-card   the programs' lines with their card steps run on the card, which must be the same lines
+#   make check-card   the programs' lines with their card steps run on the card, which must be the same lines, the card holding
+#                     all the wiring or a share of it (share=1/3: of every three contacts one is the card's)
 #   make clean        removes build/
 
 CC        := clang
@@ -76,6 +77,10 @@ check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) build/threaded/expe
 	build/experiments card=here widths | diff - reference/WIDTH.txt
 	build/experiments card=here scale | diff - reference/SCALE.txt
 	build/threaded/experiments cores card=here wide | diff - reference/WIDE.txt
+	build/experiments card=here share=1/3 | diff - reference/OUTCOMES.txt
+	build/sanitized/experiments card=here share=1/3 wide | diff - reference/WIDE.txt
+	build/experiments card=here share=1/3 widths | diff - reference/WIDTH.txt
+	build/threaded/experiments cores card=here share=1/3 wide | diff - reference/WIDE.txt
 	python3 reference/derive.py carriers | diff - reference/CARRIERS.txt
 	build/experiments carriers | diff - reference/CARRIERS.txt
 	build/sanitized/experiments carriers | diff - reference/CARRIERS.txt
@@ -91,6 +96,10 @@ check-card: build/numbers build/experiments card
 	build/experiments card scale | diff - reference/SCALE.txt
 	build/experiments card carriers | diff - reference/CARRIERS.txt
 	build/experiments cores card wide | diff - reference/WIDE.txt
+	build/experiments card share=1/3 | diff - reference/OUTCOMES.txt
+	build/experiments card share=1/3 widths | diff - reference/WIDTH.txt
+	build/experiments cores card share=1/3 wide | diff - reference/WIDE.txt
+	build/experiments cores card share=1/3 scale | diff - reference/SCALE.txt
 
 clean:
 	rm -rf build

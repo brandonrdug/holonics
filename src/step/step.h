@@ -45,7 +45,8 @@ typedef struct { u32 contact, count; } Pile;
 typedef struct { u32 contact, count, deepest; } Going; /* a pile leaving a place, with its road's deepest depth as the meet read it */
 typedef struct { u32 contact, from, n; } Pending; /* a pile's landings on the boundary, kept in the pool from `from` */
 typedef struct { u32 ring, at; View after; u32 turn, next; } Came; /* next: the ring's next pile this segment */ /* under regions: where a pile's ring's brush came, and its contact once judged there */
-typedef struct { Pile pile; u32 lfrom, ln, world, cfrom, cn; View before, judged; } Turn; /* world: its landings on the boundary */
+typedef struct { Pile pile; u32 lfrom, ln, world, cfrom, cn, lane; View before, judged; } Turn; /* world: its landings on the
+                                                  * boundary; lane: its lane on the card if its contact is the card's, else NONE */
 typedef struct { u32 contact; Landing l; } Bound;  /* a landing on the boundary, and the contact it came by */
 typedef struct { Bound *bound; u32 n, cap; } Box; /* the boundary landings one core sends another, in the order the piles left */
 typedef struct { u32 contact, count, turn, ring, order; } Leaving; /* a pile a segment's meet sent on, and where it goes in the queue */
@@ -64,6 +65,7 @@ typedef struct {                                  /* what one core holds while i
     u32 digits[256];                              /* its run of keys sorted a byte at a time: how many have each byte, then where
                                                   * the first of them goes */
     u32 nl;                                       /* a segment's run of piles: their room for landings, then where it starts */
+    u32 nlanes, ncl;                              /* and of them the card's: its lanes and its landings, then where they start */
     u32 nworld, npends, pool, pends;              /* its run of a segment's piles: their landings on the boundary and the piles
                                                   * that have any, then where in the pool and the pending they go */
     u32 *inner;       u32 ninner, innercap;       /* the piles of its run that landed on an inner ring */
@@ -115,11 +117,17 @@ typedef struct {
     u64 dwiring, dreach; u32 dwiringcap, dreachcap; /* the wiring and the reach pool on the card */
     u64 droom[16];    size_t droomcap[16];          /* a phase's operands on the card */
     Order *orders;    u32 norders, orderscap;       /* what the rings asked of the wiring there, in order, not yet sent */
+    u32 shares, round;                              /* of every `round` contacts, `shares` keep their wiring on the card */
+    u32 *lane;        u32 nlanes, lanecap;          /* a phase's lanes on the card: their contacts, counts, rooms, landings, piles */
+    Landing *clanded; u32 ncl, clandedcap;          /* the card's landings, close together, as they came back */
+    Seen *seen_card;  u32 seen_cardcap;             /* what the card's contacts saw in a frame, for it to wear */
 } Net;
 
 extern u32 net_regions;                             /* the schedule a network takes when it is made: the experimenter's */
 extern Crew *net_crew;                              /* and the cores it splits its phases over (none: the caller's alone) */
 extern Card *net_card;                              /* and the card its wiring lives on (none: the processor) */
+extern u32 net_shares, net_round;                   /* and of every net_round contacts, the net_shares whose wiring is there
+                                                     * (net_round nought: all) */
 extern const CardLane step_lanes[];                 /* step.card.c's kernels, for a stand-in */
 
 typedef void Spread(Net *n, u32 c, const u32 *r, const u32 *at, u32 w); /* where a contact holding no place reaches on a wide
