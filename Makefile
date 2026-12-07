@@ -5,7 +5,8 @@
 #   make check        the lines held three ways: the reference arithmetic, the programs, the programs under the sanitizers; with
 #                     the step's phases split over every core, plain and under the thread sanitizer, and over twelve
 #                     threads however many cores there are, so some are given no part of a phase; the card's kernels compiled,
-#                     and run with the processor standing in for the card (each module's .card.c is built for both media)
+#                     and run with the processor standing in for the card (each module's .card.c is built for both media);
+#                     and with every network gone to a store on the drive and back after each pile, symbol and frame
 #   make card         the card's kernels, one PTX image a module (build/card/<module>.ptx), which the driver compiles for its card
 #   make check-card   the programs' lines with their card steps run on the card, which must be the same lines
 #   make clean        removes build/
@@ -80,6 +81,13 @@ check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) build/threaded/expe
 	build/experiments card=here widths | diff - reference/WIDTH.txt
 	build/experiments card=here scale | diff - reference/SCALE.txt
 	build/threaded/experiments cores card=here wide | diff - reference/WIDE.txt
+	@mkdir -p build/trip
+	build/experiments trip=build/trip | diff - reference/OUTCOMES.txt
+	build/sanitized/experiments trip=build/trip | diff - reference/OUTCOMES.txt
+	build/experiments trip=build/trip wide | diff - reference/WIDE.txt
+	build/sanitized/experiments cores=12 trip=build/trip wide | diff - reference/WIDE.txt
+	build/threaded/experiments cores trip=build/trip wide | diff - reference/WIDE.txt
+	build/sanitized/experiments card=here trip=build/trip | diff - reference/OUTCOMES.txt
 	python3 reference/derive.py carriers | diff - reference/CARRIERS.txt
 	build/experiments carriers | diff - reference/CARRIERS.txt
 	build/sanitized/experiments carriers | diff - reference/CARRIERS.txt
@@ -95,6 +103,8 @@ check-card: build/numbers build/experiments card
 	build/experiments card scale | diff - reference/SCALE.txt
 	build/experiments card carriers | diff - reference/CARRIERS.txt
 	build/experiments cores card wide | diff - reference/WIDE.txt
+	@mkdir -p build/trip
+	build/experiments card trip=build/trip wide | diff - reference/WIDE.txt
 
 clean:
 	rm -rf build

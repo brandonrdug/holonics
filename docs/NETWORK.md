@@ -21,7 +21,7 @@ not part of the library: each sets up an experiment, a world or a reading, runs 
 | `step` | The six lines: land, come, meet, go on, wear, reach; listening and writing. | [The law](THE_LAW.md) | [`src/step`](../src/step/step.h), December 7 |
 | `cores` | The processor's half: a crew of threads, one pinned to each physical core, that runs a phase's parts at once; each part owns what it touches (a contact, a ring), so the result is the same on any number of cores. | Bulk-synchronous phases (Valiant); owner computes | [`src/cores`](../src/cores/cores.h), December 7 |
 | `card` | The card's half: its kernels, the driver opened at run time, the port, the schedule that keeps both media busy, and the parity harness that holds the two halves equal. | | [`src/card`](../src/card/card.h): the port and its stand-in, December 7 |
-| `store` | The state on disk: tensors of counts with their shapes and their widths named in a header, written new and never over. | | |
+| `store` | The state on a drive: tensors of counts with their shapes and their widths named in a header, written new and never over; each tensor packed at the width its largest value needs, none kept as nought; packed and unpacked on every core. | A value in the binary places it needs: a packed integer sequence, the first step toward succinct structures (Jacobson, 1989) | [`src/store`](../src/store/store.h), December 7 |
 
 ## What the Rust taught, part by part
 
@@ -79,4 +79,8 @@ piles at 8 receptors, 680 at 32, 10,000 at 128 and 40,000 at 256 (`SCALE.txt` to
    `card=here` runs the same kernels with the processor standing in, so `make check` holds the card's half on any machine.
 5. `group` and `graph`, with the experiments of December 7 (loops, classes by future, merging on an agreeing lap, colour through a
    crossing) as programs.
-6. `store`, then her first run again on both media.
+6. `store`, then her first run again on both media. The store is built December 7: every pool of the network as it lies, each field
+   a tensor ([`step/stored.c`](../src/step/stored.c)), so a run read back goes on as if it had not stopped; `make check` sends every
+   network of every experiment to a store and back after each pile, symbol and frame, and every line stays the same. After the bar
+   has crossed 256 receptors twice (3.8 million contacts, 19 million reaches) her state takes 190 MB packed against 932 MB in the
+   words it is kept in.
