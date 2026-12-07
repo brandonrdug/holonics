@@ -6,18 +6,23 @@ same counts. It uses whole numbers only: no float, no random draw, no hash, and 
 forward round a ring.
 
   python3 law/derive.py            the outcomes under the law, one line each (law/OUTCOMES.txt is this output)
-  python3 law/derive.py rules      the same experiments under the two rules that were set aside, beside the law
+  python3 law/derive.py rules      the same experiments under the five rules that were set aside, beside the law
 
-The three rules for lines 5 and 6:
-  steady  the law: the same distance ahead of the brush as last time is agreement; a contact left with no place reaches
+The rules for lines 5 and 6:
+  steady  the law: the same distance ahead of the brush as last time is agreement; a contact left with no place reaches; at the
+          boundary, whose brush jumps, only nought is agreement
   first   the first wording: agreement only where the counts and the brush arrive together; every miss reaches
   table   the classical count table: the place where the brush came is deeper by one every time; nothing is let go
+  places  the law, with the distance at the boundary counted in symbols round the boundary ring, as on an inner ring
+  heard   the law, with a landing on the boundary judged when the world comes to it, its distance the symbols heard meanwhile
+  several the law, with a miss also reaching where the brush came, beside the places the contact holds
 """
 import itertools
 import sys
 from collections import defaultdict, deque
 
 WORLD = "world"      # the boundary ring: its brush is the world's
+STEADY = ("steady", "places", "heard", "several")   # the law, and the law with one open choice taken the other way
 
 
 class Contact:
@@ -74,6 +79,7 @@ class Net:
         self.contacts = []
         self.queue = deque()                  # piles in flight, taken in the order they left
         self.pending = []                     # landings on the boundary, judged when the world's brush next comes
+        self.heard = 0                        # symbols the world has set
         self.arrivals = defaultdict(int)
         self.passed = defaultdict(int)        # counts that left by each place's contact
         self.changed = defaultdict(int)       # depth changes, by contact
@@ -88,8 +94,9 @@ class Net:
             self.out[src] = c
         return c
 
-    def judge(self, c, landed, x):
-        """Lines 5 and 6 for the one contact c, whose counts landed on `landed` when the brush of x's ring came to x."""
+    def judge(self, c, landed, x, heard=0):
+        """Lines 5 and 6 for the one contact c, whose counts landed on `landed` when the brush of x's ring came to x. Under `heard`,
+        a landing on the boundary is judged only when the world comes to it, `heard` symbols late."""
         if not self.learn:
             return
         if self.rule == "table":
@@ -99,17 +106,19 @@ class Net:
             else:
                 c.take(x)
             return
-        hit = False
+        hit = missed = False
+        far = x[0] != WORLD or self.rule in ("places", "heard")      # a distance is noted, not only nought
         for p in list(landed):
             if p[0] != x[0] or p not in c.depth:
                 continue
             self.changed[c.name] += 1
-            if self.rule == "steady" and x[0] != WORLD:
-                g = (p[1] - x[1]) % self.d[x[0]]          # how far ahead of the arriving brush the counts landed
+            if self.rule in STEADY and far:
+                g = heard if self.rule == "heard" and x[0] == WORLD else (p[1] - x[1]) % self.d[x[0]]   # how far ahead
                 if c.gap.get(p) == g:
                     c.depth[p] += 1
                 elif p in c.gap:
                     c.depth[p] -= 1
+                    missed = True
                     if c.depth[p] == 0:
                         c.let_go(p)
                         continue
@@ -119,17 +128,36 @@ class Net:
                 hit = True
             else:
                 c.depth[p] -= 1
+                missed = True
                 if c.depth[p] == 0:
                     c.let_go(p)
-        if self.rule == "steady":
-            if not c.order:                                # line 6: a contact left holding no place reaches where the brush came
+        if self.rule in STEADY:
+            # line 6: a contact left holding no place reaches where the brush came; under `several`, so does one that missed
+            if not c.order or (self.rule == "several" and missed and x not in c.depth):
                 c.take(x)
-                if x[0] != WORLD:
+                if far:
                     c.gap[x] = 0
                 self.changed[c.name] += 1
         elif not hit and x not in c.depth:
             c.take(x)
             self.changed[c.name] += 1
+
+    def world_sets(self, x):
+        """The world sets the boundary's brush on x: the landings that waited for it are judged. Under `heard` a landing on another
+        symbol waits to be judged until the world comes to it."""
+        keep = []
+        for c, landed, t in self.pending:
+            if self.rule != "heard":
+                self.judge(c, landed, x)
+                continue
+            here = {p: k for p, k in landed.items() if p == x}
+            later = {p: k for p, k in landed.items() if p != x}
+            if here or not landed:
+                self.judge(c, here, x, self.heard - t)
+            if later:
+                keep.append((c, later, t))
+        self.pending = keep
+        self.heard += 1
 
     def meet(self, x):
         """Lines 3 and 4 at place x: everything lying there has met the brush and goes on together, or stays on a rest."""
@@ -159,7 +187,7 @@ class Net:
             landed = c.deal(k)                             # line 1
             for r in sorted({p[0] for p in landed}):
                 if r == WORLD:
-                    self.pending.append((c, landed))
+                    self.pending.append((c, {p: k for p, k in landed.items() if p[0] == WORLD}, self.heard))
                     continue
                 self.brush[r] = (self.brush[r] + 1) % self.d[r]      # line 2
                 self.arrivals[r] += 1
@@ -218,7 +246,7 @@ def deposit(K, steps=1000):
     return f"deposit contacts={K} steps={steps} contacts_changed={len(n.changed)} depth_changes={sum(n.changed.values())}"
 
 
-def address(text, rule="steady", d=35, back=False, twice=False, then=""):
+def address(parts, rule="steady", d=35, back=False):
     """Experiment 4. A clock ring of d rests. Hearing: the world sets its brush on a symbol; one count goes to the clock, lands where
     the clock's brush comes and tries the boundary by that place's contact (a rest takes one). The next symbol judges the try. Then the
     experimenter sets the clock back, lets the boundary's brush go and ticks; what lands on the boundary is what she writes."""
@@ -234,10 +262,7 @@ def address(text, rule="steady", d=35, back=False, twice=False, then=""):
                     c.wait[p] = 0
 
     def hear(ch):
-        x = (WORLD, ord(ch))
-        for c, landed in n.pending:
-            n.judge(c, landed, x)
-        n.pending = []
+        n.world_sets((WORLD, ord(ch)))
         clear()                                            # counts that guessed another symbol are cleared in this experiment
         n.send(drive)
         p = ("C", n.brush["C"])
@@ -246,18 +271,18 @@ def address(text, rule="steady", d=35, back=False, twice=False, then=""):
             n.contact(p, [])
         c = n.out[p]
         landed = c.deal(k)
-        n.pending.append((c, landed))
+        n.pending.append((c, landed, n.heard))
         if not landed:
             n.rest[p] += k
 
-    for part in ([text, text] if twice else [text]) + ([then] if then else []):
+    for part in parts:
         n.brush["C"] = 0
         n.pending = []
         for ch in "^" + part:                              # "^" is the start mark
             hear(ch)
     n.learn = False
     out = []
-    L = len(then or text)
+    L = len(parts[-1])
     n.brush["C"] = (L + 1) % d if back else 0
     for _ in range(L):
         step = d - 1 if back else 1                        # crossing the clock the other way
@@ -268,6 +293,26 @@ def address(text, rule="steady", d=35, back=False, twice=False, then=""):
         out.append("".join(chr(q[1]) for q in landed) if landed else "_")
         clear()
     return "".join(out)
+
+
+def boundary(script, pile=1, rule="steady"):
+    """Experiment 6. One contact and the boundary alone. The contact starts reaching "a", which the world never says, at depth
+    one. Each turn the experimenter sends a pile through it; its counts land on the boundary and the world sets the brush on the
+    script's next symbol, which judges them. The boundary's places are rests here. Reported: her counts met at once (landed on the
+    symbol the world came to) of those sent, the places the contact reaches with their depths in its order, and the symbol her
+    first count would set if the world let the brush go."""
+    n = Net(rule)
+    n.ring(WORLD, 256)
+    c = n.contact(None, [((WORLD, ord("a")), 1)], "c")
+    met = 0
+    for ch in script:
+        n.send(c, pile)
+        x = (WORLD, ord(ch))
+        met += n.pending[-1][1].get(x, 0)
+        n.world_sets(x)
+    reach = ",".join(f"{chr(p[1])}:{c.depth[p]}" for p in c.order) or "-"
+    writes = chr(c.order[c.i][1]) if c.order else "_"
+    return f"boundary script={script} pile={pile} met={met} sent={pile * len(script)} reach={reach} writes={writes}"
 
 
 def loop(ds, offs, rule="steady", learn=True, ticks=2000):
@@ -310,18 +355,19 @@ def outcomes(rule="steady"):
     if rule == "steady":
         lines += [carry(N) for N in (7, 10, 99, 100, 347, 999)]
         lines += [deposit(K) for K in (10, 100, 1000)]
-    lines += [f"address whole={address(TEXT, rule)!r}",
-              f"address reversed={address(TEXT, rule, back=True)!r}",
-              f"address forty_on_35={address('0123456789' * 4, rule)!r}",
-              f"address once_then_another={address(TEXT, rule, then=OTHER)!r}",
-              f"address twice_then_another={address(TEXT, rule, twice=True, then=OTHER)!r}"]
+    lines += [f"address whole={address([TEXT], rule)!r}",
+              f"address reversed={address([TEXT], rule, back=True)!r}",
+              f"address forty_on_35={address(['0123456789' * 4], rule)!r}",
+              f"address once_then_another={address([TEXT, OTHER], rule)!r}",
+              f"address twice_then_another={address([TEXT, TEXT, OTHER], rule)!r}"]
     lines += [loops(ds, rule) for ds in [(7, 7, 7), (5, 5, 5), (10, 10), (6, 6, 6, 6), (5, 7, 9), (4, 6)]]
+    lines += [boundary(sc, k, rule) for sc, k in [("bbbbcccccccc", 1), ("bbbbbbcccccc", 1), ("bbbcbcbcbcbc", 2), ("bbcbbcbbcbbcbbcbbc", 1)]]
     return lines
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["rules"]:
-        for rule in ("steady", "first", "table"):
+        for rule in ("steady", "first", "table", "places", "heard", "several"):
             print(f"# rule {rule}")
             print("\n".join(outcomes(rule)))
     else:

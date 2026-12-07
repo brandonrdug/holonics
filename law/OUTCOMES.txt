@@ -25,3 +25,7 @@ loop 10,10 starts=10 holds=10 passes_in_1000_ticks=111,112 learning_off=111
 loop 6,6,6,6 starts=216 holds=183 passes_in_1000_ticks=59,91,200 learning_off=200
 loop 5,7,9 starts=63 holds=0 passes_in_1000_ticks=- learning_off=125
 loop 4,6 starts=6 holds=0 passes_in_1000_ticks=- learning_off=200
+boundary script=bbbbcccccccc pile=1 met=7 sent=12 reach=c:5 writes=c
+boundary script=bbbbbbcccccc pile=1 met=5 sent=12 reach=c:1 writes=c
+boundary script=bbbcbcbcbcbc pile=2 met=12 sent=24 reach=b:2 writes=b
+boundary script=bbcbbcbbcbbcbbcbbc pile=1 met=11 sent=18 reach=b:6 writes=b
