@@ -1,5 +1,0 @@
-pure noise, 64 entries: m^2 over v 0.0675 (law 1/15 = 0.0667)
-share of entries with 15 m^2 > v: 0.325 (law 0.317)
-travel removed by the entry's own gain: 0.627
-travel removed by the gain pooled over the row of 64: 0.989
-planted mean 0.5: mean of 15 m^2 - v 3.501 (law 14 mu^2 = 3.500)

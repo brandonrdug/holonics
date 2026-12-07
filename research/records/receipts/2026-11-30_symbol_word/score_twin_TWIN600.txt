@@ -1,6 +1,0 @@
-close-capitals items=105 itself=26 other case=0 records=24 records whole=0 records whole in either case=0
-close-lowercase items=96 itself=0 other case=1 records=24 records whole=0 records whole in either case=0
-copy-capitals items=126 itself=103 other case=0 records=24 records whole=17 records whole in either case=17
-copy-lowercase items=108 itself=11 other case=0 records=24 records whole=1 records whole in either case=1
-reverse-capitals items=105 itself=11 other case=0 records=24 records whole=0 records whole in either case=0
-reverse-lowercase items=105 itself=1 other case=1 records=24 records whole=0 records whole in either case=0

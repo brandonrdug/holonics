@@ -1,5 +1,0 @@
-OPEN W140b_open 13:26:15 READ_FACE rows=20 epochs=2034 micro_bits=3125408 held=783 held_micro_bits=7106472 escaped=1251 escaped_micro_bits=633663 ms=26991|
-OPEN W140bc_open 13:27:09 READ_FACE rows=20 epochs=2034 micro_bits=3125408 held=783 held_micro_bits=7106472 escaped=1251 escaped_micro_bits=633663 ms=27219|
-OPEN_FACE_TSV equal
-
-[exited with code 0]

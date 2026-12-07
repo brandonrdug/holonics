@@ -1,8 +1,0 @@
-slice places-after-eight-plain share-no-text
-books 14999 0.0031
-code 15454 0.0001
-logic 14394 0.0058
-science 15126 0.0022
-theory 10694 0.0029
-web 15344 0.0008
-wikidata 11675 0.0114

@@ -4,7 +4,7 @@
 their elementary configurations, either object's independent degeneration, and the interaction
 they sustain. The subsequent audit returns this subject to elementary Holonics and its Rust/Lean
 library. Proteins are one possible material instance, not the definition or the active consumer.
-[THE_REBUILD](plans/THE_REBUILD.md) schedules construction; this guide states the mathematics.
+[THE_REBUILD](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/plans/THE_REBUILD.md) schedules construction; this guide states the mathematics.
 Here **generator** keeps its Lie sense, the screw generator `ξ=(ω,v)`; the object that carries a
 generator with an initial configuration, a clock and a carry is a **navigator**
 ([elementary objects §3](ELEMENTARY_OBJECTS.md#3-navigator)).
@@ -14,7 +14,7 @@ generator with an initial configuration, a clock and a carry is a **navigator**
 [definition] [Situated navigator inference](HOLON.md#situated-generator-inference-dormant-modes-and-action)
 uses these helical objects as reusable action/material, including their inactive availability
 and later receiving use. Rotor-state transport and knot manipulation provide concrete source
-comparisons in the [September 21 synthesis](../research/records/2026-09-21_SITUATED_GENERATORS_RETAIN_MODES_AND_RELEASE_ACTION.md).
+comparisons in the [September 21 synthesis](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-21_SITUATED_GENERATORS_RETAIN_MODES_AND_RELEASE_ACTION.md).
 A rotor is the finite specialization of this object: fixed material carried by a phase shift,
 with a discrete torus of states and stepping as a winding. An articulated body is an ordered
 chain of these objects. [The pair below is a Holonic Interaction contact](#the-pair-is-a-holonic-interaction-contact)
@@ -259,7 +259,7 @@ rates separate. Its prefix is the local-joint product `base ∘ T₀ ∘ T₁…
 `SerialScrewChain.serialFoldl_eq_configuration`. Link contacts form one full `J_chain* D J_chain`
 including cross-joint terms; the all-prismatic target preimage keeps its nullspace, limits and
 endpoint equation. Broader finite screw flows and the generic continuous Jacobian proof remain
-open. The [return and receipts](../research/records/2026-09-21_PAIR_CONTACT_SERIAL_KINEMATICS_AND_THE_RESIDENT_QUADRANCE_RETURN.md)
+open. The [return and receipts](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-21_PAIR_CONTACT_SERIAL_KINEMATICS_AND_THE_RESIDENT_QUADRANCE_RETURN.md)
 give the controls.
 
 ## Two-sided angles are an algebraic chart of this construction
@@ -301,7 +301,7 @@ the action and metric needed for each extension.
 | Required relation | Existing owner and consuming use |
 |---|---|
 | Phase closure, windings and arithmetic landmarks | `LandmarksAndModuli`, `Farey`, `Polarity`, the retired [`winding_inertia`](https://github.com/brandonrdug/holonics/blob/551d6c5d/crates/holonics/src/geometry/winding_inertia.rs); period/modulus and doubled-angle relations already connect finite navigators to algebraic faces |
-| π/e as normalized generating constraints | `PiIterationConstraint`, `Compression/Landmark/ConstraintIdentity`, `Mathematics/ConstantNavigators` (the atanh, exponential and `cis` enclosures with their named remainders, and the continued-fraction word an enclosure shares), the retired [`exact_analysis`](https://github.com/brandonrdug/holonics/blob/551d6c5d/crates/holonics/src/geometry/exact_analysis.rs); [September 11 recovery](../research/records/2026-09-11_PI_AND_E_CONSTRAINT_IDENTITIES_HAVE_ORIENTED_GENERATOR_FACES.md) retains branch, winding, independent navigators and remainder |
+| π/e as normalized generating constraints | `PiIterationConstraint`, `Compression/Landmark/ConstraintIdentity`, `Mathematics/ConstantNavigators` (the atanh, exponential and `cis` enclosures with their named remainders, and the continued-fraction word an enclosure shares), the retired [`exact_analysis`](https://github.com/brandonrdug/holonics/blob/551d6c5d/crates/holonics/src/geometry/exact_analysis.rs); [September 11 recovery](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-11_PI_AND_E_CONSTRAINT_IDENTITIES_HAVE_ORIENTED_GENERATOR_FACES.md) retains branch, winding, independent navigators and remainder |
 | Named critical parameter | The actual `CopsonDeBruijn*` or `Zeta/DeBruijn*` source family; [the maintained distinction](CONSTRAINT_MODES_AND_RECEIVER_FACES.md) prevents conflating the two constants |
 | Inferred navigator/factor family | `NavigatorInference`, `NavigatorFactorization`, `NavigatorObservationScope`, `holonics::ratio::linear` factor owners (retired at [`d5ed4adc1`](https://github.com/brandonrdug/holonics/blob/d5ed4adc1/crates/holonics/src/ratio/linear.rs); the bilinear owner is [history](https://github.com/brandonrdug/holonics/blob/551d6c5d/crates/holonics/src/exact_linear/bilinear.rs)); supplied navigators and inferred parameters are stated separately |
 | Lossless continuation at the admitted receivers | `ReceiverHistoryCompression`, `NavigatorModeQuotient`, `JointReceiverDescent`, the retired [receiver factorization](https://github.com/brandonrdug/holonics/blob/551d6c5d/crates/holonics/src/exact_linear/contextual.rs); preserve `E T_g=U_g E` and the decoder, not merely a present rank |
@@ -357,7 +357,7 @@ admitted pairs the arcs, its phases the context, its slip map and jet the partic
 operands and its pullback the local adjoint of [HNN_FORMULA](HNN_FORMULA.md). The prototype's
 incident field executed only the zero-advance, unit-radius collapse of this pair, on a ring with
 one site per source cell; the
-[design record](../research/records/2026-09-21_THE_HELICAL_PAIR_INTERACTION_IS_THE_HNN_SITE_AND_PHASE_CARRIES_CONTEXT.md)
+[design record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-21_THE_HELICAL_PAIR_INTERACTION_IS_THE_HNN_SITE_AND_PHASE_CARRIES_CONTEXT.md)
 records that audit and the prototype's [machine contract](https://github.com/brandonrdug/holonics/blob/13f8c734/docs/plans/THE_ATHENA_ALPHA_CULTIVATES_GENERAL_CONVERSATION_THROUGH_NATIVE_CONTEXTUAL_TRANSPORT.md#situated-generator-and-receiving-composition)
 the packets meant to replace it. The constant-navigator closure is the reusable
 specialization that closes without remainder; changing material, noncommuting contacts and nonlinear refinement retain their
@@ -372,7 +372,7 @@ mathematical terms, not a reason to reset the framework's already returned capab
 ## The bracket as an inferred relation
 
 [established-bounded; computational-witness] The prototype's
-[helical field consumer](../research/records/2026-09-20_NATIVE_INCIDENCE_FORMS_AND_REUSES_THE_HELICAL_GENERATOR.md)
+[helical field consumer](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-20_NATIVE_INCIDENCE_FORMS_AND_REUSES_THE_HELICAL_GENERATOR.md)
 used `ScrewGenerator::bracket` to supply reference observations in rationals in a declared common frame.
 Incidence constructed `s=ξ`, `c=η−ξ`, and one field body formed their relation and normal
 material. The held pair returned the true bracket `(−24,−22,7,47,52,6)` through its inferred

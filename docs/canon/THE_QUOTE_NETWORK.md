@@ -23,7 +23,7 @@ Brandon asked for this artifact by name, twice, in the same message:
 
 [definition] The September 8 [philosophical recovery](THE_REALITY_OF_DIFFERENCE.md) restores the
 first section's difference → recurring distinction → counting → mathematics chain to the main
-README and operating contract. The [source record](../../research/records/2026-09-08_DIFFERENCE_IS_REAL_AND_THE_PHILOSOPHY_GOVERNS_CONSTRUCTION.md)
+README and operating contract. The [source record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-08_DIFFERENCE_IS_REAL_AND_THE_PHILOSOPHY_GOVERNS_CONSTRUCTION.md)
 rechecks the July 13 founding message and July 24 algebra/geometry message directly in Codex,
 and distinguishes the old laboratory's cleaned quote index from verbatim human source.
 

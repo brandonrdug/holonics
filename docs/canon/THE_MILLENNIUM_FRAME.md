@@ -1,6 +1,6 @@
 # The Millennium frame: six receiver questions, and which organ each one lands on
 
-[definition] The current [mass/flux/gap and navigation return](../../research/records/2026-09-13_MASS_FLUX_GAPS_AND_OPTIMAL_NAVIGATION_RETURN_THEIR_SOURCE_MAPS.md)
+[definition] The current [mass/flux/gap and navigation return](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-13_MASS_FLUX_GAPS_AND_OPTIMAL_NAVIGATION_RETURN_THEIR_SOURCE_MAPS.md)
 reconciles the physical mass receiver, vacuum-complement coercivity, uniform spectral
 remainder and actual optimal traversal. The dated wording below locates the earlier
 programme. A finite spectral interval is a valid observation of its operator; a physical

@@ -321,9 +321,24 @@ def split_owner(body):
     return word, None, pin
 
 
+PIN = "fd10fe83"  # the tree before the December 6 cut: the records and the guides that left the working tree stand there
+_PINNED = None
+
+
+def pinned(root):
+    """The paths of the tree at PIN, read once; empty where the clone does not hold that commit."""
+    global _PINNED
+    if _PINNED is None:
+        out = subprocess.run(["git", "-C", root, "ls-tree", "-r", "--name-only", "-z", PIN], capture_output=True)
+        _PINNED = frozenset(p for p in out.stdout.decode("utf-8", "surrogateescape").split("\0") if p) if out.returncode == 0 else frozenset()
+    return _PINNED
+
+
 def owner_reason(tree, crates, kind, body):
-    """None where an owner resolves or is not read, else the reason. The second value says whether it was read."""
+    """None where an owner resolves or is not read, else the reason. The second value says whether it was read. An owner that left the
+    working tree in the December 6 cut resolves where it stands at PIN."""
     path, items, pin = split_owner(body)
+    old = pinned(tree.root)
     if kind == "H":
         if pin or not path:
             return None, False
@@ -331,7 +346,7 @@ def owner_reason(tree, crates, kind, body):
     if kind in ("R", "T", "K"):
         if items is not None:
             if path not in tree.tracked:
-                return "no tracked path", True
+                return (None if path in old else "no tracked path"), True
             text = tree.text(path) or ""
             for name in items:
                 if IDENT.match(name) and not declared(name, text) and not member(name, text):
@@ -358,10 +373,10 @@ def owner_reason(tree, crates, kind, body):
                 if fragment and candidate.endswith(".md") and unquote(fragment) not in anchors(tree.text(candidate) or ""):
                     return "no such anchor", True
                 return None, True
-        return "no tracked guide", True
+        return (None if file in old or "docs/" + file in old else "no tracked guide"), True
     if kind == "N":
         name = body.split()[0].split("#")[0] if body.split() else ""
-        return (None if "research/records/" + name in tree.tracked or name in tree.tracked else "no tracked record"), True
+        return (None if "research/records/" + name in tree.tracked or name in tree.tracked or "research/records/" + name in old or name in old else "no tracked record"), True
     if kind == "P":
         name = body.split()[0].split("#")[0] if body.split() else ""
         return (None if tree.stands("research/papers/source/" + name) or tree.stands(name) else "no tracked paper source"), True

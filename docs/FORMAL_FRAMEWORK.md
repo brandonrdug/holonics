@@ -6,7 +6,7 @@ complex Euler/Navier–Stokes, BSD) contributes reusable mathematics as an insta
 and landmark discovery; an HNN contributes an executable realization.
 Neither determines the framework's endpoint. Brandon's September 7–8 direct messages and this
 review's source coordinates are retained in the
-[formal synthesis deposit](../research/records/2026-09-08_FORMAL_HOLONICS_IS_A_FRAMEWORK_OF_INTERACTING_TRANSPORT.md).
+[formal synthesis deposit](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-08_FORMAL_HOLONICS_IS_A_FRAMEWORK_OF_INTERACTING_TRANSPORT.md).
 
 [project-postulate] The [reality of difference](canon/THE_REALITY_OF_DIFFERENCE.md) supplies the
 philosophical starting point: Holonics is a theory of everything, difference is primary, every
@@ -96,10 +96,10 @@ law and its attainable-slip specialization, plus
 `NavigatorTraceFaces` now proves that identity and a nontrivial unipotent shear have equal
 trace powers and transfer determinants yet differ at a supplied source/receiver. These
 statements keep harmonic standing relative to node/cell receivers and spectral faces distinct
-from the full future-action certificate. The [iteration record](../research/records/2026-09-21_THE_GENERATOR_MACHINE_RETAINS_ITS_SOURCE_AND_RECEIVING_LAWS.md)
+from the full future-action certificate. The [iteration record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-21_THE_GENERATOR_MACHINE_RETAINS_ITS_SOURCE_AND_RECEIVING_LAWS.md)
 and [receipts](https://github.com/brandonrdug/holonics/blob/13f8c734/docs/VERIFICATION_RECEIPTS.tsv) give their checked scope.
 
-[proved-derived; formal-checked] The [first implementation return](../research/records/2026-09-21_PAIR_CONTACT_SERIAL_KINEMATICS_AND_THE_RESIDENT_QUADRANCE_RETURN.md)
+[proved-derived; formal-checked] The [first implementation return](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-21_PAIR_CONTACT_SERIAL_KINEMATICS_AND_THE_RESIDENT_QUADRANCE_RETURN.md)
 adds `pairFeatureReturn_adjoint`, `pairQuadranceHessian_quad`, the rate-port congruence and
 PSD/null laws, and the finite quadrance score remainder. `Geometry/ScrewGeometry` adds
 translation-rechart composition. `Transport/SerialScrewChain`, imported by Dynamics, checks
@@ -136,7 +136,7 @@ formal object taxonomy. The associated Rust audit is in the specification.
 
 ## Construction programme and first formal use
 
-[definition] The [atomic/String/M recovery](../research/records/2026-09-13_COMPACT_FIBRES_RETURN_CHARGE_AND_THE_RESEARCH_WORKFLOW_RECOVERS_ITS_PHYSICS.md)
+[definition] The [atomic/String/M recovery](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-13_COMPACT_FIBRES_RETURN_CHARGE_AND_THE_RESEARCH_WORKFLOW_RECOVERS_ITS_PHYSICS.md)
 rejoins laboratory supergravity/compactification sources with the existing connection,
 curvature, Yang–Mills, Maxwell, gravity and matter chain. The
 [physical guide](MASS_ENERGY_AND_CAUSAL_TRANSPORT.md#12-compactification-gauge-charge-and-matter)
@@ -144,7 +144,7 @@ now carries compact momentum/winding spectra, mover parity and fixed-momentum ga
 with complex links entering the existing Fock Hamiltonian. These are source-qualified physical
 constructions and continuing derivations, not an atomic question deferred by a hypothesis label.
 
-[proved-derived; formal-checked] The [September 13 game/biological synthesis](../research/records/2026-09-13_GAME_WORLDS_SCOPED_RATES_AND_MOLECULAR_MECHANICS_SHARE_DECLARED_LAWS.md)
+[proved-derived; formal-checked] The [September 13 game/biological synthesis](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-13_GAME_WORLDS_SCOPED_RATES_AND_MOLECULAR_MECHANICS_SHARE_DECLARED_LAWS.md)
 adds elapsed-clock and information-rate laws to `Foundation/SituatedInformationRate.lean`.
 `Physics/ConstitutiveModulation.lean` specializes the existing coupled response to a symmetric
 bend/twist/stretch matrix: finite energy changes retain quadratic remainders, and nonzero
@@ -153,9 +153,9 @@ map is proved equal to the existing `coupledResponse` through identity incidence
 dimensionless rod chart is reusable mathematics; a DNA/material application supplies reference
 strain, stiffness, units, medium and boundary conditions.
 
-[definition] [THE_REBUILD](../research/records/2026-09-28_THE_REBUILDS_CONSTRUCTION_RECORD_STEPS_ZERO_TO_FIVE_THE_CAMPAIGNS_AND_THE_FORWARD_PLAN.md#order) orders use of the returned mathematics:
+[definition] [THE_REBUILD](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-28_THE_REBUILDS_CONSTRUCTION_RECORD_STEPS_ZERO_TO_FIVE_THE_CAMPAIGNS_AND_THE_FORWARD_PLAN.md#order) orders use of the returned mathematics:
 compression and landmark discovery (step 3), then the HNN law (step 4). The
-[Lorentzian bounded-ratio review](../research/records/2026-09-12_BOUNDED_LORENTZIAN_RATIOS_JOIN_COEFFICIENT_GAUGES_AND_HODGE_BOUNDS.md)
+[Lorentzian bounded-ratio review](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-12_BOUNDED_LORENTZIAN_RATIOS_JOIN_COEFFICIENT_GAUGES_AND_HODGE_BOUNDS.md)
 connects coefficient log gauges, M-convex affine quotients and Hodge-type Hessian signatures
 to a specific admissible coefficient-bound consumer. This source is reviewed mathematics;
 its optimization is not an implemented operation.
@@ -166,7 +166,7 @@ Swing/tube/scale transport; constitutive continuation; mathematical source appli
 quantum/geometric comparison; and framed-loop, holographic and physical response. THE_REBUILD
 now orders the construction.
 
-[proved-derived; formal-checked] The [opening return](../research/records/2026-09-08_COMPATIBLE_POTENTIAL_SWINGS_THROUGH_JOINT_RECEIVERS_AND_THE_PROGRAMME_BEGINS.md)
+[proved-derived; formal-checked] The [opening return](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-08_COMPATIBLE_POTENTIAL_SWINGS_THROUGH_JOINT_RECEIVERS_AND_THE_PROGRAMME_BEGINS.md)
 uses the existing preimage fibre to form its complete future image. Additional observations
 refine it; a lossless rebase carries it through every ordered history; explicit receiver factors
 can determine one future face while source causes stay plural. Whole-family tolerance transports
@@ -197,7 +197,7 @@ as it composes realization, continuation and navigation.
 
 ## Begin with a situated interaction
 
-[proved-derived; formal-checked] The [predictive-release construction](../research/records/2026-09-12_PREDICTION_IS_PREPARED_TRANSPORT_AND_RELEASE_IS_BOUNDARY_CURRENT.md)
+[proved-derived; formal-checked] The [predictive-release construction](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-12_PREDICTION_IS_PREPARED_TRANSPORT_AND_RELEASE_IS_BOUNDARY_CURRENT.md)
 adds impulse/work, kinetic–potential and released-motion/tolerance laws. Its observer
 current derives from the actual product derivative of stress and observer, retaining the
 symmetric observer-gradient term; matching internal boundary terms cancel under composition.
@@ -211,7 +211,7 @@ The Leap and body-medium sources already exist in the imported laboratory record
 return needs the actual constitutive medium and observer; neither a torus picture nor a
 dimensionless information loss by itself supplies a physical force or energy scale.
 
-[proved-derived; formal-checked] The [periplus/rebase construction](../research/records/2026-09-12_PERIPLUS_REBASE_AND_TEMPORAL_RESIDUES_JOIN_GAMMA_ZETA_AND_HODGE.md)
+[proved-derived; formal-checked] The [periplus/rebase construction](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-12_PERIPLUS_REBASE_AND_TEMPORAL_RESIDUES_JOIN_GAMMA_ZETA_AND_HODGE.md)
 keeps `x=s(qx)+r_s(x)` and the compensating section change `r_s'=r_s-(s'-s)(qx)`.
 The Gaussian source law rebases amplitude and argument together; its opposite shift cancels
 only at the returned argument. The new temporal Hodge owner constructs `Id-aΔ`, fixing the
@@ -225,7 +225,7 @@ geometry. Spectral strip clearance and Hodge gap relaxation have time complement
 source-specific global zero placement and algebraic cycle realization remain distinct
 obligations; mode independence alone supplies neither endpoint theorem.
 
-[definition; source-inspected] The September 11 [π/e constraint deposit](../research/records/2026-09-11_PI_AND_E_CONSTRAINT_IDENTITIES_HAVE_ORIENTED_GENERATOR_FACES.md)
+[definition; source-inspected] The September 11 [π/e constraint deposit](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-11_PI_AND_E_CONSTRAINT_IDENTITIES_HAVE_ORIENTED_GENERATOR_FACES.md)
 fixes the normalization before any numerical face is read: the exponential flow is
 `E' = E`, `E(0) = 1`, and `e = E(1)`. Over the complex chart,
 
@@ -274,7 +274,7 @@ mode/navigator state and branch or period → typed receiver face with remainder
 float, radix window, phase sign, circulation `Γ`, or finite ζ product is a receiver reading;
 it does not become the generating relation merely because it is printed or serialized.
 
-[proved-derived; formal-checked] The [fractal-mode/attention construction](../research/records/2026-09-12_FRACTAL_MODES_LIFT_ATTENTION_INTO_MASS_PRESERVING_GENERATOR_COMPRESSION.md)
+[proved-derived; formal-checked] The [fractal-mode/attention construction](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-12_FRACTAL_MODES_LIFT_ATTENTION_INTO_MASS_PRESERVING_GENERATOR_COMPRESSION.md)
 joins entropic contact weights, mass/current-preserving aggregation, and the future quotient.
 `NavigatorModeQuotient` identifies receiver Gram degeneracy with linear dependence and proves
 that eliminating a redundant direction by incorporating its amplitude leaves no remainder through
@@ -284,7 +284,7 @@ actual step defects and later Lipschitz products. Explicit fractal scale maps, m
 currents and receiver-relative code costs are the corresponding existing consumers, not new
 subject divisions. The shared kernel reducer realizes the finite rational chart.
 
-[proved-derived; formal-checked] The [directional optics and moving-frame construction](../research/records/2026-09-12_DIRECTIONAL_OPTICS_MODE_EXCLUSION_AND_MOVING_SWING_SHARE_TRANSPORT.md)
+[proved-derived; formal-checked] The [directional optics and moving-frame construction](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-12_DIRECTIONAL_OPTICS_MODE_EXCLUSION_AND_MOVING_SWING_SHARE_TRANSPORT.md)
 uses the existing Jones sections to give local notation `|↔⟩_F`, `|↕⟩_F`,
 `|↗⟩_F=(|↔⟩_F+|↕⟩_F)/√2` and `|↖⟩_F=(-|↔⟩_F+|↕⟩_F)/√2`.
 `Physics/DirectionalPolarization` supplies scoped arrows, analyzers and density projectors.
@@ -300,7 +300,7 @@ transport owner admits distinct source/target frames; `ChangingReceiver` and
 `ConstitutiveModulation` retain frame velocity and material/current mixed terms. Their emulator
 map is the same indexed navigator/decoder relation used for source-qualified encoding.
 
-[proved-derived; formal-checked] The [navigator-inference construction](../research/records/2026-09-12_GENERATOR_INFERENCE_CODES_FREE_ENERGY_AND_SUFFICIENT_CONTINUATION.md)
+[proved-derived; formal-checked] The [navigator-inference construction](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-12_GENERATOR_INFERENCE_CODES_FREE_ENERGY_AND_SUFFICIENT_CONTINUATION.md)
 connects constraint solving, MDL/MAP, Gibbs variational inference and sufficient representations.
 `Foundation/NavigatorInference.lean`, imported by `Framework.Information`, reads a finite admitted
 candidate objective `J=L_description+L_data` through the existing normalized-exponential owner.
@@ -317,7 +317,7 @@ sufficiency and coarse-graining maps; they replace an assumed need to reconstruc
 the specific representation law that a consuming application must establish.
 
 [proved-derived; formal-checked] The
-[bounded toolkit return](../research/records/2026-09-11_THRESHOLD_REFINEMENT_AND_PARTITIONED_ENERGY_RETURN_HOLONIC_TOOLKITS.md)
+[bounded toolkit return](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-11_THRESHOLD_REFINEMENT_AND_PARTITIONED_ENERGY_RETURN_HOLONIC_TOOLKITS.md)
 adds the phase-sensitive energy ledger for arbitrary finite cuts and an explicit cycle whose
 globally cancelling mixed terms remain locally measurable. `PartitionedHodgeEnergy` belongs to
 the Physics entry point. `Zeta/ThresholdRefinement` states the square-closure criterion on
@@ -382,7 +382,7 @@ identifies the composite's fibre with both component fibres plus that join. Two 
 `4`, or two performances of the same chord class, can share a receiver face while remaining
 different occurrences.
 
-[definition] The [external Holor/Koestler study](../research/records/2026-09-14_BUTLER_KOESTLER_AND_HOLONIC_CONSTRUCTION.md)
+[definition] The [external Holor/Koestler study](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-14_BUTLER_KOESTLER_AND_HOLONIC_CONSTRUCTION.md)
 makes this distinction concrete: composition can retain an intermediate occurrence even when
 its underlying tensor map equals a shortcut. Forgetting the occurrence requires the actual
 future-receiver factorization; a natural transformation alone is not an inverse. The study also
@@ -512,7 +512,7 @@ these constructions alongside differential and world-tube calculus, rather than 
 appear to depend conceptually on a named conjecture.
 
 [proved-derived; formal-checked] The
-[continuing torus construction](../research/records/2026-09-08_CLOCKED_TORUS_CURRENTS_CONTINUE_THROUGH_A_RETAINED_FIBRE.md)
+[continuing torus construction](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-08_CLOCKED_TORUS_CURRENTS_CONTINUE_THROUGH_A_RETAINED_FIBRE.md)
 now binds the actual four-axis currents and two square-face currents to a constitutive response.
 `FourTorusTwoFace.constitutiveChart` derives its Gram and cut coupling at grains 1 and 2.
 `ConstitutiveCurrentReduction` extracts six active coordinates and a jointly blind remainder,
@@ -532,14 +532,14 @@ finite-change discipline to accumulated material geometry. Its rank-one response
 the gain defect and the finite deposit defect against the new Gram matrix, even when the previous
 fit left a residual. Its complex square-completion theorem supplies the algebra for separating solve
 error from the declared objective. The
-[Athena/CTC review](../research/records/2026-09-09_MATHEMATICAL_REVIEW_NORMAL_GEOMETRY_AND_CLOSED_RETURNS.md)
+[Athena/CTC review](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-09_MATHEMATICAL_REVIEW_NORMAL_GEOMETRY_AND_CLOSED_RETURNS.md)
 connected these reusable laws to the prototype implementation and its producing-history requirement.
 
 [proved-derived; formal-checked] The same normal-response owner now derives a finite unit-prior
 minimizer's Frobenius norm bound from its actual sample objective: comparison with the zero
 operator gives `||P||_F ≤ sqrt(E_upper)`. The applied/reference triangle and minimum of two valid
 bounds give an additional error certificate. The
-[producing-return construction](../research/records/2026-09-10_ATHENA_RETURNS_OBSERVATIONS_TO_THEIR_PRODUCING_JOINT.md)
+[producing-return construction](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-10_ATHENA_RETURNS_OBSERVATIONS_TO_THEIR_PRODUCING_JOINT.md)
 uses this without changing fitted coefficients, source moments or carrier width. The hypothesis is
 a compatible normal-objective source family; this is not a bound for arbitrary independently
 perturbed moment triples or a universal physical-energy law.
@@ -599,7 +599,7 @@ domains for HNN under Brandon's later September 10 direction. The local conforma
 does not set the boundary of that programme.
 
 [established-bounded; implemented-exact] The
-[sequence/kinetic construction](../research/records/2026-09-10_SEQUENCE_FOLD_AND_REACTION_CURRENT_MAKE_THE_CAUSAL_THOUGHT_CHAIN_CONCRETE.md)
+[sequence/kinetic construction](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-10_SEQUENCE_FOLD_AND_REACTION_CURRENT_MAKE_THE_CAUSAL_THOUGHT_CHAIN_CONCRETE.md)
 now supplies a complete finite anchored FCC fold population, sequence-conditioned transition law,
 actual ligand-access geometry and bound-state steric feedback. It retains the whole joint reaction
 currents and an explicit failure of energy-bin closure. Calibrated full-protein/DNA/RNA dynamics
@@ -611,7 +611,7 @@ proves that equal marginals can have different binding current. These laws attac
 source/condition and producing-return ports of the [HNN formula](HNN_FORMULA.md); they introduce
 no molecular classifier or runtime proof assistant into HNN.
 
-[definition] The [computational handoff](../research/records/2026-09-10_TENSION_DYNAMICS_BECOME_ATHENAS_COMPUTATIONAL_CONSTRUCTION.md)
+[definition] The [computational handoff](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-10_TENSION_DYNAMICS_BECOME_ATHENAS_COMPUTATIONAL_CONSTRUCTION.md)
 now reviews these laws with passive phase contact, prestress, world-tube composition and
 future-stable receiver agreement. The prototype's Athena plan used their consequences for
 jointly bounded return, conditional local conduct, emitted output and dynamic reuse. Formal
@@ -686,7 +686,7 @@ contains those terms.
 
 [project-postulate] Brandon's subsequent clarification makes this a unification of elementary
 patterns already engaged in particular instances. The
-[continuation deposit](../research/records/2026-09-08_CHANGING_CONSTITUTION_AND_RECEIVERS_SHARE_ONE_DEFECT_CALCULUS.md)
+[continuation deposit](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-08_CHANGING_CONSTITUTION_AND_RECEIVERS_SHARE_ONE_DEFECT_CALCULUS.md)
 joins the existing owners and carries the precise statements, examples and checks.
 
 [definition] [`ChangingReceiver`](../lean/Holonics/Transport/ChangingReceiver.lean)
@@ -871,7 +871,7 @@ Framework Dynamics, checks the fixed navigator machine's rational affine spatial
 changing-anchor composition, geometry/value adjoints, projection, affine normalized mixtures
 and the six-real-coordinate encoding into native complex channels. Its image hypothesis is
 explicit; arbitrary native imaginary channels are not original machine coordinates. The
-[consumer record](../research/records/2026-09-21_THE_FIXED_GENERATOR_MACHINE_CONSUMES_ITS_AFFINE_CURRENT_CHART.md)
+[consumer record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-21_THE_FIXED_GENERATOR_MACHINE_CONSUMES_ITS_AFFINE_CURRENT_CHART.md)
 connects these laws to the prototype's current/refinement implementation.
 
 [definition] `Transport/GeneratorSourceEpisode.lean` was retired with rebuild step 4 (#73,
@@ -888,7 +888,7 @@ parameter receiver. The relative-basis law rebases an old comparison's amplitude
 a scalar counterexample separates old and contemporary bases. A gradient-ball bound proves
 positivity of the proposed relative step, and amplitude composition retains the pair template.
 These laws constrained the prototype's positive-amplitude publication; they do not assert
-finite-step objective improvement. [Return and scope](../research/records/2026-09-21_THE_PAIR_RESPONSE_RETURNS_ITS_RECTANGULAR_FACTOR_COTANGENT.md).
+finite-step objective improvement. [Return and scope](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-21_THE_PAIR_RESPONSE_RETURNS_ITS_RECTANGULAR_FACTOR_COTANGENT.md).
 
 [definition] `Transport/ContactAmplitudeState.lean`, a fold over an update list, was retired with
 rebuild step 4 (history at `13f8c734`); the field's standing binding is
@@ -896,7 +896,7 @@ rebuild step 4 (history at `13f8c734`); the field's standing binding is
 conditional affine/adjoint, projection, simplex and perturbation bounds for joint enclosures.
 Both are imported by Dynamics. Matrix-norm and integer-rounding correspondence,
 nonlinear source descent and geometric/clock derivatives remain #62 obligations. The
-[amplitude consumer and scope](../research/records/2026-09-22_PAIR_MATERIAL_LEARNS_WITHOUT_A_COMPLETED_UPDATE_ARCHIVE.md)
+[amplitude consumer and scope](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-22_PAIR_MATERIAL_LEARNS_WITHOUT_A_COMPLETED_UPDATE_ARCHIVE.md)
 bound these laws to the prototype's observation, current state and numerical tests.
 
 [proved-derived; formal-checked] `Transport/SourceMoment.lean`, imported by Dynamics, defines
@@ -908,7 +908,7 @@ merging every permutation and a quarter-turn witness separating; the oriented δ
 separating what the identity-advance moment merges; and the moment and the constant-size stream
 state `(moment, last, offset)` as `ReceiverHistoryCompression` instances for the append action
 with generator `U_u(x) = U x + I E u`. The HNN's standing counterpart is
-`HNN/Retention.fieldStanding` (rebuild step 4). The [retention audit](../research/records/2026-09-22_RETENTION_IS_A_QUOTIENT_NOT_A_TAPE_AND_THE_SOURCE_ENTERS_AS_PHASE_CARRIED_MOMENTS.md)
+`HNN/Retention.fieldStanding` (rebuild step 4). The [retention audit](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-22_RETENTION_IS_A_QUOTIENT_NOT_A_TAPE_AND_THE_SOURCE_ENTERS_AS_PHASE_CARRIED_MOMENTS.md)
 names the prototype's tape these laws replace.
 
 [proved-derived; formal-checked] **Elementary objects** (`Framework/Objects.lean`, September 22).

@@ -46,7 +46,7 @@ the next claim; it does not silently upgrade the rest of the correspondence.
 [project-postulate] Brandon, October 5: "I'm saying you couldn't avoid it. That's convergence;
 infinitely many more agreements is not convergence, that's redundancy." These are three different
 things, and a claim names which one it rests on
-([record](../../research/records/2026-10-05_THE_GHOST_LIVES_IN_THE_GAP_THE_JOINTS_OF_THE_LENS.md) §3).
+([record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-05_THE_GHOST_LIVES_IN_THE_GAP_THE_JOINTS_OF_THE_LENS.md) §3).
 - **Convergence** is arrival that no route can avoid: a property of the problem (an attractor), read
   by changing the route and finding the same place.
 - **Independence** is arrival along routes that share no step forcing the agreement. Only

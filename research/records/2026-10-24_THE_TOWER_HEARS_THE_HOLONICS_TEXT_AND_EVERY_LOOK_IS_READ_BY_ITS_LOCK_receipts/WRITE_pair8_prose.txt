@@ -1,5 +1,0 @@
-[definitionRetainedFaceRestrict :=
-                                                                          series>,
-                                                                                        seriesented: &'a BTreeScc : Equiv.Perm (and scaledKrees>,
-                                                                                  seriesented: &'a Constics.FluidFibreV1,
-              

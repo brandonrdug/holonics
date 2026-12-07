@@ -497,7 +497,7 @@ consumes the full inequality `theta_t+(u·grad)theta ≤ nu Delta theta+S(t)` wi
 threshold crossing when that whole accumulated budget stays below or equal to the threshold.
 A derived fluid comparison must first include its pressure, boundary, receiver and stress
 returns in the scalar law it supplies. The
-[source-budget record and receipt](../research/records/2026-10-09_THE_ADDITIVE_SOURCE_BUDGET_ENTERS_THE_EXISTING_FLUID_RECEIVER.md)
+[source-budget record and receipt](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-09_THE_ADDITIVE_SOURCE_BUDGET_ENTERS_THE_EXISTING_FLUID_RECEIVER.md)
 state the hypotheses and focused acceptance; this does not provide terminal control.
 
 [open] The unified construction does not yet furnish a terminal-uniform 3D NS regularity
@@ -546,7 +546,7 @@ and generated physical/application faces.
 ## Conducting bridges, inherited clocks and neck closure
 
 [proved-derived; source-qualified, October 28] The
-[free-energy/bridge synthesis](../research/records/2026-10-28_THE_FREE_ENERGY_RETURN_JOINS_WEIL_SHELLS_HODGE_FIBRES_AND_CONDUCTING_BRIDGES.md) joins the existing dynamic interior return to
+[free-energy/bridge synthesis](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-28_THE_FREE_ENERGY_RETURN_JOINS_WEIL_SHELLS_HODGE_FIBRES_AND_CONDUCTING_BRIDGES.md) joins the existing dynamic interior return to
 lightning's conducting path and to neck closure. Two relaxed regions coupled by `g(t)` have the
 difference rate `λ=g(t)(1/C₁+1/C₂)` at fixed capacities; their difference reads
 `δ(t)=δ(0)exp(−∫λ)`. A slender diffusive neck supplies `g=κA/ℓ`; a plasma channel supplies its

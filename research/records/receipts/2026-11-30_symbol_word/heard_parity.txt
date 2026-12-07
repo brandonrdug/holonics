@@ -1,5 +1,0 @@
-The heard rows' parity, host against card (e5ta: the host's half f40076516 and the card's 7899921ef with the gate covector summed over every reverse of a run), on HZ/STATE.3 (arm K's state with the block at the last tick, head 0, its gate moved by 3 card sections), 3 sections, host threads 10:
-STORE_PARITY method=read_and_return_opening calls=3 unequal=0 card_ms=4175 host_ms=159251
-STORE_PARITY_DONE calls=3 unequal=0 unequal_sites=0 unequal_entries=0 first=- EQUAL
-
-The first parity (before the sum) read every face and every covector entry equal but the gate's 225 a section (card -22,102,848,842,456 against host 190,642,037,174,803 at its first entry): the card kept only the last reverse's gate covector of a run that returned more than once.

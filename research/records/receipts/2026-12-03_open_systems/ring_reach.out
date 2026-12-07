@@ -1,7 +1,0 @@
-ring: symbols | mean fade a symbol over the harmonics k != 0 | least symbol's | symbols held to a half, ln(1/2)/ln(fade) | least peak over floor k and (k - 1)/(k + 1)
-   11:  10 | 1.000 | 1.000 | every length | 1e+300, 1.000
-ring: symbols | mean fade a symbol over the harmonics k != 0 | least symbol's | symbols held to a half, ln(1/2)/ln(fade) | least peak over floor k and (k - 1)/(k + 1)
-   11:  10 | 0.000 | 0.000 | none | 1, 0.000
-ring: symbols | mean fade a symbol over the harmonics k != 0 | least symbol's | symbols held to a half, ln(1/2)/ln(fade) | least peak over floor k and (k - 1)/(k + 1)
-   11:  10 | 0.274 | 0.274 | 0.5 | 32, 0.939
-self-test holds: a point kernel fades nothing, a flat one leaves nothing

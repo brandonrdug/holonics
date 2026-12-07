@@ -8,7 +8,7 @@ machine-learning application.
 [definition] Current mathematics is navigated through the
 [formal framework](../../../docs/FORMAL_FRAMEWORK.md), source owners and dated evidence.
 The [beacon](https://github.com/brandonrdug/holonics/blob/13f8c734/docs/BEACON.md) makes the ideas and source readily available, and the
-[contribution review](../../records/2026-09-13_PUBLICATION_POSITIONING_DISTINGUISHES_SOURCE_CONSTRUCTION_AND_PRIORITY.md)
+[contribution review](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-13_PUBLICATION_POSITIONING_DISTINGUISHES_SOURCE_CONSTRUCTION_AND_PRIORITY.md)
 locates their closest prior art. Manuscript packaging is not a condition of that sharing. The synopsis,
 its importable notation registry and the composed manuscripts below are presentation/research
 sources; they do not regrade all current mathematics or replace the live construction order.
@@ -50,7 +50,7 @@ navigation layer and the reusable relational vector grammar used by the geometry
   power/phase and future-observability relations around native HNN contact-C and host passage
   continuation. Its constructive derivations and source routes retain
   the distinction between proved, executable, unformalized and proposed joins; the
-  [foundation supplement](../../../docs/plans/HNN_ATHENA_FOUNDATION.md) owns the independent
+  [foundation supplement](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/plans/HNN_ATHENA_FOUNDATION.md) owns the independent
   derivation briefs and consuming acceptance under THE_REBUILD.
 
 - [`papers/categorical-holonics/main.typ`](papers/categorical-holonics/main.typ) formalizes the

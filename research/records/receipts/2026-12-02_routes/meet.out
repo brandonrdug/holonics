@@ -1,9 +1,0 @@
-M1 held precisions: worst relative gap 1.73e-08
-M2 through the precisions: worst relative gap 3.67e-09
-M3 {'face_alone': 2.322, 'fovea_alone': 2.536, 'meet_1/H': 2.456, 'meet_1/(tau H)': 1.231, 'tau_face': 0.422, 'tau_fovea': 18.04, 'H_face_bits': 5.504, 'H_fovea_bits': 0.141}
-M4 standing spread over eta/2 {0.5: 0.987, 0.9: 1.01, 0.99: 0.98}
-M5 {'identity_worst_gap': 4.4e-16, 'W': {'rho': 0.0, 'face_alone': 0.322, 'series': 2.603, 'switched': 0.322}, 'R': {'rho': 0.9418, 'face_alone': 2.436, 'series': 1.016, 'switched': 0.925}}
-M6 {'M6a_worst_gap': 7.2e-08, 'M6b': {'rho_own_code': 1.0, 'rho_joint_code': 0.0001, 'face_alone': 0.737, 'series': 1.584, 'joint_switch': 0.738}, 'M6c': {'switch_covector_pi_minus_r': -0.00127, 'mixture_gate_covector': -0.4418}}
-M7 {'M7a_face_worst_gap': 2.6e-09, 'M7b_kinds_worst_gap': 7.6e-06}
-M8 {'M8a_worst_gap': 4e-15, 'M8b_bits_a_place': {'running_1to3': 0.859, 'running_4to6': 0.001, 'held_1to3': 1.982, 'held_4to6': 1.494}, 'M8c': {'signs_held': '50 of 50', 'forced_rho_after_item_2': 0.000523, 'free_locked_open': '795 of 1000'}}
-M9 {'row_code_bits': 2.579, 'expected_share': 0.1674, 'written_whole_share': 0.1709, 'gap_in_standard_errors': 1.34}

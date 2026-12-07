@@ -1,8 +1,0 @@
-held one-place products: 7*3 8*7 (2 of 100)
-width 1: questions 32 (distinct 2, held by key 32), product records 0, held among them 0, sum records 0, held among them 0, chains with no held product record 32
-width 2: questions 32 (distinct 22, held by key 32), product records 64, held among them 0, sum records 64, held among them 6, chains with no held product record 32
-width 3: questions 32 (distinct 32, held by key 32), product records 96, held among them 2, sum records 96, held among them 8, chains with no held product record 30
-width 4: questions 32 (distinct 32, held by key 2), product records 128, held among them 3, sum records 128, held among them 8, chains with no held product record 29
-width 5: questions 32 (distinct 32, held by key 32), product records 160, held among them 1, sum records 160, held among them 11, chains with no held product record 31
-width 6: questions 32 (distinct 32, held by key 32), product records 192, held among them 2, sum records 192, held among them 11, chains with no held product record 30
-width 7: questions 32 (distinct 32, held by key 32), product records 224, held among them 2, sum records 224, held among them 12, chains with no held product record 31

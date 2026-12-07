@@ -1,6 +1,6 @@
 # The traffic system
 
-[definition] The current [mass/flux and navigation synthesis](../../research/records/2026-09-13_MASS_FLUX_GAPS_AND_OPTIMAL_NAVIGATION_RETURN_THEIR_SOURCE_MAPS.md)
+[definition] The current [mass/flux and navigation synthesis](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-13_MASS_FLUX_GAPS_AND_OPTIMAL_NAVIGATION_RETURN_THEIR_SOURCE_MAPS.md)
 develops this traffic intuition through stored energy, boundary current, physical front
 velocity and declared optimal-path cost. The historical implementations below retain their
 source dates; current AGENTS and the measurement/optimization laws govern their use.

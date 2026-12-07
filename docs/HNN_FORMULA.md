@@ -15,7 +15,7 @@ contract's HNN row: the word, deposition and
 the collapse of campaigns 1–2 and the loaded resonator (`hnn::ring`); a loaded ring's mode quotient
 (campaign 3's first construction) is Lean's `HNN/ModeQuotient` ([§4](#the-loaded-rings-mode-quotient)).
 Holonic Encoding's founding law on declared transports was `hnn::encoding` (Lean `HNN/Encoding`, [below](#holonic-encoding)); joint prediction's native form was `hnn::prediction`, the receiving bank's lock iteration, with learning as key location then deposition (`hnn::keys`, `hnn::executed::pair_deposit`; the release's own comparison and its descent move retired October 5, the library spine's S2) (U6, [below](#generation-as-field-refinement-and-boundary-radiation)); release through modes has no owner yet. [THE_MACHINE](THE_MACHINE.md) states the object,
-[THE_REBUILD](plans/THE_REBUILD.md) the order and [CONSTRUCTION_STATE](https://github.com/brandonrdug/holonics/blob/fd10fe83/CONSTRUCTION_STATE.md) the
+[THE_REBUILD](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/plans/THE_REBUILD.md) the order and [CONSTRUCTION_STATE](https://github.com/brandonrdug/holonics/blob/fd10fe83/CONSTRUCTION_STATE.md) the
 position; the [elementary objects](ELEMENTARY_OBJECTS.md) own the vocabulary.
 The HNN is the compression machine at scale ([the line](THE_MACHINE.md#the-line-the-rebuild-serves)):
 - its retention is the kernel quotient of Holonic Compression, the future-sufficient quotient
@@ -47,13 +47,13 @@ source/current/material/receiver construction.
 [`13f8c734`](https://github.com/brandonrdug/holonics/tree/13f8c734) its body is under
 `crates/holonics-cuda/src/hnn/` and its constitutive field under
 `crates/holonics-cuda/src/native_ecology/constitutive_fibre/field/`; the
-[lessons record](../research/records/2026-09-24_LESSONS_FROM_THE_WORKBENCH_AND_ATHENA_PROTOTYPES.md)
+[lessons record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-24_LESSONS_FROM_THE_WORKBENCH_AND_ATHENA_PROTOTYPES.md)
 keeps what it did and did not achieve. Step 4 ports its equations one law at a time. A port that
 holds its per-occurrence tape, frozen-cut replay, update journals, slot/session wires, byte or
 nibble codecs, or a whole foreign Q/K/V graph states how that mechanism passes the law it failed
 (retention, stores and caches, the codec is not the architecture, equation extraction) and then
 proceeds: the list is those laws' test, never a list of pieces barred by name
-([rules](plans/THE_REBUILD.md#4-rules-of-the-rebuild); amended November 18).
+([rules](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/plans/THE_REBUILD.md#4-rules-of-the-rebuild); amended November 18).
 
 [definition] A Transformer is also executable generating mathematics. Its architecture supplies
 compositions of contractions, attention, reactions and normalizations; its parameters and
@@ -121,13 +121,13 @@ linear region `C ẋ = −Lx+u`, `C=diag(C_B,C_I) ≻ 0`, `L=[[A,B],[B*,D]] ⪰ 
 `E=[I;−D⁻¹B*]`, its static face and first frequency derivative are
 `S=Λ(0)=E*LE` and `C_eff=Λ′(0)=E*CE=C_B+BD⁻¹C_I D⁻¹B*`. The low-frequency local rates solve
 `S v=λ C_eff v`; that approximation needs separation from the interior poles. The
-[contact and clock derivation](../research/records/2026-10-28_THE_CONTACT_CARRIES_JOINT_PRECISION_AND_COARSE_GRAINING_CARRIES_A_CLOCK.md) gives its whole remainder, a passive
+[contact and clock derivation](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-28_THE_CONTACT_CARRIES_JOINT_PRECISION_AND_COARSE_GRAINING_CARRIES_A_CLOCK.md) gives its whole remainder, a passive
 family with identical `S=1` and arbitrarily slow boundary return, and the material variations
 `δS=E*δL E`, `δλ=v*(δS−λδC_eff)v` for a simple normalized generalized eigenvalue. A moving
 extension carries `E*CĖ` in the projected dynamics. These extend the owned static/dynamic Schur
 laws at their consumer; `KronReduction` does not yet implement this dynamic capacity/rate reading.
 
-[proved-derived; research join, October 28] The [free-energy/bridge synthesis](../research/records/2026-10-28_THE_FREE_ENERGY_RETURN_JOINS_WEIL_SHELLS_HODGE_FIBRES_AND_CONDUCTING_BRIDGES.md) applies the same boundary return to
+[proved-derived; research join, October 28] The [free-energy/bridge synthesis](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-28_THE_FREE_ENERGY_RETURN_JOINS_WEIL_SHELLS_HODGE_FIBRES_AND_CONDUCTING_BRIDGES.md) applies the same boundary return to
 conditioned Weil shells, Hodge complement modes and the actual conducting/thermal instances. A
 new contact `w h h*` changes the boundary form by `w aa*/(1+wr)` and the conditional determinant
 by `1+wr`, with `a=E* h`, `r=h_I*D⁻¹h_I`. For a scalar graph interior that determinant counts
@@ -166,7 +166,7 @@ material ([Gloeckle et al.](https://arxiv.org/abs/2404.19737)) do not by themsel
 joint correlations. **Generation refines the joint field and releases its boundary; it is not a
 sequence of token predictions.** Scheduling several outputs together needs their dependency map.
 Prediction is the prospective image of the admitted future family
-([release record](../research/records/2026-09-12_PREDICTION_IS_PREPARED_TRANSPORT_AND_RELEASE_IS_BOUNDARY_CURRENT.md)):
+([release record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-12_PREDICTION_IS_PREPARED_TRANSPORT_AND_RELEASE_IS_BOUNDARY_CURRENT.md)):
 a current can be output-null now and potent under a later admitted action, and probability
 measures unresolved source conditions through the deterministic pushforward.
 
@@ -177,7 +177,7 @@ into oriented passages with actual joining conditions, clocks and receiving face
 class and a performance are different receivers of one source**: voicing, timing, phase,
 instrument and spatial coupling vary behind one class face, and a progression keeps its ordered
 joining. Receiving a coherent sum gives `|Σu_j|²=Σ|u_j|²+2 Re Σ_(j<k) ū_j u_k`; separate
-magnitudes omit the cross terms ([music record](../research/records/2026-09-14_HEAR_THE_MUSIC_SITUATED_RELEASE_AND_SELF_MOTION.md)).
+magnitudes omit the cross terms ([music record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-14_HEAR_THE_MUSIC_SITUATED_RELEASE_AND_SELF_MOTION.md)).
 
 [proved-derived; formal-checked] A receiving family defines which differences may be
 collapsed. For additive transport the criterion is preservation of the joint blind subgroup
@@ -185,7 +185,7 @@ collapsed. For additive transport the criterion is preservation of the joint bli
 square through ordered words without enumerating histories.
 
 [established-bounded; source-inspected] The
-[clocked torus](../research/records/2026-09-08_CLOCKED_TORUS_CURRENTS_CONTINUE_THROUGH_A_RETAINED_FIBRE.md)
+[clocked torus](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-08_CLOCKED_TORUS_CURRENTS_CONTINUE_THROUGH_A_RETAINED_FIBRE.md)
 shows derived grain: four cut and two face coordinates give `j=Jq+Dz+r`, `Cr=Dᵀr=0`; the grain
 six is the rank of `[J D]`, and the active Gram modes `(1,1)` and `(1,−1)` of
 `DᵀD=[[4,1],[1,4]]` carry its eigenvalues `5` and `3`; the retention's dimension is the count of
@@ -203,7 +203,7 @@ available through their shared occurrences. A serialized symbol handle is an ext
 
 [project-postulate] Brandon, September 11: the operative grain is **recurring transformation**,
 and the encoding is general across modalities
-([record](../research/records/2026-09-11_HOLONIC_ENCODING_RETAINS_TRANSFORMATION_GRAIN_ACROSS_MODALITIES.md)).
+([record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-11_HOLONIC_ENCODING_RETAINS_TRANSFORMATION_GRAIN_ACROSS_MODALITIES.md)).
 Text, vision, acoustics and motion supply different source/receiver charts to the same field.
 BPE/path folding and autoencoding inform the construction; global frequency, a permanent
 segmentation or an authored classifier does not found it. Byte and nibble codecs are not Holonic
@@ -217,7 +217,7 @@ incidence before any phase/sign/intensity receiver, so encoding keeps real timin
 orientation; it assigns no pump frequency to a character and imposes no torus on every datum.
 
 [proved-derived; formal-checked for the squares; agent-inferred for the chart] **The founding law**
-(`hnn::encoding`, [THE_REBUILD U6](https://github.com/brandonrdug/holonics/blob/0a051ae5/docs/plans/THE_REBUILD.md#u6-the-text-chart), the [pin](../research/records/2026-09-29_HOLONIC_ENCODING_FOR_THE_FIELD_PINNED_BEFORE_ITS_RUN.md); Lean
+(`hnn::encoding`, [THE_REBUILD U6](https://github.com/brandonrdug/holonics/blob/0a051ae5/docs/plans/THE_REBUILD.md#u6-the-text-chart), the [pin](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-29_HOLONIC_ENCODING_FOR_THE_FIELD_PINNED_BEFORE_ITS_RUN.md); Lean
 `HNN/Encoding`). A passage chart (a finite chart, the admitted transports it knows, the injection
 `B` of the exterior cells, the receiving forms `ρ`, the openings) founds its minimal realization
 with the one closure owner (`receiver::population::birth::Closure`): forward from the openings under
@@ -244,7 +244,7 @@ realization `E p = (N(p s_i))_i`, of dimension `rank [N(ps)]` with no transport 
 stays in Lean (`HNN/Encoding.{hankel_identification, hankel_rank_eq, forms_span_kernel,
 continuation_intertwines}`) as mathematics. Its Rust realization and consumers were retired from the
 native path by the
-[lessons record](../research/records/2026-09-29_LESSONS_THE_FAILURES_THAT_REPEATED_AFTER_THEY_WERE_RECORDED.md)
+[lessons record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-29_LESSONS_THE_FAILURES_THAT_REPEATED_AFTER_THEY_WERE_RECORDED.md)
 (§2, §4; code at `96d8940b`): the charged founding priced each class by KT continuation counts (a
 suffix-automaton context model, the byte-tree line re-entering through the encoding), bypassed
 deposition, Birth's own trigger and key location, and placed its classes on the rings by first
@@ -260,7 +260,7 @@ arrival.
 [definition; agent-inferred] (Brandon, September 27: data must be "structured fluid input that's
 ready to channel as flux".) A parameter, a weight or a word is a pin: a coordinate where current
 folds or pivots. A pin has three roles, which correspond in particular constructions and are not
-interchangeable ([motion record §6](../research/records/2026-09-28_THE_SWING_IS_A_MOVE_ABOUT_A_GRIP_A_GRIP_TURNS_A_PUSH_BOOSTS_AND_A_FREE_BODY_FALLS.md#6-what-is-retired-and-what-stays)):
+interchangeable ([motion record §6](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-28_THE_SWING_IS_A_MOVE_ABOUT_A_GRIP_A_GRIP_TURNS_A_PUSH_BOOSTS_AND_A_FREE_BODY_FALLS.md#6-what-is-retired-and-what-stays)):
 a **pivot**, the fixed point a move holds ([motion](ELEMENTARY_OBJECTS.md#the-swing)); a **key**, a
 navigator's initial configuration; and a **locus**, a place in the constitution's lattice where
 deposition acts. Learning changes the loci; the current turns, boosts and falls through them. So the
@@ -289,7 +289,7 @@ decode.
    are pinned by hash before any learning. Each curated source is paired with a terrain whose truth
    is known (`holarchy::terrain`), so a failure can be attributed.
 9. **Changes and their intervals are the carried quantity** (Brandon's derivation, September 27,
-   [record](../research/records/2026-09-27_THE_LEARNER_MUST_MOVE_A_CHASE_TERRAIN_DATA_AS_PARTICLES_WITH_FLUX_AND_RELEASE_AS_A_THRESHOLD_COMMIT.md#10-data-as-particles-with-real-flux)).
+   [record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-27_THE_LEARNER_MUST_MOVE_A_CHASE_TERRAIN_DATA_AS_PARTICLES_WITH_FLUX_AND_RELEASE_AS_A_THRESHOLD_COMMIT.md#10-data-as-particles-with-real-flux)).
    The source records identities that persist across epochs, their changes with the real intervals
    between them, and the causes of each change (item 4's incidence). Where the source is live, it
    records its response to the learner's own emissions. Bytes read at uniform ticks with their
@@ -312,7 +312,7 @@ decode.
    genome) and the causal diamond of the inputs that reached it. A plural fibre is reported, never
    silently collapsed, and a refusal is typed.
 4. **Health and cost.** Each response carries its numerical health and its costs by kind
-   ([lessons record §4](../research/records/2026-09-24_LESSONS_FROM_THE_WORKBENCH_AND_ATHENA_PROTOTYPES.md)).
+   ([lessons record §4](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-24_LESSONS_FROM_THE_WORKBENCH_AND_ATHENA_PROTOTYPES.md)).
 
 [established-bounded; source-inspected] The standing real cut meets items 1, 6 and 8 and not 2–5 or 9.
 It is the UTF-8 bytes of each family's visible parts, with roles and provenance removed and
@@ -340,7 +340,7 @@ observation, never a reward, and never in the family's face. On the agent bytes 
 codes `−5936 + 6/16` below the flat stream on development and `−751 + 12/16` held out, against
 `−4068 + 0/16` and `−418 + 3/16` before. The held-out cells are a later tail of the same
 development families, not unseen families; transfer to unseen families is read separately
-([the forward-plan audit, §2](../research/records/2026-09-28_THE_FORWARD_PLAN_STOPPED_AT_TRANSFER_THE_POPULATION_MEMORIZES_FAMILIES_AND_ITS_STANDING_IS_AN_INDEX.md#2-what-the-receipts-say)). The receiver's value with its pointer paid is
+([the forward-plan audit, §2](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-28_THE_FORWARD_PLAN_STOPPED_AT_TRANSFER_THE_POPULATION_MEMORIZES_FAMILIES_AND_ITS_STANDING_IS_AN_INDEX.md#2-what-the-receipts-say)). The receiver's value with its pointer paid is
 `−754 + 6/16` and `−173 + 6/16`. The later human return conditioned on its response codes
 `−457 + 11/16` below the unconditioned over 12,391 held-out human bytes. A relation whose target
 lies outside the passage stays unheld: 711 of the 1,393 development agent parts reach a request no
@@ -399,7 +399,7 @@ ingestion, bit growth and retained source defects keep their own costs.
 [definition; not built] A located linear navigator's state enters as a second port block read at
 the opening's phase, `s_g(0)=P_g^(τ_g)(m̃_g+N_g x̃)`, admitted iff `ker N_g ⊆ ker c` and deposited in
 its locus's one step. The port waits for its located source
-([record](../research/records/2026-10-18_THE_NAVIGATOR_PORT_ENTERS_ONLY_WITH_ITS_LOCATED_SOURCE.md)).
+([record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-18_THE_NAVIGATOR_PORT_ENTERS_ONLY_WITH_ITS_LOCATED_SOURCE.md)).
 
 [definition] The [helical elementary realization](HELICAL_GEOMETRY.md) makes one geometric
 instance explicit: Lie generators and initial points, frame transport, the pair contact
@@ -435,7 +435,7 @@ complex, vector- or tensor-valued; a transition acts on that fibre over the actu
 plotted surface, the section's tensor axes and the navigator's phase coordinates are distinct
 dimensions. Fractal return/preimage geometry belongs to the evolving object and its scale family,
 not to tiles copied beside it. The
-[four-paper synthesis](../research/records/2026-09-14_TRANSFORMER_FIELDS_TROPICAL_CELLS_AND_FRACTAL_GENERATORS.md)
+[four-paper synthesis](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-14_TRANSFORMER_FIELDS_TROPICAL_CELLS_AND_FRACTAL_GENERATORS.md)
 connects the field/reaction view of transformers, finite-temperature attention geometry, operator
 splitting and recursive basin structure to these operations.
 
@@ -583,7 +583,7 @@ through `receiver::release` (`release_width_zero`) and held when plural, never r
 completed by a marginal draw (`joint_not_marginals`). [historical] A keyed latent (a pseudo-random
 sign vector on the receiving ring, tried when a section was plural) was retired September 29: it
 was not a key located by loop closure (the
-[lessons record](../research/records/2026-09-29_LESSONS_THE_FAILURES_THAT_REPEATED_AFTER_THEY_WERE_RECORDED.md)
+[lessons record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-29_LESSONS_THE_FAILURES_THAT_REPEATED_AFTER_THEY_WERE_RECORDED.md)
 §2). The consumer equation is `ρ(F^K(I_h)) = T(request)` (`consumer_eq`). Learning pulls `R⁻¹dR` at every station back
 through `R`, each station's phase binding and the `K` words in reverse (`Word::pull_back_continuing`),
 composes it onto the refinement's diamond and deposits it by the normal law. The path reads no
@@ -592,7 +592,7 @@ window, no landmark tree and no copy stage.
 [historical; September 30, batch H] **This linear readout is retired from Rust** (source at
 [`f5fd8f3b`](https://github.com/brandonrdug/holonics/blob/f5fd8f3b/crates/holonics/src/hnn/prediction.rs)),
 and so is the bank's face that was trained beside it (the
-[diagnosis](../research/records/2026-09-30_THE_LEARNING_FAILURE_DIAGNOSED_THE_TRAINED_COMPARISON_IS_NOT_THE_ONE_THE_RELEASE_EXECUTES.md)
+[diagnosis](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-30_THE_LEARNING_FAILURE_DIAGNOSED_THE_TRAINED_COMPARISON_IS_NOT_THE_ONE_THE_RELEASE_EXECUTES.md)
 §3: the trained comparison was not the one the release executes). Generation is the receiving
 bank's lock iteration over the passage's station-framed placement (`hnn::prediction::{bank_release,
 generate_by_bank, BankPlacement}`), and learning was the release's own comparison (`hnn::executed`)
@@ -642,7 +642,7 @@ direction return different values, so a distinguishing observation exists.
 [proved-derived; formal-checked] `Transport/GenerativeTransport` proves the time-affine interval
 identity and the kernel criteria for invariant and distinguishing linear predictions. The July
 prototype's basis scan, held-out grade at `τ₃=τ₂+1` and four-receiver evidence are in the
-[July record](../research/records/2026-07-27_THE_OBSTRUCTION_CAUSES_THE_FAMILY_THE_OPEN_FIBER_PREDICTS_BEFORE_IT_CLOSES.md),
+[July record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-07-27_THE_OBSTRUCTION_CAUSES_THE_FAMILY_THE_OPEN_FIBER_PREDICTS_BEFORE_IT_CLOSES.md),
 which also records that its observations belong to one implicit fixed receiver family.
 
 ### One object, its charts and its recursive geometry
@@ -838,7 +838,7 @@ flowchart LR
 
 ### The incident word
 
-[definition] **The step 4 word** ([the step 4 design](../research/records/2026-09-28_THE_REBUILDS_CONSTRUCTION_RECORD_STEPS_ZERO_TO_FIVE_THE_CAMPAIGNS_AND_THE_FORWARD_PLAN.md#step-4-design-the-hnn-law)).
+[definition] **The step 4 word** ([the step 4 design](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-28_THE_REBUILDS_CONSTRUCTION_RECORD_STEPS_ZERO_TO_FIVE_THE_CAMPAIGNS_AND_THE_FORWARD_PLAN.md#step-4-design-the-hnn-law)).
 - **The medium.** It is `(Θ, λ)`, fixed at the cut. `Θ` holds each ring's standing `q`.
 - **The open.** The word opens on the carried interior (zero at the first reception and at the
   `A = I` limit) and receives the source moment on the source rings' storage ports.
@@ -854,7 +854,7 @@ receive   f_j = R v_R(e_j) at the receiving epochs, in the passage frame, read a
 ```
 
 - **The read is in the passage frame** (F1, October 16,
-  [record](../research/records/2026-10-16_THE_RECEIVER_READS_IN_THE_PASSAGE_FRAME_AN_ABSOLUTE_LIFT_RELEASED_ONE_CLASS.md)).
+  [record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-16_THE_RECEIVER_READS_IN_THE_PASSAGE_FRAME_AN_ABSOLUTE_LIFT_RELEASED_ONE_CLASS.md)).
   The frame transport between the reception's opening and its read is
   `P_R^(τ_R − τ_R^open)`, the identity, because the current does not advance inside a reception;
   U6's `P_R^(1+j)` (below) counts the same way, from the request's last tick. The former
@@ -876,7 +876,7 @@ receive   f_j = R v_R(e_j) at the receiving epochs, in the passage frame, read a
   change the previous word left (`Word::continuing`; its consumer, the linear readout of
   `hnn::prediction`, was retired September 30, batch H); the refinement owns its words until its
   return (THE_MACHINE guard 16). Under the reception carry, the default since October 4 (`A = 0`;
-  rest is its `A = I` limit, the [record](../research/records/2026-10-03_THE_RECEPTION_CARRIES_THE_INTERIOR_CHANGE_THE_SOURCE_PORT_IMPOSES_THE_MOMENT_AND_REST_IS_COMPLETE_ABSORPTION.md) §8),
+  rest is its `A = I` limit, the [record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-03_THE_RECEPTION_CARRIES_THE_INTERIOR_CHANGE_THE_SOURCE_PORT_IMPOSES_THE_MOMENT_AND_REST_IS_COMPLETE_ABSORPTION.md) §8),
   the next reception's word opens on the interior of the change arriving at the previous word's
   last crossing (written by the refine that ran it, so several pending ratios are one chain in
   refine order), at that crossing's tick so a declared pump continues,
@@ -971,16 +971,16 @@ The prototype's softmax-participation return is in history at `13f8c734`.
   cannot be reopened, so an admitted family that grows past it is refused
   ([objects §8](ELEMENTARY_OBJECTS.md#collapse-relative-to-the-admitted-future)).
 - **What this replaces.** The
-  [retention audit](../research/records/2026-09-22_RETENTION_IS_A_QUOTIENT_NOT_A_TAPE_AND_THE_SOURCE_ENTERS_AS_PHASE_CARRIED_MOMENTS.md)
+  [retention audit](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-22_RETENTION_IS_A_QUOTIENT_NOT_A_TAPE_AND_THE_SOURCE_ENTERS_AS_PHASE_CARRIED_MOMENTS.md)
   names what this replaces.
 
 [established-bounded; source-inspected] The prototype realized this word at `13f8c734` in
 [`hnn/coupled_wave/body/field/incident.rs`](https://github.com/brandonrdug/holonics/blob/13f8c734/crates/holonics-cuda/src/hnn/coupled_wave/body/field/incident.rs)
 and the fixed machine in [`hnn/field_geometry/machine.rs`](https://github.com/brandonrdug/holonics/blob/13f8c734/crates/holonics-cuda/src/hnn/field_geometry/machine.rs).
 Its measured returns and failures are in the
-[incident-field](../research/records/2026-09-21_THE_INCIDENT_FIELD_JOINS_ITS_GENERATOR_RECEIVER_AND_FROZEN_RETURN.md),
-[ordered-source](../research/records/2026-09-21_ORDERED_SOURCE_AND_PHASE_RECEIVING_ENTER_THE_PUBLIC_GENERATOR_SESSION.md)
-and [pair-material](../research/records/2026-09-22_PAIR_MATERIAL_LEARNS_WITHOUT_A_COMPLETED_UPDATE_ARCHIVE.md)
+[incident-field](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-21_THE_INCIDENT_FIELD_JOINS_ITS_GENERATOR_RECEIVER_AND_FROZEN_RETURN.md),
+[ordered-source](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-21_ORDERED_SOURCE_AND_PHASE_RECEIVING_ENTER_THE_PUBLIC_GENERATOR_SESSION.md)
+and [pair-material](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-22_PAIR_MATERIAL_LEARNS_WITHOUT_A_COMPLETED_UPDATE_ARCHIVE.md)
 records. Its per-occurrence reverse tape (`machine_episode.rs`) is the retired object.
 
 ## 2. Transformer, convolution, SSM and diffusion operators
@@ -1050,7 +1050,7 @@ a_i = Σ_j α_ij V_j.
 residual addition, local reaction and normalization complete the block. The
 [Transformer mathematics paper](https://arxiv.org/html/2510.03989v2) states these as field
 operators and split evolution; the
-[September 12 derivation](../research/records/2026-09-12_FRACTAL_MODES_LIFT_ATTENTION_INTO_MASS_PRESERVING_GENERATOR_COMPRESSION.md)
+[September 12 derivation](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-12_FRACTAL_MODES_LIFT_ATTENTION_INTO_MASS_PRESERVING_GENERATOR_COMPRESSION.md)
 corrected its outward-normal sign and constant-input normalization domain.
 
 [proved-derived; formal-checked] For kernel-equivalent source classes keep `m_c=Σ μ_j` and
@@ -1077,8 +1077,8 @@ recurrence with an observation map.
 ### Classical learning is the ratio family
 
 [interpretation] Softmax keeps the complete ratio family and forgets only its common origin (the
-[August 16](../research/records/2026-08-16_THE_JUNCTION_IS_A_HALF_TWIST_AND_A_MODULUS_IS_WHAT_A_DECLARED_QUOTIENT_RETAINS.md#10-a-modulus-is-what-a-declared-quotient-retains)
-question and its [August 18 correction](../research/records/2026-08-18_THE_MARKOV_KERNEL_IS_A_SOFTMAX_CHART_THE_NORMALIZATIONS_ARE_QUOTIENT_SECTIONS_AND_THE_MANIFOLD_IS_NOT_THE_RECONSTRUCTION.md)).
+[August 16](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-08-16_THE_JUNCTION_IS_A_HALF_TWIST_AND_A_MODULUS_IS_WHAT_A_DECLARED_QUOTIENT_RETAINS.md#10-a-modulus-is-what-a-declared-quotient-retains)
+question and its [August 18 correction](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-08-18_THE_MARKOV_KERNEL_IS_A_SOFTMAX_CHART_THE_NORMALIZATIONS_ARE_QUOTIENT_SECTIONS_AND_THE_MANIFOLD_IS_NOT_THE_RECONSTRUCTION.md)).
 Classical learning already supplies its mathematics
 ([history](https://github.com/brandonrdug/holonics/blob/13f8c734/docs/MATHEMATICS_AND_NATIVE_CONDUCT.md#classical-learning-already-supplies-useful-mathematics-and-conduct)).
 
@@ -1120,7 +1120,7 @@ offset is the same gauge as above. A sufficient statistic with a closed update i
 coarse candidate classes carry their summed fibre mass with log-sum-exp cost. Owner:
 [`Foundation/NavigatorInference`](../lean/Holonics/Foundation/NavigatorInference.lean)
 (`variational_minimum`), with the
-[September 12 record](../research/records/2026-09-12_GENERATOR_INFERENCE_CODES_FREE_ENERGY_AND_SUFFICIENT_CONTINUATION.md).
+[September 12 record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-12_GENERATOR_INFERENCE_CODES_FREE_ENERGY_AND_SUFFICIENT_CONTINUATION.md).
 This is navigator inference priced as description plus work.
 
 ### Reflection, leaders and recursive packing
@@ -1144,7 +1144,7 @@ even for a passive oscillator whose energy decreases.
 
 [definition] **Leaders.** Local material founds an extension and later conduct rides its retained
 germ [agent-inferred: the founding is emanation (FOUND) and the riding is resonance (RIDE)]; an arc's causal path carries more than its endpoints or
-accumulated integral ([leader record](../research/records/2026-07-17_THE_LEADER_GROWS_THE_CHANNEL_THE_RETURN_TRAVELS_THE_FOUND_PATH.md),
+accumulated integral ([leader record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-07-17_THE_LEADER_GROWS_THE_CHANNEL_THE_RETURN_TRAVELS_THE_FOUND_PATH.md),
 [deposition](ELEMENTARY_OBJECTS.md#8-deposition)). `Foundation/FractalPacking` constructs ordered
 rational child restrictions with rational scale, containment and sibling separation; left/right order
 changes the resulting cell. The prototype's
@@ -1382,7 +1382,7 @@ enters the HNN.
 
 [project-postulate] Step 4 builds this law in five campaigns, keys leading. Each campaign has its
 host reference, its Lean laws first, and a test of each law it implements
-([the step 4 design](../research/records/2026-09-28_THE_REBUILDS_CONSTRUCTION_RECORD_STEPS_ZERO_TO_FIVE_THE_CAMPAIGNS_AND_THE_FORWARD_PLAN.md#step-4-design-the-hnn-law), (d)):
+([the step 4 design](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-28_THE_REBUILDS_CONSTRUCTION_RECORD_STEPS_ZERO_TO_FIVE_THE_CAMPAIGNS_AND_THE_FORWARD_PLAN.md#step-4-design-the-hnn-law), (d)):
 1. keys, the change on a medium, and the collapse:
    - ring keys located by loop closure;
    - the local tick;

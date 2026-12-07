@@ -175,5 +175,5 @@ a ζ traversal with a shared zero-count receiver, not a ξ or η traversal renam
 
 [definition] The application was host mathematical apparatus in rationals over the shared library, with
 no float-driven semantic decision and no live Lean dependency; it was not a GPU lowering of
-general analytic source evaluation. The [dated return](../research/records/2026-09-14_ANALYTIC_RELEASE_AND_RECURSIVE_RECEIVING_POPULATIONS.md)
+general analytic source evaluation. The [dated return](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-14_ANALYTIC_RELEASE_AND_RECURSIVE_RECEIVING_POPULATIONS.md)
 records the actual regions, source config, elapsed costs, checks and remaining scope.

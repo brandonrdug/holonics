@@ -1,13 +1,13 @@
 # The tree's sizes and their ceilings, read by tools/size_check.py (gate 1). A size above its ceiling fails the gate.
 # `python3 tools/size_check.py write` lowers every ceiling to today's size; a ceiling rises only by `write --raise NAME`, in a diff that says why.
 # measure	ceiling	what it counts
-rulebook_octets	11027	CLAUDE.md, README.md and, while they stood, AGENTS.md and CONSTRUCTION_STATE.md
+rulebook_octets	10990	CLAUDE.md, README.md and, while they stood, AGENTS.md and CONSTRUCTION_STATE.md
 engine_lines	87763	every tracked line under crates/engine, crates/engine-cuda and crates/athena
 level_lines	9106	every tracked line under crates/hnn and crates/hnn-card
-tools_files	189	tracked files under tools/
-tools_lines	31055	every tracked line under tools/
-guides_octets	2066985	docs/ outside docs/atlas
+tools_files	187	tracked files under tools/
+tools_lines	30658	every tracked line under tools/
+guides_octets	1929373	docs/ outside docs/atlas
 atlas_rows	4524	lines of docs/atlas/*.tsv
-records_files	13272	tracked files under research/records
-research_octets	593045468	everything tracked under research/
+records_files	2	tracked files under research/records
+research_octets	265798849	everything tracked under research/
 lean_lines	766917	lines of lean/**/*.lean

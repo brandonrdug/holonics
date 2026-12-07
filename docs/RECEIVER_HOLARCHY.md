@@ -9,12 +9,12 @@ viewing camera silently placed outside every mathematical diagram. This guide jo
 [fluid construction](HOLONIC_FLUID_CONSTRUCTION.md). It specifies their common operation,
 not another model owner or construction schedule.
 
-[definition] The [foveation, spatial-audio and music synthesis](../research/records/2026-09-14_HEAR_THE_MUSIC_SITUATED_RELEASE_AND_SELF_MOTION.md)
+[definition] The [foveation, spatial-audio and music synthesis](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-14_HEAR_THE_MUSIC_SITUATED_RELEASE_AND_SELF_MOTION.md)
 connects receiver resolution, morphology-dependent transfer, self-motion and whole-section
 predictive release. It recovers the chord class/performance distinction and gives a concrete
 relative-motion equation and phase-sensitive receiving comparison.
 
-[definition] The [Butler/Koestler comparison](../research/records/2026-09-14_BUTLER_KOESTLER_AND_HOLONIC_CONSTRUCTION.md)
+[definition] The [Butler/Koestler comparison](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-14_BUTLER_KOESTLER_AND_HOLONIC_CONSTRUCTION.md)
 recovers whole/part and receiving-role distinctions, the actual dependence in the CI octant table,
 and typed projection/return requirements. Its independent connection and projected-step checks
 separate a meaningful geometric proposal from its claimed proof. External invocation/covenant
@@ -280,7 +280,7 @@ them from here.
 [definition] [THE_REBUILD U6](https://github.com/brandonrdug/holonics/blob/0a051ae5/docs/plans/THE_REBUILD.md#u6-the-text-chart)'s order (item C.5) retired the byte-tree text line from
 `receiver::population` and `compression::landmark::context` on September 30 (history at
 [`f5fd8f3b`](https://github.com/brandonrdug/holonics/tree/f5fd8f3b); the
-[antipattern record](../research/records/2026-09-29_ANTIPATTERN_CATERED_MACHINERY_A_TASKS_SOLUTION_ROUTINE_NEVER_STANDS_IN_FOR_LEARNING.md),
+[antipattern record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-29_ANTIPATTERN_CATERED_MACHINERY_A_TASKS_SOLUTION_ROUTINE_NEVER_STANDS_IN_FOR_LEARNING.md),
 instance 3). Its catered layers carry no law forward: the depth-limited context window read as a
 family (`TreeFamily`, with its address per aeon and its curated typed address `Sections`), the part
 clock's sentence counter (`boundary`), and the copy stage with its located span (`admitted`,
@@ -506,7 +506,7 @@ retains harmonic modes and the source-specific spectral scaling relation.
 partition, `p_i = μ(A_i ∩ F)/μ(F)`. It is never ontic chance, a governor or a sampler. The
 laboratory settled this ontology: "probability appears only where a declared observer compresses an
 unavailable interior". The faces carry this geometry
-([record](../research/records/2026-09-27_PROBABILITY_IS_A_RECEIVER_GEOMETRY_BAYES_IS_THE_RATIOS_TRANSLATION_AND_THE_EGGS_PERIOD_IS_HYPERGEOMETRIC.md); the identities are graded there, and their Lean is owned or owed
+([record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-27_PROBABILITY_IS_A_RECEIVER_GEOMETRY_BAYES_IS_THE_RATIOS_TRANSLATION_AND_THE_EGGS_PERIOD_IS_HYPERGEOMETRIC.md); the identities are graded there, and their Lean is owned or owed
 in #62):
 - [proved-derived; formal-checked: `HolonicAdjointNormalization.{bayes_logOdds_twoSwings, bayes_eq_face,
   bayes_eq_discrete_replicator}`] **Bayes is the quotient rule under refinement.** In the ratio's additive chart it is a translation:

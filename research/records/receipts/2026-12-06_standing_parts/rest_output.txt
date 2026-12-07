@@ -1,5 +1,0 @@
-200 parts, 750 laps, K 4096 (j = 12 bits), lap scatter 300.0 bits, relearning 200.0 bits, opening bonus 3000.0 fading over 30.0 laps
-  restarted                     : net worth  24.493 Mbit (seeds 24.859, 23.510, 25.111), relearning paid   552.8 kbit, standing right 0.707
-  bank                          : net worth  18.775 Mbit (seeds 18.868, 17.658, 19.800), relearning paid     7.3 kbit, standing right 0.591
-  log-odds, no relearning price : net worth  27.372 Mbit (seeds 27.815, 26.218, 28.082), relearning paid  3825.3 kbit, standing right 0.780
-  log-odds                      : net worth  30.738 Mbit (seeds 31.188, 29.602, 31.426), relearning paid  1727.3 kbit, standing right 0.815

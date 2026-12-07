@@ -1,2 +1,0 @@
-READ_FACE rows=100 epochs=11394 micro_bits=5401912 held=5486 held_micro_bits=10249832 escaped=5908 escaped_micro_bits=900273 ms=67837
-READ_FACE rows=100 epochs=11644 micro_bits=5453086 held=5670 held_micro_bits=10236987 escaped=5974 escaped_micro_bits=912624 ms=67486

@@ -279,7 +279,7 @@ The corresponding construction keeps three coupled questions explicit:
 
 [project-postulate] Brandon's September 8 continuation requires both interacting interiors,
 the mediating field and moving-boundary flux to remain active. The
-[boundary-flux and tolerance return](../../research/records/2026-09-08_BOUNDARY_FLUX_COUPLES_ACTIVE_INTERIORS_AND_TOLERANCE_IS_RECEIVER_RELATIVE.md)
+[boundary-flux and tolerance return](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-08_BOUNDARY_FLUX_COUPLES_ACTIVE_INTERIORS_AND_TOLERANCE_IS_RECEIVER_RELATIVE.md)
 connects those sources with the existing Einstein/force, entropy/action and spectral owners.
 Receiver-relative attenuation can settle a face without deleting its tail or causal fibre.
 

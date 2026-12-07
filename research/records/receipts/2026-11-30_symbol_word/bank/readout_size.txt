@@ -1,4 +1,0 @@
-R's block in each state (zero_bank_read.py's line): entries off zero, root mean square and largest on the material's 2^-24.
-DC400  nonzero 63896 of 65792  rms 312540  max 2998272
-DP400  nonzero 63961 rms 323275 max 2981888
-DF400  nonzero 63556 rms 248802 max 2899968

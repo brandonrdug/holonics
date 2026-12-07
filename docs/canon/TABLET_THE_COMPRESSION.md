@@ -24,10 +24,10 @@ constraints such as a particular solution plus kernel. It is not a target for re
 microscopic past. Limited observations can found useful generative conduct while that fibre
 remains plural. A decoder owes the consequence admitted by its codec; perfect inversion,
 exhaustive source retention and singleton identification are not general learning requirements.
-The [September 7 correction](../../research/records/2026-09-07_GENERATOR_RECOVERY_AND_PHASE_TRANSPORT_REJOIN_TEXT_AND_ACOUSTICS.md)
+The [September 7 correction](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-07_GENERATOR_RECOVERY_AND_PHASE_TRANSPORT_REJOIN_TEXT_AND_ACOUSTICS.md)
 separates those requirements from exact persistence and particular reversible charts.
 
-[established-bounded; measured] The [native internal-mode return](../../research/records/2026-09-07_AC1_INTERNAL_CURRENT_AND_SHARED_DRIVE_MODE_GENERATORS.md)
+[established-bounded; measured] The [native internal-mode return](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-07_AC1_INTERNAL_CURRENT_AND_SHARED_DRIVE_MODE_GENERATORS.md)
 supplies an executable example: equal complete root drives imply that the difference of two
 distinct internal currents descends through every admitted ordinary occurrence by `q T_i=-q`.
 One generator and its amplitude/fibre replace a history of receiver outputs. The common current
@@ -66,7 +66,7 @@ chart change**, not absence of a residual coordinate in the source. For receiver
 `x=s(qx)+r_s(x)` with `q r_s(x)=0`. A new section `s'=s+h` has kernel-valued h and
 `r_s'=r_s-h(qx)`. Thus what appears as representative and what appears as residue changes
 together. A coefficient is not intrinsically a discarded tail. The
-[periplus/time-complement construction](../../research/records/2026-09-12_PERIPLUS_REBASE_AND_TEMPORAL_RESIDUES_JOIN_GAMMA_ZETA_AND_HODGE.md)
+[periplus/time-complement construction](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-12_PERIPLUS_REBASE_AND_TEMPORAL_RESIDUES_JOIN_GAMMA_ZETA_AND_HODGE.md)
 connects these checked section laws to modal rebasing, Gaussian shifts and temporal modes.
 
 ## 3. A byte count is an absolute volume, and the invariance is ADDITIVE
@@ -154,7 +154,7 @@ returns empty. The bit axis lives in six files, the work axis in two, and no fil
 generator-code applications now retain information, explicit costs, decoder/framing, endpoint
 potentials and residuals in the same declared comparison. `ReceiverCodeCost` proves its
 addressed composition and transported-optimum laws. The August source census is not current
-evidence of a missing joint cost receiver; the [returned construction](../../research/records/2026-09-11_RELATIVE_CODE_COST_HAS_AN_ADDRESSED_BOUNDARY_LAW.md)
+evidence of a missing joint cost receiver; the [returned construction](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-11_RELATIVE_CODE_COST_HAS_AN_ADDRESSED_BOUNDARY_LAW.md)
 owns its exact scope.
 
 ## 6. Where the identity holds and where it stops
@@ -171,7 +171,7 @@ coding also retains its actual decoder, framing, termination and finite-precisio
 One nat of **ideal** cross-entropy reduction is `1/ln 2` bits under the same receiver and
 measure. [Shannon, §§9–10](https://www.princeton.edu/~wbialek/rome/refs/shannon_48.pdf)
 provides the source-coding construction. The
-[September 11 generator/code return](../../research/records/2026-09-11_GENERATOR_CODES_RETAIN_PHASE_LIFTS_AND_REMAINDERS.md)
+[September 11 generator/code return](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-11_GENERATOR_CODES_RETAIN_PHASE_LIFTS_AND_REMAINDERS.md)
 keeps ideal surprise and literal packet lengths together without replacing either.
 
 [proved-standard] Solomonoff dominance connects sequential prediction loss with the

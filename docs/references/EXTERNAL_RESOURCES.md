@@ -9,7 +9,7 @@ Duplicate keys are intentionally not merged without namespacing.
 
 ## Predictive reduction, open systems and optimal navigation
 
-[definition] The [September 13 positioning review](../../research/records/2026-09-13_PUBLICATION_POSITIONING_DISTINGUISHES_SOURCE_CONSTRUCTION_AND_PRIORITY.md)
+[definition] The [September 13 positioning review](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-13_PUBLICATION_POSITIONING_DISTINGUISHES_SOURCE_CONSTRUCTION_AND_PRIORITY.md)
 compares the actual constructions with these primary sources. They support targeted research,
 not a mandatory literature gate before every implementation.
 
@@ -255,7 +255,7 @@ listed as a completed RH proof.
   (2000) — topological knotting and entropic barriers in protein folding:
   <https://doi.org/10.1038/35022623>.
 - Detailed synthesis and repository owner crosswalk:
-  [`research/records/2026-09-02_PROTEIN_FOLDING_IS_A_STRATIFIED_CONSTRAINT_ECOLOGY_AND_GENERATIVE_FLOW_MATCHING_CROSSES_THE_HOLONIC_LATTICE.md`](../../research/records/2026-09-02_PROTEIN_FOLDING_IS_A_STRATIFIED_CONSTRAINT_ECOLOGY_AND_GENERATIVE_FLOW_MATCHING_CROSSES_THE_HOLONIC_LATTICE.md).
+  [`research/records/2026-09-02_PROTEIN_FOLDING_IS_A_STRATIFIED_CONSTRAINT_ECOLOGY_AND_GENERATIVE_FLOW_MATCHING_CROSSES_THE_HOLONIC_LATTICE.md`](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-02_PROTEIN_FOLDING_IS_A_STRATIFIED_CONSTRAINT_ECOLOGY_AND_GENERATIVE_FLOW_MATCHING_CROSSES_THE_HOLONIC_LATTICE.md).
 
 ## Third-party papers retained by link only
 

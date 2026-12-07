@@ -1,8 +1,0 @@
-Dispatched 06:30 UTC. Guess fixed before the run (time in the dispatch line). The step is read at one structure (the house rule: runs agree to 0.002
-there, founding's runs spread 0.07): R's 40 standing contacts at lap 2750 by command, each from nothing, founding off, 275 laps,
-reader=1, worlds at 8. Arms: the root square twice (C, C2: the spread), the collision at 2^-12, 2^-9, 2^-6 a tick. The arms from
-nothing carried founding's scatter: the collision at 2^-12 read 1.7342 at lap 250 in COL and 1.5243 in its rerun (HEAT; 58
-founded by lap 50 against 40). The excess heat between laps (tools/excess_heat.py, the formal record's §3b) on that rerun names a
-memory of 550 ticks at lap 60 and 743 at lap 250 (r 0.29 and 0.16 pooled over contacts): a leak near 2^-9.
-Guess: the collision's held rows fall with the faster leak, 2^-6 under 2^-9 under 2^-12; 2^-6 within 0.004 of the root square;
-2^-12 above it by at least 0.02.

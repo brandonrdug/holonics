@@ -1,9 +1,0 @@
-Her rows at the same state beside the faces of what_DKz400.txt (copy_what_rows.py). The last three lines are an account read and dropped: the other capitals she writes in a held letter's place do not follow the held letters' common row carried through the shown symbols' pairing.
-enc rows: rms norm lowercase 321820 capitals 322625 digits 261548
-enc cosines: a letter with its capital 0.568 (min 0.443 max 0.692); with another capital 0.320; two lowercase letters 0.393; two capitals 0.590
-moment-row cosines: a letter with its capital 0.704; with another capital 0.131; two lowercase letters 0.304; two capitals 0.317
-a held letter's enc row: share of its power inside the span of the 39 shown symbols' rows 0.461; its shadow there pairs with its own row at 0.461 of its power and with its capital's row at 0.570 (cosine of shadow and capital 0.838)
-other capitals in a held letter's place, share of that mass: G:0.20 J:0.11 Q:0.07 Z:0.07 B:0.07 N:0.07 W:0.05 L:0.05
-capitals the held letters' common moment row pairs best with, through the shown symbols' pairing: F I J X H W V L
-capitals the held letters' common enc row pairs best with: P D C F R A B E
-correlation of the observed other-capital mass with the moment shadow -0.29, with the enc shadow -0.33

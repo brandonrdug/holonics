@@ -4,7 +4,7 @@ The engine is the attempt that trains: the field law of `holonics_engine::field`
 [`crates/engine`](../crates/engine/src/lib.rs), its card realization `holonics_engine_cuda::hnn::field` in
 [`crates/engine-cuda`](../crates/engine-cuda/src/hnn/mod.rs), and the store line's commands in
 [`crates/athena`](../crates/athena/src/main.rs). This guide is the route through it, written against the cut of
-[THE_CONSOLIDATION](plans/THE_CONSOLIDATION.md) (#603). It names each phase's object, its equations at their widths,
+[THE_CONSOLIDATION](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/plans/THE_CONSOLIDATION.md) (#603). It names each phase's object, its equations at their widths,
 the files and kernels that realize it, its kind of computation, and its Lean and atlas owners. The objects are the
 [elementary objects](ELEMENTARY_OBJECTS.md). The derivations are in the dated records each module's first lines link.
 [THE_MACHINE](THE_MACHINE.md) states the line the engine serves, and [HNN_FORMULA](HNN_FORMULA.md) its
@@ -26,22 +26,22 @@ the contact's on `2^(−40)` and the deposit's on `2^(−32)`, and a code's read
 ([`width.rs`](../crates/engine/src/width.rs)). These grains are declared numbers: each has a row in
 [`WIDTHS.tsv`](../crates/engine/WIDTHS.tsv) with its class and its need, read by gate 1 (`tools/width_census.py`), and on
 November 21 fifteen of the 64 declared widths are picked and none is derived from a receiver's tolerance (#1088;
-[the record](../research/records/2026-11-21_A_WIDTH_IS_A_TOLERANCE_A_WORDS_TOP_GROWS_BY_ITS_CARRY_ITS_BOTTOM_STANDS_WHERE_THE_UNREAD_TAIL_NO_LONGER_MOVES_ITS_RECEIVERS_CODE_AND_THE_LATTICE_RULE_THAT_DERIVED_THE_ENGINES_WIDTHS_WAS_BUILT_IN_OCTOBER_AND_NEVER_TAKEN.md)). Each
+[the record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-11-21_A_WIDTH_IS_A_TOLERANCE_A_WORDS_TOP_GROWS_BY_ITS_CARRY_ITS_BOTTOM_STANDS_WHERE_THE_UNREAD_TAIL_NO_LONGER_MOVES_ITS_RECEIVERS_CODE_AND_THE_LATTICE_RULE_THAT_DERIVED_THE_ENGINES_WIDTHS_WAS_BUILT_IN_OCTOBER_AND_NEVER_TAKEN.md)). Each
 of these grains is a count of places under one point, and the point is a gauge: on the line's state W80t the material's own standing
 spread stands at `2^(−7.8)`, so sixteen of its twenty-four places lie under it, and fifteen of a state's sixteen are read by nothing
 (the lead's reads of November 21). A grain is located from its store's spread at its reader's clock and carried in the state
-([the record](../research/records/2026-11-21_A_GRAIN_IS_A_RELATION_BETWEEN_GRAINS_A_WORD_IS_A_COUNT_IN_ITS_STORES_OWN_UNIT_ABOVE_A_TURN_ITS_INTEGRATOR_KEEPS_A_PLACE_IS_PRICED_BY_ITS_RATIO_TO_THE_STORES_SPREAD_AND_RESOLUTION_IS_BOUGHT_BY_AGREEMENT_NEVER_BY_DEPTH.md) §3, §4;
+([the record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-11-21_A_GRAIN_IS_A_RELATION_BETWEEN_GRAINS_A_WORD_IS_A_COUNT_IN_ITS_STORES_OWN_UNIT_ABOVE_A_TURN_ITS_INTEGRATOR_KEEPS_A_PLACE_IS_PRICED_BY_ITS_RATIO_TO_THE_STORES_SPREAD_AND_RESOLUTION_IS_BOUGHT_BY_AGREEMENT_NEVER_BY_DEPTH.md) §3, §4;
 atlas `radix.grain-is-a-relation`). A series releases each product's remainder below its grain to the nearest numerator
 before the product enters its sum; a map's row forms its whole sum of products and releases it once (`affine`,
 [`adjoint.rs`](../crates/engine/src/adjoint.rs); read November 21). Every sum keeps its terms, so the host
 and any partition of the card give the same bits (CLAUDE.md, the precision law). The chains (the carry circles' scan,
 the ticks) release at every step and run in their declared order, which is the law's
-([the record of November 15](../research/records/2026-11-15_A_VALUE_IS_READ_AT_A_PLACE_A_SUM_IS_ORDERED_ONLY_WHERE_A_RELEASE_IS_A_SECTION_A_CENSUS_CONFIRMS_TO_ITS_OWN_SPREAD_AND_THREADS_RECONCILE_AT_THEIR_CONDITIONAL_INFORMATION.md) §6). The host realization (`Host`) is the reference the card's
+([the record of November 15](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-11-15_A_VALUE_IS_READ_AT_A_PLACE_A_SUM_IS_ORDERED_ONLY_WHERE_A_RELEASE_IS_A_SECTION_A_CENSUS_CONFIRMS_TO_ITS_OWN_SPREAD_AND_THREADS_RECONCILE_AT_THEIR_CONDITIONAL_INFORMATION.md) §6). The host realization (`Host`) is the reference the card's
 bits are checked against. Learning runs on the card.
 
 ## 2. The one move
 
-The engine runs one operation over five index sets ([THE_CONSOLIDATION §2](plans/THE_CONSOLIDATION.md#2-the-anchor-one-move)).
+The engine runs one operation over five index sets ([THE_CONSOLIDATION §2](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/plans/THE_CONSOLIDATION.md#2-the-anchor-one-move)).
 The object is the [Ratio](ELEMENTARY_OBJECTS.md#9-ratio): a mass `M` and a current `J` carried as an undivided pair
 and divided once, at the receiver that reads it.
 
@@ -62,7 +62,7 @@ release   y = J / M                              once, at the receiver; never be
 Lean holds the pair's associativity at `γ = 1`
 (`Computation/AttentionModeCompression:weighted_summary_associative`). The ordered composition's statement and
 whether the built carry keeps its bits when cut into blocks are the engine line's
-([THE_CONSOLIDATION §11](plans/THE_CONSOLIDATION.md#11-what-the-campaign-leaves-to-the-engines-line)).
+([THE_CONSOLIDATION §11](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/plans/THE_CONSOLIDATION.md#11-what-the-campaign-leaves-to-the-engines-line)).
 
 **Three kinds of computation.** A **sum** adds terms at `γ = 1` in integers on any partition of the card. A **gate**
 is a function of one site alone (a lock's exponent, a carry's `γ` and `κ`), read once a site, every site at once. A
@@ -115,7 +115,7 @@ writes it. A card kernel is named with the card module that launches it, as in t
   (`Declaration::fade`, `fade_rate`, `twin`), with the moment's modules. Card: `moment.rs` runs the moment's and the
   cavity's kernels again on the second fades' words (`SecondFade`); `adjoint.rs`: `field_pace_fade_back` (the fade
   rates' covector, summed by class). Record:
-  [the rings' fades](../research/records/2026-11-24_HER_RINGS_HOLD_THEIR_FADES_AS_HER_OWN_STATE_THE_RING_OF_SIXTEEN_CARRIES_THE_COUNT_OF_A_SIX_LETTER_WORD_AND_HALF_ITS_FADE_BUYS_HALF_THE_OPENING_FOR_A_FIFTH_OF_THE_PRICE.md)
+  [the rings' fades](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-11-24_HER_RINGS_HOLD_THEIR_FADES_AS_HER_OWN_STATE_THE_RING_OF_SIXTEEN_CARRIES_THE_COUNT_OF_A_SIX_LETTER_WORD_AND_HALF_ITS_FADE_BUYS_HALF_THE_OPENING_FOR_A_FIFTH_OF_THE_PRICE.md)
   §1, §11, §12.
 - **The symbol's word** (the encodings' rows; the deposit). A symbol `u`'s row in each encoding table (`enc`, `before`,
   `after`) is a series grouped by the rings its terms read, `E(u) = Σ_j F_j[r_j(u)] + … + F(u)`. The tables' entries hold
@@ -130,9 +130,9 @@ writes it. A card kernel is named with the card module that launches it, as in t
   Host: [`field/symbol_word.rs`](../crates/engine/src/field/symbol_word.rs), with the fold and the unfold in
   [`learner.rs`](../crates/engine/src/learner.rs)'s section step; the card launches nothing for it. Atlas
   `code.symbol-word-located-rings`; Lean `Compression/SymbolWord`. Records:
-  [a move is fixed on the span of the rows it moved](../research/records/2026-11-30_A_MOVE_IS_FIXED_ON_THE_SPAN_OF_THE_ROWS_IT_MOVED_A_KIND_IS_CALLED_BY_THE_SYMBOLS_ITS_RECORDS_ARE_MADE_OF_AND_A_DRAWN_COUNT_OF_RECORDS_CARRIES_A_RECORDS_ADDRESS_TO_EVERY_DEPTH.md)
+  [a move is fixed on the span of the rows it moved](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-11-30_A_MOVE_IS_FIXED_ON_THE_SPAN_OF_THE_ROWS_IT_MOVED_A_KIND_IS_CALLED_BY_THE_SYMBOLS_ITS_RECORDS_ARE_MADE_OF_AND_A_DRAWN_COUNT_OF_RECORDS_CARRIES_A_RECORDS_ADDRESS_TO_EVERY_DEPTH.md)
   §5, §6;
-  [a move reaches a symbol by the identity it shares](../research/records/2026-11-30_A_MOVE_REACHES_A_SYMBOL_BY_THE_IDENTITY_IT_SHARES_WITH_THE_SYMBOLS_THE_MOVE_WAS_SHOWN_ON_A_WORD_ADDED_BESIDE_PRIVATE_ROWS_CARRIES_NOTHING_AND_THE_KEY_THAT_CARRIES_CUTS_ACROSS_THE_CLASSES.md)
+  [a move reaches a symbol by the identity it shares](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-11-30_A_MOVE_REACHES_A_SYMBOL_BY_THE_IDENTITY_IT_SHARES_WITH_THE_SYMBOLS_THE_MOVE_WAS_SHOWN_ON_A_WORD_ADDED_BESIDE_PRIVATE_ROWS_CARRIES_NOTHING_AND_THE_KEY_THAT_CARRIES_CUTS_ACROSS_THE_CLASSES.md)
   §3 to §7.
 - **The circle bank and its chart** (the strand; the face). A bank is carry circles at prime periods
   (`carry::bank_periods(lo, hi)`: from the first prime at or past `lo` up to `hi`, each period the first prime at or
@@ -156,13 +156,13 @@ writes it. A card kernel is named with the card module that launches it, as in t
   `contact.rs`: `field_facet_drive`; `adjoint.rs`: `field_chart_g`, `field_chart_back`, `field_chart_bal_back`,
   `field_chart_chi_back`, `field_chart_dq`, `field_chart_dq_back`, `field_facet_drive_back`. These share a stem with
   the site's chart (`field_chart`, the table's chart phase) and are this part's. Records:
-  [the bank](../research/records/2026-11-30_A_PERIOD_IS_CARRIED_BY_A_CIRCLE_THAT_RINGS_THROUGH_ITS_OWN_TURN_HERS_FORGET_IN_TWO_SAMPLES_A_BANK_AT_PRIMES_SPREAD_BY_ITS_BAND_CARRIES_A_VOICE_AND_THE_WOVEN_PRODUCT_CANCELS_A_VOTES_SCATTER.md)
+  [the bank](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-11-30_A_PERIOD_IS_CARRIED_BY_A_CIRCLE_THAT_RINGS_THROUGH_ITS_OWN_TURN_HERS_FORGET_IN_TWO_SAMPLES_A_BANK_AT_PRIMES_SPREAD_BY_ITS_BAND_CARRIES_A_VOICE_AND_THE_WOVEN_PRODUCT_CANCELS_A_VOTES_SCATTER.md)
   §3;
-  [the symbols' chart](../research/records/2026-11-30_A_STRING_IS_READ_THROUGH_ITS_SYMBOLS_CHART_STRINGS_JOIN_WHERE_IDENTICAL_ONES_COUNT_ONCE_A_SHARED_CLOCK_BOUNDS_THE_DRIFT_A_CHAIN_WALKS_AND_A_CHANGE_OF_TEMPO_SHIFTS_THE_BANK.md)
+  [the symbols' chart](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-11-30_A_STRING_IS_READ_THROUGH_ITS_SYMBOLS_CHART_STRINGS_JOIN_WHERE_IDENTICAL_ONES_COUNT_ONCE_A_SHARED_CLOCK_BOUNDS_THE_DRIFT_A_CHAIN_WALKS_AND_A_CHANGE_OF_TEMPO_SHIFTS_THE_BANK.md)
   §2, §4 (#1314);
-  [the facets' two sides](../research/records/2026-12-01_A_PART_IS_EXPRESSED_WHILE_ITS_TENSION_PAYS_ITS_UPKEEP_AT_ONE_PRICE_A_CENTER_IS_A_LIMB_WHOSE_PORTS_ARE_HER_OTHER_PARTS_AND_IT_JOINS_TWO_LIMBS_AT_THE_CLOCK_THEY_SHARE_THROUGH_A_STORE_THAT_COVERS_THEIR_LAG.md)
+  [the facets' two sides](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-12-01_A_PART_IS_EXPRESSED_WHILE_ITS_TENSION_PAYS_ITS_UPKEEP_AT_ONE_PRICE_A_CENTER_IS_A_LIMB_WHOSE_PORTS_ARE_HER_OTHER_PARTS_AND_IT_JOINS_TWO_LIMBS_AT_THE_CLOCK_THEY_SHARE_THROUGH_A_STORE_THAT_COVERS_THEIR_LAG.md)
   §2, §3;
-  [the facets' founding](../research/records/2026-12-01_HER_FACETS_ARE_FOUNDED_FROM_HER_OWN_MUTUAL_LOSS_A_HANDED_CLOCK_RUNS_PAST_ITS_STOP_AND_A_FACET_THAT_DRIVES_THE_CIRCLES_IT_READS_RETURNS_THROUGH_THEM.md)
+  [the facets' founding](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-12-01_HER_FACETS_ARE_FOUNDED_FROM_HER_OWN_MUTUAL_LOSS_A_HANDED_CLOCK_RUNS_PAST_ITS_STOP_AND_A_FACET_THAT_DRIVES_THE_CIRCLES_IT_READS_RETURNS_THROUGH_THEM.md)
   §2 to §6.
 - **The level's units** (the level). The level's line names each part the level carries
   ([§5](#5-the-learners-state)); [`field/scale.rs`](../crates/engine/src/field/scale.rs) holds the level and states
@@ -207,15 +207,15 @@ writes it. A card kernel is named with the card module that launches it, as in t
   The face, the join, the count and the unit bank run on the host beside the card: `level.rs`'s `unit_face_host`,
   `unit_join_host` and `unit_bank_host` run the engine's own `face_read`, `strand_join`, `strand_bank` and
   `strand_count_terms` on the level's read the card formed. Records:
-  [a unit is founded by its saving](../research/records/2026-11-27_A_UNIT_IS_FOUNDED_BY_ITS_SAVING_OVER_ITS_POOLS_CHOICE_HELD_BY_A_LEAKY_COUNT_AND_MOVED_AT_ITS_OWN_MEANS_RATE.md)
+  [a unit is founded by its saving](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-11-27_A_UNIT_IS_FOUNDED_BY_ITS_SAVING_OVER_ITS_POOLS_CHOICE_HELD_BY_A_LEAKY_COUNT_AND_MOVED_AT_ITS_OWN_MEANS_RATE.md)
   §10, §11;
-  [units founded on the level](../research/records/2026-11-28_UNITS_FOUNDED_ON_THE_LEVEL_CUT_A_RECURRING_WORD_LESS_ALIKE_THAN_HER_NEWS_AND_THE_RISE_OF_HER_MEAN_NEWS_AFTER_A_RUN_CUTS_IT_ALIKE_IN_97_OF_100_MEETINGS.md)
+  [units founded on the level](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-11-28_UNITS_FOUNDED_ON_THE_LEVEL_CUT_A_RECURRING_WORD_LESS_ALIKE_THAN_HER_NEWS_AND_THE_RISE_OF_HER_MEAN_NEWS_AFTER_A_RUN_CUTS_IT_ALIKE_IN_97_OF_100_MEETINGS.md)
   §5 to §8, §11, §14, §17, §19 to §21, §23, §24;
-  [the bank's gate](../research/records/2026-11-29_A_DIVISION_IS_A_CUT_THE_MODULO_IS_CANONICAL_THE_REMAINDER_IS_A_SECTION_ITS_SIGN_IS_THE_DIRECTION_OF_ITS_NEXT_CARRY_AND_A_BLOCK_DIVIDED_BY_ITS_PORTS_LEAVES_THE_COVARIANCE_OF_THE_LAWS_THAT_SHARE_IT.md)
+  [the bank's gate](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-11-29_A_DIVISION_IS_A_CUT_THE_MODULO_IS_CANONICAL_THE_REMAINDER_IS_A_SECTION_ITS_SIGN_IS_THE_DIRECTION_OF_ITS_NEXT_CARRY_AND_A_BLOCK_DIVIDED_BY_ITS_PORTS_LEAVES_THE_COVARIANCE_OF_THE_LAWS_THAT_SHARE_IT.md)
   §10;
-  [the asker's weight](../research/records/2026-11-30_THE_BANKS_READING_IS_ONE_VECTOR_AN_EPOCH_SO_IT_GAINS_AT_THE_VERBS_PLACES_AND_PAYS_AT_THE_SUBJECTS_WORD_EDGES_ONE_STRENGTH_KEEPS_THE_ASKING_PLACES_SHARE_AND_A_PLACE_SETS_ITS_OWN_WEIGHT_FROM_ITS_DENSITY.md)
+  [the asker's weight](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-11-30_THE_BANKS_READING_IS_ONE_VECTOR_AN_EPOCH_SO_IT_GAINS_AT_THE_VERBS_PLACES_AND_PAYS_AT_THE_SUBJECTS_WORD_EDGES_ONE_STRENGTH_KEEPS_THE_ASKING_PLACES_SHARE_AND_A_PLACE_SETS_ITS_OWN_WEIGHT_FROM_ITS_DENSITY.md)
   §4;
-  [the gate reads the charges](../research/records/2026-11-30_A_GATE_OF_THE_UNITS_CONTENT_TAKES_A_WORD_ALIKE_WHEREVER_IT_STANDS_SO_THE_LAST_TAKEN_NOUN_WINS_THE_BANKS_GAIN_IS_HER_MISS_TIMES_ITS_SHIFT_AND_WHAT_TELLS_A_HEAD_FROM_A_LATER_NOUN_STANDS_IN_THE_CHARGES_THE_GATE_NOW_READS.md)
+  [the gate reads the charges](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-11-30_A_GATE_OF_THE_UNITS_CONTENT_TAKES_A_WORD_ALIKE_WHEREVER_IT_STANDS_SO_THE_LAST_TAKEN_NOUN_WINS_THE_BANKS_GAIN_IS_HER_MISS_TIMES_ITS_SHIFT_AND_WHAT_TELLS_A_HEAD_FROM_A_LATER_NOUN_STANDS_IN_THE_CHARGES_THE_GATE_NOW_READS.md)
   §5.
 - **The heard rows** (the face). At an open place `t`, one head's row at one tick (`heard TICK HEAD`) carries the
   encodings of the symbols it hears into the lift the tied face reads, under a gate read from the place's own state:
@@ -232,7 +232,7 @@ writes it. A card kernel is named with the card module that launches it, as in t
   `field_heard_bins`, `field_heard_gate`, `field_heard_lift`, `field_heard_join`, `field_heard_meets`,
   `field_heard_woven`; `adjoint.rs`: `field_heard_back_*`, `field_heard_second`, `field_heard_second_dr`,
   `field_heard_woven_back`, `field_heard_woven_grips`. Record:
-  [a move reaches a symbol by the identity it shares](../research/records/2026-11-30_A_MOVE_REACHES_A_SYMBOL_BY_THE_IDENTITY_IT_SHARES_WITH_THE_SYMBOLS_THE_MOVE_WAS_SHOWN_ON_A_WORD_ADDED_BESIDE_PRIVATE_ROWS_CARRIES_NOTHING_AND_THE_KEY_THAT_CARRIES_CUTS_ACROSS_THE_CLASSES.md)
+  [a move reaches a symbol by the identity it shares](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-11-30_A_MOVE_REACHES_A_SYMBOL_BY_THE_IDENTITY_IT_SHARES_WITH_THE_SYMBOLS_THE_MOVE_WAS_SHOWN_ON_A_WORD_ADDED_BESIDE_PRIVATE_ROWS_CARRIES_NOTHING_AND_THE_KEY_THAT_CARRIES_CUTS_ACROSS_THE_CLASSES.md)
   §13, §14 (the rows in the lift), §18, §19 (the second face and its budget).
 - **The fovea** (the face). A second read, laid at the place of most coincidence evidence. At an open place `i` each
   hypothesis gathers the code the field's own face gave the places that agree with it: a held lag `d` gathers
@@ -272,11 +272,11 @@ writes it. A card kernel is named with the card module that launches it, as in t
   `field_meet_kinds_back`, `field_switch_kinds_back`, `field_switch_row_questions`, `field_switch_own`,
   `field_switch_sum`; the figures' addresses take the last 48 of a place's hypothesis slots in `field_fovea_weights`,
   and `field_switch_kinds_back` and `field_switch_own` return each address to its three grades. Records:
-  [attention as two receivers, moved as a fovea](../research/records/2026-12-01_GROWTH_IS_PLAY_A_JOINT_WIGGLE_READS_THE_WEAVE_A_SHAKEN_GRIP_HOLDS_A_BALANCE_AND_ATTENTION_IS_TWO_RECEIVERS_CALIBRATED_BY_HER_OWN_ACT_AND_MOVED_AS_A_FOVEA.md)
+  [attention as two receivers, moved as a fovea](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-12-01_GROWTH_IS_PLAY_A_JOINT_WIGGLE_READS_THE_WEAVE_A_SHAKEN_GRIP_HOLDS_A_BALANCE_AND_ATTENTION_IS_TWO_RECEIVERS_CALIBRATED_BY_HER_OWN_ACT_AND_MOVED_AS_A_FOVEA.md)
   §4;
-  [the fovea's builds](../research/records/2026-12-01_HER_FACETS_ARE_FOUNDED_FROM_HER_OWN_MUTUAL_LOSS_A_HANDED_CLOCK_RUNS_PAST_ITS_STOP_AND_A_FACET_THAT_DRIVES_THE_CIRCLES_IT_READS_RETURNS_THROUGH_THEM.md)
+  [the fovea's builds](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-12-01_HER_FACETS_ARE_FOUNDED_FROM_HER_OWN_MUTUAL_LOSS_A_HANDED_CLOCK_RUNS_PAST_ITS_STOP_AND_A_FACET_THAT_DRIVES_THE_CIRCLES_IT_READS_RETURNS_THROUGH_THEM.md)
   §6.5 to §6.17;
-  [the meet and the switch](../research/records/2026-12-02_A_NEWBORN_STORE_LEARNS_AT_ITS_OWN_UNCERTAINTY_SO_A_SHARED_ROUTE_IS_SELECTED_BY_ITS_GAIN_AND_A_LEAK_PRICES_ROUTES_ONLY_IN_THE_LONG_LIMIT.md)
+  [the meet and the switch](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-12-02_A_NEWBORN_STORE_LEARNS_AT_ITS_OWN_UNCERTAINTY_SO_A_SHARED_ROUTE_IS_SELECTED_BY_ITS_GAIN_AND_A_LEAK_PRICES_ROUTES_ONLY_IN_THE_LONG_LIMIT.md)
   §6.
 - **The walkers** (`walkers`): the reader as one walk over the written passage, in place of the fovea's kinds and switch.
   A population of walkers of two hands stands on the passage's places; a reading walker steps, skips one to three
@@ -294,8 +294,8 @@ writes it. A card kernel is named with the card module that launches it, as in t
   [`face.rs`](../crates/engine/src/face.rs) and the scan in the strand's pass. Card: `resident.rs`: `field_walk_gather`
   (her face's mass at each region's class list), the scan on the host inside the card run (`WalkerRows::scan`, a region
   a scan), `field_vote_join`; `adjoint.rs`: `field_vote_back`, with `WalkerRows::returned` on the host (parity:
-  [the receipt](../research/records/receipts/2026-12-03_walkers_card/README.md)). Lean: `HolonicsResearch.HNN.WalkerJoin`. Record:
-  [a reader is one walk](../research/records/2026-12-03_A_READER_IS_ONE_WALK_OVER_THE_WRITTEN_PASSAGE_ITS_WALKERS_MOVE_ENTER_AND_DIE_BY_BAYES_HER_FACE_VOTES_AMONG_THEM_AND_THE_JOIN_AS_BUILT_IS_THAT_JOIN_AT_A_SWITCH_HER_OWN_FACE_MOVES.md).
+  [the receipt](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/receipts/2026-12-03_walkers_card/README.md)). Lean: `HolonicsResearch.HNN.WalkerJoin`. Record:
+  [a reader is one walk](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-12-03_A_READER_IS_ONE_WALK_OVER_THE_WRITTEN_PASSAGE_ITS_WALKERS_MOVE_ENTER_AND_DIE_BY_BAYES_HER_FACE_VOTES_AMONG_THEM_AND_THE_JOIN_AS_BUILT_IS_THAT_JOIN_AT_A_SWITCH_HER_OWN_FACE_MOVES.md).
 - **The ring** (`ring`; the Opus lead's order of December 3, R1): a closure on rings coprime to the radix over every place of
   every region. A figure (a maximal run off the boundary chart's ground inside a unit: a numeral, a word) carries a density over
   `ℤ/q` on each ring `q = 7, 9, 11, 13`, reset at a ground or a unit's mark and stepped at every other place by the swing
@@ -384,7 +384,7 @@ carries further words and lines ([§3](#3-the-pipeline), the parts a state may c
 | Word | Value | What it sizes |
 |---|---|---|
 | alphabet | 244 | `A`, the face's classes; each encoding (`E`, `E₋`, `E₊`) carries one row more, the open place's |
-| width | 128 | `D`, one row length every block shares, read in `lanes` registers of `D/lanes`; reached by copies ([THE_CONSOLIDATION §10](plans/THE_CONSOLIDATION.md#10-declared-extents-that-stand-in-for-laws)) |
+| width | 128 | `D`, one row length every block shares, read in `lanes` registers of `D/lanes`; reached by copies ([THE_CONSOLIDATION §10](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/plans/THE_CONSOLIDATION.md#10-declared-extents-that-stand-in-for-laws)) |
 | heads | 4 | `H`, the contact's heads; head `h` is of ring set `h mod frames` |
 | modes | 8 | `n`, the complex modes of a head's chart |
 | still | 2 | the first ring sets, which are still (`U = 1`); the rest are turned, and a head of a turned set carries a moment and a pace |
@@ -421,7 +421,7 @@ holds 392,505 entries. From lap 75 to lap 94 the line's states declared
 
 Four extents stand in for laws the theory gives (depth from settling, width from the capacity price, reads until
 agreement, a size belonging to its part); the table of
-[THE_CONSOLIDATION §10](plans/THE_CONSOLIDATION.md#10-declared-extents-that-stand-in-for-laws) names each with the law
+[THE_CONSOLIDATION §10](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/plans/THE_CONSOLIDATION.md#10-declared-extents-that-stand-in-for-laws) names each with the law
 and where the tree already holds it.
 
 ## 5. The learner's state
@@ -513,12 +513,12 @@ the last lap's. On November 29 a third of a section was the level's face read on
 once an epoch with its sums in the carriers its operands prove, the median section went from 1,828 ms to 1,340 ms, every bit kept.
 By phase, a section then: the card's work with its return about 630 ms and its wait before each tick's exposure 180, the pool's
 takes 170 (13 GB freed and taken again a section, touching no value), the face on the host 130, and the host outside the card and
-between batches about 120 ([the record](../research/records/2026-11-29_A_LAP_TOOK_38_MINUTES_ON_NOVEMBER_24_AND_93_ON_NOVEMBER_29_A_THIRD_OF_A_SECTION_WAS_THE_LEVELS_FACE_ON_THE_HOST_WITH_THE_CARD_IDLE_AND_THE_FACE_IS_NOW_READ_ONCE_AN_EPOCH_WITH_ITS_SUMS_IN_64_BITS.md),
-with its [receipts](../research/records/receipts/2026-11-29_section_time/README.md)). The pool's takes are the next term: a batch's
+between batches about 120 ([the record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-11-29_A_LAP_TOOK_38_MINUTES_ON_NOVEMBER_24_AND_93_ON_NOVEMBER_29_A_THIRD_OF_A_SECTION_WAS_THE_LEVELS_FACE_ON_THE_HOST_WITH_THE_CARD_IDLE_AND_THE_FACE_IS_NOW_READ_ONCE_AN_EPOCH_WITH_ITS_SUMS_IN_64_BITS.md),
+with its [receipts](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/receipts/2026-11-29_section_time/README.md)). The pool's takes are the next term: a batch's
 buffers are sized by that batch and the live set's peak passes the budget, so nothing kept fits the next batch (194 allocations and
 151 frees a section, each free draining the stream). From November 30 the buffers are ranges of one block carved by address, with
 the driver for what it cannot hold; it is built and has run on no card yet
-([the record](../research/records/2026-11-30_A_BATCHS_BUFFERS_ARE_SIZED_BY_THAT_BATCH_SO_NOTHING_KEPT_FITS_THE_NEXT_THE_CARDS_BUFFERS_BECOME_RANGES_OF_ONE_BLOCK_AND_THE_ENGINES_GATE_READS_A_REFERENCE_OF_FEWER_PLACES.md)).
+([the record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-11-30_A_BATCHS_BUFFERS_ARE_SIZED_BY_THAT_BATCH_SO_NOTHING_KEPT_FITS_THE_NEXT_THE_CARDS_BUFFERS_BECOME_RANGES_OF_ONE_BLOCK_AND_THE_ENGINES_GATE_READS_A_REFERENCE_OF_FEWER_PLACES.md)).
 
 ## 7. The commands
 
@@ -676,7 +676,7 @@ retired, the law it guarded stands in the guide, Lean or the atlas row named; TH
 
 ## 10. What is owed
 
-- **A passage read at its boundary by two streams** (November 18, [the frontier record](../research/records/2026-11-18_THE_WRITERS_FRONTIER_IS_THE_PASSAGES_CODE_IN_PLACE_ORDER_THE_LINE_NEVER_READ_IT_IT_GAINS_OUT_TO_HUNDREDS_OF_KNOWN_PLACES_AND_A_SHARE_OF_STRETCHES_THERE_TRADES_THE_FILL_IN_READING_FOR_IT.md) §6; the record of the dwell §13). The frontier's code is the passage's code in place order, and a
+- **A passage read at its boundary by two streams** (November 18, [the frontier record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-11-18_THE_WRITERS_FRONTIER_IS_THE_PASSAGES_CODE_IN_PLACE_ORDER_THE_LINE_NEVER_READ_IT_IT_GAINS_OUT_TO_HUNDREDS_OF_KNOWN_PLACES_AND_A_SHARE_OF_STRETCHES_THERE_TRADES_THE_FILL_IN_READING_FOR_IT.md) §6; the record of the dwell §13). The frontier's code is the passage's code in place order, and a
   frontier region compares one place for its whole read (atlas `tower.store-frontier-state`). The build that compares every place of
   a passage at its own frontier in one forward stands on the host and, since November 18, on the card:
   - built on the host: the known stream (`Sided::Before` in the tick: every site hears only what stands before it; a ruler's forward
@@ -749,7 +749,7 @@ retired, the law it guarded stands in the guide, Lean or the atlas row named; TH
     fifth lane of 32 buys nothing there in its first lap (one lap, which is no null on the lane), and a frontier comparison cost a region's whole read (the frontier record
     §5 and §7).
 
-- **A founding law, and a lock that closes** (November 16, [the record](../research/records/2026-11-16_THE_LINK_THAT_SLIPS_IS_THE_LOCK_A_FAR_DIGIT_ARRIVES_AT_A_TENTH_OF_ITSELF_THE_SUMS_LAW_SITS_IN_A_PRODUCT_NO_READING_REACHES_UNTIL_THE_LOCK_CLOSES_AND_A_PART_ENTERS_BY_A_TENSION_READ_ALONG_ITS_CONSUMERS_EQUATION.md)). Every part
+- **A founding law, and a lock that closes** (November 16, [the record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-11-16_THE_LINK_THAT_SLIPS_IS_THE_LOCK_A_FAR_DIGIT_ARRIVES_AT_A_TENTH_OF_ITSELF_THE_SUMS_LAW_SITS_IN_A_PRODUCT_NO_READING_REACHES_UNTIL_THE_LOCK_CLOSES_AND_A_PART_ENTERS_BY_A_TENSION_READ_ALONG_ITS_CONSUMERS_EQUATION.md)). Every part
   of the engine enters at zero or with drawn operands; the founding law of October 24 (`contact.pool-founding`) stands in a host ruler
   (`tools/tension_ruler.py`) and in `found-crossing`, unused. A lock's temperature is one entry a head and receiver kind (`Loci::temper`),
   the open row's weights are formed afresh at every tick, and the readings of that day place the line's missing step there.
@@ -757,10 +757,10 @@ retired, the law it guarded stands in the guide, Lean or the atlas row named; TH
 - **The cut's second part** (C5): the kernels' headers (one header a phase). The October items stand in their objects' modules. The renames stand (`Constitution`, `Declaration`, `Loci`, `Learner`, `Realization`, `Host`, `Resident`,
   `Codec`, `Forward`, `ReadLogits`, `Next`, `Receipt`, `OwnedRegion`); the module paths `field` and `hnn::field` stay.
 - **The headers** (C7): every module and kernel header in the form of
-  [THE_CONSOLIDATION §5](plans/THE_CONSOLIDATION.md#5-the-engines-cut-by-object) (object, equations, kind and index, kernels, Lean,
+  [THE_CONSOLIDATION §5](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/plans/THE_CONSOLIDATION.md#5-the-engines-cut-by-object) (object, equations, kind and index, kernels, Lean,
   atlas, records), its dated reasoning moved to the records. Most of the cut modules still open with a line naming
   the cut; this guide's §3 is their map until then.
-- **The engine line's builds** ([THE_CONSOLIDATION §11](plans/THE_CONSOLIDATION.md#11-what-the-campaign-leaves-to-the-engines-line)):
+- **The engine line's builds** ([THE_CONSOLIDATION §11](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/plans/THE_CONSOLIDATION.md#11-what-the-campaign-leaves-to-the-engines-line)):
   the symbol's word in place of the codec's sheet, the extents of §4 read from their laws, and one family of sum and
   scan kernels for the five index sets of §2, each with its guess fixed first.
 
@@ -773,10 +773,10 @@ the cut of December 4 is at commit `efb3651b2`.
 | The theory's law | Its owner | The engine today |
 |---|---|---|
 | Each receiver has its own receipt; no global scalar; learning per contact | the objects' receiver and receipt; #405 | one comparison at her face (and one at the opening) trains every part through all that follows it |
-| A part is founded where the tension at its locus cannot be bridged, sized by its saving over its upkeep; founding is a step of every lap; growth is play | [October 24](../research/records/2026-10-24_WHAT_A_CONTACT_CANNOT_BRIDGE_IS_ITS_EFFECTIVE_TENSION_AND_THE_TENSION_FOUNDS_THE_FACE_THAT_CARRIES_IT.md); the genesis record of December 3; December 1 | no founding law: every part enters by command (`found-lane`, `grow-crossings`, `found-closed`, `found-ring`), its operands drawn or fitted by a ruler |
+| A part is founded where the tension at its locus cannot be bridged, sized by its saving over its upkeep; founding is a step of every lap; growth is play | [October 24](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-24_WHAT_A_CONTACT_CANNOT_BRIDGE_IS_ITS_EFFECTIVE_TENSION_AND_THE_TENSION_FOUNDS_THE_FACE_THAT_CARRIES_IT.md); the genesis record of December 3; December 1 | no founding law: every part enters by command (`found-lane`, `grow-crossings`, `found-closed`, `found-ring`), its operands drawn or fitted by a ruler |
 | No store is at rest; a store's rate is its own uncertainty, and a temperature is a store's state | the stores-and-caches law (November 11); November 13; December 2 | the deposit's rate is one constant set by command (`2^(−12)` on the line); the leak (`Learner::leak`) is built and unused; no cooling law |
 | A lock binds: past its bifurcation a row commits to its sources | the parametron | rows are soft mixtures (0.29 to 0.39 of their weight on the sources a sum needs, November 17) |
-| A symbol is a word: a located key on a few coprime rings, its rows shared at a residue | November 12; [October 26](../research/records/2026-10-26_THE_OPERANDS_ARE_HELD_BY_LOCATED_STRANDS_AND_THE_RESULT_IS_READ_ON_THE_RING_THAT_CLOSES.md) | a class indexes free rows; the word's first-order terms are built (`found-word`, November 30) with their location by deposition owed |
+| A symbol is a word: a located key on a few coprime rings, its rows shared at a residue | November 12; [October 26](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-26_THE_OPERANDS_ARE_HELD_BY_LOCATED_STRANDS_AND_THE_RESULT_IS_READ_ON_THE_RING_THAT_CLOSES.md) | a class indexes free rows; the word's first-order terms are built (`found-word`, November 30) with their location by deposition owed |
 | A level's unit is a cycle of the level under it that closes, cut at that level's news; depth multiplies reach | November 13; November 26 | one level, cut at her news (an epoch of about 8.6 places), with no face of its own, so nothing stands above it |
 | A fading medium carries by cycles that close; context is a calendar of counts | November 23; November 24; the cone record of December 3 | her read is a one-way chain left open (fade 0.747 a place, about 2.4 places held); every ring's skin leaves `e^(−2π)` of itself a turn; a closure written into the medium reaches its own site and not the next figure (December 4) |
 | Two residues held side by side compose through a junction of three ports | atlas `code.triad-character-of-composition`; the crossing triad (November 16) | at a product's answer her state carries both operands (0.95 of their spread) and the product at 0.69 linearly, 0.91 composed (December 4); crossing triads are built and absent from the line; arm T grows ten |

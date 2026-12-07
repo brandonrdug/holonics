@@ -1,6 +1,0 @@
-Guess fixed 2026-12-05 05:30 UTC, before the runs. Level 1 at a fixed structure: L0D's 16 contacts and the four particle
-contacts by command (1.458 in L1P), founding off, 275 laps, stores 2^27 (level 1's 2^25 a ring), with the persistence panel written:
-- E0, that structure alone (control): held rows 1.458 again (within 0.003);
-- E1, plus level 1 (contacts of orders 0, 1, 2 over the particles behind) and three level-0 contacts that read its particle (the
-  particle and the place in it alone, with the unit one behind, with the open particle): held rows 0.015 under E0; level 1's own code
-  falls under 12 bits a particle by lap 275; books' windows kept at least 0.05 more than E0's on average.

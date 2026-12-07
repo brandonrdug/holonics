@@ -238,7 +238,7 @@ and compare. Two of them bear directly on standing doctrine and should be read b
 deliberately-false-goal control on the Lean production star, returning `ADMITTED=0 obstructed=31`.
 
 **The two probes' output is also transcribed verbatim** in
-[`research/records/2026-08-09_TWO_COST_LAWS_RAN_FROM_A_BINARY_WITH_NO_SOURCE_AND_THE_PROFILE_IS_MILLISECONDS.md`](../../research/records/2026-08-09_TWO_COST_LAWS_RAN_FROM_A_BINARY_WITH_NO_SOURCE_AND_THE_PROFILE_IS_MILLISECONDS.md),
+[`research/records/2026-08-09_TWO_COST_LAWS_RAN_FROM_A_BINARY_WITH_NO_SOURCE_AND_THE_PROFILE_IS_MILLISECONDS.md`](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-08-09_TWO_COST_LAWS_RAN_FROM_A_BINARY_WITH_NO_SOURCE_AND_THE_PROFILE_IS_MILLISECONDS.md),
 so their **figures are citable** — the pivot rule deciding feasibility by more than 390,000× at equal
 rank, and `torsion rank = (w−1)²` with `betti = 6w−3` over Brent–Kung widths 2–6. **Their
 reproducibility is not recovered**; one `cargo clean` still ends it, and the same record states the
