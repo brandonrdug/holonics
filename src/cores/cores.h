@@ -15,7 +15,9 @@ typedef void Part(void *ctx, u32 core, u32 from, u32 to);  /* parts [from, to), 
 typedef u64 Weight(void *ctx, u32 part);         /* the work of the parts before `part`, never less than of those before part - 1 */
 typedef struct Crew Crew;
 
-Crew *crew_open(u32 want);                       /* want 0: every physical core; else at most `want` of them, in order */
+Crew *crew_open(u32 want);                       /* want 0: every physical core; else `want` threads on them, in order, round
+                                                  * again past the last: more threads than cores check that a phase's result
+                                                  * does not hang on how its parts are split, some cores given none */
 u32 crew_size(const Crew *c);                    /* its cores; a null crew is the caller alone */
 u32 crew_cpu(const Crew *c, u32 core);           /* the processor core `core` is pinned to */
 void crew_run(Crew *c, u32 parts, Part *part, void *ctx); /* one phase, ended on every core when it returns */

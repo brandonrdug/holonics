@@ -3,7 +3,8 @@
 #
 #   make              the programs; every warning an error, an implicit narrowing or change of sign among them
 #   make check        the lines held three ways: the reference arithmetic, the programs, the programs under the sanitizers; with
-#                     the step's phases split over every core, plain and under the thread sanitizer; the card's kernels compiled,
+#                     the step's phases split over every core, plain and under the thread sanitizer, and over twelve
+#                     threads however many cores there are, so some are given no part of a phase; the card's kernels compiled,
 #                     and run with the processor standing in for the card (each module's .card.c is built for both media)
 #   make card         the card's kernels, one PTX image a module (build/card/<module>.ptx), which the driver compiles for its card
 #   make check-card   the programs' lines with their card steps run on the card, which must be the same lines
@@ -69,6 +70,9 @@ check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) build/threaded/expe
 	build/threaded/experiments cores wide | diff - reference/WIDE.txt
 	build/threaded/experiments cores widths | diff - reference/WIDTH.txt
 	build/threaded/experiments cores scale | diff - reference/SCALE.txt
+	build/sanitized/experiments cores=12 wide | diff - reference/WIDE.txt
+	build/threaded/experiments cores=12 wide | diff - reference/WIDE.txt
+	build/experiments cores=12 scale | diff - reference/SCALE.txt
 	build/experiments card=here | diff - reference/OUTCOMES.txt
 	build/sanitized/experiments card=here | diff - reference/OUTCOMES.txt
 	build/experiments card=here wide | diff - reference/WIDE.txt
