@@ -176,7 +176,8 @@ confirmed until misses wear it away.
   in experiment 4 and its carry in experiment 2. A count that went back would give the sender a second try instead.
 - **A wide boundary.** The world sets one brush a tick, so the step moves about one pile at a time (`reference/WIDTH.txt`).
   Setting many receptors at once gives the media width, about 60 piles a frame on eight receptors (experiment 10, proposed,
-  `reference/WIDE.txt`). No rule tried learns motion without taking the receptors' order as a direction: reaching a receptor's
-  neighbours and writing by the first count writes a bar moving right in 7 frames of 8, and the same bar moving left in none;
-  two bars crossing are written by no rule. How several counts landing on one receptor at once decide it is open.
+  `reference/WIDE.txt`). Writing by the first count to land takes the receptors' order as a direction (a bar moving right is
+  written in 7 frames of 8, moving left in none). Writing that picks nothing, every landed count going on, does not: after 8 laps
+  with neighbours reached, about half her counts on "#" stand where the bar is, moving either way and for two bars crossing (a
+  quarter by chance). What still has a sense is a pass's remainder: which of the places a contact took at once gets the next count.
 - **Numerals to counts**, and the cost of the card's sweep.

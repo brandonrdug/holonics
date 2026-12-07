@@ -408,6 +408,22 @@ class Net:
         self.pending = []
         return frames
 
+    def write_superposed(self, most):
+        """Writing on a wide boundary with nothing picked: every place her counts landed on since the last frame meets, each with its
+        own counts, and they go on together, so a frame is the counts on each symbol of each receptor. Their order does not matter."""
+        frames = []
+        while len(frames) < most:
+            held = {p: k for p, k in self.since.items() if k}
+            if not held:
+                break
+            frames.append(held)
+            self.firsts, self.pending, self.since = {}, [], defaultdict(int)
+            for p in sorted(held, key=lambda p: (p[0][1], p[1])):
+                self.meet(p)
+            self.run()
+        self.pending = []
+        return frames
+
     def write(self, most):
         """Writing. The world lets the brush go. The first of her counts to land sets it, and that symbol goes on as a heard symbol
         does, without a new count. Nothing at the boundary is judged. She stops at a symbol whose pile stays."""
@@ -643,6 +659,13 @@ def wide(name, frames, laps, kind, writing="first", most=8):
     for f in heard:
         n.hear_frame(f, scope_of(kind))
     piles = n.piles
+    if writing == "superposed":
+        amp = n.write_superposed(most)
+        figure = [sum(k for p, k in f.items() if p[1] == ord("#")) for f in amp]
+        on = [sum(k for p, k in f.items() if p[1] == ord("#") and frames[(t + 1) % len(frames)][p[0][1]] == "#") for t, f in enumerate(amp)]
+        ahead = [sum(k for p, k in f.items() if p[1] == ord("#") and frames[(t + 2) % len(frames)][p[0][1]] == "#") for t, f in enumerate(amp)]
+        return (f"wide {name} laps={laps} reach={kind} writing=superposed figure_on_truth={sum(on)}/{sum(figure)} "
+                f"figure_a_frame_early={sum(ahead)}/{sum(figure)} frames={len(amp)} piles/frame={piles}/{len(heard)}")
     wrote = n.write_frames(w, most, writing)
     truth = [frames[(1 + t) % len(frames)] for t in range(len(wrote))]
     right = sum(a == b for f, g in zip(wrote, truth) for a, b in zip(f, g))
@@ -654,17 +677,23 @@ def wide(name, frames, laps, kind, writing="first", most=8):
 
 RIGHT = ["".join("#" if j == t else "." for j in range(8)) for t in range(8)]
 LEFT = [RIGHT[(8 - t) % 8] for t in range(8)]
+MIRROR = [f[::-1] for f in RIGHT]
 CROSS = ["".join("#" if j in (t, (8 - t) % 8) else "." for j in range(8)) for t in range(8)]
 
 
 def wides():
     """Experiment 10 (proposed, not the law): a bar moving right, the same bar moving left, and two bars crossing, under each
     reach and writing rule. The receptors meet in their order 0 to 7, so a rule that writes one direction and not its mirror has
-    taken that order as a direction."""
+    taken that order as a direction. Superposed writing picks nothing: what is read is how many of her counts stand on "#" where
+    the stream's next frame has its bar ("figure_on_truth"), and where the frame after it has ("a_frame_early")."""
     for name, frames in (("right", RIGHT), ("left", LEFT), ("cross", CROSS)):
         for kind in ("own", "near", "all"):
             for writing in ("first", "most"):
                 print(wide(name, frames, 4, kind, writing))
+    for name, frames in (("right", RIGHT), ("mirror", MIRROR), ("cross", CROSS)):
+        for kind in ("own", "near", "all"):
+            for laps in (4, 8):
+                print(wide(name, frames, laps, kind, "superposed"))
 
 
 TEXT = "copy this string whole, please."
