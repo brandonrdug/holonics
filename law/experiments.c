@@ -1,4 +1,4 @@
-/* experiments.c: the five experiments of docs/THE_LAW.md, set up as law/derive.py sets them up, run by the step in law.c.
+/* experiments.c: the experiments of docs/THE_LAW.md, set up as law/derive.py sets them up, run by the step in law.c.
  *
  *   law          prints the lines of law/OUTCOMES.txt
  *   law time     experiment 3 measured: the time for a step with a thousand to a million contacts
@@ -220,6 +220,30 @@ static void loops(const u32 *ds, u32 nr) {
     printf("%s learning_off=%u\n", nlaps ? "" : "-", got[0]);
 }
 
+/* Experiment 6. One contact and the boundary alone. The contact starts reaching "a", which the world never says, at depth one.
+ * Each turn the experimenter sends a pile through it; its counts land on the boundary and the world sets the brush on the
+ * script's next symbol, which judges them. The boundary's places are rests here. Reported: her counts met at once (landed on the
+ * symbol the world came to) of those sent, the places the contact reaches with their depths in its order, and the symbol her
+ * first count would set if the world let the brush go. */
+static void boundary(const char *script, u32 pile) {
+    Net n;
+    net_init(&n, 1);
+    u32 W = net_ring(&n, 256, 0, 1), c = net_contact(&n, NONE, 0), met = 0, sent = 0;
+    net_reach(&n, c, W, 'a', 1);
+    for (const char *ch = script; *ch; ch++, sent += pile) {
+        net_send(&n, c, pile);
+        const Pending *p = n.npend ? &n.pend[n.npend - 1] : NULL;
+        for (u32 e = 0; p && e < p->n; e++)
+            if (n.pool[p->from + e].at == (unsigned char)*ch) met += n.pool[p->from + e].count;
+        net_world_sets(&n, W, (unsigned char)*ch);
+    }
+    const Contact *k = &n.contact[c];
+    printf("boundary script=%s pile=%u met=%u sent=%u reach=", script, pile, met, sent);
+    for (u32 j = 0; j < k->n; j++) printf(j ? ",%c:%u" : "%c:%u", (char)k->reach[j].at, k->reach[j].depth);
+    printf("%s writes=%c\n", k->n ? "" : "-", k->n ? (char)k->reach[k->i].at : '_');
+    net_free(&n);
+}
+
 int main(int argc, char **argv) {
     if (argc == 2 && !strcmp(argv[1], "time")) { deposit_time(); return 0; }
     static const u32 pairs[7][2] = {{6, 7}, {13, 7}, {9, 5}, {5, 5}, {5, 7}, {4, 6}, {7, 5}};
@@ -236,5 +260,6 @@ int main(int argc, char **argv) {
     address(out, text, 0, 1, other), printf("address twice_then_another='%s'\n", out);
     static const u32 l1[] = {7, 7, 7}, l2[] = {5, 5, 5}, l3[] = {10, 10}, l4[] = {6, 6, 6, 6}, l5[] = {5, 7, 9}, l6[] = {4, 6};
     loops(l1, 3), loops(l2, 3), loops(l3, 2), loops(l4, 4), loops(l5, 3), loops(l6, 2);
+    boundary("bbbbcccccccc", 1), boundary("bbbbbbcccccc", 1), boundary("bbbcbcbcbcbc", 2), boundary("bbcbbcbbcbbcbbcbbc", 1);
     return 0;
 }
