@@ -16,21 +16,21 @@ wide cross laps=4 reach=near writing=first right=55/64 whole=1/8 roads=455 place
 wide cross laps=4 reach=near writing=most right=50/64 whole=0/8 roads=455 places=1160 piles/frame=1481/33 wrote=........|........|........
 wide cross laps=4 reach=all writing=first right=53/64 whole=1/8 roads=800 places=6109 piles/frame=1428/33 wrote=.#.....#|........|........
 wide cross laps=4 reach=all writing=most right=52/64 whole=1/8 roads=800 places=6109 piles/frame=1428/33 wrote=.#.....#|........|........
-wide right laps=4 reach=own writing=superposed figure_on_truth=5/212 figure_a_frame_early=149/212 frames=8 piles/frame=723/33
-wide right laps=8 reach=own writing=superposed figure_on_truth=40/359 figure_a_frame_early=261/359 frames=8 piles/frame=1749/65
-wide right laps=4 reach=near writing=superposed figure_on_truth=37/88 figure_a_frame_early=9/88 frames=8 piles/frame=1933/33
-wide right laps=8 reach=near writing=superposed figure_on_truth=100/186 figure_a_frame_early=12/186 frames=8 piles/frame=7113/65
-wide right laps=4 reach=all writing=superposed figure_on_truth=22/96 figure_a_frame_early=7/96 frames=8 piles/frame=1622/33
-wide right laps=8 reach=all writing=superposed figure_on_truth=34/176 figure_a_frame_early=25/176 frames=8 piles/frame=6510/65
-wide mirror laps=4 reach=own writing=superposed figure_on_truth=5/212 figure_a_frame_early=149/212 frames=8 piles/frame=723/33
-wide mirror laps=8 reach=own writing=superposed figure_on_truth=40/359 figure_a_frame_early=261/359 frames=8 piles/frame=1749/65
-wide mirror laps=4 reach=near writing=superposed figure_on_truth=16/66 figure_a_frame_early=5/66 frames=8 piles/frame=1912/33
-wide mirror laps=8 reach=near writing=superposed figure_on_truth=86/165 figure_a_frame_early=8/165 frames=8 piles/frame=6941/65
-wide mirror laps=4 reach=all writing=superposed figure_on_truth=16/92 figure_a_frame_early=15/92 frames=8 piles/frame=1632/33
-wide mirror laps=8 reach=all writing=superposed figure_on_truth=70/211 figure_a_frame_early=8/211 frames=8 piles/frame=6542/65
-wide cross laps=4 reach=own writing=superposed figure_on_truth=123/371 figure_a_frame_early=110/371 frames=8 piles/frame=547/33
-wide cross laps=8 reach=own writing=superposed figure_on_truth=278/750 figure_a_frame_early=214/750 frames=8 piles/frame=1339/65
-wide cross laps=4 reach=near writing=superposed figure_on_truth=68/117 figure_a_frame_early=7/117 frames=8 piles/frame=1481/33
-wide cross laps=8 reach=near writing=superposed figure_on_truth=132/245 figure_a_frame_early=5/245 frames=8 piles/frame=6033/65
-wide cross laps=4 reach=all writing=superposed figure_on_truth=64/179 figure_a_frame_early=30/179 frames=8 piles/frame=1428/33
-wide cross laps=8 reach=all writing=superposed figure_on_truth=133/340 figure_a_frame_early=58/340 frames=8 piles/frame=5819/65
+wide right laps=8 reach=own dealt=listed writing=superposed figure_on_truth=40/359 figure_a_frame_early=261/359 frames=8 piles/frame=1749/65 waiting=0
+wide right laps=8 reach=near dealt=listed writing=superposed figure_on_truth=100/186 figure_a_frame_early=12/186 frames=8 piles/frame=7113/65 waiting=0
+wide right laps=8 reach=all dealt=listed writing=superposed figure_on_truth=34/176 figure_a_frame_early=25/176 frames=8 piles/frame=6510/65 waiting=0
+wide mirror laps=8 reach=own dealt=listed writing=superposed figure_on_truth=40/359 figure_a_frame_early=261/359 frames=8 piles/frame=1749/65 waiting=0
+wide mirror laps=8 reach=near dealt=listed writing=superposed figure_on_truth=86/165 figure_a_frame_early=8/165 frames=8 piles/frame=6941/65 waiting=0
+wide mirror laps=8 reach=all dealt=listed writing=superposed figure_on_truth=70/211 figure_a_frame_early=8/211 frames=8 piles/frame=6542/65 waiting=0
+wide cross laps=8 reach=own dealt=listed writing=superposed figure_on_truth=278/750 figure_a_frame_early=214/750 frames=8 piles/frame=1339/65 waiting=0
+wide cross laps=8 reach=near dealt=listed writing=superposed figure_on_truth=132/245 figure_a_frame_early=5/245 frames=8 piles/frame=6033/65 waiting=0
+wide cross laps=8 reach=all dealt=listed writing=superposed figure_on_truth=133/340 figure_a_frame_early=58/340 frames=8 piles/frame=5819/65 waiting=0
+wide right laps=8 reach=own dealt=together writing=superposed figure_on_truth=40/359 figure_a_frame_early=261/359 frames=8 piles/frame=1749/65 waiting=0
+wide right laps=8 reach=near dealt=together writing=superposed figure_on_truth=79/154 figure_a_frame_early=4/154 frames=8 piles/frame=5377/65 waiting=191
+wide right laps=8 reach=all dealt=together writing=superposed figure_on_truth=38/141 figure_a_frame_early=21/141 frames=8 piles/frame=5518/65 waiting=195
+wide mirror laps=8 reach=own dealt=together writing=superposed figure_on_truth=40/359 figure_a_frame_early=261/359 frames=8 piles/frame=1749/65 waiting=0
+wide mirror laps=8 reach=near dealt=together writing=superposed figure_on_truth=79/154 figure_a_frame_early=4/154 frames=8 piles/frame=5377/65 waiting=191
+wide mirror laps=8 reach=all dealt=together writing=superposed figure_on_truth=38/141 figure_a_frame_early=21/141 frames=8 piles/frame=5518/65 waiting=195
+wide cross laps=8 reach=own dealt=together writing=superposed figure_on_truth=278/750 figure_a_frame_early=214/750 frames=8 piles/frame=1339/65 waiting=0
+wide cross laps=8 reach=near dealt=together writing=superposed figure_on_truth=82/141 figure_a_frame_early=4/141 frames=8 piles/frame=4820/65 waiting=267
+wide cross laps=8 reach=all dealt=together writing=superposed figure_on_truth=91/205 figure_a_frame_early=28/205 frames=8 piles/frame=4784/65 waiting=222

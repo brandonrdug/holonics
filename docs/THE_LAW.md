@@ -179,5 +179,10 @@ confirmed until misses wear it away.
   `reference/WIDE.txt`). Writing by the first count to land takes the receptors' order as a direction (a bar moving right is
   written in 7 frames of 8, moving left in none). Writing that picks nothing, every landed count going on, does not: after 8 laps
   with neighbours reached, about half her counts on "#" stand where the bar is, moving either way and for two bars crossing (a
-  quarter by chance). What still has a sense is a pass's remainder: which of the places a contact took at once gets the next count.
+  quarter by chance), but a pass's remainder still follows the receptors' order (100 of 186 moving right, 86 of 165 for its
+  mirror). Proposed for line 1: places reached at the same moment take their counts of a pass together, and a remainder too few
+  for them waits at the contact for its next pile, as a chip-firing site fires only when it can give each neighbour one; a reach
+  on a wide boundary spreads from the contact's own receptor both ways at once. Then a stream and its mirror give the same lines
+  (79 of 154), two bars crossing 82 of 141, and 190 to 270 counts wait as remainders when she stops. Experiments 1 to 9 do not
+  change: there a contact takes one place at a time.
 - **Numerals to counts**, and the cost of the card's sweep.
