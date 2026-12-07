@@ -46,13 +46,13 @@ Nothing below starts a training run. Each step ends with its printed lines shown
    counts waiting on that symbol go on with it, a symbol whose place holds no road reaches the next symbol heard, and writing
    lets the brush go, follows her first count to land and stops at a symbol whose pile stays. On the boundary alone she
    writes each symbol's latest successor and goes round a cycle; the page says why.
-7. **What she can hold** (December 7, experiment 9). The time-as-place outcome first written here (a frame of clocks writes a
-   string as long as its joint period) does not follow from the law: a place keeps one road, so a frame of clocks holds as
-   many symbols as it has places, and a ring's phase counts arrivals whatever sent them. Experiment 9 shows the smallest case:
-   after "abcdbe" four times she writes e after "ab" and after "db". The candidate the page points to, counts that keep the road
-   they came by, is derived beside the law and enters it only once chosen.
-8. **She hears the world records the older engine heard**, and is read on the six fixed panels of step 4, beside its eight
-   states. This is the first training run, on the processor.
+7. **What she can hold** (December 7, experiment 9). A place keeps one road and a ring's phase counts arrivals whatever sent
+   them, so a frame of clocks holds as many symbols as it has places, not its joint period. After "abcdbe" four times she
+   writes e after "ab" and after "db". The variant, counts that keep their road, enters the law only once chosen.
+8. **She heard the world records the older engine heard** (December 7, 1,560,341 symbols) and was read on the six panels of
+   step 4: 0 of 1,249 rows whole, as derived, where the best older state wrote 518 of 672 plain rows. She writes the latest
+   successor of a space for every row ending in `= `; the variant wrote 0 too. Counts are kept, so the pile at a heard symbol
+   grows with all she has heard, and the C, dealing one count at a time, took 3 minutes for the world.
 9. **The card's sweep at arrivals** (the gathering of what waits on many places at once), once step 8 shows the processor's
    share of a step.
 

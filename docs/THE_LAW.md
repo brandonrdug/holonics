@@ -133,10 +133,8 @@ that it points somewhere new every turn. Its agreement undid itself: on a ring o
 not come; on 35 places, 1,677 of 1,750. Dealt in passes, no line of experiments 1 to 6 changes; the two readings differ only for
 a contact that holds several places.
 
-**What the boundary alone writes.** Experiment 8 has no ring but the boundary, so a symbol's road can only say what last
-followed it. She writes the latest successor of each symbol and goes round a cycle, however often she heard the string: hearing
-deepens the roads and gathers counts into larger piles, and changes nothing she writes. What follows a symbol depends on where
-in the string it stands, and the boundary has no place for that.
+**What the boundary alone writes.** The latest successor of each symbol, round a cycle, however often she heard the string:
+hearing deepens the roads and gathers counts into larger piles, and changes nothing she writes.
 
 **Why line 6 holds one continuation.** Letting a miss also reach where the brush came, beside the places held (`several`),
 leaves experiments 1, 5 and 7 as they are. In experiment 4 a string heard twice no longer survives one hearing of another. In
@@ -154,6 +152,11 @@ confirmed until misses wear it away.
 - **Births.** Which way a rest on an inner ring first reaches (a rest on the boundary reaches the next symbol heard; in
   experiment 4 the clock's rests reach the boundary by fiat), contacts between inner rings, new rings, and what sets a ring's
   length.
+- **A return.** Every panel row needs her to be, at its `=`, where something earlier in the record was: the item to copy, the
+  digit in the same place, the noun a verb agrees with. A place sends all that met there by its one contact, and an inner ring
+  keeps a contact only at a steady distance from its brush, so it keeps a rhythm, a count or a position, never which symbol came
+  before; and a brush moves only forward. Experiment 4 gave a string back because the experimenter set its clock back. Her first
+  run on the world records wrote 0 of 1,249 rows whole (step 8 of the README).
 - **Dying.** Counts are conserved, so a pile on a loop fades only by being held on rests, by merging, or by leaving at the
   boundary. No decay rate was added, because a rate is a picked number.
 - **Waiting or going back.** A count that lands where the brush does not come waits there. That is what gives a ring its memory
