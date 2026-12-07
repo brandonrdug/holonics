@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <stdbit.h>
 #include <string.h>
+#include <time.h>
 
 static void *grow(void *p, u32 *cap, u32 need, size_t size) {
     if (need <= *cap) return p;
@@ -32,7 +33,7 @@ void net_free(Net *n) {
     for (u32 r = 0; r < n->nrings; r++) count_free(&n->ring[r].turns), free(n->ring[r].wait), free(n->ring[r].road);
     for (u32 t = 0; t < n->ncores; t++)
         free(n->core[t].landed), free(n->core[t].from), free(n->core[t].go), free(n->core[t].out), free(n->core[t].born), free(n->core[t].made);
-    free(n->core); free(n->order); free(n->key);
+    free(n->core); free(n->order); free(n->key); free(n->byte);
     free(n->ring); free(n->place); free(n->contact); free(n->queue); free(n->pend); free(n->pool); free(n->seen); free(n->seg); free(n->lpool); free(n->came);
     memset(n, 0, sizeof *n);
 }
@@ -517,9 +518,24 @@ static int by_turn(const void *p, const void *q) {
     return (a->order > b->order) - (a->order < b->order);
 }
 
+const char *const net_phase[NET_PHASES] = {"queue", "deal", "boundary", "pend", "judge", "meet", "leave",
+                                           "lose", "group", "wear", "frame_meet", "commit"};
+
+static u64 clock_ns(void) {
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return (u64)t.tv_sec * 1000000000u + (u64)t.tv_nsec;
+}
+
+static void spent(Net *n, u32 phase, u64 *since) {  /* the time since `since` goes to the phase; `since` becomes now */
+    u64 now = clock_ns();
+    n->spent[phase] += now - *since, *since = now;
+}
+
 static void run_regions(Net *n) {
     while (n->inflight) {
         u32 S = 0, nl = 0, nrings = 0;
+        u64 t = clock_ns();
         HELD_ADD(&n->segno, n->segno, 1u, "the segments");
         while (n->inflight && n->contact[n->queue[n->head].contact].seg != n->segno) {
             n->seg = grow(n->seg, &n->segcap, S + 1, sizeof *n->seg);
@@ -533,11 +549,14 @@ static void run_regions(Net *n) {
         n->nseg = S;
         n->lpool = grow(n->lpool, &n->lpoolcap, nl, sizeof *n->lpool);
         n->defer = 2;
+        spent(n, NET_QUEUE, &t);
         crew_run(n->crew, S, deal_part, n);         /* line 1, each contact on its own */
+        spent(n, NET_DEAL, &t);
         n->defer = 0;
         n->widest = S > n->widest ? S : n->widest;
         n->segments++, n->piles += S;
         crew_run(n->crew, n->ncores, boundary_part, n); /* her counts wait on the boundary, ring by ring */
+        spent(n, NET_BOUNDARY, &t);
         n->nc = 0;
         for (u32 j = 0; j < S; j++) {               /* the boundary's landings pend in the order the piles left */
             Turn *s = &n->seg[j];
@@ -560,8 +579,11 @@ static void run_regions(Net *n) {
             if (s->cn) s->before = view(&n->contact[s->pile.contact]);
         }
         n->rings += nrings;
+        spent(n, NET_PEND, &t);
         crew_run(n->crew, S, judge_part, n);        /* lines 5 and 6, each contact on its own, its rings in order */
+        spent(n, NET_JUDGE, &t);
         crew_run(n->crew, nrings, meet_part, n);    /* lines 3 and 4, each ring on its own, its piles in order */
+        spent(n, NET_MEET, &t);
         u32 nout = 0;
         for (u32 t = 0; t < n->ncores; t++) nout += n->core[t].nout;
         if (!nout) continue;
@@ -579,6 +601,7 @@ static void run_regions(Net *n) {
             push(n, all[j].contact, all[j].count);
         }
         n->core[0].nout = 0;
+        spent(n, NET_LEAVE, &t);
     }
 }
 
@@ -646,7 +669,20 @@ u32 net_write(Net *n, u32 r, u32 *out, u32 most) {
  * holding no place reaches, after the last of them, where `spread` says. One count enters on each, and what waited there goes on. */
 typedef struct { Net *n; const u32 *r, *at; u32 w; Spread *spread; } Frame;
 
-static int by_key(const void *p, const void *q) { u64 a = *(const u64 *)p, b = *(const u64 *)q; return (a > b) - (a < b); }
+/* The keys of n->key put in the order of their upper word, those equal kept in the order they had: a byte at a time from the lowest,
+ * each pass counting how many have each byte and moving every key once (a radix sort: no comparing, and nothing drawn). */
+static void by_upper(Net *n, u32 m) {
+    n->byte = grow(n->byte, &n->bytecap, m, sizeof *n->byte);
+    for (u32 shift = 32; shift < 64 && m; shift += 8) {
+        u32 at[257] = {0};
+        for (u32 j = 0; j < m; j++) at[(n->key[j] >> shift & 255) + 1]++;
+        if (at[(n->key[0] >> shift & 255) + 1] == m) continue; /* every key has this byte alike */
+        for (u32 d = 0; d < 256; d++) at[d + 1] += at[d];
+        for (u32 j = 0; j < m; j++) n->byte[at[n->key[j] >> shift & 255]++] = n->key[j];
+        u64 *k = n->key; u32 cap = n->keycap;
+        n->key = n->byte, n->keycap = n->bytecap, n->byte = k, n->bytecap = cap;
+    }
+}
 
 static void wear_part(void *ctx, u32 t, u32 from, u32 to) {   /* the contacts order[from..to), each its landings in order */
     Frame *f = ctx;
@@ -677,24 +713,29 @@ static void frame_meet_part(void *ctx, u32 t, u32 from, u32 to) {
  * contacts that reach and the piles that leave are taken in the rings' order. */
 void net_frame(Net *n, const u32 *r, const u32 *at, u32 w, Spread *spread) {
     Frame f = {n, r, at, w, spread};
+    u64 t = clock_ns();
     HELD_ADD(&n->frames, n->frames, 1u, "the frames heard");
     for (u32 i = 0; i < w; i++) n->ring[r[i]].brush = at[i], n->ring[r[i]].heard = n->frames;
     lose_way(n, NONE, 0);
+    spent(n, NET_LOSE, &t);
     n->order = grow(n->order, &n->ordercap, 2 * n->npend + 1, sizeof *n->order);
     n->key = grow(n->key, &n->keycap, n->npend, sizeof *n->key);
     u32 groups = 0;                              /* the pending landings by contact, each contact's in the order they pended */
     for (u32 j = 0; j < n->npend; j++) n->key[j] = (u64)n->pend[j].contact << 32 | j;
-    if (n->npend) qsort(n->key, n->npend, sizeof *n->key, by_key);
+    by_upper(n, n->npend);
     for (u32 j = 0; j < n->npend; j++) {
         n->order[j] = (u32)n->key[j];
         if (!j || n->key[j] >> 32 != n->key[j - 1] >> 32) n->order[n->npend + groups++] = j;
     }
     n->order[n->npend + groups] = n->npend;
+    spent(n, NET_GROUP, &t);
     crew_run(n->crew, groups, wear_part, &f);
+    spent(n, NET_WEAR, &t);
     n->npend = n->npool = 0;
     fresh(n);
     for (u32 i = 0; i < w; i++) HELD_ADD(&place(n, r[i], at[i])->lying, place(n, r[i], at[i])->lying, 1u, "a pile lying on a place");
     crew_run(n->crew, w, frame_meet_part, &f);
+    spent(n, NET_FRAME_MEET, &t);
     for (u32 t = 0, b = 0, i = 0; i < w; i++) { /* in the rings' order (each core took a run of them): roads made, reaches */
         for (;;) {
             while (t < n->ncores && b >= n->core[t].nborn) t++, b = 0;
@@ -722,6 +763,7 @@ void net_frame(Net *n, const u32 *r, const u32 *at, u32 w, Spread *spread) {
         }
         h->nout = 0;
     }
+    spent(n, NET_COMMIT, &t);
     net_run(n);
 }
 

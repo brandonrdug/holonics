@@ -63,6 +63,12 @@ typedef struct {                                  /* what one core holds while i
 } Core; /* a segment's pile: its landings in `lpool`, the
                                                   * rings it came to in `came`, and its contact before the segment's judging and after */
 
+enum {                                           /* the phases of a segment and of a frame, for reading where the time goes */
+    NET_QUEUE, NET_DEAL, NET_BOUNDARY, NET_PEND, NET_JUDGE, NET_MEET, NET_LEAVE,
+    NET_LOSE, NET_GROUP, NET_WEAR, NET_FRAME_MEET, NET_COMMIT, NET_PHASES
+};
+extern const char *const net_phase[NET_PHASES];   /* their names */
+
 typedef struct {
     Ring *ring;       u32 nrings, ringcap;
     Place *place;     u32 nplaces, placecap;
@@ -70,7 +76,7 @@ typedef struct {
     Pile *queue;      u32 head, inflight, queuecap; /* piles in flight, taken in the order they left */
     Core *core;       u32 ncores;                   /* core 0 runs whatever is not split; net_deal leaves its landings in core[0] */
     Crew *crew;       u32 *order, ordercap;         /* the cores a phase is split over; the parts, in the order they are taken */
-    u64 *key;         u32 keycap;                   /* sort keys for putting parts in order */
+    u64 *key, *byte;  u32 keycap, bytecap;          /* sort keys for putting parts in order, and room to sort them a byte at a time */
     Pending *pend;    u32 npend, pendcap;           /* landings on the boundary, judged when the world next sets its brush */
     Landing *pool;    u32 npool, poolcap;
     u32 *seen;        u32 nseen, seencap;           /* the boundary places her counts landed on since the world last set it, in order */
@@ -84,6 +90,7 @@ typedef struct {
     Turn *seg;        u32 nseg, segcap;             /* the segment's piles */
     Landing *lpool;   u32 nl, lpoolcap;
     Came *came;       u32 nc, camecap;
+    u64 spent[NET_PHASES];                          /* nanoseconds each phase has taken, on the experimenter's clock (net_phase) */
 } Net;
 
 extern u32 net_regions;                             /* the schedule a network takes when it is made: the experimenter's */
