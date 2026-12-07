@@ -5,7 +5,7 @@ sound and images as one stream, learns while she acts, and is judged by what she
 consumer computer, and a theory that reaches biology.
 
 This page holds facts, bounds and checks. It holds no theory and no rule about tone. The machine to build is stated on one page,
-[THE_LAW](docs/THE_LAW.md); [ELEMENTARY_OBJECTS](docs/ELEMENTARY_OBJECTS.md) is the vocabulary of the Lean library and the crates. The state of the work is the State section of
+[THE_LAW](docs/THE_LAW.md); [ELEMENTARY_OBJECTS](docs/ELEMENTARY_OBJECTS.md) is the vocabulary of the Lean library and the C library. The state of the work is the State section of
 the [README](README.md), and nowhere else. The 15 KB guide this page replaced on December 6 is at commit
 [`fd10fe83`](https://github.com/brandonrdug/holonics/blob/fd10fe83/CLAUDE.md).
 
@@ -47,25 +47,26 @@ is never committed); a summary of them does not govern. He is at UTC-8.
 
 | Path | What it is |
 |---|---|
-| `crates/engine`, `crates/engine-cuda`, `crates/athena` | the older engine, its card code and its 140 commands (`athena`) |
-| `crates/hnn`, `crates/hnn-card` | the December recomposition and its six commands (`hnn`); it shares no code with the older engine |
+| `src/` | the library: one directory a module, its card kernels beside its C ([NETWORK](docs/NETWORK.md)) |
+| `programs/` | experiments and readings run on the library, each printing lines a file holds |
+| `reference/` | the slow, obvious arithmetic that derives those lines first, and the lines (`OUTCOMES.txt`) |
 | `lean/` | the Lean package `holonics`: `Holonics` and `HolonicsResearch` |
-| `law/` | the build of the one step: reference arithmetic, derived outcomes, the C |
-| `docs/` | three guides (THE_LAW, NETWORK, ELEMENTARY_OBJECTS), the crates' two, the atlas |
+| `docs/` | three guides (THE_LAW, NETWORK, ELEMENTARY_OBJECTS) and the atlas |
 | `research/` | one summary of the records; the rest is at `fd10fe83` |
 | `tools/` | checks, census, run dispatch, world and panel builders |
 
-The last tree before the September 24 reset is `13f8c734`; the tree before the December 6 step back is `fd10fe83`.
+The last tree before the September 24 reset is `13f8c734`; the tree before the December 6 step back is `fd10fe83`; the last tree
+with the Rust machines (`crates/`) is `8d019d50`.
 
 ## Building and checking
 
 Bash, with CUDA at `PATH=/opt/cuda/bin:$PATH`.
 
-- Any code change: `bash tools/gate.sh` on the PC. Where no crate's compiled tokens change, `bash tools/gate_nocard.sh` runs anywhere.
-- A change to the card's code: the GPU suite alone on an idle card,
-  `flock .local/gpu.lock cargo test -p holonics-engine-cuda -- --include-ignored --test-threads=1`.
+- Any change: `bash tools/gate.sh`, on any machine. It builds the library with every warning an error, holds the outcomes three ways
+  (`make check`: the reference, the programs, the programs under the sanitizers), reads the bounds off the code, and checks links,
+  censuses and sizes.
+- A change to the card's code: its programs alone on an idle card, under `flock .local/gpu.lock`, on the PC.
 - Lean: `bash tools/lean_check.sh <modules>` on the changed modules and their library.
-- The law: `python3 law/derive.py | diff - law/OUTCOMES.txt`.
 
 ## Git and runs
 

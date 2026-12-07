@@ -13,54 +13,45 @@ sale.
 
 Training is paused. This section is the one place the state is kept; it is rewritten in place.
 
-- **The machine to build is on one page:** [the law](docs/THE_LAW.md), one step that listens, writes and learns. It is built once,
-  in C ([law/](law/README.md)), prints the outcomes its experiments derived first, and takes about 30 ns a step from a
-  thousand contacts to a million. Its open choices were settled by experiment.
-- **Two machines stand in `crates/`, share no code, and neither holds the law.** Each is read part by part beside its classical
-  method in [crates/README](crates/README.md). They were never read on the same prompts.
-- **The older engine** (`engine`, `engine-cuda`, `athena`; 87,763 lines) is a masked attention network trained by backpropagation and
-  an integer Adam, with a keyed pseudo-random stream in its founding, masks, taught rows and writes. On December 4 it wrote 93 of 96
-  two-digit sums, products at 30, 28 and 17 of 32 by length, 25 of 32 copies and 30 of 32 reverses, and no prose. Nothing in it
-  composes a digit with its carry, and its hold does not establish sums she had never met.
-- **The recomposition** (`hnn`, `hnn-card`; 9,106 lines) is a count-and-mix byte compressor of the PAQ family. It wrote 0 of 96
-  terrain rows, 4 of 71 copies and 13 of 84 reverses.
-- **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem. Of 177 of its strongest theorems on the
-  machine's mechanisms, 25 carry an argument of their own. The [network page](docs/NETWORK.md) gives each mechanism once.
+- **The machine is one C library with a half on the card** ([the network](docs/NETWORK.md)). Its one step is stated on
+  [the law page](docs/THE_LAW.md) and built in [`src/step`](src/step/step.h). It prints the 42 lines its experiments derived first
+  ([`reference/OUTCOMES.txt`](reference/OUTCOMES.txt)), under the sanitizers too, at about 30 ns a step from a thousand
+  contacts to a million.
+- **The Rust machines left `main` on December 7** and are whole at `8d019d50`. The older engine (87,763 lines) was a masked
+  attention network trained by backpropagation and an integer Adam, with a keyed pseudo-random stream; on December 4 it wrote 93 of
+  96 two-digit sums, 25 of 32 copies, 30 of 32 reverses and no prose. The recomposition (9,106 lines) was a count-and-mix byte
+  compressor of the PAQ family that wrote 0 of 96 terrain rows. Seven maps of their mechanics set the library's modules.
+- **Her first run** (the step alone, on the older engine's world of 1,560,341 symbols): 0 of 1,249 panel rows whole, where the
+  older engine's best state wrote 518 of 672 plain rows. She writes what came two back (experiment 9); she has no return to a
+  record's start.
+- **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem. Of 177 of its strongest theorems on
+  the machine's mechanisms, 25 carry an argument of their own.
 - **The tree was cut on December 6** from 16,328 files to 2,269. What left (records, papers, 60 guides, 130 rulers) is whole at
   `fd10fe83` and listed in [research/README](research/README.md). The atlas indexes the Lean library.
 
-Eight of the older engine's states were read on six fixed panels on December 7 (best: 518 of 672 plain rows, 70 of 96
-terrain). Listening and writing are built. Counts keep their road: she writes what came two back (experiment 9). Her
-first run on the older engine's world: 0 of 1,249. Next ([law/README](law/README.md)): a return to a
-record's start; the card's sweep.
+Next: the `number` and `planes` modules on both media, then the step's quantities held as their values.
 
 ## Where everything is
 
 | Path | What it is |
 |---|---|
-| [`crates/`](crates/README.md) | the two machines above; [THE_ENGINE](docs/THE_ENGINE.md) and [THE_LEVEL](docs/THE_LEVEL.md) are their guides |
+| [`src/`](src/) | the library, a directory a module ([the network](docs/NETWORK.md)) |
+| [`programs/`](programs/) | experiments and readings run on the library; [`reference/`](reference/) derives their lines first |
 | [`lean/`](lean/README.md) | the Lean package `holonics` |
-| [`docs/`](docs/) | three guides ([THE_LAW](docs/THE_LAW.md), [NETWORK](docs/NETWORK.md), [ELEMENTARY_OBJECTS](docs/ELEMENTARY_OBJECTS.md)), the crates' two, and the [atlas](docs/atlas/README.md) |
-| [`law/`](law/README.md) | the build of the one step: reference arithmetic and derived outcomes |
+| [`docs/`](docs/) | three guides ([THE_LAW](docs/THE_LAW.md), [NETWORK](docs/NETWORK.md), [ELEMENTARY_OBJECTS](docs/ELEMENTARY_OBJECTS.md)) and the [atlas](docs/atlas/README.md) |
 | [`research/`](research/README.md) | what the records established, by era; the rest is at `fd10fe83` |
-| `tools/` | checks, run dispatch, world and panel builders |
+| `tools/` | the gate, checks, run dispatch, world and panel builders |
 
-The page this one
-replaced on December 6 is at [`fd10fe83`](https://github.com/brandonrdug/holonics/blob/fd10fe83/README.md), with the position file and
-the agents' guides of that date ([CONSTRUCTION_STATE](https://github.com/brandonrdug/holonics/blob/fd10fe83/CONSTRUCTION_STATE.md),
-[CLAUDE](https://github.com/brandonrdug/holonics/blob/fd10fe83/CLAUDE.md),
-[AGENTS](https://github.com/brandonrdug/holonics/blob/fd10fe83/AGENTS.md)).
+The page this one replaced on December 6 is at [`fd10fe83`](https://github.com/brandonrdug/holonics/blob/fd10fe83/README.md).
 
 ## Building and checking
 
-You need a Rust toolchain for edition 2024 (1.88 or newer) and, for the formal library, Lean `v4.33.0` through `elan`, with Mathlib,
-CSLib and PhysLib fetched by Lake. The older engine's CUDA crate builds without a CUDA toolkit: it reports that its kernels are absent and
-refuses to open a card.
+You need a C11 compiler and `make`; for the card, the CUDA toolkit's `nvcc` and an NVIDIA driver; for the formal library, Lean
+`v4.33.0` through `elan`, with Mathlib, CSLib and PhysLib fetched by Lake.
 
 ```bash
-bash tools/gate.sh                             # the workspace check, lints, tests, the tools' controls, links, censuses, sizes
-mkdir -p .local                                # the GPU lock lives here
-flock .local/gpu.lock cargo test -p holonics-engine-cuda -- --include-ignored --test-threads=1  # alone, on an idle NVIDIA card
+make check                                     # the library and its programs; the outcomes held three ways
+bash tools/gate.sh                             # the gate: the library, its bounds, the tools' controls, links, censuses, sizes
 bash tools/lean_check.sh                       # the Lean foundation, Holonics
 bash tools/lean_check.sh HolonicsResearch      # the research library
 ```

@@ -19,8 +19,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TABLE = os.path.join(ROOT, "SIZES.tsv")
 RULEBOOK = ("CLAUDE.md", "README.md", "AGENTS.md", "CONSTRUCTION_STATE.md")
-ENGINE = ("crates/engine/", "crates/engine-cuda/", "crates/athena/")
-LEVEL = ("crates/hnn/", "crates/hnn-card/")
+LIBRARY = ("src/", "programs/", "reference/", "Makefile")
 
 
 def tracked():
@@ -45,8 +44,7 @@ def measures():
     under = lambda *prefixes: [p for p in t if p.startswith(prefixes)]
     return {
         "rulebook_octets": octets([p for p in t if p in RULEBOOK]),
-        "engine_lines": lines(under(*ENGINE)),
-        "level_lines": lines(under(*LEVEL)),
+        "library_lines": lines(under(*LIBRARY)),
         "tools_files": len(under("tools/")),
         "tools_lines": lines(under("tools/")),
         "guides_octets": octets([p for p in under("docs/") if not p.startswith("docs/atlas/")]),
@@ -54,7 +52,6 @@ def measures():
         "records_files": len(under("research/records/")),
         "research_octets": octets(under("research/")),
         "lean_lines": lines([p for p in under("lean/") if p.endswith(".lean")]),
-        "law_lines": lines(under("law/")),
     }
 
 

@@ -17,7 +17,7 @@
   forms_table.py react WRITTEN OUT   reads `write-forms`' OUT/forms.written for the acts and writes OUT, the world's reactions as a table for
                                     `read-forms`: each act's prompt and draft up to its first `= ` (or its line feed) as the prompt, the
                                     world's reaction as the run (`world:read:K` where the world read an expression, `world:refused:K` where
-                                    it answered `?`), the world as crates/athena/src/world.rs reads it.
+                                    it answered `?`), the world as crates/athena/src/world.rs read it (at 8d019d50).
   forms_table.py sum OUT LOG        sums a `read-forms` log over the table: by form and the operands' lengths (met: one to six digits, as
                                     training; far: seven to nine), by the digit's place counted from the value's last, and for sums of two
                                     operands by whether a carry entered the digit's column. Codes in millionths of a bit a place.
@@ -109,7 +109,7 @@ class Refuse(Exception):
 
 
 def world_value(text):
-    """The world's value of an expression as crates/athena/src/world.rs reads it, or None."""
+    """The world's value of an expression as crates/athena/src/world.rs read it (at 8d019d50), or None."""
     t, at = text, [0]
 
     def skip():
