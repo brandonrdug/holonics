@@ -550,6 +550,6 @@ one. An event horizon adds an accessibility restriction: outgoing classical sign
 behind it are not an available channel. The predecessor's hourglass and boundary/interior
 records inform this relation; historical mind/black-hole slogans supply no new physical law.
 
-[definition] The [illustrated synopsis](../research/papers/source/papers/elementary-holon-generation/main.typ)
+[definition] The [illustrated synopsis](../research/README.md#the-papers)
 renders this specification, the generation formula and a reusable modal construction in rationals.
 It owns no separate model architecture and makes no new native capability claim by appearance.

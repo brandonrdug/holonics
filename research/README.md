@@ -1,43 +1,42 @@
-# Holonics research
+# Research
 
-Research supplies the mathematical objects and laws the library and HNN implement. Start with
-[the machine](../docs/THE_MACHINE.md) and the [subject reading routes](records/README.md): each route
-connects important records to its maintained guide, formal statements and executable consumers.
-[The rebuild](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/plans/THE_REBUILD.md) orders construction; research evidence does not create
-a competing schedule. Records are dated history: code they name that the September 24 reset
-retired is in history at [`13f8c734`](https://github.com/brandonrdug/holonics/tree/13f8c734).
+What stood under `research/` until December 6 is whole at commit
+[`fd10fe83`](https://github.com/brandonrdug/holonics/tree/fd10fe83/research). The working tree keeps one page of it:
+[what the records established, by era](records/SUMMARY.md). Nothing here schedules work or states the theory. The theory is in
+[ELEMENTARY_OBJECTS](../docs/ELEMENTARY_OBJECTS.md) and [THE_MACHINE](../docs/THE_MACHINE.md), the mechanisms with their checked
+statements are on the [network page](../docs/NETWORK.md), and the state of the work is the [README](../README.md).
 
-| Read or produce | Where it lives |
-|---|---|
-| A derivation, design decision, source comparison or substantial result | [Dated records](records/README.md), with its source, hypotheses, receiver and evidence |
-| A reproducible calculation or native/application run | Its dated record, retaining inputs, source revision, command, cost and conclusions. The experiment tree before the reset is in history at [`research/experiments`](https://github.com/brandonrdug/holonics/tree/13f8c734/research/experiments) |
-| A paper, expository diagram or composed mathematical argument | [Papers](papers/README.md), with editable Typst sources and rendered artifacts |
-| Symbolic exploration, exercises and handwritten development | [Notebook](notebook/README.md), including its local Lean checks |
-| Current definitions and implementation contracts | [Elementary objects](../docs/ELEMENTARY_OBJECTS.md), [formal framework](../docs/FORMAL_FRAMEWORK.md), [model formula](../docs/HNN_FORMULA.md), [subject guides](../docs/canon/README.md#where-the-current-laws-live), [`lean/`](../lean/README.md) and `crates/` |
-| Earlier corrected capabilities or decisions | [Retraction history](../docs/RETRACTIONS.md), [portable source evidence](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-06_REPOSITORY_SYNTHESIS_AND_PORTABLE_EVIDENCE.md), and the relevant record's chronological corrections |
-
-A record can establish a theorem, a source-scoped calculation, a native execution result or an
-interpretation to develop. Use its stated grade and evidence; directory placement does not decide
-which it is. An experiment can expose a defect in library code, and a renderer can present an
-actual generated face. Inspect the source-to-receiver operation rather than deciding from the
-language, filename or image alone.
-
-To recover a subject, read its route and the linked source record, then follow the named owners
-and current callers. Search both the subject and its mathematical operations when extending it:
+| What left the tree | Files | Where it stands |
+|---|---|---|
+| dated records with their receipts | 13,272 | [`research/records`](https://github.com/brandonrdug/holonics/tree/fd10fe83/research/records) |
+| papers: Typst sources, generated scenes and rendered pages | 384 | [`research/papers`](https://github.com/brandonrdug/holonics/tree/fd10fe83/research/papers) |
+| the August drawing pages | 119 | [`research/design`](https://github.com/brandonrdug/holonics/tree/fd10fe83/research/design) |
+| the symbolic workbook and one-off measurement scripts | 64 | [`research/notebook`](https://github.com/brandonrdug/holonics/tree/fd10fe83/research/notebook) |
+| fixtures and run pins | 27 | [`research/fixtures`](https://github.com/brandonrdug/holonics/tree/fd10fe83/research/fixtures), [`research/runs`](https://github.com/brandonrdug/holonics/tree/fd10fe83/research/runs) |
 
 ```bash
-rg --files research/records | rg -i 'helic|torus|phase|contact'
-rg -n 'normalization|softmax|NormalizedKernel|pullback' docs research lean crates
-git grep -n 'NormalizedKernel' 13f8c734 -- crates docs
-git log --follow -- research/records/<record>.md
+git show fd10fe83:research/<path>             # one file as it stood
+git grep -n '<term>' fd10fe83 -- research     # search all of it
+git checkout fd10fe83 -- research/papers      # bring a part back into a working tree
 ```
 
-When a return changes a reusable law, update its guide and consuming source and add the record to
-its subject route. Preserve older evidence and explain the changed claim. The
-[evidence protocol](https://github.com/brandonrdug/holonics/blob/13f8c734/docs/AGENT_PROTOCOL.md)
-(history) locates private conversation sources and how their actual occurrences are recovered
-without publishing raw captures.
+## The papers
 
-The old August-heavy thematic index is retained as a
-[historical navigation snapshot](https://github.com/brandonrdug/holonics/blob/6bcf6599abeaf601f7e31f3ddbd46292abbdb145/archive/operations/RESEARCH_NAVIGATION_BEFORE_2026-09-20.md).
-It is useful provenance; the routes above carry current mathematical context.
+Thirteen rendered papers, copied from the laboratory and written in its vocabulary. Each keeps its own hypotheses; none is the
+current statement of a law. `P` owners in the [atlas](../docs/atlas/) name their Typst sources at the commit above.
+
+| Paper | What it argues |
+|---|---|
+| [Elements of Holonics](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/papers/rendered/elements-of-holonics.pdf) | the elementary layer: occurrence, comparison, boundary, transport, return, scale-turn, curvature |
+| [Elementary Holonics: objects, generation and coupled fields](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/papers/rendered/elementary-holon-generation.pdf) | the computational synopsis of the Holon and the model |
+| [Synopsis: elementary causality](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/papers/rendered/synopsis-elementary-causality.pdf) | the notation registry and the mathematical spine |
+| [Foundations of the Relational Holonic Calculus](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/papers/rendered/soma-holonics-foundations.pdf) | the first mixed volume: foundations, formula, learning, machine |
+| [Categorical Holonics](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/papers/rendered/categorical-holonics.pdf) | composition, typed interaction and local observation as a category; a face is assembled over a bounded region |
+| [Causal formulation ecologies](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/papers/rendered/causal-formulation-ecologies.pdf) | different formulations of π, e, prime powers and zeta compared as spans |
+| [Prime and Archimedean formulation atlas](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/papers/rendered/prime-archimedean-formulation-atlas.pdf) | valuations on a simplex, the product formula, finite and infinite places joined |
+| [Receiver-relative arithmetic calculus](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/papers/rendered/receiver-relative-arithmetic-calculus.pdf) | boundary crossings of prime valuations as typed transport |
+| [Riemann receiver geometry](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/papers/rendered/riemann-receiver-geometry.pdf) | the Riemann hypothesis line as a geometric argument, stopped at the inequality still owed |
+| [Prime number observatory](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/papers/rendered/prime-number-observatory.pdf) | a showcase of the prime-number observations and their open boundaries |
+| [Knot causal topology](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/papers/rendered/knot-causal-topology.pdf) | a knot against its diagram, braid and skein class; substitution and compression on them |
+| [HNN and information chemistry](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/papers/rendered/hnn-information-chemistry.pdf) | twenty-eight plates: current, curvature, orientation, knots, folds, kinetics |
+| [HNN composition atlas](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/papers/rendered/hnn-composition-atlas.pdf) | twenty plates of the architecture as it was drawn then |
