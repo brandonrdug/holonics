@@ -292,6 +292,22 @@ static void listen(const char *text, u32 times, const char *prompt) {
     net_free(&n);
 }
 
+/* Experiment 9. The boundary alone hears "abcdbe" four times, then a prompt, then writes: whether a symbol two back changes what
+ * follows the last one. */
+static void two_back(const char *prompt) {
+    Net n;
+    net_init(&n, 1);
+    u32 W = net_ring(&n, 256, 0, 1), wrote[12];
+    for (u32 t = 0; t < 4; t++)
+        for (const char *ch = "abcdbe"; *ch; ch++) net_hear(&n, W, (unsigned char)*ch);
+    for (const char *ch = prompt; *ch; ch++) net_hear(&n, W, (unsigned char)*ch);
+    u32 w = net_write(&n, W, wrote, 12);
+    printf("two_back heard='abcdbe'x4 prompt='%s' wrote='", prompt);
+    for (u32 j = 0; j < w; j++) putchar((int)wrote[j]);
+    printf("'\n");
+    net_free(&n);
+}
+
 int main(int argc, char **argv) {
     if (argc == 2 && !strcmp(argv[1], "time")) { deposit_time(); return 0; }
     static const u32 pairs[7][2] = {{6, 7}, {13, 7}, {9, 5}, {5, 5}, {5, 7}, {4, 6}, {7, 5}};
@@ -311,5 +327,6 @@ int main(int argc, char **argv) {
     boundary("bbbbcccccccc", 1), boundary("bbbbbbcccccc", 1), boundary("bbbcbcbcbcbc", 2), boundary("bbcbbcbbcbbcbbcbbc", 1);
     in_step(2), in_step(7), in_step(35);
     listen("ab", 4, "a"), listen("abc", 3, "a"), listen("abcb", 3, "a"), listen(text, 1, "c"), listen(text, 2, "c");
+    two_back("ab"), two_back("db");
     return 0;
 }

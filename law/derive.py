@@ -389,6 +389,16 @@ def listen(text, times, prompt, rule="steady", most=24):
             f"deepest={deepest} kept={kept} wrote={n.write(most)!r}")
 
 
+def two_back(prompt, rule="steady", most=12):
+    """Experiment 9. The boundary alone hears "abcdbe" four times, then a prompt, then writes: whether a symbol two back changes
+    what follows the last one."""
+    n = Net(rule)
+    n.ring(WORLD, 256)
+    for ch in "abcdbe" * 4 + prompt:
+        n.hear(ch)
+    return f"two_back heard='abcdbe'x4 prompt={prompt!r} wrote={n.write(most)!r}"
+
+
 def loop(ds, offs, rule="steady", learn=True, ticks=2000):
     """Experiment 5. Rings in a loop, each moved one place a tick, each with one way out (its place 0) whose contact starts on the next
     ring's place 0. One count is put on the first ring's place 0. Returned: the counts passed by each way out in the last half."""
@@ -438,6 +448,7 @@ def outcomes(rule="steady"):
     lines += [boundary(sc, k, rule) for sc, k in [("bbbbcccccccc", 1), ("bbbbbbcccccc", 1), ("bbbcbcbcbcbc", 2), ("bbcbbcbbcbbcbbcbbc", 1)]]
     lines += [in_step(d, rule) for d in (2, 7, 35)]
     lines += [listen(t, k, p, rule) for t, k, p in [("ab", 4, "a"), ("abc", 3, "a"), ("abcb", 3, "a"), (TEXT, 1, "c"), (TEXT, 2, "c")]]
+    lines += [two_back(p, rule) for p in ("ab", "db")]
     return lines
 
 
