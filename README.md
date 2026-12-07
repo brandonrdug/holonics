@@ -26,7 +26,7 @@ Training is paused for a step back. This section is the one place the state is k
 - **What carried the older engine's arithmetic has not yet been read plainly.** No crate is cut before that reading.
 - **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem. It holds identities and bounded cases
   around RH, Hodge, Navier–Stokes and BSD, and the machine uses almost none of it.
-- **The text outgrew its readers:** 13,272 files under `research/records`, 4,524 atlas rows (none owned by the recomposition), 191 tools.
+- **The text outgrew its readers:** 13,272 files under `research/records`, 4,524 atlas rows (none owned by the recomposition), 189 tools.
 
 What happens next, in order, with no training run before the first six are done:
 
