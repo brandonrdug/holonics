@@ -65,7 +65,7 @@ Bash, with CUDA at `PATH=/opt/cuda/bin:$PATH`.
 - Any change: `bash tools/gate.sh`, on any machine. It builds the library with every warning an error, holds the outcomes three ways
   (`make check`: the reference, the programs, the programs under the sanitizers), reads the bounds off the code, and checks links,
   censuses and sizes.
-- A change to the card's code: its programs alone on an idle card, under `flock .local/gpu.lock`, on the PC.
+- A change to the card's code: `flock .local/gpu.lock make check-card` on the PC, alone on an idle card.
 - Lean: `bash tools/lean_check.sh <modules>` on the changed modules and their library.
 
 ## Git and runs
