@@ -8,7 +8,7 @@
 static void *grow(void *p, u32 *cap, u32 need, size_t size) {
     if (need <= *cap) return p;
     u32 c = *cap ? *cap : 1;
-    while (c < need) c *= 2;
+    while (c < need) HELD_ADD(&c, c, c, "a pool");
     p = realloc(p, (size_t)c * size);
     if (!p) { fputs("step: out of memory\n", stderr); exit(1); }
     *cap = c;
@@ -19,6 +19,7 @@ void net_init(Net *n, u32 learn) { memset(n, 0, sizeof *n); n->learn = learn; n-
 
 void net_free(Net *n) {
     for (u32 c = 0; c < n->ncontacts; c++) free(n->contact[c].reach);
+    for (u32 r = 0; r < n->nrings; r++) count_free(&n->ring[r].turns);
     free(n->ring); free(n->place); free(n->contact); free(n->queue); free(n->go); free(n->wait); free(n->road); free(n->landed);
     free(n->from); free(n->pend); free(n->pool);
     memset(n, 0, sizeof *n);
@@ -27,11 +28,20 @@ void net_free(Net *n) {
 u32 net_ring(Net *n, u32 len, u32 brush, u32 world) {
     u32 r = n->nrings++;
     n->ring = grow(n->ring, &n->ringcap, n->nrings, sizeof *n->ring);
-    n->ring[r] = (Ring){n->nplaces, len, brush, world, 0};
+    n->ring[r] = (Ring){n->nplaces, len, brush, brush, world, {0}};
     n->place = grow(n->place, &n->placecap, n->nplaces + len, sizeof *n->place);
     for (u32 j = 0; j < len; j++) n->place[n->nplaces + j] = (Place){0, 0, NONE, NONE, NONE};
-    n->nplaces += len;
+    HELD_ADD(&n->nplaces, n->nplaces, len, "the places");
     return r;
+}
+
+void net_arrivals(Count *a, const Net *n, u32 r) {
+    const Ring *g = &n->ring[r];
+    Count t = {0};
+    Way way;
+    count_of(&t, g->len), count_multiply(&t, &t, &g->turns), count_add_small(&t, g->brush);
+    count_of(a, g->start), count_difference(a, &way, &t, a);
+    count_free(&t);
 }
 
 u32 net_contact(Net *n, u32 ring, u32 at) {
@@ -54,7 +64,7 @@ static Place *place(Net *n, u32 r, u32 at) { return &n->place[n->ring[r].base + 
 static void wait_on(Net *n, Place *x, u32 c, u32 k) {
     u32 prev = NONE, w = x->wait;
     for (; w != NONE && n->wait[w].from < c; w = n->wait[w].next) prev = w;
-    if (w != NONE && n->wait[w].from == c) { n->wait[w].count += k; return; }
+    if (w != NONE && n->wait[w].from == c) { HELD_ADD(&n->wait[w].count, n->wait[w].count, k, "a waiting pile"); return; }
     u32 e = n->spare;
     if (e != NONE) n->spare = n->wait[e].next;
     else n->wait = grow(n->wait, &n->waitcap, n->nwait + 1, sizeof *n->wait), e = n->nwait++;
@@ -66,7 +76,7 @@ static void wait_on(Net *n, Place *x, u32 c, u32 k) {
 u32 net_waiting(const Net *n, u32 r, u32 at) {
     const Place *x = &n->place[n->ring[r].base + at];
     u32 k = x->stray;
-    for (u32 w = x->wait; w != NONE; w = n->wait[w].next) k += n->wait[w].count;
+    for (u32 w = x->wait; w != NONE; w = n->wait[w].next) HELD_ADD(&k, k, n->wait[w].count, "the counts on a place");
     return k;
 }
 
@@ -108,7 +118,8 @@ u32 net_deal(Net *n, u32 c, u32 k) {
     n->from = grow(n->from, &n->fromcap, t->n, sizeof *n->from);
     if (t->n == 1 && k && t->reach[0].depth) { /* one place takes every count of every pass: the pile lands whole */
         Reach *p = &t->reach[0];
-        p->taken = p->taken + k > p->depth ? (p->taken + k - p->depth - 1) % p->depth + 1 : p->taken + k;
+        u64 t = (u64)p->taken + k;               /* the round wraps here: a place takes its depth a round */
+        p->taken = t > p->depth ? (u32)((t - p->depth - 1) % p->depth + 1) : (u32)t;
         wait_on(n, place(n, p->ring, p->at), c, k), n->landed[0] = (Landing){p->ring, p->at, k};
         return n->nlanded = 1;
     }
@@ -125,12 +136,10 @@ u32 net_deal(Net *n, u32 c, u32 k) {
     return n->nlanded;
 }
 
-/* Line 2. The brush moves one place on; its time is its arrivals. */
+/* Line 2. The brush moves one place on; a full turn goes to the ring's winding. Its time, its arrivals, is the two together. */
 u32 net_come(Net *n, u32 r) {
     Ring *g = &n->ring[r];
-    g->brush = (g->brush + 1) % g->len;
-    g->arrivals++;
-    return g->brush;
+    return g->brush = ring_on(g->brush, g->len, &g->turns);
 }
 
 static void push(Net *n, u32 c, u32 k) {
@@ -163,7 +172,8 @@ static u32 deepest(const Contact *k) {
 static void meet(Net *n, u32 r, u32 at, u32 born) {
     Place *x = place(n, r, at);
     if (!x->lying && !x->stray && x->wait == NONE) return;
-    u32 plain = x->lying + x->stray, ng = 0;
+    u32 plain, ng = 0;
+    HELD_ADD(&plain, x->lying, x->stray, "a plain pile");
     x->lying = x->stray = 0;
     for (u32 w = x->wait; w != NONE; w = n->wait[w].next) {
         u32 k = n->wait[w].count, from = n->wait[w].from, o = NONE;
@@ -175,7 +185,7 @@ static void meet(Net *n, u32 r, u32 at, u32 born) {
             n->go[ng++] = (Pile){o, k};
             continue;
         }
-        plain += k;
+        HELD_ADD(&plain, plain, k, "a plain pile");
         if (!born) continue;
         if (o == NONE) {
             o = net_contact(n, NONE, 0);
@@ -195,7 +205,11 @@ static void meet(Net *n, u32 r, u32 at, u32 born) {
             if (a > b || (a == b && n->go[e - 1].contact < n->go[e].contact)) break;
             Pile t = n->go[e]; n->go[e] = n->go[e - 1]; n->go[e - 1] = t;
         }
-    for (u32 j = 0; j < ng; j++) n->contact[n->go[j].contact].passed += n->go[j].count, push(n, n->go[j].contact, n->go[j].count);
+    for (u32 j = 0; j < ng; j++) {
+        Contact *o = &n->contact[n->go[j].contact];
+        HELD_ADD(&o->passed, o->passed, n->go[j].count, "the counts a road passed");
+        push(n, n->go[j].contact, n->go[j].count);
+    }
 }
 
 void net_meet(Net *n, u32 r, u32 at) { meet(n, r, at, 0); }
@@ -217,12 +231,12 @@ void net_judge(Net *n, u32 c, const Landing *l, u32 nl, u32 r, u32 at) {
         Reach *p = &k->reach[j];
         k->changed++;
         if (g->world) {          /* the world's brush jumps: in step only where it came to the counts */
-            if (l[e].at == at) p->depth++;
+            if (l[e].at == at) HELD_ADD(&p->depth, p->depth, 1u, "a depth");
             else if (--p->depth == 0) let_go(k, j);
             continue;
         }
-        u32 gap = (l[e].at + g->len - at) % g->len; /* counted forward from where the brush arrived */
-        if (p->noted && p->gap == gap) p->depth++;
+        u32 gap = ring_ahead(g->len, at, l[e].at);   /* counted forward from where the brush arrived */
+        if (p->noted && p->gap == gap) HELD_ADD(&p->depth, p->depth, 1u, "a depth");
         else if (p->noted && --p->depth == 0) { let_go(k, j); continue; }
         p->gap = gap;
         p->noted = 1;
@@ -244,7 +258,7 @@ static void lose_way(Net *n, u32 r, u32 at) {
                 if (n->wait[w].from == n->pend[j].contact) {
                     u32 k = n->pool[e].count < n->wait[w].count ? n->pool[e].count : n->wait[w].count;
                     n->wait[w].count -= k;
-                    x->stray += k;
+                    HELD_ADD(&x->stray, x->stray, k, "a stray pile");
                 }
         }
 }
@@ -302,7 +316,7 @@ void net_send(Net *n, u32 c, u32 k) { push(n, c, k); net_run(n); }
 void net_hear(Net *n, u32 r, u32 at) {
     net_world_sets(n, r, at);
     n->first = NONE;
-    place(n, r, at)->lying++;
+    HELD_ADD(&place(n, r, at)->lying, place(n, r, at)->lying, 1u, "a pile lying on a place");
     meet(n, r, at, n->learn);
     u32 c = place(n, r, at)->out;
     if (n->learn && (c == NONE || n->contact[c].n == 0)) pend_none(n, c == NONE ? net_contact(n, r, at) : c);

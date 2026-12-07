@@ -10,6 +10,7 @@ forward round a ring.
   python3 reference/derive.py regions the law's outcomes with the piles taken a segment at a time, region by region (the same lines)
   python3 reference/derive.py width   how wide those segments are in each experiment: the work the media can share at once
   python3 reference/derive.py wide    experiment 10, proposed: a wide boundary, many receptors set at once (reference/WIDE.txt)
+  python3 reference/derive.py carriers what a word would drop: windings, and the widths of depths and piles (CARRIERS.txt)
 
 The rule for line 1:
   runs    a place takes its counts of a round one after another, not one a pass (set aside: it undoes its own agreement)
@@ -31,6 +32,7 @@ from collections import defaultdict, deque
 WORLD = "world"      # the boundary ring: its brush is the world's
 SCHEDULE = "queue"   # how the piles in flight are taken: "queue", one at a time, or "regions", a segment at a time
 SEGMENTS = []        # under "regions": for each segment, its piles and the rings they came to
+NETS = []            # every network an experiment built, for the lines that read their carriers
 STEADY = ("steady", "runs", "places", "heard", "several", "merged")   # the law, and the law with one choice taken the other way
 
 
@@ -101,7 +103,7 @@ def view(c):
 class Net:
     def __init__(self, rule="steady", learn=True):
         self.rule, self.learn = rule, learn
-        self.d, self.brush = {}, {}
+        self.d, self.brush, self.start = {}, {}, {}
         self.out = {}                         # (place, the contact a count came by, or None) -> the road it goes on by
         self.rest = defaultdict(int)          # counts lying on a place that belong to no contact's wait
         self.stray = defaultdict(int)         # counts that landed on the boundary where the world did not come: no road of their own
@@ -114,11 +116,12 @@ class Net:
         self.changed = defaultdict(int)       # depth changes, by contact
         self.firsts = {}                      # each boundary ring's first place her counts landed on since the world last set it
         self.schedule = SCHEDULE
+        NETS.append(self)
         self.piles = 0                        # piles dealt
         self.since = defaultdict(int)         # her counts landed on each boundary place since the world last set its ring
 
     def ring(self, name, d, brush=0):
-        self.d[name], self.brush[name] = d, brush
+        self.d[name], self.brush[name], self.start[name] = d, brush, brush
 
     def contact(self, src, reach, name=None, into=None):
         """A contact leaving place src. With `into`, it is the road at src for counts that came by contact `into`; without, the
@@ -694,6 +697,31 @@ def outcomes(rule="steady"):
     return [line() for line in experiments(rule)]
 
 
+def windings(n):
+    """Each inner ring's whole turns, its brush's start and its arrivals over its length, where it has turned; then how many inner
+    rings have not. A word that held the brush alone dropped them."""
+    turns = {r: (n.start[r] + n.arrivals[r]) // n.d[r] for r in n.d if not on_boundary(r)}
+    still = sum(t == 0 for t in turns.values())
+    return ",".join([f"{r}:{t}" for r, t in sorted(turns.items(), key=lambda rt: str(rt[0])) if t] + ([f"still:{still}"] if still else []))
+
+
+def carriers():
+    """What a machine word would have dropped or had to hold, for the experiments that run a ring or keep depths and piles: each
+    inner ring's windings, and the binary width of the deepest depth, the largest pile kept on a place, and the counts kept."""
+    picks = {"two_rings", "carry", "deposit", "in_step", "listen"}
+    for derive in experiments():
+        NETS.clear()
+        words = derive().split(" ")
+        if words[0] not in picks:
+            continue
+        n = NETS[-1]
+        depths = [d for c in n.contacts for d in c.depth.values()]
+        piles = list(n.rest.values()) + list(n.stray.values()) + [k for c in n.contacts for k in c.wait.values()]
+        kept = sum(piles)
+        print(f"carriers {' '.join(words[:3])[:48]} windings={windings(n) or '-'} deepest_width={max(depths, default=0).bit_length()} "
+              f"pile_width={max(piles, default=0).bit_length()} kept_width={kept.bit_length()}")
+
+
 def width():
     """For each experiment, the piles taken under the region schedule, the segments they made, the widest segment, and the rings
     the segments came to, summed: how much of the step the media can take at once."""
@@ -716,6 +744,8 @@ if __name__ == "__main__":
         width()
     elif sys.argv[1:] == ["wide"]:
         wides()
+    elif sys.argv[1:] == ["carriers"]:
+        carriers()
     elif sys.argv[1:] == ["rules"]:
         for rule in ("steady", "merged", "runs", "first", "table", "places", "heard", "several"):
             print(f"# rule {rule}")
