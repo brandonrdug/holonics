@@ -14,7 +14,8 @@ sale.
 Training is paused. This section is the one place the state is kept; it is rewritten in place.
 
 - **The machine to build is on one page:** [the law](docs/THE_LAW.md), one step that listens, writes and learns. It is built once,
-  in C ([law/](law/README.md)), and prints the outcomes its five experiments had derived first.
+  in C ([law/](law/README.md)), prints the outcomes its five experiments derived first, and takes about 30 ns a step from a
+  thousand contacts to a million.
 - **Two machines stand in `crates/`, share no code, and neither holds the law.** Each is read part by part beside its classical
   method in [crates/README](crates/README.md). They were never read on the same prompts.
 - **The older engine** (`engine`, `engine-cuda`, `athena`; 87,763 lines) is a masked attention network trained by backpropagation and
@@ -29,12 +30,11 @@ Training is paused. This section is the one place the state is kept; it is rewri
 - **The tree was cut on December 6** from 16,328 files to 2,269. The records, papers, 60 guides and 130 rulers that left are whole at
   `fd10fe83` and listed in [research/README](research/README.md). The atlas stays as the index into the Lean library.
 
-Next, in order, with no training run before the first three ([law/README](law/README.md) has the detail):
+Next, in order, with no training run before the first two ([law/README](law/README.md) has the detail):
 
-1. the deposit measured from a thousand contacts to a million;
-2. the law's open choices, each as an experiment with its outcome derived first;
-3. one table of her writes from the older engine's saved states, on fixed prompts;
-4. the plan for the card and the first text she hears, with those in hand.
+1. the law's open choices, each as an experiment with its outcome derived first;
+2. one table of her writes from the older engine's saved states, on fixed prompts;
+3. the plan for the card and the first text she hears, with those in hand.
 
 ## Where everything is
 
