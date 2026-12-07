@@ -1,0 +1,6 @@
+scale bar receptors=8 laps=2 piles=1173 segments=24 mean=48 widest=93
+scale grating receptors=8 laps=4 piles=3382 segments=40 mean=84 widest=179
+scale bar receptors=16 laps=2 piles=7316 segments=40 mean=182 widest=389
+scale grating receptors=16 laps=4 piles=6953 segments=40 mean=173 widest=402
+scale bar receptors=32 laps=2 piles=49111 segments=72 mean=682 widest=1418
+scale grating receptors=32 laps=4 piles=14080 segments=40 mean=352 widest=830

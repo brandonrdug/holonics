@@ -11,6 +11,7 @@ forward round a ring.
   python3 reference/derive.py width   how wide those segments are in each experiment: the work the media can share at once
   python3 reference/derive.py wide    experiment 10, proposed: a wide boundary, many receptors set at once (reference/WIDE.txt)
   python3 reference/derive.py carriers what a word would drop: windings, and the widths of depths and piles (CARRIERS.txt)
+  python3 reference/derive.py scale   how wide the step gets as a wide boundary widens (reference/SCALE.txt)
 
 The rule for line 1:
   runs    a place takes its counts of a round one after another, not one a pass (set aside: it undoes its own agreement)
@@ -785,6 +786,23 @@ def width():
                   f"rings={rings}")
 
 
+def scale():
+    """How wide the step gets as the boundary widens: a bar crossing w receptors and a grating moving over them, heard under the
+    region schedule with neighbours reached, then written with nothing picked. Reported: the piles, the segments, their mean width
+    (whole piles a segment) and the widest. The cores pay from tens of piles a segment; the card from thousands."""
+    global SCHEDULE
+    SCHEDULE = "regions"
+    for w in (8, 16, 32):
+        bar = ["".join("#" if j == t else "." for j in range(w)) for t in range(w)]
+        grating = ["".join("#" if (j + t) % 4 < 2 else "." for j in range(w)) for t in range(8)]
+        for name, frames, laps in (("bar", bar, 2), ("grating", grating, 4)):
+            SEGMENTS.clear()
+            wide(name, frames, laps, "near", "superposed")
+            piles = sum(p for p, _ in SEGMENTS)
+            print(f"scale {name} receptors={w} laps={laps} piles={piles} segments={len(SEGMENTS)} mean={piles // len(SEGMENTS)} "
+                  f"widest={max(p for p, _ in SEGMENTS)}")
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["regions"]:
         SCHEDULE = "regions"
@@ -793,6 +811,8 @@ if __name__ == "__main__":
         width()
     elif sys.argv[1:] == ["wide"]:
         wides()
+    elif sys.argv[1:] == ["scale"]:
+        scale()
     elif sys.argv[1:] == ["carriers"]:
         carriers()
     elif sys.argv[1:] == ["rules"]:

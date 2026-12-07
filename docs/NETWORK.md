@@ -50,7 +50,9 @@ what is fast and what waits. The library is C23 and clang builds both halves: a 
 the driver loads at run time; a machine without a card checks the rest.
 
 Regions work at once in the order `derive.py regions` derives: piles a segment at a time (no contact twice), each contact dealt
-and judged alone, each ring meeting its piles alone in the order they left; every outcome is the same. `WIDTH.txt` holds the width.
+and judged alone, each ring meeting its piles alone in the order they left; every outcome is the same. The C runs it too
+(`experiments regions`), with every segment as the reference counts it (`WIDTH.txt`). On a wide boundary a segment averages 48
+piles at 8 receptors, 680 at 32, 10,000 at 128 and 40,000 at 256 (`SCALE.txt` to 32): the cores pay from tens, the card from thousands.
 
 ## The order of the build
 

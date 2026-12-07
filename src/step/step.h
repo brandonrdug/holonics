@@ -13,8 +13,9 @@
 
 #define NONE UINT32_MAX /* no ring, no place, no contact */
 
-typedef struct { u32 base, len, brush, start, world, first; Count turns; } Ring; /* world: a boundary ring, whose brush the world
+typedef struct { u32 base, len, brush, start, world, first, seg; Count turns; } Ring; /* world: a boundary ring, whose brush the world
                                                 * sets; first: where her first count to land on it since then landed, NONE if none;
+                                                * seg: the last segment that came to it, under regions;
                                                 * turns: the ring's winding, its whole turns from start */
 typedef struct { u32 from, count, next; } Wait;  /* counts that came by contact `from`, landed and not yet met */
 typedef struct { u32 into, out, next; } Road;    /* counts that came by contact `into` go on by contact `out` */
@@ -28,12 +29,17 @@ typedef struct {
 typedef struct { u32 ring, at, depth, gap, noted, taken, slot, moment; } Reach; /* gap: how far ahead of the brush its counts last
                                                   * landed; taken: its counts this round; slot: used while dealing; moment: when it
                                                   * was taken, shared by places taken at once */
-typedef struct { Reach *reach; u32 n, cap, i, ring, moments, held; u64 changed, passed; } Contact; /* i: its position in the round,
+typedef struct { Reach *reach; u32 n, cap, i, ring, moments, held, seg, turn; u64 changed, passed; } Contact; /* i: its position in the round,
                                                   * the place it tries next; ring: the ring of the place it leaves, NONE if none;
-                                                  * held: a remainder too few for the places it came to, waiting for its next pile */
+                                                  * held: a remainder too few for the places it came to, waiting for its next pile;
+                                                  * seg, turn: the segment it deals in under the regions schedule, and its pile's turn */
 typedef struct { u32 ring, at, count; } Landing;
 typedef struct { u32 contact, count; } Pile;
 typedef struct { u32 contact, from, n; } Pending; /* a pile's landings on the boundary, kept in the pool from `from` */
+typedef struct { u32 has, deepest; } View;        /* what a meet reads of a road's contact: whether it reaches, and how deep */
+typedef struct { u32 ring, at; View after; } Came; /* under regions: where a pile's ring's brush came, and its contact once judged there */
+typedef struct { Pile pile; u32 lfrom, ln, cfrom, cn; View before, judged; } Turn; /* a segment's pile: its landings in `lpool`, the
+                                                  * rings it came to in `came`, and its contact before the segment's judging and after */
 
 typedef struct {
     Ring *ring;       u32 nrings, ringcap;
@@ -50,7 +56,16 @@ typedef struct {
     u32 *seen;        u32 nseen, seencap;           /* the boundary places her counts landed on since the world last set it, in order */
     u32 learn;        /* lines 5 and 6 run; an experiment may turn them off */
     u64 piles;        /* piles dealt */
+    u32 regions;      /* the schedule: piles a segment at a time (reference/derive.py regions), or one at a time */
+    u32 defer;        /* while a segment deals: counts landing on an inner ring wait for their pile's turn there */
+    u32 segno, turn, now; /* the segment being taken; the pile whose meet is running (NONE outside a segment's meets), and its ring */
+    u64 segments, widest, rings;                    /* under regions: segments taken, the widest, and the rings they came to */
+    Turn *seg;        u32 segcap;                   /* the segment's piles */
+    Landing *lpool;   u32 nl, lpoolcap;
+    Came *came;       u32 nc, camecap;
 } Net;
+
+extern u32 net_regions;                             /* the schedule a network takes when it is made: the experimenter's */
 
 typedef void Spread(Net *n, u32 c, const u32 *r, const u32 *at, u32 w); /* where a contact holding no place reaches on a wide
                                                   * boundary: the experimenter's, by net_take */

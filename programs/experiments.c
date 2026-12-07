@@ -5,6 +5,9 @@
  *   experiments carriers   what a word would drop or have to hold: the lines of reference/CARRIERS.txt
  *   experiments time       experiment 3 measured: the time for a step with a thousand to a million contacts
  *   experiments wide       experiment 10, proposed: a wide boundary, the lines of reference/WIDE.txt
+ *   experiments widths     the segments each experiment's piles make under the regions schedule: reference/WIDTH.txt
+ *   experiments scale      how wide those segments get as a wide boundary widens: reference/SCALE.txt
+ *   experiments regions .. any of these with every network on the regions schedule
  *
  * Everything here is the experimenter's: the rings and contacts each experiment builds, the tick that stands for a steady stream
  * of arrivals from elsewhere (experiments 1 and 5), and in experiment 4 the clock set back, the boundary's guesses cleared and
@@ -21,6 +24,35 @@
 
 static void tick(Net *n, u32 r) { net_meet(n, r, net_come(n, r)); net_run(n); }
 
+/* Where the lines go, and under `widths` the segments of the networks an experiment ran (reference/derive.py width). */
+static FILE *out;
+static int widths;
+static u64 piles, segments, widest, rings;
+static char *text_of;
+static size_t text_size;
+
+static void gone(Net *n) {
+    piles += n->piles, segments += n->segments, rings += n->rings, widest = n->widest > widest ? n->widest : widest;
+    net_free(n);
+}
+
+static void begin(void) {
+    piles = segments = widest = rings = 0;
+    if (widths) out = open_memstream(&text_of, &text_size);
+}
+
+static void end(void) {                         /* the line's first three words, then how wide its segments were */
+    if (!widths) return;
+    fclose(out), out = stdout;
+    u32 i = 0, spaces = 0;
+    while (text_of[i] && text_of[i] != '\n' && !(text_of[i] == ' ' && ++spaces == 3)) i++;
+    if (segments)
+        printf("width %.*s piles=%llu segments=%llu widest=%llu rings=%llu\n", i < 48 ? (int)i : 48, text_of, (unsigned long long)piles,
+               (unsigned long long)segments, (unsigned long long)widest, (unsigned long long)rings);
+    free(text_of);
+}
+#define EACH(...) (begin(), (__VA_ARGS__), end())
+
 /* The carriers of a network an experiment ran: each inner ring that has turned, by name, with its windings, and how many have not;
  * the binary width of the deepest depth, of the largest pile kept on a place, and of all the counts kept. */
 static int carriers_only;
@@ -29,11 +61,11 @@ typedef struct { char name[16]; Count turns; } Wound;
 static int by_name(const void *a, const void *b) { return strcmp(((const Wound *)a)->name, ((const Wound *)b)->name); }
 
 static void report(const Net *n, const char *line, const char *names) {
-    if (!carriers_only) { puts(line); return; }
+    if (!carriers_only) { fprintf(out, "%s\n", line); return; }
     u32 spaces = 0, i = 0, nw = 0, still = 0, deepest = 0, pile = 0;
     u64 kept = 0;
-    printf("carriers ");
-    for (; line[i] && i < 48 && !(line[i] == ' ' && ++spaces == 3); i++) putchar(line[i]);
+    fprintf(out, "carriers ");
+    for (; line[i] && i < 48 && !(line[i] == ' ' && ++spaces == 3); i++) fputc(line[i], out);
     Wound *w = calloc(n->nrings + 1, sizeof *w);
     for (u32 r = 0; r < n->nrings; r++) {
         if (n->ring[r].world) continue;
@@ -43,11 +75,11 @@ static void report(const Net *n, const char *line, const char *names) {
         w[nw++].turns = n->ring[r].turns;
     }
     qsort(w, nw, sizeof *w, by_name);
-    printf(" windings=");
+    fprintf(out, " windings=");
     char digits[64];
-    for (u32 j = 0; j < nw; j++) count_decimal(digits, sizeof digits, &w[j].turns), printf("%s%s:%s", j ? "," : "", w[j].name, digits);
-    if (still) printf("%sstill:%u", nw ? "," : "", still);
-    if (!nw && !still) printf("-");
+    for (u32 j = 0; j < nw; j++) count_decimal(digits, sizeof digits, &w[j].turns), fprintf(out, "%s%s:%s", j ? "," : "", w[j].name, digits);
+    if (still) fprintf(out, "%sstill:%u", nw ? "," : "", still);
+    if (!nw && !still) fprintf(out, "-");
     free(w);
     for (u32 c = 0; c < n->ncontacts; c++)
         for (u32 j = 0; j < n->contact[c].n; j++) deepest = n->contact[c].reach[j].depth > deepest ? n->contact[c].reach[j].depth : deepest;
@@ -56,7 +88,7 @@ static void report(const Net *n, const char *line, const char *names) {
         pile = p->lying > pile ? p->lying : pile, pile = p->stray > pile ? p->stray : pile, kept += (u64)p->lying + p->stray;
         for (u32 e = p->wait; e != NONE; e = n->wait[e].next) pile = n->wait[e].count > pile ? n->wait[e].count : pile, kept += n->wait[e].count;
     }
-    printf(" deepest_width=%u pile_width=%u kept_width=%u\n", stdc_bit_width(deepest), stdc_bit_width(pile), stdc_bit_width(kept));
+    fprintf(out, " deepest_width=%u pile_width=%u kept_width=%u\n", stdc_bit_width(deepest), stdc_bit_width(pile), stdc_bit_width(kept));
 }
 
 /* Experiment 1. Rings A and B are each moved one place a tick; each time A's brush comes to its place 0, one count leaves for B by
@@ -79,7 +111,7 @@ static void two_rings(u32 dA, u32 dB) {
     char line[128];
     snprintf(line, sizeof line, "two_rings %u %u turns=%u places=%u deepest=%u waiting=%u", dA, dB, turns, n.contact[c].n, deepest, waiting);
     report(&n, line, "B");
-    net_free(&n);
+    gone(&n);
 }
 
 /* Experiment 2. Three rings of ten, each with one way out (its place 0) and nine rests. A feeder reaches every place of the next
@@ -111,7 +143,7 @@ static void carry(u32 N) {
              n.ring[S].brush, n.ring[R].brush, a[R], a[S], a[T], hR, hS, hT,
              (unsigned long long)hR + hS + hT + (out == NONE ? 0 : n.contact[out].passed));
     report(&n, line, "RST");
-    net_free(&n);
+    gone(&n);
 }
 
 /* Experiment 3. K rings of eight places, one contact a ring. Piles go through the first contact only (or, timed, through each in
@@ -138,7 +170,7 @@ static void deposit(u32 K) {
     snprintf(line, sizeof line, "deposit contacts=%u steps=%u contacts_changed=%u depth_changes=%llu", K, steps, changed,
              (unsigned long long)changes);
     report(&n, line, "%b%u");
-    net_free(&n);
+    gone(&n);
 }
 
 static u64 now_ns(void) {
@@ -163,9 +195,9 @@ static void deposit_time(void) {
                 for (u32 s = 0; s < steps; s++) net_send(&n, each ? s % K : 0, 1);
                 ns[hold] = now_ns() - t0;
                 deposit_counts(&n, &changed, &changes);
-                net_free(&n);
+                gone(&n);
             }
-            printf("deposit_time through=%s contacts=%u steps=%u ns=%llu,%llu,%llu ns_per_step=%llu,%llu,%llu contacts_changed=%u "
+            fprintf(out, "deposit_time through=%s contacts=%u steps=%u ns=%llu,%llu,%llu ns_per_step=%llu,%llu,%llu contacts_changed=%u "
                    "depth_changes=%llu\n", each ? "each" : "one", K, steps, (unsigned long long)ns[0], (unsigned long long)ns[1],
                    (unsigned long long)ns[2], (unsigned long long)(ns[0] / steps), (unsigned long long)(ns[1] / steps),
                    (unsigned long long)(ns[2] / steps), changed, (unsigned long long)changes);
@@ -224,7 +256,7 @@ static void address(char *out, const char *text, u32 back, u32 twice, const char
         clear(&k);
     }
     out[o] = 0;
-    net_free(&k.n);
+    gone(&k.n);
 }
 
 /* Experiment 5. Rings in a loop, each moved one place a tick, each with one way out (its place 0) whose contact starts on the next
@@ -243,7 +275,7 @@ static void loop(const u32 *ds, u32 nr, const u32 *offs, u32 learn, u32 *got) {
         for (u32 i = 0; i < nr; i++) tick(&n, i);
     }
     for (u32 i = 0; i < nr; i++) got[i] = (u32)n.contact[i].passed - half[i];
-    net_free(&n);
+    gone(&n);
 }
 
 static void loops(const u32 *ds, u32 nr) {
@@ -265,11 +297,11 @@ static void loops(const u32 *ds, u32 nr) {
     }
     u32 zero[8] = {0};
     loop(ds, nr, zero, 0, got);
-    printf("loop ");
-    for (u32 i = 0; i < nr; i++) printf(i ? ",%u" : "%u", ds[i]);
-    printf(" starts=%u holds=%u passes_in_1000_ticks=", starts, holds);
-    for (u32 j = 0; j < nlaps; j++) printf(j ? ",%u" : "%u", laps[j]);
-    printf("%s learning_off=%u\n", nlaps ? "" : "-", got[0]);
+    fprintf(out, "loop ");
+    for (u32 i = 0; i < nr; i++) fprintf(out, i ? ",%u" : "%u", ds[i]);
+    fprintf(out, " starts=%u holds=%u passes_in_1000_ticks=", starts, holds);
+    for (u32 j = 0; j < nlaps; j++) fprintf(out, j ? ",%u" : "%u", laps[j]);
+    fprintf(out, "%s learning_off=%u\n", nlaps ? "" : "-", got[0]);
 }
 
 /* Experiment 6. One contact and the boundary alone. The contact starts reaching "a", which the world never says, at depth one.
@@ -290,10 +322,10 @@ static void boundary(const char *script, u32 pile) {
         net_world_sets(&n, W, (unsigned char)*ch);
     }
     const Contact *k = &n.contact[c];
-    printf("boundary script=%s pile=%u met=%u sent=%u reach=", script, pile, met, sent);
-    for (u32 j = 0; j < k->n; j++) printf(j ? ",%c:%u" : "%c:%u", (char)k->reach[j].at, k->reach[j].depth);
-    printf("%s writes=%c\n", k->n ? "" : "-", k->n ? (char)k->reach[net_next(&n, c)].at : '_');
-    net_free(&n);
+    fprintf(out, "boundary script=%s pile=%u met=%u sent=%u reach=", script, pile, met, sent);
+    for (u32 j = 0; j < k->n; j++) fprintf(out, j ? ",%c:%u" : "%c:%u", (char)k->reach[j].at, k->reach[j].depth);
+    fprintf(out, "%s writes=%c\n", k->n ? "" : "-", k->n ? (char)k->reach[net_next(&n, c)].at : '_');
+    gone(&n);
 }
 
 /* Experiment 7. A ring of d places and one contact that reaches each of them at depth one, in the order the brush comes to them. A
@@ -315,7 +347,7 @@ static void in_step(u32 d) {
     char line[128];
     snprintf(line, sizeof line, "in_step ring=%u sends=%u places=%u depths=%u..%u off_step=%u", d, d * laps, k->n, lo, hi, off);
     report(&n, line, "R");
-    net_free(&n);
+    gone(&n);
 }
 
 /* Experiment 8. The boundary alone, with listening and writing as the page states them. She hears a string some times, then a
@@ -345,7 +377,7 @@ static void listen(const char *text, u32 times, const char *prompt, u32 most) {
     for (u32 j = 0; j < w; j++) line[at++] = (char)wrote[j];
     line[at++] = '\'', line[at] = 0;
     report(&n, line, "W");
-    net_free(&n);
+    gone(&n);
 }
 
 /* Experiment 9. The boundary alone hears "abcdbe" four times, then a prompt, then writes: whether a symbol two back changes what
@@ -358,10 +390,10 @@ static void two_back(const char *prompt) {
         for (const char *ch = "abcdbe"; *ch; ch++) net_hear(&n, W, (unsigned char)*ch);
     for (const char *ch = prompt; *ch; ch++) net_hear(&n, W, (unsigned char)*ch);
     u32 w = net_write(&n, W, wrote, 12);
-    printf("two_back heard='abcdbe'x4 prompt='%s' wrote='", prompt);
-    for (u32 j = 0; j < w; j++) putchar((int)wrote[j]);
-    printf("'\n");
-    net_free(&n);
+    fprintf(out, "two_back heard='abcdbe'x4 prompt='%s' wrote='", prompt);
+    for (u32 j = 0; j < w; j++) fputc((int)wrote[j], out);
+    fprintf(out, "'\n");
+    gone(&n);
 }
 
 /* Experiment 10 (proposed). A wide boundary of eight receptors, each a ring of 256 places whose brush the world sets, all at once each
@@ -372,7 +404,7 @@ static const char *scope;
 static int together;
 
 static void spread(Net *n, u32 c, const u32 *r, const u32 *at, u32 w) {
-    u32 i = n->contact[c].ring, lo = 0, hi = w, rr[8], aa[8];
+    u32 i = n->contact[c].ring, lo = 0, hi = w, rr[64], aa[64];
     if (i != NONE && scope[0] == 'o') lo = i, hi = i + 1;
     if (i != NONE && scope[0] == 'n') lo = i ? i - 1 : 0, hi = i + 2 < w ? i + 2 : w;
     for (u32 d = 0; d < w; d++) {               /* d receptors away; listed: every one alone, in order */
@@ -390,7 +422,7 @@ static void wide(u32 s, const char *name, u32 laps, const char *kind, const char
     Net n;
     net_init(&n, 1);
     scope = kind;
-    u32 r[8], at[8], heard = laps * 8 + 1, nf, out[64], size[8], fig = 0, on = 0, ahead = 0, held = 0;
+    u32 r[8], at[8], heard = laps * 8 + 1, nf, wrote[64], size[8], fig = 0, on = 0, ahead = 0, held = 0;
     for (u32 i = 0; i < 8; i++) r[i] = net_ring(&n, 256, 0, 1);
     for (u32 t = 0; t < heard; t++) {
         for (u32 i = 0; i < 8; i++) at[i] = (unsigned char)frames[s][t % 8][i];
@@ -408,26 +440,26 @@ static void wide(u32 s, const char *name, u32 laps, const char *kind, const char
                 ahead += frames[s][(t + 2) % 8][l[e].ring] == '#' ? l[e].count : 0;
             }
         for (u32 c = 0; c < n.ncontacts; c++) held += n.contact[c].held;
-        printf("wide %s laps=%u reach=%s dealt=%s writing=superposed figure_on_truth=%u/%u figure_a_frame_early=%u/%u frames=%u "
+        fprintf(out, "wide %s laps=%u reach=%s dealt=%s writing=superposed figure_on_truth=%u/%u figure_a_frame_early=%u/%u frames=%u "
                "piles/frame=%llu/%u waiting=%u\n", name, laps, kind, together ? "together" : "listed", on, fig, ahead, fig, nf,
                (unsigned long long)piles, heard, held);
         free(f);
     } else {
-        nf = net_write_frames(&n, r, 8, 8, writing[0] == 'm', out);
+        nf = net_write_frames(&n, r, 8, 8, writing[0] == 'm', wrote);
         u32 right = 0, whole = 0, roads = 0, places = 0;
         for (u32 t = 0; t < nf; t++) {
             u32 same = 0;
-            for (u32 i = 0; i < 8; i++) same += out[t * 8 + i] == (unsigned char)frames[s][(t + 1) % 8][i];
+            for (u32 i = 0; i < 8; i++) same += wrote[t * 8 + i] == (unsigned char)frames[s][(t + 1) % 8][i];
             right += same, whole += same == 8;
         }
         for (u32 c = 0; c < n.ncontacts; c++) roads += n.contact[c].n > 0, places += n.contact[c].n;
-        printf("wide %s laps=%u reach=%s writing=%s right=%u/64 whole=%u/8 roads=%u places=%u piles/frame=%llu/%u wrote=", name, laps,
+        fprintf(out, "wide %s laps=%u reach=%s writing=%s right=%u/64 whole=%u/8 roads=%u places=%u piles/frame=%llu/%u wrote=", name, laps,
                kind, writing, right, whole, roads, places, (unsigned long long)piles, heard);
         for (u32 t = 0; t < nf && t < 3; t++)
-            for (u32 i = 0; i < 8; i++) printf("%s%c", t && !i ? "|" : "", out[t * 8 + i] == NONE ? '_' : (char)out[t * 8 + i]);
-        putchar('\n');
+            for (u32 i = 0; i < 8; i++) fprintf(out, "%s%c", t && !i ? "|" : "", wrote[t * 8 + i] == NONE ? '_' : (char)wrote[t * 8 + i]);
+        fputc('\n', out);
     }
-    net_free(&n);
+    gone(&n);
 }
 
 static void wides(void) {
@@ -447,30 +479,60 @@ static void wides(void) {
             for (u32 k = 0; k < 3; k++) wide(then[s], names[then[s]], 8, kinds[k], "superposed");
 }
 
+/* How wide the step gets as the boundary widens (reference/SCALE.txt): a bar crossing w receptors, a grating moving over them. */
+static void scale(void) {
+    scope = "near", together = 0;
+    for (u32 w = 8; w <= 32; w *= 2)
+        for (u32 g = 0; g < 2; g++) {
+            Net n;
+            net_init(&n, 1);
+            n.regions = 1;
+            u32 r[32], at[32], period = g ? 8 : w, laps = g ? 4 : 2, size[8];
+            for (u32 i = 0; i < w; i++) r[i] = net_ring(&n, 256, 0, 1);
+            for (u32 t = 0; t < period * laps + 1; t++) {
+                for (u32 j = 0; j < w; j++) at[j] = (g ? (j + t) % 4 < 2 : j == t % period) ? '#' : '.';
+                net_frame(&n, r, at, w, spread);
+            }
+            Landing *f = malloc((size_t)8 * w * 256 * sizeof *f);
+            net_write_superposed(&n, 8, f, size);
+            fprintf(out, "scale %s receptors=%u laps=%u piles=%llu segments=%llu mean=%llu widest=%llu\n", g ? "grating" : "bar", w, laps,
+                    (unsigned long long)n.piles, (unsigned long long)n.segments, (unsigned long long)(n.piles / n.segments),
+                    (unsigned long long)n.widest);
+            free(f);
+            net_free(&n);
+        }
+}
+
 int main(int argc, char **argv) {
+    out = stdout;
+    if (argc > 1 && !strcmp(argv[1], "regions")) net_regions = 1, argc--, argv++;
     if (argc == 2 && !strcmp(argv[1], "time")) { deposit_time(); return 0; }
     if (argc == 2 && !strcmp(argv[1], "wide")) { wides(); return 0; }
+    if (argc == 2 && !strcmp(argv[1], "scale")) { scale(); return 0; }
     carriers_only = argc == 2 && !strcmp(argv[1], "carriers");
+    widths = argc == 2 && !strcmp(argv[1], "widths");
+    if (widths) net_regions = 1;
     static const u32 pairs[7][2] = {{6, 7}, {13, 7}, {9, 5}, {5, 5}, {5, 7}, {4, 6}, {7, 5}};
-    for (u32 i = 0; i < 7; i++) two_rings(pairs[i][0], pairs[i][1]);
+    for (u32 i = 0; i < 7; i++) EACH(two_rings(pairs[i][0], pairs[i][1]));
     static const u32 ns[6] = {7, 10, 99, 100, 347, 999};
-    for (u32 i = 0; i < 6; i++) carry(ns[i]);
-    for (u32 K = 10; K <= 1000; K *= 10) deposit(K);
+    for (u32 i = 0; i < 6; i++) EACH(carry(ns[i]));
+    for (u32 K = 10; K <= 1000; K *= 10) EACH(deposit(K));
     const char *text = "copy this string whole, please.", *other = "A SECOND STRING, AS LONG AS IT.";
     if (!carriers_only) {
-        char out[256];
-        address(out, text, 0, 0, ""), printf("address whole='%s'\n", out);
-        address(out, text, 1, 0, ""), printf("address reversed='%s'\n", out);
-        address(out, "0123456789012345678901234567890123456789", 0, 0, ""), printf("address forty_on_35='%s'\n", out);
-        address(out, text, 0, 0, other), printf("address once_then_another='%s'\n", out);
-        address(out, text, 0, 1, other), printf("address twice_then_another='%s'\n", out);
+        char got[256];
+        EACH(address(got, text, 0, 0, ""), fprintf(out, "address whole='%s'\n", got));
+        EACH(address(got, text, 1, 0, ""), fprintf(out, "address reversed='%s'\n", got));
+        EACH(address(got, "0123456789012345678901234567890123456789", 0, 0, ""), fprintf(out, "address forty_on_35='%s'\n", got));
+        EACH(address(got, text, 0, 0, other), fprintf(out, "address once_then_another='%s'\n", got));
+        EACH(address(got, text, 0, 1, other), fprintf(out, "address twice_then_another='%s'\n", got));
         static const u32 l1[] = {7, 7, 7}, l2[] = {5, 5, 5}, l3[] = {10, 10}, l4[] = {6, 6, 6, 6}, l5[] = {5, 7, 9}, l6[] = {4, 6};
-        loops(l1, 3), loops(l2, 3), loops(l3, 2), loops(l4, 4), loops(l5, 3), loops(l6, 2);
-        boundary("bbbbcccccccc", 1), boundary("bbbbbbcccccc", 1), boundary("bbbcbcbcbcbc", 2), boundary("bbcbbcbbcbbcbbcbbc", 1);
+        EACH(loops(l1, 3)), EACH(loops(l2, 3)), EACH(loops(l3, 2)), EACH(loops(l4, 4)), EACH(loops(l5, 3)), EACH(loops(l6, 2));
+        EACH(boundary("bbbbcccccccc", 1)), EACH(boundary("bbbbbbcccccc", 1)), EACH(boundary("bbbcbcbcbcbc", 2));
+        EACH(boundary("bbcbbcbbcbbcbbcbbc", 1));
     }
-    in_step(2), in_step(7), in_step(35);
-    listen("ab", 4, "a", 24), listen("abc", 3, "a", 24), listen("abcb", 3, "a", 24), listen(text, 1, "c", 24), listen(text, 2, "c", 24);
-    listen(text, 8, "c", (u32)strlen(text));
-    if (!carriers_only) two_back("ab"), two_back("db");
+    EACH(in_step(2)), EACH(in_step(7)), EACH(in_step(35));
+    EACH(listen("ab", 4, "a", 24)), EACH(listen("abc", 3, "a", 24)), EACH(listen("abcb", 3, "a", 24));
+    EACH(listen(text, 1, "c", 24)), EACH(listen(text, 2, "c", 24)), EACH(listen(text, 8, "c", (u32)strlen(text)));
+    if (!carriers_only) EACH(two_back("ab")), EACH(two_back("db"));
     return 0;
 }
