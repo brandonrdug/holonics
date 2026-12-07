@@ -32,10 +32,11 @@ boundary script=bbcbbcbbcbbcbbcbbc pile=1 met=11 sent=18 reach=b:6 writes=b
 in_step ring=2 sends=100 places=2 depths=50..50 off_step=0
 in_step ring=7 sends=350 places=7 depths=50..50 off_step=0
 in_step ring=35 sends=1750 places=35 depths=50..50 off_step=0
-listen heard='ab'x4 prompt='a' expected=6 largest=9 roads=2 deepest=4 kept=9 wrote='babababababababababababa'
-listen heard='abc'x3 prompt='a' expected=6 largest=10 roads=3 deepest=3 kept=10 wrote='bcabcabcabcabcabcabcabca'
-listen heard='abcb'x3 prompt='a' expected=8 largest=7 roads=3 deepest=3 kept=13 wrote='babababababababababababa'
-listen heard='copy this string whole, please.'x1 prompt='c' expected=6 largest=6 roads=18 deepest=2 kept=32 wrote='ole.cole.cole.cole.cole.'
-listen heard='copy this string whole, please.'x2 prompt='c' expected=30 largest=27 roads=18 deepest=4 kept=63 wrote='ole.cole.cole.cole.cole.'
-two_back heard='abcdbe'x4 prompt='ab' wrote='eabeabeabeab'
-two_back heard='abcdbe'x4 prompt='db' wrote='eabeabeabeab'
+listen heard='ab'x4 prompt='a' expected=6 largest=9 roads=6 deepest=4 kept=9 wrote='babababababababababababa'
+listen heard='abc'x3 prompt='a' expected=6 largest=10 roads=7 deepest=3 kept=10 wrote='bcabcabcabcabcabcabcabca'
+listen heard='abcb'x3 prompt='a' expected=8 largest=12 roads=6 deepest=3 kept=13 wrote='bcbabcbabcbabcbabcbabcba'
+listen heard='copy this string whole, please.'x1 prompt='c' expected=6 largest=6 roads=19 deepest=2 kept=32 wrote='olease.colease.colease.c'
+listen heard='copy this string whole, please.'x2 prompt='c' expected=30 largest=32 roads=27 deepest=4 kept=63 wrote='oplease.coplease.copleas'
+listen heard='copy this string whole, please.'x8 prompt='c' expected=202 largest=193 roads=80 deepest=16 kept=249 wrote='opy this string whole, please.c'
+two_back heard='abcdbe'x4 prompt='ab' wrote='cdbeabcdbeab'
+two_back heard='abcdbe'x4 prompt='db' wrote='eabcdbeabcdb'

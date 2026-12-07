@@ -32,7 +32,7 @@ static void two_rings(u32 dA, u32 dB) {
     u32 deepest = 0, waiting = 0;
     for (u32 j = 0; j < n.contact[c].n; j++)
         if (n.contact[c].reach[j].depth > deepest) deepest = n.contact[c].reach[j].depth;
-    for (u32 j = 0; j < dB; j++) waiting += n.place[n.ring[B].base + j].wait;
+    for (u32 j = 0; j < dB; j++) waiting += net_waiting(&n, B, j);
     printf("two_rings %u %u turns=%u places=%u deepest=%u waiting=%u\n", dA, dB, turns, n.contact[c].n, deepest, waiting);
     net_free(&n);
 }
@@ -128,7 +128,7 @@ static void deposit_time(void) {
 typedef struct { Net n; u32 C, W, drive; } Clock;
 
 static void clear(Clock *k) {           /* the counts that guessed a symbol are cleared in this experiment; in the law they wait */
-    for (u32 j = 0; j < 256; j++) k->n.place[k->n.ring[k->W].base + j].wait = 0;
+    for (u32 j = 0; j < 256; j++) net_clear(&k->n, k->W, j);
 }
 
 static void hear(Clock *k, unsigned char ch) {
@@ -268,23 +268,23 @@ static void in_step(u32 d) {
  * prompt, then writes. Reported: the symbols on which her counts were waiting when the world came (expected), the largest pile that
  * went on, the symbols holding a road and the deepest, the counts kept on places (one entered per symbol heard), and what she
  * writes. */
-static void listen(const char *text, u32 times, const char *prompt) {
+static void listen(const char *text, u32 times, const char *prompt, u32 most) {
     Net n;
     net_init(&n, 1);
-    u32 W = net_ring(&n, 256, 0, 1), expected = 0, largest = 0, kept = 0, roads = 0, deepest = 0, wrote[24];
+    u32 W = net_ring(&n, 256, 0, 1), expected = 0, largest = 0, kept = 0, roads = 0, deepest = 0, wrote[64];
     for (u32 t = 0; t <= times; t++)
         for (const char *ch = t < times ? text : prompt; *ch; ch++) {
-            const Place *x = &n.place[n.ring[W].base + (unsigned char)*ch];
-            expected += x->wait > 0;
-            largest = x->lying + x->wait + 1 > largest ? x->lying + x->wait + 1 : largest;
+            u32 lying = n.place[n.ring[W].base + (unsigned char)*ch].lying, waiting = net_waiting(&n, W, (unsigned char)*ch);
+            expected += waiting > 0;
+            largest = lying + waiting + 1 > largest ? lying + waiting + 1 : largest;
             net_hear(&n, W, (unsigned char)*ch);
         }
-    for (u32 j = 0; j < n.nplaces; j++) kept += n.place[j].lying + n.place[j].wait;
+    for (u32 j = 0; j < 256; j++) kept += n.place[n.ring[W].base + j].lying + net_waiting(&n, W, j);
     for (u32 c = 0; c < n.ncontacts; c++) {
         roads += n.contact[c].n > 0;
         for (u32 j = 0; j < n.contact[c].n; j++) deepest = n.contact[c].reach[j].depth > deepest ? n.contact[c].reach[j].depth : deepest;
     }
-    u32 w = net_write(&n, W, wrote, 24);
+    u32 w = net_write(&n, W, wrote, most);
     printf("listen heard='%s'x%u prompt='%s' expected=%u largest=%u roads=%u deepest=%u kept=%u wrote='", text, times, prompt, expected,
            largest, roads, deepest, kept);
     for (u32 j = 0; j < w; j++) putchar((int)wrote[j]);
@@ -326,7 +326,8 @@ int main(int argc, char **argv) {
     loops(l1, 3), loops(l2, 3), loops(l3, 2), loops(l4, 4), loops(l5, 3), loops(l6, 2);
     boundary("bbbbcccccccc", 1), boundary("bbbbbbcccccc", 1), boundary("bbbcbcbcbcbc", 2), boundary("bbcbbcbbcbbcbbcbbc", 1);
     in_step(2), in_step(7), in_step(35);
-    listen("ab", 4, "a"), listen("abc", 3, "a"), listen("abcb", 3, "a"), listen(text, 1, "c"), listen(text, 2, "c");
+    listen("ab", 4, "a", 24), listen("abc", 3, "a", 24), listen("abcb", 3, "a", 24), listen(text, 1, "c", 24), listen(text, 2, "c", 24);
+    listen(text, 8, "c", (u32)strlen(text));
     two_back("ab"), two_back("db");
     return 0;
 }

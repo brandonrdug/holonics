@@ -18,7 +18,8 @@ Nothing below starts a training run. Each step ends with its printed lines shown
    difference is a fault in the C or in the law, and which one is said before either is changed. `derive.py` scans every
    contact at each meeting, which is why it is the reference and not the machine: the C keeps what waits on a place at that
    place (one count waiting, one count lying on a rest), so that a step touches the places it lands on and comes to, and one
-   contact. Which contact a waiting count came from is not kept: the meeting merges them and no line reads it.
+   contact. Since step 9 a waiting count is kept by the road it came by, in lists linked through two pools and searched in
+   order.
 2. **Experiment 3 measured.** The time for one step with a thousand, ten thousand, a hundred thousand and a million contacts
    (`law time`), a million steps each, three holds. Derived before it ran (December 7), two ways of sending the piles:
    - *through one* contact, as derived: the same contact, ring and places every step, so the time stays flat; one contact
@@ -45,15 +46,24 @@ Nothing below starts a training run. Each step ends with its printed lines shown
 6. **Listening and writing as the page states them** (built December 7, experiment 8): one count enters per heard symbol, the
    counts waiting on that symbol go on with it, a symbol whose place holds no road reaches the next symbol heard, and writing
    lets the brush go, follows her first count to land and stops at a symbol whose pile stays. On the boundary alone she
-   writes each symbol's latest successor and goes round a cycle; the page says why.
+   writes each symbol's latest successor and goes round a cycle (until step 9).
 7. **What she can hold** (December 7, experiment 9). A place keeps one road and a ring's phase counts arrivals whatever sent
    them, so a frame of clocks holds as many symbols as it has places, not its joint period. After "abcdbe" four times she
-   writes e after "ab" and after "db". The variant, counts that keep their road, enters the law only once chosen.
+   writes e after "ab" and after "db". The variant, counts that keep their road, entered the law in step 9.
 8. **She heard the world records the older engine heard** (December 7, 1,560,341 symbols) and was read on the six panels of
    step 4: 0 of 1,249 rows whole, as derived, where the best older state wrote 518 of 672 plain rows. She writes the latest
    successor of a space for every row ending in `= `; the variant wrote 0 too. Counts are kept, so the pile at a heard symbol
    grows with all she has heard: dealt one count at a time, the world took 3 minutes in C, and whole, 0.5 s.
-9. **The card's sweep at arrivals** (the gathering of what waits on many places at once), once step 8 shows the processor's
+9. **Counts keep their road** (December 7, chosen over the merge; experiments 8 and 9). A place keeps one road for each road
+   that comes in, plus a plain road; the counts of each road go on by their own, the deepest first; a road with no way on from a
+   symbol is born there while listening, and a count that lands where the world did not come loses its road. Derived first in
+   `derive.py`, where rule `merged` prints every earlier outcome unchanged, then built in C. Only experiments 8 and 9 change:
+   after "abcdbe" four times she writes "cdbeab..." after "ab" and "eabcdb..." after "db"; "abcb" heard three times is written
+   "bcbabcba..."; "copy this string whole, please." heard eight times is written whole from "c" (heard once, "olease.c...";
+   twice, "oplease.c..."). Timed beside step 5's C on a shared cloud machine, interleaved, two runs: through one, 27 to 51 ns a
+   step against 22 to 37; through each, 29 to 73 to a hundred thousand and 35 to 50 at a million, against 22 to 42 and 33 to 40.
+   The panels of step 8 were read with this reading before it was chosen: 0 of 1,249 rows whole.
+10. **The card's sweep at arrivals** (the gathering of what waits on many places at once), once step 8 shows the processor's
    share of a step.
 
 ## Bounds on this directory
