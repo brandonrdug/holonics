@@ -33,7 +33,7 @@ void net_init(Net *n, u32 learn) {
 void net_free(Net *n) {
     for (u32 r = 0; r < n->nrings; r++) count_free(&n->ring[r].turns), free(n->ring[r].wait), free(n->ring[r].road);
     for (u32 t = 0; t < n->ncores; t++)
-        free(n->core[t].landed), free(n->core[t].from), free(n->core[t].go), free(n->core[t].out), free(n->core[t].born), free(n->core[t].made);
+        free(n->core[t].landed), free(n->core[t].from), free(n->core[t].go), free(n->core[t].out), free(n->core[t].born), free(n->core[t].made), free(n->core[t].takes);
     free(n->core); free(n->order); free(n->key); free(n->byte);
     if (n->card) {
         if (n->dwiringcap) card_free(n->card, n->dwiring);
@@ -121,7 +121,19 @@ static Wiring *room(Net *n, u32 c, u32 m) {
     return k;
 }
 
+static _Thread_local Core *taking;              /* while the cores judge a frame: the core whose contacts are reaching, which keeps
+                                                  * what they take to be made in order after (a take makes room in the one pool) */
+
+static void staged(Core *h, u32 c, const u32 *ring, const u32 *at, u32 m) {
+    h->takes = grow(h->takes, &h->takescap, h->ntakes + 2 + 2 * m, sizeof *h->takes);
+    u32 *e = h->takes + h->ntakes;
+    e[0] = c, e[1] = m;
+    for (u32 j = 0; j < m; j++) e[2 + j] = ring[j], e[2 + m + j] = at[j];
+    h->ntakes += 2 + 2 * m;
+}
+
 void net_reach(Net *n, u32 c, u32 ring, u32 at, u32 depth) {
+    if (taking && depth == 1) { staged(taking, c, &ring, &at, 1); return; }
     Wiring *k = room(n, c, 1);
     if (n->away) {                               /* the processor keeps the places and the deepest, which the rings read */
         order(n, c, ORDER_REACH, ring, at, depth);
@@ -131,6 +143,7 @@ void net_reach(Net *n, u32 c, u32 ring, u32 at, u32 depth) {
 }
 
 void net_take(Net *n, u32 c, const u32 *ring, const u32 *at, u32 m) {
+    if (taking) { staged(taking, c, ring, at, m); return; }
     room(n, c, m);
     for (u32 j = 0; j < m; j++) net_reach(n, c, ring[j], at[j], 1);
     if (n->away) order(n, c, ORDER_TOGETHER, m, 0, 0);
@@ -828,6 +841,31 @@ static void card_wears(Net *n, u32 groups) {
     free(a), free(seen), free(v);
 }
 
+static void reach_part(void *ctx, u32 t, u32 from, u32 to) { /* line 6: contacts left holding no place reach where spread says */
+    Frame *f = ctx;
+    Net *n = f->n;
+    taking = &n->core[t];
+    for (u32 q = from; q < to; q++) {
+        u32 c = n->pend[n->order[n->order[n->npend + q]]].contact;
+        if (n->wiring[c].n == 0) f->spread(n, c, f->r, f->at, f->w), staged(taking, c, NULL, NULL, 0);
+    }
+    taking = NULL;
+}
+
+static void take_part(void *ctx, u32 t, u32 from, u32 to) { /* the takes core t kept, made in order */
+    Net *n = ctx;
+    (void)t;
+    for (u32 q = from; q < to; q++) {
+        Core *h = &n->core[q];
+        for (u32 e = 0; e < h->ntakes; e += 2 + 2 * h->takes[e + 1]) {
+            u32 c = h->takes[e], m = h->takes[e + 1];
+            if (m) net_take(n, c, h->takes + e + 2, h->takes + e + 2 + m, m);
+            else noted(n, c);
+        }
+        h->ntakes = 0;
+    }
+}
+
 static void frame_meet_part(void *ctx, u32 t, u32 from, u32 to) {
     Frame *f = ctx;
     Core *h = &f->n->core[t];
@@ -861,10 +899,19 @@ void net_frame(Net *n, const u32 *r, const u32 *at, u32 w, Spread *spread) {
     if (n->card && n->learn) card_wears(n, groups);
     else if (!n->card) crew_run(n->crew, groups, wear_part, &f);
     spent(n, NET_WEAR, &t);
-    for (u32 q = 0; q < groups && n->learn; q++) {  /* line 6, contact by contact: a contact left holding no place reaches */
-        u32 c = n->pend[n->order[n->order[n->npend + q]]].contact;
-        if (n->wiring[c].n == 0) spread(n, c, r, at, w), noted(n, c);
+    if (n->learn) crew_run(n->crew, groups, reach_part, &f);
+    for (u32 t = 0; t < n->ncores; t++) {      /* room for what they took, a contact's all at once, in the contacts' order */
+        const Core *h = &n->core[t];
+        for (u32 e = 0, last = NONE; e < h->ntakes; e += 2 + 2 * h->takes[e + 1]) {
+            u32 c = h->takes[e], all = 0;
+            for (u32 f = e; c != last && f < h->ntakes && h->takes[f] == c; f += 2 + 2 * h->takes[f + 1]) all += h->takes[f + 1];
+            if (all) room(n, c, all);
+            last = c;
+        }
     }
+    if (n->away)                                 /* the takes become orders, in the contacts' order */
+        for (u32 t = 0; t < n->ncores; t++) take_part(n, t, t, t + 1);
+    else crew_run(n->crew, n->ncores, take_part, n); /* each core makes its own contacts' takes, in the room made */
     spent(n, NET_REACH, &t);
     n->npend = n->npool = 0;
     fresh(n);

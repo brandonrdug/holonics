@@ -56,6 +56,8 @@ typedef struct {                                  /* what one core holds while i
     u32 *born;        u32 nborn, borncap;         /* (key, ring, place, contact in) of a road made, (key, ring, NONE, contact) of a road
                                                   * to reach: in order */
     Road *made;       u32 nmade, madecap;         /* the roads a meet makes, in their contacts' order */
+    u32 *takes;       u32 ntakes, takescap;       /* places a contact takes while the cores judge a frame, (contact, m, rings, places),
+                                                  * m nought for one more judged: made in order after */
 } Core; /* a segment's pile: its landings in `lpool`, the
                                                   * rings it came to in `came`, and its contact before the segment's judging and after */
 
