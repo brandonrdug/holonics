@@ -1,8 +1,9 @@
 /* experiments.c: the experiments of docs/THE_LAW.md, set up as reference/derive.py sets them up, run by the step in
  * src/step.
  *
- *   experiments        prints the lines of reference/OUTCOMES.txt
- *   experiments time   experiment 3 measured: the time for a step with a thousand to a million contacts
+ *   experiments            prints the lines of reference/OUTCOMES.txt
+ *   experiments carriers   what a word would drop or have to hold: the lines of reference/CARRIERS.txt
+ *   experiments time       experiment 3 measured: the time for a step with a thousand to a million contacts
  *
  * Everything here is the experimenter's: the rings and contacts each experiment builds, the tick that stands for a steady stream
  * of arrivals from elsewhere (experiments 1 and 5), and in experiment 4 the clock set back, the boundary's guesses cleared and
@@ -11,11 +12,51 @@
 #define _POSIX_C_SOURCE 200809L
 #include "step/step.h"
 
+#include <stdbit.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <time.h>
 
 static void tick(Net *n, u32 r) { net_meet(n, r, net_come(n, r)); net_run(n); }
+
+/* The carriers of a network an experiment ran: each inner ring that has turned, by name, with its windings, and how many have not;
+ * the binary width of the deepest depth, of the largest pile kept on a place, and of all the counts kept. */
+static int carriers_only;
+typedef struct { char name[16]; Count turns; } Wound;
+
+static int by_name(const void *a, const void *b) { return strcmp(((const Wound *)a)->name, ((const Wound *)b)->name); }
+
+static void report(const Net *n, const char *line, const char *names) {
+    if (!carriers_only) { puts(line); return; }
+    u32 spaces = 0, i = 0, nw = 0, still = 0, deepest = 0, pile = 0;
+    u64 kept = 0;
+    printf("carriers ");
+    for (; line[i] && i < 48 && !(line[i] == ' ' && ++spaces == 3); i++) putchar(line[i]);
+    Wound *w = calloc(n->nrings + 1, sizeof *w);
+    for (u32 r = 0; r < n->nrings; r++) {
+        if (n->ring[r].world) continue;
+        if (!n->ring[r].turns.n) { still++; continue; }
+        if (names[0] == '%') snprintf(w[nw].name, sizeof w[nw].name, names + 1, r);
+        else snprintf(w[nw].name, sizeof w[nw].name, "%c", names[r]);
+        w[nw++].turns = n->ring[r].turns;
+    }
+    qsort(w, nw, sizeof *w, by_name);
+    printf(" windings=");
+    char digits[64];
+    for (u32 j = 0; j < nw; j++) count_decimal(digits, sizeof digits, &w[j].turns), printf("%s%s:%s", j ? "," : "", w[j].name, digits);
+    if (still) printf("%sstill:%u", nw ? "," : "", still);
+    if (!nw && !still) printf("-");
+    free(w);
+    for (u32 c = 0; c < n->ncontacts; c++)
+        for (u32 j = 0; j < n->contact[c].n; j++) deepest = n->contact[c].reach[j].depth > deepest ? n->contact[c].reach[j].depth : deepest;
+    for (u32 x = 0; x < n->nplaces; x++) {
+        const Place *p = &n->place[x];
+        pile = p->lying > pile ? p->lying : pile, pile = p->stray > pile ? p->stray : pile, kept += (u64)p->lying + p->stray;
+        for (u32 e = p->wait; e != NONE; e = n->wait[e].next) pile = n->wait[e].count > pile ? n->wait[e].count : pile, kept += n->wait[e].count;
+    }
+    printf(" deepest_width=%u pile_width=%u kept_width=%u\n", stdc_bit_width(deepest), stdc_bit_width(pile), stdc_bit_width(kept));
+}
 
 /* Experiment 1. Rings A and B are each moved one place a tick; each time A's brush comes to its place 0, one count leaves for B by
  * a contact that starts on B's place 0 at depth one. Only that contact lands on B, so what waits on B is its waiting. */
@@ -34,7 +75,9 @@ static void two_rings(u32 dA, u32 dB) {
     for (u32 j = 0; j < n.contact[c].n; j++)
         if (n.contact[c].reach[j].depth > deepest) deepest = n.contact[c].reach[j].depth;
     for (u32 j = 0; j < dB; j++) waiting += net_waiting(&n, B, j);
-    printf("two_rings %u %u turns=%u places=%u deepest=%u waiting=%u\n", dA, dB, turns, n.contact[c].n, deepest, waiting);
+    char line[128];
+    snprintf(line, sizeof line, "two_rings %u %u turns=%u places=%u deepest=%u waiting=%u", dA, dB, turns, n.contact[c].n, deepest, waiting);
+    report(&n, line, "B");
     net_free(&n);
 }
 
@@ -59,10 +102,14 @@ static void carry(u32 N) {
     }
     for (u32 k = 0; k < N; k++) net_send(&n, w, 1);
     u32 hR = held(&n, R), hS = held(&n, S), hT = held(&n, T), out = n.place[n.ring[T].base].out;
-    printf("carry N=%u brushes=%u,%u,%u arrivals=%llu,%llu,%llu held=%u,%u,%u total=%llu\n", N, n.ring[T].brush, n.ring[S].brush,
-           n.ring[R].brush, (unsigned long long)n.ring[R].arrivals, (unsigned long long)n.ring[S].arrivals,
-           (unsigned long long)n.ring[T].arrivals, hR, hS, hT,
-           (unsigned long long)hR + hS + hT + (out == NONE ? 0 : n.contact[out].passed));
+    char a[3][32], line[256];
+    Count t = {0};
+    for (u32 g = 0; g < 3; g++) net_arrivals(&t, &n, g), count_decimal(a[g], sizeof a[g], &t);
+    count_free(&t);
+    snprintf(line, sizeof line, "carry N=%u brushes=%u,%u,%u arrivals=%s,%s,%s held=%u,%u,%u total=%llu", N, n.ring[T].brush,
+             n.ring[S].brush, n.ring[R].brush, a[R], a[S], a[T], hR, hS, hT,
+             (unsigned long long)hR + hS + hT + (out == NONE ? 0 : n.contact[out].passed));
+    report(&n, line, "RST");
     net_free(&n);
 }
 
@@ -86,7 +133,10 @@ static void deposit(u32 K) {
     u32 changed;
     u64 changes;
     deposit_counts(&n, &changed, &changes);
-    printf("deposit contacts=%u steps=%u contacts_changed=%u depth_changes=%llu\n", K, steps, changed, (unsigned long long)changes);
+    char line[128];
+    snprintf(line, sizeof line, "deposit contacts=%u steps=%u contacts_changed=%u depth_changes=%llu", K, steps, changed,
+             (unsigned long long)changes);
+    report(&n, line, "%b%u");
     net_free(&n);
 }
 
@@ -261,7 +311,9 @@ static void in_step(u32 d) {
     }
     const Contact *k = &n.contact[c];
     for (u32 j = 0; j < k->n; j++) lo = k->reach[j].depth < lo ? k->reach[j].depth : lo, hi = k->reach[j].depth > hi ? k->reach[j].depth : hi;
-    printf("in_step ring=%u sends=%u places=%u depths=%u..%u off_step=%u\n", d, d * laps, k->n, lo, hi, off);
+    char line[128];
+    snprintf(line, sizeof line, "in_step ring=%u sends=%u places=%u depths=%u..%u off_step=%u", d, d * laps, k->n, lo, hi, off);
+    report(&n, line, "R");
     net_free(&n);
 }
 
@@ -286,10 +338,12 @@ static void listen(const char *text, u32 times, const char *prompt, u32 most) {
         for (u32 j = 0; j < n.contact[c].n; j++) deepest = n.contact[c].reach[j].depth > deepest ? n.contact[c].reach[j].depth : deepest;
     }
     u32 w = net_write(&n, W, wrote, most);
-    printf("listen heard='%s'x%u prompt='%s' expected=%u largest=%u roads=%u deepest=%u kept=%u wrote='", text, times, prompt, expected,
-           largest, roads, deepest, kept);
-    for (u32 j = 0; j < w; j++) putchar((int)wrote[j]);
-    printf("'\n");
+    char line[256];
+    int at = snprintf(line, sizeof line, "listen heard='%s'x%u prompt='%s' expected=%u largest=%u roads=%u deepest=%u kept=%u wrote='",
+                      text, times, prompt, expected, largest, roads, deepest, kept);
+    for (u32 j = 0; j < w; j++) line[at++] = (char)wrote[j];
+    line[at++] = '\'', line[at] = 0;
+    report(&n, line, "W");
     net_free(&n);
 }
 
@@ -311,24 +365,27 @@ static void two_back(const char *prompt) {
 
 int main(int argc, char **argv) {
     if (argc == 2 && !strcmp(argv[1], "time")) { deposit_time(); return 0; }
+    carriers_only = argc == 2 && !strcmp(argv[1], "carriers");
     static const u32 pairs[7][2] = {{6, 7}, {13, 7}, {9, 5}, {5, 5}, {5, 7}, {4, 6}, {7, 5}};
     for (u32 i = 0; i < 7; i++) two_rings(pairs[i][0], pairs[i][1]);
     static const u32 ns[6] = {7, 10, 99, 100, 347, 999};
     for (u32 i = 0; i < 6; i++) carry(ns[i]);
     for (u32 K = 10; K <= 1000; K *= 10) deposit(K);
     const char *text = "copy this string whole, please.", *other = "A SECOND STRING, AS LONG AS IT.";
-    char out[256];
-    address(out, text, 0, 0, ""), printf("address whole='%s'\n", out);
-    address(out, text, 1, 0, ""), printf("address reversed='%s'\n", out);
-    address(out, "0123456789012345678901234567890123456789", 0, 0, ""), printf("address forty_on_35='%s'\n", out);
-    address(out, text, 0, 0, other), printf("address once_then_another='%s'\n", out);
-    address(out, text, 0, 1, other), printf("address twice_then_another='%s'\n", out);
-    static const u32 l1[] = {7, 7, 7}, l2[] = {5, 5, 5}, l3[] = {10, 10}, l4[] = {6, 6, 6, 6}, l5[] = {5, 7, 9}, l6[] = {4, 6};
-    loops(l1, 3), loops(l2, 3), loops(l3, 2), loops(l4, 4), loops(l5, 3), loops(l6, 2);
-    boundary("bbbbcccccccc", 1), boundary("bbbbbbcccccc", 1), boundary("bbbcbcbcbcbc", 2), boundary("bbcbbcbbcbbcbbcbbc", 1);
+    if (!carriers_only) {
+        char out[256];
+        address(out, text, 0, 0, ""), printf("address whole='%s'\n", out);
+        address(out, text, 1, 0, ""), printf("address reversed='%s'\n", out);
+        address(out, "0123456789012345678901234567890123456789", 0, 0, ""), printf("address forty_on_35='%s'\n", out);
+        address(out, text, 0, 0, other), printf("address once_then_another='%s'\n", out);
+        address(out, text, 0, 1, other), printf("address twice_then_another='%s'\n", out);
+        static const u32 l1[] = {7, 7, 7}, l2[] = {5, 5, 5}, l3[] = {10, 10}, l4[] = {6, 6, 6, 6}, l5[] = {5, 7, 9}, l6[] = {4, 6};
+        loops(l1, 3), loops(l2, 3), loops(l3, 2), loops(l4, 4), loops(l5, 3), loops(l6, 2);
+        boundary("bbbbcccccccc", 1), boundary("bbbbbbcccccc", 1), boundary("bbbcbcbcbcbc", 2), boundary("bbcbbcbbcbbcbbcbbc", 1);
+    }
     in_step(2), in_step(7), in_step(35);
     listen("ab", 4, "a", 24), listen("abc", 3, "a", 24), listen("abcb", 3, "a", 24), listen(text, 1, "c", 24), listen(text, 2, "c", 24);
     listen(text, 8, "c", (u32)strlen(text));
-    two_back("ab"), two_back("db");
+    if (!carriers_only) two_back("ab"), two_back("db");
     return 0;
 }

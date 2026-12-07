@@ -29,7 +29,7 @@ Training is paused. This section is the one place the state is kept; it is rewri
 - **The tree was cut on December 6** from 16,328 files to 2,269. What left (records, papers, 60 guides, 130 rulers) is whole at
   `fd10fe83` and listed in [research/README](research/README.md). The atlas indexes the Lean library.
 
-Since built: `number` and `planes`, on both media. Next: the step's quantities as their values.
+Since built: `number`, `planes`, and the step's quantities on them. Next: `group` and `graph`.
 
 ## Where everything is
 

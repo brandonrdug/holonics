@@ -10,6 +10,7 @@
 #ifndef NUMBER_H
 #define NUMBER_H
 
+#include <stdckdint.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -44,5 +45,21 @@ void residues_of(u64 *r, const Count *x, const u64 *m, u32 k);            /* x o
 void residues_join(Count *x, const u64 *r, const u64 *m, u32 k);          /* the one count below the rings' product with those residues */
 
 void turning_step(Turning *g, u64 stride);              /* stride places on: the turns made are counted, not dropped */
+
+/* Registers: a count held in a machine word whose width is declared, for the quantities the step keeps in its pools. A register's
+ * steps hand back what a word would drop: a sum that does not fit is refused, which stops the program and names the quantity;
+ * one place on round a ring adds its full turn to the ring's winding. Nothing here wraps. */
+[[noreturn]] void refuse(const char *what);            /* a value too wide for its register */
+#define HELD_ADD(z, a, b, what) (ckd_add((z), (a), (b)) ? refuse(what) : (void)0)
+
+static inline u32 ring_on(u32 at, u32 d, Count *turns) { /* one place on round a ring of d places, its turn kept */
+    if (++at < d) return at;
+    count_add_small(turns, 1);
+    return 0;
+}
+
+static inline u32 ring_ahead(u32 d, u32 from, u32 to) {  /* how far ahead of `from` `to` lies, counted forward round d places */
+    return to >= from ? to - from : to + (d - from);
+}
 
 #endif

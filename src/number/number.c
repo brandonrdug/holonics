@@ -276,6 +276,11 @@ void residues_join(Count *x, const u64 *r, const u64 *m, u32 k) {
     take(x, &t);
 }
 
+void refuse(const char *what) {
+    fprintf(stderr, "number: %s does not fit its register\n", what);
+    exit(1);
+}
+
 void turning_step(Turning *g, u64 stride) {
     u128 s = (u128)g->at + stride;
     count_add_small(&g->turns, (u64)(s / g->d));

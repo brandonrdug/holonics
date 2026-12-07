@@ -47,6 +47,9 @@ check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) card
 	python3 reference/derive.py wide | diff - reference/WIDE.txt
 	build/experiments | diff - reference/OUTCOMES.txt
 	build/sanitized/experiments | diff - reference/OUTCOMES.txt
+	python3 reference/derive.py carriers | diff - reference/CARRIERS.txt
+	build/experiments carriers | diff - reference/CARRIERS.txt
+	build/sanitized/experiments carriers | diff - reference/CARRIERS.txt
 	python3 reference/numbers.py | diff - reference/NUMBERS.txt
 	build/numbers | diff - reference/NUMBERS.txt
 	build/sanitized/numbers | diff - reference/NUMBERS.txt

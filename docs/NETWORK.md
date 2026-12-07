@@ -38,7 +38,7 @@ Seven maps read the five crates on December 7, each claim at a line of `8d019d50
 
 The step in `src/step` is the law exactly, and it is also narrower than the law needs:
 
-- **Carriers.** Every quantity is a 32- or 64-bit word: a depth raised by `++`, a brush moved by `(brush + 1) % len`, which drops the ring's turns, a gap held as a residue in a word, piles merged by `+=`. Each becomes a value of `number` in build step 2, and the outcomes stay as they are.
+- **Carriers.** Since step 2 a brush keeps its ring's winding (`ring_on`), a gap is counted forward round the ring (`ring_ahead`); depths and piles are registers whose sums are checked: one too wide is refused, never wrapped. `CARRIERS.txt` holds the widths reached.
 - **Step sizes.** A depth moves by one, a brush by one place, and a new reach starts at depth one. The law page fixes these, and each is a choice a line could make otherwise: a step of s places on a ring of d runs on the subgroup of d / gcd(d, s) places, and the older engine's rates moved by whole octaves, which on a graph of places is the place a unit lands at. Any change here is a change to a line of the law, derived first.
 - **Structure.** Pools double, a contact's reaches are found by a scan and let go by a move of the rest. `graph` replaces them with addressing by place.
 
@@ -55,7 +55,8 @@ and judged alone, each ring meeting its piles alone in the order they left; ever
 ## The order of the build
 
 1. `number` and `planes` on both media, held to the reference and to each other (built December 7).
-2. The law's quantities as values of `number`; every outcome line the same, plus the lines a word dropped: windings, widths.
+2. The law's quantities as values of `number`; every outcome line the same, plus the lines a word dropped: windings, widths
+   (built December 7).
 3. `group` and `graph`, with the experiments of December 7 (loops, classes by future, merging on an agreeing lap, colour through a
    crossing) as programs.
 4. The step on the card: the sweep over waiting counts at arrivals, with the port and the parity harness.

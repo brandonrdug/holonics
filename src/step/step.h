@@ -9,14 +9,12 @@
 #ifndef STEP_H
 #define STEP_H
 
-#include <stdint.h>
-
-typedef uint32_t u32;
-typedef uint64_t u64;
+#include "number/number.h"
 
 #define NONE UINT32_MAX /* no ring, no place, no contact */
 
-typedef struct { u32 base, len, brush, world; u64 arrivals; } Ring; /* world: the boundary, whose brush the world sets */
+typedef struct { u32 base, len, brush, start, world; Count turns; } Ring; /* world: the boundary, whose brush the world sets;
+                                                                          * turns: the ring's winding, its whole turns from start */
 typedef struct { u32 from, count, next; } Wait;  /* counts that came by contact `from`, landed and not yet met */
 typedef struct { u32 into, out, next; } Road;    /* counts that came by contact `into` go on by contact `out` */
 typedef struct {
@@ -51,6 +49,7 @@ typedef struct {
 void net_init(Net *n, u32 learn);
 void net_free(Net *n);
 u32 net_ring(Net *n, u32 len, u32 brush, u32 world);
+void net_arrivals(Count *a, const Net *n, u32 r);         /* a ring's arrivals, its time: its turns round, less its start */
 u32 net_contact(Net *n, u32 ring, u32 at);               /* the plain road of (ring, at); NONE for a contact that leaves no place */
 void net_reach(Net *n, u32 c, u32 ring, u32 at, u32 depth);
 
