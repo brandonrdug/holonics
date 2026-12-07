@@ -17,6 +17,7 @@ struct Crew {
     Part *part;
     void *ctx;
     u32 parts;
+    Weight *before;                              /* the weight of the parts before each, or none: every part weighs alike */
 };
 
 typedef struct { Crew *crew; u32 core; } Seat;
@@ -60,8 +61,22 @@ static u32 first_sibling(u32 cpu) {               /* the lowest-numbered thread 
     return first;
 }
 
+/* Where core t's run of parts starts: the first part whose weight before it reaches t shares of the whole, by halving. */
+static u32 run_from(const Crew *c, u32 t) {
+    if (!c->before) return (u32)((u64)c->parts * t / c->n);
+    if (t == c->n) return c->parts;
+    u64 share = c->before(c->ctx, c->parts) * t / c->n;
+    u32 lo = 0, hi = c->parts;
+    while (lo < hi) {
+        u32 mid = lo + (hi - lo) / 2;
+        if (c->before(c->ctx, mid) < share) lo = mid + 1;
+        else hi = mid;
+    }
+    return lo;
+}
+
 static void work(Crew *c, u32 t) {
-    u32 from = (u32)((u64)c->parts * t / c->n), to = (u32)((u64)c->parts * (t + 1) / c->n);
+    u32 from = run_from(c, t), to = run_from(c, t + 1);
     if (from < to) c->part(c->ctx, t, from, to);
 }
 
@@ -115,9 +130,11 @@ u32 crew_size(const Crew *c) { return c ? c->n : 1; }
 
 u32 crew_cpu(const Crew *c, u32 core) { return c ? c->cpu[core] : 0; }
 
-void crew_run(Crew *c, u32 parts, Part *part, void *ctx) {
+void crew_run(Crew *c, u32 parts, Part *part, void *ctx) { crew_weighed(c, parts, NULL, part, ctx); }
+
+void crew_weighed(Crew *c, u32 parts, Weight *before, Part *part, void *ctx) {
     if (!c || c->n == 1 || parts < 2) { part(ctx, 0, 0, parts); return; }
-    c->part = part, c->ctx = ctx, c->parts = parts;
+    c->part = part, c->ctx = ctx, c->parts = parts, c->before = before;
     atomic_store(&c->done, 0u);
     atomic_fetch_add(&c->gen, 1u);
     if (atomic_load(&c->sleeping)) {
