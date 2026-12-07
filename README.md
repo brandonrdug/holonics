@@ -30,8 +30,9 @@ Training is paused. This section is the one place the state is kept; it is rewri
   `fd10fe83` and listed in [research/README](research/README.md). The atlas indexes the Lean library.
 
 Eight of the older engine's states were read on six fixed panels on December 7 (best: 518 of 672 plain rows, 70 of 96
-terrain). Listening and writing are built. The six lines hold no symbol two back (experiment 9). Her first run on the older
-engine's world records wrote 0 of 1,249 rows. Next ([law/README](law/README.md)): a return to a record's start; the card's sweep.
+terrain). Listening and writing are built. Counts keep their road: she writes what came two back (experiment 9). Her
+first run on the older engine's world: 0 of 1,249. Next ([law/README](law/README.md)): a return to a
+record's start; the card's sweep.
 
 ## Where everything is
 

@@ -18,21 +18,23 @@ The rules for lines 5 and 6:
   places  the law, with the distance at the boundary counted in symbols round the boundary ring, as on an inner ring
   heard   the law, with a landing on the boundary judged when the world comes to it, its distance the symbols heard meanwhile
   several the law, with a miss also reaching where the brush came, beside the places the contact holds
+  merged  the six lines before December 7: whatever met at a place leaves as one pile by the place's one contact, so a count
+          forgets the road it came by
 """
 import itertools
 import sys
 from collections import defaultdict, deque
 
 WORLD = "world"      # the boundary ring: its brush is the world's
-STEADY = ("steady", "runs", "places", "heard", "several")   # the law, and the law with one choice taken the other way
+STEADY = ("steady", "runs", "places", "heard", "several", "merged")   # the law, and the law with one choice taken the other way
 
 
 class Contact:
     """Leaves one place; reaches places, each with a depth; deals a pile one count at a time over them in passes, a place taking as
     many counts in a round as its depth. Under `runs` (set aside) a place takes its counts of a round one after another instead."""
 
-    def __init__(self, name, reach, runs=False):
-        self.name, self.runs = name, runs
+    def __init__(self, name, reach, runs=False, id=0):
+        self.name, self.runs, self.id = name, runs, id
         self.depth = dict(reach)
         self.order = [p for p, _ in reach]
         self.i = 0                       # its position in the round: the next place it tries
@@ -84,8 +86,10 @@ class Contact:
 class Net:
     def __init__(self, rule="steady", learn=True):
         self.rule, self.learn = rule, learn
-        self.d, self.brush, self.out = {}, {}, {}
+        self.d, self.brush = {}, {}
+        self.out = {}                         # (place, the contact a count came by, or None) -> the road it goes on by
         self.rest = defaultdict(int)          # counts lying on a place that belong to no contact's wait
+        self.stray = defaultdict(int)         # counts that landed on the boundary where the world did not come: no road of their own
         self.contacts = []
         self.queue = deque()                  # piles in flight, taken in the order they left
         self.pending = []                     # landings on the boundary, judged when the world's brush next comes
@@ -98,12 +102,23 @@ class Net:
     def ring(self, name, d, brush=0):
         self.d[name], self.brush[name] = d, brush
 
-    def contact(self, src, reach, name=None):
-        c = Contact(name or str(src), list(reach), self.rule == "runs")
+    def contact(self, src, reach, name=None, into=None):
+        """A contact leaving place src. With `into`, it is the road at src for counts that came by contact `into`; without, the
+        place's plain road, for counts that came by no road."""
+        c = Contact(name or str(src), list(reach), self.rule == "runs", len(self.contacts))
         self.contacts.append(c)
         if src is not None:
-            self.out[src] = c
+            self.out[(src, into)] = c
         return c
+
+    def lose_way(self, x):
+        """At the boundary a count that landed where the world did not come has lost its road: it waits there as a plain count."""
+        for c, landed, _ in self.pending:
+            for p, k in landed.items():
+                if p != x:
+                    k = min(k, c.wait.get(p, 0))
+                    c.wait[p] -= k
+                    self.stray[p] += k
 
     def judge(self, c, landed, x, heard=0):
         """Lines 5 and 6 for the one contact c, whose counts landed on `landed` when the brush of x's ring came to x. Under `heard`,
@@ -156,6 +171,7 @@ class Net:
     def world_sets(self, x):
         """The world sets the boundary's brush on x: the landings that waited for it are judged. Under `heard` a landing on another
         symbol waits to be judged until the world comes to it."""
+        self.lose_way(x)
         keep = []
         for c, landed, t in self.pending:
             if self.rule != "heard":
@@ -170,20 +186,35 @@ class Net:
         self.pending = keep
         self.heard += 1
 
-    def meet(self, x):
-        """Lines 3 and 4 at place x: everything lying there has met the brush and goes on together, or stays on a rest."""
-        m = self.rest.pop(x, 0)
+    def meet(self, x, born=None):
+        """Lines 3 and 4 at place x: everything lying there has met the brush. The counts of each road go on by the place's road
+        for it, the deepest road first; counts that came by no road, or by one with no way on from here, go by the place's plain
+        road, or stay on a rest. On the boundary while listening (`born`), a road with no way on reaches where the world next sets
+        the brush (line 6). Under `merged` everything leaves as one pile by the plain road."""
+        plain = self.rest.pop(x, 0) + self.stray.pop(x, 0)
+        piles = {}
         for c in self.contacts:
-            if c.wait.get(x):
-                m += c.wait[x]
-                c.wait[x] = 0
-        if m:
-            if x in self.out and self.out[x].order:
-                self.queue.append((self.out[x], m))
-                self.passed[x] += m
+            k = c.wait.get(x, 0)
+            if not k:
+                continue
+            c.wait[x] = 0
+            r = None if self.rule == "merged" else self.out.get((x, c))
+            if r is not None and r.order:
+                piles[r] = piles.get(r, 0) + k
+                continue
+            plain += k
+            if born is not None and self.rule != "merged":
+                born.append(r or self.contact(x, [], into=c))
+        if plain:
+            r = self.out.get((x, None))
+            if r is not None and r.order:
+                piles[r] = piles.get(r, 0) + plain
             else:
-                self.rest[x] += m
-        return m
+                self.rest[x] += plain
+        for r, k in sorted(piles.items(), key=lambda rk: (-max(rk[0].depth.values()), rk[0].id)):
+            self.queue.append((r, k))
+            self.passed[x] += k
+        return plain + sum(piles.values())
 
     def tick(self, r):
         """An experimenter's device: the brush of r moves one place on with no pile behind it, as a steady stream from elsewhere would move it."""
@@ -199,7 +230,8 @@ class Net:
             for r in sorted({p[0] for p in landed}):
                 if r == WORLD:
                     self.pending.append((c, {p: k for p, k in landed.items() if p[0] == WORLD}, self.heard))
-                    self.first = next(p for p in landed if p[0] == WORLD)
+                    if self.first is None:                 # the first of her counts to land
+                        self.first = next(p for p in landed if p[0] == WORLD)
                     continue
                 self.brush[r] = (self.brush[r] + 1) % self.d[r]      # line 2
                 self.arrivals[r] += 1
@@ -217,10 +249,15 @@ class Net:
         pile and reaches where the world next sets the brush (line 6: a rest that holds a pile takes its first contact)."""
         x = (WORLD, ord(ch))
         self.world_sets(x)
+        self.first = None
         self.rest[x] += 1
-        self.meet(x)
-        if self.learn and not (x in self.out and self.out[x].order):
-            self.pending.append((self.out.get(x) or self.contact(x, []), {}, self.heard))
+        born = [] if self.learn else None
+        self.meet(x, born)
+        plain = self.out.get((x, None))
+        if self.learn and not (plain and plain.order):
+            born.append(plain or self.contact(x, []))
+        for r in born or ():
+            self.pending.append((r, {}, self.heard))
         self.run()
 
     def write(self, most):
@@ -228,7 +265,9 @@ class Net:
         does, without a new count. Nothing at the boundary is judged. She stops at a symbol whose pile stays."""
         out = []
         while len(out) < most and self.first:
-            x, self.first, self.pending = self.first, None, []
+            x = self.first
+            self.lose_way(x)
+            self.first, self.pending = None, []
             self.brush[WORLD] = x[1]
             out.append(chr(x[1]))
             self.meet(x)
@@ -304,9 +343,9 @@ def address(parts, rule="steady", d=35, back=False):
         n.send(drive)
         p = ("C", n.brush["C"])
         k = n.rest.pop(p, 0)
-        if p not in n.out:
+        if (p, None) not in n.out:
             n.contact(p, [])
-        c = n.out[p]
+        c = n.out[(p, None)]
         landed = c.deal(k)
         n.pending.append((c, landed, n.heard))
         if not landed:
@@ -325,7 +364,7 @@ def address(parts, rule="steady", d=35, back=False):
         step = d - 1 if back else 1                        # crossing the clock the other way
         p = ("C", (n.brush["C"] + step) % d)
         n.brush["C"] = p[1]
-        c = n.out.get(p)
+        c = n.out.get((p, None))
         landed = c.deal(1) if c else {}
         out.append("".join(chr(q[1]) for q in landed) if landed else "_")
         clear()
@@ -378,11 +417,11 @@ def listen(text, times, prompt, rule="steady", most=24):
     expected = largest = 0
     for ch in text * times + prompt:
         x = (WORLD, ord(ch))
-        waiting = sum(c.wait.get(x, 0) for c in n.contacts)
+        waiting = sum(c.wait.get(x, 0) for c in n.contacts) + n.stray.get(x, 0)
         expected += waiting > 0
         largest = max(largest, n.rest.get(x, 0) + waiting + 1)
         n.hear(ch)
-    kept = sum(n.rest.values()) + sum(sum(c.wait.values()) for c in n.contacts)
+    kept = sum(n.rest.values()) + sum(n.stray.values()) + sum(sum(c.wait.values()) for c in n.contacts)
     roads = [c for c in n.contacts if c.order]
     deepest = max((d for c in roads for d in c.depth.values()), default=0)
     return (f"listen heard={text!r}x{times} prompt={prompt!r} expected={expected} largest={largest} roads={len(roads)} "
@@ -448,13 +487,14 @@ def outcomes(rule="steady"):
     lines += [boundary(sc, k, rule) for sc, k in [("bbbbcccccccc", 1), ("bbbbbbcccccc", 1), ("bbbcbcbcbcbc", 2), ("bbcbbcbbcbbcbbcbbc", 1)]]
     lines += [in_step(d, rule) for d in (2, 7, 35)]
     lines += [listen(t, k, p, rule) for t, k, p in [("ab", 4, "a"), ("abc", 3, "a"), ("abcb", 3, "a"), (TEXT, 1, "c"), (TEXT, 2, "c")]]
+    lines += [listen(TEXT, 8, "c", rule, len(TEXT))]
     lines += [two_back(p, rule) for p in ("ab", "db")]
     return lines
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["rules"]:
-        for rule in ("steady", "runs", "first", "table", "places", "heard", "several"):
+        for rule in ("steady", "merged", "runs", "first", "table", "places", "heard", "several"):
             print(f"# rule {rule}")
             print("\n".join(outcomes(rule)))
     else:

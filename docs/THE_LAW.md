@@ -8,7 +8,9 @@ Neither machine in `crates/` implements this page ([the two machines, read plain
 ## What exists
 
 - **A ring.** Places in a closed stroke, and a brush that stands on one of them. The brush is the ring's own time. It moves one
-  place for each arrival the ring takes, and by nothing else. A place holds a pile of counts and at most one contact.
+  place for each arrival the ring takes, and by nothing else. A place holds the counts that lie on it, each kept by the contact
+  it came by. Contacts leave a place by roads: a plain road, for counts that came by no road, and one road for each road that
+  comes in and has gone on from there. A place with no road out is a rest.
 - **A contact.** It leaves one place and reaches places on any rings. At each place it reaches it keeps a depth, which is a count.
   It deals in a fixed order.
 - **A count.** One unit, never scaled, split or copied. Counts gather into piles, and the size of a pile is the only magnitude.
@@ -21,12 +23,14 @@ A pile leaves a place by its contact.
    one count to each place that has not yet taken as many in the round as its depth. The counts wait where they land.
 2. **Come.** Each ring that received counts moves its brush one place on.
 3. **Meet.** Whatever lies on the place where the brush arrives has met it, whether it landed just now or has waited.
-4. **Go on.** What has met leaves together, as one pile, by that place's contact. On a rest (a place with no contact) it stays.
+4. **Go on.** What has met leaves by the place's road for the road it came by, each road's counts as one pile, the deepest road
+   first. Counts that came by no road, or by a road with no way on from here, leave together by the place's plain road. On a
+   rest they stay.
 5. **Wear.** The contact notes how far ahead of the arriving brush its counts landed. Where that distance is the same as the
    last time at that place, the contact is deeper by one. Where it differs, it is shallower by one, and at nothing it lets the
    place go.
 6. **Reach.** A contact left holding no place reaches the place where the brush came, at depth one. A rest that holds a pile
-   does the same, and so takes its first contact.
+   does the same, and so takes its first contact; so does a road that came to a place with no way on from it, for that road.
 
 Only the one contact that carried the pile is changed by a step. Piles are taken in the order they left. There is no clock over the
 whole network.
@@ -37,7 +41,8 @@ whole network.
   has taken its depth, a new round begins at that position.
 - A distance is counted forward round the ring, from the place where the brush arrived to the place where the counts landed.
   Nought is in step. The first landing on a place only notes its distance. A place let go is forgotten with its distance.
-- When one pile lands on several rings, the rings are taken in a fixed order.
+- When one pile lands on several rings, the rings are taken in a fixed order. When several piles leave one place, the road
+  whose deepest place is deepest goes first, then the roads in the order they were made.
 - The boundary's brush does not step, so a landing there is judged when the world next sets the brush: in step if the world came
   to that symbol, a miss if it did not.
 
@@ -45,28 +50,31 @@ whole network.
 
 The boundary is a ring whose places are the symbols and whose brush is the world's.
 
-- **Listening.** Between symbols her counts land on the boundary and wait. The world sets the brush on a symbol and one new
-  count enters there. The counts that were waiting on that symbol are met with it and go on together, so a symbol she expected
-  enters as a larger pile. The contacts that had landed counts are judged by lines 5 and 6. A symbol whose place holds no road
-  keeps its pile, and when the world next sets the brush it reaches that symbol: line 6 for a rest.
-- **Writing.** The world lets the brush go. The first of her counts to land sets it. That symbol then goes on as a heard symbol
-  does, without a new count. The brush did not come to her count, her count set it, so nothing at the boundary is judged: she
-  does not confirm herself there. She stops at a symbol whose pile stays.
+- **Listening.** Between symbols her counts land on the boundary and wait. The world sets the brush on a symbol and one new count
+  enters there. A count that landed on another symbol has lost its road and waits there as a plain count. The counts waiting on
+  the symbol the world came to are met with it and go on, each road by its own, so a symbol she expected enters as a larger pile.
+  The contacts that had landed counts are judged by lines 5 and 6. A road that came with no way on sends its counts by the plain
+  road, and a symbol whose plain road reaches nothing keeps its pile; either way a road reaches the symbol the world sets next:
+  line 6.
+- **Writing.** The world lets the brush go. The first of her counts to land sets it; her counts that landed elsewhere lose their
+  road. That symbol then goes on as a heard symbol does, without a new count. The brush did not come to her count, her count set
+  it, so nothing at the boundary is judged: she does not confirm herself there. She stops at a symbol whose pile stays.
 - **Learning** is lines 5 and 6, in both.
 
 ## What is kept, and where the arrow is
 
 Counts are kept: one enters with each heard symbol, none is made or destroyed inside her, and every count is on exactly one place.
 A ring's length is kept. Landing, coming, meeting and going on can be run backward exactly, the dealer and the brush each stepping
-back, except where piles from two contacts merged on one place. Wear and reach cannot be run backward. So the step has an arrow in
-two places only: the merge and the learning.
+back: counts that came by different roads leave by different roads. The exception is the plain road, where counts that kept no
+road (heard, lost on a wrong turn, or with no way on) merge. Wear and reach cannot be run backward. So the step has an arrow in two
+places only: the merge on the plain road and the learning.
 
 ## The two surfaces
 
-The work of one arrival is at one place: gather what waits there from every contact that reaches it. Many arrivals at once is a
-sweep over waiting counts, which suits the card. The piles in flight, the dealing, the wear and the reach are small irregular
-lists, which suit the processor. The port between them carries lists of (ring, place, count). Neither surface is a copy of the
-other.
+The work of one arrival is at one place: gather what waits there from every road that reaches it, road by road. Many arrivals at
+once is a sweep over waiting counts, which suits the card. The piles in flight, the dealing, the wear and the reach are small
+irregular lists, which suit the processor. The port between them carries lists of (ring, place, road, count). Neither surface is a
+copy of the other.
 
 ## Each line beside its nearest classical method
 
@@ -75,14 +83,15 @@ other.
 | 1 Land | A rotor walk with repeated exits (Holroyd and Propp): a pointer hands tokens to the exits in turn. Interleaved weighted round robin, which serves each queue once a pass up to its weight. Attention weights as shares. | A share is exact over one round, with no division and no draw. A place deepened for keeping step still takes one count a pass, so its agreement does not put it out of step. | A weak signal follows the deep channel; a strong one spreads. A contact that keeps step with a ring keeps every place on it. |
 | 2 Come | A counter modulo d; an oscillator whose phase is advanced by each pulse. | The brush has no clock of its own. Its time is its arrivals. | A ring fed by one source counts. A ring fed by several is where their timings are compared. |
 | 3 Meet | A coincidence detector; a key matched to a query; a delay line for what is late. | What is late is not lost. It waits at most one turn and still goes on. | Signals that overlap on a place compound, some at once and some a turn later. |
-| 4 Go on | Integrate and fire; an odometer's carry where a ring has one way out; chip firing. | Counts are conserved through every exchange. | Carry is native: a ring with one way out passes one pile a turn. |
+| 4 Go on | Integrate and fire; an odometer's carry where a ring has one way out; chip firing. A variable-order context model (a suffix trie, prediction by partial matching) that escapes to a shorter context. | Counts are conserved through every exchange. A count keeps the road it came by until a wrong turn; there is no probability and no blend of orders, and the escape is the plain road. | Carry is native: a ring with one way out passes one pile a turn. What came two back and more decides what follows. |
 | 5 Wear | A phase-locked loop, which locks at a constant phase difference and not only at nought. Firing that is time-locked at fixed delays (Izhikevich's polychronous groups). Hebbian strengthening with a decrease on a miss. | Agreement is a steady distance, whatever the distance. Only the contact that carried the pile changes. | She keeps a timing that repeats, in step or at a fixed gap, and lets go of one that drifts. A loop can close. |
 | 6 Reach | Hebbian wiring of events that coincide. The nearest thing here to back-propagation: a correction that returns one contact back, along the road actually taken. | No gradient is passed through the network. The map is corrected by where the brush was found. | A wrong guess leaves a new road from the same junction toward what happened. |
 
 The family is token networks: Petri nets, chip firing, rotor networks, the abelian networks of Bond and Levine. At the boundary
-line 5 is, plainly, a count predictor; with no other ring the six lines are a bigram model that keeps each symbol's latest
-successor (experiment 8). Not found in the twins: time as a ring's own arrivals, waiting counts as the stored tension
-of a contact, and one rule that does the wiring, the learning and the birth.
+line 5 is, plainly, a count predictor; with no other ring the six lines keep, for each road into a symbol, the symbol that last
+followed it: a variable-order model whose context grows by one symbol with each hearing (experiments 8 and 9). Not found in the
+twins: time as a ring's own arrivals, waiting counts as the stored tension of a contact, and one rule that does the wiring, the
+learning and the birth.
 
 ## The geometry
 
@@ -102,13 +111,13 @@ Each isolates one mechanism, on the processor, with no training run. An implemen
 |---|---|---|
 | 1. Two rings | Rings A and B are each moved one place a tick. Once a turn A sends one count to B by a contact of depth one. | Where B makes a whole number of turns between one count and the next (lengths 6 and 7, 13 and 7, 9 and 5), the counts land the same distance ahead every time and the contact is deeper by one each turn: depth 600 after 600 turns. Elsewhere (5 and 5, 5 and 7, 4 and 6, 7 and 5) the distance changes every turn and depth never passes one. Every count is still met. |
 | 2. Carry | Three rings of ten, each with one way out and nine rests. Learning off. N counts enter. | The brushes read the last three digits of N. For N = 347 the rings take 347, 34 and 3 arrivals and hold 313, 31 and 3 counts: none is lost. |
-| 3. Deposit | A thousand contacts; piles go through one. | Depths change on that one contact and on no other. Measured in C: 26 to 38 ns a step from a thousand contacts to a million. |
+| 3. Deposit | A thousand contacts; piles go through one. | Depths change on that one contact and on no other. Measured in C: 26 to 38 ns a step from a thousand contacts to a million (before roads were kept; [law/README](../law/README.md) step 9). |
 | 4. Address | A clock ring of 35 rests hears a start mark and a string. Then the clock is set back, the boundary is let go, and the clock is ticked. | Each rest takes a contact that reaches the next symbol. A string of 31 symbols is written whole, and reversed when the clock is ticked the other way. After 40 symbols the first five places hold the 36th to the 40th. A string heard twice survives one hearing of another; heard once, it is replaced. |
 | 5. A loop | Rings in a loop, each moved one place a tick, each with one way out. One count is put on the loop. | Rings of equal length hold the count from most starting positions (three of seven: 44 of 49; two of ten: 10 of 10; four of six: 183 of 216), each contact deeper by one a lap. Rings of 5, 7 and 9, or of 4 and 6, never hold it. A loop closes when every ring on it makes a whole number of turns in a lap. |
 | 6. The boundary | One contact and the boundary alone; its first guess is a symbol the world never says. Each turn a pile goes through it and the world says the script's next symbol. | The world says b four times, then c eight: 7 of 12 counts are met and the contact ends on c at depth five. b six times, then c six: 5 of 12, ending on c. b three times, then c and b in turn, piles of two: 12 of 24, holding b. b twice for each c: 11 of 18, holding b at depth six. |
 | 7. In step | One ring, and one contact that reaches each of its places at depth one in the order the brush comes to them. A pile of one count goes through it each turn, and nothing else moves the ring. | Every count lands where the brush comes. After fifty laps on rings of 2, 7 and 35 places the contact holds every place, each at depth fifty. |
-| 8. Listening and writing | The boundary alone. She hears a string some times and a prompt, then writes, as the section above states. | Each symbol holds one road, to the symbol that last followed it. Heard four times, "ab" gathers all 9 counts into one pile and she writes "baba...". Heard once or twice, "copy this string whole, please." from "c" writes "ole.cole.cole." both times; heard twice, 30 of 63 symbols were expected against 6 of 32, and the largest pile is 27 against 6. Every count heard is kept on a place. |
-| 9. Two back | The boundary alone hears "abcdbe" four times, then "ab" or "db", then writes. | She writes "eab..." after both: b keeps one road, to e, the symbol that last followed it. |
+| 8. Listening and writing | The boundary alone. She hears a string some times and a prompt, then writes, as the section above states. | A road is born for each road that comes to a symbol with no way on, so the roads grow one symbol longer with each hearing. Heard four times, "ab" gathers all 9 counts into one pile and she writes "baba...". Heard three times, "abcb" from "a" writes "bcbabcba...". "copy this string whole, please." from "c": heard once, "olease.colease."; twice, "oplease.coplease."; eight times, the string whole. Heard twice, 30 of 63 symbols were expected against 6 of 32, and the largest pile is 32. Every count heard is kept on a place. |
+| 9. Two back | The boundary alone hears "abcdbe" four times, then "ab" or "db", then writes. | She writes "cdbeab..." after "ab" and "eabcdb..." after "db": b keeps a road for each road into it. |
 
 In experiments 1 and 5 "moved one place a tick" is the experimenter's device. It stands for a steady stream of arrivals from
 elsewhere, and it is not a seventh line.
@@ -133,8 +142,11 @@ that it points somewhere new every turn. Its agreement undid itself: on a ring o
 not come; on 35 places, 1,677 of 1,750. Dealt in passes, no line of experiments 1 to 6 changes; the two readings differ only for
 a contact that holds several places.
 
-**What the boundary alone writes.** The latest successor of each symbol, round a cycle, however often she heard the string:
-hearing deepens the roads and gathers counts into larger piles, and changes nothing she writes.
+**Why counts keep their road.** Until December 7 whatever met at a place left as one pile by its one contact (rule `merged`, which
+prints every earlier outcome). A brush moves for every arrival whatever sent it, so once the meeting merged the roads, nothing two
+back changed what she wrote: on the boundary alone, the latest successor of each symbol round a cycle, however often she heard the
+string ("ole.cole." from "c", "baba..." from "abcb", "eab..." after both "ab" and "db"). Roads are born only on the boundary while
+listening, so no line of experiments 1 to 7 changes. A count keeps its road back to its last wrong turn, and no further.
 
 **Why line 6 holds one continuation.** Letting a miss also reach where the brush came, beside the places held (`several`),
 leaves experiments 1, 5 and 7 as they are. In experiment 4 a string heard twice no longer survives one hearing of another. In
@@ -145,18 +157,19 @@ confirmed until misses wear it away.
 
 ## What this does not settle
 
-- **Whether prose comes.** The six lines keep, at each place, the latest successor, and at each ring, its phase. Counts that
-  came to a place by different roads merge when they meet, and a ring's brush moves for every arrival whatever sent it, so
-  nothing two back changes what she writes (experiment 9 on the boundary; line 2 makes it so on any ring). Prose needs what
-  the meeting loses: the road a count came by.
+- **Whether prose comes.** Counts keep their road, so what came two back and more changes what she writes (experiment 9), and a
+  string heard often enough is written whole (experiment 8). A ring's brush still moves for every arrival whatever sent it, so
+  an inner ring keeps a phase, not a road. Roads are born only on the boundary; how two roads that share a symbol are compared,
+  and how one is let go, is open (a picked rate is not used).
 - **Births.** Which way a rest on an inner ring first reaches (a rest on the boundary reaches the next symbol heard; in
   experiment 4 the clock's rests reach the boundary by fiat), contacts between inner rings, new rings, and what sets a ring's
   length.
 - **A return.** Every panel row needs her to be, at its `=`, where something earlier in the record was: the item to copy, the
-  digit in the same place, the noun a verb agrees with. A place sends all that met there by its one contact, and an inner ring
+  digit in the same place, the noun a verb agrees with. A road reaches back only to its last miss, and an inner ring
   keeps a contact only at a steady distance from its brush, so it keeps a rhythm, a count or a position, never which symbol came
   before; and a brush moves only forward. Experiment 4 gave a string back because the experimenter set its clock back. Her first
-  run on the world records wrote 0 of 1,249 rows whole (step 8 of the README).
+  run on the world records wrote 0 of 1,249 rows whole, and so did the same run with counts keeping their road (step 8 of the
+  README).
 - **Dying.** Counts are conserved, so a pile on a loop fades only by being held on rests, by merging, or by leaving at the
   boundary. No decay rate was added, because a rate is a picked number.
 - **Waiting or going back.** A count that lands where the brush does not come waits there. That is what gives a ring its memory
