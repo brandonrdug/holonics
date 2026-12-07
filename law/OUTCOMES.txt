@@ -37,3 +37,5 @@ listen heard='abc'x3 prompt='a' expected=6 largest=10 roads=3 deepest=3 kept=10 
 listen heard='abcb'x3 prompt='a' expected=8 largest=7 roads=3 deepest=3 kept=13 wrote='babababababababababababa'
 listen heard='copy this string whole, please.'x1 prompt='c' expected=6 largest=6 roads=18 deepest=2 kept=32 wrote='ole.cole.cole.cole.cole.'
 listen heard='copy this string whole, please.'x2 prompt='c' expected=30 largest=27 roads=18 deepest=4 kept=63 wrote='ole.cole.cole.cole.cole.'
+two_back heard='abcdbe'x4 prompt='ab' wrote='eabeabeabeab'
+two_back heard='abcdbe'x4 prompt='db' wrote='eabeabeabeab'

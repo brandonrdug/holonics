@@ -108,6 +108,7 @@ Each isolates one mechanism, on the processor, with no training run. An implemen
 | 6. The boundary | One contact and the boundary alone; its first guess is a symbol the world never says. Each turn a pile goes through it and the world says the script's next symbol. | The world says b four times, then c eight: 7 of 12 counts are met and the contact ends on c at depth five. b six times, then c six: 5 of 12, ending on c. b three times, then c and b in turn, piles of two: 12 of 24, holding b. b twice for each c: 11 of 18, holding b at depth six. |
 | 7. In step | One ring, and one contact that reaches each of its places at depth one in the order the brush comes to them. A pile of one count goes through it each turn, and nothing else moves the ring. | Every count lands where the brush comes. After fifty laps on rings of 2, 7 and 35 places the contact holds every place, each at depth fifty. |
 | 8. Listening and writing | The boundary alone. She hears a string some times and a prompt, then writes, as the section above states. | Each symbol holds one road, to the symbol that last followed it. Heard four times, "ab" gathers all 9 counts into one pile and she writes "baba...". Heard once or twice, "copy this string whole, please." from "c" writes "ole.cole.cole." both times; heard twice, 30 of 63 symbols were expected against 6 of 32, and the largest pile is 27 against 6. Every count heard is kept on a place. |
+| 9. Two back | The boundary alone hears "abcdbe" four times, then "ab" or "db", then writes. | She writes "eab..." after both: b keeps one road, to e, the symbol that last followed it. |
 
 In experiments 1 and 5 "moved one place a tick" is the experimenter's device. It stands for a steady stream of arrivals from
 elsewhere, and it is not a seventh line.
@@ -135,7 +136,7 @@ a contact that holds several places.
 **What the boundary alone writes.** Experiment 8 has no ring but the boundary, so a symbol's road can only say what last
 followed it. She writes the latest successor of each symbol and goes round a cycle, however often she heard the string: hearing
 deepens the roads and gathers counts into larger piles, and changes nothing she writes. What follows a symbol depends on where
-in the string it stands, and the boundary has no place for that. Rings that turn with what she hears are where it can be kept.
+in the string it stands, and the boundary has no place for that.
 
 **Why line 6 holds one continuation.** Letting a miss also reach where the brush came, beside the places held (`several`),
 leaves experiments 1, 5 and 7 as they are. In experiment 4 a string heard twice no longer survives one hearing of another. In
@@ -146,8 +147,10 @@ confirmed until misses wear it away.
 
 ## What this does not settle
 
-- **Whether prose comes.** The December recomposition was a count predictor and wrote 0 of 96. What differs here has to come
-  from the rings: time as place, waiting, and carry. That is argued, not shown.
+- **Whether prose comes.** The six lines keep, at each place, the latest successor, and at each ring, its phase. Counts that
+  came to a place by different roads merge when they meet, and a ring's brush moves for every arrival whatever sent it, so
+  nothing two back changes what she writes (experiment 9 on the boundary; line 2 makes it so on any ring). Prose needs what
+  the meeting loses: the road a count came by.
 - **Births.** Which way a rest on an inner ring first reaches (a rest on the boundary reaches the next symbol heard; in
   experiment 4 the clock's rests reach the boundary by fiat), contacts between inner rings, new rings, and what sets a ring's
   length.

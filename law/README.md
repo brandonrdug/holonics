@@ -46,9 +46,11 @@ Nothing below starts a training run. Each step ends with its printed lines shown
    counts waiting on that symbol go on with it, a symbol whose place holds no road reaches the next symbol heard, and writing
    lets the brush go, follows her first count to land and stops at a symbol whose pile stays. On the boundary alone she
    writes each symbol's latest successor and goes round a cycle; the page says why.
-7. **Time as place.** Clock rings of lengths that share no factor, moved by the piles of heard symbols, their rests reaching the
-   symbols heard at them, with no experimenter's tick or set back. Derived first: a string as long as the clocks' joint
-   period is written whole.
+7. **What she can hold** (December 7, experiment 9). The time-as-place outcome first written here (a frame of clocks writes a
+   string as long as its joint period) does not follow from the law: a place keeps one road, so a frame of clocks holds as
+   many symbols as it has places, and a ring's phase counts arrivals whatever sent them. Experiment 9 shows the smallest case:
+   after "abcdbe" four times she writes e after "ab" and after "db". The candidate the page points to, counts that keep the road
+   they came by, is derived beside the law and enters it only once chosen.
 8. **She hears the world records the older engine heard**, and is read on the six fixed panels of step 4, beside its eight
    states. This is the first training run, on the processor.
 9. **The card's sweep at arrivals** (the gathering of what waits on many places at once), once step 8 shows the processor's
