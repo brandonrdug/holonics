@@ -75,6 +75,12 @@ u32 net_deal(Net *n, u32 c, u32 k) {
     if (t->n == 0) return 0;
     n->landed = grow(n->landed, &n->landedcap, t->n, sizeof *n->landed);
     n->from = grow(n->from, &n->fromcap, t->n, sizeof *n->from);
+    if (t->n == 1 && k && t->reach[0].depth) { /* one place takes every count of every pass: the pile lands whole */
+        Reach *p = &t->reach[0];
+        p->taken = p->taken + k > p->depth ? (p->taken + k - p->depth - 1) % p->depth + 1 : p->taken + k;
+        place(n, p->ring, p->at)->wait += k, n->landed[0] = (Landing){p->ring, p->at, k};
+        return n->nlanded = 1;
+    }
     for (; k; k--) {
         u32 j = net_next(n, c);
         Reach *p = &t->reach[j];
