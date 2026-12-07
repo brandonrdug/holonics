@@ -6,6 +6,7 @@
 #include <dlfcn.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdint.h>
 #include <string.h>
 
 typedef int Result;                                       /* CUresult: nought is success */
@@ -25,6 +26,7 @@ static struct {
     Result (*free)(u64);
     Result (*put)(u64, const void *, size_t);
     Result (*get)(void *, u64, size_t);
+    Result (*move)(u64, u64, size_t);
     Result (*launch)(Handle, unsigned, unsigned, unsigned, unsigned, unsigned, unsigned, unsigned, Handle, void **, void **);
     Result (*wait)(void);
     Result (*error)(Result, const char **);
@@ -32,8 +34,11 @@ static struct {
 
 enum { MODULES = 16, PROCESSORS = 16 };                   /* CU_DEVICE_ATTRIBUTE_MULTIPROCESSOR_COUNT is 16 */
 
+enum { LANES = 64 };                                      /* kernels the stand-in can hold */
+
 struct Card {
-    void *library;
+    void *library;                                        /* NULL for the stand-in */
+    const CardLane *lane[LANES];
     Handle context, module[MODULES];
     u32 modules, processors;
     char name[128];
@@ -52,7 +57,7 @@ static int bind(void *library) {
         {&cu.init, "cuInit"}, {&cu.count, "cuDeviceGetCount"}, {&cu.device, "cuDeviceGet"}, {&cu.name, "cuDeviceGetName"},
         {&cu.attribute, "cuDeviceGetAttribute"}, {&cu.context, "cuCtxCreate_v2"}, {&cu.destroy, "cuCtxDestroy_v2"},
         {&cu.load, "cuModuleLoadData"}, {&cu.function, "cuModuleGetFunction"}, {&cu.alloc, "cuMemAlloc_v2"},
-        {&cu.free, "cuMemFree_v2"}, {&cu.put, "cuMemcpyHtoD_v2"}, {&cu.get, "cuMemcpyDtoH_v2"}, {&cu.launch, "cuLaunchKernel"},
+        {&cu.free, "cuMemFree_v2"}, {&cu.put, "cuMemcpyHtoD_v2"}, {&cu.get, "cuMemcpyDtoH_v2"}, {&cu.move, "cuMemcpyDtoD_v2"}, {&cu.launch, "cuLaunchKernel"},
         {&cu.wait, "cuCtxSynchronize"}, {&cu.error, "cuGetErrorString"},
     };
     for (size_t i = 0; i < sizeof table / sizeof *table; i++) {
@@ -81,8 +86,19 @@ Card *card_open(const char **why) {
     return c;
 }
 
+u32 card_lane;
+
+Card *card_here(void) {
+    Card *c = calloc(1, sizeof *c);
+    if (!c) { fputs("card: out of memory\n", stderr); exit(1); }
+    snprintf(c->name, sizeof c->name, "the processor, standing in");
+    c->processors = 1;
+    return c;
+}
+
 void card_close(Card *c) {
     if (!c) return;
+    if (!c->library) { free(c); return; }
     check(cu.destroy(c->context), "cuCtxDestroy");
     dlclose(c->library);
     free(c);
@@ -91,7 +107,14 @@ void card_close(Card *c) {
 const char *card_name(const Card *c) { return c->name; }
 u32 card_processors(const Card *c) { return c->processors; }
 
-void card_load(Card *c, const char *module) {
+void card_load(Card *c, const char *module, const CardLane *lanes) {
+    if (!c->library) {
+        for (; lanes && lanes->name; lanes++) {
+            if (c->modules == LANES) { fputs("card: too many kernels for the stand-in\n", stderr); exit(1); }
+            c->lane[c->modules++] = lanes;
+        }
+        return;
+    }
     char path[256];
     snprintf(path, sizeof path, "build/card/%s.ptx", module);
     FILE *f = fopen(path, "rb");
@@ -108,13 +131,52 @@ void card_load(Card *c, const char *module) {
     free(image);
 }
 
-u64 card_alloc(Card *c, size_t size) { (void)c; u64 at; check(cu.alloc(&at, size ? size : 1), "cuMemAlloc"); return at; }
-void card_free(Card *c, u64 at) { (void)c; check(cu.free(at), "cuMemFree"); }
-void card_put(Card *c, u64 at, const void *from, size_t size) { (void)c; check(cu.put(at, from, size), "cuMemcpyHtoD"); }
-void card_get(Card *c, void *to, u64 at, size_t size) { (void)c; check(cu.get(to, at, size), "cuMemcpyDtoH"); }
-void card_wait(Card *c) { (void)c; check(cu.wait(), "cuCtxSynchronize"); }
+u64 card_alloc(Card *c, size_t size) {
+    u64 at;
+    if (!c->library) {
+        void *p = calloc(1, size ? size : 1);
+        if (!p) { fputs("card: out of memory\n", stderr); exit(1); }
+        return (u64)(uintptr_t)p;
+    }
+    check(cu.alloc(&at, size ? size : 1), "cuMemAlloc");
+    return at;
+}
+
+void card_free(Card *c, u64 at) {
+    if (!c->library) free((void *)(uintptr_t)at);
+    else check(cu.free(at), "cuMemFree");
+}
+
+void card_put(Card *c, u64 at, const void *from, size_t size) {
+    if (!size) return;
+    if (!c->library) memcpy((void *)(uintptr_t)at, from, size);
+    else check(cu.put(at, from, size), "cuMemcpyHtoD");
+}
+
+void card_get(Card *c, void *to, u64 at, size_t size) {
+    if (!size) return;
+    if (!c->library) memcpy(to, (const void *)(uintptr_t)at, size);
+    else check(cu.get(to, at, size), "cuMemcpyDtoH");
+}
+
+void card_move(Card *c, u64 to, u64 from, size_t size) {
+    if (!size) return;
+    if (!c->library) memmove((void *)(uintptr_t)to, (const void *)(uintptr_t)from, size);
+    else check(cu.move(to, from, size), "cuMemcpyDtoD");
+}
+
+void card_wait(Card *c) {
+    if (c->library) check(cu.wait(), "cuCtxSynchronize");
+}
 
 void card_launch(Card *c, const char *kernel, u32 blocks, u32 threads, void **args) {
+    if (!c->library) {                                    /* the stand-in: every lane in turn, on this core */
+        u32 k = 0;
+        while (k < c->modules && strcmp(c->lane[k]->name, kernel)) k++;
+        if (k == c->modules) { fprintf(stderr, "card: the stand-in holds no kernel %s\n", kernel); exit(1); }
+        for (u64 lane = 0; lane < (u64)blocks * threads; lane++) card_lane = (u32)lane, c->lane[k]->lane(args);
+        return;
+    }
     Handle f = NULL;
     for (u32 m = 0; m < c->modules && !f; m++)
         if (cu.function(&f, c->module[m], kernel)) f = NULL;

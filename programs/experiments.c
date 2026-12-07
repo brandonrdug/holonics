@@ -10,6 +10,7 @@
  *   experiments scale W    one width alone (to 1024), with the time its hearing and its writing took and each phase, which no file holds
  *   experiments regions .. any of these with every network on the regions schedule
  *   experiments cores ..   the same, its phases split over a thread on each physical core (cores=N: at most N)
+ *   experiments card ..    the same, every contact's wiring (lines 1, 5 and 6) on the card; card=here: the processor stands in
  *
  * Everything here is the experimenter's: the rings and contacts each experiment builds, the tick that stands for a steady stream
  * of arrivals from elsewhere (experiments 1 and 5), and in experiment 4 the clock set back, the boundary's guesses cleared and
@@ -158,8 +159,9 @@ static void deposit_net(Net *n, u32 K) {
     for (u32 i = 0; i < K; i++) net_reach(n, net_contact(n, NONE, 0), net_ring(n, 8, 0, 0), 0, 1);
 }
 
-static void deposit_counts(const Net *n, u32 *changed, u64 *changes) {
+static void deposit_counts(Net *n, u32 *changed, u64 *changes) {
     *changed = 0, *changes = 0;
+    net_home(n);
     for (u32 c = 0; c < n->ncontacts; c++) *changed += n->wiring[c].changed > 0, *changes += n->wiring[c].changed;
 }
 
@@ -448,6 +450,7 @@ static void wide(u32 s, const char *name, u32 laps, const char *kind, const char
                 on += frames[s][(t + 1) % 8][l[e].ring] == '#' ? l[e].count : 0;
                 ahead += frames[s][(t + 2) % 8][l[e].ring] == '#' ? l[e].count : 0;
             }
+        net_home(&n);
         for (u32 c = 0; c < n.ncontacts; c++) held += n.wiring[c].held;
         fprintf(out, "wide %s laps=%u reach=%s dealt=%s writing=superposed figure_on_truth=%u/%u figure_a_frame_early=%u/%u frames=%u "
                "piles/frame=%llu/%u waiting=%u\n", name, laps, kind, together ? "together" : "listed", on, fig, ahead, fig, nf,
@@ -528,6 +531,13 @@ int main(int argc, char **argv) {
     if (argc > 1 && !strncmp(argv[1], "cores", 5)) {      /* cores, or cores=N: the regions schedule split over the cores */
         net_regions = 1, net_crew = crew_open(argv[1][5] == '=' ? (u32)atoi(argv[1] + 6) : 0), argc--, argv++;
         fprintf(stderr, "cores=%u\n", crew_size(net_crew));
+    }
+    if (argc > 1 && !strncmp(argv[1], "card", 4)) {       /* card: the wiring on the card; card=here: on the processor standing in */
+        const char *why = NULL;
+        net_card = !strcmp(argv[1], "card=here") ? card_here() : card_open(&why);
+        if (!net_card) return fprintf(stderr, "experiments: no card: %s\n", why), 2;
+        card_load(net_card, "step", step_lanes), argc--, argv++;
+        fprintf(stderr, "card=%s\n", card_name(net_card));
     }
     if (argc == 2 && !strcmp(argv[1], "time")) { deposit_time(); return 0; }
     if (argc == 2 && !strcmp(argv[1], "wide")) { wides(); return 0; }

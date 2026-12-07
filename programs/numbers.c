@@ -338,7 +338,7 @@ int main(int argc, char **argv) {
     if (on_card) {
         const char *why = NULL;
         if (!(card = card_open(&why))) { fprintf(stderr, "numbers: no card: %s\n", why); return 2; }
-        card_load(card, "planes");
+        card_load(card, "planes", NULL);
     }
     values();
     sums();

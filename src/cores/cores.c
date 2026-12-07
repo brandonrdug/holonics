@@ -21,6 +21,20 @@ struct Crew {
 
 typedef struct { Crew *crew; u32 core; } Seat;
 
+/* How long an idle core spins before it sleeps. Under the thread sanitizer every load of a shared word takes a lock of the
+ * sanitizer's own, and eleven cores polling one word kept the twelfth from ever writing it (the PC, December 7): there they sleep
+ * almost at once. */
+#if defined(__has_feature)
+#if __has_feature(thread_sanitizer)
+#define CHECKED_THREADS 1
+#endif
+#endif
+#ifdef CHECKED_THREADS
+enum { SPIN = 1u << 4 };
+#else
+enum { SPIN = 1u << 14 };
+#endif
+
 static void pause_a_little(void) {
 #if defined(__x86_64__)
     __builtin_ia32_pause();
@@ -61,7 +75,7 @@ static void *sit(void *arg) {
         u32 g;
         for (u32 spin = 0; (g = atomic_load(&c->gen)) == seen; spin++) {
             pause_a_little();
-            if (spin < 1u << 14) continue;
+            if (spin < SPIN) continue;
             pthread_mutex_lock(&c->lock);           /* nothing to do for a while: sleep until the next phase */
             atomic_fetch_add(&c->sleeping, 1u);
             while (atomic_load(&c->gen) == seen) pthread_cond_wait(&c->wake, &c->lock);
