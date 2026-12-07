@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdbit.h>
 #include <string.h>
 
 static void *grow(void *p, u32 *cap, u32 need, size_t size) {
@@ -30,7 +31,7 @@ void net_free(Net *n) {
     for (u32 c = 0; c < n->ncontacts; c++) free(n->contact[c].reach);
     for (u32 r = 0; r < n->nrings; r++) count_free(&n->ring[r].turns), free(n->ring[r].wait), free(n->ring[r].road);
     for (u32 t = 0; t < n->ncores; t++)
-        free(n->core[t].landed), free(n->core[t].from), free(n->core[t].go), free(n->core[t].out), free(n->core[t].born);
+        free(n->core[t].landed), free(n->core[t].from), free(n->core[t].go), free(n->core[t].out), free(n->core[t].born), free(n->core[t].made);
     free(n->core); free(n->order); free(n->key);
     free(n->ring); free(n->place); free(n->contact); free(n->queue); free(n->pend); free(n->pool); free(n->seen); free(n->seg); free(n->lpool); free(n->came);
     memset(n, 0, sizeof *n);
@@ -41,7 +42,7 @@ u32 net_ring(Net *n, u32 len, u32 brush, u32 world) {
     n->ring = grow(n->ring, &n->ringcap, n->nrings, sizeof *n->ring);
     n->ring[r] = (Ring){n->nplaces, len, brush, brush, world, NONE, 0, NONE, 0, {0}, NULL, 0, 0, NONE, NULL, 0, 0};
     n->place = grow(n->place, &n->placecap, n->nplaces + len, sizeof *n->place);
-    for (u32 j = 0; j < len; j++) n->place[n->nplaces + j] = (Place){0, 0, NONE, 0, NONE, NONE};
+    for (u32 j = 0; j < len; j++) n->place[n->nplaces + j] = (Place){0, 0, NONE, 0, NONE, 0, 0};
     HELD_ADD(&n->nplaces, n->nplaces, len, "the places");
     return r;
 }
@@ -261,6 +262,35 @@ static int by_depth(const void *p, const void *q) {
     return a->deepest != b->deepest ? (a->deepest < b->deepest) - (a->deepest > b->deepest) : (a->contact > b->contact) - (a->contact < b->contact);
 }
 
+/* The first of a place's roads from e on that came in by a contact numbered `from` or later: by halving, the roads in their order. */
+static u32 past(const Road *road, u32 e, u32 n, u32 from) {
+    while (e < n) {
+        u32 mid = e + (n - e) / 2;
+        if (road[mid].into < from) e = mid + 1;
+        else n = mid;
+    }
+    return e;
+}
+
+/* The roads a meet made join the place's, all in their contacts' order. A place's roads lie together among its ring's with room for
+ * the power of two at or above their number; when that is passed they move, together, to the end. */
+static void put_roads(Ring *g, Place *x, const Road *made, u32 m) {
+    if (!m) return;
+    u32 have = x->roads, room = have ? stdc_bit_ceil(have) : 0, all = have + m, to = x->road;
+    if (all > room) {
+        to = g->nroad;
+        g->road = grow(g->road, &g->roadcap, g->nroad + stdc_bit_ceil(all), sizeof *g->road);
+        g->nroad += stdc_bit_ceil(all);
+    }
+    const Road *old = have ? g->road + x->road : NULL;
+    Road *d = g->road + to;
+    for (u32 a = have, b = m, z = all; b;)      /* from the back, so the roads can merge where they lie */
+        d[--z] = a && old[a - 1].into > made[b - 1].into ? old[--a] : made[--b];
+    if (to != x->road)
+        for (u32 a = 0; a < have && old[a].into < made[0].into; a++) d[a] = old[a];
+    x->road = to, x->roads = all;
+}
+
 /* Lines 3 and 4. Whatever lies where the brush arrives has met it, landed now or waited. The counts of each road go on by the
  * place's road for it; counts that came by no road, or by one with no way on from here, go by the place's plain road, or stay on a
  * rest. The piles leave the deepest road first, then in the order the roads were made. With `born` (the boundary while listening)
@@ -270,14 +300,16 @@ static void meet(Net *n, Core *h, u32 r, u32 at, u32 born) {
     Ring *g = &n->ring[r];
     if (!x->lying && !x->stray && x->wait == NONE) return;
     settle(g, x);
-    u32 plain, ng = 0, e = x->road, before = NONE;  /* the waits and the roads are both in their contacts' order: one walk */
+    const Road *road = x->roads ? g->road + x->road : NULL; /* the waits and the roads both in their contacts' order: one walk */
+    u32 plain, ng = 0, e = 0;
+    h->nmade = 0;
     HELD_ADD(&plain, x->lying, x->stray, "a plain pile");
     x->lying = x->stray = 0;
     for (u32 w = x->wait; w != NONE; w = g->wait[w].next) {
         u32 k = g->wait[w].count, from = g->wait[w].from, o = NONE;
         if (!k) continue;
-        while (e != NONE && g->road[e].into < from) before = e, e = g->road[e].next;
-        if (e != NONE && g->road[e].into == from) o = g->road[e].out;
+        e = past(road, e, x->roads, from);
+        if (e < x->roads && road[e].into == from) o = road[e].out;
         View v = o != NONE ? look(n, h, o) : (View){0, 0};
         if (v.has) {
             h->go = grow(h->go, &h->gocap, ng + 2, sizeof *h->go);
@@ -286,23 +318,18 @@ static void meet(Net *n, Core *h, u32 r, u32 at, u32 born) {
         }
         HELD_ADD(&plain, plain, k, "a plain pile");
         if (!born) continue;
-        u32 made = NONE;
-        if (o == NONE) {                         /* a road for these counts, its contact made now or, kept, in order later */
-            g->road = grow(g->road, &g->roadcap, g->nroad + 1, sizeof *g->road);
-            g->road[g->nroad] = (Road){from, NONE, e};
-            if (before == NONE) x->road = g->nroad;
-            else g->road[before].next = g->nroad;
-            made = before = g->nroad++;
-        }
+        u32 made = o == NONE;                    /* a road for these counts, its contact made now or, kept, in order later */
+        if (made && !h->keep) o = net_contact(n, NONE, 0), n->contact[o].ring = r;
+        if (made) h->made = grow(h->made, &h->madecap, h->nmade + 1, sizeof *h->made), h->made[h->nmade++] = (Road){from, o};
         if (h->keep) {
             h->born = grow(h->born, &h->borncap, h->nborn + 4, sizeof *h->born);
             u32 *b = h->born + h->nborn;
-            b[0] = h->key, b[1] = r, b[2] = made, b[3] = o, h->nborn += 4;
+            b[0] = h->key, b[1] = r, b[2] = made ? at : NONE, b[3] = made ? from : o, h->nborn += 4;
             continue;
         }
-        if (made != NONE) o = g->road[made].out = net_contact(n, NONE, 0), n->contact[o].ring = r;
         pend_none(n, o);
     }
+    put_roads(g, x, h->made, h->nmade);
     net_clear(n, r, at);
     h->go = grow(h->go, &h->gocap, ng + 1, sizeof *h->go);
     View v = x->out != NONE ? look(n, h, x->out) : (View){0, 0};
@@ -674,7 +701,11 @@ void net_frame(Net *n, const u32 *r, const u32 *at, u32 w, Spread *spread) {
             if (t == n->ncores || n->core[t].born[b] != i) break;
             const u32 *e = n->core[t].born + b;
             u32 o = e[3];
-            if (e[2] != NONE) o = n->ring[e[1]].road[e[2]].out = net_contact(n, NONE, 0), n->contact[o].ring = e[1];
+            if (e[2] != NONE) {                  /* the road made on (ring, place) for its contact in: its own contact, now */
+                const Place *x = place(n, e[1], e[2]);  /* it has the road: the meet put it there */
+                Road *road = n->ring[e[1]].road + x->road;
+                o = road[past(road, 0, x->roads, e[3])].out = net_contact(n, NONE, 0), n->contact[o].ring = e[1];
+            }
             pend_none(n, o);
             b += 4;
         }
