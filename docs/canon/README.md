@@ -88,7 +88,7 @@ were imported on 2026-08-03 from the laboratory, where they began in June–July
 | [THE_AUTHORED_LEVEL](THE_AUTHORED_LEVEL.md) | 2026-08-09 | No authored levels, pins or rigid constants; the instances found and excised. |
 | [THE_CONTAMINANT_PROTOCOL](THE_CONTAMINANT_PROTOCOL.md) | 2026-08-09 | Contaminant species, their identifying conditions and the reading procedure. |
 | [THE_CONTRACT_PROVENANCE](THE_CONTRACT_PROVENANCE.md) | 2026-08-15 | Why each operating-guide rule said what it said at that date. |
-| [THE_CORRESPONDENCE_ATLAS](THE_CORRESPONDENCE_ATLAS.md) | 2026-08-10 | What other fields call the same face; routing only. |
+| [THE_CORRESPONDENCE_ATLAS](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/canon/THE_CORRESPONDENCE_ATLAS.md) | 2026-08-10 | What other fields call the same face; routing only. |
 | [THE_DIALECT](THE_DIALECT.md) | 2026-08-08 | How to read Brandon: measured vocabulary and correction archetypes. |
 | [THE_DOCUMENT_LAW](THE_DOCUMENT_LAW.md) | 2026-09-04 | Where documentation goes and why; its placement convention. |
 | [THE_EXPLORATIVE_FAILURE](THE_EXPLORATIVE_FAILURE.md) | 2026-08-10 | The recurring failure of declaring missing theory before recovering the existing owner. |
@@ -97,7 +97,7 @@ were imported on 2026-08-03 from the laboratory, where they began in June–July
 | [THE_MATHEMATICS_TABLET](THE_MATHEMATICS_TABLET.md) | 2026-08-08 | The spine and reading rule of the mathematics tablets. |
 | [THE_MEASURED_CAPABILITIES](THE_MEASURED_CAPABILITIES.md) | 2026-08-08 | The August evidence index: what executed binaries measured. |
 | [THE_MILLENNIUM_FRAME](THE_MILLENNIUM_FRAME.md) | 2026-08-10 | Six receiver questions and the organ each lands on; interpretation only. |
-| [THE_OWNER_ATLAS](THE_OWNER_ATLAS.md) | 2026-08-13 | Which owner implemented or stated what, at August 13; routing only. |
+| [THE_OWNER_ATLAS](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/canon/THE_OWNER_ATLAS.md) | 2026-08-13 | Which owner implemented or stated what, at August 13; routing only. |
 | [THE_QUOTE_NETWORK](THE_QUOTE_NETWORK.md) | 2026-08-07 | Brandon's quotations by theme: the provenance of each idea. |
 | [THE_REALITY_OF_DIFFERENCE](THE_REALITY_OF_DIFFERENCE.md) | 2026-09-08 | The philosophy: difference is the only thing that is real. |
 | [THE_RECOVERED_LAW](THE_RECOVERED_LAW.md) | 2026-08-07 | Six readings of the frozen laboratory: its bans, dependency graph and corrections. |
