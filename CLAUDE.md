@@ -52,7 +52,7 @@ is never committed); a summary of them does not govern. He is at UTC-8.
 | `lean/` | the Lean package `holonics`: `Holonics` and `HolonicsResearch` |
 | `docs/` | the guides, the canon and the atlas |
 | `research/` | one summary of the records; the rest is at `fd10fe83` |
-| `tools/` | checks, census, run dispatch, rulers |
+| `tools/` | checks, census, run dispatch, world and panel builders |
 
 The last tree before the September 24 reset is `13f8c734`; the tree before the December 6 step back is `fd10fe83`.
 
