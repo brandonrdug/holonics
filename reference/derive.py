@@ -38,7 +38,9 @@ STEADY = ("steady", "runs", "places", "heard", "several", "merged")   # the law,
 
 class Contact:
     """Leaves one place; reaches places, each with a depth; deals a pile one count at a time over them in passes, a place taking as
-    many counts in a round as its depth. Under `runs` (set aside) a place takes its counts of a round one after another instead."""
+    many counts in a round as its depth. Places taken at the same moment have no order among them: in a pass they take their
+    counts together, one each, and a remainder too few for them waits at the contact for its next pile. Under `runs` (set aside)
+    a place takes its counts of a round one after another instead."""
 
     def __init__(self, name, reach, runs=False, id=0):
         self.name, self.runs, self.id = name, runs, id
@@ -49,6 +51,9 @@ class Contact:
         self.left = reach[0][1] if reach else 0      # under `runs`: the counts left in the run at the place it is on
         self.wait = defaultdict(int)     # its counts waiting on each place
         self.gap = {}                    # the distance ahead at which its counts last landed on each place
+        self.moment = {p: m for m, (p, _) in enumerate(reach)}   # when each place was taken: a list given is taken in its order
+        self.moments = len(reach)
+        self.held = 0                    # a remainder too few for the places it came to, waiting at the contact
 
     def next(self):
         """The first place from its position that has not taken its depth this round; when every place has, a new round."""
@@ -61,16 +66,22 @@ class Contact:
 
     def deal(self, k):
         landed = defaultdict(int)
-        for _ in range(k if self.order else 0):
+        k, self.held = k + self.held, 0
+        while k and self.order:
             j = self.i if self.runs else self.next()
-            p = self.order[j]
-            self.taken[p] = self.taken.get(p, 0) + 1
-            self.wait[p] += 1
-            landed[p] += 1
-            self.left -= 1
+            same = [q for q in self.order if self.moment[q] == self.moment[self.order[j]]]   # taken at one moment with it
+            level = [self.order[j]] if self.runs else [q for q in same if self.taken.get(q, 0) < self.depth[q]]
+            if k < len(level):
+                break
+            for p in level:
+                self.taken[p] = self.taken.get(p, 0) + 1
+                self.wait[p] += 1
+                landed[p] += 1
+            k, self.left = k - len(level), self.left - 1
             if not self.runs or self.left == 0:
-                self.i = (j + 1) % len(self.order)
+                self.i = (self.order.index(same[-1]) + 1) % len(self.order)
                 self.left = self.depth[self.order[self.i]]
+        self.held = k
         return landed
 
     def let_go(self, p):
@@ -83,10 +94,14 @@ class Contact:
         self.i = (self.i - (j < self.i)) % len(self.order) if self.order else 0
         self.left = self.depth[self.order[self.i]] if self.order and on else self.left if self.order else 0
 
-    def take(self, p):
-        self.depth[p] = 1
-        self.order.append(p)
-        if len(self.order) == 1:
+    def take(self, *ps):
+        """Reach the places ps, all at one moment."""
+        self.moments += 1
+        for p in ps:
+            self.moment[p] = self.moments
+            self.depth[p] = 1
+            self.order.append(p)
+        if len(self.order) == len(ps):
             self.left = 1
 
 
@@ -360,8 +375,8 @@ class Net:
             for x in xs:
                 self.judge(c, landed, x, reach=())
             if self.learn and not c.order:
-                for y in scope(c, xs):
-                    c.take(y)
+                for ys in scope(c, xs):
+                    c.take(*ys)
                 self.changed[c.name] += 1
         self.pending = []
         self.heard += 1
@@ -633,39 +648,41 @@ def loops(ds, rule="steady"):
     return f"loop {','.join(map(str, ds))} starts={len(starts)} holds={holds} passes_in_1000_ticks={','.join(map(str, sorted(laps))) or '-'} learning_off={off[0]}"
 
 
-def scope_of(kind):
+def scope_of(kind, dealt="together"):
     """Where a contact on a wide boundary reaches when it holds no place: on its own receptor, on its receptor and its two
-    neighbours, or on every receptor."""
+    neighbours, or on every receptor. `together`: outward from its own receptor, the places at one distance taken at one moment,
+    both ways at once. `listed` (the reading before): one at a time in the receptors' order, which a remainder then follows."""
     def scope(c, xs):
         i = c.src[0][1] if c.src is not None and type(c.src[0]) is tuple else None
-        if kind == "all" or i is None:
-            return xs
-        if kind == "near":
-            return xs[max(i - 1, 0):i + 2]
-        return [xs[i]]
+        got = xs if kind == "all" or i is None else xs[max(i - 1, 0):i + 2] if kind == "near" else [xs[i]]
+        if dealt == "listed" or i is None:
+            return [[y] for y in got]
+        return [t for t in ([y for y in got if y[0][1] in (i - r, i + r)] for r in range(len(xs))) if t]   # r receptors away
     return scope
 
 
-def wide(name, frames, laps, kind, writing="first", most=8):
+def wide(name, frames, laps, kind, writing="first", most=8, dealt="listed"):
     """Experiment 10 (proposed). A wide boundary of as many receptors as a frame is long, each a ring of 256 places whose brush the
     world sets, all at once each frame. She hears the frames `laps` times and the first frame once more, then writes. Reported: the
     receptors she wrote right of those written against the stream's own continuation, the frames whole, the roads that reach and
-    the places they hold, the piles dealt per frame heard, and the first frames she wrote."""
+    the places they hold, the piles dealt per frame heard, and the first frames she wrote; when nothing is picked, the counts
+    standing on "#" and the remainders waiting at contacts when she stops."""
     w = len(frames[0])
     n = Net()
     for i in range(w):
         n.ring((WORLD, i), 256)
     heard = frames * laps + frames[:1]
     for f in heard:
-        n.hear_frame(f, scope_of(kind))
+        n.hear_frame(f, scope_of(kind, dealt))
     piles = n.piles
     if writing == "superposed":
         amp = n.write_superposed(most)
         figure = [sum(k for p, k in f.items() if p[1] == ord("#")) for f in amp]
         on = [sum(k for p, k in f.items() if p[1] == ord("#") and frames[(t + 1) % len(frames)][p[0][1]] == "#") for t, f in enumerate(amp)]
         ahead = [sum(k for p, k in f.items() if p[1] == ord("#") and frames[(t + 2) % len(frames)][p[0][1]] == "#") for t, f in enumerate(amp)]
-        return (f"wide {name} laps={laps} reach={kind} writing=superposed figure_on_truth={sum(on)}/{sum(figure)} "
-                f"figure_a_frame_early={sum(ahead)}/{sum(figure)} frames={len(amp)} piles/frame={piles}/{len(heard)}")
+        return (f"wide {name} laps={laps} reach={kind} dealt={dealt} writing=superposed figure_on_truth={sum(on)}/{sum(figure)} "
+                f"figure_a_frame_early={sum(ahead)}/{sum(figure)} frames={len(amp)} piles/frame={piles}/{len(heard)} "
+                f"waiting={sum(c.held for c in n.contacts)}")
     wrote = n.write_frames(w, most, writing)
     truth = [frames[(1 + t) % len(frames)] for t in range(len(wrote))]
     right = sum(a == b for f, g in zip(wrote, truth) for a, b in zip(f, g))
@@ -685,15 +702,16 @@ def wides():
     """Experiment 10 (proposed, not the law): a bar moving right, the same bar moving left, and two bars crossing, under each
     reach and writing rule. The receptors meet in their order 0 to 7, so a rule that writes one direction and not its mirror has
     taken that order as a direction. Superposed writing picks nothing: what is read is how many of her counts stand on "#" where
-    the stream's next frame has its bar ("figure_on_truth"), and where the frame after it has ("a_frame_early")."""
+    the stream's next frame has its bar ("figure_on_truth"), and where the frame after it has ("a_frame_early"). Its reach is
+    taken in the receptors' order (`listed`), whose remainders keep a direction, or outward, a distance at a moment (`together`)."""
     for name, frames in (("right", RIGHT), ("left", LEFT), ("cross", CROSS)):
         for kind in ("own", "near", "all"):
             for writing in ("first", "most"):
                 print(wide(name, frames, 4, kind, writing))
-    for name, frames in (("right", RIGHT), ("mirror", MIRROR), ("cross", CROSS)):
-        for kind in ("own", "near", "all"):
-            for laps in (4, 8):
-                print(wide(name, frames, laps, kind, "superposed"))
+    for dealt in ("listed", "together"):
+        for name, frames in (("right", RIGHT), ("mirror", MIRROR), ("cross", CROSS)):
+            for kind in ("own", "near", "all"):
+                print(wide(name, frames, 8, kind, "superposed", dealt=dealt))
 
 
 TEXT = "copy this string whole, please."
