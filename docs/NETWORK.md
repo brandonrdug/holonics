@@ -66,8 +66,10 @@ piles at 8 receptors, 680 at 32, 10,000 at 128 and 40,000 at 256 (`SCALE.txt` to
    arrivals, with the port and the parity harness. The cores built December 7: a segment's deal and judging split by contact,
    its waits and meets by ring, a frame's judging by contact and its meets by ring; every line the same on any number of cores.
    The bookkeeping between phases is split too: each core takes a run of the queue, of the boundary's pending and of a frame's
-   births, placed where the runs before it end; a boundary landing goes to the core that holds its ring; the grouping by contact
-   is a radix sort on every core; and a run of dealing or wear is of equal work, not of equal count.
+   births, placed where the runs before it end; a boundary landing, and on a frame a count that loses its road, goes to the core
+   that holds its ring; a contact that outgrows its room is moved by the core that judged it; the grouping by contact is a radix
+   sort on every core; and a run of dealing or wear is of equal work, not of equal count. The PC's 12 cores, 256 receptors:
+   1.24 s, against 5.5 s on one.
    For the card, a contact is two halves: its wiring (lines 1, 5 and 6: reaches, depths, its place in the round, in one pool;
    [`step/wiring.h`](../src/step/wiring.h), plain C both media run), which lives on the card, and its road record (lines 2 to 4:
    the segment, the counts carried, its wiring as last told), which stays with the rings on the cores. The card deals a segment's
