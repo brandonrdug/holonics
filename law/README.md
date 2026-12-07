@@ -29,7 +29,7 @@ Nothing below starts a training run. Each step ends with its printed lines shown
      factor, and not with K: a million within twice a hundred thousand.
 
    Measured the same day on a four-core 2.1 GHz Xeon, three runs of three holds: through one, 26 to 38 ns a step at every
-   size (52 once, in a first hold); through each, 25 to 31 ns to ten thousand contacts, 28 to 47 at a hundred thousand and 36
+   size (50 and 52 in the first holds of one run); through each, 25 to 31 ns to ten thousand contacts, 28 to 47 at a hundred thousand and 36
    to 46 at a million. The counts are as derived. The reference, which scans every contact at a meeting, takes 6, 36 and
    339 µs a step at a hundred, a thousand and ten thousand.
 3. **The open choices, each as an experiment with its outcome derived first** in `derive.py`, then run in C: the distance at the
