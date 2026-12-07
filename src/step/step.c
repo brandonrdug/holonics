@@ -842,6 +842,7 @@ static void run_regions(Net *n) {
             n->mark[c] = n->segno;
         }
         n->seg = grow(n->seg, &n->segcap, S, sizeof *n->seg);
+        for (u32 t = 0; t < n->ncores; t++) n->core[t].nl = 0; /* a core given no part of a phase counts nothing */
         crew_run(n->crew, S, queue_part, n);
         for (u32 t = 0, run; t < n->ncores; t++) run = n->core[t].nl, n->core[t].nl = nl, HELD_ADD(&nl, nl, run, "a segment's landings");
         crew_run(n->crew, S, room_part, n);
@@ -1123,7 +1124,6 @@ static void frame_meet_part(void *ctx, u32 t, u32 from, u32 to) {
         b[0] = i, b[1] = f->r[i], b[2] = c == NONE ? f->at[i] : NONE, b[3] = c, h->nborn += 4;
     }
     h->keep = 0;
-    h->makes = 0;
     for (u32 b = 0; b < h->nborn; b += 4) h->makes += h->born[b + 2] != NONE;
 }
 
@@ -1170,6 +1170,7 @@ void net_frame(Net *n, const u32 *r, const u32 *at, u32 w, Spread *spread) {
     u32 groups = 0;                              /* the pending landings by contact, each contact's in the order they pended */
     crew_run(n->crew, n->npend, key_part, n);
     by_upper(n, n->npend, n->ncontacts);
+    for (u32 t = 0; t < n->ncores; t++) n->core[t].starts = 0;
     crew_run(n->crew, n->npend, starts_part, n);
     for (u32 t = 0, k; t < n->ncores; t++) k = n->core[t].starts, n->core[t].starts = groups, groups += k;
     crew_run(n->crew, n->npend, group_part, n);
@@ -1196,6 +1197,7 @@ void net_frame(Net *n, const u32 *r, const u32 *at, u32 w, Spread *spread) {
     n->npend = n->npool = 0;
     fresh(n);
     for (u32 i = 0; i < w; i++) HELD_ADD(&place(n, r[i], at[i])->lying, place(n, r[i], at[i])->lying, 1u, "a pile lying on a place");
+    for (u32 t = 0; t < n->ncores; t++) n->core[t].makes = 0;
     crew_run(n->crew, w, frame_meet_part, &f);
     spent(n, NET_FRAME_MEET, &t);
     u32 makes = 0, pends = 0, piles = 0;        /* in the rings' order (each core took a run of them): roads made, reaches */

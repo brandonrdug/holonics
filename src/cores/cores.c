@@ -9,7 +9,7 @@
 #include <stdlib.h>
 
 struct Crew {
-    u32 n, *cpu;
+    u32 n, *cpu, spin;                           /* spin: how long an idle core spins before it sleeps */
     pthread_t *thread;
     pthread_mutex_t lock;
     pthread_cond_t wake;
@@ -90,7 +90,7 @@ static void *sit(void *arg) {
         u32 g;
         for (u32 spin = 0; (g = atomic_load(&c->gen)) == seen; spin++) {
             pause_a_little();
-            if (spin < SPIN) continue;
+            if (spin < c->spin) continue;
             pthread_mutex_lock(&c->lock);           /* nothing to do for a while: sleep until the next phase */
             atomic_fetch_add(&c->sleeping, 1u);
             while (atomic_load(&c->gen) == seen) pthread_cond_wait(&c->wake, &c->lock);
@@ -109,11 +109,14 @@ Crew *crew_open(u32 want) {
     cpu_set_t may;
     if (sched_getaffinity(0, sizeof may, &may)) { CPU_ZERO(&may); CPU_SET(0, &may); }
     Crew *c = calloc(1, sizeof *c);
-    c->cpu = calloc(CPU_SETSIZE, sizeof *c->cpu);
+    c->cpu = calloc(CPU_SETSIZE + (size_t)want, sizeof *c->cpu);
     if (!c->cpu) { fputs("cores: out of memory\n", stderr); exit(1); }
     for (u32 cpu = 0; cpu < CPU_SETSIZE && (!want || c->n < want); cpu++)
         if (CPU_ISSET(cpu, &may) && first_sibling(cpu) == cpu) c->cpu[c->n++] = cpu;
     if (!c->n) c->cpu[c->n++] = 0;
+    c->spin = SPIN;
+    for (u32 cores = c->n; c->n < want; c->n++) c->cpu[c->n] = c->cpu[c->n % cores], c->spin = 0; /* more than there are: round
+                                                  * again, and a core idle sleeps at once, for the core it shares */
     c->thread = calloc(c->n, sizeof *c->thread);
     pthread_mutex_init(&c->lock, NULL);
     pthread_cond_init(&c->wake, NULL);
@@ -143,7 +146,9 @@ void crew_weighed(Crew *c, u32 parts, Weight *before, Part *part, void *ctx) {
         pthread_mutex_unlock(&c->lock);
     }
     work(c, 0);
-    while (atomic_load(&c->done) != c->n - 1) pause_a_little();
+    while (atomic_load(&c->done) != c->n - 1)
+        if (c->spin) pause_a_little();
+        else sched_yield();
 }
 
 void crew_close(Crew *c) {
