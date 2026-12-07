@@ -11,6 +11,8 @@
  *   experiments regions .. any of these with every network on the regions schedule
  *   experiments cores ..   the same, its phases split over a thread on each physical core (cores=N: at most N)
  *   experiments card ..    the same, every contact's wiring (lines 1, 5 and 6) on the card; card=here: the processor stands in
+ *   experiments trip=DIR ..  the same, every network gone to a store in DIR and back after each pile sent, symbol and frame
+ *   experiments store W DIR   her state after a bar crossed W receptors, to a store in DIR and back: its size and times
  *
  * Everything here is the experimenter's: the rings and contacts each experiment builds, the tick that stands for a steady stream
  * of arrivals from elsewhere (experiments 1 and 5), and in experiment 4 the clock set back, the boundary's guesses cleared and
@@ -18,6 +20,7 @@
  */
 #define _POSIX_C_SOURCE 200809L
 #include "step/step.h"
+#include "store/store.h"
 
 #include <stdbit.h>
 #include <stdio.h>
@@ -525,6 +528,52 @@ static void scale(u32 from, u32 to, int timed) {
         }
 }
 
+/* Her state after the bar has crossed w receptors twice, to a store in `dir` and back (src/store): the octets it takes packed at
+ * its widths against the words it is kept in, the time to write and read it, and whether the network read back writes the same
+ * frames as the one that never stopped. Times are the drive's and no file holds them. */
+static int stored(u32 w, const char *dir) {
+    scope = "near", together = 0;
+    static u32 r[WIDEST], at[WIDEST];
+    char path[4096];
+    snprintf(path, sizeof path, "%s/bar-%u.store", dir, w);
+    Net n, back;
+    net_init(&n, 1);
+    n.regions = 1;
+    for (u32 i = 0; i < w; i++) r[i] = net_ring(&n, 256, 0, 1);
+    for (u32 t = 0; t < 2 * w + 1; t++) {
+        for (u32 j = 0; j < w; j++) at[j] = j == t % w ? '#' : '.';
+        net_frame(&n, r, at, w, spread);
+    }
+    u64 t0 = now_ns(), octets = net_store(&n, path), t1 = now_ns();
+    net_load(&back, path);
+    u64 t2 = now_ns(), words = 0, packed = 0;
+    const char *why;
+    Store *s = store_open(path, NULL, &why);
+    if (!s) return fprintf(stderr, "store: %s: %s\n", path, why), 1;
+    for (u32 j = 0, width, word; j < store_tensors(s); j++) {
+        u64 k;
+        store_tensor(s, j, &k, &width, &word);
+        words += k * word / 8, packed += (k * width + 63) / 64 * 8;
+    }
+    store_end(s);
+    Landing *f = malloc((size_t)16 * w * 256 * sizeof *f);
+    u32 size[16], m = net_write_superposed(&n, 8, f, size), mb = net_write_superposed(&back, 8, f + (size_t)8 * w * 256, size + 8);
+    u32 same = m == mb;
+    for (u32 t = 0, e = 0; same && t < m; e += size[t], t++) {
+        same = size[t] == size[8 + t];
+        for (u32 i = 0; same && i < size[t]; i++) {
+            const Landing *a = f + e + i, *b = f + (size_t)8 * w * 256 + e + i;
+            same = a->ring == b->ring && a->at == b->at && a->count == b->count;
+        }
+    }
+    fprintf(out, "store bar receptors=%u contacts=%u reaches=%u octets=%llu values=%llu words=%llu write_ns=%llu read_ns=%llu same=%u\n", w,
+            n.ncontacts, n.nreach, (unsigned long long)octets, (unsigned long long)packed, (unsigned long long)words,
+            (unsigned long long)(t1 - t0), (unsigned long long)(t2 - t1), same);
+    free(f);
+    net_free(&n), net_free(&back);
+    return !same;
+}
+
 int main(int argc, char **argv) {
     out = stdout;
     if (argc > 1 && !strcmp(argv[1], "regions")) net_regions = 1, argc--, argv++;
@@ -538,6 +587,12 @@ int main(int argc, char **argv) {
         if (!net_card) return fprintf(stderr, "experiments: no card: %s\n", why), 2;
         card_load(net_card, "step", step_lanes), argc--, argv++;
         fprintf(stderr, "card=%s\n", card_name(net_card));
+    }
+    if (argc > 1 && !strncmp(argv[1], "trip=", 5)) net_trip = argv[1] + 5, argc--, argv++; /* every network to a store and back */
+    if (argc == 4 && !strcmp(argv[1], "store")) {
+        u32 w = (u32)atoi(argv[2]);
+        if (w < 1 || w > WIDEST) return fprintf(stderr, "store: a width from 1 to %u\n", WIDEST), 2;
+        return stored(w, argv[3]);
     }
     if (argc == 2 && !strcmp(argv[1], "time")) { deposit_time(); return 0; }
     if (argc == 2 && !strcmp(argv[1], "wide")) { wides(); return 0; }

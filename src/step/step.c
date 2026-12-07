@@ -945,7 +945,7 @@ void net_run(Net *n) {
     }
 }
 
-void net_send(Net *n, u32 c, u32 k) { push(n, c, k); net_run(n); }
+void net_send(Net *n, u32 c, u32 k) { push(n, c, k); net_run(n); net_round_trip(n); }
 
 /* Listening. The world sets the boundary's brush on a symbol, which judges the landings that waited for it, and one new count
  * enters there. What waited on the symbol meets it and goes on with it, each road by its own. A road with no way on from the
@@ -958,6 +958,7 @@ void net_hear(Net *n, u32 r, u32 at) {
     u32 c = place(n, r, at)->out;
     if (n->learn && (c == NONE || n->wiring[c].n == 0)) pend_none(n, c == NONE ? net_contact(n, r, at) : c);
     net_run(n);
+    net_round_trip(n);
 }
 
 /* Writing. The world lets the brush go. The first of her counts to land sets it, and that symbol goes on as a heard symbol does,
@@ -973,6 +974,7 @@ u32 net_write(Net *n, u32 r, u32 *out, u32 most) {
         out[w++] = at;
         net_meet(n, r, at);
         net_run(n);
+        net_round_trip(n);
     }
     n->npend = n->npool = 0;
     return w;
@@ -1220,6 +1222,7 @@ void net_frame(Net *n, const u32 *r, const u32 *at, u32 w, Spread *spread) {
     n->inflight += piles;
     spent(n, NET_COMMIT, &t);
     net_run(n);
+    net_round_trip(n);
 }
 
 u32 net_write_frames(Net *n, const u32 *r, u32 w, u32 most, u32 by_most, u32 *out) {
@@ -1242,6 +1245,7 @@ u32 net_write_frames(Net *n, const u32 *r, u32 w, u32 most, u32 by_most, u32 *ou
         for (u32 i = 0; i < w; i++)
             if (x[i] != NONE) n->ring[r[i]].brush = x[i], net_meet(n, r[i], x[i]);
         net_run(n);
+        net_round_trip(n);
     }
     n->npend = n->npool = 0;
     return f;
@@ -1271,6 +1275,7 @@ u32 net_write_superposed(Net *n, u32 most, Landing *frame, u32 *size) {
         n->npend = n->npool = 0;
         for (u32 s = 0; s < m; s++) net_meet(n, frame[s].ring, frame[s].at);
         net_run(n);
+        net_round_trip(n);
         frame += m;
     }
     n->npend = n->npool = 0;

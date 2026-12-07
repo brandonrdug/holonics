@@ -158,4 +158,13 @@ void net_frame(Net *n, const u32 *r, const u32 *at, u32 w, Spread *spread);
 u32 net_write_frames(Net *n, const u32 *r, u32 w, u32 most, u32 by_most, u32 *out);
 u32 net_write_superposed(Net *n, u32 most, Landing *frame, u32 *size);
 
+/* The network to a store on a drive and back (stored.c, src/store): every pool as it lies, each field a tensor packed at the width
+ * its values need, so the run goes on as if it had not stopped. Each returns the store's octets. A store is written new, never
+ * over. Under net_trip, the experimenter's, the network goes to a store in that directory and comes back after every pile sent,
+ * symbol heard or written and frame, which must change no line an experiment prints. */
+u64 net_store(Net *n, const char *path);
+u64 net_load(Net *n, const char *path);        /* into a network not made, or freed */
+void net_round_trip(Net *n);
+extern const char *net_trip;
+
 #endif
