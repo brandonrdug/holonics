@@ -68,6 +68,8 @@ typedef struct {                                  /* what one core holds while i
     u32 *inner;       u32 ninner, innercap;       /* the piles of its run that landed on an inner ring */
     Box *box;                                     /* the boundary landings of its run, for each core that takes their rings */
     u32 *seen;        u32 nseen, seencap;         /* the boundary places on its rings that her counts landed on first now */
+    u32 *moves;       u32 nmoves, movescap, moved, move_at; /* (contact, room) of its contacts that outgrow their room, the
+                                                  * room they take together, and where in the reach pool it starts */
     u32 makes, made_at, reach_at, queue_at;       /* a frame's run of rings: the contacts it makes, and where they and its piles go */
     u32 *takes;       u32 ntakes, takescap;       /* places a contact takes while the cores judge a frame, (contact, m, rings, places),
                                                   * m nought for one more judged: made in order after */

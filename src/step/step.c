@@ -34,7 +34,7 @@ void net_free(Net *n) {
     for (u32 r = 0; r < n->nrings; r++) count_free(&n->ring[r].turns), free(n->ring[r].wait), free(n->ring[r].road);
     for (u32 t = 0; t < n->ncores; t++)
         free(n->core[t].landed), free(n->core[t].from), free(n->core[t].go), free(n->core[t].spare), free(n->core[t].out), free(n->core[t].born), free(n->core[t].made), free(n->core[t].takes),
-            free(n->core[t].bare), free(n->core[t].inner), free(n->core[t].seen);
+            free(n->core[t].bare), free(n->core[t].moves), free(n->core[t].inner), free(n->core[t].seen);
     for (u32 t = 0; t < n->ncores; t++)
         for (u32 u = 0; n->core[t].box && u < n->ncores; u++) free(n->core[t].box[u].bound);
     for (u32 t = 0; t < n->ncores; t++) free(n->core[t].box);
@@ -526,21 +526,55 @@ void net_judge(Net *n, u32 c, const Landing *l, u32 nl, u32 r, u32 at) {
 
 /* At the boundary a count that landed where the world did not come has lost its road: it waits there as a plain count. With r
  * NONE, on every ring the world set in the frame just heard, where its brush stands. */
+static void stray(Net *n, u32 c, Landing l) {    /* c's counts that landed at l and wait there lose their road */
+    Place *x = place(n, l.ring, l.at);
+    Wait *pool = n->ring[l.ring].wait;
+    u32 left = l.count;
+    for (u32 w = x->wait; w != NONE && left; w = pool[w].next)
+        if (pool[w].from == c) {
+            u32 k = left < pool[w].count ? left : pool[w].count;
+            pool[w].count -= k, left -= k;
+            HELD_ADD(&x->stray, x->stray, k, "a stray pile");
+        }
+}
+
 static void lose_way(Net *n, u32 r, u32 at) {
     for (u32 j = 0; j < n->npend; j++)
         for (u32 e = n->pend[j].from; e < n->pend[j].from + n->pend[j].n; e++) {
             const Ring *g = &n->ring[n->pool[e].ring];
             if (r == NONE ? g->heard != n->frames || n->pool[e].at == g->brush : n->pool[e].ring != r || n->pool[e].at == at) continue;
-            Place *x = place(n, n->pool[e].ring, n->pool[e].at);
-            Wait *pool = n->ring[n->pool[e].ring].wait;
-            u32 left = n->pool[e].count;
-            for (u32 w = x->wait; w != NONE && left; w = pool[w].next)
-                if (pool[w].from == n->pend[j].contact) {
-                    u32 k = left < pool[w].count ? left : pool[w].count;
-                    pool[w].count -= k, left -= k;
-                    HELD_ADD(&x->stray, x->stray, k, "a stray pile");
-                }
+            stray(n, n->pend[j].contact, n->pool[e]);
         }
+}
+
+/* The same when the world sets a frame, on the cores: each takes a run of the pending, and sends a landing whose ring the world set
+ * elsewhere to the core that holds the ring, which takes them in the order they came. A wait loses the same counts in any order. */
+static void lose_part(void *ctx, u32 t, u32 from, u32 to) {
+    Net *n = ctx;
+    Core *h = &n->core[t];
+    if (!h->box) {
+        h->box = calloc(n->ncores, sizeof *h->box);
+        if (!h->box) { fputs("step: out of memory\n", stderr); exit(1); }
+    }
+    for (u32 j = from; j < to; j++)
+        for (u32 e = n->pend[j].from; e < n->pend[j].from + n->pend[j].n; e++) {
+            Landing l = n->pool[e];
+            const Ring *g = &n->ring[l.ring];
+            if (g->heard != n->frames || l.at == g->brush) continue;
+            Box *b = &h->box[l.ring % n->ncores];
+            b->bound = grow(b->bound, &b->cap, b->n + 1, sizeof *b->bound);
+            b->bound[b->n++] = (Bound){n->pend[j].contact, l};
+        }
+}
+
+static void stray_part(void *ctx, u32 t, u32 from, u32 to) {
+    Net *n = ctx;
+    (void)from, (void)to;
+    for (u32 u = 0; u < n->ncores; u++) {
+        Box *b = n->core[u].box ? &n->core[u].box[t] : NULL;
+        for (u32 e = 0; b && e < b->n; e++) stray(n, b->bound[e].contact, b->bound[e].l);
+        if (b) b->n = 0;
+    }
 }
 
 static void pend(Net *n, u32 c, const Landing *landed, u32 nl) {
@@ -1009,6 +1043,30 @@ static void reach_part(void *ctx, u32 t, u32 from, u32 to) { /* line 6: contacts
     taking = &n->core[t];
     for (u32 q = from; q < to; q++) f->spread(n, n->bare[q], f->r, f->at, f->w), staged(taking, n->bare[q], NULL, NULL, 0);
     taking = NULL;
+    Core *h = &n->core[t];                       /* the room its contacts need for what they took, all at once */
+    for (u32 e = 0, last = NONE; e < h->ntakes; e += 2 + 2 * h->takes[e + 1]) {
+        u32 c = h->takes[e], all = 0, need, cap;
+        for (u32 g = e; c != last && g < h->ntakes && h->takes[g] == c; g += 2 + 2 * h->takes[g + 1]) all += h->takes[g + 1];
+        last = c;
+        HELD_ADD(&need, n->wiring[c].n, all, "a contact's places");
+        if (need <= n->wiring[c].cap) continue;
+        if (!(cap = stdc_bit_ceil(need))) refuse("a contact's room");
+        h->moves = grow(h->moves, &h->movescap, h->nmoves + 2, sizeof *h->moves);
+        h->moves[h->nmoves++] = c, h->moves[h->nmoves++] = cap;
+        HELD_ADD(&h->moved, h->moved, cap, "the reach pool");
+    }
+}
+
+static void move(Net *n, Core *h) {               /* its contacts' rooms, from h->move_at on: their reaches move there */
+    for (u32 e = 0; e < h->nmoves; e += 2) {
+        Wiring *k = &n->wiring[h->moves[e]];
+        u32 to = h->move_at, cap = h->moves[e + 1];
+        h->move_at += cap;
+        if (n->away) order(n, h->moves[e], ORDER_MOVE, to, cap, 0);
+        else memcpy(n->reach + to, n->reach + k->first, (size_t)k->n * sizeof *n->reach);
+        k->first = to, k->cap = cap;
+    }
+    h->nmoves = h->moved = 0;
 }
 
 static void take_part(void *ctx, u32 t, u32 from, u32 to) { /* the takes core t kept, made in order */
@@ -1016,6 +1074,7 @@ static void take_part(void *ctx, u32 t, u32 from, u32 to) { /* the takes core t 
     (void)t;
     for (u32 q = from; q < to; q++) {
         Core *h = &n->core[q];
+        if (!n->away) move(n, h);
         for (u32 e = 0; e < h->ntakes; e += 2 + 2 * h->takes[e + 1]) {
             u32 c = h->takes[e], m = h->takes[e + 1];
             if (m) net_take(n, c, h->takes + e + 2, h->takes + e + 2 + m, m);
@@ -1081,7 +1140,8 @@ void net_frame(Net *n, const u32 *r, const u32 *at, u32 w, Spread *spread) {
     u64 t = clock_ns();
     HELD_ADD(&n->frames, n->frames, 1u, "the frames heard");
     for (u32 i = 0; i < w; i++) n->ring[r[i]].brush = at[i], n->ring[r[i]].heard = n->frames;
-    lose_way(n, NONE, 0);
+    crew_run(n->crew, n->npend, lose_part, n);
+    crew_run(n->crew, n->ncores, stray_part, n);
     spent(n, NET_LOSE, &t);
     n->order = grow(n->order, &n->ordercap, 2 * n->npend + 1, sizeof *n->order);
     n->key = grow(n->key, &n->keycap, n->npend, sizeof *n->key);
@@ -1103,17 +1163,13 @@ void net_frame(Net *n, const u32 *r, const u32 *at, u32 w, Spread *spread) {
     for (u32 t = 0, m = 0; t < n->ncores; m += n->core[t].nbare, n->core[t].nbare = 0, t++)
         if (n->core[t].nbare) memcpy(n->bare + m, n->core[t].bare, (size_t)n->core[t].nbare * sizeof *n->bare);
     crew_run(n->crew, nbare, reach_part, &f);
-    for (u32 t = 0; t < n->ncores; t++) {      /* room for what they took, a contact's all at once, in the contacts' order */
-        const Core *h = &n->core[t];
-        for (u32 e = 0, last = NONE; e < h->ntakes; e += 2 + 2 * h->takes[e + 1]) {
-            u32 c = h->takes[e], all = 0;
-            for (u32 f = e; c != last && f < h->ntakes && h->takes[f] == c; f += 2 + 2 * h->takes[f + 1]) all += h->takes[f + 1];
-            if (all) room(n, c, all);
-            last = c;
-        }
-    }
-    if (n->away)                                 /* the takes become orders, in the contacts' order */
+    u32 moved = 0;                               /* room for what they took at the pool's end, in the contacts' order */
+    for (u32 t = 0; t < n->ncores; t++) n->core[t].move_at = moved, HELD_ADD(&moved, moved, n->core[t].moved, "the reach pool");
+    for (u32 t = 0, at = pool_room(n, moved); t < n->ncores; t++) n->core[t].move_at += at;
+    if (n->away) {                               /* the moves and the takes become orders, in the contacts' order */
+        for (u32 t = 0; t < n->ncores; t++) move(n, &n->core[t]);
         for (u32 t = 0; t < n->ncores; t++) take_part(n, t, t, t + 1);
+    }
     else crew_run(n->crew, n->ncores, take_part, n); /* each core makes its own contacts' takes, in the room made */
     spent(n, NET_REACH, &t);
     n->npend = n->npool = 0;
