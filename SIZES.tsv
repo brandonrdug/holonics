@@ -6,9 +6,9 @@ engine_lines	87763	every tracked line under crates/engine, crates/engine-cuda an
 level_lines	9106	every tracked line under crates/hnn and crates/hnn-card
 tools_files	57	tracked files under tools/
 tools_lines	10937	every tracked line under tools/
-guides_octets	356266	docs/ outside docs/atlas
+guides_octets	357670	docs/ outside docs/atlas
 atlas_rows	4524	lines of docs/atlas/*.tsv
 records_files	2	tracked files under research/records
 research_octets	14545	everything tracked under research/
 lean_lines	766917	lines of lean/**/*.lean
-law_lines	1053	every tracked line under law/
+law_lines	1177	every tracked line under law/

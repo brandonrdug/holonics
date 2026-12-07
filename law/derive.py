@@ -93,6 +93,7 @@ class Net:
         self.arrivals = defaultdict(int)
         self.passed = defaultdict(int)        # counts that left by each place's contact
         self.changed = defaultdict(int)       # depth changes, by contact
+        self.first = None                     # where the first count of the latest pile to land on the boundary landed
 
     def ring(self, name, d, brush=0):
         self.d[name], self.brush[name] = d, brush
@@ -177,7 +178,7 @@ class Net:
                 m += c.wait[x]
                 c.wait[x] = 0
         if m:
-            if x in self.out:
+            if x in self.out and self.out[x].order:
                 self.queue.append((self.out[x], m))
                 self.passed[x] += m
             else:
@@ -198,6 +199,7 @@ class Net:
             for r in sorted({p[0] for p in landed}):
                 if r == WORLD:
                     self.pending.append((c, {p: k for p, k in landed.items() if p[0] == WORLD}, self.heard))
+                    self.first = next(p for p in landed if p[0] == WORLD)
                     continue
                 self.brush[r] = (self.brush[r] + 1) % self.d[r]      # line 2
                 self.arrivals[r] += 1
@@ -208,6 +210,31 @@ class Net:
     def send(self, c, k=1):
         self.queue.append((c, k))
         self.run()
+
+    def hear(self, ch):
+        """Listening. The world sets the boundary's brush on a symbol, which judges the landings that waited for it, and one new
+        count enters there. What waited on the symbol meets it and goes on with it. A symbol whose place holds no road keeps its
+        pile and reaches where the world next sets the brush (line 6: a rest that holds a pile takes its first contact)."""
+        x = (WORLD, ord(ch))
+        self.world_sets(x)
+        self.rest[x] += 1
+        self.meet(x)
+        if self.learn and not (x in self.out and self.out[x].order):
+            self.pending.append((self.out.get(x) or self.contact(x, []), {}, self.heard))
+        self.run()
+
+    def write(self, most):
+        """Writing. The world lets the brush go. The first of her counts to land sets it, and that symbol goes on as a heard symbol
+        does, without a new count. Nothing at the boundary is judged. She stops at a symbol whose pile stays."""
+        out = []
+        while len(out) < most and self.first:
+            x, self.first, self.pending = self.first, None, []
+            self.brush[WORLD] = x[1]
+            out.append(chr(x[1]))
+            self.meet(x)
+            self.run()
+        self.pending = []
+        return "".join(out)
 
 
 def two_rings(dA, dB, rule="steady", turns=600):
@@ -341,6 +368,27 @@ def in_step(d, rule="steady", laps=50):
     return f"in_step ring={d} sends={d * laps} places={len(c.order)} depths={min(ds)}..{max(ds)} off_step={off}"
 
 
+def listen(text, times, prompt, rule="steady", most=24):
+    """Experiment 8. The boundary alone, with listening and writing as the page states them. She hears a string some times, then
+    a prompt, then writes. Reported: the symbols on which her counts were waiting when the world came (expected), the largest pile
+    that went on, the symbols holding a road and the deepest, the counts kept on places (one entered per symbol heard), and what
+    she writes."""
+    n = Net(rule)
+    n.ring(WORLD, 256)
+    expected = largest = 0
+    for ch in text * times + prompt:
+        x = (WORLD, ord(ch))
+        waiting = sum(c.wait.get(x, 0) for c in n.contacts)
+        expected += waiting > 0
+        largest = max(largest, n.rest.get(x, 0) + waiting + 1)
+        n.hear(ch)
+    kept = sum(n.rest.values()) + sum(sum(c.wait.values()) for c in n.contacts)
+    roads = [c for c in n.contacts if c.order]
+    deepest = max((d for c in roads for d in c.depth.values()), default=0)
+    return (f"listen heard={text!r}x{times} prompt={prompt!r} expected={expected} largest={largest} roads={len(roads)} "
+            f"deepest={deepest} kept={kept} wrote={n.write(most)!r}")
+
+
 def loop(ds, offs, rule="steady", learn=True, ticks=2000):
     """Experiment 5. Rings in a loop, each moved one place a tick, each with one way out (its place 0) whose contact starts on the next
     ring's place 0. One count is put on the first ring's place 0. Returned: the counts passed by each way out in the last half."""
@@ -389,6 +437,7 @@ def outcomes(rule="steady"):
     lines += [loops(ds, rule) for ds in [(7, 7, 7), (5, 5, 5), (10, 10), (6, 6, 6, 6), (5, 7, 9), (4, 6)]]
     lines += [boundary(sc, k, rule) for sc, k in [("bbbbcccccccc", 1), ("bbbbbbcccccc", 1), ("bbbcbcbcbcbc", 2), ("bbcbbcbbcbbcbbcbbc", 1)]]
     lines += [in_step(d, rule) for d in (2, 7, 35)]
+    lines += [listen(t, k, p, rule) for t, k, p in [("ab", 4, "a"), ("abc", 3, "a"), ("abcb", 3, "a"), (TEXT, 1, "c"), (TEXT, 2, "c")]]
     return lines
 
 

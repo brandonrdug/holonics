@@ -34,6 +34,7 @@ typedef struct {
     Pending *pend;    u32 npend, pendcap;           /* landings on the boundary, judged when the world next sets its brush */
     Landing *pool;    u32 npool, poolcap;
     u32 learn;        /* lines 5 and 6 run; an experiment may turn them off */
+    u32 first;        /* where the first count of the latest pile to land on the boundary landed; NONE if none since */
 } Net;
 
 void net_init(Net *n, u32 learn);
@@ -51,5 +52,7 @@ void net_run(Net *n);                                    /* the step, for every 
 void net_send(Net *n, u32 c, u32 k);                     /* a pile of k counts leaves by contact c, and the step runs */
 void net_pend(Net *n, u32 c, u32 r);                     /* the landings on boundary ring r wait for the world's brush */
 void net_world_sets(Net *n, u32 r, u32 at);              /* the world sets the boundary's brush; what waited is judged */
+void net_hear(Net *n, u32 r, u32 at);                    /* listening: the world sets the brush and one count enters there */
+u32 net_write(Net *n, u32 r, u32 *out, u32 most);        /* writing: her first count to land sets the brush; returns how many */
 
 #endif
