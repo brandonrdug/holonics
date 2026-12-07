@@ -15,7 +15,7 @@ static void *grow(void *p, u32 *cap, u32 need, size_t size) {
     return p;
 }
 
-void net_init(Net *n, u32 learn) { memset(n, 0, sizeof *n); n->learn = learn; }
+void net_init(Net *n, u32 learn) { memset(n, 0, sizeof *n); n->learn = learn; n->first = NONE; }
 
 void net_free(Net *n) {
     for (u32 c = 0; c < n->ncontacts; c++) free(n->contact[c].reach);
@@ -115,7 +115,7 @@ void net_meet(Net *n, u32 r, u32 at) {
     u32 m = x->lying + x->wait;
     x->lying = x->wait = 0;
     if (!m) return;
-    if (x->out == NONE) { x->lying = m; return; }
+    if (x->out == NONE || n->contact[x->out].n == 0) { x->lying = m; return; }
     n->contact[x->out].passed += m;
     push(n, x->out, m);
 }
@@ -184,7 +184,13 @@ void net_run(Net *n) {
                 if (n->landed[e].ring >= from && n->landed[e].ring < r) r = n->landed[e].ring;
             if (r == NONE) break;
             from = r + 1;
-            if (n->ring[r].world) { net_pend(n, p.contact, r); continue; }
+            if (n->ring[r].world) {
+                u32 e = 0;
+                while (n->landed[e].ring != r) e++;
+                n->first = n->landed[e].at;
+                net_pend(n, p.contact, r);
+                continue;
+            }
             u32 at = net_come(n, r);
             net_judge(n, p.contact, n->landed, nl, r, at);
             net_meet(n, r, at);
@@ -193,3 +199,34 @@ void net_run(Net *n) {
 }
 
 void net_send(Net *n, u32 c, u32 k) { push(n, c, k); net_run(n); }
+
+/* Listening. The world sets the boundary's brush on a symbol, which judges the landings that waited for it, and one new count
+ * enters there. What waited on the symbol meets it and goes on with it. A symbol whose place holds no road keeps its pile and
+ * reaches where the world next sets the brush: line 6, a rest that holds a pile taking its first contact. */
+void net_hear(Net *n, u32 r, u32 at) {
+    net_world_sets(n, r, at);
+    place(n, r, at)->lying++;
+    net_meet(n, r, at);
+    u32 c = place(n, r, at)->out;
+    if (n->learn && (c == NONE || n->contact[c].n == 0)) {
+        if (c == NONE) c = net_contact(n, r, at);
+        n->pend = grow(n->pend, &n->pendcap, n->npend + 1, sizeof *n->pend);
+        n->pend[n->npend++] = (Pending){c, n->npool, 0};
+    }
+    net_run(n);
+}
+
+/* Writing. The world lets the brush go. The first of her counts to land sets it, and that symbol goes on as a heard symbol does,
+ * without a new count. Nothing at the boundary is judged. She stops at a symbol whose pile stays. */
+u32 net_write(Net *n, u32 r, u32 *out, u32 most) {
+    u32 w = 0;
+    for (n->npend = n->npool = 0; w < most && n->first != NONE; n->npend = n->npool = 0) {
+        u32 at = n->first;
+        n->first = NONE;
+        n->ring[r].brush = at;
+        out[w++] = at;
+        net_meet(n, r, at);
+        net_run(n);
+    }
+    return w;
+}

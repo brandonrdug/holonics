@@ -42,9 +42,10 @@ Nothing below starts a training run. Each step ends with its printed lines shown
 5. **Line 1 dealt in passes** (December 7). Experiment 7, one contact reaching every place of a ring in the order the brush
    comes, showed that a place taking its counts of a round one after another undoes its own agreement; the law page says how.
    In passes it keeps every place, and no line of experiments 1 to 6 changed. The reading set aside is rule `runs`.
-6. **Listening and writing as the page states them**, in `derive.py`, then in C, with outcomes derived first on short strings:
-   one count enters per heard symbol, the counts waiting on that symbol go on with it, a rest holding a pile reaches where the
-   brush next comes, and writing lets the brush go and follows her first count to land.
+6. **Listening and writing as the page states them** (built December 7, experiment 8): one count enters per heard symbol, the
+   counts waiting on that symbol go on with it, a symbol whose place holds no road reaches the next symbol heard, and writing
+   lets the brush go, follows her first count to land and stops at a symbol whose pile stays. On the boundary alone she
+   writes each symbol's latest successor and goes round a cycle; the page says why.
 7. **Time as place.** Clock rings of lengths that share no factor, moved by the piles of heard symbols, their rests reaching the
    symbols heard at them, with no experimenter's tick or set back. Derived first: a string as long as the clocks' joint
    period is written whole.

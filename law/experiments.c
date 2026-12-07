@@ -264,6 +264,34 @@ static void in_step(u32 d) {
     net_free(&n);
 }
 
+/* Experiment 8. The boundary alone, with listening and writing as the page states them. She hears a string some times, then a
+ * prompt, then writes. Reported: the symbols on which her counts were waiting when the world came (expected), the largest pile that
+ * went on, the symbols holding a road and the deepest, the counts kept on places (one entered per symbol heard), and what she
+ * writes. */
+static void listen(const char *text, u32 times, const char *prompt) {
+    Net n;
+    net_init(&n, 1);
+    u32 W = net_ring(&n, 256, 0, 1), expected = 0, largest = 0, kept = 0, roads = 0, deepest = 0, wrote[24];
+    for (u32 t = 0; t <= times; t++)
+        for (const char *ch = t < times ? text : prompt; *ch; ch++) {
+            const Place *x = &n.place[n.ring[W].base + (unsigned char)*ch];
+            expected += x->wait > 0;
+            largest = x->lying + x->wait + 1 > largest ? x->lying + x->wait + 1 : largest;
+            net_hear(&n, W, (unsigned char)*ch);
+        }
+    for (u32 j = 0; j < n.nplaces; j++) kept += n.place[j].lying + n.place[j].wait;
+    for (u32 c = 0; c < n.ncontacts; c++) {
+        roads += n.contact[c].n > 0;
+        for (u32 j = 0; j < n.contact[c].n; j++) deepest = n.contact[c].reach[j].depth > deepest ? n.contact[c].reach[j].depth : deepest;
+    }
+    u32 w = net_write(&n, W, wrote, 24);
+    printf("listen heard='%s'x%u prompt='%s' expected=%u largest=%u roads=%u deepest=%u kept=%u wrote='", text, times, prompt, expected,
+           largest, roads, deepest, kept);
+    for (u32 j = 0; j < w; j++) putchar((int)wrote[j]);
+    printf("'\n");
+    net_free(&n);
+}
+
 int main(int argc, char **argv) {
     if (argc == 2 && !strcmp(argv[1], "time")) { deposit_time(); return 0; }
     static const u32 pairs[7][2] = {{6, 7}, {13, 7}, {9, 5}, {5, 5}, {5, 7}, {4, 6}, {7, 5}};
@@ -282,5 +310,6 @@ int main(int argc, char **argv) {
     loops(l1, 3), loops(l2, 3), loops(l3, 2), loops(l4, 4), loops(l5, 3), loops(l6, 2);
     boundary("bbbbcccccccc", 1), boundary("bbbbbbcccccc", 1), boundary("bbbcbcbcbcbc", 2), boundary("bbcbbcbbcbbcbbcbbc", 1);
     in_step(2), in_step(7), in_step(35);
+    listen("ab", 4, "a"), listen("abc", 3, "a"), listen("abcb", 3, "a"), listen(text, 1, "c"), listen(text, 2, "c");
     return 0;
 }

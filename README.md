@@ -30,7 +30,7 @@ Training is paused. This section is the one place the state is kept; it is rewri
   `fd10fe83` and listed in [research/README](research/README.md). The atlas indexes the Lean library.
 
 Eight of the older engine's states were read on six fixed panels on December 7 (best: 518 of 672 plain rows, 70 of 96
-terrain). Next, in order ([law/README](law/README.md)): listening and writing as the law states them; time as place,
+terrain). Listening and writing are built. Next, in order ([law/README](law/README.md)): time as place,
 clock rings moved by what she hears; her first run, on the world records the older engine heard, read beside its states; the
 card's sweep at arrivals.
 
