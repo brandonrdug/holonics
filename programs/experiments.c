@@ -7,7 +7,7 @@
  *   experiments wide       experiment 10, proposed: a wide boundary, the lines of reference/WIDE.txt
  *   experiments widths     the segments each experiment's piles make under the regions schedule: reference/WIDTH.txt
  *   experiments scale      how wide those segments get as a wide boundary widens: reference/SCALE.txt
- *   experiments scale W    one width alone (to 1024), with the time its hearing and its writing took, which no file holds
+ *   experiments scale W    one width alone (to 1024), with the time its hearing and its writing took and each phase, which no file holds
  *   experiments regions .. any of these with every network on the regions schedule
  *   experiments cores ..   the same, its phases split over a thread on each physical core (cores=N: at most N)
  *
@@ -419,6 +419,7 @@ static void spread(Net *n, u32 c, const u32 *r, const u32 *at, u32 w) {
             if (i == NONE || !together ? d == 0 : y + d == i || y == i + d) rr[m] = r[y], aa[m++] = at[y];
         for (u32 j = 0; j < m && !together; j++) net_take(n, c, rr + j, aa + j, 1);
         if (m && together) net_take(n, c, rr, aa, m);
+        if (i == NONE || !together) break;      /* listed: every place was taken at distance nought */
     }
 }
 
@@ -509,7 +510,10 @@ static void scale(u32 from, u32 to, int timed) {
             fprintf(out, "scale %s receptors=%u laps=%u piles=%llu segments=%llu mean=%llu widest=%llu", g ? "grating" : "bar", w, laps,
                     (unsigned long long)n.piles, (unsigned long long)n.segments, (unsigned long long)(n.piles / n.segments),
                     (unsigned long long)n.widest);
-            if (timed) fprintf(out, " hear_ns=%llu write_ns=%llu", (unsigned long long)(t1 - t0), (unsigned long long)(t2 - t1));
+            if (timed) {
+                fprintf(out, " hear_ns=%llu write_ns=%llu ms:", (unsigned long long)(t1 - t0), (unsigned long long)(t2 - t1));
+                for (u32 p = 0; p < NET_PHASES; p++) fprintf(out, "%s%s=%llu", p ? "," : "", net_phase[p], (unsigned long long)(n.spent[p] / 1000000));
+            }
             fputc('\n', out);
             free(f);
             net_free(&n);
