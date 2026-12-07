@@ -337,15 +337,13 @@ static void meet(Net *n, Core *h, u32 r, u32 at, u32 born) {
     if (plain && !v.has) x->lying = plain;
     else if (plain) h->go[ng++] = (Going){x->out, plain, v.deepest};
     qsort(h->go, ng, sizeof *h->go, by_depth);   /* the deepest road first, then the order the roads were made */
-    for (u32 j = 0; j < ng; j++) {
+    for (u32 j = 0; j < ng; j++) {               /* a road leaves this place alone, so its count is the meet's to add */
+        Contact *o = &n->contact[h->go[j].contact];
+        HELD_ADD(&o->passed, o->passed, h->go[j].count, "the counts a road passed");
         if (h->keep) {                           /* a split meet: the pile joins the queue in order when every part has met */
             h->out = grow(h->out, &h->outcap, h->nout + 1, sizeof *h->out);
             h->out[h->nout++] = (Leaving){h->go[j].contact, h->go[j].count, h->key, r, j};
-            continue;
-        }
-        Contact *o = &n->contact[h->go[j].contact];
-        HELD_ADD(&o->passed, o->passed, h->go[j].count, "the counts a road passed");
-        push(n, h->go[j].contact, h->go[j].count);
+        } else push(n, h->go[j].contact, h->go[j].count);
     }
 }
 
@@ -595,11 +593,7 @@ static void run_regions(Net *n) {
                 if (n->core[t].nout) memcpy(all + m, n->core[t].out, (size_t)n->core[t].nout * sizeof *all);
             qsort(all, nout, sizeof *all, by_turn);
         }
-        for (u32 j = 0; j < nout; j++) {
-            Contact *o = &n->contact[all[j].contact];
-            HELD_ADD(&o->passed, o->passed, all[j].count, "the counts a road passed");
-            push(n, all[j].contact, all[j].count);
-        }
+        for (u32 j = 0; j < nout; j++) push(n, all[j].contact, all[j].count);
         n->core[0].nout = 0;
         spent(n, NET_LEAVE, &t);
     }
@@ -756,11 +750,7 @@ void net_frame(Net *n, const u32 *r, const u32 *at, u32 w, Spread *spread) {
     for (u32 t = 0; t < n->ncores; t++) n->core[t].nborn = 0;
     for (u32 t = 0; t < n->ncores; t++) {
         Core *h = &n->core[t];
-        for (u32 j = 0; j < h->nout; j++) {
-            Contact *o = &n->contact[h->out[j].contact];
-            HELD_ADD(&o->passed, o->passed, h->out[j].count, "the counts a road passed");
-            push(n, h->out[j].contact, h->out[j].count);
-        }
+        for (u32 j = 0; j < h->nout; j++) push(n, h->out[j].contact, h->out[j].count);
         h->nout = 0;
     }
     spent(n, NET_COMMIT, &t);
