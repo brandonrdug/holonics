@@ -103,6 +103,7 @@ void net_wear(Net *n, u32 c, const Landing *l, u32 nl, u32 r, u32 at); /* line 5
 u32 net_come(Net *n, u32 r);                             /* line 2; returns the place the brush came to */
 void net_meet(Net *n, u32 r, u32 at);                    /* lines 3 and 4 */
 u32 net_waiting(const Net *n, u32 r, u32 at);            /* the counts that landed on (r, at) and wait, strays with them */
+void net_settle(Net *n, u32 r, u32 at);                  /* what waits on (r, at), in its contacts' order, one wait a contact */
 void net_clear(Net *n, u32 r, u32 at);                   /* an experimenter's device: what waits on (r, at) is cleared */
 void net_judge(Net *n, u32 c, const Landing *l, u32 nl, u32 r, u32 at); /* lines 5 and 6 */
 void net_run(Net *n);                                    /* the step, for every pile in flight */
