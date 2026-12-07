@@ -118,7 +118,7 @@ source or a receiver. **Framing orients it**: a causal frame assigns which legs 
 which receives or is emitted — index placement is exactly that assignment — and in a Lorentzian
 frame the choice of future cone is the causal hand. **Re-orienting a leg costs a half-turn**:
 carrying a term across the relation is the passage through `e^{iπ}`, which is why subtraction is
-addition with a turned argument and why [the junction is a half-twist](../research/records/2026-08-16_THE_JUNCTION_IS_A_HALF_TWIST_AND_A_MODULUS_IS_WHAT_A_DECLARED_QUOTIENT_RETAINS.md).
+addition with a turned argument and why [the junction is a half-twist](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-08-16_THE_JUNCTION_IS_A_HALF_TWIST_AND_A_MODULUS_IS_WHAT_A_DECLARED_QUOTIENT_RETAINS.md).
 Three states are therefore distinct. **Unoriented**: no section of the hand's double cover has
 been chosen; this is potential, the state of every abstract expression. **Oriented relative to a
 frame**: a coherent section exists over the region that frame covers. **Non-orientable**: the hand
@@ -138,8 +138,8 @@ A general interaction retains its joint occurrence and constitutive law. A chord
 can identify a reusable class while performances retain different phase, timing and spatial
 faces; a progression retains ordered passages and actual joins. These examples do not define
 general computational quanta or prescribe their names.
-The [class/occurrence construction](../research/records/2026-09-07_GENERATOR_RECOVERY_AND_PHASE_TRANSPORT_REJOIN_TEXT_AND_ACOUSTICS.md#class-composed-occurrence-and-progression)
-and [music/receiver synthesis](../research/records/2026-09-14_HEAR_THE_MUSIC_SITUATED_RELEASE_AND_SELF_MOTION.md#hear-the-chord-the-interval-and-the-progression)
+The [class/occurrence construction](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-07_GENERATOR_RECOVERY_AND_PHASE_TRANSPORT_REJOIN_TEXT_AND_ACOUSTICS.md#class-composed-occurrence-and-progression)
+and [music/receiver synthesis](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-14_HEAR_THE_MUSIC_SITUATED_RELEASE_AND_SELF_MOTION.md#hear-the-chord-the-interval-and-the-progression)
 retain that example's content. [Compression is intelligence is navigation](THE_MACHINE.md#the-line-the-rebuild-serves)
 concerns the reusable paths and navigators across these different presentations.
 

@@ -1,6 +1,0 @@
-BANK_UNITS .local/run/probe/premise_base width=64 units_listed=2697 epochs=12969 held_share=0.633 spelled=238
-BANK_PREMISE rows records=1600 fit=800 read=400 verbs=18 features=256 prior_bits=4.161 readout_bits=3.600 removed_bits=0.561 ridge=0.1
-BANK_PREMISE planted records=1600 fit=800 read=400 verbs=18 features=256 prior_bits=4.161 readout_bits=2.728 removed_bits=1.433 ridge=0.03
-BANK_PREMISE ideal records=1600 fit=800 read=400 verbs=18 features=952 prior_bits=4.161 readout_bits=4.350 removed_bits=-0.189 ridge=3
-BANK_NOUNS held_as_one_unit=2 of 24 rank=2 of 2 largest_cosine=0.745 forms=men,women
-BANK_COMMON '= ':1600 'the ':607 'ch ':374 'ea':336 'r ':335 'a ':325 'these '(esc):313 'some ':311 'behind ':292 'this ':286 'under ':274 'all ':273 'with ':256 'nea':236 'ca':235 'sma':223 'll ':223 'y ':204 'old ':200 'bright '(esc):198 're':194 'd ':194 'tired '(esc):188 'n ':178 'quiet '(esc):173 'baby '(esc):138 'wolf '(esc):127 'fox '(esc):125 'men ':125 'ts ':123

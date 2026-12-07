@@ -1,6 +1,0 @@
-P227_START 11:03:58
-P227_RUN HZ 11:04:21 sections=3 
-P227_RUN KZ 11:04:31 sections=3 
-P227_S0 EQUAL S1 DIFFER
-P227_ALL_DONE 11:04:31
-After 3 sections with the block (HZ/STATE.3): all 225 gate entries moved off zero, the largest 20,616 on 2^-24, b = 44 on 2^-16: the gate's covector is live on the card.

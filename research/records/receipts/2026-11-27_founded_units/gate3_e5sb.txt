@@ -1,7 +1,0 @@
-GATE_PARITY_FAMILIES covered
-GATE_PARITY_SECTIONS unread: no lap trained from the parity's state (the 24 sections below are the reproduction)
-GATE_REPRO sections=24 line_lines=24 equal=24 EQUAL
-GATE_SAVE aside (a run shorter than the line's first save)
-GATE_READ cavity.tsv EQUAL
-GATE_ENGINE EQUAL
-STORE_PARITY_DONE calls=3 unequal=0 unequal_sites=0 unequal_entries=0 first=- EQUAL

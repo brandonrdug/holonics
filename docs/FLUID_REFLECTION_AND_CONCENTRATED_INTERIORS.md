@@ -4,7 +4,7 @@
 lightning leaders and return strokes, torus/friction mechanics, stellar collisions, concentrated
 interiors, predictive release and HNN. The requested singularity is a receiver-visible
 concentration whose interior has dynamics at another scale. The physical source and its
-interior remain part of the construction. [THE_REBUILD](plans/THE_REBUILD.md) orders construction.
+interior remain part of the construction. [THE_REBUILD](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/plans/THE_REBUILD.md) orders construction.
 
 [definition] The [fluid derivation](HOLONIC_FLUID_CONSTRUCTION.md), from the half-turn and Holon
 interactions, now joins these sources into one construction: constitutive graph scattering (a
@@ -58,7 +58,7 @@ receiver. A collision/front therefore has both a boundary jump law and an interi
 ## Leaders form a conducting medium; return strokes use and change it
 
 [historical] The recovered
-[leader/return record](../research/records/2026-07-17_THE_LEADER_GROWS_THE_CHANNEL_THE_RETURN_TRAVELS_THE_FOUND_PATH.md)
+[leader/return record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-07-17_THE_LEADER_GROWS_THE_CHANNEL_THE_RETURN_TRAVELS_THE_FOUND_PATH.md)
 and laboratory `src/soma/FORMULA.md` sections CX/CXXVIII retain the sequence: field difference,
 ionization/front growth, branching, changed conductive/thermal channel, attachment, a finite
 return-current wave, heating/radiation/expansion and altered later transport. A later return

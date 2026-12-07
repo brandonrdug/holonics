@@ -18,7 +18,7 @@ measurement, molecular configuration and a neural response are related construct
 uses this principle for dormant modes and contextual recall. `Foundation/Standing.lean`
 retains the future-sufficient relation and reconstructs a face in the present context. A mode
 may cease contributing to one engaged function without losing the standing needed by another
-admitted future interaction. The [September 21 source synthesis](../../research/records/2026-09-21_SITUATED_GENERATORS_RETAIN_MODES_AND_RELEASE_ACTION.md)
+admitted future interaction. The [September 21 source synthesis](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-21_SITUATED_GENERATORS_RETAIN_MODES_AND_RELEASE_ACTION.md)
 connects that existing law to constraint inference, recurrent flux and physical control.
 
 [definition] Fix a situated source space S, an admitted deterministic generator family T, and a
@@ -91,7 +91,7 @@ declaring a finite pixel, band, token, particle or generator count.
 through actual causal histories, interactions, joint constraints and receiver consequences.
 Received signals, shared histories and directed interventions carry different witnesses; the
 term does not infer contact from co-presence or independence from distance. Quantum realization
-additionally owes its joint-state and measurement laws. The [scope return](../../research/records/2026-09-11_CAUSAL_ENTANGLEMENT_NEEDS_FUTURE_INTERFACES_AND_FOUNDED_GENERATORS.md)
+additionally owes its joint-state and measurement laws. The [scope return](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-11_CAUSAL_ENTANGLEMENT_NEEDS_FUTURE_INTERFACES_AND_FOUNDED_GENERATORS.md)
 retains these distinctions and the intended active-joint computation.
 
 [project-postulate] Compress an interior through its sufficient future interface, including
@@ -106,7 +106,7 @@ receiver difference. Apparent randomness belongs to unresolved conditions and re
 with probability remaining a lawful declared chart. The earlier agent response substituted
 task suitability and evidential warrant for this claim. Those are different questions, not a
 correction to constitutive relevance. The
-[π/e study](../../research/records/2026-09-11_PI_AND_E_CONSTRAINT_IDENTITIES_HAVE_ORIENTED_GENERATOR_FACES.md)
+[π/e study](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-11_PI_AND_E_CONSTRAINT_IDENTITIES_HAVE_ORIENTED_GENERATOR_FACES.md)
 applies this reading to constraint identities, executable generators and oriented receiver faces.
 
 [proved-derived; formal-checked] `NavigatorObservationScope` supplies both boundaries: finite
@@ -137,7 +137,7 @@ constraint identities such as π/e and a scoped empirical regularity have differ
 [interpretation] Gap statistics can read causal residues when the ordered source, intervening
 constraints and transport are retained. The existing prime-wheel cut/join, prime-power phase
 and folded ζ source give concrete instances for the
-[plan/source synthesis](../../research/records/2026-09-11_THE_PLANS_NAME_CONDITIONAL_RELATIONS_AND_OBSERVABLE_OUTCOMES.md).
+[plan/source synthesis](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-11_THE_PLANS_NAME_CONDITIONAL_RELATIONS_AND_OBSERVABLE_OUTCOMES.md).
 A histogram is then one receiver of the residual family, not its full replacement. This
 programme pursues the actual arithmetic/spectral bridge; a spacing fit alone does not supply it.
 

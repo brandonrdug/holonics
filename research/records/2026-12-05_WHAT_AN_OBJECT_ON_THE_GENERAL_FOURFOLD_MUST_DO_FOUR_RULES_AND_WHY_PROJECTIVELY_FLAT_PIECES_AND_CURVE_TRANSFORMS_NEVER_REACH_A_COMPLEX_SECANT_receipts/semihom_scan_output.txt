@@ -1,2 +1,0 @@
-complex-secant objects: 0
-with every section class and join class positive: 0

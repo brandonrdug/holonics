@@ -2,7 +2,7 @@
 
 [definition] This is the shared starting point for [Codex](https://github.com/brandonrdug/holonics/blob/fd10fe83/AGENTS.md) and [Claude](../CLAUDE.md).
 It states the object, the equations its implementation preserves, and their owners. The
-[model formula](HNN_FORMULA.md) gives the full law; [THE_REBUILD](plans/THE_REBUILD.md) orders the
+[model formula](HNN_FORMULA.md) gives the full law; [THE_REBUILD](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/plans/THE_REBUILD.md) orders the
 construction; [CONSTRUCTION_STATE](https://github.com/brandonrdug/holonics/blob/fd10fe83/CONSTRUCTION_STATE.md) records the position; the
 [research routes](../research/records/README.md) recover the derivations. Existing code is what is
 in `crates/` and `lean/` today. The engine implements the field: `holonics_engine::field` on the host
@@ -10,13 +10,13 @@ and `holonics_engine_cuda::hnn::field` on the card, with the store line's comman
 ([THE_ENGINE](THE_ENGINE.md)). The landmark tree, the population of families that read it and the
 loaded resonator (`hnn::ring`) retired with the October library at
 [`d5ed4adc1`](https://github.com/brandonrdug/holonics/tree/d5ed4adc1/crates/holonics); their laws stand
-in the guides, Lean and the atlas. [THE_REBUILD](plans/THE_REBUILD.md) orders the joins that remain, and
+in the guides, Lean and the atlas. [THE_REBUILD](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/plans/THE_REBUILD.md) orders the joins that remain, and
 [CONSTRUCTION_STATE](https://github.com/brandonrdug/holonics/blob/fd10fe83/CONSTRUCTION_STATE.md) distinguishes measured results from them.
 
 ## The top: a Holarchy and its aeons
 
 [definition; Brandon, September 27: "Aeons and Holarchies are at the top"; the construction
-`agent-inferred`, [the unity audit](../research/records/2026-09-27_THE_HOLARCHY_AND_ITS_AEONS_ARE_THE_TOP_THE_DECISIONS_DISSOLVE_INTO_THEIR_OWNERS_AND_LEARNING_IS_PROTOTYPED_WHERE_A_HOLARCHY_MADE_THE_TERRAIN.md#2-the-unification)]
+`agent-inferred`, [the unity audit](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-27_THE_HOLARCHY_AND_ITS_AEONS_ARE_THE_TOP_THE_DECISIONS_DISSOLVE_INTO_THEIR_OWNERS_AND_LEARNING_IS_PROTOTYPED_WHERE_A_HOLARCHY_MADE_THE_TERRAIN.md#2-the-unification)]
 **The HNN is a Holarchy, and its passage is an aeon.**
 - **The Holarchy.** Its closing rotor rings and its helical pair contacts are Holons, each
   certified on its own, joined at ports by `interconnect`: `hnn::Field::holarchy` returns the
@@ -100,13 +100,13 @@ packet: its components, unit, clock, incidence, carry and reachable contacts bel
 situation. A count reads its crossings relative to a receiver; its radix is the receiver's grouping,
 with each place's phase and carry reading a ring and its winding. Two packets' received faces can
 agree after transport to a common receiver and unit; that does not identify the packets themselves.
-The [oriented-packet lens](../research/records/2026-10-28_A_NUMBER_IS_AN_ORIENTED_PACKET_TROPICAL_CANCELLATION_AND_CULTIVATED_LOCALITY.md) joins tropical cancellation, linguistic
+The [oriented-packet lens](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-28_A_NUMBER_IS_AN_ORIENTED_PACKET_TROPICAL_CANCELLATION_AND_CULTIVATED_LOCALITY.md) joins tropical cancellation, linguistic
 loops and locally cultivated problem–solution relations to the field's continuation law. A register or packet can have the grain of
 the participating face rather than an octet. The tower's news clock already changes its section
 arrivals with its own prediction; contact-selected radices and packet widths are a research join.
 A contact's color reads relative phase, slip and material through its receiving scope. Odd-ring
 frustration, simplicial boundary flux, finite-temperature potentials and their tropical faces are
-readings of this same circuit. The [October 28 counting-faces lens](../research/records/2026-10-28_COUNTING_FACES_VARIABLE_PACKETS_AND_THE_THERMODYNAMIC_GEOMETRY_OF_CONTACT.md)
+readings of this same circuit. The [October 28 counting-faces lens](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-28_COUNTING_FACES_VARIABLE_PACKETS_AND_THE_THERMODYNAMIC_GEOMETRY_OF_CONTACT.md)
 works through bases 2–10, base 7 and the Athena consumer, with the retained fibre at recharting.
 
 [project-postulate] **Compression is intelligence is navigation**
@@ -118,13 +118,13 @@ navigator paths converge. The HNN executes both at scale: its retention is that 
 learning is locating keys, and its release is the split between resonating and emanating. The
 map is also the material through which later conduct proceeds
 ([circulating cartographer](canon/TABLET_THE_CIRCULATING_CARTOGRAPHER.md),
-[solver inference](../research/records/2026-09-12_SOLVER_INFERENCE_AND_GENERATOR_COMPRESSION_ARE_INTELLIGENCE.md)).
+[solver inference](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-12_SOLVER_INFERENCE_AND_GENERATOR_COMPRESSION_ARE_INTELLIGENCE.md)).
 
 [project-postulate; agent-inferred at the consumer] The egg discussion's interior↔exterior
 relation enters the machine through the loaded storage port: the ring receives a wave and its
 returned wave changes a later receiving face. The corresponding covector reaches its material.
 A receiver's current nullity is not future extinction; `Holarchy/Hearing` supplies the distinction
-that campaign 3's mode retention must consume. The [audited egg/shadow record](../research/records/2026-09-26_THE_SHADOW_IS_THE_RECEIVERS_KERNEL_AND_THE_EGG_IS_TWO_RINGS_IN_RELATIVE_MOTION.md)
+that campaign 3's mode retention must consume. The [audited egg/shadow record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-26_THE_SHADOW_IS_THE_RECEIVERS_KERNEL_AND_THE_EGG_IS_TWO_RINGS_IN_RELATIVE_MOTION.md)
 keeps the curve, the receiver maps still owed, and the invariant rate-form reading. The loaded
 resonator (`hnn::ring`) implements the port connection; broader mode/shape and
 participating-receiver consumers retain their campaign scopes. Its gains test one declared
@@ -160,7 +160,7 @@ dissipation they met, and the sites participate by the Gibbs face of the result,
 associative (mass, current) pair. Nothing is written to be looked up: the address is the transport.
 The selective tower is this law's participation-one restriction, and a fixed-geometry Transformer is
 its constant-move restriction. Owner and acceptance:
-[the participation record](../research/records/2026-10-28_ATTENTION_IS_THE_FIELDS_PARTICIPATION_THROUGH_ITS_OWN_TRANSPORT_SO_THE_PASSAGE_IS_TERRAIN_AND_THE_MODES_ARE_ITS_GEOMETRY.md).
+[the participation record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-28_ATTENTION_IS_THE_FIELDS_PARTICIPATION_THROUGH_ITS_OWN_TRANSPORT_SO_THE_PASSAGE_IS_TERRAIN_AND_THE_MODES_ARE_ITS_GEOMETRY.md).
 
 [project-postulate] **One picture, six general objects** ([winding guide](WINDING_CARRY_AND_PLACEMENT.md)).
 The pair unit continues into six objects. A design or worker brief states which it touches and
@@ -205,7 +205,7 @@ determine its internal grain, source ontology or clock.
 from future extinction; retention is the future-sufficient quotient, never a tape. Recurrent
 stability is a property of the driven dynamics over its stated engagement; continuous activity and
 a closed period are separate claims. The
-[September 21 synthesis](../research/records/2026-09-21_SITUATED_GENERATORS_RETAIN_MODES_AND_RELEASE_ACTION.md)
+[September 21 synthesis](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-21_SITUATED_GENERATORS_RETAIN_MODES_AND_RELEASE_ACTION.md)
 connects these owners to rotor constraint inference, knot/game navigation and the
 [robotics interface](https://github.com/brandonrdug/holonics/blob/13f8c734/docs/HARDWARE_AND_MODALITY_BOUNDARIES.md#robotics-and-simulation-boundary).
 
@@ -251,7 +251,7 @@ boundaries have source owners in the
   contact's `M_a`.
 - **No global solve.** The prototype's global `r=rhs−(I+DD*)v` is history at `13f8c734`. A change
   moves one contact per tick, inside a causal cone of one hop per tick; the connection heat
-  equation is only the continuum limit ([THE_REBUILD](../research/records/2026-09-28_THE_REBUILDS_CONSTRUCTION_RECORD_STEPS_ZERO_TO_FIVE_THE_CAMPAIGNS_AND_THE_FORWARD_PLAN.md#the-law-of-one-passage-a-change-on-a-medium-81-82), "The causal cone"). Brandon's
+  equation is only the continuum limit ([THE_REBUILD](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-28_THE_REBUILDS_CONSTRUCTION_RECORD_STEPS_ZERO_TO_FIVE_THE_CAMPAIGNS_AND_THE_FORWARD_PLAN.md#the-law-of-one-passage-a-change-on-a-medium-81-82), "The causal cone"). Brandon's
   rulings: September 1, "The way that 'weights' … are updated is a propagating local thing";
   September 11, "their states are determined by particles around them and propagating waves, not
   by spooky action at a distance"; September 22, "my brain's regions … are only affected by the
@@ -326,16 +326,16 @@ component checks and a 76,599-site generation/reopen succeeded, and resumed and 
 checkpoints were byte-identical. Both complete-source conversation cases failed their content
 requirements, and the navigator-machine control over six `ab`/`ba` passes returned 0/6. Its `GeometricRegions`
 chart derived channels from an alphabet and decoded nibbles per slot, which is not Holonic
-Encoding ([correction](../research/records/2026-09-20_THE_GEOMETRIC_FIELD_REFINES_AND_RETURNS_ITS_COMPLETE_PAIRED_CURRENT.md#correction-the-nibble-control-is-not-holonic-encoding)),
+Encoding ([correction](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-20_THE_GEOMETRIC_FIELD_REFINES_AND_RETURNS_ITS_COMPLETE_PAIRED_CURRENT.md#correction-the-nibble-control-is-not-holonic-encoding)),
 and its per-occurrence reverse tape was the retention defect named by the
-[retention audit](../research/records/2026-09-22_RETENTION_IS_A_QUOTIENT_NOT_A_TAPE_AND_THE_SOURCE_ENTERS_AS_PHASE_CARRIED_MOMENTS.md).
-The [lessons record](../research/records/2026-09-24_LESSONS_FROM_THE_WORKBENCH_AND_ATHENA_PROTOTYPES.md)
+[retention audit](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-22_RETENTION_IS_A_QUOTIENT_NOT_A_TAPE_AND_THE_SOURCE_ENTERS_AS_PHASE_CARRIED_MOMENTS.md).
+The [lessons record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-24_LESSONS_FROM_THE_WORKBENCH_AND_ATHENA_PROTOTYPES.md)
 keeps the rest, and the
-[incident-field](../research/records/2026-09-21_THE_INCIDENT_FIELD_JOINS_ITS_GENERATOR_RECEIVER_AND_FROZEN_RETURN.md),
-[navigator-machine](../research/records/2026-09-21_THE_FIXED_GENERATOR_MACHINE_CONSUMES_ITS_AFFINE_CURRENT_CHART.md),
-[ordered-source](../research/records/2026-09-21_ORDERED_SOURCE_AND_PHASE_RECEIVING_ENTER_THE_PUBLIC_GENERATOR_SESSION.md),
-[pair/serial](../research/records/2026-09-21_PAIR_CONTACT_SERIAL_KINEMATICS_AND_THE_RESIDENT_QUADRANCE_RETURN.md)
-and [pair-material](../research/records/2026-09-22_PAIR_MATERIAL_LEARNS_WITHOUT_A_COMPLETED_UPDATE_ARCHIVE.md)
+[incident-field](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-21_THE_INCIDENT_FIELD_JOINS_ITS_GENERATOR_RECEIVER_AND_FROZEN_RETURN.md),
+[navigator-machine](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-21_THE_FIXED_GENERATOR_MACHINE_CONSUMES_ITS_AFFINE_CURRENT_CHART.md),
+[ordered-source](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-21_ORDERED_SOURCE_AND_PHASE_RECEIVING_ENTER_THE_PUBLIC_GENERATOR_SESSION.md),
+[pair/serial](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-21_PAIR_CONTACT_SERIAL_KINEMATICS_AND_THE_RESIDENT_QUADRANCE_RETURN.md)
+and [pair-material](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-22_PAIR_MATERIAL_LEARNS_WITHOUT_A_COMPLETED_UPDATE_ARCHIVE.md)
 records keep the measurements. The prototype's supplied references,
 [connected_holonic_field](https://github.com/brandonrdug/holonics/blob/13f8c734/research/experiments/connected_holonic_field/README.md)
 (the normalized-current and implicit-solve controls) and
@@ -396,7 +396,7 @@ everything else.
   - Velocity is a coholon and vorticity is `du♭`.
   - Relevance acts on the tail.
   - Necks are convergence points, and the singular aeon is A11 of the
-    [aeon record](../research/records/2026-09-24_THE_AEON_EPOCH_AND_CYCLE_STANDARDIZE_THE_PASSAGE_OF_TIME.md).
+    [aeon record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-24_THE_AEON_EPOCH_AND_CYCLE_STANDARDIZE_THE_PASSAGE_OF_TIME.md).
 - **BSD.** The kernel of the descent face is the doubles (`EllipticCurve/FamilyKernel`). The rank
   counts independent navigators. The obstruction lives in a cokernel.
 
@@ -409,7 +409,7 @@ kernel/cokernel statement, a landmark), not in a problem-named silo.
 
 ## Measurement
 
-[definition] Moved from THE_REBUILD's step-4 design, (f), on September 28; the campaign success table stayed with the [construction record](../research/records/2026-09-28_THE_REBUILDS_CONSTRUCTION_RECORD_STEPS_ZERO_TO_FIVE_THE_CAMPAIGNS_AND_THE_FORWARD_PLAN.md).
+[definition] Moved from THE_REBUILD's step-4 design, (f), on September 28; the campaign success table stayed with the [construction record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-28_THE_REBUILDS_CONSTRUCTION_RECORD_STEPS_ZERO_TO_FIVE_THE_CAMPAIGNS_AND_THE_FORWARD_PLAN.md).
 
 [definition] **The cuts and their protocol.**
 - **Every campaign is done on the standing real cut, with online baselines** (review E1–E4).
@@ -447,7 +447,7 @@ kernel/cokernel statement, a landmark), not in a problem-named silo.
   laws, after the region table's receipt located the asymmetry: the exposure compared the held-out
   cells and never deposited them, while the online baselines kept learning on them.)
 - **The wide cut.** Choosing among families of hundreds of laws on 4,958 development cells did not
-  transfer to 1,190 held-out cells ([record](../research/records/2026-09-26_THE_LANDMARK_TREE_AT_SCALE_THE_STOP_PRIOR_LOCAL_WEIGHING_THE_WIDE_CUT_AND_THE_STORAGE_WHERE_PATHS_PART.md) §3). A second pinned development
+  transfer to 1,190 held-out cells ([record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-26_THE_LANDMARK_TREE_AT_SCALE_THE_STOP_PRIOR_LOCAL_WEIGHING_THE_WIDE_CUT_AND_THE_STORAGE_WHERE_PATHS_PART.md) §3). A second pinned development
   cut holds the development stream's last `2^20` cells, which include the standing cut; its final
   `2^17` cells, one eighth, are held out. `2^20` is the largest power of two whose tree fits the
   workstation's memory budget at the measured bytes a node; the worker derives it and refuses a
@@ -459,7 +459,7 @@ kernel/cokernel statement, a landmark), not in a problem-named silo.
 - **A larger cut re-measures the laws already chosen,** one prequential passage each, in minutes.
   A family is re-swept only when the scale could change its choice, and only at a cost stated in
   advance. (Agent-inferred; the first wide run re-swept 529 stop laws with their depth sweeps for
-  43 minutes to reconfirm `½` and was stopped, [record](../research/records/2026-09-26_THE_LANDMARK_TREE_AT_SCALE_THE_STOP_PRIOR_LOCAL_WEIGHING_THE_WIDE_CUT_AND_THE_STORAGE_WHERE_PATHS_PART.md) §4.)
+  43 minutes to reconfirm `½` and was stopped, [record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-26_THE_LANDMARK_TREE_AT_SCALE_THE_STOP_PRIOR_LOCAL_WEIGHING_THE_WIDE_CUT_AND_THE_STORAGE_WHERE_PATHS_PART.md) §4.)
 
 [definition] **How a run is read.** Every number comes from an `InteractionReturn` and is reported
 with its units, population and clock. The host reference's exposure (`Reference::expose`) gathers
@@ -485,7 +485,7 @@ them into one readout, `hnn::reference::Exposure`, whose fields are named below.
    `Aeon/Production/FirstLaw.{ledger_telescopes, ledger_is_first_law, enclosed_contains,
    enclosed_telescopes}`). Beside it, the face's comparison
    with the literal per aeon: `Σ_k ℓ_k + Σ_k g_k = n·log₂|A|`, an identity whose `g_k` is negative
-   wherever the face predicts worse than uniform, so it is a reading, not a budget ([the perceived-difference record](../research/records/2026-09-25_THE_CLASSICAL_LOSS_IS_THE_PERCEIVED_DIFFERENCE_AND_THE_DEPOSITION_REMAINDER_IS_A_REPRESENTATION_RESIDUAL.md)).
+   wherever the face predicts worse than uniform, so it is a reading, not a budget ([the perceived-difference record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-25_THE_CLASSICAL_LOSS_IS_THE_PERCEIVED_DIFFERENCE_AND_THE_DEPOSITION_REMAINDER_IS_A_REPRESENTATION_RESIDUAL.md)).
 3. **Cost against the literal (review E3).** `Kt = |Field::describe()| + |Θ_initial.describe_physics()| + K_keys + L_target|model + ⌈log₂ ExactWork⌉`.
    - The first two terms describe the field and its initial material; the located keys cost
      `⌈log₂ d_g⌉` per published key (what learning located is paid for; review D1), and
@@ -611,8 +611,8 @@ tests can comb through anything valuable").
    them where it reads).
 8. **No templates.** Output faces are `ρ_R` readings, and no port method returns a string.
 9. **The codec is not the architecture: every source enters encoded, and no exterior code reaches
-   the field** (lessons, [September 24](../research/records/2026-09-24_LESSONS_FROM_THE_WORKBENCH_AND_ATHENA_PROTOTYPES.md)
-   D2, and [September 29](../research/records/2026-09-29_LESSONS_THE_FAILURES_THAT_REPEATED_AFTER_THEY_WERE_RECORDED.md)
+   the field** (lessons, [September 24](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-24_LESSONS_FROM_THE_WORKBENCH_AND_ATHENA_PROTOTYPES.md)
+   D2, and [September 29](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-29_LESSONS_THE_FAILURES_THAT_REPEATED_AFTER_THEY_WERE_RECORDED.md)
    §1.3, "text run on its codec's grain"; recurred October 5 in the byte-chart key location and
    the 2⁸-port text repair).
    - **One source type.** The field reads only `Encoded` cells (`hnn::encoding::Encoded`, each
@@ -715,7 +715,7 @@ tests can comb through anything valuable").
    - **The located code length does not see the labels.** For every permutation `π` of an exterior
      alphabet, `L(field; π∘x) = L(field; x)`: the field's description length of a passage is
      unchanged when its symbols are relabelled (code length is invariant under relabelling; keys are
-     not, [the egg's genome](../research/records/2026-09-27_THE_EGG_IS_A_GENERATORS_GENOME_SELECTION_IS_BAYES_AND_THE_FACES_OF_INTEGERS_ARE_MOIRES_OF_GRATINGS.md) §5).
+     not, [the egg's genome](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-27_THE_EGG_IS_A_GENERATORS_GENOME_SELECTION_IS_BAYES_AND_THE_FACES_OF_INTEGERS_ARE_MOIRES_OF_GRATINGS.md) §5).
      The residue chart breaks it; a test that relabels and compares fails on any chart a code
      chooses. On the located route the stronger form holds and is tested
      (`compression::keys::transport::tests`, the located route): the located chart, the founded
@@ -735,7 +735,7 @@ tests can comb through anything valuable").
      tables of rows, the two forms the located transport's record names in its §10. Only the pace
      keeps the located advance's form (a class's own advance of a paced clock, located by
      deposition). The repair is the symbol's line
-     ([the record](../research/records/2026-11-12_THE_STORE_CODES_HELD_TEXT_AT_THE_LEVEL_OF_TWO_KNOWN_NEIGHBOURS_A_SIDE_A_SYMBOL_IS_A_WORD_ON_LOCATED_RINGS_AND_A_DARK_PLACE_IS_THE_INTERIOR_OF_A_COMPOSITE.md)
+     ([the record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-11-12_THE_STORE_CODES_HELD_TEXT_AT_THE_LEVEL_OF_TWO_KNOWN_NEIGHBOURS_A_SIDE_A_SYMBOL_IS_A_WORD_ON_LOCATED_RINGS_AND_A_DARK_PLACE_IS_THE_INTERIOR_OF_A_COMPOSITE.md)
      §8.8 and §11): a symbol's entries as a series on a located address, with this guard's tests
      extended to the tower's entries. Until it is built, a description of the tower's alphabet
      says that it is the codec's sheet.
@@ -796,8 +796,8 @@ tests can comb through anything valuable").
     (each contact's conductance and momentum at that cut, and each resonator's momentum), overwritten at every reception, and the
     return stops at the opening: the
     covector reaching the carried change is a reading, deposited nowhere
-    ([record](../research/records/2026-10-03_THE_RECEPTION_CARRIES_THE_INTERIOR_CHANGE_THE_SOURCE_PORT_IMPOSES_THE_MOMENT_AND_REST_IS_COMPLETE_ABSORPTION.md)).
-17. **No catered machinery** ([antipattern record](../research/records/2026-09-29_ANTIPATTERN_CATERED_MACHINERY_A_TASKS_SOLUTION_ROUTINE_NEVER_STANDS_IN_FOR_LEARNING.md)). No receiver, family, stage or
+    ([record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-03_THE_RECEPTION_CARRIES_THE_INTERIOR_CHANGE_THE_SOURCE_PORT_IMPOSES_THE_MOMENT_AND_REST_IS_COMPLETE_ABSORPTION.md)).
+17. **No catered machinery** ([antipattern record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-29_ANTIPATTERN_CATERED_MACHINERY_A_TASKS_SOLUTION_ROUTINE_NEVER_STANDS_IN_FOR_LEARNING.md)). No receiver, family, stage or
     port computes a task's answer by an authored routine or recognizes its inputs by a grammar
     fitted to a test's layouts. A terrain generates its truth; the machine locates it. The
     arithmetic calculator and the arithmetic eggs are retired, and the byte-tree text line's
@@ -806,7 +806,7 @@ tests can comb through anything valuable").
     whether an in-crate family is the machine's own navigator or an authored answer stays a review
     rule.
 18. **A release reads the field, never the receiving storage** (October 5,
-    [contamination history](../research/records/2026-10-05_THE_CONTAMINATION_CYCLES_EVERY_COPY_PIPELINE_FOLLOWED_A_DEMAND_FOR_OUTPUT_BEFORE_THE_FIELD_COULD_RELEASE.md)).
+    [contamination history](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-05_THE_CONTAMINATION_CYCLES_EVERY_COPY_PIPELINE_FOLLOWED_A_DEMAND_FOR_OUTPUT_BEFORE_THE_FIELD_COULD_RELEASE.md)).
     `FieldMaterial` is the field's own material: rings, contacts, ports, resonators, transport
     and the receiving map `R`, the field's decoder (moved in October 5 for the physical repair,
     `hnn::prediction::repair_by_field`: `R · v_R`, in the passage frame since October 16, is a linear face of the ring's own

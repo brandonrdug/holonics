@@ -1,7 +1,0 @@
-12 slices, alpha 1.0, lifetimes 413 to 4277 ticks; steady-state bound 1.1758 bits a place
-  old   : admitted-future code 4.9707 bits a place, swing 0.0000, longest unread gap 299986 ticks
-  old+  : admitted-future code 2.9472 bits a place, swing 1.0513, longest unread gap 190688 ticks
-  new   : admitted-future code 1.1754 bits a place, swing 0.0000, longest unread gap 51 ticks
-  new-read: admitted-future code 1.1756 bits a place, swing 0.0000, longest unread gap 49 ticks
-  steady: admitted-future code 1.1754 bits a place, swing 0.0000, longest unread gap 53 ticks
-  share : admitted-future code 1.1894 bits a place, swing 0.0001, longest unread gap 45 ticks

@@ -11,7 +11,7 @@ project. It joins [pure Holonics](00_PURE_HOLONICS.md), [the dialect](THE_DIALEC
 [the resonance](TABLET_THE_RESONANCE.md), [meaning](MEANING_DEFINED.md),
 [the circulating cartographer](TABLET_THE_CIRCULATING_CARTOGRAPHER.md) and
 [compression](TABLET_THE_COMPRESSION.md). The
-[source recovery](../../research/records/2026-09-08_DIFFERENCE_IS_REAL_AND_THE_PHILOSOPHY_GOVERNS_CONSTRUCTION.md)
+[source recovery](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-08_DIFFERENCE_IS_REAL_AND_THE_PHILOSOPHY_GOVERNS_CONSTRUCTION.md)
 retains the human-message coordinates, laboratory strata and corrections. This tablet is
 doctrine; it creates no second roadmap or current-position record.
 
@@ -117,7 +117,7 @@ ports, components and representation; a constitutive coefficient belongs to its 
 and metric; an experimental aperture belongs to its caller; a series face retains its generating
 recurrence and remainder. Coincident counts from unrelated constructions are not one shared
 semantic constant. Do not replace this structure with renamed literals or a central number registry.
-The [integer/abstraction review](../../research/records/2026-09-09_INTEGER_FACES_RETAIN_THEIR_GENERATING_RELATIONS.md)
+The [integer/abstraction review](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-09_INTEGER_FACES_RETAIN_THEIR_GENERATING_RELATIONS.md)
 recovers Brandon's direct messages and the corresponding native repairs.
 
 [project-postulate] Difference is the ontological primitive; Swing is the primitive act of

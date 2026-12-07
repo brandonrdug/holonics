@@ -68,7 +68,7 @@ establish a new axis or landmark.*
 the recovered physical relation. Brandon's September 12 direction explicitly uses lowercase
 leap/throw for preparation, release and prospective motion. The earlier June intuition and
 July body-medium records are recovered in the
-[predictive-release construction](../../research/records/2026-09-12_PREDICTION_IS_PREPARED_TRANSPORT_AND_RELEASE_IS_BOUNDARY_CURRENT.md).
+[predictive-release construction](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-12_PREDICTION_IS_PREPARED_TRANSPORT_AND_RELEASE_IS_BOUNDARY_CURRENT.md).
 
 He has said this to your face:
 
@@ -130,7 +130,7 @@ refer to and I don't really care, they're not the point of what we're doing."* (
 - [definition] **`periplus`** — the oriented outward/return comparison with its contemporary
   frames and residual. The return need not invert the outward passage. A passive section
   change compensates representative and residue; actual connection transport may instead
-  leave a loop mismatch or lifted winding. The [September 12 construction](../../research/records/2026-09-12_PERIPLUS_REBASE_AND_TEMPORAL_RESIDUES_JOIN_GAMMA_ZETA_AND_HODGE.md)
+  leave a loop mismatch or lifted winding. The [September 12 construction](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-12_PERIPLUS_REBASE_AND_TEMPORAL_RESIDUES_JOIN_GAMMA_ZETA_AND_HODGE.md)
   gives the section cocycle, complete Gamma shift and temporal Hodge instances. Neither
   periplus nor causal residue requires storing a literal history.
 - [definition] **`leap` / `throw` / predictive release** — preparation through a grip and

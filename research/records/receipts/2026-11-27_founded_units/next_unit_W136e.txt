@@ -1,3 +1,0 @@
-NEXT_UNIT epochs=76202 fitted=38061 read=38141 held=2156 classes=1087 escape_share_read=0.563 spread_scale=8.0
-NEXT_UNIT unigram_bits=4.6269 level_bits=4.3329 gain=+0.2940 (±0.0071) planted_bits=4.7107 planted_gain=-0.0838
-NEXT_UNIT on_held_units read=16658 unigram_bits=9.4476 level_bits=8.7427 gain=+0.7049

@@ -1,9 +1,0 @@
-switch_parts_F2s3_train.tsv (held half): 140 rows, 2691 places
-kind                         rows          built slopes_half.tx  odds_half.txt   tops whole    built slopes_h odds_hal
-train:close                    24          0.642          0.957          0.657                    21       20       21
-train:copy                     20          0.076          0.034          0.026                    20       20       20
-train:difference               24          0.158          0.344          0.170                    23       22       23
-train:product                  24          6.540          5.465          5.399                    12       14       14
-train:reverse                  24          0.044          0.014          0.012                    24       24       24
-train:sum                      24          0.192          0.232          0.186                    23       23       23
-all                           140          1.310          1.207          1.105

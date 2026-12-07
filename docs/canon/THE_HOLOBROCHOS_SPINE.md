@@ -634,7 +634,7 @@ that changed route**"* — deposited as **causal parity**, `∂∂ = 0` does not
 **A return stroke is a chord, not output wired back to input.**
 
 Full record:
-[`research/records/2026-08-08_THE_LEADER_IS_THE_TREE_THE_RETURN_IS_THE_CHORD.md`](../../research/records/2026-08-08_THE_LEADER_IS_THE_TREE_THE_RETURN_IS_THE_CHORD.md).
+[`research/records/2026-08-08_THE_LEADER_IS_THE_TREE_THE_RETURN_IS_THE_CHORD.md`](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-08-08_THE_LEADER_IS_THE_TREE_THE_RETURN_IS_THE_CHORD.md).
 
 ---
 

@@ -26,13 +26,13 @@ Training is paused for a step back. This section is the one place the state is k
 - **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem. Of 177 of its strongest theorems on the
   machine's mechanisms, 25 carry an argument of their own; the rest restate classical facts. None states one step that listens, writes
   and learns, and sparse binding has no Lean.
-- **The text outgrew its readers:** 13,272 files under `research/records`, 4,524 atlas rows (none owned by the recomposition), 189 tools.
+- **The records left the tree** on December 6 (13,272 files, whole at `fd10fe83`); what they established is one
+  [summary](research/records/SUMMARY.md). Still to cut: 4,524 atlas rows, 64 guides, 187 tools.
 
-Done: the rulebook (the [operating page](CLAUDE.md), this page, a [size check](SIZES.tsv) that fails when the tree grows), the plain
-reading, and the [network page](docs/NETWORK.md): each mechanism once, with its names, its Lean, its physics, its
-counterpart in tissue and which machine holds it. Next, in order, with no training run before the first three:
+Done: the rulebook (the [operating page](CLAUDE.md), this page, a [size check](SIZES.tsv)), the plain reading, the
+[network page](docs/NETWORK.md) of mechanisms, and the records' cut. Next, in order, with no training run before the first three:
 
-1. the repository cut (records to one summary a subject, the guides to three, the tools to what the checks run);
+1. the rest of the repository cut (the guides to three, the atlas, the tools to what the checks run);
 2. her law on one page: one step for listening, writing and learning, and what each surface holds;
 3. isolated experiments, each with its outcome derived first: two rings locking, a located address copied, a carry across two places, a
    deposit only where current crossed, one cycle closing;
@@ -45,7 +45,7 @@ counterpart in tissue and which machine holds it. Next, in order, with no traini
 | [`crates/`](crates/README.md) | the two machines above; [THE_ENGINE](docs/THE_ENGINE.md) and [THE_LEVEL](docs/THE_LEVEL.md) are their guides |
 | [`lean/`](lean/README.md) | the Lean package `holonics` |
 | [`docs/`](docs/) | the guides ([THE_MACHINE](docs/THE_MACHINE.md), [ELEMENTARY_OBJECTS](docs/ELEMENTARY_OBJECTS.md)), the [canon](docs/canon/README.md) and the [atlas](docs/atlas/README.md) |
-| [`research/records/`](research/records/README.md) | the dated records, with an [index](research/records/INDEX.md) |
+| [`research/records/`](research/records/README.md) | what the records established, by era; the records themselves are at `fd10fe83` |
 | `tools/` | checks, census, run dispatch, rulers |
 
 Failures are published with the same care as results: [RETRACTIONS](docs/RETRACTIONS.md) lists the claims withdrawn and why. The page this one

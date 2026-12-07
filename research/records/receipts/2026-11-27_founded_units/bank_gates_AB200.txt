@@ -1,5 +1,0 @@
-BANK_GATE .local/run/probe/bankgates_AB200 circles=4 take_at_head_mean=0.506,0.243,0.126,0.067 keep_between_mean=0.478,0.747,0.878,0.937 head_epochs=1412 between_epochs=5125
-BANK_PI .local/run/probe/bankgates_AB200 span=0 records=502 head_share_by_circle=0.2285,0.1934,0.1286,0.0728
-BANK_PI .local/run/probe/bankgates_AB200 span=3 records=403 head_share_by_circle=0.0188,0.0704,0.0792,0.0578
-BANK_PI .local/run/probe/bankgates_AB200 span=4 records=295 head_share_by_circle=0.0026,0.0261,0.0465,0.0431
-BANK_LOCK .local/run/probe/bankgates_AB200 records_with_between=1200 circles_taking_at_head_and_keeping_between_mean=0.00 of 4

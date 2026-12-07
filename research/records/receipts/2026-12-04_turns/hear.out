@@ -1,6 +1,0 @@
-what each piece before a word was worth to her at the word's first two letters (bits; variant less original)
-  last   probes  682  first letter: mean +0.509 median +0.367, worth over 0.5 bit in 0.45, under -0.5 in 0.15 | second letter: mean +0.240  (her code there in the original: 4.03, 2.08)
-  prev   probes  673  first letter: mean +0.685 median +0.526, worth over 0.5 bit in 0.51, under -0.5 in 0.20 | second letter: mean +0.425  (her code there in the original: 4.04, 2.09)
-  prev2  probes  675  first letter: mean +0.079 median +0.034, worth over 0.5 bit in 0.14, under -0.5 in 0.08 | second letter: mean +0.078  (her code there in the original: 4.04, 2.09)
-  far    probes  682  first letter: mean +0.333 median +0.194, worth over 0.5 bit in 0.34, under -0.5 in 0.15 | second letter: mean +0.283  (her code there in the original: 4.03, 2.08)
-

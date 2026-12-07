@@ -7,8 +7,8 @@ faces that phase carriage conserves, the holonomy that a cell reads, the tube be
 cross-sections and the tower through which an object continues. Each entry gives the law, its
 checked Lean statement, its Rust owner and the boundary between theorem and correspondence.
 The [helical guide](HELICAL_GEOMETRY.md) owns the pair geometry, the
-[September 21 record](../research/records/2026-09-21_WINDING_CARRY_FACES_AND_PLACEMENT_GENERALIZE_THE_HELICAL_PAIR.md)
-the source recovery behind this synthesis, and [THE_REBUILD](plans/THE_REBUILD.md) the order. A
+[September 21 record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-21_WINDING_CARRY_FACES_AND_PLACEMENT_GENERALIZE_THE_HELICAL_PAIR.md)
+the source recovery behind this synthesis, and [THE_REBUILD](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/plans/THE_REBUILD.md) the order. A
 **navigator** is the object with an initial configuration, its own clock and carry, and address
 words ([elementary objects §3](ELEMENTARY_OBJECTS.md#3-navigator)); **generator** here keeps its
 algebraic senses (a group generator, the Lie generator of a helix). The navigator's owners carry
@@ -56,7 +56,7 @@ for declared finite levels; a nonclosing phase retains its rational transport or
 unreduced lift instead of acquiring an invented radix. `Foundation/IwasawaTower` owns the
 compatible-section tower over a prime and `Geometry/PlaceLedger` the product over places. A screw dislocation is the same
 object in a lattice: one step along the axis per circuit, the Burgers step, is the carry of the
-loop. The [August 13 record](../research/records/2026-08-13_THE_DEPOSITED_MAP_IS_READ_BY_RATIO_AND_WINDING_THE_ARCHETYPE_IS_A_FINITE_TYPE_WITH_INFINITE_MODULI.md)
+loop. The [August 13 record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-08-13_THE_DEPOSITED_MAP_IS_READ_BY_RATIO_AND_WINDING_THE_ARCHETYPE_IS_A_FINITE_TYPE_WITH_INFINITE_MODULI.md)
 set aside cascade decompositions because irreducible factors discard the gluing; the carry
 cocycle supplies that gluing in the cyclic extension example. A general cascade retains its
 full dependency and decoder maps as in §6.
@@ -67,7 +67,7 @@ face at a common receiving interaction while continuing to carry different inter
 sections are crossed, and selecting a contact's radix and packet width through the field remains a
 research join. In base 7, a digit is one of seven phases and its carry turns the next ring; a
 prime's last-place phase and a base's place-winding on a seven-ring are two different readings.
-The [counting-faces record](../research/records/2026-10-28_COUNTING_FACES_VARIABLE_PACKETS_AND_THE_THERMODYNAMIC_GEOMETRY_OF_CONTACT.md)
+The [counting-faces record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-28_COUNTING_FACES_VARIABLE_PACKETS_AND_THE_THERMODYNAMIC_GEOMETRY_OF_CONTACT.md)
 joins these to odd-contact frustration, color, thermodynamics and the field's consuming contact.
 
 ## 2. Pair = torus with a modular address
@@ -570,24 +570,24 @@ The explicit native receiving policy separates numerical denominators from seman
 phase rows while preserving the map lattice and represented-delta news identity.
 Its owner is `hnn/constitution/epoch/rational.rs`; its scoped evidence and incomplete
 connected qualification are recorded in
-[Native rational moments keep phase and represented news](../research/records/2026-10-22_NATIVE_RATIONAL_MOMENTS_KEEP_PHASE_AND_REPRESENTED_NEWS.md).
+[Native rational moments keep phase and represented news](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-22_NATIVE_RATIONAL_MOMENTS_KEEP_PHASE_AND_REPRESENTED_NEWS.md).
 The legacy grouped carrier and device admission remain separate.
 
-The subsequent [working-set and port-reference record](../research/records/2026-10-22_NATIVE_RATIONAL_WORKING_SET_AND_PORT_REFERENCE_BOUNDARY.md)
+The subsequent [working-set and port-reference record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-22_NATIVE_RATIONAL_WORKING_SET_AND_PORT_REFERENCE_BOUNDARY.md)
 qualifies real width-six cold arithmetic without changing the caps. Its single
 connected control reaches a distinct continuation guard: a retained Word carry's
 reference versus the actual-ingress-advanced Current. That join remains unfinished;
 reference transmission belongs to the carried opening owner, not a scalar R guard.
 
-The [original-final-Word publication record](../research/records/2026-10-22_NATIVE_R_PUBLISHES_AT_THE_ORIGINAL_FINAL_WORD.md)
+The [original-final-Word publication record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-22_NATIVE_R_PUBLISHES_AT_THE_ORIGINAL_FINAL_WORD.md)
 places the R-only update before final source ingress, retaining the original Word,
 carry, prepared cut and lag. Its first R publication passes. The subsequently found
 legacy Gram-lattice cold mismatch has a scoped compile-checked correction; full
 post-R cold/contact/next-R/source30/frozen execution remains unqualified.
 
-[measured; October 22] Native rational receiving cold continuity now passes first R and a genuine new contact; the next control-coordinate bound remains unresolved. [Scoped control and its limits](../research/records/2026-10-22_NATIVE_RATIONAL_COLD_CONTINUES_TO_A_NEW_CONTACT.md).
+[measured; October 22] Native rational receiving cold continuity now passes first R and a genuine new contact; the next control-coordinate bound remains unresolved. [Scoped control and its limits](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-22_NATIVE_RATIONAL_COLD_CONTINUES_TO_A_NEW_CONTACT.md).
 
-[measured; October 22] An authentic native M/context/source packet separates physical work from numerical coordinate extent: the source12 control needs 1,803 bits while the work (≈1.7502) is below 65,536. [Control refusal and joined carrier obligation](../research/records/2026-10-22_NATIVE_CONTROL_REFUSAL_IS_REPRESENTATION_GROWTH.md).
+[measured; October 22] An authentic native M/context/source packet separates physical work from numerical coordinate extent: the source12 control needs 1,803 bits while the work (≈1.7502) is below 65,536. [Control refusal and joined carrier obligation](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-22_NATIVE_CONTROL_REFUSAL_IS_REPRESENTATION_GROWTH.md).
 
 
-The [represented native contact record](../research/records/2026-10-22_REPRESENTED_NATIVE_CONTACT_FIRST_VARIATION.md) separates a physical-reference material first variation at the original held opening from differentiation of chart selection or a finite represented score claim. Both actual/fresh paths, component radii, original return and reverse-rounding discrepancy stay source-bound. The connected control passed first R/cold but refused its fresh contact bound; the later component-radius source is data-qualified only, and native contact/next-R/close/frozen/card readiness remains open.
+The [represented native contact record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-22_REPRESENTED_NATIVE_CONTACT_FIRST_VARIATION.md) separates a physical-reference material first variation at the original held opening from differentiation of chart selection or a finite represented score claim. Both actual/fresh paths, component radii, original return and reverse-rounding discrepancy stay source-bound. The connected control passed first R/cold but refused its fresh contact bound; the later component-radius source is data-qualified only, and native contact/next-R/close/frozen/card readiness remains open.

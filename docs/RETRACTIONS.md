@@ -2,7 +2,7 @@
 
 [definition] This is the relocated history index formerly embedded in AGENTS.md. It is evidence,
 not a scheduler. The machine is stated in [THE_MACHINE](THE_MACHINE.md), construction order in
-[THE_REBUILD](plans/THE_REBUILD.md), and the root construction state records the current
+[THE_REBUILD](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/plans/THE_REBUILD.md), and the root construction state records the current
 position. Paths in code spans are repository-relative at the entry's date; most name code retired
 by the September 24 reset (readable at [`13f8c734`](https://github.com/brandonrdug/holonics/tree/13f8c734)
 or earlier). Entries keep the vocabulary of their date: "generator" for the object now called a
@@ -25,7 +25,7 @@ to that law's test, never matched against the entry's name.
 `7fdc7b92` is limited to its artifact, declared dependency and restart checks. Its
 `include/holonics/codec/theorem_production_renderer.hpp` contains literal authored theorem
 bodies and explanations; kernel acceptance does not establish that the model inferred those
-bodies. The [evaluation-history review](../research/records/2026-09-15_ATHENA_EVALUATION_HISTORY_AND_SHARED_CONSEQUENCE_KIT.md)
+bodies. The [evaluation-history review](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-15_ATHENA_EVALUATION_HISTORY_AND_SHARED_CONSEQUENCE_KIT.md)
 retains this source finding while preserving the distinct solver/factorization results in rationals.
 The frozen C++ source remains historical; no current mathematical solver capability is revoked.
 
@@ -33,7 +33,7 @@ The frozen C++ source remains historical; no current mathematical solver capabil
 generator construction is a Rust-function emission deliverable, and the subsequent repository
 code-repair priority, are withdrawn. Direct messages had already defined the generators as
 mathematical functions and constituent compositions, including fractal generation and model
-execution. The [generator/campaign audit](../research/records/2026-09-13_GENERATOR_MEANING_AND_CAMPAIGN_DRIFT_AUDIT.md)
+execution. The [generator/campaign audit](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-13_GENERATOR_MEANING_AND_CAMPAIGN_DRIFT_AUDIT.md)
 traces the substitution into plans and the unbound native source/condition consumer. The rational
 operator algebra, resident fixed-feature prediction and Rust printer retain their recorded
 bounded scopes. Printer correspondence and the uncommitted two-symbol assay do not establish
@@ -45,11 +45,11 @@ eight alpha examples were moved out of the live SDK/build into the
 [recoverable source archive](https://github.com/brandonrdug/holonics/blob/6bcf6599abeaf601f7e31f3ddbd46292abbdb145/archive/implementations/2026-09-09-byte-field-cultivation/README.md).
 The source reader and native mathematical owners remain. The new local-law rest uses the
 existing constitutive relation, not an archived-source prediction path; its first returned
-scope is in the [construction record](../research/records/2026-09-09_THE_BYTE_CAMPAIGN_RETIRES_AND_A_LEARNED_LOCAL_GENERATOR_RESTS_WITHOUT_HISTORY.md).
+scope is in the [construction record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-09_THE_BYTE_CAMPAIGN_RETIRES_AND_A_LEARNED_LOCAL_GENERATOR_RESTS_WITHOUT_HISTORY.md).
 
 [historical; source-inspected; computational-witness] September 9, after `cf6d5b6b`: the finite
 AC0–AC5 completion statement is withdrawn as completion of generator-bearing HNN construction.
-The [representation audit](../research/records/2026-09-09_THE_BYTE_CLOCK_AND_OCCURRENCE_EXPANSION_ARE_NOT_GENERATOR_CULTIVATION.md)
+The [representation audit](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-09_THE_BYTE_CLOCK_AND_OCCURRENCE_EXPANSION_ARE_NOT_GENERATOR_CULTIVATION.md)
 shows one contact coordinate per observed source link, operational occurrence-indexed kernel
 material and lossless recoverability of all exposed bytes from native lineage. Numerical factor
 decoding, generic API factoring and restart equality did not establish the requested productive
@@ -60,7 +60,7 @@ ban finite/discrete charts, or require full-history differentiation or universal
 identified its local return and fixed codec, but overemphasized their absence of full-history
 differentiation as an architectural diagnosis. Finite state, linear readouts, discrete emission
 and local learning can support restricted learned behavior. No full-history adjoint has been
-established as necessary to resolve this loop. The [deeper source review](../research/records/2026-09-09_ARCHITECTURE_CHARTS_REQUIRE_COMPOSED_MECHANISMS_AND_FINITE_CONSTRUCTION_RETURNS.md)
+established as necessary to resolve this loop. The [deeper source review](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-09_ARCHITECTURE_CHARTS_REQUIRE_COMPOSED_MECHANISMS_AND_FINITE_CONSTRUCTION_RETURNS.md)
 recovers the classical mechanisms, commuting tensor maps and actual local-learning directions.
 It also repairs `Graph.ecology`'s zero substitution for prior local state in the shared formal
 reaction. The former aggregate theorem did not prove that complete stateful graph update.
@@ -70,7 +70,7 @@ Existing aggregate, unary-current and bounded native receipts retain their scope
 generative theory is narrowed. Existing normalization, classical architecture charts, resident
 nonlinear/adjoint kernels, reflection, leaders, recursive packing and compression were underused
 in its AC1 diagnosis. Their absence from that particular composition does not establish their
-absence from Holonics. The [breadth review](../research/records/2026-09-08_HOLONICS_REJOINS_CLASSICAL_LEARNING_REFLECTION_PACKING_AND_COMPRESSION.md)
+absence from Holonics. The [breadth review](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-08_HOLONICS_REJOINS_CLASSICAL_LEARNING_REFLECTION_PACKING_AND_COMPRESSION.md)
 restores those owners without claiming the unfinished product or prescribing a Transformer.
 Current public terminology is HNN; earlier HNA identifiers and campaign records remain historical.
 
@@ -79,13 +79,13 @@ Brandon had replaced that term with **Preimage Fibre** on September 2 and repeat
 on September 3. The terminology and any implied perfect-inverse/raw-past-retention requirement for
 learning are withdrawn. Limited observations can constrain generative families and future conduct.
 Lossless persistence, source-codec round trips and declared receiver quotients retain their
-particular scopes. The [correction record](../research/records/2026-09-07_GENERATOR_RECOVERY_AND_PHASE_TRANSPORT_REJOIN_TEXT_AND_ACOUSTICS.md)
+particular scopes. The [correction record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-07_GENERATOR_RECOVERY_AND_PHASE_TRANSPORT_REJOIN_TEXT_AND_ACOUSTICS.md)
 contains the actual message coordinates and shared text/acoustic attachment.
 
 [project-postulate] Brandon's September 6 ruling states that Athena-alpha has never been
 attained by his product standard. Historical alpha filenames, type names and campaign completion
 claims retain only their explicitly demonstrated apparatus/model-material scopes. The
-[consolidation](../research/records/2026-09-06_REPOSITORY_SYNTHESIS_AND_PORTABLE_EVIDENCE.md)
+[consolidation](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-06_REPOSITORY_SYNTHESIS_AND_PORTABLE_EVIDENCE.md)
 also removes the older research-conversation example's fabricated self-answer-as-human-correction
 step. Its earlier transcript remains evidence about that defective driver, not user feedback.
 
@@ -95,19 +95,19 @@ step. Its earlier transcript remains evidence about that defective driver, not u
 new prompt does not establish contextual identification and transport. The tied-head draft's
 promotion into native HNA foundations is also withdrawn; its finite algebra, numerical runs and
 I/O results retain their own scopes. Native foundations now precede further inherited-model
-production. See the [audit](../research/records/2026-09-05_CONTEXTUAL_TRANSPORT_PRECEDES_INHERITED_MODEL_PRODUCTION.md).
+production. See the [audit](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-05_CONTEXTUAL_TRANSPORT_PRECEDES_INHERITED_MODEL_PRODUCTION.md).
 
 [historical; source-inspected] 2026-09-04 HNP1 attempted automatic equalization at native Add
 junctions. Actual non-prefix development, ablation and lossless restoration returned, but Add's input
 derivative does not supply a desired comparison target. The automatic policy and session hooks
 were archived before phase admission. The numerical return and formal local laws stand only for
 an already-admitted comparison. See
-[the HNP1 record](../research/records/2026-09-04_HNP1_ADDITIVE_EQUALIZATION_CHANGED_CONDUCT_BUT_DID_NOT_FOUND_A_LEARNING_COMPARISON.md).
+[the HNP1 record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-04_HNP1_ADDITIVE_EQUALIZATION_CHANGED_CONDUCT_BUT_DID_NOT_FOUND_A_LEARNING_COMPARISON.md).
 
 [established-bounded; measured] The later HNP1 binding uses the joining operation's actual OUTPUT,
 not its partner as a desired target. Its zero-partner control distinguishes the two policies;
 the corrected native-material development and attribution
-[returned](../research/records/2026-09-04_HNP1_THE_ACTUAL_JOINED_PASSAGE_RETURNS_LOCAL_DEVELOPMENT_AND_THE_DELTA_SURVIVES_ATTRIBUTION.md).
+[returned](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-04_HNP1_THE_ACTUAL_JOINED_PASSAGE_RETURNS_LOCAL_DEVELOPMENT_AND_THE_DELTA_SURVIVES_ATTRIBUTION.md).
 The old retraction must not be read as withdrawing that different, explicitly grounded passage.
 
 [historical; source-inspected] Each entry below was returned, graded, and then narrowed or

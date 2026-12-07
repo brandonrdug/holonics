@@ -1,8 +1,0 @@
-gate 3 of e5sj (the face rewrite e5sh and the sentence world's answers-only targets), p165, P165_START 22:48:41 to P165_EXIT 0 23:16:56
-P165_GATE3 GATE_PARITY_FAMILIES covered
-GATE_PARITY_SECTIONS unread: no lap trained from the parity's state (the 24 sections below are the reproduction)
-GATE_REPRO sections=24 line_lines=24 equal=24 EQUAL
-GATE_SAVE aside (a run shorter than the line's first save)
-GATE_READ cavity.tsv EQUAL
-GATE_ENGINE EQUAL
- STORE_PARITY_DONE calls=3 unequal=0 unequal_sites=0 unequal_entries=0 first=- EQUAL

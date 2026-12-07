@@ -1,5 +1,0 @@
-PROMISE W140b sections=3000 promised=4565 realized_trend=30.9 (millionths of a bit a site a section) promised_over_realized=148
-PROMISE W140t sections=3000 promised=4436 realized_trend=29.9 (millionths of a bit a site a section) promised_over_realized=148
-PROMISE W141b sections=3000 promised=4164 realized_trend=68.0 (millionths of a bit a site a section) promised_over_realized=61
-PROMISE W142x sections=3000 promised=4847 realized_trend=9.4 (millionths of a bit a site a section) promised_over_realized=518
-PROMISE W142b sections=2356 promised=5097 realized_trend=5.6 (millionths of a bit a site a section) promised_over_realized=914

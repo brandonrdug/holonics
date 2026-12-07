@@ -233,7 +233,7 @@ invariants required in an ecology in order to successfully "re-construct", which
 You cannot literally reverse time, you cannot literally know the interior of another construction,
 you can only causally justify its existence to the extent of a limit."*
 
-[definition] The September 12 [predictive-release construction](../../research/records/2026-09-12_PREDICTION_IS_PREPARED_TRANSPORT_AND_RELEASE_IS_BOUNDARY_CURRENT.md)
+[definition] The September 12 [predictive-release construction](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-12_PREDICTION_IS_PREPARED_TRANSPORT_AND_RELEASE_IS_BOUNDARY_CURRENT.md)
 uses that same distinction prospectively. Preparation configures an admitted transport;
 release is outward current relative to a moving boundary; subsequent contact supplies its
 actual received consequence. Prediction transports compatible sources through that law.

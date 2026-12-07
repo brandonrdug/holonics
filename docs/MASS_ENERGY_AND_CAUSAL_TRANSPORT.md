@@ -29,7 +29,7 @@ systems as well as individual particles.[^1]
 
 ## 1. Mass belongs to the complete energy–momentum configuration
 
-[definition] The [mass/flux/gap synthesis](../research/records/2026-09-13_MASS_FLUX_GAPS_AND_OPTIMAL_NAVIGATION_RETURN_THEIR_SOURCE_MAPS.md)
+[definition] The [mass/flux/gap synthesis](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-13_MASS_FLUX_GAPS_AND_OPTIMAL_NAVIGATION_RETURN_THEIR_SOURCE_MAPS.md)
 connects this physical receiver to the traffic source, vacuum-complement coercivity and
 Yang–Mills scale problem. A pair's positive invariant mass and a uniform positive excitation
 threshold are different quantifiers: the new freely scalable opposite-photon family has
@@ -400,7 +400,7 @@ receiver, `ẋ=−νΔ_Dx` gives `(q(t)x(t))̇=−νΔ_C(qx)+q̇x+νe_Δ(x)`.
 Both differential and metric-adjoint defects contribute to `e_Δ`; chain
 compatibility alone is insufficient. The parked four-cycle's harmonic current
 has a nonzero cut defect `5/2`, and its recursive quadratic energy receiver
-keeps the mixed return. The [source, hypotheses and witness](../research/records/2026-10-06_THE_HODGE_CUT_RETURNS_ITS_HEAT_AND_MOVING_RECEIVER_DEFECT.md)
+keeps the mixed return. The [source, hypotheses and witness](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-06_THE_HODGE_CUT_RETURNS_ITS_HEAT_AND_MOVING_RECEIVER_DEFECT.md)
 retain the finite scope and separate algebraic-cycle and continuum obligations.
 
 [definition] Electromagnetism also uses Hodge duality directly: the six components of its
@@ -543,7 +543,7 @@ cost accounting applies to solvers, neural formation and physical computation.[^
 
 ## 12. Compactification, gauge charge and matter
 
-[definition] The [September 13 recovery](../research/records/2026-09-13_COMPACT_FIBRES_RETURN_CHARGE_AND_THE_RESEARCH_WORKFLOW_RECOVERS_ITS_PHYSICS.md)
+[definition] The [September 13 recovery](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-13_COMPACT_FIBRES_RETURN_CHARGE_AND_THE_RESEARCH_WORKFLOW_RECOVERS_ITS_PHYSICS.md)
 rejoins the laboratory's String/M and supergravity work to the current force/quantum source.
 The common chain is addressed transport, loop holonomy, curvature, sector action or
 constitutive current, matter Hamiltonian and physical receiver. `HolonicFourForceSectorCarrier`
@@ -630,10 +630,10 @@ The formal and executable owners supply their stated mathematical domains.[^2]
    [Review](https://pdg.lbl.gov/2025/reviews/rpp2025-rev-kinematics.pdf).
 2. Holonics. Current formal and executable constructions:
    [formal framework](FORMAL_FRAMEWORK.md), [owner map](THE_MACHINE.md#how-the-geometry-reaches-the-implementation),
-   [mass/Maxwell return](../research/records/2026-09-12_MASS_ENERGY_AND_MAXWELL_BOUNDS_UNIFY_TRANSPORT.md),
-   [predictive release](../research/records/2026-09-12_PREDICTION_IS_PREPARED_TRANSPORT_AND_RELEASE_IS_BOUNDARY_CURRENT.md),
-   [periplus/Gamma/Hodge](../research/records/2026-09-12_PERIPLUS_REBASE_AND_TEMPORAL_RESIDUES_JOIN_GAMMA_ZETA_AND_HODGE.md),
-   [fractal-mode compression](../research/records/2026-09-12_FRACTAL_MODES_LIFT_ATTENTION_INTO_MASS_PRESERVING_GENERATOR_COMPRESSION.md).
+   [mass/Maxwell return](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-12_MASS_ENERGY_AND_MAXWELL_BOUNDS_UNIFY_TRANSPORT.md),
+   [predictive release](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-12_PREDICTION_IS_PREPARED_TRANSPORT_AND_RELEASE_IS_BOUNDARY_CURRENT.md),
+   [periplus/Gamma/Hodge](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-12_PERIPLUS_REBASE_AND_TEMPORAL_RESIDUES_JOIN_GAMMA_ZETA_AND_HODGE.md),
+   [fractal-mode compression](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-12_FRACTAL_MODES_LIFT_ATTENTION_INTO_MASS_PRESERVING_GENERATOR_COMPRESSION.md).
 3. Alejandro Perez and Salvatore Ribisi. *Energy-mass equivalence from Maxwell equations*.
    arXiv:2101.11923v1, 2021; published DOI 10.1119/10.0009156.
    [Source](https://arxiv.org/html/2101.11923v1).
@@ -675,10 +675,10 @@ The formal and executable owners supply their stated mathematical domains.[^2]
 [^5]: IAEA, [nuclear source data](https://nucleus.iaea.org/Pages/ripl-3.aspx); PDG [two-body kinematics](https://pdg.lbl.gov/2025/reviews/rpp2025-rev-kinematics.pdf).
 [^6]: CERN, [annihilation channels](https://home.cern/science/physics/antimatter).
 [^7]: Tong, [electromagnetic induction, waves and energy](https://www.damtp.cam.ac.uk/user/tong/em/em3.pdf).
-[^8]: Tong, [Einstein and observer-current equations](https://www.damtp.cam.ac.uk/user/tong/gr/grhtml/S4.html), §§4.5.2–4.5.5; Holonics [boundary-current derivation](../research/records/2026-09-12_PREDICTION_IS_PREPARED_TRANSPORT_AND_RELEASE_IS_BOUNDARY_CURRENT.md).
+[^8]: Tong, [Einstein and observer-current equations](https://www.damtp.cam.ac.uk/user/tong/gr/grhtml/S4.html), §§4.5.2–4.5.5; Holonics [boundary-current derivation](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-12_PREDICTION_IS_PREPARED_TRANSPORT_AND_RELEASE_IS_BOUNDARY_CURRENT.md).
 [^9]: BIPM [2018 resolution](https://www.bipm.org/en/committees/cg/cgpm/26-2018/resolution-1), Appendix 2; NIST [SI constants](https://www.nist.gov/pml/special-publication-330/sp-330-section-2).
 [^10]: DLMF [Mellin integrals](https://dlmf.nist.gov/25.5) and [completed-xi reflection](https://dlmf.nist.gov/25.4).
 [^11]: Rodgers–Tao [threshold and zero dynamics](https://arxiv.org/html/1801.05914v5); Polymath [strip/heat estimates](https://arxiv.org/html/1904.12438v2).
 [^12]: Churchland et al. [preparatory population dynamics](https://pmc.ncbi.nlm.nih.gov/articles/PMC3393826/); Kaufman et al. [output-null preparation](https://www.nature.com/articles/nn.3643).
 [^13]: Clay Mathematics Institute, [P versus NP](https://www.claymath.org/millennium/p-vs-np/).
-[^14]: Equational Theories Project, [pinned law/congruence sources](https://github.com/teorth/equational_theories/tree/1aec8a7acf223b7c56e4830977b6e90d4ef1924b/equational_theories); Holonics [inspected dependency and application](../research/records/2026-09-12_FRACTAL_MODES_LIFT_ATTENTION_INTO_MASS_PRESERVING_GENERATOR_COMPRESSION.md).
+[^14]: Equational Theories Project, [pinned law/congruence sources](https://github.com/teorth/equational_theories/tree/1aec8a7acf223b7c56e4830977b6e90d4ef1924b/equational_theories); Holonics [inspected dependency and application](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-12_FRACTAL_MODES_LIFT_ATTENTION_INTO_MASS_PRESERVING_GENERATOR_COMPRESSION.md).

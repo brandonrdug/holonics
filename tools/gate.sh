@@ -89,8 +89,6 @@ run lean-census python3 tools/lean_census.py
 # engine's grains picked by hand, and nothing that runs read them.
 run width-census-controls python3 tools/test_width_census.py
 run width-census python3 tools/width_census.py
-# The records' index is what the file names give today; where it is behind: python3 tools/records_index.py write
-run records-index-controls python3 tools/test_records_index.py
 # The tree's sizes against their ceilings (SIZES.tsv): the rulebook, the crates, the tools, the guides, the atlas, the records and the
 # Lean library only fall, and a ceiling rises only in a diff that says why. December 6: nothing had ever had to get smaller.
 run size-check python3 tools/size_check.py

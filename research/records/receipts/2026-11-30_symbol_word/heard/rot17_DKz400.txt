@@ -1,6 +1,0 @@
-The rotation read at the control's state of 400 sections (DKz400), run_rot17.sh: one store's rows moved one step within the 17 lowercase letters that stand in none of the moves' own words (a b d f g h i j k m n q t u w x z; reach/plant_store.py, the set free17), then read-reach on the law for 14 held copies of those letters (336 rows: the source's letter, its capital, the next letter of the 17 and its capital, the letter before and its capital asked at each item's place; the earlier items at the reference). About 25 s a read, four together. A row a symbol is carried by, rotated, sends what is written to the next symbol; the row it is written by, rotated, to the one before.
-rotated within the 17 letters | mean probability at an item's place: itself  its capital | the next letter  its capital | the letter before  its capital
-none           | 0.261  0.476 | 0.040  0.019 | 0.000  0.010   (n=56)
-enc            | 0.132  0.093 | 0.033  0.208 | 0.067  0.008   (n=56)
-moment_before  | 0.081  0.273 | 0.047  0.110 | 0.006  0.009   (n=56)
-before         | 0.384  0.385 | 0.052  0.006 | 0.001  0.010   (n=56)

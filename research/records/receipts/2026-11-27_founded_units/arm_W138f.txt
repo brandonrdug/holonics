@@ -1,2 +1,0 @@
-STORE_PASS role=prefix sections=3000 stretches_read=118867333 ended=false code_pieces=54762 web_pieces=30065 science_pieces=19083 books_pieces=1720 wikidata_pieces=7641 theory_pieces=6258 logic_pieces=6630 dialogue_pieces=190 acts_pieces=13158 harness_pieces=133 wave_pieces=205 ms=4343282
-FIELD_CARD reads=0 read_ms=0 returns=6000 return_ms=4093641 pairs=394731776217 batches=18949 peak_store=10730692688 landmarks=0 landmark_ms=0 elapsed_ms=4343283

@@ -1,1 +1,0 @@
-JOINTS at L0L's state (lap 10000): JOINTS places 108105 | where the gain's coefficients differ from the counting numbers 1.0000 | their difference a place 19.658 | most siblings on one reference a place 2.79

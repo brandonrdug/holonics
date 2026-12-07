@@ -1,5 +1,0 @@
-The heard shares as a second face, its card half (e5tg: field_heard_join, field_heard_second, field_heard_second_dr, field_heard_meets), parity host against card, run by the lead on p245b (16:12 to 16:15 UTC, no lock; host threads 10). The state: DS8/STATE.400 with its unit bank taken out (drop-bank; the readout held 65,788 of its 65,792 entries off zero, the largest 8,192 on 2^(-24)), found-heard 2 0 12 shares, the gate's bias planted at one half, so the second face is live from the first section; 3 sections of the dwell.
-STORE_PARITY method=read_and_return_opening calls=3 unequal=0 card_ms=3027 host_ms=148395
-STORE_PARITY_DONE calls=3 unequal=0 unequal_sites=0 unequal_entries=0 first=- EQUAL
-
-Before the bank was taken out the card refused the pass (p244b, p244c): the unit bank's join reached the open places the heard shares joined, which the host's law refuses too (contact.rs, the strand's forward); the card's check (field_heard_meets) reads the joined sites' bins.

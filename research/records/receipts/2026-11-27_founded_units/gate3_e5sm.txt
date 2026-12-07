@@ -1,9 +1,0 @@
-gate 3 of e5sm (the unit bank wired, eae96d6ea), p183, 00:45:15 to 01:14:01 UTC: the parity on AB's state at section 200 with every bank block live (LINE_W109_AB), the reproduction of W109's 24 sections and its lap's read with the bank absent.
-P183_GATE3 GATE_PARITY_FAMILIES covered
-STORE_PARITY_DONE calls=3 unequal=0 unequal_sites=0 unequal_entries=0 first=- EQUAL
-GATE_PARITY_SECTIONS unread: no lap trained from the parity's state (the 24 sections below are the reproduction)
-GATE_REPRO sections=24 line_lines=24 equal=24 EQUAL
-GATE_SAVE aside (a run shorter than the line's first save)
-GATE_READ cavity.tsv EQUAL
-GATE_ENGINE EQUAL
-

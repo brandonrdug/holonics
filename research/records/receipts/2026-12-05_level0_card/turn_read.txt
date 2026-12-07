@@ -1,7 +1,0 @@
-python3 turn_read.py STORE world,books,code,logic,theory,wikidata   (store-2026-12-05-worlds; 4 M octets a slice, train 3/4, read 1/4)
-world      last two 2.369 | with the turn 2.371 (+0.002) | with the name 2.372 (+0.002) | last one with the turn 2.727  bits an octet
-books      last two 3.372 | with the turn 2.888 (-0.484) | with the name 2.797 (-0.576) | last one with the turn 3.301  bits an octet
-code       last two 4.445 | with the turn 4.361 (-0.085) | with the name 4.280 (-0.166) | last one with the turn 4.909  bits an octet
-logic      last two 3.186 | with the turn 2.750 (-0.435) | with the name 2.654 (-0.532) | last one with the turn 3.438  bits an octet
-theory     last two 2.987 | with the turn 2.258 (-0.729) | with the name 2.173 (-0.814) | last one with the turn 2.895  bits an octet
-wikidata   last two 3.987 | with the turn 3.583 (-0.403) | with the name 3.421 (-0.566) | last one with the turn 4.222  bits an octet

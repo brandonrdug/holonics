@@ -357,7 +357,7 @@ boundary condition is satisfied **by construction** rather than imposed, and the
 function is literally a sum over reflections. `crates/holonic-engine/src/diffusion.rs` carries the
 exact form: the Schur complement `S = M_∂∂ − M_∂I M_II⁻¹ M_I∂` over `Rat`, with a certificate, and the
 interior recoverable as `u_I = −M_II⁻¹ M_I∂ f`.
-[The record](../../research/records/2026-08-09_THE_INTERIOR_IS_AN_INTEGRAL_OVER_ITS_BOUNDARY_AND_THE_KERNEL_IS_BUILT_BY_REFLECTION.md).
+[The record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-08-09_THE_INTERIOR_IS_AN_INTEGRAL_OVER_ITS_BOUNDARY_AND_THE_KERNEL_IS_BUILT_BY_REFLECTION.md).
 
 **And differentiation is the same operation with the sign flipped.** `causal_reflection.rs` states it
 at its own altitude — *"the relation that costs an improper integral on one side costs a negation on

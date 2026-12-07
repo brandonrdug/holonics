@@ -5,7 +5,7 @@ design, briefs, formal work and code state their operations **only** in them. A 
 acoustic, motor or arithmetic application is a boundary chart of these objects. A new noun that
 is not one of them, or a composition of them, is a design defect to be named and repaired.
 This guide owns the definitions; [CLAUDE.md](../CLAUDE.md) and [AGENTS.md](https://github.com/brandonrdug/holonics/blob/fd10fe83/AGENTS.md) carry the
-operating summary. The [derivation record](../research/records/2026-09-22_THE_ELEMENTARY_OBJECTS_ARE_CEMENTED_AS_THE_HOLONIC_LIBRARY.md)
+operating summary. The [derivation record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-22_THE_ELEMENTARY_OBJECTS_ARE_CEMENTED_AS_THE_HOLONIC_LIBRARY.md)
 retains the conversation, surveys and open theorems.
 
 ## The picture
@@ -23,14 +23,14 @@ the contact is the dissipative (first-order, addressing) cell.
 
 [project-postulate, October 7] **Morphodynamic circuit** is the organizing description of the
 continuing physical and parametric circuit formed by these objects
-([terminology record](../research/records/2026-10-07_THE_HNN_IS_A_MORPHODYNAMIC_CIRCUIT_AND_ITS_LANGUAGE_FOLLOWS_THE_EXISTING_OBJECTS.md)). Geometry and constitution
+([terminology record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-07_THE_HNN_IS_A_MORPHODYNAMIC_CIRCUIT_AND_ITS_LANGUAGE_FOLLOWS_THE_EXISTING_OBJECTS.md)). Geometry and constitution
 govern motion; admitted motion can change geometry and couplings, with physical work accounted
 for and changes to the constitution obeying deposition. This names their composition, not another
 elementary object or a second implementation alongside the Holon. **Dynamic Geometry** describes
 its changing geometry and transported frames; **Asymmetric Potential** describes a constitutive
 relation. An asymmetric scalar potential can have a symmetric Hessian. Directed active forces
 require their own relations and power terms; the phrases do not certify nonreciprocity or a
-generic adaptive HNN consumer ([the foundation supplement](plans/HNN_ATHENA_FOUNDATION.md#what-asymmetry-mathematically-requires)).
+generic adaptive HNN consumer ([the foundation supplement](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/plans/HNN_ATHENA_FOUNDATION.md#what-asymmetry-mathematically-requires)).
 
 [definition; agent-inferred] The hierarchy follows the existing composition law: a **Holon** is
 the law and its ports; interconnection returns a **Holarchy**, the whole with its retained
@@ -78,7 +78,7 @@ scope.
 | Retention; continuing interior | Quotient sufficient for admitted future reception and actions, retaining its decoder and residual. Lean [`Foundation/Standing`](../lean/Holonics/Foundation/Standing.lean); HNN [`Reference::mount_continued`](https://github.com/brandonrdug/holonics/blob/d5ed4adc1/crates/holonics/src/hnn/reference.rs) consumes the declared saved constitution, chart and carry. |
 | Causal composition; tube; tower | Joined interactions, longitudinal continuation and transverse restriction with a gluing result or defect. [`holon::restriction`](https://github.com/brandonrdug/holonics/blob/d5ed4adc1/crates/holonics/src/holon/restriction.rs), [the causal chord](RECEIVER_HOLARCHY.md#the-causal-chord); the chord's Rust prototype is retired. |
 | Compression; navigation; landmarks | Resonating modes coupled to terrain; kernel quotient, residual cokernel, converging faces and located keys. [`compression::keys::Menu`](https://github.com/brandonrdug/holonics/blob/d5ed4adc1/crates/holonics/src/compression/keys.rs), [keys and navigation](#keys-locks-and-navigation); the landmark count tree retains its narrower measuring scope. |
-| Comma | A declared nonclosure of transports, carried as its ratio, such as `(3:2)^12 / 2^7 = 3^12:2^19`. Lean [`Mathematics/Comma`](../lean/HolonicsResearch/Mathematics/Comma.lean). The [comma/ghost interpretation](../research/records/2026-10-05_THE_GHOST_LIVES_IN_THE_GAP_THE_JOINTS_OF_THE_LENS.md) carries its owed statements and proves no RH claim. |
+| Comma | A declared nonclosure of transports, carried as its ratio, such as `(3:2)^12 / 2^7 = 3^12:2^19`. Lean [`Mathematics/Comma`](../lean/HolonicsResearch/Mathematics/Comma.lean). The [comma/ghost interpretation](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-05_THE_GHOST_LIVES_IN_THE_GAP_THE_JOINTS_OF_THE_LENS.md) carries its owed statements and proves no RH claim. |
 | Aeon; epoch; cycle | Causal container; division at a receiver's section; closed loop. [`aeon::{Aeon,Epochs,Cycle}`](https://github.com/brandonrdug/holonics/blob/d5ed4adc1/crates/holonics/src/aeon/mod.rs). Elapsed time pairs the receiver's clock with a passage. |
 
 Several shared words need their operand stated at the consuming call:
@@ -96,8 +96,8 @@ Several shared words need their operand stated at the consuming call:
 ## The Holon as one object
 
 [definition; agent-inferred] The objects below are facets of one object
-([refinement record](../research/records/2026-09-22_THE_HOLON_IS_AN_INTERCONNECTED_PORT_OBJECT_ON_A_COMPLEX.md),
-from the [proposal](../research/records/2026-09-22_PROPOSAL_THE_HOLON_AS_A_RECURSIVE_GENERATOR_FLUX_OBSERVER_OBJECT.md)).
+([refinement record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-22_THE_HOLON_IS_AN_INTERCONNECTED_PORT_OBJECT_ON_A_COMPLEX.md),
+from the [proposal](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-22_PROPOSAL_THE_HOLON_AS_A_RECURSIVE_GENERATOR_FLUX_OBSERVER_OBJECT.md)).
 A **Holon** is the law and its ports, not its state:
 
 ```text
@@ -128,7 +128,7 @@ Navigator,Restriction,Law,Conformance}`); the October library `holonics` mirrore
 against the contract's rows [below](#the-rust-owners-after-the-consolidation), and every owner implements or charts it.
 
 <a id="operator-contract"></a>
-[definition] **Operator contract** (September 24, [the rebuild](plans/THE_REBUILD.md); the
+[definition] **Operator contract** (September 24, [the rebuild](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/plans/THE_REBUILD.md); the
 representation contract below, October 7).
 Each object's operations and their owners are listed below. The *current* column is the
 source owner; a receipt establishes only its declared consuming checks. The *target* column is
@@ -263,18 +263,18 @@ new owner or general theorem.
 
 | Operation and existing owner | Consuming relation and evidence | Remaining acceptance |
 |---|---|---|
-| Source admission and transport: `hnn::encoding::Encoded`, `Field::selective_step`, `SourceMoment::ingest`; CUDA `hnn::moment` and `hnn::port` | The producing chart carries classes, decoder `D`, labels, fibre and conduct. The located step reads `a_g(c)` plus carry and checks its chart squares at the consumer; identity input reads its declared lock fits. [Encoding and device-ingest receipt](../research/records/2026-10-05_THE_FIELDS_ENTRIES_TAKE_ONLY_THE_ENCODED_SOURCE.md), atlas `hnn.encoded-source-type`, `hnn.card-located-source-ingest`. | Equal class counts do not identify producing charts or clocks. Erased cells do not determine their located advances. Repair must consume the supported chart and source-time relation, or return the typed obstruction before opening the word. |
-| Received source and physical word: `hnn::word::SourceOpeningReceipt`, `WordOpening::Received`, reception carry and paired pullback | [Source-entrance tests](https://github.com/brandonrdug/holonics/blob/d5ed4adc1/crates/holonics/tests/source_entrance.rs) exercise actual source material, offsets and continuing physical words. The [carry receipt](../research/records/2026-10-03_THE_RECEPTION_CARRIES_THE_INTERIOR_CHANGE_THE_SOURCE_PORT_IMPOSES_THE_MOMENT_AND_REST_IS_COMPLETE_ABSORPTION.md) states the chained balance and its boundaries. | Useful learned physical repair must join the source entrance to the reached comparison, learned receiving material and decoded boundary. A closed component balance or next-cell score is narrower evidence. |
+| Source admission and transport: `hnn::encoding::Encoded`, `Field::selective_step`, `SourceMoment::ingest`; CUDA `hnn::moment` and `hnn::port` | The producing chart carries classes, decoder `D`, labels, fibre and conduct. The located step reads `a_g(c)` plus carry and checks its chart squares at the consumer; identity input reads its declared lock fits. [Encoding and device-ingest receipt](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-05_THE_FIELDS_ENTRIES_TAKE_ONLY_THE_ENCODED_SOURCE.md), atlas `hnn.encoded-source-type`, `hnn.card-located-source-ingest`. | Equal class counts do not identify producing charts or clocks. Erased cells do not determine their located advances. Repair must consume the supported chart and source-time relation, or return the typed obstruction before opening the word. |
+| Received source and physical word: `hnn::word::SourceOpeningReceipt`, `WordOpening::Received`, reception carry and paired pullback | [Source-entrance tests](https://github.com/brandonrdug/holonics/blob/d5ed4adc1/crates/holonics/tests/source_entrance.rs) exercise actual source material, offsets and continuing physical words. The [carry receipt](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-03_THE_RECEPTION_CARRIES_THE_INTERIOR_CHANGE_THE_SOURCE_PORT_IMPOSES_THE_MOMENT_AND_REST_IS_COMPLETE_ABSORPTION.md) states the chained balance and its boundaries. | Useful learned physical repair must join the source entrance to the reached comparison, learned receiving material and decoded boundary. A closed component balance or next-cell score is narrower evidence. |
 | Retain and cold-mount: host `Resident::continuing_state`, `Reference::mount_continued`, `reference::passage` | Retain the contemporary constitution, carry, lift, optional moment, aeon, balance, kept charts, address-reader kinds, declaring phases, handles and arrived comparison. [Cold-restore tests](https://github.com/brandonrdug/holonics/blob/d5ed4adc1/crates/holonics/tests/resident_cold_restore.rs) and [PR #384](https://github.com/brandonrdug/holonics/pull/384) check the subsequent host receipt/state relation without borrowing live predecessors; atlas `hnn.resident-passage`. | Carry alone omits charts the word reads. Card passage restore, shared-clock rekey/capacity and the general action-sufficient adaptive quotient keep their own consumers and obligations in #73, #76 and #62. |
-| Nonlinear pump/lock: `holon::parametron::{PeriodicDomain,PeriodicLock,MountedParametron}`, `ResonatorOperands::mount_periodic` | The existing [executed-domain and carried-cycle receipt](../research/records/2026-10-05_THE_LOADED_COMPONENT_CARRIES_ITS_ADMITTED_PUMP_CYCLE.md) is the component's claim. | The ordinary rounded word, whole nonlinear interconnection and generic asymmetric/adaptive material are separate consuming joins. |
-| Release and decoding: `hnn::prediction`, physical receiving material, producing `Encoded::decoder`, `receiver::release` | `D E = ρ` is the producing reconstruction square (or its retained defect); the learned receiving map needs its own joined comparison and reconstruction relation. A reading keeps its receiver's grain, carry, phase class and remainder. [Foundation supplement](plans/HNN_ATHENA_FOUNDATION.md). | No meaningful autonomous physical-repair output or Athena product acceptance is inferred here. #148 requires the actual output, compatible fibre/keys, health, atomic transition and cold continuation. |
+| Nonlinear pump/lock: `holon::parametron::{PeriodicDomain,PeriodicLock,MountedParametron}`, `ResonatorOperands::mount_periodic` | The existing [executed-domain and carried-cycle receipt](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-05_THE_LOADED_COMPONENT_CARRIES_ITS_ADMITTED_PUMP_CYCLE.md) is the component's claim. | The ordinary rounded word, whole nonlinear interconnection and generic asymmetric/adaptive material are separate consuming joins. |
+| Release and decoding: `hnn::prediction`, physical receiving material, producing `Encoded::decoder`, `receiver::release` | `D E = ρ` is the producing reconstruction square (or its retained defect); the learned receiving map needs its own joined comparison and reconstruction relation. A reading keeps its receiver's grain, carry, phase class and remainder. [Foundation supplement](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/plans/HNN_ATHENA_FOUNDATION.md). | No meaningful autonomous physical-repair output or Athena product acceptance is inferred here. #148 requires the actual output, compatible fibre/keys, health, atomic transition and cold continuation. |
 
 Both readings are pinned. Source after `3c67beee`, through published main
 [`4323ed14`](https://github.com/brandonrdug/holonics/commit/4323ed146bc186baa1b749ee3c3ac38877796437),
 adds and changes consumers, such as the charted physical receiver below, and neither table is
 refreshed here. A row is refreshed only by reading its owner at a new pin.
 
-The [comma/ghost record](../research/records/2026-10-05_THE_GHOST_LIVES_IN_THE_GAP_THE_JOINTS_OF_THE_LENS.md)
+The [comma/ghost record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-05_THE_GHOST_LIVES_IN_THE_GAP_THE_JOINTS_OF_THE_LENS.md)
 joins ratio nonclosure, turn/boost normality and six owed statements. Recursive coarse-graining and
 the RH source-law join remain target work alongside Hodge and complex Euler/Navier–Stokes;
 they are not a proved RH consequence of the component receipts.
@@ -285,15 +285,15 @@ consumer [`hnn::prediction::charted`](https://github.com/brandonrdug/holonics/bl
 charted source-opening and receiving-error pullbacks at their producing operands before it
 publishes a reached deposit to R. Four fixed-law fixtures were accepted at source `0da1652c`,
 an unpublished commit whose files the receipt pins by SHA-256 (the owner has changed since),
-([scoped receipt](../research/records/receipts/charted-physical-learning-20261006/integrated-source-v1/SCOPED_ACCEPTANCE.v1.json)),
+([scoped receipt](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/receipts/charted-physical-learning-20261006/integrated-source-v1/SCOPED_ACCEPTANCE.v1.json)),
 which excludes product, erasure and general-boundary acceptance. A learning receipt goes further.
 It keeps the producing chart, clock, clamps, damaged-cell partition, cohort, seed and mechanism
 fixed across its declared comparison and names each contemporary constitution and its producing
 covector. It reports which distinguishing relations changed after deposition and which persist
 through cold continuation. A common-class majority or a total assembled from different cohorts
 cannot establish acquisition. The
-[pair-gain regressions](../research/records/2026-10-05_THE_PAIR_GAIN_IS_THE_JOINED_BANKS_LOG_DETERMINANT.md)
-and [reflection repair](../research/records/2026-10-05_REPAIR_BY_REFLECTION_THE_LOCATED_PAIR_RESTRICTS_THE_ERASED_CELLS_FROM_BOTH_SIDES.md)
+[pair-gain regressions](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-05_THE_PAIR_GAIN_IS_THE_JOINED_BANKS_LOG_DETERMINANT.md)
+and [reflection repair](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-05_REPAIR_BY_REFLECTION_THE_LOCATED_PAIR_RESTRICTS_THE_ERASED_CELLS_FROM_BOTH_SIDES.md)
 keep their separate claims. #62 retains formal source/receiver squares; #73 consumes the native
 learning relation; #76 consumes its device equivalent; #148 requires the actual useful boundary.
 
@@ -311,9 +311,9 @@ event archive. These copy, retention and departure labels are a local policy
 chart, not a general standing law: the hypotheses are the declared interface, obligations and
 future receiver family. Absent them, do not infer copyability, safe departure or a need for
 persistence from the Rust carrier type. This records the reusable relation isolated by the
-[August 14 audit](../research/records/2026-08-14_THE_CENSUS_DECAYED_THE_CYCLE_IS_BUILT_AND_THE_OPEN_GRADE_IS_THE_NONIDENTICAL_NEIGHBOURHOOD.md#6-corrections-to-the-record-this-audit-produced).
+[August 14 audit](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-08-14_THE_CENSUS_DECAYED_THE_CYCLE_IS_BUILT_AND_THE_OPEN_GRADE_IS_THE_NONIDENTICAL_NEIGHBOURHOOD.md#6-corrections-to-the-record-this-audit-produced).
 
-[proved-derived; source-checked] **A nonlinear Lock needs the executed domain.** The loaded quartic branch shares its element relation and mixed kick/drift with the generic `ReferenceHolon::advance`. Positive quartic storage and signed energy-accounting closure do not establish a bounded step: `u ↦ u−u³` carries `2 ↦ −6` while its balance closes. `PeriodicDomain` checks the actual finite-map Jacobian, Hessian variation, cyclic positive metrics and centre residuals; `PeriodicLock` reads a separated sheet and an amplitude-square enclosure only from that certificate. Its phase class is the declared material period index, not the source navigator's whole phase-lift class. `MountedParametron` now consumes a declared primitive pump `Cycle` and carries the component state and work at their counted widths through successive admitted windings; a single tick may expand while the checked composition contracts. The native component entry is `ResonatorOperands::mount_periodic`. It does not certify the ordinary rounded Word or whole-field Holarchy mount: charted solves, rounding/remainder fibres, generic nonlinear interconnection and full pump/cycle consolidation remain owed. See [the executed-domain derivation](../research/records/2026-10-05_THE_QUARTIC_STEP_NEEDS_AN_EXECUTED_DOMAIN_BEFORE_A_LOCK.md) and [the continuing cycle consumer](../research/records/2026-10-05_THE_LOADED_COMPONENT_CARRIES_ITS_ADMITTED_PUMP_CYCLE.md).
+[proved-derived; source-checked] **A nonlinear Lock needs the executed domain.** The loaded quartic branch shares its element relation and mixed kick/drift with the generic `ReferenceHolon::advance`. Positive quartic storage and signed energy-accounting closure do not establish a bounded step: `u ↦ u−u³` carries `2 ↦ −6` while its balance closes. `PeriodicDomain` checks the actual finite-map Jacobian, Hessian variation, cyclic positive metrics and centre residuals; `PeriodicLock` reads a separated sheet and an amplitude-square enclosure only from that certificate. Its phase class is the declared material period index, not the source navigator's whole phase-lift class. `MountedParametron` now consumes a declared primitive pump `Cycle` and carries the component state and work at their counted widths through successive admitted windings; a single tick may expand while the checked composition contracts. The native component entry is `ResonatorOperands::mount_periodic`. It does not certify the ordinary rounded Word or whole-field Holarchy mount: charted solves, rounding/remainder fibres, generic nonlinear interconnection and full pump/cycle consolidation remain owed. See [the executed-domain derivation](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-05_THE_QUARTIC_STEP_NEEDS_AN_EXECUTED_DOMAIN_BEFORE_A_LOCK.md) and [the continuing cycle consumer](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-05_THE_LOADED_COMPONENT_CARRIES_ITS_ADMITTED_PUMP_CYCLE.md).
 
 ## The objects
 
@@ -424,7 +424,7 @@ states these transitions and success laws. No Rust chart consumes it: the unused
 [project-postulate] Brandon's most primitive concept is the **Swing**, the one move: a pivot held
 by a grip, momentum carried through it, and free fall between grips (July 14: "modulating their
 inertia and pivoting"; August 6: the pivot's "invariant 'grip'"; September 28: "the motions are the
-turn and the boost, it's about pivoting and free-falling"). The [motion record](../research/records/2026-09-28_THE_SWING_IS_A_MOVE_ABOUT_A_GRIP_A_GRIP_TURNS_A_PUSH_BOOSTS_AND_A_FREE_BODY_FALLS.md) derives what
+turn and the boost, it's about pivoting and free-falling"). The [motion record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-28_THE_SWING_IS_A_MOVE_ABOUT_A_GRIP_A_GRIP_TURNS_A_PUSH_BOOSTS_AND_A_FREE_BODY_FALLS.md) derives what
 follows, with its checks and GPT-6 Astra's corrections.
 
 [proved-standard; formal-checked] **Three kinds of motion.** A quadratic motion of one degree of
@@ -509,7 +509,7 @@ the share that returns and the phase of the turn (a half turn at a hard wall, a 
 smooth turning point), whose derivatives are the return's delay and its sideways shift; a grip moving
 relative to the receiver returns the wave stretched, `(u, v) ↦ (v/k², k²u)` on the light cone (a
 moving grip boosts), and two mirrors compose to `boost_((k₁/k₂)²)`
-([record](../research/records/2026-10-25_A_REFLECTION_IS_A_PASSAGE_THE_INVOLUTION_IS_ITS_ENDPOINT_A_MOVING_MIRROR_STRETCHES_THE_RETURN_AND_TWO_MIRRORS_MAKE_A_BOOST.md)).
+([record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-25_A_REFLECTION_IS_A_PASSAGE_THE_INVOLUTION_IS_ITS_ENDPOINT_A_MOVING_MIRROR_STRETCHES_THE_RETURN_AND_TWO_MIRRORS_MAKE_A_BOOST.md)).
 The involution, a move whose square is the identity and which reverses orientation, is the passage's
 endpoint when the grip is at rest in the receiver's frame and the wall is hard and lossless; a turn
 keeps the orientation, and two such reflections compose into a turn by twice the angle between their
@@ -527,7 +527,7 @@ a sign; a ring whose walls are partial, reactive or moving carries `Γ` and `k`,
 the hard-wall face. The placement decides the reading: on the newline closure, `−`
 reflecting reads every difference exactly where one hand reads `c mod 20`, and `−` reflecting with `=`
 restarting reads `c mod 110` for sums and differences together where one hand reads parity
-([record §11](../research/records/2026-10-25_THE_NEWLINE_CLOSURE_HAS_TORSION_B_TIMES_B_PLUS_ONE_A_PAIR_KEY_CARRIES_THE_UNITS_AND_CASTS_OUT_ELEVENS_AND_SPLIT_BY_LENGTH_THE_CLOSURE_IS_THE_SUM.md#11-with-the-hand-reversible-a-reflection-at--reads-every-difference-and-with-a-restart-at--one-key-reads-sums-and-differences)).
+([record §11](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-25_THE_NEWLINE_CLOSURE_HAS_TORSION_B_TIMES_B_PLUS_ONE_A_PAIR_KEY_CARRIES_THE_UNITS_AND_CASTS_OUT_ELEVENS_AND_SPLIT_BY_LENGTH_THE_CLOSURE_IS_THE_SUM.md#11-with-the-hand-reversible-a-reflection-at--reads-every-difference-and-with-a-restart-at--one-key-reads-sums-and-differences)).
 A sign read on a multiplicative group is a quadratic character, so the hand alone does not reach
 products.
 
@@ -546,9 +546,9 @@ the conjugation mirror, not of the half-turn alone, which fixes only ½. Integra
 the fractal packing uses the same half-turn on `[0,1]`: the map conjugating the two Cantor maps is
 `S_½` (`Foundation/FractalPacking.reflect_eq_swing`). [proved-standard; interpretation] Mellin's ½ (a
 half-density weight) and spin's ½ (a half-angle) are different halves; an intertwiner, not a shared
-numeral, would join them ([record](../research/records/2026-09-25_THE_MUSIC_IS_IN_THE_HOLES_HEARING_MULTIPLIES_BY_ZETA_AND_A_QUASICRYSTAL_IS_A_HELIX_THAT_NEVER_LOCKS.md#4-the-half-and-the-pivot-three-different-halves)).
+numeral, would join them ([record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-25_THE_MUSIC_IS_IN_THE_HOLES_HEARING_MULTIPLIES_BY_ZETA_AND_A_QUASICRYSTAL_IS_A_HELIX_THAT_NEVER_LOCKS.md#4-the-half-and-the-pivot-three-different-halves)).
 
-[proved-standard; formal-checked where named] **The lifts** ([record §5](../research/records/2026-09-28_THE_SWING_IS_A_MOVE_ABOUT_A_GRIP_A_GRIP_TURNS_A_PUSH_BOOSTS_AND_A_FREE_BODY_FALLS.md#5-the-lifts)):
+[proved-standard; formal-checked where named] **The lifts** ([record §5](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-28_THE_SWING_IS_A_MOVE_ABOUT_A_GRIP_A_GRIP_TURNS_A_PUSH_BOOSTS_AND_A_FREE_BODY_FALLS.md#5-the-lifts)):
 - **Lattices and crystals.** A turn holding a lattice has integer trace, so its order is `1, 2, 3, 4`
   or `6` (Niven); `SL(2, ℤ)` is the lattice's turns, shears (its free fall) and boosts; the golden
   boost `[[2, 1], [1, 1]]` holds `x² − xy − y²`, and its expanding direction cuts the Fibonacci
@@ -605,7 +605,7 @@ and chain at `13f8c734` ([`helical.rs`](https://github.com/brandonrdug/holonics/
 ### 5. Parametron
 
 [definition; re-derived from its constitution, September 29
-([record](../research/records/2026-09-29_THE_PARAMETRON_RE_DERIVED_THE_PUMP_READS_RELATIVE_PHASE_AND_THE_FLOQUET_CERTIFICATE_DECIDES_THE_LOCK.md));
+([record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-29_THE_PARAMETRON_RE_DERIVED_THE_PUMP_READS_RELATIVE_PHASE_AND_THE_FLOQUET_CERTIFICATE_DECIDES_THE_LOCK.md));
 Brandon: "please do not restrict us to clearly partially implemented constructs"] The **complex
 parametron** is the ring: oriented incidence `B` with its storage, a pump that modulates its
 constitution periodically, the Floquet monodromy of one pump period, the bifurcation where that
@@ -687,7 +687,7 @@ hearing        c_v = ⟨s, Mv⟩⟨r, v⟩ = 0 exactly when one coupling vanishe
   Retired: the reading of the linear lock as a square-law reading of relative phase.
 - **The bank reads a superposed passage.** [proved-derived; formal-checked in the kicked chart,
   implemented-exact; September 29,
-  [record](../research/records/2026-09-29_THE_BANK_READS_A_SUPERPOSED_PASSAGE_THE_LOCKS_CONTINUE_A_SPECTRAL_LINE_AND_THE_ORDER_TWO_TERRAIN_STAYS_AT_THE_MARGINAL.md)]
+  [record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-29_THE_BANK_READS_A_SUPERPOSED_PASSAGE_THE_LOCKS_CONTINUE_A_SPECTRAL_LINE_AND_THE_ORDER_TWO_TERRAIN_STAYS_AT_THE_MARGINAL.md)]
   The receiving ring holds the passage superposed through the source port; as it turns, each node
   crosses the section and pumps every member at its placed amplitude, and the passage's monodromy is
   the ordered product over one turn. Two crossings separated by the ring's transport compose to the
@@ -902,9 +902,9 @@ of finite quality, which relaxes and jitters through the coupling that charges i
 `store.finite-quality`; `deposition.rate-temperature-standing-spread` is the machine's instance).
 "Deposited" and "stored" say that a mode is slow against its reader's clock, and never that a
 configuration is frozen at a place
-([the record](../research/records/2026-11-11_EINSTEINS_FIELD_PROGRAM_ON_THE_COMPLEX_THE_UNIFIED_FIELD_IS_A_TWO_WAY_FLOW_A_GRAIN_GIVES_THE_MASS_AND_A_PROBABILITY_IS_ITS_FLAT_PART.md), §14.6).
+([the record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-11-11_EINSTEINS_FIELD_PROGRAM_ON_THE_COMPLEX_THE_UNIFIED_FIELD_IS_A_TWO_WAY_FLOW_A_GRAIN_GIVES_THE_MASS_AND_A_PROBABILITY_IS_ITS_FLAT_PART.md), §14.6).
 
-[formal-checked; GPT-6 Astra, September 27, [record](../research/records/2026-09-27_THE_LEARNER_MUST_MOVE_A_CHASE_TERRAIN_DATA_AS_PARTICLES_WITH_FLUX_AND_RELEASE_AS_A_THRESHOLD_COMMIT.md#14-gpt-6-astras-review)]
+[formal-checked; GPT-6 Astra, September 27, [record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-27_THE_LEARNER_MUST_MOVE_A_CHASE_TERRAIN_DATA_AS_PARTICLES_WITH_FLUX_AND_RELEASE_AS_A_THRESHOLD_COMMIT.md#14-gpt-6-astras-review)]
 **For an acting receiver, the admitted future includes its actions.** A passive quotient can merge
 two constitutions that emit alike under every action taken so far and differ under a probe. Where
 actions are admitted, retention is the **action-sufficient** quotient: `h ∼ h'` exactly when, for
@@ -1120,7 +1120,7 @@ is dilated to what witnessed it. A moving receiver adds its own variation term
 transport, keeping both operands and the winding. The present `HolonLaw::receive` is the passive,
 zero-storage specialization of this operation.
 
-[definition; formal-checked where named] **Hearing, listening and nullity** ([record](../research/records/2026-09-25_THE_MUSIC_IS_IN_THE_HOLES_HEARING_MULTIPLIES_BY_ZETA_AND_A_QUASICRYSTAL_IS_A_HELIX_THAT_NEVER_LOCKS.md#7-hearing-listening-nullity-and-response-typed)).
+[definition; formal-checked where named] **Hearing, listening and nullity** ([record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-25_THE_MUSIC_IS_IN_THE_HOLES_HEARING_MULTIPLIES_BY_ZETA_AND_A_QUASICRYSTAL_IS_A_HELIX_THAT_NEVER_LOCKS.md#7-hearing-listening-nullity-and-response-typed)).
 A difference is **heard** by a receiver when its current face separates it (`F_now δ≠0`). It is
 **null** to that receiver at its grain when the face cannot separate it; nullity is always relative
 to a declared receiver, grain and admitted future, and `ker F_fut ⊆ ker F_now` when the current
@@ -1181,7 +1181,7 @@ factorization `bits/s = occ/s × bits/occ`, the entropy/KL rate split and the re
 [definition] A **Holarchy** is a Holon perceived as a compound of distinct Holons, always in a
 context (Brandon, September 23). Holon and Holarchy name the same whole with different emphasis:
 its apparent size and constituent count belong to the receiver's grain, and a Holarchy is not
-required to be objectively large (Brandon, October 28; [oriented-packet lens](../research/records/2026-10-28_A_NUMBER_IS_AN_ORIENTED_PACKET_TROPICAL_CANCELLATION_AND_CULTIVATED_LOCALITY.md)). Its decomposition is spatial; its parametric orientation carries
+required to be objectively large (Brandon, October 28; [oriented-packet lens](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-28_A_NUMBER_IS_AN_ORIENTED_PACKET_TROPICAL_CANCELLATION_AND_CULTIVATED_LOCALITY.md)). Its decomposition is spatial; its parametric orientation carries
 its aeons (§12), which it decomposes in time the same receiver-relative way. It is what
 `Holon::interconnect` returns: the joined whole
 together with its retained constituents, incidence, typed gluing and restrictions. When the join
@@ -1207,7 +1207,7 @@ restriction.
 
 ### 12. Aeon, epoch and cycle (the passage of time)
 
-[definition] Brandon, September 24 ([record](../research/records/2026-09-24_THE_AEON_EPOCH_AND_CYCLE_STANDARDIZE_THE_PASSAGE_OF_TIME.md)). These three terms are the standard
+[definition] Brandon, September 24 ([record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-24_THE_AEON_EPOCH_AND_CYCLE_STANDARDIZE_THE_PASSAGE_OF_TIME.md)). These three terms are the standard
 vocabulary for time.
 - **Aeon:** an arbitrary container of causality in time, part of a Holarchy's parametric
   orientation. It is the stretch of the motion between two occurrences: a 1-chain in the lift of
@@ -1230,7 +1230,7 @@ vocabulary for time.
 - Two clocks lock at their Farey address, where every `q`-tick aeon is a cycle. Otherwise their
   natural epoch grains are the continued-fraction convergents of their frequency ratio.
 - [proved-derived; formal-checked] **The carry word is the epoch reading of two clocks**
-  (`Aeon/Clock/CarryWord`, [record](../research/records/2026-09-25_THE_MUSIC_IS_IN_THE_HOLES_HEARING_MULTIPLIES_BY_ZETA_AND_A_QUASICRYSTAL_IS_A_HELIX_THAT_NEVER_LOCKS.md#5-quasicrystals-a-helix-that-never-locks)). A clock of
+  (`Aeon/Clock/CarryWord`, [record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-25_THE_MUSIC_IS_IN_THE_HOLES_HEARING_MULTIPLIES_BY_ZETA_AND_A_QUASICRYSTAL_IS_A_HELIX_THAT_NEVER_LOCKS.md#5-quasicrystals-a-helix-that-never-locks)). A clock of
   rate `α` read at the unit clock's sections carries `s_n=⌊(n+1)α+ρ⌋−⌊nα+ρ⌋ = windings α +
   carry(nα+ρ, α)`, and its epochs count its windings (`epochOf_carrySection`). The word recurs
   exactly when the joint reading closes, `IsCycle(jointReading α T)` (a crystal, the lock, with
@@ -1295,7 +1295,7 @@ Intelligence does not enumerate keys:
   interior is sealed in principle; one whose faces have not been received is only not yet read.
   An event horizon is read the same way, through the interior's exterior faces.
 - **It founds from its residual** ([proved-derived; formal-checked], the
-  [learner record's §14.1](../research/records/2026-09-27_THE_LEARNER_MUST_MOVE_A_CHASE_TERRAIN_DATA_AS_PARTICLES_WITH_FLUX_AND_RELEASE_AS_A_THRESHOLD_COMMIT.md#141-birth);
+  [learner record's §14.1](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-27_THE_LEARNER_MUST_MOVE_A_CHASE_TERRAIN_DATA_AS_PARTICLES_WITH_FLUX_AND_RELEASE_AS_A_THRESHOLD_COMMIT.md#141-birth);
   Lean `Context/Birth`, Rust `receiver::population::birth`). With the admitted transports `T_a` of a
   finite chart known, a reached covector `λ_r` that the held forms do not contain (the comparison
   pulled back through the coupling's adjoint) is closed under the adjoints,
@@ -1319,7 +1319,7 @@ Intelligence does not enumerate keys:
 [definition; Brandon, October 8: "the helical code object would be what I'm trying to do with
 Holons, Holarchies, Epochs, and Aeons"] The **helical code** is the encoding every Holon carries.
 It is a composition of the objects above, not a new noun, and it is the critical object of the
-rebuild ([record](../research/records/2026-10-08_THE_HELICAL_CODE_IS_HOW_HOLONS_HOLARCHIES_EPOCHS_AND_AEONS_ENCODE.md)).
+rebuild ([record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-08_THE_HELICAL_CODE_IS_HOW_HOLONS_HOLARCHIES_EPOCHS_AND_AEONS_ENCODE.md)).
 Its five parts:
 
 1. **Strand (navigator, §3).** A source word `u = (u_k)` over an alphabet `A` is placed on a
@@ -1358,7 +1358,7 @@ Its five parts:
      the opposite hand, a heterochiral partner outside `⟨S, U⟩`. Read on the turn alone the two are one
      map, which is why a rotation carrier without its carry cannot tell them apart and the hand is read
      only against the carry into the next grain (`HNN/PumpedMoveKinds`, `turn_alone_cannot_tell`;
-     [record](../research/records/2026-11-22_A_HELIX_CARRIES_TWO_SIGNS_AND_ITS_HAND_IS_THEIR_PRODUCT_A_RING_ALONE_HAS_NONE_THE_MIRROR_CARRIES_ORDER_COMPARISON_AND_STORAGE_AND_A_CHAIN_COMPOSES_WHERE_ITS_CONTACTS_MEET_OPPOSITE_HANDS.md)).
+     [record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-11-22_A_HELIX_CARRIES_TWO_SIGNS_AND_ITS_HAND_IS_THEIR_PRODUCT_A_RING_ALONE_HAS_NONE_THE_MIRROR_CARRIES_ORDER_COMPARISON_AND_STORAGE_AND_A_CHAIN_COMPOSES_WHERE_ITS_CONTACTS_MEET_OPPOSITE_HANDS.md)).
    - **The Enigma's two properties.** Read through any frame `A` (a rotor's stepping, a phase of the
      helix), the pairing `A⁻¹σA` is again a fixed-point-free involution (`phaseTransport`;
      `reflectedReturn_involutive` at each fixed frame; `reflectedReturn_no_fixed_point`), and it is
@@ -1506,7 +1506,7 @@ The same composition reads:
   neighbours among the golden ratio's convergents at each grain.
 
 The laws above that are proved are kernel-checked in `Transport/HelicalCode` (accepted at `0669655169b8`;
-[receipt](../research/records/receipts/2026-10-08-helical-code/native-v2/HANDOFF.md)), and those owed
+[receipt](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/receipts/2026-10-08-helical-code/native-v2/HANDOFF.md)), and those owed
 are in #62.
 
 ## Emanation and resonance
@@ -1669,9 +1669,9 @@ not:
 
 The geometry of the population's faces is the receiver's
 ([RECEIVER_HOLARCHY, "Probability is a receiver geometry"](RECEIVER_HOLARCHY.md#probability-is-a-receiver-geometry)).
-Records: [egg packing](../research/records/2026-09-27_EGG_PACKING_THE_MOIRE_OF_TWO_HELICES_IS_A_TORUS_KNOT_AND_THE_TREFOIL_IS_THE_HALF_TURN_WITH_THE_THIRD_TURN.md),
-[the genome](../research/records/2026-09-27_THE_EGG_IS_A_GENERATORS_GENOME_SELECTION_IS_BAYES_AND_THE_FACES_OF_INTEGERS_ARE_MOIRES_OF_GRATINGS.md),
-[the geometry](../research/records/2026-09-27_PROBABILITY_IS_A_RECEIVER_GEOMETRY_BAYES_IS_THE_RATIOS_TRANSLATION_AND_THE_EGGS_PERIOD_IS_HYPERGEOMETRIC.md).
+Records: [egg packing](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-27_EGG_PACKING_THE_MOIRE_OF_TWO_HELICES_IS_A_TORUS_KNOT_AND_THE_TREFOIL_IS_THE_HALF_TURN_WITH_THE_THIRD_TURN.md),
+[the genome](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-27_THE_EGG_IS_A_GENERATORS_GENOME_SELECTION_IS_BAYES_AND_THE_FACES_OF_INTEGERS_ARE_MOIRES_OF_GRATINGS.md),
+[the geometry](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-27_PROBABILITY_IS_A_RECEIVER_GEOMETRY_BAYES_IS_THE_RATIOS_TRANSLATION_AND_THE_EGGS_PERIOD_IS_HYPERGEOMETRIC.md).
 
 ## The targets
 

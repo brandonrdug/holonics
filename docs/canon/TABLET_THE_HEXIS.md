@@ -237,7 +237,7 @@ and reconstruction testimony are retained.
 fractals concern recurring laws, causal parameters, restriction/rebase and intersections that
 produce geometry. The proposed transport-tube lattice joins local sections, curved passage,
 branching and return; it is not a demand for a rendered fractal or a new named subsystem.
-The [generator/tube synthesis](../../research/records/2026-09-08_FRACTAL_GENERATORS_AND_LATENT_REASONING.md)
+The [generator/tube synthesis](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-08_FRACTAL_GENERATORS_AND_LATENT_REASONING.md)
 connects the existing tube and clocked-span owners, classification constraints and quantum
 phase receivers to the active construction, including the latent-reasoning paper's bounded scope.
 

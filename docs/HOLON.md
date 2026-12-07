@@ -81,7 +81,7 @@ interaction/encoding pattern with its own material laws.
 [project-postulate] Text, acoustic, optical, mathematical and motor conduct use this same
 construction: infer or reuse an admissible navigator relation and release its consequence
 through a participating receiver. Their media supply actual interaction laws and charts.
-The September 21 [source synthesis](../research/records/2026-09-21_SITUATED_GENERATORS_RETAIN_MODES_AND_RELEASE_ACTION.md)
+The September 21 [source synthesis](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-21_SITUATED_GENERATORS_RETAIN_MODES_AND_RELEASE_ACTION.md)
 connects the rotor/Bombe comparison, simulator interfaces and existing source owners.
 “Key-like” names the configuration and phase at which a retained navigator pair closes for
 the requested receiver: a Lie generator `ξ` **with an initial configuration**, which is
@@ -95,7 +95,7 @@ the requested receiver: a Lie generator `ξ` **with an initial configuration**, 
 an interaction (`Transport/HolonicInteraction`) whose declared rate ports carry the parameter rates
 of a `holonics::geometry::screw::ScrewPair` (retired at [`d5ed4adc1`](https://github.com/brandonrdug/holonics/blob/d5ed4adc1/crates/holonics/src/geometry/screw.rs)) and whose contact slip map is that pair's relative velocity.
 Its configuration, storage state and rate ports retain their explicit chart maps. The
-[design record](../research/records/2026-09-21_THE_HELICAL_PAIR_INTERACTION_IS_THE_HNN_SITE_AND_PHASE_CARRIES_CONTEXT.md)
+[design record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-21_THE_HELICAL_PAIR_INTERACTION_IS_THE_HNN_SITE_AND_PHASE_CARRIES_CONTEXT.md)
 gives the source audit; the [helical guide](HELICAL_GEOMETRY.md#the-pair-is-a-holonic-interaction-contact)
 owns the geometry.
 
@@ -125,7 +125,7 @@ positive weight, a clock and frame/parameter units, and its unit-storage, zero-s
 exposed both material-null and kinematic kernels. It and the
 [serial chain](https://github.com/brandonrdug/holonics/blob/13f8c734/crates/holonics-cuda/src/holonic_chain/serial.rs) are the port sources for
 `holonics::holon::contact` (rebuild step 1; retired at [`d5ed4adc1`](https://github.com/brandonrdug/holonics/blob/d5ed4adc1/crates/holonics/src/holon/contact.rs)). The
-[construction return](../research/records/2026-09-21_PAIR_CONTACT_SERIAL_KINEMATICS_AND_THE_RESIDENT_QUADRANCE_RETURN.md)
+[construction return](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-21_PAIR_CONTACT_SERIAL_KINEMATICS_AND_THE_RESIDENT_QUADRANCE_RETURN.md)
 records the feature pullback, serial consumer and resident quadrance primitive.
 
 [definition] The action relation below is typed by this unit. `z` is a family of helical pair
@@ -178,7 +178,7 @@ trajectory; a feedback law can choose different controls from different received
 It cannot consult an unobserved source coordinate. The request supplies this scope;
 output has no universal certainty gate. A communication acts on the receiving Holon's state,
 so agreement of emitted strings alone does not establish agreement of receiving consequences.
-The [prepared-transport construction](../research/records/2026-09-12_PREDICTION_IS_PREPARED_TRANSPORT_AND_RELEASE_IS_BOUNDARY_CURRENT.md)
+The [prepared-transport construction](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-12_PREDICTION_IS_PREPARED_TRANSPORT_AND_RELEASE_IS_BOUNDARY_CURRENT.md)
 already supplies this action-inference relation and its physical release balance.
 
 [definition] A mode can be quiet at the current receiver and remain available to an admitted
@@ -336,7 +336,7 @@ renaming buffers or adding an optional-field wrapper does not supply an absent o
 
 ## Formal foundation behind the encapsulated object
 
-[definition] The [four-paper analysis](../research/records/2026-09-14_TRANSFORMER_FIELDS_TROPICAL_CELLS_AND_FRACTAL_GENERATORS.md)
+[definition] The [four-paper analysis](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-14_TRANSFORMER_FIELDS_TROPICAL_CELLS_AND_FRACTAL_GENERATORS.md)
 connects this operator algebra to field/reaction composition, finite-temperature routing,
 recursive latent dynamics and fractal scale. For state-dependent interaction
 `T(Psi)=Σ a_i(Psi) z_i(Psi)`, its derivative contains both `Σ a_i delta z_i` and
@@ -505,7 +505,7 @@ target. The map of the crates ([`crates/README.md`](../crates/README.md)):
   history ([`hnn`](https://github.com/brandonrdug/holonics/tree/13f8c734/crates/holonics-cuda/src/hnn),
   [`native_ecology`](https://github.com/brandonrdug/holonics/tree/13f8c734/crates/holonics-cuda/src/native_ecology)).
   [HNN_FORMULA](HNN_FORMULA.md) states the laws; a law is ported from there only when
-  [THE_REBUILD](plans/THE_REBUILD.md) needs it.
+  [THE_REBUILD](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/plans/THE_REBUILD.md) needs it.
 
 [definition] A face map need not be injective or reversible: a constant map refutes
 reversibility whenever the retained relation does not distinguish the prior values, and

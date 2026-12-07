@@ -4,7 +4,7 @@ The front door to the computational modelling library. Everything the repository
 a heat flow, a wave, a clock, a learning tower, moves by one step, and every model is a choice of
 four faces on a complex. The definitions are in the
 [elementary objects](ELEMENTARY_OBJECTS.md#the-holon-as-one-object); the derivations of the faces
-are in the [record of October 29](../research/records/2026-10-29_A_VALUE_IS_A_RADIX_MOVE_THE_FREE_ENERGY_IS_THE_CODE_THAT_FOUNDS_AND_POLARITY_IS_THE_ONE_REVERSIBLE_NEGATION.md).
+are in the [record of October 29](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-10-29_A_VALUE_IS_A_RADIX_MOVE_THE_FREE_ENERGY_IS_THE_CODE_THAT_FOUNDS_AND_POLARITY_IS_THE_ONE_REVERSIBLE_NEGATION.md).
 
 ## The step
 

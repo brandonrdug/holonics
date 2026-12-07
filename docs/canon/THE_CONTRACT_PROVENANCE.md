@@ -395,7 +395,7 @@ spanning-tree interval labelling, where every non-tree edge forces additional in
 forced population is the certified remainder**, and it is zero *whenever* the incidence is a
 forest — but **not only** then; see the correction below. This
 is `interpretation`, not a bridge to any Millennium result; see
-[the record](../../research/records/2026-08-06_THE_TREE_CONDENSES_FOR_FREE_THE_REMAINDER_IS_THE_DEPARTURE_FROM_A_FOREST.md).
+[the record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-08-06_THE_TREE_CONDENSES_FOR_FREE_THE_REMAINDER_IS_THE_DEPARTURE_FROM_A_FOREST.md).
 
 
 ---
@@ -599,5 +599,5 @@ unexaminable for eight days.
   repository is falsifiable. Putting the compute card under a display load is not contamination once
   the frame is declared — it is the **second frame**, and the exact work vector must not move across
   it. That is the falsifier the cost law currently lacks.
-  [The record](../../research/records/2026-08-08_THE_CARRIER_IS_ADMITTED_BY_ITS_WORK_NOT_BY_THE_CLOCK_THAT_WATCHED_IT.md).
+  [The record](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-08-08_THE_CARRIER_IS_ADMITTED_BY_ITS_WORK_NOT_BY_THE_CLOCK_THAT_WATCHED_IT.md).
 

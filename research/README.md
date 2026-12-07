@@ -3,7 +3,7 @@
 Research supplies the mathematical objects and laws the library and HNN implement. Start with
 [the machine](../docs/THE_MACHINE.md) and the [subject reading routes](records/README.md): each route
 connects important records to its maintained guide, formal statements and executable consumers.
-[The rebuild](../docs/plans/THE_REBUILD.md) orders construction; research evidence does not create
+[The rebuild](https://github.com/brandonrdug/holonics/blob/fd10fe83/docs/plans/THE_REBUILD.md) orders construction; research evidence does not create
 a competing schedule. Records are dated history: code they name that the September 24 reset
 retired is in history at [`13f8c734`](https://github.com/brandonrdug/holonics/tree/13f8c734).
 
@@ -14,7 +14,7 @@ retired is in history at [`13f8c734`](https://github.com/brandonrdug/holonics/tr
 | A paper, expository diagram or composed mathematical argument | [Papers](papers/README.md), with editable Typst sources and rendered artifacts |
 | Symbolic exploration, exercises and handwritten development | [Notebook](notebook/README.md), including its local Lean checks |
 | Current definitions and implementation contracts | [Elementary objects](../docs/ELEMENTARY_OBJECTS.md), [formal framework](../docs/FORMAL_FRAMEWORK.md), [model formula](../docs/HNN_FORMULA.md), [subject guides](../docs/canon/README.md#where-the-current-laws-live), [`lean/`](../lean/README.md) and `crates/` |
-| Earlier corrected capabilities or decisions | [Retraction history](../docs/RETRACTIONS.md), [portable source evidence](records/2026-09-06_REPOSITORY_SYNTHESIS_AND_PORTABLE_EVIDENCE.md), and the relevant record's chronological corrections |
+| Earlier corrected capabilities or decisions | [Retraction history](../docs/RETRACTIONS.md), [portable source evidence](https://github.com/brandonrdug/holonics/blob/fd10fe83/research/records/2026-09-06_REPOSITORY_SYNTHESIS_AND_PORTABLE_EVIDENCE.md), and the relevant record's chronological corrections |
 
 A record can establish a theorem, a source-scoped calculation, a native execution result or an
 interpretation to develop. Use its stated grade and evidence; directory placement does not decide

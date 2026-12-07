@@ -1,3 +1,0 @@
-E {'spread_ratio_median': 1.000468968795292, 'spread_ratio_range': (0.9789708202224231, 1.0178099994495555), 'kept_halted': 200, 'kept_halted_outside_spread': 199, 'kept_share_outside_of_halted': 0.995, 'cut_halted_outside_spread': 0, 'kept_rounds_median': 37.5, 'cut_rounds_median': 29.5}
-F {'lag': {'copy5+': (0.09003140663287679, 12652), 'rev5+': (2.472483663186405, 12160), 'fresh': (2.8772940738478905, 53500)}, 'rate': {'copy5+': (0.13228911050037906, 12652), 'rev5+': (0.16233183215617167, 12160), 'fresh': (2.861731493929387, 53500)}}
-F sources {'reversed_places_past_fourth': 12160, 'source_written_by_a_reversal': 1894, 'share': 0.1557565789473684}

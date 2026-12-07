@@ -1,3 +1,0 @@
-field library tests: 55 passed
-example field tests: 13 passed
-gate rc=0 0 failed
