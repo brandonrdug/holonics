@@ -26,8 +26,8 @@ Training is paused for a step back. This section is the one place the state is k
 - **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem. Of 177 of its strongest theorems on the
   machine's mechanisms, 25 carry an argument of their own; the rest restate classical facts. None states one step that listens, writes
   and learns, and sparse binding has no Lean.
-- **The records left the tree** on December 6 (13,272 files, whole at `fd10fe83`); what they established is one
-  [summary](research/records/SUMMARY.md). Still to cut: 4,524 atlas rows, 64 guides, 187 tools.
+- **The records and papers left the tree** on December 6 (13,866 files, whole at `fd10fe83`); what the records established is
+  one [summary](research/records/SUMMARY.md). Still to cut: 4,524 atlas rows, 64 guides, 187 tools.
 
 Done: the rulebook (the [operating page](CLAUDE.md), this page, a [size check](SIZES.tsv)), the plain reading, the
 [network page](docs/NETWORK.md) of mechanisms, and the records' cut. Next, in order, with no training run before the first three:
@@ -45,7 +45,7 @@ Done: the rulebook (the [operating page](CLAUDE.md), this page, a [size check](S
 | [`crates/`](crates/README.md) | the two machines above; [THE_ENGINE](docs/THE_ENGINE.md) and [THE_LEVEL](docs/THE_LEVEL.md) are their guides |
 | [`lean/`](lean/README.md) | the Lean package `holonics` |
 | [`docs/`](docs/) | the guides ([THE_MACHINE](docs/THE_MACHINE.md), [ELEMENTARY_OBJECTS](docs/ELEMENTARY_OBJECTS.md)), the [canon](docs/canon/README.md) and the [atlas](docs/atlas/README.md) |
-| [`research/records/`](research/records/README.md) | what the records established, by era; the records themselves are at `fd10fe83` |
+| [`research/`](research/README.md) | what the records established, by era; the rest is at `fd10fe83` |
 | `tools/` | checks, census, run dispatch, rulers |
 
 Failures are published with the same care as results: [RETRACTIONS](docs/RETRACTIONS.md) lists the claims withdrawn and why. The page this one
