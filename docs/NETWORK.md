@@ -46,8 +46,8 @@ The step in `src/step` is the law exactly, and it is also narrower than the law 
 
 The processor and the card are both parts of her, with different numbers of channels: a few cores with deep caches, and thousands of
 lanes in warps of 32. The same step runs on both, and experiments are read on both, because the distribution of channels changes
-what is fast and what waits. The card's code is CUDA C, compiled to an image by `nvcc` where it stands and loaded by the driver at
-run time, so a machine without a card builds and checks everything else.
+what is fast and what waits. The library is C23 and clang builds both halves: a module's `<module>.card.c` becomes PTX that
+the driver loads at run time; a machine without a card checks the rest.
 
 ## The order of the build
 

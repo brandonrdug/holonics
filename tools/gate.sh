@@ -16,7 +16,7 @@ run() { local name=$1; shift; local start; start=$(date +%s%3N)
   else printf 'gate %s: FAILED (%s ms)\n' "$name" "$(( $(date +%s%3N) - start ))"; status=1; fi; }
 bounds() {
   local f hits bad=0
-  for f in $(git ls-files 'src/*.[ch]' 'src/*.cu' 'src/*.cuh' 'programs/*.[ch]' 'programs/*.cu'); do
+  for f in $(git ls-files 'src/*.[ch]' 'programs/*.[ch]'); do
     hits=$(cc -fpreprocessed -dD -E -P -x c "$f" | grep -nwE 'float|double|rand|srand|random|drand48|lrand48|rand_r')
     [ -z "$hits" ] || { printf '%s: %s\n' "$f" "$hits"; bad=1; }
   done

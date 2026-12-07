@@ -46,7 +46,7 @@ The page this one replaced on December 6 is at [`fd10fe83`](https://github.com/b
 
 ## Building and checking
 
-You need a C11 compiler and `make`; for the card, the CUDA toolkit's `nvcc` and an NVIDIA driver; for the formal library, Lean
+You need clang (C23, with its NVPTX target) and `make`; for the card, an NVIDIA driver; for the formal library, Lean
 `v4.33.0` through `elan`, with Mathlib, CSLib and PhysLib fetched by Lake.
 
 ```bash
