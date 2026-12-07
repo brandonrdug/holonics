@@ -29,3 +29,6 @@ boundary script=bbbbcccccccc pile=1 met=7 sent=12 reach=c:5 writes=c
 boundary script=bbbbbbcccccc pile=1 met=5 sent=12 reach=c:1 writes=c
 boundary script=bbbcbcbcbcbc pile=2 met=12 sent=24 reach=b:2 writes=b
 boundary script=bbcbbcbbcbbcbbcbbc pile=1 met=11 sent=18 reach=b:6 writes=b
+in_step ring=2 sends=100 places=2 depths=50..50 off_step=0
+in_step ring=7 sends=350 places=7 depths=50..50 off_step=0
+in_step ring=35 sends=1750 places=35 depths=50..50 off_step=0

@@ -31,15 +31,27 @@ Nothing below starts a training run. Each step ends with its printed lines shown
    Measured the same day on a four-core 2.1 GHz Xeon, three runs of three holds: through one, 26 to 38 ns a step at every
    size (50 and 52 in the first holds of one run); through each, 25 to 41 ns to ten thousand contacts, 28 to 47 at a hundred
    thousand and 36 to 46 at a million. The counts are as derived. The reference, which scans every contact at a meeting,
-   takes 6, 36 and 339 µs a step at a hundred, a thousand and ten thousand.
+   takes 6, 36 and 339 µs a step at a hundred, a thousand and ten thousand. Measured again once line 1 dealt in passes (step
+   5), three runs: through one, 21 to 33 ns (40 in one hold); through each, 22 to 33 to a hundred thousand, 33 to 49 at a million.
 3. **The open choices, each as an experiment with its outcome derived first** in `derive.py`, then run in C: the distance at the
    boundary counted in symbols; one continuation or several at a junction. Both were settled on December 7 by experiment 6, one
    contact and the boundary alone, and the six lines stand: the boundary is judged at nought, and line 6 holds one
    continuation. The readings set aside are rules `places`, `heard` and `several` in `derive.py rules`; the law page says why.
 4. **One table of her writes** from the older engine's saved states: the same fixed prompts for every state, her output shown
    whole, read on the PC. It reads states and trains nothing. It is the row every later machine is set beside.
-5. **Stop and report.** What the card holds, the first text she hears, and the first run are planned after these four, with
-   the outcomes in hand.
+5. **Line 1 dealt in passes** (December 7). Experiment 7, one contact reaching every place of a ring in the order the brush
+   comes, showed that a place taking its counts of a round one after another undoes its own agreement; the law page says how.
+   In passes it keeps every place, and no line of experiments 1 to 6 changed. The reading set aside is rule `runs`.
+6. **Listening and writing as the page states them**, in `derive.py`, then in C, with outcomes derived first on short strings:
+   one count enters per heard symbol, the counts waiting on that symbol go on with it, a rest holding a pile reaches where the
+   brush next comes, and writing lets the brush go and follows her first count to land.
+7. **Time as place.** Clock rings of lengths that share no factor, moved by the piles of heard symbols, their rests reaching the
+   symbols heard at them, with no experimenter's tick or set back. Derived first: a string as long as the clocks' joint
+   period is written whole.
+8. **She hears the world records the older engine heard**, and is read on the six fixed panels of step 4, beside its eight
+   states. This is the first training run, on the processor.
+9. **The card's sweep at arrivals** (the gathering of what waits on many places at once), once step 8 shows the processor's
+   share of a step.
 
 ## Bounds on this directory
 
