@@ -74,8 +74,8 @@ run lean-census python3 tools/lean_census.py
 # engine's grains picked by hand, and nothing that runs read them.
 run width-census-controls python3 tools/test_width_census.py
 run width-census python3 tools/width_census.py
-# The law's derived outcomes (docs/THE_LAW.md): the reference arithmetic still prints them. An outcome changes only with its line.
-run law-outcomes bash -c 'python3 law/derive.py | diff - law/OUTCOMES.txt'
+# The law's derived outcomes (docs/THE_LAW.md): the reference arithmetic and the step in C print them. An outcome changes with its line.
+run law-outcomes bash law/check.sh
 # The tree's sizes against their ceilings (SIZES.tsv): the rulebook, the crates, the tools, the guides, the atlas, the records and the
 # Lean library only fall, and a ceiling rises only in a diff that says why. December 6: nothing had ever had to get smaller.
 run size-check python3 tools/size_check.py

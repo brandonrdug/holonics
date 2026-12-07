@@ -1,8 +1,8 @@
 # The law: one step
 
-This page states the machine that is to be built. It was written on December 6 and accepted as the plan. Nothing has been built
-from it. The outcomes of its five experiments were derived first, by [`law/derive.py`](../law/derive.py), and an implementation is
-held to those counts ([`law/OUTCOMES.txt`](../law/OUTCOMES.txt)). The order of the work is in [`law/README.md`](../law/README.md).
+This page states the machine. It was written on December 6 and accepted as the plan. The outcomes of its five experiments were
+derived first, by [`law/derive.py`](../law/derive.py), and its one build, the step in C in [`law/`](../law/README.md), prints
+those counts exactly ([`law/OUTCOMES.txt`](../law/OUTCOMES.txt)). The order of the work is in the same README.
 Neither machine in `crates/` implements this page ([the two machines, read plainly](../crates/README.md)).
 
 ## What exists
