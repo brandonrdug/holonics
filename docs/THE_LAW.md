@@ -107,11 +107,12 @@ Each isolates one mechanism, on the processor, with no training run. An implemen
 In experiments 1 and 5 "moved one place a tick" is the experimenter's device. It stands for a steady stream of arrivals from
 elsewhere, and it is not a seventh line.
 
-**Why line 5 reads as it does.** `python3 law/derive.py rules` runs the law beside five rules set aside. Under the first wording (deeper
-only where the counts and the brush arrive together) no loop holds from any start: the returning pile lands where the brush has
-just left, waits one turn, and the wait costs the contact its place. Under the classical count table (the place where the brush
-came is deeper every time, and nothing is ever shallower) a contact spreads evenly over a ring it does not resonate with, the
-oldest string is never replaced, and the loop still fails. A wait that is the same on every lap is a rhythm and not an error.
+**Why line 5 reads as it does.** `python3 law/derive.py rules` runs the law beside five rules set aside. Under the first
+wording (deeper only where the counts and the brush arrive together) no loop holds from any start: the returning pile lands where
+the brush has just left, waits one turn, and the wait costs the contact its place. Under the classical count table (the place
+where the brush came is deeper every time, and nothing is ever shallower) a contact spreads evenly over a ring it does not
+resonate with, the oldest string is never replaced, and the loop still fails. A wait that is the same on every lap is a rhythm
+and not an error.
 
 **Why the boundary is judged at nought.** The world's brush jumps, so a distance there carries no time. Counted in symbols round
 the boundary (`places`), a guess wrong the same way every time grows deeper; counted in symbols heard (`heard`), a guess the
