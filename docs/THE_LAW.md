@@ -180,9 +180,8 @@ confirmed until misses wear it away.
   written in 7 frames of 8, moving left in none). Writing that picks nothing, every landed count going on, does not: after 8 laps
   with neighbours reached, about half her counts on "#" stand where the bar is, moving either way and for two bars crossing (a
   quarter by chance), but a pass's remainder still follows the receptors' order (100 of 186 moving right, 86 of 165 for its
-  mirror). Proposed for line 1: places reached at the same moment take their counts of a pass together, and a remainder too few
-  for them waits at the contact for its next pile, as a chip-firing site fires only when it can give each neighbour one; a reach
-  on a wide boundary spreads from the contact's own receptor both ways at once. Then a stream and its mirror give the same lines
-  (79 of 154), two bars crossing 82 of 141, and 190 to 270 counts wait as remainders when she stops. Experiments 1 to 9 do not
-  change: there a contact takes one place at a time.
+  mirror). Dealing places reached at one moment together, a remainder too few for them waiting at the contact (chip firing),
+  makes a stream and its mirror give the same lines, but over 128 laps it freezes about 7 of every 8 counts entering as
+  remainders on roads seldom fed again, while the listed order reaches the same share on the truth (77 to 79%) and its two
+  directions draw together. Line 1 keeps the order places were taken in; places taken in one instant are still open.
 - **Numerals to counts**, and the cost of the card's sweep.
