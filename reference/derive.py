@@ -568,11 +568,15 @@ def navigate(lines, prompt, navigators=True, d=64, most=12):
     searched for, the brush was there. From the arrival of its trigger t it moves one place for each arrival, in its hand; with
     t = a and the hand back it is set at that arrival itself. Back is the reflection: each step is forward in time and back
     across the places. What lies on the place it comes to is its read, and its count lands on that unit, or where line 6 moved
-    that unit's landing. Lines 5 and 6 judge it as a contact: one place more deep where the world came to its landing, one less where it
-    did not, at nought let go; a landing worn to nought reaches the symbol the world came to; a wrong turn ends its walk until
-    its trigger comes again. Every navigator over the symbols heard stands, at depth one: no menu and no draw. Writing: the
-    landing of the deepest navigator sets the brush, and she stops at a line's end. Returned: what she writes after hearing the
-    lines and the prompt, and the navigators deeper than one, deepest first, with the landings line 6 moved."""
+    that unit's landing. Every navigator over the symbols heard is set at its trigger, and a wrong turn ends its walk until its
+    trigger comes again: no menu and no draw. One at a time is entered and carries her count, and only it is changed by lines 5
+    and 6: its landing for a unit one deeper where the world came to it, one less where not, and worn to nought it reaches the
+    symbol the world came to. Which enters is read from her state at the trigger: the walkers set at one arrival of t are an
+    instance, resolved when t comes again, its winner the one right longest; each read beside a landmark's stand keeps a depth at
+    t, judged on every instance, and reaches by a junction the winner it saw last; the reads deal their depths onto those walkers
+    and the largest pile enters, and keeps the entry while it lands. Writing: the entered walker's landing sets the brush, and she
+    stops at a line's end. Returned: what she writes after hearing the lines and the prompt, and the navigators deeper than one
+    (one deeper at each landing the world came to, one less to nought where not), deepest first, with the landings line 6 moved."""
     n = Net("steady")
     n.ring("C", d)
     n.ring(WORLD, 256)
@@ -581,6 +585,7 @@ def navigate(lines, prompt, navigators=True, d=64, most=12):
     order = lambda v: (seen.index(v[0]), seen.index(v[1]), v[2] == BACK)   # navigators by when their symbols were first heard
 
     lies = {}                                                   # each place: the symbol whose count waits there
+    hits, last, key, junction, entry = {}, {}, {}, {}, [None]   # hits since set; each trigger's last instance; the entry
 
     def unit(q):
         return lies.get(q % d)
@@ -588,15 +593,18 @@ def navigate(lines, prompt, navigators=True, d=64, most=12):
     def arrive(x, learn):
         if learn:
             n.world_sets((WORLD, x))
-            for v, u, y in landed:                              # lines 5 and 6 for each navigator that landed a count
-                to, k = moved.get((v, u), (u, 1))
+            for v, u, y in landed:                              # lines 5 and 6 for each navigator that landed a count; only the
+                to, k = moved.get((v, u), (u, 1))               # one that carried her count, the entered one, is changed
                 if y == x:
                     depth[v] = depth.get(v, 1) + 1
-                    moved[(v, u)] = (to, k + 1)
+                    hits[v] = hits.get(v, 0) + 1
+                    if v == entry[0]:
+                        moved[(v, u)] = (to, k + 1)
                 else:
-                    depth[v] = depth.get(v, 1) - 1
-                    moved[(v, u)] = (to, k - 1) if k > 1 else (x, 1)
+                    depth[v] = max(depth.get(v, 1) - 1, 0)
                     walk.pop(v, None)
+                    if v == entry[0]:
+                        moved[(v, u)] = (to, k - 1) if k > 1 else (x, 1)
         landed.clear()
         for c in n.contacts:                                    # counts that guessed another symbol are cleared, as in experiment 4
             for p in list(c.wait):
@@ -616,23 +624,54 @@ def navigate(lines, prompt, navigators=True, d=64, most=12):
             seen.append(x)
         if not navigators:
             return
+        if learn and x in last:                                 # x's last instance is resolved: its winner is the member right
+            members, feat = last[x]                             # longest, the first among equals, if any was right
+            best = max(members, key=lambda m: hits.get(m, 0))
+            if hits.get(best, 0) > 0:
+                for w, h in feat:
+                    j = junction.get((x, w, h))
+                    right = j is not None and j[0] == best      # each read keys x, judged on the same instance, before its junction
+                    key[(x, w)] = key.get((x, w), 1) + 1 if right else max(key.get((x, w), 1) - 1, 0)
+                    if j is None or j[0] != best and j[1] == 1:
+                        junction[(x, w, h)] = (best, 1)         # founded, or worn to nought: it reaches the winner (line 6)
+                    else:
+                        junction[(x, w, h)] = (best, j[1] + 1) if j[0] == best else (j[0], j[1] - 1)
+        members, feat = [], []
         for a in seen:
             for hand in (ON, BACK):
                 v = (x, a, hand)
-                if depth.get(v, 1) > 0 and (a == x and hand == BACK or a in stand):
+                if a == x and hand == BACK or a in stand:       # set whatever its depth: a walker dies in its instance alone
                     walk[v] = before if a == x and hand == BACK else stand[a]
+                    members.append(v)
+                    h = unit(walk[v] + hand)
+                    if h is not None:
+                        feat.append(((a, hand), h))             # her read beside landmark a's stand, in a's hand
         stand[x] = before
+        last[x] = (members, feat)
+        for v in members:
+            hits[v] = 0
         for v in sorted(walk, key=order):
             walk[v] = (walk[v] + v[2]) % d
             u = unit(walk[v])
-            if u is not None and depth.get(v, 1) > 0:
+            if u is not None:
                 landed.append((v, u, moved.get((v, u), (u, 1))[0]))
+        lands = {l[0] for l in landed}
+        if entry[0] not in lands:                               # the entered walker keeps the entry while it lands
+            entry[0] = None
+        if entry[0] is None:                                    # none entered: each read of x deals its depth at x onto the walker
+            pile = {}                                           # its confirmed junction reaches; the largest pile enters
+            for w, h in feat:
+                j = junction.get((x, w, h))
+                if j is not None and j[1] > 1 and j[0] in lands:
+                    pile[j[0]] = pile.get(j[0], 0) + key.get((x, w), 1)
+            if pile:
+                entry[0] = min(pile, key=lambda v: (-pile[v], order(v)))
 
     for ch in "".join(lines) + prompt:
         arrive(ord(ch), True)
     out = ""
-    while len(out) < most and landed and not out.endswith("\n"):
-        ch = chr(max(landed, key=lambda vuy: depth.get(vuy[0], 1))[2])   # the deepest, the first landed among equals
+    while len(out) < most and entry[0] is not None and not out.endswith("\n"):
+        ch = chr(next(l for l in landed if l[0] == entry[0])[2])   # the entered walker's landing
         out += ch
         arrive(ord(ch), False)
     deep = sorted((v for v in depth if depth[v] > 1), key=lambda v: (-depth[v], order(v)))
@@ -681,7 +720,7 @@ PI = "31415926535897932384626433832795028841971693993751058209749445923078164062
 def moves():
     """Experiment 11 on the older engine's lowercase moves (reference/MOVES.tsv: the plain panel's 32 copies and 32 reversals of
     letters, of which line L step 74 wrote 25 and 30 whole). She hears twenty-four lines of copies and reversals on digits,
-    alternating, their items two to seven digits of pi taken in turn, then a row's prompt, and writes until a line's end or twelve
+    alternating, their items two to seven digits of pi taken in turn, then a row's prompt, and writes until a line's end or sixteen
     symbols. Read: the rows written whole to the line's end, and the items written where the reference has them."""
     lines, at = [], 0
     for i in range(24):
@@ -691,7 +730,7 @@ def moves():
     for kind in ("copy", "reverse"):
         wrote, whole, items, total = [], 0, 0, 0
         for label, prompt, ref in (r for r in rows if f":{kind}-" in r[0]):
-            o = navigate(lines, prompt)[0]
+            o = navigate(lines, prompt, most=16)[0]
             wrote.append(o)
             whole += o == ref + "\n"
             items += sum(a == b for a, b in zip(o.split("\n")[0].split(" "), ref.split(" ")))

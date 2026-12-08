@@ -18,7 +18,8 @@ library it sits in is laid out in [the network guide](NETWORK.md); the state of 
   it moves one place for each arrival the ring takes, on round the ring or back across it. Back is the reflection: each step is
   forward in time and back in space. Its read is what lies on the place it comes to, the unit whose count waits there a turn,
   not the place's reach, which lines 5 and 6 keep over turns; its count lands there. Every navigator over the symbols heard
-  stands, at depth one, and lines 5 and 6 keep the ones the world confirms.
+  is set at its trigger and dies at a miss. One at a time enters and carries her count, read from her state at the trigger, and
+  lines 5 and 6 change only it.
 - **A count.** One unit, never scaled, split or copied. Counts gather into piles, and the size of a pile is the only magnitude.
 
 ## The one step
@@ -51,9 +52,15 @@ whole network.
   whose deepest place is deepest goes first, then the roads in the order they were made.
 - The boundary's brush does not step, so a landing there is judged when the world next sets the brush: in step if the world came
   to that symbol, a miss if it did not.
-- A navigator keeps one depth, judged at each landing, and one for each read it has landed through. A read worn to nothing lands
-  where the world came instead (line 6). A miss ends its walk until its trigger comes again, as a count keeps its road only to
-  its last wrong turn. A navigator whose trigger is its own landmark and whose hand is back is set at that arrival itself.
+- A navigator keeps a depth for each read it has landed through, changed while it is entered; a read worn to nothing lands where
+  the world came instead (line 6). A miss ends its walk until its trigger comes again, as a count keeps its road only to its last
+  wrong turn. A navigator whose trigger is its own landmark and whose hand is back is set at that arrival itself.
+- The navigators set at one arrival of a trigger are an instance, resolved when the trigger comes again; its winner is the one
+  right longest, the first among equals. A junction (trigger, read, unit) is a contact reaching one navigator, judged at each
+  resolution by lines 5 and 6. Each read beside a landmark's stand keeps a depth at the trigger, one more where its junction
+  reached the winner and one less, to nought, where not, so the reads of a trigger are judged on the same instances. With none
+  entered, each confirmed junction (depth two) deals its read's depth onto its navigator; the largest pile enters and keeps the
+  entry while it lands.
 
 ## Listening, writing and learning are this step
 
@@ -128,7 +135,7 @@ Each isolates one mechanism, on the processor, with no training run. An implemen
 | 7. In step | One ring, and one contact that reaches each of its places at depth one in the order the brush comes to them. A pile of one count goes through it each turn, and nothing else moves the ring. | Every count lands where the brush comes. After fifty laps on rings of 2, 7 and 35 places the contact holds every place, each at depth fifty. |
 | 8. Listening and writing | The boundary alone. She hears a string some times and a prompt, then writes, as the section above states. | A road is born for each road that comes to a symbol with no way on, so the roads grow one symbol longer with each hearing. Heard four times, "ab" gathers all 9 counts into one pile and she writes "baba...". Heard three times, "abcb" from "a" writes "bcbabcba...". "copy this string whole, please." from "c": heard once, "olease.colease."; twice, "oplease.coplease."; eight times, the string whole. Heard twice, 30 of 63 symbols were expected against 6 of 32, and the largest pile is 32. Every count heard is kept on a place. |
 | 9. Two back | The boundary alone hears "abcdbe" four times, then "ab" or "db", then writes. | She writes "cdbeab..." after "ab" and "eabcdb..." after "db": b keeps a road for each road into it. |
-| 11. The return (proposed, [`RETURN.txt`](../reference/RETURN.txt)) | Experiment 4's clock of 64 places with no experimenter's hand: navigators stand beside its brush. She hears twelve lines "cat=cat" (or "cat=tac"), each once, then an item she never heard and "=", then writes. | All ten unheard items are written whole, copied or reversed, from "q" to "whisk", longer than any line heard. Copy is kept by the navigator set at the line's start and triggered by "=", moving on, whose read of "=" moved to the line's end; reverse by the one set and triggered at "=" itself, moving back. The clock alone writes nothing, and the boundary alone writes no item whole. Heard mixed ("c:" and "r:" lines), the copy navigator wins both: 7 copies whole, 1 reverse, the one-letter item. On the older engine's 32 lowercase copies and 32 reversals (MOVES.tsv; line L wrote 25 and 30 whole), after 24 lines of both on digits: none whole. The reverse navigator wins both, its items right on reversals (154 of 162; 8 while a read was the place's reach, where the space between items outlasted the letter just heard), not on copies (20 of 136), and it writes past each item's end. |
+| 11. The return (proposed, [`RETURN.txt`](../reference/RETURN.txt)) | Experiment 4's clock of 64 places with no experimenter's hand: navigators stand beside its brush. She hears twelve lines "cat=cat" (or "cat=tac"), each once, then an item she never heard and "=", then writes. | Copies of all ten unheard items are written whole, from "q" to "whisk", longer than any line heard, and eight reversals: the entered reverse navigator walks past a line's end into the line above, and line 6 moves its landing for "s" ("khut" for "tusk"). Copy is kept by the navigator set at the line's start and triggered by "=", moving on, whose read of "=" moved to the line's end; reverse by the one set and triggered at "=" itself, moving back. The clock alone writes nothing, and the boundary alone writes no item whole. Heard mixed ("c:" and "r:" lines), all twenty are whole: her read of the line's head keys "=". On the older engine's 32 lowercase copies and 32 reversals (MOVES.tsv; line L wrote 25 and 30 whole), after 24 lines of both on digits, each move by its own navigator: reversal items 162 of 162, copy items 107 of 136 (all but the six items holding "y", the copy navigator's landmark), none whole: neither stops at its item's end, a space like those between its items. |
 
 In experiments 1 and 5 "moved one place a tick" is the experimenter's device. It stands for a steady stream of arrivals from
 elsewhere, and it is not a seventh line.
@@ -179,13 +186,11 @@ confirmed until misses wear it away.
   ahead is met d arrivals later, and a place is read again one whole turn after it was written, never sooner and never in the
   other order. A copy needs its item's first place again after the item's length, which changes with every line, and a reverse
   needs the places in the other order; experiment 4 got both from the experimenter's hand, and her first run on the world records
-  wrote 0 of 1,249 rows whole. Experiment 11 gives both by navigators, on items never heard. Still open: a navigator reads one
-  unit, so lines that differ before their trigger, and an item's end that is the symbol between its items, need two reads met at
-  a junction (mixed copy and reverse, the stop, sums, agreement). A junction chooses among reads, and depth chooses only among
-  stores judged on the same events: one depth a navigator, or the deepest of many junctions, let a read judged at every place
-  outvote one judged once a line (two derivations of December 8 failed so). December 3's walkers chose by survival: a walker
-  that misses dies and its share returns, an entry costs nothing until it agrees, and which walker enters is read from her
-  state at the trigger, which no store of the step holds yet. The clock is one ring of places, where order across coprime
+  wrote 0 of 1,249 rows whole. Experiment 11 gives both by navigators, on items never heard. Still open: the stop, an item's end
+  that is the symbol between its items. A landing for the pair of a read and the next place's, founded where a landing missed,
+  wrote 26 of the 32 copies whole; founded for every walker it makes each a table of the passage's pairs that the entry learns,
+  and for the entered one alone its walk goes on past the line's end and moves landings there (December 8). What ends a walk is
+  open; sums and agreement need reads met at a junction too. The clock is one ring of places, where order across coprime
   rings would be residues; a navigator's landing is not yet one of the counts the world brought, so it is outside what is kept;
   navigators beside the boundary's roads.
 - **Dying.** Counts are conserved, so a pile on a loop fades only by being held on rests, by merging, or by leaving at the

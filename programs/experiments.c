@@ -280,7 +280,7 @@ static void address(char *out, const char *text, u32 back, u32 twice, const char
  * experimenter's hands taken away: each symbol heard or written moves it one place, and the place it comes to takes a contact
  * reaching the symbol heard next (experiment 4). Each symbol's count waits on the place the brush stood on when it came, until the
  * brush comes round to it again: what lies on a place is the passage's unit there, one turn long, and it is what a navigator reads.
- * Beside the brush stand the navigators, each walking the clock in its hand; the deepest one's landing is what she writes, and she
+ * Beside the brush stand the navigators, each walking the clock in its hand; the entered one's landing is what she writes, and she
  * stops at a line's end. The navigators run where the card is, the clock where the step runs; what lies on the clock's places
  * crosses between them. */
 typedef struct { Clock k; Navs v; u32 d, navigators; } Return;
@@ -297,11 +297,10 @@ static void arrive(Return *r, unsigned char x, u32 learn) {
     else n->ring[r->k.C].brush = before + 1 == r->d ? 0 : before + 1;
     if (!r->navigators) return;
     r->v.unit[before] = nav_symbol(&r->v, x);     /* the count that waited here met the brush a turn ago; this one waits */
-    nav_arrive(&r->v, x, before);
+    nav_arrive(&r->v, x, before, learn);
 }
 
-static void navigate(Return *r, char *wrote, const char *const *lines, u32 nlines, const char *prompt, u32 navigators) {
-    const u32 most = 12;
+static void navigate(Return *r, char *wrote, const char *const *lines, u32 nlines, const char *prompt, u32 navigators, u32 most) {
     r->d = 64, r->navigators = navigators;
     net_init(&r->k.n, 1);
     r->k.C = net_ring(&r->k.n, r->d, 0, 0);
@@ -313,7 +312,7 @@ static void navigate(Return *r, char *wrote, const char *const *lines, u32 nline
         for (const char *ch = lines[i]; *ch; ch++) arrive(r, (unsigned char)*ch, 1);
     for (const char *ch = prompt; *ch; ch++) arrive(r, (unsigned char)*ch, 1);
     u32 o = 0, x;
-    while (o < most && (!o || wrote[o - 1] != '\n') && navigators && (x = nav_deepest(&r->v)) != NAV_NONE)
+    while (o < most && (!o || wrote[o - 1] != '\n') && navigators && (x = nav_entered(&r->v)) != NAV_NONE)
         wrote[o++] = (char)x, arrive(r, (unsigned char)x, 0);
     wrote[o] = 0;
     nav_home(&r->v);
@@ -348,7 +347,7 @@ static void returns(void) {
             u32 navs = !m, whole = 0, at = 0;
             for (u32 i = 0; i < 10; i++) {
                 snprintf(prompt, sizeof prompt, "%s=", unseen[i]);
-                navigate(&r, one, lines, 12, prompt, navs), returned(&r);
+                navigate(&r, one, lines, 12, prompt, navs, 12), returned(&r);
                 reversed(want, unseen[i], back), strcat(want, "\n");
                 whole += !strcmp(one, want);
                 at += (u32)snprintf(wrote + at, sizeof wrote - at, i ? " %s" : "%s", one);
@@ -357,7 +356,7 @@ static void returns(void) {
             fprintf(out, "return %s %s whole=%u/10 wrote=%s\n", kind, navs ? "navigators" : "clock_alone", whole, wrote);
         }
         snprintf(prompt, sizeof prompt, "%s=", unseen[0]);
-        navigate(&r, one, lines, 12, prompt, 1);
+        navigate(&r, one, lines, 12, prompt, 1, 12);
         Navs *v = &r.v;
         u32 best = NAV_NONE, next = 0;
         for (u32 j = 0; j < v->lanes; j++)
@@ -406,7 +405,7 @@ static void returns(void) {
         u32 whole = 0, at = 0;
         for (u32 i = 0; i < 10; i++) {
             snprintf(prompt, sizeof prompt, "%s:%s=", back ? "r" : "c", unseen[i]);
-            navigate(&r, one, lines, 12, prompt, 1), returned(&r);
+            navigate(&r, one, lines, 12, prompt, 1, 12), returned(&r);
             reversed(want, unseen[i], back), strcat(want, "\n");
             whole += !strcmp(one, want);
             at += (u32)snprintf(wrote + at, sizeof wrote - at, i ? " %s" : "%s", one);
@@ -422,7 +421,7 @@ static void moves(void) {
     static const char pi[] = "314159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651";
     static char text[24][40], row[64][3][64];
     const char *lines[24];
-    char line[256], wrote[64][16], all[2048];
+    char line[256], wrote[64][24], all[2048];
     u32 at = 0, rows = 0;
     for (u32 i = 0; i < 24; i++) {
         u32 L = 2 + i % 6, o = (u32)snprintf(text[i], sizeof text[i], "%s", i % 2 ? "reverse" : "copy");
@@ -448,7 +447,7 @@ static void moves(void) {
         u32 whole = 0, right = 0, total = 0, n = 0, o = 0;
         for (u32 i = 0; i < rows; i++) {
             if (!strstr(row[i][0], kind)) continue;
-            navigate(&r, wrote[n], lines, 24, row[i][1], 1), returned(&r);
+            navigate(&r, wrote[n], lines, 24, row[i][1], 1, 16), returned(&r);
             char want[80];
             snprintf(want, sizeof want, "%s\n", row[i][2]);
             whole += !strcmp(wrote[n], want);
