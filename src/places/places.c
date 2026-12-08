@@ -297,6 +297,6 @@ u32 pl_way_of(Places *s, u32 l) {
     for (u32 rw = 0; rw < PL_RW; rw++) a[rw] = pl_agreed(s, s->step, l, rw);
     for (u32 rw = 1; rw < PL_RW; rw++)
         if (a[rw] > a[best]) best = rw;
-    u32 t = pl_tried(s, s->step, l, best / PL_WAYS);
+    u32 t = pl_tried(s, s->step, l, pl_rw_reading(best));
     return t && a[best] == t ? best : PL_NONE;
 }

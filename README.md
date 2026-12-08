@@ -23,9 +23,9 @@ Training is paused. This section is the one place the state is kept; it is rewri
   compressor of the PAQ family that wrote 0 of 96 terrain rows. Seven maps of their mechanics set the library's modules.
 - **Her first run** (the step alone, on the older engine's 1,560,341 symbols): 0 of 1,249 panel rows whole, where the
   older engine's best state wrote 518 of 672 plain rows; with navigators and a number's places, the world letting go where `=`
-  stood, 949 of 1,185 (10 of them a constant "0"), among them close of lowercase letters, a class that world never moves, and
-  every sum, difference and product (432 of 432, every prompt unheard) and code's sums (32 of 32), on a ring of ten she located
-  from what she heard. She writes what came two
+  stood, 981 of 1,185 (10 of them a constant "0"), among them close of lowercase letters, a class that world never moves, and
+  every sum, difference and product (432 of 432, every prompt unheard), code's sums and lengths (64 of 64), on a ring of ten she
+  located from what she heard. She writes what came two
   back (experiment 9). Navigators (experiment 11) copy and reverse unheard items where the world lets go: ten of ten each way,
   apart or mixed, every count kept; of the older engine's 64 lowercase moves, 32 copies and 32 reversals whole.
 - **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem. Of 177 of its strongest theorems on
