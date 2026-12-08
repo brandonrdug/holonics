@@ -340,7 +340,7 @@ static const Kernel *kernel_of(Card *c, const char *name) {
     return &c->kernel[c->kernels++];
 }
 
-u32 card_breadth(Card *c, const char *kernel) { return c->library ? kernel_of(c, kernel)->breadth : 1u; }
+u32 card_breadth(Card *c, const char *kernel) { return c->library ? kernel_of(c, kernel)->breadth : 0; }
 
 void card_run(Card *c, const char *kernel, u32 lanes, void **args) {
     if (!lanes) return;

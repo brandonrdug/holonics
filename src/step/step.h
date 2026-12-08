@@ -25,11 +25,9 @@ typedef struct {
     Count turns;
     Wait *wait; u32 nwait, waitcap, spare;       /* the waits on its places, and the first free for reuse: a ring keeps its own */
     Road *road; u32 nroad, roadcap;              /* the roads leaving its places, each place's together in its contacts' order */
-} Ring; /* world: a boundary ring, whose brush the world
-                                                * sets; first: where her first count to land on it since then landed, NONE if none;
-                                                * seg, last: under regions, the last segment that came to it and its last pile there; heard: the last frame
-                                                * that set it;
-                                                * turns: the ring's winding, its whole turns from start */
+} Ring; /* world: a boundary ring, whose brush the world sets; first: where her first count to land on it since then landed, NONE if
+          * none; seg, last: under regions, the last segment that came to it and its last pile there; heard: the last frame that set it;
+          * turns: the ring's winding, its whole turns from start */
 typedef struct {
     u32 lying, stray, out, since;                /* lying: met and staying on a rest; stray: landed on the boundary where the world
                                                   * did not come, its road lost; out: the plain road, for counts that came by none;
@@ -46,10 +44,17 @@ typedef struct { u32 contact, count; } Pile;
 typedef struct { u32 contact, count, deepest; } Going; /* a pile leaving a place, with its road's deepest depth as the meet read it */
 typedef struct { u32 contact, from, n; } Pending; /* a pile's landings on the boundary, kept in the pool from `from` */
 typedef struct { u32 ring, at; View after; u32 turn, next; } Came; /* next: the ring's next pile this segment */ /* under regions: where a pile's ring's brush came, and its contact once judged there */
-typedef struct { Pile pile; u32 lfrom, ln, world, cfrom, cn; View before, judged; } Turn; /* world: its landings on the boundary */
+typedef struct { Pile pile; u32 lfrom, ln, world, cfrom, cn; View before, judged; } Turn; /* a segment's pile: its landings in `lpool`,
+                                                  * the rings it came to in `came`, its contact before the segment's judging and after;
+                                                  * world: its landings on the boundary */
 typedef struct { u32 contact; Landing l; } Bound;  /* a landing on the boundary, and the contact it came by */
 typedef struct { Bound *bound; u32 n, cap; } Box; /* the boundary landings one core sends another, in the order the piles left */
 typedef struct { u32 contact, count, turn, ring, order; } Leaving; /* a pile a segment's meet sent on, and where it goes in the queue */
+typedef struct { u32 key, ring, at, contact; } Born; /* a split meet's road at (ring, at) for what came by contact (NONE: plain); at NONE: it reaches the world's next */
+typedef struct { u32 contact, m, from; } Take;    /* m places taken at one moment, from `from` on; none: judged once more */
+typedef struct { u32 contact, room; } Move;       /* a contact whose reaches outgrow their room, and the room they move to */
+enum { ROOM_PILES, ROOM_LANDED, ROOM_FROM, ROOM_LN, ROOM_JUDGING, ROOM_CAME, ROOM_AFTER, ROOM_ORDER, ROOM_OGROUP, ROOM_GROUP,
+       ROOM_SEEN, ROOM_VIEW, ROOM_WIRING, ROOM_BRUSH, ROOMS }; /* a phase's operands for the card: a room each */
 typedef struct {                                  /* what one core holds while it works its part of a phase */
     Landing *landed;  u32 *from; u32 nlanded, landedcap, fromcap; /* where the pile it deals landed, and by which reach */
     Going *go;        u32 gocap;                  /* the piles leaving the place it meets, before they are ordered */
@@ -57,30 +62,27 @@ typedef struct {                                  /* what one core holds while i
     u32 turn, now;                                /* the segment's pile whose meet it runs (NONE if none), and that ring's entry */
     u32 keep, key;                                /* keep: its meets' piles wait in `out` under `key`, and births in `born` */
     Leaving *out;     u32 nout, outcap;           /* the piles its meets sent on, for the queue in the order they would leave */
-    u32 *born;        u32 nborn, borncap;         /* (key, ring, place, contact in) of a road made, (key, ring, NONE, contact) of a road
-                                                  * to reach: in order */
+    Born *born;       u32 nborn, borncap;         /* the roads its split meets made, and the contacts that reach: in order */
     Road *made;       u32 nmade, madecap;         /* the roads a meet makes, in their contacts' order */
     u32 *bare;        u32 nbare, barecap;         /* the contacts it judged that were left holding no place, in order */
     u32 starts;                                   /* its run of a frame's grouped pending: the contacts it starts, then their first */
-    u32 digits[256];                              /* its run of keys sorted a byte at a time: how many have each byte, then where
-                                                  * the first of them goes */
+    u32 *digits;      u32 digitcap;               /* in its run of keys, each digit's count, then where its first goes */
     u32 nl;                                       /* a segment's run of piles: their room for landings, then where it starts */
     u32 nworld, npends, pool, pends;              /* its run of a segment's piles: their landings on the boundary and the piles
                                                   * that have any, then where in the pool and the pending they go */
     u32 *inner;       u32 ninner, innercap;       /* the piles of its run that landed on an inner ring */
     Box *box;                                     /* the boundary landings of its run, for each core that takes their rings */
     u32 *seen;        u32 nseen, seencap;         /* the boundary places on its rings that her counts landed on first now */
-    u32 *moves;       u32 nmoves, movescap, moved, move_at; /* (contact, room) of its contacts that outgrow their room, the
-                                                  * room they take together, and where in the reach pool it starts */
+    Move *moves;      u32 nmoves, movescap, moved, move_at; /* its contacts that outgrow their room, the room they take
+                                                  * together, and where in the reach pool it starts */
     u32 makes, made_at, reach_at, queue_at;       /* a frame's run of rings: the contacts it makes, and where they and its piles go */
     u32 seens;                                    /* a frame's run of contacts whose wear is the card's: its landings judged, then
                                                   * where they start */
     Order *orders;    u32 norders, orderscap;     /* the orders its contacts' takes made for the card, in order */
     u32 ogroups, oat, gat;                        /* the contacts they are for, and where its orders and contacts go among all */
-    u32 *takes;       u32 ntakes, takescap;       /* places a contact takes while the cores judge a frame, (contact, m, rings, places),
-                                                  * m nought for one more judged: made in order after */
-} Core; /* a segment's pile: its landings in `lpool`, the
-                                                  * rings it came to in `came`, and its contact before the segment's judging and after */
+    Take *takes;      u32 ntakes, takescap;       /* places a contact takes while the cores judge a frame, made in order after */
+    u32 *tring, *tat; u32 ntaken, tringcap, tatcap; /* the rings and the places they take */
+} Core;
 
 enum {                                           /* the phases of a segment and of a frame, for reading where the time goes */
     NET_QUEUE, NET_DEAL, NET_BOUNDARY, NET_PEND, NET_JUDGE, NET_MEET, NET_LEAVE,
@@ -104,7 +106,8 @@ typedef struct {
     Pile *queue;      u32 head, inflight, queuecap; /* piles in flight, taken in the order they left */
     Core *core;       u32 ncores;                   /* core 0 runs whatever is not split; net_deal leaves its landings in core[0] */
     Crew *crew;       u32 *order, ordercap;         /* the cores a phase is split over; the parts, in the order they are taken */
-    u64 *key, *byte;  u32 keycap, bytecap;          /* sort keys for putting parts in order, and room to sort them a byte at a time */
+    u64 *key, *byte;  u32 keycap, bytecap, low;     /* sort keys, room to sort them, and the places a key gives a part's place */
+    u32 *first;       u32 firstcap;                 /* a frame's pending by contact: where each contact's run starts in `order` */
     u32 *bare;        u32 barecap;                  /* a frame's contacts left holding no place, in their order */
     Pending *pend;    u32 npend, pendcap;           /* landings on the boundary, judged when the world next sets its brush */
     Landing *pool;    u32 npool, poolcap;
@@ -113,20 +116,21 @@ typedef struct {
     u64 piles;        /* piles dealt */
     u32 frames;       /* frames the world has set on a wide boundary */
     u32 regions;      /* the schedule: piles a segment at a time (reference/derive.py regions), or one at a time */
-    u32 defer;        /* while a segment deals: counts landing on an inner ring wait for their pile's turn there */
+    u32 defer;        /* while a segment deals, counts landing on an inner ring wait for their pile's turn there */
     u32 segno;        /* the segment being taken */
     u64 segments, widest, rings;                    /* under regions: segments taken, the widest, and the rings they came to */
     Turn *seg;        u32 nseg, segcap;             /* the segment's piles */
     Landing *lpool;   u32 nl, lpoolcap;
     Came *came;       u32 nc, camecap;
-    u64 spent[NET_PHASES];                          /* nanoseconds each phase has taken, on the experimenter's clock (net_phase) */
+    u64 spent[NET_PHASES];                          /* the processor's cycles each phase took, the experimenter's (net_phase) */
     Card *card;       u32 away, sent;               /* the card the wiring goes to (none: it stays on the processor), whether it is
                                                      * there, and how many contacts' wiring it holds. While it is there the processor
                                                      * keeps of each contact only its room (first, cap), its places and its deepest */
     u64 dwiring, dreach;                            /* the wiring and the reach pool on the card, each a span grown in place */
-    u64 droom[16];    size_t droomcap[16];          /* a phase's operands on the card */
-    void *hroom[16];  size_t hroomcap[16];          /* and on the processor, in memory the card copies from and into directly */
+    u64 droom[ROOMS]; size_t droomcap[ROOMS];       /* a phase's operands on the card */
+    void *hroom[ROOMS]; size_t hroomcap[ROOMS];     /* and on the processor, in memory the card copies from and into directly */
     u32 ngroups;                                    /* a frame's contacts with landings pending, while the card wears them */
+    u32 *runmark;     u32 runmarkcap;               /* a segment's runs dealt on the card: the mark after each */
     Order *orders;    u32 norders, orderscap;       /* what the rings asked of the wiring there, in order, not yet sent */
 } Net;
 

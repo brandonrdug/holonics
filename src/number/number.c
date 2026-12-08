@@ -1,21 +1,14 @@
 /* number.c: counts and the closings of a graph of places (number.h). */
 #include "number.h"
 
-#include <inttypes.h>
+#include <stdbit.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 typedef unsigned __int128 u128;   /* one product of two places, or a place carried into the next */
 
-static void reserve(Count *x, u32 need) {
-    if (need <= x->cap) return;
-    u32 c = x->cap ? x->cap : 1;
-    while (c < need) c *= 2;
-    u64 *p = realloc(x->limb, (size_t)c * sizeof *p);
-    if (!p) { fputs("number: out of memory\n", stderr); exit(1); }
-    x->limb = p, x->cap = c;
-}
+static void reserve(Count *x, u32 need) { x->limb = room_for(x->limb, &x->cap, need, sizeof *x->limb); }
 
 static void trim(Count *x) { while (x->n && !x->limb[x->n - 1]) x->n--; }
 
@@ -177,17 +170,16 @@ static u64 divide_small(Count *q, const Count *x, u64 m) {   /* q = x over m, re
 
 u64 count_modulo_small(const Count *x, u64 m) { return divide_small(NULL, x, m); }
 
-size_t count_decimal(char *out, size_t size, const Count *x) {
-    const u64 chunk = 10000000000000000000u;          /* 10^19, the most decimal digits one place holds */
+size_t count_decimal(char *out, size_t size, const Count *x) { /* ten, the reader's radix: a digit a division, the lowest first */
     Count t = {0};
+    char *d = NULL;
+    u32 n = 0, cap = 0;
     count_copy(&t, x);
-    u64 part[64];
-    u32 n = 0;
-    do part[n++] = divide_small(&t, &t, chunk); while (t.n && n < 64);
-    size_t used = (size_t)snprintf(out, size, "%" PRIu64, part[--n]);
-    while (n--) used += (size_t)snprintf(out + used, used < size ? size - used : 0, "%019" PRIu64, part[n]);
-    count_free(&t);
-    return used;
+    do d = room_for(d, &cap, n + 1, 1), d[n++] = (char)('0' + divide_small(&t, &t, 10)); while (t.n);
+    for (u32 i = 0; i < n && i + 1 < size; i++) out[i] = d[n - 1 - i];
+    if (size) out[n < size ? n : size - 1] = 0;
+    count_free(&t), free(d);
+    return n;
 }
 
 /* The closing edges of n places, each returning its winding.
@@ -262,7 +254,7 @@ static u64 inverse(u64 a, u64 m) {
 /* Joining residues (Garner): the count is c0 + m0 (c1 + m1 (c2 + ...)), a mixed-radix numeral whose radices are the rings. Each digit
  * is what ring i still lacks, carried round its ring by the inverse of the rings before it. */
 void residues_join(Count *x, const u64 *r, const u64 *m, u32 k) {
-    u64 c[64];
+    u64 *c = resized(NULL, k, sizeof *c);
     for (u32 i = 0; i < k; i++) {
         u64 v = 0, p = 1;
         for (u32 j = i; j--;) v = (c[j] + mulmod(m[j] % m[i], v, m[i])) % m[i];
@@ -272,14 +264,20 @@ void residues_join(Count *x, const u64 *r, const u64 *m, u32 k) {
     Count t = {0}, radix = {0};
     count_of(&t, k ? c[k - 1] : 0);
     for (u32 j = k - 1; k && j--;) count_of(&radix, m[j]), count_multiply(&t, &t, &radix), count_add_small(&t, c[j]);
-    count_free(&radix);
+    count_free(&radix), free(c);
     take(x, &t);
 }
 
 void refuse(const char *what) {
-    fprintf(stderr, "number: %s does not fit its register\n", what);
+    fprintf(stderr, "number: %s does not fit what holds it\n", what);
     exit(1);
 }
+
+void *resized(void *p, size_t n, size_t size) { size_t all; return ckd_mul(&all, n ? n : 1, size) || !(p = realloc(p, all)) ? refuse("memory"), NULL : p; }
+
+void *nought(size_t n, size_t size) { void *p = calloc(n ? n : 1, size); return p ? p : (refuse("memory"), NULL); }
+
+void *room_for(void *p, u32 *cap, size_t need, size_t size) { size_t c = stdc_bit_ceil(need); return need <= *cap ? p : c && (*cap = (u32)c) == c ? resized(p, c, size) : (refuse("a pool"), NULL); }
 
 void turning_step(Turning *g, u64 stride) {
     u128 s = (u128)g->at + stride;

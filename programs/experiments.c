@@ -514,7 +514,7 @@ static void scale(u32 from, u32 to, int timed) {
             n.regions = 1;
             u32 period = g ? 8 : w, laps = g ? 4 : 2, size[8];
             for (u32 i = 0; i < w; i++) r[i] = net_ring(&n, 256, 0, 1);
-            u64 t0 = now_ns();
+            u64 t0 = now_ns(), c0 = __builtin_readcyclecounter();
             for (u32 t = 0; t < period * laps + 1; t++) {
                 for (u32 j = 0; j < w; j++) at[j] = (g ? (j + t) % 4 < 2 : j == t % period) ? '#' : '.';
                 net_frame(&n, r, at, w, spread);
@@ -522,13 +522,13 @@ static void scale(u32 from, u32 to, int timed) {
             u64 t1 = now_ns();
             Landing *f = malloc((size_t)8 * w * 256 * sizeof *f);
             net_write_superposed(&n, 8, f, size);
-            u64 t2 = now_ns();
+            u64 t2 = now_ns(), c2 = __builtin_readcyclecounter();
             fprintf(out, "scale %s receptors=%u laps=%u piles=%llu segments=%llu mean=%llu widest=%llu", g ? "grating" : "bar", w, laps,
                     (unsigned long long)n.piles, (unsigned long long)n.segments, (unsigned long long)(n.piles / n.segments),
                     (unsigned long long)n.widest);
             if (timed) {
                 fprintf(out, " hear_ns=%llu write_ns=%llu ms:", (unsigned long long)(t1 - t0), (unsigned long long)(t2 - t1));
-                for (u32 p = 0; p < NET_PHASES; p++) fprintf(out, "%s%s=%llu", p ? "," : "", net_phase[p], (unsigned long long)(n.spent[p] / 1000000));
+                for (u32 p = 0; p < NET_PHASES; p++) fprintf(out, "%s%s=%llu", p ? "," : "", net_phase[p], (unsigned long long)((unsigned __int128)n.spent[p] * (t2 - t0) / (c2 - c0 ? c2 - c0 : 1) / 1000000));
             }
             fputc('\n', out);
             free(f);
