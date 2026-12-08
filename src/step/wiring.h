@@ -68,15 +68,20 @@ static inline void wire_write(const Shape *s, u32 *R, u32 j, Reach r) {
 }
 
 static inline Wiring wire_get(const Shape *s, const u32 *W, u32 c) {
-    return (Wiring){wire_of(s, W, c, WIRING_FIRST), wire_of(s, W, c, WIRING_N), wire_of(s, W, c, WIRING_CAP), wire_of(s, W, c, WIRING_I),
-                    wire_of(s, W, c, WIRING_HELD), wire_of(s, W, c, WIRING_DEEPEST), wire_of(s, W, c, WIRING_CHANGED)};
+    const u32 *w = W + c * s->words;
+    u32 v[WIRING_FIELDS];
+    for (u32 f = 0; f < WIRING_FIELDS; f++) v[f] = w[s->word[f]] >> s->shift[f] & s->mask[f];
+    return (Wiring){v[WIRING_FIRST], v[WIRING_N], v[WIRING_CAP], v[WIRING_I], v[WIRING_HELD], v[WIRING_DEEPEST], v[WIRING_CHANGED]};
 }
 
-static inline void wire_set(const Shape *s, u32 *W, u32 c, const Wiring *k) { /* a count of judgings only where it is kept */
-    for (u32 w = 0; w < s->words; w++) W[c * s->words + w] = 0;
-    wire_put(s, W, c, WIRING_FIRST, k->first), wire_put(s, W, c, WIRING_N, k->n), wire_put(s, W, c, WIRING_CAP, k->cap);
-    wire_put(s, W, c, WIRING_I, k->i), wire_put(s, W, c, WIRING_HELD, k->held), wire_put(s, W, c, WIRING_DEEPEST, k->deepest);
-    if (s->mask[WIRING_CHANGED]) wire_put(s, W, c, WIRING_CHANGED, k->changed);
+static inline void wire_set(const Shape *s, u32 *W, u32 c, const Wiring *k) { /* its words made whole, then written; a count of
+                                                  * judgings only where it is kept */
+    u32 v[WIRING_FIELDS] = {k->first, k->n, k->cap, k->i, k->held, k->deepest, s->mask[WIRING_CHANGED] ? k->changed : 0}, w[SHAPE_FIELDS] = {0};
+    for (u32 f = 0; f < WIRING_FIELDS; f++) {
+        if (v[f] > s->mask[f]) WIRE_REFUSE("a field of the wiring");
+        w[s->word[f]] |= v[f] << s->shift[f];
+    }
+    for (u32 j = 0; j < s->words; j++) W[c * s->words + j] = w[j];
 }
 
 static inline void wire_copy(const Shape *s, u32 *to, const u32 *from, u32 m) { /* m reaches, in order, to room apart from them
