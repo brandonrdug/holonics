@@ -89,5 +89,7 @@ piles at 8 receptors, 680 at 32, 10,000 at 128 and 40,000 at 256 (`SCALE.txt` to
    one word ([`step/wiring.h`](../src/step/wiring.h)), two words at 256 receptors against eight. A field is widened before a step
    could pass it (no depth grows by more than one a segment), the pool laid out again on whichever medium holds it, and places taken
    at one moment are one bit, not a counter that grows. A contact's wiring lies the same way, two words against eight; the count of
-   its judgings is kept only where an experiment reads it. The reach pool is on one medium at a time, and a contact holding no place
-   takes room for exactly the places it takes. The bar at 256 receptors peaks at 326 MB against 812, at 512 at 2.3 GB against 5.9.
+   its judgings, and of the counts it carried on, are kept only where an experiment reads them, and the rings read a contact's places
+   and deepest from its wiring, not from a copy. The reach pool is on one medium at a time, and a contact holding no place takes room
+   for exactly the places it takes. The bar at 256 receptors peaks at 267 MB against 812, at 512 at 1.8 GB against 5.9; at 1,024
+   (1.3 billion piles) the PC's cores and card take 108 s, 8.8 GB on the card, and the cores alone 130 s.

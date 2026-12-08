@@ -135,6 +135,7 @@ static void carry(u32 N) {
     const u32 d = 10;
     Net n;
     net_init(&n, 0);
+    n.counting = 1;
     u32 R = net_ring(&n, d, 0, 0), S = net_ring(&n, d, 0, 0), T = net_ring(&n, d, 0, 0);
     u32 w = net_contact(&n, NONE, 0), r = net_contact(&n, R, 0), s = net_contact(&n, S, 0);
     for (u32 j = 0; j < d; j++) {
@@ -150,7 +151,7 @@ static void carry(u32 N) {
     count_free(&t);
     snprintf(line, sizeof line, "carry N=%u brushes=%u,%u,%u arrivals=%s,%s,%s held=%u,%u,%u total=%llu", N, n.ring[T].brush,
              n.ring[S].brush, n.ring[R].brush, a[R], a[S], a[T], hR, hS, hT,
-             (unsigned long long)hR + hS + hT + (out == NONE ? 0 : n.contact[out].passed));
+             (unsigned long long)hR + hS + hT + (out == NONE ? 0 : n.passed[out]));
     report(&n, line, "RST");
     gone(&n);
 }
@@ -275,16 +276,17 @@ static void loop(const u32 *ds, u32 nr, const u32 *offs, u32 learn, u32 *got) {
     const u32 ticks = 2000;
     Net n;
     net_init(&n, learn);
+    n.counting = 1;
     u32 half[8] = {0};
     for (u32 i = 0; i < nr; i++) net_ring(&n, ds[i], offs[i], 0);
     for (u32 i = 0; i < nr; i++) net_reach(&n, net_contact(&n, i, 0), (i + 1) % nr, 0, 1);
     n.place[n.ring[0].base].lying += 1;
     for (u32 t = 0; t < ticks; t++) {
         if (t == ticks / 2)
-            for (u32 i = 0; i < nr; i++) half[i] = (u32)n.contact[i].passed;
+            for (u32 i = 0; i < nr; i++) half[i] = (u32)n.passed[i];
         for (u32 i = 0; i < nr; i++) tick(&n, i);
     }
-    for (u32 i = 0; i < nr; i++) got[i] = (u32)n.contact[i].passed - half[i];
+    for (u32 i = 0; i < nr; i++) got[i] = (u32)n.passed[i] - half[i];
     gone(&n);
 }
 

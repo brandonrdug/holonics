@@ -39,10 +39,9 @@ typedef struct {
                                                   * the contact they came in by: one for each road that comes in and has gone on from
                                                   * here, room for as many as the power of two at or above `roads` */
 } Place;
-typedef struct { u32 ring, turn; View view; u64 passed; } Contact; /* a contact as the rings know it, its wiring (wiring.h)
-                                                  * apart: ring: the ring of the place it leaves, NONE if none; turn: under the regions
-                                                  * schedule, its pile's turn in the segment it last dealt in (mark); view: its wiring as
-                                                  * the meets read it, told after each change; passed: the counts it carried on */
+typedef struct { u32 ring, turn; } Contact;      /* a contact as the rings know it, its wiring (wiring.h) apart: ring: the ring
+                                                  * of the place it leaves, NONE if none; turn: under the regions schedule, its pile's
+                                                  * turn in the segment it last dealt in (mark) */
 typedef struct { u32 contact, count; } Pile;
 typedef struct { u32 contact, count, deepest; } Going; /* a pile leaving a place, with its road's deepest depth as the meet read it */
 typedef struct { u32 contact, from, n; } Pending; /* a pile's landings on the boundary, kept in the pool from `from` */
@@ -97,7 +96,9 @@ typedef struct {
     u32 *wiring;      u32 wiringcap;                /* each contact's wiring in the words of `wired` (wiring.h); wiringcap in words */
     u32 *reach;       u32 nreach, reachcap;         /* the reach pool, each reach in the words of `shape` (wiring.h); reachcap in words */
     Shape shape, wired; _Atomic u32 deep, wide;     /* deep, wide: no depth is deeper, no contact holds more places */
-    u32 counting;                                   /* the wiring keeps how often each contact was judged: an experiment reads it */
+    u32 counting;                                   /* the experimenter's counts are kept: how often each contact was judged (its
+                                                     * wiring) and how many counts it carried on (passed) */
+    u64 *passed;      u32 passedcap;
     u32 longest;      u64 framed;                   /* the longest ring; the segments (piles, one at a time) dealt before the last
                                                      * frame's wear */
     Pile *queue;      u32 head, inflight, queuecap; /* piles in flight, taken in the order they left */

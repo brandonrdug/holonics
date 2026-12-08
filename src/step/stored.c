@@ -71,8 +71,7 @@ u64 net_store(Net *n, const char *path) {
     PUT(s, "place.since", n->place, P, since), PUT(s, "place.wait", n->place, P, wait), PUT(s, "place.road", n->place, P, road);
     PUT(s, "place.roads", n->place, P, roads);
     PUT(s, "contact.ring", n->contact, C, ring), PUT(s, "contact.turn", n->contact, C, turn);
-    PUT(s, "contact.places", n->contact, C, view.places), PUT(s, "contact.deepest", n->contact, C, view.deepest);
-    PUT(s, "contact.passed", n->contact, C, passed), store_put(s, "contact.mark", C, n->mark, 4, 4);
+    store_put(s, "contact.passed", n->counting ? C : 0, n->passed, 8, 8), store_put(s, "contact.mark", C, n->mark, 4, 4);
     PUT(s, "wiring.first", wiring, C, first), PUT(s, "wiring.n", wiring, C, n), PUT(s, "wiring.cap", wiring, C, cap);
     PUT(s, "wiring.i", wiring, C, i), PUT(s, "wiring.held", wiring, C, held), WORD(s, "net.framed", n->framed);
     PUT(s, "wiring.deepest", wiring, C, deepest), PUT(s, "wiring.changed", wiring, C, changed), WORD(s, "net.counting", n->counting);
@@ -130,11 +129,11 @@ u64 net_load(Net *n, const char *path) {
     n->ncontacts = n->contactcap = n->markcap = C;
     Wiring *wiring = pool(C, sizeof *wiring);
     GET(s, "contact.ring", n->contact, C, ring), GET(s, "contact.turn", n->contact, C, turn);
-    GET(s, "contact.places", n->contact, C, view.places), GET(s, "contact.deepest", n->contact, C, view.deepest);
-    GET(s, "contact.passed", n->contact, C, passed), store_get(s, "contact.mark", C, n->mark, 4, 4);
+    store_get(s, "contact.mark", C, n->mark, 4, 4);
     GET(s, "wiring.first", wiring, C, first), GET(s, "wiring.n", wiring, C, n), GET(s, "wiring.cap", wiring, C, cap);
     GET(s, "wiring.i", wiring, C, i), GET(s, "wiring.held", wiring, C, held), READ(s, "net.framed", n->framed);
     GET(s, "wiring.deepest", wiring, C, deepest), GET(s, "wiring.changed", wiring, C, changed), READ(s, "net.counting", n->counting);
+    if (n->counting) n->passed = pool(C, 8), n->passedcap = C, store_get(s, "contact.passed", C, n->passed, 8, 8);
     u32 Q = fits(store_count(s, "reach.ring"), "the reach pool");
     Reach *reach = pool(Q, sizeof *reach);
     GET(s, "reach.ring", reach, Q, ring), GET(s, "reach.at", reach, Q, at), GET(s, "reach.depth", reach, Q, depth);
