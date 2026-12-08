@@ -11,11 +11,11 @@
   short     a write shorter than one line calls no break, so its meter2 reads `-` and is left out of what is kept.
 """
 import os
-import random
 import sys
 import tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import period_panel as pp
+from walk import Walk
 
 passed = 0
 
@@ -27,7 +27,7 @@ def check(cond, what):
     passed += 1
 
 
-ROWS = list(pp.rows(7))
+ROWS = list(pp.rows())
 check(len(ROWS) == len(pp.LENGTHS) * len(pp.LINES) * 2 * pp.ROWS, "one row a length, a line, a kind and a draw")
 for label, prompt, reference in ROWS:
     _, l, w, kind, _ = label.split(".")
@@ -58,8 +58,8 @@ def table(write):
     return cells, out[-1]
 
 
-rng = random.Random(3)
-letters = lambda ref: "".join(ch if ch in pp.SEPARATORS else rng.choice("abcdefghijklmnopqrstuvwxyz") for ch in ref)
+walk = Walk(3)
+letters = lambda ref: "".join(ch if ch in pp.SEPARATORS else walk.among("abcdefghijklmnopqrstuvwxyz") for ch in ref)
 
 cells, kept = table(lambda label, prompt, reference: reference)
 check(len(cells) == len(pp.LENGTHS) * len(pp.LINES) * 2, "a line a cell")
