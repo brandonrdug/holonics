@@ -6,9 +6,9 @@ Lean (`lean/**/*.lean`, the build directory left out) as the slice `logic`. A do
 commit, with its path as its title (`path\\n` before the text), so a document's place in the tree is read where it opens.
 
 The held cut is by time for the theory, so what is held is what no earlier state could have read: the records dated on or after HELD_FROM
-(a `YYYY-MM-DD` prefix of the file name) and no guide. For the logic, the files whose path's SHA-256 falls in the lowest HELD_SHARE
-thousandths, a keyed draw over the tree that changes nothing when a file is added elsewhere. Held documents are written as `HELD_<slice>.*`
-and left out of the training documents.
+(a `YYYY-MM-DD` prefix of the file name) and no guide. For the logic, HELD_SHARE of every thousand files in the order of their paths,
+spread evenly (`walk.taken`: a count over the tree's own order, never a key; a file added moves the held share after it by one place).
+Held documents are written as `HELD_<slice>.*` and left out of the training documents.
 
 Usage: holonics_passage.py OUT COMMIT HELD_FROM HELD_SHARE
 
@@ -20,6 +20,9 @@ import hashlib
 import os
 import subprocess
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import walk  # noqa: E402
 
 INDEX_HEAD = "document\ttitle_octets\ttext_octets\topens\tcloses\n"
 
@@ -64,8 +67,10 @@ def main():
         name = os.path.basename(p)
         return p.startswith("research/records/") and name[:10] >= held_from
 
+    held_paths = {p for i, p in enumerate(logic) if walk.taken(i, held_share, 1000)}
+
     def held_logic(p):
-        return int(hashlib.sha256(p.encode()).hexdigest()[:8], 16) % 1000 < held_share
+        return p in held_paths
 
     for slice_, paths, held in (("theory", theory, held_theory), ("logic", logic, held_logic)):
         docs = [(f"{commit[:12]}:{p}", f"{p}\n".encode(), blob(commit, p)) for p in paths if not held(p)]

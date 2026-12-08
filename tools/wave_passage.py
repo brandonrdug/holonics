@@ -11,9 +11,10 @@ alphabet's width and whose clock drew the samples, and keeps what the chart hold
   symbol     one a sample, at the source's own clock: level r is written as the octet o_r, the octets ascending with the level
   remainder  x - low_r,  low_0 the least value a sample takes, low_r = c_r;  chart and remainder return the sample:
              x = low_r + remainder
-  held       a group (one voice, one instrument: whose clock and whose hand) is held where the first eight hex digits of its
-             name's SHA-256, read as a number, divide by HELD_ONE_IN; its documents never train, and the chart is located
-             without them
+  held       a group (one voice, one instrument: whose clock and whose hand) is held where its place among the groups, in the
+             order each first stands in the listing, closes a run of HELD_ONE_IN (`walk.taken`: one of every HELD_ONE_IN,
+             spread evenly, a count over the listing's own order and never a key); its documents never train, and the chart
+             is located without them
 
 Why one symbol a sample and K levels (the record of November 25, section 10): the octets are by default the thirteen that no
 UTF-8 text holds (C0, C1, F5 to FF), so no level shares a class with a letter and a learner grows its alphabet by them as it did at
@@ -31,8 +32,10 @@ Usage:
 
 `write` reads LISTING, rows `id TAB group TAB path` (a fourth field, a rate in samples a second, marks a path of raw 16-bit
 little-endian samples; every other path is decoded by ffmpeg at its own clock and refused unless it holds one channel at the
-clock of the first; sources are decoded a few at once and read in order). Documents are read in the order of their id's SHA-256. The training documents are those of the groups not
-held, taken whole until SECONDS of them stand; the held documents are the first HELD of the held groups'. It writes the slice
+clock of the first; sources are decoded a few at once and read in order). Documents are dealt one a group in turn, the groups in the order each first
+stands in the listing and each group's documents in theirs (`walk.dealt`), so the first SECONDS hold every group alike. The training
+documents are those of the groups not held, taken whole until SECONDS of them stand; the held documents are the first HELD of the
+held groups'. It writes the slice
 NAME under OUT in `corpus_passage.py`'s form (`DOCS_NAME.bin`, `DOCS_NAME.tsv`, `IDS_NAME.txt` and the `HELD_` three; a document
 is one piece that opens and closes, with no title, so a source's end is a true end), the chart `CHART_NAME.tsv` (level, octet,
 low, high, count), the boundary's statement `BOUNDARY_NAME.tsv` (the clock, the width, the counts, the SHA-256 of the samples
@@ -53,6 +56,9 @@ import sys
 
 import numpy as np
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import walk  # noqa: E402
+
 INDEX_HEAD = "document\ttitle_octets\ttext_octets\topens\tcloses\n"
 STORE_HEAD = "role\tslice\tshare\tline_floor\tdocuments\tpieces\ttext_octets\tstore_octets\tsha256\n"
 CHART_HEAD = "level\toctet\tlow\thigh\tcount\n"
@@ -61,16 +67,22 @@ FREE_OCTETS = (0xC0, 0xC1) + tuple(range(0xF5, 0x100))
 LEAST, PAST = -32768, 32768  # a 16-bit sample's least value and the value past its greatest
 
 
-def key(name):
-    return hashlib.sha256(name.encode("utf-8")).hexdigest()
+def held_groups(rows, one_in):
+    """The groups held: one of every one_in, spread evenly over the groups in the order each first stands among the rows."""
+    groups = dict.fromkeys(r[1] for r in rows)
+    return {g for i, g in enumerate(groups) if walk.taken(i, 1, one_in)}
 
 
-def held_group(group, one_in):
-    return int(key(group)[:8], 16) % one_in == 0
+def dealt(rows):
+    """The rows dealt one a group in turn: the groups in the order each first stands, each group's rows in theirs."""
+    piles = {}
+    for r in rows:
+        piles.setdefault(r[1], []).append(r)
+    return walk.dealt(list(piles.values()))
 
 
 def listing_of(path):
-    """A listing's rows as (id, group, path, rate or None), in the order of the id's SHA-256."""
+    """A listing's rows as (id, group, path, rate or None), in the listing's order."""
     rows = []
     for n, line in enumerate(open(path, encoding="utf-8").read().split("\n")):
         if not line:
@@ -81,7 +93,7 @@ def listing_of(path):
         rows.append((w[0], w[1], w[2], int(w[3]) if len(w) == 4 else None))
     if len({r[0] for r in rows}) != len(rows):
         sys.exit(f"{path} holds an id twice")
-    return sorted(rows, key=lambda r: key(r[0]))
+    return rows
 
 
 def samples_of(row):
@@ -242,8 +254,9 @@ class Role:
 
 def write(out, listing, name, seconds, held, one_in, octets, remainder):
     rows = listing_of(listing)
-    train_rows = [r for r in rows if not held_group(r[1], one_in)]
-    held_rows = [r for r in rows if held_group(r[1], one_in)][:held]
+    kept = held_groups(rows, one_in)
+    train_rows = dealt([r for r in rows if r[1] not in kept])
+    held_rows = dealt([r for r in rows if r[1] in kept])[:held]
     if len(held_rows) < held:
         sys.exit(f"the held groups hold {len(held_rows)} documents of the {held} asked")
     os.makedirs(out, exist_ok=True)
