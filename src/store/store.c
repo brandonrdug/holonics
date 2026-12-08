@@ -21,11 +21,7 @@ struct Store {
 
 #define CHUNK (64u * 1024u) /* values a part packs: a multiple of 64, so a part's words are its own whatever the width */
 
-static void *room(void *p, size_t size) {
-    p = realloc(p, size ? size : 1);
-    if (!p) { fputs("store: out of memory\n", stderr); exit(1); }
-    return p;
-}
+static void *grown(void *p, size_t size) { return resized(p, size, 1); }
 
 static u64 value(const Tensor *t, u64 i) {      /* value i as it lies */
     const unsigned char *at = (const unsigned char *)t->first + i * t->stride;
@@ -44,10 +40,9 @@ static u32 chunks(u64 n) {
 }
 
 static Store *made(Crew *crew) {
-    Store *s = calloc(1, sizeof *s);
+    Store *s = nought(1, sizeof *s);
     u32 cores = crew_size(crew);
-    if (s) s->crew = crew, s->most = calloc(cores, 8), s->shifted = calloc(cores, 8), s->nones = calloc(cores, 4);
-    if (!s || !s->most || !s->shifted || !s->nones) { fputs("store: out of memory\n", stderr); exit(1); }
+    s->crew = crew, s->most = nought(cores, sizeof *s->most), s->shifted = nought(cores, sizeof *s->shifted), s->nones = nought(cores, sizeof *s->nones);
     return s;
 }
 
@@ -61,7 +56,7 @@ Store *store_new(const char *path, Crew *crew, const char **why) {
 
 void store_put(Store *s, const char *name, u64 n, const void *first, size_t stride, size_t size) {
     if ((size != 4 && size != 8) || n >> 57 || strpbrk(name, " \n") || !*name) fprintf(stderr, "store: tensor %s cannot be kept\n", name), exit(1);
-    if (s->nt == s->cap) s->cap = s->cap ? 2 * s->cap : 64, s->t = room(s->t, s->cap * sizeof *s->t);
+    s->t = room_for(s->t, &s->cap, s->nt + 1, sizeof *s->t);
     s->t[s->nt++] = (Tensor){strdup(name), n, first, stride, size, 0, 0, 0};
 }
 
@@ -106,7 +101,7 @@ static void pack_part(void *ctx, u32 core, u32 from, u32 to) {
 /* Each tensor's width found, the head written, then each tensor's values packed into words of its own and written. */
 u64 store_close(Store *s) {
     size_t headcap = 64, head = 0;
-    char *text = room(NULL, headcap);
+    char *text = grown(NULL, headcap);
     head += (size_t)snprintf(text, headcap, "holonics store\n");
     u32 cores = crew_size(s->crew);
     for (u32 j = 0; j < s->nt; j++) {
@@ -119,11 +114,11 @@ u64 store_close(Store *s) {
         most = t->none ? shifted : most;
         t->width = most ? 64 - (u32)__builtin_clzll(most) : 0;
         size_t need = strlen(t->name) + 64;
-        if (head + need > headcap) headcap = 2 * (head + need), text = room(text, headcap);
+        if (head + need > headcap) headcap = 2 * (head + need), text = grown(text, headcap);
         head += (size_t)snprintf(text + head, headcap - head, "tensor %s %llu width %u word %u%s\n", t->name, (unsigned long long)t->n,
                                  t->width, (u32)(8 * t->size), t->none ? " none" : "");
     }
-    if (head + 16 > headcap) headcap = head + 16, text = room(text, headcap);
+    if (head + 16 > headcap) headcap = head + 16, text = grown(text, headcap);
     head += (size_t)snprintf(text + head, headcap - head, "values\n");
     while (head % 8) text[head++] = 0;          /* the values start on a word */
     put_all(s, text, head);
@@ -131,8 +126,7 @@ u64 store_close(Store *s) {
     for (u32 j = 0; j < s->nt; j++) {
         Tensor *t = &s->t[j];
         u64 w = words_of(t);
-        s->word = calloc(w ? w : 1, 8), s->now = t;
-        if (!s->word) { fputs("store: out of memory\n", stderr); exit(1); }
+        s->word = nought(w, sizeof *s->word), s->now = t;
         if (t->width) crew_run(s->crew, chunks(t->n), pack_part, s);
         put_all(s, s->word, w * 8);
         octets += w * 8;
@@ -150,7 +144,7 @@ Store *store_open(const char *path, Crew *crew, const char **why) {
     off_t size = lseek(fd, 0, SEEK_END);
     if (size < 0 || lseek(fd, 0, SEEK_SET) < 0) { *why = strerror(errno); close(fd); return NULL; }
     Store *s = made(crew);
-    s->fd = -1, s->octets = (u64)size, s->file = room(NULL, (size_t)size + 1);
+    s->fd = -1, s->octets = (u64)size, s->file = grown(NULL, (size_t)size + 1);
     for (u64 got = 0; got < s->octets;) {
         ssize_t k = read(fd, s->file + got, (size_t)(s->octets - got));
         if (k < 0 && errno == EINTR) continue;
@@ -176,7 +170,7 @@ Store *store_open(const char *path, Crew *crew, const char **why) {
             store_end(s);
             return NULL;
         }
-        if (s->nt == s->cap) s->cap = s->cap ? 2 * s->cap : 64, s->t = room(s->t, s->cap * sizeof *s->t);
+        s->t = room_for(s->t, &s->cap, s->nt + 1, sizeof *s->t);
         s->t[s->nt++] = (Tensor){strdup(name), n, NULL, 0, word / 8, width, !strncmp(at + used, " none", 5) ? 1u : 0u, 0};
         at = line + 1;
     }

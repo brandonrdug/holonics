@@ -5,14 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static void reserve(Block *b, u32 need) {
-    if (need <= b->cap) return;
-    u32 c = b->cap ? b->cap : 1;
-    while (c < need) c *= 2;
-    u64 *p = realloc(b->plane, (size_t)c * sizeof *p);
-    if (!p) { fputs("planes: out of memory\n", stderr); exit(1); }
-    b->plane = p, b->cap = c;
-}
+static void reserve(Block *b, u32 need) { b->plane = room_for(b->plane, &b->cap, need, sizeof *b->plane); }
 
 static void widen(Block *b, u32 w) {   /* new planes above the top hold nought on every lane */
     reserve(b, w);

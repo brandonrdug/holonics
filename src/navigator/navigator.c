@@ -3,22 +3,15 @@
  * nothing comes home but what she writes and what an experiment reports. Without one, the processor runs the same lane steps one
  * after another. */
 #include "navigator/navigator.h"
+#include "number/number.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-enum { BLOCK = 128 };
-
-static void *room(size_t n, size_t size) {
-    void *p = calloc(n, size);
-    if (!p) { fputs("navigator: no room\n", stderr); exit(1); }
-    return p;
-}
 
 static void *on_card(u64 at) { return (void *)(uintptr_t)at; }
 
-static void refuse(void) { fputs("navigator: a depth too deep for its word\n", stderr); exit(1); }
 
 void nav_init(Navs *n, u32 k, u32 roads, u32 d, u32 meet, Card *card) {
     memset(n, 0, sizeof *n);
@@ -26,22 +19,22 @@ void nav_init(Navs *n, u32 k, u32 roads, u32 d, u32 meet, Card *card) {
     u32 nl = n->nl, words = 3 * nl + d;
     u64 table = (u64)n->lanes * (k + 1), junctions = (u64)n->lanes * k, paces = (u64)n->lanes * k;
     for (u32 x = 0; x <= NAV_TURN; x++) n->index[x] = NAV_NONE;
-    n->road = room((size_t)k * k, sizeof *n->road), n->roads = room(2 * (size_t)roads + 1, sizeof *n->roads);
+    n->road = nought((size_t)k * k, sizeof *n->road), n->roads = nought(2 * (size_t)roads + 1, sizeof *n->roads);
     for (u64 e = 0; e < (u64)k * k; e++) n->road[e] = NAV_NONE;
-    n->sym = room(k, sizeof *n->sym), n->posted = room(words, sizeof *n->posted), n->stand = room(nl, sizeof *n->stand);
-    n->fresh = room(nl, sizeof *n->fresh), n->first = room(nl, sizeof *n->first);
-    n->unit = room(d, sizeof *n->unit);
-    n->depth = room(n->lanes, sizeof *n->depth), n->walk = room(n->lanes, sizeof *n->walk), n->at = room(n->lanes, sizeof *n->at);
-    n->span = room(n->lanes, sizeof *n->span), n->lo = room(n->lanes, sizeof *n->lo), n->hi = room(n->lanes, sizeof *n->hi);
-    n->tick = room(n->lanes, sizeof *n->tick), n->pace = room(paces, sizeof *n->pace), n->pdepth = room(paces, sizeof *n->pdepth);
-    n->read = room(n->lanes, sizeof *n->read), n->place = room(n->lanes, sizeof *n->place);
-    n->landed = room(n->lanes, sizeof *n->landed), n->hits = room(n->lanes, sizeof *n->hits);
-    n->closed = room(n->lanes, sizeof *n->closed);
-    n->to = room(table, sizeof *n->to), n->held = room(table, sizeof *n->held);
-    n->feat = room(n->lanes, sizeof *n->feat), n->open = room(k, sizeof *n->open);
-    n->jwalk = room(junctions, sizeof *n->jwalk), n->jdepth = room(junctions, sizeof *n->jdepth), n->pile = room(8 * (size_t)nl, sizeof *n->pile);
-    n->carry = room(3 * (size_t)n->lanes, sizeof *n->carry);
-    n->active = room(n->lanes, sizeof *n->active), n->listed = room(n->lanes, sizeof *n->listed);
+    n->sym = nought(k, sizeof *n->sym), n->posted = nought(words, sizeof *n->posted), n->stand = nought(nl, sizeof *n->stand);
+    n->fresh = nought(nl, sizeof *n->fresh), n->first = nought(nl, sizeof *n->first);
+    n->unit = nought(d, sizeof *n->unit);
+    n->depth = nought(n->lanes, sizeof *n->depth), n->walk = nought(n->lanes, sizeof *n->walk), n->at = nought(n->lanes, sizeof *n->at);
+    n->span = nought(n->lanes, sizeof *n->span), n->lo = nought(n->lanes, sizeof *n->lo), n->hi = nought(n->lanes, sizeof *n->hi);
+    n->tick = nought(n->lanes, sizeof *n->tick), n->pace = nought(paces, sizeof *n->pace), n->pdepth = nought(paces, sizeof *n->pdepth);
+    n->read = nought(n->lanes, sizeof *n->read), n->place = nought(n->lanes, sizeof *n->place);
+    n->landed = nought(n->lanes, sizeof *n->landed), n->hits = nought(n->lanes, sizeof *n->hits);
+    n->closed = nought(n->lanes, sizeof *n->closed);
+    n->to = nought(table, sizeof *n->to), n->held = nought(table, sizeof *n->held);
+    n->feat = nought(n->lanes, sizeof *n->feat), n->open = nought(k, sizeof *n->open);
+    n->jwalk = nought(junctions, sizeof *n->jwalk), n->jdepth = nought(junctions, sizeof *n->jdepth), n->pile = nought(8 * (size_t)nl, sizeof *n->pile);
+    n->carry = nought(3 * (size_t)n->lanes, sizeof *n->carry);
+    n->active = nought(n->lanes, sizeof *n->active), n->listed = nought(n->lanes, sizeof *n->listed);
     n->entry[0] = n->entry[1] = n->entry[2] = NAV_NONE;
     for (u32 j = 0; j < words; j++) n->posted[j] = j < nl + d || j >= 2 * nl + d ? NAV_NONE : 0;   /* fresh marks at nought */
     for (u32 j = 0; j < nl; j++) n->stand[j] = n->first[j] = NAV_NONE;
@@ -107,7 +100,7 @@ u32 nav_symbol(Navs *n, u32 x) {
 
 static void launch(Navs *n, const char *kernel, void *operands, u32 lanes) {
     void *args[] = {operands};
-    card_launch(n->card, kernel, (lanes + BLOCK - 1) / BLOCK, lanes < BLOCK ? lanes : BLOCK, args);
+    card_launch(n->card, kernel, lanes, args);
 }
 
 void nav_judge(Navs *n, u32 x) {
@@ -122,7 +115,7 @@ void nav_judge(Navs *n, u32 x) {
     NavJudge j = {n->depth,  n->walk,   n->read, n->landed, n->hits,  n->closed, n->to,           n->held,
                   n->pace,   n->pdepth, &refused, n->tick,  n->entry, n->k,      nav_symbol(n, x), n->lanes, n->nl};
     for (u32 i = 0; i < n->nactive; i++) nav_judge_lane(&j, n->active[i]);   /* a lane that landed is listed */
-    if (refused) refuse();
+    if (refused) refuse("a navigator's depth");
 }
 
 /* The stands, units, fresh marks and first places that changed since the card was last told, posted before the arrival's lanes;
@@ -164,7 +157,7 @@ void nav_arrive(Navs *n, u32 x, u32 before, u32 heard) {
                         NAV_NONE, n->nl};
         if (resolve) r.best = nav_winner(&r);   /* once, not once a lane */
         for (u32 w = 0; w < 8 * n->nl; w++) nav_resolve_lane(&r, w);
-        if (refused) refuse();
+        if (refused) refuse("a navigator's depth");
         NavArrive a = {n->depth, n->walk, n->at, n->span, n->lo, n->hi, n->read, n->place, n->landed, n->tick, n->hits, n->closed, n->to,
                        n->stand, n->fresh, n->first, n->unit, n->pace, n->k, n->d, s, before, n->lanes, turn, n->meet, n->nl};
         u32 from = 8 * s * n->nl, kept = 0;   /* the lanes listed (walking, or holding a landing) and the trigger's own: no other lane
@@ -202,7 +195,7 @@ void nav_home(Navs *n) {
     size_t lane = (size_t)n->lanes * sizeof(u32), each = (size_t)n->lanes * (n->k + 1) * sizeof(u32);
     card_wait(n->card);
     card_get(n->card, &refused, n->drefused, sizeof refused);
-    if (refused) refuse();
+    if (refused) refuse("a navigator's depth");
     card_get(n->card, n->depth, n->ddepth, lane), card_get(n->card, n->landed, n->dlanded, lane);
     card_get(n->card, n->to, n->dto, each), card_get(n->card, n->held, n->dheld, each);
 }
