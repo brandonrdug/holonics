@@ -582,13 +582,14 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False, kep
     navigator of that trigger ends its walk, since its passage would cross a turn or hold nothing. A wrong turn ends a walk until
     its trigger comes again: no menu and no draw. One at a time is entered and carries her count, and only its landings wear (lines
     5 and 6): one deeper where the world came to the landing, one shallower where not, worn to nought it reaches the symbol the
-    world came to. A meeting's road is worn by every walk that comes to it, for a walk that missed has already ended.
+    world came to. A landing that lies on its unit is the navigator moving what it read, one move for every unit, so its depth is
+    the navigator's own: a miss there moves it only where the navigator is worn to nought. A meeting's road is worn by every walk that comes to it, for a walk that missed has already ended.
     Which enters is read from her state at the trigger (the entry): the navigators set at one arrival of x are an instance,
     resolved when x is heard again, its winner the walk that closed right longest, the first among equals; each read beside a
     landmark's place reaches by a junction the winner it saw last, one deeper where that was the instance's winner and one shallower
     where not; each confirmed junction deals its depth onto the navigator it reaches, and the largest pile enters and keeps the
-    entry while it lands (a meeting is a landing). At a turn what waited loses its road, and the entry with it. A navigator's own depth (one more
-    where the world came to its landing, one less to nought where not) is only reported. Writing: the entered navigator's landing
+    entry while it lands (a meeting is a landing). At a turn what waited loses its road, and the entry with it. A navigator's own depth is one
+    more where the world came to its landing and one less, to nought, where not. Writing: the entered navigator's landing
     sets the brush, and she stops at a line's end or where the entered one reads a meeting with no road. Returned: what she
     writes, and the navigators deeper than one, deepest first, with the reads line 6 moved. With `reach` (set aside) a walk reads
     the place's reach instead, the clock's own guess, which lines 5 and 6 keep over laps: once the clock laps, agreement there is a
@@ -669,7 +670,10 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False, kep
                     else:
                         depth[v] = max(depth.get(v, 1) - 1, 0)
                         walk.pop(v, None)
-                        if mine:
+                        if mine and to == u:                    # a landing on its unit is the navigator's own move: it
+                            if depth[v] == 0:                   # moves only when the navigator is worn to nought
+                                moved[(v, u)] = (x, 1)
+                        elif mine:
                             moved[(v, u)] = (to, k - 1) if k > 1 else (x, 1)
                 if kept and lent[0] is not None:                # the world settles her lent count
                     if kept == "miss" and lent[0] != x or kept == "hit" and lent[0] == x:

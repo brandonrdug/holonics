@@ -14,13 +14,14 @@
  * go and a place lies between them; otherwise its walk ends there, since its passage would cross a turn or hold nothing. A miss
  * ends a walk until its trigger comes again. One at a time is entered and carries her count, and only its landings wear, but for a
  * meeting's, which every walk that comes to it wears (a walk that missed has ended): a landing's depth is one more where the world
- * came to it and one less where not, and worn to nothing it lands where the world came instead. Which enters is read from her state
+ * came to it and one less where not, and worn to nothing it lands where the world came instead. A landing that lies on its unit is
+ * the navigator moving what it read, one move for every unit, so its depth is the navigator's own: a miss there moves it only where
+ * the navigator is worn to nought. Which enters is read from her state
  * at the trigger: the navigators set at one arrival of t are an instance, resolved when t is heard again, its winner the walk that
  * closed right longest; each read beside a landmark's place reaches by a junction the winner it saw last, one deeper where that was
  * the instance's winner and one shallower where not; each confirmed junction deals its depth onto the navigator it reaches, and the
  * largest pile enters and keeps the entry while it lands (a meeting is a landing). At a turn what waited loses its road, and the
- * entry with it. A navigator's own depth (one more at each landing the world came to, one less to nought where not) is only
- * reported.
+ * entry with it. A navigator's own depth is one more at each landing the world came to and one less, to nought, where not.
  *
  * Symbols are held in the order first met: navigator v = (t k + a) 2 + hand, over k symbols, and the order of v is the order among
  * equals. Each navigator has k + 1 reads, the last the meeting. A lane is a navigator; it has one landing at a time. The lane steps
@@ -144,6 +145,10 @@ static inline void nav_judge_lane(const NavJudge *j, u32 v) {
     if (j->depth[v]) j->depth[v]--;
     j->walk[v] = NAV_NONE;
     if (!mine) return;
+    if (j->to[e] == NAV_NONE || j->to[e] == j->read[v]) {   /* on its unit: the navigator's own move, held by its own depth */
+        if (!j->depth[v]) j->to[e] = j->x, j->held[e] = 1;
+        return;
+    }
     if (j->held[e] > 1) j->held[e]--;
     else j->to[e] = j->x, j->held[e] = 1;
 }

@@ -172,11 +172,15 @@ confirmed until misses wear it away.
   one (December 8). She turns from listening to writing where the world lets the brush go, and nothing else marks it. Experiment 11
   (proposed) gives a record back by navigators (the navigator row; the turn itself is a trigger and a landmark). Its landing is a count
   the world brought, lent by the place it read. On her first run's world, the world letting go where its records set "=", it
-  writes 224 of 1,185 rows: copies and reversals of digits, capitals and brackets (96 and 96 of 128), terrain's (32 of 32); no
-  lowercase item, sum, code or sentence. It wrote 4 before four rules traced there (December 8): a navigator is set only over a
-  passage that crosses no turn and holds a place, a read deals its own junction's depth onto the navigator it reaches (one depth
-  for a read's position was worn by every kind), and a meeting's road is worn by every walk that comes to it (one founded on a
-  sentence and worn only when entered never let the reversal close). A walk that reads a place's wiring goes stale once the ring laps (what agreement deepened is a rhythm); one
+  writes 280 of 1,185 rows: copies and reversals of digits, capitals and brackets (96 and 96 of 128); of lowercase letters, a
+  class no line of that world copies or reverses (26 and 28 of 32, the ten lost holding their landmark's "y" or "e"); terrain's
+  (32 of 32), and two products by "* 0", the item's last digit; no sum, code, sentence or close. It wrote 4 before four rules
+  traced there (December 8): a navigator is set only over a passage that crosses no turn and holds a place, a read deals its own
+  junction's depth onto the navigator it reaches (one depth for a read's position was worn by every kind), and a meeting's road
+  is worn by every walk that comes to it (one founded on a sentence and worn only when entered never let the reversal close). It
+  wrote 224 before a fifth: a landing that lies on its unit is the navigator moving what it read, one move for every unit, held
+  by the navigator's own depth (twin: one counter tied across a substitution's unmoved entries). Each held a depth of its own from
+  one, so a wrong entry at a code line ("py" in a string reads as in "copy") moved a lowercase landing that no line moved back. A walk that reads a place's wiring goes stale once the ring laps (what agreement deepened is a rhythm); one
   that reads what lies there, the last lap's count, does not. Not yet derived: a passage longer than a lap
   (order across coprime rings would be residues); telling two kinds of line apart that share a trigger by more than a read beside a
   landmark (sums, agreement); a pace worn back to ticking; a landmark that recurs inside the item. Depth chooses only among stores judged on the same events: one depth a
