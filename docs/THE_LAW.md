@@ -164,12 +164,11 @@ confirmed until misses wear it away.
 - **Births.** Which way a rest on an inner ring first reaches (a rest on the boundary reaches the next symbol heard; in
   experiment 4 the clock's rests reach the boundary by fiat), contacts between inner rings, new rings, and what sets a ring's
   length.
-- **A return.** Every panel row needs her to be, at its `=`, where something earlier in the record was: the item to copy, the
-  digit in the same place, the noun a verb agrees with. A road reaches back only to its last miss, and an inner ring
-  keeps a contact only at a steady distance from its brush, so it keeps a rhythm, a count or a position, never which symbol came
-  before; and a brush moves only forward. Experiment 4 gave a string back because the experimenter set its clock back. Her first
-  run on the world records wrote 0 of 1,249 rows whole, and so did the same run with counts keeping their road (step 8 of the
-  README).
+- **Writing a record whole.** Her first run on the older engine's world records wrote 0 of 1,249 panel rows whole, and so did
+  the same run with counts keeping their road (step 8 of the README). Those records set a literal `=` between a question and its
+  answer and every prompt ended on it, a sign of the task's notation standing where the turn falls; no world or panel of the law
+  carries one (December 8). She turns from listening to writing where the world lets the brush go, and nothing else marks it. What
+  in the step lets what she heard earlier in a record decide what she writes there is open.
 - **Dying.** Counts are conserved, so a pile on a loop fades only by being held on rests, by merging, or by leaving at the
   boundary. No decay rate was added, because a rate is a picked number.
 - **Waiting or going back.** A count that lands where the brush does not come waits there. That is what gives a ring its memory

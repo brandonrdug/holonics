@@ -13,7 +13,7 @@ first OCTETS octets (all of it where none is given):
 
 Why: the arithmetic world's records were drawn with operand lengths uniform over one to six digits and their operations uniform over
 `+`, `-` and `*`, while the word problems the arithmetic serves hold numerals of one or two digits at more than four in five. The counts
-are the weights `tools/arithmetic_world.py` draws a redrawn slice with (`--lengths`, `--operands`, `--ops`), so the terrain's shape is
+are the weights `tools/arithmetic_world.py` (at commit 3da3a25e) drew a redrawn slice with (`--lengths`, `--operands`, `--ops`), so the terrain's shape is
 read from the store and no weight is set by hand. A ruler: it names numerals and operators by the layout of the documents' text, outside
 the machine, and only its counts leave the private store.
 """
