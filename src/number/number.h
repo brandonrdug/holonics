@@ -107,13 +107,15 @@ static inline size_t field_in(const Records *p, const span *r, size_t f) { /* fi
 }
 static inline size_t field_of(const Records *p, size_t j, size_t f) { return field_in(p, record_at(p, j), f); }
 
-static inline void field_put(Records *p, size_t j, size_t f, size_t v) {
-    bool none = p->s.none[f] == p->s.mask[f];
-    if (none && v == NONE) v = p->s.mask[f];
-    else if (v > p->s.mask[f] - none) records_widen(p, f, v);
+static inline void field_room(Records *p, size_t f, size_t v) { /* field f as wide as v needs: before cores write records apart */
+    if (!(v == NONE && p->s.none[f] == p->s.mask[f]) && v > p->s.mask[f] - (p->s.none[f] == p->s.mask[f])) records_widen(p, f, v);
+}
+static inline void field_set(Records *p, size_t j, size_t f, size_t v) { /* a value the field has room for (field_room) */
+    if (v == NONE && p->s.none[f] == p->s.mask[f]) v = p->s.mask[f];
     span *w = p->w + (j << p->s.lw) + p->s.at[f];
     *w = (*w & ~((span)p->s.mask[f] << p->s.shift[f])) | (span)v << p->s.shift[f];
 }
+static inline void field_put(Records *p, size_t j, size_t f, size_t v) { field_room(p, f, v), field_set(p, j, f, v); }
 
 static inline size_t ring_on(size_t at, size_t d, Count *turns) { /* one place on round a ring of d places, its turn kept */
     if (++at < d) return at;

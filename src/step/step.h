@@ -16,8 +16,6 @@
 
 #include <stdatomic.h>
 
-
-
 /* A ring keeps its own places, the waits on them and the roads leaving them, each a pool of records (number.h) that only the core
  * holding the ring touches. Each is read here whole, a field a register. */
 enum { WAIT_FROM, WAIT_COUNT, WAIT_NEXT, WAIT_FIELDS, WAIT_NONE = 1 << WAIT_NEXT };
@@ -44,9 +42,9 @@ typedef struct {
                                                   * the contact they came in by: one for each road that comes in and has gone on from
                                                   * here, room for as many as the power of two at or above `roads` */
 } Place;
-typedef struct { size_t ring, turn; } Contact;      /* a contact as the rings know it, its wiring (wiring.h) apart: ring: the ring
-                                                  * of the place it leaves, NONE if none; turn: under the regions schedule, its pile's
-                                                  * turn in the segment it last dealt in (mark) */
+enum { CONTACT_RING, CONTACT_TURN, CONTACT_MARK, CONTACT_FIELDS, CONTACT_NONE = 1 << CONTACT_RING }; /* a contact as the rings know
+ * it, wiring apart: the ring of the place it leaves (NONE: none); under regions, the last segment it dealt in and its pile's turn
+ * there. Kept in records; the work in flight (the queue, the pending, a core's lists) in the processor's register */
 typedef struct { size_t contact, count; } Pile;
 typedef struct { size_t contact, count, deepest; } Going; /* a pile leaving a place, with its road's deepest depth as the meet read it */
 typedef struct { size_t contact, from, n; } Pending; /* a pile's landings on the boundary, kept in the pool from `from` */
@@ -100,8 +98,7 @@ extern const char *const net_phase[NET_PHASES];   /* their names */
 typedef struct {
     Ring *ring;       size_t nrings, ringcap;
     size_t nplaces;                                    /* the places of every ring, numbered ring by ring */
-    Contact *contact; size_t ncontacts, contactcap;
-    size_t *mark;        size_t markcap;                  /* under regions, the last segment each contact dealt in */
+    Records contact;  size_t ncontacts;
     word *wiring;     size_t wiringcap;                /* each contact's wiring in the words of `wired` (wiring.h); wiringcap in words */
     word *reach;      size_t nreach, reachcap;         /* the reach pool, each reach in the words of `shape` (wiring.h); reachcap in words */
     Shape shape, wired; _Atomic size_t deep, wide;     /* deep, wide: no depth is deeper, no contact holds more places */

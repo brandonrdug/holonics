@@ -25,11 +25,6 @@ static void *pool(size_t n, size_t size) {
     return p;
 }
 
-static size_t fits(size_t n, const char *what) {      /* a pool's length, which the network keeps in a word */
-    if (n > UINT32_MAX) refuse(what);
-    return (size_t)n;
-}
-
 size_t net_store(Net *n, const char *path) {
     const char *why;
     Store *s = store_new(path, n->crew, &why);
@@ -62,6 +57,8 @@ size_t net_store(Net *n, const char *path) {
     Wiring *wiring = pool(n->ncontacts, sizeof *wiring);
     net_unwired(n, wiring);
     for (size_t j = 0; j < n->inflight; j++) queue[j] = n->queue[(n->head + j) & (n->queuecap - 1)];
+    size_t C = n->ncontacts, *cf = pool(C, CONTACT_FIELDS * sizeof *cf); /* the contacts' records read whole, field after field */
+    for (size_t f = 0; f < CONTACT_FIELDS; f++) for (size_t c = 0; c < C; c++) cf[f * C + c] = field_of(&n->contact, c, f);
     WORD(s, "net.learn", n->learn), WORD(s, "net.frames", n->frames), WORD(s, "net.regions", n->regions);
     WORD(s, "net.defer", n->defer), WORD(s, "net.segno", n->segno), WORD(s, "net.piles", n->piles);
     WORD(s, "net.segments", n->segments), WORD(s, "net.widest", n->widest), WORD(s, "net.rings", n->rings);
@@ -72,12 +69,11 @@ size_t net_store(Net *n, const char *path) {
     ALL(s, "ring.waits", R, waits), ALL(s, "ring.spare", R, spare), ALL(s, "ring.roads", R, roads);
     PUT(s, "wait.from", wait, nw, from), PUT(s, "wait.count", wait, nw, count), PUT(s, "wait.next", wait, nw, next);
     PUT(s, "road.into", road, nr, into), PUT(s, "road.out", road, nr, out);
-    size_t C = n->ncontacts;
     PUT(s, "place.lying", place, P, lying), PUT(s, "place.stray", place, P, stray), PUT(s, "place.out", place, P, out);
     PUT(s, "place.since", place, P, since), PUT(s, "place.wait", place, P, wait), PUT(s, "place.road", place, P, road);
     PUT(s, "place.roads", place, P, roads);
-    PUT(s, "contact.ring", n->contact, C, ring), PUT(s, "contact.turn", n->contact, C, turn);
-    ALL(s, "contact.passed", n->counting ? C : 0, n->passed), ALL(s, "contact.mark", C, n->mark);
+    ALL(s, "contact.ring", C, cf + CONTACT_RING * C), ALL(s, "contact.turn", C, cf + CONTACT_TURN * C);
+    ALL(s, "contact.passed", n->counting ? C : 0, n->passed), ALL(s, "contact.mark", C, cf + CONTACT_MARK * C);
     PUT(s, "wiring.first", wiring, C, first), PUT(s, "wiring.n", wiring, C, n), PUT(s, "wiring.cap", wiring, C, cap);
     PUT(s, "wiring.i", wiring, C, i), PUT(s, "wiring.held", wiring, C, held), WORD(s, "net.framed", n->framed);
     PUT(s, "wiring.deepest", wiring, C, deepest), PUT(s, "wiring.changed", wiring, C, changed), WORD(s, "net.counting", n->counting);
@@ -90,7 +86,7 @@ size_t net_store(Net *n, const char *path) {
     PUT(s, "pool.ring", n->pool, n->npool, ring), PUT(s, "pool.at", n->pool, n->npool, at), PUT(s, "pool.count", n->pool, n->npool, count);
     ALL(s, "seen", n->nseen, n->seen);
     size_t octets = store_close(s);
-    free(waits), free(roads), free(spare), free(limbs), free(wait), free(road), free(place), free(turn), free(queue), free(reach), free(wiring);
+    free(waits), free(roads), free(spare), free(limbs), free(wait), free(road), free(place), free(turn), free(queue), free(reach), free(wiring), free(cf);
     return octets;
 }
 
@@ -103,7 +99,7 @@ size_t net_load(Net *n, const char *path) {
     net_init(n, learn);
     READ(s, "net.frames", n->frames), READ(s, "net.regions", n->regions), READ(s, "net.defer", n->defer), READ(s, "net.segno", n->segno);
     READ(s, "net.piles", n->piles), READ(s, "net.segments", n->segments), READ(s, "net.widest", n->widest), READ(s, "net.rings", n->rings);
-    size_t R = fits(store_count(s, "ring.base"), "the rings"), nt = fits(store_count(s, "turn.limb"), "a ring's turns");
+    size_t R = store_count(s, "ring.base"), nt = store_count(s, "turn.limb");
     size_t nw = store_count(s, "wait.from"), nr = store_count(s, "road.into");
     size_t *waits = pool(R, sizeof *waits), *roads = pool(R, sizeof *roads), *spare = pool(R, sizeof *spare);
     size_t *limbs = pool(R, sizeof *limbs);
@@ -118,7 +114,7 @@ size_t net_load(Net *n, const char *path) {
     ALL_GET(s, "ring.waits", R, waits), ALL_GET(s, "ring.spare", R, spare), ALL_GET(s, "ring.roads", R, roads);
     GET(s, "wait.from", wait, nw, from), GET(s, "wait.count", wait, nw, count), GET(s, "wait.next", wait, nw, next);
     GET(s, "road.into", road, nr, into), GET(s, "road.out", road, nr, out);
-    size_t P = fits(store_count(s, "place.lying"), "the places"), C = fits(store_count(s, "contact.ring"), "the contacts");
+    size_t P = store_count(s, "place.lying"), C = store_count(s, "contact.ring");
     Place *place = pool(P, sizeof *place);
     GET(s, "place.lying", place, P, lying), GET(s, "place.stray", place, P, stray), GET(s, "place.out", place, P, out);
     GET(s, "place.since", place, P, since), GET(s, "place.wait", place, P, wait), GET(s, "place.road", place, P, road);
@@ -140,29 +136,30 @@ size_t net_load(Net *n, const char *path) {
         g->turns = (Count){limbs[r] ? memcpy(pool(limbs[r], sizeof *turn), turn + c, (size_t)limbs[r] * sizeof *turn) : NULL, limbs[r], limbs[r]};
         a += waits[r], b += roads[r], c += limbs[r];
     }
-    n->contact = pool(C, sizeof *n->contact), n->mark = pool(C, sizeof *n->mark);
-    n->ncontacts = n->contactcap = n->markcap = C;
+    size_t *cf = pool(C, CONTACT_FIELDS * sizeof *cf);
     Wiring *wiring = pool(C, sizeof *wiring);
-    GET(s, "contact.ring", n->contact, C, ring), GET(s, "contact.turn", n->contact, C, turn);
-    ALL_GET(s, "contact.mark", C, n->mark);
+    ALL_GET(s, "contact.ring", C, cf + CONTACT_RING * C), ALL_GET(s, "contact.turn", C, cf + CONTACT_TURN * C), ALL_GET(s, "contact.mark", C, cf + CONTACT_MARK * C);
+    records_add(&n->contact, n->ncontacts = C);
+    for (size_t f = 0; f < CONTACT_FIELDS; f++) for (size_t c = 0; c < C; c++) field_put(&n->contact, c, f, cf[f * C + c]);
+    free(cf);
     GET(s, "wiring.first", wiring, C, first), GET(s, "wiring.n", wiring, C, n), GET(s, "wiring.cap", wiring, C, cap);
     GET(s, "wiring.i", wiring, C, i), GET(s, "wiring.held", wiring, C, held), READ(s, "net.framed", n->framed);
     GET(s, "wiring.deepest", wiring, C, deepest), GET(s, "wiring.changed", wiring, C, changed), READ(s, "net.counting", n->counting);
     if (n->counting) n->passed = pool(C, sizeof *n->passed), n->passedcap = C, ALL_GET(s, "contact.passed", C, n->passed);
-    size_t Q = fits(store_count(s, "reach.ring"), "the reach pool");
+    size_t Q = store_count(s, "reach.ring");
     Reach *reach = pool(Q, sizeof *reach);
     GET(s, "reach.ring", reach, Q, ring), GET(s, "reach.at", reach, Q, at), GET(s, "reach.depth", reach, Q, depth);
     GET(s, "reach.gap", reach, Q, gap), GET(s, "reach.noted", reach, Q, noted), GET(s, "reach.taken", reach, Q, taken);
     GET(s, "reach.joined", reach, Q, joined);
-    size_t F = fits(store_count(s, "queue.contact"), "the piles in flight");
+    size_t F = store_count(s, "queue.contact");
     n->queuecap = F ? (size_t)stdc_bit_ceil(F) : 0, n->head = 0, n->inflight = F;
     n->queue = F ? pool(n->queuecap, sizeof *n->queue) : NULL;
     GET(s, "queue.contact", n->queue, F, contact), GET(s, "queue.count", n->queue, F, count);
-    n->npend = n->pendcap = fits(store_count(s, "pend.contact"), "the piles pending"), n->pend = pool(n->npend, sizeof *n->pend);
+    n->npend = n->pendcap = store_count(s, "pend.contact"), n->pend = pool(n->npend, sizeof *n->pend);
     GET(s, "pend.contact", n->pend, n->npend, contact), GET(s, "pend.from", n->pend, n->npend, from), GET(s, "pend.n", n->pend, n->npend, n);
-    n->npool = n->poolcap = fits(store_count(s, "pool.ring"), "the boundary's landings"), n->pool = pool(n->npool, sizeof *n->pool);
+    n->npool = n->poolcap = store_count(s, "pool.ring"), n->pool = pool(n->npool, sizeof *n->pool);
     GET(s, "pool.ring", n->pool, n->npool, ring), GET(s, "pool.at", n->pool, n->npool, at), GET(s, "pool.count", n->pool, n->npool, count);
-    n->nseen = n->seencap = fits(store_count(s, "seen"), "the places seen"), n->seen = pool(n->nseen, sizeof *n->seen);
+    n->nseen = n->seencap = store_count(s, "seen"), n->seen = pool(n->nseen, sizeof *n->seen);
     ALL_GET(s, "seen", n->nseen, n->seen);
     size_t octets = store_end(s);
     net_wired(n, wiring);

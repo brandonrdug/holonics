@@ -13,7 +13,7 @@
 #define WIRE_REFUSE(what) refuse(what)
 #endif
 #define WIRE_ADD(z, a, b, what) (ckd_add((z), (a), (b)) ? WIRE_REFUSE(what) : (void)0)
-#define WIRE_NONE UINT32_MAX
+#define WIRE_NONE ((word)~(word)0)
 static inline word wire_word(reg v, const char *what) { if (v > (word)~(word)0) WIRE_REFUSE(what); return (void)what, (word)v; } /* to the port */
 
 /* A reach, and a contact's wiring, lie in their pools in as many binary places as each of their fields needs, a field whole within
