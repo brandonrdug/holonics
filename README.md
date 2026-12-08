@@ -22,7 +22,7 @@ Training is paused. This section is the one place the state is kept; it is rewri
   96 two-digit sums, 25 of 32 copies, 30 of 32 reverses and no prose. The recomposition (9,106 lines) was a count-and-mix byte
   compressor of the PAQ family that wrote 0 of 96 terrain rows. Seven maps of their mechanics set the library's modules.
 - **Her first run** (the step alone, on the older engine's 1,560,341 symbols): 0 of 1,249 panel rows whole, where the
-  older engine's best state wrote 518 of 672 plain rows; with navigators, the world letting go where `=` stood, 224 of 1,185.
+  older engine's best state wrote 518 of 672 plain rows; with navigators, the world letting go where `=` stood, 280 of 1,185.
   She writes what came two back (experiment 9). Navigators (experiment 11) copy and reverse unheard items where the world lets
   go: ten of ten each way, apart or mixed, every count kept; of the older engine's 64 lowercase moves, 26 copies and 28
   reversals whole.
