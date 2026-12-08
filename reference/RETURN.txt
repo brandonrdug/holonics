@@ -4,11 +4,35 @@ return copy unbroken whole=0/10 wrote=vexvexvexvex dwand/ elp/ emuuuuuuuuuu and/
 return copy no_meeting whole=0/10 wrote=vexhen/ quizen/ yakhen/ zebhen/ glowen/ nibhen/ tusken/ dropen/ whiskn/ qenhen/
 return copy deepest=(turn / on) depth=48 next_depth=4 moved=(meet,/)
 return copy boundary_alone whole=0/10 wrote=/vex  elum ird/ and/g ird/ elum/ lum/d elum/w 
+return copy heard_2_times clock=64 whole=3/10 wrote=vex/ qeiz/ yek/ zeb/ geow/ neb/ tesk/ deop/ weisk/ q/
+return copy heard_4_times clock=64 whole=3/10 wrote=vex/ qeip/ yek/ zeb/ geop/ neb/ tesp/ deop/ weipk/ q/
+return copy heard_2_times clock=97 whole=10/10 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
+return copy heard_4_times clock=97 whole=10/10 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
+return copy kept_heard_1 clock=64 whole=0/10 counts=95/95 wrote=x/ x/ x/ x/ w x/ x/ p x/ x/
+return copy kept_heard_2 clock=64 whole=3/10 counts=187/187 wrote=vex/ qeiz/ yek/ zeb/ geow/ neb/ tesk/ deop/ weisk/ q/
+return copy kept_heard_4 clock=64 whole=3/10 counts=371/371 wrote=vex/ qeip/ yek/ zeb/ geop/ neb/ tesp/ deop/ weipk/ q/
+return copy kept_heard_8 clock=64 whole=3/10 counts=739/739 wrote=vex/ qeip/ yek/ zeb/ geop/ neb/ tesp/ deop/ weipk/ q/
+return copy kept_heard_1 clock=97 whole=0/10 counts=95/95 wrote=         
+return copy kept_heard_2 clock=97 whole=0/10 counts=187/187 wrote=lum/ lum/ lum/ lum/ lum/ lum/ lum/ kplekegujguj lum/ lum/
+return copy kept_heard_4 clock=97 whole=10/10 counts=371/371 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
+return copy kept_heard_8 clock=97 whole=10/10 counts=739/739 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
 return reverse navigators whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
 return reverse clock_alone whole=0/10 wrote=         
 return reverse unbroken whole=0/10 wrote=of/ naw/ / dplummulpdze naw/ dplummulpdni / / / naw/
 return reverse no_meeting whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
 return reverse deepest=(turn turn back) depth=40 next_depth=0 moved=(c,s)
 return reverse boundary_alone whole=0/10 wrote=of/v  /yak irir /glow irib /tusk lplul /whisk 
+return reverse heard_2_times clock=64 whole=3/10 wrote=xev/ zieq/ key/ bez/ woeg/ ben/ kset/ poed/ ksiew/ q/
+return reverse heard_4_times clock=64 whole=3/10 wrote=xev/ zieq/ key/ bez/ woeg/ ben/ kset/ poed/ ksiew/ q/
+return reverse heard_2_times clock=97 whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
+return reverse heard_4_times clock=97 whole=1/10 wrote=lev/ zluq/ lay/ lez/ wllg/ lin/ klut/ plrd/ kslhw/ q/
+return reverse kept_heard_1 clock=64 whole=0/10 counts=95/95 wrote=uj/ uj/ uj/ uj/ low uj/ uj/ uj/ uj/ uj/
+return reverse kept_heard_2 clock=64 whole=0/10 counts=187/187 wrote=exf/ eiz ek eb dnaw/ dnaw/ dnaw/ dnaw/ dnaw/ 
+return reverse kept_heard_4 clock=64 whole=3/10 counts=371/371 wrote=xev/ zieq/ key/ bez/ woeg/ ben/ kset/ poed/ ksiew/ q/
+return reverse kept_heard_8 clock=64 whole=3/10 counts=739/739 wrote=xev/ zieq/ key/ bez/ woeg/ ben/ kset/ poed/ ksiew/ q/
+return reverse kept_heard_1 clock=97 whole=0/10 counts=95/95 wrote=         
+return reverse kept_heard_2 clock=97 whole=0/10 counts=187/187 wrote=lprvexuj/ izuenneh/ lpryakuddnaw lprzebulp/ lprglowulp/ lprnibulp/ skuenneh/ lprdropuddna lprwhiskuj/ lprquddnaw/
+return reverse kept_heard_4 clock=97 whole=1/10 counts=371/371 wrote=tev/ ztuq/ tay/ tez/ wttg/ tin/ btut/ ptrd/ bsthw/ q/
+return reverse kept_heard_8 clock=97 whole=1/10 counts=739/739 wrote=tev/ ztuq/ tay/ tez/ wttg/ tin/ btut/ ptrd/ bsthw/ q/
 return mixed_c whole=7/10 wrote=vex/ quiz/ yak/ zeb/ glod/ nib/ tusk/ grop/ dhisk/ q/
 return mixed_r whole=1/10 wrote=vex/ quiz/ yak/ zeb/ glod/ nib/ tusk/ grop/ dhisk/ q/
