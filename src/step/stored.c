@@ -51,9 +51,8 @@ u64 net_store(Net *n, const char *path) {
         if (g->turns.n) memcpy(turn + c, g->turns.limb, (size_t)g->turns.n * 8);
         a += g->nwait, b += g->nroad, c += g->turns.n;
     }
-    Reach *reach = pool(n->nreach, sizeof *reach);    /* the reach pool as each contact holds it; room none holds is nought */
-    for (u32 c = 0; c < n->ncontacts; c++)
-        if (n->wiring[c].n) memcpy(reach + n->wiring[c].first, n->reach + n->wiring[c].first, (size_t)n->wiring[c].n * sizeof *reach);
+    Reach *reach = pool(n->nreach, sizeof *reach);    /* the reach pool read whole as each contact holds it; room none holds is nought */
+    net_unpacked(n, reach);
     for (u32 j = 0; j < n->inflight; j++) queue[j] = n->queue[(n->head + j) & (n->queuecap - 1)];
     WORD(s, "net.learn", n->learn), WORD(s, "net.frames", n->frames), WORD(s, "net.regions", n->regions);
     WORD(s, "net.defer", n->defer), WORD(s, "net.segno", n->segno), WORD(s, "net.piles", n->piles);
@@ -73,12 +72,12 @@ u64 net_store(Net *n, const char *path) {
     PUT(s, "contact.places", n->contact, C, view.places), PUT(s, "contact.deepest", n->contact, C, view.deepest);
     PUT(s, "contact.passed", n->contact, C, passed), store_put(s, "contact.mark", C, n->mark, 4, 4);
     PUT(s, "wiring.first", n->wiring, C, first), PUT(s, "wiring.n", n->wiring, C, n), PUT(s, "wiring.cap", n->wiring, C, cap);
-    PUT(s, "wiring.i", n->wiring, C, i), PUT(s, "wiring.moments", n->wiring, C, moments), PUT(s, "wiring.held", n->wiring, C, held);
+    PUT(s, "wiring.i", n->wiring, C, i), PUT(s, "wiring.held", n->wiring, C, held), WORD(s, "net.framed", n->framed);
     PUT(s, "wiring.deepest", n->wiring, C, deepest), PUT(s, "wiring.changed", n->wiring, C, changed);
     u32 Q = n->nreach;
     PUT(s, "reach.ring", reach, Q, ring), PUT(s, "reach.at", reach, Q, at), PUT(s, "reach.depth", reach, Q, depth);
     PUT(s, "reach.gap", reach, Q, gap), PUT(s, "reach.noted", reach, Q, noted), PUT(s, "reach.taken", reach, Q, taken);
-    PUT(s, "reach.slot", reach, Q, slot), PUT(s, "reach.moment", reach, Q, moment);
+    PUT(s, "reach.joined", reach, Q, joined);    /* a slot is none between steps */
     PUT(s, "queue.contact", queue, n->inflight, contact), PUT(s, "queue.count", queue, n->inflight, count);
     PUT(s, "pend.contact", n->pend, n->npend, contact), PUT(s, "pend.from", n->pend, n->npend, from), PUT(s, "pend.n", n->pend, n->npend, n);
     PUT(s, "pool.ring", n->pool, n->npool, ring), PUT(s, "pool.at", n->pool, n->npool, at), PUT(s, "pool.count", n->pool, n->npool, count);
@@ -131,13 +130,13 @@ u64 net_load(Net *n, const char *path) {
     GET(s, "contact.places", n->contact, C, view.places), GET(s, "contact.deepest", n->contact, C, view.deepest);
     GET(s, "contact.passed", n->contact, C, passed), store_get(s, "contact.mark", C, n->mark, 4, 4);
     GET(s, "wiring.first", n->wiring, C, first), GET(s, "wiring.n", n->wiring, C, n), GET(s, "wiring.cap", n->wiring, C, cap);
-    GET(s, "wiring.i", n->wiring, C, i), GET(s, "wiring.moments", n->wiring, C, moments), GET(s, "wiring.held", n->wiring, C, held);
+    GET(s, "wiring.i", n->wiring, C, i), GET(s, "wiring.held", n->wiring, C, held), READ(s, "net.framed", n->framed);
     GET(s, "wiring.deepest", n->wiring, C, deepest), GET(s, "wiring.changed", n->wiring, C, changed);
     u32 Q = fits(store_count(s, "reach.ring"), "the reach pool");
-    n->reach = pool(Q, sizeof *n->reach), n->nreach = n->reachcap = Q;
-    GET(s, "reach.ring", n->reach, Q, ring), GET(s, "reach.at", n->reach, Q, at), GET(s, "reach.depth", n->reach, Q, depth);
-    GET(s, "reach.gap", n->reach, Q, gap), GET(s, "reach.noted", n->reach, Q, noted), GET(s, "reach.taken", n->reach, Q, taken);
-    GET(s, "reach.slot", n->reach, Q, slot), GET(s, "reach.moment", n->reach, Q, moment);
+    Reach *reach = pool(Q, sizeof *reach);
+    GET(s, "reach.ring", reach, Q, ring), GET(s, "reach.at", reach, Q, at), GET(s, "reach.depth", reach, Q, depth);
+    GET(s, "reach.gap", reach, Q, gap), GET(s, "reach.noted", reach, Q, noted), GET(s, "reach.taken", reach, Q, taken);
+    GET(s, "reach.joined", reach, Q, joined);
     u32 F = fits(store_count(s, "queue.contact"), "the piles in flight");
     n->queuecap = F ? (u32)stdc_bit_ceil(F) : 0, n->head = 0, n->inflight = F;
     n->queue = F ? pool(n->queuecap, sizeof *n->queue) : NULL;
@@ -148,8 +147,10 @@ u64 net_load(Net *n, const char *path) {
     GET(s, "pool.ring", n->pool, n->npool, ring), GET(s, "pool.at", n->pool, n->npool, at), GET(s, "pool.count", n->pool, n->npool, count);
     n->nseen = n->seencap = fits(store_count(s, "seen"), "the places seen"), n->seen = pool(n->nseen, 4);
     store_get(s, "seen", n->nseen, n->seen, 4, 4);
-    free(waits), free(roads), free(spare), free(limbs), free(wait), free(road), free(turn);
-    return store_end(s);
+    u64 octets = store_end(s);
+    net_packed(n, reach, Q);
+    free(waits), free(roads), free(spare), free(limbs), free(wait), free(road), free(turn), free(reach);
+    return octets;
 }
 
 /* The experimenter's check that a store keeps everything: the network goes to a new store in net_trip and comes back from it. */

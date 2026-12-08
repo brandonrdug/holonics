@@ -4,9 +4,9 @@
 rulebook_octets	9968	CLAUDE.md, README.md and, while they stood, AGENTS.md and CONSTRUCTION_STATE.md
 tools_files	44	tracked files under tools/
 tools_lines	9301	every tracked line under tools/
-guides_octets	209768	docs/ outside docs/atlas
+guides_octets	210278	docs/ outside docs/atlas
 atlas_rows	4524	lines of docs/atlas/*.tsv
 records_files	2	tracked files under research/records
 research_octets	14545	everything tracked under research/
 lean_lines	766917	lines of lean/**/*.lean
-library_lines	5507	every tracked line under src/, programs/ and reference/, and the Makefile
+library_lines	5709	every tracked line under src/, programs/ and reference/, and the Makefile

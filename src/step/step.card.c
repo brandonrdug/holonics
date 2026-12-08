@@ -9,14 +9,14 @@
 
 KERNEL step_orders(Orders o) {
     u32 g = thread_index();
-    if (g < o.contacts) wire_orders(&o.w[o.contact[g]], o.R, o.order + o.from[g], o.from[g + 1] - o.from[g]);
+    if (g < o.contacts) wire_orders(&o.w[o.contact[g]], &o.s, o.R, o.order + o.from[g], o.from[g + 1] - o.from[g]);
 }
 
 KERNEL step_deals(Deals d) {
     u32 p = thread_index();
     if (p >= d.piles) return;
     Wiring *k = &d.w[d.contact[p]];
-    d.ln[p] = wire_deal(k, d.R + k->first, d.count[p], d.landed + d.lfrom[p], d.from + d.lfrom[p]);
+    d.ln[p] = wire_deal(k, &d.s, d.R + (u64)k->first * d.s.words, d.count[p], d.landed + d.lfrom[p], d.from + d.lfrom[p]);
 }
 
 KERNEL step_judges(Judges j) {
@@ -25,7 +25,7 @@ KERNEL step_judges(Judges j) {
     Wiring *k = &j.w[j.contact[p]];
     for (u32 e = j.cfrom[p]; e < j.cfrom[p] + j.cn[p]; e++) {
         const Brush *b = &j.came[e];
-        if (j.learn) wire_judge(k, j.R + k->first, j.landed + j.lfrom[p], j.ln[p], b->ring, b->len, b->world, b->at);
+        if (j.learn) wire_judge(k, &j.s, j.R + (u64)k->first * j.s.words, j.landed + j.lfrom[p], j.ln[p], b->ring, b->len, b->world, b->at);
         j.after[e] = wire_view(k);
     }
     j.judged[p] = wire_view(k);
@@ -38,9 +38,14 @@ KERNEL step_wears(Wears o) {
     for (u32 e = o.from[g]; e < o.from[g + 1]; e++) {
         const Landing *l = &o.seen[e];
         const Brush *b = &o.brush[l->ring];
-        wire_wear(k, o.R + k->first, l, 1, l->ring, b->len, b->world, b->at);
+        wire_wear(k, &o.s, o.R + (u64)k->first * o.s.words, l, 1, l->ring, b->len, b->world, b->at);
     }
     o.view[g] = wire_view(k);
+}
+
+KERNEL step_relays(Relays r) {
+    u32 j = thread_index();
+    if (j < r.reaches) wire_relay(&r.was, r.from, &r.s, r.to, j);
 }
 
 #ifndef __NVPTX__
@@ -49,8 +54,9 @@ CARD_RUN(step_orders, Orders)
 CARD_RUN(step_deals, Deals)
 CARD_RUN(step_judges, Judges)
 CARD_RUN(step_wears, Wears)
+CARD_RUN(step_relays, Relays)
 const CardLane step_lanes[] = {
     {"step_orders", step_orders_lane}, {"step_deals", step_deals_lane}, {"step_judges", step_judges_lane},
-    {"step_wears", step_wears_lane}, {NULL, NULL},
+    {"step_wears", step_wears_lane}, {"step_relays", step_relays_lane}, {NULL, NULL},
 };
 #endif
