@@ -1003,17 +1003,19 @@ class Places:
     a family's unit is a w whose landings move nothing they hold, and a full cycle is a w whose moves, followed from the unit, come
     back to it through every symbol the unit holds. Its candidates for the step are those full cycles, each ordering the ring from the
     unit. Stretches: runs of the ring's symbols, read back from the turn, a place a symbol. A landmark, holding no symbol of the
-    ring, separates its stretches or heads them on its own line, or encloses a passage. Ways: a landmark's stretches meet in one of
-    the ring's own moves, a turn, a turn back or a scaling, or are swept in the order the brush comes to them (or the last swept
-    taken), and a passage's symbols arrive on the ring one by one (its own time); the counts dealt on ring k lap onto ring k+1
-    (experiment 2), and a count crossed the other way laps back. A way agrees where its stretches are all of the answer's. Under every candidate, each landmark keeps how many answers it was tried on in each reading and how many each way
-    agreed with; the step is the candidate whose ring the class's own landmark missed least. Writing: the landmark whose way agreed
-    most, among those whose way agreed with every answer its reading was tried on and whose stretches fit the prompt, writes what
-    the world wrote before its answers' first stretch, the rings from the top with what lay between its first two, and what lay
-    after its last."""
-    WAYS = ("turn", "back", "scale", "swept", "last", "arrivals")
-    READINGS = ("separates", "heads", "encloses")
-    PAIRS = (*(("separates", w) for w in WAYS[:5]), *(("heads", w) for w in WAYS[:5]), ("encloses", "arrivals"))
+    ring, separates its stretches or heads them on its own line, or encloses a passage, or follows a stretch. Ways: a landmark's
+    stretches meet in one of the ring's own moves, a turn, a turn back or a scaling, or are swept in the order the brush comes
+    to them (or the last swept taken), and a passage's symbols arrive on the ring one by one (its own time), counted where they
+    meet; the counts dealt on ring k lap onto ring k+1 (experiment 2), and a count crossed the other way laps back. A way agrees
+    where its stretches are all of the answer's. Under every candidate, each landmark keeps how many answers it was tried on in
+    each reading and how many each way agreed with; the step is the candidate whose ring the class's own landmark missed least.
+    Writing: the landmark whose way agreed most, among those whose way agreed with every answer its reading was tried on and
+    whose stretches fit the prompt, writes what the world wrote before its answers' first stretch, the rings from the top with
+    what lay between its first two, and what lay after its last."""
+    WAYS = ("turn", "back", "scale", "swept", "last", "arrivals", "meets", "met_at")
+    READINGS = ("separates", "heads", "encloses", "follows")
+    PAIRS = (*(("separates", w) for w in WAYS[:5]), *(("heads", w) for w in WAYS[:5]), ("encloses", "arrivals"), ("encloses", "meets"),
+             ("follows", "met_at"))
 
     def __init__(self, force=None, given=None):
         self.fam, self.cls, self.ring, self.step = {}, None, None, None
@@ -1030,7 +1032,9 @@ class Places:
         the turn and at least one beyond. Or it heads them: every stretch between its last place and the turn, read back from the
         turn; None unless two or more and no line's end lies in it or between it and the last of them (the separating reading never
         crosses one either). Or it encloses a passage: every symbol between the one just beyond it and that symbol's last place,
-        on its line; None where that symbol was never heard or does not come again."""
+        on its line, and beside it the passage that symbol encloses first on the line (its first two places); None where that
+        symbol was never heard or does not come again (a symbol in them never met meets nothing). Or it follows stretches: the one stretch between it and the turn, then
+        every stretch before it on its line, in the order heard; None unless one lies after it and one before."""
         C, t = set(ring), list(l) if isinstance(l, tuple) else [l]
         L = max((i for i in range(len(p) - len(t) + 1) if p[i:i + len(t)] == t), default=None)
         if L is None or C & set(t):
@@ -1040,7 +1044,27 @@ class Places:
             if u >= len(p) or p[u] not in self.met:
                 return None
             e = max(i for i in range(u, len(p)) if p[i] == p[u])
-            return [p[u + 1:e]] if e > u and "\n" not in p[L:e] else None
+            if e == u or "\n" in p[L:e]:
+                return None
+            line = max((i + 1 for i in range(L) if p[i] == "\n"), default=0)
+            first = min(i for i in range(line, u + 1) if p[i] == p[u])
+            second = min(i for i in range(first + 1, e + 1) if p[i] == p[u])
+            unmet = lambda q: [c if c in self.met else object() for c in q]      # a symbol never met meets nothing
+            return [unmet(p[u + 1:e]), unmet(p[first + 1:second])]
+        if reading == "follows":
+            at = [i for i in range(L + len(t), len(p)) if p[i] in C]
+            line = max((i + 1 for i in range(L) if p[i] == "\n"), default=0)
+            after, before, cur = [], [], []
+            for lo, hi, out in ((L + len(t), len(p), after), (line, L, before)):
+                for i in range(lo, hi + 1):
+                    if i < hi and p[i] in C:
+                        cur.append(p[i])
+                    elif cur:
+                        out.append(cur)
+                        cur = []
+            if len(after) != 1 or not before or "\n" in p[L:at[-1]]:
+                return None
+            return after + before
         rs, cur = [], []
         for c in p[L + len(t):]:
             if c in C:
@@ -1072,7 +1096,9 @@ class Places:
         """The stretches met in a way, as a list of stretches: each place's counts dealt on its ring, crossed ones the other way
         round, or a passage's symbols each one count on ring 0, laps carried on; or every stretch in the order the brush comes to
         it, lapping ring 0 from the unit, then ring 1, each lap keeping the order the last one left (a card sorter's passes), or
-        the last of them."""
+        the last of them; or ring 0 counts the times the first passage lies where the second arrives, left to right and none
+        overlapping (meets), or the stretches that arrive before the first that meets the first stretch (met at): None where
+        none does."""
         n, at = len(ring), {c: i for i, c in enumerate(ring)}
         on, back = defaultdict(int), defaultdict(int)
         if way in ("swept", "last"):
@@ -1085,6 +1111,21 @@ class Places:
             return [list(r) for r in order] if way == "swept" else [list(order[-1])]
         if way == "arrivals":
             on[0] = len(rs[0])
+        elif way == "meets":
+            needle, hay, i = rs[0], rs[1], 0
+            if not needle:
+                return None
+            on[0] = 0
+            while i + len(needle) <= len(hay):
+                if hay[i:i + len(needle)] == needle:
+                    on[0] += 1
+                    i += len(needle)
+                else:
+                    i += 1
+        elif way == "met_at":
+            if rs[0] not in rs[1:]:
+                return None
+            on[0] = rs[1:].index(rs[0])
         elif way == "scale":
             on[0] = 1
             for r in rs:
@@ -1237,11 +1278,13 @@ SEVEN = "qbwejoh"    # experiment 12's ring of seven, written in letters: nought
 def places():
     """Experiment 12's lines (reference/PLACES.txt). A world of sums, differences and products in radix seven, its digits written in
     letters whose byte order is not the ring's: every pair of one place each way (a difference never below nought), then pairs of
-    two places, then lists of two to four numbers as "sum(...)", "max(...)" and "asc(...)" (answered "[...]" in order), then words of 1 to 20 letters (none the ring's) as
-    "span('...')" answered by their length, each line the prompt, the world letting go, a space, the answer and a line's end; heard
-    twice. Then prompts of three and four places, lists of four, and words of 21 to 28 letters, never heard. Beside the
-    located ring: the step forced onto every other full cycle, and the ring given by the symbols' byte order (an adding machine's
-    wheel taken as given)."""
+    two places, then lists of two to four numbers as "sum(...)", "max(...)" and "asc(...)" (answered "[...]" in order), then
+    words of 1 to 20 letters (none the ring's) as "span('...')" answered by their length, then words of 3 to 12 of the letters
+    "acd" as "'...'.tally('x')" answered by how many times x lies in them, then lists of two to six numbers as "[...].find(x)"
+    answered by the first place x lies at; each line the prompt, the world letting go, a space, the answer and a line's end; heard
+    twice. Then prompts of three and four places, lists of four, words of 21 to 28 letters, tallies over 15 to 22 letters and
+    finds in lists of 8 to 12 numbers at their eighth place or later, never heard. Beside the located ring: the step forced onto
+    every other full cycle, and the ring given by the symbols' byte order (an adding machine's wheel taken as given)."""
     def name(n, k=1):
         d = []
         while n or not d:
@@ -1262,38 +1305,49 @@ def places():
     lists = [[(5 + 11 * i + 19 * j) % 49 for j in range(2 + i % 3)] for i in range(24)]
     letters = "acdfgiklmnprstuvxyz"            # none of them the ring's
     words = ["".join(letters[(3 * i + 5 * j) % 19] for j in range(1 + i % 20)) for i in range(24)]
-    kinds = (("sum", lambda xs: name(sum(xs))), ("max", lambda xs: name(max(xs))),
-             ("asc", lambda xs: f"[{', '.join(map(name, sorted(xs)))}]"), ("span", lambda w: name(len(w))))
-    say_list = lambda o, xs: f"{o}({', '.join(map(name, xs))})" if o != "span" else f"span('{xs}')"
+    tallies = [("".join("acd"[(i + j * (1 + i % 2) + j * j % 3) % 3] for j in range(3 + i % 10)), "acd"[i % 3]) for i in range(24)]
+    finds = [([(3 + 7 * i + 11 * j) % 49 for j in range(2 + i % 5)], (i * 5) % (2 + i % 5)) for i in range(24)]
+    finds = [(xs, xs[k]) for xs, k in finds]
+    kinds = {"sum": (lambda xs: f"sum({', '.join(map(name, xs))})", lambda xs: name(sum(xs))),
+             "max": (lambda xs: f"max({', '.join(map(name, xs))})", lambda xs: name(max(xs))),
+             "asc": (lambda xs: f"asc({', '.join(map(name, xs))})", lambda xs: f"[{', '.join(map(name, sorted(xs)))}]"),
+             "span": (lambda w: f"span('{w}')", lambda w: name(len(w))),
+             "tally": (lambda wc: f"'{wc[0]}'.tally('{wc[1]}')", lambda wc: name(wc[0].count(wc[1]))),
+             "find": (lambda xx: f"[{', '.join(map(name, xx[0]))}].find({name(xx[1])})", lambda xx: name(xx[0].index(xx[1])))}
     script = []
     for _ in range(2):
         for a, o, b in lines:
             script += [*f"{name(a)} {o} {name(b)}", TURN, *f" {name(dict(ops)[o](a, b))}\n"]
         for xs in lists:
-            for o, f in kinds[:3]:
-                script += [*say_list(o, xs), TURN, *f" {f(xs)}\n"]
-        for w in words:
-            script += [*say_list("span", w), TURN, *f" {name(len(w))}\n"]
+            for o in ("sum", "max", "asc"):
+                script += [*kinds[o][0](xs), TURN, *f" {kinds[o][1](xs)}\n"]
+        for o, items in (("span", words), ("tally", tallies), ("find", finds)):
+            for x in items:
+                script += [*kinds[o][0](x), TURN, *f" {kinds[o][1](x)}\n"]
     held = [(50 + 37 * i, 9 + 61 * i) for i in range(8)]
     prompts = {o: [(a, b) if f(a, b) >= 0 else (b, a) for a, b in held] for o, f in ops}
     prompts["*"] = [(a, 1 + i % 6) for i, (a, _) in enumerate(held)]
     held_lists = [[7 + (3 + 13 * i + 29 * j) % 42 for j in range(4)] for i in range(8)]
     assert not any(xs in lists for xs in held_lists)
+    prompts.update(sum=held_lists, max=held_lists, asc=held_lists)
     prompts["span"] = ["".join(letters[(7 * i + 2 * j) % 19] for j in range(21 + i)) for i in range(8)]
+    prompts["tally"] = [("".join("acd"[(2 * i + j + j * j % 5) % 3] for j in range(15 + i)), "acd"[(i + 1) % 3]) for i in range(8)]
+    held_finds = [[(5 + 13 * i + 17 * j) % 49 for j in range(8 + i % 5)] for i in range(8)]
+    prompts["find"] = [(xs, xs[7 + i % (len(xs) - 7)]) for i, xs in enumerate(held_finds)]
     out = []
 
     def run(label, P, show_writes=True):
         for x in script:
             P.hear(x)
         counts = []
-        for o, f in (*ops, *kinds):
+        for o in (*dict(ops), *kinds):
             wrote = []
-            for xs in prompts.get(o, held_lists):
+            for xs in prompts[o]:
                 Q = Places.__new__(Places)
                 Q.__dict__.update(P.__dict__)
-                Q.prompt = P.heard + [*(f"{name(xs[0])} {o} {name(xs[1])}" if o in dict(ops) else say_list(o, xs))]
+                Q.prompt = P.heard + [*(f"{name(xs[0])} {o} {name(xs[1])}" if o in dict(ops) else kinds[o][0](xs))]
                 wrote.append((Q.write() or "-").strip("\n"))
-            whole = sum(w == f" {name(f(*xs)) if o in dict(ops) else f(xs)}" for w, xs in zip(wrote, prompts.get(o, held_lists)))
+            whole = sum(w == f" {name(dict(ops)[o](*xs)) if o in dict(ops) else kinds[o][1](xs)}" for w, xs in zip(wrote, prompts[o]))
             counts.append(f"{o}{whole}/{len(wrote)}")
             if show_writes:
                 out.append(f"places {label} {o} whole={whole}/{len(wrote)} wrote={'|'.join(wrote)}")

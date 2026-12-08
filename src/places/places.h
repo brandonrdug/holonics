@@ -10,15 +10,20 @@
  * from then on only its own family is worn. Its candidates for the step are its full cycles, each ordering a ring from the unit, a
  * symbol's count its steps from the unit.
  * Stretches: runs of a ring's symbols; place k of one is its k-th symbol back. A landmark holds no symbol of the ring, and reads its
- * stretches back from the turn in one of three ways. It separates them: the stretch between its last place and the turn, then the
+ * stretches back from the turn in one of four ways. It separates them: the stretch between its last place and the turn, then the
  * stretch beyond it, and one more wherever it lies right beyond the last. Or it heads them: every stretch between its last place
  * and the turn, two or more, with no line's end in the landmark or between it and the last of them. Or it encloses a passage of
- * any symbols: those between the symbol just beyond it and that symbol's last place, on its line.
+ * any symbols: those between the symbol just beyond it and that symbol's last place, on its line, and beside it the passage that
+ * symbol encloses first on the line (its first two places). Or it follows stretches: the one stretch between it and the turn, then
+ * every stretch before it on its line, in the order heard.
  * Ways: a landmark's stretches meet in one of the ring's own moves: turned (each place's counts dealt on its ring), turned back
  * (every stretch with the landmark beyond it is dealt the other way round) or scaled (each count of a place of one stretch passes
  * the whole other, shifted by its place); or they are swept (laid on the rings and met in the order the brush comes to them, ring
- * 0 first) or the last swept is taken; a passage's symbols arrive on ring 0 one count each (the ring's own time). The counts on
- * ring k lap onto ring k + 1 (experiment 2), those dealt the other way lap back, and a lap back past the top writes nothing.
+ * 0 first) or the last swept is taken. Or ring 0 keeps the clock of arrivals (line 3: whatever lies where the brush arrives has
+ * met it): a passage's symbols arriving one count each (the ring's own time); the times the enclosed passage lies where the other
+ * passage arrives, symbol by symbol (meets); or the stretches that arrive before the first that meets the one followed (met at;
+ * none meets: nothing). A symbol never met meets nothing. The counts on ring k lap onto ring k + 1 (experiment 2), those dealt
+ * the other way lap back, and a lap back past the top writes nothing.
  * Under every candidate each landmark keeps the answers it was tried on in each reading and how many each way agreed with; a way
  * agrees where its stretches are all of the answer's. Where it agreed, what the answer held before its first stretch (the lead),
  * between its first two, and after its last with the line's end (the tail) are worn, eight symbols each at most. The step is the
@@ -28,8 +33,8 @@
  * top with what lies between its stretches, and its tail.
  *
  * Twin: an adding machine's wheels (Pascal's: a wheel a place, a carry where a wheel passes nought; Leibniz's: a product by
- * passes) and a card sorter's passes (Hollerith's, a column a pass, the lowest first), the operation chosen by fit from a fixed
- * set. Here the wheel is not given: which symbols turn, their order, the unit and the step are located from what she heard; the
+ * passes), a card sorter's passes (Hollerith's, a column a pass, the lowest first), a text search's count of matches (left to
+ * right, none overlapping) and a linear search's first index, the operation chosen by fit from a fixed set. Here the wheel is not given: which symbols turn, their order, the unit and the step are located from what she heard; the
  * ways are the ring's own moves and its own time.
  *
  * Symbols are held in the order first met, then roads in the order met (nl = k + room for roads); that order is the order among
@@ -46,13 +51,15 @@
 typedef uint32_t u32;
 typedef uint64_t u64;
 
-enum { PL_NONE = UINT32_MAX, PL_TURN = 256, PL_MOVES = 5, PL_READS = 3, PL_RW = 2 * PL_MOVES + 1, PL_LEAD = 8, PL_LEADW = PL_LEAD + 2 };
-enum { PL_TURNED, PL_BACK, PL_SCALED, PL_SWEPT, PL_LAST, PL_ARRIVALS };   /* ways: five on stretches, a passage's arrivals */
-enum { PL_SEPARATES, PL_HEADS, PL_ENCLOSES };          /* readings */
+enum { PL_NONE = UINT32_MAX, PL_TURN = 256, PL_MOVES = 5, PL_READS = 4, PL_RW = 2 * PL_MOVES + 3, PL_LEAD = 8, PL_LEADW = PL_LEAD + 2 };
+enum { PL_TURNED, PL_BACK, PL_SCALED, PL_SWEPT, PL_LAST, PL_ARRIVALS, PL_MEETS, PL_MET_AT };   /* ways: five on stretches, three
+                                                                                              * by arrivals */
+enum { PL_SEPARATES, PL_HEADS, PL_ENCLOSES, PL_FOLLOWS };   /* readings */
 
-/* A reading and a way together (rw): the five ways separating, the five heading, then arrivals enclosed. */
-static inline u32 pl_rw_reading(u32 rw) { return rw < 2 * PL_MOVES ? rw / PL_MOVES : PL_ENCLOSES; }
-static inline u32 pl_rw_way(u32 rw) { return rw < 2 * PL_MOVES ? rw % PL_MOVES : PL_ARRIVALS; }
+/* A reading and a way together (rw): the five ways separating, the five heading, then arrivals and meets enclosed, met at
+ * following. */
+static inline u32 pl_rw_reading(u32 rw) { return rw < 2 * PL_MOVES ? rw / PL_MOVES : rw < 2 * PL_MOVES + 2 ? PL_ENCLOSES : PL_FOLLOWS; }
+static inline u32 pl_rw_way(u32 rw) { return rw < 2 * PL_MOVES ? rw % PL_MOVES : PL_ARRIVALS + rw - 2 * PL_MOVES; }
 
 /* What a lane sees. fam: per landmark, w and u, a landing and its depth; tried: per candidate (its step's symbol), landmark and
  * reading; agree: per candidate, landmark, reading and way; lead: the same, three worn texts (what the answer held before its first
@@ -130,6 +137,8 @@ static inline u32 pl_held(const PlLanes *L, u32 l, u32 e, u32 *held) {
     return n + unit;
 }
 
+static inline u32 pl_on(const u32 *at, u32 x) { return x != PL_NONE && at[x] != PL_NONE; }   /* a symbol on the ring */
+
 /* The stretches of landmark l in passage p under a ring (`at`: each symbol's count or PL_NONE), in a reading, as (start, end) pairs
  * into `st`, the one nearest the turn first: their number, or nought where they do not fit. */
 static inline u32 pl_stretches(const PlLanes *L, const u32 *p, u32 np, u32 l, const u32 *at, u32 reading, u32 *st) {
@@ -139,16 +148,42 @@ static inline u32 pl_stretches(const PlLanes *L, const u32 *p, u32 np, u32 l, co
     for (u32 i = 0; i + nt <= np; i++)
         if (p[i] == t[0] && (nt == 1 || p[i + 1] == t[1])) last = i;
     if (last == PL_NONE) return 0;
+    u32 line = last;                                   /* where the landmark's line starts */
+    while (line > 0 && (L->newline == PL_NONE || p[line - 1] != L->newline)) line--;
     if (reading == PL_ENCLOSES) {
-        u32 u = last + nt, e = u;
+        u32 u = last + nt, e = u, first = u, second = PL_NONE;
         if (u >= np || p[u] == PL_NONE) return 0;
         for (u32 i = u + 1; i < np; i++)
             if (p[i] == p[u]) e = i;
         for (u32 i = last; i < e; i++)
             if (L->newline != PL_NONE && p[i] == L->newline) return 0;
         if (e == u) return 0;
-        st[0] = u + 1, st[1] = e;
-        return 1;
+        for (u32 i = u; i + 1 > line; i--)
+            if (p[i] == p[u]) first = i;
+        for (u32 i = e; i > first; i--)
+            if (p[i] == p[u]) second = i;
+        st[0] = u + 1, st[1] = e, st[2] = first + 1, st[3] = second;
+        return 2;
+    }
+    if (reading == PL_FOLLOWS) {                       /* the one stretch after it, then those before it on its line */
+        u32 end = 0;
+        for (u32 i = last + nt; i < np; i++)
+            if (pl_on(at, p[i]) && (i == last + nt || !pl_on(at, p[i - 1]))) {
+                if (n++) return 0;
+                u32 j = i;
+                while (j < np && pl_on(at, p[j])) j++;
+                st[0] = i, st[1] = end = j;
+            }
+        if (!n) return 0;
+        for (u32 i = last; i + 1 < end; i++)
+            if (L->newline != PL_NONE && p[i] == L->newline) return 0;
+        for (u32 i = line; i < last; i++)
+            if (pl_on(at, p[i]) && (i == line || !pl_on(at, p[i - 1]))) {
+                u32 j = i;
+                while (j < last && pl_on(at, p[j])) j++;
+                st[2 * n] = i, st[2 * n + 1] = j, n++;
+            }
+        return n > 1 ? n : 0;
     }
     for (u32 i = last + nt; i < np; i++)
         if (p[i] != PL_NONE && at[p[i]] != PL_NONE && (i == last + nt || p[i - 1] == PL_NONE || at[p[i - 1]] == PL_NONE)) {
@@ -180,9 +215,9 @@ static inline u32 pl_stretches(const PlLanes *L, const u32 *p, u32 np, u32 l, co
 }
 
 /* The stretches met in a way, under a ring of `size` symbols: its places, top first, as counts into `digits`, PL_NONE between two
- * stretches written; their number, or PL_NONE where a lap back passes the top. Swept: the brush laps ring 0 from the unit, then
- * ring 1, each lap dealing the stretches in the order the last one left them; last: the stretch it leaves last. `on`, `back`:
- * room for np + 8 counts each. */
+ * stretches written; their number, or PL_NONE where a lap back passes the top or nothing meets. Swept: the brush laps ring 0 from
+ * the unit, then ring 1, each lap dealing the stretches in the order the last one left them; last: the stretch it leaves last.
+ * Meets and met at: ring 0's count of arrivals. `on`, `back`: room for np + 8 counts each. */
 static inline u32 pl_value(u32 way, const u32 *p, const u32 *st, u32 nst, const u32 *at, u32 size, u32 np, u32 *on, u32 *back,
                            u32 *digits) {
     u32 room = np + 8, top = 0;
@@ -207,6 +242,27 @@ static inline u32 pl_value(u32 way, const u32 *p, const u32 *st, u32 nst, const 
         return n;
     }
     if (way == PL_ARRIVALS) on[0] = st[1] - st[0], top = 1;
+    else if (way == PL_MEETS) {                        /* the enclosed passage, each time it lies where the other arrives */
+        u32 len = st[1] - st[0], i = st[2];
+        if (!len) return PL_NONE;
+        top = 1;
+        while (i + len <= st[3]) {
+            u32 j = 0;
+            while (j < len && p[i + j] != PL_NONE && p[i + j] == p[st[0] + j]) j++;
+            if (j == len) on[0]++, i += len;
+            else i++;
+        }
+    } else if (way == PL_MET_AT) {                     /* the stretches that arrive before the first that meets the one followed */
+        u32 i = 1, len = st[1] - st[0];
+        for (; i < nst; i++) {
+            u32 j = 0;
+            if (st[2 * i + 1] - st[2 * i] != len) continue;
+            while (j < len && p[st[2 * i] + j] == p[st[0] + j]) j++;
+            if (j == len) break;
+        }
+        if (i == nst) return PL_NONE;
+        on[0] = i - 1, top = 1;
+    }
     else if (way == PL_SCALED) {
         on[0] = 1, top = 1;
         for (u32 i = 0; i < nst; i++) {
@@ -280,8 +336,6 @@ static inline void pl_cycle_lane(const PlLanes *L, u32 g) {
     for (u32 u = 0; u < L->k; u++) r[1 + L->k + u] = PL_NONE;
     for (u32 j = 0; j < r[0]; j++) r[1 + L->k + r[1 + j]] = j;
 }
-
-static inline u32 pl_on(const u32 *at, u32 x) { return x != PL_NONE && at[x] != PL_NONE; }   /* a symbol on the ring */
 
 /* The answer read whole under a ring: cut[0] where its first stretch starts (na: none), cut[1] where it ends, cut[2] where the
  * second starts (cut[1]: none), cut[3] where the last ends. */
