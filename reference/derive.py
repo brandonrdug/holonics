@@ -14,7 +14,7 @@ forward round a ring.
   python3 reference/derive.py scale   how wide the step gets as a wide boundary widens (reference/SCALE.txt)
   python3 reference/derive.py return  experiment 11, proposed: the return, navigators on experiment 4's clock and on the older
                                       engine's lowercase moves (reference/RETURN.txt)
-  python3 reference/derive.py kept    experiment 11 with every count kept, proposed (reference/KEPT.txt)
+  python3 reference/derive.py kept    experiment 11 with every count kept, her landing lent (reference/KEPT.txt)
 
 The rule for line 1:
   runs    a place takes its counts of a round one after another, not one a pass (set aside: it undoes its own agreement)
@@ -561,7 +561,7 @@ TURN = "turn"        # the world lets the brush go: a moment of the boundary, no
 MEET = "meet"        # what a walk reads on the far end of its passage
 
 
-def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False):
+def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False, kept=None):
     """Experiment 11, proposed: the return. Experiment 4's clock with the experimenter's hands taken away. The clock ring C of d
     rests is moved one place by each symbol heard or written, and each place it comes to takes a contact reaching the symbol heard
     next (experiment 4), so a place holds the passage's next unit. `script` is what the world does: a symbol it sets, or TURN, where
@@ -590,7 +590,14 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False):
     sets the brush, and she stops at a line's end or where the entered one reads a meeting with no road. Returned: what she
     writes, and the navigators deeper than one, deepest first, with the reads line 6 moved. With `reach` (set aside) a walk reads
     the place's reach instead, the clock's own guess, which lines 5 and 6 keep over laps: once the clock laps, agreement there is a
-    rhythm, not the passage."""
+    rhythm, not the passage. With `kept` every count is kept: a symbol heard brings one count, which lies on the clock place it
+    came to until the clock comes round, then goes on to lie at its symbol. The entered navigator's landing is the count lying on
+    the place it read, lent, and the world's next arrival settles it: "back", it goes back to the place it was read from, right,
+    wrong or let go; "miss", where the world came to another symbol it lies at the one it landed on; "hit", where the world came to
+    it, it lies there; a turn sends it back. Writing moves it from the place read to the place the clock stands. A read of a place
+    holding no count lends none, and she stops. The ledger (counts on clock places, at symbols, lent) equals the symbols heard at
+    every arrival."""
+    assert not (kept and reach)
     n = Net("steady")
     n.ring("C", d)
     n.ring(WORLD, 256)
@@ -598,6 +605,7 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False):
     seen, stand, walk, at, depth, moved, landed, left = [], {}, {}, {}, {}, {}, {}, {}
     hits, last, key, junction, entry = {}, {}, {}, {}, [None]   # hits since set; each trigger's last instance; the entry
     closed = {}                                                 # a walk that came to its meeting since it was set
+    full, lying, lent, read, heard = {}, defaultdict(int), [None, None], {}, [0]  # with `kept`: the ledger, and where each landing read
     pace = {}                                                   # (navigator, symbol): (ticks, depth); unheld, (True, 1)
     order = lambda v: (seen.index(v[0]), seen.index(v[1]), v[2] == BACK)   # navigators by when their symbols were first heard
 
@@ -660,12 +668,29 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False):
                         walk.pop(v, None)
                         if mine:
                             moved[(v, u)] = (to, k - 1) if k > 1 else (x, 1)
+                if kept and lent[0] is not None:                # the world settles her lent count
+                    if kept == "miss" and lent[0] != x or kept == "hit" and lent[0] == x:
+                        lying[lent[0]] += 1
+                    else:
+                        full[lent[1]] = True
+                    lent[0] = None
             landed.clear()
             for c in n.contacts:                                # counts that guessed another symbol are cleared, as in experiment 4
                 for p in list(c.wait):
                     if p[0] == WORLD:
                         c.wait[p] = 0
         before = n.brush["C"]                                   # at a turn: the place the next symbol will take
+        if kept and x == TURN and lent[0] is not None:          # a turn judges nothing: her lent count goes back
+            full[lent[1]], lent[0] = True, None
+        if kept and x != TURN:                                  # heard, a count enters; written, her lent count is moved here;
+            if full.get(before):                                # what lay here a lap goes on to lie at its symbol
+                lying[left[before]] += 1
+            if learn:
+                heard[0] += 1
+            else:
+                assert lent[0] == x
+                lent[0] = None
+            full[before] = True
         if x != TURN:
             left[before] = x                                    # the count it brought lies where the clock stood
         if x != TURN and learn:
@@ -714,11 +739,14 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False):
             r = step(v)
             if r is None:
                 landed[v] = (MEET, moved.get((v, MEET), (MEET, 1))[0], None)
+                o, P = at[v]
+                read[v] = (o + P + 1 if v[2] == ON else o - P - 1) % d
                 walk.pop(v)
                 continue
             u = lies(v, r[0])
             if u is not None:
                 landed[v] = (u, moved.get((v, u), (u, 1))[0], r[1])
+                read[v] = (at[v][0] + r[0] if v[2] == ON else at[v][0] - r[0]) % d
         lands = set(landed)                                     # a meeting is a landing: it is judged by the next symbol
         if x == TURN or entry[0] not in lands:                  # the entered walker keeps the entry while it lands; at a turn what
             entry[0] = None                                     # waited loses its road, and the entry with it
@@ -730,6 +758,11 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False):
                     pile[j[0]] = pile.get(j[0], 0) + key.get((x, w), 1)
             if pile:
                 entry[0] = min(pile, key=lambda v: (-pile[v], order(v)))
+        if kept:                                                # the entered one lands the count lying where it read, lent
+            e = entry[0]
+            if e is not None and landed[e][1] != MEET and full.get(read[e]):
+                full[read[e]], lent[:] = False, [landed[e][1], read[e]]
+            assert sum(full.values()) + sum(lying.values()) + (lent[0] is not None) == heard[0]
 
     for x in script:
         arrive(x if x == TURN else ord(x), True)
@@ -737,171 +770,13 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False):
     while len(out) < most and not out.endswith("\n"):
         if entry[0] is None or landed[entry[0]][1] == MEET:    # nothing entered, or a meeting whose read reaches nothing yet
             break
+        if kept and lent[0] is None:                            # the place it read held no count
+            break
         ch = chr(landed[entry[0]][1])                           # the entered walker's landing
         out += ch
         arrive(ord(ch), False)
     deep = sorted((v for v in depth if depth[v] > 1), key=lambda v: (-depth[v], order(v)))
     return out, [(v, depth[v], {u: moved[(v, u)][0] for u in seen + [MEET] if moved.get((v, u), (u,))[0] != u}) for v in deep]
-
-
-def kept_return(script, d=64, most=12, lap=False):
-    """Experiment 11 with every count kept (proposed): a navigator lands no count of its own. Each symbol the world sets brings one
-    count, which moves the clock one place (experiment 4); the clock place's record deals it to the symbol it reaches, and a
-    record holding no place keeps it resting there. A navigator is a road: the plain counts that meet a symbol (the record's count
-    where it guessed right, and counts that lost their road there earlier) go on by that symbol's plain road, a contact whose
-    places are the navigators it triggers, founded at depth one as landmarks come and dealt by line 1 in passes. A navigator dealt
-    counts is set at its landmark, steps and lands them on what the place it comes to reaches. Judged when the world next sets the
-    brush: in step, deeper by one, and its counts keep their road, so it steps again and lands them again; a miss, shallower by
-    one (let go at nought), its read worn, its walk ended, its counts left lying where they landed. At a turn nothing is judged:
-    the counts waiting lose their road and go on by the turn's plain road. Writing: the first count to land sets the brush;
-    counts there keep their road, the rest lie where they landed, nothing is judged, no count enters and the clock does not
-    move. With `lap` the world's count lies a lap on the clock where it came instead of going by the record, and a walk reads
-    which symbol it came by; when the clock comes back to it, it goes on to lie at that symbol. Returned: what she writes, and
-    the ledger: counts lying, waiting and resting, against the counts the world brought."""
-    cb, rec, rec_due, rest, lying, waiting = 0, {}, None, defaultdict(int), defaultdict(int), []
-    roads, founded, seen, stand, walk, at, moved, meet_due = {}, set(), [], {}, {}, {}, {}, []
-    brought = [0]
-    rest_tag = {}                                               # under `lap`: the symbol each clock place's count came by
-
-    def road(t):
-        if t not in roads:
-            roads[t] = Contact(f"plain {t}", [])
-        return roads[t]
-
-    def depth(v):
-        return road(v[0]).depth.get(v, 0)
-
-    def ledger():
-        return sum(lying.values()) + sum(w[1] for w in waiting) + sum(rest.values())
-
-    def step(v, k, x, emit):
-        """v carries k counts one place on; lands them, or leaves them lying at x."""
-        walk[v] = (walk[v] + v[2]) % d
-        if walk[v] == at[v]:                                    # its walk meets the place its trigger stood
-            walk.pop(v)
-            to = moved.get((v, MEET))
-            if to:
-                emit.append((v, k, to[0], MEET))
-            else:
-                lying[x] += k
-                meet_due.append(v)
-            return
-        u = rest_tag.get(walk[v] % d) if lap else rec.get(walk[v] % d, [None])[0]
-        if u is None:
-            walk.pop(v)
-            lying[x] += k
-            return
-        emit.append((v, k, moved.get((v, u), [u, 1])[0], u))
-
-    def go_on(x, plain, carried, before):
-        """Line 4 at x: each road's counts as one pile, the deepest road first; navigators set by x found and dealt."""
-        for a in seen:
-            for hand in (ON, BACK):
-                v = (x, a, hand)
-                if v not in founded and (a == x and hand == BACK or a in stand):
-                    founded.add(v)
-                    road(x).take(v)
-        piles = [(depth(v), 1, v, k) for v, k in carried.items() if v in walk]
-        plain += sum(k for v, k in carried.items() if v not in walk)   # a road with no way on: its counts go by the plain road
-        if plain and road(x).order:
-            piles.append((max(road(x).depth.values()), 0, None, plain))
-        elif plain:
-            lying[x] += plain
-        emit = []
-        for _, _, v, k in sorted(piles, key=lambda e: (-e[0], -e[1])):
-            if v is not None:
-                step(v, k, x, emit)
-                continue
-            for w, j in road(x).deal(k).items():
-                walk[w], at[w] = (before if w[1] == x and w[2] == BACK else stand[w[1]]), before
-                step(w, j, x, emit)
-        waiting.extend(emit)
-        stand[x] = before
-
-    def arrive(x, learn):
-        nonlocal cb, rec_due
-        if x == TURN:                                           # the world lets go: nothing judged, what waited loses its road
-            released = sum(w[1] for w in waiting)
-            waiting.clear()
-            walk.clear()
-            if x not in seen:
-                seen.append(x)
-            go_on(TURN, released, {}, cb)
-            return
-        plain, carried = 0, defaultdict(int)
-        for v in meet_due:
-            moved[(v, MEET)] = [x, 1]                           # line 6: the meeting's read reaches where the world came
-        meet_due.clear()
-        for v, k, y, u in waiting:
-            if v == "record":
-                if y == x:
-                    plain += k
-                else:
-                    lying[y] += k
-                continue
-            if not learn:                                       # writing: nothing judged
-                if y == x:
-                    carried[v] += k
-                else:
-                    lying[y] += k
-                    walk.pop(v, None)
-                continue
-            to, sure = moved.get((v, u), [u, 1])
-            c = road(v[0])
-            if y == x:
-                c.depth[v] += 1
-                moved[(v, u)] = [to, sure + 1]
-                carried[v] += k
-            else:
-                c.depth[v] -= 1
-                if c.depth[v] == 0:
-                    c.let_go(v)
-                moved[(v, u)] = [to, sure - 1] if sure > 1 else [x, 1]
-                walk.pop(v, None)
-                lying[y] += k
-        waiting.clear()
-        if learn and rec_due is not None and not lap:                       # the record of the last clock place is judged by x
-            r = rec.get(rec_due)
-            if r is None:
-                rec[rec_due] = [x, 1]
-            elif r[0] == x:
-                r[1] += 1
-            else:
-                r[1] -= 1
-                if r[1] == 0:
-                    rec[rec_due] = [x, 1]
-        before = cb
-        if learn and lap:                                       # one count enters and lies where the clock stands, a lap
-            brought[0] += 1
-            if before in rest_tag:
-                lying[rest_tag[before]] += rest.pop(before)     # last lap's count goes on to lie at its symbol
-            rest[before], rest_tag[before] = 1, x
-            cb = (cb + 1) % d
-        elif learn:                                             # one count enters and moves the clock
-            brought[0] += 1
-            cb = (cb + 1) % d
-            k = 1 + rest.pop(cb, 0)
-            if cb in rec:
-                waiting.append(("record", k, rec[cb][0], None))
-            else:
-                rest[cb] += k
-            rec_due = cb
-        plain += lying.pop(x, 0)
-        if x not in seen:
-            seen.append(x)
-        go_on(x, plain, carried, before)
-        assert ledger() == brought[0], (ledger(), brought[0])
-
-    for x in script:
-        arrive(x if x == TURN else ord(x), True)
-    out = ""
-    while len(out) < most and not out.endswith("\n"):
-        landed = [w for w in waiting if w[2] != MEET]
-        if not landed:
-            break
-        out += chr(landed[0][2])                                # the first count to land sets the brush
-        arrive(landed[0][2], False)
-    return out, ledger(), brought[0]
 
 
 def returns():
@@ -955,46 +830,60 @@ def returns():
 PI = "314159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651"
 
 
-def moves():
-    """Experiment 11 on the older engine's lowercase moves (reference/MOVES.tsv: the plain panel's 32 copies and 32 reversals of
-    letters, of which line L step 74 wrote 25 and 30 whole; the older panel's "=" is gone). She hears twenty-four lines of copies
-    and reversals on digits, alternating, their items two to seven digits of pi taken in turn: a move's name and its item, the
-    world letting go, and the item moved after a space; then a row's prompt and the world letting go, and she writes until a
-    line's end or twelve symbols. Walks read what lies on the clock's places, then their reach (set aside). Read: the rows written whole to the
-    line's end, and the items written where the reference has them."""
+def panel(kind, **kw):
+    """The older engine's lowercase moves of one kind (reference/MOVES.tsv), written after twenty-four lines of copies and
+    reversals on digits, alternating, their items two to seven digits of pi taken in turn: a move's name and its item, the world
+    letting go, and the item moved after a space; then a row's prompt and the world letting go, and she writes until a line's end or
+    sixteen symbols. Returned: the rows written whole to the line's end, the items written where the reference has them, of how
+    many, and what she wrote."""
     lines, at = [], 0
     for i in range(24):
         d, at = list(PI[at:at + 2 + i % 6]), at + 2 + i % 6
         moved = d if i % 2 == 0 else d[::-1]
         lines += [*f"{'copy' if i % 2 == 0 else 'reverse'} {' '.join(d)}", TURN, *f" {' '.join(moved)}\n"]
     rows = [line.rstrip("\n").split("\t") for line in open(__file__.rsplit("/", 1)[0] + "/MOVES.tsv")]
+    wrote, whole, items, total = [], 0, 0, 0
+    for label, prompt, ref in (r for r in rows if f":{kind}-" in r[0]):
+        o = navigate(lines + [*prompt, TURN], most=16, **kw)[0]
+        wrote.append(o)
+        whole += o == f" {ref}\n"
+        items += sum(a == b for a, b in zip(o.split("\n")[0][1:].split(" "), ref.split(" ")))
+        total += len(ref.split(" "))
+    return whole, items, total, "|".join(wrote).replace("\n", "/")
+
+
+def moves():
+    """Experiment 11 on the older engine's lowercase moves (reference/MOVES.tsv: the plain panel's 32 copies and 32 reversals of
+    letters, of which line L step 74 wrote 25 and 30 whole; the older panel's "=" is gone), after the lines of `panel`. Walks read
+    what lies on the clock's places, then their reach (set aside). Read: the rows written whole to the line's end, and the items
+    written where the reference has them."""
     for reach in (False, True):
         for kind in ("copy", "reverse"):
-            wrote, whole, items, total = [], 0, 0, 0
-            for label, prompt, ref in (r for r in rows if f":{kind}-" in r[0]):
-                o = navigate(lines + [*prompt, TURN], reach=reach, most=16)[0]
-                wrote.append(o)
-                whole += o == f" {ref}\n"
-                items += sum(a == b for a, b in zip(o.split("\n")[0][1:].split(" "), ref.split(" ")))
-                total += len(ref.split(" "))
-            print(f"return moves {kind}{' reach' if reach else ''} whole={whole}/{len(wrote)} items={items}/{total} "
-                  f"wrote={'|'.join(wrote).replace(chr(10), '/')}")
+            whole, items, total, wrote = panel(kind, reach=reach)
+            print(f"return moves {kind}{' reach' if reach else ''} whole={whole}/32 items={items}/{total} wrote={wrote}")
 
 
 def kept():
-    """Experiment 11 with every count kept (kept_return; reference/KEPT.txt): the lines of `returns`, heard 1, 2, 4 and 8 times, on
-    a clock sharing a factor with them, on one coprime to them, and with the world's count lying a lap."""
+    """Experiment 11 with every count kept (navigate's `kept`; reference/KEPT.txt): her lent count goes back to the place it was
+    read from however the world settles it, or lies where it landed on a miss, or on a hit; the lines of `returns` heard 1, 2, 4
+    and 8 times (once each, four times, for the two that leave it lying), heard mixed, and the panel of `moves`."""
     items = ["cat", "dog", "sun", "map", "hen", "rib", "fox", "jug", "kelp", "wand", "bird", "plum"]
     unseen = ["vex", "quiz", "yak", "zeb", "glow", "nib", "tusk", "drop", "whisk", "q"]
-    for kind, f in (("copy", lambda w: w), ("reverse", lambda w: w[::-1])):
-        turned = [x for w in items for x in [*w, TURN, *f(w), "\n"]]
-        for d, lap in ((64, False), (97, False), (64, True)):   # every count kept: a navigator carries counts the world brought
-            for times in (1, 2, 4, 8):
-                got = [kept_return(turned * times + [*w, TURN], d=d, lap=lap) for w in unseen]
-                wrote = [o for o, _, _ in got]
-                whole = sum(o == f(w) + "\n" for o, w in zip(wrote, unseen))
-                print(f"return {kind} kept_heard_{times} clock={d}{' lying' if lap else ''} whole={whole}/{len(unseen)} "
-                      f"counts={got[0][1]}/{got[0][2]} wrote={' '.join(wrote).replace(chr(10), '/')}")
+    say = lambda s: s.replace("\n", "/")
+    whole = lambda wrote, f: sum(o == f(w) + "\n" for o, w in zip(wrote, unseen))
+    for how in ("back", "miss", "hit"):
+        for kind, f in (("copy", lambda w: w), ("reverse", lambda w: w[::-1])):
+            turned = [x for w in items for x in [*w, TURN, *f(w), "\n"]]
+            for times in (1, 2, 4, 8) if how == "back" else (1, 4):
+                wrote = [navigate(turned * times + [*w, TURN], kept=how)[0] for w in unseen]
+                print(f"return {kind} kept={how} heard_{times} whole={whole(wrote, f)}/{len(unseen)} wrote={say(' '.join(wrote))}")
+        lines = [x for i, w in enumerate(items) for x in [*("c:" if i % 2 == 0 else "r:"), *w, TURN, *(w if i % 2 == 0 else w[::-1]), "\n"]]
+        for kind, f in (("c", lambda w: w), ("r", lambda w: w[::-1])):
+            wrote = [navigate(lines + [*kind, ":", *w, TURN], kept=how)[0] for w in unseen]
+            print(f"return mixed_{kind} kept={how} whole={whole(wrote, f)}/{len(unseen)} wrote={say(' '.join(wrote))}")
+        for kind in ("copy", "reverse"):
+            w, items_, total, wrote = panel(kind, kept=how)
+            print(f"return moves {kind} kept={how} whole={w}/32 items={items_}/{total} wrote={wrote}")
 
 
 def boundary(script, pile=1, rule="steady"):
