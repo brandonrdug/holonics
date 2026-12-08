@@ -55,6 +55,7 @@ check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) build/threaded/expe
 	python3 reference/derive.py wide | diff - reference/WIDE.txt
 	python3 reference/derive.py return | diff - reference/RETURN.txt
 	python3 reference/derive.py kept | diff - reference/KEPT.txt
+	python3 reference/derive.py places | diff - reference/PLACES.txt
 	grep 'kept=back' reference/KEPT.txt > build/kept.txt
 	build/experiments | diff - reference/OUTCOMES.txt
 	build/sanitized/experiments | diff - reference/OUTCOMES.txt
@@ -64,6 +65,8 @@ check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) build/threaded/expe
 	build/sanitized/experiments return | diff - reference/RETURN.txt
 	build/experiments kept | diff - build/kept.txt
 	build/sanitized/experiments kept | diff - build/kept.txt
+	build/experiments places | diff - reference/PLACES.txt
+	build/sanitized/experiments places | diff - reference/PLACES.txt
 	build/experiments regions | diff - reference/OUTCOMES.txt
 	build/experiments regions wide | diff - reference/WIDE.txt
 	build/experiments widths | diff - reference/WIDTH.txt
@@ -87,6 +90,8 @@ check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) build/threaded/expe
 	build/sanitized/experiments card=here wide | diff - reference/WIDE.txt
 	build/experiments card=here return | diff - reference/RETURN.txt
 	build/experiments card=here kept | diff - build/kept.txt
+	build/experiments card=here places | diff - reference/PLACES.txt
+	build/sanitized/experiments card=here places | diff - reference/PLACES.txt
 	build/experiments card=here widths | diff - reference/WIDTH.txt
 	build/experiments card=here scale | diff - reference/SCALE.txt
 	build/threaded/experiments cores card=here wide | diff - reference/WIDE.txt
@@ -111,6 +116,7 @@ check-card: build/numbers build/experiments card
 	build/experiments card return | diff - reference/RETURN.txt
 	@mkdir -p build && grep 'kept=back' reference/KEPT.txt > build/kept.txt
 	build/experiments card kept | diff - build/kept.txt
+	build/experiments card places | diff - reference/PLACES.txt
 	build/experiments card widths | diff - reference/WIDTH.txt
 	build/experiments card scale | diff - reference/SCALE.txt
 	build/experiments card carriers | diff - reference/CARRIERS.txt

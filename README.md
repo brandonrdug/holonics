@@ -22,8 +22,9 @@ Training is paused. This section is the one place the state is kept; it is rewri
   96 two-digit sums, 25 of 32 copies, 30 of 32 reverses and no prose. The recomposition (9,106 lines) was a count-and-mix byte
   compressor of the PAQ family that wrote 0 of 96 terrain rows. Seven maps of their mechanics set the library's modules.
 - **Her first run** (the step alone, on the older engine's 1,560,341 symbols): 0 of 1,249 panel rows whole, where the
-  older engine's best state wrote 518 of 672 plain rows; with navigators, the world letting go where `=` stood, 488 of 1,185
-  (13 of them a constant "0"), among them close of lowercase letters, a class that world never moves. She writes what came two
+  older engine's best state wrote 518 of 672 plain rows; with navigators and a number's places, the world letting go where `=`
+  stood, 917 of 1,185 (10 of them a constant "0"), among them close of lowercase letters, a class that world never moves, and
+  every sum, difference and product (432 of 432, every prompt unheard), on a ring of ten she located from what she heard. She writes what came two
   back (experiment 9). Navigators (experiment 11) copy and reverse unheard items where the world lets go: ten of ten each way,
   apart or mixed, every count kept; of the older engine's 64 lowercase moves, 32 copies and 32 reversals whole.
 - **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem. Of 177 of its strongest theorems on
@@ -31,7 +32,8 @@ Training is paused. This section is the one place the state is kept; it is rewri
 - **The tree was cut on December 6** from 16,328 files to 2,269. What left (records, papers, 60 guides, 130 rulers) is whole at
   `fd10fe83` and listed in [research/README](research/README.md). The atlas indexes the Lean library.
 
-Since built: `number`, `planes`, the step on every core and its wiring on the card, `store`, `navigator`. Next: `graph` and `group`.
+Since built: `number`, `planes`, the step on every core and its wiring on the card, `store`, `navigator`, `places`. Next: `graph`
+and `group`.
 
 ## Where everything is
 
