@@ -12,7 +12,9 @@ forward round a ring.
   python3 reference/derive.py wide    experiment 10, proposed: a wide boundary, many receptors set at once (reference/WIDE.txt)
   python3 reference/derive.py carriers what a word would drop: windings, and the widths of depths and piles (CARRIERS.txt)
   python3 reference/derive.py scale   how wide the step gets as a wide boundary widens (reference/SCALE.txt)
-  python3 reference/derive.py return  experiment 11, proposed: the return, navigators on experiment 4's clock (reference/RETURN.txt)
+  python3 reference/derive.py return  experiment 11, proposed: the return, navigators on experiment 4's clock and on the older
+                                      engine's lowercase moves (reference/RETURN.txt)
+  python3 reference/derive.py kept    experiment 11 with every count kept, proposed (reference/KEPT.txt)
 
 The rule for line 1:
   runs    a place takes its counts of a round one after another, not one a pass (set aside: it undoes its own agreement)
@@ -582,7 +584,8 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, lying=False):
     n.ring("C", d)
     n.ring(WORLD, 256)
     drive = n.contact(None, [(("C", (j + 1) % d), 1) for j in range(d)], "drive")
-    seen, stand, walk, at, depth, moved, landed, left = [], {}, {}, {}, {}, {}, [], {}
+    seen, stand, walk, at, depth, moved, landed, left = [], {}, {}, {}, {}, {}, {}, {}
+    order = lambda v: (seen.index(v[0]), seen.index(v[1]), v[2] == BACK)   # navigators by when their symbols were first heard
 
     def unit(q):
         if lying:
@@ -594,7 +597,7 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, lying=False):
         if x != TURN:
             if learn:
                 n.world_sets((WORLD, x))
-                for v, u, y in landed:                          # lines 5 and 6 for each navigator that landed a count
+                for v, (u, y) in landed.items():                # lines 5 and 6 for each navigator that landed a count
                     to, k = moved.get((v, u), (u, 1))
                     if y == MEET:                               # a meeting's read held no place: it reaches where the world came
                         moved[(v, u)] = (x, 1)
@@ -633,30 +636,29 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, lying=False):
                     walk[v], at[v] = (before if a == x and hand == BACK else stand[a]), before
                     set_now.append(v)
         stand[x] = before
-        for v in (list(walk) if x != TURN else set_now):        # a turn moves no place: only the navigators it sets take a step
-            if v not in walk:
-                continue
+        for v in (sorted(walk, key=order) if x != TURN else set_now):   # a turn moves no place: only the navigators it sets step,
+            landed.pop(v, None)                                         # each with its one landing
             walk[v] = (walk[v] + v[2]) % d
             if meet and walk[v] == at[v]:
-                landed.append((v, MEET, moved.get((v, MEET), (MEET, 1))[0]))
+                landed[v] = (MEET, moved.get((v, MEET), (MEET, 1))[0])
                 walk.pop(v)
                 continue
             u = unit(walk[v])
             if u is not None and depth.get(v, 1) > 0:
-                landed.append((v, u, moved.get((v, u), (u, 1))[0]))
+                landed[v] = (u, moved.get((v, u), (u, 1))[0])
 
     for x in script:
         arrive(x if x == TURN else ord(x), True)
     out = ""
     while len(out) < most and not out.endswith("\n"):
-        written = [vuy for vuy in landed if vuy[2] != MEET]
+        written = [v for v, (_, y) in landed.items() if y != MEET]
         if not written:
             break
-        ch = chr(max(written, key=lambda vuy: depth.get(vuy[0], 1))[2])   # the deepest, the first landed among equals
+        ch = chr(landed[min(written, key=lambda v: (-depth.get(v, 1), order(v)))][1])   # the deepest, the first heard among equals
         out += ch
         arrive(ord(ch), False)
-    deep = sorted((v for v in depth if depth[v] > 1), key=lambda v: -depth[v])
-    return out, [(v, depth[v], {u: to for (w, u), (to, _) in moved.items() if w == v and to != u}) for v in deep]
+    deep = sorted((v for v in depth if depth[v] > 1), key=lambda v: (-depth[v], order(v)))
+    return out, [(v, depth[v], {u: moved[(v, u)][0] for u in seen + [MEET] if moved.get((v, u), (u,))[0] != u}) for v in deep]
 
 
 def kept_return(script, d=64, most=12, lap=False):
@@ -862,16 +864,55 @@ def returns():
         for times in (2, 4, 8):                                 # the walk reads what lies on a place, not its wiring
             wrote = [navigate(turned * times + [*w, TURN], lying=True)[0] for w in unseen]
             print(f"return {kind} heard_{times}_times lying whole={whole(wrote, f)}/{len(unseen)} wrote={say(' '.join(wrote))}")
-        for d, lap in ((64, False), (97, False), (64, True)):   # every count kept: a navigator carries counts the world brought
-            for times in (1, 2, 4, 8):
-                got = [kept_return(turned * times + [*w, TURN], d=d, lap=lap) for w in unseen]
-                wrote = [o for o, _, _ in got]
-                print(f"return {kind} kept_heard_{times} clock={d}{' lying' if lap else ''} whole={whole(wrote, f)}/{len(unseen)} "
-                      f"counts={got[0][1]}/{got[0][2]} wrote={say(' '.join(wrote))}")
     lines = [x for i, w in enumerate(items) for x in [*("c:" if i % 2 == 0 else "r:"), *w, TURN, *(w if i % 2 == 0 else w[::-1]), "\n"]]
     for kind, f in (("c", lambda w: w), ("r", lambda w: w[::-1])):
         wrote = [navigate(lines + [*kind, ":", *w, TURN])[0] for w in unseen]
         print(f"return mixed_{kind} whole={whole(wrote, f)}/{len(unseen)} wrote={say(' '.join(wrote))}")
+
+
+PI = "314159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651"
+
+
+def moves():
+    """Experiment 11 on the older engine's lowercase moves (reference/MOVES.tsv: the plain panel's 32 copies and 32 reversals of
+    letters, of which line L step 74 wrote 25 and 30 whole; the older panel's "=" is gone). She hears twenty-four lines of copies
+    and reversals on digits, alternating, their items two to seven digits of pi taken in turn: a move's name and its item, the
+    world letting go, and the item moved after a space; then a row's prompt and the world letting go, and she writes until a
+    line's end or twelve symbols. Walks read the clock's wiring, then what lies on its places. Read: the rows written whole to the
+    line's end, and the items written where the reference has them."""
+    lines, at = [], 0
+    for i in range(24):
+        d, at = list(PI[at:at + 2 + i % 6]), at + 2 + i % 6
+        moved = d if i % 2 == 0 else d[::-1]
+        lines += [*f"{'copy' if i % 2 == 0 else 'reverse'} {' '.join(d)}", TURN, *f" {' '.join(moved)}\n"]
+    rows = [line.rstrip("\n").split("\t") for line in open(__file__.rsplit("/", 1)[0] + "/MOVES.tsv")]
+    for lying in (False, True):
+        for kind in ("copy", "reverse"):
+            wrote, whole, items, total = [], 0, 0, 0
+            for label, prompt, ref in (r for r in rows if f":{kind}-" in r[0]):
+                o = navigate(lines + [*prompt, TURN], lying=lying)[0]
+                wrote.append(o)
+                whole += o == f" {ref}\n"
+                items += sum(a == b for a, b in zip(o.split("\n")[0][1:].split(" "), ref.split(" ")))
+                total += len(ref.split(" "))
+            print(f"return moves {kind}{' lying' if lying else ''} whole={whole}/{len(wrote)} items={items}/{total} "
+                  f"wrote={'|'.join(wrote).replace(chr(10), '/')}")
+
+
+def kept():
+    """Experiment 11 with every count kept (kept_return; reference/KEPT.txt): the lines of `returns`, heard 1, 2, 4 and 8 times, on
+    a clock sharing a factor with them, on one coprime to them, and with the world's count lying a lap."""
+    items = ["cat", "dog", "sun", "map", "hen", "rib", "fox", "jug", "kelp", "wand", "bird", "plum"]
+    unseen = ["vex", "quiz", "yak", "zeb", "glow", "nib", "tusk", "drop", "whisk", "q"]
+    for kind, f in (("copy", lambda w: w), ("reverse", lambda w: w[::-1])):
+        turned = [x for w in items for x in [*w, TURN, *f(w), "\n"]]
+        for d, lap in ((64, False), (97, False), (64, True)):   # every count kept: a navigator carries counts the world brought
+            for times in (1, 2, 4, 8):
+                got = [kept_return(turned * times + [*w, TURN], d=d, lap=lap) for w in unseen]
+                wrote = [o for o, _, _ in got]
+                whole = sum(o == f(w) + "\n" for o, w in zip(wrote, unseen))
+                print(f"return {kind} kept_heard_{times} clock={d}{' lying' if lap else ''} whole={whole}/{len(unseen)} "
+                      f"counts={got[0][1]}/{got[0][2]} wrote={' '.join(wrote).replace(chr(10), '/')}")
 
 
 def boundary(script, pile=1, rule="steady"):
@@ -1136,6 +1177,9 @@ if __name__ == "__main__":
         scale()
     elif sys.argv[1:] == ["return"]:
         returns()
+        moves()
+    elif sys.argv[1:] == ["kept"]:
+        kept()
     elif sys.argv[1:] == ["carriers"]:
         carriers()
     elif sys.argv[1:] == ["rules"]:
