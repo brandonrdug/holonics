@@ -22,6 +22,7 @@
 #include "step/step.h"
 #include "store/store.h"
 
+#include <limits.h>
 #include <stdbit.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -557,10 +558,11 @@ static int stored(u32 w, const char *dir) {
     const char *why;
     Store *s = store_open(path, NULL, &why);
     if (!s) return fprintf(stderr, "store: %s: %s\n", path, why), 1;
-    for (u32 j = 0, width, word; j < store_tensors(s); j++) {
-        u64 k;
-        store_tensor(s, j, &k, &width, &word);
-        words += k * word / 8, packed += (k * width + 63) / 64 * 8;
+    for (u32 j = 0; j < store_tensors(s); j++) {
+        u64 k, width;
+        size_t octets;
+        store_tensor(s, j, &k, &width, &octets);
+        words += k * octets, packed += (k * width + CHAR_BIT - 1) / CHAR_BIT;
     }
     store_end(s);
     Landing *f = malloc((size_t)16 * w * 256 * sizeof *f);
