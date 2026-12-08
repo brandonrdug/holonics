@@ -180,7 +180,11 @@ confirmed until misses wear it away.
   needs the places in the other order; experiment 4 got both from the experimenter's hand, and her first run on the world records
   wrote 0 of 1,249 rows whole. Experiment 11 gives both by navigators, on items never heard. Still open: a navigator reads one
   unit, so lines that differ before their trigger, and an item's end that is the symbol between its items, need two reads met at
-  a junction (mixed copy and reverse, the stop, sums, agreement); the clock is one ring of places, where order across coprime
+  a junction (mixed copy and reverse, the stop, sums, agreement). A junction chooses among reads, and depth chooses only among
+  stores judged on the same events: one depth a navigator, or the deepest of many junctions, let a read judged at every place
+  outvote one judged once a line (two derivations of December 8 failed so). December 3's walkers chose by survival: a walker
+  that misses dies and its share returns, an entry costs nothing until it agrees, and which walker enters is read from her
+  state at the trigger, which no store of the step holds yet. The clock is one ring of places, where order across coprime
   rings would be residues; a navigator's landing is not yet one of the counts the world brought, so it is outside what is kept;
   navigators beside the boundary's roads.
 - **Dying.** Counts are conserved, so a pile on a loop fades only by being held on rests, by merging, or by leaving at the
