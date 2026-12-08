@@ -622,9 +622,11 @@ static u32 deal(Net *n, Core *h, u32 c, u32 k) {
     return h->nlanded;
 }
 
+static u32 card_deal_one(Net *n, Core *h, u32 c, u32 k);
+static void card_judge_one(Net *n, u32 c, const Landing *l, u32 nl, u32 r, u32 at);
+
 u32 net_deal(Net *n, u32 c, u32 k) {        /* dealt, the counts wait where they landed (those not deferred to their turn) */
-    net_home(n);
-    u32 nl = deal(n, n->core, c, k);
+    u32 nl = n->away ? card_deal_one(n, n->core, c, k) : deal(n, n->core, c, k);
     for (u32 e = 0; e < nl; e++) {
         Landing l = n->core->landed[e];
         if (now_waits(n, l.ring)) wait_on(&n->ring[l.ring], place(n, l.ring, l.at), c, l.count);
@@ -808,7 +810,11 @@ static void judge_one(Net *n, u32 c, const Landing *l, u32 nl, u32 r, u32 at) {
     told(n, c);
 }
 
-void net_judge(Net *n, u32 c, const Landing *l, u32 nl, u32 r, u32 at) { shaped(n, 1), judge_one(n, c, l, nl, r, at); }
+void net_judge(Net *n, u32 c, const Landing *l, u32 nl, u32 r, u32 at) {
+    shaped(n, 1);
+    if (n->away && n->learn) card_judge_one(n, c, l, nl, r, at);
+    else judge_one(n, c, l, nl, r, at);
+}
 
 /* At the boundary a count that landed where the world did not come has lost its road: it waits there as a plain count. With r
  * NONE, on every ring the world set in the frame just heard, where its brush stands. */
@@ -1123,6 +1129,52 @@ static void card_judges(Net *n, u32 S) {
     for (u32 e = 0; e < n->nc; e++) n->came[e].after = seen[e];
     for (u32 i = 0; i < S; i++)
         if (n->seg[i].cn) n->seg[i].judged = seen[n->nc + i], heard_view(n, n->seg[i].pile.contact, seen[n->nc + i]);
+}
+
+/* One pile dealt, or one contact judged, outside the run while the wiring is on the card (the world setting a brush, an
+ * experimenter's deal): the run's own lanes, one launch for the one contact, and home only what the processor keeps of it, its
+ * landings or its view. The wiring stays where it is. */
+static u32 card_deal_one(Net *n, Core *h, u32 c, u32 k) {
+    u32 m = places_of(n, c), room = m ? m : 1, w = sizeof(u32);
+    card_away(n), card_wait(n->card);  /* nothing copies from the rooms now */
+    h->landed = grow(h->landed, &h->landedcap, room, sizeof *h->landed);
+    h->from = grow(h->from, &h->fromcap, room, sizeof *h->from);
+    u32 *a = host_room(n, ROOM_PILES, (size_t)3 * w);
+    a[0] = c, a[1] = k, a[2] = 0;
+    u64 p = operand(n, ROOM_PILES, (size_t)3 * w), ln = card_room(n, ROOM_LN, w);
+    u64 landed = card_room(n, ROOM_LANDED, (size_t)room * sizeof *h->landed), from = card_room(n, ROOM_FROM, (size_t)room * w);
+    Deals d = {on_card(n->dwiring), on_card(n->dreach), n->wired, n->shape, on_card(p), on_card(p + w), on_card(p + 2 * w),
+               on_card(landed), on_card(from), on_card(ln), 1};
+    launch(n, "step_deals", 1, &d);
+    u32 *got = host_room(n, ROOM_LN, w);
+    Landing *ls = host_room(n, ROOM_LANDED, (size_t)room * sizeof *ls);
+    u32 *fs = host_room(n, ROOM_FROM, (size_t)room * w);
+    card_fetch(n->card, got, ln, w), card_fetch(n->card, ls, landed, (size_t)room * sizeof *ls), card_fetch(n->card, fs, from, (size_t)room * w);
+    card_wait(n->card);
+    h->nlanded = *got;
+    memcpy(h->landed, ls, (size_t)h->nlanded * sizeof *ls), memcpy(h->from, fs, (size_t)h->nlanded * w);
+    return h->nlanded;
+}
+
+static void card_judge_one(Net *n, u32 c, const Landing *l, u32 nl, u32 r, u32 at) {
+    const Ring *g = &n->ring[r];
+    u32 w = sizeof(u32), room = nl ? nl : 1;
+    card_away(n), card_wait(n->card);
+    u32 *a = host_room(n, ROOM_PILES, (size_t)3 * w), *j = host_room(n, ROOM_JUDGING, (size_t)2 * w), *ln = host_room(n, ROOM_LN, w);
+    Landing *ls = host_room(n, ROOM_LANDED, (size_t)room * sizeof *ls);
+    Brush *b = host_room(n, ROOM_CAME, sizeof *b);
+    a[0] = c, a[1] = 0, a[2] = 0, j[0] = 0, j[1] = 1, *ln = nl, *b = (Brush){r, at, g->len, g->world};
+    if (nl) memcpy(ls, l, (size_t)nl * sizeof *ls);
+    u64 p = operand(n, ROOM_PILES, (size_t)3 * w), q = operand(n, ROOM_JUDGING, (size_t)2 * w), k = operand(n, ROOM_LN, w);
+    u64 v = card_room(n, ROOM_AFTER, 2 * sizeof(View));
+    Judges d = {on_card(n->dwiring), on_card(n->dreach), n->wired, n->shape, on_card(p), on_card(p + 2 * w), on_card(k), on_card(q),
+                on_card(q + w), on_card(operand(n, ROOM_LANDED, (size_t)room * sizeof *ls)), on_card(operand(n, ROOM_CAME, sizeof *b)),
+                on_card(v), on_card(v + sizeof(View)), 1, n->learn};
+    launch(n, "step_judges", 1, &d);
+    View *seen = host_room(n, ROOM_AFTER, 2 * sizeof *seen);
+    card_fetch(n->card, seen, v, 2 * sizeof *seen);
+    card_wait(n->card);
+    heard_view(n, c, seen[1]);
 }
 
 /* A segment's piles taken from the queue, each core a run of them in order: each pile's turn, and room for a landing on each place
