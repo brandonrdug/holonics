@@ -561,7 +561,7 @@ TURN = "turn"        # the world lets the brush go: a moment of the boundary, no
 MEET = "meet"        # what a walk reads on the place where its own trigger stood
 
 
-def navigate(script, navigators=True, meet=True, d=64, most=12, lying=False):
+def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False):
     """Experiment 11, proposed: the return. Experiment 4's clock with the experimenter's hands taken away. The clock ring C of d
     rests is moved one place by each symbol heard or written, and each place it comes to takes a contact reaching the symbol heard
     next (experiment 4), so a place holds the passage's next unit. `script` is what the world does: a symbol it sets, or TURN, where
@@ -569,17 +569,18 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, lying=False):
     symbol set. After the script's last turn she writes. Beside the clock's brush stand navigators. A navigator (t, a, hand)
     stands where its landmark a came: the place the clock's brush stood on then, so nothing is searched for. From its trigger t
     (a symbol, or a turn) it moves one place for each arrival, in its hand; with t = a and the hand back it is set at that
-    arrival itself. Back is the reflection: each step is forward in time and back across the places. The place it comes to holds
-    a unit, and its count lands on that unit, or where line 6 moved that unit's landing. On the place where its own trigger stood
+    arrival itself. Back is the reflection: each step is forward in time and back across the places. What lies on the place it
+    comes to is its read: the symbol whose count was left there when the clock last stood on it, heard or written, which the next
+    lap replaces and nothing deepens; its count lands on that unit, or where line 6 moved that unit's landing. On the place where
+    its own trigger stood
     (`meet`) it reads the meeting instead: it has read the passage between its landmark and its trigger whole, its walk ends
     there, and the meeting's read, holding no place, reaches where the world comes next (line 6). Lines 5 and 6 judge it as a
     contact: one place more deep where the world came to its landing, one less where it did not, at nought let go; a landing
     worn to nought reaches the symbol the world came to; a wrong turn ends its walk until its trigger comes again. Every
     navigator over the symbols and turns met stands, at depth one: no menu and no draw. Writing: the landing of the deepest
     navigator sets the brush, and she stops at a line's end. Returned: what she writes, and the navigators deeper than one,
-    deepest first, with the reads line 6 moved. With `lying` a walk reads what lies on the place instead of the place's wiring:
-    the symbol whose count was left there when the clock last stood on it, heard or written, which the next lap replaces and
-    nothing deepens."""
+    deepest first, with the reads line 6 moved. With `reach` (set aside) a walk reads the place's reach instead, the clock's own
+    guess, which lines 5 and 6 keep over laps: once the clock laps, agreement there is a rhythm, not the passage."""
     n = Net("steady")
     n.ring("C", d)
     n.ring(WORLD, 256)
@@ -588,7 +589,7 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, lying=False):
     order = lambda v: (seen.index(v[0]), seen.index(v[1]), v[2] == BACK)   # navigators by when their symbols were first heard
 
     def unit(q):
-        if lying:
+        if not reach:
             return left.get(q % d)
         c = n.out.get((("C", q % d), None))
         return max(c.order, key=lambda p: (c.depth[p], -c.order.index(p)))[1] if c and c.order else None
@@ -857,13 +858,12 @@ def returns():
                     m.hear(x)
             wrote.append(m.write(len(w) + 1))
         print(f"return {kind} boundary_alone whole={whole(wrote, f)}/{len(unseen)} wrote={say(' '.join(wrote))}")
-        for d in (64, 97):                                      # the twelve lines heard again, on a clock sharing a factor
-            for times in (2, 4):                                # with their 92 symbols, and on one coprime to them
-                wrote = [navigate(turned * times + [*w, TURN], d=d)[0] for w in unseen]
-                print(f"return {kind} heard_{times}_times clock={d} whole={whole(wrote, f)}/{len(unseen)} wrote={say(' '.join(wrote))}")
-        for times in (2, 4, 8):                                 # the walk reads what lies on a place, not its wiring
-            wrote = [navigate(turned * times + [*w, TURN], lying=True)[0] for w in unseen]
-            print(f"return {kind} heard_{times}_times lying whole={whole(wrote, f)}/{len(unseen)} wrote={say(' '.join(wrote))}")
+        for reach in (False, True):                             # the twelve lines heard again, on a clock sharing a factor
+            for d in (64, 97):                                  # with their 92 symbols, and on one coprime to them; walks
+                for times in (2, 4, 8)[:3 - reach]:             # reading what lies, then the place's reach (set aside)
+                    wrote = [navigate(turned * times + [*w, TURN], d=d, reach=reach)[0] for w in unseen]
+                    print(f"return {kind} heard_{times}_times clock={d}{' reach' if reach else ''} whole={whole(wrote, f)}/"
+                          f"{len(unseen)} wrote={say(' '.join(wrote))}")
     lines = [x for i, w in enumerate(items) for x in [*("c:" if i % 2 == 0 else "r:"), *w, TURN, *(w if i % 2 == 0 else w[::-1]), "\n"]]
     for kind, f in (("c", lambda w: w), ("r", lambda w: w[::-1])):
         wrote = [navigate(lines + [*kind, ":", *w, TURN])[0] for w in unseen]
@@ -878,7 +878,7 @@ def moves():
     letters, of which line L step 74 wrote 25 and 30 whole; the older panel's "=" is gone). She hears twenty-four lines of copies
     and reversals on digits, alternating, their items two to seven digits of pi taken in turn: a move's name and its item, the
     world letting go, and the item moved after a space; then a row's prompt and the world letting go, and she writes until a
-    line's end or twelve symbols. Walks read the clock's wiring, then what lies on its places. Read: the rows written whole to the
+    line's end or twelve symbols. Walks read what lies on the clock's places, then their reach (set aside). Read: the rows written whole to the
     line's end, and the items written where the reference has them."""
     lines, at = [], 0
     for i in range(24):
@@ -886,16 +886,16 @@ def moves():
         moved = d if i % 2 == 0 else d[::-1]
         lines += [*f"{'copy' if i % 2 == 0 else 'reverse'} {' '.join(d)}", TURN, *f" {' '.join(moved)}\n"]
     rows = [line.rstrip("\n").split("\t") for line in open(__file__.rsplit("/", 1)[0] + "/MOVES.tsv")]
-    for lying in (False, True):
+    for reach in (False, True):
         for kind in ("copy", "reverse"):
             wrote, whole, items, total = [], 0, 0, 0
             for label, prompt, ref in (r for r in rows if f":{kind}-" in r[0]):
-                o = navigate(lines + [*prompt, TURN], lying=lying)[0]
+                o = navigate(lines + [*prompt, TURN], reach=reach)[0]
                 wrote.append(o)
                 whole += o == f" {ref}\n"
                 items += sum(a == b for a, b in zip(o.split("\n")[0][1:].split(" "), ref.split(" ")))
                 total += len(ref.split(" "))
-            print(f"return moves {kind}{' lying' if lying else ''} whole={whole}/{len(wrote)} items={items}/{total} "
+            print(f"return moves {kind}{' reach' if reach else ''} whole={whole}/{len(wrote)} items={items}/{total} "
                   f"wrote={'|'.join(wrote).replace(chr(10), '/')}")
 
 
