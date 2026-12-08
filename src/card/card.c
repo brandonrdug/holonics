@@ -11,26 +11,26 @@
 #include <stdint.h>
 #include <string.h>
 
-typedef int Result;                                       /* CUresult: nought is success */
+typedef unsigned Result;                                  /* CUresult: nought is success */
 typedef void *Handle;                                     /* CUcontext, CUmodule, CUfunction */
-typedef struct { int type, id; } Location;                /* CUmemLocation: type 1, a device */
+typedef struct { unsigned type, id; } Location;                /* CUmemLocation: type 1, a device */
 typedef struct {                                          /* CUmemAllocationProp: type 1, memory pinned on the card */
-    int type, handles;
+    unsigned type, handles;
     Location location;
     void *win32;
     unsigned char compression, rdma;
     unsigned short usage;
     unsigned char reserved[4];
 } Prop;
-typedef struct { Location location; int flags; } Access;  /* CUmemAccessDesc: flags 3, read and write */
+typedef struct { Location location; unsigned flags; } Access;  /* CUmemAccessDesc: flags 3, read and write */
 
 static struct {
     Result (*init)(unsigned);
-    Result (*count)(int *);
-    Result (*device)(int *, int);
-    Result (*name)(char *, int, int);
-    Result (*attribute)(int *, int, int);
-    Result (*context)(Handle *, unsigned, int);
+    Result (*count)(unsigned *);
+    Result (*device)(unsigned *, unsigned);
+    Result (*name)(char *, unsigned, unsigned);
+    Result (*attribute)(unsigned *, unsigned, unsigned);
+    Result (*context)(Handle *, unsigned, unsigned);
     Result (*destroy)(Handle);
     Result (*load)(Handle *, const void *);
     Result (*function)(Handle *, Handle, const char *);
@@ -49,8 +49,8 @@ static struct {
     Result (*unevent)(Handle);
     Result (*record)(Handle, Handle);
     Result (*reached)(Handle);
-    Result (*total)(size_t *, int);
-    Result (*grain)(size_t *, const Prop *, int);
+    Result (*total)(size_t *, unsigned);
+    Result (*grain)(size_t *, const Prop *, unsigned);
     Result (*reserve)(u64 *, size_t, size_t, u64, unsigned long long);
     Result (*unreserve)(u64, size_t);
     Result (*create)(unsigned long long *, size_t, const Prop *, unsigned long long);
@@ -58,34 +58,38 @@ static struct {
     Result (*map)(u64, size_t, size_t, unsigned long long, unsigned long long);
     Result (*unmap)(u64, size_t);
     Result (*access)(u64, size_t, const Access *, size_t);
+    Result (*occupancy)(unsigned *, unsigned *, Handle, void *, size_t, unsigned);
 } cu;
 
-enum { MODULES = 16, PROCESSORS = 16 };                   /* CU_DEVICE_ATTRIBUTE_MULTIPROCESSOR_COUNT is 16 */
+enum : unsigned { PROCESSORS = 16, UNTIMED = 2 };        /* CU_DEVICE_ATTRIBUTE_MULTIPROCESSOR_COUNT, CU_EVENT_DISABLE_TIMING */
 
-enum { LANES = 64, MARKS = 16, SPANS = 32 };             /* kernels the stand-in can hold; marks in flight at once; spans */
+typedef struct { u64 at; size_t reserved, held; unsigned long long *chunk; size_t *size, n; } Span;
+typedef struct { char *name; Handle f; unsigned block, breadth; } Kernel; /* a kernel found once: its lanes to a block and at once */
 
-typedef struct { u64 at; size_t reserved, held; unsigned long long *chunk; size_t *size; u32 n, cap; } Span;
-
-struct Card {
+struct Card {                                             /* every table grows by one as it is needed */
     void *library;                                        /* NULL for the stand-in */
-    const CardLane *lane[LANES];
-    Handle context, module[MODULES], mark[MARKS];
-    u32 modules, processors, marks;
-    int device;
+    const CardLane **lane;                                /* the stand-in's kernels */
+    Handle context, *module, *idle, *pending;             /* pending: the marks not yet reached, the first `reached` on */
+    size_t lanes, modules, kernels, idles, pendings, spans;
+    u32 marks, reached;                                   /* marks made, and the first not yet reached */
+    unsigned device, processors;
     size_t grain;                                         /* the least the card maps at once */
-    Span span[SPANS];
-    char name[128];
+    Kernel *kernel;
+    Span *span;
+    char *name;
 };
+
+static void *more(void *p, size_t n, size_t size) { return (p = realloc(p, n * size)) ? p : (fputs("card: out of memory\n", stderr), exit(1), p); }
 
 static void check(Result r, const char *what) {
     if (!r) return;
     const char *why = NULL;
     if (cu.error) cu.error(r, &why);
-    fprintf(stderr, "card: %s: %s (%d)\n", what, why ? why : "no reason given", r);
+    fprintf(stderr, "card: %s: %s (%u)\n", what, why ? why : "no reason given", r);
     exit(1);
 }
 
-static int bind(void *library) {
+static bool bind(void *library) {
     struct { void *slot; const char *symbol; } table[] = {
         {&cu.init, "cuInit"}, {&cu.count, "cuDeviceGetCount"}, {&cu.device, "cuDeviceGet"}, {&cu.name, "cuDeviceGetName"},
         {&cu.attribute, "cuDeviceGetAttribute"}, {&cu.context, "cuCtxCreate_v2"}, {&cu.destroy, "cuCtxDestroy_v2"},
@@ -96,35 +100,38 @@ static int bind(void *library) {
         {&cu.unevent, "cuEventDestroy_v2"}, {&cu.record, "cuEventRecord"}, {&cu.reached, "cuEventSynchronize"},
         {&cu.total, "cuDeviceTotalMem_v2"}, {&cu.grain, "cuMemGetAllocationGranularity"}, {&cu.reserve, "cuMemAddressReserve"},
         {&cu.unreserve, "cuMemAddressFree"}, {&cu.create, "cuMemCreate"}, {&cu.release, "cuMemRelease"}, {&cu.map, "cuMemMap"},
-        {&cu.unmap, "cuMemUnmap"}, {&cu.access, "cuMemSetAccess"},
+        {&cu.unmap, "cuMemUnmap"}, {&cu.access, "cuMemSetAccess"}, {&cu.occupancy, "cuOccupancyMaxPotentialBlockSize"},
     };
     for (size_t i = 0; i < sizeof table / sizeof *table; i++) {
         void *f = dlsym(library, table[i].symbol);
-        if (!f) return 0;
+        if (!f) return false;
         memcpy(table[i].slot, &f, sizeof f);                /* a symbol's address taken as the function it names */
     }
-    return 1;
+    return true;
 }
 
 Card *card_open(const char **why) {
     void *library = dlopen("libcuda.so.1", RTLD_NOW | RTLD_LOCAL);
     if (!library) { *why = "no driver library (libcuda.so.1)"; return NULL; }
     if (!bind(library)) { *why = "the driver library lacks a call this port uses"; dlclose(library); return NULL; }
-    int devices = 0;
-    if (cu.init(0) || cu.count(&devices) || devices < 1) { *why = "the driver finds no card"; dlclose(library); return NULL; }
+    unsigned devices = 0;
+    if (cu.init(0) || cu.count(&devices) || !devices) { *why = "the driver finds no card"; dlclose(library); return NULL; }
     Card *c = calloc(1, sizeof *c);
     if (!c) { fputs("card: out of memory\n", stderr); exit(1); }
-    int device, processors = 0;
+    unsigned device, processors = 0;
     c->library = library;
     check(cu.device(&device, 0), "cuDeviceGet");
     c->device = device;
-    check(cu.name(c->name, (int)sizeof c->name, device), "cuDeviceGetName");
+    for (unsigned len = 1;; len++) {                      /* the name, read into room one octet longer until it ends short of it */
+        c->name = more(c->name, len + 1u, 1), memset(c->name, 0, len + 1u);
+        check(cu.name(c->name, len, device), "cuDeviceGetName");
+        if (strlen(c->name) + 1u < len) break;
+    }
     check(cu.attribute(&processors, PROCESSORS, device), "cuDeviceGetAttribute");
     check(cu.context(&c->context, 0, device), "cuCtxCreate");
-    for (u32 m = 0; m < MARKS; m++) check(cu.event(&c->mark[m], 2), "cuEventCreate"); /* CU_EVENT_DISABLE_TIMING */
     Prop p = {1, 0, {1, device}, NULL, 0, 0, 0, {0}};
     check(cu.grain(&c->grain, &p, 1), "cuMemGetAllocationGranularity"); /* CU_MEM_ALLOC_GRANULARITY_RECOMMENDED */
-    c->processors = (u32)processors;
+    c->processors = processors;
     return c;
 }
 
@@ -133,7 +140,7 @@ u32 card_lane;
 Card *card_here(void) {
     Card *c = calloc(1, sizeof *c);
     if (!c) { fputs("card: out of memory\n", stderr); exit(1); }
-    snprintf(c->name, sizeof c->name, "the processor, standing in");
+    c->name = strdup("the processor, standing in");
     c->processors = 1;
     c->grain = (size_t)sysconf(_SC_PAGESIZE);
     return c;
@@ -141,13 +148,14 @@ Card *card_here(void) {
 
 void card_close(Card *c) {
     if (!c) return;
-    for (u32 j = 0; j < SPANS; j++)
+    for (size_t j = 0; j < c->spans; j++)
         if (c->span[j].at) card_unspan(c, c->span[j].at);
-    if (!c->library) { free(c); return; }
-    for (u32 m = 0; m < MARKS; m++) check(cu.unevent(c->mark[m]), "cuEventDestroy");
-    check(cu.destroy(c->context), "cuCtxDestroy");
-    dlclose(c->library);
-    free(c);
+    if (c->library) {
+        for (size_t m = 0; m < c->idles + c->pendings; m++) check(cu.unevent(m < c->idles ? c->idle[m] : c->pending[m - c->idles]), "cuEventDestroy");
+        check(cu.destroy(c->context), "cuCtxDestroy"), dlclose(c->library);
+    }
+    for (size_t k = 0; k < c->kernels; k++) free(c->kernel[k].name);
+    free(c->lane), free(c->module), free(c->idle), free(c->pending), free(c->kernel), free(c->span), free(c->name), free(c);
 }
 
 const char *card_name(const Card *c) { return c->name; }
@@ -155,14 +163,12 @@ u32 card_processors(const Card *c) { return c->processors; }
 
 void card_load(Card *c, const char *module, const CardLane *lanes) {
     if (!c->library) {
-        for (; lanes && lanes->name; lanes++) {
-            if (c->modules == LANES) { fputs("card: too many kernels for the stand-in\n", stderr); exit(1); }
-            c->lane[c->modules++] = lanes;
-        }
+        for (; lanes && lanes->name; lanes++) c->lane = more(c->lane, c->lanes + 1u, sizeof *c->lane), c->lane[c->lanes++] = lanes;
         return;
     }
-    char path[256];
-    snprintf(path, sizeof path, "build/card/%s.ptx", module);
+    size_t length = (size_t)snprintf(NULL, 0, "build/card/%s.ptx", module) + 1u;
+    char *path = more(NULL, length, 1);
+    snprintf(path, length, "build/card/%s.ptx", module);
     FILE *f = fopen(path, "rb");
     if (!f) { fprintf(stderr, "card: no image at %s (make card)\n", path); exit(1); }
     fseek(f, 0, SEEK_END);
@@ -172,9 +178,9 @@ void card_load(Card *c, const char *module, const CardLane *lanes) {
     if (!image || fread(image, 1, (size_t)size, f) != (size_t)size) { fprintf(stderr, "card: cannot read %s\n", path); exit(1); }
     image[size] = 0;
     fclose(f);
-    if (c->modules == MODULES) { fputs("card: too many modules\n", stderr); exit(1); }
+    c->module = more(c->module, c->modules + 1u, sizeof *c->module);
     check(cu.load(&c->module[c->modules++], image), path);
-    free(image);
+    free(image), free(path);
 }
 
 u64 card_alloc(Card *c, size_t size) {
@@ -193,13 +199,13 @@ void card_free(Card *c, u64 at) {
     else check(cu.free(at), "cuMemFree");
 }
 
-/* A span: address room for as much as the card holds, reserved at once, and memory mapped at its end as it is asked for, a step of
- * at least an eighth of what it holds, so it grows where it lies and nothing is copied or held twice. The stand-in reserves the
- * processor's memory and opens its pages as asked. */
+/* A span: address room for as much as the card holds, reserved at once, and memory mapped at its end as it is asked for, in steps
+ * of the card's own grain, so it grows where it lies and nothing is copied or held twice. The stand-in reserves the processor's
+ * memory and opens its pages as asked. */
 u64 card_span(Card *c) {
-    u32 j = 0;
-    while (j < SPANS && c->span[j].at) j++;
-    if (j == SPANS) { fputs("card: too many spans\n", stderr); exit(1); }
+    size_t j = 0;
+    while (j < c->spans && c->span[j].at) j++;
+    if (j == c->spans) c->span = more(c->span, ++c->spans, sizeof *c->span), c->span[j] = (Span){0};
     Span *s = &c->span[j];
     if (!c->library) {
         s->reserved = (size_t)sysconf(_SC_PHYS_PAGES) * (size_t)sysconf(_SC_PAGESIZE);
@@ -214,7 +220,7 @@ u64 card_span(Card *c) {
 }
 
 static Span *span_at(Card *c, u64 at) {
-    for (u32 j = 0; j < SPANS; j++)
+    for (size_t j = 0; j < c->spans; j++)
         if (c->span[j].at == at) return &c->span[j];
     fputs("card: no span there\n", stderr);
     exit(1);
@@ -223,8 +229,7 @@ static Span *span_at(Card *c, u64 at) {
 size_t card_hold(Card *c, u64 at, size_t size) {
     Span *s = span_at(c, at);
     if (size <= s->held) return s->held;
-    size_t step = size - s->held > s->held / 8 ? size - s->held : s->held / 8;
-    step = (step + c->grain - 1) / c->grain * c->grain;
+    size_t step = (size - s->held + c->grain - 1) / c->grain * c->grain;
     if (step > s->reserved - s->held) step = s->reserved - s->held;
     if (s->held + step < size) { fputs("card: a span passes the card's memory\n", stderr); exit(1); }
     if (!c->library) {
@@ -236,11 +241,7 @@ size_t card_hold(Card *c, u64 at, size_t size) {
         check(cu.create(&h, step, &p, 0), "cuMemCreate");
         check(cu.map(s->at + s->held, step, 0, h, 0), "cuMemMap");
         check(cu.access(s->at + s->held, step, &a, 1), "cuMemSetAccess");
-        if (s->n == s->cap) {
-            s->cap = s->cap ? 2 * s->cap : 16;
-            s->chunk = realloc(s->chunk, s->cap * sizeof *s->chunk), s->size = realloc(s->size, s->cap * sizeof *s->size);
-            if (!s->chunk || !s->size) { fputs("card: out of memory\n", stderr); exit(1); }
-        }
+        s->chunk = more(s->chunk, s->n + 1u, sizeof *s->chunk), s->size = more(s->size, s->n + 1u, sizeof *s->size);
         s->chunk[s->n] = h, s->size[s->n++] = step;
     }
     return s->held += step;
@@ -252,7 +253,7 @@ void card_unspan(Card *c, u64 at) {
     else {
         card_wait(c);
         size_t off = 0;
-        for (u32 j = 0; j < s->n; off += s->size[j], j++) check(cu.unmap(s->at + off, s->size[j]), "cuMemUnmap"), check(cu.release(s->chunk[j]), "cuMemRelease");
+        for (size_t j = 0; j < s->n; off += s->size[j], j++) check(cu.unmap(s->at + off, s->size[j]), "cuMemUnmap"), check(cu.release(s->chunk[j]), "cuMemRelease");
         check(cu.unreserve(s->at, s->reserved), "cuMemAddressFree");
     }
     free(s->chunk), free(s->size);
@@ -296,31 +297,60 @@ void card_fetch(Card *c, void *to, u64 at, size_t size) {
     else check(cu.fetch(to, at, size, NULL), "cuMemcpyDtoHAsync");
 }
 
+/* Marks are numbered in the order they are made, and the card reaches them in that order, so reaching one reaches every mark before
+ * it: their events go back to `idle`. A mark is given an idle event, or a new one where none is idle. */
 u32 card_mark(Card *c) {
-    u32 m = c->marks++ % MARKS;
-    if (c->library) check(cu.record(c->mark[m], NULL), "cuEventRecord");
-    return m;
+    if (!c->library) return c->marks++;
+    Handle e;
+    if (c->idles) e = c->idle[--c->idles];
+    else check(cu.event(&e, UNTIMED), "cuEventCreate");
+    check(cu.record(e, NULL), "cuEventRecord");
+    c->pending = more(c->pending, c->pendings + 1u, sizeof *c->pending), c->pending[c->pendings++] = e;
+    return c->marks++;
 }
 
 void card_reached(Card *c, u32 mark) {
-    if (c->library) check(cu.reached(c->mark[mark % MARKS]), "cuEventSynchronize");
+    u32 k = mark - c->reached;                            /* how far past the first mark not yet reached; a mark reached before is
+                                                           * at least `pendings` past it, its distance counted round the word */
+    if (!c->library || k >= c->pendings) return;
+    check(cu.reached(c->pending[k]), "cuEventSynchronize");
+    size_t done = (size_t)k + 1u;
+    c->idle = more(c->idle, c->idles + done, sizeof *c->idle), memcpy(c->idle + c->idles, c->pending, done * sizeof *c->pending);
+    memmove(c->pending, c->pending + done, (c->pendings - done) * sizeof *c->pending);
+    c->idles += done, c->pendings -= done, c->reached = mark + 1u;
 }
 
 void card_wait(Card *c) {
     if (c->library) check(cu.wait(), "cuCtxSynchronize");
 }
 
-void card_launch(Card *c, const char *kernel, u32 blocks, u32 threads, void **args) {
+/* A kernel is found the first time it is asked for, and the card is asked then how many of its lanes to a block keep the most of
+ * its processors busy, given what the kernel itself takes (registers, memory), and how many lanes that is at once. */
+static const Kernel *kernel_of(Card *c, const char *name) {
+    for (size_t k = 0; k < c->kernels; k++)
+        if (!strcmp(c->kernel[k].name, name)) return &c->kernel[k];
+    Handle f = NULL;
+    for (size_t m = 0; m < c->modules && !f; m++)
+        if (cu.function(&f, c->module[m], name)) f = NULL;
+    unsigned grid = 0, block = 0;
+    if (f) check(cu.occupancy(&grid, &block, f, NULL, 0, 0), name);
+    if (!grid || !block) { fprintf(stderr, "card: no kernel %s the card can run in the loaded modules\n", name); exit(1); }
+    c->kernel = more(c->kernel, c->kernels + 1u, sizeof *c->kernel);
+    c->kernel[c->kernels] = (Kernel){strdup(name), f, block, grid * block};
+    return &c->kernel[c->kernels++];
+}
+
+u32 card_breadth(Card *c, const char *kernel) { return c->library ? kernel_of(c, kernel)->breadth : 1u; }
+
+void card_run(Card *c, const char *kernel, u32 lanes, void **args) {
+    if (!lanes) return;
     if (!c->library) {                                    /* the stand-in: every lane in turn, on this core */
-        u32 k = 0;
-        while (k < c->modules && strcmp(c->lane[k]->name, kernel)) k++;
-        if (k == c->modules) { fprintf(stderr, "card: the stand-in holds no kernel %s\n", kernel); exit(1); }
-        for (u64 lane = 0; lane < (u64)blocks * threads; lane++) card_lane = (u32)lane, c->lane[k]->lane(args);
+        size_t k = 0;
+        while (k < c->lanes && strcmp(c->lane[k]->name, kernel)) k++;
+        if (k == c->lanes) { fprintf(stderr, "card: the stand-in holds no kernel %s\n", kernel); exit(1); }
+        for (u32 lane = 0; lane < lanes; lane++) card_lane = lane, c->lane[k]->lane(args);
         return;
     }
-    Handle f = NULL;
-    for (u32 m = 0; m < c->modules && !f; m++)
-        if (cu.function(&f, c->module[m], kernel)) f = NULL;
-    if (!f) { fprintf(stderr, "card: no kernel %s in the loaded modules\n", kernel); exit(1); }
-    check(cu.launch(f, blocks, 1, 1, threads, 1, 1, 0, NULL, args, NULL), kernel);
+    const Kernel *k = kernel_of(c, kernel);
+    check(cu.launch(k->f, lanes / k->block + (lanes % k->block != 0), 1, 1, k->block, 1, 1, 0, NULL, args, NULL), kernel);
 }
