@@ -561,12 +561,14 @@ ON, BACK = 1, -1     # a navigator's hand: on round the clock, or back across it
 def navigate(lines, prompt, navigators=True, d=64, most=12):
     """Experiment 11, proposed: the return. Experiment 4's clock with the experimenter's hands taken away. The clock ring C of d
     rests is moved one place by each symbol heard or written, and each place it comes to takes a contact reaching the symbol
-    heard next (experiment 4), so a place holds the passage's next unit. Beside the clock's brush stand navigators. A navigator
+    heard next (experiment 4). Each symbol's count waits on the place the brush stood on when it came, until the brush comes
+    round to that place again: what lies on a place is the passage's unit there, one turn long, while the place's reach is what
+    lines 5 and 6 kept there over turns. Beside the clock's brush stand navigators. A navigator
     (t, a, hand) stands where its landmark a's unit is read: the place the clock's brush stood on when a arrived, so nothing is
     searched for, the brush was there. From the arrival of its trigger t it moves one place for each arrival, in its hand; with
     t = a and the hand back it is set at that arrival itself. Back is the reflection: each step is forward in time and back
-    across the places. The place it comes to holds a unit, and its count lands on that unit, or where line 6 moved that unit's
-    landing. Lines 5 and 6 judge it as a contact: one place more deep where the world came to its landing, one less where it
+    across the places. What lies on the place it comes to is its read, and its count lands on that unit, or where line 6 moved
+    that unit's landing. Lines 5 and 6 judge it as a contact: one place more deep where the world came to its landing, one less where it
     did not, at nought let go; a landing worn to nought reaches the symbol the world came to; a wrong turn ends its walk until
     its trigger comes again. Every navigator over the symbols heard stands, at depth one: no menu and no draw. Writing: the
     landing of the deepest navigator sets the brush, and she stops at a line's end. Returned: what she writes after hearing the
@@ -578,9 +580,10 @@ def navigate(lines, prompt, navigators=True, d=64, most=12):
     seen, stand, walk, depth, moved, landed = [], {}, {}, {}, {}, []
     order = lambda v: (seen.index(v[0]), seen.index(v[1]), v[2] == BACK)   # navigators by when their symbols were first heard
 
+    lies = {}                                                   # each place: the symbol whose count waits there
+
     def unit(q):
-        c = n.out.get((("C", q % d), None))
-        return max(c.order, key=lambda p: (c.depth[p], -c.order.index(p)))[1] if c and c.order else None
+        return lies.get(q % d)
 
     def arrive(x, learn):
         if learn:
@@ -600,6 +603,7 @@ def navigate(lines, prompt, navigators=True, d=64, most=12):
                 if p[0] == WORLD:
                     c.wait[p] = 0
         before = n.brush["C"]
+        lies[before] = x                                        # the count that waited here met the brush a turn ago; this one waits
         if learn:
             n.send(drive)
             p = ("C", n.brush["C"])

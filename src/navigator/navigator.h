@@ -2,9 +2,10 @@
  *
  * A navigator (t, a, hand) stands where a ring's brush stood when its landmark a's unit was read, and from the arrival of its trigger
  * t it moves one place for each arrival, on round the ring or back across it (the hand). With t = a and the hand back it is set at
- * that arrival itself: the reflection, set at its own junction. The place it comes to holds a unit (what that place reaches), and
- * its count lands on that unit, or where line 6 moved that unit's landing. Lines 5 and 6 judge it as a contact at the boundary: its
- * depth is one more where the world came to its landing and one less where it did not, and so is the depth of the landing it used;
+ * that arrival itself: the reflection, set at its own junction. What lies on the place it comes to is its read: the unit whose
+ * count waits there, heard when the ring's brush last stood on it. Its count lands on that unit, or where line 6 moved that unit's
+ * landing. Lines 5 and 6 judge it as a contact at the boundary: its depth is one more where the world came to its landing and one
+ * less where it did not, and so is the depth of the landing it used;
  * a landing worn to nothing lands where the world came instead; a miss ends its walk until its trigger comes again; at nought it is
  * let go. Every navigator over the symbols heard stands, at depth one.
  *
@@ -23,7 +24,7 @@ typedef uint64_t u64;
 enum { NAV_NONE = UINT32_MAX };
 
 /* One arrival: triggers, then every walking navigator moves and lands. stand: where each symbol's unit was read (before this
- * arrival); unit: what each place of the ring holds, a symbol, or NAV_NONE. */
+ * arrival); unit: what lies on each place of the ring, a symbol, or NAV_NONE. */
 typedef struct {
     u32 *depth, *walk, *read, *landed; const u32 *to, *stand, *unit; u32 k, d, x, before, lanes;
 } NavArrive;

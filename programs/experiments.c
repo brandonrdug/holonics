@@ -278,22 +278,12 @@ static void address(char *out, const char *text, u32 back, u32 twice, const char
 
 /* Experiment 11, proposed: the return (reference/derive.py navigate; src/navigator). Experiment 4's clock of d places with the
  * experimenter's hands taken away: each symbol heard or written moves it one place, and the place it comes to takes a contact
- * reaching the symbol heard next, so a place holds the passage's next unit. Beside its brush stand the navigators, each walking the
- * clock in its hand; the deepest one's landing is what she writes, and she stops at a line's end. The navigators run where the
- * card is, the clock where the step runs; the units of the clock's places cross between them. */
+ * reaching the symbol heard next (experiment 4). Each symbol's count waits on the place the brush stood on when it came, until the
+ * brush comes round to it again: what lies on a place is the passage's unit there, one turn long, and it is what a navigator reads.
+ * Beside the brush stand the navigators, each walking the clock in its hand; the deepest one's landing is what she writes, and she
+ * stops at a line's end. The navigators run where the card is, the clock where the step runs; what lies on the clock's places
+ * crosses between them. */
 typedef struct { Clock k; Navs v; u32 d, navigators; } Return;
-
-static void units(Return *r) {          /* what each place of the clock reaches: its deepest reach, the first among equals */
-    Net *n = &r->k.n;
-    for (u32 q = 0; q < r->d; q++) {
-        u32 c = n->place[n->ring[r->k.C].base + q].out, best = NONE, deepest = 0, m = c == NONE ? 0 : net_wiring(n, c).n;
-        for (u32 j = 0; j < m; j++) {
-            Reach h = net_reached(n, c, j);
-            if (best == NONE || h.depth > deepest) best = h.at, deepest = h.depth;
-        }
-        r->v.unit[q] = best == NONE ? NAV_NONE : nav_symbol(&r->v, best);
-    }
-}
 
 static void arrive(Return *r, unsigned char x, u32 learn) {
     Net *n = &r->k.n;
@@ -306,7 +296,7 @@ static void arrive(Return *r, unsigned char x, u32 learn) {
     if (learn) strike(&r->k);
     else n->ring[r->k.C].brush = before + 1 == r->d ? 0 : before + 1;
     if (!r->navigators) return;
-    units(r);
+    r->v.unit[before] = nav_symbol(&r->v, x);     /* the count that waited here met the brush a turn ago; this one waits */
     nav_arrive(&r->v, x, before);
 }
 
