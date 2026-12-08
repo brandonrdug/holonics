@@ -557,6 +557,7 @@ def address(parts, rule="steady", d=35, back=False):
 
 
 ON, BACK = 1, -1     # a navigator's hand: on round the clock, or back across it
+UNITS = (1, 2)       # a navigator's own clock: the places it reads on before it carries one unit in its hand
 TURN = "turn"        # the world lets the brush go: a moment of the boundary, no symbol, nothing heard and no count entering
 MEET = "meet"        # what a walk reads on the far end of its passage
 
@@ -566,11 +567,12 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False):
     rests is moved one place by each symbol heard or written, and each place it comes to takes a contact reaching the symbol heard
     next (experiment 4), so a place holds the passage's next unit. `script` is what the world does: a symbol it sets, or TURN, where
     it lets the brush go. A turn is no symbol: the clock does not move, nothing is judged, and what waited is judged by the next
-    symbol set. After the script's last turn she writes. Beside the clock's brush stand navigators. A navigator (t, a, hand) covers
+    symbol set. After the script's last turn she writes. Beside the clock's brush stand navigators. A navigator (t, a, hand, L) covers
     the passage between the place the clock's brush stood on when its landmark a came and the place where its trigger t (a symbol,
     or a turn) arrives, so nothing is searched for: on, it is set at the landmark's place and walks round toward the trigger's; back,
     it is set at the trigger's place and walks back toward the landmark's, each step forward in time and back across the places. It
-    is the same object in either hand. It moves one place for each arrival. What lies on the place it comes to is its read: the
+    is the same object in either hand. It reads one place for each arrival on its own clock: L places on, then a carry of one unit
+    of L places in its hand, its far end where the next unit does not fit (UNITS). What lies on the place it comes to is its read: the
     symbol whose count was left there when the clock last stood on it, heard or written, which the next lap replaces and nothing
     deepens; its count lands on that unit, or where line 6 moved that unit's landing. On the far end of its passage (`meet`) it
     reads the meeting instead and its walk ends; the meeting's read holds no road until a walk that comes to it founds one where the
@@ -595,7 +597,7 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False):
     seen, stand, walk, at, depth, moved, landed, left = [], {}, {}, {}, {}, {}, {}, {}
     hits, last, key, junction, entry = {}, {}, {}, {}, [None]   # hits since set; each trigger's last instance; the entry
     closed = {}                                                 # a walk that came to its meeting since it was set
-    order = lambda v: (seen.index(v[0]), seen.index(v[1]), v[2] == BACK)   # navigators by when their symbols were first heard
+    order = lambda v: (seen.index(v[0]), seen.index(v[1]), v[2] == BACK, v[3])   # navigators by when their symbols were first heard
 
     def unit(q):
         if not reach:
@@ -660,26 +662,30 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False):
         set_now, feat = [], []
         for a in seen:
             for hand in (ON, BACK):
-                v = (x, a, hand)
-                if a in stand:                                  # set whatever its depth over the passage from a's place to x's,
-                    walk[v], at[v] = (stand[a], before) if hand == ON else (before, stand[a])   # in its hand
+                if a not in stand:
+                    continue
+                for L in UNITS:                                 # set whatever its depth over the passage from a's place to x's,
+                    v = (x, a, hand, L)                         # in its hand, in units of L places each read on
+                    walk[v], at[v] = 0, (stand[a] if hand == ON else before, (before - stand[a]) % d or d)
                     closed[v] = False
                     set_now.append(v)
-                    h = unit(stand[a] + hand)
-                    if h is not None:
-                        feat.append(((a, hand), h))             # her read beside landmark a's place, in a's hand
+                h = unit(stand[a] + hand)
+                if h is not None:
+                    feat.append(((a, hand), h))                 # her read beside landmark a's place, in a's hand
         stand[x] = before
         last[x] = (set_now, feat)
         for v in set_now:
             hits[v] = 0
         for v in (sorted(walk, key=order) if x != TURN else set_now):   # a turn moves no place: only the navigators it sets step,
             landed.pop(v, None)                                         # each with its one landing
-            walk[v] = (walk[v] + v[2]) % d
-            if meet and walk[v] == at[v]:
+            L, (o, span) = v[3], at[v]
+            j, ph = divmod(walk[v], L)                                  # its own clock: unit j, place ph within it
+            walk[v] += 1
+            if meet and (j + 1) * L > span - 1:                         # the next unit does not fit in the passage
                 landed[v] = (MEET, moved.get((v, MEET), (MEET, 1))[0])
                 walk.pop(v)
                 continue
-            u = unit(walk[v])
+            u = unit(o + j * L + ph + 1 if v[2] == ON else o - (j + 1) * L + ph)
             if u is not None:
                 landed[v] = (u, moved.get((v, u), (u, 1))[0])
         lands = set(landed)                                     # a meeting is a landing: it is judged by the next symbol
@@ -871,14 +877,14 @@ def returns():
     """Experiment 11's lines. The world says an item, lets the brush go, and says the item again, or reversed, and a line's end;
     twelve such lines, each once; then an item never heard, and it lets the brush go. Beside the navigators: the clock without
     them; the same lines heard unbroken, the world never letting go until the prompt; walks that do not meet their trigger; the
-    boundary alone, as the law stands; and copies and reverses heard mixed, which one navigator cannot tell apart."""
+    boundary alone, as the law stands; and copies and reverses heard mixed, told apart by the entry."""
     items = ["cat", "dog", "sun", "map", "hen", "rib", "fox", "jug", "kelp", "wand", "bird", "plum"]
     unseen = ["vex", "quiz", "yak", "zeb", "glow", "nib", "tusk", "drop", "whisk", "q"]
     say = lambda s: s.replace("\n", "/")
     sym = lambda x: "turn" if x == TURN else "meet" if x == MEET else say(chr(x))
 
     def name(v):
-        return f"({sym(v[0])} {sym(v[1])} {'on' if v[2] == ON else 'back'})"
+        return f"({sym(v[0])} {sym(v[1])} {'on' if v[2] == ON else 'back'} {v[3]})"
 
     def whole(wrote, f):
         return sum(o == f(w) + "\n" for o, w in zip(wrote, unseen))
