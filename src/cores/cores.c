@@ -129,8 +129,6 @@ Crew *crew_open(size_t want) {
 
 size_t crew_size(const Crew *c) { return c ? c->n : 1; }
 
-size_t crew_cpu(const Crew *c, size_t core) { return c ? c->cpu[core] : 0; }
-
 void crew_run(Crew *c, size_t parts, Part *part, void *ctx) { crew_weighed(c, parts, NULL, part, ctx); }
 
 void crew_weighed(Crew *c, size_t parts, Weight *before, Part *part, void *ctx) {

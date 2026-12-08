@@ -829,20 +829,6 @@ static void meet(Net *n, Core *h, size_t r, size_t at, size_t born) {
 
 void net_meet(Net *n, size_t r, size_t at) { meet(n, n->core, r, at, 0); }
 
-/* Line 5, for the one contact c whose counts landed at l when the brush of ring r came to `at` (wiring.h). The cores' phases
- * shape the pool for all they judge before; a call on its own, for itself. */
-static void wear_one(Net *n, size_t c, const Landing *l, size_t nl, size_t r, size_t at) {
-    if (!n->learn) return;
-    const Ring *g = &n->ring[r];
-    word *R = reaches(n, c);
-    Wiring k = wiring_of(n, c);
-    wire_wear(&k, &n->shape, R, l, nl, r, g->len, g->world, at);
-    wiring_to(n, c, &k);
-    told(n, c);
-}
-
-void net_wear(Net *n, size_t c, const Landing *l, size_t nl, size_t r, size_t at) { shaped(n, 1), wear_one(n, c, l, nl, r, at); }
-
 /* Lines 5 and 6. */
 static void judge_one(Net *n, size_t c, const Landing *l, size_t nl, size_t r, size_t at) {
     if (!n->learn) return;
