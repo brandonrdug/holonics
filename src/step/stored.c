@@ -53,6 +53,8 @@ u64 net_store(Net *n, const char *path) {
     }
     Reach *reach = pool(n->nreach, sizeof *reach);    /* the reach pool read whole as each contact holds it; room none holds is nought */
     net_unpacked(n, reach);
+    Wiring *wiring = pool(n->ncontacts, sizeof *wiring);
+    net_unwired(n, wiring);
     for (u32 j = 0; j < n->inflight; j++) queue[j] = n->queue[(n->head + j) & (n->queuecap - 1)];
     WORD(s, "net.learn", n->learn), WORD(s, "net.frames", n->frames), WORD(s, "net.regions", n->regions);
     WORD(s, "net.defer", n->defer), WORD(s, "net.segno", n->segno), WORD(s, "net.piles", n->piles);
@@ -71,9 +73,9 @@ u64 net_store(Net *n, const char *path) {
     PUT(s, "contact.ring", n->contact, C, ring), PUT(s, "contact.turn", n->contact, C, turn);
     PUT(s, "contact.places", n->contact, C, view.places), PUT(s, "contact.deepest", n->contact, C, view.deepest);
     PUT(s, "contact.passed", n->contact, C, passed), store_put(s, "contact.mark", C, n->mark, 4, 4);
-    PUT(s, "wiring.first", n->wiring, C, first), PUT(s, "wiring.n", n->wiring, C, n), PUT(s, "wiring.cap", n->wiring, C, cap);
-    PUT(s, "wiring.i", n->wiring, C, i), PUT(s, "wiring.held", n->wiring, C, held), WORD(s, "net.framed", n->framed);
-    PUT(s, "wiring.deepest", n->wiring, C, deepest), PUT(s, "wiring.changed", n->wiring, C, changed);
+    PUT(s, "wiring.first", wiring, C, first), PUT(s, "wiring.n", wiring, C, n), PUT(s, "wiring.cap", wiring, C, cap);
+    PUT(s, "wiring.i", wiring, C, i), PUT(s, "wiring.held", wiring, C, held), WORD(s, "net.framed", n->framed);
+    PUT(s, "wiring.deepest", wiring, C, deepest), PUT(s, "wiring.changed", wiring, C, changed), WORD(s, "net.counting", n->counting);
     u32 Q = n->nreach;
     PUT(s, "reach.ring", reach, Q, ring), PUT(s, "reach.at", reach, Q, at), PUT(s, "reach.depth", reach, Q, depth);
     PUT(s, "reach.gap", reach, Q, gap), PUT(s, "reach.noted", reach, Q, noted), PUT(s, "reach.taken", reach, Q, taken);
@@ -83,7 +85,7 @@ u64 net_store(Net *n, const char *path) {
     PUT(s, "pool.ring", n->pool, n->npool, ring), PUT(s, "pool.at", n->pool, n->npool, at), PUT(s, "pool.count", n->pool, n->npool, count);
     store_put(s, "seen", n->nseen, n->seen, 4, 4);
     u64 octets = store_close(s);
-    free(waits), free(roads), free(spare), free(limbs), free(wait), free(road), free(turn), free(queue), free(reach);
+    free(waits), free(roads), free(spare), free(limbs), free(wait), free(road), free(turn), free(queue), free(reach), free(wiring);
     return octets;
 }
 
@@ -124,14 +126,15 @@ u64 net_load(Net *n, const char *path) {
     GET(s, "place.lying", n->place, P, lying), GET(s, "place.stray", n->place, P, stray), GET(s, "place.out", n->place, P, out);
     GET(s, "place.since", n->place, P, since), GET(s, "place.wait", n->place, P, wait), GET(s, "place.road", n->place, P, road);
     GET(s, "place.roads", n->place, P, roads);
-    n->contact = pool(C, sizeof *n->contact), n->wiring = pool(C, sizeof *n->wiring), n->mark = pool(C, 4);
-    n->ncontacts = n->contactcap = n->wiringcap = n->markcap = C;
+    n->contact = pool(C, sizeof *n->contact), n->mark = pool(C, 4);
+    n->ncontacts = n->contactcap = n->markcap = C;
+    Wiring *wiring = pool(C, sizeof *wiring);
     GET(s, "contact.ring", n->contact, C, ring), GET(s, "contact.turn", n->contact, C, turn);
     GET(s, "contact.places", n->contact, C, view.places), GET(s, "contact.deepest", n->contact, C, view.deepest);
     GET(s, "contact.passed", n->contact, C, passed), store_get(s, "contact.mark", C, n->mark, 4, 4);
-    GET(s, "wiring.first", n->wiring, C, first), GET(s, "wiring.n", n->wiring, C, n), GET(s, "wiring.cap", n->wiring, C, cap);
-    GET(s, "wiring.i", n->wiring, C, i), GET(s, "wiring.held", n->wiring, C, held), READ(s, "net.framed", n->framed);
-    GET(s, "wiring.deepest", n->wiring, C, deepest), GET(s, "wiring.changed", n->wiring, C, changed);
+    GET(s, "wiring.first", wiring, C, first), GET(s, "wiring.n", wiring, C, n), GET(s, "wiring.cap", wiring, C, cap);
+    GET(s, "wiring.i", wiring, C, i), GET(s, "wiring.held", wiring, C, held), READ(s, "net.framed", n->framed);
+    GET(s, "wiring.deepest", wiring, C, deepest), GET(s, "wiring.changed", wiring, C, changed), READ(s, "net.counting", n->counting);
     u32 Q = fits(store_count(s, "reach.ring"), "the reach pool");
     Reach *reach = pool(Q, sizeof *reach);
     GET(s, "reach.ring", reach, Q, ring), GET(s, "reach.at", reach, Q, at), GET(s, "reach.depth", reach, Q, depth);
@@ -148,8 +151,9 @@ u64 net_load(Net *n, const char *path) {
     n->nseen = n->seencap = fits(store_count(s, "seen"), "the places seen"), n->seen = pool(n->nseen, 4);
     store_get(s, "seen", n->nseen, n->seen, 4, 4);
     u64 octets = store_end(s);
+    net_wired(n, wiring);
     net_packed(n, reach, Q);
-    free(waits), free(roads), free(spare), free(limbs), free(wait), free(road), free(turn), free(reach);
+    free(waits), free(roads), free(spare), free(limbs), free(wait), free(road), free(turn), free(reach), free(wiring);
     return octets;
 }
 
