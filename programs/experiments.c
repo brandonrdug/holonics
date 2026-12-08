@@ -23,6 +23,7 @@
 #define _POSIX_C_SOURCE 200809L
 #include "navigator/navigator.h"
 #include "places/places.h"
+#include "pieces/pieces.h"
 #include "step/step.h"
 #include "store/store.h"
 
@@ -1200,6 +1201,164 @@ static void places_lines(void) {
     free(script);
 }
 
+/* Experiment 13 (reference/PIECES.txt): a line's pieces, keyed by the piece that starts their clause, in a made-up language. */
+static const char *const pc_nouns[6][2] = {{"bim", "bima"}, {"dak", "daku"}, {"fep", "fepi"}, {"gol", "golo"}, {"hun", "huna"},
+                                           {"jat", "jati"}};
+static const char *const pc_own[6][3] = {{"ravi", "rav", "ravo"}, {"seli", "sel", "selo"}, {"tumi", "tum", "tumo"},
+                                         {"ravi", "rav", "ravo"}, {"wexi", "wex", "wexo"}, {"seli", "sel", "selo"}};
+static const char *const pc_on[6][2] = {{"kepi", "kep"}, {"lomi", "lom"}, {"kepi", "kep"}, {"nuri", "nur"}, {"lomi", "lom"},
+                                        {"pazi", "paz"}};
+static const char *const pc_dets[2][2] = {{"ko", "ta"}, {"mu", "ri"}}, *const pc_adjs[3] = {"vel", "zor", "quim"};
+static const char *const pc_preps[2] = {"ad", "ib"};
+
+typedef struct { char w[160], a[64]; } PcLine;
+
+static void word(char *to, const char *x) { strcat(to, *to ? " " : ""), strcat(to, x); }
+
+static void pc_phrase(char *to, u32 i, u32 n, u32 num) {   /* a determiner, an adjective on two of three pairs of lines, the noun */
+    word(to, pc_dets[num][i % 2]);
+    if ((i / 2) % 3) word(to, pc_adjs[(i / 6) % 3]);
+    word(to, pc_nouns[n][num]);
+}
+
+static PcLine pc_agree(u32 i, u32 k) {
+    PcLine L = {"", ""};
+    u32 n = (5 * i) % 6, num = (i / 6) % 2;
+    pc_phrase(L.w, i, n, num);
+    for (u32 j = 0; j < k; j++) word(L.w, pc_preps[(i + j) % 2]), pc_phrase(L.w, i + 2 * j + 1, (n + 1 + 2 * j + i) % 6, (num + j + 1) % 2);
+    word(L.a, pc_own[n][num]);
+    return L;
+}
+
+static PcLine pc_tense(u32 i, u32 k) {
+    PcLine A = pc_agree(i + 7, k), L = {"", ""};
+    u32 n = (5 * (i + 7)) % 6, num = ((i + 7) / 6) % 2, t = i % 2;
+    word(L.w, t ? "nu" : "pa"), word(L.w, A.w), word(L.a, t ? pc_own[n][num] : pc_own[n][2]);
+    return L;
+}
+
+static PcLine pc_nest(u32 i, u32 k) {
+    PcLine L = {"", ""};
+    u32 ns[8][2];
+    for (u32 j = 0; j <= k; j++) ns[j][0] = (5 * i + 3 * j) % 6, ns[j][1] = (i + j) % 2;
+    pc_phrase(L.w, i, ns[0][0], ns[0][1]);
+    for (u32 j = 1; j <= k; j++) word(L.w, "xe"), pc_phrase(L.w, i + j, ns[j][0], ns[j][1]);
+    for (u32 j = k; j >= 1; j--) word(L.a, pc_on[ns[j][0]][ns[j][1]]);
+    word(L.a, pc_own[ns[0][0]][ns[0][1]]);
+    return L;
+}
+
+static PcLine pc_plural(u32 i, u32 n, u32 m) {   /* "plo", a singular phrase, its noun's verb on another, a singular phrase */
+    PcLine L = {"", ""};
+    word(L.w, "plo"), word(L.w, pc_dets[0][i % 2]), word(L.w, pc_nouns[n][0]), word(L.w, pc_on[n][0]);
+    word(L.w, pc_dets[0][(i + 1) % 2]), word(L.w, pc_nouns[m][0]);
+    word(L.a, pc_dets[1][i % 2]), word(L.a, pc_nouns[n][1]), word(L.a, pc_on[n][1]), word(L.a, pc_dets[1][(i + 1) % 2]);
+    word(L.a, pc_nouns[m][1]);
+    return L;
+}
+
+static int by_string(const void *x, const void *y) { return strcmp(*(char *const *)x, *(char *const *)y); }
+
+static void pieced(const u32 *script, u32 ns, const char *label, u32 worn, u32 splitting, u32 cut, u32 writes, PcLine (*prompts)[8],
+                   Pieces *keep) {
+    static const char *const kinds[4] = {"agree", "tense", "nest", "plural"};
+    Pieces P;
+    pc_init(&P, 48, 4096, 1024, worn, splitting, cut, net_card);
+    for (u32 i = 0; i < ns; i++) pc_hear(&P, script[i]);
+    char counts[4][24];
+    for (u32 o = 0; o < 4; o++) {
+        char wrote[1024] = "";
+        u32 whole = 0, at = 0;
+        for (u32 i = 0; i < 8; i++) {
+            u32 pr[160], n = 0, got[96];
+            for (u32 j = 0; prompts[o][i].w[j]; j++) pr[n++] = (unsigned char)prompts[o][i].w[j];
+            u32 m = pc_write(&P, pr, n, got, 96);
+            char w[100] = "", want[72];
+            u32 wl = 0;
+            if (m != PC_NONE)
+                for (u32 j = 0; j < m; j++) w[wl++] = (char)got[j];
+            w[wl] = 0;
+            u32 lo = 0;
+            while (w[lo] == '\n') lo++;
+            while (wl > lo && w[wl - 1] == '\n') w[--wl] = 0;
+            if (!w[lo]) snprintf(w, sizeof w, "-"), lo = 0;
+            snprintf(want, sizeof want, " %s", prompts[o][i].a);
+            whole += !strcmp(w + lo, want);
+            at += (u32)snprintf(wrote + at, sizeof wrote - at, "%s%s", i ? "|" : "", w + lo);
+        }
+        snprintf(counts[o], sizeof counts[o], "%s%u/8", kinds[o], whole);
+        if (writes) fprintf(out, "pieces %s %s whole=%u/8 wrote=%s\n", label, kinds[o], whole, wrote);
+    }
+    if (!writes) fprintf(out, "pieces %s whole %s %s %s %s\n", label, counts[0], counts[1], counts[2], counts[3]);
+    if (keep) *keep = P;
+    else pc_free(&P);
+}
+
+static void pieces_lines(void) {
+    PcLine lines[144], prompts[4][8];
+    u32 nl = 0;
+    for (u32 i = 0; i < 36; i++) {
+        lines[nl++] = pc_agree(i, i % 3), lines[nl++] = pc_tense(i, i % 2), lines[nl++] = pc_nest(i, 1 + i % 2);
+        lines[nl++] = pc_plural(i, i % 6, (i % 6 + 1 + (i / 6) % 3) % 6);
+    }
+    u32 *script = malloc(2 * 144 * 256 * sizeof *script), ns = 0;
+    for (u32 t = 0; t < 2; t++)
+        for (u32 i = 0; i < nl; i++) {
+            for (u32 j = 0; lines[i].w[j]; j++) script[ns++] = (unsigned char)lines[i].w[j];
+            script[ns++] = PC_TURN, script[ns++] = ' ';
+            for (u32 j = 0; lines[i].a[j]; j++) script[ns++] = (unsigned char)lines[i].a[j];
+            script[ns++] = '\n';
+        }
+    for (u32 i = 0; i < 8; i++) prompts[0][i] = pc_agree(40 + i, 3), prompts[1][i] = pc_tense(41 + i, 2), prompts[2][i] = pc_nest(43 + i, 3);
+    u32 np = 0;
+    for (u32 n = 0; n < 6; n++)
+        for (u32 m = 0; m < 6 && np < 8; m++) {
+            u32 heard = 0;
+            for (u32 i = 0; i < 36; i++) heard |= i % 6 == n && (i % 6 + 1 + (i / 6) % 3) % 6 == m;
+            if (!heard) prompts[3][np] = pc_plural(np, n, m), np++;
+        }
+    char *body = NULL;
+    size_t bsize = 0;
+    FILE *keep = out;
+    out = open_memstream(&body, &bsize);
+    Pieces P;
+    pieced(script, ns, "heard", 0, 1, 0, 1, prompts, &P);
+    fclose(out), out = keep;
+    char text[64], *names[1024], one[4];
+    u32 nn = 0, kept, contradicted;
+    for (u32 x = 1; x < P.npieces; x++)
+        if (pc_count(&P, x, 0) && pc_count(&P, x, 0) == pc_count(&P, x, 1)) {
+            u32 t = pc_text(&P, x, text, 63);
+            text[t] = 0, names[nn++] = strdup(text);
+        }
+    qsort(names, nn, sizeof *names, by_string);
+    pc_keys(&P, &kept, &contradicted);
+    fprintf(out, "pieces separator='%s' splitters=", shown(pc_separator(&P), one));
+    for (u32 i = 0; i < nn; i++) fprintf(out, "%s%s", i ? "," : "", names[i]), free(names[i]);
+    fprintf(out, " keys kept=%u contradicted=%u lines=%u\n", kept, contradicted, 2 * nl);
+    nn = 0;
+    for (u32 f = 1; f < P.npieces; f++) {
+        u32 way = pc_way_of(&P, f);
+        if (way == PC_NONE) continue;
+        u32 t = pc_text(&P, f, text, 63);
+        text[t] = 0;
+        char row[128];
+        snprintf(row, sizeof row, "%s=%s %u/%u", text, way == PC_EACH ? "each" : "slot", pc_count(&P, f, 3 + 2 * way),
+                 pc_count(&P, f, 2 + 2 * way));
+        names[nn++] = strdup(row);
+    }
+    qsort(names, nn, sizeof *names, by_string);
+    fputs("pieces ways", out);
+    for (u32 i = 0; i < nn; i++) fprintf(out, " %s", names[i]), free(names[i]);
+    fputc('\n', out);
+    fputs(body, out), free(body);
+    pc_free(&P);
+    pieced(script, ns, "worn", 1, 1, 0, 0, prompts, NULL);
+    pieced(script, ns, "one_clause", 0, 0, 0, 0, prompts, NULL);
+    pieced(script, ns, "second_symbol", 0, 1, 1, 0, prompts, NULL);
+    free(script);
+}
+
 int main(int argc, char **argv) {
     out = stdout;
     if (argc > 1 && !strcmp(argv[1], "regions")) net_regions = 1, argc--, argv++;
@@ -1212,7 +1371,7 @@ int main(int argc, char **argv) {
         net_card = !strcmp(argv[1], "card=here") ? card_here() : card_open(&why);
         if (!net_card) return fprintf(stderr, "experiments: no card: %s\n", why), 2;
         card_load(net_card, "step", step_lanes), card_load(net_card, "navigator", navigator_lanes);
-        card_load(net_card, "places", places_lanes), argc--, argv++;
+        card_load(net_card, "places", places_lanes), card_load(net_card, "pieces", pieces_lanes), argc--, argv++;
         fprintf(stderr, "card=%s\n", card_name(net_card));
     }
     if (argc > 1 && !strncmp(argv[1], "trip=", 5)) net_trip = argv[1] + 5, argc--, argv++; /* every network to a store and back */
@@ -1226,6 +1385,7 @@ int main(int argc, char **argv) {
     if (argc == 2 && !strcmp(argv[1], "return")) { returns(), moves(); return 0; }
     if (argc == 2 && !strcmp(argv[1], "kept")) { keeps(); return 0; }
     if (argc == 2 && !strcmp(argv[1], "places")) { places_lines(); return 0; }
+    if (argc == 2 && !strcmp(argv[1], "pieces")) { pieces_lines(); return 0; }
     if (argc == 2 && !strcmp(argv[1], "scale")) { scale(8, 32, 0); return 0; }
     if (argc == 3 && !strcmp(argv[1], "scale")) {
         u32 w = (u32)atoi(argv[2]);
