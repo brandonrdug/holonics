@@ -1,9 +1,0 @@
-pieces separator=' ' splitters=xe keys kept=42 contradicted=27 lines=288
-pieces ways ko=slot 42/45 mu=slot 9/12 nu=slot 20/25 pa=slot 20/25 plo=each 66/66 ri=slot 41/43 ta=slot 9/12
-pieces heard agree whole=8/8 wrote= tumi| seli| rav| sel| wex| rav| tum| sel
-pieces heard tense whole=8/8 wrote= ravi| selo| wexi| ravo| tumi| selo| rav| selo
-pieces heard nest whole=8/8 wrote= kepi paz kepi sel| lom lomi lom wexi| kepi nur kepi rav| paz kepi paz tumi| lomi lom lomi sel| nur kepi nur ravi| kepi paz kepi sel| lom lomi lom wexi
-pieces heard plural whole=8/8 wrote= mu bima kep ri bima| ri bima kep mu huna| mu bima kep ri jati| ri daku lom mu bima| mu daku lom ri daku| ri daku lom mu jati| mu fepi kep ri bima| ri fepi kep mu daku
-pieces worn whole agree2/8 tense3/8 nest0/8 plural8/8
-pieces one_clause whole agree8/8 tense8/8 nest0/8 plural8/8
-pieces second_symbol whole agree3/8 tense4/8 nest0/8 plural0/8
