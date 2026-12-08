@@ -10,6 +10,7 @@
 #ifndef NUMBER_H
 #define NUMBER_H
 
+#include <limits.h>
 #include <stdckdint.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -54,6 +55,61 @@ void *resized(void *p, size_t n, size_t size);            /* p's room made n ite
 void *nought(size_t n, size_t size);                   /* n items of nought */
 void *room_for(void *p, u32 *cap, size_t need, size_t size); /* room for `need` items where p held *cap, in a power of two of them */
 #define HELD_ADD(z, a, b, what) (ckd_add((z), (a), (b)) ? refuse(what) : (void)0)
+#define NONE UINT32_MAX                                      /* no ring, no place, no contact */
+static inline u32 in_word(size_t v, const char *what) { return v > UINT32_MAX ? refuse(what), 0 : (u32)v; } /* a register's value
+                                                  * put in a pool not yet laid out as records (below): refused past its word */
+
+/* Records. A word is the binary places both media read alike, the card's register: a record lies in words, and nothing is counted in
+ * one. A shape lays a record's fields one after another, each in as many binary places as it needs and whole within a word, a field
+ * that would pass the word's end starting the next; a field of no places holds nought. A field is read out of its word into the
+ * reader's register. A field that may hold none holds it as every one of its places set, and keeps it so as it widens. */
+typedef uint32_t word;
+enum { WORD_PLACES = sizeof(word) * CHAR_BIT, SHAPE_FIELDS = 8 };
+typedef struct { word words, at[SHAPE_FIELDS], shift[SHAPE_FIELDS], mask[SHAPE_FIELDS]; } Shape; /* a record's words; the word
+                                                  * each field lies in, where in it, and its places */
+
+static inline Shape shape_of(const size_t *width, size_t fields) {
+    Shape s = {1, {0}, {0}, {0}};
+    for (size_t f = 0, used = 0; f < fields; f++) {
+        if (!width[f]) continue;
+        if (used + width[f] > WORD_PLACES) s.words++, used = 0;
+        s.at[f] = s.words - 1, s.shift[f] = (word)used, s.mask[f] = (word)~(word)0 >> (WORD_PLACES - width[f]);
+        used += width[f];
+    }
+    return s;
+}
+
+/* A pool of records on the processor, laid in its widest register, a span: each field as wide as the most it has held needs,
+ * whole within a span, in the first with room; widened as a value would pass it (the pool laid out again where it lies), never
+ * narrowed. Only the core that holds a pool widens it. A span is a type apart from a layout's registers, so a span written is never
+ * taken for a part of one. */
+typedef unsigned long long span;
+enum { SPAN_PLACES = sizeof(span) * CHAR_BIT };
+typedef struct { size_t lw, at[SHAPE_FIELDS], shift[SHAPE_FIELDS], mask[SHAPE_FIELDS], none[SHAPE_FIELDS]; } Layout; /* a record
+                                                  * takes 2^lw spans, the power of two at or above its fields'; none: what a field
+                                                  * holds for none (its mask), or a value it never holds */
+typedef struct { span *w; Layout s; size_t n, cap; } Records; /* n records in room for cap */
+Records records_of(size_t fields, size_t none);       /* a pool of no records, each field one place wide; none: a bit for each
+                                                       * field that may hold none */
+void records_add(Records *p, size_t k);              /* k records more, their fields nought or none */
+void records_widen(Records *p, size_t f, size_t v);  /* field f as wide as v needs */
+void records_free(Records *p);
+void records_move(Records *p, size_t to, size_t from, size_t k); /* k records from `from` to `to`, as they lie */
+
+static inline const span *record_at(const Records *p, size_t j) { return p->w + (j << p->s.lw); }
+static inline size_t field_in(const Records *p, const span *r, size_t f) { /* field f of the record at r */
+    size_t v = (size_t)(r[p->s.at[f]] >> p->s.shift[f]) & p->s.mask[f];
+    return v == p->s.none[f] ? NONE : v;
+}
+static inline size_t field_of(const Records *p, size_t j, size_t f) { return field_in(p, record_at(p, j), f); }
+
+static inline void field_put(Records *p, size_t j, size_t f, size_t v) {
+    bool none = p->s.none[f] == p->s.mask[f];
+    if (none && v == NONE) v = p->s.mask[f];
+    else if (v > p->s.mask[f] - none) records_widen(p, f, v);
+    span *w = p->w + (j << p->s.lw) + p->s.at[f];
+    *w = (*w & ~((span)p->s.mask[f] << p->s.shift[f])) | (span)v << p->s.shift[f];
+}
 
 static inline u32 ring_on(u32 at, u32 d, Count *turns) { /* one place on round a ring of d places, its turn kept */
     if (++at < d) return at;

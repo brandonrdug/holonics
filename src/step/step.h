@@ -16,23 +16,30 @@
 
 #include <stdatomic.h>
 
-#define NONE UINT32_MAX /* no ring, no place, no contact */
 
-typedef struct { u32 from, count, next; } Wait;  /* counts that came by contact `from`, landed and not yet met */
-typedef struct { u32 into, out; } Road;          /* counts that came by contact `into` go on by contact `out` */
+
+/* A ring keeps its own places, the waits on them and the roads leaving them, each a pool of records (number.h) that only the core
+ * holding the ring touches. Each is read here whole, a field a register. */
+enum { WAIT_FROM, WAIT_COUNT, WAIT_NEXT, WAIT_FIELDS, WAIT_NONE = 1 << WAIT_NEXT };
+enum { ROAD_INTO, ROAD_OUT, ROAD_FIELDS, ROAD_NONE = 1 << ROAD_OUT };
+enum { PLACE_LYING, PLACE_STRAY, PLACE_OUT, PLACE_SINCE, PLACE_WAIT, PLACE_ROAD, PLACE_ROADS, PLACE_FIELDS,
+       PLACE_NONE = 1 << PLACE_OUT | 1 << PLACE_WAIT };
+typedef struct { size_t from, count, next; } Wait; /* counts that came by contact `from`, landed and not yet met */
+typedef struct { size_t into, out; } Road;       /* counts that came by contact `into` go on by contact `out` */
 typedef struct {
     u32 base, len, brush, start, world, first, seg, last, heard;
     Count turns;
-    Wait *wait; u32 nwait, waitcap, spare;       /* the waits on its places, and the first free for reuse: a ring keeps its own */
-    Road *road; u32 nroad, roadcap;              /* the roads leaving its places, each place's together in its contacts' order */
+    Records place, wait, road;                   /* its places; the waits on them; the roads leaving them, each place's together
+                                                  * in its contacts' order */
+    size_t spare;                                /* the first wait free for reuse */
 } Ring; /* world: a boundary ring, whose brush the world sets; first: where her first count to land on it since then landed, NONE if
           * none; seg, last: under regions, the last segment that came to it and its last pile there; heard: the last frame that set it;
           * turns: the ring's winding, its whole turns from start */
 typedef struct {
-    u32 lying, stray, out, since;                /* lying: met and staying on a rest; stray: landed on the boundary where the world
+    size_t lying, stray, out, since;             /* lying: met and staying on a rest; stray: landed on the boundary where the world
                                                   * did not come, its road lost; out: the plain road, for counts that came by none;
                                                   * since: on the boundary, her counts landed here since the world last set it */
-    u32 wait, road, roads;                       /* wait: first of its waits, by the contact they came by in its order, NONE if none;
+    size_t wait, road, roads;                    /* wait: first of its waits, by the contact they came by in its order, NONE if none;
                                                   * road, roads: where its roads lie among its ring's and how many, in the order of
                                                   * the contact they came in by: one for each road that comes in and has gone on from
                                                   * here, room for as many as the power of two at or above `roads` */
@@ -41,7 +48,7 @@ typedef struct { u32 ring, turn; } Contact;      /* a contact as the rings know 
                                                   * of the place it leaves, NONE if none; turn: under the regions schedule, its pile's
                                                   * turn in the segment it last dealt in (mark) */
 typedef struct { u32 contact, count; } Pile;
-typedef struct { u32 contact, count, deepest; } Going; /* a pile leaving a place, with its road's deepest depth as the meet read it */
+typedef struct { size_t contact, count, deepest; } Going; /* a pile leaving a place, with its road's deepest depth as the meet read it */
 typedef struct { u32 contact, from, n; } Pending; /* a pile's landings on the boundary, kept in the pool from `from` */
 typedef struct { u32 ring, at; View after; u32 turn, next; } Came; /* next: the ring's next pile this segment */ /* under regions: where a pile's ring's brush came, and its contact once judged there */
 typedef struct { Pile pile; u32 lfrom, ln, world, cfrom, cn; View before, judged; } Turn; /* a segment's pile: its landings in `lpool`,
@@ -92,7 +99,7 @@ extern const char *const net_phase[NET_PHASES];   /* their names */
 
 typedef struct {
     Ring *ring;       u32 nrings, ringcap;
-    Place *place;     u32 nplaces, placecap;
+    u32 nplaces;                                    /* the places of every ring, numbered ring by ring */
     Contact *contact; u32 ncontacts, contactcap;
     u32 *mark;        u32 markcap;                  /* under regions, the last segment each contact dealt in */
     u32 *wiring;      u32 wiringcap;                /* each contact's wiring in the words of `wired` (wiring.h); wiringcap in words */
@@ -162,7 +169,10 @@ u32 net_deal(Net *n, u32 c, u32 k);                      /* line 1; returns the 
 void net_wear(Net *n, u32 c, const Landing *l, u32 nl, u32 r, u32 at); /* line 5 */
 u32 net_come(Net *n, u32 r);                             /* line 2; returns the place the brush came to */
 void net_meet(Net *n, u32 r, u32 at);                    /* lines 3 and 4 */
-u32 net_waiting(const Net *n, u32 r, u32 at);            /* the counts that landed on (r, at) and wait, strays with them */
+size_t net_waiting(const Net *n, u32 r, u32 at);         /* the counts that landed on (r, at) and wait, strays with them */
+Place net_place(const Net *n, size_t r, size_t at);            /* place (r, at) read whole */
+Wait net_wait(const Net *n, size_t r, size_t w);            /* wait w of ring r read whole */
+void net_lay(Net *n, size_t r, size_t at, size_t lying);       /* an experimenter's device: what lies on (r, at) */
 void net_settle(Net *n, u32 r, u32 at);                  /* what waits on (r, at), in its contacts' order, one wait a contact */
 void net_clear(Net *n, u32 r, u32 at);                   /* an experimenter's device: what waits on (r, at) is cleared */
 void net_judge(Net *n, u32 c, const Landing *l, u32 nl, u32 r, u32 at); /* lines 5 and 6 */

@@ -19,7 +19,7 @@ static_assert(__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__, "the store reads a valu
 typedef unsigned char Octet;
 typedef struct { char *name; u64 n; const void *first; size_t stride, size; u64 width; u32 none; u64 at; } Tensor;
 
-static const char MAGIC[] = "holonics store\n", VALUES[] = "values\n", TENSOR[] = "tensor ", NONE[] = " none";
+static const char MAGIC[] = "holonics store\n", VALUES[] = "values\n", TENSOR[] = "tensor ", NONE_TEXT[] = " none";
 
 struct Store {
     int fd; char *path;                         /* writing: the file, made new */
@@ -146,9 +146,9 @@ static void spans(Store *s, const Tensor *t) {   /* the octets a value's places 
 static char *line_of(char *text, size_t *head, const Tensor *t) { /* the head's line for a tensor, at its end */
     const char *form = "tensor %s %llu width %llu word %zu%s\n";
     unsigned long long n = t->n, width = t->width;
-    size_t word = t->size * CHAR_BIT, need = (size_t)snprintf(NULL, 0, form, t->name, n, width, word, t->none ? NONE : "");
+    size_t word = t->size * CHAR_BIT, need = (size_t)snprintf(NULL, 0, form, t->name, n, width, word, t->none ? NONE_TEXT : "");
     text = room(text, *head + need + 1);
-    *head += (size_t)snprintf(text + *head, need + 1, form, t->name, n, width, word, t->none ? NONE : "");
+    *head += (size_t)snprintf(text + *head, need + 1, form, t->name, n, width, word, t->none ? NONE_TEXT : "");
     return text;
 }
 
@@ -225,7 +225,7 @@ Store *store_open(const char *path, Crew *crew, const char **why) {
         }
         s->t = room(s->t, (s->nt + 1u) * sizeof *s->t);
         s->t[s->nt++] = (Tensor){strndup(name, (size_t)(gap - name)), n, NULL, 0, word / CHAR_BIT, width,
-                                 !strncmp(gap + used, NONE, strlen(NONE)) ? 1u : 0u, 0};
+                                 !strncmp(gap + used, NONE_TEXT, strlen(NONE_TEXT)) ? 1u : 0u, 0};
         at = line + 1;
     }
     u64 off = (u64)(at - (const char *)s->file);
