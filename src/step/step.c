@@ -1136,7 +1136,7 @@ static void card_judges(Net *n, u32 S) {
  * landings or its view. The wiring stays where it is. */
 static u32 card_deal_one(Net *n, Core *h, u32 c, u32 k) {
     u32 m = places_of(n, c), room = m ? m : 1, w = sizeof(u32);
-    card_away(n), card_wait(n->card);  /* nothing copies from the rooms now */
+    card_away(n);                       /* the run waited on these rooms before it ended */
     h->landed = grow(h->landed, &h->landedcap, room, sizeof *h->landed);
     h->from = grow(h->from, &h->fromcap, room, sizeof *h->from);
     u32 *a = host_room(n, ROOM_PILES, (size_t)3 * w);
@@ -1159,7 +1159,7 @@ static u32 card_deal_one(Net *n, Core *h, u32 c, u32 k) {
 static void card_judge_one(Net *n, u32 c, const Landing *l, u32 nl, u32 r, u32 at) {
     const Ring *g = &n->ring[r];
     u32 w = sizeof(u32), room = nl ? nl : 1;
-    card_away(n), card_wait(n->card);
+    card_away(n);
     u32 *a = host_room(n, ROOM_PILES, (size_t)3 * w), *j = host_room(n, ROOM_JUDGING, (size_t)2 * w), *ln = host_room(n, ROOM_LN, w);
     Landing *ls = host_room(n, ROOM_LANDED, (size_t)room * sizeof *ls);
     Brush *b = host_room(n, ROOM_CAME, sizeof *b);
