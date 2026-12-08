@@ -280,7 +280,7 @@ static void address(char *out, const char *text, u32 back, u32 twice, const char
  * experimenter's hands taken away: each symbol heard or written moves it one place, and the place it comes to takes a contact
  * reaching the symbol heard next, so a place holds the passage's next unit. A script is what the world does: a symbol it sets, or
  * NAV_TURN, where it lets the brush go: no symbol, so the clock does not move and nothing is judged. Beside its brush stand the
- * navigators, each walking the clock in its hand by units of its own; the entered one's landing is what she writes, and she stops at a line's end. A
+ * navigators, each walking the clock in its hand on its own clock; the entered one's landing is what she writes, and she stops at a line's end. A
  * walk reads what lies on a place (the symbol whose count the clock left there last, replaced each lap); with `reach` (set aside)
  * it reads the place's reach instead. The navigators run where the card is, the clock where the step runs; the units of the
  * clock's places cross between them. */
@@ -419,9 +419,8 @@ static void returns(void) {
             if (v->depth[j] > 1 && (best == NAV_NONE || v->depth[j] > v->depth[best])) best = j;
         for (u32 j = 0; j < v->lanes; j++)
             if (j != best && v->depth[j] > 1 && v->depth[j] > next) next = v->depth[j];
-        u32 hand = best / NAV_UNITS;
-        fprintf(out, "return %s deepest=(%s %s %s %u) depth=%u next_depth=%u moved=", kind, shown(v->sym[(hand >> 1) / v->k], a),
-                shown(v->sym[(hand >> 1) % v->k], b), hand & 1 ? "back" : "on", best % NAV_UNITS + 1, v->depth[best], next);
+        fprintf(out, "return %s deepest=(%s %s %s) depth=%u next_depth=%u moved=", kind, shown(v->sym[(best >> 1) / v->k], a),
+                shown(v->sym[(best >> 1) % v->k], b), best & 1 ? "back" : "on", v->depth[best], next);
         u32 moves = 0;
         for (u32 u = 0; u <= v->k; u++) {   /* the symbols in the order met, then the meeting */
             if (u < v->k && u >= v->nseen) continue;

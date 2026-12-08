@@ -2,7 +2,7 @@ return copy navigators whole=10/10 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ d
 return copy clock_alone whole=0/10 wrote=         
 return copy unbroken whole=0/10 wrote=         
 return copy no_meeting whole=0/10 wrote=         
-return copy deepest=(turn / on 1) depth=48 next_depth=23 moved=(meet,/)
+return copy deepest=(turn / on) depth=48 next_depth=4 moved=(meet,/)
 return copy boundary_alone whole=0/10 wrote=/vex  elum ird/ and/g ird/ elum/ lum/d elum/w 
 return copy heard_2_times clock=64 whole=10/10 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
 return copy heard_4_times clock=64 whole=10/10 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
@@ -18,7 +18,7 @@ return reverse navigators whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut
 return reverse clock_alone whole=0/10 wrote=         
 return reverse unbroken whole=0/10 wrote=         
 return reverse no_meeting whole=0/10 wrote=         
-return reverse deepest=(turn / back 1) depth=48 next_depth=40 moved=(meet,/)
+return reverse deepest=(turn / back) depth=48 next_depth=40 moved=(meet,/)
 return reverse boundary_alone whole=0/10 wrote=of/v  /yak irir /glow irib /tusk lplul /whisk 
 return reverse heard_2_times clock=64 whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
 return reverse heard_4_times clock=64 whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
@@ -34,5 +34,5 @@ return mixed_c whole=10/10 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whi
 return mixed_r whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
 return moves copy whole=26/32 items=101/136 wrote= e w a/| s i d e o/| k u n f j d p/| m b x/| j f r d i/| z/| k j n u/| d g q s/| n r b/| r v j v f f c/| o a n p/| d d r/|/| n m/| l s m i/| j o/| w/| u g m j/| s m d/| m d/| e v d e b o/| h/| d m/| j a l q u/| r c i k h b/| g b/| h h l i f j f/| m k/| e u n/| b p c o/| w u e/| f w v/
 return moves reverse whole=28/32 items=149/162 wrote= q g h v/| c v b g m/| t r/| x p v n h/| y k v/| g x i/| s r b j/| s h l a t j/| t m k n y j/| w d q w j c w/| k m z x/| h q m g p u/| s k j u b s g/| g p w g w l/|/| o s u h j k/| b i w d z s h/| l s c s/| y/| c u b k/| w d/| i y l u c l o/| o m g p/| k d d/| q z l h q/| n g i z y j h/| z a y y a/| y j q v i q j/| p o/| k l z v g h c/| z m x r o/| n r o b m/
-return moves copy reach whole=0/32 items=0/136 wrote=    0 /|    0    o/|    0    j d p/|    0 /|    0    i/| z/|    0   /|    0   /|    0 /|    0    f f c/|    0   /| d d r/|/|    /|   s m i/|    /|0 /|    0   /|    0 /|    /|    0    b o/| h/|    /|    0    u/|    0    h b/|    /|    0    f j f/|    /|    0 /|    0   /|    0 /|    0 /
+return moves copy reach whole=0/32 items=0/136 wrote=|||||||||||||||||||||||||||||||
 return moves reverse reach whole=0/32 items=121/162 wrote= q g h 0/| c v b g 0/| t 0/| x p v n 0/| y k 0/| g x 0/| s r b j/| s h l a t 0/| t m k n y 0/| w d q w j c 0/| k m z 0/| h q m g p 0/| s k j u b s 0/| g p w g w 0/|/| o s u h j 0/| b i w d z s 0/| l s c 0/| y/| c u b 0/| w 0/| i y l u c l 0/| o m g 0/| k d d/| q z l h 0/| n g i z y j 0/| z a y y 0/| y j q v i q 0/| p 0/| k l z v g h 0/| z m x r 0/| n r o b 0/

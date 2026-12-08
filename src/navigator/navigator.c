@@ -21,41 +21,42 @@ static void refuse(void) { fputs("navigator: a depth too deep for its word\n", s
 
 void nav_init(Navs *n, u32 k, u32 d, u32 meet, Card *card) {
     memset(n, 0, sizeof *n);
-    n->k = k, n->d = d, n->lanes = 2 * NAV_UNITS * k * k, n->meet = meet, n->card = card;
-    u32 reads = 2 * k * k;   /* a trigger and a read beside a landmark, in a hand */
-    u64 table = (u64)n->lanes * (k + 1), junctions = (u64)reads * k;
+    n->k = k, n->d = d, n->lanes = 2 * k * k, n->meet = meet, n->card = card;
+    u64 table = (u64)n->lanes * (k + 1), junctions = (u64)n->lanes * k, paces = (u64)n->lanes * k;
     for (u32 x = 0; x <= NAV_TURN; x++) n->index[x] = NAV_NONE;
     n->sym = room(k, sizeof *n->sym), n->posted = room(k + d, sizeof *n->posted), n->stand = room(k, sizeof *n->stand);
     n->unit = room(d, sizeof *n->unit);
     n->depth = room(n->lanes, sizeof *n->depth), n->walk = room(n->lanes, sizeof *n->walk), n->at = room(n->lanes, sizeof *n->at);
-    n->tick = room(n->lanes, sizeof *n->tick);
+    n->span = room(n->lanes, sizeof *n->span), n->lo = room(n->lanes, sizeof *n->lo), n->hi = room(n->lanes, sizeof *n->hi);
+    n->tick = room(n->lanes, sizeof *n->tick), n->pace = room(paces, sizeof *n->pace), n->pdepth = room(paces, sizeof *n->pdepth);
     n->read = room(n->lanes, sizeof *n->read), n->landed = room(n->lanes, sizeof *n->landed), n->hits = room(n->lanes, sizeof *n->hits);
     n->closed = room(n->lanes, sizeof *n->closed);
     n->to = room(table, sizeof *n->to), n->held = room(table, sizeof *n->held);
-    n->feat = room(reads, sizeof *n->feat), n->open = room(k, sizeof *n->open), n->key = room(reads, sizeof *n->key);
-    n->jwalk = room(junctions, sizeof *n->jwalk), n->jdepth = room(junctions, sizeof *n->jdepth);
-    n->pile = room(2 * NAV_UNITS * k, sizeof *n->pile);
+    n->feat = room(n->lanes, sizeof *n->feat), n->open = room(k, sizeof *n->open), n->key = room(n->lanes, sizeof *n->key);
+    n->jwalk = room(junctions, sizeof *n->jwalk), n->jdepth = room(junctions, sizeof *n->jdepth), n->pile = room(2 * k, sizeof *n->pile);
     n->entry[0] = n->entry[1] = NAV_NONE;
     for (u32 j = 0; j < k + d; j++) n->posted[j] = NAV_NONE;
     for (u32 j = 0; j < k; j++) n->stand[j] = NAV_NONE;
     for (u32 j = 0; j < d; j++) n->unit[j] = NAV_NONE;
-    for (u32 v = 0; v < n->lanes; v++) n->depth[v] = 1, n->walk[v] = n->at[v] = n->landed[v] = NAV_NONE;
-    for (u32 w = 0; w < reads; w++) n->key[w] = 1, n->feat[w] = NAV_NONE;
+    for (u32 v = 0; v < n->lanes; v++)
+        n->depth[v] = n->key[v] = 1, n->walk[v] = n->at[v] = n->landed[v] = n->feat[v] = n->tick[v] = NAV_NONE;
+    for (u64 e = 0; e < paces; e++) n->pace[e] = n->pdepth[e] = 1;
     for (u64 e = 0; e < table; e++) n->to[e] = NAV_NONE, n->held[e] = 1;
     for (u64 e = 0; e < junctions; e++) n->jwalk[e] = NAV_NONE;
     if (!card) return;
     size_t lane = (size_t)n->lanes * sizeof(u32), each = (size_t)table * sizeof(u32), junction = (size_t)junctions * sizeof(u32);
-    size_t read = (size_t)reads * sizeof(u32);
-    u64 *at[] = {&n->ddepth, &n->dwalk, &n->dat, &n->dtick, &n->dread, &n->dhits, &n->dclosed, &n->dlanded, &n->dfeat, &n->dkey};
-    u32 *from[] = {n->depth, n->walk, n->at, n->tick, n->read, n->hits, n->closed, n->landed, n->feat, n->key};
+    u64 *at[] = {&n->ddepth, &n->dwalk, &n->dat, &n->dspan, &n->dlo, &n->dhi, &n->dread, &n->dtick, &n->dhits, &n->dclosed, &n->dlanded,
+                 &n->dfeat, &n->dkey, &n->dpace, &n->dpdepth};
+    u32 *from[] = {n->depth, n->walk, n->at, n->span, n->lo, n->hi, n->read, n->tick, n->hits, n->closed, n->landed, n->feat, n->key,
+                   n->pace, n->pdepth};
     for (u32 j = 0; j < sizeof at / sizeof *at; j++) {
-        size_t size = j < 8 ? lane : read;
+        size_t size = j < 13 ? lane : (size_t)paces * sizeof(u32);
         *at[j] = card_alloc(card, size), card_put(card, *at[j], from[j], size);
     }
     n->dto = card_alloc(card, each), n->dheld = card_alloc(card, each);
     n->djwalk = card_alloc(card, junction), n->djdepth = card_alloc(card, junction);
     n->dwords = card_alloc(card, (size_t)(k + d) * sizeof(u32)), n->drefused = card_alloc(card, sizeof(u32));
-    n->dentry = card_alloc(card, sizeof n->entry), n->dpile = card_alloc(card, 2 * NAV_UNITS * (size_t)k * sizeof(u64));
+    n->dentry = card_alloc(card, sizeof n->entry), n->dpile = card_alloc(card, 2 * (size_t)k * sizeof(u64));
     u32 none = 0;
     card_put(card, n->dto, n->to, each), card_put(card, n->dheld, n->held, each);
     card_put(card, n->djwalk, n->jwalk, junction), card_put(card, n->djdepth, n->jdepth, junction);
@@ -65,12 +66,14 @@ void nav_init(Navs *n, u32 k, u32 d, u32 meet, Card *card) {
 
 void nav_free(Navs *n) {
     if (n->card) {
-        u64 *at[] = {&n->ddepth, &n->dwalk, &n->dat, &n->dtick, &n->dread, &n->dlanded, &n->dhits, &n->dclosed, &n->dto, &n->dheld,
-                     &n->dwords, &n->drefused, &n->dfeat, &n->dkey, &n->djwalk, &n->djdepth, &n->dentry, &n->dpile};
+        u64 *at[] = {&n->ddepth, &n->dwalk, &n->dat, &n->dspan, &n->dlo, &n->dhi, &n->dread, &n->dlanded, &n->dtick, &n->dhits,
+                     &n->dclosed, &n->dpace, &n->dpdepth, &n->dto, &n->dheld, &n->dwords, &n->drefused, &n->dfeat, &n->dkey, &n->djwalk,
+                     &n->djdepth, &n->dentry, &n->dpile};
         card_wait(n->card);
         for (u32 j = 0; j < sizeof at / sizeof *at; j++) card_free(n->card, *at[j]);
     }
-    free(n->sym), free(n->posted), free(n->stand), free(n->unit), free(n->depth), free(n->walk), free(n->at), free(n->tick), free(n->read);
+    free(n->sym), free(n->posted), free(n->stand), free(n->unit), free(n->depth), free(n->walk), free(n->at), free(n->read);
+    free(n->span), free(n->lo), free(n->hi), free(n->tick), free(n->pace), free(n->pdepth);
     free(n->landed), free(n->hits), free(n->closed), free(n->to), free(n->held), free(n->feat), free(n->open), free(n->key);
     free(n->jwalk), free(n->jdepth), free(n->pile);
     memset(n, 0, sizeof *n);
@@ -92,12 +95,13 @@ void nav_judge(Navs *n, u32 x) {
     u32 refused = 0;
     if (n->card) {
         NavJudge j = {on_card(n->ddepth), on_card(n->dwalk), on_card(n->dread), on_card(n->dlanded), on_card(n->dhits), on_card(n->dclosed),
-                      on_card(n->dto), on_card(n->dheld), on_card(n->drefused), on_card(n->dentry), n->k, nav_symbol(n, x), n->lanes};
+                      on_card(n->dto), on_card(n->dheld), on_card(n->dpace), on_card(n->dpdepth), on_card(n->drefused), on_card(n->dtick),
+                      on_card(n->dentry), n->k, nav_symbol(n, x), n->lanes};
         launch(n, "nav_judges", &j, n->lanes);
         return;
     }
-    NavJudge j = {n->depth, n->walk, n->read, n->landed, n->hits, n->closed, n->to, n->held, &refused, n->entry, n->k, nav_symbol(n, x),
-                  n->lanes};
+    NavJudge j = {n->depth,  n->walk,   n->read, n->landed, n->hits,  n->closed, n->to,           n->held,
+                  n->pace,   n->pdepth, &refused, n->tick,  n->entry, n->k,      nav_symbol(n, x), n->lanes};
     for (u32 v = 0; v < n->lanes; v++) nav_judge_lane(&j, v);
     if (refused) refuse();
 }
@@ -127,8 +131,9 @@ void nav_arrive(Navs *n, u32 x, u32 before, u32 heard) {
         NavResolve r = {on_card(n->dhits), on_card(n->dclosed), stand, unit, on_card(n->dfeat), on_card(n->dkey), on_card(n->djwalk),
                         on_card(n->djdepth), on_card(n->drefused), n->k, n->d, s, resolve};
         launch(n, "nav_resolves", &r, 2 * n->k);
-        NavArrive a = {on_card(n->ddepth), on_card(n->dwalk), on_card(n->dat), on_card(n->dtick), on_card(n->dread), on_card(n->dlanded),
-                       on_card(n->dhits), on_card(n->dclosed), on_card(n->dto), stand, unit, n->k, n->d, s, before, n->lanes, turn, n->meet};
+        NavArrive a = {on_card(n->ddepth), on_card(n->dwalk), on_card(n->dat), on_card(n->dspan), on_card(n->dlo), on_card(n->dhi),
+                       on_card(n->dread), on_card(n->dlanded), on_card(n->dtick), on_card(n->dhits), on_card(n->dclosed), on_card(n->dto),
+                       stand, unit, on_card(n->dpace), n->k, n->d, s, before, n->lanes, turn, n->meet};
         launch(n, "nav_arrives", &a, n->lanes);
         NavEnter e = {on_card(n->dlanded), on_card(n->dfeat), on_card(n->dkey), on_card(n->djwalk), on_card(n->djdepth),
                       on_card(n->dentry), on_card(n->dpile), n->k, s, turn};
@@ -137,8 +142,8 @@ void nav_arrive(Navs *n, u32 x, u32 before, u32 heard) {
         NavResolve r = {n->hits, n->closed, n->stand, n->unit, n->feat, n->key, n->jwalk, n->jdepth, &refused, n->k, n->d, s, resolve};
         for (u32 w = 0; w < 2 * n->k; w++) nav_resolve_lane(&r, w);
         if (refused) refuse();
-        NavArrive a = {n->depth, n->walk, n->at, n->tick, n->read, n->landed, n->hits, n->closed, n->to, n->stand, n->unit, n->k, n->d, s,
-                       before, n->lanes, turn, n->meet};
+        NavArrive a = {n->depth, n->walk, n->at, n->span, n->lo, n->hi, n->read, n->landed, n->tick, n->hits, n->closed, n->to, n->stand,
+                       n->unit, n->pace, n->k, n->d, s, before, n->lanes, turn, n->meet};
         for (u32 v = 0; v < n->lanes; v++) nav_arrive_lane(&a, v);
         NavEnter e = {n->landed, n->feat, n->key, n->jwalk, n->jdepth, n->entry, n->pile, n->k, s, turn};
         nav_enter_lane(&e, 0);

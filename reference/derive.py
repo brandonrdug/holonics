@@ -557,7 +557,6 @@ def address(parts, rule="steady", d=35, back=False):
 
 
 ON, BACK = 1, -1     # a navigator's hand: on round the clock, or back across it
-UNITS = (1, 2)       # a navigator's own clock: the places it reads on before it carries one unit in its hand
 TURN = "turn"        # the world lets the brush go: a moment of the boundary, no symbol, nothing heard and no count entering
 MEET = "meet"        # what a walk reads on the far end of its passage
 
@@ -567,12 +566,14 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False):
     rests is moved one place by each symbol heard or written, and each place it comes to takes a contact reaching the symbol heard
     next (experiment 4), so a place holds the passage's next unit. `script` is what the world does: a symbol it sets, or TURN, where
     it lets the brush go. A turn is no symbol: the clock does not move, nothing is judged, and what waited is judged by the next
-    symbol set. After the script's last turn she writes. Beside the clock's brush stand navigators. A navigator (t, a, hand, L) covers
+    symbol set. After the script's last turn she writes. Beside the clock's brush stand navigators. A navigator (t, a, hand) covers
     the passage between the place the clock's brush stood on when its landmark a came and the place where its trigger t (a symbol,
     or a turn) arrives, so nothing is searched for: on, it is set at the landmark's place and walks round toward the trigger's; back,
     it is set at the trigger's place and walks back toward the landmark's, each step forward in time and back across the places. It
-    is the same object in either hand. It reads one place for each arrival on its own clock: L places on, then a carry of one unit
-    of L places in its hand, its far end where the next unit does not fit (UNITS). What lies on the place it comes to is its read: the
+    is the same object in either hand. It reads one place an arrival on its own clock, which ticks after a place whose symbol's
+    pace (the navigator's own store, ticking until worn) ticks: it carries from unit to unit in its hand and reads each unit on,
+    meeting after the last. At a unit's first read the tick before it is judged (lines 5 and 6): one deeper where the world came
+    to the read, one shallower where it came to the place before, worn to nought no tick. Its read is what lies there: the
     symbol whose count was left there when the clock last stood on it, heard or written, which the next lap replaces and nothing
     deepens; its count lands on that unit, or where line 6 moved that unit's landing. On the far end of its passage (`meet`) it
     reads the meeting instead and its walk ends; the meeting's read holds no road until a walk that comes to it founds one where the
@@ -597,7 +598,8 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False):
     seen, stand, walk, at, depth, moved, landed, left = [], {}, {}, {}, {}, {}, {}, {}
     hits, last, key, junction, entry = {}, {}, {}, {}, [None]   # hits since set; each trigger's last instance; the entry
     closed = {}                                                 # a walk that came to its meeting since it was set
-    order = lambda v: (seen.index(v[0]), seen.index(v[1]), v[2] == BACK, v[3])   # navigators by when their symbols were first heard
+    pace = {}                                                   # (navigator, symbol): (ticks, depth); unheld, (True, 1)
+    order = lambda v: (seen.index(v[0]), seen.index(v[1]), v[2] == BACK)   # navigators by when their symbols were first heard
 
     def unit(q):
         if not reach:
@@ -605,13 +607,45 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False):
         c = n.out.get((("C", q % d), None))
         return max(c.order, key=lambda p: (c.depth[p], -c.order.index(p)))[1] if c and c.order else None
 
+    def lies(v, c):                                             # what lies c places from its origin, in its hand
+        o, P = at[v]
+        return unit(o + c if v[2] == ON else o - c)
+
+    def ticks(v, c):
+        s = lies(v, c)
+        return s is None or pace.get((v, s), (True, 1))[0]
+
+    def step(v):                                                # its next read and the tick before it, or a meeting
+        P, open_ = at[v][1], not meet                           # open_: a passage without end
+        if v[2] == ON:                                          # on: its units read in order, a unit's first after a tick
+            if not open_ and walk[v] >= P:
+                return None
+            c = walk[v] = walk[v] + 1
+            return c, lies(v, c - 1) if (c > 1 or open_) and (c == 1 or ticks(v, c - 1)) else None
+        lo, hi, c = walk[v] or (1, 0, 0)                        # back: unit [lo, hi] from the trigger, read from hi
+        if c < lo:
+            if not open_ and hi >= P:
+                return None
+            lo = hi = hi + 1
+            while (hi < P or open_) and hi - lo < d and not ticks(v, hi + 1):
+                hi += 1
+            c = hi
+        walk[v] = (lo, hi, c - 1)
+        return c, lies(v, hi + 1) if c == hi and (hi < P or open_) else None
+
     def arrive(x, learn):
         if x != TURN:
             if learn:
                 n.world_sets((WORLD, x))
-                for v, (u, y) in landed.items():                # lines 5 and 6 for each navigator that landed a count; only the
+                for v, (u, y, tk) in landed.items():            # lines 5 and 6 for each navigator that landed a count; only the
                     to, k = moved.get((v, u), (u, 1))           # entered one, which carried her count, is changed
                     mine = v == entry[0]
+                    if tk is not None:                          # its own clock: the tick before a unit's first read
+                        t, pk = pace.get((v, tk), (True, 1))
+                        if y == x:
+                            pace[(v, tk)] = (t, pk + 1)
+                        elif x == tk:
+                            pace[(v, tk)] = (t, pk - 1) if pk > 1 else (False, 1)
                     if y == MEET:                               # a meeting's read held no road: every walk that came to it founds
                         moved[(v, u)] = (x, 1)                  # one where the world came (line 6), wearing none
                     elif y == x:
@@ -662,32 +696,29 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False):
         set_now, feat = [], []
         for a in seen:
             for hand in (ON, BACK):
-                if a not in stand:
-                    continue
-                for L in UNITS:                                 # set whatever its depth over the passage from a's place to x's,
-                    v = (x, a, hand, L)                         # in its hand, in units of L places each read on
-                    walk[v], at[v] = 0, (stand[a] if hand == ON else before, (before - stand[a]) % d or d)
+                v = (x, a, hand)
+                if a in stand:                                  # set whatever its depth over the passage from a's place to x's,
+                    span = ((before - stand[a]) % d or d) - 1   # in its hand, from its origin: the passage's places
+                    walk[v], at[v] = (0, (stand[a], span)) if hand == ON else (None, (before, span))
                     closed[v] = False
                     set_now.append(v)
-                h = unit(stand[a] + hand)
-                if h is not None:
-                    feat.append(((a, hand), h))                 # her read beside landmark a's place, in a's hand
+                    h = unit(stand[a] + hand)
+                    if h is not None:
+                        feat.append(((a, hand), h))             # her read beside landmark a's place, in a's hand
         stand[x] = before
         last[x] = (set_now, feat)
         for v in set_now:
             hits[v] = 0
         for v in (sorted(walk, key=order) if x != TURN else set_now):   # a turn moves no place: only the navigators it sets step,
             landed.pop(v, None)                                         # each with its one landing
-            L, (o, span) = v[3], at[v]
-            j, ph = divmod(walk[v], L)                                  # its own clock: unit j, place ph within it
-            walk[v] += 1
-            if meet and (j + 1) * L > span - 1:                         # the next unit does not fit in the passage
-                landed[v] = (MEET, moved.get((v, MEET), (MEET, 1))[0])
+            r = step(v)
+            if r is None:
+                landed[v] = (MEET, moved.get((v, MEET), (MEET, 1))[0], None)
                 walk.pop(v)
                 continue
-            u = unit(o + j * L + ph + 1 if v[2] == ON else o - (j + 1) * L + ph)
+            u = lies(v, r[0])
             if u is not None:
-                landed[v] = (u, moved.get((v, u), (u, 1))[0])
+                landed[v] = (u, moved.get((v, u), (u, 1))[0], r[1])
         lands = set(landed)                                     # a meeting is a landing: it is judged by the next symbol
         if x == TURN or entry[0] not in lands:                  # the entered walker keeps the entry while it lands; at a turn what
             entry[0] = None                                     # waited loses its road, and the entry with it
@@ -884,7 +915,7 @@ def returns():
     sym = lambda x: "turn" if x == TURN else "meet" if x == MEET else say(chr(x))
 
     def name(v):
-        return f"({sym(v[0])} {sym(v[1])} {'on' if v[2] == ON else 'back'} {v[3]})"
+        return f"({sym(v[0])} {sym(v[1])} {'on' if v[2] == ON else 'back'})"
 
     def whole(wrote, f):
         return sum(o == f(w) + "\n" for o, w in zip(wrote, unseen))
