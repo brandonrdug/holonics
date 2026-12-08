@@ -905,7 +905,7 @@ static int stored(u32 w, const char *dir) {
 
 /* Experiment 12 (reference/PLACES.txt): a number's places on a ring located from what she heard, in radix seven written in letters. */
 static const char seven[] = "qbwejoh";
-static const char *const ways_named[PL_WAYS] = {"turn", "back", "scale"};
+static const char *const ways_named[PL_RW] = {"turn", "back", "scale", "heads_turn", "heads_back", "heads_scale"};
 
 static void radix7(char *to, u32 v) {           /* v in the ring of seven's letters, the top place first */
     char d[16];
@@ -952,29 +952,47 @@ static int by_char(const void *x, const void *y) { return (int)*(const unsigned 
 static u32 heldways(Places *s, Heldway *h) {      /* the landmarks tried under the step that hold a way */
     u32 n = 0;
     for (u32 l = 0; l < s->nl; l++) {
-        if (s->step == PL_NONE || !pl_tried(s, s->step, l)) continue;
+        if (s->step == PL_NONE || !(pl_tried(s, s->step, l, PL_SEPARATES) || pl_tried(s, s->step, l, PL_HEADS))) continue;
         u32 w = pl_way_of(s, l);
         if (w == PL_NONE) continue;
-        h[n].agree = pl_agreed(s, s->step, l, w), h[n].tried = pl_tried(s, s->step, l), h[n].way = w;
+        h[n].agree = pl_agreed(s, s->step, l, w), h[n].tried = pl_tried(s, s->step, l, w / PL_WAYS), h[n].way = w;
         landmark_name(s, l, h[n].name), n++;
     }
     qsort(h, n, sizeof *h, by_heldway);
     return n;
 }
 
-static void placed(Places *s, const u32 *script, u32 ns, const char *label, u32 writes, u32 (*held)[8][2]) {
+static const char *const kinds[2] = {"sum", "max"};
+
+static u32 listed_as(char *to, u32 o, const u32 *xs, u32 n) {   /* "sum(...)" or "max(...)" in the ring of seven; the world's answer */
+    u32 at = (u32)sprintf(to, "%s(", kinds[o]), v = 0;
+    for (u32 j = 0; j < n; j++) {
+        char x[16];
+        radix7(x, xs[j]);
+        at += (u32)sprintf(to + at, "%s%s", j ? ", " : "", x);
+        v = o ? (xs[j] > v ? xs[j] : v) : v + xs[j];
+    }
+    sprintf(to + at, ")");
+    return v;
+}
+
+static void placed(Places *s, const u32 *script, u32 ns, const char *label, u32 writes, u32 (*held)[8][2], u32 (*lists)[4]) {
     static const char ops[3] = {'+', '-', '*'};
-    char counts[3][24];
+    char counts[5][24];
     for (u32 i = 0; i < ns; i++) pl_hear(s, script[i]);
-    for (u32 o = 0; o < 3; o++) {
+    for (u32 o = 0; o < 5; o++) {
         char wrote[512] = "", an[16], bn[16], want[24];
         u32 whole = 0, at = 0;
         for (u32 i = 0; i < 8; i++) {
-            u32 a = held[o][i][0], b = held[o][i][1], v = 0, pr[48], n = 0, got[64];
-            apply(ops[o], a, b, &v);
-            radix7(an, a), radix7(bn, b);
-            char text[48];
-            snprintf(text, sizeof text, "%s %c %s", an, ops[o], bn);
+            u32 v = 0, pr[64], n = 0, got[64];
+            char text[64];
+            if (o < 3) {
+                u32 a = held[o][i][0], b = held[o][i][1];
+                apply(ops[o], a, b, &v);
+                radix7(an, a), radix7(bn, b);
+                snprintf(text, sizeof text, "%s %c %s", an, ops[o], bn);
+            } else
+                v = listed_as(text, o - 3, lists[i], 4);
             for (u32 j = 0; text[j]; j++) pr[n++] = (unsigned char)text[j];
             u32 m = pl_write(s, pr, n, got, 64);
             char w[72] = "";
@@ -991,8 +1009,8 @@ static void placed(Places *s, const u32 *script, u32 ns, const char *label, u32 
             whole += !strcmp(w + lo, want);
             at += (u32)snprintf(wrote + at, sizeof wrote - at, "%s%s", i ? "|" : "", w + lo);
         }
-        snprintf(counts[o], sizeof counts[o], "%c%u/8", ops[o], whole);
-        if (writes) fprintf(out, "places %s %c whole=%u/8 wrote=%s\n", label, ops[o], whole, wrote);
+        snprintf(counts[o], sizeof counts[o], "%s%u/8", o < 3 ? (char[2]){ops[o], 0} : kinds[o - 3], whole);
+        if (writes) fprintf(out, "places %s %s whole=%u/8 wrote=%s\n", label, o < 3 ? (char[2]){ops[o], 0} : kinds[o - 3], whole, wrote);
     }
     if (writes) return;
     Heldway h[64];
@@ -1001,7 +1019,7 @@ static void placed(Places *s, const u32 *script, u32 ns, const char *label, u32 
     for (u32 i = 0; i < n; i++) snprintf(names[i], sizeof names[i], "%s=%s", h[i].name, ways_named[h[i].way]);
     qsort(names, n, sizeof *names, by_text);
     for (u32 i = 0, at = 0; i < n; i++) at += (u32)snprintf(list + at, sizeof list - at, "%s%s", i ? "," : "", names[i]);
-    fprintf(out, "places %s ways=%s whole %s %s %s\n", label, n ? list : "-", counts[0], counts[1], counts[2]);
+    fprintf(out, "places %s ways=%s whole %s %s %s %s %s\n", label, n ? list : "-", counts[0], counts[1], counts[2], counts[3], counts[4]);
 }
 
 static void places_lines(void) {
@@ -1020,8 +1038,15 @@ static void places_lines(void) {
             lines[nlines][0] = fits ? a : b, lines[nlines][1] = o, lines[nlines][2] = fits ? b : a, nlines++;
         }
     }
-    u32 *script = malloc(2 * nlines * 32 * sizeof *script), ns = 0;
-    for (u32 t = 0; t < 2; t++)
+    u32 lists[24][4], nlist[24], held_lists[8][4];
+    for (u32 i = 0; i < 24; i++) {
+        nlist[i] = 2 + i % 3;
+        for (u32 j = 0; j < nlist[i]; j++) lists[i][j] = (5 + 11 * i + 19 * j) % 49;
+    }
+    for (u32 i = 0; i < 8; i++)
+        for (u32 j = 0; j < 4; j++) held_lists[i][j] = 7 + (3 + 13 * i + 29 * j) % 42;
+    u32 *script = malloc(2 * (nlines + 48) * 32 * sizeof *script), ns = 0;
+    for (u32 t = 0; t < 2; t++) {
         for (u32 i = 0; i < nlines; i++) {
             char an[16], bn[16], vn[16], line[64];
             u32 v = 0;
@@ -1033,6 +1058,16 @@ static void places_lines(void) {
             snprintf(line, sizeof line, " %s\n", vn);
             for (u32 j = 0; line[j]; j++) script[ns++] = (unsigned char)line[j];
         }
+        for (u32 i = 0; i < 24; i++)
+            for (u32 o = 0; o < 2; o++) {
+                char line[64], vn[16];
+                radix7(vn, listed_as(line, o, lists[i], nlist[i]));
+                for (u32 j = 0; line[j]; j++) script[ns++] = (unsigned char)line[j];
+                script[ns++] = PL_TURN;
+                snprintf(line, sizeof line, " %s\n", vn);
+                for (u32 j = 0; line[j]; j++) script[ns++] = (unsigned char)line[j];
+            }
+    }
     for (u32 i = 0; i < 8; i++) {
         u32 a = 50 + 37 * i, b = 9 + 61 * i;
         held[0][i][0] = a, held[0][i][1] = b;
@@ -1045,7 +1080,7 @@ static void places_lines(void) {
     size_t bsize = 0;
     FILE *keep = out;
     out = open_memstream(&body, &bsize);
-    placed(&P, script, ns, "located", 1, held);
+    placed(&P, script, ns, "located", 1, held, held_lists);
     fclose(out), out = keep;
     char family[16], ring[260] = "", one[4], unit[4], stepname[4];
     u32 r[256];
@@ -1058,7 +1093,7 @@ static void places_lines(void) {
     u32 cands[256], nc = 0;
     for (u32 g = 0; g < P.k; g++)
         if (pl_candidate(&P, g, r)) {
-            u32 t = pl_tried(&P, g, P.cls), best = 0;
+            u32 t = pl_tried(&P, g, P.cls, PL_SEPARATES), best = 0;
             for (u32 w = 0; w < PL_WAYS; w++)
                 if (pl_agreed(&P, g, P.cls, w) > best) best = pl_agreed(&P, g, P.cls, w);
             fprintf(out, " %s=%u/%u", shown(P.sym[g], one), t - best, t), cands[nc++] = P.sym[g];
@@ -1077,7 +1112,7 @@ static void places_lines(void) {
         char label[16];
         snprintf(label, sizeof label, "step=%s", shown(cands[c], one));
         pl_init(&P, 32, 256, cands[c], NULL, 0, net_card);
-        placed(&P, script, ns, label, 0, held);
+        placed(&P, script, ns, label, 0, held, held_lists);
         pl_free(&P);
     }
     u32 given[7];
@@ -1088,7 +1123,7 @@ static void places_lines(void) {
     char label[24];
     snprintf(label, sizeof label, "given=%s", sorted_);
     pl_init(&P, 32, 256, PL_NONE, given, 7, net_card);
-    placed(&P, script, ns, label, 0, held);
+    placed(&P, script, ns, label, 0, held, held_lists);
     pl_free(&P);
     free(script);
 }

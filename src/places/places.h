@@ -9,16 +9,19 @@
  * from the unit, come back to it through every symbol the unit holds. The first family with a unit and a full cycle is the class;
  * from then on only its own family is worn. Its candidates for the step are its full cycles, each ordering a ring from the unit, a
  * symbol's count its steps from the unit.
- * Stretches: runs of a ring's symbols. Read back from the turn: the stretch between a landmark's last place and the turn, then the
- * stretch beyond the landmark, and one more wherever the landmark lies right beyond the last; place k is the k-th symbol back.
+ * Stretches: runs of a ring's symbols; place k of one is its k-th symbol back. A landmark holds no symbol of the ring, and reads its
+ * stretches back from the turn in one of two ways. It separates them: the stretch between its last place and the turn, then the
+ * stretch beyond it, and one more wherever it lies right beyond the last. Or it heads them: every stretch between its last place
+ * and the turn, two or more, with no line's end in the landmark or between it and the last of them.
  * Ways: a landmark's stretches meet in one of the ring's own moves: turned (each place's counts dealt on its ring), turned back
  * (every stretch with the landmark beyond it is dealt the other way round) or scaled (each count of a place of one stretch passes
  * the whole other, shifted by its place). The counts on ring k lap onto ring k + 1 (experiment 2), those dealt the other way lap
- * back, and a lap back past the top writes nothing. Under every candidate each landmark keeps the answers it was tried on and how
- * many each way agreed with; where a way agreed, what the world wrote before the answer's stretch (the lead, eight symbols at most)
- * and the symbol after it (the tail) are worn. The step is the candidate whose ring the class's own landmark missed least, then
- * agreed with most. Writing, at a turn: among the landmarks whose way agreed more often than it missed and whose stretches fit,
- * the one that agreed most (the first heard among equals) writes its lead, the rings from the top, and its tail.
+ * back, and a lap back past the top writes nothing. Under every candidate each landmark keeps the answers it was tried on in each
+ * reading and how many each way agreed with; where a way agreed, what the world wrote before the answer's stretch (the lead, eight
+ * symbols at most) and the symbol after it (the tail) are worn. The step is the candidate whose ring the class's own landmark
+ * missed least, then agreed with most. A landmark's way is the reading and way that agreed most, kept while it agreed with every
+ * answer that reading was tried on. Writing, at a turn: among the landmarks that keep a way and whose stretches fit, the one that
+ * agreed most (the first heard among equals) writes its lead, the rings from the top, and its tail.
  *
  * Twin: an adding machine's wheels (Pascal's: a wheel a place, a carry where a wheel passes nought; Leibniz's: a product by
  * passes), the operation chosen by fit from a fixed set. Here the wheel is not given: which symbols turn, their order, the unit and
@@ -38,12 +41,13 @@
 typedef uint32_t u32;
 typedef uint64_t u64;
 
-enum { PL_NONE = UINT32_MAX, PL_TURN = 256, PL_WAYS = 3, PL_LEAD = 8, PL_LEADW = PL_LEAD + 2 };
+enum { PL_NONE = UINT32_MAX, PL_TURN = 256, PL_WAYS = 3, PL_READS = 2, PL_RW = PL_READS * PL_WAYS, PL_LEAD = 8, PL_LEADW = PL_LEAD + 2 };
 enum { PL_TURNED, PL_BACK, PL_SCALED };
+enum { PL_SEPARATES, PL_HEADS };                    /* a reading; a reading and way together: reading * PL_WAYS + way */
 
-/* What a lane sees. fam: per landmark, w and u, a landing and its depth; tried: per candidate (its step's symbol) and landmark;
- * agree: per candidate, landmark and way; lead: the same, its length, up to PL_LEAD symbols and its depth; tail: a symbol and its
- * depth. ring: per candidate, its length (nought: no full cycle), its symbols from the unit, and each symbol's count (PL_NONE: off
+/* What a lane sees. fam: per landmark, w and u, a landing and its depth; tried: per candidate (its step's symbol), landmark and
+ * reading; agree: per candidate, landmark, reading and way; lead: the same, its length, up to PL_LEAD symbols and its depth; tail:
+ * a symbol and its depth. ring: per candidate, its length (nought: no full cycle), its symbols from the unit, and each symbol's count (PL_NONE: off
  * the ring). p: the passage the turn closed (symbols by their place in the order met; PL_NONE where never met); a: the world's
  * answer to its line's end; list: the landmarks heard in the passage, in the order first heard, each with the symbol beyond it
  * (only up to the passage's last symbol, for the families); roads: each road's two symbols. out and scratch: each lane its own
@@ -101,20 +105,33 @@ static inline u32 pl_held(const PlLanes *L, u32 l, u32 e, u32 *held) {
     return n + unit;
 }
 
-/* The stretches of landmark l in passage p under a ring (`at`: each symbol's count or PL_NONE), as (start, end) pairs into `st`,
- * the one between the landmark and the turn first: their number, or nought where they do not fit. */
-static inline u32 pl_stretches(const PlLanes *L, const u32 *p, u32 np, u32 l, const u32 *at, u32 *st) {
+/* The stretches of landmark l in passage p under a ring (`at`: each symbol's count or PL_NONE), in a reading, as (start, end) pairs
+ * into `st`, the one nearest the turn first: their number, or nought where they do not fit. */
+static inline u32 pl_stretches(const PlLanes *L, const u32 *p, u32 np, u32 l, const u32 *at, u32 reading, u32 *st) {
     u32 t[2], nt = pl_text(L, l, t), last = PL_NONE, n = 0;
+    for (u32 j = 0; j < nt; j++)
+        if (at[t[j]] != PL_NONE) return 0;
     for (u32 i = 0; i + nt <= np; i++)
         if (p[i] == t[0] && (nt == 1 || p[i + 1] == t[1])) last = i;
     if (last == PL_NONE) return 0;
     for (u32 i = last + nt; i < np; i++)
         if (p[i] != PL_NONE && at[p[i]] != PL_NONE && (i == last + nt || p[i - 1] == PL_NONE || at[p[i - 1]] == PL_NONE)) {
-            if (n++) return 0;
+            if (n++ && reading == PL_SEPARATES) return 0;
             u32 j = i;
             while (j < np && p[j] != PL_NONE && at[p[j]] != PL_NONE) j++;
-            st[0] = i, st[1] = j;
+            st[2 * n - 2] = i, st[2 * n - 1] = j;
         }
+    if (reading == PL_HEADS) {
+        if (n < 2) return 0;
+        for (u32 i = last; i < st[2 * n - 1]; i++)
+            if (L->newline != PL_NONE && p[i] == L->newline) return 0;
+        for (u32 j = 0; j < n / 2; j++)
+            for (u32 e = 0; e < 2; e++) {
+                u32 x = st[2 * j + e];
+                st[2 * j + e] = st[2 * (n - 1 - j) + e], st[2 * (n - 1 - j) + e] = x;
+            }
+        return n;
+    }
     if (n != 1) return 0;
     for (u32 j = last;;) {
         u32 s = j;
@@ -215,35 +232,38 @@ static inline void pl_split(const PlLanes *L, const u32 *at, u32 *s, u32 *e) {
     *s = i, *e = j;
 }
 
-/* Tries: candidate g = v / nlist and landmark i = v % nlist: tried, and each way that agreed with the world's answer. */
+/* Tries: candidate g = v / nlist and landmark i = v % nlist: tried in each reading, and each way that agreed with the world's
+ * answer. */
 static inline void pl_try_lane(const PlLanes *L, u32 v) {
     if (v >= L->k * L->nlist) return;
     u32 g = v / L->nlist, i = v % L->nlist, l = L->list[2 * i], *r = pl_ring(L, g);
     if (!r[0]) return;
     const u32 *at = r + 1 + L->k;
     u32 *st = L->scratch + (u64)v * L->each, *on = st + 2 * (L->np + 1), *back = on + L->np + 8, *dig = back + L->np + 8;
-    u32 nst = pl_stretches(L, L->p, L->np, l, at, st);
-    if (!nst) return;
-    u64 gl = (u64)g * L->nl + l;
-    L->tried[gl]++;
     u32 s, e;
     pl_split(L, at, &s, &e);
-    for (u32 w = 0; w < PL_WAYS; w++) {
-        u32 n = pl_value(w, L->p, st, nst, at, r[0], L->np, on, back, dig), same = n == e - s;
-        for (u32 j = 0; same && j < n; j++) same = r[1 + dig[j]] == L->a[s + j];
-        if (!same) continue;
-        u64 c = gl * PL_WAYS + w;
-        L->agree[c]++;
-        if (s <= PL_LEAD) {
-            u32 *ld = L->lead + c * PL_LEADW, eq = ld[0] == s;
-            for (u32 j = 0; eq && j < s; j++) eq = ld[1 + j] == L->a[j];
-            if (ld[0] == PL_NONE || !ld[PL_LEADW - 1]) {
-                ld[0] = s, ld[PL_LEADW - 1] = 1;
-                for (u32 j = 0; j < s; j++) ld[1 + j] = L->a[j];
-            } else if (eq) ld[PL_LEADW - 1]++;
-            else ld[PL_LEADW - 1]--;
+    for (u32 rd = 0; rd < PL_READS; rd++) {
+        u32 nst = pl_stretches(L, L->p, L->np, l, at, rd, st);
+        if (!nst) continue;
+        u64 gl = ((u64)g * L->nl + l) * PL_READS + rd;
+        L->tried[gl]++;
+        for (u32 w = 0; w < PL_WAYS; w++) {
+            u32 n = pl_value(w, L->p, st, nst, at, r[0], L->np, on, back, dig), same = n == e - s;
+            for (u32 j = 0; same && j < n; j++) same = r[1 + dig[j]] == L->a[s + j];
+            if (!same) continue;
+            u64 c = gl * PL_WAYS + w;
+            L->agree[c]++;
+            if (s <= PL_LEAD) {
+                u32 *ld = L->lead + c * PL_LEADW, eq = ld[0] == s;
+                for (u32 j = 0; eq && j < s; j++) eq = ld[1 + j] == L->a[j];
+                if (ld[0] == PL_NONE || !ld[PL_LEADW - 1]) {
+                    ld[0] = s, ld[PL_LEADW - 1] = 1;
+                    for (u32 j = 0; j < s; j++) ld[1 + j] = L->a[j];
+                } else if (eq) ld[PL_LEADW - 1]++;
+                else ld[PL_LEADW - 1]--;
+            }
+            pl_wear(L->tail + c * 2, e < L->na ? L->a[e] : L->newline);
         }
-        pl_wear(L->tail + c * 2, e < L->na ? L->a[e] : L->newline);
     }
 }
 
@@ -258,37 +278,44 @@ static inline void pl_step_lane(const PlLanes *L, u32 v) {
             best = g;
             break;
         }
-        u64 gl = (u64)g * L->nl + L->cls;
-        u32 t = L->tried[gl], kk = 0;
-        for (u32 w = 0; w < PL_WAYS; w++)
-            if (L->agree[gl * PL_WAYS + w] > kk) kk = L->agree[gl * PL_WAYS + w];
-        if (!t || (L->force != PL_NONE && L->force != g)) continue;
-        if (best == PL_NONE || t - kk < bm || (t - kk == bm && kk > bk)) best = g, bm = t - kk, bk = kk;
+        u32 have = 0, gm = 0, gk = 0;              /* the reading the landmark missed least in, then agreed with most */
+        for (u32 rd = 0; rd < PL_READS; rd++) {
+            u64 gl = ((u64)g * L->nl + L->cls) * PL_READS + rd;
+            u32 t = L->tried[gl], kk = 0;
+            for (u32 w = 0; w < PL_WAYS; w++)
+                if (L->agree[gl * PL_WAYS + w] > kk) kk = L->agree[gl * PL_WAYS + w];
+            if (t && (!have || t - kk < gm || (t - kk == gm && kk > gk))) have = 1, gm = t - kk, gk = kk;
+        }
+        if (!have || (L->force != PL_NONE && L->force != g)) continue;
+        if (best == PL_NONE || gm < bm || (gm == bm && gk > bk)) best = g, bm = gm, bk = gk;
     }
     L->out[0] = best;
 }
 
-/* A landmark's way under the step: the way that agreed most (the first among equals), if it agreed more often than it missed. */
+/* A landmark's way under the step: the reading and way that agreed most (the first among equals), kept while it agreed with every
+ * answer its reading was tried on. */
 static inline u32 pl_way(const PlLanes *L, u32 l) {
     u64 gl = (u64)L->step * L->nl + l;
     u32 best = 0;
-    for (u32 w = 1; w < PL_WAYS; w++)
-        if (L->agree[gl * PL_WAYS + w] > L->agree[gl * PL_WAYS + best]) best = w;
-    return 2 * (u64)L->agree[gl * PL_WAYS + best] > L->tried[gl] ? best : PL_NONE;
+    for (u32 rw = 1; rw < PL_RW; rw++)
+        if (L->agree[gl * PL_RW + rw] > L->agree[gl * PL_RW + best]) best = rw;
+    u32 t = L->tried[gl * PL_READS + best / PL_WAYS];
+    return t && L->agree[gl * PL_RW + best] == t ? best : PL_NONE;
 }
 
-/* Writes: landmark i of the list, its way and value under the step into its out row: agreements (PL_NONE: none), way, places. */
+/* Writes: landmark i of the list, its way and value under the step into its out row: agreements (PL_NONE: none), reading and way,
+ * places. */
 static inline void pl_write_lane(const PlLanes *L, u32 i) {
     if (i >= L->nlist) return;
-    u32 *o = L->out + (u64)i * L->outs, l = L->list[2 * i], *r = pl_ring(L, L->step), w = pl_way(L, l);
+    u32 *o = L->out + (u64)i * L->outs, l = L->list[2 * i], *r = pl_ring(L, L->step), rw = pl_way(L, l);
     o[0] = PL_NONE;
-    if (w == PL_NONE) return;
+    if (rw == PL_NONE) return;
     u32 *st = L->scratch + (u64)i * L->each, *on = st + 2 * (L->np + 1), *back = on + L->np + 8;
-    u32 nst = pl_stretches(L, L->p, L->np, l, r + 1 + L->k, st);
+    u32 nst = pl_stretches(L, L->p, L->np, l, r + 1 + L->k, rw / PL_WAYS, st);
     if (!nst) return;
-    u32 n = pl_value(w, L->p, st, nst, r + 1 + L->k, r[0], L->np, on, back, o + 3);
+    u32 n = pl_value(rw % PL_WAYS, L->p, st, nst, r + 1 + L->k, r[0], L->np, on, back, o + 3);
     if (n == PL_NONE) return;
-    o[0] = L->agree[((u64)L->step * L->nl + l) * PL_WAYS + w], o[1] = w, o[2] = n;
+    o[0] = L->agree[((u64)L->step * L->nl + l) * PL_RW + rw], o[1] = rw, o[2] = n;
 }
 
 /* The pick: the listed landmark whose way agreed most, the first heard among equals; its place in the list into out[nlist * outs]. */
@@ -324,8 +351,8 @@ void pl_free(Places *s);
 void pl_hear(Places *s, u32 x);                    /* the world said x (a byte) or let go (PL_TURN) */
 u32 pl_write(Places *s, const u32 *prompt, u32 n, u32 *out, u32 most);  /* she writes after the heard passage and this prompt,
                                                     * nothing learned: the symbols into out, their number, or PL_NONE */
-u32 pl_tried(Places *s, u32 g, u32 l);             /* read back: answers tried under candidate g at landmark l */
-u32 pl_agreed(Places *s, u32 g, u32 l, u32 way);
+u32 pl_tried(Places *s, u32 g, u32 l, u32 reading); /* read back: answers tried under candidate g at landmark l in a reading */
+u32 pl_agreed(Places *s, u32 g, u32 l, u32 rw);    /* ... and agreed with in a reading and way (reading * PL_WAYS + way) */
 u32 pl_candidate(Places *s, u32 g, u32 *ring);     /* candidate g's ring (symbols) into `ring`: its length, nought if none */
-u32 pl_way_of(Places *s, u32 l);                   /* landmark l's way under the step, or PL_NONE */
+u32 pl_way_of(Places *s, u32 l);                   /* landmark l's reading and way under the step, or PL_NONE */
 #endif

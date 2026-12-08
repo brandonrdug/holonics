@@ -37,11 +37,11 @@ void pl_init(Places *s, u32 k, u32 roads, u32 force, const u32 *given, u32 ngive
     s->sym = room(k, sizeof *s->sym), s->road = room((size_t)k * k, sizeof *s->road), s->roads = room(2 * (size_t)roads, sizeof *s->roads);
     for (u64 e = 0; e < (u64)k * k; e++) s->road[e] = PL_NONE;
     u64 fam = (u64)s->nl * k * k * 2, ring = (u64)k * (2 * k + 1);
-    s->fam = room(fam, sizeof *s->fam), s->tried = room(rows(s), sizeof *s->tried), s->agree = room(rows(s) * PL_WAYS, sizeof *s->agree);
-    s->lead = room(rows(s) * PL_WAYS * PL_LEADW, sizeof *s->lead), s->tail = room(rows(s) * PL_WAYS * 2, sizeof *s->tail);
+    s->fam = room(fam, sizeof *s->fam), s->tried = room(rows(s) * PL_READS, sizeof *s->tried), s->agree = room(rows(s) * PL_RW, sizeof *s->agree);
+    s->lead = room(rows(s) * PL_RW * PL_LEADW, sizeof *s->lead), s->tail = room(rows(s) * PL_RW * 2, sizeof *s->tail);
     s->ring = room(ring, sizeof *s->ring), s->held = room(k, sizeof *s->held), s->givens = room(ngiven, sizeof *s->givens);
     for (u64 e = 0; e < fam; e += 2) s->fam[e] = PL_NONE;
-    for (u64 e = 0; e < rows(s) * PL_WAYS; e++) s->lead[e * PL_LEADW] = s->tail[2 * e] = PL_NONE;
+    for (u64 e = 0; e < rows(s) * PL_RW; e++) s->lead[e * PL_LEADW] = s->tail[2 * e] = PL_NONE;
     s->ngiven = ngiven;
     if (given) {                       /* candidate 0: the ring given; its symbols take their places as they are met */
         memcpy(s->givens, given, (size_t)ngiven * sizeof *given);
@@ -49,14 +49,14 @@ void pl_init(Places *s, u32 k, u32 roads, u32 force, const u32 *given, u32 ngive
         for (u32 j = 0; j < k; j++) s->ring[1 + j] = PL_NONE, s->ring[1 + k + j] = PL_NONE;
     }
     if (!card) return;
-    s->dfam = card_alloc(card, fam * sizeof(u32)), s->dtried = card_alloc(card, rows(s) * sizeof(u32));
-    s->dagree = card_alloc(card, rows(s) * PL_WAYS * sizeof(u32)), s->dlead = card_alloc(card, rows(s) * PL_WAYS * PL_LEADW * sizeof(u32));
-    s->dtail = card_alloc(card, rows(s) * PL_WAYS * 2 * sizeof(u32)), s->dring = card_alloc(card, ring * sizeof(u32));
+    s->dfam = card_alloc(card, fam * sizeof(u32)), s->dtried = card_alloc(card, rows(s) * PL_READS * sizeof(u32));
+    s->dagree = card_alloc(card, rows(s) * PL_RW * sizeof(u32)), s->dlead = card_alloc(card, rows(s) * PL_RW * PL_LEADW * sizeof(u32));
+    s->dtail = card_alloc(card, rows(s) * PL_RW * 2 * sizeof(u32)), s->dring = card_alloc(card, ring * sizeof(u32));
     s->droads = card_alloc(card, (2 * (size_t)roads + 1) * sizeof(u32)), s->dheld = card_alloc(card, (size_t)k * sizeof(u32));
-    card_put(card, s->dfam, s->fam, fam * sizeof(u32)), card_put(card, s->dtried, s->tried, rows(s) * sizeof(u32));
-    card_put(card, s->dagree, s->agree, rows(s) * PL_WAYS * sizeof(u32));
-    card_put(card, s->dlead, s->lead, rows(s) * PL_WAYS * PL_LEADW * sizeof(u32));
-    card_put(card, s->dtail, s->tail, rows(s) * PL_WAYS * 2 * sizeof(u32)), card_put(card, s->dring, s->ring, ring * sizeof(u32));
+    card_put(card, s->dfam, s->fam, fam * sizeof(u32)), card_put(card, s->dtried, s->tried, rows(s) * PL_READS * sizeof(u32));
+    card_put(card, s->dagree, s->agree, rows(s) * PL_RW * sizeof(u32));
+    card_put(card, s->dlead, s->lead, rows(s) * PL_RW * PL_LEADW * sizeof(u32));
+    card_put(card, s->dtail, s->tail, rows(s) * PL_RW * 2 * sizeof(u32)), card_put(card, s->dring, s->ring, ring * sizeof(u32));
 }
 
 void pl_free(Places *s) {
@@ -251,8 +251,8 @@ u32 pl_write(Places *s, const u32 *prompt, u32 n, u32 *out, u32 most) {
     if (i == PL_NONE) return PL_NONE;
     u32 row[3];
     for (u32 j = 0; j < 3; j++) row[j] = fetched(s, (u64)i * L.outs + j);
-    u32 l = s->list[2 * i], w = row[1], nd = row[2], o = 0;
-    u64 c = ((u64)s->step * s->nl + l) * PL_WAYS + w;
+    u32 l = s->list[2 * i], rw = row[1], nd = row[2], o = 0;
+    u64 c = ((u64)s->step * s->nl + l) * PL_RW + rw;
     u32 lead[PL_LEADW], tail[2], ring[1 + 2 * 256];
     if (s->card) {
         card_get(s->card, lead, s->dlead + c * PL_LEADW * sizeof(u32), sizeof lead);
@@ -272,14 +272,14 @@ static void home(Places *s, u32 *to, u64 at, u64 word, u64 n) {
     if (s->card) card_wait(s->card), card_get(s->card, to + word, at + word * sizeof(u32), n * sizeof(u32));
 }
 
-u32 pl_tried(Places *s, u32 g, u32 l) {
-    u64 e = (u64)g * s->nl + l;
+u32 pl_tried(Places *s, u32 g, u32 l, u32 reading) {
+    u64 e = ((u64)g * s->nl + l) * PL_READS + reading;
     home(s, s->tried, s->dtried, e, 1);
     return s->tried[e];
 }
 
-u32 pl_agreed(Places *s, u32 g, u32 l, u32 way) {
-    u64 e = ((u64)g * s->nl + l) * PL_WAYS + way;
+u32 pl_agreed(Places *s, u32 g, u32 l, u32 rw) {
+    u64 e = ((u64)g * s->nl + l) * PL_RW + rw;
     home(s, s->agree, s->dagree, e, 1);
     return s->agree[e];
 }
@@ -293,9 +293,10 @@ u32 pl_candidate(Places *s, u32 g, u32 *ring) {
 
 u32 pl_way_of(Places *s, u32 l) {
     if (s->step == PL_NONE) return PL_NONE;
-    u32 t = pl_tried(s, s->step, l), best = 0, a[PL_WAYS];
-    for (u32 w = 0; w < PL_WAYS; w++) a[w] = pl_agreed(s, s->step, l, w);
-    for (u32 w = 1; w < PL_WAYS; w++)
-        if (a[w] > a[best]) best = w;
-    return 2 * (u64)a[best] > t ? best : PL_NONE;
+    u32 best = 0, a[PL_RW];
+    for (u32 rw = 0; rw < PL_RW; rw++) a[rw] = pl_agreed(s, s->step, l, rw);
+    for (u32 rw = 1; rw < PL_RW; rw++)
+        if (a[rw] > a[best]) best = rw;
+    u32 t = pl_tried(s, s->step, l, best / PL_WAYS);
+    return t && a[best] == t ? best : PL_NONE;
 }

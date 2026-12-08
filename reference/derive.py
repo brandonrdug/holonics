@@ -1002,13 +1002,15 @@ class Places:
     the last symbol the world wrote after the turn before its line's end (y): one landing y for each (w, u), worn by line 5. The class:
     a family's unit is a w whose landings move nothing they hold, and a full cycle is a w whose moves, followed from the unit, come
     back to it through every symbol the unit holds. Its candidates for the step are those full cycles, each ordering the ring from the
-    unit. Stretches: runs of the ring's symbols, read back from the turn, a place a symbol. Ways: a landmark's stretches meet in one
-    of the ring's own moves, a turn, a turn back or a scaling; the counts dealt on ring k lap onto ring k+1 (experiment 2), and a
-    count crossed the other way laps back. Under every candidate, each landmark keeps how many answers it was tried on and how many
-    each way agreed with; the step is the candidate whose ring the class's own landmark missed least. Writing: the landmark whose way
-    agreed most, among those that agreed more often than they missed and whose stretches fit the prompt, writes what the world wrote
-    before its answers' stretch, the rings from the top, and the symbol after."""
+    unit. Stretches: runs of the ring's symbols, read back from the turn, a place a symbol. A landmark, holding no symbol of the
+    ring, separates its stretches or heads them on its own line. Ways: a landmark's stretches meet in one of the ring's own moves, a
+    turn, a turn back or a scaling; the counts dealt on ring k lap onto ring k+1 (experiment 2), and a count crossed the other way
+    laps back. Under every candidate, each landmark keeps how many answers it was tried on in each reading and how many each way
+    agreed with; the step is the candidate whose ring the class's own landmark missed least. Writing: the landmark whose way agreed
+    most, among those whose way agreed with every answer its reading was tried on and whose stretches fit the prompt, writes what
+    the world wrote before its answers' stretch, the rings from the top, and the symbol after."""
     WAYS = ("turn", "back", "scale")
+    READINGS = ("separates", "heads")
 
     def __init__(self, force=None, given=None):
         self.fam, self.cls, self.ring, self.step = {}, None, None, None
@@ -1019,12 +1021,15 @@ class Places:
         if given:
             self.ring, self.step = list(given), "given"
 
-    def stretches(self, p, l, ring):
-        """The stretch between the landmark's last place and the turn, then the stretches beyond it, one more wherever the landmark lies
-        right beyond the last; None unless one stretch lies between the landmark and the turn and at least one beyond it."""
+    def stretches(self, p, l, ring, reading="separates"):
+        """A landmark holds no symbol of the ring. It separates its stretches: the stretch between its last place and the turn,
+        then the stretches beyond it, one more wherever it lies right beyond the last; None unless one stretch lies between it and
+        the turn and at least one beyond. Or it heads them: every stretch between its last place and the turn, read back from the
+        turn; None unless two or more and no line's end lies in it or between it and the last of them (the separating reading never
+        crosses one either)."""
         C, t = set(ring), list(l) if isinstance(l, tuple) else [l]
         L = max((i for i in range(len(p) - len(t) + 1) if p[i:i + len(t)] == t), default=None)
-        if L is None:
+        if L is None or C & set(t):
             return None
         rs, cur = [], []
         for c in p[L + len(t):]:
@@ -1035,6 +1040,9 @@ class Places:
                 cur = []
         if cur:
             rs.append(cur)
+        if reading == "heads":
+            last = L + len(t) + max((i for i, c in enumerate(p[L + len(t):]) if c in C), default=0)
+            return rs[::-1] if len(rs) >= 2 and "\n" not in p[L:last] else None
         if len(rs) != 1:
             return None
         j = L
@@ -1109,9 +1117,11 @@ class Places:
         return a[:i], a[i:j], (a[j] if j < len(a) else "\n")
 
     def way(self, l):
+        """The reading and way that agreed most (the first among equals), kept while it agreed with every answer that reading was
+        tried on."""
         g = self.step
-        best = max(self.WAYS, key=lambda w: self.agree.get((g, l, w), 0))
-        return best if 2 * self.agree.get((g, l, best), 0) > self.tried.get((g, l), 0) else None
+        r, w = max(((r, w) for r in self.READINGS for w in self.WAYS), key=lambda rw: self.agree.get((g, l, *rw), 0))
+        return (r, w) if self.agree.get((g, l, r, w), 0) == self.tried.get((g, l, r), 0) > 0 else None
 
     def settle(self):
         """The world has written its answer to the last turn's passage, to its line's end."""
@@ -1137,22 +1147,24 @@ class Places:
         for g, ring in self.candidates():
             lead, s, tail = self.split(a, ring)
             for l in landmarks(p):
-                rs = self.stretches(p, l, ring)
-                if rs:
-                    self.tried[(g, l)] = self.tried.get((g, l), 0) + 1
+                for r in self.READINGS:
+                    rs = self.stretches(p, l, ring, r)
+                    if not rs:
+                        continue
+                    self.tried[(g, l, r)] = self.tried.get((g, l, r), 0) + 1
                     for wy in self.WAYS:
                         if self.value(wy, rs, ring) == s:
-                            self.agree[(g, l, wy)] = self.agree.get((g, l, wy), 0) + 1
+                            self.agree[(g, l, r, wy)] = self.agree.get((g, l, r, wy), 0) + 1
                             if len(lead) <= 8:                  # a lead longer than eight symbols is not kept
-                                worn(self.lead, (g, l, wy), "".join(lead))
-                            worn(self.tail, (g, l, wy), tail)
+                                worn(self.lead, (g, l, r, wy), "".join(lead))
+                            worn(self.tail, (g, l, r, wy), tail)
         best = None
         for g, ring in self.candidates():
             l = self.cls[0] if self.cls else None
-            t = self.tried.get((g, l), 0)
-            k = max(self.agree.get((g, l, wy), 0) for wy in self.WAYS)
-            if self.given or (t and self.force in (None, g) and (best is None or (t - k, -k) < best[0])):
-                best = ((t - k, -k), g, ring)
+            missed = [(t - k, -k) for t, k in ((self.tried.get((g, l, r), 0), max(self.agree.get((g, l, r, wy), 0) for wy in self.WAYS))
+                                               for r in self.READINGS) if t]
+            if self.given or (missed and self.force in (None, g) and (best is None or min(missed) < best[0])):
+                best = (min(missed) if missed else None, g, ring)
         if best and best[1] != self.step:
             self.step, self.ring, self.at["ring"] = best[1], best[2], self.records
 
@@ -1175,16 +1187,16 @@ class Places:
             return None
         best = None
         for l in landmarks(self.prompt):
-            w = self.way(l)
-            rs = self.stretches(self.prompt, l, self.ring) if w else None
-            v = self.value(w, rs, self.ring) if rs else None
-            if v is not None and (best is None or self.agree[(self.step, l, w)] > best[0]):
-                best = (self.agree[(self.step, l, w)], l, w, v)
+            rw = self.way(l)
+            rs = self.stretches(self.prompt, l, self.ring, rw[0]) if rw else None
+            v = self.value(rw[1], rs, self.ring) if rs else None
+            if v is not None and (best is None or self.agree[(self.step, l, *rw)] > best[0]):
+                best = (self.agree[(self.step, l, *rw)], l, rw, v)
         if best is None:
             return None
-        _, l, w, v = best
-        lead = self.lead.get((self.step, l, w), ["", 0])
-        return lead[0] + "".join(v) + self.tail[(self.step, l, w)][0]
+        _, l, rw, v = best
+        lead = self.lead.get((self.step, l, *rw), ["", 0])
+        return lead[0] + "".join(v) + self.tail[(self.step, l, *rw)][0]
 
 
 SEVEN = "qbwejoh"    # experiment 12's ring of seven, written in letters: nought, one, two, ... ; their byte order is another
@@ -1193,9 +1205,10 @@ SEVEN = "qbwejoh"    # experiment 12's ring of seven, written in letters: nought
 def places():
     """Experiment 12's lines (reference/PLACES.txt). A world of sums, differences and products in radix seven, its digits written in
     letters whose byte order is not the ring's: every pair of one place each way (a difference never below nought), then pairs of
-    two places, each line the prompt, the world letting go, a space, the answer and a line's end; heard twice. Then prompts of three
-    and four places never heard. Beside the located ring: the step forced onto every other full cycle, and the ring given by the
-    symbols' byte order (an adding machine's wheel taken as given)."""
+    two places, then lists of two to four numbers as "sum(...)" and "max(...)", each line the prompt, the world letting go, a space,
+    the answer and a line's end; heard twice. Then prompts of three and four places, and lists of four, never heard. Beside the
+    located ring: the step forced onto every other full cycle, and the ring given by the symbols' byte order (an adding machine's
+    wheel taken as given)."""
     def name(n, k=1):
         d = []
         while n or not d:
@@ -1213,45 +1226,55 @@ def places():
         a, b = 7 + (i * 17) % 42, 7 + (i * 23 + 5) % 42
         for o, f in ops:
             lines.append((a, o, b) if f(a, b) >= 0 else (b, o, a))
+    lists = [[(5 + 11 * i + 19 * j) % 49 for j in range(2 + i % 3)] for i in range(24)]
+    kinds = (("sum", sum), ("max", max))
+    say_list = lambda o, xs: f"{o}({', '.join(map(name, xs))})"
     script = []
     for _ in range(2):
         for a, o, b in lines:
             script += [*f"{name(a)} {o} {name(b)}", TURN, *f" {name(dict(ops)[o](a, b))}\n"]
+        for xs in lists:
+            for o, f in kinds:
+                script += [*say_list(o, xs), TURN, *f" {name(f(xs))}\n"]
     held = [(50 + 37 * i, 9 + 61 * i) for i in range(8)]
     prompts = {o: [(a, b) if f(a, b) >= 0 else (b, a) for a, b in held] for o, f in ops}
     prompts["*"] = [(a, 1 + i % 6) for i, (a, _) in enumerate(held)]
+    held_lists = [[7 + (3 + 13 * i + 29 * j) % 42 for j in range(4)] for i in range(8)]
+    assert not any(xs in lists for xs in held_lists)
     out = []
 
     def run(label, P, show_writes=True):
         for x in script:
             P.hear(x)
         counts = []
-        for o, f in ops:
+        for o, f in (*ops, *kinds):
             wrote = []
-            for a, b in prompts[o]:
+            for xs in prompts[o] if o in prompts else held_lists:
                 Q = Places.__new__(Places)
                 Q.__dict__.update(P.__dict__)
-                Q.prompt = P.heard + [*f"{name(a)} {o} {name(b)}"]
+                Q.prompt = P.heard + [*(f"{name(xs[0])} {o} {name(xs[1])}" if o in prompts else say_list(o, xs))]
                 wrote.append((Q.write() or "-").strip("\n"))
-            whole = sum(w == f" {name(f(a, b))}" for w, (a, b) in zip(wrote, prompts[o]))
-            counts.append(f"{o}{whole}/{len(prompts[o])}")
+            whole = sum(w == f" {name(f(*xs) if o in prompts else f(xs))}" for w, xs in zip(wrote, prompts.get(o, held_lists)))
+            counts.append(f"{o}{whole}/{len(wrote)}")
             if show_writes:
-                out.append(f"places {label} {o} whole={whole}/{len(prompts[o])} wrote={'|'.join(wrote)}")
+                out.append(f"places {label} {o} whole={whole}/{len(wrote)} wrote={'|'.join(wrote)}")
         if not show_writes:
-            ways = sorted(f"{show(m)}={P.way(m)}" for g, m in P.tried if g == P.step and P.way(m))
+            ways = sorted({f"{show(m)}={named(P.way(m))}" for g, m, r in P.tried if g == P.step and P.way(m)})
             out.append(f"places {label} ways={','.join(ways) or '-'} whole {' '.join(counts)}")
         return P
 
     say = lambda c: "/" if c == "\n" else c
+    named = lambda rw: rw[1] if rw[0] == "separates" else f"heads_{rw[1]}"
     show = lambda l: f"[{''.join(map(say, l))}]" if isinstance(l, tuple) else say(l)
     P = run("located", Places())
     l, e, C = P.cls
-    miss = " ".join(f"{g}={P.tried.get((g, l), 0) - max(P.agree.get((g, l, w), 0) for w in Places.WAYS)}/{P.tried.get((g, l), 0)}"
-                    for g, _ in P.candidates())
+    sep = "separates"
+    miss = " ".join(f"{g}={P.tried.get((g, l, sep), 0) - max(P.agree.get((g, l, sep, w), 0) for w in Places.WAYS)}/"
+                    f"{P.tried.get((g, l, sep), 0)}" for g, _ in P.candidates())
     out.insert(0, f"places ring={''.join(P.ring)} unit={e} step={P.step} family={show(l)} class_at={P.at['class']} "
                   f"ring_at={P.at['ring']} records={P.records} missed_by_candidate {miss}")
-    ways = sorted((-P.agree[(P.step, m, P.way(m))], show(m), P.way(m), P.tried[(P.step, m)])
-                  for g, m in P.tried if g == P.step and P.way(m))
+    ways = sorted({(-P.agree[(P.step, m, *P.way(m))], show(m), named(P.way(m)), P.tried[(P.step, m, P.way(m)[0])])
+                   for g, m, r in P.tried if g == P.step and P.way(m)})
     out.insert(1, "places ways " + " ".join(f"{m}={w} {-k}/{t}" for k, m, w, t in ways))
     for g, _ in P.candidates():
         if g != P.step:
