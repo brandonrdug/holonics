@@ -31,9 +31,9 @@ typedef struct { Crew *crew; u32 core; } Seat;
 #endif
 #endif
 #ifdef CHECKED_THREADS
-enum { SPIN = 1u << 4 };
+enum : unsigned { SPIN = 1u << 4 };
 #else
-enum { SPIN = 1u << 14 };
+enum : unsigned { SPIN = 1u << 14 };
 #endif
 
 static void pause_a_little(void) {

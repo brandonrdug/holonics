@@ -13,6 +13,7 @@ engine's crates doubled in the nineteen days after a plan to consolidate them. A
 Sizes are read from the paths git tracks, in the working tree. ROOT is the directory above this file.
 """
 import os
+import re
 import subprocess
 import sys
 
@@ -39,10 +40,35 @@ def lines(paths):
     return total
 
 
+def code(p):  # a C file as the compiler reads it: comments gone, strings and characters blanked
+    text = subprocess.run(["cc", "-fpreprocessed", "-dD", "-E", "-P", "-x", "c", os.path.join(ROOT, p)], capture_output=True,
+                          text=True).stdout
+    return re.sub(r"'([^'\\]|\\.)*'", "0", re.sub(r'"([^"\\]|\\.)*"', '""', text))
+
+
+LITERAL = re.compile(r"(?<![A-Za-z0-9_.])(0[xX][0-9a-fA-F]+|[0-9]+)[uUlLwWbB]*(?![A-Za-z0-9_.])")
+WORDS = re.compile(r"\b(u8|u16|u32|u64|u128|u?int(8|16|32|64)_t|uintptr_t)\b")
+SIGNED = re.compile(r"\b(int|long|short|signed|ssize_t|ptrdiff_t|intptr_t|intmax_t)\b")
+
+
+def census(paths):  # written sizes, fixed word widths, signed types: each only falls (December 8)
+    lits = words = signs = 0
+    for p in paths:
+        c = code(p)
+        lits += sum(1 for m in LITERAL.finditer(c) if m.group(1).lower().lstrip("0x") not in ("", "1"))
+        words += len(WORDS.findall(c))
+        signs += len(SIGNED.findall(re.sub(r"\bunsigned( (long long|long|int|short|char))?", "", c)))
+    return lits, words, signs
+
+
 def measures():
     t = tracked()
     under = lambda *prefixes: [p for p in t if p.startswith(prefixes)]
+    lits, words, signs = census([p for p in under("src/") if p.endswith((".c", ".h"))])
     return {
+        "library_literals": lits,
+        "library_fixed_words": words,
+        "library_signed_types": signs,
         "rulebook_octets": octets([p for p in t if p in RULEBOOK]),
         "library_lines": lines(under(*LIBRARY)),
         "tools_files": len(under("tools/")),
