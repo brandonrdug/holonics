@@ -76,6 +76,8 @@ piles at 8 receptors, 680 at 32, 10,000 at 128 and 40,000 at 256 (`SCALE.txt` to
    piles, judges them where their rings' brushes came, and wears a frame's landings, a pile or a contact to a lane
    ([`step.card.c`](../src/step/step.card.c)); the cores keep each contact's room and the view the meets read, and send what the
    rings ask of the wiring as orders. The wiring is on one medium at a time and comes home whole only when the processor reads it.
+   On the card the wiring and the reach pool each grow where they lie: address room as large as the card is reserved once, and
+   memory is mapped at its end as it is asked for, at least an eighth more each time, so nothing is copied or held twice.
    `card=here` runs the same kernels with the processor standing in, so `make check` holds the card's half on any machine.
 5. `group` and `graph`, with the experiments of December 7 (loops, classes by future, merging on an agreeing lap, colour through a
    crossing) as programs.

@@ -29,9 +29,12 @@ void card_load(Card *c, const char *module, const CardLane *lanes); /* build/car
                                                            * the module's kernels compiled for the processor, ending in a null name */
 u64 card_alloc(Card *c, size_t size);                     /* an address on the card */
 void card_free(Card *c, u64 at);
+u64 card_span(Card *c);                                   /* an address at which room grows in place: none held yet */
+size_t card_hold(Card *c, u64 span, size_t size);        /* the span holds at least its first `size` octets, memory taken at its
+                                                           * end and nothing moved; returns how much it holds */
+void card_unspan(Card *c, u64 span);
 void card_put(Card *c, u64 at, const void *from, size_t size);
 void card_get(Card *c, void *to, u64 at, size_t size);
-void card_move(Card *c, u64 to, u64 from, size_t size);   /* within the card */
 void *card_host(Card *c, size_t size);                    /* the processor's memory the card copies from and into directly */
 void card_unhost(Card *c, void *p);
 void card_send(Card *c, u64 at, const void *from, size_t size); /* a copy to the card in the order of the launches, which does not

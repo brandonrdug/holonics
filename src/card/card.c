@@ -5,12 +5,24 @@
 
 #include <dlfcn.h>
 #include <stdio.h>
+#include <sys/mman.h>
+#include <unistd.h>
 #include <stdlib.h>
 #include <stdint.h>
 #include <string.h>
 
 typedef int Result;                                       /* CUresult: nought is success */
 typedef void *Handle;                                     /* CUcontext, CUmodule, CUfunction */
+typedef struct { int type, id; } Location;                /* CUmemLocation: type 1, a device */
+typedef struct {                                          /* CUmemAllocationProp: type 1, memory pinned on the card */
+    int type, handles;
+    Location location;
+    void *win32;
+    unsigned char compression, rdma;
+    unsigned short usage;
+    unsigned char reserved[4];
+} Prop;
+typedef struct { Location location; int flags; } Access;  /* CUmemAccessDesc: flags 3, read and write */
 
 static struct {
     Result (*init)(unsigned);
@@ -26,7 +38,6 @@ static struct {
     Result (*free)(u64);
     Result (*put)(u64, const void *, size_t);
     Result (*get)(void *, u64, size_t);
-    Result (*move)(u64, u64, size_t);
     Result (*launch)(Handle, unsigned, unsigned, unsigned, unsigned, unsigned, unsigned, unsigned, Handle, void **, void **);
     Result (*wait)(void);
     Result (*error)(Result, const char **);
@@ -38,17 +49,31 @@ static struct {
     Result (*unevent)(Handle);
     Result (*record)(Handle, Handle);
     Result (*reached)(Handle);
+    Result (*total)(size_t *, int);
+    Result (*grain)(size_t *, const Prop *, int);
+    Result (*reserve)(u64 *, size_t, size_t, u64, unsigned long long);
+    Result (*unreserve)(u64, size_t);
+    Result (*create)(unsigned long long *, size_t, const Prop *, unsigned long long);
+    Result (*release)(unsigned long long);
+    Result (*map)(u64, size_t, size_t, unsigned long long, unsigned long long);
+    Result (*unmap)(u64, size_t);
+    Result (*access)(u64, size_t, const Access *, size_t);
 } cu;
 
 enum { MODULES = 16, PROCESSORS = 16 };                   /* CU_DEVICE_ATTRIBUTE_MULTIPROCESSOR_COUNT is 16 */
 
-enum { LANES = 64, MARKS = 16 };                          /* kernels the stand-in can hold; marks in flight at once */
+enum { LANES = 64, MARKS = 16, SPANS = 32 };             /* kernels the stand-in can hold; marks in flight at once; spans */
+
+typedef struct { u64 at; size_t reserved, held; unsigned long long *chunk; size_t *size; u32 n, cap; } Span;
 
 struct Card {
     void *library;                                        /* NULL for the stand-in */
     const CardLane *lane[LANES];
     Handle context, module[MODULES], mark[MARKS];
     u32 modules, processors, marks;
+    int device;
+    size_t grain;                                         /* the least the card maps at once */
+    Span span[SPANS];
     char name[128];
 };
 
@@ -65,10 +90,13 @@ static int bind(void *library) {
         {&cu.init, "cuInit"}, {&cu.count, "cuDeviceGetCount"}, {&cu.device, "cuDeviceGet"}, {&cu.name, "cuDeviceGetName"},
         {&cu.attribute, "cuDeviceGetAttribute"}, {&cu.context, "cuCtxCreate_v2"}, {&cu.destroy, "cuCtxDestroy_v2"},
         {&cu.load, "cuModuleLoadData"}, {&cu.function, "cuModuleGetFunction"}, {&cu.alloc, "cuMemAlloc_v2"},
-        {&cu.free, "cuMemFree_v2"}, {&cu.put, "cuMemcpyHtoD_v2"}, {&cu.get, "cuMemcpyDtoH_v2"}, {&cu.move, "cuMemcpyDtoD_v2"}, {&cu.launch, "cuLaunchKernel"},
+        {&cu.free, "cuMemFree_v2"}, {&cu.put, "cuMemcpyHtoD_v2"}, {&cu.get, "cuMemcpyDtoH_v2"}, {&cu.launch, "cuLaunchKernel"},
         {&cu.wait, "cuCtxSynchronize"}, {&cu.error, "cuGetErrorString"}, {&cu.host, "cuMemAllocHost_v2"}, {&cu.unhost, "cuMemFreeHost"},
         {&cu.send, "cuMemcpyHtoDAsync_v2"}, {&cu.fetch, "cuMemcpyDtoHAsync_v2"}, {&cu.event, "cuEventCreate"},
         {&cu.unevent, "cuEventDestroy_v2"}, {&cu.record, "cuEventRecord"}, {&cu.reached, "cuEventSynchronize"},
+        {&cu.total, "cuDeviceTotalMem_v2"}, {&cu.grain, "cuMemGetAllocationGranularity"}, {&cu.reserve, "cuMemAddressReserve"},
+        {&cu.unreserve, "cuMemAddressFree"}, {&cu.create, "cuMemCreate"}, {&cu.release, "cuMemRelease"}, {&cu.map, "cuMemMap"},
+        {&cu.unmap, "cuMemUnmap"}, {&cu.access, "cuMemSetAccess"},
     };
     for (size_t i = 0; i < sizeof table / sizeof *table; i++) {
         void *f = dlsym(library, table[i].symbol);
@@ -89,10 +117,13 @@ Card *card_open(const char **why) {
     int device, processors = 0;
     c->library = library;
     check(cu.device(&device, 0), "cuDeviceGet");
+    c->device = device;
     check(cu.name(c->name, (int)sizeof c->name, device), "cuDeviceGetName");
     check(cu.attribute(&processors, PROCESSORS, device), "cuDeviceGetAttribute");
     check(cu.context(&c->context, 0, device), "cuCtxCreate");
     for (u32 m = 0; m < MARKS; m++) check(cu.event(&c->mark[m], 2), "cuEventCreate"); /* CU_EVENT_DISABLE_TIMING */
+    Prop p = {1, 0, {1, device}, NULL, 0, 0, 0, {0}};
+    check(cu.grain(&c->grain, &p, 1), "cuMemGetAllocationGranularity"); /* CU_MEM_ALLOC_GRANULARITY_RECOMMENDED */
     c->processors = (u32)processors;
     return c;
 }
@@ -104,11 +135,14 @@ Card *card_here(void) {
     if (!c) { fputs("card: out of memory\n", stderr); exit(1); }
     snprintf(c->name, sizeof c->name, "the processor, standing in");
     c->processors = 1;
+    c->grain = (size_t)sysconf(_SC_PAGESIZE);
     return c;
 }
 
 void card_close(Card *c) {
     if (!c) return;
+    for (u32 j = 0; j < SPANS; j++)
+        if (c->span[j].at) card_unspan(c, c->span[j].at);
     if (!c->library) { free(c); return; }
     for (u32 m = 0; m < MARKS; m++) check(cu.unevent(c->mark[m]), "cuEventDestroy");
     check(cu.destroy(c->context), "cuCtxDestroy");
@@ -159,6 +193,72 @@ void card_free(Card *c, u64 at) {
     else check(cu.free(at), "cuMemFree");
 }
 
+/* A span: address room for as much as the card holds, reserved at once, and memory mapped at its end as it is asked for, a step of
+ * at least an eighth of what it holds, so it grows where it lies and nothing is copied or held twice. The stand-in reserves the
+ * processor's memory and opens its pages as asked. */
+u64 card_span(Card *c) {
+    u32 j = 0;
+    while (j < SPANS && c->span[j].at) j++;
+    if (j == SPANS) { fputs("card: too many spans\n", stderr); exit(1); }
+    Span *s = &c->span[j];
+    if (!c->library) {
+        s->reserved = (size_t)sysconf(_SC_PHYS_PAGES) * (size_t)sysconf(_SC_PAGESIZE);
+        void *p = mmap(NULL, s->reserved, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+        if (p == MAP_FAILED) { fputs("card: the stand-in cannot reserve a span\n", stderr); exit(1); }
+        return s->at = (u64)(uintptr_t)p;
+    }
+    check(cu.total(&s->reserved, c->device), "cuDeviceTotalMem");
+    s->reserved = (s->reserved + c->grain - 1) / c->grain * c->grain;
+    check(cu.reserve(&s->at, s->reserved, 0, 0, 0), "cuMemAddressReserve");
+    return s->at;
+}
+
+static Span *span_at(Card *c, u64 at) {
+    for (u32 j = 0; j < SPANS; j++)
+        if (c->span[j].at == at) return &c->span[j];
+    fputs("card: no span there\n", stderr);
+    exit(1);
+}
+
+size_t card_hold(Card *c, u64 at, size_t size) {
+    Span *s = span_at(c, at);
+    if (size <= s->held) return s->held;
+    size_t step = size - s->held > s->held / 8 ? size - s->held : s->held / 8;
+    step = (step + c->grain - 1) / c->grain * c->grain;
+    if (step > s->reserved - s->held) step = s->reserved - s->held;
+    if (s->held + step < size) { fputs("card: a span passes the card's memory\n", stderr); exit(1); }
+    if (!c->library) {
+        if (mprotect((void *)(uintptr_t)(s->at + s->held), step, PROT_READ | PROT_WRITE)) { fputs("card: the stand-in cannot hold more\n", stderr); exit(1); }
+    } else {
+        unsigned long long h;
+        Prop p = {1, 0, {1, c->device}, NULL, 0, 0, 0, {0}};
+        Access a = {{1, c->device}, 3};
+        check(cu.create(&h, step, &p, 0), "cuMemCreate");
+        check(cu.map(s->at + s->held, step, 0, h, 0), "cuMemMap");
+        check(cu.access(s->at + s->held, step, &a, 1), "cuMemSetAccess");
+        if (s->n == s->cap) {
+            s->cap = s->cap ? 2 * s->cap : 16;
+            s->chunk = realloc(s->chunk, s->cap * sizeof *s->chunk), s->size = realloc(s->size, s->cap * sizeof *s->size);
+            if (!s->chunk || !s->size) { fputs("card: out of memory\n", stderr); exit(1); }
+        }
+        s->chunk[s->n] = h, s->size[s->n++] = step;
+    }
+    return s->held += step;
+}
+
+void card_unspan(Card *c, u64 at) {
+    Span *s = span_at(c, at);
+    if (!c->library) munmap((void *)(uintptr_t)s->at, s->reserved);
+    else {
+        card_wait(c);
+        size_t off = 0;
+        for (u32 j = 0; j < s->n; off += s->size[j], j++) check(cu.unmap(s->at + off, s->size[j]), "cuMemUnmap"), check(cu.release(s->chunk[j]), "cuMemRelease");
+        check(cu.unreserve(s->at, s->reserved), "cuMemAddressFree");
+    }
+    free(s->chunk), free(s->size);
+    *s = (Span){0};
+}
+
 void card_put(Card *c, u64 at, const void *from, size_t size) {
     if (!size) return;
     if (!c->library) memcpy((void *)(uintptr_t)at, from, size);
@@ -169,12 +269,6 @@ void card_get(Card *c, void *to, u64 at, size_t size) {
     if (!size) return;
     if (!c->library) memcpy(to, (const void *)(uintptr_t)at, size);
     else check(cu.get(to, at, size), "cuMemcpyDtoH");
-}
-
-void card_move(Card *c, u64 to, u64 from, size_t size) {
-    if (!size) return;
-    if (!c->library) memmove((void *)(uintptr_t)to, (const void *)(uintptr_t)from, size);
-    else check(cu.move(to, from, size), "cuMemcpyDtoD");
 }
 
 void *card_host(Card *c, size_t size) {
