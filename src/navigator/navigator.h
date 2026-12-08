@@ -6,10 +6,15 @@
  * brush go: no symbol, so the ring does not move and only the navigators the turn sets take a step. The place it comes to holds a
  * unit (what that place reaches, or what lies there), and its count lands on that unit, or where line 6 moved that unit's landing.
  * On the place where its own trigger stood it reads the meeting instead (when meetings are read): its walk ends, and the meeting's
- * read, holding no place until line 6 gives it one, reaches where the world comes next. Lines 5 and 6 judge it as a contact at the
- * boundary: its depth is one more where the world came to its landing and one less where it did not, and so is the depth of the
- * landing it used; a landing worn to nothing lands where the world came instead; a miss ends its walk until its trigger comes
- * again; at nought it is let go. Every navigator over the symbols and turns met stands, at depth one.
+ * read, holding no place until line 6 gives it one, reaches where the world comes next. Every navigator over the symbols and turns
+ * met is set at its trigger, and a miss ends its walk until its trigger comes again. One at a time is entered and carries her
+ * count, and only its landings are changed: a landing's depth is one more where the world came to it and one less where not, and
+ * worn to nothing it lands where the world came instead. Which enters is read from her state at the trigger: the navigators set at
+ * one arrival of t are an instance, resolved when t is heard again, its winner the one right longest; each read beside a
+ * landmark's stand keeps a depth at t, judged on every instance, and reaches by a junction the winner it saw last; the reads deal
+ * their depths onto those navigators, and the largest pile enters and keeps the entry while it lands (a meeting is a landing). At
+ * a turn what waited loses its road, and the entry with it. A navigator's own depth (one more at each landing the world came to,
+ * one less to nought where not) is only reported.
  *
  * Symbols are held in the order first met: navigator v = (t k + a) 2 + hand, over k symbols, and the order of v is the order among
  * equals. Each navigator has k + 1 reads, the last the meeting. A lane is a navigator; it has one landing at a time. The lane steps
@@ -28,22 +33,23 @@ enum { NAV_NONE = UINT32_MAX, NAV_TURN = 256 };   /* NAV_TURN: the turn, met bes
 
 /* One arrival: triggers, then every walking navigator moves and lands (at a turn, only those it sets). stand: where each symbol's
  * unit was read (before this arrival); unit: what each place of the ring holds, a symbol, or NAV_NONE; at: where each navigator's
- * trigger stood. */
+ * trigger stood; hits: its landings the world came to since it was set. */
 typedef struct {
-    u32 *depth, *walk, *at, *read, *landed; const u32 *to, *stand, *unit; u32 k, d, x, before, lanes, turn, meet;
+    u32 *depth, *walk, *at, *read, *landed, *hits; const u32 *to, *stand, *unit; u32 k, d, x, before, lanes, turn, meet;
 } NavArrive;
-/* The world came to x: each navigator that landed is judged. `refused` is set where a depth would pass its word. */
-typedef struct { u32 *depth, *walk, *read, *landed, *to, *held, *refused; u32 k, x, lanes; } NavJudge;
+/* The world came to x: each navigator that landed is judged; `entry` is the one that carried her count. `refused` is set where a
+ * count would pass its word. */
+typedef struct { u32 *depth, *walk, *read, *landed, *hits, *to, *held, *refused; u32 k, x, entry, lanes; } NavJudge;
 
 static inline u32 nav_step(u32 at, u32 back, u32 d) { return back ? (at ? at - 1 : d - 1) : (at + 1 == d ? 0 : at + 1); }
 
 static inline void nav_arrive_lane(const NavArrive *a, u32 v) {
     u32 back = v & 1, t = (v >> 1) / a->k, l = (v >> 1) % a->k, set = 0;
     u64 row = (u64)v * (a->k + 1);
-    if (t == a->x && a->depth[v]) {
+    if (t == a->x) {                                     /* set whatever its depth: a walker dies in its instance alone */
         if (l == a->x && back) a->walk[v] = a->before, set = 1;
         else if (a->stand[l] != NAV_NONE) a->walk[v] = a->stand[l], set = 1;
-        if (set) a->at[v] = a->before;
+        if (set) a->at[v] = a->before, a->hits[v] = 0;
     }
     if (a->turn && !set) return;
     a->landed[v] = NAV_NONE;
@@ -55,7 +61,7 @@ static inline void nav_arrive_lane(const NavArrive *a, u32 v) {
         return;
     }
     u32 u = a->unit[q];
-    if (u == NAV_NONE || !a->depth[v]) return;
+    if (u == NAV_NONE) return;
     u32 to = a->to[row + u];
     a->read[v] = u, a->landed[v] = to == NAV_NONE ? u : to;
 }
@@ -65,13 +71,20 @@ static inline void nav_judge_lane(const NavJudge *j, u32 v) {
     if (g == NAV_NONE) return;
     j->landed[v] = NAV_NONE;
     u64 e = (u64)v * (j->k + 1) + j->read[v];
-    if (g == j->k) { j->to[e] = j->x, j->held[e] = 1; return; }   /* a meeting's read held no place: it reaches where the world came */
-    if (g == j->x) {
-        if (j->depth[v] == UINT32_MAX || j->held[e] == UINT32_MAX) { *j->refused = 1; return; }
-        j->depth[v]++, j->held[e]++;
+    u32 mine = v == j->entry;                            /* only the navigator that carried her count is changed */
+    if (g == j->k) {                                     /* a meeting's read held no place: it reaches where the world came */
+        if (mine) j->to[e] = j->x, j->held[e] = 1;
         return;
     }
-    j->depth[v]--, j->walk[v] = NAV_NONE;
+    if (g == j->x) {
+        if (j->depth[v] == UINT32_MAX || j->hits[v] == UINT32_MAX || (mine && j->held[e] == UINT32_MAX)) { *j->refused = 1; return; }
+        j->depth[v]++, j->hits[v]++;
+        if (mine) j->held[e]++;
+        return;
+    }
+    if (j->depth[v]) j->depth[v]--;
+    j->walk[v] = NAV_NONE;
+    if (!mine) return;
     if (j->held[e] > 1) j->held[e]--;
     else j->to[e] = j->x, j->held[e] = 1;
 }
@@ -83,10 +96,15 @@ typedef struct {
     u32 k, d, lanes, nseen, meet;      /* symbols it can hold, the ring's places, 2 k^2 navigators, symbols met, meetings read */
     u32 index[NAV_TURN + 1];           /* each symbol's (and the turn's) place in the order met, NAV_NONE if not met */
     u32 *sym, *stand, *unit;           /* k: the symbols in that order, where each one's unit was read; d: what each place holds */
-    u32 *depth, *walk, *at, *read, *landed;   /* a lane each */
+    u32 *depth, *walk, *at, *read, *landed, *hits;   /* a lane each; hits: since it was last set */
     u32 *to, *held;                    /* a lane and k + 1 reads each: where its count lands (NAV_NONE: on the unit), its depth */
+    u32 *member, *feat, *open;         /* a trigger's last instance, by landmark and hand: set or not, her read beside the stand; open */
+    u32 *key;                          /* a trigger and a read: its depth there, judged on every instance */
+    u32 *jwalk, *jdepth;               /* a junction (trigger, read, unit): the navigator it reaches (NAV_NONE: none), its depth */
+    u32 *slice, entry, got;            /* a trigger's lanes read home; the entered navigator, what it landed on (NAV_NONE: none) */
+    u64 *pile;                         /* a trigger's lanes: one more than the depths its reads dealt onto each (nought: none dealt) */
     Card *card;                        /* where the lanes run; none: here */
-    u64 ddepth, dwalk, dat, dread, dlanded, dto, dheld, dstand, dunit, drefused;
+    u64 ddepth, dwalk, dat, dread, dlanded, dhits, dto, dheld, dstand, dunit, drefused;
 } Navs;
 
 extern const CardLane navigator_lanes[];
@@ -95,10 +113,10 @@ void nav_init(Navs *n, u32 k, u32 d, u32 meet, Card *card);   /* every navigator
 void nav_free(Navs *n);
 u32 nav_symbol(Navs *n, u32 x);                    /* x's place in the order met (x a byte or NAV_TURN), taken when first met */
 void nav_judge(Navs *n, u32 x);                    /* the world came to symbol x */
-void nav_arrive(Navs *n, u32 x, u32 before);       /* x arrived (heard, written, or the turn) where the ring's brush stood on
-                                                    * `before`; the ring's units in `unit` as they stand */
-u32 nav_deepest(Navs *n);                          /* the symbol the deepest navigator landed on (no meeting), the first among
-                                                    * equals; NAV_NONE */
+void nav_arrive(Navs *n, u32 x, u32 before, u32 heard);  /* x arrived (heard, written, or the turn) where the ring's brush
+                                                    * stood on `before`, the ring's units in `unit` as they stand: x's last instance
+                                                    * is resolved if heard, its navigators set, they walk, and one enters if none has */
+u32 nav_entered(Navs *n);                          /* the symbol the entered navigator landed on (not an unmoved meeting); NAV_NONE */
 void nav_home(Navs *n);                            /* depths and landings read back from the card, to be read here */
 #endif
 
