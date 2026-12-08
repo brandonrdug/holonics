@@ -59,8 +59,8 @@ typedef struct {
  * units, k marks, k first places) that changed. */
 enum { NAV_POSTS = 8 };
 typedef struct { u32 *words; u32 n, at[NAV_POSTS], value[NAV_POSTS]; } NavPost;
-/* Trigger s arrived: its last instance is resolved where it was heard again (`resolve`), and each of its 2k lanes keeps her read
- * beside its landmark's place in its hand for the new instance (`feat`). */
+/* Trigger s arrived: its last instance is resolved where it was heard again (`resolve`), and each of its 4k lanes keeps her read
+ * beside its landmark's place in its hand for the new instance (`feat`; an inner lane keeps none). */
 typedef struct {
     const u32 *hits, *closed, *stand, *unit; u32 *feat, *jwalk, *jdepth, *refused; u32 k, d, s, resolve;
 } NavResolve;
@@ -84,15 +84,17 @@ static inline u32 nav_ticks(const NavArrive *a, u32 v, u32 c) {
 }
 
 static inline void nav_arrive_lane(const NavArrive *a, u32 v) {
-    u32 back = v & 1, t = (v >> 1) / a->k, l = (v >> 1) % a->k, set = 0;
+    u32 back = v & 1, inner = v >> 1 & 1, t = (v >> 2) / a->k, l = (v >> 2) % a->k, set = 0;
     u64 row = (u64)v * (a->k + 1);
-    u32 from = back || !a->fresh[l] ? a->stand[l] : a->first[l];   /* on, from l's first place since the turn */
-    if (t == a->x && from != NAV_NONE) {                /* set whatever its depth over the passage from l's place to t's, if it
-                                                         * crosses no turn and holds a place; else its walk ends */
-        u32 span = (a->before + a->d - from) % a->d;
+    u32 from = back || (!inner && !a->fresh[l]) ? a->stand[l] : a->first[l];   /* on, from l's first place since the turn */
+    if (t == a->x && from != NAV_NONE) {                /* set whatever its depth over the passage from l's place to t's (inner:
+                                                         * between l's first and last places), if it crosses no turn and holds a
+                                                         * place; else its walk ends */
+        u32 span = inner ? (a->stand[l] + a->d - a->first[l]) % a->d : (a->before + a->d - from) % a->d;
         span = (span ? span : a->d) - 1;
         a->hits[v] = a->closed[v] = 0;
-        if (a->fresh[l] && span) a->walk[v] = 0, a->at[v] = back ? a->before : from, a->span[v] = span, a->lo[v] = 1, a->hi[v] = 0, set = 1;
+        if (a->fresh[l] && span && (!inner || a->first[l] != a->stand[l]))
+            a->walk[v] = 0, a->at[v] = back && !inner ? a->before : from, a->span[v] = span, a->lo[v] = 1, a->hi[v] = 0, set = 1;
         else a->walk[v] = NAV_NONE;
     }
     if (a->turn && !set) return;
@@ -170,7 +172,7 @@ static inline void nav_post_lane(const NavPost *p, u32 v) {
  * winner, shallower where not; founded, or worn to nought, it reaches the winner. Each lane finds the winner itself and changes only
  * its own read's junction. */
 static inline void nav_resolve_lane(const NavResolve *r, u32 w) {
-    u32 w2 = 2 * r->k;
+    u32 w2 = 4 * r->k;
     if (w >= w2) return;
     u64 base = (u64)r->s * w2, at = base + w;
     u32 f = r->feat[at], best = NAV_NONE;
@@ -187,8 +189,9 @@ static inline void nav_resolve_lane(const NavResolve *r, u32 w) {
         else if (right) r->jdepth[j]++;
         else r->jdepth[j]--;
     }
-    u32 from = r->stand[w >> 1];              /* the new instance: her read beside landmark w/2's place, in its hand */
-    r->feat[at] = from == NAV_NONE ? NAV_NONE : r->unit[nav_step(from, w & 1, r->d)];
+    u32 from = r->stand[w >> 2];              /* the new instance: her read beside landmark w/4's place, in its hand; an inner
+                                               * lane keeps none, its read is its outer twin's */
+    r->feat[at] = from == NAV_NONE || w >> 1 & 1 ? NAV_NONE : r->unit[nav_step(from, w & 1, r->d)];
 }
 
 /* The entered navigator keeps the entry while it lands, but not over a turn. With none entered, each read's confirmed junction
@@ -196,7 +199,7 @@ static inline void nav_resolve_lane(const NavResolve *r, u32 w) {
  * equals. One lane. */
 static inline void nav_enter_lane(const NavEnter *e, u32 v) {
     if (v) return;
-    u32 w2 = 2 * e->k, best = NAV_NONE, in = e->entry[0];
+    u32 w2 = 4 * e->k, best = NAV_NONE, in = e->entry[0];
     u64 base = (u64)e->s * w2;
     if (!e->turn && in != NAV_NONE && e->landed[in] != NAV_NONE) { e->entry[1] = e->landed[in], e->entry[2] = e->place[in]; return; }
     for (u32 w = 0; w < w2; w++) e->pile[w] = 0;
@@ -219,7 +222,7 @@ static inline void nav_enter_lane(const NavEnter *e, u32 v) {
 #include "card/card.h"
 
 typedef struct {
-    u32 k, d, lanes, nseen, meet;      /* symbols it can hold, the ring's places, 2 k^2 navigators, symbols met, meetings read */
+    u32 k, d, lanes, nseen, meet;      /* symbols it can hold, the ring's places, 4 k^2 navigators, symbols met, meetings read */
     u32 index[NAV_TURN + 1];           /* each symbol's (and the turn's) place in the order met, NAV_NONE if not met */
     u32 *sym, *stand, *fresh, *first, *unit;   /* k: the symbols in that order, where each one's unit was read last, whether it
                                                 * was heard since the world last let go, where it was first read since; d: what
