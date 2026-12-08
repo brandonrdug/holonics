@@ -5,6 +5,7 @@
  *   experiments carriers   what a word would drop or have to hold: the lines of reference/CARRIERS.txt
  *   experiments time       experiment 3 measured: the time for a step with a thousand to a million contacts
  *   experiments wide       experiment 10, proposed: a wide boundary, the lines of reference/WIDE.txt
+ *   experiments return     experiment 11, proposed: the return, the lines of reference/RETURN.txt
  *   experiments widths     the segments each experiment's piles make under the regions schedule: reference/WIDTH.txt
  *   experiments scale      how wide those segments get as a wide boundary widens: reference/SCALE.txt
  *   experiments scale W    one width alone (to 1024), with the time its hearing and its writing took and each phase, which no file holds
@@ -19,6 +20,7 @@
  * the clock ticked. None of it is a line of the law.
  */
 #define _POSIX_C_SOURCE 200809L
+#include "navigator/navigator.h"
 #include "step/step.h"
 #include "store/store.h"
 
@@ -226,10 +228,8 @@ static void clear(Clock *k) {           /* the counts that guessed a symbol are 
     for (u32 j = 0; j < 256; j++) net_clear(&k->n, k->W, j);
 }
 
-static void hear(Clock *k, unsigned char ch) {
+static void strike(Clock *k) {          /* one count to the clock; what lies where its brush comes tries the boundary */
     Net *n = &k->n;
-    net_world_sets(n, k->W, ch);
-    clear(k);
     net_send(n, k->drive, 1);
     u32 p = n->ring[k->C].brush, x = n->ring[k->C].base + p, m = n->place[x].lying;
     n->place[x].lying = 0;
@@ -237,6 +237,12 @@ static void hear(Clock *k, unsigned char ch) {
     u32 c = n->place[x].out;
     if (net_deal(n, c, m) == 0) n->place[x].lying += m;
     net_pend(n, c);
+}
+
+static void hear(Clock *k, unsigned char ch) {
+    net_world_sets(&k->n, k->W, ch);
+    clear(k);
+    strike(k);
 }
 
 static void address(char *out, const char *text, u32 back, u32 twice, const char *then) {
@@ -268,6 +274,156 @@ static void address(char *out, const char *text, u32 back, u32 twice, const char
     }
     out[o] = 0;
     gone(&k.n);
+}
+
+/* Experiment 11, proposed: the return (reference/derive.py navigate; src/navigator). Experiment 4's clock of d places with the
+ * experimenter's hands taken away: each symbol heard or written moves it one place, and the place it comes to takes a contact
+ * reaching the symbol heard next, so a place holds the passage's next unit. Beside its brush stand the navigators, each walking the
+ * clock in its hand; the deepest one's landing is what she writes, and she stops at a line's end. The navigators run where the
+ * card is, the clock where the step runs; the units of the clock's places cross between them. */
+typedef struct { Clock k; Navs v; u32 d, navigators; } Return;
+
+static void units(Return *r) {          /* what each place of the clock reaches: its deepest reach, the first among equals */
+    Net *n = &r->k.n;
+    for (u32 q = 0; q < r->d; q++) {
+        u32 c = n->place[n->ring[r->k.C].base + q].out, best = NONE, deepest = 0, m = c == NONE ? 0 : net_wiring(n, c).n;
+        for (u32 j = 0; j < m; j++) {
+            Reach h = net_reached(n, c, j);
+            if (best == NONE || h.depth > deepest) best = h.at, deepest = h.depth;
+        }
+        r->v.unit[q] = best == NONE ? NAV_NONE : nav_symbol(&r->v, best);
+    }
+}
+
+static void arrive(Return *r, unsigned char x, u32 learn) {
+    Net *n = &r->k.n;
+    if (learn) {
+        net_world_sets(n, r->k.W, x);
+        if (r->navigators) nav_judge(&r->v, x);
+    }
+    clear(&r->k);
+    u32 before = n->ring[r->k.C].brush;
+    if (learn) strike(&r->k);
+    else n->ring[r->k.C].brush = before + 1 == r->d ? 0 : before + 1;
+    if (!r->navigators) return;
+    units(r);
+    nav_arrive(&r->v, x, before);
+}
+
+static void navigate(Return *r, char *wrote, const char *const *lines, u32 nlines, const char *prompt, u32 navigators) {
+    const u32 most = 12;
+    r->d = 64, r->navigators = navigators;
+    net_init(&r->k.n, 1);
+    r->k.C = net_ring(&r->k.n, r->d, 0, 0);
+    r->k.W = net_ring(&r->k.n, 256, 0, 1);
+    r->k.drive = net_contact(&r->k.n, NONE, 0);
+    for (u32 j = 0; j < r->d; j++) net_reach(&r->k.n, r->k.drive, r->k.C, (j + 1) % r->d, 1);
+    nav_init(&r->v, 64, r->d, net_card);
+    for (u32 i = 0; i < nlines; i++)
+        for (const char *ch = lines[i]; *ch; ch++) arrive(r, (unsigned char)*ch, 1);
+    for (const char *ch = prompt; *ch; ch++) arrive(r, (unsigned char)*ch, 1);
+    u32 o = 0, x;
+    while (o < most && (!o || wrote[o - 1] != '\n') && navigators && (x = nav_deepest(&r->v)) != NAV_NONE)
+        wrote[o++] = (char)x, arrive(r, (unsigned char)x, 0);
+    wrote[o] = 0;
+    nav_home(&r->v);
+}
+
+static void returned(Return *r) {
+    nav_free(&r->v);
+    gone(&r->k.n);
+}
+
+static void said(char *s) {             /* a line's end shown as / */
+    for (; *s; s++) *s = *s == '\n' ? '/' : *s;
+}
+
+static void reversed(char *to, const char *w, u32 back) {
+    u32 L = (u32)strlen(w);
+    for (u32 j = 0; j < L; j++) to[j] = back ? w[L - 1 - j] : w[j];
+    to[L] = 0;
+}
+
+static void returns(void) {
+    static const char *const items[12] = {"cat", "dog", "sun", "map", "hen", "rib", "fox", "jug", "kelp", "wand", "bird", "plum"};
+    static const char *const unseen[10] = {"vex", "quiz", "yak", "zeb", "glow", "nib", "tusk", "drop", "whisk", "q"};
+    static char text[12][32], mixed[12][32];
+    const char *lines[12];
+    char wrote[1024], one[64], want[64], prompt[64];
+    Return r;
+    for (u32 back = 0; back < 2; back++) {
+        const char *kind = back ? "reverse" : "copy";
+        for (u32 i = 0; i < 12; i++) reversed(want, items[i], back), snprintf(text[i], sizeof text[i], "%s=%s\n", items[i], want), lines[i] = text[i];
+        for (u32 m = 0; m < 2; m++) {     /* with the navigators, then the clock alone */
+            u32 navs = !m, whole = 0, at = 0;
+            for (u32 i = 0; i < 10; i++) {
+                snprintf(prompt, sizeof prompt, "%s=", unseen[i]);
+                navigate(&r, one, lines, 12, prompt, navs), returned(&r);
+                reversed(want, unseen[i], back), strcat(want, "\n");
+                whole += !strcmp(one, want);
+                at += (u32)snprintf(wrote + at, sizeof wrote - at, i ? " %s" : "%s", one);
+            }
+            said(wrote);
+            fprintf(out, "return %s %s whole=%u/10 wrote=%s\n", kind, navs ? "navigators" : "clock_alone", whole, wrote);
+        }
+        snprintf(prompt, sizeof prompt, "%s=", unseen[0]);
+        navigate(&r, one, lines, 12, prompt, 1);
+        Navs *v = &r.v;
+        u32 best = NAV_NONE, next = 0;
+        for (u32 j = 0; j < v->lanes; j++)
+            if (v->depth[j] > 1 && (best == NAV_NONE || v->depth[j] > v->depth[best])) best = j;
+        for (u32 j = 0; j < v->lanes; j++)
+            if (j != best && v->depth[j] > 1 && v->depth[j] > next) next = v->depth[j];
+        char name[2][2] = {{(char)v->sym[(best >> 1) / v->k], 0}, {(char)v->sym[(best >> 1) % v->k], 0}};
+        said(name[0]), said(name[1]);
+        fprintf(out, "return %s deepest=(%s %s %s) depth=%u next_depth=%u moved=", kind, name[0], name[1], best & 1 ? "back" : "on",
+                v->depth[best], next);
+        u32 moves = 0;
+        for (u32 u = 0; u < v->nseen; u++) {
+            u32 to = v->to[(u64)best * v->k + u];
+            if (to == NAV_NONE || to == u) continue;
+            char pair[2][2] = {{(char)v->sym[u], 0}, {(char)v->sym[to], 0}};
+            said(pair[0]), said(pair[1]);
+            fprintf(out, moves++ ? " (%s,%s)" : "(%s,%s)", pair[0], pair[1]);
+        }
+        fprintf(out, moves ? "\n" : "-\n");
+        returned(&r);
+        u32 whole = 0, at = 0;
+        for (u32 i = 0; i < 10; i++) {
+            Net n;
+            net_init(&n, 1);
+            u32 W = net_ring(&n, 256, 0, 1), got[64], L = (u32)strlen(unseen[i]);
+            for (u32 j = 0; j < 12; j++)
+                for (const char *ch = lines[j]; *ch; ch++) net_hear(&n, W, (unsigned char)*ch);
+            snprintf(prompt, sizeof prompt, "%s=", unseen[i]);
+            for (const char *ch = prompt; *ch; ch++) net_hear(&n, W, (unsigned char)*ch);
+            u32 w = net_write(&n, W, got, L + 1);
+            for (u32 j = 0; j < w; j++) one[j] = (char)got[j];
+            one[w] = 0;
+            gone(&n);
+            reversed(want, unseen[i], back), strcat(want, "\n");
+            whole += !strcmp(one, want);
+            at += (u32)snprintf(wrote + at, sizeof wrote - at, i ? " %s" : "%s", one);
+        }
+        said(wrote);
+        fprintf(out, "return %s boundary_alone whole=%u/10 wrote=%s\n", kind, whole, wrote);
+    }
+    for (u32 i = 0; i < 12; i++) {
+        reversed(want, items[i], i % 2);
+        snprintf(mixed[i], sizeof mixed[i], "%s:%s=%s\n", i % 2 ? "r" : "c", items[i], want), lines[i] = mixed[i];
+    }
+    for (u32 back = 0; back < 2; back++) {
+        u32 whole = 0, at = 0;
+        for (u32 i = 0; i < 10; i++) {
+            snprintf(prompt, sizeof prompt, "%s:%s=", back ? "r" : "c", unseen[i]);
+            navigate(&r, one, lines, 12, prompt, 1), returned(&r);
+            reversed(want, unseen[i], back), strcat(want, "\n");
+            whole += !strcmp(one, want);
+            at += (u32)snprintf(wrote + at, sizeof wrote - at, i ? " %s" : "%s", one);
+        }
+        said(wrote);
+        fprintf(out, "return mixed_%s whole=%u/10 wrote=%s\n", back ? "r" : "c", whole, wrote);
+    }
 }
 
 /* Experiment 5. Rings in a loop, each moved one place a tick, each with one way out (its place 0) whose contact starts on the next
@@ -588,7 +744,7 @@ int main(int argc, char **argv) {
         const char *why = NULL;
         net_card = !strcmp(argv[1], "card=here") ? card_here() : card_open(&why);
         if (!net_card) return fprintf(stderr, "experiments: no card: %s\n", why), 2;
-        card_load(net_card, "step", step_lanes), argc--, argv++;
+        card_load(net_card, "step", step_lanes), card_load(net_card, "navigator", navigator_lanes), argc--, argv++;
         fprintf(stderr, "card=%s\n", card_name(net_card));
     }
     if (argc > 1 && !strncmp(argv[1], "trip=", 5)) net_trip = argv[1] + 5, argc--, argv++; /* every network to a store and back */
@@ -599,6 +755,7 @@ int main(int argc, char **argv) {
     }
     if (argc == 2 && !strcmp(argv[1], "time")) { deposit_time(); return 0; }
     if (argc == 2 && !strcmp(argv[1], "wide")) { wides(); return 0; }
+    if (argc == 2 && !strcmp(argv[1], "return")) { returns(); return 0; }
     if (argc == 2 && !strcmp(argv[1], "scale")) { scale(8, 32, 0); return 0; }
     if (argc == 3 && !strcmp(argv[1], "scale")) {
         u32 w = (u32)atoi(argv[2]);

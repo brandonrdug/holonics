@@ -575,6 +575,7 @@ def navigate(lines, prompt, navigators=True, d=64, most=12):
     n.ring(WORLD, 256)
     drive = n.contact(None, [(("C", (j + 1) % d), 1) for j in range(d)], "drive")
     seen, stand, walk, depth, moved, landed = [], {}, {}, {}, {}, []
+    order = lambda v: (seen.index(v[0]), seen.index(v[1]), v[2] == BACK)   # navigators by when their symbols were first heard
 
     def unit(q):
         c = n.out.get((("C", q % d), None))
@@ -616,7 +617,7 @@ def navigate(lines, prompt, navigators=True, d=64, most=12):
                 if depth.get(v, 1) > 0 and (a == x and hand == BACK or a in stand):
                     walk[v] = before if a == x and hand == BACK else stand[a]
         stand[x] = before
-        for v in walk:
+        for v in sorted(walk, key=order):
             walk[v] = (walk[v] + v[2]) % d
             u = unit(walk[v])
             if u is not None and depth.get(v, 1) > 0:
@@ -629,8 +630,8 @@ def navigate(lines, prompt, navigators=True, d=64, most=12):
         ch = chr(max(landed, key=lambda vuy: depth.get(vuy[0], 1))[2])   # the deepest, the first landed among equals
         out += ch
         arrive(ord(ch), False)
-    deep = sorted((v for v in depth if depth[v] > 1), key=lambda v: -depth[v])
-    return out, [(v, depth[v], {u: to for (w, u), (to, _) in moved.items() if w == v and to != u}) for v in deep]
+    deep = sorted((v for v in depth if depth[v] > 1), key=lambda v: (-depth[v], order(v)))
+    return out, [(v, depth[v], {u: moved[(v, u)][0] for u in seen if moved.get((v, u), (u,))[0] != u}) for v in deep]
 
 
 def returns():

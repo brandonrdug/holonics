@@ -58,6 +58,8 @@ check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) build/threaded/expe
 	build/sanitized/experiments | diff - reference/OUTCOMES.txt
 	build/experiments wide | diff - reference/WIDE.txt
 	build/sanitized/experiments wide | diff - reference/WIDE.txt
+	build/experiments return | diff - reference/RETURN.txt
+	build/sanitized/experiments return | diff - reference/RETURN.txt
 	build/experiments regions | diff - reference/OUTCOMES.txt
 	build/experiments regions wide | diff - reference/WIDE.txt
 	build/experiments widths | diff - reference/WIDTH.txt
@@ -79,6 +81,7 @@ check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) build/threaded/expe
 	build/sanitized/experiments card=here | diff - reference/OUTCOMES.txt
 	build/experiments card=here wide | diff - reference/WIDE.txt
 	build/sanitized/experiments card=here wide | diff - reference/WIDE.txt
+	build/experiments card=here return | diff - reference/RETURN.txt
 	build/experiments card=here widths | diff - reference/WIDTH.txt
 	build/experiments card=here scale | diff - reference/SCALE.txt
 	build/threaded/experiments cores card=here wide | diff - reference/WIDE.txt
@@ -100,6 +103,7 @@ check-card: build/numbers build/experiments card
 	build/numbers card | diff - reference/NUMBERS.txt
 	build/experiments card | diff - reference/OUTCOMES.txt
 	build/experiments card wide | diff - reference/WIDE.txt
+	build/experiments card return | diff - reference/RETURN.txt
 	build/experiments card widths | diff - reference/WIDTH.txt
 	build/experiments card scale | diff - reference/SCALE.txt
 	build/experiments card carriers | diff - reference/CARRIERS.txt
