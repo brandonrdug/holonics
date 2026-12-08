@@ -62,8 +62,8 @@ typedef struct { u32 *words; u32 n, at[NAV_POSTS], value[NAV_POSTS]; } NavPost;
 /* Trigger s arrived: its last instance is resolved where it was heard again (`resolve`), and each of its 8k lanes keeps her read
  * beside its landmark's place in its hand for the new instance (`feat`; an inner or moved lane keeps none). */
 typedef struct {
-    const u32 *hits, *closed, *stand, *unit; u32 *feat, *jwalk, *jdepth, *refused; u32 k, d, s, resolve;
-} NavResolve;
+    const u32 *hits, *closed, *stand, *unit; u32 *feat, *jwalk, *jdepth, *refused; u32 k, d, s, resolve, given, best;
+} NavResolve;   /* given: the winner was found once for every lane (here); else each lane finds it (the card) */
 /* After the lanes walked, one lane keeps or finds the entry: `entry` holds the entered navigator, what it landed on and the place it
  * read. */
 typedef struct { const u32 *landed, *place, *feat, *jwalk, *jdepth; u32 *entry; u64 *pile; u32 k, s, turn; } NavEnter;
@@ -184,17 +184,22 @@ static inline void nav_post_lane(const NavPost *p, u32 v) {
  * was set at s's last arrival: its member). A junction is a contact from one read to one navigator: deeper where it reached the
  * winner, shallower where not; founded, or worn to nought, it reaches the winner. Each lane finds the winner itself and changes only
  * its own read's junction. */
+static inline u32 nav_winner(const NavResolve *r) {
+    u32 w2 = 8 * r->k, best = NAV_NONE;
+    u64 base = (u64)r->s * w2;
+    for (u32 u = 0; u < w2; u++)
+        if (r->closed[base + u] && (best == NAV_NONE || (u >> 2 < r->k) > (best >> 2 < r->k)
+                                    || ((u >> 2 < r->k) == (best >> 2 < r->k) && r->hits[base + u] > r->hits[base + best])))
+            best = u;                         /* the unit hand before the moved one, then the longest, then the first */
+    return best;
+}
+
 static inline void nav_resolve_lane(const NavResolve *r, u32 w) {
     u32 w2 = 8 * r->k;
     if (w >= w2) return;
     u64 base = (u64)r->s * w2, at = base + w;
     u32 f = r->feat[at], best = NAV_NONE;
-    if (r->resolve && f != NAV_NONE) {
-        for (u32 u = 0; u < w2; u++)
-            if (r->closed[base + u] && (best == NAV_NONE || (u >> 2 < r->k) > (best >> 2 < r->k)
-                                        || ((u >> 2 < r->k) == (best >> 2 < r->k) && r->hits[base + u] > r->hits[base + best])))
-                best = u;                     /* the unit hand before the moved one, then the longest, then the first */
-    }
+    if (r->resolve && f != NAV_NONE) best = r->given ? r->best : nav_winner(r);
     if (best != NAV_NONE && r->hits[base + best]) {
         u32 winner = (u32)(base + best);
         u64 j = at * r->k + f;
@@ -251,6 +256,7 @@ typedef struct {
     u32 entry[3];                      /* the entered navigator, what it landed on, the place it read (NAV_NONE: none) */
     u64 *pile;                         /* a trigger's lanes: the depths its reads' junctions dealt onto each (nought: none dealt) */
     u32 *posted;                       /* the stands, units, fresh marks and first places as the card holds them */
+    u32 *active, nactive, *listed;     /* here: the lanes walking or holding a landing, and whether each is listed */
     Card *card;                        /* where the lanes run; none: here */
     u64 ddepth, dwalk, dat, dspan, dlo, dhi, dread, dplace, dlanded, dtick, dhits, dclosed, dpace, dpdepth, dto, dheld, dwords,
         drefused, dfeat, djwalk, djdepth, dentry, dpile;
