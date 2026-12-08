@@ -36,8 +36,9 @@ KERNEL step_wears(Wears o) {
     if (g >= o.contacts) return;
     Wiring *k = &o.w[o.contact[g]];
     for (u32 e = o.from[g]; e < o.from[g + 1]; e++) {
-        const Seen *s = &o.seen[e];
-        wire_wear(k, o.R + k->first, &s->l, 1, s->b.ring, s->b.len, s->b.world, s->b.at);
+        const Landing *l = &o.seen[e];
+        const Brush *b = &o.brush[l->ring];
+        wire_wear(k, o.R + k->first, l, 1, l->ring, b->len, b->world, b->at);
     }
     o.view[g] = wire_view(k);
 }
