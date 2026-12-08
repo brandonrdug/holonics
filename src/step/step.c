@@ -126,6 +126,8 @@ static void by_upper(Net *n, u32 m, u32 below) {  /* every upper word below `bel
     }
 }
 
+static u32 starts(const Net *n, u32 j) { return !j || n->key[j] >> 32 != n->key[j - 1] >> 32; } /* a contact's first entry */
+
 static _Thread_local Core *ordering;            /* while the cores make a frame's takes: the core whose contacts ask, which keeps
                                                   * their orders to join the rest in its contacts' order after */
 
@@ -220,36 +222,61 @@ static void card_keep(Net *n, u64 *at, u32 *cap, u32 need, size_t size) { /* roo
 static void *on_card(u64 at) { return (void *)(uintptr_t)at; } /* an address on the card, as a kernel's operand */
 
 enum { ROOM_PILES, ROOM_LANDED, ROOM_FROM, ROOM_LN, ROOM_JUDGING, ROOM_CAME, ROOM_AFTER, ROOM_ORDER, ROOM_OGROUP, ROOM_GROUP,
-       ROOM_SEEN, ROOM_VIEW }; /* each phase's operands have rooms of their own, so no copy waits for another phase's to be read */
+       ROOM_SEEN, ROOM_VIEW, ROOM_WIRING, ROOM_BRUSH }; /* each phase's operands have rooms of their own, so no copy waits for another phase's to be read */
 
 static void launch(Net *n, const char *kernel, u32 lanes, void *operands) {
     void *args[] = {operands};
     if (lanes) card_launch(n->card, kernel, (lanes + 127) / 128, 128, args);
 }
 
-/* What the card holds is brought up to date: contacts made since, room in the pool, and the orders, each contact's in order. */
+/* The orders in their contacts' order, each core a run of the sorted keys, and how many contacts its run starts; then each contact's
+ * first order, placed where the runs before end. */
+typedef struct { Net *n; u32 groups; } Grouping;
+
+static void sorted_part(void *ctx, u32 t, u32 from, u32 to) {
+    Net *n = ((Grouping *)ctx)->n;
+    Order *sorted = n->hroom[ROOM_ORDER];
+    u32 k = 0;
+    for (u32 j = from; j < to; j++) sorted[j] = n->orders[(u32)n->key[j]], k += starts(n, j);
+    n->core[t].starts = k;
+}
+
+static void grouped_part(void *ctx, u32 t, u32 from, u32 to) {
+    Grouping *o = ctx;
+    u32 *group = o->n->hroom[ROOM_OGROUP], g = o->n->core[t].starts;
+    for (u32 j = from; j < to; j++)
+        if (starts(o->n, j)) group[g] = (u32)(o->n->key[j] >> 32), group[o->groups + g] = j, g++;
+}
+
+/* What the card holds is brought up to date: contacts made since, room in the pool, and the orders, each contact's in order. Nothing
+ * here waits for the card: the next launch comes after these. */
 static void card_flush(Net *n) {
     card_keep(n, &n->dwiring, &n->dwiringcap, n->ncontacts, sizeof *n->wiring);
     card_keep(n, &n->dreach, &n->dreachcap, n->nreach, sizeof *n->reach);
-    card_put(n->card, n->dwiring + (u64)n->sent * sizeof *n->wiring, n->wiring + n->sent, (size_t)(n->ncontacts - n->sent) * sizeof *n->wiring);
-    n->sent = n->ncontacts;
+    if (n->ncontacts > n->sent) {
+        size_t size = (size_t)(n->ncontacts - n->sent) * sizeof *n->wiring;
+        memcpy(host_room(n, ROOM_WIRING, size), n->wiring + n->sent, size);
+        card_send(n->card, n->dwiring + (u64)n->sent * sizeof *n->wiring, n->hroom[ROOM_WIRING], size);
+        n->sent = n->ncontacts;
+    }
     if (!n->norders) return;
     u32 m = n->norders, groups = 0;
     n->key = grow(n->key, &n->keycap, m, sizeof *n->key);
     for (u32 j = 0; j < m; j++) n->key[j] = (u64)n->orders[j].contact << 32 | j;
     by_upper(n, m, n->ncontacts);
-    Order *sorted = host_room(n, ROOM_ORDER, (size_t)m * sizeof *sorted);
-    u32 *group = host_room(n, ROOM_OGROUP, (size_t)(2 * m + 1) * sizeof *group), *from = group + m;
-    for (u32 j = 0; j < m; j++) {
-        sorted[j] = n->orders[(u32)n->key[j]];
-        if (!j || sorted[j].contact != sorted[j - 1].contact) group[groups] = sorted[j].contact, from[groups++] = j;
-    }
-    from[groups] = m;
-    memmove(group + groups, from, (size_t)(groups + 1) * sizeof *from); /* the groups' starts right after them, sent together */
+    host_room(n, ROOM_ORDER, (size_t)m * sizeof(Order));
+    Grouping o = {n, 0};
+    for (u32 t = 0; t < n->ncores; t++) n->core[t].starts = 0; /* a core given no part of a phase counts nothing */
+    crew_run(n->crew, m, sorted_part, &o);
+    for (u32 t = 0, k; t < n->ncores; t++) k = n->core[t].starts, n->core[t].starts = groups, groups += k;
+    u32 *group = host_room(n, ROOM_OGROUP, (size_t)(2 * groups + 1) * sizeof *group); /* the contacts, then where each one's start */
+    o.groups = groups;
+    crew_run(n->crew, m, grouped_part, &o);
+    group[2 * groups] = m;
     u64 g = operand(n, ROOM_OGROUP, (size_t)(2 * groups + 1) * sizeof *group);
-    Orders o = {on_card(n->dwiring), on_card(n->dreach), on_card(operand(n, ROOM_ORDER, (size_t)m * sizeof *sorted)), on_card(g),
+    Orders d = {on_card(n->dwiring), on_card(n->dreach), on_card(operand(n, ROOM_ORDER, (size_t)m * sizeof(Order))), on_card(g),
                 on_card(g + (u64)groups * sizeof *group), groups};
-    launch(n, "step_orders", groups, &o);       /* the next launch comes after it: no wait */
+    launch(n, "step_orders", groups, &d);
     n->norders = 0;
 }
 
@@ -1010,8 +1037,6 @@ static void key_part(void *ctx, u32 t, u32 from, u32 to) {
     for (u32 j = from; j < to; j++) n->key[j] = (u64)n->pend[j].contact << 32 | j;
 }
 
-static u32 starts(const Net *n, u32 j) { return !j || n->key[j] >> 32 != n->key[j - 1] >> 32; } /* a contact's first entry */
-
 static void starts_part(void *ctx, u32 t, u32 from, u32 to) {
     Net *n = ctx;
     u32 k = 0;
@@ -1054,14 +1079,14 @@ static void wear_part(void *ctx, u32 t, u32 from, u32 to) {   /* the contacts or
 /* A frame's line 5 on the card: each contact's pending landings, where the world set their rings, on its own lane. */
 /* Line 5 on the card, a contact to a lane: each core lists the contacts of its run and the landings each saw where its ring's brush
  * came, from where the runs before end; the views come back, and each core tells its run's rings and keeps those left bare. */
-static u32 saw(const Net *n, u32 q, Seen *seen) {   /* contact q's landings on rings the world set now; written to seen if not null */
+static u32 saw(const Net *n, u32 q, Landing *seen) { /* contact q's landings on rings the world set now; written to seen if not null */
     u32 ns = 0;
     for (u32 i = n->order[n->npend + q]; i < n->order[n->npend + q + 1]; i++) {
         const Pending *p = &n->pend[n->order[i]];
         for (u32 e = p->from; e < p->from + p->n; e++) {
             const Ring *g = &n->ring[n->pool[e].ring];
             if (g->heard != n->frames) continue;
-            if (seen) seen[ns] = (Seen){n->pool[e], {n->pool[e].ring, g->brush, g->len, g->world}};
+            if (seen) seen[ns] = n->pool[e];
             ns++;
         }
     }
@@ -1079,7 +1104,7 @@ static void seen_part(void *ctx, u32 t, u32 from, u32 to) {
     Frame *f = ctx;
     Net *n = f->n;
     u32 *a = n->hroom[ROOM_GROUP], groups = n->ngroups, at = n->core[t].seens;
-    Seen *seen = n->hroom[ROOM_SEEN];
+    Landing *seen = n->hroom[ROOM_SEEN];
     for (u32 q = from; q < to; q++) a[q] = n->pend[n->order[n->order[n->npend + q]]].contact, a[groups + q] = at, at += saw(n, q, seen + at);
 }
 
@@ -1101,14 +1126,16 @@ static void card_wears(Net *n, Frame *f, u32 groups) {
     crew_weighed(n->crew, groups, wear_before, saw_part, f);
     for (u32 t = 0, k; t < n->ncores; t++) k = n->core[t].seens, n->core[t].seens = ns, HELD_ADD(&ns, ns, k, "the landings judged");
     u32 *a = host_room(n, ROOM_GROUP, (size_t)(2 * groups + 1) * sizeof *a);
-    host_room(n, ROOM_SEEN, (size_t)ns * sizeof(Seen));
+    host_room(n, ROOM_SEEN, (size_t)ns * sizeof(Landing));
+    Brush *b = host_room(n, ROOM_BRUSH, (size_t)n->nrings * sizeof *b); /* where each ring's brush is: the world set it now or not */
+    for (u32 r = 0; r < n->nrings; r++) b[r] = (Brush){r, n->ring[r].brush, n->ring[r].len, n->ring[r].world};
     n->ngroups = groups;
     crew_weighed(n->crew, groups, wear_before, seen_part, f);
     a[2 * groups] = ns;
     u64 g = operand(n, ROOM_GROUP, (size_t)(2 * groups + 1) * sizeof *a);
     Wears o = {on_card(n->dwiring), on_card(n->dreach), on_card(g), on_card(g + (u64)groups * sizeof *a),
-               on_card(operand(n, ROOM_SEEN, (size_t)ns * sizeof(Seen))), on_card(card_room(n, ROOM_VIEW, (size_t)groups * sizeof(View))),
-               groups};
+               on_card(operand(n, ROOM_SEEN, (size_t)ns * sizeof(Landing))), on_card(operand(n, ROOM_BRUSH, (size_t)n->nrings * sizeof *b)),
+               on_card(card_room(n, ROOM_VIEW, (size_t)groups * sizeof(View))), groups};
     launch(n, "step_wears", groups, &o);
     card_fetch(n->card, host_room(n, ROOM_VIEW, (size_t)groups * sizeof(View)), n->droom[ROOM_VIEW], (size_t)groups * sizeof(View));
     card_wait(n->card);
@@ -1251,6 +1278,7 @@ void net_frame(Net *n, const u32 *r, const u32 *at, u32 w, Spread *spread) {
         if (h->norders) memcpy(n->orders + n->norders, h->orders, (size_t)h->norders * sizeof *n->orders);
         n->norders += h->norders, h->norders = 0;
     }
+    if (n->away) card_flush(n);                  /* the card makes them while the rings meet */
     spent(n, NET_REACH, &t);
     n->npend = n->npool = 0;
     fresh(n);

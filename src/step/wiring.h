@@ -144,14 +144,14 @@ typedef struct { u32 contact, kind, a, b, c; } Order;
 enum { ORDER_MOVE, ORDER_REACH, ORDER_TOGETHER, ORDER_CHANGED }; /* move: its reaches to a, room b; reach: (ring a, place b, depth c);
                                                   * together: its last a places taken at one moment; changed: judged once more */
 typedef struct { u32 ring, at, len, world; } Brush; /* where the brush of a ring of len places came (world: a boundary ring) */
-typedef struct { Landing l; Brush b; } Seen;      /* a landing judged where the brush of its ring came */
 typedef struct { Wiring *w; Reach *R; const Order *order; const u32 *contact, *from; u32 contacts; } Orders;
 typedef struct { Wiring *w; Reach *R; const u32 *contact, *count, *lfrom; Landing *landed; u32 *from, *ln; u32 piles; } Deals;
 typedef struct {
     Wiring *w; Reach *R; const u32 *contact, *lfrom, *ln, *cfrom, *cn; const Landing *landed; const Brush *came;
     View *after, *judged; u32 piles, learn;
 } Judges;
-typedef struct { Wiring *w; Reach *R; const u32 *contact, *from; const Seen *seen; View *view; u32 contacts; } Wears;
+typedef struct { Wiring *w; Reach *R; const u32 *contact, *from; const Landing *seen; const Brush *brush; View *view; u32 contacts; } Wears;
+                                                  /* brush: where each ring's brush came, by ring */
 
 static inline void wire_orders(Wiring *k, Reach *R, const Order *d, u32 m) { /* one contact's orders, in order */
     for (; m--; d++) {
