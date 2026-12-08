@@ -9,31 +9,29 @@
 #include <stdlib.h>
 
 struct Crew {
-    u32 n, *cpu, spin;                           /* spin: how long an idle core spins before it sleeps */
+    u32 n, *cpu;
+    bool sleeps;                                 /* an idle core sleeps at once: it shares its core, or the sanitizer watches */
     pthread_t *thread;
     pthread_mutex_t lock;
     pthread_cond_t wake;
-    atomic_uint gen, done, sleeping, stop;
-    Part *part;
-    void *ctx;
-    u32 parts;
+    atomic_uint gen, done, sleeping, risen, stop, spin; /* risen: sleepers up this phase; spin: pauses before a core sleeps */
+    Part *part; void *ctx; u32 parts;           /* the phase: its parts and what they work on */
     Weight *before;                              /* the weight of the parts before each, or none: every part weighs alike */
 };
 
 typedef struct { Crew *crew; u32 core; } Seat;
 
-/* How long an idle core spins before it sleeps. Under the thread sanitizer every load of a shared word takes a lock of the
- * sanitizer's own, and eleven cores polling one word kept the twelfth from ever writing it (the PC, December 7): there they sleep
- * almost at once. */
+/* An idle core spins as long as a wake takes (the most one has taken, counted by the caller in the same pauses), so a phase within
+ * it pays nothing and one after it pays the wake once more: the ski rental. Under the thread sanitizer every load of a shared word
+ * takes a lock of its own, and eleven cores polling one word kept the twelfth from ever writing it (the PC, December 7): there
+ * they sleep at once. */
 #if defined(__has_feature)
 #if __has_feature(thread_sanitizer)
-#define CHECKED_THREADS 1
+#define CHECKED_THREADS true
 #endif
 #endif
-#ifdef CHECKED_THREADS
-enum : unsigned { SPIN = 1u << 4 };
-#else
-enum : unsigned { SPIN = 1u << 14 };
+#ifndef CHECKED_THREADS
+#define CHECKED_THREADS false
 #endif
 
 static void pause_a_little(void) {
@@ -50,9 +48,9 @@ static void pin(u32 cpu) {
 }
 
 static u32 first_sibling(u32 cpu) {               /* the lowest-numbered thread of cpu's physical core */
-    char path[96];
-    snprintf(path, sizeof path, "/sys/devices/system/cpu/cpu%u/topology/thread_siblings_list", cpu);
-    FILE *f = fopen(path, "r");
+    const char *form = "/sys/devices/system/cpu/cpu%u/topology/thread_siblings_list";
+    char path[snprintf(NULL, 0, form, cpu) + 1];      /* as long as the path is */
+    FILE *f = (snprintf(path, sizeof path, form, cpu), fopen(path, "r"));
     unsigned first = cpu;
     if (f) {
         if (fscanf(f, "%u", &first) != 1) first = cpu;
@@ -90,11 +88,11 @@ static void *sit(void *arg) {
         u32 g;
         for (u32 spin = 0; (g = atomic_load(&c->gen)) == seen; spin++) {
             pause_a_little();
-            if (spin < c->spin) continue;
+            if (!c->sleeps && spin < atomic_load_explicit(&c->spin, memory_order_relaxed)) continue;
             pthread_mutex_lock(&c->lock);           /* nothing to do for a while: sleep until the next phase */
             atomic_fetch_add(&c->sleeping, 1u);
             while (atomic_load(&c->gen) == seen) pthread_cond_wait(&c->wake, &c->lock);
-            atomic_fetch_sub(&c->sleeping, 1u);
+            atomic_fetch_sub(&c->sleeping, 1u), atomic_fetch_add(&c->risen, 1u);
             pthread_mutex_unlock(&c->lock);
             spin = 0;
         }
@@ -114,9 +112,9 @@ Crew *crew_open(u32 want) {
     for (u32 cpu = 0; cpu < CPU_SETSIZE && (!want || c->n < want); cpu++)
         if (CPU_ISSET(cpu, &may) && first_sibling(cpu) == cpu) c->cpu[c->n++] = cpu;
     if (!c->n) c->cpu[c->n++] = 0;
-    c->spin = SPIN;
-    for (u32 cores = c->n; c->n < want; c->n++) c->cpu[c->n] = c->cpu[c->n % cores], c->spin = 0; /* more than there are: round
-                                                  * again, and a core idle sleeps at once, for the core it shares */
+    c->sleeps = CHECKED_THREADS;
+    for (u32 cores = c->n; c->n < want; c->n++) c->cpu[c->n] = c->cpu[c->n % cores], c->sleeps = true; /* more than there are:
+                                                  * round again, and a core idle sleeps at once, for the core it shares */
     c->thread = calloc(c->n, sizeof *c->thread);
     pthread_mutex_init(&c->lock, NULL);
     pthread_cond_init(&c->wake, NULL);
@@ -138,16 +136,17 @@ void crew_run(Crew *c, u32 parts, Part *part, void *ctx) { crew_weighed(c, parts
 void crew_weighed(Crew *c, u32 parts, Weight *before, Part *part, void *ctx) {
     if (!c || c->n == 1 || parts < 2) { part(ctx, 0, 0, parts); return; }
     c->part = part, c->ctx = ctx, c->parts = parts, c->before = before;
-    atomic_store(&c->done, 0u);
+    atomic_store(&c->done, 0u), atomic_store(&c->risen, 0u);
     atomic_fetch_add(&c->gen, 1u);
-    if (atomic_load(&c->sleeping)) {
-        pthread_mutex_lock(&c->lock);
-        pthread_cond_broadcast(&c->wake);
-        pthread_mutex_unlock(&c->lock);
+    unsigned asleep = atomic_load(&c->sleeping), took = 0; /* unmeasured if a core did its part and slept again first */
+    if (asleep) {
+        pthread_mutex_lock(&c->lock), pthread_cond_broadcast(&c->wake), pthread_mutex_unlock(&c->lock);
+        while (!c->sleeps && atomic_load(&c->risen) < asleep && atomic_load(&c->done) != c->n - 1) pause_a_little(), took++;
+        if (atomic_load(&c->risen) >= asleep && took > atomic_load_explicit(&c->spin, memory_order_relaxed)) atomic_store(&c->spin, took);
     }
     work(c, 0);
     while (atomic_load(&c->done) != c->n - 1)
-        if (c->spin) pause_a_little();
+        if (!c->sleeps) pause_a_little();
         else sched_yield();
 }
 
