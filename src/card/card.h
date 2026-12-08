@@ -13,8 +13,6 @@
 #include <stddef.h>
 #include <stdint.h>
 
-typedef uint32_t u32;
-typedef uint64_t u64;
 
 typedef struct Card Card;
 typedef struct { const char *name; void (*lane)(void *const *operands); } CardLane; /* a kernel as the stand-in runs it */
@@ -24,28 +22,28 @@ Card *card_here(void);                                    /* the processor stand
                                                            * the module's own C run lane after lane; for checking anywhere */
 void card_close(Card *c);
 const char *card_name(const Card *c);
-u32 card_processors(const Card *c);                       /* its streaming multiprocessors */
+size_t card_processors(const Card *c);                       /* its streaming multiprocessors */
 void card_load(Card *c, const char *module, const CardLane *lanes); /* build/card/<module>.ptx; the stand-in takes `lanes`,
                                                            * the module's kernels compiled for the processor, ending in a null name */
-u64 card_alloc(Card *c, size_t size);                     /* an address on the card */
-void card_free(Card *c, u64 at);
-u64 card_span(Card *c);                                   /* an address at which room grows in place: none held yet */
-size_t card_hold(Card *c, u64 span, size_t size);        /* the span holds at least its first `size` octets, memory taken at its
+size_t card_alloc(Card *c, size_t size);                     /* an address on the card */
+void card_free(Card *c, size_t at);
+size_t card_span(Card *c);                                   /* an address at which room grows in place: none held yet */
+size_t card_hold(Card *c, size_t span, size_t size);        /* the span holds at least its first `size` octets, memory taken at its
                                                            * end and nothing moved; returns how much it holds */
-void card_unspan(Card *c, u64 span);
-void card_put(Card *c, u64 at, const void *from, size_t size);
-void card_get(Card *c, void *to, u64 at, size_t size);
+void card_unspan(Card *c, size_t span);
+void card_put(Card *c, size_t at, const void *from, size_t size);
+void card_get(Card *c, void *to, size_t at, size_t size);
 void *card_host(Card *c, size_t size);                    /* the processor's memory the card copies from and into directly */
 void card_unhost(Card *c, void *p);
-void card_send(Card *c, u64 at, const void *from, size_t size); /* a copy to the card in the order of the launches, which does not
+void card_send(Card *c, size_t at, const void *from, size_t size); /* a copy to the card in the order of the launches, which does not
                                                            * wait: `from`, the card's host memory, is read until the next card_wait */
-void card_fetch(Card *c, void *to, u64 at, size_t size);  /* a copy from the card in the same order: `to` holds it after card_wait */
-void card_run(Card *c, const char *kernel, u32 lanes, void **args); /* the kernel on `lanes` lanes, `thread_index` 0 on; the card
+void card_fetch(Card *c, void *to, size_t at, size_t size);  /* a copy from the card in the same order: `to` holds it after card_wait */
+void card_run(Card *c, const char *kernel, size_t lanes, void **args); /* the kernel on `lanes` lanes, `thread_index` 0 on; the card
                                                            * sets them in blocks of the size it finds keeps most of it busy */
-u32 card_breadth(Card *c, const char *kernel);            /* how many of the kernel's lanes the card runs at once beside the processor (the stand-in, none) */
+size_t card_breadth(Card *c, const char *kernel);            /* how many of the kernel's lanes the card runs at once beside the processor (the stand-in, none) */
 void card_wait(Card *c);                                  /* every launch and copy asked for is done */
-u32 card_mark(Card *c);                                   /* a mark after the launches and copies asked for so far, as many in
+size_t card_mark(Card *c);                                   /* a mark after the launches and copies asked for so far, as many in
                                                            * flight as are made */
-void card_reached(Card *c, u32 mark);                     /* those before the mark are done; the card goes on with the rest */
+void card_reached(Card *c, size_t mark);                     /* those before the mark are done; the card goes on with the rest */
 
 #endif

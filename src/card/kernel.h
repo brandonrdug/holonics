@@ -7,25 +7,23 @@
 #ifndef CARD_KERNEL_H
 #define CARD_KERNEL_H
 
-#include <stdint.h>
-
-typedef uint32_t u32;
+#include "number/number.h"
 
 #ifdef __NVPTX__
 #define KERNEL __attribute__((nvptx_kernel)) void
 #define CARD_RUN(kernel, Operands)
 #define CARD_STOP() __builtin_trap()            /* the launch fails, and the processor stops on it at card_wait */
 
-static inline u32 thread_index(void) {  /* this thread's place among all the threads of the launch */
-    return (u32)__nvvm_read_ptx_sreg_ctaid_x() * (u32)__nvvm_read_ptx_sreg_ntid_x() + (u32)__nvvm_read_ptx_sreg_tid_x();
+static inline word thread_index(void) {  /* this thread's place among all the threads of the launch */
+    return (word)__nvvm_read_ptx_sreg_ctaid_x() * (word)__nvvm_read_ptx_sreg_ntid_x() + (word)__nvvm_read_ptx_sreg_tid_x();
 }
 #else
-extern u32 card_lane;
+extern word card_lane;
 #define KERNEL void
 #define CARD_RUN(kernel, Operands) \
     static void kernel##_lane(void *const *operands) { kernel(*(const Operands *)operands[0]); }
 
-static inline u32 thread_index(void) { return card_lane; }
+static inline word thread_index(void) { return card_lane; }
 #endif
 
 #endif
