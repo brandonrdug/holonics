@@ -52,7 +52,7 @@ void turning_step(Turning *g, u64 stride);              /* stride places on: the
 [[noreturn]] void refuse(const char *what);
 void *resized(void *p, size_t n, size_t size);            /* p's room made n items of `size` octets, or refused where the medium has none */
 void *nought(size_t n, size_t size);                   /* n items of nought */
-void *room_for(void *p, u32 *cap, u32 need, size_t size);  /* room for `need` items where p held *cap, in a power of two of them */            /* a value too wide for its register */
+void *room_for(void *p, u32 *cap, size_t need, size_t size); /* room for `need` items where p held *cap, in a power of two of them */
 #define HELD_ADD(z, a, b, what) (ckd_add((z), (a), (b)) ? refuse(what) : (void)0)
 
 static inline u32 ring_on(u32 at, u32 d, Count *turns) { /* one place on round a ring of d places, its turn kept */

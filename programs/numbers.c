@@ -190,7 +190,7 @@ static void card_block(Card *card, Block *z, const char *kernel, const Block *a,
     if (wa) card_put(card, da, a->plane, 8 * (size_t)wa);
     if (wb) card_put(card, db, b->plane, 8 * (size_t)wb);
     void *args[] = {&dz, &wz, &da, &wa, &db, &wb, &one};
-    card_launch(card, kernel, 1, args), card_wait(card);
+    card_run(card, kernel, 1, args), card_wait(card);
     free(z->plane), *z = (Block){0};
     z->plane = calloc(wz ? wz : 1, 8), z->w = z->cap = wz;
     card_get(card, z->plane, dz, 8 * (size_t)wz);
@@ -205,7 +205,7 @@ static u64 card_lanes(Card *card, Block *z, const char *kernel, u64 lanes, u64 *
     memcpy(planes, z->plane, 8 * (size_t)z->w);
     card_put(card, dz, planes, 8 * (size_t)w), card_put(card, dl, &lanes, 8);
     void *raise[] = {&dz, &w, &dl, &d1, &one}, *lower[] = {&dz, &w, &dl, &d1, &d2, &one};
-    card_launch(card, kernel, 1, strstr(kernel, "raise") ? raise : lower), card_wait(card);
+    card_run(card, kernel, 1, strstr(kernel, "raise") ? raise : lower), card_wait(card);
     card_get(card, planes, dz, 8 * (size_t)w), card_get(card, &first, d1, 8);
     if (refused) card_get(card, refused, d2, 8);
     free(z->plane), z->plane = planes, z->w = z->cap = w;
@@ -234,7 +234,7 @@ static void planes_on_card(Card *card) {
     for (u32 k = 0; k < 3; k++) d[k] = card_alloc(card, 8);
     card_put(card, da, a.plane, 8 * (size_t)wa), card_put(card, db, b.plane, 8 * (size_t)wb);
     void *args[] = {&d[0], &d[1], &d[2], &da, &wa, &db, &wb, &one};
-    card_launch(card, "planes_order_blocks", 1, args), card_wait(card);
+    card_run(card, "planes_order_blocks", 1, args), card_wait(card);
     card_get(card, &below, d[0], 8), card_get(card, &same, d[1], 8), card_get(card, &above, d[2], 8);
     printf("planes order same=%u below=%u above=%u\n", lanes_in(same), lanes_in(below), lanes_in(above));
     card_free(card, da), card_free(card, db);
@@ -291,10 +291,10 @@ static void parity(Card *card) {
          *order[] = {&d[BELOW_], &d[SAME_], &d[ABOVE_], &dz, &wz, &da, &wa, &n};
     card_wait(card);
     u64 t2 = nanoseconds();
-    card_launch(card, "planes_add_blocks", blocks, add);
-    card_launch(card, "planes_raise_blocks", blocks, raise);
-    card_launch(card, "planes_lower_blocks", blocks, lower);
-    card_launch(card, "planes_order_blocks", blocks, order);
+    card_run(card, "planes_add_blocks", blocks, add);
+    card_run(card, "planes_raise_blocks", blocks, raise);
+    card_run(card, "planes_lower_blocks", blocks, lower);
+    card_run(card, "planes_order_blocks", blocks, order);
     card_wait(card);
     u64 t3 = nanoseconds();
     card_get(card, cz, dz, 8 * nz);

@@ -40,10 +40,12 @@ void card_unhost(Card *c, void *p);
 void card_send(Card *c, u64 at, const void *from, size_t size); /* a copy to the card in the order of the launches, which does not
                                                            * wait: `from`, the card's host memory, is read until the next card_wait */
 void card_fetch(Card *c, void *to, u64 at, size_t size);  /* a copy from the card in the same order: `to` holds it after card_wait */
-void card_launch(Card *c, const char *kernel, u64 lanes, void **args); /* `lanes` lanes, in blocks the card states suit the kernel */
-u64 card_wave(Card *c, const char *kernel);               /* the kernel's lanes run at once beside the processor (stand-in: none) */
+void card_run(Card *c, const char *kernel, u32 lanes, void **args); /* the kernel on `lanes` lanes, `thread_index` 0 on; the card
+                                                           * sets them in blocks of the size it finds keeps most of it busy */
+u32 card_breadth(Card *c, const char *kernel);            /* how many of the kernel's lanes the card runs at once beside the processor (the stand-in, none) */
 void card_wait(Card *c);                                  /* every launch and copy asked for is done */
-u64 card_mark(Card *c);                                   /* a mark after the launches and copies asked for so far */
-void card_reached(Card *c, u64 mark);                     /* those before the mark are done; the card goes on with the rest */
+u32 card_mark(Card *c);                                   /* a mark after the launches and copies asked for so far, as many in
+                                                           * flight as are made */
+void card_reached(Card *c, u32 mark);                     /* those before the mark are done; the card goes on with the rest */
 
 #endif

@@ -24,16 +24,16 @@ Training is paused. This section is the one place the state is kept; it is rewri
 - **Her first run** (the step alone, on the older engine's 1,560,341 symbols): 0 of 1,249 panel rows whole, where the
   older engine's best state wrote 518 of 672 plain rows. She writes what came two back (experiment 9). The step alone still
   writes no record whole: a record needs rings the law cannot yet bring into being (births, open on the law page). Every row
-  written since came from modules beside the step. Navigators (experiment 11, frozen; the twin of an induction head) wrote 475
-  of her first-run world's 1,185 rows, the world letting go where `=` stood. A number's places and a line's pieces took that
-  world to 1,163; a review on December 8 found them a calculator, parsers and a tokenizer feeding a key table, handed to her in
-  parts, and they left `main` (whole at `a8b944df6`). Their rows are a ceiling, not hers.
+  written since came from modules beside the step: navigators (an induction head's twin, walks chosen by priorities set by
+  hand) wrote 475 of her first-run world's 1,185 rows; a number's places and a line's pieces (a calculator, parsers, a tokenizer
+  and a key table) took it to 1,163. Task routines handed to her in parts, all three left `main` on December 8 (whole at
+  `9bd74b74c` and `a8b944df6`). Their rows are a ceiling, not hers.
 - **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem. Of 177 of its strongest theorems on
   the machine's mechanisms, 25 carry an argument of their own.
 - **The tree was cut on December 6** from 16,328 files to 2,269. What left (records, papers, 60 guides, 130 rulers) is whole at
   `fd10fe83` and listed in [research/README](research/README.md). The atlas indexes the Lean library.
 
-Since built: `number`, `planes`, the step on every core and its wiring on the card, `store`, `navigator` (frozen). Next:
+Since built: `number`, `planes`, the step on every core and its wiring on the card, `store`. Next:
 births, each line derived on the law page before any code.
 
 ## Where everything is

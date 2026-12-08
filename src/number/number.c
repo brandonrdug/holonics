@@ -277,9 +277,7 @@ void *resized(void *p, size_t n, size_t size) { size_t all; return ckd_mul(&all,
 
 void *nought(size_t n, size_t size) { void *p = calloc(n ? n : 1, size); return p ? p : (refuse("memory"), NULL); }
 
-void *room_for(void *p, u32 *cap, u32 need, size_t size) {
-    return need <= *cap ? p : (*cap = stdc_bit_ceil(need)) ? resized(p, *cap, size) : (refuse("a pool"), NULL);
-}
+void *room_for(void *p, u32 *cap, size_t need, size_t size) { size_t c = stdc_bit_ceil(need); return need <= *cap ? p : c && (*cap = (u32)c) == c ? resized(p, c, size) : (refuse("a pool"), NULL); }
 
 void turning_step(Turning *g, u64 stride) {
     u128 s = (u128)g->at + stride;
