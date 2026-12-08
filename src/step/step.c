@@ -288,11 +288,9 @@ static void *on_card(u64 at) { return (void *)(uintptr_t)at; } /* an address on 
 enum { ROOM_PILES, ROOM_LANDED, ROOM_FROM, ROOM_LN, ROOM_JUDGING, ROOM_CAME, ROOM_AFTER, ROOM_ORDER, ROOM_OGROUP, ROOM_GROUP,
        ROOM_SEEN, ROOM_VIEW, ROOM_WIRING, ROOM_BRUSH }; /* each phase's operands have rooms of their own, so no copy waits for another phase's to be read */
 
-enum { BLOCK = 128 };                           /* lanes to a block */
-
 static void launch(Net *n, const char *kernel, u32 lanes, void *operands) {
     void *args[] = {operands};
-    if (lanes) card_launch(n->card, kernel, (lanes + BLOCK - 1) / BLOCK, BLOCK, args);
+    card_run(n->card, kernel, lanes, args);
 }
 
 /* The orders in their contacts' order, each core a run of the sorted keys, and how many contacts its run starts; then each contact's
@@ -1074,10 +1072,10 @@ static void landed_part(void *ctx, u32 t, u32 from, u32 to) { /* the card's land
 
 /* The segment's piles go in one copy; then each run of them is dealt on the card and its landings come back, with a mark after, so
  * the cores take a run's landings while the card deals the next. */
-enum { RUNS = 4 };                              /* a run is at least a block of lanes for each of the card's processors */
+enum { RUNS = 4 };                              /* a run is at least as many piles as the card deals at once */
 
 static u32 runs_of(const Net *n, u32 S) {
-    u32 r = S / (card_processors(n->card) * BLOCK);
+    u32 r = S / card_breadth(n->card, "step_deals");
     return r < 1 ? 1 : r > RUNS ? RUNS : r;
 }
 static u32 run_start(const Net *n, u32 S, u32 r) { return (u32)((u64)S * r / runs_of(n, S)); }
