@@ -30,6 +30,10 @@ static struct {
     Result (*launch)(Handle, unsigned, unsigned, unsigned, unsigned, unsigned, unsigned, unsigned, Handle, void **, void **);
     Result (*wait)(void);
     Result (*error)(Result, const char **);
+    Result (*host)(void **, size_t);
+    Result (*unhost)(void *);
+    Result (*send)(u64, const void *, size_t, Handle);
+    Result (*fetch)(void *, u64, size_t, Handle);
 } cu;
 
 enum { MODULES = 16, PROCESSORS = 16 };                   /* CU_DEVICE_ATTRIBUTE_MULTIPROCESSOR_COUNT is 16 */
@@ -58,7 +62,8 @@ static int bind(void *library) {
         {&cu.attribute, "cuDeviceGetAttribute"}, {&cu.context, "cuCtxCreate_v2"}, {&cu.destroy, "cuCtxDestroy_v2"},
         {&cu.load, "cuModuleLoadData"}, {&cu.function, "cuModuleGetFunction"}, {&cu.alloc, "cuMemAlloc_v2"},
         {&cu.free, "cuMemFree_v2"}, {&cu.put, "cuMemcpyHtoD_v2"}, {&cu.get, "cuMemcpyDtoH_v2"}, {&cu.move, "cuMemcpyDtoD_v2"}, {&cu.launch, "cuLaunchKernel"},
-        {&cu.wait, "cuCtxSynchronize"}, {&cu.error, "cuGetErrorString"},
+        {&cu.wait, "cuCtxSynchronize"}, {&cu.error, "cuGetErrorString"}, {&cu.host, "cuMemAllocHost_v2"}, {&cu.unhost, "cuMemFreeHost"},
+        {&cu.send, "cuMemcpyHtoDAsync_v2"}, {&cu.fetch, "cuMemcpyDtoHAsync_v2"},
     };
     for (size_t i = 0; i < sizeof table / sizeof *table; i++) {
         void *f = dlsym(library, table[i].symbol);
@@ -163,6 +168,31 @@ void card_move(Card *c, u64 to, u64 from, size_t size) {
     if (!size) return;
     if (!c->library) memmove((void *)(uintptr_t)to, (const void *)(uintptr_t)from, size);
     else check(cu.move(to, from, size), "cuMemcpyDtoD");
+}
+
+void *card_host(Card *c, size_t size) {
+    void *p = NULL;
+    if (!c->library) p = calloc(1, size ? size : 1);
+    else check(cu.host(&p, size ? size : 1), "cuMemAllocHost");
+    if (!p) { fputs("card: out of memory\n", stderr); exit(1); }
+    return p;
+}
+
+void card_unhost(Card *c, void *p) {
+    if (!c->library) free(p);
+    else if (p) check(cu.unhost(p), "cuMemFreeHost");
+}
+
+void card_send(Card *c, u64 at, const void *from, size_t size) {
+    if (!size) return;
+    if (!c->library) memcpy((void *)(uintptr_t)at, from, size);
+    else check(cu.send(at, from, size, NULL), "cuMemcpyHtoDAsync");
+}
+
+void card_fetch(Card *c, void *to, u64 at, size_t size) {
+    if (!size) return;
+    if (!c->library) memcpy(to, (const void *)(uintptr_t)at, size);
+    else check(cu.fetch(to, at, size, NULL), "cuMemcpyDtoHAsync");
 }
 
 void card_wait(Card *c) {

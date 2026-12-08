@@ -72,6 +72,9 @@ typedef struct {                                  /* what one core holds while i
     u32 *moves;       u32 nmoves, movescap, moved, move_at; /* (contact, room) of its contacts that outgrow their room, the
                                                   * room they take together, and where in the reach pool it starts */
     u32 makes, made_at, reach_at, queue_at;       /* a frame's run of rings: the contacts it makes, and where they and its piles go */
+    u32 seens;                                    /* a frame's run of contacts whose wear is the card's: its landings judged, then
+                                                  * where they start */
+    Order *orders;    u32 norders, orderscap;     /* the orders its contacts' takes made for the card, in order */
     u32 *takes;       u32 ntakes, takescap;       /* places a contact takes while the cores judge a frame, (contact, m, rings, places),
                                                   * m nought for one more judged: made in order after */
 } Core; /* a segment's pile: its landings in `lpool`, the
@@ -114,6 +117,8 @@ typedef struct {
                                                      * keeps of each contact only its room (first, cap), its places and its deepest */
     u64 dwiring, dreach; u32 dwiringcap, dreachcap; /* the wiring and the reach pool on the card */
     u64 droom[16];    size_t droomcap[16];          /* a phase's operands on the card */
+    void *hroom[16];  size_t hroomcap[16];          /* and on the processor, in memory the card copies from and into directly */
+    u32 ngroups;                                    /* a frame's contacts with landings pending, while the card wears them */
     Order *orders;    u32 norders, orderscap;       /* what the rings asked of the wiring there, in order, not yet sent */
 } Net;
 
