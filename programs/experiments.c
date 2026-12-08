@@ -22,6 +22,7 @@
  */
 #define _POSIX_C_SOURCE 200809L
 #include "navigator/navigator.h"
+#include "places/places.h"
 #include "step/step.h"
 #include "store/store.h"
 
@@ -902,6 +903,196 @@ static int stored(u32 w, const char *dir) {
     return !same;
 }
 
+/* Experiment 12 (reference/PLACES.txt): a number's places on a ring located from what she heard, in radix seven written in letters. */
+static const char seven[] = "qbwejoh";
+static const char *const ways_named[PL_WAYS] = {"turn", "back", "scale"};
+
+static void radix7(char *to, u32 v) {           /* v in the ring of seven's letters, the top place first */
+    char d[16];
+    u32 n = 0;
+    do d[n++] = seven[v % 7], v /= 7;
+    while (v);
+    for (u32 i = 0; i < n; i++) to[i] = d[n - 1 - i];
+    to[n] = 0;
+}
+
+static u32 apply(char o, u32 a, u32 b, u32 *v) { /* the world's answer, or nought where a difference would fall below nought */
+    if (o == '-' && a < b) return 0;
+    *v = o == '+' ? a + b : o == '-' ? a - b : a * b;
+    return 1;
+}
+
+static void landmark_name(Places *s, u32 l, char *to) {   /* a symbol, or a road in brackets; a line's end shown as / */
+    char one[4];
+    if (l < s->k) {
+        snprintf(to, 8, "%s", shown(s->sym[l], one));
+        return;
+    }
+    char a[4], b[4];
+    snprintf(a, sizeof a, "%s", shown(s->sym[s->roads[2 * (l - s->k)]], one));
+    snprintf(b, sizeof b, "%s", shown(s->sym[s->roads[2 * (l - s->k) + 1]], one));
+    snprintf(to, 16, "[%s%s]", a, b);
+}
+
+typedef struct { u32 agree, tried, way; char name[16]; } Heldway;
+
+static int by_heldway(const void *x, const void *y) {
+    const Heldway *a = x, *b = y;
+    if (a->agree != b->agree) return a->agree > b->agree ? -1 : 1;
+    int c = strcmp(a->name, b->name);
+    if (c) return c;
+    c = strcmp(ways_named[a->way], ways_named[b->way]);
+    return c ? c : (a->tried > b->tried) - (a->tried < b->tried);
+}
+
+static int by_text(const void *x, const void *y) { return strcmp((const char *)x, (const char *)y); }
+
+static int by_char(const void *x, const void *y) { return (int)*(const unsigned char *)x - (int)*(const unsigned char *)y; }
+
+static u32 heldways(Places *s, Heldway *h) {      /* the landmarks tried under the step that hold a way */
+    u32 n = 0;
+    for (u32 l = 0; l < s->nl; l++) {
+        if (s->step == PL_NONE || !pl_tried(s, s->step, l)) continue;
+        u32 w = pl_way_of(s, l);
+        if (w == PL_NONE) continue;
+        h[n].agree = pl_agreed(s, s->step, l, w), h[n].tried = pl_tried(s, s->step, l), h[n].way = w;
+        landmark_name(s, l, h[n].name), n++;
+    }
+    qsort(h, n, sizeof *h, by_heldway);
+    return n;
+}
+
+static void placed(Places *s, const u32 *script, u32 ns, const char *label, u32 writes, u32 (*held)[8][2]) {
+    static const char ops[3] = {'+', '-', '*'};
+    char counts[3][24];
+    for (u32 i = 0; i < ns; i++) pl_hear(s, script[i]);
+    for (u32 o = 0; o < 3; o++) {
+        char wrote[512] = "", an[16], bn[16], want[24];
+        u32 whole = 0, at = 0;
+        for (u32 i = 0; i < 8; i++) {
+            u32 a = held[o][i][0], b = held[o][i][1], v = 0, pr[48], n = 0, got[64];
+            apply(ops[o], a, b, &v);
+            radix7(an, a), radix7(bn, b);
+            char text[48];
+            snprintf(text, sizeof text, "%s %c %s", an, ops[o], bn);
+            for (u32 j = 0; text[j]; j++) pr[n++] = (unsigned char)text[j];
+            u32 m = pl_write(s, pr, n, got, 64);
+            char w[72] = "";
+            u32 wl = 0;
+            if (m != PL_NONE)
+                for (u32 j = 0; j < m; j++) w[wl++] = (char)got[j];
+            w[wl] = 0;
+            u32 lo = 0;
+            while (w[lo] == '\n') lo++;
+            while (wl > lo && w[wl - 1] == '\n') w[--wl] = 0;
+            if (!w[lo]) snprintf(w, sizeof w, "-"), lo = 0;
+            radix7(an, v);
+            snprintf(want, sizeof want, " %s", an);
+            whole += !strcmp(w + lo, want);
+            at += (u32)snprintf(wrote + at, sizeof wrote - at, "%s%s", i ? "|" : "", w + lo);
+        }
+        snprintf(counts[o], sizeof counts[o], "%c%u/8", ops[o], whole);
+        if (writes) fprintf(out, "places %s %c whole=%u/8 wrote=%s\n", label, ops[o], whole, wrote);
+    }
+    if (writes) return;
+    Heldway h[64];
+    u32 n = heldways(s, h);
+    char names[64][24], list[512] = "";
+    for (u32 i = 0; i < n; i++) snprintf(names[i], sizeof names[i], "%s=%s", h[i].name, ways_named[h[i].way]);
+    qsort(names, n, sizeof *names, by_text);
+    for (u32 i = 0, at = 0; i < n; i++) at += (u32)snprintf(list + at, sizeof list - at, "%s%s", i ? "," : "", names[i]);
+    fprintf(out, "places %s ways=%s whole %s %s %s\n", label, n ? list : "-", counts[0], counts[1], counts[2]);
+}
+
+static void places_lines(void) {
+    static const char ops[3] = {'+', '-', '*'};
+    u32 lines[200][3], nlines = 0, held[3][8][2];
+    for (u32 a = 0; a < 7; a++)
+        for (u32 b = 0; b < 7; b++)
+            for (u32 o = 0; o < 3; o++) {
+                u32 v;
+                if (apply(ops[o], a, b, &v)) lines[nlines][0] = a, lines[nlines][1] = o, lines[nlines][2] = b, nlines++;
+            }
+    for (u32 i = 0; i < 21; i++) {
+        u32 a = 7 + (i * 17) % 42, b = 7 + (i * 23 + 5) % 42;
+        for (u32 o = 0; o < 3; o++) {
+            u32 v, fits = apply(ops[o], a, b, &v);
+            lines[nlines][0] = fits ? a : b, lines[nlines][1] = o, lines[nlines][2] = fits ? b : a, nlines++;
+        }
+    }
+    u32 *script = malloc(2 * nlines * 32 * sizeof *script), ns = 0;
+    for (u32 t = 0; t < 2; t++)
+        for (u32 i = 0; i < nlines; i++) {
+            char an[16], bn[16], vn[16], line[64];
+            u32 v = 0;
+            apply(ops[lines[i][1]], lines[i][0], lines[i][2], &v);
+            radix7(an, lines[i][0]), radix7(bn, lines[i][2]), radix7(vn, v);
+            snprintf(line, sizeof line, "%s %c %s", an, ops[lines[i][1]], bn);
+            for (u32 j = 0; line[j]; j++) script[ns++] = (unsigned char)line[j];
+            script[ns++] = PL_TURN;
+            snprintf(line, sizeof line, " %s\n", vn);
+            for (u32 j = 0; line[j]; j++) script[ns++] = (unsigned char)line[j];
+        }
+    for (u32 i = 0; i < 8; i++) {
+        u32 a = 50 + 37 * i, b = 9 + 61 * i;
+        held[0][i][0] = a, held[0][i][1] = b;
+        held[1][i][0] = a >= b ? a : b, held[1][i][1] = a >= b ? b : a;
+        held[2][i][0] = a, held[2][i][1] = 1 + i % 6;
+    }
+    Places P;
+    pl_init(&P, 32, 256, PL_NONE, NULL, 0, net_card);
+    char *body = NULL;
+    size_t bsize = 0;
+    FILE *keep = out;
+    out = open_memstream(&body, &bsize);
+    placed(&P, script, ns, "located", 1, held);
+    fclose(out), out = keep;
+    char family[16], ring[260] = "", one[4], unit[4], stepname[4];
+    u32 r[256];
+    landmark_name(&P, P.cls, family);
+    u32 n = pl_candidate(&P, P.step, r);
+    for (u32 j = 0; j < n; j++) strcat(ring, shown(r[j], one));
+    snprintf(unit, sizeof unit, "%s", shown(P.sym[P.unit], one)), snprintf(stepname, sizeof stepname, "%s", shown(P.sym[P.step], one));
+    fprintf(out, "places ring=%s unit=%s step=%s family=%s class_at=%u ring_at=%u records=%u missed_by_candidate", ring, unit,
+            stepname, family, P.at_class, P.at_ring, P.records);
+    u32 cands[256], nc = 0;
+    for (u32 g = 0; g < P.k; g++)
+        if (pl_candidate(&P, g, r)) {
+            u32 t = pl_tried(&P, g, P.cls), best = 0;
+            for (u32 w = 0; w < PL_WAYS; w++)
+                if (pl_agreed(&P, g, P.cls, w) > best) best = pl_agreed(&P, g, P.cls, w);
+            fprintf(out, " %s=%u/%u", shown(P.sym[g], one), t - best, t), cands[nc++] = P.sym[g];
+        }
+    fputc('\n', out);
+    Heldway h[64];
+    u32 nh = heldways(&P, h);
+    fputs("places ways", out);
+    for (u32 i = 0; i < nh; i++) fprintf(out, " %s=%s %u/%u", h[i].name, ways_named[h[i].way], h[i].agree, h[i].tried);
+    fputc('\n', out);
+    fputs(body, out), free(body);
+    u32 step = P.sym[P.step];
+    pl_free(&P);
+    for (u32 c = 0; c < nc; c++) {
+        if (cands[c] == step) continue;
+        char label[16];
+        snprintf(label, sizeof label, "step=%s", shown(cands[c], one));
+        pl_init(&P, 32, 256, cands[c], NULL, 0, net_card);
+        placed(&P, script, ns, label, 0, held);
+        pl_free(&P);
+    }
+    u32 given[7];
+    char sorted_[8];
+    memcpy(sorted_, seven, 8);
+    qsort(sorted_, 7, 1, by_char);
+    for (u32 j = 0; j < 7; j++) given[j] = (unsigned char)sorted_[j];
+    char label[24];
+    snprintf(label, sizeof label, "given=%s", sorted_);
+    pl_init(&P, 32, 256, PL_NONE, given, 7, net_card);
+    placed(&P, script, ns, label, 0, held);
+    pl_free(&P);
+    free(script);
+}
+
 int main(int argc, char **argv) {
     out = stdout;
     if (argc > 1 && !strcmp(argv[1], "regions")) net_regions = 1, argc--, argv++;
@@ -913,7 +1104,8 @@ int main(int argc, char **argv) {
         const char *why = NULL;
         net_card = !strcmp(argv[1], "card=here") ? card_here() : card_open(&why);
         if (!net_card) return fprintf(stderr, "experiments: no card: %s\n", why), 2;
-        card_load(net_card, "step", step_lanes), card_load(net_card, "navigator", navigator_lanes), argc--, argv++;
+        card_load(net_card, "step", step_lanes), card_load(net_card, "navigator", navigator_lanes);
+        card_load(net_card, "places", places_lanes), argc--, argv++;
         fprintf(stderr, "card=%s\n", card_name(net_card));
     }
     if (argc > 1 && !strncmp(argv[1], "trip=", 5)) net_trip = argv[1] + 5, argc--, argv++; /* every network to a store and back */
@@ -926,6 +1118,7 @@ int main(int argc, char **argv) {
     if (argc == 2 && !strcmp(argv[1], "wide")) { wides(); return 0; }
     if (argc == 2 && !strcmp(argv[1], "return")) { returns(), moves(); return 0; }
     if (argc == 2 && !strcmp(argv[1], "kept")) { keeps(); return 0; }
+    if (argc == 2 && !strcmp(argv[1], "places")) { places_lines(); return 0; }
     if (argc == 2 && !strcmp(argv[1], "scale")) { scale(8, 32, 0); return 0; }
     if (argc == 3 && !strcmp(argv[1], "scale")) {
         u32 w = (u32)atoi(argv[2]);
