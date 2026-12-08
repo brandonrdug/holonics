@@ -185,7 +185,10 @@ confirmed until misses wear it away.
   arrivals; the C keeps it too (`experiments kept`). A walk that reads a place's wiring goes stale once the ring laps (what agreement deepened is a rhythm); one
   that reads what lies there, the last lap's count, does not. Not yet derived: a passage longer than a lap
   (order across coprime rings would be residues); telling two kinds of line apart that share a trigger by more than a read beside a
-  landmark (sums, agreement); a pace worn back to ticking; a landmark that recurs inside the item. Depth chooses only among stores judged on the same events: one depth a
+  landmark (sums, agreement); a pace worn back to ticking; a landmark that recurs inside the item ("copy b u m y z" walks from the item's "y"); a map other
+  than the unit itself, as close (the item reversed, each unit's mirror in its class): a navigator is entered only once a walk of
+  it has closed, so one whose map is not yet learned is never entered, and the reversal's, which close shares by its "e", is too
+  deep for a miss to move; a passage between two landmarks walked after the turn (code's `"swn"[::-1]`). Depth chooses only among stores judged on the same events: one depth a
   navigator, or the deepest of many junctions, let a read judged at every place outvote one judged once a line, and one contact
   dealing a turn's one count picks by its rotor's place, not by depth (three derivations of December 8 failed so); the entry is
   judged on instances, as December 3's walkers chose by survival. The stop (December 8): a walk back set at its landmark ran past
