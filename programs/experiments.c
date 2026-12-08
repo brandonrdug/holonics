@@ -426,6 +426,58 @@ static void returns(void) {
     }
 }
 
+/* Experiment 11 on the older engine's lowercase moves (reference/MOVES.tsv; reference/derive.py, moves): twenty-four lines of copies
+ * and reversals on digits, alternating, their items two to seven digits of pi taken in turn, then a row's prompt. */
+static void moves(void) {
+    static const char pi[] = "314159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651";
+    static char text[24][40], row[64][3][64];
+    const char *lines[24];
+    char line[256], wrote[64][16], all[2048];
+    u32 at = 0, rows = 0;
+    for (u32 i = 0; i < 24; i++) {
+        u32 L = 2 + i % 6, o = (u32)snprintf(text[i], sizeof text[i], "%s", i % 2 ? "reverse" : "copy");
+        for (u32 j = 0; j < L; j++) o += (u32)snprintf(text[i] + o, sizeof text[i] - o, " %c", pi[at + j]);
+        o += (u32)snprintf(text[i] + o, sizeof text[i] - o, " =");
+        for (u32 j = 0; j < L; j++) o += (u32)snprintf(text[i] + o, sizeof text[i] - o, " %c", pi[at + (i % 2 ? L - 1 - j : j)]);
+        snprintf(text[i] + o, sizeof text[i] - o, "\n");
+        lines[i] = text[i], at += L;
+    }
+    FILE *f = fopen("reference/MOVES.tsv", "r");
+    if (!f) { fputs("experiments: no reference/MOVES.tsv (run from the repository's root)\n", stderr); exit(1); }
+    while (rows < 64 && fgets(line, sizeof line, f)) {
+        char *tab = strchr(line, '\t'), *tab2 = tab ? strchr(tab + 1, '\t') : NULL;
+        if (!tab2) continue;
+        *tab = *tab2 = 0, line[strcspn(tab2 + 1, "\n") + (size_t)(tab2 + 1 - line)] = 0;
+        snprintf(row[rows][0], 64, "%s", line), snprintf(row[rows][1], 64, "%s", tab + 1), snprintf(row[rows][2], 64, "%s", tab2 + 1);
+        rows++;
+    }
+    fclose(f);
+    Return r;
+    for (u32 back = 0; back < 2; back++) {
+        const char *kind = back ? ":reverse-" : ":copy-";
+        u32 whole = 0, right = 0, total = 0, n = 0, o = 0;
+        for (u32 i = 0; i < rows; i++) {
+            if (!strstr(row[i][0], kind)) continue;
+            navigate(&r, wrote[n], lines, 24, row[i][1], 1), returned(&r);
+            char want[80];
+            snprintf(want, sizeof want, "%s\n", row[i][2]);
+            whole += !strcmp(wrote[n], want);
+            const char *w = wrote[n], *x = row[i][2];   /* the items to the line's end, space by space, beside the reference's */
+            for (;;) {
+                size_t a = strcspn(w, " \n"), b = strcspn(x, " ");
+                right += a == b && !strncmp(w, x, a);
+                total++;
+                if (!x[b]) break;
+                x += b + 1, w += a, w += *w == ' ';
+            }
+            o += (u32)snprintf(all + o, sizeof all - o, n ? " | %s" : "%s", wrote[n]);
+            n++;
+        }
+        said(all);
+        fprintf(out, "return moves %s whole=%u/%u items=%u/%u wrote=%s\n", back ? "reverse" : "copy", whole, n, right, total, all);
+    }
+}
+
 /* Experiment 5. Rings in a loop, each moved one place a tick, each with one way out (its place 0) whose contact starts on the next
  * ring's place 0. One count is put on the first ring's place 0. Returned: the counts passed by each way out in the last half. */
 static void loop(const u32 *ds, u32 nr, const u32 *offs, u32 learn, u32 *got) {
@@ -755,7 +807,7 @@ int main(int argc, char **argv) {
     }
     if (argc == 2 && !strcmp(argv[1], "time")) { deposit_time(); return 0; }
     if (argc == 2 && !strcmp(argv[1], "wide")) { wides(); return 0; }
-    if (argc == 2 && !strcmp(argv[1], "return")) { returns(); return 0; }
+    if (argc == 2 && !strcmp(argv[1], "return")) { returns(), moves(); return 0; }
     if (argc == 2 && !strcmp(argv[1], "scale")) { scale(8, 32, 0); return 0; }
     if (argc == 3 && !strcmp(argv[1], "scale")) {
         u32 w = (u32)atoi(argv[2]);

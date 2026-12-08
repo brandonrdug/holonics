@@ -12,7 +12,8 @@ forward round a ring.
   python3 reference/derive.py wide    experiment 10, proposed: a wide boundary, many receptors set at once (reference/WIDE.txt)
   python3 reference/derive.py carriers what a word would drop: windings, and the widths of depths and piles (CARRIERS.txt)
   python3 reference/derive.py scale   how wide the step gets as a wide boundary widens (reference/SCALE.txt)
-  python3 reference/derive.py return  experiment 11, proposed: the return, navigators on experiment 4's clock (reference/RETURN.txt)
+  python3 reference/derive.py return  experiment 11, proposed: the return, navigators on experiment 4's clock and on the older
+                                      engine's lowercase moves (reference/RETURN.txt)
 
 The rule for line 1:
   runs    a place takes its counts of a round one after another, not one a pass (set aside: it undoes its own agreement)
@@ -670,6 +671,30 @@ def returns():
               f"wrote={say(' '.join(wrote))}")
 
 
+PI = "314159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651"
+
+
+def moves():
+    """Experiment 11 on the older engine's lowercase moves (reference/MOVES.tsv: the plain panel's 32 copies and 32 reversals of
+    letters, of which line L step 74 wrote 25 and 30 whole). She hears twenty-four lines of copies and reversals on digits,
+    alternating, their items two to seven digits of pi taken in turn, then a row's prompt, and writes until a line's end or twelve
+    symbols. Read: the rows written whole to the line's end, and the items written where the reference has them."""
+    lines, at = [], 0
+    for i in range(24):
+        d, at = list(PI[at:at + 2 + i % 6]), at + 2 + i % 6
+        lines.append(f"copy {' '.join(d)} = {' '.join(d)}\n" if i % 2 == 0 else f"reverse {' '.join(d)} = {' '.join(d[::-1])}\n")
+    rows = [line.rstrip("\n").split("\t") for line in open(__file__.rsplit("/", 1)[0] + "/MOVES.tsv")]
+    for kind in ("copy", "reverse"):
+        wrote, whole, items, total = [], 0, 0, 0
+        for label, prompt, ref in (r for r in rows if f":{kind}-" in r[0]):
+            o = navigate(lines, prompt)[0]
+            wrote.append(o)
+            whole += o == ref + "\n"
+            items += sum(a == b for a, b in zip(o.split("\n")[0].split(" "), ref.split(" ")))
+            total += len(ref.split(" "))
+        print(f"return moves {kind} whole={whole}/{len(wrote)} items={items}/{total} wrote={' | '.join(wrote).replace(chr(10), '/')}")
+
+
 def boundary(script, pile=1, rule="steady"):
     """Experiment 6. One contact and the boundary alone. The contact starts reaching "a", which the world never says, at depth
     one. Each turn the experimenter sends a pile through it; its counts land on the boundary and the world sets the brush on the
@@ -932,6 +957,7 @@ if __name__ == "__main__":
         scale()
     elif sys.argv[1:] == ["return"]:
         returns()
+        moves()
     elif sys.argv[1:] == ["carriers"]:
         carriers()
     elif sys.argv[1:] == ["rules"]:
