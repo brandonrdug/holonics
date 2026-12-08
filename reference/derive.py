@@ -1376,6 +1376,242 @@ def places():
     print("\n".join(out))
 
 
+class Pieces:
+    """Experiment 13: a line's pieces, keyed by the piece that starts their clause.
+
+    Pieces: the runs of symbols between places of the symbol met most (the first met among equals). The line: the pieces heard
+    since the passage's last line's end. Keys: a piece f that starts a clause keeps, for a piece x, one landing (a piece), set at
+    its first wear and kept only while no answer contradicts it; a key contradicted holds nothing again. A piece splits a line
+    where, heard after the line's first piece, the clauses it starts (it, and every piece up to its next place or the turn; the
+    line's start starts one more) number the world's answer's pieces, kept while that held on every line it was heard on. A line's clauses: split at every piece kept
+    as splitting, read back from the turn. Ways, on each clause: the slot (its first piece the family, the first later piece
+    whose key that family has not contradicted mapped) or each (every later piece mapped). Under the family of the line's first
+    piece each way keeps the answers it was tried on (as many pairs as the answer's pieces, every key set and kept) and those it
+    agreed with; the way that agreed most (the slot among equals) writes the worn lead, the keys' landings with the symbol met
+    most between, and the worn tail. Controls: `keep="worn"` wears a key by line 5 (let go at nought and set again) instead of
+    keeping it while uncontradicted; `split=False` keeps every line one clause; `cut=1` cuts pieces at the second symbol met
+    most."""
+    WAYS = ("slot", "each")
+
+    def __init__(self, keep="kept", split=True, cut=0):
+        self.keep, self.splitting_on, self.cut = keep, split, cut
+        self.keys, self.splits, self.tried, self.agree, self.lead, self.tail = {}, {}, {}, {}, {}, {}
+        self.met, self.heard, self.prompt, self.answer = {}, [], None, None
+
+    def sep(self):
+        order = sorted(self.met, key=lambda c: (-self.met[c][0], self.met[c][1]))
+        return order[self.cut] if len(order) > self.cut else None
+
+    def cut_up(self, text, s):
+        """Pieces of a text: (start, end) of each run between places of s."""
+        out, i = [], 0
+        while i < len(text):
+            if text[i] == s:
+                i += 1
+                continue
+            j = i
+            while j < len(text) and text[j] != s:
+                j += 1
+            out.append((i, j))
+            i = j
+        return out
+
+    def line(self, p, s):
+        q = p[max((i + 1 for i, c in enumerate(p) if c == "\n"), default=0):]
+        return ["".join(q[a:b]) for a, b in self.cut_up(q, s)]
+
+    def splitting(self, x):
+        t = self.splits.get(x)
+        return self.splitting_on and t is not None and t[0] > 0 and t[0] == t[1]
+
+    def clauses(self, w, at=None):
+        """The line split at every kept splitter heard (or at `at` alone), read back from the turn."""
+        cl = [[]]
+        for x in w:
+            if cl[-1] and (x == at if at is not None else self.splitting(x)):
+                cl.append([])
+            cl[-1].append(x)
+        return cl[::-1]
+
+    def held(self, f, x):
+        """The landing the key holds, or None."""
+        k = self.keys.get((f, x))
+        if k is None:
+            return None
+        return k[0] if (k[1] > 0 if self.keep == "worn" else k[1]) else None
+
+    def dead(self, f, x):
+        k = self.keys.get((f, x))
+        return k is not None and self.keep != "worn" and not k[1]
+
+    def pairs(self, w, way):
+        out = []
+        for c in self.clauses(w):
+            if way == "each":
+                out += [(c[0], x) for x in c[1:]]
+            else:
+                out.append((c[0], next((x for x in c[1:] if not self.dead(c[0], x)), None)))
+        return out
+
+    def values(self, ps):
+        vs = [self.held(f, x) if x is not None else None for f, x in ps]
+        return None if any(v is None for v in vs) else vs
+
+    def wear(self, f, x, y):
+        k = self.keys.get((f, x))
+        if self.keep == "worn":
+            worn(self.keys, (f, x), y)
+        elif k is None:
+            self.keys[(f, x)] = [y, True]
+        elif k[0] != y:
+            k[1] = False
+
+    def settle(self):
+        s = self.sep()
+        p, a = self.prompt, self.answer
+        w = self.line(p, s)
+        cuts = self.cut_up(a, s)
+        ans = ["".join(a[i:j]) for i, j in cuts]
+        if not w or not ans:
+            return
+        for x in dict.fromkeys(w[1:]):
+            t = self.splits.setdefault(x, [0, 0])
+            t[0] += 1
+            t[1] += len(self.clauses(w, x)) == len(ans)
+        lead, tail = "".join(a[:cuts[0][0]]), "".join(a[cuts[-1][1]:]) + "\n"
+        pss = [self.pairs(w, way) for way in self.WAYS]       # both ways read the keys as they stood, then both wear them
+        for way, ps in zip(self.WAYS, pss):
+            vs = self.values(ps) if len(ps) == len(ans) else None
+            if vs is not None:
+                key = (w[0], way)
+                self.tried[key] = self.tried.get(key, 0) + 1
+                if vs == ans:
+                    self.agree[key] = self.agree.get(key, 0) + 1
+                    if len(lead) <= 8:
+                        worn(self.lead, key, lead)
+                    if len(tail) <= 8:
+                        worn(self.tail, key, tail)
+        for ps in pss:
+            if len(ps) == len(ans):
+                for (f, x), y in zip(ps, ans):
+                    if x is not None:
+                        self.wear(f, x, y)
+
+    def hear(self, x):
+        if x == TURN:
+            self.prompt, self.heard, self.answer = self.heard, [], []
+            return
+        self.heard.append(x)
+        self.met.setdefault(x, [0, len(self.met)])[0] += 1
+        if self.answer is not None:
+            if x == "\n":
+                self.settle()
+                self.answer = None
+            else:
+                self.answer.append(x)
+
+    def way(self, f):
+        best = max(self.WAYS, key=lambda wy: self.agree.get((f, wy), 0))
+        return best if self.agree.get((f, best), 0) else None
+
+    def write(self, prompt):
+        s = self.sep()
+        w = self.line(prompt, s) if s is not None else []
+        wy = self.way(w[0]) if w else None
+        vs = self.values(self.pairs(w, wy)) if wy else None
+        if vs is None:
+            return None
+        kept = lambda d: d.get((w[0], wy), ["", 0])[0]
+        return kept(self.lead) + s.join(vs) + kept(self.tail)
+
+
+def pieces():
+    """Experiment 13's lines (reference/PIECES.txt). A made-up language: six nouns, each with its own plural; each noun's verb
+    (shared by two nouns) in the singular, the plural and the past, and its verb on another; determiners "ko" and "ta"
+    (singular), "mu" and "ri" (plural); adjectives "vel", "zor", "quim"; "ad" and "ib" before a phrase. Lines, each the prompt,
+    the world letting go, a space, the answer and a line's end: a phrase, then up to two phrases after it, answered by its
+    noun's verb (agree); "pa" (past) or "nu" (now) before it, answered in that time (tense); a phrase with one or two clauses
+    after it, each "xe" and a phrase, answered by each clause's verb on another, the last clause first, then the first noun's
+    verb (nest); "plo" before a phrase, a verb on another and a phrase, answered by each word moved to the plural (plural). Then
+    prompts she never heard: agree with three phrases after the head, tense with two, nest with three clauses, plural with
+    pairs never heard together. Beside it: keys worn by line 5 instead of kept while uncontradicted; every line one clause;
+    pieces cut at the second symbol met most."""
+    nouns = (("bim", "bima"), ("dak", "daku"), ("fep", "fepi"), ("gol", "golo"), ("hun", "huna"), ("jat", "jati"))
+    own = (("ravi", "rav", "ravo"), ("seli", "sel", "selo"), ("tumi", "tum", "tumo"), ("ravi", "rav", "ravo"),
+           ("wexi", "wex", "wexo"), ("seli", "sel", "selo"))
+    on = (("kepi", "kep"), ("lomi", "lom"), ("kepi", "kep"), ("nuri", "nur"), ("lomi", "lom"), ("pazi", "paz"))
+    dets, adjs, preps = (("ko", "ta"), ("mu", "ri")), ("vel", "zor", "quim"), ("ad", "ib")
+
+    def phrase(i, n, num):                # a determiner, an adjective on two of three pairs of lines, the noun in its number
+        return [dets[num][i % 2], *([adjs[(i // 6) % 3]] if (i // 2) % 3 else []), nouns[n][num]]
+
+    def agree(i, k):                      # head n, number, then k phrases after it
+        n, num = (5 * i) % 6, (i // 6) % 2
+        w = phrase(i, n, num)
+        for j in range(k):
+            w += [preps[(i + j) % 2], *phrase(i + 2 * j + 1, (n + 1 + 2 * j + i) % 6, (num + j + 1) % 2)]
+        return w, [own[n][num]]
+
+    def tense(i, k):
+        w, _ = agree(i + 7, k)
+        n, num = (5 * (i + 7)) % 6, ((i + 7) // 6) % 2
+        t = i % 2
+        return ["pa", "nu"][t:t + 1] + w, [own[n][2] if t == 0 else own[n][num]]
+
+    def nest(i, k):
+        ns = [((5 * i + 3 * j) % 6, (i + j) % 2) for j in range(k + 1)]
+        w = phrase(i, *ns[0])
+        for j, (n, num) in enumerate(ns[1:]):
+            w += ["xe", *phrase(i + j + 1, n, num)]
+        return w, [on[n][num] for n, num in ns[:0:-1]] + [own[ns[0][0]][ns[0][1]]]
+
+    def plural(i, n, m):                  # "plo", a singular phrase, its noun's verb on another, a singular phrase
+        w = ["plo", dets[0][i % 2], nouns[n][0], on[n][0], dets[0][(i + 1) % 2], nouns[m][0]]
+        return w, [dets[1][i % 2], nouns[n][1], on[n][1], dets[1][(i + 1) % 2], nouns[m][1]]
+
+    lines = []
+    for i in range(36):
+        lines += [agree(i, i % 3), tense(i, i % 2), nest(i, 1 + i % 2)]
+        lines.append(plural(i, i % 6, (i % 6 + 1 + (i // 6) % 3) % 6))
+    script = []
+    for _ in range(2):
+        for w, a in lines:
+            script += [*" ".join(w), TURN, *f" {' '.join(a)}\n"]
+    heard_pairs = {(i % 6, (i % 6 + 1 + (i // 6) % 3) % 6) for i in range(36)}
+    prompts = {"agree": [agree(40 + i, 3) for i in range(8)], "tense": [tense(41 + i, 2) for i in range(8)],
+               "nest": [nest(43 + i, 3) for i in range(8)],
+               "plural": [plural(i, n, m) for i, (n, m) in enumerate([(n, m) for n in range(6) for m in range(6)
+                                                                      if (n, m) not in heard_pairs][:8])]}
+    out = []
+
+    def run(label, P, show_writes=True):
+        for x in script:
+            P.hear(x)
+        counts = []
+        for kind, ps in prompts.items():
+            wrote = [((P.write(P.heard + [*" ".join(w)]) or "-").strip("\n"), a) for w, a in ps]
+            whole = sum(o == " " + " ".join(a) for o, a in wrote)
+            counts.append(f"{kind}{whole}/{len(ps)}")
+            if show_writes:
+                out.append(f"pieces {label} {kind} whole={whole}/{len(ps)} wrote={'|'.join(o for o, _ in wrote)}")
+        if not show_writes:
+            out.append(f"pieces {label} whole {' '.join(counts)}")
+        return P
+
+    P = run("heard", Pieces())
+    split = sorted(x for x in P.splits if P.splitting(x))
+    ways = sorted(f"{f}={P.way(f)} {P.agree[(f, P.way(f))]}/{P.tried[(f, P.way(f))]}" for f in {f for f, _ in P.tried} if P.way(f))
+    kept = sum(1 for k in P.keys.values() if k[1])
+    out.insert(0, f"pieces separator={P.sep()!r} splitters={','.join(split)} keys kept={kept} contradicted={len(P.keys) - kept} "
+                  f"lines={2 * len(lines)}")
+    out.insert(1, "pieces ways " + " ".join(ways))
+    run("worn", Pieces(keep="worn"), False)
+    run("one_clause", Pieces(split=False), False)
+    run("second_symbol", Pieces(cut=1), False)
+    print("\n".join(out))
+
+
+
 def boundary(script, pile=1, rule="steady"):
     """Experiment 6. One contact and the boundary alone. The contact starts reaching "a", which the world never says, at depth
     one. Each turn the experimenter sends a pile through it; its counts land on the boundary and the world sets the brush on the
@@ -1643,6 +1879,8 @@ if __name__ == "__main__":
         kept()
     elif sys.argv[1:] == ["places"]:
         places()
+    elif sys.argv[1:] == ["pieces"]:
+        pieces()
     elif sys.argv[1:] == ["carriers"]:
         carriers()
     elif sys.argv[1:] == ["rules"]:
