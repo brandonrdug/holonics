@@ -570,7 +570,8 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False, kep
     the passage between the place the clock's brush stood on when its landmark a came and the place where its trigger t (a symbol,
     or a turn) arrives, so nothing is searched for: on, it is set where its landmark was first heard since the world last let go and
     walks round toward the trigger's place; back, it is set at the trigger's place and walks back until it meets its landmark,
-    where it was last heard, each step forward in time and back across the places. It
+    where it was last heard, each step forward in time and back across the places. An inner one covers the passage between where
+    its landmark was first and last heard since the world let go, on from the first, back from the last. It
     is the same object in either hand. It reads one place an arrival on its own clock, which ticks after a place whose symbol's
     pace (the navigator's own store, ticking until worn) ticks: it carries from unit to unit in its hand and reads each unit on,
     meeting after the last. At a unit's first read the tick before it is judged (lines 5 and 6): one deeper where the world came
@@ -613,7 +614,7 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False, kep
     closed = {}                                                 # a walk that came to its meeting since it was set
     full, lying, lent, read, heard = {}, defaultdict(int), [None, None], {}, [0]  # with `kept`: the ledger, and where each landing read
     pace = {}                                                   # (navigator, symbol): (ticks, depth); unheld, (True, 1)
-    order = lambda v: (seen.index(v[0]), seen.index(v[1]), v[2] == BACK)   # navigators by when their symbols were first heard
+    order = lambda v: (seen.index(v[0]), seen.index(v[1]), v[3], v[2] == BACK)   # navigators by when their symbols were first heard
 
     def unit(q):
         if not reach:
@@ -727,19 +728,27 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False, kep
                         junction[(x, w, h)] = (best, j[1] + 1) if j[0] == best else (j[0], j[1] - 1)
         set_now, feat = [], []
         for a in seen:
-            for hand in (ON, BACK):
-                v = (x, a, hand)
-                if a in stand:                                  # set whatever its depth over the passage from a's place to x's,
-                    o = opened[a] if hand == ON and a in fresh else stand[a]   # on, from a's first place since the turn
-                    span = ((before - o) % d or d) - 1          # in its hand, from its origin: the passage's places
-                    if a in fresh and span:
-                        walk[v], at[v] = (0, (o, span)) if hand == ON else (None, (before, span))
+            for inner in (False, True):
+                for hand in (ON, BACK):
+                    v = (x, a, hand, inner)
+                    if a not in stand:
+                        continue
+                    if inner:                                   # inner: the passage between a's first and last places since
+                        o = opened.get(a) if hand == ON else stand[a]   # the turn, on from the first, back from the last
+                        span = ((stand[a] - opened.get(a, stand[a])) % d or d) - 1
+                        ok = a in fresh and span and opened[a] != stand[a]
+                    else:                                       # set whatever its depth over the passage from a's place to x's,
+                        o = opened[a] if hand == ON and a in fresh else stand[a]   # on, from a's first place since the turn
+                        span = ((before - o) % d or d) - 1      # in its hand, from its origin: the passage's places
+                        ok = a in fresh and span
+                    if ok:
+                        walk[v], at[v] = (0, (o, span)) if hand == ON else (None, (o if inner else before, span))
                         set_now.append(v)
                     else:                                       # a passage across a turn, or holding nothing: its walk ends
                         walk.pop(v, None)
                     closed[v] = False
                     h = unit(stand[a] + hand)
-                    if h is not None:
+                    if h is not None and not inner:
                         feat.append(((a, hand), h))             # her read beside landmark a's place, in a's hand
         stand[x] = before
         if x not in fresh:
@@ -807,7 +816,7 @@ def returns():
     sym = lambda x: "turn" if x == TURN else "meet" if x == MEET else say(chr(x))
 
     def name(v):
-        return f"({sym(v[0])} {sym(v[1])} {'on' if v[2] == ON else 'back'})"
+        return f"({sym(v[0])} {sym(v[1])} {'on' if v[2] == ON else 'back'}{' inner' if v[3] else ''})"
 
     def whole(wrote, f):
         return sum(o == f(w) + "\n" for o, w in zip(wrote, unseen))

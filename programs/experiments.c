@@ -451,8 +451,8 @@ static void returns(void) {
             if (v->depth[j] > 1 && (best == NAV_NONE || v->depth[j] > v->depth[best])) best = j;
         for (u32 j = 0; j < v->lanes; j++)
             if (j != best && v->depth[j] > 1 && v->depth[j] > next) next = v->depth[j];
-        fprintf(out, "return %s deepest=(%s %s %s) depth=%u next_depth=%u moved=", kind, shown(v->sym[(best >> 1) / v->k], a),
-                shown(v->sym[(best >> 1) % v->k], b), best & 1 ? "back" : "on", v->depth[best], next);
+        fprintf(out, "return %s deepest=(%s %s %s%s) depth=%u next_depth=%u moved=", kind, shown(v->sym[(best >> 2) / v->k], a),
+                shown(v->sym[(best >> 2) % v->k], b), best & 1 ? "back" : "on", best >> 1 & 1 ? " inner" : "", v->depth[best], next);
         u32 moves = 0;
         for (u32 u = 0; u <= v->k; u++) {   /* the symbols in the order met, then the meeting */
             if (u < v->k && u >= v->nseen) continue;
