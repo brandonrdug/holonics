@@ -1,8 +1,9 @@
 /* navigator.h: the return (docs/THE_LAW.md, a navigator; experiment 11, reference/derive.py return).
  *
  * A navigator (t, a, hand) covers the passage between where a ring's brush stood when its landmark a's unit was read and where it
- * stands when its trigger t arrives: on, it is set at the landmark's place and walks round toward the trigger's; back, it is set at
- * the trigger's place and walks back toward the landmark's. It is the same object in either hand, reading one place an arrival on
+ * stands when its trigger t arrives: on, it is set where a was first read since the world last let go and walks round toward the
+ * trigger's place; back, it is set at the trigger's place and walks back until it meets a, where it was last read. It is the same
+ * object in either hand, reading one place an arrival on
  * its own clock, which ticks after a place whose symbol's pace ticks (its own store, ticking until worn): it carries from unit to
  * unit in its hand and reads each unit on. At a unit's first read the tick before it is one deeper where the world came to the
  * read, one shallower where it came to the place before, and worn to nought it no longer ticks. A trigger or a landmark may be the
@@ -39,13 +40,14 @@ typedef uint64_t u64;
 enum { NAV_NONE = UINT32_MAX, NAV_TURN = 256 };   /* NAV_TURN: the turn, met beside the 256 symbols of a byte */
 
 /* One arrival: triggers, then every walking navigator moves and lands (at a turn, only those it sets). stand: where each symbol's
- * unit was read (before this arrival); fresh: whether it was heard since the world last let go; unit: what each place of the ring
- * holds, a symbol, or NAV_NONE. A navigator's places are
+ * unit was read last (before this arrival); fresh: whether it was heard since the world last let go; first: where it was first read
+ * since; unit: what each place of the ring holds, a symbol, or NAV_NONE. A navigator's places are
  * counted in its hand from `at` (the landmark's on, the trigger's back), `span` of them; `walk`: read so far on, the next to read
  * back (NAV_NONE: not walking); `place`: the place its landing read; `tick`: the symbol on the tick before a unit's first read; hits
  * and closed: since it was set. */
 typedef struct {
-    u32 *depth, *walk, *at, *span, *lo, *hi, *read, *place, *landed, *tick, *hits, *closed; const u32 *to, *stand, *fresh, *unit, *pace;
+    u32 *depth, *walk, *at, *span, *lo, *hi, *read, *place, *landed, *tick, *hits, *closed;
+    const u32 *to, *stand, *fresh, *first, *unit, *pace;
     u32 k, d, x, before, lanes, turn, meet;
 } NavArrive;
 /* The world came to x: each navigator that landed is judged, and the tick before a unit's first read; `entry` is the one that
@@ -53,8 +55,8 @@ typedef struct {
 typedef struct {
     u32 *depth, *walk, *read, *landed, *hits, *closed, *to, *held, *pace, *pdepth, *refused; const u32 *tick, *entry; u32 k, x, lanes;
 } NavJudge;
-/* Before an arrival's lanes, one lane writes the words of the stands, units and fresh marks (one list: k stands, d units, k marks)
- * that changed. */
+/* Before an arrival's lanes, one lane writes the words of the stands, units, fresh marks and first places (one list: k stands, d
+ * units, k marks, k first places) that changed. */
 enum { NAV_POSTS = 8 };
 typedef struct { u32 *words; u32 n, at[NAV_POSTS], value[NAV_POSTS]; } NavPost;
 /* Trigger s arrived: its last instance is resolved where it was heard again (`resolve`), and each of its 2k lanes keeps her read
@@ -84,12 +86,13 @@ static inline u32 nav_ticks(const NavArrive *a, u32 v, u32 c) {
 static inline void nav_arrive_lane(const NavArrive *a, u32 v) {
     u32 back = v & 1, t = (v >> 1) / a->k, l = (v >> 1) % a->k, set = 0;
     u64 row = (u64)v * (a->k + 1);
-    if (t == a->x && a->stand[l] != NAV_NONE) {         /* set whatever its depth over the passage from l's place to t's, if it
+    u32 from = back || !a->fresh[l] ? a->stand[l] : a->first[l];   /* on, from l's first place since the turn */
+    if (t == a->x && from != NAV_NONE) {                /* set whatever its depth over the passage from l's place to t's, if it
                                                          * crosses no turn and holds a place; else its walk ends */
-        u32 span = (a->before + a->d - a->stand[l]) % a->d;
+        u32 span = (a->before + a->d - from) % a->d;
         span = (span ? span : a->d) - 1;
         a->hits[v] = a->closed[v] = 0;
-        if (a->fresh[l] && span) a->walk[v] = 0, a->at[v] = back ? a->before : a->stand[l], a->span[v] = span, a->lo[v] = 1, a->hi[v] = 0, set = 1;
+        if (a->fresh[l] && span) a->walk[v] = 0, a->at[v] = back ? a->before : from, a->span[v] = span, a->lo[v] = 1, a->hi[v] = 0, set = 1;
         else a->walk[v] = NAV_NONE;
     }
     if (a->turn && !set) return;
@@ -218,8 +221,9 @@ static inline void nav_enter_lane(const NavEnter *e, u32 v) {
 typedef struct {
     u32 k, d, lanes, nseen, meet;      /* symbols it can hold, the ring's places, 2 k^2 navigators, symbols met, meetings read */
     u32 index[NAV_TURN + 1];           /* each symbol's (and the turn's) place in the order met, NAV_NONE if not met */
-    u32 *sym, *stand, *fresh, *unit;   /* k: the symbols in that order, where each one's unit was read, whether it was heard since
-                                        * the world last let go; d: what each place holds */
+    u32 *sym, *stand, *fresh, *first, *unit;   /* k: the symbols in that order, where each one's unit was read last, whether it
+                                                * was heard since the world last let go, where it was first read since; d: what
+                                                * each place holds */
     u32 *depth, *walk, *at, *span, *lo, *hi, *read, *place, *landed, *tick, *hits, *closed;   /* a lane each; hits, closed: since set */
     u32 *pace, *pdepth;                /* a lane and a symbol: whether its clock ticks after that symbol (ticks until worn), the depth */
     u32 *to, *held;                    /* a lane and k + 1 reads each: where its count lands (NAV_NONE: on the unit), its depth */
@@ -228,7 +232,7 @@ typedef struct {
     u32 *jwalk, *jdepth;               /* a junction (trigger, read, unit): the navigator it reaches (NAV_NONE: none), its depth */
     u32 entry[3];                      /* the entered navigator, what it landed on, the place it read (NAV_NONE: none) */
     u64 *pile;                         /* a trigger's lanes: the depths its reads' junctions dealt onto each (nought: none dealt) */
-    u32 *posted;                       /* the stands, units and fresh marks as the card holds them */
+    u32 *posted;                       /* the stands, units, fresh marks and first places as the card holds them */
     Card *card;                        /* where the lanes run; none: here */
     u64 ddepth, dwalk, dat, dspan, dlo, dhi, dread, dplace, dlanded, dtick, dhits, dclosed, dpace, dpdepth, dto, dheld, dwords,
         drefused, dfeat, djwalk, djdepth, dentry, dpile;

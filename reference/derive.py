@@ -568,8 +568,9 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False, kep
     it lets the brush go. A turn is no symbol: the clock does not move, nothing is judged, and what waited is judged by the next
     symbol set. After the script's last turn she writes. Beside the clock's brush stand navigators. A navigator (t, a, hand) covers
     the passage between the place the clock's brush stood on when its landmark a came and the place where its trigger t (a symbol,
-    or a turn) arrives, so nothing is searched for: on, it is set at the landmark's place and walks round toward the trigger's; back,
-    it is set at the trigger's place and walks back toward the landmark's, each step forward in time and back across the places. It
+    or a turn) arrives, so nothing is searched for: on, it is set where its landmark was first heard since the world last let go and
+    walks round toward the trigger's place; back, it is set at the trigger's place and walks back until it meets its landmark,
+    where it was last heard, each step forward in time and back across the places. It
     is the same object in either hand. It reads one place an arrival on its own clock, which ticks after a place whose symbol's
     pace (the navigator's own store, ticking until worn) ticks: it carries from unit to unit in its hand and reads each unit on,
     meeting after the last. At a unit's first read the tick before it is judged (lines 5 and 6): one deeper where the world came
@@ -606,8 +607,9 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False, kep
     n.ring(WORLD, 256)
     drive = n.contact(None, [(("C", (j + 1) % d), 1) for j in range(d)], "drive")
     seen, stand, walk, at, depth, moved, landed, left = [], {}, {}, {}, {}, {}, {}, {}
-    hits, last, junction, entry, fresh = {}, {}, {}, [None], set()   # hits since set; each trigger's last instance; the entry;
-                                                                    # the symbols heard since the world last let go
+    hits, last, junction, entry = {}, {}, {}, [None]            # hits since set; each trigger's last instance; the entry
+    fresh, opened = set(), {}                                   # the symbols heard since the world last let go, and where each
+                                                                # was first heard since
     closed = {}                                                 # a walk that came to its meeting since it was set
     full, lying, lent, read, heard = {}, defaultdict(int), [None, None], {}, [0]  # with `kept`: the ledger, and where each landing read
     pace = {}                                                   # (navigator, symbol): (ticks, depth); unheld, (True, 1)
@@ -728,9 +730,10 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False, kep
             for hand in (ON, BACK):
                 v = (x, a, hand)
                 if a in stand:                                  # set whatever its depth over the passage from a's place to x's,
-                    span = ((before - stand[a]) % d or d) - 1   # in its hand, from its origin: the passage's places
+                    o = opened[a] if hand == ON and a in fresh else stand[a]   # on, from a's first place since the turn
+                    span = ((before - o) % d or d) - 1          # in its hand, from its origin: the passage's places
                     if a in fresh and span:
-                        walk[v], at[v] = (0, (stand[a], span)) if hand == ON else (None, (before, span))
+                        walk[v], at[v] = (0, (o, span)) if hand == ON else (None, (before, span))
                         set_now.append(v)
                     else:                                       # a passage across a turn, or holding nothing: its walk ends
                         walk.pop(v, None)
@@ -739,6 +742,8 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False, kep
                     if h is not None:
                         feat.append(((a, hand), h))             # her read beside landmark a's place, in a's hand
         stand[x] = before
+        if x not in fresh:
+            opened[x] = before                                  # where x was first heard since the world last let go
         if x == TURN:
             fresh.clear()
         else:
