@@ -166,7 +166,6 @@ void net_take(Net *n, size_t c, const size_t *ring, const size_t *at, size_t m);
 
 size_t net_next(Net *n, size_t c);                             /* the reach its next count lands on; a new round if every place is full */
 size_t net_deal(Net *n, size_t c, size_t k);                      /* line 1; returns the places landed on, which n->core[0].landed holds */
-void net_wear(Net *n, size_t c, const Landing *l, size_t nl, size_t r, size_t at); /* line 5 */
 size_t net_come(Net *n, size_t r);                             /* line 2; returns the place the brush came to */
 void net_meet(Net *n, size_t r, size_t at);                    /* lines 3 and 4 */
 size_t net_waiting(const Net *n, size_t r, size_t at);         /* the counts that landed on (r, at) and wait, strays with them */

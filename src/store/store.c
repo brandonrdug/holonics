@@ -242,7 +242,6 @@ static const Tensor *find(const Store *s, const char *name) {
 }
 
 size_t store_count(const Store *s, const char *name) { return find(s, name)->n; }
-size_t store_width(const Store *s, const char *name) { return find(s, name)->width; }
 size_t store_tensors(const Store *s) { return s->nt; }
 
 const char *store_tensor(const Store *s, size_t j, size_t *n, size_t *width, size_t *octets) {

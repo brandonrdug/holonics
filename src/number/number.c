@@ -6,7 +6,21 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef unsigned __int128 u128;   /* one product of two places, or a place carried into the next */
+/* A product of two places is two (the low returned, the high in *high), by places half as wide, the tower's next place down; a
+ * remainder below m takes d's places one at a time, the highest first, the quotient's to *q where asked. */
+static span product(span a, span b, span *high) {
+    span h = SPAN_PLACES >> 1, m = ~(span)0 >> h, low = (a & m) * (b & m), x = (a & m) * (b >> h), y = (a >> h) * (b & m);
+    span mid = (low >> h) + (x & m) + (y & m);
+    return *high = (a >> h) * (b >> h) + (x >> h) + (y >> h) + (mid >> h), mid << h | (low & m);
+}
+static span bring_down(span r, span d, span m, span *q) {
+    for (size_t k = SPAN_PLACES; k--;) {
+        bool past = r >> (SPAN_PLACES - 1);      /* the doubled remainder passes the top: m goes */
+        r = r << 1 | (d >> k & 1), past = past || r >= m, r -= past ? m : 0;
+        if (q) *q = *q << 1 | past;
+    }
+    return r;
+}
 
 static void reserve(Count *x, size_t need) { x->limb = room_for(x->limb, &x->cap, need, sizeof *x->limb); }
 
@@ -93,8 +107,9 @@ void count_multiply(Count *z, const Count *a, const Count *b) {
     for (size_t i = 0; i < a->n; i++) {
         size_t carry = 0;
         for (size_t j = 0; j < b->n; j++) {
-            u128 p = (u128)a->limb[i] * b->limb[j] + s.limb[i + j] + carry;
-            s.limb[i + j] = (size_t)p, carry = (size_t)(p >> SPAN_PLACES);
+            span high, low = product(a->limb[i], b->limb[j], &high);
+            low += s.limb[i + j], high += low < s.limb[i + j], low += carry, high += low < carry;
+            s.limb[i + j] = low, carry = high;
         }
         s.limb[i + b->n] = carry;
     }
@@ -160,9 +175,9 @@ void count_divide(Count *q, Count *r, const Count *x, const Count *m) {
 static size_t divide_small(Count *q, const Count *x, size_t m) {   /* q = x over m, returning the remainder; q may be x */
     size_t r = 0;
     for (size_t i = x->n; i--;) {
-        u128 v = (u128)r << SPAN_PLACES | x->limb[i];
-        if (q) q->limb[i] = (size_t)(v / m);
-        r = (size_t)(v % m);
+        span p = 0;
+        r = bring_down(r, x->limb[i], m, q ? &p : NULL);
+        if (q) q->limb[i] = p;
     }
     if (q) trim(q);
     return r;
@@ -239,7 +254,7 @@ void residues_of(size_t *r, const Count *x, const size_t *m, size_t k) {
     for (size_t i = 0; i < k; i++) r[i] = count_modulo_small(x, m[i]);
 }
 
-static size_t mulmod(size_t a, size_t b, size_t m) { return (size_t)((u128)a * b % m); }
+static size_t mulmod(size_t a, size_t b, size_t m) { span high, low = product(a, b, &high); return bring_down(bring_down(0, high, m, NULL), low, m, NULL); }
 
 /* The inverse of a on a ring of m places, by Euclid's algorithm with its coefficients kept on the ring, so none goes below nought. */
 static size_t inverse(size_t a, size_t m) {
@@ -337,7 +352,7 @@ void records_move(Records *p, size_t to, size_t from, size_t k) {
 void records_free(Records *p) { free(p->w), *p = (Records){0}; }
 
 void turning_step(Turning *g, size_t stride) {
-    u128 s = (u128)g->at + stride;
-    count_add_small(&g->turns, (size_t)(s / g->d));
-    g->at = (size_t)(s % g->d);
+    size_t r = stride % g->d, back = g->d - r;   /* at or past `back`, the step passes the ring's end */
+    count_add_small(&g->turns, stride / g->d + (g->at >= back));
+    g->at = g->at >= back ? g->at - back : g->at + r;
 }

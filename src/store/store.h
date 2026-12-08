@@ -28,7 +28,6 @@ size_t store_close(Store *s);                              /* the head and the v
 Store *store_open(const char *path, Crew *crew, const char **why); /* a store to read, whole; NULL, with the reason, if it is not
                                                         * one; the crew's cores unpack it */
 size_t store_count(const Store *s, const char *name);      /* how many values the tensor holds; it must be there */
-size_t store_width(const Store *s, const char *name);      /* the binary places each takes */
 size_t store_tensors(const Store *s);                      /* how many tensors it holds; the j-th, in the order of the head: */
 const char *store_tensor(const Store *s, size_t j, size_t *n, size_t *width, size_t *octets); /* its name, values, width, and the
                                                         * octets each was kept in */
