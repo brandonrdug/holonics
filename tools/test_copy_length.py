@@ -11,7 +11,6 @@ import contextlib
 import io
 import json
 import os
-import random
 import sys
 import tempfile
 import unittest
@@ -19,6 +18,13 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import copy_length as cl  # noqa: E402
+from walk import Walk  # noqa: E402
+
+
+def letters(walk, alphabet, n):
+    """n letters of the alphabet, each the leading digit of the next value of a rotor over len(alphabet) * 251: the coding of a
+    rotation by about 1/φ, which repeats no block periodically within a lap."""
+    return bytes(alphabet[walk.below(len(alphabet) * 251) // 251] for _ in range(n))
 
 
 class Case(unittest.TestCase):
@@ -92,7 +98,7 @@ class Overlap(Case):
         self.assertEqual(r["copy_length"], 3)
 
     def test_identical_release_and_passage(self):
-        data = bytes(random.Random(1).randrange(256) for _ in range(500))
+        data = letters(Walk(), bytes(range(256)), 500)
         r = self.run_tool(data, [data])
         self.assertEqual(r["copy_length"], 500)
         self.assertEqual(r["covered_bytes"], 500)
@@ -219,9 +225,9 @@ class Empty(Case):
 
 class Streaming(Case):
     def test_chunk_size_does_not_change_the_result(self):
-        rng = random.Random(7)
-        passage = bytes(rng.choice(b"ab") for _ in range(300))
-        release = bytes(rng.choice(b"ab") for _ in range(60)) + passage[100:140]
+        walk = Walk()
+        passage = letters(walk, b"ab", 300)
+        release = letters(walk, b"ab", 60) + passage[100:140]
         whole = self.run_tool(release, [passage], 4)
         for size in (1, 2, 3, 7, 50, 1000):
             self.assertEqual(self.run_tool(release, [passage], 4, chunk_size=size), whole)
@@ -234,15 +240,14 @@ class Streaming(Case):
 
 class Brute(Case):
     def test_against_the_quadratic_definition(self):
-        rng = random.Random(20261005)
+        walk = Walk()
         for trial in range(250):
-            alphabet = rng.choice([b"ab", b"abc", b"abcdefgh", bytes(range(200, 256))])
-            release = bytes(rng.choice(alphabet) for _ in range(rng.randrange(0, 40)))
-            passages = [bytes(rng.choice(alphabet) for _ in range(rng.randrange(0, 60)))
-                        for _ in range(rng.randrange(0, 4))]
-            k = rng.randrange(1, 7)
+            a, files, k = walk.digits([4, 4, 6])  # one ask of the whole space, so a lap meets every combination once
+            alphabet, k = [b"ab", b"abc", b"abcdefgh", bytes(range(200, 256))][a], k + 1
+            release = letters(walk, alphabet, walk.below(40))
+            passages = [letters(walk, alphabet, walk.below(60)) for _ in range(files)]
             longest, start, index, covered = reference(release, passages, k)
-            r = self.run_tool(release, passages, k, chunk_size=rng.randrange(1, 20))
+            r = self.run_tool(release, passages, k, chunk_size=walk.between(1, 20))
             self.assertEqual(
                 (r["copy_length"], r["release_start"], r["passage_file"], r["covered_bytes"]),
                 (longest, start, index, covered),

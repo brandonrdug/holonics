@@ -15,6 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import corpus_passage  # noqa: E402
 import wave_passage  # noqa: E402
+from walk import Walk  # noqa: E402
 
 TOOL = os.path.join(HERE, "wave_passage.py")
 RATE = 1000
@@ -27,13 +28,13 @@ def run(*args, ok=True):
     return p
 
 
-def sources(root, groups, per_group, length, seed=7):
-    """Sources whose samples together are each of 13 * m distinct values once (a permutation), so every level's mass is known."""
-    rng = np.random.default_rng(seed)
+def sources(root, groups, per_group, length):
+    """Sources whose samples together are each of 13 * m distinct values once, laid a stride apart (walk.py), so every level's mass
+    is known and no source holds a run of neighbouring values."""
     n = groups * per_group * length
     values = (np.arange(n, dtype=np.int64) * 5) - (n * 5) // 2  # distinct, inside 16 bits for the sizes used here
     assert values.min() >= -32768 and values.max() < 32768
-    rng.shuffle(values)
+    values = values[np.asarray(Walk().order(n), dtype=np.int64)]
     rows, k = [], 0
     for g in range(groups):
         for d in range(per_group):
@@ -58,8 +59,9 @@ def main():
     with tempfile.TemporaryDirectory() as root:
         listing = sources(root, groups=24, per_group=4, length=130)
         one_in = 4
-        held_groups = {f"group-{g}" for g in range(24) if wave_passage.held_group(f"group-{g}", one_in)}
-        control("the keyed draw holds some groups and trains others", 0 < len(held_groups) < 24)
+        held_groups = {f"group-{g}" for g in range(24) if g % one_in == one_in - 1}
+        control("one group of every four is held, counted over the listing's order",
+                wave_passage.held_groups([(None, f"group-{g}") for g in range(24)], one_in) == held_groups and len(held_groups) == 6)
         train_docs = (24 - len(held_groups)) * 4
         seconds = (train_docs * 130) // RATE  # whole seconds the training groups hold
         out = os.path.join(root, "slice")
@@ -81,8 +83,8 @@ def main():
         held_ids = open(os.path.join(out, "HELD_IDS_wave.txt")).read().split()
         group_of = {line.split("\t")[0]: line.split("\t")[1] for line in open(listing).read().rstrip("\n").split("\n")}
         control("no held group trains", all(group_of[i] not in held_groups for i in ids) and all(group_of[i] in held_groups for i in held_ids) and len(held_ids) == 3)
-        order = sorted(ids, key=lambda i: hashlib.sha256(i.encode()).hexdigest())
-        control("documents stand in the order of their id's SHA-256", ids == order)
+        dealt = [f"doc-{g}-{d}" for d in range(4) for g in range(24) if f"group-{g}" not in held_groups]
+        control("documents are dealt one a group in turn", ids == dealt[:len(ids)] and held_ids == ["doc-3-0", "doc-7-0", "doc-11-0"])
 
         # The store's own reader reads the slice, and each piece is its source through the chart.
         pieces = list(corpus_passage.pieces(out, "wave"))
@@ -125,31 +127,30 @@ def main():
         flat = os.path.join(root, "flat.s16le")
         np.zeros(4000, dtype="<i2").tofile(flat)
         flat_listing = os.path.join(root, "FLAT.tsv")
-        names = [g for g in (f"q{i}" for i in range(64)) if not wave_passage.held_group(g, 2)][:1] + [g for g in (f"q{i}" for i in range(64)) if wave_passage.held_group(g, 2)][:1]
-        open(flat_listing, "w").write(f"a\t{names[0]}\t{flat}\t{RATE}\nb\t{names[1]}\t{flat}\t{RATE}\n")
+        open(flat_listing, "w").write(f"a\tq0\t{flat}\t{RATE}\nb\tq1\t{flat}\t{RATE}\n")  # one in two held: q1
         control("a level no sample falls in is refused", "atom" in run("write", os.path.join(root, "flat"), flat_listing, "wave", "1", "1", "2", ok=False).stderr)
         # An atom (a value heavier than a level, as a still image's background): every level holds a sample, the atom stands alone,
         # and the cuts are those of the greatest entropy, read against every cut of a small chart.
-        rng = np.random.default_rng(11)
+        walk = Walk()
         hist = np.zeros(wave_passage.PAST - wave_passage.LEAST, dtype=np.int64)
-        hist[np.arange(1, 256) - wave_passage.LEAST] = rng.integers(50, 150, 255)
+        hist[np.arange(1, 256) - wave_passage.LEAST] = [walk.between(50, 150) for _ in range(255)]
         hist[0 - wave_passage.LEAST] = 4 * int(hist.sum())
         cuts, total = wave_passage.cuts_of(hist, 13)
         atom_rows = wave_passage.chart_rows(cuts, hist)
         control("an atom takes a level alone and every level holds a sample", all(c > 0 for _, _, c in atom_rows) and atom_rows[0][2] == hist[0 - wave_passage.LEAST] and cuts[0] == 1)
         best_held = True
         for trial in range(60):
-            n, k = int(rng.integers(5, 10)), int(rng.integers(2, 5))
-            vals = np.sort(rng.choice(300, n, replace=False))
+            n, k = walk.between(5, 10), walk.between(2, 5)
+            vals = np.sort(np.asarray(walk.order(300, trial)[:n], dtype=np.int64))
             h = np.zeros_like(hist)
-            h[vals - wave_passage.LEAST] = rng.integers(1, 40, n)
-            h[vals[int(rng.integers(n))] - wave_passage.LEAST] *= 30
+            h[vals - wave_passage.LEAST] = [walk.between(1, 40) for _ in range(n)]
+            h[vals[walk.below(n)] - wave_passage.LEAST] *= 30
             entropy = lambda cs: sum(c * np.log(c) for _, _, c in wave_passage.chart_rows(cs, h))
             every = min(entropy([int(vals[i - 1]) + 1 for i in comb]) for comb in itertools.combinations(range(1, n), k - 1))
             best_held = best_held and abs(entropy(wave_passage.atom_cuts(h, k)) - every) < 1e-6
         control("the atom chart's cuts are those of the greatest entropy", best_held)
         plain = np.zeros_like(hist)
-        plain[np.arange(-500, 500) - wave_passage.LEAST] = rng.integers(50, 150, 1000)
+        plain[np.arange(-500, 500) - wave_passage.LEAST] = [walk.between(50, 150) for _ in range(1000)]
         below = np.concatenate(([0], np.cumsum(plain)[:-1]))
         closed = [int(np.searchsorted(below * 13, j * int(plain.sum()), side="left")) + wave_passage.LEAST for j in range(1, 13)]
         control("a distribution with no atom keeps the closed form's cuts", wave_passage.cuts_of(plain, 13)[0] == closed)

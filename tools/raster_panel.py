@@ -12,7 +12,8 @@ unfolding, each line one step from the last (the record of December 2 on the ras
 
 Why beside its name (the speech pairs' form, `speech_pairs.py`): a document is the image and its digit, so the image's places stand in
 one region with the symbol her arithmetic and her moves already hold, and one passage asks both ways: an image then its name, or a name
-then its image, the order drawn by the document's id and its pass (`key(ID:r)`, even: the image first).
+then its image: the k-th image of its file is written image first on the passes r where k + r is even, so over two passes every
+image is read both ways.
 
   document   image first:  the 784 samples' octets in raster order, a line's end, the digit, a line's end
              name first:   the digit, a line's end, the 784 samples' octets, a line's end
@@ -21,9 +22,10 @@ then its image, the order drawn by the document's id and its pass (`key(ID:r)`, 
              before the name: image first, the 28 marked rows, the digit, a line's end; name first, the digit, a line's end, the 28
              marked rows (814 octets either way, against 787 unmarked)
   chart      `wave_passage.cuts_of` on the training images' samples (values 0 to 255), level r written as octet o_r, ascending
-  held       MNIST's test images (its own writers, none of whom wrote a training image): the first HELD in the order of their id's SHA-256
-  passes     the training images written R times, each pass in the order of SHA-256 of `ID:r`, so the slice stands at R times its share
-             of a pass (the cut's quota is a slice's octets); the held documents once
+  held       MNIST's test images (its own writers, none of whom wrote a training image): the first HELD in the file's order
+  passes     the training images written R times, the r-th pass a stride apart by lap r of `walk.order` (each pass its own order, no
+             image followed by the same one in two passes), so the slice stands at R times its share of a pass (the cut's quota is
+             a slice's octets); the held documents once
 
 Usage:
   raster_panel.py write OUT TRAIN_IMAGES TRAIN_LABELS HELD_IMAGES HELD_LABELS NAME HELD [--passes R] [--marked]
@@ -57,7 +59,8 @@ counts her rows and those exactly 28 samples long. With `--means`, the digit who
 reference's (the ruler's own reading). With `--png`, the images as pictures: the reference, then her write, a red line under the prompt.
 
 `plant` holds the ruler to planted writes on the held images: the reference itself, each line copied from the line above moved by one
-place (`under` 1), and the reference's own levels in no order (`under` near the ink's share). A ruler: it reads writes and draws its
+place (`under` 1), and the reference's own levels laid a stride apart (`walk.order`: no two neighbours stay neighbours, so `under`
+falls near the ink's share). A ruler: it reads writes and draws its
 own planted ones, and trains nothing.
 """
 import gzip
@@ -69,6 +72,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import wave_passage  # noqa: E402
+from walk import Walk  # noqa: E402
 
 LINE, FRAME = 28, 784
 SHOWN = 392
@@ -89,12 +93,12 @@ def images_of(images, labels, split):
     x, y = idx(images), idx(labels)
     if x.shape[1:] != (LINE, LINE) or len(x) != len(y):
         sys.exit("an idx pair that is not images of 28 lines of 28 and their labels")
-    rows = [(f"mnist-{split}-{k:05d}-digit{int(d)}", image.reshape(-1), int(d)) for k, (image, d) in enumerate(zip(x, y))]
-    return sorted(rows, key=lambda r: wave_passage.key(r[0]))
+    return [(f"mnist-{split}-{k:05d}-digit{int(d)}", image.reshape(-1), int(d)) for k, (image, d) in enumerate(zip(x, y))]
 
 
-def image_first(ident, r):
-    return int(wave_passage.key(f"{ident}:{r}")[8:16], 16) % 2 == 0
+def image_first(k, r):
+    """Whether the k-th image of its file is written before its name on pass r."""
+    return (k + r) % 2 == 0
 
 
 def document(samples, digit, cuts, octets, first, marked=False):
@@ -123,15 +127,15 @@ def write(out, train_images, train_labels, held_images, held_labels, name, held,
         for r, (lo, hi, c) in enumerate(chart):
             f.write(f"{r}\t{octets[r]}\t{lo}\t{hi}\t{c}\n")
     roles = {}
-    passed = [(i, x, d, r) for r in range(passes) for i, x, d in sorted(train, key=lambda t: wave_passage.key(f"{t[0]}:{r}"))]
-    for stem, docs in (("DOCS", passed), ("HELD", [(i, x, d, 0) for i, x, d in kept])):
+    passed = [(*train[k], r, k) for r in range(passes) for k in Walk().order(len(train), r)]
+    for stem, docs in (("DOCS", passed), ("HELD", [(i, x, d, 0, k) for k, (i, x, d) in enumerate(kept)])):
         ids_stem = "HELD_IDS" if stem == "HELD" else "IDS"
         sha, count, firsts = wave_passage.hashlib.sha256(), 0, 0
         with open(os.path.join(out, f"{stem}_{name}.bin"), "xb") as b, open(os.path.join(out, f"{stem}_{name}.tsv"), "x") as t, \
                 open(os.path.join(out, f"{ids_stem}_{name}.txt"), "x") as ids:
             t.write(wave_passage.INDEX_HEAD)
-            for k, (ident, x, d, r) in enumerate(docs):
-                first = image_first(ident, r)
+            for k, (ident, x, d, r, at) in enumerate(docs):
+                first = image_first(at, r)
                 body = document(x, d, cuts, octets, first, marked)
                 b.write(body)
                 sha.update(body)
@@ -450,18 +454,18 @@ def read(chart, paths, png, means_path=None):
 def plant(slice_dir, name):
     level, middle = chart_of(slice_dir, name)
     count = len(middle)
-    rng = np.random.default_rng(20261202)
+    apart_order = np.asarray(Walk().order(FRAME - SHOWN), dtype=np.int64)
     held = [samples_of(image, level) for _, _, image in held_of(slice_dir, name)]
-    got = {"reference": [], "line above moved by one": [], "its own levels unordered": []}
+    got = {"reference": [], "line above moved by one": [], "its own levels apart": []}
     for v in held:
         got["reference"].append(measures(v, SHOWN, count, middle))
         moved = v.copy()
         for k in range(SHOWN, FRAME):
             moved[k] = moved[k - LINE + (1 if k % LINE < LINE - 1 else 0)]
         got["line above moved by one"].append(measures(moved, SHOWN, count, middle))
-        shuffled = v.copy()
-        shuffled[SHOWN:] = rng.permutation(v[SHOWN:])
-        got["its own levels unordered"].append(measures(shuffled, SHOWN, count, middle))
+        apart = v.copy()
+        apart[SHOWN:] = v[SHOWN:][apart_order]
+        got["its own levels apart"].append(measures(apart, SHOWN, count, middle))
     print(f"RASTER_PLANT held images {len(held)}, the bottom {FRAME - SHOWN} samples of each read after its top {SHOWN}")
     means = class_means(slice_dir, name)
     digits = [d for _, d, _ in held_of(slice_dir, name)]
