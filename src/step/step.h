@@ -121,7 +121,7 @@ typedef struct {
     Card *card;       u32 away, sent;               /* the card the wiring goes to (none: it stays on the processor), whether it is
                                                      * there, and how many contacts' wiring it holds. While it is there the processor
                                                      * keeps of each contact only its room (first, cap), its places and its deepest */
-    u64 dwiring, dreach; u32 dwiringcap, dreachcap; /* the wiring and the reach pool on the card */
+    u64 dwiring, dreach;                            /* the wiring and the reach pool on the card, each a span grown in place */
     u64 droom[16];    size_t droomcap[16];          /* a phase's operands on the card */
     void *hroom[16];  size_t hroomcap[16];          /* and on the processor, in memory the card copies from and into directly */
     u32 ngroups;                                    /* a frame's contacts with landings pending, while the card wears them */

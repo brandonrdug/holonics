@@ -42,8 +42,8 @@ void net_free(Net *n) {
     for (u32 t = 0; t < n->ncores; t++) free(n->core[t].box);
     free(n->core); free(n->order); free(n->key); free(n->byte); free(n->bare);
     if (n->card) {
-        if (n->dwiringcap) card_free(n->card, n->dwiring);
-        if (n->dreachcap) card_free(n->card, n->dreach);
+        if (n->dwiring) card_unspan(n->card, n->dwiring);
+        if (n->dreach) card_unspan(n->card, n->dreach);
         for (u32 i = 0; i < 16; i++) {
             if (n->droomcap[i]) card_free(n->card, n->droom[i]);
             if (n->hroomcap[i]) card_unhost(n->card, n->hroom[i]);
@@ -245,12 +245,9 @@ static u64 operand(Net *n, u32 i, size_t size) {  /* room i's first `size` octet
     return at;
 }
 
-static void card_keep(Net *n, u64 *at, u32 *cap, u32 need, size_t size) { /* room kept with its contents */
-    if (need <= *cap) return;
-    u32 c = stdc_bit_ceil(need);
-    u64 to = card_alloc(n->card, (size_t)c * size);
-    if (*cap) card_move(n->card, to, *at, (size_t)*cap * size), card_free(n->card, *at);
-    *at = to, *cap = c;
+static void card_keep(Net *n, u64 *at, size_t size) { /* room kept with its contents, grown where it lies */
+    if (!*at) *at = card_span(n->card);
+    card_hold(n->card, *at, size);
 }
 
 static void *on_card(u64 at) { return (void *)(uintptr_t)at; } /* an address on the card, as a kernel's operand */
@@ -287,8 +284,8 @@ static void grouped_part(void *ctx, u32 t, u32 from, u32 to) {
 /* What the card holds is brought up to date: contacts made since, room in the pool, and the orders, each contact's in order. Nothing
  * here waits for the card: the next launch comes after these. */
 static void card_grown(Net *n) {                 /* room on the card for every contact and the pool, and the contacts made since */
-    card_keep(n, &n->dwiring, &n->dwiringcap, n->ncontacts, sizeof *n->wiring);
-    card_keep(n, &n->dreach, &n->dreachcap, n->nreach, (size_t)n->shape.words * sizeof *n->reach);
+    card_keep(n, &n->dwiring, (size_t)n->ncontacts * sizeof *n->wiring);
+    card_keep(n, &n->dreach, (size_t)words(n, n->nreach) * sizeof *n->reach);
     if (n->ncontacts > n->sent) {
         size_t size = (size_t)(n->ncontacts - n->sent) * sizeof *n->wiring;
         memcpy(host_room(n, ROOM_WIRING, size), n->wiring + n->sent, size);
@@ -359,8 +356,8 @@ static void card_takes(Net *n) {
 
 static void card_away(Net *n) {                 /* the wiring to the card, whole if it was here */
     if (!n->away) {
-        card_keep(n, &n->dwiring, &n->dwiringcap, n->ncontacts, sizeof *n->wiring);
-        card_keep(n, &n->dreach, &n->dreachcap, n->nreach, (size_t)n->shape.words * sizeof *n->reach);
+        card_keep(n, &n->dwiring, (size_t)n->ncontacts * sizeof *n->wiring);
+        card_keep(n, &n->dreach, (size_t)words(n, n->nreach) * sizeof *n->reach);
         card_put(n->card, n->dwiring, n->wiring, (size_t)n->ncontacts * sizeof *n->wiring);
         card_put(n->card, n->dreach, n->reach, (size_t)words(n, n->nreach) * sizeof *n->reach);
         n->sent = n->ncontacts, n->away = 1;
@@ -440,26 +437,27 @@ static void shaped(Net *n, u32 more) {
         else width[f] = now;
     }
     if (!wider) return;
-    Relay r = {n, n->reach, NULL, n->shape};
+    Relay r = {n, n->reach, n->reach, n->shape};
     n->shape = wire_shape(width);
-    if (n->away) {                               /* on the card, the room it has, into room of the new shape */
-        if (n->dreachcap) {
-            u64 to = card_alloc(n->card, (size_t)words(n, n->dreachcap) * sizeof *n->reach);
-            Relays d = {on_card(n->dreach), on_card(to), r.was, n->shape, n->dreachcap};
-            launch(n, "step_relays", n->dreachcap, &d);
-            card_wait(n->card), card_free(n->card, n->dreach);
-            n->dreach = to;
+    u32 same = n->shape.words == r.was.words;     /* a reach keeps its words: laid out again in them */
+    if (n->away) {                               /* on the card, the reaches its room holds */
+        if (n->dreach) {
+            u32 m = n->nreach;
+            size_t held = card_hold(n->card, n->dreach, 0) / ((size_t)r.was.words * sizeof *n->reach);
+            if (held < m) m = (u32)held;
+            u64 to = same ? n->dreach : card_span(n->card);
+            card_hold(n->card, to, (size_t)words(n, m) * sizeof *n->reach);
+            Relays d = {on_card(n->dreach), on_card(to), r.was, n->shape, m};
+            launch(n, "step_relays", m, &d);
+            if (!same) card_unspan(n->card, n->dreach), n->dreach = to;
         }
         n->reach = grow(n->reach, &n->reachcap, words(n, n->nreach), sizeof *n->reach); /* room to bring it home */
         return;
     }
-    if (n->dreachcap) card_free(n->card, n->dreach), n->dreachcap = 0; /* room on the card is made again in the new shape */
     u32 cap = words(n, n->nreach);
-    r.to = malloc((size_t)(cap ? cap : 1) * sizeof *n->reach);
-    if (!r.to) { fputs("step: out of memory\n", stderr); exit(1); }
+    if (!same && !(r.to = malloc((size_t)(cap ? cap : 1) * sizeof *n->reach))) { fputs("step: out of memory\n", stderr); exit(1); }
     crew_run(n->crew, n->nreach, relay_part, &r);
-    free(n->reach);
-    n->reach = r.to, n->reachcap = cap;
+    if (!same) free(n->reach), n->reach = r.to, n->reachcap = cap;
 }
 
 static Place *place(Net *n, u32 r, u32 at) { return &n->place[n->ring[r].base + at]; }
