@@ -94,9 +94,10 @@ typedef struct {
     Place *place;     u32 nplaces, placecap;
     Contact *contact; u32 ncontacts, contactcap;
     u32 *mark;        u32 markcap;                  /* under regions, the last segment each contact dealt in */
-    Wiring *wiring;   u32 wiringcap;                /* each contact's wiring, and the pool its reaches lie in */
+    u32 *wiring;      u32 wiringcap;                /* each contact's wiring in the words of `wired` (wiring.h); wiringcap in words */
     u32 *reach;       u32 nreach, reachcap;         /* the reach pool, each reach in the words of `shape` (wiring.h); reachcap in words */
-    Shape shape;      _Atomic u32 deep, wide;       /* deep, wide: no depth is deeper, no contact holds more places */
+    Shape shape, wired; _Atomic u32 deep, wide;     /* deep, wide: no depth is deeper, no contact holds more places */
+    u32 counting;                                   /* the wiring keeps how often each contact was judged: an experiment reads it */
     u32 longest;      u64 framed;                   /* the longest ring; the segments (piles, one at a time) dealt before the last
                                                      * frame's wear */
     Pile *queue;      u32 head, inflight, queuecap; /* piles in flight, taken in the order they left */
@@ -145,6 +146,9 @@ void net_reach(Net *n, u32 c, u32 ring, u32 at, u32 depth);  /* one place more, 
 Reach net_reached(Net *n, u32 c, u32 j);                 /* contact c's reach j, read whole, brought home if it was on the card */
 void net_unpacked(Net *n, Reach *whole);                 /* the reach pool read whole for a store, and back */
 void net_packed(Net *n, Reach *whole, u32 m);
+Wiring net_wiring(Net *n, u32 c);                        /* contact c's wiring, read whole, brought home if it was on the card */
+void net_unwired(Net *n, Wiring *whole);                 /* every contact's wiring read whole for a store, and back */
+void net_wired(Net *n, const Wiring *whole);
 void net_home(Net *n);                                   /* the wiring brought home from the card, to be read here */
 void net_take(Net *n, u32 c, const u32 *ring, const u32 *at, u32 m); /* m places at depth one, taken at one moment */
 

@@ -29,7 +29,8 @@ void net_init(Net *n, u32 learn) {
     if (!n->core) { fputs("step: out of memory\n", stderr); exit(1); }
     for (u32 t = 0; t < n->ncores; t++) n->core[t].turn = NONE;
     n->deep = n->wide = 1;
-    n->shape = wire_shape((const u32[REACH_FIELDS]){1, 1, 1, 1, 1, 1, 1, 1});
+    n->shape = wire_shape((const u32[SHAPE_FIELDS]){1, 1, 1, 1, 1, 1, 1, 1}, REACH_FIELDS);
+    n->wired = wire_shape((const u32[SHAPE_FIELDS]){1, 1, 1, 1, 1, 1, 0}, WIRING_FIELDS); /* a count of judgings where asked */
 }
 
 void net_free(Net *n) {
@@ -80,11 +81,25 @@ static u32 words(const Net *n, u32 reaches) {  /* the pool's words for that many
     return (u32)w;
 }
 
-/* Room in the reach pool: `need` more reaches at its end, where the first of them goes returned. */
+static u32 wiring_words(const Net *n, u32 contacts) { /* the wiring's words for that many contacts, which must fit a word */
+    u64 w = (u64)contacts * n->wired.words;
+    if (w >> 32) refuse("the wiring");
+    return (u32)w;
+}
+
+static Wiring wiring_of(const Net *n, u32 c) { return wire_get(&n->wired, n->wiring, c); }
+static void wiring_to(Net *n, u32 c, const Wiring *k) { wire_set(&n->wired, n->wiring, c, k); }
+static u32 places_of(const Net *n, u32 c) { return wire_of(&n->wired, n->wiring, c, WIRING_N); }
+
+static void shaped(Net *n, u32 more);
+
+/* Room in the reach pool: `need` more reaches at its end, where the first of them goes returned; a contact's field `first` is
+ * widened to hold where the pool ends. */
 static u32 pool_room(Net *n, u32 need) {
     u32 at = n->nreach;
     HELD_ADD(&n->nreach, n->nreach, need, "the reach pool");
-    n->reach = grow(n->reach, &n->reachcap, words(n, n->nreach), sizeof *n->reach);
+    if (!n->away) n->reach = grow(n->reach, &n->reachcap, words(n, n->nreach), sizeof *n->reach); /* on the card, room there */
+    if (n->nreach > n->wired.mask[WIRING_FIRST]) shaped(n, 0);
     return at;
 }
 
@@ -96,17 +111,19 @@ static void most(_Atomic u32 *m, u32 v) {       /* m becomes v where v is more: 
 }
 
 static void told(Net *n, u32 c) {               /* the rings read the wiring as it now is */
-    n->contact[c].view = wire_view(&n->wiring[c]);
-    most(&n->deep, n->wiring[c].deepest);
+    Wiring k = wiring_of(n, c);
+    n->contact[c].view = wire_view(&k);
+    most(&n->deep, k.deepest);
 }
 
 u32 net_contact(Net *n, u32 ring, u32 at) {
+    Wiring k = {pool_room(n, 1), 0, 1, 0, 0, 0, 0}; /* room for the one place line 6 may give it */
     u32 c = n->ncontacts++;
     n->contact = grow(n->contact, &n->contactcap, n->ncontacts, sizeof *n->contact);
-    n->wiring = grow(n->wiring, &n->wiringcap, n->ncontacts, sizeof *n->wiring);
+    n->wiring = grow(n->wiring, &n->wiringcap, wiring_words(n, n->ncontacts), sizeof *n->wiring);
     n->mark = grow(n->mark, &n->markcap, n->ncontacts, sizeof *n->mark);
     n->contact[c] = (Contact){ring, 0, {0, 0}, 0}, n->mark[c] = 0;
-    n->wiring[c] = (Wiring){pool_room(n, 1), 0, 1, 0, 0, 0, 0}; /* room for the one place line 6 may give it */
+    wiring_to(n, c, &k);
     if (ring != NONE) n->place[n->ring[ring].base + at].out = c;
     return c;
 }
@@ -159,19 +176,20 @@ static void order(Net *n, u32 c, u32 kind, u32 a, u32 b, u32 d) { /* a change as
 }
 
 /* Room for m more places: a contact whose room is too small moves its reaches to the pool's end, in room for the power of two at or
- * above as many as it will hold. The processor makes the room wherever the wiring is; on the card the move is an order. */
-static Wiring *room(Net *n, u32 c, u32 m) {
-    Wiring *k = &n->wiring[c];
+ * above as many as it will hold (holding none, for as many as it takes). The processor makes the room wherever the wiring is; on the card the move is an order. */
+static Wiring room(Net *n, u32 c, u32 m) {
+    Wiring k = wiring_of(n, c);
     u32 need;
-    HELD_ADD(&need, k->n, m, "a contact's places");
+    HELD_ADD(&need, k.n, m, "a contact's places");
     most(&n->wide, need);
-    if (need <= k->cap) return k;
-    u32 cap = stdc_bit_ceil(need), to;
+    if (need <= k.cap) return k;
+    u32 cap = k.n ? stdc_bit_ceil(need) : need, to;
     if (!cap) refuse("a contact's room");
     to = pool_room(n, cap);
     if (n->away) order(n, c, ORDER_MOVE, to, cap, 0);
-    else wire_copy(&n->shape, reaches_of(n, to), reaches_of(n, k->first), k->n);
-    k->first = to, k->cap = cap;
+    else wire_copy(&n->shape, reaches_of(n, to), reaches_of(n, k.first), k.n);
+    k.first = to, k.cap = cap;
+    wiring_to(n, c, &k);
     return k;
 }
 
@@ -186,20 +204,19 @@ static void staged(Core *h, u32 c, const u32 *ring, const u32 *at, u32 m) {
     h->ntakes += 2 + 2 * m;
 }
 
-static void shaped(Net *n, u32 more);
-
 static void reach_one(Net *n, u32 c, u32 ring, u32 at, u32 depth) {
-    Wiring *k = room(n, c, 1);
+    Wiring k = room(n, c, 1);
     if (n->away) {                               /* the processor keeps the places and the deepest, which the rings read */
         order(n, c, ORDER_REACH, ring, at, depth);
-        k->n++, k->deepest = depth > k->deepest ? depth : k->deepest;
-    } else wire_reach(k, &n->shape, reaches_of(n, k->first), ring, at, depth);
+        k.n++, k.deepest = depth > k.deepest ? depth : k.deepest;
+    } else wire_reach(&k, &n->shape, reaches_of(n, k.first), ring, at, depth);
+    wiring_to(n, c, &k);
     told(n, c);
 }
 
 void net_reach(Net *n, u32 c, u32 ring, u32 at, u32 depth) {
     if (taking && depth == 1) { staged(taking, c, &ring, &at, 1); return; }
-    most(&n->deep, depth), most(&n->wide, n->wiring[c].n + 1);
+    most(&n->deep, depth), most(&n->wide, places_of(n, c) + 1);
     shaped(n, 0);
     reach_one(n, c, ring, at, depth);
 }
@@ -208,19 +225,25 @@ static void take_some(Net *n, u32 c, const u32 *ring, const u32 *at, u32 m) {  /
     room(n, c, m);
     for (u32 j = 0; j < m; j++) reach_one(n, c, ring[j], at[j], 1);
     if (n->away) order(n, c, ORDER_TOGETHER, m, 0, 0);
-    else wire_together(&n->wiring[c], &n->shape, reaches_of(n, n->wiring[c].first), m);
+    else {
+        Wiring k = wiring_of(n, c);
+        wire_together(&k, &n->shape, reaches_of(n, k.first), m);
+    }
 }
 
 void net_take(Net *n, u32 c, const u32 *ring, const u32 *at, u32 m) {
     if (taking) { staged(taking, c, ring, at, m); return; }
-    most(&n->wide, n->wiring[c].n + m);
+    most(&n->wide, places_of(n, c) + m);
     shaped(n, 0);
     take_some(n, c, ring, at, m);
 }
 
 static void noted(Net *n, u32 c) {              /* contact c judged once more */
     if (n->away) order(n, c, ORDER_CHANGED, 0, 0, 0);
-    else n->wiring[c].changed++;
+    else {
+        Wiring k = wiring_of(n, c);
+        k.changed++, wiring_to(n, c, &k);
+    }
 }
 
 /* The port. The wiring goes to the card whole when a card phase first needs it, and comes home whole when the processor must read
@@ -284,12 +307,12 @@ static void grouped_part(void *ctx, u32 t, u32 from, u32 to) {
 /* What the card holds is brought up to date: contacts made since, room in the pool, and the orders, each contact's in order. Nothing
  * here waits for the card: the next launch comes after these. */
 static void card_grown(Net *n) {                 /* room on the card for every contact and the pool, and the contacts made since */
-    card_keep(n, &n->dwiring, (size_t)n->ncontacts * sizeof *n->wiring);
+    card_keep(n, &n->dwiring, (size_t)wiring_words(n, n->ncontacts) * sizeof *n->wiring);
     card_keep(n, &n->dreach, (size_t)words(n, n->nreach) * sizeof *n->reach);
     if (n->ncontacts > n->sent) {
-        size_t size = (size_t)(n->ncontacts - n->sent) * sizeof *n->wiring;
-        memcpy(host_room(n, ROOM_WIRING, size), n->wiring + n->sent, size);
-        card_send(n->card, n->dwiring + (u64)n->sent * sizeof *n->wiring, n->hroom[ROOM_WIRING], size);
+        size_t size = (size_t)wiring_words(n, n->ncontacts - n->sent) * sizeof *n->wiring, at = (size_t)wiring_words(n, n->sent);
+        memcpy(host_room(n, ROOM_WIRING, size), n->wiring + at, size);
+        card_send(n->card, n->dwiring + at * sizeof *n->wiring, n->hroom[ROOM_WIRING], size);
         n->sent = n->ncontacts;
     }
 }
@@ -312,7 +335,7 @@ static void card_flush(Net *n) {
     crew_run(n->crew, m, grouped_part, &o);
     group[2 * groups] = m;
     u64 g = operand(n, ROOM_OGROUP, (size_t)(2 * groups + 1) * sizeof *group);
-    Orders d = {on_card(n->dwiring), on_card(n->dreach), n->shape, on_card(operand(n, ROOM_ORDER, (size_t)m * sizeof(Order))), on_card(g),
+    Orders d = {on_card(n->dwiring), on_card(n->dreach), n->wired, n->shape, on_card(operand(n, ROOM_ORDER, (size_t)m * sizeof(Order))), on_card(g),
                 on_card(g + (u64)groups * sizeof *group), groups};
     launch(n, "step_orders", groups, &d);
     n->norders = 0;
@@ -349,17 +372,18 @@ static void card_takes(Net *n) {
     crew_run(n->crew, n->ncores, takes_part, &o);
     group[2 * groups] = m;
     u64 g = operand(n, ROOM_OGROUP, (size_t)(2 * groups + 1) * sizeof *group);
-    Orders d = {on_card(n->dwiring), on_card(n->dreach), n->shape, on_card(operand(n, ROOM_ORDER, (size_t)m * sizeof(Order))), on_card(g),
+    Orders d = {on_card(n->dwiring), on_card(n->dreach), n->wired, n->shape, on_card(operand(n, ROOM_ORDER, (size_t)m * sizeof(Order))), on_card(g),
                 on_card(g + (u64)groups * sizeof *group), groups};
     launch(n, "step_orders", groups, &d);
 }
 
 static void card_away(Net *n) {                 /* the wiring to the card, whole if it was here */
     if (!n->away) {
-        card_keep(n, &n->dwiring, (size_t)n->ncontacts * sizeof *n->wiring);
+        card_keep(n, &n->dwiring, (size_t)wiring_words(n, n->ncontacts) * sizeof *n->wiring);
         card_keep(n, &n->dreach, (size_t)words(n, n->nreach) * sizeof *n->reach);
-        card_put(n->card, n->dwiring, n->wiring, (size_t)n->ncontacts * sizeof *n->wiring);
+        card_put(n->card, n->dwiring, n->wiring, (size_t)wiring_words(n, n->ncontacts) * sizeof *n->wiring);
         card_put(n->card, n->dreach, n->reach, (size_t)words(n, n->nreach) * sizeof *n->reach);
+        free(n->reach), n->reach = NULL, n->reachcap = 0; /* the pool is on one medium */
         n->sent = n->ncontacts, n->away = 1;
     }
     card_flush(n);
@@ -368,25 +392,49 @@ static void card_away(Net *n) {                 /* the wiring to the card, whole
 void net_home(Net *n) {
     if (!n->away) return;
     card_flush(n);
-    card_get(n->card, n->wiring, n->dwiring, (size_t)n->ncontacts * sizeof *n->wiring);
+    card_get(n->card, n->wiring, n->dwiring, (size_t)wiring_words(n, n->ncontacts) * sizeof *n->wiring);
+    n->reach = grow(n->reach, &n->reachcap, words(n, n->nreach), sizeof *n->reach);
     card_get(n->card, n->reach, n->dreach, (size_t)words(n, n->nreach) * sizeof *n->reach);
     n->away = 0;
 }
 
 static u32 *reaches(Net *n, u32 c) {            /* contact c's reaches, brought home if they were on the card */
     net_home(n);
-    return reaches_of(n, n->wiring[c].first);
+    return reaches_of(n, wire_of(&n->wired, n->wiring, c, WIRING_FIRST));
 }
 
 Reach net_reached(Net *n, u32 c, u32 j) { return wire_read(&n->shape, reaches(n, c), j); }
+
+Wiring net_wiring(Net *n, u32 c) { net_home(n); return wiring_of(n, c); }
+
+void net_unwired(Net *n, Wiring *whole) {
+    net_home(n);
+    for (u32 c = 0; c < n->ncontacts; c++) whole[c] = wiring_of(n, c);
+}
+
+void net_wired(Net *n, const Wiring *whole) {    /* each field as wide as the most it holds; the steps widen it as they need */
+    u32 most[SHAPE_FIELDS] = {0}, width[SHAPE_FIELDS];
+    for (u32 c = 0; c < n->ncontacts; c++) {
+        const Wiring *k = &whole[c];
+        u32 v[WIRING_FIELDS] = {k->first, k->n, k->cap, k->i, k->held, k->deepest, k->changed};
+        for (u32 f = 0; f < WIRING_FIELDS; f++) most[f] |= v[f]; /* as many binary places as the most */
+    }
+    for (u32 f = 0; f < WIRING_FIELDS; f++) width[f] = (u32)stdc_bit_width(most[f]) + !most[f];
+    width[WIRING_CHANGED] = n->counting ? 32 : 0;
+    n->wired = wire_shape(width, WIRING_FIELDS);
+    n->wiring = grow(n->wiring, &n->wiringcap, wiring_words(n, n->ncontacts), sizeof *n->wiring);
+    for (u32 c = 0; c < n->ncontacts; c++) wiring_to(n, c, &whole[c]);
+}
 
 typedef struct { Net *n; Reach *whole; } Whole;
 
 static void unpacked_part(void *ctx, u32 t, u32 from, u32 to) {
     const Whole *w = ctx;
     (void)t;
-    for (u32 c = from; c < to; c++)
-        for (u32 j = 0; j < w->n->wiring[c].n; j++) w->whole[w->n->wiring[c].first + j] = wire_read(&w->n->shape, reaches_of(w->n, w->n->wiring[c].first), j);
+    for (u32 c = from; c < to; c++) {
+        Wiring k = wiring_of(w->n, c);
+        for (u32 j = 0; j < k.n; j++) w->whole[k.first + j] = wire_read(&w->n->shape, reaches_of(w->n, k.first), j);
+    }
 }
 
 void net_unpacked(Net *n, Reach *whole) {        /* each contact's reaches read whole where they lie; whole is nought elsewhere */
@@ -404,60 +452,78 @@ static void packed_part(void *ctx, u32 t, u32 from, u32 to) {
 void net_packed(Net *n, Reach *whole, u32 m) {
     n->deep = n->wide = 1, n->longest = 0, n->nreach = 0;
     for (u32 r = 0; r < n->nrings; r++) n->longest = n->ring[r].len > n->longest ? n->ring[r].len : n->longest;
-    for (u32 c = 0; c < n->ncontacts; c++) most(&n->deep, n->wiring[c].deepest), most(&n->wide, n->wiring[c].n);
+    for (u32 c = 0; c < n->ncontacts; c++) most(&n->deep, wire_of(&n->wired, n->wiring, c, WIRING_DEEPEST)), most(&n->wide, places_of(n, c));
     shaped(n, 0);
     pool_room(n, m);
     for (u32 j = 0; j < m; j++) whole[j].slot = n->shape.mask[REACH_SLOT];
     crew_run(n->crew, m, packed_part, &(Whole){n, whole});
 }
 
-/* The pool's shape: each field wide enough for the most the next step could put there, a depth `more` deeper than any yet. A field
- * is widened, never narrowed; the pool is laid out again where it lies, on the card or the processor, a reach on each lane or core. */
-typedef struct { Net *n; const u32 *from; u32 *to; Shape was; } Relay;
-
+/* The pools' shapes: each field wide enough for the most the next step could put there, a depth `more` deeper than any yet. A field
+ * is widened, never narrowed; a pool is laid out again where it lies, on the card or the processor, a record on each lane or core:
+ * in its own words if a record keeps their number, else in new room. The wiring is on both while the card holds it. */
 static void relay_part(void *ctx, u32 t, u32 from, u32 to) {
-    const Relay *r = ctx;
     (void)t;
-    for (u32 j = from; j < to; j++) wire_relay(&r->was, r->from, &r->n->shape, r->to, j);
+    for (u32 j = from; j < to; j++) wire_relay(ctx, j);
+}
+
+static u32 *relaid(Net *n, u32 *pool, u32 *cap, Relays r) {
+    u64 w = (u64)r.records * r.s.words;
+    if (w >> 32) refuse("a pool");
+    if (r.s.words != r.was.words && !(r.to = malloc((size_t)(w ? w : 1) * sizeof *pool))) { fputs("step: out of memory\n", stderr); exit(1); }
+    crew_run(n->crew, r.records, relay_part, &r);
+    if (r.to != pool) free(pool), *cap = (u32)w;
+    return r.to;
+}
+
+static void card_relaid(Net *n, u64 *at, Relays r) { /* the records its room holds */
+    size_t held = card_hold(n->card, *at, 0) / ((size_t)r.was.words * sizeof(u32));
+    if (held < r.records) r.records = (u32)held;
+    u64 to = r.s.words == r.was.words ? *at : card_span(n->card);
+    card_hold(n->card, to, (size_t)r.records * r.s.words * sizeof(u32));
+    r.from = on_card(*at), r.to = on_card(to);
+    launch(n, "step_relays", r.records, &r);
+    if (to != *at) card_unspan(n->card, *at), *at = to;
+}
+
+static int widened(Shape *s, Shape *was, u32 *width, u32 fields) { /* whether a field needs more places than it has */
+    int wider = 0;
+    for (u32 f = 0; f < fields; f++) {
+        u32 now = (u32)stdc_bit_width(s->mask[f]);
+        if (width[f] > now) wider = 1;
+        else width[f] = now;
+    }
+    *was = *s;
+    if (wider) *s = wire_shape(width, fields);
+    return wider;
 }
 
 static u32 places_for(u32 most) { u32 w = (u32)stdc_bit_width(most); return w ? w : 1; } /* the binary places `most` needs */
 
 static void shaped(Net *n, u32 more) {
-    u32 deep, width[REACH_FIELDS], wider = 0;
+    u32 deep, wide = n->wide, width[SHAPE_FIELDS], wired[SHAPE_FIELDS];
+    Shape was;
     HELD_ADD(&deep, (u32)n->deep, more, "a depth");
     width[REACH_RING] = places_for(n->nrings ? n->nrings - 1 : 0);
     width[REACH_AT] = width[REACH_GAP] = places_for(n->longest ? n->longest - 1 : 0);
     width[REACH_DEPTH] = width[REACH_TAKEN] = places_for(deep);
-    width[REACH_SLOT] = places_for(n->wide);     /* a slot below the most places a contact holds; none above */
+    width[REACH_SLOT] = places_for(wide);        /* a slot below the most places a contact holds; none above */
     width[REACH_NOTED] = width[REACH_JOINED] = 1;
-    for (u32 f = 0; f < REACH_FIELDS; f++) {
-        u32 now = places_for(n->shape.mask[f]);
-        if (width[f] > now) wider = 1;
-        else width[f] = now;
+    wired[WIRING_FIRST] = places_for(n->nreach);
+    wired[WIRING_N] = wired[WIRING_I] = wired[WIRING_HELD] = places_for(wide); /* a remainder is fewer than the places it came to */
+    wired[WIRING_CAP] = places_for(wide) + !stdc_has_single_bit(wide); /* room for the power of two at or above */
+    wired[WIRING_DEEPEST] = places_for(deep);
+    wired[WIRING_CHANGED] = n->counting ? 32 : 0;
+    if (widened(&n->shape, &was, width, REACH_FIELDS)) {
+        Relays r = {n->reach, n->reach, was, n->shape, n->nreach, REACH_FIELDS, REACH_SLOT};
+        if (!n->away) n->reach = relaid(n, n->reach, &n->reachcap, r);
+        else if (n->dreach) card_relaid(n, &n->dreach, r);
     }
-    if (!wider) return;
-    Relay r = {n, n->reach, n->reach, n->shape};
-    n->shape = wire_shape(width);
-    u32 same = n->shape.words == r.was.words;     /* a reach keeps its words: laid out again in them */
-    if (n->away) {                               /* on the card, the reaches its room holds */
-        if (n->dreach) {
-            u32 m = n->nreach;
-            size_t held = card_hold(n->card, n->dreach, 0) / ((size_t)r.was.words * sizeof *n->reach);
-            if (held < m) m = (u32)held;
-            u64 to = same ? n->dreach : card_span(n->card);
-            card_hold(n->card, to, (size_t)words(n, m) * sizeof *n->reach);
-            Relays d = {on_card(n->dreach), on_card(to), r.was, n->shape, m};
-            launch(n, "step_relays", m, &d);
-            if (!same) card_unspan(n->card, n->dreach), n->dreach = to;
-        }
-        n->reach = grow(n->reach, &n->reachcap, words(n, n->nreach), sizeof *n->reach); /* room to bring it home */
-        return;
+    if (widened(&n->wired, &was, wired, WIRING_FIELDS)) {
+        Relays r = {n->wiring, n->wiring, was, n->wired, n->ncontacts, WIRING_FIELDS, WIRE_NONE};
+        if (n->away && n->dwiring) r.records = n->sent, card_relaid(n, &n->dwiring, r), r.records = n->ncontacts;
+        n->wiring = relaid(n, n->wiring, &n->wiringcap, r);
     }
-    u32 cap = words(n, n->nreach);
-    if (!same && !(r.to = malloc((size_t)(cap ? cap : 1) * sizeof *n->reach))) { fputs("step: out of memory\n", stderr); exit(1); }
-    crew_run(n->crew, n->nreach, relay_part, &r);
-    if (!same) free(n->reach), n->reach = r.to, n->reachcap = cap;
 }
 
 static Place *place(Net *n, u32 r, u32 at) { return &n->place[n->ring[r].base + at]; }
@@ -528,16 +594,22 @@ void net_clear(Net *n, u32 r, u32 at) {         /* the place's waits go back to 
     x->wait = NONE;
 }
 
-u32 net_next(Net *n, u32 c) { u32 *R = reaches(n, c); return wire_next(&n->wiring[c], &n->shape, R); }
+u32 net_next(Net *n, u32 c) {
+    u32 *R = reaches(n, c);
+    Wiring k = wiring_of(n, c);
+    return wire_next(&k, &n->shape, R);
+}
 
 static int now_waits(const Net *n, u32 r) { return !n->defer || (n->defer == 1 && n->ring[r].world); } /* else at its turn */
 
 /* Line 1 (wiring.h), into the core's room. */
 static u32 deal(Net *n, Core *h, u32 c, u32 k) {
-    const Wiring *t = &n->wiring[c];
-    h->landed = grow(h->landed, &h->landedcap, t->n, sizeof *h->landed);
-    h->from = grow(h->from, &h->fromcap, t->n, sizeof *h->from);
-    return h->nlanded = wire_deal(&n->wiring[c], &n->shape, reaches_of(n, t->first), k, h->landed, h->from);
+    Wiring t = wiring_of(n, c);
+    h->landed = grow(h->landed, &h->landedcap, t.n, sizeof *h->landed);
+    h->from = grow(h->from, &h->fromcap, t.n, sizeof *h->from);
+    h->nlanded = wire_deal(&t, &n->shape, reaches_of(n, t.first), k, h->landed, h->from);
+    wiring_to(n, c, &t);
+    return h->nlanded;
 }
 
 u32 net_deal(Net *n, u32 c, u32 k) {        /* dealt, the counts wait where they landed (those not deferred to their turn) */
@@ -706,7 +778,10 @@ void net_meet(Net *n, u32 r, u32 at) { meet(n, n->core, r, at, 0); }
 static void wear_one(Net *n, u32 c, const Landing *l, u32 nl, u32 r, u32 at) {
     if (!n->learn) return;
     const Ring *g = &n->ring[r];
-    wire_wear(&n->wiring[c], &n->shape, reaches(n, c), l, nl, r, g->len, g->world, at);
+    u32 *R = reaches(n, c);
+    Wiring k = wiring_of(n, c);
+    wire_wear(&k, &n->shape, R, l, nl, r, g->len, g->world, at);
+    wiring_to(n, c, &k);
     told(n, c);
 }
 
@@ -716,7 +791,10 @@ void net_wear(Net *n, u32 c, const Landing *l, u32 nl, u32 r, u32 at) { shaped(n
 static void judge_one(Net *n, u32 c, const Landing *l, u32 nl, u32 r, u32 at) {
     if (!n->learn) return;
     const Ring *g = &n->ring[r];
-    wire_judge(&n->wiring[c], &n->shape, reaches(n, c), l, nl, r, g->len, g->world, at);
+    u32 *R = reaches(n, c);
+    Wiring k = wiring_of(n, c);
+    wire_judge(&k, &n->shape, R, l, nl, r, g->len, g->world, at);
+    wiring_to(n, c, &k);
     told(n, c);
 }
 
@@ -912,9 +990,11 @@ static void judge_part(void *ctx, u32 t, u32 from, u32 to) {
         if (!s->cn) continue;                       /* a contact judged nowhere stays as it is */
         for (u32 e = s->cfrom; e < s->cfrom + s->cn; e++) {
             judge_one(n, s->pile.contact, n->lpool + s->lfrom, s->ln, n->came[e].ring, n->came[e].at);
-            n->came[e].after = wire_view(&n->wiring[s->pile.contact]);
+            Wiring k = wiring_of(n, s->pile.contact);
+            n->came[e].after = wire_view(&k);
         }
-        s->judged = wire_view(&n->wiring[s->pile.contact]);
+        Wiring k = wiring_of(n, s->pile.contact);
+        s->judged = wire_view(&k);
     }
 }
 
@@ -997,7 +1077,7 @@ static void card_deals(Net *n, u32 S, u32 nl, u32 *mark) {
     Landing *ls = host_room(n, ROOM_LANDED, (size_t)nl * sizeof *ls);
     for (u32 r = 0; r < runs_of(n, S); r++) {
         u32 j = run_start(n, S, r), k = run_start(n, S, r + 1), lj = n->seg[j].lfrom, lk = k < S ? n->seg[k].lfrom : nl;
-        Deals d = {on_card(n->dwiring), on_card(n->dreach), n->shape, on_card(a + j * w), on_card(a + (S + j) * w), on_card(a + (2 * (u64)S + j) * w),
+        Deals d = {on_card(n->dwiring), on_card(n->dreach), n->wired, n->shape, on_card(a + j * w), on_card(a + (S + j) * w), on_card(a + (2 * (u64)S + j) * w),
                    on_card(landed), on_card(from), on_card(ln + j * w), k - j};
         launch(n, "step_deals", k - j, &d);
         card_fetch(n->card, lns + j, ln + j * w, (size_t)(k - j) * w);
@@ -1009,7 +1089,7 @@ static void card_deals(Net *n, u32 S, u32 nl, u32 *mark) {
 static void heard_view(Net *n, u32 c, View v) {  /* the card's view of contact c, which the rings read and the processor's room keeps */
     n->contact[c].view = v;
     most(&n->deep, v.deepest);
-    n->wiring[c].n = v.places, n->wiring[c].deepest = v.deepest;
+    wire_put(&n->wired, n->wiring, c, WIRING_N, v.places), wire_put(&n->wired, n->wiring, c, WIRING_DEEPEST, v.deepest);
 }
 
 /* Lines 5 and 6 on the card: each pile's contact judged where its rings' brushes came, in order, on its own lane; the landings and
@@ -1024,7 +1104,7 @@ static void card_judges(Net *n, u32 S) {
         b[e] = (Brush){n->came[e].ring, n->came[e].at, g->len, g->world};
     }
     u64 c = operand(n, ROOM_JUDGING, (size_t)2 * S * sizeof *a), v = card_room(n, ROOM_AFTER, (size_t)(n->nc + S) * sizeof(View));
-    Judges j = {on_card(n->dwiring), on_card(n->dreach), n->shape, on_card(n->droom[ROOM_PILES]), on_card(n->droom[ROOM_PILES] + (u64)2 * S * sizeof *a),
+    Judges j = {on_card(n->dwiring), on_card(n->dreach), n->wired, n->shape, on_card(n->droom[ROOM_PILES]), on_card(n->droom[ROOM_PILES] + (u64)2 * S * sizeof *a),
                 on_card(n->droom[ROOM_LN]), on_card(c), on_card(c + (u64)S * sizeof *a), on_card(n->droom[ROOM_LANDED]),
                 on_card(operand(n, ROOM_CAME, (size_t)n->nc * sizeof *b)), on_card(v), on_card(v + (u64)n->nc * sizeof(View)), S, n->learn};
     launch(n, "step_judges", S, &j);
@@ -1045,12 +1125,12 @@ static void queue_part(void *ctx, u32 t, u32 from, u32 to) {
         Turn *s = &n->seg[j];
         if (j + 16 < to) {                       /* asked early */
             u32 c = n->queue[(n->head + j + 16) & (n->queuecap - 1)].contact;
-            __builtin_prefetch(&n->contact[c], 1), __builtin_prefetch(&n->wiring[c]);
+            __builtin_prefetch(&n->contact[c], 1), __builtin_prefetch(n->wiring + (size_t)c * n->wired.words);
         }
         s->pile = n->queue[(n->head + j) & (n->queuecap - 1)];
         n->contact[s->pile.contact].turn = j;
         s->lfrom = nl;
-        HELD_ADD(&nl, nl, n->wiring[s->pile.contact].n, "a segment's landings");
+        HELD_ADD(&nl, nl, places_of(n, s->pile.contact), "a segment's landings");
     }
     n->core[t].nl = nl;
 }
@@ -1202,7 +1282,7 @@ void net_hear(Net *n, u32 r, u32 at) {
     HELD_ADD(&place(n, r, at)->lying, place(n, r, at)->lying, 1u, "a pile lying on a place");
     meet(n, n->core, r, at, n->learn);
     u32 c = place(n, r, at)->out;
-    if (n->learn && (c == NONE || n->wiring[c].n == 0)) pend_none(n, c == NONE ? net_contact(n, r, at) : c);
+    if (n->learn && (c == NONE || places_of(n, c) == 0)) pend_none(n, c == NONE ? net_contact(n, r, at) : c);
     net_run(n);
     net_round_trip(n);
 }
@@ -1270,7 +1350,7 @@ static void wear_part(void *ctx, u32 t, u32 from, u32 to) {   /* the contacts or
                 if (g->heard == n->frames) wear_one(n, c, n->pool + e, 1, n->pool[e].ring, g->brush);
             }
         }
-        if (n->learn && n->wiring[c].n == 0) bare(&n->core[t], c);
+        if (n->learn && places_of(n, c) == 0) bare(&n->core[t], c);
     }
 }
 
@@ -1331,7 +1411,7 @@ static void card_wears(Net *n, Frame *f, u32 groups) {
     crew_weighed(n->crew, groups, wear_before, seen_part, f);
     a[2 * groups] = ns;
     u64 g = operand(n, ROOM_GROUP, (size_t)(2 * groups + 1) * sizeof *a);
-    Wears o = {on_card(n->dwiring), on_card(n->dreach), n->shape, on_card(g), on_card(g + (u64)groups * sizeof *a),
+    Wears o = {on_card(n->dwiring), on_card(n->dreach), n->wired, n->shape, on_card(g), on_card(g + (u64)groups * sizeof *a),
                on_card(operand(n, ROOM_SEEN, (size_t)ns * sizeof(Landing))), on_card(operand(n, ROOM_BRUSH, (size_t)n->nrings * sizeof *b)),
                on_card(card_room(n, ROOM_VIEW, (size_t)groups * sizeof(View))), groups};
     launch(n, "step_wears", groups, &o);
@@ -1351,10 +1431,11 @@ static void reach_part(void *ctx, u32 t, u32 from, u32 to) { /* line 6: contacts
         u32 c = h->takes[e], all = 0, need, cap;
         for (u32 g = e; c != last && g < h->ntakes && h->takes[g] == c; g += 2 + 2 * h->takes[g + 1]) all += h->takes[g + 1];
         last = c;
-        HELD_ADD(&need, n->wiring[c].n, all, "a contact's places");
+        Wiring k = wiring_of(n, c);
+        HELD_ADD(&need, k.n, all, "a contact's places");
         most(&n->wide, need);
-        if (need <= n->wiring[c].cap) continue;
-        if (!(cap = stdc_bit_ceil(need))) refuse("a contact's room");
+        if (need <= k.cap) continue;
+        if (!(cap = k.n ? stdc_bit_ceil(need) : need)) refuse("a contact's room");
         h->moves = grow(h->moves, &h->movescap, h->nmoves + 2, sizeof *h->moves);
         h->moves[h->nmoves++] = c, h->moves[h->nmoves++] = cap;
         HELD_ADD(&h->moved, h->moved, cap, "the reach pool");
@@ -1362,12 +1443,13 @@ static void reach_part(void *ctx, u32 t, u32 from, u32 to) { /* line 6: contacts
 }
 
 static void move(Net *n, Core *h, u32 e) {        /* the e-th room it made, from h->move_at on: the contact's reaches move there */
-    Wiring *k = &n->wiring[h->moves[e]];
+    Wiring k = wiring_of(n, h->moves[e]);
     u32 to = h->move_at, cap = h->moves[e + 1];
     h->move_at += cap;
     if (n->away) order(n, h->moves[e], ORDER_MOVE, to, cap, 0);
-    else wire_copy(&n->shape, reaches_of(n, to), reaches_of(n, k->first), k->n);
-    k->first = to, k->cap = cap;
+    else wire_copy(&n->shape, reaches_of(n, to), reaches_of(n, k.first), k.n);
+    k.first = to, k.cap = cap;
+    wiring_to(n, h->moves[e], &k);
 }
 
 static void take_part(void *ctx, u32 t, u32 from, u32 to) { /* the takes core t kept, made in order */
@@ -1397,7 +1479,7 @@ static void frame_meet_part(void *ctx, u32 t, u32 from, u32 to) {
     for (u32 i = from; i < to; i++) {
         h->key = i, meet(n, h, f->r[i], f->at[i], n->learn);
         u32 c = place(n, f->r[i], f->at[i])->out;
-        if (!n->learn || (c != NONE && n->wiring[c].n)) continue;
+        if (!n->learn || (c != NONE && places_of(n, c))) continue;
         h->born = grow(h->born, &h->borncap, h->nborn + 4, sizeof *h->born);
         u32 *b = h->born + h->nborn;
         b[0] = i, b[1] = f->r[i], b[2] = c == NONE ? f->at[i] : NONE, b[3] = c, h->nborn += 4;
@@ -1418,7 +1500,7 @@ static void commit_part(void *ctx, u32 t, u32 from, u32 to) {
         if (e[2] != NONE) {                      /* a contact made now: a road's (its contact in) or a symbol's plain road */
             o = h->made_at++;
             n->contact[o] = (Contact){e[1], 0, {0, 0}, 0}, n->mark[o] = 0;
-            n->wiring[o] = (Wiring){h->reach_at++, 0, 1, 0, 0, 0, 0}; /* room for the one place line 6 may give it */
+            wiring_to(n, o, &(Wiring){h->reach_at++, 0, 1, 0, 0, 0, 0}); /* room for the one place line 6 may give it */
             Place *x = place(n, e[1], e[2]);
             if (e[3] == NONE) x->out = o;
             else {                               /* the meet put the road there: its own contact, now */
@@ -1490,14 +1572,15 @@ void net_frame(Net *n, const u32 *r, const u32 *at, u32 w, Spread *spread) {
         HELD_ADD(&pends, pends, h->nborn / 4, "the piles pending");
         HELD_ADD(&piles, piles, h->nout, "the piles in flight");
     }
+    u32 made = pool_room(n, makes);              /* before the contacts are, so a wider wiring is laid out for those that are */
     HELD_ADD(&n->ncontacts, n->ncontacts, makes, "the contacts");
     HELD_ADD(&n->npend, n->npend, pends, "the piles pending");
     n->contact = grow(n->contact, &n->contactcap, n->ncontacts, sizeof *n->contact);
-    n->wiring = grow(n->wiring, &n->wiringcap, n->ncontacts, sizeof *n->wiring);
+    n->wiring = grow(n->wiring, &n->wiringcap, wiring_words(n, n->ncontacts), sizeof *n->wiring);
     n->mark = grow(n->mark, &n->markcap, n->ncontacts, sizeof *n->mark);
     n->pend = grow(n->pend, &n->pendcap, n->npend, sizeof *n->pend);
     queue_room(n, piles);
-    for (u32 t = 0, at = pool_room(n, makes); t < n->ncores; at += n->core[t].makes, t++) n->core[t].reach_at = at;
+    for (u32 t = 0, at = made; t < n->ncores; at += n->core[t].makes, t++) n->core[t].reach_at = at;
     crew_run(n->crew, n->ncores, commit_part, n);
     n->inflight += piles;
     spent(n, NET_COMMIT, &t);

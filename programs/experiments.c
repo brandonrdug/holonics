@@ -88,7 +88,7 @@ static void report(Net *n, const char *line, const char *names) {
     if (!nw && !still) fprintf(out, "-");
     free(w);
     for (u32 c = 0; c < n->ncontacts; c++)
-        for (u32 j = 0; j < n->wiring[c].n; j++) deepest = net_reached(n, c, j).depth > deepest ? net_reached(n, c, j).depth : deepest;
+        for (u32 j = 0; j < net_wiring(n, c).n; j++) deepest = net_reached(n, c, j).depth > deepest ? net_reached(n, c, j).depth : deepest;
     for (u32 r = 0; r < n->nrings; r++)
         for (u32 x = n->ring[r].base; x < n->ring[r].base + n->ring[r].len; x++) {
             net_settle(n, r, x - n->ring[r].base);  /* one wait a contact, so a pile is all one contact's counts */
@@ -114,11 +114,11 @@ static void two_rings(u32 dA, u32 dB) {
         tick(&n, B);
     }
     u32 deepest = 0, waiting = 0;
-    for (u32 j = 0; j < n.wiring[c].n; j++)
+    for (u32 j = 0; j < net_wiring(&n, c).n; j++)
         if (net_reached(&n, c, j).depth > deepest) deepest = net_reached(&n, c, j).depth;
     for (u32 j = 0; j < dB; j++) waiting += net_waiting(&n, B, j);
     char line[128];
-    snprintf(line, sizeof line, "two_rings %u %u turns=%u places=%u deepest=%u waiting=%u", dA, dB, turns, n.wiring[c].n, deepest, waiting);
+    snprintf(line, sizeof line, "two_rings %u %u turns=%u places=%u deepest=%u waiting=%u", dA, dB, turns, net_wiring(&n, c).n, deepest, waiting);
     report(&n, line, "B");
     gone(&n);
 }
@@ -159,13 +159,13 @@ static void carry(u32 N) {
  * turn). Reported: how many contacts had a depth changed, and how many depth changes there were. */
 static void deposit_net(Net *n, u32 K) {
     net_init(n, 1);
+    n->counting = 1;
     for (u32 i = 0; i < K; i++) net_reach(n, net_contact(n, NONE, 0), net_ring(n, 8, 0, 0), 0, 1);
 }
 
 static void deposit_counts(Net *n, u32 *changed, u64 *changes) {
     *changed = 0, *changes = 0;
-    net_home(n);
-    for (u32 c = 0; c < n->ncontacts; c++) *changed += n->wiring[c].changed > 0, *changes += n->wiring[c].changed;
+    for (u32 c = 0; c < n->ncontacts; c++) *changed += net_wiring(n, c).changed > 0, *changes += net_wiring(n, c).changed;
 }
 
 static void deposit(u32 K) {
@@ -331,10 +331,10 @@ static void boundary(const char *script, u32 pile) {
             if (n.pool[p->from + e].at == (unsigned char)*ch) met += n.pool[p->from + e].count;
         net_world_sets(&n, W, (unsigned char)*ch);
     }
-    const Wiring *k = &n.wiring[c];
+    Wiring k = net_wiring(&n, c);
     fprintf(out, "boundary script=%s pile=%u met=%u sent=%u reach=", script, pile, met, sent);
-    for (u32 j = 0; j < k->n; j++) fprintf(out, j ? ",%c:%u" : "%c:%u", (char)net_reached(&n, c, j).at, net_reached(&n, c, j).depth);
-    fprintf(out, "%s writes=%c\n", k->n ? "" : "-", k->n ? (char)net_reached(&n, c, net_next(&n, c)).at : '_');
+    for (u32 j = 0; j < k.n; j++) fprintf(out, j ? ",%c:%u" : "%c:%u", (char)net_reached(&n, c, j).at, net_reached(&n, c, j).depth);
+    fprintf(out, "%s writes=%c\n", k.n ? "" : "-", k.n ? (char)net_reached(&n, c, net_next(&n, c)).at : '_');
     gone(&n);
 }
 
@@ -352,13 +352,13 @@ static void in_step(u32 d) {
         net_send(&n, c, 1);
         off += at != n.ring[R].brush;
     }
-    const Wiring *k = &n.wiring[c];
-    for (u32 j = 0; j < k->n; j++) {
+    Wiring k = net_wiring(&n, c);
+    for (u32 j = 0; j < k.n; j++) {
         u32 d = net_reached(&n, c, j).depth;
         lo = d < lo ? d : lo, hi = d > hi ? d : hi;
     }
     char line[128];
-    snprintf(line, sizeof line, "in_step ring=%u sends=%u places=%u depths=%u..%u off_step=%u", d, d * laps, k->n, lo, hi, off);
+    snprintf(line, sizeof line, "in_step ring=%u sends=%u places=%u depths=%u..%u off_step=%u", d, d * laps, k.n, lo, hi, off);
     report(&n, line, "R");
     gone(&n);
 }
@@ -380,8 +380,8 @@ static void listen(const char *text, u32 times, const char *prompt, u32 most) {
         }
     for (u32 j = 0; j < 256; j++) kept += n.place[n.ring[W].base + j].lying + net_waiting(&n, W, j);
     for (u32 c = 0; c < n.ncontacts; c++) {
-        roads += n.wiring[c].n > 0;
-        for (u32 j = 0; j < n.wiring[c].n; j++) deepest = net_reached(&n, c, j).depth > deepest ? net_reached(&n, c, j).depth : deepest;
+        roads += net_wiring(&n, c).n > 0;
+        for (u32 j = 0; j < net_wiring(&n, c).n; j++) deepest = net_reached(&n, c, j).depth > deepest ? net_reached(&n, c, j).depth : deepest;
     }
     u32 w = net_write(&n, W, wrote, most);
     char line[256];
@@ -455,7 +455,7 @@ static void wide(u32 s, const char *name, u32 laps, const char *kind, const char
                 ahead += frames[s][(t + 2) % 8][l[e].ring] == '#' ? l[e].count : 0;
             }
         net_home(&n);
-        for (u32 c = 0; c < n.ncontacts; c++) held += n.wiring[c].held;
+        for (u32 c = 0; c < n.ncontacts; c++) held += net_wiring(&n, c).held;
         fprintf(out, "wide %s laps=%u reach=%s dealt=%s writing=superposed figure_on_truth=%u/%u figure_a_frame_early=%u/%u frames=%u "
                "piles/frame=%llu/%u waiting=%u\n", name, laps, kind, together ? "together" : "listed", on, fig, ahead, fig, nf,
                (unsigned long long)piles, heard, held);
@@ -468,7 +468,7 @@ static void wide(u32 s, const char *name, u32 laps, const char *kind, const char
             for (u32 i = 0; i < 8; i++) same += wrote[t * 8 + i] == (unsigned char)frames[s][(t + 1) % 8][i];
             right += same, whole += same == 8;
         }
-        for (u32 c = 0; c < n.ncontacts; c++) roads += n.wiring[c].n > 0, places += n.wiring[c].n;
+        for (u32 c = 0; c < n.ncontacts; c++) roads += net_wiring(&n, c).n > 0, places += net_wiring(&n, c).n;
         fprintf(out, "wide %s laps=%u reach=%s writing=%s right=%u/64 whole=%u/8 roads=%u places=%u piles/frame=%llu/%u wrote=", name, laps,
                kind, writing, right, whole, roads, places, (unsigned long long)piles, heard);
         for (u32 t = 0; t < nf && t < 3; t++)
