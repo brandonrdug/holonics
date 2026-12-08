@@ -1,14 +1,15 @@
-places ring=qbwejoh unit=q step=b family=[ +] class_at=109 ring_at=112 records=522 missed_by_candidate b=0/96 w=70/96 e=74/95 j=66/94 o=70/93 h=79/92
-places ways [ *]=scale 97/97 [ +]=turn 96/96 [ -]=back 76/76 [m(]=heads_turn 48/48 [n(]=encloses_arrivals 48/48 [su]=heads_turn 48/48 [um]=heads_turn 48/48 s=heads_turn 48/48 u=heads_turn 48/48
+places ring=qbwejoh unit=q step=b family=[ +] class_at=109 ring_at=112 records=570 missed_by_candidate b=0/96 w=70/96 e=74/95 j=66/94 o=70/93 h=79/92
+places ways [ *]=scale 97/97 [ +]=turn 96/96 [ -]=back 76/76 [as]=heads_swept 48/48 [ax]=heads_last 48/48 [c(]=heads_swept 48/48 [m(]=heads_turn 48/48 [ma]=heads_last 48/48 [n(]=encloses_arrivals 48/48 [sc]=heads_swept 48/48 [su]=heads_turn 48/48 [um]=heads_turn 48/48 [x(]=heads_last 48/48 c=heads_swept 48/48 u=heads_turn 48/48 x=heads_last 48/48
 places located + whole=8/8 wrote= bbe| ebe| obe| bqbe| bwbe| bjbe| bhbe| wbbe
 places located - whole=8/8 wrote= oh| we| bq| je| bqh| bjw| wqo| wjb
 places located * whole=8/8 wrote= bqb| eeh| bqjb| bhbq| whbe| jqoe| oeh| bojw
 places located sum whole=8/8 wrote= boj| wqq| wbe| beh| bow| bho| wbb| wwj
-places located max whole=0/8 wrote=-|-|-|-|-|-|-|-
+places located max whole=8/8 wrote= oj| oj| oj| ob| ob| ob| hj| hj
+places located asc whole=8/8 wrote= [be, bh, eo, oj]| [be, ew, eo, oj]| [be, ew, ob, oj]| [bq, be, ew, ob]| [bq, wh, ew, ob]| [bq, wh, jo, ob]| [bq, wh, jo, hj]| [we, wh, jo, hj]
 places located span whole=8/8 wrote= eq| eb| ew| ee| ej| eo| eh| jq
-places step=w ways=- whole +0/8 -0/8 *0/8 sum0/8 max0/8 span0/8
-places step=e ways=- whole +0/8 -0/8 *0/8 sum0/8 max0/8 span0/8
-places step=j ways=- whole +0/8 -0/8 *0/8 sum0/8 max0/8 span0/8
-places step=o ways=- whole +0/8 -0/8 *0/8 sum0/8 max0/8 span0/8
-places step=h ways=- whole +0/8 -0/8 *0/8 sum0/8 max0/8 span0/8
-places given=behjoqw ways=- whole +0/8 -0/8 *0/8 sum0/8 max0/8 span0/8
+places step=w ways=- whole +0/8 -0/8 *0/8 sum0/8 max0/8 asc0/8 span0/8
+places step=e ways=- whole +0/8 -0/8 *0/8 sum0/8 max0/8 asc0/8 span0/8
+places step=j ways=- whole +0/8 -0/8 *0/8 sum0/8 max0/8 asc0/8 span0/8
+places step=o ways=- whole +0/8 -0/8 *0/8 sum0/8 max0/8 asc0/8 span0/8
+places step=h ways=- whole +0/8 -0/8 *0/8 sum0/8 max0/8 asc0/8 span0/8
+places given=behjoqw ways=- whole +0/8 -0/8 *0/8 sum0/8 max0/8 asc0/8 span0/8
