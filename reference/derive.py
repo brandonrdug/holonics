@@ -572,7 +572,10 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False, kep
     walks round toward the trigger's place; back, it is set at the trigger's place and walks back until it meets its landmark,
     where it was last heard, each step forward in time and back across the places. An inner one covers the passage between where
     its landmark was first and last heard since the world let go, on from the first, back from the last. It
-    is the same object in either hand. It reads one place an arrival on its own clock, which ticks after a place whose symbol's
+    is the same object in either hand. Beside each stands its twin in the moved hand: the same passage on its unit twin's pace, its
+    landings a store that every walk of it wears, one deeper where the world came to the landing, one shallower where not, worn to
+    nought reaching where the world came, the unit itself included; a landing on its unit holds no depth there, so an item that
+    comes back unchanged teaches it nothing. It reads one place an arrival on its own clock, which ticks after a place whose symbol's
     pace (the navigator's own store, ticking until worn) ticks: it carries from unit to unit in its hand and reads each unit on,
     meeting after the last. At a unit's first read the tick before it is judged (lines 5 and 6): one deeper where the world came
     to the read, one shallower where it came to the place before, worn to nought no tick. Its read is what lies there: the
@@ -587,7 +590,8 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False, kep
     world came to. A landing that lies on its unit is the navigator moving what it read, one move for every unit, so its depth is
     the navigator's own: a miss there moves it only where the navigator is worn to nought. A meeting's road is worn by every walk that comes to it, for a walk that missed has already ended.
     Which enters is read from her state at the trigger (the entry): the navigators set at one arrival of x are an instance,
-    resolved when x is heard again, its winner the walk that closed right longest, the first among equals; each read beside a
+    resolved when x is heard again, its winner the walk that closed right longest, in the unit hand if any closed there (fewer
+    moves first), the first among equals; each read beside a
     landmark's place reaches by a junction the winner it saw last, one deeper where that was the instance's winner and one shallower
     where not; each confirmed junction deals its depth onto the navigator it reaches, and the largest pile enters and keeps the
     entry while it lands (a meeting is a landing). At a turn what waited loses its road, and the entry with it. A navigator's own depth is one
@@ -614,7 +618,8 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False, kep
     closed = {}                                                 # a walk that came to its meeting since it was set
     full, lying, lent, read, heard = {}, defaultdict(int), [None, None], {}, [0]  # with `kept`: the ledger, and where each landing read
     pace = {}                                                   # (navigator, symbol): (ticks, depth); unheld, (True, 1)
-    order = lambda v: (seen.index(v[0]), seen.index(v[1]), v[3], v[2] == BACK)   # navigators by when their symbols were first heard
+    order = lambda v: (seen.index(v[0]), v[4], seen.index(v[1]), v[3], v[2] == BACK)   # by when their symbols were first heard, the
+                                                                                  # unit hand before the moved
 
     def unit(q):
         if not reach:
@@ -626,9 +631,9 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False, kep
         o, P = at[v]
         return unit(o + c if v[2] == ON else o - c)
 
-    def ticks(v, c):
+    def ticks(v, c):                                            # a moved walk reads its units by its unit twin's pace
         s = lies(v, c)
-        return s is None or pace.get((v, s), (True, 1))[0]
+        return s is None or pace.get((v[:4] + (False,), s), (True, 1))[0]
 
     def step(v):                                                # its next read and the tick before it, or a meeting
         P, open_ = at[v][1], not meet                           # open_: a passage without end
@@ -654,8 +659,9 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False, kep
                 n.world_sets((WORLD, x))
                 for v, (u, y, tk) in landed.items():            # lines 5 and 6 for each navigator that landed a count; only the
                     to, k = moved.get((v, u), (u, 1))           # entered one, which carried her count, is changed
-                    mine = v == entry[0] or u == MEET           # a meeting's road is worn by every walk that comes to it
-                    if tk is not None:                          # its own clock: the tick before a unit's first read
+                    mine = v == entry[0] or u == MEET or v[4]   # a meeting's road is worn by every walk that comes to it, and
+                    if tk is not None and not v[4]:             # a moved hand's landings by every walk; its own clock: the
+                                                                # tick before a unit's first read
                         t, pk = pace.get((v, tk), (True, 1))
                         if y == x:
                             pace[(v, tk)] = (t, pk + 1)
@@ -668,12 +674,14 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False, kep
                         hits[v] = hits.get(v, 0) + 1
                         if u == MEET:                           # its meeting's read was right: the walk closed
                             closed[v] = True
-                        if mine:
+                        if mine and not (v[4] and to == u):     # a moved hand's landing on its unit holds no depth
                             moved[(v, u)] = (to, k + 1)
                     else:
                         depth[v] = max(depth.get(v, 1) - 1, 0)
                         walk.pop(v, None)
-                        if mine and to == u:                    # a landing on its unit is the navigator's own move: it
+                        if v[4]:                                # the moved hand: worn to nought, a landing reaches where the
+                            moved[(v, u)] = (to, k - 1) if to != u and k > 1 else (x, 1)   # world came, its unit included
+                        elif mine and to == u:              # a landing on its unit is the navigator's own move: it
                             if depth[v] == 0:                   # moves only when the navigator is worn to nought
                                 moved[(v, u)] = (x, 1)
                         elif mine:
@@ -716,9 +724,9 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False, kep
         if not navigators:
             return
         if learn and x in last:                                 # x's last instance is resolved: its winner is the member whose
-            members, feat = last[x]                             # walk closed right longest, the first among equals
-            shut = [m for m in members if closed.get(m)]
-            best = max(shut, key=lambda m: hits.get(m, 0)) if shut else None
+            members, feat = last[x]                             # walk closed right longest, in the unit hand if any closed there,
+            shut = [m for m in members if closed.get(m)]        # the first among equals
+            best = max(shut, key=lambda m: (not m[4], hits.get(m, 0))) if shut else None
             if best is not None and hits.get(best, 0) > 0:
                 for w, h in feat:
                     j = junction.get((x, w, h))
@@ -727,29 +735,27 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False, kep
                     else:
                         junction[(x, w, h)] = (best, j[1] + 1) if j[0] == best else (j[0], j[1] - 1)
         set_now, feat = [], []
-        for a in seen:
-            for inner in (False, True):
-                for hand in (ON, BACK):
-                    v = (x, a, hand, inner)
-                    if a not in stand:
-                        continue
-                    if inner:                                   # inner: the passage between a's first and last places since
-                        o = opened.get(a) if hand == ON else stand[a]   # the turn, on from the first, back from the last
-                        span = ((stand[a] - opened.get(a, stand[a])) % d or d) - 1
-                        ok = a in fresh and span and opened[a] != stand[a]
-                    else:                                       # set whatever its depth over the passage from a's place to x's,
-                        o = opened[a] if hand == ON and a in fresh else stand[a]   # on, from a's first place since the turn
-                        span = ((before - o) % d or d) - 1      # in its hand, from its origin: the passage's places
-                        ok = a in fresh and span
-                    if ok:
-                        walk[v], at[v] = (0, (o, span)) if hand == ON else (None, (o if inner else before, span))
-                        set_now.append(v)
-                    else:                                       # a passage across a turn, or holding nothing: its walk ends
-                        walk.pop(v, None)
-                    closed[v] = False
-                    h = unit(stand[a] + hand)
-                    if h is not None and not inner:
-                        feat.append(((a, hand), h))             # her read beside landmark a's place, in a's hand
+        for a, inner, mv, hand in [(a, i, m, h) for m in (False, True) for a in seen for i in (False, True) for h in (ON, BACK)]:
+            v = (x, a, hand, inner, mv)
+            if a not in stand:
+                continue
+            if inner:                                       # inner: the passage between a's first and last places since
+                o = opened.get(a) if hand == ON else stand[a]   # the turn, on from the first, back from the last
+                span = ((stand[a] - opened.get(a, stand[a])) % d or d) - 1
+                ok = a in fresh and span and opened[a] != stand[a]
+            else:                                           # set whatever its depth over the passage from a's place to x's,
+                o = opened[a] if hand == ON and a in fresh else stand[a]   # on, from a's first place since the turn
+                span = ((before - o) % d or d) - 1          # in its hand, from its origin: the passage's places
+                ok = a in fresh and span
+            if ok:
+                walk[v], at[v] = (0, (o, span)) if hand == ON else (None, (o if inner else before, span))
+                set_now.append(v)
+            else:                                           # a passage across a turn, or holding nothing: its walk ends
+                walk.pop(v, None)
+            closed[v] = False
+            h = unit(stand[a] + hand)
+            if h is not None and not inner and not mv:
+                feat.append(((a, hand), h))                 # her read beside landmark a's place, in a's hand
         stand[x] = before
         if x not in fresh:
             opened[x] = before                                  # where x was first heard since the world last let go
@@ -816,7 +822,7 @@ def returns():
     sym = lambda x: "turn" if x == TURN else "meet" if x == MEET else say(chr(x))
 
     def name(v):
-        return f"({sym(v[0])} {sym(v[1])} {'on' if v[2] == ON else 'back'}{' inner' if v[3] else ''})"
+        return f"({sym(v[0])} {sym(v[1])} {'on' if v[2] == ON else 'back'}{' inner' if v[3] else ''}{' moved' if v[4] else ''})"
 
     def whole(wrote, f):
         return sum(o == f(w) + "\n" for o, w in zip(wrote, unseen))

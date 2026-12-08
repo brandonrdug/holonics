@@ -2,7 +2,7 @@ return copy navigators whole=10/10 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ d
 return copy clock_alone whole=0/10 wrote=         
 return copy unbroken whole=0/10 wrote=         
 return copy no_meeting whole=0/10 wrote=         
-return copy deepest=(turn / on) depth=48 next_depth=8 moved=(meet,/)
+return copy deepest=(turn / on) depth=48 next_depth=48 moved=(meet,/)
 return copy boundary_alone whole=0/10 wrote=/vex  elum ird/ and/g ird/ elum/ lum/d elum/w 
 return copy heard_2_times clock=64 whole=10/10 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
 return copy heard_4_times clock=64 whole=10/10 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
@@ -18,7 +18,7 @@ return reverse navigators whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut
 return reverse clock_alone whole=0/10 wrote=         
 return reverse unbroken whole=0/10 wrote=         
 return reverse no_meeting whole=0/10 wrote=         
-return reverse deepest=(turn / back) depth=48 next_depth=17 moved=(meet,/)
+return reverse deepest=(turn / back) depth=48 next_depth=48 moved=(meet,/)
 return reverse boundary_alone whole=0/10 wrote=of/v  /yak irir /glow irib /tusk lplul /whisk 
 return reverse heard_2_times clock=64 whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
 return reverse heard_4_times clock=64 whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
