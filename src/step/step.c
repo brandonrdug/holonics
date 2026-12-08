@@ -134,6 +134,7 @@ static _Thread_local Core *ordering;            /* while the cores make a frame'
 static void order(Net *n, u32 c, u32 kind, u32 a, u32 b, u32 d) { /* a change asked of the wiring on the card, sent at its next phase */
     Order **o = ordering ? &ordering->orders : &n->orders;
     u32 *m = ordering ? &ordering->norders : &n->norders, *cap = ordering ? &ordering->orderscap : &n->orderscap;
+    if (ordering && (!*m || (*o)[*m - 1].contact != c)) ordering->ogroups++; /* a contact's first: its orders come together */
     *o = grow(*o, cap, *m + 1, sizeof **o);
     (*o)[(*m)++] = (Order){c, kind, a, b, d};
 }
@@ -250,7 +251,7 @@ static void grouped_part(void *ctx, u32 t, u32 from, u32 to) {
 
 /* What the card holds is brought up to date: contacts made since, room in the pool, and the orders, each contact's in order. Nothing
  * here waits for the card: the next launch comes after these. */
-static void card_flush(Net *n) {
+static void card_grown(Net *n) {                 /* room on the card for every contact and the pool, and the contacts made since */
     card_keep(n, &n->dwiring, &n->dwiringcap, n->ncontacts, sizeof *n->wiring);
     card_keep(n, &n->dreach, &n->dreachcap, n->nreach, sizeof *n->reach);
     if (n->ncontacts > n->sent) {
@@ -259,6 +260,10 @@ static void card_flush(Net *n) {
         card_send(n->card, n->dwiring + (u64)n->sent * sizeof *n->wiring, n->hroom[ROOM_WIRING], size);
         n->sent = n->ncontacts;
     }
+}
+
+static void card_flush(Net *n) {
+    card_grown(n);
     if (!n->norders) return;
     u32 m = n->norders, groups = 0;
     n->key = grow(n->key, &n->keycap, m, sizeof *n->key);
@@ -278,6 +283,42 @@ static void card_flush(Net *n) {
                 on_card(g + (u64)groups * sizeof *group), groups};
     launch(n, "step_orders", groups, &d);
     n->norders = 0;
+}
+
+/* A frame's takes as orders: each core's are its contacts' in their order, each contact's together, so they go as they are made:
+ * each core copies its own to where the cores before it end and names where each of its contacts' orders start. Orders asked
+ * before them go first. */
+static void takes_part(void *ctx, u32 t, u32 from, u32 to) {
+    Grouping *o = ctx;
+    Core *h = &o->n->core[t];
+    Order *sorted = o->n->hroom[ROOM_ORDER];
+    u32 *group = o->n->hroom[ROOM_OGROUP], g = h->gat;
+    (void)from, (void)to;
+    if (h->norders) memcpy(sorted + h->oat, h->orders, (size_t)h->norders * sizeof *sorted);
+    for (u32 j = 0; j < h->norders; j++)
+        if (!j || h->orders[j].contact != h->orders[j - 1].contact) group[g] = h->orders[j].contact, group[o->groups + g] = h->oat + j, g++;
+    h->norders = 0;
+}
+
+static void card_takes(Net *n) {
+    card_flush(n);
+    u32 m = 0, groups = 0;
+    for (u32 t = 0; t < n->ncores; t++) {
+        Core *h = &n->core[t];
+        h->oat = m, h->gat = groups;
+        HELD_ADD(&m, m, h->norders, "the orders"), HELD_ADD(&groups, groups, h->ogroups, "the orders' contacts");
+        h->ogroups = 0;
+    }
+    if (!m) return;
+    host_room(n, ROOM_ORDER, (size_t)m * sizeof(Order));
+    u32 *group = host_room(n, ROOM_OGROUP, (size_t)(2 * groups + 1) * sizeof *group);
+    Grouping o = {n, groups};
+    crew_run(n->crew, n->ncores, takes_part, &o);
+    group[2 * groups] = m;
+    u64 g = operand(n, ROOM_OGROUP, (size_t)(2 * groups + 1) * sizeof *group);
+    Orders d = {on_card(n->dwiring), on_card(n->dreach), on_card(operand(n, ROOM_ORDER, (size_t)m * sizeof(Order))), on_card(g),
+                on_card(g + (u64)groups * sizeof *group), groups};
+    launch(n, "step_orders", groups, &d);
 }
 
 static void card_away(Net *n) {                 /* the wiring to the card, whole if it was here */
@@ -1162,16 +1203,13 @@ static void reach_part(void *ctx, u32 t, u32 from, u32 to) { /* line 6: contacts
     }
 }
 
-static void move(Net *n, Core *h) {               /* its contacts' rooms, from h->move_at on: their reaches move there */
-    for (u32 e = 0; e < h->nmoves; e += 2) {
-        Wiring *k = &n->wiring[h->moves[e]];
-        u32 to = h->move_at, cap = h->moves[e + 1];
-        h->move_at += cap;
-        if (n->away) order(n, h->moves[e], ORDER_MOVE, to, cap, 0);
-        else memcpy(n->reach + to, n->reach + k->first, (size_t)k->n * sizeof *n->reach);
-        k->first = to, k->cap = cap;
-    }
-    h->nmoves = h->moved = 0;
+static void move(Net *n, Core *h, u32 e) {        /* the e-th room it made, from h->move_at on: the contact's reaches move there */
+    Wiring *k = &n->wiring[h->moves[e]];
+    u32 to = h->move_at, cap = h->moves[e + 1];
+    h->move_at += cap;
+    if (n->away) order(n, h->moves[e], ORDER_MOVE, to, cap, 0);
+    else memcpy(n->reach + to, n->reach + k->first, (size_t)k->n * sizeof *n->reach);
+    k->first = to, k->cap = cap;
 }
 
 static void take_part(void *ctx, u32 t, u32 from, u32 to) { /* the takes core t kept, made in order */
@@ -1179,13 +1217,13 @@ static void take_part(void *ctx, u32 t, u32 from, u32 to) { /* the takes core t 
     ordering = n->away ? &n->core[t] : NULL;
     for (u32 q = from; q < to; q++) {
         Core *h = &n->core[q];
-        move(n, h);
-        for (u32 e = 0; e < h->ntakes; e += 2 + 2 * h->takes[e + 1]) {
+        for (u32 e = 0, mv = 0; e < h->ntakes; e += 2 + 2 * h->takes[e + 1]) {
             u32 c = h->takes[e], m = h->takes[e + 1];
+            if (mv < h->nmoves && h->moves[mv] == c) move(n, h, mv), mv += 2; /* its room before its takes: its orders together */
             if (m) net_take(n, c, h->takes + e + 2, h->takes + e + 2 + m, m);
             else noted(n, c);
         }
-        h->ntakes = 0;
+        h->ntakes = h->nmoves = h->moved = 0;
     }
     ordering = NULL;
 }
@@ -1272,13 +1310,7 @@ void net_frame(Net *n, const u32 *r, const u32 *at, u32 w, Spread *spread) {
     for (u32 t = 0; t < n->ncores; t++) n->core[t].move_at = moved, HELD_ADD(&moved, moved, n->core[t].moved, "the reach pool");
     for (u32 t = 0, at = pool_room(n, moved); t < n->ncores; t++) n->core[t].move_at += at;
     crew_run(n->crew, n->ncores, take_part, n);  /* each core makes its own contacts' takes, in the room made */
-    for (u32 t = 0; n->away && t < n->ncores; t++) { /* on the card they are orders: each core's join the rest, in its contacts' order */
-        Core *h = &n->core[t];
-        n->orders = grow(n->orders, &n->orderscap, n->norders + h->norders, sizeof *n->orders);
-        if (h->norders) memcpy(n->orders + n->norders, h->orders, (size_t)h->norders * sizeof *n->orders);
-        n->norders += h->norders, h->norders = 0;
-    }
-    if (n->away) card_flush(n);                  /* the card makes them while the rings meet */
+    if (n->away) card_takes(n);                  /* on the card they are orders, which it makes while the rings meet */
     spent(n, NET_REACH, &t);
     n->npend = n->npool = 0;
     fresh(n);

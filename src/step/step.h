@@ -75,6 +75,7 @@ typedef struct {                                  /* what one core holds while i
     u32 seens;                                    /* a frame's run of contacts whose wear is the card's: its landings judged, then
                                                   * where they start */
     Order *orders;    u32 norders, orderscap;     /* the orders its contacts' takes made for the card, in order */
+    u32 ogroups, oat, gat;                        /* the contacts they are for, and where its orders and contacts go among all */
     u32 *takes;       u32 ntakes, takescap;       /* places a contact takes while the cores judge a frame, (contact, m, rings, places),
                                                   * m nought for one more judged: made in order after */
 } Core; /* a segment's pile: its landings in `lpool`, the
