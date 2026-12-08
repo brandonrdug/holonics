@@ -280,7 +280,7 @@ static void address(char *out, const char *text, u32 back, u32 twice, const char
  * experimenter's hands taken away: each symbol heard or written moves it one place, and the place it comes to takes a contact
  * reaching the symbol heard next, so a place holds the passage's next unit. A script is what the world does: a symbol it sets, or
  * NAV_TURN, where it lets the brush go: no symbol, so the clock does not move and nothing is judged. Beside its brush stand the
- * navigators, each walking the clock in its hand; the deepest one's landing is what she writes, and she stops at a line's end. A
+ * navigators, each walking the clock in its hand; the entered one's landing is what she writes, and she stops at a line's end. A
  * walk reads what lies on a place (the symbol whose count the clock left there last, replaced each lap); with `reach` (set aside)
  * it reads the place's reach instead. The navigators run where the card is, the clock where the step runs; the units of the
  * clock's places cross between them. */
@@ -328,11 +328,10 @@ static void arrive(Return *r, u32 x, u32 learn) {
     }
     if (!r->navigators) return;
     units(r);
-    nav_arrive(&r->v, x, before);
+    nav_arrive(&r->v, x, before, learn);
 }
 
-static void navigate(Return *r, char *wrote, const Script *s, u32 navigators, u32 meet, u32 d, u32 reach) {
-    const u32 most = 12;
+static void navigate(Return *r, char *wrote, const Script *s, u32 navigators, u32 meet, u32 d, u32 reach, u32 most) {
     r->d = d, r->navigators = navigators, r->reach = reach;
     for (u32 q = 0; q < d; q++) r->left[q] = NAV_NONE;
     net_init(&r->k.n, 1);
@@ -343,7 +342,7 @@ static void navigate(Return *r, char *wrote, const Script *s, u32 navigators, u3
     nav_init(&r->v, 64, d, meet, net_card);
     for (u32 i = 0; i < s->n; i++) arrive(r, s->s[i], 1);
     u32 o = 0, x;
-    while (o < most && (!o || wrote[o - 1] != '\n') && navigators && (x = nav_deepest(&r->v)) != NAV_NONE)
+    while (o < most && (!o || wrote[o - 1] != '\n') && navigators && (x = nav_entered(&r->v)) != NAV_NONE)
         wrote[o++] = (char)x, arrive(r, x, 0);
     wrote[o] = 0;
     nav_home(&r->v);
@@ -386,7 +385,7 @@ static u32 tens(char *wrote, size_t room, const Script *lines, u32 times, const 
         for (u32 t = 0; t < times; t++)
             for (u32 j = 0; j < lines->n; j++) put(&s, lines->s[j]);
         say(&s, head), say(&s, unseen[i]), put(&s, NAV_TURN);
-        navigate(&r, one, &s, navs, meet, d, reach), returned(&r);
+        navigate(&r, one, &s, navs, meet, d, reach, 12), returned(&r);
         reversed(want, unseen[i], back), strcat(want, "\n");
         whole += !strcmp(one, want);
         at += (u32)snprintf(wrote + at, room - at, i ? " %s" : "%s", one);
@@ -413,7 +412,7 @@ static void returns(void) {
             fprintf(out, "return %s %s whole=%u/10 wrote=%s\n", kind, label[m], whole, wrote);
         }
         s = lines, say(&s, unseen[0]), put(&s, NAV_TURN);
-        navigate(&r, one, &s, 1, 1, 64, 0);
+        navigate(&r, one, &s, 1, 1, 64, 0, 12);
         Navs *v = &r.v;
         u32 best = NAV_NONE, next = 0;
         for (u32 j = 0; j < v->lanes; j++)
@@ -484,7 +483,7 @@ static void moves(void) {
     static const char pi[] = "314159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651";
     static char row[64][3][64];
     static Script lines, s;
-    char line[256], wrote[64][16], all[2048], item[8];
+    char line[256], wrote[64][24], all[2048], item[8];
     u32 at = 0, rows = 0;
     for (u32 i = 0; i < 24; i++) {
         u32 L = 2 + i % 6;
@@ -512,8 +511,8 @@ static void moves(void) {
             for (u32 i = 0; i < rows; i++) {
                 if (!strstr(row[i][0], kind)) continue;
                 s = lines, say(&s, row[i][1]), put(&s, NAV_TURN);
-                navigate(&r, wrote[n], &s, 1, 1, 64, reach), returned(&r);
-                char want[80], mine[16], ref[64], *p[32], *q[32];
+                navigate(&r, wrote[n], &s, 1, 1, 64, reach, 16), returned(&r);
+                char want[80], mine[24], ref[64], *p[32], *q[32];
                 snprintf(want, sizeof want, " %s\n", row[i][2]);
                 whole += !strcmp(wrote[n], want);
                 snprintf(mine, sizeof mine, "%s", wrote[n][0] ? wrote[n] + 1 : ""), mine[strcspn(mine, "\n")] = 0;

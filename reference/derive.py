@@ -574,18 +574,25 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False):
     lap replaces and nothing deepens; its count lands on that unit, or where line 6 moved that unit's landing. On the place where
     its own trigger stood
     (`meet`) it reads the meeting instead: it has read the passage between its landmark and its trigger whole, its walk ends
-    there, and the meeting's read, holding no place, reaches where the world comes next (line 6). Lines 5 and 6 judge it as a
-    contact: one place more deep where the world came to its landing, one less where it did not, at nought let go; a landing
-    worn to nought reaches the symbol the world came to; a wrong turn ends its walk until its trigger comes again. Every
-    navigator over the symbols and turns met stands, at depth one: no menu and no draw. Writing: the landing of the deepest
-    navigator sets the brush, and she stops at a line's end. Returned: what she writes, and the navigators deeper than one,
-    deepest first, with the reads line 6 moved. With `reach` (set aside) a walk reads the place's reach instead, the clock's own
+    there, and the meeting's read, holding no place, reaches where the world comes next (line 6). Every navigator over the
+    symbols and turns met is set at its trigger, whatever its depth, and a wrong turn ends its walk until its trigger comes
+    again: no menu and no draw. One at a time is entered and carries her count, and only its landings are judged as contacts
+    (lines 5 and 6): one deeper where the world came to the landing, one shallower where not, worn to nought it reaches the
+    symbol the world came to. Which enters is read from her state at the trigger (the entry): the navigators set at one
+    arrival of x are an instance, resolved when x is heard again, its winner the one right longest, the first among equals;
+    each read beside a landmark's stand keeps a depth at x, judged on every instance, and reaches by a junction the winner it
+    saw last; the reads deal their depths onto the navigators their confirmed junctions reach, and the largest pile enters and
+    keeps the entry while it lands (a meeting is a landing). At a turn what waited loses its road, and the entry with it. A
+    navigator's own depth (one more where the world came to its landing, one less to nought where not) is only reported.
+    Writing: the entered navigator's landing sets the brush, and she stops at a line's end or where the entered one reads an
+    unmoved meeting. Returned: what she writes, and the navigators deeper than one, deepest first, with the reads line 6 moved. With `reach` (set aside) a walk reads the place's reach instead, the clock's own
     guess, which lines 5 and 6 keep over laps: once the clock laps, agreement there is a rhythm, not the passage."""
     n = Net("steady")
     n.ring("C", d)
     n.ring(WORLD, 256)
     drive = n.contact(None, [(("C", (j + 1) % d), 1) for j in range(d)], "drive")
     seen, stand, walk, at, depth, moved, landed, left = [], {}, {}, {}, {}, {}, {}, {}
+    hits, last, key, junction, entry = {}, {}, {}, {}, [None]   # hits since set; each trigger's last instance; the entry
     order = lambda v: (seen.index(v[0]), seen.index(v[1]), v[2] == BACK)   # navigators by when their symbols were first heard
 
     def unit(q):
@@ -598,17 +605,22 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False):
         if x != TURN:
             if learn:
                 n.world_sets((WORLD, x))
-                for v, (u, y) in landed.items():                # lines 5 and 6 for each navigator that landed a count
-                    to, k = moved.get((v, u), (u, 1))
+                for v, (u, y) in landed.items():                # lines 5 and 6 for each navigator that landed a count; only the
+                    to, k = moved.get((v, u), (u, 1))           # entered one, which carried her count, is changed
+                    mine = v == entry[0]
                     if y == MEET:                               # a meeting's read held no place: it reaches where the world came
-                        moved[(v, u)] = (x, 1)
+                        if mine:
+                            moved[(v, u)] = (x, 1)
                     elif y == x:
                         depth[v] = depth.get(v, 1) + 1
-                        moved[(v, u)] = (to, k + 1)
+                        hits[v] = hits.get(v, 0) + 1
+                        if mine:
+                            moved[(v, u)] = (to, k + 1)
                     else:
-                        depth[v] = depth.get(v, 1) - 1
-                        moved[(v, u)] = (to, k - 1) if k > 1 else (x, 1)
+                        depth[v] = max(depth.get(v, 1) - 1, 0)
                         walk.pop(v, None)
+                        if mine:
+                            moved[(v, u)] = (to, k - 1) if k > 1 else (x, 1)
             landed.clear()
             for c in n.contacts:                                # counts that guessed another symbol are cleared, as in experiment 4
                 for p in list(c.wait):
@@ -629,14 +641,32 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False):
             seen.append(x)
         if not navigators:
             return
-        set_now = []
+        if learn and x in last:                                 # x's last instance is resolved: its winner is the member right
+            members, feat = last[x]                             # longest, the first among equals, if any was right
+            best = max(members, key=lambda m: hits.get(m, 0))
+            if hits.get(best, 0) > 0:
+                for w, h in feat:
+                    j = junction.get((x, w, h))
+                    right = j is not None and j[0] == best      # each read keys x, judged on the same instance, before its junction
+                    key[(x, w)] = key.get((x, w), 1) + 1 if right else max(key.get((x, w), 1) - 1, 0)
+                    if j is None or j[0] != best and j[1] == 1:
+                        junction[(x, w, h)] = (best, 1)         # founded, or worn to nought: it reaches the winner (line 6)
+                    else:
+                        junction[(x, w, h)] = (best, j[1] + 1) if j[0] == best else (j[0], j[1] - 1)
+        set_now, feat = [], []
         for a in seen:
             for hand in (ON, BACK):
                 v = (x, a, hand)
-                if depth.get(v, 1) > 0 and (a == x and hand == BACK or a in stand):
+                if a == x and hand == BACK or a in stand:       # set whatever its depth: a walker dies in its instance alone
                     walk[v], at[v] = (before if a == x and hand == BACK else stand[a]), before
                     set_now.append(v)
+                    h = unit(walk[v] + hand)
+                    if h is not None:
+                        feat.append(((a, hand), h))             # her read beside landmark a's stand, in a's hand
         stand[x] = before
+        last[x] = (set_now, feat)
+        for v in set_now:
+            hits[v] = 0
         for v in (sorted(walk, key=order) if x != TURN else set_now):   # a turn moves no place: only the navigators it sets step,
             landed.pop(v, None)                                         # each with its one landing
             walk[v] = (walk[v] + v[2]) % d
@@ -645,17 +675,27 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False):
                 walk.pop(v)
                 continue
             u = unit(walk[v])
-            if u is not None and depth.get(v, 1) > 0:
+            if u is not None:
                 landed[v] = (u, moved.get((v, u), (u, 1))[0])
+        lands = set(landed)                                     # a meeting is a landing: it is judged by the next symbol
+        if x == TURN or entry[0] not in lands:                  # the entered walker keeps the entry while it lands; at a turn what
+            entry[0] = None                                     # waited loses its road, and the entry with it
+        if entry[0] is None:                                    # none entered: each read of x deals its depth at x onto the walker
+            pile = {}                                           # its confirmed junction reaches; the largest pile enters
+            for w, h in feat:
+                j = junction.get((x, w, h))
+                if j is not None and j[1] > 1 and j[0] in lands:
+                    pile[j[0]] = pile.get(j[0], 0) + key.get((x, w), 1)
+            if pile:
+                entry[0] = min(pile, key=lambda v: (-pile[v], order(v)))
 
     for x in script:
         arrive(x if x == TURN else ord(x), True)
     out = ""
     while len(out) < most and not out.endswith("\n"):
-        written = [v for v, (_, y) in landed.items() if y != MEET]
-        if not written:
+        if entry[0] is None or landed[entry[0]][1] == MEET:    # nothing entered, or a meeting whose read reaches nothing yet
             break
-        ch = chr(landed[min(written, key=lambda v: (-depth.get(v, 1), order(v)))][1])   # the deepest, the first heard among equals
+        ch = chr(landed[entry[0]][1])                           # the entered walker's landing
         out += ch
         arrive(ord(ch), False)
     deep = sorted((v for v in depth if depth[v] > 1), key=lambda v: (-depth[v], order(v)))
@@ -890,7 +930,7 @@ def moves():
         for kind in ("copy", "reverse"):
             wrote, whole, items, total = [], 0, 0, 0
             for label, prompt, ref in (r for r in rows if f":{kind}-" in r[0]):
-                o = navigate(lines + [*prompt, TURN], reach=reach)[0]
+                o = navigate(lines + [*prompt, TURN], reach=reach, most=16)[0]
                 wrote.append(o)
                 whole += o == f" {ref}\n"
                 items += sum(a == b for a, b in zip(o.split("\n")[0][1:].split(" "), ref.split(" ")))

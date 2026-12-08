@@ -1,8 +1,8 @@
 return copy navigators whole=10/10 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
 return copy clock_alone whole=0/10 wrote=         
-return copy unbroken whole=0/10 wrote=vexvexvexvex duizlpquizdu elp/ eblpzebeblpz and/ deeeeeeeeeee elp/ dropdroldrop elp/ d/
+return copy unbroken whole=0/10 wrote=         
 return copy no_meeting whole=0/10 wrote=vexvexvexvex quizquizquiz yakyakyakyak zebzebzebzeb glowglowglow nibnibnibnib tusktusktusk dropdropdrop whiskwhiskwh qqqqqqqqqqqq
-return copy deepest=(turn / on) depth=48 next_depth=4 moved=(meet,/)
+return copy deepest=(turn / on) depth=46 next_depth=4 moved=(meet,/)
 return copy boundary_alone whole=0/10 wrote=/vex  elum ird/ and/g ird/ elum/ lum/d elum/w 
 return copy heard_2_times clock=64 whole=10/10 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
 return copy heard_4_times clock=64 whole=10/10 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
@@ -14,25 +14,25 @@ return copy heard_2_times clock=64 reach whole=3/10 wrote=vex/ qeiz/ yek/ zeb/ g
 return copy heard_4_times clock=64 reach whole=3/10 wrote=vex/ qeip/ yek/ zeb/ geop/ neb/ tesp/ deop/ weipk/ q/
 return copy heard_2_times clock=97 reach whole=10/10 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
 return copy heard_4_times clock=97 reach whole=10/10 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
-return reverse navigators whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
+return reverse navigators whole=8/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ khut/ pord/ khihw/ q/
 return reverse clock_alone whole=0/10 wrote=         
-return reverse unbroken whole=0/10 wrote=ofkelpplek/ nuuuuuuuuuuu / deblummulp/ nh/ deh/ / / / n/
-return reverse no_meeting whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
-return reverse deepest=(turn turn back) depth=41 next_depth=0 moved=-
+return reverse unbroken whole=0/10 wrote=         
+return reverse no_meeting whole=8/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ khut/ pord/ khihw/ q/
+return reverse deepest=(turn turn back) depth=41 next_depth=3 moved=(s,h)
 return reverse boundary_alone whole=0/10 wrote=of/v  /yak irir /glow irib /tusk lplul /whisk 
-return reverse heard_2_times clock=64 whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
-return reverse heard_4_times clock=64 whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
-return reverse heard_8_times clock=64 whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
-return reverse heard_2_times clock=97 whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
-return reverse heard_4_times clock=97 whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
-return reverse heard_8_times clock=97 whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
-return reverse heard_2_times clock=64 reach whole=3/10 wrote=xev/ zieq/ key/ bez/ woeg/ ben/ kset/ poed/ ksiew/ q/
-return reverse heard_4_times clock=64 reach whole=3/10 wrote=xev/ zieq/ key/ bez/ woeg/ ben/ kset/ poed/ ksiew/ q/
-return reverse heard_2_times clock=97 reach whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
-return reverse heard_4_times clock=97 reach whole=1/10 wrote=lev/ zluq/ lay/ lez/ wllg/ lin/ klut/ plrd/ kslhw/ q/
-return mixed_c whole=7/10 wrote=vex/ quiz/ yak/ zeb/ glod/ nib/ tusk/ grop/ dhisk/ q/
-return mixed_r whole=1/10 wrote=vex/ quiz/ yak/ zeb/ glod/ nib/ tusk/ grop/ dhisk/ q/
-return moves copy whole=21/32 items=98/136 wrote= e w a/| s i d e o/| k u n f j d| m b x/| j f r d i/| z/| k j n u/| d g q s/| n r b/| r v j v f f| o a n p/| d d r/|/| n m/| l s m i/| j o/| w/| u g m j/| s m d/| m d/| e v d e b o| h/| d m/| j a l q u/| r c i k h b| g b/| h h l i f j| m k/| e u n/| b p c o/| w u e/| f w v/
-return moves reverse whole=0/32 items=19/162 wrote=erse v h g q|erse m g b v|erse r t/|erse h n v p|/|erse i x g/|erse s f e j|erse j t a l| n k m t/|erse w c j w|erse x z m k|erse u p g m|erse g s b u|erse l w g w|erse v h v w|erse k j h u|erse h s z d|erse s c s l|/|erse k b u c|erse d w/| i/|erse p g m o|erse l v e d|erse q h l z| z i g n/| a z/|/|erse o p/|erse c h g v|erse o r x m|erse m b o r
-return moves copy reach whole=0/32 items=0/136 wrote=    0 /|    0    o/|    0    j d|    0 /|    0    i/| z/|    0   /|    0   /|    0 /|    0    f f|    0   /| d d r/|/|    /|   s m i/|    /|0 /|    0   /|    0 /|    /|    0    b o| h/|    /|    0    u/|    0    h b|    /|    0    f j|    /|    0 /|    0   /|    0 /|    0 /
-return moves reverse reach whole=0/32 items=11/162 wrote= r e 0 h g q| r e 0 g b v| r e 0 t/| r e 0 n v p|/| r e 0 x g/| r e 0 f e j| r e 0 t a l| n k m t/| r e 0 c j w| r e 0 z m k| r e 0 p g m| r e 0 s b u| r e 0 w g w| r e 0 h v w| r e 0 j h u| r e 0 s z d| r e 0 c s l|/| r e 0 b u c| r e 0 w/| i/| r e 0 g m o| r e 0 v e d| r e 0 h l z| z i g n/| a z/|/| r e 0 p/| r e 0 h g v| r e 0 r x m| r e 0 b o r
+return reverse heard_2_times clock=64 whole=8/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ khut/ pord/ khihw/ q/
+return reverse heard_4_times clock=64 whole=8/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ khut/ pord/ khihw/ q/
+return reverse heard_8_times clock=64 whole=8/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ khut/ pord/ khihw/ q/
+return reverse heard_2_times clock=97 whole=8/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ khut/ pord/ khihw/ q/
+return reverse heard_4_times clock=97 whole=8/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ khut/ pord/ khihw/ q/
+return reverse heard_8_times clock=97 whole=8/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ khut/ pord/ khihw/ q/
+return reverse heard_2_times clock=64 reach whole=3/10 wrote=xev/ zieq/ key/ bez/ woeg/ ben/ khet/ poed/ khiew/ q/
+return reverse heard_4_times clock=64 reach whole=3/10 wrote=xev/ zieq/ key/ bez/ woeg/ ben/ khet/ poed/ khiew/ q/
+return reverse heard_2_times clock=97 reach whole=8/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ khut/ pord/ khihw/ q/
+return reverse heard_4_times clock=97 reach whole=1/10 wrote=lev/ zluq/ lay/ lez/ wllg/ lin/ klut/ plrd/ khlhw/ q/
+return mixed_c whole=10/10 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
+return mixed_r whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
+return moves copy whole=26/32 items=101/136 wrote= e w a/| s i d e o/| k u n f j d p/| m b x/| j f r d i/| z/| k j n u/| d g q s/| n r b/| r v j v f f c/| o a n p/| d d r/|/| n m/| l s m i/| j o/| w/| u g m j/| s m d/| m d/| e v d e b o/| h/| d m/| j a l q u/| r c i k h b/| g b/| h h l i f j f/| m k/| e u n/| b p c o/| w u e/| f w v/
+return moves reverse whole=0/32 items=19/162 wrote=erse v h g q/|erse m g b v c/|erse r t/|erse h n v p x/|/|erse i x g/|erse s f e j b r|erse j t a l h s| n k m t/|erse w c j w q d|erse x z m k/|erse u p g m q h|erse g s b u j k|erse l w g w p g|erse v h v w t e|erse k j h u s o|erse h s z d w i|erse s c s l/|/|erse k b u c/|erse d w/| i/|erse p g m o/|erse l v e d d k|erse q h l z q/| z i g n/| a z/|/|erse o p/|erse c h g v z l|erse o r x m z/|erse m b o r n/
+return moves copy reach whole=0/32 items=0/136 wrote=    0 /|    0    o/|    0    j d p/|    0 /|    0    i/| z/|    0   /|    0   /|    0 /|    0    f f c/|    0   /| d d r/|/|    /|   s m i/|    /|0 /|    0   /|    0 /|    /|    0    b o/| h/|    /|    0    u/|    0    h b/|    /|    0    f j f/|    /|    0 /|    0   /|    0 /|    0 /
+return moves reverse reach whole=0/32 items=0/162 wrote=|||||||||||||||||||||||||||||||
