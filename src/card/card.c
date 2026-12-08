@@ -34,17 +34,21 @@ static struct {
     Result (*unhost)(void *);
     Result (*send)(u64, const void *, size_t, Handle);
     Result (*fetch)(void *, u64, size_t, Handle);
+    Result (*event)(Handle *, unsigned);
+    Result (*unevent)(Handle);
+    Result (*record)(Handle, Handle);
+    Result (*reached)(Handle);
 } cu;
 
 enum { MODULES = 16, PROCESSORS = 16 };                   /* CU_DEVICE_ATTRIBUTE_MULTIPROCESSOR_COUNT is 16 */
 
-enum { LANES = 64 };                                      /* kernels the stand-in can hold */
+enum { LANES = 64, MARKS = 16 };                          /* kernels the stand-in can hold; marks in flight at once */
 
 struct Card {
     void *library;                                        /* NULL for the stand-in */
     const CardLane *lane[LANES];
-    Handle context, module[MODULES];
-    u32 modules, processors;
+    Handle context, module[MODULES], mark[MARKS];
+    u32 modules, processors, marks;
     char name[128];
 };
 
@@ -63,7 +67,8 @@ static int bind(void *library) {
         {&cu.load, "cuModuleLoadData"}, {&cu.function, "cuModuleGetFunction"}, {&cu.alloc, "cuMemAlloc_v2"},
         {&cu.free, "cuMemFree_v2"}, {&cu.put, "cuMemcpyHtoD_v2"}, {&cu.get, "cuMemcpyDtoH_v2"}, {&cu.move, "cuMemcpyDtoD_v2"}, {&cu.launch, "cuLaunchKernel"},
         {&cu.wait, "cuCtxSynchronize"}, {&cu.error, "cuGetErrorString"}, {&cu.host, "cuMemAllocHost_v2"}, {&cu.unhost, "cuMemFreeHost"},
-        {&cu.send, "cuMemcpyHtoDAsync_v2"}, {&cu.fetch, "cuMemcpyDtoHAsync_v2"},
+        {&cu.send, "cuMemcpyHtoDAsync_v2"}, {&cu.fetch, "cuMemcpyDtoHAsync_v2"}, {&cu.event, "cuEventCreate"},
+        {&cu.unevent, "cuEventDestroy_v2"}, {&cu.record, "cuEventRecord"}, {&cu.reached, "cuEventSynchronize"},
     };
     for (size_t i = 0; i < sizeof table / sizeof *table; i++) {
         void *f = dlsym(library, table[i].symbol);
@@ -87,6 +92,7 @@ Card *card_open(const char **why) {
     check(cu.name(c->name, (int)sizeof c->name, device), "cuDeviceGetName");
     check(cu.attribute(&processors, PROCESSORS, device), "cuDeviceGetAttribute");
     check(cu.context(&c->context, 0, device), "cuCtxCreate");
+    for (u32 m = 0; m < MARKS; m++) check(cu.event(&c->mark[m], 2), "cuEventCreate"); /* CU_EVENT_DISABLE_TIMING */
     c->processors = (u32)processors;
     return c;
 }
@@ -104,6 +110,7 @@ Card *card_here(void) {
 void card_close(Card *c) {
     if (!c) return;
     if (!c->library) { free(c); return; }
+    for (u32 m = 0; m < MARKS; m++) check(cu.unevent(c->mark[m]), "cuEventDestroy");
     check(cu.destroy(c->context), "cuCtxDestroy");
     dlclose(c->library);
     free(c);
@@ -193,6 +200,16 @@ void card_fetch(Card *c, void *to, u64 at, size_t size) {
     if (!size) return;
     if (!c->library) memcpy(to, (const void *)(uintptr_t)at, size);
     else check(cu.fetch(to, at, size, NULL), "cuMemcpyDtoHAsync");
+}
+
+u32 card_mark(Card *c) {
+    u32 m = c->marks++ % MARKS;
+    if (c->library) check(cu.record(c->mark[m], NULL), "cuEventRecord");
+    return m;
+}
+
+void card_reached(Card *c, u32 mark) {
+    if (c->library) check(cu.reached(c->mark[mark % MARKS]), "cuEventSynchronize");
 }
 
 void card_wait(Card *c) {
