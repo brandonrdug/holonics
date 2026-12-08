@@ -32,7 +32,12 @@ void card_free(Card *c, u64 at);
 void card_put(Card *c, u64 at, const void *from, size_t size);
 void card_get(Card *c, void *to, u64 at, size_t size);
 void card_move(Card *c, u64 to, u64 from, size_t size);   /* within the card */
+void *card_host(Card *c, size_t size);                    /* the processor's memory the card copies from and into directly */
+void card_unhost(Card *c, void *p);
+void card_send(Card *c, u64 at, const void *from, size_t size); /* a copy to the card in the order of the launches, which does not
+                                                           * wait: `from`, the card's host memory, is read until the next card_wait */
+void card_fetch(Card *c, void *to, u64 at, size_t size);  /* a copy from the card in the same order: `to` holds it after card_wait */
 void card_launch(Card *c, const char *kernel, u32 blocks, u32 threads, void **args);
-void card_wait(Card *c);
+void card_wait(Card *c);                                  /* every launch and copy asked for is done */
 
 #endif
