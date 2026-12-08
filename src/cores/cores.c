@@ -9,17 +9,17 @@
 #include <stdlib.h>
 
 struct Crew {
-    u32 n, *cpu;
+    size_t n, *cpu;
     bool sleeps;                                 /* an idle core sleeps at once: it shares its core, or the sanitizer watches */
     pthread_t *thread;
     pthread_mutex_t lock;
     pthread_cond_t wake;
     atomic_uint gen, done, sleeping, risen, stop, spin; /* risen: sleepers up this phase; spin: pauses before a core sleeps */
-    Part *part; void *ctx; u32 parts;           /* the phase: its parts and what they work on */
+    Part *part; void *ctx; size_t parts;           /* the phase: its parts and what they work on */
     Weight *before;                              /* the weight of the parts before each, or none: every part weighs alike */
 };
 
-typedef struct { Crew *crew; u32 core; } Seat;
+typedef struct { Crew *crew; size_t core; } Seat;
 
 /* An idle core spins as long as a wake takes (the most one has taken, counted by the caller in the same pauses), so a phase within
  * it pays nothing and one after it pays the wake once more: the ski rental. Under the thread sanitizer every load of a shared word
@@ -40,53 +40,53 @@ static void pause_a_little(void) {
 #endif
 }
 
-static void pin(u32 cpu) {
+static void pin(size_t cpu) {
     cpu_set_t s;
     CPU_ZERO(&s);
     CPU_SET(cpu, &s);
     pthread_setaffinity_np(pthread_self(), sizeof s, &s);
 }
 
-static u32 first_sibling(u32 cpu) {               /* the lowest-numbered thread of cpu's physical core */
-    const char *form = "/sys/devices/system/cpu/cpu%u/topology/thread_siblings_list";
+static size_t first_sibling(size_t cpu) {               /* the lowest-numbered thread of cpu's physical core */
+    const char *form = "/sys/devices/system/cpu/cpu%zu/topology/thread_siblings_list";
     char path[snprintf(NULL, 0, form, cpu) + 1];      /* as long as the path is */
     FILE *f = (snprintf(path, sizeof path, form, cpu), fopen(path, "r"));
-    unsigned first = cpu;
+    size_t first = cpu;
     if (f) {
-        if (fscanf(f, "%u", &first) != 1) first = cpu;
+        if (fscanf(f, "%zu", &first) != 1) first = cpu;
         fclose(f);
     }
     return first;
 }
 
 /* Where core t's run of parts starts: the first part whose weight before it reaches t shares of the whole, by halving. */
-static u32 run_from(const Crew *c, u32 t) {
-    if (!c->before) return (u32)((u64)c->parts * t / c->n);
+static size_t run_from(const Crew *c, size_t t) {
+    size_t w = c->before ? c->before(c->ctx, c->parts) : c->parts, share = w / c->n * t + w % c->n * t / c->n; /* t shares of w, whole */
+    if (!c->before) return share;
     if (t == c->n) return c->parts;
-    u64 share = c->before(c->ctx, c->parts) * t / c->n;
-    u32 lo = 0, hi = c->parts;
+    size_t lo = 0, hi = c->parts;
     while (lo < hi) {
-        u32 mid = lo + (hi - lo) / 2;
+        size_t mid = lo + (hi - lo) / 2;
         if (c->before(c->ctx, mid) < share) lo = mid + 1;
         else hi = mid;
     }
     return lo;
 }
 
-static void work(Crew *c, u32 t) {
-    u32 from = run_from(c, t), to = run_from(c, t + 1);
+static void work(Crew *c, size_t t) {
+    size_t from = run_from(c, t), to = run_from(c, t + 1);
     if (from < to) c->part(c->ctx, t, from, to);
 }
 
 static void *sit(void *arg) {
     Seat *s = arg;
     Crew *c = s->crew;
-    u32 t = s->core, seen = 0;
+    size_t t = s->core, seen = 0;
     free(s);
     pin(c->cpu[t]);
     for (;;) {
-        u32 g;
-        for (u32 spin = 0; (g = atomic_load(&c->gen)) == seen; spin++) {
+        size_t g;
+        for (size_t spin = 0; (g = atomic_load(&c->gen)) == seen; spin++) {
             pause_a_little();
             if (!c->sleeps && spin < atomic_load_explicit(&c->spin, memory_order_relaxed)) continue;
             pthread_mutex_lock(&c->lock);           /* nothing to do for a while: sleep until the next phase */
@@ -103,23 +103,23 @@ static void *sit(void *arg) {
     }
 }
 
-Crew *crew_open(u32 want) {
+Crew *crew_open(size_t want) {
     cpu_set_t may;
     if (sched_getaffinity(0, sizeof may, &may)) { CPU_ZERO(&may); CPU_SET(0, &may); }
     Crew *c = calloc(1, sizeof *c);
     c->cpu = calloc(CPU_SETSIZE + (size_t)want, sizeof *c->cpu);
     if (!c->cpu) { fputs("cores: out of memory\n", stderr); exit(1); }
-    for (u32 cpu = 0; cpu < CPU_SETSIZE && (!want || c->n < want); cpu++)
+    for (size_t cpu = 0; cpu < CPU_SETSIZE && (!want || c->n < want); cpu++)
         if (CPU_ISSET(cpu, &may) && first_sibling(cpu) == cpu) c->cpu[c->n++] = cpu;
     if (!c->n) c->cpu[c->n++] = 0;
     c->sleeps = CHECKED_THREADS;
-    for (u32 cores = c->n; c->n < want; c->n++) c->cpu[c->n] = c->cpu[c->n % cores], c->sleeps = true; /* more than there are:
+    for (size_t cores = c->n; c->n < want; c->n++) c->cpu[c->n] = c->cpu[c->n % cores], c->sleeps = true; /* more than there are:
                                                   * round again, and a core idle sleeps at once, for the core it shares */
     c->thread = calloc(c->n, sizeof *c->thread);
     pthread_mutex_init(&c->lock, NULL);
     pthread_cond_init(&c->wake, NULL);
     pin(c->cpu[0]);
-    for (u32 t = 1; t < c->n; t++) {
+    for (size_t t = 1; t < c->n; t++) {
         Seat *s = malloc(sizeof *s);
         *s = (Seat){c, t};
         if (pthread_create(&c->thread[t], NULL, sit, s)) { fputs("cores: no thread\n", stderr); exit(1); }
@@ -127,13 +127,13 @@ Crew *crew_open(u32 want) {
     return c;
 }
 
-u32 crew_size(const Crew *c) { return c ? c->n : 1; }
+size_t crew_size(const Crew *c) { return c ? c->n : 1; }
 
-u32 crew_cpu(const Crew *c, u32 core) { return c ? c->cpu[core] : 0; }
+size_t crew_cpu(const Crew *c, size_t core) { return c ? c->cpu[core] : 0; }
 
-void crew_run(Crew *c, u32 parts, Part *part, void *ctx) { crew_weighed(c, parts, NULL, part, ctx); }
+void crew_run(Crew *c, size_t parts, Part *part, void *ctx) { crew_weighed(c, parts, NULL, part, ctx); }
 
-void crew_weighed(Crew *c, u32 parts, Weight *before, Part *part, void *ctx) {
+void crew_weighed(Crew *c, size_t parts, Weight *before, Part *part, void *ctx) {
     if (!c || c->n == 1 || parts < 2) { part(ctx, 0, 0, parts); return; }
     c->part = part, c->ctx = ctx, c->parts = parts, c->before = before;
     atomic_store(&c->done, 0u), atomic_store(&c->risen, 0u);
@@ -157,7 +157,7 @@ void crew_close(Crew *c) {
     pthread_mutex_lock(&c->lock);
     pthread_cond_broadcast(&c->wake);
     pthread_mutex_unlock(&c->lock);
-    for (u32 t = 1; t < c->n; t++) pthread_join(c->thread[t], NULL);
+    for (size_t t = 1; t < c->n; t++) pthread_join(c->thread[t], NULL);
     pthread_mutex_destroy(&c->lock);
     pthread_cond_destroy(&c->wake);
     free(c->thread), free(c->cpu), free(c);

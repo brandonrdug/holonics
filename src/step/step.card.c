@@ -8,7 +8,7 @@
 #include "step/wiring.h"
 
 KERNEL step_orders(Orders o) {
-    u32 g = thread_index();
+    reg g = thread_index();
     if (g >= o.contacts) return;
     Wiring k = wire_get(&o.ws, o.W, o.contact[g]);
     wire_orders(&k, &o.s, o.R, o.order + o.from[g], o.from[g + 1] - o.from[g]);
@@ -16,20 +16,20 @@ KERNEL step_orders(Orders o) {
 }
 
 KERNEL step_deals(Deals d) {
-    u32 p = thread_index();
+    reg p = thread_index();
     if (p >= d.piles) return;
     Wiring k = wire_get(&d.ws, d.W, d.contact[p]);
-    d.ln[p] = wire_deal(&k, &d.s, d.R + (u64)k.first * d.s.words, d.count[p], d.landed + d.lfrom[p], d.from + d.lfrom[p]);
+    d.ln[p] = wire_word(wire_deal(&k, &d.s, d.R + (size_t)k.first * d.s.words, d.count[p], d.landed + d.lfrom[p], d.from + d.lfrom[p]), "a pile's landings");
     wire_set(&d.ws, d.W, d.contact[p], &k);
 }
 
 KERNEL step_judges(Judges j) {
-    u32 p = thread_index();
+    reg p = thread_index();
     if (p >= j.piles || !j.cn[p]) return;               /* a contact judged nowhere stays as it is */
     Wiring k = wire_get(&j.ws, j.W, j.contact[p]);
-    for (u32 e = j.cfrom[p]; e < j.cfrom[p] + j.cn[p]; e++) {
+    for (reg e = j.cfrom[p]; e < j.cfrom[p] + j.cn[p]; e++) {
         const Brush *b = &j.came[e];
-        if (j.learn) wire_judge(&k, &j.s, j.R + (u64)k.first * j.s.words, j.landed + j.lfrom[p], j.ln[p], b->ring, b->len, b->world, b->at);
+        if (j.learn) wire_judge(&k, &j.s, j.R + (size_t)k.first * j.s.words, j.landed + j.lfrom[p], j.ln[p], b->ring, b->len, b->world, b->at);
         j.after[e] = wire_view(&k);
     }
     wire_set(&j.ws, j.W, j.contact[p], &k);
@@ -37,20 +37,20 @@ KERNEL step_judges(Judges j) {
 }
 
 KERNEL step_wears(Wears o) {
-    u32 g = thread_index();
+    reg g = thread_index();
     if (g >= o.contacts) return;
     Wiring k = wire_get(&o.ws, o.W, o.contact[g]);
-    for (u32 e = o.from[g]; e < o.from[g + 1]; e++) {
+    for (reg e = o.from[g]; e < o.from[g + 1]; e++) {
         const Landing *l = &o.seen[e];
         const Brush *b = &o.brush[l->ring];
-        wire_wear(&k, &o.s, o.R + (u64)k.first * o.s.words, l, 1, l->ring, b->len, b->world, b->at);
+        wire_wear(&k, &o.s, o.R + (size_t)k.first * o.s.words, l, 1, l->ring, b->len, b->world, b->at);
     }
     wire_set(&o.ws, o.W, o.contact[g], &k);
     o.view[g] = wire_view(&k);
 }
 
 KERNEL step_relays(Relays r) {
-    u32 j = thread_index();
+    reg j = thread_index();
     if (j < r.records) wire_relay(&r, j);
 }
 

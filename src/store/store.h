@@ -21,19 +21,19 @@ typedef struct Store Store;
 
 Store *store_new(const char *path, Crew *crew, const char **why); /* a store to write; NULL, with the reason, if the file exists
                                                         * or cannot be made; the crew's cores pack it, a run of chunks each */
-void store_put(Store *s, const char *name, u64 n, const void *first, size_t stride, size_t size); /* n values of `size` octets,
+void store_put(Store *s, const char *name, size_t n, const void *first, size_t stride, size_t size); /* n values of `size` octets,
                                                         * `stride` apart; they are read when the store is closed */
-u64 store_close(Store *s);                              /* the head and the values written; returns the file's octets */
+size_t store_close(Store *s);                              /* the head and the values written; returns the file's octets */
 
 Store *store_open(const char *path, Crew *crew, const char **why); /* a store to read, whole; NULL, with the reason, if it is not
                                                         * one; the crew's cores unpack it */
-u64 store_count(const Store *s, const char *name);      /* how many values the tensor holds; it must be there */
-u64 store_width(const Store *s, const char *name);      /* the binary places each takes */
-u32 store_tensors(const Store *s);                      /* how many tensors it holds; the j-th, in the order of the head: */
-const char *store_tensor(const Store *s, u32 j, u64 *n, u64 *width, size_t *octets); /* its name, values, width, and the
+size_t store_count(const Store *s, const char *name);      /* how many values the tensor holds; it must be there */
+size_t store_width(const Store *s, const char *name);      /* the binary places each takes */
+size_t store_tensors(const Store *s);                      /* how many tensors it holds; the j-th, in the order of the head: */
+const char *store_tensor(const Store *s, size_t j, size_t *n, size_t *width, size_t *octets); /* its name, values, width, and the
                                                         * octets each was kept in */
-void store_get(Store *s, const char *name, u64 n, void *first, size_t stride, size_t size); /* its n values, into `size`
+void store_get(Store *s, const char *name, size_t n, void *first, size_t stride, size_t size); /* its n values, into `size`
                                                         * octets each, `stride` apart */
-u64 store_end(Store *s);                                /* the reading done; returns the file's octets */
+size_t store_end(Store *s);                                /* the reading done; returns the file's octets */
 
 #endif

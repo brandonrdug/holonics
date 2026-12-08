@@ -10,7 +10,7 @@
 #include <unistd.h>
 
 const char *net_trip;
-static u64 trips;
+static size_t trips;
 
 #define PUT(s, name, pool, count, field) store_put((s), (name), (count), (pool) ? (const void *)&(pool)[0].field : NULL, sizeof *(pool), sizeof (pool)[0].field)
 #define GET(s, name, pool, count, field) store_get((s), (name), (count), (pool) ? (void *)&(pool)[0].field : NULL, sizeof *(pool), sizeof (pool)[0].field)
@@ -19,38 +19,38 @@ static u64 trips;
 #define ALL(s, name, n, p) store_put((s), (name), (n), (p), sizeof *(p), sizeof *(p))   /* n values lying side by side */
 #define ALL_GET(s, name, n, p) store_get((s), (name), (n), (p), sizeof *(p), sizeof *(p))
 
-static void *pool(u64 n, size_t size) {
+static void *pool(size_t n, size_t size) {
     void *p = calloc(n ? (size_t)n : 1, size);
     if (!p) { fputs("step: out of memory\n", stderr); exit(1); }
     return p;
 }
 
-static u32 fits(u64 n, const char *what) {      /* a pool's length, which the network keeps in a word */
+static size_t fits(size_t n, const char *what) {      /* a pool's length, which the network keeps in a word */
     if (n > UINT32_MAX) refuse(what);
-    return (u32)n;
+    return (size_t)n;
 }
 
-u64 net_store(Net *n, const char *path) {
+size_t net_store(Net *n, const char *path) {
     const char *why;
     Store *s = store_new(path, n->crew, &why);
     if (!s) fprintf(stderr, "step: %s: %s\n", path, why), exit(1);
     net_home(n);
-    u32 R = n->nrings, P = n->nplaces, nt = 0;
+    size_t R = n->nrings, P = n->nplaces, nt = 0;
     size_t nw = 0, nr = 0;
-    for (u32 r = 0; r < R; r++) nw += n->ring[r].wait.n, nr += n->ring[r].road.n, nt += n->ring[r].turns.n;
+    for (size_t r = 0; r < R; r++) nw += n->ring[r].wait.n, nr += n->ring[r].road.n, nt += n->ring[r].turns.n;
     size_t *waits = pool(R, sizeof *waits), *roads = pool(R, sizeof *roads), *spare = pool(R, sizeof *spare);
-    u32 *limbs = pool(R, sizeof *limbs);
+    size_t *limbs = pool(R, sizeof *limbs);
     Wait *wait = pool(nw, sizeof *wait);
     Road *road = pool(nr, sizeof *road);
     Place *place = pool(P, sizeof *place);
-    u64 *turn = pool(nt, sizeof *turn);
+    size_t *turn = pool(nt, sizeof *turn);
     Pile *queue = pool(n->inflight, sizeof *queue);
     for (size_t r = 0, a = 0, b = 0, c = 0; r < R; r++) { /* each ring's pools read whole, one after another; room no place holds
                                                   * is nought */
         const Ring *g = &n->ring[r];
         waits[r] = g->wait.n, roads[r] = g->road.n, spare[r] = g->spare, limbs[r] = g->turns.n;
         for (size_t e = 0; e < g->wait.n; e++) wait[a + e] = net_wait(n, r, e);
-        for (u32 j = 0; j < g->len; j++) {
+        for (size_t j = 0; j < g->len; j++) {
             Place x = place[g->base + j] = net_place(n, r, j);
             for (size_t e = x.road; e < x.road + x.roads; e++) road[b + e] = (Road){field_of(&g->road, e, ROAD_INTO), field_of(&g->road, e, ROAD_OUT)};
         }
@@ -61,7 +61,7 @@ u64 net_store(Net *n, const char *path) {
     net_unpacked(n, reach);
     Wiring *wiring = pool(n->ncontacts, sizeof *wiring);
     net_unwired(n, wiring);
-    for (u32 j = 0; j < n->inflight; j++) queue[j] = n->queue[(n->head + j) & (n->queuecap - 1)];
+    for (size_t j = 0; j < n->inflight; j++) queue[j] = n->queue[(n->head + j) & (n->queuecap - 1)];
     WORD(s, "net.learn", n->learn), WORD(s, "net.frames", n->frames), WORD(s, "net.regions", n->regions);
     WORD(s, "net.defer", n->defer), WORD(s, "net.segno", n->segno), WORD(s, "net.piles", n->piles);
     WORD(s, "net.segments", n->segments), WORD(s, "net.widest", n->widest), WORD(s, "net.rings", n->rings);
@@ -72,7 +72,7 @@ u64 net_store(Net *n, const char *path) {
     ALL(s, "ring.waits", R, waits), ALL(s, "ring.spare", R, spare), ALL(s, "ring.roads", R, roads);
     PUT(s, "wait.from", wait, nw, from), PUT(s, "wait.count", wait, nw, count), PUT(s, "wait.next", wait, nw, next);
     PUT(s, "road.into", road, nr, into), PUT(s, "road.out", road, nr, out);
-    u32 C = n->ncontacts;
+    size_t C = n->ncontacts;
     PUT(s, "place.lying", place, P, lying), PUT(s, "place.stray", place, P, stray), PUT(s, "place.out", place, P, out);
     PUT(s, "place.since", place, P, since), PUT(s, "place.wait", place, P, wait), PUT(s, "place.road", place, P, road);
     PUT(s, "place.roads", place, P, roads);
@@ -81,7 +81,7 @@ u64 net_store(Net *n, const char *path) {
     PUT(s, "wiring.first", wiring, C, first), PUT(s, "wiring.n", wiring, C, n), PUT(s, "wiring.cap", wiring, C, cap);
     PUT(s, "wiring.i", wiring, C, i), PUT(s, "wiring.held", wiring, C, held), WORD(s, "net.framed", n->framed);
     PUT(s, "wiring.deepest", wiring, C, deepest), PUT(s, "wiring.changed", wiring, C, changed), WORD(s, "net.counting", n->counting);
-    u32 Q = n->nreach;
+    size_t Q = n->nreach;
     PUT(s, "reach.ring", reach, Q, ring), PUT(s, "reach.at", reach, Q, at), PUT(s, "reach.depth", reach, Q, depth);
     PUT(s, "reach.gap", reach, Q, gap), PUT(s, "reach.noted", reach, Q, noted), PUT(s, "reach.taken", reach, Q, taken);
     PUT(s, "reach.joined", reach, Q, joined);    /* a slot is none between steps */
@@ -89,27 +89,27 @@ u64 net_store(Net *n, const char *path) {
     PUT(s, "pend.contact", n->pend, n->npend, contact), PUT(s, "pend.from", n->pend, n->npend, from), PUT(s, "pend.n", n->pend, n->npend, n);
     PUT(s, "pool.ring", n->pool, n->npool, ring), PUT(s, "pool.at", n->pool, n->npool, at), PUT(s, "pool.count", n->pool, n->npool, count);
     ALL(s, "seen", n->nseen, n->seen);
-    u64 octets = store_close(s);
+    size_t octets = store_close(s);
     free(waits), free(roads), free(spare), free(limbs), free(wait), free(road), free(place), free(turn), free(queue), free(reach), free(wiring);
     return octets;
 }
 
-u64 net_load(Net *n, const char *path) {
+size_t net_load(Net *n, const char *path) {
     const char *why;
     Store *s = store_open(path, net_crew, &why);
     if (!s) fprintf(stderr, "step: %s: %s\n", path, why), exit(1);
-    u32 learn;
+    size_t learn;
     READ(s, "net.learn", learn);
     net_init(n, learn);
     READ(s, "net.frames", n->frames), READ(s, "net.regions", n->regions), READ(s, "net.defer", n->defer), READ(s, "net.segno", n->segno);
     READ(s, "net.piles", n->piles), READ(s, "net.segments", n->segments), READ(s, "net.widest", n->widest), READ(s, "net.rings", n->rings);
-    u32 R = fits(store_count(s, "ring.base"), "the rings"), nt = fits(store_count(s, "turn.limb"), "a ring's turns");
+    size_t R = fits(store_count(s, "ring.base"), "the rings"), nt = fits(store_count(s, "turn.limb"), "a ring's turns");
     size_t nw = store_count(s, "wait.from"), nr = store_count(s, "road.into");
     size_t *waits = pool(R, sizeof *waits), *roads = pool(R, sizeof *roads), *spare = pool(R, sizeof *spare);
-    u32 *limbs = pool(R, sizeof *limbs);
+    size_t *limbs = pool(R, sizeof *limbs);
     Wait *wait = pool(nw, sizeof *wait);
     Road *road = pool(nr, sizeof *road);
-    u64 *turn = pool(nt, sizeof *turn);
+    size_t *turn = pool(nt, sizeof *turn);
     n->ring = pool(R, sizeof *n->ring), n->nrings = n->ringcap = R;
     GET(s, "ring.base", n->ring, R, base), GET(s, "ring.len", n->ring, R, len), GET(s, "ring.brush", n->ring, R, brush);
     GET(s, "ring.start", n->ring, R, start), GET(s, "ring.world", n->ring, R, world), GET(s, "ring.first", n->ring, R, first);
@@ -118,7 +118,7 @@ u64 net_load(Net *n, const char *path) {
     ALL_GET(s, "ring.waits", R, waits), ALL_GET(s, "ring.spare", R, spare), ALL_GET(s, "ring.roads", R, roads);
     GET(s, "wait.from", wait, nw, from), GET(s, "wait.count", wait, nw, count), GET(s, "wait.next", wait, nw, next);
     GET(s, "road.into", road, nr, into), GET(s, "road.out", road, nr, out);
-    u32 P = fits(store_count(s, "place.lying"), "the places"), C = fits(store_count(s, "contact.ring"), "the contacts");
+    size_t P = fits(store_count(s, "place.lying"), "the places"), C = fits(store_count(s, "contact.ring"), "the contacts");
     Place *place = pool(P, sizeof *place);
     GET(s, "place.lying", place, P, lying), GET(s, "place.stray", place, P, stray), GET(s, "place.out", place, P, out);
     GET(s, "place.since", place, P, since), GET(s, "place.wait", place, P, wait), GET(s, "place.road", place, P, road);
@@ -129,7 +129,7 @@ u64 net_load(Net *n, const char *path) {
         if (a + waits[r] > nw || b + roads[r] > nr || c + limbs[r] > nt || g->base + g->len > P) fprintf(stderr, "step: %s: a ring's pools pass their tensors\n", path), exit(1);
         g->place = records_of(PLACE_FIELDS, PLACE_NONE), g->wait = records_of(WAIT_FIELDS, WAIT_NONE), g->road = records_of(ROAD_FIELDS, ROAD_NONE);
         records_add(&g->place, g->len), records_add(&g->wait, waits[r]), records_add(&g->road, roads[r]), g->spare = spare[r];
-        for (u32 j = 0; j < g->len; j++) {
+        for (size_t j = 0; j < g->len; j++) {
             Place x = place[g->base + j];
             size_t v[PLACE_FIELDS] = {x.lying, x.stray, x.out, x.since, x.wait, x.road, x.roads};
             for (size_t f = 0; f < PLACE_FIELDS; f++) field_put(&g->place, j, f, v[f]);
@@ -149,13 +149,13 @@ u64 net_load(Net *n, const char *path) {
     GET(s, "wiring.i", wiring, C, i), GET(s, "wiring.held", wiring, C, held), READ(s, "net.framed", n->framed);
     GET(s, "wiring.deepest", wiring, C, deepest), GET(s, "wiring.changed", wiring, C, changed), READ(s, "net.counting", n->counting);
     if (n->counting) n->passed = pool(C, sizeof *n->passed), n->passedcap = C, ALL_GET(s, "contact.passed", C, n->passed);
-    u32 Q = fits(store_count(s, "reach.ring"), "the reach pool");
+    size_t Q = fits(store_count(s, "reach.ring"), "the reach pool");
     Reach *reach = pool(Q, sizeof *reach);
     GET(s, "reach.ring", reach, Q, ring), GET(s, "reach.at", reach, Q, at), GET(s, "reach.depth", reach, Q, depth);
     GET(s, "reach.gap", reach, Q, gap), GET(s, "reach.noted", reach, Q, noted), GET(s, "reach.taken", reach, Q, taken);
     GET(s, "reach.joined", reach, Q, joined);
-    u32 F = fits(store_count(s, "queue.contact"), "the piles in flight");
-    n->queuecap = F ? (u32)stdc_bit_ceil(F) : 0, n->head = 0, n->inflight = F;
+    size_t F = fits(store_count(s, "queue.contact"), "the piles in flight");
+    n->queuecap = F ? (size_t)stdc_bit_ceil(F) : 0, n->head = 0, n->inflight = F;
     n->queue = F ? pool(n->queuecap, sizeof *n->queue) : NULL;
     GET(s, "queue.contact", n->queue, F, contact), GET(s, "queue.count", n->queue, F, count);
     n->npend = n->pendcap = fits(store_count(s, "pend.contact"), "the piles pending"), n->pend = pool(n->npend, sizeof *n->pend);
@@ -164,7 +164,7 @@ u64 net_load(Net *n, const char *path) {
     GET(s, "pool.ring", n->pool, n->npool, ring), GET(s, "pool.at", n->pool, n->npool, at), GET(s, "pool.count", n->pool, n->npool, count);
     n->nseen = n->seencap = fits(store_count(s, "seen"), "the places seen"), n->seen = pool(n->nseen, sizeof *n->seen);
     ALL_GET(s, "seen", n->nseen, n->seen);
-    u64 octets = store_end(s);
+    size_t octets = store_end(s);
     net_wired(n, wiring);
     net_packed(n, reach, Q);
     free(waits), free(roads), free(spare), free(limbs), free(wait), free(road), free(place), free(turn), free(reach), free(wiring);

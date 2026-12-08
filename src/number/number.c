@@ -8,7 +8,7 @@
 
 typedef unsigned __int128 u128;   /* one product of two places, or a place carried into the next */
 
-static void reserve(Count *x, u32 need) { x->limb = room_for(x->limb, &x->cap, need, sizeof *x->limb); }
+static void reserve(Count *x, size_t need) { x->limb = room_for(x->limb, &x->cap, need, sizeof *x->limb); }
 
 static void trim(Count *x) { while (x->n && !x->limb[x->n - 1]) x->n--; }
 
@@ -16,7 +16,7 @@ static void take(Count *z, Count *t) { free(z->limb); *z = *t; }   /* z becomes 
 
 void count_free(Count *x) { free(x->limb); *x = (Count){0}; }
 
-void count_of(Count *x, u64 v) {
+void count_of(Count *x, size_t v) {
     x->n = 0;
     if (v) reserve(x, 1), x->limb[0] = v, x->n = 1;
 }
@@ -28,18 +28,18 @@ void count_copy(Count *z, const Count *a) {
     z->n = a->n;
 }
 
-u64 count_width(const Count *x) {
+size_t count_width(const Count *x) {
     if (!x->n) return 0;
-    u64 w = 64 * (u64)(x->n - 1);
-    for (u64 top = x->limb[x->n - 1]; top; top >>= 1) w++;
+    size_t w = SPAN_PLACES * (size_t)(x->n - 1);
+    for (size_t top = x->limb[x->n - 1]; top; top >>= 1) w++;
     return w;
 }
 
-int count_bit(const Count *x, u64 k) { return k / 64 < x->n ? (int)(x->limb[k / 64] >> (k % 64) & 1) : 0; }
+int count_bit(const Count *x, size_t k) { return k / SPAN_PLACES < x->n ? (int)(x->limb[k / SPAN_PLACES] >> (k % SPAN_PLACES) & 1) : 0; }
 
 Way count_order(const Count *a, const Count *b) {
     if (a->n != b->n) return a->n < b->n ? BELOW : ABOVE;
-    for (u32 i = a->n; i--;)
+    for (size_t i = a->n; i--;)
         if (a->limb[i] != b->limb[i]) return a->limb[i] < b->limb[i] ? BELOW : ABOVE;
     return SAME;
 }
@@ -49,9 +49,9 @@ void count_add(Count *z, const Count *a, const Count *b) {
     if (a->n < b->n) { const Count *t = a; a = b, b = t; }
     Count s = {0};
     reserve(&s, a->n + 1);
-    u64 carry = 0;
-    for (u32 i = 0; i < a->n; i++) {
-        u64 x = a->limb[i], y = i < b->n ? b->limb[i] : 0, t = x + y, c = t < x, u = t + carry;
+    size_t carry = 0;
+    for (size_t i = 0; i < a->n; i++) {
+        size_t x = a->limb[i], y = i < b->n ? b->limb[i] : 0, t = x + y, c = t < x, u = t + carry;
         c += u < t;
         s.limb[i] = u, carry = c;
     }
@@ -59,10 +59,10 @@ void count_add(Count *z, const Count *a, const Count *b) {
     trim(&s), take(z, &s);
 }
 
-void count_add_small(Count *z, u64 k) {
+void count_add_small(Count *z, size_t k) {
     reserve(z, z->n + 1);
-    for (u32 i = 0; k && i < z->n; i++) {
-        u64 t = z->limb[i] + k;
+    for (size_t i = 0; k && i < z->n; i++) {
+        size_t t = z->limb[i] + k;
         k = t < k, z->limb[i] = t;
     }
     if (k) z->limb[z->n++] = k;
@@ -74,9 +74,9 @@ void count_difference(Count *z, Way *way, const Count *a, const Count *b) {
     if (*way == BELOW) { const Count *t = a; a = b, b = t; }
     Count s = {0};
     reserve(&s, a->n);
-    u64 borrow = 0;
-    for (u32 i = 0; i < a->n; i++) {
-        u64 x = a->limb[i], y = i < b->n ? b->limb[i] : 0, t = x - y, c = x < y, u = t - borrow;
+    size_t borrow = 0;
+    for (size_t i = 0; i < a->n; i++) {
+        size_t x = a->limb[i], y = i < b->n ? b->limb[i] : 0, t = x - y, c = x < y, u = t - borrow;
         c += t < borrow;
         s.limb[i] = u, borrow = c;
     }
@@ -87,14 +87,14 @@ void count_difference(Count *z, Way *way, const Count *a, const Count *b) {
 /* A product: every place of a by every place of b; the widths add. */
 void count_multiply(Count *z, const Count *a, const Count *b) {
     Count s = {0};
-    u32 n = a->n + b->n;
+    size_t n = a->n + b->n;
     reserve(&s, n);
     if (n) memset(s.limb, 0, (size_t)n * sizeof *s.limb);
-    for (u32 i = 0; i < a->n; i++) {
-        u64 carry = 0;
-        for (u32 j = 0; j < b->n; j++) {
+    for (size_t i = 0; i < a->n; i++) {
+        size_t carry = 0;
+        for (size_t j = 0; j < b->n; j++) {
             u128 p = (u128)a->limb[i] * b->limb[j] + s.limb[i + j] + carry;
-            s.limb[i + j] = (u64)p, carry = (u64)(p >> 64);
+            s.limb[i + j] = (size_t)p, carry = (size_t)(p >> SPAN_PLACES);
         }
         s.limb[i + b->n] = carry;
     }
@@ -103,22 +103,22 @@ void count_multiply(Count *z, const Count *a, const Count *b) {
 }
 
 /* A release of k binary places: what is above them and what is below, both kept. */
-void count_release(Count *q, Count *r, const Count *x, u64 k) {
-    u64 whole = k / 64;
-    u32 part = (u32)(k % 64);
+void count_release(Count *q, Count *r, const Count *x, size_t k) {
+    size_t whole = k / SPAN_PLACES;
+    size_t part = (size_t)(k % SPAN_PLACES);
     Count Q = {0}, R = {0};
-    u64 rn = whole + (part != 0);
+    size_t rn = whole + (part != 0);
     if (rn > x->n) rn = x->n;
-    reserve(&R, (u32)rn);
+    reserve(&R, (size_t)rn);
     if (rn) memcpy(R.limb, x->limb, (size_t)rn * sizeof *x->limb);
-    if (part && whole < x->n) R.limb[whole] &= ((u64)1 << part) - 1;
-    R.n = (u32)rn;
+    if (part && whole < x->n) R.limb[whole] &= ((size_t)1 << part) - 1;
+    R.n = (size_t)rn;
     if (whole < x->n) {
-        u32 qn = x->n - (u32)whole;
+        size_t qn = x->n - (size_t)whole;
         reserve(&Q, qn);
-        for (u32 i = 0; i < qn; i++) {
-            u64 at = whole + i, lo = x->limb[at] >> part;
-            u64 hi = part && at + 1 < x->n ? x->limb[at + 1] << (64 - part) : 0;
+        for (size_t i = 0; i < qn; i++) {
+            size_t at = whole + i, lo = x->limb[at] >> part;
+            size_t hi = part && at + 1 < x->n ? x->limb[at + 1] << (SPAN_PLACES - part) : 0;
             Q.limb[i] = lo | hi;
         }
         Q.n = qn;
@@ -129,10 +129,10 @@ void count_release(Count *q, Count *r, const Count *x, u64 k) {
 
 static void shift_in(Count *x, int bit) {   /* x 2 + bit */
     reserve(x, x->n + 1);
-    u64 c = (u64)bit;
-    for (u32 i = 0; i < x->n; i++) {
-        u64 v = x->limb[i];
-        x->limb[i] = v << 1 | c, c = v >> 63;
+    size_t c = (size_t)bit;
+    for (size_t i = 0; i < x->n; i++) {
+        size_t v = x->limb[i];
+        x->limb[i] = v << 1 | c, c = v >> (SPAN_PLACES - 1);
     }
     x->limb[x->n++] = c;
     trim(x);
@@ -145,38 +145,38 @@ void count_divide(Count *q, Count *r, const Count *x, const Count *m) {
     reserve(&Q, x->n);
     if (x->n) memset(Q.limb, 0, (size_t)x->n * sizeof *Q.limb);
     Q.n = x->n;
-    for (u64 k = count_width(x); k--;) {
+    for (size_t k = count_width(x); k--;) {
         shift_in(&R, count_bit(x, k));
         if (count_order(&R, m) != BELOW) {
             Way way;
             count_difference(&R, &way, &R, m);
-            Q.limb[k / 64] |= (u64)1 << (k % 64);
+            Q.limb[k / SPAN_PLACES] |= (size_t)1 << (k % SPAN_PLACES);
         }
     }
     trim(&Q);
     take(q, &Q), take(r, &R);
 }
 
-static u64 divide_small(Count *q, const Count *x, u64 m) {   /* q = x over m, returning the remainder; q may be x */
-    u64 r = 0;
-    for (u32 i = x->n; i--;) {
-        u128 v = (u128)r << 64 | x->limb[i];
-        if (q) q->limb[i] = (u64)(v / m);
-        r = (u64)(v % m);
+static size_t divide_small(Count *q, const Count *x, size_t m) {   /* q = x over m, returning the remainder; q may be x */
+    size_t r = 0;
+    for (size_t i = x->n; i--;) {
+        u128 v = (u128)r << SPAN_PLACES | x->limb[i];
+        if (q) q->limb[i] = (size_t)(v / m);
+        r = (size_t)(v % m);
     }
     if (q) trim(q);
     return r;
 }
 
-u64 count_modulo_small(const Count *x, u64 m) { return divide_small(NULL, x, m); }
+size_t count_modulo_small(const Count *x, size_t m) { return divide_small(NULL, x, m); }
 
 size_t count_decimal(char *out, size_t size, const Count *x) { /* ten, the reader's radix: a digit a division, the lowest first */
     Count t = {0};
     char *d = NULL;
-    u32 n = 0, cap = 0;
+    size_t n = 0, cap = 0;
     count_copy(&t, x);
     do d = room_for(d, &cap, n + 1, 1), d[n++] = (char)('0' + divide_small(&t, &t, 10)); while (t.n);
-    for (u32 i = 0; i < n && i + 1 < size; i++) out[i] = d[n - 1 - i];
+    for (size_t i = 0; i < n && i + 1 < size; i++) out[i] = d[n - 1 - i];
     if (size) out[n < size ? n : size - 1] = 0;
     count_free(&t), free(d);
     return n;
@@ -190,7 +190,7 @@ size_t count_decimal(char *out, size_t size, const Count *x) { /* ten, the reade
  * A twisted ring Z/(2^n + 1) comes back turned, so two of its turns make a ring of 2n places: 2^2n - 1 = (2^n + 1)(2^n - 1). It folds
  * by 2n as a ring does, counting 2^n - 1 of its own turns for each, and then takes its last half turn: y = d1 2^n + d0 =
  * d1 (2^n + 1) + d0 - d1, borrowing one turn when d1 is the larger. No sign enters: the half turn is a comparison and a crossing. */
-void count_close(Count *winding, Count *residue, const Count *x, Edge e, u32 n) {
+void count_close(Count *winding, Count *residue, const Count *x, Edge e, size_t n) {
     Count w = {0}, y = {0}, h = {0}, l = {0}, t = {0};
     Way way;
     count_copy(&y, x);
@@ -199,14 +199,14 @@ void count_close(Count *winding, Count *residue, const Count *x, Edge e, u32 n) 
     } else if (e == RING) {
         while (count_width(&y) > n) count_release(&h, &l, &y, n), count_add(&w, &w, &h), count_add(&y, &h, &l);
         int full = count_width(&y) == n;
-        for (u32 k = 0; k < n && full; k++) full = count_bit(&y, k);
+        for (size_t k = 0; k < n && full; k++) full = count_bit(&y, k);
         if (full) count_add_small(&w, 1), count_of(&y, 0);
     } else {
         Count ones = {0}, one = {0};
         count_of(&one, 1);
-        for (u32 k = 0; k < n; k++) shift_in(&ones, 1);                 /* 2^n - 1 */
-        while (count_width(&y) > 2 * (u64)n)
-            count_release(&h, &l, &y, 2 * (u64)n), count_multiply(&t, &h, &ones), count_add(&w, &w, &t), count_add(&y, &h, &l);
+        for (size_t k = 0; k < n; k++) shift_in(&ones, 1);                 /* 2^n - 1 */
+        while (count_width(&y) > 2 * (size_t)n)
+            count_release(&h, &l, &y, 2 * (size_t)n), count_multiply(&t, &h, &ones), count_add(&w, &w, &t), count_add(&y, &h, &l);
         count_release(&h, &l, &y, n);                                      /* y = h 2^n + l */
         if (count_order(&l, &h) != BELOW) {
             count_add(&w, &w, &h), count_difference(&y, &way, &l, &h);
@@ -223,29 +223,29 @@ void count_close(Count *winding, Count *residue, const Count *x, Edge e, u32 n) 
     take(winding, &w), take(residue, &y);
 }
 
-static u64 gcd(u64 a, u64 b) {
-    while (b) { u64 t = a % b; a = b, b = t; }
+static size_t gcd(size_t a, size_t b) {
+    while (b) { size_t t = a % b; a = b, b = t; }
     return a;
 }
 
-int residues_coprime(const u64 *m, u32 k) {
-    for (u32 i = 0; i < k; i++)
-        for (u32 j = i + 1; j < k; j++)
+int residues_coprime(const size_t *m, size_t k) {
+    for (size_t i = 0; i < k; i++)
+        for (size_t j = i + 1; j < k; j++)
             if (gcd(m[i], m[j]) != 1) return 0;
     return 1;
 }
 
-void residues_of(u64 *r, const Count *x, const u64 *m, u32 k) {
-    for (u32 i = 0; i < k; i++) r[i] = count_modulo_small(x, m[i]);
+void residues_of(size_t *r, const Count *x, const size_t *m, size_t k) {
+    for (size_t i = 0; i < k; i++) r[i] = count_modulo_small(x, m[i]);
 }
 
-static u64 mulmod(u64 a, u64 b, u64 m) { return (u64)((u128)a * b % m); }
+static size_t mulmod(size_t a, size_t b, size_t m) { return (size_t)((u128)a * b % m); }
 
 /* The inverse of a on a ring of m places, by Euclid's algorithm with its coefficients kept on the ring, so none goes below nought. */
-static u64 inverse(u64 a, u64 m) {
-    u64 r0 = m, r1 = a % m, t0 = 0, t1 = 1;
+static size_t inverse(size_t a, size_t m) {
+    size_t r0 = m, r1 = a % m, t0 = 0, t1 = 1;
     while (r1) {
-        u64 q = r0 / r1, r2 = r0 - q * r1, t2 = (t0 + m - mulmod(q % m, t1, m)) % m;
+        size_t q = r0 / r1, r2 = r0 - q * r1, t2 = (t0 + m - mulmod(q % m, t1, m)) % m;
         r0 = r1, r1 = r2, t0 = t1, t1 = t2;
     }
     return t0;
@@ -253,17 +253,17 @@ static u64 inverse(u64 a, u64 m) {
 
 /* Joining residues (Garner): the count is c0 + m0 (c1 + m1 (c2 + ...)), a mixed-radix numeral whose radices are the rings. Each digit
  * is what ring i still lacks, carried round its ring by the inverse of the rings before it. */
-void residues_join(Count *x, const u64 *r, const u64 *m, u32 k) {
-    u64 *c = resized(NULL, k, sizeof *c);
-    for (u32 i = 0; i < k; i++) {
-        u64 v = 0, p = 1;
-        for (u32 j = i; j--;) v = (c[j] + mulmod(m[j] % m[i], v, m[i])) % m[i];
-        for (u32 j = 0; j < i; j++) p = mulmod(p, m[j] % m[i], m[i]);
+void residues_join(Count *x, const size_t *r, const size_t *m, size_t k) {
+    size_t *c = resized(NULL, k, sizeof *c);
+    for (size_t i = 0; i < k; i++) {
+        size_t v = 0, p = 1;
+        for (size_t j = i; j--;) v = (c[j] + mulmod(m[j] % m[i], v, m[i])) % m[i];
+        for (size_t j = 0; j < i; j++) p = mulmod(p, m[j] % m[i], m[i]);
         c[i] = mulmod((r[i] % m[i] + m[i] - v) % m[i], inverse(p, m[i]), m[i]);
     }
     Count t = {0}, radix = {0};
     count_of(&t, k ? c[k - 1] : 0);
-    for (u32 j = k - 1; k && j--;) count_of(&radix, m[j]), count_multiply(&t, &t, &radix), count_add_small(&t, c[j]);
+    for (size_t j = k - 1; k && j--;) count_of(&radix, m[j]), count_multiply(&t, &t, &radix), count_add_small(&t, c[j]);
     count_free(&radix), free(c);
     take(x, &t);
 }
@@ -277,7 +277,7 @@ void *resized(void *p, size_t n, size_t size) { size_t all; return ckd_mul(&all,
 
 void *nought(size_t n, size_t size) { void *p = calloc(n ? n : 1, size); return p ? p : (refuse("memory"), NULL); }
 
-void *room_for(void *p, u32 *cap, size_t need, size_t size) { size_t c = stdc_bit_ceil(need); return need <= *cap ? p : c && (*cap = (u32)c) == c ? resized(p, c, size) : (refuse("a pool"), NULL); }
+void *room_for(void *p, size_t *cap, size_t need, size_t size) { size_t c = stdc_bit_ceil(need); return need <= *cap ? p : c && (*cap = (size_t)c) == c ? resized(p, c, size) : (refuse("a pool"), NULL); }
 
 static Layout layout_of(const size_t *width, size_t none) {
     size_t used[SHAPE_FIELDS] = {0}, spans = 1;   /* the places taken of each span */
@@ -336,8 +336,8 @@ void records_move(Records *p, size_t to, size_t from, size_t k) {
 
 void records_free(Records *p) { free(p->w), *p = (Records){0}; }
 
-void turning_step(Turning *g, u64 stride) {
+void turning_step(Turning *g, size_t stride) {
     u128 s = (u128)g->at + stride;
-    count_add_small(&g->turns, (u64)(s / g->d));
-    g->at = (u64)(s % g->d);
+    count_add_small(&g->turns, (size_t)(s / g->d));
+    g->at = (size_t)(s % g->d);
 }
