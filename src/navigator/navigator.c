@@ -37,6 +37,7 @@ void nav_init(Navs *n, u32 k, u32 d, u32 meet, Card *card) {
     n->to = room(table, sizeof *n->to), n->held = room(table, sizeof *n->held);
     n->feat = room(n->lanes, sizeof *n->feat), n->open = room(k, sizeof *n->open);
     n->jwalk = room(junctions, sizeof *n->jwalk), n->jdepth = room(junctions, sizeof *n->jdepth), n->pile = room(8 * k, sizeof *n->pile);
+    n->active = room(n->lanes, sizeof *n->active), n->listed = room(n->lanes, sizeof *n->listed);
     n->entry[0] = n->entry[1] = n->entry[2] = NAV_NONE;
     for (u32 j = 0; j < 3 * k + d; j++) n->posted[j] = j < k + d || j >= 2 * k + d ? NAV_NONE : 0;   /* fresh marks at nought */
     for (u32 j = 0; j < k; j++) n->stand[j] = n->first[j] = NAV_NONE;
@@ -79,7 +80,7 @@ void nav_free(Navs *n) {
     free(n->at), free(n->read);
     free(n->place), free(n->span), free(n->lo), free(n->hi), free(n->tick), free(n->pace), free(n->pdepth);
     free(n->landed), free(n->hits), free(n->closed), free(n->to), free(n->held), free(n->feat), free(n->open);
-    free(n->jwalk), free(n->jdepth), free(n->pile);
+    free(n->jwalk), free(n->jdepth), free(n->pile), free(n->active), free(n->listed);
     memset(n, 0, sizeof *n);
 }
 
@@ -106,7 +107,7 @@ void nav_judge(Navs *n, u32 x) {
     }
     NavJudge j = {n->depth,  n->walk,   n->read, n->landed, n->hits,  n->closed, n->to,           n->held,
                   n->pace,   n->pdepth, &refused, n->tick,  n->entry, n->k,      nav_symbol(n, x), n->lanes};
-    for (u32 v = 0; v < n->lanes; v++) nav_judge_lane(&j, v);
+    for (u32 i = 0; i < n->nactive; i++) nav_judge_lane(&j, n->active[i]);   /* a lane that landed is listed */
     if (refused) refuse();
 }
 
@@ -134,7 +135,7 @@ void nav_arrive(Navs *n, u32 x, u32 before, u32 heard) {
         u32 *stand = on_card(n->dwords), *unit = stand + n->k, *fresh = unit + n->d, *first = fresh + n->k;
         post(n);
         NavResolve r = {on_card(n->dhits), on_card(n->dclosed), stand, unit, on_card(n->dfeat), on_card(n->djwalk),
-                        on_card(n->djdepth), on_card(n->drefused), n->k, n->d, s, resolve};
+                        on_card(n->djdepth), on_card(n->drefused), n->k, n->d, s, resolve, 0, NAV_NONE};
         launch(n, "nav_resolves", &r, 8 * n->k);
         NavArrive a = {on_card(n->ddepth), on_card(n->dwalk), on_card(n->dat), on_card(n->dspan), on_card(n->dlo), on_card(n->dhi),
                        on_card(n->dread), on_card(n->dplace), on_card(n->dlanded), on_card(n->dtick), on_card(n->dhits),
@@ -145,12 +146,23 @@ void nav_arrive(Navs *n, u32 x, u32 before, u32 heard) {
                       on_card(n->dentry), on_card(n->dpile), n->k, s, turn};
         launch(n, "nav_enters", &e, 1);
     } else {
-        NavResolve r = {n->hits, n->closed, n->stand, n->unit, n->feat, n->jwalk, n->jdepth, &refused, n->k, n->d, s, resolve};
+        NavResolve r = {n->hits, n->closed, n->stand, n->unit, n->feat, n->jwalk, n->jdepth, &refused, n->k, n->d, s, resolve, 1, NAV_NONE};
+        if (resolve) r.best = nav_winner(&r);   /* once, not once a lane */
         for (u32 w = 0; w < 8 * n->k; w++) nav_resolve_lane(&r, w);
         if (refused) refuse();
         NavArrive a = {n->depth, n->walk, n->at, n->span, n->lo, n->hi, n->read, n->place, n->landed, n->tick, n->hits, n->closed, n->to,
                        n->stand, n->fresh, n->first, n->unit, n->pace, n->k, n->d, s, before, n->lanes, turn, n->meet};
-        for (u32 v = 0; v < n->lanes; v++) nav_arrive_lane(&a, v);
+        u32 from = 8 * s * n->k, kept = 0;   /* the lanes listed (walking, or holding a landing) and the trigger's own: no other lane
+                                              * moves, so only these are stepped, and those still walking or holding stay listed */
+        for (u32 v = from; v < from + 8 * n->k; v++)
+            if (!n->listed[v]) n->listed[v] = 1, n->active[n->nactive++] = v;
+        for (u32 i = 0; i < n->nactive; i++) {
+            u32 v = n->active[i];
+            nav_arrive_lane(&a, v);
+            if (n->walk[v] != NAV_NONE || n->landed[v] != NAV_NONE) n->active[kept++] = v;
+            else n->listed[v] = 0;
+        }
+        n->nactive = kept;
         NavEnter e = {n->landed, n->place, n->feat, n->jwalk, n->jdepth, n->entry, n->pile, n->k, s, turn};
         nav_enter_lane(&e, 0);
     }
