@@ -225,9 +225,11 @@ static void *on_card(u64 at) { return (void *)(uintptr_t)at; } /* an address on 
 enum { ROOM_PILES, ROOM_LANDED, ROOM_FROM, ROOM_LN, ROOM_JUDGING, ROOM_CAME, ROOM_AFTER, ROOM_ORDER, ROOM_OGROUP, ROOM_GROUP,
        ROOM_SEEN, ROOM_VIEW, ROOM_WIRING, ROOM_BRUSH }; /* each phase's operands have rooms of their own, so no copy waits for another phase's to be read */
 
+enum { BLOCK = 128 };                           /* lanes to a block */
+
 static void launch(Net *n, const char *kernel, u32 lanes, void *operands) {
     void *args[] = {operands};
-    if (lanes) card_launch(n->card, kernel, (lanes + 127) / 128, 128, args);
+    if (lanes) card_launch(n->card, kernel, (lanes + BLOCK - 1) / BLOCK, BLOCK, args);
 }
 
 /* The orders in their contacts' order, each core a run of the sorted keys, and how many contacts its run starts; then each contact's
@@ -721,8 +723,17 @@ static void tally(Net *n, Core *h, u32 j) {     /* a pile's landings counted: on
     if (inner) h->inner = grow(h->inner, &h->innercap, h->ninner + 1, sizeof *h->inner), h->inner[h->ninner++] = j;
 }
 
+static u64 deal_before(const Net *n, u32 j) {  /* the piles' work before pile j: one a pile, and one for each place its contact holds */
+    return j == n->nseg ? (u64)n->nl + j : (u64)n->seg[j].lfrom + j;
+}
+
+typedef struct { Net *n; u32 at; } Run;          /* a run of a segment's piles, from `at` */
+
+static u64 run_before(void *ctx, u32 j) { const Run *r = ctx; return deal_before(r->n, r->at + j) - deal_before(r->n, r->at); }
+
 static void deal_part(void *ctx, u32 t, u32 from, u32 to) {
-    Net *n = ctx;
+    Net *n = ((Run *)ctx)->n;
+    from += ((Run *)ctx)->at, to += ((Run *)ctx)->at;
     for (u32 j = from; j < to; j++) {
         Turn *s = &n->seg[j];
         s->ln = deal(n, &n->core[t], s->pile.contact, s->pile.count);
@@ -731,15 +742,11 @@ static void deal_part(void *ctx, u32 t, u32 from, u32 to) {
     }
 }
 
-static u64 deal_before(void *ctx, u32 j) {     /* a pile's work: one, and one for each place its contact holds */
-    const Net *n = ctx;
-    return j == n->nseg ? (u64)n->nl + j : (u64)n->seg[j].lfrom + j;
-}
-
 /* The boundary's landings of a run of piles (the run core t dealt): to the pool and the pending, from where the runs before end,
  * and each to the core that takes its ring, the boundary rings numbered u, u + cores, ... to core u. */
 static void pend_part(void *ctx, u32 t, u32 from, u32 to) {
-    Net *n = ctx;
+    Net *n = ((Run *)ctx)->n;
+    from += ((Run *)ctx)->at, to += ((Run *)ctx)->at;
     Core *h = &n->core[t];
     if (!h->box) {
         h->box = calloc(n->ncores, sizeof *h->box);
@@ -841,7 +848,8 @@ static void piles_part(void *ctx, u32 t, u32 from, u32 to) {
 }
 
 static void landed_part(void *ctx, u32 t, u32 from, u32 to) { /* the card's landings to the processor's pool, and counted */
-    Net *n = ctx;
+    Net *n = ((Run *)ctx)->n;
+    from += ((Run *)ctx)->at, to += ((Run *)ctx)->at;
     const u32 *ln = n->hroom[ROOM_LN];
     const Landing *l = n->hroom[ROOM_LANDED];
     for (u32 j = from; j < to; j++) {
@@ -852,18 +860,34 @@ static void landed_part(void *ctx, u32 t, u32 from, u32 to) { /* the card's land
     }
 }
 
-static void card_deals(Net *n, u32 S, u32 nl) {
+/* The segment's piles go in one copy; then each run of them is dealt on the card and its landings come back, with a mark after, so
+ * the cores take a run's landings while the card deals the next. */
+enum { RUNS = 4 };                              /* a run is at least a block of lanes for each of the card's processors */
+
+static u32 runs_of(const Net *n, u32 S) {
+    u32 r = S / (card_processors(n->card) * BLOCK);
+    return r < 1 ? 1 : r > RUNS ? RUNS : r;
+}
+static u32 run_start(const Net *n, u32 S, u32 r) { return (u32)((u64)S * r / runs_of(n, S)); }
+
+static void card_deals(Net *n, u32 S, u32 nl, u32 *mark) {
     card_away(n);
     host_room(n, ROOM_PILES, (size_t)3 * S * sizeof(u32));
     crew_run(n->crew, S, piles_part, n);
-    u64 a = operand(n, ROOM_PILES, (size_t)3 * S * sizeof(u32));
-    Deals d = {on_card(n->dwiring), on_card(n->dreach), on_card(a), on_card(a + (u64)S * sizeof(u32)), on_card(a + (u64)2 * S * sizeof(u32)),
-               on_card(card_room(n, ROOM_LANDED, (size_t)nl * sizeof *n->lpool)), on_card(card_room(n, ROOM_FROM, (size_t)nl * sizeof(u32))),
-               on_card(card_room(n, ROOM_LN, (size_t)S * sizeof(u32))), S};
-    launch(n, "step_deals", S, &d);
-    card_fetch(n->card, host_room(n, ROOM_LN, (size_t)S * sizeof(u32)), n->droom[ROOM_LN], (size_t)S * sizeof(u32));
-    card_fetch(n->card, host_room(n, ROOM_LANDED, (size_t)nl * sizeof *n->lpool), n->droom[ROOM_LANDED], (size_t)nl * sizeof *n->lpool);
-    card_wait(n->card);
+    u64 a = operand(n, ROOM_PILES, (size_t)3 * S * sizeof(u32)), w = sizeof(u32);
+    u64 landed = card_room(n, ROOM_LANDED, (size_t)nl * sizeof *n->lpool), ln = card_room(n, ROOM_LN, (size_t)S * w);
+    u64 from = card_room(n, ROOM_FROM, (size_t)nl * w);
+    u32 *lns = host_room(n, ROOM_LN, (size_t)S * w);
+    Landing *ls = host_room(n, ROOM_LANDED, (size_t)nl * sizeof *ls);
+    for (u32 r = 0; r < runs_of(n, S); r++) {
+        u32 j = run_start(n, S, r), k = run_start(n, S, r + 1), lj = n->seg[j].lfrom, lk = k < S ? n->seg[k].lfrom : nl;
+        Deals d = {on_card(n->dwiring), on_card(n->dreach), on_card(a + j * w), on_card(a + (S + j) * w), on_card(a + (2 * (u64)S + j) * w),
+                   on_card(landed), on_card(from), on_card(ln + j * w), k - j};
+        launch(n, "step_deals", k - j, &d);
+        card_fetch(n->card, lns + j, ln + j * w, (size_t)(k - j) * w);
+        card_fetch(n->card, ls + lj, landed + (u64)lj * sizeof *ls, (size_t)(lk - lj) * sizeof *ls);
+        mark[r] = card_mark(n->card);
+    }
 }
 
 static void heard_view(Net *n, u32 c, View v) {  /* the card's view of contact c, which the rings read and the processor's room keeps */
@@ -919,6 +943,31 @@ static void room_part(void *ctx, u32 t, u32 from, u32 to) {
     for (u32 j = from; j < to; j++) n->seg[j].lfrom += n->core[t].nl;
 }
 
+/* Line 2 for a run of piles: each ring one place on for each pile that came, in the order the piles left: the piles of the run that
+ * landed on an inner ring, each core's in order and the cores in order. Returns the rings come to so far this segment. */
+static u32 come(Net *n, u32 nrings) {
+    for (u32 t = 0; t < n->ncores; n->core[t].ninner = 0, t++)
+        for (u32 i = 0; i < n->core[t].ninner; i++) {
+            u32 j = n->core[t].inner[i];
+            Turn *s = &n->seg[j];
+            const Landing *l = n->lpool + s->lfrom;
+            s->cfrom = n->nc;
+            for (u32 r = next_ring(l, s->ln, 0); r != NONE; r = next_ring(l, s->ln, r + 1)) {
+                if (n->ring[r].world) continue;
+                n->came = grow(n->came, &n->camecap, n->nc + 1, sizeof *n->came);
+                n->came[n->nc] = (Came){r, net_come(n, r), {0, 0}, j, NONE};
+                if (n->ring[r].seg != n->segno) { /* the first pile to come to the ring this segment */
+                    n->ring[r].seg = n->segno, n->ring[r].last = n->nc;
+                    n->order = grow(n->order, &n->ordercap, nrings + 1, sizeof *n->order);
+                    n->order[nrings++] = n->nc;
+                } else n->came[n->ring[r].last].next = n->nc, n->ring[r].last = n->nc;
+                n->nc++, s->cn++;
+            }
+            if (s->cn) s->before = n->contact[s->pile.contact].view;
+        }
+    return nrings;
+}
+
 static void run_regions(Net *n) {
     while (n->inflight) {
         u32 S = 0, nl = 0, nrings = 0;
@@ -940,23 +989,33 @@ static void run_regions(Net *n) {
         n->lpool = grow(n->lpool, &n->lpoolcap, nl, sizeof *n->lpool);
         n->defer = 2;
         spent(n, NET_QUEUE, &t);
-        if (n->card) card_deals(n, S, nl), crew_weighed(n->crew, S, deal_before, landed_part, n);
-        else crew_weighed(n->crew, S, deal_before, deal_part, n); /* line 1, each contact on its own */
+        n->nc = 0;
+        u32 runs = n->card ? runs_of(n, S) : 1, mark[RUNS];
+        if (n->card) card_deals(n, S, nl, mark);  /* line 1 on the card, a run at a time */
+        else crew_weighed(n->crew, S, run_before, deal_part, &(Run){n, 0}); /* line 1, each contact on its own */
         spent(n, NET_DEAL, &t);
+        for (u32 r = 0; r < runs; r++) {          /* the cores take a run's landings while the card deals the next */
+            Run run = {n, n->card ? run_start(n, S, r) : 0};
+            u32 m = (n->card ? run_start(n, S, r + 1) : S) - run.at;
+            if (n->card) card_reached(n->card, mark[r]), crew_weighed(n->crew, m, run_before, landed_part, &run), spent(n, NET_DEAL, &t);
+            for (u32 t = 0; t < n->ncores; t++) { /* where each core's run of piles pends: after the runs before it */
+                Core *h = &n->core[t];
+                h->pool = n->npool, h->pends = n->npend;
+                HELD_ADD(&n->npool, n->npool, h->nworld, "the boundary's landings");
+                HELD_ADD(&n->npend, n->npend, h->npends, "the piles pending");
+                h->nworld = h->npends = 0;
+            }
+            n->pool = grow(n->pool, &n->poolcap, n->npool, sizeof *n->pool);
+            n->pend = grow(n->pend, &n->pendcap, n->npend, sizeof *n->pend);
+            crew_weighed(n->crew, m, run_before, pend_part, &run); /* the boundary's landings pend in the order the piles left */
+            crew_run(n->crew, n->ncores, boundary_part, n); /* her counts wait on the boundary, ring by ring */
+            spent(n, NET_BOUNDARY, &t);
+            nrings = come(n, nrings);             /* line 2 for the run */
+            spent(n, NET_PEND, &t);
+        }
         n->defer = 0;
         n->widest = S > n->widest ? S : n->widest;
         n->segments++, n->piles += S;
-        for (u32 t = 0; t < n->ncores; t++) {     /* where each core's run of piles pends: after the runs before it */
-            Core *h = &n->core[t];
-            h->pool = n->npool, h->pends = n->npend;
-            HELD_ADD(&n->npool, n->npool, h->nworld, "the boundary's landings");
-            HELD_ADD(&n->npend, n->npend, h->npends, "the piles pending");
-            h->nworld = h->npends = 0;
-        }
-        n->pool = grow(n->pool, &n->poolcap, n->npool, sizeof *n->pool);
-        n->pend = grow(n->pend, &n->pendcap, n->npend, sizeof *n->pend);
-        crew_weighed(n->crew, S, deal_before, pend_part, n); /* the boundary's landings pend in the order the piles left */
-        crew_run(n->crew, n->ncores, boundary_part, n); /* her counts wait on the boundary, ring by ring */
         for (u32 t = 0; t < n->ncores; t++) {
             Core *h = &n->core[t];
             n->seen = grow(n->seen, &n->seencap, n->nseen + h->nseen, sizeof *n->seen);
@@ -964,26 +1023,6 @@ static void run_regions(Net *n) {
             n->nseen += h->nseen, h->nseen = 0;
         }
         spent(n, NET_BOUNDARY, &t);
-        n->nc = 0;
-        for (u32 t = 0; t < n->ncores; n->core[t].ninner = 0, t++) /* line 2, each ring one place on for each pile that came, in */
-            for (u32 i = 0; i < n->core[t].ninner; i++) {                /* that order: the piles that landed on an inner ring */
-                u32 j = n->core[t].inner[i];
-                Turn *s = &n->seg[j];
-                const Landing *l = n->lpool + s->lfrom;
-                s->cfrom = n->nc;
-                for (u32 r = next_ring(l, s->ln, 0); r != NONE; r = next_ring(l, s->ln, r + 1)) {
-                    if (n->ring[r].world) continue;
-                    n->came = grow(n->came, &n->camecap, n->nc + 1, sizeof *n->came);
-                    n->came[n->nc] = (Came){r, net_come(n, r), {0, 0}, j, NONE};
-                    if (n->ring[r].seg != n->segno) { /* the first pile to come to the ring this segment */
-                        n->ring[r].seg = n->segno, n->ring[r].last = n->nc;
-                        n->order = grow(n->order, &n->ordercap, nrings + 1, sizeof *n->order);
-                        n->order[nrings++] = n->nc;
-                    } else n->came[n->ring[r].last].next = n->nc, n->ring[r].last = n->nc;
-                    n->nc++, s->cn++;
-                }
-                if (s->cn) s->before = n->contact[s->pile.contact].view;
-            }
         n->rings += nrings;
         spent(n, NET_PEND, &t);
         if (n->card) card_judges(n, S);
