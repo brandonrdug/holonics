@@ -905,7 +905,9 @@ static int stored(u32 w, const char *dir) {
 
 /* Experiment 12 (reference/PLACES.txt): a number's places on a ring located from what she heard, in radix seven written in letters. */
 static const char seven[] = "qbwejoh";
-static const char *const ways_named[PL_RW] = {"turn", "back", "scale", "heads_turn", "heads_back", "heads_scale", "encloses_arrivals"};
+static const char *const ways_named[PL_RW] = {"turn",       "back",       "scale",       "swept",       "last",
+                                              "heads_turn", "heads_back", "heads_scale", "heads_swept", "heads_last",
+                                              "encloses_arrivals"};
 
 static void radix7(char *to, u32 v) {           /* v in the ring of seven's letters, the top place first */
     char d[16];
@@ -964,7 +966,7 @@ static u32 heldways(Places *s, Heldway *h) {      /* the landmarks tried under t
     return n;
 }
 
-static const char *const kinds[3] = {"sum", "max", "span"};
+static const char *const kinds[4] = {"sum", "max", "asc", "span"};
 static const char letters[] = "acdfgiklmnprstuvxyz";   /* none of them the ring's */
 
 static u32 spanned(char *to, u32 i, u32 a, u32 b, u32 n) {   /* "span('...')": n letters, the j-th letters[(a i + b j) mod 19] */
@@ -974,24 +976,34 @@ static u32 spanned(char *to, u32 i, u32 a, u32 b, u32 n) {   /* "span('...')": n
     return n;
 }
 
-static u32 listed_as(char *to, u32 o, const u32 *xs, u32 n) {   /* "sum(...)" or "max(...)" in the ring of seven; the world's answer */
-    u32 at = (u32)sprintf(to, "%s(", kinds[o]), v = 0;
+/* "sum(...)", "max(...)" or "asc(...)" in the ring of seven into `to`, the world's answer into `answer` ("[...]" in order for asc). */
+static void listed_as(char *to, char *answer, u32 o, const u32 *xs, u32 n) {
+    u32 at = (u32)sprintf(to, "%s(", kinds[o]), v = 0, s[4];
+    char x[16];
     for (u32 j = 0; j < n; j++) {
-        char x[16];
         radix7(x, xs[j]);
         at += (u32)sprintf(to + at, "%s%s", j ? ", " : "", x);
         v = o ? (xs[j] > v ? xs[j] : v) : v + xs[j];
+        u32 i = j;
+        for (; i > 0 && s[i - 1] > xs[j]; i--) s[i] = s[i - 1];
+        s[i] = xs[j];
     }
     sprintf(to + at, ")");
-    return v;
+    if (o < 2) {
+        radix7(answer, v);
+        return;
+    }
+    at = (u32)sprintf(answer, "[");
+    for (u32 j = 0; j < n; j++) radix7(x, s[j]), at += (u32)sprintf(answer + at, "%s%s", j ? ", " : "", x);
+    sprintf(answer + at, "]");
 }
 
 static void placed(Places *s, const u32 *script, u32 ns, const char *label, u32 writes, u32 (*held)[8][2], u32 (*lists)[4]) {
     static const char ops[3] = {'+', '-', '*'};
-    char counts[6][24];
+    char counts[7][24];
     for (u32 i = 0; i < ns; i++) pl_hear(s, script[i]);
-    for (u32 o = 0; o < 6; o++) {
-        char wrote[512] = "", an[16], bn[16], want[24];
+    for (u32 o = 0; o < 7; o++) {
+        char wrote[1024] = "", an[48], bn[16], want[56];
         u32 whole = 0, at = 0;
         for (u32 i = 0; i < 8; i++) {
             u32 v = 0, pr[64], n = 0, got[64];
@@ -1001,10 +1013,11 @@ static void placed(Places *s, const u32 *script, u32 ns, const char *label, u32 
                 apply(ops[o], a, b, &v);
                 radix7(an, a), radix7(bn, b);
                 snprintf(text, sizeof text, "%s %c %s", an, ops[o], bn);
-            } else if (o < 5)
-                v = listed_as(text, o - 3, lists[i], 4);
+                radix7(an, v);
+            } else if (o < 6)
+                listed_as(text, an, o - 3, lists[i], 4);
             else
-                v = spanned(text, i, 7, 2, 21 + i);
+                radix7(an, spanned(text, i, 7, 2, 21 + i));
             for (u32 j = 0; text[j]; j++) pr[n++] = (unsigned char)text[j];
             u32 m = pl_write(s, pr, n, got, 64);
             char w[72] = "";
@@ -1016,7 +1029,6 @@ static void placed(Places *s, const u32 *script, u32 ns, const char *label, u32 
             while (w[lo] == '\n') lo++;
             while (wl > lo && w[wl - 1] == '\n') w[--wl] = 0;
             if (!w[lo]) snprintf(w, sizeof w, "-"), lo = 0;
-            radix7(an, v);
             snprintf(want, sizeof want, " %s", an);
             whole += !strcmp(w + lo, want);
             at += (u32)snprintf(wrote + at, sizeof wrote - at, "%s%s", i ? "|" : "", w + lo);
@@ -1031,8 +1043,8 @@ static void placed(Places *s, const u32 *script, u32 ns, const char *label, u32 
     for (u32 i = 0; i < n; i++) snprintf(names[i], sizeof names[i], "%s=%s", h[i].name, ways_named[h[i].way]);
     qsort(names, n, sizeof *names, by_text);
     for (u32 i = 0, at = 0; i < n; i++) at += (u32)snprintf(list + at, sizeof list - at, "%s%s", i ? "," : "", names[i]);
-    fprintf(out, "places %s ways=%s whole %s %s %s %s %s %s\n", label, n ? list : "-", counts[0], counts[1], counts[2], counts[3],
-            counts[4], counts[5]);
+    fprintf(out, "places %s ways=%s whole %s %s %s %s %s %s %s\n", label, n ? list : "-", counts[0], counts[1], counts[2], counts[3],
+            counts[4], counts[5], counts[6]);
 }
 
 static void places_lines(void) {
@@ -1058,7 +1070,7 @@ static void places_lines(void) {
     }
     for (u32 i = 0; i < 8; i++)
         for (u32 j = 0; j < 4; j++) held_lists[i][j] = 7 + (3 + 13 * i + 29 * j) % 42;
-    u32 *script = malloc(2 * (nlines + 72) * 40 * sizeof *script), ns = 0;
+    u32 *script = malloc(2 * (nlines + 96) * 48 * sizeof *script), ns = 0;
     for (u32 t = 0; t < 2; t++) {
         for (u32 i = 0; i < nlines; i++) {
             char an[16], bn[16], vn[16], line[64];
@@ -1072,9 +1084,9 @@ static void places_lines(void) {
             for (u32 j = 0; line[j]; j++) script[ns++] = (unsigned char)line[j];
         }
         for (u32 i = 0; i < 24; i++)
-            for (u32 o = 0; o < 2; o++) {
-                char line[64], vn[16];
-                radix7(vn, listed_as(line, o, lists[i], nlist[i]));
+            for (u32 o = 0; o < 3; o++) {
+                char line[64], vn[48];
+                listed_as(line, vn, o, lists[i], nlist[i]);
                 for (u32 j = 0; line[j]; j++) script[ns++] = (unsigned char)line[j];
                 script[ns++] = PL_TURN;
                 snprintf(line, sizeof line, " %s\n", vn);

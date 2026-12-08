@@ -1,6 +1,6 @@
 /* places.card.c: the places on the card (places.h). The steps are places.h's own, the ones the processor runs. A gather lane wears
  * only its landmark's landing; a unit lane reads its landmark's family and writes its own word; a cycle lane writes its own ring
- * row; a try lane writes only its candidate and landmark's counts, lead and tail; a write lane its own row; the step and the pick
+ * row; a try lane writes only its candidate and landmark's counts and worn texts; a write lane its own row; the step and the pick
  * are one lane each. No two lanes of a launch touch one word, so the result is the same in any order. */
 #include "card/kernel.h"
 #include "places/places.h"
