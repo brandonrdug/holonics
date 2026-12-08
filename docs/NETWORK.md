@@ -30,14 +30,14 @@ Seven maps read the five crates on December 7, each claim at a line of `8d019d50
 - **Numbers.** The older engine held a full number owner ([`number/`](https://github.com/brandonrdug/holonics/tree/8d019d50/crates/engine/src/number)): widths as needs, closing edges with windings, presets and a release with remainder. No code outside that directory called it. The field computed on raw `i32`, `i64` and `i128` with literal shifts, and the card on `__int128` and multi-limb carriers chosen per launch. Every module is written against `number`: one carrier for both media.
 - **Rings and clocks.** Four families of period stood apart (fixed rings of 7, 9, 11 and 13; dyadic and triadic towers; pairs of primes; word periods). The navigator's clock kept its winding as an unreduced sum and reduced only to look up a phase, and it stepped by one plus a learned rate. `group` holds the one ring with its winding; a step size is a value, not a literal.
 - **Carry.** A sequential scan over a strand on the host, a 128-bit atomic made of two 64-bit atomics on the card, and the closings' end-around carries are one operation. Nothing in the Rust was bit-sliced; `planes` is new.
-- **Sums in any order.** The card kept its results exact by making every final sum order-free and every refusal an OR into a status word. The library keeps both rules.
+- **Sums in any order.** The card's results never hung on order: every final sum was order-free and every refusal an OR into a status word. The library keeps both rules.
 - **The port.** Every transfer drained the one stream; the host read four words back each tick to choose a kernel; host passes inside a batch left the card idle. The library's port moves lists of ring, place, road and count in both directions while both halves work, and no step waits on a readback.
 - **Storage.** States were text (the older engine's learner, with 128-bit moments) or raw words with a check over the stores alone (the recomposition), and no file named its tensors' shapes. `store` names them.
 - **What is not carried over.** Random draws and seeds (a keyed draw in the writer, a SplitMix mixer in the corpus cut and the bank, a linear congruential generator in a card ruler), hashes that place an address (the recomposition's sites), signed differences and sign gates, two rounding rules, and silent narrowing from 128 to 64 bits. Each breaks a bound in CLAUDE.md, and the gate's `bounds` step reads the library for floats and draws.
 
 ## Where the C is rigid
 
-The step in `src/step` is the law exactly, and it is also narrower than the law needs:
+The step in `src/step` is the law line for line, and it is also narrower than the law needs:
 
 - **Carriers.** Since step 2 a brush keeps its ring's winding (`ring_on`), a gap is counted forward round the ring (`ring_ahead`); depths and piles are registers whose sums are checked: one too wide is refused, never wrapped. `CARRIERS.txt` holds the widths reached.
 - **Step sizes.** A depth moves by one, a brush by one place, and a new reach starts at depth one. The law page fixes these, and each is a choice a line could make otherwise: a step of s places on a ring of d runs on the subgroup of d / gcd(d, s) places, and the older engine's rates moved by whole octaves, which on a graph of places is the place a unit lands at. Any change here is a change to a line of the law, derived first.
@@ -91,5 +91,5 @@ piles at 8 receptors, 680 at 32, 10,000 at 128 and 40,000 at 256 (`SCALE.txt` to
    at one moment are one bit, not a counter that grows. A contact's wiring lies the same way, two words against eight; the count of
    its judgings, and of the counts it carried on, are kept only where an experiment reads them, and the rings read a contact's places
    and deepest from its wiring, not from a copy. The reach pool is on one medium at a time, and a contact holding no place takes room
-   for exactly the places it takes. The bar at 256 receptors peaks at 267 MB against 812, at 512 at 1.8 GB against 5.9; at 1,024
+   for the places it takes. The bar at 256 receptors peaks at 267 MB against 812, at 512 at 1.8 GB against 5.9; at 1,024
    (1.3 billion piles) the PC's cores and card take 108 s, 8.8 GB on the card, and the cores alone 130 s.

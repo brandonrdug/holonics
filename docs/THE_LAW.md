@@ -2,7 +2,7 @@
 
 This page states the machine. It was written on December 6 and accepted as the plan. The outcomes of its experiments were
 derived first, by [`reference/derive.py`](../reference/derive.py), and its one build, the step in C in
-[`src/step/`](../src/step/step.h), prints those counts exactly ([`reference/OUTCOMES.txt`](../reference/OUTCOMES.txt)). The
+[`src/step/`](../src/step/step.h), prints the same lines ([`reference/OUTCOMES.txt`](../reference/OUTCOMES.txt)). The
 library it sits in is laid out in [the network guide](NETWORK.md); the state of the work is in the [README](../README.md).
 
 ## What exists
@@ -63,8 +63,8 @@ The boundary is a ring whose places are the symbols and whose brush is the world
 
 ## What is kept, and where the arrow is
 
-Counts are kept: one enters with each heard symbol, none is made or destroyed inside her, and every count is on exactly one place.
-A ring's length is kept. Landing, coming, meeting and going on can be run backward exactly, the dealer and the brush each stepping
+Counts are kept: one enters with each heard symbol, none is made or destroyed inside her, and every count is on one place.
+A ring's length is kept. Landing, coming, meeting and going on can be run backward, the dealer and the brush each stepping
 back: counts that came by different roads leave by different roads. The exception is the plain road, where counts that kept no
 road (heard, lost on a wrong turn, or with no way on) merge. Wear and reach cannot be run backward. So the step has an arrow in two
 places only: the merge on the plain road and the learning.
@@ -80,11 +80,11 @@ copy of the other.
 
 | Line | Nearest classical method | The difference the theory forces | What it should make her do |
 |---|---|---|---|
-| 1 Land | A rotor walk with repeated exits (Holroyd and Propp): a pointer hands tokens to the exits in turn. Interleaved weighted round robin, which serves each queue once a pass up to its weight. Attention weights as shares. | A share is exact over one round, with no division and no draw. A place deepened for keeping step still takes one count a pass, so its agreement does not put it out of step. | A weak signal follows the deep channel; a strong one spreads. A contact that keeps step with a ring keeps every place on it. |
+| 1 Land | A rotor walk with repeated exits (Holroyd and Propp): a pointer hands tokens to the exits in turn. Interleaved weighted round robin, which serves each queue once a pass up to its weight. Attention weights as shares. | A share is whole over one round, with no division and no draw. A place deepened for keeping step still takes one count a pass, so its agreement does not put it out of step. | A weak signal follows the deep channel; a strong one spreads. A contact that keeps step with a ring keeps every place on it. |
 | 2 Come | A counter modulo d; an oscillator whose phase is advanced by each pulse. | The brush has no clock of its own. Its time is its arrivals. | A ring fed by one source counts. A ring fed by several is where their timings are compared. |
 | 3 Meet | A coincidence detector; a key matched to a query; a delay line for what is late. | What is late is not lost. It waits at most one turn and still goes on. | Signals that overlap on a place compound, some at once and some a turn later. |
 | 4 Go on | Integrate and fire; an odometer's carry where a ring has one way out; chip firing. A variable-order context model (a suffix trie, prediction by partial matching) that escapes to a shorter context. | Counts are conserved through every exchange. A count keeps the road it came by until a wrong turn; there is no probability and no blend of orders, and the escape is the plain road. | Carry is native: a ring with one way out passes one pile a turn. What came two back and more decides what follows. |
-| 5 Wear | A phase-locked loop, which locks at a constant phase difference and not only at nought. Firing that is time-locked at fixed delays (Izhikevich's polychronous groups). Hebbian strengthening with a decrease on a miss. | Agreement is a steady distance, whatever the distance. Only the contact that carried the pile changes. | She keeps a timing that repeats, in step or at a fixed gap, and lets go of one that drifts. A loop can close. |
+| 5 Wear | A phase-locked loop, which locks at a constant phase difference and not only at nought. Firing that is time-locked at fixed delays (Izhikevich's polychronous groups). Hebbian strengthening with a decrease on a miss. | Agreement is a steady distance, whatever the distance. Only the contact that carried the pile changes. | She keeps a timing that repeats, in step or at a fixed gap, and lets go of one that drifts. A loop can hold. |
 | 6 Reach | Hebbian wiring of events that coincide. The nearest thing here to back-propagation: a correction that returns one contact back, along the road actually taken. | No gradient is passed through the network. The map is corrected by where the brush was found. | A wrong guess leaves a new road from the same junction toward what happened. |
 
 The family is token networks: Petri nets, chip firing, rotor networks, the abelian networks of Bond and Levine. At the boundary
@@ -105,7 +105,7 @@ of the contact; no sign is written. The mechanisms and their checked statements 
 ## The experiments and their derived outcomes
 
 Each isolates one mechanism, on the processor, with no training run. An implementation prints the lines of
-[`reference/OUTCOMES.txt`](../reference/OUTCOMES.txt) exactly.
+[`reference/OUTCOMES.txt`](../reference/OUTCOMES.txt).
 
 | Experiment | Set up | Outcome derived |
 |---|---|---|
@@ -113,7 +113,7 @@ Each isolates one mechanism, on the processor, with no training run. An implemen
 | 2. Carry | Three rings of ten, each with one way out and nine rests. Learning off. N counts enter. | The brushes read the last three digits of N. For N = 347 the rings take 347, 34 and 3 arrivals and hold 313, 31 and 3 counts: none is lost. |
 | 3. Deposit | A thousand contacts; piles go through one. | Depths change on that one contact and on no other. Measured in C: 26 to 38 ns a step from a thousand contacts to a million (before roads were kept; [the build's order of work](https://github.com/brandonrdug/holonics/blob/8d019d50/law/README.md), step 9). |
 | 4. Address | A clock ring of 35 rests hears a start mark and a string. Then the clock is set back, the boundary is let go, and the clock is ticked. | Each rest takes a contact that reaches the next symbol. A string of 31 symbols is written whole, and reversed when the clock is ticked the other way. After 40 symbols the first five places hold the 36th to the 40th. A string heard twice survives one hearing of another; heard once, it is replaced. |
-| 5. A loop | Rings in a loop, each moved one place a tick, each with one way out. One count is put on the loop. | Rings of equal length hold the count from most starting positions (three of seven: 44 of 49; two of ten: 10 of 10; four of six: 183 of 216), each contact deeper by one a lap. Rings of 5, 7 and 9, or of 4 and 6, never hold it. A loop closes when every ring on it makes a whole number of turns in a lap. |
+| 5. A loop | Rings in a loop, each moved one place a tick, each with one way out. One count is put on the loop. | Rings of equal length hold the count from most starting positions (three of seven: 44 of 49; two of ten: 10 of 10; four of six: 183 of 216), each contact deeper by one a lap. Rings of 5, 7 and 9, or of 4 and 6, never hold it. A loop holds its count where every ring on it turns a whole number of times a lap: it comes back in phase. |
 | 6. The boundary | One contact and the boundary alone; its first guess is a symbol the world never says. Each turn a pile goes through it and the world says the script's next symbol. | The world says b four times, then c eight: 7 of 12 counts are met and the contact ends on c at depth five. b six times, then c six: 5 of 12, ending on c. b three times, then c and b in turn, piles of two: 12 of 24, holding b. b twice for each c: 11 of 18, holding b at depth six. |
 | 7. In step | One ring, and one contact that reaches each of its places at depth one in the order the brush comes to them. A pile of one count goes through it each turn, and nothing else moves the ring. | Every count lands where the brush comes. After fifty laps on rings of 2, 7 and 35 places the contact holds every place, each at depth fifty. |
 | 8. Listening and writing | The boundary alone. She hears a string some times and a prompt, then writes, as the section above states. | A road is born for each road that comes to a symbol with no way on, so the roads grow one symbol longer with each hearing. Heard four times, "ab" gathers all 9 counts into one pile and she writes "baba...". Heard three times, "abcb" from "a" writes "bcbabcba...". "copy this string whole, please." from "c": heard once, "olease.colease."; twice, "oplease.coplease."; eight times, the string whole. Heard twice, 30 of 63 symbols were expected against 6 of 32, and the largest pile is 32. Every count heard is kept on a place. |

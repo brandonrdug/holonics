@@ -1,7 +1,7 @@
 /* step.h: the one step of docs/THE_LAW.md, on the processor.
  *
  * Whole numbers only. No float, no random draw, no hash, and nothing signed in the state: a distance is counted forward round a
- * ring, a depth is a count, and every count lies on exactly one place. What waits on a place is kept at that place, by the road
+ * ring, a depth is a count, and every count lies on one place and no other. What waits on a place is kept at that place, by the road
  * it came by, so a step touches the places its pile lands on, the place each brush comes to, and the roads that carry the piles.
  * The reference (reference/derive.py) scans every contact at each meeting instead; it is the arithmetic this is held to, not the machine.
  * A place's lists are linked through two pools and searched in order, never hashed.

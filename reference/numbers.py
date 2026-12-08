@@ -3,7 +3,7 @@
 
 This is not the library. It states each operation the slow, obvious way, on whole numbers with no sign in a result: a difference is
 a size and the way it was crossed, a release keeps its remainder, a closing returns its winding, a ring step keeps its turns. The C in
-src/number and src/planes is held to these lines exactly.
+src/number and src/planes prints these lines, line for line.
 
   python3 reference/numbers.py        the lines (reference/NUMBERS.txt is this output)
 
