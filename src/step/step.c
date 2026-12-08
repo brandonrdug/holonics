@@ -17,6 +17,7 @@ void net_init(Net *n, size_t learn) {
     n->core = nought(n->ncores, sizeof *n->core);
     for (size_t t = 0; t < n->ncores; t++) n->core[t].turn = NONE;
     n->deep = n->wide = 1;
+    n->contact = records_of(CONTACT_FIELDS, CONTACT_NONE);
     n->shape = shape_of((const size_t[SHAPE_FIELDS]){1, 1, 1, 1, 1, 1, 1, 1}, REACH_FIELDS);
     n->wired = shape_of((const size_t[SHAPE_FIELDS]){1, 1, 1, 1, 1, 1, 0}, WIRING_FIELDS); /* a count of judgings where asked */
 }
@@ -41,7 +42,8 @@ void net_free(Net *n) {
         }
     }
     free(n->orders);
-    free(n->ring); free(n->contact); free(n->mark); free(n->wiring); free(n->passed); free(n->reach); free(n->queue); free(n->pend); free(n->pool); free(n->seen); free(n->seg); free(n->lpool); free(n->came);
+    records_free(&n->contact);
+    free(n->ring); free(n->wiring); free(n->passed); free(n->reach); free(n->queue); free(n->pend); free(n->pool); free(n->seen); free(n->seg); free(n->lpool); free(n->came);
     memset(n, 0, sizeof *n);
 }
 
@@ -102,9 +104,8 @@ static View view_of(const Net *n, size_t c) {      /* the wiring as the rings re
 }
 
 static void contacts_made(Net *n) {             /* room for every contact's record */
-    n->contact = room_for(n->contact, &n->contactcap, n->ncontacts, sizeof *n->contact);
+    records_add(&n->contact, n->ncontacts - n->contact.n);   /* each on no ring, at no turn of no segment */
     n->wiring = room_for(n->wiring, &n->wiringcap, wiring_words(n, n->ncontacts), sizeof *n->wiring);
-    n->mark = room_for(n->mark, &n->markcap, n->ncontacts, sizeof *n->mark);
     if (n->counting) {
         size_t had = n->passedcap;
         n->passed = room_for(n->passed, &n->passedcap, n->ncontacts, sizeof *n->passed);
@@ -116,7 +117,7 @@ size_t net_contact(Net *n, size_t ring, size_t at) {
     Wiring k = {pool_room(n, 1), 0, 1, 0, 0, 0, 0}; /* room for the one place line 6 may give it */
     size_t c = n->ncontacts++;
     contacts_made(n);
-    n->contact[c] = (Contact){ring, 0}, n->mark[c] = 0;
+    field_put(&n->contact, c, CONTACT_RING, ring);
     wiring_to(n, c, &k);
     if (ring != NONE) field_put(&n->ring[ring].place, at, PLACE_OUT, c);
     return c;
@@ -124,7 +125,7 @@ size_t net_contact(Net *n, size_t ring, size_t at) {
 
 static void keys(Net *n, size_t m, size_t contacts) { /* a key: a contact above a part's place, which takes the `low` places m needs */
     n->key = room_for(n->key, &n->keycap, m, sizeof *n->key), n->low = stdc_bit_width(m);
-    if (stdc_bit_width(contacts) + n->low > stdc_bit_width(UINT64_MAX)) refuse("a sort key");
+    if (stdc_bit_width(contacts) + n->low > stdc_bit_width(SIZE_MAX)) refuse("a sort key");
 }
 static size_t key_of(const Net *n, size_t contact, size_t j) { return contact << n->low | j; }
 static size_t key_contact(const Net *n, size_t j) { return n->key[j] >> n->low; }
@@ -697,9 +698,9 @@ static void pend_none(Net *n, size_t c) {          /* a contact that reaches whe
 /* A road's contact as a meet reads it. Under regions, a contact dealing in the segment is read as it stood at the meeting pile's
  * turn: after its own judging if its pile came earlier, as judged so far if it is the same pile, and before the segment if later. */
 static View look(const Net *n, const Core *h, size_t o) {
-    const Contact *k = &n->contact[o];
-    if (h->turn == NONE || n->mark[o] != n->segno || !n->seg[k->turn].cn) return view_of(n, o);
-    return k->turn < h->turn ? n->seg[k->turn].judged : k->turn == h->turn ? n->came[h->now].after : n->seg[k->turn].before;
+    size_t turn = h->turn == NONE || field_of(&n->contact, o, CONTACT_MARK) != n->segno ? NONE : field_of(&n->contact, o, CONTACT_TURN);
+    if (turn == NONE || !n->seg[turn].cn) return view_of(n, o);
+    return turn < h->turn ? n->seg[turn].judged : turn == h->turn ? n->came[h->now].after : n->seg[turn].before;
 }
 
 static int ahead(Going a, Going b) { return a.deepest != b.deepest ? a.deepest > b.deepest : a.contact < b.contact; } /* a leaves first */
@@ -799,7 +800,7 @@ static void meet(Net *n, Core *h, size_t r, size_t at, size_t born) {
         HELD_ADD(&plain, plain, k, "a plain pile");
         if (!born) continue;
         bool made = o == NONE;                   /* a road for these counts, its contact made now or, kept, in order later */
-        if (made && !h->keep) o = net_contact(n, NONE, 0), n->contact[o].ring = r;
+        if (made && !h->keep) o = net_contact(n, NONE, 0), field_put(&n->contact, o, CONTACT_RING, r);
         if (made) h->made = room_for(h->made, &h->madecap, h->nmade + 1, sizeof *h->made), h->made[h->nmade++] = (Road){from, o};
         if (h->keep) {
             h->born = room_for(h->born, &h->borncap, h->nborn + 1, sizeof *h->born);
@@ -1230,7 +1231,7 @@ static void queue_part(void *ctx, size_t t, size_t from, size_t to) {
     for (size_t j = from; j < to; j++) {
         Turn *s = &n->seg[j];
         s->pile = n->queue[(n->head + j) & (n->queuecap - 1)];
-        n->contact[s->pile.contact].turn = j;
+        field_set(&n->contact, s->pile.contact, CONTACT_TURN, j); /* its room made before the cores write */
         s->lfrom = nl;
         HELD_ADD(&nl, nl, places_of(n, s->pile.contact), "a segment's landings");
     }
@@ -1274,12 +1275,14 @@ static void run_regions(Net *n) {
         shaped(n, 1);                            /* a contact deals once a segment, so a depth grows by one at most */
         HELD_ADD(&n->segno, n->segno, 1u, "the segments");
         for (size_t j = 0; j < n->inflight && j < n->nseg; j++) /* as many marks asked for at once as the last segment read */
-            __builtin_prefetch(&n->mark[n->queue[(n->head + j) & (n->queuecap - 1)].contact]);
+            __builtin_prefetch(record_at(&n->contact, n->queue[(n->head + j) & (n->queuecap - 1)].contact));
+        field_room(&n->contact, CONTACT_MARK, n->segno);
         for (; S < n->inflight; S++) {           /* the longest run from the queue's front in which no contact comes twice */
             size_t c = n->queue[(n->head + S) & (n->queuecap - 1)].contact;
-            if (n->mark[c] == n->segno) break;
-            n->mark[c] = n->segno;
+            if (field_of(&n->contact, c, CONTACT_MARK) == n->segno) break;
+            field_set(&n->contact, c, CONTACT_MARK, n->segno);
         }
+        if (S) field_room(&n->contact, CONTACT_TURN, S - 1); /* the cores write each pile's turn at its contact */
         n->seg = room_for(n->seg, &n->segcap, S, sizeof *n->seg);
         for (size_t t = 0; t < n->ncores; t++) n->core[t].nl = 0; /* a core given no part of a phase counts nothing */
         crew_run(n->crew, S, queue_part, n);
@@ -1604,7 +1607,7 @@ static void commit_part(void *ctx, size_t t, size_t from, size_t to) {
         size_t o = e.contact;
         if (e.at != NONE) {                      /* a contact made now: a road's (its contact in) or a symbol's plain road */
             o = h->made_at++;
-            n->contact[o] = (Contact){e.ring, 0}, n->mark[o] = 0;
+            field_set(&n->contact, o, CONTACT_RING, e.ring);   /* at no turn of no segment, as made */
             wiring_to(n, o, &(Wiring){h->reach_at++, 0, 1, 0, 0, 0, 0}); /* room for the one place line 6 may give it */
             Ring *g = &n->ring[e.ring];
             size_t base = field_of(&g->place, e.at, PLACE_ROAD);
@@ -1680,6 +1683,7 @@ void net_frame(Net *n, const size_t *r, const size_t *at, size_t w, Spread *spre
     HELD_ADD(&n->ncontacts, n->ncontacts, makes, "the contacts");
     HELD_ADD(&n->npend, n->npend, pends, "the piles pending");
     contacts_made(n);
+    field_room(&n->contact, CONTACT_RING, n->nrings - 1); /* the cores set the rings of the contacts they make */
     n->pend = room_for(n->pend, &n->pendcap, n->npend, sizeof *n->pend);
     queue_room(n, piles);
     for (size_t t = 0, at = made; t < n->ncores; at += n->core[t].makes, t++) n->core[t].reach_at = at;

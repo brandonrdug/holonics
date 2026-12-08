@@ -354,7 +354,7 @@ static void in_step(size_t d) {
     const size_t laps = 50;
     Net n;
     net_init(&n, 1);
-    size_t R = net_ring(&n, d, 0, 0), c = net_contact(&n, NONE, 0), off = 0, lo = UINT32_MAX, hi = 0;
+    size_t R = net_ring(&n, d, 0, 0), c = net_contact(&n, NONE, 0), off = 0, lo = SIZE_MAX, hi = 0;
     for (size_t j = 0; j < d; j++) net_reach(&n, c, R, (j + 1) % d, 1);
     for (size_t s = 0; s < d * laps; s++) {
         size_t at = net_reached(&n, c, net_next(&n, c)).at;
@@ -428,7 +428,7 @@ static const char *scope;
 static int together;
 
 static void spread(Net *n, size_t c, const size_t *r, const size_t *at, size_t w) {
-    size_t i = n->contact[c].ring, lo = 0, hi = w, rr[WIDEST], aa[WIDEST];
+    size_t i = field_of(&n->contact, c, CONTACT_RING), lo = 0, hi = w, rr[WIDEST], aa[WIDEST];
     if (i != NONE && scope[0] == 'o') lo = i, hi = i + 1;
     if (i != NONE && scope[0] == 'n') lo = i ? i - 1 : 0, hi = i + 2 < w ? i + 2 : w;
     for (size_t d = 0; d < w; d++) {               /* d receptors away; listed: every one alone, in order */
