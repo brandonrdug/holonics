@@ -83,4 +83,8 @@ piles at 8 receptors, 680 at 32, 10,000 at 128 and 40,000 at 256 (`SCALE.txt` to
    a tensor ([`step/stored.c`](../src/step/stored.c)), so a run read back goes on as if it had not stopped; `make check` sends every
    network of every experiment to a store and back after each pile, symbol and frame, and every line stays the same. After the bar
    has crossed 256 receptors twice (3.8 million contacts, 19 million reaches) her state takes 190 MB packed against 932 MB in the
-   words it is kept in.
+   words it was kept in. In memory too since December 8: a reach lies in the binary places its fields need, each field whole in
+   one word ([`step/wiring.h`](../src/step/wiring.h)), two words at 256 receptors against eight. A field is widened before a step
+   could pass it (no depth grows by more than one a segment), the pool laid out again on whichever medium holds it, and places taken
+   at one moment are one bit, not a counter that grows. The bar at 256 receptors peaks at 447 MB against 812, at 512 at 3.1 GB
+   against 5.9.

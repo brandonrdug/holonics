@@ -14,6 +14,8 @@
 #include "number/number.h"
 #include "step/wiring.h"
 
+#include <stdatomic.h>
+
 #define NONE UINT32_MAX /* no ring, no place, no contact */
 
 typedef struct { u32 from, count, next; } Wait;  /* counts that came by contact `from`, landed and not yet met */
@@ -93,7 +95,10 @@ typedef struct {
     Contact *contact; u32 ncontacts, contactcap;
     u32 *mark;        u32 markcap;                  /* under regions, the last segment each contact dealt in */
     Wiring *wiring;   u32 wiringcap;                /* each contact's wiring, and the pool its reaches lie in */
-    Reach *reach;     u32 nreach, reachcap;
+    u32 *reach;       u32 nreach, reachcap;         /* the reach pool, each reach in the words of `shape` (wiring.h); reachcap in words */
+    Shape shape;      _Atomic u32 deep, wide;       /* deep, wide: no depth is deeper, no contact holds more places */
+    u32 longest;      u64 framed;                   /* the longest ring; the segments (piles, one at a time) dealt before the last
+                                                     * frame's wear */
     Pile *queue;      u32 head, inflight, queuecap; /* piles in flight, taken in the order they left */
     Core *core;       u32 ncores;                   /* core 0 runs whatever is not split; net_deal leaves its landings in core[0] */
     Crew *crew;       u32 *order, ordercap;         /* the cores a phase is split over; the parts, in the order they are taken */
@@ -137,7 +142,9 @@ u32 net_ring(Net *n, u32 len, u32 brush, u32 world);
 void net_arrivals(Count *a, const Net *n, u32 r);         /* a ring's arrivals, its time: its turns round, less its start */
 u32 net_contact(Net *n, u32 ring, u32 at);               /* the plain road of (ring, at); NONE for a contact that leaves no place */
 void net_reach(Net *n, u32 c, u32 ring, u32 at, u32 depth);  /* one place more, taken after those it holds */
-Reach *net_reaches(Net *n, u32 c);                       /* contact c's reaches, in order, brought home if they were on the card */
+Reach net_reached(Net *n, u32 c, u32 j);                 /* contact c's reach j, read whole, brought home if it was on the card */
+void net_unpacked(Net *n, Reach *whole);                 /* the reach pool read whole for a store, and back */
+void net_packed(Net *n, Reach *whole, u32 m);
 void net_home(Net *n);                                   /* the wiring brought home from the card, to be read here */
 void net_take(Net *n, u32 c, const u32 *ring, const u32 *at, u32 m); /* m places at depth one, taken at one moment */
 
