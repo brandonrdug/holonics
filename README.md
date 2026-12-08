@@ -23,8 +23,8 @@ Training is paused. This section is the one place the state is kept; it is rewri
   compressor of the PAQ family that wrote 0 of 96 terrain rows. Seven maps of their mechanics set the library's modules.
 - **Her first run** (the step alone, on the older engine's 1,560,341 symbols): 0 of 1,249 panel rows whole, where the
   older engine's best state wrote 518 of 672 plain rows; with navigators and a number's places, the world letting go where `=`
-  stood, 1,045 of 1,185 (10 of them a constant "0"), among them close of lowercase letters, a class that world never moves, and
-  every sum, difference and product (432 of 432, every prompt unheard), code's sums, lengths, sorted lists and maxima (128 of 128),
+  stood, 1,099 of 1,185, among them close of lowercase letters, a class that world never moves, every sum, difference and
+  product (432 of 432, every prompt unheard), and all 256 code rows (sums, lengths, sorted lists, maxima, counts and indices),
   on a ring of ten she located from what she heard. She writes what came two
   back (experiment 9). Navigators (experiment 11) copy and reverse unheard items where the world lets go: ten of ten each way,
   apart or mixed, every count kept; of the older engine's 64 lowercase moves, 32 copies and 32 reversals whole.

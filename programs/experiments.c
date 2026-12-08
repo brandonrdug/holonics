@@ -907,7 +907,7 @@ static int stored(u32 w, const char *dir) {
 static const char seven[] = "qbwejoh";
 static const char *const ways_named[PL_RW] = {"turn",       "back",       "scale",       "swept",       "last",
                                               "heads_turn", "heads_back", "heads_scale", "heads_swept", "heads_last",
-                                              "encloses_arrivals"};
+                                              "encloses_arrivals", "encloses_meets", "follows_met_at"};
 
 static void radix7(char *to, u32 v) {           /* v in the ring of seven's letters, the top place first */
     char d[16];
@@ -966,7 +966,7 @@ static u32 heldways(Places *s, Heldway *h) {      /* the landmarks tried under t
     return n;
 }
 
-static const char *const kinds[4] = {"sum", "max", "asc", "span"};
+static const char *const kinds[6] = {"sum", "max", "asc", "span", "tally", "find"};
 static const char letters[] = "acdfgiklmnprstuvxyz";   /* none of them the ring's */
 
 static u32 spanned(char *to, u32 i, u32 a, u32 b, u32 n) {   /* "span('...')": n letters, the j-th letters[(a i + b j) mod 19] */
@@ -998,16 +998,34 @@ static void listed_as(char *to, char *answer, u32 o, const u32 *xs, u32 n) {
     sprintf(answer + at, "]");
 }
 
+/* "'...'.tally('x')": n letters of "acd", the j-th by (a + b j + j j mod m) mod 3, x the c-th; the count of x, into `answer`. */
+static void tallied(char *to, char *answer, u32 a, u32 b, u32 m, u32 n, u32 c) {
+    u32 at = (u32)sprintf(to, "'"), v = 0;
+    for (u32 j = 0; j < n; j++) to[at] = "acd"[(a + b * j + j * j % m) % 3], v += to[at++] == "acd"[c];
+    sprintf(to + at, "'.tally('%c')", "acd"[c]);
+    radix7(answer, v);
+}
+
+/* "[...].find(x)" in the ring of seven: the n numbers xs, x the k-th; the first place x lies at, into `answer`. */
+static void found(char *to, char *answer, const u32 *xs, u32 n, u32 k) {
+    u32 at = (u32)sprintf(to, "["), i = 0;
+    char x[16];
+    for (u32 j = 0; j < n; j++) radix7(x, xs[j]), at += (u32)sprintf(to + at, "%s%s", j ? ", " : "", x);
+    radix7(x, xs[k]), sprintf(to + at, "].find(%s)", x);
+    while (xs[i] != xs[k]) i++;
+    radix7(answer, i);
+}
+
 static void placed(Places *s, const u32 *script, u32 ns, const char *label, u32 writes, u32 (*held)[8][2], u32 (*lists)[4]) {
     static const char ops[3] = {'+', '-', '*'};
-    char counts[7][24];
+    char counts[9][24];
     for (u32 i = 0; i < ns; i++) pl_hear(s, script[i]);
-    for (u32 o = 0; o < 7; o++) {
+    for (u32 o = 0; o < 9; o++) {
         char wrote[1024] = "", an[48], bn[16], want[56];
         u32 whole = 0, at = 0;
         for (u32 i = 0; i < 8; i++) {
-            u32 v = 0, pr[64], n = 0, got[64];
-            char text[64];
+            u32 v = 0, pr[96], n = 0, got[64];
+            char text[96];
             if (o < 3) {
                 u32 a = held[o][i][0], b = held[o][i][1];
                 apply(ops[o], a, b, &v);
@@ -1016,8 +1034,15 @@ static void placed(Places *s, const u32 *script, u32 ns, const char *label, u32 
                 radix7(an, v);
             } else if (o < 6)
                 listed_as(text, an, o - 3, lists[i], 4);
-            else
+            else if (o == 6)
                 radix7(an, spanned(text, i, 7, 2, 21 + i));
+            else if (o == 7)
+                tallied(text, an, 2 * i, 1, 5, 15 + i, (i + 1) % 3);
+            else {
+                u32 xs[12], m = 8 + i % 5;
+                for (u32 j = 0; j < m; j++) xs[j] = (5 + 13 * i + 17 * j) % 49;
+                found(text, an, xs, m, 7 + i % (m - 7));
+            }
             for (u32 j = 0; text[j]; j++) pr[n++] = (unsigned char)text[j];
             u32 m = pl_write(s, pr, n, got, 64);
             char w[72] = "";
@@ -1043,8 +1068,8 @@ static void placed(Places *s, const u32 *script, u32 ns, const char *label, u32 
     for (u32 i = 0; i < n; i++) snprintf(names[i], sizeof names[i], "%s=%s", h[i].name, ways_named[h[i].way]);
     qsort(names, n, sizeof *names, by_text);
     for (u32 i = 0, at = 0; i < n; i++) at += (u32)snprintf(list + at, sizeof list - at, "%s%s", i ? "," : "", names[i]);
-    fprintf(out, "places %s ways=%s whole %s %s %s %s %s %s %s\n", label, n ? list : "-", counts[0], counts[1], counts[2], counts[3],
-            counts[4], counts[5], counts[6]);
+    fprintf(out, "places %s ways=%s whole %s %s %s %s %s %s %s %s %s\n", label, n ? list : "-", counts[0], counts[1], counts[2],
+            counts[3], counts[4], counts[5], counts[6], counts[7], counts[8]);
 }
 
 static void places_lines(void) {
@@ -1070,7 +1095,7 @@ static void places_lines(void) {
     }
     for (u32 i = 0; i < 8; i++)
         for (u32 j = 0; j < 4; j++) held_lists[i][j] = 7 + (3 + 13 * i + 29 * j) % 42;
-    u32 *script = malloc(2 * (nlines + 96) * 48 * sizeof *script), ns = 0;
+    u32 *script = malloc(2 * (nlines + 144) * 48 * sizeof *script), ns = 0;
     for (u32 t = 0; t < 2; t++) {
         for (u32 i = 0; i < nlines; i++) {
             char an[16], bn[16], vn[16], line[64];
@@ -1100,6 +1125,20 @@ static void places_lines(void) {
             snprintf(line, sizeof line, " %s\n", vn);
             for (u32 j = 0; line[j]; j++) script[ns++] = (unsigned char)line[j];
         }
+        for (u32 o = 0; o < 2; o++)
+            for (u32 i = 0; i < 24; i++) {
+                char line[64], vn[16];
+                if (o == 0) tallied(line, vn, i, 1 + i % 2, 3, 3 + i % 10, i % 3);
+                else {
+                    u32 xs[6], m = 2 + i % 5;
+                    for (u32 j = 0; j < m; j++) xs[j] = (3 + 7 * i + 11 * j) % 49;
+                    found(line, vn, xs, m, (i * 5) % m);
+                }
+                for (u32 j = 0; line[j]; j++) script[ns++] = (unsigned char)line[j];
+                script[ns++] = PL_TURN;
+                snprintf(line, sizeof line, " %s\n", vn);
+                for (u32 j = 0; line[j]; j++) script[ns++] = (unsigned char)line[j];
+            }
     }
     for (u32 i = 0; i < 8; i++) {
         u32 a = 50 + 37 * i, b = 9 + 61 * i;
