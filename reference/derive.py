@@ -556,9 +556,9 @@ def address(parts, rule="steady", d=35, back=False):
     return "".join(out)
 
 
-ON, BACK = 1, -1     # a navigator's hand: on round the clock, or back across it (the reflection)
+ON, BACK = 1, -1     # a navigator's hand: on round the clock, or back across it
 TURN = "turn"        # the world lets the brush go: a moment of the boundary, no symbol, nothing heard and no count entering
-MEET = "meet"        # what a walk reads on the place where its own trigger stood
+MEET = "meet"        # what a walk reads on the far end of its passage
 
 
 def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False):
@@ -566,33 +566,35 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False):
     rests is moved one place by each symbol heard or written, and each place it comes to takes a contact reaching the symbol heard
     next (experiment 4), so a place holds the passage's next unit. `script` is what the world does: a symbol it sets, or TURN, where
     it lets the brush go. A turn is no symbol: the clock does not move, nothing is judged, and what waited is judged by the next
-    symbol set. After the script's last turn she writes. Beside the clock's brush stand navigators. A navigator (t, a, hand)
-    stands where its landmark a came: the place the clock's brush stood on then, so nothing is searched for. From its trigger t
-    (a symbol, or a turn) it moves one place for each arrival, in its hand; with t = a and the hand back it is set at that
-    arrival itself. Back is the reflection: each step is forward in time and back across the places. What lies on the place it
-    comes to is its read: the symbol whose count was left there when the clock last stood on it, heard or written, which the next
-    lap replaces and nothing deepens; its count lands on that unit, or where line 6 moved that unit's landing. On the place where
-    its own trigger stood
-    (`meet`) it reads the meeting instead: it has read the passage between its landmark and its trigger whole, its walk ends
-    there, and the meeting's read, holding no place, reaches where the world comes next (line 6). Every navigator over the
-    symbols and turns met is set at its trigger, whatever its depth, and a wrong turn ends its walk until its trigger comes
-    again: no menu and no draw. One at a time is entered and carries her count, and only its landings are judged as contacts
-    (lines 5 and 6): one deeper where the world came to the landing, one shallower where not, worn to nought it reaches the
-    symbol the world came to. Which enters is read from her state at the trigger (the entry): the navigators set at one
-    arrival of x are an instance, resolved when x is heard again, its winner the one right longest, the first among equals;
-    each read beside a landmark's stand keeps a depth at x, judged on every instance, and reaches by a junction the winner it
-    saw last; the reads deal their depths onto the navigators their confirmed junctions reach, and the largest pile enters and
-    keeps the entry while it lands (a meeting is a landing). At a turn what waited loses its road, and the entry with it. A
-    navigator's own depth (one more where the world came to its landing, one less to nought where not) is only reported.
-    Writing: the entered navigator's landing sets the brush, and she stops at a line's end or where the entered one reads an
-    unmoved meeting. Returned: what she writes, and the navigators deeper than one, deepest first, with the reads line 6 moved. With `reach` (set aside) a walk reads the place's reach instead, the clock's own
-    guess, which lines 5 and 6 keep over laps: once the clock laps, agreement there is a rhythm, not the passage."""
+    symbol set. After the script's last turn she writes. Beside the clock's brush stand navigators. A navigator (t, a, hand) covers
+    the passage between the place the clock's brush stood on when its landmark a came and the place where its trigger t (a symbol,
+    or a turn) arrives, so nothing is searched for: on, it is set at the landmark's place and walks round toward the trigger's; back,
+    it is set at the trigger's place and walks back toward the landmark's, each step forward in time and back across the places. It
+    is the same object in either hand. It moves one place for each arrival. What lies on the place it comes to is its read: the
+    symbol whose count was left there when the clock last stood on it, heard or written, which the next lap replaces and nothing
+    deepens; its count lands on that unit, or where line 6 moved that unit's landing. On the far end of its passage (`meet`) it
+    reads the meeting instead and its walk ends; the meeting's read holds no road until a walk that comes to it founds one where the
+    world came next (line 6), and a walk whose meeting's read was then right has closed. Every navigator over the symbols and turns
+    met whose landmark has a place is set at its trigger, whatever its depth, and a wrong turn ends its walk until its trigger comes
+    again: no menu and no draw. One at a time is entered and carries her count, and only its landings wear (lines 5 and 6): one
+    deeper where the world came to the landing, one shallower where not, worn to nought it reaches the symbol the world came to.
+    Which enters is read from her state at the trigger (the entry): the navigators set at one arrival of x are an instance,
+    resolved when x is heard again, its winner the walk that closed right longest, the first among equals; each read beside a
+    landmark's place keeps a depth at x, judged on every instance, and reaches by a junction the winner it saw last; the reads deal
+    their depths onto the navigators their confirmed junctions reach, and the largest pile enters and keeps the entry while it
+    lands (a meeting is a landing). At a turn what waited loses its road, and the entry with it. A navigator's own depth (one more
+    where the world came to its landing, one less to nought where not) is only reported. Writing: the entered navigator's landing
+    sets the brush, and she stops at a line's end or where the entered one reads a meeting with no road. Returned: what she
+    writes, and the navigators deeper than one, deepest first, with the reads line 6 moved. With `reach` (set aside) a walk reads
+    the place's reach instead, the clock's own guess, which lines 5 and 6 keep over laps: once the clock laps, agreement there is a
+    rhythm, not the passage."""
     n = Net("steady")
     n.ring("C", d)
     n.ring(WORLD, 256)
     drive = n.contact(None, [(("C", (j + 1) % d), 1) for j in range(d)], "drive")
     seen, stand, walk, at, depth, moved, landed, left = [], {}, {}, {}, {}, {}, {}, {}
     hits, last, key, junction, entry = {}, {}, {}, {}, [None]   # hits since set; each trigger's last instance; the entry
+    closed = {}                                                 # a walk that came to its meeting since it was set
     order = lambda v: (seen.index(v[0]), seen.index(v[1]), v[2] == BACK)   # navigators by when their symbols were first heard
 
     def unit(q):
@@ -608,12 +610,13 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False):
                 for v, (u, y) in landed.items():                # lines 5 and 6 for each navigator that landed a count; only the
                     to, k = moved.get((v, u), (u, 1))           # entered one, which carried her count, is changed
                     mine = v == entry[0]
-                    if y == MEET:                               # a meeting's read held no place: it reaches where the world came
-                        if mine:
-                            moved[(v, u)] = (x, 1)
+                    if y == MEET:                               # a meeting's read held no road: every walk that came to it founds
+                        moved[(v, u)] = (x, 1)                  # one where the world came (line 6), wearing none
                     elif y == x:
                         depth[v] = depth.get(v, 1) + 1
                         hits[v] = hits.get(v, 0) + 1
+                        if u == MEET:                           # its meeting's read was right: the walk closed
+                            closed[v] = True
                         if mine:
                             moved[(v, u)] = (to, k + 1)
                     else:
@@ -641,10 +644,11 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False):
             seen.append(x)
         if not navigators:
             return
-        if learn and x in last:                                 # x's last instance is resolved: its winner is the member right
-            members, feat = last[x]                             # longest, the first among equals, if any was right
-            best = max(members, key=lambda m: hits.get(m, 0))
-            if hits.get(best, 0) > 0:
+        if learn and x in last:                                 # x's last instance is resolved: its winner is the member whose
+            members, feat = last[x]                             # walk closed right longest, the first among equals
+            shut = [m for m in members if closed.get(m)]
+            best = max(shut, key=lambda m: hits.get(m, 0)) if shut else None
+            if best is not None and hits.get(best, 0) > 0:
                 for w, h in feat:
                     j = junction.get((x, w, h))
                     right = j is not None and j[0] == best      # each read keys x, judged on the same instance, before its junction
@@ -657,12 +661,13 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False):
         for a in seen:
             for hand in (ON, BACK):
                 v = (x, a, hand)
-                if a == x and hand == BACK or a in stand:       # set whatever its depth: a walker dies in its instance alone
-                    walk[v], at[v] = (before if a == x and hand == BACK else stand[a]), before
+                if a in stand:                                  # set whatever its depth over the passage from a's place to x's,
+                    walk[v], at[v] = (stand[a], before) if hand == ON else (before, stand[a])   # in its hand
+                    closed[v] = False
                     set_now.append(v)
-                    h = unit(walk[v] + hand)
+                    h = unit(stand[a] + hand)
                     if h is not None:
-                        feat.append(((a, hand), h))             # her read beside landmark a's stand, in a's hand
+                        feat.append(((a, hand), h))             # her read beside landmark a's place, in a's hand
         stand[x] = before
         last[x] = (set_now, feat)
         for v in set_now:
