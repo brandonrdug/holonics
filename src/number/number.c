@@ -279,6 +279,63 @@ void *nought(size_t n, size_t size) { void *p = calloc(n ? n : 1, size); return 
 
 void *room_for(void *p, u32 *cap, size_t need, size_t size) { size_t c = stdc_bit_ceil(need); return need <= *cap ? p : c && (*cap = (u32)c) == c ? resized(p, c, size) : (refuse("a pool"), NULL); }
 
+static Layout layout_of(const size_t *width, size_t none) {
+    size_t used[SHAPE_FIELDS] = {0}, spans = 1;   /* the places taken of each span */
+    Layout l = {0};
+    for (size_t f = 0; f < SHAPE_FIELDS; f++) {
+        size_t a = 0;
+        l.none[f] = SIZE_MAX;
+        if (!width[f]) continue;                 /* no places: nought */
+        while (used[a] + width[f] > SPAN_PLACES) a++;
+        spans += a == spans;
+        l.at[f] = a, l.shift[f] = used[a], l.mask[f] = SIZE_MAX >> (sizeof(size_t) * CHAR_BIT - width[f]), used[a] += width[f];
+        if (none >> f & 1) l.none[f] = l.mask[f];
+    }
+    l.lw = stdc_bit_width(spans - 1);
+    return l;
+}
+
+Records records_of(size_t fields, size_t none) {
+    size_t width[SHAPE_FIELDS] = {0};
+    for (size_t f = 0; f < fields; f++) width[f] = 1;
+    return (Records){NULL, layout_of(width, none), 0, 0};
+}
+
+void records_add(Records *p, size_t k) {
+    size_t n;
+    if (!k) return;
+    HELD_ADD(&n, p->n, k, "a pool's records");
+    if (n > p->cap) p->cap = stdc_bit_ceil(n), p->w = resized(p->w, p->cap << p->s.lw, sizeof *p->w);
+    memset(p->w + (p->n << p->s.lw), 0, (k << p->s.lw) * sizeof *p->w);
+    for (size_t j = p->n; j < n; j++)
+        for (size_t f = 0; f < SHAPE_FIELDS; f++)
+            if (p->s.none[f] == p->s.mask[f]) p->w[(j << p->s.lw) + p->s.at[f]] |= (span)p->s.mask[f] << p->s.shift[f];
+    p->n = n;
+}
+
+void records_widen(Records *p, size_t f, size_t v) { /* a field that may hold none needs a place more where v sets every place */
+    size_t width[SHAPE_FIELDS], none = 0;
+    for (size_t e = 0; e < SHAPE_FIELDS; e++) width[e] = stdc_bit_width(p->s.mask[e]), none |= (size_t)(p->s.none[e] == p->s.mask[e]) << e;
+    width[f] = stdc_bit_width(v) + ((none >> f & 1) && !(v & (v + 1)));
+    if (width[f] > SPAN_PLACES) refuse("a field past its span");
+    Records q = {nought(p->cap << layout_of(width, none).lw, sizeof *p->w), layout_of(width, none), p->n, p->cap};
+    for (size_t j = 0; j < p->n; j++) {          /* each record's fields moved to their new places, none kept none */
+        const span *a = record_at(p, j);
+        span *b = q.w + (j << q.s.lw);
+        for (size_t e = 0; e < SHAPE_FIELDS && q.s.mask[e]; e++) {
+            size_t x = (size_t)(a[p->s.at[e]] >> p->s.shift[e]) & p->s.mask[e];
+            b[q.s.at[e]] |= (span)(x == p->s.none[e] ? q.s.mask[e] : x) << q.s.shift[e];
+        }
+    }
+    free(p->w), *p = q;
+}
+
+void records_move(Records *p, size_t to, size_t from, size_t k) {
+    if (k) memmove(p->w + (to << p->s.lw), p->w + (from << p->s.lw), (k << p->s.lw) * sizeof *p->w);
+}
+
+void records_free(Records *p) { free(p->w), *p = (Records){0}; }
+
 void turning_step(Turning *g, u64 stride) {
     u128 s = (u128)g->at + stride;
     count_add_small(&g->turns, (u64)(s / g->d));

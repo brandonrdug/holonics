@@ -18,15 +18,12 @@
 /* A reach, and a contact's wiring, lie in their pools in as many binary places as each of their fields needs, a field whole within
  * one word: a shape says which word and where. The network widens a field before a step could pass it (step.c), never narrows one,
  * and the steps here refuse a value its field cannot hold. A field of no places holds nought only. */
-enum { SHAPE_FIELDS = 8 };
 enum { REACH_RING, REACH_AT, REACH_GAP, REACH_DEPTH, REACH_TAKEN, REACH_SLOT, REACH_NOTED, REACH_JOINED, REACH_FIELDS };
 enum { WIRING_FIRST, WIRING_N, WIRING_CAP, WIRING_I, WIRING_HELD, WIRING_DEEPEST, WIRING_CHANGED, WIRING_FIELDS };
 typedef struct { u32 ring, at, gap, depth, taken, slot, noted, joined; } Reach; /* a reach read whole. gap: how far ahead of the
                                                   * brush its counts last landed; taken: its counts this round; slot: used while
                                                   * dealing, none (every place of its field) otherwise; joined: taken at one
                                                   * moment with the place before it */
-typedef struct { u32 words, word[SHAPE_FIELDS], shift[SHAPE_FIELDS], mask[SHAPE_FIELDS]; } Shape; /* a record's words, and
-                                                  * where each field lies in them */
 typedef struct { u32 first, n, cap, i, held, deepest, changed; } Wiring; /* read whole. Its reaches lie in the pool from `first`,
                                                   * n of them in room for cap; i: its position in the round, the place it tries next;
                                                   * held: a remainder too few for the places it came to, waiting for its next pile;
@@ -35,23 +32,11 @@ typedef struct { u32 first, n, cap, i, held, deepest, changed; } Wiring; /* read
 typedef struct { u32 ring, at, count; } Landing;
 typedef struct { u32 places, deepest; } View;     /* what a meet reads of a road's contact: how many places it reaches, how deep */
 
-static inline Shape wire_shape(const u32 *width, u32 fields) { /* each field after the one before, in a word of its own when it
-                                                  * would pass 32 */
-    Shape s = {1, {0}, {0}, {0}};
-    for (u32 f = 0, used = 0; f < fields; f++) {
-        if (!width[f]) continue;                 /* no places: word 0, shift 0, nought */
-        if (used + width[f] > 32) s.words++, used = 0;
-        s.word[f] = s.words - 1, s.shift[f] = used, s.mask[f] = width[f] >= 32 ? UINT32_MAX : (1u << width[f]) - 1;
-        used += width[f];
-    }
-    return s;
-}
-
-static inline u32 wire_of(const Shape *s, const u32 *R, u32 j, u32 f) { return R[j * s->words + s->word[f]] >> s->shift[f] & s->mask[f]; }
+static inline u32 wire_of(const Shape *s, const u32 *R, u32 j, u32 f) { return R[j * s->words + s->at[f]] >> s->shift[f] & s->mask[f]; }
 
 static inline void wire_put(const Shape *s, u32 *R, u32 j, u32 f, u32 v) {
     if (v > s->mask[f]) WIRE_REFUSE("a field of the wiring");
-    u32 *w = R + j * s->words + s->word[f];
+    u32 *w = R + j * s->words + s->at[f];
     *w = (*w & ~(s->mask[f] << s->shift[f])) | v << s->shift[f];
 }
 
@@ -70,7 +55,7 @@ static inline void wire_write(const Shape *s, u32 *R, u32 j, Reach r) {
 static inline Wiring wire_get(const Shape *s, const u32 *W, u32 c) {
     const u32 *w = W + c * s->words;
     u32 v[WIRING_FIELDS];
-    for (u32 f = 0; f < WIRING_FIELDS; f++) v[f] = w[s->word[f]] >> s->shift[f] & s->mask[f];
+    for (u32 f = 0; f < WIRING_FIELDS; f++) v[f] = w[s->at[f]] >> s->shift[f] & s->mask[f];
     return (Wiring){v[WIRING_FIRST], v[WIRING_N], v[WIRING_CAP], v[WIRING_I], v[WIRING_HELD], v[WIRING_DEEPEST], v[WIRING_CHANGED]};
 }
 
@@ -79,7 +64,7 @@ static inline void wire_set(const Shape *s, u32 *W, u32 c, const Wiring *k) { /*
     u32 v[WIRING_FIELDS] = {k->first, k->n, k->cap, k->i, k->held, k->deepest, s->mask[WIRING_CHANGED] ? k->changed : 0}, w[SHAPE_FIELDS] = {0};
     for (u32 f = 0; f < WIRING_FIELDS; f++) {
         if (v[f] > s->mask[f]) WIRE_REFUSE("a field of the wiring");
-        w[s->word[f]] |= v[f] << s->shift[f];
+        w[s->at[f]] |= v[f] << s->shift[f];
     }
     for (u32 j = 0; j < s->words; j++) W[c * s->words + j] = w[j];
 }

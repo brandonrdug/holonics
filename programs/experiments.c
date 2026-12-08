@@ -69,7 +69,8 @@ static int by_name(const void *a, const void *b) { return strcmp(((const Wound *
 
 static void report(Net *n, const char *line, const char *names) {
     if (!carriers_only) { fprintf(out, "%s\n", line); return; }
-    u32 spaces = 0, i = 0, nw = 0, still = 0, deepest = 0, pile = 0;
+    u32 spaces = 0, i = 0, nw = 0, still = 0, deepest = 0;
+    size_t pile = 0;
     u64 kept = 0;
     fprintf(out, "carriers ");
     for (; line[i] && i < 48 && !(line[i] == ' ' && ++spaces == 3); i++) fputc(line[i], out);
@@ -91,12 +92,11 @@ static void report(Net *n, const char *line, const char *names) {
     for (u32 c = 0; c < n->ncontacts; c++)
         for (u32 j = 0; j < net_wiring(n, c).n; j++) deepest = net_reached(n, c, j).depth > deepest ? net_reached(n, c, j).depth : deepest;
     for (u32 r = 0; r < n->nrings; r++)
-        for (u32 x = n->ring[r].base; x < n->ring[r].base + n->ring[r].len; x++) {
-            net_settle(n, r, x - n->ring[r].base);  /* one wait a contact, so a pile is all one contact's counts */
-            const Place *p = &n->place[x];
-            const Wait *w = n->ring[r].wait;
-            pile = p->lying > pile ? p->lying : pile, pile = p->stray > pile ? p->stray : pile, kept += (u64)p->lying + p->stray;
-            for (u32 e = p->wait; e != NONE; e = w[e].next) pile = w[e].count > pile ? w[e].count : pile, kept += w[e].count;
+        for (u32 x = 0; x < n->ring[r].len; x++) {
+            net_settle(n, r, x);                 /* one wait a contact, so a pile is all one contact's counts */
+            Place p = net_place(n, r, x);
+            pile = p.lying > pile ? p.lying : pile, pile = p.stray > pile ? p.stray : pile, kept += p.lying + p.stray;
+            for (Wait v = {0, 0, p.wait}; v.next != NONE;) v = net_wait(n, r, v.next), pile = v.count > pile ? v.count : pile, kept += v.count;
         }
     fprintf(out, " deepest_width=%u pile_width=%u kept_width=%u\n", stdc_bit_width(deepest), stdc_bit_width(pile), stdc_bit_width(kept));
 }
@@ -114,21 +114,22 @@ static void two_rings(u32 dA, u32 dB) {
         if (a == 0) net_send(&n, c, 1);
         tick(&n, B);
     }
-    u32 deepest = 0, waiting = 0;
+    u32 deepest = 0;
+    size_t waiting = 0;
     for (u32 j = 0; j < net_wiring(&n, c).n; j++)
         if (net_reached(&n, c, j).depth > deepest) deepest = net_reached(&n, c, j).depth;
     for (u32 j = 0; j < dB; j++) waiting += net_waiting(&n, B, j);
     char line[128];
-    snprintf(line, sizeof line, "two_rings %u %u turns=%u places=%u deepest=%u waiting=%u", dA, dB, turns, net_wiring(&n, c).n, deepest, waiting);
+    snprintf(line, sizeof line, "two_rings %u %u turns=%u places=%u deepest=%u waiting=%zu", dA, dB, turns, net_wiring(&n, c).n, deepest, waiting);
     report(&n, line, "B");
     gone(&n);
 }
 
 /* Experiment 2. Three rings of ten, each with one way out (its place 0) and nine rests. A feeder reaches every place of the next
  * ring once, in the order the brush comes to them. Learning is off. */
-static u32 held(const Net *n, u32 r) {
-    u32 s = 0;
-    for (u32 j = 0; j < n->ring[r].len; j++) s += n->place[n->ring[r].base + j].lying;
+static size_t held(const Net *n, u32 r) {
+    size_t s = 0;
+    for (u32 j = 0; j < n->ring[r].len; j++) s += net_place(n, r, j).lying;
     return s;
 }
 
@@ -145,12 +146,12 @@ static void carry(u32 N) {
         net_reach(&n, s, T, (j + 1) % d, 1);
     }
     for (u32 k = 0; k < N; k++) net_send(&n, w, 1);
-    u32 hR = held(&n, R), hS = held(&n, S), hT = held(&n, T), out = n.place[n.ring[T].base].out;
+    size_t hR = held(&n, R), hS = held(&n, S), hT = held(&n, T), out = net_place(&n, T, 0).out;
     char a[3][32], line[256];
     Count t = {0};
     for (u32 g = 0; g < 3; g++) net_arrivals(&t, &n, g), count_decimal(a[g], sizeof a[g], &t);
     count_free(&t);
-    snprintf(line, sizeof line, "carry N=%u brushes=%u,%u,%u arrivals=%s,%s,%s held=%u,%u,%u total=%llu", N, n.ring[T].brush,
+    snprintf(line, sizeof line, "carry N=%u brushes=%u,%u,%u arrivals=%s,%s,%s held=%zu,%zu,%zu total=%llu", N, n.ring[T].brush,
              n.ring[S].brush, n.ring[R].brush, a[R], a[S], a[T], hR, hS, hT,
              (unsigned long long)hR + hS + hT + (out == NONE ? 0 : n.passed[out]));
     report(&n, line, "RST");
@@ -230,11 +231,12 @@ static void clear(Clock *k) {           /* the counts that guessed a symbol are 
 static void strike(Clock *k) {          /* one count to the clock; what lies where its brush comes tries the boundary */
     Net *n = &k->n;
     net_send(n, k->drive, 1);
-    u32 p = n->ring[k->C].brush, x = n->ring[k->C].base + p, m = n->place[x].lying;
-    n->place[x].lying = 0;
-    if (n->place[x].out == NONE) net_contact(n, k->C, p);
-    u32 c = n->place[x].out;
-    if (net_deal(n, c, m) == 0) n->place[x].lying += m;
+    u32 p = n->ring[k->C].brush;
+    size_t m = net_place(n, k->C, p).lying;
+    net_lay(n, k->C, p, 0);
+    if (net_place(n, k->C, p).out == NONE) net_contact(n, k->C, p);
+    u32 c = (u32)net_place(n, k->C, p).out;
+    if (net_deal(n, c, (u32)m) == 0) net_lay(n, k->C, p, m);
     net_pend(n, c);
 }
 
@@ -264,7 +266,7 @@ static void address(char *out, const char *text, u32 back, u32 twice, const char
     u32 L = (u32)strlen(*then ? then : text), o = 0;
     k.n.ring[k.C].brush = back ? (L + 1) % d : 0;
     for (u32 s = 0; s < L; s++) {
-        u32 p = (k.n.ring[k.C].brush + (back ? d - 1 : 1)) % d, c = k.n.place[k.n.ring[k.C].base + p].out;
+        u32 p = (k.n.ring[k.C].brush + (back ? d - 1 : 1)) % d, c = (u32)net_place(&k.n, k.C, p).out;
         k.n.ring[k.C].brush = p;
         u32 nl = c == NONE ? 0 : net_deal(&k.n, c, 1);
         for (u32 e = 0; e < nl; e++) out[o++] = (char)k.n.core[0].landed[e].at;
@@ -285,7 +287,7 @@ static void loop(const u32 *ds, u32 nr, const u32 *offs, u32 learn, u32 *got) {
     u32 half[8] = {0};
     for (u32 i = 0; i < nr; i++) net_ring(&n, ds[i], offs[i], 0);
     for (u32 i = 0; i < nr; i++) net_reach(&n, net_contact(&n, i, 0), (i + 1) % nr, 0, 1);
-    n.place[n.ring[0].base].lying += 1;
+    net_lay(&n, 0, 0, net_place(&n, 0, 0).lying + 1);
     for (u32 t = 0; t < ticks; t++) {
         if (t == ticks / 2)
             for (u32 i = 0; i < nr; i++) half[i] = (u32)n.passed[i];
@@ -377,22 +379,23 @@ static void in_step(u32 d) {
 static void listen(const char *text, u32 times, const char *prompt, u32 most) {
     Net n;
     net_init(&n, 1);
-    u32 W = net_ring(&n, 256, 0, 1), expected = 0, largest = 0, kept = 0, roads = 0, deepest = 0, wrote[64];
+    u32 W = net_ring(&n, 256, 0, 1), expected = 0, roads = 0, deepest = 0, wrote[64];
+    size_t largest = 0, kept = 0;
     for (u32 t = 0; t <= times; t++)
         for (const char *ch = t < times ? text : prompt; *ch; ch++) {
-            u32 lying = n.place[n.ring[W].base + (unsigned char)*ch].lying, waiting = net_waiting(&n, W, (unsigned char)*ch);
+            size_t lying = net_place(&n, W, (unsigned char)*ch).lying, waiting = net_waiting(&n, W, (unsigned char)*ch);
             expected += waiting > 0;
             largest = lying + waiting + 1 > largest ? lying + waiting + 1 : largest;
             net_hear(&n, W, (unsigned char)*ch);
         }
-    for (u32 j = 0; j < 256; j++) kept += n.place[n.ring[W].base + j].lying + net_waiting(&n, W, j);
+    for (u32 j = 0; j < 256; j++) kept += net_place(&n, W, j).lying + net_waiting(&n, W, j);
     for (u32 c = 0; c < n.ncontacts; c++) {
         roads += net_wiring(&n, c).n > 0;
         for (u32 j = 0; j < net_wiring(&n, c).n; j++) deepest = net_reached(&n, c, j).depth > deepest ? net_reached(&n, c, j).depth : deepest;
     }
     u32 w = net_write(&n, W, wrote, most);
     char line[256];
-    int at = snprintf(line, sizeof line, "listen heard='%s'x%u prompt='%s' expected=%u largest=%u roads=%u deepest=%u kept=%u wrote='",
+    int at = snprintf(line, sizeof line, "listen heard='%s'x%u prompt='%s' expected=%u largest=%zu roads=%u deepest=%u kept=%zu wrote='",
                       text, times, prompt, expected, largest, roads, deepest, kept);
     for (u32 j = 0; j < w; j++) line[at++] = (char)wrote[j];
     line[at++] = '\'', line[at] = 0;

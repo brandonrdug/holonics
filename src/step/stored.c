@@ -35,23 +35,27 @@ u64 net_store(Net *n, const char *path) {
     Store *s = store_new(path, n->crew, &why);
     if (!s) fprintf(stderr, "step: %s: %s\n", path, why), exit(1);
     net_home(n);
-    u32 R = n->nrings, nw = 0, nr = 0, nt = 0;
-    for (u32 r = 0; r < R; r++) nw += n->ring[r].nwait, nr += n->ring[r].nroad, nt += n->ring[r].turns.n;
-    u32 *waits = pool(R, sizeof *waits), *roads = pool(R, sizeof *roads), *spare = pool(R, sizeof *spare), *limbs = pool(R, sizeof *limbs);
+    u32 R = n->nrings, P = n->nplaces, nt = 0;
+    size_t nw = 0, nr = 0;
+    for (u32 r = 0; r < R; r++) nw += n->ring[r].wait.n, nr += n->ring[r].road.n, nt += n->ring[r].turns.n;
+    size_t *waits = pool(R, sizeof *waits), *roads = pool(R, sizeof *roads), *spare = pool(R, sizeof *spare);
+    u32 *limbs = pool(R, sizeof *limbs);
     Wait *wait = pool(nw, sizeof *wait);
     Road *road = pool(nr, sizeof *road);
+    Place *place = pool(P, sizeof *place);
     u64 *turn = pool(nt, sizeof *turn);
     Pile *queue = pool(n->inflight, sizeof *queue);
-    for (u32 r = 0, a = 0, b = 0, c = 0; r < R; r++) {  /* each ring's own pools, one after another; room no place holds is nought */
+    for (size_t r = 0, a = 0, b = 0, c = 0; r < R; r++) { /* each ring's pools read whole, one after another; room no place holds
+                                                  * is nought */
         const Ring *g = &n->ring[r];
-        waits[r] = g->nwait, roads[r] = g->nroad, spare[r] = g->spare, limbs[r] = g->turns.n;
-        if (g->nwait) memcpy(wait + a, g->wait, (size_t)g->nwait * sizeof *wait);
+        waits[r] = g->wait.n, roads[r] = g->road.n, spare[r] = g->spare, limbs[r] = g->turns.n;
+        for (size_t e = 0; e < g->wait.n; e++) wait[a + e] = net_wait(n, r, e);
         for (u32 j = 0; j < g->len; j++) {
-            const Place *x = &n->place[g->base + j];
-            if (x->roads) memcpy(road + b + x->road, g->road + x->road, (size_t)x->roads * sizeof *road);
+            Place x = place[g->base + j] = net_place(n, r, j);
+            for (size_t e = x.road; e < x.road + x.roads; e++) road[b + e] = (Road){field_of(&g->road, e, ROAD_INTO), field_of(&g->road, e, ROAD_OUT)};
         }
         if (g->turns.n) memcpy(turn + c, g->turns.limb, (size_t)g->turns.n * sizeof *turn);
-        a += g->nwait, b += g->nroad, c += g->turns.n;
+        a += g->wait.n, b += g->road.n, c += g->turns.n;
     }
     Reach *reach = pool(n->nreach, sizeof *reach);    /* the reach pool read whole as each contact holds it; room none holds is nought */
     net_unpacked(n, reach);
@@ -68,10 +72,10 @@ u64 net_store(Net *n, const char *path) {
     ALL(s, "ring.waits", R, waits), ALL(s, "ring.spare", R, spare), ALL(s, "ring.roads", R, roads);
     PUT(s, "wait.from", wait, nw, from), PUT(s, "wait.count", wait, nw, count), PUT(s, "wait.next", wait, nw, next);
     PUT(s, "road.into", road, nr, into), PUT(s, "road.out", road, nr, out);
-    u32 P = n->nplaces, C = n->ncontacts;
-    PUT(s, "place.lying", n->place, P, lying), PUT(s, "place.stray", n->place, P, stray), PUT(s, "place.out", n->place, P, out);
-    PUT(s, "place.since", n->place, P, since), PUT(s, "place.wait", n->place, P, wait), PUT(s, "place.road", n->place, P, road);
-    PUT(s, "place.roads", n->place, P, roads);
+    u32 C = n->ncontacts;
+    PUT(s, "place.lying", place, P, lying), PUT(s, "place.stray", place, P, stray), PUT(s, "place.out", place, P, out);
+    PUT(s, "place.since", place, P, since), PUT(s, "place.wait", place, P, wait), PUT(s, "place.road", place, P, road);
+    PUT(s, "place.roads", place, P, roads);
     PUT(s, "contact.ring", n->contact, C, ring), PUT(s, "contact.turn", n->contact, C, turn);
     ALL(s, "contact.passed", n->counting ? C : 0, n->passed), ALL(s, "contact.mark", C, n->mark);
     PUT(s, "wiring.first", wiring, C, first), PUT(s, "wiring.n", wiring, C, n), PUT(s, "wiring.cap", wiring, C, cap);
@@ -86,7 +90,7 @@ u64 net_store(Net *n, const char *path) {
     PUT(s, "pool.ring", n->pool, n->npool, ring), PUT(s, "pool.at", n->pool, n->npool, at), PUT(s, "pool.count", n->pool, n->npool, count);
     ALL(s, "seen", n->nseen, n->seen);
     u64 octets = store_close(s);
-    free(waits), free(roads), free(spare), free(limbs), free(wait), free(road), free(turn), free(queue), free(reach), free(wiring);
+    free(waits), free(roads), free(spare), free(limbs), free(wait), free(road), free(place), free(turn), free(queue), free(reach), free(wiring);
     return octets;
 }
 
@@ -99,9 +103,10 @@ u64 net_load(Net *n, const char *path) {
     net_init(n, learn);
     READ(s, "net.frames", n->frames), READ(s, "net.regions", n->regions), READ(s, "net.defer", n->defer), READ(s, "net.segno", n->segno);
     READ(s, "net.piles", n->piles), READ(s, "net.segments", n->segments), READ(s, "net.widest", n->widest), READ(s, "net.rings", n->rings);
-    u32 R = fits(store_count(s, "ring.base"), "the rings"), nw = fits(store_count(s, "wait.from"), "the waits");
-    u32 nr = fits(store_count(s, "road.into"), "the roads"), nt = fits(store_count(s, "turn.limb"), "a ring's turns");
-    u32 *waits = pool(R, sizeof *waits), *roads = pool(R, sizeof *roads), *spare = pool(R, sizeof *spare), *limbs = pool(R, sizeof *limbs);
+    u32 R = fits(store_count(s, "ring.base"), "the rings"), nt = fits(store_count(s, "turn.limb"), "a ring's turns");
+    size_t nw = store_count(s, "wait.from"), nr = store_count(s, "road.into");
+    size_t *waits = pool(R, sizeof *waits), *roads = pool(R, sizeof *roads), *spare = pool(R, sizeof *spare);
+    u32 *limbs = pool(R, sizeof *limbs);
     Wait *wait = pool(nw, sizeof *wait);
     Road *road = pool(nr, sizeof *road);
     u64 *turn = pool(nt, sizeof *turn);
@@ -113,20 +118,28 @@ u64 net_load(Net *n, const char *path) {
     ALL_GET(s, "ring.waits", R, waits), ALL_GET(s, "ring.spare", R, spare), ALL_GET(s, "ring.roads", R, roads);
     GET(s, "wait.from", wait, nw, from), GET(s, "wait.count", wait, nw, count), GET(s, "wait.next", wait, nw, next);
     GET(s, "road.into", road, nr, into), GET(s, "road.out", road, nr, out);
-    for (u32 r = 0, a = 0, b = 0, c = 0; r < R; r++) {
+    u32 P = fits(store_count(s, "place.lying"), "the places"), C = fits(store_count(s, "contact.ring"), "the contacts");
+    Place *place = pool(P, sizeof *place);
+    GET(s, "place.lying", place, P, lying), GET(s, "place.stray", place, P, stray), GET(s, "place.out", place, P, out);
+    GET(s, "place.since", place, P, since), GET(s, "place.wait", place, P, wait), GET(s, "place.road", place, P, road);
+    GET(s, "place.roads", place, P, roads);
+    n->nplaces = P;
+    for (size_t r = 0, a = 0, b = 0, c = 0; r < R; r++) {  /* each ring's records, each field as wide as what it holds */
         Ring *g = &n->ring[r];
-        if (a + waits[r] > nw || b + roads[r] > nr || c + limbs[r] > nt) fprintf(stderr, "step: %s: a ring's pools pass their tensors\n", path), exit(1);
-        g->nwait = g->waitcap = waits[r], g->spare = spare[r], g->nroad = g->roadcap = roads[r];
-        g->wait = g->nwait ? memcpy(pool(g->nwait, sizeof *wait), wait + a, (size_t)g->nwait * sizeof *wait) : NULL;
-        g->road = g->nroad ? memcpy(pool(g->nroad, sizeof *road), road + b, (size_t)g->nroad * sizeof *road) : NULL;
+        if (a + waits[r] > nw || b + roads[r] > nr || c + limbs[r] > nt || g->base + g->len > P) fprintf(stderr, "step: %s: a ring's pools pass their tensors\n", path), exit(1);
+        g->place = records_of(PLACE_FIELDS, PLACE_NONE), g->wait = records_of(WAIT_FIELDS, WAIT_NONE), g->road = records_of(ROAD_FIELDS, ROAD_NONE);
+        records_add(&g->place, g->len), records_add(&g->wait, waits[r]), records_add(&g->road, roads[r]), g->spare = spare[r];
+        for (u32 j = 0; j < g->len; j++) {
+            Place x = place[g->base + j];
+            size_t v[PLACE_FIELDS] = {x.lying, x.stray, x.out, x.since, x.wait, x.road, x.roads};
+            for (size_t f = 0; f < PLACE_FIELDS; f++) field_put(&g->place, j, f, v[f]);
+        }
+        for (size_t e = 0; e < waits[r]; e++)
+            field_put(&g->wait, e, WAIT_FROM, wait[a + e].from), field_put(&g->wait, e, WAIT_COUNT, wait[a + e].count), field_put(&g->wait, e, WAIT_NEXT, wait[a + e].next);
+        for (size_t e = 0; e < roads[r]; e++) field_put(&g->road, e, ROAD_INTO, road[b + e].into), field_put(&g->road, e, ROAD_OUT, road[b + e].out);
         g->turns = (Count){limbs[r] ? memcpy(pool(limbs[r], sizeof *turn), turn + c, (size_t)limbs[r] * sizeof *turn) : NULL, limbs[r], limbs[r]};
         a += waits[r], b += roads[r], c += limbs[r];
     }
-    u32 P = fits(store_count(s, "place.lying"), "the places"), C = fits(store_count(s, "contact.ring"), "the contacts");
-    n->place = pool(P, sizeof *n->place), n->nplaces = n->placecap = P;
-    GET(s, "place.lying", n->place, P, lying), GET(s, "place.stray", n->place, P, stray), GET(s, "place.out", n->place, P, out);
-    GET(s, "place.since", n->place, P, since), GET(s, "place.wait", n->place, P, wait), GET(s, "place.road", n->place, P, road);
-    GET(s, "place.roads", n->place, P, roads);
     n->contact = pool(C, sizeof *n->contact), n->mark = pool(C, sizeof *n->mark);
     n->ncontacts = n->contactcap = n->markcap = C;
     Wiring *wiring = pool(C, sizeof *wiring);
@@ -154,7 +167,7 @@ u64 net_load(Net *n, const char *path) {
     u64 octets = store_end(s);
     net_wired(n, wiring);
     net_packed(n, reach, Q);
-    free(waits), free(roads), free(spare), free(limbs), free(wait), free(road), free(turn), free(reach), free(wiring);
+    free(waits), free(roads), free(spare), free(limbs), free(wait), free(road), free(place), free(turn), free(reach), free(wiring);
     return octets;
 }
 

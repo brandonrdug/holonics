@@ -17,12 +17,13 @@ void net_init(Net *n, u32 learn) {
     n->core = nought(n->ncores, sizeof *n->core);
     for (u32 t = 0; t < n->ncores; t++) n->core[t].turn = NONE;
     n->deep = n->wide = 1;
-    n->shape = wire_shape((const u32[SHAPE_FIELDS]){1, 1, 1, 1, 1, 1, 1, 1}, REACH_FIELDS);
-    n->wired = wire_shape((const u32[SHAPE_FIELDS]){1, 1, 1, 1, 1, 1, 0}, WIRING_FIELDS); /* a count of judgings where asked */
+    n->shape = shape_of((const size_t[SHAPE_FIELDS]){1, 1, 1, 1, 1, 1, 1, 1}, REACH_FIELDS);
+    n->wired = shape_of((const size_t[SHAPE_FIELDS]){1, 1, 1, 1, 1, 1, 0}, WIRING_FIELDS); /* a count of judgings where asked */
 }
 
 void net_free(Net *n) {
-    for (u32 r = 0; r < n->nrings; r++) count_free(&n->ring[r].turns), free(n->ring[r].wait), free(n->ring[r].road);
+    for (u32 r = 0; r < n->nrings; r++)
+        count_free(&n->ring[r].turns), records_free(&n->ring[r].place), records_free(&n->ring[r].wait), records_free(&n->ring[r].road);
     for (u32 t = 0; t < n->ncores; t++)
         free(n->core[t].landed), free(n->core[t].from), free(n->core[t].go), free(n->core[t].spare), free(n->core[t].out), free(n->core[t].born), free(n->core[t].made), free(n->core[t].takes), free(n->core[t].orders),
             free(n->core[t].bare), free(n->core[t].moves), free(n->core[t].inner), free(n->core[t].seen), free(n->core[t].digits),
@@ -40,17 +41,17 @@ void net_free(Net *n) {
         }
     }
     free(n->orders);
-    free(n->ring); free(n->place); free(n->contact); free(n->mark); free(n->wiring); free(n->passed); free(n->reach); free(n->queue); free(n->pend); free(n->pool); free(n->seen); free(n->seg); free(n->lpool); free(n->came);
+    free(n->ring); free(n->contact); free(n->mark); free(n->wiring); free(n->passed); free(n->reach); free(n->queue); free(n->pend); free(n->pool); free(n->seen); free(n->seg); free(n->lpool); free(n->came);
     memset(n, 0, sizeof *n);
 }
 
 u32 net_ring(Net *n, u32 len, u32 brush, u32 world) {
     u32 r = n->nrings++;
     n->ring = room_for(n->ring, &n->ringcap, n->nrings, sizeof *n->ring);
-    n->ring[r] = (Ring){n->nplaces, len, brush, brush, world, NONE, 0, NONE, 0, {0}, NULL, 0, 0, NONE, NULL, 0, 0};
+    n->ring[r] = (Ring){n->nplaces, len, brush, brush, world, NONE, 0, NONE, 0, {0}, records_of(PLACE_FIELDS, PLACE_NONE),
+                        records_of(WAIT_FIELDS, WAIT_NONE), records_of(ROAD_FIELDS, ROAD_NONE), NONE};
     n->longest = len > n->longest ? len : n->longest;
-    n->place = room_for(n->place, &n->placecap, n->nplaces + len, sizeof *n->place);
-    for (u32 j = 0; j < len; j++) n->place[n->nplaces + j] = (Place){0, 0, NONE, 0, NONE, 0, 0};
+    records_add(&n->ring[r].place, len);
     HELD_ADD(&n->nplaces, n->nplaces, len, "the places");
     return r;
 }
@@ -122,7 +123,7 @@ u32 net_contact(Net *n, u32 ring, u32 at) {
     contacts_made(n);
     n->contact[c] = (Contact){ring, 0}, n->mark[c] = 0;
     wiring_to(n, c, &k);
-    if (ring != NONE) n->place[n->ring[ring].base + at].out = c;
+    if (ring != NONE) field_put(&n->ring[ring].place, at, PLACE_OUT, c);
     return c;
 }
 
@@ -427,15 +428,15 @@ void net_unwired(Net *n, Wiring *whole) {
 }
 
 void net_wired(Net *n, const Wiring *whole) {    /* each field as wide as the most it holds; the steps widen it as they need */
-    u32 most[SHAPE_FIELDS] = {0}, width[SHAPE_FIELDS];
+    size_t most[SHAPE_FIELDS] = {0}, width[SHAPE_FIELDS];
     for (u32 c = 0; c < n->ncontacts; c++) {
         const Wiring *k = &whole[c];
         u32 v[WIRING_FIELDS] = {k->first, k->n, k->cap, k->i, k->held, k->deepest, k->changed};
         for (u32 f = 0; f < WIRING_FIELDS; f++) most[f] |= v[f]; /* as many binary places as the most */
     }
-    for (u32 f = 0; f < WIRING_FIELDS; f++) width[f] = (u32)stdc_bit_width(most[f]) + !most[f];
-    width[WIRING_CHANGED] = n->counting ? 32 : 0;
-    n->wired = wire_shape(width, WIRING_FIELDS);
+    for (u32 f = 0; f < WIRING_FIELDS; f++) width[f] = stdc_bit_width(most[f]) + !most[f];
+    width[WIRING_CHANGED] = n->counting ? WORD_PLACES : 0;
+    n->wired = shape_of(width, WIRING_FIELDS);
     n->wiring = room_for(n->wiring, &n->wiringcap, wiring_words(n, n->ncontacts), sizeof *n->wiring);
     for (u32 c = 0; c < n->ncontacts; c++) wiring_to(n, c, &whole[c]);
 }
@@ -500,22 +501,23 @@ static void card_relaid(Net *n, u64 *at, Relays r) { /* the records its room hol
     if (to != *at) card_unspan(n->card, *at), *at = to;
 }
 
-static int widened(Shape *s, Shape *was, u32 *width, u32 fields) { /* whether a field needs more places than it has */
-    int wider = 0;
-    for (u32 f = 0; f < fields; f++) {
-        u32 now = (u32)stdc_bit_width(s->mask[f]);
-        if (width[f] > now) wider = 1;
+static bool widened(Shape *s, Shape *was, size_t *width, size_t fields) { /* whether a field needs more places than it has */
+    bool wider = false;
+    for (size_t f = 0; f < fields; f++) {
+        size_t now = stdc_bit_width(s->mask[f]);
+        if (width[f] > now) wider = true;
         else width[f] = now;
     }
     *was = *s;
-    if (wider) *s = wire_shape(width, fields);
+    if (wider) *s = shape_of(width, fields);
     return wider;
 }
 
-static u32 places_for(u32 most) { u32 w = (u32)stdc_bit_width(most); return w ? w : 1; } /* the binary places `most` needs */
+static size_t places_for(size_t most) { return stdc_bit_width(most) + !most; } /* the binary places `most` needs */
 
 static void shaped(Net *n, u32 more) {
-    u32 deep, wide = n->wide, width[SHAPE_FIELDS], wired[SHAPE_FIELDS];
+    u32 deep, wide = n->wide;
+    size_t width[SHAPE_FIELDS], wired[SHAPE_FIELDS];
     Shape was;
     HELD_ADD(&deep, (u32)n->deep, more, "a depth");
     width[REACH_RING] = places_for(n->nrings ? n->nrings - 1 : 0);
@@ -527,7 +529,7 @@ static void shaped(Net *n, u32 more) {
     wired[WIRING_N] = wired[WIRING_I] = wired[WIRING_HELD] = places_for(wide); /* a remainder is fewer than the places it came to */
     wired[WIRING_CAP] = places_for(wide) + !stdc_has_single_bit(wide); /* room for the power of two at or above */
     wired[WIRING_DEEPEST] = places_for(deep);
-    wired[WIRING_CHANGED] = n->counting ? 32 : 0;
+    wired[WIRING_CHANGED] = n->counting ? WORD_PLACES : 0;
     if (widened(&n->shape, &was, width, REACH_FIELDS)) {
         Relays r = {n->reach, n->reach, was, n->shape, n->nreach, REACH_FIELDS, REACH_SLOT};
         if (!n->away) n->reach = relaid(n, n->reach, &n->reachcap, r);
@@ -540,72 +542,103 @@ static void shaped(Net *n, u32 more) {
     }
 }
 
-static Place *place(Net *n, u32 r, u32 at) { return &n->place[n->ring[r].base + at]; }
-
-/* Counts that came by contact c land on x, a place of ring g, and wait there, kept by c. A wait is put first on the place's list,
+/* Counts that came by contact c land on place `at` of ring g, and wait there, kept by c. A wait is put first on the place's list,
  * or joins the first if it came by the same contact; the list is put in its contacts' order, one wait a contact, when it is read. */
-static void wait_on(Ring *g, Place *x, u32 c, u32 k) {
-    u32 w = x->wait;
-    if (w != NONE && g->wait[w].from == c) { HELD_ADD(&g->wait[w].count, g->wait[w].count, k, "a waiting pile"); return; }
-    u32 e = g->spare;
-    if (e != NONE) g->spare = g->wait[e].next;
-    else g->wait = room_for(g->wait, &g->waitcap, g->nwait + 1, sizeof *g->wait), e = g->nwait++;
-    g->wait[e] = (Wait){c, k, w};
-    x->wait = e;
-}
-
-static u32 merged(Wait *w, u32 a, u32 b) {      /* two lists in their contacts' order, as one */
-    u32 head = NONE, *tail = &head;
-    while (a != NONE && b != NONE)
-        if (w[b].from < w[a].from) *tail = b, tail = &w[b].next, b = w[b].next;
-        else *tail = a, tail = &w[a].next, a = w[a].next;
-    *tail = a != NONE ? a : b;
-    return head;
-}
-
-/* The waits on x in their contacts' order, those of one contact joined: a merge sort of the list, its runs kept in bins by length. */
-static void settle(Ring *g, Place *x) {
-    u32 bin[33], top = 0, e = x->wait;
-    while (e != NONE && g->wait[e].next != NONE && g->wait[g->wait[e].next].from >= g->wait[e].from) e = g->wait[e].next;
-    if (e == NONE || g->wait[e].next == NONE) goto join;    /* already in order */
-    for (e = x->wait; e != NONE;) {
-        u32 run = e, i = 0;
-        e = g->wait[e].next, g->wait[run].next = NONE;
-        for (; i < top && bin[i] != NONE; i++) run = merged(g->wait, run, bin[i]), bin[i] = NONE;
-        if (i == top) top++;
-        bin[i] = run;
+static void wait_on(Ring *g, size_t at, size_t c, size_t k) {
+    Records *w = &g->wait;
+    size_t first = field_of(&g->place, at, PLACE_WAIT), e = g->spare, sum;
+    if (first != NONE && field_of(w, first, WAIT_FROM) == c) {
+        HELD_ADD(&sum, field_of(w, first, WAIT_COUNT), k, "a waiting pile");
+        field_put(w, first, WAIT_COUNT, sum);
+        return;
     }
-    x->wait = NONE;
-    for (u32 i = 0; i < top; i++)
-        if (bin[i] != NONE) x->wait = merged(g->wait, x->wait, bin[i]);
-join:
-    for (e = x->wait; e != NONE && g->wait[e].next != NONE;) {
-        u32 f = g->wait[e].next;
-        if (g->wait[f].from != g->wait[e].from) { e = f; continue; }
-        HELD_ADD(&g->wait[e].count, g->wait[e].count, g->wait[f].count, "a waiting pile");
-        g->wait[e].next = g->wait[f].next, g->wait[f].next = g->spare, g->spare = f;
+    if (e != NONE) g->spare = field_of(w, e, WAIT_NEXT);
+    else e = w->n, records_add(w, 1);
+    field_put(w, e, WAIT_FROM, c), field_put(w, e, WAIT_COUNT, k), field_put(w, e, WAIT_NEXT, first);
+    field_put(&g->place, at, PLACE_WAIT, e);
+}
+
+/* Two lists in their contacts' order, as one, a's first where they tie: each run of one that comes before the other's head is
+ * passed whole and its last joined to the other. */
+static size_t merged(Records *w, size_t a, size_t b) {
+    if (a == NONE || b == NONE) return a != NONE ? a : b;
+    size_t fa = field_of(w, a, WAIT_FROM), fb = field_of(w, b, WAIT_FROM), head, t, x;
+    bool left = fa <= fb;                        /* the list now passed is a */
+    if (!left) x = a, a = b, b = x, x = fa, fa = fb, fb = x;
+    for (head = a;; a = b, b = x, x = fa, fa = fb, fb = x, left = !left) {
+        for (t = a; (x = field_of(w, t, WAIT_NEXT)) != NONE && ((fa = field_of(w, x, WAIT_FROM)) < fb || (left && fa == fb)); t = x);
+        field_put(w, t, WAIT_NEXT, b);
+        if (x == NONE) return head;
     }
 }
 
-void net_settle(Net *n, u32 r, u32 at) { settle(&n->ring[r], place(n, r, at)); }
+/* The waits on place `at` in their contacts' order, those of one contact joined: a merge sort of the list's runs, kept in bins as
+ * a count is kept in places, as many bins as the halvings of the waits. */
+static void settle(Ring *g, size_t at) {
+    Records *w = &g->wait;
+    size_t bin[stdc_bit_width(w->n) + 1], top = 0, head = NONE, e = field_of(&g->place, at, PLACE_WAIT), f = NONE, from, next;
+    if (e == NONE) return;
+    for (from = field_of(w, e, WAIT_FROM); (f = field_of(w, e, WAIT_NEXT)) != NONE; e = f, from = next)
+        if ((next = field_of(w, f, WAIT_FROM)) < from) break;
+    if (f != NONE) {                             /* not already in order */
+        for (e = field_of(&g->place, at, PLACE_WAIT); e != NONE;) {
+            size_t run = e, i = 0;
+            for (from = field_of(w, e, WAIT_FROM); (f = field_of(w, e, WAIT_NEXT)) != NONE && (next = field_of(w, f, WAIT_FROM)) >= from;)
+                e = f, from = next;
+            field_put(w, e, WAIT_NEXT, NONE), e = f;
+            for (; i < top && bin[i] != NONE; i++) run = merged(w, bin[i], run), bin[i] = NONE;
+            if (i == top) top++;
+            bin[i] = run;
+        }
+        for (size_t i = 0; i < top; i++)
+            if (bin[i] != NONE) head = merged(w, bin[i], head);
+        field_put(&g->place, at, PLACE_WAIT, head);
+    }
+    e = field_of(&g->place, at, PLACE_WAIT);
+    for (from = field_of(w, e, WAIT_FROM); (f = field_of(w, e, WAIT_NEXT)) != NONE;) {
+        if ((next = field_of(w, f, WAIT_FROM)) != from) { e = f, from = next; continue; }
+        size_t sum;
+        HELD_ADD(&sum, field_of(w, e, WAIT_COUNT), field_of(w, f, WAIT_COUNT), "a waiting pile");
+        field_put(w, e, WAIT_COUNT, sum), field_put(w, e, WAIT_NEXT, field_of(w, f, WAIT_NEXT));
+        field_put(w, f, WAIT_NEXT, g->spare), g->spare = f;
+    }
+}
 
-u32 net_waiting(const Net *n, u32 r, u32 at) {
+void net_settle(Net *n, u32 r, u32 at) { settle(&n->ring[r], at); }
+
+size_t net_waiting(const Net *n, u32 r, u32 at) {
     const Ring *g = &n->ring[r];
-    const Place *x = &n->place[g->base + at];
-    u32 k = x->stray;
-    for (u32 w = x->wait; w != NONE; w = g->wait[w].next) HELD_ADD(&k, k, g->wait[w].count, "the counts on a place");
+    size_t k = field_of(&g->place, at, PLACE_STRAY);
+    for (size_t w = field_of(&g->place, at, PLACE_WAIT); w != NONE; w = field_of(&g->wait, w, WAIT_NEXT))
+        HELD_ADD(&k, k, field_of(&g->wait, w, WAIT_COUNT), "the counts on a place");
     return k;
+}
+
+Place net_place(const Net *n, size_t r, size_t at) {
+    const Records *p = &n->ring[r].place;
+    return (Place){field_of(p, at, PLACE_LYING), field_of(p, at, PLACE_STRAY), field_of(p, at, PLACE_OUT), field_of(p, at, PLACE_SINCE),
+                   field_of(p, at, PLACE_WAIT), field_of(p, at, PLACE_ROAD), field_of(p, at, PLACE_ROADS)};
+}
+
+Wait net_wait(const Net *n, size_t r, size_t w) {
+    const Records *p = &n->ring[r].wait;
+    return (Wait){field_of(p, w, WAIT_FROM), field_of(p, w, WAIT_COUNT), field_of(p, w, WAIT_NEXT)};
+}
+
+void net_lay(Net *n, size_t r, size_t at, size_t lying) { field_put(&n->ring[r].place, at, PLACE_LYING, lying); }
+
+static void lay_one(Ring *g, size_t at) {        /* one count enters at the place: the world's */
+    size_t sum;
+    HELD_ADD(&sum, field_of(&g->place, at, PLACE_LYING), 1, "a pile lying on a place");
+    field_put(&g->place, at, PLACE_LYING, sum);
 }
 
 void net_clear(Net *n, u32 r, u32 at) {         /* the place's waits go back to its ring's pool */
     Ring *g = &n->ring[r];
-    Place *x = place(n, r, at);
-    if (x->wait == NONE) return;
-    u32 w = x->wait;
-    while (g->wait[w].next != NONE) w = g->wait[w].next;
-    g->wait[w].next = g->spare;
-    g->spare = x->wait;
-    x->wait = NONE;
+    size_t first = field_of(&g->place, at, PLACE_WAIT), w = first;
+    if (w == NONE) return;
+    while (field_of(&g->wait, w, WAIT_NEXT) != NONE) w = field_of(&g->wait, w, WAIT_NEXT);
+    field_put(&g->wait, w, WAIT_NEXT, g->spare), g->spare = first, field_put(&g->place, at, PLACE_WAIT, NONE);
 }
 
 u32 net_next(Net *n, u32 c) {
@@ -632,7 +665,7 @@ u32 net_deal(Net *n, u32 c, u32 k) {        /* dealt, the counts wait where they
     u32 nl = n->away ? card_deal_one(n, n->core, c, k) : deal(n, n->core, c, k);
     for (u32 e = 0; e < nl; e++) {
         Landing l = n->core->landed[e];
-        if (!n->defer) wait_on(&n->ring[l.ring], place(n, l.ring, l.at), c, l.count);
+        if (!n->defer) wait_on(&n->ring[l.ring], l.at, c, l.count);
     }
     return nl;
 }
@@ -711,33 +744,33 @@ static void leave_order(Core *h, size_t m) {
     if (from != h->go) memcpy(h->go, from, m * sizeof *h->go);
 }
 
-/* The first of a place's roads from e on that came in by a contact numbered `from` or later: by halving, the roads in their order. */
-static u32 past(const Road *road, u32 e, u32 n, u32 from) {
+/* The first of a place's roads, lying from `base`, from e on that came in by a contact numbered `from` or later: by halving. */
+static size_t past(const Records *road, size_t base, size_t e, size_t n, size_t from) {
     while (e < n) {
-        u32 mid = e + (n - e) / 2;
-        if (road[mid].into < from) e = mid + 1;
+        size_t mid = e + (n - e) / 2;
+        if (field_of(road, base + mid, ROAD_INTO) < from) e = mid + 1;
         else n = mid;
     }
     return e;
 }
 
+static void road_put(Records *road, size_t j, Road d) { field_put(road, j, ROAD_INTO, d.into), field_put(road, j, ROAD_OUT, d.out); }
+
 /* The roads a meet made join the place's, all in their contacts' order. A place's roads lie together among its ring's with room for
  * the power of two at or above their number; when that is passed they move, together, to the end. */
-static void put_roads(Ring *g, Place *x, const Road *made, u32 m) {
+static void put_roads(Ring *g, size_t at, const Road *made, size_t m) {
     if (!m) return;
-    u32 have = x->roads, room = have ? stdc_bit_ceil(have) : 0, all = have + m, to = x->road;
-    if (all > room) {
-        to = g->nroad;
-        g->road = room_for(g->road, &g->roadcap, g->nroad + stdc_bit_ceil(all), sizeof *g->road);
-        g->nroad += stdc_bit_ceil(all);
+    Records *road = &g->road;
+    size_t have = field_of(&g->place, at, PLACE_ROADS), from = field_of(&g->place, at, PLACE_ROAD), all = have + m, to = from;
+    if (all > (have ? stdc_bit_ceil(have) : 0)) to = road->n, records_add(road, stdc_bit_ceil(all));
+    size_t a = have;                             /* from the back, so the roads can merge where they lie: the old roads after each
+                                                  * made one move on by the made ones still to come, together */
+    for (size_t b = m; b; b--) {
+        size_t e = past(road, from, 0, a, made[b - 1].into);
+        records_move(road, to + e + b, from + e, a - e), road_put(road, to + e + b - 1, made[b - 1]), a = e;
     }
-    const Road *old = have ? g->road + x->road : NULL;
-    Road *d = g->road + to;
-    for (u32 a = have, b = m, z = all; b;)      /* from the back, so the roads can merge where they lie */
-        d[--z] = a && old[a - 1].into > made[b - 1].into ? old[--a] : made[--b];
-    if (to != x->road)
-        for (u32 a = 0; a < have && old[a].into < made[0].into; a++) d[a] = old[a];
-    x->road = to, x->roads = all;
+    if (to != from) records_move(road, to, from, a);
+    field_put(&g->place, at, PLACE_ROAD, to), field_put(&g->place, at, PLACE_ROADS, all);
 }
 
 /* Lines 3 and 4. Whatever lies where the brush arrives has met it, landed now or waited. The counts of each road go on by the
@@ -745,52 +778,57 @@ static void put_roads(Ring *g, Place *x, const Road *made, u32 m) {
  * rest. The piles leave the deepest road first, then in the order the roads were made. With `born` (the boundary while listening)
  * a road with no way on reaches where the world next sets the brush: line 6. */
 static void meet(Net *n, Core *h, u32 r, u32 at, u32 born) {
-    Place *x = place(n, r, at);
     Ring *g = &n->ring[r];
-    if (!x->lying && !x->stray && x->wait == NONE) return;
-    settle(g, x);
-    const Road *road = x->roads ? g->road + x->road : NULL; /* the waits and the roads both in their contacts' order: one walk */
-    u32 plain, ng = 0, e = 0;
+    Records *x = &g->place, *w = &g->wait;
+    if (!field_of(x, at, PLACE_LYING) && !field_of(x, at, PLACE_STRAY) && field_of(x, at, PLACE_WAIT) == NONE) return;
+    settle(g, at);
+    size_t roads = field_of(x, at, PLACE_ROADS), base = field_of(x, at, PLACE_ROAD), plain, ng = 0, e = 0; /* the waits and the
+                                                  * roads both in their contacts' order: one walk */
     h->nmade = 0;
-    HELD_ADD(&plain, x->lying, x->stray, "a plain pile");
-    x->lying = x->stray = 0;
-    for (u32 w = x->wait; w != NONE; w = g->wait[w].next) {
-        u32 k = g->wait[w].count, from = g->wait[w].from, o = NONE;
+    HELD_ADD(&plain, field_of(x, at, PLACE_LYING), field_of(x, at, PLACE_STRAY), "a plain pile");
+    field_put(x, at, PLACE_LYING, 0), field_put(x, at, PLACE_STRAY, 0);
+    size_t first = field_of(x, at, PLACE_WAIT), last = NONE;
+    for (size_t v = first, next; v != NONE; last = v, v = next) {
+        const span *rec = record_at(w, v);
+        size_t k = field_in(w, rec, WAIT_COUNT), from = field_in(w, rec, WAIT_FROM), o = NONE;
+        next = field_in(w, rec, WAIT_NEXT);
         if (!k) continue;
-        e = past(road, e, x->roads, from);
-        if (e < x->roads && road[e].into == from) o = road[e].out;
-        View v = o != NONE ? look(n, h, o) : (View){0, 0};
-        if (v.places) {
+        e = past(&g->road, base, e, roads, from);
+        if (e < roads && field_of(&g->road, base + e, ROAD_INTO) == from) o = field_of(&g->road, base + e, ROAD_OUT);
+        View s = o != NONE ? look(n, h, in_word(o, "a contact")) : (View){0, 0};
+        if (s.places) {
             h->go = room_for(h->go, &h->gocap, ng + 1, sizeof *h->go);
-            h->go[ng++] = (Going){o, k, v.deepest};
+            h->go[ng++] = (Going){o, k, s.deepest};
             continue;
         }
         HELD_ADD(&plain, plain, k, "a plain pile");
         if (!born) continue;
-        u32 made = o == NONE;                    /* a road for these counts, its contact made now or, kept, in order later */
+        bool made = o == NONE;                   /* a road for these counts, its contact made now or, kept, in order later */
         if (made && !h->keep) o = net_contact(n, NONE, 0), n->contact[o].ring = r;
         if (made) h->made = room_for(h->made, &h->madecap, h->nmade + 1, sizeof *h->made), h->made[h->nmade++] = (Road){from, o};
         if (h->keep) {
             h->born = room_for(h->born, &h->borncap, h->nborn + 1, sizeof *h->born);
-            h->born[h->nborn++] = made ? (Born){h->key, r, at, from} : (Born){h->key, r, NONE, o};
+            h->born[h->nborn++] = made ? (Born){h->key, r, at, in_word(from, "a contact")} : (Born){h->key, r, NONE, in_word(o, "a contact")};
             continue;
         }
-        pend_none(n, o);
+        pend_none(n, in_word(o, "a contact"));
     }
-    put_roads(g, x, h->made, h->nmade);
-    net_clear(n, r, at);
+    put_roads(g, at, h->made, h->nmade);
+    if (last != NONE) field_put(w, last, WAIT_NEXT, g->spare), g->spare = first, field_put(x, at, PLACE_WAIT, NONE); /* the waits
+                                                  * go back to the ring's pool */
     h->go = room_for(h->go, &h->gocap, ng + 1, sizeof *h->go);
-    View v = x->out != NONE ? look(n, h, x->out) : (View){0, 0};
-    if (plain && !v.places) x->lying = plain;
-    else if (plain) h->go[ng++] = (Going){x->out, plain, v.deepest};
+    size_t out = field_of(x, at, PLACE_OUT);
+    View s = out != NONE ? look(n, h, in_word(out, "a contact")) : (View){0, 0};
+    if (plain && !s.places) field_put(x, at, PLACE_LYING, plain);
+    else if (plain) h->go[ng++] = (Going){out, plain, s.deepest};
     leave_order(h, ng);                          /* the deepest road first, then the order the roads were made */
-    for (u32 j = 0; j < ng; j++) {               /* a road leaves this place alone, so its count is the meet's to add */
+    for (size_t j = 0; j < ng; j++) {            /* a road leaves this place alone, so its count is the meet's to add */
         u64 *o = n->counting ? &n->passed[h->go[j].contact] : NULL;
         if (o) HELD_ADD(o, *o, h->go[j].count, "the counts a road passed");
         if (h->keep) {                           /* a split meet: the pile joins the queue in order when every part has met */
             h->out = room_for(h->out, &h->outcap, h->nout + 1, sizeof *h->out);
-            h->out[h->nout++] = (Leaving){h->go[j].contact, h->go[j].count, h->key, r, j};
-        } else push(n, h->go[j].contact, h->go[j].count);
+            h->out[h->nout++] = (Leaving){in_word(h->go[j].contact, "a contact"), in_word(h->go[j].count, "a pile"), h->key, r, in_word(j, "a pile")};
+        } else push(n, in_word(h->go[j].contact, "a contact"), in_word(h->go[j].count, "a pile"));
     }
 }
 
@@ -830,15 +868,22 @@ void net_judge(Net *n, u32 c, const Landing *l, u32 nl, u32 r, u32 at) {
 /* At the boundary a count that landed where the world did not come has lost its road: it waits there as a plain count. With r
  * NONE, on every ring the world set in the frame just heard, where its brush stands. */
 static void stray(Net *n, u32 c, Landing l) {    /* c's counts that landed at l and wait there lose their road */
-    Place *x = place(n, l.ring, l.at);
-    Wait *pool = n->ring[l.ring].wait;
-    u32 left = l.count;
-    for (u32 w = x->wait; w != NONE && left; w = pool[w].next)
-        if (pool[w].from == c) {
-            u32 k = left < pool[w].count ? left : pool[w].count;
-            pool[w].count -= k, left -= k;
-            HELD_ADD(&x->stray, x->stray, k, "a stray pile");
+    Records *x = &n->ring[l.ring].place, *pool = &n->ring[l.ring].wait;
+    size_t left = l.count;
+    for (size_t w = field_of(x, l.at, PLACE_WAIT); w != NONE && left; w = field_of(pool, w, WAIT_NEXT))
+        if (field_of(pool, w, WAIT_FROM) == c) {
+            size_t has = field_of(pool, w, WAIT_COUNT), k = left < has ? left : has, sum;
+            field_put(pool, w, WAIT_COUNT, has - k), left -= k;
+            HELD_ADD(&sum, field_of(x, l.at, PLACE_STRAY), k, "a stray pile");
+            field_put(x, l.at, PLACE_STRAY, sum);
         }
+}
+
+static bool landed_since(Ring *g, Landing l) { /* her counts landed at l: whether they are the first there since the world set it */
+    size_t since = field_of(&g->place, l.at, PLACE_SINCE), sum;
+    HELD_ADD(&sum, since, l.count, "the counts landed on a place");
+    field_put(&g->place, l.at, PLACE_SINCE, sum);
+    return !since;
 }
 
 static void lose_way(Net *n, u32 r, u32 at) {
@@ -890,16 +935,27 @@ static void pend(Net *n, u32 c, const Landing *landed, u32 nl) {
         if (!n->ring[l.ring].world) continue;
         n->pool[n->npool++] = l;
         if (n->ring[l.ring].first == NONE) n->ring[l.ring].first = l.at;   /* the first of her counts to land there */
-        Place *x = place(n, l.ring, l.at);
-        if (!x->since) n->seen = room_for(n->seen, &n->seencap, n->nseen + 1, sizeof *n->seen), n->seen[n->nseen++] = (u32)(x - n->place);
-        HELD_ADD(&x->since, x->since, l.count, "the counts landed on a place");
+        if (landed_since(&n->ring[l.ring], l)) n->seen = room_for(n->seen, &n->seencap, n->nseen + 1, sizeof *n->seen), n->seen[n->nseen++] = n->ring[l.ring].base + l.at;
     }
 }
 
 void net_pend(Net *n, u32 c) { pend(n, c, n->core->landed, n->core->nlanded); }
 
+static u32 ring_of(const Net *n, u32 x) {        /* the ring of place x of all, by halving: the rings lie in their places' order */
+    u32 a = 0, b = n->nrings;
+    while (b - a > 1) {
+        u32 mid = a + (b - a) / 2;
+        if (n->ring[mid].base <= x) a = mid;
+        else b = mid;
+    }
+    return a;
+}
+
 static void fresh(Net *n) {     /* the world sets the boundary or lets it go: what her counts did there since is forgotten */
-    for (u32 s = 0; s < n->nseen; s++) n->place[n->seen[s]].since = 0;
+    for (u32 s = 0; s < n->nseen; s++) {
+        Ring *g = &n->ring[ring_of(n, n->seen[s])];
+        field_put(&g->place, n->seen[s] - g->base, PLACE_SINCE, 0);
+    }
     for (u32 r = 0; r < n->nrings && n->nseen; r++) n->ring[r].first = NONE;
     n->nseen = 0;
 }
@@ -997,11 +1053,9 @@ static void boundary_part(void *ctx, u32 t, u32 from, u32 to) {
         for (u32 e = 0; b && e < b->n; e++) {
             Landing l = b->bound[e].l;
             Ring *g = &n->ring[l.ring];
-            Place *x = place(n, l.ring, l.at);
-            wait_on(g, x, b->bound[e].contact, l.count);
+            wait_on(g, l.at, b->bound[e].contact, l.count);
             if (g->first == NONE) g->first = l.at; /* the first of her counts to land there */
-            if (!x->since) h->seen = room_for(h->seen, &h->seencap, h->nseen + 1, sizeof *h->seen), h->seen[h->nseen++] = (u32)(x - n->place);
-            HELD_ADD(&x->since, x->since, l.count, "the counts landed on a place");
+            if (landed_since(g, l)) h->seen = room_for(h->seen, &h->seencap, h->nseen + 1, sizeof *h->seen), h->seen[h->nseen++] = g->base + l.at;
         }
         if (b) b->n = 0;
     }
@@ -1031,7 +1085,7 @@ static void meet_part(void *ctx, u32 t, u32 from, u32 to) {   /* the rings order
             const Turn *s = &n->seg[n->came[e].turn];
             for (u32 i = s->lfrom; i < s->lfrom + s->ln; i++)
                 if (n->lpool[i].ring == n->came[e].ring)
-                    wait_on(&n->ring[n->came[e].ring], place(n, n->came[e].ring, n->lpool[i].at), s->pile.contact, n->lpool[i].count);
+                    wait_on(&n->ring[n->came[e].ring], n->lpool[i].at, s->pile.contact, n->lpool[i].count);
             h->turn = h->key = n->came[e].turn, h->now = e, h->keep = 1;
             meet(n, h, n->came[e].ring, n->came[e].at, 0);
         }
@@ -1347,9 +1401,9 @@ void net_send(Net *n, u32 c, u32 k) { push(n, c, k); net_run(n); net_round_trip(
 void net_hear(Net *n, u32 r, u32 at) {
     net_world_sets(n, r, at);
     fresh(n);
-    HELD_ADD(&place(n, r, at)->lying, place(n, r, at)->lying, 1u, "a pile lying on a place");
+    lay_one(&n->ring[r], at);
     meet(n, n->core, r, at, n->learn);
-    u32 c = place(n, r, at)->out;
+    u32 c = in_word(field_of(&n->ring[r].place, at, PLACE_OUT), "a contact");
     if (n->learn && (c == NONE || places_of(n, c) == 0)) pend_none(n, c == NONE ? net_contact(n, r, at) : c);
     net_run(n);
     net_round_trip(n);
@@ -1548,7 +1602,7 @@ static void frame_meet_part(void *ctx, u32 t, u32 from, u32 to) {
     h->keep = 1;
     for (u32 i = from; i < to; i++) {
         h->key = i, meet(n, h, f->r[i], f->at[i], n->learn);
-        u32 c = place(n, f->r[i], f->at[i])->out;
+        u32 c = in_word(field_of(&n->ring[f->r[i]].place, f->at[i], PLACE_OUT), "a contact");
         if (!n->learn || (c != NONE && places_of(n, c))) continue;
         h->born = room_for(h->born, &h->borncap, h->nborn + 1, sizeof *h->born);
         h->born[h->nborn++] = (Born){i, f->r[i], c == NONE ? f->at[i] : NONE, c};
@@ -1570,12 +1624,11 @@ static void commit_part(void *ctx, u32 t, u32 from, u32 to) {
             o = h->made_at++;
             n->contact[o] = (Contact){e.ring, 0}, n->mark[o] = 0;
             wiring_to(n, o, &(Wiring){h->reach_at++, 0, 1, 0, 0, 0, 0}); /* room for the one place line 6 may give it */
-            Place *x = place(n, e.ring, e.at);
-            if (e.contact == NONE) x->out = o;
-            else {                               /* the meet put the road there: its own contact, now */
-                Road *road = n->ring[e.ring].road + x->road;
-                road[past(road, 0, x->roads, e.contact)].out = o;
-            }
+            Ring *g = &n->ring[e.ring];
+            size_t base = field_of(&g->place, e.at, PLACE_ROAD);
+            if (e.contact == NONE) field_put(&g->place, e.at, PLACE_OUT, o);
+            else field_put(&g->road, base + past(&g->road, base, 0, field_of(&g->place, e.at, PLACE_ROADS), e.contact), ROAD_OUT, o); /* the
+                                                  * meet put the road there: its own contact, now */
         }
         n->pend[h->pends++] = (Pending){o, n->npool, 0};
     }
@@ -1630,7 +1683,7 @@ void net_frame(Net *n, const u32 *r, const u32 *at, u32 w, Spread *spread) {
     spent(n, NET_REACH, &t);
     n->npend = n->npool = 0;
     fresh(n);
-    for (u32 i = 0; i < w; i++) HELD_ADD(&place(n, r[i], at[i])->lying, place(n, r[i], at[i])->lying, 1u, "a pile lying on a place");
+    for (u32 i = 0; i < w; i++) lay_one(&n->ring[r[i]], at[i]);
     for (u32 t = 0; t < n->ncores; t++) n->core[t].makes = 0;
     crew_run(n->crew, w, frame_meet_part, &f);
     spent(n, NET_FRAME_MEET, &t);
@@ -1662,10 +1715,10 @@ u32 net_write_frames(Net *n, const u32 *r, u32 w, u32 most, u32 by_most, u32 *ou
         u32 *x = out + (size_t)f * w, any = 0;
         for (u32 i = 0; i < w; i++) {
             x[i] = by_most ? NONE : n->ring[r[i]].first;
-            for (u32 s = 0, best = 0; by_most && s < n->nseen; s++) {
-                const Place *p = &n->place[n->seen[s]];
-                if (n->seen[s] - n->ring[r[i]].base < n->ring[r[i]].len && p->since > best) best = p->since, x[i] = n->seen[s] - n->ring[r[i]].base;
-            }
+            const Ring *g = &n->ring[r[i]];
+            for (size_t s = 0, best = 0, since; by_most && s < n->nseen; s++)
+                if (n->seen[s] - g->base < g->len && (since = field_of(&g->place, n->seen[s] - g->base, PLACE_SINCE)) > best)
+                    best = since, x[i] = n->seen[s] - g->base;
             any |= x[i] != NONE;
         }
         if (!any) break;
@@ -1682,12 +1735,6 @@ u32 net_write_frames(Net *n, const u32 *r, u32 w, u32 most, u32 by_most, u32 *ou
     return f;
 }
 
-static u32 ring_of(const Net *n, u32 x) {
-    u32 r = 0;
-    while (x - n->ring[r].base >= n->ring[r].len) r++;
-    return r;
-}
-
 u32 net_write_superposed(Net *n, u32 most, Landing *frame, u32 *size) {
     u32 f = 0;
     for (; f < most && n->nseen; f++) {
@@ -1698,8 +1745,8 @@ u32 net_write_superposed(Net *n, u32 most, Landing *frame, u32 *size) {
             n->seen[e] = x;
         }
         for (u32 s = 0; s < m; s++) {
-            u32 r = ring_of(n, n->seen[s]);
-            frame[s] = (Landing){r, n->seen[s] - n->ring[r].base, n->place[n->seen[s]].since};
+            u32 r = ring_of(n, n->seen[s]), at = n->seen[s] - n->ring[r].base;
+            frame[s] = (Landing){r, at, in_word(field_of(&n->ring[r].place, at, PLACE_SINCE), "the counts landed on a place")};
         }
         size[f] = m;
         fresh(n);
