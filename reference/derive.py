@@ -555,78 +555,98 @@ def address(parts, rule="steady", d=35, back=False):
 
 
 ON, BACK = 1, -1     # a navigator's hand: on round the clock, or back across it (the reflection)
+TURN = "turn"        # the world lets the brush go: a moment of the boundary, no symbol, nothing heard and no count entering
+MEET = "meet"        # what a walk reads on the place where its own trigger stood
 
 
-def navigate(lines, prompt, navigators=True, d=64, most=12):
+def navigate(script, navigators=True, meet=True, d=64, most=12):
     """Experiment 11, proposed: the return. Experiment 4's clock with the experimenter's hands taken away. The clock ring C of d
-    rests is moved one place by each symbol heard or written, and each place it comes to takes a contact reaching the symbol
-    heard next (experiment 4), so a place holds the passage's next unit. Beside the clock's brush stand navigators. A navigator
-    (t, a, hand) stands where its landmark a's unit is read: the place the clock's brush stood on when a arrived, so nothing is
-    searched for, the brush was there. From the arrival of its trigger t it moves one place for each arrival, in its hand; with
-    t = a and the hand back it is set at that arrival itself. Back is the reflection: each step is forward in time and back
-    across the places. The place it comes to holds a unit, and its count lands on that unit, or where line 6 moved that unit's
-    landing. Lines 5 and 6 judge it as a contact: one place more deep where the world came to its landing, one less where it
-    did not, at nought let go; a landing worn to nought reaches the symbol the world came to; a wrong turn ends its walk until
-    its trigger comes again. Every navigator over the symbols heard stands, at depth one: no menu and no draw. Writing: the
-    landing of the deepest navigator sets the brush, and she stops at a line's end. Returned: what she writes after hearing the
-    lines and the prompt, and the navigators deeper than one, deepest first, with the landings line 6 moved."""
+    rests is moved one place by each symbol heard or written, and each place it comes to takes a contact reaching the symbol heard
+    next (experiment 4), so a place holds the passage's next unit. `script` is what the world does: a symbol it sets, or TURN, where
+    it lets the brush go. A turn is no symbol: the clock does not move, nothing is judged, and what waited is judged by the next
+    symbol set. After the script's last turn she writes. Beside the clock's brush stand navigators. A navigator (t, a, hand)
+    stands where its landmark a came: the place the clock's brush stood on then, so nothing is searched for. From its trigger t
+    (a symbol, or a turn) it moves one place for each arrival, in its hand; with t = a and the hand back it is set at that
+    arrival itself. Back is the reflection: each step is forward in time and back across the places. The place it comes to holds
+    a unit, and its count lands on that unit, or where line 6 moved that unit's landing. On the place where its own trigger stood
+    (`meet`) it reads the meeting instead: it has read the passage between its landmark and its trigger whole, its walk ends
+    there, and the meeting's read, holding no place, reaches where the world comes next (line 6). Lines 5 and 6 judge it as a
+    contact: one place more deep where the world came to its landing, one less where it did not, at nought let go; a landing
+    worn to nought reaches the symbol the world came to; a wrong turn ends its walk until its trigger comes again. Every
+    navigator over the symbols and turns met stands, at depth one: no menu and no draw. Writing: the landing of the deepest
+    navigator sets the brush, and she stops at a line's end. Returned: what she writes, and the navigators deeper than one,
+    deepest first, with the reads line 6 moved."""
     n = Net("steady")
     n.ring("C", d)
     n.ring(WORLD, 256)
     drive = n.contact(None, [(("C", (j + 1) % d), 1) for j in range(d)], "drive")
-    seen, stand, walk, depth, moved, landed = [], {}, {}, {}, {}, []
+    seen, stand, walk, at, depth, moved, landed = [], {}, {}, {}, {}, {}, []
 
     def unit(q):
         c = n.out.get((("C", q % d), None))
         return max(c.order, key=lambda p: (c.depth[p], -c.order.index(p)))[1] if c and c.order else None
 
     def arrive(x, learn):
-        if learn:
-            n.world_sets((WORLD, x))
-            for v, u, y in landed:                              # lines 5 and 6 for each navigator that landed a count
-                to, k = moved.get((v, u), (u, 1))
-                if y == x:
-                    depth[v] = depth.get(v, 1) + 1
-                    moved[(v, u)] = (to, k + 1)
-                else:
-                    depth[v] = depth.get(v, 1) - 1
-                    moved[(v, u)] = (to, k - 1) if k > 1 else (x, 1)
-                    walk.pop(v, None)
-        landed.clear()
-        for c in n.contacts:                                    # counts that guessed another symbol are cleared, as in experiment 4
-            for p in list(c.wait):
-                if p[0] == WORLD:
-                    c.wait[p] = 0
-        before = n.brush["C"]
-        if learn:
+        if x != TURN:
+            if learn:
+                n.world_sets((WORLD, x))
+                for v, u, y in landed:                          # lines 5 and 6 for each navigator that landed a count
+                    to, k = moved.get((v, u), (u, 1))
+                    if y == MEET:                               # a meeting's read held no place: it reaches where the world came
+                        moved[(v, u)] = (x, 1)
+                    elif y == x:
+                        depth[v] = depth.get(v, 1) + 1
+                        moved[(v, u)] = (to, k + 1)
+                    else:
+                        depth[v] = depth.get(v, 1) - 1
+                        moved[(v, u)] = (to, k - 1) if k > 1 else (x, 1)
+                        walk.pop(v, None)
+            landed.clear()
+            for c in n.contacts:                                # counts that guessed another symbol are cleared, as in experiment 4
+                for p in list(c.wait):
+                    if p[0] == WORLD:
+                        c.wait[p] = 0
+        before = n.brush["C"]                                   # at a turn: the place the next symbol will take
+        if x != TURN and learn:
             n.send(drive)
             p = ("C", n.brush["C"])
             k = n.rest.pop(p, 0)
             c = n.out.get((p, None)) or n.contact(p, [])
             n.pending.append((c, c.deal(k), n.heard))
-        else:
+        elif x != TURN:
             n.brush["C"] = (n.brush["C"] + 1) % d
         if x not in seen:
             seen.append(x)
         if not navigators:
             return
+        set_now = []
         for a in seen:
             for hand in (ON, BACK):
                 v = (x, a, hand)
                 if depth.get(v, 1) > 0 and (a == x and hand == BACK or a in stand):
-                    walk[v] = before if a == x and hand == BACK else stand[a]
+                    walk[v], at[v] = (before if a == x and hand == BACK else stand[a]), before
+                    set_now.append(v)
         stand[x] = before
-        for v in walk:
+        for v in (list(walk) if x != TURN else set_now):        # a turn moves no place: only the navigators it sets take a step
+            if v not in walk:
+                continue
             walk[v] = (walk[v] + v[2]) % d
+            if meet and walk[v] == at[v]:
+                landed.append((v, MEET, moved.get((v, MEET), (MEET, 1))[0]))
+                walk.pop(v)
+                continue
             u = unit(walk[v])
             if u is not None and depth.get(v, 1) > 0:
                 landed.append((v, u, moved.get((v, u), (u, 1))[0]))
 
-    for ch in "".join(lines) + prompt:
-        arrive(ord(ch), True)
+    for x in script:
+        arrive(x if x == TURN else ord(x), True)
     out = ""
-    while len(out) < most and landed and not out.endswith("\n"):
-        ch = chr(max(landed, key=lambda vuy: depth.get(vuy[0], 1))[2])   # the deepest, the first landed among equals
+    while len(out) < most and not out.endswith("\n"):
+        written = [vuy for vuy in landed if vuy[2] != MEET]
+        if not written:
+            break
+        ch = chr(max(written, key=lambda vuy: depth.get(vuy[0], 1))[2])   # the deepest, the first landed among equals
         out += ch
         arrive(ord(ch), False)
     deep = sorted((v for v in depth if depth[v] > 1), key=lambda v: -depth[v])
@@ -634,39 +654,45 @@ def navigate(lines, prompt, navigators=True, d=64, most=12):
 
 
 def returns():
-    """Experiment 11's lines: copies and reverses of items never heard, after twelve lines of each; the clock without navigators;
-    the boundary alone as the law stands; and copies and reverses heard mixed, which one navigator cannot tell apart."""
+    """Experiment 11's lines. The world says an item, lets the brush go, and says the item again, or reversed, and a line's end;
+    twelve such lines, each once; then an item never heard, and it lets the brush go. Beside the navigators: the clock without
+    them; the same lines heard unbroken, the world never letting go until the prompt; walks that do not meet their trigger; the
+    boundary alone, as the law stands; and copies and reverses heard mixed, which one navigator cannot tell apart."""
     items = ["cat", "dog", "sun", "map", "hen", "rib", "fox", "jug", "kelp", "wand", "bird", "plum"]
     unseen = ["vex", "quiz", "yak", "zeb", "glow", "nib", "tusk", "drop", "whisk", "q"]
     say = lambda s: s.replace("\n", "/")
+    sym = lambda x: "turn" if x == TURN else "meet" if x == MEET else say(chr(x))
 
     def name(v):
-        return f"({say(chr(v[0]))} {say(chr(v[1]))} {'on' if v[2] == ON else 'back'})"
+        return f"({sym(v[0])} {sym(v[1])} {'on' if v[2] == ON else 'back'})"
+
+    def whole(wrote, f):
+        return sum(o == f(w) + "\n" for o, w in zip(wrote, unseen))
 
     for kind, f in (("copy", lambda w: w), ("reverse", lambda w: w[::-1])):
-        lines = [f"{w}={f(w)}\n" for w in items]
-        for navs in (True, False):
-            wrote = [navigate(lines, f"{w}=", navs)[0] for w in unseen]
-            whole = sum(o == f(w) + "\n" for o, w in zip(wrote, unseen))
-            print(f"return {kind} {'navigators' if navs else 'clock_alone'} whole={whole}/{len(unseen)} wrote={say(' '.join(wrote))}")
-        _, deep = navigate(lines, f"{unseen[0]}=")
+        turned = [x for w in items for x in [*w, TURN, *f(w), "\n"]]
+        unbroken = [x for w in items for x in [*w, *f(w), "\n"]]
+        for label, lines, navs, meets in (("navigators", turned, True, True), ("clock_alone", turned, False, True),
+                                          ("unbroken", unbroken, True, True), ("no_meeting", turned, True, False)):
+            wrote = [navigate(lines + [*w, TURN], navs, meets)[0] for w in unseen]
+            print(f"return {kind} {label} whole={whole(wrote, f)}/{len(unseen)} wrote={say(' '.join(wrote))}")
+        _, deep = navigate(turned + [*unseen[0], TURN])
         v, k, moves = deep[0]
-        moves = " ".join(f"({say(chr(u))},{say(chr(y))})" for u, y in moves.items()) or "-"
+        moves = " ".join(f"({sym(u)},{sym(y)})" for u, y in moves.items()) or "-"
         print(f"return {kind} deepest={name(v)} depth={k} next_depth={deep[1][1] if len(deep) > 1 else 0} moved={moves}")
         wrote = []
         for w in unseen:
             m = Net("steady")
             m.ring(WORLD, 256)
-            for ch in "".join(lines) + f"{w}=":
-                m.hear(ch)
+            for x in turned + list(w):                          # the boundary hears no turn: nothing is set there
+                if x != TURN:
+                    m.hear(x)
             wrote.append(m.write(len(w) + 1))
-        print(f"return {kind} boundary_alone whole={sum(o == f(w) + chr(10) for o, w in zip(wrote, unseen))}/{len(unseen)} "
-              f"wrote={say(' '.join(wrote))}")
-    lines = [f"c:{w}={w}\n" if i % 2 == 0 else f"r:{w}={w[::-1]}\n" for i, w in enumerate(items)]
+        print(f"return {kind} boundary_alone whole={whole(wrote, f)}/{len(unseen)} wrote={say(' '.join(wrote))}")
+    lines = [x for i, w in enumerate(items) for x in [*("c:" if i % 2 == 0 else "r:"), *w, TURN, *(w if i % 2 == 0 else w[::-1]), "\n"]]
     for kind, f in (("c", lambda w: w), ("r", lambda w: w[::-1])):
-        wrote = [navigate(lines, f"{kind}:{w}=")[0] for w in unseen]
-        print(f"return mixed_{kind} whole={sum(o == f(w) + chr(10) for o, w in zip(wrote, unseen))}/{len(unseen)} "
-              f"wrote={say(' '.join(wrote))}")
+        wrote = [navigate(lines + [*kind, ":", *w, TURN])[0] for w in unseen]
+        print(f"return mixed_{kind} whole={whole(wrote, f)}/{len(unseen)} wrote={say(' '.join(wrote))}")
 
 
 def boundary(script, pile=1, rule="steady"):

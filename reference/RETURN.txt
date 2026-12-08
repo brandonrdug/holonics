@@ -1,10 +1,14 @@
 return copy navigators whole=10/10 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
 return copy clock_alone whole=0/10 wrote=         
-return copy deepest=(= / on) depth=37 next_depth=3 moved=(=,/)
-return copy boundary_alone whole=0/10 wrote=plum plum/ plum plum plum/ plum plum/ plum/ plum/w pl
+return copy unbroken whole=0/10 wrote=vexvexvexvex dwand/ elp/ emuuuuuuuuuu and/ dwand/ elp/ dropdrolen/ elp/ dwand/
+return copy no_meeting whole=0/10 wrote=vexhen/ quizen/ yakhen/ zebhen/ glowen/ nibhen/ tusken/ dropen/ whiskn/ qenhen/
+return copy deepest=(turn / on) depth=48 next_depth=4 moved=(meet,/)
+return copy boundary_alone whole=0/10 wrote=/vex  elum ird/ and/g ird/ elum/ lum/d elum/w 
 return reverse navigators whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
 return reverse clock_alone whole=0/10 wrote=         
-return reverse deepest=(= = back) depth=40 next_depth=0 moved=(c,s)
-return reverse boundary_alone whole=0/10 wrote=drir driz= drir drir drird drib drird drop= drisk= dr
+return reverse unbroken whole=0/10 wrote=of/ naw/ / dplummulpdze naw/ dplummulpdni / / / naw/
+return reverse no_meeting whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
+return reverse deepest=(turn turn back) depth=40 next_depth=0 moved=(c,s)
+return reverse boundary_alone whole=0/10 wrote=of/v  /yak irir /glow irib /tusk lplul /whisk 
 return mixed_c whole=7/10 wrote=vex/ quiz/ yak/ zeb/ glod/ nib/ tusk/ grop/ dhisk/ q/
 return mixed_r whole=1/10 wrote=vex/ quiz/ yak/ zeb/ glod/ nib/ tusk/ grop/ dhisk/ q/
