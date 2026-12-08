@@ -618,7 +618,10 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False, kep
     closed = {}                                                 # a walk that came to its meeting since it was set
     full, lying, lent, read, heard = {}, defaultdict(int), [None, None], {}, [0]  # with `kept`: the ledger, and where each landing read
     pace = {}                                                   # (navigator, symbol): (ticks, depth); unheld, (True, 1)
-    order = lambda v: (seen.index(v[0]), v[4], seen.index(v[1]), v[3], v[2] == BACK)   # by when their symbols were first heard, the
+    roads, prev, readby = [], [None], set()                     # landmarks known by their road, (symbol before, symbol), in the
+                                                                # order met; the symbol heard last; (navigator, unit) a walk read
+    mark = lambda a: (1, roads.index(a)) if isinstance(a, tuple) else (0, seen.index(a))   # symbols, then roads, as met
+    order = lambda v: (seen.index(v[0]), v[4], mark(v[1]), v[3], v[2] == BACK)   # by when their symbols were first heard, the
                                                                                   # unit hand before the moved
 
     def unit(q):
@@ -653,12 +656,49 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False, kep
         walk[v] = (lo, hi, c - 1)
         return c, lies(v, hi + 1) if c == hi and (hi < P or open_) else None
 
+    def carried(v, w, q):                                       # q through w, v's move, and back by w's deepest landing on it
+        y, a = moved.get((w, q), (q, 1))
+        if y == q or y == MEET or a < 2:
+            return None
+        z, b = moved.get((v, y), (y, 1))
+        if z == y or z == MEET or b < 2:
+            return None
+        backs = [r for r in seen if (w, r) in moved and moved[(w, r)][0] == z and moved[(w, r)][1] >= 2]
+        if not backs:
+            return None
+        r = max(backs, key=lambda r: moved[(w, r)][1])
+        return r, min(a, b, moved[(w, r)][1])                   # a loop is as strong as its shallowest leg
+
+    def landing(v):                                             # what the entered navigator lands: a moved hand's unit it never
+        u, y = landed[v][0], landed[v][1]                       # read is carried by the adjoint of one other moved hand, the
+        if not v[4] or u == MEET or y != u or (v, u) in readby:  # one that carries every unread unit of the passage through
+            return y                                            # loops whose weakest is strongest, then by most loops
+        units = [q for q in (lies(v, c) for c in range(1, at[v][1] + 1)) if q is not None and (v, q) not in readby] + [u]
+        best, key = None, None
+        for w in sorted({m for m, _ in moved if m[4] and m != v}, key=order):
+            r = carried(v, w, u)
+            if r is None or key and r[1] < key[0]:
+                continue
+            weakest = r[1]
+            for q in units:
+                rq = carried(v, w, q)
+                weakest = 0 if rq is None else min(weakest, rq[1])
+                if not weakest:
+                    break
+            if not weakest or key and weakest < key[0]:
+                continue
+            loops = sum(carried(v, w, q) is not None for q in seen)
+            if key is None or weakest > key[0] or loops > key[1]:
+                best, key = r[0], (weakest, loops)
+        return y if best is None else best
+
     def arrive(x, learn):
         if x != TURN:
             if learn:
                 n.world_sets((WORLD, x))
                 for v, (u, y, tk) in landed.items():            # lines 5 and 6 for each navigator that landed a count; only the
                     to, k = moved.get((v, u), (u, 1))           # entered one, which carried her count, is changed
+                    readby.add((v, u))                          # this walk has read u where the world judged it
                     mine = v == entry[0] or u == MEET or v[4]   # a meeting's road is worn by every walk that comes to it, and
                     if tk is not None and not v[4]:             # a moved hand's landings by every walk; its own clock: the
                                                                 # tick before a unit's first read
@@ -726,16 +766,18 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False, kep
         if learn and x in last:                                 # x's last instance is resolved: its winner is the member whose
             members, feat = last[x]                             # walk closed right longest, in the unit hand if any closed there,
             shut = [m for m in members if closed.get(m)]        # the first among equals
-            best = max(shut, key=lambda m: (not m[4], hits.get(m, 0))) if shut else None
-            if best is not None and hits.get(best, 0) > 0:
+            best = max(shut, key=lambda m: (not m[4], hits.get(m, 0), isinstance(m[1], tuple))) if shut else None
+            if best is not None and hits.get(best, 0) > 0:      # then the deeper road, then the first
                 for w, h in feat:
                     j = junction.get((x, w, h))
-                    if j is None or j[0] != best and j[1] == 1:
+                    right = j is not None and (j[0] == best or closed.get(j[0]))   # the navigator it reaches closed
+                    if j is None or not right and j[1] == 1:
                         junction[(x, w, h)] = (best, 1)         # founded, or worn to nought: it reaches the winner (line 6)
                     else:
-                        junction[(x, w, h)] = (best, j[1] + 1) if j[0] == best else (j[0], j[1] - 1)
+                        junction[(x, w, h)] = (j[0], j[1] + 1) if right else (j[0], j[1] - 1)
         set_now, feat = [], []
-        for a, inner, mv, hand in [(a, i, m, h) for m in (False, True) for a in seen for i in (False, True) for h in (ON, BACK)]:
+        for a, inner, mv, hand in [(a, i, m, h) for m in (False, True) for a in seen + roads for i in (False, True)
+                                   for h in (ON, BACK)]:
             v = (x, a, hand, inner, mv)
             if a not in stand:
                 continue
@@ -759,10 +801,20 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False, kep
         stand[x] = before
         if x not in fresh:
             opened[x] = before                                  # where x was first heard since the world last let go
+        b = (prev[0], x) if prev[0] is not None else None       # x by the road it came by: the symbol heard before it
+        if b is not None:
+            if b not in roads:
+                roads.append(b)
+            stand[b] = before
+            if b not in fresh:
+                opened[b] = before
+        prev[0] = x
         if x == TURN:
             fresh.clear()
         else:
             fresh.add(x)
+            if b is not None:
+                fresh.add(b)
         last[x] = (set_now, feat)
         for v in set_now:
             hits[v] = 0
@@ -793,7 +845,7 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False, kep
         if kept:                                                # the entered one lands the count lying where it read, lent
             e = entry[0]
             if e is not None and landed[e][1] != MEET and full.get(read[e]):
-                full[read[e]], lent[:] = False, [landed[e][1], read[e]]
+                full[read[e]], lent[:] = False, [landing(e), read[e]]
             assert sum(full.values()) + sum(lying.values()) + (lent[0] is not None) == heard[0]
 
     for x in script:
@@ -804,7 +856,7 @@ def navigate(script, navigators=True, meet=True, d=64, most=12, reach=False, kep
             break
         if kept and lent[0] is None:                            # the place it read held no count
             break
-        ch = chr(landed[entry[0]][1])                           # the entered walker's landing
+        ch = chr(landing(entry[0]))                             # the entered walker's landing
         out += ch
         arrive(ord(ch), False)
     deep = sorted((v for v in depth if depth[v] > 1), key=lambda v: (-depth[v], order(v)))
@@ -822,7 +874,8 @@ def returns():
     sym = lambda x: "turn" if x == TURN else "meet" if x == MEET else say(chr(x))
 
     def name(v):
-        return f"({sym(v[0])} {sym(v[1])} {'on' if v[2] == ON else 'back'}{' inner' if v[3] else ''}{' moved' if v[4] else ''})"
+        a = f"[{sym(v[1][0])}{sym(v[1][1])}]" if isinstance(v[1], tuple) else sym(v[1])   # a landmark known by its road
+        return f"({sym(v[0])} {a} {'on' if v[2] == ON else 'back'}{' inner' if v[3] else ''}{' moved' if v[4] else ''})"
 
     def whole(wrote, f):
         return sum(o == f(w) + "\n" for o, w in zip(wrote, unseen))

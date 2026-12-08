@@ -370,7 +370,7 @@ static void navigate(Return *r, char *wrote, const Script *s, u32 navigators, u3
     r->k.W = net_ring(&r->k.n, 256, 0, 1);
     r->k.drive = net_contact(&r->k.n, NONE, 0);
     for (u32 j = 0; j < d; j++) net_reach(&r->k.n, r->k.drive, r->k.C, (j + 1) % d, 1);
-    nav_init(&r->v, 64, d, meet, net_card);
+    nav_init(&r->v, 32, 128, d, meet, net_card);   /* room for 32 symbols and 128 roads: these lines meet 27 and 100 */
     for (u32 i = 0; i < s->n; i++) arrive(r, s->s[i], 1);
     u32 o = 0, x;
     while (o < most && (!o || wrote[o - 1] != '\n') && navigators && (x = nav_entered(&r->v)) != NAV_NONE)
@@ -451,9 +451,13 @@ static void returns(void) {
             if (v->depth[j] > 1 && (best == NAV_NONE || v->depth[j] > v->depth[best])) best = j;
         for (u32 j = 0; j < v->lanes; j++)
             if (j != best && v->depth[j] > 1 && v->depth[j] > next) next = v->depth[j];
-        fprintf(out, "return %s deepest=(%s %s %s%s%s) depth=%u next_depth=%u moved=", kind, shown(v->sym[(best >> 2) / v->k >> 1], a),
-                shown(v->sym[(best >> 2) % v->k], b), best & 1 ? "back" : "on", best >> 1 & 1 ? " inner" : "",
-                nav_moved(best, v->k) ? " moved" : "", v->depth[best], next);
+        u32 l = (best >> 2) % v->nl;   /* a symbol, or a road shown as its two symbols in brackets */
+        char mark[24];
+        if (l < v->k) snprintf(mark, sizeof mark, "%s", shown(v->sym[l], b));
+        else snprintf(mark, sizeof mark, "[%s%s]", shown(v->sym[v->roads[2 * (l - v->k)]], b), shown(v->sym[v->roads[2 * (l - v->k) + 1]], a));
+        fprintf(out, "return %s deepest=(%s %s %s%s%s) depth=%u next_depth=%u moved=", kind, shown(v->sym[(best >> 2) / v->nl >> 1], a),
+                mark, best & 1 ? "back" : "on", best >> 1 & 1 ? " inner" : "", nav_moved(best, v->nl) ? " moved" : "", v->depth[best],
+                next);
         u32 moves = 0;
         for (u32 u = 0; u <= v->k; u++) {   /* the symbols in the order met, then the meeting */
             if (u < v->k && u >= v->nseen) continue;
