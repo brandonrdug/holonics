@@ -1,12 +1,38 @@
 return copy navigators whole=10/10 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
 return copy clock_alone whole=0/10 wrote=         
-return copy deepest=(= / on) depth=37 next_depth=3 moved=(=,/)
-return copy boundary_alone whole=0/10 wrote=plum plum/ plum plum plum/ plum plum/ plum/ plum/w pl
+return copy unbroken whole=0/10 wrote=vexvexvexvex duizlpquizdu elp/ eblpzebeblpz and/ deeeeeeeeeee elp/ dropdroldrop elp/ d/
+return copy no_meeting whole=0/10 wrote=vexvexvexvex quizquizquiz yakyakyakyak zebzebzebzeb glowglowglow nibnibnibnib tusktusktusk dropdropdrop whiskwhiskwh qqqqqqqqqqqq
+return copy deepest=(turn / on) depth=48 next_depth=4 moved=(meet,/)
+return copy boundary_alone whole=0/10 wrote=/vex  elum ird/ and/g ird/ elum/ lum/d elum/w 
+return copy heard_2_times clock=64 whole=10/10 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
+return copy heard_4_times clock=64 whole=10/10 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
+return copy heard_8_times clock=64 whole=10/10 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
+return copy heard_2_times clock=97 whole=10/10 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
+return copy heard_4_times clock=97 whole=10/10 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
+return copy heard_8_times clock=97 whole=10/10 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
+return copy heard_2_times clock=64 reach whole=3/10 wrote=vex/ qeiz/ yek/ zeb/ geow/ neb/ tesk/ deop/ weisk/ q/
+return copy heard_4_times clock=64 reach whole=3/10 wrote=vex/ qeip/ yek/ zeb/ geop/ neb/ tesp/ deop/ weipk/ q/
+return copy heard_2_times clock=97 reach whole=10/10 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
+return copy heard_4_times clock=97 reach whole=10/10 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
 return reverse navigators whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
 return reverse clock_alone whole=0/10 wrote=         
-return reverse deepest=(= = back) depth=41 next_depth=0 moved=-
-return reverse boundary_alone whole=0/10 wrote=drir driz= drir drir drird drib drird drop= drisk= dr
+return reverse unbroken whole=0/10 wrote=ofkelpplek/ nuuuuuuuuuuu / deblummulp/ nh/ deh/ / / / n/
+return reverse no_meeting whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
+return reverse deepest=(turn turn back) depth=41 next_depth=0 moved=-
+return reverse boundary_alone whole=0/10 wrote=of/v  /yak irir /glow irib /tusk lplul /whisk 
+return reverse heard_2_times clock=64 whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
+return reverse heard_4_times clock=64 whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
+return reverse heard_8_times clock=64 whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
+return reverse heard_2_times clock=97 whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
+return reverse heard_4_times clock=97 whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
+return reverse heard_8_times clock=97 whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
+return reverse heard_2_times clock=64 reach whole=3/10 wrote=xev/ zieq/ key/ bez/ woeg/ ben/ kset/ poed/ ksiew/ q/
+return reverse heard_4_times clock=64 reach whole=3/10 wrote=xev/ zieq/ key/ bez/ woeg/ ben/ kset/ poed/ ksiew/ q/
+return reverse heard_2_times clock=97 reach whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
+return reverse heard_4_times clock=97 reach whole=1/10 wrote=lev/ zluq/ lay/ lez/ wllg/ lin/ klut/ plrd/ kslhw/ q/
 return mixed_c whole=7/10 wrote=vex/ quiz/ yak/ zeb/ glod/ nib/ tusk/ grop/ dhisk/ q/
 return mixed_r whole=1/10 wrote=vex/ quiz/ yak/ zeb/ glod/ nib/ tusk/ grop/ dhisk/ q/
-return moves copy whole=0/32 items=20/136 wrote=a w e ypoc/ | o e d i s yp | p d j f n u  | x b m ypoc/ | i d r f j yp | z y m u b yp | u n j k ypoc | s q g d ypoc | b r n ypoc/ | c f f v j v  | p n a o ypoc | r d d y e v  | y u b u r r  | m n ypoc/ | i m s l y x  | o j ypoc/ | w y h ypoc/ | j m g u ypoc | d m s ypoc/ | d m ypoc/ | o b e d v e  | h y b u b h  | m d ypoc/ | u q l a j yp | b h k i c r  | b g ypoc/ | f j f i l h  | k m ypoc/ | n u e ypoc/ | o c p b ypoc | e u w ypoc/ | v w f ypoc/
-return moves reverse whole=0/32 items=154/162 wrote=q g h v esre | c v b g m es | t r esrever/ | x p v n h es | y k v esreve | g x i esreve | s r b j e f  | s h l a t j  | t m k n y j  | w d q w j c  | k m z x esre | h q m g p u  | s k j u b s  | g p w g w l  | e t w v h v  | o s u h j k  | b i w d z s  | l s c s esre | y e esrever/ | c u b k esre | w d esrever/ | i y l u c l  | o m g p esre | k d d e v l  | q z l h q es | n g i z y j  | z a y y a es | y j q v i q  | p o esrever/ | k l z v g h  | z m x r o es | n r o b m es
+return moves copy whole=21/32 items=98/136 wrote= e w a/| s i d e o/| k u n f j d| m b x/| j f r d i/| z/| k j n u/| d g q s/| n r b/| r v j v f f| o a n p/| d d r/|/| n m/| l s m i/| j o/| w/| u g m j/| s m d/| m d/| e v d e b o| h/| d m/| j a l q u/| r c i k h b| g b/| h h l i f j| m k/| e u n/| b p c o/| w u e/| f w v/
+return moves reverse whole=0/32 items=19/162 wrote=erse v h g q|erse m g b v|erse r t/|erse h n v p|/|erse i x g/|erse s f e j|erse j t a l| n k m t/|erse w c j w|erse x z m k|erse u p g m|erse g s b u|erse l w g w|erse v h v w|erse k j h u|erse h s z d|erse s c s l|/|erse k b u c|erse d w/| i/|erse p g m o|erse l v e d|erse q h l z| z i g n/| a z/|/|erse o p/|erse c h g v|erse o r x m|erse m b o r
+return moves copy reach whole=0/32 items=0/136 wrote=    0 /|    0    o/|    0    j d|    0 /|    0    i/| z/|    0   /|    0   /|    0 /|    0    f f|    0   /| d d r/|/|    /|   s m i/|    /|0 /|    0   /|    0 /|    /|    0    b o| h/|    /|    0    u/|    0    h b|    /|    0    f j|    /|    0 /|    0   /|    0 /|    0 /
+return moves reverse reach whole=0/32 items=11/162 wrote= r e 0 h g q| r e 0 g b v| r e 0 t/| r e 0 n v p|/| r e 0 x g/| r e 0 f e j| r e 0 t a l| n k m t/| r e 0 c j w| r e 0 z m k| r e 0 p g m| r e 0 s b u| r e 0 w g w| r e 0 h v w| r e 0 j h u| r e 0 s z d| r e 0 c s l|/| r e 0 b u c| r e 0 w/| i/| r e 0 g m o| r e 0 v e d| r e 0 h l z| z i g n/| a z/|/| r e 0 p/| r e 0 h g v| r e 0 r x m| r e 0 b o r

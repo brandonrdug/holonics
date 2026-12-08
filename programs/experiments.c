@@ -278,43 +278,73 @@ static void address(char *out, const char *text, u32 back, u32 twice, const char
 
 /* Experiment 11, proposed: the return (reference/derive.py navigate; src/navigator). Experiment 4's clock of d places with the
  * experimenter's hands taken away: each symbol heard or written moves it one place, and the place it comes to takes a contact
- * reaching the symbol heard next (experiment 4). Each symbol's count waits on the place the brush stood on when it came, until the
- * brush comes round to it again: what lies on a place is the passage's unit there, one turn long, and it is what a navigator reads.
- * Beside the brush stand the navigators, each walking the clock in its hand; the deepest one's landing is what she writes, and she
- * stops at a line's end. The navigators run where the card is, the clock where the step runs; what lies on the clock's places
- * crosses between them. */
-typedef struct { Clock k; Navs v; u32 d, navigators; } Return;
+ * reaching the symbol heard next, so a place holds the passage's next unit. A script is what the world does: a symbol it sets, or
+ * NAV_TURN, where it lets the brush go: no symbol, so the clock does not move and nothing is judged. Beside its brush stand the
+ * navigators, each walking the clock in its hand; the deepest one's landing is what she writes, and she stops at a line's end. A
+ * walk reads what lies on a place (the symbol whose count the clock left there last, replaced each lap); with `reach` (set aside)
+ * it reads the place's reach instead. The navigators run where the card is, the clock where the step runs; the units of the
+ * clock's places cross between them. */
+typedef struct { Clock k; Navs v; u32 d, navigators, reach, left[128]; } Return;
+typedef struct { u32 s[2048], n; } Script;
 
-static void arrive(Return *r, unsigned char x, u32 learn) {
+static void put(Script *s, u32 x) {
+    if (s->n == sizeof s->s / sizeof *s->s) { fputs("experiments: a script too long\n", stderr); exit(1); }
+    s->s[s->n++] = x;
+}
+
+static void say(Script *s, const char *t) {
+    for (; *t; t++) put(s, (unsigned char)*t);
+}
+
+static void units(Return *r) {          /* what lies on each place of the clock, or what it reaches (its deepest, the first among equals) */
     Net *n = &r->k.n;
-    if (learn) {
-        net_world_sets(n, r->k.W, x);
-        if (r->navigators) nav_judge(&r->v, x);
+    for (u32 q = 0; q < r->d; q++) {
+        if (!r->reach) {
+            r->v.unit[q] = r->left[q] == NAV_NONE ? NAV_NONE : nav_symbol(&r->v, r->left[q]);
+            continue;
+        }
+        u32 c = n->place[n->ring[r->k.C].base + q].out, best = NONE, deepest = 0, m = c == NONE ? 0 : net_wiring(n, c).n;
+        for (u32 j = 0; j < m; j++) {
+            Reach h = net_reached(n, c, j);
+            if (best == NONE || h.depth > deepest) best = h.at, deepest = h.depth;
+        }
+        r->v.unit[q] = best == NONE ? NAV_NONE : nav_symbol(&r->v, best);
     }
-    clear(&r->k);
-    u32 before = n->ring[r->k.C].brush;
-    if (learn) strike(&r->k);
-    else n->ring[r->k.C].brush = before + 1 == r->d ? 0 : before + 1;
+}
+
+static void arrive(Return *r, u32 x, u32 learn) {
+    Net *n = &r->k.n;
+    u32 before = n->ring[r->k.C].brush;   /* at a turn: the place the next symbol will take */
+    if (x != NAV_TURN) {
+        if (learn) {
+            net_world_sets(n, r->k.W, x);
+            if (r->navigators) nav_judge(&r->v, x);
+        }
+        clear(&r->k);
+        before = n->ring[r->k.C].brush;
+        r->left[before] = x;
+        if (learn) strike(&r->k);
+        else n->ring[r->k.C].brush = before + 1 == r->d ? 0 : before + 1;
+    }
     if (!r->navigators) return;
-    r->v.unit[before] = nav_symbol(&r->v, x);     /* the count that waited here met the brush a turn ago; this one waits */
+    units(r);
     nav_arrive(&r->v, x, before);
 }
 
-static void navigate(Return *r, char *wrote, const char *const *lines, u32 nlines, const char *prompt, u32 navigators) {
+static void navigate(Return *r, char *wrote, const Script *s, u32 navigators, u32 meet, u32 d, u32 reach) {
     const u32 most = 12;
-    r->d = 64, r->navigators = navigators;
+    r->d = d, r->navigators = navigators, r->reach = reach;
+    for (u32 q = 0; q < d; q++) r->left[q] = NAV_NONE;
     net_init(&r->k.n, 1);
-    r->k.C = net_ring(&r->k.n, r->d, 0, 0);
+    r->k.C = net_ring(&r->k.n, d, 0, 0);
     r->k.W = net_ring(&r->k.n, 256, 0, 1);
     r->k.drive = net_contact(&r->k.n, NONE, 0);
-    for (u32 j = 0; j < r->d; j++) net_reach(&r->k.n, r->k.drive, r->k.C, (j + 1) % r->d, 1);
-    nav_init(&r->v, 64, r->d, net_card);
-    for (u32 i = 0; i < nlines; i++)
-        for (const char *ch = lines[i]; *ch; ch++) arrive(r, (unsigned char)*ch, 1);
-    for (const char *ch = prompt; *ch; ch++) arrive(r, (unsigned char)*ch, 1);
+    for (u32 j = 0; j < d; j++) net_reach(&r->k.n, r->k.drive, r->k.C, (j + 1) % d, 1);
+    nav_init(&r->v, 64, d, meet, net_card);
+    for (u32 i = 0; i < s->n; i++) arrive(r, s->s[i], 1);
     u32 o = 0, x;
     while (o < most && (!o || wrote[o - 1] != '\n') && navigators && (x = nav_deepest(&r->v)) != NAV_NONE)
-        wrote[o++] = (char)x, arrive(r, (unsigned char)x, 0);
+        wrote[o++] = (char)x, arrive(r, x, 0);
     wrote[o] = 0;
     nav_home(&r->v);
 }
@@ -328,65 +358,87 @@ static void said(char *s) {             /* a line's end shown as / */
     for (; *s; s++) *s = *s == '\n' ? '/' : *s;
 }
 
+static const char *shown(u32 x, char *one) {   /* a symbol as the reference prints it */
+    if (x == NAV_TURN) return "turn";
+    one[0] = x == '\n' ? '/' : (char)x, one[1] = 0;
+    return one;
+}
+
 static void reversed(char *to, const char *w, u32 back) {
     u32 L = (u32)strlen(w);
     for (u32 j = 0; j < L; j++) to[j] = back ? w[L - 1 - j] : w[j];
     to[L] = 0;
 }
 
+static const char *const items[12] = {"cat", "dog", "sun", "map", "hen", "rib", "fox", "jug", "kelp", "wand", "bird", "plum"};
+static const char *const unseen[10] = {"vex", "quiz", "yak", "zeb", "glow", "nib", "tusk", "drop", "whisk", "q"};
+
+/* The ten unseen items after `lines` heard `times` times, each with `head` before it, then the world letting go: how many are
+ * written whole, forward or reversed, and what she wrote. */
+static u32 tens(char *wrote, size_t room, const Script *lines, u32 times, const char *head, u32 back, u32 navs, u32 meet, u32 d,
+                u32 reach) {
+    static Script s;
+    char one[64], want[64];
+    u32 whole = 0, at = 0;
+    Return r;
+    for (u32 i = 0; i < 10; i++) {
+        s.n = 0;
+        for (u32 t = 0; t < times; t++)
+            for (u32 j = 0; j < lines->n; j++) put(&s, lines->s[j]);
+        say(&s, head), say(&s, unseen[i]), put(&s, NAV_TURN);
+        navigate(&r, one, &s, navs, meet, d, reach), returned(&r);
+        reversed(want, unseen[i], back), strcat(want, "\n");
+        whole += !strcmp(one, want);
+        at += (u32)snprintf(wrote + at, room - at, i ? " %s" : "%s", one);
+    }
+    said(wrote);
+    return whole;
+}
+
 static void returns(void) {
-    static const char *const items[12] = {"cat", "dog", "sun", "map", "hen", "rib", "fox", "jug", "kelp", "wand", "bird", "plum"};
-    static const char *const unseen[10] = {"vex", "quiz", "yak", "zeb", "glow", "nib", "tusk", "drop", "whisk", "q"};
-    static char text[12][32], mixed[12][32];
-    const char *lines[12];
-    char wrote[1024], one[64], want[64], prompt[64];
+    static Script lines, unbroken, s;
+    char wrote[2048], one[64], want[64], a[8], b[8];
     Return r;
     for (u32 back = 0; back < 2; back++) {
         const char *kind = back ? "reverse" : "copy";
-        for (u32 i = 0; i < 12; i++) reversed(want, items[i], back), snprintf(text[i], sizeof text[i], "%s=%s\n", items[i], want), lines[i] = text[i];
-        for (u32 m = 0; m < 2; m++) {     /* with the navigators, then the clock alone */
-            u32 navs = !m, whole = 0, at = 0;
-            for (u32 i = 0; i < 10; i++) {
-                snprintf(prompt, sizeof prompt, "%s=", unseen[i]);
-                navigate(&r, one, lines, 12, prompt, navs), returned(&r);
-                reversed(want, unseen[i], back), strcat(want, "\n");
-                whole += !strcmp(one, want);
-                at += (u32)snprintf(wrote + at, sizeof wrote - at, i ? " %s" : "%s", one);
-            }
-            said(wrote);
-            fprintf(out, "return %s %s whole=%u/10 wrote=%s\n", kind, navs ? "navigators" : "clock_alone", whole, wrote);
+        lines.n = unbroken.n = 0;
+        for (u32 i = 0; i < 12; i++) {
+            reversed(want, items[i], back);
+            say(&lines, items[i]), put(&lines, NAV_TURN), say(&lines, want), say(&lines, "\n");
+            say(&unbroken, items[i]), say(&unbroken, want), say(&unbroken, "\n");
         }
-        snprintf(prompt, sizeof prompt, "%s=", unseen[0]);
-        navigate(&r, one, lines, 12, prompt, 1);
+        static const char *const label[4] = {"navigators", "clock_alone", "unbroken", "no_meeting"};
+        for (u32 m = 0; m < 4; m++) {
+            u32 whole = tens(wrote, sizeof wrote, m == 2 ? &unbroken : &lines, 1, "", back, m != 1, m != 3, 64, 0);
+            fprintf(out, "return %s %s whole=%u/10 wrote=%s\n", kind, label[m], whole, wrote);
+        }
+        s = lines, say(&s, unseen[0]), put(&s, NAV_TURN);
+        navigate(&r, one, &s, 1, 1, 64, 0);
         Navs *v = &r.v;
         u32 best = NAV_NONE, next = 0;
         for (u32 j = 0; j < v->lanes; j++)
             if (v->depth[j] > 1 && (best == NAV_NONE || v->depth[j] > v->depth[best])) best = j;
         for (u32 j = 0; j < v->lanes; j++)
             if (j != best && v->depth[j] > 1 && v->depth[j] > next) next = v->depth[j];
-        char name[2][2] = {{(char)v->sym[(best >> 1) / v->k], 0}, {(char)v->sym[(best >> 1) % v->k], 0}};
-        said(name[0]), said(name[1]);
-        fprintf(out, "return %s deepest=(%s %s %s) depth=%u next_depth=%u moved=", kind, name[0], name[1], best & 1 ? "back" : "on",
-                v->depth[best], next);
+        fprintf(out, "return %s deepest=(%s %s %s) depth=%u next_depth=%u moved=", kind, shown(v->sym[(best >> 1) / v->k], a),
+                shown(v->sym[(best >> 1) % v->k], b), best & 1 ? "back" : "on", v->depth[best], next);
         u32 moves = 0;
-        for (u32 u = 0; u < v->nseen; u++) {
-            u32 to = v->to[(u64)best * v->k + u];
+        for (u32 u = 0; u <= v->k; u++) {   /* the symbols in the order met, then the meeting */
+            if (u < v->k && u >= v->nseen) continue;
+            u32 to = v->to[(u64)best * (v->k + 1) + u];
             if (to == NAV_NONE || to == u) continue;
-            char pair[2][2] = {{(char)v->sym[u], 0}, {(char)v->sym[to], 0}};
-            said(pair[0]), said(pair[1]);
-            fprintf(out, moves++ ? " (%s,%s)" : "(%s,%s)", pair[0], pair[1]);
+            fprintf(out, moves++ ? " (%s,%s)" : "(%s,%s)", u == v->k ? "meet" : shown(v->sym[u], a), shown(v->sym[to], b));
         }
         fprintf(out, moves ? "\n" : "-\n");
         returned(&r);
         u32 whole = 0, at = 0;
-        for (u32 i = 0; i < 10; i++) {
+        for (u32 i = 0; i < 10; i++) {   /* the boundary hears no turn: nothing is set there */
             Net n;
             net_init(&n, 1);
             u32 W = net_ring(&n, 256, 0, 1), got[64], L = (u32)strlen(unseen[i]);
-            for (u32 j = 0; j < 12; j++)
-                for (const char *ch = lines[j]; *ch; ch++) net_hear(&n, W, (unsigned char)*ch);
-            snprintf(prompt, sizeof prompt, "%s=", unseen[i]);
-            for (const char *ch = prompt; *ch; ch++) net_hear(&n, W, (unsigned char)*ch);
+            for (u32 j = 0; j < lines.n; j++)
+                if (lines.s[j] != NAV_TURN) net_hear(&n, W, lines.s[j]);
+            for (const char *ch = unseen[i]; *ch; ch++) net_hear(&n, W, (unsigned char)*ch);
             u32 w = net_write(&n, W, got, L + 1);
             for (u32 j = 0; j < w; j++) one[j] = (char)got[j];
             one[w] = 0;
@@ -397,75 +449,86 @@ static void returns(void) {
         }
         said(wrote);
         fprintf(out, "return %s boundary_alone whole=%u/10 wrote=%s\n", kind, whole, wrote);
+        static const u32 clocks[2] = {64, 97};
+        for (u32 reach = 0; reach < 2; reach++)   /* heard again, on a clock sharing a factor with the lines' 92 symbols and on */
+            for (u32 c = 0; c < 2; c++)           /* one coprime to them; reading what lies, then the place's reach (set aside) */
+                for (u32 times = 2; times <= (reach ? 4u : 8u); times *= 2) {
+                    whole = tens(wrote, sizeof wrote, &lines, times, "", back, 1, 1, clocks[c], reach);
+                    fprintf(out, "return %s heard_%u_times clock=%u%s whole=%u/10 wrote=%s\n", kind, times, clocks[c],
+                            reach ? " reach" : "", whole, wrote);
+                }
     }
+    lines.n = 0;
     for (u32 i = 0; i < 12; i++) {
         reversed(want, items[i], i % 2);
-        snprintf(mixed[i], sizeof mixed[i], "%s:%s=%s\n", i % 2 ? "r" : "c", items[i], want), lines[i] = mixed[i];
+        say(&lines, i % 2 ? "r:" : "c:"), say(&lines, items[i]), put(&lines, NAV_TURN), say(&lines, want), say(&lines, "\n");
     }
     for (u32 back = 0; back < 2; back++) {
-        u32 whole = 0, at = 0;
-        for (u32 i = 0; i < 10; i++) {
-            snprintf(prompt, sizeof prompt, "%s:%s=", back ? "r" : "c", unseen[i]);
-            navigate(&r, one, lines, 12, prompt, 1), returned(&r);
-            reversed(want, unseen[i], back), strcat(want, "\n");
-            whole += !strcmp(one, want);
-            at += (u32)snprintf(wrote + at, sizeof wrote - at, i ? " %s" : "%s", one);
-        }
-        said(wrote);
+        u32 whole = tens(wrote, sizeof wrote, &lines, 1, back ? "r:" : "c:", back, 1, 1, 64, 0);
         fprintf(out, "return mixed_%s whole=%u/10 wrote=%s\n", back ? "r" : "c", whole, wrote);
     }
 }
 
+static u32 split(char *s, char **part) {   /* the pieces of s between spaces, empty ones too, at most 32 */
+    u32 n = 0;
+    for (part[n++] = s; *s && n < 32; s++)
+        if (*s == ' ') *s = 0, part[n++] = s + 1;
+    return n;
+}
+
 /* Experiment 11 on the older engine's lowercase moves (reference/MOVES.tsv; reference/derive.py, moves): twenty-four lines of copies
- * and reversals on digits, alternating, their items two to seven digits of pi taken in turn, then a row's prompt. */
+ * and reversals on digits, alternating, their items two to seven digits of pi taken in turn, each a move's name and its item, the
+ * world letting go, and the item moved after a space; then a row's prompt and the world letting go. Walks read what lies on the
+ * clock's places, then their reach (set aside). */
 static void moves(void) {
     static const char pi[] = "314159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651";
-    static char text[24][40], row[64][3][64];
-    const char *lines[24];
-    char line[256], wrote[64][16], all[2048];
+    static char row[64][3][64];
+    static Script lines, s;
+    char line[256], wrote[64][16], all[2048], item[8];
     u32 at = 0, rows = 0;
     for (u32 i = 0; i < 24; i++) {
-        u32 L = 2 + i % 6, o = (u32)snprintf(text[i], sizeof text[i], "%s", i % 2 ? "reverse" : "copy");
-        for (u32 j = 0; j < L; j++) o += (u32)snprintf(text[i] + o, sizeof text[i] - o, " %c", pi[at + j]);
-        o += (u32)snprintf(text[i] + o, sizeof text[i] - o, " =");
-        for (u32 j = 0; j < L; j++) o += (u32)snprintf(text[i] + o, sizeof text[i] - o, " %c", pi[at + (i % 2 ? L - 1 - j : j)]);
-        snprintf(text[i] + o, sizeof text[i] - o, "\n");
-        lines[i] = text[i], at += L;
+        u32 L = 2 + i % 6;
+        say(&lines, i % 2 ? "reverse" : "copy");
+        for (u32 j = 0; j < L; j++) snprintf(item, sizeof item, " %c", pi[at + j]), say(&lines, item);
+        put(&lines, NAV_TURN);
+        for (u32 j = 0; j < L; j++) snprintf(item, sizeof item, " %c", pi[at + (i % 2 ? L - 1 - j : j)]), say(&lines, item);
+        say(&lines, "\n"), at += L;
     }
     FILE *f = fopen("reference/MOVES.tsv", "r");
     if (!f) { fputs("experiments: no reference/MOVES.tsv (run from the repository's root)\n", stderr); exit(1); }
     while (rows < 64 && fgets(line, sizeof line, f)) {
         char *tab = strchr(line, '\t'), *tab2 = tab ? strchr(tab + 1, '\t') : NULL;
         if (!tab2) continue;
-        *tab = *tab2 = 0, line[strcspn(tab2 + 1, "\n") + (size_t)(tab2 + 1 - line)] = 0;
+        *tab = *tab2 = 0, tab2[1 + strcspn(tab2 + 1, "\n")] = 0;
         snprintf(row[rows][0], 64, "%s", line), snprintf(row[rows][1], 64, "%s", tab + 1), snprintf(row[rows][2], 64, "%s", tab2 + 1);
         rows++;
     }
     fclose(f);
     Return r;
-    for (u32 back = 0; back < 2; back++) {
-        const char *kind = back ? ":reverse-" : ":copy-";
-        u32 whole = 0, right = 0, total = 0, n = 0, o = 0;
-        for (u32 i = 0; i < rows; i++) {
-            if (!strstr(row[i][0], kind)) continue;
-            navigate(&r, wrote[n], lines, 24, row[i][1], 1), returned(&r);
-            char want[80];
-            snprintf(want, sizeof want, "%s\n", row[i][2]);
-            whole += !strcmp(wrote[n], want);
-            const char *w = wrote[n], *x = row[i][2];   /* the items to the line's end, space by space, beside the reference's */
-            for (;;) {
-                size_t a = strcspn(w, " \n"), b = strcspn(x, " ");
-                right += a == b && !strncmp(w, x, a);
-                total++;
-                if (!x[b]) break;
-                x += b + 1, w += a, w += *w == ' ';
+    for (u32 reach = 0; reach < 2; reach++)
+        for (u32 back = 0; back < 2; back++) {
+            const char *kind = back ? ":reverse-" : ":copy-";
+            u32 whole = 0, right = 0, total = 0, n = 0, o = 0;
+            for (u32 i = 0; i < rows; i++) {
+                if (!strstr(row[i][0], kind)) continue;
+                s = lines, say(&s, row[i][1]), put(&s, NAV_TURN);
+                navigate(&r, wrote[n], &s, 1, 1, 64, reach), returned(&r);
+                char want[80], mine[16], ref[64], *p[32], *q[32];
+                snprintf(want, sizeof want, " %s\n", row[i][2]);
+                whole += !strcmp(wrote[n], want);
+                snprintf(mine, sizeof mine, "%s", wrote[n][0] ? wrote[n] + 1 : ""), mine[strcspn(mine, "\n")] = 0;
+                if (wrote[n][0] == '\n') mine[0] = 0;
+                snprintf(ref, sizeof ref, "%s", row[i][2]);
+                u32 a = split(mine, p), b = split(ref, q);
+                for (u32 j = 0; j < a && j < b; j++) right += !strcmp(p[j], q[j]);
+                total += b;
+                o += (u32)snprintf(all + o, sizeof all - o, n ? "|%s" : "%s", wrote[n]);
+                n++;
             }
-            o += (u32)snprintf(all + o, sizeof all - o, n ? " | %s" : "%s", wrote[n]);
-            n++;
+            said(all);
+            fprintf(out, "return moves %s%s whole=%u/%u items=%u/%u wrote=%s\n", back ? "reverse" : "copy", reach ? " reach" : "", whole, n,
+                    right, total, all);
         }
-        said(all);
-        fprintf(out, "return moves %s whole=%u/%u items=%u/%u wrote=%s\n", back ? "reverse" : "copy", whole, n, right, total, all);
-    }
 }
 
 /* Experiment 5. Rings in a loop, each moved one place a tick, each with one way out (its place 0) whose contact starts on the next

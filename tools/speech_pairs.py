@@ -12,8 +12,9 @@ the chart and the pairing, and keeps nothing the passage does not hold.
   document   the frames' octets, a line's end, the transcript in lower case, a line's end: the sound and then its words in one passage
   bound      a document is taken only where its places stand within BOUND (the field's reach, so a region holds an utterance whole
              and its words beside it); the rest are counted and left
-  held       a group (one speaker) is held where the first eight hex digits of its name's SHA-256, read as a number, divide by
-             HELD_ONE_IN, as wave_passage.py holds a group; its documents never train, and the chart is located without them
+  held       one speaker of every HELD_ONE_IN, spread evenly over the speakers in the order each first stands in the manifest,
+             as wave_passage.py holds a group; its documents never train, and the chart is located without them. Utterances are
+             dealt one a speaker in turn, as wave_passage.py deals them
 
 Why the loudness at 100 frames a second (the lead, November 26, Brandon's message of November 25 17:10 UTC on speech timings coupling to
 text, and of November 26 18:27 UTC on transcription): at the samples' own clock a word's sound spans thousands of places and her reach
@@ -35,7 +36,8 @@ writes the slice NAME under OUT in `corpus_passage.py`'s form (`DOCS_NAME.bin`, 
 the chart `CHART_NAME.tsv` (level, octet, low, high, count over v) and the boundary's statement `BOUNDARY_NAME.tsv`, and prints the
 slice's `STORE.tsv` rows; `wave_passage.py join` then joins it to a store. Outside the machine: a boundary codec.
 
-With `--passes R` the training documents are written R times, each time in the order of SHA-256 of `ID:r`: a slice's share of a pass
+With `--passes R` the training documents are written R times, the r-th time a stride apart by lap r of `walk.order` (each pass its
+own order, no utterance followed by the same one in two passes): a slice's share of a pass
 is its octets (the cut's quotas), so R passes over the utterances give them R times the share (the lead, November 26: the 25,000
 utterances alone are 0.23% of the wave store's octets, some 250 utterances a lap; sixteen passes stand at the wave slice's share). The
 held documents are written once.
@@ -83,7 +85,7 @@ def rows_of(manifest):
         rows.append((d["id"], d["speaker_id"], os.path.join(d["source_root"], d["flac_path"]), d["sample_rate_hz"], d["transcript"]))
     if len({r[0] for r in rows}) != len(rows):
         sys.exit(f"{manifest} holds an id twice")
-    return sorted(rows, key=lambda r: wave_passage.key(r[0]))
+    return rows
 
 
 def decoded(row, frame):
@@ -113,8 +115,9 @@ def read(rows, frame, bound, limit):
 
 def write(out, manifest, name, documents, held, one_in, frame, bound, octets, passes=1):
     rows = rows_of(manifest)
-    train_rows = [r for r in rows if not wave_passage.held_group(r[1], one_in)]
-    held_rows = [r for r in rows if wave_passage.held_group(r[1], one_in)]
+    kept_groups = wave_passage.held_groups(rows, one_in)
+    train_rows = wave_passage.dealt([r for r in rows if r[1] not in kept_groups])
+    held_rows = wave_passage.dealt([r for r in rows if r[1] in kept_groups])
     os.makedirs(out, exist_ok=True)
     if os.listdir(out):
         sys.exit(f"{out} holds files; a slice is written under a new or an empty directory")
@@ -138,7 +141,7 @@ def write(out, manifest, name, documents, held, one_in, frame, bound, octets, pa
         for r, (lo, hi, c) in enumerate(chart):
             f.write(f"{r}\t{octets[r]}\t{lo}\t{hi}\t{c}\n")
     roles = {}
-    passed = [doc for r in range(passes) for doc in sorted(train, key=lambda d: wave_passage.key(f"{d[0]}:{r}"))] if passes > 1 else train
+    passed = [doc for r in range(passes) for doc in wave_passage.walk.Walk().ordered(train, r)] if passes > 1 else train
     for stem, docs in (("DOCS", passed), ("HELD", kept)):
         ids_stem = "HELD_IDS" if stem == "HELD" else "IDS"
         sha, count, frames, letters = hashlib.sha256(), 0, 0, 0

@@ -1,14 +1,14 @@
 #!/usr/bin/env -S python3 -I
 """A panel and its ruler on the host: does a write keep a period it was shown, and a period of periods?
 
-Usage: python3 tools/period_panel.py make OUT.tsv [SEED]
+Usage: python3 tools/period_panel.py make OUT.tsv
        python3 tools/period_panel.py read FORMS_WRITTEN
 
 `make` writes a forms table for `athena ... write-next` (`label<TAB>prompt<TAB>reference`, a newline written `\\n`). Each row shows
-a stretch of drawn lowercase words, all of one length `L`, a space after each, so a separator stands every `P1 = L + 1` places;
+a stretch of lowercase words, all of one length `L`, a space after each, so a separator stands every `P1 = L + 1` places;
 with `W > 0` the separator after every `W`-th word is a newline, so a line break stands every `P2 = W (L + 1)` places: a period
 and a period of that period, the second kept only by counting turns of the first. A `bare` row repeats one word (or one line),
-so its letters carry the period too; a `drawn` row draws every word anew, so only the timing does. The prompt ends on a
+so its letters carry the period too; a `drawn` row takes every word anew, so only the timing does. The prompt ends on a
 separator, so the first written place opens a word, and the reference is the last shown line repeated: on a bare row the stretch
 the period calls for, on a drawn row what a writer repeating its last line would give, where the text shown never repeated one.
 
@@ -26,11 +26,15 @@ displacement is read to its octave unless a carry circle counts it, and a line b
 This panel reads that as the text she writes: timing apart from letters (the drawn rows), and a carry apart from a period
 (`meter2` beside `meter1`). The lengths put `P1` on periods the line's two turned heads hold at its reach of 3,771 (3, 4, 9 and
 16, of the dyadic tower's 2, 4, 16, 32, … and the triadic's 3, 9, 27, …) and off them (5, 7, 10, 15), so a ring's own period is
-read beside its neighbours. It is a ruler on a terrain it draws itself; it reads no state and refuses
-nothing. Its rows are drawn by `random.Random(SEED)` alone and hold no text of anyone's.
+read beside its neighbours. It is a ruler on a terrain it makes itself; it reads no state and refuses
+nothing. Its words come in a fixed order (walk.py: each word the next of a rotor over the 26^L words of its length, nothing drawn) and
+hold no text of anyone's. Panels made before December 8 drew their words from a seed; those files stay as they were.
 """
-import random
+import os
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from walk import Walk  # noqa: E402
 
 LENGTHS = (2, 3, 4, 6, 8, 9, 14, 15)
 LINES = (0, 2, 4, 8)
@@ -40,23 +44,24 @@ CALLED = 96
 SEPARATORS = (" ", "\n")
 
 
-def word(rng, n):
-    return "".join(rng.choice("abcdefghijklmnopqrstuvwxyz") for _ in range(n))
+def word(walk, n):
+    k = walk.below(26**n)
+    return "".join("abcdefghijklmnopqrstuvwxyz"[k // 26**j % 26] for j in range(n))
 
 
-def stretch(rng, length, per_line, kind, words):
+def stretch(walk, length, per_line, kind, words):
     """`words` words of `length` letters, a space after each and a newline after every `per_line`-th (none where it is 0)."""
     unit = max(per_line, 1)
-    line = [word(rng, length) for _ in range(unit)]
+    line = [word(walk, length) for _ in range(unit)]
     out = []
     for k in range(words):
-        w = line[k % unit] if kind == "bare" else word(rng, length)
+        w = line[k % unit] if kind == "bare" else word(walk, length)
         out.append(w + ("\n" if per_line and (k + 1) % per_line == 0 else " "))
     return out
 
 
-def rows(seed):
-    rng = random.Random(seed)
+def rows():
+    walk = Walk()
     for length in LENGTHS:
         for per_line in LINES:
             for kind in ("bare", "drawn"):
@@ -64,7 +69,7 @@ def rows(seed):
                     unit = max(per_line, 1)
                     shown = max(2 * unit, -(-SHOWN // ((length + 1) * unit)) * unit)
                     called = -(-CALLED // (length + 1))
-                    text = stretch(rng, length, per_line, kind, shown + called)
+                    text = stretch(walk, length, per_line, kind, shown + called)
                     reference = "".join(text[shown - unit + k % unit] for k in range(called))
                     yield f"per.L{length}.W{per_line}.{kind}.r{r}", "".join(text[:shown]), reference
 
@@ -131,10 +136,9 @@ def lines(cells):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) >= 3 and sys.argv[1] == "make":
-        seed = int(sys.argv[3]) if len(sys.argv) > 3 else 20261124
+    if len(sys.argv) == 3 and sys.argv[1] == "make":
         with open(sys.argv[2], "x", encoding="utf-8") as f:
-            for label, prompt, reference in rows(seed):
+            for label, prompt, reference in rows():
                 f.write(f"{label}\t{escape(prompt)}\t{escape(reference)}\n")
     elif len(sys.argv) == 3 and sys.argv[1] == "read":
         print("\n".join(lines(read(sys.argv[2]))))

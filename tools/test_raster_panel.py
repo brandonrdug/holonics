@@ -14,6 +14,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import raster_panel as rp  # noqa: E402
+from walk import Walk  # noqa: E402
 
 TOOL = os.path.join(HERE, "raster_panel.py")
 NL = b"\n"
@@ -37,16 +38,18 @@ def idx_labels(path, labels):
         f.write(bytes([0, 0, 8, 1]) + len(labels).to_bytes(4, "big") + np.asarray(labels, dtype=np.uint8).tobytes())
 
 
-def strokes(n, rng):
-    """Images of a slanted stroke with a soft edge, its column and slant drawn, on a background of zeros (the atom)."""
+def strokes(n, walk):
+    """Images of a slanted stroke with a soft edge, its column, slant and levels in a fixed order (walk.py), on a background of
+    zeros (the atom)."""
     out = np.zeros((n, 28, 28), dtype=np.int64)
     for k in range(n):
-        col, slant = rng.integers(6, 22), rng.integers(-1, 2)
+        col, slant = walk.digits([16, 3])
+        col, slant = col + 6, slant - 1
         for r in range(4, 24):
             c = int(np.clip(col + slant * (r - 14) // 4, 1, 26))
-            out[k, r, c] = rng.integers(230, 256)
-            out[k, r, c - 1] = max(out[k, r, c - 1], rng.integers(1, 200))
-            out[k, r, c + 1] = max(out[k, r, c + 1], rng.integers(1, 200))
+            out[k, r, c] = walk.between(230, 256)
+            out[k, r, c - 1] = max(out[k, r, c - 1], walk.between(1, 200))
+            out[k, r, c + 1] = max(out[k, r, c + 1], walk.between(1, 200))
     return out
 
 
@@ -66,11 +69,11 @@ def means(text):
 
 
 def main():
-    rng = np.random.default_rng(3)
+    walk = Walk()
     with tempfile.TemporaryDirectory() as tmp:
         src = os.path.join(tmp, "src")
         os.makedirs(src)
-        tr, ho = strokes(40, rng), strokes(24, rng)
+        tr, ho = strokes(40, walk), strokes(24, walk)
         idx_images(os.path.join(src, "tr-images.gz"), tr)
         idx_labels(os.path.join(src, "tr-labels.gz"), [k % 10 for k in range(40)])
         idx_images(os.path.join(src, "ho-images.gz"), ho)

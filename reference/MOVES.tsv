@@ -1,64 +1,64 @@
-terrain:copy-lowercase:h0	copy e w a = 	e w a
-terrain:copy-lowercase:h1	copy s i d e o = 	s i d e o
-terrain:copy-lowercase:h2	copy k u n f j d p = 	k u n f j d p
-terrain:copy-lowercase:h3	copy m b x = 	m b x
-terrain:copy-lowercase:h4	copy j f r d i = 	j f r d i
-terrain:copy-lowercase:h5	copy b u m y z = 	b u m y z
-terrain:copy-lowercase:h6	copy k j n u = 	k j n u
-terrain:copy-lowercase:h7	copy d g q s = 	d g q s
-terrain:copy-lowercase:h8	copy n r b = 	n r b
-terrain:copy-lowercase:h9	copy r v j v f f c = 	r v j v f f c
-terrain:copy-lowercase:h10	copy o a n p = 	o a n p
-terrain:copy-lowercase:h11	copy n v e y d d r = 	n v e y d d r
-terrain:copy-lowercase:h12	copy r r u b u y = 	r r u b u y
-terrain:copy-lowercase:h13	copy n m = 	n m
-terrain:copy-lowercase:h14	copy y x y l s m i = 	y x y l s m i
-terrain:copy-lowercase:h15	copy j o = 	j o
-terrain:copy-lowercase:h16	copy h y w = 	h y w
-terrain:copy-lowercase:h17	copy u g m j = 	u g m j
-terrain:copy-lowercase:h18	copy s m d = 	s m d
-terrain:copy-lowercase:h19	copy m d = 	m d
-terrain:copy-lowercase:h20	copy e v d e b o = 	e v d e b o
-terrain:copy-lowercase:h21	copy b h b u b y h = 	b h b u b y h
-terrain:copy-lowercase:h22	copy d m = 	d m
-terrain:copy-lowercase:h23	copy j a l q u = 	j a l q u
-terrain:copy-lowercase:h24	copy r c i k h b = 	r c i k h b
-terrain:copy-lowercase:h25	copy g b = 	g b
-terrain:copy-lowercase:h26	copy h h l i f j f = 	h h l i f j f
-terrain:copy-lowercase:h27	copy m k = 	m k
-terrain:copy-lowercase:h28	copy e u n = 	e u n
-terrain:copy-lowercase:h29	copy b p c o = 	b p c o
-terrain:copy-lowercase:h30	copy w u e = 	w u e
-terrain:copy-lowercase:h31	copy f w v = 	f w v
-terrain:reverse-lowercase:h0	reverse v h g q = 	q g h v
-terrain:reverse-lowercase:h1	reverse m g b v c = 	c v b g m
-terrain:reverse-lowercase:h2	reverse r t = 	t r
-terrain:reverse-lowercase:h3	reverse h n v p x = 	x p v n h
-terrain:reverse-lowercase:h4	reverse v k y = 	y k v
-terrain:reverse-lowercase:h5	reverse i x g = 	g x i
-terrain:reverse-lowercase:h6	reverse s f e j b r s = 	s r b j e f s
-terrain:reverse-lowercase:h7	reverse j t a l h s = 	s h l a t j
-terrain:reverse-lowercase:h8	reverse j y n k m t = 	t m k n y j
-terrain:reverse-lowercase:h9	reverse w c j w q d w = 	w d q w j c w
-terrain:reverse-lowercase:h10	reverse x z m k = 	k m z x
-terrain:reverse-lowercase:h11	reverse u p g m q h = 	h q m g p u
-terrain:reverse-lowercase:h12	reverse g s b u j k s = 	s k j u b s g
-terrain:reverse-lowercase:h13	reverse l w g w p g = 	g p w g w l
-terrain:reverse-lowercase:h14	reverse v h v w t e = 	e t w v h v
-terrain:reverse-lowercase:h15	reverse k j h u s o = 	o s u h j k
-terrain:reverse-lowercase:h16	reverse h s z d w i b = 	b i w d z s h
-terrain:reverse-lowercase:h17	reverse s c s l = 	l s c s
-terrain:reverse-lowercase:h18	reverse e y = 	y e
-terrain:reverse-lowercase:h19	reverse k b u c = 	c u b k
-terrain:reverse-lowercase:h20	reverse d w = 	w d
-terrain:reverse-lowercase:h21	reverse o l c u l y i = 	i y l u c l o
-terrain:reverse-lowercase:h22	reverse p g m o = 	o m g p
-terrain:reverse-lowercase:h23	reverse l v e d d k = 	k d d e v l
-terrain:reverse-lowercase:h24	reverse q h l z q = 	q z l h q
-terrain:reverse-lowercase:h25	reverse h j y z i g n = 	n g i z y j h
-terrain:reverse-lowercase:h26	reverse a y y a z = 	z a y y a
-terrain:reverse-lowercase:h27	reverse j q i v q j y = 	y j q v i q j
-terrain:reverse-lowercase:h28	reverse o p = 	p o
-terrain:reverse-lowercase:h29	reverse c h g v z l k = 	k l z v g h c
-terrain:reverse-lowercase:h30	reverse o r x m z = 	z m x r o
-terrain:reverse-lowercase:h31	reverse m b o r n = 	n r o b m
+terrain:copy-lowercase:h0	copy e w a	e w a
+terrain:copy-lowercase:h1	copy s i d e o	s i d e o
+terrain:copy-lowercase:h2	copy k u n f j d p	k u n f j d p
+terrain:copy-lowercase:h3	copy m b x	m b x
+terrain:copy-lowercase:h4	copy j f r d i	j f r d i
+terrain:copy-lowercase:h5	copy b u m y z	b u m y z
+terrain:copy-lowercase:h6	copy k j n u	k j n u
+terrain:copy-lowercase:h7	copy d g q s	d g q s
+terrain:copy-lowercase:h8	copy n r b	n r b
+terrain:copy-lowercase:h9	copy r v j v f f c	r v j v f f c
+terrain:copy-lowercase:h10	copy o a n p	o a n p
+terrain:copy-lowercase:h11	copy n v e y d d r	n v e y d d r
+terrain:copy-lowercase:h12	copy r r u b u y	r r u b u y
+terrain:copy-lowercase:h13	copy n m	n m
+terrain:copy-lowercase:h14	copy y x y l s m i	y x y l s m i
+terrain:copy-lowercase:h15	copy j o	j o
+terrain:copy-lowercase:h16	copy h y w	h y w
+terrain:copy-lowercase:h17	copy u g m j	u g m j
+terrain:copy-lowercase:h18	copy s m d	s m d
+terrain:copy-lowercase:h19	copy m d	m d
+terrain:copy-lowercase:h20	copy e v d e b o	e v d e b o
+terrain:copy-lowercase:h21	copy b h b u b y h	b h b u b y h
+terrain:copy-lowercase:h22	copy d m	d m
+terrain:copy-lowercase:h23	copy j a l q u	j a l q u
+terrain:copy-lowercase:h24	copy r c i k h b	r c i k h b
+terrain:copy-lowercase:h25	copy g b	g b
+terrain:copy-lowercase:h26	copy h h l i f j f	h h l i f j f
+terrain:copy-lowercase:h27	copy m k	m k
+terrain:copy-lowercase:h28	copy e u n	e u n
+terrain:copy-lowercase:h29	copy b p c o	b p c o
+terrain:copy-lowercase:h30	copy w u e	w u e
+terrain:copy-lowercase:h31	copy f w v	f w v
+terrain:reverse-lowercase:h0	reverse v h g q	q g h v
+terrain:reverse-lowercase:h1	reverse m g b v c	c v b g m
+terrain:reverse-lowercase:h2	reverse r t	t r
+terrain:reverse-lowercase:h3	reverse h n v p x	x p v n h
+terrain:reverse-lowercase:h4	reverse v k y	y k v
+terrain:reverse-lowercase:h5	reverse i x g	g x i
+terrain:reverse-lowercase:h6	reverse s f e j b r s	s r b j e f s
+terrain:reverse-lowercase:h7	reverse j t a l h s	s h l a t j
+terrain:reverse-lowercase:h8	reverse j y n k m t	t m k n y j
+terrain:reverse-lowercase:h9	reverse w c j w q d w	w d q w j c w
+terrain:reverse-lowercase:h10	reverse x z m k	k m z x
+terrain:reverse-lowercase:h11	reverse u p g m q h	h q m g p u
+terrain:reverse-lowercase:h12	reverse g s b u j k s	s k j u b s g
+terrain:reverse-lowercase:h13	reverse l w g w p g	g p w g w l
+terrain:reverse-lowercase:h14	reverse v h v w t e	e t w v h v
+terrain:reverse-lowercase:h15	reverse k j h u s o	o s u h j k
+terrain:reverse-lowercase:h16	reverse h s z d w i b	b i w d z s h
+terrain:reverse-lowercase:h17	reverse s c s l	l s c s
+terrain:reverse-lowercase:h18	reverse e y	y e
+terrain:reverse-lowercase:h19	reverse k b u c	c u b k
+terrain:reverse-lowercase:h20	reverse d w	w d
+terrain:reverse-lowercase:h21	reverse o l c u l y i	i y l u c l o
+terrain:reverse-lowercase:h22	reverse p g m o	o m g p
+terrain:reverse-lowercase:h23	reverse l v e d d k	k d d e v l
+terrain:reverse-lowercase:h24	reverse q h l z q	q z l h q
+terrain:reverse-lowercase:h25	reverse h j y z i g n	n g i z y j h
+terrain:reverse-lowercase:h26	reverse a y y a z	z a y y a
+terrain:reverse-lowercase:h27	reverse j q i v q j y	y j q v i q j
+terrain:reverse-lowercase:h28	reverse o p	p o
+terrain:reverse-lowercase:h29	reverse c h g v z l k	k l z v g h c
+terrain:reverse-lowercase:h30	reverse o r x m z	z m x r o
+terrain:reverse-lowercase:h31	reverse m b o r n	n r o b m

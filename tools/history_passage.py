@@ -13,9 +13,10 @@ Three slices, each a document a piece, every piece in time order (`corpus_passag
   `> TOOL ARGS` (any other tool, its arguments as logged), then its result whole, and a line `exit: N` where the log gives a nonzero
   exit code, or `error` where it flags one. Documents are ordered by their first call's time. A call whose result is longer than
   RESULT_LIMIT octets is left out whole (counted), never cut: on November 23 the shell results over 64 KB were 1% of the calls and 35%
-  of the shell octets, logs a reader skims, and a cut would write a seam she never met. With ACTS_SHARE (thousandths), only the turns whose
-  id's SHA-256 falls in the lowest ACTS_SHARE thousandths are kept, a keyed draw spread over every date (the strand is three times a
-  whole pass of the store of November 23, so it enters by a share; a prefix of a time-ordered slice would be its oldest months alone).
+  of the shell octets, logs a reader skims, and a cut would write a seam she never met. With ACTS_SHARE (thousandths), ACTS_SHARE of
+  every thousand turns are kept, in the strand's order and spread evenly (`walk.taken`: a count over the turns' own order, never a
+  key), so the share stands on every date (the strand is three times a whole pass of the store of November 23, so it enters by a
+  share; a prefix of a time-ordered slice would be its oldest months alone).
 
 - `harness`: one conversation's system-side text a document, its events in time order (the full collection, Brandon November 24).
 
@@ -32,6 +33,9 @@ import hashlib
 import json
 import os
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import walk  # noqa: E402
 
 INDEX_HEAD = "document\ttitle_octets\ttext_octets\topens\tcloses\n"
 # [the lead, November 24] Brandon, 05:53Z: the September 3 to 7 window is no longer left out ("there are other yardsticks"); WINDOW is
@@ -98,10 +102,14 @@ def dialogue(set_dir, roles, held_from, skipped):
 
 
 def acts(set_dir, roles, held_from, limit, share, skipped):
+    seen = [0]  # the turns flushed so far: the share is counted over them in the strand's order
+
     def flush(turn, calls):
         if not calls:
             return
-        if int(hashlib.sha256(str(turn).encode()).hexdigest()[:8], 16) % 1000 >= share:
+        at = seen[0]
+        seen[0] += 1
+        if not walk.taken(at, share, 1000):
             skipped["acts_turns_outside_share"] += 1
             return
         ts = calls[0][0]

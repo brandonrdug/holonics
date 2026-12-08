@@ -54,6 +54,7 @@ check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) build/threaded/expe
 	python3 reference/derive.py width | diff - reference/WIDTH.txt
 	python3 reference/derive.py wide | diff - reference/WIDE.txt
 	python3 reference/derive.py return | diff - reference/RETURN.txt
+	python3 reference/derive.py kept | diff - reference/KEPT.txt
 	build/experiments | diff - reference/OUTCOMES.txt
 	build/sanitized/experiments | diff - reference/OUTCOMES.txt
 	build/experiments wide | diff - reference/WIDE.txt

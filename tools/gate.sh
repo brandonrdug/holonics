@@ -22,15 +22,36 @@ bounds() {
   done
   return $bad
 }
+# The tools draw nothing either (December 7): their code, comments and strings set aside, holds no library draw or seed, and reads no
+# digest as a number or an order (a hash that scatters is a draw by another name); a digest kept whole as a checksum or a name stays.
+draws() {
+  git ls-files 'tools/*.py' | python3 -c '
+import io, sys, tokenize
+NAMES = {"random", "default_rng", "shuffle", "permutation", "getrandbits", "randbytes", "randint", "randrange", "SystemRandom",
+         "secrets", "urandom", "uuid1", "uuid4", "hash"}
+READS, DIGESTS = {"int", "from_bytes", "sorted", "sort"}, {"digest", "hexdigest", "sha1", "sha256", "md5", "blake2b", "crc32"}
+bad = 0
+for path in sys.stdin.read().split():
+    opens, last = [], None  # each open bracket: whether a call that reads a number or an order opened it
+    for t in tokenize.generate_tokens(io.StringIO(open(path, encoding="utf-8").read()).readline):
+        if t.type == tokenize.OP and t.string in "([{":
+            opens.append(t.string == "(" and last in READS)
+        elif t.type == tokenize.OP and t.string in ")]}" and opens:
+            opens.pop()
+        if t.type == tokenize.NAME and (t.string in NAMES or (t.string in DIGESTS and any(opens))):
+            print(f"{path}:{t.start[0]}: {t.string}")
+            bad = 1
+        last = t.string if t.type == tokenize.NAME else None
+sys.exit(bad)'
+}
 run library make -s check
 run bounds bounds
+run draws draws
 run trunk-census-controls python3 tools/test_repo_census.py
 run run-watch-controls python3 tools/test_runs.py
 run period-panel-controls python3 tools/test_period_panel.py
 run measure-controls python3 tools/test_measure.py
-run terrain-panel-controls python3 tools/test_terrain_panel.py
 run copy-length-controls python3 tools/test_copy_length.py
-run unfold-world-controls python3 tools/test_unfold_world.py
 run human-messages-controls python3 tools/test_human_messages.py
 run link-check-controls python3 tools/test_link_check.py
 run wave-passage-controls python3 tools/test_wave_passage.py
