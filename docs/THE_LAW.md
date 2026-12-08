@@ -180,7 +180,9 @@ confirmed until misses wear it away.
   is worn by every walk that comes to it (one founded on a sentence and worn only when entered never let the reversal close). It
   wrote 224 before a fifth: a landing that lies on its unit is the navigator moving what it read, one move for every unit, held
   by the navigator's own depth (twin: one counter tied across a substitution's unmoved entries). Each held a depth of its own from
-  one, so a wrong entry at a code line ("py" in a string reads as in "copy") moved a lowercase landing that no line moved back. A walk that reads a place's wiring goes stale once the ring laps (what agreement deepened is a rhythm); one
+  one, so a wrong entry at a code line ("py" in a string reads as in "copy") moved a lowercase landing that no line moved back. With
+  every count kept (her landing lent by the place it read) she writes the same 280, the ledger holding at each of 1.55 million
+  arrivals; the C keeps it too (`experiments kept`). A walk that reads a place's wiring goes stale once the ring laps (what agreement deepened is a rhythm); one
   that reads what lies there, the last lap's count, does not. Not yet derived: a passage longer than a lap
   (order across coprime rings would be residues); telling two kinds of line apart that share a trigger by more than a read beside a
   landmark (sums, agreement); a pace worn back to ticking; a landmark that recurs inside the item. Depth chooses only among stores judged on the same events: one depth a

@@ -6,6 +6,7 @@
  *   experiments time       experiment 3 measured: the time for a step with a thousand to a million contacts
  *   experiments wide       experiment 10, proposed: a wide boundary, the lines of reference/WIDE.txt
  *   experiments return     experiment 11, proposed: the return, the lines of reference/RETURN.txt
+ *   experiments kept       experiment 11 with every count kept: the lines kept=back of reference/KEPT.txt
  *   experiments widths     the segments each experiment's piles make under the regions schedule: reference/WIDTH.txt
  *   experiments scale      how wide those segments get as a wide boundary widens: reference/SCALE.txt
  *   experiments scale W    one width alone (to 1024), with the time its hearing and its writing took and each phase, which no file holds
@@ -284,7 +285,9 @@ static void address(char *out, const char *text, u32 back, u32 twice, const char
  * walk reads what lies on a place (the symbol whose count the clock left there last, replaced each lap); with `reach` (set aside)
  * it reads the place's reach instead. The navigators run where the card is, the clock where the step runs; the units of the
  * clock's places cross between them. */
-typedef struct { Clock k; Navs v; u32 d, navigators, reach, left[128]; } Return;
+typedef struct { Clock k; Navs v; u32 d, navigators, reach, left[128], full[128], lent, lentat; u64 lying[NAV_TURN + 1], heard; } Return;
+static u32 kept;   /* every count kept (reference/KEPT.txt, kept=back): `full` the clock places a count lies on, `lying` the counts
+                    * gone on to lie at their symbols, `lent` her count lent from place `lentat`, `heard` the symbols heard */
 typedef struct { u32 s[2048], n; } Script;
 
 static void put(Script *s, u32 x) {
@@ -312,6 +315,30 @@ static void units(Return *r) {          /* what lies on each place of the clock,
     }
 }
 
+/* With every count kept: the world's next arrival sends her lent count back to the place it was read from, right, wrong or let go;
+ * a symbol heard brings one count, which lies on the clock place it comes to, and what lay there a lap goes on to lie at its
+ * symbol; a symbol she writes is her lent count, moved there. */
+static void keep(Return *r, u32 x, u32 before, u32 learn) {
+    if (r->lent != NAV_NONE && (learn || x == NAV_TURN)) r->full[r->lentat] = 1, r->lent = NAV_NONE;
+    if (x == NAV_TURN) return;
+    if (r->full[before]) r->lying[r->left[before]]++;
+    if (learn) r->heard++;
+    else if (r->lent == x) r->lent = NAV_NONE;
+    else { fputs("experiments: she wrote a count not lent\n", stderr); exit(1); }
+    r->full[before] = 1;
+}
+
+/* The entered navigator's landing is the count lying on the place it read, lent; a place holding none lends none. The ledger
+ * (counts on places, at symbols, lent) equals the symbols heard. */
+static void lend(Return *r) {
+    u32 x = nav_entered(&r->v), q = r->v.entry[2];
+    if (x != NAV_NONE && r->full[q]) r->full[q] = 0, r->lent = x, r->lentat = q;
+    u64 all = r->lent != NAV_NONE;
+    for (u32 j = 0; j < r->d; j++) all += r->full[j];
+    for (u32 j = 0; j <= NAV_TURN; j++) all += r->lying[j];
+    if (all != r->heard) { fputs("experiments: a count lost or made\n", stderr); exit(1); }
+}
+
 static void arrive(Return *r, u32 x, u32 learn) {
     Net *n = &r->k.n;
     u32 before = n->ring[r->k.C].brush;   /* at a turn: the place the next symbol will take */
@@ -322,18 +349,22 @@ static void arrive(Return *r, u32 x, u32 learn) {
         }
         clear(&r->k);
         before = n->ring[r->k.C].brush;
+        if (kept) keep(r, x, before, learn);
         r->left[before] = x;
         if (learn) strike(&r->k);
         else n->ring[r->k.C].brush = before + 1 == r->d ? 0 : before + 1;
     }
+    else if (kept) keep(r, x, before, learn);
     if (!r->navigators) return;
     units(r);
     nav_arrive(&r->v, x, before, learn);
+    if (kept) lend(r);
 }
 
 static void navigate(Return *r, char *wrote, const Script *s, u32 navigators, u32 meet, u32 d, u32 reach, u32 most) {
     r->d = d, r->navigators = navigators, r->reach = reach;
-    for (u32 q = 0; q < d; q++) r->left[q] = NAV_NONE;
+    for (u32 q = 0; q < d; q++) r->left[q] = NAV_NONE, r->full[q] = 0;
+    memset(r->lying, 0, sizeof r->lying), r->heard = 0, r->lent = NAV_NONE;
     net_init(&r->k.n, 1);
     r->k.C = net_ring(&r->k.n, d, 0, 0);
     r->k.W = net_ring(&r->k.n, 256, 0, 1);
@@ -343,7 +374,8 @@ static void navigate(Return *r, char *wrote, const Script *s, u32 navigators, u3
     for (u32 i = 0; i < s->n; i++) arrive(r, s->s[i], 1);
     u32 o = 0, x;
     while (o < most && (!o || wrote[o - 1] != '\n') && navigators && (x = nav_entered(&r->v)) != NAV_NONE)
-        wrote[o++] = (char)x, arrive(r, x, 0);
+        if (kept && r->lent == NAV_NONE) break;   /* the place it read held no count */
+        else wrote[o++] = (char)x, arrive(r, x, 0);
     wrote[o] = 0;
     nav_home(&r->v);
 }
@@ -504,7 +536,7 @@ static void moves(void) {
     }
     fclose(f);
     Return r;
-    for (u32 reach = 0; reach < 2; reach++)
+    for (u32 reach = 0; reach < 2 - kept; reach++)
         for (u32 back = 0; back < 2; back++) {
             const char *kind = back ? ":reverse-" : ":copy-";
             u32 whole = 0, right = 0, total = 0, n = 0, o = 0;
@@ -525,9 +557,37 @@ static void moves(void) {
                 n++;
             }
             said(all);
-            fprintf(out, "return moves %s%s whole=%u/%u items=%u/%u wrote=%s\n", back ? "reverse" : "copy", reach ? " reach" : "", whole, n,
-                    right, total, all);
+            fprintf(out, "return moves %s%s whole=%u/%u items=%u/%u wrote=%s\n", back ? "reverse" : "copy",
+                    reach ? " reach" : kept ? " kept=back" : "", whole, n, right, total, all);
         }
+}
+
+/* Experiment 11 with every count kept (reference/KEPT.txt, the lines kept=back): the lines of `returns` heard once, twice, four and
+ * eight times, heard mixed, and the panel of `moves`. */
+static void keeps(void) {
+    static Script lines;
+    char wrote[2048], want[64];
+    kept = 1;
+    for (u32 back = 0; back < 2; back++) {
+        lines.n = 0;
+        for (u32 i = 0; i < 12; i++)
+            reversed(want, items[i], back), say(&lines, items[i]), put(&lines, NAV_TURN), say(&lines, want), say(&lines, "\n");
+        for (u32 times = 1; times <= 8; times *= 2) {
+            u32 whole = tens(wrote, sizeof wrote, &lines, times, "", back, 1, 1, 64, 0);
+            fprintf(out, "return %s kept=back heard_%u whole=%u/10 wrote=%s\n", back ? "reverse" : "copy", times, whole, wrote);
+        }
+    }
+    lines.n = 0;
+    for (u32 i = 0; i < 12; i++) {
+        reversed(want, items[i], i % 2);
+        say(&lines, i % 2 ? "r:" : "c:"), say(&lines, items[i]), put(&lines, NAV_TURN), say(&lines, want), say(&lines, "\n");
+    }
+    for (u32 back = 0; back < 2; back++) {
+        u32 whole = tens(wrote, sizeof wrote, &lines, 1, back ? "r:" : "c:", back, 1, 1, 64, 0);
+        fprintf(out, "return mixed_%s kept=back whole=%u/10 wrote=%s\n", back ? "r" : "c", whole, wrote);
+    }
+    moves();
+    kept = 0;
 }
 
 /* Experiment 5. Rings in a loop, each moved one place a tick, each with one way out (its place 0) whose contact starts on the next
@@ -860,6 +920,7 @@ int main(int argc, char **argv) {
     if (argc == 2 && !strcmp(argv[1], "time")) { deposit_time(); return 0; }
     if (argc == 2 && !strcmp(argv[1], "wide")) { wides(); return 0; }
     if (argc == 2 && !strcmp(argv[1], "return")) { returns(), moves(); return 0; }
+    if (argc == 2 && !strcmp(argv[1], "kept")) { keeps(); return 0; }
     if (argc == 2 && !strcmp(argv[1], "scale")) { scale(8, 32, 0); return 0; }
     if (argc == 3 && !strcmp(argv[1], "scale")) {
         u32 w = (u32)atoi(argv[2]);
