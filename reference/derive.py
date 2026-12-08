@@ -559,7 +559,7 @@ TURN = "turn"        # the world lets the brush go: a moment of the boundary, no
 MEET = "meet"        # what a walk reads on the place where its own trigger stood
 
 
-def navigate(script, navigators=True, meet=True, d=64, most=12):
+def navigate(script, navigators=True, meet=True, d=64, most=12, lying=False):
     """Experiment 11, proposed: the return. Experiment 4's clock with the experimenter's hands taken away. The clock ring C of d
     rests is moved one place by each symbol heard or written, and each place it comes to takes a contact reaching the symbol heard
     next (experiment 4), so a place holds the passage's next unit. `script` is what the world does: a symbol it sets, or TURN, where
@@ -575,14 +575,18 @@ def navigate(script, navigators=True, meet=True, d=64, most=12):
     worn to nought reaches the symbol the world came to; a wrong turn ends its walk until its trigger comes again. Every
     navigator over the symbols and turns met stands, at depth one: no menu and no draw. Writing: the landing of the deepest
     navigator sets the brush, and she stops at a line's end. Returned: what she writes, and the navigators deeper than one,
-    deepest first, with the reads line 6 moved."""
+    deepest first, with the reads line 6 moved. With `lying` a walk reads what lies on the place instead of the place's wiring:
+    the symbol whose count was left there when the clock last stood on it, heard or written, which the next lap replaces and
+    nothing deepens."""
     n = Net("steady")
     n.ring("C", d)
     n.ring(WORLD, 256)
     drive = n.contact(None, [(("C", (j + 1) % d), 1) for j in range(d)], "drive")
-    seen, stand, walk, at, depth, moved, landed = [], {}, {}, {}, {}, {}, []
+    seen, stand, walk, at, depth, moved, landed, left = [], {}, {}, {}, {}, {}, [], {}
 
     def unit(q):
+        if lying:
+            return left.get(q % d)
         c = n.out.get((("C", q % d), None))
         return max(c.order, key=lambda p: (c.depth[p], -c.order.index(p)))[1] if c and c.order else None
 
@@ -607,6 +611,8 @@ def navigate(script, navigators=True, meet=True, d=64, most=12):
                     if p[0] == WORLD:
                         c.wait[p] = 0
         before = n.brush["C"]                                   # at a turn: the place the next symbol will take
+        if x != TURN:
+            left[before] = x                                    # the count it brought lies where the clock stood
         if x != TURN and learn:
             n.send(drive)
             p = ("C", n.brush["C"])
@@ -653,7 +659,7 @@ def navigate(script, navigators=True, meet=True, d=64, most=12):
     return out, [(v, depth[v], {u: to for (w, u), (to, _) in moved.items() if w == v and to != u}) for v in deep]
 
 
-def kept_return(script, d=64, most=12):
+def kept_return(script, d=64, most=12, lap=False):
     """Experiment 11 with every count kept (proposed): a navigator lands no count of its own. Each symbol the world sets brings one
     count, which moves the clock one place (experiment 4); the clock place's record deals it to the symbol it reaches, and a
     record holding no place keeps it resting there. A navigator is a road: the plain counts that meet a symbol (the record's count
@@ -664,10 +670,13 @@ def kept_return(script, d=64, most=12):
     one (let go at nought), its read worn, its walk ended, its counts left lying where they landed. At a turn nothing is judged:
     the counts waiting lose their road and go on by the turn's plain road. Writing: the first count to land sets the brush;
     counts there keep their road, the rest lie where they landed, nothing is judged, no count enters and the clock does not
-    move. Returned: what she writes, and the ledger: counts lying, waiting and resting, against the counts the world brought."""
+    move. With `lap` the world's count lies a lap on the clock where it came instead of going by the record, and a walk reads
+    which symbol it came by; when the clock comes back to it, it goes on to lie at that symbol. Returned: what she writes, and
+    the ledger: counts lying, waiting and resting, against the counts the world brought."""
     cb, rec, rec_due, rest, lying, waiting = 0, {}, None, defaultdict(int), defaultdict(int), []
     roads, founded, seen, stand, walk, at, moved, meet_due = {}, set(), [], {}, {}, {}, {}, []
     brought = [0]
+    rest_tag = {}                                               # under `lap`: the symbol each clock place's count came by
 
     def road(t):
         if t not in roads:
@@ -692,7 +701,7 @@ def kept_return(script, d=64, most=12):
                 lying[x] += k
                 meet_due.append(v)
             return
-        u = rec.get(walk[v] % d, [None])[0]
+        u = rest_tag.get(walk[v] % d) if lap else rec.get(walk[v] % d, [None])[0]
         if u is None:
             walk.pop(v)
             lying[x] += k
@@ -766,7 +775,7 @@ def kept_return(script, d=64, most=12):
                 walk.pop(v, None)
                 lying[y] += k
         waiting.clear()
-        if learn and rec_due is not None:                       # the record of the last clock place is judged by x
+        if learn and rec_due is not None and not lap:                       # the record of the last clock place is judged by x
             r = rec.get(rec_due)
             if r is None:
                 rec[rec_due] = [x, 1]
@@ -777,7 +786,13 @@ def kept_return(script, d=64, most=12):
                 if r[1] == 0:
                     rec[rec_due] = [x, 1]
         before = cb
-        if learn:                                               # one count enters and moves the clock
+        if learn and lap:                                       # one count enters and lies where the clock stands, a lap
+            brought[0] += 1
+            if before in rest_tag:
+                lying[rest_tag[before]] += rest.pop(before)     # last lap's count goes on to lie at its symbol
+            rest[before], rest_tag[before] = 1, x
+            cb = (cb + 1) % d
+        elif learn:                                             # one count enters and moves the clock
             brought[0] += 1
             cb = (cb + 1) % d
             k = 1 + rest.pop(cb, 0)
@@ -844,12 +859,15 @@ def returns():
             for times in (2, 4):                                # with their 92 symbols, and on one coprime to them
                 wrote = [navigate(turned * times + [*w, TURN], d=d)[0] for w in unseen]
                 print(f"return {kind} heard_{times}_times clock={d} whole={whole(wrote, f)}/{len(unseen)} wrote={say(' '.join(wrote))}")
-        for d in (64, 97):                                      # every count kept: a navigator carries counts the world brought
+        for times in (2, 4, 8):                                 # the walk reads what lies on a place, not its wiring
+            wrote = [navigate(turned * times + [*w, TURN], lying=True)[0] for w in unseen]
+            print(f"return {kind} heard_{times}_times lying whole={whole(wrote, f)}/{len(unseen)} wrote={say(' '.join(wrote))}")
+        for d, lap in ((64, False), (97, False), (64, True)):   # every count kept: a navigator carries counts the world brought
             for times in (1, 2, 4, 8):
-                got = [kept_return(turned * times + [*w, TURN], d=d) for w in unseen]
+                got = [kept_return(turned * times + [*w, TURN], d=d, lap=lap) for w in unseen]
                 wrote = [o for o, _, _ in got]
-                print(f"return {kind} kept_heard_{times} clock={d} whole={whole(wrote, f)}/{len(unseen)} counts={got[0][1]}/{got[0][2]} "
-                      f"wrote={say(' '.join(wrote))}")
+                print(f"return {kind} kept_heard_{times} clock={d}{' lying' if lap else ''} whole={whole(wrote, f)}/{len(unseen)} "
+                      f"counts={got[0][1]}/{got[0][2]} wrote={say(' '.join(wrote))}")
     lines = [x for i, w in enumerate(items) for x in [*("c:" if i % 2 == 0 else "r:"), *w, TURN, *(w if i % 2 == 0 else w[::-1]), "\n"]]
     for kind, f in (("c", lambda w: w), ("r", lambda w: w[::-1])):
         wrote = [navigate(lines + [*kind, ":", *w, TURN])[0] for w in unseen]

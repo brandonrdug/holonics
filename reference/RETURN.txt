@@ -8,6 +8,9 @@ return copy heard_2_times clock=64 whole=3/10 wrote=vex/ qeiz/ yek/ zeb/ geow/ n
 return copy heard_4_times clock=64 whole=3/10 wrote=vex/ qeip/ yek/ zeb/ geop/ neb/ tesp/ deop/ weipk/ q/
 return copy heard_2_times clock=97 whole=10/10 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
 return copy heard_4_times clock=97 whole=10/10 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
+return copy heard_2_times lying whole=10/10 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
+return copy heard_4_times lying whole=10/10 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
+return copy heard_8_times lying whole=10/10 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
 return copy kept_heard_1 clock=64 whole=0/10 counts=95/95 wrote=x/ x/ x/ x/ w x/ x/ p x/ x/
 return copy kept_heard_2 clock=64 whole=3/10 counts=187/187 wrote=vex/ qeiz/ yek/ zeb/ geow/ neb/ tesk/ deop/ weisk/ q/
 return copy kept_heard_4 clock=64 whole=3/10 counts=371/371 wrote=vex/ qeip/ yek/ zeb/ geop/ neb/ tesp/ deop/ weipk/ q/
@@ -16,6 +19,10 @@ return copy kept_heard_1 clock=97 whole=0/10 counts=95/95 wrote=
 return copy kept_heard_2 clock=97 whole=0/10 counts=187/187 wrote=lum/ lum/ lum/ lum/ lum/ lum/ lum/ kplekegujguj lum/ lum/
 return copy kept_heard_4 clock=97 whole=10/10 counts=371/371 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
 return copy kept_heard_8 clock=97 whole=10/10 counts=739/739 wrote=vex/ quiz/ yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ q/
+return copy kept_heard_1 clock=64 lying whole=0/10 counts=95/95 wrote=    and/   and/  
+return copy kept_heard_2 clock=64 lying whole=8/10 counts=187/187 wrote=vex/  yak/ zeb/ glow/ nib/ tusk/ drop/ whisk/ 
+return copy kept_heard_4 clock=64 lying whole=7/10 counts=371/371 wrote=vex/  yak/ zeb/ glow/  tusk/ drop/ whisk/ 
+return copy kept_heard_8 clock=64 lying whole=3/10 counts=739/739 wrote=vex/    glow/   drop/  
 return reverse navigators whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
 return reverse clock_alone whole=0/10 wrote=         
 return reverse unbroken whole=0/10 wrote=of/ naw/ / dplummulpdze naw/ dplummulpdni / / / naw/
@@ -26,6 +33,9 @@ return reverse heard_2_times clock=64 whole=3/10 wrote=xev/ zieq/ key/ bez/ woeg
 return reverse heard_4_times clock=64 whole=3/10 wrote=xev/ zieq/ key/ bez/ woeg/ ben/ kset/ poed/ ksiew/ q/
 return reverse heard_2_times clock=97 whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
 return reverse heard_4_times clock=97 whole=1/10 wrote=lev/ zluq/ lay/ lez/ wllg/ lin/ klut/ plrd/ kslhw/ q/
+return reverse heard_2_times lying whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
+return reverse heard_4_times lying whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
+return reverse heard_8_times lying whole=10/10 wrote=xev/ ziuq/ kay/ bez/ wolg/ bin/ ksut/ pord/ ksihw/ q/
 return reverse kept_heard_1 clock=64 whole=0/10 counts=95/95 wrote=uj/ uj/ uj/ uj/ low uj/ uj/ uj/ uj/ uj/
 return reverse kept_heard_2 clock=64 whole=0/10 counts=187/187 wrote=exf/ eiz ek eb dnaw/ dnaw/ dnaw/ dnaw/ dnaw/ 
 return reverse kept_heard_4 clock=64 whole=3/10 counts=371/371 wrote=xev/ zieq/ key/ bez/ woeg/ ben/ kset/ poed/ ksiew/ q/
@@ -34,5 +44,9 @@ return reverse kept_heard_1 clock=97 whole=0/10 counts=95/95 wrote=
 return reverse kept_heard_2 clock=97 whole=0/10 counts=187/187 wrote=lprvexuj/ izuenneh/ lpryakuddnaw lprzebulp/ lprglowulp/ lprnibulp/ skuenneh/ lprdropuddna lprwhiskuj/ lprquddnaw/
 return reverse kept_heard_4 clock=97 whole=1/10 counts=371/371 wrote=tev/ ztuq/ tay/ tez/ wttg/ tin/ btut/ ptrd/ bsthw/ q/
 return reverse kept_heard_8 clock=97 whole=1/10 counts=739/739 wrote=tev/ ztuq/ tay/ tez/ wttg/ tin/ btut/ ptrd/ bsthw/ q/
+return reverse kept_heard_1 clock=64 lying whole=0/10 counts=95/95 wrote=    aw/     
+return reverse kept_heard_2 clock=64 lying whole=3/10 counts=187/187 wrote=exxev/  akeh/ eb wolg/ bin/ bsut/ pord/ bsihw/ 
+return reverse kept_heard_4 clock=64 lying whole=5/10 counts=371/371 wrote=xev/  bay/ bez/ wolg/ bin/ bsut/ pord/ bsihw/ 
+return reverse kept_heard_8 clock=64 lying whole=4/10 counts=739/739 wrote=  bay/ bez/ wolg/ bin/ bsut/ pord/ bsihw/ 
 return mixed_c whole=7/10 wrote=vex/ quiz/ yak/ zeb/ glod/ nib/ tusk/ grop/ dhisk/ q/
 return mixed_r whole=1/10 wrote=vex/ quiz/ yak/ zeb/ glod/ nib/ tusk/ grop/ dhisk/ q/
