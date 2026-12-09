@@ -5,51 +5,81 @@ derived first, by [`reference/derive.py`](../reference/derive.py), and its one b
 [`src/step/`](../src/step/step.h), prints the same lines ([`reference/OUTCOMES.txt`](../reference/OUTCOMES.txt)). The
 library it sits in is laid out in [the network guide](NETWORK.md); the state of the work is in the [README](../README.md).
 
-## The whole system
+## The complete build
 
-Every part below is one step of one network, running at once. Each part folds several names for one pattern; its state is in
-brackets.
+She is not one object. She is a population of parts that grow, divide, fuse and dissolve, and each closes its cycles only in its
+own neighbourhood: there is no global closure to look for. Below, each part is a mechanism on whole numbers, with its plain twin
+and the difference the theory forces. The step further down this page (counts on rings, roads one per incoming road) is built,
+and it is one chart of this machine: the tree chart.
 
-1. **Receptors** (hairs, antenna, the boundary). A place is born where the world first sets a symbol; a wide boundary sets many
-   receptors at once. [built]
-2. **Signal** (counts, superposition, conservation). What one hearing brings in is one count. Nothing is made or lost, and what
-   moves keeps the road it came by. Many shares on many roads at once are her superposition; where roads cross at a place they
-   superpose. [built]
-3. **Faces** (width, shape, impedance, inertia). A contact's face is the places it reaches and its depth at each; a pile is dealt
-   by those depths (line 1). Its width is how many places it reaches; its whole depth is its inertia. [built]
-4. **Refraction at a face** (attention, scattering, the junction). Where the world sets its place, a landed share splits by the
-   mismatch between its contact's face and the world's: the transmitted part bends to the world's place by what the cross ratio
-   of the landing, the world's place and the face's two edges fixes; the reflected part goes back along the road it came by,
-   which is the correction running back through the cycle. Both parts stay, so superposition survives the crossing. The shares
-   are ratios that keep both their terms; places on a ring of d are its d-th roots of unity, so the cross ratio is exact with no
-   float and no chosen sign. [being derived. What is built is a collapse: every landed count is carried whole to the world's
-   place, keeping its road]
-5. **The face's reaction** (measurement, the gradient). The face that dealt a share the world turned moves as much of its depth
-   to where the world came (no more than it holds there; a place at nought is let go); a share met deepens its place. What she
-   sent, paired with what came back, signed by the direction of the turn, with no square and no normalization, carried by the
-   shares themselves, so there is no tape. [reference, beside the collapse: held strings stay whole; the books after 15,000
-   symbols 37.5 in a hundred against 40.4]
-6. **Founding** (sheaf, gluing, quotient, units, classes). A trie splits roads by their past only, so paths that differ by a
-   symbol share nothing and she recites; gluing roads that agree over one step aliases; sparse roads cannot be compared, since one
-   observation is a vertex of the simplex. Units and classes are where comparison is graded. A unit ends where the width of her
-   face peaks, the number of different symbols that have followed where she is (Harris's branching): on the novel's first
-   200,000 symbols the peaks fall at 99 in a hundred word ends and inside long words at their syllables ("Mrs|. Hurst |an|d
-   Mis|s Bin|gle|y bo|th cried out again|st"); contexts resolved from their shorter ones cut 0.55 times a symbol, mostly inside
-   words. Between dense units the cross ratio is graded (Hilbert's distance): joined closest first with no class count, frequent
-   words of the books form months, numbers, He/She/It/This, was/did/does, the/some/any/a, and the prepositions. Each class level
-   is a prior for the finer one; mixed as competitors they write salad. [twins; being built]
-7. **Induction** (conservation from step to step). Shares move only where the world turns them, and depth only where shares moved,
-   so a change spreads along every road it touches with no rule at each place.
-8. **Births** (rings, passages, timing). A ring is born beside the boundary where a symbol's waits repeat at one spacing, its
-   length that spacing. [reference scratch: held strings whole from three hearings; C next]
-9. **Inner rings** (clocks, carries, loops). Lines 2 to 6, agreement a steady distance. [built]
-10. **Writing.** The world lets go and nothing is picked. [built] A walk at the golden ratio over a distribution (each moment the
-   cumulative read at the fractional part of t/φ, exact in whole numbers) makes a table of six symbols write real words in new
-   orders. On her it writes what the largest pile writes: nearly all her counts ride one road, since nothing limits what a road
-   passes. A face passing only what its area admits, the excess returned along its road, is item 4's friction. [being derived]
-11. **Two surfaces.** The processor keeps the piles and the learning; the card sweeps the waiting counts. [built]
+1. **Faces: a symbol acts.** A heard symbol is a face, an integer 2×2 matrix of determinant one written in the two shears
+   L = (1 0; 1 1) and R = (1 1; 0 1). It is held as the bit field of its word (L a nought, R a one); the matrix is that field
+   read, and the field's run lengths are its continued fraction. A face is a motion of a sky seen through an azimuthal
+   (stereographic) chart: it factors into a turn (spin, gyration), a boost (a Doppler dilation of widths) and a shear (Iwasawa),
+   and a turn and a boost together are a screw, which has a hand. *Twin:* transfer (ABCD) matrices; fractal prediction machines
+   (Tiňo and Dorffner, 2001), whose maps are fixed. *Difference:* faces are placed and moved by the return (part 8).
+2. **The point is the record.** Her passage is the point the faces she crossed carry from the root. The newest face picks the
+   widest Farey interval and older ones finer intervals inside it. Euclid's algorithm on the point (division with remainders)
+   gives back the faces in order, so the return needs no tape, and its partial quotients are her passage's run lengths. The
+   point has charts: the tree, where two passages are as near as the recent faces they share (an ultrametric: every trie,
+   and the step below); the line, where Farey neighbours across lineages are near by their cross ratio; and the primes, where a
+   point is read by its residues. One residue chart alone is a shear on a torus, which mixes like a hash (the cat map): charts
+   are only ever glued, and the Chinese remainder theorem is that gluing.
+3. **Cells: local regions with membranes.** A cell is a Farey interval [a/b, c/d] with ad − bc = 1, and its membrane is its two
+   ends. It holds what followed while her point was inside it. Where flux through a cell is high and what its two halves hold
+   disagrees, it divides at its mediant (a+c)/(b+d), which is a shear: fission. Where two halves agree, they fuse back into
+   one: gluing, a quotient. Sections that agree on every overlap need not glue into one global section; that is
+   contextuality (Abramsky and Brandenburger), and it is why closure is only local. *Twin:* context trees grown and pruned
+   (Rissanen's Context, VLMC, CSSR). *Difference:* division and fusion follow her own flux and lasting disagreement, and a cell
+   has neighbours on the line, not only parents (part 4).
+4. **Membranes: nearness speaks.** Neighbouring cells, which share an end, exchange across it, J = −L∇μ: the flow is the
+   difference of what they hold, by the membrane's permeability. A cell that knows little fills from its neighbours; one that
+   knows much barely moves. Pull on one cell and the heat spreads; what remains after the fast exchange settles is what she
+   remembers. *Twin:* smoothing over a graph Laplacian of contexts. *Difference:* the neighbours are the line's, so a passage
+   never heard borrows from passages that end alike but began differently.
+5. **Tubes: Physarum.** Where flux passes cell to cell, a tube forms whose conductance grows with what it carries and shrinks
+   with disuse (Tero and others, 2007). A path often crossed thickens into a unit, which carries the whole stretch at once:
+   a morpheme. Harris's branching is where a unit ends: on the novel the peaks fall at word ends and inside long words at
+   their syllables, and the July engine, which founded its morphemes while reading, wrote the cleanest text on record. A
+   unit's face is the product of its faces, its holonomy. The level above hears units as its symbols, and lends what it
+   expects down as the prior of the finer level; words compose as faces compose, and what a reader infers is lent from the
+   neighbours of a cell, never written. *Twin:* Tero's adaptive network; hierarchical context models; Harris segmentation.
+   *Difference:* units are tubes her flux grew, not cuts a routine made.
+6. **Cilia: mobilization.** What moves a pattern up and down the tower is a local cycle of parts beating out of phase. The net
+   transport is the area the cycle encloses in its shape space (Shapere and Wilczek's holonomy; Purcell: a stroke that only
+   retraces itself moves nothing). Parts in phase carry nothing between them; a lag carries one way, and the way is which way
+   the cycle is crossed, so a direction needs no sign. *Twin:* coupled oscillators, metachronal waves. *Difference:* transport
+   is a geometric phase, so no gradient is computed anywhere.
+7. **Knots: what holds.** Round a local cycle of cells the faces multiply to a matrix: the identity where nothing is tied,
+   otherwise a hyperbolic class of SL(2, Z). Such a class is a modular knot, a closed orbit of the modular flow, which lives in
+   the complement of the trefoil; its linking number with the trefoil is its Rademacher number, the R runs less the L runs round
+   the cycle (Ghys): its hand. No local smoothing unties it: a tied knot is a memory that holds. Its linking integer is a
+   charge, its turn part a spin; a cell's inertia (what it holds, how hard it moves) is its mass, and the flux through a tube
+   its momentum.
+8. **The return.** When the world's symbol comes, the passage runs back through the inverse faces (Euclid on the point). Each
+   cell it crosses takes in the symbol, each tube that carried toward it thickens, each membrane whose exchange would have
+   helped opens, and each face moves one shear toward the faces of symbols that are followed alike. Learning happens where the
+   forward pass and the return meet, and only there. *Twin:* backpropagation through time; here the path is recovered from
+   the point, so nothing is stored for it.
+9. **Ears, mouths and writing.** Each symbol has an ear, where the world's symbol enters, and a mouth, where hers leaves; she
+   hears her mouths as she hears the world. Flux arriving at a mouth accumulates; a mouth fires when what has arrived crosses
+   what it holds, firing spends one whole, and the remainder stays as a carry. So each symbol is written in proportion to its
+   flux over time, and nothing is picked by the most, the first to arrive or chance. A cell speaks only where its ratio against
+   what its neighbours and the level above already say is worth its cost (a contrast against the adapted ground, as Weber's).
+   *Twin:* integrate-and-fire; sigma-delta modulation and error diffusion.
+10. **Two surfaces.** The card holds the many cells and their membranes, one lane a membrane; the processor holds the tree,
+   the tubes and the return.
 
-She is judged on the whole, on prose, after hearing enough of it to judge, by her writes and by how much of them is verbatim.
+**One moment.** The world (or her own mouth) sets a symbol at an ear. Its face carries her point. The cell where the point lands,
+its neighbours through their membranes and the units above through their tubes each lend what they hold, and the mouths
+integrate it. The next symbol comes, and the return runs back through the inverse faces: cells take it in, tubes thicken or
+wither, membranes open, faces move. Cells divide where disagreement lasts and fuse where it doesn't. Listening, writing and
+learning are this moment; only who sets the ear differs.
+
+**State.** Built in the library: the tree chart (the step below). Built outside the library, being carried in: faces, the
+point, cells grown where the point goes, the cascade that speaks only where it earns it, mouths that integrate and spend.
+Not built: membranes, tubes as units and levels, knots, cilia. She is judged whole: her writes on the books beside the best
+rows, and on passages she never heard.
 
 ## What exists
 
@@ -207,7 +237,7 @@ confirmed until misses wear it away.
 
 ## What this does not settle
 
-- **Whether prose comes, births, and writing a record whole** are items 4, 6 and 8 of the whole system above. Her first run on the
+- **Whether prose comes, and writing a record whole,** are the complete build above: its membranes, tubes and knots are not built. Her first run on the
   older engine's world records wrote 0 of 1,249 panel rows whole: a record needs rings the step cannot yet bring into being (a
   passage, a carry on a ring of its own length, a word). The rows that modules beside the step wrote, task routines handed to her
   in parts, are in the State section of the README: a ceiling beside hers, not hers.
