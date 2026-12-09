@@ -54,7 +54,8 @@ void turning_step(Turning *g, size_t stride);              /* stride places on: 
 [[noreturn]] void refuse(const char *what);
 void *resized(void *p, size_t n, size_t size);            /* p's room made n items of `size` octets, or refused where the medium has none */
 void *nought(size_t n, size_t size);                   /* n items of nought */
-void *room_for(void *p, size_t *cap, size_t need, size_t size); /* room for `need` items where p held *cap, in a power of two of them */
+size_t room_past(size_t need);                       /* the room a pool takes for `need`: the least Fibonacci number at or above */
+void *room_for(void *p, size_t *cap, size_t need, size_t size); /* room for `need` items where p held *cap, room_past(need) of them */
 #define HELD_ADD(z, a, b, what) (ckd_add((z), (a), (b)) ? refuse(what) : (void)0)
 #define NONE SIZE_MAX                                        /* no ring, no place, no contact */
 typedef uint32_t word;                              /* the card's register */
@@ -89,9 +90,9 @@ static inline Shape shape_of(const size_t *width, size_t fields) {
  * whole within a span, in the first with room; widened as a value would pass it (the pool laid out again where it lies), never
  * narrowed. Only the core that holds a pool widens it. A span is a type apart from a layout's registers, so a span written is never
  * taken for a part of one. */
-typedef struct { size_t lw, at[SHAPE_FIELDS], shift[SHAPE_FIELDS], mask[SHAPE_FIELDS], none[SHAPE_FIELDS]; } Layout; /* a record
-                                                  * takes 2^lw spans, the power of two at or above its fields'; none: what a field
-                                                  * holds for none (its mask), or a value it never holds */
+typedef struct { size_t spans, at[SHAPE_FIELDS], shift[SHAPE_FIELDS], mask[SHAPE_FIELDS], none[SHAPE_FIELDS]; } Layout; /* a record
+                                                  * takes the spans its fields fill; none: what a field holds for none (its mask),
+                                                  * or a value it never holds */
 typedef struct { span *w; Layout s; size_t n, cap; } Records; /* n records in room for cap */
 Records records_of(size_t fields, size_t none);       /* a pool of no records, each field one place wide; none: a bit for each
                                                        * field that may hold none */
@@ -100,7 +101,7 @@ void records_widen(Records *p, size_t f, size_t v);  /* field f as wide as v nee
 void records_free(Records *p);
 void records_move(Records *p, size_t to, size_t from, size_t k); /* k records from `from` to `to`, as they lie */
 
-static inline const span *record_at(const Records *p, size_t j) { return p->w + (j << p->s.lw); }
+static inline const span *record_at(const Records *p, size_t j) { return p->w + j * p->s.spans; }
 static inline size_t field_in(const Records *p, const span *r, size_t f) { /* field f of the record at r */
     size_t v = (size_t)(r[p->s.at[f]] >> p->s.shift[f]) & p->s.mask[f];
     return v == p->s.none[f] ? NONE : v;
@@ -112,7 +113,7 @@ static inline void field_room(Records *p, size_t f, size_t v) { /* field f as wi
 }
 static inline void field_set(Records *p, size_t j, size_t f, size_t v) { /* a value the field has room for (field_room) */
     if (v == NONE && p->s.none[f] == p->s.mask[f]) v = p->s.mask[f];
-    span *w = p->w + (j << p->s.lw) + p->s.at[f];
+    span *w = p->w + j * p->s.spans + p->s.at[f];
     *w = (*w & ~((span)p->s.mask[f] << p->s.shift[f])) | (span)v << p->s.shift[f];
 }
 static inline void field_put(Records *p, size_t j, size_t f, size_t v) { field_room(p, f, v), field_set(p, j, f, v); }
