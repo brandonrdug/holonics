@@ -161,9 +161,11 @@ confirmed until misses wear it away.
 
 ## What this does not settle
 
-- **Whether prose comes.** Counts keep their road, through wrong turns too, so what came two back and more changes what she writes
-  (experiment 9), and a channel is founded nearly every symbol heard; counts with no way on merge on the plain road. A ring's brush still moves for every arrival whatever sent it, so an inner ring keeps a phase, not a road. Roads are born only on the boundary; how two roads that share a symbol are compared,
-  and how one is let go, is open (a picked rate is not used).
+- **Whether prose comes.** Counts keep their road through wrong turns, so what came two back changes what she writes
+  (experiment 9). But a channel is founded nearly every symbol heard, and paths that differ by a symbol share nothing:
+  read from its deepest channel she recites the books, 15 to 20 symbols a piece (December 9). A ring's brush moves for every
+  arrival whatever sent it, so an inner ring keeps a phase, not a road. How two roads that share a symbol are compared, and how
+  one is let go, is open.
 - **Births.** Which way a rest on an inner ring first reaches (a rest on the boundary reaches the next symbol heard; in
   experiment 4 the clock's rests reach the boundary by fiat), contacts between inner rings, new rings, and what sets a ring's
   length.
