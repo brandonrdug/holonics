@@ -51,7 +51,7 @@ size_t net_ring(Net *n, size_t len, size_t brush, size_t world) {
     size_t r = n->nrings++;
     n->ring = room_for(n->ring, &n->ringcap, n->nrings, sizeof *n->ring);
     n->ring[r] = (Ring){len, brush, brush, world, NONE, 0, NONE, 0, {0}, records_of(PLACE_FIELDS, PLACE_NONE),
-                        records_of(WAIT_FIELDS, WAIT_NONE), records_of(ROAD_FIELDS, ROAD_NONE), NONE};
+                        records_of(WAIT_FIELDS, WAIT_NONE), records_of(ROAD_FIELDS, ROAD_NONE), NONE, 0};
     n->longest = len > n->longest ? len : n->longest;
     records_add(&n->ring[r].place, len);
     return r;
@@ -191,17 +191,15 @@ static void order(Net *n, size_t c, size_t kind, size_t a, size_t b, size_t d) {
     (*o)[(*m)++] = (Order){port(c), port(kind), port(a), port(b), port(d)};
 }
 
-/* Room for m more places: a contact whose room is too small moves its reaches to the pool's end, in room for the power of two at or
- * above as many as it will hold (holding none, for as many as it takes). The processor makes the room wherever the wiring is; on the card the move is an order. */
+/* Room for m more places: a contact whose room is too small moves its reaches to the pool's end, in a pool's room (room_past) for as
+ * many as it will hold (holding none, for as many as it takes). The processor makes the room wherever the wiring is; on the card the move is an order. */
 static Wiring room(Net *n, size_t c, size_t m) {
     Wiring k = wiring_of(n, c);
     size_t need;
     HELD_ADD(&need, k.n, m, "a contact's places");
     most(&n->wide, need);
     if (need <= k.cap) return k;
-    size_t cap = k.n ? stdc_bit_ceil(need) : need, to;
-    if (!cap) refuse("a contact's room");
-    to = pool_room(n, cap);
+    size_t cap = k.n ? room_past(need) : need, to = pool_room(n, cap);
     if (n->away) order(n, c, ORDER_MOVE, to, cap, 0);
     else wire_copy(&n->shape, reaches_of(n, to), reaches_of(n, k.first), k.n);
     k.first = to, k.cap = cap;
@@ -270,14 +268,14 @@ static void noted(Net *n, size_t c) {              /* contact c judged once more
 static size_t card_room(Net *n, size_t i, size_t size) {   /* room i for a phase's operands, its old contents not kept */
     if (size <= n->droomcap[i]) return n->droom[i];
     if (n->droomcap[i]) card_free(n->card, n->droom[i]);
-    n->droomcap[i] = stdc_bit_ceil(size);
+    n->droomcap[i] = room_past(size);
     return n->droom[i] = card_alloc(n->card, n->droomcap[i]);
 }
 
 static void *host_room(Net *n, size_t i, size_t size) { /* its room on the processor, its old contents not kept */
     if (size <= n->hroomcap[i]) return n->hroom[i];
     if (n->hroomcap[i]) card_wait(n->card), card_unhost(n->card, n->hroom[i]); /* nothing copies from it now */
-    n->hroomcap[i] = stdc_bit_ceil(size);
+    n->hroomcap[i] = room_past(size);
     return n->hroom[i] = card_host(n->card, n->hroomcap[i]);
 }
 
@@ -530,7 +528,7 @@ static void shaped(Net *n, size_t more) {
     width[REACH_NOTED] = width[REACH_JOINED] = 1;
     wired[WIRING_FIRST] = places_for(n->nreach);
     wired[WIRING_N] = wired[WIRING_I] = wired[WIRING_HELD] = places_for(wide); /* a remainder is fewer than the places it came to */
-    wired[WIRING_CAP] = places_for(wide) + !stdc_has_single_bit(wide); /* room for the power of two at or above */
+    wired[WIRING_CAP] = places_for(room_past(wide)); /* a pool's room for the most a contact holds */
     wired[WIRING_DEEPEST] = places_for(deep);
     wired[WIRING_CHANGED] = n->counting ? WORD_PLACES : 0;
     if (widened(&n->shape, &was, width, REACH_FIELDS)) {
@@ -679,22 +677,21 @@ size_t net_come(Net *n, size_t r) {
     return g->brush = ring_on(g->brush, g->len, &g->turns);
 }
 
-/* Room in the queue for `more` piles. Its room is a power of two, so a pile's place in it is the low bits of its turn. */
+/* Room in the queue for `more` piles: a ring of room for them, the piles in flight from `head` round it in the order they left. */
 static void queue_room(Net *n, size_t more) {
-    size_t need, old = n->queuecap;
+    size_t need;
     HELD_ADD(&need, n->inflight, more, "the piles in flight");
-    if (need <= old) return;
-    size_t cap = stdc_bit_ceil(need);
-    if (!cap) refuse("the piles in flight");
+    if (need <= n->queuecap) return;
+    size_t cap = room_past(need);
     Pile *q = resized(NULL, cap, sizeof *q);
-    for (size_t j = 0; j < n->inflight; j++) q[j] = n->queue[(n->head + j) & (old - 1)];
+    for (size_t j = 0; j < n->inflight; j++) q[j] = n->queue[in_flight(n, j)];
     free(n->queue);
     n->queue = q, n->head = 0, n->queuecap = cap;
 }
 
 static void push(Net *n, size_t c, size_t k) {
     queue_room(n, 1);
-    n->queue[(n->head + n->inflight++) & (n->queuecap - 1)] = (Pile){c, k};
+    n->queue[in_flight(n, n->inflight++)] = (Pile){c, k};
 }
 
 static void pend_none(Net *n, size_t c) {          /* a contact that reaches where the world next sets the brush (line 6) */
@@ -759,13 +756,28 @@ static size_t past(const Records *road, size_t base, size_t e, size_t n, size_t 
 
 static void road_put(Records *road, size_t j, Road d) { field_put(road, j, ROAD_INTO, d.into), field_put(road, j, ROAD_OUT, d.out); }
 
-/* The roads a meet made join the place's, all in their contacts' order. A place's roads lie together among its ring's with room for
- * the power of two at or above their number; when that is passed they move, together, to the end. */
+/* A ring's roads laid again in its places' order, each place's in a pool's room for them, none left between: when the rooms its
+ * places left behind on moving outnumber those they hold. */
+static void lay_roads(Ring *g) {
+    Records *road = &g->road, q = records_of(ROAD_FIELDS, ROAD_NONE);
+    q.s = road->s;
+    records_add(&q, road->n - g->left);
+    for (size_t at = 0, to = 0; at < g->len; at++) {
+        size_t have = field_of(&g->place, at, PLACE_ROADS);
+        if (!have) continue;
+        memcpy(q.w + to * q.s.spans, record_at(road, field_of(&g->place, at, PLACE_ROAD)), have * q.s.spans * sizeof *q.w);
+        field_put(&g->place, at, PLACE_ROAD, to), to += room_past(have);
+    }
+    records_free(road), *road = q, g->left = 0;
+}
+
+/* The roads a meet made join the place's, all in their contacts' order. A place's roads lie together among its ring's in a pool's
+ * room for their number (room_past); when that is passed they move, together, to the end. */
 static void put_roads(Ring *g, size_t at, const Road *made, size_t m) {
     if (!m) return;
     Records *road = &g->road;
     size_t have = field_of(&g->place, at, PLACE_ROADS), from = field_of(&g->place, at, PLACE_ROAD), all = have + m, to = from;
-    if (all > (have ? stdc_bit_ceil(have) : 0)) to = road->n, records_add(road, stdc_bit_ceil(all));
+    if (all > (have ? room_past(have) : 0)) to = road->n, records_add(road, room_past(all)), g->left += have ? room_past(have) : 0;
     size_t a = have;                             /* from the back, so the roads can merge where they lie: the old roads after each
                                                   * made one move on by the made ones still to come, together */
     for (size_t b = m; b; b--) {
@@ -774,6 +786,7 @@ static void put_roads(Ring *g, size_t at, const Road *made, size_t m) {
     }
     if (to != from) records_move(road, to, from, a);
     field_put(&g->place, at, PLACE_ROAD, to), field_put(&g->place, at, PLACE_ROADS, all);
+    if (g->left > road->n - g->left) lay_roads(g);
 }
 
 /* Lines 3 and 4. Whatever lies where the brush arrives has met it, landed now or waited. The counts of each road go on by the
@@ -945,7 +958,7 @@ void net_world_sets(Net *n, size_t r, size_t at) {
 
 static Pile pop(Net *n) {
     Pile p = n->queue[n->head];
-    n->head = (n->head + 1) & (n->queuecap - 1);
+    n->head = in_flight(n, 1);
     n->inflight--;
     return p;
 }
@@ -1224,7 +1237,7 @@ static void queue_part(void *ctx, size_t t, size_t from, size_t to) {
     size_t nl = 0;
     for (size_t j = from; j < to; j++) {
         Turn *s = &n->seg[j];
-        s->pile = n->queue[(n->head + j) & (n->queuecap - 1)];
+        s->pile = n->queue[in_flight(n, j)];
         field_set(&n->contact, s->pile.contact, CONTACT_TURN, j); /* its room made before the cores write */
         s->lfrom = nl;
         HELD_ADD(&nl, nl, places_of(n, s->pile.contact), "a segment's landings");
@@ -1269,10 +1282,10 @@ static void run_regions(Net *n) {
         shaped(n, 1);                            /* a contact deals once a segment, so a depth grows by one at most */
         HELD_ADD(&n->segno, n->segno, 1u, "the segments");
         for (size_t j = 0; j < n->inflight && j < n->nseg; j++) /* as many marks asked for at once as the last segment read */
-            __builtin_prefetch(record_at(&n->contact, n->queue[(n->head + j) & (n->queuecap - 1)].contact));
+            __builtin_prefetch(record_at(&n->contact, n->queue[in_flight(n, j)].contact));
         field_room(&n->contact, CONTACT_MARK, n->segno);
         for (; S < n->inflight; S++) {           /* the longest run from the queue's front in which no contact comes twice */
-            size_t c = n->queue[(n->head + S) & (n->queuecap - 1)].contact;
+            size_t c = n->queue[in_flight(n, S)].contact;
             if (field_of(&n->contact, c, CONTACT_MARK) == n->segno) break;
             field_set(&n->contact, c, CONTACT_MARK, n->segno);
         }
@@ -1282,7 +1295,7 @@ static void run_regions(Net *n) {
         crew_run(n->crew, S, queue_part, n);
         for (size_t t = 0, run; t < n->ncores; t++) run = n->core[t].nl, n->core[t].nl = nl, HELD_ADD(&nl, nl, run, "a segment's landings");
         crew_run(n->crew, S, room_part, n);
-        n->head = (n->head + S) & (n->queuecap - 1), n->inflight -= S;
+        n->head = in_flight(n, S), n->inflight -= S;
         n->nseg = S, n->nl = nl;
         n->lpool = room_for(n->lpool, &n->lpoolcap, nl, sizeof *n->lpool);
         n->defer = 1;
@@ -1540,7 +1553,7 @@ static void reach_part(void *ctx, size_t t, size_t from, size_t to) { /* line 6:
         HELD_ADD(&need, places, all, "a contact's places");
         most(&n->wide, need);
         if (need <= wire_of(&n->wired, n->wiring, c, WIRING_CAP)) continue;
-        if (!(cap = places ? stdc_bit_ceil(need) : need)) refuse("a contact's room");
+        cap = places ? room_past(need) : need;
         h->moves = room_for(h->moves, &h->movescap, h->nmoves + 1, sizeof *h->moves);
         h->moves[h->nmoves++] = (Move){c, cap};
         HELD_ADD(&h->moved, h->moved, cap, "the reach pool");
@@ -1611,7 +1624,7 @@ static void commit_part(void *ctx, size_t t, size_t from, size_t to) {
         }
         n->pend[h->pends++] = (Pending){o, n->npool, 0};
     }
-    for (size_t j = 0; j < h->nout; j++) n->queue[(n->head + h->queue_at++) & (n->queuecap - 1)] = (Pile){h->out[j].contact, h->out[j].count};
+    for (size_t j = 0; j < h->nout; j++) n->queue[in_flight(n, h->queue_at++)] = (Pile){h->out[j].contact, h->out[j].count};
     h->nborn = h->nout = 0;
 }
 

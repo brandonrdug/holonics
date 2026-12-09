@@ -79,7 +79,9 @@ world that widens a receptor at a time (`SCALE.txt`, one network to 20 receptors
    ([`step.card.c`](../src/step/step.card.c)); the cores keep each contact's room and the view the meets read, and send what the
    rings ask of the wiring as orders. The wiring is on one medium at a time and comes home whole only when the processor reads it.
    On the card the wiring and the reach pool each grow where they lie: address room as large as the card is reserved once, and
-   memory is mapped at its end as it is asked for, at least an eighth more each time, so nothing is copied or held twice.
+   memory is mapped at its end as it is asked for, in the card's own grain, so nothing is copied or held twice. On the processor a
+   pool's room is the least Fibonacci number at or above its need, and a record takes the spans its fields fill: no room is rounded to
+   a power of two.
    `card=here` runs the same kernels with the processor standing in, so `make check` holds the card's half on any machine.
 5. `group` and `graph`, with the experiments of December 7 (loops, classes by future, merging on an agreeing lap, colour through a
    crossing) as programs.

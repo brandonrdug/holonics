@@ -29,7 +29,7 @@ typedef struct {
     Count turns;
     Records place, wait, road;                   /* its places; the waits on them; the roads leaving them, each place's together
                                                   * in its contacts' order */
-    size_t spare;                                /* the first wait free for reuse */
+    size_t spare, left;                          /* the first wait free for reuse; the rooms among its roads that places left behind */
 } Ring; /* len: its places, which grow as they are born (net_born); world: a boundary ring, whose brush the world sets; first: where her first count to land on it since then landed, NONE if
           * none; seg, last: under regions, the last segment that came to it and its last pile there; heard: the last frame that set it;
           * turns: the ring's winding, its whole turns from start */
@@ -40,7 +40,7 @@ typedef struct {
     size_t wait, road, roads;                    /* wait: first of its waits, by the contact they came by in its order, NONE if none;
                                                   * road, roads: where its roads lie among its ring's and how many, in the order of
                                                   * the contact they came in by: one for each road that comes in and has gone on from
-                                                  * here, room for as many as the power of two at or above `roads` */
+                                                  * here, in a pool's room for `roads` (room_past) */
 } Place;
 enum { CONTACT_RING, CONTACT_TURN, CONTACT_MARK, CONTACT_FIELDS, CONTACT_NONE = 1 << CONTACT_RING }; /* a contact as the rings know
  * it, wiring apart: the ring of the place it leaves (NONE: none); under regions, the last segment it dealt in and its pile's turn
@@ -137,6 +137,9 @@ typedef struct {
     size_t *runmark;     size_t runmarkcap;               /* a segment's runs dealt on the card: the mark after each */
     Order *orders;    size_t norders, orderscap;       /* what the rings asked of the wiring there, in order, not yet sent */
 } Net;
+
+static inline size_t in_flight(const Net *n, size_t j) { size_t at = n->head + j; return at < n->queuecap ? at : at - n->queuecap; } /* where
+                                                  * the j-th pile in flight lies in the queue, j within its room */
 
 extern size_t net_regions;                             /* the schedule a network takes when it is made: the experimenter's */
 extern Crew *net_crew;                              /* and the cores it splits its phases over (none: the caller's alone) */
