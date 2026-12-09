@@ -25,13 +25,15 @@ enum { PLACE_LYING, PLACE_STRAY, PLACE_OUT, PLACE_SINCE, PLACE_WAIT, PLACE_ROAD,
 typedef struct { size_t from, count, next; } Wait; /* counts that came by contact `from`, landed and not yet met */
 typedef struct { size_t into, out; } Road;       /* counts that came by contact `into` go on by contact `out` */
 typedef struct {
-    size_t len, brush, start, world, first, seg, last, heard;
+    size_t len, brush, start, world, first, open, most, most_at, seg, last, heard;
     Count turns;
     Records place, wait, road;                   /* its places; the waits on them; the roads leaving them, each place's together
                                                   * in its contacts' order */
     size_t spare, left;                          /* the first wait free for reuse; the rooms among its roads that places left behind */
-} Ring; /* len: its places, which grow as they are born (net_born); world: a boundary ring, whose brush the world sets; first: where her first count to land on it since then landed, NONE if
-          * none; seg, last: under regions, the last segment that came to it and its last pile there; heard: the last frame that set it;
+} Ring; /* len: its places, which grow as they are born (net_born); world: a boundary ring, whose brush the world sets; first: the
+          * place her first moment to land since then made first (NONE: none); open: the moment landing while none is; most_at: the
+          * place holding the most of hers (NONE: two hold as many); seg, last: under regions, the last segment that came to it and its
+          * last pile there; heard: the last frame that set it;
           * turns: the ring's winding, its whole turns from start */
 typedef struct {
     size_t lying, stray, out, since;             /* lying: met and staying on a rest; stray: landed on the boundary where the world
@@ -45,7 +47,7 @@ typedef struct {
 enum { CONTACT_RING, CONTACT_TURN, CONTACT_MARK, CONTACT_FIELDS, CONTACT_NONE = 1 << CONTACT_RING }; /* a contact as the rings know
  * it, wiring apart: the ring of the place it leaves (NONE: none); under regions, the last segment it dealt in and its pile's turn
  * there. Kept in records; the work in flight (the queue, the pending, a core's lists) in the processor's register */
-typedef struct { size_t contact, count; } Pile;
+typedef struct { size_t contact, count, moment; } Pile; /* moment: when it left; a meet's roads of one depth leave at one */
 typedef struct { size_t ring, at; } Where;          /* a place of a ring */
 typedef struct { size_t contact, count, deepest; } Going; /* a pile leaving a place, with its road's deepest depth as the meet read it */
 typedef struct { size_t contact, from, n; } Pending; /* a pile's landings on the boundary, kept in the pool from `from` */
@@ -53,9 +55,10 @@ typedef struct { size_t ring, at; View after; size_t turn, next; } Came; /* next
 typedef struct { Pile pile; size_t lfrom, ln, world, cfrom, cn; View before, judged; } Turn; /* a segment's pile: its landings in `lpool`,
                                                   * the rings it came to in `came`, its contact before the segment's judging and after;
                                                   * world: its landings on the boundary */
-typedef struct { size_t contact; Landing l; } Bound;  /* a landing on the boundary, and the contact it came by */
+typedef struct { size_t contact; Landing l; size_t moment; } Bound; /* a landing on the boundary, the contact it came by, when it left */
 typedef struct { Bound *bound; size_t n, cap; } Box; /* the boundary landings one core sends another, in the order the piles left */
-typedef struct { size_t contact, count, turn, ring, order; } Leaving; /* a pile a segment's meet sent on, and where it goes in the queue */
+typedef struct { size_t contact, count, turn, ring, order; bool with; } Leaving; /* a pile a segment's meet sent on, where it goes in
+                                                  * the queue, and whether it leaves with the pile before it */
 typedef struct { size_t key, ring, at, contact; } Born; /* a split meet's road at (ring, at) for what came by contact (NONE: plain); at NONE: it reaches the world's next */
 typedef struct { size_t contact, m, from; } Take;    /* m places taken at one moment, from `from` on; none: judged once more */
 typedef struct { size_t contact, room; } Move;       /* a contact whose reaches outgrow their room, and the room they move to */
@@ -81,7 +84,8 @@ typedef struct {                                  /* what one core holds while i
     Where *seen;      size_t nseen, seencap;         /* the boundary places on its rings that her counts landed on first now */
     Move *moves;      size_t nmoves, movescap, moved, move_at; /* its contacts that outgrow their room, the room they take
                                                   * together, and where in the reach pool it starts */
-    size_t makes, made_at, reach_at, queue_at;       /* a frame's run of rings: the contacts it makes, and where they and its piles go */
+    size_t makes, made_at, reach_at, queue_at, moment_at; /* a frame's run of rings: the contacts it makes, where they, its piles and
+                                                     * their moments go */
     size_t seens;                                    /* a frame's run of contacts whose wear is the card's: its landings judged, then
                                                   * where they start */
     Order *orders;    size_t norders, orderscap;     /* the orders its contacts' takes made for the card, in order */
@@ -117,7 +121,7 @@ typedef struct {
     Landing *pool;    size_t npool, poolcap;
     Where *seen;      size_t nseen, seencap;           /* the boundary places her counts landed on since the world last set it, in order */
     size_t learn;        /* lines 5 and 6 run; an experiment may turn them off */
-    size_t piles;        /* piles dealt */
+    size_t piles, moments; /* piles dealt, and the moments they left at */
     size_t frames;       /* frames the world has set on a wide boundary */
     size_t regions;      /* the schedule: piles a segment at a time (reference/derive.py regions), or one at a time */
     size_t defer;        /* while a segment deals, counts landing on an inner ring wait for their pile's turn there */
@@ -181,7 +185,7 @@ void net_send(Net *n, size_t c, size_t k);                     /* a pile of k co
 void net_pend(Net *n, size_t c);                            /* the pile's landings on the boundary wait for the world */
 void net_world_sets(Net *n, size_t r, size_t at);              /* the world sets the boundary's brush; what waited is judged */
 void net_hear(Net *n, size_t r, size_t at);                    /* listening: the world sets the brush and one count enters there */
-size_t net_write(Net *n, size_t r, size_t *out, size_t most);        /* writing: her first count to land sets the brush; returns how many */
+size_t net_write(Net *n, size_t r, size_t *out, size_t most);        /* writing: her counts set the brush; returns how many */
 
 /* A wide boundary (experiment 10, proposed): the w boundary rings r are set at once. Writing picks on each ring the place her first
  * count landed on, or (`most`) the one most of hers landed on, or picks nothing: then every place she landed on meets, and a frame is

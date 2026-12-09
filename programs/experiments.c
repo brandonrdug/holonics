@@ -347,7 +347,7 @@ static void loops(const size_t *ds, size_t nr) {
  * Each turn the experimenter sends a pile through it; its counts land on the boundary and the world sets the brush on the
  * script's next symbol, which judges them. The boundary's places are rests here. Reported: her counts met at once (landed on the
  * symbol the world came to) of those sent, the places the contact reaches with their depths in its order, and the symbol her
- * first count would set if the world let the brush go. */
+ * counts would set if the world let the brush go. */
 static void boundary(const char *script, size_t pile) {
     Net n;
     net_init(&n, 1);

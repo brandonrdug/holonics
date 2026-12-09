@@ -62,7 +62,7 @@ world that widens a receptor at a time (`SCALE.txt`, one network to 20 receptors
 1. `number` and `planes` on both media, held to the reference and to each other (built December 7).
 2. The law's quantities as values of `number`; every outcome line the same, plus the lines a word dropped: windings, widths
    (built December 7).
-3. A wide boundary (experiment 10): the world sets many receptors at once, which gives the media width, about 80 piles a frame on
+3. A wide boundary (experiment 10): the world sets many receptors at once, which gives the media width, about 60 piles a frame on
    eight receptors against 1.3 a symbol of text. Built December 7; the C prints `WIDE.txt` in 0.1 s, the reference in 2.
 4. The step on every core and on the card: regions in the derived order, a core group a half; the sweep over waiting counts at
    arrivals, with the port and the parity harness. The cores built December 7: a segment's deal and judging split by contact,
