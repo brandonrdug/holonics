@@ -32,11 +32,11 @@ boundary script=bbcbbcbbcbbcbbcbbc pile=1 met=11 sent=18 reach=b:6 writes=b
 in_step ring=2 sends=100 places=2 depths=50..50 off_step=0
 in_step ring=7 sends=350 places=7 depths=50..50 off_step=0
 in_step ring=35 sends=1750 places=35 depths=50..50 off_step=0
-listen heard='ab'x4 prompt='a' expected=6 largest=9 roads=6 deepest=4 kept=9 wrote='babababababababababababa'
-listen heard='abc'x3 prompt='a' expected=6 largest=10 roads=7 deepest=3 kept=10 wrote='bcabcabcabcabcabcabcabca'
-listen heard='abcb'x3 prompt='a' expected=8 largest=12 roads=6 deepest=3 kept=13 wrote='bcbabcbabcbabcbabcbabcba'
-listen heard='copy this string whole, please.'x1 prompt='c' expected=6 largest=6 roads=19 deepest=2 kept=32 wrote='olease.colease.colease.c'
-listen heard='copy this string whole, please.'x2 prompt='c' expected=30 largest=32 roads=27 deepest=4 kept=63 wrote='oplease.coplease.copleas'
-listen heard='copy this string whole, please.'x8 prompt='c' expected=202 largest=193 roads=80 deepest=16 kept=249 wrote='opy this string whole, please.c'
-two_back heard='abcdbe'x4 prompt='ab' wrote='cdbeabcdbeab'
-two_back heard='abcdbe'x4 prompt='db' wrote='eabcdbeabcdb'
+listen heard='ab'x4 prompt='a' expected=6 largest=9 roads=6 deepest=4 kept=9 wrote=b:9|a:9|b:9|a:9|b:9|a:9|b:9|a:9|b:9|a:9|b:9|a:9|b:9|a:9|b:9|a:9|b:9|a:9|b:9|a:9|b:9|a:9|b:9|a:9 on_string=216/216
+listen heard='abc'x3 prompt='a' expected=6 largest=10 roads=7 deepest=3 kept=10 wrote=b:10|c:10|a:10|b:10|c:10|a:10|b:10|c:10|a:10|b:10|c:10|a:10|b:10|c:10|a:10|b:10|c:10|a:10|b:10|c:10|a:10|b:10|c:10|a:10 on_string=240/240
+listen heard='abcb'x3 prompt='a' expected=8 largest=12 roads=6 deepest=3 kept=13 wrote=b:12|c:12|b:13|a:13|b:13|c:13|b:13|a:13|b:13|c:13|b:13|a:13|b:13|c:13|b:13|a:13|b:13|c:13|b:13|a:13|b:13|c:13|b:13|a:13 on_string=310/310
+listen heard='copy this string whole, please.'x1 prompt='c' expected=6 largest=6 roads=19 deepest=2 kept=32 wrote=o:2|l:2|e:2|a:2|s:4|e:4|.:4|c:5|o:5|l:5|e:5|a:5|s:5|e:5|.:5|c:5|o:5|l:5|e:5|a:5|s:5|e:5|.:5|c:5 on_string=2/105
+listen heard='copy this string whole, please.'x2 prompt='c' expected=30 largest=32 roads=27 deepest=4 kept=63 wrote=o:5|p:5|l:5|e:5|a:5|s:6|e:6|.:6|c:6|o:6|p:6|l:6|e:6|a:6|s:6|e:6|.:6|c:6|o:6|p:6|l:6|e:6|a:6|s:6 on_string=16/139
+listen heard='copy this string whole, please.'x8 prompt='c' expected=202 largest=193 roads=80 deepest=16 kept=249 wrote=o:192|p:192|y:192| :213|t:213|h:213+r:25|o:113+i:125|s:100+n:28+l:113| :99+g:28+e:114| :28+s:99+a:113+.:1|c:1+t:99+s:118+w:28|o:1+h:29+r:99+e:118|o:29+p:1+i:99+.:118|c:118+y:1+n:99+l:29|o:118+ :1+g:99+e:29|p:118+ :99+t:1+,:4+a:25|y:118+ :6+h:1+s:25+w:99|o:1+p:6+ :118+h:99+e:25|o:99+t:118+l:7+.:25|c:25+h:118+l:99+e:7|o:25+i:118+e:99+a:7|p:25+s:125+a:99|y:25+ :118+s:99+e:7| :25+s:118+e:99+.:7|c:7+t:143+.:99|c:99+o:7+h:25+r:118|o:99+p:7+i:143|p:99+y:7+s:25+n:118|y:99+ :32+g:118| :217+t:7+s:25|t:124+h:7+w:118 on_string=2870/7417
+two_back heard='abcdbe'x4 prompt='ab' wrote=c:24+e:1|a:1+d:25|b:26|c:1+e:25|a:25+d:1|b:26|c:25+e:1|a:1+d:25|b:26|c:1+e:25|a:25+d:1|b:26 on_string=303/311
+two_back heard='abcdbe'x4 prompt='db' wrote=e:2|a:1+d:1|b:25|c:24+e:1|d:26|b:26|e:26|a:23+d:3|b:26|c:23+e:3|d:26|b:26 on_string=254/262

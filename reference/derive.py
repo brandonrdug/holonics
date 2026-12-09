@@ -372,7 +372,7 @@ class Net:
         pile and reaches where the world next sets the brush (line 6: a rest that holds a pile takes its first contact)."""
         x = self.place(WORLD, ch)
         self.world_sets(x)
-        self.firsts = {}
+        self.firsts, self.since = {}, defaultdict(int)
         self.rest[x] += 1
         born = [] if self.learn else None
         self.meet(x, born)
@@ -444,9 +444,11 @@ class Net:
         self.pending = []
         return frames
 
-    def write_superposed(self, most):
-        """Writing on a wide boundary with nothing picked: every place her counts landed on since the last frame meets, each with its
-        own counts, and they go on together, so a frame is the counts on each symbol of each receptor. Their order does not matter."""
+    def write(self, most):
+        """Writing. The world lets every boundary brush go, and nothing sets one: every place her counts landed on since the last
+        moment meets, each with its own counts, each count by the road it came by, and they go on together without a new count.
+        A moment written is her counts on each symbol of each boundary ring. Nothing at the boundary is judged, and no count loses
+        its road. She stops when none of her counts lands on the boundary. The order the places meet in does not matter."""
         frames = []
         while len(frames) < most:
             held = {p: k for p, k in self.since.items() if k}
@@ -460,20 +462,14 @@ class Net:
         self.pending = []
         return frames
 
-    def write(self, most):
-        """Writing. The world lets the brush go. The first of her counts to land sets it, and that symbol goes on as a heard symbol
-        does, without a new count. Nothing at the boundary is judged. She stops at a symbol whose pile stays."""
-        out = []
-        while len(out) < most and WORLD in self.firsts:
-            x = self.firsts[WORLD]
-            self.lose_way(x)
-            self.firsts, self.pending = {}, []
-            self.brush[WORLD] = x[1]
-            out.append(self.symbol(x))
-            self.meet(x)
-            self.run()
-        self.pending = []
-        return "".join(out)
+    def written(self, frames, truth=None):
+        """A writing shown whole: each moment's symbols, each with her counts on it, in the order of their places; with `truth`, the
+        counts standing on it beside all she wrote."""
+        shown = "|".join("+".join(f"{self.symbol(p)}:{k}" for p, k in sorted(f.items())) for f in frames)
+        if truth is None:
+            return shown
+        on = sum(k for t, f in enumerate(frames) for p, k in f.items() if self.symbol(p) == truth[t % len(truth)])
+        return f"{shown} on_string={on}/{sum(k for f in frames for k in f.values())}"
 
 
 def two_rings(dA, dB, rule="steady", turns=600):
@@ -575,8 +571,8 @@ def boundary(script, pile=1, rule="steady"):
     """Experiment 6. One contact and the boundary alone. The contact starts reaching "a", which the world never says, at depth
     one. Each turn the experimenter sends a pile through it; its counts land on the boundary and the world sets the brush on the
     script's next symbol, which judges them. The boundary's places are rests here. Reported: her counts met at once (landed on the
-    symbol the world came to) of those sent, the places the contact reaches with their depths in its order, and the symbol her
-    first count would set if the world let the brush go."""
+    symbol the world came to) of those sent, the places the contact reaches with their depths in its order, and the place her
+    next count lands on if the world let the brush go."""
     n = Net(rule)
     n.ring(WORLD)
     c = n.contact(None, [(n.place(WORLD, "a"), 1)], "c")       # the experimenter's: a place for "a", which the world never sets
@@ -611,7 +607,7 @@ def listen(text, times, prompt, rule="steady", most=24):
     """Experiment 8. The boundary alone, with listening and writing as the page states them. She hears a string some times, then
     a prompt, then writes. Reported: the symbols on which her counts were waiting when the world came (expected), the largest pile
     that went on, the symbols holding a road and the deepest, the counts kept on places (one entered per symbol heard), and what
-    she writes."""
+    she writes: her counts on each symbol at each moment, and how many of them stand on the string's own continuation."""
     n = Net(rule)
     n.ring(WORLD)
     expected = largest = 0
@@ -625,7 +621,13 @@ def listen(text, times, prompt, rule="steady", most=24):
     roads = [c for c in n.contacts if c.order]
     deepest = max((d for c in roads for d in c.depth.values()), default=0)
     return (f"listen heard={text!r}x{times} prompt={prompt!r} expected={expected} largest={largest} roads={len(roads)} "
-            f"deepest={deepest} kept={kept} wrote={n.write(most)!r}")
+            f"deepest={deepest} kept={kept} wrote={n.written(n.write(most), going_on(text, prompt))}")
+
+
+def going_on(text, prompt):
+    """A string heard over and over, from just after the prompt where the prompt first stands in it: one lap of what comes next."""
+    i = ((text * 2).index(prompt) + len(prompt)) % len(text)
+    return (text * 2)[i:i + len(text)]
 
 
 def two_back(prompt, rule="steady", most=12):
@@ -635,7 +637,7 @@ def two_back(prompt, rule="steady", most=12):
     n.ring(WORLD)
     for ch in "abcdbe" * 4 + prompt:
         n.hear(ch)
-    return f"two_back heard='abcdbe'x4 prompt={prompt!r} wrote={n.write(most)!r}"
+    return f"two_back heard='abcdbe'x4 prompt={prompt!r} wrote={n.written(n.write(most), going_on('abcdbe', prompt))}"
 
 
 def loop(ds, offs, rule="steady", learn=True, ticks=2000):
@@ -695,7 +697,7 @@ def wide(name, frames, laps, kind, writing="first", most=8, dealt="listed"):
         n.hear_frame(f, scope_of(kind, dealt))
     piles = n.piles
     if writing == "superposed":
-        amp = n.write_superposed(most)
+        amp = n.write(most)
         figure = [sum(k for p, k in f.items() if n.symbol(p) == "#") for f in amp]
         on = [sum(k for p, k in f.items() if n.symbol(p) == "#" and frames[(t + 1) % len(frames)][p[0][1]] == "#") for t, f in enumerate(amp)]
         ahead = [sum(k for p, k in f.items() if n.symbol(p) == "#" and frames[(t + 2) % len(frames)][p[0][1]] == "#") for t, f in enumerate(amp)]
@@ -819,7 +821,7 @@ def scale(widest=20):
                 n.hear_frame("".join("#" if (j == t if name == "bar" else (j + t) % 4 < 2) else "." for j in range(w)), scope_of("near", "listed"))
             print(scaled(name, w, "", len(n.contacts)))
         SEGMENTS.clear()
-        written = n.write_superposed(8)
+        written = n.write(8)
         print(scaled(name, widest, f" written={len(written)}", len(n.contacts)))
 
 
