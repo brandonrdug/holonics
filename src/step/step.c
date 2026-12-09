@@ -1682,58 +1682,49 @@ void net_frame(Net *n, const size_t *r, const size_t *at, size_t w, Spread *spre
     net_round_trip(n);
 }
 
-size_t net_write_frames(Net *n, const size_t *r, size_t w, size_t most, size_t by_most, size_t *out) {
-    size_t f = 0;
-    for (; f < most; f++) {
-        size_t *x = out + (size_t)f * w, any = 0;
-        for (size_t i = 0; i < w; i++) {
-            x[i] = by_most ? NONE : n->ring[r[i]].first;
-            const Ring *g = &n->ring[r[i]];
-            for (size_t s = 0, best = 0, since; by_most && s < n->nseen; s++)
-                if (n->seen[s].ring == r[i] && (since = field_of(&g->place, n->seen[s].at, PLACE_SINCE)) > best)
-                    best = since, x[i] = n->seen[s].at;
-            any |= x[i] != NONE;
+/* Where her youngest road landed on boundary ring r since the world last set it: the place the contact founded last put most of its
+ * counts on, the first place on a tie; NONE if none of her counts landed there. */
+size_t net_youngest(const Net *n, size_t r) {
+    size_t young = NONE, at = NONE, most = 0;
+    for (size_t j = 0; j < n->npend; j++)
+        for (size_t e = n->pend[j].from; e < n->pend[j].from + n->pend[j].n; e++)
+            if (n->pool[e].ring == r && (young == NONE || n->pend[j].contact > young)) young = n->pend[j].contact;
+    for (size_t j = 0; j < n->npend; j++)       /* its counts on each place it landed on, over every pile it dealt */
+        for (size_t e = n->pend[j].from; young != NONE && n->pend[j].contact == young && e < n->pend[j].from + n->pend[j].n; e++) {
+            if (n->pool[e].ring != r) continue;
+            size_t p = n->pool[e].at, k = 0;
+            for (size_t i = 0; i < n->npend; i++)
+                for (size_t g = n->pend[i].from; n->pend[i].contact == young && g < n->pend[i].from + n->pend[i].n; g++)
+                    if (n->pool[g].ring == r && n->pool[g].at == p) k += n->pool[g].count;
+            if (k > most || (k == most && p < at)) most = k, at = p;
         }
-        if (!any) break;
-        for (size_t i = 0; i < w; i++)
-            if (x[i] != NONE) refract(n, r[i], x[i]);
-        fresh(n);
-        n->npend = n->npool = 0;
-        for (size_t i = 0; i < w; i++)
-            if (x[i] != NONE) n->ring[r[i]].brush = x[i], net_meet(n, r[i], x[i]);
-        net_run(n);
-        net_round_trip(n);
-    }
-    n->npend = n->npool = 0;
-    return f;
+    return at;
 }
 
-/* Writing. The world lets every boundary brush go, and nothing sets one: every place her counts landed on since the last moment
- * meets, each with its own counts, each count by the road it came by, and they go on together without a new count. A moment
- * written is her counts on each place of each boundary ring (`frame` holds them, `size` how many each moment has). Nothing at the
- * boundary is judged and no count loses its road. She stops when none of her counts lands on the boundary. Returns the moments. */
-size_t net_write(Net *n, size_t most, Landing *frame, size_t *size) {
-    size_t f = 0;
-    for (; f < most && n->nseen; f++) {
-        size_t m = n->nseen;
-        for (size_t s = 0; s < m; s++) {             /* in the order of the places: ring by ring, then round each ring */
-            Where x = n->seen[s];
-            size_t e = s;
-            for (; e && (n->seen[e - 1].ring > x.ring || (n->seen[e - 1].ring == x.ring && n->seen[e - 1].at > x.at)); e--) n->seen[e] = n->seen[e - 1];
-            n->seen[e] = x;
-        }
-        for (size_t s = 0; s < m; s++) {
-            Where x = n->seen[s];
-            frame[s] = (Landing){port(x.ring), port(x.at), port(field_of(&n->ring[x.ring].place, x.at, PLACE_SINCE))};
-        }
-        size[f] = m;
-        fresh(n);
-        n->npend = n->npool = 0;
-        for (size_t s = 0; s < m; s++) net_meet(n, frame[s].ring, frame[s].at);
-        net_run(n);
-        net_round_trip(n);
-        frame += m;
+/* The place she writes on ring r: where her youngest road landed, or under the picks it is set beside, her first count to land or
+ * the place most of them landed on, the first seen on a tie; where none landed, where the ring's brush stands. */
+static size_t pick(const Net *n, size_t r, size_t how) {
+    const Ring *g = &n->ring[r];
+    size_t x = how == NET_YOUNGEST ? net_youngest(n, r) : how == NET_FIRST ? g->first : NONE;
+    for (size_t s = 0, best = 0, since; how == NET_MOST && s < n->nseen; s++)
+        if (n->seen[s].ring == r && (since = field_of(&g->place, n->seen[s].at, PLACE_SINCE)) > best) best = since, x = n->seen[s].at;
+    return x != NONE ? x : g->brush;
+}
+
+/* Writing on a wide boundary: she hears herself. Each ring's brush is set where she writes on it, and the step runs as when the
+ * world sets a frame. `out` holds the places written, a frame a moment. */
+size_t net_write_frames(Net *n, const size_t *r, size_t w, size_t most, size_t how, size_t *out, Spread *spread) {
+    for (size_t f = 0; f < most; f++) {
+        size_t *x = out + f * w;
+        for (size_t i = 0; i < w; i++) x[i] = pick(n, r[i], how);
+        net_frame(n, r, x, w, spread);
     }
-    n->npend = n->npool = 0;
-    return f;
+    return most;
+}
+
+/* Writing. She hears herself: each moment the boundary's brush is set where her youngest road landed, and the step runs as when
+ * the world sets it. Listening and writing are one step; only who sets the brush differs. `wrote` holds the places written. */
+size_t net_write(Net *n, size_t r, size_t most, size_t *wrote) {
+    for (size_t f = 0; f < most; f++) net_hear(n, r, wrote[f] = pick(n, r, NET_YOUNGEST));
+    return most;
 }

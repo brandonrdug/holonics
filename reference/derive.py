@@ -373,6 +373,7 @@ class Net:
         pile and reaches where the world next sets the brush (line 6: a rest that holds a pile takes its first contact)."""
         x = self.place(WORLD, ch)
         self.world_sets(x)
+        self.brush[WORLD] = x[1]
         self.firsts, self.since = {}, defaultdict(int)
         self.rest[x] += 1
         born = [] if self.learn else None
@@ -406,8 +407,13 @@ class Net:
         for i in range(len(frame)):
             if (WORLD, i) not in self.d:
                 self.ring((WORLD, i))
-        xs = [self.place((WORLD, i), ch) for i, ch in enumerate(frame)]
+        self.hear_places([self.place((WORLD, i), ch) for i, ch in enumerate(frame)], scope)
+
+    def hear_places(self, xs, scope):
+        """The same, the brush of each receptor set on its place in xs."""
         self.frame_sets(xs, scope)
+        for x in xs:
+            self.brush[x[0]] = x[1]
         self.firsts, self.since = {}, defaultdict(int)
         born = [] if self.learn else None
         for x in xs:
@@ -420,57 +426,52 @@ class Net:
             self.pending.append((r, {}, self.heard))
         self.run()
 
-    def write_frames(self, width, most, writing="first"):
-        """Writing on a wide boundary: every receptor's brush is let go; on each, her first count to land sets it (`most`: the place
-        most of her counts landed on, the first of them on a tie). A receptor none of her counts reached is written "_"."""
+    def youngest(self, r):
+        """Where her youngest road landed on boundary ring r since the world last set it: the place the contact founded last put
+        most of its counts on (the first place on a tie); None if none of her counts landed there."""
+        on = defaultdict(int)
+        young = max((c.id for c, landed, _ in self.pending for p in landed if p[0] == r), default=None)
+        for c, landed, _ in self.pending:
+            for p, k in landed.items():
+                if c.id == young and p[0] == r:
+                    on[p] += k
+        return min(on, key=lambda p: (-on[p], p[1]), default=None)
+
+    def pick(self, r, writing):
+        """The place she writes on ring r: where her youngest road landed (the law), or under the picks it is set beside, her first
+        count to land or the place most of them landed on; where none landed, where the ring's brush stands."""
+        on = [p for p in self.since if p[0] == r]
+        x = (self.youngest(r) if writing == "youngest" else self.firsts.get(r) if writing == "first"
+             else max(on, key=lambda p: self.since[p], default=None))
+        return x if x is not None else (r, self.brush[r])
+
+    def write_frames(self, width, most, writing="youngest", scope=None):
+        """Writing on a wide boundary: she hears herself. Each receptor's brush is set where she writes on it (`pick`), and the
+        step runs as when the world sets a frame."""
         frames = []
-        while len(frames) < most:
-            xs = []
-            for i in range(width):
-                on = [p for p in self.since if p[0] == (WORLD, i)]
-                pick = self.firsts.get((WORLD, i)) if writing == "first" else max(on, key=lambda p: self.since[p], default=None)
-                xs.append(pick)
-            if not any(xs):
-                break
-            for x in xs:
-                if x:
-                    self.refract(x)
-            self.firsts, self.pending, self.since = {}, [], defaultdict(int)
-            frames.append("".join(self.symbol(x) if x else "_" for x in xs))
-            for x in xs:
-                if x:
-                    self.brush[x[0]] = x[1]
-                    self.meet(x)
-            self.run()
-        self.pending = []
+        for _ in range(most):
+            xs = [self.pick((WORLD, i), writing) for i in range(width)]
+            frames.append("".join(self.symbol(x) for x in xs))
+            self.hear_places(xs, scope)
         return frames
 
     def write(self, most):
-        """Writing. The world lets every boundary brush go, and nothing sets one: every place her counts landed on since the last
-        moment meets, each with its own counts, each count by the road it came by, and they go on together without a new count.
-        A moment written is her counts on each symbol of each boundary ring. Nothing at the boundary is judged, and no count loses
-        its road. She stops when none of her counts lands on the boundary. The order the places meet in does not matter."""
-        frames = []
-        while len(frames) < most:
-            held = {p: k for p, k in self.since.items() if k}
-            if not held:
-                break
-            frames.append(held)
-            self.firsts, self.pending, self.since = {}, [], defaultdict(int)
-            for p in sorted(held, key=lambda p: (p[0][1], p[1])):
-                self.meet(p)
-            self.run()
-        self.pending = []
-        return frames
+        """Writing. She hears herself: each moment the boundary's brush is set where her youngest road landed (`youngest`), and the
+        step runs as when the world sets it. Listening and writing are one step; only who sets the brush differs. Returns the
+        places written."""
+        wrote = []
+        for _ in range(most):
+            x = self.pick(WORLD, "youngest")
+            wrote.append(x)
+            self.hear(self.symbol(x))
+        return wrote
 
-    def written(self, frames, truth=None):
-        """A writing shown whole: each moment's symbols, each with her counts on it, in the order of their places; with `truth`, the
-        counts standing on it beside all she wrote."""
-        shown = "|".join("+".join(f"{self.symbol(p)}:{k}" for p, k in sorted(f.items())) for f in frames)
+    def written(self, wrote, truth=None):
+        """A writing shown whole; with `truth`, the symbols that stand on it beside all she wrote."""
+        shown = "".join(self.symbol(x) for x in wrote)
         if truth is None:
-            return shown
-        on = sum(k for t, f in enumerate(frames) for p, k in f.items() if self.symbol(p) == truth[t % len(truth)])
-        return f"{shown} on_string={on}/{sum(k for f in frames for k in f.values())}"
+            return repr(shown)
+        return f"{shown!r} on_string={sum(self.symbol(x) == truth[t % len(truth)] for t, x in enumerate(wrote))}/{len(wrote)}"
 
 
 def two_rings(dA, dB, rule="steady", turns=600):
@@ -685,33 +686,26 @@ def scope_of(kind, dealt="together"):
     return scope
 
 
-def wide(name, frames, laps, kind, writing="first", most=8, dealt="listed"):
+def wide(name, frames, laps, kind, writing="youngest", most=8, dealt="listed"):
     """Experiment 10 (proposed). A wide boundary of as many receptors as a frame is long, each a ring whose brush the world sets, all
-    at once each frame, and whose places are born as the world first sets them. She hears the frames `laps` times and the first frame once more, then writes. Reported: the
-    receptors she wrote right of those written against the stream's own continuation, the frames whole, the roads that reach and
-    the places they hold, the piles dealt per frame heard, and the first frames she wrote; when nothing is picked, the counts
-    standing on "#" and the remainders waiting at contacts when she stops."""
+    at once each frame, and whose places are born as the world first sets them. She hears the frames `laps` times and the first
+    frame once more, then writes, hearing herself. Reported: the receptors she wrote right of those written against the stream's
+    own continuation, the frames whole, the roads that reach and the places they hold, the piles dealt per frame heard, and the
+    first frames she wrote."""
     w = len(frames[0])
     n = Net()
     heard = frames * laps + frames[:1]
     for f in heard:
         n.hear_frame(f, scope_of(kind, dealt))
     piles = n.piles
-    if writing == "superposed":
-        amp = n.write(most)
-        figure = [sum(k for p, k in f.items() if n.symbol(p) == "#") for f in amp]
-        on = [sum(k for p, k in f.items() if n.symbol(p) == "#" and frames[(t + 1) % len(frames)][p[0][1]] == "#") for t, f in enumerate(amp)]
-        ahead = [sum(k for p, k in f.items() if n.symbol(p) == "#" and frames[(t + 2) % len(frames)][p[0][1]] == "#") for t, f in enumerate(amp)]
-        return (f"wide {name} laps={laps} reach={kind} dealt={dealt} writing=superposed figure_on_truth={sum(on)}/{sum(figure)} "
-                f"figure_a_frame_early={sum(ahead)}/{sum(figure)} frames={len(amp)} piles/frame={piles}/{len(heard)} "
-                f"waiting={sum(c.held for c in n.contacts)}")
-    wrote = n.write_frames(w, most, writing)
+    roads = [c for c in n.contacts if c.order]
+    places = sum(len(c.order) for c in roads)
+    wrote = n.write_frames(w, most, writing, scope_of(kind, dealt))
     truth = [frames[(1 + t) % len(frames)] for t in range(len(wrote))]
     right = sum(a == b for f, g in zip(wrote, truth) for a, b in zip(f, g))
     whole = sum(f == g for f, g in zip(wrote, truth))
-    roads = [c for c in n.contacts if c.order]
-    return (f"wide {name} laps={laps} reach={kind} writing={writing} right={right}/{w * most} whole={whole}/{most} roads={len(roads)} "
-            f"places={sum(len(c.order) for c in roads)} piles/frame={piles}/{len(heard)} wrote={'|'.join(wrote[:3])}")
+    return (f"wide {name} laps={laps} reach={kind} dealt={dealt} writing={writing} right={right}/{w * most} whole={whole}/{most} "
+            f"roads={len(roads)} places={places} piles/frame={piles}/{len(heard)} wrote={'|'.join(wrote[:3])}")
 
 
 RIGHT = ["".join("#" if j == t else "." for j in range(8)) for t in range(8)]
@@ -721,19 +715,19 @@ CROSS = ["".join("#" if j in (t, (8 - t) % 8) else "." for j in range(8)) for t 
 
 
 def wides():
-    """Experiment 10 (proposed, not the law): a bar moving right, the same bar moving left, and two bars crossing, under each
-    reach and writing rule. The receptors meet in their order 0 to 7, so a rule that writes one direction and not its mirror has
-    taken that order as a direction. Superposed writing picks nothing: what is read is how many of her counts stand on "#" where
-    the stream's next frame has its bar ("figure_on_truth"), and where the frame after it has ("a_frame_early"). Its reach is
-    taken in the receptors' order (`listed`), whose remainders keep a direction, or outward, a distance at a moment (`together`)."""
+    """Experiment 10 (proposed, not the law): a bar moving right, the same bar moving left or mirrored, and two bars crossing,
+    under each reach. She writes by hearing herself from her youngest road (the law), or by her first count to land or most counts
+    (the picks it is set beside). The receptors meet in their order 0 to 7, so a rule that writes one direction and not its mirror
+    has taken that order as a direction. A contact holding no place reaches in the receptors' order (`listed`), whose remainders
+    keep a direction, or outward, a distance at a moment (`together`)."""
     for name, frames in (("right", RIGHT), ("left", LEFT), ("cross", CROSS)):
         for kind in ("own", "near", "all"):
-            for writing in ("first", "most"):
+            for writing in ("youngest", "first", "most"):
                 print(wide(name, frames, 4, kind, writing))
     for dealt in ("listed", "together"):
         for name, frames in (("right", RIGHT), ("mirror", MIRROR), ("cross", CROSS)):
             for kind in ("own", "near", "all"):
-                print(wide(name, frames, 8, kind, "superposed", dealt=dealt))
+                print(wide(name, frames, 8, kind, dealt=dealt))
 
 
 TEXT = "copy this string whole, please."
@@ -808,7 +802,7 @@ def width():
 def scale(widest=20):
     """How wide the step gets as the boundary widens: one network hears a world that widens, a receptor born at a time. At each width
     the world shows as many frames as it has receptors: a bar crossing them, or a grating moving over them; then it is one receptor
-    wider. Heard under the region schedule with neighbours reached; at the widest, written with nothing picked. Reported at each
+    wider. Heard under the region schedule with neighbours reached; at the widest, written by hearing herself. Reported at each
     width: the piles, the segments, their mean width (whole piles a segment), the widest and the contacts made so far; then the
     writing's. The cores pay from tens of piles a segment; the card from thousands. `widest` is the widest the reference derives in
     seconds."""
@@ -822,7 +816,7 @@ def scale(widest=20):
                 n.hear_frame("".join("#" if (j == t if name == "bar" else (j + t) % 4 < 2) else "." for j in range(w)), scope_of("near", "listed"))
             print(scaled(name, w, "", len(n.contacts)))
         SEGMENTS.clear()
-        written = n.write(8)
+        written = n.write_frames(widest, 8, "youngest", scope_of("near", "listed"))
         print(scaled(name, widest, f" written={len(written)}", len(n.contacts)))
 
 
