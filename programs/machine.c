@@ -13,8 +13,9 @@
  * fires and spends M; she hears what she says. Remainders of every division are dealt, largest first, so no unit is lost.
  *
  *   machine strings             the three held strings
- *   machine books PATH AMOUNT   hears AMOUNT letters of a text, then writes from five prompts
+ *   machine books PATH AMOUNT   hears AMOUNT letters of a text (its own letters, read from UTF-8), then writes from five prompts
  */
+#include <limits.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -27,6 +28,47 @@
 
 #define NONE SIZE_MAX
 typedef unsigned _BitInt(128) wide;   /* four counts multiplied, when two Hilbert distances are compared */
+
+/* ---- letters: the text's own letters, read from its UTF-8 bytes; a byte's leading ones say how many bytes its letter has ---- */
+static size_t ones(unsigned char b) {
+    size_t n = 0;
+    while (n < CHAR_BIT && (b >> (CHAR_BIT - 1 - n)) % 2) n++;
+    return n;
+}
+
+/* the letters of bytes t[0..n), into out (room for n); returns how many */
+static size_t letters_of(const unsigned char *t, size_t n, size_t *out) {
+    size_t k = 0;
+    for (size_t i = 0; i < n;) {
+        size_t lead = ones(t[i]), len = lead ? lead : 1, x = t[i] % ((size_t)1 << (CHAR_BIT - 1 - (lead < CHAR_BIT ? lead : CHAR_BIT - 1)));
+        if (lead == 1 || i + len > n) x = t[i], len = 1;           /* a stray continuation or a cut letter: the byte as it is */
+        else
+            for (size_t j = 1; j < len; j++) x = (x << (CHAR_BIT - 2)) | t[i + j] % ((size_t)1 << (CHAR_BIT - 2));
+        out[k++] = x, i += len;
+    }
+    return k;
+}
+
+/* a letter's UTF-8 bytes into b (room for six); returns how many */
+static size_t bytes_of(size_t x, unsigned char *b) {
+    const size_t tail = CHAR_BIT - 2, top = (size_t)1 << (CHAR_BIT - 1);
+    if (x < top) return b[0] = (unsigned char)x, 1;
+    size_t len = 2;
+    while (x >= (size_t)1 << (CHAR_BIT - 1 - len + tail * (len - 1))) len++;
+    for (size_t j = len; j-- > 1;) b[j] = (unsigned char)(top | x % ((size_t)1 << tail)), x >>= tail;
+    size_t lead = (((size_t)1 << len) - 1) << (CHAR_BIT - len);
+    b[0] = (unsigned char)(lead | x);
+    return len;
+}
+
+/* letters into a printable, terminated byte string */
+static unsigned char *utf8(const size_t *w, size_t n) {
+    unsigned char *b = malloc(6 * n + 1);
+    size_t k = 0;
+    for (size_t i = 0; i < n; i++) k += bytes_of(w[i], b + k);
+    b[k] = 0;
+    return b;
+}
 
 static void *grow(void *p, size_t *cap, size_t need, size_t each) {
     if (need <= *cap) return p;
@@ -483,10 +525,10 @@ static size_t width(const Level *L, Work *w) {
 typedef struct {
     Level low, high;
     Work wl, wh;
-    unsigned char *of; size_t nof, capof;            /* the low level's symbols: letters */
-    unsigned char *upool; size_t nup, capup;          /* units' letters */
+    size_t *of; size_t nof, capof;                   /* the low level's symbols: letters */
+    size_t *upool; size_t nup, capup;                 /* units' letters */
     size_t *uat, *ulen, nu, capu;                     /* each unit's place in the pool */
-    unsigned char *unit; size_t nunit, capunit;       /* the unit she is inside */
+    size_t *unit; size_t nunit, capunit;              /* the unit she is inside */
     size_t wd[3], nwd;
     size_t *ground, capg;
     bool lends;
@@ -510,21 +552,21 @@ static void machine_init(Machine *m) {
     level_init(&m->low, true), level_init(&m->high, false);
 }
 
-static size_t letter(Machine *m, unsigned char ch, bool make) {
+static size_t letter(Machine *m, size_t ch, bool make) {
     for (size_t i = 0; i < m->nof; i++)
         if (m->of[i] == ch) return i;
     if (!make) return NONE;
-    m->of = grow(m->of, &m->capof, m->nof + 1, 1);
+    m->of = grow(m->of, &m->capof, m->nof + 1, sizeof *m->of);
     m->of[m->nof++] = ch;
     born(&m->low);
     return m->nof - 1;
 }
 
-static size_t unit_id(Machine *m, const unsigned char *u, size_t n) {
+static size_t unit_id(Machine *m, const size_t *u, size_t n) {
     for (size_t i = 0; i < m->nu; i++)
-        if (m->ulen[i] == n && !memcmp(m->upool + m->uat[i], u, n)) return i;
-    m->upool = grow(m->upool, &m->capup, m->nup + n, 1);
-    memcpy(m->upool + m->nup, u, n);
+        if (m->ulen[i] == n && !memcmp(m->upool + m->uat[i], u, n * sizeof *u)) return i;
+    m->upool = grow(m->upool, &m->capup, m->nup + n, sizeof *m->upool);
+    memcpy(m->upool + m->nup, u, n * sizeof *u);
     size_t c0 = m->capu;
     m->uat = grow(m->uat, &m->capu, m->nu + 1, sizeof *m->uat);
     m->ulen = realloc(m->ulen, m->capu * sizeof *m->ulen);
@@ -550,8 +592,8 @@ static void lend(Machine *m) {
     size_t tot = 0;
     for (size_t i = 0; i < c->nt; i++) {
         size_t u = c->t[i].sym, n = m->ulen[u];
-        const unsigned char *s = m->upool + m->uat[u];
-        if (n > m->nunit && !memcmp(s, m->unit, m->nunit)) {
+        const size_t *s = m->upool + m->uat[u];
+        if (n > m->nunit && !memcmp(s, m->unit, m->nunit * sizeof *s)) {
             size_t x = letter(m, s[m->nunit], false);
             if (x != NONE) m->ground[x] += c->t[i].count, tot += c->t[i].count;
         }
@@ -566,11 +608,11 @@ static void lend(Machine *m) {
 
 static void expect(Machine *m, size_t *P) { predict(&m->low, &m->wl, m->lends ? m->ground : NULL, P); }
 
-static void listen_one(Machine *m, unsigned char ch, bool judged) {
+static void listen_one(Machine *m, size_t ch, bool judged) {
     size_t x = letter(m, ch, true);
     if (x >= m->wl.A) judged = false;
     hear(&m->low, &m->wl, x, judged);
-    m->unit = grow(m->unit, &m->capunit, m->nunit + 1, 1);
+    m->unit = grow(m->unit, &m->capunit, m->nunit + 1, sizeof *m->unit);
     m->unit[m->nunit++] = ch;
     size_t wv = width(&m->low, &m->wl);
     if (m->nwd == 3) m->wd[0] = m->wd[1], m->wd[1] = m->wd[2], m->wd[2] = wv;
@@ -590,13 +632,19 @@ static void listen_one(Machine *m, unsigned char ch, bool judged) {
 static const unsigned char *heard_text;
 static size_t heard_n;
 
-static size_t longest_at(const unsigned char *w, size_t n, size_t i) {
+/* the longest run of letters from w[i] also found in what she heard (UTF-8 never matches inside a letter) */
+static size_t longest_at(const size_t *w, size_t n, size_t i) {
     size_t k = 1;
-    while (i + k <= n && memmem(heard_text, heard_n, w + i, k)) k++;
+    for (; i + k <= n; k++) {
+        unsigned char *b = utf8(w + i, k);
+        bool found = memmem(heard_text, heard_n, b, strlen((char *)b)) != NULL;
+        free(b);
+        if (!found) break;
+    }
     return k > 1 ? k - 1 : 1;
 }
 
-static void pieces(const unsigned char *w, size_t n, size_t *longest, size_t *inlong) {
+static void pieces(const size_t *w, size_t n, size_t *longest, size_t *inlong) {
     *longest = 0, *inlong = 0;
     for (size_t i = 0; i < n;) {
         size_t k = longest_at(w, n, i);
@@ -606,12 +654,12 @@ static void pieces(const unsigned char *w, size_t n, size_t *longest, size_t *in
     }
 }
 
-static void write_from(Machine *m, const char *prompt, size_t most, unsigned char *out) {
+static void write_from(Machine *m, const char *prompt, size_t most, size_t *out) {
     size_t *P = NULL, capP = 0;
     for (const char *c = prompt; *c; c++) {
         P = grow(P, &capP, m->low.nsym + 1, sizeof *P);
         expect(m, P);
-        listen_one(m, (unsigned char)*c, true);
+        listen_one(m, (size_t)(unsigned char)*c, true);
     }
     size_t *acc = calloc(m->low.nsym + 1, sizeof *acc), capacc = m->low.nsym + 1;
     for (size_t t = 0; t < most; t++) {
@@ -647,16 +695,15 @@ static int strings(void) {
             for (const char *c = texts[i]; *c; c++) {
                 P = grow(P, &cap, m.low.nsym + 1, sizeof *P);
                 expect(&m, P);
-                listen_one(&m, (unsigned char)*c, true);
+                listen_one(&m, (size_t)(unsigned char)*c, true);
             }
-        size_t most = 2 * len + 8;
-        unsigned char *out = malloc(most + 1);
+        size_t most = 2 * len + 8, *out = malloc(most * sizeof *out);
         write_from(&m, starts[i], most, out);
-        out[most] = 0;
         size_t on = 0, from = (size_t)(strchr(texts[i], starts[i][0]) - texts[i]) + 1;
-        for (size_t t = 0; t < most; t++) on += out[t] == (unsigned char)texts[i][(from + t) % len];
-        printf("'%s' x8 prompt '%s': wrote '%s'  on the string %zu/%zu\n", texts[i], starts[i], out, on, most);
-        free(out), free(P), machine_free(&m);
+        for (size_t t = 0; t < most; t++) on += out[t] == (size_t)(unsigned char)texts[i][(from + t) % len];
+        unsigned char *b = utf8(out, most);
+        printf("'%s' x8 prompt '%s': wrote '%s'  on the string %zu/%zu\n", texts[i], starts[i], b, on, most);
+        free(b), free(out), free(P), machine_free(&m);
     }
     return 0;
 }
@@ -674,7 +721,8 @@ static int books(const char *path, size_t want) {
         text[size++] = white ? ' ' : (unsigned char)c;
     }
     fclose(f);
-    size_t n = want < size ? want : size, fifth = n / 5 ? n / 5 : 1;
+    size_t *lt = malloc((size ? size : 1) * sizeof *lt), nl = letters_of(text, size, lt);
+    size_t n = want < nl ? want : nl, fifth = n / 5 ? n / 5 : 1;
     Machine m;
     machine_init(&m);
     size_t *P = NULL, capP = 0;
@@ -682,9 +730,9 @@ static int books(const char *path, size_t want) {
     for (size_t t = 0; t < n; t++) {
         P = grow(P, &capP, m.low.nsym + 1, sizeof *P);
         expect(&m, P);
-        size_t x = letter(&m, text[t], false);
+        size_t x = letter(&m, lt[t], false);
         if (x != NONE && x < m.wl.A) on += P[x], all += m.wl.M;
-        listen_one(&m, text[t], true);
+        listen_one(&m, lt[t], true);
         if ((t + 1) % fifth == 0) {
             printf("to %zu: her share on what came %zu in a hundred; units above %zu; cells %zu; %zu s\n", t + 1,
                    all ? (size_t)((wide)on * 100 / all) : 0, m.nu, m.low.ncell, (size_t)time(NULL) - t0);
@@ -692,26 +740,29 @@ static int books(const char *path, size_t want) {
             on = all = 0;
         }
     }
-    heard_text = text, heard_n = n;
+    unsigned char *heard = utf8(lt, n);
+    heard_text = heard, heard_n = strlen((char *)heard);
     for (size_t p = 0; p < sizeof prompts / sizeof *prompts; p++) {
         fflush(stdout);
         pid_t pid = fork();
         if (pid == 0) {                       /* a copy of her, written from the prompt; the parent keeps her as she was */
-            unsigned char out[201];
+            size_t out[200], lo, il;
             write_from(&m, prompts[p], 200, out);
-            out[200] = 0;
-            size_t lo, il;
             pieces(out, 200, &lo, &il);
-            printf("'%s' -> '%s'\n   longest piece heard %zu, in pieces of 20 or more %zu/200\n", prompts[p], out, lo, il);
+            unsigned char *b = utf8(out, 200);
+            printf("'%s' -> '%s'\n   longest piece heard %zu, in pieces of 20 or more %zu/200\n", prompts[p], b, lo, il);
             fflush(stdout);
             _exit(0);
         }
         waitpid(pid, NULL, 0);
     }
     printf("units above, the first 40 born:");
-    for (size_t u = 0; u < m.nu && u < 40; u++) printf(" [%.*s]", (int)m.ulen[u], m.upool + m.uat[u]);
+    for (size_t u = 0; u < m.nu && u < 40; u++) {
+        unsigned char *b = utf8(m.upool + m.uat[u], m.ulen[u]);
+        printf(" [%s]", b), free(b);
+    }
     printf("\n");
-    machine_free(&m), free(P), free(text);
+    machine_free(&m), free(P), free(text), free(lt), free(heard);
     return 0;
 }
 
