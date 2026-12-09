@@ -78,7 +78,7 @@ static void *grow(void *p, size_t *cap, size_t need, size_t each) {
     while (c < need) c += c / 2 + 1;
     p = realloc(p, c * each);
     if (!p) { fprintf(stderr, "machine: out of memory\n"); exit(2); }
-    *cap = c;
+    memset((char *)p + *cap * each, 0, (c - *cap) * each), *cap = c;       /* the room gained holds nought, as a merge reads it */
     return p;
 }
 
