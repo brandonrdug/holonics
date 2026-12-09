@@ -171,17 +171,12 @@ static inline void wire_together(Wiring *k, const Shape *s, word *R, reg m) { /*
     for (reg j = 1; j < m; j++) wire_put(s, R, k->n - j, REACH_JOINED, 1);
 }
 
-/* Line 5, for a contact whose counts landed at l when the brush of ring r (len places; world: a boundary ring) came to `at`. */
-static inline void wire_wear(Wiring *k, const Shape *s, word *R, const Landing *l, reg nl, reg r, reg len, reg world, reg at) {
+/* Line 5 on an inner ring, for a contact whose counts landed at l when the brush of ring r (len places) came to `at`. */
+static inline void wire_wear(Wiring *k, const Shape *s, word *R, const Landing *l, reg nl, reg r, reg len, reg at) {
     for (reg e = 0; e < nl; e++) {
         reg j = l[e].ring == r ? wire_find(k, s, R, r, l[e].at) : WIRE_NONE;
         if (j == WIRE_NONE) continue;
         k->changed++;
-        if (world) {             /* the world's brush jumps: in step only where it came to the counts */
-            if (l[e].at == at) wire_deepen(k, s, R, j);
-            else if (wire_shallow(k, s, R, j) == 0) wire_let_go(k, s, R, j);
-            continue;
-        }
         reg gap = ring_ahead(len, at, l[e].at), noted = wire_of(s, R, j, REACH_NOTED); /* counted forward from where the brush arrived */
         if (noted && wire_of(s, R, j, REACH_GAP) == gap) wire_deepen(k, s, R, j);
         else if (noted && wire_shallow(k, s, R, j) == 0) { wire_let_go(k, s, R, j); continue; }
@@ -190,12 +185,21 @@ static inline void wire_wear(Wiring *k, const Shape *s, word *R, const Landing *
     }
 }
 
-/* Lines 5 and 6: worn, a contact left holding no place reaches where the brush came, in the room for one every contact keeps. */
-static inline void wire_judge(Wiring *k, const Shape *s, word *R, const Landing *l, reg nl, reg r, reg len, reg world, reg at) {
-    wire_wear(k, s, R, l, nl, r, len, world, at);
+/* Line 5 at the boundary, whose brush jumps, so a distance there carries no time: a contact whose counts waited on ring r counts
+ * where the world came, `at` one deeper or taken (in the room the network made for it), and nothing is made shallower. */
+static inline void wire_count(Wiring *k, const Shape *s, word *R, reg r, reg at) {
+    reg j = wire_find(k, s, R, r, at);
+    if (k->changed++, j != WIRE_NONE) wire_deepen(k, s, R, j);
+    else if (k->n < k->cap) wire_reach(k, s, R, r, at, 1);
+    else WIRE_REFUSE("a count with no room");
+}
+
+/* Lines 5 and 6 on an inner ring: worn, a contact left holding no place reaches where the brush came, in the room for one it keeps. */
+static inline void wire_judge(Wiring *k, const Shape *s, word *R, const Landing *l, reg nl, reg r, reg len, reg at) {
+    wire_wear(k, s, R, l, nl, r, len, at);
     if (k->n) return;
     wire_reach(k, s, R, r, at, 1);
-    if (!world) wire_put(s, R, 0, REACH_GAP, 0), wire_put(s, R, 0, REACH_NOTED, 1);
+    wire_put(s, R, 0, REACH_GAP, 0), wire_put(s, R, 0, REACH_NOTED, 1);
     k->changed++;
 }
 
@@ -205,7 +209,7 @@ static inline void wire_judge(Wiring *k, const Shape *s, word *R, const Landing 
 typedef struct { word contact, kind, a, b, c; } Order;
 enum { ORDER_MOVE, ORDER_REACH, ORDER_TOGETHER, ORDER_CHANGED }; /* move: its reaches to a, room b; reach: (ring a, place b, depth c);
                                                   * together: its last a places taken at one moment; changed: judged once more */
-typedef struct { word ring, at, len, world; } Brush; /* where the brush of a ring of len places came (world: a boundary ring) */
+typedef struct { word ring, at, len; } Brush;      /* where the brush of a ring of len places came */
 typedef struct { word *W, *R; Shape ws, s; const Order *order; const word *contact, *from; word contacts; } Orders;
 typedef struct { word *W, *R; Shape ws, s; const word *contact, *count, *lfrom; Landing *landed; word *from, *ln; word piles; } Deals;
 typedef struct {

@@ -19,7 +19,7 @@ carriers in_step ring=7 sends=350 windings=R:50 deepest_width=6 pile_width=6 kep
 carriers in_step ring=35 sends=1750 windings=R:50 deepest_width=6 pile_width=6 kept_width=11
 carriers listen heard='ab'x4 prompt='a' windings=- deepest_width=3 pile_width=3 kept_width=4
 carriers listen heard='abc'x3 prompt='a' windings=- deepest_width=2 pile_width=4 kept_width=4
-carriers listen heard='abcb'x3 prompt='a' windings=- deepest_width=2 pile_width=4 kept_width=4
-carriers listen heard='copy this windings=- deepest_width=2 pile_width=4 kept_width=6
-carriers listen heard='copy this windings=- deepest_width=3 pile_width=6 kept_width=6
-carriers listen heard='copy this windings=- deepest_width=5 pile_width=8 kept_width=8
+carriers listen heard='abcb'x3 prompt='a' windings=- deepest_width=2 pile_width=3 kept_width=4
+carriers listen heard='copy this windings=- deepest_width=2 pile_width=2 kept_width=6
+carriers listen heard='copy this windings=- deepest_width=3 pile_width=2 kept_width=6
+carriers listen heard='copy this windings=- deepest_width=5 pile_width=5 kept_width=8

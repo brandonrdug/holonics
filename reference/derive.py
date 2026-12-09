@@ -34,7 +34,8 @@ WORLD = "world"      # the boundary ring: its brush is the world's
 SCHEDULE = "queue"   # how the piles in flight are taken: "queue", one at a time, or "regions", a segment at a time
 SEGMENTS = []        # under "regions": for each segment, its piles and the rings they came to
 NETS = []            # every network an experiment built, for the lines that read their carriers
-STEADY = ("steady", "runs", "places", "heard", "several", "merged")   # the law, and the law with one choice taken the other way
+STEADY = ("steady", "runs", "nought", "places", "heard", "several", "merged")   # the step, and the step with one choice taken
+COUNTED = ("steady", "runs", "several", "merged")    # the other way; these count at the boundary, the others judge it
 
 
 class Contact:
@@ -126,7 +127,7 @@ class Net:
         self.rest = defaultdict(int)          # counts lying on a place that belong to no contact's wait
         self.contacts = []
         self.queue = deque()                  # piles in flight, taken in the order they left
-        self.pending = []                     # landings on the boundary, judged when the world's brush next comes
+        self.pending, self.counted = [], set()  # landings on the boundary, judged when the world's brush next comes; who counted when
         self.heard = 0                        # symbols the world has set
         self.arrivals = defaultdict(int)
         self.passed = defaultdict(int)        # counts that left by each place's contact
@@ -180,7 +181,11 @@ class Net:
         reaches, where the world sets many brushes at once (none: line 6 waits for the last of them); by default x."""
         if not self.learn:
             return
-        if self.rule == "table":
+        counts = self.rule in COUNTED and on_boundary(x[0]) and any(p[0] == x[0] for p in landed)  # at the boundary: no distance
+        if self.rule == "table" or counts:                  # where the brush came deeper, or taken; at the boundary once a moment
+            if counts and (c.id, x[0], self.heard) in self.counted:
+                return
+            self.counted.add((c.id, x[0], self.heard))
             self.changed[c.name] += 1
             if x in c.depth:
                 c.depth[x] += 1
@@ -845,7 +850,7 @@ if __name__ == "__main__":
     elif sys.argv[1:] == ["carriers"]:
         carriers()
     elif sys.argv[1:] == ["rules"]:
-        for rule in ("steady", "merged", "runs", "first", "table", "places", "heard", "several"):
+        for rule in ("steady", "merged", "runs", "first", "table", "nought", "places", "heard", "several"):
             print(f"# rule {rule}")
             print("\n".join(outcomes(rule)))
     else:

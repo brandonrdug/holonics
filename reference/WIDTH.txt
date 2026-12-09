@@ -18,7 +18,7 @@ width address whole='copy this piles=32 segments=32 widest=1 rings=32
 width address reversed='.esaelp ,elohw piles=32 segments=32 widest=1 rings=32
 width address forty_on_35='567895678901234567890123456 piles=47 segments=47 widest=1 rings=41
 width address once_then_another='A SECOND piles=95 segments=95 widest=1 rings=64
-width address twice_then_another='copy this piles=158 segments=158 widest=1 rings=96
+width address twice_then_another='A SECOND piles=158 segments=158 widest=1 rings=96
 width loop 7,7,7 starts=49 piles=39566 segments=39566 widest=1 rings=39566
 width loop 5,5,5 starts=25 piles=31959 segments=31959 widest=1 rings=31959
 width loop 10,10 starts=10 piles=4877 segments=4877 widest=1 rings=4877
@@ -34,9 +34,9 @@ width in_step ring=7 sends=350 piles=350 segments=350 widest=1 rings=350
 width in_step ring=35 sends=1750 piles=1750 segments=1750 widest=1 rings=1750
 width listen heard='ab'x4 prompt='a' piles=84 segments=31 widest=3 rings=0
 width listen heard='abc'x3 prompt='a' piles=36 segments=31 widest=2 rings=0
-width listen heard='abcb'x3 prompt='a' piles=63 segments=34 widest=2 rings=0
-width listen heard='copy this piles=39 segments=38 widest=2 rings=0
-width listen heard='copy this piles=83 segments=69 widest=2 rings=0
-width listen heard='copy this piles=1154 segments=262 widest=8 rings=0
-width two_back heard='abcdbe'x4 prompt='ab' piles=79 segments=33 widest=4 rings=0
-width two_back heard='abcdbe'x4 prompt='db' piles=63 segments=33 widest=3 rings=0
+width listen heard='abcb'x3 prompt='a' piles=108 segments=34 widest=5 rings=0
+width listen heard='copy this piles=340 segments=38 widest=22 rings=0
+width listen heard='copy this piles=563 segments=69 widest=38 rings=0
+width listen heard='copy this piles=1582 segments=262 widest=45 rings=0
+width two_back heard='abcdbe'x4 prompt='ab' piles=91 segments=33 widest=5 rings=0
+width two_back heard='abcdbe'x4 prompt='db' piles=99 segments=33 widest=8 rings=0

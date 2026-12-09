@@ -184,6 +184,7 @@ size_t net_write(Net *n, size_t most, Landing *frame, size_t *size); /* writing:
 
 /* A wide boundary (experiment 10, proposed): the w boundary rings r are set at once. Beside writing, which picks nothing, the two
  * picks it was set against: on each ring the place her first count landed on, or (`most`) the one most of hers landed on. */
+void net_sets(Net *n, const size_t *r, const size_t *at, size_t w, Spread *spread); /* the world sets w rings' brushes, no count entering */
 void net_frame(Net *n, const size_t *r, const size_t *at, size_t w, Spread *spread);
 size_t net_write_frames(Net *n, const size_t *r, size_t w, size_t most, size_t by_most, size_t *out);
 

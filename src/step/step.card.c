@@ -29,7 +29,7 @@ KERNEL step_judges(Judges j) {
     Wiring k = wire_get(&j.ws, j.W, j.contact[p]);
     for (reg e = j.cfrom[p]; e < j.cfrom[p] + j.cn[p]; e++) {
         const Brush *b = &j.came[e];
-        if (j.learn) wire_judge(&k, &j.s, j.R + (size_t)k.first * j.s.words, j.landed + j.lfrom[p], j.ln[p], b->ring, b->len, b->world, b->at);
+        if (j.learn) wire_judge(&k, &j.s, j.R + (size_t)k.first * j.s.words, j.landed + j.lfrom[p], j.ln[p], b->ring, b->len, b->at);
         j.after[e] = wire_view(&k);
     }
     wire_set(&j.ws, j.W, j.contact[p], &k);
@@ -41,9 +41,8 @@ KERNEL step_wears(Wears o) {
     if (g >= o.contacts) return;
     Wiring k = wire_get(&o.ws, o.W, o.contact[g]);
     for (reg e = o.from[g]; e < o.from[g + 1]; e++) {
-        const Landing *l = &o.seen[e];
-        const Brush *b = &o.brush[l->ring];
-        wire_wear(&k, &o.s, o.R + (size_t)k.first * o.s.words, l, 1, l->ring, b->len, b->world, b->at);
+        reg r = o.seen[e].ring;
+        wire_count(&k, &o.s, o.R + (size_t)k.first * o.s.words, r, o.brush[r].at);
     }
     wire_set(&o.ws, o.W, o.contact[g], &k);
     o.view[g] = wire_view(&k);

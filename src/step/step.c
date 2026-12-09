@@ -853,10 +853,9 @@ void net_meet(Net *n, size_t r, size_t at) { meet(n, n->core, r, at, 0); }
 /* Lines 5 and 6. */
 static void judge_one(Net *n, size_t c, const Landing *l, size_t nl, size_t r, size_t at) {
     if (!n->learn) return;
-    const Ring *g = &n->ring[r];
     word *R = reaches(n, c);
     Wiring k = wiring_of(n, c);
-    wire_judge(&k, &n->shape, R, l, nl, r, g->len, g->world, at);
+    wire_judge(&k, &n->shape, R, l, nl, r, n->ring[r].len, at);
     wiring_to(n, c, &k);
     told(n, c);
 }
@@ -888,13 +887,10 @@ static bool landed_since(Ring *g, Landing l) { /* her counts landed at l: whethe
     return !since;
 }
 
-static void refract(Net *n, size_t r, size_t at) {
+static void refract(Net *n, size_t r, size_t at) {    /* what waited on ring r elsewhere than at, carried there */
     for (size_t j = 0; j < n->npend; j++)
-        for (size_t e = n->pend[j].from; e < n->pend[j].from + n->pend[j].n; e++) {
-            const Ring *g = &n->ring[n->pool[e].ring];
-            if (r == NONE ? g->heard != n->frames || n->pool[e].at == g->brush : n->pool[e].ring != r || n->pool[e].at == at) continue;
-            refracted(n, n->pend[j].contact, n->pool[e], r == NONE ? g->brush : at);
-        }
+        for (size_t e = n->pend[j].from; e < n->pend[j].from + n->pend[j].n; e++)
+            if (n->pool[e].ring == r && n->pool[e].at != at) refracted(n, n->pend[j].contact, n->pool[e], at);
 }
 
 /* The same when the world sets a frame, on the cores: each takes a run of the pending, and sends a landing whose ring the world set
@@ -949,12 +945,7 @@ static void fresh(Net *n) {     /* the world sets the boundary or lets it go: wh
     n->nseen = 0;
 }
 
-void net_world_sets(Net *n, size_t r, size_t at) {
-    n->ring[r].brush = at;
-    refract(n, r, at);
-    for (size_t j = 0; j < n->npend; j++) net_judge(n, n->pend[j].contact, n->pool + n->pend[j].from, n->pend[j].n, r, at);
-    n->npend = n->npool = 0;
-}
+void net_world_sets(Net *n, size_t r, size_t at) { net_sets(n, &r, &at, 1, net_take); } /* a frame one ring wide, no count entering */
 
 static Pile pop(Net *n) {
     Pile p = n->queue[n->head];
@@ -1165,7 +1156,7 @@ static void card_judges(Net *n, size_t S) {
     for (size_t j = 0; j < S; j++) a[JUDGE_CFROM * S + j] = port(n->seg[j].cfrom), a[JUDGE_CN * S + j] = port(n->seg[j].cn);
     for (size_t e = 0; e < n->nc; e++) {
         const Ring *g = &n->ring[n->came[e].ring];
-        b[e] = (Brush){port(n->came[e].ring), port(n->came[e].at), port(g->len), port(g->world)};
+        b[e] = (Brush){port(n->came[e].ring), port(n->came[e].at), port(g->len)};
     }
     size_t c = operand(n, ROOM_JUDGING, columns(JUDGE_COLUMNS, S)), v = card_room(n, ROOM_AFTER, (size_t)(n->nc + S) * sizeof(View));
     Judges j = {on_card(n->dwiring), on_card(n->dreach), n->wired, n->shape, on_card(n->droom[ROOM_PILES] + columns(PILE_CONTACT, S)),
@@ -1214,7 +1205,7 @@ static void card_judge_one(Net *n, size_t c, const Landing *l, size_t nl, size_t
     Landing *ls = host_room(n, ROOM_LANDED, (size_t)room * sizeof *ls);
     Brush *b = host_room(n, ROOM_CAME, sizeof *b);
     a[PILE_CONTACT] = port(c), a[PILE_COUNT] = 0, a[PILE_LFROM] = 0, j[JUDGE_CFROM] = 0, j[JUDGE_CN] = 1, *ln = port(nl);
-    *b = (Brush){port(r), port(at), port(g->len), port(g->world)};
+    *b = (Brush){port(r), port(at), port(g->len)};
     if (nl) memcpy(ls, l, (size_t)nl * sizeof *ls);
     size_t p = operand(n, ROOM_PILES, columns(PILE_COLUMNS, 1)), q = operand(n, ROOM_JUDGING, columns(JUDGE_COLUMNS, 1)), k = operand(n, ROOM_LN, w);
     size_t came = 1, piles = 1;                     /* one brush came, and one pile is judged: a view after each */
@@ -1387,19 +1378,10 @@ void net_run(Net *n) {
 
 void net_send(Net *n, size_t c, size_t k) { push(n, c, k); net_run(n); net_round_trip(n); }
 
-/* Listening. The world sets the boundary's brush on a symbol, which judges the landings that waited for it, and one new count
+/* Listening, a frame one ring wide. The world sets the boundary's brush on a symbol, where what waited counts, and one new count
  * enters there. What waited on the symbol meets it and goes on with it, each road by its own. A road with no way on from the
  * symbol, and a symbol whose plain road reaches nothing, reach where the world next sets the brush: line 6. */
-void net_hear(Net *n, size_t r, size_t at) {
-    net_world_sets(n, r, at);
-    fresh(n);
-    lay_one(&n->ring[r], at);
-    meet(n, n->core, r, at, n->learn);
-    size_t c = field_of(&n->ring[r].place, at, PLACE_OUT);
-    if (n->learn && (c == NONE || places_of(n, c) == 0)) pend_none(n, c == NONE ? net_contact(n, r, at) : c);
-    net_run(n);
-    net_round_trip(n);
-}
+void net_hear(Net *n, size_t r, size_t at) { net_frame(n, &r, &at, 1, net_take); }
 
 /* A wide boundary. The world sets every ring of r at once: each landing that waited is judged on its own ring, and a contact left
  * holding no place reaches, after the last of them, where `spread` says. One count enters on each, and what waited there goes on. */
@@ -1433,47 +1415,47 @@ static size_t wear_before(void *ctx, size_t q) {      /* a contact's work: one, 
 
 static void bare(Core *h, size_t c) { h->bare = room_for(h->bare, &h->barecap, h->nbare + 1, sizeof *h->bare), h->bare[h->nbare++] = c; }
 
-static void wear_part(void *ctx, size_t t, size_t from, size_t to) {   /* the contacts order[from..to), each its landings in order */
+static bool first_on(const Net *n, size_t q, size_t i, size_t r) { /* contact q's i-th pending landed on ring r, none before it */
+    for (size_t b = n->first[q]; b <= i; b++)
+        for (size_t e = n->pend[n->order[b]].from; e < n->pend[n->order[b]].from + n->pend[n->order[b]].n; e++)
+            if (n->pool[e].ring == r) return b == i;
+    return false;
+}
+
+/* Contact q's rings that the frame set and its counts waited on, each once, in the order its pending came and the frame's rings
+ * are given (as the reference walks them): written to seen and counted into k (on R), where those are not null; how many. */
+static size_t saw(const Frame *f, size_t q, Landing *seen, Wiring *k, word *R) {
+    size_t m = 0;
+    for (size_t i = f->n->first[q]; i < f->n->first[q + 1]; i++)
+        for (size_t x = 0; x < f->w; x++)
+            if (first_on(f->n, q, i, f->r[x])) {
+                if (seen) seen[m] = (Landing){port(f->r[x]), 0, 0};
+                if (k) wire_count(k, &f->n->shape, R, f->r[x], f->n->ring[f->r[x]].brush);
+                m++;
+            }
+    return m;
+}
+
+static void wear_part(void *ctx, size_t t, size_t from, size_t to) {   /* the contacts order[from..to), each its rings once (saw) */
     Frame *f = ctx;
     Net *n = f->n;
     for (size_t q = from; q < to; q++) {
         size_t c = n->pend[n->order[n->first[q]]].contact;
         if (!n->learn) continue;
-        word *R = reaches(n, c);                  /* the contact read once, worn by each landing in order, written once */
+        word *R = reaches(n, c);                  /* the contact read once, worn on each ring, written once */
         Wiring k = wiring_of(n, c);
-        for (size_t i = n->first[q]; i < n->first[q + 1]; i++) {
-            const Pending *p = &n->pend[n->order[i]];
-            for (size_t e = p->from; e < p->from + p->n; e++) {
-                const Ring *g = &n->ring[n->pool[e].ring];
-                if (g->heard == n->frames) wire_wear(&k, &n->shape, R, n->pool + e, 1, n->pool[e].ring, g->len, g->world, g->brush);
-            }
-        }
+        saw(f, q, NULL, &k, R);
         wiring_to(n, c, &k), told(n, c);
         if (k.n == 0) bare(&n->core[t], c);
     }
 }
 
-/* A frame's line 5 on the card: each contact's pending landings, where the world set their rings, on its own lane. */
 /* Line 5 on the card, a contact to a lane: each core lists the contacts of its run and the landings each saw where its ring's brush
  * came, from where the runs before end; the views come back, and each core tells its run's rings and keeps those left bare. */
-static size_t saw(const Net *n, size_t q, Landing *seen) { /* contact q's landings on rings the world set now; written to seen if not null */
-    size_t ns = 0;
-    for (size_t i = n->first[q]; i < n->first[q + 1]; i++) {
-        const Pending *p = &n->pend[n->order[i]];
-        for (size_t e = p->from; e < p->from + p->n; e++) {
-            const Ring *g = &n->ring[n->pool[e].ring];
-            if (g->heard != n->frames) continue;
-            if (seen) seen[ns] = n->pool[e];
-            ns++;
-        }
-    }
-    return ns;
-}
-
 static void saw_part(void *ctx, size_t t, size_t from, size_t to) {
     Frame *f = ctx;
     size_t k = 0;
-    for (size_t q = from; q < to; q++) k += saw(f->n, q, NULL);
+    for (size_t q = from; q < to; q++) k += saw(f, q, NULL, NULL, NULL);
     f->n->core[t].seens = k;
 }
 
@@ -1482,7 +1464,7 @@ static void seen_part(void *ctx, size_t t, size_t from, size_t to) {
     Net *n = f->n;
     word *a = n->hroom[ROOM_GROUP]; size_t groups = n->ngroups, at = n->core[t].seens;
     Landing *seen = n->hroom[ROOM_SEEN];
-    for (size_t q = from; q < to; q++) a[q] = port(n->pend[n->order[n->first[q]]].contact), a[groups + q] = port(at), at += saw(n, q, seen + at);
+    for (size_t q = from; q < to; q++) a[q] = port(n->pend[n->order[n->first[q]]].contact), a[groups + q] = port(at), at += saw(f, q, seen + at, NULL, NULL);
 }
 
 static void viewed_part(void *ctx, size_t t, size_t from, size_t to) {
@@ -1505,7 +1487,7 @@ static void card_wears(Net *n, Frame *f, size_t groups) {
     word *a = host_room(n, ROOM_GROUP, grouped(groups));
     host_room(n, ROOM_SEEN, (size_t)ns * sizeof(Landing));
     Brush *b = host_room(n, ROOM_BRUSH, (size_t)n->nrings * sizeof *b); /* where each ring's brush is: the world set it now or not */
-    for (size_t r = 0; r < n->nrings; r++) b[r] = (Brush){port(r), port(n->ring[r].brush), port(n->ring[r].len), port(n->ring[r].world)};
+    for (size_t r = 0; r < n->nrings; r++) b[r] = (Brush){port(r), port(n->ring[r].brush), port(n->ring[r].len)};
     n->ngroups = groups;
     crew_weighed(n->crew, groups, wear_before, seen_part, f);
     a[groups + groups] = port(ns);               /* the end of the last run */
@@ -1613,7 +1595,7 @@ static void commit_part(void *ctx, size_t t, size_t from, size_t to) {
  * holding no place reaches, after the last of them, where `spread` says; the contacts are judged on the cores, each alone. One
  * count enters on each ring, and what waited there goes on; the rings meet on the cores, each alone, and the roads they make, the
  * contacts that reach and the piles that leave are taken in the rings' order. */
-void net_frame(Net *n, const size_t *r, const size_t *at, size_t w, Spread *spread) {
+void net_sets(Net *n, const size_t *r, const size_t *at, size_t w, Spread *spread) {
     Frame f = {n, r, at, w, spread};
     size_t t = cycles();
     HELD_ADD(&n->frames, n->frames, 1u, "the frames heard");
@@ -1635,7 +1617,10 @@ void net_frame(Net *n, const size_t *r, const size_t *at, size_t w, Spread *spre
     spent(n, NET_GROUP, &t);
     size_t since = (n->regions ? n->segments : n->piles) - n->framed; /* a contact deals once a segment (a pile, one at a time),
                                                   * so none of its places was landed on, and is worn deeper, more often since */
+    for (size_t q = 0; n->learn && q < groups; q++)  /* room for a place on each ring its counts waited on, before the cores wear */
+        most(&n->wide, places_of(n, n->pend[n->order[n->first[q]]].contact) + saw(&f, q, NULL, NULL, NULL));
     shaped(n, since);
+    for (size_t q = 0; n->learn && q < groups; q++) room(n, n->pend[n->order[n->first[q]]].contact, saw(&f, q, NULL, NULL, NULL));
     if (n->card && n->learn) card_wears(n, &f, groups);
     else if (!n->card) crew_weighed(n->crew, groups, wear_before, wear_part, &f);
     n->framed = n->regions ? n->segments : n->piles;
@@ -1654,6 +1639,12 @@ void net_frame(Net *n, const size_t *r, const size_t *at, size_t w, Spread *spre
     if (n->away) card_takes(n);                  /* on the card they are orders, which it makes while the rings meet */
     spent(n, NET_REACH, &t);
     n->npend = n->npool = 0;
+}
+
+void net_frame(Net *n, const size_t *r, const size_t *at, size_t w, Spread *spread) {
+    Frame f = {n, r, at, w, spread};
+    net_sets(n, r, at, w, spread);
+    size_t t = cycles();
     fresh(n);
     for (size_t i = 0; i < w; i++) lay_one(&n->ring[r[i]], at[i]);
     for (size_t t = 0; t < n->ncores; t++) n->core[t].makes = 0;
