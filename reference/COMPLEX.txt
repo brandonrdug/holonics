@@ -1,0 +1,7 @@
+xor laps=20 bit_hits=4/4 cells=104 births=78 fissions=0
+two_back ab->'cdbeabcdbeab' db->'eabcdbeabcdb' cells=74 births=53
+copy_string exact=1 wrote='copy this string whole, please.' cells=427 births=357
+raster28 width=28 laps=20 hits=28/28 cells=40 births=28
+fast_bind unseen='holonics!' fwd='holonics!' rev='!scinoloh'
+latch gap_gt_lag hits=4/4 cells=86 births=69
+store_trip octets=26154 match=1 wrote='  o   o     o    o   o  '

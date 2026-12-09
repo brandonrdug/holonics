@@ -24,7 +24,7 @@ KERNELS  := $(wildcard src/*/*.card.c)
 LIB      := $(wildcard src/*/*.c)
 HEADERS  := $(wildcard src/*/*.h)
 IMAGES   := $(addprefix build/card/,$(notdir $(KERNELS:.card.c=.ptx)))
-PROGRAMS := experiments numbers
+PROGRAMS := experiments numbers groups complex_exp
 
 vpath %.card.c $(sort $(dir $(KERNELS)))
 
@@ -48,7 +48,7 @@ build/card/%.ptx: %.card.c $(HEADERS)
 
 card: $(IMAGES)
 
-check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) build/threaded/experiments card
+check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) build/threaded/experiments build/threaded/complex_exp card
 	python3 reference/derive.py | diff - reference/OUTCOMES.txt
 	python3 reference/derive.py regions | diff - reference/OUTCOMES.txt
 	python3 reference/derive.py width | diff - reference/WIDTH.txt
@@ -94,8 +94,17 @@ check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) build/threaded/expe
 	python3 reference/numbers.py | diff - reference/NUMBERS.txt
 	build/numbers | diff - reference/NUMBERS.txt
 	build/sanitized/numbers | diff - reference/NUMBERS.txt
+	python3 reference/group.py | diff - reference/GROUPS.txt
+	build/groups | diff - reference/GROUPS.txt
+	build/sanitized/groups | diff - reference/GROUPS.txt
+	build/complex_exp trip=build/trip | diff - reference/COMPLEX.txt
+	build/sanitized/complex_exp trip=build/trip | diff - reference/COMPLEX.txt
+	build/threaded/complex_exp cores trip=build/trip | diff - reference/COMPLEX.txt
+	build/complex_exp cores=12 trip=build/trip | diff - reference/COMPLEX.txt
+	build/complex_exp card=here trip=build/trip | diff - reference/COMPLEX.txt
+	build/sanitized/complex_exp card=here trip=build/trip | diff - reference/COMPLEX.txt
 
-check-card: build/numbers build/experiments card
+check-card: build/numbers build/experiments build/complex_exp card
 	build/numbers card | diff - reference/NUMBERS.txt
 	build/experiments card | diff - reference/OUTCOMES.txt
 	build/experiments card wide | diff - reference/WIDE.txt
@@ -105,6 +114,8 @@ check-card: build/numbers build/experiments card
 	build/experiments cores card wide | diff - reference/WIDE.txt
 	@mkdir -p build/trip
 	build/experiments card trip=build/trip wide | diff - reference/WIDE.txt
+	build/complex_exp card trip=build/trip | diff - reference/COMPLEX.txt
+	build/complex_exp cores card trip=build/trip | diff - reference/COMPLEX.txt
 
 clean:
 	rm -rf build

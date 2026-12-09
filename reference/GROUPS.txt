@@ -1,0 +1,8 @@
+bipole add=(0,4) cancelled=20 mul=(0,192) flip_eq=1 dbl_eq=1
+carry_drift steps=1000 in=(999000,0) q=(142715,0) rem=(0,5) exact=1
+leak_conserved kept=(69,0) released=(931,0) exact=1
+dihedral d=11 comp_ok=1 inv_ok=1 meet=8 meet_ok=1
+torus dims=3,5,7 gcd_12_18=6 lcm_12_18=36 span=105 ok=1
+itinerary q=9999 S=3472 digits=3472 return=3472
+kirchhoff U=100 flow=0,0,30,70,0 sum=100 shift_eq=1
+kirchhoff_rect U=100 flow=0,2,32,43,23 sum=100 scale_eq=1
