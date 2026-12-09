@@ -50,7 +50,7 @@ void net_free(Net *n) {
 size_t net_ring(Net *n, size_t len, size_t brush, size_t world) {
     size_t r = n->nrings++;
     n->ring = room_for(n->ring, &n->ringcap, n->nrings, sizeof *n->ring);
-    n->ring[r] = (Ring){n->nplaces, len, brush, brush, world, NONE, 0, NONE, 0, {0}, records_of(PLACE_FIELDS, PLACE_NONE),
+    n->ring[r] = (Ring){n->nplaces, len, brush, brush, world, NONE, NONE, 0, NONE, 0, NONE, 0, {0}, records_of(PLACE_FIELDS, PLACE_NONE),
                         records_of(WAIT_FIELDS, WAIT_NONE), records_of(ROAD_FIELDS, ROAD_NONE), NONE};
     n->longest = len > n->longest ? len : n->longest;
     records_add(&n->ring[r].place, len);
@@ -685,9 +685,10 @@ static void queue_room(Net *n, size_t more) {
     n->queue = q, n->head = 0, n->queuecap = cap;
 }
 
-static void push(Net *n, size_t c, size_t k) {
+static void push(Net *n, size_t c, size_t k, bool with) { /* with: it leaves at one moment with the pile before it */
     queue_room(n, 1);
-    n->queue[(n->head + n->inflight++) & (n->queuecap - 1)] = (Pile){c, k};
+    HELD_ADD(&n->moments, n->moments, !with, "the moments");
+    n->queue[(n->head + n->inflight++) & (n->queuecap - 1)] = (Pile){c, k, n->moments};
 }
 
 static void pend_none(Net *n, size_t c) {          /* a contact that reaches where the world next sets the brush (line 6) */
@@ -823,8 +824,8 @@ static void meet(Net *n, Core *h, size_t r, size_t at, size_t born) {
         if (o) HELD_ADD(o, *o, h->go[j].count, "the counts a road passed");
         if (h->keep) {                           /* a split meet: the pile joins the queue in order when every part has met */
             h->out = room_for(h->out, &h->outcap, h->nout + 1, sizeof *h->out);
-            h->out[h->nout++] = (Leaving){h->go[j].contact, h->go[j].count, h->key, r, j};
-        } else push(n, h->go[j].contact, h->go[j].count);
+            h->out[h->nout++] = (Leaving){h->go[j].contact, h->go[j].count, h->key, r, j, j && h->go[j].deepest == h->go[j - 1].deepest};
+        } else push(n, h->go[j].contact, h->go[j].count, j && h->go[j].deepest == h->go[j - 1].deepest);
     }
 }
 
@@ -861,10 +862,19 @@ static void stray(Net *n, size_t c, Landing l) {    /* c's counts that landed at
         }
 }
 
-static bool landed_since(Ring *g, Landing l) { /* her counts landed at l: whether they are the first there since the world set it */
+static void done(Ring *g) { if (g->most_at != NONE) g->first = g->most_at; g->open = NONE; } /* a moment has landed there */
+static size_t first(Ring *g) { if (g->open != NONE) done(g); return g->first; } /* read when the piles in flight have landed */
+/* Her counts landed at l, from a pile that left at `moment`: whether they are the first there since the world set it. The piles of
+ * one moment land together: when a moment has landed on a ring, the place holding more of her counts than any other since the world
+ * set it is first; at equal counts none is, and the next moment's counts lie with them. */
+static bool landed_since(Ring *g, Landing l, size_t moment) {
     size_t since = field_of(&g->place, l.at, PLACE_SINCE), sum;
+    if (g->first == NONE && g->open != NONE && g->open != moment) done(g);
     HELD_ADD(&sum, since, l.count, "the counts landed on a place");
     field_put(&g->place, l.at, PLACE_SINCE, sum);
+    if (sum > g->most) g->most = sum, g->most_at = l.at;
+    else if (sum == g->most && l.at != g->most_at) g->most_at = NONE;
+    if (g->first == NONE) g->open = moment;
     return !since;
 }
 
@@ -882,9 +892,7 @@ static void lose_way(Net *n, size_t r, size_t at) {
 static void lose_part(void *ctx, size_t t, size_t from, size_t to) {
     Net *n = ctx;
     Core *h = &n->core[t];
-    if (!h->box) {
-        h->box = nought(n->ncores, sizeof *h->box);
-    }
+    if (!h->box) h->box = nought(n->ncores, sizeof *h->box);
     for (size_t j = from; j < to; j++)
         for (size_t e = n->pend[j].from; e < n->pend[j].from + n->pend[j].n; e++) {
             Landing l = n->pool[e];
@@ -892,7 +900,7 @@ static void lose_part(void *ctx, size_t t, size_t from, size_t to) {
             if (g->heard != n->frames || l.at == g->brush) continue;
             Box *b = &h->box[l.ring % n->ncores];
             b->bound = room_for(b->bound, &b->cap, b->n + 1, sizeof *b->bound);
-            b->bound[b->n++] = (Bound){n->pend[j].contact, l};
+            b->bound[b->n++] = (Bound){n->pend[j].contact, l, NONE};
         }
 }
 
@@ -906,7 +914,7 @@ static void stray_part(void *ctx, size_t t, size_t from, size_t to) {
     }
 }
 
-static void pend(Net *n, size_t c, const Landing *landed, size_t nl) {
+static void pend(Net *n, size_t c, const Landing *landed, size_t nl, size_t moment) {
     size_t cnt = 0;
     for (size_t e = 0; e < nl; e++) cnt += n->ring[landed[e].ring].world;
     n->pend = room_for(n->pend, &n->pendcap, n->npend + 1, sizeof *n->pend);
@@ -916,12 +924,11 @@ static void pend(Net *n, size_t c, const Landing *landed, size_t nl) {
         Landing l = landed[e];
         if (!n->ring[l.ring].world) continue;
         n->pool[n->npool++] = l;
-        if (n->ring[l.ring].first == NONE) n->ring[l.ring].first = l.at;   /* the first of her counts to land there */
-        if (landed_since(&n->ring[l.ring], l)) n->seen = room_for(n->seen, &n->seencap, n->nseen + 1, sizeof *n->seen), n->seen[n->nseen++] = n->ring[l.ring].base + l.at;
+        if (landed_since(&n->ring[l.ring], l, moment)) n->seen = room_for(n->seen, &n->seencap, n->nseen + 1, sizeof *n->seen), n->seen[n->nseen++] = n->ring[l.ring].base + l.at;
     }
 }
 
-void net_pend(Net *n, size_t c) { pend(n, c, n->core->landed, n->core->nlanded); }
+void net_pend(Net *n, size_t c) { pend(n, c, n->core->landed, n->core->nlanded, 0); } /* the experimenter's: before any meet's moment */
 
 static size_t ring_of(const Net *n, size_t x) {        /* the ring of place x of all, by halving: the rings lie in their places' order */
     size_t a = 0, b = n->nrings;
@@ -938,7 +945,7 @@ static void fresh(Net *n) {     /* the world sets the boundary or lets it go: wh
         Ring *g = &n->ring[ring_of(n, n->seen[s])];
         field_put(&g->place, n->seen[s] - g->base, PLACE_SINCE, 0);
     }
-    for (size_t r = 0; r < n->nrings && n->nseen; r++) n->ring[r].first = NONE;
+    for (size_t r = 0; r < n->nrings && n->nseen; r++) n->ring[r].first = n->ring[r].open = n->ring[r].most_at = NONE, n->ring[r].most = 0;
     n->nseen = 0;
 }
 
@@ -1006,9 +1013,7 @@ static void pend_part(void *ctx, size_t t, size_t from, size_t to) {
     Net *n = ((Run *)ctx)->n;
     from += ((Run *)ctx)->at, to += ((Run *)ctx)->at;
     Core *h = &n->core[t];
-    if (!h->box) {
-        h->box = nought(n->ncores, sizeof *h->box);
-    }
+    if (!h->box) h->box = nought(n->ncores, sizeof *h->box);
     for (size_t j = from; j < to; j++) {
         const Turn *s = &n->seg[j];
         if (!s->world) continue;
@@ -1019,13 +1024,13 @@ static void pend_part(void *ctx, size_t t, size_t from, size_t to) {
             n->pool[h->pool++] = l;
             Box *b = &h->box[l.ring % n->ncores];
             b->bound = room_for(b->bound, &b->cap, b->n + 1, sizeof *b->bound);
-            b->bound[b->n++] = (Bound){s->pile.contact, l};
+            b->bound[b->n++] = (Bound){s->pile.contact, l, s->pile.moment};
         }
     }
 }
 
 /* Core t takes the boundary rings numbered t, t + cores, ...: the landings each core sent it, the cores in order, so its rings' in
- * the order the piles left. Her counts wait there, the first to land on a ring is kept, and those landed on a place since. */
+ * the order the piles left. Her counts wait there, and those landed on a place since are kept, a moment at a time. */
 static void boundary_part(void *ctx, size_t t, size_t from, size_t to) {
     Net *n = ctx;
     Core *h = &n->core[t];
@@ -1036,8 +1041,7 @@ static void boundary_part(void *ctx, size_t t, size_t from, size_t to) {
             Landing l = b->bound[e].l;
             Ring *g = &n->ring[l.ring];
             wait_on(g, l.at, b->bound[e].contact, l.count);
-            if (g->first == NONE) g->first = l.at; /* the first of her counts to land there */
-            if (landed_since(g, l)) h->seen = room_for(h->seen, &h->seencap, h->nseen + 1, sizeof *h->seen), h->seen[h->nseen++] = g->base + l.at;
+            if (landed_since(g, l, b->bound[e].moment)) h->seen = room_for(h->seen, &h->seencap, h->nseen + 1, sizeof *h->seen), h->seen[h->nseen++] = g->base + l.at;
         }
         if (b) b->n = 0;
     }
@@ -1347,7 +1351,7 @@ static void run_regions(Net *n) {
             qsort(all, nout, sizeof *all, by_turn);
         }
         queue_room(n, nout);
-        for (size_t j = 0; j < nout; j++) push(n, all[j].contact, all[j].count);
+        for (size_t j = 0; j < nout; j++) push(n, all[j].contact, all[j].count, all[j].with);
         n->core[0].nout = 0;
         spent(n, NET_LEAVE, &t);
     }
@@ -1363,7 +1367,7 @@ void net_run(Net *n) {
         const Landing *l = n->core->landed;
         HELD_ADD(&n->piles, n->piles, 1u, "the piles dealt");
         for (size_t e = 0; e < nl; e++) world |= n->ring[l[e].ring].world;
-        if (world) net_pend(n, p.contact);
+        if (world) pend(n, p.contact, l, nl, p.moment);
         for (size_t from = 0;;) {
             size_t r = NONE;
             for (size_t e = 0; e < nl; e++)
@@ -1378,7 +1382,7 @@ void net_run(Net *n) {
     }
 }
 
-void net_send(Net *n, size_t c, size_t k) { push(n, c, k); net_run(n); net_round_trip(n); }
+void net_send(Net *n, size_t c, size_t k) { push(n, c, k, 0); net_run(n); net_round_trip(n); }
 
 /* Listening. The world sets the boundary's brush on a symbol, which judges the landings that waited for it, and one new count
  * enters there. What waited on the symbol meets it and goes on with it, each road by its own. A road with no way on from the
@@ -1394,11 +1398,12 @@ void net_hear(Net *n, size_t r, size_t at) {
     net_round_trip(n);
 }
 
-/* Writing. The world lets the brush go. The first of her counts to land sets it, and that symbol goes on as a heard symbol does,
- * without a new count. Nothing at the boundary is judged. She stops at a symbol whose pile stays. */
+/* Writing. The world lets the brush go. Her counts land a moment at a time, and the first place to hold more of them than any
+ * other once a moment has landed sets it (`first`). That symbol goes on as a heard symbol does, without a new count. Nothing at
+ * the boundary is judged. She stops at a symbol whose pile stays. */
 size_t net_write(Net *n, size_t r, size_t *out, size_t most) {
     size_t w = 0;
-    while (w < most && n->ring[r].first != NONE) {
+    while (w < most && first(&n->ring[r]) != NONE) {
         size_t at = n->ring[r].first;
         lose_way(n, r, at);
         fresh(n);
@@ -1617,7 +1622,8 @@ static void commit_part(void *ctx, size_t t, size_t from, size_t to) {
         }
         n->pend[h->pends++] = (Pending){o, n->npool, 0};
     }
-    for (size_t j = 0; j < h->nout; j++) n->queue[(n->head + h->queue_at++) & (n->queuecap - 1)] = (Pile){h->out[j].contact, h->out[j].count};
+    for (size_t j = 0; j < h->nout; j++)
+        h->moment_at += !h->out[j].with, n->queue[(n->head + h->queue_at++) & (n->queuecap - 1)] = (Pile){h->out[j].contact, h->out[j].count, h->moment_at};
     h->nborn = h->nout = 0;
 }
 
@@ -1674,7 +1680,8 @@ void net_frame(Net *n, const size_t *r, const size_t *at, size_t w, Spread *spre
     size_t makes = 0, pends = 0, piles = 0;        /* in the rings' order (each core took a run of them): roads made, reaches */
     for (size_t t = 0; t < n->ncores; t++) {
         Core *h = &n->core[t];
-        h->made_at = n->ncontacts + makes, h->pends = n->npend + pends, h->queue_at = n->inflight + piles;
+        h->made_at = n->ncontacts + makes, h->pends = n->npend + pends, h->queue_at = n->inflight + piles, h->moment_at = n->moments;
+        for (size_t j = 0; j < h->nout; j++) HELD_ADD(&n->moments, n->moments, !h->out[j].with, "the moments");
         HELD_ADD(&makes, makes, h->makes, "the contacts made");
         HELD_ADD(&pends, pends, h->nborn, "the piles pending");
         HELD_ADD(&piles, piles, h->nout, "the piles in flight");
@@ -1699,7 +1706,7 @@ size_t net_write_frames(Net *n, const size_t *r, size_t w, size_t most, size_t b
     for (; f < most; f++) {
         size_t *x = out + (size_t)f * w, any = 0;
         for (size_t i = 0; i < w; i++) {
-            x[i] = by_most ? NONE : n->ring[r[i]].first;
+            x[i] = by_most ? NONE : first(&n->ring[r[i]]);
             const Ring *g = &n->ring[r[i]];
             for (size_t s = 0, best = 0, since; by_most && s < n->nseen; s++)
                 if (n->seen[s] - g->base < g->len && (since = field_of(&g->place, n->seen[s] - g->base, PLACE_SINCE)) > best)

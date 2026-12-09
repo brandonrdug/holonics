@@ -137,6 +137,7 @@ class Net:
         NETS.append(self)
         self.piles = 0                        # piles dealt
         self.since = defaultdict(int)         # her counts landed on each boundary place since the world last set its ring
+        self.moments, self.open = 0, {}       # moments meets' piles left at; each boundary ring's moment landing while none is first
 
     def ring(self, name, d, brush=0):
         self.d[name], self.brush[name], self.start[name] = d, brush, brush
@@ -256,8 +257,10 @@ class Net:
                 piles[r] = piles.get(r, 0) + plain
             else:
                 self.rest[x] += plain
+        depth = None                                       # a meet's roads of one depth leave at one moment
         for r, k in sorted(piles.items(), key=lambda rk: (-look(rk[0])[1], rk[0].id)):
-            (emit or self.queue.append)((r, k))
+            self.moments, depth = self.moments + (look(r)[1] != depth), look(r)[1]
+            (emit or self.queue.append)((r, k, self.moments))
             self.passed[x] += k
         return plain + sum(piles.values())
 
@@ -272,25 +275,36 @@ class Net:
         if self.schedule == "regions":
             return self.run_regions()
         while self.queue:
-            c, k = self.queue.popleft()
+            c, k, moment = self.queue.popleft()
             landed = c.deal(k)                             # line 1
             self.piles += 1
-            self.land_on_boundary(c, landed)
+            self.land_on_boundary(c, landed, moment)
             for r in sorted({p[0] for p in landed if not on_boundary(p[0])}):
                 self.brush[r] = (self.brush[r] + 1) % self.d[r]      # line 2
                 self.arrivals[r] += 1
                 x = (r, self.brush[r])
                 self.judge(c, landed, x)                   # lines 5 and 6
                 self.meet(x)                               # lines 3 and 4
+        self.landed()
 
-    def land_on_boundary(self, c, landed):
-        """Her counts that landed on the boundary wait for the world; the first to land on each boundary ring is noted."""
+    def land_on_boundary(self, c, landed, moment):
+        """Her counts that landed on the boundary wait for the world. The piles of one moment land together."""
         at = {p: k for p, k in landed.items() if on_boundary(p[0])}
         if at:
             self.pending.append((c, at, self.heard))
+            self.landed([r for r in {p[0] for p in at} if self.open.get(r, moment) != moment])
             for p, k in at.items():
-                self.firsts.setdefault(p[0], p)
                 self.since[p] += k
+            self.open.update({p[0]: moment for p in at if p[0] not in self.firsts})
+
+    def landed(self, rings=None):
+        """A ring's moment has landed (every ring's, when the piles in flight have): the place holding more of her counts than any
+        other since the world set it is first there; at equal counts none is, and the next moment's counts lie with them."""
+        for r in list(self.open) if rings is None else rings:
+            del self.open[r]
+            on = sorted(((k, p) for p, k in self.since.items() if p[0] == r and k), reverse=True)
+            if on and (len(on) == 1 or on[0][0] > on[1][0]):
+                self.firsts[r] = on[0][1]
 
     def run_regions(self):
         """The same step, its piles taken a segment at a time: the longest run from the front of the queue in which no contact comes
@@ -305,13 +319,13 @@ class Net:
                 seen.add(seg[-1][0].id)
             landed = [None] * len(seg)
             for j in reversed(range(len(seg))):          # line 1, each contact on its own; the counts wait for their turn
-                c, k = seg[j]
+                c, k, _ = seg[j]
                 landed[j] = c.deal(k)
                 for p, m in landed[j].items():
                     if not on_boundary(p[0]):
                         c.wait[p] -= m
-            for j, (c, _) in enumerate(seg):             # the boundary, in the order the piles left
-                self.land_on_boundary(c, landed[j])
+            for j, (c, _, moment) in enumerate(seg):     # the boundary, in the order the piles left
+                self.land_on_boundary(c, landed[j], moment)
             rings_of = [sorted({p[0] for p in landed[j] if not on_boundary(p[0])}) for j in range(len(seg))]
             piles_at = defaultdict(list)
             for j, rs in enumerate(rings_of):
@@ -325,8 +339,8 @@ class Net:
                     self.brush[r] = (self.brush[r] + 1) % self.d[r]
                     self.arrivals[r] += 1
                     came[(j, r)] = (r, self.brush[r])
-            turn = {c.id: j for j, (c, _) in enumerate(seg)}
-            before, after, judged = {c.id: view(c) for c, _ in seg}, {}, {}
+            turn = {c.id: j for j, (c, _, _) in enumerate(seg)}
+            before, after, judged = {c.id: view(c) for c, _, _ in seg}, {}, {}
             for j in reversed(range(len(seg))):          # lines 5 and 6, each contact on its own, its rings in order
                 c = seg[j][0]
                 for r in rings_of[j]:
@@ -347,9 +361,10 @@ class Net:
 
                     self.meet(came[(j, r)], look=look, emit=lambda pile, j=j, r=r: out.append(((j, r, len(out)), pile)))
             self.queue.extend(pile for _, pile in sorted(out, key=lambda e: e[0]))
+        self.landed()
 
     def send(self, c, k=1):
-        self.queue.append((c, k))
+        self.queue.append((c, k, 0))                       # a moment of its own: before any meet's
         self.run()
 
     def hear(self, ch):
@@ -358,7 +373,7 @@ class Net:
         pile and reaches where the world next sets the brush (line 6: a rest that holds a pile takes its first contact)."""
         x = (WORLD, ord(ch))
         self.world_sets(x)
-        self.firsts = {}
+        self.firsts, self.since, self.open = {}, defaultdict(int), {}
         self.rest[x] += 1
         born = [] if self.learn else None
         self.meet(x, born)
@@ -389,7 +404,7 @@ class Net:
         with it, receptor by receptor; then the step runs for all of them together."""
         xs = [((WORLD, i), ord(ch)) for i, ch in enumerate(frame)]
         self.frame_sets(xs, scope)
-        self.firsts, self.since = {}, defaultdict(int)
+        self.firsts, self.since, self.open = {}, defaultdict(int), {}
         born = [] if self.learn else None
         for x in xs:
             self.rest[x] += 1
@@ -402,7 +417,7 @@ class Net:
         self.run()
 
     def write_frames(self, width, most, writing="first"):
-        """Writing on a wide boundary: every receptor's brush is let go; on each, her first count to land sets it (`most`: the place
+        """Writing on a wide boundary: every receptor's brush is let go; on each, her counts set it as in writing (`most`: the place
         most of her counts landed on, the first of them on a tie). A receptor none of her counts reached is written "_"."""
         frames = []
         while len(frames) < most:
@@ -416,7 +431,7 @@ class Net:
             for x in xs:
                 if x:
                     self.lose_way(x)
-            self.firsts, self.pending, self.since = {}, [], defaultdict(int)
+            self.firsts, self.pending, self.since, self.open = {}, [], defaultdict(int), {}
             frames.append("".join(chr(x[1]) if x else "_" for x in xs))
             for x in xs:
                 if x:
@@ -435,7 +450,7 @@ class Net:
             if not held:
                 break
             frames.append(held)
-            self.firsts, self.pending, self.since = {}, [], defaultdict(int)
+            self.firsts, self.pending, self.since, self.open = {}, [], defaultdict(int), {}
             for p in sorted(held, key=lambda p: (p[0][1], p[1])):
                 self.meet(p)
             self.run()
@@ -443,13 +458,14 @@ class Net:
         return frames
 
     def write(self, most):
-        """Writing. The world lets the brush go. The first of her counts to land sets it, and that symbol goes on as a heard symbol
-        does, without a new count. Nothing at the boundary is judged. She stops at a symbol whose pile stays."""
+        """Writing. The world lets the brush go. Her counts land a moment at a time, and the first place to hold more of them than
+        any other once a moment has landed sets it. That symbol goes on as a heard symbol does, without a new count. Nothing at
+        the boundary is judged. She stops at a symbol whose pile stays."""
         out = []
         while len(out) < most and WORLD in self.firsts:
             x = self.firsts[WORLD]
             self.lose_way(x)
-            self.firsts, self.pending = {}, []
+            self.firsts, self.pending, self.since, self.open = {}, [], defaultdict(int), {}
             self.brush[WORLD] = x[1]
             out.append(chr(x[1]))
             self.meet(x)
@@ -558,7 +574,7 @@ def boundary(script, pile=1, rule="steady"):
     one. Each turn the experimenter sends a pile through it; its counts land on the boundary and the world sets the brush on the
     script's next symbol, which judges them. The boundary's places are rests here. Reported: her counts met at once (landed on the
     symbol the world came to) of those sent, the places the contact reaches with their depths in its order, and the symbol her
-    first count would set if the world let the brush go."""
+    counts would set if the world let the brush go."""
     n = Net(rule)
     n.ring(WORLD, 256)
     c = n.contact(None, [((WORLD, ord("a")), 1)], "c")

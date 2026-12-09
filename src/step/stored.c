@@ -62,9 +62,11 @@ size_t net_store(Net *n, const char *path) {
     WORD(s, "net.learn", n->learn), WORD(s, "net.frames", n->frames), WORD(s, "net.regions", n->regions);
     WORD(s, "net.defer", n->defer), WORD(s, "net.segno", n->segno), WORD(s, "net.piles", n->piles);
     WORD(s, "net.segments", n->segments), WORD(s, "net.widest", n->widest), WORD(s, "net.rings", n->rings);
+    WORD(s, "net.moments", n->moments);
     PUT(s, "ring.base", n->ring, R, base), PUT(s, "ring.len", n->ring, R, len), PUT(s, "ring.brush", n->ring, R, brush);
     PUT(s, "ring.start", n->ring, R, start), PUT(s, "ring.world", n->ring, R, world), PUT(s, "ring.first", n->ring, R, first);
     PUT(s, "ring.seg", n->ring, R, seg), PUT(s, "ring.last", n->ring, R, last), PUT(s, "ring.heard", n->ring, R, heard);
+    PUT(s, "ring.open", n->ring, R, open), PUT(s, "ring.most", n->ring, R, most), PUT(s, "ring.most_at", n->ring, R, most_at);
     ALL(s, "ring.turns", R, limbs), ALL(s, "turn.limb", nt, turn);
     ALL(s, "ring.waits", R, waits), ALL(s, "ring.spare", R, spare), ALL(s, "ring.roads", R, roads);
     PUT(s, "wait.from", wait, nw, from), PUT(s, "wait.count", wait, nw, count), PUT(s, "wait.next", wait, nw, next);
@@ -82,6 +84,7 @@ size_t net_store(Net *n, const char *path) {
     PUT(s, "reach.gap", reach, Q, gap), PUT(s, "reach.noted", reach, Q, noted), PUT(s, "reach.taken", reach, Q, taken);
     PUT(s, "reach.joined", reach, Q, joined);    /* a slot is none between steps */
     PUT(s, "queue.contact", queue, n->inflight, contact), PUT(s, "queue.count", queue, n->inflight, count);
+    PUT(s, "queue.moment", queue, n->inflight, moment);
     PUT(s, "pend.contact", n->pend, n->npend, contact), PUT(s, "pend.from", n->pend, n->npend, from), PUT(s, "pend.n", n->pend, n->npend, n);
     PUT(s, "pool.ring", n->pool, n->npool, ring), PUT(s, "pool.at", n->pool, n->npool, at), PUT(s, "pool.count", n->pool, n->npool, count);
     ALL(s, "seen", n->nseen, n->seen);
@@ -99,6 +102,7 @@ size_t net_load(Net *n, const char *path) {
     net_init(n, learn);
     READ(s, "net.frames", n->frames), READ(s, "net.regions", n->regions), READ(s, "net.defer", n->defer), READ(s, "net.segno", n->segno);
     READ(s, "net.piles", n->piles), READ(s, "net.segments", n->segments), READ(s, "net.widest", n->widest), READ(s, "net.rings", n->rings);
+    READ(s, "net.moments", n->moments);
     size_t R = store_count(s, "ring.base"), nt = store_count(s, "turn.limb");
     size_t nw = store_count(s, "wait.from"), nr = store_count(s, "road.into");
     size_t *waits = pool(R, sizeof *waits), *roads = pool(R, sizeof *roads), *spare = pool(R, sizeof *spare);
@@ -110,6 +114,7 @@ size_t net_load(Net *n, const char *path) {
     GET(s, "ring.base", n->ring, R, base), GET(s, "ring.len", n->ring, R, len), GET(s, "ring.brush", n->ring, R, brush);
     GET(s, "ring.start", n->ring, R, start), GET(s, "ring.world", n->ring, R, world), GET(s, "ring.first", n->ring, R, first);
     GET(s, "ring.seg", n->ring, R, seg), GET(s, "ring.last", n->ring, R, last), GET(s, "ring.heard", n->ring, R, heard);
+    GET(s, "ring.open", n->ring, R, open), GET(s, "ring.most", n->ring, R, most), GET(s, "ring.most_at", n->ring, R, most_at);
     ALL_GET(s, "ring.turns", R, limbs), ALL_GET(s, "turn.limb", nt, turn);
     ALL_GET(s, "ring.waits", R, waits), ALL_GET(s, "ring.spare", R, spare), ALL_GET(s, "ring.roads", R, roads);
     GET(s, "wait.from", wait, nw, from), GET(s, "wait.count", wait, nw, count), GET(s, "wait.next", wait, nw, next);
@@ -154,7 +159,7 @@ size_t net_load(Net *n, const char *path) {
     size_t F = store_count(s, "queue.contact");
     n->queuecap = F ? (size_t)stdc_bit_ceil(F) : 0, n->head = 0, n->inflight = F;
     n->queue = F ? pool(n->queuecap, sizeof *n->queue) : NULL;
-    GET(s, "queue.contact", n->queue, F, contact), GET(s, "queue.count", n->queue, F, count);
+    GET(s, "queue.contact", n->queue, F, contact), GET(s, "queue.count", n->queue, F, count), GET(s, "queue.moment", n->queue, F, moment);
     n->npend = n->pendcap = store_count(s, "pend.contact"), n->pend = pool(n->npend, sizeof *n->pend);
     GET(s, "pend.contact", n->pend, n->npend, contact), GET(s, "pend.from", n->pend, n->npend, from), GET(s, "pend.n", n->pend, n->npend, n);
     n->npool = n->poolcap = store_count(s, "pool.ring"), n->pool = pool(n->npool, sizeof *n->pool);

@@ -42,7 +42,8 @@ whole network.
 - A distance is counted forward round the ring, from the place where the brush arrived to the place where the counts landed.
   Nought is in step. The first landing on a place only notes its distance. A place let go is forgotten with its distance.
 - When one pile lands on several rings, the rings are taken in a fixed order. When several piles leave one place, the road
-  whose deepest place is deepest goes first, then the roads in the order they were made.
+  whose deepest place is deepest goes first, then the roads in the order they were made. The roads of one depth leave at one
+  moment.
 - The boundary's brush does not step, so a landing there is judged when the world next sets the brush: in step if the world came
   to that symbol, a miss if it did not.
 
@@ -56,9 +57,10 @@ The boundary is a ring whose places are the symbols and whose brush is the world
   The contacts that had landed counts are judged by lines 5 and 6. A road that came with no way on sends its counts by the plain
   road, and a symbol whose plain road reaches nothing keeps its pile; either way a road reaches the symbol the world sets next:
   line 6.
-- **Writing.** The world lets the brush go. The first of her counts to land sets it; her counts that landed elsewhere lose their
-  road. That symbol then goes on as a heard symbol does, without a new count. The brush did not come to her count, her count set
-  it, so nothing at the boundary is judged: she does not confirm herself there. She stops at a symbol whose pile stays.
+- **Writing.** The world lets the brush go. Her counts land a moment at a time, and the first symbol to hold more of them than
+  any other once a moment has landed sets it; her counts that landed elsewhere lose their road. That symbol goes on as a heard
+  symbol does, without a new count. Her counts set the brush, it did not come to them, so nothing at the boundary is judged: she
+  does not confirm herself there. She stops at a symbol whose pile stays.
 - **Learning** is lines 5 and 6, in both.
 
 ## What is kept, and where the arrow is
@@ -165,17 +167,12 @@ confirmed until misses wear it away.
   experiment 4 the clock's rests reach the boundary by fiat), contacts between inner rings, new rings, and what sets a ring's
   length.
 - **Writing a record whole.** Her first run on the older engine's world records wrote 0 of 1,249 panel rows whole, and so did the
-  same run with counts keeping their road (step 8 of the README). Those records set a literal `=` between a question and its answer
-  and every prompt ended on it, a sign of the task's notation standing where the turn falls; no world or panel of the law carries
-  one (December 8). She turns from listening to writing where the world lets the brush go, and nothing else marks it. The step
-  alone still writes none of those rows: a record needs rings the law cannot yet bring into being (a passage, a carry on a ring of
-  its own length, a word), and those are births. Three modules beside the step wrote rows of
-  that world, the world letting go where its records set "=": navigators (experiment 11) wrote 475 of 1,185, reading the symbol
-  that last lay on a clock place rather than a count and choosing among eight kinds of walk by priorities set by hand (twin: an
-  induction head); a number's places (an adding machine's wheels, a card sorter and four parsers, chosen among by program
-  induction) and a line's pieces (a cut at the symbol met most feeding a table of keys) took it to 1,163. Each stood in for births,
-  a task routine handed to her in parts. They left the library on December 8, the navigators whole at `9bd74b74c`, places and
-  pieces at `a8b944df6`; their rows are a ceiling beside hers, not hers.
+  same run with counts keeping their road. Those records set a literal `=` between a question and its answer and every prompt
+  ended on it, a sign of the task's notation standing where the turn falls; no world or panel of the law carries one (December
+  8). She turns from listening to writing where the world lets the brush go, and nothing else marks it. The step alone still
+  writes none of those rows: a record needs rings the law cannot yet bring into being (a passage, a carry on a ring of its own
+  length, a word), and those are births. The rows modules beside the step wrote, task routines handed to her in parts, are in
+  the State section of the README: a ceiling beside hers, not hers.
 - **Dying.** Counts are conserved, so a pile on a loop fades only by being held on rests, by merging, or by leaving at the
   boundary. No decay rate was added, because a rate is a picked number.
 - **Waiting and going back.** A count that lands where the brush does not come waits there. That is what gives a ring its memory
@@ -183,7 +180,7 @@ confirmed until misses wear it away.
   left, forward in time, is not derived on the step.
 - **A wide boundary.** The world sets one brush a tick, so the step moves about one pile at a time (`reference/WIDTH.txt`).
   Setting many receptors at once gives the media width, about 60 piles a frame on eight receptors (experiment 10, proposed,
-  `reference/WIDE.txt`). Writing by the first count to land takes the receptors' order as a direction (a bar moving right is
+  `reference/WIDE.txt`). Writing by the first moment to land takes the receptors' order as a direction (a bar moving right is
   written in 7 frames of 8, moving left in none). Writing that picks nothing, every landed count going on, does not: after 8 laps
   with neighbours reached, about half her counts on "#" stand where the bar is, moving either way and for two bars crossing (a
   quarter by chance), but a pass's remainder still follows the receptors' order (100 of 186 moving right, 86 of 165 for its
