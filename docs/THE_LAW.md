@@ -42,8 +42,7 @@ whole network.
 - A distance is counted forward round the ring, from the place where the brush arrived to the place where the counts landed.
   Nought is in step. The first landing on a place only notes its distance. A place let go is forgotten with its distance.
 - When one pile lands on several rings, the rings are taken in a fixed order. When several piles leave one place, the road
-  whose deepest place is deepest goes first, then the roads in the order they were made. The roads of one depth leave at one
-  moment.
+  whose deepest place is deepest goes first, then the roads in the order they were made.
 - The boundary's brush does not step, so a landing there is judged when the world next sets the brush: in step if the world came
   to that symbol, a miss if it did not.
 
@@ -57,10 +56,9 @@ The boundary is a ring whose places are the symbols and whose brush is the world
   The contacts that had landed counts are judged by lines 5 and 6. A road that came with no way on sends its counts by the plain
   road, and a symbol whose plain road reaches nothing keeps its pile; either way a road reaches the symbol the world sets next:
   line 6.
-- **Writing.** The world lets the brush go. Her counts land a moment at a time, and the first symbol to hold more of them than
-  any other once a moment has landed sets it; her counts that landed elsewhere lose their road. That symbol goes on as a heard
-  symbol does, without a new count. Her counts set the brush, it did not come to them, so nothing at the boundary is judged: she
-  does not confirm herself there. She stops at a symbol whose pile stays.
+- **Writing.** The world lets the brush go. The first of her counts to land sets it; her counts that landed elsewhere lose their
+  road. That symbol then goes on as a heard symbol does, without a new count. The brush did not come to her count, her count set
+  it, so nothing at the boundary is judged: she does not confirm herself there. She stops at a symbol whose pile stays.
 - **Learning** is lines 5 and 6, in both.
 
 ## What is kept, and where the arrow is
@@ -180,7 +178,7 @@ confirmed until misses wear it away.
   left, forward in time, is not derived on the step.
 - **A wide boundary.** The world sets one brush a tick, so the step moves about one pile at a time (`reference/WIDTH.txt`).
   Setting many receptors at once gives the media width, about 60 piles a frame on eight receptors (experiment 10, proposed,
-  `reference/WIDE.txt`). Writing by the first moment to land takes the receptors' order as a direction (a bar moving right is
+  `reference/WIDE.txt`). Writing by the first count to land takes the receptors' order as a direction (a bar moving right is
   written in 7 frames of 8, moving left in none). Writing that picks nothing, every landed count going on, does not: after 8 laps
   with neighbours reached, about half her counts on "#" stand where the bar is, moving either way and for two bars crossing (a
   quarter by chance), but a pass's remainder still follows the receptors' order (100 of 186 moving right, 86 of 165 for its
@@ -188,4 +186,7 @@ confirmed until misses wear it away.
   makes a stream and its mirror give the same lines, but over 128 laps it freezes about 7 of every 8 counts entering as
   remainders on roads seldom fed again, while the listed order reaches the same share on the truth (77 to 79%) and its two
   directions draw together. Line 1 keeps the order places were taken in; places taken in one instant are still open.
+- **Writing on the text boundary.** The first of her counts to land sets the brush, so among roads of one depth the order they
+  were made in chooses the symbol. Letting the symbol holding the most of her counts choose is a maximum, a pick by another
+  name (tried and withdrawn December 8). Writing that picks nothing, as on the wide boundary, is not yet derived here.
 - The cost of the card's sweep.
