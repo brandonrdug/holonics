@@ -292,7 +292,18 @@ void *resized(void *p, size_t n, size_t size) { size_t all; return ckd_mul(&all,
 
 void *nought(size_t n, size_t size) { void *p = calloc(n ? n : 1, size); return p ? p : (refuse("memory"), NULL); }
 
-void *room_for(void *p, size_t *cap, size_t need, size_t size) { size_t c = stdc_bit_ceil(need); return need <= *cap ? p : c && (*cap = (size_t)c) == c ? resized(p, c, size) : (refuse("a pool"), NULL); }
+size_t room_past(size_t need) {                 /* the least of 1, 2, 3, 5, 8, ..., each the sum of the two before, at or above need */
+    size_t a = 0, b = 1, c;
+    while (b < need) {
+        if (ckd_add(&c, a, b)) refuse("a pool");
+        a = b, b = c;
+    }
+    return b;
+}
+
+void *room_for(void *p, size_t *cap, size_t need, size_t size) { return need <= *cap ? p : resized(p, *cap = room_past(need), size); }
+
+static size_t spans_of(size_t records, size_t spans) { size_t all; return ckd_mul(&all, records, spans) ? refuse("a pool"), 0 : all; }
 
 static Layout layout_of(const size_t *width, size_t none) {
     size_t used[SHAPE_FIELDS] = {0}, spans = 1;   /* the places taken of each span */
@@ -306,7 +317,7 @@ static Layout layout_of(const size_t *width, size_t none) {
         l.at[f] = a, l.shift[f] = used[a], l.mask[f] = SIZE_MAX >> (sizeof(size_t) * CHAR_BIT - width[f]), used[a] += width[f];
         if (none >> f & 1) l.none[f] = l.mask[f];
     }
-    l.lw = stdc_bit_width(spans - 1);
+    l.spans = spans;
     return l;
 }
 
@@ -320,11 +331,11 @@ void records_add(Records *p, size_t k) {
     size_t n;
     if (!k) return;
     HELD_ADD(&n, p->n, k, "a pool's records");
-    if (n > p->cap) p->cap = stdc_bit_ceil(n), p->w = resized(p->w, p->cap << p->s.lw, sizeof *p->w);
-    memset(p->w + (p->n << p->s.lw), 0, (k << p->s.lw) * sizeof *p->w);
+    if (n > p->cap) p->cap = room_past(n), p->w = resized(p->w, spans_of(p->cap, p->s.spans), sizeof *p->w);
+    memset(p->w + p->n * p->s.spans, 0, k * p->s.spans * sizeof *p->w);
     for (size_t j = p->n; j < n; j++)
         for (size_t f = 0; f < SHAPE_FIELDS; f++)
-            if (p->s.none[f] == p->s.mask[f]) p->w[(j << p->s.lw) + p->s.at[f]] |= (span)p->s.mask[f] << p->s.shift[f];
+            if (p->s.none[f] == p->s.mask[f]) p->w[j * p->s.spans + p->s.at[f]] |= (span)p->s.mask[f] << p->s.shift[f];
     p->n = n;
 }
 
@@ -333,10 +344,10 @@ void records_widen(Records *p, size_t f, size_t v) { /* a field that may hold no
     for (size_t e = 0; e < SHAPE_FIELDS; e++) width[e] = stdc_bit_width(p->s.mask[e]), none |= (size_t)(p->s.none[e] == p->s.mask[e]) << e;
     width[f] = stdc_bit_width(v) + ((none >> f & 1) && !(v & (v + 1)));
     if (width[f] > SPAN_PLACES) refuse("a field past its span");
-    Records q = {nought(p->cap << layout_of(width, none).lw, sizeof *p->w), layout_of(width, none), p->n, p->cap};
+    Records q = {nought(spans_of(p->cap, layout_of(width, none).spans), sizeof *p->w), layout_of(width, none), p->n, p->cap};
     for (size_t j = 0; j < p->n; j++) {          /* each record's fields moved to their new places, none kept none */
         const span *a = record_at(p, j);
-        span *b = q.w + (j << q.s.lw);
+        span *b = q.w + j * q.s.spans;
         for (size_t e = 0; e < SHAPE_FIELDS && q.s.mask[e]; e++) {
             size_t x = (size_t)(a[p->s.at[e]] >> p->s.shift[e]) & p->s.mask[e];
             b[q.s.at[e]] |= (span)(x == p->s.none[e] ? q.s.mask[e] : x) << q.s.shift[e];
@@ -346,7 +357,7 @@ void records_widen(Records *p, size_t f, size_t v) { /* a field that may hold no
 }
 
 void records_move(Records *p, size_t to, size_t from, size_t k) {
-    if (k) memmove(p->w + (to << p->s.lw), p->w + (from << p->s.lw), (k << p->s.lw) * sizeof *p->w);
+    if (k) memmove(p->w + to * p->s.spans, p->w + from * p->s.spans, k * p->s.spans * sizeof *p->w);
 }
 
 void records_free(Records *p) { free(p->w), *p = (Records){0}; }
