@@ -7,7 +7,8 @@
  *   experiments wide       experiment 10, proposed: a wide boundary, the lines of reference/WIDE.txt
  *   experiments widths     the segments each experiment's piles make under the regions schedule: reference/WIDTH.txt
  *   experiments scale      how wide those segments get as a wide boundary widens: reference/SCALE.txt
- *   experiments scale W    one width alone (to 1024), with the time its hearing and its writing took and each phase, which no file holds
+ *   experiments scale W    a boundary born W receptors wide, with the time its hearing and its writing took and each phase, which no
+ *                          file holds
  *   experiments regions .. any of these with every network on the regions schedule
  *   experiments cores ..   the same, its phases split over a thread on each physical core (cores=N: at most N)
  *   experiments card ..    the same, every contact's wiring (lines 1, 5 and 6) on the card; card=here: the processor stands in
@@ -23,6 +24,7 @@
 #include "store/store.h"
 
 #include <limits.h>
+#include <stdarg.h>
 #include <stdbit.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -30,6 +32,20 @@
 #include <time.h>
 
 static void tick(Net *n, size_t r) { net_meet(n, r, net_come(n, r)); net_run(n); }
+
+/* The world's side of a boundary ring: the symbol each of its places was born for, in order. Which symbol a place stands for is the
+ * world's, not hers; a ring starts with no place, and one is born the first time the world sets its brush on a symbol. */
+typedef struct { size_t ring; char *of; size_t n, cap; } World;
+
+static World world(Net *n) { return (World){net_ring(n, 0, 0, 1), NULL, 0, 0}; }
+
+static size_t place(Net *n, World *w, char ch) {  /* the place the world sets for ch, born at the ring's end the first time */
+    for (size_t j = 0; j < w->n; j++)
+        if (w->of[j] == ch) return j;
+    w->of = room_for(w->of, &w->cap, w->n + 1, sizeof *w->of);
+    w->of[w->n++] = ch;
+    return net_born(n, w->ring);
+}
 
 /* Where the lines go, and under `widths` the segments of the networks an experiment ran (reference/derive.py width). */
 static FILE *out;
@@ -67,8 +83,12 @@ typedef struct { char name[16]; Count turns; } Wound;
 
 static int by_name(const void *a, const void *b) { return strcmp(((const Wound *)a)->name, ((const Wound *)b)->name); }
 
-static void report(Net *n, const char *line, const char *names) {
-    if (!carriers_only) { fprintf(out, "%s\n", line); return; }
+static void report(Net *n, const char *names, const char *form, ...) {
+    va_list a, b;
+    va_start(a, form), va_copy(b, a);
+    char *line = malloc((size_t)vsnprintf(NULL, 0, form, a) + 1);
+    vsprintf(line, form, b), va_end(a), va_end(b);
+    if (!carriers_only) { fprintf(out, "%s\n", line), free(line); return; }
     size_t spaces = 0, i = 0, nw = 0, still = 0, deepest = 0;
     size_t pile = 0;
     size_t kept = 0;
@@ -99,6 +119,7 @@ static void report(Net *n, const char *line, const char *names) {
             for (Wait v = {0, 0, p.wait}; v.next != NONE;) v = net_wait(n, r, v.next), pile = v.count > pile ? v.count : pile, kept += v.count;
         }
     fprintf(out, " deepest_width=%u pile_width=%u kept_width=%u\n", stdc_bit_width(deepest), stdc_bit_width(pile), stdc_bit_width(kept));
+    free(line);
 }
 
 /* Experiment 1. Rings A and B are each moved one place a tick; each time A's brush comes to its place 0, one count leaves for B by
@@ -119,9 +140,7 @@ static void two_rings(size_t dA, size_t dB) {
     for (size_t j = 0; j < net_wiring(&n, c).n; j++)
         if (net_reached(&n, c, j).depth > deepest) deepest = net_reached(&n, c, j).depth;
     for (size_t j = 0; j < dB; j++) waiting += net_waiting(&n, B, j);
-    char line[128];
-    snprintf(line, sizeof line, "two_rings %zu %zu turns=%zu places=%zu deepest=%zu waiting=%zu", dA, dB, turns, net_wiring(&n, c).n, deepest, waiting);
-    report(&n, line, "B");
+    report(&n, "B", "two_rings %zu %zu turns=%zu places=%zu deepest=%zu waiting=%zu", dA, dB, turns, net_wiring(&n, c).n, deepest, waiting);
     gone(&n);
 }
 
@@ -147,14 +166,13 @@ static void carry(size_t N) {
     }
     for (size_t k = 0; k < N; k++) net_send(&n, w, 1);
     size_t hR = held(&n, R), hS = held(&n, S), hT = held(&n, T), out = net_place(&n, T, 0).out;
-    char a[3][32], line[256];
+    char a[3][32];
     Count t = {0};
     for (size_t g = 0; g < 3; g++) net_arrivals(&t, &n, g), count_decimal(a[g], sizeof a[g], &t);
     count_free(&t);
-    snprintf(line, sizeof line, "carry N=%zu brushes=%zu,%zu,%zu arrivals=%s,%s,%s held=%zu,%zu,%zu total=%llu", N, n.ring[T].brush,
+    report(&n, "RST", "carry N=%zu brushes=%zu,%zu,%zu arrivals=%s,%s,%s held=%zu,%zu,%zu total=%llu", N, n.ring[T].brush,
              n.ring[S].brush, n.ring[R].brush, a[R], a[S], a[T], hR, hS, hT,
              (unsigned long long)hR + hS + hT + (out == NONE ? 0 : n.passed[out]));
-    report(&n, line, "RST");
     gone(&n);
 }
 
@@ -179,10 +197,8 @@ static void deposit(size_t K) {
     size_t changed;
     size_t changes;
     deposit_counts(&n, &changed, &changes);
-    char line[128];
-    snprintf(line, sizeof line, "deposit contacts=%zu steps=%zu contacts_changed=%zu depth_changes=%llu", K, steps, changed,
-             (unsigned long long)changes);
-    report(&n, line, "%b%zu");
+    report(&n, "%b%zu", "deposit contacts=%zu steps=%zu contacts_changed=%zu depth_changes=%llu", K, steps, changed,
+           (unsigned long long)changes);
     gone(&n);
 }
 
@@ -218,14 +234,14 @@ static void deposit_time(void) {
     }
 }
 
-/* Experiment 4. A clock ring of 35 rests and the boundary of 256 symbols. Hearing: the world sets its brush on a symbol, which judges
+/* Experiment 4. A clock ring of 35 rests and the boundary, a place for each symbol heard. Hearing: the world sets its brush on a symbol, which judges
  * the landings that waited for it; one count goes to the clock, lands where the clock's brush comes, and what lies there tries the
  * boundary by that place's contact (a rest takes one, which line 6 gives its first place). Then the experimenter sets the clock
  * back, lets the boundary's brush go and ticks the clock; what lands on the boundary is what she writes. */
-typedef struct { Net n; size_t C, W, drive; } Clock;
+typedef struct { Net n; World W; size_t C, drive; } Clock;
 
 static void clear(Clock *k) {           /* the counts that guessed a symbol are cleared in this experiment; in the law they wait */
-    for (size_t j = 0; j < 256; j++) net_clear(&k->n, k->W, j);
+    for (size_t j = 0; j < k->n.ring[k->W.ring].len; j++) net_clear(&k->n, k->W.ring, j);
 }
 
 static void strike(Clock *k) {          /* one count to the clock; what lies where its brush comes tries the boundary */
@@ -240,18 +256,18 @@ static void strike(Clock *k) {          /* one count to the clock; what lies whe
     net_pend(n, c);
 }
 
-static void hear(Clock *k, unsigned char ch) {
-    net_world_sets(&k->n, k->W, ch);
+static void hear(Clock *k, char ch) {
+    net_world_sets(&k->n, k->W.ring, place(&k->n, &k->W, ch));
     clear(k);
     strike(k);
 }
 
-static void address(char *out, const char *text, size_t back, size_t twice, const char *then) {
+static void address(const char *name, const char *text, size_t back, size_t twice, const char *then) {
     const size_t d = 35;
     Clock k;
     net_init(&k.n, 1);
     k.C = net_ring(&k.n, d, 0, 0);
-    k.W = net_ring(&k.n, 256, 0, 1);
+    k.W = world(&k.n);
     k.drive = net_contact(&k.n, NONE, 0);
     for (size_t j = 0; j < d; j++) net_reach(&k.n, k.drive, k.C, (j + 1) % d, 1);
     const char *parts[3] = {text, twice ? text : NULL, *then ? then : NULL};
@@ -260,20 +276,24 @@ static void address(char *out, const char *text, size_t back, size_t twice, cons
         k.n.ring[k.C].brush = 0;
         k.n.npend = k.n.npool = 0;
         hear(&k, '^');                  /* the start mark */
-        for (const char *ch = parts[i]; *ch; ch++) hear(&k, (unsigned char)*ch);
+        for (const char *ch = parts[i]; *ch; ch++) hear(&k, *ch);
     }
     k.n.learn = 0;
-    size_t L = (size_t)strlen(*then ? then : text), o = 0;
+    size_t L = (size_t)strlen(*then ? then : text), o = 0, cap = 0;
+    char *said = NULL;
     k.n.ring[k.C].brush = back ? (L + 1) % d : 0;
     for (size_t s = 0; s < L; s++) {
         size_t p = (k.n.ring[k.C].brush + (back ? d - 1 : 1)) % d, c = (size_t)net_place(&k.n, k.C, p).out;
         k.n.ring[k.C].brush = p;
         size_t nl = c == NONE ? 0 : net_deal(&k.n, c, 1);
-        for (size_t e = 0; e < nl; e++) out[o++] = (char)k.n.core[0].landed[e].at;
-        if (!nl) out[o++] = '_';
+        said = room_for(said, &cap, o + nl + 2, sizeof *said);
+        for (size_t e = 0; e < nl; e++) said[o++] = k.W.of[k.n.core[0].landed[e].at];
+        if (!nl) said[o++] = '_';
         clear(&k);
     }
-    out[o] = 0;
+    said = room_for(said, &cap, o + 1, sizeof *said), said[o] = 0;
+    fprintf(out, "address %s='%s'\n", name, said);
+    free(said), free(k.W.of);
     gone(&k.n);
 }
 
@@ -331,19 +351,22 @@ static void loops(const size_t *ds, size_t nr) {
 static void boundary(const char *script, size_t pile) {
     Net n;
     net_init(&n, 1);
-    size_t W = net_ring(&n, 256, 0, 1), c = net_contact(&n, NONE, 0), met = 0, sent = 0;
-    net_reach(&n, c, W, 'a', 1);
+    World W = world(&n);
+    size_t c = net_contact(&n, NONE, 0), met = 0, sent = 0;
+    net_reach(&n, c, W.ring, place(&n, &W, 'a'), 1);   /* the experimenter's: a place for "a", which the world never sets */
     for (const char *ch = script; *ch; ch++, sent += pile) {
         net_send(&n, c, pile);
         const Pending *p = n.npend ? &n.pend[n.npend - 1] : NULL;
+        size_t x = place(&n, &W, *ch);
         for (size_t e = 0; p && e < p->n; e++)
-            if (n.pool[p->from + e].at == (unsigned char)*ch) met += n.pool[p->from + e].count;
-        net_world_sets(&n, W, (unsigned char)*ch);
+            if (n.pool[p->from + e].at == x) met += n.pool[p->from + e].count;
+        net_world_sets(&n, W.ring, x);
     }
     Wiring k = net_wiring(&n, c);
     fprintf(out, "boundary script=%s pile=%zu met=%zu sent=%zu reach=", script, pile, met, sent);
-    for (size_t j = 0; j < k.n; j++) fprintf(out, j ? ",%c:%zu" : "%c:%zu", (char)net_reached(&n, c, j).at, net_reached(&n, c, j).depth);
-    fprintf(out, "%s writes=%c\n", k.n ? "" : "-", k.n ? (char)net_reached(&n, c, net_next(&n, c)).at : '_');
+    for (size_t j = 0; j < k.n; j++) fprintf(out, j ? ",%c:%zu" : "%c:%zu", W.of[net_reached(&n, c, j).at], net_reached(&n, c, j).depth);
+    fprintf(out, "%s writes=%c\n", k.n ? "" : "-", k.n ? W.of[net_reached(&n, c, net_next(&n, c)).at] : '_');
+    free(W.of);
     gone(&n);
 }
 
@@ -366,9 +389,7 @@ static void in_step(size_t d) {
         size_t d = net_reached(&n, c, j).depth;
         lo = d < lo ? d : lo, hi = d > hi ? d : hi;
     }
-    char line[128];
-    snprintf(line, sizeof line, "in_step ring=%zu sends=%zu places=%zu depths=%zu..%zu off_step=%zu", d, d * laps, k.n, lo, hi, off);
-    report(&n, line, "R");
+    report(&n, "R", "in_step ring=%zu sends=%zu places=%zu depths=%zu..%zu off_step=%zu", d, d * laps, k.n, lo, hi, off);
     gone(&n);
 }
 
@@ -379,27 +400,28 @@ static void in_step(size_t d) {
 static void listen(const char *text, size_t times, const char *prompt, size_t most) {
     Net n;
     net_init(&n, 1);
-    size_t W = net_ring(&n, 256, 0, 1), expected = 0, roads = 0, deepest = 0, wrote[64];
+    World W = world(&n);
+    size_t expected = 0, roads = 0, deepest = 0, *wrote = malloc(most * sizeof *wrote);
     size_t largest = 0, kept = 0;
     for (size_t t = 0; t <= times; t++)
         for (const char *ch = t < times ? text : prompt; *ch; ch++) {
-            size_t lying = net_place(&n, W, (unsigned char)*ch).lying, waiting = net_waiting(&n, W, (unsigned char)*ch);
+            size_t x = place(&n, &W, *ch), lying = net_place(&n, W.ring, x).lying, waiting = net_waiting(&n, W.ring, x);
             expected += waiting > 0;
             largest = lying + waiting + 1 > largest ? lying + waiting + 1 : largest;
-            net_hear(&n, W, (unsigned char)*ch);
+            net_hear(&n, W.ring, x);
         }
-    for (size_t j = 0; j < 256; j++) kept += net_place(&n, W, j).lying + net_waiting(&n, W, j);
+    for (size_t j = 0; j < n.ring[W.ring].len; j++) kept += net_place(&n, W.ring, j).lying + net_waiting(&n, W.ring, j);
     for (size_t c = 0; c < n.ncontacts; c++) {
         roads += net_wiring(&n, c).n > 0;
         for (size_t j = 0; j < net_wiring(&n, c).n; j++) deepest = net_reached(&n, c, j).depth > deepest ? net_reached(&n, c, j).depth : deepest;
     }
-    size_t w = net_write(&n, W, wrote, most);
-    char line[256];
-    int at = snprintf(line, sizeof line, "listen heard='%s'x%zu prompt='%s' expected=%zu largest=%zu roads=%zu deepest=%zu kept=%zu wrote='",
-                      text, times, prompt, expected, largest, roads, deepest, kept);
-    for (size_t j = 0; j < w; j++) line[at++] = (char)wrote[j];
-    line[at++] = '\'', line[at] = 0;
-    report(&n, line, "W");
+    size_t w = net_write(&n, W.ring, wrote, most);
+    char *said = malloc(w + 1);
+    for (size_t j = 0; j < w; j++) said[j] = W.of[wrote[j]];
+    said[w] = 0;
+    report(&n, "W", "listen heard='%s'x%zu prompt='%s' expected=%zu largest=%zu roads=%zu deepest=%zu kept=%zu wrote='%s'", text, times,
+           prompt, expected, largest, roads, deepest, kept, said);
+    free(W.of), free(wrote), free(said);
     gone(&n);
 }
 
@@ -408,58 +430,85 @@ static void listen(const char *text, size_t times, const char *prompt, size_t mo
 static void two_back(const char *prompt) {
     Net n;
     net_init(&n, 1);
-    size_t W = net_ring(&n, 256, 0, 1), wrote[12];
+    World W = world(&n);
+    size_t wrote[12];
     for (size_t t = 0; t < 4; t++)
-        for (const char *ch = "abcdbe"; *ch; ch++) net_hear(&n, W, (unsigned char)*ch);
-    for (const char *ch = prompt; *ch; ch++) net_hear(&n, W, (unsigned char)*ch);
-    size_t w = net_write(&n, W, wrote, 12);
+        for (const char *ch = "abcdbe"; *ch; ch++) net_hear(&n, W.ring, place(&n, &W, *ch));
+    for (const char *ch = prompt; *ch; ch++) net_hear(&n, W.ring, place(&n, &W, *ch));
+    size_t w = net_write(&n, W.ring, wrote, sizeof wrote / sizeof *wrote);
     fprintf(out, "two_back heard='abcdbe'x4 prompt='%s' wrote='", prompt);
-    for (size_t j = 0; j < w; j++) fputc((int)wrote[j], out);
+    for (size_t j = 0; j < w; j++) fputc(W.of[wrote[j]], out);
     fprintf(out, "'\n");
+    free(W.of);
     gone(&n);
 }
 
-/* Experiment 10 (proposed). A wide boundary of eight receptors, each a ring of 256 places whose brush the world sets, all at once each
- * frame: a bar moving right, the same bar moving left or mirrored, two bars crossing. She hears the frames `laps` times and the first
- * once more, then writes. Where a contact holding no place reaches is the experimenter's: its own receptor, its neighbours too, or
- * every receptor; one at a time in the receptors' order (`listed`), or outward, a distance at a moment, both ways at once. */
-enum { WIDEST = 1024 };                         /* the widest boundary a program here sets */
+/* Experiment 10 (proposed). A wide boundary of as many receptors as a frame is wide, each a ring whose brush the world sets, all at
+ * once each frame, and whose places are born as the world first sets them: a bar moving right, the same bar moving left or
+ * mirrored, two bars crossing. She hears the frames `laps` times and the first once more, then writes. Where a contact holding no
+ * place reaches is the experimenter's: its own receptor, its neighbours too, or every receptor; one at a time in the receptors'
+ * order (`listed`), or outward, a distance at a moment, both ways at once. */
 static const char *scope;
 static int together;
 
 static void spread(Net *n, size_t c, const size_t *r, const size_t *at, size_t w) {
-    size_t i = field_of(&n->contact, c, CONTACT_RING), lo = 0, hi = w, rr[WIDEST], aa[WIDEST];
+    size_t i = field_of(&n->contact, c, CONTACT_RING), lo = 0, hi = w;
     if (i != NONE && scope[0] == 'o') lo = i, hi = i + 1;
     if (i != NONE && scope[0] == 'n') lo = i ? i - 1 : 0, hi = i + 2 < w ? i + 2 : w;
-    for (size_t d = 0; d < w; d++) {               /* d receptors away; listed: every one alone, in order */
-        size_t m = 0;
-        for (size_t y = lo; y < hi; y++)
-            if (i == NONE || !together ? d == 0 : y + d == i || y == i + d) rr[m] = r[y], aa[m++] = at[y];
-        for (size_t j = 0; j < m && !together; j++) net_take(n, c, rr + j, aa + j, 1);
-        if (m && together) net_take(n, c, rr, aa, m);
-        if (i == NONE || !together) break;      /* listed: every place was taken at distance nought */
+    if (i == NONE || !together) {               /* every place at distance nought: listed, one at a time; or all at one moment */
+        if (together) net_take(n, c, r + lo, at + lo, hi - lo);
+        for (size_t y = lo; y < hi && !together; y++) net_take(n, c, r + y, at + y, 1);
+        return;
     }
+    for (size_t d = 0; d < w; d++) {               /* d receptors away, both ways at one moment */
+        size_t rr[2], aa[2], m = 0;
+        if (d <= i && i - d >= lo) rr[m] = r[i - d], aa[m++] = at[i - d];
+        if (d && i + d < hi) rr[m] = r[i + d], aa[m++] = at[i + d];
+        if (m) net_take(n, c, rr, aa, m);
+    }
+}
+
+/* The receptors born so far, each a boundary ring and the world's symbols for its places, and the places the world sets on them. A
+ * receptor is born where a frame is wider than the boundary has been. These networks hold no other ring, so receptor i is ring i. */
+typedef struct { World *w; size_t *r, *at, n, wcap, rcap, atcap; } Field;
+
+static void sees(Net *n, Field *f, const char *frame) {
+    size_t w = strlen(frame);
+    f->w = room_for(f->w, &f->wcap, w, sizeof *f->w), f->r = room_for(f->r, &f->rcap, w, sizeof *f->r);
+    f->at = room_for(f->at, &f->atcap, w, sizeof *f->at);
+    for (; f->n < w; f->n++) f->w[f->n] = world(n), f->r[f->n] = f->w[f->n].ring;
+    for (size_t i = 0; i < w; i++) f->at[i] = place(n, &f->w[i], frame[i]);
+    net_frame(n, f->r, f->at, w, spread);
+}
+
+static void unseen(Field *f) {
+    for (size_t i = 0; i < f->n; i++) free(f->w[i].of);
+    free(f->w), free(f->r), free(f->at);
+}
+
+static size_t places(const Net *n) {            /* the places of every ring: the most landings a frame she writes can hold */
+    size_t p = 0;
+    for (size_t r = 0; r < n->nrings; r++) p += n->ring[r].len;
+    return p;
 }
 
 static char frames[4][8][9];                    /* right, left, mirror, cross */
 
 static void wide(size_t s, const char *name, size_t laps, const char *kind, const char *writing) {
+    const size_t most = 8, w = strlen(frames[s][0]);
     Net n;
     net_init(&n, 1);
     scope = kind;
-    size_t r[8], at[8], heard = laps * 8 + 1, nf, wrote[64], size[8], fig = 0, on = 0, ahead = 0, held = 0;
-    for (size_t i = 0; i < 8; i++) r[i] = net_ring(&n, 256, 0, 1);
-    for (size_t t = 0; t < heard; t++) {
-        for (size_t i = 0; i < 8; i++) at[i] = (unsigned char)frames[s][t % 8][i];
-        net_frame(&n, r, at, 8, spread);
-    }
+    Field f = {0};
+    size_t heard = laps * 8 + 1, nf, *size = malloc(most * sizeof *size), fig = 0, on = 0, ahead = 0, held = 0;
+    for (size_t t = 0; t < heard; t++) sees(&n, &f, frames[s][t % 8]);
     size_t piles = n.piles;
     if (writing[0] == 's') {
-        Landing *f = malloc(8 * 8 * 256 * sizeof *f), *l = f;
-        nf = net_write_superposed(&n, 8, f, size);
+        Landing *frame = malloc(most * places(&n) * sizeof *frame), *l = frame;
+        nf = net_write_superposed(&n, most, frame, size);
         for (size_t t = 0; t < nf; l += size[t++])
             for (size_t e = 0; e < size[t]; e++) {
-                if (l[e].at != '#') continue;
+                if (f.w[l[e].ring].of[l[e].at] != '#') continue;
                 fig += l[e].count;
                 on += frames[s][(t + 1) % 8][l[e].ring] == '#' ? l[e].count : 0;
                 ahead += frames[s][(t + 2) % 8][l[e].ring] == '#' ? l[e].count : 0;
@@ -469,22 +518,25 @@ static void wide(size_t s, const char *name, size_t laps, const char *kind, cons
         fprintf(out, "wide %s laps=%zu reach=%s dealt=%s writing=superposed figure_on_truth=%zu/%zu figure_a_frame_early=%zu/%zu frames=%zu "
                "piles/frame=%llu/%zu waiting=%zu\n", name, laps, kind, together ? "together" : "listed", on, fig, ahead, fig, nf,
                (unsigned long long)piles, heard, held);
-        free(f);
+        free(frame);
     } else {
-        nf = net_write_frames(&n, r, 8, 8, writing[0] == 'm', wrote);
-        size_t right = 0, whole = 0, roads = 0, places = 0;
+        size_t *wrote = malloc(most * w * sizeof *wrote);
+        nf = net_write_frames(&n, f.r, w, most, writing[0] == 'm', wrote);
+        size_t right = 0, whole = 0, roads = 0, reached = 0;
         for (size_t t = 0; t < nf; t++) {
             size_t same = 0;
-            for (size_t i = 0; i < 8; i++) same += wrote[t * 8 + i] == (unsigned char)frames[s][(t + 1) % 8][i];
-            right += same, whole += same == 8;
+            for (size_t i = 0; i < w; i++) same += wrote[t * w + i] != NONE && f.w[i].of[wrote[t * w + i]] == frames[s][(t + 1) % 8][i];
+            right += same, whole += same == w;
         }
-        for (size_t c = 0; c < n.ncontacts; c++) roads += net_wiring(&n, c).n > 0, places += net_wiring(&n, c).n;
-        fprintf(out, "wide %s laps=%zu reach=%s writing=%s right=%zu/64 whole=%zu/8 roads=%zu places=%zu piles/frame=%llu/%zu wrote=", name, laps,
-               kind, writing, right, whole, roads, places, (unsigned long long)piles, heard);
+        for (size_t c = 0; c < n.ncontacts; c++) roads += net_wiring(&n, c).n > 0, reached += net_wiring(&n, c).n;
+        fprintf(out, "wide %s laps=%zu reach=%s writing=%s right=%zu/%zu whole=%zu/%zu roads=%zu places=%zu piles/frame=%llu/%zu wrote=", name,
+               laps, kind, writing, right, most * w, whole, most, roads, reached, (unsigned long long)piles, heard);
         for (size_t t = 0; t < nf && t < 3; t++)
-            for (size_t i = 0; i < 8; i++) fprintf(out, "%s%c", t && !i ? "|" : "", wrote[t * 8 + i] == NONE ? '_' : (char)wrote[t * 8 + i]);
+            for (size_t i = 0; i < w; i++) fprintf(out, "%s%c", t && !i ? "|" : "", wrote[t * w + i] == NONE ? '_' : f.w[i].of[wrote[t * w + i]]);
         fputc('\n', out);
+        free(wrote);
     }
+    free(size), unseen(&f);
     gone(&n);
 }
 
@@ -505,38 +557,78 @@ static void wides(void) {
             for (size_t k = 0; k < 3; k++) wide(then[s], names[then[s]], 8, kinds[k], "superposed");
 }
 
-/* How wide the step gets as the boundary widens (reference/SCALE.txt): a bar crossing w receptors, a grating moving over them. With a
- * width named (`scale W`, at most WIDEST), that width alone, and the time its frames took and its writing took, which no file holds. */
-static void scale(size_t from, size_t to, int timed) {
+/* A frame of the bar or the grating, w receptors wide, at moment t: the bar crosses them one a moment; the grating, two on and two
+ * off, moves one a moment. */
+static void stimulus(char *frame, size_t grating, size_t w, size_t t) {
+    for (size_t j = 0; j < w; j++) frame[j] = (grating ? (j + t) % 4 < 2 : j == t % w) ? '#' : '.';
+    frame[w] = 0;
+}
+
+static void scaled(const char *name, const Net *n, size_t piles, size_t segments, const char *at, size_t w) {
+    piles = n->piles - piles, segments = n->segments - segments;
+    fprintf(out, "scale %s receptors=%zu%s piles=%zu segments=%zu mean=%zu widest=%zu contacts=%zu\n", name, w, at, piles, segments,
+            segments ? piles / segments : 0, n->widest, n->ncontacts);
+}
+
+/* How wide the step gets as the boundary widens (reference/SCALE.txt): one network hears a world that widens, a receptor born at a
+ * time. At each width the world shows as many frames as it has receptors, then is one receptor wider; at the widest she writes with
+ * nothing picked. Each width's widest segment is read afresh. */
+static void scale(size_t widest) {
     scope = "near", together = 0;
-    static size_t r[WIDEST], at[WIDEST];
-    for (size_t w = from; w <= to; w *= 2)
-        for (size_t g = 0; g < 2; g++) {
-            Net n;
-            net_init(&n, 1);
-            n.regions = 1;
-            size_t period = g ? 8 : w, laps = g ? 4 : 2, size[8];
-            for (size_t i = 0; i < w; i++) r[i] = net_ring(&n, 256, 0, 1);
-            size_t t0 = now_ns(), c0 = __builtin_readcyclecounter();
-            for (size_t t = 0; t < period * laps + 1; t++) {
-                for (size_t j = 0; j < w; j++) at[j] = (g ? (j + t) % 4 < 2 : j == t % period) ? '#' : '.';
-                net_frame(&n, r, at, w, spread);
-            }
-            size_t t1 = now_ns();
-            Landing *f = malloc((size_t)8 * w * 256 * sizeof *f);
-            net_write_superposed(&n, 8, f, size);
-            size_t t2 = now_ns(), c2 = __builtin_readcyclecounter();
-            fprintf(out, "scale %s receptors=%zu laps=%zu piles=%llu segments=%llu mean=%llu widest=%llu", g ? "grating" : "bar", w, laps,
-                    (unsigned long long)n.piles, (unsigned long long)n.segments, (unsigned long long)(n.piles / n.segments),
-                    (unsigned long long)n.widest);
-            if (timed) {
-                fprintf(out, " hear_ns=%llu write_ns=%llu ms:", (unsigned long long)(t1 - t0), (unsigned long long)(t2 - t1));
-                for (size_t p = 0; p < NET_PHASES; p++) fprintf(out, "%s%s=%llu", p ? "," : "", net_phase[p], (unsigned long long)((unsigned __int128)n.spent[p] * (t2 - t0) / (c2 - c0 ? c2 - c0 : 1) / 1000000));
-            }
-            fputc('\n', out);
-            free(f);
-            net_free(&n);
+    const size_t most = 8;
+    char *frame = malloc(widest + 1);
+    for (size_t g = 0; g < 2; g++) {
+        Net n;
+        net_init(&n, 1);
+        n.regions = 1;
+        Field f = {0};
+        for (size_t w = 1; w <= widest; w++) {
+            size_t piles = n.piles, segments = n.segments;
+            n.widest = 0;
+            for (size_t t = 0; t < w; t++) stimulus(frame, g, w, t), sees(&n, &f, frame);
+            scaled(g ? "grating" : "bar", &n, piles, segments, "", w);
         }
+        size_t piles = n.piles, segments = n.segments, *size = malloc(most * sizeof *size);
+        Landing *l = malloc(most * places(&n) * sizeof *l);
+        n.widest = 0;
+        size_t nf = net_write_superposed(&n, most, l, size);
+        char written[32];
+        snprintf(written, sizeof written, " written=%zu", nf);
+        scaled(g ? "grating" : "bar", &n, piles, segments, written, widest);
+        free(l), free(size), unseen(&f);
+        net_free(&n);
+    }
+    free(frame);
+}
+
+/* A boundary born w receptors wide: the bar crossing them twice, the grating moving over them for 32 moments; then she writes with
+ * nothing picked. The time its frames took and its writing took, and each phase's, which no file holds. */
+static void timed(size_t w) {
+    scope = "near", together = 0;
+    const size_t most = 8;
+    char *frame = malloc(w + 1);
+    for (size_t g = 0; g < 2; g++) {
+        Net n;
+        net_init(&n, 1);
+        n.regions = 1;
+        Field f = {0};
+        size_t moments = g ? 33 : 2 * w + 1, *size = malloc(most * sizeof *size);
+        size_t t0 = now_ns(), c0 = __builtin_readcyclecounter();
+        for (size_t t = 0; t < moments; t++) stimulus(frame, g, w, t), sees(&n, &f, frame);
+        size_t t1 = now_ns();
+        Landing *l = malloc(most * places(&n) * sizeof *l);
+        net_write_superposed(&n, most, l, size);
+        size_t t2 = now_ns(), c2 = __builtin_readcyclecounter();
+        fprintf(out, "scale %s receptors=%zu moments=%zu piles=%llu segments=%llu mean=%llu widest=%llu hear_ns=%llu write_ns=%llu ms:",
+                g ? "grating" : "bar", w, moments, (unsigned long long)n.piles, (unsigned long long)n.segments,
+                (unsigned long long)(n.piles / (n.segments ? n.segments : 1)), (unsigned long long)n.widest, (unsigned long long)(t1 - t0),
+                (unsigned long long)(t2 - t1));
+        for (size_t p = 0; p < NET_PHASES; p++) fprintf(out, "%s%s=%llu", p ? "," : "", net_phase[p], (unsigned long long)((unsigned __int128)n.spent[p] * (t2 - t0) / (c2 - c0 ? c2 - c0 : 1) / 1000000));
+        fputc('\n', out);
+        free(l), free(size), unseen(&f);
+        net_free(&n);
+    }
+    free(frame);
 }
 
 /* Her state after the bar has crossed w receptors twice, to a store in `dir` and back (src/store): the octets it takes packed at
@@ -544,17 +636,14 @@ static void scale(size_t from, size_t to, int timed) {
  * frames as the one that never stopped. Times are the drive's and no file holds them. */
 static int stored(size_t w, const char *dir) {
     scope = "near", together = 0;
-    static size_t r[WIDEST], at[WIDEST];
-    char path[4096];
+    const size_t most = 8;
+    char path[4096], *frame = malloc(w + 1);
     snprintf(path, sizeof path, "%s/bar-%zu.store", dir, w);
     Net n, back;
     net_init(&n, 1);
     n.regions = 1;
-    for (size_t i = 0; i < w; i++) r[i] = net_ring(&n, 256, 0, 1);
-    for (size_t t = 0; t < 2 * w + 1; t++) {
-        for (size_t j = 0; j < w; j++) at[j] = j == t % w ? '#' : '.';
-        net_frame(&n, r, at, w, spread);
-    }
+    Field f = {0};
+    for (size_t t = 0; t < 2 * w + 1; t++) stimulus(frame, 0, w, t), sees(&n, &f, frame);
     size_t t0 = now_ns(), octets = net_store(&n, path), t1 = now_ns();
     net_load(&back, path);
     size_t t2 = now_ns(), words = 0, packed = 0;
@@ -568,20 +657,21 @@ static int stored(size_t w, const char *dir) {
         words += k * octets, packed += (k * width + CHAR_BIT - 1) / CHAR_BIT;
     }
     store_end(s);
-    Landing *f = malloc((size_t)16 * w * 256 * sizeof *f);
-    size_t size[16], m = net_write_superposed(&n, 8, f, size), mb = net_write_superposed(&back, 8, f + (size_t)8 * w * 256, size + 8);
+    size_t room = most * places(&n), *size = malloc(2 * most * sizeof *size);
+    Landing *l = malloc(2 * room * sizeof *l);
+    size_t m = net_write_superposed(&n, most, l, size), mb = net_write_superposed(&back, most, l + room, size + most);
     size_t same = m == mb;
     for (size_t t = 0, e = 0; same && t < m; e += size[t], t++) {
-        same = size[t] == size[8 + t];
+        same = size[t] == size[most + t];
         for (size_t i = 0; same && i < size[t]; i++) {
-            const Landing *a = f + e + i, *b = f + (size_t)8 * w * 256 + e + i;
+            const Landing *a = l + e + i, *b = l + room + e + i;
             same = a->ring == b->ring && a->at == b->at && a->count == b->count;
         }
     }
     fprintf(out, "store bar receptors=%zu contacts=%zu reaches=%zu octets=%llu values=%llu words=%llu write_ns=%llu read_ns=%llu same=%zu\n", w,
             n.ncontacts, n.nreach, (unsigned long long)octets, (unsigned long long)packed, (unsigned long long)words,
             (unsigned long long)(t1 - t0), (unsigned long long)(t2 - t1), same);
-    free(f);
+    free(l), free(size), free(frame), unseen(&f);
     net_free(&n), net_free(&back);
     return !same;
 }
@@ -602,17 +692,17 @@ int main(int argc, char **argv) {
     }
     if (argc > 1 && !strncmp(argv[1], "trip=", 5)) net_trip = argv[1] + 5, argc--, argv++; /* every network to a store and back */
     if (argc == 4 && !strcmp(argv[1], "store")) {
-        size_t w = (size_t)atoi(argv[2]);
-        if (w < 1 || w > WIDEST) return fprintf(stderr, "store: a width from 1 to %d\n", WIDEST), 2;
+        size_t w = (size_t)strtoull(argv[2], NULL, 10);
+        if (w < 1) return fprintf(stderr, "store: a width of one receptor or more\n"), 2;
         return stored(w, argv[3]);
     }
     if (argc == 2 && !strcmp(argv[1], "time")) { deposit_time(); return 0; }
     if (argc == 2 && !strcmp(argv[1], "wide")) { wides(); return 0; }
-    if (argc == 2 && !strcmp(argv[1], "scale")) { scale(8, 32, 0); return 0; }
+    if (argc == 2 && !strcmp(argv[1], "scale")) { scale(20); return 0; }  /* the widest the reference derives in seconds */
     if (argc == 3 && !strcmp(argv[1], "scale")) {
-        size_t w = (size_t)atoi(argv[2]);
-        if (w < 1 || w > WIDEST) return fprintf(stderr, "scale: a width from 1 to %d\n", WIDEST), 2;
-        scale(w, w, 1);
+        size_t w = (size_t)strtoull(argv[2], NULL, 10);
+        if (w < 1) return fprintf(stderr, "scale: a width of one receptor or more\n"), 2;
+        timed(w);
         return 0;
     }
     carriers_only = argc == 2 && !strcmp(argv[1], "carriers");
@@ -625,12 +715,9 @@ int main(int argc, char **argv) {
     for (size_t K = 10; K <= 1000; K *= 10) EACH(deposit(K));
     const char *text = "copy this string whole, please.", *other = "A SECOND STRING, AS LONG AS IT.";
     if (!carriers_only) {
-        char got[256];
-        EACH(address(got, text, 0, 0, ""), fprintf(out, "address whole='%s'\n", got));
-        EACH(address(got, text, 1, 0, ""), fprintf(out, "address reversed='%s'\n", got));
-        EACH(address(got, "0123456789012345678901234567890123456789", 0, 0, ""), fprintf(out, "address forty_on_35='%s'\n", got));
-        EACH(address(got, text, 0, 0, other), fprintf(out, "address once_then_another='%s'\n", got));
-        EACH(address(got, text, 0, 1, other), fprintf(out, "address twice_then_another='%s'\n", got));
+        EACH(address("whole", text, 0, 0, "")), EACH(address("reversed", text, 1, 0, ""));
+        EACH(address("forty_on_35", "0123456789012345678901234567890123456789", 0, 0, ""));
+        EACH(address("once_then_another", text, 0, 0, other)), EACH(address("twice_then_another", text, 0, 1, other));
         static const size_t l1[] = {7, 7, 7}, l2[] = {5, 5, 5}, l3[] = {10, 10}, l4[] = {6, 6, 6, 6}, l5[] = {5, 7, 9}, l6[] = {4, 6};
         EACH(loops(l1, 3)), EACH(loops(l2, 3)), EACH(loops(l3, 2)), EACH(loops(l4, 4)), EACH(loops(l5, 3)), EACH(loops(l6, 2));
         EACH(boundary("bbbbcccccccc", 1)), EACH(boundary("bbbbbbcccccc", 1)), EACH(boundary("bbbcbcbcbcbc", 2));
