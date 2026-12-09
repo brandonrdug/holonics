@@ -124,7 +124,6 @@ class Net:
         self.d, self.brush, self.start = {}, {}, {}
         self.out = {}                         # (place, the contact a count came by, or None) -> the road it goes on by
         self.rest = defaultdict(int)          # counts lying on a place that belong to no contact's wait
-        self.stray = defaultdict(int)         # counts that landed on the boundary where the world did not come: no road of their own
         self.contacts = []
         self.queue = deque()                  # piles in flight, taken in the order they left
         self.pending = []                     # landings on the boundary, judged when the world's brush next comes
@@ -165,14 +164,15 @@ class Net:
             self.out[(src, into)] = c
         return c
 
-    def lose_way(self, x):
-        """At the boundary a count that landed where the world did not come has lost its road: it waits there as a plain count."""
+    def refract(self, x):
+        """At the boundary a count that landed where the world did not come is carried to where it came, keeping its road: the
+        world's setting bends her signal onto its own, and nothing is lost or made."""
         for c, landed, _ in self.pending:
             for p, k in landed.items():
                 if p[0] == x[0] and p != x:
                     k = min(k, c.wait.get(p, 0))
                     c.wait[p] -= k
-                    self.stray[p] += k
+                    c.wait[x] += k
 
     def judge(self, c, landed, x, heard=0, reach=None):
         """Lines 5 and 6 for the one contact c, whose counts landed on `landed` when the brush of x's ring came to x. Under `heard`,
@@ -227,7 +227,7 @@ class Net:
     def world_sets(self, x):
         """The world sets the boundary's brush on x: the landings that waited for it are judged. Under `heard` a landing on another
         symbol waits to be judged until the world comes to it."""
-        self.lose_way(x)
+        self.refract(x)
         keep = []
         for c, landed, t in self.pending:
             if self.rule != "heard":
@@ -250,7 +250,7 @@ class Net:
         road's contact (whether it reaches, and how deep), and `emit` where a pile goes; both default to the contact and the queue as
         they stand."""
         look = look or view
-        plain = self.rest.pop(x, 0) + self.stray.pop(x, 0)
+        plain = self.rest.pop(x, 0)
         piles = {}
         for c in self.contacts:
             k = c.wait.get(x, 0)
@@ -367,8 +367,9 @@ class Net:
         self.run()
 
     def hear(self, ch):
-        """Listening. The world sets the boundary's brush on a symbol, which judges the landings that waited for it, and one new
-        count enters there. What waited on the symbol meets it and goes on with it. A symbol whose place holds no road keeps its
+        """Listening. The world sets the boundary's brush on a symbol: her counts that landed on another symbol are carried to it,
+        keeping their roads, the landings are judged, and one new count enters there. What waited on the symbol meets it and goes on
+        with it. A symbol whose place holds no road keeps its
         pile and reaches where the world next sets the brush (line 6: a rest that holds a pile takes its first contact)."""
         x = self.place(WORLD, ch)
         self.world_sets(x)
@@ -387,7 +388,7 @@ class Net:
         """A wide boundary: the world sets the brush of every receptor at once, on xs. Each landing that waited is judged on its own
         receptor; a contact left holding no place reaches, after the last receptor, the places `scope` names for it."""
         for x in xs:
-            self.lose_way(x)
+            self.refract(x)
         for c, landed, _ in self.pending:
             for x in xs:
                 self.judge(c, landed, x, reach=())
@@ -433,7 +434,7 @@ class Net:
                 break
             for x in xs:
                 if x:
-                    self.lose_way(x)
+                    self.refract(x)
             self.firsts, self.pending, self.since = {}, [], defaultdict(int)
             frames.append("".join(self.symbol(x) if x else "_" for x in xs))
             for x in xs:
@@ -613,11 +614,11 @@ def listen(text, times, prompt, rule="steady", most=24):
     expected = largest = 0
     for ch in text * times + prompt:
         x = n.place(WORLD, ch)
-        waiting = sum(c.wait.get(x, 0) for c in n.contacts) + n.stray.get(x, 0)
+        waiting = sum(c.wait.get(x, 0) for c in n.contacts)
         expected += waiting > 0
         largest = max(largest, n.rest.get(x, 0) + waiting + 1)
         n.hear(ch)
-    kept = sum(n.rest.values()) + sum(n.stray.values()) + sum(sum(c.wait.values()) for c in n.contacts)
+    kept = sum(n.rest.values()) + sum(sum(c.wait.values()) for c in n.contacts)
     roads = [c for c in n.contacts if c.order]
     deepest = max((d for c in roads for d in c.depth.values()), default=0)
     return (f"listen heard={text!r}x{times} prompt={prompt!r} expected={expected} largest={largest} roads={len(roads)} "
@@ -784,7 +785,7 @@ def carriers():
             continue
         n = NETS[-1]
         depths = [d for c in n.contacts for d in c.depth.values()]
-        piles = list(n.rest.values()) + list(n.stray.values()) + [k for c in n.contacts for k in c.wait.values()]
+        piles = list(n.rest.values()) + [k for c in n.contacts for k in c.wait.values()]
         kept = sum(piles)
         print(f"carriers {' '.join(words[:3])[:48]} windings={windings(n) or '-'} deepest_width={max(depths, default=0).bit_length()} "
               f"pile_width={max(piles, default=0).bit_length()} kept_width={kept.bit_length()}")

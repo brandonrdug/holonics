@@ -609,7 +609,7 @@ void net_settle(Net *n, size_t r, size_t at) { settle(&n->ring[r], at); }
 
 size_t net_waiting(const Net *n, size_t r, size_t at) {
     const Ring *g = &n->ring[r];
-    size_t k = field_of(&g->place, at, PLACE_STRAY);
+    size_t k = 0;
     for (size_t w = field_of(&g->place, at, PLACE_WAIT); w != NONE; w = field_of(&g->wait, w, WAIT_NEXT))
         HELD_ADD(&k, k, field_of(&g->wait, w, WAIT_COUNT), "the counts on a place");
     return k;
@@ -617,7 +617,7 @@ size_t net_waiting(const Net *n, size_t r, size_t at) {
 
 Place net_place(const Net *n, size_t r, size_t at) {
     const Records *p = &n->ring[r].place;
-    return (Place){field_of(p, at, PLACE_LYING), field_of(p, at, PLACE_STRAY), field_of(p, at, PLACE_OUT), field_of(p, at, PLACE_SINCE),
+    return (Place){field_of(p, at, PLACE_LYING), field_of(p, at, PLACE_OUT), field_of(p, at, PLACE_SINCE),
                    field_of(p, at, PLACE_WAIT), field_of(p, at, PLACE_ROAD), field_of(p, at, PLACE_ROADS)};
 }
 
@@ -796,13 +796,13 @@ static void put_roads(Ring *g, size_t at, const Road *made, size_t m) {
 static void meet(Net *n, Core *h, size_t r, size_t at, size_t born) {
     Ring *g = &n->ring[r];
     Records *x = &g->place, *w = &g->wait;
-    if (!field_of(x, at, PLACE_LYING) && !field_of(x, at, PLACE_STRAY) && field_of(x, at, PLACE_WAIT) == NONE) return;
+    if (!field_of(x, at, PLACE_LYING) && field_of(x, at, PLACE_WAIT) == NONE) return;
     settle(g, at);
     size_t roads = field_of(x, at, PLACE_ROADS), base = field_of(x, at, PLACE_ROAD), plain, ng = 0, e = 0; /* the waits and the
                                                   * roads both in their contacts' order: one walk */
     h->nmade = 0;
-    HELD_ADD(&plain, field_of(x, at, PLACE_LYING), field_of(x, at, PLACE_STRAY), "a plain pile");
-    field_put(x, at, PLACE_LYING, 0), field_put(x, at, PLACE_STRAY, 0);
+    plain = field_of(x, at, PLACE_LYING);
+    field_put(x, at, PLACE_LYING, 0);
     size_t first = field_of(x, at, PLACE_WAIT), last = NONE;
     for (size_t v = first, next; v != NONE; last = v, v = next) {
         const span *rec = record_at(w, v);
@@ -867,17 +867,17 @@ void net_judge(Net *n, size_t c, const Landing *l, size_t nl, size_t r, size_t a
     else judge_one(n, c, l, nl, r, at);
 }
 
-/* At the boundary a count that landed where the world did not come has lost its road: it waits there as a plain count. With r
- * NONE, on every ring the world set in the frame just heard, where its brush stands. */
-static void stray(Net *n, size_t c, Landing l) {    /* c's counts that landed at l and wait there lose their road */
-    Records *x = &n->ring[l.ring].place, *pool = &n->ring[l.ring].wait;
+/* At the boundary a count that landed where the world did not come is carried to where it came, keeping its road: the world's
+ * setting bends her signal onto its own, and nothing is lost or made. With r NONE, on every ring the world set in the frame just
+ * heard, to where its brush stands. */
+static void refracted(Net *n, size_t c, Landing l, size_t to) {    /* c's counts that landed at l and wait there go to `to` */
+    Ring *g = &n->ring[l.ring];
     size_t left = l.count;
-    for (size_t w = field_of(x, l.at, PLACE_WAIT); w != NONE && left; w = field_of(pool, w, WAIT_NEXT))
-        if (field_of(pool, w, WAIT_FROM) == c) {
-            size_t has = field_of(pool, w, WAIT_COUNT), k = left < has ? left : has, sum;
-            field_put(pool, w, WAIT_COUNT, has - k), left -= k;
-            HELD_ADD(&sum, field_of(x, l.at, PLACE_STRAY), k, "a stray pile");
-            field_put(x, l.at, PLACE_STRAY, sum);
+    for (size_t w = field_of(&g->place, l.at, PLACE_WAIT); w != NONE && left; w = field_of(&g->wait, w, WAIT_NEXT))
+        if (field_of(&g->wait, w, WAIT_FROM) == c) {
+            size_t has = field_of(&g->wait, w, WAIT_COUNT), k = left < has ? left : has;
+            field_put(&g->wait, w, WAIT_COUNT, has - k), left -= k;
+            wait_on(g, to, c, k);
         }
 }
 
@@ -888,18 +888,18 @@ static bool landed_since(Ring *g, Landing l) { /* her counts landed at l: whethe
     return !since;
 }
 
-static void lose_way(Net *n, size_t r, size_t at) {
+static void refract(Net *n, size_t r, size_t at) {
     for (size_t j = 0; j < n->npend; j++)
         for (size_t e = n->pend[j].from; e < n->pend[j].from + n->pend[j].n; e++) {
             const Ring *g = &n->ring[n->pool[e].ring];
             if (r == NONE ? g->heard != n->frames || n->pool[e].at == g->brush : n->pool[e].ring != r || n->pool[e].at == at) continue;
-            stray(n, n->pend[j].contact, n->pool[e]);
+            refracted(n, n->pend[j].contact, n->pool[e], r == NONE ? g->brush : at);
         }
 }
 
 /* The same when the world sets a frame, on the cores: each takes a run of the pending, and sends a landing whose ring the world set
- * elsewhere to the core that holds the ring, which takes them in the order they came. A wait loses the same counts in any order. */
-static void lose_part(void *ctx, size_t t, size_t from, size_t to) {
+ * elsewhere to the core that holds the ring, which carries them in the order they came. A wait gives up the same counts in any order. */
+static void refract_part(void *ctx, size_t t, size_t from, size_t to) {
     Net *n = ctx;
     Core *h = &n->core[t];
     if (!h->box) {
@@ -916,12 +916,12 @@ static void lose_part(void *ctx, size_t t, size_t from, size_t to) {
         }
 }
 
-static void stray_part(void *ctx, size_t t, size_t from, size_t to) {
+static void refracted_part(void *ctx, size_t t, size_t from, size_t to) {
     Net *n = ctx;
     (void)from, (void)to;
     for (size_t u = 0; u < n->ncores; u++) {
         Box *b = n->core[u].box ? &n->core[u].box[t] : NULL;
-        for (size_t e = 0; b && e < b->n; e++) stray(n, b->bound[e].contact, b->bound[e].l);
+        for (size_t e = 0; b && e < b->n; e++) refracted(n, b->bound[e].contact, b->bound[e].l, n->ring[b->bound[e].l.ring].brush);
         if (b) b->n = 0;
     }
 }
@@ -951,7 +951,7 @@ static void fresh(Net *n) {     /* the world sets the boundary or lets it go: wh
 
 void net_world_sets(Net *n, size_t r, size_t at) {
     n->ring[r].brush = at;
-    lose_way(n, r, at);
+    refract(n, r, at);
     for (size_t j = 0; j < n->npend; j++) net_judge(n, n->pend[j].contact, n->pool + n->pend[j].from, n->pend[j].n, r, at);
     n->npend = n->npool = 0;
 }
@@ -1089,7 +1089,7 @@ static int by_turn(const void *p, const void *q) {
 }
 
 const char *const net_phase[NET_PHASES] = {"queue", "deal", "boundary", "pend", "judge", "meet", "leave",
-                                           "lose", "group", "wear", "reach", "frame_meet", "commit"};
+                                           "refract", "group", "wear", "reach", "frame_meet", "commit"};
 
 static size_t cycles(void) { return __builtin_readcyclecounter(); } /* the processor's own count of its time */
 
@@ -1618,9 +1618,9 @@ void net_frame(Net *n, const size_t *r, const size_t *at, size_t w, Spread *spre
     size_t t = cycles();
     HELD_ADD(&n->frames, n->frames, 1u, "the frames heard");
     for (size_t i = 0; i < w; i++) n->ring[r[i]].brush = at[i], n->ring[r[i]].heard = n->frames;
-    crew_run(n->crew, n->npend, lose_part, n);
-    crew_run(n->crew, n->ncores, stray_part, n);
-    spent(n, NET_LOSE, &t);
+    crew_run(n->crew, n->npend, refract_part, n);
+    crew_run(n->crew, n->ncores, refracted_part, n);
+    spent(n, NET_REFRACT, &t);
     n->order = room_for(n->order, &n->ordercap, n->npend, sizeof *n->order);
     keys(n, n->npend, n->ncontacts);
     size_t groups = 0;                              /* the pending landings by contact, each contact's in the order they pended */
@@ -1696,7 +1696,7 @@ size_t net_write_frames(Net *n, const size_t *r, size_t w, size_t most, size_t b
         }
         if (!any) break;
         for (size_t i = 0; i < w; i++)
-            if (x[i] != NONE) lose_way(n, r[i], x[i]);
+            if (x[i] != NONE) refract(n, r[i], x[i]);
         fresh(n);
         n->npend = n->npool = 0;
         for (size_t i = 0; i < w; i++)

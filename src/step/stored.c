@@ -69,7 +69,7 @@ size_t net_store(Net *n, const char *path) {
     ALL(s, "ring.waits", R, waits), ALL(s, "ring.spare", R, spare), ALL(s, "ring.roads", R, roads);
     PUT(s, "wait.from", wait, nw, from), PUT(s, "wait.count", wait, nw, count), PUT(s, "wait.next", wait, nw, next);
     PUT(s, "road.into", road, nr, into), PUT(s, "road.out", road, nr, out);
-    PUT(s, "place.lying", place, P, lying), PUT(s, "place.stray", place, P, stray), PUT(s, "place.out", place, P, out);
+    PUT(s, "place.lying", place, P, lying), PUT(s, "place.out", place, P, out);
     PUT(s, "place.since", place, P, since), PUT(s, "place.wait", place, P, wait), PUT(s, "place.road", place, P, road);
     PUT(s, "place.roads", place, P, roads);
     ALL(s, "contact.ring", C, cf + CONTACT_RING * C), ALL(s, "contact.turn", C, cf + CONTACT_TURN * C);
@@ -117,7 +117,7 @@ size_t net_load(Net *n, const char *path) {
     GET(s, "road.into", road, nr, into), GET(s, "road.out", road, nr, out);
     size_t P = store_count(s, "place.lying"), C = store_count(s, "contact.ring");
     Place *place = pool(P, sizeof *place);
-    GET(s, "place.lying", place, P, lying), GET(s, "place.stray", place, P, stray), GET(s, "place.out", place, P, out);
+    GET(s, "place.lying", place, P, lying), GET(s, "place.out", place, P, out);
     GET(s, "place.since", place, P, since), GET(s, "place.wait", place, P, wait), GET(s, "place.road", place, P, road);
     GET(s, "place.roads", place, P, roads);
     for (size_t r = 0, a = 0, b = 0, c = 0, p = 0; r < R; r++) {  /* each ring's records, each field as wide as what it holds */
@@ -127,7 +127,7 @@ size_t net_load(Net *n, const char *path) {
         records_add(&g->place, g->len), records_add(&g->wait, waits[r]), records_add(&g->road, roads[r]), g->spare = spare[r];
         for (size_t j = 0; j < g->len; j++) {
             Place x = place[p + j];
-            size_t v[PLACE_FIELDS] = {x.lying, x.stray, x.out, x.since, x.wait, x.road, x.roads};
+            size_t v[PLACE_FIELDS] = {x.lying, x.out, x.since, x.wait, x.road, x.roads};
             for (size_t f = 0; f < PLACE_FIELDS; f++) field_put(&g->place, j, f, v[f]);
         }
         for (size_t e = 0; e < waits[r]; e++)
