@@ -29,15 +29,24 @@ brackets.
    sent, paired with what came back, signed by the direction of the turn, with no square and no normalization, carried by the
    shares themselves, so there is no tape. [reference, beside the collapse: held strings stay whole; the books after 15,000
    symbols 37.5 in a hundred against 40.4]
-6. **Founding** (sheaf, gluing, quotient). Two roads are one where their counts close the same loop and stay apart where they do
-   not. A trie splits roads by their past only, so paths that differ by a symbol share nothing and she recites; gluing roads
-   that agree over one step aliases. [being derived]
+6. **Founding** (sheaf, gluing, quotient, units, classes). A trie splits roads by their past only, so paths that differ by a
+   symbol share nothing and she recites; gluing roads that agree over one step aliases; sparse roads cannot be compared, since one
+   observation is a vertex of the simplex. Units and classes are where comparison is graded. A unit ends where the width of her
+   face peaks, the number of different symbols that have followed where she is (Harris's branching): on the novel's first
+   200,000 symbols the peaks fall at 99 in a hundred word ends and inside long words at their syllables ("Mrs|. Hurst |an|d
+   Mis|s Bin|gle|y bo|th cried out again|st"); contexts resolved from their shorter ones cut 0.55 times a symbol, mostly inside
+   words. Between dense units the cross ratio is graded (Hilbert's distance): joined closest first with no class count, frequent
+   words of the books form months, numbers, He/She/It/This, was/did/does, the/some/any/a, and the prepositions. Each class level
+   is a prior for the finer one; mixed as competitors they write salad. [twins; being built]
 7. **Induction** (conservation from step to step). Shares move only where the world turns them, and depth only where shares moved,
    so a change spreads along every road it touches with no rule at each place.
 8. **Births** (rings, passages, timing). A ring is born beside the boundary where a symbol's waits repeat at one spacing, its
    length that spacing. [reference scratch: held strings whole from three hearings; C next]
 9. **Inner rings** (clocks, carries, loops). Lines 2 to 6, agreement a steady distance. [built]
-10. **Writing.** The world lets go and nothing is picked. [built]
+10. **Writing.** The world lets go and nothing is picked. [built] A walk at the golden ratio over a distribution (each moment the
+   cumulative read at the fractional part of t/φ, exact in whole numbers) makes a table of six symbols write real words in new
+   orders. On her it writes what the largest pile writes: nearly all her counts ride one road, since nothing limits what a road
+   passes. A face passing only what its area admits, the excess returned along its road, is item 4's friction. [being derived]
 11. **Two surfaces.** The processor keeps the piles and the learning; the card sweeps the waiting counts. [built]
 
 She is judged on the whole, on prose, after hearing enough of it to judge, by her writes and by how much of them is verbatim.
