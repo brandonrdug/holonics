@@ -233,12 +233,10 @@ class Level:
         return x
 
     def width(self):
-        """How many different symbols have followed where she is: at the deepest passage the tree chart holds."""
+        """How many different symbols have followed where she is, summed over every depth of her passage the tree chart
+        holds: the deepest cell alone cuts fragments, the sum over depths cuts words and syllables."""
         past = tuple(self.past)
-        for k in range(len(past), -1, -1):
-            if past[:k] in self.store:
-                return len(self.store[past[:k]])
-        return 0
+        return sum(len(self.store[past[:k]]) for k in range(len(past) + 1) if past[:k] in self.store)
 
 
 class Machine:
