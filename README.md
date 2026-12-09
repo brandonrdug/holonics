@@ -26,9 +26,9 @@ Training is paused. This section is the one place the state is kept; it is rewri
   births can bring (still open). Every row since came from task routines beside the step (navigators, a calculator,
   parsers, a tokenizer, a key table: 1,163 of 1,185 rows), which left `main` on December 8 (whole at `9bd74b74c` and
   `a8b944df6`). Their rows are not hers.
-- **On prose** (the books' first million symbols) she names the next symbol 46 times in a hundred, 24 before a missed count
-  kept its road; a table of the last successor after three symbols names 43, after four 47. After "I was " she wrote
-  "noto be eare not hal advantages in the y".
+- **On prose** (the books' first million symbols) she names the next symbol 53 times in a hundred; a table of the last
+  successor after four symbols, 47. After "I was " she wrote "not found very different kind of nothing : I
+  must have been felt at Mogador": the books' pieces, joined.
 - **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem. Of 177 of its strongest theorems on
   the machine's mechanisms, 25 carry an argument of their own.
 - **The tree was cut on December 6** from 16,328 files to 2,269. What left (records, papers, 60 guides, 130 rulers) is whole at

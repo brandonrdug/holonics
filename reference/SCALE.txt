@@ -18,7 +18,7 @@ scale bar receptors=17 piles=13936 segments=17 mean=819 widest=956 contacts=1528
 scale bar receptors=18 piles=17639 segments=18 mean=979 widest=1175 contacts=19755
 scale bar receptors=19 piles=22290 segments=19 mean=1173 widest=1391 contacts=25208
 scale bar receptors=20 piles=27491 segments=20 mean=1374 widest=1581 contacts=31759
-scale bar receptors=20 written=8 piles=12922 segments=8 mean=1615 widest=1723 contacts=31759
+scale bar receptors=20 written=8 piles=11095 segments=8 mean=1386 widest=1572 contacts=34840
 scale grating receptors=1 piles=0 segments=0 mean=0 widest=0 contacts=1
 scale grating receptors=2 piles=2 segments=2 mean=1 widest=1 contacts=5
 scale grating receptors=3 piles=8 segments=3 mean=2 widest=4 contacts=19
@@ -39,4 +39,4 @@ scale grating receptors=17 piles=12962 segments=17 mean=762 widest=863 contacts=
 scale grating receptors=18 piles=14165 segments=18 mean=786 widest=1067 contacts=17468
 scale grating receptors=19 piles=14971 segments=19 mean=787 widest=1239 contacts=22340
 scale grating receptors=20 piles=22005 segments=20 mean=1100 widest=1380 contacts=27891
-scale grating receptors=20 written=8 piles=11527 segments=8 mean=1440 widest=1497 contacts=27891
+scale grating receptors=20 written=8 piles=7629 segments=8 mean=953 widest=1175 contacts=30532
