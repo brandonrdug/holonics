@@ -1401,25 +1401,6 @@ void net_hear(Net *n, size_t r, size_t at) {
     net_round_trip(n);
 }
 
-/* Writing. The world lets the brush go. The first of her counts to land sets it, and that symbol goes on as a heard symbol does,
- * without a new count. Nothing at the boundary is judged. She stops at a symbol whose pile stays. */
-size_t net_write(Net *n, size_t r, size_t *out, size_t most) {
-    size_t w = 0;
-    while (w < most && n->ring[r].first != NONE) {
-        size_t at = n->ring[r].first;
-        lose_way(n, r, at);
-        fresh(n);
-        n->npend = n->npool = 0;
-        n->ring[r].brush = at;
-        out[w++] = at;
-        net_meet(n, r, at);
-        net_run(n);
-        net_round_trip(n);
-    }
-    n->npend = n->npool = 0;
-    return w;
-}
-
 /* A wide boundary. The world sets every ring of r at once: each landing that waited is judged on its own ring, and a contact left
  * holding no place reaches, after the last of them, where `spread` says. One count enters on each, and what waited there goes on. */
 /* The pending grouped by contact, each core a run: the keys; then, sorted, each entry's place and where each contact's run starts. */
@@ -1727,7 +1708,11 @@ size_t net_write_frames(Net *n, const size_t *r, size_t w, size_t most, size_t b
     return f;
 }
 
-size_t net_write_superposed(Net *n, size_t most, Landing *frame, size_t *size) {
+/* Writing. The world lets every boundary brush go, and nothing sets one: every place her counts landed on since the last moment
+ * meets, each with its own counts, each count by the road it came by, and they go on together without a new count. A moment
+ * written is her counts on each place of each boundary ring (`frame` holds them, `size` how many each moment has). Nothing at the
+ * boundary is judged and no count loses its road. She stops when none of her counts lands on the boundary. Returns the moments. */
+size_t net_write(Net *n, size_t most, Landing *frame, size_t *size) {
     size_t f = 0;
     for (; f < most && n->nseen; f++) {
         size_t m = n->nseen;
