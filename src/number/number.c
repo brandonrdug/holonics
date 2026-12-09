@@ -98,6 +98,19 @@ void count_difference(Count *z, Way *way, const Count *a, const Count *b) {
     trim(&s), take(z, &s);
 }
 
+/* A meeting: the lesser half leaves both halves and goes to heat twice, so fore, back and heat together are what came. */
+void pair_meet(Pair *p, Count *heat) {
+    const Count *less = count_order(&p->fore, &p->back) == BELOW ? &p->fore : &p->back;
+    count_add(heat, heat, less), count_add(heat, heat, less);
+    Count d = {0};
+    Way way;
+    count_difference(&d, &way, &p->fore, &p->back);
+    count_free(&p->fore), count_free(&p->back);
+    if (way == ABOVE) p->fore = d; else p->back = d;
+}
+
+void pair_free(Pair *p) { count_free(&p->fore), count_free(&p->back); }
+
 /* A product: every place of a by every place of b; the widths add. */
 void count_multiply(Count *z, const Count *a, const Count *b) {
     Count s = {0};

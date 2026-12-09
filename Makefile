@@ -24,7 +24,7 @@ KERNELS  := $(wildcard src/*/*.card.c)
 LIB      := $(wildcard src/*/*.c)
 HEADERS  := $(wildcard src/*/*.h)
 IMAGES   := $(addprefix build/card/,$(notdir $(KERNELS:.card.c=.ptx)))
-PROGRAMS := experiments numbers machine
+PROGRAMS := experiments numbers machine medium
 
 vpath %.card.c $(sort $(dir $(KERNELS)))
 
@@ -94,6 +94,9 @@ check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) build/threaded/expe
 	python3 reference/numbers.py | diff - reference/NUMBERS.txt
 	build/numbers | diff - reference/NUMBERS.txt
 	build/sanitized/numbers | diff - reference/NUMBERS.txt
+	python3 -I reference/medium.py | diff - reference/MEDIUM.txt
+	build/medium | diff - reference/MEDIUM.txt
+	build/sanitized/medium | diff - reference/MEDIUM.txt
 	python3 -I reference/machine.py strings | diff - reference/MACHINE.txt
 	build/machine strings | diff - reference/MACHINE.txt
 	build/sanitized/machine strings | diff - reference/MACHINE.txt

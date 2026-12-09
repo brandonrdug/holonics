@@ -22,6 +22,8 @@ typedef struct { span *limb; size_t n, cap; } Count; /* n places of radix 2^SPAN
 typedef enum { BELOW, SAME, ABOVE } Way;              /* which way one count lies from another */
 typedef enum { PATH, RING, TWIST } Edge;              /* the closing of n places: Z/2^n, Z/(2^n - 1), Z/(2^n + 1) */
 typedef struct { size_t d, at; Count turns; } Turning;   /* a ring of d places: where it stands, and how many times it has gone round */
+typedef struct { Count fore, back; } Pair;               /* the two halves on one place; neither is the sign: which is left after a
+                                                          * meeting is the way the pair lay */
 
 void count_free(Count *x);
 void count_of(Count *x, size_t v);
@@ -46,6 +48,9 @@ void residues_of(size_t *r, const Count *x, const size_t *m, size_t k);         
 void residues_join(Count *x, const size_t *r, const size_t *m, size_t k);          /* the one count below the rings' product with those residues */
 
 void turning_step(Turning *g, size_t stride);              /* stride places on: the turns made are counted, not dropped */
+
+void pair_meet(Pair *p, Count *heat);   /* the halves annihilate: each loses the lesser, and heat takes the pair that met, twice it */
+void pair_free(Pair *p);
 
 /* Registers: a count held for a moment in the register of the medium the code runs on, a size on the processor and a word on the
  * card. A register's steps hand back what it would drop: a sum that does not fit is refused, which stops the program and names
