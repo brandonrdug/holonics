@@ -371,8 +371,8 @@ static void loops(const size_t *ds, size_t nr) {
 /* Experiment 6. One contact and the boundary alone. The contact starts reaching "a", which the world never says, at depth one.
  * Each turn the experimenter sends a pile through it; its counts land on the boundary and the world sets the brush on the
  * script's next symbol, which judges them. The boundary's places are rests here. Reported: her counts met at once (landed on the
- * symbol the world came to) of those sent, the places the contact reaches with their depths in its order, and the symbol her
- * first count would set if the world let the brush go. */
+ * symbol the world came to) of those sent, the places the contact reaches with their depths in its order, and the place her
+ * next count lands on if the world let the brush go. */
 static void boundary(const char *script, size_t pile) {
     Net n;
     net_init(&n, 1);
@@ -418,15 +418,41 @@ static void in_step(size_t d) {
     gone(&n);
 }
 
+/* A string heard over and over, from just after the prompt where the prompt first stands in it: one lap of what comes next. */
+static char *going_on(const char *text, const char *prompt) {
+    size_t len = strlen(text);
+    char *two = malloc(len + len + 1);
+    strcpy(two, text), strcat(two, text);
+    size_t i = ((size_t)(strstr(two, prompt) - two) + strlen(prompt)) % len;
+    memmove(two, two + i, len), two[len] = 0;
+    return two;
+}
+
+/* A writing shown whole: each moment's symbols, each with her counts on it, in the order of their places; then the counts standing
+ * on `on`, one lap of the string's continuation, beside all she wrote. */
+static char *written(const World *W, const Landing *l, const size_t *size, size_t m, const char *on) {
+    size_t room = 1, hit = 0, all = 0, len = strlen(on);
+    for (size_t t = 0; t < m; t++) room += size[t] * (sizeof "+c:" + sizeof all * CHAR_BIT / 3) + 1;
+    char *s = malloc(room + sizeof " on_string=/" + 2 * sizeof all * CHAR_BIT / 3), *at = s;
+    for (size_t t = 0; t < m; l += size[t++])
+        for (size_t e = 0; e < size[t]; e++) {
+            char c = W->of[l[e].at];
+            at += sprintf(at, "%s%c:%zu", e ? "+" : t ? "|" : "", c, (size_t)l[e].count);
+            all += l[e].count, hit += c == on[t % len] ? l[e].count : 0;
+        }
+    sprintf(at, " on_string=%zu/%zu", hit, all);
+    return s;
+}
+
 /* Experiment 8. The boundary alone, with listening and writing as the page states them. She hears a string some times, then a
  * prompt, then writes. Reported: the symbols on which her counts were waiting when the world came (expected), the largest pile that
  * went on, the symbols holding a road and the deepest, the counts kept on places (one entered per symbol heard), and what she
- * writes. */
+ * writes: her counts on each symbol at each moment, and how many of them stand on the string's own continuation. */
 static void listen(const char *text, size_t times, const char *prompt, size_t most) {
     Net n;
     net_init(&n, 1);
     World W = world(&n);
-    size_t expected = 0, roads = 0, deepest = 0, *wrote = malloc(most * sizeof *wrote);
+    size_t expected = 0, roads = 0, deepest = 0, *size = malloc(most * sizeof *size);
     size_t largest = 0, kept = 0;
     for (size_t t = 0; t <= times; t++)
         for (const char *ch = t < times ? text : prompt; *ch; ch++) {
@@ -440,13 +466,11 @@ static void listen(const char *text, size_t times, const char *prompt, size_t mo
         roads += net_wiring(&n, c).n > 0;
         for (size_t j = 0; j < net_wiring(&n, c).n; j++) deepest = net_reached(&n, c, j).depth > deepest ? net_reached(&n, c, j).depth : deepest;
     }
-    size_t w = net_write(&n, W.ring, wrote, most);
-    char *said = malloc(w + 1);
-    for (size_t j = 0; j < w; j++) said[j] = W.of[wrote[j]];
-    said[w] = 0;
-    report(&n, "W", "listen heard='%s'x%zu prompt='%s' expected=%zu largest=%zu roads=%zu deepest=%zu kept=%zu wrote='%s'", text, times,
+    Landing *l = malloc(most * n.ring[W.ring].len * sizeof *l);
+    char *on = going_on(text, prompt), *said = written(&W, l, size, net_write(&n, most, l, size), on);
+    report(&n, "W", "listen heard='%s'x%zu prompt='%s' expected=%zu largest=%zu roads=%zu deepest=%zu kept=%zu wrote=%s", text, times,
            prompt, expected, largest, roads, deepest, kept, said);
-    free(W.of), free(wrote), free(said);
+    free(W.of), free(size), free(l), free(on), free(said);
     gone(&n);
 }
 
@@ -456,15 +480,14 @@ static void two_back(const char *prompt) {
     Net n;
     net_init(&n, 1);
     World W = world(&n);
-    size_t wrote[12];
+    size_t most = 12, *size = malloc(most * sizeof *size);
     for (size_t t = 0; t < 4; t++)
         for (const char *ch = "abcdbe"; *ch; ch++) net_hear(&n, W.ring, place(&n, &W, *ch));
     for (const char *ch = prompt; *ch; ch++) net_hear(&n, W.ring, place(&n, &W, *ch));
-    size_t w = net_write(&n, W.ring, wrote, sizeof wrote / sizeof *wrote);
-    fprintf(out, "two_back heard='abcdbe'x4 prompt='%s' wrote='", prompt);
-    for (size_t j = 0; j < w; j++) fputc(W.of[wrote[j]], out);
-    fprintf(out, "'\n");
-    free(W.of);
+    Landing *l = malloc(most * n.ring[W.ring].len * sizeof *l);
+    char *on = going_on("abcdbe", prompt), *said = written(&W, l, size, net_write(&n, most, l, size), on);
+    fprintf(out, "two_back heard='abcdbe'x4 prompt='%s' wrote=%s\n", prompt, said);
+    free(W.of), free(size), free(l), free(on), free(said);
     gone(&n);
 }
 
@@ -530,7 +553,7 @@ static void wide(size_t s, const char *name, size_t laps, const char *kind, cons
     size_t piles = n.piles;
     if (writing[0] == 's') {
         Landing *frame = malloc(most * places(&n) * sizeof *frame), *l = frame;
-        nf = net_write_superposed(&n, most, frame, size);
+        nf = net_write(&n, most, frame, size);
         for (size_t t = 0; t < nf; l += size[t++])
             for (size_t e = 0; e < size[t]; e++) {
                 if (f.w[l[e].ring].of[l[e].at] != '#') continue;
@@ -642,7 +665,7 @@ static int scale(size_t widest, size_t deadline, const char *dir) {
             store_end(st);
         }
         n.widest = 0;
-        size_t t1 = now_ns(), nf = net_write_superposed(&n, most, l, size), t2 = now_ns(), c2 = __builtin_readcyclecounter();
+        size_t t1 = now_ns(), nf = net_write(&n, most, l, size), t2 = now_ns(), c2 = __builtin_readcyclecounter();
         at = 0, mem = open_memstream(&written, &at);
         fprintf(mem, " written=%zu", nf);
         if (deadline) fprintf(mem, " hear_ns=%zu write_ns=%zu", s1 - t0, t2 - t1);
@@ -652,7 +675,7 @@ static int scale(size_t widest, size_t deadline, const char *dir) {
         scaled(g ? "grating" : "bar", &n, piles, segments, written, w);
         free(written);
         if (stored) {                             /* the network read back writes from the same state: whether the same */
-            size_t m = net_write_superposed(&back, most, l + room, size + most), same = m == nf;
+            size_t m = net_write(&back, most, l + room, size + most), same = m == nf;
             for (size_t t = 0, e = 0; same && t < m; e += size[t], t++) {
                 same = size[t] == size[most + t];
                 for (size_t i = 0; same && i < size[t]; i++) {

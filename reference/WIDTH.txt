@@ -37,6 +37,6 @@ width listen heard='abc'x3 prompt='a' piles=36 segments=31 widest=2 rings=0
 width listen heard='abcb'x3 prompt='a' piles=38 segments=34 widest=2 rings=0
 width listen heard='copy this piles=38 segments=38 widest=1 rings=0
 width listen heard='copy this piles=71 segments=69 widest=2 rings=0
-width listen heard='copy this piles=499 segments=262 widest=5 rings=0
-width two_back heard='abcdbe'x4 prompt='ab' piles=58 segments=33 widest=3 rings=0
-width two_back heard='abcdbe'x4 prompt='db' piles=56 segments=33 widest=3 rings=0
+width listen heard='copy this piles=580 segments=262 widest=6 rings=0
+width two_back heard='abcdbe'x4 prompt='ab' piles=70 segments=33 widest=3 rings=0
+width two_back heard='abcdbe'x4 prompt='db' piles=62 segments=33 widest=3 rings=0
