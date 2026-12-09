@@ -14,7 +14,8 @@
  * M; she hears what she says. Remainders of every division are dealt, largest first, so no unit is lost.
  *
  *   machine strings             the three held strings
- *   machine books PATH AMOUNT   hears AMOUNT letters of a text (its own letters, read from UTF-8), then writes from five prompts
+ *   machine books PATH AMOUNT [CELLS]   hears AMOUNT letters of a text (its own letters, read from UTF-8), then writes from five
+ *                                       prompts; with CELLS, her body holds at most that many cells a level and sleeps when full
  */
 #include <limits.h>
 #include <stdbool.h>
@@ -102,6 +103,7 @@ typedef struct {
     size_t nfn, capfn;
     size_t *past, npast, cappast; /* her passage, newest first, as deep as her cells */
     size_t heard, placed;
+    size_t body, sleeps;          /* the most cells she holds (nought: no bound), and how often she has slept */
     bool places;
     size_t *helped, *hurt, capm;  /* membranes, by the depth of the cell they open onto */
 } Level;
@@ -531,6 +533,24 @@ static void predict(Level *L, Work *w, const size_t *lent, size_t lentot, size_t
     }
 }
 
+/* Sleep: when her body is full she lets go of the cells visited least, until half of it is free. A cell is visited no more
+ * often than the cell above it, so what goes is always whole subtrees; what a cell held is still held, summed, above it. */
+static void let_go(Level *L) {
+    size_t N = L->ncell, *count = calloc(N + 1, sizeof *count), k = 0, low = 0;
+    for (size_t c = 1; c < N; c++) count[L->cell[c].n < N ? L->cell[c].n : N]++;
+    while (k < N && low + count[k] < N / 2) low += count[k++];
+    free(count);
+    size_t *to = malloc(N * sizeof *to), kept = 0;
+    for (size_t c = 0; c < N; c++)
+        if (c == 0 || L->cell[c].n > k) to[c] = kept, L->cell[kept++] = L->cell[c];
+        else to[c] = NONE, free(L->cell[c].t);
+    for (size_t c = 0; c < kept; c++)
+        for (size_t b = 0; b < 2; b++)
+            if (L->cell[c].child[b] != NONE) L->cell[c].child[b] = to[L->cell[c].child[b]];
+    free(to);
+    L->ncell = kept, L->sleeps++;
+}
+
 /* the index of s among a cell's tallies, or nt */
 static size_t tally_at(const Cell *c, size_t s) {
     size_t i = 0;
@@ -608,6 +628,7 @@ static void hear(Level *L, Work *w, size_t x, bool judged) {
     L->past[0] = x, L->npast++;
     L->heard++;
     if (L->places && L->heard >= 2 * L->placed) L->placed = L->heard, place(L);
+    if (L->body && L->ncell >= L->body) let_go(L);
     settle(L, w);
 }
 
@@ -842,7 +863,7 @@ static int strings(void) {
     return 0;
 }
 
-static int books(const char *path, size_t want) {
+static int books(const char *path, size_t want, size_t body) {
     FILE *f = fopen(path, "rb");
     if (!f) return fprintf(stderr, "machine: %s: cannot read\n", path), 1;
     unsigned char *text = NULL;
@@ -859,6 +880,7 @@ static int books(const char *path, size_t want) {
     size_t n = want < nl ? want : nl, fifth = n / 5 ? n / 5 : 1;
     Machine m;
     machine_init(&m);
+    m.low.body = m.high.body = body;
     size_t *P = NULL, capP = 0;
     size_t on = 0, all = 0, t0 = (size_t)time(NULL);
     for (size_t t = 0; t < n; t++) {
@@ -868,8 +890,8 @@ static int books(const char *path, size_t want) {
         if (x != NONE && x < m.wl.A) on += P[x], all += m.wl.M;
         listen_one(&m, lt[t], true);
         if ((t + 1) % fifth == 0) {
-            printf("to %zu: her share on what came %zu in a hundred; units above %zu; cells %zu; %zu s\n", t + 1,
-                   all ? (size_t)((wide)on * 100 / all) : 0, m.nu, m.low.ncell, (size_t)time(NULL) - t0);
+            printf("to %zu: her share on what came %zu in a hundred; units above %zu; cells %zu; sleeps %zu; %zu s\n", t + 1,
+                   all ? (size_t)((wide)on * 100 / all) : 0, m.nu, m.low.ncell, m.low.sleeps, (size_t)time(NULL) - t0);
             fflush(stdout);
             on = all = 0;
         }
@@ -905,7 +927,8 @@ static int books(const char *path, size_t want) {
 
 int main(int argc, char **argv) {
     if (argc == 2 && !strcmp(argv[1], "strings")) return strings();
-    if (argc == 4 && !strcmp(argv[1], "books")) return books(argv[2], (size_t)strtoull(argv[3], NULL, 10));
-    fprintf(stderr, "usage: machine strings | machine books PATH AMOUNT\n");
+    if ((argc == 4 || argc == 5) && !strcmp(argv[1], "books"))
+        return books(argv[2], (size_t)strtoull(argv[3], NULL, 10), argc == 5 ? (size_t)strtoull(argv[4], NULL, 10) : 0);
+    fprintf(stderr, "usage: machine strings | machine books PATH AMOUNT [CELLS]\n");
     return 2;
 }
