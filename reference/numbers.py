@@ -41,6 +41,9 @@ def lines():
     out.append(f"difference pairs={len(pairs)} total={sum(abs(a - b) for a, b in pairs)} "
                f"above={sum(1 for a, b in pairs if a > b)} same={sum(1 for a, b in pairs if a == b)} "
                f"below={sum(1 for a, b in pairs if a < b)}")
+    met = [(max(a - b, 0), max(b - a, 0), 2 * min(a, b)) for a, b in pairs]
+    out.append(f"pair meet pairs={len(pairs)} fore={sum(m[0] for m in met)} back={sum(m[1] for m in met)} "
+               f"heat={sum(m[2] for m in met)} kept={sum(1 for (a, b), m in zip(pairs, met) if sum(m) == a + b)}")
 
     q = r = 0
     for x in v:

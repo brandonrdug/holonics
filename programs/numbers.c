@@ -98,6 +98,21 @@ static void sums(void) {
     printf("multiply pairs=%d total=%s at_need=%zu beyond_need=%zu\n", NV * NV, dec(0, &mul), at_need, mul_beyond);
     printf("difference pairs=%d total=%s above=%zu same=%zu below=%zu\n", NV * NV, dec(0, &dif), ways[ABOVE], ways[SAME], ways[BELOW]);
 
+    Count fore = {0}, back = {0}, heat = {0}, came = {0}, left = {0};
+    size_t kept = 0;
+    for (size_t i = 0; i < NV; i++)
+        for (size_t j = 0; j < NV; j++) {
+            Pair p = {0};
+            Count h = {0};
+            count_copy(&p.fore, &V[i]), count_copy(&p.back, &V[j]), pair_meet(&p, &h);
+            count_add(&came, &V[i], &V[j]), count_add(&left, &p.fore, &p.back), count_add(&left, &left, &h);
+            kept += count_order(&came, &left) == SAME;
+            count_add(&fore, &fore, &p.fore), count_add(&back, &back, &p.back), count_add(&heat, &heat, &h);
+            pair_free(&p), count_free(&h);
+        }
+    printf("pair meet pairs=%d fore=%s back=%s heat=%s kept=%zu\n", NV * NV, dec(0, &fore), dec(1, &back), dec(2, &heat), kept);
+    count_free(&fore), count_free(&back), count_free(&heat), count_free(&came), count_free(&left);
+
     Count q = {0}, r = {0}, tq = {0}, tr = {0};
     for (size_t i = 0; i < NV; i++)
         for (size_t k = 0; k <= 130; k++) count_release(&q, &r, &V[i], k), count_add(&tq, &tq, &q), count_add(&tr, &tr, &r);
