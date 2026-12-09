@@ -180,14 +180,12 @@ void net_send(Net *n, size_t c, size_t k);                     /* a pile of k co
 void net_pend(Net *n, size_t c);                            /* the pile's landings on the boundary wait for the world */
 void net_world_sets(Net *n, size_t r, size_t at);              /* the world sets the boundary's brush; what waited is judged */
 void net_hear(Net *n, size_t r, size_t at);                    /* listening: the world sets the brush and one count enters there */
-size_t net_youngest(const Net *n, size_t r);                   /* where her youngest road landed on boundary ring r, NONE if none */
-size_t net_write(Net *n, size_t r, size_t most, size_t *wrote); /* writing: she hears herself, from her youngest road; the places */
+size_t net_write(Net *n, size_t most, Landing *frame, size_t *size); /* writing: nothing picked; every place she landed on meets */
 
-/* A wide boundary (experiment 10, proposed): the w boundary rings r are set at once. She writes by hearing herself, each ring set
- * where her youngest road landed on it (the law), or by the two picks it is set beside: her first count to land, or most of them. */
-enum { NET_YOUNGEST, NET_FIRST, NET_MOST };
+/* A wide boundary (experiment 10, proposed): the w boundary rings r are set at once. Beside writing, which picks nothing, the two
+ * picks it was set against: on each ring the place her first count landed on, or (`most`) the one most of hers landed on. */
 void net_frame(Net *n, const size_t *r, const size_t *at, size_t w, Spread *spread);
-size_t net_write_frames(Net *n, const size_t *r, size_t w, size_t most, size_t pick, size_t *out, Spread *spread);
+size_t net_write_frames(Net *n, const size_t *r, size_t w, size_t most, size_t by_most, size_t *out);
 
 /* The network to a store on a drive and back (stored.c, src/store): every pool as it lies, each field a tensor packed at the width
  * its values need, so the run goes on as if it had not stopped. Each returns the store's octets. A store is written new, never
