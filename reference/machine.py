@@ -46,15 +46,15 @@ class Level:
         self.members = defaultdict(set)
 
     def sym(self, s):
-        """An ear and a mouth born the first time s is heard. Its face is the last leaf's, halved: the old leaf keeps one half and
-        the newborn takes the other, until the faces are next placed."""
+        """An ear and a mouth born the first time s is heard. Its face is the shallowest leaf's, halved: the old leaf keeps one
+        half and the newborn takes the other, until the faces are next placed."""
         if s not in self.id:
             x = self.id[s] = len(self.of)
             self.of.append(s)
             if not self.word:
                 self.word[x] = ""
             else:
-                r = max(self.word, key=lambda t: (self.word[t].count("1"), len(self.word[t]), t))
+                r = min(self.word, key=lambda t: (len(self.word[t]), t))     # the shallowest leaf: faces stay short
                 w = self.word[r]
                 self.word[r], self.word[x] = w + "0", w + "1"
                 for cut in range(len(w) + 2):
