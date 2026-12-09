@@ -9,6 +9,11 @@
  *   experiments scale      how wide those segments get as a wide boundary widens: reference/SCALE.txt
  *   experiments scale S [DIR]  the same world widened until its hearing has taken S seconds, each width's time and peak memory and
  *                          the writing's phases, which no file holds; with DIR, the bar's network to a store there and back
+ *   experiments books PATH N DIR  she hears the first N symbols of the text at PATH (its whitespace taken as one space), then
+ *                          writes from five fixed prompts, each from the same state (the network to a store in DIR and back): her
+ *                          share on the next symbol a tenth of the hearing at a time, each write read whole, and how much of it
+ *                          lies in pieces of 20 or more symbols that stand in what she heard; the text she did not hear, cut the
+ *                          same way, beside it. No file holds these lines.
  *   experiments regions .. any of these with every network on the regions schedule
  *   experiments cores ..   the same, its phases split over a thread on each physical core (cores=N: at most N)
  *   experiments card ..    the same, every contact's wiring (lines 1, 5 and 6) on the card; card=here: the processor stands in
@@ -694,6 +699,120 @@ static int scale(size_t widest, size_t deadline, const char *dir) {
     return differ;
 }
 
+/* The books, a reading for a person: no file holds its lines. A heard text's suffixes in order, to cut a writing into the longest
+ * pieces that stand in what she heard (the experimenter's ruler, beside her, not in her). */
+static const unsigned char *heard_text;
+static size_t heard_size;
+static int suffix_order(const void *a, const void *b) {
+    size_t i = *(const size_t *)a, j = *(const size_t *)b, m = heard_size - (i > j ? i : j);
+    int c = memcmp(heard_text + i, heard_text + j, m);
+    return c ? c : (i < j) - (i > j);            /* the shorter suffix, a prefix of the other, first */
+}
+
+static size_t common(const unsigned char *a, size_t na, size_t i) {   /* how far a runs along the heard text from i */
+    size_t k = 0;
+    while (k < na && i + k < heard_size && a[k] == heard_text[i + k]) k++;
+    return k;
+}
+
+static size_t longest_in(const size_t *sa, const unsigned char *a, size_t na) { /* the longest start of a that stands in the text */
+    size_t lo = 0, hi = heard_size;
+    while (lo < hi) {                            /* the first suffix not before a */
+        size_t mid = lo + (hi - lo) / 2, i = sa[mid], m = heard_size - i < na ? heard_size - i : na;
+        int c = memcmp(heard_text + i, a, m);
+        if (c < 0 || (c == 0 && m < na)) lo = mid + 1;
+        else hi = mid;
+    }
+    size_t best = 0;
+    if (lo < heard_size) best = common(a, na, sa[lo]);
+    if (lo) { size_t k = common(a, na, sa[lo - 1]); best = k > best ? k : best; }
+    return best;
+}
+
+static void pieces(const size_t *sa, const unsigned char *a, size_t na, size_t *long_ones, size_t *longest) {
+    *long_ones = *longest = 0;
+    for (size_t i = 0; i < na;) {
+        size_t k = longest_in(sa, a + i, na - i);
+        k = k ? k : 1;
+        if (k >= 20) *long_ones += k;
+        *longest = k > *longest ? k : *longest;
+        i += k;
+    }
+}
+
+static int books(const char *path, size_t want, const char *dir) {
+    FILE *f = fopen(path, "rb");
+    if (!f) return fprintf(stderr, "books: %s: cannot read\n", path), 1;
+    unsigned char *text = NULL;
+    size_t size = 0, cap = 0;
+    for (int c, space = 0; (c = fgetc(f)) != EOF;) {   /* whitespace taken as one space: the experimenter's preparation */
+        int white = c == ' ' || c == '\n' || c == '\r' || c == '\t';
+        if (white && space) continue;
+        space = white;
+        text = room_for(text, &cap, size + 1, 1);
+        text[size++] = white ? ' ' : (unsigned char)c;
+    }
+    fclose(f);
+    size_t n_heard = want < size ? want : size;
+    Net n;
+    net_init(&n, 1);
+    World W = world(&n);
+    size_t on = 0, all = 0, tenth = n_heard / 10 ? n_heard / 10 : 1, t0 = now_ns();
+    fprintf(out, "books heard=%zu of %zu\n", n_heard, size);
+    for (size_t t = 0; t < n_heard; t++) {
+        size_t x = place(&n, &W, (char)text[t]);
+        for (size_t s = 0; s < n.nseen; s++) {
+            size_t k = net_place(&n, n.seen[s].ring, n.seen[s].at).since;
+            all += k, on += n.seen[s].at == x ? k : 0;
+        }
+        net_hear(&n, W.ring, x);
+        if ((t + 1) % tenth == 0)
+            fprintf(out, "books to=%zu share=%zu/%zu contacts=%zu seconds=%zu\n", t + 1, on, all, n.ncontacts, (now_ns() - t0) / 1000000000), on = all = 0;
+    }
+    heard_text = text, heard_size = n_heard;
+    size_t *sa = malloc(n_heard * sizeof *sa);
+    for (size_t i = 0; i < n_heard; i++) sa[i] = i;
+    qsort(sa, n_heard, sizeof *sa, suffix_order);
+    char *store = NULL;
+    size_t at = 0;
+    FILE *mem = open_memstream(&store, &at);
+    fprintf(mem, "%s/books-%zu.store", dir, n_heard), fclose(mem);
+    net_store(&n, store);
+    static const char *const prompts[] = {" said ", "I was ", " the ", "He ", "It was a "};
+    enum { MOST = 200 };
+    size_t *sizes = malloc(MOST * sizeof *sizes);
+    for (size_t p = 0; p < sizeof prompts / sizeof *prompts; p++) {
+        Net w;
+        net_load(&w, store);
+        for (const char *ch = prompts[p]; *ch; ch++) net_hear(&w, W.ring, place(&w, &W, *ch));
+        Landing *l = malloc(MOST * (W.n + 1) * sizeof *l);
+        size_t m = net_write(&w, MOST, l, sizes);
+        unsigned char reading[MOST + 1];
+        size_t e = 0;
+        for (size_t t = 0; t < m; e += sizes[t++]) {       /* each moment read as the place most of her counts are on, the first on a tie */
+            size_t best = e;
+            for (size_t i = e; i < e + sizes[t]; i++) best = l[i].count > l[best].count ? i : best;
+            reading[t] = (unsigned char)W.of[l[best].at];
+        }
+        reading[m] = 0;
+        size_t long_ones, longest;
+        pieces(sa, reading, m, &long_ones, &longest);
+        fprintf(out, "books prompt=\"%s\" moments=%zu verbatim20=%zu/%zu longest=%zu reading=\"%s\"\n", prompts[p], m, long_ones, m, longest, reading);
+        free(l);
+        net_free(&w);
+    }
+    for (size_t k = 0; k < 5 && n_heard + (k + 1) * MOST <= size; k++) {   /* the text she did not hear, cut the same way */
+        size_t from = n_heard + k * (size - n_heard) / 5, long_ones, longest;
+        if (from + MOST > size) break;
+        pieces(sa, text + from, MOST, &long_ones, &longest);
+        fprintf(out, "books unheard=%zu verbatim20=%zu/%d longest=%zu\n", from, long_ones, MOST, longest);
+    }
+    remove(store);                               /* the store was the writes' starting state only */
+    free(store), free(sizes), free(sa), free(text), free(W.of);
+    net_free(&n);
+    return 0;
+}
+
 int main(int argc, char **argv) {
     out = stdout;
     if (argc > 1 && !strcmp(argv[1], "regions")) net_regions = 1, argc--, argv++;
@@ -710,6 +829,7 @@ int main(int argc, char **argv) {
     }
     if (argc > 1 && !strncmp(argv[1], "trip=", 5)) net_trip = argv[1] + 5, argc--, argv++; /* every network to a store and back */
     if (argc == 2 && !strcmp(argv[1], "time")) { deposit_time(); return 0; }
+    if (argc == 5 && !strcmp(argv[1], "books")) return books(argv[2], (size_t)strtoull(argv[3], NULL, 10), argv[4]);
     if (argc == 2 && !strcmp(argv[1], "wide")) { wides(); return 0; }
     if (argc == 2 && !strcmp(argv[1], "scale")) return scale(20, 0, NULL); /* the widest the reference derives in seconds */
     if ((argc == 3 || argc == 4) && !strcmp(argv[1], "scale")) { /* scale SECONDS [DIR]: widened until the deadline */
