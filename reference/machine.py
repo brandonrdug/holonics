@@ -22,6 +22,17 @@ from collections import defaultdict
 from fractions import Fraction as Q
 
 
+def ratio(a, b):
+    """a over b, two exact ratios, by their whole terms."""
+    a, b = Q(a), Q(b)
+    return Q(a.numerator * b.denominator, a.denominator * b.numerator)
+
+
+def percent(part, whole):
+    part = Q(part)
+    return 100 * part.numerator // (part.denominator * max(whole, 1))
+
+
 class Level:
     def __init__(self, places=True):
         self.places = places
@@ -155,7 +166,7 @@ class Level:
         n_sym = len(self.of)
         flat = {i: Q(1, n_sym) for i in range(n_sym)} if n_sym and self.places else {}   # the level above has no flat ground
         if ground:                            # the level above lends its expectation, half against the flat ground
-            flat = {i: (flat.get(i, 0) + ground.get(i, 0)) / 2 for i in range(n_sym)}
+            flat = {i: (flat.get(i, 0) + ground.get(i, 0)) * Q(1, 2) for i in range(n_sym)}
         P = flat
         used = []
         for key, c in self.cells(past):
@@ -173,8 +184,8 @@ class Level:
                     for x, m in mc.items():
                         mix[x] += w * Q(m, tot)
                     w0 += w
-                above = {i: v / w0 for i, v in mix.items()}
-            mine = {i: (Q(c.get(i, 0)) + d * above.get(i, 0)) / (n + d) for i in set(above) | set(c)}
+                above = {i: ratio(v, w0) for i, v in mix.items()}
+            mine = {i: (Q(c.get(i, 0)) + d * above.get(i, 0)) * Q(1, n + d) for i in set(above) | set(c)}
             used.append((key, above, mine, mem))
             better, worse = self.speak[key]
             if better > worse or key == ():
@@ -273,7 +284,7 @@ class Machine:
         best = None
         for i, p in P.items():
             if p > 0:
-                t = (1 - acc[i]) / p
+                t = ratio(1 - acc[i], p)
                 if best is None or t < best[0]:
                     best = (t, i)
         t, win = best
@@ -347,8 +358,8 @@ elif __name__ == "__main__" and sys.argv[1:2] == ["books"]:     # books PATH AMO
     tenth = N // 5
     for a in range(0, N, tenth):
         on, tot, new_on, new_n = listen(m, body[a:a + tenth], True, seen)
-        print(f"to {a + tenth}: her share on what came {int(100 * on / max(tot, 1))} in a hundred; where the last three "
-              f"never came together before {int(100 * new_on / max(new_n, 1))} ({new_n} moments); units above "
+        print(f"to {a + tenth}: her share on what came {percent(on, tot)} in a hundred; where the last three "
+              f"never came together before {percent(new_on, new_n)} ({new_n} moments); units above "
               f"{len(m.high.of)}; {time.time() - t0:.0f} s", flush=True)
     heard = body[:N]
     for prompt in (" said ", "I was ", " the ", "He ", "It was a "):
