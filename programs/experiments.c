@@ -130,7 +130,7 @@ static void report(Net *n, const char *names, const char *form, ...) {
         for (size_t x = 0; x < n->ring[r].len; x++) {
             net_settle(n, r, x);                 /* one wait a contact, so a pile is all one contact's counts */
             Place p = net_place(n, r, x);
-            pile = p.lying > pile ? p.lying : pile, pile = p.stray > pile ? p.stray : pile, kept += p.lying + p.stray;
+            pile = p.lying > pile ? p.lying : pile, kept += p.lying;
             for (Wait v = {0, 0, p.wait}; v.next != NONE;) v = net_wait(n, r, v.next), pile = v.count > pile ? v.count : pile, kept += v.count;
         }
     fprintf(out, " deepest_width=%u pile_width=%u kept_width=%u\n", stdc_bit_width(deepest), stdc_bit_width(pile), stdc_bit_width(kept));

@@ -22,12 +22,13 @@ Training is paused. This section is the one place the state is kept; it is rewri
   96 two-digit sums, 25 of 32 copies, 30 of 32 reverses and no prose. The recomposition (9,106 lines) was a count-and-mix byte
   compressor of the PAQ family that wrote 0 of 96 terrain rows. Seven maps of their mechanics set the library's modules.
 - **Her first run** (the step alone, on the older engine's 1,560,341 symbols): 0 of 1,249 panel rows whole, where the
-  older engine's best state wrote 518 of 672 plain rows. She writes what came two back (experiment 9). The step alone still
-  writes no record whole: a record needs rings the law cannot yet bring into being (births, open on the law page). Every row
-  written since came from modules beside the step: navigators (an induction head's twin, walks chosen by priorities set by
-  hand) wrote 475 of her first-run world's 1,185 rows; a number's places and a line's pieces (a calculator, parsers, a tokenizer
-  and a key table) took it to 1,163. Task routines handed to her in parts, all three left `main` on December 8 (whole at
-  `9bd74b74c` and `a8b944df6`). Their rows are a ceiling, not hers.
+  older engine's best wrote 518 of 672 plain rows. The step alone still writes no record whole: a record needs rings only
+  births can bring (still open). Every row since came from task routines beside the step (navigators, a calculator,
+  parsers, a tokenizer, a key table: 1,163 of 1,185 rows), which left `main` on December 8 (whole at `9bd74b74c` and
+  `a8b944df6`). Their rows are not hers.
+- **On prose** (the books' first million symbols) she names the next symbol 46 times in a hundred, 24 before a missed count
+  kept its road; a table of the last successor after three symbols names 43, after four 47. After "I was " she wrote
+  "noto be eare not hal advantages in the y".
 - **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem. Of 177 of its strongest theorems on
   the machine's mechanisms, 25 carry an argument of their own.
 - **The tree was cut on December 6** from 16,328 files to 2,269. What left (records, papers, 60 guides, 130 rulers) is whole at

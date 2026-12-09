@@ -54,8 +54,8 @@ Regions work at once in the order `derive.py regions` derives: piles a segment a
 and judged alone, each ring meeting its piles alone in the order they left; every outcome is the same. The C runs it too
 (`experiments regions`), with every segment as the reference counts it (`WIDTH.txt`). A boundary ring has no place until the world
 sets its brush on a symbol, and a place is born then; a receptor is born where a frame is wider than the boundary has been. In a
-world that widens a receptor at a time (`SCALE.txt`, one network to 20 receptors), a segment averages 55 piles at 8 receptors and
-1,134 at 20, and about 120,000 at the 90 receptors the PC's cores reach in a minute: the cores pay from tens, the card from
+world that widens a receptor at a time (`SCALE.txt`, one network to 20 receptors), a segment averages 64 piles at 8 receptors and
+1,374 at 20, and about 150,000 at the 94 receptors the PC's cores reach in a minute: the cores pay from tens, the card from
 thousands.
 
 ## The order of the build
@@ -69,11 +69,11 @@ thousands.
    arrivals, with the port and the parity harness. The cores built December 7: a segment's deal and judging split by contact,
    its waits and meets by ring, a frame's judging by contact and its meets by ring; every line the same on any number of cores.
    The bookkeeping between phases is split too: each core takes a run of the queue, of the boundary's pending and of a frame's
-   births, placed where the runs before it end; a boundary landing, and on a frame a count that loses its road, goes to the core
+   births, placed where the runs before it end; a boundary landing, and on a frame a count carried to where the world came, goes to the core
    that holds its ring; a contact that outgrows its room is moved by the core that judged it; the grouping by contact is a radix
    sort on every core; and a run of dealing or wear is of equal work, not of equal count. No width is picked to time it:
    `experiments scale SECONDS` widens that world until its hearing has taken so long. In a minute the PC's 12 cores widen the bar to
-   90 receptors (26.6 million contacts, 106 million reaches), one core to 74, the cores with the card to 91.
+   94 receptors (38.7 million contacts, 155 million reaches), one core to 75, the cores with the card to 92.
    For the card, a contact is two halves: its wiring (lines 1, 5 and 6: reaches, depths, its place in the round, in one pool;
    [`step/wiring.h`](../src/step/wiring.h), plain C both media run), which lives on the card, and its road record (lines 2 to 4:
    the segment, the counts carried, its wiring as last told), which stays with the rings on the cores. The card deals a segment's
@@ -90,11 +90,11 @@ thousands.
 6. `store`, then her first run again on both media. The store is built December 7: every pool of the network as it lies, each field
    a tensor ([`step/stored.c`](../src/step/stored.c)), so a run read back goes on as if it had not stopped; `make check` sends
    every network of every experiment to a store and back after each pile, symbol and frame, and every line stays the same. At the
-   bar's 90 receptors (`experiments scale SECONDS DIR`) her state takes 984 MB packed against 8.8 GB in words, and read back she
+   bar's 94 receptors (`experiments scale SECONDS DIR`) her state takes 1.6 GB packed against 13.1 GB in words, and read back she
    writes the same. In memory too since December 8: a reach lies in the binary places its fields need, each field whole in one word
    ([`step/wiring.h`](../src/step/wiring.h)). A field is widened before a step could pass it (no depth grows by more than one a
    segment), the pool laid out again on whichever medium holds it, and places taken at one moment are one bit, not a counter that
    grows. A contact's wiring lies the same way, two words against eight; the count of its judgings, and of the counts it carried
    on, are kept only where an experiment reads them, and the rings read a contact's places and deepest from its wiring, not from a
-   copy. A contact holding no place takes room for the places it takes. The bar at 90 receptors peaks at 2.0 GB on the cores, 1.6
-   GB with its wiring on the card.
+   copy. A contact holding no place takes room for the places it takes. The bar at 94 receptors peaks at 3.1 GB on the cores, at 92
+   2.0 GB with its wiring on the card.

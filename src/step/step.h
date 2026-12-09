@@ -20,7 +20,7 @@
  * holding the ring touches. Each is read here whole, a field a register. */
 enum { WAIT_FROM, WAIT_COUNT, WAIT_NEXT, WAIT_FIELDS, WAIT_NONE = 1 << WAIT_NEXT };
 enum { ROAD_INTO, ROAD_OUT, ROAD_FIELDS, ROAD_NONE = 1 << ROAD_OUT };
-enum { PLACE_LYING, PLACE_STRAY, PLACE_OUT, PLACE_SINCE, PLACE_WAIT, PLACE_ROAD, PLACE_ROADS, PLACE_FIELDS,
+enum { PLACE_LYING, PLACE_OUT, PLACE_SINCE, PLACE_WAIT, PLACE_ROAD, PLACE_ROADS, PLACE_FIELDS,
        PLACE_NONE = 1 << PLACE_OUT | 1 << PLACE_WAIT };
 typedef struct { size_t from, count, next; } Wait; /* counts that came by contact `from`, landed and not yet met */
 typedef struct { size_t into, out; } Road;       /* counts that came by contact `into` go on by contact `out` */
@@ -34,9 +34,8 @@ typedef struct {
           * none; seg, last: under regions, the last segment that came to it and its last pile there; heard: the last frame that set it;
           * turns: the ring's winding, its whole turns from start */
 typedef struct {
-    size_t lying, stray, out, since;             /* lying: met and staying on a rest; stray: landed on the boundary where the world
-                                                  * did not come, its road lost; out: the plain road, for counts that came by none;
-                                                  * since: on the boundary, her counts landed here since the world last set it */
+    size_t lying, out, since;                    /* lying: met and staying on a rest; out: the plain road, for counts that came by
+                                                  * none; since: on the boundary, her counts landed here since the world last set it */
     size_t wait, road, roads;                    /* wait: first of its waits, by the contact they came by in its order, NONE if none;
                                                   * road, roads: where its roads lie among its ring's and how many, in the order of
                                                   * the contact they came in by: one for each road that comes in and has gone on from
@@ -92,7 +91,7 @@ typedef struct {                                  /* what one core holds while i
 
 enum {                                           /* the phases of a segment and of a frame, for reading where the time goes */
     NET_QUEUE, NET_DEAL, NET_BOUNDARY, NET_PEND, NET_JUDGE, NET_MEET, NET_LEAVE,
-    NET_LOSE, NET_GROUP, NET_WEAR, NET_REACH, NET_FRAME_MEET, NET_COMMIT, NET_PHASES
+    NET_REFRACT, NET_GROUP, NET_WEAR, NET_REACH, NET_FRAME_MEET, NET_COMMIT, NET_PHASES
 };
 extern const char *const net_phase[NET_PHASES];   /* their names */
 
@@ -169,7 +168,7 @@ size_t net_next(Net *n, size_t c);                             /* the reach its 
 size_t net_deal(Net *n, size_t c, size_t k);                      /* line 1; returns the places landed on, which n->core[0].landed holds */
 size_t net_come(Net *n, size_t r);                             /* line 2; returns the place the brush came to */
 void net_meet(Net *n, size_t r, size_t at);                    /* lines 3 and 4 */
-size_t net_waiting(const Net *n, size_t r, size_t at);         /* the counts that landed on (r, at) and wait, strays with them */
+size_t net_waiting(const Net *n, size_t r, size_t at);         /* the counts that landed on (r, at) and wait */
 Place net_place(const Net *n, size_t r, size_t at);            /* place (r, at) read whole */
 Wait net_wait(const Net *n, size_t r, size_t w);            /* wait w of ring r read whole */
 void net_lay(Net *n, size_t r, size_t at, size_t lying);       /* an experimenter's device: what lies on (r, at) */
