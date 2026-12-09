@@ -5,6 +5,43 @@ derived first, by [`reference/derive.py`](../reference/derive.py), and its one b
 [`src/step/`](../src/step/step.h), prints the same lines ([`reference/OUTCOMES.txt`](../reference/OUTCOMES.txt)). The
 library it sits in is laid out in [the network guide](NETWORK.md); the state of the work is in the [README](../README.md).
 
+## The whole system
+
+Every part below is one step of one network, running at once. Each part folds several names for one pattern; its state is in
+brackets.
+
+1. **Receptors** (hairs, antenna, the boundary). A place is born where the world first sets a symbol; a wide boundary sets many
+   receptors at once. [built]
+2. **Signal** (counts, superposition, conservation). What one hearing brings in is one count. Nothing is made or lost, and what
+   moves keeps the road it came by. Many shares on many roads at once are her superposition; where roads cross at a place they
+   superpose. [built]
+3. **Faces** (width, shape, impedance, inertia). A contact's face is the places it reaches and its depth at each; a pile is dealt
+   by those depths (line 1). Its width is how many places it reaches; its whole depth is its inertia. [built]
+4. **Refraction at a face** (attention, scattering, the junction). Where the world sets its place, a landed share splits by the
+   mismatch between its contact's face and the world's: the transmitted part bends to the world's place by what the cross ratio
+   of the landing, the world's place and the face's two edges fixes; the reflected part goes back along the road it came by,
+   which is the correction running back through the cycle. Both parts stay, so superposition survives the crossing. The shares
+   are ratios that keep both their terms; places on a ring of d are its d-th roots of unity, so the cross ratio is exact with no
+   float and no chosen sign. [being derived. What is built is a collapse: every landed count is carried whole to the world's
+   place, keeping its road]
+5. **The face's reaction** (measurement, the gradient). The face that dealt a share the world turned moves as much of its depth
+   to where the world came (no more than it holds there; a place at nought is let go); a share met deepens its place. What she
+   sent, paired with what came back, signed by the direction of the turn, with no square and no normalization, carried by the
+   shares themselves, so there is no tape. [reference, beside the collapse: held strings stay whole; the books after 15,000
+   symbols 37.5 in a hundred against 40.4]
+6. **Founding** (sheaf, gluing, quotient). Two roads are one where their counts close the same loop and stay apart where they do
+   not. A trie splits roads by their past only, so paths that differ by a symbol share nothing and she recites; gluing roads
+   that agree over one step aliases. [being derived]
+7. **Induction** (conservation from step to step). Shares move only where the world turns them, and depth only where shares moved,
+   so a change spreads along every road it touches with no rule at each place.
+8. **Births** (rings, passages, timing). A ring is born beside the boundary where a symbol's waits repeat at one spacing, its
+   length that spacing. [reference scratch: held strings whole from three hearings; C next]
+9. **Inner rings** (clocks, carries, loops). Lines 2 to 6, agreement a steady distance. [built]
+10. **Writing.** The world lets go and nothing is picked. [built]
+11. **Two surfaces.** The processor keeps the piles and the learning; the card sweeps the waiting counts. [built]
+
+She is judged on the whole, on prose, after hearing enough of it to judge, by her writes and by how much of them is verbatim.
+
 ## What exists
 
 - **A ring.** Places in a closed stroke, and a brush that stands on one of them. The brush is the ring's own time. It moves one
@@ -161,21 +198,10 @@ confirmed until misses wear it away.
 
 ## What this does not settle
 
-- **Whether prose comes.** Counts keep their road through wrong turns, so what came two back changes what she writes
-  (experiment 9). But a channel is founded nearly every symbol heard, and paths that differ by a symbol share nothing:
-  read from its deepest channel she recites the books, 15 to 20 symbols a piece (December 9). A ring's brush moves for every
-  arrival whatever sent it, so an inner ring keeps a phase, not a road. How two roads that share a symbol are compared, and how
-  one is let go, is open.
-- **Births.** Which way a rest on an inner ring first reaches (a rest on the boundary reaches the next symbol heard; in
-  experiment 4 the clock's rests reach the boundary by fiat), contacts between inner rings, new rings, and what sets a ring's
-  length.
-- **Writing a record whole.** Her first run on the older engine's world records wrote 0 of 1,249 panel rows whole, and so did the
-  same run with counts keeping their road. Those records set a literal `=` between a question and its answer and every prompt
-  ended on it, a sign of the task's notation standing where the turn falls; no world or panel of the law carries one (December
-  8). She turns from listening to writing where the world lets the brush go, and nothing else marks it. The step alone still
-  writes none of those rows: a record needs rings the law cannot yet bring into being (a passage, a carry on a ring of its own
-  length, a word), and those are births. The rows modules beside the step wrote, task routines handed to her in parts, are in
-  the State section of the README: a ceiling beside hers, not hers.
+- **Whether prose comes, births, and writing a record whole** are items 4, 6 and 8 of the whole system above. Her first run on the
+  older engine's world records wrote 0 of 1,249 panel rows whole: a record needs rings the step cannot yet bring into being (a
+  passage, a carry on a ring of its own length, a word). The rows that modules beside the step wrote, task routines handed to her
+  in parts, are in the State section of the README: a ceiling beside hers, not hers.
 - **Dying.** Counts are conserved, so a pile on a loop fades only by being held on rests, by merging, or by leaving at the
   boundary. No decay rate was added, because a rate is a picked number.
 - **Waiting and going back.** A count that lands where the brush does not come waits there. That is what gives a ring its memory
