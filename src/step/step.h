@@ -25,14 +25,15 @@ enum { PLACE_LYING, PLACE_STRAY, PLACE_OUT, PLACE_SINCE, PLACE_WAIT, PLACE_ROAD,
 typedef struct { size_t from, count, next; } Wait; /* counts that came by contact `from`, landed and not yet met */
 typedef struct { size_t into, out; } Road;       /* counts that came by contact `into` go on by contact `out` */
 typedef struct {
-    size_t base, len, brush, start, world, first, open, most, most_at, seg, last, heard;
+    size_t len, brush, start, world, first, open, most, most_at, seg, last, heard;
     Count turns;
     Records place, wait, road;                   /* its places; the waits on them; the roads leaving them, each place's together
                                                   * in its contacts' order */
     size_t spare;                                /* the first wait free for reuse */
-} Ring; /* world: a boundary ring, whose brush the world sets; first: the place her first moment to land since then made first
-          * (NONE: none); open: the moment landing while none is; most_at: the place holding the most of hers (NONE: two hold as
-          * many); seg, last: under regions, the last segment that came to it and its last pile there; heard: the last frame that set it;
+} Ring; /* len: its places, which grow as they are born (net_born); world: a boundary ring, whose brush the world sets; first: the
+          * place her first moment to land since then made first (NONE: none); open: the moment landing while none is; most_at: the
+          * place holding the most of hers (NONE: two hold as many); seg, last: under regions, the last segment that came to it and its
+          * last pile there; heard: the last frame that set it;
           * turns: the ring's winding, its whole turns from start */
 typedef struct {
     size_t lying, stray, out, since;             /* lying: met and staying on a rest; stray: landed on the boundary where the world
@@ -47,6 +48,7 @@ enum { CONTACT_RING, CONTACT_TURN, CONTACT_MARK, CONTACT_FIELDS, CONTACT_NONE = 
  * it, wiring apart: the ring of the place it leaves (NONE: none); under regions, the last segment it dealt in and its pile's turn
  * there. Kept in records; the work in flight (the queue, the pending, a core's lists) in the processor's register */
 typedef struct { size_t contact, count, moment; } Pile; /* moment: when it left; a meet's roads of one depth leave at one */
+typedef struct { size_t ring, at; } Where;          /* a place of a ring */
 typedef struct { size_t contact, count, deepest; } Going; /* a pile leaving a place, with its road's deepest depth as the meet read it */
 typedef struct { size_t contact, from, n; } Pending; /* a pile's landings on the boundary, kept in the pool from `from` */
 typedef struct { size_t ring, at; View after; size_t turn, next; } Came; /* next: the ring's next pile this segment */ /* under regions: where a pile's ring's brush came, and its contact once judged there */
@@ -79,7 +81,7 @@ typedef struct {                                  /* what one core holds while i
                                                   * that have any, then where in the pool and the pending they go */
     size_t *inner;       size_t ninner, innercap;       /* the piles of its run that landed on an inner ring */
     Box *box;                                     /* the boundary landings of its run, for each core that takes their rings */
-    size_t *seen;        size_t nseen, seencap;         /* the boundary places on its rings that her counts landed on first now */
+    Where *seen;      size_t nseen, seencap;         /* the boundary places on its rings that her counts landed on first now */
     Move *moves;      size_t nmoves, movescap, moved, move_at; /* its contacts that outgrow their room, the room they take
                                                   * together, and where in the reach pool it starts */
     size_t makes, made_at, reach_at, queue_at, moment_at; /* a frame's run of rings: the contacts it makes, where they, its piles and
@@ -100,7 +102,6 @@ extern const char *const net_phase[NET_PHASES];   /* their names */
 
 typedef struct {
     Ring *ring;       size_t nrings, ringcap;
-    size_t nplaces;                                    /* the places of every ring, numbered ring by ring */
     Records contact;  size_t ncontacts;
     word *wiring;     size_t wiringcap;                /* each contact's wiring in the words of `wired` (wiring.h); wiringcap in words */
     word *reach;      size_t nreach, reachcap;         /* the reach pool, each reach in the words of `shape` (wiring.h); reachcap in words */
@@ -118,7 +119,7 @@ typedef struct {
     size_t *bare;        size_t barecap;                  /* a frame's contacts left holding no place, in their order */
     Pending *pend;    size_t npend, pendcap;           /* landings on the boundary, judged when the world next sets its brush */
     Landing *pool;    size_t npool, poolcap;
-    size_t *seen;        size_t nseen, seencap;           /* the boundary places her counts landed on since the world last set it, in order */
+    Where *seen;      size_t nseen, seencap;           /* the boundary places her counts landed on since the world last set it, in order */
     size_t learn;        /* lines 5 and 6 run; an experiment may turn them off */
     size_t piles, moments; /* piles dealt, and the moments they left at */
     size_t frames;       /* frames the world has set on a wide boundary */
@@ -152,6 +153,7 @@ typedef void Spread(Net *n, size_t c, const size_t *r, const size_t *at, size_t 
 void net_init(Net *n, size_t learn);
 void net_free(Net *n);
 size_t net_ring(Net *n, size_t len, size_t brush, size_t world);
+size_t net_born(Net *n, size_t r);                             /* a place born at the end of ring r; returns where it is */
 void net_arrivals(Count *a, const Net *n, size_t r);         /* a ring's arrivals, its time: its turns round, less its start */
 size_t net_contact(Net *n, size_t ring, size_t at);               /* the plain road of (ring, at); NONE for a contact that leaves no place */
 void net_reach(Net *n, size_t c, size_t ring, size_t at, size_t depth);  /* one place more, taken after those it holds */

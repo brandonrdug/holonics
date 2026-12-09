@@ -50,12 +50,19 @@ void net_free(Net *n) {
 size_t net_ring(Net *n, size_t len, size_t brush, size_t world) {
     size_t r = n->nrings++;
     n->ring = room_for(n->ring, &n->ringcap, n->nrings, sizeof *n->ring);
-    n->ring[r] = (Ring){n->nplaces, len, brush, brush, world, NONE, NONE, 0, NONE, 0, NONE, 0, {0}, records_of(PLACE_FIELDS, PLACE_NONE),
+    n->ring[r] = (Ring){len, brush, brush, world, NONE, NONE, 0, NONE, 0, NONE, 0, {0}, records_of(PLACE_FIELDS, PLACE_NONE),
                         records_of(WAIT_FIELDS, WAIT_NONE), records_of(ROAD_FIELDS, ROAD_NONE), NONE};
     n->longest = len > n->longest ? len : n->longest;
     records_add(&n->ring[r].place, len);
-    HELD_ADD(&n->nplaces, n->nplaces, len, "the places");
     return r;
+}
+
+size_t net_born(Net *n, size_t r) {             /* a reach's field for a place widens at the next step that writes one */
+    Ring *g = &n->ring[r];
+    records_add(&g->place, 1);
+    HELD_ADD(&g->len, g->len, 1, "a ring's places");
+    n->longest = g->len > n->longest ? g->len : n->longest;
+    return g->len - 1;
 }
 
 void net_arrivals(Count *a, const Net *n, size_t r) {
@@ -924,27 +931,14 @@ static void pend(Net *n, size_t c, const Landing *landed, size_t nl, size_t mome
         Landing l = landed[e];
         if (!n->ring[l.ring].world) continue;
         n->pool[n->npool++] = l;
-        if (landed_since(&n->ring[l.ring], l, moment)) n->seen = room_for(n->seen, &n->seencap, n->nseen + 1, sizeof *n->seen), n->seen[n->nseen++] = n->ring[l.ring].base + l.at;
+        if (landed_since(&n->ring[l.ring], l, moment)) n->seen = room_for(n->seen, &n->seencap, n->nseen + 1, sizeof *n->seen), n->seen[n->nseen++] = (Where){l.ring, l.at};
     }
 }
 
 void net_pend(Net *n, size_t c) { pend(n, c, n->core->landed, n->core->nlanded, 0); } /* the experimenter's: before any meet's moment */
 
-static size_t ring_of(const Net *n, size_t x) {        /* the ring of place x of all, by halving: the rings lie in their places' order */
-    size_t a = 0, b = n->nrings;
-    while (b - a > 1) {
-        size_t mid = a + (b - a) / 2;
-        if (n->ring[mid].base <= x) a = mid;
-        else b = mid;
-    }
-    return a;
-}
-
 static void fresh(Net *n) {     /* the world sets the boundary or lets it go: what her counts did there since is forgotten */
-    for (size_t s = 0; s < n->nseen; s++) {
-        Ring *g = &n->ring[ring_of(n, n->seen[s])];
-        field_put(&g->place, n->seen[s] - g->base, PLACE_SINCE, 0);
-    }
+    for (size_t s = 0; s < n->nseen; s++) field_put(&n->ring[n->seen[s].ring].place, n->seen[s].at, PLACE_SINCE, 0);
     for (size_t r = 0; r < n->nrings && n->nseen; r++) n->ring[r].first = n->ring[r].open = n->ring[r].most_at = NONE, n->ring[r].most = 0;
     n->nseen = 0;
 }
@@ -1041,7 +1035,7 @@ static void boundary_part(void *ctx, size_t t, size_t from, size_t to) {
             Landing l = b->bound[e].l;
             Ring *g = &n->ring[l.ring];
             wait_on(g, l.at, b->bound[e].contact, l.count);
-            if (landed_since(g, l, b->bound[e].moment)) h->seen = room_for(h->seen, &h->seencap, h->nseen + 1, sizeof *h->seen), h->seen[h->nseen++] = g->base + l.at;
+            if (landed_since(g, l, b->bound[e].moment)) h->seen = room_for(h->seen, &h->seencap, h->nseen + 1, sizeof *h->seen), h->seen[h->nseen++] = (Where){l.ring, l.at};
         }
         if (b) b->n = 0;
     }
@@ -1709,8 +1703,8 @@ size_t net_write_frames(Net *n, const size_t *r, size_t w, size_t most, size_t b
             x[i] = by_most ? NONE : first(&n->ring[r[i]]);
             const Ring *g = &n->ring[r[i]];
             for (size_t s = 0, best = 0, since; by_most && s < n->nseen; s++)
-                if (n->seen[s] - g->base < g->len && (since = field_of(&g->place, n->seen[s] - g->base, PLACE_SINCE)) > best)
-                    best = since, x[i] = n->seen[s] - g->base;
+                if (n->seen[s].ring == r[i] && (since = field_of(&g->place, n->seen[s].at, PLACE_SINCE)) > best)
+                    best = since, x[i] = n->seen[s].at;
             any |= x[i] != NONE;
         }
         if (!any) break;
@@ -1732,13 +1726,14 @@ size_t net_write_superposed(Net *n, size_t most, Landing *frame, size_t *size) {
     for (; f < most && n->nseen; f++) {
         size_t m = n->nseen;
         for (size_t s = 0; s < m; s++) {             /* in the order of the places: ring by ring, then round each ring */
-            size_t x = n->seen[s], e = s;
-            for (; e && n->seen[e - 1] > x; e--) n->seen[e] = n->seen[e - 1];
+            Where x = n->seen[s];
+            size_t e = s;
+            for (; e && (n->seen[e - 1].ring > x.ring || (n->seen[e - 1].ring == x.ring && n->seen[e - 1].at > x.at)); e--) n->seen[e] = n->seen[e - 1];
             n->seen[e] = x;
         }
         for (size_t s = 0; s < m; s++) {
-            size_t r = ring_of(n, n->seen[s]), at = n->seen[s] - n->ring[r].base;
-            frame[s] = (Landing){port(r), port(at), port(field_of(&n->ring[r].place, at, PLACE_SINCE))};
+            Where x = n->seen[s];
+            frame[s] = (Landing){port(x.ring), port(x.at), port(field_of(&n->ring[x.ring].place, x.at, PLACE_SINCE))};
         }
         size[f] = m;
         fresh(n);

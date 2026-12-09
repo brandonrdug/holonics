@@ -52,8 +52,10 @@ the driver loads at run time; a machine without a card checks the rest.
 
 Regions work at once in the order `derive.py regions` derives: piles a segment at a time (no contact twice), each contact dealt
 and judged alone, each ring meeting its piles alone in the order they left; every outcome is the same. The C runs it too
-(`experiments regions`), with every segment as the reference counts it (`WIDTH.txt`). On a wide boundary a segment averages 48
-piles at 8 receptors, 680 at 32, 10,000 at 128 and 40,000 at 256 (`SCALE.txt` to 32): the cores pay from tens, the card from thousands.
+(`experiments regions`), with every segment as the reference counts it (`WIDTH.txt`). A boundary ring has no place until the world
+sets its brush on a symbol, and a place is born then; a receptor is born where a frame is wider than the boundary has been. In a
+world that widens a receptor at a time (`SCALE.txt`, one network to 20 receptors), a segment averages 55 piles at 8 receptors and
+1,134 at 20; a boundary born 256 wide averaged 40,000 (December 8): the cores pay from tens, the card from thousands.
 
 ## The order of the build
 

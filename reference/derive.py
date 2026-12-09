@@ -138,9 +138,23 @@ class Net:
         self.piles = 0                        # piles dealt
         self.since = defaultdict(int)         # her counts landed on each boundary place since the world last set its ring
         self.moments, self.open = 0, {}       # moments meets' piles left at; each boundary ring's moment landing while none is first
+        self.symbols = {}                     # the world's: on each boundary ring, the symbol each place was born for, in order
 
-    def ring(self, name, d, brush=0):
+    def ring(self, name, d=0, brush=0):
+        """A ring of d places. A boundary ring starts with none: each is born when the world first sets the brush there."""
         self.d[name], self.brush[name], self.start[name] = d, brush, brush
+
+    def place(self, r, symbol):
+        """The place of boundary ring r where the world sets `symbol`; the first time, a place is born for it at the ring's end. Which
+        symbol a place stands for is the world's, not hers: she has only the place."""
+        s = self.symbols.setdefault(r, [])
+        if symbol not in s:
+            s.append(symbol)
+            self.d[r] = len(s)
+        return (r, s.index(symbol))
+
+    def symbol(self, x):
+        return self.symbols[x[0]][x[1]]
 
     def contact(self, src, reach, name=None, into=None):
         """A contact leaving place src. With `into`, it is the road at src for counts that came by contact `into`; without, the
@@ -371,7 +385,7 @@ class Net:
         """Listening. The world sets the boundary's brush on a symbol, which judges the landings that waited for it, and one new
         count enters there. What waited on the symbol meets it and goes on with it. A symbol whose place holds no road keeps its
         pile and reaches where the world next sets the brush (line 6: a rest that holds a pile takes its first contact)."""
-        x = (WORLD, ord(ch))
+        x = self.place(WORLD, ch)
         self.world_sets(x)
         self.firsts, self.since, self.open = {}, defaultdict(int), {}
         self.rest[x] += 1
@@ -401,8 +415,12 @@ class Net:
 
     def hear_frame(self, frame, scope):
         """Listening on a wide boundary: every receptor is set at once, one new count enters on each, and what waited on each goes on
-        with it, receptor by receptor; then the step runs for all of them together."""
-        xs = [((WORLD, i), ord(ch)) for i, ch in enumerate(frame)]
+        with it, receptor by receptor; then the step runs for all of them together. A receptor is born where a frame is wider than
+        the boundary has been."""
+        for i in range(len(frame)):
+            if (WORLD, i) not in self.d:
+                self.ring((WORLD, i))
+        xs = [self.place((WORLD, i), ch) for i, ch in enumerate(frame)]
         self.frame_sets(xs, scope)
         self.firsts, self.since, self.open = {}, defaultdict(int), {}
         born = [] if self.learn else None
@@ -432,7 +450,7 @@ class Net:
                 if x:
                     self.lose_way(x)
             self.firsts, self.pending, self.since, self.open = {}, [], defaultdict(int), {}
-            frames.append("".join(chr(x[1]) if x else "_" for x in xs))
+            frames.append("".join(self.symbol(x) if x else "_" for x in xs))
             for x in xs:
                 if x:
                     self.brush[x[0]] = x[1]
@@ -467,7 +485,7 @@ class Net:
             self.lose_way(x)
             self.firsts, self.pending, self.since, self.open = {}, [], defaultdict(int), {}
             self.brush[WORLD] = x[1]
-            out.append(chr(x[1]))
+            out.append(self.symbol(x))
             self.meet(x)
             self.run()
         self.pending = []
@@ -526,7 +544,7 @@ def address(parts, rule="steady", d=35, back=False):
     experimenter sets the clock back, lets the boundary's brush go and ticks; what lands on the boundary is what she writes."""
     n = Net(rule)
     n.ring("C", d)
-    n.ring(WORLD, 256)
+    n.ring(WORLD)
     drive = n.contact(None, [(("C", (j + 1) % d), 1) for j in range(d)], "drive")
 
     def clear():
@@ -536,7 +554,7 @@ def address(parts, rule="steady", d=35, back=False):
                     c.wait[p] = 0
 
     def hear(ch):
-        n.world_sets((WORLD, ord(ch)))
+        n.world_sets(n.place(WORLD, ch))
         clear()                                            # counts that guessed another symbol are cleared in this experiment
         n.send(drive)
         p = ("C", n.brush["C"])
@@ -564,7 +582,7 @@ def address(parts, rule="steady", d=35, back=False):
         n.brush["C"] = p[1]
         c = n.out.get((p, None))
         landed = c.deal(1) if c else {}
-        out.append("".join(chr(q[1]) for q in landed) if landed else "_")
+        out.append("".join(n.symbol(q) for q in landed) if landed else "_")
         clear()
     return "".join(out)
 
@@ -576,16 +594,16 @@ def boundary(script, pile=1, rule="steady"):
     symbol the world came to) of those sent, the places the contact reaches with their depths in its order, and the symbol her
     counts would set if the world let the brush go."""
     n = Net(rule)
-    n.ring(WORLD, 256)
-    c = n.contact(None, [((WORLD, ord("a")), 1)], "c")
+    n.ring(WORLD)
+    c = n.contact(None, [(n.place(WORLD, "a"), 1)], "c")       # the experimenter's: a place for "a", which the world never sets
     met = 0
     for ch in script:
         n.send(c, pile)
-        x = (WORLD, ord(ch))
+        x = n.place(WORLD, ch)
         met += n.pending[-1][1].get(x, 0)
         n.world_sets(x)
-    reach = ",".join(f"{chr(p[1])}:{c.depth[p]}" for p in c.order) or "-"
-    writes = chr(c.order[c.next()][1]) if c.order else "_"
+    reach = ",".join(f"{n.symbol(p)}:{c.depth[p]}" for p in c.order) or "-"
+    writes = n.symbol(c.order[c.next()]) if c.order else "_"
     return f"boundary script={script} pile={pile} met={met} sent={pile * len(script)} reach={reach} writes={writes}"
 
 
@@ -611,10 +629,10 @@ def listen(text, times, prompt, rule="steady", most=24):
     that went on, the symbols holding a road and the deepest, the counts kept on places (one entered per symbol heard), and what
     she writes."""
     n = Net(rule)
-    n.ring(WORLD, 256)
+    n.ring(WORLD)
     expected = largest = 0
     for ch in text * times + prompt:
-        x = (WORLD, ord(ch))
+        x = n.place(WORLD, ch)
         waiting = sum(c.wait.get(x, 0) for c in n.contacts) + n.stray.get(x, 0)
         expected += waiting > 0
         largest = max(largest, n.rest.get(x, 0) + waiting + 1)
@@ -630,7 +648,7 @@ def two_back(prompt, rule="steady", most=12):
     """Experiment 9. The boundary alone hears "abcdbe" four times, then a prompt, then writes: whether a symbol two back changes
     what follows the last one."""
     n = Net(rule)
-    n.ring(WORLD, 256)
+    n.ring(WORLD)
     for ch in "abcdbe" * 4 + prompt:
         n.hear(ch)
     return f"two_back heard='abcdbe'x4 prompt={prompt!r} wrote={n.write(most)!r}"
@@ -681,24 +699,22 @@ def scope_of(kind, dealt="together"):
 
 
 def wide(name, frames, laps, kind, writing="first", most=8, dealt="listed"):
-    """Experiment 10 (proposed). A wide boundary of as many receptors as a frame is long, each a ring of 256 places whose brush the
-    world sets, all at once each frame. She hears the frames `laps` times and the first frame once more, then writes. Reported: the
+    """Experiment 10 (proposed). A wide boundary of as many receptors as a frame is long, each a ring whose brush the world sets, all
+    at once each frame, and whose places are born as the world first sets them. She hears the frames `laps` times and the first frame once more, then writes. Reported: the
     receptors she wrote right of those written against the stream's own continuation, the frames whole, the roads that reach and
     the places they hold, the piles dealt per frame heard, and the first frames she wrote; when nothing is picked, the counts
     standing on "#" and the remainders waiting at contacts when she stops."""
     w = len(frames[0])
     n = Net()
-    for i in range(w):
-        n.ring((WORLD, i), 256)
     heard = frames * laps + frames[:1]
     for f in heard:
         n.hear_frame(f, scope_of(kind, dealt))
     piles = n.piles
     if writing == "superposed":
         amp = n.write_superposed(most)
-        figure = [sum(k for p, k in f.items() if p[1] == ord("#")) for f in amp]
-        on = [sum(k for p, k in f.items() if p[1] == ord("#") and frames[(t + 1) % len(frames)][p[0][1]] == "#") for t, f in enumerate(amp)]
-        ahead = [sum(k for p, k in f.items() if p[1] == ord("#") and frames[(t + 2) % len(frames)][p[0][1]] == "#") for t, f in enumerate(amp)]
+        figure = [sum(k for p, k in f.items() if n.symbol(p) == "#") for f in amp]
+        on = [sum(k for p, k in f.items() if n.symbol(p) == "#" and frames[(t + 1) % len(frames)][p[0][1]] == "#") for t, f in enumerate(amp)]
+        ahead = [sum(k for p, k in f.items() if n.symbol(p) == "#" and frames[(t + 2) % len(frames)][p[0][1]] == "#") for t, f in enumerate(amp)]
         return (f"wide {name} laps={laps} reach={kind} dealt={dealt} writing=superposed figure_on_truth={sum(on)}/{sum(figure)} "
                 f"figure_a_frame_early={sum(ahead)}/{sum(figure)} frames={len(amp)} piles/frame={piles}/{len(heard)} "
                 f"waiting={sum(c.held for c in n.contacts)}")
@@ -802,21 +818,31 @@ def width():
                   f"rings={rings}")
 
 
-def scale():
-    """How wide the step gets as the boundary widens: a bar crossing w receptors and a grating moving over them, heard under the
-    region schedule with neighbours reached, then written with nothing picked. Reported: the piles, the segments, their mean width
-    (whole piles a segment) and the widest. The cores pay from tens of piles a segment; the card from thousands."""
+def scale(widest=20):
+    """How wide the step gets as the boundary widens: one network hears a world that widens, a receptor born at a time. At each width
+    the world shows as many frames as it has receptors: a bar crossing them, or a grating moving over them; then it is one receptor
+    wider. Heard under the region schedule with neighbours reached; at the widest, written with nothing picked. Reported at each
+    width: the piles, the segments, their mean width (whole piles a segment), the widest and the contacts made so far; then the
+    writing's. The cores pay from tens of piles a segment; the card from thousands. `widest` is the widest the reference derives in
+    seconds."""
     global SCHEDULE
     SCHEDULE = "regions"
-    for w in (8, 16, 32):
-        bar = ["".join("#" if j == t else "." for j in range(w)) for t in range(w)]
-        grating = ["".join("#" if (j + t) % 4 < 2 else "." for j in range(w)) for t in range(8)]
-        for name, frames, laps in (("bar", bar, 2), ("grating", grating, 4)):
+    for name in ("bar", "grating"):
+        n = Net()
+        for w in range(1, widest + 1):
             SEGMENTS.clear()
-            wide(name, frames, laps, "near", "superposed")
-            piles = sum(p for p, _ in SEGMENTS)
-            print(f"scale {name} receptors={w} laps={laps} piles={piles} segments={len(SEGMENTS)} mean={piles // len(SEGMENTS)} "
-                  f"widest={max(p for p, _ in SEGMENTS)}")
+            for t in range(w):
+                n.hear_frame("".join("#" if (j == t if name == "bar" else (j + t) % 4 < 2) else "." for j in range(w)), scope_of("near", "listed"))
+            print(scaled(name, w, "", len(n.contacts)))
+        SEGMENTS.clear()
+        written = n.write_superposed(8)
+        print(scaled(name, widest, f" written={len(written)}", len(n.contacts)))
+
+
+def scaled(name, w, at, contacts):
+    piles = sum(p for p, _ in SEGMENTS)
+    return (f"scale {name} receptors={w}{at} piles={piles} segments={len(SEGMENTS)} mean={piles // len(SEGMENTS) if SEGMENTS else 0} "
+            f"widest={max((p for p, _ in SEGMENTS), default=0)} contacts={contacts}")
 
 
 if __name__ == "__main__":
