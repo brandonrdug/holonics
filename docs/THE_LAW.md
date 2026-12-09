@@ -76,9 +76,11 @@ integrate it. The next symbol comes, and the return runs back through the invers
 wither, membranes open, faces move. Cells divide where disagreement lasts and fuse where it doesn't. Listening, writing and
 learning are this moment; only who sets the ear differs.
 
-**State.** Built in the library: the tree chart (the step below). Built outside the library, being carried in: faces, the
-point, cells grown where the point goes, the cascade that speaks only where it earns it, mouths that integrate and spend.
-Not built: membranes, tubes as units and levels, knots, cilia. She is judged whole: her writes on the books beside the best
+**State.** Built in the library: the tree chart (the step below). Built as the reference, in exact ratios
+([`reference/machine.py`](../reference/machine.py)): faces placed by futures, the point, cells grown where it goes, the cascade
+that speaks only where it earns it, membranes across one older symbol, units cut where her width peaks and heard by a level
+above that lends down, mouths that integrate and spend; it keeps the held strings whole. Not built: tubes' widths beyond
+counts, knots, cilia, the card's part. She is judged whole: her writes on the books beside the best
 rows, and on passages she never heard.
 
 ## What exists
