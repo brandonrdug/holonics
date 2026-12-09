@@ -46,12 +46,15 @@ class Level:
         self.members = defaultdict(set)
 
     def sym(self, s):
-        """An ear and a mouth born the first time s is heard. Its face is the shallowest leaf's, halved: the old leaf keeps one
-        half and the newborn takes the other, until the faces are next placed."""
+        """An ear and a mouth born the first time s is heard. On a placed level the newborn has no face until the faces are next
+        placed, and her passage ends where it meets it. On a level never placed its face is the shallowest leaf's, halved: the
+        old leaf keeps one half and the newborn takes the other."""
         if s not in self.id:
             x = self.id[s] = len(self.of)
             self.of.append(s)
-            if not self.word:
+            if self.places:
+                self.word[x] = None
+            elif not self.word:
                 self.word[x] = ""
             else:
                 r = min(self.word, key=lambda t: (len(self.word[t]), t))     # the shallowest leaf: faces stay short
@@ -120,6 +123,8 @@ class Level:
     def siblings(self, s):
         """The other symbols of s's smallest class."""
         w = self.word[s]
+        if w is None:
+            return set()
         for cut in range(len(w) - 1, -1, -1):
             sib = self.members[w[:cut]] - {s}
             if sib:
@@ -134,6 +139,8 @@ class Level:
         for k in range(len(past)):
             s, base = past[k], past[:k]
             w = self.word[s]
+            if w is None:                     # a symbol not yet placed: her passage ends at it
+                return out
             for cut in range(1, len(w)):
                 c = defaultdict(int)
                 for t in self.kids[base] & self.members[w[:cut]]:
@@ -149,9 +156,10 @@ class Level:
         return out
 
     def membrane(self, ctx):
-        """For each older position j of the passage, what followed the passages that differ only there, by a sibling."""
+        """What followed the passages that end as hers does and began with a symbol of the oldest one's smallest class: her
+        cell's neighbours on the line."""
         out = []
-        for j in range(1, len(ctx)):
+        for j in range(len(ctx) - 1, len(ctx)) if len(ctx) >= 2 else ():
             c = defaultdict(int)
             for t in self.siblings(ctx[j]):
                 for x, m in self.store.get(ctx[:j] + (t,) + ctx[j + 1:], {}).items():
@@ -214,6 +222,10 @@ class Level:
                     else:
                         self.perm[mk][1] += 1
         past = tuple(self.past)
+        for i, t in enumerate(past):          # her passage ends at a symbol not yet placed
+            if self.word.get(t, "") is None:
+                past = past[:i]
+                break
         for k in range(len(past) + 1):
             ctx = past[:k]
             if ctx in self.store:
