@@ -101,10 +101,16 @@ class Hold:
             (wl, rl), (wr, rr) = self.tilt(n, N, nl, NL, pay), self.tilt(n, N, nr, N - NL, pay)
             return pay, {s: (self.score(s, span, wl, rl), self.score(s, span, wr, rr)) for s in rows}
 
-        for _ in rows:
+        best = None
+        for _ in rows:          # stretches move while the sides score them better, and no longer
             got = sides()
             if got is None:
                 return [(rows, path)], 0
+            scored = sum(got[1][s][0] if side[s] else got[1][s][1] for s in rows)
+            if best is not None and scored <= best[0]:
+                side = best[1]
+                break
+            best = (scored, dict(side))
             moved = {s: got[1][s][0] > got[1][s][1] for s in rows}
             if moved == side:
                 break

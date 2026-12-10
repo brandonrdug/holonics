@@ -192,14 +192,23 @@ static void fission(const Hold *h, const size_t *rows, size_t n_rows, size_t spa
         side[i] = product(c, n_rows, "a seed") > x.n[k];
     }
     size_t n_pay = 0;
-    bool split = true;
-    for (size_t it = 0; it < n_rows && split; it++) {
+    bool split = true, *kept = nought(n_rows, sizeof *kept);
+    Ratio best_scored = {0, 0};
+    for (size_t it = 0; it < n_rows && split; it++) { /* stretches move while the sides score them better, and no longer */
         if (!(split = sides(h, rows, n_rows, span, side, &x, &n_pay, sy, n_sy))) break;
+        Ratio scored = {0, 0};
+        for (size_t i = 0; i < n_rows; i++) ratio_add(&scored, side[i] ? x.scl[i] : x.scr[i]);
+        if (it && !ratio_above(scored, best_scored)) {
+            memcpy(side, kept, n_rows * sizeof *side);
+            break;
+        }
+        best_scored = scored, memcpy(kept, side, n_rows * sizeof *side);
         bool same = true;
         for (size_t i = 0; i < n_rows; i++) moved[i] = ratio_above(x.scl[i], x.scr[i]), same &= moved[i] == side[i];
         if (same) break;
         memcpy(side, moved, n_rows * sizeof *side);
     }
+    free(kept);
     if (split) split = sides(h, rows, n_rows, span, side, &x, &n_pay, sy, n_sy);
     size_t *below = NULL, n_below = n_path, *left = NULL, n_left = 0, *right = NULL, n_right = 0;
     if (split) {
