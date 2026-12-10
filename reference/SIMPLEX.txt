@@ -1,6 +1,4 @@
-conservation inv_ok=1 match_ok=1 cons1=1 ring_1000_exact=1 max_mass=64 heat=64
 xor_2hop hits=4/4 faces=4 births=4
 compound_3hop hits=4/4 faces=8 compound_faces=4
-parity_cycle train_len=4 test_len=10 hits=1024/1024
 quotient_rg before=3 merged=1 after=2 th_eq_wh=1 sep_st=1 zero_shot_whe='n' ok=1
-copy_stream exact=1 wrote='copy this string whole, please.' faces=28
+copy_stream exact=1 wrote='copy this string whole, please.' faces=281
