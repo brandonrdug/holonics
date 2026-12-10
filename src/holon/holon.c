@@ -471,10 +471,10 @@ void holon_logic_discover(HolonLogic *L, const size_t *stream, size_t n) {
             if ((hi - lo) * TORSION_MIN_SCALE > hi) continue;
             size_t mw = 0, zh = 0, neg = 0;
             eval_torsion_pair(stream, n, L->syms[oi], L->syms[ci], &mw, &zh, &neg);
-            if (neg || !mw || mw * TORSION_MIN_SCALE >= co) continue;
+            if (neg * (SPAN_PLACES << PAIR_COUNT) >= co || !mw || mw * TORSION_MIN_SCALE >= co) continue;
             size_t rmw = 0, rzh = 0, rneg = 0;
             eval_torsion_pair(stream, n, L->syms[ci], L->syms[oi], &rmw, &rzh, &rneg);
-            if (zh <= rzh) continue;
+            if (neg > rneg || (zh <= rzh && !(neg < rneg && mw > rmw))) continue;
             size_t ti = L->n_torsion++;
             if (L->n_torsion > L->torsion_cap) {
                 size_t cap = room_past(L->n_torsion);
@@ -743,7 +743,228 @@ size_t holon_logic_infer_binary(const HolonLogic *L, const size_t *a, size_t na,
 }
 
 /* ==========================================================================================================================
- * 5. Two-Level Speech/Sequence Holarchy (Holon 0: Vocal Tract <-> Holon 1: Rod-Landmark Syllable Holon)
+ * 5. Live Scoped Wormhole Binding & Torsion-Pair Boundary Gate (HolonScope)
+ * ========================================================================================================================== */
+
+static size_t scope_find_port(const WavePortCavity *pc, size_t sym) {
+    for (size_t i = 0; i < pc->n_ports; i++)
+        if (pc->port_sym[i] == sym) return i;
+    return NONE;
+}
+
+static bool scope_is_torsion(const HolonLogic *L, size_t sym) {
+    for (size_t t = 0; t < L->n_torsion; t++)
+        if (L->torsion[t].open_sym == sym || L->torsion[t].close_sym == sym) return true;
+    return false;
+}
+
+static void scope_tok_push(size_t **buf, size_t *len, size_t *cap, size_t sym) {
+    if (*len == *cap) {
+        size_t ncap = room_past(*len + 1);
+        *buf = resized(*buf, ncap, sizeof **buf);
+        *cap = ncap;
+    }
+    (*buf)[(*len)++] = sym;
+}
+
+static void scope_bind(HolonScope *sc, const size_t *tok, size_t len, size_t indent) {
+    if (!len) return;
+    for (size_t i = 0; i < sc->n_entries; i++) {
+        if (sc->entries[i].len == len && memcmp(sc->entries[i].syms, tok, len * sizeof *tok) == 0) {
+            if (indent < sc->entries[i].indent) sc->entries[i].indent = indent;
+            sc->entries[i].step_born = sc->step_count;
+            return;
+        }
+    }
+    size_t idx = sc->n_entries++;
+    if (sc->n_entries > sc->entry_cap) {
+        size_t old = sc->entry_cap, cap = room_past(sc->n_entries);
+        sc->entries = resized(sc->entries, cap, sizeof *sc->entries);
+        memset(sc->entries + old, 0, (cap - old) * sizeof *sc->entries);
+        sc->entry_cap = cap;
+    }
+    sc->entries[idx].syms = nought(len, sizeof *tok);
+    memcpy(sc->entries[idx].syms, tok, len * sizeof *tok);
+    sc->entries[idx].len = len, sc->entries[idx].cap = len;
+    sc->entries[idx].indent = indent, sc->entries[idx].step_born = sc->step_count;
+}
+
+static void scope_unwind(HolonScope *sc, size_t cur_indent) {
+    size_t w = 0;
+    for (size_t i = 0; i < sc->n_entries; i++) {
+        if (sc->entries[i].indent <= cur_indent) {
+            if (w != i) sc->entries[w] = sc->entries[i];
+            w++;
+        } else {
+            free(sc->entries[i].syms);
+        }
+    }
+    sc->n_entries = w;
+}
+
+void holon_scope_init(HolonScope *sc, const HolonLogic *L, size_t rec_sym) {
+    memset(sc, 0, sizeof *sc);
+    sc->logic = L;
+    sc->rec_sym = rec_sym;
+    sc->sep_sym = NONE;
+    /* Auto-discover dominant whitespace/separator symbol (highest count != rec_sym, zero hardcoded ASCII!). */
+    size_t best_c = 0;
+    for (size_t i = 0; i < L->n_syms; i++) {
+        if (L->syms[i] != rec_sym && L->sym_cnt[i] > best_c) best_c = L->sym_cnt[i], sc->sep_sym = L->syms[i];
+    }
+    if (L->n_syms) {
+        sc->is_delim = nought(L->n_syms, sizeof *sc->is_delim);
+        size_t sep_i = sc->sep_sym != NONE ? logic_find_sym(L, sc->sep_sym) : NONE;
+        size_t rec_i = logic_find_sym(L, rec_sym);
+        for (size_t si = 0; si < L->n_syms; si++) {
+            size_t cnt = L->sym_cnt[si];
+            if (cnt < PAIR_COUNT) continue;
+            size_t adj = 0;
+            if (sep_i != NONE) adj += logic_bg_get(L, sep_i, si) + logic_bg_get(L, si, sep_i);
+            if (rec_i != NONE) adj += logic_bg_get(L, rec_i, si) + logic_bg_get(L, si, rec_i);
+            /* Topological boundary invariant: structural operators touch whitespace/newlines on >= 3/8 of their sides
+             * (i.e. adj / (2 * cnt) >= 3/8  <=>  4 * adj >= 3 * cnt), whereas identifier letters live inside tokens (< 3/8). */
+            if ((adj << PAIR_COUNT) >= (cnt + cnt + cnt)) sc->is_delim[si] = true;
+        }
+    }
+    if (L->n_torsion) sc->wind = nought(L->n_torsion, sizeof *sc->wind);
+    sc->at_line_start = true;
+}
+
+void holon_scope_free(HolonScope *sc) {
+    free(sc->is_delim), free(sc->wind), free(sc->cur_tok), free(sc->prev_tok);
+    for (size_t i = 0; i < sc->n_entries; i++) free(sc->entries[i].syms);
+    free(sc->entries);
+    memset(sc, 0, sizeof *sc);
+}
+
+static bool scope_sym_is_delim(const HolonScope *sc, size_t sym) {
+    size_t idx = logic_find_sym(sc->logic, sym);
+    return idx != NONE && sc->is_delim && sc->is_delim[idx];
+}
+
+void holon_scope_reset(HolonScope *sc) {
+    if (sc->wind && sc->logic->n_torsion) memset(sc->wind, 0, sc->logic->n_torsion * sizeof *sc->wind);
+    sc->total_wind = 0, sc->at_line_start = true, sc->line_indent = 0;
+    sc->cur_len = 0, sc->prev_len = 0, sc->step_count = 0;
+    for (size_t i = 0; i < sc->n_entries; i++) free(sc->entries[i].syms);
+    sc->n_entries = 0;
+    sc->blocked_closers = 0, sc->wormhole_hits = 0;
+}
+
+void holon_scope_step(HolonScope *sc, size_t sym) {
+    const HolonLogic *L = sc->logic;
+    sc->step_count++;
+    bool was_in_wind = sc->total_wind > 0;
+    for (size_t t = 0; t < L->n_torsion; t++) {
+        if (sym == L->torsion[t].open_sym) sc->wind[t]++, sc->total_wind++;
+        else if (sym == L->torsion[t].close_sym && sc->wind[t]) sc->wind[t]--, sc->total_wind--;
+    }
+
+    if (sym == sc->rec_sym) {
+        sc->at_line_start = true, sc->line_indent = 0;
+        sc->cur_len = 0, sc->prev_len = 0;
+        return;
+    }
+    if (sc->at_line_start) {
+        if (sym == sc->sep_sym) {
+            sc->line_indent++;
+            return;
+        }
+        sc->at_line_start = false;
+        scope_unwind(sc, sc->line_indent);
+    }
+
+    bool is_sep = (sym == sc->sep_sym);
+    bool is_tor = scope_is_torsion(L, sym);
+    bool is_neck = scope_sym_is_delim(sc, sym);
+    if (!is_sep && !is_tor && !is_neck) {
+        scope_tok_push(&sc->cur_tok, &sc->cur_len, &sc->cur_cap, sym);
+        return;
+    }
+    if (sc->cur_len > 0) {
+        if (sc->cur_len > sc->prev_cap) {
+            sc->prev_cap = room_past(sc->cur_len);
+            sc->prev_tok = resized(sc->prev_tok, sc->prev_cap, sizeof *sc->prev_tok);
+        }
+        memcpy(sc->prev_tok, sc->cur_tok, sc->cur_len * sizeof *sc->cur_tok);
+        sc->prev_len = sc->cur_len;
+        sc->cur_len = 0;
+    }
+    /* Non-whitespace structural neck or torsion boundary binds the immediately preceding identifier span into active scope! */
+    if (!is_sep && sc->prev_len > 0 && (sc->prev_len >= PAIR_COUNT || was_in_wind || is_tor)) {
+        scope_bind(sc, sc->prev_tok, sc->prev_len, sc->line_indent);
+        sc->prev_len = 0;
+    }
+}
+
+size_t holon_scope_write_step(WavePortCavity *pc, HolonScope *sc) {
+    const HolonLogic *L = sc->logic;
+    wave_port_prepare_flow(pc);
+
+    /* 1. Destructive interference (Torsion Gate): reflect unmatched close brackets BEFORE sigma-delta dealing. */
+    for (size_t t = 0; t < L->n_torsion; t++) {
+        if (!sc->wind[t]) {
+            size_t pi = scope_find_port(pc, L->torsion[t].close_sym);
+            if (pi != NONE && pc->flow_comb[pi] > 0) {
+                pc->flow_comb[pi] = 0;
+                sc->blocked_closers++;
+            }
+        }
+    }
+
+    /* 2. Constructive interference (Scoped Wormhole Boost): lock partial prefixes onto in-scope bound identifiers
+     * without hijacking known corpus keywords on a single ambiguous letter. */
+    size_t max_act_d = 0;
+    for (size_t i = 0; i < pc->act_len; i++)
+        if (pc->v_depth[pc->act[i]] > max_act_d) max_act_d = pc->v_depth[pc->act[i]];
+
+    bool any_prefix_match = false;
+    if (sc->n_entries > 0) {
+        if (sc->cur_len > 0) {
+            bool strong = (sc->cur_len >= PAIR_COUNT) || (max_act_d <= PAIR_COUNT);
+            for (size_t i = 0; i < sc->n_entries; i++) {
+                const HolonScopeEntry *e = &sc->entries[i];
+                if (e->len <= sc->cur_len) continue;
+                if (memcmp(e->syms, sc->cur_tok, sc->cur_len * sizeof *sc->cur_tok) != 0) continue;
+                size_t pi = scope_find_port(pc, e->syms[sc->cur_len]);
+                if (pi != NONE) {
+                    size_t boost = strong ? (pc->unit << (PAIR_COUNT + 1)) : (pc->flow_comb[pi] >> 1);
+                    if (boost) {
+                        pc->flow_comb[pi] = h_sum(pc->flow_comb[pi], boost, "scoped wormhole prefix drive");
+                        any_prefix_match = true;
+                    }
+                }
+            }
+        } else {
+            for (size_t i = 0; i < sc->n_entries; i++) {
+                const HolonScopeEntry *e = &sc->entries[i];
+                if (e->len < PAIR_COUNT) continue;
+                size_t pi = scope_find_port(pc, e->syms[0]);
+                if (pi != NONE && pc->flow_comb[pi] > 0) {
+                    pc->flow_comb[pi] = h_sum(pc->flow_comb[pi], pc->flow_comb[pi] >> PAIR_COUNT, "scoped wormhole onset drive");
+                }
+            }
+        }
+    }
+
+    size_t sym = wave_port_commit_free(pc);
+    if (any_prefix_match) {
+        for (size_t i = 0; i < sc->n_entries; i++) {
+            const HolonScopeEntry *e = &sc->entries[i];
+            if (e->len > sc->cur_len && memcmp(e->syms, sc->cur_tok, sc->cur_len * sizeof *sc->cur_tok) == 0 &&
+                e->syms[sc->cur_len] == sym) {
+                sc->wormhole_hits++;
+                break;
+            }
+        }
+    }
+    holon_scope_step(sc, sym);
+    return sym;
+}
+
+/* ==========================================================================================================================
+ * 6. Two-Level Speech/Sequence Holarchy (Holon 0: Vocal Tract <-> Holon 1: Rod-Landmark Syllable Holon)
  * ========================================================================================================================== */
 
 void holon_speech2_init(HolonSpeech2 *S, Card *card) {
@@ -764,64 +985,23 @@ void holon_speech2_ingest(HolonSpeech2 *S, const size_t *x, size_t n) {
     if (!n) return;
     /* Holon 0 ingests raw waveform via passive Kelly-Lochbaum + vocal-tract WaveCavity. */
     wave_ingest(&S->fast, x, n);
-    if (S->fast.manifold.kind != WAVE_MANIFOLD_CONTINUOUS || !S->fast.cavity.n_modes) return;
+    if (S->fast.manifold.kind != WAVE_MANIFOLD_CONTINUOUS || !S->fast.cavity.n_modes || !S->fast.packet_len) return;
 
-    /* Replay packet signatures through Holon 0's settled cavity to collect exact mode sequence for Holon 1
-     * AND trigger Rod landmarks on syllable onsets! */
-    size_t ord = S->fast.kl_order, plen = S->fast.packet_len, dim = S->fast.cavity.dim;
-    size_t n_pack = n / plen;
+    size_t n_pack = n / S->fast.packet_len;
     if (!n_pack) return;
     S->mode_seq = room_for(S->mode_seq, &S->seq_cap, n_pack, sizeof *S->mode_seq);
-    S->seq_len = 0;
+    size_t *rms_seq = nought(n_pack, sizeof *rms_seq);
+    S->seq_len = wave_map_continuous_modes(&S->fast, x, n, S->mode_seq, rms_seq);
 
-    size_t lip_den = (size_t)1 << (CHAR_BIT >> 1);
-    size_t lip_num = lip_den - 1;
-    WavePair prev_u = wp_zero();
-    WavePair *seg = nought(plen, sizeof *seg);
-    WavePair *kvec = nought(ord, sizeof *kvec);
-    WavePair *kl_b = nought(ord, sizeof *kl_b);
-    WavePair *sig = nought(dim, sizeof *sig);
-    size_t *heats = nought(S->fast.cavity.n_modes, sizeof *heats);
-    size_t *wt = nought(dim, sizeof *wt);
-    for (size_t j = 0; j < ord; j++) wt[j] = j < (CHAR_BIT >> 1) ? (PAIR_COUNT + 1) : 1;
-    wt[ord + SLOT_PITCH] = CHAR_BIT, wt[ord + SLOT_VOICING] = 1, wt[ord + SLOT_RMS] = CHAR_BIT >> 1;
-
-    /* Walk stream through Holon 0 -> Rod receptor -> Holon 1 (deep 12-step coincidence + time-reversal cavity!). */
+    /* Walk settled acoustic mode sequence through Rod receptor -> Holon 1 (deep coincidence + time-reversal cavity!). */
     size_t best_onset_idx = 0, best_onset_rms = 0;
-    for (size_t pi = 0; pi < n_pack; pi++) {
-        const size_t *blk = x + pi * plen;
-        for (size_t s = 0; s < plen; s++) {
-            WavePair u = wp_cancel((WavePair){blk[s], S->fast.manifold.mid}, NULL);
-            seg[s] = wp_sub(u, wp_scale_div(prev_u, lip_num, lip_den), NULL);
-            prev_u = u;
-        }
-        wave_schur_parcor(seg, plen, ord, S->fast.unit, kvec);
-        unsigned __int128 e_sum = 0;
-        for (size_t s = 0; s < plen; s++) {
-            WavePair r = wave_kl_analyze_one(seg[s], kvec, ord, S->fast.unit, kl_b);
-            unsigned __int128 mag = wp_mag(r);
-            e_sum += mag * mag;
-        }
-        size_t rms = wave_isqrt(e_sum / plen);
-        for (size_t j = 0; j < ord; j++) sig[j] = kvec[j];
-        sig[ord + SLOT_PITCH] = wp_fore(WORD_PLACES << 1);
-        sig[ord + SLOT_VOICING] = wp_fore(S->fast.unit >> 1);
-        sig[ord + SLOT_RMS] = wp_fore(rms);
-
-        /* Match mode on spectral/energy components (pitch slot weight 0 here so fast scan runs on card cleanly!). */
-        wt[ord + SLOT_PITCH] = 0, wt[ord + SLOT_VOICING] = 0;
-        wave_cavity_scan(&S->fast.cavity, sig, wt, heats);
-        size_t bk = 0, bh = NONE;
-        for (size_t k = 0; k < S->fast.cavity.n_modes; k++)
-            if (heats[k] < bh) bh = heats[k], bk = k;
-
-        bool landmark = holon_rod_step(&S->rod, rms);
-        if (landmark && rms > best_onset_rms && pi > CHAR_BIT) {
-            best_onset_rms = rms, best_onset_idx = pi;
-        }
-        S->mode_seq[S->seq_len++] = bk;
-        (void)wave_port_step(&S->slow, bk, true);
+    wave_port_reset(&S->slow);
+    for (size_t pi = 0; pi < S->seq_len; pi++) {
+        bool landmark = holon_rod_step(&S->rod, rms_seq[pi]);
+        if (landmark && rms_seq[pi] > best_onset_rms && pi > CHAR_BIT) best_onset_rms = rms_seq[pi], best_onset_idx = pi;
+        (void)wave_port_step(&S->slow, S->mode_seq[pi], true);
     }
+    free(rms_seq);
 
     /* Save an 8-packet voiced syllable onset seed to prime Holon 1 during open-loop writing. */
     S->seed_len = CHAR_BIT;
@@ -829,80 +1009,312 @@ void holon_speech2_ingest(HolonSpeech2 *S, const size_t *x, size_t n) {
     S->seed_modes = resized(S->seed_modes, S->seed_len ? S->seed_len : 1, sizeof *S->seed_modes);
     size_t s0 = best_onset_idx >= S->seed_len ? best_onset_idx - S->seed_len : 0;
     for (size_t i = 0; i < S->seed_len; i++) S->seed_modes[i] = S->mode_seq[s0 + i];
-
-    free(wt), free(heats), free(sig), free(kl_b), free(kvec), free(seg);
 }
 
 void holon_speech2_generate(HolonSpeech2 *S, size_t *out, size_t n_out) {
-    if (!n_out || !S->fast.cavity.n_modes) return;
-    /* Prime Holon 1's deep coincidence wave with a real voiced syllable onset (no learning). */
+    if (!n_out || !S->fast.cavity.n_modes || !S->fast.packet_len) return;
     wave_port_reset(&S->slow);
     size_t cur_mode = 0;
     for (size_t i = 0; i < S->seed_len; i++) {
         cur_mode = S->seed_modes[i];
         (void)wave_port_step(&S->slow, cur_mode, false);
     }
-
-    size_t dim = S->fast.cavity.dim, ord = S->fast.kl_order, plen = S->fast.packet_len;
-    WavePair *prev_p = nought(dim, sizeof *prev_p);
-    WavePair *cur_p = nought(dim, sizeof *cur_p);
-    WavePair *km = nought(ord, sizeof *km);
-    WavePair *syn_b = nought(ord, sizeof *syn_b);
-    wave_cavity_profile(&S->fast.cavity, cur_mode, prev_p);
-
-    WaveCoprimeBank turb;
-    wave_coprime_init(&turb, CHAR_BIT - 1, SPAN_PLACES + WORD_PLACES);
-    size_t phase = 0;
-    WavePair deemph = wp_zero();
-    size_t lip_den = (size_t)1 << (CHAR_BIT >> 1), lip_num = lip_den - 1;
-    size_t min_pitch = WORD_PLACES + (CHAR_BIT >> 1);
-    size_t written = 0;
-
-    /* Holon 1 autonomously emits long-horizon multi-syllable mode trajectories; Holon 0 slews vocal tract smoothly! */
-    while (written < n_out) {
+    size_t n_packs = (n_out + S->fast.packet_len - 1) / S->fast.packet_len;
+    size_t *seq = nought(n_packs, sizeof *seq);
+    for (size_t pi = 0; pi < n_packs; pi++) {
         size_t nxt_mode = wave_port_step(&S->slow, NONE, false);
         if (nxt_mode >= S->fast.cavity.n_modes) nxt_mode = cur_mode;
-        wave_cavity_profile(&S->fast.cavity, nxt_mode, cur_p);
-        cur_mode = nxt_mode;
+        seq[pi] = nxt_mode, cur_mode = nxt_mode;
+    }
+    wave_synth_mode_seq(&S->fast, seq, n_packs, out, n_out);
+    free(seq);
+}
 
-        for (size_t s = 0; s < plen && written < n_out; s++) {
-            size_t a = plen - s, b = s;
-            for (size_t j = 0; j < ord; j++) {
-                km[j] = wp_add(wp_scale_div(prev_p[j], a, plen), wp_scale_div(cur_p[j], b, plen), NULL);
-            }
-            size_t p0 = (prev_p[ord + SLOT_PITCH].fore * a + cur_p[ord + SLOT_PITCH].fore * b) / plen;
-            size_t v0 = (prev_p[ord + SLOT_VOICING].fore * a + cur_p[ord + SLOT_VOICING].fore * b) / plen;
-            size_t rms = (prev_p[ord + SLOT_RMS].fore * a + cur_p[ord + SLOT_RMS].fore * b) / plen;
-            if (p0 < min_pitch) p0 = min_pitch;
+/* ==========================================================================================================================
+ * 7. Three-Holon Cross-Modal Audio <-> Text Proper-Time Holarchy (HolonCrossModal)
+ * ========================================================================================================================== */
 
-            phase++;
-            if (phase >= p0) phase -= p0;
-            WavePair gv = wave_glottal_pulse(phase, p0, S->fast.unit);
-            WavePair nv = wave_coprime_step(&turb, S->fast.unit);
-            size_t unv = S->fast.unit > v0 ? S->fast.unit - v0 : 0;
-            WavePair exc = wp_add(wp_scale_div(gv, v0, S->fast.unit), wp_scale_div(nv, unv, S->fast.unit), NULL);
-            exc = wp_scale_div(exc, rms, S->fast.unit >> 1);
+void holon_cross_init(HolonCrossModal *C, Card *card) {
+    memset(C, 0, sizeof *C);
+    holon_speech2_init(&C->audio, card);
+    wave_port_init(&C->text, C->audio.fast.unit);
+    C->pause_rms = NONE;
+}
 
-            WavePair y = wave_kl_synth_one(exc, km, ord, S->fast.unit, syn_b);
-            deemph = wp_add(y, wp_scale_div(deemph, lip_num, lip_den), NULL);
+void holon_cross_free(HolonCrossModal *C) {
+    for (size_t v = 0; v < C->t2a_vcap; v++) free(C->t2a[v]);
+    free(C->t2a), free(C->t2a_len), free(C->t2a_cap_e), free(C->t2a_tot);
+    wave_port_free(&C->text);
+    holon_speech2_free(&C->audio);
+    memset(C, 0, sizeof *C);
+}
 
-            size_t span_hi = S->fast.manifold.v_hi - S->fast.manifold.mid;
-            size_t span_lo = S->fast.manifold.mid - S->fast.manifold.v_lo;
-            size_t val = S->fast.manifold.mid;
-            if (deemph.fore >= deemph.back) {
-                size_t mag = deemph.fore - deemph.back;
-                if (mag > span_hi) mag = span_hi, deemph = wp_fore(mag);
-                val = S->fast.manifold.mid + mag;
-            } else {
-                size_t mag = deemph.back - deemph.fore;
-                if (mag > span_lo) mag = span_lo, deemph = wp_back(mag);
-                val = S->fast.manifold.mid - mag;
-            }
-            out[written++] = val;
+static void cross_ensure_t2a(HolonCrossModal *C, size_t need_v) {
+    if (need_v <= C->t2a_vcap) return;
+    size_t old = C->t2a_vcap, cap = room_past(need_v);
+    C->t2a = resized(C->t2a, cap, sizeof *C->t2a);
+    C->t2a_len = resized(C->t2a_len, cap, sizeof *C->t2a_len);
+    C->t2a_cap_e = resized(C->t2a_cap_e, cap, sizeof *C->t2a_cap_e);
+    C->t2a_tot = resized(C->t2a_tot, cap, sizeof *C->t2a_tot);
+    memset(C->t2a + old, 0, (cap - old) * sizeof *C->t2a);
+    memset(C->t2a_len + old, 0, (cap - old) * sizeof *C->t2a_len);
+    memset(C->t2a_cap_e + old, 0, (cap - old) * sizeof *C->t2a_cap_e);
+    memset(C->t2a_tot + old, 0, (cap - old) * sizeof *C->t2a_tot);
+    C->t2a_vcap = cap;
+}
+
+static void cross_t2a_add(HolonCrossModal *C, size_t v, size_t mode_k, size_t w) {
+    cross_ensure_t2a(C, v + 1);
+    WaveSparse **arr = &C->t2a[v];
+    size_t *len = &C->t2a_len[v], *cap = &C->t2a_cap_e[v];
+    C->t2a_tot[v] = h_sum(C->t2a_tot[v], w, "cross-modal conductance total");
+    for (size_t i = 0; i < *len; i++) {
+        if ((*arr)[i].key == mode_k) {
+            (*arr)[i].w = h_sum((*arr)[i].w, w, "cross-modal conductance edge");
+            return;
         }
-        memcpy(prev_p, cur_p, dim * sizeof *prev_p);
+    }
+    if (*len == *cap) {
+        size_t ncap = room_past(*len + 1);
+        *arr = resized(*arr, ncap, sizeof **arr);
+        *cap = ncap;
+    }
+    (*arr)[(*len)++] = (WaveSparse){.key = mode_k, .w = w};
+}
+
+static size_t cross_t2a_get(const HolonCrossModal *C, size_t v, size_t mode_k) {
+    if (v >= C->t2a_vcap) return 0;
+    for (size_t i = 0; i < C->t2a_len[v]; i++)
+        if (C->t2a[v][i].key == mode_k) return C->t2a[v][i].w;
+    return 0;
+}
+
+static void cross_snapshot_text(WavePortCavity *text, const size_t *txt, size_t n_txt, bool learn,
+                                size_t **out_off, size_t **out_verts) {
+    wave_port_reset(text);
+    size_t *off = nought(n_txt + 1, sizeof *off);
+    size_t vlen = 0, vcap = 0;
+    size_t *verts = NULL;
+    for (size_t pos = 0; pos < n_txt; pos++) {
+        (void)wave_port_step(text, txt[pos], learn);
+        off[pos] = vlen;
+        for (size_t i = 0; i < text->act_len; i++) {
+            size_t v = text->act[i];
+            if (!v) continue;
+            if (vlen == vcap) vcap = room_past(vlen + 1), verts = resized(verts, vcap, sizeof *verts);
+            verts[vlen++] = v;
+        }
+    }
+    off[n_txt] = vlen;
+    *out_off = off, *out_verts = verts;
+}
+
+void holon_cross_feed_audio(HolonCrossModal *C, const size_t *pcm, size_t n_pcm) {
+    if (!n_pcm) return;
+    wave_ingest(&C->audio.fast, pcm, n_pcm);
+}
+
+void holon_cross_pair(HolonCrossModal *C, const size_t *pcm, size_t n_pcm, const size_t *txt, size_t n_txt) {
+    if (!n_pcm || !n_txt || !C->audio.fast.cavity.n_modes || !C->audio.fast.packet_len) return;
+    size_t n_pack = n_pcm / C->audio.fast.packet_len;
+    if (!n_pack) return;
+
+    size_t *m_seq = nought(n_pack, sizeof *m_seq);
+    size_t *rms_seq = nought(n_pack, sizeof *rms_seq);
+    n_pack = wave_map_continuous_modes(&C->audio.fast, pcm, n_pcm, m_seq, rms_seq);
+    if (!n_pack) {
+        free(m_seq), free(rms_seq);
+        return;
     }
 
-    wave_coprime_free(&turb);
-    free(prev_p), free(cur_p), free(km), free(syn_b);
+    /* Update Holon B's syllable cavity & Rod landmarks with utterance-reset boundary. */
+    wave_port_reset(&C->audio.slow);
+    unsigned __int128 rms_sum = 0;
+    size_t best_onset_idx = 0, best_onset_rms = 0;
+    for (size_t t = 0; t < n_pack; t++) {
+        rms_sum += rms_seq[t];
+        if (rms_seq[t] < C->pause_rms) C->pause_rms = rms_seq[t], C->pause_mode = m_seq[t];
+        bool lm = holon_rod_step(&C->audio.rod, rms_seq[t]);
+        if (lm && rms_seq[t] > best_onset_rms && t > CHAR_BIT) best_onset_rms = rms_seq[t], best_onset_idx = t;
+        (void)wave_port_step(&C->audio.slow, m_seq[t], true);
+    }
+    if (!C->audio.seed_len && n_pack >= CHAR_BIT) {
+        C->audio.seed_len = CHAR_BIT;
+        C->audio.seed_modes = resized(C->audio.seed_modes, CHAR_BIT, sizeof *C->audio.seed_modes);
+        size_t s0 = best_onset_idx >= CHAR_BIT ? best_onset_idx - CHAR_BIT : 0;
+        for (size_t i = 0; i < CHAR_BIT; i++) C->audio.seed_modes[i] = m_seq[s0 + i];
+    }
+
+    /* Walk Holon A over paired clean transcript and snapshot active simplicial vertices at each position. */
+    size_t *pos_off = NULL, *pos_verts = NULL;
+    cross_snapshot_text(&C->text, txt, n_txt, true, &pos_off, &pos_verts);
+
+    /* Intrinsic proper-time clock: cumulative active acoustic wave energy E_cum(t) above quiet floor (mean_rms / 4). */
+    size_t mean_r = (size_t)(rms_sum / n_pack);
+    size_t r_floor = mean_r >> PAIR_COUNT;
+    size_t *ecum = nought(n_pack, sizeof *ecum);
+    size_t etot = 0, n_act = 0;
+    for (size_t t = 0; t < n_pack; t++) {
+        size_t act = rms_seq[t] > r_floor ? rms_seq[t] - r_floor : 0;
+        if (act) n_act++;
+        etot = h_sum(etot, act, "proper-time cumulative energy");
+        ecum[t] = etot;
+    }
+    C->total_active_pkts = h_sum(C->total_active_pkts, n_act, "cross-modal active packets");
+    C->total_text_chars = h_sum(C->total_text_chars, n_txt, "cross-modal text chars");
+
+    if (etot > 0) {
+        cross_ensure_t2a(C, C->text.n_v);
+        for (size_t t = 0; t < n_pack; t++) {
+            /* Skip leading/trailing silence, but preserve interior inter-word pauses so spaces learn real dips! */
+            if (rms_seq[t] <= r_floor && (!ecum[t] || ecum[t] >= etot)) continue;
+            size_t pos = (size_t)(((unsigned __int128)ecum[t] * (n_txt - 1)) / etot);
+            /* Shift +1 char for anticipatory coarticulation (centers active suffix around spoken segment). */
+            size_t pos_c = pos + 1 < n_txt ? pos + 1 : n_txt - 1;
+            size_t k_aud = m_seq[t];
+            for (size_t vi = pos_off[pos_c]; vi < pos_off[pos_c + 1]; vi++) {
+                size_t v = pos_verts[vi];
+                size_t dep = C->text.v_depth[v];
+                cross_t2a_add(C, v, k_aud, dep ? dep : 1);
+            }
+        }
+    }
+
+    free(ecum), free(pos_off), free(pos_verts), free(m_seq), free(rms_seq);
+}
+
+size_t holon_cross_resonance_score(HolonCrossModal *C, const size_t *pcm, size_t n_pcm, const size_t *txt, size_t n_txt) {
+    if (!n_pcm || !n_txt || !C->audio.fast.cavity.n_modes || !C->audio.fast.packet_len) return 0;
+    size_t n_pack = n_pcm / C->audio.fast.packet_len;
+    if (!n_pack) return 0;
+
+    size_t *m_seq = nought(n_pack, sizeof *m_seq);
+    size_t *rms_seq = nought(n_pack, sizeof *rms_seq);
+    n_pack = wave_map_continuous_modes(&C->audio.fast, pcm, n_pcm, m_seq, rms_seq);
+    if (!n_pack) {
+        free(m_seq), free(rms_seq);
+        return 0;
+    }
+
+    size_t *pos_off = NULL, *pos_verts = NULL;
+    cross_snapshot_text(&C->text, txt, n_txt, false, &pos_off, &pos_verts);
+
+    unsigned __int128 rms_sum = 0;
+    for (size_t t = 0; t < n_pack; t++) rms_sum += rms_seq[t];
+    size_t r_floor = (size_t)(rms_sum / n_pack) >> PAIR_COUNT;
+    size_t *ecum = nought(n_pack, sizeof *ecum);
+    size_t etot = 0;
+    for (size_t t = 0; t < n_pack; t++) {
+        size_t act = rms_seq[t] > r_floor ? rms_seq[t] - r_floor : 0;
+        etot = h_sum(etot, act, "resonance proper-time energy");
+        ecum[t] = etot;
+    }
+
+    unsigned __int128 score_sum = 0;
+    size_t n_act = 0;
+    size_t unit = C->audio.fast.unit;
+    if (etot > 0) {
+        for (size_t t = 0; t < n_pack; t++) {
+            if (rms_seq[t] <= r_floor) continue;
+            size_t pos = (size_t)(((unsigned __int128)ecum[t] * (n_txt - 1)) / etot);
+            size_t pos_c = pos + 1 < n_txt ? pos + 1 : n_txt - 1;
+            size_t k_aud = m_seq[t];
+            unsigned __int128 p_num = 0, p_den = 0;
+            for (size_t vi = pos_off[pos_c]; vi < pos_off[pos_c + 1]; vi++) {
+                size_t v = pos_verts[vi];
+                if (v >= C->t2a_vcap || !C->t2a_tot[v]) continue;
+                size_t dep = C->text.v_depth[v];
+                size_t sw = (size_t)1 << (dep < CHAR_BIT ? dep : CHAR_BIT);
+                size_t w = cross_t2a_get(C, v, k_aud);
+                p_num += ((unsigned __int128)w * unit * sw) / C->t2a_tot[v];
+                p_den += sw;
+            }
+            if (p_den) score_sum += (p_num * unit) / p_den;
+            n_act++;
+        }
+    }
+    free(ecum), free(pos_off), free(pos_verts), free(m_seq), free(rms_seq);
+    return n_act ? (size_t)(score_sum / n_act) : 0;
+}
+
+size_t holon_cross_generate(HolonCrossModal *C, const size_t *prompt, size_t n_prompt,
+                            size_t *out_txt, size_t max_txt, size_t *out_pcm, size_t n_out_pcm) {
+    if (!n_out_pcm || !C->audio.fast.cavity.n_modes || !C->audio.fast.packet_len) return 0;
+    size_t plen = C->audio.fast.packet_len;
+    size_t n_packs = (n_out_pcm + plen - 1) / plen;
+    size_t ppc = C->total_text_chars ? (C->total_active_pkts + (C->total_text_chars >> 1)) / C->total_text_chars : (CHAR_BIT >> 1);
+    if (ppc < PAIR_COUNT) ppc = PAIR_COUNT;
+    size_t n_chars = n_packs / ppc + CHAR_BIT;
+    if (n_chars > max_txt) n_chars = max_txt;
+    if (!n_chars) return 0;
+
+    /* 1. Holon A writes coherent text (from prompt if given, else autonomously from utterance start) and snapshots active vertices. */
+    wave_port_reset(&C->text);
+    size_t *pos_off = nought(n_chars + 1, sizeof *pos_off);
+    size_t vlen = 0, vcap = 0;
+    size_t *pos_verts = NULL;
+    for (size_t pos = 0; pos < n_chars; pos++) {
+        size_t ch = (prompt && pos < n_prompt) ? prompt[pos] : NONE;
+        if (ch != NONE) (void)wave_port_step(&C->text, ch, false);
+        else ch = wave_port_step(&C->text, NONE, false);
+        out_txt[pos] = ch;
+        pos_off[pos] = vlen;
+        for (size_t i = 0; i < C->text.act_len; i++) {
+            size_t v = C->text.act[i];
+            if (!v) continue;
+            if (vlen == vcap) vcap = room_past(vlen + 1), pos_verts = resized(pos_verts, vcap, sizeof *pos_verts);
+            pos_verts[vlen++] = v;
+        }
+    }
+    pos_off[n_chars] = vlen;
+
+    /* 2. Holon C constructively steers Holon B's smooth vocal-tract trajectory along Holon A's words! */
+    wave_port_reset(&C->audio.slow);
+    size_t cur_mode = 0;
+    for (size_t i = 0; i < C->audio.seed_len; i++) {
+        cur_mode = C->audio.seed_modes[i];
+        (void)wave_port_step(&C->audio.slow, cur_mode, false);
+    }
+    size_t n_aud = C->audio.fast.cavity.n_modes, unit = C->audio.fast.unit;
+    size_t *seq = nought(n_packs, sizeof *seq);
+    size_t *cross_drive = nought(n_aud, sizeof *cross_drive);
+
+    for (size_t t = 0; t < n_packs; t++) {
+        size_t pos = t / ppc;
+        size_t pos_c = pos + 1 < n_chars ? pos + 1 : n_chars - 1;
+        memset(cross_drive, 0, n_aud * sizeof *cross_drive);
+        size_t csum = 0;
+        for (size_t vi = pos_off[pos_c]; vi < pos_off[pos_c + 1]; vi++) {
+            size_t v = pos_verts[vi];
+            if (v >= C->t2a_vcap || !C->t2a_tot[v]) continue;
+            size_t dep = C->text.v_depth[v];
+            size_t sw = (size_t)1 << (dep < CHAR_BIT ? dep : CHAR_BIT);
+            for (size_t j = 0; j < C->t2a_len[v]; j++) {
+                size_t mk = C->t2a[v][j].key;
+                if (mk >= n_aud) continue;
+                size_t contrib = (size_t)(((unsigned __int128)C->t2a[v][j].w * unit * sw) / C->t2a_tot[v]);
+                cross_drive[mk] = h_sum(cross_drive[mk], contrib, "cross-modal steering drive");
+                csum = h_sum(csum, contrib, "cross-modal steering sum");
+            }
+        }
+
+        wave_port_prepare_flow(&C->audio.slow);
+        if (csum > 0) {
+            for (size_t pi = 0; pi < C->audio.slow.n_ports; pi++) {
+                size_t mk = C->audio.slow.port_sym[pi];
+                size_t nc = mk < n_aud ? (size_t)(((unsigned __int128)cross_drive[mk] * unit) / csum) : 0;
+                size_t base = C->audio.slow.flow_comb[pi];
+                size_t prod = (size_t)(((unsigned __int128)(base + (unit >> PAIR_COUNT)) * nc) / (unit >> 1));
+                C->audio.slow.flow_comb[pi] = (base >> 1) + prod;
+            }
+        }
+        size_t nxt_mode = wave_port_commit_free(&C->audio.slow);
+        if (nxt_mode >= n_aud) nxt_mode = cur_mode;
+        seq[t] = nxt_mode, cur_mode = nxt_mode;
+    }
+
+    /* 3. Passive Kelly-Lochbaum vocal tract synthesizes smooth continuous waveform along steered mode trajectory! */
+    wave_synth_mode_seq(&C->audio.fast, seq, n_packs, out_pcm, n_out_pcm);
+    free(cross_drive), free(seq), free(pos_verts), free(pos_off);
+    return n_chars;
 }

@@ -199,13 +199,13 @@ def discover_logic(stream):
             if (hi - lo) * TORSION_MIN_SCALE > hi:
                 continue
             mw, zh, neg = eval_t(o, c)
-            if neg or not mw or mw * TORSION_MIN_SCALE >= co:
+            if neg * 256 >= co or not mw or mw * TORSION_MIN_SCALE >= co:
                 continue
-            _, rzh, _ = eval_t(c, o)
-            if zh <= rzh:
+            rmw, rzh, rneg = eval_t(c, o)
+            if neg > rneg or (zh <= rzh and not (neg < rneg and mw > rmw)):
                 continue
             torsion.append((o, c, mw))
-    return syms, sym_cnt, necks, torsion
+    return syms, sym_cnt, necks, torsion, bg, sym_idx
 
 
 def learn_and_eval_logic(stream, rec_sep, necks):
@@ -340,7 +340,7 @@ def check_unsupervised_logic():
         w = [ord(alpha[((i * 17 + j * j + j * 3) // (1 + (j & 1))) % 10]) for j in range(L)]
         s_cr.extend(w + [ord("=")] + w + [ord("\n")])
         s_cr.extend(w + [ord(":")] + list(reversed(w)) + [ord("\n")])
-    _, _, necks_cr, _ = discover_logic(s_cr)
+    _, _, necks_cr, _, _, _ = discover_logic(s_cr)
     inf_u, _ = learn_and_eval_logic(s_cr, ord("\n"), necks_cr)
     copy_ok = rev_ok = 0
     for i in range(10):
@@ -358,7 +358,7 @@ def check_unsupervised_logic():
         s_ar.extend(ord(c) for c in f"{a}+{b}={a+b}\n")
         hi, lo = (a + 100, b) if a + 100 >= b else (b, a)
         s_ar.extend(ord(c) for c in f"{hi}-{lo}={hi-lo}\n")
-    _, _, necks_ar, _ = discover_logic(s_ar)
+    _, _, necks_ar, _, _, _ = discover_logic(s_ar)
     _, inf_b = learn_and_eval_logic(s_ar, ord("\n"), necks_ar)
     add_ok = sum(
         1 for a, b in [(199999, 1), (9999999, 1), (4829173, 5170827), (12345678, 87654321), (56789, 9876543), (8888888, 1111112)]
@@ -376,9 +376,90 @@ def check_unsupervised_logic():
         b"if check([a, b, (c + d)]): total = {a, b}\n"
         b"res = compute(p, [q, r], {s: t})\n"
     ) * 15
-    _, _, _, tors = discover_logic(list(stmts))
+    _, _, _, tors, _, _ = discover_logic(list(stmts))
     parts = " ".join(f"{chr(o)}{chr(c)}:{mw}" for o, c, mw in tors)
     print(f"code_torsion pairs={len(tors)} {parts}")
+
+
+def check_scope_wormhole():
+    corpus = (
+        b"def add(item, gain):\n    out = item + gain\n    return out\n"
+        b"def mul(val, step):\n    res = val * step\n    return res\n"
+        b"def mix(left, right):\n    sum = left - right\n    return sum\n"
+        b"def shift(offset, scale):\n    grid = offset + scale\n    return grid\n"
+    ) * 12
+    syms, sym_cnt, _, tors, bg, sidx = discover_logic(list(corpus))
+    rec = ord("\n")
+    sep = max((s for s in syms if s != rec), key=lambda s: sym_cnt[sidx[s]])
+    delims = set()
+    sepi, reci = sidx.get(sep, -1), sidx.get(rec, -1)
+    for si, s in enumerate(syms):
+        cnt = sym_cnt[si]
+        if cnt < 2:
+            continue
+        adj = bg.get((sepi, si), 0) + bg.get((si, sepi), 0) + bg.get((reci, si), 0) + bg.get((si, reci), 0)
+        if adj * 4 >= 3 * cnt:
+            delims.add(s)
+    tor_syms = {x for o, c, _ in tors for x in (o, c)}
+
+    entries = []  # (tok_tuple, indent)
+    wind = [0] * len(tors)
+    tot_w = 0
+    at_start, line_ind = True, 0
+    cur, prev = [], []
+
+    def step(s):
+        nonlocal tot_w, at_start, line_ind, cur, prev, entries
+        was_w = tot_w > 0
+        for t, (o, c, _) in enumerate(tors):
+            if s == o:
+                wind[t] += 1
+                tot_w += 1
+            elif s == c and wind[t]:
+                wind[t] -= 1
+                tot_w -= 1
+        if s == rec:
+            at_start, line_ind, cur, prev = True, 0, [], []
+            return
+        if at_start:
+            if s == sep:
+                line_ind += 1
+                return
+            at_start = False
+            entries = [(tok, ind) for tok, ind in entries if ind <= line_ind]
+        is_sep, is_tor, is_del = (s == sep), (s in tor_syms), (s in delims)
+        if not is_sep and not is_tor and not is_del:
+            cur.append(s)
+            return
+        if cur:
+            prev, cur = cur, []
+        if not is_sep and prev and (len(prev) >= 2 or was_w or is_tor):
+            tk = tuple(prev)
+            for idx, (et, ei) in enumerate(entries):
+                if et == tk:
+                    entries[idx] = (et, min(ei, line_ind))
+                    break
+            else:
+                entries.append((tk, line_ind))
+            prev = []
+
+    fn = b"def run(items, scale):\n    zq_grid = items\n    return zq"
+    for b in fn:
+        step(b)
+    bound_in = len(entries)
+    recalled, hits = [], 0
+    for _ in range(5):
+        nxt = None
+        for tok, _ in entries:
+            if len(tok) > len(cur) and list(tok[: len(cur)]) == cur:
+                nxt = tok[len(cur)]
+                hits += 1
+                break
+        recalled.append(chr(nxt))
+        step(nxt)
+    for b in b"\npass\n":
+        step(b)
+    print(f"scope_wormhole bound_in={bound_in} recalled=zq{''.join(recalled)} hits={hits} bound_after_unwind={len(entries)}")
 
 
 if __name__ == "__main__":
@@ -386,3 +467,4 @@ if __name__ == "__main__":
     check_holarchy()
     check_receptors()
     check_unsupervised_logic()
+    check_scope_wormhole()

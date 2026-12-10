@@ -200,10 +200,47 @@ size_t holon_logic_infer_unary(const HolonLogic *L, const size_t *a, size_t na, 
 size_t holon_logic_infer_binary(const HolonLogic *L, const size_t *a, size_t na, size_t op,
                                 const size_t *b, size_t nb, size_t *out, size_t out_cap);
 
-/* ---- 5. Two-Level Speech/Sequence Holarchy (Holon 0: Vocal Tract <-> Holon 1: Rod-Landmark Syllable Holon) --------------- */
+/* ---- 5. Live Scoped Wormhole Binding & Torsion-Pair Boundary Gate (HolonScope) ------------------------------------------- */
 
 typedef struct {
-    WaveMedium fast;       /* Holon 0: passive Kelly-Lochbaum + 8 ms vocal-tract cavity */
+    size_t *syms;
+    size_t len, cap;
+    size_t indent, step_born;
+} HolonScopeEntry;
+
+typedef struct {
+    const HolonLogic *logic;
+    size_t sep_sym, rec_sym; /* highest-frequency separator (auto-discovered) & record separator */
+    bool *is_delim;          /* [logic->n_syms] unsupervised boundary-operator symbols (touch sep/rec >= 3/8 of sides) */
+    size_t *wind;            /* [logic->n_torsion] live winding depth per discovered torsion pair */
+    size_t total_wind;
+    bool at_line_start;
+    size_t line_indent, step_count;
+
+    size_t *cur_tok;
+    size_t cur_len, cur_cap;
+    size_t *prev_tok;
+    size_t prev_len, prev_cap;
+
+    HolonScopeEntry *entries;
+    size_t n_entries, entry_cap;
+    size_t blocked_closers, wormhole_hits;
+} HolonScope;
+
+void holon_scope_init(HolonScope *sc, const HolonLogic *L, size_t rec_sym);
+void holon_scope_free(HolonScope *sc);
+void holon_scope_reset(HolonScope *sc);
+
+/* Observe one symbol: updates torsion winding, geometric indent scope unwinding, and neck-preceding wormhole bindings. */
+void holon_scope_step(HolonScope *sc, size_t sym);
+
+/* Free-boundary code writing step coupling WavePortCavity + destructive torsion gate + constructive wormhole boost. */
+size_t holon_scope_write_step(WavePortCavity *pc, HolonScope *sc);
+
+/* ---- 6. Two-Level Speech/Sequence Holarchy (Holon 0: Vocal Tract <-> Holon 1: Rod-Landmark Syllable Holon) --------------- */
+
+typedef struct {
+    WaveMedium fast;       /* Holon 0: passive Kelly-Lochbaum + vocal-tract cavity */
     WavePortCavity slow;   /* Holon 1: deep multi-step coincidence + time-reversal syllable sequence cavity */
     HolonRod rod;          /* Rod envelope receptor detecting syllable/pause landmarks */
     size_t *mode_seq;      /* recorded mode trajectory for Holon 1 training */
@@ -216,5 +253,39 @@ void holon_speech2_init(HolonSpeech2 *S, Card *card);
 void holon_speech2_free(HolonSpeech2 *S);
 void holon_speech2_ingest(HolonSpeech2 *S, const size_t *x, size_t n);
 void holon_speech2_generate(HolonSpeech2 *S, size_t *out, size_t n_out);
+
+/* ---- 7. Three-Holon Cross-Modal Audio <-> Text Proper-Time Holarchy (HolonCrossModal) ------------------------------------ */
+
+typedef struct {
+    WavePortCavity text;   /* Holon A: clean character/word simplicial wave cavity */
+    HolonSpeech2 audio;    /* Holon B: 2-level single-speaker vocal-tract + syllable Holarchy (card-accelerated) */
+
+    /* Holon C: Bidirectional cross-modal conductance bridge aligning Holon A vertices <-> Holon B audio modes
+     * via the utterance's own cumulative active acoustic energy E_cum(t) (proper-time clock, zero forced aligner!). */
+    WaveSparse **t2a;      /* [t2a_vcap] sparse (audio_mode, weight) list per Holon A vertex */
+    size_t *t2a_len, *t2a_cap_e, *t2a_tot;
+    size_t t2a_vcap;
+
+    size_t total_active_pkts, total_text_chars;
+    size_t pause_mode, pause_rms;
+} HolonCrossModal;
+
+void holon_cross_init(HolonCrossModal *C, Card *card);
+void holon_cross_free(HolonCrossModal *C);
+
+/* Pass 1: settle single-speaker vocal-tract cavity across raw audio utterances (runs on card if attached). */
+void holon_cross_feed_audio(HolonCrossModal *C, const size_t *pcm, size_t n_pcm);
+
+/* Pass 2: couple paired (audio, transcript) utterance through cumulative active energy proper-time clock. */
+void holon_cross_pair(HolonCrossModal *C, const size_t *pcm, size_t n_pcm, const size_t *txt, size_t n_txt);
+
+/* Evaluate held-out cross-modal resonance between an unseen audio waveform and candidate transcript (zero learning). */
+size_t holon_cross_resonance_score(HolonCrossModal *C, const size_t *pcm, size_t n_pcm, const size_t *txt, size_t n_txt);
+
+/* Generate text-steered open-loop speech: Holon A writes coherent words (optionally from prompt), Holon C steers
+ * Holon B's vocal-tract transitions constructively, and passive Kelly-Lochbaum synthesizes smooth audio.
+ * Returns number of characters written into out_txt. */
+size_t holon_cross_generate(HolonCrossModal *C, const size_t *prompt, size_t n_prompt,
+                            size_t *out_txt, size_t max_txt, size_t *out_pcm, size_t n_out_pcm);
 
 #endif

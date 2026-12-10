@@ -8,3 +8,4 @@ code_torsion pairs=31 d::3 d[:3 d]:3 d
 :3 +s:3 +c:3 []:1 [
 :2 [s:2 ]
 :2 ]s:2 v=:2 v{:2 vk:1 ={:1 =}:1 {}:1 ko:2 o}:1
+scope_wormhole bound_in=6 recalled=zq_grid hits=5 bound_after_unwind=5

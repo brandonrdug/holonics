@@ -36,7 +36,13 @@ void wave_cavity_init(WaveCavity *c, size_t dim, size_t unit, Card *card) {
     c->unit = unit ? unit : w_unit_default();
     c->prev2 = NONE, c->prev1 = NONE;
     c->card = card;
-    c->card_dirty = true;
+    c->card_full_dirty = true;
+    c->dirty_mode = NONE;
+    if (dim) {
+        c->q_f_buf = nought(dim, sizeof *c->q_f_buf);
+        c->q_b_buf = nought(dim, sizeof *c->q_b_buf);
+        c->q_w_buf = nought(dim, sizeof *c->q_w_buf);
+    }
     if (card) card_load(card, "wave", wave_lanes);
 }
 
@@ -56,7 +62,8 @@ static void cavity_card_free(WaveCavity *c) {
 
 void wave_cavity_free(WaveCavity *c) {
     cavity_card_free(c);
-    free(c->m_fore), free(c->m_back), free(c->m_count), free(c->heat_buf);
+    free(c->m_fore), free(c->m_back), free(c->m_count), free(c->mode_trans_head), free(c->heat_buf);
+    free(c->q_f_buf), free(c->q_b_buf), free(c->q_w_buf);
     for (size_t i = 0; i < c->n_trans; i++) free(c->trans[i].owed);
     free(c->trans), free(c->edges);
     memset(c, 0, sizeof *c);
@@ -76,14 +83,23 @@ static void cavity_sync_card(WaveCavity *c) {
         c->d_q_back = card_alloc(c->card, c->d_dim_cap * sizeof(size_t));
         c->d_weights = card_alloc(c->card, c->d_dim_cap * sizeof(size_t));
         c->d_heat = card_alloc(c->card, c->d_mode_cap * sizeof(size_t));
-        c->card_dirty = true;
+        c->card_full_dirty = true;
     }
-    if (c->card_dirty) {
+    if (c->card_full_dirty) {
         size_t cells = c->n_modes * c->dim;
         card_put(c->card, c->d_m_fore, c->m_fore, cells * sizeof(size_t));
         card_put(c->card, c->d_m_back, c->m_back, cells * sizeof(size_t));
         card_put(c->card, c->d_m_count, c->m_count, c->n_modes * sizeof(size_t));
-        c->card_dirty = false;
+        c->card_full_dirty = false;
+        c->dirty_mode = NONE;
+    } else if (c->dirty_mode != NONE) {
+        size_t k = c->dirty_mode;
+        size_t row_sz = c->dim * sizeof(size_t);
+        size_t row_off = k * row_sz;
+        card_put(c->card, c->d_m_fore + row_off, c->m_fore + k * c->dim, row_sz);
+        card_put(c->card, c->d_m_back + row_off, c->m_back + k * c->dim, row_sz);
+        card_put(c->card, c->d_m_count + k * sizeof(size_t), c->m_count + k, sizeof(size_t));
+        c->dirty_mode = NONE;
     }
 }
 
@@ -91,17 +107,14 @@ void wave_cavity_scan(WaveCavity *c, const WavePair *q, const size_t *weights, s
     if (!c->n_modes) return;
     if (c->card) {
         cavity_sync_card(c);
-        size_t *qf = nought(c->dim, sizeof *qf);
-        size_t *qb = nought(c->dim, sizeof *qb);
-        size_t *wt = nought(c->dim, sizeof *wt);
         for (size_t j = 0; j < c->dim; j++) {
             WavePair cq = wp_cancel(q[j], NULL);
-            qf[j] = cq.fore, qb[j] = cq.back;
-            wt[j] = weights ? weights[j] : (size_t)1;
+            c->q_f_buf[j] = cq.fore, c->q_b_buf[j] = cq.back;
+            c->q_w_buf[j] = weights ? weights[j] : (size_t)1;
         }
-        card_put(c->card, c->d_q_fore, qf, c->dim * sizeof(size_t));
-        card_put(c->card, c->d_q_back, qb, c->dim * sizeof(size_t));
-        card_put(c->card, c->d_weights, wt, c->dim * sizeof(size_t));
+        card_put(c->card, c->d_q_fore, c->q_f_buf, c->dim * sizeof(size_t));
+        card_put(c->card, c->d_q_back, c->q_b_buf, c->dim * sizeof(size_t));
+        card_put(c->card, c->d_weights, c->q_w_buf, c->dim * sizeof(size_t));
         WaveHeatOps ops = {
             .n_modes = c->n_modes,
             .dim = c->dim,
@@ -117,7 +130,6 @@ void wave_cavity_scan(WaveCavity *c, const WavePair *q, const size_t *weights, s
         card_run(c->card, "wave_cavity_heat_sweep", c->n_modes, args);
         card_wait(c->card);
         card_get(c->card, out_heat, c->d_heat, c->n_modes * sizeof(size_t));
-        free(qf), free(qb), free(wt);
         return;
     }
     for (size_t k = 0; k < c->n_modes; k++) {
@@ -142,8 +154,9 @@ void wave_cavity_scan(WaveCavity *c, const WavePair *q, const size_t *weights, s
 }
 
 static size_t cavity_find_trans(const WaveCavity *c, size_t k0, size_t k1) {
-    for (size_t i = 0; i < c->n_trans; i++)
-        if (c->trans[i].key0 == k0 && c->trans[i].key1 == k1) return i;
+    if (k1 >= c->n_modes) return NONE;
+    for (size_t i = c->mode_trans_head[k1]; i != NONE; i = c->trans[i].next_k1)
+        if (c->trans[i].key0 == k0) return i;
     return NONE;
 }
 
@@ -169,7 +182,11 @@ static void cavity_record_trans(WaveCavity *c, size_t k0, size_t k1, size_t dst)
             memset(c->trans + old, 0, (cap - old) * sizeof *c->trans);
             c->trans_cap = cap;
         }
-        c->trans[ti] = (WaveTrans){.key0 = k0, .key1 = k1, .edge_off = 0, .edge_len = 0, .edge_cap = 0, .owed = NULL, .owed_cap = 0};
+        c->trans[ti] = (WaveTrans){
+            .key0 = k0, .key1 = k1, .next_k1 = c->mode_trans_head[k1],
+            .edge_off = 0, .edge_len = 0, .edge_cap = 0, .owed = NULL, .owed_cap = 0,
+        };
+        c->mode_trans_head[k1] = ti;
     }
     WaveTrans *tr = &c->trans[ti];
     for (size_t i = 0; i < tr->edge_len; i++) {
@@ -203,10 +220,12 @@ size_t wave_cavity_absorb(WaveCavity *c, const WavePair *q, const size_t *weight
             c->m_fore = resized(c->m_fore, cap * c->dim, sizeof *c->m_fore);
             c->m_back = resized(c->m_back, cap * c->dim, sizeof *c->m_back);
             c->m_count = resized(c->m_count, cap, sizeof *c->m_count);
+            c->mode_trans_head = resized(c->mode_trans_head, cap, sizeof *c->mode_trans_head);
             c->heat_buf = resized(c->heat_buf, cap, sizeof *c->heat_buf);
             memset(c->m_fore + old * c->dim, 0, (cap - old) * c->dim * sizeof *c->m_fore);
             memset(c->m_back + old * c->dim, 0, (cap - old) * c->dim * sizeof *c->m_back);
             memset(c->m_count + old, 0, (cap - old) * sizeof *c->m_count);
+            for (size_t i = old; i < cap; i++) c->mode_trans_head[i] = NONE;
             memset(c->heat_buf + old, 0, (cap - old) * sizeof *c->heat_buf);
             c->mode_cap = cap;
         }
@@ -227,7 +246,8 @@ size_t wave_cavity_absorb(WaveCavity *c, const WavePair *q, const size_t *weight
         }
         c->m_count[best_k] = w_sum(c->m_count[best_k], 1, "cavity mode occupancy");
     }
-    c->card_dirty = true;
+    if (c->dirty_mode != NONE && c->dirty_mode != best_k) c->card_full_dirty = true;
+    c->dirty_mode = best_k;
 
     if (c->prev1 != NONE) cavity_record_trans(c, NONE, c->prev1, best_k);
     if (c->prev2 != NONE && c->prev1 != NONE) cavity_record_trans(c, c->prev2, c->prev1, best_k);
@@ -307,12 +327,12 @@ static size_t port_new_v(WavePortCavity *p, size_t depth) {
     return v;
 }
 
-static void sparse_add(WaveSparse **arr, size_t *len, size_t *cap, size_t key, size_t delta, bool *is_new) {
+static size_t sparse_add(WaveSparse **arr, size_t *len, size_t *cap, size_t key, size_t delta, bool *is_new) {
     for (size_t i = 0; i < *len; i++) {
         if ((*arr)[i].key == key) {
             (*arr)[i].w = w_sum((*arr)[i].w, delta, "sparse wave conductance");
             if (is_new) *is_new = false;
-            return;
+            return i;
         }
     }
     if (*len == *cap) {
@@ -320,14 +340,19 @@ static void sparse_add(WaveSparse **arr, size_t *len, size_t *cap, size_t key, s
         *arr = resized(*arr, ncap, sizeof **arr);
         *cap = ncap;
     }
-    (*arr)[(*len)++] = (WaveSparse){.key = key, .w = delta};
+    size_t idx = (*len)++;
+    (*arr)[idx] = (WaveSparse){.key = key, .w = delta};
     if (is_new) *is_new = true;
+    return idx;
 }
 
-static size_t sparse_get(const WaveSparse *arr, size_t len, size_t key) {
-    for (size_t i = 0; i < len; i++)
-        if (arr[i].key == key) return arr[i].w;
-    return 0;
+static void sparse_push(WaveSparse **arr, size_t *len, size_t *cap, size_t key, size_t w) {
+    if (*len == *cap) {
+        size_t ncap = room_past(*len + 1);
+        *arr = resized(*arr, ncap, sizeof **arr);
+        *cap = ncap;
+    }
+    (*arr)[(*len)++] = (WaveSparse){.key = key, .w = w};
 }
 
 static void list_push(size_t **arr, size_t *len, size_t *cap, size_t val) {
@@ -341,17 +366,45 @@ static void list_push(size_t **arr, size_t *len, size_t *cap, size_t val) {
 
 static void ensure_flow_room(WavePortCavity *p, size_t need) {
     if (need <= p->flow_cap) return;
-    size_t cap = room_past(need);
+    size_t old = p->flow_cap, cap = room_past(need);
     p->flow_local = resized(p->flow_local, cap, sizeof *p->flow_local);
     p->flow_cav = resized(p->flow_cav, cap, sizeof *p->flow_cav);
     p->flow_comb = resized(p->flow_comb, cap, sizeof *p->flow_comb);
+    memset(p->flow_local + old, 0, (cap - old) * sizeof *p->flow_local);
+    memset(p->flow_cav + old, 0, (cap - old) * sizeof *p->flow_cav);
+    memset(p->flow_comb + old, 0, (cap - old) * sizeof *p->flow_comb);
     p->flow_cap = cap;
+}
+
+static void port_begin_touch(WavePortCavity *p) {
+    if (p->n_modes > p->m_buf_cap) {
+        size_t old = p->m_buf_cap, cap = room_past(p->n_modes);
+        p->m_ex = resized(p->m_ex, cap, sizeof *p->m_ex);
+        p->m_rev = resized(p->m_rev, cap, sizeof *p->m_rev);
+        p->m_stamp = resized(p->m_stamp, cap, sizeof *p->m_stamp);
+        p->m_touched = resized(p->m_touched, cap, sizeof *p->m_touched);
+        memset(p->m_stamp + old, 0, (cap - old) * sizeof *p->m_stamp);
+        p->m_buf_cap = cap;
+    }
+    p->stamp_gen++;
+    if (!p->stamp_gen) {
+        if (p->m_buf_cap) memset(p->m_stamp, 0, p->m_buf_cap * sizeof *p->m_stamp);
+        p->stamp_gen = 1;
+    }
+}
+
+static void port_touch_mode(WavePortCavity *p, size_t k, size_t *n_touched) {
+    if (p->m_stamp[k] != p->stamp_gen) {
+        p->m_stamp[k] = p->stamp_gen;
+        p->m_ex[k] = 0;
+        p->m_rev[k] = 0;
+        p->m_touched[(*n_touched)++] = k;
+    }
 }
 
 void wave_port_init(WavePortCavity *p, size_t unit) {
     memset(p, 0, sizeof *p);
     p->unit = unit ? unit : w_unit_default();
-    p->max_coinc_depth = CHAR_BIT + (CHAR_BIT >> 1);
     (void)port_new_v(p, 0); /* vertex 0 = ground */
     list_push(&p->act, &p->act_len, &p->act_cap, 0);
 }
@@ -367,6 +420,7 @@ void wave_port_free(WavePortCavity *p) {
     free(p->f_u0), free(p->f_u1), free(p->f_tgt), free(p->f_next_u0);
     free(p->act), free(p->nxt), free(p->modes);
     free(p->flow_local), free(p->flow_cav), free(p->flow_comb);
+    free(p->m_ex), free(p->m_rev), free(p->m_stamp), free(p->m_touched);
     memset(p, 0, sizeof *p);
 }
 
@@ -396,6 +450,7 @@ size_t wave_port_ensure(WavePortCavity *p, size_t sym) {
     p->port_sym[idx] = sym;
     p->port_v[idx] = port_new_v(p, 1);
     ensure_flow_room(p, p->n_ports);
+    p->flow_local[idx] = 0, p->flow_cav[idx] = 0, p->flow_comb[idx] = 0;
     return idx;
 }
 
@@ -435,41 +490,45 @@ static size_t port_new_mode(WavePortCavity *p) {
 
 static void port_mode_add_in(WavePortCavity *p, size_t k, size_t v, size_t w) {
     bool is_new = false;
-    sparse_add(&p->modes[k].in_e, &p->modes[k].in_len, &p->modes[k].in_cap, v, w, &is_new);
+    size_t slot = sparse_add(&p->modes[k].in_e, &p->modes[k].in_len, &p->modes[k].in_cap, v, w, &is_new);
     p->modes[k].in_tot = w_sum(p->modes[k].in_tot, w, "cavity mode input conductance");
-    if (is_new) list_push(&p->v_modes[v], &p->v_m_len[v], &p->v_m_cap[v], k);
+    if (is_new) sparse_push(&p->v_modes[v], &p->v_m_len[v], &p->v_m_cap[v], k, slot);
 }
 
 static void port_mode_add_out(WavePortCavity *p, size_t k, size_t pi, size_t w) {
     bool is_new = false;
-    sparse_add(&p->modes[k].out_e, &p->modes[k].out_len, &p->modes[k].out_cap, pi, w, &is_new);
+    size_t slot = sparse_add(&p->modes[k].out_e, &p->modes[k].out_len, &p->modes[k].out_cap, pi, w, &is_new);
     p->modes[k].out_tot = w_sum(p->modes[k].out_tot, w, "cavity mode output conductance");
-    if (is_new) list_push(&p->sym_modes[pi], &p->sym_m_len[pi], &p->sym_m_cap[pi], k);
+    if (is_new) sparse_push(&p->sym_modes[pi], &p->sym_m_len[pi], &p->sym_m_cap[pi], k, slot);
 }
 
-static void port_compute_mode_ex(const WavePortCavity *p, size_t *mode_ex) {
-    if (!p->n_modes) return;
-    memset(mode_ex, 0, p->n_modes * sizeof *mode_ex);
+static size_t port_compute_touched_ex(WavePortCavity *p) {
+    if (!p->n_modes) return 0;
+    port_begin_touch(p);
+    size_t n_touched = 0;
     for (size_t i = 0; i < p->act_len; i++) {
         size_t v = p->act[i], dep = p->v_depth[v];
         if (dep <= 1) continue;
         for (size_t m = 0; m < p->v_m_len[v]; m++) {
-            size_t k = p->v_modes[v][m];
-            size_t gi = sparse_get(p->modes[k].in_e, p->modes[k].in_len, v);
+            size_t k = p->v_modes[v][m].key;
+            size_t slot = p->v_modes[v][m].w;
+            size_t gi = p->modes[k].in_e[slot].w;
             size_t ex = w_div_round((unsigned __int128)gi * p->unit * dep, p->modes[k].in_tot + 1);
-            mode_ex[k] = w_sum(mode_ex[k], ex, "cavity mode excitation");
+            port_touch_mode(p, k, &n_touched);
+            p->m_ex[k] = w_sum(p->m_ex[k], ex, "cavity mode excitation");
         }
     }
+    return n_touched;
 }
 
-void wave_port_cavity_flow(WavePortCavity *p) {
+static size_t port_cavity_flow_touched(WavePortCavity *p) {
     ensure_flow_room(p, p->n_ports + 1);
     if (p->n_ports) memset(p->flow_cav, 0, p->n_ports * sizeof *p->flow_cav);
-    if (!p->n_modes || !p->n_ports) return;
-    size_t *mode_ex = nought(p->n_modes, sizeof *mode_ex);
-    port_compute_mode_ex(p, mode_ex);
-    for (size_t k = 0; k < p->n_modes; k++) {
-        size_t ex = mode_ex[k], ot = p->modes[k].out_tot;
+    if (!p->n_modes || !p->n_ports) return 0;
+    size_t n_touched = port_compute_touched_ex(p);
+    for (size_t t = 0; t < n_touched; t++) {
+        size_t k = p->m_touched[t];
+        size_t ex = p->m_ex[k], ot = p->modes[k].out_tot;
         if (!ex || !ot) continue;
         for (size_t j = 0; j < p->modes[k].out_len; j++) {
             size_t pi = p->modes[k].out_e[j].key;
@@ -477,18 +536,23 @@ void wave_port_cavity_flow(WavePortCavity *p) {
             p->flow_cav[pi] = w_sum(p->flow_cav[pi], f, "cavity port flow");
         }
     }
-    free(mode_ex);
+    return n_touched;
+}
+
+void wave_port_cavity_flow(WavePortCavity *p) {
+    (void)port_cavity_flow_touched(p);
 }
 
 static void port_compute_local_flow(WavePortCavity *p) {
     ensure_flow_room(p, p->n_ports + 1);
     if (!p->n_ports) return;
     memset(p->flow_local, 0, p->n_ports * sizeof *p->flow_local);
+    size_t shift_cap = CHAR_BIT + (CHAR_BIT >> 1);
     for (size_t i = 0; i < p->act_len; i++) {
         size_t v = p->act[i], tot = p->v_tot[v];
         if (!tot) continue;
         size_t dep = p->v_depth[v];
-        size_t shift = dep < p->max_coinc_depth ? dep : p->max_coinc_depth;
+        size_t shift = dep < shift_cap ? dep : shift_cap;
         size_t w = (size_t)1 << shift;
         for (size_t j = 0; j < p->v_next_len[v]; j++) {
             size_t pi = p->v_next[v][j].key;
@@ -518,9 +582,9 @@ static void port_advance_active(WavePortCavity *p, size_t pv) {
     p->nxt = tmp, p->nxt_len = 0, p->nxt_cap = tc;
 }
 
-size_t wave_port_step(WavePortCavity *p, size_t world_sym, bool learn) {
+static size_t port_prepare_flow_internal(WavePortCavity *p, size_t *out_sum_loc, size_t *out_best_pi) {
     port_compute_local_flow(p);
-    wave_port_cavity_flow(p);
+    size_t n_touched = port_cavity_flow_touched(p);
 
     size_t sum_loc = 0, sum_cav = 0;
     for (size_t i = 0; i < p->n_ports; i++) sum_loc += p->flow_local[i], sum_cav += p->flow_cav[i];
@@ -534,28 +598,43 @@ size_t wave_port_step(WavePortCavity *p, size_t world_sym, bool learn) {
         p->flow_comb[i] = (nl << (size_t)1 << (size_t)1) + nc;
         if (p->flow_comb[i] > p->flow_comb[best_pi]) best_pi = i;
     }
+    if (out_sum_loc) *out_sum_loc = sum_loc;
+    if (out_best_pi) *out_best_pi = best_pi;
+    return n_touched;
+}
 
-    size_t chosen_sym = world_sym;
-    if (world_sym == NONE) {
-        if (!p->n_ports) return 0;
-        /* Writing: deterministic sigma-delta dealing of squared drive (no spurious +1 floor on tail noise). */
-        size_t *drive = nought(p->n_ports, sizeof *drive);
-        size_t *got = nought(p->n_ports, sizeof *got);
-        size_t dsum = 0;
-        for (size_t i = 0; i < p->n_ports; i++) {
-            size_t d = p->flow_comb[i];
-            drive[i] = (d * d) / (p->unit + 1);
-            dsum += drive[i];
-        }
-        if (!dsum) drive[best_pi] = 1;
-        simplex_deal(got, 1, drive, p->port_owed, p->n_ports);
-        for (size_t i = 0; i < p->n_ports; i++)
-            if (got[i]) chosen_sym = p->port_sym[i];
-        free(drive), free(got);
-        size_t pi = wave_port_ensure(p, chosen_sym);
-        port_advance_active(p, p->port_v[pi]);
-        return chosen_sym;
+void wave_port_prepare_flow(WavePortCavity *p) {
+    (void)port_prepare_flow_internal(p, NULL, NULL);
+}
+
+size_t wave_port_commit_free(WavePortCavity *p) {
+    if (!p->n_ports) return 0;
+    size_t best_pi = 0;
+    size_t *drive = nought(p->n_ports, sizeof *drive);
+    size_t *got = nought(p->n_ports, sizeof *got);
+    size_t dsum = 0;
+    for (size_t i = 0; i < p->n_ports; i++) {
+        size_t d = p->flow_comb[i];
+        if (d > p->flow_comb[best_pi]) best_pi = i;
+        drive[i] = w_div_round((unsigned __int128)d * d, p->unit + 1);
+        dsum += drive[i];
     }
+    if (!dsum) drive[best_pi] = 1;
+    simplex_deal(got, 1, drive, p->port_owed, p->n_ports);
+    size_t chosen_sym = p->port_sym[best_pi];
+    for (size_t i = 0; i < p->n_ports; i++)
+        if (got[i]) chosen_sym = p->port_sym[i];
+    free(drive), free(got);
+    size_t pi = wave_port_ensure(p, chosen_sym);
+    port_advance_active(p, p->port_v[pi]);
+    return chosen_sym;
+}
+
+size_t wave_port_step(WavePortCavity *p, size_t world_sym, bool learn) {
+    size_t sum_loc = 0, best_pi = 0;
+    size_t n_touched = port_prepare_flow_internal(p, &sum_loc, &best_pi);
+
+    if (world_sym == NONE) return wave_port_commit_free(p);
 
     size_t pi = wave_port_ensure(p, world_sym);
     size_t guess_sym = p->n_ports ? p->port_sym[best_pi] : world_sym;
@@ -565,32 +644,32 @@ size_t wave_port_step(WavePortCavity *p, size_t world_sym, bool learn) {
         size_t world_flow = sum_loc ? w_div_round((unsigned __int128)p->flow_local[pi] * p->unit, sum_loc) : 0;
         p->total_heat = w_sum(p->total_heat, p->unit > world_flow ? p->unit - world_flow : 0, "port annihilation heat");
 
-        /* Time-reversal mirror: reflect world arrival pi backward through G_out into interior modes. */
+        /* Time-reversal mirror: reflect world arrival pi backward through G_out into interior modes (sparse O(|touched|)!). */
         size_t max_d = 0;
         for (size_t i = 0; i < p->act_len; i++)
             if (p->v_depth[p->act[i]] > max_d) max_d = p->v_depth[p->act[i]];
 
         if (max_d > 1) {
-            size_t *mode_ex = p->n_modes ? nought(p->n_modes, sizeof *mode_ex) : NULL;
-            size_t *mode_rev = p->n_modes ? nought(p->n_modes, sizeof *mode_rev) : NULL;
             if (p->n_modes) {
-                port_compute_mode_ex(p, mode_ex);
+                if (!n_touched) port_begin_touch(p);
                 for (size_t m = 0; m < p->sym_m_len[pi]; m++) {
-                    size_t k = p->sym_modes[pi][m];
-                    size_t go = sparse_get(p->modes[k].out_e, p->modes[k].out_len, pi);
-                    mode_rev[k] = w_div_round((unsigned __int128)go * p->unit, p->modes[k].out_tot + 1);
+                    size_t k = p->sym_modes[pi][m].key;
+                    size_t slot = p->sym_modes[pi][m].w;
+                    size_t go = p->modes[k].out_e[slot].w;
+                    port_touch_mode(p, k, &n_touched);
+                    p->m_rev[k] = w_div_round((unsigned __int128)go * p->unit, p->modes[k].out_tot + 1);
                 }
             }
             size_t best_k = NONE, best_score = 0;
             size_t focus_lim = CHAR_BIT;
-            for (size_t k = 0; k < p->n_modes; k++) {
-                size_t fwd = mode_ex[k], rev = mode_rev[k];
+            for (size_t t = 0; t < n_touched; t++) {
+                size_t k = p->m_touched[t];
+                size_t fwd = p->m_ex[k], rev = p->m_rev[k];
                 if (!fwd && !rev) continue;
                 if (!fwd && (p->modes[k].out_len > focus_lim || p->modes[k].in_len >= WORD_PLACES)) continue;
                 size_t score = fwd + fwd + rev + rev + w_div_round((unsigned __int128)fwd * rev, p->unit >> (CHAR_BIT >> 1));
-                if (score > best_score) best_score = score, best_k = k;
+                if (score > best_score || (score == best_score && k < best_k)) best_score = score, best_k = k;
             }
-            free(mode_ex), free(mode_rev);
 
             if (best_k == NONE || best_score < (p->unit >> (CHAR_BIT >> 1))) best_k = port_new_mode(p);
             for (size_t i = 0; i < p->act_len; i++) {
@@ -600,17 +679,17 @@ size_t wave_port_step(WavePortCavity *p, size_t world_sym, bool learn) {
             port_mode_add_out(p, best_k, pi, CHAR_BIT >> 1);
         }
 
-        /* Update sharp local coincidence counts and divide shallowest missing face. */
+        /* Update sharp local coincidence counts and divide shallowest missing face (unbounded depth, grown by need). */
         for (size_t i = 0; i < p->act_len; i++) {
             size_t v = p->act[i];
-            sparse_add(&p->v_next[v], &p->v_next_len[v], &p->v_next_cap[v], pi, 1, NULL);
+            (void)sparse_add(&p->v_next[v], &p->v_next_len[v], &p->v_next_cap[v], pi, 1, NULL);
             p->v_tot[v] = w_sum(p->v_tot[v], 1, "coincidence vertex total");
         }
         size_t pv = p->port_v[pi];
         size_t best_u0 = NONE, best_dep = NONE;
         for (size_t i = 0; i < p->act_len; i++) {
             size_t u0 = p->act[i], dep = p->v_depth[u0];
-            if (!u0 || dep >= p->max_coinc_depth) continue;
+            if (!u0) continue;
             if (port_find_face(p, u0, pv) == NONE && dep < best_dep) best_dep = dep, best_u0 = u0;
         }
         if (best_u0 != NONE) (void)port_add_face(p, best_u0, pv);
@@ -1176,6 +1255,151 @@ static size_t self_calibrate_stress(const WavePair *vecs, size_t n_vecs, size_t 
     return thresh ? thresh : 1;
 }
 
+static void continuous_extract_sigs(const WaveMedium *m, const size_t *x, size_t n_pack, WavePair *all_sig, size_t *wt) {
+    size_t ord = m->kl_order, plen = m->packet_len, dim = ord + SLOT_COUNT;
+    size_t hist_len = plen * TLM_PORTS;
+    WavePair *res_hist = nought(hist_len, sizeof *res_hist);
+    WavePair *seg = nought(plen, sizeof *seg);
+    WavePair *kvec = nought(ord, sizeof *kvec);
+    WavePair *kl_b = nought(ord, sizeof *kl_b);
+
+    if (wt) {
+        for (size_t j = 0; j < ord; j++) wt[j] = j < CHAR_BIT ? STITCH_PASSES : 1;
+        wt[ord + SLOT_PITCH] = CHAR_BIT;
+        wt[ord + SLOT_VOICING] = 1;
+        wt[ord + SLOT_RMS] = CHAR_BIT >> 1;
+    }
+
+    size_t lip_den = (size_t)1 << (CHAR_BIT >> 1);
+    size_t lip_num = lip_den - 1;
+    WavePair prev_u = wp_zero();
+    for (size_t pi = 0; pi < n_pack; pi++) {
+        const size_t *blk = x + pi * plen;
+        for (size_t s = 0; s < plen; s++) {
+            WavePair u = wp_cancel((WavePair){blk[s], m->manifold.mid}, NULL);
+            seg[s] = wp_sub(u, wp_scale_div(prev_u, lip_num, lip_den), NULL);
+            prev_u = u;
+        }
+        wave_schur_parcor(seg, plen, ord, m->unit, kvec);
+        memmove(res_hist, res_hist + plen, (hist_len - plen) * sizeof *res_hist);
+        unsigned __int128 e_sum = 0;
+        for (size_t s = 0; s < plen; s++) {
+            WavePair r = wave_kl_analyze_one(seg[s], kvec, ord, m->unit, kl_b);
+            res_hist[hist_len - plen + s] = r;
+            unsigned __int128 mag = wp_mag(r);
+            e_sum += mag * mag;
+        }
+        size_t rms = wave_isqrt(e_sum / plen);
+        size_t pitch = 0, voicing = 0;
+        estimate_pitch_voicing(res_hist, hist_len, plen, m->unit, &pitch, &voicing);
+
+        WavePair *dst = all_sig + pi * dim;
+        for (size_t j = 0; j < ord; j++) dst[j] = kvec[j];
+        dst[ord + SLOT_PITCH] = wp_fore(pitch);
+        dst[ord + SLOT_VOICING] = wp_fore(voicing);
+        dst[ord + SLOT_RMS] = wp_fore(rms);
+    }
+    free(kl_b), free(kvec), free(seg), free(res_hist);
+}
+
+size_t wave_map_continuous_modes(WaveMedium *m, const size_t *x, size_t n, size_t *out_modes, size_t *out_rms) {
+    if (!m->discovered || m->manifold.kind != WAVE_MANIFOLD_CONTINUOUS || !m->cavity.n_modes || !m->packet_len) return 0;
+    size_t n_pack = n / m->packet_len;
+    if (!n_pack) return 0;
+    size_t dim = m->cavity.dim, ord = m->kl_order;
+    WavePair *all_sig = nought(n_pack * dim, sizeof *all_sig);
+    size_t *wt = nought(dim, sizeof *wt);
+    size_t *heats = nought(m->cavity.n_modes, sizeof *heats);
+    continuous_extract_sigs(m, x, n_pack, all_sig, wt);
+
+    for (size_t pi = 0; pi < n_pack; pi++) {
+        wave_cavity_scan(&m->cavity, all_sig + pi * dim, wt, heats);
+        size_t bk = 0, bh = NONE;
+        for (size_t k = 0; k < m->cavity.n_modes; k++)
+            if (heats[k] < bh) bh = heats[k], bk = k;
+        if (out_modes) out_modes[pi] = bk;
+        if (out_rms) out_rms[pi] = all_sig[pi * dim + ord + SLOT_RMS].fore;
+    }
+    free(heats), free(wt), free(all_sig);
+    return n_pack;
+}
+
+void wave_synth_mode_seq(const WaveMedium *m, const size_t *modes, size_t n_seq, size_t *out, size_t n_out) {
+    if (!n_out) return;
+    if (!m->cavity.n_modes || !n_seq || !m->packet_len) {
+        for (size_t i = 0; i < n_out; i++) out[i] = m->manifold.mid;
+        return;
+    }
+    size_t dim = m->cavity.dim, ord = m->kl_order, plen = m->packet_len;
+    WavePair *prev_p = nought(dim, sizeof *prev_p);
+    WavePair *cur_p = nought(dim, sizeof *cur_p);
+    WavePair *km = nought(ord, sizeof *km);
+    WavePair *syn_b = nought(ord, sizeof *syn_b);
+    size_t first_m = modes[0] < m->cavity.n_modes ? modes[0] : 0;
+    wave_cavity_profile(&m->cavity, first_m, prev_p);
+
+    WaveCoprimeBank turb;
+    wave_coprime_init(&turb, CHAR_BIT - 1, SPAN_PLACES + WORD_PLACES);
+    size_t phase = 0;
+    WavePair prev_gv = wp_zero(), deemph = wp_zero();
+    size_t lip_den = (size_t)1 << (CHAR_BIT >> 1), lip_num = lip_den - 1;
+    size_t min_pitch = WORD_PLACES + (CHAR_BIT >> 1);
+    size_t gv_norm_den = SPAN_PLACES * CHAR_BIT;
+    size_t written = 0, step = 0;
+
+    while (written < n_out) {
+        size_t idx = step < n_seq ? step : n_seq - 1;
+        size_t mk = modes[idx] < m->cavity.n_modes ? modes[idx] : 0;
+        wave_cavity_profile(&m->cavity, mk, cur_p);
+        step++;
+
+        for (size_t s = 0; s < plen && written < n_out; s++) {
+            size_t a = plen - s, b = s;
+            for (size_t j = 0; j < ord; j++) {
+                WavePair w0 = wp_scale_div(prev_p[j], a, plen);
+                WavePair w1 = wp_scale_div(cur_p[j], b, plen);
+                km[j] = wp_add(w0, w1, NULL);
+            }
+            size_t p0 = (prev_p[ord + SLOT_PITCH].fore * a + cur_p[ord + SLOT_PITCH].fore * b) / plen;
+            size_t v0 = (prev_p[ord + SLOT_VOICING].fore * a + cur_p[ord + SLOT_VOICING].fore * b) / plen;
+            size_t rms = (prev_p[ord + SLOT_RMS].fore * a + cur_p[ord + SLOT_RMS].fore * b) / plen;
+            if (p0 < min_pitch) p0 = min_pitch;
+
+            phase++;
+            if (phase >= p0) phase -= p0;
+            /* Differentiated glottal closure excitation (exact zero-DC, pitch-invariant unit RMS, rich F1/F2/F3 harmonics). */
+            WavePair gv = wave_glottal_pulse(phase, p0, m->unit);
+            WavePair dgv = wp_sub(gv, prev_gv, NULL);
+            prev_gv = gv;
+            WavePair gv_exc = wp_scale_div(dgv, p0 * p0, gv_norm_den);
+            WavePair nv_exc = wp_scale_div(wave_coprime_step(&turb, m->unit), CHAR_BIT >> 1, 1);
+            size_t unv = m->unit > v0 ? m->unit - v0 : 0;
+            WavePair exc = wp_add(wp_scale_div(gv_exc, v0, m->unit), wp_scale_div(nv_exc, unv, m->unit), NULL);
+            exc = wp_scale_div(exc, rms, m->unit);
+
+            WavePair y = wave_kl_synth_one(exc, km, ord, m->unit, syn_b);
+            deemph = wp_add(y, wp_scale_div(deemph, lip_num, lip_den), NULL);
+
+            size_t span_hi = m->manifold.v_hi - m->manifold.mid;
+            size_t span_lo = m->manifold.mid - m->manifold.v_lo;
+            size_t val = m->manifold.mid;
+            if (deemph.fore >= deemph.back) {
+                size_t mag = deemph.fore - deemph.back;
+                if (mag > span_hi) mag = span_hi, deemph = wp_fore(mag);
+                val = m->manifold.mid + mag;
+            } else {
+                size_t mag = deemph.back - deemph.fore;
+                if (mag > span_lo) mag = span_lo, deemph = wp_back(mag);
+                val = m->manifold.mid - mag;
+            }
+            out[written++] = val;
+        }
+        memcpy(prev_p, cur_p, dim * sizeof *prev_p);
+    }
+    wave_coprime_free(&turb);
+    free(prev_p), free(cur_p), free(km), free(syn_b);
+}
+
 void wave_ingest(WaveMedium *m, const size_t *x, size_t n) {
     if (!n) return;
     if (!m->discovered) {
@@ -1218,61 +1442,80 @@ void wave_ingest(WaveMedium *m, const size_t *x, size_t n) {
         return;
     }
 
-    /* WAVE_MANIFOLD_CONTINUOUS: passive lip-radiation port + Schur-Levinson Kelly-Lochbaum + shared WaveCavity. */
-    m->kl_order = CHAR_BIT + (CHAR_BIT >> 1);    /* 12 passive acoustic tube sections */
-    m->packet_len = SPAN_PLACES << 1;            /* 128 samples (~8 ms quasistationary packet) */
+    /* WAVE_MANIFOLD_CONTINUOUS: derive packet scale & passive Kelly-Lochbaum tube order directly from the stream! */
+    if (!m->cavity.dim) {
+        size_t win = SPAN_PLACES << (size_t)1 << (size_t)1; /* 256-sample probe block */
+        size_t scan_lim = (size_t)1 << (CHAR_BIT + CHAR_BIT);
+        if (scan_lim > n) scan_lim = n;
+        size_t best_off = 0;
+        unsigned __int128 best_e = 0;
+        for (size_t off = 0; off + win <= scan_lim; off += win >> 1) {
+            unsigned __int128 e = 0;
+            for (size_t i = 0; i < win; i++) {
+                size_t mag = x[off + i] >= m->manifold.mid ? x[off + i] - m->manifold.mid : m->manifold.mid - x[off + i];
+                e += (unsigned __int128)mag * mag;
+            }
+            if (e > best_e) best_e = e, best_off = off;
+        }
+        /* Packet scale from active stream's own fundamental pitch lag rounded to dyadic wave scale. */
+        size_t p_win = SPAN_PLACES << ((CHAR_BIT >> 1) - 1); /* 512 */
+        if (p_win > n) p_win = n;
+        size_t p_off = best_off + p_win <= n ? best_off : (n > p_win ? n - p_win : 0);
+        WavePair *probe_hist = nought(p_win, sizeof *probe_hist);
+        for (size_t i = 0; i < p_win; i++)
+            probe_hist[i] = wp_cancel((WavePair){x[p_off + i], m->manifold.mid}, NULL);
+        size_t pitch = 0, voi = 0;
+        estimate_pitch_voicing(probe_hist, p_win, p_win >> (size_t)1 >> (size_t)1, m->unit, &pitch, &voi);
+        size_t plen = voi ? room_past(pitch) : (SPAN_PLACES << 1);
+        if (plen < SPAN_PLACES) plen = SPAN_PLACES;
+        if (plen > (SPAN_PLACES << 1)) plen = SPAN_PLACES << 1;
+        if (plen > n) plen = n;
+        m->packet_len = plen;
+
+        /* Passive tube order from Schur-Levinson reflection decay on highest-energy packet (|k_m| >= unit/32). */
+        size_t lip_d = (size_t)1 << (CHAR_BIT >> 1);
+        size_t lip_n = lip_d - 1;
+        WavePair *p_seg = nought(plen, sizeof *p_seg);
+        WavePair pv = wp_zero();
+        for (size_t i = 0; i < plen; i++) {
+            WavePair u = wp_cancel((WavePair){x[p_off + i], m->manifold.mid}, NULL);
+            p_seg[i] = wp_sub(u, wp_scale_div(pv, lip_n, lip_d), NULL);
+            pv = u;
+        }
+        WavePair *probe_k = nought(WORD_PLACES, sizeof *probe_k);
+        wave_schur_parcor(p_seg, plen, WORD_PLACES, m->unit, probe_k);
+        size_t k_floor = m->unit >> ((CHAR_BIT >> 1) + 1); /* unit / 32 */
+        size_t ord = CHAR_BIT;
+        for (size_t j = 0; j < WORD_PLACES; j++)
+            if (wp_mag(probe_k[j]) >= k_floor && j + 1 > ord) ord = j + 1;
+        /* Cap at half of WORD_PLACES so reflections remain well-conditioned on packet_len. */
+        if (ord > (WORD_PLACES >> 1)) ord = WORD_PLACES >> 1;
+        m->kl_order = ord;
+        free(probe_k), free(p_seg), free(probe_hist);
+
+        wave_cavity_init(&m->cavity, m->kl_order + SLOT_COUNT, m->unit, m->card);
+        m->kl_b = nought(m->kl_order, sizeof *m->kl_b);
+    }
     size_t dim = m->kl_order + SLOT_COUNT;
-    if (!m->cavity.dim) wave_cavity_init(&m->cavity, dim, m->unit, m->card);
-    if (!m->kl_b) m->kl_b = nought(m->kl_order, sizeof *m->kl_b);
 
     size_t n_pack = n / m->packet_len;
     if (!n_pack) return;
-    size_t hist_len = m->packet_len * TLM_PORTS; /* 512 residual history samples */
-    WavePair *res_hist = nought(hist_len, sizeof *res_hist);
-    WavePair *seg = nought(m->packet_len, sizeof *seg);
-    WavePair *kvec = nought(m->kl_order, sizeof *kvec);
-
-    /* Feature weights: lower formant reflections and pitch/voicing/energy balanced cleanly. */
     size_t *wt = nought(dim, sizeof *wt);
-    for (size_t j = 0; j < m->kl_order; j++) wt[j] = j < (CHAR_BIT >> 1) ? STITCH_PASSES : 1;
-    wt[m->kl_order + SLOT_PITCH] = CHAR_BIT;
-    wt[m->kl_order + SLOT_VOICING] = 1;
-    wt[m->kl_order + SLOT_RMS] = CHAR_BIT >> 1;
-
-    /* Extract all packet signatures, self-calibrate stress on initial packets, absorb into WaveCavity. */
     WavePair *all_sig = nought(n_pack * dim, sizeof *all_sig);
-    size_t lip_den = (size_t)1 << (CHAR_BIT >> 1); /* 16 */
-    size_t lip_num = lip_den - 1;                  /* 15 */
-    WavePair prev_u = wp_zero();
-    for (size_t pi = 0; pi < n_pack; pi++) {
-        const size_t *blk = x + pi * m->packet_len;
-        for (size_t s = 0; s < m->packet_len; s++) {
-            WavePair u = wp_cancel((WavePair){blk[s], m->manifold.mid}, NULL);
-            seg[s] = wp_sub(u, wp_scale_div(prev_u, lip_num, lip_den), NULL);
-            prev_u = u;
-        }
-        wave_schur_parcor(seg, m->packet_len, m->kl_order, m->unit, kvec);
-        memmove(res_hist, res_hist + m->packet_len, (hist_len - m->packet_len) * sizeof *res_hist);
-        unsigned __int128 e_sum = 0;
-        for (size_t s = 0; s < m->packet_len; s++) {
-            WavePair r = wave_kl_analyze_one(seg[s], kvec, m->kl_order, m->unit, m->kl_b);
-            res_hist[hist_len - m->packet_len + s] = r;
-            unsigned __int128 mag = wp_mag(r);
-            e_sum += mag * mag;
-        }
-        size_t rms = wave_isqrt(e_sum / m->packet_len);
-        size_t pitch = 0, voicing = 0;
-        estimate_pitch_voicing(res_hist, hist_len, m->packet_len, m->unit, &pitch, &voicing);
+    continuous_extract_sigs(m, x, n_pack, all_sig, wt);
 
-        WavePair *dst = all_sig + pi * dim;
-        for (size_t j = 0; j < m->kl_order; j++) dst[j] = kvec[j];
-        dst[m->kl_order + SLOT_PITCH] = wp_fore(pitch);
-        dst[m->kl_order + SLOT_VOICING] = wp_fore(voicing);
-        dst[m->kl_order + SLOT_RMS] = wp_fore(rms);
+    if (!m->stress_thresh) {
+        size_t cal_n = n_pack < WORD_PLACES ? n_pack : WORD_PLACES;
+        WavePair *cal_sig = nought(cal_n * dim, sizeof *cal_sig);
+        for (size_t i = 0; i < cal_n; i++) {
+            size_t idx = (i * n_pack) / cal_n;
+            memcpy(cal_sig + i * dim, all_sig + idx * dim, dim * sizeof *cal_sig);
+        }
+        m->stress_thresh = self_calibrate_stress(cal_sig, cal_n, dim, wt);
+        if (!m->stress_thresh) m->stress_thresh = 1;
+        free(cal_sig);
     }
-
-    size_t cal_n = n_pack < WORD_PLACES ? n_pack : WORD_PLACES;
-    size_t stress = (self_calibrate_stress(all_sig, cal_n, dim, wt) * STITCH_PASSES) >> 1; /* 3/4 of inter-packet dispersion */
+    size_t stress = m->stress_thresh;
     size_t voiced_k0 = NONE, voiced_k1 = NONE, best_rms = 0;
     for (size_t pi = 0; pi < n_pack; pi++) {
         size_t h = 0;
@@ -1287,10 +1530,10 @@ void wave_ingest(WaveMedium *m, const size_t *x, size_t n) {
         }
         m->total_packets++;
     }
-    m->seed_k0 = voiced_k0 != NONE ? voiced_k0 : m->cavity.prev2;
-    m->seed_k1 = voiced_k1 != NONE ? voiced_k1 : m->cavity.prev1;
+    if (voiced_k1 != NONE) m->seed_k0 = voiced_k0, m->seed_k1 = voiced_k1;
+    else if (m->seed_k1 == NONE) m->seed_k0 = m->cavity.prev2, m->seed_k1 = m->cavity.prev1;
 
-    free(all_sig), free(wt), free(kvec), free(seg), free(res_hist);
+    free(all_sig), free(wt);
 }
 
 void wave_generate(WaveMedium *m, size_t *out, size_t n_out) {
@@ -1353,78 +1596,21 @@ void wave_generate(WaveMedium *m, size_t *out, size_t n_out) {
     }
 
     /* WAVE_MANIFOLD_CONTINUOUS: autonomous vocal-tract mode trajectory + smooth sample-by-sample impedance slew! */
-    if (!m->cavity.n_modes) {
+    if (!m->cavity.n_modes || !m->packet_len) {
         for (size_t i = 0; i < n_out; i++) out[i] = m->manifold.mid;
         return;
     }
-    size_t dim = m->cavity.dim, ord = m->kl_order, plen = m->packet_len;
+    size_t n_packs = (n_out + m->packet_len - 1) / m->packet_len;
+    size_t *seq = nought(n_packs, sizeof *seq);
     size_t k0 = m->seed_k0 != NONE ? m->seed_k0 : 0;
     size_t k1 = m->seed_k1 != NONE ? m->seed_k1 : 0;
-    WavePair *prev_p = nought(dim, sizeof *prev_p);
-    WavePair *cur_p = nought(dim, sizeof *cur_p);
-    WavePair *km = nought(ord, sizeof *km);
-    WavePair *syn_b = nought(ord, sizeof *syn_b);
-    wave_cavity_profile(&m->cavity, k1, prev_p);
-
-    WaveCoprimeBank turb;
-    wave_coprime_init(&turb, CHAR_BIT - 1, SPAN_PLACES + WORD_PLACES); /* 7 primes >= 97: smooth, zero tonal whistle! */
-
-    size_t phase = 0;
-    WavePair deemph = wp_zero();
-    size_t lip_den = (size_t)1 << (CHAR_BIT >> 1); /* 16 */
-    size_t lip_num = lip_den - 1;                  /* 15 */
-    size_t min_pitch = WORD_PLACES + (CHAR_BIT >> 1);
-    size_t written = 0;
-
-    while (written < n_out) {
+    for (size_t pi = 0; pi < n_packs; pi++) {
         size_t k2 = wave_cavity_step_free(&m->cavity, k0, k1);
-        wave_cavity_profile(&m->cavity, k2, cur_p);
+        seq[pi] = k2;
         k0 = k1, k1 = k2;
-
-        for (size_t s = 0; s < plen && written < n_out; s++) {
-            size_t a = plen - s, b = s;
-            for (size_t j = 0; j < ord; j++) {
-                WavePair w0 = wp_scale_div(prev_p[j], a, plen);
-                WavePair w1 = wp_scale_div(cur_p[j], b, plen);
-                km[j] = wp_add(w0, w1, NULL);
-            }
-            size_t p0 = (prev_p[ord + SLOT_PITCH].fore * a + cur_p[ord + SLOT_PITCH].fore * b) / plen;
-            size_t v0 = (prev_p[ord + SLOT_VOICING].fore * a + cur_p[ord + SLOT_VOICING].fore * b) / plen;
-            size_t rms = (prev_p[ord + SLOT_RMS].fore * a + cur_p[ord + SLOT_RMS].fore * b) / plen;
-            if (p0 < min_pitch) p0 = min_pitch;
-
-            phase++;
-            if (phase >= p0) phase -= p0;
-            WavePair gv = wave_glottal_pulse(phase, p0, m->unit);
-            WavePair nv = wave_coprime_step(&turb, m->unit);
-
-            size_t unv = m->unit > v0 ? m->unit - v0 : 0;
-            WavePair exc = wp_add(wp_scale_div(gv, v0, m->unit), wp_scale_div(nv, unv, m->unit), NULL);
-            exc = wp_scale_div(exc, rms, m->unit >> (size_t)1);
-
-            WavePair y = wave_kl_synth_one(exc, km, ord, m->unit, syn_b);
-            deemph = wp_add(y, wp_scale_div(deemph, lip_num, lip_den), NULL);
-
-            /* Map opposing-pair displacement back into boundary port range [v_lo..v_hi]. */
-            size_t span_hi = m->manifold.v_hi - m->manifold.mid;
-            size_t span_lo = m->manifold.mid - m->manifold.v_lo;
-            size_t val = m->manifold.mid;
-            if (deemph.fore >= deemph.back) {
-                size_t mag = deemph.fore - deemph.back;
-                if (mag > span_hi) mag = span_hi, deemph = wp_fore(mag);
-                val = m->manifold.mid + mag;
-            } else {
-                size_t mag = deemph.back - deemph.fore;
-                if (mag > span_lo) mag = span_lo, deemph = wp_back(mag);
-                val = m->manifold.mid - mag;
-            }
-            out[written++] = val;
-        }
-        memcpy(prev_p, cur_p, dim * sizeof *prev_p);
     }
-
-    wave_coprime_free(&turb);
-    free(prev_p), free(cur_p), free(km), free(syn_b);
+    wave_synth_mode_seq(m, seq, n_packs, out, n_out);
+    free(seq);
 }
 
 void wave_repair_frame_hole(WaveMedium *m, const size_t *frame, size_t r0, size_t r1, size_t c0, size_t c1, size_t *out) {

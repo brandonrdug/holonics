@@ -536,7 +536,7 @@ class RefPortCavity:
             best_u0, best_dep = -1, NONE
             for u0 in self.act:
                 dep = self.v_depth[u0]
-                if not u0 or dep >= self.max_depth:
+                if not u0:
                     continue
                 if (u0, pv) not in self.faces and dep < best_dep:
                     best_dep, best_u0 = dep, u0

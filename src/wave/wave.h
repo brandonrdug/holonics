@@ -114,6 +114,7 @@ typedef struct {
 
 typedef struct {
     size_t key0, key1;            /* (NONE, k1) for 1st-order; (k0, k1) for 2nd-order */
+    size_t next_k1;               /* intrusive list of transitions sharing key1 (O(in-degree) lookup, zero hashing) */
     size_t edge_off, edge_len, edge_cap;
     Owed *owed;                   /* sigma-delta position per outgoing waveguide */
     size_t owed_cap;
@@ -124,6 +125,7 @@ typedef struct {
     size_t n_modes, mode_cap;
     size_t *m_fore, *m_back;      /* [mode_cap * dim] accumulated mode wave sums */
     size_t *m_count;              /* [mode_cap] absorption counts */
+    size_t *mode_trans_head;      /* [mode_cap] intrusive head of transitions keyed by key1 */
     size_t *heat_buf;             /* [mode_cap] scratch heat output */
 
     WaveTrans *trans;             /* dynamically grown directed mode transition tables */
@@ -133,10 +135,12 @@ typedef struct {
     size_t prev2, prev1;
 
     Card *card;                   /* optional GPU / card stand-in */
-    bool card_dirty;
+    bool card_full_dirty;
+    size_t dirty_mode;            /* single modified mode row for O(D) incremental GPU sync (NONE if clean) */
     size_t d_mode_cap, d_dim_cap;
     size_t d_m_fore, d_m_back, d_m_count;
     size_t d_q_fore, d_q_back, d_weights, d_heat;
+    size_t *q_f_buf, *q_b_buf, *q_w_buf; /* persistent host staging buffers (zero malloc per scan) */
 } WaveCavity;
 
 void wave_cavity_init(WaveCavity *c, size_t dim, size_t unit, Card *card);
@@ -188,14 +192,15 @@ typedef struct {
 
     WavePortMode *modes;
     size_t n_modes, mode_cap;
-    /* Reverse/forward sparse mode incidence lists */
-    size_t **sym_modes;
+    /* Reverse/forward sparse mode incidence lists: key = mode k, w = immutable slot index in out_e/in_e (O(1) lookup) */
+    WaveSparse **sym_modes;
     size_t *sym_m_len, *sym_m_cap;
-    size_t **v_modes;
+    WaveSparse **v_modes;
     size_t *v_m_len, *v_m_cap;
 
-    size_t max_coinc_depth;
     size_t *flow_local, *flow_cav, *flow_comb, flow_cap;
+    /* Generation-stamped sparse active-mode scratch: O(|touched|) per byte instead of O(n_modes)! */
+    size_t *m_ex, *m_rev, *m_stamp, *m_touched, m_buf_cap, stamp_gen;
     size_t total_heat;
 } WavePortCavity;
 
@@ -207,6 +212,11 @@ size_t wave_port_ensure(WavePortCavity *p, size_t sym);
 /* One unified step on discrete ports: world_sym != NONE listens & remodels by time-reversal collision;
  * world_sym == NONE leaves boundary free and writes deterministically by sigma-delta dealing. */
 size_t wave_port_step(WavePortCavity *p, size_t world_sym, bool learn);
+
+/* Two-phase free-boundary writing hooks so higher Holons can interfere constructively/destructively on p->flow_comb
+ * before deterministic sigma-delta dealing and simplicial vertex advancement. */
+void wave_port_prepare_flow(WavePortCavity *p);
+size_t wave_port_commit_free(WavePortCavity *p);
 
 /* Read current interior cavity port flux (pure wave-interference flow across ports). */
 void wave_port_cavity_flow(WavePortCavity *p);
@@ -260,7 +270,7 @@ typedef struct {
     WavePortCavity ports;   /* used by discrete port manifold */
 
     /* Continuous manifold state (audio / temporal wave) */
-    size_t kl_order, packet_len;
+    size_t kl_order, packet_len, stress_thresh;
     size_t seed_k0, seed_k1;
     WavePair *kl_b;
     size_t total_packets, total_heat;
@@ -280,5 +290,11 @@ void wave_generate(WaveMedium *m, size_t *out, size_t n_out);
 
 /* Two-sided 2D hole repair on an unseen framed sample using card-accelerated rim-weighted cavity scan + 2D TLM stitching. */
 void wave_repair_frame_hole(WaveMedium *m, const size_t *frame, size_t r0, size_t r1, size_t c0, size_t c1, size_t *out);
+
+/* Map raw continuous waveform x[0..n-1] onto settled vocal-tract cavity modes (on card if attached) and packet RMS energies. */
+size_t wave_map_continuous_modes(WaveMedium *m, const size_t *x, size_t n, size_t *out_modes, size_t *out_rms);
+
+/* Smoothly synthesize continuous waveform out[0..n_out-1] by slewing the passive Kelly-Lochbaum vocal tract along modes[0..n_seq-1]. */
+void wave_synth_mode_seq(const WaveMedium *m, const size_t *modes, size_t n_seq, size_t *out, size_t n_out);
 
 #endif

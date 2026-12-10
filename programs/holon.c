@@ -1,8 +1,10 @@
-/* holon.c: executable Holon, Holarchy, receptors, unsupervised logic/arithmetic/code, and 2-level speech Holarchy runner.
+/* holon.c: executable Holon, Holarchy, receptors, unsupervised logic/arithmetic/code, scoped wormholes, 2-level speech,
+ * and 3-Holon cross-modal Audio <-> Text proper-time Holarchy runner.
  *
- *   holon [card|card=here]                      deterministic checks held by reference/HOLON.txt
- *   holon code FILE [MAX_BYTES]                 unsupervised necks, torsion pairs, scoped wormhole recall & code writes
- *   holon speech2 FILE N WRITES OUT [card]      2-level speech Holarchy (Holon 0 vocal tract <-> Holon 1 syllable cavity)
+ *   holon [card|card=here]                                       deterministic checks held by reference/HOLON.txt
+ *   holon code FILE [MAX_BYTES]                                  unsupervised necks, torsion pairs, live HolonScope writes
+ *   holon speech2 FILE N WRITES OUT [card|card=here]             2-level speech Holarchy (vocal tract <-> syllable cavity)
+ *   holon cross INDEX_TSV N_TR N_TE WRITES OUT [card|card=here]  3-Holon Audio <-> Text proper-time Holarchy
  */
 #include "holon/holon.h"
 
@@ -201,6 +203,53 @@ static void check_unsupervised_logic(void) {
     free(sc);
 }
 
+static void check_scope_wormhole(void) {
+    const char *corpus =
+        "def add(item, gain):\n    out = item + gain\n    return out\n"
+        "def mul(val, step):\n    res = val * step\n    return res\n"
+        "def mix(left, right):\n    sum = left - right\n    return sum\n"
+        "def shift(offset, scale):\n    grid = offset + scale\n    return grid\n";
+    size_t clen = strlen(corpus), n = clen * 12;
+    size_t *st = nought(n, sizeof *st);
+    for (size_t r = 0; r < 12; r++)
+        for (size_t i = 0; i < clen; i++) st[r * clen + i] = (unsigned char)corpus[i];
+
+    HolonLogic L;
+    holon_logic_init(&L);
+    holon_logic_discover(&L, st, n);
+    WavePortCavity pc;
+    wave_port_init(&pc, 0);
+    for (size_t i = 0; i < n; i++) (void)wave_port_step(&pc, st[i], true);
+
+    /* Ensure all lowercase alphabet ports exist in cavity so unseen variable letters can be emitted. */
+    for (size_t c = 'a'; c <= 'z'; c++) (void)wave_port_ensure(&pc, c);
+    (void)wave_port_ensure(&pc, '_');
+
+    HolonScope sc;
+    holon_scope_init(&sc, &L, '\n');
+    const char *fn = "def run(items, scale):\n    zq_grid = items\n    return zq";
+    wave_port_reset(&pc);
+    for (size_t i = 0; fn[i]; i++) {
+        size_t ch = (unsigned char)fn[i];
+        (void)wave_port_step(&pc, ch, false);
+        holon_scope_step(&sc, ch);
+    }
+    size_t bound_in = sc.n_entries;
+    char comp[16] = {0};
+    for (size_t i = 0; i < 5; i++) comp[i] = (char)holon_scope_write_step(&pc, &sc);
+    /* Drop back to indent 0 -> local zq_grid must unwind! */
+    const char *outer = "\npass\n";
+    for (size_t i = 0; outer[i]; i++) holon_scope_step(&sc, (unsigned char)outer[i]);
+    size_t bound_after = sc.n_entries;
+
+    printf("scope_wormhole bound_in=%zu recalled=zq%s hits=%zu bound_after_unwind=%zu\n",
+           bound_in, comp, sc.wormhole_hits, bound_after);
+    holon_scope_free(&sc);
+    wave_port_free(&pc);
+    holon_logic_free(&L);
+    free(st);
+}
+
 static void write_wav16(const char *path, const size_t *x, size_t n, size_t mid) {
     FILE *o = fopen(path, "wb");
     if (!o) fprintf(stderr, "holon: cannot open %s\n", path), exit(1);
@@ -287,40 +336,192 @@ static int run_code(int argc, char **argv) {
                L.torsion[i].max_depth, L.torsion[i].count);
     printf(") cavity_modes=%zu verts=%zu discover_ms=%zu ingest_ms=%zu\n", L.n_torsion ? pc.n_modes : pc.n_modes, pc.n_v, t1 - t0, t2 - t1);
 
-    /* Write 240 chars of open-loop code, enforcing discovered conjugate torsion-pair balance (no unmatched close brackets!). */
-    size_t *wind = L.n_torsion ? nought(L.n_torsion, sizeof *wind) : NULL;
-    size_t blocked = 0;
-    printf("  write: \"");
-    for (size_t i = 0; i < 240; i++) {
-        size_t ch = wave_port_step(&pc, NONE, false);
-        for (size_t t = 0; t < L.n_torsion; t++) {
-            if (ch == L.torsion[t].close_sym && !wind[t]) {
-                blocked++;
-                ch = ' '; /* deflect unmatched close back to neutral boundary */
-                break;
-            }
-            if (ch == L.torsion[t].open_sym) wind[t]++;
-            else if (ch == L.torsion[t].close_sym && wind[t]) wind[t]--;
-        }
+    /* Live HolonScope: boundary-reflected torsion gate + scoped wormhole variable binding during open-loop writing! */
+    HolonScope sc;
+    holon_scope_init(&sc, &L, '\n');
+    /* Prime live scope from a clean function header so we can observe both open-loop writing AND live wormhole recall. */
+    const char *seed = "def compute(items, factor):\n    total_sum = 0\n    for val in items:\n        total_sum = ";
+    wave_port_reset(&pc);
+    for (size_t i = 0; seed[i]; i++) {
+        size_t ch = (unsigned char)seed[i];
+        (void)wave_port_step(&pc, ch, false);
+        holon_scope_step(&sc, ch);
+    }
+    printf("  seeded_scope entries=%zu\n  write: \"%s", sc.n_entries, seed);
+    for (size_t i = 0; i < 320; i++) {
+        size_t ch = holon_scope_write_step(&pc, &sc);
         putchar(ch == '\n' ? '\n' : (ch >= 32 && ch < 127 ? (int)ch : ' '));
     }
-    printf("\"\n  torsion_gate blocked_unmatched=%zu\n", blocked);
-    free(wind);
+    printf("\"\n  scope_gate blocked_unmatched=%zu wormhole_hits=%zu\n", sc.blocked_closers, sc.wormhole_hits);
 
+    /* Unseen-variable wormhole test: bind a brand-new identifier "zq_flux" never seen in training & test completion! */
+    holon_scope_reset(&sc);
+    wave_port_reset(&pc);
+    const char *novel = "def transform(items, gain):\n    zq_flux = items\n    return zq";
+    for (size_t i = 0; novel[i]; i++) {
+        size_t ch = (unsigned char)novel[i];
+        (void)wave_port_step(&pc, ch, false);
+        holon_scope_step(&sc, ch);
+    }
+    char rec[16] = {0};
+    for (size_t i = 0; i < 5; i++) rec[i] = (char)holon_scope_write_step(&pc, &sc);
+    printf("  novel_wormhole prompt=\"...return zq\" -> \"zq%s\" (exact=%s)\n",
+           rec, strcmp(rec, "_flux") == 0 ? "YES" : "NO");
+
+    holon_scope_free(&sc);
     wave_port_free(&pc);
     holon_logic_free(&L);
     free(x);
     return 0;
 }
 
+typedef struct {
+    char *pcm_path;
+    char *transcript;
+    size_t *pcm;
+    size_t n_pcm;
+    size_t *txt;
+    size_t n_txt;
+} CrossPairItem;
+
+static size_t *read_pcm16_unsigned(const char *path, size_t *out_n) {
+    FILE *f = fopen(path, "rb");
+    if (!f) fprintf(stderr, "holon cross: cannot open %s\n", path), exit(1);
+    fseek(f, 0, SEEK_END);
+    size_t sz = (size_t)ftell(f);
+    fseek(f, 0, SEEK_SET);
+    size_t n = sz / 2;
+    unsigned char *raw = malloc(n * 2);
+    if (!raw || fread(raw, 1, n * 2, f) != n * 2) fprintf(stderr, "holon cross: short read on %s\n", path), exit(1);
+    fclose(f);
+    size_t mid = (size_t)1 << 15;
+    size_t *x = malloc(n * sizeof *x);
+    for (size_t i = 0; i < n; i++) x[i] = ((size_t)raw[2 * i] | ((size_t)raw[2 * i + 1] << 8)) ^ mid;
+    free(raw);
+    *out_n = n;
+    return x;
+}
+
+static int run_cross(int argc, char **argv) {
+    if (argc < 7)
+        fprintf(stderr, "usage: holon cross INDEX_TSV N_TRAIN N_TEST WRITES OUT_WAV [card|card=here] [PROMPT]\n"), exit(1);
+    const char *idx_path = argv[2], *out_wav = argv[6];
+    size_t n_tr = strtoul(argv[3], NULL, 10), n_te = strtoul(argv[4], NULL, 10), writes = strtoul(argv[5], NULL, 10);
+    Card *card = argc > 7 ? open_card_arg(argv[7]) : NULL;
+    const char *prompt_s = argc > 8 ? argv[8] : NULL;
+    if (argc > 7 && !card && strcmp(argv[7], "cpu") != 0) prompt_s = argv[7];
+
+    FILE *f = fopen(idx_path, "rb");
+    if (!f) fprintf(stderr, "holon cross: cannot open %s\n", idx_path), exit(1);
+    size_t need = n_tr + n_te, n_items = 0;
+    CrossPairItem *items = nought(need, sizeof *items);
+    char line[4096];
+    while (n_items < need && fgets(line, (int)sizeof line, f)) {
+        char *tab = strchr(line, '\t');
+        if (!tab) continue;
+        *tab = 0;
+        char *tr = tab + 1;
+        size_t tlen = strlen(tr);
+        while (tlen && (tr[tlen - 1] == '\n' || tr[tlen - 1] == '\r')) tr[--tlen] = 0;
+        if (!tlen) continue;
+        items[n_items].pcm_path = strdup(line);
+        items[n_items].transcript = strdup(tr);
+        items[n_items].pcm = read_pcm16_unsigned(line, &items[n_items].n_pcm);
+        items[n_items].n_txt = tlen;
+        items[n_items].txt = nought(tlen, sizeof(size_t));
+        for (size_t i = 0; i < tlen; i++) items[n_items].txt[i] = (unsigned char)tr[i];
+        n_items++;
+    }
+    fclose(f);
+    if (n_items < n_tr) n_tr = n_items;
+    if (n_items - n_tr < n_te) n_te = n_items - n_tr;
+
+    size_t tot_samples = 0, tot_chars = 0;
+    for (size_t i = 0; i < n_tr; i++) tot_samples += items[i].n_pcm, tot_chars += items[i].n_txt;
+
+    size_t t0 = now_ms();
+    HolonCrossModal C;
+    holon_cross_init(&C, card);
+    /* Pass 1: settle single-speaker vocal-tract cavity across all training utterances (on card if attached). */
+    for (size_t i = 0; i < n_tr; i++) holon_cross_feed_audio(&C, items[i].pcm, items[i].n_pcm);
+    size_t t1 = now_ms();
+    /* Pass 2: couple paired (audio, transcript) utterances through cumulative active energy proper-time clock. */
+    for (size_t i = 0; i < n_tr; i++) holon_cross_pair(&C, items[i].pcm, items[i].n_pcm, items[i].txt, items[i].n_txt);
+    size_t t2 = now_ms();
+
+    printf("holon cross train_utts=%zu audio_s=%zu.%zu text_chars=%zu plen=%zu kl_ord=%zu aud_modes=%zu txt_modes=%zu slow_modes=%zu pass1_ms=%zu pass2_ms=%zu\n",
+           n_tr, tot_samples / 16000, (tot_samples % 16000) / 1600, tot_chars,
+           C.audio.fast.packet_len, C.audio.fast.kl_order, C.audio.fast.cavity.n_modes,
+           C.text.n_modes, C.audio.slow.n_modes, t1 - t0, t2 - t1);
+
+    /* Held-out Audio <-> Text Cross-Modal Resonance Retrieval (zero learning!). */
+    if (n_te > 1) {
+        size_t top1 = 0;
+        unsigned __int128 sum_true = 0, sum_wrong = 0;
+        size_t n_wrong = 0;
+        for (size_t i = 0; i < n_te; i++) {
+            size_t best_j = 0, best_sc = 0, true_sc = 0;
+            for (size_t j = 0; j < n_te; j++) {
+                size_t sc = holon_cross_resonance_score(&C, items[n_tr + i].pcm, items[n_tr + i].n_pcm,
+                                                        items[n_tr + j].txt, items[n_tr + j].n_txt);
+                if (j == i) true_sc = sc;
+                else sum_wrong += sc, n_wrong++;
+                if (sc > best_sc) best_sc = sc, best_j = j;
+            }
+            sum_true += true_sc;
+            if (best_j == i) top1++;
+        }
+        printf("  held_out_retrieval top1=%zu/%zu mean_true_res=%zu mean_wrong_res=%zu\n",
+               top1, n_te, (size_t)(sum_true / n_te), n_wrong ? (size_t)(sum_wrong / n_wrong) : 0);
+    }
+
+    /* Open-loop text-steered speech generation! */
+    size_t *gen_pcm = nought(writes, sizeof *gen_pcm);
+    size_t *gen_txt = nought(1024, sizeof *gen_txt);
+    size_t *pr_arr = NULL, pr_len = 0;
+    if (prompt_s && prompt_s[0]) {
+        pr_len = strlen(prompt_s);
+        pr_arr = nought(pr_len, sizeof *pr_arr);
+        for (size_t i = 0; i < pr_len; i++) pr_arr[i] = (unsigned char)prompt_s[i];
+    }
+    size_t t3 = now_ms();
+    size_t n_ch = holon_cross_generate(&C, pr_arr, pr_len, gen_txt, 1024, gen_pcm, writes);
+    size_t t4 = now_ms();
+    size_t mid = (size_t)1 << 15;
+    write_wav16(out_wav, gen_pcm, writes, mid);
+
+    unsigned __int128 smag = 0, sdx = 0;
+    for (size_t i = 0; i < writes; i++) {
+        size_t a = gen_pcm[i] >= mid ? gen_pcm[i] - mid : mid - gen_pcm[i];
+        smag += a;
+        if (i) sdx += gen_pcm[i] >= gen_pcm[i - 1] ? gen_pcm[i] - gen_pcm[i - 1] : gen_pcm[i - 1] - gen_pcm[i];
+    }
+    size_t mmag = (size_t)(smag / writes);
+    size_t mdx = (size_t)(sdx / (writes > 1 ? writes - 1 : 1));
+    printf("  cross_gen samples=%zu mean_mag=%zu roughness_x100=%zu write_ms=%zu out=%s\n  steered_text: \"",
+           writes, mmag, mmag ? (mdx * 100) / mmag : 0, t4 - t3, out_wav);
+    for (size_t i = 0; i < n_ch; i++) putchar((gen_txt[i] >= 32 && gen_txt[i] < 127) ? (int)gen_txt[i] : ' ');
+    printf("\"\n");
+
+    free(pr_arr), free(gen_txt), free(gen_pcm);
+    for (size_t i = 0; i < n_items; i++)
+        free(items[i].pcm_path), free(items[i].transcript), free(items[i].pcm), free(items[i].txt);
+    free(items);
+    holon_cross_free(&C);
+    if (card) card_close(card);
+    return 0;
+}
+
 int main(int argc, char **argv) {
     if (argc > 1 && strcmp(argv[1], "speech2") == 0) return run_speech2(argc, argv);
     if (argc > 1 && strcmp(argv[1], "code") == 0) return run_code(argc, argv);
+    if (argc > 1 && strcmp(argv[1], "cross") == 0) return run_cross(argc, argv);
     Card *card = argc > 1 ? open_card_arg(argv[1]) : NULL;
     check_torsion_and_kirchhoff();
     check_holarchy_card(card);
     check_receptors();
     check_unsupervised_logic();
+    check_scope_wormhole();
     if (card) card_close(card);
     return 0;
 }

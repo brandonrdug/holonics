@@ -66,7 +66,7 @@ static size_t run_from(const Crew *c, size_t t) {
     if (t == c->n) return c->parts;
     size_t lo = 0, hi = c->parts;
     while (lo < hi) {
-        size_t mid = lo + (hi - lo) / 2;
+        size_t mid = lo + ((hi - lo) >> 1);
         if (c->before(c->ctx, mid) < share) lo = mid + 1;
         else hi = mid;
     }
@@ -132,7 +132,7 @@ size_t crew_size(const Crew *c) { return c ? c->n : 1; }
 void crew_run(Crew *c, size_t parts, Part *part, void *ctx) { crew_weighed(c, parts, NULL, part, ctx); }
 
 void crew_weighed(Crew *c, size_t parts, Weight *before, Part *part, void *ctx) {
-    if (!c || c->n == 1 || parts < 2) { part(ctx, 0, 0, parts); return; }
+    if (!c || c->n == 1 || parts <= 1) { part(ctx, 0, 0, parts); return; }
     c->part = part, c->ctx = ctx, c->parts = parts, c->before = before;
     atomic_store(&c->done, 0u), atomic_store(&c->risen, 0u);
     atomic_fetch_add(&c->gen, 1u);

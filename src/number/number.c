@@ -233,8 +233,9 @@ void count_close(Count *winding, Count *residue, const Count *x, Edge e, size_t 
         Count ones = {0}, one = {0};
         count_of(&one, 1);
         for (size_t k = 0; k < n; k++) shift_in(&ones, 1);                 /* 2^n - 1 */
-        while (count_width(&y) > 2 * (size_t)n)
-            count_release(&h, &l, &y, 2 * (size_t)n), count_multiply(&t, &h, &ones), count_add(&w, &w, &t), count_add(&y, &h, &l);
+        size_t two_n = n << 1;
+        while (count_width(&y) > two_n)
+            count_release(&h, &l, &y, two_n), count_multiply(&t, &h, &ones), count_add(&w, &w, &t), count_add(&y, &h, &l);
         count_release(&h, &l, &y, n);                                      /* y = h 2^n + l */
         if (count_order(&l, &h) != BELOW) {
             count_add(&w, &w, &h), count_difference(&y, &way, &l, &h);
