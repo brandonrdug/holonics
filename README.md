@@ -33,6 +33,10 @@ This section is the one place the state is kept; it is rewritten in place.
   longest run copied from what she heard is 20 to 37 letters in 300. On 2 MB of Python she writes
   indented lines of Python that compute nothing; on 2 MB of the research logs she writes in their voice. Twin: a Kneser-Ney letter
   model sampled at temperature 1/2 by an asymmetric numeral system's decoder.
+- **What her words know of each other** ([`tools/reads.py`](tools/reads.py), on a free write of 400,000 letters after 2 MB of
+  transcripts, in millibits above an orderless floor): a word tells the next 666 (the world's 400), the fourth 11 (13), and from the
+  sixth on nothing, where the world's still tell 6 at sixteen words and 3 at sixty-four. Written from the level above she binds
+  neighbours harder still (941) and knows nothing past six either. Nothing in her holds what a stretch is about.
 - **Levels** ([`src/holarchy`](src/holarchy/holarchy.h)). A unit ends where its level's certainty halves, and a medium above
   hears units as symbols. On text she has not heard the units are words and morphemes: "|AND |HIS |SH|ARP |FACE |ALMOST |PALE",
   "|re|ason|ing |is |re|lation|al". Writing from the level above (twin: word-level Kneser-Ney over Harris's units) is no better
