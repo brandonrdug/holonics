@@ -175,8 +175,9 @@ typedef struct {
 typedef struct {
     size_t unit;
     size_t n_ports, port_cap;
-    size_t *port_sym, *port_v;
+    size_t *port_sym, *port_v, *port_cnt;
     Owed *port_owed;
+    size_t *sym_to_port, sym_map_cap; /* O(1) direct symbol->port map for compact symbols (zero hashing) */
 
     size_t n_v, v_cap;
     size_t *v_depth;
@@ -199,8 +200,9 @@ typedef struct {
     size_t *v_m_len, *v_m_cap;
 
     size_t *flow_local, *flow_cav, *flow_comb, flow_cap;
-    /* Generation-stamped sparse active-mode scratch: O(|touched|) per byte instead of O(n_modes)! */
+    /* Generation-stamped sparse active-mode & active-port scratch: O(|touched|) even at 50k+ Scale-1 ports! */
     size_t *m_ex, *m_rev, *m_stamp, *m_touched, m_buf_cap, stamp_gen;
+    size_t *p_stamp, *p_touched, p_gen;
     size_t total_heat;
 } WavePortCavity;
 

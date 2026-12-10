@@ -1,0 +1,4 @@
+vision_occlusion fg=4 t_juncs=24 votes=24 depths=0:1:2:3 ordered=1
+vision_stereo bg_d=1 back_d=2 front_d=5 exact=1
+vision_parts discovered=21 shift_ok=3/3 occl_ok=3/3
+seq_tower_inline units=480 s1_modes=439 expr=4829173+5170827=10000000

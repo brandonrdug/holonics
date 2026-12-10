@@ -370,10 +370,32 @@ static void ensure_flow_room(WavePortCavity *p, size_t need) {
     p->flow_local = resized(p->flow_local, cap, sizeof *p->flow_local);
     p->flow_cav = resized(p->flow_cav, cap, sizeof *p->flow_cav);
     p->flow_comb = resized(p->flow_comb, cap, sizeof *p->flow_comb);
+    p->p_stamp = resized(p->p_stamp, cap, sizeof *p->p_stamp);
+    p->p_touched = resized(p->p_touched, cap, sizeof *p->p_touched);
     memset(p->flow_local + old, 0, (cap - old) * sizeof *p->flow_local);
     memset(p->flow_cav + old, 0, (cap - old) * sizeof *p->flow_cav);
     memset(p->flow_comb + old, 0, (cap - old) * sizeof *p->flow_comb);
+    memset(p->p_stamp + old, 0, (cap - old) * sizeof *p->p_stamp);
     p->flow_cap = cap;
+}
+
+static void port_begin_ptouch(WavePortCavity *p) {
+    ensure_flow_room(p, p->n_ports + 1);
+    p->p_gen++;
+    if (!p->p_gen) {
+        if (p->flow_cap) memset(p->p_stamp, 0, p->flow_cap * sizeof *p->p_stamp);
+        p->p_gen = 1;
+    }
+}
+
+static void port_touch_port(WavePortCavity *p, size_t pi, size_t *n_pt) {
+    if (p->p_stamp[pi] != p->p_gen) {
+        p->p_stamp[pi] = p->p_gen;
+        p->flow_local[pi] = 0;
+        p->flow_cav[pi] = 0;
+        p->flow_comb[pi] = 0;
+        p->p_touched[(*n_pt)++] = pi;
+    }
 }
 
 static void port_begin_touch(WavePortCavity *p) {
@@ -413,13 +435,13 @@ void wave_port_free(WavePortCavity *p) {
     for (size_t i = 0; i < p->n_v; i++) free(p->v_next[i]), free(p->v_modes[i]);
     for (size_t i = 0; i < p->n_ports; i++) free(p->sym_modes[i]);
     for (size_t i = 0; i < p->n_modes; i++) free(p->modes[i].in_e), free(p->modes[i].out_e);
-    free(p->port_sym), free(p->port_v), free(p->port_owed);
+    free(p->port_sym), free(p->port_v), free(p->port_cnt), free(p->port_owed), free(p->sym_to_port);
     free(p->sym_modes), free(p->sym_m_len), free(p->sym_m_cap);
     free(p->v_depth), free(p->v_next), free(p->v_next_len), free(p->v_next_cap), free(p->v_tot), free(p->v_u0_head);
     free(p->v_modes), free(p->v_m_len), free(p->v_m_cap);
     free(p->f_u0), free(p->f_u1), free(p->f_tgt), free(p->f_next_u0);
     free(p->act), free(p->nxt), free(p->modes);
-    free(p->flow_local), free(p->flow_cav), free(p->flow_comb);
+    free(p->flow_local), free(p->flow_cav), free(p->flow_comb), free(p->p_stamp), free(p->p_touched);
     free(p->m_ex), free(p->m_rev), free(p->m_stamp), free(p->m_touched);
     memset(p, 0, sizeof *p);
 }
@@ -430,25 +452,41 @@ void wave_port_reset(WavePortCavity *p) {
 }
 
 size_t wave_port_ensure(WavePortCavity *p, size_t sym) {
-    for (size_t i = 0; i < p->n_ports; i++)
-        if (p->port_sym[i] == sym) return i;
+    size_t map_lim = (size_t)1 << (CHAR_BIT + CHAR_BIT + (CHAR_BIT >> 1));
+    if (sym < p->sym_map_cap && p->sym_to_port[sym] != NONE) return p->sym_to_port[sym];
+    if (sym >= map_lim) {
+        for (size_t i = 0; i < p->n_ports; i++)
+            if (p->port_sym[i] == sym) return i;
+    }
     size_t idx = p->n_ports++;
     if (p->n_ports > p->port_cap) {
         size_t old = p->port_cap, cap = room_past(p->n_ports);
         p->port_sym = resized(p->port_sym, cap, sizeof *p->port_sym);
         p->port_v = resized(p->port_v, cap, sizeof *p->port_v);
+        p->port_cnt = resized(p->port_cnt, cap, sizeof *p->port_cnt);
         p->port_owed = resized(p->port_owed, cap, sizeof *p->port_owed);
         p->sym_modes = resized(p->sym_modes, cap, sizeof *p->sym_modes);
         p->sym_m_len = resized(p->sym_m_len, cap, sizeof *p->sym_m_len);
         p->sym_m_cap = resized(p->sym_m_cap, cap, sizeof *p->sym_m_cap);
+        memset(p->port_cnt + old, 0, (cap - old) * sizeof *p->port_cnt);
         memset(p->port_owed + old, 0, (cap - old) * sizeof *p->port_owed);
         memset(p->sym_modes + old, 0, (cap - old) * sizeof *p->sym_modes);
         memset(p->sym_m_len + old, 0, (cap - old) * sizeof *p->sym_m_len);
         memset(p->sym_m_cap + old, 0, (cap - old) * sizeof *p->sym_m_cap);
         p->port_cap = cap;
     }
+    if (sym < map_lim) {
+        if (sym >= p->sym_map_cap) {
+            size_t old = p->sym_map_cap, cap = room_past(sym + 1);
+            p->sym_to_port = resized(p->sym_to_port, cap, sizeof *p->sym_to_port);
+            for (size_t i = old; i < cap; i++) p->sym_to_port[i] = NONE;
+            p->sym_map_cap = cap;
+        }
+        p->sym_to_port[sym] = idx;
+    }
     p->port_sym[idx] = sym;
     p->port_v[idx] = port_new_v(p, 1);
+    p->port_cnt[idx] = 0;
     ensure_flow_room(p, p->n_ports);
     p->flow_local[idx] = 0, p->flow_cav[idx] = 0, p->flow_comb[idx] = 0;
     return idx;
@@ -551,6 +589,14 @@ static void port_compute_local_flow(WavePortCavity *p) {
     for (size_t i = 0; i < p->act_len; i++) {
         size_t v = p->act[i], tot = p->v_tot[v];
         if (!tot) continue;
+        if (!v) {
+            for (size_t pi = 0; pi < p->n_ports; pi++) {
+                if (!p->port_cnt[pi]) continue;
+                size_t f = w_div_round((unsigned __int128)p->port_cnt[pi] * p->unit, tot);
+                p->flow_local[pi] = w_sum(p->flow_local[pi], f, "local coincidence flow");
+            }
+            continue;
+        }
         size_t dep = p->v_depth[v];
         size_t shift = dep < shift_cap ? dep : shift_cap;
         size_t w = (size_t)1 << shift;
@@ -582,21 +628,99 @@ static void port_advance_active(WavePortCavity *p, size_t pv) {
     p->nxt = tmp, p->nxt_len = 0, p->nxt_cap = tc;
 }
 
-static size_t port_prepare_flow_internal(WavePortCavity *p, size_t *out_sum_loc, size_t *out_best_pi) {
-    port_compute_local_flow(p);
-    size_t n_touched = port_cavity_flow_touched(p);
+static size_t port_prepare_flow_internal(WavePortCavity *p, bool dense_zero, size_t *out_sum_loc, size_t *out_best_pi) {
+    size_t small_lim = SPAN_PLACES << WELL_COUNT; /* 256: below this, full dense arrays are cache-hot and exact */
+    bool sparse = !dense_zero && p->n_ports > small_lim;
+    ensure_flow_room(p, p->n_ports + 1);
+    if (!p->n_ports) {
+        if (out_sum_loc) *out_sum_loc = 0;
+        if (out_best_pi) *out_best_pi = 0;
+        return 0;
+    }
 
-    size_t sum_loc = 0, sum_cav = 0;
-    for (size_t i = 0; i < p->n_ports; i++) sum_loc += p->flow_local[i], sum_cav += p->flow_cav[i];
+    size_t n_pt = 0;
+    if (sparse) {
+        port_begin_ptouch(p);
+    } else {
+        memset(p->flow_local, 0, p->n_ports * sizeof *p->flow_local);
+        memset(p->flow_cav, 0, p->n_ports * sizeof *p->flow_cav);
+        memset(p->flow_comb, 0, p->n_ports * sizeof *p->flow_comb);
+    }
 
-    /* Combine sharp local coincidence flow and distributed interior cavity flow constructively:
-     * local coincidence preserves crisp spelling; cavity flow transfers across unseen contexts without a spurious floor. */
-    size_t best_pi = 0;
-    for (size_t i = 0; i < p->n_ports; i++) {
-        size_t nl = sum_loc ? w_div_round((unsigned __int128)p->flow_local[i] * p->unit, sum_loc) : 0;
-        size_t nc = sum_cav ? w_div_round((unsigned __int128)p->flow_cav[i] * p->unit, sum_cav) : 0;
-        p->flow_comb[i] = (nl << (size_t)1 << (size_t)1) + nc;
-        if (p->flow_comb[i] > p->flow_comb[best_pi]) best_pi = i;
+    /* Local coincidence flow across active vertices (skip dense O(n_ports) ground sweep when deep context exists on >256 ports). */
+    size_t shift_cap = CHAR_BIT + (CHAR_BIT >> 1);
+    bool have_deep = false;
+    for (size_t i = 0; i < p->act_len; i++)
+        if (p->act[i] && p->v_tot[p->act[i]]) { have_deep = true; break; }
+    bool high_vocab = p->n_ports > small_lim;
+
+    for (size_t i = 0; i < p->act_len; i++) {
+        size_t v = p->act[i], tot = p->v_tot[v];
+        if (!tot) continue;
+        if (!v) {
+            if (high_vocab && have_deep) continue;
+            for (size_t pi = 0; pi < p->n_ports; pi++) {
+                size_t cnt = p->port_cnt[pi];
+                if (!cnt) continue;
+                size_t f = w_div_round((unsigned __int128)cnt * p->unit, tot);
+                if (sparse) port_touch_port(p, pi, &n_pt);
+                p->flow_local[pi] = w_sum(p->flow_local[pi], f, "ground coincidence flow");
+            }
+            continue;
+        }
+        size_t dep = p->v_depth[v];
+        /* On high-cardinality Scale-1 unit cavities, discount singleton/low-evidence tails (tot + CHAR_BIT)
+         * and cap exponential depth dominance so once-seen phrases cannot lock into verbatim copying rails! */
+        size_t eff_cap = high_vocab ? (CHAR_BIT >> 1) : shift_cap;
+        size_t shift = dep < eff_cap ? dep : eff_cap;
+        size_t w = (size_t)1 << shift;
+        size_t den = high_vocab ? (tot + CHAR_BIT) : tot;
+        for (size_t j = 0; j < p->v_next_len[v]; j++) {
+            size_t pi = p->v_next[v][j].key;
+            size_t cnt = p->v_next[v][j].w;
+            if (high_vocab && dep > 1 && tot <= 1) continue; /* never lock a verbatim rail on a hapax n-gram! */
+            size_t f = w_div_round((unsigned __int128)w * cnt * p->unit, den);
+            if (sparse) port_touch_port(p, pi, &n_pt);
+            p->flow_local[pi] = w_sum(p->flow_local[pi], f, "local coincidence flow");
+        }
+    }
+
+    /* Interior cavity flow across touched modes. */
+    size_t n_touched = port_compute_touched_ex(p);
+    for (size_t t = 0; t < n_touched; t++) {
+        size_t k = p->m_touched[t];
+        size_t ex = p->m_ex[k], ot = p->modes[k].out_tot;
+        if (!ex || !ot) continue;
+        for (size_t j = 0; j < p->modes[k].out_len; j++) {
+            size_t pi = p->modes[k].out_e[j].key;
+            size_t f = w_div_round((unsigned __int128)ex * p->modes[k].out_e[j].w, ot);
+            if (sparse) port_touch_port(p, pi, &n_pt);
+            p->flow_cav[pi] = w_sum(p->flow_cav[pi], f, "cavity port flow");
+        }
+    }
+
+    size_t sum_loc = 0, sum_cav = 0, best_pi = 0, best_val = 0;
+    if (sparse) {
+        for (size_t t = 0; t < n_pt; t++) {
+            size_t pi = p->p_touched[t];
+            sum_loc += p->flow_local[pi], sum_cav += p->flow_cav[pi];
+        }
+        for (size_t t = 0; t < n_pt; t++) {
+            size_t pi = p->p_touched[t];
+            size_t nl = sum_loc ? w_div_round((unsigned __int128)p->flow_local[pi] * p->unit, sum_loc) : 0;
+            size_t nc = sum_cav ? w_div_round((unsigned __int128)p->flow_cav[pi] * p->unit, sum_cav) : 0;
+            size_t v = (nl << (size_t)1 << (size_t)1) + nc;
+            p->flow_comb[pi] = v;
+            if (v > best_val || (v == best_val && pi < best_pi)) best_val = v, best_pi = pi;
+        }
+    } else {
+        for (size_t i = 0; i < p->n_ports; i++) sum_loc += p->flow_local[i], sum_cav += p->flow_cav[i];
+        for (size_t i = 0; i < p->n_ports; i++) {
+            size_t nl = sum_loc ? w_div_round((unsigned __int128)p->flow_local[i] * p->unit, sum_loc) : 0;
+            size_t nc = sum_cav ? w_div_round((unsigned __int128)p->flow_cav[i] * p->unit, sum_cav) : 0;
+            p->flow_comb[i] = high_vocab ? ((nl << 1) + (nc << 1)) : ((nl << (size_t)1 << (size_t)1) + nc);
+            if (p->flow_comb[i] > p->flow_comb[best_pi]) best_pi = i;
+        }
     }
     if (out_sum_loc) *out_sum_loc = sum_loc;
     if (out_best_pi) *out_best_pi = best_pi;
@@ -604,7 +728,7 @@ static size_t port_prepare_flow_internal(WavePortCavity *p, size_t *out_sum_loc,
 }
 
 void wave_port_prepare_flow(WavePortCavity *p) {
-    (void)port_prepare_flow_internal(p, NULL, NULL);
+    (void)port_prepare_flow_internal(p, true, NULL, NULL);
 }
 
 size_t wave_port_commit_free(WavePortCavity *p) {
@@ -619,7 +743,21 @@ size_t wave_port_commit_free(WavePortCavity *p) {
         drive[i] = w_div_round((unsigned __int128)d * d, p->unit + 1);
         dsum += drive[i];
     }
-    if (!dsum) drive[best_pi] = 1;
+    if (!dsum) drive[best_pi] = 1, dsum = 1;
+    /* Normalize drive to a constant wave budget per step so sigma-delta port_owed never overflows across
+     * fluctuating step totals, and discharge stale owed balance on currently closed (zero-drive) ports! */
+    size_t budget = p->unit << CHAR_BIT;
+    size_t nsum = 0;
+    for (size_t i = 0; i < p->n_ports; i++) {
+        if (!drive[i]) {
+            p->port_owed[i] = (Owed){0, 0};
+        } else {
+            drive[i] = w_div_round((unsigned __int128)drive[i] * budget, dsum);
+            if (!drive[i]) drive[i] = 1;
+            nsum += drive[i];
+        }
+    }
+    if (!nsum) drive[best_pi] = 1;
     simplex_deal(got, 1, drive, p->port_owed, p->n_ports);
     size_t chosen_sym = p->port_sym[best_pi];
     for (size_t i = 0; i < p->n_ports; i++)
@@ -632,7 +770,7 @@ size_t wave_port_commit_free(WavePortCavity *p) {
 
 size_t wave_port_step(WavePortCavity *p, size_t world_sym, bool learn) {
     size_t sum_loc = 0, best_pi = 0;
-    size_t n_touched = port_prepare_flow_internal(p, &sum_loc, &best_pi);
+    size_t n_touched = port_prepare_flow_internal(p, world_sym == NONE, &sum_loc, &best_pi);
 
     if (world_sym == NONE) return wave_port_commit_free(p);
 
@@ -640,8 +778,9 @@ size_t wave_port_step(WavePortCavity *p, size_t world_sym, bool learn) {
     size_t guess_sym = p->n_ports ? p->port_sym[best_pi] : world_sym;
 
     if (learn) {
-        /* Track physical mismatch heat at boundary. */
-        size_t world_flow = sum_loc ? w_div_round((unsigned __int128)p->flow_local[pi] * p->unit, sum_loc) : 0;
+        /* Track physical mismatch heat at boundary (check sparse stamp if large vocab). */
+        size_t fl_pi = (p->n_ports > (SPAN_PLACES << WELL_COUNT) && p->p_stamp[pi] != p->p_gen) ? 0 : p->flow_local[pi];
+        size_t world_flow = sum_loc ? w_div_round((unsigned __int128)fl_pi * p->unit, sum_loc) : 0;
         p->total_heat = w_sum(p->total_heat, p->unit > world_flow ? p->unit - world_flow : 0, "port annihilation heat");
 
         /* Time-reversal mirror: reflect world arrival pi backward through G_out into interior modes (sparse O(|touched|)!). */
@@ -679,10 +818,11 @@ size_t wave_port_step(WavePortCavity *p, size_t world_sym, bool learn) {
             port_mode_add_out(p, best_k, pi, CHAR_BIT >> 1);
         }
 
-        /* Update sharp local coincidence counts and divide shallowest missing face (unbounded depth, grown by need). */
+        /* Update sharp local coincidence counts (O(1) port_cnt on ground vertex 0!) and divide shallowest missing face. */
         for (size_t i = 0; i < p->act_len; i++) {
             size_t v = p->act[i];
-            (void)sparse_add(&p->v_next[v], &p->v_next_len[v], &p->v_next_cap[v], pi, 1, NULL);
+            if (!v) p->port_cnt[pi] = w_sum(p->port_cnt[pi], 1, "ground port count");
+            else (void)sparse_add(&p->v_next[v], &p->v_next_len[v], &p->v_next_cap[v], pi, 1, NULL);
             p->v_tot[v] = w_sum(p->v_tot[v], 1, "coincidence vertex total");
         }
         size_t pv = p->port_v[pi];

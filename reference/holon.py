@@ -199,7 +199,7 @@ def discover_logic(stream):
             if (hi - lo) * TORSION_MIN_SCALE > hi:
                 continue
             mw, zh, neg = eval_t(o, c)
-            if neg * 256 >= co or not mw or mw * TORSION_MIN_SCALE >= co:
+            if neg * 256 >= co or not mw or mw * TORSION_MIN_SCALE >= co or zh <= mw * 2:
                 continue
             rmw, rzh, rneg = eval_t(c, o)
             if neg > rneg or (zh <= rzh and not (neg < rneg and mw > rmw)):

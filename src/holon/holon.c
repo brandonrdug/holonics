@@ -471,7 +471,7 @@ void holon_logic_discover(HolonLogic *L, const size_t *stream, size_t n) {
             if ((hi - lo) * TORSION_MIN_SCALE > hi) continue;
             size_t mw = 0, zh = 0, neg = 0;
             eval_torsion_pair(stream, n, L->syms[oi], L->syms[ci], &mw, &zh, &neg);
-            if (neg * (SPAN_PLACES << PAIR_COUNT) >= co || !mw || mw * TORSION_MIN_SCALE >= co) continue;
+            if (neg * (SPAN_PLACES << PAIR_COUNT) >= co || !mw || mw * TORSION_MIN_SCALE >= co || zh <= mw * PAIR_COUNT) continue;
             size_t rmw = 0, rzh = 0, rneg = 0;
             eval_torsion_pair(stream, n, L->syms[ci], L->syms[oi], &rmw, &rzh, &rneg);
             if (neg > rneg || (zh <= rzh && !(neg < rneg && mw > rmw))) continue;
