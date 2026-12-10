@@ -18,7 +18,7 @@ class Level:
         self.m = Medium()
         self.parent, self.sym, self.child, self.unit = [None], [None], [{}], [None]   # node 0: the empty run
         self.unit_node = []
-        self.at = self.held = self.cuts = 0
+        self.at = self.held = self.cuts = self.stretched = 0
 
     def node_past(self, at, sym):
         if sym not in self.child[at]:
@@ -45,18 +45,18 @@ class Holarchy:
         self.lv = [Level() for _ in range(max(levels, 1))]
         self.hold = Hold()                          # a class held across a stretch of the units the level above hears
         self.writing, self.held, self.written, self.prompt_at = False, 0, 0, 0
-        self.stretched = 0                          # the longest stretch level 1 holds, within the hold's
 
     def hear(self, sym, k=0):
         if k == 0:
             self.writing = False
         elif k == 1:
             self.hold.hear(sym)
-            span = self.stretched * 4 if self.stretched else 4
-            while span <= self.hold.span:           # stretches inside the hold's, each a quarter of the next
-                self.lv[1].m.stretch.append(Stretch(span))
-                self.stretched, span = span, span * 4
         L = self.lv[k]
+        if k:                                       # above the bottom, stretches of 4, 16, 64, ... while two are heard
+            span = L.stretched * 4 if L.stretched else 4
+            while 2 * span <= L.m.steps + 1:
+                L.m.stretch.append(Stretch(span))
+                L.stretched, span = span, span * 4
         L.m.step(sym)
         mx = L.m.most_flow
         if L.at and mx < L.held - (L.held >> 1):

@@ -32,13 +32,13 @@ typedef struct {
     size_t at;                        /* where the unit being heard has reached */
     size_t held;                      /* the most the last wave gave one port */
     size_t cuts;                      /* units this level has closed */
+    size_t stretched;                 /* the longest stretch it holds of what it last heard (src/simplex) */
 } Level;
 
 typedef struct {
     Level *lv;
     size_t n, cap;
     Hold hold;                         /* a class held across a stretch of the units level 1 hears (src/hold) */
-    size_t stretched;                  /* the longest stretch level 1 holds of what it last heard (src/simplex), within the hold's */
     bool writing;                      /* writing since she last heard */
     size_t held, written, prompt_at;   /* the class held, the units written under it, where in what the hold heard the prompt began */
     size_t *tilt, n_tilt, tilt_cap, tilt_of; /* each port's tilt under the class tilt_of, to 2^-16, for the first n_tilt ports */

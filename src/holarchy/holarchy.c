@@ -67,13 +67,11 @@ static size_t unit_of(Level *L) {
 }
 
 static void level_hear(Holarchy *h, size_t k, size_t sym) {
-    if (k == 1) {
-        hold_hear(&h->hold, sym);
-        for (size_t span = h->stretched ? h->stretched << 1 << 1 : 1 << 1 << 1; span <= h->hold.span; span <<= 1 << 1) /* stretches
-                                                       * inside the hold's, each a quarter of the next */
-            simplex_stretch(&h->lv[1].m, span), h->stretched = span;
-    }
+    if (k == 1) hold_hear(&h->hold, sym);
     Level *L = &h->lv[k];
+    if (k)
+        for (size_t span = L->stretched ? L->stretched << 1 << 1 : 1 << 1 << 1; span << 1 <= L->m.steps + 1; span <<= 1 << 1)
+        simplex_stretch(&L->m, span), L->stretched = span; /* above the bottom, stretches of 4, 16, 64, ... while two are heard */
     (void)simplex_step(&L->m, sym);
     size_t mx = L->m.most_flow; /* the flow of what she would have said */
     bool cut = L->at && mx < L->held - (L->held >> 1); /* below half of what the last wave held: a place of certainty lost */
