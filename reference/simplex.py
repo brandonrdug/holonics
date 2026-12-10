@@ -4,7 +4,7 @@
 This is not the library. It states the one step the slow, obvious way, as src/simplex/simplex.h describes it: the complex of
 contexts (the ground, a port a symbol, a vertex a face), the counts of counts that return along the active vertices, the wave that
 passes from the deepest active vertex to the ground to every port, one context divided a symbol heard, mouths that fire on a
-coincidence and deal by carried remainders, and fusion that folds whole futures. Every quantity is a whole number.
+coincidence, one a moment by the writer's one carried remainder, and fusion that folds whole futures. Every quantity is a whole number.
 """
 
 PLACES = 64             # a span's binary places on the processor
@@ -18,7 +18,9 @@ class Medium:
         self.kind, self.depth, self.merged, self.n, self.last, self.edges, self.faces_of = [], [], [], [], [], [], []
         self.faces = []                     # [u0, u1, target]
         self.tally = []                     # per depth: [edges holding one count, edges holding two]
-        self.port_sym, self.port_v, self.owed = [], [], []
+        self.port_sym, self.port_v = [], []
+        self.phase = 0                      # the writer's one carried remainder, a place on a circle of W
+        self.flow_now = []
         self.act, self.prev = [], []
         self.chain, self.chain_in = [], []
         self.tube = {}                      # (places of a junction's counts, its successors) -> [carried, missed]
@@ -41,7 +43,7 @@ class Medium:
     def ensure_port(self, sym):
         if sym in self.port_sym:
             return self.port_sym.index(sym)
-        self.port_sym.append(sym), self.port_v.append(self.new_vertex(PORT, 1)), self.owed.append([0, 0])
+        self.port_sym.append(sym), self.port_v.append(self.new_vertex(PORT, 1))
         return len(self.port_sym) - 1
 
     def edge(self, v, dst):
@@ -189,21 +191,29 @@ class Medium:
         self.edges[vd].append(e)
         self.count_up(vd, e)
 
-    def deal(self, width):
-        total = sum(width)
-        best = 0
-        for i in range(len(width)):
-            self.owed[i][0] += width[i]
-            if i and self.owed[i][0] + self.owed[best][1] > self.owed[best][0] + self.owed[i][1]:
-                best = i
-        self.owed[best][1] += total
-        met = min(self.owed[best])
-        self.owed[best][0] -= met
-        self.owed[best][1] -= met
-        return best
+    def pick(self, drive):
+        """The drives laid end to end on a circle of W; the one carried remainder steps round it by the golden section, a / b for
+        the first Fibonacci number b at or above W, and the port it falls in fires."""
+        a, b = 1, 1
+        while b < WAVE:
+            a, b = b, a + b
+        self.phase = (self.phase + a * WAVE // b) % WAVE
+        total = sum(drive)
+        if not total:
+            return 0
+        shift = 0
+        while (total >> shift) >> (PLACES // 2):
+            shift += 1
+        at, run = self.phase * (total >> shift) // WAVE, 0
+        for p, d in enumerate(drive):
+            run += d
+            if at < run >> shift:
+                return p
+        return len(drive) - 1
 
     def step(self, sym=None):
         flow = self.flow()
+        self.flow_now = flow
         best = max(range(len(flow)), key=lambda p: (flow[p], -p)) if flow else None
         if sym is not None:
             np = len(self.port_sym)
@@ -221,7 +231,7 @@ class Medium:
         else:
             if not self.port_sym:
                 return None
-            y = self.deal([(f >> (PLACES // 4)) ** 2 for f in flow])
+            y = self.pick([(f >> (PLACES // 4)) ** 2 for f in flow])
             said = self.port_sym[y]
         self.prev = list(self.act)
         self.act = [self.canon(self.port_v[y])]
@@ -229,10 +239,17 @@ class Medium:
         self.steps += 1
         return said
 
+    def follow(self, sym):
+        """The boundary set by another part of her: the symbol moves the medium on as a heard one would, and nothing learns."""
+        y = self.ensure_port(sym)
+        self.prev = list(self.act)
+        self.act = [self.canon(self.port_v[y])]
+        self.propagate()
+        self.steps += 1
+
     def reset_wave(self):
         self.act, self.prev = [], []
-        for o in self.owed:
-            o[0] = o[1] = 0
+        self.phase = 0
 
     # Fusion.
 

@@ -216,10 +216,13 @@ static void run_books(const char *path, size_t n, Card *card) {
     }
 
     const char *prompts[5] = {" said ", "I was ", " the ", "He ", "It was a "};
+    bool lower = false; /* a world heard in capitals is prompted in capitals */
+    for (size_t i = 0; i < n && !lower; i++) lower = buf[i] >= 'a' && buf[i] <= 'z';
     char writes[5][201];
     for (size_t k = 0; k < 5; k++) {
         simplex_reset_wave(&s);
-        for (const char *p = prompts[k]; *p; p++) (void)simplex_step(&s, (unsigned char)*p);
+        for (const char *p = prompts[k]; *p; p++)
+            (void)simplex_step(&s, (unsigned char)(!lower && *p >= 'a' && *p <= 'z' ? *p - 'a' + 'A' : *p));
         memset(writes[k], 0, sizeof writes[k]);
         for (size_t t = 0; t < 200; t++) {
             size_t sym = simplex_step(&s, NONE);

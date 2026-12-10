@@ -24,8 +24,8 @@
  * Boundary. Listening: the world's symbol is compared with the ports' flow (a hit when it holds the most), returns along the
  * active vertices (the counts above), and divides one context: the shallowest of two moments ago not yet followed by the last
  * symbol is extended by it, one face a symbol heard. Writing: nothing is clamped, and nothing learns. A mouth fires on a coincidence,
- * as a face does: its drive is the flow met by itself, f^2, and the drives are dealt one symbol a moment by carried remainders
- * (sigma-delta, simplex_deal), with no draw and no pick of the most. Plain twin: sampling at temperature 1/2, without a draw.
+ * as a face does: its drive is the flow met by itself, f^2, and one mouth fires a moment (simplex_pick), with no draw and no pick of
+ * the most. Plain twin: sampling at temperature 1/2, with a golden-section sequence where a sampler draws.
  */
 #ifndef SIMPLEX_H
 #define SIMPLEX_H
@@ -78,7 +78,6 @@ typedef struct {
     size_t ground;
     size_t n_ports, port_cap;
     size_t *port_sym, *port_v;
-    Owed *port_owed;
 
     size_t n_v, v_cap;
     Vertex *v;
@@ -105,6 +104,7 @@ typedef struct {
     size_t *flow, scratch_ports;
 
     size_t steps, heard, hits, births, quotients;
+    size_t phase; /* the writer's one carried remainder, a place on a circle of W */
     size_t captured_hi, captured_lo; /* the world's symbol's flow summed over what she heard, as hi W + lo */
 
     Card *card;
@@ -143,5 +143,11 @@ size_t simplex_quotient(Simplex *s);
 
 /* The ports' flow (sums to W) for the active vertices as they stand. */
 void simplex_flow(Simplex *s);
+
+/* The writer's choice of one port. The drives are laid end to end and scaled to a circle of W; the medium's one carried remainder
+ * steps round that circle by its golden section and the port it falls in fires. No port is owed anything from one moment to the next,
+ * so what fires answers to this moment's drives alone; over moments with the same drives each port fires in its share, since the
+ * golden section, whose continued fraction is all ones (the Fibonacci ratios), keeps the steps out of step with any period. */
+size_t simplex_pick(Simplex *s, const size_t *drive);
 
 #endif

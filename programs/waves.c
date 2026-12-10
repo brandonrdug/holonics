@@ -194,15 +194,10 @@ int main(int argc, char **argv) {
             while (!got[ks]) ks++;
             Simplex *s = &lv[ks];
             simplex_flow(s);
-            size_t *drive = calloc(s->n_ports, sizeof *drive), *dealt = calloc(s->n_ports, sizeof *dealt), said = 0;
-            for (size_t p = 0; p < s->n_ports; p++) {
-                size_t fl = s->flow[p] >> 16;
-                drive[p] = fl;
-            }
-            simplex_deal(dealt, 1, drive, s->port_owed, s->n_ports);
-            for (size_t p = 0; p < s->n_ports; p++)
-                if (dealt[p]) said = s->port_sym[p];
-            free(drive), free(dealt);
+            size_t *drive = calloc(s->n_ports, sizeof *drive);
+            for (size_t p = 0; p < s->n_ports; p++) drive[p] = s->flow[p] >> 16;
+            size_t said = s->port_sym[simplex_pick(s, drive)];
+            free(drive);
             size_t hi = mid + pf, lo = pb;
             if (ks == 0) hi = said << coarse, lo = 0;
             else {

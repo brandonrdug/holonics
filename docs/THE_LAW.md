@@ -36,14 +36,21 @@ for the weights of a stick-breaking mixture, taken online, the returning wave as
 (u0, port y_t), and its new vertex takes y_{t+1} as its first count. The complex grows by about one vertex a symbol.
 
 **Mouths.** When nothing clamps the boundary, she writes. A mouth fires on a coincidence, as a face does: its drive is the flow met
-by itself, ⌊f(w) / 2^16⌋², and the drives are dealt one symbol a moment by carried remainders, each exit paid the whole when it is
-the most owed. Nothing is drawn and nothing is picked by the most; over a passage each symbol is written in proportion to its drive.
-Writing does not learn.
+by itself, ⌊f(w) / 2^16⌋². The drives are laid end to end on a circle of W; the medium's one carried remainder steps round it by
+⌊W F_{k−1} / F_k⌋, F_k the first Fibonacci number at or above W (the golden section), and the mouth it falls in fires. No mouth is
+owed anything between moments, so what fires answers to the moment's drives alone; over moments with the same drives each fires in
+its share, as the golden section's continued fraction (all ones) keeps the steps in step with no period. Writing does not learn.
 
 **Fusion.** Two vertices are one state where one class describes their futures more cheaply than two: the Pearson statistic of
 their 2 × d table, X² = Σ_w (c_u(w) s_v − c_v(w) s_u)² / (s_u s_v (c_u(w) + c_v(w))), is at most (d − 1) log₂(s_u + s_v), and
 their extensions by each symbol pass the same test, recursively. Gluing folds the extensions together. It is built and checked on
 a small world; it does not run on the stream (README).
+
+**Levels.** The medium is stacked ([`src/holarchy`](../src/holarchy/holarchy.h)). A unit ends where its level's certainty halves:
+the most the wave gives one port is below half of what it gave a moment before, one binary place lost. The run since the last cut,
+named in a tree of runs, is one symbol of the level above, a medium that hears units by the same step. Writing, the top level deals
+a unit and each level below spells it, following its parts without learning. The level above does not yet lend its expectation
+down while she listens.
 
 **One moment.** Listening: the ports' flow is the guess (a hit where the world's symbol holds the most), the world's symbol's
 flow returns to the tubes and its counts along the active vertices, one context divides, and its port fires the faces. Writing: the
@@ -55,7 +62,8 @@ same, except that the mouths' deal sets the symbol and nothing returns.
 | Counts of counts and the wave | Interpolated Kneser-Ney with one discount an order (Chen and Goodman, 1998); its deterministic minimal-path form is the sequence memoizer's (Wood and others, 2009) | Nothing in the estimate; integers throughout, every split a floor whose remainder goes on |
 | Tubes | Interpolation weights fitted by expectation-maximization (deleted interpolation, Jelinek and Mercer, 1980), online and by class of context, as PPMZ's secondary escape estimation (Bloom, 1998) | The credit is the world's symbol's flow returned along its path, in integers |
 | Division | LZ78 and PPM context growth | One context a symbol, the shallowest missing, with no order bound |
-| Mouths | Sampling at temperature 1/2 | No draw: sigma-delta (Bresenham) dealing of the squared flow |
+| Mouths | Sampling at temperature 1/2 | No draw: a golden-section (Weyl) sequence where a sampler draws, one remainder for every mouth |
+| Levels | Harris segmentation by successor variety (1955), then a word-level n-gram model over the units | The cut is the level's own certainty halving, and every level is the same medium |
 | Fusion | ALERGIA (Carrasco and Oncina, 1994), CSSR (Shalizi), Myhill–Nerode minimization | The test is a description-length one, in binary places |
 
 ## Concepts not yet in the machine
@@ -70,9 +78,9 @@ same, except that the mouths' deal sets the symbol and nothing returns.
 - **Cells and membranes.** Farey intervals that divide at the mediant where disagreement lasts and fuse where it does not, and
   exchange across shared ends, J = −L∇μ, so a passage never heard borrows from passages that end alike. *Twin:* context trees grown
   and pruned (Rissanen, VLMC, CSSR); smoothing over a graph Laplacian of contexts.
-- **Tubes as units.** A path often crossed thickens into a unit, a morpheme, heard as a symbol by the level above, which lends its
-  expectation down; tube conductance per path rather than per class (Tero and others, 2007). *Twin:* hierarchical context models;
-  Harris segmentation.
+- **Tubes as units.** Built in part as levels (above). Not built: the level above lending its expectation down while she listens,
+  and tube conductance per path rather than per class (Tero and others, 2007), so a path often crossed thickens into its unit.
+  *Twin:* hierarchical context models.
 - **Cilia.** Transport up and down the tower as the area a cycle of parts encloses in its shape space (Shapere and Wilczek), so a
   direction is which way a cycle is crossed. *Twin:* coupled oscillators, metachronal waves.
 - **Knots.** Round a local cycle of cells the faces multiply to a matrix; a hyperbolic class is a modular knot whose linking number
