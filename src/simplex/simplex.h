@@ -11,12 +11,15 @@
  * below sends one count up, an old one stops the return). Each vertex keeps its total n and its distinct successors T; each depth
  * keeps how many of its edges hold one count and how many two, N1 and N2: frequencies of frequencies.
  *
- * Wave. A pulse of W = 2^(SPAN_PLACES/2) enters the deepest active vertex. Each vertex is a junction: its successor w takes
- * (c(w) - D) / n of what arrives, and the rest, D T / n, goes on to the next shallower active vertex, then the ground, then evenly to
- * every port. D = N1 / (N1 + 2 N2) at the vertex's depth (the leave-one-out estimate from frequencies of frequencies). Every split is
- * a floor whose remainder goes on with the escape, so the ports always hold exactly W. Plain twin: interpolated Kneser-Ney with one
- * discount per order (Chen and Goodman, 1998) over an unbounded, data-grown context set, deterministic as the sequence memoizer's
- * minimal-path approximation (Wood and others, 2009).
+ * Wave. A pulse of W = 2^(SPAN_PLACES/2) enters the deepest active vertex. Each vertex is a junction: it holds part of what arrives,
+ * deals what it holds among its successors as c(w) - D, D = N1 / (N1 + 2 N2) at its depth, and passes the rest to the next shallower
+ * active vertex, then the ground, then evenly to every port. Every split is a floor whose remainder goes on, so the ports hold all of
+ * W. How much a junction holds is its tube's: junctions are classed by (the places of n, T), and when the world's symbol comes its
+ * flow returns along the junctions it came through, crediting each class with the part its junction gave and debiting it with the
+ * part that reached it and was given further on. A class holds (carried + h) / (carried + missed + K), with h / K = (n - D T) / n
+ * as Kneser-Ney would hold. Plain twin: interpolated Kneser-Ney (Chen and Goodman, 1998) over an unbounded, data-grown context set,
+ * deterministic as the sequence memoizer's minimal-path approximation (Wood and others, 2009), with its interpolation weights
+ * learned online by expectation-maximization over classes of contexts, as PPMZ's secondary escape estimation classes its escapes.
  *
  * Boundary. Listening: the world's symbol is compared with the ports' flow (a hit when it holds the most), returns along the
  * active vertices (the counts above), and divides one context: the shallowest of two moments ago not yet followed by the last
@@ -67,6 +70,8 @@ typedef struct {
 } Vertex;
 
 typedef struct { size_t once, twice; } Tally; /* one depth's frequencies of frequencies: edges holding one count, two */
+typedef struct { size_t carried, missed; } Tube; /* how often a class of junctions held the symbol that came, and did not */
+typedef struct { Tube *at; size_t len, cap; } TubeRow;
 
 typedef struct {
     size_t wave; /* W */
@@ -88,11 +93,14 @@ typedef struct {
 
     Tally *tally;
     size_t tally_len, tally_cap;
+    TubeRow *tube; /* the junctions' tubes, by the places of a junction's counts, then by its successors */
+    size_t tube_len, tube_cap;
 
     BitField act_v, prev_act_v, seen;
     size_t *act_list, act_len, act_cap;
     size_t *prev_list, prev_len, prev_cap;
     size_t *chain, chain_len, chain_cap; /* the active vertices deepest first, then the ground: the wave's path */
+    size_t *chain_in, chain_in_cap;      /* the wave that reached each */
 
     size_t *flow, scratch_ports;
 
@@ -126,8 +134,8 @@ size_t simplex_ensure_port(Simplex *s, size_t sym);
  * when listening, the symbol dealt when writing. */
 size_t simplex_step(Simplex *s, size_t world_sym);
 
-/* Fusion: glue face vertices whose futures agree within sampling noise, R^2 <= d su sv (su + sv) where R is the L1 residual of
- * their cross-scaled counts. Returns how many were glued. */
+/* Fusion: glue face vertices whose futures one class describes more cheaply than two (Pearson's statistic against the description
+ * cost of the second class's free counts), recursively over their extensions. Returns how many were glued. */
 size_t simplex_quotient(Simplex *s);
 
 /* The ports' flow (sums to W) for the active vertices as they stand. */

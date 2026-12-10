@@ -138,6 +138,31 @@ static size_t edge_new(Simplex *s, size_t v, size_t dst) { /* an edge v -> dst h
     return e;
 }
 
+static size_t places_of(size_t n) {
+    size_t w = 0;
+    while (n) n >>= 1, w++;
+    return w;
+}
+
+/* The tube of v's class, (the places of its counts, its successors). */
+static Tube *tube_at(Simplex *s, size_t v) {
+    size_t w = places_of(s->v[v].n), t = s->v[v].edge_len;
+    if (w >= s->tube_len) {
+        size_t old = s->tube_cap;
+        s->tube = room_for(s->tube, &s->tube_cap, w + 1, sizeof *s->tube);
+        if (s->tube_cap > old) memset(s->tube + old, 0, (s->tube_cap - old) * sizeof *s->tube);
+        s->tube_len = w + 1;
+    }
+    TubeRow *r = &s->tube[w];
+    if (t >= r->len) {
+        size_t old = r->cap;
+        r->at = room_for(r->at, &r->cap, t + 1, sizeof *r->at);
+        if (r->cap > old) memset(r->at + old, 0, (r->cap - old) * sizeof *r->at);
+        r->len = t + 1;
+    }
+    return &r->at[t];
+}
+
 /* A count of c entering (in) or leaving its depth's frequencies of frequencies. */
 static void tally(Tally *t, size_t c, bool in) {
     size_t *k = c == 1 ? &t->once : c == 1 + 1 ? &t->twice : NULL;
@@ -219,8 +244,10 @@ void simplex_free(Simplex *s) {
     free(s->e_dst), free(s->e_c);
     free(s->face), free(s->f_u0), free(s->f_u1), free(s->f_tgt);
     free(s->tally);
+    for (size_t w = 0; w < s->tube_len; w++) free(s->tube[w].at);
+    free(s->tube);
     bf_free(&s->act_v), bf_free(&s->prev_act_v), bf_free(&s->seen);
-    free(s->act_list), free(s->prev_list), free(s->chain), free(s->flow);
+    free(s->act_list), free(s->prev_list), free(s->chain), free(s->chain_in), free(s->flow);
     memset(s, 0, sizeof *s);
 }
 
@@ -359,22 +386,34 @@ static void make_chain(Simplex *s) {
     s->chain_len = s->act_len + 1;
 }
 
-/* What one junction passes to its successors: each takes wave (c - D) / n, D = N1 / (N1 + 2 N2) at the junction's depth, as exact
- * floors in a register (where a product would pass half a span, both sides of the ratio release the same low places). The rest
- * goes on. Returns what it gave. */
-static size_t junction(Simplex *s, size_t v, size_t wave) {
+/* What one junction passes to its successors. Its successor w is owed c(w) - D, D = N1 / (N1 + 2 N2) at its depth, of n: by those
+ * alone it would hold (n - D T) / n of the wave, as interpolated Kneser-Ney does. That ratio is its tube's first K of evidence; the
+ * tube of its class then holds (carried + that) / (carried + missed + K), what the world's returning flow has credited it with
+ * (tubes_return). What it holds is dealt as the c(w) - D; the rest goes on. Every split is a floor (where a product would pass half
+ * a span, both sides of the ratio release the same low places). With `only` a port, returns that port's share and passes nothing. */
+static size_t junction(Simplex *s, size_t v, size_t wave, size_t only) {
+    const Tube *tb = tube_at(s, v);
     const Vertex *vv = &s->v[v];
     const Tally *t = &s->tally[vv->depth];
-    size_t den = sum(t->once, t->twice << 1, "a depth's tallies"), disc = t->once, given = 0;
+    size_t den = sum(t->once, t->twice << 1, "a depth's tallies"), disc = t->once, total = 0, shift = 0, given = 0;
     if (!den) den = 1, disc = 0;
-    size_t total = product(vv->n, den, "a junction's total"), shift = 0;
-    while ((total >> shift) >> (SPAN_PLACES >> 1)) shift++;
+    for (size_t e = vv->edge_off; e < vv->edge_off + vv->edge_len; e++)
+        if (s->e_c[e]) total = sum(total, product(s->e_c[e], den, "an edge's conductance") - disc, "a junction's total");
+    if (!total) return 0;
+    size_t all = product(vv->n, den, "a junction's counts");
+    while ((all >> shift) >> (SPAN_PLACES >> 1)) shift++;
+    size_t K = (size_t)1 << (SPAN_PLACES >> 1 >> 1), first = product(K, total >> shift, "a tube's first") / (all >> shift);
+    size_t hc = sum(tb->carried, first, "a tube"), ht = sum(sum(tb->carried, tb->missed, "a tube"), K, "a tube"), hs = 0;
+    while ((ht >> hs) >> (SPAN_PLACES >> 1)) hs++;
+    size_t held = product(wave, hc >> hs, "a tube's hold") / (ht >> hs);
+    for (shift = 0; (total >> shift) >> (SPAN_PLACES >> 1); shift++) {}
     for (size_t e = vv->edge_off; e < vv->edge_off + vv->edge_len; e++) {
-        size_t c = s->e_c[e];
-        if (!c) continue;
+        size_t c = s->e_c[e], p = s->e_dst[e];
+        if (!c || (only != NONE && p != only)) continue;
         size_t cond = (product(c, den, "an edge's conductance") - disc) >> shift;
-        size_t share = product(wave, cond, "a share") / (total >> shift), p = s->e_dst[e];
-        s->flow[p] = sum(s->flow[p], share, "a port's flow"), given = sum(given, share, "a junction's gift");
+        size_t share = product(held, cond, "a share") / (total >> shift);
+        if (only == NONE) s->flow[p] = sum(s->flow[p], share, "a port's flow");
+        given = sum(given, share, "a junction's gift");
     }
     return given;
 }
@@ -385,9 +424,11 @@ void simplex_flow(Simplex *s) {
     if (!np) return;
     memset(s->flow, 0, np * sizeof *s->flow);
     size_t wave = s->wave;
-    for (size_t i = 0; i < s->chain_len && wave; i++) {
+    s->chain_in = room_for(s->chain_in, &s->chain_in_cap, s->chain_len, sizeof *s->chain_in);
+    for (size_t i = 0; i < s->chain_len; i++) {
         size_t v = s->chain[i];
-        if (s->v[v].n) wave -= junction(s, v, wave);
+        s->chain_in[i] = wave;
+        if (s->v[v].n && wave) wave -= junction(s, v, wave, NONE);
     }
     size_t base = wave / np, rest = wave % np;
     for (size_t p = 0; p < np; p++) s->flow[p] = sum(s->flow[p], base + (p < rest ? 1 : 0), "a port's flow");
@@ -416,6 +457,26 @@ static void divide(Simplex *s, size_t y) {
     if (best == NONE) return;
     size_t vd = face_dual(s, best, u1);
     count_up(s, vd, edge_new(s, vd, y));
+}
+
+/* The tubes' return: the world's symbol's flow goes back along the junctions it came through. Each junction's class is credited with
+ * the part of that flow the junction gave, and debited with the part that reached it and was given further on, in parts of K of the
+ * whole: a tube widens with what it carried of the world. */
+static void tubes_return(Simplex *s, size_t y) {
+    size_t fy = s->flow[y], before = 0, K = (size_t)1 << (SPAN_PLACES >> 1 >> 1);
+    if (!fy) return;
+    size_t *a = nought(s->chain_len, sizeof *a);
+    for (size_t i = 0; i < s->chain_len; i++)
+        if (s->v[s->chain[i]].n && s->chain_in[i]) a[i] = junction(s, s->chain[i], s->chain_in[i], y);
+    for (size_t i = 0; i < s->chain_len; i++) {
+        size_t v = s->chain[i];
+        if (!s->v[v].n || !s->chain_in[i]) continue;
+        Tube *tb = tube_at(s, v);
+        tb->carried = sum(tb->carried, product(a[i], K, "a tube's credit") / fy, "a tube");
+        tb->missed = sum(tb->missed, product(fy - before - a[i], K, "a tube's debit") / fy, "a tube");
+        before = sum(before, a[i], "the returning flow");
+    }
+    free(a);
 }
 
 /* The return: the world's symbol enters the deepest active vertex; a new edge sends one count to the next shallower, an old one
@@ -448,6 +509,7 @@ size_t simplex_step(Simplex *s, size_t world_sym) {
             s->captured_lo = sum(s->captured_lo, s->flow[y], "captured flow");
             if (s->captured_lo >= s->wave) s->captured_hi++, s->captured_lo -= s->wave;
         }
+        tubes_return(s, y);
         counts_return(s, y);
         divide(s, y);
     } else {

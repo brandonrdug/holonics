@@ -21,26 +21,32 @@ This section is the one place the state is kept; it is rewritten in place.
   contexts (the sequence memoizer's minimal-path form), in integers. A pure-integer reference
   ([`reference/simplex.py`](reference/simplex.py)) derives its four test lines first and the C prints them, under the sanitizers
   and with the face sweep on the card.
-- **On prose** (the first megabyte of the books) she names the next symbol 54.2 times in a hundred over the ten tenths
-  (53 58 47 52 54 55 57 56 57 53) and puts 470 thousandths of the pulse on the symbol that comes, with 574,205 faces, in 4.2 seconds
-  on one core. Beside her on the same symbols: a table of the most frequent successor after six symbols names 54.0 with 655,555
-  contexts, after four 51.8; the Witten-Bell prototype this medium grew from 52.7; the ring step it replaced 46.
-- **Her writes** are mostly words now, in runs of a clause, with bursts of junk where the flow is flat. After "I was " she wrote
-  "a characteristic of the Montreal Herald sayrus ez remarkings , and the other proieoc^^^ appear as good as the restoration
-  continued hearings on H.R. 1 1798". The longest run copied from all she heard is 20 to 34 symbols a write.
+- **On prose** (the first megabyte of the OCR'd books) she names the next symbol 54.9 times in a hundred over the ten tenths and
+  spends 2.37 bits a symbol, with 574,205 faces, in 4.8 seconds on one core; on ten megabytes 57.0 and 2.23 bits, in 197 seconds
+  and 1.0 GB. Before the tubes (below) the medium stood at 54.2 and 2.58 bits, and 55.9 and 2.48. Beside her on the same symbols:
+  a table of the most frequent successor after six symbols names 54.0 (655,555 contexts), and 55.6 on ten megabytes (3.4 million);
+  after four 51.8; the Witten-Bell prototype this medium grew from 52.7; the ring step it replaced 46.
+- **Tubes.** A junction's hold is learned: when the world's symbol comes, its flow returns along the junctions it came through and
+  credits each class of junction with what it gave against what reached it (the concept page). This is the first part of the theory
+  in the medium that its twin, Kneser-Ney's fixed interpolation, lacks, and it is what moved the numbers above.
+- **Her writes** are mostly words, in runs of a clause, with bursts of junk, some of it the books' own OCR. On ten megabytes, after
+  "I was " she wrote "a native of unslaetk of us enxdtiV, upon the whole a, first of all , cAcross the mind of the lae. of the
+  original grantdse, but even as a mere conception". The longest run copied from all she heard is 20 to 36 symbols a write.
 - **Fusion** (two contexts with one future become one state, a description-length test, recursively) is built and checked on a
   small world, where it glues "th" and "wh", which are followed alike, and keeps "st" apart. Run on the stream it lowers her by
   9 to 17 points: gluing breaks the nesting the pulse runs down. Pruning a context into its suffix parent would keep it, and is
   next.
 - **The card** holds only the face sweep, and at this size it is slower than the core it mirrors. Its own part (a dense sweep
   over many passages or many candidates at once) is not built.
-- **Retired on December 9:** the ring step, its store and its ten experiments, and the Witten-Bell machine beside it, whole at
-  `afa50c33`. The Rust machines left on December 7 and are whole at `8d019d50`; on December 4 the older one wrote 93 of 96
-  two-digit sums and no prose.
+- **Next:** clean data and the senses. On LibriSpeech's read speech with its transcripts, and on MNIST, no context repeats exactly
+  and a near value is nearly right, which a context tree cannot use: the medium is given places on intervals and flow that diffuses
+  between neighbours, judged against linear prediction (FLAC spends 9.07 bits a sample there) and the context tree.
+- **Retired on December 9:** the ring step and the Witten-Bell machine (whole at `afa50c33`); the Rust machines on December 7
+  (`8d019d50`), the older of which wrote 93 of 96 two-digit sums and no prose.
 - **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem. Of 177 of its strongest theorems on
   the machine's mechanisms, 25 carry an argument of their own.
-- **The tree was cut on December 6** from 16,328 files to 2,269. What left (records, papers, 60 guides, 130 rulers) is whole at
-  `fd10fe83` and listed in [research/README](research/README.md). The atlas indexes the Lean library.
+- **The tree was cut on December 6** from 16,328 files to 2,269; what left is whole at `fd10fe83` and listed in
+  [research/README](research/README.md).
 
 ## Where everything is
 
