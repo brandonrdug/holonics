@@ -491,6 +491,22 @@ static void counts_return(Simplex *s, size_t y) {
     }
 }
 
+/* One hop on: what is active becomes what was, and port y fires the faces. */
+static void hop(Simplex *s, size_t y) {
+    bf_grow(&s->prev_act_v, s->n_v), bf_grow(&s->act_v, s->n_v);
+    memcpy(s->prev_act_v.w, s->act_v.w, s->act_v.words * sizeof(span));
+    s->prev_len = s->act_len;
+    s->prev_list = room_for(s->prev_list, &s->prev_cap, s->prev_len + 1, sizeof *s->prev_list);
+    if (s->prev_len) memcpy(s->prev_list, s->act_list, s->prev_len * sizeof *s->act_list);
+    for (size_t i = 0; i < s->prev_len; i++) s->prev_wave[s->prev_list[i]] = s->v_wave[s->prev_list[i]];
+    bf_clear(&s->act_v);
+    for (size_t i = 0; i < s->act_len; i++) s->v_wave[s->act_list[i]] = 0;
+    s->act_len = 0;
+    active_push(s, simplex_canon(s, s->port_v[y]), s->wave);
+    propagate_hop(s);
+    for (size_t i = 0; i < s->prev_len; i++) s->prev_wave[s->prev_list[i]] = 0;
+}
+
 size_t simplex_step(Simplex *s, size_t world_sym) {
     simplex_flow(s);
     size_t best_p = NONE;
@@ -528,21 +544,14 @@ size_t simplex_step(Simplex *s, size_t world_sym) {
         said = s->port_sym[y];
     }
 
-    /* One hop on: what is active becomes what was, and the symbol's port fires the faces. */
-    bf_grow(&s->prev_act_v, s->n_v), bf_grow(&s->act_v, s->n_v);
-    memcpy(s->prev_act_v.w, s->act_v.w, s->act_v.words * sizeof(span));
-    s->prev_len = s->act_len;
-    s->prev_list = room_for(s->prev_list, &s->prev_cap, s->prev_len + 1, sizeof *s->prev_list);
-    if (s->prev_len) memcpy(s->prev_list, s->act_list, s->prev_len * sizeof *s->act_list);
-    for (size_t i = 0; i < s->prev_len; i++) s->prev_wave[s->prev_list[i]] = s->v_wave[s->prev_list[i]];
-    bf_clear(&s->act_v);
-    for (size_t i = 0; i < s->act_len; i++) s->v_wave[s->act_list[i]] = 0;
-    s->act_len = 0;
-    active_push(s, simplex_canon(s, s->port_v[y]), s->wave);
-    propagate_hop(s);
-    for (size_t i = 0; i < s->prev_len; i++) s->prev_wave[s->prev_list[i]] = 0;
+    hop(s, y);
     s->steps++;
     return said;
+}
+
+void simplex_follow(Simplex *s, size_t sym) {
+    hop(s, simplex_ensure_port(s, sym));
+    s->steps++;
 }
 
 /* ---- fusion ------------------------------------------------------------------------------------------------------------- */

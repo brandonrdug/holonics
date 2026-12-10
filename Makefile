@@ -22,7 +22,7 @@ KERNELS  := $(wildcard src/*/*.card.c)
 LIB      := $(wildcard src/*/*.c)
 HEADERS  := $(wildcard src/*/*.h)
 IMAGES   := $(addprefix build/card/,$(notdir $(KERNELS:.card.c=.ptx)))
-PROGRAMS := numbers simplex
+PROGRAMS := numbers simplex senses
 
 vpath %.card.c $(sort $(dir $(KERNELS)))
 
