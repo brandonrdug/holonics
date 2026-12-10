@@ -53,8 +53,18 @@ static bool ratio_above(Ratio a, Ratio b) { /* a > b */
 
 void hold_init(Hold *h) { memset(h, 0, sizeof *h); }
 
+static void by_sym(const Tilt *t, size_t *a, size_t *tmp, size_t n) { /* tilt indices in the order of their symbols, merged */
+    if (n <= 1) return;
+    size_t mid = n >> 1, i = 0, j = mid, k = 0;
+    by_sym(t, a, tmp, mid), by_sym(t, a + mid, tmp + mid, n - mid);
+    while (i < mid && j < n) tmp[k++] = t[a[j]].sym < t[a[i]].sym ? a[j++] : a[i++];
+    while (i < mid) tmp[k++] = a[i++];
+    while (j < n) tmp[k++] = a[j++];
+    memcpy(a, tmp, n * sizeof *a);
+}
+
 static void classes_free(Hold *h) {
-    for (size_t c = 0; c < h->n_cls; c++) free(h->cls[c].tilt);
+    for (size_t c = 0; c < h->n_cls; c++) free(h->cls[c].tilt), free(h->cls[c].by_sym);
     free(h->cls), free(h->trans);
     h->cls = NULL, h->trans = NULL, h->n_cls = 0, h->span = 0, h->surplus = 0;
 }
@@ -248,6 +258,11 @@ static void grow(Hold *h) {
             rg -= g[a], rc -= c[a];
             k->tilt[p] = (Tilt){a, sum(product(c[a], G, "a tilt"), g[a], "a tilt"), product(Nc + 1, g[a], "a tilt")};
         }
+        k->by_sym = nought(f->n_path ? f->n_path : 1, sizeof *k->by_sym);
+        size_t *tmp = nought(f->n_path ? f->n_path : 1, sizeof *tmp);
+        for (size_t p = 0; p < f->n_path; p++) k->by_sym[p] = p;
+        by_sym(k->tilt, k->by_sym, tmp, f->n_path);
+        free(tmp);
         k->rest_num = rg ? sum(product(rc, G, "a tilt"), rg, "a tilt") : 1;
         k->rest_den = rg ? product(Nc + 1, rg, "a tilt") : 1;
     }
@@ -268,11 +283,17 @@ void hold_hear(Hold *h, size_t sym) {
 
 void hold_ratio(const Hold *h, size_t c, size_t sym, size_t *num, size_t *den) {
     const Class *k = &h->cls[c];
-    for (size_t p = 0; p < k->n_tilt; p++)
-        if (k->tilt[p].sym == sym) {
-            *num = k->tilt[p].num, *den = k->tilt[p].den;
+    size_t lo = 0, hi = k->n_tilt;
+    while (lo < hi) {
+        size_t mid = lo + ((hi - lo) >> 1);
+        const Tilt *t = &k->tilt[k->by_sym[mid]];
+        if (t->sym == sym) {
+            *num = t->num, *den = t->den;
             return;
         }
+        if (t->sym < sym) lo = mid + 1;
+        else hi = mid;
+    }
     *num = k->rest_num, *den = k->rest_den;
 }
 

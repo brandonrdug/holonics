@@ -85,6 +85,7 @@ typedef struct {
     size_t ground;
     size_t n_ports, port_cap;
     size_t *port_sym, *port_v;
+    size_t *port_of, port_of_len; /* each symbol's port, NONE where it has none: as long as the largest symbol heard */
 
     size_t n_v, max_depth;
     Records vx;                   /* the vertices */

@@ -359,7 +359,7 @@ void simplex_init(Simplex *s, Card *card) {
 
 void simplex_free(Simplex *s) {
     card_release_bufs(s);
-    free(s->port_sym), free(s->port_v);
+    free(s->port_sym), free(s->port_v), free(s->port_of);
     records_free(&s->vx), blocks_free(&s->ex), blocks_free(&s->fx);
     free(s->merged), free(s->u0_head), free(s->v_wave), free(s->prev_wave);
     free(s->ground_sums);
@@ -380,10 +380,15 @@ void simplex_reset_wave(Simplex *s) {
 }
 
 size_t simplex_ensure_port(Simplex *s, size_t sym) {
-    if (sym < s->n_ports && s->port_sym[sym] == sym) return sym; /* symbols named in the order first heard are their own ports */
-    for (size_t p = 0; p < s->n_ports; p++)
-        if (s->port_sym[p] == sym) return p;
+    if (sym < s->port_of_len && s->port_of[sym] != NONE) return s->port_of[sym];
+    if (sym >= s->port_of_len) { /* the table of ports grows to the largest symbol heard */
+        size_t old = s->port_of_len, len = room_past(sum(sym, 1, "a symbol"));
+        s->port_of = resized(s->port_of, len, sizeof *s->port_of);
+        for (size_t k = old; k < len; k++) s->port_of[k] = NONE;
+        s->port_of_len = len;
+    }
     size_t p = s->n_ports;
+    s->port_of[sym] = p;
     if (p + 1 > s->port_cap) {
         size_t new_cap = room_past(p + 1);
         s->port_sym = resized(s->port_sym, new_cap, sizeof *s->port_sym);
