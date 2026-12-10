@@ -60,8 +60,11 @@ same, except that the mouths' deal sets the symbol and nothing returns.
 
 ## Concepts not yet in the machine
 
-- **Faces as shears.** Built for the senses only as residual towers: a level guesses by the shear (x', x) → (x', x − x') taken
-  k times, or by a learned one (`programs/senses.c`, README). Not built: a heard symbol as an integer 2 × 2 matrix of determinant one written in L and R; her passage as a point on
+- **Lines and rings.** Built for the senses outside the medium (`programs/waves.c`, README): a chain of two-port scattering
+  junctions, f' = f − k b, b' = b − k f with k = (a − b)/(a + b) of two impedances' counts, passive whatever it learns, and its
+  open end closed into rings. Not built: rings as the medium's own state, so a phase knows the period and the frame; the k-port
+  junction b_i = (2/Σ Z) Σ_j Z_j a_j − a_i over the complex, so waves cross and interfere inside it.
+- **Faces as shears.** A heard symbol as an integer 2 × 2 matrix of determinant one written in L and R; her passage as a point on
   the Farey line, Euclid's algorithm giving the faces back; charts of that point (the tree, the line, the primes), glued by the
   Chinese remainder theorem. *Twin:* transfer matrices; fractal prediction machines (Tiňo and Dorffner).
 - **Cells and membranes.** Farey intervals that divide at the mediant where disagreement lasts and fuse where it does not, and

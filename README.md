@@ -38,16 +38,26 @@ This section is the one place the state is kept; it is rewritten in place.
   next.
 - **The card** holds only the face sweep, and at this size it is slower than the core it mirrors. Its own part (a dense sweep
   over many passages or many candidates at once) is not built.
-- **Sound and sight** ([`programs/senses.c`](programs/senses.c)). A tower of shears: each level guesses the next place by a
-  shear (differences for sound; the left, upper, plane and median neighbours for pixels; and a learned shear whose weights are pairs
-  of counts moved by the returning residual), its medium hears the residual's coarse place (binary places and direction), and the
-  levels are mixed by fading tubes. On eight LibriSpeech speakers (1.63 million samples) she spends 8.77 bits a sample where FLAC
-  spends 9.33; on 2,000 MNIST digits, each level also hearing what it heard one row up, 1.26 bits a pixel where the context tree
-  spends 1.39 and xz 1.42. On the LibriSpeech transcripts (5.3 MB of clean text) the text medium spends 1.85 bits a letter (xz
-  2.27) and names 59.4 in a hundred (order-6 table 58.5).
-- **Her writing in the senses fails.** Her sound is speech-like for a fraction of a second, then walks to the rail: nothing pulls
-  a written signal back. Her digits are nearly blank (86 lit pixels of 6,272): nothing tells her where in the square she is.
-  Next: tension in the medium and place in the frame, then one stream of sound with its transcript.
+- **Sound and sight** ([`programs/waves.c`](programs/waves.c)). One line hears any stream of places, by the same code for sound
+  and pixels: a chain of two-port scattering junctions, each holding 2^12 counts between its two impedances, so its reflection
+  (a − b)/(a + b) stays inside one and the line stays passive whatever it learns; a count moves across where the forward and
+  backward waves meet the same way or apart (twin: the gradient adaptive lattice with sign-sign updates, its reflections the PARCOR
+  coefficients MPEG-4 ALS sends). Past its 32 junctions its open end is closed into rings of every length to 320, and the ring that
+  rings most gives back what came round it (twin: CELP's pitch predictor). One medium hears the place, one the coarse place of
+  what the line and rings did not foresee, mixed by fading tubes. Nothing tells it the picture's width: on the digits its
+  junctions 28 and 29 learn the row above. On eight LibriSpeech speakers (1.63 million samples) she spends 8.95 bits a sample (FLAC
+  9.33); on 2,000 MNIST digits 1.37 bits a pixel (context tree 1.39, xz 1.42). The tower of hand-chosen shears it replaced
+  (differences for sound, LOCO-I's median for pixels, the row above wired in) spent 8.77 and 1.26, and its writing ran to the
+  rail or stayed blank. On the LibriSpeech transcripts (5.3 MB of clean text) the text medium spends 1.85 bits a letter (xz 2.27)
+  and names 59.4 in a hundred (order-6 table 58.5).
+- **Her writing in the senses** stays bounded and is not yet speech or digits. Her sound keeps speech's loudness (mean magnitude
+  1,160 to 1,460 a half second, the speech's 330 to 1,210) and is voiced for its first half second (10 of 23 frames, near 330 Hz),
+  then hiss. Her digits are lit about as often as real ones (30 pixels in a hundred against 19) but are strokes along the rows with
+  no shape: the medium that writes them has no context across rows, and nothing in her knows where in the square she is.
+- **No nearness between contexts.** After "the alpha sat" and "the beta sat" (20 times each) and "the alpha jumps" (5), she gives
+  "jumps" 29 in 1,000 after "the alpha " and none after "the beta ": the medium's contexts are exact, so a word heard in another's
+  places borrows nothing from it. Next: rings as the medium's own state (a phase that knows the frame and the period), and
+  transport between contexts that end alike.
 - **Retired on December 9:** the ring step and the Witten-Bell machine (whole at `afa50c33`); the Rust machines on December 7
   (`8d019d50`), the older of which wrote 93 of 96 two-digit sums and no prose.
 - **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem. Of 177 of its strongest theorems on
