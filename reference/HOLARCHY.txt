@@ -1,2 +1,2 @@
 units heard=4032 L0_units=127 L1_symbols=127 L1_units=17 cuts='the dog |heard a cow. ' 'my aunt |fed |the king. '
-write prompt='the dog ' wrote='the dog a bird met a bird the cat saw the king. my aunt the my aunt my aunt a bird met a cow. a bird fed a bird met the '
+write prompt='the dog ' wrote='the the dog saw heard a cow. the dog the the saw the cat the cat fed the king. the cat fed the fox. the dog saw a cow. a'

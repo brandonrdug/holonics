@@ -231,6 +231,7 @@ static void card_sync(Simplex *s) {
 void simplex_init(Simplex *s, Card *card) {
     memset(s, 0, sizeof *s);
     s->wave = (size_t)1 << (SPAN_PLACES >> 1);
+    s->remainder = s->wave;
     s->card = card;
     if (card) card_load(card, "simplex", simplex_lanes);
     s->ground = new_vertex(s, V_GROUND, 0);
@@ -506,18 +507,6 @@ static void hop(Simplex *s, size_t y) {
     for (size_t i = 0; i < s->prev_len; i++) s->prev_wave[s->prev_list[i]] = 0;
 }
 
-/* The world's symbol pushed into the carried remainder: the inverse of the mouth's division (simplex_pick). */
-static void remainder_hear(Simplex *s, size_t lo, size_t arc, size_t round) {
-    if (!arc) return;
-    while (s->remainder / arc >= SIZE_MAX / round) {
-        s->places = room_for(s->places, &s->places_cap, s->n_places + 1, sizeof *s->places);
-        s->places[s->n_places++] = (word)(s->remainder & (((size_t)1 << (SPAN_PLACES >> 1)) - 1));
-        s->remainder >>= SPAN_PLACES >> 1;
-    }
-    s->remainder = sum(product(s->remainder / arc, round, "the remainder widened"), sum(lo, s->remainder % arc, "the place in the arc"),
-                       "the remainder");
-}
-
 size_t simplex_step(Simplex *s, size_t world_sym) {
     simplex_flow(s);
     size_t best_p = NONE;
@@ -529,12 +518,7 @@ size_t simplex_step(Simplex *s, size_t world_sym) {
         size_t old_ports = s->n_ports;
         y = simplex_ensure_port(s, world_sym);
         if (s->n_ports > old_ports) s->flow[y] = 0;
-        size_t lo = 0, round = 0;
-        for (size_t p = 0; p < s->n_ports; p++) {
-            if (p == y) lo = round;
-            round = sum(round, s->flow[p], "the flow");
-        }
-        remainder_hear(s, lo, s->flow[y], round);
+        simplex_take(s, s->flow, y);
         said = best_p != NONE ? s->port_sym[best_p] : NONE;
         if (s->steps) {
             s->heard++;
@@ -562,22 +546,46 @@ size_t simplex_step(Simplex *s, size_t world_sym) {
     return said;
 }
 
-size_t simplex_pick(Simplex *s, const size_t *drive) {
-    size_t total = 0, shift = 0, run = 0, lo = 0, hi = 0, y = 0;
+/* Where a running sum of the drives falls on the circle of W places: the arcs tile it exactly, the last ending at W. */
+static size_t on_circle(const Simplex *s, size_t run, size_t total, size_t shift) {
+    size_t a = run >> shift, b = total >> shift;
+    return a == b ? s->wave : product(a, s->wave, "a place on the circle") / b;
+}
+
+void simplex_take(Simplex *s, const size_t *drive, size_t y) {
+    size_t total = 0, shift = 0, run = 0, half = SPAN_PLACES >> 1;
     for (size_t p = 0; p < s->n_ports; p++) total = sum(total, drive[p], "the drives");
+    if (!total) return;
+    while (total >> shift > s->wave) shift++;
+    for (size_t p = 0; p < y; p++) run += drive[p];
+    size_t lo = on_circle(s, run, total, shift), arc = on_circle(s, run + drive[y], total, shift) - lo;
+    if (!arc) return;
+    if (s->remainder >> half >= arc) {
+        s->places = room_for(s->places, &s->places_cap, s->n_places + 1, sizeof *s->places);
+        s->places[s->n_places++] = (word)(s->remainder & (s->wave - 1));
+        s->remainder >>= half;
+    }
+    s->remainder = sum(product(s->remainder / arc, s->wave, "the remainder widened"), lo + s->remainder % arc, "the remainder");
+}
+
+size_t simplex_pick(Simplex *s, const size_t *drive) {
+    size_t total = 0, shift = 0, run = 0, lo = 0, hi = 0, y = 0, most = 0, half = SPAN_PLACES >> 1;
+    for (size_t p = 0; p < s->n_ports; p++) {
+        total = sum(total, drive[p], "the drives");
+        if (drive[p] > drive[most]) most = p;
+    }
     if (!total) return 0;
-    while ((total >> shift) >> (SPAN_PLACES >> 1)) shift++;
-    size_t round = total >> shift, r = s->remainder % round;
+    if (!(s->remainder >> half) && !s->n_places) return most;
+    while (total >> shift > s->wave) shift++;
+    size_t r = s->remainder & (s->wave - 1);
     for (y = 0; y < s->n_ports; y++) {
         run += drive[y];
-        hi = run >> shift;
+        hi = on_circle(s, run, total, shift);
         if (r < hi) break;
         lo = hi;
     }
-    if (y == s->n_ports) return s->n_ports - 1;
-    s->remainder = sum(product(hi - lo, s->remainder / round, "the remainder narrowed"), r - lo, "the remainder");
-    while (!(s->remainder >> (SPAN_PLACES >> 1)) && s->n_places)
-        s->remainder = s->remainder << (SPAN_PLACES >> 1) | s->places[--s->n_places];
+    s->remainder = sum(product(hi - lo, s->remainder >> half, "the remainder narrowed"), r - lo, "the remainder");
+    while (!(s->remainder >> half) && s->n_places) s->remainder = s->remainder << half | s->places[--s->n_places];
     return y;
 }
 

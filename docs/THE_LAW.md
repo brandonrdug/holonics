@@ -36,13 +36,16 @@ for the weights of a stick-breaking mixture, taken online, the returning wave as
 (u0, port y_t), and its new vertex takes y_{t+1} as its first count. The complex grows by about one vertex a symbol.
 
 **Mouths.** When nothing clamps the boundary, she writes. A mouth fires on a coincidence, as a face does: its drive is the flow met
-by itself, ⌊f(w) / 2^16⌋². The drives are laid end to end as arcs that tile a circle of R places. Her one carried remainder x is a
-whole number, and which mouth fires is a division of it that keeps its quotient and its remainder: r = x mod R, the mouth whose arc
-[lo, lo + a) holds r fires, and x ← a ⌊x / R⌋ + (r − lo). Hearing is the same map crossed the other way: for the world's symbol,
-with the flow's arcs, x ← ⌊x / a⌋ R + lo + (x mod a). Each undoes the other on whole numbers, so over moments with the same drives
-each mouth fires in its share, and what she writes with is what the world pushed in while she heard: the top span of x is held in a
-register, and the places below it on a stack. No mouth is owed anything between moments, nothing is drawn, and nothing strides: a
-remainder that only turns by a fixed step has no places to spend, and that writer retraces itself. Writing does not learn.
+by itself, ⌊f(w) / 2^16⌋². The drives are laid end to end as arcs that tile a circle of exactly W places. Her one carried remainder
+x is a whole number, and which mouth fires is a division of it that keeps its quotient and its remainder: r = x mod W, the mouth
+whose arc [lo, lo + a) holds r fires, and x ← a ⌊x / W⌋ + (r − lo). Hearing is the same map crossed the other way: for the world's
+symbol, with the flow's arcs, x ← ⌊x / a⌋ W + lo + (x mod a). x starts at one pulse W; its top span is in a register and the half
+spans below it on a stack, one leaving when ⌊x / W⌋ has reached a and one returning when x has fallen below W. Each then undoes the
+other exactly (the `mouth` line), so over moments with the same drives each mouth fires in its share, and what she chooses with is
+what the world pushed in while she heard. No mouth is owed anything between moments, nothing is drawn, and nothing strides: a
+remainder that only turns by a fixed step has no places to spend, and that writer retraces itself. What is certain costs no places
+to write. Below one pulse with nothing beneath there is nothing left to choose with, and the most driven mouth fires. Writing does
+not learn.
 
 **Fusion.** Two vertices are one state where one class describes their futures more cheaply than two: the Pearson statistic of
 their 2 × d table, X² = Σ_w (c_u(w) s_v − c_v(w) s_u)² / (s_u s_v (c_u(w) + c_v(w))), is at most (d − 1) log₂(s_u + s_v), and

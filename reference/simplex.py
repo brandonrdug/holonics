@@ -19,7 +19,7 @@ class Medium:
         self.faces = []                     # [u0, u1, target]
         self.tally = []                     # per depth: [edges holding one count, edges holding two]
         self.port_sym, self.port_v = [], []
-        self.remainder, self.places = 0, []  # her one carried remainder, a whole number: its top span, and the half spans below
+        self.remainder, self.places = WAVE, []  # her one carried remainder, a whole number from one pulse up, and the half spans below
         self.flow_now = []
         self.act, self.prev = [], []
         self.chain, self.chain_in = [], []
@@ -191,37 +191,48 @@ class Medium:
         self.edges[vd].append(e)
         self.count_up(vd, e)
 
-    def take(self, lo, arc, round_):
-        """The world's symbol pushed into the carried remainder: the inverse of the mouth's division."""
+    @staticmethod
+    def circle(run, total, shift):
+        """Where a running sum of the drives falls on the circle of W places: the arcs tile it exactly."""
+        a, b = run >> shift, total >> shift
+        return WAVE if a == b else a * WAVE // b
+
+    def take(self, drive, y):
+        """Hearing: the symbol at port y pushed into the carried remainder, the mouth's division crossed the other way."""
+        total, shift, half = sum(drive), 0, PLACES // 2
+        if not total:
+            return
+        while total >> shift > WAVE:
+            shift += 1
+        lo = self.circle(sum(drive[:y]), total, shift)
+        arc = self.circle(sum(drive[:y + 1]), total, shift) - lo
         if not arc:
             return
-        half = PLACES // 2
-        while self.remainder // arc >= ((1 << PLACES) - 1) // round_:
-            self.places.append(self.remainder & ((1 << half) - 1))
+        if self.remainder >> half >= arc:
+            self.places.append(self.remainder & (WAVE - 1))
             self.remainder >>= half
-        self.remainder = (self.remainder // arc) * round_ + lo + self.remainder % arc
+        self.remainder = (self.remainder // arc) * WAVE + lo + self.remainder % arc
 
     def pick(self, drive):
-        """The drives laid end to end as arcs that tile a circle; the carried remainder is divided by the circle, the arc that holds
-        what is left over fires, and quotient and remainder are both kept. Half spans come back from below as room is left."""
-        total = sum(drive)
+        """Writing: the drives tile a circle of W as arcs; the remainder is divided by W, the arc that holds what is left over
+        fires, and quotient and remainder are both kept. Below one pulse with nothing beneath, the most driven port fires."""
+        total, shift, half = sum(drive), 0, PLACES // 2
         if not total:
             return 0
-        shift, half = 0, PLACES // 2
-        while (total >> shift) >> half:
+        if not self.remainder >> half and not self.places:
+            return max(range(len(drive)), key=lambda p: (drive[p], -p))
+        while total >> shift > WAVE:
             shift += 1
-        round_ = total >> shift
-        r, run, lo = self.remainder % round_, 0, 0
+        r, run, lo = self.remainder & (WAVE - 1), 0, 0
         for p, d in enumerate(drive):
             run += d
-            hi = run >> shift
+            hi = self.circle(run, total, shift)
             if r < hi:
-                self.remainder = (hi - lo) * (self.remainder // round_) + (r - lo)
+                self.remainder = (hi - lo) * (self.remainder >> half) + (r - lo)
                 while not self.remainder >> half and self.places:
                     self.remainder = self.remainder << half | self.places.pop()
                 return p
             lo = hi
-        return len(drive) - 1
 
     def step(self, sym=None):
         flow = self.flow()
@@ -232,7 +243,7 @@ class Medium:
             y = self.ensure_port(sym)
             if len(self.port_sym) > np:
                 flow.append(0)
-            self.take(sum(flow[:y]), flow[y], sum(flow))
+            self.take(flow, y)
             said = self.port_sym[best] if best is not None else None
             if self.steps:
                 self.heard += 1
@@ -445,9 +456,38 @@ def tubes():
           f"carried={sum(t[0] for t in used)} missed={sum(t[1] for t in used)}")
 
 
+def mouth():
+    PORTS, HEARD = 5, 4096
+    m = Medium()
+    for p in range(PORTS):
+        m.ensure_port(p)
+
+    def drives(t):
+        k = (1 + t % 7) * (WAVE >> 3 if t % 4 == 3 else 1)
+        return [(1 + (t * (2 * p + 3) + 5 * p) % 61) ** 2 * k if (t + 2 * p) % 7 else 0 for p in range(PORTS)]
+
+    began, heard, exact = m.remainder, [], True
+    for t in range(HEARD):
+        d, y = drives(t), (t * 7 + 3) % PORTS
+        while not d[y]:
+            y = (y + 1) % PORTS
+        heard.append(y)
+        m.take(d, y)
+    places = len(m.places)
+    for t in reversed(range(HEARD)):
+        exact &= m.pick(drives(t)) == heard[t]
+    exact &= m.remainder == began and not m.places
+    edge, at_edge = 10 * (WAVE - 1), [10, WAVE - 10, 0, 0, 0]
+    m.remainder = edge
+    m.take(at_edge, 0), m.take(at_edge, 1)
+    first, second = m.pick(at_edge), m.pick(at_edge)
+    print(f"mouth heard={HEARD} places={places} exact={int(exact)} edge={int(first == 1 and second == 0 and m.remainder == edge and not m.places)}")
+
+
 if __name__ == "__main__":
     xor_2hop()
     compound_3hop()
     quotient_rg()
     copy_stream()
     tubes()
+    mouth()

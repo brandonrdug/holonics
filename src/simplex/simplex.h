@@ -106,7 +106,7 @@ typedef struct {
     size_t *flow, scratch_ports;
 
     size_t steps, heard, hits, births, quotients;
-    size_t remainder;            /* her one carried remainder, a whole number: its top span, pushed in by what she heard */
+    size_t remainder;            /* her one carried remainder, a whole number from one pulse up: its top span */
     word *places;                /* and the places below it, a half span each, the latest on top */
     size_t n_places, places_cap;
     size_t captured_hi, captured_lo; /* the world's symbol's flow summed over what she heard, as hi W + lo */
@@ -148,14 +148,17 @@ size_t simplex_quotient(Simplex *s);
 /* The ports' flow (sums to W) for the active vertices as they stand. */
 void simplex_flow(Simplex *s);
 
-/* The writer's choice of one port: a division of the carried remainder x that keeps its quotient and its remainder. The drives are
- * laid end to end as arcs that tile a circle of `round` places (their sum, halved until it fits a half span).
- *     write:    r = x mod round,   y = the arc that holds r,   x <- arc_y (x div round) + (r - lo_y)
- *     hear y:   x <- (x div arc_y) round + lo_y + (x mod arc_y)                                        (simplex_step, listening)
- * Each undoes the other on whole numbers, so each port fires in its share, and what she writes with is what the world pushed in
- * while she heard: x's top span is in a register, and a half span leaves for a stack when hearing has no room above and returns
- * when writing has left room. Nothing is owed between moments or drawn, and nothing strides: a remainder that only turns by a fixed
- * step has no places to spend and that writer retraces itself. With the stack spent, the remainder alone shrinks to nought. */
+/* The mouth: one map on her carried remainder x, crossed one way to write and the other to hear. The drives are laid end to end
+ * as arcs that tile a circle of exactly W places (each running sum taken to its place in W).
+ *     write (pick):     r = x mod W,  y = the arc [lo, lo + a) that holds r,  x <- a (x div W) + (r - lo)
+ *     hear y (take):    x <- (x div a) W + lo + (x mod a)
+ * x starts at one pulse W. Its top span is in a register and the half spans below it on a stack: taking, a half span leaves
+ * first when x div W has reached a, and picking, one returns when x has fallen below W. So x stays at or above W while anything
+ * is beneath it, each take is undone exactly by the pick under the same drives, and symbols taken come back last first with x
+ * where it began (the program's `mouth` line). Each port fires in its share; nothing is owed between moments, nothing is drawn
+ * and nothing strides. Below one pulse with nothing beneath there is nothing left to choose with, and the most driven port
+ * fires. simplex_step takes the world's symbol under the flow, and picks under the flow met by itself. */
 size_t simplex_pick(Simplex *s, const size_t *drive);
+void simplex_take(Simplex *s, const size_t *drive, size_t y);
 
 #endif

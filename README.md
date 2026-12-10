@@ -26,10 +26,11 @@ This section is the one place the state is kept; it is rewritten in place.
   from moment to moment, and a letter rare everywhere fired wherever its debt came due ("FIORLY /EWBS EVEN RIREO/GRAEUHSOME DTH").
   Now one carried remainder serves every mouth, so what fires answers to the moment, and which mouth fires is a division of that
   remainder that keeps its quotient and its remainder: hearing pushes the world's places into it, writing draws them back, and the
-  two are one map crossed two ways. (Stepped by the golden section instead, it had no places to spend and she retraced about
-  37,000 letters; now 399,010 of 400,000 windows of 30 letters differ.) On the transcripts, after "I WAS ": "EACH KIND AND HEART
-  AND TOLD THE HEAT OF FROM THE POPULACE UDO INTRINSIC IS PORT OF HIS SHARP SHALL I GO NOW AND THEN HE GOT ONE OF THE THIEVES HER
-  DEAD HALF THE MAIN THING". Her longest run copied from what she heard is 20 to 35 letters in 300. On 2 MB of Python she writes
+  two are one map crossed two ways, exactly (a held line pushes 4,096 symbols in and draws them back). (Stepped by the golden
+  section instead, it had no places to spend and she retraced about 37,000 letters; now 398,779 of 400,000 windows of 30 letters
+  differ.) On the transcripts, after "I WAS ": "ONE OF THE BOY'S FATHER CAME INTO MY POSITION THAT IF I COULD TAKE A WHOLE
+  FAMILIES OF TWO THE GUARDS SEIZING WITH THE MORNING THE FANCIED AND EVEN IF IT HAD BEEN HER OWN EARLY IN THE MORNING". Her
+  longest run copied from what she heard is 20 to 37 letters in 300. On 2 MB of Python she writes
   indented lines of Python that compute nothing; on 2 MB of the research logs she writes in their voice. Twin: a Kneser-Ney letter
   model sampled at temperature 1/2 by an asymmetric numeral system's decoder.
 - **Levels** ([`src/holarchy`](src/holarchy/holarchy.h)). A unit ends where its level's certainty halves, and a medium above
