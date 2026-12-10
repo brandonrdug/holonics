@@ -118,7 +118,7 @@ static size_t spell_down(Holarchy *h, size_t k, size_t u, size_t *out, size_t ca
     size_t len = holarchy_spell(h, k, u, NULL, 0), *part = nought(len + 1, sizeof *part), w = 0;
     (void)holarchy_spell(h, k, u, part, len);
     for (size_t i = 0; i < len; i++) {
-        simplex_follow(&h->lv[k].m, part[i]);
+        (h->lv[k].m.learns ? simplex_learn : simplex_follow)(&h->lv[k].m, part[i]);
         if (k == 0) {
             if (w < cap) out[w++] = part[i];
         } else {
@@ -153,7 +153,8 @@ static size_t tilted(Holarchy *h) {
     }
     for (size_t p = 0; p < n; p++) {
         size_t f = m->flow[p] >> (SPAN_PLACES >> 1 >> 1);
-        if (ckd_mul(&drive[p], f, f)) refuse("a drive");
+        if (m->alone) drive[p] = m->flow[p];
+        else if (ckd_mul(&drive[p], f, f)) refuse("a drive");
         if (drive[p] > top_d) top_d = drive[p];
         if (r[p] > top_r) top_r = r[p];
     }
@@ -161,7 +162,7 @@ static size_t tilted(Holarchy *h) {
     for (size_t p = 0; p < n; p++) drive[p] = (drive[p] >> shift) * r[p];
     size_t y = simplex_pick(m, drive), sym = m->port_sym[y];
     free(drive);
-    simplex_follow(m, sym);
+    (m->learns ? simplex_learn : simplex_follow)(m, sym);
     if (++h->written == t->span) h->held = hold_next(t, m, h->held), h->written = 0;
     return sym;
 }

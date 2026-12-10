@@ -118,6 +118,8 @@ typedef struct {
 
     size_t steps, heard, hits, births, quotients;
     bool folded;                 /* a class has been glued: a face may then join any two classes, and the sweep reads them all */
+    bool learns;                 /* writing learns from what she writes, as hearing does */
+    bool alone;                  /* writing drives each mouth by its flow alone, not met by itself */
     size_t heard_flow, most_flow; /* hearing: the world's symbol's flow as it came, and the flow of what she would have said */
     size_t remainder;            /* her one carried remainder, a whole number from one pulse up: its top span */
     word *places;                /* and the places below it, a half span each, the latest on top */
@@ -156,6 +158,10 @@ size_t simplex_step(Simplex *s, size_t world_sym);
 
 /* The boundary set by another part of her: the symbol moves the medium on as a heard one would, and nothing learns. */
 void simplex_follow(Simplex *s, size_t sym);
+
+/* Her own symbol taken as a heard one is, its counts returned and a context divided, without crossing the mouth: writing that
+ * learns as hearing does. */
+void simplex_learn(Simplex *s, size_t sym);
 
 /* Fusion: glue face vertices whose futures one class describes more cheaply than two (Pearson's statistic against the description
  * cost of the second class's free counts), recursively over their extensions. Returns how many were glued. */

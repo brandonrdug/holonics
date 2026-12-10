@@ -192,7 +192,7 @@ static void run_voices(void) {
 /* A long free write for the reads (tools/reads.py): she hears the first n bytes, then the prompt "I was " (in capitals if the world
  * has no lowercase), and writes `count` symbols from the top level of `levels`, raw, on standard output; with `hold` nought, writing
  * holds no class. */
-static void run_free(const char *path, size_t n, size_t levels, size_t count, bool hold) {
+static void run_free(const char *path, size_t n, size_t levels, size_t count, bool hold, bool learn, bool alone) {
     FILE *f = fopen(path, "rb");
     if (!f) fprintf(stderr, "holarchy: cannot open %s\n", path), exit(1);
     unsigned char *buf = malloc(n);
@@ -230,6 +230,7 @@ static void run_free(const char *path, size_t n, size_t levels, size_t count, bo
     h.prompt_at = h.hold.n_seq;
     for (const char *p = "I was "; *p; p++) holarchy_hear(&h, (unsigned char)(!lower && *p >= 'a' && *p <= 'z' ? *p - 'a' + 'A' : *p));
     holarchy_close(&h);
+    for (size_t k = 0; k < h.n; k++) h.lv[k].m.learns = learn, h.lv[k].m.alone = alone;
     size_t sym[4096], w = 0;
     while (w < count) {
         size_t m = holarchy_write(&h, sym, sizeof sym / sizeof *sym);
@@ -244,7 +245,7 @@ static void run_free(const char *path, size_t n, size_t levels, size_t count, bo
 int main(int argc, char **argv) {
     if (argc >= 6 && !strcmp(argv[1], "free")) {
         run_free(argv[2], strtoull(argv[3], NULL, 10), strtoull(argv[4], NULL, 10), strtoull(argv[5], NULL, 10),
-                 argc < 7 || strcmp(argv[6], "nohold"));
+                 argc < 7 || !strstr(argv[6], "nohold"), argc >= 7 && strstr(argv[6], "learn"), argc >= 7 && strstr(argv[6], "alone"));
         return 0;
     }
     if (argc >= 4 && !strcmp(argv[1], "books")) {

@@ -717,7 +717,7 @@ static void heard(Simplex *s, size_t y, size_t best, size_t fy) {
 /* Hearing in time that does not grow with what she has heard: the world's symbol's flow, where its arc starts, and the flows of
  * what her contexts would say, read off the active junctions' edges, the ground's running sums and the even rest in closed form.
  * The same numbers simplex_flow lays out for every port; after it the flow array holds nothing to read (heard_flow, most_flow). */
-static size_t hear(Simplex *s, size_t world_sym) {
+static size_t hear(Simplex *s, size_t world_sym, bool mouth) {
     make_chain(s);
     size_t np = s->n_ports, y = simplex_ensure_port(s, world_sym), wave = s->wave, lo = 0, fy = 0, best = NONE, most = 0;
     bool fresh = s->n_ports > np, ground_deals = false;
@@ -764,8 +764,10 @@ static size_t hear(Simplex *s, size_t world_sym) {
         f = sum(f, ground_deals ? ground_share(s, &g, p) : 0, "a port's flow");
         if (best == NONE || f > most || (f == most && p < best)) best = p, most = f;
     }
-    if (fy) push(s, lo, fy);
-    heard(s, y, best, fy);
+    if (mouth) {
+        if (fy) push(s, lo, fy);
+        heard(s, y, best, fy);
+    }
     s->heard_flow = fy, s->most_flow = most;
     tubes_credit(s, fy, s->chain_y);
     counts_return(s, y);
@@ -776,7 +778,7 @@ static size_t hear(Simplex *s, size_t world_sym) {
 }
 
 size_t simplex_step(Simplex *s, size_t world_sym) {
-    if (world_sym != NONE && s->n_ports && ground_in_order(s)) return hear(s, world_sym);
+    if (world_sym != NONE && s->n_ports && ground_in_order(s)) return hear(s, world_sym, true);
     simplex_flow(s);
     size_t best_p = NONE;
     for (size_t i = 0; i < s->chain_len; i++) { /* what she would have said: of the ports each active context holds most counts for */
@@ -803,11 +805,12 @@ size_t simplex_step(Simplex *s, size_t world_sym) {
         size_t *drive = nought(s->n_ports, sizeof *drive);
         for (size_t p = 0; p < s->n_ports; p++) {
             size_t f = s->flow[p] >> (SPAN_PLACES >> 1 >> 1);
-            drive[p] = f * f;
+            drive[p] = s->alone ? s->flow[p] : f * f;
         }
         y = simplex_pick(s, drive);
         free(drive);
         said = s->port_sym[y];
+        if (s->learns) tubes_return(s, y), counts_return(s, y), divide(s, y);
     }
 
     hop(s, y);
@@ -862,6 +865,22 @@ size_t simplex_pick_of(Simplex *s, const size_t *drive, size_t n) {
     s->remainder = sum(product(hi - lo, s->remainder >> half, "the remainder narrowed"), r - lo, "the remainder");
     while (!(s->remainder >> half) && s->n_places) s->remainder = s->remainder << half | s->places[--s->n_places];
     return y;
+}
+
+void simplex_learn(Simplex *s, size_t sym) {
+    if (s->n_ports && ground_in_order(s)) {
+        (void)hear(s, sym, false);
+        return;
+    }
+    simplex_flow(s);
+    size_t old = s->n_ports, y = simplex_ensure_port(s, sym);
+    if (s->n_ports > old) s->flow[y] = 0;
+    s->heard_flow = s->flow[y];
+    tubes_return(s, y);
+    counts_return(s, y);
+    divide(s, y);
+    hop(s, y);
+    s->steps++;
 }
 
 void simplex_follow(Simplex *s, size_t sym) {
