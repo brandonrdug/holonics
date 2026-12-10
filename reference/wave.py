@@ -509,7 +509,7 @@ class RefPortCavity:
                     fwd, rev = mex[k], mrev[k]
                     if not fwd and not rev:
                         continue
-                    if not fwd and len(self.modes[k][2]) > CHAR_BIT:
+                    if not fwd and (len(self.modes[k][2]) > CHAR_BIT or len(self.modes[k][0]) >= WORD_PLACES):
                         continue
                     sc = fwd + fwd + rev + rev + (fwd * rev) // (self.unit >> (CHAR_BIT >> 1))
                     if sc > bs:

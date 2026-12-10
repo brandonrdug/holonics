@@ -1,4 +1,4 @@
 kl_passive passive=1 max_roundtrip_err=0 glottal_dc=0 k0=3464:0
 framed_discover kind=2 p_row=8 p_frame=64 modes=3 repair_err=1096 blank_err=2880
 port_discover kind=0 corr1=0
-zero_suffix_transfer modes=17 dog_j=148 dog_r=0 owl_s=210 owl_j=0 repair=tg
+zero_suffix_transfer modes=22 dog_j=173 dog_r=0 owl_s=347 owl_j=0 repair=tg

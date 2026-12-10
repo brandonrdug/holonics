@@ -586,7 +586,7 @@ size_t wave_port_step(WavePortCavity *p, size_t world_sym, bool learn) {
             for (size_t k = 0; k < p->n_modes; k++) {
                 size_t fwd = mode_ex[k], rev = mode_rev[k];
                 if (!fwd && !rev) continue;
-                if (!fwd && p->modes[k].out_len > focus_lim) continue;
+                if (!fwd && (p->modes[k].out_len > focus_lim || p->modes[k].in_len >= WORD_PLACES)) continue;
                 size_t score = fwd + fwd + rev + rev + w_div_round((unsigned __int128)fwd * rev, p->unit >> (CHAR_BIT >> 1));
                 if (score > best_score) best_score = score, best_k = k;
             }

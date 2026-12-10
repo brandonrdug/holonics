@@ -22,7 +22,7 @@ KERNELS  := $(wildcard src/*/*.card.c)
 LIB      := $(wildcard src/*/*.c)
 HEADERS  := $(wildcard src/*/*.h)
 IMAGES   := $(addprefix build/card/,$(notdir $(KERNELS:.card.c=.ptx)))
-PROGRAMS := numbers simplex waves wave
+PROGRAMS := numbers simplex waves wave holon
 
 vpath %.card.c $(sort $(dir $(KERNELS)))
 
@@ -60,11 +60,17 @@ check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) card
 	build/sanitized/wave | diff - reference/WAVE.txt
 	build/wave card=here | diff - reference/WAVE.txt
 	build/sanitized/wave card=here | diff - reference/WAVE.txt
+	python3 -I reference/holon.py | diff - reference/HOLON.txt
+	build/holon | diff - reference/HOLON.txt
+	build/sanitized/holon | diff - reference/HOLON.txt
+	build/holon card=here | diff - reference/HOLON.txt
+	build/sanitized/holon card=here | diff - reference/HOLON.txt
 
-check-card: build/numbers build/simplex build/wave card
+check-card: build/numbers build/simplex build/wave build/holon card
 	build/numbers card | diff - reference/NUMBERS.txt
 	build/simplex card | diff - reference/SIMPLEX.txt
 	build/wave card | diff - reference/WAVE.txt
+	build/holon card | diff - reference/HOLON.txt
 
 clean:
 	rm -rf build
