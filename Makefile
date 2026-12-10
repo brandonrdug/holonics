@@ -2,11 +2,9 @@
 # (<module>.card.c), all C23, which clang builds for both media; every program in programs/ is linked against the library.
 #
 #   make              the programs; every warning an error, an implicit narrowing or change of sign among them
-#   make check        the lines held three ways: the reference arithmetic, the programs, the programs under the sanitizers; with
-#                     the step's phases split over every core, plain and under the thread sanitizer, and over twelve
-#                     threads however many cores there are, so some are given no part of a phase; the card's kernels compiled,
-#                     and run with the processor standing in for the card (each module's .card.c is built for both media);
-#                     and with every network gone to a store on the drive and back after each pile, symbol and frame
+#   make check        the lines held three ways: the reference arithmetic, the programs, the programs under the sanitizers; with the
+#                     medium's face sweep run with the processor standing
+#                     in for the card (each module's .card.c is built for both media)
 #   make card         the card's kernels, one PTX image a module (build/card/<module>.ptx), which the driver compiles for its card
 #   make check-card   the programs' lines with their card steps run on the card, which must be the same lines
 #   make clean        removes build/
@@ -24,7 +22,7 @@ KERNELS  := $(wildcard src/*/*.card.c)
 LIB      := $(wildcard src/*/*.c)
 HEADERS  := $(wildcard src/*/*.h)
 IMAGES   := $(addprefix build/card/,$(notdir $(KERNELS:.card.c=.ptx)))
-PROGRAMS := experiments numbers machine medium
+PROGRAMS := numbers simplex
 
 vpath %.card.c $(sort $(dir $(KERNELS)))
 
@@ -48,69 +46,19 @@ build/card/%.ptx: %.card.c $(HEADERS)
 
 card: $(IMAGES)
 
-check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) build/threaded/experiments card
-	python3 reference/derive.py | diff - reference/OUTCOMES.txt
-	python3 reference/derive.py regions | diff - reference/OUTCOMES.txt
-	python3 reference/derive.py width | diff - reference/WIDTH.txt
-	python3 reference/derive.py wide | diff - reference/WIDE.txt
-	build/experiments | diff - reference/OUTCOMES.txt
-	build/sanitized/experiments | diff - reference/OUTCOMES.txt
-	build/experiments wide | diff - reference/WIDE.txt
-	build/sanitized/experiments wide | diff - reference/WIDE.txt
-	build/experiments regions | diff - reference/OUTCOMES.txt
-	build/experiments regions wide | diff - reference/WIDE.txt
-	build/experiments widths | diff - reference/WIDTH.txt
-	build/sanitized/experiments widths | diff - reference/WIDTH.txt
-	python3 reference/derive.py scale | diff - reference/SCALE.txt
-	build/experiments scale | diff - reference/SCALE.txt
-	build/sanitized/experiments scale | diff - reference/SCALE.txt
-	build/experiments cores | diff - reference/OUTCOMES.txt
-	build/experiments cores wide | diff - reference/WIDE.txt
-	build/experiments cores scale | diff - reference/SCALE.txt
-	build/threaded/experiments cores | diff - reference/OUTCOMES.txt
-	build/threaded/experiments cores wide | diff - reference/WIDE.txt
-	build/threaded/experiments cores widths | diff - reference/WIDTH.txt
-	build/threaded/experiments cores scale | diff - reference/SCALE.txt
-	build/sanitized/experiments cores=12 wide | diff - reference/WIDE.txt
-	build/threaded/experiments cores=12 wide | diff - reference/WIDE.txt
-	build/experiments cores=12 scale | diff - reference/SCALE.txt
-	build/experiments card=here | diff - reference/OUTCOMES.txt
-	build/sanitized/experiments card=here | diff - reference/OUTCOMES.txt
-	build/experiments card=here wide | diff - reference/WIDE.txt
-	build/sanitized/experiments card=here wide | diff - reference/WIDE.txt
-	build/experiments card=here widths | diff - reference/WIDTH.txt
-	build/experiments card=here scale | diff - reference/SCALE.txt
-	build/threaded/experiments cores card=here wide | diff - reference/WIDE.txt
-	@mkdir -p build/trip
-	build/experiments trip=build/trip | diff - reference/OUTCOMES.txt
-	build/sanitized/experiments trip=build/trip | diff - reference/OUTCOMES.txt
-	build/experiments trip=build/trip wide | diff - reference/WIDE.txt
-	build/sanitized/experiments cores=12 trip=build/trip wide | diff - reference/WIDE.txt
-	build/threaded/experiments cores trip=build/trip wide | diff - reference/WIDE.txt
-	build/sanitized/experiments card=here trip=build/trip | diff - reference/OUTCOMES.txt
-	python3 reference/derive.py carriers | diff - reference/CARRIERS.txt
-	build/experiments carriers | diff - reference/CARRIERS.txt
-	build/sanitized/experiments carriers | diff - reference/CARRIERS.txt
-	python3 reference/numbers.py | diff - reference/NUMBERS.txt
+check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) card
+	python3 -I reference/numbers.py | diff - reference/NUMBERS.txt
 	build/numbers | diff - reference/NUMBERS.txt
 	build/sanitized/numbers | diff - reference/NUMBERS.txt
-	python3 -I reference/medium.py | diff - reference/MEDIUM.txt
-	build/medium | diff - reference/MEDIUM.txt
-	build/sanitized/medium | diff - reference/MEDIUM.txt
-	python3 -I reference/machine.py strings | diff - reference/MACHINE.txt
-	build/machine strings | diff - reference/MACHINE.txt
-	build/sanitized/machine strings | diff - reference/MACHINE.txt
+	python3 -I reference/simplex.py | diff - reference/SIMPLEX.txt
+	build/simplex | diff - reference/SIMPLEX.txt
+	build/sanitized/simplex | diff - reference/SIMPLEX.txt
+	build/simplex card=here | diff - reference/SIMPLEX.txt
+	build/sanitized/simplex card=here | diff - reference/SIMPLEX.txt
 
-check-card: build/numbers build/experiments card
+check-card: build/numbers build/simplex card
 	build/numbers card | diff - reference/NUMBERS.txt
-	build/experiments card | diff - reference/OUTCOMES.txt
-	build/experiments card wide | diff - reference/WIDE.txt
-	build/experiments card widths | diff - reference/WIDTH.txt
-	build/experiments card scale | diff - reference/SCALE.txt
-	build/experiments card carriers | diff - reference/CARRIERS.txt
-	build/experiments cores card wide | diff - reference/WIDE.txt
-	@mkdir -p build/trip
-	build/experiments card trip=build/trip wide | diff - reference/WIDE.txt
+	build/simplex card | diff - reference/SIMPLEX.txt
 
 clean:
 	rm -rf build

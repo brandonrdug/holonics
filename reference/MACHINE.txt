@@ -1,3 +1,0 @@
-'abc' x8 prompt 'a': wrote 'bcabcabcabcabc'  on the string 14/14
-'abcb' x8 prompt 'a': wrote 'bcbabcbabcbabcba'  on the string 16/16
-'copy this string whole, please. ' x8 prompt 'c': wrote 'opy this string whole, please. copy this string whole, please. copy this'  on the string 72/72

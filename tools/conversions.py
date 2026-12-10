@@ -9,11 +9,11 @@ _BitInt type (`_BitInt(N)`, whose operands keep their width and wrap in Z/2^N, u
     python3 tools/conversions.py              # every C file of src/ but the two that speak to the system; exit status is the check's
     python3 tools/conversions.py FILE...      # those files
 
-The card's driver (src/card/card.c) and the system's calls (src/store/store.c) hand their own signed types and are not read.
+The card's driver (src/card/card.c) hands its own signed types and is not read.
 """
 import json, subprocess, sys
 
-SKIP = {"src/card/card.c", "src/store/store.c"}
+SKIP = {"src/card/card.c"}
 
 
 def signed(t):

@@ -1,0 +1,237 @@
+/* simplex.c: the medium's lines (reference/SIMPLEX.txt, derived by reference/simplex.py), and `simplex books FILE N`: the medium hears
+ * the first N symbols of FILE, each judged before it is learned, then writes 200 symbols after five prompts, each write's longest
+ * piece found anywhere in what she heard. */
+#include "simplex/simplex.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+
+static size_t now_ms(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (size_t)ts.tv_sec * 1000u + (size_t)(ts.tv_nsec / 1000000L);
+}
+
+/* 1. Contextual XOR ("th","sa"->e; "sh","ta"->o) via anisotropic 2-simplex birth. */
+static void run_xor_2hop(Card *card) {
+    Simplex s;
+    simplex_init(&s, card);
+    const char *pats[4] = {"the", "sae", "sho", "tao"};
+    for (size_t lap = 0; lap < 12; lap++) {
+        for (size_t k = 0; k < 4; k++) {
+            simplex_reset_wave(&s);
+            for (size_t i = 0; i < 3; i++) (void)simplex_step(&s, (unsigned char)pats[k][i]);
+        }
+    }
+    size_t hits = 0;
+    for (size_t k = 0; k < 4; k++) {
+        simplex_reset_wave(&s);
+        (void)simplex_step(&s, (unsigned char)pats[k][0]);
+        (void)simplex_step(&s, (unsigned char)pats[k][1]);
+        if (simplex_step(&s, NONE) == (unsigned char)pats[k][2]) hits++;
+    }
+    printf("xor_2hop hits=%zu/4 faces=%zu births=%zu\n", hits, s.n_faces, s.births);
+    simplex_free(&s);
+}
+
+/* 2. 3-symbol parity requiring compound 2-simplices built directly on first-level 2-simplex dual vertices. */
+static void run_compound_3hop(Card *card) {
+    Simplex s;
+    simplex_init(&s, card);
+    const char *pats[4] = {"abcx", "abdy", "bbcy", "bbdx"};
+    for (size_t lap = 0; lap < 16; lap++) {
+        for (size_t k = 0; k < 4; k++) {
+            simplex_reset_wave(&s);
+            for (size_t i = 0; i < 4; i++) (void)simplex_step(&s, (unsigned char)pats[k][i]);
+        }
+    }
+    size_t hits = 0;
+    for (size_t k = 0; k < 4; k++) {
+        simplex_reset_wave(&s);
+        for (size_t i = 0; i < 3; i++) (void)simplex_step(&s, (unsigned char)pats[k][i]);
+        if (simplex_step(&s, NONE) == (unsigned char)pats[k][3]) hits++;
+    }
+    size_t compound = 0;
+    for (size_t f = 0; f < s.n_faces; f++)
+        if (s.v[s.face[f].u0].kind == V_FACE || s.v[s.face[f].u1].kind == V_FACE) compound++;
+    printf("compound_3hop hits=%zu/4 faces=%zu compound_faces=%zu\n", hits, s.n_faces, compound);
+    simplex_free(&s);
+}
+
+/* 3. Fusion + zero-shot compositional transfer to unseen trigram "whe" -> 'n'. */
+static void run_quotient_rg(Card *card) {
+    Simplex s;
+    simplex_init(&s, card);
+    const char *pats[6] = {"the", "whe", "sto", "tha", "wha", "stu"};
+    for (size_t lap = 0; lap < 10; lap++) {
+        for (size_t k = 0; k < 6; k++) {
+            simplex_reset_wave(&s);
+            for (size_t i = 0; i < 3; i++) (void)simplex_step(&s, (unsigned char)pats[k][i]);
+        }
+    }
+    size_t before = 0;
+    for (size_t v = 0; v < s.n_v; v++)
+        if (s.v[v].kind == V_FACE && s.v[v].merged == v) before++;
+    size_t merged = simplex_quotient(&s);
+    size_t after = 0;
+    for (size_t v = 0; v < s.n_v; v++)
+        if (s.v[v].kind == V_FACE && s.v[v].merged == v) after++;
+
+    size_t pt = s.port_v[simplex_ensure_port(&s, (unsigned char)'t')];
+    size_t ph = s.port_v[simplex_ensure_port(&s, (unsigned char)'h')];
+    size_t pw = s.port_v[simplex_ensure_port(&s, (unsigned char)'w')];
+    size_t ps = s.port_v[simplex_ensure_port(&s, (unsigned char)'s')];
+    size_t v_th = NONE, v_wh = NONE, v_st = NONE;
+    for (size_t f = 0; f < s.n_faces; f++) {
+        if (s.face[f].u0 == pt && s.face[f].u1 == ph) v_th = simplex_canon(&s, s.face[f].target);
+        if (s.face[f].u0 == pw && s.face[f].u1 == ph) v_wh = simplex_canon(&s, s.face[f].target);
+        if (s.face[f].u0 == ps && s.face[f].u1 == pt) v_st = simplex_canon(&s, s.face[f].target);
+    }
+
+    for (size_t lap = 0; lap < 8; lap++) {
+        simplex_reset_wave(&s);
+        const char *seq = "then";
+        for (size_t i = 0; seq[i]; i++) (void)simplex_step(&s, (unsigned char)seq[i]);
+    }
+    simplex_reset_wave(&s);
+    const char *q = "whe";
+    for (size_t i = 0; q[i]; i++) (void)simplex_step(&s, (unsigned char)q[i]);
+    size_t zs = simplex_step(&s, NONE);
+    int th_eq_wh = (v_th != NONE && v_th == v_wh);
+    int sep_st = (v_th != NONE && v_st != NONE && v_th != v_st);
+    int ok = (th_eq_wh && sep_st && zs == (unsigned char)'n');
+    printf("quotient_rg before=%zu merged=%zu after=%zu th_eq_wh=%d sep_st=%d zero_shot_whe='%c' ok=%d\n",
+           before, merged, after, th_eq_wh, sep_st, (char)zs, ok);
+    simplex_free(&s);
+}
+
+/* 4. Unified boundary-clamped / boundary-free string copy through multi-hop simplicial transport. */
+static void run_copy_stream(Card *card) {
+    Simplex s;
+    simplex_init(&s, card);
+    const char *text = "copy this string whole, please.";
+    size_t len = strlen(text);
+    for (size_t lap = 0; lap < 12; lap++) {
+        simplex_reset_wave(&s);
+        for (size_t i = 0; i < len; i++) (void)simplex_step(&s, (unsigned char)text[i]);
+    }
+    simplex_reset_wave(&s);
+    (void)simplex_step(&s, (unsigned char)text[0]);
+    char wrote[64] = {0};
+    wrote[0] = text[0];
+    for (size_t i = 1; i < len; i++) wrote[i] = (char)simplex_step(&s, NONE);
+    printf("copy_stream exact=%d wrote='%s' faces=%zu\n", strcmp(wrote, text) == 0, wrote, s.n_faces);
+    simplex_free(&s);
+}
+
+/* Full-corpus exact longest substring match (scans ALL `clen` heard bytes — zero prefix shortcut!). */
+static size_t longest_verbatim_full(const unsigned char *corpus, size_t clen, const char *said, size_t n) {
+    size_t best = 0;
+    for (size_t i = 0; i < n; i++) {
+        size_t k = best + 1;
+        while (i + k <= n) {
+            bool found = false;
+            for (size_t j = 0; j + k <= clen; j++) {
+                if (corpus[j] == (unsigned char)said[i] && memcmp(corpus + j, said + i, k) == 0) {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) break;
+            best = k, k++;
+        }
+    }
+    return best;
+}
+
+static void run_books(const char *path, size_t n, Card *card) {
+    FILE *f = fopen(path, "rb");
+    if (!f) fprintf(stderr, "simplex: cannot open %s\n", path), exit(1);
+    unsigned char *buf = malloc(n);
+    if (!buf || fread(buf, 1, n, f) != n) fprintf(stderr, "simplex: short read of %s\n", path), exit(1);
+    fclose(f);
+
+    Simplex s;
+    simplex_init(&s, card);
+    size_t t0 = now_ms(), tenth = n >= 10 ? n / 10 : n;
+    size_t prev_heard = 0, prev_hits = 0, prev_cap = 0, cap = 0;
+    printf("simplex books file=%s bytes=%zu card=%s\n", path, n, card ? card_name(card) : "none");
+
+    for (size_t i = 0; i < n; i++) {
+        (void)simplex_step(&s, buf[i]);
+        if ((i + 1) % tenth == 0 || i + 1 == n) {
+            cap = s.captured_hi * 1000u + (s.captured_lo * 1000u) / s.wave;
+            size_t dh = s.heard - prev_heard, dhit = s.hits - prev_hits, dcap = cap - prev_cap;
+            size_t pct = dh ? (dhit * 100u) / dh : 0;
+            size_t cap_pm = dh ? dcap / dh : 0;
+            size_t max_d = 0;
+            for (size_t v = 0; v < s.n_v; v++)
+                if (s.v[v].depth > max_d) max_d = s.v[v].depth;
+            printf("  heard %zu/%zu: hit=%zu%% capture=%zu/1000 ports=%zu faces=%zu edges=%zu glued=%zu max_depth=%zu (%zu ms)\n",
+                   i + 1, n, pct, cap_pm, s.n_ports, s.n_faces, s.n_edges, s.quotients, max_d, now_ms() - t0);
+            fflush(stdout);
+            prev_heard = s.heard, prev_hits = s.hits, prev_cap = cap;
+        }
+    }
+
+    const char *prompts[5] = {" said ", "I was ", " the ", "He ", "It was a "};
+    char writes[5][201];
+    for (size_t k = 0; k < 5; k++) {
+        simplex_reset_wave(&s);
+        for (const char *p = prompts[k]; *p; p++) (void)simplex_step(&s, (unsigned char)*p);
+        memset(writes[k], 0, sizeof writes[k]);
+        for (size_t t = 0; t < 200; t++) {
+            size_t sym = simplex_step(&s, NONE);
+            writes[k][t] = (sym >= 32 && sym < 127) ? (char)sym : (sym == '\n' ? '/' : ' ');
+        }
+        size_t verb = longest_verbatim_full(buf, n, writes[k], 200);
+        printf("  prompt '%s' (longest_verbatim_full=%zu):\n    %s\n", prompts[k], verb, writes[k]);
+    }
+    size_t diff_pos = 0, tot_pos = 0;
+    for (size_t a = 0; a < 5; a++)
+        for (size_t b = a + 1; b < 5; b++)
+            for (size_t t = 0; t < 200; t++) {
+                tot_pos++;
+                if (writes[a][t] != writes[b][t]) diff_pos++;
+            }
+    printf("  prompt_divergence=%zu%% (%zu/%zu positions differ across 10 pairs)\n",
+           tot_pos ? (diff_pos * 100u) / tot_pos : 0, diff_pos, tot_pos);
+
+    simplex_free(&s);
+    free(buf);
+}
+
+int main(int argc, char **argv) {
+    Card *card = NULL;
+    bool books_mode = false;
+    const char *books_path = NULL;
+    size_t books_n = 0;
+
+    for (int i = 1; i < argc; i++) {
+        if (!strcmp(argv[i], "books") && i + 2 < argc) {
+            books_mode = true;
+            books_path = argv[++i];
+            books_n = strtoull(argv[++i], NULL, 10);
+        } else if (!strcmp(argv[i], "card=here")) {
+            card = card_here();
+        } else if (!strcmp(argv[i], "card")) {
+            const char *why = "";
+            card = card_open(&why);
+            if (!card) fprintf(stderr, "simplex: no card: %s\n", why), exit(1);
+        }
+    }
+
+    if (books_mode) {
+        run_books(books_path, books_n, card);
+    } else {
+        run_xor_2hop(card);
+        run_compound_3hop(card);
+        run_quotient_rg(card);
+        run_copy_stream(card);
+    }
+
+    if (card) card_close(card);
+    return 0;
+}

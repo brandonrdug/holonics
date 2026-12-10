@@ -1,0 +1,662 @@
+/* simplex.c: the medium (simplex.h). */
+#include "simplex/simplex.h"
+
+#include <stdlib.h>
+#include <string.h>
+
+/* ---- the dealer: n counts to k exits one at a time, each to the exit most owed (sigma-delta herding, Bresenham's line) ---------- */
+
+static size_t sum(size_t a, size_t b, const char *what);
+
+static bool owed_more(const Owed *a, const Owed *b) {
+    return sum(a->owed, b->paid, "a dealer's position") > sum(b->owed, a->paid, "a dealer's position");
+}
+
+void simplex_deal(size_t *got, size_t n, const size_t *width, Owed *at, size_t k) {
+    size_t total = 0;
+    for (size_t i = 0; i < k; i++) total = sum(total, width[i], "a dealer's widths");
+    if (!total) return;
+    for (size_t c = 0; c < n; c++) {
+        size_t best = 0;
+        for (size_t i = 0; i < k; i++) {
+            at[i].owed = sum(at[i].owed, width[i], "a dealer's position");
+            if (i && owed_more(&at[i], &at[best])) best = i;
+        }
+        at[best].paid = sum(at[best].paid, total, "a dealer's position"), got[best] = sum(got[best], 1, "a dealt count");
+        size_t met = at[best].owed < at[best].paid ? at[best].owed : at[best].paid;
+        at[best].owed -= met, at[best].paid -= met;
+    }
+}
+
+/* ---- bit fields ---------------------------------------------------------------------------------------------------------- */
+
+static void bf_grow(BitField *b, size_t n_bits) {
+    size_t need = (n_bits + SPAN_PLACES - 1) / SPAN_PLACES;
+    if (!need) need = 1;
+    if (need > b->cap) {
+        size_t old_cap = b->cap, new_cap = room_past(need);
+        b->w = resized(b->w, new_cap, sizeof *b->w);
+        memset(b->w + old_cap, 0, (new_cap - old_cap) * sizeof *b->w);
+        b->cap = new_cap;
+    }
+    if (need > b->words) {
+        memset(b->w + b->words, 0, (need - b->words) * sizeof *b->w);
+        b->words = need;
+    }
+}
+
+static void bf_clear(BitField *b) {
+    if (b->words) memset(b->w, 0, b->words * sizeof *b->w);
+}
+
+static void bf_set(BitField *b, size_t idx) {
+    bf_grow(b, idx + 1);
+    b->w[idx / SPAN_PLACES] |= ((span)1 << (idx % SPAN_PLACES));
+}
+
+static void bf_free(BitField *b) {
+    free(b->w);
+    b->w = NULL, b->words = 0, b->cap = 0;
+}
+
+static size_t sum(size_t a, size_t b, const char *what) {
+    size_t z;
+    HELD_ADD(&z, a, b, what);
+    return z;
+}
+
+static size_t product(size_t a, size_t b, const char *what) {
+    size_t z;
+    if (ckd_mul(&z, a, b)) refuse(what);
+    return z;
+}
+
+/* ---- pools --------------------------------------------------------------------------------------------------------------- */
+
+static Tally *tally_at(Simplex *s, size_t depth) {
+    if (depth >= s->tally_len) {
+        size_t old = s->tally_cap;
+        s->tally = room_for(s->tally, &s->tally_cap, depth + 1, sizeof *s->tally);
+        if (s->tally_cap > old) memset(s->tally + old, 0, (s->tally_cap - old) * sizeof *s->tally);
+        s->tally_len = depth + 1;
+    }
+    return &s->tally[depth];
+}
+
+static size_t new_vertex(Simplex *s, size_t kind, size_t depth) {
+    size_t idx = s->n_v++;
+    if (s->n_v > s->v_cap) {
+        size_t old_cap = s->v_cap, new_cap = room_past(s->n_v);
+        s->v = resized(s->v, new_cap, sizeof *s->v);
+        s->v_wave = resized(s->v_wave, new_cap, sizeof *s->v_wave);
+        s->prev_wave = resized(s->prev_wave, new_cap, sizeof *s->prev_wave);
+        memset(s->v + old_cap, 0, (new_cap - old_cap) * sizeof *s->v);
+        memset(s->v_wave + old_cap, 0, (new_cap - old_cap) * sizeof *s->v_wave);
+        memset(s->prev_wave + old_cap, 0, (new_cap - old_cap) * sizeof *s->prev_wave);
+        s->v_cap = new_cap;
+    }
+    s->v[idx] = (Vertex){.kind = kind, .depth = depth, .merged = idx, .u0_head = NONE, .last = kind == V_PORT ? idx : NONE};
+    (void)tally_at(s, depth);
+    bf_grow(&s->act_v, s->n_v);
+    bf_grow(&s->prev_act_v, s->n_v);
+    s->card_dirty = true;
+    return idx;
+}
+
+static size_t edge_pool_alloc(Simplex *s, size_t need) {
+    size_t off = s->n_edges;
+    s->n_edges = sum(s->n_edges, need, "the medium's edges");
+    if (s->n_edges > s->edge_cap) {
+        size_t old_cap = s->edge_cap, new_cap = room_past(s->n_edges);
+        s->e_dst = resized(s->e_dst, new_cap, sizeof *s->e_dst);
+        s->e_c = resized(s->e_c, new_cap, sizeof *s->e_c);
+        memset(s->e_dst + old_cap, 0, (new_cap - old_cap) * sizeof *s->e_dst);
+        memset(s->e_c + old_cap, 0, (new_cap - old_cap) * sizeof *s->e_c);
+        s->edge_cap = new_cap;
+    }
+    return off;
+}
+
+static size_t edge_find(const Simplex *s, size_t v, size_t dst) {
+    const Vertex *vv = &s->v[v];
+    for (size_t e = vv->edge_off; e < vv->edge_off + vv->edge_len; e++)
+        if (s->e_dst[e] == dst) return e;
+    return NONE;
+}
+
+static size_t edge_new(Simplex *s, size_t v, size_t dst) { /* an edge v -> dst holding nought */
+    Vertex *vv = &s->v[v];
+    if (vv->edge_len == vv->edge_cap) {
+        size_t ncap = room_past(vv->edge_len + 1), noff = edge_pool_alloc(s, ncap);
+        vv = &s->v[v];
+        memcpy(s->e_dst + noff, s->e_dst + vv->edge_off, vv->edge_len * sizeof *s->e_dst);
+        memcpy(s->e_c + noff, s->e_c + vv->edge_off, vv->edge_len * sizeof *s->e_c);
+        vv->edge_off = noff, vv->edge_cap = ncap;
+    }
+    size_t e = vv->edge_off + vv->edge_len++;
+    s->e_dst[e] = dst, s->e_c[e] = 0;
+    return e;
+}
+
+/* A count of c entering (in) or leaving its depth's frequencies of frequencies. */
+static void tally(Tally *t, size_t c, bool in) {
+    size_t *k = c == 1 ? &t->once : c == 1 + 1 ? &t->twice : NULL;
+    if (k) *k = in ? *k + 1 : *k - 1;
+}
+
+/* One more count on edge e of v. */
+static void count_up(Simplex *s, size_t v, size_t e) {
+    Tally *t = tally_at(s, s->v[v].depth);
+    tally(t, s->e_c[e], false);
+    s->e_c[e] = sum(s->e_c[e], 1, "an edge's count");
+    tally(t, s->e_c[e], true);
+    s->v[v].n = sum(s->v[v].n, 1, "a vertex's counts");
+}
+
+/* A vertex's edges taken out of (or put back into) its depth's tallies. */
+static void tally_vertex(Simplex *s, size_t v, bool in) {
+    Tally *t = tally_at(s, s->v[v].depth);
+    for (size_t e = s->v[v].edge_off; e < s->v[v].edge_off + s->v[v].edge_len; e++) tally(t, s->e_c[e], in);
+}
+
+static void active_push(Simplex *s, size_t cv, size_t wave) {
+    if (!wave || bf_has(&s->act_v, cv)) return;
+    bf_set(&s->act_v, cv);
+    s->act_list = room_for(s->act_list, &s->act_cap, s->act_len + 1, sizeof *s->act_list);
+    s->act_list[s->act_len++] = cv;
+    s->v_wave[cv] = wave;
+}
+
+/* ---- the card's face sweep ----------------------------------------------------------------------------------------------- */
+
+static void card_release_bufs(Simplex *s) {
+    if (!s->card || !s->d_v_cap) return;
+    card_free(s->card, s->d_prev_bf), card_free(s->card, s->d_act_bf);
+    card_free(s->card, s->d_prev_wave), card_free(s->card, s->d_v_wave);
+    card_free(s->card, s->d_f_u0), card_free(s->card, s->d_f_u1), card_free(s->card, s->d_f_out);
+    s->d_v_cap = s->d_f_cap = s->d_bf_cap = 0;
+}
+
+static void card_sync(Simplex *s) {
+    size_t v_need = s->n_v ? s->n_v : 1, f_need = s->n_faces ? s->n_faces : 1;
+    size_t bf_need = s->act_v.words ? s->act_v.words : 1;
+    if (v_need > s->d_v_cap || f_need > s->d_f_cap || bf_need > s->d_bf_cap) {
+        card_release_bufs(s);
+        s->d_v_cap = room_past(v_need), s->d_f_cap = room_past(f_need), s->d_bf_cap = room_past(bf_need);
+        s->d_prev_bf = card_alloc(s->card, s->d_bf_cap * sizeof(span));
+        s->d_act_bf = card_alloc(s->card, s->d_bf_cap * sizeof(span));
+        s->d_prev_wave = card_alloc(s->card, s->d_v_cap * sizeof(size_t));
+        s->d_v_wave = card_alloc(s->card, s->d_v_cap * sizeof(size_t));
+        s->d_f_u0 = card_alloc(s->card, s->d_f_cap * sizeof(size_t));
+        s->d_f_u1 = card_alloc(s->card, s->d_f_cap * sizeof(size_t));
+        s->d_f_out = card_alloc(s->card, s->d_f_cap * sizeof(size_t));
+        s->card_dirty = true;
+    }
+    if (s->card_dirty && s->n_faces) {
+        for (size_t f = 0; f < s->n_faces; f++)
+            s->f_u0[f] = simplex_canon(s, s->face[f].u0), s->f_u1[f] = simplex_canon(s, s->face[f].u1);
+        card_put(s->card, s->d_f_u0, s->f_u0, s->n_faces * sizeof(size_t));
+        card_put(s->card, s->d_f_u1, s->f_u1, s->n_faces * sizeof(size_t));
+    }
+    s->card_dirty = false;
+}
+
+/* ---- lifecycle ----------------------------------------------------------------------------------------------------------- */
+
+void simplex_init(Simplex *s, Card *card) {
+    memset(s, 0, sizeof *s);
+    s->wave = (size_t)1 << (SPAN_PLACES >> 1);
+    s->card = card;
+    if (card) card_load(card, "simplex", simplex_lanes);
+    s->ground = new_vertex(s, V_GROUND, 0);
+    s->card_dirty = true;
+}
+
+void simplex_free(Simplex *s) {
+    card_release_bufs(s);
+    free(s->port_sym), free(s->port_v), free(s->port_owed);
+    free(s->v), free(s->v_wave), free(s->prev_wave);
+    free(s->e_dst), free(s->e_c);
+    free(s->face), free(s->f_u0), free(s->f_u1), free(s->f_tgt);
+    free(s->tally);
+    bf_free(&s->act_v), bf_free(&s->prev_act_v), bf_free(&s->seen);
+    free(s->act_list), free(s->prev_list), free(s->chain), free(s->flow);
+    memset(s, 0, sizeof *s);
+}
+
+void simplex_reset_wave(Simplex *s) {
+    bf_clear(&s->act_v), bf_clear(&s->prev_act_v);
+    if (s->n_v) memset(s->v_wave, 0, s->n_v * sizeof *s->v_wave), memset(s->prev_wave, 0, s->n_v * sizeof *s->prev_wave);
+    if (s->n_ports) memset(s->port_owed, 0, s->n_ports * sizeof *s->port_owed);
+    s->act_len = s->prev_len = 0;
+}
+
+size_t simplex_canon(const Simplex *s, size_t v) {
+    while (s->v[v].merged != v) v = s->v[v].merged;
+    return v;
+}
+
+size_t simplex_ensure_port(Simplex *s, size_t sym) {
+    for (size_t p = 0; p < s->n_ports; p++)
+        if (s->port_sym[p] == sym) return p;
+    size_t p = s->n_ports++;
+    if (s->n_ports > s->port_cap) {
+        size_t old_cap = s->port_cap, new_cap = room_past(s->n_ports);
+        s->port_sym = resized(s->port_sym, new_cap, sizeof *s->port_sym);
+        s->port_v = resized(s->port_v, new_cap, sizeof *s->port_v);
+        s->port_owed = resized(s->port_owed, new_cap, sizeof *s->port_owed);
+        memset(s->port_owed + old_cap, 0, (new_cap - old_cap) * sizeof *s->port_owed);
+        s->port_cap = new_cap;
+    }
+    s->port_sym[p] = sym, s->port_v[p] = new_vertex(s, V_PORT, 1), s->port_owed[p] = (Owed){0, 0};
+    if (s->n_ports > s->scratch_ports) {
+        size_t ncap = room_past(s->n_ports), old = s->scratch_ports;
+        s->flow = resized(s->flow, ncap, sizeof *s->flow);
+        memset(s->flow + old, 0, (ncap - old) * sizeof *s->flow);
+        s->scratch_ports = ncap;
+    }
+    return p;
+}
+
+static size_t face_find(const Simplex *s, size_t cu0, size_t cu1) {
+    for (size_t f = s->v[cu0].u0_head; f != NONE; f = s->face[f].next_u0)
+        if (simplex_canon(s, s->face[f].u1) == cu1) return f;
+    return NONE;
+}
+
+static size_t face_dual(Simplex *s, size_t u0, size_t u1) { /* the vertex of face (u0, u1), born if new */
+    size_t cu0 = simplex_canon(s, u0), cu1 = simplex_canon(s, u1);
+    size_t f = face_find(s, cu0, cu1);
+    if (f != NONE) return simplex_canon(s, s->face[f].target);
+    size_t d0 = s->v[cu0].depth, d1 = s->v[cu1].depth;
+    size_t vd = new_vertex(s, V_FACE, (d0 > d1 ? d0 : d1) + 1);
+    s->v[vd].last = s->v[cu1].last;
+    f = s->n_faces++;
+    if (s->n_faces > s->face_cap) {
+        size_t new_cap = room_past(s->n_faces);
+        s->face = resized(s->face, new_cap, sizeof *s->face);
+        s->f_u0 = resized(s->f_u0, new_cap, sizeof *s->f_u0);
+        s->f_u1 = resized(s->f_u1, new_cap, sizeof *s->f_u1);
+        s->f_tgt = resized(s->f_tgt, new_cap, sizeof *s->f_tgt);
+        s->face_cap = new_cap;
+    }
+    s->face[f] = (Face){.u0 = cu0, .u1 = cu1, .target = vd, .next_u0 = s->v[cu0].u0_head};
+    s->v[cu0].u0_head = f;
+    s->births++;
+    s->card_dirty = true;
+    return vd;
+}
+
+/* ---- one hop: the faces fire ---------------------------------------------------------------------------------------------- */
+
+static void propagate_hop(Simplex *s) {
+    if (s->card && s->n_faces) {
+        card_sync(s);
+        card_put(s->card, s->d_prev_bf, s->prev_act_v.w, s->prev_act_v.words * sizeof(span));
+        card_put(s->card, s->d_prev_wave, s->prev_wave, s->n_v * sizeof(size_t));
+        size_t *fout = nought(s->n_faces, sizeof *fout);
+        for (bool changed = true; changed;) {
+            changed = false;
+            card_put(s->card, s->d_act_bf, s->act_v.w, s->act_v.words * sizeof(span));
+            card_put(s->card, s->d_v_wave, s->v_wave, s->n_v * sizeof(size_t));
+            SimplexOps ops = {s->n_faces, s->act_v.words, s->d_prev_bf, s->d_act_bf, s->d_prev_wave, s->d_v_wave,
+                              s->d_f_u0, s->d_f_u1, s->d_f_out};
+            void *args[] = {&ops};
+            card_run(s->card, "simplex_propagate_faces", s->n_faces, args);
+            card_get(s->card, fout, s->d_f_out, s->n_faces * sizeof(size_t));
+            for (size_t f = 0; f < s->n_faces; f++) {
+                if (!fout[f]) continue;
+                size_t cd = simplex_canon(s, s->face[f].target);
+                if (!bf_has(&s->act_v, cd)) active_push(s, cd, fout[f]), changed = true;
+            }
+        }
+        free(fout);
+        return;
+    }
+    for (bool changed = true; changed;) {
+        changed = false;
+        for (size_t i = 0; i < s->prev_len; i++) {
+            size_t cu0 = simplex_canon(s, s->prev_list[i]), w0 = s->prev_wave[s->prev_list[i]];
+            if (!w0) continue;
+            for (size_t f = s->v[cu0].u0_head; f != NONE; f = s->face[f].next_u0) {
+                size_t cu1 = simplex_canon(s, s->face[f].u1);
+                if (!bf_has(&s->act_v, cu1)) continue;
+                size_t cd = simplex_canon(s, s->face[f].target);
+                if (bf_has(&s->act_v, cd)) continue;
+                size_t w1 = s->v_wave[cu1];
+                active_push(s, cd, w0 < w1 ? w0 : w1), changed = true;
+            }
+        }
+    }
+}
+
+/* ---- the wave: deepest active vertex to the ground to every port ------------------------------------------------------- */
+
+static bool deeper(const Simplex *s, size_t a, size_t b) {
+    if (s->v[a].depth != s->v[b].depth) return s->v[a].depth > s->v[b].depth;
+    return a < b;
+}
+
+static void sort_deepest(const Simplex *s, size_t *a, size_t *tmp, size_t n) {
+    if (n <= 1) return;
+    size_t mid = n >> 1;
+    sort_deepest(s, a, tmp, mid);
+    sort_deepest(s, a + mid, tmp + mid, n - mid);
+    size_t i = 0, j = mid, k = 0;
+    while (i < mid && j < n) tmp[k++] = deeper(s, a[i], a[j]) ? a[i++] : a[j++];
+    while (i < mid) tmp[k++] = a[i++];
+    while (j < n) tmp[k++] = a[j++];
+    memcpy(a, tmp, n * sizeof *a);
+}
+
+static void make_chain(Simplex *s) {
+    s->chain = room_for(s->chain, &s->chain_cap, s->act_len + 1, sizeof *s->chain);
+    size_t *tmp = nought(s->act_len + 1, sizeof *tmp);
+    if (s->act_len) memcpy(s->chain, s->act_list, s->act_len * sizeof *s->chain);
+    sort_deepest(s, s->chain, tmp, s->act_len);
+    free(tmp);
+    s->chain[s->act_len] = s->ground;
+    s->chain_len = s->act_len + 1;
+}
+
+/* What one junction passes to its successors: each takes wave (c - D) / n, D = N1 / (N1 + 2 N2) at the junction's depth, as exact
+ * floors in a register (where a product would pass half a span, both sides of the ratio release the same low places). The rest
+ * goes on. Returns what it gave. */
+static size_t junction(Simplex *s, size_t v, size_t wave) {
+    const Vertex *vv = &s->v[v];
+    const Tally *t = &s->tally[vv->depth];
+    size_t den = sum(t->once, t->twice << 1, "a depth's tallies"), disc = t->once, given = 0;
+    if (!den) den = 1, disc = 0;
+    size_t total = product(vv->n, den, "a junction's total"), shift = 0;
+    while ((total >> shift) >> (SPAN_PLACES >> 1)) shift++;
+    for (size_t e = vv->edge_off; e < vv->edge_off + vv->edge_len; e++) {
+        size_t c = s->e_c[e];
+        if (!c) continue;
+        size_t cond = (product(c, den, "an edge's conductance") - disc) >> shift;
+        size_t share = product(wave, cond, "a share") / (total >> shift), p = s->e_dst[e];
+        s->flow[p] = sum(s->flow[p], share, "a port's flow"), given = sum(given, share, "a junction's gift");
+    }
+    return given;
+}
+
+void simplex_flow(Simplex *s) {
+    size_t np = s->n_ports;
+    make_chain(s);
+    if (!np) return;
+    memset(s->flow, 0, np * sizeof *s->flow);
+    size_t wave = s->wave;
+    for (size_t i = 0; i < s->chain_len && wave; i++) {
+        size_t v = s->chain[i];
+        if (s->v[v].n) wave -= junction(s, v, wave);
+    }
+    size_t base = wave / np, rest = wave % np;
+    for (size_t p = 0; p < np; p++) s->flow[p] = sum(s->flow[p], base + (p < rest ? 1 : 0), "a port's flow");
+}
+
+/* ---- the one step ------------------------------------------------------------------------------------------------------- */
+
+static bool shallower(const Simplex *s, size_t a, size_t b) {
+    if (s->v[a].depth != s->v[b].depth) return s->v[a].depth < s->v[b].depth;
+    return a < b;
+}
+
+/* Division: each symbol heard, the shallowest context of two moments ago not yet followed by the last symbol is extended by it, and
+ * the new vertex takes the world's symbol: one face a symbol heard. */
+static void divide(Simplex *s, size_t y) {
+    size_t u1 = NONE;
+    for (size_t i = 0; i < s->act_len; i++)
+        if (s->v[s->act_list[i]].kind == V_PORT) u1 = s->act_list[i];
+    if (u1 == NONE || !s->prev_len) return;
+    size_t best = NONE;
+    for (size_t i = 0; i < s->prev_len; i++) {
+        size_t cu = s->prev_list[i];
+        if (face_find(s, cu, u1) != NONE) continue;
+        if (best == NONE || shallower(s, cu, best)) best = cu;
+    }
+    if (best == NONE) return;
+    size_t vd = face_dual(s, best, u1);
+    count_up(s, vd, edge_new(s, vd, y));
+}
+
+/* The return: the world's symbol enters the deepest active vertex; a new edge sends one count to the next shallower, an old one
+ * stops it. */
+static void counts_return(Simplex *s, size_t y) {
+    for (size_t i = 0; i < s->chain_len; i++) {
+        size_t v = s->chain[i], e = edge_find(s, v, y);
+        bool fresh = e == NONE;
+        if (fresh) e = edge_new(s, v, y);
+        count_up(s, v, e);
+        if (!fresh) return;
+    }
+}
+
+size_t simplex_step(Simplex *s, size_t world_sym) {
+    simplex_flow(s);
+    size_t best_p = NONE;
+    for (size_t p = 0; p < s->n_ports; p++)
+        if (best_p == NONE || s->flow[p] > s->flow[best_p]) best_p = p;
+
+    size_t y = NONE, said = NONE;
+    if (world_sym != NONE) {
+        size_t old_ports = s->n_ports;
+        y = simplex_ensure_port(s, world_sym);
+        if (s->n_ports > old_ports) s->flow[y] = 0;
+        said = best_p != NONE ? s->port_sym[best_p] : NONE;
+        if (s->steps) {
+            s->heard++;
+            if (best_p == y) s->hits++;
+            s->captured_lo = sum(s->captured_lo, s->flow[y], "captured flow");
+            if (s->captured_lo >= s->wave) s->captured_hi++, s->captured_lo -= s->wave;
+        }
+        counts_return(s, y);
+        divide(s, y);
+    } else {
+        if (!s->n_ports) return NONE;
+        size_t *got = nought(s->n_ports, sizeof *got);
+        size_t *drive = nought(s->n_ports, sizeof *drive);
+        for (size_t p = 0; p < s->n_ports; p++) {
+            size_t f = s->flow[p] >> (SPAN_PLACES >> 1 >> 1);
+            drive[p] = f * f;
+        }
+        simplex_deal(got, 1, drive, s->port_owed, s->n_ports);
+        free(drive);
+        for (size_t p = 0; p < s->n_ports && y == NONE; p++)
+            if (got[p]) y = p;
+        free(got);
+        said = s->port_sym[y];
+    }
+
+    /* One hop on: what is active becomes what was, and the symbol's port fires the faces. */
+    bf_grow(&s->prev_act_v, s->n_v), bf_grow(&s->act_v, s->n_v);
+    memcpy(s->prev_act_v.w, s->act_v.w, s->act_v.words * sizeof(span));
+    s->prev_len = s->act_len;
+    s->prev_list = room_for(s->prev_list, &s->prev_cap, s->prev_len + 1, sizeof *s->prev_list);
+    if (s->prev_len) memcpy(s->prev_list, s->act_list, s->prev_len * sizeof *s->act_list);
+    for (size_t i = 0; i < s->prev_len; i++) s->prev_wave[s->prev_list[i]] = s->v_wave[s->prev_list[i]];
+    bf_clear(&s->act_v);
+    for (size_t i = 0; i < s->act_len; i++) s->v_wave[s->act_list[i]] = 0;
+    s->act_len = 0;
+    active_push(s, simplex_canon(s, s->port_v[y]), s->wave);
+    propagate_hop(s);
+    for (size_t i = 0; i < s->prev_len; i++) s->prev_wave[s->prev_list[i]] = 0;
+    s->steps++;
+    return said;
+}
+
+/* ---- fusion ------------------------------------------------------------------------------------------------------------- */
+
+/* Whether one class describes u's and v's futures more cheaply than two: Pearson's statistic of their 2 x d table,
+ * X^2 = sum_w (c_u(w) sv - c_v(w) su)^2 / (su sv (c_u(w) + c_v(w))), is at most what the second class's d - 1 free counts would cost,
+ * (d - 1) log2(su + sv) (the Schwarz criterion, in binary places). In registers where they hold it, else in counts. */
+static bool agree(const Simplex *s, size_t u, size_t v, bool evidenced) {
+    size_t su = s->v[u].n, sv = s->v[v].n, d = 0;
+    const Vertex *vu = &s->v[u], *vv = &s->v[v];
+    Count stat = {0}, x = {0}, y = {0}, z = {0}, q = {0}, r = {0};
+    for (size_t pass = 0; pass < 1 + 1; pass++) {
+        const Vertex *va = pass ? vv : vu;
+        for (size_t e = va->edge_off; e < va->edge_off + va->edge_len; e++) {
+            size_t ca = s->e_c[e], eb = edge_find(s, pass ? u : v, s->e_dst[e]), cb = eb != NONE ? s->e_c[eb] : 0;
+            if (pass && eb != NONE) continue;
+            size_t cu = pass ? cb : ca, cv = pass ? ca : cb, a, b, dd, sq, k = cu + cv;
+            d++;
+            if (!ckd_mul(&a, cu, sv) && !ckd_mul(&b, cv, su) && (dd = a > b ? a - b : b - a, !ckd_mul(&sq, dd, dd))) {
+                count_add_small(&stat, sq / k);
+                continue;
+            }
+            Way w;
+            count_of(&x, cu), count_of(&y, sv), count_multiply(&z, &x, &y);
+            count_of(&x, cv), count_of(&y, su), count_multiply(&q, &x, &y);
+            count_difference(&r, &w, &z, &q), count_multiply(&z, &r, &r);
+            count_of(&y, k), count_divide(&q, &r, &z, &y), count_add(&stat, &stat, &q);
+        }
+    }
+    size_t places = 0;
+    for (size_t n = sum(su, sv, "two vertices' counts"); n; n >>= 1) places++;
+    size_t cost = (d ? d - 1 : 0) * places;
+    if (evidenced && (su <= cost || sv <= cost)) { /* a class not yet worth describing is not glued */
+        count_free(&stat), count_free(&x), count_free(&y), count_free(&z), count_free(&q), count_free(&r);
+        return false;
+    }
+    count_of(&x, su), count_of(&y, sv), count_multiply(&z, &x, &y);
+    count_of(&x, d ? d - 1 : 0), count_multiply(&q, &z, &x);
+    count_of(&x, places), count_multiply(&z, &q, &x);
+    Way cmp = count_order(&stat, &z);
+    count_free(&stat), count_free(&x), count_free(&y), count_free(&z), count_free(&q), count_free(&r);
+    return cmp != ABOVE;
+}
+
+static void glue(Simplex *s, size_t u, size_t v) { /* v's counts and faces into u */
+    tally_vertex(s, u, false), tally_vertex(s, v, false);
+    Vertex *vv = &s->v[v];
+    for (size_t k = 0; k < vv->edge_len; k++) {
+        size_t ev = vv->edge_off + k, p = s->e_dst[ev], c = s->e_c[ev];
+        size_t eu = edge_find(s, u, p);
+        if (eu == NONE) eu = edge_new(s, u, p);
+        vv = &s->v[v];
+        s->e_c[eu] = sum(s->e_c[eu], c, "a glued count");
+    }
+    Vertex *vu = &s->v[u];
+    vu->n = sum(vu->n, s->v[v].n, "a glued total");
+    s->v[v].n = 0;
+    tally_vertex(s, u, true);
+    s->v[v].merged = u;
+    while (s->v[v].u0_head != NONE) {
+        size_t f = s->v[v].u0_head;
+        s->v[v].u0_head = s->face[f].next_u0;
+        s->face[f].u0 = u, s->face[f].next_u0 = s->v[u].u0_head, s->v[u].u0_head = f;
+    }
+    s->quotients++;
+    s->card_dirty = true;
+}
+
+static size_t extension(const Simplex *s, size_t u, size_t z) { /* the class of u followed by port vertex z, or NONE */
+    size_t f = face_find(s, u, z);
+    return f == NONE ? NONE : simplex_canon(s, s->face[f].target);
+}
+
+/* Whether u and v are one state: their futures agree, and so, recursively, do their extensions by each symbol both have. A pair met
+ * again on the way (the glued complex has cycles) is taken as agreeing, as a bisimulation is checked. */
+static bool compatible(Simplex *s, size_t u, size_t v, bool evidenced, BitField *seen, size_t **marks, size_t *nm, size_t *cap) {
+    if (u == v || bf_has(seen, u)) return true;
+    if (!agree(s, u, v, evidenced)) return false;
+    bf_set(seen, u);
+    *marks = room_for(*marks, cap, *nm + 1, sizeof **marks);
+    (*marks)[(*nm)++] = u;
+    for (size_t f = s->v[u].u0_head; f != NONE; f = s->face[f].next_u0) {
+        size_t z = simplex_canon(s, s->face[f].u1), tu = simplex_canon(s, s->face[f].target), tv = extension(s, v, z);
+        if (tv != NONE && tu != tv && !compatible(s, tu, tv, false, seen, marks, nm, cap)) return false;
+    }
+    return true;
+}
+
+static bool one_state(Simplex *s, size_t u, size_t v) {
+    size_t *marks = NULL, nm = 0, cap = 0;
+    bool same = compatible(s, u, v, true, &s->seen, &marks, &nm, &cap);
+    for (size_t i = 0; i < nm; i++) s->seen.w[marks[i] / SPAN_PLACES] &= ~((span)1 << (marks[i] % SPAN_PLACES));
+    free(marks);
+    return same;
+}
+
+/* v folded into u: counts summed, v's faces handed to u, and the extensions both have folded in turn. */
+static size_t fold(Simplex *s, size_t u, size_t v) {
+    u = simplex_canon(s, u), v = simplex_canon(s, v);
+    if (u == v) return 0;
+    size_t *pairs = NULL, np = 0, cap = 0, folded = 1;
+    for (size_t f = s->v[v].u0_head; f != NONE; f = s->face[f].next_u0) {
+        size_t z = simplex_canon(s, s->face[f].u1), tu = extension(s, u, z), tv = simplex_canon(s, s->face[f].target);
+        if (tu == NONE || tu == tv) continue;
+        pairs = room_for(pairs, &cap, np + 1 + 1, sizeof *pairs);
+        pairs[np++] = tu, pairs[np++] = tv;
+    }
+    glue(s, u, v);
+    for (size_t i = 0; i < np; i += 1 + 1) folded += fold(s, pairs[i], pairs[i + 1]);
+    free(pairs);
+    return folded;
+}
+
+static size_t dominant(const Simplex *s, size_t v) { /* the port v's most counts go to, the first made where several do */
+    size_t best = NONE, bc = 0;
+    for (size_t e = s->v[v].edge_off; e < s->v[v].edge_off + s->v[v].edge_len; e++)
+        if (s->e_c[e] > bc || (s->e_c[e] == bc && s->e_dst[e] < best)) best = s->e_dst[e], bc = s->e_c[e];
+    return best;
+}
+
+typedef struct { size_t last, top, n, v; } Candidate; /* a vertex, keyed by its context's last symbol and its dominant successor */
+
+static bool cand_before(const Candidate *a, const Candidate *b) {
+    if (a->last != b->last) return a->last < b->last;
+    if (a->top != b->top) return a->top < b->top;
+    if (a->n != b->n) return a->n > b->n;
+    return a->v < b->v;
+}
+
+static void sort_cands(Candidate *a, Candidate *tmp, size_t n) {
+    if (n <= 1) return;
+    size_t mid = n >> 1;
+    sort_cands(a, tmp, mid);
+    sort_cands(a + mid, tmp + mid, n - mid);
+    size_t i = 0, j = mid, k = 0;
+    while (i < mid && j < n) tmp[k++] = cand_before(&a[i], &a[j]) ? a[i++] : a[j++];
+    while (i < mid) tmp[k++] = a[i++];
+    while (j < n) tmp[k++] = a[j++];
+    memcpy(a, tmp, n * sizeof *a);
+}
+
+/* The active lists after a gluing: each vertex its class, each class once. */
+static void recanon(Simplex *s, size_t *list, size_t *len, BitField *bf, size_t *wave) {
+    size_t k = 0;
+    bf_clear(bf);
+    for (size_t i = 0; i < *len; i++) {
+        size_t v = list[i], c = simplex_canon(s, v), w = wave[v];
+        wave[v] = 0;
+        if (bf_has(bf, c)) continue;
+        bf_set(bf, c), wave[c] = w, list[k++] = c;
+    }
+    *len = k;
+}
+
+/* Fusion. Face vertices with some count above one, keyed by their context's last symbol and their dominant successor; within a key,
+ * heaviest first, each joins the first class leader whose futures agree with its own, or leads a class of its own. */
+size_t simplex_quotient(Simplex *s) {
+    Candidate *c = nought(s->n_v + 1, sizeof *c), *tmp = nought(s->n_v + 1, sizeof *tmp);
+    size_t nc = 0, glued = 0, *lead = nought(s->n_v + 1, sizeof *lead);
+    for (size_t v = 0; v < s->n_v; v++)
+        if (s->v[v].kind == V_FACE && s->v[v].merged == v && s->v[v].n > s->v[v].edge_len)
+            c[nc++] = (Candidate){s->v[v].last, dominant(s, v), s->v[v].n, v};
+    sort_cands(c, tmp, nc);
+    for (size_t i = 0, start = 0, leads = 0; i < nc; i++) {
+        if (i == 0 || c[i].last != c[i - 1].last || c[i].top != c[i - 1].top) start = i, leads = 0;
+        size_t v = c[i].v, j = 0;
+        if (s->v[v].merged != v) continue;
+        for (; j < leads; j++)
+            if (simplex_canon(s, lead[start + j]) == lead[start + j] && one_state(s, lead[start + j], v)) break;
+        if (j < leads) glued += fold(s, lead[start + j], v);
+        else lead[start + leads++] = v;
+    }
+    free(c), free(tmp), free(lead);
+    if (glued) {
+        recanon(s, s->act_list, &s->act_len, &s->act_v, s->v_wave);
+        recanon(s, s->prev_list, &s->prev_len, &s->prev_act_v, s->prev_wave);
+    }
+    return glued;
+}
