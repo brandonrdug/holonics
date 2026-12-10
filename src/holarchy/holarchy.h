@@ -7,11 +7,14 @@
  * heard by a context model of their own, as a word-level n-gram model hears words.
  *
  * Writing. The top level deals its next unit, one symbol a moment by carried remainders as a level deals its symbols, and each level
- * below spells it: follows its parts as if it heard them, without learning, so its context stays where the writing is.
+ * below spells it: follows its parts as if it heard them, without learning, so its context stays where the writing is. Level 1 holds
+ * a class across a stretch of its units (src/hold): when it is the top, each port's drive is tilted by the class's share of its
+ * symbol over the ground's, and at a stretch's end the same carried remainder picks the next class.
  */
 #ifndef HOLARCHY_H
 #define HOLARCHY_H
 
+#include "hold/hold.h"
 #include "simplex/simplex.h"
 
 typedef struct {
@@ -33,6 +36,10 @@ typedef struct {
 typedef struct {
     Level *lv;
     size_t n, cap;
+    Hold hold;                         /* a class held across a stretch of the units level 1 hears (src/hold) */
+    bool writing;                      /* writing since she last heard */
+    size_t held, written, prompt_at;   /* the class held, the units written under it, where in what the hold heard the prompt began */
+    size_t *tilt, n_tilt, tilt_cap, tilt_of; /* each port's tilt under the class tilt_of, to 2^-16, for the first n_tilt ports */
 } Holarchy;
 
 void holarchy_init(Holarchy *h, size_t levels);
@@ -40,6 +47,9 @@ void holarchy_free(Holarchy *h);
 
 /* One symbol of the world at the bottom level; units closed there go up. */
 void holarchy_hear(Holarchy *h, size_t sym);
+
+/* A new prompt: every level's wave and run start again, and the hold's first class is the one the prompt's units score best. */
+void holarchy_reset(Holarchy *h);
 
 /* The unit being heard at each level, closed where the world has stopped, so writing starts on a boundary. */
 void holarchy_close(Holarchy *h);

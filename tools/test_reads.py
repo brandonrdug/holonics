@@ -73,5 +73,26 @@ class Reads(unittest.TestCase):
         self.assertEqual(r["words"], 4)
 
 
+class AgainAndVoice(unittest.TestCase):
+    def test_a_rarer_word_said_every_fifty_words_comes_back_within_a_hundred(self):
+        common = [b"c%d" % (i % 7) for i in range(2000)]
+        write = [b"zebra" if i % 50 == 0 else common[i] for i in range(2000)]
+        self.assertEqual(rd.again(write, set(common)), [1000, 1000])
+        gone = rd.again([b"r%d" % (i % 600) for i in range(3000)], set())
+        self.assertEqual(gone, [0, 1000])            # every rarer word met again 600 words on: past a hundred, within a thousand
+
+    def test_a_voice_held_for_ten_stretches_carries_and_one_that_alternates_carries_against(self):
+        held = [b"she" if (i // 1000) % 2 and i % 10 == 0 else b"the" for i in range(20000)]
+        flip = [b"i" if (i // 100) % 2 and i % 10 == 0 else b"the" for i in range(20000)]
+        self.assertGreater(rd.voice(held)["SHE"], 800)
+        self.assertEqual(rd.voice(flip)["I"], -1000)
+        self.assertEqual(rd.voice(flip)["HE"], 0)    # a count that never varies carries nothing
+
+    def test_root_is_the_floor(self):
+        for n in range(0, 5000):
+            r = rd.root(n)
+            self.assertTrue(r * r <= n < (r + 1) * (r + 1), n)
+
+
 if __name__ == "__main__":
     unittest.main()

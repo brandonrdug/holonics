@@ -58,6 +58,17 @@ named in a tree of runs, is one symbol of the level above, a medium that hears u
 a unit and each level below spells it, following its parts without learning. The level above does not yet lend its expectation
 down while she listens.
 
+**Holds.** The medium's state is the nearest past, and each symbol overwrites it; what a passage is about, or whose voice it is,
+lies across more symbols than that. A hold ([`src/hold`](../src/hold/hold.h)) keeps a class across a stretch of the units level 1
+hears. Classes are split, never founded one stretch at a time: one class holds every stretch and splits in two where its stretches
+disagree by more than the split costs. A symbol pays for a share of its own on each side when Pearson's statistic of its 2 × 2
+table (this symbol or another, this side or the other) passes the binary places of the class's count, as fusion's test does;
+stretches move to the side that scores them better until none moves; the split stands when what the sides score above the class
+passes one place a stretch and, for each paying symbol, half the places of the count and one more. The stretch is the length whose
+splits pay most, among lengths doubling while two stretches are left, chosen again each time what she heard doubles. Writing,
+each port's drive is tilted by the held class's share of its unit over the ground's, and at a stretch's end the same carried
+remainder deals the next class by how often each followed the held one.
+
 **One moment.** Listening: the ports' flow is the guess (a hit where the world's symbol holds the most), the world's symbol's
 flow returns to the tubes and its counts along the active vertices, one context divides, and its port fires the faces. Writing: the
 same, except that the mouths' deal sets the symbol and nothing returns.
@@ -71,6 +82,7 @@ same, except that the mouths' deal sets the symbol and nothing returns.
 | Mouths | Sampling at temperature 1/2, the sampler an asymmetric numeral system's decoder (Duda 2009) | No draw and no seed: the decoder runs on the places its coder took in while she heard, one remainder for the ear and every mouth |
 | Levels | Harris segmentation by successor variety (1955), then a word-level n-gram model over the units | The cut is the level's own certainty halving, and every level is the same medium |
 | Fusion | ALERGIA (Carrasco and Oncina, 1994), CSSR (Shalizi), Myhill–Nerode minimization | The test is a description-length one, in binary places |
+| Holds | A mixture of unigram topics over fixed blocks, split divisively under a description-length stop, with a Markov chain over the blocks' topics; cache and trigger models (Kuhn and De Mori, 1990; Rosenfeld, 1996) | The block's length and the number of classes are what pays in binary places, and the next class is dealt by the mouth's remainder |
 
 ## Concepts not yet in the machine
 

@@ -129,7 +129,7 @@ static void run_world(void) {
     }
     printf("units heard=%zu L0_units=%zu L1_symbols=%zu L1_units=%zu cuts='%s' '%s'\n", len, h.lv[0].n_units, h.lv[1].m.n_ports,
            h.lv[1].n_units, shown[0], shown[1]);
-    for (size_t l = 0; l < h.n; l++) simplex_reset_wave(&h.lv[l].m), h.lv[l].at = 0, h.lv[l].held = 0;
+    holarchy_reset(&h);
     for (const char *c = "the dog "; *c; c++) holarchy_hear(&h, (unsigned char)*c);
     holarchy_close(&h);
     size_t sym[256], w = 0;
@@ -144,9 +144,55 @@ static void run_world(void) {
     holarchy_free(&h);
 }
 
+/* Two voices, in runs of three paragraphs of eight sentences. A sentence is the voice's ("i fed my cat." or "she fed her cat.") when a
+ * golden-section rotor (neighbouring Fibonacci numbers) is a multiple of three, and otherwise one both voices say ("the cow ran."),
+ * so the voice is not in the nearest past of most sentences: it holds across the paragraphs alone. Then what she writes after a
+ * prompt in each voice, with the class she holds. */
+static void run_voices(void) {
+    const char *who[2][2] = {{"i", "my"}, {"she", "her"}}, *verb[4] = {"saw", "fed", "met", "heard"};
+    const char *thing[4] = {"dog", "cat", "fox", "son"}, *both[4] = {"the cow ran.", "a bird sang.", "the sun set.", "it was late."};
+    size_t lo = 1, hi = 1, len = 0, cap = 192 * 8 * 24;
+    while (hi < 192 * 8) {
+        size_t c = lo + hi;
+        lo = hi, hi = c;
+    }
+    char *text = calloc(cap, 1);
+    for (size_t b = 0; b < 192; b++)
+        for (size_t i = 0; i < 8; i++) {
+            size_t g = (8 * b + i) * lo / hi, v = b / 3 % 2;
+            if (g % 3) len += (size_t)snprintf(text + len, cap - len, "%s ", both[(g + i) % 4]);
+            else len += (size_t)snprintf(text + len, cap - len, "%s %s %s %s. ", who[v][0], verb[g % 4], who[v][1], thing[(8 * b + i + g) % 4]);
+        }
+    Holarchy h;
+    holarchy_init(&h, 2);
+    for (size_t i = 0; i < len; i++) holarchy_hear(&h, (unsigned char)text[i]);
+    printf("voices heard=%zu L1_symbols=%zu span=%zu classes=%zu trans=", len, h.lv[1].m.n_ports, h.hold.span, h.hold.n_cls);
+    for (size_t c = 0; c < h.hold.n_cls; c++)
+        for (size_t d = 0; d < h.hold.n_cls; d++) printf("%s%zu", d ? " " : c ? "," : "", h.hold.trans[c * h.hold.n_cls + d]);
+    printf("\n");
+    const char *prompt[2] = {"i fed my cat. ", "she fed her cat. "};
+    for (size_t k = 0; k < 2; k++) {
+        holarchy_reset(&h);
+        for (const char *c = prompt[k]; *c; c++) holarchy_hear(&h, (unsigned char)*c);
+        holarchy_close(&h);
+        size_t sym[512], w = 0;
+        while (w < 200) {
+            size_t m = holarchy_write(&h, sym + w, 512 - w);
+            if (!m) break;
+            w += m;
+        }
+        char out[201] = {0};
+        for (size_t i = 0; i < w && i < 200; i++) out[i] = (char)sym[i];
+        printf("voices prompt='%s' held=%zu wrote='%s'\n", prompt[k], h.held, out);
+    }
+    holarchy_free(&h);
+    free(text);
+}
+
 /* A long free write for the reads (tools/reads.py): she hears the first n bytes, then the prompt "I was " (in capitals if the world
- * has no lowercase), and writes `count` symbols from the top level of `levels`, raw, on standard output. */
-static void run_free(const char *path, size_t n, size_t levels, size_t count) {
+ * has no lowercase), and writes `count` symbols from the top level of `levels`, raw, on standard output; with `hold` nought, writing
+ * holds no class. */
+static void run_free(const char *path, size_t n, size_t levels, size_t count, bool hold) {
     FILE *f = fopen(path, "rb");
     if (!f) fprintf(stderr, "holarchy: cannot open %s\n", path), exit(1);
     unsigned char *buf = malloc(n);
@@ -157,6 +203,31 @@ static void run_free(const char *path, size_t n, size_t levels, size_t count) {
     Holarchy h;
     holarchy_init(&h, levels);
     for (size_t i = 0; i < got; i++) holarchy_hear(&h, buf[i]);
+    size_t classes = h.hold.n_cls;
+    fprintf(stderr, "hold heard=%zu span=%zu classes=%zu surplus=%zu\n", h.hold.n_seq, h.hold.span, classes, h.hold.surplus >> 16);
+    for (size_t c = 0; c < classes; c++) { /* each class's eight most tilted symbols, spelled */
+        const Class *k = &h.hold.cls[c];
+        bool *shown = calloc(k->n_tilt + 1, sizeof *shown);
+        size_t runs = 0, stay = h.hold.trans[c * classes + c];
+        for (size_t d = 0; d < classes; d++) runs += h.hold.trans[c * classes + d];
+        fprintf(stderr, "class %zu followed=%zu stayed=%zu paying=%zu rest=%zu/100:", c, runs, stay, k->n_tilt, k->rest_num / (k->rest_den / 100 + 1));
+        for (size_t r = 0; r < 8 && r < k->n_tilt; r++) {
+            size_t best = NONE, key = 0;
+            for (size_t i = 0; i < k->n_tilt; i++) {
+                size_t kk = hold_lg(k->tilt[i].num) + ((size_t)SPAN_PLACES << 16) - hold_lg(k->tilt[i].den);
+                if (!shown[i] && (best == NONE || kk > key)) best = i, key = kk;
+            }
+            shown[best] = true;
+            size_t part[256], len = holarchy_spell(&h, 0, k->tilt[best].sym, part, 256);
+            fprintf(stderr, " '");
+            for (size_t i = 0; i < len && i < 256; i++) fputc((int)part[i], stderr);
+            fprintf(stderr, "' %zu/%zu", k->tilt[best].num / (k->tilt[best].den / 100 + 1), (size_t)100);
+        }
+        fprintf(stderr, "\n");
+        free(shown);
+    }
+    if (!hold) h.hold.n_cls = 0;
+    h.prompt_at = h.hold.n_seq;
     for (const char *p = "I was "; *p; p++) holarchy_hear(&h, (unsigned char)(!lower && *p >= 'a' && *p <= 'z' ? *p - 'a' + 'A' : *p));
     holarchy_close(&h);
     size_t sym[4096], w = 0;
@@ -165,13 +236,15 @@ static void run_free(const char *path, size_t n, size_t levels, size_t count) {
         if (!m) break;
         for (size_t i = 0; i < m && w < count; i++, w++) putchar((int)sym[i]);
     }
+    if (!hold) h.hold.n_cls = classes;
     holarchy_free(&h);
     free(buf);
 }
 
 int main(int argc, char **argv) {
     if (argc >= 6 && !strcmp(argv[1], "free")) {
-        run_free(argv[2], strtoull(argv[3], NULL, 10), strtoull(argv[4], NULL, 10), strtoull(argv[5], NULL, 10));
+        run_free(argv[2], strtoull(argv[3], NULL, 10), strtoull(argv[4], NULL, 10), strtoull(argv[5], NULL, 10),
+                 argc < 7 || strcmp(argv[6], "nohold"));
         return 0;
     }
     if (argc >= 4 && !strcmp(argv[1], "books")) {
@@ -179,5 +252,6 @@ int main(int argc, char **argv) {
         return 0;
     }
     run_world();
+    run_voices();
     return 0;
 }
