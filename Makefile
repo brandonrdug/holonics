@@ -22,7 +22,7 @@ KERNELS  := $(wildcard src/*/*.card.c)
 LIB      := $(wildcard src/*/*.c)
 HEADERS  := $(wildcard src/*/*.h)
 IMAGES   := $(addprefix build/card/,$(notdir $(KERNELS:.card.c=.ptx)))
-PROGRAMS := numbers simplex waves
+PROGRAMS := numbers simplex waves holarchy
 
 vpath %.card.c $(sort $(dir $(KERNELS)))
 
@@ -55,6 +55,9 @@ check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) card
 	build/sanitized/simplex | diff - reference/SIMPLEX.txt
 	build/simplex card=here | diff - reference/SIMPLEX.txt
 	build/sanitized/simplex card=here | diff - reference/SIMPLEX.txt
+	python3 -I reference/holarchy.py | diff - reference/HOLARCHY.txt
+	build/holarchy | diff - reference/HOLARCHY.txt
+	build/sanitized/holarchy | diff - reference/HOLARCHY.txt
 
 check-card: build/numbers build/simplex card
 	build/numbers card | diff - reference/NUMBERS.txt

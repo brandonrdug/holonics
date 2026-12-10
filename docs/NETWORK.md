@@ -18,7 +18,8 @@ that derives those lines first.
 | `planes` | Values held bit-sliced: plane k holds place k of 64 values on the processor, 32 on a warp. Add, compare and release run on every lane at once. | Carry as a boundary step, a + b = (a XOR b) + 2(a AND b) (Kogge and Stone; Brent and Kung) | `programs/numbers.c` |
 | `card` | The card's half: the driver opened at run time, memory, copies that wait or do not, launches, and the stand-in that runs each kernel's C on the processor (`card=here`), so the card's lines are checked on any machine. | | `simplex` |
 | `cores` | A crew of threads, one pinned to each physical core, that runs a phase's parts at once, each part owning what it touches. | Bulk-synchronous phases (Valiant) | nothing yet |
-| `simplex` | The medium: the complex of contexts, its counts of counts, the wave, division and fusion, the dealer at the mouths, and the face sweep on the card. | Interpolated Kneser-Ney over a data-grown context set; ALERGIA's fold for fusion; sigma-delta at the mouths | `programs/simplex.c` |
+| `simplex` | The medium: the complex of contexts, its counts of counts, the wave, division and fusion, the writer's one carried remainder at the mouths, and the face sweep on the card. | Interpolated Kneser-Ney over a data-grown context set; ALERGIA's fold for fusion; a golden-section sequence at the mouths | `holarchy`, `programs/simplex.c`, `programs/waves.c` |
+| `holarchy` | Levels of the medium: a unit of a level ends where its certainty halves and is one symbol of the level above; the units named in a tree of runs; writing dealt by the top level and spelled down. | Harris segmentation (1955); hierarchical context models | `programs/holarchy.c` |
 
 ## The two media
 

@@ -239,7 +239,7 @@ void simplex_init(Simplex *s, Card *card) {
 
 void simplex_free(Simplex *s) {
     card_release_bufs(s);
-    free(s->port_sym), free(s->port_v), free(s->port_owed);
+    free(s->port_sym), free(s->port_v);
     free(s->v), free(s->v_wave), free(s->prev_wave);
     free(s->e_dst), free(s->e_c);
     free(s->face), free(s->f_u0), free(s->f_u1), free(s->f_tgt);
@@ -254,7 +254,7 @@ void simplex_free(Simplex *s) {
 void simplex_reset_wave(Simplex *s) {
     bf_clear(&s->act_v), bf_clear(&s->prev_act_v);
     if (s->n_v) memset(s->v_wave, 0, s->n_v * sizeof *s->v_wave), memset(s->prev_wave, 0, s->n_v * sizeof *s->prev_wave);
-    if (s->n_ports) memset(s->port_owed, 0, s->n_ports * sizeof *s->port_owed);
+    s->phase = 0;
     s->act_len = s->prev_len = 0;
 }
 
@@ -264,18 +264,17 @@ size_t simplex_canon(const Simplex *s, size_t v) {
 }
 
 size_t simplex_ensure_port(Simplex *s, size_t sym) {
+    if (sym < s->n_ports && s->port_sym[sym] == sym) return sym; /* symbols named in the order first heard are their own ports */
     for (size_t p = 0; p < s->n_ports; p++)
         if (s->port_sym[p] == sym) return p;
     size_t p = s->n_ports++;
     if (s->n_ports > s->port_cap) {
-        size_t old_cap = s->port_cap, new_cap = room_past(s->n_ports);
+        size_t new_cap = room_past(s->n_ports);
         s->port_sym = resized(s->port_sym, new_cap, sizeof *s->port_sym);
         s->port_v = resized(s->port_v, new_cap, sizeof *s->port_v);
-        s->port_owed = resized(s->port_owed, new_cap, sizeof *s->port_owed);
-        memset(s->port_owed + old_cap, 0, (new_cap - old_cap) * sizeof *s->port_owed);
         s->port_cap = new_cap;
     }
-    s->port_sym[p] = sym, s->port_v[p] = new_vertex(s, V_PORT, 1), s->port_owed[p] = (Owed){0, 0};
+    s->port_sym[p] = sym, s->port_v[p] = new_vertex(s, V_PORT, 1);
     if (s->n_ports > s->scratch_ports) {
         size_t ncap = room_past(s->n_ports), old = s->scratch_ports;
         s->flow = resized(s->flow, ncap, sizeof *s->flow);
@@ -530,23 +529,37 @@ size_t simplex_step(Simplex *s, size_t world_sym) {
         divide(s, y);
     } else {
         if (!s->n_ports) return NONE;
-        size_t *got = nought(s->n_ports, sizeof *got);
         size_t *drive = nought(s->n_ports, sizeof *drive);
         for (size_t p = 0; p < s->n_ports; p++) {
             size_t f = s->flow[p] >> (SPAN_PLACES >> 1 >> 1);
             drive[p] = f * f;
         }
-        simplex_deal(got, 1, drive, s->port_owed, s->n_ports);
+        y = simplex_pick(s, drive);
         free(drive);
-        for (size_t p = 0; p < s->n_ports && y == NONE; p++)
-            if (got[p]) y = p;
-        free(got);
         said = s->port_sym[y];
     }
 
     hop(s, y);
     s->steps++;
     return said;
+}
+
+size_t simplex_pick(Simplex *s, const size_t *drive) {
+    size_t total = 0, a = 1, b = 1, shift = 0, run = 0;
+    for (size_t p = 0; p < s->n_ports; p++) total = sum(total, drive[p], "the drives");
+    while (b < s->wave) {
+        size_t c = sum(a, b, "a Fibonacci number");
+        a = b, b = c;
+    }
+    s->phase = (s->phase + product(a, s->wave, "the golden section") / b) % s->wave;
+    if (!total) return 0;
+    while ((total >> shift) >> (SPAN_PLACES >> 1)) shift++;
+    size_t at = product(s->phase, total >> shift, "the remainder's place") / s->wave;
+    for (size_t p = 0; p < s->n_ports; p++) {
+        run += drive[p];
+        if (at < run >> shift) return p;
+    }
+    return s->n_ports - 1;
 }
 
 void simplex_follow(Simplex *s, size_t sym) {
