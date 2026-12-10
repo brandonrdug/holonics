@@ -18,40 +18,40 @@ This section is the one place the state is kept; it is rewritten in place.
   vertices count the distinct deeper contexts a symbol came through (counts of counts); a pulse of 2^32 runs from the deepest
   context to the ground, each junction holding what its tube has learned, and the ports hold all that entered. Twin: interpolated
   Kneser-Ney over unbounded contexts, in integers. A pure-integer reference derives its test lines first and the C prints them.
-- **On clean text** (5.3 MB of LibriSpeech transcripts) she names the next letter 59.4 times in a hundred and spends 1.85 bits a
-  letter, in 45 seconds on one core (xz 2.27; the most frequent successor after six letters names 58.5).
+- **On web prose** (mixed case: answers, articles, papers), one core, bits a letter beside PPMd of order 32, xz and zstd: 32 MB
+  1.933 (1.934, 2.142, 2.188) in 94 s; 256 MB 1.765 (1.783, 2.024, 2.041) in 22 minutes and 7 GB.
 - **Tubes.** When the world's symbol comes, its flow returns along the junctions it came through and credits each class of
   junction with what it gave against what reached it: the first part of the theory in the medium that its twin lacks.
-- **Her writes** are words in runs of a clause, with no letter junk, since December 10. Until then each mouth carried its own debt
-  from moment to moment, and a letter rare everywhere fired wherever its debt came due ("FIORLY /EWBS EVEN RIREO/GRAEUHSOME DTH").
-  Now one carried remainder serves every mouth, so what fires answers to the moment, and which mouth fires is a division of that
-  remainder that keeps its quotient and its remainder: hearing pushes the world's places into it, writing draws them back, and the
-  two are one map crossed two ways, exactly (a held line pushes 4,096 symbols in and draws them back). (Stepped by the golden
-  section instead, it had no places to spend and she retraced about 37,000 letters; now 398,779 of 400,000 windows of 30 letters
-  differ.) On the transcripts, after "I WAS ": "ONE OF THE BOY'S FATHER CAME INTO MY POSITION THAT IF I COULD TAKE A WHOLE
-  FAMILIES OF TWO THE GUARDS SEIZING WITH THE MORNING THE FANCIED AND EVEN IF IT HAD BEEN HER OWN EARLY IN THE MORNING". Her
-  longest run copied from what she heard is 20 to 37 letters in 300. On 2 MB of Python she writes
-  indented lines of Python that compute nothing; on 2 MB of the research logs she writes in their voice. Twin: a Kneser-Ney letter
-  model sampled at temperature 1/2 by an asymmetric numeral system's decoder.
+- **Her writes** are words in runs of a clause since December 10. Until then each mouth carried its own debt from moment to moment,
+  and a letter rare everywhere fired wherever its debt came due ("FIORLY /EWBS EVEN RIREO/GRAEUHSOME DTH"). Now one carried
+  remainder serves every mouth, so what fires answers to the moment, and which mouth fires is a division of that remainder that
+  keeps its quotient and its remainder: hearing pushes the world's places into it, writing draws them back, and the two are one map
+  crossed two ways, exactly (a held line pushes 4,096 symbols in and draws them back). On LibriSpeech transcripts, after "I WAS ":
+  "ONE OF THE BOY'S FATHER CAME INTO MY POSITION THAT IF I COULD TAKE A WHOLE FAMILIES OF TWO THE GUARDS SEIZING WITH THE MORNING
+  THE FANCIED AND EVEN IF IT HAD BEEN HER OWN EARLY IN THE MORNING". Her longest run copied from what she heard is 20 to 37 letters
+  in 300. On 2 MB of Python she writes indented lines of Python that compute nothing; on 2 MB of the research logs she writes in
+  their voice. Twin: a Kneser-Ney letter model sampled at temperature 1/2 by an asymmetric numeral system's decoder.
 - **What her words know of each other** ([`tools/reads.py`](tools/reads.py), on a free write of 400,000 letters after 2 MB of
   transcripts, in millibits above an orderless floor): a word tells the next 666 (the world's 400), the fourth 11 (13), and from the
   sixth on nothing, where the world's still tell 6 at sixteen words and 3 at sixty-four. Written from the level above she binds
   neighbours harder still (941) and knows nothing past six either. Nothing in her holds what a stretch is about.
-- **Holds** ([`src/hold`](src/hold/hold.h)). A class kept across a stretch of the units level 1 hears: one class holds every
-  stretch and splits where a split pays in binary places, and the stretch is the length whose splits pay most. On 2 MB of
-  transcripts it keeps stretches of 8,192 units and 32 classes, nearly each a book: "MATTHEW, MARILLA, MISSUS RACHEL", "WENDY",
-  "D'ARTAGNAN, MUSKETEERS, GUARDSMEN". Writing 400,000 letters with the class held (twin: a unigram mixture over blocks with a
-  Markov chain over their classes), beside the same writer without it: how much a hundred words' count of SHE goes with the next
-  hundred's rises from 67 to 268 thousandths (the world's 586), HE from 22 to 108 (537); I and YOU stay near nought, and what her
-  words know past six words stays nought. Her rarer words come back within a hundred words 15 times in a thousand, as often as in
-  her words reordered (12); the world's 172 (7). A class that also counts what she wrote in its stretch brings them back (337,
-  reordered 165) by repeating her phrases ("THE OTHER TWO", "THE OTHER SIDE OF THE KOLOCHA"), and is not kept. A book is the scale
-  that pays most here; a voice and a paragraph lie below it, in classes not yet held.
-- **Levels** ([`src/holarchy`](src/holarchy/holarchy.h)). A unit ends where its level's certainty halves, and a medium above
-  hears units as symbols. On text she has not heard the units are words and morphemes: "|AND |HIS |SH|ARP |FACE |ALMOST |PALE",
-  "|re|ason|ing |is |re|lation|al". Writing from the level above (twin: word-level Kneser-Ney over Harris's units) is no better
-  than the letters alone, copies longer runs (to 40 letters on the transcripts, 74 on Python), and takes 9 minutes for 5 MB, as
-  the level above deals over all its 116,645 units each moment. Not built: the level above lending its expectation down.
+- **Holds** ([`src/hold`](src/hold/hold.h)). A class kept across a stretch of the units level 1 hears: one class holds every stretch
+  and splits where a split pays in binary places, and the stretch is the length whose splits pay most. On 2 MB of transcripts it
+  keeps stretches of 8,192 units and 32 classes, nearly each a book: "MATTHEW, MARILLA, MISSUS RACHEL", "WENDY", "D'ARTAGNAN,
+  MUSKETEERS, GUARDSMEN". Writing 400,000 letters with the class held (twin: a unigram mixture over blocks with a Markov chain over
+  their classes), beside the same writer without it: how much a hundred words' count of SHE goes with the next hundred's rises from
+  67 to 268 thousandths (the world's 586), HE from 22 to 108 (537); I and YOU stay near nought, and what her words know past six
+  words stays nought. Her rarer words come back within a hundred words 15 times in a thousand, as often as in her words reordered
+  (12); the world's 172 (7). A class that also counts what she wrote in its stretch brings them back (337, reordered 165) by
+  repeating her phrases, and is not kept. A book is the scale that pays most here; a voice and a paragraph lie below it, in classes
+  not yet held.
+- **Levels** ([`src/holarchy`](src/holarchy/holarchy.h)). A unit ends where its level's certainty halves, and a medium above hears
+  units as symbols. On text she has not heard the units are words and morphemes: "|re|ason|ing |is |re|lation|al". Writing from the
+  level above (twin: word-level Kneser-Ney over Harris's units) is no better than the letters alone and copies longer runs (91
+  letters at 32 MB). Two levels hear 32 MB in 5 minutes, 2 GB. **Stretches** of the units each level above the bottom last heard (4,
+  16, 64, ...) are junctions whose tubes learn their weight: level 1 spends 4.0% fewer bits on units it knew at 32 MB. They hold
+  what she heard, not her unlearned writes, so her rarer words still come back no more than chance. Not built: the level above
+  lending its expectation down, and writing there costing what is active.
 - **Fusion** (a description-length test that glues contexts with one future) glues "th" and "wh" on a small world; run on the
   stream it lowers her by 9 to 17 points, as gluing breaks the nesting the pulse runs down.
 - **The card** holds only the face sweep, slower at this size than the core it mirrors; its own part, dense sweeps over many
