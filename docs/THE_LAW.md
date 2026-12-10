@@ -60,7 +60,8 @@ same, except that the mouths' deal sets the symbol and nothing returns.
 
 ## Concepts not yet in the machine
 
-- **Faces as shears.** A heard symbol as an integer 2 × 2 matrix of determinant one written in L and R; her passage as a point on
+- **Faces as shears.** Built for the senses only as residual towers: a level guesses by the shear (x', x) → (x', x − x') taken
+  k times, or by a learned one (`programs/senses.c`, README). Not built: a heard symbol as an integer 2 × 2 matrix of determinant one written in L and R; her passage as a point on
   the Farey line, Euclid's algorithm giving the faces back; charts of that point (the tree, the line, the primes), glued by the
   Chinese remainder theorem. *Twin:* transfer matrices; fractal prediction machines (Tiňo and Dorffner).
 - **Cells and membranes.** Farey intervals that divide at the mediant where disagreement lasts and fuse where it does not, and

@@ -38,9 +38,16 @@ This section is the one place the state is kept; it is rewritten in place.
   next.
 - **The card** holds only the face sweep, and at this size it is slower than the core it mirrors. Its own part (a dense sweep
   over many passages or many candidates at once) is not built.
-- **Next:** clean data and the senses. On LibriSpeech's read speech with its transcripts, and on MNIST, no context repeats exactly
-  and a near value is nearly right, which a context tree cannot use: the medium is given places on intervals and flow that diffuses
-  between neighbours, judged against linear prediction (FLAC spends 9.07 bits a sample there) and the context tree.
+- **Sound and sight** ([`programs/senses.c`](programs/senses.c)). A tower of shears: each level guesses the next place by a
+  shear (differences for sound; the left, upper, plane and median neighbours for pixels; and a learned shear whose weights are pairs
+  of counts moved by the returning residual), its medium hears the residual's coarse place (binary places and direction), and the
+  levels are mixed by fading tubes. On eight LibriSpeech speakers (1.63 million samples) she spends 8.77 bits a sample where FLAC
+  spends 9.33; on 2,000 MNIST digits, each level also hearing what it heard one row up, 1.26 bits a pixel where the context tree
+  spends 1.39 and xz 1.42. On the LibriSpeech transcripts (5.3 MB of clean text) the text medium spends 1.85 bits a letter (xz
+  2.27) and names 59.4 in a hundred (order-6 table 58.5).
+- **Her writing in the senses fails.** Her sound is speech-like for a fraction of a second, then walks to the rail: nothing pulls
+  a written signal back. Her digits are nearly blank (86 lit pixels of 6,272): nothing tells her where in the square she is.
+  Next: tension in the medium and place in the frame, then one stream of sound with its transcript.
 - **Retired on December 9:** the ring step and the Witten-Bell machine (whole at `afa50c33`); the Rust machines on December 7
   (`8d019d50`), the older of which wrote 93 of 96 two-digit sums and no prose.
 - **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem. Of 177 of its strongest theorems on

@@ -134,6 +134,9 @@ size_t simplex_ensure_port(Simplex *s, size_t sym);
  * when listening, the symbol dealt when writing. */
 size_t simplex_step(Simplex *s, size_t world_sym);
 
+/* The boundary set by another part of her: the symbol moves the medium on as a heard one would, and nothing learns. */
+void simplex_follow(Simplex *s, size_t sym);
+
 /* Fusion: glue face vertices whose futures one class describes more cheaply than two (Pearson's statistic against the description
  * cost of the second class's free counts), recursively over their extensions. Returns how many were glued. */
 size_t simplex_quotient(Simplex *s);
