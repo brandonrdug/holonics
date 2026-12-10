@@ -4,7 +4,7 @@
 This is not the library. It states the one step the slow, obvious way, as src/simplex/simplex.h describes it: the complex of
 contexts (the ground, a port a symbol, a vertex a face), the counts of counts that return along the active vertices, the wave that
 passes from the deepest active vertex to the ground to every port, one context divided a symbol heard, mouths that fire on a
-coincidence, one a moment by the writer's one carried remainder, and fusion that folds whole futures. Every quantity is a whole number.
+coincidence, one a moment by a division of her one carried remainder, and fusion that folds whole futures. Every quantity is a whole number.
 """
 
 PLACES = 64             # a span's binary places on the processor
@@ -19,7 +19,7 @@ class Medium:
         self.faces = []                     # [u0, u1, target]
         self.tally = []                     # per depth: [edges holding one count, edges holding two]
         self.port_sym, self.port_v = [], []
-        self.phase = 0                      # the writer's one carried remainder, a place on a circle of W
+        self.remainder, self.places = 0, []  # her one carried remainder, a whole number: its top span, and the half spans below
         self.flow_now = []
         self.act, self.prev = [], []
         self.chain, self.chain_in = [], []
@@ -191,24 +191,36 @@ class Medium:
         self.edges[vd].append(e)
         self.count_up(vd, e)
 
+    def take(self, lo, arc, round_):
+        """The world's symbol pushed into the carried remainder: the inverse of the mouth's division."""
+        if not arc:
+            return
+        half = PLACES // 2
+        while self.remainder // arc >= ((1 << PLACES) - 1) // round_:
+            self.places.append(self.remainder & ((1 << half) - 1))
+            self.remainder >>= half
+        self.remainder = (self.remainder // arc) * round_ + lo + self.remainder % arc
+
     def pick(self, drive):
-        """The drives laid end to end on a circle of W; the one carried remainder steps round it by the golden section, a / b for
-        the first Fibonacci number b at or above W, and the port it falls in fires."""
-        a, b = 1, 1
-        while b < WAVE:
-            a, b = b, a + b
-        self.phase = (self.phase + a * WAVE // b) % WAVE
+        """The drives laid end to end as arcs that tile a circle; the carried remainder is divided by the circle, the arc that holds
+        what is left over fires, and quotient and remainder are both kept. Half spans come back from below as room is left."""
         total = sum(drive)
         if not total:
             return 0
-        shift = 0
-        while (total >> shift) >> (PLACES // 2):
+        shift, half = 0, PLACES // 2
+        while (total >> shift) >> half:
             shift += 1
-        at, run = self.phase * (total >> shift) // WAVE, 0
+        round_ = total >> shift
+        r, run, lo = self.remainder % round_, 0, 0
         for p, d in enumerate(drive):
             run += d
-            if at < run >> shift:
+            hi = run >> shift
+            if r < hi:
+                self.remainder = (hi - lo) * (self.remainder // round_) + (r - lo)
+                while not self.remainder >> half and self.places:
+                    self.remainder = self.remainder << half | self.places.pop()
                 return p
+            lo = hi
         return len(drive) - 1
 
     def step(self, sym=None):
@@ -220,6 +232,7 @@ class Medium:
             y = self.ensure_port(sym)
             if len(self.port_sym) > np:
                 flow.append(0)
+            self.take(sum(flow[:y]), flow[y], sum(flow))
             said = self.port_sym[best] if best is not None else None
             if self.steps:
                 self.heard += 1
@@ -249,7 +262,6 @@ class Medium:
 
     def reset_wave(self):
         self.act, self.prev = [], []
-        self.phase = 0
 
     # Fusion.
 

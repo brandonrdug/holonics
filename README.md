@@ -24,11 +24,14 @@ This section is the one place the state is kept; it is rewritten in place.
   junction with what it gave against what reached it: the first part of the theory in the medium that its twin lacks.
 - **Her writes** are words in runs of a clause, with no letter junk, since December 10. Until then each mouth carried its own debt
   from moment to moment, and a letter rare everywhere fired wherever its debt came due ("FIORLY /EWBS EVEN RIREO/GRAEUHSOME DTH").
-  Now one carried remainder, stepping round a circle by its golden section, serves every mouth, so what fires answers to the
-  moment. On the transcripts, after "I WAS ": "IN SIGHT/THE MAN WENT ON THE CONTRARY IN EVERY HOUR OF THE DAY HE TRIED TO MARRY
-  HIM THERE SLOWLY TOWARD THE LOW HE LOOKED AT THE YOUNG MAN FOR THAT I SHOULD BE HAPPY". Her longest run copied from what she
-  heard is 25 to 35 letters in 300. On 2 MB of Python she writes indented lines of Python that compute nothing; on 2 MB of the
-  research logs she writes in their voice. Twin: a Kneser-Ney letter model sampled at temperature 1/2.
+  Now one carried remainder serves every mouth, so what fires answers to the moment, and which mouth fires is a division of that
+  remainder that keeps its quotient and its remainder: hearing pushes the world's places into it, writing draws them back, and the
+  two are one map crossed two ways. (Stepped by the golden section instead, it had no places to spend and she retraced about
+  37,000 letters; now 399,010 of 400,000 windows of 30 letters differ.) On the transcripts, after "I WAS ": "EACH KIND AND HEART
+  AND TOLD THE HEAT OF FROM THE POPULACE UDO INTRINSIC IS PORT OF HIS SHARP SHALL I GO NOW AND THEN HE GOT ONE OF THE THIEVES HER
+  DEAD HALF THE MAIN THING". Her longest run copied from what she heard is 20 to 35 letters in 300. On 2 MB of Python she writes
+  indented lines of Python that compute nothing; on 2 MB of the research logs she writes in their voice. Twin: a Kneser-Ney letter
+  model sampled at temperature 1/2 by an asymmetric numeral system's decoder.
 - **Levels** ([`src/holarchy`](src/holarchy/holarchy.h)). A unit ends where its level's certainty halves, and a medium above
   hears units as symbols. On text she has not heard the units are words and morphemes: "|AND |HIS |SH|ARP |FACE |ALMOST |PALE",
   "|re|ason|ing |is |re|lation|al". Writing from the level above (twin: word-level Kneser-Ney over Harris's units) is no better

@@ -248,13 +248,13 @@ void simplex_free(Simplex *s) {
     free(s->tube);
     bf_free(&s->act_v), bf_free(&s->prev_act_v), bf_free(&s->seen);
     free(s->act_list), free(s->prev_list), free(s->chain), free(s->chain_in), free(s->flow);
+    free(s->places);
     memset(s, 0, sizeof *s);
 }
 
 void simplex_reset_wave(Simplex *s) {
     bf_clear(&s->act_v), bf_clear(&s->prev_act_v);
     if (s->n_v) memset(s->v_wave, 0, s->n_v * sizeof *s->v_wave), memset(s->prev_wave, 0, s->n_v * sizeof *s->prev_wave);
-    s->phase = 0;
     s->act_len = s->prev_len = 0;
 }
 
@@ -506,6 +506,18 @@ static void hop(Simplex *s, size_t y) {
     for (size_t i = 0; i < s->prev_len; i++) s->prev_wave[s->prev_list[i]] = 0;
 }
 
+/* The world's symbol pushed into the carried remainder: the inverse of the mouth's division (simplex_pick). */
+static void remainder_hear(Simplex *s, size_t lo, size_t arc, size_t round) {
+    if (!arc) return;
+    while (s->remainder / arc >= SIZE_MAX / round) {
+        s->places = room_for(s->places, &s->places_cap, s->n_places + 1, sizeof *s->places);
+        s->places[s->n_places++] = (word)(s->remainder & (((size_t)1 << (SPAN_PLACES >> 1)) - 1));
+        s->remainder >>= SPAN_PLACES >> 1;
+    }
+    s->remainder = sum(product(s->remainder / arc, round, "the remainder widened"), sum(lo, s->remainder % arc, "the place in the arc"),
+                       "the remainder");
+}
+
 size_t simplex_step(Simplex *s, size_t world_sym) {
     simplex_flow(s);
     size_t best_p = NONE;
@@ -517,6 +529,12 @@ size_t simplex_step(Simplex *s, size_t world_sym) {
         size_t old_ports = s->n_ports;
         y = simplex_ensure_port(s, world_sym);
         if (s->n_ports > old_ports) s->flow[y] = 0;
+        size_t lo = 0, round = 0;
+        for (size_t p = 0; p < s->n_ports; p++) {
+            if (p == y) lo = round;
+            round = sum(round, s->flow[p], "the flow");
+        }
+        remainder_hear(s, lo, s->flow[y], round);
         said = best_p != NONE ? s->port_sym[best_p] : NONE;
         if (s->steps) {
             s->heard++;
@@ -545,21 +563,22 @@ size_t simplex_step(Simplex *s, size_t world_sym) {
 }
 
 size_t simplex_pick(Simplex *s, const size_t *drive) {
-    size_t total = 0, a = 1, b = 1, shift = 0, run = 0;
+    size_t total = 0, shift = 0, run = 0, lo = 0, hi = 0, y = 0;
     for (size_t p = 0; p < s->n_ports; p++) total = sum(total, drive[p], "the drives");
-    while (b < s->wave) {
-        size_t c = sum(a, b, "a Fibonacci number");
-        a = b, b = c;
-    }
-    s->phase = (s->phase + product(a, s->wave, "the golden section") / b) % s->wave;
     if (!total) return 0;
     while ((total >> shift) >> (SPAN_PLACES >> 1)) shift++;
-    size_t at = product(s->phase, total >> shift, "the remainder's place") / s->wave;
-    for (size_t p = 0; p < s->n_ports; p++) {
-        run += drive[p];
-        if (at < run >> shift) return p;
+    size_t round = total >> shift, r = s->remainder % round;
+    for (y = 0; y < s->n_ports; y++) {
+        run += drive[y];
+        hi = run >> shift;
+        if (r < hi) break;
+        lo = hi;
     }
-    return s->n_ports - 1;
+    if (y == s->n_ports) return s->n_ports - 1;
+    s->remainder = sum(product(hi - lo, s->remainder / round, "the remainder narrowed"), r - lo, "the remainder");
+    while (!(s->remainder >> (SPAN_PLACES >> 1)) && s->n_places)
+        s->remainder = s->remainder << (SPAN_PLACES >> 1) | s->places[--s->n_places];
+    return y;
 }
 
 void simplex_follow(Simplex *s, size_t sym) {
