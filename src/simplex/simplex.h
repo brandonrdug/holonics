@@ -25,7 +25,9 @@
  * active vertices (the counts above), and divides one context: the shallowest of two moments ago not yet followed by the last
  * symbol is extended by it, one face a symbol heard. Writing: nothing is clamped, and nothing learns. A mouth fires on a coincidence,
  * as a face does: its drive is the flow met by itself, f^2, and one mouth fires a moment (simplex_pick), with no draw and no pick of
- * the most. Plain twin: sampling at temperature 1/2, with a golden-section sequence where a sampler draws.
+ * the most. Which mouth is a division of her one carried remainder, the whole number the world pushed in as she heard: hearing and
+ * writing are one map crossed two ways. Plain twin: sampling at temperature 1/2, with an asymmetric numeral system's decoder (Duda)
+ * run on what its coder took in where a sampler draws.
  */
 #ifndef SIMPLEX_H
 #define SIMPLEX_H
@@ -104,7 +106,9 @@ typedef struct {
     size_t *flow, scratch_ports;
 
     size_t steps, heard, hits, births, quotients;
-    size_t phase; /* the writer's one carried remainder, a place on a circle of W */
+    size_t remainder;            /* her one carried remainder, a whole number from one pulse up: its top span */
+    word *places;                /* and the places below it, a half span each, the latest on top */
+    size_t n_places, places_cap;
     size_t captured_hi, captured_lo; /* the world's symbol's flow summed over what she heard, as hi W + lo */
 
     Card *card;
@@ -144,10 +148,17 @@ size_t simplex_quotient(Simplex *s);
 /* The ports' flow (sums to W) for the active vertices as they stand. */
 void simplex_flow(Simplex *s);
 
-/* The writer's choice of one port. The drives are laid end to end and scaled to a circle of W; the medium's one carried remainder
- * steps round that circle by its golden section and the port it falls in fires. No port is owed anything from one moment to the next,
- * so what fires answers to this moment's drives alone; over moments with the same drives each port fires in its share, since the
- * golden section, whose continued fraction is all ones (the Fibonacci ratios), keeps the steps out of step with any period. */
+/* The mouth: one map on her carried remainder x, crossed one way to write and the other to hear. The drives are laid end to end
+ * as arcs that tile a circle of exactly W places (each running sum taken to its place in W).
+ *     write (pick):     r = x mod W,  y = the arc [lo, lo + a) that holds r,  x <- a (x div W) + (r - lo)
+ *     hear y (take):    x <- (x div a) W + lo + (x mod a)
+ * x starts at one pulse W. Its top span is in a register and the half spans below it on a stack: taking, a half span leaves
+ * first when x div W has reached a, and picking, one returns when x has fallen below W. So x stays at or above W while anything
+ * is beneath it, each take is undone exactly by the pick under the same drives, and symbols taken come back last first with x
+ * where it began (the program's `mouth` line). Each port fires in its share; nothing is owed between moments, nothing is drawn
+ * and nothing strides. Below one pulse with nothing beneath there is nothing left to choose with, and the most driven port
+ * fires. simplex_step takes the world's symbol under the flow, and picks under the flow met by itself. */
 size_t simplex_pick(Simplex *s, const size_t *drive);
+void simplex_take(Simplex *s, const size_t *drive, size_t y);
 
 #endif

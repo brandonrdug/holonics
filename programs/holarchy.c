@@ -144,7 +144,36 @@ static void run_world(void) {
     holarchy_free(&h);
 }
 
+/* A long free write for the reads (tools/reads.py): she hears the first n bytes, then the prompt "I was " (in capitals if the world
+ * has no lowercase), and writes `count` symbols from the top level of `levels`, raw, on standard output. */
+static void run_free(const char *path, size_t n, size_t levels, size_t count) {
+    FILE *f = fopen(path, "rb");
+    if (!f) fprintf(stderr, "holarchy: cannot open %s\n", path), exit(1);
+    unsigned char *buf = malloc(n);
+    size_t got = buf ? fread(buf, 1, n, f) : 0;
+    fclose(f);
+    bool lower = false;
+    for (size_t i = 0; i < got && !lower; i++) lower = buf[i] >= 'a' && buf[i] <= 'z';
+    Holarchy h;
+    holarchy_init(&h, levels);
+    for (size_t i = 0; i < got; i++) holarchy_hear(&h, buf[i]);
+    for (const char *p = "I was "; *p; p++) holarchy_hear(&h, (unsigned char)(!lower && *p >= 'a' && *p <= 'z' ? *p - 'a' + 'A' : *p));
+    holarchy_close(&h);
+    size_t sym[4096], w = 0;
+    while (w < count) {
+        size_t m = holarchy_write(&h, sym, sizeof sym / sizeof *sym);
+        if (!m) break;
+        for (size_t i = 0; i < m && w < count; i++, w++) putchar((int)sym[i]);
+    }
+    holarchy_free(&h);
+    free(buf);
+}
+
 int main(int argc, char **argv) {
+    if (argc >= 6 && !strcmp(argv[1], "free")) {
+        run_free(argv[2], strtoull(argv[3], NULL, 10), strtoull(argv[4], NULL, 10), strtoull(argv[5], NULL, 10));
+        return 0;
+    }
     if (argc >= 4 && !strcmp(argv[1], "books")) {
         run_books(argv[2], strtoull(argv[3], NULL, 10), argc >= 5 ? strtoull(argv[4], NULL, 10) : 2);
         return 0;

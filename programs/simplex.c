@@ -126,6 +126,37 @@ static void run_copy_stream(Card *card) {
     simplex_free(&s);
 }
 
+/* 6. The mouth: symbols pushed in under drives that change each moment come back under the same drives, last first, and the
+ * remainder ends where it began. Then the edge of a half span, where a place could be drawn back one symbol too soon. */
+static void run_mouth(Card *card) {
+    enum { PORTS = 5, HEARD = 4096 };
+    Simplex s;
+    simplex_init(&s, card);
+    for (size_t p = 0; p < PORTS; p++) (void)simplex_ensure_port(&s, p);
+    size_t drive[PORTS], *heard = calloc(HEARD, sizeof *heard), began = s.remainder, exact = 1;
+    for (size_t pass = 0; pass < 2; pass++)
+        for (size_t i = 0; i < HEARD; i++) {
+            size_t t = pass ? HEARD - 1 - i : i, k = (1 + t % 7) * (t % 4 == 3 ? s.wave >> 3 : 1);
+            for (size_t p = 0; p < PORTS; p++) {
+                size_t b = 1 + (t * (2 * p + 3) + 5 * p) % 61;
+                drive[p] = (t + 2 * p) % 7 ? b * b * k : 0;
+            }
+            size_t y = (t * 7 + 3) % PORTS;
+            while (!drive[y]) y = (y + 1) % PORTS;
+            if (!pass) heard[t] = y, simplex_take(&s, drive, y);
+            else exact &= simplex_pick(&s, drive) == heard[t];
+            if (!pass && i == HEARD - 1) printf("mouth heard=%d places=%zu ", HEARD, s.n_places);
+        }
+    exact &= s.remainder == began && !s.n_places;
+    size_t edge = 10 * (s.wave - 1), at_edge[PORTS] = {10, s.wave - 10};
+    s.remainder = edge;
+    simplex_take(&s, at_edge, 0), simplex_take(&s, at_edge, 1);
+    size_t first = simplex_pick(&s, at_edge), second = simplex_pick(&s, at_edge);
+    printf("exact=%zu edge=%d\n", exact, first == 1 && second == 0 && s.remainder == edge && !s.n_places);
+    free(heard);
+    simplex_free(&s);
+}
+
 /* 5. The tubes: a sentence heard six times, and what the world's returning flow has credited the junctions' classes with. */
 static void run_tubes(Card *card) {
     Simplex s;
@@ -273,6 +304,7 @@ int main(int argc, char **argv) {
         run_quotient_rg(card);
         run_copy_stream(card);
         run_tubes(card);
+        run_mouth(card);
     }
 
     if (card) card_close(card);

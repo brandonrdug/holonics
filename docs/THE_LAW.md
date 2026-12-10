@@ -36,10 +36,16 @@ for the weights of a stick-breaking mixture, taken online, the returning wave as
 (u0, port y_t), and its new vertex takes y_{t+1} as its first count. The complex grows by about one vertex a symbol.
 
 **Mouths.** When nothing clamps the boundary, she writes. A mouth fires on a coincidence, as a face does: its drive is the flow met
-by itself, ⌊f(w) / 2^16⌋². The drives are laid end to end on a circle of W; the medium's one carried remainder steps round it by
-⌊W F_{k−1} / F_k⌋, F_k the first Fibonacci number at or above W (the golden section), and the mouth it falls in fires. No mouth is
-owed anything between moments, so what fires answers to the moment's drives alone; over moments with the same drives each fires in
-its share, as the golden section's continued fraction (all ones) keeps the steps in step with no period. Writing does not learn.
+by itself, ⌊f(w) / 2^16⌋². The drives are laid end to end as arcs that tile a circle of exactly W places. Her one carried remainder
+x is a whole number, and which mouth fires is a division of it that keeps its quotient and its remainder: r = x mod W, the mouth
+whose arc [lo, lo + a) holds r fires, and x ← a ⌊x / W⌋ + (r − lo). Hearing is the same map crossed the other way: for the world's
+symbol, with the flow's arcs, x ← ⌊x / a⌋ W + lo + (x mod a). x starts at one pulse W; its top span is in a register and the half
+spans below it on a stack, one leaving when ⌊x / W⌋ has reached a and one returning when x has fallen below W. Each then undoes the
+other exactly (the `mouth` line), so over moments with the same drives each mouth fires in its share, and what she chooses with is
+what the world pushed in while she heard. No mouth is owed anything between moments, nothing is drawn, and nothing strides: a
+remainder that only turns by a fixed step has no places to spend, and that writer retraces itself. What is certain costs no places
+to write. Below one pulse with nothing beneath there is nothing left to choose with, and the most driven mouth fires. Writing does
+not learn.
 
 **Fusion.** Two vertices are one state where one class describes their futures more cheaply than two: the Pearson statistic of
 their 2 × d table, X² = Σ_w (c_u(w) s_v − c_v(w) s_u)² / (s_u s_v (c_u(w) + c_v(w))), is at most (d − 1) log₂(s_u + s_v), and
@@ -62,7 +68,7 @@ same, except that the mouths' deal sets the symbol and nothing returns.
 | Counts of counts and the wave | Interpolated Kneser-Ney with one discount an order (Chen and Goodman, 1998); its deterministic minimal-path form is the sequence memoizer's (Wood and others, 2009) | Nothing in the estimate; integers throughout, every split a floor whose remainder goes on |
 | Tubes | Interpolation weights fitted by expectation-maximization (deleted interpolation, Jelinek and Mercer, 1980), online and by class of context, as PPMZ's secondary escape estimation (Bloom, 1998) | The credit is the world's symbol's flow returned along its path, in integers |
 | Division | LZ78 and PPM context growth | One context a symbol, the shallowest missing, with no order bound |
-| Mouths | Sampling at temperature 1/2 | No draw: a golden-section (Weyl) sequence where a sampler draws, one remainder for every mouth |
+| Mouths | Sampling at temperature 1/2, the sampler an asymmetric numeral system's decoder (Duda 2009) | No draw and no seed: the decoder runs on the places its coder took in while she heard, one remainder for the ear and every mouth |
 | Levels | Harris segmentation by successor variety (1955), then a word-level n-gram model over the units | The cut is the level's own certainty halving, and every level is the same medium |
 | Fusion | ALERGIA (Carrasco and Oncina, 1994), CSSR (Shalizi), Myhill–Nerode minimization | The test is a description-length one, in binary places |
 

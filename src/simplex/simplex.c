@@ -231,6 +231,7 @@ static void card_sync(Simplex *s) {
 void simplex_init(Simplex *s, Card *card) {
     memset(s, 0, sizeof *s);
     s->wave = (size_t)1 << (SPAN_PLACES >> 1);
+    s->remainder = s->wave;
     s->card = card;
     if (card) card_load(card, "simplex", simplex_lanes);
     s->ground = new_vertex(s, V_GROUND, 0);
@@ -248,13 +249,13 @@ void simplex_free(Simplex *s) {
     free(s->tube);
     bf_free(&s->act_v), bf_free(&s->prev_act_v), bf_free(&s->seen);
     free(s->act_list), free(s->prev_list), free(s->chain), free(s->chain_in), free(s->flow);
+    free(s->places);
     memset(s, 0, sizeof *s);
 }
 
 void simplex_reset_wave(Simplex *s) {
     bf_clear(&s->act_v), bf_clear(&s->prev_act_v);
     if (s->n_v) memset(s->v_wave, 0, s->n_v * sizeof *s->v_wave), memset(s->prev_wave, 0, s->n_v * sizeof *s->prev_wave);
-    s->phase = 0;
     s->act_len = s->prev_len = 0;
 }
 
@@ -517,6 +518,7 @@ size_t simplex_step(Simplex *s, size_t world_sym) {
         size_t old_ports = s->n_ports;
         y = simplex_ensure_port(s, world_sym);
         if (s->n_ports > old_ports) s->flow[y] = 0;
+        simplex_take(s, s->flow, y);
         said = best_p != NONE ? s->port_sym[best_p] : NONE;
         if (s->steps) {
             s->heard++;
@@ -544,22 +546,47 @@ size_t simplex_step(Simplex *s, size_t world_sym) {
     return said;
 }
 
-size_t simplex_pick(Simplex *s, const size_t *drive) {
-    size_t total = 0, a = 1, b = 1, shift = 0, run = 0;
+/* Where a running sum of the drives falls on the circle of W places: the arcs tile it exactly, the last ending at W. */
+static size_t on_circle(const Simplex *s, size_t run, size_t total, size_t shift) {
+    size_t a = run >> shift, b = total >> shift;
+    return a == b ? s->wave : product(a, s->wave, "a place on the circle") / b;
+}
+
+void simplex_take(Simplex *s, const size_t *drive, size_t y) {
+    size_t total = 0, shift = 0, run = 0, half = SPAN_PLACES >> 1;
     for (size_t p = 0; p < s->n_ports; p++) total = sum(total, drive[p], "the drives");
-    while (b < s->wave) {
-        size_t c = sum(a, b, "a Fibonacci number");
-        a = b, b = c;
+    if (!total) return;
+    while (total >> shift > s->wave) shift++;
+    for (size_t p = 0; p < y; p++) run += drive[p];
+    size_t lo = on_circle(s, run, total, shift), arc = on_circle(s, run + drive[y], total, shift) - lo;
+    if (!arc) return;
+    if (s->remainder >> half >= arc) {
+        s->places = room_for(s->places, &s->places_cap, s->n_places + 1, sizeof *s->places);
+        s->places[s->n_places++] = (word)(s->remainder & (s->wave - 1));
+        s->remainder >>= half;
     }
-    s->phase = (s->phase + product(a, s->wave, "the golden section") / b) % s->wave;
-    if (!total) return 0;
-    while ((total >> shift) >> (SPAN_PLACES >> 1)) shift++;
-    size_t at = product(s->phase, total >> shift, "the remainder's place") / s->wave;
+    s->remainder = sum(product(s->remainder / arc, s->wave, "the remainder widened"), lo + s->remainder % arc, "the remainder");
+}
+
+size_t simplex_pick(Simplex *s, const size_t *drive) {
+    size_t total = 0, shift = 0, run = 0, lo = 0, hi = 0, y = 0, most = 0, half = SPAN_PLACES >> 1;
     for (size_t p = 0; p < s->n_ports; p++) {
-        run += drive[p];
-        if (at < run >> shift) return p;
+        total = sum(total, drive[p], "the drives");
+        if (drive[p] > drive[most]) most = p;
     }
-    return s->n_ports - 1;
+    if (!total) return 0;
+    if (!(s->remainder >> half) && !s->n_places) return most;
+    while (total >> shift > s->wave) shift++;
+    size_t r = s->remainder & (s->wave - 1);
+    for (y = 0; y < s->n_ports; y++) {
+        run += drive[y];
+        hi = on_circle(s, run, total, shift);
+        if (r < hi) break;
+        lo = hi;
+    }
+    s->remainder = sum(product(hi - lo, s->remainder >> half, "the remainder narrowed"), r - lo, "the remainder");
+    while (!(s->remainder >> half) && s->n_places) s->remainder = s->remainder << half | s->places[--s->n_places];
+    return y;
 }
 
 void simplex_follow(Simplex *s, size_t sym) {
