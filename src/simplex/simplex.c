@@ -568,9 +568,11 @@ void simplex_take(Simplex *s, const size_t *drive, size_t y) {
     s->remainder = sum(product(s->remainder / arc, s->wave, "the remainder widened"), lo + s->remainder % arc, "the remainder");
 }
 
-size_t simplex_pick(Simplex *s, const size_t *drive) {
+size_t simplex_pick(Simplex *s, const size_t *drive) { return simplex_pick_of(s, drive, s->n_ports); }
+
+size_t simplex_pick_of(Simplex *s, const size_t *drive, size_t n) {
     size_t total = 0, shift = 0, run = 0, lo = 0, hi = 0, y = 0, most = 0, half = SPAN_PLACES >> 1;
-    for (size_t p = 0; p < s->n_ports; p++) {
+    for (size_t p = 0; p < n; p++) {
         total = sum(total, drive[p], "the drives");
         if (drive[p] > drive[most]) most = p;
     }
@@ -578,7 +580,7 @@ size_t simplex_pick(Simplex *s, const size_t *drive) {
     if (!(s->remainder >> half) && !s->n_places) return most;
     while (total >> shift > s->wave) shift++;
     size_t r = s->remainder & (s->wave - 1);
-    for (y = 0; y < s->n_ports; y++) {
+    for (y = 0; y < n; y++) {
         run += drive[y];
         hi = on_circle(s, run, total, shift);
         if (r < hi) break;

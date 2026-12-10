@@ -159,6 +159,7 @@ void simplex_flow(Simplex *s);
  * and nothing strides. Below one pulse with nothing beneath there is nothing left to choose with, and the most driven port
  * fires. simplex_step takes the world's symbol under the flow, and picks under the flow met by itself. */
 size_t simplex_pick(Simplex *s, const size_t *drive);
+size_t simplex_pick_of(Simplex *s, const size_t *drive, size_t n); /* the same mouth over n drives of the writer's own */
 void simplex_take(Simplex *s, const size_t *drive, size_t y);
 
 #endif

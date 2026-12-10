@@ -37,6 +37,16 @@ This section is the one place the state is kept; it is rewritten in place.
   transcripts, in millibits above an orderless floor): a word tells the next 666 (the world's 400), the fourth 11 (13), and from the
   sixth on nothing, where the world's still tell 6 at sixteen words and 3 at sixty-four. Written from the level above she binds
   neighbours harder still (941) and knows nothing past six either. Nothing in her holds what a stretch is about.
+- **Holds** ([`src/hold`](src/hold/hold.h)). A class kept across a stretch of the units level 1 hears: one class holds every
+  stretch and splits where a split pays in binary places, and the stretch is the length whose splits pay most. On 2 MB of
+  transcripts it keeps stretches of 8,192 units and 32 classes, nearly each a book: "MATTHEW, MARILLA, MISSUS RACHEL", "WENDY",
+  "D'ARTAGNAN, MUSKETEERS, GUARDSMEN". Writing 400,000 letters with the class held (twin: a unigram mixture over blocks with a
+  Markov chain over their classes), beside the same writer without it: how much a hundred words' count of SHE goes with the next
+  hundred's rises from 67 to 268 thousandths (the world's 586), HE from 22 to 108 (537); I and YOU stay near nought, and what her
+  words know past six words stays nought. Her rarer words come back within a hundred words 15 times in a thousand, as often as in
+  her words reordered (12); the world's 172 (7). A class that also counts what she wrote in its stretch brings them back (337,
+  reordered 165) by repeating her phrases ("THE OTHER TWO", "THE OTHER SIDE OF THE KOLOCHA"), and is not kept. A book is the scale
+  that pays most here; a voice and a paragraph lie below it, in classes not yet held.
 - **Levels** ([`src/holarchy`](src/holarchy/holarchy.h)). A unit ends where its level's certainty halves, and a medium above
   hears units as symbols. On text she has not heard the units are words and morphemes: "|AND |HIS |SH|ARP |FACE |ALMOST |PALE",
   "|re|ason|ing |is |re|lation|al". Writing from the level above (twin: word-level Kneser-Ney over Harris's units) is no better

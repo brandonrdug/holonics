@@ -9,7 +9,8 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from simplex import Medium  # noqa: E402
+from simplex import Medium, PLACES  # noqa: E402
+from hold import Hold, FRACTION  # noqa: E402
 
 
 class Level:
@@ -42,8 +43,14 @@ class Level:
 class Holarchy:
     def __init__(self, levels):
         self.lv = [Level() for _ in range(max(levels, 1))]
+        self.hold = Hold()                          # a class held across a stretch of the units the level above hears
+        self.writing, self.held, self.written, self.prompt_at = False, 0, 0, 0
 
     def hear(self, sym, k=0):
+        if k == 0:
+            self.writing = False
+        elif k == 1:
+            self.hold.hear(sym)
         L = self.lv[k]
         L.m.step(sym)
         mx = max(L.m.flow_now) if L.m.flow_now else 0
@@ -73,11 +80,47 @@ class Holarchy:
             out += [part] if k == 0 else self.spell_down(k - 1, part)
         return out
 
+    def reset(self):
+        """A new prompt: every level's wave and run start again, and the hold's first class is the one the prompt's units score best."""
+        for L in self.lv:
+            L.m.reset_wave()
+            L.at = L.held = 0
+        self.prompt_at = len(self.hold.seq)
+
+    def tilted(self, m):
+        """The level above's step when it writes with a class held: each port's drive tilted by the class's share of its unit."""
+        h = self.hold
+        if not self.writing:
+            recent = h.seq[self.prompt_at:] if self.prompt_at < len(h.seq) else h.seq[len(h.seq) - h.span:]
+            self.writing, self.held, self.written = True, h.begin(recent), 0
+        flow = m.flow()
+        m.flow_now = flow
+        if not m.port_sym:
+            return None
+        drive = [(f >> (PLACES // 4)) ** 2 for f in flow]
+        r = []
+        for sym in m.port_sym:
+            num, den = h.ratio(self.held, sym)
+            r.append((num << FRACTION) // den)
+        shift, top_d, top_r = 0, max(drive), max(r)
+        while ((top_d >> shift) * top_r) >> PLACES:
+            shift += 1
+        y = m.pick([(d >> shift) * t for d, t in zip(drive, r)])
+        m.follow(m.port_sym[y])
+        self.written += 1
+        if self.written == h.span:
+            self.held, self.written = h.next(m, self.held), 0
+        return m.port_sym[y]
+
     def write(self):
         top = len(self.lv) - 1
         while top and not self.lv[top].m.port_sym:
             top -= 1
-        u = self.lv[top].m.step(None)
+        h = self.hold
+        if top == 1 and h.leaves:
+            u = self.tilted(self.lv[1].m)
+        else:
+            u = self.lv[top].m.step(None)
         if u is None:
             return []
         return [u] if top == 0 else self.spell_down(top - 1, u)
@@ -106,9 +149,7 @@ def world():
         shown.append(line)
     print(f"units heard={len(text)} L0_units={len(h.lv[0].unit_node)} L1_symbols={len(h.lv[1].m.port_sym)} "
           f"L1_units={len(h.lv[1].unit_node)} cuts='{shown[0]}' '{shown[1]}'")
-    for L in h.lv:
-        L.m.reset_wave()
-        L.at = L.held = 0
+    h.reset()
     for ch in "the dog ":
         h.hear(ord(ch))
     h.close()
@@ -121,5 +162,41 @@ def world():
     print(f"write prompt='the dog ' wrote='{''.join(chr(c) for c in wrote[:120])}'")
 
 
+def voices():
+    """Two voices, in runs of three paragraphs of eight sentences. A sentence is the voice's ("i fed my cat." or "she fed her cat.")
+    when a golden-section rotor (neighbouring Fibonacci numbers) is a multiple of three, and otherwise one both voices say ("the
+    cow ran."), so the voice is not in the nearest past of most sentences: it holds across the paragraphs alone."""
+    lo, hi = 1, 1
+    while hi < 192 * 8:
+        lo, hi = hi, lo + hi
+    who, verbs, things = [("i", "my"), ("she", "her")], ["saw", "fed", "met", "heard"], ["dog", "cat", "fox", "son"]
+    both = ["the cow ran.", "a bird sang.", "the sun set.", "it was late."]
+    text = ""
+    for b in range(192):
+        subject, own = who[b // 3 % 2]
+        for i in range(8):
+            g = (8 * b + i) * lo // hi
+            text += f"{both[(g + i) % 4]} " if g % 3 else f"{subject} {verbs[g % 4]} {own} {things[(8 * b + i + g) % 4]}. "
+    h = Holarchy(2)
+    for ch in text:
+        h.hear(ord(ch))
+    t = h.hold
+    print(f"voices heard={len(text)} L1_symbols={len(h.lv[1].m.port_sym)} span={t.span} classes={len(t.leaves)} "
+          f"trans={','.join(' '.join(map(str, r)) for r in t.trans)}")
+    for prompt in ("i fed my cat. ", "she fed her cat. "):
+        h.reset()
+        for ch in prompt:
+            h.hear(ord(ch))
+        h.close()
+        wrote = []
+        while len(wrote) < 200:
+            w = h.write()
+            if not w:
+                break
+            wrote += w
+        print(f"voices prompt='{prompt}' held={h.held} wrote='{''.join(chr(c) for c in wrote[:200])}'")
+
+
 if __name__ == "__main__":
     world()
+    voices()
