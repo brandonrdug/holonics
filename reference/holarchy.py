@@ -53,7 +53,7 @@ class Holarchy:
             self.hold.hear(sym)
         L = self.lv[k]
         L.m.step(sym)
-        mx = max(L.m.flow_now) if L.m.flow_now else 0
+        mx = L.m.most_flow
         if L.at and mx < L.held - (L.held >> 1):
             u = L.unit_of()
             L.at = 0

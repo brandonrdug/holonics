@@ -13,15 +13,17 @@
  *
  * Wave. A pulse of W = 2^(SPAN_PLACES/2) enters the deepest active vertex. Each vertex is a junction: it holds part of what arrives,
  * deals what it holds among its successors as c(w) - D, D = N1 / (N1 + 2 N2) at its depth, and passes the rest to the next shallower
- * active vertex, then the ground, then evenly to every port. Every split is a floor whose remainder goes on, so the ports hold all of
- * W. How much a junction holds is its tube's: junctions are classed by (the places of n, T), and when the world's symbol comes its
+ * active vertex, then the ground, then evenly to every port. A junction deals by the floors of its running sum, so its shares tile
+ * exactly what it holds, and what it does not hold goes on: the ports hold all of W. Hearing then costs what is active: one
+ * context's shares are read off its edges, the ground's off a tree of its running sums, and the even rest in closed form. How much a junction holds is its tube's: junctions are classed by (the places of n, T), and when the world's symbol comes its
  * flow returns along the junctions it came through, crediting each class with the part its junction gave and debiting it with the
  * part that reached it and was given further on. A class holds (carried + h) / (carried + missed + K), with h / K = (n - D T) / n
  * as Kneser-Ney would hold. Plain twin: interpolated Kneser-Ney (Chen and Goodman, 1998) over an unbounded, data-grown context set,
  * deterministic as the sequence memoizer's minimal-path approximation (Wood and others, 2009), with its interpolation weights
  * learned online by expectation-maximization over classes of contexts, as PPMZ's secondary escape estimation classes its escapes.
  *
- * Boundary. Listening: the world's symbol is compared with the ports' flow (a hit when it holds the most), returns along the
+ * Boundary. Listening: the world's symbol is compared with what she would have said (a hit when it is the same): of the ports each
+ * active context and the ground holds most counts for, the one with the most flow. It returns along the
  * active vertices (the counts above), and divides one context: the shallowest of two moments ago not yet followed by the last
  * symbol is extended by it, one face a symbol heard. Writing: nothing is clamped, and nothing learns. A mouth fires on a coincidence,
  * as a face does: its drive is the flow met by itself, f^2, and one mouth fires a moment (simplex_pick), with no draw and no pick of
@@ -70,6 +72,7 @@ typedef struct {
     size_t edge_off, edge_len, edge_cap;
     size_t u0_head;
     size_t fi_off, fi_len, fi_cap; /* the faces it starts, in the order of their other vertex (unfolded, a port): found by halving */
+    size_t top;              /* which of its edges holds the most counts, the first made where several do */
 } Vertex;
 
 typedef struct { size_t once, twice; } Tally; /* one depth's frequencies of frequencies: edges holding one count, two */
@@ -89,6 +92,8 @@ typedef struct {
     size_t n_edges, edge_cap;
     size_t *e_dst, *e_c;
     size_t *fi, *fi_u1, n_fi, fi_cap; /* the pool of each vertex's faces in order, and each one's other vertex */
+    size_t *ground_sums, ground_sums_cap; /* the ground's counts as a tree of running sums (Fenwick), its edges in port order */
+    bool ground_unordered;               /* a ground edge was made out of port order: its running sums are not a port's */
 
     size_t n_faces, face_cap;
     Face *face;
@@ -104,11 +109,13 @@ typedef struct {
     size_t *prev_list, prev_len, prev_cap;
     size_t *chain, chain_len, chain_cap; /* the active vertices deepest first, then the ground: the wave's path */
     size_t *chain_in, chain_in_cap;      /* the wave that reached each */
+    size_t *chain_y, chain_y_cap;        /* and what each gave the world's symbol */
 
     size_t *flow, scratch_ports;
 
     size_t steps, heard, hits, births, quotients;
     bool folded;                 /* a class has been glued: a face may then join any two classes, and the sweep reads them all */
+    size_t heard_flow, most_flow; /* hearing: the world's symbol's flow as it came, and the flow of what she would have said */
     size_t remainder;            /* her one carried remainder, a whole number from one pulse up: its top span */
     word *places;                /* and the places below it, a half span each, the latest on top */
     size_t n_places, places_cap;

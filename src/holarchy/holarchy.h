@@ -19,7 +19,7 @@
 
 typedef struct {
     size_t parent, sym; /* the node it hangs from and the symbol of its level on the edge between */
-    size_t first, next; /* its first child, and its next sibling */
+    size_t kid_off, kid_len, kid_cap; /* its children in the order of their symbols, in the level's pool: found by halving */
     size_t unit;        /* the unit a run ending here is, or NONE */
 } Spelling;
 
@@ -27,6 +27,7 @@ typedef struct {
     Simplex m;                        /* the level's medium */
     Spelling *node;                   /* the runs heard as units, a tree from node 0, the empty run */
     size_t n_nodes, node_cap;
+    size_t *kid, n_kid, kid_cap;      /* the pool of each node's children in order */
     size_t *unit_node, n_units, unit_cap; /* each unit's last node */
     size_t at;                        /* where the unit being heard has reached */
     size_t held;                      /* the most the last wave gave one port */

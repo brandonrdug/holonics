@@ -232,7 +232,7 @@ int main(int argc, char **argv) {
         for (size_t k = 0; k < LEVELS; k++) {
             size_t heard0 = lv[k].heard;
             (void)simplex_step(&lv[k], sym[k]);
-            fy[k] = lv[k].heard > heard0 ? lv[k].flow[simplex_ensure_port(&lv[k], sym[k])] : 0;
+            fy[k] = lv[k].heard > heard0 ? lv[k].heard_flow : 0;
         }
 
         /* The mixture: p(x) = sum_k c_k f_k 2^-s_k / (W sum_k c_k), its code length, and each level's credit. */

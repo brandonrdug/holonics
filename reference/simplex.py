@@ -21,6 +21,7 @@ class Medium:
         self.port_sym, self.port_v = [], []
         self.remainder, self.places = WAVE, []  # her one carried remainder, a whole number from one pulse up, and the half spans below
         self.flow_now = []
+        self.heard_flow = self.most_flow = 0  # the world's symbol's flow as it came, and the flow of what she would have said
         self.act, self.prev = [], []
         self.chain, self.chain_in = [], []
         self.tube = {}                      # (places of a junction's counts, its successors) -> [carried, missed]
@@ -120,15 +121,18 @@ class Medium:
         shift = 0
         while (total >> shift) >> (PLACES // 2):
             shift += 1
-        given = 0
+        run, dealt = 0, 0                                  # dealt by the floors of the running sum: the shares tile what it holds
         for dst, c in self.edges[v]:
-            if not c or (only is not None and dst != only):
+            if not c:
                 continue
-            share = held * ((c * den - disc) >> shift) // (total >> shift)
+            run += c * den - disc
+            upto = held * (run >> shift) // (total >> shift)
             if only is None:
-                flow[dst] += share
-            given += share
-        return given
+                flow[dst] += upto - dealt
+            elif dst == only:
+                return upto - dealt
+            dealt = upto
+        return 0 if only is not None else dealt
 
     def flow(self):
         self.chain = sorted(self.act, key=lambda v: (-self.depth[v], v)) + [self.ground]
@@ -144,6 +148,14 @@ class Medium:
                 wave -= self.junction(v, wave, flow)
         base, rest = wave // np, wave % np
         return [flow[p] + base + (1 if p < rest else 0) for p in range(np)]
+
+    def top(self, v):
+        """The port v's most counts go to, the first edge made where several do."""
+        best = None
+        for i, (dst, c) in enumerate(self.edges[v]):
+            if best is None or c > self.edges[v][best][1]:
+                best = i
+        return self.edges[v][best][0]
 
     def tubes_return(self, y, fy):
         """The world's symbol's flow goes back along the junctions it came through: each class is credited with what its junction
@@ -237,7 +249,9 @@ class Medium:
     def step(self, sym=None):
         flow = self.flow()
         self.flow_now = flow
-        best = max(range(len(flow)), key=lambda p: (flow[p], -p)) if flow else None
+        named = [self.top(v) for v in self.chain if self.n[v]]    # what each active context would say, and the ground
+        best = max(named, key=lambda p: (flow[p], -p)) if flow and named else None
+        self.most_flow = flow[best] if best is not None else 0
         if sym is not None:
             np = len(self.port_sym)
             y = self.ensure_port(sym)
@@ -249,6 +263,7 @@ class Medium:
                 self.heard += 1
                 self.hits += best == y
                 self.captured += flow[y]
+            self.heard_flow = flow[y]
             self.tubes_return(y, flow[y])
             self.counts_return(y)
             self.divide(y)

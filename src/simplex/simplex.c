@@ -123,9 +123,29 @@ static size_t edge_pool_alloc(Simplex *s, size_t need) {
 
 static size_t edge_find(const Simplex *s, size_t v, size_t dst) {
     const Vertex *vv = &s->v[v];
+    if (v == s->ground && !s->ground_unordered) return dst < vv->edge_len ? vv->edge_off + dst : NONE;
     for (size_t e = vv->edge_off; e < vv->edge_off + vv->edge_len; e++)
         if (s->e_dst[e] == dst) return e;
     return NONE;
+}
+
+/* The ground's counts before its j-th edge, read off its tree of running sums (each node j holds the counts of the lowest set
+ * binary place of j's edges ending at j). */
+static size_t ground_before(const Simplex *s, size_t j) {
+    size_t r = 0;
+    for (; j; j &= j - 1) r = sum(r, s->ground_sums[j - 1], "the ground's running sum");
+    return r;
+}
+
+static void ground_count(Simplex *s, size_t i) { /* one count more on the ground's i-th edge */
+    for (size_t j = i + 1, len = s->v[s->ground].edge_len; j <= len; j += j & (~j + 1))
+        s->ground_sums[j - 1] = sum(s->ground_sums[j - 1], 1, "the ground's running sum");
+}
+
+static void ground_grown(Simplex *s) { /* the ground's newest edge, holding nought, into its running sums */
+    size_t j = s->v[s->ground].edge_len;
+    s->ground_sums = room_for(s->ground_sums, &s->ground_sums_cap, j, sizeof *s->ground_sums);
+    s->ground_sums[j - 1] = ground_before(s, j - 1) - ground_before(s, j - (j & (~j + 1)));
 }
 
 static size_t edge_new(Simplex *s, size_t v, size_t dst) { /* an edge v -> dst holding nought */
@@ -137,8 +157,10 @@ static size_t edge_new(Simplex *s, size_t v, size_t dst) { /* an edge v -> dst h
         memcpy(s->e_c + noff, s->e_c + vv->edge_off, vv->edge_len * sizeof *s->e_c);
         vv->edge_off = noff, vv->edge_cap = ncap;
     }
+    if (v == s->ground && dst != vv->edge_len) s->ground_unordered = true;
     size_t e = vv->edge_off + vv->edge_len++;
     s->e_dst[e] = dst, s->e_c[e] = 0;
+    if (v == s->ground) ground_grown(s);
     return e;
 }
 
@@ -179,7 +201,11 @@ static void count_up(Simplex *s, size_t v, size_t e) {
     tally(t, s->e_c[e], false);
     s->e_c[e] = sum(s->e_c[e], 1, "an edge's count");
     tally(t, s->e_c[e], true);
-    s->v[v].n = sum(s->v[v].n, 1, "a vertex's counts");
+    Vertex *vv = &s->v[v];
+    vv->n = sum(vv->n, 1, "a vertex's counts");
+    size_t i = e - vv->edge_off, c = s->e_c[e], ct = s->e_c[vv->edge_off + vv->top];
+    if (c > ct || (c == ct && i < vv->top)) vv->top = i;
+    if (v == s->ground) ground_count(s, i);
 }
 
 /* A vertex's edges taken out of (or put back into) its depth's tallies. */
@@ -246,13 +272,13 @@ void simplex_free(Simplex *s) {
     card_release_bufs(s);
     free(s->port_sym), free(s->port_v);
     free(s->v), free(s->v_wave), free(s->prev_wave);
-    free(s->e_dst), free(s->e_c), free(s->fi), free(s->fi_u1);
+    free(s->e_dst), free(s->e_c), free(s->fi), free(s->fi_u1), free(s->ground_sums);
     free(s->face), free(s->f_u0), free(s->f_u1), free(s->f_tgt);
     free(s->tally);
     for (size_t w = 0; w < s->tube_len; w++) free(s->tube[w].at);
     free(s->tube);
     bf_free(&s->act_v), bf_free(&s->prev_act_v), bf_free(&s->seen);
-    free(s->act_list), free(s->prev_list), free(s->chain), free(s->chain_in), free(s->flow);
+    free(s->act_list), free(s->prev_list), free(s->chain), free(s->chain_in), free(s->chain_y), free(s->flow);
     free(s->places);
     memset(s, 0, sizeof *s);
 }
@@ -438,41 +464,71 @@ static void make_chain(Simplex *s) {
 /* What one junction passes to its successors. Its successor w is owed c(w) - D, D = N1 / (N1 + 2 N2) at its depth, of n: by those
  * alone it would hold (n - D T) / n of the wave, as interpolated Kneser-Ney does. That ratio is its tube's first K of evidence; the
  * tube of its class then holds (carried + that) / (carried + missed + K), what the world's returning flow has credited it with
- * (tubes_return). What it holds is dealt as the c(w) - D; the rest goes on. Every split is a floor (where a product would pass half
- * a span, both sides of the ratio release the same low places). With `only` a port, returns that port's share and passes nothing. */
-static size_t junction(Simplex *s, size_t v, size_t wave, size_t only) {
+ * (tubes_return). What it holds is dealt as the c(w) - D, each successor given the floor of the running share at its end less the
+ * floor at its start, so the shares tile what it holds; the rest goes on (where a product would pass half a span, both sides of the
+ * ratio release the same low places). With `only` a port, returns that port's share and passes nothing. */
+typedef struct { size_t held, den, disc, total, shift; } Deal; /* what a junction holds, and its successors' discounted counts */
+
+/* Junction v met by a wave: what it holds and how it deals it, or false where it has nothing to deal. */
+static bool deal_of(Simplex *s, size_t v, size_t wave, Deal *d) {
     const Tube *tb = tube_at(s, v);
     const Vertex *vv = &s->v[v];
     const Tally *t = &s->tally[vv->depth];
-    size_t den = sum(t->once, t->twice << 1, "a depth's tallies"), disc = t->once, total = 0, shift = 0, given = 0;
+    size_t den = sum(t->once, t->twice << 1, "a depth's tallies"), disc = t->once, total = 0, shift = 0;
     if (!den) den = 1, disc = 0;
     if (!s->folded) /* unfolded, every edge holds a count: the total is its counts' less a discount an edge */
         total = product(vv->n, den, "a junction's total") - product(disc, vv->edge_len, "a junction's total");
     else
         for (size_t e = vv->edge_off; e < vv->edge_off + vv->edge_len; e++)
             if (s->e_c[e]) total = sum(total, product(s->e_c[e], den, "an edge's conductance") - disc, "a junction's total");
-    if (!total) return 0;
+    if (!total) return false;
     size_t all = product(vv->n, den, "a junction's counts");
     while ((all >> shift) >> (SPAN_PLACES >> 1)) shift++;
     size_t K = (size_t)1 << (SPAN_PLACES >> 1 >> 1), first = product(K, total >> shift, "a tube's first") / (all >> shift);
     size_t hc = sum(tb->carried, first, "a tube"), ht = sum(sum(tb->carried, tb->missed, "a tube"), K, "a tube"), hs = 0;
     while ((ht >> hs) >> (SPAN_PLACES >> 1)) hs++;
-    size_t held = product(wave, hc >> hs, "a tube's hold") / (ht >> hs);
-    for (shift = 0; (total >> shift) >> (SPAN_PLACES >> 1); shift++) {}
-    if (only != NONE && !s->folded) { /* one port's share: its edge alone */
-        size_t e = edge_find(s, v, only);
-        if (e == NONE) return 0;
-        return product(held, (product(s->e_c[e], den, "an edge's conductance") - disc) >> shift, "a share") / (total >> shift);
-    }
+    *d = (Deal){.held = product(wave, hc >> hs, "a tube's hold") / (ht >> hs), .den = den, .disc = disc, .total = total};
+    while ((total >> d->shift) >> (SPAN_PLACES >> 1)) d->shift++;
+    return true;
+}
+
+/* What a junction has dealt by the time its successors' discounted counts have run to `run`: the floor of its running share. */
+static size_t dealt(const Deal *d, size_t run) {
+    return product(d->held, run >> d->shift, "a share") / (d->total >> d->shift);
+}
+
+static size_t owed(const Deal *d, size_t c) { return product(c, d->den, "an edge's conductance") - d->disc; }
+
+/* The ground's discounted counts before its j-th edge (its edges in port order, each holding a count). */
+static size_t ground_run(const Simplex *s, const Deal *d, size_t j) {
+    return product(d->den, ground_before(s, j), "the ground's run") - product(d->disc, j, "the ground's run");
+}
+
+/* The ground's share of port p, off its running sums. */
+static size_t ground_share(const Simplex *s, const Deal *d, size_t p) {
+    if (p >= s->v[s->ground].edge_len) return 0;
+    size_t lo = ground_run(s, d, p);
+    return dealt(d, lo + owed(d, s->e_c[s->v[s->ground].edge_off + p])) - dealt(d, lo);
+}
+
+static bool ground_in_order(const Simplex *s) { return !s->ground_unordered && !s->folded; }
+
+static size_t junction(Simplex *s, size_t v, size_t wave, size_t only) {
+    Deal d;
+    if (!deal_of(s, v, wave, &d)) return 0;
+    if (only != NONE && v == s->ground && ground_in_order(s)) return ground_share(s, &d, only);
+    const Vertex *vv = &s->v[v];
+    size_t run = 0, done = 0;
     for (size_t e = vv->edge_off; e < vv->edge_off + vv->edge_len; e++) {
         size_t c = s->e_c[e], p = s->e_dst[e];
-        if (!c || (only != NONE && p != only)) continue;
-        size_t cond = (product(c, den, "an edge's conductance") - disc) >> shift;
-        size_t share = product(held, cond, "a share") / (total >> shift);
-        if (only == NONE) s->flow[p] = sum(s->flow[p], share, "a port's flow");
-        given = sum(given, share, "a junction's gift");
+        if (!c) continue;
+        run = sum(run, owed(&d, c), "a junction's run");
+        size_t upto = dealt(&d, run);
+        if (only == NONE) s->flow[p] = sum(s->flow[p], upto - done, "a port's flow");
+        else if (p == only) return upto - done;
+        done = upto;
     }
-    return given;
+    return only == NONE ? done : 0;
 }
 
 void simplex_flow(Simplex *s) {
@@ -519,12 +575,9 @@ static void divide(Simplex *s, size_t y) {
 /* The tubes' return: the world's symbol's flow goes back along the junctions it came through. Each junction's class is credited with
  * the part of that flow the junction gave, and debited with the part that reached it and was given further on, in parts of K of the
  * whole: a tube widens with what it carried of the world. */
-static void tubes_return(Simplex *s, size_t y) {
-    size_t fy = s->flow[y], before = 0, K = (size_t)1 << (SPAN_PLACES >> 1 >> 1);
+static void tubes_credit(Simplex *s, size_t fy, const size_t *a) { /* a: what each junction gave the world's symbol */
+    size_t before = 0, K = (size_t)1 << (SPAN_PLACES >> 1 >> 1);
     if (!fy) return;
-    size_t *a = nought(s->chain_len, sizeof *a);
-    for (size_t i = 0; i < s->chain_len; i++)
-        if (s->v[s->chain[i]].n && s->chain_in[i]) a[i] = junction(s, s->chain[i], s->chain_in[i], y);
     for (size_t i = 0; i < s->chain_len; i++) {
         size_t v = s->chain[i];
         if (!s->v[v].n || !s->chain_in[i]) continue;
@@ -533,7 +586,13 @@ static void tubes_return(Simplex *s, size_t y) {
         tb->missed = sum(tb->missed, product(fy - before - a[i], K, "a tube's debit") / fy, "a tube");
         before = sum(before, a[i], "the returning flow");
     }
-    free(a);
+}
+
+static void tubes_return(Simplex *s, size_t y) {
+    s->chain_y = room_for(s->chain_y, &s->chain_y_cap, s->chain_len, sizeof *s->chain_y);
+    for (size_t i = 0; i < s->chain_len; i++)
+        s->chain_y[i] = s->v[s->chain[i]].n && s->chain_in[i] ? junction(s, s->chain[i], s->chain_in[i], y) : 0;
+    tubes_credit(s, s->flow[y], s->chain_y);
 }
 
 /* The return: the world's symbol enters the deepest active vertex; a new edge sends one count to the next shallower, an old one
@@ -565,11 +624,91 @@ static void hop(Simplex *s, size_t y) {
     for (size_t i = 0; i < s->prev_len; i++) s->prev_wave[s->prev_list[i]] = 0;
 }
 
+static void push(Simplex *s, size_t lo, size_t arc); /* the mouth crossed by hearing: the arc [lo, lo + arc) taken in */
+
+static size_t top_port(const Simplex *s, size_t v) { return s->e_dst[s->v[v].edge_off + s->v[v].top]; }
+
+static void heard(Simplex *s, size_t y, size_t best, size_t fy) {
+    if (!s->steps) return;
+    s->heard++;
+    if (best == y) s->hits++;
+    s->captured_lo = sum(s->captured_lo, fy, "captured flow");
+    if (s->captured_lo >= s->wave) s->captured_hi++, s->captured_lo -= s->wave;
+}
+
+/* Hearing in time that does not grow with what she has heard: the world's symbol's flow, where its arc starts, and the flows of
+ * what her contexts would say, read off the active junctions' edges, the ground's running sums and the even rest in closed form.
+ * The same numbers simplex_flow lays out for every port; after it the flow array holds nothing to read (heard_flow, most_flow). */
+static size_t hear(Simplex *s, size_t world_sym) {
+    make_chain(s);
+    size_t np = s->n_ports, y = simplex_ensure_port(s, world_sym), wave = s->wave, lo = 0, fy = 0, best = NONE, most = 0;
+    bool fresh = s->n_ports > np, ground_deals = false;
+    Deal g = {0};
+    s->chain_in = room_for(s->chain_in, &s->chain_in_cap, s->chain_len, sizeof *s->chain_in);
+    s->chain_y = room_for(s->chain_y, &s->chain_y_cap, s->chain_len, sizeof *s->chain_y);
+    for (size_t i = 0; i + 1 < s->chain_len; i++) {
+        const Vertex *vv = &s->v[s->chain[i]];
+        for (size_t e = vv->edge_off; e < vv->edge_off + vv->edge_len; e++) s->flow[s->e_dst[e]] = 0;
+    }
+    if (s->v[s->ground].n) s->flow[top_port(s, s->ground)] = 0; /* the flow array gathers the active contexts' shares, the ground's
+                                                                * commonest among them */
+    for (size_t i = 0; i < s->chain_len; i++) {
+        size_t v = s->chain[i];
+        Deal d;
+        s->chain_in[i] = wave, s->chain_y[i] = 0;
+        if (!s->v[v].n || !wave || !deal_of(s, v, wave, &d)) continue;
+        wave -= d.held;
+        if (v == s->ground) {
+            size_t len = s->v[v].edge_len;
+            g = d, ground_deals = true;
+            lo = sum(lo, dealt(&d, ground_run(s, &d, y < len ? y : len)), "an arc's start");
+            s->chain_y[i] = ground_share(s, &d, y);
+            continue;
+        }
+        const Vertex *vv = &s->v[v];
+        size_t run = 0, done = 0;
+        for (size_t e = vv->edge_off; e < vv->edge_off + vv->edge_len; e++) {
+            size_t p = s->e_dst[e], upto = dealt(&d, run = sum(run, owed(&d, s->e_c[e]), "a junction's run"));
+            s->flow[p] = sum(s->flow[p], upto - done, "a port's flow");
+            if (p < y) lo = sum(lo, upto - done, "an arc's start");
+            else if (p == y) s->chain_y[i] = upto - done;
+            done = upto;
+        }
+    }
+    size_t base = wave / np, rest = wave % np;
+    lo = sum(lo, sum(product(base, y, "an arc's start"), y < rest ? y : rest, "an arc's start"), "an arc's start");
+    if (!fresh) {
+        fy = base + (y < rest ? 1 : 0);
+        for (size_t i = 0; i < s->chain_len; i++) fy = sum(fy, s->chain_y[i], "the world's symbol's flow");
+    }
+    for (size_t i = 0; i < s->chain_len; i++) {
+        size_t v = s->chain[i];
+        if (!s->v[v].n) continue;
+        size_t p = top_port(s, v), f = sum(base + (p < rest ? 1 : 0), s->flow[p], "a port's flow");
+        f = sum(f, ground_deals ? ground_share(s, &g, p) : 0, "a port's flow");
+        if (best == NONE || f > most || (f == most && p < best)) best = p, most = f;
+    }
+    if (fy) push(s, lo, fy);
+    heard(s, y, best, fy);
+    s->heard_flow = fy, s->most_flow = most;
+    tubes_credit(s, fy, s->chain_y);
+    counts_return(s, y);
+    divide(s, y);
+    hop(s, y);
+    s->steps++;
+    return best != NONE ? s->port_sym[best] : NONE;
+}
+
 size_t simplex_step(Simplex *s, size_t world_sym) {
+    if (world_sym != NONE && s->n_ports && ground_in_order(s)) return hear(s, world_sym);
     simplex_flow(s);
     size_t best_p = NONE;
-    for (size_t p = 0; p < s->n_ports; p++)
-        if (best_p == NONE || s->flow[p] > s->flow[best_p]) best_p = p;
+    for (size_t i = 0; i < s->chain_len; i++) { /* what she would have said: of the ports each active context holds most counts for */
+        size_t v = s->chain[i], p = s->v[v].n ? top_port(s, v) : NONE;
+        if (p != NONE && (best_p == NONE || s->flow[p] > s->flow[best_p] || (s->flow[p] == s->flow[best_p] && p < best_p)))
+            best_p = p;
+    }
+    s->most_flow = best_p != NONE ? s->flow[best_p] : 0;
 
     size_t y = NONE, said = NONE;
     if (world_sym != NONE) {
@@ -578,12 +717,8 @@ size_t simplex_step(Simplex *s, size_t world_sym) {
         if (s->n_ports > old_ports) s->flow[y] = 0;
         simplex_take(s, s->flow, y);
         said = best_p != NONE ? s->port_sym[best_p] : NONE;
-        if (s->steps) {
-            s->heard++;
-            if (best_p == y) s->hits++;
-            s->captured_lo = sum(s->captured_lo, s->flow[y], "captured flow");
-            if (s->captured_lo >= s->wave) s->captured_hi++, s->captured_lo -= s->wave;
-        }
+        heard(s, y, best_p, s->flow[y]);
+        s->heard_flow = s->flow[y];
         tubes_return(s, y);
         counts_return(s, y);
         divide(s, y);
@@ -611,13 +746,17 @@ static size_t on_circle(const Simplex *s, size_t run, size_t total, size_t shift
 }
 
 void simplex_take(Simplex *s, const size_t *drive, size_t y) {
-    size_t total = 0, shift = 0, run = 0, half = SPAN_PLACES >> 1;
+    size_t total = 0, shift = 0, run = 0;
     for (size_t p = 0; p < s->n_ports; p++) total = sum(total, drive[p], "the drives");
     if (!total) return;
     while (total >> shift > s->wave) shift++;
     for (size_t p = 0; p < y; p++) run += drive[p];
     size_t lo = on_circle(s, run, total, shift), arc = on_circle(s, run + drive[y], total, shift) - lo;
-    if (!arc) return;
+    if (arc) push(s, lo, arc);
+}
+
+static void push(Simplex *s, size_t lo, size_t arc) {
+    size_t half = SPAN_PLACES >> 1;
     if (s->remainder >> half >= arc) {
         s->places = room_for(s->places, &s->places_cap, s->n_places + 1, sizeof *s->places);
         s->places[s->n_places++] = (word)(s->remainder & (s->wave - 1));
@@ -708,6 +847,8 @@ static void glue(Simplex *s, size_t u, size_t v) { /* v's counts and faces into 
     }
     Vertex *vu = &s->v[u];
     vu->n = sum(vu->n, s->v[v].n, "a glued total");
+    for (size_t k = vu->top = 0; k < vu->edge_len; k++)
+        if (s->e_c[vu->edge_off + k] > s->e_c[vu->edge_off + vu->top]) vu->top = k;
     s->v[v].n = 0;
     tally_vertex(s, u, true);
     s->v[v].merged = u;

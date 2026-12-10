@@ -228,7 +228,7 @@ static void run_books(const char *path, size_t n, Card *card) {
         size_t heard0 = s.heard;
         (void)simplex_step(&s, buf[i]);
         if (s.heard > heard0) {
-            size_t fy = s.flow[simplex_ensure_port(&s, buf[i])];
+            size_t fy = s.heard_flow;
             code += fy ? wl - log2_parts(fy) : wl + ((size_t)8 << 16);
         }
         if ((i + 1) % tenth == 0 || i + 1 == n) {
