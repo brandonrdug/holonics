@@ -80,6 +80,20 @@ typedef struct { size_t once, twice; } Tally; /* one depth's frequencies of freq
 typedef struct { size_t carried, missed; } Tube; /* how often a class of junctions held the symbol that came, and did not */
 typedef struct { Tube *at; size_t len, cap; } TubeRow;
 
+/* A stretch: the last `span` symbols the medium heard, held as a junction of its own on the wave's path, met after the contexts and
+ * before the ground. It deals as a vertex does, its counts the ports among those symbols, and its tube learns how much of the wave
+ * to hold, as every junction's does. */
+typedef struct {
+    size_t span;                 /* how many of the medium's last symbols it holds */
+    size_t *ring, at, n;         /* their ports, the oldest at `at` once it is full, n of them */
+    size_t *count, *sums, *kinds, len, cap; /* each port's count in it; running sums (Fenwick) of the counts and of the ports held,
+                                             * in port order, for the first len ports */
+    size_t types, once, twice;   /* the ports it holds, those held once, twice */
+    Tube tube;
+    size_t in, y;                /* the wave that reached it this moment, and what it gave the world's symbol */
+    size_t held, den, disc, total, shift; /* how it dealt this moment (held nought: it dealt nothing) */
+} Stretch;
+
 typedef struct {
     size_t wave; /* W */
     size_t ground;
@@ -115,6 +129,9 @@ typedef struct {
     size_t *chain_y, chain_y_cap;        /* and what each gave the world's symbol */
 
     size_t *flow, scratch_ports;
+
+    Stretch *stretch;            /* stretches of what the medium last heard, shortest first */
+    size_t n_stretch, stretch_cap;
 
     size_t steps, heard, hits, births, quotients;
     bool folded;                 /* a class has been glued: a face may then join any two classes, and the sweep reads them all */
@@ -166,6 +183,9 @@ void simplex_learn(Simplex *s, size_t sym);
 /* Fusion: glue face vertices whose futures one class describes more cheaply than two (Pearson's statistic against the description
  * cost of the second class's free counts), recursively over their extensions. Returns how many were glued. */
 size_t simplex_quotient(Simplex *s);
+
+/* A stretch of the last `span` symbols the medium hears, from the next moment on. */
+void simplex_stretch(Simplex *s, size_t span);
 
 /* The ports' flow (sums to W) for the active vertices as they stand. */
 void simplex_flow(Simplex *s);

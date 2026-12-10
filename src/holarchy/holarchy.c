@@ -67,7 +67,12 @@ static size_t unit_of(Level *L) {
 }
 
 static void level_hear(Holarchy *h, size_t k, size_t sym) {
-    if (k == 1) hold_hear(&h->hold, sym);
+    if (k == 1) {
+        hold_hear(&h->hold, sym);
+        for (size_t span = h->stretched ? h->stretched << 1 << 1 : 1 << 1 << 1; span <= h->hold.span; span <<= 1 << 1) /* stretches
+                                                       * inside the hold's, each a quarter of the next */
+            simplex_stretch(&h->lv[1].m, span), h->stretched = span;
+    }
     Level *L = &h->lv[k];
     (void)simplex_step(&L->m, sym);
     size_t mx = L->m.most_flow; /* the flow of what she would have said */

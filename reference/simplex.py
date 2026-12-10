@@ -13,6 +13,57 @@ K = 1 << (PLACES // 4)  # a tube's evidence comes in parts of K of the world's s
 GROUND, PORT, FACE = 0, 1, 2
 
 
+class Stretch:
+    """The last `span` symbols the medium heard, a junction of its own met after the contexts and before the ground: it deals its
+    ports' counts among them as a vertex deals its edges, and its tube learns how much of the wave to hold."""
+
+    def __init__(self, span):
+        self.span, self.ring, self.count, self.tube, self.held, self.y = span, [], {}, [0, 0], 0, 0
+
+    def push(self, y):
+        if len(self.ring) == self.span:
+            old = self.ring.pop(0)
+            self.count[old] -= 1
+            if not self.count[old]:
+                del self.count[old]
+        self.ring.append(y)
+        self.count[y] = self.count.get(y, 0) + 1
+
+    def deal(self, wave, flow):
+        """What it holds of the wave, its shares added to the flow."""
+        self.held = 0
+        if not self.ring or not wave:
+            return 0
+        once = sum(1 for c in self.count.values() if c == 1)
+        twice = sum(1 for c in self.count.values() if c == 2)
+        den, disc = once + 2 * twice, once
+        if not den:
+            den, disc = 1, 0
+        n = len(self.ring)
+        total = n * den - disc * len(self.count)
+        if not total:
+            return 0
+        whole, shift = n * den, 0
+        while (whole >> shift) >> (PLACES // 2):
+            shift += 1
+        first = K * (total >> shift) // (whole >> shift)
+        hc, ht, hs = self.tube[0] + first, self.tube[0] + self.tube[1] + K, 0
+        while (ht >> hs) >> (PLACES // 2):
+            hs += 1
+        self.held = wave * (hc >> hs) // (ht >> hs)
+        shift = 0
+        while (total >> shift) >> (PLACES // 2):
+            shift += 1
+        run, dealt = 0, 0
+        for p in sorted(self.count):
+            run += self.count[p] * den - disc
+            upto = self.held * (run >> shift) // (total >> shift)
+            self.share[p] = upto - dealt
+            flow[p] += upto - dealt
+            dealt = upto
+        return self.held
+
+
 class Medium:
     def __init__(self):
         self.kind, self.depth, self.merged, self.n, self.last, self.edges, self.faces_of = [], [], [], [], [], [], []
@@ -25,6 +76,7 @@ class Medium:
         self.act, self.prev = [], []
         self.chain, self.chain_in = [], []
         self.tube = {}                      # (places of a junction's counts, its successors) -> [carried, missed]
+        self.stretch = []                   # stretches of what she last heard, shortest first
         self.steps = self.heard = self.hits = self.births = self.quotients = self.captured = 0
         self.ground = self.new_vertex(GROUND, 0)
 
@@ -143,6 +195,10 @@ class Medium:
             return flow
         wave = WAVE
         for v in self.chain:
+            if v == self.ground:
+                for st in self.stretch:
+                    st.share = {}
+                    wave -= st.deal(wave, flow)
             self.chain_in.append(wave)
             if self.n[v] and wave:
                 wave -= self.junction(v, wave, flow)
@@ -165,6 +221,13 @@ class Medium:
         a = [self.junction(v, w, None, y) if self.n[v] and w else 0 for v, w in zip(self.chain, self.chain_in)]
         before = 0
         for i, v in enumerate(self.chain):
+            if v == self.ground:
+                for st in self.stretch:
+                    if st.held:
+                        a_s = st.share.get(y, 0)
+                        st.tube[0] += a_s * K // fy
+                        st.tube[1] += (fy - before - a_s) * K // fy
+                        before += a_s
             if not self.n[v] or not self.chain_in[i]:
                 continue
             t = self.tube_at(v)
@@ -267,6 +330,8 @@ class Medium:
             self.tubes_return(y, flow[y])
             self.counts_return(y)
             self.divide(y)
+            for st in self.stretch:
+                st.push(y)
         else:
             if not self.port_sym:
                 return None
@@ -288,6 +353,8 @@ class Medium:
 
     def reset_wave(self):
         self.act, self.prev = [], []
+        for st in self.stretch:
+            st.ring, st.count = [], {}
 
     # Fusion.
 

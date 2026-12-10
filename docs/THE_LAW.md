@@ -69,6 +69,15 @@ splits pay most, among lengths doubling while two stretches are left, chosen aga
 each port's drive is tilted by the held class's share of its unit over the ground's, and at a stretch's end the same carried
 remainder deals the next class by how often each followed the held one.
 
+**Stretches.** A class is a coarse word for what a passage is about; the passage's own units say it more nearly. Level 1 keeps
+stretches of the units it last heard ([`src/simplex`](../src/simplex/simplex.h)), inside the hold's stretch and each a quarter of
+the next (4, 16, 64, ... up to the hold's length), each a junction of its own on the wave's path, met after the contexts and before
+the ground. A stretch deals its units' counts among them as a vertex deals its edges, with the discount its own frequencies of
+frequencies give, and its tube learns how much of the wave to hold from the world's returning flow, as every junction's does. So
+what she hears and what she writes are tilted by the passage at once, and bits measure the tilt: on 2 MB of web prose level 1
+spends 4.3% fewer bits on the units it knew (10.49 against 10.96 a unit). A stretch holds what she heard, and what she wrote only
+as she learns it: one that met her own unlearned writes fed itself, and she wrote "the the the".
+
 **One moment.** Listening: the ports' flow is the guess (a hit where the world's symbol holds the most), the world's symbol's
 flow returns to the tubes and its counts along the active vertices, one context divides, and its port fires the faces. Writing: the
 same, except that the mouths' deal sets the symbol and nothing returns.

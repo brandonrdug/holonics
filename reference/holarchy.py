@@ -9,7 +9,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from simplex import Medium, PLACES  # noqa: E402
+from simplex import Medium, Stretch, PLACES  # noqa: E402
 from hold import Hold, FRACTION  # noqa: E402
 
 
@@ -45,12 +45,17 @@ class Holarchy:
         self.lv = [Level() for _ in range(max(levels, 1))]
         self.hold = Hold()                          # a class held across a stretch of the units the level above hears
         self.writing, self.held, self.written, self.prompt_at = False, 0, 0, 0
+        self.stretched = 0                          # the longest stretch level 1 holds, within the hold's
 
     def hear(self, sym, k=0):
         if k == 0:
             self.writing = False
         elif k == 1:
             self.hold.hear(sym)
+            span = self.stretched * 4 if self.stretched else 4
+            while span <= self.hold.span:           # stretches inside the hold's, each a quarter of the next
+                self.lv[1].m.stretch.append(Stretch(span))
+                self.stretched, span = span, span * 4
         L = self.lv[k]
         L.m.step(sym)
         mx = L.m.most_flow
