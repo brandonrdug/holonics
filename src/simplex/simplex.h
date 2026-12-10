@@ -65,15 +65,16 @@ typedef struct {
     size_t next_u0; /* the next face whose u0 is this one's: each vertex lists the faces it starts */
 } Face;
 
-typedef struct {
-    size_t kind, depth, merged;
-    size_t n;                /* its counts' total */
-    size_t last;             /* the port of its context's last symbol */
-    size_t edge_off, edge_len, edge_cap;
-    size_t u0_head;
-    size_t fi_off, fi_len, fi_cap; /* the faces it starts, in the order of their other vertex (unfolded, a port): found by halving */
-    size_t top;              /* which of its edges holds the most counts, the first made where several do */
-} Vertex;
+/* A vertex is a record of the medium's pool `vx`, each field as wide as the most it has held: its depth, its counts' total n, where
+ * its edges and its faces lie in their pools and how many, which edge holds the most counts (the first made where several do), and
+ * the port of its context's last symbol (none for the ground). A port vertex is the one its port names; every other is a face's. */
+enum { V_DEPTH, V_N, V_EDGES, V_EDGE_LEN, V_FACES, V_FACE_LEN, V_TOP, V_LAST, V_FIELDS };
+enum { E_PORT, E_COUNT, E_FIELDS };  /* an edge: the port it goes to, its count */
+enum { F_CHILD, F_PORT, F_FIELDS };  /* a face at its start: the vertex it leads to, the port of its other vertex */
+
+typedef struct { size_t *at, n, cap; } Spare;                            /* where runs of one room lie given back */
+typedef struct { Records r; size_t used; Spare *spare; size_t n_spare, spare_cap; } Blocks; /* records handed out in runs of
+                                                  * room_past(n), each run given back kept for the next of its room */
 
 typedef struct { size_t once, twice; } Tally; /* one depth's frequencies of frequencies: edges holding one count, two */
 typedef struct { size_t carried, missed; } Tube; /* how often a class of junctions held the symbol that came, and did not */
@@ -85,19 +86,20 @@ typedef struct {
     size_t n_ports, port_cap;
     size_t *port_sym, *port_v;
 
-    size_t n_v, v_cap;
-    Vertex *v;
-    size_t *v_wave, *prev_wave;
+    size_t n_v, max_depth;
+    Records vx;                   /* the vertices */
+    Blocks ex, fx;                /* each vertex's edges, and its faces in the order of their ports: found by halving */
+    size_t *merged, merged_cap;   /* each vertex's class, once one has been glued */
+    size_t *u0_head, link_cap;    /* the faces each vertex starts as a list, newest first, once fusion or the card reads them */
+    size_t *v_wave, *prev_wave, wave_cap; /* the card's waves: every wave is one pulse W, and the cores read only who is active */
 
-    size_t n_edges, edge_cap;
-    size_t *e_dst, *e_c;
-    size_t *fi, *fi_u1, n_fi, fi_cap; /* the pool of each vertex's faces in order, and each one's other vertex */
+    size_t n_edges;
     size_t *ground_sums, ground_sums_cap; /* the ground's counts as a tree of running sums (Fenwick), its edges in port order */
     bool ground_unordered;               /* a ground edge was made out of port order: its running sums are not a port's */
 
     size_t n_faces, face_cap;
-    Face *face;
-    size_t *f_u0, *f_u1, *f_tgt;
+    Face *face;                   /* the faces as they were born, kept once fusion, the card or a reader asks (simplex_faces) */
+    size_t *f_u0, *f_u1, f_cap;
 
     Tally *tally;
     size_t tally_len, tally_cap;
@@ -142,6 +144,9 @@ void simplex_free(Simplex *s);
 void simplex_reset_wave(Simplex *s);
 
 size_t simplex_canon(const Simplex *s, size_t v);
+size_t simplex_depth(const Simplex *s, size_t v);
+size_t simplex_kind(const Simplex *s, size_t v);
+const Face *simplex_faces(Simplex *s); /* the faces as they were born, laid out on first asking and kept from then on */
 size_t simplex_ensure_port(Simplex *s, size_t sym);
 
 /* The one step: world_sym clamps the boundary (listening); NONE leaves it free (writing). Returns what she said: her best guess

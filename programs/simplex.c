@@ -54,8 +54,9 @@ static void run_compound_3hop(Card *card) {
         if (simplex_step(&s, NONE) == (unsigned char)pats[k][3]) hits++;
     }
     size_t compound = 0;
+    const Face *face = simplex_faces(&s);
     for (size_t f = 0; f < s.n_faces; f++)
-        if (s.v[s.face[f].u0].kind == V_FACE || s.v[s.face[f].u1].kind == V_FACE) compound++;
+        if (simplex_kind(&s, face[f].u0) == V_FACE || simplex_kind(&s, face[f].u1) == V_FACE) compound++;
     printf("compound_3hop hits=%zu/4 faces=%zu compound_faces=%zu\n", hits, s.n_faces, compound);
     simplex_free(&s);
 }
@@ -73,21 +74,22 @@ static void run_quotient_rg(Card *card) {
     }
     size_t before = 0;
     for (size_t v = 0; v < s.n_v; v++)
-        if (s.v[v].kind == V_FACE && s.v[v].merged == v) before++;
+        if (simplex_kind(&s, v) == V_FACE && simplex_canon(&s, v) == v) before++;
     size_t merged = simplex_quotient(&s);
     size_t after = 0;
     for (size_t v = 0; v < s.n_v; v++)
-        if (s.v[v].kind == V_FACE && s.v[v].merged == v) after++;
+        if (simplex_kind(&s, v) == V_FACE && simplex_canon(&s, v) == v) after++;
 
     size_t pt = s.port_v[simplex_ensure_port(&s, (unsigned char)'t')];
     size_t ph = s.port_v[simplex_ensure_port(&s, (unsigned char)'h')];
     size_t pw = s.port_v[simplex_ensure_port(&s, (unsigned char)'w')];
     size_t ps = s.port_v[simplex_ensure_port(&s, (unsigned char)'s')];
     size_t v_th = NONE, v_wh = NONE, v_st = NONE;
+    const Face *face = simplex_faces(&s);
     for (size_t f = 0; f < s.n_faces; f++) {
-        if (s.face[f].u0 == pt && s.face[f].u1 == ph) v_th = simplex_canon(&s, s.face[f].target);
-        if (s.face[f].u0 == pw && s.face[f].u1 == ph) v_wh = simplex_canon(&s, s.face[f].target);
-        if (s.face[f].u0 == ps && s.face[f].u1 == pt) v_st = simplex_canon(&s, s.face[f].target);
+        if (face[f].u0 == pt && face[f].u1 == ph) v_th = simplex_canon(&s, face[f].target);
+        if (face[f].u0 == pw && face[f].u1 == ph) v_wh = simplex_canon(&s, face[f].target);
+        if (face[f].u0 == ps && face[f].u1 == pt) v_st = simplex_canon(&s, face[f].target);
     }
 
     for (size_t lap = 0; lap < 8; lap++) {
@@ -236,9 +238,7 @@ static void run_books(const char *path, size_t n, Card *card) {
             size_t dh = s.heard - prev_heard, dhit = s.hits - prev_hits, dcap = cap - prev_cap;
             size_t pct = dh ? (dhit * 100u) / dh : 0;
             size_t cap_pm = dh ? dcap / dh : 0, mbits = dh ? ((code - prev_code) * 1000u / dh) >> 16 : 0;
-            size_t max_d = 0;
-            for (size_t v = 0; v < s.n_v; v++)
-                if (s.v[v].depth > max_d) max_d = s.v[v].depth;
+            size_t max_d = s.max_depth;
             printf("  heard %zu/%zu: hit=%zu%% capture=%zu/1000 millibits=%zu ports=%zu faces=%zu edges=%zu glued=%zu max_depth=%zu (%zu ms)\n",
                    i + 1, n, pct, cap_pm, mbits, s.n_ports, s.n_faces, s.n_edges, s.quotients, max_d, now_ms() - t0);
             fflush(stdout);
