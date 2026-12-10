@@ -126,6 +126,26 @@ static void run_copy_stream(Card *card) {
     simplex_free(&s);
 }
 
+/* 5. The tubes: a sentence heard six times, and what the world's returning flow has credited the junctions' classes with. */
+static void run_tubes(Card *card) {
+    Simplex s;
+    simplex_init(&s, card);
+    const char *text = "the cat sat on the mat, the rat sat on the hat. ";
+    for (size_t lap = 0; lap < 6; lap++) {
+        simplex_reset_wave(&s);
+        for (const char *p = text; *p; p++) (void)simplex_step(&s, (unsigned char)*p);
+    }
+    size_t classes = 0, carried = 0, missed = 0;
+    for (size_t w = 0; w < s.tube_len; w++)
+        for (size_t t = 0; t < s.tube[w].len; t++) {
+            const Tube *tb = &s.tube[w].at[t];
+            if (tb->carried || tb->missed) classes++, carried += tb->carried, missed += tb->missed;
+        }
+    printf("tubes heard=%zu hits=%zu captured=%zu+%zu/W classes=%zu carried=%zu missed=%zu\n", s.heard, s.hits, s.captured_hi,
+           s.captured_lo, classes, carried, missed);
+    simplex_free(&s);
+}
+
 /* Full-corpus exact longest substring match (scans ALL `clen` heard bytes — zero prefix shortcut!). */
 static size_t longest_verbatim_full(const unsigned char *corpus, size_t clen, const char *said, size_t n) {
     size_t best = 0;
@@ -146,6 +166,19 @@ static size_t longest_verbatim_full(const unsigned char *corpus, size_t clen, co
     return best;
 }
 
+/* log2(x) in parts of 2^16, x above nought: its places, then the fraction by squaring. */
+static size_t log2_parts(size_t x) {
+    size_t ip = 0;
+    while (x >> (ip + 1)) ip++;
+    size_t y = ip >= 31 ? x >> (ip - 31) : x << (31 - ip), frac = 0;
+    for (size_t b = 0; b < 16; b++) {
+        y = (y * y) >> 31;
+        frac <<= 1;
+        if (y >> 32) y >>= 1, frac |= 1;
+    }
+    return (ip << 16) | frac;
+}
+
 static void run_books(const char *path, size_t n, Card *card) {
     FILE *f = fopen(path, "rb");
     if (!f) fprintf(stderr, "simplex: cannot open %s\n", path), exit(1);
@@ -156,23 +189,29 @@ static void run_books(const char *path, size_t n, Card *card) {
     Simplex s;
     simplex_init(&s, card);
     size_t t0 = now_ms(), tenth = n >= 10 ? n / 10 : n;
-    size_t prev_heard = 0, prev_hits = 0, prev_cap = 0, cap = 0;
+    size_t prev_heard = 0, prev_hits = 0, prev_cap = 0, cap = 0, code = 0, prev_code = 0, wl = log2_parts(1);
+    for (size_t w = 1; w < (size_t)1 << 32; w <<= 1) wl += (size_t)1 << 16;
     printf("simplex books file=%s bytes=%zu card=%s\n", path, n, card ? card_name(card) : "none");
 
     for (size_t i = 0; i < n; i++) {
+        size_t heard0 = s.heard;
         (void)simplex_step(&s, buf[i]);
+        if (s.heard > heard0) {
+            size_t fy = s.flow[simplex_ensure_port(&s, buf[i])];
+            code += fy ? wl - log2_parts(fy) : wl + ((size_t)8 << 16);
+        }
         if ((i + 1) % tenth == 0 || i + 1 == n) {
             cap = s.captured_hi * 1000u + (s.captured_lo * 1000u) / s.wave;
             size_t dh = s.heard - prev_heard, dhit = s.hits - prev_hits, dcap = cap - prev_cap;
             size_t pct = dh ? (dhit * 100u) / dh : 0;
-            size_t cap_pm = dh ? dcap / dh : 0;
+            size_t cap_pm = dh ? dcap / dh : 0, mbits = dh ? ((code - prev_code) * 1000u / dh) >> 16 : 0;
             size_t max_d = 0;
             for (size_t v = 0; v < s.n_v; v++)
                 if (s.v[v].depth > max_d) max_d = s.v[v].depth;
-            printf("  heard %zu/%zu: hit=%zu%% capture=%zu/1000 ports=%zu faces=%zu edges=%zu glued=%zu max_depth=%zu (%zu ms)\n",
-                   i + 1, n, pct, cap_pm, s.n_ports, s.n_faces, s.n_edges, s.quotients, max_d, now_ms() - t0);
+            printf("  heard %zu/%zu: hit=%zu%% capture=%zu/1000 millibits=%zu ports=%zu faces=%zu edges=%zu glued=%zu max_depth=%zu (%zu ms)\n",
+                   i + 1, n, pct, cap_pm, mbits, s.n_ports, s.n_faces, s.n_edges, s.quotients, max_d, now_ms() - t0);
             fflush(stdout);
-            prev_heard = s.heard, prev_hits = s.hits, prev_cap = cap;
+            prev_heard = s.heard, prev_hits = s.hits, prev_cap = cap, prev_code = code;
         }
     }
 
@@ -230,6 +269,7 @@ int main(int argc, char **argv) {
         run_compound_3hop(card);
         run_quotient_rg(card);
         run_copy_stream(card);
+        run_tubes(card);
     }
 
     if (card) card_close(card);

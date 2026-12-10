@@ -2,3 +2,4 @@ xor_2hop hits=4/4 faces=4 births=4
 compound_3hop hits=4/4 faces=8 compound_faces=4
 quotient_rg before=3 merged=1 after=2 th_eq_wh=1 sep_st=1 zero_shot_whe='n' ok=1
 copy_stream exact=1 wrote='copy this string whole, please.' faces=281
+tubes heard=287 hits=238 captured=223+3065546270/W classes=21 carried=17528224 missed=10324613

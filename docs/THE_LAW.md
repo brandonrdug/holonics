@@ -20,10 +20,17 @@ shallower active vertex, and so on, stopping at the first vertex that already ha
 shallow one counts the distinct deeper contexts through which a symbol first came: counts of counts, recursively down to the
 ground. Each depth d keeps its frequencies of frequencies, N1(d) and N2(d), the edges holding one count and two.
 
-**The wave.** A pulse W = 2^32 enters the deepest active vertex. Each vertex is a junction with discount D = N1(d) / (N1(d) + 2 N2(d)):
-successor w takes ⌊W_i (c(w) − D) / n⌋, and what is left, about W_i D T / n, goes on to the next shallower active vertex, then to
-the ground, then evenly to every port. The ports always hold all of W. Read as a probability this is p(w) = (c(w) − D)⁺ / n +
-(D T / n) p'(w), with p' the same rule one vertex shallower.
+**The wave.** A pulse W = 2^32 enters the deepest active vertex. Vertex i is a junction: of the W_i that reaches it, it holds
+H_i W_i and deals that among its successors as (c(w) − D) / (n − D T), with D = N1(d) / (N1(d) + 2 N2(d)); the rest goes on to the
+next shallower active vertex, then to the ground, then evenly to every port. Every split is a floor whose remainder goes on, so the
+ports always hold all of W. With H_i = (n − D T) / n this is interpolated Kneser-Ney: p(w) = (c(w) − D)⁺ / n + (D T / n) p'(w).
+
+**Tubes.** H_i is not fixed. Junctions are classed by κ = (the binary places of n, T), and each class keeps two counts, what it
+carried and what passed it by. When the world's symbol y comes, its flow f(y) returns along the junctions it came through: junction
+i gave a_i of it, and f(y) − Σ_{j<i} a_j reached it, so its class is credited K a_i / f(y) and debited K (f(y) − Σ_{j≤i} a_j) / f(y).
+The class then holds H_κ = (carried_κ + h) / (carried_κ + missed_κ + K), where h / K is Kneser-Ney's (n − D T) / n, its first K of
+evidence. A tube widens with what it carried of the world and narrows with what it let pass: the step of expectation-maximization
+for the weights of a stick-breaking mixture, taken online, the returning wave as the adjoint.
 
 **Division.** Each symbol heard divides one context: the shallowest vertex of A_{t−1} not yet followed by y_t gets the face
 (u0, port y_t), and its new vertex takes y_{t+1} as its first count. The complex grows by about one vertex a symbol.
@@ -38,14 +45,15 @@ their 2 × d table, X² = Σ_w (c_u(w) s_v − c_v(w) s_u)² / (s_u s_v (c_u(w) 
 their extensions by each symbol pass the same test, recursively. Gluing folds the extensions together. It is built and checked on
 a small world; it does not run on the stream (README).
 
-**One moment.** Listening: the ports' flow is the guess (a hit where the world's symbol holds the most), the world's symbol
-returns its counts along the active vertices, one context divides, and its port fires the faces. Writing: the same, except that the
-mouths' deal sets the symbol and nothing returns.
+**One moment.** Listening: the ports' flow is the guess (a hit where the world's symbol holds the most), the world's symbol's
+flow returns to the tubes and its counts along the active vertices, one context divides, and its port fires the faces. Writing: the
+same, except that the mouths' deal sets the symbol and nothing returns.
 
 | Part | Nearest classical method | What differs here |
 |---|---|---|
 | Complex and active set | A context tree / suffix trie walked by its matching contexts (PPM) | Contexts are grown by right extension, faces fire on coincidence, and no order bound exists |
 | Counts of counts and the wave | Interpolated Kneser-Ney with one discount an order (Chen and Goodman, 1998); its deterministic minimal-path form is the sequence memoizer's (Wood and others, 2009) | Nothing in the estimate; integers throughout, every split a floor whose remainder goes on |
+| Tubes | Interpolation weights fitted by expectation-maximization (deleted interpolation, Jelinek and Mercer, 1980), online and by class of context, as PPMZ's secondary escape estimation (Bloom, 1998) | The credit is the world's symbol's flow returned along its path, in integers |
 | Division | LZ78 and PPM context growth | One context a symbol, the shallowest missing, with no order bound |
 | Mouths | Sampling at temperature 1/2 | No draw: sigma-delta (Bresenham) dealing of the squared flow |
 | Fusion | ALERGIA (Carrasco and Oncina, 1994), CSSR (Shalizi), Myhill–Nerode minimization | The test is a description-length one, in binary places |
@@ -58,9 +66,9 @@ mouths' deal sets the symbol and nothing returns.
 - **Cells and membranes.** Farey intervals that divide at the mediant where disagreement lasts and fuse where it does not, and
   exchange across shared ends, J = −L∇μ, so a passage never heard borrows from passages that end alike. *Twin:* context trees grown
   and pruned (Rissanen, VLMC, CSSR); smoothing over a graph Laplacian of contexts.
-- **Tubes.** Conductance that grows with what a path carries and shrinks with disuse (Tero and others, 2007); a path often crossed
-  thickens into a unit, a morpheme, heard as a symbol by the level above, which lends its expectation down. *Twin:* hierarchical
-  context models; Harris segmentation.
+- **Tubes as units.** A path often crossed thickens into a unit, a morpheme, heard as a symbol by the level above, which lends its
+  expectation down; tube conductance per path rather than per class (Tero and others, 2007). *Twin:* hierarchical context models;
+  Harris segmentation.
 - **Cilia.** Transport up and down the tower as the area a cycle of parts encloses in its shape space (Shapere and Wilczek), so a
   direction is which way a cycle is crossed. *Twin:* coupled oscillators, metachronal waves.
 - **Knots.** Round a local cycle of cells the faces multiply to a matrix; a hyperbolic class is a modular knot whose linking number

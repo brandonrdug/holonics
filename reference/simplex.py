@@ -9,6 +9,7 @@ coincidence and deal by carried remainders, and fusion that folds whole futures.
 
 PLACES = 64             # a span's binary places on the processor
 WAVE = 1 << (PLACES // 2)
+K = 1 << (PLACES // 4)  # a tube's evidence comes in parts of K of the world's symbol's flow
 GROUND, PORT, FACE = 0, 1, 2
 
 
@@ -19,8 +20,9 @@ class Medium:
         self.tally = []                     # per depth: [edges holding one count, edges holding two]
         self.port_sym, self.port_v, self.owed = [], [], []
         self.act, self.prev = [], []
-        self.chain = []
-        self.steps = self.heard = self.hits = self.births = self.quotients = 0
+        self.chain, self.chain_in = [], []
+        self.tube = {}                      # (places of a junction's counts, its successors) -> [carried, missed]
+        self.steps = self.heard = self.hits = self.births = self.quotients = self.captured = 0
         self.ground = self.new_vertex(GROUND, 0)
 
     def new_vertex(self, kind, depth):
@@ -91,21 +93,38 @@ class Medium:
                         self.act.append(cd)
                         changed = True
 
-    def junction(self, v, wave, flow):
+    def tube_at(self, v):
+        return self.tube.setdefault((self.n[v].bit_length(), len(self.edges[v])), [0, 0])
+
+    def junction(self, v, wave, flow, only=None):
+        carried, missed = self.tube_at(v)
         once, twice = self.tally[self.depth[v]]
         den, disc = once + 2 * twice, once
         if not den:
             den, disc = 1, 0
-        total = self.n[v] * den
+        total = sum(c * den - disc for dst, c in self.edges[v] if c)
+        if not total:
+            return 0
+        whole = self.n[v] * den
+        shift = 0
+        while (whole >> shift) >> (PLACES // 2):
+            shift += 1
+        first = K * (total >> shift) // (whole >> shift)   # Kneser-Ney's hold, (n - D T) / n, as the tube's first K
+        hc, ht = carried + first, carried + missed + K
+        hs = 0
+        while (ht >> hs) >> (PLACES // 2):
+            hs += 1
+        held = wave * (hc >> hs) // (ht >> hs)
         shift = 0
         while (total >> shift) >> (PLACES // 2):
             shift += 1
         given = 0
         for dst, c in self.edges[v]:
-            if not c:
+            if not c or (only is not None and dst != only):
                 continue
-            share = wave * ((c * den - disc) >> shift) // (total >> shift)
-            flow[dst] += share
+            share = held * ((c * den - disc) >> shift) // (total >> shift)
+            if only is None:
+                flow[dst] += share
             given += share
         return given
 
@@ -113,16 +132,31 @@ class Medium:
         self.chain = sorted(self.act, key=lambda v: (-self.depth[v], v)) + [self.ground]
         np = len(self.port_sym)
         flow = [0] * np
+        self.chain_in = []
         if not np:
             return flow
         wave = WAVE
         for v in self.chain:
-            if not wave:
-                break
-            if self.n[v]:
+            self.chain_in.append(wave)
+            if self.n[v] and wave:
                 wave -= self.junction(v, wave, flow)
         base, rest = wave // np, wave % np
         return [flow[p] + base + (1 if p < rest else 0) for p in range(np)]
+
+    def tubes_return(self, y, fy):
+        """The world's symbol's flow goes back along the junctions it came through: each class is credited with what its junction
+        gave the symbol and debited with what reached it and was given further on, in parts of K of the whole."""
+        if not fy:
+            return
+        a = [self.junction(v, w, None, y) if self.n[v] and w else 0 for v, w in zip(self.chain, self.chain_in)]
+        before = 0
+        for i, v in enumerate(self.chain):
+            if not self.n[v] or not self.chain_in[i]:
+                continue
+            t = self.tube_at(v)
+            t[0] += a[i] * K // fy
+            t[1] += (fy - before - a[i]) * K // fy
+            before += a[i]
 
     def counts_return(self, y):
         for v in self.chain:
@@ -180,6 +214,8 @@ class Medium:
             if self.steps:
                 self.heard += 1
                 self.hits += best == y
+                self.captured += flow[y]
+            self.tubes_return(y, flow[y])
             self.counts_return(y)
             self.divide(y)
         else:
@@ -371,8 +407,18 @@ def copy_stream():
     print(f"copy_stream exact={int(wrote == text)} wrote='{wrote}' faces={len(m.faces)}")
 
 
+def tubes():
+    m = Medium()
+    for _ in range(6):
+        hear(m, "the cat sat on the mat, the rat sat on the hat. ")
+    used = [t for t in m.tube.values() if t[0] or t[1]]
+    print(f"tubes heard={m.heard} hits={m.hits} captured={m.captured // WAVE}+{m.captured % WAVE}/W classes={len(used)} "
+          f"carried={sum(t[0] for t in used)} missed={sum(t[1] for t in used)}")
+
+
 if __name__ == "__main__":
     xor_2hop()
     compound_3hop()
     quotient_rg()
     copy_stream()
+    tubes()
