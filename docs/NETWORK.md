@@ -18,7 +18,8 @@ that derives those lines first.
 | `planes` | Values held bit-sliced: plane k holds place k of 64 values on the processor, 32 on a warp. Add, compare and release run on every lane at once. | Carry as a boundary step, a + b = (a XOR b) + 2(a AND b) (Kogge and Stone; Brent and Kung) | `programs/numbers.c` |
 | `card` | The card's half: the driver opened at run time, memory, copies that wait or do not, launches, and the stand-in that runs each kernel's C on the processor (`card=here`), so the card's lines are checked on any machine. | | `simplex` |
 | `cores` | A crew of threads, one pinned to each physical core, that runs a phase's parts at once, each part owning what it touches. | Bulk-synchronous phases (Valiant) | nothing yet |
-| `simplex` | The medium: the complex of contexts, its counts of counts, the wave, division and fusion, the dealer at the mouths, and the face sweep on the card. | Interpolated Kneser-Ney over a data-grown context set; ALERGIA's fold for fusion; sigma-delta at the mouths | `programs/simplex.c` |
+| `simplex` | The medium: the complex of contexts, its counts of counts, the wave, division and fusion, the dealer at the mouths, and the face sweep on the card. | Interpolated Kneser-Ney over a data-grown context set; ALERGIA's fold for fusion; sigma-delta at the mouths | `programs/simplex.c`, `wave` |
+| `wave` | Unified multi-scale wave-digital simplicial medium ([WAVE_MEDIUM](WAVE_MEDIUM.md)): opposing-flux `WavePair`, self-discovered manifold turning points, shared interior resonant cavity (`WaveCavity`) with parallel heat & lag-resonance card kernels, bidirectional time-reversal mirror (`WavePortCavity`), passive Schur-Levinson Kelly-Lochbaum tube, zero-DC glottal `Turning` ring, coprime prime turbulence, and 2D Huygens-TLM + 2:1 parametron lock. | Wave-digital scattering (Kelly-Lochbaum, TLM), acoustic time-reversal focusing, passive bistable parametrons, renormalization $\pi$ | `programs/wave.c` |
 
 ## The two media
 

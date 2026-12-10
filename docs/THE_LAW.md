@@ -60,10 +60,7 @@ same, except that the mouths' deal sets the symbol and nothing returns.
 
 ## Concepts not yet in the machine
 
-- **Lines and rings.** Built for the senses outside the medium (`programs/waves.c`, README): a chain of two-port scattering
-  junctions, f' = f − k b, b' = b − k f with k = (a − b)/(a + b) of two impedances' counts, passive whatever it learns, and its
-  open end closed into rings. Not built: rings as the medium's own state, so a phase knows the period and the frame; the k-port
-  junction b_i = (2/Σ Z) Σ_j Z_j a_j − a_i over the complex, so waves cross and interfere inside it.
+- **Unified multi-scale wave medium.** Built in [`src/wave`](../src/wave/wave.h) ([WAVE_MEDIUM](WAVE_MEDIUM.md)) alongside [`src/simplex`](../src/simplex/simplex.h): unsigned opposing-flux `WavePair` algebra, automatic scale-free manifold discovery (`wave_lag_resonance_sweep` on the card), one shared interior resonant cavity (`WaveCavity`, `wave_cavity_heat_sweep` on the card) with directed 1st/2nd-order waveguides, bidirectional time-reversal port collision (`WavePortCavity` for zero-suffix distributional transfer and two-sided repair), passive Schur-Levinson Kelly-Lochbaum tube with smooth sample-by-sample impedance slew and zero-DC `Turning` glottal excitation, and 2D Huygens-TLM + 2:1 parametron lock. Remaining open: closing `src/simplex` and `src/wave` into one single-pass coupled step across paired cross-modal streams.
 - **Faces as shears.** A heard symbol as an integer 2 × 2 matrix of determinant one written in L and R; her passage as a point on
   the Farey line, Euclid's algorithm giving the faces back; charts of that point (the tree, the line, the primes), glued by the
   Chinese remainder theorem. *Twin:* transfer matrices; fractal prediction machines (Tiňo and Dorffner).
