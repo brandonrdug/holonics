@@ -1,79 +1,61 @@
-# Holonics: operating page
+# Holonics: operating charter
 
-Holonics is Brandon's mathematical and physical theory. The HNN is the machine built from it and Athena is its learner: she takes text,
-sound and images as one stream, learns while she acts, and is judged by what she writes. The aim is the whole theory running on one
-consumer computer, and a theory that reaches biology.
+Holonics is Brandon's mathematical and physical theory; the HNN is the machine built from it and Athena is its learner. She takes text,
+sound and images as one stream, learns while she acts, and is judged honestly on what she writes and generalizes. The goal is one
+unified, self-organizing transport theory on ordinary hardware (CPU + GPU) whose formalism reaches biology.
 
-This page holds facts, bounds and checks. It holds no theory and no rule about tone. The machine to build is stated on one page,
-[THE_LAW](docs/THE_LAW.md); [ELEMENTARY_OBJECTS](docs/ELEMENTARY_OBJECTS.md) is the vocabulary of the Lean library and the C library. The state of the work is the State section of
-the [README](README.md), and nowhere else. The 15 KB guide this page replaced on December 6 is at commit
-[`fd10fe83`](https://github.com/brandonrdug/holonics/blob/fd10fe83/CLAUDE.md).
+Active spec: [THE_LAW](docs/THE_LAW.md). C23 + NVPTX modules: [NETWORK](docs/NETWORK.md). Vocabulary:
+[ELEMENTARY_OBJECTS](docs/ELEMENTARY_OBJECTS.md). Current state: [README](README.md).
 
-## Who decides
+## Ownership and momentum
 
-Brandon sets the theory and the bounds. The thread that leads a line decides its engineering and merges its own work. A step outside the
-repository that cannot be undone waits for him. His messages are read in his own words (`python3 tools/human_messages.py`, whose output
-is never committed); a summary of them does not govern. He is at UTC-8.
+- Brandon sets theory, direction and hard invariants. The agent owns synthesis, code, experiments, merges (`main` and feature branches),
+  and keeping memories and docs pruned. Only irreversible actions outside the repository wait for Brandon.
+- **Never pause to recite rules, ask permission to iterate, or leave a failed probe hanging.** When a change lowers a metric or hits a
+  wall, diagnose the equation, revise the physics, and push forward inside the turn.
+- Read Brandon's messages whole (`python3 tools/human_messages.py`, never committed). Treat his cross-disciplinary pointers as
+  structural leads to unify mathematically — never as vocabulary banlists or triggers to invent new process rules. He is at UTC-8.
 
-## Bounds
+## Hard invariants
 
-- **Nothing random** anywhere in the machine: no random draw, no seed, and no hash that scatters addresses, which is a random draw by
-  another name.
-- **No float and no privileged sign** in the machine's arithmetic. A quantity is a count on a finite interval, a ratio keeps both of its
-  counts, and a direction is which way a path is crossed. A fixed-point integer with an implied point is still a pointed number.
-- **One mechanism.** Listening, writing and learning are one step of one network, run for a longer or shorter time. A design that gives
-  them separate machinery is wrong before it is built.
-- **Two surfaces.** The CPU and the card are different physical media. Each holds the part of the machine that suits it, with a port
-  between them. Neither is a copy of the other to be kept in step, and both should be busy during a run.
-- **No task routine** is handed to her: no calculator, parser, copier or classical compressor stands in for learning.
-- **No inference of a transformer or a language model**, and no baseline from one. Foreign weights are data.
-- **The repository is public.** `.local/` holds private data, states and runs and is never committed. No private conversation or private
-  path is published. Commit as `brandonrdug@users.noreply.github.com`.
+- **No floats, no randomness, no scattering hashes.** Exact integer/remainder arithmetic only; no PRNGs, seeds, or hash-scattered
+  addresses.
+- **No privileged sign in interior physics.** Quantities are counts on dynamic widths ([`src/number`](src/number/number.h)) and
+  sign-symmetric oriented pairs (`Pair { fore, back }`) cancelling into heat. Direction is orientation, not a signed bit.
+- **No hard structural sizes or gate-gaming.** Sizes, widths, depths and topology emerge from data strain and the medium (`Count`,
+  `Records`, `src/planes`). Never hardcode fixed cell budgets, arbitrary weight caps, fixed context windows, or spell numbers as
+  `1 + 1 + 1 + 1` to evade literal checks.
+- **One unified dynamical mechanism.** Listening, writing and learning are one interior step under two boundary conditions:
+  world-clamped (external boundary work enters) vs. boundary-free (zero external work; internal scattering continues). No separate
+  writer, repetition-ban table, tokenizer, calculator, parser, or classical compressor standing in for learning.
+- **Two distinct hardware surfaces.** CPU cores and GPU warps are complementary physical media, not lockstep mirrors sending tiny
+  payloads over PCIe each byte. Run dense bit-sliced/parallel wave hops on the card and sparse topological surgery on the cores.
+- **No transformer / LLM inference or baselines.** Foreign weights are data only.
+- **Public repository hygiene.** `.local/` holds private data, states and logs and is never committed. Never publish private messages or
+  private paths. Commit as `brandonrdug@users.noreply.github.com`.
 
-## Five checks on every change
+## Engineering standards
 
-1. **Sizes only fall.** `python3 tools/size_check.py` reads the ceilings in [SIZES.tsv](SIZES.tsv) and fails on growth. A ceiling rises
-   only in a diff that says why.
-2. **The plain twin.** A design is written beside the nearest classical method, line for line, with the difference the theory forces and
-   what that difference should make her do. A part that differs from its twin only in its name is not built.
-3. **Her writes, side by side.** A change to what trains is reported with the same fixed prompts as the row before it, her output shown
-   whole, beside the best any machine here has written. A change that lowers a row says so first.
-4. **Outcomes first.** An experiment isolates one mechanism, and its outcome is derived and written down before it runs. No training run
-   starts on a guess.
-5. **A new idea changes a line, or nothing.** It edits the page that states the law, or it is left alone. It does not become a record, a
-   Lean identity and an atlas row.
+1. **Equations before prose; honest plain twins.** Every theoretical term used (simplex, scattering, holonomy, renormalization,
+   *Physarum*) must correspond to an actual state variable and operator in code — never dress a suffix trie in physics names. State the
+   nearest classical twin candidly.
+2. **Verify physical invariants, then build whole.** Verify conservation, passivity/non-explosion, and independent pure-integer
+   reference identities first, then assemble the coupled dynamical system whole and test on real streams. Do not stall in single-part
+   toy ladders.
+3. **Do not let count-trie local optima block architectural transitions.** Moving from a verbatim suffix table to a genuine multi-hop
+   medium may initially score below an order-6 table on raw next-symbol hit rate. Treat a dip as diagnostic feedback to iterate on,
+   never a rule to freeze and hold unmerged.
+4. **Judge writes honestly and whole.** Show whole writes beside baselines, scan verbatim copying against the **entire** heard corpus,
+   and pair prose with compositional/non-Markov tests.
+5. **Keep context and docs pruned.** Overwrite stale state in [README](README.md) and memories in place; delete dead rules, obsolete
+   thread notes and banned-word lists. Keep [THE_LAW](docs/THE_LAW.md) stating one coherent machine.
 
-## Where things are
+## Build, gate and git
 
-| Path | What it is |
-|---|---|
-| `src/` | the library: one directory a module, its card kernels beside its C ([NETWORK](docs/NETWORK.md)) |
-| `programs/` | experiments and readings run on the library, each printing lines a file holds |
-| `reference/` | the slow, obvious arithmetic that derives those lines first, and the lines (`OUTCOMES.txt`) |
-| `lean/` | the Lean package `holonics`: `Holonics` and `HolonicsResearch` |
-| `docs/` | three guides (THE_LAW, NETWORK, ELEMENTARY_OBJECTS) and the atlas |
-| `research/` | one summary of the records; the rest is at `fd10fe83` |
-| `tools/` | checks, census, run dispatch, world and panel builders |
-
-The last tree before the September 24 reset is `13f8c734`; the tree before the December 6 step back is `fd10fe83`; the last tree
-with the Rust machines (`crates/`) is `8d019d50`.
-
-## Building and checking
-
-Bash, and clang for the C23 library on both media.
-
-- Any change: `bash tools/gate.sh`, on any machine. It builds the library with every warning an error, holds the outcomes three ways
-  (`make check`: the reference, the programs, the programs under the sanitizers), reads the bounds off the code, and checks links,
-  censuses and sizes.
-- A change to the card's code: `flock .local/gpu.lock make check-card` on the PC, alone on an idle card.
-- Lean: `bash tools/lean_check.sh <modules>` on the changed modules and their library.
-
-## Git and runs
-
-- `main` is the one line. Verified work merges the same day by its author, with a plain merge. Stage explicit paths; never a broad reset,
-  stash or clean over unaccounted work. Protected names: `main`, `archive/*`, `codex/apple-silicon`.
-- On the PC the main checkout (`/home/b/Workspaces/holonics`) stays on `main`, clean, and work happens in one worktree per task under
-  `.local/wt/<task>`. `python3 tools/repo_census.py` reads the state at the start and end of a task.
-- A run of minutes starts with `python3 tools/runs.py start NAME SCRIPT`, so it outlives the session. Its time and memory are projected
-  from a measured opening and it has one deadline. The card's lock is `.local/gpu.lock`; one memory-heavy CPU job at a time runs under
-  `.local/host.lock`. Never edit a running script.
+- Layout: `src/` (C23 modules + `<mod>.card.c` NVPTX `sm_89`), `programs/`, `reference/` (pure-integer `*.py` + `*.txt`), `docs/`,
+  `lean/`, `tools/`.
+- Gate: `bash tools/gate.sh` (C23 `-Werror -Wconversion -Wsign-conversion`, sanitizers, TSan, bounds, AST conversions, integer
+  references, links, censuses, [SIZES.tsv](SIZES.tsv)). GPU check: `flock .local/gpu.lock make check-card`. Lean:
+  `bash tools/lean_check.sh <modules>`.
+- Worktrees: keep `/home/b/Workspaces/holonics` clean on `main`; work in `.local/wt/<task>`. Stage explicit paths; protect `main`,
+  `archive/*`, `codex/apple-silicon`. Long runs: `python3 tools/runs.py start NAME SCRIPT` with `.local/gpu.lock` or `.local/host.lock`.

@@ -24,7 +24,7 @@ KERNELS  := $(wildcard src/*/*.card.c)
 LIB      := $(wildcard src/*/*.c)
 HEADERS  := $(wildcard src/*/*.h)
 IMAGES   := $(addprefix build/card/,$(notdir $(KERNELS:.card.c=.ptx)))
-PROGRAMS := experiments numbers machine medium
+PROGRAMS := experiments numbers machine medium simplex
 
 vpath %.card.c $(sort $(dir $(KERNELS)))
 
@@ -48,7 +48,7 @@ build/card/%.ptx: %.card.c $(HEADERS)
 
 card: $(IMAGES)
 
-check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) build/threaded/experiments card
+check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) build/threaded/experiments build/threaded/simplex card
 	python3 reference/derive.py | diff - reference/OUTCOMES.txt
 	python3 reference/derive.py regions | diff - reference/OUTCOMES.txt
 	python3 reference/derive.py width | diff - reference/WIDTH.txt
@@ -100,8 +100,15 @@ check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) build/threaded/expe
 	python3 -I reference/machine.py strings | diff - reference/MACHINE.txt
 	build/machine strings | diff - reference/MACHINE.txt
 	build/sanitized/machine strings | diff - reference/MACHINE.txt
+	python3 -I reference/simplex.py | diff - reference/SIMPLEX.txt
+	build/simplex | diff - reference/SIMPLEX.txt
+	build/sanitized/simplex | diff - reference/SIMPLEX.txt
+	build/threaded/simplex cores | diff - reference/SIMPLEX.txt
+	build/simplex cores=12 | diff - reference/SIMPLEX.txt
+	build/simplex card=here | diff - reference/SIMPLEX.txt
+	build/sanitized/simplex card=here | diff - reference/SIMPLEX.txt
 
-check-card: build/numbers build/experiments card
+check-card: build/numbers build/experiments build/simplex card
 	build/numbers card | diff - reference/NUMBERS.txt
 	build/experiments card | diff - reference/OUTCOMES.txt
 	build/experiments card wide | diff - reference/WIDE.txt
@@ -111,6 +118,8 @@ check-card: build/numbers build/experiments card
 	build/experiments cores card wide | diff - reference/WIDE.txt
 	@mkdir -p build/trip
 	build/experiments card trip=build/trip wide | diff - reference/WIDE.txt
+	build/simplex card | diff - reference/SIMPLEX.txt
+	build/simplex cores card | diff - reference/SIMPLEX.txt
 
 clean:
 	rm -rf build
