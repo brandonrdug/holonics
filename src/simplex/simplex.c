@@ -54,6 +54,10 @@ static void bf_set(BitField *b, size_t idx) {
     b->w[idx / SPAN_PLACES] |= ((span)1 << (idx % SPAN_PLACES));
 }
 
+static void bf_unset(BitField *b, size_t idx) {
+    if (idx / SPAN_PLACES < b->words) b->w[idx / SPAN_PLACES] &= ~((span)1 << (idx % SPAN_PLACES));
+}
+
 static void bf_free(BitField *b) {
     free(b->w);
     b->w = NULL, b->words = 0, b->cap = 0;
@@ -242,7 +246,7 @@ void simplex_free(Simplex *s) {
     card_release_bufs(s);
     free(s->port_sym), free(s->port_v);
     free(s->v), free(s->v_wave), free(s->prev_wave);
-    free(s->e_dst), free(s->e_c);
+    free(s->e_dst), free(s->e_c), free(s->fi), free(s->fi_u1);
     free(s->face), free(s->f_u0), free(s->f_u1), free(s->f_tgt);
     free(s->tally);
     for (size_t w = 0; w < s->tube_len; w++) free(s->tube[w].at);
@@ -285,7 +289,41 @@ size_t simplex_ensure_port(Simplex *s, size_t sym) {
     return p;
 }
 
+/* Where among v's faces in order the first whose other vertex is at or past u1 lies. */
+static size_t face_at(const Simplex *s, size_t v, size_t u1) {
+    size_t lo = 0, hi = s->v[v].fi_len;
+    const size_t *fu = s->fi_u1 + s->v[v].fi_off;
+    while (lo < hi) {
+        size_t mid = lo + ((hi - lo) >> 1);
+        if (fu[mid] < u1) lo = mid + 1;
+        else hi = mid;
+    }
+    return lo;
+}
+
+static void face_index(Simplex *s, size_t v, size_t f) { /* face f into v's faces in order */
+    Vertex *vv = &s->v[v];
+    if (vv->fi_len == vv->fi_cap) {
+        size_t ncap = room_past(vv->fi_len + 1), noff = s->n_fi, cap = s->fi_cap;
+        s->n_fi = sum(s->n_fi, ncap, "the faces' order");
+        s->fi = room_for(s->fi, &s->fi_cap, s->n_fi, sizeof *s->fi);
+        s->fi_u1 = room_for(s->fi_u1, &cap, s->n_fi, sizeof *s->fi_u1);
+        vv = &s->v[v];
+        if (vv->fi_len) memcpy(s->fi + noff, s->fi + vv->fi_off, vv->fi_len * sizeof *s->fi);
+        if (vv->fi_len) memcpy(s->fi_u1 + noff, s->fi_u1 + vv->fi_off, vv->fi_len * sizeof *s->fi_u1);
+        vv->fi_off = noff, vv->fi_cap = ncap;
+    }
+    size_t at = face_at(s, v, s->face[f].u1), *fi = s->fi + vv->fi_off, *fu = s->fi_u1 + vv->fi_off;
+    memmove(fi + at + 1, fi + at, (vv->fi_len - at) * sizeof *fi);
+    memmove(fu + at + 1, fu + at, (vv->fi_len - at) * sizeof *fu);
+    fi[at] = f, fu[at] = s->face[f].u1, vv->fi_len++;
+}
+
 static size_t face_find(const Simplex *s, size_t cu0, size_t cu1) {
+    if (!s->folded) { /* unfolded, a face's vertices are classes of their own: halve its start's faces in order */
+        size_t at = face_at(s, cu0, cu1);
+        return at < s->v[cu0].fi_len && s->fi_u1[s->v[cu0].fi_off + at] == cu1 ? s->fi[s->v[cu0].fi_off + at] : NONE;
+    }
     for (size_t f = s->v[cu0].u0_head; f != NONE; f = s->face[f].next_u0)
         if (simplex_canon(s, s->face[f].u1) == cu1) return f;
     return NONE;
@@ -309,6 +347,7 @@ static size_t face_dual(Simplex *s, size_t u0, size_t u1) { /* the vertex of fac
     }
     s->face[f] = (Face){.u0 = cu0, .u1 = cu1, .target = vd, .next_u0 = s->v[cu0].u0_head};
     s->v[cu0].u0_head = f;
+    if (!s->folded) face_index(s, cu0, f);
     s->births++;
     s->card_dirty = true;
     return vd;
@@ -338,6 +377,16 @@ static void propagate_hop(Simplex *s) {
             }
         }
         free(fout);
+        return;
+    }
+    if (!s->folded && s->act_len == 1 && s->v[s->act_list[0]].kind == V_PORT) {
+        /* Unfolded, every face joins a past context to the port that followed it, one face a pair: the port that fired meets each
+         * past context in at most one face, and what that face lights lights no other. The sweep below, read once. */
+        size_t port = s->act_list[0], w1 = s->v_wave[port];
+        for (size_t i = 0; i < s->prev_len; i++) {
+            size_t u0 = s->prev_list[i], w0 = s->prev_wave[u0], f = w0 ? face_find(s, u0, port) : NONE;
+            if (f != NONE && !bf_has(&s->act_v, s->face[f].target)) active_push(s, s->face[f].target, w0 < w1 ? w0 : w1);
+        }
         return;
     }
     for (bool changed = true; changed;) {
@@ -397,8 +446,11 @@ static size_t junction(Simplex *s, size_t v, size_t wave, size_t only) {
     const Tally *t = &s->tally[vv->depth];
     size_t den = sum(t->once, t->twice << 1, "a depth's tallies"), disc = t->once, total = 0, shift = 0, given = 0;
     if (!den) den = 1, disc = 0;
-    for (size_t e = vv->edge_off; e < vv->edge_off + vv->edge_len; e++)
-        if (s->e_c[e]) total = sum(total, product(s->e_c[e], den, "an edge's conductance") - disc, "a junction's total");
+    if (!s->folded) /* unfolded, every edge holds a count: the total is its counts' less a discount an edge */
+        total = product(vv->n, den, "a junction's total") - product(disc, vv->edge_len, "a junction's total");
+    else
+        for (size_t e = vv->edge_off; e < vv->edge_off + vv->edge_len; e++)
+            if (s->e_c[e]) total = sum(total, product(s->e_c[e], den, "an edge's conductance") - disc, "a junction's total");
     if (!total) return 0;
     size_t all = product(vv->n, den, "a junction's counts");
     while ((all >> shift) >> (SPAN_PLACES >> 1)) shift++;
@@ -407,6 +459,11 @@ static size_t junction(Simplex *s, size_t v, size_t wave, size_t only) {
     while ((ht >> hs) >> (SPAN_PLACES >> 1)) hs++;
     size_t held = product(wave, hc >> hs, "a tube's hold") / (ht >> hs);
     for (shift = 0; (total >> shift) >> (SPAN_PLACES >> 1); shift++) {}
+    if (only != NONE && !s->folded) { /* one port's share: its edge alone */
+        size_t e = edge_find(s, v, only);
+        if (e == NONE) return 0;
+        return product(held, (product(s->e_c[e], den, "an edge's conductance") - disc) >> shift, "a share") / (total >> shift);
+    }
     for (size_t e = vv->edge_off; e < vv->edge_off + vv->edge_len; e++) {
         size_t c = s->e_c[e], p = s->e_dst[e];
         if (!c || (only != NONE && p != only)) continue;
@@ -494,13 +551,14 @@ static void counts_return(Simplex *s, size_t y) {
 /* One hop on: what is active becomes what was, and port y fires the faces. */
 static void hop(Simplex *s, size_t y) {
     bf_grow(&s->prev_act_v, s->n_v), bf_grow(&s->act_v, s->n_v);
-    memcpy(s->prev_act_v.w, s->act_v.w, s->act_v.words * sizeof(span));
+    for (size_t i = 0; i < s->prev_len; i++) bf_unset(&s->prev_act_v, s->prev_list[i]); /* the field moves by its lists: a moment
+                                                                                         * costs what is active, not every vertex */
     s->prev_len = s->act_len;
     s->prev_list = room_for(s->prev_list, &s->prev_cap, s->prev_len + 1, sizeof *s->prev_list);
     if (s->prev_len) memcpy(s->prev_list, s->act_list, s->prev_len * sizeof *s->act_list);
-    for (size_t i = 0; i < s->prev_len; i++) s->prev_wave[s->prev_list[i]] = s->v_wave[s->prev_list[i]];
-    bf_clear(&s->act_v);
-    for (size_t i = 0; i < s->act_len; i++) s->v_wave[s->act_list[i]] = 0;
+    for (size_t i = 0; i < s->prev_len; i++)
+        s->prev_wave[s->prev_list[i]] = s->v_wave[s->prev_list[i]], bf_set(&s->prev_act_v, s->prev_list[i]);
+    for (size_t i = 0; i < s->act_len; i++) s->v_wave[s->act_list[i]] = 0, bf_unset(&s->act_v, s->act_list[i]);
     s->act_len = 0;
     active_push(s, simplex_canon(s, s->port_v[y]), s->wave);
     propagate_hop(s);
@@ -768,6 +826,7 @@ size_t simplex_quotient(Simplex *s) {
     }
     free(c), free(tmp), free(lead);
     if (glued) {
+        s->folded = true;
         recanon(s, s->act_list, &s->act_len, &s->act_v, s->v_wave);
         recanon(s, s->prev_list, &s->prev_len, &s->prev_act_v, s->prev_wave);
     }

@@ -69,6 +69,7 @@ typedef struct {
     size_t last;             /* the port of its context's last symbol */
     size_t edge_off, edge_len, edge_cap;
     size_t u0_head;
+    size_t fi_off, fi_len, fi_cap; /* the faces it starts, in the order of their other vertex (unfolded, a port): found by halving */
 } Vertex;
 
 typedef struct { size_t once, twice; } Tally; /* one depth's frequencies of frequencies: edges holding one count, two */
@@ -87,6 +88,7 @@ typedef struct {
 
     size_t n_edges, edge_cap;
     size_t *e_dst, *e_c;
+    size_t *fi, *fi_u1, n_fi, fi_cap; /* the pool of each vertex's faces in order, and each one's other vertex */
 
     size_t n_faces, face_cap;
     Face *face;
@@ -106,6 +108,7 @@ typedef struct {
     size_t *flow, scratch_ports;
 
     size_t steps, heard, hits, births, quotients;
+    bool folded;                 /* a class has been glued: a face may then join any two classes, and the sweep reads them all */
     size_t remainder;            /* her one carried remainder, a whole number from one pulse up: its top span */
     word *places;                /* and the places below it, a half span each, the latest on top */
     size_t n_places, places_cap;
