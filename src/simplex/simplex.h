@@ -13,15 +13,17 @@
  *
  * Wave. A pulse of W = 2^(SPAN_PLACES/2) enters the deepest active vertex. Each vertex is a junction: it holds part of what arrives,
  * deals what it holds among its successors as c(w) - D, D = N1 / (N1 + 2 N2) at its depth, and passes the rest to the next shallower
- * active vertex, then the ground, then evenly to every port. Every split is a floor whose remainder goes on, so the ports hold all of
- * W. How much a junction holds is its tube's: junctions are classed by (the places of n, T), and when the world's symbol comes its
+ * active vertex, then the ground, then evenly to every port. A junction deals by the floors of its running sum, so its shares tile
+ * exactly what it holds, and what it does not hold goes on: the ports hold all of W. Hearing then costs what is active: one
+ * context's shares are read off its edges, the ground's off a tree of its running sums, and the even rest in closed form. How much a junction holds is its tube's: junctions are classed by (the places of n, T), and when the world's symbol comes its
  * flow returns along the junctions it came through, crediting each class with the part its junction gave and debiting it with the
  * part that reached it and was given further on. A class holds (carried + h) / (carried + missed + K), with h / K = (n - D T) / n
  * as Kneser-Ney would hold. Plain twin: interpolated Kneser-Ney (Chen and Goodman, 1998) over an unbounded, data-grown context set,
  * deterministic as the sequence memoizer's minimal-path approximation (Wood and others, 2009), with its interpolation weights
  * learned online by expectation-maximization over classes of contexts, as PPMZ's secondary escape estimation classes its escapes.
  *
- * Boundary. Listening: the world's symbol is compared with the ports' flow (a hit when it holds the most), returns along the
+ * Boundary. Listening: the world's symbol is compared with what she would have said (a hit when it is the same): of the ports each
+ * active context and the ground holds most counts for, the one with the most flow. It returns along the
  * active vertices (the counts above), and divides one context: the shallowest of two moments ago not yet followed by the last
  * symbol is extended by it, one face a symbol heard. Writing: nothing is clamped, and nothing learns. A mouth fires on a coincidence,
  * as a face does: its drive is the flow met by itself, f^2, and one mouth fires a moment (simplex_pick), with no draw and no pick of
@@ -63,34 +65,56 @@ typedef struct {
     size_t next_u0; /* the next face whose u0 is this one's: each vertex lists the faces it starts */
 } Face;
 
-typedef struct {
-    size_t kind, depth, merged;
-    size_t n;                /* its counts' total */
-    size_t last;             /* the port of its context's last symbol */
-    size_t edge_off, edge_len, edge_cap;
-    size_t u0_head;
-} Vertex;
+/* A vertex is a record of the medium's pool `vx`, each field as wide as the most it has held: its depth, its counts' total n, where
+ * its edges and its faces lie in their pools and how many, which edge holds the most counts (the first made where several do), and
+ * the port of its context's last symbol (none for the ground). A port vertex is the one its port names; every other is a face's. */
+enum { V_DEPTH, V_N, V_EDGES, V_EDGE_LEN, V_FACES, V_FACE_LEN, V_TOP, V_LAST, V_FIELDS };
+enum { E_PORT, E_COUNT, E_FIELDS };  /* an edge: the port it goes to, its count */
+enum { F_CHILD, F_PORT, F_FIELDS };  /* a face at its start: the vertex it leads to, the port of its other vertex */
+
+typedef struct { size_t *at, n, cap; } Spare;                            /* where runs of one room lie given back */
+typedef struct { Records r; size_t used; Spare *spare; size_t n_spare, spare_cap; } Blocks; /* records handed out in runs of
+                                                  * room_past(n), each run given back kept for the next of its room */
 
 typedef struct { size_t once, twice; } Tally; /* one depth's frequencies of frequencies: edges holding one count, two */
 typedef struct { size_t carried, missed; } Tube; /* how often a class of junctions held the symbol that came, and did not */
 typedef struct { Tube *at; size_t len, cap; } TubeRow;
+
+/* A stretch: the last `span` symbols the medium heard, held as a junction of its own on the wave's path, met after the contexts and
+ * before the ground. It deals as a vertex does, its counts the ports among those symbols, and its tube learns how much of the wave
+ * to hold, as every junction's does. */
+typedef struct {
+    size_t span;                 /* how many of the medium's last symbols it holds */
+    size_t *ring, at, n;         /* their ports, the oldest at `at` once it is full, n of them */
+    size_t *count, *sums, *kinds, len, cap; /* each port's count in it; running sums (Fenwick) of the counts and of the ports held,
+                                             * in port order, for the first len ports */
+    size_t types, once, twice;   /* the ports it holds, those held once, twice */
+    Tube tube;
+    size_t in, y;                /* the wave that reached it this moment, and what it gave the world's symbol */
+    size_t held, den, disc, total, shift; /* how it dealt this moment (held nought: it dealt nothing) */
+} Stretch;
 
 typedef struct {
     size_t wave; /* W */
     size_t ground;
     size_t n_ports, port_cap;
     size_t *port_sym, *port_v;
+    size_t *port_of, port_of_len; /* each symbol's port, NONE where it has none: as long as the largest symbol heard */
 
-    size_t n_v, v_cap;
-    Vertex *v;
-    size_t *v_wave, *prev_wave;
+    size_t n_v, max_depth;
+    Records vx;                   /* the vertices */
+    Blocks ex, fx;                /* each vertex's edges, and its faces in the order of their ports: found by halving */
+    size_t *merged, merged_cap;   /* each vertex's class, once one has been glued */
+    size_t *u0_head, link_cap;    /* the faces each vertex starts as a list, newest first, once fusion or the card reads them */
+    size_t *v_wave, *prev_wave, wave_cap; /* the card's waves: every wave is one pulse W, and the cores read only who is active */
 
-    size_t n_edges, edge_cap;
-    size_t *e_dst, *e_c;
+    size_t n_edges;
+    size_t *ground_sums, ground_sums_cap; /* the ground's counts as a tree of running sums (Fenwick), its edges in port order */
+    bool ground_unordered;               /* a ground edge was made out of port order: its running sums are not a port's */
 
     size_t n_faces, face_cap;
-    Face *face;
-    size_t *f_u0, *f_u1, *f_tgt;
+    Face *face;                   /* the faces as they were born, kept once fusion, the card or a reader asks (simplex_faces) */
+    size_t *f_u0, *f_u1, f_cap;
 
     Tally *tally;
     size_t tally_len, tally_cap;
@@ -102,10 +126,18 @@ typedef struct {
     size_t *prev_list, prev_len, prev_cap;
     size_t *chain, chain_len, chain_cap; /* the active vertices deepest first, then the ground: the wave's path */
     size_t *chain_in, chain_in_cap;      /* the wave that reached each */
+    size_t *chain_y, chain_y_cap;        /* and what each gave the world's symbol */
 
     size_t *flow, scratch_ports;
 
+    Stretch *stretch;            /* stretches of what the medium last heard, shortest first */
+    size_t n_stretch, stretch_cap;
+
     size_t steps, heard, hits, births, quotients;
+    bool folded;                 /* a class has been glued: a face may then join any two classes, and the sweep reads them all */
+    bool learns;                 /* writing learns from what she writes, as hearing does */
+    bool alone;                  /* writing drives each mouth by its flow alone, not met by itself */
+    size_t heard_flow, most_flow; /* hearing: the world's symbol's flow as it came, and the flow of what she would have said */
     size_t remainder;            /* her one carried remainder, a whole number from one pulse up: its top span */
     word *places;                /* and the places below it, a half span each, the latest on top */
     size_t n_places, places_cap;
@@ -132,6 +164,9 @@ void simplex_free(Simplex *s);
 void simplex_reset_wave(Simplex *s);
 
 size_t simplex_canon(const Simplex *s, size_t v);
+size_t simplex_depth(const Simplex *s, size_t v);
+size_t simplex_kind(const Simplex *s, size_t v);
+const Face *simplex_faces(Simplex *s); /* the faces as they were born, laid out on first asking and kept from then on */
 size_t simplex_ensure_port(Simplex *s, size_t sym);
 
 /* The one step: world_sym clamps the boundary (listening); NONE leaves it free (writing). Returns what she said: her best guess
@@ -141,9 +176,16 @@ size_t simplex_step(Simplex *s, size_t world_sym);
 /* The boundary set by another part of her: the symbol moves the medium on as a heard one would, and nothing learns. */
 void simplex_follow(Simplex *s, size_t sym);
 
+/* Her own symbol taken as a heard one is, its counts returned and a context divided, without crossing the mouth: writing that
+ * learns as hearing does. */
+void simplex_learn(Simplex *s, size_t sym);
+
 /* Fusion: glue face vertices whose futures one class describes more cheaply than two (Pearson's statistic against the description
  * cost of the second class's free counts), recursively over their extensions. Returns how many were glued. */
 size_t simplex_quotient(Simplex *s);
+
+/* A stretch of the last `span` symbols the medium hears, from the next moment on. */
+void simplex_stretch(Simplex *s, size_t span);
 
 /* The ports' flow (sums to W) for the active vertices as they stand. */
 void simplex_flow(Simplex *s);

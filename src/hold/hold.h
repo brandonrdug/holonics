@@ -31,6 +31,7 @@ typedef struct {
 typedef struct {
     Tilt *tilt;              /* the symbols that pay for a share of their own on the class's path from the first class */
     size_t n_tilt;
+    size_t *by_sym;          /* the tilts in the order of their symbols: a symbol's found by halving */
     size_t rest_num, rest_den; /* every other symbol's */
 } Class;
 

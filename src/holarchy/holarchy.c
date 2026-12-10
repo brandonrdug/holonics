@@ -8,15 +8,29 @@
 static size_t new_node(Level *L, size_t parent, size_t sym) {
     L->node = room_for(L->node, &L->node_cap, L->n_nodes + 1, sizeof *L->node);
     size_t k = L->n_nodes++;
-    L->node[k] = (Spelling){.parent = parent, .sym = sym, .first = NONE, .next = NONE, .unit = NONE};
-    if (parent != NONE) L->node[k].next = L->node[parent].first, L->node[parent].first = k;
+    L->node[k] = (Spelling){.parent = parent, .sym = sym, .unit = NONE};
     return k;
 }
 
 static size_t child(Level *L, size_t at, size_t sym) { /* the node past `at` by sym, made if new */
-    for (size_t c = L->node[at].first; c != NONE; c = L->node[c].next)
+    size_t lo = 0, hi = L->node[at].kid_len;
+    while (lo < hi) {
+        size_t mid = lo + ((hi - lo) >> 1), c = L->kid[L->node[at].kid_off + mid];
         if (L->node[c].sym == sym) return c;
-    return new_node(L, at, sym);
+        if (L->node[c].sym < sym) lo = mid + 1;
+        else hi = mid;
+    }
+    if (L->node[at].kid_len == L->node[at].kid_cap) {
+        size_t ncap = room_past(L->node[at].kid_len + 1), noff = L->n_kid;
+        if (ckd_add(&L->n_kid, L->n_kid, ncap)) refuse("a level's spellings");
+        L->kid = room_for(L->kid, &L->kid_cap, L->n_kid, sizeof *L->kid);
+        if (L->node[at].kid_len) memcpy(L->kid + noff, L->kid + L->node[at].kid_off, L->node[at].kid_len * sizeof *L->kid);
+        L->node[at].kid_off = noff, L->node[at].kid_cap = ncap;
+    }
+    size_t k = new_node(L, at, sym), *kid = L->kid + L->node[at].kid_off;
+    memmove(kid + lo + 1, kid + lo, (L->node[at].kid_len - lo) * sizeof *kid);
+    kid[lo] = k, L->node[at].kid_len++;
+    return k;
 }
 
 static void level_init(Level *L) {
@@ -35,7 +49,7 @@ void holarchy_init(Holarchy *h, size_t levels) {
 }
 
 void holarchy_free(Holarchy *h) {
-    for (size_t k = 0; k < h->n; k++) simplex_free(&h->lv[k].m), free(h->lv[k].node), free(h->lv[k].unit_node);
+    for (size_t k = 0; k < h->n; k++) simplex_free(&h->lv[k].m), free(h->lv[k].node), free(h->lv[k].kid), free(h->lv[k].unit_node);
     free(h->lv), free(h->tilt);
     hold_free(&h->hold);
     memset(h, 0, sizeof *h);
@@ -52,18 +66,14 @@ static size_t unit_of(Level *L) {
     return L->node[at].unit;
 }
 
-static size_t most(const Simplex *s) {
-    size_t mx = 0;
-    for (size_t p = 0; p < s->n_ports; p++)
-        if (s->flow[p] > mx) mx = s->flow[p];
-    return mx;
-}
-
 static void level_hear(Holarchy *h, size_t k, size_t sym) {
     if (k == 1) hold_hear(&h->hold, sym);
     Level *L = &h->lv[k];
+    if (k)
+        for (size_t span = L->stretched ? L->stretched << 1 << 1 : 1 << 1 << 1; span << 1 <= L->m.steps + 1; span <<= 1 << 1)
+        simplex_stretch(&L->m, span), L->stretched = span; /* above the bottom, stretches of 4, 16, 64, ... while two are heard */
     (void)simplex_step(&L->m, sym);
-    size_t mx = most(&L->m);
+    size_t mx = L->m.most_flow; /* the flow of what she would have said */
     bool cut = L->at && mx < L->held - (L->held >> 1); /* below half of what the last wave held: a place of certainty lost */
     if (cut) {
         size_t u = unit_of(L);
@@ -111,7 +121,7 @@ static size_t spell_down(Holarchy *h, size_t k, size_t u, size_t *out, size_t ca
     size_t len = holarchy_spell(h, k, u, NULL, 0), *part = nought(len + 1, sizeof *part), w = 0;
     (void)holarchy_spell(h, k, u, part, len);
     for (size_t i = 0; i < len; i++) {
-        simplex_follow(&h->lv[k].m, part[i]);
+        (h->lv[k].m.learns ? simplex_learn : simplex_follow)(&h->lv[k].m, part[i]);
         if (k == 0) {
             if (w < cap) out[w++] = part[i];
         } else {
@@ -146,7 +156,8 @@ static size_t tilted(Holarchy *h) {
     }
     for (size_t p = 0; p < n; p++) {
         size_t f = m->flow[p] >> (SPAN_PLACES >> 1 >> 1);
-        if (ckd_mul(&drive[p], f, f)) refuse("a drive");
+        if (m->alone) drive[p] = m->flow[p];
+        else if (ckd_mul(&drive[p], f, f)) refuse("a drive");
         if (drive[p] > top_d) top_d = drive[p];
         if (r[p] > top_r) top_r = r[p];
     }
@@ -154,7 +165,7 @@ static size_t tilted(Holarchy *h) {
     for (size_t p = 0; p < n; p++) drive[p] = (drive[p] >> shift) * r[p];
     size_t y = simplex_pick(m, drive), sym = m->port_sym[y];
     free(drive);
-    simplex_follow(m, sym);
+    (m->learns ? simplex_learn : simplex_follow)(m, sym);
     if (++h->written == t->span) h->held = hold_next(t, m, h->held), h->written = 0;
     return sym;
 }

@@ -32,6 +32,19 @@ static size_t longest_heard(const unsigned char *corpus, size_t clen, const char
 
 static char shown(size_t sym) { return sym == '\n' ? '/' : (sym >= 32 && sym < 127) ? (char)sym : ' '; }
 
+/* log2(x) in parts of 2^16, x above nought: its places, then the fraction by squaring. */
+static size_t log2_parts(size_t x) {
+    size_t ip = 0;
+    while (x >> (ip + 1)) ip++;
+    size_t y = ip >= 31 ? x >> (ip - 31) : x << (31 - ip), frac = 0;
+    for (size_t b = 0; b < 16; b++) {
+        y = (y * y) >> 31;
+        frac <<= 1;
+        if (y >> 32) y >>= 1, frac |= 1;
+    }
+    return (ip << 16) | frac;
+}
+
 static void run_books(const char *path, size_t n, size_t levels) {
     FILE *f = fopen(path, "rb");
     if (!f) fprintf(stderr, "holarchy: cannot open %s\n", path), exit(1);
@@ -43,14 +56,23 @@ static void run_books(const char *path, size_t n, size_t levels) {
 
     Holarchy h;
     holarchy_init(&h, levels);
-    size_t t0 = now_ms(), tenth = n >= 10 ? n / 10 : n;
+    size_t t0 = now_ms(), tenth = n >= 10 ? n / 10 : n, wl = log2_parts((size_t)1 << 31) + ((size_t)1 << 16);
+    size_t code = 0, known = 0, fresh = 0; /* level 1's bits on the units it had heard before, in parts of 2^16; and the new ones */
     printf("holarchy books file=%s bytes=%zu levels=%zu\n", path, n, levels);
     for (size_t i = 0; i < n; i++) {
+        size_t steps = h.n > 1 ? h.lv[1].m.steps : 0;
         holarchy_hear(&h, buf[i]);
+        if (h.n > 1 && h.lv[1].m.steps > steps && steps) {
+            size_t fy = h.lv[1].m.heard_flow;
+            if (fy) code += wl - log2_parts(fy), known++;
+            else fresh++;
+        }
         if ((i + 1) % tenth == 0 || i + 1 == n) {
             printf("  heard %zu:", i + 1);
             for (size_t k = 0; k < h.n; k++)
                 printf(" L%zu(symbols=%zu units=%zu cuts=%zu)", k, h.lv[k].m.n_ports, h.lv[k].n_units, h.lv[k].cuts);
+            printf(" L1 millibits a known unit=%zu known=%zu new=%zu", known ? ((code / known) * 1000u) >> 16 : 0, known, fresh);
+            code = known = fresh = 0;
             printf(" (%zu ms)\n", now_ms() - t0);
             fflush(stdout);
         }
@@ -192,7 +214,7 @@ static void run_voices(void) {
 /* A long free write for the reads (tools/reads.py): she hears the first n bytes, then the prompt "I was " (in capitals if the world
  * has no lowercase), and writes `count` symbols from the top level of `levels`, raw, on standard output; with `hold` nought, writing
  * holds no class. */
-static void run_free(const char *path, size_t n, size_t levels, size_t count, bool hold) {
+static void run_free(const char *path, size_t n, size_t levels, size_t count, bool hold, bool learn, bool alone) {
     FILE *f = fopen(path, "rb");
     if (!f) fprintf(stderr, "holarchy: cannot open %s\n", path), exit(1);
     unsigned char *buf = malloc(n);
@@ -230,6 +252,7 @@ static void run_free(const char *path, size_t n, size_t levels, size_t count, bo
     h.prompt_at = h.hold.n_seq;
     for (const char *p = "I was "; *p; p++) holarchy_hear(&h, (unsigned char)(!lower && *p >= 'a' && *p <= 'z' ? *p - 'a' + 'A' : *p));
     holarchy_close(&h);
+    for (size_t k = 0; k < h.n; k++) h.lv[k].m.learns = learn, h.lv[k].m.alone = alone;
     size_t sym[4096], w = 0;
     while (w < count) {
         size_t m = holarchy_write(&h, sym, sizeof sym / sizeof *sym);
@@ -244,7 +267,7 @@ static void run_free(const char *path, size_t n, size_t levels, size_t count, bo
 int main(int argc, char **argv) {
     if (argc >= 6 && !strcmp(argv[1], "free")) {
         run_free(argv[2], strtoull(argv[3], NULL, 10), strtoull(argv[4], NULL, 10), strtoull(argv[5], NULL, 10),
-                 argc < 7 || strcmp(argv[6], "nohold"));
+                 argc < 7 || !strstr(argv[6], "nohold"), argc >= 7 && strstr(argv[6], "learn"), argc >= 7 && strstr(argv[6], "alone"));
         return 0;
     }
     if (argc >= 4 && !strcmp(argv[1], "books")) {

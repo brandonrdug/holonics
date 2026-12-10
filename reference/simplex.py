@@ -13,6 +13,57 @@ K = 1 << (PLACES // 4)  # a tube's evidence comes in parts of K of the world's s
 GROUND, PORT, FACE = 0, 1, 2
 
 
+class Stretch:
+    """The last `span` symbols the medium heard, a junction of its own met after the contexts and before the ground: it deals its
+    ports' counts among them as a vertex deals its edges, and its tube learns how much of the wave to hold."""
+
+    def __init__(self, span):
+        self.span, self.ring, self.count, self.tube, self.held, self.y = span, [], {}, [0, 0], 0, 0
+
+    def push(self, y):
+        if len(self.ring) == self.span:
+            old = self.ring.pop(0)
+            self.count[old] -= 1
+            if not self.count[old]:
+                del self.count[old]
+        self.ring.append(y)
+        self.count[y] = self.count.get(y, 0) + 1
+
+    def deal(self, wave, flow):
+        """What it holds of the wave, its shares added to the flow."""
+        self.held = 0
+        if not self.ring or not wave:
+            return 0
+        once = sum(1 for c in self.count.values() if c == 1)
+        twice = sum(1 for c in self.count.values() if c == 2)
+        den, disc = once + 2 * twice, once
+        if not den:
+            den, disc = 1, 0
+        n = len(self.ring)
+        total = n * den - disc * len(self.count)
+        if not total:
+            return 0
+        whole, shift = n * den, 0
+        while (whole >> shift) >> (PLACES // 2):
+            shift += 1
+        first = K * (total >> shift) // (whole >> shift)
+        hc, ht, hs = self.tube[0] + first, self.tube[0] + self.tube[1] + K, 0
+        while (ht >> hs) >> (PLACES // 2):
+            hs += 1
+        self.held = wave * (hc >> hs) // (ht >> hs)
+        shift = 0
+        while (total >> shift) >> (PLACES // 2):
+            shift += 1
+        run, dealt = 0, 0
+        for p in sorted(self.count):
+            run += self.count[p] * den - disc
+            upto = self.held * (run >> shift) // (total >> shift)
+            self.share[p] = upto - dealt
+            flow[p] += upto - dealt
+            dealt = upto
+        return self.held
+
+
 class Medium:
     def __init__(self):
         self.kind, self.depth, self.merged, self.n, self.last, self.edges, self.faces_of = [], [], [], [], [], [], []
@@ -21,9 +72,11 @@ class Medium:
         self.port_sym, self.port_v = [], []
         self.remainder, self.places = WAVE, []  # her one carried remainder, a whole number from one pulse up, and the half spans below
         self.flow_now = []
+        self.heard_flow = self.most_flow = 0  # the world's symbol's flow as it came, and the flow of what she would have said
         self.act, self.prev = [], []
         self.chain, self.chain_in = [], []
         self.tube = {}                      # (places of a junction's counts, its successors) -> [carried, missed]
+        self.stretch = []                   # stretches of what she last heard, shortest first
         self.steps = self.heard = self.hits = self.births = self.quotients = self.captured = 0
         self.ground = self.new_vertex(GROUND, 0)
 
@@ -120,15 +173,18 @@ class Medium:
         shift = 0
         while (total >> shift) >> (PLACES // 2):
             shift += 1
-        given = 0
+        run, dealt = 0, 0                                  # dealt by the floors of the running sum: the shares tile what it holds
         for dst, c in self.edges[v]:
-            if not c or (only is not None and dst != only):
+            if not c:
                 continue
-            share = held * ((c * den - disc) >> shift) // (total >> shift)
+            run += c * den - disc
+            upto = held * (run >> shift) // (total >> shift)
             if only is None:
-                flow[dst] += share
-            given += share
-        return given
+                flow[dst] += upto - dealt
+            elif dst == only:
+                return upto - dealt
+            dealt = upto
+        return 0 if only is not None else dealt
 
     def flow(self):
         self.chain = sorted(self.act, key=lambda v: (-self.depth[v], v)) + [self.ground]
@@ -139,11 +195,23 @@ class Medium:
             return flow
         wave = WAVE
         for v in self.chain:
+            if v == self.ground:
+                for st in self.stretch:
+                    st.share = {}
+                    wave -= st.deal(wave, flow)
             self.chain_in.append(wave)
             if self.n[v] and wave:
                 wave -= self.junction(v, wave, flow)
         base, rest = wave // np, wave % np
         return [flow[p] + base + (1 if p < rest else 0) for p in range(np)]
+
+    def top(self, v):
+        """The port v's most counts go to, the first edge made where several do."""
+        best = None
+        for i, (dst, c) in enumerate(self.edges[v]):
+            if best is None or c > self.edges[v][best][1]:
+                best = i
+        return self.edges[v][best][0]
 
     def tubes_return(self, y, fy):
         """The world's symbol's flow goes back along the junctions it came through: each class is credited with what its junction
@@ -153,6 +221,13 @@ class Medium:
         a = [self.junction(v, w, None, y) if self.n[v] and w else 0 for v, w in zip(self.chain, self.chain_in)]
         before = 0
         for i, v in enumerate(self.chain):
+            if v == self.ground:
+                for st in self.stretch:
+                    if st.held:
+                        a_s = st.share.get(y, 0)
+                        st.tube[0] += a_s * K // fy
+                        st.tube[1] += (fy - before - a_s) * K // fy
+                        before += a_s
             if not self.n[v] or not self.chain_in[i]:
                 continue
             t = self.tube_at(v)
@@ -237,7 +312,9 @@ class Medium:
     def step(self, sym=None):
         flow = self.flow()
         self.flow_now = flow
-        best = max(range(len(flow)), key=lambda p: (flow[p], -p)) if flow else None
+        named = [self.top(v) for v in self.chain if self.n[v]]    # what each active context would say, and the ground
+        best = max(named, key=lambda p: (flow[p], -p)) if flow and named else None
+        self.most_flow = flow[best] if best is not None else 0
         if sym is not None:
             np = len(self.port_sym)
             y = self.ensure_port(sym)
@@ -249,9 +326,12 @@ class Medium:
                 self.heard += 1
                 self.hits += best == y
                 self.captured += flow[y]
+            self.heard_flow = flow[y]
             self.tubes_return(y, flow[y])
             self.counts_return(y)
             self.divide(y)
+            for st in self.stretch:
+                st.push(y)
         else:
             if not self.port_sym:
                 return None
@@ -273,6 +353,8 @@ class Medium:
 
     def reset_wave(self):
         self.act, self.prev = [], []
+        for st in self.stretch:
+            st.ring, st.count = [], {}
 
     # Fusion.
 
