@@ -168,6 +168,7 @@ class Hold:
         g = self.counts(range(whole), self.span)
         G = whole * self.span
         self.leaves = []
+        self.sizes = [len(rows) for rows, pay in leaves]    # the stretches each class holds
         of = {}
         for i, (rows, pay) in enumerate(leaves):
             c = self.counts(rows, self.span)
@@ -205,7 +206,11 @@ class Hold:
         return max(range(len(self.leaves)), key=lambda c: (sc(c), -c))
 
     def next(self, mouth, held):
-        return mouth.pick([t + 1 for t in self.trans[held]])
+        """The class after the held one, as a junction deals (Witten and Bell): each class that followed it as often as it did, and
+        as many more as classes followed it, shared as the classes hold stretches."""
+        row, S = self.trans[held], sum(self.sizes)
+        T = sum(1 for t in row if t)
+        return mouth.pick([t * S + T * z for t, z in zip(row, self.sizes)] if T else self.sizes[:])
 
 
 def voices():

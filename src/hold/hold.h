@@ -36,6 +36,7 @@ typedef struct {
     size_t *by_sym;          /* the tilts in the order of their symbols: a symbol's found by halving */
     size_t rest_num, rest_den; /* every other symbol's */
     size_t unit;             /* what one unit written takes from a tilt's numerator, the class's count and one times the ground's */
+    size_t held;             /* the stretches it holds */
 } Class;
 
 typedef struct {
@@ -144,8 +145,8 @@ size_t hold_bag(const Hold *h, size_t c, size_t sym, size_t drawn);
 /* The class that scores the n units heard last best above the ground (the first of the best). */
 size_t hold_begin(const Hold *h, const size_t *recent, size_t n);
 
-/* At a stretch's end: the next class, picked by the mouth's carried remainder over how often each followed the held one (one more
- * each). */
+/* At a stretch's end: the next class, picked by the mouth's carried remainder as a junction deals (Witten and Bell): how often
+ * each followed the held one, and as many more as classes did shared as the classes hold stretches (all so where none followed). */
 size_t hold_next(const Hold *h, Simplex *mouth, size_t held);
 
 #endif
