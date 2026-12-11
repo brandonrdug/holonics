@@ -150,6 +150,10 @@ typedef struct { size_t said, flow, most; } Heard;
  * place's stretches lie there too, a stretch's ports in order with their counts, met before the ground and moved on as the moment
  * ends. */
 enum { M_DEPTH, M_LAST, M_N, M_TOP, M_EDGES, M_EDGE_LEN, M_FACES, M_FACE_LEN, M_ASKED, M_FACES_ASKED, M_FIELDS };
+enum { X_PORT, X_COUNT, X_FIELDS };                         /* an edge on the card: its port, its count */
+typedef struct { size_t words, at[M_FIELDS], shift[M_FIELDS], mask[M_FIELDS]; } Pack; /* a record's fields packed in its words, each
+       * field as many binary places as it may need and whole within a word (one that would pass the word's end starts the next);
+       * a field that may hold none holds it as every place set */
 enum { H_FLOW, H_LO, H_BEST, H_MOST, H_WORDS };              /* what a place heard */
 enum { C_TUBE, C_CARRIED, C_MISSED, C_WORDS };              /* a tube's credit */
 enum { S_VX, S_EX, S_FX, S_TALLY, S_GSUMS, S_PORT_V, S_LENT, S_SPANS }; /* the arrays that grow where they lie */
@@ -176,6 +180,8 @@ typedef struct {
     size_t from, to;                                /* counts: fresh room for vertices, from and to */
     size_t tube_p, tube_d;                          /* counts: the tubes' table's sides */
     size_t vx, ex, fx, tally, tube, gsums, port_v;  /* the medium */
+    Pack vp, ep, vq, eq;                            /* a vertex's and an edge's fields as packed; as they were, while laid again */
+    size_t vx_to, ex_to;                            /* the vertices and edges laid again */
     size_t tube_row, tube_need;                     /* each row of the tubes' table: where its cells lie and how many, and how
                                                      * many it must hold once the moment ends */
     size_t tube_to, tube_row_to, n_cells;           /* the table laid again with longer rows: its cells, rows, how many cells */
@@ -217,6 +223,7 @@ typedef struct {
     size_t *str, str_cap;        /* each stretch's places on the card and its span, as the card's table holds them */
     size_t str_places, str_lanes; /* the places each stretch's room holds, the lanes' stretches the lanes' room holds */
     size_t chunk_room, face_room; /* the words the chunks' room holds, and the faces copied aside */
+    size_t vwidth[M_FIELDS], ewidth[X_FIELDS]; /* the places each field of a vertex and of an edge is packed in */
 } Laid;
 
 /* The card's operands for her writing's kernels (simplex.c and simplex.card.c). */
