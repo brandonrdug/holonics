@@ -263,6 +263,11 @@ static void count_down(Simplex *s, size_t v, size_t e) { /* one count fewer on e
 
 static void count_up(Simplex *s, size_t v, size_t e);
 
+size_t simplex_ground_count(const Simplex *s, size_t p, size_t *all) {
+    *all = vf(s, s->ground, V_N);
+    return p < vf(s, s->ground, V_EDGE_LEN) ? e_count(s, vf(s, s->ground, V_EDGES) + p) : 0;
+}
+
 void simplex_spend(Simplex *s, size_t y) {
     for (size_t i = 0; i < s->chain_len; i++) {
         size_t v = s->chain[i], e = v != s->ground ? edge_find(s, v, y) : NONE;
@@ -1954,7 +1959,7 @@ static void card_room(Card *c, size_t *a, size_t *b, size_t *cap, size_t need) {
 
 static void room_free(Writes *w) { /* the room laid a port and a stretch each */
     if (!w->card || !w->ports) return;
-    size_t held[] = {w->flow, w->drive, w->tilt, w->ground_run, w->blocks, w->red, w->stretch_run, w->stretch_len, w->stretch_deal};
+    size_t held[] = {w->flow, w->drive, w->tilt, w->ground_run, w->blocks, w->red, w->stretch_run, w->stretch_len, w->stretch_deal, w->weigh_key};
     for (size_t i = 0; i < sizeof held / sizeof *held; i++) card_free(w->card, held[i]);
 }
 
@@ -1963,6 +1968,7 @@ static void writes_free(Simplex *s) {
     room_free(w);
     if (w->card && w->sparse) card_free(w->card, w->sp_port), card_free(w->card, w->sp_flow);
     if (w->card && w->gathers) card_free(w->card, w->gather), card_free(w->card, w->gathered);
+    if (w->card && w->weight_cap) card_free(w->card, w->weight);
     free(w->key), free(w->sp_port_h), free(w->sp_flow_h), free(w->run_h);
 }
 
@@ -2005,8 +2011,8 @@ static void writes_lay(Simplex *s) {
     free(w->key), w->key = key, w->n_key = n_key;
     if (np + 1 > w->ports || ns > w->stretches) { /* room for every port and stretch, laid out again */
         room_free(w);
-        w->ports = room_past(np + 1), w->stretches = room_past(ns ? ns : 1), w->tilted = false;
-        size_t *port_bufs[] = {&w->flow, &w->drive, &w->tilt, &w->ground_run};
+        w->ports = room_past(np + 1), w->stretches = room_past(ns ? ns : 1), w->tilted = false, w->keyed = 0;
+        size_t *port_bufs[] = {&w->flow, &w->drive, &w->tilt, &w->ground_run, &w->weigh_key};
         for (size_t i = 0; i < sizeof port_bufs / sizeof *port_bufs; i++) *port_bufs[i] = card_alloc(c, w->ports * sizeof(size_t));
         w->blocks = card_alloc(c, (w->ports + w->ports + w->ports) * sizeof(size_t)), w->red = card_alloc(c, sizeof(size_t) << 1);
         w->stretch_run = card_alloc(c, product(w->stretches, w->ports, "the stretches' runs") * sizeof(size_t));
@@ -2133,6 +2139,17 @@ static size_t pick_on_card(Simplex *s, WriteOps *o) {
     return y;
 }
 
+void simplex_weigh(Simplex *s, const size_t *key, size_t n, const size_t *weight, size_t k) {
+    s->weigh_key = key, s->n_weigh = key ? n : 0, s->weight = key ? weight : NULL, s->n_weight = key ? k : 0;
+}
+
+static size_t weighed(const Simplex *s, const size_t *tilt, size_t p) { /* port p's tilt, weighed by its key's weight, to 2^-16 */
+    size_t t = tilt ? tilt[p] : (size_t)1 << (SPAN_PLACES >> 1 >> 1);
+    if (!s->weight) return t;
+    if (p >= s->n_weigh || s->weigh_key[p] >= s->n_weight) refuse("a port weighed with no key");
+    return product(t, s->weight[s->weigh_key[p]], "a weighed tilt") >> (SPAN_PLACES >> 1 >> 1);
+}
+
 size_t simplex_write(Simplex *s, const size_t *tilt, size_t from, size_t to) {
     Writes *w = &s->writes;
     size_t np = s->n_ports, best_p = NONE, best_f = 0;
@@ -2162,9 +2179,20 @@ size_t simplex_write(Simplex *s, const size_t *tilt, size_t from, size_t to) {
         if (tilt && to > from) card_put(w->card, w->tilt + from * sizeof *tilt, tilt + from, (to - from) * sizeof *tilt);
         size_t top[] = {0, 0}; /* all the drives, the most tilt */
         o.tilt = tilt ? w->tilt : 0;
-        if (tilt) card_put(w->card, w->red, top, sizeof top);
+        if (s->weight) { /* the keys not yet there, and every key's weight */
+            if (s->n_weigh < np) refuse("a port weighed with no key");
+            if (np > w->keyed) card_put(w->card, w->weigh_key + w->keyed * sizeof(size_t), s->weigh_key + w->keyed, (np - w->keyed) * sizeof(size_t));
+            w->keyed = np;
+            if (s->n_weight > w->weight_cap) {
+                if (w->weight_cap) card_free(w->card, w->weight);
+                w->weight_cap = room_past(s->n_weight), w->weight = card_alloc(w->card, w->weight_cap * sizeof(size_t));
+            }
+            card_put(w->card, w->weight, s->weight, s->n_weight * sizeof(size_t));
+            o.key = w->weigh_key, o.weight = w->weight;
+        }
+        if (tilt || s->weight) card_put(w->card, w->red, top, sizeof top);
         writes_launch(s, "simplex_write_drive", np, &o);
-        if (tilt) {
+        if (tilt || s->weight) {
             card_get(w->card, top, w->red, sizeof top);
             while (ckd_mul(&z, top[0] >> shift, top[1])) shift++;
             o.shift = shift, writes_launch(s, "simplex_write_tilt", np, &o);
@@ -2176,13 +2204,13 @@ size_t simplex_write(Simplex *s, const size_t *tilt, size_t from, size_t to) {
         size_t f = s->flow[p] >> (SPAN_PLACES >> 1 >> 1);
         if (s->alone) drive[p] = s->flow[p];
         else if (ckd_mul(&drive[p], f, f)) refuse("a drive");
-        if (!tilt) continue;
+        if (!tilt && !s->weight) continue;
         all_d = sum(all_d, drive[p], "the drives");
-        if (tilt[p] > top_r) top_r = tilt[p];
+        if (weighed(s, tilt, p) > top_r) top_r = weighed(s, tilt, p);
     }
-    if (tilt) { /* shifted until all the drives, each tilted at the most, hold in a span: so does their sum */
+    if (tilt || s->weight) { /* shifted until all the drives, each tilted at the most, hold in a span: so does their sum */
         while (ckd_mul(&z, all_d >> shift, top_r)) shift++;
-        for (size_t p = 0; p < np; p++) drive[p] = (drive[p] >> shift) * tilt[p];
+        for (size_t p = 0; p < np; p++) drive[p] = (drive[p] >> shift) * weighed(s, tilt, p);
     }
     y = simplex_pick(s, drive);
     free(drive);

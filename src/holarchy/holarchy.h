@@ -83,6 +83,9 @@ typedef struct {
     size_t n_scratch;
     Hold hold;                         /* a class held across a stretch of the units level 1 hears (src/hold) */
     bool writing;                      /* writing since she last heard */
+    bool letters;                      /* level 1's writing weighed by what the letters expect of each unit's first letter */
+    size_t *first, n_first, first_cap; /* each of level 1's ports' first letter, a port of level 0 */
+    size_t *lt, lt_cap;                /* each letter's weight while she writes */
     size_t held, written, prompt_at;   /* the class held, the units written under it, where in what the hold heard the prompt began */
     size_t *tilt, *drawn, n_tilt, tilt_cap, drawn_cap; /* each of the first n_tilt ports' tilt in the stretch being written
                                                         * (hold_bag), to 2^-16, and how many of it she has written there */

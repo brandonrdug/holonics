@@ -81,7 +81,7 @@ void holarchy_free(Holarchy *h) {
         Level *L = &h->lv[k];
         simplex_free(&L->m), runs_free(&L->runs), free(L->unit_node), free(L->places), free(L->out), free(L->cut);
     }
-    free(h->lv), free(h->tilt), free(h->drawn);
+    free(h->lv), free(h->tilt), free(h->drawn), free(h->first), free(h->lt);
     lendings_free(h->lending, h->n_lending);
     for (size_t p = 0; p < h->n_places; p++) lendings_free(h->places[p].lending, h->places[p].n_lending);
     for (size_t c = 0; c < h->n_scratch; c++) free(h->scratch[c].spell), free(h->scratch[c].out);
@@ -380,6 +380,38 @@ static size_t spell_down(Holarchy *h, size_t k, size_t u, size_t *out, size_t ca
     return w;
 }
 
+static size_t times(size_t a, size_t b, const char *what) {
+    size_t z;
+    if (ckd_mul(&z, a, b)) refuse(what);
+    return z;
+}
+
+static size_t places_of(size_t n) { /* the binary places n takes */
+    size_t k = 0;
+    for (; n; n >>= 1) k++;
+    return k;
+}
+
+/* What the letters expect of each of level 1's units, weighing its writing: a unit's key its first letter (a port of level 0, one
+ * on; nought where it has none), a letter's weight level 0's flow of it over its share of the ground, to 2^-16. */
+static void lettered(Holarchy *h) {
+    Simplex *m0 = &h->lv[0].m, *m1 = &h->lv[1].m;
+    size_t np = m0->n_ports, n = m1->n_ports, all, spell[1 << 1 << 1 << 1 << 1 << 1];
+    simplex_flow(m0);
+    h->lt = room_for(h->lt, &h->lt_cap, np + 1, sizeof *h->lt), h->lt[0] = (size_t)1 << (SPAN_PLACES >> 1 >> 1);
+    for (size_t q = 0; q < np; q++) {
+        size_t c = simplex_ground_count(m0, q, &all), sh = places_of(all) > (SPAN_PLACES >> 1) ? places_of(all) - (SPAN_PLACES >> 1) : 0;
+        size_t e = times(m0->wave, c >> sh, "a letter's share") / ((all >> sh) ? all >> sh : 1); /* the flow its share expects */
+        h->lt[q + 1] = times(m0->flow[q], (size_t)1 << (SPAN_PLACES >> 1 >> 1), "a letter's weight") / (e ? e : 1);
+    }
+    h->first = room_for(h->first, &h->first_cap, n + 1, sizeof *h->first);
+    for (; h->n_first < n; h->n_first++) {
+        size_t len = holarchy_spell(h, 0, m1->port_sym[h->n_first], spell, sizeof spell / sizeof *spell);
+        h->first[h->n_first] = len && spell[0] < m0->port_of_len && m0->port_of[spell[0]] != NONE ? m0->port_of[spell[0]] + 1 : 0;
+    }
+    simplex_weigh(m1, h->first, n, h->lt, np + 1);
+}
+
 /* Level 1's step with a class held: each port's drive, the square of its flow's top half, tilted by what the held class still
  * expects of its unit in the stretch being written over the ground's share (hold_bag, to 2^-16), the drives shifted down until
  * their sum times the most tilt holds in a span (simplex_write). Each unit written takes one unit from its own port's tilt, and
@@ -398,6 +430,7 @@ static size_t tilted(Holarchy *h) {
         for (size_t p = 0; p < n; p++) h->tilt[p] = hold_bag(t, h->held, m->port_sym[p], 0), h->drawn[p] = 0;
         h->n_tilt = n, h->tilt_from = 0, h->tilt_to = n;
     }
+    if (h->letters) lettered(h);
     size_t y = simplex_write(m, h->tilt, h->tilt_from, h->tilt_to), sym = m->port_sym[y];
     h->tilt[y] = hold_bag(t, h->held, sym, ++h->drawn[y]), h->tilt_from = y, h->tilt_to = y + 1;
     if (!m->learns) simplex_spend(m, y);
@@ -409,6 +442,7 @@ static size_t tilted(Holarchy *h) {
 size_t holarchy_write(Holarchy *h, size_t *out, size_t cap) {
     size_t top = h->n - 1;
     while (top && !h->lv[top].m.n_ports) top--;
+    if (top == 1 && h->letters && !h->hold.n_cls) lettered(h);
     size_t u = top == 1 && h->hold.n_cls ? tilted(h) : simplex_step(&h->lv[top].m, NONE);
     if (u == NONE) return 0;
     if (!top) {

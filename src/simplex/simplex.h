@@ -121,6 +121,7 @@ typedef struct {
     size_t *run_h, run_cap;                       /* a junction's runs, laid out on the processor before they cross */
     size_t g_run;                                 /* the ground's whole run */
     bool tilted;
+    size_t weigh_key, keyed, weight, weight_cap;  /* each port's key and how many are there; the keys' weights and their room */
 } Writes;
 
 typedef struct { size_t held, den, disc, total, shift; } Deal; /* what a junction holds, and its successors' discounted counts */
@@ -218,6 +219,7 @@ typedef struct {
     size_t stretch_run, stride, stretch_len, stretch_deal, n_stretch, base, rest;
     size_t sp_port, sp_flow, n_sp, gather, gathered, n_gather;
     size_t alone, shift, block, n_blocks, blocks, red;
+    size_t key, weight;                             /* each port's key and each key's weight, or nought */
 } WriteOps;
 
 typedef struct {
@@ -282,6 +284,8 @@ typedef struct {
     Card *card;
     Laid laid;                   /* the medium laid on the card, where moments are heard (simplex_lay) */
     Writes writes;               /* her writing's sweeps over every port, on the card once simplex_write_on gives one */
+    const size_t *weigh_key, *weight; /* while she writes: the first n_weigh ports' keys, each key's weight to 2^-16 (simplex_weigh) */
+    size_t n_weigh, n_weight;
     bool card_dirty;
     size_t d_v_cap, d_f_cap, d_bf_cap;
     size_t d_prev_bf, d_act_bf, d_prev_wave, d_v_wave;
@@ -349,9 +353,16 @@ size_t simplex_pick_of(Simplex *s, const size_t *drive, size_t n); /* the same m
  * a tilt is given (its entries from `from` to `to` changed since the last), the drives shifted down until their sum times the
  * most tilt holds in a span. The caller moves on (simplex_follow or simplex_learn). */
 size_t simplex_write(Simplex *s, const size_t *tilt, size_t from, size_t to);
+
+/* Her writing weighed besides: port p (below n) by weight[key[p]] to 2^-16, the key below k; the caller keeps both, and keys once
+ * given do not change. NULL: unweighed. */
+void simplex_weigh(Simplex *s, const size_t *key, size_t n, const size_t *weight, size_t k);
 /* Writing spends what she heard: each context the wave came through, the ground aside, gives up one of its counts for port y,
  * never its last, so a path she has written wears as she writes it again. What she spent comes back when she next hears. */
 void simplex_spend(Simplex *s, size_t y);
+
+/* The ground's count of port p, and (into *all) all its counts. */
+size_t simplex_ground_count(const Simplex *s, size_t p, size_t *all);
 /* Places of the world heard at once, place[i] hearing sym[i], the places in ascending order: every one reads the medium as the
  * moment began, their changes (the tubes' credits, the counts' return, a division each) meet at its end in that order, and then
  * each wave moves on. One place is one step (simplex_step). */
