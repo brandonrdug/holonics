@@ -45,19 +45,19 @@ This section is the one place the state is kept; it is rewritten in place.
   units as symbols. On text she has not heard the units are words and morphemes: "|re|ason|ing |is |re|lation|al". Writing from the
   level above (twin: word-level Kneser-Ney over Harris's units) is no better than the letters alone and copies longer runs (91
   letters at 32 MB). **Stretches** of the units each level above the bottom last heard (4, 16, 64, ...) are junctions whose tubes
-  learn their weight: level 1 spends 4.0% fewer bits on units it knew at 32 MB. They hold what she heard, not her unlearned writes.
+  learn their weight: level 1 spends 4.0% fewer bits on units it knew at 32 MB. They hold what she heard, not her unlearned writes;
+  over places each place keeps its own, grown while some place has heard two.
   Level 1 **lends down** what it last heard, each stretch a junction of the letters, its units that begin the run she is hearing
   lent as the letters that would come next: two levels take 1.2% fewer bits than one at 32 MB (1.895 against 1.917 a letter). Not
   built: writing there costing what is active.
 - **Fusion** (gluing contexts with one future) glues "th" and "wh" on a small world; run on the
   stream it lowers her by 9 to 17 points, as gluing breaks the nesting the pulse runs down.
-- **The card** holds the face sweep, the hold's growth, her writing and her hearing. Growing, every count, square, test and score
-  of every stretch at every length is a lane; two levels hear 8 MB in 52 seconds with the card, 61 on twelve cores, about 100 on
-  one. Writing, every port's share of the ground and the stretches is a lane: at 32 MB she writes 100,000 letters in 36 seconds on
-  the card, where one core took about 9 minutes. Hearing, many places of the world are heard at once, each its own wave through
-  the one medium; on the card each place and each junction on its path is a lane: 4,096 places hear 32 MB in 15 seconds there and
-  230 on one core, the same complex and 1.937 bits a letter (one place 1.917). Either surface gives the same classes, letters and
-  bits.
+- **The card** holds the face sweep, the hold's growth, her writing and her hearing at every level. Growing, every count, square,
+  test and score of every stretch at every length is a lane. Writing, every port's share is a lane: at 32 MB 100,000 letters take
+  36 seconds, where one core took 9 minutes. Hearing, many places of the world are heard at once, each its own wave through the
+  one medium at every level; each place, each chunk of a junction's edges and each asked edge is a lane, and the cores work each
+  place's lendings at once. Over 4,096 places one level hears 32 MB in 15 seconds (one core 230), two levels in 143 (one place on
+  one core, 8 minutes), the same letters on either surface.
 - **Sound and sight** ([`programs/waves.c`](programs/waves.c)). One passive line of two-port scattering junctions hears sound and
   pixels by the same code (twin: the gradient adaptive lattice, its reflections the PARCOR coefficients of MPEG-4 ALS), closed
   past its 32 junctions into rings to 320 (twin: CELP's pitch predictor); one medium hears the place, one the coarse residual,
