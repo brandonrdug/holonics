@@ -37,7 +37,8 @@ choices; her writing, where each letter a level writes deals the wave over every
 discounted counts before each port are laid on the card once, every port's share is a lane, the processor deals only the few
 contexts on the wave's path and what is lent, and the mouth reads back a block's sums and then one block of drives; and hearing in
 moments. Every place reads the medium as the moment began and their changes meet at its end in the places' order, so the medium is
-laid on the card once (each vertex a few words, its edges and faces in runs as on the processor, the tubes in rows) and each moment
+laid on the card once (each vertex and edge packed in the binary places its fields need, laid again where one outgrows them, its
+edges and faces in runs as on the processor, the tubes in rows) and each moment
 is a score of launches: a place's path a lane, each chunk of a junction's edges a lane dealing them from the counts before it, each
 place's stretches met before the ground, the counts added where edges were, each edge asked for placed by its own lane in the order
 of the first place to ask, each face of a vertex's new run a lane merging its old and new faces, each count met against its

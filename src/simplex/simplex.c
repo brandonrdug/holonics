@@ -1745,15 +1745,15 @@ enum { V_NONE = (1 << M_LAST) | (1 << M_ASKED) | (1 << M_FACES_ASKED) };
 static size_t places_past(size_t bound) { return places_of(sum(bound, 1, "a field")) + 1; } /* a field's places: twice room */
 
 /* The places each field may need through the next moment: the deepest vertex, the ports, the most counts, the pools' room, the
- * lanes' asks. */
-static void widths_needed(const Simplex *s, size_t *vw, size_t *ew) {
+ * lanes' asks (each with room to double; with `least`, none). */
+static void widths_needed(const Simplex *s, size_t *vw, size_t *ew, bool least) {
     const Laid *L = &s->laid;
     size_t np = s->n_ports, asks = product(L->lanes, sum(L->o.cap, 1 + 1, "a place's room"), "the asks");
     size_t pools_e = L->held[S_EX] / words(L->o.ep.words ? L->o.ep.words : 1), pools_f = L->held[S_FX] / words(1);
     size_t bound[M_FIELDS] = {[M_DEPTH] = L->deepest + 1 + 1, [M_LAST] = np, [M_N] = L->most_n, [M_TOP] = np, [M_EDGES] = pools_e,
                               [M_EDGE_LEN] = np, [M_FACES] = pools_f, [M_FACE_LEN] = np, [M_ASKED] = asks, [M_FACES_ASKED] = L->lanes};
-    for (size_t f = 0; f < M_FIELDS; f++) vw[f] = places_past(bound[f]);
-    ew[X_PORT] = places_past(np), ew[X_COUNT] = places_past(L->most_n);
+    for (size_t f = 0; f < M_FIELDS; f++) vw[f] = places_past(bound[f]) - least;
+    ew[X_PORT] = places_past(np) - least, ew[X_COUNT] = places_past(L->most_n) - least;
 }
 
 /* Each field packed in as many places as it may need: where one needs more, the vertices or the edges laid again on the card, a
@@ -1761,14 +1761,14 @@ static void widths_needed(const Simplex *s, size_t *vw, size_t *ew) {
 static void packs_hold(Simplex *s) {
     Laid *L = &s->laid;
     MomentOps *o = &L->o;
-    size_t vw[M_FIELDS], ew[X_FIELDS];
+    size_t vw[M_FIELDS], ew[X_FIELDS], vl[M_FIELDS], el[X_FIELDS];
     bool vmore = false, emore = false;
-    widths_needed(s, vw, ew);
+    widths_needed(s, vw, ew, false), widths_needed(s, vl, el, true); /* laid again only where a field is full, then with room */
     for (size_t f = 0; f < M_FIELDS; f++)
-        if (vw[f] > L->vwidth[f]) vmore = true;
+        if (vl[f] > L->vwidth[f]) vmore = true;
         else vw[f] = L->vwidth[f];
     for (size_t f = 0; f < X_FIELDS; f++)
-        if (ew[f] > L->ewidth[f]) emore = true;
+        if (el[f] > L->ewidth[f]) emore = true;
         else ew[f] = L->ewidth[f];
     if (vmore) {
         Pack was = o->vp;
@@ -1824,7 +1824,7 @@ static void lay(Simplex *s, Card *card) {
     L->deepest = s->max_depth, L->lanes = 0;
     size_t vw[M_FIELDS], ew[X_FIELDS], *pv, *pe;
     o->ep.words = 1, L->held[S_EX] = words(used_e), L->held[S_FX] = words(used_f);
-    widths_needed(s, vw, ew), memcpy(L->vwidth, vw, sizeof vw), memcpy(L->ewidth, ew, sizeof ew), L->held[S_EX] = L->held[S_FX] = 0;
+    widths_needed(s, vw, ew, false), memcpy(L->vwidth, vw, sizeof vw), memcpy(L->ewidth, ew, sizeof ew), L->held[S_EX] = L->held[S_FX] = 0;
     o->vp = pack_of(vw, M_FIELDS), o->ep = pack_of(ew, X_FIELDS);
     pv = nought(product(n_v ? n_v : 1, o->vp.words, "the vertices"), sizeof *pv), pe = nought(product(used_e ? used_e : 1, o->ep.words, "the edges"), sizeof *pe);
     for (size_t v = 0; v < n_v; v++) (void)packed(&o->vp, vx + v * M_FIELDS, M_FIELDS, pv + v * o->vp.words);
