@@ -81,6 +81,7 @@ run period-panel-controls python3 tools/test_period_panel.py
 run measure-controls python3 tools/test_measure.py
 run copy-length-controls python3 tools/test_copy_length.py
 run reads-controls python3 tools/test_reads.py
+run loudness-controls python3 tools/test_loudness.py
 run human-messages-controls python3 tools/test_human_messages.py
 run link-check-controls python3 tools/test_link_check.py
 run wave-passage-controls python3 tools/test_wave_passage.py

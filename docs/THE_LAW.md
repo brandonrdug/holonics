@@ -79,7 +79,11 @@ each port's drive is tilted by what the held class still expects of its unit in 
 the class's share times the stretch, less one unit for each she has written there, and as if one unit more the lesser of the
 class's share and the ground's. A unit the class favours is written about as often as its stretches hold it and then falls to the
 ground's share; drawn with replacement instead, a class that holds runs of spaces wrote them 1,488 letters long. At a stretch's end
-the same carried remainder deals the next class by how often each followed the held one.
+the same carried remainder deals the next class by how often each followed the held one. On sound the same hold keeps a class
+across a stretch of the coarse places of what the line did not foresee, and holds stand in a tower (`programs/waves.c`): each
+hears the class of each stretch below as its symbol, for as long as a level finds classes and has heard as many stretches as its
+classes' followings have cells, and a hold's next class is dealt tilted by the class held above. On speech three levels keep
+loudness for 4, 32 and 256 ms (README).
 
 **Stretches.** A passage's own units say what it is about more nearly than a class. Each level above the bottom keeps stretches of
 the units it last heard ([`src/simplex`](../src/simplex/simplex.h)), each a quarter of the next (4, 16, 64, ...) while two of the

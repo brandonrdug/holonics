@@ -71,8 +71,15 @@ This section is the one place the state is kept; it is rewritten in place.
   order 16 on the second half, pixels packed: 0.194). She also kept a ring of 2 above the squares: the file alternates two kinds of digit. Twin: a mixture of
   Bernoulli templates. It is lit-or-not, on the cores, beside the medium and not yet in its wave; 164 of her 518 figures hold
   one square.
-- **Her sound** is not yet speech. It keeps speech's loudness and clicks less with the new writer, but it is a steady band of
-  noise with no syllables or silences: nothing in the line holds time past a few hundred samples.
+- **Her sound** has silences and syllables now, and no words. The hold that keeps a class across a stretch of text keeps one,
+  unchanged, across a stretch of what the line did not foresee: on eight LibriSpeech speakers it splits 28 classes of 64 samples,
+  a ladder of loudness; a hold above it hears those classes as its symbols and splits 29 classes of 8, and one above that 7
+  classes of 8 again (4, 32 and 256 ms). Writing, each hold's next class is dealt as a junction deals, tilted by the class held
+  above. Of 30 seconds written, beside the world's last 30 ([`tools/loudness.py`](tools/loudness.py)): 27% of her frames are
+  silent (the world 19%; before, none), her loudness rises through its middle 3.2 times a second (3.7; before, 11.6), and a
+  frame's loudness knows the next 1,062 millibits, 100 ms on 289 and 200 ms on 122 (the world 1,099, 260 and 151; before, 110
+  at the next). There is one line, so one colour of voice throughout: no vowels. Twin: a hierarchical hidden Markov model over
+  frame energies.
 - **No nearness between contexts.** After "the alpha sat", "the beta sat" (20 times each) and "the alpha jumps" (5) she gives
   "jumps" none in 1,000 after "the beta ". Interior modes (each context joins the mode whose futures agree with its own, and the
   mode's junction follows its own) gave it 31, and nothing on real text at either level, so they are not in the medium.
