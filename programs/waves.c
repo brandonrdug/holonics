@@ -24,7 +24,18 @@
  * across a stretch of those classes, and so on up: a tower, each level hearing the class of each stretch below as its symbol, for as
  * long as a level finds classes and has heard as many stretches as its classes' followings have cells. Writing, the first hold's
  * class tilts each coarse place by its share over the ground's; at a stretch's end the next class is dealt as a junction deals,
- * tilted by the class held above; the top is dealt by its own followings. */
+ * tilted by the class held above; the top is dealt by its own followings.
+ *
+ * Bores. One line has one shape, and a voice is a shape that changes: the tube of the mouth, a pitch, and how far the pitch
+ * carries. Once the holds stand, the world is heard again a stretch of the second hold at a time. A bore is a class of those
+ * stretches by the line's own impedances: each bore's line runs the stretch from rest, and the stretch joins the bore that leaves
+ * the least unforeseen, or founds one on its own reflections (where the waves met over the stretch, summed) when the best leaves
+ * more than its own by more than a bore's reflections take to say. A bore that a stretch joins learns on it as the line learns.
+ * With each stretch go the ring on which the wave best met itself a turn before, and how fully. Writing, a bore is held a stretch: the line's
+ * impedances glide to the bore's, and the line is given what a wave of the stretch's level (the places of a heard stretch's energy)
+ * would leave unforeseen under that bore: the share the ring returned as one pulse a turn of that ring, the rest at every place. The next bore, pitch and level
+ * are dealt as a junction deals, tilted by the class the second hold keeps and by the bore.
+ * Twin: a linear-predictive vocoder with a codebook of reflections (Itakura's distance), a pitch comb, and a Markov chain. */
 #include "hold/hold.h"
 #include "simplex/simplex.h"
 
@@ -136,6 +147,97 @@ static size_t symbol_of(Wave e, size_t *spread) {
 
 #define LEVELS 2
 
+/* ---- bores: classes of stretches by the line's impedances ------------------------------------------------------------------- */
+
+typedef struct { size_t *a, held; } Bore;
+typedef struct { const Bore *bore; const long long *u; size_t len, depth; unsigned long long *left; } BoreRun;
+
+/* A line with impedances `a` runs a stretch from rest; returns what it did not foresee, squared and summed, and one. Learning,
+ * each junction moves a count where the waves met, as the line's do. */
+static unsigned long long bore_hear(size_t *a, const long long *u, size_t len, size_t depth, bool learn) {
+    long long *back = calloc(depth + 1, sizeof *back), whole = 1LL << J;
+    size_t top = ((size_t)1 << J) - 1;
+    unsigned long long left = 1;
+    for (size_t t = 0; t < len; t++) {
+        long long f = u[t], carry = u[t];
+        for (size_t m = 0; m < depth; m++) {
+            long long k = 2 * (long long)a[m] - whole, old = back[m], f1 = f - k * old / whole, b1 = old - k * f / whole;
+            if (learn) {
+                int vote = 0;
+                if (f1 && old) vote += (f1 > 0) == (old > 0) ? 1 : -1;
+                if (b1 && f) vote += (b1 > 0) == (f > 0) ? 1 : -1;
+                if (vote > 0 && a[m] < top) a[m]++;
+                if (vote < 0 && a[m] > 1) a[m]--;
+            }
+            back[m] = carry, carry = b1, f = f1;
+        }
+        left += (unsigned long long)(f * f);
+    }
+    free(back);
+    return left;
+}
+
+/* What a bore leaves unforeseen of a wave of its own shape, out of 2^16: the product of 1 - k^2 over its junctions. A wave of
+ * energy E written through the bore from an even source needs the source at E times this. */
+static size_t bore_leaves(const size_t *a, size_t depth) {
+    unsigned long long left = 1ULL << 32, whole = 1ULL << J;
+    for (size_t m = 0; m < depth; m++) {
+        unsigned long long k = 2 * a[m] > whole ? 2 * a[m] - whole : whole - 2 * a[m];
+        left = left * (whole * whole - k * k) >> (2 * J);
+    }
+    return (size_t)(left >> 16) + 1;
+}
+
+static void bore_part(void *ctx, size_t core, size_t from, size_t to) { /* each bore's line over the stretch, a core a run of bores */
+    BoreRun *r = ctx;
+    (void)core;
+    for (size_t c = from; c < to; c++) r->left[c] = bore_hear(r->bore[c].a, r->u, r->len, r->depth, false);
+}
+
+/* A stretch's own reflections, stage by stage: where the forward wave met the backward one of a moment before, summed, over
+ * both their energies (Burg). Returns what they leave unforeseen. */
+static unsigned long long bore_own(const long long *u, size_t len, size_t depth, size_t *a) {
+    long long *f = malloc(len * sizeof *f), *b = malloc(len * sizeof *b), whole = 1LL << J;
+    unsigned long long left = 1;
+    memcpy(f, u, len * sizeof *f), memcpy(b, u, len * sizeof *b);
+    for (size_t m = 0; m < depth; m++) {
+        long long met = 0, both = 0;
+        for (size_t t = 1; t < len; t++) met += f[t] * b[t - 1], both += f[t] * f[t] + b[t - 1] * b[t - 1];
+        long long k = both ? 2 * met * whole / both : 0;
+        if (k > whole - 2) k = whole - 2;
+        if (k < 2 - whole) k = 2 - whole;
+        a[m] = (size_t)((whole + k) / 2);
+        k = 2 * (long long)a[m] - whole;
+        for (size_t t = len; t-- > 0;) {
+            long long old = t ? b[t - 1] : 0, f1 = f[t] - k * old / whole;
+            b[t] = old - k * f[t] / whole, f[t] = f1;
+        }
+    }
+    for (size_t t = 0; t < len; t++) left += (unsigned long long)(f[t] * f[t]);
+    free(f), free(b);
+    return left;
+}
+
+static size_t root_of(size_t n) { /* the whole square root */
+    size_t r = 0;
+    for (size_t bit = (size_t)1 << 31; bit; bit >>= 1)
+        if ((r | bit) * (r | bit) <= n) r |= bit;
+    return r;
+}
+
+/* A choice among n as a junction deals: how often each followed (row), the rest shared by how many each holds, each tilted. */
+static size_t dealt_next(Simplex *mouth, const size_t *row, const size_t *held, const size_t *tilt_num, const size_t *tilt_den, size_t n) {
+    size_t *drive = calloc(n, sizeof *drive), all = 0, kinds = 0;
+    for (size_t c = 0; c < n; c++) all += held[c], kinds += row[c] != 0;
+    for (size_t c = 0; c < n; c++) {
+        size_t d = kinds ? row[c] * all + kinds * held[c] : held[c];
+        drive[c] = (size_t)((unsigned __int128)d * (tilt_num[c] + 1) / (tilt_den[c] + 1));
+    }
+    size_t y = simplex_pick_of(mouth, drive, n);
+    free(drive);
+    return y;
+}
+
 /* The next class of a hold at its stretch's end, as a junction deals (Witten and Bell), tilted by the class held above it. */
 static size_t next_class(const Hold *h, const Hold *above, size_t held, size_t held_above, Simplex *mouth) {
     size_t *drive = calloc(h->n_cls, sizeof *drive), all = 0, kinds = 0;
@@ -193,6 +295,11 @@ int main(int argc, char **argv) {
     size_t n_tower = 0, *held = NULL, *written = NULL;
     Crew *crew = crew_open(0);
     hold_init(&tower[0]), tower[0].crew = crew, hold_card(&tower[0], card);
+    Bore *bore = NULL; /* the bores, and with each stretch she heard its bore and its pitch (a ring's eighth and how fully it returned) */
+    size_t n_bore = 0, stretch = 0, n_pitch = 32 * 5, n_level = 96, cur_bore = 0, cur_pitch = 0, cur_level = 0;
+    size_t *lfollow = NULL, *ljoin = NULL, *lheld = NULL; /* and its level: the places of its energy */
+    size_t *follow = NULL, *join = NULL, *bheld = NULL, *pfollow = NULL, *pjoin = NULL, *pheld = NULL;
+    size_t phase = 0; /* writing: the places since the ring's last pulse */
     /* The rings: the line's open end closed into a ring of every length P past its depth. What the line did not foresee goes round
      * each ring and comes back P moments later; a ring keeps, fading by 2^-RFADE a moment, how its return met what came (fore when they
      * went the same way, back when apart) and the energy it returned. The ring that rings most, (fore - back)^2 / energy, gives back
@@ -206,7 +313,12 @@ int main(int argc, char **argv) {
         size_t pf, pb;
         line_foresee(&L, &pf, &pb);
         Wave pp = {0, true};
-        if (RINGS) {
+        if (n_bore && t >= n) { /* a bore held: the line glides to its impedances, and the stretch's ring returns its share */
+            for (size_t m = 0; m < L.depth; m++) {
+                size_t to = bore[cur_bore].a[m], gap = to > L.a[m] ? to - L.a[m] : L.a[m] - to, step = gap >> 6 ? gap >> 6 : gap ? 1 : 0;
+                L.a[m] = to > L.a[m] ? L.a[m] + step : L.a[m] - step;
+            }
+        } else if (RINGS) {
             size_t ring = 0;
             unsigned __int128 bn = 0, bd = 1;
             for (size_t P = rings_lo; P <= RINGS && P <= t; P++) {
@@ -225,6 +337,7 @@ int main(int argc, char **argv) {
             size_t got[LEVELS] = {0}, ks = 0;
             simplex_deal(got, 1, credit, lvl_owed, LEVELS);
             while (!got[ks]) ks++;
+            if (n_bore) ks = 1; /* a bore held: the line writes */
             Simplex *s = &lv[ks];
             simplex_flow(s);
             size_t *drive = calloc(s->n_ports, sizeof *drive);
@@ -242,6 +355,13 @@ int main(int argc, char **argv) {
             else {
                 size_t p = said >> 1, mag = p ? (size_t)1 << (p - 1) : 0;
                 Wave w = wave_add((Wave){mag, (said & 1) != 0}, pp);
+                if (n_bore) { /* what the line is given under a bore: the stretch's level, the share its ring returned as one
+                               * pulse a turn, and the rest at every place, its direction the one the medium dealt */
+                    size_t e = cur_pitch / 5 >> 3, P = ((8 + (cur_pitch / 5 & 7)) << (e + 2)) + ((size_t)1 << (e + 1)), share = cur_pitch % 5 << 2;
+                    size_t amp = root_of((((size_t)1 << (cur_level >> 1)) * (cur_level & 1 ? 181 : 128) >> 7) * bore_leaves(bore[cur_bore].a, L.depth) >> 16);
+                    w = (Wave){amp * root_of((16 - share) << 8) >> 6, (said & 1) != 0};
+                    if (share && ++phase >= P) w = wave_add(w, (Wave){amp * root_of(share * P << 8) >> 6, true}), phase = 0;
+                }
                 if (w.up) hi += w.m;
                 else lo += w.m;
             }
@@ -282,6 +402,65 @@ int main(int argc, char **argv) {
                 size_t from = h->n_seq > h->span ? h->n_seq - h->span : 0;
                 held[k] = hold_begin(h, h->seq + from, h->n_seq - from);
             }
+            if (n_tower > 1 && oct > 1) { /* the world heard again a stretch of the second hold at a time: its bores and its pitch */
+                stretch = tower[0].span * tower[1].span;
+                size_t n_st = n / stretch, M = L.depth, C1 = tower[1].n_cls, voiced = 0;
+                long long *us = malloc(stretch * sizeof *us);
+                size_t *own = malloc(M * sizeof *own), *fig = calloc(n_st + 1, sizeof *fig), *pit = calloc(n_st + 1, sizeof *pit);
+                size_t *lev = calloc(n_st + 1, sizeof *lev);
+                unsigned long long *left = NULL;
+                for (size_t k = 0; k < n_st; k++) {
+                    for (size_t i = 0; i < stretch; i++) us[i] = (long long)x[k * stretch + i] - (long long)mid;
+                    unsigned long long mine = bore_own(us, stretch, M, own);
+                    left = realloc(left, (n_bore + 1) * sizeof *left);
+                    BoreRun run = {bore, us, stretch, M, left};
+                    crew_run(crew, n_bore, bore_part, &run);
+                    size_t best = n_bore;
+                    for (size_t c = 0; c < n_bore; c++)
+                        if (best == n_bore || left[c] < left[best]) best = c;
+                    /* founded where the best bore leaves more than the stretch's own reflections by more than they take to say */
+                    bool found = best == n_bore || (left[best] > mine && stretch * (log2_parts(left[best]) - log2_parts(mine)) / 2 > (M * J) << 16);
+                    if (found) {
+                        bore = realloc(bore, (n_bore + 1) * sizeof *bore);
+                        bore[n_bore] = (Bore){malloc(M * sizeof(size_t)), 0};
+                        memcpy(bore[n_bore].a, own, M * sizeof *own), best = n_bore++;
+                    } else (void)bore_hear(bore[best].a, us, stretch, M, true);
+                    bore[best].held++, fig[k] = best;
+                    unsigned long long loud = 1; /* the stretch's own energy a place */
+                    for (size_t i = 0; i < stretch; i++) loud += (unsigned long long)(us[i] * us[i]);
+                    lev[k] = log2_parts(loud / stretch + 1) >> 15;
+                    if (lev[k] >= n_level) lev[k] = n_level - 1;
+                    size_t ring = 0, share = 0;
+                    unsigned __int128 bn = 0, bd = 1;
+                    for (size_t P = rings_lo; P <= RINGS && P <= k * stretch; P++) { /* the wave met with itself P places before */
+                        long long met = 0, energy = 0;
+                        for (size_t i = k * stretch; i < (k + 1) * stretch; i++) {
+                            long long was = (long long)x[i - P] - (long long)mid;
+                            met += us[i - k * stretch] * was, energy += was * was;
+                        }
+                        if (met <= 0 || !energy) continue;
+                        unsigned __int128 c = (unsigned __int128)met, e = (unsigned __int128)energy;
+                        if (c * c * bd > bn * e) bn = c * c, bd = e, ring = P, share = (size_t)(c * 16 / (e > c ? e : c));
+                    }
+                    size_t top = ring ? places_of(ring) - 1 : 0; /* a period by its top places, a share by its quarters */
+                    pit[k] = ring ? (((top - 5) << 3) | (ring >> (top - 3) & 7)) * 5 + (share + 2) / 4 : 0, voiced += share >= 8;
+                }
+                follow = calloc(n_bore * n_bore, sizeof *follow), join = calloc(C1 * n_bore, sizeof *join), bheld = calloc(n_bore, sizeof *bheld);
+                pfollow = calloc(n_pitch * n_pitch, sizeof *pfollow), pjoin = calloc(n_bore * n_pitch, sizeof *pjoin), pheld = calloc(n_pitch, sizeof *pheld);
+                lfollow = calloc(n_level * n_level, sizeof *lfollow), ljoin = calloc(C1 * n_level, sizeof *ljoin), lheld = calloc(n_level, sizeof *lheld);
+                for (size_t k = 0; k < n_st; k++) {
+                    size_t c1 = (k + 1) * tower[1].span <= tower[1].n_seq ? hold_begin(&tower[1], tower[1].seq + k * tower[1].span, tower[1].span) : 0;
+                    bheld[fig[k]]++, pheld[pit[k]]++, join[c1 * n_bore + fig[k]]++, pjoin[fig[k] * n_pitch + pit[k]]++;
+                    lheld[lev[k]]++, ljoin[c1 * n_level + lev[k]]++;
+                    if (k) lfollow[lev[k - 1] * n_level + lev[k]]++;
+                    if (k) follow[fig[k - 1] * n_bore + fig[k]]++, pfollow[pit[k - 1] * n_pitch + pit[k]]++;
+                }
+                if (n_st) cur_bore = fig[n_st - 1], cur_pitch = pit[n_st - 1], cur_level = lev[n_st - 1];
+                size_t most = 0, ones = 0;
+                for (size_t c = 0; c < n_bore; c++) most = bore[c].held > most ? bore[c].held : most, ones += bore[c].held == 1;
+                printf("  bores: stretch=%zu stretches=%zu bores=%zu (the largest holds %zu, %zu hold one) pitched=%zu\n", stretch, n_st, n_bore, most, ones, voiced);
+                free(us), free(own), free(fig), free(pit), free(lev), free(left);
+            }
         }
         if (t >= n) {
             for (size_t k = 0; k < LEVELS; k++) simplex_follow(&lv[k], sym[k]);
@@ -290,6 +469,15 @@ int main(int argc, char **argv) {
                 written[0] = 0;
                 while (top + 1 < n_tower && ++written[top + 1] == tower[top + 1].span) written[++top] = 0;
                 for (size_t k = top + 1; k-- > 0;) held[k] = next_class(&tower[k], k + 1 < n_tower ? &tower[k + 1] : NULL, held[k], held[k + 1], &lv[1]);
+                if (n_bore && top) { /* the second hold's stretch ended: the next bore, and then its pitch, dealt as a junction deals */
+                    size_t width = n_bore > n_pitch ? n_bore : n_pitch, *num = malloc(width * sizeof *num); /* a tilt's counts */
+                    for (size_t c = 0; c < n_bore; c++) num[c] = join[held[1] * n_bore + c];
+                    cur_bore = dealt_next(&lv[1], follow + cur_bore * n_bore, bheld, num, bheld, n_bore);
+                    for (size_t v = 0; v < n_pitch; v++) num[v] = pjoin[cur_bore * n_pitch + v];
+                    cur_pitch = dealt_next(&lv[1], pfollow + cur_pitch * n_pitch, pheld, num, pheld, n_pitch);
+                    cur_level = dealt_next(&lv[1], lfollow + cur_level * n_level, lheld, ljoin + held[1] * n_level, lheld, n_level);
+                    free(num);
+                }
             }
             continue;
         }
@@ -364,6 +552,8 @@ int main(int argc, char **argv) {
     }
     for (size_t k = 0; k < LEVELS; k++) simplex_free(&lv[k]);
     for (size_t k = 0; k <= n_tower; k++) hold_free(&tower[k]);
+    for (size_t c = 0; c < n_bore; c++) free(bore[c].a);
+    free(bore), free(follow), free(join), free(bheld), free(pfollow), free(pjoin), free(pheld), free(lfollow), free(ljoin), free(lheld);
     free(tower), free(held), free(written), crew_close(crew), card_close(card);
     line_free(&L), free(x), free(eh), free(rf), free(rb), free(re), free(rung);
     return 0;

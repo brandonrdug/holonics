@@ -70,21 +70,25 @@ This section is the one place the state is kept; it is rewritten in place.
   in a hundred; the world's own squares 47, 24 to 70). She spends 0.194 bits a pixel against 0.204 without figures (PPMd of
   order 16 on the second half, pixels packed: 0.194). She also kept a ring of 2 above the squares: the file alternates two kinds of digit. Twin: a mixture of
   Bernoulli templates. A whole turn is scored on the card at its carry, a lane a figure, and the card writes the same squares
-  as the processor standing in for it (2,000 digits heard and 256 written in 11 seconds; 32 standing in). It is lit-or-not,
-  beside the medium and not yet in its wave; 169 of her 512 figures hold one square.
+  as the processor standing in for it (2,000 digits heard and 256 written in 11 seconds; 32 standing in). On all 60,000 digits, in 12 minutes on
+  the card: the same rings, 2,139 figures (342 holding one square), 0.159 bits a pixel against 0.196 without figures, and her
+  squares a median of 47 pixels from the nearest heard (the world's own 34). The card waits on one square at a time; many
+  squares heard at once, as text's places are, is not built. It is lit-or-not, beside the medium and not yet in its wave.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. The levels are not yet in her wave, so her code still
   leaves brackets open.
-- **Her sound** has silences and syllables now, and no words. The hold that keeps a class across a stretch of text keeps one,
-  unchanged, across a stretch of what the line did not foresee: on eight LibriSpeech speakers it splits 28 classes of 64 samples,
-  a ladder of loudness; a hold above it hears those classes as its symbols and splits 29 classes of 8, and one above that 7
-  classes of 8 again (4, 32 and 256 ms). Writing, each hold's next class is dealt as a junction deals, tilted by the class held
-  above. Of 30 seconds written, beside the world's last 30 ([`tools/loudness.py`](tools/loudness.py)): 27% of her frames are
-  silent (the world 19%; before, none), her loudness rises through its middle 3.2 times a second (3.7; before, 11.6), and a
-  frame's loudness knows the next 1,062 millibits, 100 ms on 289 and 200 ms on 122 (the world 1,099, 260 and 151; before, 110
-  at the next). There is one line, so one colour of voice throughout: no vowels. Twin: a hierarchical hidden Markov model over
-  frame energies.
+- **Her sound** is judged by ear, and the form of December 11 morning failed it: loudness shaped like speech over a steady noise,
+  with no voice. That form was the hold of text, unchanged, in a tower over what the line did not foresee (28 classes of 64
+  samples, 29 of 8 of those, 7 of 8 again), and it read well on loudness alone. A voice needed three more things, now in
+  [`programs/waves.c`](programs/waves.c): a bore, a class of 32 ms stretches by the line's own reflections (92 on eight
+  speakers; a stretch joins the bore that leaves least unforeseen, or founds one); a pitch for each stretch, the ring on which
+  the wave best met itself, written as one pulse a turn by the share it returned; and the stretch's level, with the source set
+  to what the held bore leaves of it. Of 30 seconds written, beside the world's last 30
+  ([`tools/loudness.py`](tools/loudness.py)): 21% of her frames are silent (the world 19%), the wave's roughness is 23 (45; the
+  noise form 80), 60% of her live frames have a pitch (62%; 40%), and a frame's shape knows the next's 394 millibits (815; 33).
+  Her loudness holds less far than under the holds alone (106 millibits at 100 ms; the world 260). These reads are needed and
+  are not enough: the noise form passed the loudness reads. Twin: a linear-predictive vocoder with a codebook of reflections.
 - **No nearness between contexts.** After "the alpha sat", "the beta sat" (20 times each) and "the alpha jumps" (5) she gives
   "jumps" none in 1,000 after "the beta ". Interior modes (each context joins the mode whose futures agree with its own, and the
   mode's junction follows its own) gave it 31, and nothing on real text at either level, so they are not in the medium.

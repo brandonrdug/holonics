@@ -46,6 +46,19 @@ class Loudness(unittest.TestCase):
         self.assertGreater(r["knows"][0], 500)   # the next frame is nearly always as loud as this one
         self.assertGreater(r["knows"][3], 900)   # ten frames on, it is always the other
 
+    def test_a_square_wave_is_rough_pitched_and_of_one_shape(self):
+        r = ld.read(square(60, 8000), FRAME, RATE)   # every sample the last one turned over: it matches itself two later
+        self.assertEqual((r["rough"], r["pitched"], r["tube"]), (199, 1000, 0))
+
+    def test_a_wave_that_never_meets_itself_has_no_pitch(self):
+        a, v = array.array("h"), 1
+        for i in range(60 * FRAME):                  # a shift register's run: no lag within a frame brings it back
+            v = (v >> 1) ^ (0xB400 if v & 1 else 0)
+            a.append(6000 if v & 1 else -6000)
+        r = ld.read(a, FRAME, RATE)
+        self.assertLess(r["pitched"], 50)
+        self.assertGreater(r["rough"], 80)
+
     def test_loudness_with_no_order_knows_nothing(self):
         seq = de_bruijn(8, 3) * 8                # every three levels in a row once a pass: the next and the one after are even
         a = array.array("h")

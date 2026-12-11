@@ -83,7 +83,12 @@ the same carried remainder deals the next class by how often each followed the h
 across a stretch of the coarse places of what the line did not foresee, and holds stand in a tower (`programs/waves.c`): each
 hears the class of each stretch below as its symbol, for as long as a level finds classes and has heard as many stretches as its
 classes' followings have cells, and a hold's next class is dealt tilted by the class held above. On speech three levels keep
-loudness for 4, 32 and 256 ms (README).
+loudness for 4, 32 and 256 ms, and that alone is loudness over noise, with no voice. A bore is a class of the second hold's
+stretches by the line's own impedances: each bore's line runs a stretch from rest, the stretch joins the bore that leaves the least
+unforeseen, or founds one on its own reflections where the best leaves more by more than a bore's reflections take to say
+(½ S lg(E_best / E_own) > M J places, for a stretch of S samples and M junctions of J places). Writing, the line glides to the held
+bore, and its source is what a wave of the stretch's level leaves under that bore, E Π(1 − k²): the share the stretch's ring
+returned as one pulse a turn, the rest at every place (README).
 
 **Stretches.** A passage's own units say what it is about more nearly than a class. Each level above the bottom keeps stretches of
 the units it last heard ([`src/simplex`](../src/simplex/simplex.h)), each a quarter of the next (4, 16, 64, ...) while two of the
