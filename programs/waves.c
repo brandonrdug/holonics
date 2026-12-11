@@ -30,7 +30,9 @@
  * carries. Once the holds stand, the world is heard again a stretch of the second hold at a time. A bore is a class of those
  * stretches by the line's own impedances: each bore's line runs the stretch from rest, and the stretch joins the bore that leaves
  * the least unforeseen, or founds one on its own reflections (where the waves met over the stretch, summed) when the best leaves
- * more than its own by more than a bore's reflections take to say. A bore is the mean of its stretches' own reflections.
+ * more than its own by more than a bore's reflections take to say. A bore is the mean of its stretches' own reflections, and
+ * what it leaves of a stretch is read off its form (what its line weighs each moment of a wave's past by) laid over how the
+ * stretch met itself, with no line run.
  * With each stretch go its level (the places of its energy), the ring on which the low end of what its reflections left best met
  * itself a turn before, and how much of the wave returned on that ring. Writing, a bore is held a stretch: the line's impedances
  * glide to the bore's, the line loses a share a place, and the line is given a source at what a wave of the stretch's level would
@@ -152,32 +154,36 @@ static size_t symbol_of(Wave e, size_t *spread) {
 
 /* ---- bores: classes of stretches by the line's impedances ------------------------------------------------------------------- */
 
-typedef struct { size_t *a, *sum, held; } Bore; /* its impedances: the mean of its stretches' own, whose sums it keeps */
-typedef struct { const Bore *bore; const long long *u; size_t len, depth; unsigned long long *left; } BoreRun;
+typedef struct { size_t *a, *sum, held; long long *form; } Bore; /* its impedances: the mean of its stretches' own, whose sums
+                                                                 * it keeps; and its form, what it weighs a wave's past by */
+typedef struct { const Bore *bore; const long long *met; size_t depth; unsigned long long *left; } BoreRun;
 
-/* A line with impedances `a` runs a stretch from rest; returns what it did not foresee, squared and summed, and one. Learning,
- * each junction moves a count where the waves met, as the line's do. */
-static unsigned long long bore_hear(size_t *a, const long long *u, size_t len, size_t depth, bool learn) {
-    long long *back = calloc(depth + 1, sizeof *back), whole = 1LL << J;
-    size_t top = ((size_t)1 << J) - 1;
-    unsigned long long left = 1;
-    for (size_t t = 0; t < len; t++) {
-        long long f = u[t], carry = u[t];
-        for (size_t m = 0; m < depth; m++) {
-            long long k = 2 * (long long)a[m] - whole, old = back[m], f1 = f - k * old / whole, b1 = old - k * f / whole;
-            if (learn) {
-                int vote = 0;
-                if (f1 && old) vote += (f1 > 0) == (old > 0) ? 1 : -1;
-                if (b1 && f) vote += (b1 > 0) == (f > 0) ? 1 : -1;
-                if (vote > 0 && a[m] < top) a[m]++;
-                if (vote < 0 && a[m] > 1) a[m]--;
-            }
-            back[m] = carry, carry = b1, f = f1;
-        }
-        left += (unsigned long long)(f * f);
+enum { FORM = 16 }; /* the binary places of a form below the point */
+
+/* A bore's form from its impedances: junction by junction, what the line weighs each moment of a wave's past by to foresee it.
+ * What the bore leaves of a stretch is then the form laid over how the stretch met itself, with no line run. */
+static void bore_form(const size_t *a, size_t depth, long long *form) {
+    long long whole = 1LL << J, *was = malloc((depth + 1) * sizeof *was);
+    memset(form, 0, (depth + 1) * sizeof *form), form[0] = 1LL << FORM;
+    for (size_t m = 0; m < depth; m++) {
+        long long k = 2 * (long long)a[m] - whole;
+        memcpy(was, form, (depth + 1) * sizeof *was);
+        for (size_t i = 1; i <= m + 1; i++) form[i] = was[i] - k * was[m + 1 - i] / whole;
     }
-    free(back);
-    return left;
+    free(was);
+}
+
+/* What a form leaves of a stretch, squared and summed, and one: the form met with itself at each distance, times how the stretch
+ * met itself at that distance (met: a stretch's meetings with itself 0 to depth moments apart, brought within 24 places). */
+static unsigned long long form_leaves(const long long *form, const long long *met, size_t depth) {
+    __int128 left = 0;
+    for (size_t d = 0; d <= depth; d++) {
+        __int128 own = 0;
+        for (size_t i = 0; i + d <= depth; i++) own += (__int128)form[i] * form[i + d];
+        left += own * met[d] * (d ? 2 : 1);
+    }
+    left >>= FORM;
+    return left < 1 ? 1 : (unsigned long long)left + 1;
 }
 
 /* What a bore leaves unforeseen of a wave of its own shape, out of 2^16: the product of 1 - k^2 over its junctions. A wave of
@@ -191,10 +197,10 @@ static size_t bore_leaves(const size_t *a, size_t depth) {
     return (size_t)(left >> 16) + 1;
 }
 
-static void bore_part(void *ctx, size_t core, size_t from, size_t to) { /* each bore's line over the stretch, a core a run of bores */
+static void bore_part(void *ctx, size_t core, size_t from, size_t to) { /* each bore's form over the stretch, a core a run of bores */
     BoreRun *r = ctx;
     (void)core;
-    for (size_t c = from; c < to; c++) r->left[c] = bore_hear(r->bore[c].a, r->u, r->len, r->depth, false);
+    for (size_t c = from; c < to; c++) r->left[c] = form_leaves(r->bore[c].form, r->met, r->depth);
 }
 
 /* A stretch's own reflections, stage by stage: where the forward wave met the backward one of a moment before, summed, over
@@ -478,14 +484,27 @@ int main(int argc, char **argv) {
                                                                              * reflections left, then what this stretch's leave */
                 size_t *own = malloc(M * sizeof *own), *fig = calloc(n_st + 1, sizeof *fig), *pit = calloc(n_st + 1, sizeof *pit);
                 size_t *ground = calloc(M, sizeof *ground); /* the sum of every stretch's own reflections */
+                long long *met = malloc((M + 1) * sizeof *met), *form = malloc((M + 1) * sizeof *form);
                 size_t *lev = calloc(n_st + 1, sizeof *lev);
                 unsigned long long *left = NULL;
                 for (size_t k = 0; k < n_st; k++) {
                     for (size_t i = 0; i < stretch; i++) us[i] = (long long)x[k * stretch + i] - (long long)mid;
                     memcpy(un, un + stretch, stretch * sizeof *un);
-                    unsigned long long mine = bore_own(us, stretch, M, own, un + stretch);
+                    (void)bore_own(us, stretch, M, own, un + stretch);
+                    /* How the stretch met itself 0 to M moments apart, brought within 24 places. Each bore's line run over the
+                     * stretch took every core 17 minutes for thirty minutes of speech; a bore's form over these meetings is
+                     * the same number, short of the stretch's last moments, for a thirtieth of the work. */
+                    size_t over = 0;
+                    for (size_t d = 0; d <= M; d++) {
+                        met[d] = 0;
+                        for (size_t i = d; i < stretch; i++) met[d] += us[i] * us[i - d];
+                    }
+                    while (met[0] >> over >> 24) over++;
+                    for (size_t d = 0; d <= M; d++) met[d] = met[d] >= 0 ? met[d] >> over : -(-met[d] >> over);
+                    bore_form(own, M, form);
+                    unsigned long long mine = form_leaves(form, met, M);
                     left = realloc(left, (n_bore + 1) * sizeof *left);
-                    BoreRun run = {bore, us, stretch, M, left};
+                    BoreRun run = {bore, met, M, left};
                     crew_run(crew, n_bore, bore_part, &run);
                     size_t best = n_bore;
                     for (size_t c = 0; c < n_bore; c++)
@@ -494,7 +513,7 @@ int main(int argc, char **argv) {
                     bool found = best == n_bore || (left[best] > mine && stretch * (log2_parts(left[best]) - log2_parts(mine)) / 2 > (M * J) << 16);
                     if (found) {
                         bore = realloc(bore, (n_bore + 1) * sizeof *bore);
-                        bore[n_bore] = (Bore){malloc(M * sizeof(size_t)), calloc(M, sizeof(size_t)), 0};
+                        bore[n_bore] = (Bore){malloc(M * sizeof(size_t)), calloc(M, sizeof(size_t)), 0, malloc((M + 1) * sizeof(long long))};
                         best = n_bore++;
                     }
                     /* A bore is the mean of its stretches' own reflections. (Moved a count a place by the waves' meeting, as
@@ -503,6 +522,7 @@ int main(int argc, char **argv) {
                     bore[best].held++, fig[k] = best;
                     for (size_t m = 0; m < M; m++)
                         bore[best].sum[m] += own[m], bore[best].a[m] = bore[best].sum[m] / bore[best].held, ground[m] += own[m];
+                    bore_form(bore[best].a, M, bore[best].form);
                     unsigned long long loud = 1; /* the stretch's own energy a place */
                     for (size_t i = 0; i < stretch; i++) loud += (unsigned long long)(us[i] * us[i]);
                     lev[k] = log2_parts(loud / stretch + 1) >> 15;
@@ -554,7 +574,7 @@ int main(int argc, char **argv) {
                 size_t most = 0, ones = 0;
                 for (size_t c = 0; c < n_bore; c++) most = bore[c].held > most ? bore[c].held : most, ones += bore[c].held == 1;
                 printf("  bores: stretch=%zu stretches=%zu bores=%zu (the largest holds %zu, %zu hold one) pitched=%zu\n", stretch, n_st, n_bore, most, ones, voiced);
-                free(us), free(un), free(ul), free(own), free(fig), free(pit), free(lev), free(left);
+                free(us), free(un), free(ul), free(own), free(fig), free(pit), free(lev), free(left), free(met), free(form);
             }
         }
         if (t >= n) {
