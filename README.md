@@ -113,7 +113,10 @@ This section is the one place the state is kept; it is rewritten in place.
   needed and are not enough: twice they passed what the ear did not. Twin: a mixed-excitation linear-predictive vocoder.
 - **No nearness between contexts.** After "the alpha sat", "the beta sat" (20 times each) and "the alpha jumps" (5) she gives
   "jumps" none in 1,000 after "the beta ". Interior modes (each context joins the mode whose futures agree with its own, and the
-  mode's junction follows its own) gave it 31, and nothing on real text at either level, so they are not in the medium.
+  mode's junction follows its own) gave it 31, and nothing on real text at either level, so they are not in the medium. Her own
+  table law answers it: what followed "the beta" takes 13.4 places to say in a row of its own and 7.7 in the row of its kind,
+  so it should share its kind's row, which gives "jumps" 0.12. She has no kinds of units. In scratch, moving each word to the
+  kind that most shortens the description finds names, places, verbs and numbers as kinds on 16 MB of prose. Not built.
 - **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem; of 177 of its strongest theorems
   on the machine's mechanisms, 25 carry an argument of their own.
 - **The tree was cut on December 6**; what left is listed in [research/README](research/README.md).
