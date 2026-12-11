@@ -72,6 +72,10 @@ This section is the one place the state is kept; it is rewritten in place.
   Bernoulli templates. A whole turn is scored on the card at its carry, a lane a figure, and the card writes the same squares
   as the processor standing in for it (2,000 digits heard and 256 written in 11 seconds; 32 standing in). It is lit-or-not,
   beside the medium and not yet in its wave; 169 of her 512 figures hold one square.
+- **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
+  level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
+  nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. The levels are not yet in her wave, so her code still
+  leaves brackets open.
 - **Her sound** has silences and syllables now, and no words. The hold that keeps a class across a stretch of text keeps one,
   unchanged, across a stretch of what the line did not foresee: on eight LibriSpeech speakers it splits 28 classes of 64 samples,
   a ladder of loudness; a hold above it hears those classes as its symbols and splits 29 classes of 8, and one above that 7

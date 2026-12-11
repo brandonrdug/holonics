@@ -8,21 +8,21 @@ enum { HALF = SPAN_PLACES >> 1 };
 
 /* ---- what a table costs --------------------------------------------------------------------------------------------------- */
 
-static size_t lg_factorial(Rings *r, size_t n) { /* lg n!, the sum of hold_lg(i) for i to n */
-    while (r->n_factorial <= n) {
-        size_t k = r->n_factorial;
-        r->factorial = room_for(r->factorial, &r->factorial_cap, k + 1, sizeof *r->factorial);
-        r->factorial[k] = k > 1 ? hold_sum(r->factorial[k - 1], hold_lg(k), "lg n!") : 0;
-        r->n_factorial++;
+static size_t lg_factorial(Factorials *f, size_t n) { /* lg n!, the sum of hold_lg(i) for i to n */
+    while (f->n <= n) {
+        size_t k = f->n;
+        f->at = room_for(f->at, &f->cap, k + 1, sizeof *f->at);
+        f->at[k] = k > 1 ? hold_sum(f->at[k - 1], hold_lg(k), "lg n!") : 0;
+        f->n++;
     }
-    return r->factorial[n];
+    return f->at[n];
 }
 
 /* The places a cell's symbols take said one by one, each by the counts before it and one more for every kind. */
-static size_t said(Rings *r, const size_t *count, size_t kinds) {
-    size_t total = 0, parts = lg_factorial(r, kinds - 1);
-    for (size_t x = 0; x < kinds; x++) total += count[x], parts = hold_sum(parts, lg_factorial(r, count[x]), "a cell's places");
-    size_t whole = lg_factorial(r, total + kinds - 1);
+static size_t said(Factorials *f, const size_t *count, size_t kinds) {
+    size_t total = 0, parts = lg_factorial(f, kinds - 1);
+    for (size_t x = 0; x < kinds; x++) total += count[x], parts = hold_sum(parts, lg_factorial(f, count[x]), "a cell's places");
+    size_t whole = lg_factorial(f, total + kinds - 1);
     return whole > parts ? whole - parts : 0;
 }
 
@@ -159,10 +159,10 @@ static void keep(Rings *r) {
             memset(cell, 0, K * sizeof *cell);
             for (size_t f = 0; f < t->period; f++) {
                 const size_t *c = t->count + (f * places + p) * K;
-                with = hold_sum(with, said(r, c, K), "a table's places");
+                with = hold_sum(with, said(&r->factorial, c, K), "a table's places");
                 for (size_t x = 0; x < K; x++) cell[x] += c[x];
             }
-            without = hold_sum(without, said(r, cell, K), "a table's places");
+            without = hold_sum(without, said(&r->factorial, cell, K), "a table's places");
         }
         if (without > with + name && without - with - name > most) best = i, most = without - with - name, saved = without - with;
     }
@@ -316,6 +316,72 @@ void rings_free(Rings *r) {
     card_unspan(r->card, o->ground);
     if (r->stands_in) card_close(r->card);
     for (size_t i = 0; i < r->n_ring; i++) free(r->ring[i].line);
-    free(r->ring), free(r->above), free(r->tried), free(r->figure), free(r->factorial), free(r->turn), free(r->back), free(r->zeros);
+    free(r->ring), free(r->above), free(r->tried), free(r->figure), free(r->factorial.at), free(r->turn), free(r->back), free(r->zeros);
     memset(r, 0, sizeof *r);
+}
+
+/* ---- counters ------------------------------------------------------------------------------------------------------------ */
+
+void counters_init(Counters *c, size_t kinds) {
+    memset(c, 0, sizeof *c);
+    c->kinds = kinds, c->count = nought(kinds, sizeof *c->count), c->pair = nought(hold_product(kinds, kinds, "the pairs"), sizeof *c->pair);
+}
+
+static void tables_free(Counters *c) {
+    for (size_t j = 0; j < c->n_tried; j++) free(c->pair[c->tried[j]].table), c->pair[c->tried[j]].table = NULL;
+    c->n_tried = 0;
+}
+
+void counters_free(Counters *c) {
+    tables_free(c);
+    free(c->count), free(c->pair), free(c->tried), free(c->factorial.at);
+    memset(c, 0, sizeof *c);
+}
+
+void counters_hear(Counters *c, size_t sym) {
+    size_t K = c->kinds;
+    if (sym >= K) refuse("a symbol past the kinds the counters were given");
+    c->heard++;
+    for (size_t j = 0; j < c->n_tried; j++) { /* every pair tried counts the symbol at its level, before the level moves */
+        Counter *p = &c->pair[c->tried[j]];
+        if (p->table) p->table[(p->back ? c->bound + p->back : p->fore) * K + sym]++, p->counted++;
+    }
+    c->count[sym]++;
+    for (size_t other = 0; other < K; other++) {
+        if (other == sym) continue;
+        Counter *p = &c->pair[sym < other ? sym * K + other : other * K + sym];
+        if (sym < other) { /* the lesser kind raises the pair, the greater lowers it */
+            if (p->back) p->back--;
+            else if (++p->fore > p->rise) p->rise = p->fore;
+        } else if (p->fore) p->fore--;
+        else if (++p->back > p->fall) p->fall = p->back;
+        if (p->table && p->rise + p->fall > c->bound) free(p->table), p->table = NULL;
+    }
+    if (c->heard & (c->heard - 1)) return;
+    /* what she has heard has doubled: the pairs tried are weighed, and the pairs within the new bound are tried */
+    size_t name = (hold_places(K * (K - 1) >> 1) + hold_places(c->heard)) << HOLD_FRACTION, rows = c->bound + c->bound + 1;
+    size_t *cell = nought(K, sizeof *cell);
+    for (size_t j = 0; j < c->n_tried; j++) {
+        Counter *p = &c->pair[c->tried[j]];
+        if (!p->table || p->kept_at || !p->counted) continue;
+        size_t with = 0;
+        memset(cell, 0, K * sizeof *cell);
+        for (size_t r = 0; r < rows; r++) {
+            with = hold_sum(with, said(&c->factorial, p->table + r * K, K), "a table's places");
+            for (size_t x = 0; x < K; x++) cell[x] += p->table[r * K + x];
+        }
+        if (said(&c->factorial, cell, K) > with + name) p->kept_at = c->heard;
+    }
+    free(cell);
+    tables_free(c);
+    c->bound = hold_places(c->heard);
+    for (size_t a = 0; a < K; a++)
+        for (size_t b = a + 1; b < K; b++) {
+            Counter *p = &c->pair[a * K + b];
+            size_t least = c->count[a] < c->count[b] ? c->count[a] : c->count[b];
+            if (p->rise + p->fall > c->bound || least < c->bound * c->bound) continue;
+            p->table = nought((c->bound + c->bound + 1) * K, sizeof *p->table), p->counted = 0;
+            c->tried = room_for(c->tried, &c->tried_cap, c->n_tried + 1, sizeof *c->tried);
+            c->tried[c->n_tried++] = a * K + b;
+        }
 }

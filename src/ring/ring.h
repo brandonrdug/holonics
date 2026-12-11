@@ -41,6 +41,8 @@
 #include "hold/hold.h"
 #include "simplex/simplex.h"
 
+typedef struct { size_t *at, n, cap; } Factorials; /* lg n!, the sum of hold_lg(i) for i to n, as far as it has been asked */
+
 typedef struct {
     size_t period, at; /* its places, and the one under the head */
     size_t *line;      /* the symbol it took at each place when it last turned there (a ring above the turn keeps none) */
@@ -90,7 +92,7 @@ typedef struct {
     size_t n_tried, tried_cap;
     size_t heard, ticks, last;   /* symbols heard; turns of what would turn the next ring, since a ring was last kept; the last symbol */
     size_t root;                 /* the whole square root the periods tried are held under */
-    size_t *factorial, n_factorial, factorial_cap; /* lg n!, as far as it has been asked */
+    Factorials factorial;        /* lg n!, as far as it has been asked */
     size_t places, contexts;     /* a whole turn's places, and the contexts a place can be met in */
     Figure *figure;
     size_t n_figure, figure_cap;
@@ -119,6 +121,34 @@ size_t rings_place(const Rings *r);  /* the place she is at in it */
 /* A whole turn of her own into out (room for rings_places): the mouth picks a figure by what each is given, and it is held for
  * the turn. Returns how many symbols she wrote: the places, or nought while there is no figure. */
 size_t rings_write(Rings *r, size_t *out);
+
+/* ---- counters ------------------------------------------------------------------------------------------------------------ */
+
+/* State that holds a count. A counter is a pair of kinds: one raises it and the other lowers it. Its level is which half of the
+ * pair is left when the two have met, and how many: no sign, a half. Every pair of kinds is a counter from the start, and each
+ * keeps the most it has stood above its start and below; its span is their sum. A pair is tried, its table of counts by (level,
+ * kind) kept, while its span is within the binary places of what she has heard and each of its kinds has been heard as often as
+ * those places squared: a pair that balances stays within its nesting, and one that does not wanders as the root of its count. A
+ * pair tried is kept by the rings' law: when its table says what it counted in fewer places than the same counts without the
+ * level, by more than it takes to name it. Twin: the depth of a Dyck language's counter, found by a test of boundedness. */
+typedef struct {
+    size_t fore, back;       /* its level: which half is left, and how many */
+    size_t rise, fall;       /* the most it has stood above its start, and below */
+    size_t *table;           /* while tried: counts by (level, kind), its start and above first, then below */
+    size_t counted, kept_at; /* the symbols its table holds; how much she had heard when it was kept, nought while it is not */
+} Counter;
+
+typedef struct {
+    size_t kinds, heard, bound; /* the bound: the binary places of what she had heard when the tables were last laid */
+    size_t *count;              /* how often each kind was heard */
+    Counter *pair;              /* by (lesser kind, greater kind): the lesser raises it */
+    size_t *tried, n_tried, tried_cap; /* the pairs whose tables were laid */
+    Factorials factorial;
+} Counters;
+
+void counters_init(Counters *c, size_t kinds);
+void counters_free(Counters *c);
+void counters_hear(Counters *c, size_t sym);
 
 /* ---- the arithmetic both media run (ring.c and ring.card.c) --------------------------------------------------------------- */
 

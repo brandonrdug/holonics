@@ -119,6 +119,15 @@ whole turn is scored there at its carry: a lane a figure runs the turn through t
 many quarter spans it has been moved up, so no figure waits on another; a lane a symbol lines the weights up and sums the mixture;
 a lane a symbol adds the turn's counts where it joined.
 
+**Counters.** State that holds a count ([`src/ring`](../src/ring/ring.h)). A counter is a pair of kinds: one raises it and the other
+lowers it, and its level is which half of the pair is left when the two have met, and how many. Every pair of kinds is a counter
+from the start and keeps its span, the most it has stood above its start and below. A pair is tried, a table of counts by (level,
+kind) kept for it, while its span is within the binary places of what she has heard and each of its kinds has been heard as often
+as those places squared: a pair that balances stays within its nesting, and one that does not wanders as the root of its count.
+A pair tried is kept by the rings' law, when its table says what it counted in fewer places than the same counts without the
+level. On 2 MB of code, every octet a kind, she keeps three: ( ) after 32,768 octets, [ ] after 262,144 and { } after 524,288,
+with spans of 18, 4 and 6, and no other pair of the 32,640.
+
 **One moment.** Listening: the ports' flow is the guess (a hit where the world's symbol holds the most), the world's symbol's
 flow returns to the tubes and its counts along the active vertices, one context divides, and its port fires the faces. Writing: the
 same, except that the mouths' deal sets the symbol and nothing returns.
@@ -133,6 +142,7 @@ same, except that the mouths' deal sets the symbol and nothing returns.
 | Levels | Harris segmentation by successor variety (1955), then a word-level n-gram model over the units | The cut is the level's own certainty halving, and every level is the same medium |
 | Fusion | ALERGIA (Carrasco and Oncina, 1994), CSSR (Shalizi), Myhill–Nerode minimization | The test is a description-length one, in binary places |
 | Rings | A periodogram; the Bayes factor of two contingency tables under a uniform prior (Laplace's rule said one symbol at a time) | Every period tried at once over symbols, kept by what its table saves with no cost named, and cascaded by carry into a place |
+| Counters | The counter of a Dyck language (a one-counter automaton); bracket matching learned as a balanced pair | Nothing says which symbols are brackets: every pair of kinds is weighed, by its span and then by what its level saves |
 | Figures | A mixture of Bernoulli templates over a raster, fitted in one pass with hard assignment, with a causal neighbourhood (Abend, Harley and Kanal, 1965) | The raster is the rings she kept; a class is founded when none beats the ground; a figure reaches the symbol through a junction |
 | Holds | A mixture of unigram topics over fixed blocks, split divisively under a description-length stop, with a Markov chain over the blocks' topics; cache and trigger models (Kuhn and De Mori, 1990; Rosenfeld, 1996) | The block's length and the number of classes are what pays in binary places, and the next class is dealt by the mouth's remainder; a block written draws its class's composition down, as from an urn |
 
@@ -140,10 +150,9 @@ same, except that the mouths' deal sets the symbol and nothing returns.
 
 - **Lines, and rings in the wave.** Built for the senses outside the medium (`programs/waves.c`, README): a chain of two-port
   scattering junctions, f' = f − k b, b' = b − k f with k = (a − b)/(a + b) of two impedances' counts, passive whatever it
-  learns, and its open end closed into rings. Rings and figures are built beside the medium (above). Not built: a ring's phase
-  and what it holds as ports of the medium's own wave, so that bits measure them; a counter, a pair of counts turned up by one
-  symbol and down by another, kept by the rings' law (in scratch it finds the three kinds of bracket in code); figures of the
-  line's impedances for sound; the k-port junction b_i = (2/Σ Z) Σ_j Z_j a_j − a_i over the complex, so waves cross and
+  learns, and its open end closed into rings. Rings, figures and counters are built beside the medium (above). Not built: a
+  ring's phase, what it holds and a counter's level as ports of the medium's own wave, so that bits measure them and her code
+  closes what it opens; figures of the line's impedances for sound; the k-port junction b_i = (2/Σ Z) Σ_j Z_j a_j − a_i over the complex, so waves cross and
   interfere inside it.
 - **Faces as shears.** A heard symbol as an integer 2 × 2 matrix of determinant one written in L and R; her passage as a point on
   the Farey line, Euclid's algorithm giving the faces back; charts of that point (the tree, the line, the primes), glued by the

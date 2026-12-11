@@ -3,6 +3,8 @@
  *
  * `card=here` runs the figures' kernels with the processor standing in for the card, and `card` on the card: the same lines.
  *
+ * `rings counters FILE N` hears each of FILE's first N octets as a kind and prints the pairs she keeps as counters.
+ *
  * `rings FILE N [TURNS OUT] [card]` hears the top binary place of each of FILE's first N octets (a picture's pixel lit or not), prints the
  * rings it kept and its figures, and then writes TURNS whole turns of her own to OUT as a picture, with what her writes read beside
  * the world's: how much is lit, and how far each turn lies from the nearest turn she heard. */
@@ -38,6 +40,47 @@ static size_t *world(size_t *n) {
             }
     }
     return out;
+}
+
+/* A stream of two kinds of bracket and four letters: brackets open while fewer than four are open and close the last opened, and
+ * a letter says whether each kind's depth is odd. Which comes next goes by the ones among a count's places. */
+static size_t *nested(size_t n) {
+    size_t *out = malloc(n * sizeof *out), stack[4], depth = 0;
+    for (size_t i = 0; i < n; i++) {
+        size_t r = (ones(i) * 3 + i) % 8, first = 0, second = 0;
+        for (size_t d = 0; d < depth; d++) first += stack[d] == 0, second += stack[d] == 1;
+        if (r < 2 && depth < 4) stack[depth++] = r, out[i] = 2 * r;
+        else if ((r == 2 || r == 3) && depth) out[i] = 2 * stack[--depth] + 1;
+        else out[i] = 4 + first % 2 + 2 * (second % 2);
+    }
+    return out;
+}
+
+static void counters_kept(const Counters *c, bool octets) {
+    printf("counters heard=%zu kept=", c->heard);
+    bool any = false;
+    for (size_t a = 0; a < c->kinds; a++)
+        for (size_t b = a + 1; b < c->kinds; b++) {
+            const Counter *p = &c->pair[a * c->kinds + b];
+            if (!p->kept_at) continue;
+            if (octets && a > 32 && a < 127 && b > 32 && b < 127) printf("%s%c%c@%zu", any ? "," : "", (int)a, (int)b, p->kept_at);
+            else printf("%s%zu-%zu@%zu", any ? "," : "", a, b, p->kept_at);
+            if (octets) printf("(span %zu)", p->rise + p->fall);
+            any = true;
+        }
+    printf("\n");
+}
+
+static void run_counters(const char *path, size_t n) { /* every octet of a file a kind: which pairs she keeps as counters */
+    FILE *f = fopen(path, "rb");
+    unsigned char *raw = malloc(n);
+    if (!f || !raw || fread(raw, 1, n, f) != n) fprintf(stderr, "rings: cannot read %zu octets of %s\n", n, path), exit(1);
+    fclose(f);
+    Counters c;
+    counters_init(&c, 256);
+    for (size_t i = 0; i < n; i++) counters_hear(&c, raw[i]);
+    counters_kept(&c, true);
+    counters_free(&c), free(raw);
 }
 
 static size_t apart(const size_t *a, const size_t *b, size_t n) { /* the places where two turns differ */
@@ -125,6 +168,10 @@ int main(int argc, char **argv) {
         if (!(card = card_open(&why))) fprintf(stderr, "rings: no card: %s\n", why), exit(1);
         argc--;
     }
+    if (argc >= 4 && !strcmp(argv[1], "counters")) {
+        run_counters(argv[2], strtoull(argv[3], NULL, 10));
+        return 0;
+    }
     if (argc >= 3) {
         run_file(argv[1], strtoull(argv[2], NULL, 10), argc >= 5 ? strtoull(argv[3], NULL, 10) : 0, argc >= 5 ? argv[4] : NULL, card);
         card_close(card);
@@ -152,5 +199,11 @@ int main(int argc, char **argv) {
     printf("\n");
     rings_free(&r), simplex_free(&mouth), free(seq);
     card_close(card);
+    Counters c;
+    size_t *code = nested(8192);
+    counters_init(&c, 8);
+    for (size_t i = 0; i < 8192; i++) counters_hear(&c, code[i]);
+    counters_kept(&c, false);
+    counters_free(&c), free(code);
     return 0;
 }

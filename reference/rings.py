@@ -336,6 +336,94 @@ class Rings:
         return out
 
 
+class Counters:
+    """State that holds a count. A counter is a pair of kinds: one raises it and the other lowers it. Its level is which half of
+    the pair is left when the two have met, and how many: no sign, a half. Every pair of kinds is a counter from the start, and
+    each keeps the most it has stood above its start and below (its span is their sum). A pair is tried, its table of counts
+    by (level, kind) kept, while its span is within the binary places of what she has heard and each of its kinds has been heard
+    as often as those places squared: a pair that balances stays within its nesting, and one that does not wanders as the root
+    of its count. A pair tried is kept by the rings' law: when its table says what it counted in fewer places than the same
+    counts without the level, by more than it takes to name it."""
+
+    def __init__(self, kinds):
+        self.kinds, self.heard = kinds, 0
+        self.count = [0] * kinds
+        self.fore, self.back, self.rise, self.fall = ([0] * (kinds * kinds) for _ in range(4))
+        self.table, self.counted, self.kept_at = {}, {}, {}   # by pair, lesser kind first: rows above the start, then below
+
+    def row(self, i):
+        """A pair's level as a row of its table: its start and above first, then below."""
+        return self.fore[i] if not self.back[i] else self.rise_room + self.back[i]
+
+    def hear(self, sym):
+        K = self.kinds
+        self.heard += 1
+        bound = self.heard.bit_length()
+        for i, table in self.table.items():   # every pair tried counts the symbol at its level, before the level moves
+            table[self.row(i) * K + sym] += 1
+            self.counted[i] += 1
+        self.count[sym] += 1
+        for other in range(K):
+            if other == sym:
+                continue
+            i = min(sym, other) * K + max(sym, other)
+            if sym < other:   # the lesser kind raises the pair, the greater lowers it
+                if self.back[i]:
+                    self.back[i] -= 1
+                else:
+                    self.fore[i] += 1
+                    self.rise[i] = max(self.rise[i], self.fore[i])
+            elif self.fore[i]:
+                self.fore[i] -= 1
+            else:
+                self.back[i] += 1
+                self.fall[i] = max(self.fall[i], self.back[i])
+            if i in self.table and self.rise[i] + self.fall[i] > self.bound_laid:
+                del self.table[i], self.counted[i]
+        if self.heard & (self.heard - 1):
+            return
+        # what she has heard has doubled: the pairs tried are weighed, and the pairs within the new bound are tried
+        name = ((K * (K - 1) >> 1).bit_length() + self.heard.bit_length()) << FRACTION
+        for i, table in sorted(self.table.items()):
+            if i in self.kept_at or not self.counted[i]:
+                continue
+            rows = [table[r * K:(r + 1) * K] for r in range(len(table) // K)]
+            with_level = sum(said(r) for r in rows)
+            without = said([sum(r[x] for r in rows) for x in range(K)])
+            if without > with_level + name:
+                self.kept_at[i] = self.heard
+        self.bound_laid, self.rise_room = bound, bound
+        fresh = {}
+        for a in range(K):
+            for b in range(a + 1, K):
+                i = a * K + b
+                within = self.rise[i] + self.fall[i] <= bound and min(self.count[a], self.count[b]) >= bound * bound
+                if within:   # its table laid again, at nought, over the new bound
+                    fresh[i] = [0] * ((bound + bound + 1) * K)
+                    self.counted[i] = 0
+        self.table = fresh
+
+    def kept(self):
+        K = self.kinds
+        return ["%d-%d@%d" % (i // K, i % K, at) for i, at in sorted(self.kept_at.items())]
+
+
+def nested(n):
+    """A stream of two kinds of bracket and four letters: brackets open while fewer than four are open and close the last
+    opened, and a letter says whether each kind's depth is odd. Which comes next goes by the ones among a count's places."""
+    out, stack = [], []
+    for i in range(n):
+        r = (ones(i) * 3 + i) % 8
+        if r < 2 and len(stack) < 4:
+            stack.append(r)
+            out.append(2 * r)                      # 0 opens the first kind, 2 the second
+        elif r in (2, 3) and stack:
+            out.append(2 * stack.pop() + 1)        # 1 closes the first kind, 3 the second
+        else:
+            out.append(4 + stack.count(0) % 2 + 2 * (stack.count(1) % 2))
+    return out
+
+
 SIDE, SQUARES = 8, 160
 
 
@@ -381,6 +469,10 @@ def main():
     rows = ["".join("%02x" % sum(w[row * SIDE + c] << (SIDE - 1 - c) for c in range(SIDE)) for row in range(side)) for w in wrote]
     print("rings wrote=%s" % " ".join(rows))
     print("rings nearest=%s" % ",".join(str(min(sum(a != b for a, b in zip(w, h)) for h in heard)) for w in wrote))
+    c = Counters(8)
+    for y in nested(8192):
+        c.hear(y)
+    print("counters heard=%d kept=%s" % (c.heard, ",".join(c.kept())))
 
 
 if __name__ == "__main__":
