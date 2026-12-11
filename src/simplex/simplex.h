@@ -87,14 +87,20 @@ typedef struct {
     size_t held, shift, y;       /* how it dealt this moment, and what it gave the world's symbol */
 } Lent;
 
+/* A port a stretch holds, in a tree of them in port order kept balanced by height (Adelson-Velsky and Landis), each node with its
+ * subtree's counts and ports: what comes before a port is read down one path. */
+typedef struct {
+    size_t port, count, left, right, height, counts, ports;
+} Held;
+
 /* A stretch: the last `span` symbols the medium heard, held as a junction of its own on the wave's path, met after the contexts and
  * before the ground. It deals as a vertex does, its counts the ports among those symbols, and its tube learns how much of the wave
- * to hold, as every junction's does. */
+ * to hold, as every junction's does. A place's stretch holds only what that place heard, so its room is what it holds. */
 typedef struct {
     size_t span;                 /* how many of the medium's last symbols it holds */
-    size_t *ring, at, n;         /* their ports, the oldest at `at` once it is full, n of them */
-    size_t *count, *sums, *kinds, len, cap; /* each port's count in it; running sums (Fenwick) of the counts and of the ports held,
-                                             * in port order, for the first len ports */
+    size_t *ring, at, n, ring_cap; /* their ports, the oldest at `at` once it is full, n of them */
+    Held *node;                  /* the ports it holds, from root; nodes given back are kept from spare on */
+    size_t root, n_node, node_cap, spare;
     size_t types, once, twice;   /* the ports it holds, those held once, twice */
     size_t in, y;                /* the wave that reached it this moment, and what it gave the world's symbol */
     size_t held, den, disc, total, shift; /* how it dealt this moment (held nought: it dealt nothing) */
@@ -115,6 +121,7 @@ typedef struct {
     size_t *run_h, run_cap;                       /* a junction's runs, laid out on the processor before they cross */
     size_t g_run;                                 /* the ground's whole run */
     bool tilted;
+    size_t weigh_key, keyed, weight, weight_cap;  /* each port's key and how many are there; the keys' weights and their room */
 } Writes;
 
 typedef struct { size_t held, den, disc, total, shift; } Deal; /* what a junction holds, and its successors' discounted counts */
@@ -134,32 +141,59 @@ typedef struct {
 typedef struct { size_t said, flow, most; } Heard;
 
 /* The medium laid on the card (simplex_lay), where moments are heard a lane a place: a vertex as M_FIELDS words, its edges' and its
- * faces' pools as runs (a run's room the least Fibonacci number at or above its length, as on the cores), each edge and face two words,
- * a depth's tallies two, the tubes a table by the places of a junction's counts, of its top successor's and of its depth, and its
- * successors, and the ground's running sums. Each place keeps its active and previous vertices there; what a place hears and what it
- * changes are kept a lane a place until its changes meet. */
-enum { M_DEPTH, M_LAST, M_N, M_TOP, M_EDGES, M_EDGE_LEN, M_FACES, M_FACE_LEN, M_ASKED, M_FACES_ASKED, M_MARK, M_FIELDS };
+ * faces' pools as runs (a run's room the least Fibonacci number at or above its length, as on the cores), each edge two words and each face one (its vertex, whose last is its port),
+ * a depth's tallies two, the tubes a table whose rows are the places of a junction's counts, of its top successor's and of its
+ * depth, each row as long as the most successors a junction of the row has had, and the ground's running sums. Each place keeps its active and previous vertices there; what a place hears and what it
+ * changes are kept a lane a place until its changes meet. What the level above lends a place for the moment is sent with it, a
+ * junction a record and its ports and running masses after, and the lent junctions' tubes lie in a table of their own. Each
+ * place's stretches lie there too, a stretch's ports in order with their counts, met before the ground and moved on as the moment
+ * ends. */
+enum { M_DEPTH, M_LAST, M_N, M_TOP, M_EDGES, M_EDGE_LEN, M_FACES, M_FACE_LEN, M_ASKED, M_FACES_ASKED, M_FIELDS };
 enum { H_FLOW, H_LO, H_BEST, H_MOST, H_WORDS };              /* what a place heard */
 enum { C_TUBE, C_CARRIED, C_MISSED, C_WORDS };              /* a tube's credit */
-enum { S_VX, S_EX, S_FX, S_TALLY, S_GSUMS, S_PORT_V, S_SPANS }; /* the arrays that grow where they lie */
-enum { L_REQ, L_ETOUCH, L_FTOUCH, L_TOUCHED, L_BORN, L_NEED_E, L_NEED_F, /* a moment's lists and needs, emptied as it begins */
-       L_DEEPEST, L_WIDEST, L_USED_E, L_USED_F, L_WORDS };     /* the deepest vertex, the most active a place has had, the pools' use */
+enum { S_VX, S_EX, S_FX, S_TALLY, S_GSUMS, S_PORT_V, S_LENT, S_SPANS }; /* the arrays that grow where they lie */
+enum { J_PLACE, J_TUBE, J_LEN, J_TOTAL, J_OFF, J_HELD, J_SHIFT, J_Y, J_LO, J_CREDIT, J_CARRIED, J_MISSED, J_WORDS }; /* a lent
+       * junction: its place, tube, ports and mass, where its ports lie; what it holds of the wave, gives the world's symbol, gives
+       * the ports below it, and its tube's credit */
+enum { R_N, R_AT, R_TYPES, R_ONCE, R_TWICE, R_HEAD }; /* a place's stretch on the card: how many it holds, where its oldest is,
+       * the ports it holds, those held once, twice; then its ring of `span`, its ports in order, their counts, and the counts before
+       * each port (span + 1) */
+enum { T_HELD, T_SHIFT, T_TOTAL, T_DEN, T_DISC, T_Y, T_LO, T_CREDIT, T_CARRIED, T_MISSED, T_WORDS }; /* a lane's stretch this
+       * moment: what it holds of the wave and how it deals, what it gives the world's symbol and the ports below it, its credit */
+enum { L_REQ, L_ETOUCH, L_FTOUCH, L_TOUCHED, L_BORN, L_NEED_E, L_NEED_F, L_GROW, L_FREED, /* a moment's lists and needs,
+       * emptied as it begins; whether a tube's row must grow; the runs let go */
+       L_DEEPEST, L_WIDEST, L_USED_E, L_USED_F, L_CHUNKS, L_WORDS }; /* the deepest vertex, the most active a place has had, the
+       * pools' use, the chunks of edges the moment deals */
+enum { K_PAIR, K_AT, K_SUM, K_RUN, K_WORDS };               /* a chunk of a junction's edges: the junction on a lane's path, which
+                                                            * chunk, its edges' discounted counts, and those before it */
 typedef struct {
-    size_t places, np, ports, ground, wave, n_v, cap, mask_room, stride; /* counts: this moment's places, the ports as it began and
+    size_t places, np, ports, ground, wave, n_v, cap, stride; /* counts: this moment's places, the ports as it began and
                                                      * once its new ones are made, the ground, W, the vertices once its ports are
-                                                     * made, a place's room, a lane's mask's, the ranking's block */
+                                                     * made, a place's room, the ranking's block */
     size_t from, to;                                /* counts: fresh room for vertices, from and to */
-    size_t tube_p, tube_d, tube_t;                  /* counts: the tubes' table's sides */
+    size_t tube_p, tube_d;                          /* counts: the tubes' table's sides */
     size_t vx, ex, fx, tally, tube, gsums, port_v;  /* the medium */
+    size_t tube_row, tube_need;                     /* each row of the tubes' table: where its cells lie and how many, and how
+                                                     * many it must hold once the moment ends */
+    size_t free, freed;                             /* the runs let go, a list a room (edges' rooms, then faces'), and those a
+                                                     * moment let go: where, its room, and whether faces */
     size_t y, act, alen, prev, plen;                /* each lane's port and place; each place's active and previous vertices */
     size_t chain, chain_len, chain_in, chain_y, heard; /* each lane's wave's path: the junctions, the wave that reached each and
                                                      * what each gave the world's symbol; what the lane heard */
-    size_t deal, part, has, tops, topflow, mask, left; /* on the path: how each deals, what it gave the ports before the world's
+    size_t deal, part, has, tops, topflow, top_order, n_tops, left; /* on the path: how each deals, what it gave the ports before the world's
                                                      * symbol, whether it has met it, the port it holds most for and that port's flow
-                                                     * from the path; a lane's mask of those ports, and the wave left past the ground */
+                                                     * from the path; a lane's junctions in the order of those ports, how
+                                                     * many, and the wave left past the ground */
     size_t credit, n_credit, counted, n_counted, u0, u1; /* each lane's changes: credits, returning contexts, what it divides */
-    size_t next, rv, ry, rp, fnext, lists, touched; /* the edges asked for (vertex, port, lane) and the faces, listed a vertex */
+    size_t next, rv, ry, rp, re, fnext, lists, touched; /* the edges asked for (vertex, port, lane, the edge made) and the faces,
+                                                     * listed a vertex */
+    size_t chunk_at, chunk, n_chunk;                /* each junction on a path's first chunk; the chunks, and how many */
     size_t creator, rank, rank_to, vid;             /* a new face's maker, ranked, and its vertex */
+    size_t n_lent, lent_off, lent_n, lent, lent_w;  /* what is lent this moment: how many junctions, each lane's first and how
+                                                     * many, the junctions, their ports and running masses */
+    size_t lent_tube, lent_room;                    /* the lent junctions' tubes, and the junctions they have room for */
+    size_t n_str, str, str_tube, str_lane;          /* the stretches: how many, where each one's places lie and its span (two
+                                                     * words a stretch), their tubes, each lane's stretches this moment */
 } MomentOps;
 
 typedef struct {
@@ -172,6 +206,12 @@ typedef struct {
     size_t most_n, widest, deepest, tally_words; /* the most counts a vertex may hold, the most active vertices a place has had,
                                   * the deepest vertex, the tallies laid */
     size_t *h;                   /* the processor's side of what crosses each moment: the ports and places, the lists, the heard */
+    size_t *lend, n_lend, lend_cap; /* what is lent for the next moment, a junction J_WORDS */
+    size_t *lend_w, n_lend_w, lend_w_cap; /* their ports, then their running masses */
+    size_t *lend_h, lend_h_cap;  /* all of it as it goes to the card */
+    size_t *str, str_cap;        /* each stretch's places on the card and its span, as the card's table holds them */
+    size_t str_places, str_lanes; /* the places each stretch's room holds, the lanes' stretches the lanes' room holds */
+    size_t chunk_room;           /* the words the chunks' room holds */
 } Laid;
 
 /* The card's operands for her writing's kernels (simplex.c and simplex.card.c). */
@@ -180,6 +220,7 @@ typedef struct {
     size_t stretch_run, stride, stretch_len, stretch_deal, n_stretch, base, rest;
     size_t sp_port, sp_flow, n_sp, gather, gathered, n_gather;
     size_t alone, shift, block, n_blocks, blocks, red;
+    size_t key, weight;                             /* each port's key and each key's weight, or nought */
 } WriteOps;
 
 typedef struct {
@@ -244,6 +285,8 @@ typedef struct {
     Card *card;
     Laid laid;                   /* the medium laid on the card, where moments are heard (simplex_lay) */
     Writes writes;               /* her writing's sweeps over every port, on the card once simplex_write_on gives one */
+    const size_t *weigh_key, *weight; /* while she writes: the first n_weigh ports' keys, each key's weight to 2^-16 (simplex_weigh) */
+    size_t n_weigh, n_weight;
     bool card_dirty;
     size_t d_v_cap, d_f_cap, d_bf_cap;
     size_t d_prev_bf, d_act_bf, d_prev_wave, d_v_wave;
@@ -311,9 +354,16 @@ size_t simplex_pick_of(Simplex *s, const size_t *drive, size_t n); /* the same m
  * a tilt is given (its entries from `from` to `to` changed since the last), the drives shifted down until their sum times the
  * most tilt holds in a span. The caller moves on (simplex_follow or simplex_learn). */
 size_t simplex_write(Simplex *s, const size_t *tilt, size_t from, size_t to);
+
+/* Her writing weighed besides: port p (below n) by weight[key[p]] to 2^-16, the key below k; the caller keeps both, and keys once
+ * given do not change. NULL: unweighed. */
+void simplex_weigh(Simplex *s, const size_t *key, size_t n, const size_t *weight, size_t k);
 /* Writing spends what she heard: each context the wave came through, the ground aside, gives up one of its counts for port y,
  * never its last, so a path she has written wears as she writes it again. What she spent comes back when she next hears. */
 void simplex_spend(Simplex *s, size_t y);
+
+/* The ground's count of port p, and (into *all) all its counts. */
+size_t simplex_ground_count(const Simplex *s, size_t p, size_t *all);
 /* Places of the world heard at once, place[i] hearing sym[i], the places in ascending order: every one reads the medium as the
  * moment began, their changes (the tubes' credits, the counts' return, a division each) meet at its end in that order, and then
  * each wave moves on. One place is one step (simplex_step). */

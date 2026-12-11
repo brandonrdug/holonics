@@ -105,6 +105,7 @@ class Medium:
         self.port_sym, self.port_v = [], []
         self.remainder, self.places = WAVE, []  # her one carried remainder, a whole number from one pulse up, and the half spans below
         self.flow_now = []
+        self.weigh = None                   # while she writes: each port's weight to 2^-16 (Holarchy.lettered), or none
         self.heard_flow = self.most_flow = 0  # the world's symbol's flow as it came, and the flow of what she would have said
         self.act, self.prev = [], []
         self.chain, self.chain_in = [], []
@@ -379,17 +380,26 @@ class Medium:
 
     def step(self, sym=None):
         if sym is not None:
-            return self.moment([(self.here, sym)])[0]
+            return self.moment([(self.here, sym)])[0][0]
         flow = self.flow()
         self.flow_now = flow
         best = self.best(flow)
         self.most_flow = flow[best] if best is not None else 0
         if not self.port_sym:
             return None
-        y = self.pick([(f >> (PLACES // 4)) ** 2 for f in flow])
+        drive = [(f >> (PLACES // 4)) ** 2 for f in flow]
+        y = self.pick(self.weighed(drive, [self.weigh(p) for p in range(len(drive))]) if self.weigh else drive)
         self.spend(y)
         self.moved(y)
         return self.port_sym[y]
+
+    @staticmethod
+    def weighed(drive, r):
+        """The drives tilted, each by its port's tilt, shifted until all of them, each tilted at the most, hold in a span."""
+        shift, all_d, top_r = 0, sum(drive), max(r)
+        while ((all_d >> shift) * top_r) >> PLACES:
+            shift += 1
+        return [(d >> shift) * t for d, t in zip(drive, r)]
 
     def best(self, flow):
         named = [self.top(v) for v in self.chain if self.n[v]]    # what each active context would say, and the ground
@@ -398,7 +408,7 @@ class Medium:
     def moment(self, heard):
         """Places of the world heard at once, each (place, symbol), in the order of the places: every one reads the medium as the
         moment began, their changes meet at its end in that order, and then each wave moves on. One place is one step. Returns
-        what each would have said, with the world's symbol's flow and the flow of what it would have said."""
+        for each what it would have said, the world's symbol's flow and the flow of what it would have said."""
         if self.spent:
             self.restore()
         here, plans, out = self.here, [], []
@@ -437,7 +447,7 @@ class Medium:
             self.moved(y)
         self.enter(here)
         self.heard_flow, self.most_flow = out[-1][1], out[-1][2]
-        return [o[0] for o in out] if len(out) > 1 else [out[0][0]]
+        return out
 
     def moved(self, y):
         """One hop on: what is active becomes what was, port y fires the faces, and what was lent for the moment is spent."""

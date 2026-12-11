@@ -11,9 +11,13 @@
  * a class across a stretch of its units (src/hold): when it is the top, each port's drive is tilted by the class's share of its
  * symbol over the ground's, and at a stretch's end the same carried remainder picks the next class.
  *
- * Lending. Level 1 lends down what it last heard: 4, 16, 64, ... of its last units, each laid on level 0's tree of runs as they come
- * and go; while level 0 hears a run, each stretch's units that begin with it are lent as the symbols that would come next, a junction
- * of level 0 (src/simplex) a stretch. Plain twin: a word cache over a letter model.
+ * Lending. Level 1 lends down what it last heard: 4, 16, 64, ... of its last units, each laid on a tree of runs of its own as they
+ * come and go; while level 0 hears a run, each stretch's units that begin with it are lent as the symbols that would come next, a
+ * junction of level 0 (src/simplex) a stretch. Plain twin: a word cache over a letter model.
+ *
+ * Places. Many places of a world are heard at once, a moment at each level (simplex_moment): each place has its own run and
+ * certainty at every level, its own units in the hold and its own lendings, and the units the places cut in a moment are the next
+ * moment of the level above.
  */
 #ifndef HOLARCHY_H
 #define HOLARCHY_H
@@ -23,39 +27,72 @@
 
 typedef struct {
     size_t parent, sym; /* the node it hangs from and the symbol of its level on the edge between */
-    size_t kid_off, kid_len, kid_cap; /* its children in the order of their symbols, in the level's pool: found by halving */
-    size_t unit;        /* the unit a run ending here is, or NONE */
+    size_t kid_off, kid_len, kid_cap; /* its children in the order of their symbols, in the tree's pool: found by halving */
+    size_t n;           /* a level's: the unit a run ending here is, or NONE; a lending's: how many of its units begin with it */
 } Spelling;
+
+typedef struct {                      /* runs, a tree from node 0, the empty run */
+    Spelling *node;
+    size_t n_nodes, node_cap;
+    size_t *kid, n_kid, kid_cap;      /* the pool of each node's children in order */
+} Runs;
+
+typedef struct {
+    size_t at, held, heard;
+} Run;
 
 typedef struct {
     Simplex m;                        /* the level's medium */
-    Spelling *node;                   /* the runs heard as units, a tree from node 0, the empty run */
-    size_t n_nodes, node_cap;
-    size_t *kid, n_kid, kid_cap;      /* the pool of each node's children in order */
+    Runs runs;                        /* the runs heard as units */
     size_t *unit_node, n_units, unit_cap; /* each unit's last node */
     size_t at;                        /* where the unit being heard has reached */
     size_t held;                      /* the most the last wave gave one port */
+    size_t heard, most;               /* the units this place has heard, and the most any place has */
+    Run *places;                      /* every other place's: where its unit has reached, its certainty and what it heard */
+    size_t n_places, places_cap;
     size_t cuts;                      /* units this level has closed */
-    size_t stretched;                 /* the longest stretch it holds of what it last heard (src/simplex) */
+    size_t stretched;                 /* the longest stretch it holds of what each place last heard (src/simplex) */
+    Heard *out;                       /* what each place of a moment heard */
+    size_t out_cap, *cut, cut_cap;    /* the places that closed a unit in a moment of n, the units from n on */
 } Level;
 
-typedef struct {                       /* the last `span` units level 1 heard, laid on level 0's tree of runs */
+typedef struct {                       /* the last `span` units level 1 heard at a place, laid on a tree of level 0's runs */
     size_t span;
-    size_t *count, cap;                /* each run of level 0: how many of those units begin with it */
+    Runs runs;                         /* each run: how many of those units begin with it */
+    size_t at;                         /* the run level 0 is hearing there, or NONE where none of them begins with it */
+    size_t dead;                       /* runs that no unit of them begins with any more */
 } Lending;
+
+typedef struct {                       /* a core's room while the places' lendings are worked on the cores at once */
+    size_t *spell, spell_cap;          /* a unit spelled */
+    size_t *out, n_out, out_cap;       /* what its places lend, in their order: each a place, a lending, how many, ports, masses */
+} Scratch;
+
+typedef struct {
+    Lending *lending;
+    size_t n_lending, lending_cap, prompt_at;
+} Lendings;
 
 typedef struct {
     Level *lv;
     size_t n, cap;
+    size_t here;                       /* the place she hears and writes from */
+    Lendings *places;                  /* every other place's lendings and where its prompt began */
+    size_t n_places, places_cap;
+    Scratch *scratch;                  /* a core's room each (holarchy_moment) */
+    size_t n_scratch;
     Hold hold;                         /* a class held across a stretch of the units level 1 hears (src/hold) */
     bool writing;                      /* writing since she last heard */
+    bool letters;                      /* level 1's writing weighed by what the letters expect of each unit's first letter (as
+                                        * holarchy_init leaves it) */
+    size_t *first, n_first, first_cap; /* each of level 1's ports' first letter, a port of level 0 */
+    size_t *lt, lt_cap;                /* each letter's weight while she writes */
     size_t held, written, prompt_at;   /* the class held, the units written under it, where in what the hold heard the prompt began */
     size_t *tilt, *drawn, n_tilt, tilt_cap, drawn_cap; /* each of the first n_tilt ports' tilt in the stretch being written
                                                         * (hold_bag), to 2^-16, and how many of it she has written there */
     size_t tilt_from, tilt_to;         /* the tilts changed since she last wrote */
     Lending *lending;                  /* level 1 lends down 4, 16, 64, ... of its last units while two of the longest are heard */
     size_t n_lending, lending_cap;
-    size_t *lend_port, *lend_mass, lend_cap;
 } Holarchy;
 
 void holarchy_init(Holarchy *h, size_t levels);
@@ -66,6 +103,17 @@ void holarchy_surfaces(Holarchy *h, Crew *crew, Card *card);
 
 /* One symbol of the world at the bottom level; units closed there go up. */
 void holarchy_hear(Holarchy *h, size_t sym);
+
+/* Places of the world heard at once, place[i] hearing sym[i], the places in order: a moment of the bottom level, and of each level
+ * above for the units its places closed. */
+void holarchy_moment(Holarchy *h, size_t n, const size_t *place, const size_t *sym);
+
+/* Place k becomes the one she hears and writes from: its run, certainty and wave at every level, its units and its lendings. */
+void holarchy_enter(Holarchy *h, size_t k);
+
+/* Every level laid on the card: each level's moments are heard there, what the level above lends a place met first on its wave
+ * and a place's stretches just before the ground; brought back (card NULL) to write. */
+void holarchy_lay(Holarchy *h, Card *card);
 
 /* A new prompt: every level's wave and run start again, and the hold's first class is the one the prompt's units score best. */
 void holarchy_reset(Holarchy *h);

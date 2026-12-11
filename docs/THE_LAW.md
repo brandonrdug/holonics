@@ -59,7 +59,8 @@ a small world; it does not run on the stream (README).
 **Levels.** The medium is stacked ([`src/holarchy`](../src/holarchy/holarchy.h)). A unit ends where its level's certainty halves:
 the most the wave gives one port is below half of what it gave a moment before, one binary place lost. The run since the last cut,
 named in a tree of runs, is one symbol of the level above, a medium that hears units by the same step. Writing, the top level deals
-a unit and each level below spells it, following its parts without learning. Level 1 lends down what it last heard: its stretches
+a unit and each level below spells it, following its parts without learning; level 1 weighs each unit by what the letters expect
+of its first letter, level 0's flow of it over its share of the ground, so a level writes nothing the level below would not begin. Level 1 lends down what it last heard: its stretches
 (below) are laid on level 0's tree of runs as their units come and go, and while level 0 hears a run, the units of each stretch that
 begin with it are lent as the symbols that would come next, a junction a stretch, met before the contexts, its tube learning how
 much to hold. So a passage's words guide its letters, and the cuts move with them. On 32 MB of web prose two levels take 1.2% fewer
