@@ -1860,11 +1860,12 @@ static void lay(Simplex *s, Card *card) {
     stretches_laid(s);
 }
 
-typedef struct { /* a part of the vertices brought back: their words off the card, the edges' and faces', and each one's runs */
+typedef struct { /* a part of the vertices brought back: their words off the card, the edges' (packed) and faces', each one's runs */
     Simplex *s;
     size_t *vx;
     const size_t *ex, *fx;
     size_t from, *at;
+    const Pack *ep;
 } Back;
 
 static void back_part(void *ctx, size_t core, size_t a, size_t z) { /* the part's vertices a..z laid in their records */
@@ -1877,8 +1878,10 @@ static void back_part(void *ctx, size_t core, size_t a, size_t z) { /* the part'
         field_set(&s->vx, v, V_DEPTH, r[M_DEPTH]), field_set(&s->vx, v, V_LAST, r[M_LAST]), field_set(&s->vx, v, V_N, r[M_N]);
         field_set(&s->vx, v, V_TOP, r[M_TOP]), field_set(&s->vx, v, V_EDGES, eo), field_set(&s->vx, v, V_EDGE_LEN, el);
         field_set(&s->vx, v, V_FACES, fo), field_set(&s->vx, v, V_FACE_LEN, fl);
-        for (size_t i = 0; i < el; i++)
-            field_set(&s->ex.r, eo + i, E_PORT, b->ex[(r[M_EDGES] + i) << 1]), field_set(&s->ex.r, eo + i, E_COUNT, b->ex[((r[M_EDGES] + i) << 1) + 1]);
+        for (size_t i = 0, x[X_FIELDS]; i < el; i++) {
+            unpacked(b->ep, b->ex + (r[M_EDGES] + i) * b->ep->words, X_FIELDS, 0, x);
+            field_set(&s->ex.r, eo + i, E_PORT, x[X_PORT]), field_set(&s->ex.r, eo + i, E_COUNT, x[X_COUNT]);
+        }
         for (size_t i = 0; i < fl; i++) field_set(&s->fx.r, fo + i, F_CHILD, b->fx[r[M_FACES] + i]);
     }
 }
@@ -1901,11 +1904,8 @@ static void take_back(Simplex *s) {
     size_t lists[L_WORDS], n_v = s->n_v;
     card_get(card, lists, o->lists, words(L_WORDS));
     size_t used_e = lists[L_USED_E], used_f = lists[L_USED_F];
-    size_t *ex = nought(used_e ? used_e << 1 : 1, sizeof *ex), *fx = nought(used_f ? used_f : 1, sizeof *fx);
-    size_t *pe = nought(product(used_e ? used_e : 1, o->ep.words, "the edges"), sizeof *pe);
-    card_get(card, pe, o->ex, words(used_e * o->ep.words)), card_get(card, fx, o->fx, words(used_f));
-    for (size_t e = 0; e < used_e; e++) unpacked(&o->ep, pe + e * o->ep.words, X_FIELDS, 0, ex + (e << 1));
-    free(pe);
+    size_t *ex = nought(product(used_e ? used_e : 1, o->ep.words, "the edges"), sizeof *ex), *fx = nought(used_f ? used_f : 1, sizeof *fx);
+    card_get(card, ex, o->ex, words(used_e * o->ep.words)), card_get(card, fx, o->fx, words(used_f)); /* the edges as packed */
     records_free(&s->vx), blocks_free(&s->ex), blocks_free(&s->fx);
     s->vx = records_of(V_FIELDS, (size_t)1 << V_LAST), records_add(&s->vx, n_v);
     s->ex = (Blocks){.r = records_of(E_FIELDS, 0)}, s->fx = (Blocks){.r = records_of(F_FIELDS, 0)};
@@ -1916,7 +1916,7 @@ static void take_back(Simplex *s) {
     for (size_t k = 0; k < sizeof field / sizeof *field; k += 1 + 1) field_room(&s->vx, field[k], field[k + 1]); /* each field as wide
                                                                        * as the most it may hold, so the cores fill records apart */
     field_room(&s->ex.r, E_PORT, np), field_room(&s->ex.r, E_COUNT, most), field_room(&s->fx.r, F_CHILD, n_v), field_room(&s->fx.r, F_PORT, np);
-    Back b = {s, nought(product(part, M_FIELDS, "the vertices"), sizeof(size_t)), ex, fx, 0, nought(part << 1, sizeof(size_t))};
+    Back b = {s, nought(product(part, M_FIELDS, "the vertices"), sizeof(size_t)), ex, fx, 0, nought(part << 1, sizeof(size_t)), &o->ep};
     size_t *pv = nought(product(part, o->vp.words, "the vertices"), sizeof *pv);
     for (size_t from = 0; from < n_v; from += part) {
         size_t to = from + part < n_v ? from + part : n_v;
