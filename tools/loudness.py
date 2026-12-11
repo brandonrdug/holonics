@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reads of a sound she wrote beside the world's: loudness over time.
+"""Reads of a sound she wrote beside the world's: loudness over time, and whether there is a voice in it.
 
     python3 tools/loudness.py --world W.pcm --write R.wav [--rate 16000] [--frame 320]
 
@@ -14,6 +14,16 @@ stretch of as many frames as the write holds and for the write:
   rises      how often loudness crosses its middle going up, in a hundred seconds. Syllables come three or four a second.
   knows d    what a frame's loudness knows of the loudness d frames later, in millibits: the mutual information of their levels
              (eight, by rank), less the estimate's rise from its occupied cells.
+  rough      how rough the wave is: the mean step between neighbouring samples over the mean sample, in hundredths. Speech is
+             near 35; noise is above 100.
+  pitched    of the frames that are not silent, those whose wave matches itself, 2.5 to 16 ms later, by more than half (the
+             match the correlation of the frame with itself that much later, over the root of both energies), in thousandths.
+             A voice has a pitch in most of its frames; loudness alone says nothing of it.
+  tube       what the shape of a frame's wave (its first reflection, how far a sample goes with the one before, in sixteenths)
+             knows of the next frame's, in millibits. A mouth moves slowly, so a voice's shape carries; a fixed shape knows nought.
+
+A loudness that reads like speech is not a voice: on December 11 a write of steady noise shaped only in loudness read well on
+the first four lines and was noise to the ear. The last three lines are for that.
 
 Every logarithm is a whole number: log2 to 2^-20 of a place by repeated squaring (tools/reads.py, `lg`).
 """
@@ -70,6 +80,43 @@ def knows(levels, d):
     return millibits - rise * 1000 * 7213 // (pairs * 10000)  # 1 / (2 ln 2) is 0.7213
 
 
+def voice(a, frame, below, loud):
+    """How rough the wave is; of the frames not silent, the share with a pitch; and what a frame's shape knows of the next's."""
+    n = len(below)
+    steps = sum(abs(a[i] - a[i - 1]) for i in range(1, len(a)))
+    size = sum(abs(x) for x in a)
+    live = [i for i in range(1, n) if below[i] <= loud + 300]
+    pitched, shape = 0, [0] * n
+    for i in range(n):
+        f = a[i * frame:(i + 1) * frame]
+        with_last = sum(f[t] * f[t - 1] for t in range(1, frame))
+        energy = sum(x * x for x in f)
+        shape[i] = (with_last * 8 // energy + 8) if energy else 8  # the first reflection, in sixteenths from -8 to 8
+    for i in live:
+        now = a[i * frame:(i + 1) * frame]
+        e_now = sum(x * x for x in now)
+        for lag in range(40, 257, 4):
+            start = i * frame - lag
+            if start < 0:
+                break
+            was = a[start:start + frame]
+            met = sum(x * y for x, y in zip(now, was))
+            if met > 0 and 4 * met * met > e_now * sum(x * x for x in was):  # the match is more than a half
+                pitched += 1
+                break
+    pairs = [(shape[i], shape[i + 1]) for i in live if i + 1 < n]
+    joint, row, col = {}, {}, {}
+    for x, y in pairs:
+        joint[x, y] = joint.get((x, y), 0) + 1
+        row[x] = row.get(x, 0) + 1
+        col[y] = col.get(y, 0) + 1
+    knows_next = 0
+    if pairs:
+        total = sum(c * (lg(c) + lg(len(pairs))) - c * (lg(row[x]) + lg(col[y])) for (x, y), c in joint.items())
+        knows_next = ((total * 1000 // len(pairs)) >> FRACTION) - (len(joint) - len(row) - len(col) + 1) * 1000 * 7213 // (len(pairs) * 10000)
+    return {"rough": steps * 100 // size if size else 0, "pitched": pitched * 1000 // len(live) if live else 0, "tube": knows_next}
+
+
 def read(a, frame, rate):
     energy = frames(a, frame)
     n = len(energy)
@@ -82,6 +129,7 @@ def read(a, frame, rate):
         level[i] = rank * LEVELS // n
     rises = sum(1 for i in range(1, n) if below[i] <= middle < below[i - 1])
     return {
+        **voice(a, frame, below, loud),
         "frames": n, "middle": middle, "quiet": quiet, "loud": loud,
         "silent": sum(1 for b in below if b > loud + 300) * 1000 // n if n else 0,
         "rises": rises * 100 * rate // (n * frame) if n else 0,
@@ -106,6 +154,9 @@ def main():
     print("rises world_in_100_seconds=%d write_in_100_seconds=%d" % (w["rises"], r["rises"]))
     for d, a, b in zip(LAGS, w["knows"], r["knows"]):
         print("knows d=%d world_millibits=%d write_millibits=%d" % (d, a, b))
+    print("rough world_hundredths=%d write_hundredths=%d" % (w["rough"], r["rough"]))
+    print("pitched world_permille=%d write_permille=%d" % (w["pitched"], r["pitched"]))
+    print("tube world_millibits=%d write_millibits=%d" % (w["tube"], r["tube"]))
 
 
 if __name__ == "__main__":
