@@ -1767,25 +1767,32 @@ static void take_back(Simplex *s) {
     size_t lists[L_WORDS], n_v = s->n_v;
     card_get(card, lists, o->lists, words(L_WORDS));
     size_t used_e = lists[L_USED_E], used_f = lists[L_USED_F];
-    size_t *vx = nought(product(n_v, M_FIELDS, "the vertices"), sizeof *vx), *ex = nought(used_e << 1, sizeof *ex);
-    size_t *fx = nought(used_f ? used_f : 1, sizeof *fx);
-    card_get(card, vx, o->vx, words(n_v * M_FIELDS)), card_get(card, ex, o->ex, words(used_e << 1)), card_get(card, fx, o->fx, words(used_f));
+    size_t *ex = nought(used_e << 1, sizeof *ex), *fx = nought(used_f ? used_f : 1, sizeof *fx);
+    card_get(card, ex, o->ex, words(used_e << 1)), card_get(card, fx, o->fx, words(used_f));
     records_free(&s->vx), blocks_free(&s->ex), blocks_free(&s->fx);
     s->vx = records_of(V_FIELDS, (size_t)1 << V_LAST), records_add(&s->vx, n_v);
     s->ex = (Blocks){.r = records_of(E_FIELDS, 0)}, s->fx = (Blocks){.r = records_of(F_FIELDS, 0)};
     s->n_edges = s->n_faces = 0;
-    for (size_t v = 0; v < n_v; v++) {
-        const size_t *r = vx + v * M_FIELDS;
-        size_t el = r[M_EDGE_LEN], fl = r[M_FACE_LEN], eo = el ? blocks_take(&s->ex, room_past(el)) : 0, fo = fl ? blocks_take(&s->fx, room_past(fl)) : 0;
-        vput(s, v, V_DEPTH, r[M_DEPTH]), vput(s, v, V_LAST, r[M_LAST]), vput(s, v, V_N, r[M_N]), vput(s, v, V_TOP, r[M_TOP]);
-        vput(s, v, V_EDGES, eo), vput(s, v, V_EDGE_LEN, el), vput(s, v, V_FACES, fo), vput(s, v, V_FACE_LEN, fl);
-        for (size_t i = 0; i < el; i++)
-            field_put(&s->ex.r, eo + i, E_PORT, ex[(r[M_EDGES] + i) << 1]), field_put(&s->ex.r, eo + i, E_COUNT, ex[((r[M_EDGES] + i) << 1) + 1]);
-        for (size_t i = 0; i < fl; i++)
-            field_put(&s->fx.r, fo + i, F_PORT, vx[fx[r[M_FACES] + i] * M_FIELDS + M_LAST]), field_put(&s->fx.r, fo + i, F_CHILD, fx[r[M_FACES] + i]);
-        s->n_edges += el, s->n_faces += fl;
+    size_t part = (n_v >> (SPAN_PLACES >> 1 >> 1 >> 1)) + 1, *vx = nought(product(part, M_FIELDS, "the vertices"), sizeof *vx); /* the
+                                                                       * vertices a part at a time, the card's in a part of the room */
+    for (size_t from = 0; from < n_v; from += part) {
+        size_t to = from + part < n_v ? from + part : n_v;
+        card_get(card, vx, o->vx + product(from * M_FIELDS, sizeof(size_t), "the vertices"), words((to - from) * M_FIELDS));
+        for (size_t v = from; v < to; v++) {
+            const size_t *r = vx + (v - from) * M_FIELDS;
+            size_t el = r[M_EDGE_LEN], fl = r[M_FACE_LEN], eo = el ? blocks_take(&s->ex, room_past(el)) : 0, fo = fl ? blocks_take(&s->fx, room_past(fl)) : 0;
+            vput(s, v, V_DEPTH, r[M_DEPTH]), vput(s, v, V_LAST, r[M_LAST]), vput(s, v, V_N, r[M_N]), vput(s, v, V_TOP, r[M_TOP]);
+            vput(s, v, V_EDGES, eo), vput(s, v, V_EDGE_LEN, el), vput(s, v, V_FACES, fo), vput(s, v, V_FACE_LEN, fl);
+            for (size_t i = 0; i < el; i++)
+                field_put(&s->ex.r, eo + i, E_PORT, ex[(r[M_EDGES] + i) << 1]), field_put(&s->ex.r, eo + i, E_COUNT, ex[((r[M_EDGES] + i) << 1) + 1]);
+            for (size_t i = 0; i < fl; i++) field_put(&s->fx.r, fo + i, F_CHILD, fx[r[M_FACES] + i]);
+            s->n_edges += el, s->n_faces += fl;
+        }
     }
     free(vx), free(ex), free(fx);
+    for (size_t v = 0; v < n_v; v++) /* each face's port, its vertex's last */
+        for (size_t i = 0, fo = vf(s, v, V_FACES); i < vf(s, v, V_FACE_LEN); i++)
+            field_put(&s->fx.r, fo + i, F_PORT, vf(s, field_of(&s->fx.r, fo + i, F_CHILD), V_LAST));
     s->max_depth = lists[L_DEEPEST];
     (void)tally_at(s, s->max_depth);
     size_t *tally = nought(s->tally_len << 1, sizeof *tally);
