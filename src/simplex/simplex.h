@@ -372,6 +372,16 @@ size_t simplex_write(Simplex *s, const size_t *tilt, size_t from, size_t to);
 /* Her writing weighed besides: port p (below n) by weight[key[p]] to 2^-16, the key below k; the caller keeps both, and keys once
  * given do not change. NULL: unweighed. */
 void simplex_weigh(Simplex *s, const size_t *key, size_t n, const size_t *weight, size_t k);
+
+/* A tilt t weighed by w, both to 2^-16: their product over 2^16, the tilt's low places let go where the product would pass a word,
+ * and every place set where even its top would; the same on the cores and the card. */
+static inline size_t simplex_weighed(size_t t, size_t w) {
+    size_t z, a = 0, half = SPAN_PLACES >> 1 >> 1;
+    while (a < SPAN_PLACES && ckd_mul(&z, t >> a, w)) a++;
+    if (a == SPAN_PLACES) return ~(size_t)0;
+    if (a <= half) return z >> (half - a);
+    return z >> (SPAN_PLACES - (a - half)) ? ~(size_t)0 : z << (a - half);
+}
 /* Writing spends what she heard: each context the wave came through, the ground aside, gives up one of its counts for port y,
  * never its last, so a path she has written wears as she writes it again. What she spent comes back when she next hears. */
 void simplex_spend(Simplex *s, size_t y);

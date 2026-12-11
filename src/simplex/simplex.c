@@ -2325,7 +2325,7 @@ static size_t weighed(const Simplex *s, const size_t *tilt, size_t p) { /* port 
     size_t t = tilt ? tilt[p] : (size_t)1 << (SPAN_PLACES >> 1 >> 1);
     if (!s->weight) return t;
     if (p >= s->n_weigh || s->weigh_key[p] >= s->n_weight) refuse("a port weighed with no key");
-    return product(t, s->weight[s->weigh_key[p]], "a weighed tilt") >> (SPAN_PLACES >> 1 >> 1);
+    return simplex_weighed(t, s->weight[s->weigh_key[p]]);
 }
 
 size_t simplex_write(Simplex *s, const size_t *tilt, size_t from, size_t to) {
