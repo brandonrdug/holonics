@@ -239,16 +239,26 @@ static size_t root_of(size_t n) { /* the whole square root */
  * by its share with what it is to go with (with: how often each went with it) over its share with anything, that share a
  * junction's too: the kinds that went with it share the rest by how many each holds. (A count and one over a count and one in
  * its place gave a choice heard once half a share with everything: she dealt levels 30 dB under the middle a quarter of the
- * time, where the world has them a thirtieth.) */
-static size_t dealt_next(Simplex *mouth, const size_t *row, const size_t *held, const size_t *with, size_t n) {
-    size_t *drive = calloc(n, sizeof *drive), all = 0, kinds = 0, went = 0;
+ * time, where the world has them a thirtieth.) A hold over the choices (over), where there is one, tilts each by its share in
+ * the class held there. */
+static size_t dealt_next(Simplex *mouth, const size_t *row, const size_t *held, const size_t *with, size_t n, const Hold *over, size_t over_held) {
+    unsigned __int128 *wide = calloc(n, sizeof *wide), most = 0;
+    size_t *drive = calloc(n, sizeof *drive), all = 0, kinds = 0, went = 0, down = 0;
     for (size_t c = 0; c < n; c++) all += held[c], kinds += row[c] != 0, went += with[c] != 0;
     for (size_t c = 0; c < n; c++) {
         size_t d = kinds ? row[c] * all + kinds * held[c] : held[c];
-        drive[c] = went && held[c] ? (size_t)((unsigned __int128)d * (with[c] * all + went * held[c]) / held[c]) : went ? 0 : d;
+        wide[c] = went && held[c] ? (unsigned __int128)d * (with[c] * all + went * held[c]) / held[c] : went ? 0 : d;
+        if (over && over->n_cls) { /* and by the class held over it: the choice's share in that class over its share in the ground */
+            size_t num, den;
+            hold_ratio(over, over_held, c, &num, &den);
+            wide[c] = wide[c] * num / den;
+        }
+        most = wide[c] > most ? wide[c] : most;
     }
+    while (most >> down >> 40) down++; /* brought within a span, all of them together */
+    for (size_t c = 0; c < n; c++) drive[c] = (size_t)(wide[c] >> down);
     size_t y = simplex_pick_of(mouth, drive, n);
-    free(drive);
+    free(drive), free(wide);
     return y;
 }
 
@@ -320,6 +330,9 @@ int main(int argc, char **argv) {
                                             * ended sixteen directions that repeat within eight */
     unsigned long long dirs = 0;           /* the last directions dealt */
     unsigned long long given = 0;          /* the energy she has written in this stretch */
+    Hold voices; /* a hold over the bores: a class of long stretches of bores is a voice, held across them */
+    size_t voice = 0, voiced = 0;
+    hold_init(&voices), voices.crew = crew, hold_card(&voices, card);
     size_t *gives = NULL, gives_all = 16;  /* by bore, and for a bore not yet written: what her source is scaled by to bring what
                                             * she writes to the level, in sixteenths */
     size_t *ldealt = calloc(96, sizeof *ldealt), *bdealt = NULL, n_dealt = 0; /* how often she dealt each level and each bore */
@@ -570,6 +583,16 @@ int main(int argc, char **argv) {
                 for (size_t c = 0; c < n_bore && n_st; c++)
                     for (size_t m = 0; m < M; m++) bore[c].a[m] = (bore[c].sum[m] + ground[m] / n_st) / (bore[c].held + 1);
                 free(ground);
+                /* A voice. A bore is dealt from the one before by how often each followed it, and where every follower was heard
+                 * once half the share falls back on every bore she knows, any speaker's: she changed speaker every other
+                 * stretch, "a radio turned rapidly through people speaking". The hold that gives text its passages, over the
+                 * bores: a class of long stretches of bores is a speaker's, it is held across them, and it tilts the bores. */
+                for (size_t k = 0; k < n_st; k++) hold_hear(&voices, fig[k]);
+                if (voices.n_cls) {
+                    size_t from = voices.n_seq > voices.span ? voices.n_seq - voices.span : 0;
+                    voice = hold_begin(&voices, voices.seq + from, voices.n_seq - from);
+                }
+                printf("  voices (bores x classes): %zux%zu\n", voices.span, voices.n_cls);
                 if (n_st) cur_bore = fig[n_st - 1], cur_pitch = pit[n_st - 1], cur_level = lev[n_st - 1];
                 size_t most = 0, ones = 0;
                 for (size_t c = 0; c < n_bore; c++) most = bore[c].held > most ? bore[c].held : most, ones += bore[c].held == 1;
@@ -594,11 +617,12 @@ int main(int argc, char **argv) {
                         gives[cur_bore] = (used + to + 1) >> 1, gives_all = (gives_all + gives_all + gives_all + to + 2) >> 2;
                     }
                     given = 0;
+                    if (voices.n_cls && ++voiced == voices.span) voiced = 0, voice = hold_next(&voices, &lv[1], voice);
                     for (size_t c = 0; c < n_bore; c++) num[c] = join[held[1] * n_bore + c];
-                    cur_bore = dealt_next(&lv[1], follow + cur_bore * n_bore, bheld, num, n_bore);
+                    cur_bore = dealt_next(&lv[1], follow + cur_bore * n_bore, bheld, num, n_bore, &voices, voice);
                     for (size_t v = 0; v < n_pitch; v++) num[v] = pjoin[cur_bore * n_pitch + v];
-                    cur_pitch = dealt_next(&lv[1], pfollow + cur_pitch * n_pitch, pheld, num, n_pitch);
-                    cur_level = dealt_next(&lv[1], lfollow + cur_level * n_level, lheld, ljoin + cur_bore * n_level, n_level);
+                    cur_pitch = dealt_next(&lv[1], pfollow + cur_pitch * n_pitch, pheld, num, n_pitch, NULL, 0);
+                    cur_level = dealt_next(&lv[1], lfollow + cur_level * n_level, lheld, ljoin + cur_bore * n_level, n_level, NULL, 0);
                     if (!bdealt) bdealt = calloc(n_bore, sizeof *bdealt);
                     ldealt[cur_level]++, bdealt[cur_bore]++, n_dealt++;
                     free(num);
