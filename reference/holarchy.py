@@ -149,10 +149,11 @@ class Holarchy:
         if not self.written:
             self.drawn = {}
         r = [h.bag(self.held, sym, self.drawn.get(sym, 0)) for sym in m.port_sym]
-        shift, top_d, top_r = 0, max(drive), max(r)
-        while ((top_d >> shift) * top_r) >> PLACES:
+        shift, all_d, top_r = 0, sum(drive), max(r)
+        while ((all_d >> shift) * top_r) >> PLACES:
             shift += 1
         y = m.pick([(d >> shift) * t for d, t in zip(drive, r)])
+        m.spend(y)
         m.follow(m.port_sym[y])
         self.drawn[m.port_sym[y]] = self.drawn.get(m.port_sym[y], 0) + 1
         self.written += 1

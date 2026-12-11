@@ -46,7 +46,10 @@ other exactly (the `mouth` line), so over moments with the same drives each mout
 what the world pushed in while she heard. No mouth is owed anything between moments, nothing is drawn, and nothing strides: a
 remainder that only turns by a fixed step has no places to spend, and that writer retraces itself. What is certain costs no places
 to write. Below one pulse with nothing beneath there is nothing left to choose with, and the most driven mouth fires. Writing does
-not learn.
+not learn; it spends. Each context the wave came through, the ground aside, gives up one of its counts for the symbol she wrote,
+never its last, and what she spent comes back when she next hears. A path she has written wears as she writes it again: drawn
+without spending at 32 MB, where her deepest context is all but certain, she copied one block of HTML 252 times and ran
+non-breaking spaces 6,055 long, past the 40 her contexts count to.
 
 **Fusion.** Two vertices are one state where one class describes their futures more cheaply than two: the Pearson statistic of
 their 2 × d table, X² = Σ_w (c_u(w) s_v − c_v(w) s_u)² / (s_u s_v (c_u(w) + c_v(w))), is at most (d − 1) log₂(s_u + s_v), and
@@ -95,7 +98,7 @@ same, except that the mouths' deal sets the symbol and nothing returns.
 | Counts of counts and the wave | Interpolated Kneser-Ney with one discount an order (Chen and Goodman, 1998); its deterministic minimal-path form is the sequence memoizer's (Wood and others, 2009) | Nothing in the estimate; integers throughout, every split a floor whose remainder goes on |
 | Tubes | Interpolation weights fitted by expectation-maximization (deleted interpolation, Jelinek and Mercer, 1980), online and by class of context, as PPMZ's secondary escape estimation (Bloom, 1998) | The credit is the world's symbol's flow returned along its path, in integers |
 | Division | LZ78 and PPM context growth | One context a symbol, the shallowest missing, with no order bound |
-| Mouths | Sampling at temperature 1/2, the sampler an asymmetric numeral system's decoder (Duda 2009) | No draw and no seed: the decoder runs on the places its coder took in while she heard, one remainder for the ear and every mouth |
+| Mouths | Sampling at temperature 1/2, the sampler an asymmetric numeral system's decoder (Duda 2009), drawing from the counts without putting back | No draw and no seed: the decoder runs on the places its coder took in while she heard, one remainder for the ear and every mouth |
 | Levels | Harris segmentation by successor variety (1955), then a word-level n-gram model over the units | The cut is the level's own certainty halving, and every level is the same medium |
 | Fusion | ALERGIA (Carrasco and Oncina, 1994), CSSR (Shalizi), Myhill–Nerode minimization | The test is a description-length one, in binary places |
 | Holds | A mixture of unigram topics over fixed blocks, split divisively under a description-length stop, with a Markov chain over the blocks' topics; cache and trigger models (Kuhn and De Mori, 1990; Rosenfeld, 1996) | The block's length and the number of classes are what pays in binary places, and the next class is dealt by the mouth's remainder; a block written draws its class's composition down, as from an urn |

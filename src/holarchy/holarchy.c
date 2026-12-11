@@ -191,8 +191,9 @@ static size_t spell_down(Holarchy *h, size_t k, size_t u, size_t *out, size_t ca
 }
 
 /* Level 1's step with a class held: each port's drive, the square of its flow's top half, tilted by what the held class still
- * expects of its unit in the stretch being written over the ground's share (hold_bag, to 2^-16), both shifted down together until
- * their product holds in a span (simplex_write). Each unit written takes one unit from its own port's tilt. */
+ * expects of its unit in the stretch being written over the ground's share (hold_bag, to 2^-16), the drives shifted down until
+ * their sum times the most tilt holds in a span (simplex_write). Each unit written takes one unit from its own port's tilt, and
+ * one count from each context it came through (simplex_spend). */
 static size_t tilted(Holarchy *h) {
     Simplex *m = &h->lv[1].m;
     Hold *t = &h->hold;
@@ -209,6 +210,7 @@ static size_t tilted(Holarchy *h) {
     }
     size_t y = simplex_write(m, h->tilt, h->tilt_from, h->tilt_to), sym = m->port_sym[y];
     h->tilt[y] = hold_bag(t, h->held, sym, ++h->drawn[y]), h->tilt_from = y, h->tilt_to = y + 1;
+    if (!m->learns) simplex_spend(m, y);
     (m->learns ? simplex_learn : simplex_follow)(m, sym);
     if (++h->written == t->span) h->held = hold_next(t, m, h->held), h->written = 0;
     return sym;

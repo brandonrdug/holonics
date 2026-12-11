@@ -112,6 +112,7 @@ class Medium:
         self.stretch = []                   # stretches of what she last heard, shortest first
         self.lent = []                      # what the level above lends, met before the contexts in this order
         self.steps = self.heard = self.hits = self.births = self.quotients = self.captured = 0
+        self.spent = []                     # the counts writing spent, (vertex, edge), to be given back when she hears
         self.ground = self.new_vertex(GROUND, 0)
 
     def new_vertex(self, kind, depth):
@@ -148,6 +149,24 @@ class Medium:
         e[1] += 1
         self.tally_count(self.depth[v], e[1], 1)
         self.n[v] += 1
+
+    def spend(self, y):
+        """Writing spends what she heard: each context the wave came through, the ground aside, gives up one of its counts for port
+        y, never its last, so a path she has written wears as she writes it again."""
+        for v in self.chain:
+            e = self.edge(v, y) if v != self.ground else None
+            if e is not None and e[1] > 1:
+                self.tally_count(self.depth[v], e[1], -1)
+                e[1] -= 1
+                self.tally_count(self.depth[v], e[1], 1)
+                self.n[v] -= 1
+                self.spent.append((v, e))
+
+    def restore(self):
+        """What writing spent, given back when she hears again."""
+        for v, e in reversed(self.spent):
+            self.count_up(v, e)
+        self.spent = []
 
     def face_find(self, cu0, cu1):
         for f in self.faces_of[cu0]:                    # newest first
@@ -357,6 +376,8 @@ class Medium:
             lo = hi
 
     def step(self, sym=None):
+        if sym is not None and self.spent:
+            self.restore()
         flow = self.flow()
         self.flow_now = flow
         named = [self.top(v) for v in self.chain if self.n[v]]    # what each active context would say, and the ground
@@ -384,6 +405,7 @@ class Medium:
                 return None
             y = self.pick([(f >> (PLACES // 4)) ** 2 for f in flow])
             said = self.port_sym[y]
+            self.spend(y)
         self.moved(y)
         return said
 

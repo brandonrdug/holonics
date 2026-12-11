@@ -33,15 +33,14 @@ This section is the one place the state is kept; it is rewritten in place.
   Twin: a Kneser-Ney letter model sampled at temperature 1/2 by an asymmetric numeral system's decoder.
 - **Holds** ([`src/hold`](src/hold/hold.h)). A class kept across a stretch of the units level 1 hears: one class holds every stretch
   and splits where a split pays in binary places, its first sides cut by the symbol whose count varies most from stretch to stretch,
-  and the stretch is the length whose splits pay most. Cut by the rarest bursty symbol, no split paid below 16,384 units and 32 MB
-  of web prose kept 16 regions of the file; now it keeps 288 classes of 128 units, about a paragraph each, its splits paying 2.3
-  times as much. Writing 100,000 letters with the class held (twin: a unigram mixture over blocks with a Markov chain over their
-  classes), her rarer words come back within a hundred words 394 times in a thousand against 90 in her words reordered (it was 64 to
-  36; the world's 585 to 54), and ([`tools/reads.py`](tools/reads.py), millibits above an orderless floor) a word tells the next
-  580, the eighth 20 and the sixteenth 12 (the world's 149, 25 and 18; it told nothing past the eighth). But the class multiplies
-  each unit's drive by its share over the ground's, up to 960 times, even where the context knows a run must end: 30% of that write
-  is runs of spaces, one 13,752 letters long; the world's longest is 148. Lent to level 1 as a junction with its own tube, it takes
-  no bits off what level 1 knows from its stretches.
+  and the stretch is the length whose splits pay most. On 32 MB of web prose it keeps 288 classes of 128 units, about a paragraph
+  each. Writing, the held class is a bag its stretch draws down, and each unit written spends a count from every context it came
+  through, given back when she hears. Of 100,000 letters written at 32 MB (twin: a unigram mixture over blocks with a Markov chain
+  over their classes), 96% of the 30-letter windows are distinct, the longest run of spaces is 96 letters (the world's 148), her
+  rarer words come back within a hundred words 231 times in a thousand against 42 in her words reordered (the world's 585 to 54),
+  and ([`tools/reads.py`](tools/reads.py), millibits above an orderless floor) a word tells the next 252, the eighth 20 and the
+  sixteenth 17 (the world's 149, 25 and 18). With the class's share multiplied in at every moment and nothing spent, 36% of the
+  windows repeated and runs of spaces were 17% of the write. She makes up 70 words a thousand (the world 118).
 - **Levels** ([`src/holarchy`](src/holarchy/holarchy.h)). A unit ends where its level's certainty halves, and a medium above hears
   units as symbols. On text she has not heard the units are words and morphemes: "|re|ason|ing |is |re|lation|al". Writing from the
   level above (twin: word-level Kneser-Ney over Harris's units) is no better than the letters alone and copies longer runs (91
@@ -52,10 +51,11 @@ This section is the one place the state is kept; it is rewritten in place.
   built: writing there costing what is active.
 - **Fusion** (a description-length test that glues contexts with one future) glues "th" and "wh" on a small world; run on the
   stream it lowers her by 9 to 17 points, as gluing breaks the nesting the pulse runs down.
-- **The card** holds the face sweep and the hold's growth: each length's stretches as their symbols and counts, each the merge of
-  two of the last length's, every count, square, test and score a lane, while the processor makes only the fission's choices; the
-  same classes as on the cores, where each length runs on its own core. Two levels hear 8 MB in 52 seconds with the card, 61 on
-  twelve cores, about 100 on one. Not built there: the level above's deal over all its ports while she writes.
+- **The card** holds the face sweep, the hold's growth and her writing. Growing, every count, square, test and score of every
+  stretch at every length is a lane, the processor making only the fission's choices; two levels hear 8 MB in 52 seconds with the
+  card, 61 on twelve cores, about 100 on one. Writing, every port's share of the ground and the stretches is a lane, the processor
+  dealing only the few contexts on the wave's path: at 32 MB she writes 100,000 letters in 36 seconds on the card, where one core
+  took about 9 minutes, the same letters on either surface.
 - **Sound and sight** ([`programs/waves.c`](programs/waves.c)). One passive line of two-port scattering junctions hears sound and
   pixels by the same code (twin: the gradient adaptive lattice, its reflections the PARCOR coefficients of MPEG-4 ALS), closed
   past its 32 junctions into rings to 320 (twin: CELP's pitch predictor); one medium hears the place, one the coarse residual,
