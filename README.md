@@ -79,11 +79,13 @@ This section is the one place the state is kept; it is rewritten in place.
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost
   last: a closer with nothing of its own to close leaves it alone, and an opener is let go when the odds pass even that it
   never closes. The word tilts her mouth; it is not in her wave.
-- **Fixed conventions** ([`tools/logic_panel.py`](tools/logic_panel.py)). A panel asks what prose cannot: 74 prompts with one
+- **Fixed conventions** ([`tools/logic_panel.py`](tools/logic_panel.py)). A panel asks what prose cannot: 86 prompts with one
   right continuation, and 240 lines of unheard code cut where brackets are open, the world's own continuation beside hers.
   After 2 MB of code, her letters alone: no sum of 24 or product of 8 right (`5 * 8 = 400`), counting right 2 times in 10. Of
   the 240 she closes within the world's length 92 times and closes a wrong bracket 11 times (the world 156 and 0); with the
-  counters' word, 144 and 0. 256 MB of web prose gives her no sum either. A name said once is never said again (0 of 4).
+  counters' word, 144 and 0. 256 MB of web prose gives her no sum either. She does not return to a name: asked at a word's
+  edge after 32 MB of prose, two levels, 0 of 8 in sentences (`Bob thanked in the first pl`) and 1 of 4 in code. A stretch
+  gives every unit it holds a share; a name wants the units of its kind, and she has no kinds of units.
 - **Steps** ([`src/ring`](src/ring/ring.h)). In a school of the one-digit sums with 16 of the 100 pairs never said, her
   letters write 76 of the 84 sums she heard and none of the 16 she did not: a context recalls and does not add. Adding is a
   state on a line that every kind steps by an amount of its own (a counter is two kinds stepping one each way), and the
