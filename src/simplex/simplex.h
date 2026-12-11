@@ -80,6 +80,14 @@ typedef struct { size_t once, twice; } Tally; /* one depth's frequencies of freq
 typedef struct { size_t carried, missed; } Tube; /* how often a class of junctions held the symbol that came, and did not */
 typedef struct { Tube *at; size_t len, cap; } TubeRow;
 
+/* A junction the level above lends for one moment: masses on a few ports, dealt as a vertex deals its counts, met before the
+ * contexts, its tube (by the places of the mass lent) learning how much of the wave to hold. */
+typedef struct {
+    size_t *port, *mass, *before, len, cap, total; /* the ports in ascending order, each one's mass and the masses before it; the sum */
+    Tube tube[SPAN_PLACES + 1];
+    size_t held, shift, y;       /* how it dealt this moment, and what it gave the world's symbol */
+} Lent;
+
 /* A stretch: the last `span` symbols the medium heard, held as a junction of its own on the wave's path, met after the contexts and
  * before the ground. It deals as a vertex does, its counts the ports among those symbols, and its tube learns how much of the wave
  * to hold, as every junction's does. */
@@ -130,6 +138,8 @@ typedef struct {
 
     size_t *flow, scratch_ports;
 
+    Lent *lent;                  /* what the level above lends of the next symbol, met before the contexts in their order */
+    size_t n_lent, lent_cap;
     Stretch *stretch;            /* stretches of what the medium last heard, shortest first */
     size_t n_stretch, stretch_cap;
 
@@ -186,6 +196,9 @@ size_t simplex_quotient(Simplex *s);
 
 /* A stretch of the last `span` symbols the medium hears, from the next moment on. */
 void simplex_stretch(Simplex *s, size_t span);
+
+/* Lent junction j for the next moment only: a mass on each of n ports, given in any order, each port once. */
+void simplex_lend(Simplex *s, size_t j, const size_t *port, const size_t *mass, size_t n);
 
 /* The ports' flow (sums to W) for the active vertices as they stand. */
 void simplex_flow(Simplex *s);

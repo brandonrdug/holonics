@@ -64,6 +64,39 @@ class Stretch:
         return self.held
 
 
+class Lent:
+    """What the level above lends of the next symbol for one moment: masses on a few ports, dealt by the floors of their running sum
+    and met before the contexts; its tube, by the places of the mass lent, learns how much of the wave to hold."""
+
+    def __init__(self):
+        self.mass, self.tube, self.held, self.share = {}, {}, 0, {}
+
+    def deal(self, wave, flow):
+        self.held, self.share = 0, {}
+        t = sum(self.mass.values())
+        if not t or not wave:
+            return 0
+        tube = self.tube.setdefault(t.bit_length(), [0, 0])
+        whole, ws, shift = t + len(self.mass), 0, 0
+        while (whole >> ws) >> (PLACES // 2):
+            ws += 1
+        first = K * (t >> ws) // (whole >> ws)              # its masses over them and the ports it names, as Witten and Bell
+        hc, ht, hs = tube[0] + first, tube[0] + tube[1] + K, 0
+        while (ht >> hs) >> (PLACES // 2):
+            hs += 1
+        self.held = wave * (hc >> hs) // (ht >> hs)
+        while (t >> shift) >> (PLACES // 2):
+            shift += 1
+        run, dealt = 0, 0
+        for p in sorted(self.mass):
+            run += self.mass[p]
+            upto = self.held * (run >> shift) // (t >> shift)
+            self.share[p] = upto - dealt
+            flow[p] += upto - dealt
+            dealt = upto
+        return self.held
+
+
 class Medium:
     def __init__(self):
         self.kind, self.depth, self.merged, self.n, self.last, self.edges, self.faces_of = [], [], [], [], [], [], []
@@ -77,6 +110,7 @@ class Medium:
         self.chain, self.chain_in = [], []
         self.tube = {}                      # (places of a junction's counts, its successors) -> [carried, missed]
         self.stretch = []                   # stretches of what she last heard, shortest first
+        self.lent = []                      # what the level above lends, met before the contexts in this order
         self.steps = self.heard = self.hits = self.births = self.quotients = self.captured = 0
         self.ground = self.new_vertex(GROUND, 0)
 
@@ -149,7 +183,10 @@ class Medium:
                         changed = True
 
     def tube_at(self, v):
-        return self.tube.setdefault((self.n[v].bit_length(), len(self.edges[v])), [0, 0])
+        """The tube of v's class: the places of its depth, of its counts and of its top successor's count, and its successors."""
+        top = max((c for dst, c in self.edges[v]), default=0)
+        key = (self.depth[v].bit_length(), self.n[v].bit_length(), top.bit_length(), len(self.edges[v]))
+        return self.tube.setdefault(key, [0, 0])
 
     def junction(self, v, wave, flow, only=None):
         carried, missed = self.tube_at(v)
@@ -195,6 +232,9 @@ class Medium:
             return flow
         wave = WAVE
         for v in self.chain:
+            if v == self.chain[0]:
+                for le in self.lent:
+                    wave -= le.deal(wave, flow)
             if v == self.ground:
                 for st in self.stretch:
                     st.share = {}
@@ -221,6 +261,13 @@ class Medium:
         a = [self.junction(v, w, None, y) if self.n[v] and w else 0 for v, w in zip(self.chain, self.chain_in)]
         before = 0
         for i, v in enumerate(self.chain):
+            if not i:
+                for le in self.lent:
+                    if le.held:
+                        a_l = le.share.get(y, 0)
+                        le.tube[sum(le.mass.values()).bit_length()][0] += a_l * K // fy
+                        le.tube[sum(le.mass.values()).bit_length()][1] += (fy - before - a_l) * K // fy
+                        before += a_l
             if v == self.ground:
                 for st in self.stretch:
                     if st.held:
@@ -337,19 +384,27 @@ class Medium:
                 return None
             y = self.pick([(f >> (PLACES // 4)) ** 2 for f in flow])
             said = self.port_sym[y]
+        self.moved(y)
+        return said
+
+    def moved(self, y):
+        """One hop on: what is active becomes what was, port y fires the faces, and what was lent for the moment is spent."""
+        for le in self.lent:
+            le.mass = {}
         self.prev = list(self.act)
         self.act = [self.canon(self.port_v[y])]
         self.propagate()
         self.steps += 1
-        return said
+
+    def lend(self, j, mass):
+        """Lent junction j for the next moment only: a mass on each of a few ports."""
+        while len(self.lent) <= j:
+            self.lent.append(Lent())
+        self.lent[j].mass = {p: c for p, c in mass.items() if c}
 
     def follow(self, sym):
         """The boundary set by another part of her: the symbol moves the medium on as a heard one would, and nothing learns."""
-        y = self.ensure_port(sym)
-        self.prev = list(self.act)
-        self.act = [self.canon(self.port_v[y])]
-        self.propagate()
-        self.steps += 1
+        self.moved(self.ensure_port(sym))
 
     def reset_wave(self):
         self.act, self.prev = [], []

@@ -57,11 +57,16 @@ static void run_books(const char *path, size_t n, size_t levels) {
     Holarchy h;
     holarchy_init(&h, levels);
     size_t t0 = now_ms(), tenth = n >= 10 ? n / 10 : n, wl = log2_parts((size_t)1 << 31) + ((size_t)1 << 16);
+    size_t code0 = 0, heard0 = 0; /* level 0's bits, in parts of 2^16 */
     size_t code = 0, known = 0, fresh = 0; /* level 1's bits on the units it had heard before, in parts of 2^16; and the new ones */
     printf("holarchy books file=%s bytes=%zu levels=%zu\n", path, n, levels);
     for (size_t i = 0; i < n; i++) {
-        size_t steps = h.n > 1 ? h.lv[1].m.steps : 0;
+        size_t steps = h.n > 1 ? h.lv[1].m.steps : 0, s0 = h.lv[0].m.steps;
         holarchy_hear(&h, buf[i]);
+        if (s0) {
+            size_t f0 = h.lv[0].m.heard_flow;
+            code0 += f0 ? wl - log2_parts(f0) : wl + ((size_t)8 << 16), heard0++;
+        }
         if (h.n > 1 && h.lv[1].m.steps > steps && steps) {
             size_t fy = h.lv[1].m.heard_flow;
             if (fy) code += wl - log2_parts(fy), known++;
@@ -72,7 +77,8 @@ static void run_books(const char *path, size_t n, size_t levels) {
             for (size_t k = 0; k < h.n; k++)
                 printf(" L%zu(symbols=%zu units=%zu cuts=%zu)", k, h.lv[k].m.n_ports, h.lv[k].n_units, h.lv[k].cuts);
             printf(" L1 millibits a known unit=%zu known=%zu new=%zu", known ? ((code / known) * 1000u) >> 16 : 0, known, fresh);
-            code = known = fresh = 0;
+            printf(" L0 millibits=%zu", heard0 ? ((code0 / heard0) * 1000u) >> 16 : 0);
+            code = known = fresh = code0 = heard0 = 0;
             printf(" (%zu ms)\n", now_ms() - t0);
             fflush(stdout);
         }
