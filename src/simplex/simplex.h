@@ -141,14 +141,14 @@ typedef struct {
 typedef struct { size_t said, flow, most; } Heard;
 
 /* The medium laid on the card (simplex_lay), where moments are heard a lane a place: a vertex as M_FIELDS words, its edges' and its
- * faces' pools as runs (a run's room the least Fibonacci number at or above its length, as on the cores), each edge and face two words,
+ * faces' pools as runs (a run's room the least Fibonacci number at or above its length, as on the cores), each edge two words and each face one (its vertex, whose last is its port),
  * a depth's tallies two, the tubes a table whose rows are the places of a junction's counts, of its top successor's and of its
  * depth, each row as long as the most successors a junction of the row has had, and the ground's running sums. Each place keeps its active and previous vertices there; what a place hears and what it
  * changes are kept a lane a place until its changes meet. What the level above lends a place for the moment is sent with it, a
  * junction a record and its ports and running masses after, and the lent junctions' tubes lie in a table of their own. Each
  * place's stretches lie there too, a stretch's ports in order with their counts, met before the ground and moved on as the moment
  * ends. */
-enum { M_DEPTH, M_LAST, M_N, M_TOP, M_EDGES, M_EDGE_LEN, M_FACES, M_FACE_LEN, M_ASKED, M_FACES_ASKED, M_MARK, M_FIELDS };
+enum { M_DEPTH, M_LAST, M_N, M_TOP, M_EDGES, M_EDGE_LEN, M_FACES, M_FACE_LEN, M_ASKED, M_FACES_ASKED, M_FIELDS };
 enum { H_FLOW, H_LO, H_BEST, H_MOST, H_WORDS };              /* what a place heard */
 enum { C_TUBE, C_CARRIED, C_MISSED, C_WORDS };              /* a tube's credit */
 enum { S_VX, S_EX, S_FX, S_TALLY, S_GSUMS, S_PORT_V, S_LENT, S_SPANS }; /* the arrays that grow where they lie */
@@ -167,9 +167,9 @@ enum { L_REQ, L_ETOUCH, L_FTOUCH, L_TOUCHED, L_BORN, L_NEED_E, L_NEED_F, L_GROW,
 enum { K_PAIR, K_AT, K_SUM, K_RUN, K_WORDS };               /* a chunk of a junction's edges: the junction on a lane's path, which
                                                             * chunk, its edges' discounted counts, and those before it */
 typedef struct {
-    size_t places, np, ports, ground, wave, n_v, cap, mask_room, stride; /* counts: this moment's places, the ports as it began and
+    size_t places, np, ports, ground, wave, n_v, cap, stride; /* counts: this moment's places, the ports as it began and
                                                      * once its new ones are made, the ground, W, the vertices once its ports are
-                                                     * made, a place's room, a lane's mask's, the ranking's block */
+                                                     * made, a place's room, the ranking's block */
     size_t from, to;                                /* counts: fresh room for vertices, from and to */
     size_t tube_p, tube_d;                          /* counts: the tubes' table's sides */
     size_t vx, ex, fx, tally, tube, gsums, port_v;  /* the medium */
@@ -180,9 +180,10 @@ typedef struct {
     size_t y, act, alen, prev, plen;                /* each lane's port and place; each place's active and previous vertices */
     size_t chain, chain_len, chain_in, chain_y, heard; /* each lane's wave's path: the junctions, the wave that reached each and
                                                      * what each gave the world's symbol; what the lane heard */
-    size_t deal, part, has, tops, topflow, mask, left; /* on the path: how each deals, what it gave the ports before the world's
+    size_t deal, part, has, tops, topflow, top_order, n_tops, left; /* on the path: how each deals, what it gave the ports before the world's
                                                      * symbol, whether it has met it, the port it holds most for and that port's flow
-                                                     * from the path; a lane's mask of those ports, and the wave left past the ground */
+                                                     * from the path; a lane's junctions in the order of those ports, how
+                                                     * many, and the wave left past the ground */
     size_t credit, n_credit, counted, n_counted, u0, u1; /* each lane's changes: credits, returning contexts, what it divides */
     size_t next, rv, ry, rp, re, fnext, lists, touched; /* the edges asked for (vertex, port, lane, the edge made) and the faces,
                                                      * listed a vertex */

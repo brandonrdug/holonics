@@ -1653,15 +1653,13 @@ static void places_room(Simplex *s, size_t P, size_t cap) {
 static void lanes_room(Simplex *s, size_t n) {
     Laid *L = &s->laid;
     MomentOps *o = &L->o;
-    size_t mask = s->n_ports / SPAN_PLACES + 1; /* a mask's room: a bit a port */
-    if (n <= L->lanes && mask <= o->mask_room && L->lane_cap == o->cap) return;
+    if (n <= L->lanes && L->lane_cap == o->cap) return;
     if (L->lanes) card_free(L->card, L->at_lanes), card_unhost(L->card, L->h);
     if (n < L->lanes) n = L->lanes;
     size_t lanes = room_past(n), path = product(lanes, o->cap + 1, "the lanes' room"), asks = product(lanes, o->cap + 1 + 1, "the lanes' room");
     size_t all = 0;
-    o->mask_room = room_past(mask > o->mask_room ? mask : o->mask_room);
     o->y = carve(&all, lanes << 1), o->heard = carve(&all, product(lanes, H_WORDS, "the lanes' room"));
-    o->mask = carve(&all, product(lanes, o->mask_room, "the lanes' room")), o->chain_len = carve(&all, lanes), o->left = carve(&all, lanes);
+    o->n_tops = carve(&all, lanes), o->chain_len = carve(&all, lanes), o->left = carve(&all, lanes), o->top_order = carve(&all, path);
     o->chain = carve(&all, path), o->chain_in = carve(&all, path), o->chain_y = carve(&all, path), o->counted = carve(&all, path);
     o->part = carve(&all, path), o->has = carve(&all, path), o->tops = carve(&all, path), o->topflow = carve(&all, path);
     o->deal = carve(&all, product(path, sizeof(Deal) / sizeof(size_t), "the lanes' room"));
@@ -1671,16 +1669,13 @@ static void lanes_room(Simplex *s, size_t n) {
     o->fnext = carve(&all, lanes), o->freed = carve(&all, product(sum(asks, lanes, "the lanes' room"), 1 + 1 + 1, "the lanes' room"));
     o->next = carve(&all, asks), o->rv = carve(&all, asks), o->ry = carve(&all, asks), o->rp = carve(&all, asks), o->re = carve(&all, asks);
     o->chunk_at = carve(&all, path);
-    o->touched = carve(&all, sum(asks << 1, lanes, "the lanes' room"));
+    o->touched = carve(&all, sum(product(asks, 1 + 1 + 1, "the lanes' room"), lanes, "the lanes' room")); /* asked, faces asked, counted */
     L->at_lanes = card_alloc(L->card, all);
-    size_t *field[] = {&o->y, &o->heard, &o->mask, &o->chain_len, &o->left, &o->part, &o->has, &o->tops, &o->topflow, &o->deal, &o->chain, &o->chain_in, &o->chain_y, &o->counted, &o->credit, &o->n_credit,
+    size_t *field[] = {&o->y, &o->heard, &o->n_tops, &o->top_order, &o->chain_len, &o->left, &o->part, &o->has, &o->tops, &o->topflow, &o->deal, &o->chain, &o->chain_in, &o->chain_y, &o->counted, &o->credit, &o->n_credit,
                        &o->n_counted, &o->u0, &o->u1, &o->creator, &o->rank, &o->rank_to, &o->vid, &o->fnext, &o->next, &o->rv,
                        &o->ry, &o->rp, &o->re, &o->chunk_at, &o->touched, &o->freed};
     for (size_t k = 0; k < sizeof field / sizeof *field; k++) *field[k] += L->at_lanes;
-    size_t *zero = nought(product(lanes, o->mask_room, "the lanes' room"), sizeof *zero); /* the masks nought: each lane clears what
-                                                                                       * it marks */
-    card_put(L->card, o->mask, zero, words(product(lanes, o->mask_room, "the lanes' room")));
-    free(zero);
+
     L->h = card_host(L->card, words(sum(lanes << 1, sum(L_WORDS, product(lanes, H_WORDS, "the lanes' room"), "the lanes' room"), "the lanes' room")));
     L->lanes = lanes, L->lane_cap = o->cap;
 }
@@ -1717,21 +1712,22 @@ static void lay(Simplex *s, Card *card) {
         size_t *r = vx + v * M_FIELDS, el = vf(s, v, V_EDGE_LEN), fl = vf(s, v, V_FACE_LEN);
         r[M_DEPTH] = vf(s, v, V_DEPTH), r[M_LAST] = vf(s, v, V_LAST), r[M_N] = vf(s, v, V_N), r[M_TOP] = vf(s, v, V_TOP);
         r[M_EDGES] = used_e, r[M_EDGE_LEN] = el, r[M_FACES] = used_f, r[M_FACE_LEN] = fl;
-        r[M_ASKED] = r[M_FACES_ASKED] = NONE, r[M_MARK] = 0;
+        r[M_ASKED] = r[M_FACES_ASKED] = NONE;
         used_e = sum(used_e, el ? room_past(el) : 0, "the edges"), used_f = sum(used_f, fl ? room_past(fl) : 0, "the faces");
         if (r[M_N] > L->most_n) L->most_n = r[M_N];
     }
-    size_t *ex = nought(used_e << 1, sizeof *ex), *fx = nought(used_f << 1, sizeof *fx);
+    size_t *ex = nought(used_e << 1, sizeof *ex), *fx = nought(used_f ? used_f : 1, sizeof *fx);
     for (size_t v = 0; v < n_v; v++) {
         const size_t *r = vx + v * M_FIELDS;
         for (size_t i = 0, e = vf(s, v, V_EDGES); i < r[M_EDGE_LEN]; i++)
             ex[(r[M_EDGES] + i) << 1] = e_port(s, e + i), ex[((r[M_EDGES] + i) << 1) + 1] = e_count(s, e + i);
         for (size_t i = 0, f = vf(s, v, V_FACES); i < r[M_FACE_LEN]; i++)
-            fx[(r[M_FACES] + i) << 1] = field_of(&s->fx.r, f + i, F_PORT), fx[((r[M_FACES] + i) << 1) + 1] = field_of(&s->fx.r, f + i, F_CHILD);
+            if ((fx[r[M_FACES] + i] = field_of(&s->fx.r, f + i, F_CHILD)) >= n_v || vf(s, fx[r[M_FACES] + i], V_LAST) != field_of(&s->fx.r, f + i, F_PORT))
+                refuse("a face whose port is not its vertex's last"); /* on the card a face is its vertex, its port the vertex's last */
     }
     if (L->loaded != card) card_load(card, "moment", moment_lanes), L->loaded = card;
-    L->fresh_v = n_v, vertices_hold(s, n_v), span_holds(L, S_EX, used_e << 1), span_holds(L, S_FX, used_f << 1);
-    card_put(card, o->vx, vx, words(n_v * M_FIELDS)), card_put(card, o->ex, ex, words(used_e << 1)), card_put(card, o->fx, fx, words(used_f << 1));
+    L->fresh_v = n_v, vertices_hold(s, n_v), span_holds(L, S_EX, used_e << 1), span_holds(L, S_FX, used_f);
+    card_put(card, o->vx, vx, words(n_v * M_FIELDS)), card_put(card, o->ex, ex, words(used_e << 1)), card_put(card, o->fx, fx, words(used_f));
     free(vx), free(ex), free(fx);
     L->deepest = s->max_depth, L->tally_words = (s->tally_len > L->deepest ? s->tally_len : L->deepest + 1) << 1;
     size_t *tally = nought(L->tally_words, sizeof *tally);
@@ -1772,8 +1768,8 @@ static void take_back(Simplex *s) {
     card_get(card, lists, o->lists, words(L_WORDS));
     size_t used_e = lists[L_USED_E], used_f = lists[L_USED_F];
     size_t *vx = nought(product(n_v, M_FIELDS, "the vertices"), sizeof *vx), *ex = nought(used_e << 1, sizeof *ex);
-    size_t *fx = nought(used_f << 1, sizeof *fx);
-    card_get(card, vx, o->vx, words(n_v * M_FIELDS)), card_get(card, ex, o->ex, words(used_e << 1)), card_get(card, fx, o->fx, words(used_f << 1));
+    size_t *fx = nought(used_f ? used_f : 1, sizeof *fx);
+    card_get(card, vx, o->vx, words(n_v * M_FIELDS)), card_get(card, ex, o->ex, words(used_e << 1)), card_get(card, fx, o->fx, words(used_f));
     records_free(&s->vx), blocks_free(&s->ex), blocks_free(&s->fx);
     s->vx = records_of(V_FIELDS, (size_t)1 << V_LAST), records_add(&s->vx, n_v);
     s->ex = (Blocks){.r = records_of(E_FIELDS, 0)}, s->fx = (Blocks){.r = records_of(F_FIELDS, 0)};
@@ -1786,7 +1782,7 @@ static void take_back(Simplex *s) {
         for (size_t i = 0; i < el; i++)
             field_put(&s->ex.r, eo + i, E_PORT, ex[(r[M_EDGES] + i) << 1]), field_put(&s->ex.r, eo + i, E_COUNT, ex[((r[M_EDGES] + i) << 1) + 1]);
         for (size_t i = 0; i < fl; i++)
-            field_put(&s->fx.r, fo + i, F_PORT, fx[(r[M_FACES] + i) << 1]), field_put(&s->fx.r, fo + i, F_CHILD, fx[((r[M_FACES] + i) << 1) + 1]);
+            field_put(&s->fx.r, fo + i, F_PORT, vx[fx[r[M_FACES] + i] * M_FIELDS + M_LAST]), field_put(&s->fx.r, fo + i, F_CHILD, fx[r[M_FACES] + i]);
         s->n_edges += el, s->n_faces += fl;
     }
     free(vx), free(ex), free(fx);
@@ -1918,7 +1914,7 @@ static void moment_laid(Simplex *s, size_t n, const size_t *place, const size_t 
     card_fetch(card, lists, o->lists, words(L_WORDS)), card_fetch(card, heard_h, o->heard, words(product(n, H_WORDS, "the heard")));
     card_wait(card);
     span_holds(L, S_EX, sum(lists[L_USED_E], lists[L_NEED_E], "the edges") << 1);
-    span_holds(L, S_FX, sum(lists[L_USED_F], lists[L_NEED_F], "the faces") << 1);
+    span_holds(L, S_FX, sum(lists[L_USED_F], lists[L_NEED_F], "the faces"));
     laid_run(s, "simplex_moment_made", sum(lists[L_ETOUCH], lists[L_FTOUCH], "the asked")), laid_run(s, "simplex_moment_place", lists[L_REQ]);
     size_t moving = sum(lists[L_ETOUCH], lists[L_FTOUCH], "the asked"), lanes = lists[L_REQ] > n ? lists[L_REQ] : n;
     laid_run(s, "simplex_moment_move", moving > lanes ? moving : lanes);
