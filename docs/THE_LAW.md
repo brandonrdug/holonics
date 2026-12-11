@@ -152,6 +152,25 @@ long. The word's counts are by (the innermost letter, kind), and a kind's tilt i
 its share after any: a closer whose letter is not innermost has next to none. On the same code 53 letters are let go and 42
 of them taken back.
 
+**Steps.** State that kinds step ([`src/ring`](../src/ring/ring.h)). A counter is a state two kinds move, one each way, and a
+ring one that every symbol moves by one. Take the limit off: every kind has a step of its own on one line. A step is rigid,
+the same wherever the state stands, so one hearing of a kind's step fixes it for every state. That is what a context cannot
+do: after a school of the one-digit sums with 16 of the 100 pairs never said, her letters write 76 of the 84 sums she heard
+and none of the 16 she did not. Steps are not tried one by one, for every kind has its own; they are solved. A try is two
+kinds, one that rests the state and one after which the world says where it is. Between two rests, what is heard before the
+second kind is a history and what follows it is a label, and the try claims one equation a history: its kinds' steps sum to
+its label's place. The equations are kept in echelon on a ring of 2^61 − 1 places, and a place is what is left of a history,
+or of a label, when every equation heard has been taken from it. A stretch heard for the first time whose history's place is
+its label's was foretold; a history at another label's place, or two labels at one place, breaks the try; and a try is kept
+when what it foretold, each label the places it takes to say one of its labels, is more than its name. In that school, every
+octet a kind and nothing told, she tries 180 pairs of kinds and keeps one after 1,024 octets, the line end and the equals
+sign; its equations make the digit kinds worth 0 to 9; and with the kind it says comes next tilting her letters she writes
+all 84 and all 16, carries too. On a school of products the same law keeps the same pair, and its line has four directions,
+the primes: step(4) = 2 step(2), step(6) = step(2) + step(3). She then writes every product she heard and the unseen ones
+whose answer she has heard said (4 of 12); the rest land on a place with no label, which needs a numeral built from its
+digits. With sums and products in one world no try is kept: one line cannot hold both, and a kind that says which line is
+not built.
+
 **One moment.** Listening: the ports' flow is the guess (a hit where the world's symbol holds the most), the world's symbol's
 flow returns to the tubes and its counts along the active vertices, one context divides, and its port fires the faces. Writing: the
 same, except that the mouths' deal sets the symbol and nothing returns.
@@ -168,6 +187,7 @@ same, except that the mouths' deal sets the symbol and nothing returns.
 | Rings | A periodogram; the Bayes factor of two contingency tables under a uniform prior (Laplace's rule said one symbol at a time) | Every period tried at once over symbols, kept by what its table saves with no cost named, and cascaded by carry into a place |
 | Counters | The counter of a Dyck language (a one-counter automaton); bracket matching learned as a balanced pair | Nothing says which symbols are brackets: every pair of kinds is weighed, by its span and then by what its level saves |
 | The counters' word | A pushdown's stack; the polycyclic monoid | The letters are the pairs she kept, and a letter never closed is let go by the odds from how long her own letters last |
+| Steps | A weighted automaton over the integers; a linear code's syndrome, by elimination over a prime field | Which kinds rest and reveal the state is tried over every pair, the steps are solved from what she hears, and a try is kept by what it foretold |
 | Figures | A mixture of Bernoulli templates over a raster, fitted in one pass with hard assignment, with a causal neighbourhood (Abend, Harley and Kanal, 1965) | The raster is the rings she kept; a class is founded when none beats the ground; a figure reaches the symbol through a junction |
 | Holds | A mixture of unigram topics over fixed blocks, split divisively under a description-length stop, with a Markov chain over the blocks' topics; cache and trigger models (Kuhn and De Mori, 1990; Rosenfeld, 1996) | The block's length and the number of classes are what pays in binary places, and the next class is dealt by the mouth's remainder; a block written draws its class's composition down, as from an urn |
 
