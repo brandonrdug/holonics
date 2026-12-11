@@ -540,7 +540,12 @@ class Steps:
     label's was foretold: the steps said its label before it was heard (a sum the other way round is one). A history whose place is another label's breaks the try, as do two labels at one place.
     A try is kept when what it foretold, each label the places it takes to say one of the labels, is more than its name. A
     kind is tried as a rest while what is heard between two of it stays within the binary places of what she has heard, and
-    a try while its histories are within those places squared."""
+    a try while its histories are within those places squared.
+
+    One line cannot hold two conventions: a sum and a product of the same two kinds would put two labels at one place. So a
+    try may have a third kind, a mark, that says which line: only the stretches whose history holds the mark are its, and
+    the kinds before the mark and after it have steps of their own. Under a mark that adds they come out the same; under
+    one that takes away, the second the first turned round. The mark is one more name to pay for."""
 
     def __init__(self, kinds):
         self.kinds, self.heard = kinds, 0
@@ -587,7 +592,7 @@ class Steps:
             t["dead"] = True             # one place, two labels
             return
         v = dict(history)
-        v[K + j] = (v.get(K + j, 0) - 1) % FIELD
+        v[K + K + j] = (v.get(K + K + j, 0) - 1) % FIELD
         left = self.reduced(t, v)
         pivot, lead = left[0]
         inverse = pow(lead, FIELD - 2, FIELD)
@@ -596,31 +601,47 @@ class Steps:
         while at < len(t["rows"]) and t["rows"][at][0] < pivot:
             at += 1
         t["rows"].insert(at, (pivot, row))
-        t["marks"] = [self.reduced(t, {K + i: 1}) for i in range(len(t["labels"]))]
+        t["marks"] = [self.reduced(t, {K + K + i: 1}) for i in range(len(t["labels"]))]
         if len(set(t["marks"])) < len(t["marks"]):
             t["dead"] = True             # two labels at one place
 
+    def history(self, before, m):
+        """A history as a vector: how many of each kind, the kinds after the mark (where the try has one) in columns of
+        their own. None where the try has a mark and the history does not hold it."""
+        K, tally = self.kinds, {}
+        if m == K:
+            for k in before:
+                tally[k] = tally.get(k, 0) + 1
+        else:
+            if m not in before:
+                return None
+            q = before.index(m)
+            for k in before[:q]:
+                tally[k] = tally.get(k, 0) + 1
+            for k in before[q + 1:]:
+                tally[K + k] = tally.get(K + k, 0) + 1
+        return tuple(sorted(tally.items()))
+
     def stretch(self, z, seg):
-        """A stretch between two of a rest kind: each kind in it is tried as the reveal, at its first place."""
-        bound, firsts = self.heard.bit_length(), {}
+        """A stretch between two of a rest kind: each kind in it is tried as the reveal, at its first place, with no mark
+        and with each kind before it as the mark."""
+        K, bound, firsts = self.kinds, self.heard.bit_length(), {}
         for i, r in enumerate(seg):
             firsts.setdefault(r, i)
         for r, i in sorted(firsts.items(), key=lambda ri: ri[1]):
-            t = self.tries.setdefault((z, r), {"pairs": set(), "labels": [], "label_at": {}, "marks": [], "rows": [],
-                                               "foretold": 0, "kept_at": 0, "dead": False})
-            if t["dead"]:
-                continue
-            tally = {}
-            for k in seg[:i]:
-                tally[k] = tally.get(k, 0) + 1
-            history, label = tuple(sorted(tally.items())), tuple(seg[i + 1:])
-            if (tuple(seg[:i]), label) in t["pairs"]:   # a stretch heard before says nothing new, and her contexts know it too
-                continue
-            if len(t["pairs"]) >= bound * bound:
-                t["dead"] = True
-                continue
-            t["pairs"].add((tuple(seg[:i]), label))
-            self.learn(t, history, label)
+            for m in [K] + [k for k, q in sorted(firsts.items(), key=lambda kq: kq[1]) if q < i]:
+                t = self.tries.setdefault((z, r, m), {"pairs": set(), "labels": [], "label_at": {}, "marks": [], "rows": [],
+                                                      "foretold": 0, "kept_at": 0, "dead": False})
+                if t["dead"]:
+                    continue
+                history, label = self.history(seg[:i], m), tuple(seg[i + 1:])
+                if (tuple(seg[:i]), label) in t["pairs"]:   # a stretch heard before says nothing new, and her contexts know it too
+                    continue
+                if len(t["pairs"]) >= bound * bound:
+                    t["dead"] = True
+                    continue
+                t["pairs"].add((tuple(seg[:i]), label))
+                self.learn(t, history, label)
 
     def follow(self, sym):
         """A symbol she wrote: the kept tries' line runs on, and nothing is learned."""
@@ -656,26 +677,25 @@ class Steps:
         self.kept = [key for key in self.kept if not self.tries[key]["dead"]]
         if self.heard & (self.heard - 1):
             return
-        name = ((K * (K - 1)).bit_length() + self.heard.bit_length()) << FRACTION
         for key, t in sorted(self.tries.items()):
             if t["dead"] or t["kept_at"] or len(t["labels"]) < 2:
                 continue
+            name = ((K * (K - 1)).bit_length() + (K.bit_length() if key[2] < K else 0) + self.heard.bit_length()) << FRACTION
             if t["foretold"] * lg(len(t["labels"])) > name:
                 t["kept_at"] = self.heard
                 self.kept.append(key)
 
     def foretold(self, key):
         """Under a kept try, the kind its steps say comes next on the line since the last rest: None where they say nothing."""
-        z, r = key
+        z, r, m = key
         t, line = self.tries[key], self.line
         if z in line:
             line = line[len(line) - line[::-1].index(z):]
         if r not in line:
             return None
-        i, tally = line.index(r), {}
-        for k in line[:i]:
-            tally[k] = tally.get(k, 0) + 1
-        j = self.named(t, tuple(sorted(tally.items())))
+        i = line.index(r)
+        history = self.history(line[:i], m)
+        j = self.named(t, history) if history is not None else None
         if j is None:
             return None
         label, written = t["labels"][j], tuple(line[i + 1:])
@@ -683,25 +703,28 @@ class Steps:
             return None                  # she has left the label
         return label[len(written)] if len(written) < len(label) else z
 
-    def tilts(self):
-        """Every kind's tilt under the kept tries, to 2^-16: the kind foretold by as many as the try has foretold and one
-        more, squared (the mouth's drive is a share squared, so odds enter it squared), and every other kind by one over
-        that."""
-        tilt = [ONE] * self.kinds
-        for key in self.kept:
-            said = self.foretold(key)
-            if said is None:
-                continue
-            n = self.tries[key]["foretold"] + 1
-            tilt = [t * n * n if x == said else t // (n * n) for x, t in enumerate(tilt)]
-        return tilt
+    def said(self):
+        """The kind the kept tries say comes next: None where none says, or where two say different kinds."""
+        kinds = set(self.foretold(key) for key in self.kept) - {None}
+        return kinds.pop() if len(kinds) == 1 else None
 
-    def worth(self, key, kind, unit, nought):
-        """How many of the unit's step past nought's the kind's step is, where the equations say: None where they do not."""
-        t = self.tries[key]
+    def tilts(self):
+        """Every kind's tilt under the kept tries, to 2^-16: where they say what comes next, that kind one and every other
+        nought. A kept try has foretold more than its name and has never been wrong, for one wrong label ends it; a tilt
+        by odds counted from its record lost to a context that was sure and wrong (after `+ 8 = ` she had heard a 1 seven
+        times in eight and a 9 never)."""
+        said = self.said()
+        return [ONE if said is None or x == said else 0 for x in range(self.kinds)]
+
+    def worth(self, key, kind, unit, nought, after=False, back=False):
+        """How many of the unit's step past nought's the kind's step is, where the equations say: None where they do not.
+        The unit and nought are kinds before the mark; `after`: the kind is one after it; `back`: its step is asked the
+        other way round (how many of the unit's it goes back)."""
+        t, K = self.tries[key], self.kinds
+        base = K if after else 0
         for w in range(self.heard.bit_length() * self.heard.bit_length()):
-            v = {}
-            for col, val in ((kind, 1), (nought, FIELD - 1), (unit, FIELD - w), (nought, w)):
+            v, sign = {}, (FIELD - 1 if back else 1)
+            for col, val in ((base + kind, 1), (base + nought, FIELD - 1), (unit, (FIELD - w) * sign), (nought, w * sign)):
                 v[col] = (v.get(col, 0) + val) % FIELD
             if not self.reduced(t, {col: val for col, val in v.items() if val}):
                 return w
@@ -720,6 +743,22 @@ def schooled(reps):
         for i in range(len(said)):
             a, b = said[(r + i * steps[r % len(steps)]) % len(said)]
             out += [a, 6, b, 7] + ([a + b] if a + b < 6 else [1, a + b - 6]) + [8]
+    return out, said, held
+
+
+def schooled_both(reps):
+    """The school in six digits with sums and differences in one world: a line is a digit, a plus (6) or a minus (9), a
+    digit, an equals (7), the answer and a rest (8); a difference below nought is a minus and how far below. The same six
+    pairs are never said of either."""
+    held = [(a, b) for a in range(6) for b in range(6) if (a * b + a + b) % 5 == 2]
+    said = [(a, b) for a in range(6) for b in range(6) if (a, b) not in held]
+    steps, out = (1, 7, 11, 13, 17, 19, 23, 29), []
+    for r in range(reps):
+        for i in range(len(said)):
+            a, b = said[(r + i * steps[r % len(steps)]) % len(said)]
+            out += [a, 6, b, 7] + ([a + b] if a + b < 6 else [1, a + b - 6]) + [8]
+            a, b = said[(r + i * steps[(r + 3) % len(steps)]) % len(said)]
+            out += [a, 9, b, 7] + ([a - b] if a >= b else [9, b - a]) + [8]
     return out, said, held
 
 
@@ -836,9 +875,10 @@ def main():
         s.hear(y)
     tried, dead = len(s.tries), sum(1 for t in s.tries.values() if t["dead"])
     print("steps heard=%d tried=%d dead=%d kept=%s" % (s.heard, tried, dead, ",".join(
-        "%d-%d@%d(stretches=%d labels=%d equations=%d foretold=%d)" % (z, r, s.tries[z, r]["kept_at"], len(s.tries[z, r]["pairs"]),
-                                                                    len(s.tries[z, r]["labels"]), len(s.tries[z, r]["rows"]), s.tries[z, r]["foretold"])
-        for z, r in s.kept)))
+        "%d-%d%s@%d(stretches=%d labels=%d equations=%d foretold=%d)" % (
+            z, r, "-%d" % m if m < 9 else "", s.tries[z, r, m]["kept_at"], len(s.tries[z, r, m]["pairs"]), len(s.tries[z, r, m]["labels"]),
+            len(s.tries[z, r, m]["rows"]), s.tries[z, r, m]["foretold"])
+        for z, r, m in s.kept)))
     if s.kept:
         print("steps worth=%s" % ",".join(str(s.worth(s.kept[0], k, 1, 0)) for k in range(6)))
     right = []
@@ -850,15 +890,49 @@ def main():
                 s.follow(y)
             wrote = []
             while len(wrote) < 4:
-                tilt = s.tilts()
-                y = max(range(9), key=lambda x: (tilt[x], -x))
-                if tilt[y] == ONE or y == 8:
+                y = s.said()
+                if y is None or y == 8:
                     break
                 wrote.append(y)
                 s.follow(y)
             n += wrote == ([a + b] if a + b < 6 else [1, a + b - 6])
         right.append(n)
     print("steps wrote said=%d/%d unsaid=%d/%d" % (right[0], len(said), right[1], len(held)))
+    s = Steps(10)
+    seq, said, held = schooled_both(40)
+    for y in seq:
+        s.hear(y)
+    print("steps both heard=%d tried=%d dead=%d kept=%s" % (s.heard, len(s.tries), sum(1 for t in s.tries.values() if t["dead"]), ",".join(
+        "%d-%d%s@%d(stretches=%d labels=%d equations=%d foretold=%d)" % (
+            z, r, "-%d" % m if m < 10 else "", s.tries[z, r, m]["kept_at"], len(s.tries[z, r, m]["pairs"]), len(s.tries[z, r, m]["labels"]),
+            len(s.tries[z, r, m]["rows"]), s.tries[z, r, m]["foretold"])
+        for z, r, m in s.kept)))
+    for key in s.kept:   # what a digit after the mark is worth, forth and back, in the step from the first digit to the second
+        if key[2] < 10:
+            print("steps both mark=%d forth=%s back=%s" % (key[2], ",".join(str(s.worth(key, k, 1, 0, after=True)) for k in range(6)),
+                                                             ",".join(str(s.worth(key, k, 1, 0, after=True, back=True)) for k in range(6))))
+    right = []
+    for op in (6, 9):
+        for pairs in (said, held):
+            n = 0
+            for a, b in pairs:
+                s.rest()
+                for y in (a, op, b, 7):
+                    s.follow(y)
+                wrote = []
+                while len(wrote) < 4:
+                    y = s.said()
+                    if y is None or y == 8:
+                        break
+                    wrote.append(y)
+                    s.follow(y)
+                if op == 6:
+                    n += wrote == ([a + b] if a + b < 6 else [1, a + b - 6])
+                else:
+                    n += wrote == ([a - b] if a >= b else [9, b - a])
+            right.append(n)
+    print("steps both wrote plus said=%d/%d unsaid=%d/%d minus said=%d/%d unsaid=%d/%d" % (
+        right[0], len(said), right[1], len(held), right[2], len(said), right[3], len(held)))
 
 
 if __name__ == "__main__":
