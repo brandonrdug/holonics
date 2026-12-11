@@ -325,6 +325,7 @@ void rings_free(Rings *r) {
 void counters_init(Counters *c, size_t kinds) {
     memset(c, 0, sizeof *c);
     c->kinds = kinds, c->count = nought(kinds, sizeof *c->count), c->pair = nought(hold_product(kinds, kinds, "the pairs"), sizeof *c->pair);
+    c->opens = nought(kinds + kinds, sizeof *c->opens), c->shuts = c->opens + kinds;
 }
 
 static void tables_free(Counters *c) {
@@ -335,10 +336,12 @@ static void tables_free(Counters *c) {
 void counters_free(Counters *c) {
     tables_free(c);
     free(c->count), free(c->pair), free(c->tried), free(c->factorial.at);
+    for (size_t j = 0; j < c->n_letters; j++) free(c->letter[j].grave);
+    free(c->letter), free(c->opens), free(c->word), free(c->rows);
     memset(c, 0, sizeof *c);
 }
 
-void counters_follow(Counters *c, size_t sym) {
+static void move(Counters *c, size_t sym) { /* every pair's level moves on a symbol */
     size_t K = c->kinds;
     for (size_t other = 0; other < K; other++) {
         if (other == sym) continue;
@@ -351,38 +354,98 @@ void counters_follow(Counters *c, size_t sym) {
     }
 }
 
-void counters_rest(Counters *c) {
-    size_t K = c->kinds, rows = c->bound + c->bound + 1;
-    for (size_t i = 0; i < K * K; i++) c->pair[i].fore = c->pair[i].back = 0;
-    for (size_t j = 0; j < c->n_tried; j++) { /* a kept pair rests at the level it was most often at: with nothing open */
-        Counter *p = &c->pair[c->tried[j]];
-        if (!p->table || !p->kept_at) continue;
-        size_t best = 0, most = 0;
-        for (size_t r = 0; r < rows; r++) {
-            size_t n = 0;
-            for (size_t x = 0; x < K; x++) n += p->table[r * K + x];
-            if (n > most) most = n, best = r;
+size_t counters_innermost(const Counters *c) { return c->n_word ? c->word[c->n_word - 1].letter + 1 : 0; }
+
+static size_t last_open(const Counters *c, size_t letter) { /* where the word's last such letter is; the word's length for none */
+    for (size_t k = c->n_word; k-- > 0;)
+        if (c->word[k].letter == letter) return k;
+    return c->n_word;
+}
+
+size_t counters_innermost_after(const Counters *c, size_t sym) {
+    if (c->opens[sym]) return c->opens[sym];
+    if (c->shuts[sym]) {
+        size_t at = last_open(c, c->shuts[sym] - 1);
+        if (at < c->n_word) return at ? c->word[at - 1].letter + 1 : 0;
+    }
+    return counters_innermost(c);
+}
+
+/* The places a letter lasts before it is let go: the first at which the closed that lasted as many are no more than the never
+ * closed. */
+static void weigh(Letter *l) {
+    size_t tail = 0, p = SPAN_PLACES + 1;
+    while (p > 0 && tail + l->lasted[p] <= l->gone) tail += l->lasted[p], p--;
+    l->let_go_at = p + 1;
+}
+
+static void bury(Counters *c, Open o) { /* a letter never closed */
+    Letter *l = &c->letter[o.letter];
+    l->grave = room_for(l->grave, &l->grave_cap, l->n_grave + 1, sizeof *l->grave);
+    l->grave[l->n_grave++] = (Gone){o.opened, hold_places(c->heard - o.opened)};
+    l->gone++, weigh(l);
+}
+
+/* The word moves on a symbol. As she hears (learns), how long letters last is counted and letters are let go. */
+static void say(Counters *c, size_t sym, bool learns) {
+    size_t now = c->heard;
+    if (c->opens[sym]) {
+        c->word = room_for(c->word, &c->word_cap, c->n_word + 1, sizeof *c->word);
+        c->word[c->n_word++] = (Open){c->opens[sym] - 1, now};
+    } else if (c->shuts[sym]) {
+        Letter *l = &c->letter[c->shuts[sym] - 1];
+        size_t at = last_open(c, c->shuts[sym] - 1);
+        if (at < c->n_word && (!learns || !l->n_grave || l->grave[l->n_grave - 1].opened < c->word[at].opened)) {
+            while (c->n_word - 1 > at) { /* the letters above it were never closed */
+                c->n_word--;
+                if (learns) bury(c, c->word[c->n_word]), c->seen_through++;
+            }
+            c->n_word--;
+            if (learns) l->lasted[hold_places(now - c->word[c->n_word].opened)]++, weigh(l);
+        } else if (learns && l->n_grave) { /* its letter was let go: taken back, a place past where it was let go at most */
+            Gone g = l->grave[--l->n_grave];
+            size_t p = hold_places(now - g.opened);
+            l->gone--, l->lasted[p < g.places + 1 ? p : g.places + 1]++, weigh(l), c->taken_back++;
+        } else if (learns) c->alone++;
+    }
+    for (size_t k = 0; learns && k < c->n_word;) {
+        Open o = c->word[k];
+        if (hold_places(now - o.opened) < c->letter[o.letter].let_go_at) {
+            k++;
+            continue;
         }
-        if (best > c->bound) p->back = best - c->bound;
-        else p->fore = best;
+        memmove(c->word + k, c->word + k + 1, (c->n_word - k - 1) * sizeof *c->word), c->n_word--;
+        bury(c, o), c->let_go++;
     }
 }
 
+static void join(Counters *c, size_t pair) { /* a kept pair joins the word, and the word's counts are laid anew */
+    size_t K = c->kinds;
+    c->letter = room_for(c->letter, &c->letters_cap, c->n_letters + 1, sizeof *c->letter);
+    Letter *l = &c->letter[c->n_letters++];
+    memset(l, 0, sizeof *l), l->pair = pair, l->let_go_at = 1;
+    c->opens[pair / K] = c->shuts[pair % K] = c->n_letters;
+    free(c->rows), c->rows = nought((c->n_letters + 1) * K, sizeof *c->rows);
+}
+
+void counters_follow(Counters *c, size_t sym) { move(c, sym), say(c, sym, false); }
+
+void counters_rest(Counters *c) {
+    for (size_t i = 0; i < c->kinds * c->kinds; i++) c->pair[i].fore = c->pair[i].back = 0;
+    c->n_word = 0;
+}
+
 void counters_tilts(const Counters *c, size_t *tilt) {
-    size_t K = c->kinds, rows = c->bound + c->bound + 1, one = (size_t)1 << HOLD_FRACTION;
-    size_t *whole = nought(K + K + K, sizeof *whole), *low = whole + K, *at = low + K;
+    size_t K = c->kinds, one = (size_t)1 << HOLD_FRACTION;
     for (size_t x = 0; x < K; x++) tilt[x] = one;
-    for (size_t j = 0; j < c->n_tried; j++) {
-        const Counter *p = &c->pair[c->tried[j]];
-        if (!p->table || !p->kept_at) continue;
-        for (size_t x = 0; x < K; x++) whole[x] = 0, at[x] = one / K;
-        for (size_t r = 0; r < rows; r++)
-            for (size_t x = 0; x < K; x++) whole[x] += p->table[r * K + x];
-        ring_share(whole, at, K, low), ring_above_nought(low, K);
-        size_t r = p->back ? c->bound + (p->back < c->bound ? p->back : c->bound) : p->fore < c->bound ? p->fore : c->bound;
-        ring_share(p->table + r * K, low, K, at);
-        for (size_t x = 0; x < K; x++) tilt[x] = hold_product(tilt[x], (at[x] << HOLD_FRACTION) / low[x], "a tilt") >> HOLD_FRACTION;
-    }
+    if (!c->n_letters) return;
+    size_t *whole = nought(K + K + K, sizeof *whole), *low = whole + K, *at = low + K;
+    for (size_t x = 0; x < K; x++) at[x] = one / K;
+    for (size_t r = 0; r <= c->n_letters; r++)
+        for (size_t x = 0; x < K; x++) whole[x] += c->rows[r * K + x];
+    ring_share(whole, at, K, low), ring_above_nought(low, K);
+    ring_share(c->rows + counters_innermost(c) * K, low, K, at);
+    for (size_t x = 0; x < K; x++) tilt[x] = (at[x] << HOLD_FRACTION) / low[x];
     free(whole);
 }
 
@@ -395,7 +458,9 @@ void counters_hear(Counters *c, size_t sym) {
         if (p->table) p->table[(p->back ? c->bound + p->back : p->fore) * K + sym]++, p->counted++;
     }
     c->count[sym]++;
-    counters_follow(c, sym);
+    move(c, sym);
+    if (c->rows) c->rows[counters_innermost(c) * K + sym]++; /* counted at the innermost letter, before the word moves */
+    say(c, sym, true);
     for (size_t j = 0; j < c->n_tried; j++) { /* a pair past the bound its table was laid over is tried no more */
         Counter *p = &c->pair[c->tried[j]];
         if (p->table && p->rise + p->fall > c->bound) free(p->table), p->table = NULL;
@@ -413,7 +478,10 @@ void counters_hear(Counters *c, size_t sym) {
             with = hold_sum(with, said(&c->factorial, p->table + r * K, K), "a table's places");
             for (size_t x = 0; x < K; x++) cell[x] += p->table[r * K + x];
         }
-        if (said(&c->factorial, cell, K) > with + name) p->kept_at = c->heard;
+        if (said(&c->factorial, cell, K) <= with + name) continue;
+        p->kept_at = c->heard;
+        size_t a = c->tried[j] / K, b = c->tried[j] % K; /* a kind is a letter of the first pair kept with it */
+        if (!c->opens[a] && !c->shuts[a] && !c->opens[b] && !c->shuts[b]) join(c, c->tried[j]);
     }
     free(cell);
     tables_free(c);

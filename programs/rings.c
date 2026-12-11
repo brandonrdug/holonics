@@ -56,6 +56,37 @@ static size_t *nested(size_t n) {
     return out;
 }
 
+/* The nested stream with strays: past every thousand symbols an opener that is never closed, and past every fourth thousand a
+ * closer with nothing of its own to close. With each symbol, whether the stream's own brackets are all closed. */
+static size_t *strayed(size_t n, bool **bare_out, size_t *len) {
+    size_t *out = malloc((n + n) * sizeof *out), stack[4], depth = 0, m = 0;
+    bool *bare = malloc((n + n) * sizeof *bare);
+    for (size_t i = 0; i < n; i++) {
+        if (i % 1000 == 500) out[m] = 2 * ((i / 1000) % 2), bare[m++] = !depth;
+        if (i % 4000 == 3750) out[m] = 2 * ((i / 4000) % 2) + 1, bare[m++] = !depth;
+        size_t r = (ones(i) * 3 + i) % 8, first = 0, second = 0;
+        for (size_t d = 0; d < depth; d++) first += stack[d] == 0, second += stack[d] == 1;
+        if (r < 2 && depth < 4) stack[depth++] = r, out[m] = 2 * r;
+        else if ((r == 2 || r == 3) && depth) out[m] = 2 * stack[--depth] + 1;
+        else out[m] = 4 + first % 2 + 2 * (second % 2);
+        bare[m++] = !depth;
+    }
+    *bare_out = bare, *len = m;
+    return out;
+}
+
+static void counters_word(const Counters *c, bool octets) { /* the word's letters and what it did, with no line end */
+    printf("counters word heard=%zu letters=", c->heard);
+    for (size_t j = 0; j < c->n_letters; j++) {
+        size_t a = c->letter[j].pair / c->kinds, b = c->letter[j].pair % c->kinds;
+        if (octets && a > 32 && a < 127 && b > 32 && b < 127) printf("%s%c%c", j ? "," : "", (int)a, (int)b);
+        else printf("%s%zu-%zu", j ? "," : "", a, b);
+    }
+    printf(" let_go=%zu taken_back=%zu seen_through=%zu alone=%zu open=%zu let_go_at=", c->let_go, c->taken_back, c->seen_through, c->alone,
+           c->n_word);
+    for (size_t j = 0; j < c->n_letters; j++) printf("%s%zu", j ? "," : "", c->letter[j].let_go_at);
+}
+
 static void counters_kept(const Counters *c, bool octets) {
     printf("counters heard=%zu kept=", c->heard);
     bool any = false;
@@ -80,6 +111,7 @@ static void run_counters(const char *path, size_t n) { /* every octet of a file 
     counters_init(&c, 256);
     for (size_t i = 0; i < n; i++) counters_hear(&c, raw[i]);
     counters_kept(&c, true);
+    counters_word(&c, true), printf("\n");
     counters_free(&c), free(raw);
 }
 
@@ -204,7 +236,8 @@ int main(int argc, char **argv) {
     counters_init(&c, 8);
     for (size_t i = 0; i < 8000; i++) counters_hear(&c, code[i]);
     counters_kept(&c, false);
-    const size_t opened[6] = {0, 2, 0, 1, 3, 1}; /* as she stands, then as she opens three brackets and closes them */
+    const size_t opened[6] = {0, 2, 0, 1, 3, 1}; /* with nothing open, then as she opens three brackets and closes them */
+    counters_rest(&c);
     printf("counters tilts=");
     for (size_t step = 0; step <= 6; step++) {
         if (step) counters_follow(&c, opened[step - 1]);
@@ -212,12 +245,16 @@ int main(int argc, char **argv) {
         for (size_t x = 0; x < 8; x++) printf("%s%zu", x ? " " : step ? " | " : "", tilt[x]);
     }
     printf("\n");
-    counters_rest(&c);
-    printf("counters rest=");
-    for (size_t a = 0, any = 0; a < 8; a++)
-        for (size_t b = a + 1; b < 8; b++)
-            if (c.pair[a * 8 + b].kept_at) printf("%s%zu-%zu:%zu+%zu", any++ ? "," : "", a, b, c.pair[a * 8 + b].fore, c.pair[a * 8 + b].back);
-    printf("\n");
     counters_free(&c), free(code);
+    bool *bare;
+    size_t len, agree = 0, both = 0;
+    code = strayed(16000, &bare, &len);
+    counters_init(&c, 8);
+    for (size_t i = 0; i < len; i++) { /* how often the word is empty when the stream's own brackets are all closed, and only then */
+        counters_hear(&c, code[i]);
+        if (c.n_letters) both++, agree += bare[i] == !c.n_word;
+    }
+    counters_word(&c, false), printf(" agree=%zu/%zu\n", agree, both);
+    counters_free(&c), free(code), free(bare);
     return 0;
 }

@@ -76,8 +76,15 @@ This section is the one place the state is kept; it is rewritten in place.
   squares heard at once, as text's places are, is not built. It is lit-or-not, beside the medium and not yet in its wave.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
-  nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. The levels are not yet in her wave, so her code still
-  leaves brackets open.
+  nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost
+  last: a closer with nothing of its own to close leaves it alone, and an opener is let go when the odds pass even that it
+  never closes. The word tilts her mouth; it is not in her wave.
+- **Fixed conventions** ([`tools/logic_panel.py`](tools/logic_panel.py)). A panel asks what prose cannot: 74 prompts with one
+  right continuation, and 240 lines of unheard code cut where brackets are open, the world's own continuation beside hers.
+  After 2 MB of code, her letters alone: no sum of 24 or product of 8 right (`5 * 8 = 400`), counting right 2 times in 10. Of
+  the 240 she closes within the world's length 92 times and closes a wrong bracket 11 times (the world 156 and 0); with the
+  counters' word, 144 and 0. 256 MB of web prose gives her no sum either. Arithmetic needs a ring turned by a digit's value,
+  its carry the next ring's turn; and a name said once is never said again (0 of 4).
 - **Her sound** is judged by ear, and the form of December 11 morning failed it: loudness shaped like speech over a steady noise,
   with no voice. That form was the hold of text, unchanged, in a tower over what the line did not foresee (28 classes of 64
   samples, 29 of 8 of those, 7 of 8 again), and it read well on loudness alone. A voice needed three more things, now in

@@ -286,9 +286,11 @@ static void run_places(void) {
 /* A panel (tools/logic_panel.py): she hears the first n bytes of a world, over places and on the card where given, and then, for
  * each row of a table (label, prompt and reference between tabs, a line end written \n), what she writes after the prompt, as long
  * as the reference and half as long again and eight more. Each row is printed with what she wrote before its reference. With
- * `counters` after the table and one level, the pairs of octets she keeps as counters (src/ring) tilt each letter by its share at
- * their levels, the levels at their start for each prompt. */
-static void run_panel(const char *path, size_t n, size_t levels, const char *panel, bool counted) {
+ * `counters` after the table and one level, the pairs of octets she keeps as counters (src/ring) tilt each letter by its share
+ * after the innermost letter of their word, nothing open at each prompt's start. With `wave` instead, the word is in her wave:
+ * every octet is heard as itself under the innermost letter open after it, so what follows is counted there, and her mouth is
+ * held to the word. */
+static void run_panel(const char *path, size_t n, size_t levels, const char *panel, bool counted, bool waved) {
     FILE *f = fopen(path, "rb"), *p = fopen(panel, "r");
     if (!f || !p) fprintf(stderr, "holarchy: cannot open %s or %s\n", path, panel), exit(1);
     unsigned char *buf = malloc(n);
@@ -296,6 +298,13 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     fclose(f);
     Holarchy h;
     holarchy_init(&h, levels), holarchy_surfaces(&h, crew, card);
+    Counters cs; /* with `counters` and one level: the pairs she keeps as counters tilt what the letters write */
+    counters_init(&cs, 256);
+    size_t *heard = malloc((got ? got : 1) * sizeof *heard);
+    for (size_t i = 0; i < got; i++) { /* with `wave`: each octet is heard as itself under the innermost letter open after it */
+        if (counted || waved) counters_hear(&cs, buf[i]);
+        heard[i] = waved ? buf[i] | counters_innermost(&cs) << 8 : buf[i];
+    }
     if (places > 1) {
         size_t *place = malloc(places * sizeof *place), *sym = malloc(places * sizeof *sym), most = 0;
         for (size_t k = 0; k < places; k++) most = (k + 1) * got / places - k * got / places > most ? (k + 1) * got / places - k * got / places : most;
@@ -303,18 +312,15 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         for (size_t t = 0; t < most; t++) {
             size_t m = 0;
             for (size_t k = 0; k < places; k++)
-                if (k * got / places + t < (k + 1) * got / places) place[m] = k, sym[m++] = buf[k * got / places + t];
+                if (k * got / places + t < (k + 1) * got / places) place[m] = k, sym[m++] = heard[k * got / places + t];
             holarchy_moment(&h, m, place, sym);
         }
         holarchy_heard(&h);
         if (card) holarchy_lay(&h, NULL);
         free(place), free(sym);
     } else
-        for (size_t i = 0; i < got; i++) holarchy_hear(&h, buf[i]);
-    Counters cs; /* with `counters` and one level: the pairs she keeps as counters tilt what the letters write */
-    counters_init(&cs, 256);
-    for (size_t i = 0; counted && i < got; i++) counters_hear(&cs, buf[i]);
-    free(buf);
+        for (size_t i = 0; i < got; i++) holarchy_hear(&h, heard[i]);
+    free(buf), free(heard);
     char line[4096], prompt[4096], out[4096];
     while (fgets(line, sizeof line, p)) {
         char *tab1 = strchr(line, '\t'), *tab2 = tab1 ? strchr(tab1 + 1, '\t') : NULL, *end = strchr(line, '\n');
@@ -328,7 +334,39 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         prompt[w] = 0;
         for (const char *c = tab2 + 1; *c; c++) ref += !(c[0] == '\\' && (c[1] == 'n' || c[1] == 't'));
         h.prompt_at = h.hold.n_seq;
-        if (counted && levels == 1) {
+        if (waved && levels == 1) { /* the same, and her mouth held to the word: a port whose letter is not the one its octet
+                                     * leaves innermost has no share, for what is open is the counters' to say and not hers */
+            Simplex *m = &h.lv[0].m;
+            size_t most = ref + ref / 2 + 8, after[256], *tilt = NULL, cap = 0;
+            holarchy_reset(&h), counters_rest(&cs);
+            for (const char *c = prompt; *c; c++)
+                counters_follow(&cs, (unsigned char)*c), holarchy_hear(&h, (unsigned char)*c | counters_innermost(&cs) << 8);
+            holarchy_close(&h);
+            for (w = 0; w < most && m->n_ports; w++) {
+                size_t fit = 0;
+                for (size_t x = 0; x < 256; x++) after[x] = counters_innermost_after(&cs, x);
+                if (cap < m->n_ports) tilt = realloc(tilt, (cap = m->n_ports) * sizeof *tilt);
+                for (size_t q = 0; q < m->n_ports; q++)
+                    tilt[q] = m->port_sym[q] >> 8 == after[m->port_sym[q] & 255] ? (size_t)1 << 16 : 0, fit += tilt[q] != 0;
+                size_t y = simplex_write(m, fit ? tilt : NULL, 0, m->n_ports), sym = m->port_sym[y];
+                simplex_spend(m, y), simplex_follow(m, sym), counters_follow(&cs, sym & 255);
+                out[w] = (char)sym;
+            }
+            out[w] = 0, free(tilt);
+        } else if (waved) { /* the prompt and her write, each octet under the innermost letter after it; nothing open before */
+            size_t most = ref + ref / 2 + 8, sym = 0;
+            holarchy_reset(&h), counters_rest(&cs);
+            for (const char *c = prompt; *c; c++)
+                counters_follow(&cs, (unsigned char)*c), holarchy_hear(&h, (unsigned char)*c | counters_innermost(&cs) << 8);
+            holarchy_close(&h);
+            for (w = 0; w < most; w++) {
+                size_t part[512], got_parts = holarchy_write(&h, part, 512);
+                if (!got_parts) break;
+                for (size_t i = 0; i < got_parts && w < most; i++) sym = part[i] & 255, counters_follow(&cs, sym), out[w++] = (char)sym;
+                w--;
+            }
+            out[w < most ? w : most] = 0;
+        } else if (counted && levels == 1) {
             Simplex *m = &h.lv[0].m;
             size_t most = ref + ref / 2 + 8, by_kind[256], *tilt = NULL, cap = 0;
             holarchy_reset(&h), counters_rest(&cs);
@@ -440,7 +478,8 @@ int main(int argc, char **argv) {
         }
     if (cores != 1) crew = crew_open(cores);
     if (argc >= 6 && !strcmp(argv[1], "panel")) {
-        run_panel(argv[2], strtoull(argv[3], NULL, 10), strtoull(argv[4], NULL, 10), argv[5], argc >= 7 && !strcmp(argv[6], "counters"));
+        run_panel(argv[2], strtoull(argv[3], NULL, 10), strtoull(argv[4], NULL, 10), argv[5], argc >= 7 && !strcmp(argv[6], "counters"),
+                  argc >= 7 && !strcmp(argv[6], "wave"));
         crew_close(crew), card_close(card);
         return 0;
     }
