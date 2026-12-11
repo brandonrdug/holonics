@@ -89,6 +89,29 @@ from the returning flow how much of the wave to hold. So hearing and writing are
 on 2 MB of web prose level 1 spends 4.4% fewer bits on units it knew (10.47 against 10.96 a unit). A stretch holds what she heard,
 and what she wrote only as she learns it: one that met her unlearned writes fed itself, and she wrote "the the the".
 
+**Rings.** State that turns ([`src/ring`](../src/ring/ring.h)). A ring is a circular line of d places with a head: each time it is
+turned the head leaves the moment's symbol at its place and moves on, so what lies under the head is the symbol of one turn ago,
+and the head's place is the ring's phase. The first ring is turned by every symbol and each ring after it by the carry of the one
+before, so the phases together are a place in mixed radix. No period is given. Every period is tried at once, each counting the
+symbols at its phase and at the place the kept rings give. A table of counts costs the places it takes to say its symbols one by
+one, each by the counts before it and one more for every kind, L = Σ over its cells of lg (t + K − 1)! − lg (K − 1)! − Σ_x lg c(x)!,
+and a period is kept when L without its phase passes L with it by more than its name takes: the places of how many periods are
+tried and of how much she has heard. The period that saves most is kept each time what she has heard doubles. A ring of one place
+saves nothing, and a multiple of the true period knows no more in more cells. On 2,000 MNIST digits heard as a bare stream of
+lit-or-not pixels she keeps 28 after 2,048 pixels and 28 again, turned by the first one's carry, after 65,536.
+
+**Figures.** A figure is a class of whole turns, held across a turn: set at the last ring's carry and left alone by every symbol
+inside it. A cell's shares are s(x) = (c(x) + T low(x)) / (n + T), T the kinds it has seen and low the shares beneath it. Under a
+figure f, at place p, where the rings hold and the symbol before are k, the shares are the cell (f, p, k)'s, and beneath that the
+junction of its two parents with what they share divided out, s(x | f, p) s(x | p, k) / s(x | p) made to sum to one. Each figure
+scores the turn being heard symbol by symbol, w_f ← w_f s_f(y); a figure not yet founded stands beside them with the ground's
+shares; at the carry the turn joins the figure that scored it best. The mouth's carried remainder takes each symbol by the figures'
+mixture, and writing, the same remainder picks one figure at the carry and it is held for the turn. A ring kept among whole turns
+is weighed against the figures: it lengthens the turn only where its phase saves more a symbol than they do over the ground; else
+it is kept above the turn, and a figure is given, before a turn, its share of the turns held at that place of the rings above. On
+the digits she keeps a ring of 2 above the squares (the file alternates two kinds of digit, 96 lit pixels a square against 110),
+founds 518 figures over 1,916 squares, and spends 0.194 bits a pixel against the ground's 0.204.
+
 **One moment.** Listening: the ports' flow is the guess (a hit where the world's symbol holds the most), the world's symbol's
 flow returns to the tubes and its counts along the active vertices, one context divides, and its port fires the faces. Writing: the
 same, except that the mouths' deal sets the symbol and nothing returns.
@@ -102,14 +125,19 @@ same, except that the mouths' deal sets the symbol and nothing returns.
 | Mouths | Sampling at temperature 1/2, the sampler an asymmetric numeral system's decoder (Duda 2009), drawing from the counts without putting back | No draw and no seed: the decoder runs on the places its coder took in while she heard, one remainder for the ear and every mouth |
 | Levels | Harris segmentation by successor variety (1955), then a word-level n-gram model over the units | The cut is the level's own certainty halving, and every level is the same medium |
 | Fusion | ALERGIA (Carrasco and Oncina, 1994), CSSR (Shalizi), Myhill–Nerode minimization | The test is a description-length one, in binary places |
+| Rings | A periodogram; the Bayes factor of two contingency tables under a uniform prior (Laplace's rule said one symbol at a time) | Every period tried at once over symbols, kept by what its table saves with no cost named, and cascaded by carry into a place |
+| Figures | A mixture of Bernoulli templates over a raster, fitted in one pass with hard assignment, with a causal neighbourhood (Abend, Harley and Kanal, 1965) | The raster is the rings she kept; a class is founded when none beats the ground; a figure reaches the symbol through a junction |
 | Holds | A mixture of unigram topics over fixed blocks, split divisively under a description-length stop, with a Markov chain over the blocks' topics; cache and trigger models (Kuhn and De Mori, 1990; Rosenfeld, 1996) | The block's length and the number of classes are what pays in binary places, and the next class is dealt by the mouth's remainder; a block written draws its class's composition down, as from an urn |
 
 ## Concepts not yet in the machine
 
-- **Lines and rings.** Built for the senses outside the medium (`programs/waves.c`, README): a chain of two-port scattering
-  junctions, f' = f − k b, b' = b − k f with k = (a − b)/(a + b) of two impedances' counts, passive whatever it learns, and its
-  open end closed into rings. Not built: rings as the medium's own state, so a phase knows the period and the frame; the k-port
-  junction b_i = (2/Σ Z) Σ_j Z_j a_j − a_i over the complex, so waves cross and interfere inside it.
+- **Lines, and rings in the wave.** Built for the senses outside the medium (`programs/waves.c`, README): a chain of two-port
+  scattering junctions, f' = f − k b, b' = b − k f with k = (a − b)/(a + b) of two impedances' counts, passive whatever it
+  learns, and its open end closed into rings. Rings and figures are built beside the medium (above). Not built: a ring's phase
+  and what it holds as ports of the medium's own wave, so that bits measure them; a counter, a pair of counts turned up by one
+  symbol and down by another, kept by the rings' law (in scratch it finds the three kinds of bracket in code); figures of the
+  line's impedances for sound; the k-port junction b_i = (2/Σ Z) Σ_j Z_j a_j − a_i over the complex, so waves cross and
+  interfere inside it.
 - **Faces as shears.** A heard symbol as an integer 2 × 2 matrix of determinant one written in L and R; her passage as a point on
   the Farey line, Euclid's algorithm giving the faces back; charts of that point (the tree, the line, the primes), glued by the
   Chinese remainder theorem. *Twin:* transfer matrices; fractal prediction machines (Tiňo and Dorffner).

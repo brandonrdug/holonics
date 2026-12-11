@@ -398,5 +398,6 @@ void simplex_lay(Simplex *s, Card *card);
 /* Place k's wave becomes the medium's: what she writes, follows or is lent goes through it. */
 void simplex_enter(Simplex *s, size_t k);
 void simplex_take(Simplex *s, const size_t *drive, size_t y);
+void simplex_take_of(Simplex *s, const size_t *drive, size_t n, size_t y); /* the same over n drives of the hearer's own */
 
 #endif

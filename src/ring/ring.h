@@ -1,0 +1,99 @@
+/* ring.h: state that turns, and a class held across a whole turn (docs/THE_LAW.md, Rings).
+ *
+ * The medium's state is a window: every symbol sets it. A ring is state that turns. It is a circular line of d places with a head:
+ * each time it is turned the head leaves the symbol of that moment at its place and moves on, so what lies under the head is the
+ * symbol it took one turn ago, and the head's place is the ring's phase. The first ring is turned by every symbol and each ring
+ * after it by the carry of the one before, so the phases together are a number in mixed radix: the place in a whole turn of all.
+ *
+ * No period is given. Every period from one up is tried at once: a period tried counts each symbol at its phase and at the place
+ * the kept rings already give. What a table of counts costs is the places it would have taken to say its symbols one by one, each
+ * by the counts before it and one more for every kind: lg (t + K - 1)! - lg (K - 1)! - sum lg c! for a cell of t symbols of K
+ * kinds, which charges a table for its cells without a cost being named. A period is kept when its table says what it counted in
+ * fewer places than the same counts without the phase, by more than it takes to name it: the places of how many periods are tried
+ * and of how much she has heard. The period that saves most is kept, each time what she has heard doubles, and the periods tried
+ * grow with what she has heard. A ring of one place has one phase and saves nothing; a ring whose period is a multiple of the true
+ * one knows no more and has more cells; so the true one is kept.
+ *
+ * A figure is a class of whole turns, held across a turn: set at the carry of the last ring and left alone by every symbol inside
+ * it. Each figure scores the turn being heard symbol by symbol; a figure not yet founded stands beside them with the ground's shares;
+ * at the carry the turn joins the figure that scored it best. A symbol's share under a figure is its counts at (figure, place, what
+ * the rings hold there and the symbol before), and below that the junction of its two parents, (figure, place) and (place, what the
+ * rings hold and the symbol before), with (place) divided out. Hearing mixes the figures by what each has scored so far, and the
+ * mouth's carried remainder takes each symbol by that mixture; writing, the same remainder picks one figure at the carry by how many
+ * what each is given, and it is held for the turn. Plain twin: a mixture of templates over a raster (Bernoulli mixtures fitted in
+ * one pass with hard assignment) with a causal neighbourhood.
+ *
+ * A ring kept among whole turns that figures already hold is weighed against them: it lengthens the turn, and the figures start
+ * again over the longer one, only where its phase saves more a symbol than the figures do over the ground. Else it is kept above
+ * the turn. The rings above turn on each whole turn, and what a figure is given before a turn is its share of the turns held at
+ * that place of the rings above, over its share of all turns, a figure not yet founded counted as one turn.
+ */
+#ifndef RING_H
+#define RING_H
+
+#include "hold/hold.h"
+#include "simplex/simplex.h"
+
+typedef struct {
+    size_t period, at; /* its places, and the one under the head */
+    size_t *line;      /* the symbol it took at each place when it last turned there (a ring above the turn keeps none) */
+    size_t kept_at;    /* how much she had heard when it was kept */
+} Ring;
+
+typedef struct {
+    size_t period, at, n; /* a period tried: its phase, and the symbols it has counted */
+    size_t *count;        /* by (phase, the kept rings' place, kind) */
+} Tried;
+
+typedef struct {
+    size_t *by_place;   /* its counts by (place, kind) */
+    size_t *by_context; /* and by (place, what the rings hold there and the symbol before, kind) */
+    size_t held;        /* the turns it holds */
+    size_t *held_at;    /* and how many at each place of the rings above */
+    size_t weight;      /* what it has scored of the turn being heard */
+} Figure;
+
+typedef struct {
+    size_t place, context, kind; /* a symbol of the turn being heard: where it fell, what the rings held there, and what it was */
+} Met;
+
+typedef struct {
+    size_t kinds;                /* the kinds a symbol can be */
+    Simplex *mouth;              /* whose carried remainder takes what she hears under the figures and picks what she writes */
+    Ring *ring;                  /* the rings of the turn */
+    size_t n_ring, ring_cap;
+    Ring *above;                 /* the rings kept above it: their phases deal the figures */
+    size_t n_above, above_cap;
+    Tried *tried;                /* period i + 1 at i */
+    size_t n_tried, tried_cap;
+    size_t heard, ticks, last;   /* symbols heard; turns of what would turn the next ring, since a ring was last kept; the last symbol */
+    size_t root;                 /* the whole square root the periods tried are held under */
+    size_t *factorial, n_factorial, factorial_cap; /* lg n!, as far as it has been asked */
+    size_t places, contexts;     /* a whole turn's places, and the contexts a place can be met in */
+    size_t *by_place, *by_context; /* the ground's counts, as a figure's */
+    Figure *figure;
+    size_t n_figure, figure_cap;
+    size_t fresh;                /* what a figure not yet founded has scored of the turn */
+    Met *turn;                   /* the turn being heard */
+    size_t n_turn, turn_cap;
+    bool whole;                  /* the turn being heard began at its first place */
+    size_t code, ground_code, scored; /* what the symbols heard under the figures cost, and under the ground alone, in 2^-16
+                                  * places, and how many they were, since the figures last began */
+    size_t *share, share_cap;    /* room for a moment's shares */
+} Rings;
+
+void rings_init(Rings *r, size_t kinds, Simplex *mouth);
+void rings_free(Rings *r);
+
+/* One symbol of the world: the figures score it, every period tried counts it, the rings turn, a whole turn closed joins its
+ * figure, and when what she has heard doubles the period that saves most is kept. */
+void rings_hear(Rings *r, size_t sym);
+
+size_t rings_places(const Rings *r); /* a whole turn's places */
+size_t rings_place(const Rings *r);  /* the place she is at in it */
+
+/* A whole turn of her own into out (room for rings_places): the mouth picks a figure by how many turns each holds, and it is held
+ * for the turn. Returns how many symbols she wrote: the places, or nought while there is no figure. */
+size_t rings_write(Rings *r, size_t *out);
+
+#endif
