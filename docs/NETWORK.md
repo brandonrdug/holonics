@@ -18,7 +18,7 @@ that derives those lines first.
 | `planes` | Values held bit-sliced: plane k holds place k of 64 values on the processor, 32 on a warp. Add, compare and release run on every lane at once. | Carry as a boundary step, a + b = (a XOR b) + 2(a AND b) (Kogge and Stone; Brent and Kung) | `programs/numbers.c` |
 | `card` | The card's half: the driver opened at run time, memory, copies that wait or do not, launches, and the stand-in that runs each kernel's C on the processor (`card=here`), so the card's lines are checked on any machine. | | `simplex`, `hold` |
 | `cores` | A crew of threads, one pinned to each physical core, that runs a phase's parts at once, each part owning what it touches. | Bulk-synchronous phases (Valiant) | `hold` (a length of stretch on each core) |
-| `simplex` | The medium: the complex of contexts, its counts of counts, the wave, division and fusion, stretches of what it last heard and what the level above lends as junctions of their own, the writer's one carried remainder at the mouths, and on the card the face sweep and, while she writes, the deal over every port, its drives and the mouth's running sums. | Interpolated Kneser-Ney over a data-grown context set; a cache model of the recent window (Kuhn and De Mori, 1990); ALERGIA's fold for fusion; a golden-section sequence at the mouths | `holarchy`, `hold`, `programs/simplex.c`, `programs/waves.c` |
+| `simplex` | The medium: the complex of contexts, its counts of counts, the wave, division and fusion, stretches of what it last heard and what the level above lends as junctions of their own, the writer's one carried remainder at the mouths, places of a world heard at once in moments, each its own wave through the one medium; and on the card the face sweep, hearing in moments (the medium laid there, a lane a place and a lane a junction on each place's path), and, while she writes, the deal over every port, its drives and the mouth's running sums. | Interpolated Kneser-Ney over a data-grown context set; a cache model of the recent window (Kuhn and De Mori, 1990); ALERGIA's fold for fusion; a golden-section sequence at the mouths | `holarchy`, `hold`, `programs/simplex.c`, `programs/waves.c` |
 | `holarchy` | Levels of the medium: a unit of a level ends where its certainty halves and is one symbol of the level above; the units named in a tree of runs; writing dealt by the top level and spelled down, level 1 tilted by the class its hold keeps, and every level above the bottom by stretches of what it last heard; level 1 lending those stretches down to the letters as junctions of their own. | Harris segmentation (1955); hierarchical context models; a word cache over a letter model | `programs/holarchy.c` |
 | `hold` | A class held across a stretch of a level's units: classes split from one by a description-length test, the stretch the length whose splits pay most, each class's shares over the ground's, drawn down by what she writes in a stretch, and how often each class followed another. Its growth runs on the card: each length's stretches held there as their symbols and counts, each the merge of two of the last length's, every count, square, test and score a lane. | Divisive clustering of unigram blocks under MDL; a Markov chain over block classes | `holarchy`, `programs/hold.c` |
 
@@ -31,12 +31,17 @@ Today the medium's step is sparse: about twenty active vertices a symbol, a few 
 one core. Its one kernel, the face sweep (a lane a face, firing where both legs are active), checks that the card computes what the
 processor does, and it is slower than the processor at this size, because it crosses the port every hop. The card's proper part is
 the dense work that grows with the whole complex, not with one symbol: the fusion sweep over every pair of vertices that share a key,
-and many passages heard or written at once. Neither is on the card yet. Two dense parts are: the hold's growth, every symbol of every
-stretch at every length counted, squared, tested and scored on the card's lanes while the processor makes the fission's few choices;
-and her writing, where each letter a level writes deals the wave over every port it has. There the ground's and the stretches'
+and many places of a world heard at once. The first is not on the card yet. Three dense parts are: the hold's growth, every symbol of
+every stretch at every length counted, squared, tested and scored on the card's lanes while the processor makes the fission's few
+choices; her writing, where each letter a level writes deals the wave over every port it has. There the ground's and the stretches'
 discounted counts before each port are laid on the card once, every port's share is a lane, the processor deals only the few
-contexts on the wave's path and what is lent, and the mouth reads back a block's sums and then one block of drives. Either surface
-gives the same classes and writes the same letters.
+contexts on the wave's path and what is lent, and the mouth reads back a block's sums and then one block of drives; and hearing in
+moments. Every place reads the medium as the moment began and their changes meet at its end in the places' order, so the medium is
+laid on the card once (each vertex a few words, its edges and faces in runs as on the processor, the tubes a table) and each moment
+is a dozen launches: a place's path a lane, each junction on it a lane dealing its edges, the counts added where edges were, the
+edges and faces asked for made once in the order of the first place to ask, the new vertices numbered as the processor numbers them,
+and one read back for the room the runs need and for the mouth. Either surface gives the same classes, writes the same letters and
+hears the same complex.
 
 ## What the Rust taught
 

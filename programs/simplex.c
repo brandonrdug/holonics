@@ -190,6 +190,7 @@ static void run_places(Card *card) {
         for (size_t l = 0; l < laps[k]; l++) strcat(texts[k], parts[k]);
         len[k] = strlen(texts[k]), most = len[k] > most ? len[k] : most;
     }
+    if (card) simplex_lay(&s, card); /* with a card, the moments are heard there */
     for (size_t t = 0; t < most; t++) {
         size_t place[3], sym[3], n = 0;
         Heard out[3];
@@ -197,6 +198,7 @@ static void run_places(Card *card) {
             if (t < len[k]) place[n] = k, sym[n++] = (unsigned char)texts[k][t];
         simplex_moment(&s, n, place, sym, out);
     }
+    simplex_lay(&s, NULL);
     simplex_enter(&s, 1);
     simplex_reset_wave(&s);
     for (const char *p = "the "; *p; p++) (void)simplex_step(&s, (unsigned char)*p);
