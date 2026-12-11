@@ -3,3 +3,6 @@ write prompt='the dog ' wrote='saw the dog heard her son. a bird fed the king. m
 voices heard=21503 L1_symbols=259 span=32 classes=3 trans=1 0 1,0 0 4,1 4 4
 voices prompt='i fed my cat. ' held=2 wrote='heard my son. i heard my dog. the sun set. the cow ran. a bird sang. she met her cat. it was late. a bird sang. the sun set. she fed her dog. the sun set. it was late. a bird sang. the sun set. she sa'
 voices prompt='she fed her cat. ' held=2 wrote='cat. heard my son. i heard my dog. the sun set. the cow ran. a bird sang. i met my son. i met my dog. the sun set. the cow ran. a bird sang. she fed her son. she fed her dog. the sun set. the cow ran.'
+places heard=4032 L0_units=141 L1_symbols=141 L1_units=51 wrote='saw the king. the dog her son. the dog heard the fox. the cat the cat fed the cat the cat the cat met the king. my aunt '
+places voices L1_symbols=323 span=0 classes=0 trans=
+places voices held=0 wrote='fed her heard her dog. she heard her cat. it was late. a bird sang. the sun set. she met her dog. she met her cat. it was late. a bird sang. the sun set. she fed her dog. the sun set. it was late. a b'

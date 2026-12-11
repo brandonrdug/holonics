@@ -43,6 +43,16 @@ int main(int argc, char **argv) {
     printf(" begin=%zu write=%zu", held, held);
     for (size_t k = 0; k < 15; k++) held = hold_next(&h, &m, held), printf("%zu", held);
     printf("\n");
+    Crew *crew = h.crew;
+    hold_free(&h), hold_init(&h), h.crew = crew, hold_card(&h, card); /* the same world as three places heard at once */
+    size_t third = n / 3, from[4] = {0, third, third << 1, n};
+    for (size_t t = 0; t < n - (third << 1); t++)
+        for (size_t k = 0; k < 3; k++)
+            if (from[k] + t < from[k + 1]) hold_enter(&h, k), hold_hear(&h, seq[from[k] + t]);
+    printf("hold places=3 span=%zu classes=%zu surplus=%zu trans=", h.span, h.n_cls, h.surplus >> 16);
+    for (size_t c = 0; c < h.n_cls; c++)
+        for (size_t d = 0; d < h.n_cls; d++) printf("%s%zu", d ? " " : c ? "," : "", h.trans[c * h.n_cls + d]);
+    printf("\n");
     crew_close(h.crew), hold_free(&h), simplex_free(&m), free(seq);
     card_close(card);
     return 0;

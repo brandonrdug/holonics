@@ -379,7 +379,7 @@ class Medium:
 
     def step(self, sym=None):
         if sym is not None:
-            return self.moment([(self.here, sym)])[0]
+            return self.moment([(self.here, sym)])[0][0]
         flow = self.flow()
         self.flow_now = flow
         best = self.best(flow)
@@ -398,7 +398,7 @@ class Medium:
     def moment(self, heard):
         """Places of the world heard at once, each (place, symbol), in the order of the places: every one reads the medium as the
         moment began, their changes meet at its end in that order, and then each wave moves on. One place is one step. Returns
-        what each would have said, with the world's symbol's flow and the flow of what it would have said."""
+        for each what it would have said, the world's symbol's flow and the flow of what it would have said."""
         if self.spent:
             self.restore()
         here, plans, out = self.here, [], []
@@ -437,7 +437,7 @@ class Medium:
             self.moved(y)
         self.enter(here)
         self.heard_flow, self.most_flow = out[-1][1], out[-1][2]
-        return [o[0] for o in out] if len(out) > 1 else [out[0][0]]
+        return out
 
     def moved(self, y):
         """One hop on: what is active becomes what was, port y fires the faces, and what was lent for the moment is spent."""

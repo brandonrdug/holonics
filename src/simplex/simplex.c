@@ -723,7 +723,10 @@ void simplex_stretch(Simplex *s, size_t span) {
 
 void simplex_enter(Simplex *s, size_t k) {
     if (k == s->here) return;
-    if (s->laid.card) refuse("a place entered while the medium is laid on the card");
+    if (s->laid.card) { /* the waves are on the card: only what is lent next goes to the place */
+        s->here = k;
+        return;
+    }
     size_t top = sum(k > s->here ? k : s->here, 1, "a place");
     if (top > s->n_waves) {
         s->waves = room_for(s->waves, &s->waves_cap, top, sizeof *s->waves);
@@ -877,11 +880,21 @@ static size_t stretch_place(const Simplex *s) { return s->chain_len - 1; } /* th
 
 /* ---- what the level above lends ----------------------------------------------------------------------------------------- */
 
+static void lent_tubes_laid(Simplex *s, size_t n);
+static void lend_laid(Simplex *s, size_t j, const size_t *port, const size_t *mass, size_t n);
+
 void simplex_lend(Simplex *s, size_t j, const size_t *port, const size_t *mass, size_t n) {
     if (j >= s->n_lent_tubes) {
-        s->lent_tubes = room_for(s->lent_tubes, &s->lent_tubes_cap, j + 1, sizeof *s->lent_tubes);
-        memset(s->lent_tubes + s->n_lent_tubes, 0, (j + 1 - s->n_lent_tubes) * sizeof *s->lent_tubes);
-        s->n_lent_tubes = j + 1;
+        if (s->laid.card) lent_tubes_laid(s, j + 1);
+        else {
+            s->lent_tubes = room_for(s->lent_tubes, &s->lent_tubes_cap, j + 1, sizeof *s->lent_tubes);
+            memset(s->lent_tubes + s->n_lent_tubes, 0, (j + 1 - s->n_lent_tubes) * sizeof *s->lent_tubes);
+            s->n_lent_tubes = j + 1;
+        }
+    }
+    if (s->laid.card) {
+        lend_laid(s, j, port, mass, n);
+        return;
     }
     meet_tubes(s);
     Lent *l = &s->lent[j];
@@ -1311,6 +1324,63 @@ static void tubes_up(Simplex *s) {
     free(t);
 }
 
+/* The lent junctions' tubes: from the card into the cores' rows, and (n, at least those there are) laid on the card again. */
+static void lent_tubes_down(Simplex *s) {
+    MomentOps *o = &s->laid.o;
+    if (!o->lent_room) return;
+    size_t cells = product(s->n_lent_tubes, SPAN_PLACES + 1, "the lent tubes"), *t = nought(cells << 1, sizeof *t);
+    card_get(s->laid.card, t, o->lent_tube, words(cells << 1));
+    for (size_t c = 0; c < cells; c++) s->lent_tubes[c / (SPAN_PLACES + 1)][c % (SPAN_PLACES + 1)] = (Tube){t[c << 1], t[(c << 1) + 1]};
+    free(t);
+}
+
+static void lent_tubes_laid(Simplex *s, size_t n) {
+    Laid *L = &s->laid;
+    MomentOps *o = &L->o;
+    if (n <= o->lent_room && n <= s->n_lent_tubes) return;
+    lent_tubes_down(s);
+    if (n > s->n_lent_tubes) {
+        s->lent_tubes = room_for(s->lent_tubes, &s->lent_tubes_cap, n, sizeof *s->lent_tubes);
+        memset(s->lent_tubes + s->n_lent_tubes, 0, (n - s->n_lent_tubes) * sizeof *s->lent_tubes);
+        s->n_lent_tubes = n;
+    }
+    if (o->lent_room) card_free(L->card, o->lent_tube);
+    o->lent_room = room_past(s->n_lent_tubes);
+    size_t cells = product(o->lent_room, SPAN_PLACES + 1, "the lent tubes"), *t = nought(cells << 1, sizeof *t);
+    for (size_t c = 0; c < s->n_lent_tubes * (SPAN_PLACES + 1); c++) {
+        const Tube *tb = &s->lent_tubes[c / (SPAN_PLACES + 1)][c % (SPAN_PLACES + 1)];
+        t[c << 1] = tb->carried, t[(c << 1) + 1] = tb->missed;
+    }
+    o->lent_tube = card_alloc(L->card, words(cells << 1));
+    card_put(L->card, o->lent_tube, t, words(cells << 1));
+    free(t);
+}
+
+/* A junction lent to the place she is at, for the next moment: its ports in their order and their running masses. */
+static void lend_laid(Simplex *s, size_t j, const size_t *port, const size_t *mass, size_t n) {
+    Laid *L = &s->laid;
+    size_t len = 0, total = 0;
+    for (size_t i = 0; i < n; i++) len += mass[i] != 0;
+    if (!len) return;
+    L->lend = room_for(L->lend, &L->lend_cap, product(L->n_lend + 1, J_WORDS, "what is lent"), sizeof *L->lend);
+    L->lend_w = room_for(L->lend_w, &L->lend_w_cap, sum(L->n_lend_w, (len << 1) + 1, "what is lent"), sizeof *L->lend_w);
+    size_t *r = L->lend + L->n_lend++ * J_WORDS, *pw = L->lend_w + L->n_lend_w, *mw = pw + len, k = 0;
+    memset(r, 0, J_WORDS * sizeof *r);
+    r[J_PLACE] = s->here, r[J_TUBE] = j, r[J_LEN] = len, r[J_OFF] = L->n_lend_w;
+    for (size_t i = 0; i < n; i++) { /* in the ports' order, as every junction deals them */
+        if (!mass[i]) continue;
+        size_t at = k++;
+        for (; at && pw[at - 1] > port[i]; at--) pw[at] = pw[at - 1], mw[at] = mw[at - 1];
+        pw[at] = port[i], mw[at] = mass[i];
+    }
+    for (size_t i = 0; i < len; i++) {
+        size_t m = mw[i];
+        mw[i] = total, total = sum(total, m, "a lent mass");
+    }
+    mw[len] = total, r[J_TOTAL] = total;
+    L->n_lend_w += (len << 1) + 1;
+}
+
 /* Room on the card for P places of `cap` active vertices each, what they held kept (from the card, or first from the cores). */
 static void places_room(Simplex *s, size_t P, size_t cap) {
     Laid *L = &s->laid;
@@ -1385,6 +1455,8 @@ static void laid_free(Simplex *s) {
     card_wait(L->card);
     for (size_t k = 0; k < S_SPANS; k++) card_unspan(L->card, L->span[k]);
     card_free(L->card, L->o.tube), card_free(L->card, L->o.lists);
+    if (L->o.lent_room) card_free(L->card, L->o.lent_tube);
+    free(L->lend), free(L->lend_w), free(L->lend_h);
     if (L->places) card_free(L->card, L->at_places);
     if (L->lanes) card_free(L->card, L->at_lanes), card_unhost(L->card, L->h);
     Card *loaded = L->loaded;
@@ -1396,7 +1468,7 @@ static void lay(Simplex *s, Card *card) {
     MomentOps *o = &L->o;
     restore(s);
     if (!ground_in_order(s)) refuse("the medium laid on the card with its ground out of order");
-    if (s->n_lent_tubes || s->n_stretch_tubes) refuse("the medium laid on the card with a junction lent or a stretch");
+    if (s->n_stretch_tubes) refuse("the medium laid on the card with a stretch");
     L->card = card;
     for (size_t k = 0; k < S_SPANS; k++) L->span[k] = card_span(card), L->held[k] = 0;
     o->vx = L->span[S_VX], o->ex = L->span[S_EX], o->fx = L->span[S_FX], o->tally = L->span[S_TALLY];
@@ -1430,7 +1502,7 @@ static void lay(Simplex *s, Card *card) {
     span_holds(L, S_GSUMS, gl), span_holds(L, S_PORT_V, s->n_ports);
     if (gl) card_put(card, o->gsums, s->ground_sums, words(gl));
     if (s->n_ports) card_put(card, o->port_v, s->port_v, words(s->n_ports));
-    tubes_up(s);
+    tubes_up(s), lent_tubes_laid(s, s->n_lent_tubes);
     size_t widest = s->act_len > s->prev_len ? s->act_len : s->prev_len, P = s->here + 1 > s->n_waves ? s->here + 1 : s->n_waves;
     for (size_t k = 0; k < s->n_waves; k++) {
         if (s->waves[k].act_len > widest) widest = s->waves[k].act_len;
@@ -1482,7 +1554,7 @@ static void take_back(Simplex *s) {
     size_t gl = vf(s, s->ground, V_EDGE_LEN);
     s->ground_sums = room_for(s->ground_sums, &s->ground_sums_cap, gl, sizeof *s->ground_sums);
     if (gl) card_get(card, s->ground_sums, o->gsums, words(gl));
-    tubes_down(s);
+    tubes_down(s), lent_tubes_down(s);
     size_t P = L->places, cap = o->cap, *act = nought(P * cap, sizeof *act), *prev = nought(P * cap, sizeof *prev);
     size_t *alen = nought(P, sizeof *alen), *plen = nought(P, sizeof *plen);
     card_get(card, act, o->act, words(P * cap)), card_get(card, prev, o->prev, words(P * cap));
@@ -1560,7 +1632,23 @@ static void moment_laid(Simplex *s, size_t n, const size_t *place, const size_t 
     }
     if (tube_side(L->most_n) > o->tube_p || tube_side(sum(L->deepest, 1, "a depth")) > o->tube_d || s->n_ports >= o->tube_t)
         tubes_down(s), card_free(card, o->tube), tubes_up(s);
-    o->places = n, o->np = np, o->ports = s->n_ports, o->n_v = s->n_v;
+    o->places = n, o->np = np, o->ports = s->n_ports, o->n_v = s->n_v, o->n_lent = L->n_lend;
+    if (L->n_lend) { /* what is lent, a lane's junctions after another's */
+        size_t R = L->n_lend, W = L->n_lend_w, all = sum(sum(n << 1, product(R, J_WORDS, "what is lent"), "what is lent"), W, "what is lent");
+        L->lend_h = room_for(L->lend_h, &L->lend_h_cap, all, sizeof *L->lend_h);
+        size_t *off = L->lend_h, *cnt = off + n, r = 0;
+        for (size_t i = 0; i < n; i++) {
+            off[i] = r;
+            while (r < R && L->lend[r * J_WORDS + J_PLACE] == place[i]) r++;
+            cnt[i] = r - off[i];
+        }
+        if (r < R) refuse("a junction lent to a place out of the moment's order");
+        memcpy(cnt + n, L->lend, R * J_WORDS * sizeof *L->lend), memcpy(cnt + n + R * J_WORDS, L->lend_w, W * sizeof *L->lend_w);
+        span_holds(L, S_LENT, all), card_put(card, L->span[S_LENT], L->lend_h, words(all));
+        o->lent_off = L->span[S_LENT], o->lent_n = o->lent_off + words(n), o->lent = o->lent_n + words(n);
+        o->lent_w = o->lent + words(R * J_WORDS);
+        L->n_lend = L->n_lend_w = 0; /* lent for one moment */
+    }
     card_send(card, o->y, h, words(n << 1));
     o->stride = (size_t)1 << (places_of(n) >> 1); /* the ranking's blocks: about as many as the lanes in each */
     laid_run(s, "simplex_moment_path", n), laid_run(s, "simplex_moment_deal", product(n, o->cap + 1, "the lanes"));

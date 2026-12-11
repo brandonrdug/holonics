@@ -19,6 +19,12 @@ class Level:
         self.parent, self.sym, self.child, self.unit = [None], [None], [{}], [None]   # node 0: the empty run
         self.unit_node = []
         self.at = self.held = self.cuts = self.stretched = 0
+        self.places = {}                            # each place's run and certainty while another's are the level's
+
+    def enter(self, here, k):
+        self.places[here] = (self.at, self.held)
+        self.at, self.held = self.places.pop(k, (0, 0))
+        self.m.enter(k)
 
     def node_past(self, at, sym):
         if sym not in self.child[at]:
@@ -46,6 +52,19 @@ class Holarchy:
         self.hold = Hold()                          # a class held across a stretch of the units the level above hears
         self.writing, self.held, self.written, self.prompt_at = False, 0, 0, 0
         self.lending = []                           # [span, the count on each run of level 0]: level 1's last units, laid down
+        self.here, self.places = 0, {}              # the place she hears and writes from; the others' lendings and prompts
+
+    def enter(self, k):
+        """Place k becomes the one she hears and writes from: its run, certainty and wave at every level, its units and what level 1
+        lends it."""
+        if k == self.here:
+            return
+        for L in self.lv:
+            L.enter(self.here, k)
+        self.hold.enter(k)
+        self.places[self.here] = (self.lending, self.prompt_at)
+        self.lending, self.prompt_at = self.places.pop(k, ([], 0))
+        self.here = k
 
     def lay(self, count, u, d):
         L, at = self.lv[0], self.lv[0].unit_node[u]
@@ -84,29 +103,42 @@ class Holarchy:
                 L.m.lend(j, mass)
 
     def hear(self, sym, k=0):
+        self.moment([(self.here, sym)], k)
+
+    def moment(self, heard, k=0):
+        """Places of the world heard at once at level k, each (place, symbol), the places in order: level 0's each laid what level 1
+        lends it, level 1's each heard into the hold; the level hears them in one moment, and the places whose certainty halved cut
+        a unit, those units the next moment of the level above."""
+        here, L = self.here, self.lv[k]
         if k == 0:
             self.writing = False
-        elif k == 1:
-            self.hold.hear(sym)
-            self.lend_heard()
-        L = self.lv[k]
-        if k == 0 and len(self.lv) > 1:
-            self.lend_down()
+        for p, sym in heard:
+            self.enter(p)
+            if k == 1:
+                self.hold.hear(sym)
+                self.lend_heard()
+            if k == 0 and len(self.lv) > 1:
+                self.lend_down()
         if k:                                       # above the bottom, stretches of 4, 16, 64, ... while two are heard
             span = L.stretched * 4 if L.stretched else 4
             while 2 * span <= L.m.steps + 1:
                 L.m.add_stretch(span)
                 L.stretched, span = span, span * 4
-        L.m.step(sym)
-        mx = L.m.most_flow
-        if L.at and mx < L.held - (L.held >> 1):
-            u = L.unit_of()
-            L.at = 0
-            L.cuts += 1
-            if k + 1 < len(self.lv):
-                self.hear(u, k + 1)
-        L.at = L.node_past(L.at, sym)
-        L.held = mx
+        out = L.m.moment(heard)
+        cut = []
+        for (p, _), (_, _, mx) in zip(heard, out):
+            self.enter(p)
+            if L.at and mx < L.held - (L.held >> 1):
+                cut.append((p, L.unit_of()))
+                L.at = 0
+                L.cuts += 1
+        if cut and k + 1 < len(self.lv):
+            self.moment(cut, k + 1)
+        for (p, sym), (_, _, mx) in zip(heard, out):
+            self.enter(p)
+            L.at = L.node_past(L.at, sym)
+            L.held = mx
+        self.enter(here)
 
     def close(self):
         for k in range(len(self.lv) - 1):
@@ -139,7 +171,7 @@ class Holarchy:
         unit in the stretch being written (Hold.bag)."""
         h = self.hold
         if not self.writing:
-            recent = h.seq[self.prompt_at:] if self.prompt_at < len(h.seq) else h.seq[len(h.seq) - h.span:]
+            recent = h.seq[self.prompt_at:] if self.prompt_at < len(h.seq) else h.seq[max(len(h.seq) - h.span, 0):]
             self.writing, self.held, self.written = True, h.begin(recent), 0
         flow = m.flow()
         m.flow_now = flow
@@ -211,7 +243,7 @@ def world():
     print(f"write prompt='the dog ' wrote='{''.join(chr(c) for c in wrote[:120])}'")
 
 
-def voices():
+def two_voices():
     """Two voices, in runs of three paragraphs of eight sentences. A sentence is the voice's ("i fed my cat." or "she fed her cat.")
     when a golden-section rotor (neighbouring Fibonacci numbers) is a multiple of three, and otherwise one both voices say ("the
     cow ran."), so the voice is not in the nearest past of most sentences: it holds across the paragraphs alone."""
@@ -226,6 +258,11 @@ def voices():
         for i in range(8):
             g = (8 * b + i) * lo // hi
             text += f"{both[(g + i) % 4]} " if g % 3 else f"{subject} {verbs[g % 4]} {own} {things[(8 * b + i + g) % 4]}. "
+    return text
+
+
+def voices():
+    text = two_voices()
     h = Holarchy(2)
     for ch in text:
         h.hear(ord(ch))
@@ -246,6 +283,49 @@ def voices():
         print(f"voices prompt='{prompt}' held={h.held} wrote='{''.join(chr(c) for c in wrote[:200])}'")
 
 
+def places():
+    """The three laps of the world as three places heard at once, a moment a letter, each level hearing the units its places cut in
+    the next; then the second place written from."""
+    h = Holarchy(2)
+    texts = [lap(37), lap(21), lap(13)]
+    for t in range(max(len(x) for x in texts)):
+        h.moment([(k, ord(x[t])) for k, x in enumerate(texts) if t < len(x)])
+    h.enter(1)
+    h.reset()
+    for ch in "the dog ":
+        h.hear(ord(ch))
+    h.close()
+    wrote = []
+    while len(wrote) < 120:
+        w = h.write()
+        if not w:
+            break
+        wrote += w
+    print(f"places heard={sum(map(len, texts))} L0_units={len(h.lv[0].unit_node)} L1_symbols={len(h.lv[1].m.port_sym)} "
+          f"L1_units={len(h.lv[1].unit_node)} wrote='{''.join(chr(c) for c in wrote[:120])}'")
+    text = two_voices()                     # the two voices' text in three places: the hold's stretches are each place's own
+    third = len(text) // 3
+    texts = [text[:third], text[third:2 * third], text[2 * third:]]
+    h = Holarchy(2)
+    for t in range(max(len(x) for x in texts)):
+        h.moment([(k, ord(x[t])) for k, x in enumerate(texts) if t < len(x)])
+    t = h.hold
+    print(f"places voices L1_symbols={len(h.lv[1].m.port_sym)} span={t.span} classes={len(t.leaves)} "
+          f"trans={','.join(' '.join(map(str, r)) for r in t.trans)}")
+    h.reset()
+    for ch in "she fed her cat. ":
+        h.hear(ord(ch))
+    h.close()
+    wrote = []
+    while len(wrote) < 200:
+        w = h.write()
+        if not w:
+            break
+        wrote += w
+    print(f"places voices held={h.held} wrote='{''.join(chr(c) for c in wrote[:200])}'")
+
+
 if __name__ == "__main__":
     world()
     voices()
+    places()

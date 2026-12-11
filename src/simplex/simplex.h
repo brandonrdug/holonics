@@ -137,11 +137,15 @@ typedef struct { size_t said, flow, most; } Heard;
  * faces' pools as runs (a run's room the least Fibonacci number at or above its length, as on the cores), each edge and face two words,
  * a depth's tallies two, the tubes a table by the places of a junction's counts, of its top successor's and of its depth, and its
  * successors, and the ground's running sums. Each place keeps its active and previous vertices there; what a place hears and what it
- * changes are kept a lane a place until its changes meet. */
+ * changes are kept a lane a place until its changes meet. What the level above lends a place for the moment is sent with it, a
+ * junction a record and its ports and running masses after, and the lent junctions' tubes lie in a table of their own. */
 enum { M_DEPTH, M_LAST, M_N, M_TOP, M_EDGES, M_EDGE_LEN, M_FACES, M_FACE_LEN, M_ASKED, M_FACES_ASKED, M_MARK, M_FIELDS };
 enum { H_FLOW, H_LO, H_BEST, H_MOST, H_WORDS };              /* what a place heard */
 enum { C_TUBE, C_CARRIED, C_MISSED, C_WORDS };              /* a tube's credit */
-enum { S_VX, S_EX, S_FX, S_TALLY, S_GSUMS, S_PORT_V, S_SPANS }; /* the arrays that grow where they lie */
+enum { S_VX, S_EX, S_FX, S_TALLY, S_GSUMS, S_PORT_V, S_LENT, S_SPANS }; /* the arrays that grow where they lie */
+enum { J_PLACE, J_TUBE, J_LEN, J_TOTAL, J_OFF, J_HELD, J_SHIFT, J_Y, J_LO, J_CREDIT, J_CARRIED, J_MISSED, J_WORDS }; /* a lent
+       * junction: its place, tube, ports and mass, where its ports lie; what it holds of the wave, gives the world's symbol, gives
+       * the ports below it, and its tube's credit */
 enum { L_REQ, L_ETOUCH, L_FTOUCH, L_TOUCHED, L_BORN, L_NEED_E, L_NEED_F, /* a moment's lists and needs, emptied as it begins */
        L_DEEPEST, L_WIDEST, L_USED_E, L_USED_F, L_WORDS };     /* the deepest vertex, the most active a place has had, the pools' use */
 typedef struct {
@@ -160,6 +164,9 @@ typedef struct {
     size_t credit, n_credit, counted, n_counted, u0, u1; /* each lane's changes: credits, returning contexts, what it divides */
     size_t next, rv, ry, rp, fnext, lists, touched; /* the edges asked for (vertex, port, lane) and the faces, listed a vertex */
     size_t creator, rank, rank_to, vid;             /* a new face's maker, ranked, and its vertex */
+    size_t n_lent, lent_off, lent_n, lent, lent_w;  /* what is lent this moment: how many junctions, each lane's first and how
+                                                     * many, the junctions, their ports and running masses */
+    size_t lent_tube, lent_room;                    /* the lent junctions' tubes, and the junctions they have room for */
 } MomentOps;
 
 typedef struct {
@@ -172,6 +179,9 @@ typedef struct {
     size_t most_n, widest, deepest, tally_words; /* the most counts a vertex may hold, the most active vertices a place has had,
                                   * the deepest vertex, the tallies laid */
     size_t *h;                   /* the processor's side of what crosses each moment: the ports and places, the lists, the heard */
+    size_t *lend, n_lend, lend_cap; /* what is lent for the next moment, a junction J_WORDS */
+    size_t *lend_w, n_lend_w, lend_w_cap; /* their ports, then their running masses */
+    size_t *lend_h, lend_h_cap;  /* all of it as it goes to the card */
 } Laid;
 
 /* The card's operands for her writing's kernels (simplex.c and simplex.card.c). */

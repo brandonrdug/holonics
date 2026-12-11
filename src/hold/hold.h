@@ -12,7 +12,8 @@
  * symbol whose count varies most from stretch to stretch; the split stands when what the sides score above the class passes one
  * place a stretch, to say its side, and for each paying symbol half the places of the count and one more. The stretch is as long
  * as the split that pays most, trying each length twice the last while two stretches are left; it is chosen again each time what
- * she has heard doubles. Every logarithm is a whole number, log2 to 2^-16 of a place (hold_lg).
+ * she has heard doubles. Every logarithm is a whole number, log2 to 2^-16 of a place (hold_lg). Many places of a world are held
+ * apart: a stretch is one place's, and a class follows another only within a place.
  *
  * Writing holds a class across a stretch: each symbol's drive is tilted by the class's share of it over the ground's, and at a
  * stretch's end the mouth picks the next class by how often each followed the one held, in what she heard. Plain twin: a mixture
@@ -38,7 +39,18 @@ typedef struct {
 } Class;
 
 typedef struct {
-    size_t *seq, n_seq, seq_cap; /* the units heard, in order */
+    size_t *seq, n, cap;
+} HoldPlace;
+
+typedef struct {
+    size_t *seq, n_seq, seq_cap; /* the units heard at the place she is at, in order */
+    size_t here;                 /* that place */
+    HoldPlace *place;            /* every other place's units */
+    size_t n_place, place_cap;
+    size_t heard;                /* every place's units together */
+    size_t *flat, n_flat, flat_cap, region; /* while the classes grow, each place's units in a region of its own, the places in
+                                             * order, the region the least power of two that holds the longest */
+    size_t *lens, n_regions, lens_cap;      /* how many units each region holds */
     size_t n_sym;                /* every symbol heard is below it */
     size_t span;                 /* the stretch a class is held across: nought while no split pays */
     Class *cls;
@@ -52,6 +64,7 @@ typedef struct {
 void hold_init(Hold *h);
 void hold_free(Hold *h);
 void hold_hear(Hold *h, size_t sym);
+void hold_enter(Hold *h, size_t k); /* place k's units become the ones she hears and writes after */
 
 void hold_card(Hold *h, Card *card); /* the growth on the card, its kernels loaded: the same classes as on the cores */
 

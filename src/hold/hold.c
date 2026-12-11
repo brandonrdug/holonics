@@ -31,7 +31,9 @@ static void classes_free(Hold *h) {
 
 void hold_free(Hold *h) {
     classes_free(h);
-    free(h->seq);
+    free(h->seq), free(h->flat), free(h->lens);
+    for (size_t k = 0; k < h->n_place; k++) free(h->place[k].seq);
+    free(h->place);
     memset(h, 0, sizeof *h);
 }
 
@@ -70,7 +72,7 @@ static void count_rows(const Hold *h, const size_t *rows, size_t n_rows, size_t 
     for (size_t j = 0; j < n_sy; j++) n[sy[j]] = 0;
     for (size_t i = 0; i < n_rows; i++)
         if (!side || side[i] == want)
-            for (size_t t = rows[i] * span; t < (rows[i] + 1) * span; t++) n[h->seq[t]]++;
+            for (size_t t = rows[i] * span; t < (rows[i] + 1) * span; t++) n[h->flat[t]]++;
 }
 
 /* Each symbol's log ratio for one side, and the rest's: the side's share (one count spread by the class's shares) over the class's. */
@@ -118,7 +120,7 @@ static bool sides(const Hold *h, const size_t *rows, size_t n_rows, size_t span,
     side_tilt(x->n, N, x->nr, NR, x->pay, x->wr, sy, n_sy);
     for (size_t i = 0; i < n_rows; i++) {
         x->scl[i] = x->scr[i] = (Ratio){0, 0};
-        for (size_t t = rows[i] * span; t < (rows[i] + 1) * span; t++) ratio_add(&x->scl[i], x->wl[h->seq[t]]), ratio_add(&x->scr[i], x->wr[h->seq[t]]);
+        for (size_t t = rows[i] * span; t < (rows[i] + 1) * span; t++) ratio_add(&x->scl[i], x->wl[h->flat[t]]), ratio_add(&x->scr[i], x->wr[h->flat[t]]);
     }
     return true;
 }
@@ -135,9 +137,9 @@ static void fission(const Hold *h, const size_t *rows, size_t n_rows, size_t spa
     bool *side = nought(n_rows, sizeof *side), *moved = nought(n_rows, sizeof *moved);
     count_rows(h, rows, n_rows, span, NULL, true, x.n, sy, n_sy);
     for (size_t i = 0; i < n_rows; i++) { /* each stretch's squared counts, for how much each symbol varies */
-        for (size_t t = rows[i] * span; t < (rows[i] + 1) * span; t++) x.one[h->seq[t]]++;
+        for (size_t t = rows[i] * span; t < (rows[i] + 1) * span; t++) x.one[h->flat[t]]++;
         for (size_t t = rows[i] * span; t < (rows[i] + 1) * span; t++)
-            if (x.one[h->seq[t]]) x.sq[h->seq[t]] = hold_sum(x.sq[h->seq[t]], hold_product(x.one[h->seq[t]], x.one[h->seq[t]], "a square"), "a square"), x.one[h->seq[t]] = 0;
+            if (x.one[h->flat[t]]) x.sq[h->flat[t]] = hold_sum(x.sq[h->flat[t]], hold_product(x.one[h->flat[t]], x.one[h->flat[t]], "a square"), "a square"), x.one[h->flat[t]] = 0;
     }
     size_t k = NONE, best = 0; /* the seed: the symbol whose count varies most from stretch to stretch, not for its count but in it,
                                 * so the first sides each hold many stretches and many symbols can pay on them */
@@ -149,7 +151,7 @@ static void fission(const Hold *h, const size_t *rows, size_t n_rows, size_t spa
     }
     for (size_t i = 0; i < n_rows; i++) {
         size_t c = 0;
-        for (size_t t = rows[i] * span; t < (rows[i] + 1) * span; t++) c += h->seq[t] == k;
+        for (size_t t = rows[i] * span; t < (rows[i] + 1) * span; t++) c += h->flat[t] == k;
         side[i] = hold_product(c, n_rows, "a seed") > x.n[k];
     }
     size_t n_pay = 0;
@@ -211,6 +213,42 @@ static void fission(const Hold *h, const size_t *rows, size_t n_rows, size_t spa
     free(side);
 }
 
+/* Each place's whole stretches of span units, the places in order and each place's in its own: their rows in the flat units, into
+ * rows (or, rows null, only counted); returns how many. */
+static size_t stretches(const Hold *h, size_t span, size_t *rows) {
+    size_t n = 0;
+    for (size_t q = 0; q < h->n_regions; q++)
+        for (size_t j = 0; j < h->lens[q] / span; j++) {
+            if (rows) rows[n] = q * (h->region / span) + j;
+            n++;
+        }
+    return n;
+}
+
+static const size_t *units_of(const Hold *h, size_t k, size_t *n) {
+    if (k == h->here) return *n = h->n_seq, h->seq;
+    return *n = k < h->n_place ? h->place[k].n : 0, k < h->n_place ? h->place[k].seq : NULL;
+}
+
+static void lay_flat(Hold *h) { /* each place's units in a region of its own, a stretch of every length never across two */
+    size_t places = h->n_place > h->here ? h->n_place : h->here + 1, longest = 0, n, q = 0;
+    for (size_t k = 0; k < places; k++)
+        if (units_of(h, k, &n), n > longest) longest = n;
+    for (h->region = 1; h->region < longest;) h->region <<= 1;
+    for (size_t k = 0; k < places; k++) q += (units_of(h, k, &n), n) != 0;
+    h->n_regions = q, h->n_flat = hold_product(q, h->region, "the units laid out");
+    h->flat = room_for(h->flat, &h->flat_cap, h->n_flat ? h->n_flat : 1, sizeof *h->flat);
+    h->lens = room_for(h->lens, &h->lens_cap, q ? q : 1, sizeof *h->lens);
+    q = 0;
+    for (size_t k = 0; k < places; k++) {
+        const size_t *u = units_of(h, k, &n);
+        if (!n) continue;
+        size_t *at = h->flat + q * h->region;
+        memcpy(at, u, n * sizeof *at), memset(at + n, 0, (h->region - n) * sizeof *at);
+        h->lens[q++] = n;
+    }
+}
+
 /* Every span is tried at once, a span on each core: each with its own scratch, its classes kept by the span, so which core tried
  * which span changes nothing. */
 typedef struct {
@@ -222,14 +260,15 @@ static void try_spans(void *ctx, size_t core, size_t from, size_t to) {
     (void)core;
     const Spans *g = ctx;
     const Hold *h = g->h;
-    size_t n = h->n_seq, S = h->n_sym;
+    size_t S = h->n_sym;
     Scratch x = {nought(S, sizeof(size_t)), nought(S, sizeof(size_t)), nought(S, sizeof(size_t)), nought(S, sizeof(size_t)),
                  nought(S, sizeof(size_t)), nought(S, sizeof(bool)), nought(S, sizeof(Ratio)), nought(S, sizeof(Ratio)), NULL, NULL};
     size_t *sy = nought(S, sizeof *sy);
     for (size_t i = from; i < to; i++) {
-        size_t span = (size_t)1 << (i + 1), n_rows = n / span, *rows = nought(n_rows, sizeof *rows), n_sy = 0;
-        for (size_t r = 0; r < n_rows; r++) rows[r] = r;
-        for (size_t t = 0; t < n_rows * span; t++) x.one[h->seq[t]] = 1;
+        size_t span = (size_t)1 << (i + 1), n_rows = stretches(h, span, NULL), *rows = nought(n_rows, sizeof *rows), n_sy = 0;
+        (void)stretches(h, span, rows);
+        for (size_t r = 0; r < n_rows; r++)
+            for (size_t t = rows[r] * span; t < (rows[r] + 1) * span; t++) x.one[h->flat[t]] = 1;
         for (size_t a = 0; a < S; a++)
             if (x.one[a]) sy[n_sy++] = a, x.one[a] = 0;
         fission(h, rows, n_rows, span, NULL, 0, sy, n_sy, &x, &g->by_span[i]);
@@ -388,11 +427,11 @@ static void lengths_free(Card *c, Lengths l) { card_free(c, l.sym), card_free(c,
 
 /* Every length on the card, one after another: a length's stretches are the merges of the last length's neighbours. */
 static void spans_on_card(const Hold *h, Leaves *by_span, size_t n_spans, const size_t *sy, size_t n_sy) {
-    size_t n = h->n_seq, S = h->n_sym;
+    size_t n = h->n_flat, S = h->n_sym;
     OnCard g = {.c = h->card};
     Card *c = h->card;
     HoldOps *o = &g.o;
-    o->seq = card_alloc(c, n * sizeof(size_t)), card_put(c, o->seq, h->seq, n * sizeof(size_t));
+    o->seq = card_alloc(c, n * sizeof(size_t)), card_put(c, o->seq, h->flat, n * sizeof(size_t));
     Lengths one = lengths_alloc(c, n), other = lengths_alloc(c, n), *cur = &one, *next = &other;
     o->red = card_alloc(c, sizeof g.red);
     o->rows = card_alloc(c, (n >> 1) * sizeof(size_t)), o->side = card_alloc(c, n >> 1);
@@ -411,17 +450,17 @@ static void spans_on_card(const Hold *h, Leaves *by_span, size_t n_spans, const 
     o->sym2 = cur->sym, o->cnt2 = cur->cnt, o->len2 = cur->len, o->n_rows = n;
     launch(&g, "hold_first", n);
     for (size_t i = 0; i < n_spans; i++) {
-        size_t span = (size_t)1 << (i + 1), n_rows = n / span, *rows = nought(n_rows, sizeof *rows);
+        size_t span = (size_t)1 << (i + 1), n_rows = stretches(h, span, NULL), *rows = nought(n_rows, sizeof *rows);
         o->sym = cur->sym, o->cnt = cur->cnt, o->len = cur->len, o->cap = span >> 1;
-        o->sym2 = next->sym, o->cnt2 = next->cnt, o->len2 = next->len, o->n_rows = n_rows;
+        o->sym2 = next->sym, o->cnt2 = next->cnt, o->len2 = next->len, o->n_rows = n / span;
         size_t wide[HOLD_REDUCED] = {0};
         reduced(&g, wide);
-        launch(&g, "hold_merge", n_rows);
+        launch(&g, "hold_merge", n / span); /* every place's stretches, whole or not: the next length's halves */
         reduced(&g, NULL);
         Lengths *was = cur;
         cur = next, next = was;
         o->sym = cur->sym, o->cnt = cur->cnt, o->len = cur->len, o->cap = span, o->width = g.red[HOLD_WIDTH];
-        for (size_t r = 0; r < n_rows; r++) rows[r] = r;
+        (void)stretches(h, span, rows);
         fission_on_card(&g, rows, n_rows, span, NULL, 0, sy, n_sy, &by_span[i]);
         free(rows);
     }
@@ -439,13 +478,16 @@ void hold_card(Hold *h, Card *card) {
 }
 
 static void grow(Hold *h) {
-    size_t n = h->n_seq, best_span = 0, S = h->n_sym, n_spans = 0;
-    for (size_t span = 1; (span <<= 1) <= n >> 1;) n_spans++; /* a stretch of more than one unit, and two stretches or more */
+    lay_flat(h);
+    size_t n = h->n_flat, best_span = 0, S = h->n_sym, n_spans = 0;
+    for (size_t span = 1 + 1; stretches(h, span, NULL) > 1; span <<= 1) n_spans++; /* a stretch of more than one unit, and two
+                                                                                     * stretches or more */
     Spans tried = {h, nought(n_spans ? n_spans : 1, sizeof(Leaves))};
     if (h->card && n_spans) {
         size_t *sy = nought(S, sizeof *sy), n_sy = 0;
         bool *seen = nought(S, sizeof *seen);
-        for (size_t t = 0; t < n; t++) seen[h->seq[t]] = true;
+        for (size_t q = 0; q < h->n_regions; q++)
+            for (size_t t = q * h->region; t < q * h->region + h->lens[q]; t++) seen[h->flat[t]] = true;
         for (size_t a = 0; a < S; a++)
             if (seen[a]) sy[n_sy++] = a;
         spans_on_card(h, tried.by_span, n_spans, sy, n_sy);
@@ -461,16 +503,18 @@ static void grow(Hold *h) {
         leaves_free(&best);
         return;
     }
-    size_t span = best_span, n_rows = n / span, G = n_rows * span;
-    size_t *g = nought(S, sizeof *g), *c = nought(S, sizeof *c), *of = nought(n_rows, sizeof *of);
-    for (size_t t = 0; t < G; t++) g[h->seq[t]]++;
+    size_t span = best_span, n_rows = stretches(h, span, NULL), G = n_rows * span, per = h->region / span;
+    size_t *g = nought(S, sizeof *g), *c = nought(S, sizeof *c), *of = nought(n / span, sizeof *of), *rows = nought(n_rows, sizeof *rows);
+    (void)stretches(h, span, rows);
+    for (size_t r = 0; r < n_rows; r++)
+        for (size_t t = rows[r] * span; t < (rows[r] + 1) * span; t++) g[h->flat[t]]++;
     h->span = span, h->surplus = best.surplus, h->n_cls = best.n;
     h->cls = nought(best.n, sizeof *h->cls), h->trans = nought(best.n * best.n, sizeof *h->trans);
     for (size_t i = 0; i < best.n; i++) {
         Leaf *f = &best.leaf[i];
         for (size_t r = 0; r < f->n_rows; r++) {
             of[f->rows[r]] = i;
-            for (size_t t = f->rows[r] * span; t < (f->rows[r] + 1) * span; t++) c[h->seq[t]]++;
+            for (size_t t = f->rows[r] * span; t < (f->rows[r] + 1) * span; t++) c[h->flat[t]]++;
         }
         size_t Nc = f->n_rows * span, rg = G, rc = Nc;
         Class *k = &h->cls[i];
@@ -489,10 +533,11 @@ static void grow(Hold *h) {
         k->rest_den = rg ? hold_product(Nc + 1, rg, "a tilt") : 1;
         k->unit = hold_product(Nc + 1, G, "a tilt");
         for (size_t r = 0; r < f->n_rows; r++) /* nought again, for the next class */
-            for (size_t t = f->rows[r] * span; t < (f->rows[r] + 1) * span; t++) c[h->seq[t]] = 0;
+            for (size_t t = f->rows[r] * span; t < (f->rows[r] + 1) * span; t++) c[h->flat[t]] = 0;
     }
-    for (size_t s = 0; s + 1 < n_rows; s++) h->trans[of[s] * h->n_cls + of[s + 1]]++;
-    free(g), free(c), free(of);
+    for (size_t r = 0; r + 1 < n_rows; r++) /* a class follows another within a place */
+        if (rows[r] / per == rows[r + 1] / per) h->trans[of[rows[r]] * h->n_cls + of[rows[r + 1]]]++;
+    free(g), free(c), free(of), free(rows);
     leaves_free(&best);
 }
 
@@ -500,8 +545,22 @@ void hold_hear(Hold *h, size_t sym) {
     h->seq = room_for(h->seq, &h->seq_cap, h->n_seq + 1, sizeof *h->seq);
     h->seq[h->n_seq++] = sym;
     if (sym >= h->n_sym) h->n_sym = sym + 1;
-    size_t n = h->n_seq;
+    size_t n = ++h->heard;
     if (!(n & (n - 1))) grow(h); /* each time what she heard doubles */
+}
+
+void hold_enter(Hold *h, size_t k) {
+    if (k == h->here) return;
+    size_t most = (k > h->here ? k : h->here) + 1;
+    if (h->n_place < most) {
+        h->place = room_for(h->place, &h->place_cap, most, sizeof *h->place);
+        memset(h->place + h->n_place, 0, (most - h->n_place) * sizeof *h->place);
+        h->n_place = most;
+    }
+    h->place[h->here] = (HoldPlace){h->seq, h->n_seq, h->seq_cap};
+    HoldPlace *p = &h->place[k];
+    h->seq = p->seq, h->n_seq = p->n, h->seq_cap = p->cap, *p = (HoldPlace){0};
+    h->here = k;
 }
 
 /* ---- writing --------------------------------------------------------------------------------------------------------------- */

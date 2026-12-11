@@ -39,21 +39,39 @@ def lg(n):
 
 class Hold:
     def __init__(self):
-        self.seq = []
+        self.seqs, self.here = {0: []}, 0          # each place's units; the place she hears and writes from
         self.span, self.leaves, self.trans, self.surplus = 0, [], [], 0
+        self.rows = []
+
+    @property
+    def seq(self):
+        return self.seqs[self.here]
+
+    def enter(self, k):
+        """Place k's units become the ones she hears and writes after."""
+        self.here = k
+        self.seqs.setdefault(k, [])
 
     def hear(self, sym):
         self.seq.append(sym)
-        n = len(self.seq)
+        n = sum(len(q) for q in self.seqs.values())
         if not n & (n - 1):     # each time what she heard doubles
             self.grow()
+
+    def stretches(self, span):
+        """Every place's stretches of span units, the places in order and each place's in its own: where each starts."""
+        return [(p, j * span) for p in sorted(self.seqs) for j in range(len(self.seqs[p]) // span)]
+
+    def units(self, s, span):
+        p, at = self.rows[s]
+        return self.seqs[p][at:at + span]
 
     # ---- the classes ----------------------------------------------------------------------------------------------------
 
     def counts(self, rows, span):
         c = {}
         for s in rows:
-            for a in self.seq[s * span:(s + 1) * span]:
+            for a in self.units(s, span):
                 c[a] = c.get(a, 0) + 1
         return c
 
@@ -75,7 +93,7 @@ class Hold:
         return pay
 
     def score(self, s, span, w, rest):
-        return sum(w.get(a, rest) for a in self.seq[s * span:(s + 1) * span])
+        return sum(w.get(a, rest) for a in self.units(s, span))
 
     def fission(self, rows, span, path):
         """[(rows, path's paying symbols)] for the classes under this one, and the surplus of their splits."""
@@ -130,21 +148,24 @@ class Hold:
         return a + b, gain - cost + sa + sb
 
     def grow(self):
-        n, best = len(self.seq), None
+        best = None
         span = 1
         while True:             # a stretch of more than one unit, and two stretches or more
             span <<= 1
-            if span > n >> 1:
+            self.rows = self.stretches(span)
+            if len(self.rows) < 2:
                 break
-            leaves, surplus = self.fission(list(range(n // span)), span, [])
+            leaves, surplus = self.fission(list(range(len(self.rows))), span, [])
             if best is None or surplus > best[2]:
                 best = (span, leaves, surplus)
         if best is None or best[2] <= 0:
             self.span, self.leaves, self.trans, self.surplus = 0, [], [], 0
             return
         self.span, leaves, self.surplus = best
-        g = self.counts(range(n // self.span), self.span)
-        G = n // self.span * self.span
+        self.rows = self.stretches(self.span)
+        whole = len(self.rows)
+        g = self.counts(range(whole), self.span)
+        G = whole * self.span
         self.leaves = []
         of = {}
         for i, (rows, pay) in enumerate(leaves):
@@ -156,8 +177,9 @@ class Hold:
             for s in rows:
                 of[s] = i
         self.trans = [[0] * len(leaves) for _ in leaves]
-        for s in range(n // self.span - 1):
-            self.trans[of[s]][of[s + 1]] += 1
+        for s in range(whole - 1):          # a class follows another within a place
+            if self.rows[s][0] == self.rows[s + 1][0]:
+                self.trans[of[s]][of[s + 1]] += 1
 
     # ---- writing --------------------------------------------------------------------------------------------------------
 
@@ -216,6 +238,15 @@ def world():
         held = h.next(m, held)
         path.append(held)
     print("hold tilts=%s begin=%d write=%s" % (" | ".join(tilts), path[0], "".join(map(str, path))))
+    h, third = Hold(), len(seq) // 3      # the same world as three places heard at once, a unit of each in turn
+    parts = [seq[:third], seq[third:2 * third], seq[2 * third:]]
+    for t in range(max(map(len, parts))):
+        for k, part in enumerate(parts):
+            if t < len(part):
+                h.enter(k)
+                h.hear(part[t])
+    print("hold places=3 span=%d classes=%d surplus=%d trans=%s" % (h.span, len(h.leaves), h.surplus // ONE,
+                                                                   ",".join(" ".join(map(str, r)) for r in h.trans)))
 
 
 if __name__ == "__main__":

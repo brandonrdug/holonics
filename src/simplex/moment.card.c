@@ -2,7 +2,8 @@
  * medium as the moment began; their changes meet at its end in the places' order, as simplex_moment meets them on the cores: a
  * count added where an edge was, an edge made where none was (once, in the order of the first lane to ask), a face made for each
  * lane's division (its vertex numbered in the order of the first lane to ask), every count after, the tops found again, and each
- * wave moved on. Unfolded, the ground in port order, nothing lent and no stretch. */
+ * wave moved on. What the level above lends a place meets its wave first, as on the cores. Unfolded, the ground in port order, and
+ * no stretch. */
 #include "card/kernel.h"
 #include "simplex/simplex.h"
 
@@ -94,6 +95,55 @@ static bool deal_of(MomentOps o, size_t v, size_t wave, Deal *d) {
 static size_t dealt(Deal d, size_t run) { return times(d.held, run >> d.shift) / (d.total >> d.shift); }
 static size_t owed(Deal d, size_t c) { return times(c, d.den) - d.disc; }
 
+/* ---- what the level above lends a place for the moment ------------------------------------------------------------------- */
+
+static size_t *lent_of(MomentOps o, size_t i) { return o.n_lent ? at(o.lent) + at(o.lent_off)[i] * J_WORDS : NULL; } /* lane i's
+                                                                                                                  * first */
+static size_t lents(MomentOps o, size_t i) { return o.n_lent ? at(o.lent_n)[i] : 0; }
+
+static size_t *lent_cell(MomentOps o, const size_t *l) { /* its tube, by the places of its mass */
+    size_t c = places_of(l[J_TOTAL]);
+    if (l[J_TUBE] >= o.lent_room) CARD_STOP();
+    return at(o.lent_tube) + ((l[J_TUBE] * (SPAN_PLACES + 1) + (c < SPAN_PLACES ? c : SPAN_PLACES)) << 1);
+}
+
+static size_t lent_find(MomentOps o, const size_t *l, size_t p) { /* the first of its ports not below p */
+    const size_t *port = at(o.lent_w) + l[J_OFF];
+    size_t lo = 0, hi = l[J_LEN];
+    while (lo < hi) {
+        size_t mid = lo + ((hi - lo) >> 1);
+        if (port[mid] < p) lo = mid + 1;
+        else hi = mid;
+    }
+    return lo;
+}
+
+static size_t lent_share(MomentOps o, const size_t *l, size_t p) {
+    if (!l[J_HELD]) return 0;
+    const size_t *port = at(o.lent_w) + l[J_OFF], *before = port + l[J_LEN];
+    size_t k = lent_find(o, l, p);
+    if (k == l[J_LEN] || port[k] != p) return 0;
+    Deal d = {l[J_HELD], 1, 0, l[J_TOTAL], l[J_SHIFT]};
+    return dealt(d, before[k + 1]) - dealt(d, before[k]);
+}
+
+/* A lent junction takes of the wave what its tube holds, before the contexts; its part of y's arc's start and its share of y. */
+static void lent_meet(MomentOps o, size_t *l, size_t *wave, size_t y) {
+    size_t K = (size_t)1 << (SPAN_PLACES >> 1 >> 1), t = l[J_TOTAL];
+    l[J_HELD] = l[J_Y] = l[J_LO] = l[J_SHIFT] = 0;
+    if (!t || !*wave) return;
+    const size_t *tb = lent_cell(o, l);
+    size_t all = plus(t, l[J_LEN]), sh = 0, as = 0;
+    while ((t >> sh) >> (SPAN_PLACES >> 1)) sh++;
+    while ((all >> as) >> (SPAN_PLACES >> 1)) as++;
+    size_t first = times(K, t >> as) / (all >> as), hc = plus(tb[0], first), ht = plus(plus(tb[0], tb[1]), K), hs = 0;
+    while ((ht >> hs) >> (SPAN_PLACES >> 1)) hs++;
+    l[J_HELD] = times(*wave, hc >> hs) / (ht >> hs), l[J_SHIFT] = sh;
+    *wave -= l[J_HELD];
+    Deal d = {l[J_HELD], 1, 0, t, sh};
+    l[J_LO] = dealt(d, (at(o.lent_w) + l[J_OFF] + l[J_LEN])[lent_find(o, l, y)]), l[J_Y] = lent_share(o, l, y);
+}
+
 static size_t ground_before(MomentOps o, size_t j) {
     size_t r = 0;
     for (; j; j &= j - 1) r = plus(r, at(o.gsums)[j - 1]);
@@ -164,7 +214,8 @@ KERNEL simplex_moment_path(MomentOps o) {
         chain[j] = v;
     }
     chain[na] = o.ground;
-    size_t len = na + 1, wave = o.wave;
+    size_t len = na + 1, wave = o.wave, *l = lent_of(o, i);
+    for (size_t r = 0; r < lents(o, i); r++) lent_meet(o, l + r * J_WORDS, &wave, y); /* what is lent meets the wave first */
     at(o.chain_len)[i] = len;
     for (size_t w = 0; w < o.mask_room; w++) mask[w] = 0;
     for (size_t k = 0; k < len; k++) {
@@ -223,22 +274,31 @@ KERNEL simplex_moment_heard(MomentOps o) {
     size_t b = i * (cap + 1), len = at(o.chain_len)[i], *chain = at(o.chain) + b, *cin = at(o.chain_in) + b, *cy = at(o.chain_y) + b;
     size_t wave = at(o.left)[i], base = np ? wave / np : 0, rest = np ? wave % np : 0, lo = 0, fy = 0, best = NONE, most = 0;
     Deal g = *deal_at(o, b + len - 1);
+    size_t *l = lent_of(o, i), nl = lents(o, i);
     for (size_t k = 0; k < len; k++) lo = plus(lo, at(o.part)[b + k]);
+    for (size_t r = 0; r < nl; r++) lo = plus(lo, l[r * J_WORDS + J_LO]);
     lo = plus(lo, plus(times(base, y), y < rest ? y : rest));
     if (y < np) {
         fy = base + (y < rest ? 1 : 0);
         for (size_t k = 0; k < len; k++) fy = plus(fy, cy[k]);
+        for (size_t r = 0; r < nl; r++) fy = plus(fy, l[r * J_WORDS + J_Y]);
     }
     for (size_t k = 0; k < len; k++) {
         size_t p = at(o.tops)[b + k];
         if (p == NONE) continue;
         size_t f = plus(plus(base + (p < rest ? 1 : 0), at(o.topflow)[b + k]), g.total ? ground_share(o, g, p) : 0);
+        for (size_t r = 0; r < nl; r++) f = plus(f, lent_share(o, l + r * J_WORDS, p));
         if (best == NONE || f > most || (f == most && p < best)) best = p, most = f;
     }
     size_t *h = at(o.heard) + i * H_WORDS;
     h[H_FLOW] = fy, h[H_LO] = lo, h[H_BEST] = best, h[H_MOST] = most;
     size_t *cr = at(o.credit) + b * C_WORDS, nc = 0, before = 0, K = (size_t)1 << (SPAN_PLACES >> 1 >> 1);
-    for (size_t k = 0; fy && k < len; k++) { /* the tubes' credits */
+    for (size_t r = 0; r < nl; r++) { /* the tubes' credits, what is lent first */
+        size_t *j = l + r * J_WORDS;
+        if (!(j[J_CREDIT] = fy && j[J_HELD])) continue;
+        j[J_CARRIED] = times(j[J_Y], K) / fy, j[J_MISSED] = times(fy - before - j[J_Y], K) / fy, before = plus(before, j[J_Y]);
+    }
+    for (size_t k = 0; fy && k < len; k++) {
         size_t v = chain[k];
         if (!V(v, M_N) || !cin[k]) continue;
         size_t *c = cr + nc++ * C_WORDS;
@@ -295,6 +355,11 @@ KERNEL simplex_moment_count(MomentOps o) {
         const size_t *c = cr + k * C_WORDS;
         ADD(&at(o.tube)[c[C_TUBE] << 1], c[C_CARRIED]), ADD(&at(o.tube)[(c[C_TUBE] << 1) + 1], c[C_MISSED]);
     }
+    for (size_t r = 0, *l = lent_of(o, i); r < lents(o, i); r++, l += J_WORDS)
+        if (l[J_CREDIT]) {
+            size_t *tb = lent_cell(o, l);
+            ADD(&tb[0], l[J_CARRIED]), ADD(&tb[1], l[J_MISSED]);
+        }
     for (size_t k = 0; k < at(o.n_counted)[i]; k++) {
         size_t v = ct[k], e = edge_find(o, v, y);
         if (e != NONE) count_one(o, v, e);
