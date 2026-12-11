@@ -197,6 +197,43 @@ static size_t bore_leaves(const size_t *a, size_t depth) {
     return (size_t)(left >> 16) + 1;
 }
 
+/* How a stretch met itself 0 to depth moments apart, brought within 24 places. */
+static void met_of(const long long *us, size_t stretch, size_t depth, long long *met) {
+    size_t over = 0;
+    for (size_t d = 0; d <= depth; d++) {
+        met[d] = 0;
+        for (size_t i = d; i < stretch; i++) met[d] += us[i] * us[i - d];
+    }
+    while (met[0] >> over >> 24) over++;
+    for (size_t d = 0; d <= depth; d++) met[d] = met[d] >= 0 ? met[d] >> over : -(-met[d] >> over);
+}
+
+static void bore_part(void *ctx, size_t core, size_t from, size_t to);
+
+/* A stretch joins the bore that leaves least of it, or founds one where the best leaves more than the stretch's own reflections
+ * by more than they take to say. A bore is the mean of its stretches' own reflections. Returns its bore. */
+static size_t bore_joined(Bore **bores, size_t *n_bore, const size_t *own, const long long *met, size_t M, size_t stretch, long long *form,
+                          unsigned long long **left, Crew *crew) {
+    bore_form(own, M, form);
+    unsigned long long mine = form_leaves(form, met, M);
+    *left = realloc(*left, (*n_bore + 1) * sizeof **left);
+    BoreRun run = {*bores, met, M, *left};
+    crew_run(crew, *n_bore, bore_part, &run);
+    size_t best = *n_bore;
+    for (size_t c = 0; c < *n_bore; c++)
+        if (best == *n_bore || (*left)[c] < (*left)[best]) best = c;
+    if (best == *n_bore || ((*left)[best] > mine && stretch * (log2_parts((*left)[best]) - log2_parts(mine)) / 2 > (M * J) << 16)) {
+        *bores = realloc(*bores, (*n_bore + 1) * sizeof **bores);
+        (*bores)[*n_bore] = (Bore){malloc(M * sizeof(size_t)), calloc(M, sizeof(size_t)), 0, malloc((M + 1) * sizeof(long long))};
+        best = (*n_bore)++;
+    }
+    Bore *b = &(*bores)[best];
+    b->held++;
+    for (size_t m = 0; m < M; m++) b->sum[m] += own[m], b->a[m] = b->sum[m] / b->held;
+    bore_form(b->a, M, b->form);
+    return best;
+}
+
 static void bore_part(void *ctx, size_t core, size_t from, size_t to) { /* each bore's form over the stretch, a core a run of bores */
     BoreRun *r = ctx;
     (void)core;
@@ -239,20 +276,16 @@ static size_t root_of(size_t n) { /* the whole square root */
  * by its share with what it is to go with (with: how often each went with it) over its share with anything, that share a
  * junction's too: the kinds that went with it share the rest by how many each holds. (A count and one over a count and one in
  * its place gave a choice heard once half a share with everything: she dealt levels 30 dB under the middle a quarter of the
- * time, where the world has them a thirtieth.) A hold over the choices (over), where there is one, tilts each by its share in
- * the class held there. */
-static size_t dealt_next(Simplex *mouth, const size_t *row, const size_t *held, const size_t *with, size_t n, const Hold *over, size_t over_held) {
+ * time, where the world has them a thirtieth.) Where a choice goes with a second thing too (also), it is tilted by that
+ * as well. */
+static size_t dealt_next(Simplex *mouth, const size_t *row, const size_t *held, const size_t *with, const size_t *also, size_t n) {
     unsigned __int128 *wide = calloc(n, sizeof *wide), most = 0;
-    size_t *drive = calloc(n, sizeof *drive), all = 0, kinds = 0, went = 0, down = 0;
-    for (size_t c = 0; c < n; c++) all += held[c], kinds += row[c] != 0, went += with[c] != 0;
+    size_t *drive = calloc(n, sizeof *drive), all = 0, kinds = 0, went = 0, went_also = 0, down = 0;
+    for (size_t c = 0; c < n; c++) all += held[c], kinds += row[c] != 0, went += with[c] != 0, went_also += also && also[c] != 0;
     for (size_t c = 0; c < n; c++) {
         size_t d = kinds ? row[c] * all + kinds * held[c] : held[c];
         wide[c] = went && held[c] ? (unsigned __int128)d * (with[c] * all + went * held[c]) / held[c] : went ? 0 : d;
-        if (over && over->n_cls) { /* and by the class held over it: the choice's share in that class over its share in the ground */
-            size_t num, den;
-            hold_ratio(over, over_held, c, &num, &den);
-            wide[c] = wide[c] * num / den;
-        }
+        if (went_also && held[c]) wide[c] = wide[c] * (also[c] * all + went_also * held[c]) / held[c]; /* and with a second thing */
         most = wide[c] > most ? wide[c] : most;
     }
     while (most >> down >> 40) down++; /* brought within a span, all of them together */
@@ -330,7 +363,10 @@ int main(int argc, char **argv) {
                                             * ended sixteen directions that repeat within eight */
     unsigned long long dirs = 0;           /* the last directions dealt */
     unsigned long long given = 0;          /* the energy she has written in this stretch */
-    Hold voices; /* a hold over the bores: a class of long stretches of bores is a voice, held across them */
+    Hold voices; /* a hold over the fine bores: a class of long stretches of them is a voice, held across them */
+    size_t since_dealt = 0;                       /* the places written since a kind was last dealt */
+    size_t n_voice = 1, fine = 0;                 /* the voices; the fine bores' stretch, in places */
+    size_t *shapes = NULL, *vpitch = NULL;        /* each kind's reflections in each voice; how often each pitch went with each voice */
     size_t voice = 0, voiced = 0;
     hold_init(&voices), voices.crew = crew, hold_card(&voices, card);
     size_t *gives = NULL, gives_all = 16;  /* by bore, and for a bore not yet written: what her source is scaled by to bring what
@@ -354,7 +390,7 @@ int main(int argc, char **argv) {
         Wave pp = {0, true};
         if (n_bore && t >= n) { /* a bore held: the line glides to its impedances, and the stretch's ring returns its share */
             for (size_t m = 0; m < L.depth; m++) {
-                size_t to = bore[cur_bore].a[m], gap = to > L.a[m] ? to - L.a[m] : L.a[m] - to, step = gap >> 6 ? gap >> 6 : gap ? 1 : 0;
+                size_t to = shapes[(cur_bore * n_voice + voice) * L.depth + m], gap = to > L.a[m] ? to - L.a[m] : L.a[m] - to, step = gap >> 6 ? gap >> 6 : gap ? 1 : 0;
                 L.a[m] = to > L.a[m] ? L.a[m] + step : L.a[m] - step;
             }
         } else if (RINGS) {
@@ -397,14 +433,14 @@ int main(int argc, char **argv) {
                 if (n_bore) { /* what the line is given under a bore: the stretch's level, the share its ring returned as one
                                * pulse a turn, and the rest at every place, its direction dealt evenly by the mouth */
                     size_t e = cur_pitch / 5 >> 3, P = ((8 + (cur_pitch / 5 & 7)) << (e + 2)) + ((size_t)1 << (e + 1)), share = cur_pitch % 5 << 2;
-                    size_t amp = root_of((((size_t)1 << (cur_level >> 1)) * (cur_level & 1 ? 181 : 128) >> 7) * bore_leaves(bore[cur_bore].a, L.depth) >> 16);
+                    size_t amp = root_of((((size_t)1 << (cur_level >> 1)) * (cur_level & 1 ? 181 : 128) >> 7) * bore_leaves(shapes + (cur_bore * n_voice + voice) * L.depth, L.depth) >> 16);
                     /* The level is held, and what she writes is brought to it a bore at a time: a source through a bore gives
                      * the level only when the bore is smooth across the ring's harmonics. Each bore keeps what its source is
                      * scaled by, and at a stretch's end moves it half the way to what would have given the level; a bore not
                      * yet written takes what the bores written have needed (after thirty minutes of speech most of her bores
                      * are written once in a minute, and with no such share she was 7 to 10 dB loud). */
-                    if (!gives) gives = calloc(n_bore, sizeof *gives);
-                    amp = amp * (gives[cur_bore] ? gives[cur_bore] : gives_all) >> 4;
+                    if (!gives) gives = calloc(n_bore * n_voice, sizeof *gives);
+                    amp = amp * (gives[cur_bore * n_voice + voice] ? gives[cur_bore * n_voice + voice] : gives_all) >> 4;
                     size_t gap = amp > amp_now ? amp - amp_now : amp_now - amp, step = gap >> 6 ? gap >> 6 : gap ? 1 : 0;
                     amp_now = amp > amp_now ? amp_now + step : amp_now - step; /* the level glides as the impedances do */
                     if (!turn) turn = P;
@@ -490,52 +526,64 @@ int main(int argc, char **argv) {
                 size_t from = h->n_seq > h->span ? h->n_seq - h->span : 0;
                 held[k] = hold_begin(h, h->seq + from, h->n_seq - from);
             }
-            if (n_tower > 1 && oct > 1) { /* the world heard again a stretch of the second hold at a time: its bores and its pitch */
-                stretch = tower[0].span * tower[1].span;
-                size_t n_st = n / stretch, M = L.depth, C1 = tower[1].n_cls, voiced = 0;
-                long long *us = malloc(stretch * sizeof *us), *un = calloc(stretch + stretch, sizeof *un), *ul = calloc(stretch + stretch, sizeof *ul); /* un: what the last stretch's
-                                                                             * reflections left, then what this stretch's leave */
-                size_t *own = malloc(M * sizeof *own), *fig = calloc(n_st + 1, sizeof *fig), *pit = calloc(n_st + 1, sizeof *pit);
-                size_t *ground = calloc(M, sizeof *ground); /* the sum of every stretch's own reflections */
+            if (n_tower > 1 && oct > 1) { /* the world heard again: its voices, then its kinds of bore, their pitch and level */
+                size_t M = L.depth, C1 = tower[1].n_cls, pitched = 0;
                 long long *met = malloc((M + 1) * sizeof *met), *form = malloc((M + 1) * sizeof *form);
-                size_t *lev = calloc(n_st + 1, sizeof *lev);
+                size_t *own = malloc(M * sizeof *own);
                 unsigned long long *left = NULL;
+                /* Voices. A stretch of the second hold at a time, classed by all the line's junctions: with so much of the wave
+                 * behind each, these bores are many and fine, and most are one speaker's (1,479 of 1,700 after thirty minutes
+                 * of four speakers). The hold that gives text its passages hears them: a class of long stretches of fine bores
+                 * is a voice. Dealt from one another these bores made no path, each follower heard once, and with no voice held
+                 * she changed speaker every other stretch, "a radio turned rapidly through people speaking". */
+                fine = tower[0].span * tower[1].span;
+                size_t n_fine = n / fine, n_fbore = 0;
+                Bore *fbore = NULL;
+                long long *us = malloc(fine * sizeof *us);
+                for (size_t k = 0; k < n_fine; k++) {
+                    for (size_t i = 0; i < fine; i++) us[i] = (long long)x[k * fine + i] - (long long)mid;
+                    (void)bore_own(us, fine, M, own, NULL);
+                    met_of(us, fine, M, met);
+                    hold_hear(&voices, bore_joined(&fbore, &n_fbore, own, met, M, fine, form, &left, crew));
+                }
+                n_voice = voices.n_cls ? voices.n_cls : 1;
+                size_t n_spans = voices.n_cls ? (voices.n_seq + voices.span - 1) / voices.span : 1, *span_voice = calloc(n_spans + 1, sizeof *span_voice);
+                for (size_t j = 0; voices.n_cls && j < n_spans; j++) {
+                    size_t from = j * voices.span, len = voices.n_seq - from < voices.span ? voices.n_seq - from : voices.span;
+                    span_voice[j] = hold_begin(&voices, voices.seq + from, len);
+                }
+                voice = span_voice[n_spans - 1];
+                printf("  voices: stretch=%zu fine bores=%zu, held across %zu of them, voices=%zu\n", fine, n_fbore, voices.span, voices.n_cls);
+                for (size_t c = 0; c < n_fbore; c++) free(fbore[c].a), free(fbore[c].sum), free(fbore[c].form);
+                free(fbore), free(us);
+                /* Kinds. The same world a shorter stretch at a time: the least run of the first hold's stretches that holds her
+                 * longest ring, the length of a part of a word. With half the wave behind each, a stretch founds a bore half as
+                 * readily: the kinds are few (238 where the fine bores are 1,700), each is heard often, and their followings
+                 * are counted many times (59 in 1,000 are of a pair heard once, where half were). They are no one speaker's, so
+                 * a kind has a shape for each voice: the mean of its stretches' own reflections in that voice. */
+                stretch = tower[0].span;
+                while (stretch < RINGS) stretch += stretch;
+                if (stretch > fine) stretch = fine;
+                size_t n_st = n / stretch;
+                us = malloc(stretch * sizeof *us);
+                long long *un = calloc(stretch + stretch, sizeof *un), *ul = calloc(stretch + stretch, sizeof *ul); /* un: what the last
+                                                                             * stretch's reflections left, then what this stretch's leave */
+                size_t *fig = calloc(n_st + 1, sizeof *fig), *pit = calloc(n_st + 1, sizeof *pit), *lev = calloc(n_st + 1, sizeof *lev);
+                size_t *in_voice = calloc(n_st + 1, sizeof *in_voice);
+                unsigned short *owns = malloc((n_st + 1) * M * sizeof *owns); /* each stretch's own reflections */
+                size_t *ground = calloc(M, sizeof *ground);                   /* and their sum */
                 for (size_t k = 0; k < n_st; k++) {
                     for (size_t i = 0; i < stretch; i++) us[i] = (long long)x[k * stretch + i] - (long long)mid;
                     memcpy(un, un + stretch, stretch * sizeof *un);
                     (void)bore_own(us, stretch, M, own, un + stretch);
-                    /* How the stretch met itself 0 to M moments apart, brought within 24 places. Each bore's line run over the
-                     * stretch took every core 17 minutes for thirty minutes of speech; a bore's form over these meetings is
-                     * the same number, short of the stretch's last moments, for a thirtieth of the work. */
-                    size_t over = 0;
-                    for (size_t d = 0; d <= M; d++) {
-                        met[d] = 0;
-                        for (size_t i = d; i < stretch; i++) met[d] += us[i] * us[i - d];
-                    }
-                    while (met[0] >> over >> 24) over++;
-                    for (size_t d = 0; d <= M; d++) met[d] = met[d] >= 0 ? met[d] >> over : -(-met[d] >> over);
-                    bore_form(own, M, form);
-                    unsigned long long mine = form_leaves(form, met, M);
-                    left = realloc(left, (n_bore + 1) * sizeof *left);
-                    BoreRun run = {bore, met, M, left};
-                    crew_run(crew, n_bore, bore_part, &run);
-                    size_t best = n_bore;
-                    for (size_t c = 0; c < n_bore; c++)
-                        if (best == n_bore || left[c] < left[best]) best = c;
-                    /* founded where the best bore leaves more than the stretch's own reflections by more than they take to say */
-                    bool found = best == n_bore || (left[best] > mine && stretch * (log2_parts(left[best]) - log2_parts(mine)) / 2 > (M * J) << 16);
-                    if (found) {
-                        bore = realloc(bore, (n_bore + 1) * sizeof *bore);
-                        bore[n_bore] = (Bore){malloc(M * sizeof(size_t)), calloc(M, sizeof(size_t)), 0, malloc((M + 1) * sizeof(long long))};
-                        best = n_bore++;
-                    }
-                    /* A bore is the mean of its stretches' own reflections. (Moved a count a place by the waves' meeting, as
-                     * the line learns, it was its last stretch and no class: some rang one narrow resonance, which an even
-                     * source wrote as a bare tone.) */
-                    bore[best].held++, fig[k] = best;
-                    for (size_t m = 0; m < M; m++)
-                        bore[best].sum[m] += own[m], bore[best].a[m] = bore[best].sum[m] / bore[best].held, ground[m] += own[m];
-                    bore_form(bore[best].a, M, bore[best].form);
+                    /* How the stretch met itself: each bore's line run over the stretch took every core 17 minutes for thirty
+                     * minutes of speech; a bore's form over these meetings is the same number, short of the stretch's last
+                     * moments, for a thirtieth of the work. */
+                    met_of(us, stretch, M, met);
+                    fig[k] = bore_joined(&bore, &n_bore, own, met, M, stretch, form, &left, crew);
+                    size_t span = k * stretch / fine / (voices.span ? voices.span : 1);
+                    in_voice[k] = span_voice[span < n_spans ? span : n_spans - 1];
+                    for (size_t m = 0; m < M; m++) owns[k * M + m] = (unsigned short)own[m], ground[m] += own[m];
                     unsigned long long loud = 1; /* the stretch's own energy a place */
                     for (size_t i = 0; i < stretch; i++) loud += (unsigned long long)(us[i] * us[i]);
                     lev[k] = log2_parts(loud / stretch + 1) >> 15;
@@ -550,54 +598,55 @@ int main(int argc, char **argv) {
                         for (size_t q = 0; q < low_end && q <= i; q++) ul[i] += un[i - q];
                     }
                     for (size_t P = rings_lo; P <= RINGS && P <= stretch && k; P++) {
-                        long long met = 0, energy = 0;
-                        for (size_t i = stretch; i < stretch + stretch; i++) met += ul[i] * ul[i - P], energy += ul[i - P] * ul[i - P];
-                        if (met <= 0 || !energy) continue;
-                        unsigned __int128 c = (unsigned __int128)met, e = (unsigned __int128)energy;
+                        long long met_at = 0, energy = 0;
+                        for (size_t i = stretch; i < stretch + stretch; i++) met_at += ul[i] * ul[i - P], energy += ul[i - P] * ul[i - P];
+                        if (met_at <= 0 || !energy) continue;
+                        unsigned __int128 c = (unsigned __int128)met_at, e = (unsigned __int128)energy;
                         if (c * c * bd > bn * e) bn = c * c, bd = e, ring = P;
                     }
                     if (ring) {
-                        long long met = 0, energy = 0;
+                        long long met_at = 0, energy = 0;
                         for (size_t i = k * stretch; i < (k + 1) * stretch; i++) {
                             long long was = (long long)x[i - ring] - (long long)mid;
-                            met += us[i - k * stretch] * was, energy += was * was;
+                            met_at += us[i - k * stretch] * was, energy += was * was;
                         }
-                        if (met > 0 && energy) share = (size_t)((unsigned __int128)met * 16 / (unsigned __int128)(energy > met ? energy : met));
+                        if (met_at > 0 && energy) share = (size_t)((unsigned __int128)met_at * 16 / (unsigned __int128)(energy > met_at ? energy : met_at));
                     }
                     size_t top = ring ? places_of(ring) - 1 : 0; /* a period by its top places, a share by its quarters */
-                    pit[k] = ring ? (((top - 5) << 3) | (ring >> (top - 3) & 7)) * 5 + (share + 2) / 4 : 0, voiced += share >= 8;
+                    pit[k] = ring ? (((top - 5) << 3) | (ring >> (top - 3) & 7)) * 5 + (share + 2) / 4 : 0, pitched += share >= 8;
                 }
                 follow = calloc(n_bore * n_bore, sizeof *follow), join = calloc(C1 * n_bore, sizeof *join), bheld = calloc(n_bore, sizeof *bheld);
                 pfollow = calloc(n_pitch * n_pitch, sizeof *pfollow), pjoin = calloc(n_bore * n_pitch, sizeof *pjoin), pheld = calloc(n_pitch, sizeof *pheld);
                 lfollow = calloc(n_level * n_level, sizeof *lfollow), ljoin = calloc(n_bore * n_level, sizeof *ljoin), lheld = calloc(n_level, sizeof *lheld);
+                vpitch = calloc(n_voice * n_pitch, sizeof *vpitch);
+                size_t *in_shape = calloc(n_bore * n_voice, sizeof *in_shape);
+                shapes = calloc(n_bore * n_voice * M, sizeof *shapes);
                 for (size_t k = 0; k < n_st; k++) {
-                    size_t c1 = (k + 1) * tower[1].span <= tower[1].n_seq ? hold_begin(&tower[1], tower[1].seq + k * tower[1].span, tower[1].span) : 0;
+                    size_t kf = k * stretch / fine, c1 = (kf + 1) * tower[1].span <= tower[1].n_seq ? hold_begin(&tower[1], tower[1].seq + kf * tower[1].span, tower[1].span) : 0;
                     bheld[fig[k]]++, pheld[pit[k]]++, join[c1 * n_bore + fig[k]]++, pjoin[fig[k] * n_pitch + pit[k]]++;
                     lheld[lev[k]]++, ljoin[fig[k] * n_level + lev[k]]++; /* a level goes with its bore: a quiet bore dealt a loud level rumbles */
                     if (k) lfollow[lev[k - 1] * n_level + lev[k]]++;
                     if (k) follow[fig[k - 1] * n_bore + fig[k]]++, pfollow[pit[k - 1] * n_pitch + pit[k]]++;
+                    vpitch[in_voice[k] * n_pitch + pit[k]]++, in_shape[fig[k] * n_voice + in_voice[k]]++;
+                    for (size_t m = 0; m < M; m++) shapes[(fig[k] * n_voice + in_voice[k]) * M + m] += owns[k * M + m];
                 }
-                /* To write, a bore's reflections are a junction's: its stretches' own, and the ground's as one stretch more. A
-                 * bore of one stretch is one stretch's reflections and no class; after thirty minutes of speech 1,274 of her
-                 * 2,853 bores held one, and they rang near 500 Hz for up to 180 ms. */
+                size_t once = 0; /* of the followings heard, those of a pair of kinds heard once */
+                for (size_t i = 0; i < n_bore * n_bore; i++) once += follow[i] == 1;
+                /* To write, reflections are a junction's. A kind's: its stretches' own, and the ground's as one stretch more (a
+                 * bore of one stretch is one stretch's reflections and no class, and rang). A kind's in a voice: its stretches'
+                 * own in that voice, and the kind's as one stretch more. */
                 for (size_t c = 0; c < n_bore && n_st; c++)
-                    for (size_t m = 0; m < M; m++) bore[c].a[m] = (bore[c].sum[m] + ground[m] / n_st) / (bore[c].held + 1);
-                free(ground);
-                /* A voice. A bore is dealt from the one before by how often each followed it, and where every follower was heard
-                 * once half the share falls back on every bore she knows, any speaker's: she changed speaker every other
-                 * stretch, "a radio turned rapidly through people speaking". The hold that gives text its passages, over the
-                 * bores: a class of long stretches of bores is a speaker's, it is held across them, and it tilts the bores. */
-                for (size_t k = 0; k < n_st; k++) hold_hear(&voices, fig[k]);
-                if (voices.n_cls) {
-                    size_t from = voices.n_seq > voices.span ? voices.n_seq - voices.span : 0;
-                    voice = hold_begin(&voices, voices.seq + from, voices.n_seq - from);
-                }
-                printf("  voices (bores x classes): %zux%zu\n", voices.span, voices.n_cls);
+                    for (size_t m = 0; m < M; m++) {
+                        bore[c].a[m] = (bore[c].sum[m] + ground[m] / n_st) / (bore[c].held + 1);
+                        for (size_t v = 0; v < n_voice; v++) shapes[(c * n_voice + v) * M + m] = (shapes[(c * n_voice + v) * M + m] + bore[c].a[m]) / (in_shape[c * n_voice + v] + 1);
+                    }
                 if (n_st) cur_bore = fig[n_st - 1], cur_pitch = pit[n_st - 1], cur_level = lev[n_st - 1];
                 size_t most = 0, ones = 0;
                 for (size_t c = 0; c < n_bore; c++) most = bore[c].held > most ? bore[c].held : most, ones += bore[c].held == 1;
-                printf("  bores: stretch=%zu stretches=%zu bores=%zu (the largest holds %zu, %zu hold one) pitched=%zu\n", stretch, n_st, n_bore, most, ones, voiced);
+                printf("  kinds: stretch=%zu stretches=%zu kinds=%zu (the largest holds %zu, %zu hold one) pitched=%zu; followings of a pair heard once: %zu in 1000\n",
+                       stretch, n_st, n_bore, most, ones, pitched, n_st > 1 ? once * 1000 / (n_st - 1) : 0);
                 free(us), free(un), free(ul), free(own), free(fig), free(pit), free(lev), free(left), free(met), free(form);
+                free(ground), free(owns), free(in_voice), free(in_shape), free(span_voice);
             }
         }
         if (t >= n) {
@@ -607,26 +656,30 @@ int main(int argc, char **argv) {
                 written[0] = 0;
                 while (top + 1 < n_tower && ++written[top + 1] == tower[top + 1].span) written[++top] = 0;
                 for (size_t k = top + 1; k-- > 0;) held[k] = next_class(&tower[k], k + 1 < n_tower ? &tower[k + 1] : NULL, held[k], held[k + 1], &lv[1]);
-                if (n_bore && top) { /* the second hold's stretch ended: the next bore, and then its pitch, dealt as a junction deals */
-                    size_t width = n_bore > n_pitch ? n_bore : n_pitch, *num = malloc(width * sizeof *num); /* a tilt's counts */
-                    if (gives && given) { /* the bore that wrote it learns what it gives */
-                        unsigned long long want = (((unsigned long long)1 << (cur_level >> 1)) * (cur_level & 1 ? 181 : 128) >> 7) * stretch;
-                        size_t by = root_of((size_t)((unsigned __int128)want * 256 / given));
-                        size_t used = gives[cur_bore] ? gives[cur_bore] : gives_all, to = used * by >> 4;
-                        to = to < 4 ? 4 : to > 64 ? 64 : to;
-                        gives[cur_bore] = (used + to + 1) >> 1, gives_all = (gives_all + gives_all + gives_all + to + 2) >> 2;
-                    }
-                    given = 0;
-                    if (voices.n_cls && ++voiced == voices.span) voiced = 0, voice = hold_next(&voices, &lv[1], voice);
-                    for (size_t c = 0; c < n_bore; c++) num[c] = join[held[1] * n_bore + c];
-                    cur_bore = dealt_next(&lv[1], follow + cur_bore * n_bore, bheld, num, n_bore, &voices, voice);
-                    for (size_t v = 0; v < n_pitch; v++) num[v] = pjoin[cur_bore * n_pitch + v];
-                    cur_pitch = dealt_next(&lv[1], pfollow + cur_pitch * n_pitch, pheld, num, n_pitch, NULL, 0);
-                    cur_level = dealt_next(&lv[1], lfollow + cur_level * n_level, lheld, ljoin + cur_bore * n_level, n_level, NULL, 0);
-                    if (!bdealt) bdealt = calloc(n_bore, sizeof *bdealt);
-                    ldealt[cur_level]++, bdealt[cur_bore]++, n_dealt++;
-                    free(num);
+            }
+            if (n_bore && ++since_dealt == stretch) { /* a bore's stretch ended: the next bore, and then its pitch, dealt as a junction deals */
+                since_dealt = 0;
+                size_t width = n_bore > n_pitch ? n_bore : n_pitch, *num = malloc(width * sizeof *num); /* a tilt's counts */
+                if (gives && given) { /* the bore that wrote it learns what it gives */
+                    unsigned long long want = (((unsigned long long)1 << (cur_level >> 1)) * (cur_level & 1 ? 181 : 128) >> 7) * stretch;
+                    size_t by = root_of((size_t)((unsigned __int128)want * 256 / given));
+                    size_t which = cur_bore * n_voice + voice, used = gives[which] ? gives[which] : gives_all, to = used * by >> 4;
+                    to = to < 4 ? 4 : to > 64 ? 64 : to;
+                    gives[which] = (used + to + 1) >> 1, gives_all = (gives_all + gives_all + gives_all + to + 2) >> 2;
                 }
+                given = 0;
+                /* The voice is held across as many kinds as its stretch of fine bores is long; then the next, by how the voices
+                 * followed each other. The kind is dealt from the kind before and the class the second hold keeps; its pitch
+                 * from the pitch before, with the kind and with the voice; its level from the level before, with the kind. */
+                if (voices.n_cls && ++voiced == voices.span * (fine / stretch)) voiced = 0, voice = hold_next(&voices, &lv[1], voice);
+                for (size_t c = 0; c < n_bore; c++) num[c] = join[held[1] * n_bore + c];
+                cur_bore = dealt_next(&lv[1], follow + cur_bore * n_bore, bheld, num, NULL, n_bore);
+                for (size_t v = 0; v < n_pitch; v++) num[v] = pjoin[cur_bore * n_pitch + v];
+                cur_pitch = dealt_next(&lv[1], pfollow + cur_pitch * n_pitch, pheld, num, vpitch + voice * n_pitch, n_pitch);
+                cur_level = dealt_next(&lv[1], lfollow + cur_level * n_level, lheld, ljoin + cur_bore * n_level, NULL, n_level);
+                if (!bdealt) bdealt = calloc(n_bore, sizeof *bdealt);
+                ldealt[cur_level]++, bdealt[cur_bore]++, n_dealt++;
+                free(num);
             }
             continue;
         }
