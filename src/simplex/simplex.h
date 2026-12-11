@@ -81,10 +81,9 @@ typedef struct { size_t carried, missed; } Tube; /* how often a class of junctio
 typedef struct { Tube *at; size_t len, cap; } TubeRow;
 
 /* A junction the level above lends for one moment: masses on a few ports, dealt as a vertex deals its counts, met before the
- * contexts, its tube (by the places of the mass lent) learning how much of the wave to hold. */
+ * contexts, its tube (the medium's, by the places of the mass lent) learning how much of the wave to hold. */
 typedef struct {
     size_t *port, *mass, *before, len, cap, total; /* the ports in ascending order, each one's mass and the masses before it; the sum */
-    Tube tube[SPAN_PLACES + 1];
     size_t held, shift, y;       /* how it dealt this moment, and what it gave the world's symbol */
 } Lent;
 
@@ -97,7 +96,6 @@ typedef struct {
     size_t *count, *sums, *kinds, len, cap; /* each port's count in it; running sums (Fenwick) of the counts and of the ports held,
                                              * in port order, for the first len ports */
     size_t types, once, twice;   /* the ports it holds, those held once, twice */
-    Tube tube;
     size_t in, y;                /* the wave that reached it this moment, and what it gave the world's symbol */
     size_t held, den, disc, total, shift; /* how it dealt this moment (held nought: it dealt nothing) */
 } Stretch;
@@ -119,7 +117,21 @@ typedef struct {
     bool tilted;
 } Writes;
 
-typedef struct { size_t held, den, disc, total, shift; } Deal; /* what a junction holds, and its successors' discounted counts */
+typedef struct { size_t held, den, disc, total, shift; } Deal;
+
+/* A place of the world she hears at once with others: its own wave through the one medium, while another place's is the medium's.
+ * What is active and what was, what is lent to it and its stretches' rings are its own; every tube is the medium's. */
+typedef struct {
+    size_t *act, act_len, act_cap, *prev, prev_len, prev_cap;
+    size_t *act_wave, act_wave_cap; /* with the card's waves: the wave each active vertex holds */
+    Lent *lent;
+    size_t n_lent, lent_cap;
+    Stretch *stretch;
+    size_t n_stretch, stretch_cap;
+} Place;
+
+/* What a place heard: what it would have said, the world's symbol's flow and the flow of what it would have said. */
+typedef struct { size_t said, flow, most; } Heard; /* what a junction holds, and its successors' discounted counts */
 
 /* The card's operands for her writing's kernels (simplex.c and simplex.card.c). */
 typedef struct {
@@ -171,6 +183,13 @@ typedef struct {
     size_t n_stretch, stretch_cap;
 
     size_t *spent, n_spent, spent_cap; /* the counts writing spent, as (vertex, edge), given back when she hears (simplex_spend) */
+    Tube (*lent_tubes)[SPAN_PLACES + 1]; /* every place's lent junction j learns in lent_tubes[j], by the places of its mass */
+    size_t n_lent_tubes, lent_tubes_cap;
+    Tube *stretch_tubes;                 /* and its stretch k in stretch_tubes[k], of span stretch_spans[k] */
+    size_t *stretch_spans, n_stretch_tubes, stretch_tubes_cap, stretch_spans_cap;
+    Place *waves;                        /* the places' waves, while another's is the medium's */
+    size_t n_waves, waves_cap, here;     /* and the place whose wave it is */
+    size_t *changes, n_changes, changes_cap; /* what a moment changes, met at its end: credits, counts, a division */
     size_t steps, heard, hits, births, quotients;
     bool folded;                 /* a class has been glued: a face may then join any two classes, and the sweep reads them all */
     bool learns;                 /* writing learns from what she writes, as hearing does */
@@ -253,6 +272,12 @@ size_t simplex_write(Simplex *s, const size_t *tilt, size_t from, size_t to);
 /* Writing spends what she heard: each context the wave came through, the ground aside, gives up one of its counts for port y,
  * never its last, so a path she has written wears as she writes it again. What she spent comes back when she next hears. */
 void simplex_spend(Simplex *s, size_t y);
+/* Places of the world heard at once, place[i] hearing sym[i], the places in ascending order: every one reads the medium as the
+ * moment began, their changes (the tubes' credits, the counts' return, a division each) meet at its end in that order, and then
+ * each wave moves on. One place is one step (simplex_step). */
+void simplex_moment(Simplex *s, size_t n, const size_t *place, const size_t *sym, Heard *out);
+/* Place k's wave becomes the medium's: what she writes, follows or is lent goes through it. */
+void simplex_enter(Simplex *s, size_t k);
 void simplex_take(Simplex *s, const size_t *drive, size_t y);
 
 #endif

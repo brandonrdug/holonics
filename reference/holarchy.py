@@ -9,7 +9,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from simplex import Medium, Stretch, PLACES  # noqa: E402
+from simplex import Medium, PLACES  # noqa: E402
 from hold import Hold, FRACTION  # noqa: E402
 
 
@@ -95,7 +95,7 @@ class Holarchy:
         if k:                                       # above the bottom, stretches of 4, 16, 64, ... while two are heard
             span = L.stretched * 4 if L.stretched else 4
             while 2 * span <= L.m.steps + 1:
-                L.m.stretch.append(Stretch(span))
+                L.m.add_stretch(span)
                 L.stretched, span = span, span * 4
         L.m.step(sym)
         mx = L.m.most_flow

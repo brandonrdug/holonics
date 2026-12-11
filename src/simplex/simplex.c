@@ -211,7 +211,7 @@ static size_t places_of(size_t n) {
 }
 
 /* The tube of v's class: the places of its depth, of its counts and of its top successor's count, and its successors. */
-static Tube *tube_at(Simplex *s, size_t v) {
+static void tube_place(Simplex *s, size_t v, size_t *wp, size_t *tp) { /* where v's class's tube lies, made if new */
     size_t t = vf(s, v, V_EDGE_LEN), w = places_of(vf(s, v, V_N)) + (SPAN_PLACES + 1) * (places_of(e_count(s, vf(s, v, V_EDGES) + vf(s, v, V_TOP)))
                                        + (SPAN_PLACES + 1) * places_of(vf(s, v, V_DEPTH)));
     if (w >= s->tube_len) {
@@ -227,7 +227,13 @@ static Tube *tube_at(Simplex *s, size_t v) {
         if (r->cap > old) memset(r->at + old, 0, (r->cap - old) * sizeof *r->at);
         r->len = t + 1;
     }
-    return &r->at[t];
+    *wp = w, *tp = t;
+}
+
+static Tube *tube_at(Simplex *s, size_t v) {
+    size_t w, t;
+    tube_place(s, v, &w, &t);
+    return &s->tube[w].at[t];
 }
 
 /* A count of c entering (in) or leaving its depth's frequencies of frequencies. */
@@ -405,10 +411,16 @@ void simplex_free(Simplex *s) {
     bf_free(&s->act_v), bf_free(&s->prev_act_v), bf_free(&s->seen);
     free(s->act_list), free(s->prev_list), free(s->chain), free(s->chain_in), free(s->chain_y), free(s->flow);
     free(s->places), free(s->spent);
+    for (size_t p = 0; p < s->n_waves; p++) { /* the waves put away; the medium's own is freed below */
+        Place *w = &s->waves[p];
+        for (size_t k = 0; k < w->n_stretch; k++)
+            free(w->stretch[k].ring), free(w->stretch[k].count), free(w->stretch[k].sums), free(w->stretch[k].kinds);
+        for (size_t j = 0; j < w->n_lent; j++) free(w->lent[j].port), free(w->lent[j].mass), free(w->lent[j].before);
+        free(w->lent), free(w->stretch), free(w->act), free(w->prev), free(w->act_wave);
+    }
     for (size_t k = 0; k < s->n_stretch; k++) free(s->stretch[k].ring), free(s->stretch[k].count), free(s->stretch[k].sums), free(s->stretch[k].kinds);
     for (size_t j = 0; j < s->n_lent; j++) free(s->lent[j].port), free(s->lent[j].mass), free(s->lent[j].before);
-    free(s->lent);
-    free(s->stretch);
+    free(s->lent), free(s->stretch), free(s->waves), free(s->lent_tubes), free(s->stretch_tubes), free(s->stretch_spans), free(s->changes);
     memset(s, 0, sizeof *s);
 }
 
@@ -681,10 +693,60 @@ static void stretch_count(Stretch *st, size_t p, bool in) { /* port p entering t
     if (in ? c == 1 : !c) sums_add(st->kinds, st->len, p, in), st->types = in ? st->types + 1 : st->types - 1;
 }
 
+static void meet_tubes(Simplex *s) { /* the wave in the medium holds a lent junction and a stretch for each tube there is */
+    if (s->n_lent < s->n_lent_tubes) {
+        s->lent = room_for(s->lent, &s->lent_cap, s->n_lent_tubes, sizeof *s->lent);
+        memset(s->lent + s->n_lent, 0, (s->n_lent_tubes - s->n_lent) * sizeof *s->lent);
+        s->n_lent = s->n_lent_tubes;
+    }
+    s->stretch = room_for(s->stretch, &s->stretch_cap, s->n_stretch_tubes + 1, sizeof *s->stretch);
+    for (; s->n_stretch < s->n_stretch_tubes; s->n_stretch++) {
+        size_t span = s->stretch_spans[s->n_stretch];
+        s->stretch[s->n_stretch] = (Stretch){.span = span, .ring = nought(span, sizeof(size_t))};
+    }
+}
+
 void simplex_stretch(Simplex *s, size_t span) {
     if (!span) return;
-    s->stretch = room_for(s->stretch, &s->stretch_cap, s->n_stretch + 1, sizeof *s->stretch);
-    s->stretch[s->n_stretch++] = (Stretch){.span = span, .ring = nought(span, sizeof(size_t))};
+    s->stretch_spans = room_for(s->stretch_spans, &s->stretch_spans_cap, s->n_stretch_tubes + 1, sizeof *s->stretch_spans);
+    s->stretch_tubes = room_for(s->stretch_tubes, &s->stretch_tubes_cap, s->n_stretch_tubes + 1, sizeof *s->stretch_tubes);
+    s->stretch_spans[s->n_stretch_tubes] = span, s->stretch_tubes[s->n_stretch_tubes++] = (Tube){0, 0};
+    meet_tubes(s);
+}
+
+void simplex_enter(Simplex *s, size_t k) {
+    if (k == s->here) return;
+    size_t top = sum(k > s->here ? k : s->here, 1, "a place");
+    if (top > s->n_waves) {
+        s->waves = room_for(s->waves, &s->waves_cap, top, sizeof *s->waves);
+        memset(s->waves + s->n_waves, 0, (top - s->n_waves) * sizeof *s->waves);
+        s->n_waves = top;
+    }
+    Place *o = &s->waves[s->here], *w = &s->waves[k];
+    if (s->v_wave) o->act_wave = room_for(o->act_wave, &o->act_wave_cap, s->act_len + 1, sizeof *o->act_wave);
+    for (size_t i = 0; i < s->act_len; i++) {
+        bf_unset(&s->act_v, s->act_list[i]);
+        if (s->v_wave) o->act_wave[i] = s->v_wave[s->act_list[i]], s->v_wave[s->act_list[i]] = 0;
+    }
+    for (size_t i = 0; i < s->prev_len; i++) bf_unset(&s->prev_act_v, s->prev_list[i]);
+    o->act = s->act_list, o->act_len = s->act_len, o->act_cap = s->act_cap;
+    o->prev = s->prev_list, o->prev_len = s->prev_len, o->prev_cap = s->prev_cap;
+    o->lent = s->lent, o->n_lent = s->n_lent, o->lent_cap = s->lent_cap;
+    o->stretch = s->stretch, o->n_stretch = s->n_stretch, o->stretch_cap = s->stretch_cap;
+    s->act_list = w->act, s->act_len = w->act_len, s->act_cap = w->act_cap;
+    s->prev_list = w->prev, s->prev_len = w->prev_len, s->prev_cap = w->prev_cap;
+    s->lent = w->lent, s->n_lent = w->n_lent, s->lent_cap = w->lent_cap;
+    s->stretch = w->stretch, s->n_stretch = w->n_stretch, s->stretch_cap = w->stretch_cap;
+    bf_grow(&s->prev_act_v, s->n_v), bf_grow(&s->act_v, s->n_v);
+    for (size_t i = 0; i < s->act_len; i++) {
+        bf_set(&s->act_v, s->act_list[i]);
+        if (s->v_wave) s->v_wave[s->act_list[i]] = w->act_wave[i];
+    }
+    w->act = w->prev = NULL, w->act_len = w->act_cap = w->prev_len = w->prev_cap = 0;
+    w->lent = NULL, w->n_lent = w->lent_cap = 0, w->stretch = NULL, w->n_stretch = w->stretch_cap = 0;
+    s->here = k;
+    for (size_t i = 0; i < s->prev_len; i++) bf_set(&s->prev_act_v, s->prev_list[i]);
+    meet_tubes(s);
 }
 
 static void stretches_push(Simplex *s, size_t y) { /* the port that moved the medium on, into each stretch */
@@ -714,7 +776,7 @@ static void stretch_deal(Simplex *s, Stretch *st, size_t wave) {
     if (!st->n || !wave) return;
     stretch_fit(s, st);
     size_t n = st->n, types = st->types;
-    Tube *tb = &st->tube;
+    const Tube *tb = &s->stretch_tubes[st - s->stretch];
     size_t den = sum(st->once, st->twice << 1, "a stretch's tallies"), disc = st->once;
     if (!den) den = 1, disc = 0;
     size_t total = product(n, den, "a stretch's total") - product(disc, types, "a stretch's total"), shift = 0;
@@ -783,16 +845,23 @@ static size_t stretches_give(const Simplex *s, size_t p) { /* the stretches' sha
 }
 
 /* The stretches' tubes credited with what they gave the world's symbol, as the junctions' are; returns the returning flow so far. */
-static size_t stretches_credit(Simplex *s, size_t fy, size_t before) {
+static void change(Simplex *s, size_t x) { /* one more of a moment's changes */
+    s->changes = room_for(s->changes, &s->changes_cap, s->n_changes + 1, sizeof *s->changes);
+    s->changes[s->n_changes++] = x;
+}
+
+enum { CLASS_TUBE, LENT_TUBE, STRETCH_TUBE, CREDIT = 1 + 1 + 1 + 1 + 1 }; /* a credit: whose tube, where, what it carried, missed */
+
+static size_t credit(Simplex *s, size_t kind, size_t a, size_t b, size_t gave, size_t fy, size_t before) {
     size_t K = (size_t)1 << (SPAN_PLACES >> 1 >> 1);
-    for (size_t k = 0; k < s->n_stretch; k++) {
-        Stretch *st = &s->stretch[k];
-        if (!st->held) continue;
-        Tube *tb = &st->tube;
-        tb->carried = sum(tb->carried, product(st->y, K, "a tube's credit") / fy, "a tube");
-        tb->missed = sum(tb->missed, product(fy - before - st->y, K, "a tube's debit") / fy, "a tube");
-        before = sum(before, st->y, "the returning flow");
-    }
+    change(s, kind), change(s, a), change(s, b);
+    change(s, product(gave, K, "a tube's credit") / fy), change(s, product(fy - before - gave, K, "a tube's debit") / fy);
+    return sum(before, gave, "the returning flow");
+}
+
+static size_t stretches_credit(Simplex *s, size_t fy, size_t before, size_t *n) {
+    for (size_t k = 0; k < s->n_stretch; k++)
+        if (s->stretch[k].held) before = credit(s, STRETCH_TUBE, k, 0, s->stretch[k].y, fy, before), ++*n;
     return before;
 }
 
@@ -801,11 +870,12 @@ static size_t stretch_place(const Simplex *s) { return s->chain_len - 1; } /* th
 /* ---- what the level above lends ----------------------------------------------------------------------------------------- */
 
 void simplex_lend(Simplex *s, size_t j, const size_t *port, const size_t *mass, size_t n) {
-    if (j >= s->n_lent) {
-        s->lent = room_for(s->lent, &s->lent_cap, j + 1, sizeof *s->lent);
-        memset(s->lent + s->n_lent, 0, (j + 1 - s->n_lent) * sizeof *s->lent);
-        s->n_lent = j + 1;
+    if (j >= s->n_lent_tubes) {
+        s->lent_tubes = room_for(s->lent_tubes, &s->lent_tubes_cap, j + 1, sizeof *s->lent_tubes);
+        memset(s->lent_tubes + s->n_lent_tubes, 0, (j + 1 - s->n_lent_tubes) * sizeof *s->lent_tubes);
+        s->n_lent_tubes = j + 1;
     }
+    meet_tubes(s);
     Lent *l = &s->lent[j];
     size_t c = l->cap, c2 = l->cap;
     l->port = room_for(l->port, &c, n + 1, sizeof *l->port);
@@ -832,7 +902,7 @@ static size_t lent_find(const Lent *l, size_t p) { /* the first of its ports not
     return lo;
 }
 
-static Tube *lent_tube(Lent *l) { return &l->tube[places_of(l->total) < SPAN_PLACES ? places_of(l->total) : SPAN_PLACES]; }
+static size_t lent_class(const Lent *l) { return places_of(l->total) < SPAN_PLACES ? places_of(l->total) : SPAN_PLACES; }
 
 static size_t lent_share(const Lent *l, size_t p) {
     size_t i = l->held ? lent_find(l, p) : l->len;
@@ -855,7 +925,7 @@ static void lents_meet(Simplex *s, size_t *wave, size_t y, size_t *lo) {
         Lent *l = &s->lent[j];
         l->held = 0, l->y = 0;
         if (!l->total || !*wave) continue;
-        const Tube *tb = lent_tube(l);
+        const Tube *tb = &s->lent_tubes[j][lent_class(l)];
         size_t t = l->total, all = sum(t, l->len, "a lent mass"), sh = 0, as = 0;
         while ((t >> sh) >> (SPAN_PLACES >> 1)) sh++;
         while ((all >> as) >> (SPAN_PLACES >> 1)) as++;
@@ -878,16 +948,9 @@ static void lents_flow(Simplex *s) {
             s->flow[s->lent[j].port[i]] = sum(s->flow[s->lent[j].port[i]], lent_share(&s->lent[j], s->lent[j].port[i]), "a port's flow");
 }
 
-static size_t lents_credit(Simplex *s, size_t fy, size_t before) {
-    size_t K = (size_t)1 << (SPAN_PLACES >> 1 >> 1);
-    for (size_t j = 0; j < s->n_lent; j++) {
-        Lent *l = &s->lent[j];
-        if (!l->held) continue;
-        Tube *tb = lent_tube(l);
-        tb->carried = sum(tb->carried, product(l->y, K, "a tube's credit") / fy, "a tube");
-        tb->missed = sum(tb->missed, product(fy - before - l->y, K, "a tube's debit") / fy, "a tube");
-        before = sum(before, l->y, "the returning flow");
-    }
+static size_t lents_credit(Simplex *s, size_t fy, size_t before, size_t *n) {
+    for (size_t j = 0; j < s->n_lent; j++)
+        if (s->lent[j].held) before = credit(s, LENT_TUBE, j, lent_class(&s->lent[j]), s->lent[j].y, fy, before), ++*n;
     return before;
 }
 
@@ -921,38 +984,52 @@ static bool shallower(const Simplex *s, size_t a, size_t b) {
 
 /* Division: each symbol heard, the shallowest context of two moments ago not yet followed by the last symbol is extended by it, and
  * the new vertex takes the world's symbol: one face a symbol heard. */
-static void divide(Simplex *s, size_t y) {
-    size_t u1 = NONE;
+static void divided(const Simplex *s, size_t *u0, size_t *u1) { /* the context to divide and the port it is divided by, or NONE */
+    *u0 = *u1 = NONE;
     for (size_t i = 0; i < s->act_len; i++)
-        if (simplex_kind(s, s->act_list[i]) == V_PORT) u1 = s->act_list[i];
-    if (u1 == NONE || !s->prev_len) return;
-    size_t best = NONE;
+        if (simplex_kind(s, s->act_list[i]) == V_PORT) *u1 = s->act_list[i];
+    if (*u1 == NONE || !s->prev_len) return;
     for (size_t i = 0; i < s->prev_len; i++) {
         size_t cu = s->prev_list[i];
-        if (child_of(s, cu, u1) != NONE) continue;
-        if (best == NONE || shallower(s, cu, best)) best = cu;
+        if (child_of(s, cu, *u1) != NONE) continue;
+        if (*u0 == NONE || shallower(s, cu, *u0)) *u0 = cu;
     }
-    if (best == NONE) return;
-    size_t vd = face_dual(s, best, u1);
+}
+
+static void divide(Simplex *s, size_t y) {
+    size_t u0, u1;
+    divided(s, &u0, &u1);
+    if (u0 == NONE) return;
+    size_t vd = face_dual(s, u0, u1);
     count_up(s, vd, edge_new(s, vd, y));
 }
 
 /* The tubes' return: the world's symbol's flow goes back along the junctions it came through. Each junction's class is credited with
  * the part of that flow the junction gave, and debited with the part that reached it and was given further on, in parts of K of the
  * whole: a tube widens with what it carried of the world. */
-static void tubes_credit(Simplex *s, size_t fy, const size_t *a) { /* a: what each junction gave the world's symbol */
-    size_t before = 0, K = (size_t)1 << (SPAN_PLACES >> 1 >> 1);
-    if (!fy) return;
-    for (size_t i = 0; i < s->chain_len; i++) {
-        size_t v = s->chain[i];
-        if (!i) before = lents_credit(s, fy, before);
-        if (i == stretch_place(s)) before = stretches_credit(s, fy, before);
+static void tubes_credit(Simplex *s, size_t fy, const size_t *a) { /* a: what each junction gave the world's symbol; kept, with
+                                                                    * their number first, to be met at the moment's end */
+    size_t before = 0, at = s->n_changes, n = 0;
+    change(s, 0);
+    for (size_t i = 0; fy && i < s->chain_len; i++) {
+        size_t v = s->chain[i], w, t;
+        if (!i) before = lents_credit(s, fy, before, &n);
+        if (i == stretch_place(s)) before = stretches_credit(s, fy, before, &n);
         if (!vf(s, v, V_N) || !s->chain_in[i]) continue;
-        Tube *tb = tube_at(s, v);
-        tb->carried = sum(tb->carried, product(a[i], K, "a tube's credit") / fy, "a tube");
-        tb->missed = sum(tb->missed, product(fy - before - a[i], K, "a tube's debit") / fy, "a tube");
-        before = sum(before, a[i], "the returning flow");
+        tube_place(s, v, &w, &t);
+        before = credit(s, CLASS_TUBE, w, t, a[i], fy, before), n++;
     }
+    s->changes[at] = n;
+}
+
+static size_t meet_credits(Simplex *s, size_t at) { /* the credits kept from `at`, met; where the next change lies */
+    for (size_t n = s->changes[at++]; n; n--, at += CREDIT) {
+        const size_t *c = s->changes + at;
+        Tube *tb = c[0] == CLASS_TUBE ? &s->tube[c[1]].at[c[1 + 1]] : c[0] == LENT_TUBE ? &s->lent_tubes[c[1]][c[1 + 1]]
+                                                                                         : &s->stretch_tubes[c[1]];
+        tb->carried = sum(tb->carried, c[CREDIT - 1 - 1], "a tube"), tb->missed = sum(tb->missed, c[CREDIT - 1], "a tube");
+    }
+    return at;
 }
 
 static void tubes_return(Simplex *s, size_t y) {
@@ -961,7 +1038,10 @@ static void tubes_return(Simplex *s, size_t y) {
         s->chain_y[i] = vf(s, s->chain[i], V_N) && s->chain_in[i] ? junction(s, s->chain[i], s->chain_in[i], y) : 0;
     for (size_t k = 0; k < s->n_stretch; k++) s->stretch[k].y = stretch_share(&s->stretch[k], y);
     for (size_t j = 0; j < s->n_lent; j++) s->lent[j].y = lent_share(&s->lent[j], y);
+    size_t at = s->n_changes;
     tubes_credit(s, s->flow[y], s->chain_y);
+    (void)meet_credits(s, at);
+    s->n_changes = at;
 }
 
 /* The return: the world's symbol enters the deepest active vertex; a new edge sends one count to the next shallower, an old one
@@ -1015,10 +1095,12 @@ static void heard(Simplex *s, size_t y, size_t best, size_t fy) {
 /* Hearing in time that does not grow with what she has heard: the world's symbol's flow, where its arc starts, and the flows of
  * what her contexts would say, read off the active junctions' edges, the ground's running sums and the even rest in closed form.
  * The same numbers simplex_flow lays out for every port; after it the flow array holds nothing to read (heard_flow, most_flow). */
-static size_t hear(Simplex *s, size_t world_sym, bool mouth) {
+/* A place hears port y: the deal read off the medium as the moment began (np ports then), the mouth crossed, and what it changes
+ * kept to be met at the moment's end (meet): the tubes' credits, the contexts whose counts return, the context it divides. */
+static Heard listen(Simplex *s, size_t y, size_t np, bool mouth) {
     make_chain(s);
-    size_t np = s->n_ports, y = simplex_ensure_port(s, world_sym), wave = s->wave, lo = 0, fy = 0, best = NONE, most = 0;
-    bool fresh = s->n_ports > np, ground_deals = false;
+    size_t wave = s->wave, lo = 0, fy = 0, best = NONE, most = 0;
+    bool fresh = y >= np, ground_deals = false;
     Deal g = {0};
     s->chain_in = room_for(s->chain_in, &s->chain_in_cap, s->chain_len, sizeof *s->chain_in);
     s->chain_y = room_for(s->chain_y, &s->chain_y_cap, s->chain_len, sizeof *s->chain_y);
@@ -1051,7 +1133,7 @@ static size_t hear(Simplex *s, size_t world_sym, bool mouth) {
             done = upto;
         }
     }
-    size_t base = wave / np, rest = wave % np;
+    size_t base = np ? wave / np : 0, rest = np ? wave % np : 0;
     lo = sum(lo, sum(product(base, y, "an arc's start"), y < rest ? y : rest, "an arc's start"), "an arc's start");
     if (!fresh) {
         fy = base + (y < rest ? 1 : 0);
@@ -1072,14 +1154,70 @@ static size_t hear(Simplex *s, size_t world_sym, bool mouth) {
         if (fy) push(s, lo, fy);
         heard(s, y, best, fy);
     }
-    s->heard_flow = fy, s->most_flow = most;
+    change(s, y);
     tubes_credit(s, fy, s->chain_y);
-    counts_return(s, y);
-    divide(s, y);
+    size_t at = s->n_changes;
+    change(s, 0);
+    for (size_t i = 0; i < s->chain_len; i++) { /* the return: the world's symbol enters the deepest active vertex; a new edge
+                                                 * sends one count to the next shallower, an old one stops it */
+        change(s, s->chain[i]), s->changes[at]++;
+        if (edge_find(s, s->chain[i], y) != NONE) break;
+    }
+    size_t u0, u1;
+    divided(s, &u0, &u1);
+    change(s, u0), change(s, u1);
+    return (Heard){best != NONE ? s->port_sym[best] : NONE, fy, most};
+}
+
+/* One place's changes, kept from `at`, met; where the next place's lie. */
+static size_t meet(Simplex *s, size_t at) {
+    size_t y = s->changes[at];
+    at = meet_credits(s, at + 1);
+    for (size_t n = s->changes[at++]; n; n--, at++) {
+        size_t v = s->changes[at], e = edge_find(s, v, y);
+        count_up(s, v, e != NONE ? e : edge_new(s, v, y));
+    }
+    size_t u0 = s->changes[at], u1 = s->changes[at + 1];
+    if (u0 != NONE) {
+        size_t vd = face_dual(s, u0, u1), e = edge_find(s, vd, y);
+        count_up(s, vd, e != NONE ? e : edge_new(s, vd, y));
+    }
+    return at + 1 + 1;
+}
+
+static void move_on(Simplex *s, size_t y) {
     stretches_push(s, y);
     hop(s, y);
     s->steps++;
-    return best != NONE ? s->port_sym[best] : NONE;
+}
+
+static size_t hear(Simplex *s, size_t world_sym, bool mouth) {
+    size_t np = s->n_ports, y = simplex_ensure_port(s, world_sym), at = s->n_changes;
+    Heard h = listen(s, y, np, mouth);
+    (void)meet(s, at);
+    s->n_changes = at;
+    move_on(s, y);
+    s->heard_flow = h.flow, s->most_flow = h.most;
+    return h.said;
+}
+
+void simplex_moment(Simplex *s, size_t n, const size_t *place, const size_t *sym, Heard *out) {
+    size_t here = s->here, np = s->n_ports, at = s->n_changes;
+    if (n == 1) { /* one place is one step */
+        simplex_enter(s, place[0]);
+        out[0].said = simplex_step(s, sym[0]), out[0].flow = s->heard_flow, out[0].most = s->most_flow;
+        simplex_enter(s, here);
+        return;
+    }
+    restore(s);
+    if (!ground_in_order(s)) refuse("places with the ground out of order");
+    for (size_t i = 0; i < n; i++) (void)simplex_ensure_port(s, sym[i]); /* the ports first, in the places' order */
+    for (size_t i = 0; i < n; i++) simplex_enter(s, place[i]), out[i] = listen(s, s->port_of[sym[i]], np, true);
+    for (size_t i = 0, c = at; i < n; i++) c = meet(s, c);
+    for (size_t i = 0; i < n; i++) simplex_enter(s, place[i]), move_on(s, s->port_of[sym[i]]);
+    simplex_enter(s, here);
+    s->n_changes = at;
+    s->heard_flow = out[n - 1].flow, s->most_flow = out[n - 1].most;
 }
 
 static size_t on_circle(const Simplex *s, size_t run, size_t total, size_t shift);

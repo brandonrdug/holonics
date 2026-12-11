@@ -179,6 +179,34 @@ static void run_tubes(Card *card) {
     simplex_free(&s);
 }
 
+/* 7. Places: three places of one world heard at once through one medium, a moment each letter, then one of them written from. */
+static void run_places(Card *card) {
+    Simplex s;
+    simplex_init(&s, card);
+    char texts[3][256] = {{0}};
+    const char *parts[] = {"the cat sat on the mat. ", "the rat sat on the hat. ", "a cat ran to the rat. "};
+    size_t laps[] = {6, 6, 7}, len[3], most = 0;
+    for (size_t k = 0; k < 3; k++) {
+        for (size_t l = 0; l < laps[k]; l++) strcat(texts[k], parts[k]);
+        len[k] = strlen(texts[k]), most = len[k] > most ? len[k] : most;
+    }
+    for (size_t t = 0; t < most; t++) {
+        size_t place[3], sym[3], n = 0;
+        Heard out[3];
+        for (size_t k = 0; k < 3; k++)
+            if (t < len[k]) place[n] = k, sym[n++] = (unsigned char)texts[k][t];
+        simplex_moment(&s, n, place, sym, out);
+    }
+    simplex_enter(&s, 1);
+    simplex_reset_wave(&s);
+    for (const char *p = "the "; *p; p++) (void)simplex_step(&s, (unsigned char)*p);
+    char wrote[32] = {0};
+    for (size_t i = 0; i < 20; i++) wrote[i] = (char)simplex_step(&s, NONE);
+    printf("places heard=%zu hits=%zu captured=%zu+%zu/W faces=%zu births=%zu wrote='%s'\n", s.heard, s.hits, s.captured_hi,
+           s.captured_lo, s.n_faces, s.births, wrote);
+    simplex_free(&s);
+}
+
 /* Full-corpus exact longest substring match (scans ALL `clen` heard bytes — zero prefix shortcut!). */
 static size_t longest_verbatim_full(const unsigned char *corpus, size_t clen, const char *said, size_t n) {
     size_t best = 0;
@@ -304,6 +332,7 @@ int main(int argc, char **argv) {
         run_quotient_rg(card);
         run_copy_stream(card);
         run_tubes(card);
+        run_places(card);
         run_mouth(card);
     }
 
