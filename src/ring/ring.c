@@ -338,6 +338,54 @@ void counters_free(Counters *c) {
     memset(c, 0, sizeof *c);
 }
 
+void counters_follow(Counters *c, size_t sym) {
+    size_t K = c->kinds;
+    for (size_t other = 0; other < K; other++) {
+        if (other == sym) continue;
+        Counter *p = &c->pair[sym < other ? sym * K + other : other * K + sym];
+        if (sym < other) { /* the lesser kind raises the pair, the greater lowers it */
+            if (p->back) p->back--;
+            else if (++p->fore > p->rise) p->rise = p->fore;
+        } else if (p->fore) p->fore--;
+        else if (++p->back > p->fall) p->fall = p->back;
+    }
+}
+
+void counters_rest(Counters *c) {
+    size_t K = c->kinds, rows = c->bound + c->bound + 1;
+    for (size_t i = 0; i < K * K; i++) c->pair[i].fore = c->pair[i].back = 0;
+    for (size_t j = 0; j < c->n_tried; j++) { /* a kept pair rests at the level it was most often at: with nothing open */
+        Counter *p = &c->pair[c->tried[j]];
+        if (!p->table || !p->kept_at) continue;
+        size_t best = 0, most = 0;
+        for (size_t r = 0; r < rows; r++) {
+            size_t n = 0;
+            for (size_t x = 0; x < K; x++) n += p->table[r * K + x];
+            if (n > most) most = n, best = r;
+        }
+        if (best > c->bound) p->back = best - c->bound;
+        else p->fore = best;
+    }
+}
+
+void counters_tilts(const Counters *c, size_t *tilt) {
+    size_t K = c->kinds, rows = c->bound + c->bound + 1, one = (size_t)1 << HOLD_FRACTION;
+    size_t *whole = nought(K + K + K, sizeof *whole), *low = whole + K, *at = low + K;
+    for (size_t x = 0; x < K; x++) tilt[x] = one;
+    for (size_t j = 0; j < c->n_tried; j++) {
+        const Counter *p = &c->pair[c->tried[j]];
+        if (!p->table || !p->kept_at) continue;
+        for (size_t x = 0; x < K; x++) whole[x] = 0, at[x] = one / K;
+        for (size_t r = 0; r < rows; r++)
+            for (size_t x = 0; x < K; x++) whole[x] += p->table[r * K + x];
+        ring_share(whole, at, K, low), ring_above_nought(low, K);
+        size_t r = p->back ? c->bound + (p->back < c->bound ? p->back : c->bound) : p->fore < c->bound ? p->fore : c->bound;
+        ring_share(p->table + r * K, low, K, at);
+        for (size_t x = 0; x < K; x++) tilt[x] = hold_product(tilt[x], (at[x] << HOLD_FRACTION) / low[x], "a tilt") >> HOLD_FRACTION;
+    }
+    free(whole);
+}
+
 void counters_hear(Counters *c, size_t sym) {
     size_t K = c->kinds;
     if (sym >= K) refuse("a symbol past the kinds the counters were given");
@@ -347,14 +395,9 @@ void counters_hear(Counters *c, size_t sym) {
         if (p->table) p->table[(p->back ? c->bound + p->back : p->fore) * K + sym]++, p->counted++;
     }
     c->count[sym]++;
-    for (size_t other = 0; other < K; other++) {
-        if (other == sym) continue;
-        Counter *p = &c->pair[sym < other ? sym * K + other : other * K + sym];
-        if (sym < other) { /* the lesser kind raises the pair, the greater lowers it */
-            if (p->back) p->back--;
-            else if (++p->fore > p->rise) p->rise = p->fore;
-        } else if (p->fore) p->fore--;
-        else if (++p->back > p->fall) p->fall = p->back;
+    counters_follow(c, sym);
+    for (size_t j = 0; j < c->n_tried; j++) { /* a pair past the bound its table was laid over is tried no more */
+        Counter *p = &c->pair[c->tried[j]];
         if (p->table && p->rise + p->fall > c->bound) free(p->table), p->table = NULL;
     }
     if (c->heard & (c->heard - 1)) return;

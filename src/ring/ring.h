@@ -149,6 +149,14 @@ typedef struct {
 void counters_init(Counters *c, size_t kinds);
 void counters_free(Counters *c);
 void counters_hear(Counters *c, size_t sym);
+void counters_follow(Counters *c, size_t sym); /* a symbol she wrote: the levels move, and nothing is counted or let go */
+void counters_rest(Counters *c);               /* a new prompt: every pair at its start, and a kept pair at the level it was
+                                                * most often at while she heard, which is the level with nothing open */
+
+/* Every kind's tilt under the kept counters, to 2^-16, into tilt (room for the kinds): for each, the kind's share at the pair's
+ * level over its share at every level, a level past the table's rows read at the last row. A closing mark with nothing open has
+ * next to no share, and one with much open has more than its own. */
+void counters_tilts(const Counters *c, size_t *tilt);
 
 /* ---- the arithmetic both media run (ring.c and ring.card.c) --------------------------------------------------------------- */
 

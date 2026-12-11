@@ -3,6 +3,7 @@
  * next stretch it has not heard, then writes after five prompts, from its top level and from its bottom level alone, each write
  * shown whole with its longest piece found anywhere in what she heard. */
 #include "holarchy/holarchy.h"
+#include "ring/ring.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -282,6 +283,79 @@ static void run_places(void) {
     free(voices);
 }
 
+/* A panel (tools/logic_panel.py): she hears the first n bytes of a world, over places and on the card where given, and then, for
+ * each row of a table (label, prompt and reference between tabs, a line end written \n), what she writes after the prompt, as long
+ * as the reference and half as long again and eight more. Each row is printed with what she wrote before its reference. With
+ * `counters` after the table and one level, the pairs of octets she keeps as counters (src/ring) tilt each letter by its share at
+ * their levels, the levels at their start for each prompt. */
+static void run_panel(const char *path, size_t n, size_t levels, const char *panel, bool counted) {
+    FILE *f = fopen(path, "rb"), *p = fopen(panel, "r");
+    if (!f || !p) fprintf(stderr, "holarchy: cannot open %s or %s\n", path, panel), exit(1);
+    unsigned char *buf = malloc(n);
+    size_t got = buf ? fread(buf, 1, n, f) : 0;
+    fclose(f);
+    Holarchy h;
+    holarchy_init(&h, levels), holarchy_surfaces(&h, crew, card);
+    if (places > 1) {
+        size_t *place = malloc(places * sizeof *place), *sym = malloc(places * sizeof *sym), most = 0;
+        for (size_t k = 0; k < places; k++) most = (k + 1) * got / places - k * got / places > most ? (k + 1) * got / places - k * got / places : most;
+        if (card) holarchy_lay(&h, card);
+        for (size_t t = 0; t < most; t++) {
+            size_t m = 0;
+            for (size_t k = 0; k < places; k++)
+                if (k * got / places + t < (k + 1) * got / places) place[m] = k, sym[m++] = buf[k * got / places + t];
+            holarchy_moment(&h, m, place, sym);
+        }
+        holarchy_heard(&h);
+        if (card) holarchy_lay(&h, NULL);
+        free(place), free(sym);
+    } else
+        for (size_t i = 0; i < got; i++) holarchy_hear(&h, buf[i]);
+    Counters cs; /* with `counters` and one level: the pairs she keeps as counters tilt what the letters write */
+    counters_init(&cs, 256);
+    for (size_t i = 0; counted && i < got; i++) counters_hear(&cs, buf[i]);
+    free(buf);
+    char line[4096], prompt[4096], out[4096];
+    while (fgets(line, sizeof line, p)) {
+        char *tab1 = strchr(line, '\t'), *tab2 = tab1 ? strchr(tab1 + 1, '\t') : NULL, *end = strchr(line, '\n');
+        if (!tab2) continue;
+        if (end) *end = 0;
+        *tab1 = *tab2 = 0;
+        size_t w = 0, ref = 0;
+        for (const char *c = tab1 + 1; *c; c++) /* the prompt as she hears it: \n a line end, \t a tab */
+            if (c[0] == '\\' && (c[1] == 'n' || c[1] == 't')) prompt[w++] = c[1] == 'n' ? '\n' : '\t', c++;
+            else prompt[w++] = *c;
+        prompt[w] = 0;
+        for (const char *c = tab2 + 1; *c; c++) ref += !(c[0] == '\\' && (c[1] == 'n' || c[1] == 't'));
+        h.prompt_at = h.hold.n_seq;
+        if (counted && levels == 1) {
+            Simplex *m = &h.lv[0].m;
+            size_t most = ref + ref / 2 + 8, by_kind[256], *tilt = NULL, cap = 0;
+            holarchy_reset(&h), counters_rest(&cs);
+            for (const char *c = prompt; *c; c++) holarchy_hear(&h, (unsigned char)*c), counters_follow(&cs, (unsigned char)*c);
+            holarchy_close(&h);
+            for (w = 0; w < most && m->n_ports; w++) {
+                counters_tilts(&cs, by_kind);
+                if (cap < m->n_ports) tilt = realloc(tilt, (cap = m->n_ports) * sizeof *tilt);
+                for (size_t q = 0; q < m->n_ports; q++) tilt[q] = by_kind[m->port_sym[q] & 255];
+                size_t y = simplex_write(m, tilt, 0, m->n_ports), sym = m->port_sym[y];
+                simplex_spend(m, y), simplex_follow(m, sym), counters_follow(&cs, sym & 255);
+                out[w] = (char)sym;
+            }
+            out[w] = 0, free(tilt);
+        } else written(&h, prompt, ref + ref / 2 + 8, out);
+        printf("%s\t%s\t", line, tab1 + 1);
+        for (const char *c = out; *c; c++)
+            if (*c == '\n') printf("\\n");
+            else if (*c == '\t') printf("\\t");
+            else putchar(*c);
+        printf("\t%s\n", tab2 + 1);
+        fflush(stdout);
+    }
+    fclose(p);
+    counters_free(&cs), holarchy_free(&h);
+}
+
 /* A long free write for the reads (tools/reads.py): she hears the first n bytes, then the prompt "I was " (in capitals if the world
  * has no lowercase), and writes `count` symbols from the top level of `levels`, raw, on standard output; with `hold` nought, writing
  * holds no class; with `noletters`, level 1's writing is not weighed by what the letters expect of each unit's first letter. */
@@ -365,6 +439,11 @@ int main(int argc, char **argv) {
             if (!(card = card_open(&why))) fprintf(stderr, "holarchy: no card: %s\n", why), exit(1);
         }
     if (cores != 1) crew = crew_open(cores);
+    if (argc >= 6 && !strcmp(argv[1], "panel")) {
+        run_panel(argv[2], strtoull(argv[3], NULL, 10), strtoull(argv[4], NULL, 10), argv[5], argc >= 7 && !strcmp(argv[6], "counters"));
+        crew_close(crew), card_close(card);
+        return 0;
+    }
     if (argc >= 6 && !strcmp(argv[1], "free")) {
         run_free(argv[2], strtoull(argv[3], NULL, 10), strtoull(argv[4], NULL, 10), strtoull(argv[5], NULL, 10),
                  argc < 7 || !strstr(argv[6], "nohold"), argc >= 7 && strstr(argv[6], "learn"), argc >= 7 && strstr(argv[6], "alone"),
