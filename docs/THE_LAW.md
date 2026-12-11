@@ -133,6 +133,18 @@ A pair tried is kept by the rings' law, when its table says what it counted in f
 level. On 2 MB of code, every octet a kind, she keeps three: ( ) after 32,768 octets, [ ] after 262,144 and { } after 524,288,
 with spans of 18, 4 and 6, and no other pair of the 32,640.
 
+A pair's level alone does not say what is open. One opener never closed, a bracket in a comment, and every level after it is
+one too many: over those 2 MB the level of ( ) wanders from 0 to 14. And three levels do not say which mark is innermost. So the
+kept pairs share one word: what is open, the innermost last. A pair's lesser kind opens a letter and its greater closes it; a
+closer closes the last letter of its pair that is open, and a closer with no letter of its own leaves the word alone. That is
+the marks' own algebra: an opener then its closer is nothing, and a closer then an opener is not. A letter is let go when the
+odds pass even that it will never close: when, of its pair's letters, those that closed after lasting as many binary places
+are no more than those that never closed. A closer that finds its letter let go takes it back, and the letter is counted as
+lasting one place more than it had when it was let go, at most, so one closer far away cannot make every later letter wait as
+long. The word's counts are by (the innermost letter, kind), and a kind's tilt is its share after the innermost letter over
+its share after any: a closer whose letter is not innermost has next to none. On the same code 53 letters are let go and 42
+of them taken back.
+
 **One moment.** Listening: the ports' flow is the guess (a hit where the world's symbol holds the most), the world's symbol's
 flow returns to the tubes and its counts along the active vertices, one context divides, and its port fires the faces. Writing: the
 same, except that the mouths' deal sets the symbol and nothing returns.
@@ -148,6 +160,7 @@ same, except that the mouths' deal sets the symbol and nothing returns.
 | Fusion | ALERGIA (Carrasco and Oncina, 1994), CSSR (Shalizi), Myhill–Nerode minimization | The test is a description-length one, in binary places |
 | Rings | A periodogram; the Bayes factor of two contingency tables under a uniform prior (Laplace's rule said one symbol at a time) | Every period tried at once over symbols, kept by what its table saves with no cost named, and cascaded by carry into a place |
 | Counters | The counter of a Dyck language (a one-counter automaton); bracket matching learned as a balanced pair | Nothing says which symbols are brackets: every pair of kinds is weighed, by its span and then by what its level saves |
+| The counters' word | A pushdown's stack; the polycyclic monoid | The letters are the pairs she kept, and a letter never closed is let go by the odds from how long her own letters last |
 | Figures | A mixture of Bernoulli templates over a raster, fitted in one pass with hard assignment, with a causal neighbourhood (Abend, Harley and Kanal, 1965) | The raster is the rings she kept; a class is founded when none beats the ground; a figure reaches the symbol through a junction |
 | Holds | A mixture of unigram topics over fixed blocks, split divisively under a description-length stop, with a Markov chain over the blocks' topics; cache and trigger models (Kuhn and De Mori, 1990; Rosenfeld, 1996) | The block's length and the number of classes are what pays in binary places, and the next class is dealt by the mouth's remainder; a block written draws its class's composition down, as from an urn |
 

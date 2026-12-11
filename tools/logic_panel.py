@@ -3,6 +3,8 @@
 
     python3 tools/logic_panel.py make OUT.tsv
     python3 tools/logic_panel.py read WRITTEN.tsv
+    python3 tools/logic_panel.py world FILE
+    python3 tools/logic_panel.py cut FILE FROM ROWS OUT.tsv
 
 Prose can be read by how it wanders. Arithmetic and code cannot: after `7 * 3 = ` one continuation is right, and after
 `foo(bar(1, 2` what was opened has to be closed, innermost first. Whether she holds such a convention is read here, a row a
@@ -11,11 +13,22 @@ with nothing drawn. `build/holarchy panel WORLD N LEVELS OUT.tsv` hears a world 
 `label<TAB>prompt<TAB>written<TAB>reference`; `read` reads that and prints, a line a kind:
 
   rows       the kind's rows.
-  exact      rows whose write begins with the reference.
+  exact      rows whose write begins with the reference and ends it there: a numeral is not followed by a digit, nor a word by a
+             letter or a digit. After `5 * 8 = ` the write `400` is not `40`.
   place      the reference's places that hold the reference's symbol in the write, in thousandths.
   numeral    (arithmetic) rows whose write begins with a digit: she answered with a number, right or wrong.
   closed     (marks) rows where the write closes every mark the prompt left open, innermost first, before it closes one that was
              not open or the write ends. A row can be closed and not exact when she writes more before closing.
+  broke      (marks) rows where the write closes a mark that is not the innermost one open. That breaks the convention; a write
+             that ends with a mark still open has only not finished.
+
+`world FILE` reads the same two of a world's own text, the twin her rows are read beside: at every place in a line begun with
+nothing open where a word or a numeral ends with marks open, what follows for as long as her write would run (the marks open,
+half as many again, and eight more) is read as a write. Code does not always close at once, so her rate is read beside this.
+
+`cut FILE FROM ROWS OUT.tsv` cuts rows of the kind `open` from a world's own text past its octet FROM, which she is not to have
+heard: the prompt is a line up to such a place, the places taken evenly, and the reference is what the world wrote next for as
+long as that. `read` reads her write over the same length, and prints the world's own closed and broke beside hers.
 
 An exterior receipt: nothing in the machine consumes it. The kinds:
 
@@ -81,8 +94,8 @@ def unescaped(s):
     return s.replace("\\n", "\n").replace("\\t", "\t")
 
 
-def closes(prompt, written):
-    """Whether the write closes every mark the prompt left open, innermost first, before it closes one not open or ends."""
+def left_open(prompt):
+    """The marks a text leaves open, the innermost last; a quotation left open is the innermost of all."""
     stack, quote = [], None
     for c in prompt:
         if quote:
@@ -93,18 +106,82 @@ def closes(prompt, written):
             stack.append(OPEN[c])
         elif stack and c == stack[-1]:
             stack.pop()
-    if quote:
-        stack.append(quote)
+    return stack + [quote] if quote else stack
+
+
+def marks(stack, written):
+    """What a write does with the marks left open: "closed" (every one, innermost first), "broke" (it closed one that was not the
+    innermost open), or "open" (it ended first)."""
+    stack = list(stack)
     for c in written:
         if not stack:
-            return True
+            return "closed"
         if c == stack[-1]:
             stack.pop()
+        elif stack[-1] in "\"'":
+            continue  # inside a quotation nothing else opens or closes
         elif c in OPEN:
             stack.append(OPEN[c])
         elif c in OPEN.values():
-            return False
-    return not stack
+            return "broke"
+    return "open" if stack else "closed"
+
+
+def closes(prompt, written):
+    """Whether the write closes every mark the prompt left open, innermost first, before it closes one not open or ends."""
+    return marks(left_open(prompt), written) == "closed"
+
+
+def ends_there(written, reference):
+    """Whether the write begins with the reference and the reference ends there."""
+    if not written.startswith(reference):
+        return False
+    rest = written[len(reference):]
+    if not reference or not rest or not reference[-1].isalnum():
+        return True
+    if reference[-1].isdigit():
+        return not rest[0].isdigit() and not (rest[0] == "." and rest[1:2].isdigit())
+    return not rest[0].isalnum()
+
+
+def world(text):
+    """The world's own closed, broke and open counts at the places a panel's prompt would stop: see the module's words."""
+    counts = {"closed": 0, "broke": 0, "open": 0}
+    for _, stop, stack in places(text):
+        counts[marks(stack, text[stop:stop + len(stack) + len(stack) // 2 + 8])] += 1
+    return counts
+
+
+def places(text):
+    """Every place a prompt would stop: (where its line begins, where it stops, the marks open there)."""
+    found, at = [], 0
+    for line in text.split("\n"):
+        if line[:1].isalpha():
+            stack, quote = [], None
+            for i, c in enumerate(line):
+                if quote:
+                    quote = None if c == quote else quote
+                elif c in "\"'":
+                    quote = c
+                elif c in OPEN:
+                    stack.append(OPEN[c])
+                elif stack and c == stack[-1]:
+                    stack.pop()
+                if stack and not quote and (c.isalnum() or c == "_") and not (line[i + 1:i + 2].isalnum() or line[i + 1:i + 2] == "_"):
+                    found.append((at, at + i + 1, list(stack)))
+        at += len(line) + 1
+    return found
+
+
+def cut(text, n):
+    """At most n rows of the kind `open`, taken evenly from the places of a text that are plain to write in a row."""
+    plain = []
+    for start, stop, stack in places(text):
+        prompt, reference = text[start:stop], text[stop:stop + len(stack) + len(stack) // 2 + 8]
+        if all(" " <= c <= "~" and c != "\\" or c == "\n" for c in prompt + reference) and "\n" not in prompt:
+            plain.append((prompt, reference.replace("\n", "\\n")))
+    step = max(len(plain) // n, 1) if n else 1
+    return [("open:%d" % j, prompt, reference) for j, (prompt, reference) in enumerate(plain[::step][:n])]
 
 
 def read(table):
@@ -112,15 +189,21 @@ def read(table):
     for label, prompt, written, reference in table:
         kind = label.split(":")[0]
         if kind not in kinds:
-            kinds[kind] = {"rows": 0, "exact": 0, "right": 0, "places": 0, "numeral": 0, "closed": 0}
+            kinds[kind] = {"rows": 0, "exact": 0, "right": 0, "places": 0, "numeral": 0, "closed": 0, "broke": 0,
+                           "world_closed": 0, "world_broke": 0}
             order.append(kind)
         k, w, r = kinds[kind], unescaped(written), unescaped(reference)
         k["rows"] += 1
-        k["exact"] += w.startswith(r)
+        k["exact"] += ends_there(w, r)
         k["right"] += sum(1 for i, c in enumerate(r) if i < len(w) and w[i] == c)
         k["places"] += len(r)
         k["numeral"] += w[:1].isdigit()
-        k["closed"] += closes(unescaped(prompt), w)
+        stack = left_open(unescaped(prompt))
+        did = marks(stack, w[:len(r)] if kind == "open" else w)
+        k["closed"] += did == "closed"
+        k["broke"] += did == "broke"
+        k["world_closed"] += marks(stack, r) == "closed"
+        k["world_broke"] += marks(stack, r) == "broke"
     return [(kind, kinds[kind]) for kind in order]
 
 
@@ -135,8 +218,23 @@ def main(argv):
             table = [line.rstrip("\n").split("\t") for line in f if line.count("\t") == 3]
         for kind, k in read(table):
             extra = " numeral=%d" % k["numeral"] if kind in ("sum1", "sum2", "carry", "product", "count") else ""
-            extra += " closed=%d" % k["closed"] if kind in ("close", "quote", "block") else ""
+            extra += " closed=%d broke=%d" % (k["closed"], k["broke"]) if kind in ("close", "quote", "block", "open") else ""
+            extra += " world_closed=%d world_broke=%d" % (k["world_closed"], k["world_broke"]) if kind == "open" else ""
             print("panel kind=%s rows=%d exact=%d place_permille=%d%s" % (kind, k["rows"], k["exact"], k["right"] * 1000 // k["places"], extra))
+        return 0
+    if len(argv) == 5 and argv[0] == "cut":
+        with open(argv[1], "rb") as f:
+            text = f.read()[int(argv[2]):].decode("utf-8", errors="replace")
+        with open(argv[4], "w", encoding="utf-8") as f:
+            for label, prompt, reference in cut(text[text.find("\n") + 1:], int(argv[3])):
+                f.write("%s\t%s\t%s\n" % (label, prompt, reference))
+        return 0
+    if len(argv) == 2 and argv[0] == "world":
+        with open(argv[1], encoding="utf-8", errors="replace") as f:
+            c = world(f.read())
+        n = sum(c.values())
+        print("panel world places=%d closed_permille=%d broke_permille=%d open_permille=%d"
+              % (n, c["closed"] * 1000 // max(n, 1), c["broke"] * 1000 // max(n, 1), c["open"] * 1000 // max(n, 1)))
         return 0
     print(__doc__)
     return 2

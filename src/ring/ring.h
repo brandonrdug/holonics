@@ -130,7 +130,18 @@ size_t rings_write(Rings *r, size_t *out);
  * kind) kept, while its span is within the binary places of what she has heard and each of its kinds has been heard as often as
  * those places squared: a pair that balances stays within its nesting, and one that does not wanders as the root of its count. A
  * pair tried is kept by the rings' law: when its table says what it counted in fewer places than the same counts without the
- * level, by more than it takes to name it. Twin: the depth of a Dyck language's counter, found by a test of boundedness. */
+ * level, by more than it takes to name it. Twin: the depth of a Dyck language's counter, found by a test of boundedness.
+ *
+ * The kept pairs share one word: what is open, the innermost last. A pair's lesser kind opens a letter and its greater closes it.
+ * A closer closes the last letter of its pair that is open, and the letters above that one were never closed; a closer with no
+ * letter of its own leaves the word alone, so nothing said after it is read against it. (The marks' own algebra: an opener then
+ * its closer is nothing, and a closer then an opener is not. Twin: the polycyclic monoid, a pushdown's stack.) A pair's level
+ * alone drifts: one opener never closed, and every level after it is one too many. So a letter is let go when the odds pass even
+ * that it will never close: when, of its pair's letters, those that closed after lasting as many binary places are no more than
+ * those that never closed. A closer that finds its letter let go takes it back, and that letter is counted as lasting one place
+ * more than it had when it was let go, at most: a record is raised a place at a time, so one closer far away cannot make every
+ * later letter wait as long. The word's counts are by (the innermost letter, kind), nothing open first, and are laid anew when a
+ * pair joins the word. */
 typedef struct {
     size_t fore, back;       /* its level: which half is left, and how many */
     size_t rise, fall;       /* the most it has stood above its start, and below */
@@ -139,23 +150,49 @@ typedef struct {
 } Counter;
 
 typedef struct {
+    size_t letter, opened; /* a letter of the word: which, and what she had heard when it was said */
+} Open;
+
+typedef struct {
+    size_t opened, places; /* a letter let go: when it was said, and the binary places it had lasted */
+} Gone;
+
+typedef struct {
+    size_t pair;                        /* the kept pair it is */
+    size_t lasted[SPAN_PLACES + 1 + 1]; /* how many of its letters closed after lasting each count of binary places */
+    size_t gone, let_go_at;             /* its letters never closed; the places one lasts before it is let go */
+    Gone *grave;                        /* those let go, the last one last */
+    size_t n_grave, grave_cap;
+} Letter;
+
+typedef struct {
     size_t kinds, heard, bound; /* the bound: the binary places of what she had heard when the tables were last laid */
     size_t *count;              /* how often each kind was heard */
     Counter *pair;              /* by (lesser kind, greater kind): the lesser raises it */
     size_t *tried, n_tried, tried_cap; /* the pairs whose tables were laid */
     Factorials factorial;
+    Letter *letter;             /* the kept pairs that share the word, in the order kept */
+    size_t n_letters, letters_cap;
+    size_t *opens, *shuts;      /* by kind: one more than the letter it opens, or closes; nought for neither */
+    Open *word;                 /* what is open, the innermost last */
+    size_t n_word, word_cap;
+    size_t *rows;               /* counts by (the innermost letter, nothing open first; kind) */
+    size_t let_go, taken_back, seen_through, alone; /* letters let go and taken back, letters a closer saw through, closers alone */
 } Counters;
 
 void counters_init(Counters *c, size_t kinds);
 void counters_free(Counters *c);
 void counters_hear(Counters *c, size_t sym);
-void counters_follow(Counters *c, size_t sym); /* a symbol she wrote: the levels move, and nothing is counted or let go */
-void counters_rest(Counters *c);               /* a new prompt: every pair at its start, and a kept pair at the level it was
-                                                * most often at while she heard, which is the level with nothing open */
+void counters_follow(Counters *c, size_t sym); /* a symbol she wrote: the levels and the word move, and nothing is counted or let go */
+void counters_rest(Counters *c);               /* a new prompt: every pair at its start and nothing open */
 
-/* Every kind's tilt under the kept counters, to 2^-16, into tilt (room for the kinds): for each, the kind's share at the pair's
- * level over its share at every level, a level past the table's rows read at the last row. A closing mark with nothing open has
- * next to no share, and one with much open has more than its own. */
+/* The word's row: nought with nothing open, else one more than the innermost letter; and the row were sym said next. */
+size_t counters_innermost(const Counters *c);
+size_t counters_innermost_after(const Counters *c, size_t sym);
+
+/* Every kind's tilt under the word, to 2^-16, into tilt (room for the kinds): its share after the innermost letter over its
+ * share after any. A closer whose letter is not the innermost has next to no share, and the innermost letter's closer more than
+ * its own. One, for every kind, while no pair is kept. */
 void counters_tilts(const Counters *c, size_t *tilt);
 
 /* ---- the arithmetic both media run (ring.c and ring.card.c) --------------------------------------------------------------- */

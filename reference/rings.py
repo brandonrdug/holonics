@@ -343,13 +343,91 @@ class Counters:
     by (level, kind) kept, while its span is within the binary places of what she has heard and each of its kinds has been heard
     as often as those places squared: a pair that balances stays within its nesting, and one that does not wanders as the root
     of its count. A pair tried is kept by the rings' law: when its table says what it counted in fewer places than the same
-    counts without the level, by more than it takes to name it."""
+    counts without the level, by more than it takes to name it.
+
+    The kept pairs share one word: what is open, the innermost last. A pair's lesser kind opens a letter and its greater closes
+    it. A closer closes the last letter of its pair that is open, and the letters above that one were never closed; a closer
+    with no letter of its own leaves the word alone, so nothing said after it is read against it. A pair's level alone drifts:
+    one opener never closed and every level after it is one too many. So a letter is let go when the odds pass even that it
+    will never close: when, of its pair's letters, those that closed after lasting as many binary places are no more than those
+    that never closed. A closer that finds its letter let go takes it back, and that letter is counted as lasting one place
+    more than it had when it was let go, at most: a record is raised a place at a time, so one closer far away cannot make
+    every later letter wait as long. The word's counts are by (the innermost letter, kind), nothing open first, and are laid
+    anew when a pair joins the word."""
 
     def __init__(self, kinds):
         self.kinds, self.heard = kinds, 0
         self.count = [0] * kinds
         self.fore, self.back, self.rise, self.fall = ([0] * (kinds * kinds) for _ in range(4))
         self.table, self.counted, self.kept_at = {}, {}, {}   # by pair, lesser kind first: rows above the start, then below
+        self.letters, self.opens, self.shuts = [], {}, {}     # the kept pairs in the word, and by kind which letter it opens or closes
+        self.word = []                                        # [letter, what she had heard when it was said], the innermost last
+        self.lasted, self.gone, self.grave, self.let_go_at = [], [], [], []   # by letter
+        self.rows = [[0] * kinds]                             # by (the innermost letter, nothing first; kind)
+        self.let_go = self.taken_back = self.seen_through = self.alone = 0
+
+    def innermost(self):
+        """The word's row: nought with nothing open, else one more than the innermost letter."""
+        return self.word[-1][0] + 1 if self.word else 0
+
+    def innermost_after(self, sym):
+        """The word's row were sym said next."""
+        if sym in self.opens:
+            return self.opens[sym] + 1
+        if sym in self.shuts:
+            at = max((k for k, w in enumerate(self.word) if w[0] == self.shuts[sym]), default=None)
+            if at is not None:
+                return self.word[at - 1][0] + 1 if at else 0
+        return self.innermost()
+
+    def weigh(self, j):
+        """The places a letter of j lasts before it is let go: the first at which the closed that lasted as many are no more
+        than the never closed."""
+        tail, p = 0, SPAN_PLACES + 1
+        while p > 0 and tail + self.lasted[j][p] <= self.gone[j]:
+            tail += self.lasted[j][p]
+            p -= 1
+        self.let_go_at[j] = p + 1
+
+    def say(self, sym, learns):
+        """The word moves on a symbol. As she hears (learns), how long letters last is counted and letters are let go."""
+        now = self.heard
+        if sym in self.opens:
+            self.word.append([self.opens[sym], now])
+        elif sym in self.shuts:
+            j = self.shuts[sym]
+            at = max((k for k, w in enumerate(self.word) if w[0] == j), default=None)
+            if at is not None and (not learns or not self.grave[j] or self.grave[j][-1][0] < self.word[at][1]):
+                while len(self.word) - 1 > at:   # the letters above it were never closed
+                    q, opened = self.word.pop()
+                    if learns:
+                        self.grave[q].append((opened, (now - opened).bit_length()))
+                        self.gone[q] += 1
+                        self.weigh(q)
+                        self.seen_through += 1
+                q, opened = self.word.pop()
+                if learns:
+                    self.lasted[j][(now - opened).bit_length()] += 1
+                    self.weigh(j)
+            elif learns and self.grave[j]:       # its letter was let go: taken back, a place past where it was let go at most
+                opened, places = self.grave[j].pop()
+                self.gone[j] -= 1
+                self.lasted[j][min((now - opened).bit_length(), places + 1)] += 1
+                self.weigh(j)
+                self.taken_back += 1
+            elif learns:
+                self.alone += 1
+        k = 0
+        while learns and k < len(self.word):
+            j, opened = self.word[k]
+            if (now - opened).bit_length() >= self.let_go_at[j]:
+                self.word.pop(k)
+                self.grave[j].append((opened, (now - opened).bit_length()))
+                self.gone[j] += 1
+                self.weigh(j)
+                self.let_go += 1
+            else:
+                k += 1
 
     def row(self, i):
         """A pair's level as a row of its table: its start and above first, then below."""
@@ -364,6 +442,8 @@ class Counters:
             self.counted[i] += 1
         self.count[sym] += 1
         self.move(sym)
+        self.rows[self.innermost()][sym] += 1   # counted at the innermost letter, before the word moves
+        self.say(sym, True)
         for i in [i for i in self.table if self.rise[i] + self.fall[i] > self.bound_laid]:
             del self.table[i], self.counted[i]
         if self.heard & (self.heard - 1):
@@ -378,6 +458,15 @@ class Counters:
             without = said([sum(r[x] for r in rows) for x in range(K)])
             if without > with_level + name:
                 self.kept_at[i] = self.heard
+                a, b = i // K, i % K
+                if not any(x in self.opens or x in self.shuts for x in (a, b)):   # a kind is a letter of the first pair kept with it
+                    self.opens[a] = self.shuts[b] = len(self.letters)
+                    self.letters.append(i)
+                    self.lasted.append([0] * (SPAN_PLACES + 2))
+                    self.gone.append(0)
+                    self.grave.append([])
+                    self.let_go_at.append(1)
+                    self.rows = [[0] * K for _ in range(len(self.letters) + 1)]   # laid anew: what was counted did not know it
         self.bound_laid, self.rise_room = bound, bound
         fresh = {}
         for a in range(K):
@@ -413,39 +502,48 @@ class Counters:
                 self.fall[i] = max(self.fall[i], self.back[i])
 
     def rest(self):
-        """A new prompt: every pair at its start, and a kept pair at the level it was most often at, with nothing open."""
-        K, bound = self.kinds, self.bound_laid
-        self.fore, self.back = [0] * (K * K), [0] * (K * K)
-        for i in sorted(self.kept_at):
-            if i not in self.table:
-                continue
-            totals = [sum(self.table[i][r * K:(r + 1) * K]) for r in range(bound + bound + 1)]
-            best = max(range(len(totals)), key=lambda r: (totals[r], -r))
-            if best > bound:
-                self.back[i] = best - bound
-            else:
-                self.fore[i] = best
+        """A new prompt: every pair at its start and nothing open."""
+        K = self.kinds
+        self.fore, self.back, self.word = [0] * (K * K), [0] * (K * K), []
 
     def follow(self, sym):
-        """A symbol she wrote: the levels move, and nothing is counted or let go."""
+        """A symbol she wrote: the levels and the word move, and nothing is counted or let go."""
         self.move(sym)
+        self.say(sym, False)
 
     def tilts(self):
-        """Every kind's tilt under the kept counters, to 2^-16: for each, the kind's share at the pair's level over its share
-        at every level, a level past the table's rows read at the last row."""
-        K, bound = self.kinds, self.bound_laid
-        tilt = [ONE] * K
-        for i in sorted(self.kept_at):
-            if i not in self.table:
-                continue
-            table = self.table[i]
-            rows = [table[r * K:(r + 1) * K] for r in range(bound + bound + 1)]
-            whole = [sum(r[x] for r in rows) for x in range(K)]
-            low = above_nought(share(whole, [ONE // K] * K))
-            r = bound + min(self.back[i], bound) if self.back[i] else min(self.fore[i], bound)
-            at = share(rows[r], low)
-            tilt = [(t * ((a << FRACTION) // b)) >> FRACTION for t, a, b in zip(tilt, at, low)]
-        return tilt
+        """Every kind's tilt under the word, to 2^-16: its share after the innermost letter over its share after any. A closer
+        whose letter is not the innermost has next to no share, and the innermost letter's closer more than its own."""
+        K = self.kinds
+        if not self.letters:
+            return [ONE] * K
+        whole = [sum(r[x] for r in self.rows) for x in range(K)]
+        low = above_nought(share(whole, [ONE // K] * K))
+        at = share(self.rows[self.innermost()], low)
+        return [(a << FRACTION) // b for a, b in zip(at, low)]
+
+
+def strayed(n):
+    """The nested stream with strays: past every thousand symbols an opener that is never closed, and past every fourth
+    thousand a closer with nothing of its own to close. With each symbol, whether the stream's own brackets are all closed."""
+    out, bare, stack = [], [], []
+    for i in range(n):
+        if i % 1000 == 500:
+            out.append(2 * ((i // 1000) % 2))
+            bare.append(not stack)
+        if i % 4000 == 3750:
+            out.append(2 * ((i // 4000) % 2) + 1)
+            bare.append(not stack)
+        r = (ones(i) * 3 + i) % 8
+        if r < 2 and len(stack) < 4:
+            stack.append(r)
+            out.append(2 * r)
+        elif r in (2, 3) and stack:
+            out.append(2 * stack.pop() + 1)
+        else:
+            out.append(4 + stack.count(0) % 2 + 2 * (stack.count(1) % 2))
+        bare.append(not stack)
+    return out, bare
 
 
 def nested(n):
@@ -465,6 +563,7 @@ def nested(n):
 
 
 SIDE, SQUARES = 8, 160
+SPAN_PLACES = 64   # the binary places of a count
 
 
 def ones(n):
@@ -514,13 +613,23 @@ def main():
         c.hear(y)
     print("counters heard=%d kept=%s" % (c.heard, ",".join(c.kept())))
     shown = []
-    for y in (None, 0, 2, 0, 1, 3, 1):   # as she stands, then as she opens three brackets and closes them
+    c.rest()
+    for y in (None, 0, 2, 0, 1, 3, 1):   # with nothing open, then as she opens three brackets and closes them
         if y is not None:
             c.follow(y)
         shown.append(" ".join(str(t) for t in c.tilts()))
     print("counters tilts=%s" % " | ".join(shown))
-    c.rest()
-    print("counters rest=%s" % ",".join("%d-%d:%d+%d" % (i // 8, i % 8, c.fore[i], c.back[i]) for i in sorted(c.kept_at)))
+    c = Counters(8)
+    seq, bare = strayed(16000)
+    agree = both = 0
+    for y, b in zip(seq, bare):
+        c.hear(y)
+        if c.letters:   # how often the word is empty when the stream's own brackets are all closed, and only then
+            both += 1
+            agree += b == (not c.word)
+    print("counters word heard=%d letters=%s let_go=%d taken_back=%d seen_through=%d alone=%d open=%d let_go_at=%s agree=%d/%d" % (
+        c.heard, ",".join("%d-%d" % (i // 8, i % 8) for i in c.letters), c.let_go, c.taken_back, c.seen_through, c.alone, len(c.word),
+        ",".join(str(p) for p in c.let_go_at), agree, both))
 
 
 if __name__ == "__main__":

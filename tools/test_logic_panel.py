@@ -43,6 +43,35 @@ class Ruler(unittest.TestCase):
         self.assertTrue(lp.closes("f(g[1", ", 2] + h(3))"))   # more written before it closes, a mark opened and closed inside
         self.assertTrue(lp.closes("s = \"a(b", "\""))          # a mark inside a quotation is not open
 
+    def test_an_answer_ends_where_the_reference_does(self):
+        self.assertTrue(lp.ends_there("40\n", "40"))
+        self.assertTrue(lp.ends_there("40, 41", "40"))
+        self.assertFalse(lp.ends_there("400, batch", "40"))   # a longer numeral is another number
+        self.assertFalse(lp.ends_there("40.5", "40"))
+        self.assertTrue(lp.ends_there("40.", "40"))           # a full stop after it is not a part of it
+        self.assertFalse(lp.ends_there("threefold", "three"))
+        self.assertTrue(lp.ends_there("]]\n", "]]"))
+
+    def test_a_wrong_close_breaks_and_an_unfinished_one_does_not(self):
+        self.assertEqual(lp.marks(lp.left_open("f(g[1"), ")]"), "broke")
+        self.assertEqual(lp.marks(lp.left_open("f(g[1"), ", 2"), "open")
+        self.assertEqual(lp.marks(lp.left_open("f(g[1"), "])"), "closed")
+        self.assertEqual(lp.marks(lp.left_open("s = \"a"), ") b\""), "closed")  # a mark inside a quotation closes nothing
+
+    def test_the_world_is_read_at_the_places_a_prompt_would_stop(self):
+        got = lp.world("x = f(a, b)\ny = g(c\n      , d)\n  z = h(e)\n")
+        self.assertEqual(got, {"closed": 2, "broke": 0, "open": 1})   # after a and b; after c the line ends first; the indented line is not read
+        self.assertEqual(lp.world("x = f(a]\n")["broke"], 1)
+
+    def test_rows_cut_from_a_world_carry_its_own_continuation(self):
+        text = "x = f(a, b)\ny = g(c, [d\n      , e])\n"
+        rows = lp.cut(text, 8)
+        self.assertEqual([r[1] for r in rows], ["x = f(a", "x = f(a, b", "y = g(c", "y = g(c, [d"])
+        self.assertEqual(rows[0][2], ", b)\\ny = ")           # one mark open: nine symbols of the world, its line end written out
+        table = [(label, prompt, reference, reference) for label, prompt, reference in rows]
+        got = dict(lp.read(table))["open"]
+        self.assertEqual((got["closed"], got["world_closed"], got["broke"], got["world_broke"]), (2, 2, 0, 0))
+
     def test_a_write_is_read_by_kind(self):
         table = [("sum1:0", "2 + 3 = ", "5\\n", "5"), ("sum1:1", "4 + 4 = ", "9 ", "8"), ("sum1:2", "1 + 1 = ", "two", "2"),
                  ("close:0", "f(x", ") + 1", ")"), ("close:1", "a[i", " + 1", "]")]
