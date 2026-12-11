@@ -35,6 +35,7 @@
 #define SIMPLEX_H
 
 #include "card/card.h"
+#include "cores/cores.h"
 #include "number/number.h"
 
 #include <stdbool.h>
@@ -162,8 +163,10 @@ enum { T_HELD, T_SHIFT, T_TOTAL, T_DEN, T_DISC, T_Y, T_LO, T_CREDIT, T_CARRIED, 
        * moment: what it holds of the wave and how it deals, what it gives the world's symbol and the ports below it, its credit */
 enum { L_REQ, L_ETOUCH, L_FTOUCH, L_TOUCHED, L_BORN, L_NEED_E, L_NEED_F, L_GROW, L_FREED, /* a moment's lists and needs,
        * emptied as it begins; whether a tube's row must grow; the runs let go */
-       L_DEEPEST, L_WIDEST, L_USED_E, L_USED_F, L_CHUNKS, L_WORDS }; /* the deepest vertex, the most active a place has had, the
-       * pools' use, the chunks of edges the moment deals */
+       L_DEEPEST, L_WIDEST, L_USED_E, L_USED_F, L_CHUNKS, L_FLANES, L_WORDS }; /* the deepest vertex, the most active a place has
+       * had, the pools' use, the chunks of edges the moment deals, the faces its vertices' new runs hold */
+enum { FA_COUNT, FA_BASE, FA_LEN, FA_OLD, FA_NEW, FA_WORDS }; /* a vertex asked for faces: its lanes merging them and the first,
+                                                            * its faces before, their run before and after */
 enum { K_PAIR, K_AT, K_SUM, K_RUN, K_WORDS };               /* a chunk of a junction's edges: the junction on a lane's path, which
                                                             * chunk, its edges' discounted counts, and those before it */
 typedef struct {
@@ -175,6 +178,7 @@ typedef struct {
     size_t vx, ex, fx, tally, tube, gsums, port_v;  /* the medium */
     size_t tube_row, tube_need;                     /* each row of the tubes' table: where its cells lie and how many, and how
                                                      * many it must hold once the moment ends */
+    size_t tube_to, tube_row_to, n_cells;           /* the table laid again with longer rows: its cells, rows, how many cells */
     size_t free, freed;                             /* the runs let go, a list a room (edges' rooms, then faces'), and those a
                                                      * moment let go: where, its room, and whether faces */
     size_t y, act, alen, prev, plen;                /* each lane's port and place; each place's active and previous vertices */
@@ -188,6 +192,7 @@ typedef struct {
     size_t next, rv, ry, rp, re, fnext, lists, touched; /* the edges asked for (vertex, port, lane, the edge made) and the faces,
                                                      * listed a vertex */
     size_t chunk_at, chunk, n_chunk;                /* each junction on a path's first chunk; the chunks, and how many */
+    size_t face_at, face_tmp;                       /* each vertex asked for faces, FA_WORDS; its old faces copied aside */
     size_t creator, rank, rank_to, vid;             /* a new face's maker, ranked, and its vertex */
     size_t n_lent, lent_off, lent_n, lent, lent_w;  /* what is lent this moment: how many junctions, each lane's first and how
                                                      * many, the junctions, their ports and running masses */
@@ -211,7 +216,7 @@ typedef struct {
     size_t *lend_h, lend_h_cap;  /* all of it as it goes to the card */
     size_t *str, str_cap;        /* each stretch's places on the card and its span, as the card's table holds them */
     size_t str_places, str_lanes; /* the places each stretch's room holds, the lanes' stretches the lanes' room holds */
-    size_t chunk_room;           /* the words the chunks' room holds */
+    size_t chunk_room, face_room; /* the words the chunks' room holds, and the faces copied aside */
 } Laid;
 
 /* The card's operands for her writing's kernels (simplex.c and simplex.card.c). */
@@ -283,6 +288,7 @@ typedef struct {
     size_t captured_hi, captured_lo; /* the world's symbol's flow summed over what she heard, as hi W + lo */
 
     Card *card;
+    Crew *crew;                  /* the cores the medium is brought back on from the card; none: the caller alone */
     Laid laid;                   /* the medium laid on the card, where moments are heard (simplex_lay) */
     Writes writes;               /* her writing's sweeps over every port, on the card once simplex_write_on gives one */
     const size_t *weigh_key, *weight; /* while she writes: the first n_weigh ports' keys, each key's weight to 2^-16 (simplex_weigh) */

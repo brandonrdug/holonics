@@ -1422,16 +1422,28 @@ static void tubes_free(Simplex *s) {
     card_free(s->laid.card, o->tube), card_free(s->laid.card, o->tube_row), card_free(s->laid.card, o->tube_need);
 }
 
-/* The rows a moment's junctions outgrew, made as long as they must be, and the table laid again. */
+static void laid_run(Simplex *s, const char *kernel, size_t lanes);
+
+/* The rows a moment's junctions outgrew, made as long as they must be (room_past of it), and the table laid again on the card, a
+ * lane a cell. */
 static void tubes_grown(Simplex *s) {
+    Card *card = s->laid.card;
     MomentOps *o = &s->laid.o;
-    size_t rows = tube_rows(o), *need = nought(rows, sizeof *need);
-    card_get(s->laid.card, need, o->tube_need, words(rows));
-    tubes_down(s);
-    for (size_t r = 0; r < rows; r++)
-        if (need[r]) (void)tube_cell(s, cores_row(o, r), need[r] - 1);
-    free(need);
-    tubes_free(s), tubes_up(s);
+    size_t rows = tube_rows(o), *need = nought(rows, sizeof *need), *was = nought(rows << 1, sizeof *was), *to = nought(rows << 1, sizeof *to);
+    card_get(card, need, o->tube_need, words(rows)), card_get(card, was, o->tube_row, words(rows << 1));
+    size_t cells = 0;
+    for (size_t r = 0; r < rows; r++) {
+        if (need[r]) (void)tube_cell(s, cores_row(o, r), need[r] - 1); /* the cores' row as long, should the table be laid again */
+        size_t len = need[r] > was[(r << 1) + 1] ? room_past(need[r]) : was[(r << 1) + 1];
+        to[r << 1] = cells, to[(r << 1) + 1] = len, cells = sum(cells, len, "the tubes");
+    }
+    o->tube_row_to = card_alloc(card, words(rows << 1)), o->tube_to = card_alloc(card, words(sum(cells, 1, "the tubes") << 1)), o->n_cells = cells;
+    card_put(card, o->tube_row_to, to, words(rows << 1));
+    laid_run(s, "simplex_moment_regrow", cells);
+    card_free(card, o->tube), card_free(card, o->tube_row);
+    o->tube = o->tube_to, o->tube_row = o->tube_row_to;
+    memset(need, 0, words(rows)), card_put(card, o->tube_need, need, words(rows));
+    free(need), free(was), free(to);
 }
 
 /* The lent junctions' tubes: from the card into the cores' rows, and (n, at least those there are) laid on the card again. */
@@ -1668,12 +1680,12 @@ static void lanes_room(Simplex *s, size_t n) {
     o->creator = carve(&all, lanes), o->rank = carve(&all, lanes), o->rank_to = carve(&all, lanes), o->vid = carve(&all, lanes);
     o->fnext = carve(&all, lanes), o->freed = carve(&all, product(sum(asks, lanes, "the lanes' room"), 1 + 1 + 1, "the lanes' room"));
     o->next = carve(&all, asks), o->rv = carve(&all, asks), o->ry = carve(&all, asks), o->rp = carve(&all, asks), o->re = carve(&all, asks);
-    o->chunk_at = carve(&all, path);
+    o->chunk_at = carve(&all, path), o->face_at = carve(&all, product(lanes, FA_WORDS, "the lanes' room"));
     o->touched = carve(&all, sum(product(asks, 1 + 1 + 1, "the lanes' room"), lanes, "the lanes' room")); /* asked, faces asked, counted */
     L->at_lanes = card_alloc(L->card, all);
     size_t *field[] = {&o->y, &o->heard, &o->n_tops, &o->top_order, &o->chain_len, &o->left, &o->part, &o->has, &o->tops, &o->topflow, &o->deal, &o->chain, &o->chain_in, &o->chain_y, &o->counted, &o->credit, &o->n_credit,
                        &o->n_counted, &o->u0, &o->u1, &o->creator, &o->rank, &o->rank_to, &o->vid, &o->fnext, &o->next, &o->rv,
-                       &o->ry, &o->rp, &o->re, &o->chunk_at, &o->touched, &o->freed};
+                       &o->ry, &o->rp, &o->re, &o->chunk_at, &o->face_at, &o->touched, &o->freed};
     for (size_t k = 0; k < sizeof field / sizeof *field; k++) *field[k] += L->at_lanes;
 
     L->h = card_host(L->card, words(sum(lanes << 1, sum(L_WORDS, product(lanes, H_WORDS, "the lanes' room"), "the lanes' room"), "the lanes' room")));
@@ -1691,6 +1703,7 @@ static void laid_free(Simplex *s) {
     if (L->o.n_str) card_free(L->card, L->o.str), card_free(L->card, L->o.str_tube);
     if (L->str_lanes) card_free(L->card, L->o.str_lane);
     if (L->chunk_room) card_free(L->card, L->o.chunk);
+    if (L->face_room) card_free(L->card, L->o.face_tmp);
     free(L->lend), free(L->lend_w), free(L->lend_h), free(L->str);
     if (L->places) card_free(L->card, L->at_places);
     if (L->lanes) card_free(L->card, L->at_lanes), card_unhost(L->card, L->h);
@@ -1757,6 +1770,37 @@ static void lay(Simplex *s, Card *card) {
     stretches_laid(s);
 }
 
+typedef struct { /* a part of the vertices brought back: their words off the card, the edges' and faces', and each one's runs */
+    Simplex *s;
+    size_t *vx;
+    const size_t *ex, *fx;
+    size_t from, *at;
+} Back;
+
+static void back_part(void *ctx, size_t core, size_t a, size_t z) { /* the part's vertices a..z laid in their records */
+    Back *b = ctx;
+    Simplex *s = b->s;
+    (void)core;
+    for (size_t j = a; j < z; j++) {
+        const size_t *r = b->vx + j * M_FIELDS;
+        size_t v = b->from + j, el = r[M_EDGE_LEN], fl = r[M_FACE_LEN], eo = b->at[j << 1], fo = b->at[(j << 1) + 1];
+        field_set(&s->vx, v, V_DEPTH, r[M_DEPTH]), field_set(&s->vx, v, V_LAST, r[M_LAST]), field_set(&s->vx, v, V_N, r[M_N]);
+        field_set(&s->vx, v, V_TOP, r[M_TOP]), field_set(&s->vx, v, V_EDGES, eo), field_set(&s->vx, v, V_EDGE_LEN, el);
+        field_set(&s->vx, v, V_FACES, fo), field_set(&s->vx, v, V_FACE_LEN, fl);
+        for (size_t i = 0; i < el; i++)
+            field_set(&s->ex.r, eo + i, E_PORT, b->ex[(r[M_EDGES] + i) << 1]), field_set(&s->ex.r, eo + i, E_COUNT, b->ex[((r[M_EDGES] + i) << 1) + 1]);
+        for (size_t i = 0; i < fl; i++) field_set(&s->fx.r, fo + i, F_CHILD, b->fx[r[M_FACES] + i]);
+    }
+}
+
+static void ports_part(void *ctx, size_t core, size_t a, size_t z) { /* each face's port, its vertex's last */
+    Simplex *s = ctx;
+    (void)core;
+    for (size_t v = a; v < z; v++)
+        for (size_t i = 0, fo = vf(s, v, V_FACES); i < vf(s, v, V_FACE_LEN); i++)
+            field_set(&s->fx.r, fo + i, F_PORT, vf(s, field_of(&s->fx.r, fo + i, F_CHILD), V_LAST));
+}
+
 /* The medium brought back to the cores: its vertices, their edges and faces laid in runs again, the tallies, the ground's sums, the
  * tubes and each place's wave; what the card's face sweep and her writing laid from it, laid again when next asked. */
 static void take_back(Simplex *s) {
@@ -1767,25 +1811,32 @@ static void take_back(Simplex *s) {
     size_t lists[L_WORDS], n_v = s->n_v;
     card_get(card, lists, o->lists, words(L_WORDS));
     size_t used_e = lists[L_USED_E], used_f = lists[L_USED_F];
-    size_t *vx = nought(product(n_v, M_FIELDS, "the vertices"), sizeof *vx), *ex = nought(used_e << 1, sizeof *ex);
-    size_t *fx = nought(used_f ? used_f : 1, sizeof *fx);
-    card_get(card, vx, o->vx, words(n_v * M_FIELDS)), card_get(card, ex, o->ex, words(used_e << 1)), card_get(card, fx, o->fx, words(used_f));
+    size_t *ex = nought(used_e << 1, sizeof *ex), *fx = nought(used_f ? used_f : 1, sizeof *fx);
+    card_get(card, ex, o->ex, words(used_e << 1)), card_get(card, fx, o->fx, words(used_f));
     records_free(&s->vx), blocks_free(&s->ex), blocks_free(&s->fx);
     s->vx = records_of(V_FIELDS, (size_t)1 << V_LAST), records_add(&s->vx, n_v);
     s->ex = (Blocks){.r = records_of(E_FIELDS, 0)}, s->fx = (Blocks){.r = records_of(F_FIELDS, 0)};
     s->n_edges = s->n_faces = 0;
-    for (size_t v = 0; v < n_v; v++) {
-        const size_t *r = vx + v * M_FIELDS;
-        size_t el = r[M_EDGE_LEN], fl = r[M_FACE_LEN], eo = el ? blocks_take(&s->ex, room_past(el)) : 0, fo = fl ? blocks_take(&s->fx, room_past(fl)) : 0;
-        vput(s, v, V_DEPTH, r[M_DEPTH]), vput(s, v, V_LAST, r[M_LAST]), vput(s, v, V_N, r[M_N]), vput(s, v, V_TOP, r[M_TOP]);
-        vput(s, v, V_EDGES, eo), vput(s, v, V_EDGE_LEN, el), vput(s, v, V_FACES, fo), vput(s, v, V_FACE_LEN, fl);
-        for (size_t i = 0; i < el; i++)
-            field_put(&s->ex.r, eo + i, E_PORT, ex[(r[M_EDGES] + i) << 1]), field_put(&s->ex.r, eo + i, E_COUNT, ex[((r[M_EDGES] + i) << 1) + 1]);
-        for (size_t i = 0; i < fl; i++)
-            field_put(&s->fx.r, fo + i, F_PORT, vx[fx[r[M_FACES] + i] * M_FIELDS + M_LAST]), field_put(&s->fx.r, fo + i, F_CHILD, fx[r[M_FACES] + i]);
-        s->n_edges += el, s->n_faces += fl;
+    size_t np = s->n_ports, most = sum(L->most_n, 1, "the most counts"), part = (n_v >> (SPAN_PLACES >> 1 >> 1 >> 1)) + 1; /* the
+                                                                       * vertices a part at a time, the card's in a part of the room */
+    size_t field[] = {V_DEPTH, lists[L_DEEPEST], V_N, most, V_EDGES, used_e, V_EDGE_LEN, np, V_FACES, used_f, V_FACE_LEN, np, V_TOP, np, V_LAST, np};
+    for (size_t k = 0; k < sizeof field / sizeof *field; k += 1 + 1) field_room(&s->vx, field[k], field[k + 1]); /* each field as wide
+                                                                       * as the most it may hold, so the cores fill records apart */
+    field_room(&s->ex.r, E_PORT, np), field_room(&s->ex.r, E_COUNT, most), field_room(&s->fx.r, F_CHILD, n_v), field_room(&s->fx.r, F_PORT, np);
+    Back b = {s, nought(product(part, M_FIELDS, "the vertices"), sizeof(size_t)), ex, fx, 0, nought(part << 1, sizeof(size_t))};
+    for (size_t from = 0; from < n_v; from += part) {
+        size_t to = from + part < n_v ? from + part : n_v;
+        card_get(card, b.vx, o->vx + product(from * M_FIELDS, sizeof(size_t), "the vertices"), words((to - from) * M_FIELDS));
+        for (size_t v = from; v < to; v++) { /* each run's room, in the vertices' order */
+            const size_t *r = b.vx + (v - from) * M_FIELDS;
+            b.at[(v - from) << 1] = r[M_EDGE_LEN] ? blocks_take(&s->ex, room_past(r[M_EDGE_LEN])) : 0;
+            b.at[((v - from) << 1) + 1] = r[M_FACE_LEN] ? blocks_take(&s->fx, room_past(r[M_FACE_LEN])) : 0;
+            s->n_edges += r[M_EDGE_LEN], s->n_faces += r[M_FACE_LEN];
+        }
+        b.from = from, crew_run(s->crew, to - from, back_part, &b);
     }
-    free(vx), free(ex), free(fx);
+    free(b.vx), free(b.at), free(ex), free(fx);
+    crew_run(s->crew, n_v, ports_part, s);
     s->max_depth = lists[L_DEEPEST];
     (void)tally_at(s, s->max_depth);
     size_t *tally = nought(s->tally_len << 1, sizeof *tally);
@@ -1911,11 +1962,17 @@ static void moment_laid(Simplex *s, size_t n, const size_t *place, const size_t 
     laid_run(s, "simplex_moment_blocks", n / o->stride + 1), laid_run(s, "simplex_moment_rank", n);
     laid_run(s, "simplex_moment_divide", n);
     laid_run(s, "simplex_moment_need", sum(product(n, o->cap + 1 + 1, "the lanes' room"), n, "the lanes' room"));
+    laid_run(s, "simplex_moment_fblocks", n / o->stride + 1), laid_run(s, "simplex_moment_frank", n);
     card_fetch(card, lists, o->lists, words(L_WORDS)), card_fetch(card, heard_h, o->heard, words(product(n, H_WORDS, "the heard")));
     card_wait(card);
     span_holds(L, S_EX, sum(lists[L_USED_E], lists[L_NEED_E], "the edges") << 1);
     span_holds(L, S_FX, sum(lists[L_USED_F], lists[L_NEED_F], "the faces"));
     laid_run(s, "simplex_moment_made", sum(lists[L_ETOUCH], lists[L_FTOUCH], "the asked")), laid_run(s, "simplex_moment_place", lists[L_REQ]);
+    if (lists[L_FLANES] > L->face_room) { /* room for the old faces copied aside */
+        if (L->face_room) card_free(card, o->face_tmp);
+        L->face_room = room_past(lists[L_FLANES]), o->face_tmp = card_alloc(card, words(L->face_room));
+    }
+    laid_run(s, "simplex_moment_fcopy", lists[L_FLANES]), laid_run(s, "simplex_moment_fmerge", lists[L_FLANES]);
     size_t moving = sum(lists[L_ETOUCH], lists[L_FTOUCH], "the asked"), lanes = lists[L_REQ] > n ? lists[L_REQ] : n;
     laid_run(s, "simplex_moment_move", moving > lanes ? moving : lanes);
     laid_run(s, "simplex_moment_tops", sum(product(n, o->cap + 1, "the lanes"), lists[L_REQ], "the counted"));

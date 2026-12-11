@@ -27,7 +27,7 @@ This section is the one place the state is kept; it is rewritten in place.
   crossed too seldom to learn alone.
 - **Her writes** are words in runs of a clause. One carried remainder serves every mouth, and which mouth fires is a division of it
   keeping quotient and remainder: hearing pushes the world's places into it, writing draws them back, one map crossed two ways,
-  exactly (a held line pushes 4,096 symbols in and draws them back). After 256 MB of web prose, given " said ": "that he would
+  exactly. After 256 MB of web prose, given " said ": "that he would
   suggest that many of these solutions worked for me and I didn't think about looking at the machine in the new company security
   context with SDL2 for the memorial considerations in the sa". Her longest run copied from the world is 30 to 36 letters in 200.
   Twin: a Kneser-Ney letter model sampled at temperature 1/2 by an asymmetric numeral system's decoder.
@@ -54,8 +54,8 @@ This section is the one place the state is kept; it is rewritten in place.
   test and score of every stretch at every length is a lane. Writing, every port's share is a lane: at 32 MB 100,000 letters take
   36 seconds, where one core took 9 minutes. Hearing, many places of the world are heard at once, each its own wave through the
   one medium at every level; each place, each chunk of a junction's edges and each asked edge is a lane, and the cores work each
-  place's lendings at once. Over 4,096 places one level hears 32 MB in 15 seconds (one core 230), two levels in 143 (one place on
-  one core, 8 minutes), the same letters on either surface.
+  place's lendings at once. Over 4,096 places one level hears 32 MB in 15 seconds (one core 230), two levels in 114 (one place on
+  one core, 8 minutes) and 128 MB in 4 minutes (one core, 54) with 12 GB of the card, the same letters on either surface.
 - **Sound and sight** ([`programs/waves.c`](programs/waves.c)). One passive line of two-port scattering junctions hears sound and
   pixels by the same code (twin: the gradient adaptive lattice, its reflections the PARCOR coefficients of MPEG-4 ALS), closed
   past its 32 junctions into rings to 320 (twin: CELP's pitch predictor); one medium hears the place, one the coarse residual,

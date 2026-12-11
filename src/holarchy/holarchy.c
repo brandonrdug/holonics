@@ -69,7 +69,7 @@ void holarchy_init(Holarchy *h, size_t levels) {
 
 void holarchy_surfaces(Holarchy *h, Crew *crew, Card *card) {
     h->hold.crew = crew, hold_card(&h->hold, card);
-    for (size_t k = 0; k < h->n; k++) simplex_write_on(&h->lv[k].m, card);
+    for (size_t k = 0; k < h->n; k++) simplex_write_on(&h->lv[k].m, card), h->lv[k].m.crew = crew;
 }
 
 static void lendings_free(Lending *g, size_t n) {
@@ -208,6 +208,7 @@ void holarchy_enter(Holarchy *h, size_t k) {
 typedef struct {
     Holarchy *h;
     const size_t *place, *sym;
+    Level *L;                          /* the level whose places' runs move on */
 } Moment;
 
 static const size_t *heard_at(const Hold *t, size_t p, size_t *n) { /* the units the hold has heard at place p */
@@ -228,6 +229,16 @@ static void down_part(void *ctx, size_t core, size_t from, size_t to) {
     for (size_t i = from; i < to; i++) lend_down(m->h, &m->h->scratch[core], &m->h->places[m->place[i]], i);
 }
 
+static void runs_part(void *ctx, size_t core, size_t from, size_t to) { /* each place's run past its symbol, where it was heard
+                                                                         * before; NONE where it is new */
+    Moment *m = ctx;
+    (void)core;
+    for (size_t i = from; i < to; i++) {
+        Run *r = &m->L->places[m->place[i]];
+        m->L->cut[i] = runs_find(&m->L->runs, r->at, m->sym[i]);
+    }
+}
+
 static void on_part(void *ctx, size_t core, size_t from, size_t to) {
     Moment *m = ctx;
     (void)core;
@@ -239,7 +250,7 @@ static void on_part(void *ctx, size_t core, size_t from, size_t to) {
 static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, const size_t *sym) {
     Level *L = &h->lv[k];
     Crew *crew = h->hold.crew;
-    Moment mo = {h, place, sym};
+    Moment mo = {h, place, sym, L};
     if (k == 1) {
         for (size_t i = 0; i < n; i++) hold_enter(&h->hold, place[i]), hold_hear(&h->hold, sym[i]);
         crew_run(crew, n, heard_part, &mo);
@@ -270,9 +281,10 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
         if (!k) lendings_on(&h->places[place[i]], NONE);
     }
     if (nc && k + 1 < h->n) level_moment(h, k + 1, nc, L->cut, unit);
+    crew_run(crew, n, runs_part, &mo); /* the runs found on every core, the new ones made in the places' order */
     for (size_t i = 0; i < n; i++) {
         Run *r = &L->places[place[i]];
-        r->at = runs_child(&L->runs, r->at, sym[i], NONE), r->held = L->out[i].most, r->heard++;
+        r->at = L->cut[i] != NONE ? L->cut[i] : runs_child(&L->runs, r->at, sym[i], NONE), r->held = L->out[i].most, r->heard++;
         if (r->heard > L->most) L->most = r->heard;
     }
     if (!k) crew_run(crew, n, on_part, &mo);
