@@ -421,11 +421,11 @@ void simplex_free(Simplex *s) {
     for (size_t p = 0; p < s->n_waves; p++) { /* the waves put away; the medium's own is freed below */
         Place *w = &s->waves[p];
         for (size_t k = 0; k < w->n_stretch; k++)
-            free(w->stretch[k].ring), free(w->stretch[k].count), free(w->stretch[k].sums), free(w->stretch[k].kinds);
+            free(w->stretch[k].ring), free(w->stretch[k].node);
         for (size_t j = 0; j < w->n_lent; j++) free(w->lent[j].port), free(w->lent[j].mass), free(w->lent[j].before);
         free(w->lent), free(w->stretch), free(w->act), free(w->prev), free(w->act_wave);
     }
-    for (size_t k = 0; k < s->n_stretch; k++) free(s->stretch[k].ring), free(s->stretch[k].count), free(s->stretch[k].sums), free(s->stretch[k].kinds);
+    for (size_t k = 0; k < s->n_stretch; k++) free(s->stretch[k].ring), free(s->stretch[k].node);
     for (size_t j = 0; j < s->n_lent; j++) free(s->lent[j].port), free(s->lent[j].mass), free(s->lent[j].before);
     free(s->lent), free(s->stretch), free(s->waves), free(s->lent_tubes), free(s->stretch_tubes), free(s->stretch_spans), free(s->changes);
     memset(s, 0, sizeof *s);
@@ -664,40 +664,108 @@ static size_t junction(Simplex *s, size_t v, size_t wave, size_t only) {
 
 /* ---- stretches ---------------------------------------------------------------------------------------------------------- */
 
-static size_t sums_before(const size_t *t, size_t j) { /* the first j entries' total, off a tree of running sums */
-    size_t r = 0;
-    for (; j; j &= j - 1) r += t[j - 1];
-    return r;
+/* The ports a stretch holds: a tree in port order, balanced by height, each node with its subtree's counts and ports. */
+static size_t held_height(const Stretch *st, size_t x) { return x == NONE ? 0 : st->node[x].height; }
+static size_t held_counts(const Stretch *st, size_t x) { return x == NONE ? 0 : st->node[x].counts; }
+static size_t held_ports(const Stretch *st, size_t x) { return x == NONE ? 0 : st->node[x].ports; }
+
+static void held_pull(Stretch *st, size_t x) {
+    Held *a = &st->node[x];
+    size_t l = held_height(st, a->left), r = held_height(st, a->right);
+    a->height = (l > r ? l : r) + 1;
+    a->counts = held_counts(st, a->left) + held_counts(st, a->right) + a->count;
+    a->ports = held_ports(st, a->left) + held_ports(st, a->right) + 1;
 }
 
-static void sums_add(size_t *t, size_t len, size_t i, bool up) { /* one more (or one less) at entry i */
-    for (size_t j = i + 1; j <= len; j += j & (~j + 1)) t[j - 1] = up ? t[j - 1] + 1 : t[j - 1] - 1;
+static size_t held_turn(Stretch *st, size_t x, bool right) { /* x's child on the other side raised in its place */
+    Held *a = &st->node[x];
+    size_t y = right ? a->left : a->right;
+    if (right) a->left = st->node[y].right, st->node[y].right = x;
+    else a->right = st->node[y].left, st->node[y].left = x;
+    held_pull(st, x), held_pull(st, y);
+    return y;
 }
 
-static void stretch_fit(Simplex *s, Stretch *st) { /* its running sums as long as the ports */
-    if (st->len >= s->n_ports) return;
-    size_t old = st->cap;
-    st->count = room_for(st->count, &old, s->n_ports, sizeof *st->count);
-    old = st->cap, st->sums = room_for(st->sums, &old, s->n_ports, sizeof *st->sums);
-    old = st->cap, st->kinds = room_for(st->kinds, &st->cap, s->n_ports, sizeof *st->kinds);
-    for (size_t j = st->len + 1; j <= s->n_ports; j++) {
-        st->count[j - 1] = 0;
-        st->sums[j - 1] = sums_before(st->sums, j - 1) - sums_before(st->sums, j - (j & (~j + 1)));
-        st->kinds[j - 1] = sums_before(st->kinds, j - 1) - sums_before(st->kinds, j - (j & (~j + 1)));
+static size_t held_balance(Stretch *st, size_t x) {
+    held_pull(st, x);
+    Held *a = &st->node[x];
+    size_t l = held_height(st, a->left), r = held_height(st, a->right);
+    if (l > r + 1) {
+        const Held *b = &st->node[a->left];
+        if (held_height(st, b->right) > held_height(st, b->left)) a->left = held_turn(st, a->left, false);
+        return held_turn(st, x, true);
     }
-    st->len = s->n_ports;
+    if (r > l + 1) {
+        const Held *b = &st->node[a->right];
+        if (held_height(st, b->left) > held_height(st, b->right)) a->right = held_turn(st, a->right, true);
+        return held_turn(st, x, false);
+    }
+    return x;
+}
+
+static size_t held_least(Stretch *st, size_t x, size_t *least) { /* x's subtree without its least node, which goes to *least */
+    if (st->node[x].left == NONE) {
+        *least = x;
+        return st->node[x].right;
+    }
+    size_t l = held_least(st, st->node[x].left, least);
+    st->node[x].left = l;
+    return held_balance(st, x);
+}
+
+static size_t held_add(Stretch *st, size_t x, size_t p, bool in, size_t *c) { /* one count of p more or less; *c, p's count after */
+    if (x == NONE) {
+        if (!in) refuse("a stretch letting go of a port it does not hold");
+        if (st->spare != NONE) x = st->spare, st->spare = st->node[x].left;
+        else st->node = room_for(st->node, &st->node_cap, st->n_node + 1, sizeof *st->node), x = st->n_node++;
+        st->node[x] = (Held){p, 1, NONE, NONE, 1, 1, 1};
+        *c = 1;
+        return x;
+    }
+    size_t q = st->node[x].port;
+    if (p != q) {
+        size_t k = held_add(st, p < q ? st->node[x].left : st->node[x].right, p, in, c);
+        if (p < q) st->node[x].left = k;
+        else st->node[x].right = k;
+        return held_balance(st, x);
+    }
+    Held *a = &st->node[x];
+    *c = a->count = in ? a->count + 1 : a->count - 1;
+    if (a->count) return held_balance(st, x);
+    size_t l = a->left, r = a->right, m;
+    a->left = st->spare, st->spare = x; /* given back */
+    if (l == NONE || r == NONE) return l == NONE ? r : l;
+    r = held_least(st, r, &m);
+    st->node[m].left = l, st->node[m].right = r;
+    return held_balance(st, m);
+}
+
+static size_t held_count(const Stretch *st, size_t p) {
+    for (size_t x = st->root; x != NONE;) {
+        const Held *a = &st->node[x];
+        if (p == a->port) return a->count;
+        x = p < a->port ? a->left : a->right;
+    }
+    return 0;
+}
+
+static void held_before(const Stretch *st, size_t p, size_t *counts, size_t *ports) { /* the counts and ports it holds below p */
+    *counts = *ports = 0;
+    for (size_t x = st->root; x != NONE;) {
+        const Held *a = &st->node[x];
+        if (p <= a->port) x = a->left;
+        else *counts += held_counts(st, a->left) + a->count, *ports += held_ports(st, a->left) + 1, x = a->right;
+    }
 }
 
 static void stretch_count(Stretch *st, size_t p, bool in) { /* port p entering the stretch, or leaving it */
-    size_t c = st->count[p];
+    size_t c = held_count(st, p), after;
     if (c == 1) st->once--;
     else if (c == 1 + 1) st->twice--;
-    c = in ? c + 1 : c - 1;
-    if (c == 1) st->once++;
-    else if (c == 1 + 1) st->twice++;
-    st->count[p] = c;
-    sums_add(st->sums, st->len, p, in);
-    if (in ? c == 1 : !c) sums_add(st->kinds, st->len, p, in), st->types = in ? st->types + 1 : st->types - 1;
+    st->root = held_add(st, st->root, p, in, &after);
+    if (after == 1) st->once++;
+    else if (after == 1 + 1) st->twice++;
+    if (in ? after == 1 : !after) st->types = in ? st->types + 1 : st->types - 1;
 }
 
 static void meet_tubes(Simplex *s) { /* the wave in the medium holds a lent junction and a stretch for each tube there is */
@@ -709,7 +777,7 @@ static void meet_tubes(Simplex *s) { /* the wave in the medium holds a lent junc
     s->stretch = room_for(s->stretch, &s->stretch_cap, s->n_stretch_tubes + 1, sizeof *s->stretch);
     for (; s->n_stretch < s->n_stretch_tubes; s->n_stretch++) {
         size_t span = s->stretch_spans[s->n_stretch];
-        s->stretch[s->n_stretch] = (Stretch){.span = span, .ring = nought(span, sizeof(size_t))};
+        s->stretch[s->n_stretch] = (Stretch){.span = span, .root = NONE, .spare = NONE};
     }
 }
 
@@ -763,12 +831,11 @@ void simplex_enter(Simplex *s, size_t k) {
 static void stretches_push(Simplex *s, size_t y) { /* the port that moved the medium on, into each stretch */
     for (size_t k = 0; k < s->n_stretch; k++) {
         Stretch *st = &s->stretch[k];
-        stretch_fit(s, st);
         if (st->n == st->span) {
             stretch_count(st, st->ring[st->at], false);
             st->ring[st->at] = y;
             st->at = st->at + 1 == st->span ? 0 : st->at + 1;
-        } else st->ring[st->n++] = y;
+        } else st->ring = room_for(st->ring, &st->ring_cap, st->n + 1, sizeof *st->ring), st->ring[st->n++] = y;
         stretch_count(st, y, true);
     }
 }
@@ -785,7 +852,6 @@ static void stretches_clear(Simplex *s) {
 static void stretch_deal(Simplex *s, Stretch *st, size_t wave) {
     st->in = wave, st->y = 0, st->held = 0;
     if (!st->n || !wave) return;
-    stretch_fit(s, st);
     size_t n = st->n, types = st->types;
     const Tube *tb = &s->stretch_tubes[st - s->stretch];
     size_t den = sum(st->once, st->twice << 1, "a stretch's tallies"), disc = st->once;
@@ -805,15 +871,14 @@ static Deal stretch_as_deal(const Stretch *st) { return (Deal){st->held, st->den
 
 /* A stretch's discounted counts before port p, and its share of p. */
 static size_t stretch_run(const Stretch *st, size_t p) {
-    size_t j = p < st->len ? p : st->len;
-    return product(st->den, sums_before(st->sums, j), "a stretch's run") - product(st->disc, sums_before(st->kinds, j), "a stretch's run");
+    size_t counts, ports;
+    held_before(st, p, &counts, &ports);
+    return product(st->den, counts, "a stretch's run") - product(st->disc, ports, "a stretch's run");
 }
-
-static size_t stretch_count_of(const Stretch *st, size_t p) { return p < st->len ? st->count[p] : 0; }
 
 static size_t stretch_share(const Stretch *st, size_t p) {
     if (!st->held) return 0;
-    size_t c = stretch_count_of(st, p);
+    size_t c = held_count(st, p);
     if (!c) return 0;
     Deal d = stretch_as_deal(st);
     size_t lo = stretch_run(st, p);
@@ -834,19 +899,30 @@ static void stretches_meet(Simplex *s, size_t *wave, size_t y, size_t *lo) {
     }
 }
 
+static void held_flow(Simplex *s, const Stretch *st, size_t x, const Deal *d, size_t *run, size_t *done) { /* in port order */
+    if (x == NONE) return;
+    const Held *a = &st->node[x];
+    held_flow(s, st, a->left, d, run, done);
+    size_t upto = dealt(d, *run = sum(*run, owed(d, a->count), "a stretch's run"));
+    s->flow[a->port] = sum(s->flow[a->port], upto - *done, "a port's flow");
+    *done = upto;
+    held_flow(s, st, a->right, d, run, done);
+}
+
 static void stretches_flow(Simplex *s) { /* every port's share from the stretches, into the flow */
     for (size_t k = 0; k < s->n_stretch; k++) {
         Stretch *st = &s->stretch[k];
         if (!st->held) continue;
         Deal d = stretch_as_deal(st);
         size_t run = 0, done = 0;
-        for (size_t p = 0; p < st->len; p++) {
-            if (!st->count[p]) continue;
-            size_t upto = dealt(&d, run = sum(run, owed(&d, st->count[p]), "a stretch's run"));
-            s->flow[p] = sum(s->flow[p], upto - done, "a port's flow");
-            done = upto;
-        }
+        held_flow(s, st, st->root, &d, &run, &done);
     }
+}
+
+static void held_spread(const Stretch *st, size_t x, size_t *count, bool on) { /* each port's count laid out, or nought again */
+    if (x == NONE) return;
+    held_spread(st, st->node[x].left, count, on), count[st->node[x].port] = on ? st->node[x].count : 0;
+    held_spread(st, st->node[x].right, count, on);
 }
 
 static size_t stretches_give(const Simplex *s, size_t p) { /* the stretches' share of port p */
@@ -1761,15 +1837,17 @@ static void writes_lay(Simplex *s) {
     w->g_run = w->run_h[np];
     card_put(c, w->ground_run, w->run_h, (np + 1) * sizeof(size_t));
     size_t *lens = nought(ns ? ns : 1, sizeof *lens);
+    size_t *spread = nought(np ? np : 1, sizeof *spread);
     for (size_t k = 0; k < ns; k++) {
         Stretch *st = &s->stretch[k];
-        stretch_fit(s, st);
-        runs_of(w, st->count, st->len, np, st->once, st->twice);
-        lens[k] = st->len < np ? st->len : np;
+        held_spread(st, st->root, spread, true);
+        runs_of(w, spread, np, np, st->once, st->twice);
+        held_spread(st, st->root, spread, false);
+        lens[k] = np;
         card_put(c, w->stretch_run + k * w->ports * sizeof(size_t), w->run_h, (np + 1) * sizeof(size_t));
     }
     card_put(c, w->stretch_len, lens, (ns ? ns : 1) * sizeof *lens);
-    free(lens);
+    free(lens), free(spread);
 }
 
 static void sparse_give(Writes *w, size_t p, size_t f) { /* one of the moment's few shares */

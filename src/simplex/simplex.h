@@ -87,14 +87,20 @@ typedef struct {
     size_t held, shift, y;       /* how it dealt this moment, and what it gave the world's symbol */
 } Lent;
 
+/* A port a stretch holds, in a tree of them in port order kept balanced by height (Adelson-Velsky and Landis), each node with its
+ * subtree's counts and ports: what comes before a port is read down one path. */
+typedef struct {
+    size_t port, count, left, right, height, counts, ports;
+} Held;
+
 /* A stretch: the last `span` symbols the medium heard, held as a junction of its own on the wave's path, met after the contexts and
  * before the ground. It deals as a vertex does, its counts the ports among those symbols, and its tube learns how much of the wave
- * to hold, as every junction's does. */
+ * to hold, as every junction's does. A place's stretch holds only what that place heard, so its room is what it holds. */
 typedef struct {
     size_t span;                 /* how many of the medium's last symbols it holds */
-    size_t *ring, at, n;         /* their ports, the oldest at `at` once it is full, n of them */
-    size_t *count, *sums, *kinds, len, cap; /* each port's count in it; running sums (Fenwick) of the counts and of the ports held,
-                                             * in port order, for the first len ports */
+    size_t *ring, at, n, ring_cap; /* their ports, the oldest at `at` once it is full, n of them */
+    Held *node;                  /* the ports it holds, from root; nodes given back are kept from spare on */
+    size_t root, n_node, node_cap, spare;
     size_t types, once, twice;   /* the ports it holds, those held once, twice */
     size_t in, y;                /* the wave that reached it this moment, and what it gave the world's symbol */
     size_t held, den, disc, total, shift; /* how it dealt this moment (held nought: it dealt nothing) */
