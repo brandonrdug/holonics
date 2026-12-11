@@ -5,8 +5,9 @@
 
 An exterior receipt, like tools/reads.py: nothing in the machine consumes it, its inputs are two files of 16-bit little-endian
 samples (a file ending in .wav has its 44 octets of header skipped), and it prints integers. Bits a sample score her on pasts the
-world made; whether her sound has silences and syllables is read here, a frame of `frame` samples at a time, for the world's last
-stretch of as many frames as the write holds and for the write:
+world made; whether her sound has silences and syllables is read here, a frame of `frame` samples at a time, for the write and
+for the world: all of the world for `loud` and `silent` (she writes from all she heard, and one speaker's minute is 8 dB from
+another's), and its last stretch of as many frames as the write holds for the rest:
 
   loud       the loudness of the middle frame, of the quiet tenth and of the loud tenth, in tenths of a decibel below full scale
              (ten times the logarithm of the frame's mean square over the square of the largest sample).
@@ -124,6 +125,14 @@ def voice(a, frame, below, loud):
             "slow": slow * 1000 // (SLOW * whole) if whole else 0}
 
 
+def levels(a, frame):
+    """The loudness of the middle frame, of the quiet tenth and of the loud tenth, and the silent frames in a thousand."""
+    below = sorted((below_full(e, frame) for e in frames(a, frame)), reverse=True)  # the quietest first
+    n = len(below)
+    loud = below[n - 1 - n // 10]
+    return {"middle": below[n // 2], "quiet": below[n // 10], "loud": loud, "silent": sum(1 for b in below if b > loud + 300) * 1000 // n if n else 0}
+
+
 def read(a, frame, rate):
     energy = frames(a, frame)
     n = len(energy)
@@ -152,9 +161,10 @@ def main():
     ap.add_argument("--frame", type=int, default=320)
     args = ap.parse_args()
     write = samples(args.write)
-    world = samples(args.world)
-    world = world[max(0, len(world) - len(write) // args.frame * args.frame):]
+    whole = samples(args.world)
+    world = whole[max(0, len(whole) - len(write) // args.frame * args.frame):]
     w, r = read(world, args.frame, args.rate), read(write, args.frame, args.rate)
+    w.update(levels(whole, args.frame))
     print("loud frames=%d world_middle=%d world_quiet_tenth=%d world_loud_tenth=%d write_middle=%d write_quiet_tenth=%d write_loud_tenth=%d"
           % (r["frames"], w["middle"], w["quiet"], w["loud"], r["middle"], r["quiet"], r["loud"]))
     print("silent world_permille=%d write_permille=%d" % (w["silent"], r["silent"]))

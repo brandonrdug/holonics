@@ -50,6 +50,13 @@ class Loudness(unittest.TestCase):
         r = ld.read(square(60, 8000), FRAME, RATE)   # every sample the last one turned over: it matches itself two later
         self.assertEqual((r["rough"], r["pitched"], r["tube"]), (199, 1000, 0))
 
+    def test_levels_are_read_over_all_of_a_world(self):
+        loud, quiet = square(20, 8000), square(40, 2000)          # a loud third, and two thirds 12 decibels under it
+        both = ld.levels(loud + quiet, FRAME)
+        self.assertEqual(both["middle"], ld.levels(quiet, FRAME)["middle"])   # the middle frame of all is a quiet one
+        self.assertEqual(both["loud"], ld.levels(loud, FRAME)["loud"])        # and the loud tenth a loud one
+        self.assertEqual(both["silent"], 0)
+
     def test_a_mean_is_slow_and_a_wave_about_nought_is_not(self):
         self.assertEqual(ld.read(square(60, 8000), FRAME, RATE)["slow"], 0)          # up and back every two samples: no mean
         lifted = array.array("h", [x // 2 + 4000 for x in square(60, 8000)])           # the same wave riding on a mean as large
