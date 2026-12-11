@@ -17,8 +17,8 @@ class Stretch:
     """The last `span` symbols the medium heard, a junction of its own met after the contexts and before the ground: it deals its
     ports' counts among them as a vertex deals its edges, and its tube learns how much of the wave to hold."""
 
-    def __init__(self, span):
-        self.span, self.ring, self.count, self.tube, self.held, self.y = span, [], {}, [0, 0], 0, 0
+    def __init__(self, span, tube):
+        self.span, self.ring, self.count, self.tube, self.held, self.y = span, [], {}, tube, 0, 0
 
     def push(self, y):
         if len(self.ring) == self.span:
@@ -68,8 +68,8 @@ class Lent:
     """What the level above lends of the next symbol for one moment: masses on a few ports, dealt by the floors of their running sum
     and met before the contexts; its tube, by the places of the mass lent, learns how much of the wave to hold."""
 
-    def __init__(self):
-        self.mass, self.tube, self.held, self.share = {}, {}, 0, {}
+    def __init__(self, tube):
+        self.mass, self.tube, self.held, self.share = {}, tube, 0, {}
 
     def deal(self, wave, flow):
         self.held, self.share = 0, {}
@@ -111,6 +111,8 @@ class Medium:
         self.tube = {}                      # (places of a junction's counts, its successors) -> [carried, missed]
         self.stretch = []                   # stretches of what she last heard, shortest first
         self.lent = []                      # what the level above lends, met before the contexts in this order
+        self.here, self.waves = 0, {}       # the place whose wave is the medium's, and the other places' waves
+        self.stretch_tubes, self.lent_tubes = [], []  # every place's stretches and lent junctions learn in these tubes
         self.steps = self.heard = self.hits = self.births = self.quotients = self.captured = 0
         self.spent = []                     # the counts writing spent, (vertex, edge), to be given back when she hears
         self.ground = self.new_vertex(GROUND, 0)
@@ -272,11 +274,13 @@ class Medium:
                 best = i
         return self.edges[v][best][0]
 
-    def tubes_return(self, y, fy):
+    def credits(self, y, fy):
         """The world's symbol's flow goes back along the junctions it came through: each class is credited with what its junction
-        gave the symbol and debited with what reached it and was given further on, in parts of K of the whole."""
+        gave the symbol and debited with what reached it and was given further on, in parts of K of the whole. Returned as
+        (tube, carried, missed), each read off the medium as the moment began."""
+        out = []
         if not fy:
-            return
+            return out
         a = [self.junction(v, w, None, y) if self.n[v] and w else 0 for v, w in zip(self.chain, self.chain_in)]
         before = 0
         for i, v in enumerate(self.chain):
@@ -284,53 +288,51 @@ class Medium:
                 for le in self.lent:
                     if le.held:
                         a_l = le.share.get(y, 0)
-                        le.tube[sum(le.mass.values()).bit_length()][0] += a_l * K // fy
-                        le.tube[sum(le.mass.values()).bit_length()][1] += (fy - before - a_l) * K // fy
+                        out.append((le.tube[sum(le.mass.values()).bit_length()], a_l * K // fy, (fy - before - a_l) * K // fy))
                         before += a_l
             if v == self.ground:
                 for st in self.stretch:
                     if st.held:
                         a_s = st.share.get(y, 0)
-                        st.tube[0] += a_s * K // fy
-                        st.tube[1] += (fy - before - a_s) * K // fy
+                        out.append((st.tube, a_s * K // fy, (fy - before - a_s) * K // fy))
                         before += a_s
             if not self.n[v] or not self.chain_in[i]:
                 continue
-            t = self.tube_at(v)
-            t[0] += a[i] * K // fy
-            t[1] += (fy - before - a[i]) * K // fy
+            out.append((self.tube_at(v), a[i] * K // fy, (fy - before - a[i]) * K // fy))
             before += a[i]
+        return out
 
-    def counts_return(self, y):
+    def counted(self, y):
+        """The contexts whose counts return for y: along the wave's path, through the first that has met y before."""
+        out = []
         for v in self.chain:
-            e = self.edge(v, y)
-            fresh = e is None
-            if fresh:
-                e = [y, 0]
-                self.edges[v].append(e)
-            self.count_up(v, e)
-            if not fresh:
-                return
+            out.append(v)
+            if self.edge(v, y) is not None:
+                break
+        return out
 
-    def divide(self, y):
+    def edge_made(self, v, y):
+        e = self.edge(v, y)
+        if e is None:
+            e = [y, 0]
+            self.edges[v].append(e)
+        return e
+
+    def divided(self):
+        """The context divided by the symbol heard: the shallowest previous one with no face to the port that fired, with it."""
         u1 = None
         for v in self.act:
             if self.kind[v] == PORT:
                 u1 = v
         if u1 is None or not self.prev:
-            return
+            return None
         best = None
         for cu in self.prev:
             if self.face_find(cu, u1) is not None:
                 continue
             if best is None or (self.depth[cu], cu) < (self.depth[best], best):
                 best = cu
-        if best is None:
-            return
-        vd = self.face_dual(best, u1)
-        e = [y, 0]
-        self.edges[vd].append(e)
-        self.count_up(vd, e)
+        return None if best is None else (best, u1)
 
     @staticmethod
     def circle(run, total, shift):
@@ -376,38 +378,66 @@ class Medium:
             lo = hi
 
     def step(self, sym=None):
-        if sym is not None and self.spent:
-            self.restore()
+        if sym is not None:
+            return self.moment([(self.here, sym)])[0]
         flow = self.flow()
         self.flow_now = flow
-        named = [self.top(v) for v in self.chain if self.n[v]]    # what each active context would say, and the ground
-        best = max(named, key=lambda p: (flow[p], -p)) if flow and named else None
+        best = self.best(flow)
         self.most_flow = flow[best] if best is not None else 0
-        if sym is not None:
-            np = len(self.port_sym)
-            y = self.ensure_port(sym)
-            if len(self.port_sym) > np:
-                flow.append(0)
+        if not self.port_sym:
+            return None
+        y = self.pick([(f >> (PLACES // 4)) ** 2 for f in flow])
+        self.spend(y)
+        self.moved(y)
+        return self.port_sym[y]
+
+    def best(self, flow):
+        named = [self.top(v) for v in self.chain if self.n[v]]    # what each active context would say, and the ground
+        return max(named, key=lambda p: (flow[p], -p)) if flow and named else None
+
+    def moment(self, heard):
+        """Places of the world heard at once, each (place, symbol), in the order of the places: every one reads the medium as the
+        moment began, their changes meet at its end in that order, and then each wave moves on. One place is one step. Returns
+        what each would have said, with the world's symbol's flow and the flow of what it would have said."""
+        if self.spent:
+            self.restore()
+        here, plans, out = self.here, [], []
+        for k, sym in heard:
+            self.enter(k)
+            flow = self.flow()
+            plans.append((k, sym, flow, self.best(flow), self.chain, self.chain_in))
+        for k, sym in heard:
+            self.ensure_port(sym)
+        changes = []
+        for k, sym, flow, best, chain, chain_in in plans:
+            self.enter(k)
+            self.chain, self.chain_in, self.flow_now = chain, chain_in, flow
+            y = self.port_sym.index(sym)
+            flow += [0] * (len(self.port_sym) - len(flow))
             self.take(flow, y)
-            said = self.port_sym[best] if best is not None else None
             if self.steps:
                 self.heard += 1
                 self.hits += best == y
                 self.captured += flow[y]
-            self.heard_flow = flow[y]
-            self.tubes_return(y, flow[y])
-            self.counts_return(y)
-            self.divide(y)
+            out.append((self.port_sym[best] if best is not None else None, flow[y], flow[best] if best is not None else 0))
+            changes.append((y, self.credits(y, flow[y]), self.counted(y), self.divided()))
+        for y, credits, counted, divided in changes:
+            for t, carried, missed in credits:
+                t[0] += carried
+                t[1] += missed
+            for v in counted:
+                self.count_up(v, self.edge_made(v, y))
+            if divided is not None:
+                vd = self.face_dual(*divided)
+                self.count_up(vd, self.edge_made(vd, y))
+        for (k, sym), (y, *_) in zip(heard, changes):
+            self.enter(k)
             for st in self.stretch:
                 st.push(y)
-        else:
-            if not self.port_sym:
-                return None
-            y = self.pick([(f >> (PLACES // 4)) ** 2 for f in flow])
-            said = self.port_sym[y]
-            self.spend(y)
-        self.moved(y)
-        return said
+            self.moved(y)
+        self.enter(here)
+        self.heard_flow, self.most_flow = out[-1][1], out[-1][2]
+        return [o[0] for o in out] if len(out) > 1 else [out[0][0]]
 
     def moved(self, y):
         """One hop on: what is active becomes what was, port y fires the faces, and what was lent for the moment is spent."""
@@ -420,9 +450,31 @@ class Medium:
 
     def lend(self, j, mass):
         """Lent junction j for the next moment only: a mass on each of a few ports."""
-        while len(self.lent) <= j:
-            self.lent.append(Lent())
+        while len(self.lent_tubes) <= j:
+            self.lent_tubes.append({})
+        self.meet_tubes()
         self.lent[j].mass = {p: c for p, c in mass.items() if c}
+
+    def add_stretch(self, span):
+        """A stretch of the last `span` symbols, on every place's wave, its tube one for all."""
+        self.stretch_tubes.append((span, [0, 0]))
+        self.meet_tubes()
+
+    def meet_tubes(self):
+        """The wave in the medium holds a lent junction and a stretch for each tube there is."""
+        while len(self.lent) < len(self.lent_tubes):
+            self.lent.append(Lent(self.lent_tubes[len(self.lent)]))
+        while len(self.stretch) < len(self.stretch_tubes):
+            self.stretch.append(Stretch(*self.stretch_tubes[len(self.stretch)]))
+
+    def enter(self, k):
+        """Place k's wave becomes the medium's: what is active and what was, what is lent to it, its stretches' rings."""
+        if k == self.here:
+            return
+        self.waves[self.here] = (self.act, self.prev, self.lent, self.stretch)
+        self.act, self.prev, self.lent, self.stretch = self.waves.pop(k, ([], [], [], []))
+        self.here = k
+        self.meet_tubes()
 
     def follow(self, sym):
         """The boundary set by another part of her: the symbol moves the medium on as a heard one would, and nothing learns."""
@@ -615,6 +667,19 @@ def tubes():
           f"carried={sum(t[0] for t in used)} missed={sum(t[1] for t in used)}")
 
 
+def places():
+    """Three places of one world heard at once through one medium, a moment each letter, then one of them written from."""
+    m = Medium()
+    texts = ["the cat sat on the mat. " * 6, "the rat sat on the hat. " * 6, "a cat ran to the rat. " * 7]
+    for t in range(max(len(x) for x in texts)):
+        m.moment([(k, x[t]) for k, x in enumerate(texts) if t < len(x)])
+    m.enter(1)
+    hear(m, "the ")
+    wrote = "".join(m.step() for _ in range(20))
+    print(f"places heard={m.heard} hits={m.hits} captured={m.captured // WAVE}+{m.captured % WAVE}/W faces={len(m.faces)} "
+          f"births={m.births} wrote='{wrote}'")
+
+
 def mouth():
     PORTS, HEARD = 5, 4096
     m = Medium()
@@ -649,4 +714,5 @@ if __name__ == "__main__":
     quotient_rg()
     copy_stream()
     tubes()
+    places()
     mouth()

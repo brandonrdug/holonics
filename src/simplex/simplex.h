@@ -81,10 +81,9 @@ typedef struct { size_t carried, missed; } Tube; /* how often a class of junctio
 typedef struct { Tube *at; size_t len, cap; } TubeRow;
 
 /* A junction the level above lends for one moment: masses on a few ports, dealt as a vertex deals its counts, met before the
- * contexts, its tube (by the places of the mass lent) learning how much of the wave to hold. */
+ * contexts, its tube (the medium's, by the places of the mass lent) learning how much of the wave to hold. */
 typedef struct {
     size_t *port, *mass, *before, len, cap, total; /* the ports in ascending order, each one's mass and the masses before it; the sum */
-    Tube tube[SPAN_PLACES + 1];
     size_t held, shift, y;       /* how it dealt this moment, and what it gave the world's symbol */
 } Lent;
 
@@ -97,7 +96,6 @@ typedef struct {
     size_t *count, *sums, *kinds, len, cap; /* each port's count in it; running sums (Fenwick) of the counts and of the ports held,
                                              * in port order, for the first len ports */
     size_t types, once, twice;   /* the ports it holds, those held once, twice */
-    Tube tube;
     size_t in, y;                /* the wave that reached it this moment, and what it gave the world's symbol */
     size_t held, den, disc, total, shift; /* how it dealt this moment (held nought: it dealt nothing) */
 } Stretch;
@@ -120,6 +118,61 @@ typedef struct {
 } Writes;
 
 typedef struct { size_t held, den, disc, total, shift; } Deal; /* what a junction holds, and its successors' discounted counts */
+
+/* A place of the world she hears at once with others: its own wave through the one medium, while another place's is the medium's.
+ * What is active and what was, what is lent to it and its stretches' rings are its own; every tube is the medium's. */
+typedef struct {
+    size_t *act, act_len, act_cap, *prev, prev_len, prev_cap;
+    size_t *act_wave, act_wave_cap; /* with the card's waves: the wave each active vertex holds */
+    Lent *lent;
+    size_t n_lent, lent_cap;
+    Stretch *stretch;
+    size_t n_stretch, stretch_cap;
+} Place;
+
+/* What a place heard: what it would have said, the world's symbol's flow and the flow of what it would have said. */
+typedef struct { size_t said, flow, most; } Heard;
+
+/* The medium laid on the card (simplex_lay), where moments are heard a lane a place: a vertex as M_FIELDS words, its edges' and its
+ * faces' pools as runs (a run's room the least Fibonacci number at or above its length, as on the cores), each edge and face two words,
+ * a depth's tallies two, the tubes a table by the places of a junction's counts, of its top successor's and of its depth, and its
+ * successors, and the ground's running sums. Each place keeps its active and previous vertices there; what a place hears and what it
+ * changes are kept a lane a place until its changes meet. */
+enum { M_DEPTH, M_LAST, M_N, M_TOP, M_EDGES, M_EDGE_LEN, M_FACES, M_FACE_LEN, M_ASKED, M_FACES_ASKED, M_MARK, M_FIELDS };
+enum { H_FLOW, H_LO, H_BEST, H_MOST, H_WORDS };              /* what a place heard */
+enum { C_TUBE, C_CARRIED, C_MISSED, C_WORDS };              /* a tube's credit */
+enum { S_VX, S_EX, S_FX, S_TALLY, S_GSUMS, S_PORT_V, S_SPANS }; /* the arrays that grow where they lie */
+enum { L_REQ, L_ETOUCH, L_FTOUCH, L_TOUCHED, L_BORN, L_NEED_E, L_NEED_F, /* a moment's lists and needs, emptied as it begins */
+       L_DEEPEST, L_WIDEST, L_USED_E, L_USED_F, L_WORDS };     /* the deepest vertex, the most active a place has had, the pools' use */
+typedef struct {
+    size_t places, np, ports, ground, wave, n_v, cap, mask_room, stride; /* counts: this moment's places, the ports as it began and
+                                                     * once its new ones are made, the ground, W, the vertices once its ports are
+                                                     * made, a place's room, a lane's mask's, the ranking's block */
+    size_t from, to;                                /* counts: fresh room for vertices, from and to */
+    size_t tube_p, tube_d, tube_t;                  /* counts: the tubes' table's sides */
+    size_t vx, ex, fx, tally, tube, gsums, port_v;  /* the medium */
+    size_t y, act, alen, prev, plen;                /* each lane's port and place; each place's active and previous vertices */
+    size_t chain, chain_len, chain_in, chain_y, heard; /* each lane's wave's path: the junctions, the wave that reached each and
+                                                     * what each gave the world's symbol; what the lane heard */
+    size_t deal, part, has, tops, topflow, mask, left; /* on the path: how each deals, what it gave the ports before the world's
+                                                     * symbol, whether it has met it, the port it holds most for and that port's flow
+                                                     * from the path; a lane's mask of those ports, and the wave left past the ground */
+    size_t credit, n_credit, counted, n_counted, u0, u1; /* each lane's changes: credits, returning contexts, what it divides */
+    size_t next, rv, ry, rp, fnext, lists, touched; /* the edges asked for (vertex, port, lane) and the faces, listed a vertex */
+    size_t creator, rank, rank_to, vid;             /* a new face's maker, ranked, and its vertex */
+} MomentOps;
+
+typedef struct {
+    Card *card, *loaded;         /* where the medium lies while laid; the card the moment's kernels are loaded on */
+    MomentOps o;
+    size_t span[S_SPANS], held[S_SPANS]; /* the medium's growing arrays, and what each holds in octets */
+    size_t places, lanes, lane_cap; /* the room laid: places, lanes, and the place's room the lanes were laid for */
+    size_t at_places, at_lanes;  /* where the places' arrays and the lanes' lie */
+    size_t fresh_v;              /* the vertices' room made fresh on the card */
+    size_t most_n, widest, deepest, tally_words; /* the most counts a vertex may hold, the most active vertices a place has had,
+                                  * the deepest vertex, the tallies laid */
+    size_t *h;                   /* the processor's side of what crosses each moment: the ports and places, the lists, the heard */
+} Laid;
 
 /* The card's operands for her writing's kernels (simplex.c and simplex.card.c). */
 typedef struct {
@@ -171,6 +224,13 @@ typedef struct {
     size_t n_stretch, stretch_cap;
 
     size_t *spent, n_spent, spent_cap; /* the counts writing spent, as (vertex, edge), given back when she hears (simplex_spend) */
+    Tube (*lent_tubes)[SPAN_PLACES + 1]; /* every place's lent junction j learns in lent_tubes[j], by the places of its mass */
+    size_t n_lent_tubes, lent_tubes_cap;
+    Tube *stretch_tubes;                 /* and its stretch k in stretch_tubes[k], of span stretch_spans[k] */
+    size_t *stretch_spans, n_stretch_tubes, stretch_tubes_cap, stretch_spans_cap;
+    Place *waves;                        /* the places' waves, while another's is the medium's */
+    size_t n_waves, waves_cap, here;     /* and the place whose wave it is */
+    size_t *changes, n_changes, changes_cap; /* what a moment changes, met at its end: credits, counts, a division */
     size_t steps, heard, hits, births, quotients;
     bool folded;                 /* a class has been glued: a face may then join any two classes, and the sweep reads them all */
     bool learns;                 /* writing learns from what she writes, as hearing does */
@@ -182,6 +242,7 @@ typedef struct {
     size_t captured_hi, captured_lo; /* the world's symbol's flow summed over what she heard, as hi W + lo */
 
     Card *card;
+    Laid laid;                   /* the medium laid on the card, where moments are heard (simplex_lay) */
     Writes writes;               /* her writing's sweeps over every port, on the card once simplex_write_on gives one */
     bool card_dirty;
     size_t d_v_cap, d_f_cap, d_bf_cap;
@@ -196,7 +257,7 @@ typedef struct {
     size_t f_u0, f_u1, f_out;
 } SimplexOps;
 
-extern const CardLane simplex_lanes[];
+extern const CardLane simplex_lanes[], moment_lanes[];
 
 void simplex_write_on(Simplex *s, Card *card); /* her writing's sweeps over every port on the card: the same symbols written */
 
@@ -253,6 +314,15 @@ size_t simplex_write(Simplex *s, const size_t *tilt, size_t from, size_t to);
 /* Writing spends what she heard: each context the wave came through, the ground aside, gives up one of its counts for port y,
  * never its last, so a path she has written wears as she writes it again. What she spent comes back when she next hears. */
 void simplex_spend(Simplex *s, size_t y);
+/* Places of the world heard at once, place[i] hearing sym[i], the places in ascending order: every one reads the medium as the
+ * moment began, their changes (the tubes' credits, the counts' return, a division each) meet at its end in that order, and then
+ * each wave moves on. One place is one step (simplex_step). */
+void simplex_moment(Simplex *s, size_t n, const size_t *place, const size_t *sym, Heard *out);
+/* The medium laid on the card: moments are heard there, a lane a place, until it is brought back to the cores (card NULL),
+ * where she writes. Unfolded, the ground in port order, nothing lent and no stretch. */
+void simplex_lay(Simplex *s, Card *card);
+/* Place k's wave becomes the medium's: what she writes, follows or is lent goes through it. */
+void simplex_enter(Simplex *s, size_t k);
 void simplex_take(Simplex *s, const size_t *drive, size_t y);
 
 #endif

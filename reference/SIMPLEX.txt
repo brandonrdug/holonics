@@ -3,4 +3,5 @@ compound_3hop hits=4/4 faces=8 compound_faces=4
 quotient_rg before=3 merged=1 after=2 th_eq_wh=1 sep_st=1 zero_shot_whe='n' ok=1
 copy_stream exact=1 wrote='copy this string whole, please.' faces=281
 tubes heard=287 hits=238 captured=222+3650086932/W classes=54 carried=17522153 missed=12955674
+places heard=443 hits=357 captured=335+1600547673/W faces=279 births=279 wrote='rat. a cat ran to th'
 mouth heard=4096 places=395 exact=1 edge=1

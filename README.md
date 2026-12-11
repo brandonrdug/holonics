@@ -49,13 +49,15 @@ This section is the one place the state is kept; it is rewritten in place.
   Level 1 **lends down** what it last heard, each stretch a junction of the letters, its units that begin the run she is hearing
   lent as the letters that would come next: two levels take 1.2% fewer bits than one at 32 MB (1.895 against 1.917 a letter). Not
   built: writing there costing what is active.
-- **Fusion** (a description-length test that glues contexts with one future) glues "th" and "wh" on a small world; run on the
+- **Fusion** (gluing contexts with one future) glues "th" and "wh" on a small world; run on the
   stream it lowers her by 9 to 17 points, as gluing breaks the nesting the pulse runs down.
-- **The card** holds the face sweep, the hold's growth and her writing. Growing, every count, square, test and score of every
-  stretch at every length is a lane, the processor making only the fission's choices; two levels hear 8 MB in 52 seconds with the
-  card, 61 on twelve cores, about 100 on one. Writing, every port's share of the ground and the stretches is a lane, the processor
-  dealing only the few contexts on the wave's path: at 32 MB she writes 100,000 letters in 36 seconds on the card, where one core
-  took about 9 minutes, the same letters on either surface.
+- **The card** holds the face sweep, the hold's growth, her writing and her hearing. Growing, every count, square, test and score
+  of every stretch at every length is a lane; two levels hear 8 MB in 52 seconds with the card, 61 on twelve cores, about 100 on
+  one. Writing, every port's share of the ground and the stretches is a lane: at 32 MB she writes 100,000 letters in 36 seconds on
+  the card, where one core took about 9 minutes. Hearing, many places of the world are heard at once, each its own wave through
+  the one medium; on the card each place and each junction on its path is a lane: 4,096 places hear 32 MB in 15 seconds there and
+  230 on one core, the same complex and 1.937 bits a letter (one place 1.917). Either surface gives the same classes, letters and
+  bits.
 - **Sound and sight** ([`programs/waves.c`](programs/waves.c)). One passive line of two-port scattering junctions hears sound and
   pixels by the same code (twin: the gradient adaptive lattice, its reflections the PARCOR coefficients of MPEG-4 ALS), closed
   past its 32 junctions into rings to 320 (twin: CELP's pitch predictor); one medium hears the place, one the coarse residual,
@@ -68,11 +70,9 @@ This section is the one place the state is kept; it is rewritten in place.
   "jumps" none in 1,000 after "the beta ". Interior modes (each context joins the mode whose futures agree with its own, and the
   mode's junction follows its own) gave it 31, and nothing on real text at either level, so they are not in the medium. Next:
   rings as the medium's own state, so a phase knows the period and the frame.
-- **Retired:** the ring step and the Witten-Bell machine on December 9 (`afa50c33`); the Rust machines on December 7 (`8d019d50`).
 - **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem; of 177 of its strongest theorems
   on the machine's mechanisms, 25 carry an argument of their own.
-- **The tree was cut on December 6** from 16,328 files to 2,269; what left is whole at `fd10fe83` and listed in
-  [research/README](research/README.md).
+- **The tree was cut on December 6**; what left is listed in [research/README](research/README.md).
 
 ## Where everything is
 
