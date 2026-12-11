@@ -1332,8 +1332,8 @@ static size_t on_circle(const Simplex *s, size_t run, size_t total, size_t shift
 
 static size_t words(size_t n) { return product(n ? n : 1, sizeof(size_t), "the card's room"); }
 
-static void span_holds(Laid *L, size_t k, size_t n) { /* span k holds at least n words */
-    if (words(n) > L->held[k]) L->held[k] = card_hold(L->card, L->span[k], room_past(words(n)));
+static void span_holds(Laid *L, size_t k, size_t n) { /* span k holds at least n words (the card's grain more at most) */
+    if (words(n) > L->held[k]) L->held[k] = card_hold(L->card, L->span[k], words(n));
 }
 
 static size_t carve(size_t *at, size_t n) { /* n words more of a room laid out in parts */
@@ -1663,13 +1663,13 @@ static void lanes_room(Simplex *s, size_t n) {
     o->credit = carve(&all, product(path, C_WORDS, "the lanes' room"));
     o->n_credit = carve(&all, lanes), o->n_counted = carve(&all, lanes), o->u0 = carve(&all, lanes), o->u1 = carve(&all, lanes);
     o->creator = carve(&all, lanes), o->rank = carve(&all, lanes), o->rank_to = carve(&all, lanes), o->vid = carve(&all, lanes);
-    o->fnext = carve(&all, lanes);
+    o->fnext = carve(&all, lanes), o->freed = carve(&all, product(sum(asks, lanes, "the lanes' room"), 1 + 1 + 1, "the lanes' room"));
     o->next = carve(&all, asks), o->rv = carve(&all, asks), o->ry = carve(&all, asks), o->rp = carve(&all, asks);
     o->touched = carve(&all, sum(asks << 1, lanes, "the lanes' room"));
     L->at_lanes = card_alloc(L->card, all);
     size_t *field[] = {&o->y, &o->heard, &o->mask, &o->chain_len, &o->left, &o->part, &o->has, &o->tops, &o->topflow, &o->deal, &o->chain, &o->chain_in, &o->chain_y, &o->counted, &o->credit, &o->n_credit,
                        &o->n_counted, &o->u0, &o->u1, &o->creator, &o->rank, &o->rank_to, &o->vid, &o->fnext, &o->next, &o->rv,
-                       &o->ry, &o->rp, &o->touched};
+                       &o->ry, &o->rp, &o->touched, &o->freed};
     for (size_t k = 0; k < sizeof field / sizeof *field; k++) *field[k] += L->at_lanes;
     size_t *zero = nought(product(lanes, o->mask_room, "the lanes' room"), sizeof *zero); /* the masks nought: each lane clears what
                                                                                        * it marks */
@@ -1684,7 +1684,7 @@ static void laid_free(Simplex *s) {
     if (!L->card) return;
     card_wait(L->card);
     for (size_t k = 0; k < S_SPANS; k++) card_unspan(L->card, L->span[k]);
-    tubes_free(s), card_free(L->card, L->o.lists);
+    tubes_free(s), card_free(L->card, L->o.lists), card_free(L->card, L->o.free);
     if (L->o.lent_room) card_free(L->card, L->o.lent_tube);
     for (size_t k = 0; k < L->o.n_str; k++) card_free(L->card, L->str[k << 1]);
     if (L->o.n_str) card_free(L->card, L->o.str), card_free(L->card, L->o.str_tube);
@@ -1748,6 +1748,9 @@ static void lay(Simplex *s, Card *card) {
     lists[L_DEEPEST] = L->deepest, lists[L_WIDEST] = widest, lists[L_USED_E] = used_e, lists[L_USED_F] = used_f;
     o->lists = card_alloc(card, words(L_WORDS));
     card_put(card, o->lists, lists, words(L_WORDS));
+    size_t none[SPAN_PLACES << 1 << 1]; /* no run let go yet, of any room */
+    for (size_t k = 0; k < sizeof none / sizeof *none; k++) none[k] = NONE;
+    o->free = card_alloc(card, sizeof none), card_put(card, o->free, none, sizeof none);
     stretches_laid(s);
 }
 
@@ -1902,7 +1905,8 @@ static void moment_laid(Simplex *s, size_t n, const size_t *place, const size_t 
     span_holds(L, S_EX, sum(lists[L_USED_E], lists[L_NEED_E], "the edges") << 1);
     span_holds(L, S_FX, sum(lists[L_USED_F], lists[L_NEED_F], "the faces") << 1);
     laid_run(s, "simplex_moment_made", sum(lists[L_ETOUCH], lists[L_FTOUCH], "the asked"));
-    laid_run(s, "simplex_moment_move", lists[L_REQ] > n ? lists[L_REQ] : n);
+    size_t moving = sum(lists[L_ETOUCH], lists[L_FTOUCH], "the asked"), lanes = lists[L_REQ] > n ? lists[L_REQ] : n;
+    laid_run(s, "simplex_moment_move", moving > lanes ? moving : lanes);
     laid_run(s, "simplex_moment_tops", sum(lists[L_TOUCHED], lists[L_REQ], "the counted"));
     s->n_v = sum(s->n_v, lists[L_BORN], "the vertices"), s->births += lists[L_BORN], s->n_faces += lists[L_BORN];
     L->deepest = lists[L_DEEPEST], L->widest = lists[L_WIDEST];

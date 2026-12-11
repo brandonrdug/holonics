@@ -159,8 +159,8 @@ enum { R_N, R_AT, R_TYPES, R_ONCE, R_TWICE, R_HEAD }; /* a place's stretch on th
        * each port (span + 1) */
 enum { T_HELD, T_SHIFT, T_TOTAL, T_DEN, T_DISC, T_Y, T_LO, T_CREDIT, T_CARRIED, T_MISSED, T_WORDS }; /* a lane's stretch this
        * moment: what it holds of the wave and how it deals, what it gives the world's symbol and the ports below it, its credit */
-enum { L_REQ, L_ETOUCH, L_FTOUCH, L_TOUCHED, L_BORN, L_NEED_E, L_NEED_F, L_GROW, /* a moment's lists and needs, emptied as it
-                                                                                    * begins; whether a tube's row must grow */
+enum { L_REQ, L_ETOUCH, L_FTOUCH, L_TOUCHED, L_BORN, L_NEED_E, L_NEED_F, L_GROW, L_FREED, /* a moment's lists and needs,
+       * emptied as it begins; whether a tube's row must grow; the runs let go */
        L_DEEPEST, L_WIDEST, L_USED_E, L_USED_F, L_WORDS };     /* the deepest vertex, the most active a place has had, the pools' use */
 typedef struct {
     size_t places, np, ports, ground, wave, n_v, cap, mask_room, stride; /* counts: this moment's places, the ports as it began and
@@ -171,6 +171,8 @@ typedef struct {
     size_t vx, ex, fx, tally, tube, gsums, port_v;  /* the medium */
     size_t tube_row, tube_need;                     /* each row of the tubes' table: where its cells lie and how many, and how
                                                      * many it must hold once the moment ends */
+    size_t free, freed;                             /* the runs let go, a list a room (edges' rooms, then faces'), and those a
+                                                     * moment let go: where, its room, and whether faces */
     size_t y, act, alen, prev, plen;                /* each lane's port and place; each place's active and previous vertices */
     size_t chain, chain_len, chain_in, chain_y, heard; /* each lane's wave's path: the junctions, the wave that reached each and
                                                      * what each gave the world's symbol; what the lane heard */

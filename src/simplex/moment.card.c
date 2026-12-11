@@ -52,6 +52,33 @@ static size_t room_of(size_t need) { /* the least of 1, 2, 3, 5, 8, ... at or ab
 
 static size_t room_held(size_t len) { return len ? room_of(len) : 0; }
 
+static size_t room_class(size_t room) { /* which of 1, 2, 3, 5, 8, ... it is */
+    size_t a = 0, b = 1, c = 0;
+    for (; b < room; c++) {
+        size_t d = plus(a, b);
+        a = b, b = d;
+    }
+    return c;
+}
+
+static size_t *free_head(MomentOps o, bool faces, size_t room) {
+    return at(o.free) + (faces ? SPAN_PLACES << 1 : 0) + room_class(room);
+}
+
+/* Room for a run: one let go of the same room if there is one (no run is let go while rooms are taken), else fresh room at the
+ * pool's end. A free room's first port is the next free room of its size. */
+static size_t room_taken(MomentOps o, bool faces, size_t room) {
+    size_t *head = free_head(o, faces, room), h = __atomic_load_n(head, __ATOMIC_RELAXED);
+    while (h != NONE)
+        if (__atomic_compare_exchange_n(head, &h, faces ? FP(h) : EP(h), false, __ATOMIC_RELAXED, __ATOMIC_RELAXED)) return h;
+    return ADD(&at(o.lists)[faces ? L_USED_F : L_USED_E], room);
+}
+
+static void room_let_go(MomentOps o, bool faces, size_t off, size_t room) { /* kept, to be freed once no room is being taken */
+    size_t *f = at(o.freed) + times(ADD(&at(o.lists)[L_FREED], 1), 1 + 1 + 1);
+    f[0] = off, f[1] = room, f[1 + 1] = faces;
+}
+
 /* The lists of vertices asked for edges, asked for faces and counted, one after another. */
 static size_t asked(MomentOps o) { return times(o.places, o.cap + 1 + 1); }
 static size_t *etouch(MomentOps o) { return at(o.touched); }
@@ -569,8 +596,9 @@ KERNEL simplex_moment_need(MomentOps o) {
 static void faces_in(MomentOps o, size_t t) {
     size_t u0 = ftouch(o)[t], len = V(u0, M_FACE_LEN), off = V(u0, M_FACES), r = new_faces(o, u0);
     if (len + r > room_held(len)) {
-        size_t moved = ADD(&at(o.lists)[L_USED_F], room_of(len + r));
+        size_t moved = room_taken(o, true, room_of(len + r));
         for (size_t k = 0; k < len; k++) FP(moved + k) = FP(off + k), FC(moved + k) = FC(off + k);
+        if (len) room_let_go(o, true, off, room_held(len));
         V(u0, M_FACES) = off = moved;
     }
     for (size_t a = V(u0, M_FACES_ASKED); a != NONE; a = at(o.fnext)[a]) {
@@ -587,8 +615,9 @@ static void faces_in(MomentOps o, size_t t) {
 static void edges_in(MomentOps o, size_t t) {
     size_t v = etouch(o)[t], len = V(v, M_EDGE_LEN), off = V(v, M_EDGES), k = asked_edges(o, v), last = NONE;
     if (len + k > room_held(len)) {
-        size_t moved = ADD(&at(o.lists)[L_USED_E], room_of(len + k));
+        size_t moved = room_taken(o, false, room_of(len + k));
         for (size_t j = 0; j < len; j++) EP(moved + j) = EP(off + j), EC(moved + j) = EC(off + j);
+        if (len) room_let_go(o, false, off, room_held(len));
         V(v, M_EDGES) = off = moved;
     }
     for (size_t made = 0; made < k; made++) {
@@ -652,9 +681,15 @@ static void move(MomentOps o, size_t i) {
     MAX(&at(o.lists)[L_WIDEST], n);
 }
 
-/* Every edge asked for, now made: its count; and each lane's place moves on. */
+/* Every edge asked for, now made: its count; each lane's place moves on; and each run let go is free for a run of its room. */
 KERNEL simplex_moment_move(MomentOps o) {
     size_t t = thread_index();
+    if (t < at(o.lists)[L_FREED]) {
+        const size_t *f = at(o.freed) + times(t, 1 + 1 + 1);
+        size_t next = SWAP(free_head(o, f[1 + 1], f[1]), f[0]);
+        if (f[1 + 1]) FP(f[0]) = next;
+        else EP(f[0]) = next;
+    }
     if (t < at(o.lists)[L_REQ]) {
         size_t v = at(o.rv)[t];
         count_one(o, v, edge_find(o, v, at(o.ry)[t]));
