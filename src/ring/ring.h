@@ -210,11 +210,17 @@ void counters_tilts(const Counters *c, size_t *tilt);
  * round is one). A history whose place is another label's breaks the try, as do two labels at one place. A try is kept when what
  * it foretold, each label the places it takes to say one of the labels, is more than its name. A kind is tried as a rest while
  * what is heard between two of it stays within the binary places of what she has heard, and a try while its stretches are
- * within those places squared. Twin: a linear code's syndrome; Gaussian elimination over a prime field. */
+ * within those places squared.
+ *
+ * One line cannot hold two conventions: a sum and a product of the same two kinds would put two labels at one place. So a try
+ * may have a third kind, a mark, that says which line: only the stretches whose history holds the mark are its, and the kinds
+ * before the mark and after it have steps of their own. Under a mark that adds they come out the same; under one that takes
+ * away, the second the first turned round. The mark is one more name to pay for. Twin: a linear code's syndrome; Gaussian
+ * elimination over a prime field. */
 enum { RING_PLACES = 61 };
 
 typedef struct {
-    size_t col; /* a kind, or past the kinds a label */
+    size_t col; /* a kind; past the kinds, a kind after the mark; past those, a label */
     span val;   /* how much of it, on the ring; never nought */
 } Term;
 
@@ -228,17 +234,21 @@ typedef struct {
 } Passage;
 
 typedef struct {
-    size_t rest, reveal;
+    size_t rest, reveal, mark; /* the mark: a kind, or as many as the kinds for none */
     Passage *passage; /* the stretches heard, each once, in order */
     size_t n_passages, passages_cap;
     size_t **label, *label_n, n_labels, labels_cap; /* the labels, in the order first heard */
-    Vector *mark;                                   /* by label: what is left of it */
-    size_t n_marked, marks_cap;
+    Vector *left_of;                                /* by label: what is left of it */
+    size_t n_left, left_cap;
     Vector *row; /* the equations in echelon, by increasing first column, that column's value one */
     size_t n_rows, rows_cap;
     size_t foretold, kept_at;
     bool dead;
 } Try;
+
+typedef struct {
+    size_t *at, n, cap; /* a pair's tries, by increasing mark, the one with none last */
+} Marked;
 
 typedef struct {
     size_t kinds, heard;
@@ -247,7 +257,7 @@ typedef struct {
     bool *open, *rest_dead;               /* open: a stretch is running (not before the first of the kind, nor past the bound) */
     Try *tries;
     size_t n_tries, tries_cap, n_dead;
-    size_t *try_at;                    /* by (rest, reveal): one more than the try's place, nought for none */
+    Marked *marked;                    /* by (rest, reveal): the pair's tries */
     size_t *kept, n_kept, kept_cap;    /* the tries kept, in the order kept */
     size_t *line, n_line, line_cap;    /* what was heard or written since the prompt began, for the kept tries */
 } Steps;
@@ -258,13 +268,17 @@ void steps_hear(Steps *s, size_t sym);
 void steps_follow(Steps *s, size_t sym); /* a symbol she wrote: the kept tries' line runs on, and nothing is learned */
 void steps_rest(Steps *s);               /* a new prompt: every state at rest */
 
-/* Every kind's tilt under the kept tries, to 2^-16, into tilt (room for the kinds): the kind a try's steps say comes next by as
- * many as the try has foretold and one more, squared (the mouth's drive is a share squared, so odds enter it squared), and every
- * other kind by one over that. One, for every kind, where no try says. */
+/* The kind the kept tries say comes next: NONE where none says, or where two say different kinds. */
+size_t steps_said(const Steps *s);
+
+/* Every kind's tilt under the kept tries, to 2^-16, into tilt (room for the kinds): where they say what comes next, that kind
+ * one and every other nought. A kept try has foretold more than its name and has never been wrong, for one wrong label ends it;
+ * a tilt by odds counted from its record lost to a context that was sure and wrong. One, for every kind, where they say nothing. */
 void steps_tilts(const Steps *s, size_t *tilt);
 
-/* How many of the unit's step past nought's the kind's step is, where the kept try's equations say; NONE where they do not. */
-size_t steps_worth(const Steps *s, size_t kept, size_t kind, size_t unit, size_t nought);
+/* How many of the unit's step past nought's the kind's step is, where the kept try's equations say; NONE where they do not. The
+ * unit and nought are kinds before the mark; `after`: the kind is one after it; `back`: its step is asked the other way round. */
+size_t steps_worth(const Steps *s, size_t kept, size_t kind, size_t unit, size_t nought, bool after, bool back);
 
 /* ---- the arithmetic both media run (ring.c and ring.card.c) --------------------------------------------------------------- */
 

@@ -44,6 +44,17 @@ class Panel(unittest.TestCase):
             self.assertEqual(text.count(prompt + reference + "\n"), 3)       # each heard pair once a time over
         self.assertNotEqual(text[:840], text[840:1680])                      # and the times over differ in their order
 
+    def test_a_school_of_three_operations_says_each_in_turn_and_keeps_back_the_same_pairs(self):
+        text, rows = lp.school(2, "+-*")
+        kinds = sorted(set(label.split(":")[0] for label, _, _ in rows))
+        self.assertEqual(kinds, ["seen*", "seen+", "seen-", "unseen*", "unseen+", "unseen-"])
+        self.assertIn("3 - 5 = -2\n", text)                                   # a difference below nought, with its minus
+        self.assertNotIn("0 * ", text)                                        # no product of nought
+        for label, prompt, reference in rows:
+            said = (prompt + reference + "\n") in text
+            self.assertEqual(said, label.startswith("seen"), label)
+        self.assertEqual(text.split("\n")[:3], ["0 + 0 = 0", "0 - 0 = 0", "1 * 1 = 1"])
+
     def test_labels_are_distinct(self):
         labels = [r[0] for r in lp.rows()]
         self.assertEqual(len(labels), len(set(labels)))

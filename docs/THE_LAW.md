@@ -163,13 +163,19 @@ its label's place. The equations are kept in echelon on a ring of 2^61 − 1 pla
 or of a label, when every equation heard has been taken from it. A stretch heard for the first time whose history's place is
 its label's was foretold; a history at another label's place, or two labels at one place, breaks the try; and a try is kept
 when what it foretold, each label the places it takes to say one of its labels, is more than its name. In that school, every
-octet a kind and nothing told, she tries 180 pairs of kinds and keeps one after 1,024 octets, the line end and the equals
-sign; its equations make the digit kinds worth 0 to 9; and with the kind it says comes next tilting her letters she writes
-all 84 and all 16, carries too. On a school of products the same law keeps the same pair, and its line has four directions,
-the primes: step(4) = 2 step(2), step(6) = step(2) + step(3). She then writes every product she heard and the unseen ones
-whose answer she has heard said (4 of 12); the rest land on a place with no label, which needs a numeral built from its
-digits. With sums and products in one world no try is kept: one line cannot hold both, and a kind that says which line is
-not built.
+octet a kind and nothing told, she keeps the line end and the equals sign after 1,024 octets; the equations make the digit
+kinds worth 0 to 9; and with what a kept try says comes next written outright (it has never been wrong, for one wrong label
+ends it) she writes all 84 and all 16, carries too. On a school of products the same law keeps the same pair, and its line
+has four directions, the primes: step(4) = 2 step(2), step(6) = step(2) + step(3).
+
+One line cannot hold two conventions: a sum and a product of the same two kinds would put two labels at one place. So a try
+may have a third kind, a mark, that says which line. Only the stretches whose history holds the mark are its, and the kinds
+before the mark and after it have steps of their own, which the equations then relate: under a plus a digit after the mark
+is worth what it is before it, and under a minus the same the other way round. In a school of sums, differences and
+products together (500 KB) she keeps a try under each sign after 2,048 octets and writes every line she heard (84, 84 and
+69); of those never said, all 16 sums, all 16 differences, below nought too, and the 4 products of 12 whose answer she has
+heard said. Her letters alone write none of the unsaid. The other 8 products land on a place with no label: a numeral is
+not yet built from its digits. And all of it is a school: in prose a kind that reveals a state is rare.
 
 **One moment.** Listening: the ports' flow is the guess (a hit where the world's symbol holds the most), the world's symbol's
 flow returns to the tubes and its counts along the active vertices, one context divides, and its port fires the faces. Writing: the

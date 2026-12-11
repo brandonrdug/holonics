@@ -377,10 +377,11 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
             for (const char *c = prompt; *c; c++) holarchy_hear(&h, (unsigned char)*c), steps_follow(&st, (unsigned char)*c);
             holarchy_close(&h);
             for (w = 0; w < most && m->n_ports; w++) {
+                size_t said = steps_said(&st), has = 0; /* a kind she has no port for cannot be written: then the letters alone */
                 steps_tilts(&st, by_kind);
                 if (cap < m->n_ports) tilt = realloc(tilt, (cap = m->n_ports) * sizeof *tilt);
-                for (size_t q = 0; q < m->n_ports; q++) tilt[q] = by_kind[m->port_sym[q] & 255];
-                size_t y = simplex_write(m, tilt, 0, m->n_ports), sym = m->port_sym[y];
+                for (size_t q = 0; q < m->n_ports; q++) tilt[q] = by_kind[m->port_sym[q] & 255], has += (m->port_sym[q] & 255) == said;
+                size_t y = simplex_write(m, said != NONE && has ? tilt : NULL, 0, m->n_ports), sym = m->port_sym[y];
                 simplex_spend(m, y), simplex_follow(m, sym), steps_follow(&st, sym & 255);
                 out[w] = (char)sym;
             }
@@ -414,8 +415,9 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         fprintf(stderr, "steps heard=%zu tried=%zu dead=%zu kept=", st.heard, st.n_tries, st.n_dead);
         for (size_t k = 0; k < st.n_kept; k++) {
             const Try *t = &st.tries[st.kept[k]];
-            fprintf(stderr, "%s%zu-%zu@%zu(stretches=%zu labels=%zu equations=%zu foretold=%zu)", k ? "," : "", t->rest, t->reveal, t->kept_at,
-                    t->n_passages, t->n_labels, t->n_rows, t->foretold);
+            fprintf(stderr, "%s%zu-%zu", k ? "," : "", t->rest, t->reveal);
+            if (t->mark < 256) fprintf(stderr, "-%zu", t->mark);
+            fprintf(stderr, "@%zu(stretches=%zu labels=%zu equations=%zu foretold=%zu)", t->kept_at, t->n_passages, t->n_labels, t->n_rows, t->foretold);
         }
         fprintf(stderr, "\n");
     }

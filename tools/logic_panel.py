@@ -5,7 +5,7 @@
     python3 tools/logic_panel.py read WRITTEN.tsv
     python3 tools/logic_panel.py world FILE
     python3 tools/logic_panel.py cut FILE FROM ROWS OUT.tsv
-    python3 tools/logic_panel.py school REPS WORLD.txt OUT.tsv
+    python3 tools/logic_panel.py school REPS WORLD.txt OUT.tsv [OPS]
 
 Prose can be read by how it wanders. Arithmetic and code cannot: after `7 * 3 = ` one continuation is right, and after
 `foo(bar(1, 2` what was opened has to be closed, innermost first. Whether she holds such a convention is read here, a row a
@@ -35,7 +35,9 @@ long as that. `read` reads her write over the same length, and prints the world'
 sum, said REPS times over in orders that differ, with 16 of the 100 pairs never shown (the pairs a, b where a b + a + b leaves 2
 over 5: the same pairs either way round, and every answer still heard from other pairs), and a panel of every pair: the kind
 `seen` for the 84 she heard and `unseen` for the 16 she did not. A table of what she heard gets every seen row and no unseen
-row but by chance; the rule gets all.
+row but by chance; the rule gets all. OPS (`+` unless given, any of `+-*`) says which operations the school holds, their
+lines taken in turn; the kinds are then `seen+`, `unseen+`, `seen-` and so on. A difference below nought is written with a
+minus. Products are of 1 to 9: nought times anything is nought, which is no step along a line.
 
 An exterior receipt: nothing in the machine consumes it. The kinds:
 
@@ -49,6 +51,7 @@ An exterior receipt: nothing in the machine consumes it. The kinds:
   block               a loop or a block in C with its last mark to come
   again               a name said once in a sentence and begun again
 """
+import math
 import sys
 
 OPEN = {"(": ")", "[": "]", "{": "}"}
@@ -196,19 +199,31 @@ def kept_back(a, b):
     return (a * b + a + b) % 5 == 2
 
 
-def school(reps):
+def answer(a, op, b):
+    return a + b if op == "+" else a - b if op == "-" else a * b
+
+
+def school(reps, ops="+"):
     """The school's world and its panel: see the module's words. The orders step through the heard pairs by a number that
     shares no factor with their count."""
-    heard = [(a, b) for a in range(10) for b in range(10) if not kept_back(a, b)]
-    steps = (1, 5, 11, 13, 17, 19, 23, 25, 29, 31)
+    digits = {op: range(1, 10) if op == "*" else range(10) for op in ops}
+    heard = {op: [(a, b) for a in digits[op] for b in digits[op] if not kept_back(a, b)] for op in ops}
     world = []
     for r in range(reps):
-        for i in range(len(heard)):
-            a, b = heard[(r + i * steps[r % len(steps)]) % len(heard)]
-            world.append("%d + %d = %d\n" % (a, b, a + b))
-    rows = [("seen:%d" % i, "%d + %d = " % (a, b), str(a + b)) for i, (a, b) in enumerate(heard)]
-    rows += [("unseen:%d" % i, "%d + %d = " % (a, b), str(a + b))
-             for i, (a, b) in enumerate((a, b) for a in range(10) for b in range(10) if kept_back(a, b))]
+        for i in range(max(len(h) for h in heard.values())):
+            for at, op in enumerate(ops):
+                h = heard[op]
+                if i >= len(h):
+                    continue
+                steps = [k for k in (1, 5, 7, 11, 13, 17, 19, 23, 25, 29, 31, 37, 41) if math.gcd(k, len(h)) == 1][:10]
+                a, b = h[(r + i * steps[(r + at + at + at) % len(steps)]) % len(h)]
+                world.append("%d %s %d = %d\n" % (a, op, b, answer(a, op, b)))
+    tag = (lambda op: op) if len(ops) > 1 else (lambda op: "")
+    rows = []
+    for op in ops:
+        rows += [("seen%s:%d" % (tag(op), i), "%d %s %d = " % (a, op, b), str(answer(a, op, b))) for i, (a, b) in enumerate(heard[op])]
+        rows += [("unseen%s:%d" % (tag(op), i), "%d %s %d = " % (a, op, b), str(answer(a, op, b)))
+                 for i, (a, b) in enumerate((a, b) for a in digits[op] for b in digits[op] if kept_back(a, b))]
     return "".join(world), rows
 
 
@@ -245,7 +260,7 @@ def main(argv):
         with open(argv[1], encoding="utf-8", errors="replace") as f:
             table = [line.rstrip("\n").split("\t") for line in f if line.count("\t") == 3]
         for kind, k in read(table):
-            extra = " numeral=%d" % k["numeral"] if kind in ("sum1", "sum2", "carry", "product", "count", "seen", "unseen") else ""
+            extra = " numeral=%d" % k["numeral"] if kind in ("sum1", "sum2", "carry", "product", "count") or "seen" in kind else ""
             extra += " closed=%d broke=%d" % (k["closed"], k["broke"]) if kind in ("close", "quote", "block", "open") else ""
             extra += " world_closed=%d world_broke=%d" % (k["world_closed"], k["world_broke"]) if kind == "open" else ""
             print("panel kind=%s rows=%d exact=%d place_permille=%d%s" % (kind, k["rows"], k["exact"], k["right"] * 1000 // k["places"], extra))
@@ -257,8 +272,8 @@ def main(argv):
             for label, prompt, reference in cut(text[text.find("\n") + 1:], int(argv[3])):
                 f.write("%s\t%s\t%s\n" % (label, prompt, reference))
         return 0
-    if len(argv) == 4 and argv[0] == "school":
-        world_text, rows_ = school(int(argv[1]))
+    if len(argv) in (4, 5) and argv[0] == "school":
+        world_text, rows_ = school(int(argv[1]), argv[4] if len(argv) == 5 else "+")
         with open(argv[2], "w", encoding="utf-8") as f:
             f.write(world_text)
         with open(argv[3], "w", encoding="utf-8") as f:
