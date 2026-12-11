@@ -841,23 +841,26 @@ KERNEL simplex_moment_tops(MomentOps o) {
 }
 
 /* Lane v: a vertex laid again in fields packed anew, from those it was packed in (vq) into vx_to; lane e likewise an edge. */
+/* (Each record read whole before it is written, so a record keeping its words is laid again where it lies.) */
 KERNEL simplex_moment_vpack(MomentOps o) {
     size_t v = thread_index();
     if (v >= o.to) return;
     const size_t *r = at(o.vx) + v * o.vq.words;
-    size_t *w = at(o.vx_to) + v * o.vp.words;
+    size_t x[M_FIELDS], *w = at(o.vx_to) + v * o.vp.words;
+    for (size_t f = 0; f < M_FIELDS; f++) x[f] = field_off(&o.vq, r[o.vq.at[f]], f, may_be_none(f));
     for (size_t k = 0; k < o.vp.words; k++) w[k] = 0;
-    for (size_t f = 0; f < M_FIELDS; f++) w[o.vp.at[f]] = field_on(&o.vp, w[o.vp.at[f]], f, field_off(&o.vq, r[o.vq.at[f]], f, may_be_none(f)));
+    for (size_t f = 0; f < M_FIELDS; f++) w[o.vp.at[f]] = field_on(&o.vp, w[o.vp.at[f]], f, x[f]);
 }
 
 KERNEL simplex_moment_epack(MomentOps o) {
     size_t e = thread_index();
     if (e >= o.to) return;
     const size_t *r = at(o.ex) + e * o.eq.words;
-    size_t *w = at(o.ex_to) + e * o.ep.words;
+    size_t x[X_FIELDS], *w = at(o.ex_to) + e * o.ep.words;
+    for (size_t f = 0; f < X_FIELDS; f++) x[f] = field_off(&o.eq, r[o.eq.at[f]], f, false);
     for (size_t k = 0; k < o.ep.words; k++) w[k] = 0;
-    for (size_t f = 0; f < X_FIELDS; f++) /* a free room's link is let go with it: what does not fit is cut */
-        w[o.ep.at[f]] |= (field_off(&o.eq, r[o.eq.at[f]], f, false) & o.ep.mask[f]) << o.ep.shift[f];
+    for (size_t f = 0; f < X_FIELDS; f++) w[o.ep.at[f]] |= (x[f] & o.ep.mask[f]) << o.ep.shift[f]; /* a free room's link is let go
+                                                                                                * with it: what does not fit is cut */
 }
 
 /* Lane c: a cell of the tubes' table laid again with rows as long as the moment's junctions need, the cell its row held there, or

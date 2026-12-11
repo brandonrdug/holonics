@@ -1770,22 +1770,26 @@ static void packs_hold(Simplex *s) {
     for (size_t f = 0; f < X_FIELDS; f++)
         if (el[f] > L->ewidth[f]) emore = true;
         else ew[f] = L->ewidth[f];
-    if (vmore) {
+    if (vmore) { /* where the record keeps its words, laid again where it lies; else beside itself */
         Pack was = o->vp;
-        size_t span = card_span(L->card), room = L->fresh_v;
+        size_t room = L->fresh_v;
         o->vq = was, o->vp = pack_of(vw, M_FIELDS), memcpy(L->vwidth, vw, sizeof vw);
-        size_t held = card_hold(L->card, span, words(product(room ? room : 1, o->vp.words, "the vertices")));
+        bool there = o->vp.words == was.words;
+        size_t span = there ? L->span[S_VX] : card_span(L->card);
+        size_t held = there ? L->held[S_VX] : card_hold(L->card, span, words(product(room ? room : 1, o->vp.words, "the vertices")));
         o->vx_to = span, o->to = room, laid_run(s, "simplex_moment_vpack", room);
-        card_wait(L->card), card_unspan(L->card, L->span[S_VX]);
+        if (!there) card_wait(L->card), card_unspan(L->card, L->span[S_VX]);
         L->span[S_VX] = o->vx = span, L->held[S_VX] = held;
     }
     if (emore) {
         Pack was = o->ep;
-        size_t span = card_span(L->card), room = L->held[S_EX] / words(was.words);
+        size_t room = L->held[S_EX] / words(was.words);
         o->eq = was, o->ep = pack_of(ew, X_FIELDS), memcpy(L->ewidth, ew, sizeof ew);
-        size_t held = card_hold(L->card, span, words(product(room ? room : 1, o->ep.words, "the edges")));
+        bool there = o->ep.words == was.words;
+        size_t span = there ? L->span[S_EX] : card_span(L->card);
+        size_t held = there ? L->held[S_EX] : card_hold(L->card, span, words(product(room ? room : 1, o->ep.words, "the edges")));
         o->ex_to = span, o->to = room, laid_run(s, "simplex_moment_epack", room);
-        card_wait(L->card), card_unspan(L->card, L->span[S_EX]);
+        if (!there) card_wait(L->card), card_unspan(L->card, L->span[S_EX]);
         L->span[S_EX] = o->ex = span, L->held[S_EX] = held;
         size_t none[(SPAN_PLACES << 1) * (SPAN_PLACES >> 1)]; /* the edges' free rooms let go */
         for (size_t k = 0; k < sizeof none / sizeof *none; k++) none[k] = NONE;
