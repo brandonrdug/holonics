@@ -2439,9 +2439,11 @@ static size_t on_circle(const Simplex *s, size_t run, size_t total, size_t shift
     return a == b ? s->wave : product(a, s->wave, "a place on the circle") / b;
 }
 
-void simplex_take(Simplex *s, const size_t *drive, size_t y) {
+void simplex_take(Simplex *s, const size_t *drive, size_t y) { simplex_take_of(s, drive, s->n_ports, y); }
+
+void simplex_take_of(Simplex *s, const size_t *drive, size_t n, size_t y) {
     size_t total = 0, shift = 0, run = 0;
-    for (size_t p = 0; p < s->n_ports; p++) total = sum(total, drive[p], "the drives");
+    for (size_t p = 0; p < n; p++) total = sum(total, drive[p], "the drives");
     if (!total) return;
     while (total >> shift > s->wave) shift++;
     for (size_t p = 0; p < y; p++) run += drive[p];

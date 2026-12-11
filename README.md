@@ -9,7 +9,7 @@ Brandon works on it with AI agents (Claude, and earlier Codex) that write most o
 work is public so that anyone who finds it can see what we think, how far it has come and where it has failed. Nothing here is for
 sale.
 
-## State (December 10, 2026)
+## State (December 11, 2026)
 
 This section is the one place the state is kept; it is rewritten in place.
 
@@ -61,13 +61,33 @@ This section is the one place the state is kept; it is rewritten in place.
   past its 32 junctions into rings to 320 (twin: CELP's pitch predictor); one medium hears the place, one the coarse residual,
   mixed by fading tubes. On eight LibriSpeech speakers she spends 8.95 bits a sample (FLAC 9.33); on 2,000 MNIST digits 1.37 bits
   a pixel (context tree 1.39, xz 1.42), finding the row above with no width given.
-- **Her writing in the senses** is not yet speech or digits. Her sound keeps speech's loudness and clicks less with the new writer,
-  but it is a steady band of noise with no syllables or silences: nothing in her holds time past a few hundred samples. Her digits
-  are strokes along the rows with no shape: nothing in her knows where in the square she is.
+- **Rings and figures** ([`src/ring`](src/ring/ring.h)). State that turns, and a class held across a whole turn. Given 2,000 MNIST
+  digits as a bare stream of lit-or-not pixels, with no width, she keeps a ring of 28 after 2,048 pixels and a second ring of
+  28, turned by the first one's carry, after 65,536: every period is tried at once and one is kept when its table of counts says
+  what it counted in fewer places than without its phase. A figure is a class of whole turns, founded when no figure scores a
+  turn better than the ground and held while a turn is written. Her 256 squares written free are digits: 13.8% lit (the world
+  13.1%), each differing from the nearest square she heard in a median of 44 pixels (25 to 61 from the tenth to the ninetieth
+  in a hundred; the world's own squares 47, 24 to 70). She spends 0.194 bits a pixel against 0.204 without figures (PPMd of
+  order 16 on the second half, pixels packed: 0.194). She also kept a ring of 2 above the squares: the file alternates two kinds of digit. Twin: a mixture of
+  Bernoulli templates. A whole turn is scored on the card at its carry, a lane a figure, and the card writes the same squares
+  as the processor standing in for it (2,000 digits heard and 256 written in 11 seconds; 32 standing in). It is lit-or-not,
+  beside the medium and not yet in its wave; 169 of her 512 figures hold one square.
+- **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
+  level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
+  nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. The levels are not yet in her wave, so her code still
+  leaves brackets open.
+- **Her sound** has silences and syllables now, and no words. The hold that keeps a class across a stretch of text keeps one,
+  unchanged, across a stretch of what the line did not foresee: on eight LibriSpeech speakers it splits 28 classes of 64 samples,
+  a ladder of loudness; a hold above it hears those classes as its symbols and splits 29 classes of 8, and one above that 7
+  classes of 8 again (4, 32 and 256 ms). Writing, each hold's next class is dealt as a junction deals, tilted by the class held
+  above. Of 30 seconds written, beside the world's last 30 ([`tools/loudness.py`](tools/loudness.py)): 27% of her frames are
+  silent (the world 19%; before, none), her loudness rises through its middle 3.2 times a second (3.7; before, 11.6), and a
+  frame's loudness knows the next 1,062 millibits, 100 ms on 289 and 200 ms on 122 (the world 1,099, 260 and 151; before, 110
+  at the next). There is one line, so one colour of voice throughout: no vowels. Twin: a hierarchical hidden Markov model over
+  frame energies.
 - **No nearness between contexts.** After "the alpha sat", "the beta sat" (20 times each) and "the alpha jumps" (5) she gives
   "jumps" none in 1,000 after "the beta ". Interior modes (each context joins the mode whose futures agree with its own, and the
-  mode's junction follows its own) gave it 31, and nothing on real text at either level, so they are not in the medium. Next:
-  rings as the medium's own state, so a phase knows the period and the frame.
+  mode's junction follows its own) gave it 31, and nothing on real text at either level, so they are not in the medium.
 - **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem; of 177 of its strongest theorems
   on the machine's mechanisms, 25 carry an argument of their own.
 - **The tree was cut on December 6**; what left is listed in [research/README](research/README.md).

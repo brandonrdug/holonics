@@ -1,0 +1,209 @@
+/* rings: state that turns and a class held across a whole turn (src/ring). With no arguments it hears a small world of figures in
+ * squares, given as a bare stream, and prints the lines reference/rings.py derives first.
+ *
+ * `card=here` runs the figures' kernels with the processor standing in for the card, and `card` on the card: the same lines.
+ *
+ * `rings counters FILE N` hears each of FILE's first N octets as a kind and prints the pairs she keeps as counters.
+ *
+ * `rings FILE N [TURNS OUT] [card]` hears the top binary place of each of FILE's first N octets (a picture's pixel lit or not), prints the
+ * rings it kept and its figures, and then writes TURNS whole turns of her own to OUT as a picture, with what her writes read beside
+ * the world's: how much is lit, and how far each turn lies from the nearest turn she heard. */
+#include "ring/ring.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+enum { SIDE = 8, SQUARES = 160 };
+
+static size_t ones(size_t n) { /* how many of n's binary places hold a one */
+    size_t k = 0;
+    for (; n; n >>= 1) k += n & 1;
+    return k;
+}
+
+/* Squares of SIDE by SIDE lit-or-not places, one of three figures each (a box, a bar, a slope), the bar and the slope moved a
+ * place aside in some squares and a place in 29 turned over. Which figure and whether aside go by the ones among a count's binary
+ * places, which follow no period. */
+static size_t *world(size_t *n) {
+    size_t *out = malloc(SQUARES * SIDE * SIDE * sizeof *out);
+    *n = 0;
+    for (size_t s = 0; s < SQUARES; s++) {
+        size_t figure = ones(s) % 3, aside = ones(3 * s + 1) % 2;
+        for (size_t r = 0; r < SIDE; r++)
+            for (size_t c = 0; c < SIDE; c++) {
+                bool in = r >= 1 && r <= 6, lit;
+                if (figure == 0) lit = in && c >= 1 && c <= 6 && (r == 1 || r == 6 || c == 1 || c == 6);
+                else if (figure == 1) lit = in && (c == 3 + aside || c == 4 + aside);
+                else lit = in && (c + 1 == r + aside || c == r + aside);
+                out[(*n)++] = (size_t)(lit ^ ((s * 7 + r * 3 + c * 5) % 29 == 0));
+            }
+    }
+    return out;
+}
+
+/* A stream of two kinds of bracket and four letters: brackets open while fewer than four are open and close the last opened, and
+ * a letter says whether each kind's depth is odd. Which comes next goes by the ones among a count's places. */
+static size_t *nested(size_t n) {
+    size_t *out = malloc(n * sizeof *out), stack[4], depth = 0;
+    for (size_t i = 0; i < n; i++) {
+        size_t r = (ones(i) * 3 + i) % 8, first = 0, second = 0;
+        for (size_t d = 0; d < depth; d++) first += stack[d] == 0, second += stack[d] == 1;
+        if (r < 2 && depth < 4) stack[depth++] = r, out[i] = 2 * r;
+        else if ((r == 2 || r == 3) && depth) out[i] = 2 * stack[--depth] + 1;
+        else out[i] = 4 + first % 2 + 2 * (second % 2);
+    }
+    return out;
+}
+
+static void counters_kept(const Counters *c, bool octets) {
+    printf("counters heard=%zu kept=", c->heard);
+    bool any = false;
+    for (size_t a = 0; a < c->kinds; a++)
+        for (size_t b = a + 1; b < c->kinds; b++) {
+            const Counter *p = &c->pair[a * c->kinds + b];
+            if (!p->kept_at) continue;
+            if (octets && a > 32 && a < 127 && b > 32 && b < 127) printf("%s%c%c@%zu", any ? "," : "", (int)a, (int)b, p->kept_at);
+            else printf("%s%zu-%zu@%zu", any ? "," : "", a, b, p->kept_at);
+            if (octets) printf("(span %zu)", p->rise + p->fall);
+            any = true;
+        }
+    printf("\n");
+}
+
+static void run_counters(const char *path, size_t n) { /* every octet of a file a kind: which pairs she keeps as counters */
+    FILE *f = fopen(path, "rb");
+    unsigned char *raw = malloc(n);
+    if (!f || !raw || fread(raw, 1, n, f) != n) fprintf(stderr, "rings: cannot read %zu octets of %s\n", n, path), exit(1);
+    fclose(f);
+    Counters c;
+    counters_init(&c, 256);
+    for (size_t i = 0; i < n; i++) counters_hear(&c, raw[i]);
+    counters_kept(&c, true);
+    counters_free(&c), free(raw);
+}
+
+static size_t apart(const size_t *a, const size_t *b, size_t n) { /* the places where two turns differ */
+    size_t d = 0;
+    for (size_t i = 0; i < n; i++) d += a[i] != b[i];
+    return d;
+}
+
+static size_t nearest(const size_t *turn, const size_t *heard, size_t n_heard, size_t places, const size_t *but) {
+    size_t best = places;
+    for (size_t h = 0; h + places <= n_heard; h += places) {
+        if (heard + h == but) continue;
+        size_t d = apart(turn, heard + h, places);
+        if (d < best) best = d;
+    }
+    return best;
+}
+
+static void kept(const Rings *r) {
+    printf("rings heard=%zu kept=", r->heard);
+    for (size_t i = 0; i < r->n_ring; i++) printf("%s%zu@%zu", i ? "," : "", r->ring[i].period, r->ring[i].kept_at);
+    printf(" above=");
+    for (size_t i = 0; i < r->n_above; i++) printf("%s%zu@%zu", i ? "," : "", r->above[i].period, r->above[i].kept_at);
+    printf(" places=%zu\nrings figures=%zu held=", rings_places(r), r->n_figure);
+    for (size_t c = 0; c < r->n_figure; c++) printf("%s%zu", c ? "," : "", r->figure[c].held);
+    printf(" millibits=%zu ground_millibits=%zu\n", r->scored ? (r->code * 1000 / r->scored) >> 16 : 0, r->scored ? (r->ground_code * 1000 / r->scored) >> 16 : 0);
+}
+
+static int by_size(const void *a, const void *b) {
+    size_t x = *(const size_t *)a, y = *(const size_t *)b;
+    return (x > y) - (x < y);
+}
+
+static void run_file(const char *path, size_t n, size_t turns, const char *out_path, Card *card) {
+    FILE *f = fopen(path, "rb");
+    unsigned char *raw = malloc(n);
+    if (!f || !raw || fread(raw, 1, n, f) != n) fprintf(stderr, "rings: cannot read %zu octets of %s\n", n, path), exit(1);
+    fclose(f);
+    size_t *seq = malloc(n * sizeof *seq), lit_world = 0;
+    for (size_t i = 0; i < n; i++) seq[i] = raw[i] >> 7, lit_world += seq[i];
+    free(raw);
+    Simplex mouth;
+    Rings r;
+    simplex_init(&mouth, NULL), rings_init(&r, 2, &mouth, card);
+    for (size_t i = 0; i < n; i++) rings_hear(&r, seq[i]);
+    kept(&r);
+    size_t places = rings_places(&r);
+    if (!turns || !r.n_figure) goto done;
+    size_t *wrote = malloc(turns * places * sizeof *wrote), lit = 0, side = 1;
+    for (size_t t = 0; t < turns; t++) rings_write(&r, wrote + t * places);
+    for (size_t i = 0; i < turns * places; i++) lit += wrote[i];
+    while (side * side < places) side++;
+    if (side * side != places) side = places; /* a turn that is no square is drawn as one row */
+    size_t across = 16 < turns ? 16 : turns, down = (turns + across - 1) / across, high = places / side;
+    FILE *o = fopen(out_path, "wb");
+    if (!o) fprintf(stderr, "rings: cannot write %s\n", out_path), exit(1);
+    fprintf(o, "P5\n%zu %zu\n255\n", across * side, down * high);
+    for (size_t y = 0; y < down * high; y++)
+        for (size_t x = 0; x < across * side; x++) {
+            size_t t = y / high * across + x / side;
+            fputc(t < turns && wrote[t * places + y % high * side + x % side] ? 255 : 0, o);
+        }
+    fclose(o);
+    /* each turn she wrote against the nearest turn she heard, beside the world's last turns against the nearest other one */
+    size_t whole = n / places * places, *hers = malloc(turns * sizeof *hers), *its = malloc(turns * sizeof *its), n_its = 0;
+    for (size_t t = 0; t < turns; t++) hers[t] = nearest(wrote + t * places, seq, whole, places, NULL);
+    for (size_t t = 0; t < turns && (t + 1) * places <= whole; t++, n_its++) {
+        const size_t *turn = seq + whole - (t + 1) * places;
+        its[t] = nearest(turn, seq, whole, places, turn);
+    }
+    qsort(hers, turns, sizeof *hers, by_size), qsort(its, n_its, sizeof *its, by_size);
+    printf("rings wrote=%zu turns to %s lit_permille=%zu world_lit_permille=%zu\n", turns, out_path, lit * 1000 / (turns * places), lit_world * 1000 / n);
+    printf("rings nearest heard: hers tenth=%zu middle=%zu ninetieth=%zu; the world's own tenth=%zu middle=%zu ninetieth=%zu\n", hers[turns / 10],
+           hers[turns / 2], hers[turns * 9 / 10], n_its ? its[n_its / 10] : 0, n_its ? its[n_its / 2] : 0, n_its ? its[n_its * 9 / 10] : 0);
+    free(wrote), free(hers), free(its);
+done:
+    rings_free(&r), simplex_free(&mouth), free(seq);
+}
+
+int main(int argc, char **argv) {
+    Card *card = NULL; /* card=here: the processor standing in for the card; card: the card */
+    if (argc > 1 && !strcmp(argv[argc - 1], "card=here")) card = card_here(), argc--;
+    else if (argc > 1 && !strcmp(argv[argc - 1], "card")) {
+        const char *why = "";
+        if (!(card = card_open(&why))) fprintf(stderr, "rings: no card: %s\n", why), exit(1);
+        argc--;
+    }
+    if (argc >= 4 && !strcmp(argv[1], "counters")) {
+        run_counters(argv[2], strtoull(argv[3], NULL, 10));
+        return 0;
+    }
+    if (argc >= 3) {
+        run_file(argv[1], strtoull(argv[2], NULL, 10), argc >= 5 ? strtoull(argv[3], NULL, 10) : 0, argc >= 5 ? argv[4] : NULL, card);
+        card_close(card);
+        return 0;
+    }
+    size_t n, *seq = world(&n);
+    Simplex mouth;
+    Rings r;
+    simplex_init(&mouth, NULL), rings_init(&r, 2, &mouth, card);
+    for (size_t i = 0; i < n; i++) rings_hear(&r, seq[i]);
+    kept(&r);
+    size_t places = rings_places(&r), wrote[8][SIDE * SIDE * SIDE];
+    printf("rings wrote=");
+    for (size_t t = 0; t < 8; t++) {
+        rings_write(&r, wrote[t]);
+        printf("%s", t ? " " : "");
+        for (size_t row = 0; row < places / SIDE; row++) {
+            size_t v = 0;
+            for (size_t c = 0; c < SIDE; c++) v |= wrote[t][row * SIDE + c] << (SIDE - 1 - c);
+            printf("%02zx", v);
+        }
+    }
+    printf("\nrings nearest=");
+    for (size_t t = 0; t < 8; t++) printf("%s%zu", t ? "," : "", nearest(wrote[t], seq, n, places, NULL));
+    printf("\n");
+    rings_free(&r), simplex_free(&mouth), free(seq);
+    card_close(card);
+    Counters c;
+    size_t *code = nested(8192);
+    counters_init(&c, 8);
+    for (size_t i = 0; i < 8192; i++) counters_hear(&c, code[i]);
+    counters_kept(&c, false);
+    counters_free(&c), free(code);
+    return 0;
+}

@@ -1,6 +1,6 @@
-/* waves.c: one passive line hears any stream of places. `waves FILE N OCTETS [WRITES OUT [WIDTH]]` reads N places of OCTETS octets
- * (little-endian; two octets are sound, offset by half their interval), hears them, and then writes WRITES places of her own: a WAV
- * for two octets, a picture of WIDTH-wide squares for one.
+/* waves.c: one passive line hears any stream of places. `waves FILE N OCTETS [WRITES OUT [WIDTH]] [card]` reads N places of OCTETS
+ * octets (little-endian; two octets are sound, offset by half their interval), hears them, and then writes WRITES places of her own:
+ * a WAV for two octets, a picture of WIDTH-wide squares for one. With `card` the holds grow on the card's lanes.
  *
  * The line is a chain of two-port scattering junctions. Junction m holds 2^J counts split between its two impedances, a on the fore
  * side and 2^J - a on the back; its reflection is k = (a - (2^J - a)) / 2^J, so |k| < 1 for as long as both sides hold a count, and
@@ -17,7 +17,15 @@
  * place and narrowing by 2^-FADE a moment. Writing, the boundary is free: a medium is dealt by its tube's width, it deals a symbol
  * from its flow (not its square: the flow itself, so a rare onset keeps its share), the place is taken at the floor of that
  * symbol's interval, and the line runs on it as on a heard one without learning; the rings hear her as they heard the world. The
- * line's poles stay inside the circle, so what she writes cannot run away. */
+ * line's poles stay inside the circle, so what she writes cannot run away.
+ *
+ * Holds. What the line did not foresee is loud for a while and quiet for a while, and neither the line nor a medium's nearest past
+ * holds that. A hold (src/hold, as on text) keeps a class across a stretch of the coarse places, and a hold above it keeps a class
+ * across a stretch of those classes, and so on up: a tower, each level hearing the class of each stretch below as its symbol, for as
+ * long as a level finds classes and has heard as many stretches as its classes' followings have cells. Writing, the first hold's
+ * class tilts each coarse place by its share over the ground's; at a stretch's end the next class is dealt as a junction deals,
+ * tilted by the class held above; the top is dealt by its own followings. */
+#include "hold/hold.h"
 #include "simplex/simplex.h"
 
 #include <stdio.h>
@@ -128,8 +136,29 @@ static size_t symbol_of(Wave e, size_t *spread) {
 
 #define LEVELS 2
 
+/* The next class of a hold at its stretch's end, as a junction deals (Witten and Bell), tilted by the class held above it. */
+static size_t next_class(const Hold *h, const Hold *above, size_t held, size_t held_above, Simplex *mouth) {
+    size_t *drive = calloc(h->n_cls, sizeof *drive), all = 0, kinds = 0;
+    const size_t *row = h->trans + held * h->n_cls;
+    for (size_t c = 0; c < h->n_cls; c++) all += h->cls[c].held, kinds += row[c] != 0;
+    for (size_t c = 0; c < h->n_cls; c++) {
+        size_t num = 1, den = 1, d = kinds ? row[c] * all + kinds * h->cls[c].held : h->cls[c].held;
+        if (above) hold_ratio(above, held_above, c, &num, &den);
+        drive[c] = (size_t)((unsigned __int128)d * num / den);
+    }
+    size_t y = simplex_pick_of(mouth, drive, h->n_cls);
+    free(drive);
+    return y;
+}
+
 int main(int argc, char **argv) {
-    if (argc < 4) fprintf(stderr, "usage: waves FILE N OCTETS [WRITES OUT [WIDTH]]\n"), exit(1);
+    Card *card = NULL;
+    if (argc > 1 && !strcmp(argv[argc - 1], "card")) {
+        const char *why = "";
+        if (!(card = card_open(&why))) fprintf(stderr, "waves: no card: %s\n", why), exit(1);
+        argc--;
+    }
+    if (argc < 4) fprintf(stderr, "usage: waves FILE N OCTETS [WRITES OUT [WIDTH]] [card]\n"), exit(1);
     size_t n = strtoul(argv[2], NULL, 10), oct = strtoul(argv[3], NULL, 10);
     size_t writes = argc > 5 ? strtoul(argv[4], NULL, 10) : 0, width = argc > 6 ? strtoul(argv[6], NULL, 10) : 0;
     const char *out = writes ? argv[5] : NULL;
@@ -160,6 +189,10 @@ int main(int argc, char **argv) {
     for (size_t k = 0; k < LEVELS; k++) credit[k] = K;
     size_t wl = log2_parts(lv[0].wave);
     Owed lvl_owed[LEVELS] = {0};
+    Hold *tower = malloc(sizeof *tower); /* the holds, the first over the coarse places and each next over the classes below */
+    size_t n_tower = 0, *held = NULL, *written = NULL;
+    Crew *crew = crew_open(0);
+    hold_init(&tower[0]), tower[0].crew = crew, hold_card(&tower[0], card);
     /* The rings: the line's open end closed into a ring of every length P past its depth. What the line did not foresee goes round
      * each ring and comes back P moments later; a ring keeps, fading by 2^-RFADE a moment, how its return met what came (fore when they
      * went the same way, back when apart) and the energy it returned. The ring that rings most, (fore - back)^2 / energy, gives back
@@ -196,6 +229,12 @@ int main(int argc, char **argv) {
             simplex_flow(s);
             size_t *drive = calloc(s->n_ports, sizeof *drive);
             for (size_t p = 0; p < s->n_ports; p++) drive[p] = s->flow[p] >> 16;
+            if (n_tower && ks == 1) /* the held class tilts each coarse place by its share over the ground's */
+                for (size_t p = 0; p < s->n_ports; p++) {
+                    size_t num, den;
+                    hold_ratio(&tower[0], held[0], s->port_sym[p], &num, &den);
+                    drive[p] = (size_t)((unsigned __int128)drive[p] * num / den);
+                }
             size_t said = s->port_sym[simplex_pick(s, drive)];
             free(drive);
             size_t hi = mid + pf, lo = pb;
@@ -225,8 +264,33 @@ int main(int argc, char **argv) {
         sym[0] = x[t] >> coarse, spread[0] = coarse;
         sym[1] = symbol_of(e2, &spread[1]);
         line_hear(&L, u, t < n);
+        if (t < n) hold_hear(&tower[0], sym[1]);
+        if (t + 1 == n) { /* the world heard: the class of each stretch a hold heard, in order, is what the hold above hears */
+            printf("  holds (stretch x classes):");
+            for (;; n_tower++) {
+                Hold *h = &tower[n_tower];
+                if (!h->n_cls || h->n_seq / h->span < h->n_cls * h->n_cls) break;
+                printf(" %zux%zu", h->span, h->n_cls);
+                tower = realloc(tower, (n_tower + 2) * sizeof *tower), h = &tower[n_tower];
+                hold_init(&tower[n_tower + 1]), tower[n_tower + 1].crew = crew, hold_card(&tower[n_tower + 1], card);
+                for (size_t k = 0; (k + 1) * h->span <= h->n_seq; k++) hold_hear(&tower[n_tower + 1], hold_begin(h, h->seq + k * h->span, h->span));
+            }
+            printf("\n");
+            held = calloc(n_tower + 1, sizeof *held), written = calloc(n_tower + 1, sizeof *written);
+            for (size_t k = 0; k < n_tower; k++) {
+                const Hold *h = &tower[k];
+                size_t from = h->n_seq > h->span ? h->n_seq - h->span : 0;
+                held[k] = hold_begin(h, h->seq + from, h->n_seq - from);
+            }
+        }
         if (t >= n) {
             for (size_t k = 0; k < LEVELS; k++) simplex_follow(&lv[k], sym[k]);
+            if (n_tower && ++written[0] == tower[0].span) { /* a stretch ends, and with it every stretch above that it fills */
+                size_t top = 0;
+                written[0] = 0;
+                while (top + 1 < n_tower && ++written[top + 1] == tower[top + 1].span) written[++top] = 0;
+                for (size_t k = top + 1; k-- > 0;) held[k] = next_class(&tower[k], k + 1 < n_tower ? &tower[k + 1] : NULL, held[k], held[k + 1], &lv[1]);
+            }
             continue;
         }
         for (size_t k = 0; k < LEVELS; k++) {
@@ -299,6 +363,8 @@ int main(int argc, char **argv) {
         printf("  wrote %zu to %s\n", writes, out);
     }
     for (size_t k = 0; k < LEVELS; k++) simplex_free(&lv[k]);
+    for (size_t k = 0; k <= n_tower; k++) hold_free(&tower[k]);
+    free(tower), free(held), free(written), crew_close(crew), card_close(card);
     line_free(&L), free(x), free(eh), free(rf), free(rb), free(re), free(rung);
     return 0;
 }
