@@ -102,8 +102,8 @@ void holarchy_moment(Holarchy *h, size_t n, const size_t *place, const size_t *s
 /* Place k becomes the one she hears and writes from: its run, certainty and wave at every level, its units and its lendings. */
 void holarchy_enter(Holarchy *h, size_t k);
 
-/* The bottom level laid on the card: its moments are heard there, what level 1 lends each place met first on its wave, while the
- * levels above hear theirs on the cores; brought back (card NULL) to write. */
+/* Every level laid on the card: each level's moments are heard there, what the level above lends a place met first on its wave
+ * and a place's stretches just before the ground; brought back (card NULL) to write. */
 void holarchy_lay(Holarchy *h, Card *card);
 
 /* A new prompt: every level's wave and run start again, and the hold's first class is the one the prompt's units score best. */

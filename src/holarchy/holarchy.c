@@ -236,7 +236,9 @@ void holarchy_moment(Holarchy *h, size_t n, const size_t *place, const size_t *s
 
 void holarchy_hear(Holarchy *h, size_t sym) { holarchy_moment(h, 1, &h->here, &sym); }
 
-void holarchy_lay(Holarchy *h, Card *card) { simplex_lay(&h->lv[0].m, card); }
+void holarchy_lay(Holarchy *h, Card *card) {
+    for (size_t k = 0; k < h->n; k++) simplex_lay(&h->lv[k].m, card);
+}
 
 void holarchy_reset(Holarchy *h) {
     for (size_t k = 0; k < h->n; k++) simplex_reset_wave(&h->lv[k].m), h->lv[k].at = 0, h->lv[k].held = 0;

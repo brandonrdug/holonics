@@ -257,7 +257,7 @@ static void run_places(void) {
     for (size_t l = 0; l < 3; l++) heard += len[l] = lap(lapped[l], sizeof lapped[l], laps[l]);
     Holarchy h;
     holarchy_init(&h, 2), holarchy_surfaces(&h, crew, card);
-    if (card) holarchy_lay(&h, card); /* the bottom level heard on the card, the level above on the cores */
+    if (card) holarchy_lay(&h, card); /* every level heard on the card */
     moments(&h, text, len, 3);
     if (card) holarchy_lay(&h, NULL);
     holarchy_enter(&h, 1);
