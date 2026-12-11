@@ -150,11 +150,12 @@ class Hold:
     def grow(self):
         best = None
         span = 1
-        while True:             # a stretch of more than one unit, and two stretches or more
+        longest = max(len(q) for q in self.seqs.values())
+        while True:             # a stretch of more than one unit, while some place holds two of them
             span <<= 1
-            self.rows = self.stretches(span)
-            if len(self.rows) < 2:
+            if 2 * span > longest:
                 break
+            self.rows = self.stretches(span)
             leaves, surplus = self.fission(list(range(len(self.rows))), span, [])
             if best is None or surplus > best[2]:
                 best = (span, leaves, surplus)
