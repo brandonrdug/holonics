@@ -43,15 +43,13 @@ This section is the one place the state is kept; it is rewritten in place.
   windows repeated and runs of spaces were 17% of the write. She makes up 70 words a thousand (the world 118).
 - **Levels** ([`src/holarchy`](src/holarchy/holarchy.h)). A unit ends where its level's certainty halves, and a medium above hears
   units as symbols. On text she has not heard the units are words and morphemes: "|re|ason|ing |is |re|lation|al". Writing from the
-  level above (twin: word-level Kneser-Ney over Harris's units) is no better than the letters alone and copies longer runs (91
-  letters at 32 MB). **Stretches** of the units each level above the bottom last heard (4, 16, 64, ...) are junctions whose tubes
+  level above (twin: word-level Kneser-Ney over Harris's units) is no better than the letters alone; weighing each unit by what
+  the letters expect of its first letter, a space doubled between words falls from 167 to 3 in 100,000 letters (the world 4). **Stretches** of the units each level above the bottom last heard (4, 16, 64, ...) are junctions whose tubes
   learn their weight: level 1 spends 4.0% fewer bits on units it knew at 32 MB. They hold what she heard, not her unlearned writes;
   over places each place keeps its own, grown while some place has heard two.
   Level 1 **lends down** what it last heard, each stretch a junction of the letters, its units that begin the run she is hearing
-  lent as the letters that would come next: two levels take 1.2% fewer bits than one at 32 MB (1.895 against 1.917 a letter). Not
-  built: writing there costing what is active.
-- **Fusion** (gluing contexts with one future) glues "th" and "wh" on a small world; run on the
-  stream it lowers her by 9 to 17 points, as gluing breaks the nesting the pulse runs down.
+  lent as the letters that would come next: two levels take 1.2% fewer bits than one at 32 MB (1.895 against 1.917 a letter).
+- **Fusion** (gluing contexts with one future) glues "th" and "wh" on a small world; on the stream it costs 9 to 17 points.
 - **The card** holds the face sweep, the hold's growth, her writing and her hearing at every level. Growing, every count, square,
   test and score of every stretch at every length is a lane. Writing, every port's share is a lane: at 32 MB 100,000 letters take
   36 seconds, where one core took 9 minutes. Hearing, many places of the world are heard at once, each its own wave through the
