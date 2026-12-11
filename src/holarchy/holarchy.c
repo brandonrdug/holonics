@@ -55,7 +55,7 @@ void holarchy_surfaces(Holarchy *h, Crew *crew, Card *card) {
 
 void holarchy_free(Holarchy *h) {
     for (size_t k = 0; k < h->n; k++) simplex_free(&h->lv[k].m), free(h->lv[k].node), free(h->lv[k].kid), free(h->lv[k].unit_node);
-    free(h->lv), free(h->tilt);
+    free(h->lv), free(h->tilt), free(h->drawn);
     for (size_t j = 0; j < h->n_lending; j++) free(h->lending[j].count);
     free(h->lending), free(h->lend_port), free(h->lend_mass);
     hold_free(&h->hold);
@@ -190,8 +190,9 @@ static size_t spell_down(Holarchy *h, size_t k, size_t u, size_t *out, size_t ca
     return w;
 }
 
-/* Level 1's step with a class held: each port's drive, the square of its flow's top half, tilted by the class's share of its symbol
- * over the ground's (to 2^-16), both shifted down together until their product holds in a span (simplex_write). */
+/* Level 1's step with a class held: each port's drive, the square of its flow's top half, tilted by what the held class still
+ * expects of its unit in the stretch being written over the ground's share (hold_bag, to 2^-16), both shifted down together until
+ * their product holds in a span (simplex_write). Each unit written takes one unit from its own port's tilt. */
 static size_t tilted(Holarchy *h) {
     Simplex *m = &h->lv[1].m;
     Hold *t = &h->hold;
@@ -200,19 +201,14 @@ static size_t tilted(Holarchy *h) {
         h->writing = true, h->held = hold_begin(t, t->seq + from, t->n_seq - from), h->written = 0, h->n_tilt = 0;
     }
     if (!m->n_ports) return NONE;
-    size_t n = m->n_ports, *r = h->tilt, z;
-    bool fresh = h->tilt_of != h->held || h->n_tilt != n;
-    if (fresh) { /* the tilts are worked out once a class, not once a moment */
-        r = h->tilt = room_for(h->tilt, &h->tilt_cap, n, sizeof *h->tilt);
-        for (size_t p = 0; p < n; p++) {
-            size_t num, den;
-            hold_ratio(t, h->held, m->port_sym[p], &num, &den);
-            if (ckd_mul(&z, num, (size_t)1 << (SPAN_PLACES >> 1 >> 1))) refuse("a tilt");
-            r[p] = z / den;
-        }
-        h->tilt_of = h->held, h->n_tilt = n;
+    size_t n = m->n_ports;
+    if (!h->written || h->n_tilt != n) { /* a stretch begins: the held class's bag, full */
+        h->tilt = room_for(h->tilt, &h->tilt_cap, n, sizeof *h->tilt), h->drawn = room_for(h->drawn, &h->drawn_cap, n, sizeof *h->drawn);
+        for (size_t p = 0; p < n; p++) h->tilt[p] = hold_bag(t, h->held, m->port_sym[p], 0), h->drawn[p] = 0;
+        h->n_tilt = n, h->tilt_from = 0, h->tilt_to = n;
     }
-    size_t sym = m->port_sym[simplex_write(m, r, fresh)];
+    size_t y = simplex_write(m, h->tilt, h->tilt_from, h->tilt_to), sym = m->port_sym[y];
+    h->tilt[y] = hold_bag(t, h->held, sym, ++h->drawn[y]), h->tilt_from = y, h->tilt_to = y + 1;
     (m->learns ? simplex_learn : simplex_follow)(m, sym);
     if (++h->written == t->span) h->held = hold_next(t, m, h->held), h->written = 0;
     return sym;

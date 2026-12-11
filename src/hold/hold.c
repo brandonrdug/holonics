@@ -487,6 +487,7 @@ static void grow(Hold *h) {
         free(tmp);
         k->rest_num = rg ? hold_sum(hold_product(rc, G, "a tilt"), rg, "a tilt") : 1;
         k->rest_den = rg ? hold_product(Nc + 1, rg, "a tilt") : 1;
+        k->unit = hold_product(Nc + 1, G, "a tilt");
         for (size_t r = 0; r < f->n_rows; r++) /* nought again, for the next class */
             for (size_t t = f->rows[r] * span; t < (f->rows[r] + 1) * span; t++) c[h->seq[t]] = 0;
     }
@@ -505,20 +506,35 @@ void hold_hear(Hold *h, size_t sym) {
 
 /* ---- writing --------------------------------------------------------------------------------------------------------------- */
 
-void hold_ratio(const Hold *h, size_t c, size_t sym, size_t *num, size_t *den) {
-    const Class *k = &h->cls[c];
+static const Tilt *paying(const Class *k, size_t sym) { /* sym's own share in class k, found by halving; none: it is of the rest */
     size_t lo = 0, hi = k->n_tilt;
     while (lo < hi) {
         size_t mid = lo + ((hi - lo) >> 1);
         const Tilt *t = &k->tilt[k->by_sym[mid]];
-        if (t->sym == sym) {
-            *num = t->num, *den = t->den;
-            return;
-        }
+        if (t->sym == sym) return t;
         if (t->sym < sym) lo = mid + 1;
         else hi = mid;
     }
-    *num = k->rest_num, *den = k->rest_den;
+    return NULL;
+}
+
+void hold_ratio(const Hold *h, size_t c, size_t sym, size_t *num, size_t *den) {
+    const Class *k = &h->cls[c];
+    const Tilt *t = paying(k, sym);
+    *num = t ? t->num : k->rest_num, *den = t ? t->den : k->rest_den;
+}
+
+static size_t places_over(size_t a, size_t den) { /* a / den to 2^-16, its floor */
+    return hold_sum(hold_product(a / den, (size_t)1 << HOLD_FRACTION, "a bag"), hold_product(a % den, (size_t)1 << HOLD_FRACTION, "a bag") / den,
+                    "a bag");
+}
+
+size_t hold_bag(const Hold *h, size_t c, size_t sym, size_t drawn) {
+    const Class *k = &h->cls[c];
+    const Tilt *t = paying(k, sym);
+    size_t num = t ? t->num : k->rest_num, den = t ? t->den : k->rest_den;
+    size_t full = hold_product(h->span, num, "a bag"), spent = t ? hold_product(drawn, k->unit, "a bag") : 0;
+    return hold_sum(places_over(full > spent ? full - spent : 0, den), places_over(num < den ? num : den, den), "a bag");
 }
 
 size_t hold_begin(const Hold *h, const size_t *recent, size_t n) {

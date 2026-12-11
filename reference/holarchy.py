@@ -135,7 +135,8 @@ class Holarchy:
             g[1] = {}
 
     def tilted(self, m):
-        """The level above's step when it writes with a class held: each port's drive tilted by the class's share of its unit."""
+        """The level above's step when it writes with a class held: each port's drive tilted by what the class still expects of its
+        unit in the stretch being written (Hold.bag)."""
         h = self.hold
         if not self.writing:
             recent = h.seq[self.prompt_at:] if self.prompt_at < len(h.seq) else h.seq[len(h.seq) - h.span:]
@@ -145,15 +146,15 @@ class Holarchy:
         if not m.port_sym:
             return None
         drive = [(f >> (PLACES // 4)) ** 2 for f in flow]
-        r = []
-        for sym in m.port_sym:
-            num, den = h.ratio(self.held, sym)
-            r.append((num << FRACTION) // den)
+        if not self.written:
+            self.drawn = {}
+        r = [h.bag(self.held, sym, self.drawn.get(sym, 0)) for sym in m.port_sym]
         shift, top_d, top_r = 0, max(drive), max(r)
         while ((top_d >> shift) * top_r) >> PLACES:
             shift += 1
         y = m.pick([(d >> shift) * t for d, t in zip(drive, r)])
         m.follow(m.port_sym[y])
+        self.drawn[m.port_sym[y]] = self.drawn.get(m.port_sym[y], 0) + 1
         self.written += 1
         if self.written == h.span:
             self.held, self.written = h.next(m, self.held), 0

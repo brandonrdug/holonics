@@ -71,8 +71,11 @@ the first sides are cut by the symbol whose count varies most from stretch to st
 many stretches; stretches move to the side that scores them better until none moves; the split stands when what the sides score above the class
 passes one place a stretch and, for each paying symbol, half the places of the count and one more. The stretch is the length whose
 splits pay most, among lengths doubling while two stretches are left, chosen again each time what she heard doubles. Writing,
-each port's drive is tilted by the held class's share of its unit over the ground's, and at a stretch's end the same carried
-remainder deals the next class by how often each followed the held one.
+each port's drive is tilted by what the held class still expects of its unit in the stretch being written over the ground's share:
+the class's share times the stretch, less one unit for each she has written there, and as if one unit more the lesser of the
+class's share and the ground's. A unit the class favours is written about as often as its stretches hold it and then falls to the
+ground's share; drawn with replacement instead, a class that holds runs of spaces wrote them 1,488 letters long. At a stretch's end
+the same carried remainder deals the next class by how often each followed the held one.
 
 **Stretches.** A passage's own units say what it is about more nearly than a class. Each level above the bottom keeps stretches of
 the units it last heard ([`src/simplex`](../src/simplex/simplex.h)), each a quarter of the next (4, 16, 64, ...) while two of the
@@ -95,7 +98,7 @@ same, except that the mouths' deal sets the symbol and nothing returns.
 | Mouths | Sampling at temperature 1/2, the sampler an asymmetric numeral system's decoder (Duda 2009) | No draw and no seed: the decoder runs on the places its coder took in while she heard, one remainder for the ear and every mouth |
 | Levels | Harris segmentation by successor variety (1955), then a word-level n-gram model over the units | The cut is the level's own certainty halving, and every level is the same medium |
 | Fusion | ALERGIA (Carrasco and Oncina, 1994), CSSR (Shalizi), Myhill–Nerode minimization | The test is a description-length one, in binary places |
-| Holds | A mixture of unigram topics over fixed blocks, split divisively under a description-length stop, with a Markov chain over the blocks' topics; cache and trigger models (Kuhn and De Mori, 1990; Rosenfeld, 1996) | The block's length and the number of classes are what pays in binary places, and the next class is dealt by the mouth's remainder |
+| Holds | A mixture of unigram topics over fixed blocks, split divisively under a description-length stop, with a Markov chain over the blocks' topics; cache and trigger models (Kuhn and De Mori, 1990; Rosenfeld, 1996) | The block's length and the number of classes are what pays in binary places, and the next class is dealt by the mouth's remainder; a block written draws its class's composition down, as from an urn |
 
 ## Concepts not yet in the machine
 

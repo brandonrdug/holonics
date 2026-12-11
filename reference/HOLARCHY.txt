@@ -1,5 +1,5 @@
 units heard=4032 L0_units=135 L1_symbols=135 L1_units=66 cuts='the dog |heard a cow. ' '|my aunt |fed the king. '
-write prompt='the dog ' wrote='saw the dog saw the king. a bird heard the fox. the cat heard the fox. the cat saw the king. saw the king. the cat met t'
+write prompt='the dog ' wrote='saw the dog saw the king. a bird heard the fox. the cat heard the king. a bird heard the king. my aunt cat met hethe fox'
 voices heard=21503 L1_symbols=259 span=32 classes=3 trans=1 0 1,0 0 4,1 4 4
-voices prompt='i fed my cat. ' held=2 wrote='heard my son. i heard my dog. the sun set. the cow ran. a bird sang. she met her son. she met her dog. the sun set. the cow ran. a bird sang. she fed her son. she fed her dog. the sun set. the cow ran'
-voices prompt='she fed her cat. ' held=2 wrote='cat. fed her cat. she fed her saw her fox. she saw her fox. the cow ran. a bird sang. it was late. she heard her son. she heard her saw her dog. she saw her fox. she saw her son. a bird sang. the sun '
+voices prompt='i fed my cat. ' held=2 wrote='heard my son. i heard my dog. the sun set. the cow ran. a bird sang. she met her cat. it was late. the cow ran. the sun set. she fed her dog. she fed her cat. it was late. the cow ran. the sun set. sh'
+voices prompt='she fed her cat. ' held=2 wrote='cat. fed her heard her son. a bird sang. it was late. the cow ran. she heard her heard her son. she heard her dog. the sun set. it was late. a bird sang. she met her son. she met her dog. the sun set.'

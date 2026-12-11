@@ -115,7 +115,7 @@ typedef struct {
     size_t sp_port, sp_flow, gather, gathered;
     size_t *sp_port_h, *sp_flow_h, n_sp, sp_cap; /* the moment's few shares, gathered on the processor */
     size_t *run_h, run_cap;                       /* a junction's runs, laid out on the processor before they cross */
-    size_t g_run, top_tilt;                       /* the ground's whole run; the most of the tilt laid there */
+    size_t g_run;                                 /* the ground's whole run */
     bool tilted;
 } Writes;
 
@@ -246,9 +246,9 @@ void simplex_flow(Simplex *s);
 size_t simplex_pick(Simplex *s, const size_t *drive);
 size_t simplex_pick_of(Simplex *s, const size_t *drive, size_t n); /* the same mouth over n drives of the writer's own */
 /* Her next port: the flow over every port, and the mouth over it met by itself (or alone), each port's drive tilted by tilt[p] when
- * a tilt is given (`fresh` when it changed since the last), both shifted down together until their product holds in a span. The
- * caller moves on (simplex_follow or simplex_learn). */
-size_t simplex_write(Simplex *s, const size_t *tilt, bool fresh);
+ * a tilt is given (its entries from `from` to `to` changed since the last), both shifted down together until their product holds
+ * in a span. The caller moves on (simplex_follow or simplex_learn). */
+size_t simplex_write(Simplex *s, const size_t *tilt, size_t from, size_t to);
 void simplex_take(Simplex *s, const size_t *drive, size_t y);
 
 #endif

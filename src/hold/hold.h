@@ -34,6 +34,7 @@ typedef struct {
     size_t n_tilt;
     size_t *by_sym;          /* the tilts in the order of their symbols: a symbol's found by halving */
     size_t rest_num, rest_den; /* every other symbol's */
+    size_t unit;             /* what one unit written takes from a tilt's numerator, the class's count and one times the ground's */
 } Class;
 
 typedef struct {
@@ -119,6 +120,12 @@ extern const CardLane hold_lanes[];
 
 /* A symbol's tilt in class c: its share there over its share in the ground, num / den. */
 void hold_ratio(const Hold *h, size_t c, size_t sym, size_t *num, size_t *den);
+
+/* A port's tilt in a stretch written under class c, to 2^-16: what the class still expects of its unit in the stretch, its share
+ * times the stretch less one unit for each of the `drawn` it has written there, over the ground's share; and, as if one unit more,
+ * the lesser of the class's share and the ground's. Spent, a unit the class favours falls to the ground's share and one it shuns
+ * keeps its own; a symbol paying for no share of its own is drawn from the rest and keeps its tilt. */
+size_t hold_bag(const Hold *h, size_t c, size_t sym, size_t drawn);
 
 /* The class that scores the n units heard last best above the ground (the first of the best). */
 size_t hold_begin(const Hold *h, const size_t *recent, size_t n);

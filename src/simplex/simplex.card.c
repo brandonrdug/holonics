@@ -67,7 +67,7 @@ KERNEL simplex_write_gather(WriteOps o) {
     at(o.gathered)[i] = at(o.flow)[at(o.gather)[i]];
 }
 
-/* Each port's drive: its flow met by itself (its top half squared), or alone; with a tilt, the most of them. */
+/* Each port's drive: its flow met by itself (its top half squared), or alone; with a tilt, the most of them and of it. */
 KERNEL simplex_write_drive(WriteOps o) {
     size_t p = thread_index();
     if (p >= o.n_ports) return;
@@ -75,7 +75,7 @@ KERNEL simplex_write_drive(WriteOps o) {
     if (o.alone) d = f;
     else if (ckd_mul(&d, h, h)) CARD_STOP();
     at(o.drive)[p] = d;
-    if (o.tilt) __atomic_fetch_max(&at(o.red)[0], d, __ATOMIC_RELAXED);
+    if (o.tilt) __atomic_fetch_max(&at(o.red)[0], d, __ATOMIC_RELAXED), __atomic_fetch_max(&at(o.red)[1], at(o.tilt)[p], __ATOMIC_RELAXED);
 }
 
 KERNEL simplex_write_tilt(WriteOps o) {

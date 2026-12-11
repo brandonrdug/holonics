@@ -1126,7 +1126,7 @@ static void writes_lay(Simplex *s) {
         w->ports = room_past(np + 1), w->stretches = room_past(ns ? ns : 1), w->tilted = false;
         size_t *port_bufs[] = {&w->flow, &w->drive, &w->tilt, &w->ground_run};
         for (size_t i = 0; i < sizeof port_bufs / sizeof *port_bufs; i++) *port_bufs[i] = card_alloc(c, w->ports * sizeof(size_t));
-        w->blocks = card_alloc(c, (w->ports + w->ports + w->ports) * sizeof(size_t)), w->red = card_alloc(c, sizeof(size_t));
+        w->blocks = card_alloc(c, (w->ports + w->ports + w->ports) * sizeof(size_t)), w->red = card_alloc(c, sizeof(size_t) << 1);
         w->stretch_run = card_alloc(c, product(w->stretches, w->ports, "the stretches' runs") * sizeof(size_t));
         w->stretch_len = card_alloc(c, w->stretches * sizeof(size_t)), w->stretch_deal = card_alloc(c, w->stretches * sizeof(Deal));
     }
@@ -1249,7 +1249,7 @@ static size_t pick_on_card(Simplex *s, WriteOps *o) {
     return y;
 }
 
-size_t simplex_write(Simplex *s, const size_t *tilt, bool fresh) {
+size_t simplex_write(Simplex *s, const size_t *tilt, size_t from, size_t to) {
     Writes *w = &s->writes;
     size_t np = s->n_ports, best_p = NONE, best_f = 0;
     bool card = w->card && ground_in_order(s) && !s->learns;
@@ -1274,19 +1274,15 @@ size_t simplex_write(Simplex *s, const size_t *tilt, bool fresh) {
     free(cand), free(cf);
     size_t shift = 0, z, y;
     if (card) {
-        if (tilt && (fresh || !w->tilted)) {
-            w->top_tilt = 0;
-            for (size_t p = 0; p < np; p++)
-                if (tilt[p] > w->top_tilt) w->top_tilt = tilt[p];
-            card_put(w->card, w->tilt, tilt, np * sizeof *tilt), w->tilted = true;
-        }
-        size_t top_d = 0;
+        if (tilt && !w->tilted) from = 0, to = np, w->tilted = true;
+        if (tilt && to > from) card_put(w->card, w->tilt + from * sizeof *tilt, tilt + from, (to - from) * sizeof *tilt);
+        size_t top[] = {0, 0}; /* the most drive, the most tilt */
         o.tilt = tilt ? w->tilt : 0;
-        if (tilt) card_put(w->card, w->red, &top_d, sizeof top_d);
+        if (tilt) card_put(w->card, w->red, top, sizeof top);
         writes_launch(s, "simplex_write_drive", np, &o);
         if (tilt) {
-            card_get(w->card, &top_d, w->red, sizeof top_d);
-            while (ckd_mul(&z, top_d >> shift, w->top_tilt)) shift++;
+            card_get(w->card, top, w->red, sizeof top);
+            while (ckd_mul(&z, top[0] >> shift, top[1])) shift++;
             o.shift = shift, writes_launch(s, "simplex_write_tilt", np, &o);
         }
         return pick_on_card(s, &o);
@@ -1313,7 +1309,7 @@ size_t simplex_step(Simplex *s, size_t world_sym) {
     if (world_sym != NONE && s->n_ports && ground_in_order(s)) return hear(s, world_sym, true);
     size_t y = NONE, said = NONE;
     if (world_sym == NONE && s->n_ports) {
-        y = simplex_write(s, NULL, false);
+        y = simplex_write(s, NULL, 0, 0);
         said = s->port_sym[y];
         if (s->learns) tubes_return(s, y), counts_return(s, y), divide(s, y);
     } else {
