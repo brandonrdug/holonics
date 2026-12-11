@@ -182,6 +182,7 @@ typedef struct {
     size_t vx, ex, fx, tally, tube, gsums, port_v;  /* the medium */
     Pack vp, ep, vq, eq;                            /* a vertex's and an edge's fields as packed; as they were, while laid again */
     size_t vx_to, ex_to;                            /* the vertices and edges laid again */
+    size_t stage_at, stage_e, stage_f;              /* a part of the vertices brought back: where each one's runs gather, and them */
     size_t tube_row, tube_need;                     /* each row of the tubes' table: where its cells lie and how many, and how
                                                      * many it must hold once the moment ends */
     size_t tube_to, tube_row_to, n_cells;           /* the table laid again with longer rows: its cells, rows, how many cells */

@@ -863,6 +863,16 @@ KERNEL simplex_moment_epack(MomentOps o) {
                                                                                                 * with it: what does not fit is cut */
 }
 
+/* Lane v: a vertex of a part brought back to the cores, its edges' and faces' runs gathered where the part's lie together. */
+KERNEL simplex_moment_stage(MomentOps o) {
+    size_t v = o.from + thread_index();
+    if (v >= o.to) return;
+    const size_t *at_ = at(o.stage_at) + ((v - o.from) << 1);
+    size_t e = V(v, M_EDGES), el = V(v, M_EDGE_LEN), f = V(v, M_FACES), fl = V(v, M_FACE_LEN), w = o.ep.words;
+    for (size_t k = 0; k < el * w; k++) at(o.stage_e)[at_[0] + k] = at(o.ex)[e * w + k];
+    for (size_t k = 0; k < fl; k++) at(o.stage_f)[at_[1] + k] = FC(f + k);
+}
+
 /* Lane c: a cell of the tubes' table laid again with rows as long as the moment's junctions need, the cell its row held there, or
  * nought. Its row is the last whose cells begin at or before it. */
 KERNEL simplex_moment_regrow(MomentOps o) {
@@ -943,6 +953,7 @@ CARD_RUN(simplex_moment_tops, MomentOps)
 CARD_RUN(simplex_moment_touched, MomentOps)
 CARD_RUN(simplex_moment_regrow, MomentOps)
 CARD_RUN(simplex_moment_vpack, MomentOps)
+CARD_RUN(simplex_moment_stage, MomentOps)
 CARD_RUN(simplex_moment_epack, MomentOps)
 CARD_RUN(simplex_moment_fblocks, MomentOps)
 CARD_RUN(simplex_moment_frank, MomentOps)
@@ -963,6 +974,7 @@ const CardLane moment_lanes[] = {
     {"simplex_moment_place", simplex_moment_place_lane}, {"simplex_moment_tops", simplex_moment_tops_lane},
     {"simplex_moment_touched", simplex_moment_touched_lane}, {"simplex_moment_regrow", simplex_moment_regrow_lane},
     {"simplex_moment_vpack", simplex_moment_vpack_lane}, {"simplex_moment_epack", simplex_moment_epack_lane},
+    {"simplex_moment_stage", simplex_moment_stage_lane},
     {"simplex_moment_fblocks", simplex_moment_fblocks_lane}, {"simplex_moment_frank", simplex_moment_frank_lane},
     {"simplex_moment_fcopy", simplex_moment_fcopy_lane}, {"simplex_moment_fmerge", simplex_moment_fmerge_lane},   {"simplex_moment_stretch", simplex_moment_stretch_lane},
     {NULL, NULL},

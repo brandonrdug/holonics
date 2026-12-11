@@ -1878,11 +1878,12 @@ static void lay(Simplex *s, Card *card) {
     stretches_laid(s);
 }
 
-typedef struct { /* a part of the vertices brought back: their words off the card, the edges' (packed) and faces', each one's runs */
+typedef struct { /* a part of the vertices brought back: their words off the card, their edges (packed) and faces gathered, each
+                  * one's runs on the cores and where its gathered ones begin */
     Simplex *s;
     size_t *vx;
-    const size_t *ex, *fx;
-    size_t from, *at;
+    size_t *ex, *fx;
+    size_t from, *at, *st;
     const Pack *ep;
 } Back;
 
@@ -1897,10 +1898,10 @@ static void back_part(void *ctx, size_t core, size_t a, size_t z) { /* the part'
         field_set(&s->vx, v, V_TOP, r[M_TOP]), field_set(&s->vx, v, V_EDGES, eo), field_set(&s->vx, v, V_EDGE_LEN, el);
         field_set(&s->vx, v, V_FACES, fo), field_set(&s->vx, v, V_FACE_LEN, fl);
         for (size_t i = 0, x[X_FIELDS]; i < el; i++) {
-            unpacked(b->ep, b->ex + (r[M_EDGES] + i) * b->ep->words, X_FIELDS, 0, x);
+            unpacked(b->ep, b->ex + b->st[j << 1] + i * b->ep->words, X_FIELDS, 0, x);
             field_set(&s->ex.r, eo + i, E_PORT, x[X_PORT]), field_set(&s->ex.r, eo + i, E_COUNT, x[X_COUNT]);
         }
-        for (size_t i = 0; i < fl; i++) field_set(&s->fx.r, fo + i, F_CHILD, b->fx[r[M_FACES] + i]);
+        for (size_t i = 0; i < fl; i++) field_set(&s->fx.r, fo + i, F_CHILD, b->fx[b->st[(j << 1) + 1] + i]);
     }
 }
 
@@ -1922,8 +1923,6 @@ static void take_back(Simplex *s) {
     size_t lists[L_WORDS], n_v = s->n_v;
     card_get(card, lists, o->lists, words(L_WORDS));
     size_t used_e = lists[L_USED_E], used_f = lists[L_USED_F];
-    size_t *ex = nought(product(used_e ? used_e : 1, o->ep.words, "the edges"), sizeof *ex), *fx = nought(used_f ? used_f : 1, sizeof *fx);
-    card_get(card, ex, o->ex, words(used_e * o->ep.words)), card_get(card, fx, o->fx, words(used_f)); /* the edges as packed */
     records_free(&s->vx), blocks_free(&s->ex), blocks_free(&s->fx);
     s->vx = records_of(V_FIELDS, (size_t)1 << V_LAST), records_add(&s->vx, n_v);
     s->ex = (Blocks){.r = records_of(E_FIELDS, 0)}, s->fx = (Blocks){.r = records_of(F_FIELDS, 0)};
@@ -1934,21 +1933,32 @@ static void take_back(Simplex *s) {
     for (size_t k = 0; k < sizeof field / sizeof *field; k += 1 + 1) field_room(&s->vx, field[k], field[k + 1]); /* each field as wide
                                                                        * as the most it may hold, so the cores fill records apart */
     field_room(&s->ex.r, E_PORT, np), field_room(&s->ex.r, E_COUNT, most), field_room(&s->fx.r, F_CHILD, n_v), field_room(&s->fx.r, F_PORT, np);
-    Back b = {s, nought(product(part, M_FIELDS, "the vertices"), sizeof(size_t)), ex, fx, 0, nought(part << 1, sizeof(size_t)), &o->ep};
+    Back b = {s, nought(product(part, M_FIELDS, "the vertices"), sizeof(size_t)), NULL, NULL, 0, nought(part << 1, sizeof(size_t)),
+              nought(part << 1, sizeof(size_t)), &o->ep};
     size_t *pv = nought(product(part, o->vp.words, "the vertices"), sizeof *pv);
+    o->stage_at = card_alloc(card, words(part << 1));
     for (size_t from = 0; from < n_v; from += part) {
-        size_t to = from + part < n_v ? from + part : n_v;
+        size_t to = from + part < n_v ? from + part : n_v, ne = 0, nf = 0;
         card_get(card, pv, o->vx + product(from * o->vp.words, sizeof(size_t), "the vertices"), words((to - from) * o->vp.words));
         for (size_t v = from; v < to; v++) unpacked(&o->vp, pv + (v - from) * o->vp.words, M_FIELDS, V_NONE, b.vx + (v - from) * M_FIELDS);
-        for (size_t v = from; v < to; v++) { /* each run's room, in the vertices' order */
+        for (size_t v = from; v < to; v++) { /* each run's room, in the vertices' order, and where its runs gather */
             const size_t *r = b.vx + (v - from) * M_FIELDS;
             b.at[(v - from) << 1] = r[M_EDGE_LEN] ? blocks_take(&s->ex, room_past(r[M_EDGE_LEN])) : 0;
             b.at[((v - from) << 1) + 1] = r[M_FACE_LEN] ? blocks_take(&s->fx, room_past(r[M_FACE_LEN])) : 0;
+            b.st[(v - from) << 1] = ne, b.st[((v - from) << 1) + 1] = nf;
+            ne = sum(ne, product(r[M_EDGE_LEN], o->ep.words, "the edges"), "the edges"), nf = sum(nf, r[M_FACE_LEN], "the faces");
             s->n_edges += r[M_EDGE_LEN], s->n_faces += r[M_FACE_LEN];
         }
+        card_put(card, o->stage_at, b.st, words((to - from) << 1));
+        o->stage_e = card_alloc(card, words(ne)), o->stage_f = card_alloc(card, words(nf));
+        o->from = from, o->to = to, laid_run(s, "simplex_moment_stage", to - from); /* the part's runs gathered on the card */
+        b.ex = resized(b.ex, ne ? ne : 1, sizeof *b.ex), b.fx = resized(b.fx, nf ? nf : 1, sizeof *b.fx);
+        card_get(card, b.ex, o->stage_e, words(ne)), card_get(card, b.fx, o->stage_f, words(nf));
+        card_free(card, o->stage_e), card_free(card, o->stage_f);
         b.from = from, crew_run(s->crew, to - from, back_part, &b);
     }
-    free(b.vx), free(b.at), free(ex), free(fx), free(pv), room_given_back();
+    card_free(card, o->stage_at);
+    free(b.vx), free(b.at), free(b.st), free(b.ex), free(b.fx), free(pv), room_given_back();
     crew_run(s->crew, n_v, ports_part, s);
     s->max_depth = lists[L_DEEPEST];
     (void)tally_at(s, s->max_depth);
