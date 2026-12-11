@@ -96,26 +96,24 @@ This section is the one place the state is kept; it is rewritten in place.
   heard; with differences in the same world 144 of 200 of those, below nought too; of one-digit products the 4 unsaid of
   12 whose answer she has heard. Her letters alone write none. Only in a school: in prose a reveal is rare, and a product
   of longer numbers is not a step along a line.
-- **Her sound** is judged by ear, and has failed it twice on December 11: first as loudness shaped like speech over a steady
-  noise, then, with bores, as whispers with bare tones through them; the form below is with Brandon. The parts, in
+- **Her sound** is judged by ear, and has failed it four times on December 11: loudness shaped like speech over a steady
+  noise; with bores, whispers with bare tones through them; then voices, "a radio turned rapidly through people speaking";
+  then, a voice held, "tones holding and varying like a voice but none of it is legible". The parts, in
   [`programs/waves.c`](programs/waves.c): the hold of text in a tower over what the line did not foresee; a bore, a class of
   stretches by the line's own reflections, the mean of its stretches, what it leaves of a stretch read off its form over
-  how the stretch met itself; a ring for each stretch, found on the low end of what its reflections left; and the stretch's
-  level, dealt with its bore. The bare tones had four causes, each measured: the mouth's first resonance taken for a pitch
-  a stretch in nine, and written near 480 Hz; the directions her medium dealt for the even part repeating a tenth of the
-  time; a bore that was its last stretch and not its class; and a tilt that gave any choice heard once half a share. Two
-  thirds of her wave also lay below 60 Hz, since a line of junctions has no nought at rest; every part of her source is now
-  brought back over a turn. After thirty minutes of speech (349 seconds to hear it and write a minute; 1,700 bores), beside
-  the world ([`tools/loudness.py`](tools/loudness.py)): loudness within 2 dB of the whole world's at the quiet tenth, the
-  middle and the loud tenth, 24% of frames silent (25%), 0.3% of her energy slow (0.2%), roughness 32 (36), 68% of live
-  frames pitched (70%), a frame's shape knowing the next's by 536 millibits (570). Short: her loudness knows the frame
-  100 ms on by 334 millibits (534), and runs of a tone between 400 and 1,000 Hz remain, the longest 80 ms. These reads are
-  needed and are not enough: three times they passed what the ear did not. The third: voices, and a new speaker every
-  stretch, "a radio turned rapidly". Counted from her bores (four speakers in the thirty minutes, 1,479 of 1,700 bores one
-  speaker's) she changed speaker at 397 stretches in 1,000, since a bore dealt from the one before falls back on every bore
-  she knows half the time. A hold over the bores, the hold of text again, holds a voice across 256 of them and tilts which
-  are dealt: 113 in 1,000 (the world's stretches read the same way, 81). That form is with Brandon. Twin: a
-  mixed-excitation linear-predictive vocoder with a speaker state.
+  how the stretch met itself; a ring for each stretch, found on the low end of what its reflections left; the stretch's
+  level, dealt with its bore; and every part of her source brought back over a turn, since a line of junctions has no
+  nought at rest. Two tiers, each her own classes: voices, the classes the hold of text keeps over the fine bores of 64 ms
+  (1,479 of 1,700 are one speaker's after thirty minutes of four speakers), and kinds, the bores of 32 ms, few and often
+  heard (238; 59 followings in 1,000 are of a pair heard once, where half of the fine bores' were), which no one speaker
+  owns. The path deals the kind; the voice held gives its shape (the mean of the kind's stretches in that voice) and tilts
+  its pitch. Counted from her bores she changed speaker at 397 stretches in 1,000 with no voice held (the world 81); now
+  she holds one voice the whole minute. Beside the world ([`tools/loudness.py`](tools/loudness.py)): loudness within 1 dB at
+  the quiet tenth, the middle and the loud tenth, 24% of frames silent (25%), roughness 36 (36), 60% of live frames pitched
+  (70%), a frame's shape knowing the next's by 496 millibits (570); her loudness knows the frame 100 ms on by 262 (534).
+  These reads are needed and are not enough: four times they passed what the ear did not. No word is claimed, and the path
+  over kinds is a private dealer of pairs, not the medium that writes text. Twin: a mixed-excitation linear-predictive
+  vocoder with a speaker state.
 - **No nearness between contexts.** After "the alpha sat", "the beta sat" (20 times each) and "the alpha jumps" (5) she gives
   "jumps" none in 1,000 after "the beta ". Interior modes (each context joins the mode whose futures agree with its own, and the
   mode's junction follows its own) gave it 31, and nothing on real text at either level, so they are not in the medium. Her own
