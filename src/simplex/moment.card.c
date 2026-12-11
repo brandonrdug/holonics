@@ -843,7 +843,7 @@ KERNEL simplex_moment_tops(MomentOps o) {
 /* Lane v: a vertex laid again in fields packed anew, from those it was packed in (vq) into vx_to; lane e likewise an edge. */
 /* (Each record read whole before it is written, so a record keeping its words is laid again where it lies.) */
 KERNEL simplex_moment_vpack(MomentOps o) {
-    size_t v = thread_index();
+    size_t v = o.from + thread_index();
     if (v >= o.to) return;
     const size_t *r = at(o.vx) + v * o.vq.words;
     size_t x[M_FIELDS], *w = at(o.vx_to) + v * o.vp.words;
@@ -853,7 +853,7 @@ KERNEL simplex_moment_vpack(MomentOps o) {
 }
 
 KERNEL simplex_moment_epack(MomentOps o) {
-    size_t e = thread_index();
+    size_t e = o.from + thread_index();
     if (e >= o.to) return;
     const size_t *r = at(o.ex) + e * o.eq.words;
     size_t x[X_FIELDS], *w = at(o.ex_to) + e * o.ep.words;

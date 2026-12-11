@@ -1713,14 +1713,34 @@ static void laid_free(Simplex *s) {
 
 /* ---- the vertices and edges packed on the card ----------------------------------------------------------------------------- */
 
-static Pack pack_of(const size_t *width, size_t fields) { /* each field whole within a word, one that would pass its end starting the next */
-    Pack p = {1, {0}, {0}, {0}};
-    for (size_t f = 0, used = 0; f < fields; f++) {
-        if (used + width[f] > SPAN_PLACES) p.words++, used = 0;
-        p.at[f] = p.words - 1, p.shift[f] = used, p.mask[f] = width[f] < SPAN_PLACES ? ((size_t)1 << width[f]) - 1 : ~(size_t)0;
-        used += width[f];
+/* Each field whole within a word: the widest first, each into the first word with room for it, a word more where none has. */
+static Pack pack_of(const size_t *width, size_t fields) {
+    Pack p = {0, {0}, {0}, {0}};
+    size_t used[M_FIELDS] = {0};
+    bool laid[M_FIELDS] = {false};
+    for (size_t n = 0; n < fields; n++) {
+        size_t f = fields;
+        for (size_t g = 0; g < fields; g++)
+            if (!laid[g] && (f == fields || width[g] > width[f])) f = g;
+        size_t w = 0;
+        while (w < p.words && used[w] + width[f] > SPAN_PLACES) w++;
+        if (w == p.words) p.words++;
+        p.at[f] = w, p.shift[f] = used[w], p.mask[f] = width[f] < SPAN_PLACES ? ((size_t)1 << width[f]) - 1 : ~(size_t)0;
+        used[w] += width[f], laid[f] = true;
     }
     return p;
+}
+
+/* Records laid again in fields packed anew where they lie (the span holding them grown in place first): where a record keeps its
+ * words, all at once; where it takes more, from the last back, each step's records written only past every record not yet read. */
+static void packed_again(Simplex *s, const char *kernel, size_t room, size_t was, size_t now) {
+    MomentOps *o = &s->laid.o;
+    for (size_t b = room; b;) {
+        size_t a = now == was ? 0 : (product(b, was, "a step") + now - 1) / now;
+        if (a == b) a = b - 1;
+        o->from = a, o->to = b, laid_run(s, kernel, b - a);
+        b = a;
+    }
 }
 
 static size_t packed(const Pack *p, const size_t *field, size_t fields, size_t *w) { /* the fields packed into w; its words */
@@ -1770,27 +1790,21 @@ static void packs_hold(Simplex *s) {
     for (size_t f = 0; f < X_FIELDS; f++)
         if (el[f] > L->ewidth[f]) emore = true;
         else ew[f] = L->ewidth[f];
-    if (vmore) { /* where the record keeps its words, laid again where it lies; else beside itself */
+    if (vmore) {
         Pack was = o->vp;
         size_t room = L->fresh_v;
         o->vq = was, o->vp = pack_of(vw, M_FIELDS), memcpy(L->vwidth, vw, sizeof vw);
-        bool there = o->vp.words == was.words;
-        size_t span = there ? L->span[S_VX] : card_span(L->card);
-        size_t held = there ? L->held[S_VX] : card_hold(L->card, span, words(product(room ? room : 1, o->vp.words, "the vertices")));
-        o->vx_to = span, o->to = room, laid_run(s, "simplex_moment_vpack", room);
-        if (!there) card_wait(L->card), card_unspan(L->card, L->span[S_VX]);
-        L->span[S_VX] = o->vx = span, L->held[S_VX] = held;
+        if (o->vp.words < was.words) o->vp.words = was.words; /* a record never takes fewer words than it had */
+        span_holds(L, S_VX, product(room ? room : 1, o->vp.words, "the vertices"));
+        o->vx_to = o->vx, packed_again(s, "simplex_moment_vpack", room, was.words, o->vp.words);
     }
     if (emore) {
         Pack was = o->ep;
         size_t room = L->held[S_EX] / words(was.words);
         o->eq = was, o->ep = pack_of(ew, X_FIELDS), memcpy(L->ewidth, ew, sizeof ew);
-        bool there = o->ep.words == was.words;
-        size_t span = there ? L->span[S_EX] : card_span(L->card);
-        size_t held = there ? L->held[S_EX] : card_hold(L->card, span, words(product(room ? room : 1, o->ep.words, "the edges")));
-        o->ex_to = span, o->to = room, laid_run(s, "simplex_moment_epack", room);
-        if (!there) card_wait(L->card), card_unspan(L->card, L->span[S_EX]);
-        L->span[S_EX] = o->ex = span, L->held[S_EX] = held;
+        if (o->ep.words < was.words) o->ep.words = was.words;
+        span_holds(L, S_EX, product(room ? room : 1, o->ep.words, "the edges"));
+        o->ex_to = o->ex, packed_again(s, "simplex_moment_epack", room, was.words, o->ep.words);
         size_t none[(SPAN_PLACES << 1) * (SPAN_PLACES >> 1)]; /* the edges' free rooms let go */
         for (size_t k = 0; k < sizeof none / sizeof *none; k++) none[k] = NONE;
         card_put(L->card, o->free, none, sizeof none);
