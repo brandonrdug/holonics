@@ -535,7 +535,7 @@ static void grow(Hold *h) {
         free(tmp);
         k->rest_num = rg ? hold_sum(hold_product(rc, G, "a tilt"), rg, "a tilt") : 1;
         k->rest_den = rg ? hold_product(Nc + 1, rg, "a tilt") : 1;
-        k->unit = hold_product(Nc + 1, G, "a tilt");
+        k->unit = hold_product(Nc + 1, G, "a tilt"), k->held = f->n_rows;
         for (size_t r = 0; r < f->n_rows; r++) /* nought again, for the next class */
             for (size_t t = f->rows[r] * span; t < (f->rows[r] + 1) * span; t++) c[h->flat[t]] = 0;
     }
@@ -618,8 +618,11 @@ size_t hold_begin(const Hold *h, const size_t *recent, size_t n) {
 }
 
 size_t hold_next(const Hold *h, Simplex *mouth, size_t held) {
-    size_t *drive = nought(h->n_cls, sizeof *drive);
-    for (size_t c = 0; c < h->n_cls; c++) drive[c] = h->trans[held * h->n_cls + c] + 1;
+    size_t *drive = nought(h->n_cls, sizeof *drive), all = 0, kinds = 0;
+    const size_t *row = h->trans + held * h->n_cls;
+    for (size_t c = 0; c < h->n_cls; c++) all = hold_sum(all, h->cls[c].held, "the stretches"), kinds += row[c] != 0;
+    for (size_t c = 0; c < h->n_cls; c++)
+        drive[c] = kinds ? hold_sum(hold_product(row[c], all, "a class's drive"), hold_product(kinds, h->cls[c].held, "a class's drive"), "a class's drive") : h->cls[c].held;
     size_t y = simplex_pick_of(mouth, drive, h->n_cls);
     free(drive);
     return y;

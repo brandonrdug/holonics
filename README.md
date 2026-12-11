@@ -39,8 +39,8 @@ This section is the one place the state is kept; it is rewritten in place.
   over their classes), 96% of the 30-letter windows are distinct, the longest run of spaces is 96 letters (the world's 148), her
   rarer words come back within a hundred words 231 times in a thousand against 42 in her words reordered (the world's 585 to 54),
   and ([`tools/reads.py`](tools/reads.py), millibits above an orderless floor) a word tells the next 252, the eighth 20 and the
-  sixteenth 17 (the world's 149, 25 and 18). With the class's share multiplied in at every moment and nothing spent, 36% of the
-  windows repeated and runs of spaces were 17% of the write. She makes up 70 words a thousand (the world 118).
+  sixteenth 17 (the world's 149, 25 and 18). The class moves on as a junction deals (Witten and Bell): at 256 MB "I" holds from a
+  hundred words to the next 0.37 and "you" 0.30 (the world 0.46, 0.41; one count more each class, 0.31, 0.22).
 - **Levels** ([`src/holarchy`](src/holarchy/holarchy.h)). A unit ends where its level's certainty halves, and a medium above hears
   units as symbols. On text she has not heard the units are words and morphemes: "|re|ason|ing |is |re|lation|al". Writing from the
   level above (twin: word-level Kneser-Ney over Harris's units) is no better than the letters alone; weighing each unit by what
