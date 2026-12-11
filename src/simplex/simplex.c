@@ -1930,7 +1930,7 @@ static void take_back(Simplex *s) {
         }
         b.from = from, crew_run(s->crew, to - from, back_part, &b);
     }
-    free(b.vx), free(b.at), free(ex), free(fx), free(pv);
+    free(b.vx), free(b.at), free(ex), free(fx), free(pv), room_given_back();
     crew_run(s->crew, n_v, ports_part, s);
     s->max_depth = lists[L_DEEPEST];
     (void)tally_at(s, s->max_depth);

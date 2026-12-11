@@ -539,6 +539,7 @@ static void grow(Hold *h) {
         if (rows[r] / per == rows[r + 1] / per) h->trans[of[rows[r]] * h->n_cls + of[rows[r + 1]]]++;
     free(g), free(c), free(of), free(rows);
     leaves_free(&best);
+    room_given_back(); /* the growth's many rooms, freed, not kept from the rest of her */
 }
 
 void hold_hear(Hold *h, size_t sym) {

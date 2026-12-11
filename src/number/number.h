@@ -61,6 +61,7 @@ void *resized(void *p, size_t n, size_t size);            /* p's room made n ite
 void *nought(size_t n, size_t size);                   /* n items of nought */
 size_t room_past(size_t need);                       /* the room a pool takes for `need`: the least Fibonacci number at or above */
 void *room_for(void *p, size_t *cap, size_t need, size_t size); /* room for `need` items where p held *cap, room_past(need) of them */
+void room_given_back(void);                          /* room freed but still held by the processor's pool, given back to it */
 #define HELD_ADD(z, a, b, what) (ckd_add((z), (a), (b)) ? refuse(what) : (void)0)
 #define NONE SIZE_MAX                                        /* no ring, no place, no contact */
 typedef uint32_t word;                              /* the card's register */
