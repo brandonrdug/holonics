@@ -161,7 +161,10 @@ enum { T_HELD, T_SHIFT, T_TOTAL, T_DEN, T_DISC, T_Y, T_LO, T_CREDIT, T_CARRIED, 
        * moment: what it holds of the wave and how it deals, what it gives the world's symbol and the ports below it, its credit */
 enum { L_REQ, L_ETOUCH, L_FTOUCH, L_TOUCHED, L_BORN, L_NEED_E, L_NEED_F, L_GROW, L_FREED, /* a moment's lists and needs,
        * emptied as it begins; whether a tube's row must grow; the runs let go */
-       L_DEEPEST, L_WIDEST, L_USED_E, L_USED_F, L_WORDS };     /* the deepest vertex, the most active a place has had, the pools' use */
+       L_DEEPEST, L_WIDEST, L_USED_E, L_USED_F, L_CHUNKS, L_WORDS }; /* the deepest vertex, the most active a place has had, the
+       * pools' use, the chunks of edges the moment deals */
+enum { K_PAIR, K_AT, K_SUM, K_RUN, K_WORDS };               /* a chunk of a junction's edges: the junction on a lane's path, which
+                                                            * chunk, its edges' discounted counts, and those before it */
 typedef struct {
     size_t places, np, ports, ground, wave, n_v, cap, mask_room, stride; /* counts: this moment's places, the ports as it began and
                                                      * once its new ones are made, the ground, W, the vertices once its ports are
@@ -180,7 +183,9 @@ typedef struct {
                                                      * symbol, whether it has met it, the port it holds most for and that port's flow
                                                      * from the path; a lane's mask of those ports, and the wave left past the ground */
     size_t credit, n_credit, counted, n_counted, u0, u1; /* each lane's changes: credits, returning contexts, what it divides */
-    size_t next, rv, ry, rp, fnext, lists, touched; /* the edges asked for (vertex, port, lane) and the faces, listed a vertex */
+    size_t next, rv, ry, rp, re, fnext, lists, touched; /* the edges asked for (vertex, port, lane, the edge made) and the faces,
+                                                     * listed a vertex */
+    size_t chunk_at, chunk, n_chunk;                /* each junction on a path's first chunk; the chunks, and how many */
     size_t creator, rank, rank_to, vid;             /* a new face's maker, ranked, and its vertex */
     size_t n_lent, lent_off, lent_n, lent, lent_w;  /* what is lent this moment: how many junctions, each lane's first and how
                                                      * many, the junctions, their ports and running masses */
@@ -204,6 +209,7 @@ typedef struct {
     size_t *lend_h, lend_h_cap;  /* all of it as it goes to the card */
     size_t *str, str_cap;        /* each stretch's places on the card and its span, as the card's table holds them */
     size_t str_places, str_lanes; /* the places each stretch's room holds, the lanes' stretches the lanes' room holds */
+    size_t chunk_room;           /* the words the chunks' room holds */
 } Laid;
 
 /* The card's operands for her writing's kernels (simplex.c and simplex.card.c). */
