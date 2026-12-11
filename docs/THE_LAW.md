@@ -114,7 +114,10 @@ mixture, and writing, the same remainder picks one figure at the carry and it is
 is weighed against the figures: it lengthens the turn only where its phase saves more a symbol than they do over the ground; else
 it is kept above the turn, and a figure is given, before a turn, its share of the turns held at that place of the rings above. On
 the digits she keeps a ring of 2 above the squares (the file alternates two kinds of digit, 96 lit pixels a square against 110),
-founds 518 figures over 1,916 squares, and spends 0.194 bits a pixel against the ground's 0.204.
+founds 512 figures over 1,916 squares, and spends 0.194 bits a pixel against the ground's 0.204. The counts lie on the card and a
+whole turn is scored there at its carry: a lane a figure runs the turn through that figure's shares, its weight a mantissa and how
+many quarter spans it has been moved up, so no figure waits on another; a lane a symbol lines the weights up and sums the mixture;
+a lane a symbol adds the turn's counts where it joined.
 
 **One moment.** Listening: the ports' flow is the guess (a hit where the world's symbol holds the most), the world's symbol's
 flow returns to the tubes and its counts along the active vertices, one context divides, and its port fires the faces. Writing: the

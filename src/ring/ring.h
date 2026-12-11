@@ -27,10 +27,17 @@
  * again over the longer one, only where its phase saves more a symbol than the figures do over the ground. Else it is kept above
  * the turn. The rings above turn on each whole turn, and what a figure is given before a turn is its share of the turns held at
  * that place of the rings above, over its share of all turns, a figure not yet founded counted as one turn.
+ *
+ * The card. The counts lie on the card (or on the processor standing in for it), and a whole turn is scored there at its carry:
+ * a lane a figure runs the turn's symbols through that figure's shares, each figure on its own, its weight a mantissa in a span's
+ * upper half and how many quarter spans it has been moved up; then a lane a symbol lines the figures' weights up and sums the
+ * mixture's drive; then a lane a symbol adds the turn's counts to the figure it joined and to the ground. The processor keeps the
+ * rings, takes each symbol into the mouth by its drive, and writes.
  */
 #ifndef RING_H
 #define RING_H
 
+#include "card/card.h"
 #include "hold/hold.h"
 #include "simplex/simplex.h"
 
@@ -46,20 +53,35 @@ typedef struct {
 } Tried;
 
 typedef struct {
-    size_t *by_place;   /* its counts by (place, kind) */
-    size_t *by_context; /* and by (place, what the rings hold there and the symbol before, kind) */
-    size_t held;        /* the turns it holds */
-    size_t *held_at;    /* and how many at each place of the rings above */
-    size_t weight;      /* what it has scored of the turn being heard */
+    size_t held;          /* the turns it holds */
+    size_t *held_at;      /* and how many at each place of the rings above */
+    size_t weight, moves; /* what it is given before a turn: a mantissa, and how many quarter spans it has been moved up */
 } Figure;
 
 typedef struct {
     size_t place, context, kind; /* a symbol of the turn being heard: where it fell, what the rings held there, and what it was */
 } Met;
 
+/* The card's operands for the figures' kernels (ring.c and ring.card.c): addresses on the card, and the turn's numbers. */
+typedef struct {
+    size_t kinds, places, contexts, n_turn, n_figure, chosen;
+    size_t turn;                    /* the turn heard, a Met a symbol */
+    size_t g_place, g_context;      /* the ground's counts by (place, kind) and by (place, context, kind) */
+    size_t f_place, f_context;      /* the figures', a figure after another */
+    size_t weight;                  /* each figure's weight before the turn, the unfounded one's last: a mantissa and its moves */
+    size_t share, mantissa, moves;  /* by (figure, symbol): its shares of every kind, and its weight before that symbol */
+    size_t work;                    /* a lane's room: four shares */
+    size_t fin;                     /* each figure's weight after the turn */
+    size_t drive, ground;           /* by symbol: the mixture's drive for every kind, and the ground's share of the symbol heard */
+} RingOps;
+
+extern const CardLane ring_lanes[];
+
 typedef struct {
     size_t kinds;                /* the kinds a symbol can be */
     Simplex *mouth;              /* whose carried remainder takes what she hears under the figures and picks what she writes */
+    Card *card;                  /* where the counts lie and a turn is scored; the processor standing in where none was given */
+    bool stands_in;
     Ring *ring;                  /* the rings of the turn */
     size_t n_ring, ring_cap;
     Ring *above;                 /* the rings kept above it: their phases deal the figures */
@@ -70,30 +92,79 @@ typedef struct {
     size_t root;                 /* the whole square root the periods tried are held under */
     size_t *factorial, n_factorial, factorial_cap; /* lg n!, as far as it has been asked */
     size_t places, contexts;     /* a whole turn's places, and the contexts a place can be met in */
-    size_t *by_place, *by_context; /* the ground's counts, as a figure's */
     Figure *figure;
     size_t n_figure, figure_cap;
-    size_t fresh;                /* what a figure not yet founded has scored of the turn */
+    size_t fresh, fresh_moves;   /* what a figure not yet founded is given before a turn */
     Met *turn;                   /* the turn being heard */
     size_t n_turn, turn_cap;
     bool whole;                  /* the turn being heard began at its first place */
     size_t code, ground_code, scored; /* what the symbols heard under the figures cost, and under the ground alone, in 2^-16
                                   * places, and how many they were, since the figures last began */
-    size_t *share, share_cap;    /* room for a moment's shares */
+    RingOps on;                  /* the counts and a turn's room on the card */
+    size_t laid;                 /* the figures whose counts are laid there */
+    size_t *back, back_cap;      /* what comes back from the card: a turn's drives, or the counts she writes from */
+    size_t *zeros, zeros_cap;
 } Rings;
 
-void rings_init(Rings *r, size_t kinds, Simplex *mouth);
+void rings_init(Rings *r, size_t kinds, Simplex *mouth, Card *card); /* card NULL: the processor stands in */
 void rings_free(Rings *r);
 
-/* One symbol of the world: the figures score it, every period tried counts it, the rings turn, a whole turn closed joins its
- * figure, and when what she has heard doubles the period that saves most is kept. */
+/* One symbol of the world: every period tried counts it, the rings turn, a whole turn closed is scored and joins its figure, and
+ * when what she has heard doubles the period that saves most is kept. */
 void rings_hear(Rings *r, size_t sym);
 
 size_t rings_places(const Rings *r); /* a whole turn's places */
 size_t rings_place(const Rings *r);  /* the place she is at in it */
 
-/* A whole turn of her own into out (room for rings_places): the mouth picks a figure by how many turns each holds, and it is held
- * for the turn. Returns how many symbols she wrote: the places, or nought while there is no figure. */
+/* A whole turn of her own into out (room for rings_places): the mouth picks a figure by what each is given, and it is held for
+ * the turn. Returns how many symbols she wrote: the places, or nought while there is no figure. */
 size_t rings_write(Rings *r, size_t *out);
+
+/* ---- the arithmetic both media run (ring.c and ring.card.c) --------------------------------------------------------------- */
+
+/* A cell's shares out of one (2^16): each kind's count, and as many escapes as kinds seen, passed to the shares below. */
+static inline void ring_share(const size_t *count, const size_t *lower, size_t kinds, size_t *out) {
+    size_t total = 0, seen = 0;
+    for (size_t x = 0; x < kinds; x++) total += count[x], seen += count[x] != 0;
+    for (size_t x = 0; x < kinds; x++)
+        out[x] = total ? hold_sum(hold_product(count[x], (size_t)1 << HOLD_FRACTION, "a share"), seen * lower[x], "a share") / (total + seen) : lower[x];
+}
+
+static inline void ring_above_nought(size_t *s, size_t kinds) {
+    for (size_t x = 0; x < kinds; x++) s[x] += !s[x];
+}
+
+/* Two paths that share `meet`, multiplied with what they share divided out, out of one again. */
+static inline void ring_junction(const size_t *a, const size_t *b, const size_t *meet, size_t kinds, size_t *out) {
+    size_t whole = 0;
+    for (size_t x = 0; x < kinds; x++) out[x] = a[x] * b[x] / (meet[x] ? meet[x] : 1), whole += out[x];
+    for (size_t x = 0; x < kinds; x++) out[x] = whole ? (out[x] << HOLD_FRACTION) / whole : b[x];
+}
+
+/* The ground's shares at a place (p1) and in a context there (pg), from its two cells. */
+static inline void ring_ground(const size_t *by_place, const size_t *by_context, size_t kinds, size_t *p1, size_t *pg) {
+    for (size_t x = 0; x < kinds; x++) pg[x] = ((size_t)1 << HOLD_FRACTION) / kinds; /* every kind alike, beneath the ground */
+    ring_share(by_place, pg, kinds, p1), ring_above_nought(p1, kinds);
+    ring_share(by_context, p1, kinds, pg), ring_above_nought(pg, kinds);
+}
+
+/* A figure's shares from its two cells: its counts in the context, and beneath them the junction of its place with the ground. */
+static inline void ring_figure(const size_t *by_place, const size_t *by_context, const size_t *p1, const size_t *pg, size_t kinds,
+                               size_t *room, size_t *out) {
+    ring_share(by_place, p1, kinds, room);
+    ring_junction(room, pg, p1, kinds, room + kinds);
+    ring_share(by_context, room + kinds, kinds, out), ring_above_nought(out, kinds);
+}
+
+/* A weight's mantissa beside one moved up `moves` quarter spans fewer, a quarter span of it kept for the product. */
+static inline size_t ring_aligned(size_t mantissa, size_t moves) {
+    return hold_product(moves, HOLD_FRACTION, "a weight's moves") < SPAN_PLACES ? (mantissa >> (HOLD_FRACTION * moves)) >> HOLD_FRACTION : 0;
+}
+
+/* A weight times a share: the mantissa stays in a span's upper half, moved up a quarter span when it falls below. */
+static inline void ring_step(size_t *mantissa, size_t *moves, size_t share) {
+    *mantissa = hold_product(*mantissa, share, "a figure's weight") >> HOLD_FRACTION;
+    if (!(*mantissa >> (SPAN_PLACES >> 1))) *mantissa <<= HOLD_FRACTION, *moves += 1;
+}
 
 #endif

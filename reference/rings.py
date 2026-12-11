@@ -96,6 +96,22 @@ def above_nought(shares):
     return [s if s else 1 for s in shares]
 
 
+def aligned(mantissa, moves):
+    """A weight's mantissa beside one moved up `moves` quarter spans fewer, a quarter span of it kept for the product."""
+    return (mantissa >> (FRACTION * moves)) >> FRACTION if FRACTION * moves < PLACES else 0
+
+
+def stepped(weight, share):
+    """A weight times a share: the mantissa stays in a span's upper half, moved up a quarter span when it falls below."""
+    m = (weight[0] * share) >> FRACTION
+    return [m << FRACTION, weight[1] + 1] if m >> HALF == 0 else [m, weight[1]]
+
+
+def above(a, b):
+    """Whether weight a is more than weight b."""
+    return a[1] < b[1] or (a[1] == b[1] and a[0] > b[0])
+
+
 class Rings:
     def __init__(self, kinds, mouth):
         self.kinds, self.mouth = kinds, mouth
@@ -221,8 +237,8 @@ class Rings:
         n, seen = sum(at), sum(1 for a in at if a)
         if n:
             low, fresh = [((a << FRACTION) + seen * b) // (n + seen) for a, b in zip(at, low)], seen * fresh // (n + seen)
-        self.weight = [(w if w else 1) << HALF for w in low]
-        self.fresh = (fresh if fresh else 1) << HALF
+        self.weight = [[min(max(w, 1), ONE - 1) << HALF, 0] for w in low]
+        self.fresh = [min(max(fresh, 1), ONE - 1) << HALF, 0]
 
     def shares(self, p, k):
         """The ground's shares at a place and in a context there."""
@@ -238,11 +254,28 @@ class Rings:
         at = (p * self.contexts + k) * K
         return above_nought(share(self.n3[c][at:at + K], junction(c2, pg, p1)))
 
+    def score(self):
+        """A whole turn heard: every figure scores it symbol by symbol, each on its own, and the mouth takes each symbol by
+        their mixture. A weight is a mantissa of a span's upper half and how many quarter spans it has been moved up."""
+        K = self.kinds
+        for p, k, y in self.turn_heard:
+            p1, pg = self.shares(p, k)
+            q = [self.figure_shares(c, p, k, p1, pg) for c in range(len(self.held))]
+            low = min([e for _, e in self.weight] + [self.fresh[1]])
+            lined = [aligned(m, e - low) for m, e in self.weight]
+            drive = [sum(a * s[x] for a, s in zip(lined, q)) + aligned(self.fresh[0], self.fresh[1] - low) * pg[x] for x in range(K)]
+            self.mouth.take(drive, y)
+            self.code += lg(sum(drive)) - lg(drive[y])
+            self.ground_code += FRACTION * ONE - lg(pg[y])
+            self.scored += 1
+            self.weight = [stepped(w, s[y]) for w, s in zip(self.weight, q)]
+            self.fresh = stepped(self.fresh, pg[y])
+
     def close(self):
-        """A whole turn heard: it joins the figure that scored it best, or founds one where none beat the ground."""
+        """It joins the figure that scored it best, or founds one where none beat the ground."""
         K, c = self.kinds, len(self.held)
         for i, w in enumerate(self.weight):
-            if (w > self.weight[c]) if c < len(self.held) else (w >= self.fresh):
+            if above(w, self.weight[c]) if c < len(self.held) else not above(self.fresh, w):
                 c = i
         if c == len(self.held):
             self.n2.append([0] * (self.n_places * K))
@@ -261,18 +294,7 @@ class Rings:
     def hear(self, sym):
         K, places = self.kinds, self.n_places
         p, k = self.place(), self.context()
-        if self.period and self.whole:  # the figures score the symbol, and the mouth takes it
-            p1, pg = self.shares(p, k)
-            q = [self.figure_shares(c, p, k, p1, pg) for c in range(len(self.held))]
-            drive = [sum((w >> FRACTION) * s[x] for w, s in zip(self.weight, q)) + (self.fresh >> FRACTION) * pg[x] for x in range(K)]
-            self.mouth.take(drive, sym)
-            self.code += lg(sum(drive)) - lg(drive[sym])
-            self.ground_code += FRACTION * ONE - lg(pg[sym])
-            self.scored += 1
-            self.weight = [(w * s[sym]) >> FRACTION for w, s in zip(self.weight, q)]
-            self.fresh = (self.fresh * pg[sym]) >> FRACTION
-            while max(self.weight + [self.fresh]) >> HALF == 0:
-                self.weight, self.fresh = [w << FRACTION for w in self.weight], self.fresh << FRACTION
+        if self.period and self.whole:  # kept for the carry, where the figures score the whole turn
             self.turn_heard.append((p, k, sym))
         # every period tried counts the symbol at its phase and the kept rings' place
         self.heard += 1
@@ -285,6 +307,7 @@ class Rings:
             t[1] += 1
         if self.turn(sym) == len(self.period) and self.period:  # a whole turn closed
             if self.whole:
+                self.score()
                 self.close()
             tick = self.turn_above() == len(self.above)
             self.whole = True
@@ -301,7 +324,7 @@ class Rings:
         is held for the turn."""
         if not self.held:
             return []
-        c, out = self.mouth.pick([w >> HALF for w in self.weight]), []
+        c, out = self.mouth.pick([m >> HALF for m, _ in self.weight]), []
         for _ in range(self.n_places):
             p, k = self.place(), self.context()
             p1, pg = self.shares(p, k)

@@ -65,12 +65,13 @@ This section is the one place the state is kept; it is rewritten in place.
   digits as a bare stream of lit-or-not pixels, with no width, she keeps a ring of 28 after 2,048 pixels and a second ring of
   28, turned by the first one's carry, after 65,536: every period is tried at once and one is kept when its table of counts says
   what it counted in fewer places than without its phase. A figure is a class of whole turns, founded when no figure scores a
-  turn better than the ground and held while a turn is written. Her 256 squares written free are digits: 13.5% lit (the world
-  13.1%), each differing from the nearest square she heard in a median of 44 pixels (24 to 58 from the tenth to the ninetieth
+  turn better than the ground and held while a turn is written. Her 256 squares written free are digits: 13.8% lit (the world
+  13.1%), each differing from the nearest square she heard in a median of 44 pixels (25 to 61 from the tenth to the ninetieth
   in a hundred; the world's own squares 47, 24 to 70). She spends 0.194 bits a pixel against 0.204 without figures (PPMd of
   order 16 on the second half, pixels packed: 0.194). She also kept a ring of 2 above the squares: the file alternates two kinds of digit. Twin: a mixture of
-  Bernoulli templates. It is lit-or-not, on the cores, beside the medium and not yet in its wave; 164 of her 518 figures hold
-  one square.
+  Bernoulli templates. A whole turn is scored on the card at its carry, a lane a figure, and the card writes the same squares
+  as the processor standing in for it (2,000 digits heard and 256 written in 11 seconds; 32 standing in). It is lit-or-not,
+  beside the medium and not yet in its wave; 169 of her 512 figures hold one square.
 - **Her sound** has silences and syllables now, and no words. The hold that keeps a class across a stretch of text keeps one,
   unchanged, across a stretch of what the line did not foresee: on eight LibriSpeech speakers it splits 28 classes of 64 samples,
   a ladder of loudness; a hold above it hears those classes as its symbols and splits 29 classes of 8, and one above that 7

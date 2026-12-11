@@ -1,7 +1,9 @@
 /* rings: state that turns and a class held across a whole turn (src/ring). With no arguments it hears a small world of figures in
  * squares, given as a bare stream, and prints the lines reference/rings.py derives first.
  *
- * `rings FILE N [TURNS OUT]` hears the top binary place of each of FILE's first N octets (a picture's pixel lit or not), prints the
+ * `card=here` runs the figures' kernels with the processor standing in for the card, and `card` on the card: the same lines.
+ *
+ * `rings FILE N [TURNS OUT] [card]` hears the top binary place of each of FILE's first N octets (a picture's pixel lit or not), prints the
  * rings it kept and its figures, and then writes TURNS whole turns of her own to OUT as a picture, with what her writes read beside
  * the world's: how much is lit, and how far each turn lies from the nearest turn she heard. */
 #include "ring/ring.h"
@@ -69,7 +71,7 @@ static int by_size(const void *a, const void *b) {
     return (x > y) - (x < y);
 }
 
-static void run_file(const char *path, size_t n, size_t turns, const char *out_path) {
+static void run_file(const char *path, size_t n, size_t turns, const char *out_path, Card *card) {
     FILE *f = fopen(path, "rb");
     unsigned char *raw = malloc(n);
     if (!f || !raw || fread(raw, 1, n, f) != n) fprintf(stderr, "rings: cannot read %zu octets of %s\n", n, path), exit(1);
@@ -79,7 +81,7 @@ static void run_file(const char *path, size_t n, size_t turns, const char *out_p
     free(raw);
     Simplex mouth;
     Rings r;
-    simplex_init(&mouth, NULL), rings_init(&r, 2, &mouth);
+    simplex_init(&mouth, NULL), rings_init(&r, 2, &mouth, card);
     for (size_t i = 0; i < n; i++) rings_hear(&r, seq[i]);
     kept(&r);
     size_t places = rings_places(&r);
@@ -116,14 +118,22 @@ done:
 }
 
 int main(int argc, char **argv) {
+    Card *card = NULL; /* card=here: the processor standing in for the card; card: the card */
+    if (argc > 1 && !strcmp(argv[argc - 1], "card=here")) card = card_here(), argc--;
+    else if (argc > 1 && !strcmp(argv[argc - 1], "card")) {
+        const char *why = "";
+        if (!(card = card_open(&why))) fprintf(stderr, "rings: no card: %s\n", why), exit(1);
+        argc--;
+    }
     if (argc >= 3) {
-        run_file(argv[1], strtoull(argv[2], NULL, 10), argc >= 5 ? strtoull(argv[3], NULL, 10) : 0, argc >= 5 ? argv[4] : NULL);
+        run_file(argv[1], strtoull(argv[2], NULL, 10), argc >= 5 ? strtoull(argv[3], NULL, 10) : 0, argc >= 5 ? argv[4] : NULL, card);
+        card_close(card);
         return 0;
     }
     size_t n, *seq = world(&n);
     Simplex mouth;
     Rings r;
-    simplex_init(&mouth, NULL), rings_init(&r, 2, &mouth);
+    simplex_init(&mouth, NULL), rings_init(&r, 2, &mouth, card);
     for (size_t i = 0; i < n; i++) rings_hear(&r, seq[i]);
     kept(&r);
     size_t places = rings_places(&r), wrote[8][SIDE * SIDE * SIDE];
@@ -141,5 +151,6 @@ int main(int argc, char **argv) {
     for (size_t t = 0; t < 8; t++) printf("%s%zu", t ? "," : "", nearest(wrote[t], seq, n, places, NULL));
     printf("\n");
     rings_free(&r), simplex_free(&mouth), free(seq);
+    card_close(card);
     return 0;
 }
