@@ -173,8 +173,8 @@ static void level_enter(Level *L, size_t here, size_t k) {
         memset(L->places + L->n_places, 0, (most - L->n_places) * sizeof *L->places);
         L->n_places = most;
     }
-    L->places[here] = (Run){L->at, L->held};
-    L->at = L->places[k].at, L->held = L->places[k].held;
+    L->places[here] = (Run){L->at, L->held, L->heard};
+    L->at = L->places[k].at, L->held = L->places[k].held, L->heard = L->places[k].heard;
     simplex_enter(&L->m, k);
 }
 
@@ -206,8 +206,9 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
         if (!k && h->n > 1) lend_down(h);
     }
     if (k)
-        for (size_t span = L->stretched ? L->stretched << 1 << 1 : 1 << 1 << 1; span << 1 <= L->m.steps + 1; span <<= 1 << 1)
-        simplex_stretch(&L->m, span), L->stretched = span; /* above the bottom, stretches of 4, 16, 64, ... while two are heard */
+        for (size_t span = L->stretched ? L->stretched << 1 << 1 : 1 << 1 << 1; span << 1 <= L->most + 1; span <<= 1 << 1)
+            simplex_stretch(&L->m, span), L->stretched = span; /* above the bottom, stretches of 4, 16, 64, ... while a place has
+                                                                * heard two */
     L->out = room_for(L->out, &L->out_cap, n, sizeof *L->out);
     L->cut = room_for(L->cut, &L->cut_cap, n << 1, sizeof *L->cut);
     simplex_moment(&L->m, n, place, sym, L->out);
@@ -221,7 +222,8 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     if (nc && k + 1 < h->n) level_moment(h, k + 1, nc, L->cut, unit);
     for (size_t i = 0; i < n; i++) {
         holarchy_enter(h, place[i]);
-        L->at = runs_child(&L->runs, L->at, sym[i], NONE), L->held = L->out[i].most;
+        L->at = runs_child(&L->runs, L->at, sym[i], NONE), L->held = L->out[i].most, L->heard++;
+        if (L->heard > L->most) L->most = L->heard;
         if (!k) lendings_on(h, sym[i]);
     }
     holarchy_enter(h, here);

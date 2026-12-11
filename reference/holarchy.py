@@ -19,11 +19,12 @@ class Level:
         self.parent, self.sym, self.child, self.unit = [None], [None], [{}], [None]   # node 0: the empty run
         self.unit_node = []
         self.at = self.held = self.cuts = self.stretched = 0
-        self.places = {}                            # each place's run and certainty while another's are the level's
+        self.heard = self.most = 0                  # the units this place has heard, and the most any place has
+        self.places = {}                            # each place's run, certainty and units heard while another's are the level's
 
     def enter(self, here, k):
-        self.places[here] = (self.at, self.held)
-        self.at, self.held = self.places.pop(k, (0, 0))
+        self.places[here] = (self.at, self.held, self.heard)
+        self.at, self.held, self.heard = self.places.pop(k, (0, 0, 0))
         self.m.enter(k)
 
     def node_past(self, at, sym):
@@ -119,9 +120,9 @@ class Holarchy:
                 self.lend_heard()
             if k == 0 and len(self.lv) > 1:
                 self.lend_down()
-        if k:                                       # above the bottom, stretches of 4, 16, 64, ... while two are heard
+        if k:                                       # above the bottom, stretches of 4, 16, 64, ... while a place has heard two
             span = L.stretched * 4 if L.stretched else 4
-            while 2 * span <= L.m.steps + 1:
+            while 2 * span <= L.most + 1:
                 L.m.add_stretch(span)
                 L.stretched, span = span, span * 4
         out = L.m.moment(heard)
@@ -138,6 +139,8 @@ class Holarchy:
             self.enter(p)
             L.at = L.node_past(L.at, sym)
             L.held = mx
+            L.heard += 1
+            L.most = max(L.most, L.heard)
         self.enter(here)
 
     def close(self):

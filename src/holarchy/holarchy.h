@@ -38,7 +38,7 @@ typedef struct {                      /* runs, a tree from node 0, the empty run
 } Runs;
 
 typedef struct {
-    size_t at, held;
+    size_t at, held, heard;
 } Run;
 
 typedef struct {
@@ -47,10 +47,11 @@ typedef struct {
     size_t *unit_node, n_units, unit_cap; /* each unit's last node */
     size_t at;                        /* where the unit being heard has reached */
     size_t held;                      /* the most the last wave gave one port */
-    Run *places;                      /* every other place's: where its unit has reached, and its certainty */
+    size_t heard, most;               /* the units this place has heard, and the most any place has */
+    Run *places;                      /* every other place's: where its unit has reached, its certainty and what it heard */
     size_t n_places, places_cap;
     size_t cuts;                      /* units this level has closed */
-    size_t stretched;                 /* the longest stretch it holds of what it last heard (src/simplex) */
+    size_t stretched;                 /* the longest stretch it holds of what each place last heard (src/simplex) */
     Heard *out;                       /* what each place of a moment heard */
     size_t out_cap, *cut, cut_cap;    /* the places that closed a unit in a moment of n, the units from n on */
 } Level;
