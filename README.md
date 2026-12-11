@@ -110,7 +110,12 @@ This section is the one place the state is kept; it is rewritten in place.
   middle and the loud tenth, 24% of frames silent (25%), 0.3% of her energy slow (0.2%), roughness 32 (36), 68% of live
   frames pitched (70%), a frame's shape knowing the next's by 536 millibits (570). Short: her loudness knows the frame
   100 ms on by 334 millibits (534), and runs of a tone between 400 and 1,000 Hz remain, the longest 80 ms. These reads are
-  needed and are not enough: twice they passed what the ear did not. Twin: a mixed-excitation linear-predictive vocoder.
+  needed and are not enough: three times they passed what the ear did not. The third: voices, and a new speaker every
+  stretch, "a radio turned rapidly". Counted from her bores (four speakers in the thirty minutes, 1,479 of 1,700 bores one
+  speaker's) she changed speaker at 397 stretches in 1,000, since a bore dealt from the one before falls back on every bore
+  she knows half the time. A hold over the bores, the hold of text again, holds a voice across 256 of them and tilts which
+  are dealt: 113 in 1,000 (the world's stretches read the same way, 81). That form is with Brandon. Twin: a
+  mixed-excitation linear-predictive vocoder with a speaker state.
 - **No nearness between contexts.** After "the alpha sat", "the beta sat" (20 times each) and "the alpha jumps" (5) she gives
   "jumps" none in 1,000 after "the beta ". Interior modes (each context joins the mode whose futures agree with its own, and the
   mode's junction follows its own) gave it 31, and nothing on real text at either level, so they are not in the medium. Her own
