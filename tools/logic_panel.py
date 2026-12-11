@@ -5,6 +5,7 @@
     python3 tools/logic_panel.py read WRITTEN.tsv
     python3 tools/logic_panel.py world FILE
     python3 tools/logic_panel.py cut FILE FROM ROWS OUT.tsv
+    python3 tools/logic_panel.py school REPS WORLD.txt OUT.tsv
 
 Prose can be read by how it wanders. Arithmetic and code cannot: after `7 * 3 = ` one continuation is right, and after
 `foo(bar(1, 2` what was opened has to be closed, innermost first. Whether she holds such a convention is read here, a row a
@@ -29,6 +30,12 @@ half as many again, and eight more) is read as a write. Code does not always clo
 `cut FILE FROM ROWS OUT.tsv` cuts rows of the kind `open` from a world's own text past its octet FROM, which she is not to have
 heard: the prompt is a line up to such a place, the places taken evenly, and the reference is what the world wrote next for as
 long as that. `read` reads her write over the same length, and prints the world's own closed and broke beside hers.
+
+`school REPS WORLD.txt OUT.tsv` asks whether she holds addition or recalls it. It writes a world of the one-digit sums, a line a
+sum, said REPS times over in orders that differ, with 16 of the 100 pairs never shown (the pairs a, b where a b + a + b leaves 2
+over 5: the same pairs either way round, and every answer still heard from other pairs), and a panel of every pair: the kind
+`seen` for the 84 she heard and `unseen` for the 16 she did not. A table of what she heard gets every seen row and no unseen
+row but by chance; the rule gets all.
 
 An exterior receipt: nothing in the machine consumes it. The kinds:
 
@@ -184,6 +191,27 @@ def cut(text, n):
     return [("open:%d" % j, prompt, reference) for j, (prompt, reference) in enumerate(plain[::step][:n])]
 
 
+def kept_back(a, b):
+    """Whether the school's world never shows the sum of a and b."""
+    return (a * b + a + b) % 5 == 2
+
+
+def school(reps):
+    """The school's world and its panel: see the module's words. The orders step through the heard pairs by a number that
+    shares no factor with their count."""
+    heard = [(a, b) for a in range(10) for b in range(10) if not kept_back(a, b)]
+    steps = (1, 5, 11, 13, 17, 19, 23, 25, 29, 31)
+    world = []
+    for r in range(reps):
+        for i in range(len(heard)):
+            a, b = heard[(r + i * steps[r % len(steps)]) % len(heard)]
+            world.append("%d + %d = %d\n" % (a, b, a + b))
+    rows = [("seen:%d" % i, "%d + %d = " % (a, b), str(a + b)) for i, (a, b) in enumerate(heard)]
+    rows += [("unseen:%d" % i, "%d + %d = " % (a, b), str(a + b))
+             for i, (a, b) in enumerate((a, b) for a in range(10) for b in range(10) if kept_back(a, b))]
+    return "".join(world), rows
+
+
 def read(table):
     kinds, order = {}, []
     for label, prompt, written, reference in table:
@@ -217,7 +245,7 @@ def main(argv):
         with open(argv[1], encoding="utf-8", errors="replace") as f:
             table = [line.rstrip("\n").split("\t") for line in f if line.count("\t") == 3]
         for kind, k in read(table):
-            extra = " numeral=%d" % k["numeral"] if kind in ("sum1", "sum2", "carry", "product", "count") else ""
+            extra = " numeral=%d" % k["numeral"] if kind in ("sum1", "sum2", "carry", "product", "count", "seen", "unseen") else ""
             extra += " closed=%d broke=%d" % (k["closed"], k["broke"]) if kind in ("close", "quote", "block", "open") else ""
             extra += " world_closed=%d world_broke=%d" % (k["world_closed"], k["world_broke"]) if kind == "open" else ""
             print("panel kind=%s rows=%d exact=%d place_permille=%d%s" % (kind, k["rows"], k["exact"], k["right"] * 1000 // k["places"], extra))
@@ -227,6 +255,14 @@ def main(argv):
             text = f.read()[int(argv[2]):].decode("utf-8", errors="replace")
         with open(argv[4], "w", encoding="utf-8") as f:
             for label, prompt, reference in cut(text[text.find("\n") + 1:], int(argv[3])):
+                f.write("%s\t%s\t%s\n" % (label, prompt, reference))
+        return 0
+    if len(argv) == 4 and argv[0] == "school":
+        world_text, rows_ = school(int(argv[1]))
+        with open(argv[2], "w", encoding="utf-8") as f:
+            f.write(world_text)
+        with open(argv[3], "w", encoding="utf-8") as f:
+            for label, prompt, reference in rows_:
                 f.write("%s\t%s\t%s\n" % (label, prompt, reference))
         return 0
     if len(argv) == 2 and argv[0] == "world":
