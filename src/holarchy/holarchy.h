@@ -115,6 +115,9 @@ void holarchy_enter(Holarchy *h, size_t k);
  * and a place's stretches just before the ground; brought back (card NULL) to write. */
 void holarchy_lay(Holarchy *h, Card *card);
 
+/* The world's places heard: every place's lendings but hers let go, for she writes from where she is. */
+void holarchy_heard(Holarchy *h);
+
 /* A new prompt: every level's wave and run start again, and the hold's first class is the one the prompt's units score best. */
 void holarchy_reset(Holarchy *h);
 

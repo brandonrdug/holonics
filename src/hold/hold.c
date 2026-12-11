@@ -541,8 +541,9 @@ static void grow(Hold *h) {
     }
     for (size_t r = 0; r + 1 < n_rows; r++) /* a class follows another within a place */
         if (rows[r] / per == rows[r + 1] / per) h->trans[of[rows[r]] * h->n_cls + of[rows[r + 1]]]++;
-    free(g), free(c), free(of), free(rows);
+    free(g), free(c), free(of), free(rows), free(h->flat);
     leaves_free(&best);
+    h->flat = NULL, h->flat_cap = h->n_flat = 0; /* the units laid out again as the classes next grow */
     room_given_back(); /* the growth's many rooms, freed, not kept from the rest of her */
 }
 

@@ -342,6 +342,12 @@ void holarchy_moment(Holarchy *h, size_t n, const size_t *place, const size_t *s
 
 void holarchy_hear(Holarchy *h, size_t sym) { holarchy_moment(h, 1, &h->here, &sym); }
 
+void holarchy_heard(Holarchy *h) {
+    for (size_t p = 0; p < h->n_places; p++)
+        if (p != h->here) lendings_free(h->places[p].lending, h->places[p].n_lending), h->places[p] = (Lendings){0};
+    room_given_back();
+}
+
 void holarchy_lay(Holarchy *h, Card *card) {
     for (size_t k = 0; k < h->n; k++) simplex_lay(&h->lv[k].m, card);
 }
