@@ -1422,16 +1422,28 @@ static void tubes_free(Simplex *s) {
     card_free(s->laid.card, o->tube), card_free(s->laid.card, o->tube_row), card_free(s->laid.card, o->tube_need);
 }
 
-/* The rows a moment's junctions outgrew, made as long as they must be, and the table laid again. */
+static void laid_run(Simplex *s, const char *kernel, size_t lanes);
+
+/* The rows a moment's junctions outgrew, made as long as they must be (room_past of it), and the table laid again on the card, a
+ * lane a cell. */
 static void tubes_grown(Simplex *s) {
+    Card *card = s->laid.card;
     MomentOps *o = &s->laid.o;
-    size_t rows = tube_rows(o), *need = nought(rows, sizeof *need);
-    card_get(s->laid.card, need, o->tube_need, words(rows));
-    tubes_down(s);
-    for (size_t r = 0; r < rows; r++)
-        if (need[r]) (void)tube_cell(s, cores_row(o, r), need[r] - 1);
-    free(need);
-    tubes_free(s), tubes_up(s);
+    size_t rows = tube_rows(o), *need = nought(rows, sizeof *need), *was = nought(rows << 1, sizeof *was), *to = nought(rows << 1, sizeof *to);
+    card_get(card, need, o->tube_need, words(rows)), card_get(card, was, o->tube_row, words(rows << 1));
+    size_t cells = 0;
+    for (size_t r = 0; r < rows; r++) {
+        if (need[r]) (void)tube_cell(s, cores_row(o, r), need[r] - 1); /* the cores' row as long, should the table be laid again */
+        size_t len = need[r] > was[(r << 1) + 1] ? room_past(need[r]) : was[(r << 1) + 1];
+        to[r << 1] = cells, to[(r << 1) + 1] = len, cells = sum(cells, len, "the tubes");
+    }
+    o->tube_row_to = card_alloc(card, words(rows << 1)), o->tube_to = card_alloc(card, words(sum(cells, 1, "the tubes") << 1)), o->n_cells = cells;
+    card_put(card, o->tube_row_to, to, words(rows << 1));
+    laid_run(s, "simplex_moment_regrow", cells);
+    card_free(card, o->tube), card_free(card, o->tube_row);
+    o->tube = o->tube_to, o->tube_row = o->tube_row_to;
+    memset(need, 0, words(rows)), card_put(card, o->tube_need, need, words(rows));
+    free(need), free(was), free(to);
 }
 
 /* The lent junctions' tubes: from the card into the cores' rows, and (n, at least those there are) laid on the card again. */

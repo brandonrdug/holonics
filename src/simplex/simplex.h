@@ -175,6 +175,7 @@ typedef struct {
     size_t vx, ex, fx, tally, tube, gsums, port_v;  /* the medium */
     size_t tube_row, tube_need;                     /* each row of the tubes' table: where its cells lie and how many, and how
                                                      * many it must hold once the moment ends */
+    size_t tube_to, tube_row_to, n_cells;           /* the table laid again with longer rows: its cells, rows, how many cells */
     size_t free, freed;                             /* the runs let go, a list a room (edges' rooms, then faces'), and those a
                                                      * moment let go: where, its room, and whether faces */
     size_t y, act, alen, prev, plen;                /* each lane's port and place; each place's active and previous vertices */

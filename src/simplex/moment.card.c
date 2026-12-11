@@ -731,6 +731,23 @@ KERNEL simplex_moment_tops(MomentOps o) {
     while (above(o, v, j, was) && !__atomic_compare_exchange_n(top, &was, j, false, __ATOMIC_RELAXED, __ATOMIC_RELAXED)) {}
 }
 
+/* Lane c: a cell of the tubes' table laid again with rows as long as the moment's junctions need, the cell its row held there, or
+ * nought. Its row is the last whose cells begin at or before it. */
+KERNEL simplex_moment_regrow(MomentOps o) {
+    size_t c = thread_index();
+    if (c >= o.n_cells) return;
+    const size_t *to = at(o.tube_row_to), *was = at(o.tube_row);
+    size_t lo = 0, hi = times(times(o.tube_p, o.tube_p), o.tube_d);
+    while (lo < hi) {
+        size_t mid = lo + ((hi - lo) >> 1);
+        if (to[mid << 1] <= c) lo = mid + 1;
+        else hi = mid;
+    }
+    size_t r = lo - 1, j = c - to[r << 1], *cell = at(o.tube_to) + (c << 1);
+    const size_t *from = at(o.tube) + ((was[r << 1] + j) << 1);
+    cell[0] = j < was[(r << 1) + 1] ? from[0] : 0, cell[1] = j < was[(r << 1) + 1] ? from[1] : 0;
+}
+
 /* A vertex whose counts changed: its tube's row long enough for it. */
 KERNEL simplex_moment_touched(MomentOps o) {
     size_t t = thread_index();
@@ -791,6 +808,7 @@ CARD_RUN(simplex_moment_move, MomentOps)
 CARD_RUN(simplex_moment_place, MomentOps)
 CARD_RUN(simplex_moment_tops, MomentOps)
 CARD_RUN(simplex_moment_touched, MomentOps)
+CARD_RUN(simplex_moment_regrow, MomentOps)
 CARD_RUN(simplex_moment_stretch, MomentOps)
 
 #ifndef __NVPTX__
@@ -804,7 +822,7 @@ const CardLane moment_lanes[] = {
     {"simplex_moment_divide", simplex_moment_divide_lane}, {"simplex_moment_need", simplex_moment_need_lane},
     {"simplex_moment_made", simplex_moment_made_lane},   {"simplex_moment_move", simplex_moment_move_lane},
     {"simplex_moment_place", simplex_moment_place_lane}, {"simplex_moment_tops", simplex_moment_tops_lane},
-    {"simplex_moment_touched", simplex_moment_touched_lane},   {"simplex_moment_stretch", simplex_moment_stretch_lane},
+    {"simplex_moment_touched", simplex_moment_touched_lane}, {"simplex_moment_regrow", simplex_moment_regrow_lane},   {"simplex_moment_stretch", simplex_moment_stretch_lane},
     {NULL, NULL},
 };
 #endif
