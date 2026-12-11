@@ -63,6 +63,11 @@ typedef struct {                       /* the last `span` units level 1 heard at
     size_t dead;                       /* runs that no unit of them begins with any more */
 } Lending;
 
+typedef struct {                       /* a core's room while the places' lendings are worked on the cores at once */
+    size_t *spell, spell_cap;          /* a unit spelled */
+    size_t *out, n_out, out_cap;       /* what its places lend, in their order: each a place, a lending, how many, ports, masses */
+} Scratch;
+
 typedef struct {
     Lending *lending;
     size_t n_lending, lending_cap, prompt_at;
@@ -74,7 +79,8 @@ typedef struct {
     size_t here;                       /* the place she hears and writes from */
     Lendings *places;                  /* every other place's lendings and where its prompt began */
     size_t n_places, places_cap;
-    size_t *spell, spell_cap;
+    Scratch *scratch;                  /* a core's room each (holarchy_moment) */
+    size_t n_scratch;
     Hold hold;                         /* a class held across a stretch of the units level 1 hears (src/hold) */
     bool writing;                      /* writing since she last heard */
     size_t held, written, prompt_at;   /* the class held, the units written under it, where in what the hold heard the prompt began */
@@ -83,7 +89,6 @@ typedef struct {
     size_t tilt_from, tilt_to;         /* the tilts changed since she last wrote */
     Lending *lending;                  /* level 1 lends down 4, 16, 64, ... of its last units while two of the longest are heard */
     size_t n_lending, lending_cap;
-    size_t *lend_port, *lend_mass, lend_cap;
 } Holarchy;
 
 void holarchy_init(Holarchy *h, size_t levels);
