@@ -200,10 +200,24 @@ int main(int argc, char **argv) {
     rings_free(&r), simplex_free(&mouth), free(seq);
     card_close(card);
     Counters c;
-    size_t *code = nested(8192);
+    size_t *code = nested(8000), tilt[8]; /* short of a doubling, so the tables hold what was counted since the last */
     counters_init(&c, 8);
-    for (size_t i = 0; i < 8192; i++) counters_hear(&c, code[i]);
+    for (size_t i = 0; i < 8000; i++) counters_hear(&c, code[i]);
     counters_kept(&c, false);
+    const size_t opened[6] = {0, 2, 0, 1, 3, 1}; /* as she stands, then as she opens three brackets and closes them */
+    printf("counters tilts=");
+    for (size_t step = 0; step <= 6; step++) {
+        if (step) counters_follow(&c, opened[step - 1]);
+        counters_tilts(&c, tilt);
+        for (size_t x = 0; x < 8; x++) printf("%s%zu", x ? " " : step ? " | " : "", tilt[x]);
+    }
+    printf("\n");
+    counters_rest(&c);
+    printf("counters rest=");
+    for (size_t a = 0, any = 0; a < 8; a++)
+        for (size_t b = a + 1; b < 8; b++)
+            if (c.pair[a * 8 + b].kept_at) printf("%s%zu-%zu:%zu+%zu", any++ ? "," : "", a, b, c.pair[a * 8 + b].fore, c.pair[a * 8 + b].back);
+    printf("\n");
     counters_free(&c), free(code);
     return 0;
 }

@@ -363,23 +363,9 @@ class Counters:
             table[self.row(i) * K + sym] += 1
             self.counted[i] += 1
         self.count[sym] += 1
-        for other in range(K):
-            if other == sym:
-                continue
-            i = min(sym, other) * K + max(sym, other)
-            if sym < other:   # the lesser kind raises the pair, the greater lowers it
-                if self.back[i]:
-                    self.back[i] -= 1
-                else:
-                    self.fore[i] += 1
-                    self.rise[i] = max(self.rise[i], self.fore[i])
-            elif self.fore[i]:
-                self.fore[i] -= 1
-            else:
-                self.back[i] += 1
-                self.fall[i] = max(self.fall[i], self.back[i])
-            if i in self.table and self.rise[i] + self.fall[i] > self.bound_laid:
-                del self.table[i], self.counted[i]
+        self.move(sym)
+        for i in [i for i in self.table if self.rise[i] + self.fall[i] > self.bound_laid]:
+            del self.table[i], self.counted[i]
         if self.heard & (self.heard - 1):
             return
         # what she has heard has doubled: the pairs tried are weighed, and the pairs within the new bound are tried
@@ -406,6 +392,60 @@ class Counters:
     def kept(self):
         K = self.kinds
         return ["%d-%d@%d" % (i // K, i % K, at) for i, at in sorted(self.kept_at.items())]
+
+    def move(self, sym):
+        """Every pair's level moves on a symbol; a pair past the bound its table was laid over is tried no more."""
+        K = self.kinds
+        for other in range(K):
+            if other == sym:
+                continue
+            i = min(sym, other) * K + max(sym, other)
+            if sym < other:   # the lesser kind raises the pair, the greater lowers it
+                if self.back[i]:
+                    self.back[i] -= 1
+                else:
+                    self.fore[i] += 1
+                    self.rise[i] = max(self.rise[i], self.fore[i])
+            elif self.fore[i]:
+                self.fore[i] -= 1
+            else:
+                self.back[i] += 1
+                self.fall[i] = max(self.fall[i], self.back[i])
+
+    def rest(self):
+        """A new prompt: every pair at its start, and a kept pair at the level it was most often at, with nothing open."""
+        K, bound = self.kinds, self.bound_laid
+        self.fore, self.back = [0] * (K * K), [0] * (K * K)
+        for i in sorted(self.kept_at):
+            if i not in self.table:
+                continue
+            totals = [sum(self.table[i][r * K:(r + 1) * K]) for r in range(bound + bound + 1)]
+            best = max(range(len(totals)), key=lambda r: (totals[r], -r))
+            if best > bound:
+                self.back[i] = best - bound
+            else:
+                self.fore[i] = best
+
+    def follow(self, sym):
+        """A symbol she wrote: the levels move, and nothing is counted or let go."""
+        self.move(sym)
+
+    def tilts(self):
+        """Every kind's tilt under the kept counters, to 2^-16: for each, the kind's share at the pair's level over its share
+        at every level, a level past the table's rows read at the last row."""
+        K, bound = self.kinds, self.bound_laid
+        tilt = [ONE] * K
+        for i in sorted(self.kept_at):
+            if i not in self.table:
+                continue
+            table = self.table[i]
+            rows = [table[r * K:(r + 1) * K] for r in range(bound + bound + 1)]
+            whole = [sum(r[x] for r in rows) for x in range(K)]
+            low = above_nought(share(whole, [ONE // K] * K))
+            r = bound + min(self.back[i], bound) if self.back[i] else min(self.fore[i], bound)
+            at = share(rows[r], low)
+            tilt = [(t * ((a << FRACTION) // b)) >> FRACTION for t, a, b in zip(tilt, at, low)]
+        return tilt
 
 
 def nested(n):
@@ -470,9 +510,17 @@ def main():
     print("rings wrote=%s" % " ".join(rows))
     print("rings nearest=%s" % ",".join(str(min(sum(a != b for a, b in zip(w, h)) for h in heard)) for w in wrote))
     c = Counters(8)
-    for y in nested(8192):
+    for y in nested(8000):   # short of a doubling, so the tables hold what was counted since the last
         c.hear(y)
     print("counters heard=%d kept=%s" % (c.heard, ",".join(c.kept())))
+    shown = []
+    for y in (None, 0, 2, 0, 1, 3, 1):   # as she stands, then as she opens three brackets and closes them
+        if y is not None:
+            c.follow(y)
+        shown.append(" ".join(str(t) for t in c.tilts()))
+    print("counters tilts=%s" % " | ".join(shown))
+    c.rest()
+    print("counters rest=%s" % ",".join("%d-%d:%d+%d" % (i // 8, i % 8, c.fore[i], c.back[i]) for i in sorted(c.kept_at)))
 
 
 if __name__ == "__main__":
