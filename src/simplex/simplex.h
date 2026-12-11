@@ -164,8 +164,8 @@ enum { L_REQ, L_ETOUCH, L_FTOUCH, L_TOUCHED, L_BORN, L_NEED_E, L_NEED_F, L_GROW,
        * emptied as it begins; whether a tube's row must grow; the runs let go */
        L_DEEPEST, L_WIDEST, L_USED_E, L_USED_F, L_CHUNKS, L_FLANES, L_WORDS }; /* the deepest vertex, the most active a place has
        * had, the pools' use, the chunks of edges the moment deals, the faces its vertices' new runs hold */
-enum { FA_BASE, FA_LEN, FA_OLD, FA_NEW, FA_WORDS };          /* a vertex asked for faces: its first lane merging them, its faces
-                                                            * before, their run before and after */
+enum { FA_COUNT, FA_BASE, FA_LEN, FA_OLD, FA_NEW, FA_WORDS }; /* a vertex asked for faces: its lanes merging them and the first,
+                                                            * its faces before, their run before and after */
 enum { K_PAIR, K_AT, K_SUM, K_RUN, K_WORDS };               /* a chunk of a junction's edges: the junction on a lane's path, which
                                                             * chunk, its edges' discounted counts, and those before it */
 typedef struct {

@@ -637,19 +637,28 @@ KERNEL simplex_moment_need(MomentOps o) {
     }
     if ((t -= ne) >= at(o.lists)[L_FTOUCH]) return;
     size_t u0 = ftouch(o)[t], len = V(u0, M_FACE_LEN), r = new_faces(o, u0), *f = at(o.face_at) + t * FA_WORDS;
-    f[FA_LEN] = len, f[FA_BASE] = r ? len + r : 0; /* each face of its new run a lane */
+    f[FA_LEN] = len, f[FA_COUNT] = r ? len + r : 0; /* each face of its new run a lane */
     if (r) ADD(&at(o.lists)[L_NEED_F], room_of(len + r));
 }
 
-/* One lane: where each vertex asked for faces has its first lane merging them, and how many lanes there are. */
-KERNEL simplex_moment_fscan(MomentOps o) {
-    if (thread_index()) return;
-    size_t run = 0;
-    for (size_t t = 0; t < at(o.lists)[L_FTOUCH]; t++) {
-        size_t *f = at(o.face_at) + t * FA_WORDS, n = f[FA_BASE];
-        f[FA_BASE] = run, run = plus(run, n);
-    }
-    at(o.lists)[L_FLANES] = run;
+/* Where each vertex asked for faces has its first lane merging them, as the ranking's blocks rank the faces' makers: each block's
+ * lanes, then each vertex's the blocks' before its own and its own block's before it; and how many lanes there are. */
+KERNEL simplex_moment_fblocks(MomentOps o) {
+    size_t j = thread_index(), from = j * o.stride, nf = at(o.lists)[L_FTOUCH], r = 0;
+    if (from >= nf) return;
+    for (size_t t = from; t < nf && t < from + o.stride; t++) r = plus(r, at(o.face_at)[t * FA_WORDS + FA_COUNT]);
+    at(o.rank_to)[j] = r;
+}
+
+KERNEL simplex_moment_frank(MomentOps o) {
+    size_t t = thread_index(), nf = at(o.lists)[L_FTOUCH];
+    if (!t && !nf) at(o.lists)[L_FLANES] = 0;
+    if (t >= nf) return;
+    size_t j = t / o.stride, r = 0;
+    for (size_t k = 0; k < j; k++) r = plus(r, at(o.rank_to)[k]);
+    for (size_t k = j * o.stride; k < t; k++) r = plus(r, at(o.face_at)[k * FA_WORDS + FA_COUNT]);
+    at(o.face_at)[t * FA_WORDS + FA_BASE] = r;
+    if (t + 1 == nf) at(o.lists)[L_FLANES] = plus(r, at(o.face_at)[t * FA_WORDS + FA_COUNT]);
 }
 
 /* A vertex asked for faces: a new run for them and the faces it had (simplex_moment_fmerge), the old let go. */
@@ -843,7 +852,8 @@ CARD_RUN(simplex_moment_place, MomentOps)
 CARD_RUN(simplex_moment_tops, MomentOps)
 CARD_RUN(simplex_moment_touched, MomentOps)
 CARD_RUN(simplex_moment_regrow, MomentOps)
-CARD_RUN(simplex_moment_fscan, MomentOps)
+CARD_RUN(simplex_moment_fblocks, MomentOps)
+CARD_RUN(simplex_moment_frank, MomentOps)
 CARD_RUN(simplex_moment_fmerge, MomentOps)
 CARD_RUN(simplex_moment_stretch, MomentOps)
 
@@ -859,7 +869,8 @@ const CardLane moment_lanes[] = {
     {"simplex_moment_made", simplex_moment_made_lane},   {"simplex_moment_move", simplex_moment_move_lane},
     {"simplex_moment_place", simplex_moment_place_lane}, {"simplex_moment_tops", simplex_moment_tops_lane},
     {"simplex_moment_touched", simplex_moment_touched_lane}, {"simplex_moment_regrow", simplex_moment_regrow_lane},
-    {"simplex_moment_fscan", simplex_moment_fscan_lane}, {"simplex_moment_fmerge", simplex_moment_fmerge_lane},   {"simplex_moment_stretch", simplex_moment_stretch_lane},
+    {"simplex_moment_fblocks", simplex_moment_fblocks_lane}, {"simplex_moment_frank", simplex_moment_frank_lane},
+    {"simplex_moment_fmerge", simplex_moment_fmerge_lane},   {"simplex_moment_stretch", simplex_moment_stretch_lane},
     {NULL, NULL},
 };
 #endif
