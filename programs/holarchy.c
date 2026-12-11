@@ -289,8 +289,8 @@ static void run_places(void) {
  * `counters` after the table and one level, the pairs of octets she keeps as counters (src/ring) tilt each letter by its share
  * after the innermost letter of their word, nothing open at each prompt's start. With `wave` instead, the word is in her wave:
  * every octet is heard as itself under the innermost letter open after it, so what follows is counted there, and her mouth is
- * held to the word. With `steps`, the kinds whose steps she has solved (src/ring) tilt each letter: the kind they say comes next,
- * against every other. */
+ * held to the word. With `steps`, what the tries she has kept (src/ring) say comes next is written as it stands, and where they
+ * say nothing her letters write. */
 static void run_panel(const char *path, size_t n, size_t levels, const char *panel, bool counted, bool waved, bool stepped) {
     FILE *f = fopen(path, "rb"), *p = fopen(panel, "r");
     if (!f || !p) fprintf(stderr, "holarchy: cannot open %s or %s\n", path, panel), exit(1);
@@ -372,20 +372,20 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
             out[w < most ? w : most] = 0;
         } else if (stepped && levels == 1) {
             Simplex *m = &h.lv[0].m;
-            size_t most = ref + ref / 2 + 8, by_kind[256], *tilt = NULL, cap = 0;
+            size_t most = ref + ref / 2 + 8;
             holarchy_reset(&h), steps_rest(&st);
             for (const char *c = prompt; *c; c++) holarchy_hear(&h, (unsigned char)*c), steps_follow(&st, (unsigned char)*c);
             holarchy_close(&h);
             for (w = 0; w < most && m->n_ports; w++) {
-                size_t said = steps_said(&st), has = 0; /* a kind she has no port for cannot be written: then the letters alone */
-                steps_tilts(&st, by_kind);
-                if (cap < m->n_ports) tilt = realloc(tilt, (cap = m->n_ports) * sizeof *tilt);
-                for (size_t q = 0; q < m->n_ports; q++) tilt[q] = by_kind[m->port_sym[q] & 255], has += (m->port_sym[q] & 255) == said;
-                size_t y = simplex_write(m, said != NONE && has ? tilt : NULL, 0, m->n_ports), sym = m->port_sym[y];
-                simplex_spend(m, y), simplex_follow(m, sym), steps_follow(&st, sym & 255);
+                /* What a kept try says comes next is written as it stands: the boundary is its to clamp, as the world's is
+                 * when she hears, and her mouth spends nothing on it. (As a tilt it was lost where her own flow for the kind
+                 * was nought: after `2 + 99 = 10` she was sure of a 0 and wrote 100.) Where no try says, her letters write. */
+                size_t said = steps_said(&st), y = simplex_write(m, NULL, 0, m->n_ports), sym = said != NONE ? said : m->port_sym[y];
+                if (said == NONE) simplex_spend(m, y);
+                simplex_follow(m, sym), steps_follow(&st, sym & 255);
                 out[w] = (char)sym;
             }
-            out[w] = 0, free(tilt);
+            out[w] = 0;
         } else if (counted && levels == 1) {
             Simplex *m = &h.lv[0].m;
             size_t most = ref + ref / 2 + 8, by_kind[256], *tilt = NULL, cap = 0;
@@ -417,7 +417,9 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
             const Try *t = &st.tries[st.kept[k]];
             fprintf(stderr, "%s%zu-%zu", k ? "," : "", t->rest, t->reveal);
             if (t->mark < 256) fprintf(stderr, "-%zu", t->mark);
-            fprintf(stderr, "@%zu(stretches=%zu labels=%zu equations=%zu foretold=%zu)", t->kept_at, t->n_passages, t->n_labels, t->n_rows, t->foretold);
+            if (t->read == READ_PLACED) fprintf(stderr, ":places");
+            if (t->read >= READ_TURNED) fprintf(stderr, ":turn%zu", t->read - READ_TURNED);
+            fprintf(stderr, "@%zu(labels=%zu equations=%zu foretold=%zu)", t->kept_at, t->n_labels, t->n_rows, t->foretold);
         }
         fprintf(stderr, "\n");
     }

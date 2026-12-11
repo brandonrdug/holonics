@@ -55,6 +55,18 @@ class Panel(unittest.TestCase):
             self.assertEqual(said, label.startswith("seen"), label)
         self.assertEqual(text.split("\n")[:3], ["0 + 0 = 0", "0 - 0 = 0", "1 * 1 = 1"])
 
+    def test_a_school_of_longer_numbers_says_one_pair_in_so_many(self):
+        text, rows = lp.school(1, "+", 100, 29)
+        lines = text.split("\n")[:-1]
+        self.assertEqual(len(lines), 335)                                    # of the 10,000 pairs
+        self.assertEqual(len(set(lines)), 335)
+        for label, prompt, reference in rows:
+            self.assertEqual((prompt + reference) in lines, label.startswith("seen"), label)
+        unseen = [r for label, _, r in rows if label.startswith("unseen")]
+        said_answers = set(line.split("= ")[1] for line in lines)
+        self.assertEqual(len(unseen), 200)
+        self.assertGreater(sum(1 for r in unseen if r not in said_answers), 20)   # numerals she will not have heard
+
     def test_labels_are_distinct(self):
         labels = [r[0] for r in lp.rows()]
         self.assertEqual(len(labels), len(set(labels)))

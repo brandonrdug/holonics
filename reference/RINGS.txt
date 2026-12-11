@@ -5,10 +5,12 @@ rings nearest=1,1,3,2,1,5,2,2
 counters heard=8000 kept=0-1@4096,2-3@4096
 counters tilts=65456 6761 118443 4173 168954 6389 3716 5608 | 89876 154284 58134 760 10478 120312 70483 104239 | 31794 391 23606 215410 40256 47180 119490 71043 | 89876 154284 58134 760 10478 120312 70483 104239 | 31794 391 23606 215410 40256 47180 119490 71043 | 89876 154284 58134 760 10478 120312 70483 104239 | 65456 6761 118443 4173 168954 6389 3716 5608
 counters word heard=16020 letters=0-1,2-3 let_go=29 taken_back=27 seen_through=7 alone=4 open=2 let_go_at=9,9 agree=11134/11925
-steps heard=7720 tried=569 dead=505 kept=8-7@128(stretches=30 labels=11 equations=15 foretold=15),8-7-6@256(stretches=30 labels=11 equations=20 foretold=10)
+steps heard=7720 tried=2016 dead=1779 kept=8-7-6@256(labels=11 equations=20 foretold=10),8-7-6:places@256(labels=11 equations=16 foretold=14),8-7@256(labels=11 equations=20 foretold=10),8-7:places@256(labels=11 equations=16 foretold=14)
 steps worth=0,1,2,3,4,5
 steps wrote said=30/30 unsaid=6/6
-steps both heard=15400 tried=765 dead=712 kept=8-7-6@512(stretches=30 labels=11 equations=20 foretold=10),8-7-9@512(stretches=30 labels=11 equations=20 foretold=10)
+steps both heard=15400 tried=3088 dead=2899 kept=8-7-6@512(labels=11 equations=20 foretold=10),8-7-6:places@512(labels=11 equations=16 foretold=14),8-7-9@512(labels=11 equations=20 foretold=10)
 steps both mark=6 forth=0,1,2,3,4,5 back=0,None,None,None,None,None
 steps both mark=9 forth=0,None,None,None,None,None back=0,1,2,3,4,5
 steps both wrote plus said=30/30 unsaid=6/6 minus said=30/30 unsaid=6/6
+steps places heard=1421 said=155 tried=2395 dead=1427 kept=8-7-6@512(labels=27 equations=46 foretold=100),8-7-6:places@512(labels=27 equations=32 foretold=114),7-6-1@1024(labels=30 equations=68 foretold=47),7-6-8:turn1@1024(labels=10 equations=31 foretold=19),7-6-8:turn3@1024(labels=10 equations=30 foretold=20),8-7-6:turn1@1024(labels=18 equations=33 foretold=60),8-7-6:turn3@1024(labels=8 equations=27 foretold=20),8-7-6:turn4@1024(labels=9 equations=28 foretold=24)
+steps places wrote unsaid=118/120 (answers never heard: 63)

@@ -5,7 +5,7 @@
     python3 tools/logic_panel.py read WRITTEN.tsv
     python3 tools/logic_panel.py world FILE
     python3 tools/logic_panel.py cut FILE FROM ROWS OUT.tsv
-    python3 tools/logic_panel.py school REPS WORLD.txt OUT.tsv [OPS]
+    python3 tools/logic_panel.py school REPS WORLD.txt OUT.tsv [OPS [TOP ONE_IN]]
 
 Prose can be read by how it wanders. Arithmetic and code cannot: after `7 * 3 = ` one continuation is right, and after
 `foo(bar(1, 2` what was opened has to be closed, innermost first. Whether she holds such a convention is read here, a row a
@@ -37,7 +37,10 @@ over 5: the same pairs either way round, and every answer still heard from other
 `seen` for the 84 she heard and `unseen` for the 16 she did not. A table of what she heard gets every seen row and no unseen
 row but by chance; the rule gets all. OPS (`+` unless given, any of `+-*`) says which operations the school holds, their
 lines taken in turn; the kinds are then `seen+`, `unseen+`, `seen-` and so on. A difference below nought is written with a
-minus. Products are of 1 to 9: nought times anything is nought, which is no step along a line.
+minus. Products are of 1 to 9: nought times anything is nought, which is no step along a line. With TOP and ONE_IN the
+numbers run below TOP and one pair in ONE_IN is said (those where 7 a + 13 b + a b leaves 3 over it); the panel then asks
+some 200 of the pairs said and some 200 of the pairs never said, taken evenly. Most answers of the unsaid are then numerals
+she has never heard, to be built from their digits.
 
 An exterior receipt: nothing in the machine consumes it. The kinds:
 
@@ -203,11 +206,12 @@ def answer(a, op, b):
     return a + b if op == "+" else a - b if op == "-" else a * b
 
 
-def school(reps, ops="+"):
+def school(reps, ops="+", top=10, one_in=0):
     """The school's world and its panel: see the module's words. The orders step through the heard pairs by a number that
     shares no factor with their count."""
-    digits = {op: range(1, 10) if op == "*" else range(10) for op in ops}
-    heard = {op: [(a, b) for a in digits[op] for b in digits[op] if not kept_back(a, b)] for op in ops}
+    digits = {op: range(1, top) if op == "*" else range(top) for op in ops}
+    back = (lambda a, b: (7 * a + 13 * b + a * b) % one_in != 3) if one_in else kept_back
+    heard = {op: [(a, b) for a in digits[op] for b in digits[op] if not back(a, b)] for op in ops}
     world = []
     for r in range(reps):
         for i in range(max(len(h) for h in heard.values())):
@@ -221,9 +225,10 @@ def school(reps, ops="+"):
     tag = (lambda op: op) if len(ops) > 1 else (lambda op: "")
     rows = []
     for op in ops:
-        rows += [("seen%s:%d" % (tag(op), i), "%d %s %d = " % (a, op, b), str(answer(a, op, b))) for i, (a, b) in enumerate(heard[op])]
-        rows += [("unseen%s:%d" % (tag(op), i), "%d %s %d = " % (a, op, b), str(answer(a, op, b)))
-                 for i, (a, b) in enumerate((a, b) for a in digits[op] for b in digits[op] if kept_back(a, b))]
+        unheard = [(a, b) for a in digits[op] for b in digits[op] if back(a, b)]
+        for kind, pairs in (("seen", heard[op]), ("unseen", unheard)):
+            asked = pairs[::max(len(pairs) // 200, 1)][:200] if one_in else pairs
+            rows += [("%s%s:%d" % (kind, tag(op), i), "%d %s %d = " % (a, op, b), str(answer(a, op, b))) for i, (a, b) in enumerate(asked)]
     return "".join(world), rows
 
 
@@ -272,8 +277,8 @@ def main(argv):
             for label, prompt, reference in cut(text[text.find("\n") + 1:], int(argv[3])):
                 f.write("%s\t%s\t%s\n" % (label, prompt, reference))
         return 0
-    if len(argv) in (4, 5) and argv[0] == "school":
-        world_text, rows_ = school(int(argv[1]), argv[4] if len(argv) == 5 else "+")
+    if len(argv) in (4, 5, 7) and argv[0] == "school":
+        world_text, rows_ = school(int(argv[1]), argv[4] if len(argv) > 4 else "+", *[int(x) for x in argv[5:7]])
         with open(argv[2], "w", encoding="utf-8") as f:
             f.write(world_text)
         with open(argv[3], "w", encoding="utf-8") as f:

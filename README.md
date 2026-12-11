@@ -88,11 +88,12 @@ This section is the one place the state is kept; it is rewritten in place.
   letters write 76 of the 84 sums she heard and none of the 16 she did not: a context recalls and does not add. Adding is a
   state on a line that every kind steps by an amount of its own (a counter is two kinds stepping one each way), and the
   steps are solved: kinds are tried as the one that rests the state, the one after which the world says where it is, and
-  a mark that says which line; each stretch between rests is an equation, and a try is kept by what it foretold. Every
-  octet a kind and nothing told, in a school of sums, differences and products together she keeps a try under each sign,
-  finds the digits' worth, that a minus turns a step round and that a product's line has the primes for directions, and
-  writes all 16 unsaid sums, all 16 unsaid differences and the 4 unsaid products of 12 whose answer she has heard (her
-  letters alone: none). Only in a school: a numeral is not yet built from its digits, and in prose a reveal is rare.
+  a mark that says which line; a kind's step is by its place, so a numeral is the sum of its digits' steps; each stretch
+  between rests is an equation, and a try is kept by what it foretold. Every octet a kind and nothing told: of the sums of
+  numbers below 100 she hears 335 of the 10,000 and writes 199 of 200 unsaid ones, 108 of them with an answer she never
+  heard; with differences in the same world 144 of 200 of those, below nought too; of one-digit products the 4 unsaid of
+  12 whose answer she has heard. Her letters alone write none. Only in a school: in prose a reveal is rare, and a product
+  of longer numbers is not a step along a line.
 - **Her sound** is judged by ear, and has failed it twice on December 11: first as loudness shaped like speech over a steady
   noise, then, with bores, as whispers with bare tones through them. The parts, in [`programs/waves.c`](programs/waves.c): the
   hold of text in a tower over what the line did not foresee (28 classes of 64 samples, 29 of 8 of those, 7 of 8 again); a

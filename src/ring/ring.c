@@ -582,141 +582,172 @@ static void reduced(const Try *t, Vector *v) { /* what is left of v when every e
     }
 }
 
-static size_t named(const Try *t, const Vector *history) { /* the label at a history's place, or NONE */
-    Vector left = vector_copy(history);
-    reduced(t, &left);
-    size_t at = NONE;
-    for (size_t j = 0; j < t->n_left && at == NONE; j++)
-        if (vector_same(&t->left_of[j], &left)) at = j;
-    vector_free(&left);
-    return at;
+size_t steps_column(const Steps *s, size_t place, size_t segment, size_t kind) { return (place * STEP_SEGMENTS + segment) * s->kinds + kind; }
+
+/* A history: each kind at its place from the right, the kinds after the mark (where the try has one) in a segment of their own.
+ * False where the try has a mark and the history does not hold it. */
+static bool history_of(const Steps *s, const size_t *sym, size_t n, size_t mark, Vector *h) {
+    size_t at = mark == s->kinds ? n : 0;
+    *h = (Vector){0};
+    while (at < n && sym[at] != mark) at++;
+    if (mark != s->kinds && at == n) return false;
+    for (size_t i = 0; i < n; i++)
+        if (i != at) vector_add(h, i < at ? steps_column(s, (at < n ? at : n) - 1 - i, STEP_BEFORE, sym[i]) : steps_column(s, n - 1 - i, STEP_AFTER, sym[i]), 1);
+    return true;
+}
+
+/* A label taken from v, as the try reads it: whole (its number j among the labels heard), or each kind at its place from the
+ * right, the kinds before and after the try's turn (where the label holds it) in segments of their own. */
+static void label_less(const Steps *s, const Try *t, const size_t *label, size_t n, size_t j, Vector *v) {
+    if (t->read == READ_WHOLE) {
+        vector_add(v, steps_column(s, j, LABEL_WHOLE, 0), FIELD - 1);
+        return;
+    }
+    size_t at = n;
+    if (t->read >= READ_TURNED)
+        for (at = 0; at < n && label[at] != t->read - READ_TURNED;) at++;
+    for (size_t i = 0; i < n; i++) {
+        if (i == at) continue;
+        size_t col = at == n ? steps_column(s, n - 1 - i, LABEL_PLAIN, label[i])
+                             : i < at ? steps_column(s, at - 1 - i, LABEL_UNTURNED, label[i]) : steps_column(s, n - 1 - i, LABEL_TURNED, label[i]);
+        vector_add(v, col, FIELD - 1);
+    }
 }
 
 static void try_dies(Steps *s, Try *t) {
     if (t->dead) return;
-    for (size_t i = 0; i < t->n_passages; i++) free(t->passage[i].sym);
     for (size_t j = 0; j < t->n_labels; j++) free(t->label[j]);
-    for (size_t j = 0; j < t->n_left; j++) vector_free(&t->left_of[j]);
     for (size_t r = 0; r < t->n_rows; r++) vector_free(&t->row[r]);
-    free(t->passage), free(t->label), free(t->label_n), free(t->left_of), free(t->row);
-    size_t rest = t->rest, reveal = t->reveal, mark = t->mark;
-    *t = (Try){.rest = rest, .reveal = reveal, .mark = mark, .dead = true};
-    s->n_dead++;
+    free(t->label), free(t->label_n), free(t->row), free(t->asked), free(t->answer);
+    size_t rest = t->rest, reveal = t->reveal, mark = t->mark, read = t->read;
+    *t = (Try){.rest = rest, .reveal = reveal, .mark = mark, .read = read, .dead = true};
+    s->n_dead++, s->pair[rest * s->kinds + reveal].live--;
 }
 
-/* A history: how many of each kind, the kinds after the mark (where the try has one) in columns of their own. False where the
- * try has a mark and the history does not hold it. */
-static bool history_of(const size_t *sym, size_t n, size_t kinds, size_t mark, Vector *h) {
-    size_t at = mark == kinds ? n : 0;
-    *h = (Vector){0};
-    while (at < n && sym[at] != mark) at++;
-    if (mark != kinds && at == n) return false;
-    for (size_t i = 0; i < n; i++)
-        if (i != at) vector_add(h, i < at ? sym[i] : kinds + sym[i], 1);
-    return true;
+static bool sound(const Steps *s, const Try *t) { /* no two labels heard at one place */
+    Vector *left = nought(t->n_labels ? t->n_labels : 1, sizeof *left);
+    bool apart = true;
+    for (size_t j = 0; j < t->n_labels; j++) {
+        label_less(s, t, t->label[j], t->label_n[j], j, &left[j]), reduced(t, &left[j]);
+        for (size_t i = 0; i < j && apart; i++) apart = !vector_same(&left[i], &left[j]);
+    }
+    for (size_t j = 0; j < t->n_labels; j++) vector_free(&left[j]);
+    free(left);
+    return apart;
 }
 
-static void learn(Steps *s, Try *t, const Vector *history, const size_t *label, size_t n) {
-    size_t j = 0;
+static void learn(Steps *s, size_t which, const Vector *history, const size_t *label, size_t n) {
+    Try *t = &s->tries[which];
+    size_t j = 0, bound = hold_places(s->heard);
     while (j < t->n_labels && !(t->label_n[j] == n && !memcmp(t->label[j], label, n * sizeof *label))) j++;
     if (j == t->n_labels) {
         t->label = room_for(t->label, &t->labels_cap, j + 1, sizeof *t->label);
         t->label_n = resized(t->label_n, t->labels_cap, sizeof *t->label_n);
         t->label[j] = nought(n ? n : 1, sizeof *label), memcpy(t->label[j], label, n * sizeof *label), t->label_n[j] = n, t->n_labels++;
     }
-    size_t said = named(t, history);
-    if (said == j) {
-        t->foretold++; /* the steps said this label before it was heard */
-        return;
-    }
-    if (said != NONE) {
-        try_dies(s, t); /* one place, two labels */
-        return;
-    }
     Vector v = vector_copy(history);
-    vector_add(&v, s->kinds + s->kinds + j, FIELD - 1);
-    reduced(t, &v);
+    label_less(s, t, label, n, j, &v), reduced(t, &v);
+    if (!v.n) {
+        t->foretold++; /* the equations heard already gave this one: the steps said its label before it was heard */
+        vector_free(&v);
+        return;
+    }
     span inverse = ring_inverse(v.term[0].val);
     for (size_t i = 0; i < v.n; i++) v.term[i].val = ring_times(v.term[i].val, inverse);
     size_t at = 0;
     while (at < t->n_rows && t->row[at].term[0].col < v.term[0].col) at++;
     t->row = room_for(t->row, &t->rows_cap, t->n_rows + 1, sizeof *t->row);
     memmove(t->row + at + 1, t->row + at, (t->n_rows - at) * sizeof *t->row);
-    t->row[at] = v, t->n_rows++;
-    for (size_t i = 0; i < t->n_left; i++) vector_free(&t->left_of[i]);
-    t->left_of = room_for(t->left_of, &t->left_cap, t->n_labels, sizeof *t->left_of);
-    for (size_t i = 0; i < t->n_labels; i++) t->left_of[i] = (Vector){0}, vector_push(&t->left_of[i], s->kinds + s->kinds + i, 1), reduced(t, &t->left_of[i]);
-    t->n_left = t->n_labels;
-    for (size_t a = 0; a < t->n_labels; a++)
-        for (size_t b = a + 1; b < t->n_labels; b++)
-            if (vector_same(&t->left_of[a], &t->left_of[b])) {
-                try_dies(s, t); /* two labels at one place */
-                return;
-            }
+    t->row[at] = v, t->n_rows++, t->answered = false;
+    if (t->n_rows > bound * bound || (t->kept_at && !sound(s, t))) try_dies(s, t);
 }
 
-static Way stretch_order(const Passage *a, size_t before, const size_t *sym, size_t n) { /* where a stretch lies from another */
-    if (a->before != before) return a->before < before ? BELOW : ABOVE;
+/* The place of the try of a rest, a reveal, a mark and a way of reading a label, made if new. */
+static size_t try_of(Steps *s, size_t z, size_t r, size_t m, size_t read) {
+    Reveals *pair = &s->pair[z * s->kinds + r];
+    size_t at = 0;
+    while (at < pair->n_tries && (s->tries[pair->tries[at]].mark < m || (s->tries[pair->tries[at]].mark == m && s->tries[pair->tries[at]].read < read))) at++;
+    if (at < pair->n_tries && s->tries[pair->tries[at]].mark == m && s->tries[pair->tries[at]].read == read) return pair->tries[at];
+    s->tries = room_for(s->tries, &s->tries_cap, s->n_tries + 1, sizeof *s->tries);
+    s->tries[s->n_tries] = (Try){.rest = z, .reveal = r, .mark = m, .read = read};
+    pair->tries = room_for(pair->tries, &pair->tries_cap, pair->n_tries + 1, sizeof *pair->tries);
+    memmove(pair->tries + at + 1, pair->tries + at, (pair->n_tries - at) * sizeof *pair->tries);
+    pair->tries[at] = s->n_tries, pair->n_tries++, pair->live++;
+    return s->n_tries++;
+}
+
+static Way passage_order(const Passage *a, const size_t *sym, size_t n) { /* where a stretch heard lies from another */
     if (a->n != n) return a->n < n ? BELOW : ABOVE;
     for (size_t i = 0; i < n; i++)
         if (a->sym[i] != sym[i]) return a->sym[i] < sym[i] ? BELOW : ABOVE;
     return SAME;
 }
 
-static size_t try_of(Steps *s, size_t z, size_t r, size_t m) { /* the place of the try of a rest, a reveal and a mark, made if new */
-    Marked *list = &s->marked[z * s->kinds + r];
-    size_t at = 0;
-    while (at < list->n && s->tries[list->at[at]].mark < m) at++;
-    if (at < list->n && s->tries[list->at[at]].mark == m) return list->at[at];
-    s->tries = room_for(s->tries, &s->tries_cap, s->n_tries + 1, sizeof *s->tries);
-    s->tries[s->n_tries] = (Try){.rest = z, .reveal = r, .mark = m};
-    list->at = room_for(list->at, &list->cap, list->n + 1, sizeof *list->at);
-    memmove(list->at + at + 1, list->at + at, (list->n - at) * sizeof *list->at);
-    list->at[at] = s->n_tries, list->n++;
-    return s->n_tries++;
+static void pair_ends(Steps *s, size_t z, size_t r) { /* a rest and a reveal are tried no more: their tries end */
+    Reveals *pair = &s->pair[z * s->kinds + r];
+    for (size_t q = 0; q < pair->n_tries; q++) try_dies(s, &s->tries[pair->tries[q]]);
+    for (size_t i = 0; i < pair->n_passages; i++) free(pair->passage[i].sym);
+    free(pair->passage), pair->passage = NULL, pair->n_passages = pair->passages_cap = 0, pair->dead = true;
 }
 
 /* A stretch between two of a rest kind: each kind in it is tried as the reveal, at its first place, with no mark and with each
- * kind before it as the mark. */
+ * kind before it as the mark, and with the label read each way. */
 static void stretch_heard(Steps *s, size_t z) {
-    size_t K = s->kinds, n = s->since_n[z], bound = hold_places(s->heard), *seg = s->since[z], *rest = nought(n, sizeof *rest);
+    size_t K = s->kinds, n = s->since_n[z], *seg = s->since[z], bound = hold_places(s->heard);
+    if (n > bound) return; /* a stretch longer than the places is passed over */
+    for (size_t i = 0; i < n; i++) { /* a kind heard twice in a stretch is no reveal of that rest */
+        bool first = true, again = false;
+        for (size_t q = 0; q < i && first; q++) first = seg[q] != seg[i];
+        for (size_t q = i + 1; q < n && first && !again; q++) again = seg[q] == seg[i];
+        if (first && again) pair_ends(s, z, seg[i]);
+    }
     for (size_t i = 0; i < n; i++) {
         bool first = true;
         for (size_t q = 0; q < i && first; q++) first = seg[q] != seg[i];
         if (!first) continue;
-        memcpy(rest, seg, i * sizeof *seg), memcpy(rest + i, seg + i + 1, (n - i - 1) * sizeof *seg);
+        Reveals *pair = &s->pair[z * K + seg[i]];
+        if (pair->dead || (pair->n_tries && !pair->live)) continue; /* or one whose tries have all died */
+        size_t lo = 0, hi = pair->n_passages;
+        bool known = false;
+        while (lo < hi && !known) { /* a stretch heard before says nothing new, and her contexts know it too */
+            size_t mid = lo + ((hi - lo) >> 1);
+            Way w = passage_order(&pair->passage[mid], seg, n);
+            if (w == SAME) known = true;
+            else if (w == BELOW) lo = mid + 1;
+            else hi = mid;
+        }
+        if (known) continue;
+        pair->passage = room_for(pair->passage, &pair->passages_cap, pair->n_passages + 1, sizeof *pair->passage);
+        memmove(pair->passage + lo + 1, pair->passage + lo, (pair->n_passages - lo) * sizeof *pair->passage);
+        pair->passage[lo] = (Passage){nought(n, sizeof *seg), n}, memcpy(pair->passage[lo].sym, seg, n * sizeof *seg), pair->n_passages++;
+        if (pair->n_passages > bound * bound) { /* past the places squared in stretches: some try of theirs must be foretelling */
+            bool foretells = false;
+            for (size_t q = 0; q < pair->n_tries && !foretells; q++) foretells = s->tries[pair->tries[q]].foretold > bound;
+            if (!foretells) {
+                pair_ends(s, z, seg[i]);
+                continue;
+            }
+        }
+        const size_t *label = seg + i + 1;
+        size_t ln = n - i - 1;
         for (size_t at = 0; at <= i; at++) { /* no mark, then each kind before the reveal at its first place */
             size_t m = at ? seg[at - 1] : K;
             first = true;
             for (size_t q = 0; at && q + 1 < at && first; q++) first = seg[q] != m;
             if (!first) continue;
-            size_t which = try_of(s, z, seg[i], m); /* found or made first: making one may move the tries */
-            Try *t = &s->tries[which];
-            if (t->dead) continue;
-            size_t lo = 0, hi = t->n_passages;
-            bool known = false;
-            while (lo < hi && !known) { /* a stretch heard before says nothing new, and her contexts know it too */
-                size_t mid = lo + ((hi - lo) >> 1);
-                Way w = stretch_order(&t->passage[mid], i, rest, n - 1);
-                if (w == SAME) known = true;
-                else if (w == BELOW) lo = mid + 1;
-                else hi = mid;
-            }
-            if (known) continue;
-            if (t->n_passages >= bound * bound) {
-                try_dies(s, t);
-                continue;
-            }
-            t->passage = room_for(t->passage, &t->passages_cap, t->n_passages + 1, sizeof *t->passage);
-            memmove(t->passage + lo + 1, t->passage + lo, (t->n_passages - lo) * sizeof *t->passage);
-            t->passage[lo] = (Passage){nought(n, sizeof *seg), i, n - 1}, memcpy(t->passage[lo].sym, rest, (n - 1) * sizeof *seg), t->n_passages++;
             Vector history;
-            (void)history_of(seg, i, K, m, &history);
-            learn(s, t, &history, seg + i + 1, n - i - 1);
+            (void)history_of(s, seg, i, m, &history);
+            for (size_t way = 0; way < READ_TURNED + ln; way++) { /* whole, by its places, then turned at each kind of the label */
+                size_t read = way < READ_TURNED ? way : READ_TURNED + label[way - READ_TURNED];
+                first = true;
+                for (size_t q = 0; way >= READ_TURNED && q + READ_TURNED < way && first; q++) first = label[q] != label[way - READ_TURNED];
+                if (!first) continue;
+                size_t which = try_of(s, z, seg[i], m, read); /* found or made first: making one may move the tries */
+                if (!s->tries[which].dead) learn(s, which, &history, label, ln);
+            }
             vector_free(&history);
         }
     }
-    free(rest);
 }
 
 void steps_init(Steps *s, size_t kinds) {
@@ -724,14 +755,17 @@ void steps_init(Steps *s, size_t kinds) {
     s->kinds = kinds, s->count = nought(kinds, sizeof *s->count);
     s->since = nought(kinds, sizeof *s->since), s->since_n = nought(kinds + kinds, sizeof *s->since_n), s->since_cap = s->since_n + kinds;
     s->open = nought(kinds + kinds, sizeof *s->open), s->rest_dead = s->open + kinds;
-    s->marked = nought(hold_product(kinds, kinds, "the pairs of kinds"), sizeof *s->marked);
+    s->pair = nought(hold_product(kinds, kinds, "the pairs of kinds"), sizeof *s->pair);
 }
 
 void steps_free(Steps *s) {
     for (size_t i = 0; i < s->n_tries; i++) try_dies(s, &s->tries[i]);
     for (size_t z = 0; z < s->kinds; z++) free(s->since[z]);
-    for (size_t at = 0; at < s->kinds * s->kinds; at++) free(s->marked[at].at);
-    free(s->count), free(s->since), free(s->since_n), free(s->open), free(s->tries), free(s->marked), free(s->kept), free(s->line);
+    for (size_t at = 0; at < s->kinds * s->kinds; at++) {
+        for (size_t i = 0; i < s->pair[at].n_passages; i++) free(s->pair[at].passage[i].sym);
+        free(s->pair[at].passage), free(s->pair[at].tries);
+    }
+    free(s->count), free(s->since), free(s->since_n), free(s->open), free(s->tries), free(s->pair), free(s->kept), free(s->line);
     memset(s, 0, sizeof *s);
 }
 
@@ -760,12 +794,11 @@ void steps_hear(Steps *s, size_t sym) {
         } else if (s->open[z]) {
             s->since[z] = room_for(s->since[z], &s->since_cap[z], s->since_n[z] + 1, sizeof **s->since);
             s->since[z][s->since_n[z]++] = sym;
-            if (s->since_n[z] <= bound) continue;
+            if (s->since_n[z] <= bound * bound) continue;
             s->open[z] = false;
             if (s->count[z] < bound * bound) continue;
             s->rest_dead[z] = true; /* heard often enough to say: it is no rest */
-            for (size_t r = 0; r < K; r++)
-                for (size_t q = 0; q < s->marked[z * K + r].n; q++) try_dies(s, &s->tries[s->marked[z * K + r].at[q]]);
+            for (size_t r = 0; r < K; r++) pair_ends(s, z, r);
         }
     }
     size_t left = 0;
@@ -774,33 +807,93 @@ void steps_hear(Steps *s, size_t sym) {
     s->n_kept = left;
     if (s->heard & (s->heard - 1)) return;
     for (size_t at = 0; at < K * K; at++) /* what she has heard has doubled: the tries are weighed */
-        for (size_t q = 0; q < s->marked[at].n; q++) {
-            Try *t = &s->tries[s->marked[at].at[q]];
+        for (size_t q = 0; q < s->pair[at].n_tries; q++) {
+            Try *t = &s->tries[s->pair[at].tries[q]];
             if (t->dead || t->kept_at || t->n_labels < 1 + 1) continue;
-            size_t name = (hold_places(K * (K - 1)) + (t->mark < K ? hold_places(K) : 0) + hold_places(s->heard)) << HOLD_FRACTION;
+            size_t name = (hold_places(K * (K - 1)) + (t->mark < K ? hold_places(K) : 0) + hold_places(K + 1 + 1) + hold_places(s->heard)) << HOLD_FRACTION;
             if (hold_product(t->foretold, hold_lg(t->n_labels), "what a try foretold") <= name) continue;
+            if (!sound(s, t)) {
+                try_dies(s, t);
+                continue;
+            }
             t->kept_at = s->heard;
             s->kept = room_for(s->kept, &s->kept_cap, s->n_kept + 1, sizeof *s->kept);
-            s->kept[s->n_kept++] = s->marked[at].at[q];
+            s->kept[s->n_kept++] = s->pair[at].tries[q];
         }
 }
 
+static bool brings_back(const Steps *s, const Try *t, const Vector *left, const size_t *label, size_t n, size_t j) {
+    Vector v = vector_copy(left); /* whether the label's steps are what is left of the history */
+    label_less(s, t, label, n, j, &v), reduced(t, &v);
+    bool nothing = !v.n;
+    vector_free(&v);
+    return nothing;
+}
+
+/* The label whose steps are the history's, into the try's answer: one heard, or where labels are read by their places one built
+ * from the kinds heard at each place of a label of each length. False where there is none. */
+static bool named(const Steps *s, Try *t, const Vector *history) {
+    size_t bound = hold_places(s->heard), most = 0, tried = 0, cap = bound * bound * bound * bound;
+    Vector left = vector_copy(history);
+    reduced(t, &left);
+    bool found = false;
+    for (size_t j = 0; j < t->n_labels && !found; j++) {
+        if (!brings_back(s, t, &left, t->label[j], t->label_n[j], j)) continue;
+        t->answer = room_for(t->answer, &t->answer_cap, t->label_n[j] + 1, sizeof *t->answer);
+        memcpy(t->answer, t->label[j], t->label_n[j] * sizeof *t->answer), t->n_answer = t->label_n[j], found = true;
+    }
+    for (size_t j = 0; j < t->n_labels; j++) most = t->label_n[j] > most ? t->label_n[j] : most;
+    size_t *seen = nought((most + 1) * s->kinds, sizeof *seen), *n_seen = nought(most + 1 + most + 1 + most + 1, sizeof *n_seen);
+    size_t *which = n_seen + most + 1, *label = which + most + 1;
+    for (size_t n = 1; n <= most && !found && t->read != READ_WHOLE && tried <= cap; n++) {
+        memset(n_seen, 0, (most + 1) * sizeof *n_seen); /* the kinds heard at each place of a label this long, in the order heard */
+        for (size_t j = 0; j < t->n_labels; j++)
+            for (size_t at = 0; t->label_n[j] == n && at < n; at++) {
+                size_t k = 0;
+                while (k < n_seen[at] && seen[at * s->kinds + k] != t->label[j][at]) k++;
+                if (k == n_seen[at]) seen[at * s->kinds + n_seen[at]++] = t->label[j][at];
+            }
+        if (!n_seen[0]) continue;
+        memset(which, 0, n * sizeof *which);
+        for (bool more = true; more && !found;) { /* each label of this length: the last place turns fastest */
+            for (size_t at = 0; at < n; at++) label[at] = seen[at * s->kinds + which[at]];
+            if (++tried > cap) break;
+            if (brings_back(s, t, &left, label, n, 0)) {
+                t->answer = room_for(t->answer, &t->answer_cap, n + 1, sizeof *t->answer);
+                memcpy(t->answer, label, n * sizeof *label), t->n_answer = n, found = true;
+            }
+            size_t at = n;
+            while (at-- > 0 && which[at] + 1 == n_seen[at]) which[at] = 0;
+            if (at == NONE) more = false;
+            else which[at]++;
+        }
+    }
+    free(seen), free(n_seen), vector_free(&left);
+    return found;
+}
+
 /* Under a kept try, the kind its steps say comes next on the line since the last rest: NONE where they say nothing. */
-static size_t foretold(const Steps *s, const Try *t) {
+static size_t foretold(Steps *s, Try *t) {
     size_t from = 0, at = NONE;
     for (size_t i = s->n_line; i-- > 0 && !from;)
         if (s->line[i] == t->rest) from = i + 1;
     for (size_t i = from; i < s->n_line && at == NONE; i++)
         if (s->line[i] == t->reveal) at = i;
     if (at == NONE) return NONE;
-    Vector history;
-    size_t j = history_of(s->line + from, at - from, s->kinds, t->mark, &history) ? named(t, &history) : NONE, written = s->n_line - at - 1;
-    vector_free(&history);
-    if (j == NONE || written > t->label_n[j] || memcmp(t->label[j], s->line + at + 1, written * sizeof *s->line)) return NONE; /* or she has left the label */
-    return written < t->label_n[j] ? t->label[j][written] : t->rest;
+    size_t n = at - from, written = s->n_line - at - 1;
+    if (!t->answered || t->n_asked != n || memcmp(t->asked, s->line + from, n * sizeof *s->line)) { /* a history not the last named */
+        Vector history;
+        bool holds = history_of(s, s->line + from, n, t->mark, &history);
+        t->asked = room_for(t->asked, &t->asked_cap, n + 1, sizeof *t->asked);
+        memcpy(t->asked, s->line + from, n * sizeof *s->line), t->n_asked = n, t->answered = true;
+        t->has_answer = holds && named(s, t, &history);
+        vector_free(&history);
+    }
+    if (!t->has_answer || written > t->n_answer || memcmp(t->answer, s->line + at + 1, written * sizeof *s->line)) return NONE; /* or she has left the label */
+    return written < t->n_answer ? t->answer[written] : t->rest;
 }
 
-size_t steps_said(const Steps *s) {
+size_t steps_said(Steps *s) {
     size_t said = NONE;
     for (size_t k = 0; k < s->n_kept; k++) {
         size_t y = foretold(s, &s->tries[s->kept[k]]);
@@ -811,19 +904,19 @@ size_t steps_said(const Steps *s) {
     return said;
 }
 
-void steps_tilts(const Steps *s, size_t *tilt) {
+void steps_tilts(Steps *s, size_t *tilt) {
     size_t said = steps_said(s);
     for (size_t x = 0; x < s->kinds; x++) tilt[x] = said == NONE || x == said ? (size_t)1 << HOLD_FRACTION : 0;
 }
 
-size_t steps_worth(const Steps *s, size_t kept, size_t kind, size_t unit, size_t nought_kind, bool after, bool back) {
+size_t steps_worth(const Steps *s, size_t kept, size_t col, size_t unit, size_t nought_col, bool back) {
     const Try *t = &s->tries[s->kept[kept]];
-    size_t bound = hold_places(s->heard), base = after ? s->kinds : 0;
+    size_t bound = hold_places(s->heard), own = col - col % s->kinds + nought_col % s->kinds;
     span way = back ? FIELD - 1 : 1;
     for (size_t w = 0; w < bound * bound; w++) {
         Vector v = {0};
-        vector_add(&v, base + kind, 1), vector_add(&v, base + nought_kind, FIELD - 1);
-        vector_add(&v, unit, ring_times(ring_closed(FIELD - w), way)), vector_add(&v, nought_kind, ring_times(w, way));
+        vector_add(&v, col, 1), vector_add(&v, own, FIELD - 1);
+        vector_add(&v, unit, ring_times(ring_closed(FIELD - w), way)), vector_add(&v, nought_col, ring_times(w, way));
         reduced(t, &v);
         bool nothing = !v.n;
         vector_free(&v);
