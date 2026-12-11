@@ -841,23 +841,36 @@ KERNEL simplex_moment_tops(MomentOps o) {
 }
 
 /* Lane v: a vertex laid again in fields packed anew, from those it was packed in (vq) into vx_to; lane e likewise an edge. */
+/* (Each record read whole before it is written, so a record keeping its words is laid again where it lies.) */
 KERNEL simplex_moment_vpack(MomentOps o) {
-    size_t v = thread_index();
+    size_t v = o.from + thread_index();
     if (v >= o.to) return;
     const size_t *r = at(o.vx) + v * o.vq.words;
-    size_t *w = at(o.vx_to) + v * o.vp.words;
+    size_t x[M_FIELDS], *w = at(o.vx_to) + v * o.vp.words;
+    for (size_t f = 0; f < M_FIELDS; f++) x[f] = field_off(&o.vq, r[o.vq.at[f]], f, may_be_none(f));
     for (size_t k = 0; k < o.vp.words; k++) w[k] = 0;
-    for (size_t f = 0; f < M_FIELDS; f++) w[o.vp.at[f]] = field_on(&o.vp, w[o.vp.at[f]], f, field_off(&o.vq, r[o.vq.at[f]], f, may_be_none(f)));
+    for (size_t f = 0; f < M_FIELDS; f++) w[o.vp.at[f]] = field_on(&o.vp, w[o.vp.at[f]], f, x[f]);
 }
 
 KERNEL simplex_moment_epack(MomentOps o) {
-    size_t e = thread_index();
+    size_t e = o.from + thread_index();
     if (e >= o.to) return;
     const size_t *r = at(o.ex) + e * o.eq.words;
-    size_t *w = at(o.ex_to) + e * o.ep.words;
+    size_t x[X_FIELDS], *w = at(o.ex_to) + e * o.ep.words;
+    for (size_t f = 0; f < X_FIELDS; f++) x[f] = field_off(&o.eq, r[o.eq.at[f]], f, false);
     for (size_t k = 0; k < o.ep.words; k++) w[k] = 0;
-    for (size_t f = 0; f < X_FIELDS; f++) /* a free room's link is let go with it: what does not fit is cut */
-        w[o.ep.at[f]] |= (field_off(&o.eq, r[o.eq.at[f]], f, false) & o.ep.mask[f]) << o.ep.shift[f];
+    for (size_t f = 0; f < X_FIELDS; f++) w[o.ep.at[f]] |= (x[f] & o.ep.mask[f]) << o.ep.shift[f]; /* a free room's link is let go
+                                                                                                * with it: what does not fit is cut */
+}
+
+/* Lane v: a vertex of a part brought back to the cores, its edges' and faces' runs gathered where the part's lie together. */
+KERNEL simplex_moment_stage(MomentOps o) {
+    size_t v = o.from + thread_index();
+    if (v >= o.to) return;
+    const size_t *at_ = at(o.stage_at) + ((v - o.from) << 1);
+    size_t e = V(v, M_EDGES), el = V(v, M_EDGE_LEN), f = V(v, M_FACES), fl = V(v, M_FACE_LEN), w = o.ep.words;
+    for (size_t k = 0; k < el * w; k++) at(o.stage_e)[at_[0] + k] = at(o.ex)[e * w + k];
+    for (size_t k = 0; k < fl; k++) at(o.stage_f)[at_[1] + k] = FC(f + k);
 }
 
 /* Lane c: a cell of the tubes' table laid again with rows as long as the moment's junctions need, the cell its row held there, or
@@ -940,6 +953,7 @@ CARD_RUN(simplex_moment_tops, MomentOps)
 CARD_RUN(simplex_moment_touched, MomentOps)
 CARD_RUN(simplex_moment_regrow, MomentOps)
 CARD_RUN(simplex_moment_vpack, MomentOps)
+CARD_RUN(simplex_moment_stage, MomentOps)
 CARD_RUN(simplex_moment_epack, MomentOps)
 CARD_RUN(simplex_moment_fblocks, MomentOps)
 CARD_RUN(simplex_moment_frank, MomentOps)
@@ -960,6 +974,7 @@ const CardLane moment_lanes[] = {
     {"simplex_moment_place", simplex_moment_place_lane}, {"simplex_moment_tops", simplex_moment_tops_lane},
     {"simplex_moment_touched", simplex_moment_touched_lane}, {"simplex_moment_regrow", simplex_moment_regrow_lane},
     {"simplex_moment_vpack", simplex_moment_vpack_lane}, {"simplex_moment_epack", simplex_moment_epack_lane},
+    {"simplex_moment_stage", simplex_moment_stage_lane},
     {"simplex_moment_fblocks", simplex_moment_fblocks_lane}, {"simplex_moment_frank", simplex_moment_frank_lane},
     {"simplex_moment_fcopy", simplex_moment_fcopy_lane}, {"simplex_moment_fmerge", simplex_moment_fmerge_lane},   {"simplex_moment_stretch", simplex_moment_stretch_lane},
     {NULL, NULL},

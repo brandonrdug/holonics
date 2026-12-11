@@ -307,6 +307,7 @@ static void run_free(const char *path, size_t n, size_t levels, size_t count, bo
             holarchy_moment(&h, m, place, sym);
         }
         size_t back = now_ms();
+        holarchy_heard(&h);
         if (card) holarchy_lay(&h, NULL);
         fprintf(stderr, "places=%zu heard in %zu ms, brought back in %zu ms\n", places, back - t0, now_ms() - back);
         free(place), free(sym);

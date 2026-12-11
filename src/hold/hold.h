@@ -49,7 +49,8 @@ typedef struct {
     size_t n_place, place_cap;
     size_t heard;                /* every place's units together */
     size_t *flat, n_flat, flat_cap, region; /* while the classes grow, each place's units in a region of its own, the places in
-                                             * order, the region the least power of two that holds the longest */
+                                             * order, the region as many of the longest stretch tried as hold the longest place */
+    size_t longest;              /* the most units a place has heard, as the classes last grew */
     size_t *lens, n_regions, lens_cap;      /* how many units each region holds */
     size_t n_sym;                /* every symbol heard is below it */
     size_t span;                 /* the stretch a class is held across: nought while no split pays */

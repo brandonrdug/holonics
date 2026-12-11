@@ -230,11 +230,12 @@ static const size_t *units_of(const Hold *h, size_t k, size_t *n) {
     return *n = k < h->n_place ? h->place[k].n : 0, k < h->n_place ? h->place[k].seq : NULL;
 }
 
-static void lay_flat(Hold *h) { /* each place's units in a region of its own, a stretch of every length never across two */
-    size_t places = h->n_place > h->here ? h->n_place : h->here + 1, longest = 0, n, q = 0;
+static void lay_flat(Hold *h) { /* each place's units in a region of its own, a stretch of every length tried never across two */
+    size_t places = h->n_place > h->here ? h->n_place : h->here + 1, longest = 0, n, q = 0, most = 1;
     for (size_t k = 0; k < places; k++)
         if (units_of(h, k, &n), n > longest) longest = n;
-    for (h->region = 1; h->region < longest;) h->region <<= 1;
+    while (most << 1 << 1 <= longest) most <<= 1; /* the longest stretch tried: some place holds two */
+    h->region = (longest + most - 1) / most * most, h->longest = longest; /* as many of those as the longest place needs */
     for (size_t k = 0; k < places; k++) q += (units_of(h, k, &n), n) != 0;
     h->n_regions = q, h->n_flat = hold_product(q, h->region, "the units laid out");
     h->flat = room_for(h->flat, &h->flat_cap, h->n_flat ? h->n_flat : 1, sizeof *h->flat);
@@ -480,8 +481,8 @@ void hold_card(Hold *h, Card *card) {
 static void grow(Hold *h) {
     lay_flat(h);
     size_t n = h->n_flat, best_span = 0, S = h->n_sym, n_spans = 0;
-    for (size_t span = 1 + 1; stretches(h, span, NULL) > 1; span <<= 1) n_spans++; /* a stretch of more than one unit, and two
-                                                                                     * stretches or more */
+    for (size_t span = 1 + 1; span << 1 <= h->longest; span <<= 1) n_spans++; /* a stretch of more than one unit, while some place
+                                                                               * holds two */
     Spans tried = {h, nought(n_spans ? n_spans : 1, sizeof(Leaves))};
     size_t slot = sizeof(size_t) + (sizeof(Lengths) << 1) + (sizeof(Ratio) << 1), sym = sizeof(Ratio) << 1 << 1 << 1;
     size_t need = hold_sum(hold_product(n, slot, "the growth's room"), hold_product(S, sym, "the growth's room"), "the growth's room");
@@ -540,8 +541,9 @@ static void grow(Hold *h) {
     }
     for (size_t r = 0; r + 1 < n_rows; r++) /* a class follows another within a place */
         if (rows[r] / per == rows[r + 1] / per) h->trans[of[rows[r]] * h->n_cls + of[rows[r + 1]]]++;
-    free(g), free(c), free(of), free(rows);
+    free(g), free(c), free(of), free(rows), free(h->flat);
     leaves_free(&best);
+    h->flat = NULL, h->flat_cap = h->n_flat = 0; /* the units laid out again as the classes next grow */
     room_given_back(); /* the growth's many rooms, freed, not kept from the rest of her */
 }
 

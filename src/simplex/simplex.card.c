@@ -69,8 +69,7 @@ KERNEL simplex_write_gather(WriteOps o) {
 
 static size_t tilt_of(WriteOps o, size_t p) { /* port p's tilt, weighed by its key's weight, to 2^-16 */
     size_t t = o.tilt ? at(o.tilt)[p] : (size_t)1 << (SPAN_PLACES >> 1 >> 1);
-    if (o.key && ckd_mul(&t, t, at(o.weight)[at(o.key)[p]])) CARD_STOP();
-    return o.key ? t >> (SPAN_PLACES >> 1 >> 1) : t;
+    return o.key ? simplex_weighed(t, at(o.weight)[at(o.key)[p]]) : t;
 }
 
 /* Each port's drive: its flow met by itself (its top half squared), or alone; with a tilt, their sum and the most tilt. */
