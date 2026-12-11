@@ -13,15 +13,66 @@
 #define OR(p, v) __atomic_fetch_or((p), (v), __ATOMIC_RELAXED)
 #define MAX(p, v) __atomic_fetch_max((p), (v), __ATOMIC_RELAXED)
 
-#define V(v, f) at(o.vx)[(v) * M_FIELDS + (f)]     /* a vertex's field */
-#define EP(e) at(o.ex)[(e) << 1]                   /* an edge's port */
-#define EC(e) at(o.ex)[((e) << 1) + 1]             /* and its count */
+#define V(v, f) vget(o, (v), (f))                  /* a vertex's field */
+#define EP(e) eget(o, (e), X_PORT)                 /* an edge's port */
+#define EC(e) eget(o, (e), X_COUNT)                /* and its count */
 #define FC(f) at(o.fx)[f]                          /* the vertex a face leads to */
 #define FP(f) V(FC(f), M_LAST)                     /* and so its port */
 #define ONCE(d) at(o.tally)[(d) << 1]              /* a depth's edges holding one count */
 #define TWICE(d) at(o.tally)[((d) << 1) + 1]       /* and two */
 
 static size_t *at(size_t a) { return (size_t *)a; }
+
+/* ---- records packed in their words: a field read, put, added to and swapped, each put an exchange of its word -------------- */
+
+static bool may_be_none(size_t f) { return f == M_LAST || f == M_ASKED || f == M_FACES_ASKED; }
+
+static size_t field_off(const Pack *p, size_t w, size_t f, bool none) {
+    size_t x = (w >> p->shift[f]) & p->mask[f];
+    return none && x == p->mask[f] ? NONE : x;
+}
+
+static size_t *vword(MomentOps o, size_t v, size_t f) { return at(o.vx) + v * o.vp.words + o.vp.at[f]; }
+static size_t *eword(MomentOps o, size_t e, size_t f) { return at(o.ex) + e * o.ep.words + o.ep.at[f]; }
+static size_t vget(MomentOps o, size_t v, size_t f) { return field_off(&o.vp, *vword(o, v, f), f, may_be_none(f)); }
+static size_t eget(MomentOps o, size_t e, size_t f) { return field_off(&o.ep, *eword(o, e, f), f, false); }
+
+static size_t field_on(const Pack *p, size_t w, size_t f, size_t x) { /* w with field f holding x */
+    if (x == NONE) x = p->mask[f];
+    else if (x >= p->mask[f]) CARD_STOP(); /* the field's places are laid wide enough before each moment */
+    return (w & ~(p->mask[f] << p->shift[f])) | x << p->shift[f];
+}
+
+static size_t vswap(MomentOps o, size_t v, size_t f, size_t x) { /* field f of v holding x; what it held */
+    size_t *w = vword(o, v, f), was = __atomic_load_n(w, __ATOMIC_RELAXED);
+    while (!__atomic_compare_exchange_n(w, &was, field_on(&o.vp, was, f, x), false, __ATOMIC_RELAXED, __ATOMIC_RELAXED)) {}
+    return field_off(&o.vp, was, f, may_be_none(f));
+}
+
+static void vput(MomentOps o, size_t v, size_t f, size_t x) { (void)vswap(o, v, f, x); }
+
+static size_t vadd(MomentOps o, size_t v, size_t f, size_t d) { /* d more in field f of v; what it held */
+    size_t was = (ADD(vword(o, v, f), d << o.vp.shift[f]) >> o.vp.shift[f]) & o.vp.mask[f];
+    if (was + d >= o.vp.mask[f]) CARD_STOP();
+    return was;
+}
+
+static size_t eadd(MomentOps o, size_t e, size_t f, size_t d) {
+    size_t was = (ADD(eword(o, e, f), d << o.ep.shift[f]) >> o.ep.shift[f]) & o.ep.mask[f];
+    if (was + d >= o.ep.mask[f]) CARD_STOP();
+    return was;
+}
+
+static void eput(MomentOps o, size_t e, size_t port, size_t count) { /* an edge its lane owns, laid whole */
+    size_t *r = at(o.ex) + e * o.ep.words;
+    for (size_t k = 0; k < o.ep.words; k++) r[k] = 0;
+    r[o.ep.at[X_PORT]] = field_on(&o.ep, r[o.ep.at[X_PORT]], X_PORT, port);
+    r[o.ep.at[X_COUNT]] = field_on(&o.ep, r[o.ep.at[X_COUNT]], X_COUNT, count);
+}
+
+static void ecopy(MomentOps o, size_t to, size_t from) {
+    for (size_t k = 0; k < o.ep.words; k++) at(o.ex)[to * o.ep.words + k] = at(o.ex)[from * o.ep.words + k];
+}
 
 static size_t plus(size_t a, size_t b) {
     size_t z;
@@ -71,7 +122,7 @@ static size_t *free_head(MomentOps o, bool faces, size_t room, size_t lane) { /*
 static size_t room_taken(MomentOps o, bool faces, size_t room, size_t lane) {
     size_t *head = free_head(o, faces, room, lane), h = __atomic_load_n(head, __ATOMIC_RELAXED);
     while (h != NONE)
-        if (__atomic_compare_exchange_n(head, &h, faces ? FC(h) : EP(h), false, __ATOMIC_RELAXED, __ATOMIC_RELAXED)) return h;
+        if (__atomic_compare_exchange_n(head, &h, faces ? FC(h) : at(o.ex)[h * o.ep.words], false, __ATOMIC_RELAXED, __ATOMIC_RELAXED)) return h;
     return ADD(&at(o.lists)[faces ? L_USED_F : L_USED_E], room);
 }
 
@@ -292,7 +343,7 @@ static bool is_port(MomentOps o, size_t v) {
 }
 
 static void born(MomentOps o, size_t v, size_t depth, size_t last) { /* a vertex in fresh room */
-    V(v, M_DEPTH) = depth, V(v, M_LAST) = last;
+    vput(o, v, M_DEPTH, depth), vput(o, v, M_LAST, last);
     MAX(&at(o.lists)[L_DEEPEST], depth);
 }
 
@@ -302,8 +353,8 @@ static size_t place_of(MomentOps o, size_t i) { return at(o.y)[o.places + i]; } 
 KERNEL simplex_moment_fresh(MomentOps o) {
     size_t v = o.from + thread_index();
     if (v >= o.to) return;
-    for (size_t f = 0; f < M_FIELDS; f++) V(v, f) = 0;
-    V(v, M_ASKED) = NONE, V(v, M_FACES_ASKED) = NONE;
+    for (size_t k = 0; k < o.vp.words; k++) at(o.vx)[v * o.vp.words + k] = 0;
+    vput(o, v, M_ASKED, NONE), vput(o, v, M_FACES_ASKED, NONE);
 }
 
 static Deal *deal_at(MomentOps o, size_t b) { return (Deal *)at(o.deal) + b; }
@@ -496,12 +547,12 @@ static void touch(MomentOps o, size_t v) { /* v's counts changed: its tube's row
 }
 
 static void count_one(MomentOps o, size_t v, size_t e) {
-    size_t c = ADD(&EC(e), 1), dep = V(v, M_DEPTH);
+    size_t c = eadd(o, e, X_COUNT, 1), dep = V(v, M_DEPTH);
     if (c == 1) SUB(&ONCE(dep), 1);
     if (c == 1 + 1) SUB(&TWICE(dep), 1);
     if (c + 1 == 1) ADD(&ONCE(dep), 1);
     if (c + 1 == 1 + 1) ADD(&TWICE(dep), 1);
-    ADD(&V(v, M_N), 1);
+    (void)vadd(o, v, M_N, 1);
     if (v == o.ground)
         for (size_t j = e - V(v, M_EDGES) + 1, len = V(v, M_EDGE_LEN); j <= len; j += j & (~j + 1)) ADD(&at(o.gsums)[j - 1], 1);
     touch(o, v);
@@ -510,7 +561,7 @@ static void count_one(MomentOps o, size_t v, size_t e) {
 static void ask_edge(MomentOps o, size_t v, size_t y, size_t i) { /* an edge v -> y asked for by lane i, listed at v */
     size_t r = ADD(&at(o.lists)[L_REQ], 1);
     at(o.rv)[r] = v, at(o.ry)[r] = y, at(o.rp)[r] = i;
-    if ((at(o.next)[r] = SWAP(&V(v, M_ASKED), r)) == NONE) etouch(o)[ADD(&at(o.lists)[L_ETOUCH], 1)] = v;
+    if ((at(o.next)[r] = vswap(o, v, M_ASKED, r)) == NONE) etouch(o)[ADD(&at(o.lists)[L_ETOUCH], 1)] = v;
 }
 
 /* Lane i's changes on what was there: the tubes' credits, a count on each edge that was, an edge asked for where none was, a face
@@ -540,7 +591,7 @@ KERNEL simplex_moment_count(MomentOps o) {
         else ask_edge(o, v, y, i), has[k] = 0;
     }
     size_t u0 = at(o.u0)[i];
-    if (u0 != NONE && (at(o.fnext)[i] = SWAP(&V(u0, M_FACES_ASKED), i)) == NONE) ftouch(o)[ADD(&at(o.lists)[L_FTOUCH], 1)] = u0;
+    if (u0 != NONE && (at(o.fnext)[i] = vswap(o, u0, M_FACES_ASKED, i)) == NONE) ftouch(o)[ADD(&at(o.lists)[L_FTOUCH], 1)] = u0;
 }
 
 /* Lane (i, k): lane i's port moves its place's stretch k on, as the moment ends; the oldest it held let go once it is full. */
@@ -670,7 +721,7 @@ static void faces_in(MomentOps o, size_t t) {
         f[FA_NEW] = room_taken(o, true, room_of(len + r), t);
         if (len) room_let_go(o, true, off, room_held(len));
     }
-    V(u0, M_FACES) = f[FA_NEW], V(u0, M_FACE_LEN) = len + r;
+    vput(o, u0, M_FACES, f[FA_NEW]), vput(o, u0, M_FACE_LEN, len + r);
 }
 
 static const size_t *face_of(MomentOps o, size_t c, size_t *t) { /* the vertex asked for faces whose lanes hold lane c */
@@ -726,16 +777,16 @@ static void edges_in(MomentOps o, size_t t) {
     size_t v = etouch(o)[t], len = V(v, M_EDGE_LEN), off = V(v, M_EDGES), k = asked_edges(o, v);
     if (len + k > room_held(len)) {
         size_t moved = room_taken(o, false, room_of(len + k), t);
-        for (size_t j = 0; j < len; j++) EP(moved + j) = EP(off + j), EC(moved + j) = EC(off + j);
+        for (size_t j = 0; j < len; j++) ecopy(o, moved + j, off + j);
         if (len) room_let_go(o, false, off, room_held(len));
-        V(v, M_EDGES) = off = moved;
+        vput(o, v, M_EDGES, off = moved);
     }
     if (v != o.ground) {
-        V(v, M_EDGE_LEN) = len + k; /* each first ask places its edge (simplex_moment_place) */
+        vput(o, v, M_EDGE_LEN, len + k); /* each first ask places its edge (simplex_moment_place) */
         return;
     }
     for (size_t made = 0; made < k; made++) {
-        EP(off + len) = len, EC(off + len) = 0, V(v, M_EDGE_LEN) = ++len;
+        eput(o, off + len, len, 0), vput(o, v, M_EDGE_LEN, ++len);
         at(o.gsums)[len - 1] = ground_before(o, len - 1) - ground_before(o, len - (len & (~len + 1)));
     }
 }
@@ -757,7 +808,7 @@ KERNEL simplex_moment_place(MomentOps o) {
         if (at(o.rp)[b] != NONE) k++, at_ += at(o.rp)[b] < at(o.rp)[a];
     size_t e = V(v, M_EDGES) + V(v, M_EDGE_LEN) - k + at_;
     at(o.re)[r] = e;
-    if (a == r) EP(e) = at(o.ry)[r], EC(e) = 0;
+    if (a == r) eput(o, e, at(o.ry)[r], 0);
 }
 
 /* The vertices asked of: their new edges, then their new faces. */
@@ -784,8 +835,29 @@ KERNEL simplex_moment_tops(MomentOps o) {
         if ((t -= lanes) >= at(o.lists)[L_REQ]) return;
         v = at(o.rv)[t], j = at(o.re)[t] - V(v, M_EDGES);
     }
-    size_t *top = &V(v, M_TOP), was = __atomic_load_n(top, __ATOMIC_RELAXED);
-    while (above(o, v, j, was) && !__atomic_compare_exchange_n(top, &was, j, false, __ATOMIC_RELAXED, __ATOMIC_RELAXED)) {}
+    size_t *w = vword(o, v, M_TOP), was = __atomic_load_n(w, __ATOMIC_RELAXED);
+    while (above(o, v, j, field_off(&o.vp, was, M_TOP, false)) &&
+           !__atomic_compare_exchange_n(w, &was, field_on(&o.vp, was, M_TOP, j), false, __ATOMIC_RELAXED, __ATOMIC_RELAXED)) {}
+}
+
+/* Lane v: a vertex laid again in fields packed anew, from those it was packed in (vq) into vx_to; lane e likewise an edge. */
+KERNEL simplex_moment_vpack(MomentOps o) {
+    size_t v = thread_index();
+    if (v >= o.to) return;
+    const size_t *r = at(o.vx) + v * o.vq.words;
+    size_t *w = at(o.vx_to) + v * o.vp.words;
+    for (size_t k = 0; k < o.vp.words; k++) w[k] = 0;
+    for (size_t f = 0; f < M_FIELDS; f++) w[o.vp.at[f]] = field_on(&o.vp, w[o.vp.at[f]], f, field_off(&o.vq, r[o.vq.at[f]], f, may_be_none(f)));
+}
+
+KERNEL simplex_moment_epack(MomentOps o) {
+    size_t e = thread_index();
+    if (e >= o.to) return;
+    const size_t *r = at(o.ex) + e * o.eq.words;
+    size_t *w = at(o.ex_to) + e * o.ep.words;
+    for (size_t k = 0; k < o.ep.words; k++) w[k] = 0;
+    for (size_t f = 0; f < X_FIELDS; f++) /* a free room's link is let go with it: what does not fit is cut */
+        w[o.ep.at[f]] |= (field_off(&o.eq, r[o.eq.at[f]], f, false) & o.ep.mask[f]) << o.ep.shift[f];
 }
 
 /* Lane c: a cell of the tubes' table laid again with rows as long as the moment's junctions need, the cell its row held there, or
@@ -840,11 +912,11 @@ KERNEL simplex_moment_move(MomentOps o) {
         const size_t *f = at(o.freed) + times(t, 1 + 1 + 1);
         size_t next = SWAP(free_head(o, f[1 + 1], f[1], t), f[0]);
         if (f[1 + 1]) FC(f[0]) = next;
-        else EP(f[0]) = next;
+        else at(o.ex)[f[0] * o.ep.words] = next;
     }
     if (!t) at(o.lists)[L_CHUNKS] = 0; /* for the next moment's path */
-    if (t < at(o.lists)[L_FTOUCH]) V(ftouch(o)[t], M_FACES_ASKED) = NONE;
-    if (t < at(o.lists)[L_REQ]) count_one(o, at(o.rv)[t], at(o.re)[t]), V(at(o.rv)[t], M_ASKED) = NONE;
+    if (t < at(o.lists)[L_FTOUCH]) vput(o, ftouch(o)[t], M_FACES_ASKED, NONE);
+    if (t < at(o.lists)[L_REQ]) count_one(o, at(o.rv)[t], at(o.re)[t]), vput(o, at(o.rv)[t], M_ASKED, NONE);
     if (t < o.places) move(o, t);
 }
 
@@ -867,6 +939,8 @@ CARD_RUN(simplex_moment_place, MomentOps)
 CARD_RUN(simplex_moment_tops, MomentOps)
 CARD_RUN(simplex_moment_touched, MomentOps)
 CARD_RUN(simplex_moment_regrow, MomentOps)
+CARD_RUN(simplex_moment_vpack, MomentOps)
+CARD_RUN(simplex_moment_epack, MomentOps)
 CARD_RUN(simplex_moment_fblocks, MomentOps)
 CARD_RUN(simplex_moment_frank, MomentOps)
 CARD_RUN(simplex_moment_fcopy, MomentOps)
@@ -885,6 +959,7 @@ const CardLane moment_lanes[] = {
     {"simplex_moment_made", simplex_moment_made_lane},   {"simplex_moment_move", simplex_moment_move_lane},
     {"simplex_moment_place", simplex_moment_place_lane}, {"simplex_moment_tops", simplex_moment_tops_lane},
     {"simplex_moment_touched", simplex_moment_touched_lane}, {"simplex_moment_regrow", simplex_moment_regrow_lane},
+    {"simplex_moment_vpack", simplex_moment_vpack_lane}, {"simplex_moment_epack", simplex_moment_epack_lane},
     {"simplex_moment_fblocks", simplex_moment_fblocks_lane}, {"simplex_moment_frank", simplex_moment_frank_lane},
     {"simplex_moment_fcopy", simplex_moment_fcopy_lane}, {"simplex_moment_fmerge", simplex_moment_fmerge_lane},   {"simplex_moment_stretch", simplex_moment_stretch_lane},
     {NULL, NULL},

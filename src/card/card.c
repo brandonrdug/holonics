@@ -59,6 +59,7 @@ static struct {
     Result (*unmap)(unsigned long long, size_t);
     Result (*access)(unsigned long long, size_t, const Access *, size_t);
     Result (*occupancy)(unsigned *, unsigned *, Handle, void *, size_t, unsigned);
+    Result (*info)(size_t *, size_t *);
 } cu;
 
 enum : unsigned { PROCESSORS = 16, UNTIMED = 2 };        /* CU_DEVICE_ATTRIBUTE_MULTIPROCESSOR_COUNT, CU_EVENT_DISABLE_TIMING */
@@ -100,7 +101,7 @@ static bool bind(void *library) {
         {&cu.unevent, "cuEventDestroy_v2"}, {&cu.record, "cuEventRecord"}, {&cu.reached, "cuEventSynchronize"},
         {&cu.total, "cuDeviceTotalMem_v2"}, {&cu.grain, "cuMemGetAllocationGranularity"}, {&cu.reserve, "cuMemAddressReserve"},
         {&cu.unreserve, "cuMemAddressFree"}, {&cu.create, "cuMemCreate"}, {&cu.release, "cuMemRelease"}, {&cu.map, "cuMemMap"},
-        {&cu.unmap, "cuMemUnmap"}, {&cu.access, "cuMemSetAccess"}, {&cu.occupancy, "cuOccupancyMaxPotentialBlockSize"},
+        {&cu.unmap, "cuMemUnmap"}, {&cu.access, "cuMemSetAccess"}, {&cu.occupancy, "cuOccupancyMaxPotentialBlockSize"}, {&cu.info, "cuMemGetInfo_v2"},
     };
     for (size_t i = 0; i < sizeof table / sizeof *table; i++) {
         void *f = dlsym(library, table[i].symbol);
@@ -160,6 +161,13 @@ void card_close(Card *c) {
 
 const char *card_name(const Card *c) { return c->name; }
 size_t card_processors(const Card *c) { return c->processors; }
+
+size_t card_spare(Card *c) {
+    if (!c->library) return ~(size_t)0;
+    size_t room, total;
+    check(cu.info(&room, &total), "cuMemGetInfo");
+    return room;
+}
 
 void card_load(Card *c, const char *module, const CardLane *lanes) {
     if (!c->library) {

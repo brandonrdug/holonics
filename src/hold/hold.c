@@ -483,7 +483,10 @@ static void grow(Hold *h) {
     for (size_t span = 1 + 1; stretches(h, span, NULL) > 1; span <<= 1) n_spans++; /* a stretch of more than one unit, and two
                                                                                      * stretches or more */
     Spans tried = {h, nought(n_spans ? n_spans : 1, sizeof(Leaves))};
-    if (h->card && n_spans) {
+    size_t slot = sizeof(size_t) + (sizeof(Lengths) << 1) + (sizeof(Ratio) << 1), sym = sizeof(Ratio) << 1 << 1 << 1;
+    size_t need = hold_sum(hold_product(n, slot, "the growth's room"), hold_product(S, sym, "the growth's room"), "the growth's room");
+    if (h->card && n_spans && card_spare(h->card) > need) { /* on the card where it has the room (its lengths, rows and sides a stretch
+                                                            * each, its counts a symbol each), else on the cores */
         size_t *sy = nought(S, sizeof *sy), n_sy = 0;
         bool *seen = nought(S, sizeof *seen);
         for (size_t q = 0; q < h->n_regions; q++)
@@ -539,6 +542,7 @@ static void grow(Hold *h) {
         if (rows[r] / per == rows[r + 1] / per) h->trans[of[rows[r]] * h->n_cls + of[rows[r + 1]]]++;
     free(g), free(c), free(of), free(rows);
     leaves_free(&best);
+    room_given_back(); /* the growth's many rooms, freed, not kept from the rest of her */
 }
 
 void hold_hear(Hold *h, size_t sym) {

@@ -3,6 +3,7 @@
 
 #include <stdbit.h>
 #include <stdio.h>
+#include <malloc.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -313,6 +314,8 @@ size_t room_past(size_t need) {                 /* the least of 1, 2, 3, 5, 8, .
     }
     return b;
 }
+
+void room_given_back(void) { malloc_trim(0); }
 
 void *room_for(void *p, size_t *cap, size_t need, size_t size) { return need <= *cap ? p : resized(p, *cap = room_past(need), size); }
 

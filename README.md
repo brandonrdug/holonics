@@ -55,7 +55,7 @@ This section is the one place the state is kept; it is rewritten in place.
   36 seconds, where one core took 9 minutes. Hearing, many places of the world are heard at once, each its own wave through the
   one medium at every level; each place, each chunk of a junction's edges and each asked edge is a lane, and the cores work each
   place's lendings at once. Over 4,096 places one level hears 32 MB in 15 seconds (one core 230), two levels in 114 (one place on
-  one core, 8 minutes) and 128 MB in 4 minutes (one core, 54) in 12 GB of the card, the same letters either way.
+  one core, 8 minutes) and 128 MB in 4 minutes (one core, 54) in 8 GB of the card, the same letters either way.
 - **Sound and sight** ([`programs/waves.c`](programs/waves.c)). One passive line of two-port scattering junctions hears sound and
   pixels by the same code (twin: the gradient adaptive lattice, its reflections the PARCOR coefficients of MPEG-4 ALS), closed
   past its 32 junctions into rings to 320 (twin: CELP's pitch predictor); one medium hears the place, one the coarse residual,
