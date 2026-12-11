@@ -1703,6 +1703,7 @@ static void laid_free(Simplex *s) {
     if (L->o.n_str) card_free(L->card, L->o.str), card_free(L->card, L->o.str_tube);
     if (L->str_lanes) card_free(L->card, L->o.str_lane);
     if (L->chunk_room) card_free(L->card, L->o.chunk);
+    if (L->face_room) card_free(L->card, L->o.face_tmp);
     free(L->lend), free(L->lend_w), free(L->lend_h), free(L->str);
     if (L->places) card_free(L->card, L->at_places);
     if (L->lanes) card_free(L->card, L->at_lanes), card_unhost(L->card, L->h);
@@ -1936,7 +1937,11 @@ static void moment_laid(Simplex *s, size_t n, const size_t *place, const size_t 
     span_holds(L, S_EX, sum(lists[L_USED_E], lists[L_NEED_E], "the edges") << 1);
     span_holds(L, S_FX, sum(lists[L_USED_F], lists[L_NEED_F], "the faces"));
     laid_run(s, "simplex_moment_made", sum(lists[L_ETOUCH], lists[L_FTOUCH], "the asked")), laid_run(s, "simplex_moment_place", lists[L_REQ]);
-    laid_run(s, "simplex_moment_fmerge", lists[L_FLANES]);
+    if (lists[L_FLANES] > L->face_room) { /* room for the old faces copied aside */
+        if (L->face_room) card_free(card, o->face_tmp);
+        L->face_room = room_past(lists[L_FLANES]), o->face_tmp = card_alloc(card, words(L->face_room));
+    }
+    laid_run(s, "simplex_moment_fcopy", lists[L_FLANES]), laid_run(s, "simplex_moment_fmerge", lists[L_FLANES]);
     size_t moving = sum(lists[L_ETOUCH], lists[L_FTOUCH], "the asked"), lanes = lists[L_REQ] > n ? lists[L_REQ] : n;
     laid_run(s, "simplex_moment_move", moving > lanes ? moving : lanes);
     laid_run(s, "simplex_moment_tops", sum(product(n, o->cap + 1, "the lanes"), lists[L_REQ], "the counted"));

@@ -40,9 +40,10 @@ moments. Every place reads the medium as the moment began and their changes meet
 laid on the card once (each vertex a few words, its edges and faces in runs as on the processor, the tubes in rows) and each moment
 is a score of launches: a place's path a lane, each chunk of a junction's edges a lane dealing them from the counts before it, each
 place's stretches met before the ground, the counts added where edges were, each edge asked for placed by its own lane in the order
-of the first place to ask, the new faces merged in once, each count met against its vertex's top, the new vertices numbered as the
-processor numbers them, and two reads back: how many chunks there are, and the room the runs need and the mouth. A run a vertex
-outgrows is let go for the next run of its room. Every level is laid so, and the cores work each place's lendings at once between.
+of the first place to ask, each face of a vertex's new run a lane merging its old and new faces, each count met against its
+vertex's top, the new vertices numbered as the processor numbers them, and two reads back: how many chunks there are, and the room
+the runs need and the mouth. A run a vertex outgrows is let go for the next run of its room, and a tube's row it outgrows is grown
+there. Every level is laid so, and the cores work each place's lendings and runs at once between.
 Either surface gives the same classes, writes the same letters and hears the same complex.
 
 ## What the Rust taught

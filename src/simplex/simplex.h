@@ -191,7 +191,7 @@ typedef struct {
     size_t next, rv, ry, rp, re, fnext, lists, touched; /* the edges asked for (vertex, port, lane, the edge made) and the faces,
                                                      * listed a vertex */
     size_t chunk_at, chunk, n_chunk;                /* each junction on a path's first chunk; the chunks, and how many */
-    size_t face_at;                                 /* each vertex asked for faces, FA_WORDS */
+    size_t face_at, face_tmp;                       /* each vertex asked for faces, FA_WORDS; its old faces copied aside */
     size_t creator, rank, rank_to, vid;             /* a new face's maker, ranked, and its vertex */
     size_t n_lent, lent_off, lent_n, lent, lent_w;  /* what is lent this moment: how many junctions, each lane's first and how
                                                      * many, the junctions, their ports and running masses */
@@ -215,7 +215,7 @@ typedef struct {
     size_t *lend_h, lend_h_cap;  /* all of it as it goes to the card */
     size_t *str, str_cap;        /* each stretch's places on the card and its span, as the card's table holds them */
     size_t str_places, str_lanes; /* the places each stretch's room holds, the lanes' stretches the lanes' room holds */
-    size_t chunk_room;           /* the words the chunks' room holds */
+    size_t chunk_room, face_room; /* the words the chunks' room holds, and the faces copied aside */
 } Laid;
 
 /* The card's operands for her writing's kernels (simplex.c and simplex.card.c). */

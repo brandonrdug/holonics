@@ -637,8 +637,8 @@ KERNEL simplex_moment_need(MomentOps o) {
     }
     if ((t -= ne) >= at(o.lists)[L_FTOUCH]) return;
     size_t u0 = ftouch(o)[t], len = V(u0, M_FACE_LEN), r = new_faces(o, u0), *f = at(o.face_at) + t * FA_WORDS;
-    f[FA_LEN] = len, f[FA_COUNT] = r ? len + r : 0; /* each face of its new run a lane */
-    if (r) ADD(&at(o.lists)[L_NEED_F], room_of(len + r));
+    f[FA_LEN] = len, f[FA_COUNT] = r ? len + r : 0; /* each face of its run with the new ones a lane */
+    if (len + r > room_held(len)) ADD(&at(o.lists)[L_NEED_F], room_of(len + r));
 }
 
 /* Where each vertex asked for faces has its first lane merging them, as the ranking's blocks rank the faces' makers: each block's
@@ -661,13 +661,34 @@ KERNEL simplex_moment_frank(MomentOps o) {
     if (t + 1 == nf) at(o.lists)[L_FLANES] = plus(r, at(o.face_at)[t * FA_WORDS + FA_COUNT]);
 }
 
-/* A vertex asked for faces: a new run for them and the faces it had (simplex_moment_fmerge), the old let go. */
+/* A vertex asked for faces: room for them with the faces it had (simplex_moment_fmerge), the run moved where it is full. */
 static void faces_in(MomentOps o, size_t t) {
     size_t u0 = ftouch(o)[t], len = V(u0, M_FACE_LEN), off = V(u0, M_FACES), r = new_faces(o, u0), *f = at(o.face_at) + t * FA_WORDS;
     if (!r) return;
-    f[FA_OLD] = off, f[FA_NEW] = room_taken(o, true, room_of(len + r), t);
-    if (len) room_let_go(o, true, off, room_held(len));
+    f[FA_OLD] = f[FA_NEW] = off;
+    if (len + r > room_held(len)) {
+        f[FA_NEW] = room_taken(o, true, room_of(len + r), t);
+        if (len) room_let_go(o, true, off, room_held(len));
+    }
     V(u0, M_FACES) = f[FA_NEW], V(u0, M_FACE_LEN) = len + r;
+}
+
+static const size_t *face_of(MomentOps o, size_t c, size_t *t) { /* the vertex asked for faces whose lanes hold lane c */
+    size_t lo = 0, hi = at(o.lists)[L_FTOUCH];
+    while (lo < hi) {
+        size_t mid = lo + ((hi - lo) >> 1);
+        if (at(o.face_at)[mid * FA_WORDS + FA_BASE] <= c) lo = mid + 1;
+        else hi = mid;
+    }
+    return at(o.face_at) + (*t = lo - 1) * FA_WORDS;
+}
+
+/* Lane c: an old face of a vertex asked for faces, copied aside before its run takes the new ones. */
+KERNEL simplex_moment_fcopy(MomentOps o) {
+    size_t c = thread_index(), t;
+    if (c >= at(o.lists)[L_FLANES]) return;
+    const size_t *f = face_of(o, c, &t);
+    if (c - f[FA_BASE] < f[FA_LEN]) at(o.face_tmp)[c] = FC(f[FA_OLD] + c - f[FA_BASE]);
 }
 
 static size_t faces_below(MomentOps o, size_t u0, size_t p) { /* the new faces asked of u0 whose port is below p */
@@ -679,18 +700,12 @@ static size_t faces_below(MomentOps o, size_t u0, size_t p) { /* the new faces a
 /* Lane c: a face of a vertex's new run, the faces it had and its new ones merged in their ports' order: an old face moved past the
  * new ones below it, a new one put past the old and new ones below it. */
 KERNEL simplex_moment_fmerge(MomentOps o) {
-    size_t c = thread_index();
+    size_t c = thread_index(), t;
     if (c >= at(o.lists)[L_FLANES]) return;
-    size_t lo = 0, hi = at(o.lists)[L_FTOUCH];
-    while (lo < hi) {
-        size_t mid = lo + ((hi - lo) >> 1);
-        if (at(o.face_at)[mid * FA_WORDS + FA_BASE] <= c) lo = mid + 1;
-        else hi = mid;
-    }
-    const size_t *f = at(o.face_at) + (lo - 1) * FA_WORDS;
-    size_t u0 = ftouch(o)[lo - 1], len = f[FA_LEN], j = c - f[FA_BASE], was = f[FA_OLD], to = f[FA_NEW];
+    const size_t *f = face_of(o, c, &t), *was = at(o.face_tmp) + f[FA_BASE];
+    size_t u0 = ftouch(o)[t], len = f[FA_LEN], j = c - f[FA_BASE], to = f[FA_NEW];
     if (j < len) {
-        size_t child = FC(was + j);
+        size_t child = was[j];
         FC(to + j + faces_below(o, u0, V(child, M_LAST))) = child;
         return;
     }
@@ -699,7 +714,7 @@ KERNEL simplex_moment_fmerge(MomentOps o) {
     size_t p = V(at(o.u1)[a], M_LAST), below = 0, top = len;
     while (below < top) {
         size_t mid = below + ((top - below) >> 1);
-        if (V(FC(was + mid), M_LAST) < p) below = mid + 1;
+        if (V(was[mid], M_LAST) < p) below = mid + 1;
         else top = mid;
     }
     FC(to + below + faces_below(o, u0, p)) = at(o.vid)[a];
@@ -854,6 +869,7 @@ CARD_RUN(simplex_moment_touched, MomentOps)
 CARD_RUN(simplex_moment_regrow, MomentOps)
 CARD_RUN(simplex_moment_fblocks, MomentOps)
 CARD_RUN(simplex_moment_frank, MomentOps)
+CARD_RUN(simplex_moment_fcopy, MomentOps)
 CARD_RUN(simplex_moment_fmerge, MomentOps)
 CARD_RUN(simplex_moment_stretch, MomentOps)
 
@@ -870,7 +886,7 @@ const CardLane moment_lanes[] = {
     {"simplex_moment_place", simplex_moment_place_lane}, {"simplex_moment_tops", simplex_moment_tops_lane},
     {"simplex_moment_touched", simplex_moment_touched_lane}, {"simplex_moment_regrow", simplex_moment_regrow_lane},
     {"simplex_moment_fblocks", simplex_moment_fblocks_lane}, {"simplex_moment_frank", simplex_moment_frank_lane},
-    {"simplex_moment_fmerge", simplex_moment_fmerge_lane},   {"simplex_moment_stretch", simplex_moment_stretch_lane},
+    {"simplex_moment_fcopy", simplex_moment_fcopy_lane}, {"simplex_moment_fmerge", simplex_moment_fmerge_lane},   {"simplex_moment_stretch", simplex_moment_stretch_lane},
     {NULL, NULL},
 };
 #endif
