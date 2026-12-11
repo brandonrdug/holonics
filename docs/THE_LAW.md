@@ -156,26 +156,29 @@ of them taken back.
 ring one that every symbol moves by one. Take the limit off: every kind has a step of its own on one line. A step is rigid,
 the same wherever the state stands, so one hearing of a kind's step fixes it for every state. That is what a context cannot
 do: after a school of the one-digit sums with 16 of the 100 pairs never said, her letters write 76 of the 84 sums she heard
-and none of the 16 she did not. Steps are not tried one by one, for every kind has its own; they are solved. A try is two
-kinds, one that rests the state and one after which the world says where it is. Between two rests, what is heard before the
-second kind is a history and what follows it is a label, and the try claims one equation a history: its kinds' steps sum to
-its label's place. The equations are kept in echelon on a ring of 2^61 − 1 places, and a place is what is left of a history,
-or of a label, when every equation heard has been taken from it. A stretch heard for the first time whose history's place is
-its label's was foretold; a history at another label's place, or two labels at one place, breaks the try; and a try is kept
-when what it foretold, each label the places it takes to say one of its labels, is more than its name. In that school, every
-octet a kind and nothing told, she keeps the line end and the equals sign after 1,024 octets; the equations make the digit
-kinds worth 0 to 9; and with what a kept try says comes next written outright (it has never been wrong, for one wrong label
-ends it) she writes all 84 and all 16, carries too. On a school of products the same law keeps the same pair, and its line
-has four directions, the primes: step(4) = 2 step(2), step(6) = step(2) + step(3).
+and none of the 16 she did not. Steps are not tried one by one, for every kind has its own; they are solved. A try names a
+kind that rests the state and a kind after which the world says where it is. Between two rests, what is heard before the
+second kind is a history and what follows it is a label, and the try claims one equation a stretch: the history's steps are
+the label's. A kind's step is by its place, how far it stands before the next boundary of the try, so a numeral is the sum
+of its digits' steps and a numeral never heard still has a place. The equations are kept in echelon on a ring of 2^61 − 1
+places. A stretch heard for the first time whose equation the others already give was foretold, and a try is kept when what
+it foretold, each label the places it takes to say one of the labels heard, is more than its name, with no two labels heard
+at one place. A kept try has never been wrong, for one wrong label ends it, so what it says comes next is written as it
+stands.
 
 One line cannot hold two conventions: a sum and a product of the same two kinds would put two labels at one place. So a try
-may have a third kind, a mark, that says which line. Only the stretches whose history holds the mark are its, and the kinds
-before the mark and after it have steps of their own, which the equations then relate: under a plus a digit after the mark
-is worth what it is before it, and under a minus the same the other way round. In a school of sums, differences and
-products together (500 KB) she keeps a try under each sign after 2,048 octets and writes every line she heard (84, 84 and
-69); of those never said, all 16 sums, all 16 differences, below nought too, and the 4 products of 12 whose answer she has
-heard said. Her letters alone write none of the unsaid. The other 8 products land on a place with no label: a numeral is
-not yet built from its digits. And all of it is a school: in prose a kind that reveals a state is rare.
+may have a third kind, a mark, that says which line: only the stretches whose history holds the mark are its, and the kinds
+before the mark and after it have steps of their own. And a try says how it reads a label: whole, as one name with a place
+of its own (a product's answers are such); by its places; or by its places with one kind that turns the kinds after it (a
+minus before a numeral). None of this is told. In schools, every octet a kind: of the one-digit sums she keeps the line end
+and the equals sign after 1,024 octets, the equations make the digit kinds worth 0 to 9, and she writes all 16 sums never
+said. With sums, differences and products of one digit together she keeps a try under each sign; under the plus a digit
+after the mark is worth what it is before it, under the minus the same the other way round, and a product's line has the
+primes for its directions; she writes all 16 unsaid sums, all 16 unsaid differences and the 4 unsaid products of 12 whose
+answer she has heard. Of the sums of numbers below 100 she hears 335 of the 10,000 and writes 199 of 200 unsaid ones, 108
+of them with an answer she never heard; with differences in the same world, 144 of 200 of those. Her letters alone write
+none of any of the unsaid. All of it is a school: in prose a kind that reveals a state is rare, the search over kinds is
+bounded so that it ends there quickly, and a product of longer numbers is not a step along a line.
 
 **One moment.** Listening: the ports' flow is the guess (a hit where the world's symbol holds the most), the world's symbol's
 flow returns to the tubes and its counts along the active vertices, one context divides, and its port fires the faces. Writing: the

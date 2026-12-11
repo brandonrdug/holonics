@@ -120,37 +120,76 @@ static size_t *schooled_both(size_t reps, size_t *len) {
     return out;
 }
 
+static size_t six(size_t n, size_t *out) { /* a number in six digits, the most significant first, no leading nought */
+    size_t len = 1;
+    for (size_t m = n; m >= 6; m /= 6) len++;
+    for (size_t i = len; i-- > 0; n /= 6) out[i] = n % 6;
+    return len;
+}
+
+/* A school of sums of numbers below `top` in six digits: a line is a number, a plus (6), a number, an equals (7), their sum and a
+ * rest (8). One pair in `one_in` is said (those where 7 a + 13 b + a b leaves 3 over it), each once. */
+static bool said_place(size_t a, size_t b, size_t one_in) { return (7 * a + 13 * b + a * b) % one_in == 3; }
+
+static size_t *schooled_places(size_t top, size_t one_in, size_t *len, size_t *n_said) {
+    size_t m = 0, *out = malloc(top * top * 16 * sizeof *out);
+    *n_said = 0;
+    for (size_t a = 0; a < top; a++)
+        for (size_t b = 0; b < top; b++) {
+            if (!said_place(a, b, one_in)) continue;
+            m += six(a, out + m), out[m++] = 6, m += six(b, out + m), out[m++] = 7, m += six(a + b, out + m), out[m++] = 8, (*n_said)++;
+        }
+    *len = m;
+    return out;
+}
+
 static void steps_kept(const Steps *st) { /* the tries kept, with no line end */
     for (size_t k = 0; k < st->n_kept; k++) {
         const Try *t = &st->tries[st->kept[k]];
         printf("%s%zu-%zu", k ? "," : "", t->rest, t->reveal);
         if (t->mark < st->kinds) printf("-%zu", t->mark);
-        printf("@%zu(stretches=%zu labels=%zu equations=%zu foretold=%zu)", t->kept_at, t->n_passages, t->n_labels, t->n_rows, t->foretold);
+        if (t->read == READ_PLACED) printf(":places");
+        if (t->read >= READ_TURNED) printf(":turn%zu", t->read - READ_TURNED);
+        printf("@%zu(labels=%zu equations=%zu foretold=%zu)", t->kept_at, t->n_labels, t->n_rows, t->foretold);
     }
 }
 
-static void worths(const Steps *st, size_t kept, bool after, bool back) { /* what each of the six digit kinds is worth */
+static size_t kept_of(const Steps *st, size_t mark, size_t read) { /* the place among the kept of the try 8-7 with that mark and reading */
+    for (size_t k = 0; k < st->n_kept; k++)
+        if (st->tries[st->kept[k]].rest == 8 && st->tries[st->kept[k]].reveal == 7 && st->tries[st->kept[k]].mark == mark && st->tries[st->kept[k]].read == read)
+            return k;
+    return NONE;
+}
+
+/* What each of the six digit kinds is worth at the last place of a segment, in the step from nought to one before the mark. */
+static void worths(const Steps *st, size_t kept, size_t segment, bool back) {
     for (size_t k = 0; k < 6; k++) {
-        size_t w = steps_worth(st, kept, k, 1, 0, after, back);
+        size_t w = steps_worth(st, kept, steps_column(st, 0, segment, k), steps_column(st, 0, STEP_BEFORE, 1), steps_column(st, 0, STEP_BEFORE, 0), back);
         if (w == NONE) printf("%sNone", k ? "," : "");
         else printf("%s%zu", k ? "," : "", w);
     }
 }
 
-/* A pair asked under an operator: the digits, the operator and the equals followed, then what the tilts say most; true where she
- * wrote the answer. */
-static bool asked(Steps *st, size_t a, size_t op, size_t b) {
-    size_t wrote[4], n_wrote = 0;
-    const size_t prompt[4] = {a, op, b, 7};
+/* A prompt followed from rest, then what the kept tries say until they say the rest or nothing; true where it is the answer. */
+static bool asked(Steps *st, const size_t *prompt, size_t n, const size_t *answer, size_t n_answer) {
+    size_t wrote[8], n_wrote = 0;
     steps_rest(st);
-    for (size_t i = 0; i < 4; i++) steps_follow(st, prompt[i]);
-    while (n_wrote < 4) {
+    for (size_t i = 0; i < n; i++) steps_follow(st, prompt[i]);
+    while (n_wrote < n_answer + 1 && n_wrote < 8) {
         size_t y = steps_said(st);
         if (y == NONE || y == 8) break;
         wrote[n_wrote++] = y, steps_follow(st, y);
     }
-    if (op == 6) return a + b < 6 ? n_wrote == 1 && wrote[0] == a + b : n_wrote == 2 && wrote[0] == 1 && wrote[1] == a + b - 6;
-    return a >= b ? n_wrote == 1 && wrote[0] == a - b : n_wrote == 2 && wrote[0] == 9 && wrote[1] == b - a;
+    return n_wrote == n_answer && !memcmp(wrote, answer, n_answer * sizeof *wrote);
+}
+
+static bool asked_one(Steps *st, size_t a, size_t op, size_t b) { /* a pair of digits under a plus (6) or a minus (9) */
+    const size_t prompt[4] = {a, op, b, 7};
+    size_t answer[2], n = 0;
+    if (op == 6 && a + b >= 6) answer[n++] = 1;
+    if (op == 9 && a < b) answer[n++] = 9;
+    answer[n++] = op == 6 ? (a + b) % 6 : a < b ? b - a : a - b;
+    return asked(st, prompt, 4, answer, n);
 }
 
 static void counters_word(const Counters *c, bool octets) { /* the word's letters and what it did, with no line end */
@@ -340,10 +379,10 @@ int main(int argc, char **argv) {
     for (size_t i = 0; i < len; i++) steps_hear(&st, code[i]);
     printf("steps heard=%zu tried=%zu dead=%zu kept=", st.heard, st.n_tries, st.n_dead);
     steps_kept(&st), printf("\n");
-    if (st.n_kept) printf("steps worth="), worths(&st, 0, false, false), printf("\n");
+    if (kept_of(&st, 9, READ_WHOLE) != NONE) printf("steps worth="), worths(&st, kept_of(&st, 9, READ_WHOLE), STEP_BEFORE, false), printf("\n");
     size_t right[4] = {0, 0, 0, 0}, pairs[2] = {0, 0};
     for (size_t a = 0; a < 6; a++)
-        for (size_t b = 0; b < 6; b++) pairs[kept_back(a, b)]++, right[kept_back(a, b)] += asked(&st, a, 6, b);
+        for (size_t b = 0; b < 6; b++) pairs[kept_back(a, b)]++, right[kept_back(a, b)] += asked_one(&st, a, 6, b);
     printf("steps wrote said=%zu/%zu unsaid=%zu/%zu\n", right[0], pairs[0], right[1], pairs[1]);
     steps_free(&st), free(code);
     steps_init(&st, 10);
@@ -351,19 +390,39 @@ int main(int argc, char **argv) {
     for (size_t i = 0; i < len; i++) steps_hear(&st, code[i]);
     printf("steps both heard=%zu tried=%zu dead=%zu kept=", st.heard, st.n_tries, st.n_dead);
     steps_kept(&st), printf("\n");
-    for (size_t k = 0; k < st.n_kept; k++) { /* what a digit after the mark is worth, forth and back */
-        if (st.tries[st.kept[k]].mark >= 10) continue;
-        printf("steps both mark=%zu forth=", st.tries[st.kept[k]].mark), worths(&st, k, true, false);
-        printf(" back="), worths(&st, k, true, true), printf("\n");
+    for (size_t mark = 6; mark <= 9; mark += 3) { /* what a digit after the mark is worth, forth and back */
+        if (kept_of(&st, mark, READ_WHOLE) == NONE) continue;
+        printf("steps both mark=%zu forth=", mark), worths(&st, kept_of(&st, mark, READ_WHOLE), STEP_AFTER, false);
+        printf(" back="), worths(&st, kept_of(&st, mark, READ_WHOLE), STEP_AFTER, true), printf("\n");
     }
     right[0] = right[1] = 0;
     for (size_t a = 0; a < 6; a++)
         for (size_t b = 0; b < 6; b++) {
-            right[kept_back(a, b)] += asked(&st, a, 6, b);
-            right[2 + kept_back(a, b)] += asked(&st, a, 9, b);
+            right[kept_back(a, b)] += asked_one(&st, a, 6, b);
+            right[2 + kept_back(a, b)] += asked_one(&st, a, 9, b);
         }
     printf("steps both wrote plus said=%zu/%zu unsaid=%zu/%zu minus said=%zu/%zu unsaid=%zu/%zu\n", right[0], pairs[0], right[1], pairs[1], right[2],
            pairs[0], right[3], pairs[1]);
+    steps_free(&st), free(code);
+    size_t n_said, n_unsaid = 36 * 36, picked = 0, new_answers = 0, got = 0;
+    steps_init(&st, 9);
+    code = schooled_places(36, 7, &len, &n_said);
+    for (size_t i = 0; i < len; i++) steps_hear(&st, code[i]);
+    printf("steps places heard=%zu said=%zu tried=%zu dead=%zu kept=", st.heard, n_said, st.n_tries, st.n_dead);
+    steps_kept(&st), printf("\n");
+    n_unsaid -= n_said;
+    for (size_t a = 0, at = 0; a < 36; a++) /* of the pairs never said, one in so many that some 120 are asked */
+        for (size_t b = 0; b < 36; b++) {
+            if (said_place(a, b, 7)) continue;
+            if (at++ % (n_unsaid / 120 ? n_unsaid / 120 : 1) || picked == 120) continue;
+            size_t prompt[8], answer[4], n = six(a, prompt), n_answer = six(a + b, answer);
+            prompt[n++] = 6, n += six(b, prompt + n), prompt[n++] = 7;
+            bool heard_it = false; /* whether a pair said has this answer */
+            for (size_t c = 0; c < 36 && !heard_it; c++)
+                for (size_t d = 0; d < 36 && !heard_it; d++) heard_it = said_place(c, d, 7) && c + d == a + b;
+            picked++, new_answers += !heard_it, got += asked(&st, prompt, n, answer, n_answer);
+        }
+    printf("steps places wrote unsaid=%zu/%zu (answers never heard: %zu)\n", got, picked, new_answers);
     steps_free(&st), free(code);
     return 0;
 }
