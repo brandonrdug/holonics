@@ -1680,12 +1680,12 @@ static void lanes_room(Simplex *s, size_t n) {
     o->creator = carve(&all, lanes), o->rank = carve(&all, lanes), o->rank_to = carve(&all, lanes), o->vid = carve(&all, lanes);
     o->fnext = carve(&all, lanes), o->freed = carve(&all, product(sum(asks, lanes, "the lanes' room"), 1 + 1 + 1, "the lanes' room"));
     o->next = carve(&all, asks), o->rv = carve(&all, asks), o->ry = carve(&all, asks), o->rp = carve(&all, asks), o->re = carve(&all, asks);
-    o->chunk_at = carve(&all, path);
+    o->chunk_at = carve(&all, path), o->face_at = carve(&all, product(lanes, FA_WORDS, "the lanes' room"));
     o->touched = carve(&all, sum(product(asks, 1 + 1 + 1, "the lanes' room"), lanes, "the lanes' room")); /* asked, faces asked, counted */
     L->at_lanes = card_alloc(L->card, all);
     size_t *field[] = {&o->y, &o->heard, &o->n_tops, &o->top_order, &o->chain_len, &o->left, &o->part, &o->has, &o->tops, &o->topflow, &o->deal, &o->chain, &o->chain_in, &o->chain_y, &o->counted, &o->credit, &o->n_credit,
                        &o->n_counted, &o->u0, &o->u1, &o->creator, &o->rank, &o->rank_to, &o->vid, &o->fnext, &o->next, &o->rv,
-                       &o->ry, &o->rp, &o->re, &o->chunk_at, &o->touched, &o->freed};
+                       &o->ry, &o->rp, &o->re, &o->chunk_at, &o->face_at, &o->touched, &o->freed};
     for (size_t k = 0; k < sizeof field / sizeof *field; k++) *field[k] += L->at_lanes;
 
     L->h = card_host(L->card, words(sum(lanes << 1, sum(L_WORDS, product(lanes, H_WORDS, "the lanes' room"), "the lanes' room"), "the lanes' room")));
@@ -1930,11 +1930,13 @@ static void moment_laid(Simplex *s, size_t n, const size_t *place, const size_t 
     laid_run(s, "simplex_moment_blocks", n / o->stride + 1), laid_run(s, "simplex_moment_rank", n);
     laid_run(s, "simplex_moment_divide", n);
     laid_run(s, "simplex_moment_need", sum(product(n, o->cap + 1 + 1, "the lanes' room"), n, "the lanes' room"));
+    laid_run(s, "simplex_moment_fscan", 1);
     card_fetch(card, lists, o->lists, words(L_WORDS)), card_fetch(card, heard_h, o->heard, words(product(n, H_WORDS, "the heard")));
     card_wait(card);
     span_holds(L, S_EX, sum(lists[L_USED_E], lists[L_NEED_E], "the edges") << 1);
     span_holds(L, S_FX, sum(lists[L_USED_F], lists[L_NEED_F], "the faces"));
     laid_run(s, "simplex_moment_made", sum(lists[L_ETOUCH], lists[L_FTOUCH], "the asked")), laid_run(s, "simplex_moment_place", lists[L_REQ]);
+    laid_run(s, "simplex_moment_fmerge", lists[L_FLANES]);
     size_t moving = sum(lists[L_ETOUCH], lists[L_FTOUCH], "the asked"), lanes = lists[L_REQ] > n ? lists[L_REQ] : n;
     laid_run(s, "simplex_moment_move", moving > lanes ? moving : lanes);
     laid_run(s, "simplex_moment_tops", sum(product(n, o->cap + 1, "the lanes"), lists[L_REQ], "the counted"));

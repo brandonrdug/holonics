@@ -162,8 +162,10 @@ enum { T_HELD, T_SHIFT, T_TOTAL, T_DEN, T_DISC, T_Y, T_LO, T_CREDIT, T_CARRIED, 
        * moment: what it holds of the wave and how it deals, what it gives the world's symbol and the ports below it, its credit */
 enum { L_REQ, L_ETOUCH, L_FTOUCH, L_TOUCHED, L_BORN, L_NEED_E, L_NEED_F, L_GROW, L_FREED, /* a moment's lists and needs,
        * emptied as it begins; whether a tube's row must grow; the runs let go */
-       L_DEEPEST, L_WIDEST, L_USED_E, L_USED_F, L_CHUNKS, L_WORDS }; /* the deepest vertex, the most active a place has had, the
-       * pools' use, the chunks of edges the moment deals */
+       L_DEEPEST, L_WIDEST, L_USED_E, L_USED_F, L_CHUNKS, L_FLANES, L_WORDS }; /* the deepest vertex, the most active a place has
+       * had, the pools' use, the chunks of edges the moment deals, the faces its vertices' new runs hold */
+enum { FA_BASE, FA_LEN, FA_OLD, FA_NEW, FA_WORDS };          /* a vertex asked for faces: its first lane merging them, its faces
+                                                            * before, their run before and after */
 enum { K_PAIR, K_AT, K_SUM, K_RUN, K_WORDS };               /* a chunk of a junction's edges: the junction on a lane's path, which
                                                             * chunk, its edges' discounted counts, and those before it */
 typedef struct {
@@ -189,6 +191,7 @@ typedef struct {
     size_t next, rv, ry, rp, re, fnext, lists, touched; /* the edges asked for (vertex, port, lane, the edge made) and the faces,
                                                      * listed a vertex */
     size_t chunk_at, chunk, n_chunk;                /* each junction on a path's first chunk; the chunks, and how many */
+    size_t face_at;                                 /* each vertex asked for faces, FA_WORDS */
     size_t creator, rank, rank_to, vid;             /* a new face's maker, ranked, and its vertex */
     size_t n_lent, lent_off, lent_n, lent, lent_w;  /* what is lent this moment: how many junctions, each lane's first and how
                                                      * many, the junctions, their ports and running masses */
