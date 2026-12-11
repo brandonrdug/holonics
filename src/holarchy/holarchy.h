@@ -58,6 +58,9 @@ typedef struct {
 
 void holarchy_init(Holarchy *h, size_t levels);
 void holarchy_free(Holarchy *h);
+/* The card and the cores for the levels: the hold's growth on the card (else a length a core), and every level's sweeps over its
+ * ports while she writes on the card. */
+void holarchy_surfaces(Holarchy *h, Crew *crew, Card *card);
 
 /* One symbol of the world at the bottom level; units closed there go up. */
 void holarchy_hear(Holarchy *h, size_t sym);

@@ -58,7 +58,7 @@ static void run_books(const char *path, size_t n, size_t levels) {
     size_t ahead = got - n;
 
     Holarchy h;
-    holarchy_init(&h, levels), h.hold.crew = crew, hold_card(&h.hold, card);
+    holarchy_init(&h, levels), holarchy_surfaces(&h, crew, card);
     size_t t0 = now_ms(), tenth = n >= 10 ? n / 10 : n, wl = log2_parts((size_t)1 << 31) + ((size_t)1 << 16);
     size_t code0 = 0, heard0 = 0; /* level 0's bits, in parts of 2^16 */
     size_t code = 0, known = 0, fresh = 0; /* level 1's bits on the units it had heard before, in parts of 2^16; and the new ones */
@@ -145,7 +145,7 @@ static void run_world(void) {
             len += (size_t)snprintf(text + len, sizeof text - len, "%s %s %s ", subject[j % 4], verb[j / 4 % 4], object[j / 16 % 4]);
         }
     Holarchy h;
-    holarchy_init(&h, 2), h.hold.crew = crew, hold_card(&h.hold, card);
+    holarchy_init(&h, 2), holarchy_surfaces(&h, crew, card);
     for (size_t i = 0; i < len; i++) holarchy_hear(&h, (unsigned char)text[i]);
     const char *unheard[2] = {"the dog heard a cow. ", "my aunt fed the king. "};
     char shown[2][64] = {{0}};
@@ -195,7 +195,7 @@ static void run_voices(void) {
             else len += (size_t)snprintf(text + len, cap - len, "%s %s %s %s. ", who[v][0], verb[g % 4], who[v][1], thing[(8 * b + i + g) % 4]);
         }
     Holarchy h;
-    holarchy_init(&h, 2), h.hold.crew = crew, hold_card(&h.hold, card);
+    holarchy_init(&h, 2), holarchy_surfaces(&h, crew, card);
     for (size_t i = 0; i < len; i++) holarchy_hear(&h, (unsigned char)text[i]);
     printf("voices heard=%zu L1_symbols=%zu span=%zu classes=%zu trans=", len, h.lv[1].m.n_ports, h.hold.span, h.hold.n_cls);
     for (size_t c = 0; c < h.hold.n_cls; c++)
@@ -232,9 +232,10 @@ static void run_free(const char *path, size_t n, size_t levels, size_t count, bo
     bool lower = false;
     for (size_t i = 0; i < got && !lower; i++) lower = buf[i] >= 'a' && buf[i] <= 'z';
     Holarchy h;
-    holarchy_init(&h, levels), h.hold.crew = crew, hold_card(&h.hold, card);
+    holarchy_init(&h, levels), holarchy_surfaces(&h, crew, card);
+    size_t t0 = now_ms();
     for (size_t i = 0; i < got; i++) holarchy_hear(&h, buf[i]);
-    size_t classes = h.hold.n_cls;
+    size_t classes = h.hold.n_cls, t1 = now_ms();
     fprintf(stderr, "hold heard=%zu span=%zu classes=%zu surplus=%zu\n", h.hold.n_seq, h.hold.span, classes, h.hold.surplus >> 16);
     for (size_t c = 0; c < classes; c++) { /* each class's eight most tilted symbols, spelled */
         const Class *k = &h.hold.cls[c];
@@ -268,6 +269,7 @@ static void run_free(const char *path, size_t n, size_t levels, size_t count, bo
         if (!m) break;
         for (size_t i = 0; i < m && w < count; i++, w++) putchar((int)sym[i]);
     }
+    fprintf(stderr, "heard %zu in %zu ms, wrote %zu in %zu ms\n", got, t1 - t0, w, now_ms() - t1);
     if (!hold) h.hold.n_cls = classes;
     holarchy_free(&h);
     free(buf);

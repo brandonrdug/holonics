@@ -48,6 +48,11 @@ void holarchy_init(Holarchy *h, size_t levels) {
     hold_init(&h->hold);
 }
 
+void holarchy_surfaces(Holarchy *h, Crew *crew, Card *card) {
+    h->hold.crew = crew, hold_card(&h->hold, card);
+    for (size_t k = 0; k < h->n; k++) simplex_write_on(&h->lv[k].m, card);
+}
+
 void holarchy_free(Holarchy *h) {
     for (size_t k = 0; k < h->n; k++) simplex_free(&h->lv[k].m), free(h->lv[k].node), free(h->lv[k].kid), free(h->lv[k].unit_node);
     free(h->lv), free(h->tilt);
@@ -186,7 +191,7 @@ static size_t spell_down(Holarchy *h, size_t k, size_t u, size_t *out, size_t ca
 }
 
 /* Level 1's step with a class held: each port's drive, the square of its flow's top half, tilted by the class's share of its symbol
- * over the ground's (to 2^-16), both shifted down together until their product holds in a span. */
+ * over the ground's (to 2^-16), both shifted down together until their product holds in a span (simplex_write). */
 static size_t tilted(Holarchy *h) {
     Simplex *m = &h->lv[1].m;
     Hold *t = &h->hold;
@@ -194,10 +199,10 @@ static size_t tilted(Holarchy *h) {
         size_t from = h->prompt_at < t->n_seq ? h->prompt_at : t->n_seq - t->span;
         h->writing = true, h->held = hold_begin(t, t->seq + from, t->n_seq - from), h->written = 0, h->n_tilt = 0;
     }
-    simplex_flow(m);
     if (!m->n_ports) return NONE;
-    size_t n = m->n_ports, *drive = nought(n, sizeof *drive), *r = h->tilt, top_d = 0, top_r = 0, shift = 0, z;
-    if (h->tilt_of != h->held || h->n_tilt != n) { /* the tilts are worked out once a class, not once a moment */
+    size_t n = m->n_ports, *r = h->tilt, z;
+    bool fresh = h->tilt_of != h->held || h->n_tilt != n;
+    if (fresh) { /* the tilts are worked out once a class, not once a moment */
         r = h->tilt = room_for(h->tilt, &h->tilt_cap, n, sizeof *h->tilt);
         for (size_t p = 0; p < n; p++) {
             size_t num, den;
@@ -207,17 +212,7 @@ static size_t tilted(Holarchy *h) {
         }
         h->tilt_of = h->held, h->n_tilt = n;
     }
-    for (size_t p = 0; p < n; p++) {
-        size_t f = m->flow[p] >> (SPAN_PLACES >> 1 >> 1);
-        if (m->alone) drive[p] = m->flow[p];
-        else if (ckd_mul(&drive[p], f, f)) refuse("a drive");
-        if (drive[p] > top_d) top_d = drive[p];
-        if (r[p] > top_r) top_r = r[p];
-    }
-    while (ckd_mul(&z, top_d >> shift, top_r)) shift++;
-    for (size_t p = 0; p < n; p++) drive[p] = (drive[p] >> shift) * r[p];
-    size_t y = simplex_pick(m, drive), sym = m->port_sym[y];
-    free(drive);
+    size_t sym = m->port_sym[simplex_write(m, r, fresh)];
     (m->learns ? simplex_learn : simplex_follow)(m, sym);
     if (++h->written == t->span) h->held = hold_next(t, m, h->held), h->written = 0;
     return sym;
