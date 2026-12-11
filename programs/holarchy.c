@@ -289,8 +289,9 @@ static void run_places(void) {
  * `counters` after the table and one level, the pairs of octets she keeps as counters (src/ring) tilt each letter by its share
  * after the innermost letter of their word, nothing open at each prompt's start. With `wave` instead, the word is in her wave:
  * every octet is heard as itself under the innermost letter open after it, so what follows is counted there, and her mouth is
- * held to the word. */
-static void run_panel(const char *path, size_t n, size_t levels, const char *panel, bool counted, bool waved) {
+ * held to the word. With `steps`, the kinds whose steps she has solved (src/ring) tilt each letter: the kind they say comes next,
+ * against every other. */
+static void run_panel(const char *path, size_t n, size_t levels, const char *panel, bool counted, bool waved, bool stepped) {
     FILE *f = fopen(path, "rb"), *p = fopen(panel, "r");
     if (!f || !p) fprintf(stderr, "holarchy: cannot open %s or %s\n", path, panel), exit(1);
     unsigned char *buf = malloc(n);
@@ -300,8 +301,11 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     holarchy_init(&h, levels), holarchy_surfaces(&h, crew, card);
     Counters cs; /* with `counters` and one level: the pairs she keeps as counters tilt what the letters write */
     counters_init(&cs, 256);
+    Steps st; /* with `steps` and one level: the kinds whose steps she has solved tilt what the letters write */
+    steps_init(&st, 256);
     size_t *heard = malloc((got ? got : 1) * sizeof *heard);
     for (size_t i = 0; i < got; i++) { /* with `wave`: each octet is heard as itself under the innermost letter open after it */
+        if (stepped) steps_hear(&st, buf[i]);
         if (counted || waved) counters_hear(&cs, buf[i]);
         heard[i] = waved ? buf[i] | counters_innermost(&cs) << 8 : buf[i];
     }
@@ -366,6 +370,21 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
                 w--;
             }
             out[w < most ? w : most] = 0;
+        } else if (stepped && levels == 1) {
+            Simplex *m = &h.lv[0].m;
+            size_t most = ref + ref / 2 + 8, by_kind[256], *tilt = NULL, cap = 0;
+            holarchy_reset(&h), steps_rest(&st);
+            for (const char *c = prompt; *c; c++) holarchy_hear(&h, (unsigned char)*c), steps_follow(&st, (unsigned char)*c);
+            holarchy_close(&h);
+            for (w = 0; w < most && m->n_ports; w++) {
+                steps_tilts(&st, by_kind);
+                if (cap < m->n_ports) tilt = realloc(tilt, (cap = m->n_ports) * sizeof *tilt);
+                for (size_t q = 0; q < m->n_ports; q++) tilt[q] = by_kind[m->port_sym[q] & 255];
+                size_t y = simplex_write(m, tilt, 0, m->n_ports), sym = m->port_sym[y];
+                simplex_spend(m, y), simplex_follow(m, sym), steps_follow(&st, sym & 255);
+                out[w] = (char)sym;
+            }
+            out[w] = 0, free(tilt);
         } else if (counted && levels == 1) {
             Simplex *m = &h.lv[0].m;
             size_t most = ref + ref / 2 + 8, by_kind[256], *tilt = NULL, cap = 0;
@@ -391,7 +410,16 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         fflush(stdout);
     }
     fclose(p);
-    counters_free(&cs), holarchy_free(&h);
+    if (stepped) { /* the tries she kept: the rest, the reveal, and what each foretold */
+        fprintf(stderr, "steps heard=%zu tried=%zu dead=%zu kept=", st.heard, st.n_tries, st.n_dead);
+        for (size_t k = 0; k < st.n_kept; k++) {
+            const Try *t = &st.tries[st.kept[k]];
+            fprintf(stderr, "%s%zu-%zu@%zu(stretches=%zu labels=%zu equations=%zu foretold=%zu)", k ? "," : "", t->rest, t->reveal, t->kept_at,
+                    t->n_passages, t->n_labels, t->n_rows, t->foretold);
+        }
+        fprintf(stderr, "\n");
+    }
+    steps_free(&st), counters_free(&cs), holarchy_free(&h);
 }
 
 /* A long free write for the reads (tools/reads.py): she hears the first n bytes, then the prompt "I was " (in capitals if the world
@@ -479,7 +507,7 @@ int main(int argc, char **argv) {
     if (cores != 1) crew = crew_open(cores);
     if (argc >= 6 && !strcmp(argv[1], "panel")) {
         run_panel(argv[2], strtoull(argv[3], NULL, 10), strtoull(argv[4], NULL, 10), argv[5], argc >= 7 && !strcmp(argv[6], "counters"),
-                  argc >= 7 && !strcmp(argv[6], "wave"));
+                  argc >= 7 && !strcmp(argv[6], "wave"), argc >= 7 && !strcmp(argv[6], "steps"));
         crew_close(crew), card_close(card);
         return 0;
     }

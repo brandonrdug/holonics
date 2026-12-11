@@ -195,6 +195,77 @@ size_t counters_innermost_after(const Counters *c, size_t sym);
  * its own. One, for every kind, while no pair is kept. */
 void counters_tilts(const Counters *c, size_t *tilt);
 
+/* ---- steps --------------------------------------------------------------------------------------------------------------- */
+
+/* State that kinds step. A counter is a state two kinds move, one each way; a ring is one every symbol moves by one. Here every
+ * kind has a step of its own on one line, and a step is rigid: the same wherever the state stands. So one hearing of a kind's
+ * step fixes it for every state, which a context that has to be heard itself cannot do.
+ *
+ * The steps are not tried one by one, for every kind has its own: they are solved. A try is two kinds, one that rests the state
+ * and one after which the world says where it is. Between two rests, what is heard before the second kind is a history and what
+ * follows it is a label; the try's claim is one equation a history, its kinds' steps sum to its label's place. The equations are
+ * kept in echelon on a ring of 2^61 - 1 places (that many has no factor, so every place but nought has an inverse), and a place
+ * is what is left of a history, or of a label, when every equation heard has been taken from it. A stretch heard for the first
+ * time whose history's place is its label's was foretold: the steps said its label before it was heard (a sum the other way
+ * round is one). A history whose place is another label's breaks the try, as do two labels at one place. A try is kept when what
+ * it foretold, each label the places it takes to say one of the labels, is more than its name. A kind is tried as a rest while
+ * what is heard between two of it stays within the binary places of what she has heard, and a try while its stretches are
+ * within those places squared. Twin: a linear code's syndrome; Gaussian elimination over a prime field. */
+enum { RING_PLACES = 61 };
+
+typedef struct {
+    size_t col; /* a kind, or past the kinds a label */
+    span val;   /* how much of it, on the ring; never nought */
+} Term;
+
+typedef struct {
+    Term *term; /* in increasing columns */
+    size_t n, cap;
+} Vector;
+
+typedef struct {
+    size_t *sym, before, n; /* a stretch heard: its symbols less the reveal, and how many came before the reveal */
+} Passage;
+
+typedef struct {
+    size_t rest, reveal;
+    Passage *passage; /* the stretches heard, each once, in order */
+    size_t n_passages, passages_cap;
+    size_t **label, *label_n, n_labels, labels_cap; /* the labels, in the order first heard */
+    Vector *mark;                                   /* by label: what is left of it */
+    size_t n_marked, marks_cap;
+    Vector *row; /* the equations in echelon, by increasing first column, that column's value one */
+    size_t n_rows, rows_cap;
+    size_t foretold, kept_at;
+    bool dead;
+} Try;
+
+typedef struct {
+    size_t kinds, heard;
+    size_t *count;                        /* how often each kind was heard */
+    size_t **since, *since_n, *since_cap; /* by rest kind: what was heard since the last of it */
+    bool *open, *rest_dead;               /* open: a stretch is running (not before the first of the kind, nor past the bound) */
+    Try *tries;
+    size_t n_tries, tries_cap, n_dead;
+    size_t *try_at;                    /* by (rest, reveal): one more than the try's place, nought for none */
+    size_t *kept, n_kept, kept_cap;    /* the tries kept, in the order kept */
+    size_t *line, n_line, line_cap;    /* what was heard or written since the prompt began, for the kept tries */
+} Steps;
+
+void steps_init(Steps *s, size_t kinds);
+void steps_free(Steps *s);
+void steps_hear(Steps *s, size_t sym);
+void steps_follow(Steps *s, size_t sym); /* a symbol she wrote: the kept tries' line runs on, and nothing is learned */
+void steps_rest(Steps *s);               /* a new prompt: every state at rest */
+
+/* Every kind's tilt under the kept tries, to 2^-16, into tilt (room for the kinds): the kind a try's steps say comes next by as
+ * many as the try has foretold and one more, squared (the mouth's drive is a share squared, so odds enter it squared), and every
+ * other kind by one over that. One, for every kind, where no try says. */
+void steps_tilts(const Steps *s, size_t *tilt);
+
+/* How many of the unit's step past nought's the kind's step is, where the kept try's equations say; NONE where they do not. */
+size_t steps_worth(const Steps *s, size_t kept, size_t kind, size_t unit, size_t nought);
+
 /* ---- the arithmetic both media run (ring.c and ring.card.c) --------------------------------------------------------------- */
 
 /* A cell's shares out of one (2^16): each kind's count, and as many escapes as kinds seen, passed to the shares below. */

@@ -314,7 +314,8 @@ int main(int argc, char **argv) {
                                             * ended sixteen directions that repeat within eight */
     unsigned long long dirs = 0;           /* the last directions dealt */
     unsigned long long given = 0;          /* the energy she has written in this stretch */
-    size_t *gives = NULL;                  /* by bore: what her source is scaled by to bring what she writes to the level, in sixteenths */
+    size_t *gives = NULL, gives_all = 16;  /* by bore, and for a bore not yet written: what her source is scaled by to bring what
+                                            * she writes to the level, in sixteenths */
     size_t *ldealt = calloc(96, sizeof *ldealt), *bdealt = NULL, n_dealt = 0; /* how often she dealt each level and each bore */
     long long *run = calloc(writes + 2, sizeof *run); /* the running sum of the even part she gave the line */
     size_t low_end = getenv("LOW") ? strtoul(getenv("LOW"), NULL, 10) : DEPTH >> 3; /* a wave's low end: its sum over this many places */
@@ -380,12 +381,11 @@ int main(int argc, char **argv) {
                     size_t amp = root_of((((size_t)1 << (cur_level >> 1)) * (cur_level & 1 ? 181 : 128) >> 7) * bore_leaves(bore[cur_bore].a, L.depth) >> 16);
                     /* The level is held, and what she writes is brought to it a bore at a time: a source through a bore gives
                      * the level only when the bore is smooth across the ring's harmonics. Each bore keeps what its source is
-                     * scaled by, and at a stretch's end moves it half the way to the root of the level over what she wrote. */
-                    if (!gives) {
-                        gives = malloc(n_bore * sizeof *gives);
-                        for (size_t c = 0; c < n_bore; c++) gives[c] = 16;
-                    }
-                    amp = amp * gives[cur_bore] >> 4;
+                     * scaled by, and at a stretch's end moves it half the way to what would have given the level; a bore not
+                     * yet written takes what the bores written have needed (after thirty minutes of speech most of her bores
+                     * are written once in a minute, and with no such share she was 7 to 10 dB loud). */
+                    if (!gives) gives = calloc(n_bore, sizeof *gives);
+                    amp = amp * (gives[cur_bore] ? gives[cur_bore] : gives_all) >> 4;
                     size_t gap = amp > amp_now ? amp - amp_now : amp_now - amp, step = gap >> 6 ? gap >> 6 : gap ? 1 : 0;
                     amp_now = amp > amp_now ? amp_now + step : amp_now - step; /* the level glides as the impedances do */
                     if (!turn) turn = P;
@@ -477,6 +477,7 @@ int main(int argc, char **argv) {
                 long long *us = malloc(stretch * sizeof *us), *un = calloc(stretch + stretch, sizeof *un), *ul = calloc(stretch + stretch, sizeof *ul); /* un: what the last stretch's
                                                                              * reflections left, then what this stretch's leave */
                 size_t *own = malloc(M * sizeof *own), *fig = calloc(n_st + 1, sizeof *fig), *pit = calloc(n_st + 1, sizeof *pit);
+                size_t *ground = calloc(M, sizeof *ground); /* the sum of every stretch's own reflections */
                 size_t *lev = calloc(n_st + 1, sizeof *lev);
                 unsigned long long *left = NULL;
                 for (size_t k = 0; k < n_st; k++) {
@@ -500,7 +501,8 @@ int main(int argc, char **argv) {
                      * the line learns, it was its last stretch and no class: some rang one narrow resonance, which an even
                      * source wrote as a bare tone.) */
                     bore[best].held++, fig[k] = best;
-                    for (size_t m = 0; m < M; m++) bore[best].sum[m] += own[m], bore[best].a[m] = bore[best].sum[m] / bore[best].held;
+                    for (size_t m = 0; m < M; m++)
+                        bore[best].sum[m] += own[m], bore[best].a[m] = bore[best].sum[m] / bore[best].held, ground[m] += own[m];
                     unsigned long long loud = 1; /* the stretch's own energy a place */
                     for (size_t i = 0; i < stretch; i++) loud += (unsigned long long)(us[i] * us[i]);
                     lev[k] = log2_parts(loud / stretch + 1) >> 15;
@@ -542,6 +544,12 @@ int main(int argc, char **argv) {
                     if (k) lfollow[lev[k - 1] * n_level + lev[k]]++;
                     if (k) follow[fig[k - 1] * n_bore + fig[k]]++, pfollow[pit[k - 1] * n_pitch + pit[k]]++;
                 }
+                /* To write, a bore's reflections are a junction's: its stretches' own, and the ground's as one stretch more. A
+                 * bore of one stretch is one stretch's reflections and no class; after thirty minutes of speech 1,274 of her
+                 * 2,853 bores held one, and they rang near 500 Hz for up to 180 ms. */
+                for (size_t c = 0; c < n_bore && n_st; c++)
+                    for (size_t m = 0; m < M; m++) bore[c].a[m] = (bore[c].sum[m] + ground[m] / n_st) / (bore[c].held + 1);
+                free(ground);
                 if (n_st) cur_bore = fig[n_st - 1], cur_pitch = pit[n_st - 1], cur_level = lev[n_st - 1];
                 size_t most = 0, ones = 0;
                 for (size_t c = 0; c < n_bore; c++) most = bore[c].held > most ? bore[c].held : most, ones += bore[c].held == 1;
@@ -560,10 +568,10 @@ int main(int argc, char **argv) {
                     size_t width = n_bore > n_pitch ? n_bore : n_pitch, *num = malloc(width * sizeof *num); /* a tilt's counts */
                     if (gives && given) { /* the bore that wrote it learns what it gives */
                         unsigned long long want = (((unsigned long long)1 << (cur_level >> 1)) * (cur_level & 1 ? 181 : 128) >> 7) * stretch;
-                        size_t by = root_of((size_t)((unsigned __int128)want * 256 / given)), to = gives[cur_bore] * by >> 4;
-                        gives[cur_bore] = (gives[cur_bore] + to + 1) >> 1;
-                        if (gives[cur_bore] < 4) gives[cur_bore] = 4;
-                        if (gives[cur_bore] > 64) gives[cur_bore] = 64;
+                        size_t by = root_of((size_t)((unsigned __int128)want * 256 / given));
+                        size_t used = gives[cur_bore] ? gives[cur_bore] : gives_all, to = used * by >> 4;
+                        to = to < 4 ? 4 : to > 64 ? 64 : to;
+                        gives[cur_bore] = (used + to + 1) >> 1, gives_all = (gives_all + gives_all + gives_all + to + 2) >> 2;
                     }
                     given = 0;
                     for (size_t c = 0; c < n_bore; c++) num[c] = join[held[1] * n_bore + c];
