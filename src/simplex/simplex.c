@@ -237,6 +237,38 @@ static void tally(Tally *t, size_t c, bool in) {
 }
 
 /* One more count on edge e of v. */
+static void count_down(Simplex *s, size_t v, size_t e) { /* one count fewer on edge e of v, its top found again if it was it */
+    Tally *t = tally_at(s, vf(s, v, V_DEPTH));
+    size_t c = e_count(s, e), off = vf(s, v, V_EDGES), top = vf(s, v, V_TOP);
+    tally(t, c, false);
+    field_put(&s->ex.r, e, E_COUNT, --c);
+    tally(t, c, true);
+    vput(s, v, V_N, vf(s, v, V_N) - 1);
+    if (e - off != top) return;
+    for (size_t i = 0, len = vf(s, v, V_EDGE_LEN); i < len; i++)
+        if (e_count(s, off + i) > e_count(s, off + top)) top = i;
+    vput(s, v, V_TOP, top);
+}
+
+static void count_up(Simplex *s, size_t v, size_t e);
+
+void simplex_spend(Simplex *s, size_t y) {
+    for (size_t i = 0; i < s->chain_len; i++) {
+        size_t v = s->chain[i], e = v != s->ground ? edge_find(s, v, y) : NONE;
+        if (e == NONE || e_count(s, e) <= 1) continue;
+        count_down(s, v, e);
+        s->spent = room_for(s->spent, &s->spent_cap, s->n_spent + 1 + 1, sizeof *s->spent);
+        s->spent[s->n_spent++] = v, s->spent[s->n_spent++] = e;
+    }
+}
+
+static void restore(Simplex *s) { /* what writing spent, given back */
+    while (s->n_spent) {
+        size_t e = s->spent[--s->n_spent], v = s->spent[--s->n_spent];
+        count_up(s, v, e);
+    }
+}
+
 static void count_up(Simplex *s, size_t v, size_t e) {
     Tally *t = tally_at(s, vf(s, v, V_DEPTH));
     size_t c = e_count(s, e);
@@ -372,7 +404,7 @@ void simplex_free(Simplex *s) {
     free(s->tube);
     bf_free(&s->act_v), bf_free(&s->prev_act_v), bf_free(&s->seen);
     free(s->act_list), free(s->prev_list), free(s->chain), free(s->chain_in), free(s->chain_y), free(s->flow);
-    free(s->places);
+    free(s->places), free(s->spent);
     for (size_t k = 0; k < s->n_stretch; k++) free(s->stretch[k].ring), free(s->stretch[k].count), free(s->stretch[k].sums), free(s->stretch[k].kinds);
     for (size_t j = 0; j < s->n_lent; j++) free(s->lent[j].port), free(s->lent[j].mass), free(s->lent[j].before);
     free(s->lent);
@@ -1126,7 +1158,7 @@ static void writes_lay(Simplex *s) {
         w->ports = room_past(np + 1), w->stretches = room_past(ns ? ns : 1), w->tilted = false;
         size_t *port_bufs[] = {&w->flow, &w->drive, &w->tilt, &w->ground_run};
         for (size_t i = 0; i < sizeof port_bufs / sizeof *port_bufs; i++) *port_bufs[i] = card_alloc(c, w->ports * sizeof(size_t));
-        w->blocks = card_alloc(c, (w->ports + w->ports + w->ports) * sizeof(size_t)), w->red = card_alloc(c, sizeof(size_t));
+        w->blocks = card_alloc(c, (w->ports + w->ports + w->ports) * sizeof(size_t)), w->red = card_alloc(c, sizeof(size_t) << 1);
         w->stretch_run = card_alloc(c, product(w->stretches, w->ports, "the stretches' runs") * sizeof(size_t));
         w->stretch_len = card_alloc(c, w->stretches * sizeof(size_t)), w->stretch_deal = card_alloc(c, w->stretches * sizeof(Deal));
     }
@@ -1249,7 +1281,7 @@ static size_t pick_on_card(Simplex *s, WriteOps *o) {
     return y;
 }
 
-size_t simplex_write(Simplex *s, const size_t *tilt, bool fresh) {
+size_t simplex_write(Simplex *s, const size_t *tilt, size_t from, size_t to) {
     Writes *w = &s->writes;
     size_t np = s->n_ports, best_p = NONE, best_f = 0;
     bool card = w->card && ground_in_order(s) && !s->learns;
@@ -1274,34 +1306,30 @@ size_t simplex_write(Simplex *s, const size_t *tilt, bool fresh) {
     free(cand), free(cf);
     size_t shift = 0, z, y;
     if (card) {
-        if (tilt && (fresh || !w->tilted)) {
-            w->top_tilt = 0;
-            for (size_t p = 0; p < np; p++)
-                if (tilt[p] > w->top_tilt) w->top_tilt = tilt[p];
-            card_put(w->card, w->tilt, tilt, np * sizeof *tilt), w->tilted = true;
-        }
-        size_t top_d = 0;
+        if (tilt && !w->tilted) from = 0, to = np, w->tilted = true;
+        if (tilt && to > from) card_put(w->card, w->tilt + from * sizeof *tilt, tilt + from, (to - from) * sizeof *tilt);
+        size_t top[] = {0, 0}; /* all the drives, the most tilt */
         o.tilt = tilt ? w->tilt : 0;
-        if (tilt) card_put(w->card, w->red, &top_d, sizeof top_d);
+        if (tilt) card_put(w->card, w->red, top, sizeof top);
         writes_launch(s, "simplex_write_drive", np, &o);
         if (tilt) {
-            card_get(w->card, &top_d, w->red, sizeof top_d);
-            while (ckd_mul(&z, top_d >> shift, w->top_tilt)) shift++;
+            card_get(w->card, top, w->red, sizeof top);
+            while (ckd_mul(&z, top[0] >> shift, top[1])) shift++;
             o.shift = shift, writes_launch(s, "simplex_write_tilt", np, &o);
         }
         return pick_on_card(s, &o);
     }
-    size_t *drive = nought(np, sizeof *drive), top_d = 0, top_r = 0;
+    size_t *drive = nought(np, sizeof *drive), all_d = 0, top_r = 0;
     for (size_t p = 0; p < np; p++) {
         size_t f = s->flow[p] >> (SPAN_PLACES >> 1 >> 1);
         if (s->alone) drive[p] = s->flow[p];
         else if (ckd_mul(&drive[p], f, f)) refuse("a drive");
         if (!tilt) continue;
-        if (drive[p] > top_d) top_d = drive[p];
+        all_d = sum(all_d, drive[p], "the drives");
         if (tilt[p] > top_r) top_r = tilt[p];
     }
-    if (tilt) {
-        while (ckd_mul(&z, top_d >> shift, top_r)) shift++;
+    if (tilt) { /* shifted until all the drives, each tilted at the most, hold in a span: so does their sum */
+        while (ckd_mul(&z, all_d >> shift, top_r)) shift++;
         for (size_t p = 0; p < np; p++) drive[p] = (drive[p] >> shift) * tilt[p];
     }
     y = simplex_pick(s, drive);
@@ -1310,12 +1338,14 @@ size_t simplex_write(Simplex *s, const size_t *tilt, bool fresh) {
 }
 
 size_t simplex_step(Simplex *s, size_t world_sym) {
+    if (world_sym != NONE) restore(s);
     if (world_sym != NONE && s->n_ports && ground_in_order(s)) return hear(s, world_sym, true);
     size_t y = NONE, said = NONE;
     if (world_sym == NONE && s->n_ports) {
-        y = simplex_write(s, NULL, false);
+        y = simplex_write(s, NULL, 0, 0);
         said = s->port_sym[y];
         if (s->learns) tubes_return(s, y), counts_return(s, y), divide(s, y);
+        else simplex_spend(s, y);
     } else {
         simplex_flow(s);
         size_t best_p = NONE;
@@ -1394,6 +1424,7 @@ size_t simplex_pick_of(Simplex *s, const size_t *drive, size_t n) {
 }
 
 void simplex_learn(Simplex *s, size_t sym) {
+    restore(s);
     if (s->n_ports && ground_in_order(s)) {
         (void)hear(s, sym, false);
         return;

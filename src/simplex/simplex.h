@@ -115,7 +115,7 @@ typedef struct {
     size_t sp_port, sp_flow, gather, gathered;
     size_t *sp_port_h, *sp_flow_h, n_sp, sp_cap; /* the moment's few shares, gathered on the processor */
     size_t *run_h, run_cap;                       /* a junction's runs, laid out on the processor before they cross */
-    size_t g_run, top_tilt;                       /* the ground's whole run; the most of the tilt laid there */
+    size_t g_run;                                 /* the ground's whole run */
     bool tilted;
 } Writes;
 
@@ -170,6 +170,7 @@ typedef struct {
     Stretch *stretch;            /* stretches of what the medium last heard, shortest first */
     size_t n_stretch, stretch_cap;
 
+    size_t *spent, n_spent, spent_cap; /* the counts writing spent, as (vertex, edge), given back when she hears (simplex_spend) */
     size_t steps, heard, hits, births, quotients;
     bool folded;                 /* a class has been glued: a face may then join any two classes, and the sweep reads them all */
     bool learns;                 /* writing learns from what she writes, as hearing does */
@@ -246,9 +247,12 @@ void simplex_flow(Simplex *s);
 size_t simplex_pick(Simplex *s, const size_t *drive);
 size_t simplex_pick_of(Simplex *s, const size_t *drive, size_t n); /* the same mouth over n drives of the writer's own */
 /* Her next port: the flow over every port, and the mouth over it met by itself (or alone), each port's drive tilted by tilt[p] when
- * a tilt is given (`fresh` when it changed since the last), both shifted down together until their product holds in a span. The
- * caller moves on (simplex_follow or simplex_learn). */
-size_t simplex_write(Simplex *s, const size_t *tilt, bool fresh);
+ * a tilt is given (its entries from `from` to `to` changed since the last), the drives shifted down until their sum times the
+ * most tilt holds in a span. The caller moves on (simplex_follow or simplex_learn). */
+size_t simplex_write(Simplex *s, const size_t *tilt, size_t from, size_t to);
+/* Writing spends what she heard: each context the wave came through, the ground aside, gives up one of its counts for port y,
+ * never its last, so a path she has written wears as she writes it again. What she spent comes back when she next hears. */
+void simplex_spend(Simplex *s, size_t y);
 void simplex_take(Simplex *s, const size_t *drive, size_t y);
 
 #endif

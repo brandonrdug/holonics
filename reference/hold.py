@@ -152,7 +152,7 @@ class Hold:
             Nc = len(rows) * self.span
             rg, rc = G - sum(g[a] for a in pay), Nc - sum(c.get(a, 0) for a in pay)
             ratio = {a: (c.get(a, 0) * G + g[a], (Nc + 1) * g[a]) for a in pay}
-            self.leaves.append((ratio, (rc * G + rg, (Nc + 1) * rg) if rg else (1, 1)))
+            self.leaves.append((ratio, (rc * G + rg, (Nc + 1) * rg) if rg else (1, 1), (Nc + 1) * G))
             for s in rows:
                 of[s] = i
         self.trans = [[0] * len(leaves) for _ in leaves]
@@ -162,8 +162,18 @@ class Hold:
     # ---- writing --------------------------------------------------------------------------------------------------------
 
     def ratio(self, c, sym):
-        ratio, rest = self.leaves[c]
+        ratio, rest, _ = self.leaves[c]
         return ratio.get(sym, rest)
+
+    def bag(self, c, sym, drawn):
+        """A port's tilt in a stretch written under class c, to 2^-16: what the class still expects of its unit in the stretch, its
+        share times the stretch less one unit for each of the `drawn` it has written there, over the ground's share; and, as if
+        one unit more, the lesser of the class's share and the ground's. Spent, a unit the class favours falls to the ground's
+        share, and one it shuns keeps its own. A symbol paying for no share of its own is drawn from the rest and keeps its tilt."""
+        ratio, rest, unit = self.leaves[c]
+        num, den = ratio.get(sym, rest)
+        left = self.span * num - (drawn * unit if sym in ratio else 0)
+        return ((max(left, 0) << FRACTION) // den) + (min(num, den) << FRACTION) // den
 
     def begin(self, recent):
         """The class that scores what she heard last best, over the ground."""

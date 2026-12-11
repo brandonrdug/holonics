@@ -50,7 +50,9 @@ typedef struct {
     Hold hold;                         /* a class held across a stretch of the units level 1 hears (src/hold) */
     bool writing;                      /* writing since she last heard */
     size_t held, written, prompt_at;   /* the class held, the units written under it, where in what the hold heard the prompt began */
-    size_t *tilt, n_tilt, tilt_cap, tilt_of; /* each port's tilt under the class tilt_of, to 2^-16, for the first n_tilt ports */
+    size_t *tilt, *drawn, n_tilt, tilt_cap, drawn_cap; /* each of the first n_tilt ports' tilt in the stretch being written
+                                                        * (hold_bag), to 2^-16, and how many of it she has written there */
+    size_t tilt_from, tilt_to;         /* the tilts changed since she last wrote */
     Lending *lending;                  /* level 1 lends down 4, 16, 64, ... of its last units while two of the longest are heard */
     size_t n_lending, lending_cap;
     size_t *lend_port, *lend_mass, lend_cap;
