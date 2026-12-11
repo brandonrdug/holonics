@@ -76,8 +76,8 @@ many stretches; stretches move to the side that scores them better until none mo
 passes one place a stretch and, for each paying symbol, half the places of the count and one more. The stretch is the length whose
 splits pay most, among lengths doubling while two stretches are left, chosen again each time what she heard doubles. Writing,
 each port's drive is tilted by what the held class still expects of its unit in the stretch being written over the ground's share:
-the class's share times the stretch, less one unit for each she has written there, and as if one unit more the lesser of the
-class's share and the ground's. A unit the class favours is written about as often as its stretches hold it and then falls to the
+the class's share times the stretch, less one unit for each she has written there, and never below the lesser of the class's
+share and the ground's times the stretch. A unit the class favours is written about as often as its stretches hold it and then falls to the
 ground's share; drawn with replacement instead, a class that holds runs of spaces wrote them 1,488 letters long. At a stretch's end
 the same carried remainder deals the next class by how often each followed the held one. On sound the same hold keeps a class
 across a stretch of the coarse places of what the line did not foresee, and holds stand in a tower (`programs/waves.c`): each

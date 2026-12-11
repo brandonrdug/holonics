@@ -599,7 +599,8 @@ size_t hold_bag(const Hold *h, size_t c, size_t sym, size_t drawn) {
     const Tilt *t = paying(k, sym);
     size_t num = t ? t->num : k->rest_num, den = t ? t->den : k->rest_den;
     size_t full = hold_product(h->span, num, "a bag"), spent = t ? hold_product(drawn, k->unit, "a bag") : 0;
-    return hold_sum(places_over(full > spent ? full - spent : 0, den), places_over(num < den ? num : den, den), "a bag");
+    size_t left = full > spent ? full - spent : 0, least = hold_product(h->span, num < den ? num : den, "a bag");
+    return places_over(left > least ? left : least, den); /* never below the lesser share over the whole stretch */
 }
 
 size_t hold_begin(const Hold *h, const size_t *recent, size_t n) {

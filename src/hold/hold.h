@@ -137,9 +137,9 @@ extern const CardLane hold_lanes[];
 void hold_ratio(const Hold *h, size_t c, size_t sym, size_t *num, size_t *den);
 
 /* A port's tilt in a stretch written under class c, to 2^-16: what the class still expects of its unit in the stretch, its share
- * times the stretch less one unit for each of the `drawn` it has written there, over the ground's share; and, as if one unit more,
- * the lesser of the class's share and the ground's. Spent, a unit the class favours falls to the ground's share and one it shuns
- * keeps its own; a symbol paying for no share of its own is drawn from the rest and keeps its tilt. */
+ * times the stretch less one unit for each of the `drawn` it has written there, over the ground's share; and never below the
+ * lesser of the class's share and the ground's, times the stretch. Spent, a unit the class favours falls to the ground's share
+ * and one it shuns keeps its own; a symbol paying for no share of its own is drawn from the rest and keeps its tilt. */
 size_t hold_bag(const Hold *h, size_t c, size_t sym, size_t drawn);
 
 /* The class that scores the n units heard last best above the ground (the first of the best). */

@@ -191,13 +191,14 @@ class Hold:
 
     def bag(self, c, sym, drawn):
         """A port's tilt in a stretch written under class c, to 2^-16: what the class still expects of its unit in the stretch, its
-        share times the stretch less one unit for each of the `drawn` it has written there, over the ground's share; and, as if
-        one unit more, the lesser of the class's share and the ground's. Spent, a unit the class favours falls to the ground's
-        share, and one it shuns keeps its own. A symbol paying for no share of its own is drawn from the rest and keeps its tilt."""
+        share times the stretch less one unit for each of the `drawn` it has written there, over the ground's share; and never
+        below the lesser of the class's share and the ground's, times the stretch. Spent, a unit the class favours falls to the
+        ground's share, and one it shuns keeps its own. A symbol paying for no share of its own is drawn from the rest and keeps
+        its tilt."""
         ratio, rest, unit = self.leaves[c]
         num, den = ratio.get(sym, rest)
         left = self.span * num - (drawn * unit if sym in ratio else 0)
-        return ((max(left, 0) << FRACTION) // den) + (min(num, den) << FRACTION) // den
+        return (max(left, self.span * min(num, den)) << FRACTION) // den
 
     def begin(self, recent):
         """The class that scores what she heard last best, over the ground."""
