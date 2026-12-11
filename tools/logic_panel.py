@@ -53,6 +53,9 @@ An exterior receipt: nothing in the machine consumes it. The kinds:
   tag                 markup that opened a tag, an environment or an include and began to close it
   block               a loop or a block in C with its last mark to come
   again               a name said once in a sentence and begun again
+  bind                a sentence whose next word is one said a sentence before; the prompt ends at a word's edge, since a
+                      name cut in its middle is closed as a unit by her levels and cannot be finished
+  name                code whose next word is a name it has bound
 """
 import math
 import sys
@@ -100,6 +103,16 @@ def rows():
         out.append(("block:%d" % k, prompt, ref))
     for k, (name, other) in enumerate([("Alice", "Bob"), ("Maria", "John"), ("Peter", "Susan"), ("Hannah", "David")]):
         out.append(("again:%d" % k, "%s gave the book to %s. %s thanked %s" % (name, other, other, name[:2]), name[2:]))
+    for k, (name, other) in enumerate([("Alice", "Bob"), ("Maria", "John"), ("Peter", "Susan"), ("Hannah", "David")]):
+        out.append(("bind:%d" % k, "%s gave the book to %s. %s thanked " % (name, other, other), name))
+    for k, (prompt, ref) in enumerate([
+            ("The cat chased the mouse. The mouse ran from the ", "cat"), ("The king spoke to the queen. The queen answered the ", "king"),
+            ("Tom has a red ball. Ann has a blue ball. The red ball belongs to ", "Tom"), ("London is north of Paris. Paris is south of ", "London")]):
+        out.append(("bind:%d" % (k + 4), prompt, ref))
+    for k, (prompt, ref) in enumerate([
+            ("def area(width, height):\\n    return width * ", "height"), ("for item in items:\\n    print(", "item"),
+            ("total = price * count\\nprint(", "total"), ("def greet(name):\\n    return \"Hello, \" + ", "name")]):
+        out.append(("name:%d" % k, prompt, ref))
     return out
 
 
