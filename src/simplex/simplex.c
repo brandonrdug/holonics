@@ -343,6 +343,8 @@ static void card_sync(Simplex *s) {
     s->card_dirty = false;
 }
 
+static void writes_free(Simplex *s);
+
 /* ---- lifecycle ----------------------------------------------------------------------------------------------------------- */
 
 void simplex_init(Simplex *s, Card *card) {
@@ -359,7 +361,7 @@ void simplex_init(Simplex *s, Card *card) {
 }
 
 void simplex_free(Simplex *s) {
-    card_release_bufs(s);
+    card_release_bufs(s), writes_free(s);
     free(s->port_sym), free(s->port_v), free(s->port_of);
     records_free(&s->vx), blocks_free(&s->ex), blocks_free(&s->fx);
     free(s->merged), free(s->u0_head), free(s->v_wave), free(s->prev_wave);
@@ -547,7 +549,6 @@ static void make_chain(Simplex *s) {
  * (tubes_return). What it holds is dealt as the c(w) - D, each successor given the floor of the running share at its end less the
  * floor at its start, so the shares tile what it holds; the rest goes on (where a product would pass half a span, both sides of the
  * ratio release the same low places). With `only` a port, returns that port's share and passes nothing. */
-typedef struct { size_t held, den, disc, total, shift; } Deal; /* what a junction holds, and its successors' discounted counts */
 
 /* Junction v met by a wave: what it holds and how it deals it, or false where it has nothing to deal. */
 static bool deal_of(Simplex *s, size_t v, size_t wave, Deal *d) {
@@ -1049,19 +1050,282 @@ static size_t hear(Simplex *s, size_t world_sym, bool mouth) {
     return best != NONE ? s->port_sym[best] : NONE;
 }
 
+static size_t on_circle(const Simplex *s, size_t run, size_t total, size_t shift);
+
+/* ---- her writing on the card ------------------------------------------------------------------------------------------- */
+
+void simplex_write_on(Simplex *s, Card *card) {
+    s->writes.card = card;
+    if (card && card != s->card) card_load(card, "simplex", simplex_lanes);
+}
+
+static void writes_launch(Simplex *s, const char *kernel, size_t lanes, WriteOps *o) {
+    void *args[] = {o};
+    card_run(s->writes.card, kernel, lanes, args);
+}
+
+static void card_room(Card *c, size_t *a, size_t *b, size_t *cap, size_t need) { /* room on the card for `need` in each, kept */
+    if (need <= *cap) return;
+    if (*cap) card_free(c, *a), card_free(c, *b);
+    *cap = room_past(need), *a = card_alloc(c, *cap * sizeof(size_t)), *b = card_alloc(c, *cap * sizeof(size_t));
+}
+
+static void room_free(Writes *w) { /* the room laid a port and a stretch each */
+    if (!w->card || !w->ports) return;
+    size_t held[] = {w->flow, w->drive, w->tilt, w->ground_run, w->blocks, w->red, w->stretch_run, w->stretch_len, w->stretch_deal};
+    for (size_t i = 0; i < sizeof held / sizeof *held; i++) card_free(w->card, held[i]);
+}
+
+static void writes_free(Simplex *s) {
+    Writes *w = &s->writes;
+    room_free(w);
+    if (w->card && w->sparse) card_free(w->card, w->sp_port), card_free(w->card, w->sp_flow);
+    if (w->card && w->gathers) card_free(w->card, w->gather), card_free(w->card, w->gathered);
+    free(w->key), free(w->sp_port_h), free(w->sp_flow_h), free(w->run_h);
+}
+
+/* A depth's discount, as deal_of reads it. */
+static void discount(size_t once, size_t twice, size_t *den, size_t *disc) {
+    *den = sum(once, twice << 1, "a depth's tallies"), *disc = once;
+    if (!*den) *den = 1, *disc = 0;
+}
+
+/* Counts' discounted runs before each of np ports, a port of no count adding nothing, as junction() runs them: into run_h. */
+static void runs_of(Writes *w, const size_t *count, size_t len, size_t np, size_t once, size_t twice) {
+    size_t den, disc, run = 0;
+    discount(once, twice, &den, &disc);
+    w->run_h = room_for(w->run_h, &w->run_cap, np + 1, sizeof *w->run_h), w->run_h[0] = 0;
+    for (size_t p = 0; p < np; p++) {
+        size_t c = p < len ? count[p] : 0;
+        if (c) run = sum(run, owed(&(Deal){.den = den, .disc = disc}, c), "a junction's run");
+        w->run_h[p + 1] = run;
+    }
+}
+
+/* The ground's and each stretch's discounted counts before each port, laid on the card again where hearing has changed them. */
+static void writes_lay(Simplex *s) {
+    Writes *w = &s->writes;
+    Card *c = w->card;
+    size_t np = s->n_ports, g = s->ground, ns = s->n_stretch, glen = vf(s, g, V_EDGE_LEN), fields = 1 + 1 + 1 + 1 + 1 + 1, n_key = 0;
+    const Tally *t = &s->tally[vf(s, g, V_DEPTH)];
+    size_t *key = nought(fields + ns * fields, sizeof *key);
+    key[n_key++] = np, key[n_key++] = vf(s, g, V_N), key[n_key++] = t->once, key[n_key++] = t->twice, key[n_key++] = ns,
+    key[n_key++] = glen;
+    for (size_t k = 0; k < ns; k++) {
+        const Stretch *st = &s->stretch[k];
+        key[n_key++] = st->n, key[n_key++] = st->once, key[n_key++] = st->twice, key[n_key++] = st->types, key[n_key++] = st->at,
+        key[n_key++] = st->span;
+    }
+    if (n_key == w->n_key && !memcmp(key, w->key, n_key * sizeof *key)) {
+        free(key);
+        return;
+    }
+    free(w->key), w->key = key, w->n_key = n_key;
+    if (np + 1 > w->ports || ns > w->stretches) { /* room for every port and stretch, laid out again */
+        room_free(w);
+        w->ports = room_past(np + 1), w->stretches = room_past(ns ? ns : 1), w->tilted = false;
+        size_t *port_bufs[] = {&w->flow, &w->drive, &w->tilt, &w->ground_run};
+        for (size_t i = 0; i < sizeof port_bufs / sizeof *port_bufs; i++) *port_bufs[i] = card_alloc(c, w->ports * sizeof(size_t));
+        w->blocks = card_alloc(c, (w->ports + w->ports + w->ports) * sizeof(size_t)), w->red = card_alloc(c, sizeof(size_t));
+        w->stretch_run = card_alloc(c, product(w->stretches, w->ports, "the stretches' runs") * sizeof(size_t));
+        w->stretch_len = card_alloc(c, w->stretches * sizeof(size_t)), w->stretch_deal = card_alloc(c, w->stretches * sizeof(Deal));
+    }
+    size_t g_off = vf(s, g, V_EDGES), *gc = nought(glen ? glen : 1, sizeof *gc);
+    for (size_t p = 0; p < glen; p++) gc[p] = e_count(s, g_off + p);
+    runs_of(w, gc, glen, np, t->once, t->twice);
+    free(gc);
+    w->g_run = w->run_h[np];
+    card_put(c, w->ground_run, w->run_h, (np + 1) * sizeof(size_t));
+    size_t *lens = nought(ns ? ns : 1, sizeof *lens);
+    for (size_t k = 0; k < ns; k++) {
+        Stretch *st = &s->stretch[k];
+        stretch_fit(s, st);
+        runs_of(w, st->count, st->len, np, st->once, st->twice);
+        lens[k] = st->len < np ? st->len : np;
+        card_put(c, w->stretch_run + k * w->ports * sizeof(size_t), w->run_h, (np + 1) * sizeof(size_t));
+    }
+    card_put(c, w->stretch_len, lens, (ns ? ns : 1) * sizeof *lens);
+    free(lens);
+}
+
+static void sparse_give(Writes *w, size_t p, size_t f) { /* one of the moment's few shares */
+    if (!f) return;
+    if (w->n_sp == w->sp_cap) {
+        w->sp_cap = room_past(w->n_sp + 1);
+        w->sp_port_h = resized(w->sp_port_h, w->sp_cap, sizeof *w->sp_port_h);
+        w->sp_flow_h = resized(w->sp_flow_h, w->sp_cap, sizeof *w->sp_flow_h);
+    }
+    w->sp_port_h[w->n_sp] = p, w->sp_flow_h[w->n_sp++] = f;
+}
+
+/* simplex_flow on the card: the path's junctions other than the ground, and the lent ones, dealt here as their few shares; the
+ * ground's and the stretches' over every port there. The flow is then the card's, not s->flow. */
+static void flow_on_card(Simplex *s, WriteOps *o) {
+    Writes *w = &s->writes;
+    size_t np = s->n_ports, wave = s->wave, g_held = 0, g_total = 1, g_shift = 0;
+    writes_lay(s);
+    make_chain(s);
+    w->n_sp = 0;
+    s->chain_in = room_for(s->chain_in, &s->chain_in_cap, s->chain_len, sizeof *s->chain_in);
+    for (size_t i = 0; i < s->chain_len; i++) {
+        size_t v = s->chain[i];
+        if (!i) lents_meet(s, &wave, NONE, NULL);
+        if (i == stretch_place(s)) stretches_meet(s, &wave, NONE, NULL);
+        s->chain_in[i] = wave;
+        Deal d;
+        if (!vf(s, v, V_N) || !wave || !deal_of(s, v, wave, &d)) continue;
+        if (v == s->ground) { /* what it deals is what its whole run comes to; every port's share of it is the card's */
+            g_held = d.held, g_total = d.total, g_shift = d.shift;
+            wave -= dealt(&d, w->g_run);
+            continue;
+        }
+        size_t run = 0, done = 0;
+        for (size_t e = vf(s, v, V_EDGES), end = e + vf(s, v, V_EDGE_LEN); e < end; e++) {
+            size_t c = e_count(s, e);
+            if (!c) continue;
+            size_t upto = dealt(&d, run = sum(run, owed(&d, c), "a junction's run"));
+            sparse_give(w, e_port(s, e), upto - done);
+            done = upto;
+        }
+        wave -= done;
+    }
+    for (size_t j = 0; j < s->n_lent; j++)
+        for (size_t i = 0; i < s->lent[j].len && s->lent[j].held; i++)
+            sparse_give(w, s->lent[j].port[i], lent_share(&s->lent[j], s->lent[j].port[i]));
+    size_t ns = s->n_stretch;
+    Deal *deals = nought(ns ? ns : 1, sizeof *deals);
+    for (size_t k = 0; k < ns; k++) deals[k] = stretch_as_deal(&s->stretch[k]);
+    card_put(w->card, w->stretch_deal, deals, (ns ? ns : 1) * sizeof *deals);
+    free(deals);
+    card_room(w->card, &w->sp_port, &w->sp_flow, &w->sparse, w->n_sp);
+    if (w->n_sp) card_put(w->card, w->sp_port, w->sp_port_h, w->n_sp * sizeof(size_t)), card_put(w->card, w->sp_flow, w->sp_flow_h, w->n_sp * sizeof(size_t));
+    *o = (WriteOps){.n_ports = np, .flow = w->flow, .drive = w->drive, .ground_run = w->ground_run,
+                    .ground_len = vf(s, s->ground, V_EDGE_LEN), .g_held = g_held, .g_total = g_total, .g_shift = g_shift,
+                    .stretch_run = w->stretch_run, .stride = w->ports, .stretch_len = w->stretch_len,
+                    .stretch_deal = w->stretch_deal, .n_stretch = ns, .base = wave / np, .rest = wave % np, .sp_port = w->sp_port,
+                    .sp_flow = w->sp_flow, .n_sp = w->n_sp, .alone = s->alone, .blocks = w->blocks, .red = w->red};
+    writes_launch(s, "simplex_write_flow", np, o);
+    if (w->n_sp) writes_launch(s, "simplex_write_add", w->n_sp, o);
+}
+
+/* The mouth over the card's drives: simplex_pick_of, its running sums a block at a time, a block's ports read back only where the
+ * remainder falls. */
+static size_t pick_on_card(Simplex *s, WriteOps *o) {
+    Writes *w = &s->writes;
+    size_t np = s->n_ports, block = (size_t)1 << (places_of(np) >> 1), n_blocks = np / block + (np % block != 0), half = SPAN_PLACES >> 1;
+    o->block = block, o->n_blocks = n_blocks;
+    writes_launch(s, "simplex_write_blocks", n_blocks, o);
+    size_t *bsum = nought(n_blocks + n_blocks + n_blocks, sizeof *bsum), *bmax = bsum + n_blocks, *bmost = bmax + n_blocks;
+    card_get(w->card, bsum, w->blocks, (n_blocks + n_blocks + n_blocks) * sizeof *bsum);
+    size_t total = 0, most = 0, shift = 0, y = 0;
+    for (size_t b = 0; b < n_blocks; b++) {
+        total = sum(total, bsum[b], "the drives");
+        if (bmax[b] > bmax[most]) most = b;
+    }
+    most = bmost[most];
+    if (!total || (!(s->remainder >> half) && !s->n_places)) {
+        free(bsum);
+        return total ? most : 0;
+    }
+    while (total >> shift > s->wave) shift++;
+    size_t r = s->remainder & (s->wave - 1), run = 0, lo = 0, hi = 0, b = 0;
+    for (; b < n_blocks; b++) {
+        size_t end = on_circle(s, run + bsum[b], total, shift);
+        if (r < end) break;
+        run += bsum[b], lo = end;
+    }
+    size_t from = b * block, len = from + block < np ? block : np - from, *d = nought(len, sizeof *d);
+    card_get(w->card, d, w->drive + from * sizeof(size_t), len * sizeof *d);
+    for (y = 0; y < len; y++) {
+        run += d[y];
+        hi = on_circle(s, run, total, shift);
+        if (r < hi) break;
+        lo = hi;
+    }
+    y += from;
+    free(d), free(bsum);
+    s->remainder = sum(product(hi - lo, s->remainder >> half, "the remainder narrowed"), r - lo, "the remainder");
+    while (!(s->remainder >> half) && s->n_places) s->remainder = s->remainder << half | s->places[--s->n_places];
+    return y;
+}
+
+size_t simplex_write(Simplex *s, const size_t *tilt, bool fresh) {
+    Writes *w = &s->writes;
+    size_t np = s->n_ports, best_p = NONE, best_f = 0;
+    bool card = w->card && ground_in_order(s) && !s->learns;
+    WriteOps o = {0};
+    if (card) flow_on_card(s, &o);
+    else simplex_flow(s);
+    size_t *cand = nought(s->chain_len ? s->chain_len : 1, sizeof *cand), *cf = nought(s->chain_len ? s->chain_len : 1, sizeof *cf), nc = 0;
+    for (size_t i = 0; i < s->chain_len; i++) { /* what she would have said: of the ports each active context holds most counts for */
+        size_t v = s->chain[i];
+        if (vf(s, v, V_N)) cand[nc++] = top_port(s, v);
+    }
+    if (card && nc) {
+        card_room(w->card, &w->gather, &w->gathered, &w->gathers, nc);
+        card_put(w->card, w->gather, cand, nc * sizeof *cand);
+        o.gather = w->gather, o.gathered = w->gathered, o.n_gather = nc, writes_launch(s, "simplex_write_gather", nc, &o);
+        card_get(w->card, cf, w->gathered, nc * sizeof *cf);
+    } else
+        for (size_t i = 0; i < nc; i++) cf[i] = s->flow[cand[i]];
+    for (size_t i = 0; i < nc; i++)
+        if (best_p == NONE || cf[i] > best_f || (cf[i] == best_f && cand[i] < best_p)) best_p = cand[i], best_f = cf[i];
+    s->most_flow = best_p != NONE ? best_f : 0;
+    free(cand), free(cf);
+    size_t shift = 0, z, y;
+    if (card) {
+        if (tilt && (fresh || !w->tilted)) {
+            w->top_tilt = 0;
+            for (size_t p = 0; p < np; p++)
+                if (tilt[p] > w->top_tilt) w->top_tilt = tilt[p];
+            card_put(w->card, w->tilt, tilt, np * sizeof *tilt), w->tilted = true;
+        }
+        size_t top_d = 0;
+        o.tilt = tilt ? w->tilt : 0;
+        if (tilt) card_put(w->card, w->red, &top_d, sizeof top_d);
+        writes_launch(s, "simplex_write_drive", np, &o);
+        if (tilt) {
+            card_get(w->card, &top_d, w->red, sizeof top_d);
+            while (ckd_mul(&z, top_d >> shift, w->top_tilt)) shift++;
+            o.shift = shift, writes_launch(s, "simplex_write_tilt", np, &o);
+        }
+        return pick_on_card(s, &o);
+    }
+    size_t *drive = nought(np, sizeof *drive), top_d = 0, top_r = 0;
+    for (size_t p = 0; p < np; p++) {
+        size_t f = s->flow[p] >> (SPAN_PLACES >> 1 >> 1);
+        if (s->alone) drive[p] = s->flow[p];
+        else if (ckd_mul(&drive[p], f, f)) refuse("a drive");
+        if (!tilt) continue;
+        if (drive[p] > top_d) top_d = drive[p];
+        if (tilt[p] > top_r) top_r = tilt[p];
+    }
+    if (tilt) {
+        while (ckd_mul(&z, top_d >> shift, top_r)) shift++;
+        for (size_t p = 0; p < np; p++) drive[p] = (drive[p] >> shift) * tilt[p];
+    }
+    y = simplex_pick(s, drive);
+    free(drive);
+    return y;
+}
+
 size_t simplex_step(Simplex *s, size_t world_sym) {
     if (world_sym != NONE && s->n_ports && ground_in_order(s)) return hear(s, world_sym, true);
-    simplex_flow(s);
-    size_t best_p = NONE;
-    for (size_t i = 0; i < s->chain_len; i++) { /* what she would have said: of the ports each active context holds most counts for */
-        size_t v = s->chain[i], p = vf(s, v, V_N) ? top_port(s, v) : NONE;
-        if (p != NONE && (best_p == NONE || s->flow[p] > s->flow[best_p] || (s->flow[p] == s->flow[best_p] && p < best_p)))
-            best_p = p;
-    }
-    s->most_flow = best_p != NONE ? s->flow[best_p] : 0;
-
     size_t y = NONE, said = NONE;
-    if (world_sym != NONE) {
+    if (world_sym == NONE && s->n_ports) {
+        y = simplex_write(s, NULL, false);
+        said = s->port_sym[y];
+        if (s->learns) tubes_return(s, y), counts_return(s, y), divide(s, y);
+    } else {
+        simplex_flow(s);
+        size_t best_p = NONE;
+        for (size_t i = 0; i < s->chain_len; i++) { /* what she would have said: of the ports each active context holds most counts for */
+            size_t v = s->chain[i], p = vf(s, v, V_N) ? top_port(s, v) : NONE;
+            if (p != NONE && (best_p == NONE || s->flow[p] > s->flow[best_p] || (s->flow[p] == s->flow[best_p] && p < best_p)))
+                best_p = p;
+        }
+        s->most_flow = best_p != NONE ? s->flow[best_p] : 0;
+        if (world_sym == NONE) return NONE;
         size_t old_ports = s->n_ports;
         y = simplex_ensure_port(s, world_sym);
         if (s->n_ports > old_ports) s->flow[y] = 0;
@@ -1072,17 +1336,6 @@ size_t simplex_step(Simplex *s, size_t world_sym) {
         tubes_return(s, y);
         counts_return(s, y);
         divide(s, y);
-    } else {
-        if (!s->n_ports) return NONE;
-        size_t *drive = nought(s->n_ports, sizeof *drive);
-        for (size_t p = 0; p < s->n_ports; p++) {
-            size_t f = s->flow[p] >> (SPAN_PLACES >> 1 >> 1);
-            drive[p] = s->alone ? s->flow[p] : f * f;
-        }
-        y = simplex_pick(s, drive);
-        free(drive);
-        said = s->port_sym[y];
-        if (s->learns) tubes_return(s, y), counts_return(s, y), divide(s, y);
     }
 
     if (world_sym != NONE || s->learns) stretches_push(s, y); /* a stretch holds what she heard, and what she wrote only as she learns it */

@@ -102,6 +102,33 @@ typedef struct {
     size_t held, den, disc, total, shift; /* how it dealt this moment (held nought: it dealt nothing) */
 } Stretch;
 
+/* The card's part in her writing (simplex_write_on): the flow over every port, the drive and the pick's running sums, a lane a
+ * port. What stays while she writes without learning, the ground's and each stretch's discounted counts before each port, is laid
+ * there once and again whenever hearing has changed it (`key`, what it was laid from); the junctions of the wave's path and what is
+ * lent are dealt by the processor, their few shares sent each moment. */
+typedef struct {
+    Card *card;
+    size_t *key, n_key, key_cap;          /* what the runs on the card were laid from */
+    size_t ports, stretches, sparse, gathers; /* the room laid on the card for each */
+    size_t flow, drive, tilt, ground_run, blocks, red; /* a port each (the blocks' three each, fewer), and one */
+    size_t stretch_run, stretch_len, stretch_deal; /* a stretch each, its runs a port each */
+    size_t sp_port, sp_flow, gather, gathered;
+    size_t *sp_port_h, *sp_flow_h, n_sp, sp_cap; /* the moment's few shares, gathered on the processor */
+    size_t *run_h, run_cap;                       /* a junction's runs, laid out on the processor before they cross */
+    size_t g_run, top_tilt;                       /* the ground's whole run; the most of the tilt laid there */
+    bool tilted;
+} Writes;
+
+typedef struct { size_t held, den, disc, total, shift; } Deal; /* what a junction holds, and its successors' discounted counts */
+
+/* The card's operands for her writing's kernels (simplex.c and simplex.card.c). */
+typedef struct {
+    size_t n_ports, flow, drive, tilt, ground_run, ground_len, g_held, g_total, g_shift;
+    size_t stretch_run, stride, stretch_len, stretch_deal, n_stretch, base, rest;
+    size_t sp_port, sp_flow, n_sp, gather, gathered, n_gather;
+    size_t alone, shift, block, n_blocks, blocks, red;
+} WriteOps;
+
 typedef struct {
     size_t wave; /* W */
     size_t ground;
@@ -154,6 +181,7 @@ typedef struct {
     size_t captured_hi, captured_lo; /* the world's symbol's flow summed over what she heard, as hi W + lo */
 
     Card *card;
+    Writes writes;               /* her writing's sweeps over every port, on the card once simplex_write_on gives one */
     bool card_dirty;
     size_t d_v_cap, d_f_cap, d_bf_cap;
     size_t d_prev_bf, d_act_bf, d_prev_wave, d_v_wave;
@@ -168,6 +196,8 @@ typedef struct {
 } SimplexOps;
 
 extern const CardLane simplex_lanes[];
+
+void simplex_write_on(Simplex *s, Card *card); /* her writing's sweeps over every port on the card: the same symbols written */
 
 void simplex_init(Simplex *s, Card *card);
 void simplex_free(Simplex *s);
@@ -215,6 +245,10 @@ void simplex_flow(Simplex *s);
  * fires. simplex_step takes the world's symbol under the flow, and picks under the flow met by itself. */
 size_t simplex_pick(Simplex *s, const size_t *drive);
 size_t simplex_pick_of(Simplex *s, const size_t *drive, size_t n); /* the same mouth over n drives of the writer's own */
+/* Her next port: the flow over every port, and the mouth over it met by itself (or alone), each port's drive tilted by tilt[p] when
+ * a tilt is given (`fresh` when it changed since the last), both shifted down together until their product holds in a span. The
+ * caller moves on (simplex_follow or simplex_learn). */
+size_t simplex_write(Simplex *s, const size_t *tilt, bool fresh);
 void simplex_take(Simplex *s, const size_t *drive, size_t y);
 
 #endif

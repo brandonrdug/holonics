@@ -22,6 +22,7 @@ extern word card_lane;
 #define KERNEL void
 #define CARD_RUN(kernel, Operands) \
     static void kernel##_lane(void *const *operands) { kernel(*(const Operands *)operands[0]); }
+#define CARD_STOP() refuse("a lane past its span") /* the stand-in stops where the card would */
 
 static inline word thread_index(void) { return card_lane; }
 #endif
