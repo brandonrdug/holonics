@@ -95,18 +95,19 @@ This section is the one place the state is kept; it is rewritten in place.
   12 whose answer she has heard. Her letters alone write none. Only in a school: in prose a reveal is rare, and a product
   of longer numbers is not a step along a line.
 - **Her sound** is judged by ear, and has failed it twice on December 11: first as loudness shaped like speech over a steady
-  noise, then, with bores, as whispers with bare tones through them. The parts, in [`programs/waves.c`](programs/waves.c): the
-  hold of text in a tower over what the line did not foresee (28 classes of 64 samples, 29 of 8 of those, 7 of 8 again); a
-  bore, a class of 32 ms stretches by the line's own reflections (93 on eight speakers), now the mean of its stretches; a ring
-  for each stretch, found on the low end of what its reflections left; and the stretch's level. The bare tones had four
-  causes, each measured: the mouth's first resonance taken for a pitch a stretch in nine, and written near 480 Hz; the
-  directions her medium dealt for the even part repeating a tenth of the time; a bore that was its last stretch and not its
-  class; and a tilt that gave any choice heard once half a share, so odd bores and levels were dealt far too often. Two
+  noise, then, with bores, as whispers with bare tones through them; the form below is with Brandon. The parts, in
+  [`programs/waves.c`](programs/waves.c): the hold of text in a tower over what the line did not foresee; a bore, a class of
+  stretches by the line's own reflections, the mean of its stretches, what it leaves of a stretch read off its form over
+  how the stretch met itself; a ring for each stretch, found on the low end of what its reflections left; and the stretch's
+  level, dealt with its bore. The bare tones had four causes, each measured: the mouth's first resonance taken for a pitch
+  a stretch in nine, and written near 480 Hz; the directions her medium dealt for the even part repeating a tenth of the
+  time; a bore that was its last stretch and not its class; and a tilt that gave any choice heard once half a share. Two
   thirds of her wave also lay below 60 Hz, since a line of junctions has no nought at rest; every part of her source is now
-  brought back over a turn. Of 30 seconds written, beside the world's last 30 ([`tools/loudness.py`](tools/loudness.py)): 17%
-  of frames silent (the world 19%), loudness within 3 dB of the world's at the quiet tenth, the middle and the loud tenth, 1%
-  of her energy slow (0.2%), roughness 34 (45), 53% of live frames pitched (62%), no run of a bare tone above 400 Hz. Short:
-  a frame's loudness knows the one 100 ms on by 145 millibits (260), and its shape the next's by 411 (815). These reads are
+  brought back over a turn. After thirty minutes of speech (349 seconds to hear it and write a minute; 1,700 bores), beside
+  the world ([`tools/loudness.py`](tools/loudness.py)): loudness within 2 dB of the whole world's at the quiet tenth, the
+  middle and the loud tenth, 24% of frames silent (25%), 0.3% of her energy slow (0.2%), roughness 32 (36), 68% of live
+  frames pitched (70%), a frame's shape knowing the next's by 536 millibits (570). Short: her loudness knows the frame
+  100 ms on by 334 millibits (534), and runs of a tone between 400 and 1,000 Hz remain, the longest 80 ms. These reads are
   needed and are not enough: twice they passed what the ear did not. Twin: a mixed-excitation linear-predictive vocoder.
 - **No nearness between contexts.** After "the alpha sat", "the beta sat" (20 times each) and "the alpha jumps" (5) she gives
   "jumps" none in 1,000 after "the beta ". Interior modes (each context joins the mode whose futures agree with its own, and the
