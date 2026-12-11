@@ -69,7 +69,7 @@ void holarchy_init(Holarchy *h, size_t levels) {
 
 void holarchy_surfaces(Holarchy *h, Crew *crew, Card *card) {
     h->hold.crew = crew, hold_card(&h->hold, card);
-    for (size_t k = 0; k < h->n; k++) simplex_write_on(&h->lv[k].m, card);
+    for (size_t k = 0; k < h->n; k++) simplex_write_on(&h->lv[k].m, card), h->lv[k].m.crew = crew;
 }
 
 static void lendings_free(Lending *g, size_t n) {

@@ -35,6 +35,7 @@
 #define SIMPLEX_H
 
 #include "card/card.h"
+#include "cores/cores.h"
 #include "number/number.h"
 
 #include <stdbool.h>
@@ -287,6 +288,7 @@ typedef struct {
     size_t captured_hi, captured_lo; /* the world's symbol's flow summed over what she heard, as hi W + lo */
 
     Card *card;
+    Crew *crew;                  /* the cores the medium is brought back on from the card; none: the caller alone */
     Laid laid;                   /* the medium laid on the card, where moments are heard (simplex_lay) */
     Writes writes;               /* her writing's sweeps over every port, on the card once simplex_write_on gives one */
     const size_t *weigh_key, *weight; /* while she writes: the first n_weigh ports' keys, each key's weight to 2^-16 (simplex_weigh) */
