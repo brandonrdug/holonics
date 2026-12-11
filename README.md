@@ -19,44 +19,43 @@ This section is the one place the state is kept; it is rewritten in place.
   context to the ground, each junction holding what its tube has learned, and the ports hold all that entered. Twin: interpolated
   Kneser-Ney over unbounded contexts, in integers. A pure-integer reference derives its test lines first and the C prints them.
 - **On web prose** (mixed case: answers, articles, papers), one core, bits a letter beside PPMd of order 32, xz and zstd: 32 MB
-  1.917 (1.934, 2.142, 2.188) in 2 minutes, two levels 1.895 in 8 minutes and 2.6 GB; 256 MB 1.765 (1.783, 2.024, 2.041) in 22
-  minutes and 7 GB.
+  1.917 (1.934, 2.142, 2.188) in 2 minutes, two levels 1.895 in 8 minutes and 2.6 GB; 128 MB 1.802 (1.822, 2.044, 2.076), two
+  levels 1.784 in 54 minutes and 8 GB; 256 MB 1.750 (1.783, 2.024, 2.041) in 21 minutes and 7 GB.
 - **Tubes.** When the world's symbol comes, its flow returns along the junctions it came through and credits each class of junction
   with what it gave against what reached it: the first part of the theory in the medium that its twin lacks. Classes split also by
   depth and by the top successor's count take 0.8% off the bits at 32 MB; a tube of each junction's own costs bits, as a junction is
   crossed too seldom to learn alone.
 - **Her writes** are words in runs of a clause. One carried remainder serves every mouth, and which mouth fires is a division of it
   keeping quotient and remainder: hearing pushes the world's places into it, writing draws them back, one map crossed two ways,
-  exactly (a held line pushes 4,096 symbols in and draws them back). After 256 MB of web prose, given "It was a ": "good time to get
-  a good understanding of the real thing. So when I start my script to verify that the path is correct and try again./At line:1
-  char:1/+ Now the new Azure AD was classified as biomarker". Her longest run copied from the world is 32 to 47 letters in 200.
+  exactly (a held line pushes 4,096 symbols in and draws them back). After 256 MB of web prose, given " said ": "that he would
+  suggest that many of these solutions worked for me and I didn't think about looking at the machine in the new company security
+  context with SDL2 for the memorial considerations in the sa". Her longest run copied from the world is 30 to 36 letters in 200.
   Twin: a Kneser-Ney letter model sampled at temperature 1/2 by an asymmetric numeral system's decoder.
-- **What her words know of each other** ([`tools/reads.py`](tools/reads.py), on a free write of 400,000 letters after 2 MB of
-  transcripts, in millibits above an orderless floor): a word tells the next 666 (the world's 400), the fourth 11 (13), and from the
-  sixth on nothing, where the world's still tell 6 at sixteen words and 3 at sixty-four. Written from the level above she binds
-  neighbours harder still (941) and knows nothing past six either. Nothing in her holds what a stretch is about.
 - **Holds** ([`src/hold`](src/hold/hold.h)). A class kept across a stretch of the units level 1 hears: one class holds every stretch
-  and splits where a split pays in binary places, and the stretch is the length whose splits pay most. On 2 MB of transcripts it
-  keeps stretches of 8,192 units and 32 classes, nearly each a book: "MATTHEW, MARILLA, MISSUS RACHEL", "WENDY", "D'ARTAGNAN,
-  MUSKETEERS, GUARDSMEN". Writing 400,000 letters with the class held (twin: a unigram mixture over blocks with a Markov chain over
-  their classes), beside the same writer without it: how much a hundred words' count of SHE goes with the next hundred's rises from
-  67 to 268 thousandths (the world's 586), HE from 22 to 108 (537); I and YOU stay near nought, and what her words know past six
-  words stays nought. Her rarer words come back within a hundred words 15 times in a thousand, as often as in her words reordered
-  (12); the world's 172 (7). A class that also counts what she wrote in its stretch brings them back (337, reordered 165) by
-  repeating her phrases, and is not kept. A book is the scale that pays most here; a voice and a paragraph lie below it, in classes
-  not yet held.
+  and splits where a split pays in binary places, its first sides cut by the symbol whose count varies most from stretch to stretch,
+  and the stretch is the length whose splits pay most. Cut by the rarest bursty symbol, no split paid below 16,384 units and 32 MB
+  of web prose kept 16 regions of the file; now it keeps 288 classes of 128 units, about a paragraph each, its splits paying 2.3
+  times as much. Writing 100,000 letters with the class held (twin: a unigram mixture over blocks with a Markov chain over their
+  classes), her rarer words come back within a hundred words 394 times in a thousand against 90 in her words reordered (it was 64 to
+  36; the world's 585 to 54), and ([`tools/reads.py`](tools/reads.py), millibits above an orderless floor) a word tells the next
+  580, the eighth 20 and the sixteenth 12 (the world's 149, 25 and 18; it told nothing past the eighth). But the class multiplies
+  each unit's drive by its share over the ground's, up to 960 times, even where the context knows a run must end: 30% of that write
+  is runs of spaces, one 13,752 letters long; the world's longest is 148. Lent to level 1 as a junction with its own tube, it takes
+  no bits off what level 1 knows from its stretches.
 - **Levels** ([`src/holarchy`](src/holarchy/holarchy.h)). A unit ends where its level's certainty halves, and a medium above hears
   units as symbols. On text she has not heard the units are words and morphemes: "|re|ason|ing |is |re|lation|al". Writing from the
   level above (twin: word-level Kneser-Ney over Harris's units) is no better than the letters alone and copies longer runs (91
   letters at 32 MB). **Stretches** of the units each level above the bottom last heard (4, 16, 64, ...) are junctions whose tubes
-  learn their weight: level 1 spends 4.0% fewer bits on units it knew at 32 MB. They hold what she heard, not her unlearned writes,
-  so her rarer words still come back no more than chance. Level 1 **lends down** what it last heard, each stretch a junction of the
-  letters, its units that begin the run she is hearing lent as the letters that would come next: two levels take 1.2% fewer bits
-  than one at 32 MB (1.895 against 1.917 a letter). Not built: writing there costing what is active.
+  learn their weight: level 1 spends 4.0% fewer bits on units it knew at 32 MB. They hold what she heard, not her unlearned writes.
+  Level 1 **lends down** what it last heard, each stretch a junction of the letters, its units that begin the run she is hearing
+  lent as the letters that would come next: two levels take 1.2% fewer bits than one at 32 MB (1.895 against 1.917 a letter). Not
+  built: writing there costing what is active.
 - **Fusion** (a description-length test that glues contexts with one future) glues "th" and "wh" on a small world; run on the
   stream it lowers her by 9 to 17 points, as gluing breaks the nesting the pulse runs down.
-- **The card** holds only the face sweep, slower at this size than the core it mirrors; its own part, dense sweeps over many
-  passages or candidates (the level above's deal among them), is not built.
+- **The card** holds the face sweep and the hold's growth: each length's stretches as their symbols and counts, each the merge of
+  two of the last length's, every count, square, test and score a lane, while the processor makes only the fission's choices; the
+  same classes as on the cores, where each length runs on its own core. Two levels hear 8 MB in 52 seconds with the card, 61 on
+  twelve cores, about 100 on one. Not built there: the level above's deal over all its ports while she writes.
 - **Sound and sight** ([`programs/waves.c`](programs/waves.c)). One passive line of two-port scattering junctions hears sound and
   pixels by the same code (twin: the gradient adaptive lattice, its reflections the PARCOR coefficients of MPEG-4 ALS), closed
   past its 32 junctions into rings to 320 (twin: CELP's pitch predictor); one medium hears the place, one the coarse residual,

@@ -87,7 +87,7 @@ class Hold:
         for s in rows:
             for a, c in self.counts([s], span).items():
                 sq[a] = sq.get(a, 0) + c * c
-        k = max(sorted(n), key=lambda a: (len(rows) * sq[a] - n[a] * n[a]) // n[a])
+        k = max(sorted(n), key=lambda a: len(rows) * sq[a] - n[a] * n[a])
         side = {s: self.counts([s], span).get(k, 0) * len(rows) > n[k] for s in rows}
 
         def sides():

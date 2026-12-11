@@ -16,11 +16,11 @@ that derives those lines first.
 |---|---|---|---|
 | `number` | A value as a class on a graph of places: its width, widened by need; closing edges (a path Z/2^n, a ring Z/(2^n - 1), a twisted ring Z/(2^n + 1), coprime rings), each reduction returning its winding; release with its remainder; a refusal for a value that does not fit; pools grown to the next Fibonacci number. | Positional and mixed radix (Knuth, vol. 2) | everything |
 | `planes` | Values held bit-sliced: plane k holds place k of 64 values on the processor, 32 on a warp. Add, compare and release run on every lane at once. | Carry as a boundary step, a + b = (a XOR b) + 2(a AND b) (Kogge and Stone; Brent and Kung) | `programs/numbers.c` |
-| `card` | The card's half: the driver opened at run time, memory, copies that wait or do not, launches, and the stand-in that runs each kernel's C on the processor (`card=here`), so the card's lines are checked on any machine. | | `simplex` |
-| `cores` | A crew of threads, one pinned to each physical core, that runs a phase's parts at once, each part owning what it touches. | Bulk-synchronous phases (Valiant) | nothing yet |
+| `card` | The card's half: the driver opened at run time, memory, copies that wait or do not, launches, and the stand-in that runs each kernel's C on the processor (`card=here`), so the card's lines are checked on any machine. | | `simplex`, `hold` |
+| `cores` | A crew of threads, one pinned to each physical core, that runs a phase's parts at once, each part owning what it touches. | Bulk-synchronous phases (Valiant) | `hold` (a length of stretch on each core) |
 | `simplex` | The medium: the complex of contexts, its counts of counts, the wave, division and fusion, stretches of what it last heard and what the level above lends as junctions of their own, the writer's one carried remainder at the mouths, and the face sweep on the card. | Interpolated Kneser-Ney over a data-grown context set; a cache model of the recent window (Kuhn and De Mori, 1990); ALERGIA's fold for fusion; a golden-section sequence at the mouths | `holarchy`, `hold`, `programs/simplex.c`, `programs/waves.c` |
 | `holarchy` | Levels of the medium: a unit of a level ends where its certainty halves and is one symbol of the level above; the units named in a tree of runs; writing dealt by the top level and spelled down, level 1 tilted by the class its hold keeps, and every level above the bottom by stretches of what it last heard; level 1 lending those stretches down to the letters as junctions of their own. | Harris segmentation (1955); hierarchical context models; a word cache over a letter model | `programs/holarchy.c` |
-| `hold` | A class held across a stretch of a level's units: classes split from one by a description-length test, the stretch the length whose splits pay most, each class's shares over the ground's, and how often each class followed another. | Divisive clustering of unigram blocks under MDL; a Markov chain over block classes | `holarchy`, `programs/hold.c` |
+| `hold` | A class held across a stretch of a level's units: classes split from one by a description-length test, the stretch the length whose splits pay most, each class's shares over the ground's, and how often each class followed another. Its growth runs on the card: each length's stretches held there as their symbols and counts, each the merge of two of the last length's, every count, square, test and score a lane. | Divisive clustering of unigram blocks under MDL; a Markov chain over block classes | `holarchy`, `programs/hold.c` |
 
 ## The two media
 
@@ -31,7 +31,9 @@ Today the medium's step is sparse: about twenty active vertices a symbol, a few 
 one core. Its one kernel, the face sweep (a lane a face, firing where both legs are active), checks that the card computes what the
 processor does, and it is slower than the processor at this size, because it crosses the port every hop. The card's proper part is
 the dense work that grows with the whole complex, not with one symbol: the fusion sweep over every pair of vertices that share a key,
-and many passages heard or written at once. Neither is on the card yet.
+and many passages heard or written at once. Neither is on the card yet; the hold's growth now is: every symbol of every stretch, at every
+length, counted, squared, tested and scored on the card's lanes while the processor makes the fission's few choices, the same
+classes on either surface, and a two-level run's slowest dense step taken off the cores.
 
 ## What the Rust taught
 

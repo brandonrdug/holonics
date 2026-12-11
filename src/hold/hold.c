@@ -5,50 +5,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { FRACTION = SPAN_PLACES >> 1 >> 1 }; /* a logarithm's binary places below the point: a quarter span */
-
-static size_t sum(size_t a, size_t b, const char *what) {
-    size_t z;
-    HELD_ADD(&z, a, b, what);
-    return z;
-}
-
-static size_t product(size_t a, size_t b, const char *what) {
-    size_t z;
-    if (ckd_mul(&z, a, b)) refuse(what);
-    return z;
-}
-
-static size_t places(size_t n) { /* the binary places n uses */
-    size_t k = 0;
-    for (; n; n >>= 1) k++;
-    return k;
-}
-
-size_t hold_lg(size_t n) {
-    size_t top = places(n) - 1, half = SPAN_PLACES >> 1;
-    size_t y = top >= half - 1 ? n >> (top - (half - 1)) : n << ((half - 1) - top), r = top << FRACTION;
-    for (size_t i = 0; i < FRACTION; i++) {
-        y = (y * y) >> (half - 1);
-        if (y >> half) y >>= 1, r |= (size_t)1 << (FRACTION - 1 - i);
-    }
-    return r;
-}
-
-/* A log ratio lg(a) - lg(b), held as which way it goes and how far: up or down, the other nought. */
-typedef struct {
-    size_t up, down;
-} Ratio;
-
-static Ratio ratio_of(size_t a, size_t b) {
-    size_t la = hold_lg(a), lb = hold_lg(b);
-    return la >= lb ? (Ratio){la - lb, 0} : (Ratio){0, lb - la};
-}
-
-static void ratio_add(Ratio *x, Ratio y) { x->up = sum(x->up, y.up, "a score"), x->down = sum(x->down, y.down, "a score"); }
+static void ratio_add(Ratio *x, Ratio y) { x->up = hold_sum(x->up, y.up, "a score"), x->down = hold_sum(x->down, y.down, "a score"); }
 
 static bool ratio_above(Ratio a, Ratio b) { /* a > b */
-    return sum(a.up, b.down, "a comparison") > sum(b.up, a.down, "a comparison");
+    return hold_sum(a.up, b.down, "a comparison") > hold_sum(b.up, a.down, "a comparison");
 }
 
 void hold_init(Hold *h) { memset(h, 0, sizeof *h); }
@@ -118,11 +78,11 @@ static void side_tilt(const size_t *n, size_t N, const size_t *nc, size_t Nc, co
     size_t rn = N, rc = Nc;
     for (size_t j = 0; j < n_sy; j++)
         if (pay[sy[j]]) rn -= n[sy[j]], rc -= nc[sy[j]];
-    Ratio rest = rn ? ratio_of(sum(product(rc, N, "a side's rest"), rn, "a side's rest"), product(Nc + 1, rn, "a side's rest"))
+    Ratio rest = rn ? hold_ratio_of(hold_sum(hold_product(rc, N, "a side's rest"), rn, "a side's rest"), hold_product(Nc + 1, rn, "a side's rest"))
                     : (Ratio){0, 0};
     for (size_t j = 0; j < n_sy; j++) {
         size_t a = sy[j];
-        w[a] = pay[a] ? ratio_of(sum(product(nc[a], N, "a side's share"), n[a], "a side's share"), product(Nc + 1, n[a], "a side's share"))
+        w[a] = pay[a] ? hold_ratio_of(hold_sum(hold_product(nc[a], N, "a side's share"), n[a], "a side's share"), hold_product(Nc + 1, n[a], "a side's share"))
                       : rest;
     }
 }
@@ -141,18 +101,18 @@ static bool sides(const Hold *h, const size_t *rows, size_t n_rows, size_t span,
     size_t n_left = 0;
     for (size_t i = 0; i < n_rows; i++) n_left += side[i];
     if (!n_left || n_left == n_rows) return false;
-    size_t N = n_rows * span, NL = n_left * span, NR = N - NL, at_places = hold_lg(places(N));
+    size_t N = n_rows * span, NL = n_left * span, NR = N - NL, at_places = hold_lg(hold_places(N));
     count_rows(h, rows, n_rows, span, side, true, x->nl, sy, n_sy);
     *n_pay = 0;
     for (size_t j = 0; j < n_sy; j++) {
         size_t a = sy[j], na = x->n[a], l = x->nl[a];
         x->nr[a] = na - l, x->pay[a] = false;
         if (!na || na >= N) continue;
-        size_t p = product(l, NR, "a symbol's table"), q = product(na - l, NL, "a symbol's table"), det = p > q ? p - q : q - p;
+        size_t p = hold_product(l, NR, "a symbol's table"), q = hold_product(na - l, NL, "a symbol's table"), det = p > q ? p - q : q - p;
         if (!det) continue;
-        size_t lhs = sum(hold_lg(N), sum(hold_lg(det), hold_lg(det), "a statistic"), "a statistic");
-        size_t rhs = sum(sum(hold_lg(na), hold_lg(N - na), "a statistic"), sum(hold_lg(NL), hold_lg(NR), "a statistic"), "a statistic");
-        if (lhs > sum(rhs, at_places, "a statistic")) x->pay[a] = true, ++*n_pay;
+        size_t lhs = hold_sum(hold_lg(N), hold_sum(hold_lg(det), hold_lg(det), "a statistic"), "a statistic");
+        size_t rhs = hold_sum(hold_sum(hold_lg(na), hold_lg(N - na), "a statistic"), hold_sum(hold_lg(NL), hold_lg(NR), "a statistic"), "a statistic");
+        if (lhs > hold_sum(rhs, at_places, "a statistic")) x->pay[a] = true, ++*n_pay;
     }
     side_tilt(x->n, N, x->nl, NL, x->pay, x->wl, sy, n_sy);
     side_tilt(x->n, N, x->nr, NR, x->pay, x->wr, sy, n_sy);
@@ -177,19 +137,20 @@ static void fission(const Hold *h, const size_t *rows, size_t n_rows, size_t spa
     for (size_t i = 0; i < n_rows; i++) { /* each stretch's squared counts, for how much each symbol varies */
         for (size_t t = rows[i] * span; t < (rows[i] + 1) * span; t++) x.one[h->seq[t]]++;
         for (size_t t = rows[i] * span; t < (rows[i] + 1) * span; t++)
-            if (x.one[h->seq[t]]) x.sq[h->seq[t]] = sum(x.sq[h->seq[t]], product(x.one[h->seq[t]], x.one[h->seq[t]], "a square"), "a square"), x.one[h->seq[t]] = 0;
+            if (x.one[h->seq[t]]) x.sq[h->seq[t]] = hold_sum(x.sq[h->seq[t]], hold_product(x.one[h->seq[t]], x.one[h->seq[t]], "a square"), "a square"), x.one[h->seq[t]] = 0;
     }
-    size_t k = NONE, best = 0;
+    size_t k = NONE, best = 0; /* the seed: the symbol whose count varies most from stretch to stretch, not for its count but in it,
+                                * so the first sides each hold many stretches and many symbols can pay on them */
     for (size_t j = 0; j < n_sy; j++) {
         size_t a = sy[j];
         if (!x.n[a]) continue;
-        size_t d = (product(n_rows, x.sq[a], "a spread") - product(x.n[a], x.n[a], "a spread")) / x.n[a];
+        size_t d = hold_product(n_rows, x.sq[a], "a spread") - hold_product(x.n[a], x.n[a], "a spread");
         if (k == NONE || d > best) k = a, best = d;
     }
     for (size_t i = 0; i < n_rows; i++) {
         size_t c = 0;
         for (size_t t = rows[i] * span; t < (rows[i] + 1) * span; t++) c += h->seq[t] == k;
-        side[i] = product(c, n_rows, "a seed") > x.n[k];
+        side[i] = hold_product(c, n_rows, "a seed") > x.n[k];
     }
     size_t n_pay = 0;
     bool split = true, *kept = nought(n_rows, sizeof *kept);
@@ -214,9 +175,9 @@ static void fission(const Hold *h, const size_t *rows, size_t n_rows, size_t spa
     if (split) {
         Ratio gain = {0, 0};
         for (size_t i = 0; i < n_rows; i++) ratio_add(&gain, side[i] ? x.scl[i] : x.scr[i]);
-        size_t cost = sum(product(n_rows + n_pay, (size_t)1 << FRACTION, "a split's cost"),
-                          product(product(n_pay, places(N), "a split's cost"), (size_t)1 << (FRACTION - 1), "a split's cost"), "a split's cost");
-        split = gain.up > sum(gain.down, cost, "a split's worth");
+        size_t cost = hold_sum(hold_product(n_rows + n_pay, (size_t)1 << HOLD_FRACTION, "a split's cost"),
+                          hold_product(hold_product(n_pay, hold_places(N), "a split's cost"), (size_t)1 << (HOLD_FRACTION - 1), "a split's cost"), "a split's cost");
+        split = gain.up > hold_sum(gain.down, cost, "a split's worth");
         if (split) {
             below = nought(n_path + n_pay + 1, sizeof *below);
             if (n_path) memcpy(below, path, n_path * sizeof *path);
@@ -228,7 +189,7 @@ static void fission(const Hold *h, const size_t *rows, size_t n_rows, size_t spa
                 if (x.nl[a]) left[n_left++] = a;
                 if (x.nr[a]) right[n_right++] = a;
             }
-            out->surplus = sum(out->surplus, gain.up - gain.down - cost, "the surplus");
+            out->surplus = hold_sum(out->surplus, gain.up - gain.down - cost, "the surplus");
         }
     }
     for (size_t j = 0; j < n_sy; j++) { /* nought again, for the classes below */
@@ -250,25 +211,251 @@ static void fission(const Hold *h, const size_t *rows, size_t n_rows, size_t spa
     free(side);
 }
 
-static void grow(Hold *h) {
-    size_t n = h->n_seq, best_span = 0, S = h->n_sym;
-    Leaves best = {0};
+/* Every span is tried at once, a span on each core: each with its own scratch, its classes kept by the span, so which core tried
+ * which span changes nothing. */
+typedef struct {
+    const Hold *h;
+    Leaves *by_span; /* the classes each span splits into, the first span 2 */
+} Spans;
+
+static void try_spans(void *ctx, size_t core, size_t from, size_t to) {
+    (void)core;
+    const Spans *g = ctx;
+    const Hold *h = g->h;
+    size_t n = h->n_seq, S = h->n_sym;
     Scratch x = {nought(S, sizeof(size_t)), nought(S, sizeof(size_t)), nought(S, sizeof(size_t)), nought(S, sizeof(size_t)),
                  nought(S, sizeof(size_t)), nought(S, sizeof(bool)), nought(S, sizeof(Ratio)), nought(S, sizeof(Ratio)), NULL, NULL};
     size_t *sy = nought(S, sizeof *sy);
-    for (size_t span = 1; (span <<= 1) <= n >> 1;) { /* a stretch of more than one unit, and two stretches or more */
-        size_t n_rows = n / span, *rows = nought(n_rows, sizeof *rows), n_sy = 0;
-        for (size_t i = 0; i < n_rows; i++) rows[i] = i;
+    for (size_t i = from; i < to; i++) {
+        size_t span = (size_t)1 << (i + 1), n_rows = n / span, *rows = nought(n_rows, sizeof *rows), n_sy = 0;
+        for (size_t r = 0; r < n_rows; r++) rows[r] = r;
         for (size_t t = 0; t < n_rows * span; t++) x.one[h->seq[t]] = 1;
         for (size_t a = 0; a < S; a++)
             if (x.one[a]) sy[n_sy++] = a, x.one[a] = 0;
-        Leaves L = {0};
-        fission(h, rows, n_rows, span, NULL, 0, sy, n_sy, &x, &L);
+        fission(h, rows, n_rows, span, NULL, 0, sy, n_sy, &x, &g->by_span[i]);
         free(rows);
-        if (!best_span || L.surplus > best.surplus) leaves_free(&best), best = L, best_span = span;
-        else leaves_free(&L);
     }
     free(x.n), free(x.nl), free(x.nr), free(x.sq), free(x.one), free(x.pay), free(x.wl), free(x.wr), free(sy);
+}
+
+/* ---- the growth on the card ------------------------------------------------------------------------------------------- */
+
+/* The card holds the units, a length's stretches as their symbols and counts, each symbol's counts, tests and log ratios, and each
+ * stretch's scores; the processor holds the fission's choices, the same as above, and asks the card for what they rest on. */
+typedef struct {
+    Card *c;
+    HoldOps o;
+    size_t lg_cap;          /* slots a length takes: every unit heard */
+    Ratio *scl, *scr;       /* the stretches' scores, back from the card */
+    size_t *g_nl, *g_nr;    /* the node's symbols' side counts, back from the card */
+    bool *g_pay, *on_path;  /* whether each pays; and the symbols on the node's path */
+    size_t red[HOLD_REDUCED];
+} OnCard;
+
+static void launch(OnCard *g, const char *kernel, size_t lanes) {
+    void *args[] = {&g->o};
+    card_run(g->c, kernel, lanes, args);
+}
+
+static void reduced(OnCard *g, const size_t *from) { /* the reductions' cells set, or (from null) read back */
+    if (from) card_put(g->c, g->o.red, from, sizeof g->red);
+    else card_get(g->c, g->red, g->o.red, sizeof g->red);
+}
+
+/* The sides' paying symbols and each stretch's scores under them, as sides() above; false when one side holds every stretch. */
+static bool sides_on_card(OnCard *g, size_t n_rows, size_t span, const bool *side, size_t *n_pay) {
+    size_t n_left = 0;
+    for (size_t i = 0; i < n_rows; i++) n_left += side[i];
+    if (!n_left || n_left == n_rows) return false;
+    size_t N = n_rows * span, NL = n_left * span, NR = N - NL;
+    HoldOps *o = &g->o;
+    card_put(g->c, o->side, side, n_rows * sizeof *side);
+    o->zero_all = 0, launch(g, "hold_zero", o->n_sy);
+    o->sided = 1, o->want = 1, o->squares = 0, o->into = o->nl, launch(g, "hold_tally", o->lanes);
+    size_t nought_red[HOLD_REDUCED] = {0};
+    reduced(g, nought_red);
+    o->N = N, o->NL = NL, o->NR = NR, o->at_places = hold_lg(hold_places(N)), launch(g, "hold_pay", o->n_sy);
+    reduced(g, NULL);
+    *n_pay = g->red[HOLD_PAY];
+    size_t rn = N - g->red[HOLD_PN], rl = NL - g->red[HOLD_PNL], rr = NR - g->red[HOLD_PNR];
+    Ratio l = rn ? hold_ratio_of(hold_sum(hold_product(rl, N, "a side's rest"), rn, "a side's rest"), hold_product(NL + 1, rn, "a side's rest"))
+                 : (Ratio){0, 0};
+    Ratio r = rn ? hold_ratio_of(hold_sum(hold_product(rr, N, "a side's rest"), rn, "a side's rest"), hold_product(NR + 1, rn, "a side's rest"))
+                 : (Ratio){0, 0};
+    o->rest_l_up = l.up, o->rest_l_down = l.down, o->rest_r_up = r.up, o->rest_r_down = r.down;
+    launch(g, "hold_tilt", o->n_sy);
+    launch(g, "hold_unscore", n_rows);
+    launch(g, "hold_score", o->lanes);
+    card_get(g->c, g->scl, o->scl, n_rows * sizeof *g->scl);
+    card_get(g->c, g->scr, o->scr, n_rows * sizeof *g->scr);
+    return true;
+}
+
+/* fission() above, its counting on the card: the same choices in the same order, so the same classes. */
+static void fission_on_card(OnCard *g, const size_t *rows, size_t n_rows, size_t span, const size_t *path, size_t n_path,
+                            const size_t *sy, size_t n_sy, Leaves *out) {
+    if (n_rows <= 1) {
+        leaf_add(out, rows, n_rows, path, n_path);
+        return;
+    }
+    HoldOps *o = &g->o;
+    size_t N = n_rows * span;
+    card_put(g->c, o->rows, rows, n_rows * sizeof *rows);
+    card_put(g->c, o->sy, sy, n_sy * sizeof *sy);
+    o->n_rows = n_rows, o->n_sy = n_sy, o->lanes = n_rows * o->width;
+    o->sided = 0, o->squares = 1, o->into = o->n, launch(g, "hold_tally", o->lanes);
+    size_t seed_red[HOLD_REDUCED] = {0};
+    seed_red[HOLD_SEED] = NONE;
+    reduced(g, seed_red);
+    launch(g, "hold_spread", n_sy), launch(g, "hold_seed", n_sy);
+    reduced(g, NULL);
+    size_t k = g->red[HOLD_SEED], n_k = 0;
+    card_get(g->c, &n_k, o->n + k * sizeof(size_t), sizeof n_k);
+    o->k = k, o->n_k = n_k, launch(g, "hold_seed_side", n_rows);
+    bool *side = nought(n_rows, sizeof *side), *moved = nought(n_rows, sizeof *moved), *kept = nought(n_rows, sizeof *kept);
+    card_get(g->c, side, o->side, n_rows * sizeof *side);
+    size_t n_pay = 0;
+    bool split = true;
+    Ratio best_scored = {0, 0};
+    for (size_t it = 0; it < n_rows && split; it++) { /* stretches move while the sides score them better, and no longer */
+        if (!(split = sides_on_card(g, n_rows, span, side, &n_pay))) break;
+        Ratio scored = {0, 0};
+        for (size_t i = 0; i < n_rows; i++) ratio_add(&scored, side[i] ? g->scl[i] : g->scr[i]);
+        if (it && !ratio_above(scored, best_scored)) {
+            memcpy(side, kept, n_rows * sizeof *side);
+            break;
+        }
+        best_scored = scored, memcpy(kept, side, n_rows * sizeof *side);
+        bool same = true;
+        for (size_t i = 0; i < n_rows; i++) moved[i] = ratio_above(g->scl[i], g->scr[i]), same &= moved[i] == side[i];
+        if (same) break;
+        memcpy(side, moved, n_rows * sizeof *side);
+    }
+    free(kept);
+    if (split) split = sides_on_card(g, n_rows, span, side, &n_pay);
+    size_t *below = NULL, n_below = n_path, *left = NULL, n_left = 0, *right = NULL, n_right = 0;
+    if (split) {
+        Ratio gain = {0, 0};
+        for (size_t i = 0; i < n_rows; i++) ratio_add(&gain, side[i] ? g->scl[i] : g->scr[i]);
+        size_t cost = hold_sum(hold_product(n_rows + n_pay, (size_t)1 << HOLD_FRACTION, "a split's cost"),
+                               hold_product(hold_product(n_pay, hold_places(N), "a split's cost"), (size_t)1 << (HOLD_FRACTION - 1), "a split's cost"),
+                               "a split's cost");
+        split = gain.up > hold_sum(gain.down, cost, "a split's worth");
+        if (split) {
+            launch(g, "hold_gather", n_sy);
+            card_get(g->c, g->g_nl, o->g_nl, n_sy * sizeof *g->g_nl);
+            card_get(g->c, g->g_nr, o->g_nr, n_sy * sizeof *g->g_nr);
+            card_get(g->c, g->g_pay, o->g_pay, n_sy * sizeof *g->g_pay);
+            below = nought(n_path + n_pay + 1, sizeof *below);
+            if (n_path) memcpy(below, path, n_path * sizeof *path);
+            for (size_t p = 0; p < n_path; p++) g->on_path[path[p]] = true; /* a symbol already on the path keeps its one place there */
+            left = nought(n_sy, sizeof *left), right = nought(n_sy, sizeof *right);
+            for (size_t j = 0; j < n_sy; j++) {
+                if (g->g_pay[j] && !g->on_path[sy[j]]) below[n_below++] = sy[j];
+                if (g->g_nl[j]) left[n_left++] = sy[j];
+                if (g->g_nr[j]) right[n_right++] = sy[j];
+            }
+            for (size_t p = 0; p < n_path; p++) g->on_path[path[p]] = false;
+            out->surplus = hold_sum(out->surplus, gain.up - gain.down - cost, "the surplus");
+        }
+    }
+    o->zero_all = 1, launch(g, "hold_zero", n_sy); /* nought again, for the classes below */
+    free(moved);
+    if (split) {
+        size_t *part = nought(n_rows, sizeof *part), n_part = 0;
+        for (size_t i = 0; i < n_rows; i++)
+            if (side[i]) part[n_part++] = rows[i];
+        fission_on_card(g, part, n_part, span, below, n_below, left, n_left, out);
+        n_part = 0;
+        for (size_t i = 0; i < n_rows; i++)
+            if (!side[i]) part[n_part++] = rows[i];
+        fission_on_card(g, part, n_part, span, below, n_below, right, n_right, out);
+        free(below), free(part), free(left), free(right);
+    } else leaf_add(out, rows, n_rows, path, n_path);
+    free(side);
+}
+
+/* A length's stretches on the card: each one's symbols, their counts and how many. */
+typedef struct {
+    size_t sym, cnt, len;
+} Lengths;
+
+static Lengths lengths_alloc(Card *c, size_t n) {
+    return (Lengths){card_alloc(c, n * sizeof(size_t)), card_alloc(c, n * sizeof(size_t)), card_alloc(c, n * sizeof(size_t))};
+}
+
+static void lengths_free(Card *c, Lengths l) { card_free(c, l.sym), card_free(c, l.cnt), card_free(c, l.len); }
+
+/* Every length on the card, one after another: a length's stretches are the merges of the last length's neighbours. */
+static void spans_on_card(const Hold *h, Leaves *by_span, size_t n_spans, const size_t *sy, size_t n_sy) {
+    size_t n = h->n_seq, S = h->n_sym;
+    OnCard g = {.c = h->card};
+    Card *c = h->card;
+    HoldOps *o = &g.o;
+    o->seq = card_alloc(c, n * sizeof(size_t)), card_put(c, o->seq, h->seq, n * sizeof(size_t));
+    Lengths one = lengths_alloc(c, n), other = lengths_alloc(c, n), *cur = &one, *next = &other;
+    o->red = card_alloc(c, sizeof g.red);
+    o->rows = card_alloc(c, (n >> 1) * sizeof(size_t)), o->side = card_alloc(c, n >> 1);
+    o->scl = card_alloc(c, (n >> 1) * sizeof(Ratio)), o->scr = card_alloc(c, (n >> 1) * sizeof(Ratio));
+    o->n = card_alloc(c, S * sizeof(size_t)), o->nl = card_alloc(c, S * sizeof(size_t)), o->nr = card_alloc(c, S * sizeof(size_t));
+    o->sq = card_alloc(c, S * sizeof(size_t)), o->pay = card_alloc(c, S), o->wl = card_alloc(c, S * sizeof(Ratio));
+    o->wr = card_alloc(c, S * sizeof(Ratio)), o->sy = card_alloc(c, S * sizeof(size_t));
+    o->g_nl = card_alloc(c, S * sizeof(size_t)), o->g_nr = card_alloc(c, S * sizeof(size_t)), o->g_pay = card_alloc(c, S);
+    size_t *zeros = nought(S, sizeof *zeros);
+    card_put(c, o->n, zeros, S * sizeof *zeros), card_put(c, o->nl, zeros, S * sizeof *zeros);
+    card_put(c, o->nr, zeros, S * sizeof *zeros), card_put(c, o->sq, zeros, S * sizeof *zeros), card_put(c, o->pay, zeros, S);
+    free(zeros);
+    g.scl = nought(n >> 1, sizeof(Ratio)), g.scr = nought(n >> 1, sizeof(Ratio));
+    g.g_nl = nought(S, sizeof(size_t)), g.g_nr = nought(S, sizeof(size_t)), g.g_pay = nought(S, sizeof(bool));
+    g.on_path = nought(S, sizeof(bool));
+    o->sym2 = cur->sym, o->cnt2 = cur->cnt, o->len2 = cur->len, o->n_rows = n;
+    launch(&g, "hold_first", n);
+    for (size_t i = 0; i < n_spans; i++) {
+        size_t span = (size_t)1 << (i + 1), n_rows = n / span, *rows = nought(n_rows, sizeof *rows);
+        o->sym = cur->sym, o->cnt = cur->cnt, o->len = cur->len, o->cap = span >> 1;
+        o->sym2 = next->sym, o->cnt2 = next->cnt, o->len2 = next->len, o->n_rows = n_rows;
+        size_t wide[HOLD_REDUCED] = {0};
+        reduced(&g, wide);
+        launch(&g, "hold_merge", n_rows);
+        reduced(&g, NULL);
+        Lengths *was = cur;
+        cur = next, next = was;
+        o->sym = cur->sym, o->cnt = cur->cnt, o->len = cur->len, o->cap = span, o->width = g.red[HOLD_WIDTH];
+        for (size_t r = 0; r < n_rows; r++) rows[r] = r;
+        fission_on_card(&g, rows, n_rows, span, NULL, 0, sy, n_sy, &by_span[i]);
+        free(rows);
+    }
+    card_wait(c);
+    lengths_free(c, one), lengths_free(c, other);
+    size_t held[] = {o->seq, o->red, o->rows, o->side, o->scl, o->scr, o->n, o->nl, o->nr, o->sq, o->pay, o->wl, o->wr, o->sy,
+                     o->g_nl, o->g_nr, o->g_pay};
+    for (size_t i = 0; i < sizeof held / sizeof *held; i++) card_free(c, held[i]);
+    free(g.scl), free(g.scr), free(g.g_nl), free(g.g_nr), free(g.g_pay), free(g.on_path);
+}
+
+void hold_card(Hold *h, Card *card) {
+    h->card = card;
+    if (card) card_load(card, "hold", hold_lanes);
+}
+
+static void grow(Hold *h) {
+    size_t n = h->n_seq, best_span = 0, S = h->n_sym, n_spans = 0;
+    for (size_t span = 1; (span <<= 1) <= n >> 1;) n_spans++; /* a stretch of more than one unit, and two stretches or more */
+    Spans tried = {h, nought(n_spans ? n_spans : 1, sizeof(Leaves))};
+    if (h->card && n_spans) {
+        size_t *sy = nought(S, sizeof *sy), n_sy = 0;
+        bool *seen = nought(S, sizeof *seen);
+        for (size_t t = 0; t < n; t++) seen[h->seq[t]] = true;
+        for (size_t a = 0; a < S; a++)
+            if (seen[a]) sy[n_sy++] = a;
+        spans_on_card(h, tried.by_span, n_spans, sy, n_sy);
+        free(sy), free(seen);
+    } else crew_run(h->crew, n_spans, try_spans, &tried);
+    Leaves best = {0};
+    for (size_t i = 0; i < n_spans; i++)
+        if (!best_span || tried.by_span[i].surplus > best.surplus) leaves_free(&best), best = tried.by_span[i], best_span = (size_t)1 << (i + 1);
+        else leaves_free(&tried.by_span[i]);
+    free(tried.by_span);
     classes_free(h);
     if (!best_span || !best.surplus) {
         leaves_free(&best);
@@ -291,15 +478,15 @@ static void grow(Hold *h) {
         for (size_t p = 0; p < f->n_path; p++) {
             size_t a = f->path[p];
             rg -= g[a], rc -= c[a];
-            k->tilt[p] = (Tilt){a, sum(product(c[a], G, "a tilt"), g[a], "a tilt"), product(Nc + 1, g[a], "a tilt")};
+            k->tilt[p] = (Tilt){a, hold_sum(hold_product(c[a], G, "a tilt"), g[a], "a tilt"), hold_product(Nc + 1, g[a], "a tilt")};
         }
         k->by_sym = nought(f->n_path ? f->n_path : 1, sizeof *k->by_sym);
         size_t *tmp = nought(f->n_path ? f->n_path : 1, sizeof *tmp);
         for (size_t p = 0; p < f->n_path; p++) k->by_sym[p] = p;
         by_sym(k->tilt, k->by_sym, tmp, f->n_path);
         free(tmp);
-        k->rest_num = rg ? sum(product(rc, G, "a tilt"), rg, "a tilt") : 1;
-        k->rest_den = rg ? product(Nc + 1, rg, "a tilt") : 1;
+        k->rest_num = rg ? hold_sum(hold_product(rc, G, "a tilt"), rg, "a tilt") : 1;
+        k->rest_den = rg ? hold_product(Nc + 1, rg, "a tilt") : 1;
         for (size_t r = 0; r < f->n_rows; r++) /* nought again, for the next class */
             for (size_t t = f->rows[r] * span; t < (f->rows[r] + 1) * span; t++) c[h->seq[t]] = 0;
     }
@@ -342,7 +529,7 @@ size_t hold_begin(const Hold *h, const size_t *recent, size_t n) {
         for (size_t i = 0; i < n; i++) {
             size_t num, den;
             hold_ratio(h, c, recent[i], &num, &den);
-            ratio_add(&sc, ratio_of(num, den));
+            ratio_add(&sc, hold_ratio_of(num, den));
         }
         if (!c || ratio_above(sc, top)) best = c, top = sc;
     }

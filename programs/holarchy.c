@@ -9,6 +9,9 @@
 #include <string.h>
 #include <time.h>
 
+static Crew *crew; /* the cores the hold tries its spans on: every core, or as many as `cores=K` names (1, the caller alone) */
+static Card *card; /* or the card, asked for by `card` (`card=here`: the processor standing in for it) */
+
 static size_t now_ms(void) {
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
@@ -55,7 +58,7 @@ static void run_books(const char *path, size_t n, size_t levels) {
     size_t ahead = got - n;
 
     Holarchy h;
-    holarchy_init(&h, levels);
+    holarchy_init(&h, levels), h.hold.crew = crew, hold_card(&h.hold, card);
     size_t t0 = now_ms(), tenth = n >= 10 ? n / 10 : n, wl = log2_parts((size_t)1 << 31) + ((size_t)1 << 16);
     size_t code0 = 0, heard0 = 0; /* level 0's bits, in parts of 2^16 */
     size_t code = 0, known = 0, fresh = 0; /* level 1's bits on the units it had heard before, in parts of 2^16; and the new ones */
@@ -109,7 +112,7 @@ static void run_books(const char *path, size_t n, size_t levels) {
             pr[i] = !lower && c >= 'a' && c <= 'z' ? (char)(c - 'a' + 'A') : c;
         }
         for (size_t way = 0; way < 2; way++) {
-            for (size_t l = 0; l < h.n; l++) simplex_reset_wave(&h.lv[l].m), h.lv[l].at = 0, h.lv[l].held = 0;
+            holarchy_reset(&h); /* a new prompt: every wave, run and lent stretch begins again, and the hold scores only the prompt */
             for (const char *p = pr; *p; p++) holarchy_hear(&h, (unsigned char)*p);
             holarchy_close(&h);
             char out[WRITE + 1];
@@ -142,7 +145,7 @@ static void run_world(void) {
             len += (size_t)snprintf(text + len, sizeof text - len, "%s %s %s ", subject[j % 4], verb[j / 4 % 4], object[j / 16 % 4]);
         }
     Holarchy h;
-    holarchy_init(&h, 2);
+    holarchy_init(&h, 2), h.hold.crew = crew, hold_card(&h.hold, card);
     for (size_t i = 0; i < len; i++) holarchy_hear(&h, (unsigned char)text[i]);
     const char *unheard[2] = {"the dog heard a cow. ", "my aunt fed the king. "};
     char shown[2][64] = {{0}};
@@ -192,7 +195,7 @@ static void run_voices(void) {
             else len += (size_t)snprintf(text + len, cap - len, "%s %s %s %s. ", who[v][0], verb[g % 4], who[v][1], thing[(8 * b + i + g) % 4]);
         }
     Holarchy h;
-    holarchy_init(&h, 2);
+    holarchy_init(&h, 2), h.hold.crew = crew, hold_card(&h.hold, card);
     for (size_t i = 0; i < len; i++) holarchy_hear(&h, (unsigned char)text[i]);
     printf("voices heard=%zu L1_symbols=%zu span=%zu classes=%zu trans=", len, h.lv[1].m.n_ports, h.hold.span, h.hold.n_cls);
     for (size_t c = 0; c < h.hold.n_cls; c++)
@@ -229,7 +232,7 @@ static void run_free(const char *path, size_t n, size_t levels, size_t count, bo
     bool lower = false;
     for (size_t i = 0; i < got && !lower; i++) lower = buf[i] >= 'a' && buf[i] <= 'z';
     Holarchy h;
-    holarchy_init(&h, levels);
+    holarchy_init(&h, levels), h.hold.crew = crew, hold_card(&h.hold, card);
     for (size_t i = 0; i < got; i++) holarchy_hear(&h, buf[i]);
     size_t classes = h.hold.n_cls;
     fprintf(stderr, "hold heard=%zu span=%zu classes=%zu surplus=%zu\n", h.hold.n_seq, h.hold.span, classes, h.hold.surplus >> 16);
@@ -271,16 +274,28 @@ static void run_free(const char *path, size_t n, size_t levels, size_t count, bo
 }
 
 int main(int argc, char **argv) {
+    size_t cores = 0;
+    for (int i = 1; i < argc; i++)
+        if (!strncmp(argv[i], "cores=", 6)) cores = strtoull(argv[i] + 6, NULL, 10);
+        else if (!strcmp(argv[i], "card=here")) card = card_here();
+        else if (!strcmp(argv[i], "card")) {
+            const char *why = "";
+            if (!(card = card_open(&why))) fprintf(stderr, "holarchy: no card: %s\n", why), exit(1);
+        }
+    if (cores != 1) crew = crew_open(cores);
     if (argc >= 6 && !strcmp(argv[1], "free")) {
         run_free(argv[2], strtoull(argv[3], NULL, 10), strtoull(argv[4], NULL, 10), strtoull(argv[5], NULL, 10),
                  argc < 7 || !strstr(argv[6], "nohold"), argc >= 7 && strstr(argv[6], "learn"), argc >= 7 && strstr(argv[6], "alone"));
+        crew_close(crew), card_close(card);
         return 0;
     }
     if (argc >= 4 && !strcmp(argv[1], "books")) {
-        run_books(argv[2], strtoull(argv[3], NULL, 10), argc >= 5 ? strtoull(argv[4], NULL, 10) : 2);
+        run_books(argv[2], strtoull(argv[3], NULL, 10), argc >= 5 && argv[4][0] >= '0' && argv[4][0] <= '9' ? strtoull(argv[4], NULL, 10) : 2);
+        crew_close(crew), card_close(card);
         return 0;
     }
     run_world();
     run_voices();
+    crew_close(crew), card_close(card);
     return 0;
 }

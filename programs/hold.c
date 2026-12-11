@@ -3,8 +3,16 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
-int main(void) {
+int main(int argc, char **argv) {
+    Card *card = NULL; /* card=here: the processor standing in for the card; card: the card */
+    for (int i = 1; i < argc; i++)
+        if (!strcmp(argv[i], "card=here")) card = card_here();
+        else if (!strcmp(argv[i], "card")) {
+            const char *why = "";
+            if (!(card = card_open(&why))) fprintf(stderr, "hold: no card: %s\n", why), exit(1);
+        }
     size_t lo = 1, hi = 1, n = 0, *seq = calloc(64 * 64, sizeof *seq);
     while (hi < 64 * 64) { /* neighbouring Fibonacci numbers: a golden-section rotor, with no short period */
         size_t c = lo + hi;
@@ -17,7 +25,8 @@ int main(void) {
         }
     Hold h;
     Simplex m;
-    hold_init(&h), simplex_init(&m, NULL);
+    hold_init(&h), simplex_init(&m, NULL), h.crew = crew_open(0); /* every core, a span on each: the same lines as one */
+    hold_card(&h, card);                                          /* or the card's lanes: the same lines again */
     for (size_t i = 0; i < n; i++) hold_hear(&h, seq[i]), (void)simplex_step(&m, seq[i]);
     printf("hold heard=%zu span=%zu classes=%zu surplus=%zu trans=", n, h.span, h.n_cls, h.surplus >> 16);
     for (size_t c = 0; c < h.n_cls; c++)
@@ -34,6 +43,7 @@ int main(void) {
     printf(" begin=%zu write=%zu", held, held);
     for (size_t k = 0; k < 15; k++) held = hold_next(&h, &m, held), printf("%zu", held);
     printf("\n");
-    hold_free(&h), simplex_free(&m), free(seq);
+    crew_close(h.crew), hold_free(&h), simplex_free(&m), free(seq);
+    card_close(card);
     return 0;
 }
