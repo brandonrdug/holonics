@@ -30,12 +30,15 @@
  * carries. Once the holds stand, the world is heard again a stretch of the second hold at a time. A bore is a class of those
  * stretches by the line's own impedances: each bore's line runs the stretch from rest, and the stretch joins the bore that leaves
  * the least unforeseen, or founds one on its own reflections (where the waves met over the stretch, summed) when the best leaves
- * more than its own by more than a bore's reflections take to say. A bore that a stretch joins learns on it as the line learns.
- * With each stretch go the ring on which the wave best met itself a turn before, and how fully. Writing, a bore is held a stretch: the line's
- * impedances glide to the bore's, and the line is given what a wave of the stretch's level (the places of a heard stretch's energy)
- * would leave unforeseen under that bore: the share the ring returned as one pulse a turn of that ring, the rest at every place. The next bore, pitch and level
- * are dealt as a junction deals, tilted by the class the second hold keeps and by the bore.
- * Twin: a linear-predictive vocoder with a codebook of reflections (Itakura's distance), a pitch comb, and a Markov chain. */
+ * more than its own by more than a bore's reflections take to say. A bore is the mean of its stretches' own reflections.
+ * With each stretch go its level (the places of its energy), the ring on which the low end of what its reflections left best met
+ * itself a turn before, and how much of the wave returned on that ring. Writing, a bore is held a stretch: the line's impedances
+ * glide to the bore's, the line loses a share a place, and the line is given a source at what a wave of the stretch's level would
+ * leave unforeseen under that bore, scaled by what that bore has been found to give. The share that returned is a pulse a turn of
+ * the ring, the low end's places wide; the rest is a direction the mouth deals evenly at every place. Every part of the source is
+ * brought back, a pulse over its own turn and the rest over the longest ring's, so the source has no mean. The next bore is dealt
+ * as a junction deals, tilted by the class the second hold keeps; its pitch and its level, tilted by the bore.
+ * Twin: a linear-predictive vocoder with a codebook of reflections (Itakura's distance), mixed excitation, and a Markov chain. */
 #include "hold/hold.h"
 #include "simplex/simplex.h"
 
@@ -70,7 +73,7 @@ static size_t log2_parts(unsigned __int128 x) {
     return (ip << 16) | frac;
 }
 
-static size_t J = 12, FADE = 6, DEPTH = 32, RINGS = 320, RFADE = 9;
+static size_t J = 12, FADE = 6, DEPTH = 32, RINGS = 320, RFADE = 9, LOSS = 8;
 
 typedef struct { size_t m; bool up; } Wave; /* a magnitude and which way it goes */
 
@@ -149,7 +152,7 @@ static size_t symbol_of(Wave e, size_t *spread) {
 
 /* ---- bores: classes of stretches by the line's impedances ------------------------------------------------------------------- */
 
-typedef struct { size_t *a, held; } Bore;
+typedef struct { size_t *a, *sum, held; } Bore; /* its impedances: the mean of its stretches' own, whose sums it keeps */
 typedef struct { const Bore *bore; const long long *u; size_t len, depth; unsigned long long *left; } BoreRun;
 
 /* A line with impedances `a` runs a stretch from rest; returns what it did not foresee, squared and summed, and one. Learning,
@@ -196,7 +199,7 @@ static void bore_part(void *ctx, size_t core, size_t from, size_t to) { /* each 
 
 /* A stretch's own reflections, stage by stage: where the forward wave met the backward one of a moment before, summed, over
  * both their energies (Burg). Returns what they leave unforeseen. */
-static unsigned long long bore_own(const long long *u, size_t len, size_t depth, size_t *a) {
+static unsigned long long bore_own(const long long *u, size_t len, size_t depth, size_t *a, long long *leaves) {
     long long *f = malloc(len * sizeof *f), *b = malloc(len * sizeof *b), whole = 1LL << J;
     unsigned long long left = 1;
     memcpy(f, u, len * sizeof *f), memcpy(b, u, len * sizeof *b);
@@ -214,6 +217,7 @@ static unsigned long long bore_own(const long long *u, size_t len, size_t depth,
         }
     }
     for (size_t t = 0; t < len; t++) left += (unsigned long long)(f[t] * f[t]);
+    if (leaves) memcpy(leaves, f, len * sizeof *f); /* what the stretch's own reflections did not foresee, place by place */
     free(f), free(b);
     return left;
 }
@@ -225,13 +229,17 @@ static size_t root_of(size_t n) { /* the whole square root */
     return r;
 }
 
-/* A choice among n as a junction deals: how often each followed (row), the rest shared by how many each holds, each tilted. */
-static size_t dealt_next(Simplex *mouth, const size_t *row, const size_t *held, const size_t *tilt_num, const size_t *tilt_den, size_t n) {
-    size_t *drive = calloc(n, sizeof *drive), all = 0, kinds = 0;
-    for (size_t c = 0; c < n; c++) all += held[c], kinds += row[c] != 0;
+/* A choice among n as a junction deals: how often each followed (row), the rest shared by how many each holds; and each tilted
+ * by its share with what it is to go with (with: how often each went with it) over its share with anything, that share a
+ * junction's too: the kinds that went with it share the rest by how many each holds. (A count and one over a count and one in
+ * its place gave a choice heard once half a share with everything: she dealt levels 30 dB under the middle a quarter of the
+ * time, where the world has them a thirtieth.) */
+static size_t dealt_next(Simplex *mouth, const size_t *row, const size_t *held, const size_t *with, size_t n) {
+    size_t *drive = calloc(n, sizeof *drive), all = 0, kinds = 0, went = 0;
+    for (size_t c = 0; c < n; c++) all += held[c], kinds += row[c] != 0, went += with[c] != 0;
     for (size_t c = 0; c < n; c++) {
         size_t d = kinds ? row[c] * all + kinds * held[c] : held[c];
-        drive[c] = (size_t)((unsigned __int128)d * (tilt_num[c] + 1) / (tilt_den[c] + 1));
+        drive[c] = went && held[c] ? (size_t)((unsigned __int128)d * (with[c] * all + went * held[c]) / held[c]) : went ? 0 : d;
     }
     size_t y = simplex_pick_of(mouth, drive, n);
     free(drive);
@@ -269,6 +277,7 @@ int main(int argc, char **argv) {
     if (getenv("DEPTH")) DEPTH = strtoul(getenv("DEPTH"), NULL, 10);
     if (getenv("RINGS")) RINGS = strtoul(getenv("RINGS"), NULL, 10);
     if (getenv("RFADE")) RFADE = strtoul(getenv("RFADE"), NULL, 10);
+    if (getenv("LOSS")) LOSS = strtoul(getenv("LOSS"), NULL, 10);
     FILE *fi = fopen(argv[1], "rb");
     if (!fi) fprintf(stderr, "waves: cannot open %s\n", argv[1]), exit(1);
     unsigned char *raw = malloc(oct * n);
@@ -299,7 +308,17 @@ int main(int argc, char **argv) {
     size_t n_bore = 0, stretch = 0, n_pitch = 32 * 5, n_level = 96, cur_bore = 0, cur_pitch = 0, cur_level = 0;
     size_t *lfollow = NULL, *ljoin = NULL, *lheld = NULL; /* and its level: the places of its energy */
     size_t *follow = NULL, *join = NULL, *bheld = NULL, *pfollow = NULL, *pjoin = NULL, *pheld = NULL;
-    size_t phase = 0; /* writing: the places since the ring's last pulse */
+    size_t phase = 0, turn = 0, owed = 0, amp_now = 0; /* writing: the places since the ring's last pulse, the ring's length as it
+                                                        * glides, what of a pulse is still to come back, and the level as it glides */
+    size_t ups = 0, evens = 0, looped = 0; /* of the places she wrote under a bore, how many the mouth dealt up, and how many
+                                            * ended sixteen directions that repeat within eight */
+    unsigned long long dirs = 0;           /* the last directions dealt */
+    unsigned long long given = 0;          /* the energy she has written in this stretch */
+    size_t *gives = NULL;                  /* by bore: what her source is scaled by to bring what she writes to the level, in sixteenths */
+    size_t *ldealt = calloc(96, sizeof *ldealt), *bdealt = NULL, n_dealt = 0; /* how often she dealt each level and each bore */
+    long long *run = calloc(writes + 2, sizeof *run); /* the running sum of the even part she gave the line */
+    size_t low_end = getenv("LOW") ? strtoul(getenv("LOW"), NULL, 10) : DEPTH >> 3; /* a wave's low end: its sum over this many places */
+    size_t pulse_left = 0, pulse_amp = 0;             /* the places of a pulse still to give, and what each gives */
     /* The rings: the line's open end closed into a ring of every length P past its depth. What the line did not foresee goes round
      * each ring and comes back P moments later; a ring keeps, fading by 2^-RFADE a moment, how its return met what came (fore when they
      * went the same way, back when apart) and the energy it returned. The ring that rings most, (fore - back)^2 / energy, gives back
@@ -356,17 +375,62 @@ int main(int argc, char **argv) {
                 size_t p = said >> 1, mag = p ? (size_t)1 << (p - 1) : 0;
                 Wave w = wave_add((Wave){mag, (said & 1) != 0}, pp);
                 if (n_bore) { /* what the line is given under a bore: the stretch's level, the share its ring returned as one
-                               * pulse a turn, and the rest at every place, its direction the one the medium dealt */
+                               * pulse a turn, and the rest at every place, its direction dealt evenly by the mouth */
                     size_t e = cur_pitch / 5 >> 3, P = ((8 + (cur_pitch / 5 & 7)) << (e + 2)) + ((size_t)1 << (e + 1)), share = cur_pitch % 5 << 2;
                     size_t amp = root_of((((size_t)1 << (cur_level >> 1)) * (cur_level & 1 ? 181 : 128) >> 7) * bore_leaves(bore[cur_bore].a, L.depth) >> 16);
-                    w = (Wave){amp * root_of((16 - share) << 8) >> 6, (said & 1) != 0};
-                    if (share && ++phase >= P) w = wave_add(w, (Wave){amp * root_of(share * P << 8) >> 6, true}), phase = 0;
+                    /* The level is held, and what she writes is brought to it a bore at a time: a source through a bore gives
+                     * the level only when the bore is smooth across the ring's harmonics. Each bore keeps what its source is
+                     * scaled by, and at a stretch's end moves it half the way to the root of the level over what she wrote. */
+                    if (!gives) {
+                        gives = malloc(n_bore * sizeof *gives);
+                        for (size_t c = 0; c < n_bore; c++) gives[c] = 16;
+                    }
+                    amp = amp * gives[cur_bore] >> 4;
+                    size_t gap = amp > amp_now ? amp - amp_now : amp_now - amp, step = gap >> 6 ? gap >> 6 : gap ? 1 : 0;
+                    amp_now = amp > amp_now ? amp_now + step : amp_now - step; /* the level glides as the impedances do */
+                    if (!turn) turn = P;
+                    /* The even part: a direction the mouth deals evenly, at the share of the level that did not return, given at
+                     * this place and brought back over the turn of her longest ring that follows, a share a place (a pulse's
+                     * own turn would take the even part's low end with it: a stretch with a short ring and a low bore fell
+                     * silent). Nothing she gives the line is left standing: a bore has no nought at rest (a line of junctions
+                     * cannot hold one), so a source with a mean lay two thirds below 60 Hz, where the world has a
+                     * five-hundredth. The medium's own directions will not do for the even part: a tenth of them ended a run
+                     * that repeats within eight places, a tone. */
+                    const size_t evenly[2] = {1, 1};
+                    bool up = simplex_pick_of(&lv[1], evenly, 2) != 0;
+                    size_t i = t - n, span = RINGS < i ? RINGS : i;
+                    long long even = (long long)(amp_now * root_of((16 - share) << 8) >> 6) * (up ? 1 : -1);
+                    long long back = span ? (run[i] - run[i - span]) / (long long)span : 0, part = even - back;
+                    run[i + 1] = run[i] + even;
+                    w = (Wave){(size_t)(part < 0 ? -part : part), part >= 0};
+                    ups += up, evens++, phase++;
+                    dirs = dirs << 1 | up;
+                    for (size_t q = 1; q <= 8; q++)
+                        if (!((dirs ^ dirs >> q) & 0xffff)) {
+                            looped++;
+                            break;
+                        }
+                    /* A pulse carries the share that returned. It goes up over the low end's places and the rest of its turn
+                     * brings it back, a share a place: a turn of the source sums to nought. It is the low end's places wide
+                     * because in the world the low end of what a bore leaves returns at the pitch and the top does not
+                     * (below 500 Hz 62% of it, 34% from 1 to 2 kHz, 3% above 4 kHz): one place wide it would return the top
+                     * as well, and of her frames 340 in 1,000 had a pitch where the world's 619 do; four wide, 534. */
+                    if (share && phase >= turn) {
+                        turn = P > turn ? turn + ((P - turn + 1) >> 1) : turn - ((turn - P + 1) >> 1); /* the ring's length glides: half the way a turn */
+                        pulse_amp = amp_now * root_of((share * turn << 8) / low_end) >> 6, pulse_left = low_end, owed = 0, phase = 0;
+                    }
+                    if (pulse_left) w = wave_add(w, (Wave){pulse_amp, true}), owed += pulse_amp, pulse_left--;
+                    else if (owed && phase < turn) {
+                        size_t some = owed / (turn - phase);
+                        w = wave_add(w, (Wave){some, false}), owed -= some;
+                    }
                 }
                 if (w.up) hi += w.m;
                 else lo += w.m;
             }
             x[t] = hi >= lo ? hi - lo : 0;
             if (x[t] > top_place) x[t] = top_place;
+            if (stretch) given += (unsigned long long)(((long long)x[t] - (long long)mid) * ((long long)x[t] - (long long)mid));
         }
         Wave u = x[t] >= mid ? (Wave){x[t] - mid, true} : (Wave){mid - x[t], false};
         bool eup = x[t] + pb >= mid + pf;
@@ -384,6 +448,11 @@ int main(int argc, char **argv) {
         sym[0] = x[t] >> coarse, spread[0] = coarse;
         sym[1] = symbol_of(e2, &spread[1]);
         line_hear(&L, u, t < n);
+        /* Writing under a bore the line loses: each wave going back gives up a share (2^-LOSS) a place, so no resonance of hers
+         * rings narrower than some 40 Hz. A mouth's resonances are wider than that; a narrower one in a bore is a harmonic of the
+         * stretch's pitch that its reflections resolved, and an even source through it is a bare tone held for the stretch. */
+        if (t >= n && n_bore && LOSS)
+            for (size_t m = 0; m < L.depth; m++) L.b[m].m -= L.b[m].m >> LOSS;
         if (t < n) hold_hear(&tower[0], sym[1]);
         if (t + 1 == n) { /* the world heard: the class of each stretch a hold heard, in order, is what the hold above hears */
             printf("  holds (stretch x classes):");
@@ -405,13 +474,15 @@ int main(int argc, char **argv) {
             if (n_tower > 1 && oct > 1) { /* the world heard again a stretch of the second hold at a time: its bores and its pitch */
                 stretch = tower[0].span * tower[1].span;
                 size_t n_st = n / stretch, M = L.depth, C1 = tower[1].n_cls, voiced = 0;
-                long long *us = malloc(stretch * sizeof *us);
+                long long *us = malloc(stretch * sizeof *us), *un = calloc(stretch + stretch, sizeof *un), *ul = calloc(stretch + stretch, sizeof *ul); /* un: what the last stretch's
+                                                                             * reflections left, then what this stretch's leave */
                 size_t *own = malloc(M * sizeof *own), *fig = calloc(n_st + 1, sizeof *fig), *pit = calloc(n_st + 1, sizeof *pit);
                 size_t *lev = calloc(n_st + 1, sizeof *lev);
                 unsigned long long *left = NULL;
                 for (size_t k = 0; k < n_st; k++) {
                     for (size_t i = 0; i < stretch; i++) us[i] = (long long)x[k * stretch + i] - (long long)mid;
-                    unsigned long long mine = bore_own(us, stretch, M, own);
+                    memcpy(un, un + stretch, stretch * sizeof *un);
+                    unsigned long long mine = bore_own(us, stretch, M, own, un + stretch);
                     left = realloc(left, (n_bore + 1) * sizeof *left);
                     BoreRun run = {bore, us, stretch, M, left};
                     crew_run(crew, n_bore, bore_part, &run);
@@ -422,36 +493,52 @@ int main(int argc, char **argv) {
                     bool found = best == n_bore || (left[best] > mine && stretch * (log2_parts(left[best]) - log2_parts(mine)) / 2 > (M * J) << 16);
                     if (found) {
                         bore = realloc(bore, (n_bore + 1) * sizeof *bore);
-                        bore[n_bore] = (Bore){malloc(M * sizeof(size_t)), 0};
-                        memcpy(bore[n_bore].a, own, M * sizeof *own), best = n_bore++;
-                    } else (void)bore_hear(bore[best].a, us, stretch, M, true);
+                        bore[n_bore] = (Bore){malloc(M * sizeof(size_t)), calloc(M, sizeof(size_t)), 0};
+                        best = n_bore++;
+                    }
+                    /* A bore is the mean of its stretches' own reflections. (Moved a count a place by the waves' meeting, as
+                     * the line learns, it was its last stretch and no class: some rang one narrow resonance, which an even
+                     * source wrote as a bare tone.) */
                     bore[best].held++, fig[k] = best;
+                    for (size_t m = 0; m < M; m++) bore[best].sum[m] += own[m], bore[best].a[m] = bore[best].sum[m] / bore[best].held;
                     unsigned long long loud = 1; /* the stretch's own energy a place */
                     for (size_t i = 0; i < stretch; i++) loud += (unsigned long long)(us[i] * us[i]);
                     lev[k] = log2_parts(loud / stretch + 1) >> 15;
                     if (lev[k] >= n_level) lev[k] = n_level - 1;
                     size_t ring = 0, share = 0;
                     unsigned __int128 bn = 0, bd = 1;
-                    for (size_t P = rings_lo; P <= RINGS && P <= k * stretch; P++) { /* the wave met with itself P places before */
+                    /* The ring is the one on which what the reflections left best met itself P places before: on the wave itself the
+                     * mouth's first resonance passes for a pitch (a stretch in nine, lags of 33 to 39), and she wrote it as a bare
+                     * tone. The share is how much of the wave returned on that ring. */
+                    for (size_t i = 0; i < stretch + stretch; i++) { /* its low end */
+                        ul[i] = 0;
+                        for (size_t q = 0; q < low_end && q <= i; q++) ul[i] += un[i - q];
+                    }
+                    for (size_t P = rings_lo; P <= RINGS && P <= stretch && k; P++) {
                         long long met = 0, energy = 0;
-                        for (size_t i = k * stretch; i < (k + 1) * stretch; i++) {
-                            long long was = (long long)x[i - P] - (long long)mid;
-                            met += us[i - k * stretch] * was, energy += was * was;
-                        }
+                        for (size_t i = stretch; i < stretch + stretch; i++) met += ul[i] * ul[i - P], energy += ul[i - P] * ul[i - P];
                         if (met <= 0 || !energy) continue;
                         unsigned __int128 c = (unsigned __int128)met, e = (unsigned __int128)energy;
-                        if (c * c * bd > bn * e) bn = c * c, bd = e, ring = P, share = (size_t)(c * 16 / (e > c ? e : c));
+                        if (c * c * bd > bn * e) bn = c * c, bd = e, ring = P;
+                    }
+                    if (ring) {
+                        long long met = 0, energy = 0;
+                        for (size_t i = k * stretch; i < (k + 1) * stretch; i++) {
+                            long long was = (long long)x[i - ring] - (long long)mid;
+                            met += us[i - k * stretch] * was, energy += was * was;
+                        }
+                        if (met > 0 && energy) share = (size_t)((unsigned __int128)met * 16 / (unsigned __int128)(energy > met ? energy : met));
                     }
                     size_t top = ring ? places_of(ring) - 1 : 0; /* a period by its top places, a share by its quarters */
                     pit[k] = ring ? (((top - 5) << 3) | (ring >> (top - 3) & 7)) * 5 + (share + 2) / 4 : 0, voiced += share >= 8;
                 }
                 follow = calloc(n_bore * n_bore, sizeof *follow), join = calloc(C1 * n_bore, sizeof *join), bheld = calloc(n_bore, sizeof *bheld);
                 pfollow = calloc(n_pitch * n_pitch, sizeof *pfollow), pjoin = calloc(n_bore * n_pitch, sizeof *pjoin), pheld = calloc(n_pitch, sizeof *pheld);
-                lfollow = calloc(n_level * n_level, sizeof *lfollow), ljoin = calloc(C1 * n_level, sizeof *ljoin), lheld = calloc(n_level, sizeof *lheld);
+                lfollow = calloc(n_level * n_level, sizeof *lfollow), ljoin = calloc(n_bore * n_level, sizeof *ljoin), lheld = calloc(n_level, sizeof *lheld);
                 for (size_t k = 0; k < n_st; k++) {
                     size_t c1 = (k + 1) * tower[1].span <= tower[1].n_seq ? hold_begin(&tower[1], tower[1].seq + k * tower[1].span, tower[1].span) : 0;
                     bheld[fig[k]]++, pheld[pit[k]]++, join[c1 * n_bore + fig[k]]++, pjoin[fig[k] * n_pitch + pit[k]]++;
-                    lheld[lev[k]]++, ljoin[c1 * n_level + lev[k]]++;
+                    lheld[lev[k]]++, ljoin[fig[k] * n_level + lev[k]]++; /* a level goes with its bore: a quiet bore dealt a loud level rumbles */
                     if (k) lfollow[lev[k - 1] * n_level + lev[k]]++;
                     if (k) follow[fig[k - 1] * n_bore + fig[k]]++, pfollow[pit[k - 1] * n_pitch + pit[k]]++;
                 }
@@ -459,7 +546,7 @@ int main(int argc, char **argv) {
                 size_t most = 0, ones = 0;
                 for (size_t c = 0; c < n_bore; c++) most = bore[c].held > most ? bore[c].held : most, ones += bore[c].held == 1;
                 printf("  bores: stretch=%zu stretches=%zu bores=%zu (the largest holds %zu, %zu hold one) pitched=%zu\n", stretch, n_st, n_bore, most, ones, voiced);
-                free(us), free(own), free(fig), free(pit), free(lev), free(left);
+                free(us), free(un), free(ul), free(own), free(fig), free(pit), free(lev), free(left);
             }
         }
         if (t >= n) {
@@ -471,11 +558,21 @@ int main(int argc, char **argv) {
                 for (size_t k = top + 1; k-- > 0;) held[k] = next_class(&tower[k], k + 1 < n_tower ? &tower[k + 1] : NULL, held[k], held[k + 1], &lv[1]);
                 if (n_bore && top) { /* the second hold's stretch ended: the next bore, and then its pitch, dealt as a junction deals */
                     size_t width = n_bore > n_pitch ? n_bore : n_pitch, *num = malloc(width * sizeof *num); /* a tilt's counts */
+                    if (gives && given) { /* the bore that wrote it learns what it gives */
+                        unsigned long long want = (((unsigned long long)1 << (cur_level >> 1)) * (cur_level & 1 ? 181 : 128) >> 7) * stretch;
+                        size_t by = root_of((size_t)((unsigned __int128)want * 256 / given)), to = gives[cur_bore] * by >> 4;
+                        gives[cur_bore] = (gives[cur_bore] + to + 1) >> 1;
+                        if (gives[cur_bore] < 4) gives[cur_bore] = 4;
+                        if (gives[cur_bore] > 64) gives[cur_bore] = 64;
+                    }
+                    given = 0;
                     for (size_t c = 0; c < n_bore; c++) num[c] = join[held[1] * n_bore + c];
-                    cur_bore = dealt_next(&lv[1], follow + cur_bore * n_bore, bheld, num, bheld, n_bore);
+                    cur_bore = dealt_next(&lv[1], follow + cur_bore * n_bore, bheld, num, n_bore);
                     for (size_t v = 0; v < n_pitch; v++) num[v] = pjoin[cur_bore * n_pitch + v];
-                    cur_pitch = dealt_next(&lv[1], pfollow + cur_pitch * n_pitch, pheld, num, pheld, n_pitch);
-                    cur_level = dealt_next(&lv[1], lfollow + cur_level * n_level, lheld, ljoin + held[1] * n_level, lheld, n_level);
+                    cur_pitch = dealt_next(&lv[1], pfollow + cur_pitch * n_pitch, pheld, num, n_pitch);
+                    cur_level = dealt_next(&lv[1], lfollow + cur_level * n_level, lheld, ljoin + cur_bore * n_level, n_level);
+                    if (!bdealt) bdealt = calloc(n_bore, sizeof *bdealt);
+                    ldealt[cur_level]++, bdealt[cur_bore]++, n_dealt++;
                     free(num);
                 }
             }
@@ -548,7 +645,20 @@ int main(int argc, char **argv) {
             for (size_t t = n; t < n + writes; t++) fputc((int)(x[t] & 0xff), o), fputc((int)((x[t] ^ mid) >> 8), o);
         }
         fclose(o);
-        printf("  wrote %zu to %s\n", writes, out);
+        if (n_dealt && lheld && bheld) { /* the levels and bores she dealt beside the world's: the middle level, and the commonest bore's share */
+            size_t heard_all = 0, run_w = 0, run_h = 0, mid_w = 0, mid_h = 0, top_b = 0;
+            for (size_t c = 0; c < n_level; c++) heard_all += lheld[c];
+            for (size_t c = 0; c < n_level; c++) {
+                if (run_h * 2 < heard_all && (run_h += lheld[c]) * 2 >= heard_all) mid_h = c;
+                if (run_w * 2 < n_dealt && (run_w += ldealt[c]) * 2 >= n_dealt) mid_w = c;
+            }
+            for (size_t c = 0; c < n_bore; c++) top_b = bheld[c] > bheld[top_b] ? c : top_b;
+            size_t quiet_h = 0, quiet_w = 0; /* levels twenty or more below the middle heard: some 30 dB */
+            for (size_t c = 0; c + 20 <= mid_h; c++) quiet_h += lheld[c], quiet_w += ldealt[c];
+            printf("  dealt %zu stretches: middle level %zu (heard %zu); levels 30 dB under the heard middle %zu in 1000 (heard %zu); the commonest bore %zu in 1000 (heard %zu)\n",
+                   n_dealt, mid_w, mid_h, quiet_w * 1000 / n_dealt, quiet_h * 1000 / heard_all, bdealt[top_b] * 1000 / n_dealt, bheld[top_b] * 1000 / heard_all);
+        }
+        printf("  wrote %zu to %s (the mouth dealt up %zu of %zu places under a bore; %zu ended directions that repeat)\n", writes, out, ups, evens, looped);
     }
     for (size_t k = 0; k < LEVELS; k++) simplex_free(&lv[k]);
     for (size_t k = 0; k <= n_tower; k++) hold_free(&tower[k]);

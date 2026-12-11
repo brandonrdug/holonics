@@ -85,17 +85,20 @@ This section is the one place the state is kept; it is rewritten in place.
   the 240 she closes within the world's length 92 times and closes a wrong bracket 11 times (the world 156 and 0); with the
   counters' word, 144 and 0. 256 MB of web prose gives her no sum either. Arithmetic needs a ring turned by a digit's value,
   its carry the next ring's turn; and a name said once is never said again (0 of 4).
-- **Her sound** is judged by ear, and the form of December 11 morning failed it: loudness shaped like speech over a steady noise,
-  with no voice. That form was the hold of text, unchanged, in a tower over what the line did not foresee (28 classes of 64
-  samples, 29 of 8 of those, 7 of 8 again), and it read well on loudness alone. A voice needed three more things, now in
-  [`programs/waves.c`](programs/waves.c): a bore, a class of 32 ms stretches by the line's own reflections (92 on eight
-  speakers; a stretch joins the bore that leaves least unforeseen, or founds one); a pitch for each stretch, the ring on which
-  the wave best met itself, written as one pulse a turn by the share it returned; and the stretch's level, with the source set
-  to what the held bore leaves of it. Of 30 seconds written, beside the world's last 30
-  ([`tools/loudness.py`](tools/loudness.py)): 21% of her frames are silent (the world 19%), the wave's roughness is 23 (45; the
-  noise form 80), 60% of her live frames have a pitch (62%; 40%), and a frame's shape knows the next's 394 millibits (815; 33).
-  Her loudness holds less far than under the holds alone (106 millibits at 100 ms; the world 260). These reads are needed and
-  are not enough: the noise form passed the loudness reads. Twin: a linear-predictive vocoder with a codebook of reflections.
+- **Her sound** is judged by ear, and has failed it twice on December 11: first as loudness shaped like speech over a steady
+  noise, then, with bores, as whispers with bare tones through them. The parts, in [`programs/waves.c`](programs/waves.c): the
+  hold of text in a tower over what the line did not foresee (28 classes of 64 samples, 29 of 8 of those, 7 of 8 again); a
+  bore, a class of 32 ms stretches by the line's own reflections (93 on eight speakers), now the mean of its stretches; a ring
+  for each stretch, found on the low end of what its reflections left; and the stretch's level. The bare tones had four
+  causes, each measured: the mouth's first resonance taken for a pitch a stretch in nine, and written near 480 Hz; the
+  directions her medium dealt for the even part repeating a tenth of the time; a bore that was its last stretch and not its
+  class; and a tilt that gave any choice heard once half a share, so odd bores and levels were dealt far too often. Two
+  thirds of her wave also lay below 60 Hz, since a line of junctions has no nought at rest; every part of her source is now
+  brought back over a turn. Of 30 seconds written, beside the world's last 30 ([`tools/loudness.py`](tools/loudness.py)): 17%
+  of frames silent (the world 19%), loudness within 3 dB of the world's at the quiet tenth, the middle and the loud tenth, 1%
+  of her energy slow (0.2%), roughness 34 (45), 53% of live frames pitched (62%), no run of a bare tone above 400 Hz. Short:
+  a frame's loudness knows the one 100 ms on by 145 millibits (260), and its shape the next's by 411 (815). These reads are
+  needed and are not enough: twice they passed what the ear did not. Twin: a mixed-excitation linear-predictive vocoder.
 - **No nearness between contexts.** After "the alpha sat", "the beta sat" (20 times each) and "the alpha jumps" (5) she gives
   "jumps" none in 1,000 after "the beta ". Interior modes (each context joins the mode whose futures agree with its own, and the
   mode's junction follows its own) gave it 31, and nothing on real text at either level, so they are not in the medium.

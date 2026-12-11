@@ -21,9 +21,12 @@ stretch of as many frames as the write holds and for the write:
              A voice has a pitch in most of its frames; loudness alone says nothing of it.
   tube       what the shape of a frame's wave (its first reflection, how far a sample goes with the one before, in sixteenths)
              knows of the next frame's, in millibits. A mouth moves slowly, so a voice's shape carries; a fixed shape knows nought.
+  slow       the energy the wave carries as the mean of each 256 samples, in thousandths of all its energy. A voice has next
+             to none below its pitch (a few thousandths); a pulse that only goes one way leaves the tube a mean to carry, and
+             on December 11 two thirds of a write lay there, under everything else in it.
 
 A loudness that reads like speech is not a voice: on December 11 a write of steady noise shaped only in loudness read well on
-the first four lines and was noise to the ear. The last three lines are for that.
+the first four lines and was noise to the ear. The lines after them are for that.
 
 Every logarithm is a whole number: log2 to 2^-20 of a place by repeated squaring (tools/reads.py, `lg`).
 """
@@ -40,6 +43,7 @@ LEVELS = 8
 FULL = 1 << 15                    # the largest sample
 DECIBEL = (30103, 10000)          # ten times log10(2), as a ratio: decibels a binary place of a mean square
 LAGS = (1, 2, 5, 10, 25, 50)
+SLOW = 256                        # the samples whose mean is read as the wave's slow part: 16 ms at 16 kHz
 
 
 def samples(path):
@@ -114,7 +118,10 @@ def voice(a, frame, below, loud):
     if pairs:
         total = sum(c * (lg(c) + lg(len(pairs))) - c * (lg(row[x]) + lg(col[y])) for (x, y), c in joint.items())
         knows_next = ((total * 1000 // len(pairs)) >> FRACTION) - (len(joint) - len(row) - len(col) + 1) * 1000 * 7213 // (len(pairs) * 10000)
-    return {"rough": steps * 100 // size if size else 0, "pitched": pitched * 1000 // len(live) if live else 0, "tube": knows_next}
+    whole = sum(x * x for x in a)
+    slow = sum(sum(a[i:i + SLOW]) ** 2 for i in range(0, len(a) - SLOW + 1, SLOW))
+    return {"rough": steps * 100 // size if size else 0, "pitched": pitched * 1000 // len(live) if live else 0, "tube": knows_next,
+            "slow": slow * 1000 // (SLOW * whole) if whole else 0}
 
 
 def read(a, frame, rate):
@@ -157,6 +164,7 @@ def main():
     print("rough world_hundredths=%d write_hundredths=%d" % (w["rough"], r["rough"]))
     print("pitched world_permille=%d write_permille=%d" % (w["pitched"], r["pitched"]))
     print("tube world_millibits=%d write_millibits=%d" % (w["tube"], r["tube"]))
+    print("slow world_permille=%d write_permille=%d" % (w["slow"], r["slow"]))
 
 
 if __name__ == "__main__":

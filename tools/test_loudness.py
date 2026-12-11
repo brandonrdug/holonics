@@ -50,6 +50,12 @@ class Loudness(unittest.TestCase):
         r = ld.read(square(60, 8000), FRAME, RATE)   # every sample the last one turned over: it matches itself two later
         self.assertEqual((r["rough"], r["pitched"], r["tube"]), (199, 1000, 0))
 
+    def test_a_mean_is_slow_and_a_wave_about_nought_is_not(self):
+        self.assertEqual(ld.read(square(60, 8000), FRAME, RATE)["slow"], 0)          # up and back every two samples: no mean
+        lifted = array.array("h", [x // 2 + 4000 for x in square(60, 8000)])           # the same wave riding on a mean as large
+        self.assertEqual(ld.read(lifted, FRAME, RATE)["slow"], 500)
+        self.assertEqual(ld.read(array.array("h", [5000] * (60 * FRAME)), FRAME, RATE)["slow"], 1000)
+
     def test_a_wave_that_never_meets_itself_has_no_pitch(self):
         a, v = array.array("h"), 1
         for i in range(60 * FRAME):                  # a shift register's run: no lag within a frame brings it back

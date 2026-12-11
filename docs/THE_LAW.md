@@ -86,9 +86,16 @@ classes' followings have cells, and a hold's next class is dealt tilted by the c
 loudness for 4, 32 and 256 ms, and that alone is loudness over noise, with no voice. A bore is a class of the second hold's
 stretches by the line's own impedances: each bore's line runs a stretch from rest, the stretch joins the bore that leaves the least
 unforeseen, or founds one on its own reflections where the best leaves more by more than a bore's reflections take to say
-(½ S lg(E_best / E_own) > M J places, for a stretch of S samples and M junctions of J places). Writing, the line glides to the held
-bore, and its source is what a wave of the stretch's level leaves under that bore, E Π(1 − k²): the share the stretch's ring
-returned as one pulse a turn, the rest at every place (README).
+(½ S lg(E_best / E_own) > M J places, for a stretch of S samples and M junctions of J places). A bore is the mean of its
+stretches' own reflections. Writing, the line glides to the held bore, and its source is what a wave of the stretch's level
+leaves under that bore, E Π(1 − k²), scaled by what that bore has been found to give. Four things about the source were found
+by measuring the world and her wave. The ring is the one on which the low end of what the reflections left met itself: on
+the wave itself the mouth's first resonance passes for a pitch a stretch in nine. Of what a bore leaves, the low end returns
+at the pitch and the top does not (62% below 500 Hz, 34% from 1 to 2 kHz, 3% above 4 kHz), so the share that returned is a
+pulse a few places wide and the rest is even. A line of junctions has no nought at rest, so every part of the source is
+brought back, a pulse over its own turn and the rest over the longest ring's: a source with a mean lay two thirds below
+60 Hz. And the even part's direction is dealt evenly by the mouth, since the medium's own repeated within eight places a tenth
+of the time (README).
 
 **Stretches.** A passage's own units say what it is about more nearly than a class. Each level above the bottom keeps stretches of
 the units it last heard ([`src/simplex`](../src/simplex/simplex.h)), each a quarter of the next (4, 16, 64, ...) while two of the
