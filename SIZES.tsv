@@ -1,9 +1,9 @@
 # The tree's sizes and their ceilings, read by tools/size_check.py (gate 1). A size above its ceiling fails the gate.
 # `python3 tools/size_check.py write` lowers every ceiling to today's size; a ceiling rises only by `write --raise NAME`, in a diff that says why.
 # measure	ceiling	what it counts
-rulebook_octets	17316	CLAUDE.md, README.md and, while they stood, AGENTS.md and CONSTRUCTION_STATE.md
+rulebook_octets	17638	CLAUDE.md, README.md and, while they stood, AGENTS.md and CONSTRUCTION_STATE.md
 tools_files	46	tracked files under tools/
-tools_lines	8220	every tracked line under tools/
+tools_lines	8270	every tracked line under tools/
 guides_octets	210603	docs/ outside docs/atlas
 atlas_rows	4524	lines of docs/atlas/*.tsv
 records_files	2	tracked files under research/records

@@ -83,8 +83,11 @@ This section is the one place the state is kept; it is rewritten in place.
   right continuation, and 240 lines of unheard code cut where brackets are open, the world's own continuation beside hers.
   After 2 MB of code, her letters alone: no sum of 24 or product of 8 right (`5 * 8 = 400`), counting right 2 times in 10. Of
   the 240 she closes within the world's length 92 times and closes a wrong bracket 11 times (the world 156 and 0); with the
-  counters' word, 144 and 0. 256 MB of web prose gives her no sum either. Arithmetic needs a ring turned by a digit's value,
-  its carry the next ring's turn; and a name said once is never said again (0 of 4).
+  counters' word, 144 and 0. 256 MB of web prose gives her no sum either. In a school of the one-digit sums with 16 of the
+  100 pairs never shown she writes 76 of the 84 she heard and none of the 16 she did not: she recalls and does not add.
+  Adding is a state that every kind steps by an amount of its own (a counter is two kinds stepping one each way); the steps,
+  solved from what follows a kind that reveals the state, write all 16 in scratch, and that is not in the library. A name
+  said once is never said again (0 of 4).
 - **Her sound** is judged by ear, and has failed it twice on December 11: first as loudness shaped like speech over a steady
   noise, then, with bores, as whispers with bare tones through them. The parts, in [`programs/waves.c`](programs/waves.c): the
   hold of text in a tower over what the line did not foresee (28 classes of 64 samples, 29 of 8 of those, 7 of 8 again); a

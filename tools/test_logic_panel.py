@@ -30,6 +30,20 @@ class Panel(unittest.TestCase):
             if label.split(":")[0] in ("close", "quote"):
                 self.assertTrue(lp.closes(lp.unescaped(prompt), lp.unescaped(reference)), label)
 
+    def test_the_school_keeps_back_the_same_pairs_either_way_round_and_no_answer(self):
+        text, rows = lp.school(3)
+        seen = [(p, r) for label, p, r in rows if label.startswith("seen")]
+        unseen = [(p, r) for label, p, r in rows if label.startswith("unseen")]
+        self.assertEqual((len(seen), len(unseen)), (84, 16))
+        for prompt, reference in unseen:
+            a, b = int(prompt[0]), int(prompt[4])
+            self.assertNotIn(prompt + reference, text)                       # never shown
+            self.assertNotIn("%d + %d = " % (b, a), text)                    # nor the other way round
+            self.assertIn("= %s\n" % reference, text)                        # and its answer is heard from another pair
+        for prompt, reference in seen:
+            self.assertEqual(text.count(prompt + reference + "\n"), 3)       # each heard pair once a time over
+        self.assertNotEqual(text[:840], text[840:1680])                      # and the times over differ in their order
+
     def test_labels_are_distinct(self):
         labels = [r[0] for r in lp.rows()]
         self.assertEqual(len(labels), len(set(labels)))
