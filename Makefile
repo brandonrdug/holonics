@@ -57,14 +57,18 @@ check: $(PROGRAMS:%=build/%) $(PROGRAMS:%=build/sanitized/%) card
 	build/sanitized/simplex card=here | diff - reference/SIMPLEX.txt
 	python3 -I reference/holarchy.py | diff - reference/HOLARCHY.txt
 	build/holarchy | diff - reference/HOLARCHY.txt
+	build/holarchy card=here | diff - reference/HOLARCHY.txt
 	build/sanitized/holarchy | diff - reference/HOLARCHY.txt
 	python3 -I reference/hold.py | diff - reference/HOLD.txt
 	build/hold | diff - reference/HOLD.txt
+	build/hold card=here | diff - reference/HOLD.txt
 	build/sanitized/hold | diff - reference/HOLD.txt
 
-check-card: build/numbers build/simplex card
+check-card: build/numbers build/simplex build/hold build/holarchy card
 	build/numbers card | diff - reference/NUMBERS.txt
 	build/simplex card | diff - reference/SIMPLEX.txt
+	build/hold card | diff - reference/HOLD.txt
+	build/holarchy card | diff - reference/HOLARCHY.txt
 
 clean:
 	rm -rf build

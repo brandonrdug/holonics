@@ -22,6 +22,7 @@
 #ifndef HOLD_H
 #define HOLD_H
 
+#include "cores/cores.h"
 #include "simplex/simplex.h"
 
 typedef struct {
@@ -43,13 +44,78 @@ typedef struct {
     size_t n_cls;
     size_t *trans;               /* n_cls x n_cls: how often a class's stretch followed another's */
     size_t surplus;              /* what the splits paid above their cost, in 2^-16 places */
+    Crew *crew;                  /* the cores the spans are tried on, each span on one; none: the caller alone */
+    Card *card;                  /* or the card, every count, test and score of the growth on its lanes (hold_card) */
 } Hold;
 
 void hold_init(Hold *h);
 void hold_free(Hold *h);
 void hold_hear(Hold *h, size_t sym);
 
-size_t hold_lg(size_t n); /* log2(n) to 2^-16 of a place, a place of the fraction a squaring; n not nought */
+void hold_card(Hold *h, Card *card); /* the growth on the card, its kernels loaded: the same classes as on the cores */
+
+/* ---- the arithmetic both media run (hold.c and hold.card.c) ------------------------------------------------------------- */
+
+#ifdef __NVPTX__
+#define HOLD_REFUSE(what) ((void)(what), __builtin_trap()) /* the launch fails, and the processor stops on it */
+#else
+#define HOLD_REFUSE(what) refuse(what)
+#endif
+
+enum { HOLD_FRACTION = SPAN_PLACES >> 1 >> 1 }; /* a logarithm's binary places below the point: a quarter span */
+
+static inline size_t hold_sum(size_t a, size_t b, const char *what) {
+    size_t z;
+    if (ckd_add(&z, a, b)) HOLD_REFUSE(what);
+    return z;
+}
+
+static inline size_t hold_product(size_t a, size_t b, const char *what) {
+    size_t z;
+    if (ckd_mul(&z, a, b)) HOLD_REFUSE(what);
+    return z;
+}
+
+static inline size_t hold_places(size_t n) { /* the binary places n uses */
+    size_t k = 0;
+    for (; n; n >>= 1) k++;
+    return k;
+}
+
+static inline size_t hold_lg(size_t n) { /* log2(n) to 2^-16 of a place, a place of the fraction a squaring; n not nought */
+    size_t top = hold_places(n) - 1, half = SPAN_PLACES >> 1;
+    size_t y = top >= half - 1 ? n >> (top - (half - 1)) : n << ((half - 1) - top), r = top << HOLD_FRACTION;
+    for (size_t i = 0; i < HOLD_FRACTION; i++) {
+        y = (y * y) >> (half - 1);
+        if (y >> half) y >>= 1, r |= (size_t)1 << (HOLD_FRACTION - 1 - i);
+    }
+    return r;
+}
+
+/* A log ratio lg(a) - lg(b), held as which way it goes and how far: up or down, the other nought. */
+typedef struct {
+    size_t up, down;
+} Ratio;
+
+static inline Ratio hold_ratio_of(size_t a, size_t b) {
+    size_t la = hold_lg(a), lb = hold_lg(b);
+    return la >= lb ? (Ratio){la - lb, 0} : (Ratio){0, lb - la};
+}
+
+/* The card's operands for the growth's kernels (hold.c and hold.card.c): addresses on the card, and the numbers a node holds. A
+ * length's stretches are kept as their symbols in increasing order, each with its count: stretch r's in slots r cap on, len[r]
+ * of them; the next length's are the merges of two neighbours. */
+typedef struct {
+    size_t seq, sym, cnt, len, cap, sym2, cnt2, len2, red;
+    size_t rows, n_rows, side, width, lanes, sided, want, squares, into;
+    size_t n, nl, nr, sq, pay, wl, wr, scl, scr, sy, n_sy, zero_all;
+    size_t N, NL, NR, at_places, k, n_k, rest_l_up, rest_l_down, rest_r_up, rest_r_down;
+    size_t g_nl, g_nr, g_pay;
+} HoldOps;
+
+enum { HOLD_WIDTH, HOLD_SPREAD, HOLD_SEED, HOLD_PAY, HOLD_PN, HOLD_PNL, HOLD_PNR, HOLD_REDUCED }; /* the reductions' cells */
+
+extern const CardLane hold_lanes[];
 
 /* A symbol's tilt in class c: its share there over its share in the ground, num / den. */
 void hold_ratio(const Hold *h, size_t c, size_t sym, size_t *num, size_t *den);

@@ -67,7 +67,8 @@ lies across more symbols than that. A hold ([`src/hold`](../src/hold/hold.h)) ke
 hears. Classes are split, never founded one stretch at a time: one class holds every stretch and splits in two where its stretches
 disagree by more than the split costs. A symbol pays for a share of its own on each side when Pearson's statistic of its 2 × 2
 table (this symbol or another, this side or the other) passes the binary places of the class's count, as fusion's test does;
-stretches move to the side that scores them better until none moves; the split stands when what the sides score above the class
+the first sides are cut by the symbol whose count varies most from stretch to stretch, in it and not for its count, so each holds
+many stretches; stretches move to the side that scores them better until none moves; the split stands when what the sides score above the class
 passes one place a stretch and, for each paying symbol, half the places of the count and one more. The stretch is the length whose
 splits pay most, among lengths doubling while two stretches are left, chosen again each time what she heard doubles. Writing,
 each port's drive is tilted by the held class's share of its unit over the ground's, and at a stretch's end the same carried
