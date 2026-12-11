@@ -9,7 +9,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from simplex import Medium, PLACES  # noqa: E402
+from simplex import Medium, PLACES, WAVE  # noqa: E402
 from hold import Hold, FRACTION  # noqa: E402
 
 
@@ -52,6 +52,7 @@ class Holarchy:
         self.lv = [Level() for _ in range(max(levels, 1))]
         self.hold = Hold()                          # a class held across a stretch of the units the level above hears
         self.writing, self.held, self.written, self.prompt_at = False, 0, 0, 0
+        self.letters = True                         # level 1's writing weighed by what the letters expect of its units' first letters
         self.lending = []                           # [span, the count on each run of level 0]: level 1's last units, laid down
         self.here, self.places = 0, {}              # the place she hears and writes from; the others' lendings and prompts
 
@@ -184,10 +185,10 @@ class Holarchy:
         if not self.written:
             self.drawn = {}
         r = [h.bag(self.held, sym, self.drawn.get(sym, 0)) for sym in m.port_sym]
-        shift, all_d, top_r = 0, sum(drive), max(r)
-        while ((all_d >> shift) * top_r) >> PLACES:
-            shift += 1
-        y = m.pick([(d >> shift) * t for d, t in zip(drive, r)])
+        if self.letters:
+            w = self.lettered()
+            r = [t * w(p) >> (PLACES // 4) for p, t in enumerate(r)]
+        y = m.pick(m.weighed(drive, r))
         m.spend(y)
         m.follow(m.port_sym[y])
         self.drawn[m.port_sym[y]] = self.drawn.get(m.port_sym[y], 0) + 1
@@ -196,11 +197,29 @@ class Holarchy:
             self.held, self.written = h.next(m, self.held), 0
         return m.port_sym[y]
 
+    def lettered(self):
+        """What the letters expect of each of level 1's units: level 0's flow of the unit's first letter over that letter's share of
+        the ground, to 2^-16 (a unit whose first letter level 0 has not heard, unweighed)."""
+        m0, m1 = self.lv[0].m, self.lv[1].m
+        flow = m0.flow()
+        ground = {dst: c for dst, c in m0.edges[m0.ground]}
+        all_ = m0.n[m0.ground]
+        sh = max(all_.bit_length() - PLACES // 2, 0)
+        weight = {}
+        for q in range(len(m0.port_sym)):
+            e = WAVE * (ground.get(q, 0) >> sh) // ((all_ >> sh) or 1)    # the flow its share of the ground expects
+            weight[q] = flow[q] * (1 << (PLACES // 4)) // (e or 1)
+        first = [self.lv[0].spell(u)[:1] for u in m1.port_sym]
+        key = [m0.port_sym.index(f[0]) if f and f[0] in m0.port_sym else None for f in first]
+        return lambda p: weight[key[p]] if key[p] is not None else 1 << (PLACES // 4)
+
     def write(self):
         top = len(self.lv) - 1
         while top and not self.lv[top].m.port_sym:
             top -= 1
         h = self.hold
+        if top == 1 and self.letters and not h.leaves:
+            self.lv[1].m.weigh = self.lettered()
         if top == 1 and h.leaves:
             u = self.tilted(self.lv[1].m)
         else:

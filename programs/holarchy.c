@@ -284,7 +284,7 @@ static void run_places(void) {
 
 /* A long free write for the reads (tools/reads.py): she hears the first n bytes, then the prompt "I was " (in capitals if the world
  * has no lowercase), and writes `count` symbols from the top level of `levels`, raw, on standard output; with `hold` nought, writing
- * holds no class; with `letters`, level 1's writing is weighed by what the letters expect of each unit's first letter. */
+ * holds no class; with `noletters`, level 1's writing is not weighed by what the letters expect of each unit's first letter. */
 static void run_free(const char *path, size_t n, size_t levels, size_t count, bool hold, bool learn, bool alone, bool letters) {
     FILE *f = fopen(path, "rb");
     if (!f) fprintf(stderr, "holarchy: cannot open %s\n", path), exit(1);
@@ -367,7 +367,7 @@ int main(int argc, char **argv) {
     if (argc >= 6 && !strcmp(argv[1], "free")) {
         run_free(argv[2], strtoull(argv[3], NULL, 10), strtoull(argv[4], NULL, 10), strtoull(argv[5], NULL, 10),
                  argc < 7 || !strstr(argv[6], "nohold"), argc >= 7 && strstr(argv[6], "learn"), argc >= 7 && strstr(argv[6], "alone"),
-                 argc >= 7 && strstr(argv[6], "letters"));
+                 argc < 7 || !strstr(argv[6], "noletters"));
         crew_close(crew), card_close(card);
         return 0;
     }

@@ -105,6 +105,7 @@ class Medium:
         self.port_sym, self.port_v = [], []
         self.remainder, self.places = WAVE, []  # her one carried remainder, a whole number from one pulse up, and the half spans below
         self.flow_now = []
+        self.weigh = None                   # while she writes: each port's weight to 2^-16 (Holarchy.lettered), or none
         self.heard_flow = self.most_flow = 0  # the world's symbol's flow as it came, and the flow of what she would have said
         self.act, self.prev = [], []
         self.chain, self.chain_in = [], []
@@ -386,10 +387,19 @@ class Medium:
         self.most_flow = flow[best] if best is not None else 0
         if not self.port_sym:
             return None
-        y = self.pick([(f >> (PLACES // 4)) ** 2 for f in flow])
+        drive = [(f >> (PLACES // 4)) ** 2 for f in flow]
+        y = self.pick(self.weighed(drive, [self.weigh(p) for p in range(len(drive))]) if self.weigh else drive)
         self.spend(y)
         self.moved(y)
         return self.port_sym[y]
+
+    @staticmethod
+    def weighed(drive, r):
+        """The drives tilted, each by its port's tilt, shifted until all of them, each tilted at the most, hold in a span."""
+        shift, all_d, top_r = 0, sum(drive), max(r)
+        while ((all_d >> shift) * top_r) >> PLACES:
+            shift += 1
+        return [(d >> shift) * t for d, t in zip(drive, r)]
 
     def best(self, flow):
         named = [self.top(v) for v in self.chain if self.n[v]]    # what each active context would say, and the ground

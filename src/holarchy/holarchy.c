@@ -64,6 +64,7 @@ void holarchy_init(Holarchy *h, size_t levels) {
     h->n = levels ? levels : 1;
     for (size_t k = 0; k < h->n; k++) level_init(&h->lv[k]);
     hold_init(&h->hold);
+    h->letters = true;
 }
 
 void holarchy_surfaces(Holarchy *h, Crew *crew, Card *card) {
