@@ -210,9 +210,10 @@ static size_t places_of(size_t n) {
     return w;
 }
 
-/* The tube of v's class, (the places of its counts, its successors). */
+/* The tube of v's class: the places of its depth, of its counts and of its top successor's count, and its successors. */
 static Tube *tube_at(Simplex *s, size_t v) {
-    size_t w = places_of(vf(s, v, V_N)), t = vf(s, v, V_EDGE_LEN);
+    size_t t = vf(s, v, V_EDGE_LEN), w = places_of(vf(s, v, V_N)) + (SPAN_PLACES + 1) * (places_of(e_count(s, vf(s, v, V_EDGES) + vf(s, v, V_TOP)))
+                                       + (SPAN_PLACES + 1) * places_of(vf(s, v, V_DEPTH)));
     if (w >= s->tube_len) {
         size_t old = s->tube_cap;
         s->tube = room_for(s->tube, &s->tube_cap, w + 1, sizeof *s->tube);
@@ -371,6 +372,8 @@ void simplex_free(Simplex *s) {
     free(s->act_list), free(s->prev_list), free(s->chain), free(s->chain_in), free(s->chain_y), free(s->flow);
     free(s->places);
     for (size_t k = 0; k < s->n_stretch; k++) free(s->stretch[k].ring), free(s->stretch[k].count), free(s->stretch[k].sums), free(s->stretch[k].kinds);
+    for (size_t j = 0; j < s->n_lent; j++) free(s->lent[j].port), free(s->lent[j].mass), free(s->lent[j].before);
+    free(s->lent);
     free(s->stretch);
     memset(s, 0, sizeof *s);
 }
@@ -762,6 +765,99 @@ static size_t stretches_credit(Simplex *s, size_t fy, size_t before) {
 
 static size_t stretch_place(const Simplex *s) { return s->chain_len - 1; } /* they meet the wave just before the ground */
 
+/* ---- what the level above lends ----------------------------------------------------------------------------------------- */
+
+void simplex_lend(Simplex *s, size_t j, const size_t *port, const size_t *mass, size_t n) {
+    if (j >= s->n_lent) {
+        s->lent = room_for(s->lent, &s->lent_cap, j + 1, sizeof *s->lent);
+        memset(s->lent + s->n_lent, 0, (j + 1 - s->n_lent) * sizeof *s->lent);
+        s->n_lent = j + 1;
+    }
+    Lent *l = &s->lent[j];
+    size_t c = l->cap, c2 = l->cap;
+    l->port = room_for(l->port, &c, n + 1, sizeof *l->port);
+    l->mass = room_for(l->mass, &c2, n + 1, sizeof *l->mass);
+    l->before = room_for(l->before, &l->cap, n + 1, sizeof *l->before);
+    l->len = 0, l->total = 0;
+    for (size_t i = 0; i < n; i++) { /* in the ports' order, as every junction deals them */
+        if (!mass[i]) continue;
+        size_t at = l->len++;
+        for (; at && l->port[at - 1] > port[i]; at--) l->port[at] = l->port[at - 1], l->mass[at] = l->mass[at - 1];
+        l->port[at] = port[i], l->mass[at] = mass[i];
+    }
+    for (size_t i = 0; i < l->len; i++) l->before[i] = l->total, l->total = sum(l->total, l->mass[i], "a lent mass");
+    l->before[l->len] = l->total;
+}
+
+static size_t lent_find(const Lent *l, size_t p) { /* the first of its ports not below p */
+    size_t lo = 0, hi = l->len;
+    while (lo < hi) {
+        size_t mid = lo + ((hi - lo) >> 1);
+        if (l->port[mid] < p) lo = mid + 1;
+        else hi = mid;
+    }
+    return lo;
+}
+
+static Tube *lent_tube(Lent *l) { return &l->tube[places_of(l->total) < SPAN_PLACES ? places_of(l->total) : SPAN_PLACES]; }
+
+static size_t lent_share(const Lent *l, size_t p) {
+    size_t i = l->held ? lent_find(l, p) : l->len;
+    if (i == l->len || l->port[i] != p) return 0;
+    Deal d = {l->held, 1, 0, l->total, l->shift};
+    return dealt(&d, l->before[i] + l->mass[i]) - dealt(&d, l->before[i]);
+}
+
+static size_t lents_give(const Simplex *s, size_t p) {
+    size_t f = 0;
+    for (size_t j = 0; j < s->n_lent; j++) f = sum(f, lent_share(&s->lent[j], p), "a port's flow");
+    return f;
+}
+
+/* Each lent junction takes of the wave what its tube holds, before the contexts; with y, its part of y's arc's start and its share
+ * of y. */
+static void lents_meet(Simplex *s, size_t *wave, size_t y, size_t *lo) {
+    size_t K = (size_t)1 << (SPAN_PLACES >> 1 >> 1);
+    for (size_t j = 0; j < s->n_lent; j++) {
+        Lent *l = &s->lent[j];
+        l->held = 0, l->y = 0;
+        if (!l->total || !*wave) continue;
+        const Tube *tb = lent_tube(l);
+        size_t t = l->total, all = sum(t, l->len, "a lent mass"), sh = 0, as = 0;
+        while ((t >> sh) >> (SPAN_PLACES >> 1)) sh++;
+        while ((all >> as) >> (SPAN_PLACES >> 1)) as++;
+        size_t first = product(K, t >> as, "a tube's first") / (all >> as); /* its masses over them and the ports it names: a vertex's
+                                                                             * share before its tube has learned, as Witten and Bell */
+        size_t hc = sum(tb->carried, first, "a tube"), ht = sum(sum(tb->carried, tb->missed, "a tube"), K, "a tube"), hs = 0;
+        while ((ht >> hs) >> (SPAN_PLACES >> 1)) hs++;
+        l->held = product(*wave, hc >> hs, "a tube's hold") / (ht >> hs), l->shift = sh;
+        *wave -= l->held;
+        if (y == NONE) continue;
+        Deal d = {l->held, 1, 0, t, sh};
+        *lo = sum(*lo, dealt(&d, l->before[lent_find(l, y)]), "an arc's start");
+        l->y = lent_share(l, y);
+    }
+}
+
+static void lents_flow(Simplex *s) {
+    for (size_t j = 0; j < s->n_lent; j++)
+        for (size_t i = 0; i < s->lent[j].len && s->lent[j].held; i++)
+            s->flow[s->lent[j].port[i]] = sum(s->flow[s->lent[j].port[i]], lent_share(&s->lent[j], s->lent[j].port[i]), "a port's flow");
+}
+
+static size_t lents_credit(Simplex *s, size_t fy, size_t before) {
+    size_t K = (size_t)1 << (SPAN_PLACES >> 1 >> 1);
+    for (size_t j = 0; j < s->n_lent; j++) {
+        Lent *l = &s->lent[j];
+        if (!l->held) continue;
+        Tube *tb = lent_tube(l);
+        tb->carried = sum(tb->carried, product(l->y, K, "a tube's credit") / fy, "a tube");
+        tb->missed = sum(tb->missed, product(fy - before - l->y, K, "a tube's debit") / fy, "a tube");
+        before = sum(before, l->y, "the returning flow");
+    }
+    return before;
+}
+
 void simplex_flow(Simplex *s) {
     size_t np = s->n_ports;
     make_chain(s);
@@ -771,11 +867,13 @@ void simplex_flow(Simplex *s) {
     s->chain_in = room_for(s->chain_in, &s->chain_in_cap, s->chain_len, sizeof *s->chain_in);
     for (size_t i = 0; i < s->chain_len; i++) {
         size_t v = s->chain[i];
+        if (!i) lents_meet(s, &wave, NONE, NULL);
         if (i == stretch_place(s)) stretches_meet(s, &wave, NONE, NULL);
         s->chain_in[i] = wave;
         if (vf(s, v, V_N) && wave) wave -= junction(s, v, wave, NONE);
     }
     stretches_flow(s);
+    lents_flow(s);
     size_t base = wave / np, rest = wave % np;
     for (size_t p = 0; p < np; p++) s->flow[p] = sum(s->flow[p], base + (p < rest ? 1 : 0), "a port's flow");
 }
@@ -814,6 +912,7 @@ static void tubes_credit(Simplex *s, size_t fy, const size_t *a) { /* a: what ea
     if (!fy) return;
     for (size_t i = 0; i < s->chain_len; i++) {
         size_t v = s->chain[i];
+        if (!i) before = lents_credit(s, fy, before);
         if (i == stretch_place(s)) before = stretches_credit(s, fy, before);
         if (!vf(s, v, V_N) || !s->chain_in[i]) continue;
         Tube *tb = tube_at(s, v);
@@ -828,6 +927,7 @@ static void tubes_return(Simplex *s, size_t y) {
     for (size_t i = 0; i < s->chain_len; i++)
         s->chain_y[i] = vf(s, s->chain[i], V_N) && s->chain_in[i] ? junction(s, s->chain[i], s->chain_in[i], y) : 0;
     for (size_t k = 0; k < s->n_stretch; k++) s->stretch[k].y = stretch_share(&s->stretch[k], y);
+    for (size_t j = 0; j < s->n_lent; j++) s->lent[j].y = lent_share(&s->lent[j], y);
     tubes_credit(s, s->flow[y], s->chain_y);
 }
 
@@ -845,6 +945,7 @@ static void counts_return(Simplex *s, size_t y) {
 
 /* One hop on: what is active becomes what was, and port y fires the faces. */
 static void hop(Simplex *s, size_t y) {
+    for (size_t j = 0; j < s->n_lent; j++) s->lent[j].len = 0, s->lent[j].total = 0, s->lent[j].held = 0; /* lent for one moment */
     bf_grow(&s->prev_act_v, s->n_v), bf_grow(&s->act_v, s->n_v);
     for (size_t i = 0; i < s->prev_len; i++) bf_unset(&s->prev_act_v, s->prev_list[i]); /* the field moves by its lists: a moment
                                                                                          * costs what is active, not every vertex */
@@ -896,6 +997,7 @@ static size_t hear(Simplex *s, size_t world_sym, bool mouth) {
     for (size_t i = 0; i < s->chain_len; i++) {
         size_t v = s->chain[i];
         Deal d;
+        if (!i) lents_meet(s, &wave, y, &lo);
         if (i == stretch_place(s)) stretches_meet(s, &wave, y, &lo);
         s->chain_in[i] = wave, s->chain_y[i] = 0;
         if (!vf(s, v, V_N) || !wave || !deal_of(s, v, wave, &d)) continue;
@@ -922,6 +1024,7 @@ static size_t hear(Simplex *s, size_t world_sym, bool mouth) {
         fy = base + (y < rest ? 1 : 0);
         for (size_t i = 0; i < s->chain_len; i++) fy = sum(fy, s->chain_y[i], "the world's symbol's flow");
         for (size_t k = 0; k < s->n_stretch; k++) fy = sum(fy, s->stretch[k].y, "the world's symbol's flow");
+        for (size_t j = 0; j < s->n_lent; j++) fy = sum(fy, s->lent[j].y, "the world's symbol's flow");
     }
     for (size_t i = 0; i < s->chain_len; i++) {
         size_t v = s->chain[i];
@@ -929,6 +1032,7 @@ static size_t hear(Simplex *s, size_t world_sym, bool mouth) {
         size_t p = top_port(s, v), f = sum(base + (p < rest ? 1 : 0), s->flow[p], "a port's flow");
         f = sum(f, ground_deals ? ground_share(s, &g, p) : 0, "a port's flow");
         f = sum(f, stretches_give(s, p), "a port's flow");
+        f = sum(f, lents_give(s, p), "a port's flow");
         if (best == NONE || f > most || (f == most && p < best)) best = p, most = f;
     }
     if (mouth) {

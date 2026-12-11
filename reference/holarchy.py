@@ -45,13 +45,53 @@ class Holarchy:
         self.lv = [Level() for _ in range(max(levels, 1))]
         self.hold = Hold()                          # a class held across a stretch of the units the level above hears
         self.writing, self.held, self.written, self.prompt_at = False, 0, 0, 0
+        self.lending = []                           # [span, the count on each run of level 0]: level 1's last units, laid down
+
+    def lay(self, count, u, d):
+        L, at = self.lv[0], self.lv[0].unit_node[u]
+        while at:
+            count[at] = count.get(at, 0) + d
+            at = L.parent[at]
+
+    def lend_heard(self):
+        """Level 1 has heard a unit: each lending takes it and lets its oldest go; 4, 16, 64, ... of its last units while two of the
+        longest are heard."""
+        seq = self.hold.seq
+        n = len(seq)
+        since = min(self.prompt_at, n)
+        for span, count in self.lending:
+            self.lay(count, seq[n - 1], 1)
+            if n - 1 - since >= span:
+                self.lay(count, seq[n - 1 - span], -1)
+        span = self.lending[-1][0] * 4 if self.lending else 4
+        while 2 * span <= n + 1:
+            count = {}
+            for i in range(n - span if n - since > span else since, n):
+                self.lay(count, seq[i], 1)
+            self.lending.append([span, count])
+            span *= 4
+
+    def lend_down(self):
+        """Each lending's units that begin with the run level 0 is hearing, as the symbols that would come next."""
+        L = self.lv[0]
+        for j, (span, count) in enumerate(self.lending):
+            mass = {}
+            for sym in sorted(L.child[L.at]):
+                kid = L.child[L.at][sym]
+                if count.get(kid, 0) and sym in L.m.port_sym:
+                    mass[L.m.port_sym.index(sym)] = count[kid]
+            if mass:
+                L.m.lend(j, mass)
 
     def hear(self, sym, k=0):
         if k == 0:
             self.writing = False
         elif k == 1:
             self.hold.hear(sym)
+            self.lend_heard()
         L = self.lv[k]
+        if k == 0 and len(self.lv) > 1:
+            self.lend_down()
         if k:                                       # above the bottom, stretches of 4, 16, 64, ... while two are heard
             span = L.stretched * 4 if L.stretched else 4
             while 2 * span <= L.m.steps + 1:
@@ -91,6 +131,8 @@ class Holarchy:
             L.m.reset_wave()
             L.at = L.held = 0
         self.prompt_at = len(self.hold.seq)
+        for g in self.lending:
+            g[1] = {}
 
     def tilted(self, m):
         """The level above's step when it writes with a class held: each port's drive tilted by the class's share of its unit."""

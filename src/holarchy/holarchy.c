@@ -51,6 +51,8 @@ void holarchy_init(Holarchy *h, size_t levels) {
 void holarchy_free(Holarchy *h) {
     for (size_t k = 0; k < h->n; k++) simplex_free(&h->lv[k].m), free(h->lv[k].node), free(h->lv[k].kid), free(h->lv[k].unit_node);
     free(h->lv), free(h->tilt);
+    for (size_t j = 0; j < h->n_lending; j++) free(h->lending[j].count);
+    free(h->lending), free(h->lend_port), free(h->lend_mass);
     hold_free(&h->hold);
     memset(h, 0, sizeof *h);
 }
@@ -66,9 +68,59 @@ static size_t unit_of(Level *L) {
     return L->node[at].unit;
 }
 
+/* ---- what level 1 lends down: the units it last heard, as the next symbols of the run level 0 is hearing ---------------------- */
+
+static void lay(Holarchy *h, Lending *g, size_t u, bool on) { /* unit u into the lending or out of it, on each run it begins with */
+    Level *L = &h->lv[0];
+    if (g->cap < L->n_nodes) {
+        size_t old = g->cap;
+        g->count = room_for(g->count, &g->cap, L->n_nodes, sizeof *g->count);
+        memset(g->count + old, 0, (g->cap - old) * sizeof *g->count);
+    }
+    for (size_t at = L->unit_node[u]; at; at = L->node[at].parent)
+        if (on) g->count[at]++;
+        else g->count[at]--;
+}
+
+static void lend_heard(Holarchy *h) { /* level 1 has heard a unit: each lending takes it and lets its oldest go */
+    const Hold *t = &h->hold;
+    size_t n = t->n_seq, since = h->prompt_at < n ? h->prompt_at : n;
+    for (size_t j = 0; j < h->n_lending; j++) {
+        Lending *g = &h->lending[j];
+        lay(h, g, t->seq[n - 1], true);
+        if (n - 1 - since >= g->span) lay(h, g, t->seq[n - 1 - g->span], false);
+    }
+    for (size_t span = h->n_lending ? h->lending[h->n_lending - 1].span << 1 << 1 : 1 << 1 << 1; span << 1 <= n + 1; span <<= 1 << 1) {
+        h->lending = room_for(h->lending, &h->lending_cap, h->n_lending + 1, sizeof *h->lending);
+        Lending *g = &h->lending[h->n_lending++];
+        *g = (Lending){span, NULL, 0};
+        for (size_t i = n - since > span ? n - span : since; i < n; i++) lay(h, g, t->seq[i], true);
+    }
+}
+
+static void lend_down(Holarchy *h) { /* each lending's units that begin with the run so far, as the symbols that would come next */
+    Level *L = &h->lv[0];
+    const Spelling *a = &L->node[L->at];
+    size_t c = h->lend_cap;
+    h->lend_port = room_for(h->lend_port, &c, a->kid_len + 1, sizeof *h->lend_port);
+    h->lend_mass = room_for(h->lend_mass, &h->lend_cap, a->kid_len + 1, sizeof *h->lend_mass);
+    for (size_t j = 0; j < h->n_lending; j++) {
+        const Lending *g = &h->lending[j];
+        size_t n = 0;
+        for (size_t i = 0; i < a->kid_len; i++) {
+            size_t kid = L->kid[a->kid_off + i], x = L->node[kid].sym;
+            if (kid < g->cap && g->count[kid] && x < L->m.port_of_len && L->m.port_of[x] != NONE)
+                h->lend_port[n] = L->m.port_of[x], h->lend_mass[n++] = g->count[kid];
+        }
+        if (n) simplex_lend(&L->m, j, h->lend_port, h->lend_mass, n);
+    }
+}
+
 static void level_hear(Holarchy *h, size_t k, size_t sym) {
     if (k == 1) hold_hear(&h->hold, sym);
     Level *L = &h->lv[k];
+    if (k == 1) lend_heard(h);
+    if (!k && h->n > 1) lend_down(h);
     if (k)
         for (size_t span = L->stretched ? L->stretched << 1 << 1 : 1 << 1 << 1; span << 1 <= L->m.steps + 1; span <<= 1 << 1)
         simplex_stretch(&L->m, span), L->stretched = span; /* above the bottom, stretches of 4, 16, 64, ... while two are heard */
@@ -93,6 +145,7 @@ void holarchy_hear(Holarchy *h, size_t sym) {
 void holarchy_reset(Holarchy *h) {
     for (size_t k = 0; k < h->n; k++) simplex_reset_wave(&h->lv[k].m), h->lv[k].at = 0, h->lv[k].held = 0;
     h->prompt_at = h->hold.n_seq;
+    for (size_t j = 0; j < h->n_lending; j++) memset(h->lending[j].count, 0, h->lending[j].cap * sizeof *h->lending[j].count);
 }
 
 void holarchy_close(Holarchy *h) {

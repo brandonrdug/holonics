@@ -25,12 +25,13 @@ H_i W_i and deals that among its successors as (c(w) − D) / (n − D T), with 
 next shallower active vertex, then to the ground, then evenly to every port. Every split is a floor whose remainder goes on, so the
 ports always hold all of W. With H_i = (n − D T) / n this is interpolated Kneser-Ney: p(w) = (c(w) − D)⁺ / n + (D T / n) p'(w).
 
-**Tubes.** H_i is not fixed. Junctions are classed by κ = (the binary places of n, T), and each class keeps two counts, what it
-carried and what passed it by. When the world's symbol y comes, its flow f(y) returns along the junctions it came through: junction
-i gave a_i of it, and f(y) − Σ_{j<i} a_j reached it, so its class is credited K a_i / f(y) and debited K (f(y) − Σ_{j≤i} a_j) / f(y).
-The class then holds H_κ = (carried_κ + h) / (carried_κ + missed_κ + K), where h / K is Kneser-Ney's (n − D T) / n, its first K of
-evidence. A tube widens with what it carried of the world and narrows with what it let pass: the step of expectation-maximization
-for the weights of a stick-breaking mixture, taken online, the returning wave as the adjoint.
+**Tubes.** H_i is not fixed. Junctions are classed by κ = (the binary places of the depth, of n and of the top successor's count,
+T), and each class keeps two counts, what it carried and what passed it by. When the world's symbol y comes, its flow f(y) returns
+along the junctions it came through: junction i gave a_i of it, and f(y) − Σ_{j<i} a_j reached it, so its class is credited K a_i /
+f(y) and debited K (f(y) − Σ_{j≤i} a_j) / f(y). The class then holds H_κ = (carried_κ + h) / (carried_κ + missed_κ + K), where h / K
+is Kneser-Ney's (n − D T) / n, its first K of evidence. A tube widens with what it carried of the world and narrows with what it let
+pass: the step of expectation-maximization for the weights of a stick-breaking mixture, taken online, the returning wave as the
+adjoint.
 
 **Division.** Each symbol heard divides one context: the shallowest vertex of A_{t−1} not yet followed by y_t gets the face
 (u0, port y_t), and its new vertex takes y_{t+1} as its first count. The complex grows by about one vertex a symbol.
@@ -55,8 +56,11 @@ a small world; it does not run on the stream (README).
 **Levels.** The medium is stacked ([`src/holarchy`](../src/holarchy/holarchy.h)). A unit ends where its level's certainty halves:
 the most the wave gives one port is below half of what it gave a moment before, one binary place lost. The run since the last cut,
 named in a tree of runs, is one symbol of the level above, a medium that hears units by the same step. Writing, the top level deals
-a unit and each level below spells it, following its parts without learning. The level above does not yet lend its expectation
-down while she listens.
+a unit and each level below spells it, following its parts without learning. Level 1 lends down what it last heard: its stretches
+(below) are laid on level 0's tree of runs as their units come and go, and while level 0 hears a run, the units of each stretch that
+begin with it are lent as the symbols that would come next, a junction a stretch, met before the contexts, its tube learning how
+much to hold. So a passage's words guide its letters, and the cuts move with them. On 32 MB of web prose two levels take 1.2% fewer
+bits than one (1.895 against 1.917 a letter; PPMd 1.934). Twin: a word cache over a letter model.
 
 **Holds.** The medium's state is the nearest past, and each symbol overwrites it; what a passage is about, or whose voice it is,
 lies across more symbols than that. A hold ([`src/hold`](../src/hold/hold.h)) keeps a class across a stretch of the units level 1
@@ -104,9 +108,10 @@ same, except that the mouths' deal sets the symbol and nothing returns.
 - **Cells and membranes.** Farey intervals that divide at the mediant where disagreement lasts and fuse where it does not, and
   exchange across shared ends, J = −L∇μ, so a passage never heard borrows from passages that end alike. *Twin:* context trees grown
   and pruned (Rissanen, VLMC, CSSR); smoothing over a graph Laplacian of contexts.
-- **Tubes as units.** Built in part as levels (above). Not built: the level above lending its expectation down while she listens,
-  and tube conductance per path rather than per class (Tero and others, 2007), so a path often crossed thickens into its unit.
-  *Twin:* hierarchical context models.
+- **Tubes as units.** Built in part as levels and lending (above). Tube conductance per path rather than per class (Tero and others,
+  2007), so a path often crossed thickens into its unit, costs bits as a tube of each junction's own with its class's hold as its
+  first (2.09 against 2.03 a letter at 8 MB): a junction is crossed too seldom to learn alone. Not built: level 1's contexts lent
+  down. *Twin:* hierarchical context models.
 - **Cilia.** Transport up and down the tower as the area a cycle of parts encloses in its shape space (Shapere and Wilczek), so a
   direction is which way a cycle is crossed. *Twin:* coupled oscillators, metachronal waves.
 - **Knots.** Round a local cycle of cells the faces multiply to a matrix; a hyperbolic class is a modular knot whose linking number

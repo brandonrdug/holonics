@@ -10,6 +10,10 @@
  * below spells it: follows its parts as if it heard them, without learning, so its context stays where the writing is. Level 1 holds
  * a class across a stretch of its units (src/hold): when it is the top, each port's drive is tilted by the class's share of its
  * symbol over the ground's, and at a stretch's end the same carried remainder picks the next class.
+ *
+ * Lending. Level 1 lends down what it last heard: 4, 16, 64, ... of its last units, each laid on level 0's tree of runs as they come
+ * and go; while level 0 hears a run, each stretch's units that begin with it are lent as the symbols that would come next, a junction
+ * of level 0 (src/simplex) a stretch. Plain twin: a word cache over a letter model.
  */
 #ifndef HOLARCHY_H
 #define HOLARCHY_H
@@ -35,6 +39,11 @@ typedef struct {
     size_t stretched;                 /* the longest stretch it holds of what it last heard (src/simplex) */
 } Level;
 
+typedef struct {                       /* the last `span` units level 1 heard, laid on level 0's tree of runs */
+    size_t span;
+    size_t *count, cap;                /* each run of level 0: how many of those units begin with it */
+} Lending;
+
 typedef struct {
     Level *lv;
     size_t n, cap;
@@ -42,6 +51,9 @@ typedef struct {
     bool writing;                      /* writing since she last heard */
     size_t held, written, prompt_at;   /* the class held, the units written under it, where in what the hold heard the prompt began */
     size_t *tilt, n_tilt, tilt_cap, tilt_of; /* each port's tilt under the class tilt_of, to 2^-16, for the first n_tilt ports */
+    Lending *lending;                  /* level 1 lends down 4, 16, 64, ... of its last units while two of the longest are heard */
+    size_t n_lending, lending_cap;
+    size_t *lend_port, *lend_mass, lend_cap;
 } Holarchy;
 
 void holarchy_init(Holarchy *h, size_t levels);
