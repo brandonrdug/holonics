@@ -125,9 +125,9 @@ static void laid(const Holarchy *h, Scratch *sc, Lending *g, size_t u, size_t w,
     }
 }
 
-static void lay(const Holarchy *h, Scratch *sc, Lending *g, size_t u, bool on) { laid(h, sc, g, u, 1, on); }
+static void lay(const Holarchy *h, Scratch *sc, Lending *g, size_t u, bool on) { laid(h, sc, g, u, 1, on), g->held = on ? g->held + 1 : g->held - 1; }
 
-static void lending_clear(Lending *g) { runs_free(&g->runs), runs_init(&g->runs, 0), g->at = 0, g->dead = 0; }
+static void lending_clear(Lending *g) { runs_free(&g->runs), runs_init(&g->runs, 0), g->at = 0, g->dead = 0, g->held = 0; }
 
 /* Level 1 has heard a unit at a place, whose units are seq[0..n): each of its lendings takes it and lets its oldest go. */
 static void lend_heard(const Holarchy *h, Scratch *sc, Lendings *P, const size_t *seq, size_t n) {
@@ -200,9 +200,12 @@ static void lend_of(const Holarchy *h, Scratch *sc, const Lending *g, size_t i, 
     r[0] = i, r[1] = j, r[1 + 1] = n, sc->n_out += (n << 1) + 1 + 1 + 1;
 }
 
-/* What lane i's place lends: each of its lendings, and at her place what level 1 expects, the last lent junction. */
+/* What lane i's place lends: each of its lendings, and at her place what level 1 expects, the last lent junction. A lending that
+ * holds no more units than the one below it holds the same units, and is not lent: after a new start every stretch holds the
+ * prompt's few units, and lent once a stretch they are the same evidence as many times as the place has stretches. */
 static void lend_down(const Holarchy *h, Scratch *sc, const Lendings *P, size_t i) {
-    for (size_t j = 0; j < P->n_lending; j++) lend_of(h, sc, &P->lending[j], i, j);
+    for (size_t j = 0; j < P->n_lending; j++)
+        if (!j || P->lending[j].held > P->lending[j - 1].held) lend_of(h, sc, &P->lending[j], i, j);
     if (h->expects && !h->many && P == &h->places[h->here]) lend_of(h, sc, &h->ahead, i, SIMPLEX_TOLD - 1);
 }
 
@@ -371,7 +374,7 @@ static void knowers_tell(Holarchy *h, bool saying) {
             size_t sym = m->port_sym[p];
             if (sym < n_sym && h->told[sym]) port[np] = p, mass[np++] = h->told[sym];
         }
-        if (np) simplex_lend(m, SIMPLEX_TOLD - 1 - 1 - i - h->n_knowers * state, port, mass, np);
+        if (np) simplex_lend_share(m, SIMPLEX_TOLD - 1 - 1 - i - h->n_knowers * state, port, mass, np);
     }
     for (size_t i = 0; i < h->n_knowers; i++) { /* then the tilts, each told the flow with those shares in it: a telling holds
                                                  * the flow as it stood, and one told before a share was lent would hold the

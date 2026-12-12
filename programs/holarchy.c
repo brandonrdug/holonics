@@ -19,6 +19,8 @@ static bool unschooled; /* `unschooled`: the panel without the counters and the 
 static bool sight;  /* `sight`: the rings and their forbidding saying are knowers of the letters too (rings_knower, rings_gate) */
 static size_t asks, shown_n;                  /* `asks=N`: each name heard before a raster asked for N times after the panel */
 static const char *asked_out, *shown_path;    /* `asked=OUT.pgm`; `shown=FILE:M`: M lines of FILE kept back, shown for a name */
+static size_t tail;       /* `tail=N`: of a world heard as many places, the last N octets (from a line's start) are heard at one
+                           * place after the rest, the knowers telling: there their junctions learn their trust */
 static size_t places = 1; /* `places=P`: the world heard as P places at once, each its own stretch of it, the bottom level on the
                            * card when there is one */
 
@@ -351,7 +353,8 @@ static void run_places(void) {
  * knowers of the bottom level: they hear the world as she does, their sayings are told to her wave as she hears and as she
  * writes (src/simplex, simplex_tell), and she writes one symbol a moment from the bottom's wave at any number of levels
  * (holarchy_say), from where the prompt stopped. Where the world is heard as many places at once the knowers hear it from here,
- * in its order, and their tubes have learned nothing: a saying is then held at what its masses give it. With `top` she writes
+ * in its order, and their tubes have learned nothing: a saying is then held at what its masses give it; with `tail=N` the
+ * world's last N octets are heard at one place after the rest, the knowers telling, and their tubes learn there. With `top` she writes
  * from the top level down instead (holarchy_write), and nothing is told. With `sight` the rings and their forbidding saying
  * are knowers too, for a world with rasters in it (octets 0 and 1 the pixels): after the panel each name a raster began after
  * is asked for `asks=N` times (the drawings to `asked=OUT.pgm`), and `shown=FILE:M` shows M kept-back lines for a name. With
@@ -375,21 +378,27 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     simplex_init(&mouth, NULL), rings_init(&rings, 2, &mouth, NULL);
     if (!top && voiced) h.voiced = true, holarchy_know(&h, holarchy_voice(&h)); /* told first, so met last: what forbids is met before it */
     if (!top && !unschooled) holarchy_know(&h, opens), holarchy_know(&h, adds);
-    if (!top && sight) holarchy_know(&h, rings_knower(&rings)), holarchy_know(&h, rings_gate(&rings));
+    Knower sees = rings_knower(&rings);
+    if (!top && sight) holarchy_know(&h, sees), holarchy_know(&h, rings_gate(&rings));
     if (places > 1) {
-        for (size_t i = 0; i < got && !top; i++) counters_hear(&cs, buf[i]), steps_hear(&st, buf[i]);
+        size_t bulk = !top && tail && tail < got ? got - tail : got; /* the octets heard as many places */
+        while (bulk < got && bulk && buf[bulk - 1] != '\n') bulk++;
+        for (size_t i = 0; i < bulk && !top && !unschooled; i++) counters_hear(&cs, buf[i]), steps_hear(&st, buf[i]);
+        for (size_t i = 0; i < bulk && !top && sight; i++) sees.hear(sees.self, buf[i]);
         size_t *place = malloc(places * sizeof *place), *sym = malloc(places * sizeof *sym), most = 0;
-        for (size_t k = 0; k < places; k++) most = (k + 1) * got / places - k * got / places > most ? (k + 1) * got / places - k * got / places : most;
+        for (size_t k = 0; k < places; k++) most = (k + 1) * bulk / places - k * bulk / places > most ? (k + 1) * bulk / places - k * bulk / places : most;
         if (card) holarchy_lay(&h, card);
         for (size_t t = 0; t < most; t++) {
             size_t m = 0;
             for (size_t k = 0; k < places; k++)
-                if (k * got / places + t < (k + 1) * got / places) place[m] = k, sym[m++] = buf[k * got / places + t];
+                if (k * bulk / places + t < (k + 1) * bulk / places) place[m] = k, sym[m++] = buf[k * bulk / places + t];
             holarchy_moment(&h, m, place, sym);
         }
         holarchy_heard(&h);
         if (card) holarchy_lay(&h, NULL);
         free(place), free(sym);
+        if (bulk < got) holarchy_reset(&h); /* the last stretch at one place: the knowers hear it there and are told */
+        for (size_t i = bulk; i < got; i++) holarchy_hear(&h, buf[i]);
     } else { /* one place: and what a pixel and another symbol each cost her over the second half of its own kind */
         size_t all[2] = {0, 0}, met[2] = {0, 0}, spent[4] = {0, 0, 0, 0}, counted[4] = {0, 0, 0, 0}, right[4] = {0, 0, 0, 0}, was = 0, was_right = 0;
         for (size_t i = 0; i < got; i++) all[buf[i] >= 2]++;
@@ -432,7 +441,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
             for (w = 0; w < most; w++) {
                 size_t sym = holarchy_say(&h);
                 if (sym == NONE) break;
-                out[w] = (char)sym;
+                out[w] = sym < 2 ? (char)(sym + 1 + 1) : (char)sym; /* a pixel she says among letters: kept as octets 2 and 3 */
             }
             out[w] = 0;
         }
@@ -440,6 +449,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         for (const char *c = out; *c; c++)
             if (*c == '\n') printf("\\n");
             else if (*c == '\t') printf("\\t");
+            else if (*c == 2 || *c == 3) printf(!top ? "\\%c" : "%c", !top ? '0' + *c - 2 : *c); /* written \0 and \1 */
             else putchar(*c);
         printf("\t%s\n", tab2 + 1);
         fflush(stdout);
@@ -708,6 +718,7 @@ int main(int argc, char **argv) {
     for (int i = 1; i < argc; i++)
         if (!strncmp(argv[i], "cores=", 6)) cores = strtoull(argv[i] + 6, NULL, 10);
         else if (!strncmp(argv[i], "places=", 7)) places = strtoull(argv[i] + 7, NULL, 10);
+        else if (!strncmp(argv[i], "tail=", 5)) tail = strtoull(argv[i] + 5, NULL, 10);
         else if (!strcmp(argv[i], "hers")) hers = true;
         else if (!strcmp(argv[i], "voiced")) voiced = true;
         else if (!strcmp(argv[i], "sight")) sight = true;

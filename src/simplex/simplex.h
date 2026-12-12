@@ -89,6 +89,7 @@ typedef struct {
     size_t *flowed, flowed_cap;  /* told (simplex_tell): the flow each of its ports was told */
     size_t *then, then_cap;      /* and what each junction told before it this moment held then */
     bool whole;                  /* told whole (simplex_tell_whole): it holds what its tilt moves, not what its tube learned */
+    bool claims;                 /* a share (simplex_lend_share): its masses are parts of the wave, to 2^-16 */
     size_t least;                /* and the least tilt it was told, to 2^-16 */
 } Lent;
 
@@ -354,6 +355,10 @@ void simplex_stretch(Simplex *s, size_t span);
 
 /* Lent junction j for the next moment only: a mass on each of n ports, given in any order, each port once. */
 void simplex_lend(Simplex *s, size_t j, const size_t *port, const size_t *mass, size_t n);
+/* The same for a share, whose masses are parts of the wave to 2^-16 and no counts: before its tube has learned, the junction
+ * holds their sum and no more. (As counts, a share that claims a hundredth of the wave is held nearly whole until its tube has
+ * learned otherwise.) On the cores. */
+void simplex_lend_share(Simplex *s, size_t j, const size_t *port, const size_t *mass, size_t n);
 
 /* The one door for what the nearest past cannot hold. A knower is a part of her beside the contexts: it hears a medium's
  * symbols, keeps a state they act on (what is open, where a sum stands, the phase of a turn, the class of a passage) and says

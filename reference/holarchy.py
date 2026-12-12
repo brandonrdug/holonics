@@ -88,7 +88,7 @@ class Holarchy:
         self.hold = Hold()                          # a class held across a stretch of the units the level above hears
         self.writing, self.held, self.written, self.prompt_at = False, 0, 0, 0
         self.letters = True                         # level 1's writing weighed by what the letters expect of its units' first letters
-        self.lending = []                           # [span, the count on each run of level 0]: level 1's last units, laid down
+        self.lending = []                           # [span, the count on each run of level 0, how many units]: level 1's last units, laid down
         self.here, self.places = 0, {}              # the place she hears and writes from; the others' lendings and prompts
         self.knowers = []                           # the knowers of the bottom level: each hears, follows, rests and says
         self.units = 0                              # the units level 0 has cut, at every place
@@ -125,21 +125,25 @@ class Holarchy:
         if self.wrote:                              # she hears again after saying: the lendings hold what she heard
             self.wrote = []
             for g in self.lending:
-                g[1] = {}
+                g[1], g[2] = {}, 0
                 for u in self.hold.seq[max(self.prompt_at, len(self.hold.seq) - 1 - g[0]):-1]:
                     self.lay(g[1], u, 1)
+                    g[2] += 1
         seq, since = self.hold.seq, min(self.prompt_at, len(self.hold.seq))
         n = len(seq)
-        for span, count in self.lending:
-            self.lay(count, seq[n - 1], 1)
-            if n - 1 - since >= span:
-                self.lay(count, seq[n - 1 - span], -1)
+        for g in self.lending:
+            self.lay(g[1], seq[n - 1], 1)
+            g[2] += 1
+            if n - 1 - since >= g[0]:
+                self.lay(g[1], seq[n - 1 - g[0]], -1)
+                g[2] -= 1
         span = self.lending[-1][0] * 4 if self.lending else 4
         while 2 * span <= n + 1:
-            count = {}
+            count, held = {}, 0
             for i in range(n - span if n - since > span else since, n):
                 self.lay(count, seq[i], 1)
-            self.lending.append([span, count])
+                held += 1
+            self.lending.append([span, count, held])
             span *= 4
 
     def kinded_on(self, unit, heard):
@@ -177,17 +181,25 @@ class Holarchy:
         self.wrote.append(unit)
         self.wrote_in.append(0)
         at = len(self.wrote) - 1
-        for j, (span, count) in enumerate(self.lending):
+        for j, g in enumerate(self.lending):
+            span, count = g[0], g[1]
             if not count.get(self.lv[0].unit_node[unit], 0):
                 self.lay(count, unit, 1)
+                g[2] += 1
                 self.wrote_in[at] |= 1 << j
             if at >= span and (at - span < self.wrote_from or self.wrote_in[at - span] >> j & 1):
                 self.lay(count, self.wrote[at - span], -1)
+                g[2] -= 1
 
     def lend_down(self):
-        """Each lending's units that begin with the run level 0 is hearing, as the symbols that would come next."""
+        """Each lending's units that begin with the run level 0 is hearing, as the symbols that would come next. A lending that
+        holds no more units than the one below it holds the same units, and is not lent: after a new start every stretch
+        holds the prompt's few units, and lent once a stretch they are the same evidence as many times as she has stretches
+        (a place that had heard a long stretch then wrote its prompt's words over and over)."""
         L = self.lv[0]
-        for j, (span, count) in enumerate(self.lending):
+        for j, (span, count, held) in enumerate(self.lending):
+            if j and held <= self.lending[j - 1][2]:
+                continue
             mass = {}
             for sym in sorted(L.child[L.at]):
                 kid = L.child[L.at][sym]
@@ -221,7 +233,7 @@ class Holarchy:
                 continue
             mass = {p: said[0](sym) for p, sym in enumerate(m.port_sym)}
             if any(mass.values()):
-                m.lend(TOLD - 2 - i - len(self.knowers) * said[1], mass)
+                m.lend(TOLD - 2 - i - len(self.knowers) * said[1], mass, True)
         for i, kn in enumerate(self.knowers):
             said = None if getattr(kn, "beside", False) else kn.says()
             if said is not None:
@@ -308,7 +320,7 @@ class Holarchy:
             L.at = L.held = 0
         self.prompt_at = len(self.hold.seq)
         for g in self.lending:
-            g[1] = {}
+            g[1], g[2] = {}, 0
         self.wrote = []
         self.ahead = {}
         self.say_began = False
