@@ -124,6 +124,7 @@ typedef struct {
     bool kinded;                       /* level 1's units have kinds, lent to its wave as a second path */
     Kinds kinds;
     size_t *kind_lent, kind_lent_cap;  /* what the kinds lend level 1: (port, share) pairs, then the ports and the shares apart */
+    size_t *beside, beside_cap;        /* what a knower lends beside the contexts: the ports, then their masses */
     bool expects, many;                /* level 1 lends down what it expects; the moment is of many places (nothing is then) */
     Lending ahead;                     /* the units it expects next, their shares on a tree of level 0's runs */
 } Holarchy;

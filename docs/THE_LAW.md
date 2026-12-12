@@ -141,6 +141,17 @@ whole turn is scored there at its carry: a lane a figure runs the turn through t
 many quarter spans it has been moved up, so no figure waits on another; a lane a symbol lines the weights up and sums the mixture;
 a lane a symbol adds the turn's counts where it joined.
 
+The rings are also a knower of the medium's letters ([`rings_knower`](../src/ring/ring.h)), so sight is in her one wave. The
+weights the figures give a turn's symbols at its carry, kept as the turn is heard, are what the figures know before each
+symbol comes; their mixture's share of every kind there is lent beside the contexts (below). Her own symbol turns the rings
+and steps the weights, and one figure is held for a turn she says. A new prompt deals the figures afresh and leaves the
+rings where they stand: a ring has no first place to go back to, its phase being the count of what it has heard and said.
+On the 2,000 digits, the second half: her letters alone spend 223 millibits a pixel, the rings alone 186, her letters with
+the rings beside them 176. And from the bottom's wave, one symbol a moment as she says prose, she says digits: 130 pixels
+in 1,000 lit (the world 131), each a median of 34 pixels from the nearest digit she heard (17 to 50 from the tenth to the
+ninetieth in a hundred; the world's own 47, 24 to 70). In the reference's small squares: 445, 389 and 337, and every
+square she says within 2 pixels of one heard. The knower's counts are mirrored on the cores.
+
 **Counters.** State that holds a count ([`src/ring`](../src/ring/ring.h)). A counter is a pair of kinds: one raises it and the other
 lowers it, and its level is which half of the pair is left when the two have met, and how many. Every pair of kinds is a counter
 from the start and keeps its span, the most it has stood above its start and below. A pair is tried, a table of counts by (level,
@@ -244,7 +255,13 @@ holds H of the wave, so the flow is H Q + (1 − H) f with Q in proportion to f 
 that is f τ exactly, made to sum to W, when H = B / (τ_min + B). H is not set: the junction's tube learns it from what the
 junction gave the world's symbol, as every tube does, by the kind of the knower's state and the binary places of the mass
 told, and the hold that credit settles on is the likeliest one. A knower told after another is told the flow with the
-other's junction in it and is met before it, so knowers compose and none starves another. She hears and writes through the
+other's junction in it and is met before it, so knowers compose and none starves another. A tilt is for a part that
+forbids, or chooses among what the contexts allow. A part with a whole distribution of its own, which already counts what
+the contexts count, says a share instead: its shares are lent as a junction beside the contexts
+([`simplex_lend`](../src/simplex/simplex.h)) and its tube learns how much of the wave to hold. The rings are such a part. A
+figure's share of a pixel goes by the pixel before it and the one above, and the letters' contexts count the pixel before
+too, so a tilt multiplied onto their flow counts it twice: on 2,000 digits the rings' saying as a tilt spends 197 millibits
+a pixel, more than the rings alone (186), and as a share 176. She hears and writes through the
 same door, and she writes one bottom symbol a moment from the bottom's wave
 ([`holarchy_say`](../src/holarchy/holarchy.h)), every level moving on as when she hears: a unit dealt by the top level and
 spelled down can be weighed by nothing the bottom knows past its first letter. The counters and the steps are knowers of

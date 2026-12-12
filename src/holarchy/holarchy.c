@@ -88,7 +88,7 @@ void holarchy_free(Holarchy *h) {
     for (size_t p = 0; p < h->n_places; p++) lendings_free(h->places[p].lending, h->places[p].n_lending);
     for (size_t c = 0; c < h->n_scratch; c++) free(h->scratch[c].spell), free(h->scratch[c].out);
     free(h->places), free(h->scratch), free(h->knower), free(h->told), free(h->wrote), free(h->wrote_in);
-    runs_free(&h->ahead.runs), kinds_free(&h->kinds), free(h->kind_lent);
+    runs_free(&h->ahead.runs), kinds_free(&h->kinds), free(h->kind_lent), free(h->beside);
     hold_free(&h->hold);
     memset(h, 0, sizeof *h);
 }
@@ -248,8 +248,19 @@ static void knowers_tell(Holarchy *h) {
     h->told = room_for(h->told, &h->told_cap, n_sym + 1, sizeof *h->told);
     for (size_t i = 0; i < h->n_knowers; i++) {
         size_t state = 0;
-        if (h->knower[i].says(h->knower[i].self, h->told, n_sym, &state))
+        if (!h->knower[i].says(h->knower[i].self, h->told, n_sym, &state)) continue;
+        if (!h->knower[i].beside) {
             simplex_tell(m, i + h->n_knowers * state, h->told, n_sym);
+            continue;
+        }
+        size_t np = 0; /* a share of its own: lent beside the contexts, below what level 1 lends what it expects by */
+        h->beside = room_for(h->beside, &h->beside_cap, (m->n_ports << 1) + 1, sizeof *h->beside);
+        size_t *port = h->beside, *mass = h->beside + m->n_ports;
+        for (size_t p = 0; p < m->n_ports; p++) { /* the ports in order */
+            size_t sym = m->port_sym[p];
+            if (sym < n_sym && h->told[sym]) port[np] = p, mass[np++] = h->told[sym];
+        }
+        if (np) simplex_lend(m, SIMPLEX_TOLD - 1 - 1 - i, port, mass, np);
     }
 }
 

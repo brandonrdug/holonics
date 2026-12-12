@@ -378,6 +378,11 @@ typedef struct {
     /* What its state expects: tilt[sym] for each symbol below n_sym, and into *state a small number naming the state's
      * kind, a tube each. False: it says nothing now. */
     bool (*says)(void *self, size_t *tilt, size_t n_sym, size_t *state);
+    /* Its saying is no tilt on what the contexts allow but a share of its own: tilt[sym] its state's share of sym, to 2^-16,
+     * lent beside the contexts as a junction (simplex_lend) whose tube learns how much of the wave to hold. For a part whose
+     * state gives the next symbol a whole distribution that already counts what the contexts count (the rings: the symbol
+     * before), where a tilt multiplied onto the contexts' flow would count it twice. */
+    bool beside;
 } Knower;
 void simplex_tell(Simplex *s, size_t k, const size_t *tilt, size_t n_sym);
 
