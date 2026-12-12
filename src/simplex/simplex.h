@@ -342,6 +342,10 @@ size_t simplex_step(Simplex *s, size_t world_sym);
 /* The boundary set by another part of her: the symbol moves the medium on as a heard one would, and nothing learns. */
 void simplex_follow(Simplex *s, size_t sym);
 
+/* The world's symbol heeded, as she is asked: read as she hears it (heard_flow, most_flow; returns her guess), its stretches
+ * moved on, and nothing counted, credited, divided or taken into the mouth. On the cores. */
+size_t simplex_heed(Simplex *s, size_t sym);
+
 /* Her own symbol taken as a heard one is, its counts returned and a context divided, without crossing the mouth: writing that
  * learns as hearing does. */
 void simplex_learn(Simplex *s, size_t sym);
@@ -393,6 +397,8 @@ typedef struct {
     /* Its state is hers to fix as she says (the class she holds, what she has opened, the stretch's kind she just said): its
      * tilt is then told whole (simplex_tell_whole), where as she hears its tube's hold stands. */
     bool hers;
+    /* The world's symbol as she is asked: its state moves on as when it hears, and nothing is counted. None: as it follows. */
+    void (*heed)(void *self, size_t sym);
 } Knower;
 void simplex_tell(Simplex *s, size_t k, const size_t *tilt, size_t n_sym);
 /* The same, told whole: the junction holds what its tilt moves over all, B / (the least tilt + B) of the wave that reaches it,

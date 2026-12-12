@@ -163,6 +163,9 @@ Knower rings_knower(Rings *r);
 void rings_follow(Rings *r, size_t sym);
 void rings_rest(Rings *r);
 void rings_other(Rings *r, size_t sym, bool learns); /* a symbol that is none of the rings' kinds, heard (learns) or her own */
+/* A symbol of the world heeded as she is asked: the weights step and the rings turn as when she hears, and a whole turn closed
+ * is named by what each figure scored of it and joins none; nothing is counted. The heeding knower (rings_knower). */
+void rings_heed(Rings *r, size_t sym);
 
 /* The rings' second saying, a knower of its own told after rings_knower: whether one of the rings' kinds may come next or another
  * symbol, as a tilt for the door, nought for the kind of symbol that cannot come where she stands and one for the other. Which

@@ -17,6 +17,7 @@ static bool hers;  /* `hers`: the counters' and the steps' states are hers to fi
 static bool voiced; /* `voiced`: the class held tells the letters as she says from the bottom's wave (holarchy_voice) */
 static bool unschooled; /* `unschooled`: the panel without the counters and the steps as knowers */
 static bool sight;  /* `sight`: the rings and their forbidding saying are knowers of the letters too (rings_knower, rings_gate) */
+static bool taught; /* `taught`: the panel's questions teach her as they are heard, as the world does (else holarchy_ask) */
 static size_t asks, shown_n;                  /* `asks=N`: each name heard before a raster asked for N times after the panel */
 static const char *asked_out, *shown_path;    /* `asked=OUT.pgm`; `shown=FILE:M`: M lines of FILE kept back, shown for a name */
 static size_t tail;       /* `tail=N`: of a world heard as many places, the last N octets (from a line's start) are heard at one
@@ -360,7 +361,9 @@ static void run_places(void) {
  * are knowers too, for a world with rasters in it (octets 0 and 1 the pixels): after the panel each name a raster began after
  * is asked for `asks=N` times (the drawings to `asked=OUT.pgm`), and `shown=FILE:M` shows M kept-back lines for a name. With
  * `voiced` the class she holds tells her letters as she says; `unschooled` leaves the counters and the steps out. Heard as one
- * place, it prints what a pixel and another symbol cost her over the second half of each. */
+ * place, it prints what a pixel and another symbol cost her over the second half of each. Every question is asked without
+ * teaching her (holarchy_ask): the shown rasters are named so and then again taught as each is shown, as they were before;
+ * with `taught` every question teaches her as she hears it. */
 static void run_panel(const char *path, size_t n, size_t levels, const char *panel, bool top) {
     FILE *f = fopen(path, "rb"), *p = fopen(panel, "r");
     if (!f || !p) fprintf(stderr, "holarchy: cannot open %s or %s\n", path, panel), exit(1);
@@ -423,6 +426,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         fprintf(stderr, "\n");
     }
     free(buf);
+    holarchy_ask(&h, !taught); /* the questions teach nothing, unless asked to (`taught`) */
     char line[4096], prompt[4096], out[4096];
     while (fgets(line, sizeof line, p)) {
         char *tab1 = strchr(line, '\t'), *tab2 = tab1 ? strchr(tab1 + 1, '\t') : NULL, *end = strchr(line, '\n');
@@ -458,6 +462,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         fflush(stdout);
     }
     fclose(p);
+    fprintf(stderr, "asked: %s, units the questions named=%zu\n", taught ? "taught" : "nothing taught", h.asked_names);
     size_t turn = rings_places(&rings), side = 1;
     while (side * side < turn) side++;
     if (!top && sight && asks && side * side == turn) { /* each name a raster began after, asked for: the line begun with the name
@@ -492,15 +497,18 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         FILE *sf = shown_path ? fopen(shown_path, "rb") : NULL;
         size_t line_n = turn + 3, right = 0, a_name = 0;
         unsigned char *shown = sf ? malloc(shown_n * line_n + 1) : NULL;
-        if (sf && fread(shown, 1, shown_n * line_n, sf) == shown_n * line_n) {
-            for (size_t q = 0; q < shown_n; q++) { /* a raster she never heard, with no name before it */
-                holarchy_reset(&h), holarchy_hear(&h, '\n');
-                for (size_t i = 0; i < turn; i++) holarchy_hear(&h, shown[q * line_n + 1 + i]);
-                size_t said = holarchy_say(&h);
-                right += said == shown[q * line_n], a_name += said >= 2;
+        if (sf && fread(shown, 1, shown_n * line_n, sf) == shown_n * line_n)
+            for (size_t way = taught; way < 1 + 1; way++) { /* asked, then taught as she was before questions taught nothing */
+                holarchy_ask(&h, !way), right = a_name = 0;
+                for (size_t q = 0; q < shown_n; q++) { /* a raster she never heard, with no name before it */
+                    holarchy_reset(&h), holarchy_hear(&h, '\n');
+                    for (size_t i = 0; i < turn; i++) holarchy_hear(&h, shown[q * line_n + 1 + i]);
+                    size_t said = holarchy_say(&h);
+                    right += said == shown[q * line_n], a_name += said >= 2;
+                }
+                fprintf(stderr, "names shown %s=%zu right=%zu said a name=%zu\n", way ? "taught" : "asked", shown_n, right, a_name);
             }
-            fprintf(stderr, "names shown=%zu right=%zu said a name=%zu\n", shown_n, right, a_name);
-        }
+        holarchy_ask(&h, !taught);
         if (sf) fclose(sf);
         free(shown);
         for (size_t k = 0; k < n_names; k++)
@@ -726,6 +734,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "voiced")) voiced = true;
         else if (!strcmp(argv[i], "sight")) sight = true;
         else if (!strcmp(argv[i], "unschooled")) unschooled = true;
+        else if (!strcmp(argv[i], "taught")) taught = true;
         else if (!strncmp(argv[i], "asks=", 5)) asks = strtoull(argv[i] + 5, NULL, 10);
         else if (!strncmp(argv[i], "asked=", 6)) asked_out = argv[i] + 6;
         else if (!strncmp(argv[i], "shown=", 6) && strrchr(argv[i], ':')) shown_path = argv[i] + 6, shown_n = strtoull(strrchr(argv[i], ':') + 1, NULL, 10), *strrchr(argv[i], ':') = 0;

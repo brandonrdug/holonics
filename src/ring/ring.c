@@ -235,9 +235,9 @@ static void score(Rings *r) {
     w[F << 1] = r->fresh, w[(F << 1) + 1] = r->fresh_moves;
     card_hold(c, o->weight, (lanes << 1) * W), card_put(c, o->weight, w, (lanes << 1) * W);
     card_hold(c, o->share, lanes * n * K * W), card_hold(c, o->mantissa, lanes * n * W), card_hold(c, o->moves, lanes * n * W);
-    card_hold(c, o->work, lanes * (K + K + K + K) * W), card_hold(c, o->fin, (lanes << 1) * W);
+    card_hold(c, o->work, lanes * n * (K + K + K + K) * W), card_hold(c, o->fin, (lanes << 1) * W);
     card_hold(c, o->drive, n * K * W), card_hold(c, o->ground, n * W);
-    launch(r, "ring_score", lanes), launch(r, "ring_mix", n);
+    launch(r, "ring_shares", lanes * n), launch(r, "ring_score", lanes), launch(r, "ring_mix", n);
     card_wait(c);
     size_t *drive = back(r, n * K + n + (lanes << 1)), *ground = drive + n * K, *fin = ground + n;
     card_get(c, drive, o->drive, n * K * W), card_get(c, ground, o->ground, n * W), card_get(c, fin, o->fin, (lanes << 1) * W);
@@ -431,12 +431,33 @@ void rings_follow(Rings *r, size_t sym) {
 
 void rings_rest(Rings *r) { r->whole = false, r->n_turn = 0, r->saying = NONE, r->other = r->closed = r->began = NONE, deal(r); }
 
+void rings_heed(Rings *r, size_t sym) {
+    if (sym >= r->kinds) {
+        rings_other(r, sym, false);
+        return;
+    }
+    if (r->undealt) deal(r); /* by the symbol before it, while that is still held */
+    r->other = r->closed = NONE, r->saying = NONE;
+    moved(r, sym); /* each figure's weight steps by its share of the symbol, as the card scores a turn heard */
+    if (turn(r, sym) != r->n_ring || !r->n_ring) return;
+    if (r->whole && r->n_figure) { /* a whole turn closed: what each figure scored of it names it, and it joins none */
+        size_t F = r->n_figure, c = 0;
+        r->ended = room_for(r->ended, &r->ended_cap, (F << 1) + 1, sizeof *r->ended);
+        memcpy(r->ended, r->live, (F << 1) * sizeof *r->ended), r->ended_n = F;
+        for (size_t f = 1; f < F; f++)
+            if (above(r->live[f << 1], r->live[(f << 1) + 1], r->live[c << 1], r->live[(c << 1) + 1])) c = f;
+        r->closed = c, r->heard_close = true;
+    }
+    (void)turn_above(r), r->whole = true, deal(r);
+}
+
 static void rings_heard(void *self, size_t sym) {
     if (sym < ((Rings *)self)->kinds) rings_hear(self, sym);
     else rings_other(self, sym, true);
 }
 
 static void rings_followed(void *self, size_t sym) { rings_follow(self, sym); }
+static void rings_heeded(void *self, size_t sym) { rings_heed(self, sym); }
 static void rings_rested(void *self) { rings_rest(self); }
 
 static void gate_hears(void *self, size_t sym) { (void)self, (void)sym; }
@@ -460,14 +481,14 @@ static bool gate_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     return true;
 }
 
-Knower rings_gate(Rings *r) { return (Knower){r, gate_hears, gate_hears, gate_rests, gate_says, false, false}; }
+Knower rings_gate(Rings *r) { return (Knower){r, gate_hears, gate_hears, gate_rests, gate_says, false, false, NULL}; }
 
 Knower rings_knower(Rings *r) {
     if (!r->knows) {
         r->knows = true, r->saying = NONE;
         lay(r); /* nothing heard yet: the mirror laid with the counts */
     }
-    return (Knower){r, rings_heard, rings_followed, rings_rested, rings_says, true, false};
+    return (Knower){r, rings_heard, rings_followed, rings_rested, rings_says, true, false, rings_heeded};
 }
 
 void rings_hear(Rings *r, size_t sym) {
@@ -1215,7 +1236,7 @@ static bool counters_says(void *self, size_t *tilt, size_t n_sym, size_t *state)
     return true;
 }
 
-Knower counters_knower(Counters *c) { return (Knower){c, counters_heard, counters_followed, counters_rested, counters_says, false, false}; }
+Knower counters_knower(Counters *c) { return (Knower){c, counters_heard, counters_followed, counters_rested, counters_says, false, false, NULL}; }
 
 static void steps_heard(void *self, size_t sym) {
     if (sym < ((Steps *)self)->kinds) steps_hear(self, sym);
@@ -1235,4 +1256,4 @@ static bool steps_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     return true;
 }
 
-Knower steps_knower(Steps *s) { return (Knower){s, steps_heard, steps_followed, steps_rested, steps_says, false, false}; }
+Knower steps_knower(Steps *s) { return (Knower){s, steps_heard, steps_followed, steps_rested, steps_says, false, false, NULL}; }

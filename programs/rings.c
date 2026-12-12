@@ -540,6 +540,29 @@ done:
     holarchy_free(&h), rings_free(&r), simplex_free(&mouth), free(raw);
 }
 
+/* What a medium and the rings have counted, as one sum: every vertex's counts with what writing spent given back, every tube's
+ * credits, and the rings' counts, figures and names. Counts only grow, so a question that leaves it alone taught nothing. */
+static size_t learned(const Simplex *m, const Rings *r) {
+    size_t all = m->n_spent >> 1, K = r->kinds, cp = r->places * K, cc = r->places * r->contexts * K;
+    for (size_t v = 0; v < m->n_v; v++) all += field_of(&m->vx, v, V_N);
+    for (size_t d = 0; d < m->tube_len; d++)
+        for (size_t c = 0; c < m->tube[d].len; c++) all += m->tube[d].at[c].carried + m->tube[d].at[c].missed;
+    for (size_t j = 0; j < m->n_lent_tubes; j++)
+        for (size_t c = 0; c <= SPAN_PLACES; c++) all += m->lent_tubes[j][c].carried + m->lent_tubes[j][c].missed;
+    for (size_t k = 0; k < m->n_stretch_tubes; k++) all += m->stretch_tubes[k].carried + m->stretch_tubes[k].missed;
+    for (size_t i = 0; i < cp; i++) all += r->k_place[i];
+    for (size_t i = 0; i < cc; i++) all += r->k_context[i];
+    for (size_t i = 0; i < r->n_figure * cp; i++) all += r->kf_place[i];
+    for (size_t i = 0; i < r->n_figure * cc; i++) all += r->kf_context[i];
+    for (size_t c = 0; c < r->n_figure; c++) {
+        all += r->figure[c].held + r->figure[c].then;
+        for (size_t i = 0; i < r->figure[c].after.len; i++) all += r->figure[c].after.n[i];
+        for (size_t i = 0; i < r->figure[c].before.len; i++) all += r->figure[c].before.n[i];
+    }
+    for (size_t x = 0; x < r->o_cap; x++) all += r->o_seen[x] + r->o_began[x];
+    return all + r->n_figure + r->others + r->cut;
+}
+
 int main(int argc, char **argv) {
     Card *card = NULL; /* card=here: the processor standing in for the card; card: the card */
     if (argc > 1 && !strcmp(argv[argc - 1], "card=here")) card = card_here(), argc--;
@@ -681,7 +704,17 @@ int main(int argc, char **argv) {
     }
     printf("\nnames asked nearest of its name=");
     for (size_t t = 0; t < 6; t++) printf("%s%zu", t ? "," : "", apart_from[t]);
-    size_t named_right = 0;
+    size_t named_right = 0, counted = learned(&sees.lv[0].m, &r);
+    holarchy_ask(&sees, true);
+    for (size_t q = SQUARES; q < SQUARES + 16; q++) { /* the same squares asked, as a question that does not teach: heeded */
+        holarchy_reset(&sees), holarchy_hear(&sees, 5);
+        for (size_t i = 0; i < SIDE * SIDE; i++) holarchy_hear(&sees, seq[q * line + 1 + i]);
+        named_right += holarchy_say(&sees) == seq[q * line];
+    }
+    holarchy_ask(&sees, false);
+    printf("\nnames asked shown right=%zu/%zu named=%zu nothing learned=%s", named_right, (size_t)16, sees.asked_names,
+           learned(&sees.lv[0].m, &r) == counted ? "True" : "False");
+    named_right = 0;
     for (size_t q = SQUARES; q < SQUARES + 16; q++) { /* a square she never heard, with no name before it: the symbol she says after */
         holarchy_reset(&sees), holarchy_hear(&sees, 5);
         for (size_t i = 0; i < SIDE * SIDE; i++) holarchy_hear(&sees, seq[q * line + 1 + i]);

@@ -555,6 +555,11 @@ void hold_hear(Hold *h, size_t sym) {
     if (!(n & (n - 1))) grow(h); /* each time what she heard doubles */
 }
 
+void hold_heed(Hold *h, size_t sym) {
+    h->seq = room_for(h->seq, &h->seq_cap, h->n_seq + 1, sizeof *h->seq);
+    h->seq[h->n_seq++] = sym;
+}
+
 void hold_enter(Hold *h, size_t k) {
     if (k == h->here) return;
     size_t most = (k > h->here ? k : h->here) + 1;

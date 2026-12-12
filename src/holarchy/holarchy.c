@@ -141,7 +141,7 @@ static void lend_heard(const Holarchy *h, Scratch *sc, Lendings *P, const size_t
             for (size_t i = n - since > g->span ? n - g->span : since; i < n; i++) lay(h, sc, g, seq[i], true);
         }
     }
-    for (size_t span = P->n_lending ? P->lending[P->n_lending - 1].span << 1 << 1 : 1 << 1 << 1; span << 1 <= n + 1; span <<= 1 << 1) {
+    for (size_t span = P->n_lending ? P->lending[P->n_lending - 1].span << 1 << 1 : 1 << 1 << 1; span << 1 <= n + 1 && !h->asking; span <<= 1 << 1) {
         P->lending = room_for(P->lending, &P->lending_cap, P->n_lending + 1, sizeof *P->lending);
         Lending *g = &P->lending[P->n_lending++];
         *g = (Lending){.span = span}, runs_init(&g->runs, 0);
@@ -389,7 +389,7 @@ static bool voice_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     return saying_says(&h->said, h, h->lv[0].places[h->here].at, tilt, n_sym);
 }
 
-Knower holarchy_voice(Holarchy *h) { return (Knower){h, voice_hears, voice_hears, voice_rests, voice_says, false, true}; }
+Knower holarchy_voice(Holarchy *h) { return (Knower){h, voice_hears, voice_hears, voice_rests, voice_says, false, true, NULL}; }
 
 static void knowers_tell(Holarchy *h, bool saying) {
     Simplex *m = &h->lv[0].m;
@@ -536,8 +536,9 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     Level *L = &h->lv[k];
     Crew *crew = h->hold.crew;
     Moment mo = {h, place, sym, L};
+    bool asked = h->asking && n == 1 && place[0] == h->here; /* a question at her place: heeded, nothing counted */
     if (k == 1) {
-        for (size_t i = 0; i < n; i++) hold_enter(&h->hold, place[i]), hold_hear(&h->hold, sym[i]);
+        for (size_t i = 0; i < n; i++) hold_enter(&h->hold, place[i]), (asked ? hold_heed : hold_hear)(&h->hold, sym[i]);
         for (size_t i = 0; i < n && h->n_wrote; i++) { /* she hears again after saying: her lendings hold what she heard */
             if (place[i] != h->here) continue;
             Lendings *P = &h->places[h->here];
@@ -567,37 +568,44 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     }
     bool hers = !k && n == 1 && place[0] == h->here; /* her own place alone: the knowers tell its wave and hear its symbol */
     if (hers) knowers_tell(h, false);
-    if (k)
+    if (k && !asked)
         for (size_t span = L->stretched ? L->stretched << 1 << 1 : 1 << 1 << 1; span << 1 <= L->most + 1; span <<= 1 << 1)
             simplex_stretch(&L->m, span), L->stretched = span; /* above the bottom, stretches of 4, 16, 64, ... while a place has
                                                                 * heard two */
     L->out = room_for(L->out, &L->out_cap, n, sizeof *L->out);
     L->cut = room_for(L->cut, &L->cut_cap, n << 1, sizeof *L->cut);
-    simplex_moment(&L->m, n, place, sym, L->out);
+    if (asked) {
+        size_t said = simplex_heed(&L->m, sym[0]);
+        L->out[0] = (Heard){said, L->m.heard_flow, L->m.most_flow};
+    } else
+        simplex_moment(&L->m, n, place, sym, L->out);
     size_t nc = 0, *unit = L->cut + n;
     for (size_t i = 0; i < n; i++) {
         Run *r = &L->places[place[i]];
         if (!r->at || L->out[i].most >= r->held - (r->held >> 1)) continue; /* not below half of what the last wave held */
-        if (!k) { /* the unit's run, and every run it passed through, heard once more */
+        if (!k && !asked) { /* the unit's run, and every run it passed through, heard once more */
             counted_room(h);
             h->ended[r->at]++, h->units++;
             for (size_t x = r->at; x; x = L->runs.node[x].parent) h->through[x]++;
         }
+        size_t had = L->n_units;
         L->cut[nc] = place[i], unit[nc++] = unit_of(L, r->at), r->at = 0, L->cuts++;
+        h->asked_names += asked && L->n_units > had;
         if (!k) lendings_on(&h->places[place[i]], NONE), ahead_on(h, place[i], NONE);
     }
     if (nc && k + 1 < h->n) level_moment(h, k + 1, nc, L->cut, unit);
     crew_run(crew, n, runs_part, &mo); /* the runs found on every core, the new ones made in the places' order */
     for (size_t i = 0; i < n; i++) {
         Run *r = &L->places[place[i]];
-        r->at = L->cut[i] != NONE ? L->cut[i] : runs_child(&L->runs, r->at, sym[i], NONE), r->held = L->out[i].most, r->heard++;
-        if (r->heard > L->most) L->most = r->heard;
+        r->at = L->cut[i] != NONE ? L->cut[i] : runs_child(&L->runs, r->at, sym[i], NONE), r->held = L->out[i].most;
+        if (!asked && ++r->heard > L->most) L->most = r->heard;
     }
     if (!k) crew_run(crew, n, on_part, &mo);
-    if (k == 1 && h->kinded && n == 1 && place[0] == h->here && !h->many) kinded_on(h, sym[0], true);
+    if (k == 1 && h->kinded && n == 1 && place[0] == h->here && !h->many) kinded_on(h, sym[0], !asked);
     if (k == 1 && h->expects && n == 1 && place[0] == h->here && !h->many) looked(h); /* what level 1 expects next is lent down */
     for (size_t i = 0; !k && i < n; i++) ahead_on(h, place[i], sym[i]);
-    for (size_t i = 0; hers && i < h->n_knowers; i++) h->knower[i].hear(h->knower[i].self, sym[0]);
+    for (size_t i = 0; hers && i < h->n_knowers; i++)
+        (!asked ? h->knower[i].hear : h->knower[i].heed ? h->knower[i].heed : h->knower[i].follow)(h->knower[i].self, sym[0]);
 }
 
 /* The place she is at put with the others (or taken back), so that a moment of many places finds every place's state alike. */
@@ -662,8 +670,17 @@ void holarchy_lay(Holarchy *h, Card *card) {
     for (size_t k = 0; k < h->n; k++) simplex_lay(&h->lv[k].m, card);
 }
 
+void holarchy_ask(Holarchy *h, bool on) {
+    if (on && !h->asking) h->asked_from = h->hold.n_seq;
+    if (!on && h->asking && h->hold.n_seq > h->asked_from)
+        h->hold.n_seq = h->asked_from, h->prompt_at = h->prompt_at < h->asked_from ? h->prompt_at : h->asked_from;
+    h->asking = on;
+}
+
 void holarchy_reset(Holarchy *h) {
     for (size_t k = 0; k < h->n; k++) simplex_reset_wave(&h->lv[k].m), h->lv[k].at = 0, h->lv[k].held = 0;
+    if (h->asking && h->hold.here == h->here && h->hold.n_seq > h->asked_from) h->hold.n_seq = h->asked_from; /* the last
+                                                                                                              * question let go */
     h->prompt_at = h->hold.n_seq;
     for (size_t j = 0; j < h->n_lending; j++) lending_clear(&h->lending[j]);
     h->n_wrote = 0;

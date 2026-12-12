@@ -174,6 +174,7 @@ class Holarchy:
         self.kinded, self.kinds = False, Kinds()    # level 1's units have kinds, lent to its wave as a second path (kinded_on)
         self.expects = False                        # level 1 lends down what its contexts expect next (looked)
         self.ahead, self.ahead_place = {}, 0        # those units' shares on level 0's runs, and the place they are lent at
+        self.asking, self.asked_from, self.asked_names = False, 0, 0   # questions that do not teach (ask)
 
     def enter(self, k):
         """Place k becomes the one she hears and writes from: its run, certainty and wave at every level, its units and what level 1
@@ -212,7 +213,7 @@ class Holarchy:
                 self.lay(g[1], seq[n - 1 - g[0]], -1)
                 g[2] -= 1
         span = self.lending[-1][0] * 4 if self.lending else 4
-        while 2 * span <= n + 1:
+        while 2 * span <= n + 1 and not self.asking:
             count, held = {}, 0
             for i in range(n - span if n - since > span else since, n):
                 self.lay(count, seq[i], 1)
@@ -321,30 +322,37 @@ class Holarchy:
         lends it, level 1's each heard into the hold; the level hears them in one moment, and the places whose certainty halved cut
         a unit, those units the next moment of the level above."""
         here, L = self.here, self.lv[k]
+        asked = self.asking and len(heard) == 1 and heard[0][0] == here   # a question at her place: heeded, nothing counted
         if k == 0:
             self.writing = self.say_began = False
         for p, sym in heard:
             self.enter(p)
             if k == 1:
-                self.hold.hear(sym)
+                (self.hold.heed if asked else self.hold.hear)(sym)
                 self.lend_heard()
             if k == 0 and len(self.lv) > 1:
                 self.lend_down()
         hers = k == 0 and len(heard) == 1 and heard[0][0] == here   # her own place alone: the knowers tell its wave and hear its symbol
         if hers:
             self.tell()
-        if k:                                       # above the bottom, stretches of 4, 16, 64, ... while a place has heard two
+        if k and not asked:                         # above the bottom, stretches of 4, 16, 64, ... while a place has heard two
             span = L.stretched * 4 if L.stretched else 4
             while 2 * span <= L.most + 1:
                 L.m.add_stretch(span)
                 L.stretched, span = span, span * 4
-        out = L.m.moment(heard)
+        if asked:
+            said = L.m.heed(heard[0][1])
+            out = [(said, L.m.heard_flow, L.m.most_flow)]
+        else:
+            out = L.m.moment(heard)
         cut = []
         for (p, _), (_, _, mx) in zip(heard, out):
             self.enter(p)
             if L.at and mx < L.held - (L.held >> 1):
+                had = len(L.unit_node)
                 cut.append((p, L.unit_of()))
-                if k == 0:                          # the unit's run, and every run it passed through, heard once more
+                self.asked_names += asked and len(L.unit_node) > had
+                if k == 0 and not asked:            # the unit's run, and every run it passed through, heard once more
                     L.ended[L.at] += 1
                     self.units += 1
                     x = L.at
@@ -359,16 +367,17 @@ class Holarchy:
             self.enter(p)
             L.at = L.node_past(L.at, sym)
             L.held = mx
-            L.heard += 1
-            L.most = max(L.most, L.heard)
+            if not asked:
+                L.heard += 1
+                L.most = max(L.most, L.heard)
         self.enter(here)
         if self.kinded and k == 1 and len(heard) == 1 and heard[0][0] == here:
-            self.kinded_on(heard[0][1], True)
+            self.kinded_on(heard[0][1], not asked)
         if self.expects and k == 1 and len(heard) == 1 and heard[0][0] == here:
             self.looked()                           # level 1 has moved on at her place: what it expects next is lent down
         if hers:
             for kn in self.knowers:
-                kn.hear(heard[0][1])
+                (kn.hear if not asked else getattr(kn, "heed", kn.follow))(heard[0][1])
 
     def close(self):
         for k in range(len(self.lv) - 1):
@@ -387,11 +396,26 @@ class Holarchy:
             out += [part] if k == 0 else self.spell_down(k - 1, part)
         return out
 
+    def ask(self, on):
+        """Questions that do not teach (on), or the world heard again (off). While she is asked each symbol she hears is heeded
+        at her place: every level moves on as when she hears, its certainty cutting its units and the level above heeding them,
+        the hold and the lendings take them, and each knower heeds it; nothing is counted, credited or divided, no class or kind
+        is learned, and a turn shown to the rings joins no figure. A run never heard before is named, as a unit, with no count.
+        A new prompt lets the last question's units go from the hold, so each question meets the world as it was heard."""
+        if on and not self.asking:
+            self.asked_from = len(self.hold.seq)
+        if not on and self.asking:
+            del self.hold.seq[self.asked_from:]
+            self.prompt_at = min(self.prompt_at, self.asked_from)
+        self.asking = on
+
     def reset(self):
         """A new prompt: every level's wave and run start again, and the hold's first class is the one the prompt's units score best."""
         for L in self.lv:
             L.m.reset_wave()
             L.at = L.held = 0
+        if self.asking and self.hold.here == self.here:
+            del self.hold.seq[self.asked_from:]    # the last question let go
         self.prompt_at = len(self.hold.seq)
         for g in self.lending:
             g[1], g[2] = {}, 0
