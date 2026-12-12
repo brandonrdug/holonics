@@ -782,16 +782,21 @@ class Steps:
     places; or by its places with one kind that turns the kinds after it (a minus before a numeral).
 
     A try is kept when what it foretold, each label the places it takes to say one of the labels heard, is more than its
-    name, and no two labels heard stand at one place; it ends when its equations pass the binary places of what she has
-    heard, squared, or two labels come to stand at one place. A stretch longer than the places is passed over, and what is
+    name and what it got wrong, each label a half span (what its tell put on the kind it said above every other), and no two
+    labels heard stand at one place. Where two do, it is mended by the one line to blame: a line no other line's equation
+    leans on, without which no two labels stand at one place and the others name another label at its history. That line's
+    label it got wrong, and its equations are solved again without it; one line is mended between two doublings. A kept try
+    does not learn a label that would put two at one place: it got that label wrong. A try ends when its equations pass the
+    binary places of what she has heard, squared, or two labels stand at one place with no one line to blame, or, kept, when
+    what it got wrong passes what it foretold less its name. A stretch longer than the places is passed over, and what is
     heard past the places squared since a kind is no stretch of it. A rest and a reveal learn from a stretch only inside a
     run: where more of the rest's stretches in a row than the places have each held the reveal exactly once. A school is such
     a run and a text is not, so nearly nothing is tried in prose and code, and what a pair learned in a school is kept when
     the school gives way to a text. A rest and a reveal are tried no more once their stretches pass the places squared with
-    no living try of theirs kept or having foretold more than the places. A kept try says what comes next: the label at the history's place, one heard or, where
-    labels are read by their places, one built, the shortest first, from the kinds heard at each place from the right of any
-    label. A reading with a turn learns every stretch of its mark, a label without the turn read by its places, and is
-    weighed by the labels that hold its turn alone."""
+    no living try of theirs kept or having foretold more than the places. A kept try says what comes next: the label at the
+    history's place, one heard or, where labels are read by their places, one built, the shortest first, from the kinds heard
+    at each place from the right of any label. A reading with a turn learns every stretch of its mark, a label without the
+    turn read by its places, and is weighed by the labels that hold its turn alone."""
 
     def __init__(self, kinds):
         self.kinds, self.heard = kinds, 0
@@ -870,16 +875,99 @@ class Steps:
 
     def sound(self, t, lam):
         """No two labels heard at one place."""
-        left = set()
+        return self.collision(t, lam) is None
+
+    def collision(self, t, lam):
+        """The first two labels heard that stand at one place, or None."""
+        left = {}
         for label in t["labels"]:
             mark = tuple(sorted(self.reduced(t, self.label(t, lam, label)).items()))
             if mark in left:
-                return False
-            left.add(mark)
-        return True
+                return left[mark], label
+            left[mark] = label
+        return None
 
-    def learn(self, key, t, history, label):
+    def lines(self, key, t):
+        """The stretches a try has heard, each once, the shorter first, less the ones it got wrong: with their equations,
+        history less label."""
+        z, r, m, lam = key
+        out = []
+        for seg, i in sorted(self.pairs[z, r]["heard"], key=lambda si: (len(si[0]), si[0])):
+            if (seg, i) in t["wrongs"]:
+                continue
+            history = self.history(list(seg[:i]), m)
+            if history is not None:
+                out.append(((seg, i), self.less(history, self.label(t, lam, tuple(seg[i + 1:])))))
+        return out
+
+    def solve(self, eqs):
+        """Equations in echelon, each row with the lines it is made of; and the lines another line's equation leans on."""
+        rows, made, leaned = [], [], set()
+        for n, eq in enumerate(eqs):
+            v, p = self.leaning(rows, made, eq, {n: 1})
+            if not v:
+                leaned |= set(b for b in p if b != n)
+                continue
+            pivot = min(v)
+            inverse = pow(v[pivot], FIELD - 2, FIELD)
+            at = 0
+            while at < len(rows) and rows[at][0] < pivot:
+                at += 1
+            rows.insert(at, (pivot, tuple(sorted((col, val * inverse % FIELD) for col, val in v.items()))))
+            made.insert(at, {b: val * inverse % FIELD for b, val in p.items()})
+        return rows, made, leaned
+
+    @staticmethod
+    def leaning(rows, made, v, p):
+        v, p = dict(v), dict(p)
+        for (pivot, row), lines in zip(rows, made):
+            c = v.get(pivot, 0)
+            if not c:
+                continue
+            for col, val in row:
+                w = (v.get(col, 0) - c * val) % FIELD
+                if w:
+                    v[col] = w
+                else:
+                    v.pop(col, None)
+            for b, val in lines.items():
+                w = (p.get(b, 0) - c * val) % FIELD
+                if w:
+                    p[b] = w
+                else:
+                    p.pop(b, None)
+        return v, p
+
+    def mend(self, key, t, apart):
+        """Two labels at one place, mended by the one line to blame: a line no other line's equation leans on, without which
+        no two labels stand at one place and the others name another label at its history. True where one is found: it is a
+        label got wrong, and the try's equations are solved again without it."""
+        lam = key[3]
+        heard = self.lines(key, t)
+        rows, made, leaned = self.solve([eq for _, eq in heard])
+        v, p = self.leaning(rows, made, self.less(self.label(t, lam, apart[0]), self.label(t, lam, apart[1])), {})
+        for b in sorted(b for b in p if b not in leaned):
+            t["rows"] = self.solve([eq for n, (_, eq) in enumerate(heard) if n != b])[0]
+            t.pop("digits", None)
+            (seg, i), m = heard[b][0], key[2]
+            if self.sound(t, lam) and self.named(key, self.history(list(seg[:i]), m)) not in (None, tuple(seg[i + 1:])):
+                t["wrongs"].add(heard[b][0])
+                t["wrong"] += 1
+                self.found.pop(key, None)
+                return True
+        t["rows"] = rows
+        t.pop("digits", None)
+        self.found.pop(key, None)
+        return False
+
+    def worth_keeping(self, key, t, name):
+        """What a try foretold less what it got wrong, in places, past its name: a label foretold saves the places one of its
+        labels takes, and a label got wrong costs what her tell put on the kind it said above every other, a half span."""
+        return t["foretold"] * lg(len(t["labels"])) > name + (t["wrong"] * HALF << FRACTION)
+
+    def learn(self, key, t, history, label, at):
         lam, bound = key[3], self.heard.bit_length()
+        new = label not in t["labels"]
         vec = self.label(t, lam, label)
         t["labels"].setdefault(label, len(t["labels"]))
         left = self.reduced(t, self.less(history, vec))
@@ -889,12 +977,18 @@ class Steps:
         pivot = min(left)
         inverse = pow(left[pivot], FIELD - 2, FIELD)
         row = tuple(sorted((col, val * inverse % FIELD) for col, val in left.items()))
-        at = 0
-        while at < len(t["rows"]) and t["rows"][at][0] < pivot:
-            at += 1
-        t["rows"].insert(at, (pivot, row))
+        q = 0
+        while q < len(t["rows"]) and t["rows"][q][0] < pivot:
+            q += 1
+        t["rows"].insert(q, (pivot, row))
         self.found.pop(key, None)
-        if len(t["rows"]) > bound * bound or (t["kept_at"] and not self.sound(t, lam)):
+        if t["kept_at"] and not self.sound(t, lam):   # a kept try's label that would put two at one place: a label got wrong
+            del t["rows"][q]
+            if new:
+                del t["labels"][label]
+            t["wrongs"].add(at)
+            t["wrong"] += 1
+        elif len(t["rows"]) > bound * bound:
             t["dead"] = True
 
     def foretelling(self, z, r, bound):
@@ -947,7 +1041,7 @@ class Steps:
                 for lam in lams + product + sorted(k for k in turns if k not in lams):   # without the turn read by its places; it
                     key = (z, r, m, lam)                       # is weighed by the labels that hold its turn alone
                     if key not in self.tries:
-                        self.tries[key] = {"rows": [], "labels": {}, "foretold": 0, "kept_at": 0, "dead": False}
+                        self.tries[key] = {"rows": [], "labels": {}, "foretold": 0, "kept_at": 0, "dead": False, "wrong": 0, "wrongs": set()}
                         pair["tries"] += 1
                         pair["live"] += 1
                         if lam not in (WHOLE, PLACED, PRODUCT):
@@ -958,7 +1052,7 @@ class Steps:
                     if lam == PRODUCT:
                         self.learn_product(key, t, seg[:i], label)
                     else:
-                        self.learn(key, t, history, label)
+                        self.learn(key, t, history, label, (tuple(seg), i))
                     if t["dead"]:
                         pair["live"] -= 1
 
@@ -1001,12 +1095,20 @@ class Steps:
         if self.heard & (self.heard - 1):
             return
         for key, t in sorted(self.tries.items()):
-            if t["dead"] or t["kept_at"] or len(t["labels"]) < 2:
+            if t["dead"] or len(t["labels"]) < 2 or (t["kept_at"] and not t["wrong"]):
                 continue
             name = ((K * (K - 1)).bit_length() + (K.bit_length() if key[2] < K else 0) + (K + 2).bit_length() + self.heard.bit_length()) << FRACTION
-            if t["foretold"] * lg(len(t["labels"])) <= name:
+            if not self.worth_keeping(key, t, name):
+                if t["kept_at"]:                   # a kept try that has got more wrong than it foretold, in places, ends
+                    t["dead"] = True
+                    self.pairs[key[0], key[1]]["live"] -= 1
                 continue
-            if key[3] != PRODUCT and not self.sound(t, key[3]):
+            if t["kept_at"]:
+                continue
+            apart = None if key[3] == PRODUCT else self.collision(t, key[3])   # one line mended between two doublings
+            if apart is not None and self.mend(key, t, apart) and self.worth_keeping(key, t, name):
+                apart = self.collision(t, key[3])
+            if apart is not None or not self.worth_keeping(key, t, name):
                 t["dead"] = True
                 self.pairs[key[0], key[1]]["live"] -= 1
             elif self.adds(key):
@@ -1085,8 +1187,9 @@ class Steps:
 
     def learn_product(self, key, t, before, label):
         """The mark read as a product, on the ring the steps are solved on: the label's worth is the worth before the mark times
-        the worth after it, in the numerals a kept placed reading gives. Foretold where it holds; a label it gets wrong ends it.
-        It needs the worths from a kept sum, and nothing else."""
+        the worth after it, in the numerals a kept placed reading gives. Foretold where it holds; where it does not, a label got
+        wrong, and the try ends where it has foretold fewer than the places a wrong one. It needs the worths from a kept sum,
+        and nothing else."""
         found = self.numerals(key[0], key[1])
         if found is None:
             return
@@ -1097,8 +1200,10 @@ class Steps:
         t["labels"].setdefault(label, len(t["labels"]))
         if a * b % FIELD == c % FIELD:
             t["foretold"] += 1
-        else:
-            t["dead"] = True
+        else:                                  # a label got wrong: the try ends where it has foretold fewer than the places a wrong
+            t["wrong"] += 1
+            if t["wrong"] * self.heard.bit_length() > t["foretold"]:
+                t["dead"] = True
 
     def digits(self, key):
         """A placed reading's numerals, read off its equations: a nought and a one among the kinds its labels end in, every such
@@ -1271,14 +1376,16 @@ def six(n):
     return out
 
 
-def schooled_places(top, one_in):
+def schooled_places(top, one_in, wrong=()):
     """A school of sums of numbers below `top` in six digits: a line is a number, a plus (6), a number, an equals (7), their sum
-    and a rest (8). One pair in `one_in` is said (those where 7 a + 13 b + a b leaves 3 over it), each once."""
+    and a rest (8). One pair in `one_in` is said (those where 7 a + 13 b + a b leaves 3 over it), each once; the lines numbered
+    in `wrong` say a sum whose first place is one more (one less where it is five)."""
     said = [(a, b) for a in range(top) for b in range(top) if (7 * a + 13 * b + a * b) % one_in == 3]
     unsaid = [(a, b) for a in range(top) for b in range(top) if (7 * a + 13 * b + a * b) % one_in != 3]
     out = []
-    for a, b in said:
-        out += six(a) + [6] + six(b) + [7] + six(a + b) + [8]
+    for n, (a, b) in enumerate(said):
+        c = a + b if n not in wrong else a + b + 1 if (a + b) % 6 != 5 else a + b - 1
+        out += six(a) + [6] + six(b) + [7] + six(c) + [8]
     return out, said, unsaid
 
 
@@ -1696,6 +1803,18 @@ def main():
     pick = [(a, b) for a, b in unsaid if a >= 6 and b >= 6][::7][:40]
     right = sum(asked(s, six(a) + [9] + six(b) + [7], 8, 6) == six(a * b) for a, b in pick)
     print("steps times wrote unsaid=%d/%d" % (right, len(pick)))
+    # A school of sums with two wrong lines, one before the reading is kept and one after. A wrong label costs a reading a half
+    # span; a kept one does not learn it, and one not yet kept is mended by the one line its other lines contradict.
+    s = Steps(9)
+    seq, said, unsaid = schooled_places(48, 7, (60, 200))
+    for y in seq:
+        s.hear(y)
+    print("steps wrong lines=2 heard=%d said=%d tried=%d dead=%d kept=%s wrong=%s" % (
+        s.heard, len(said), len(s.tries), sum(1 for t in s.tries.values() if t["dead"]), show(s, 9),
+        ",".join(str(s.tries[key]["wrong"]) for key in s.kept)))
+    pick = unsaid[::max(len(unsaid) // 200, 1)][:200]
+    right = sum(asked(s, six(a) + [6] + six(b) + [7], 8, 6) == six(a + b) for a, b in pick)
+    print("steps wrong wrote unsaid=%d/%d" % (right, len(pick)))
 
 if __name__ == "__main__":
     main()

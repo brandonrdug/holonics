@@ -287,19 +287,24 @@ void counters_tilts(const Counters *c, size_t *tilt);
  * (a product's answers are such: their places are not the sums of their digits'); by its places; or by its places with one kind
  * that turns the kinds after it (a minus before a numeral).
  *
- * A try is kept when what it foretold, each label the places it takes to say one of the labels heard, is more than its name, and
- * no two labels heard stand at one place; it ends when its equations pass the binary places of what she has heard, squared, or
- * two labels come to stand at one place. A stretch longer than the places is passed over, and what is heard past the places
- * squared since a kind is no stretch of it. A rest and a reveal learn from a stretch only inside a run: where more of the rest's
- * stretches in a row than the places have each held the reveal exactly once. A school is such a run and a text is not, so
- * nearly nothing is tried in prose and code, and what a pair learned in a school is kept when the school gives way to a text.
- * A rest and a reveal are tried no more once their stretches pass the places squared with no living try of theirs kept or
- * having foretold more than the places. A kept try says what comes next: the label at the history's place, one heard or, where labels are read by their
+ * A try is kept when what it foretold, each label the places it takes to say one of the labels heard, is more than its name and
+ * what it got wrong, each label a half span (what its tell put on the kind it said above every other), and no two labels heard
+ * stand at one place. Where two do, it is mended by the one line to blame: a line no other line's equation leans on, without which
+ * no two labels stand at one place and the others name another label at its history. That line's label it got wrong, and its
+ * equations are solved again without it; one line is mended between two doublings. A kept try does not learn a label that would
+ * put two at one place: it got that label wrong. A try ends when its equations pass the binary places of what she has heard,
+ * squared, or two labels stand at one place with no one line to blame, or, kept, when what it got wrong passes what it foretold
+ * less its name. A stretch longer than the places is passed over, and what is heard past the places squared since a kind is no
+ * stretch of it. A rest and a reveal learn from a stretch only inside a run: where more of the rest's stretches in a row than
+ * the places have each held the reveal exactly once. A school is such a run and a text is not, so nearly nothing is tried in
+ * prose and code, and what a pair learned in a school is kept when the school gives way to a text. A rest and a reveal are
+ * tried no more once their stretches pass the places squared with no living try of theirs kept or having foretold more than
+ * the places. A kept try says what comes next: the label at the history's place, one heard or, where labels are read by their
  * places, one built, the shortest first, from the kinds heard at each place from the right of any label. A reading with a turn
  * learns every stretch of its mark, a label without the turn read by its places, and is weighed by the labels that hold its
- * turn alone. A kept try has never been wrong, for one wrong label
- * ends it, so what it says is written outright. Twin: a weighted automaton over the integers; a linear code's syndrome, by
- * elimination over a prime field. */
+ * turn alone. A kept try is seldom wrong, so what it says is written outright. Twin: a weighted automaton over the integers; a
+ * linear code's syndrome, by elimination over a prime field, its errors found as a code's are, by the one line that alone
+ * carries the syndrome. */
 enum { RING_PLACES = 61 };
 enum { STEP_BEFORE, STEP_AFTER, LABEL_PLAIN, LABEL_TURNED, LABEL_UNTURNED, LABEL_WHOLE, STEP_SEGMENTS }; /* a column's segment: a
         * history before its mark (or all of it) and after it; a label with no turn in it, after its turn and before it; a label
@@ -327,7 +332,9 @@ typedef struct {
     size_t **label, *label_n, n_labels, labels_cap; /* the labels heard, in the order first heard */
     Vector *row; /* the equations in echelon, by increasing first column, that column's value one */
     size_t n_rows, rows_cap;
-    size_t foretold, kept_at;
+    size_t foretold, kept_at, wrong; /* the labels it foretold and the labels it got wrong */
+    Passage *wrongs;                  /* the stretches whose labels it got wrong, which it does not learn */
+    size_t n_wrongs, wrongs_cap;
     size_t *asked, n_asked, asked_cap, *answer, n_answer, answer_cap; /* the history last named, and its label */
     size_t *worth, n_worth, worth_cap, worth_rows; /* the worths read off its columns as they stood at worth_rows (one on): (column
                                                     * and way, worth) pairs in order */

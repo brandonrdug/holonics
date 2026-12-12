@@ -117,7 +117,14 @@ This section is the one place the state is kept; it is rewritten in place.
   sees. Of the 500 kept back she names 373 with 2,000 labelled digits in the world, 422 with 10,000 (43.6 MB, 388
   seconds) and 450 with all 60,000 (82.9 MB, 1,108 seconds), where the nearest heard digit on the same pixels names
   422, 452 and 476. From that last hearing she also draws and names 139 of 160 digits asked for, writes the unsaid sums
-  and differences 200 of 200, and closes 156 of 240 open rows of code with none broken, as the world does. Beside the card the rings score each whole turn on it and mix nothing
+  and differences 200 of 200, and closes 156 of 240 open rows of code with none broken, as the world does. A question no
+  longer teaches her ([`holarchy_ask`](src/holarchy/holarchy.h)): asked, nothing she holds learns from it. So asked she
+  names 458 of the 500 (453 when each question taught her), and the rings score a turn under every figure in one launch
+  on the card, which took that hearing to 800 seconds. With the counters hearing in order and the steps a place each, told
+  their shares on the card at the 4,096 places, she closes 152 rows and breaks none and names 456 of 500 in 1,261 seconds.
+  With a school of products of numbers below 100 laid into that world she writes the panel's 8 products of one digit by
+  one, 7 of them never said (0 before), the sums and differences 200 of 200, 146 rows closed and none broken, 447 of 500
+  named, in 1,544 seconds. Beside the card the rings score each whole turn on it and mix nothing
   as they hear (`unsaid`), which the reference holds to learn the same: on one core that pass alone took most of 685
   seconds.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
@@ -134,8 +141,13 @@ This section is the one place the state is kept; it is rewritten in place.
   200 of 200 unsaid ones, 108 of them with an answer she never heard; with differences in the same world 200 of 200 of
   those (199 and 144 until an answer was built from the kinds heard at each place from the right of any answer, not only
   of answers its own length, and until a reading with a turn learned the answers without its turn too: all 56
-  differences it missed came out above nought); of one-digit products the 4 unsaid of 12 whose answer she has heard. A product of longer numbers is not a step
-  along a line. Beside prose and code the steps used to keep no try, for a pair of kinds ended at its first line that
+  differences it missed came out above nought). An answer is read off the solved worths: the digits' worths at a place give
+  the base, and the history's worth written in it is the answer, so after sums of numbers below 36 in six digits she
+  writes 16 of 16 sums of twelve places never told. A mark is read also as a product, on the ring the steps are solved on:
+  the worth before it times the worth after it, in the numerals a kept sum gives. After that school she writes 40 of 40
+  products of two places by two never told (of one-digit products she wrote only the 4 unsaid of 12 whose answer she had
+  heard). A reading with a turn is kept only for what the plain readings do not foretell (in a decimal school 16 kept
+  readings fall to 5), and a numeral is read within a line's spaces. Beside prose and code the steps used to keep no try, for a pair of kinds ended at its first line that
   did not fit, and in one world of 8 MB of prose, 2 MB of code and the school she wrote 0 of 200 unsaid sums. Now a pair
   learns only inside a run, where more of its rest's stretches in a row than the places have each held its second kind
   exactly once, which a school is and a text is not; and a kept try refuses without a search a line that holds a kind
@@ -143,8 +155,11 @@ This section is the one place the state is kept; it is rewritten in place.
   as in the school alone, and the panel's own sums of one digit, of two and with a carry, 8 of 8 each (0, 1 and 0
   before); open brackets there, 128 to 141 closed and 1 to 3 broken over four hearings that differ only in the steps
   (130 and 1 before). It hears that world in 243 seconds, and code alone with 483 tries where
-  ending pairs tried 379,806. A convention whose lines lie singly among a text is not found, and one wrong label still
-  ends a kept try.
+  ending pairs tried 379,806. A convention whose lines lie singly among a text is not found. A wrong label costs a reading
+  a half span, what its tell put on the kind it said: a kept reading does not learn it, and one not yet kept is mended by
+  the one line no other line's equation leans on and whose label the others contradict. Of 280 lines of sums with one
+  wrong before the reading is kept and one after, she writes 200 of 200 unsaid sums (73 when one wrong label ended a
+  reading); with one wrong line in a thousand of 1,204, 200 of 200 wherever it falls (0).
 - **One door** ([`simplex_tell`](src/simplex/simplex.h)). A ring's phase, a figure, a hold's class, the word of what is open
   and the place of a sum are one kind of part: a state the symbols act on (turned, held, stepped, opened and closed) with a
   table of what followed it, saying its share of each symbol over its share after any state. Each had a door of its own
