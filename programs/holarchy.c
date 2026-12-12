@@ -1,4 +1,5 @@
-/* holarchy.c: the holarchy's lines (reference/HOLARCHY.txt, derived by reference/holarchy.py), and `holarchy books FILE N LEVELS`:
+/* holarchy.c: the holarchy's lines (reference/HOLARCHY.txt, derived by reference/holarchy.py), and `holarchy books FILE N LEVELS
+ * [kinds][-ahead]` (level 1's units in kinds, lent to its wave; level 1 lending down what it expects; one place on the cores):
  * the holarchy hears the first N symbols of FILE, shows where its bottom level cuts the
  * next stretch it has not heard, then writes after five prompts, from its top level and from its bottom level alone, each write
  * shown whole with its longest piece found anywhere in what she heard. */
@@ -51,7 +52,7 @@ static size_t log2_parts(size_t x) {
     return (ip << 16) | frac;
 }
 
-static void run_books(const char *path, size_t n, size_t levels) {
+static void run_books(const char *path, size_t n, size_t levels, bool kinded, bool expects) {
     FILE *f = fopen(path, "rb");
     if (!f) fprintf(stderr, "holarchy: cannot open %s\n", path), exit(1);
     unsigned char *buf = malloc(n + 400);
@@ -61,7 +62,7 @@ static void run_books(const char *path, size_t n, size_t levels) {
     size_t ahead = got - n;
 
     Holarchy h;
-    holarchy_init(&h, levels), holarchy_surfaces(&h, crew, card);
+    holarchy_init(&h, levels), holarchy_surfaces(&h, crew, card), h.kinded = kinded && levels > 1, h.expects = expects && levels > 1;
     size_t t0 = now_ms(), tenth = n >= 10 ? n / 10 : n, wl = log2_parts((size_t)1 << 31) + ((size_t)1 << 16);
     size_t code0 = 0, heard0 = 0; /* level 0's bits, in parts of 2^16 */
     size_t code = 0, known = 0, fresh = 0; /* level 1's bits on the units it had heard before, in parts of 2^16; and the new ones */
@@ -88,6 +89,33 @@ static void run_books(const char *path, size_t n, size_t levels) {
             printf(" (%zu ms)\n", now_ms() - t0);
             fflush(stdout);
         }
+    }
+
+    if (h.kinded) { /* the kinds she found over level 1's units: how many, and the first members of the largest */
+        const Kinds *k = &h.kinds;
+        size_t *held = calloc(k->n + 1, sizeof *held), carried = 0, missed = 0;
+        bool *seen = calloc(k->n + 1, sizeof *seen);
+        for (size_t u = 0; u < k->n_units; u++) held[kinds_of(k, u)]++;
+        for (size_t c = 0; c <= SPAN_PLACES && h.lv[1].m.n_lent_tubes >= SIMPLEX_TOLD; c++)
+            carried += h.lv[1].m.lent_tubes[SIMPLEX_TOLD - 1][c].carried >> 16, missed += h.lv[1].m.lent_tubes[SIMPLEX_TOLD - 1][c].missed >> 16;
+        printf("  kinds=%zu over %zu units, their ring %zu places; the second path's tube: carried %zu, missed %zu\n", k->n, k->n_units, k->reach, carried, missed);
+        for (size_t r = 0; r < 24 && r < k->n; r++) {
+            size_t best = k->n, part[64], in = 0;
+            for (size_t c = 0; c < k->n; c++)
+                if (!seen[c] && held[c] && (best == k->n || held[c] > held[best])) best = c;
+            if (best == k->n) break;
+            seen[best] = true;
+            printf("    kind %zu (%zu units):", best, held[best]);
+            for (size_t u = 0; u < k->n_units && in < 14; u++) {
+                if (kinds_of(k, u) != best) continue;
+                size_t m = holarchy_spell(&h, 0, u, part, 64);
+                printf(" '");
+                for (size_t i = 0; i < m && i < 64; i++) putchar(shown(part[i]));
+                printf("'"), in++;
+            }
+            printf("\n");
+        }
+        free(held), free(seen);
     }
 
     /* Where the bottom level cuts a stretch it has not heard, learning it as it goes. */
@@ -495,6 +523,59 @@ static void run_free(const char *path, size_t n, size_t levels, size_t count, bo
     free(buf);
 }
 
+/* The two voices heard at two levels with level 1's units in kinds: the kinds she finds over her own units, what level 1 spends
+ * on the units it knew with and without them, and what she says from the bottom's wave with both lendings. */
+static void run_kinded(void) {
+    size_t len, spent[2] = {0, 0};
+    char *text = two_voices(&len);
+    Holarchy h;
+    for (size_t on = 0; on < 2; on++) {
+        if (on) holarchy_free(&h);
+        holarchy_init(&h, 2), holarchy_surfaces(&h, crew, card), h.kinded = h.expects = on;
+        size_t code = 0, known = 0;
+        for (size_t i = 0; i < len; i++) {
+            size_t steps = h.lv[1].m.steps;
+            holarchy_hear(&h, (unsigned char)text[i]);
+            if (h.lv[1].m.steps > steps && steps && h.lv[1].m.heard_flow) code += SPAN_PLACES / 2 + 1 - hold_places(h.lv[1].m.heard_flow), known++;
+        }
+        spent[on] = code * 1000 / known;
+    }
+    const Kinds *k = &h.kinds;
+    printf("kinded heard=%zu units=%zu kinds=%zu:", len, k->n_units, k->n);
+    for (size_t c = 0, any = 0; c < k->n; c++) {
+        size_t in = 0, part[256];
+        for (size_t u = 0; u < k->n_units; u++) {
+            if (kinds_of(k, u) != c) continue;
+            size_t m = holarchy_spell(&h, 0, u, part, 256);
+            printf("%s", in++ ? "," : any ? " | " : " ");
+            for (size_t i = 0; i < m; i++) putchar((int)part[i]);
+        }
+        any += in != 0;
+    }
+    printf("\nkinded places a unit in 1000: without=%zu with=%zu tube=", spent[0], spent[1]);
+    for (size_t c = 0, any = 0; c <= SPAN_PLACES && h.lv[1].m.n_lent_tubes >= SIMPLEX_TOLD; c++) {
+        const Tube *tb = &h.lv[1].m.lent_tubes[SIMPLEX_TOLD - 1][c];
+        if (tb->carried + tb->missed) printf("%s%zu:%zu-%zu", any++ ? "," : "", c, tb->carried >> 16, tb->missed >> 16);
+    }
+    printf("\n");
+    const char *prompt[2] = {"i fed my cat. ", "she fed her cat. "};
+    for (size_t q = 0; q < 2; q++) {
+        char out[201];
+        size_t w = 0;
+        holarchy_reset(&h);
+        for (const char *c = prompt[q]; *c; c++) holarchy_hear(&h, (unsigned char)*c);
+        for (; w < 200; w++) {
+            size_t sym = holarchy_say(&h);
+            if (sym == NONE) break;
+            out[w] = (char)sym;
+        }
+        out[w] = 0;
+        printf("kinded prompt='%s' said='%s'\n", prompt[q], out);
+    }
+    holarchy_free(&h);
+    free(text);
+}
+
 int main(int argc, char **argv) {
     size_t cores = 0;
     for (int i = 1; i < argc; i++)
@@ -519,13 +600,15 @@ int main(int argc, char **argv) {
         return 0;
     }
     if (argc >= 4 && !strcmp(argv[1], "books")) {
-        run_books(argv[2], strtoull(argv[3], NULL, 10), argc >= 5 && argv[4][0] >= '0' && argv[4][0] <= '9' ? strtoull(argv[4], NULL, 10) : 2);
+        run_books(argv[2], strtoull(argv[3], NULL, 10), argc >= 5 && argv[4][0] >= '0' && argv[4][0] <= '9' ? strtoull(argv[4], NULL, 10) : 2,
+                  argc >= 6 && strstr(argv[5], "kinds"), argc >= 6 && strstr(argv[5], "ahead"));
         crew_close(crew), card_close(card);
         return 0;
     }
     run_world();
     run_voices();
     run_places();
+    run_kinded();
     crew_close(crew), card_close(card);
     return 0;
 }

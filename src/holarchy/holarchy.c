@@ -65,7 +65,7 @@ void holarchy_init(Holarchy *h, size_t levels) {
     for (size_t k = 0; k < h->n; k++) level_init(&h->lv[k]);
     hold_init(&h->hold);
     h->letters = true;
-    runs_init(&h->ahead.runs, 0);
+    runs_init(&h->ahead.runs, 0), kinds_init(&h->kinds);
 }
 
 void holarchy_surfaces(Holarchy *h, Crew *crew, Card *card) {
@@ -88,7 +88,7 @@ void holarchy_free(Holarchy *h) {
     for (size_t p = 0; p < h->n_places; p++) lendings_free(h->places[p].lending, h->places[p].n_lending);
     for (size_t c = 0; c < h->n_scratch; c++) free(h->scratch[c].spell), free(h->scratch[c].out);
     free(h->places), free(h->scratch), free(h->knower), free(h->told), free(h->wrote), free(h->wrote_in);
-    runs_free(&h->ahead.runs);
+    runs_free(&h->ahead.runs), kinds_free(&h->kinds), free(h->kind_lent);
     hold_free(&h->hold);
     memset(h, 0, sizeof *h);
 }
@@ -326,6 +326,46 @@ static void on_part(void *ctx, size_t core, size_t from, size_t to) {
     for (size_t i = from; i < to; i++) lendings_on(&m->h->places[m->place[i]], m->sym[i]);
 }
 
+/* ---- kinds: a second path for level 1 -------------------------------------------------------------------------------------- */
+
+static void pair_sift(size_t *pair, size_t at, size_t n) { /* (port, share) pairs in a heap by port */
+    for (size_t kid; (kid = (at << 1) + 1) < n; at = kid) {
+        if (kid + 1 < n && pair[(kid + 1) << 1] > pair[kid << 1]) kid++;
+        if (pair[at << 1] >= pair[kid << 1]) return;
+        size_t p = pair[at << 1], f = pair[(at << 1) + 1];
+        pair[at << 1] = pair[kid << 1], pair[(at << 1) + 1] = pair[(kid << 1) + 1], pair[kid << 1] = p, pair[(kid << 1) + 1] = f;
+    }
+}
+
+/* Level 1 has moved on by a unit at her place: the kinds hear it (or follow it, where she said it), are chosen again where the
+ * units heard have doubled, and what their path and rings expect next is lent to level 1's wave. */
+static void kinded_on(Holarchy *h, size_t unit, bool heard) {
+    Simplex *m = &h->lv[1].m;
+    Kinds *k = &h->kinds;
+    if (m->laid.card) return;
+    if (heard) {
+        size_t n;
+        const size_t *seq = heard_at(&h->hold, h->here, &n);
+        kinds_hear(k, unit);
+        if (n > 1 && !(n & (n - 1))) kinds_grow(k, seq, n);
+    } else
+        kinds_follow(k, unit);
+    const size_t *u, *f;
+    size_t got = kinds_expect(k, &u, &f), n = 0;
+    h->kind_lent = room_for(h->kind_lent, &h->kind_lent_cap, (got << 1 << 1) + 1, sizeof *h->kind_lent);
+    size_t *pair = h->kind_lent, *port = pair + (got << 1), *mass = port + got;
+    for (size_t i = 0; i < got; i++)
+        if (u[i] < m->port_of_len && m->port_of[u[i]] != NONE) pair[n << 1] = m->port_of[u[i]], pair[(n << 1) + 1] = f[i], n++;
+    for (size_t at = n >> 1; at-- > 0;) pair_sift(pair, at, n);
+    for (size_t end = n; end-- > 1;) {
+        size_t p = pair[0], s = pair[1];
+        pair[0] = pair[end << 1], pair[1] = pair[(end << 1) + 1], pair[end << 1] = p, pair[(end << 1) + 1] = s;
+        pair_sift(pair, 0, end);
+    }
+    for (size_t i = 0; i < n; i++) port[i] = pair[i << 1], mass[i] = pair[(i << 1) + 1];
+    if (n) simplex_lend(m, SIMPLEX_TOLD - 1, port, mass, n);
+}
+
 /* A moment of level k: each place's (place[i] hearing sym[i]) level 0 lent what level 1 lends it, or its unit heard into the hold;
  * the level hears them at once; the places whose certainty halved close a unit, and those units are the next moment above. */
 static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, const size_t *sym) {
@@ -385,6 +425,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
         if (r->heard > L->most) L->most = r->heard;
     }
     if (!k) crew_run(crew, n, on_part, &mo);
+    if (k == 1 && h->kinded && n == 1 && place[0] == h->here && !h->many) kinded_on(h, sym[0], true);
     if (k == 1 && h->expects && n == 1 && place[0] == h->here && !h->many) looked(h); /* what level 1 expects next is lent down */
     for (size_t i = 0; !k && i < n; i++) ahead_on(h, place[i], sym[i]);
     for (size_t i = 0; hers && i < h->n_knowers; i++) h->knower[i].hear(h->knower[i].self, sym[0]);
@@ -457,7 +498,7 @@ void holarchy_reset(Holarchy *h) {
     h->prompt_at = h->hold.n_seq;
     for (size_t j = 0; j < h->n_lending; j++) lending_clear(&h->lending[j]);
     h->n_wrote = 0;
-    lending_clear(&h->ahead);
+    lending_clear(&h->ahead), simplex_reset_wave(&h->kinds.path);
     for (size_t i = 0; i < h->n_knowers; i++) h->knower[i].rest(h->knower[i].self);
 }
 
@@ -504,6 +545,7 @@ size_t holarchy_say(Holarchy *h) {
         Simplex *up = &h->lv[k + 1].m; /* the level above follows the unit, its certainty read before it does */
         most = up->n_ports ? simplex_most(up) : 0, sym = unit;
         (up->learns ? simplex_learn : simplex_follow)(up, unit);
+        if (!k && h->kinded) kinded_on(h, unit, false);
         if (!k && h->expects) looked(h), ahead_on(h, here, said); /* the new unit's first symbol is said already */
     }
     moment_ended(h, was);

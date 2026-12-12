@@ -8,6 +8,10 @@ level deals a unit, and each level below spells it, following its parts without 
 Ahead: level 1 lends down what it expects as well as what it last heard: the units its contexts above the ground give a share
 of the wave, each with that share, a junction of the letters whose tube learns its worth as she hears.
 
+Kinds: level 1's units are heard by the kinds (reference/kinds.py), chosen again each time the units heard at her place double;
+what the kinds' path and the rings expect next is lent to level 1's wave as a second path, a junction whose tube learns its
+worth, when she hears and when she says.
+
 Knowers: a part of her beside the contexts (reference/rings.py: the counters, the steps) hears what her place hears and tells
 the bottom's wave what its state expects (Medium.tell). Saying: one bottom symbol a moment from the bottom's wave, lent and told
 as when she hears, every level moving on as when she hears and nothing learning.
@@ -18,6 +22,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from simplex import Medium, PLACES, TOLD, WAVE  # noqa: E402
 from hold import Hold, FRACTION  # noqa: E402
+from kinds import Kinds  # noqa: E402
 
 
 class Level:
@@ -65,6 +70,7 @@ class Holarchy:
         self.knowers = []                           # the knowers of the bottom level: each hears, follows, rests and says
         self.wrote = []                             # while she says: the units since the prompt began, heard and then her own
         self.wrote_from, self.wrote_in = 0, []      # where her own begin; for each, the lendings that took it (a binary place each)
+        self.kinded, self.kinds = False, Kinds()    # level 1's units have kinds, lent to its wave as a second path (kinded_on)
         self.expects = False                        # level 1 lends down what its contexts expect next (looked)
         self.ahead, self.ahead_place = {}, 0        # those units' shares on level 0's runs, and the place they are lent at
 
@@ -108,6 +114,21 @@ class Holarchy:
                 self.lay(count, seq[i], 1)
             self.lending.append([span, count])
             span *= 4
+
+    def kinded_on(self, unit, heard):
+        """Level 1 has moved on by a unit at her place: the kinds hear it (or follow it, where she said it), are chosen again
+        where the units heard have doubled, and what their path and rings expect next is lent to level 1's wave."""
+        m1, k = self.lv[1].m, self.kinds
+        if heard:
+            k.hear(unit)
+            n = len(self.hold.seq)
+            if n > 1 and not n & (n - 1):
+                k.grow(self.hold.seq)
+        else:
+            k.follow(unit)
+        mass = {m1.port_sym.index(u): f for u, f in k.expect().items() if u in m1.port_sym}
+        if mass:
+            m1.lend(TOLD - 1, mass)
 
     def looked(self):
         """Level 1 has moved on at her place: the units its contexts above the ground expect next are laid on level 0's runs, each
@@ -207,6 +228,8 @@ class Holarchy:
             L.heard += 1
             L.most = max(L.most, L.heard)
         self.enter(here)
+        if self.kinded and k == 1 and len(heard) == 1 and heard[0][0] == here:
+            self.kinded_on(heard[0][1], True)
         if self.expects and k == 1 and len(heard) == 1 and heard[0][0] == here:
             self.looked()                           # level 1 has moved on at her place: what it expects next is lent down
         if hers:
@@ -240,6 +263,7 @@ class Holarchy:
             g[1] = {}
         self.wrote = []
         self.ahead = {}
+        self.kinds.path.reset_wave()
         for kn in self.knowers:
             kn.rest()
 
@@ -271,6 +295,8 @@ class Holarchy:
             up = self.lv[k + 1].m
             most, sym = (up.most() if up.port_sym else 0), unit
             up.follow(unit)
+            if self.kinded and k == 0:
+                self.kinded_on(unit, False)
             if self.expects and k == 0:
                 self.looked()
         return said
@@ -432,6 +458,41 @@ def voices():
         print(f"ahead prompt='{prompt}' said='{''.join(chr(c) for c in wrote)}'")
 
 
+def kinded():
+    """The two voices heard at two levels with level 1's units in kinds: the kinds she finds over her own units, what level 1
+    spends on the units it knew with and without them, and what she says from the bottom's wave with both lendings."""
+    text = two_voices()
+    spent = []
+    for on in (False, True):
+        h = Holarchy(2)
+        h.kinded = h.expects = on
+        code = known = 0
+        for ch in text:
+            steps = h.lv[1].m.steps
+            h.hear(ord(ch))
+            if h.lv[1].m.steps > steps and steps and h.lv[1].m.heard_flow:
+                code, known = code + WAVE.bit_length() - h.lv[1].m.heard_flow.bit_length(), known + 1
+        spent.append(code * 1000 // known)
+    k, L = h.kinds, h.lv[0]
+    kinds = {}
+    for u in sorted(k.kind):
+        kinds.setdefault(k.kind[u], []).append("".join(chr(c) for c in L.spell(u)))
+    tube = h.lv[1].m.lent_tubes[TOLD - 1] if len(h.lv[1].m.lent_tubes) >= TOLD else {}
+    print(f"kinded heard={len(text)} units={len(k.kind)} kinds={k.n}: {' | '.join(','.join(kinds[c]) for c in sorted(kinds))}")
+    print(f"kinded places a unit in 1000: without={spent[0]} with={spent[1]} tube={','.join('%d:%d-%d' % (c, a >> 16, b >> 16) for c, (a, b) in sorted(tube.items()) if a + b)}")
+    for prompt in ("i fed my cat. ", "she fed her cat. "):
+        h.reset()
+        for ch in prompt:
+            h.hear(ord(ch))
+        wrote = []
+        while len(wrote) < 200:
+            y = h.say()
+            if y is None:
+                break
+            wrote.append(y)
+        print(f"kinded prompt='{prompt}' said='{''.join(chr(c) for c in wrote)}'")
+
+
 def places():
     """The three laps of the world as three places heard at once, a moment a letter, each level hearing the units its places cut in
     the next; then the second place written from."""
@@ -478,3 +539,4 @@ if __name__ == "__main__":
     world()
     voices()
     places()
+    kinded()

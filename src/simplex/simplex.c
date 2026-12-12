@@ -2586,12 +2586,20 @@ size_t simplex_expected(Simplex *s, const size_t **port, const size_t **share) {
     size_t wave = s->wave, n = 0, room = 0;
     make_chain(s);
     for (size_t i = 0; i < s->chain_len; i++) room += vf(s, s->chain[i], V_EDGE_LEN);
+    for (size_t j = 0; j < s->n_lent; j++) room += s->lent[j].len;
     s->expected = room_for(s->expected, &s->expected_cap, (room << 1 << 1) + 1, sizeof *s->expected);
-    size_t *pair = s->expected + (room << 1); /* each edge's (port, share) as the wave meets it; then a port once, in order */
+    size_t *pair = s->expected + (room << 1); /* each share's (port, share) as the wave meets it; then a port once, in order */
     for (size_t i = 0; i < s->chain_len; i++) {
         size_t v = s->chain[i];
         Deal d;
-        if (!i) lents_meet(s, &wave, NONE, NULL);
+        if (!i) { /* what is lent or told is expected too */
+            lents_meet(s, &wave, NONE, NULL);
+            for (size_t j = 0; j < s->n_lent; j++)
+                for (size_t q = 0; q < s->lent[j].len && s->lent[j].held; q++) {
+                    size_t part = lent_share(&s->lent[j], s->lent[j].port[q]);
+                    if (part) pair[n << 1] = s->lent[j].port[q], pair[(n << 1) + 1] = part, n++;
+                }
+        }
         if (v == s->ground) break;
         if (!vf(s, v, V_N) || !wave || !deal_of(s, v, wave, &d)) continue;
         size_t run = 0, done = 0;
