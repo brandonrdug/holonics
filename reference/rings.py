@@ -1006,12 +1006,38 @@ class Steps:
             name = ((K * (K - 1)).bit_length() + (K.bit_length() if key[2] < K else 0) + (K + 2).bit_length() + self.heard.bit_length()) << FRACTION
             if t["foretold"] * lg(len(t["labels"])) <= name:
                 continue
-            if key[3] == PRODUCT or self.sound(t, key[3]):
-                t["kept_at"] = self.heard
-                self.kept.append(key)
-            else:
+            if key[3] != PRODUCT and not self.sound(t, key[3]):
                 t["dead"] = True
                 self.pairs[key[0], key[1]]["live"] -= 1
+            elif self.adds(key):
+                t["kept_at"] = self.heard
+                self.kept.append(key)
+
+    def foretells(self, key, seg, i):
+        """Whether a try foretells the label of a stretch heard: its equations bring the history before the reveal to it."""
+        z, r, m, lam = key
+        if m < self.kinds and m not in seg[:i]:
+            return False
+        if lam == PRODUCT:
+            found = self.numerals(z, r)
+            q = seg.index(m)
+            a, b = (self.value(found, seg[:q]), self.value(found, seg[q + 1:i])) if found else (None, None)
+            return a is not None and b is not None and self.frame(self.tries[key], found) + self.numeral(found, a * b) == tuple(seg[i + 1:])
+        history = self.history(list(seg[:i]), m)       # its equations bring the history to the label, as when it learned it
+        t = self.tries[key]
+        return history is not None and not self.reduced(t, self.less(history, self.label(t, lam, tuple(seg[i + 1:]))))
+
+    def adds(self, key):
+        """A reading with a turn is kept once: only for what it foretells that the readings of its rest, reveal and mark kept by
+        their places (plain, or with a turn) do not. A reading whose turn never changes what it foretells is the plain reading
+        again."""
+        others = [k for k in self.kept if k[:3] == key[:3] and k[3] not in (WHOLE, PRODUCT) and not self.tries[k]["dead"]]
+        if key[3] < 0 or not others:
+            return True
+        for seg, i in sorted(self.pairs[key[0], key[1]]["heard"]):
+            if self.foretells(key, seg, i) and not any(self.foretells(k, seg, i) for k in others):
+                return True
+        return False
 
     def numerals(self, z, r):
         """The numerals a kept placed reading of the rest and the reveal reads (digits), or None."""
@@ -1103,6 +1129,19 @@ class Steps:
         if found is None:
             return None
         z, u, base, w = found
+        t, frame = self.tries[key], self.frame(self.tries[key], found)
+        left = self.reduced(t, history)            # first by the equations alone, for a label as long as one heard: the history
+        one = self.reduced(t, self.less({(0, 2, u): 1}, {(0, 2, z): 1}))   # less a label of its first kind and noughts in its
+        if one:                                                            # frame is a number of ones, the step from nought to one
+            c, inverse = min(one), pow(one[min(one)], FIELD - 2, FIELD)
+            for n in range(1, max(len(label) for label in t["labels"]) - len(frame) + 1):
+                for first in sorted(w):
+                    if n > 1 and first == z:
+                        continue
+                    rest = self.reduced(t, self.less(left, self.label(t, PLACED, frame + (first,) + (z,) * (n - 1))))
+                    number = rest.get(c, 0) * inverse % FIELD
+                    if number < base ** (n - 1) and all((rest.get(col, 0) - number * one.get(col, 0)) % FIELD == 0 for col in set(rest) | set(one)):
+                        return frame + self.numeral(found, w[first] * base ** (n - 1) + number)
         total = 0
         for (pos, seg, kind), n in history.items():
             v = None
@@ -1117,12 +1156,7 @@ class Steps:
             total += n * v
         if total < 0:
             return None
-        by_worth, out = {d: k for k, d in w.items()}, []
-        while True:
-            out.insert(0, by_worth[total % base])
-            total //= base
-            if not total:
-                return tuple(out)
+        return self.frame(self.tries[key], found) + self.numeral(found, total)   # in the kinds every label it heard begins with
 
     def named(self, key, history):
         """The label whose steps are the history's: one heard, or where labels are read by their places one read off the worths
