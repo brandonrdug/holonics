@@ -146,8 +146,8 @@ This section is the one place the state is kept; it is rewritten in place.
 - **A voice from the one writer** ([`holarchy_voice`](src/holarchy/holarchy.h)). The class she holds as she says speaks
   in letters: for each next letter, its chance under the class over its chance under the ground, counted over the units
   that go on from the run so far and, as often as the run is a whole unit, over the units that could begin. The class
-  says which unit and the ground says where a unit ends (her units are cut both ways, and a class that had a say in the
-  cut glued her words). It is a tilt through the door, and it is told whole
+  says which unit and the ground says where a unit ends (her units are cut both ways, `them` and `them `, and a class
+  with a say in the cut would forbid the space). It is a tilt through the door, and it is told whole
   ([`simplex_tell_whole`](src/simplex/simplex.h)): which class she holds as she says is hers to fix, where as she hears
   it is a guess and a tube's hold is how far the guess has been right. Four samples of 100,000 letters after 32 MB heard as 4,096
   places, beside four from the same hearing without it: "I" holds from a hundred words to the next 0.29 to 0.43 (0.07 to
