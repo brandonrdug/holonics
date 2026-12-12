@@ -223,7 +223,9 @@ void counters_tilts(const Counters *c, size_t *tilt);
  * nearly nothing is tried in prose and code, and what a pair learned in a school is kept when the school gives way to a text.
  * A rest and a reveal are tried no more once their stretches pass the places squared with no living try of theirs kept or
  * having foretold more than the places. A kept try says what comes next: the label at the history's place, one heard or, where labels are read by their
- * places, one built from the kinds heard at each place of a label of each length. It has never been wrong, for one wrong label
+ * places, one built, the shortest first, from the kinds heard at each place from the right of any label. A reading with a turn
+ * learns every stretch of its mark, a label without the turn read by its places, and is weighed by the labels that hold its
+ * turn alone. A kept try has never been wrong, for one wrong label
  * ends it, so what it says is written outright. Twin: a weighted automaton over the integers; a linear code's syndrome, by
  * elimination over a prime field. */
 enum { RING_PLACES = 61 };
