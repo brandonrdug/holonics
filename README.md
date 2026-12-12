@@ -117,6 +117,15 @@ This section is the one place the state is kept; it is rewritten in place.
   hold's class lent down as its favoured units, the way her last units are, did not carry one (its tube came to hold 3% of
   the wave and she spent 0.27% more bits a letter): a class favours thousands of units, and the hold chooses among what
   the contexts allow, which a share beside them cannot.
+- **The mouth's drive is not what her prose lacks.** A mouth met by itself (its flow squared) makes the echo above; over
+  four samples a word tells the next by 357 to 412 millibits (the world 269) and 41 to 49 words in 1,000 are ones she never
+  heard (109). Driven by its flow alone she writes salad: 130 millibits, and 263 in 1,000 never heard. Three laws between
+  the two were tried in the mouth, on the cores and the card. Alone while she has been surer of her writing than of what
+  she hears, her certainty counted as mean flow: 214 and 160. The same counted in binary places lost: 172 and 185. Alone
+  only where her certainty has halved, which is where a unit begins, and squared within it: 238 to 261 and 69 to 84 over
+  four samples, the world's own count of what a word tells the next. Read whole that one is no better. Where the square
+  says a thing twice it changes its subject, neither holds a sentence, and of 240 open rows of code it closes 119 where
+  the square closes 130. None is kept. A read that matches the world is not her writing well.
 - **Level 1 lends down what it expects** ([`simplex_expected`](src/simplex/simplex.h)): the units its contexts give as much
   as one part in 2^8 of its wave, each with its share, lent to the letters as her last units are. Heard so as one place
   on one core, 32 MB take 0.20% fewer bits a letter, 0.4% in the first third and next to nothing in the last, at two
