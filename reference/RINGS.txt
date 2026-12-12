@@ -9,6 +9,7 @@ names heard=10720 figures=7 began=2:43,3:44,4:41 followed=3:21,4:29,2:25,3:22,4:
 names asked=2:007e424242427e00:2 3:000c0c0c0c8c0c10:3 4:006030180c060300:4 2:007e425242427e00:2 3:0018181818180800:3 4:00c06030380c0600:4
 names asked nearest of its name=2,2,2,1,1,1
 names shown right=15/16
+names unsaid figures=7 followed=3:21,4:29,2:25,3:22,4:8,2:18,3:1/4:4 the same=True
 door heard=18720 kept=6-7@4096,8-9@4096 figures=7 asked=2:007e424242427e00:2 3:000c0c0c0c0c0c00:3 4:006030180c060300:4 2:007e024242427e00:2 3:0018181818181800:3 4:00c06030180c0620:4
 door asked nearest of its name=2,2,2,1,2,1
 counters heard=8000 kept=0-1@4096,2-3@4096

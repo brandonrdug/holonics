@@ -61,6 +61,37 @@ static size_t *named(size_t squares, size_t *n) {
 
 /* A stream of two kinds of bracket and four letters: brackets open while fewer than four are open and close the last opened, and
  * a letter says whether each kind's depth is odd. Which comes next goes by the ones among a count's places. */
+/* How often a named symbol was counted (nought where it was not). */
+static size_t named_n(const Named *a, size_t sym) {
+    for (size_t i = 0; i < a->len; i++)
+        if (a->sym[i] == sym) return a->n[i];
+    return 0;
+}
+
+static bool named_alike(const Named *a, const Named *b) {
+    for (size_t i = 0; i < a->len; i++)
+        if (a->n[i] != named_n(b, a->sym[i])) return false;
+    for (size_t i = 0; i < b->len; i++)
+        if (b->n[i] != named_n(a, b->sym[i])) return false;
+    return true;
+}
+
+/* Whether two rings have learned the same: their figures' turns, weights and names, and what they counted of other symbols. */
+static bool learned_alike(const Rings *a, const Rings *b) {
+    if (a->n_figure != b->n_figure || a->cut != b->cut || a->others != b->others) return false;
+    for (size_t c = 0; c < a->n_figure; c++) {
+        const Figure *f = &a->figure[c], *g = &b->figure[c];
+        if (f->held != g->held || f->weight != g->weight || f->moves != g->moves || f->then != g->then) return false;
+        if (!named_alike(&f->before, &g->before) || !named_alike(&f->after, &g->after)) return false;
+    }
+    for (size_t x = 0; x < a->o_cap || x < b->o_cap; x++) {
+        size_t sa = x < a->o_cap ? a->o_seen[x] : 0, sb = x < b->o_cap ? b->o_seen[x] : 0;
+        size_t ba = x < a->o_cap ? a->o_began[x] : 0, bb = x < b->o_cap ? b->o_began[x] : 0;
+        if (sa != sb || ba != bb) return false;
+    }
+    return true;
+}
+
 static size_t *nested(size_t n) {
     size_t *out = malloc(n * sizeof *out), stack[4], depth = 0;
     for (size_t i = 0; i < n; i++) {
@@ -658,6 +689,26 @@ int main(int argc, char **argv) {
     }
     printf("\nnames shown right=%zu/%zu\n", named_right, (size_t)16);
     holarchy_free(&sees), rings_free(&r), simplex_free(&mouth);
+    /* Heard with nothing told or said of it (`unsaid`), as beside the card where a world is heard as many places at once: the
+     * rings learn the same figures and the same names as when every symbol's mixture is stepped. */
+    Simplex mouths[2];
+    Rings two[2];
+    for (size_t k = 0; k < 2; k++) {
+        simplex_init(&mouths[k], NULL), rings_init(&two[k], 2, &mouths[k], card);
+        Knower heard = rings_knower(&two[k]);
+        two[k].unsaid = k == 1;
+        for (size_t i = 0; i < heard_n; i++) heard.hear(heard.self, seq[i]);
+    }
+    printf("names unsaid figures=%zu followed=", two[1].n_figure);
+    for (size_t c = 0; c < two[1].n_figure; c++) {
+        const Named *a = &two[1].figure[c].after;
+        printf("%s", c ? "," : "");
+        for (size_t x = 0, any = 0; x < 6; x++)
+            for (size_t i = 0; i < a->len; i++)
+                if (a->sym[i] == x) printf("%s%zu:%zu", any++ ? "/" : "", x, a->n[i]);
+    }
+    printf(" the same=%s\n", learned_alike(&two[0], &two[1]) ? "True" : "False");
+    for (size_t k = 0; k < 2; k++) rings_free(&two[k]), simplex_free(&mouths[k]);
     /* The door's order. The same squares and names, with a knower of what is open given before the rings: the counters, who keep
      * a pair from a nested text heard first (its symbols moved up to 6 and past) and from then on tell at every moment, the
      * squares' too, where they know nothing. A share is lent before any tilt is told, so their telling holds a flow with the

@@ -107,16 +107,18 @@ This section is the one place the state is kept; it is rewritten in place.
   settled: in four passages of 3,000 letters she doubled 4 words in 100 with it (1.5 without) and one passage went into
   long division; in sixteen of 1,000 letters, 1.1 against 0.6 and no more mathematics than without it.
   **On the card** the world is heard as 4,096 places, the knowers hearing it in order on a core, their junctions unlearned:
-  12.1 MB in 123 seconds with every question (338 on one core), the unsaid sums and differences 200 of 200, 148 rows of
+  12.1 MB in 92 seconds with every question (318 on one core), the unsaid sums and differences 200 of 200, 148 rows of
   code closed and none broken, 112 of 160 digits drawn and named, 376 of 500 kept back named. That needed a share to hold
   what it claims before its tube has learned ([`simplex_lend_share`](src/simplex/simplex.h)): its masses are parts of the
   wave and were read as counts, so an unlearned share of a hundredth was held nearly whole, and she began a raster after
   any digit and closed 110 rows. With the world's last 400,000 octets heard at one place, the knowers telling (`tail=`),
-  148 rows, 120 of 160 and 380 of 500. With 32 MB of prose in place of 8, 37.3 MB: 201 seconds, the unsaid sums and
+  148 rows, 120 of 160 and 380 of 500. With 32 MB of prose in place of 8, 37.3 MB: 172 seconds, the unsaid sums and
   differences 200 of 200, 148 rows closed and none broken, 122 of 160 and 373 of 500. Her naming grows with what she
-  sees: with 10,000 labelled digits in place of 2,000 (43.6 MB; 685 seconds, most of them the rings hearing the pixels
-  in order on a core) she names 422 of the 500 kept back and draws and names 131 of 160, the sums and the code as
-  before; the nearest heard digit on the same pixels names 452 (422 at 2,000), and the digits alone give 429.
+  sees: with 10,000 labelled digits in place of 2,000 (43.6 MB, 388 seconds) she names 422 of the 500 kept back and
+  draws and names 131 of 160, the sums and the code as before; the nearest heard digit on the same pixels names 452
+  (422 at 2,000), and the digits alone give 429. Beside the card the rings score each whole turn on it and mix nothing
+  as they hear (`unsaid`), which the reference holds to learn the same: on one core that pass alone took most of 685
+  seconds.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost
