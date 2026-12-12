@@ -1,15 +1,15 @@
 # The tree's sizes and their ceilings, read by tools/size_check.py (gate 1). A size above its ceiling fails the gate.
 # `python3 tools/size_check.py write` lowers every ceiling to today's size; a ceiling rises only by `write --raise NAME`, in a diff that says why.
 # measure	ceiling	what it counts
-rulebook_octets	27761	CLAUDE.md, README.md and, while they stood, AGENTS.md and CONSTRUCTION_STATE.md
+rulebook_octets	28706	CLAUDE.md, README.md and, while they stood, AGENTS.md and CONSTRUCTION_STATE.md
 tools_files	46	tracked files under tools/
 tools_lines	8382	every tracked line under tools/
-guides_octets	227691	docs/ outside docs/atlas
+guides_octets	229922	docs/ outside docs/atlas
 atlas_rows	4524	lines of docs/atlas/*.tsv
 records_files	2	tracked files under research/records
 research_octets	14545	everything tracked under research/
 lean_lines	766917	lines of lean/**/*.lean
-library_lines	15622	every tracked line under src/, programs/ and reference/, and the Makefile
+library_lines	16095	every tracked line under src/, programs/ and reference/, and the Makefile
 library_literals	12	written numbers other than nought and one in src/ (comments and strings aside): sizes come from need or the medium
 library_fixed_words	1	fixed-width word types (u32, u64, uintN_t) named in src/: a number is not a word of bits
 library_signed_types	8	signed types named in src/, unsigned ones aside

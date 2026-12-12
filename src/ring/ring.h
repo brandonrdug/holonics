@@ -54,10 +54,14 @@ typedef struct {
     size_t *count;        /* by (phase, the kept rings' place, kind) */
 } Tried;
 
+typedef struct { size_t *sym, *n, len, cap; } Named; /* symbols that are none of the rings' kinds, and how often each */
+
 typedef struct {
     size_t held;          /* the turns it holds */
     size_t *held_at;      /* and how many at each place of the rings above */
     size_t weight, moves; /* what it is given before a turn: a mantissa, and how many quarter spans it has been moved up */
+    Named before, after;  /* the symbols its turns began after, and those that followed them at once (names) */
+    size_t then;          /* and how many of its turns she heard a pixel follow at once */
 } Figure;
 
 typedef struct {
@@ -111,6 +115,13 @@ typedef struct {
     bool knows;
     size_t *k_place, *k_context, *kf_place, *kf_context, kf_cap;
     size_t *live, live_cap, *q, q_cap, saying;
+    /* Names: the symbol heard last where it was none of the rings' kinds, the figure the turn just closed joined (or she just
+     * said), the symbol the turn being heard began after (NONE: none); what each figure scored the turn that closed; and by
+     * such symbol, how often it was heard and how often a whole turn began right after it. */
+    size_t other, closed, began;
+    bool heard_close;            /* the turn that closed was heard, not said */
+    size_t *ended, ended_n, ended_cap;
+    size_t *o_seen, *o_began, o_cap, others, cut; /* and how many such symbols were heard, and how many cut a turn short */
 } Rings;
 
 void rings_init(Rings *r, size_t kinds, Simplex *mouth, Card *card); /* card NULL: the processor stands in */
@@ -134,10 +145,29 @@ size_t rings_write(Rings *r, size_t *out);
  * turns the rings and steps the weights and nothing is counted; one figure is held for a turn she says, picked by the rings'
  * mouth when she begins and at each carry, as when the rings write. A new prompt deals the figures afresh and leaves the rings
  * where they stand: a ring has no first place to go back to. The counts are mirrored on the cores as each turn joins its figure,
- * so it says beside a card as beside the processor standing in. */
+ * so it says beside a card as beside the processor standing in.
+ *
+ * Names. A symbol that is none of the rings' kinds does not turn them. It rests the kept ones: a raster comes as pixels on end,
+ * and what follows such a symbol begins a turn at its first place, a turn cut short let go (so a ring's phase, which has no first
+ * place of its own, takes one from the text beside the raster). And it is heard: each figure counts the symbol its turns began
+ * after and the symbol that followed them at once, and each such symbol how often a turn began after it. A symbol heard just
+ * before a turn deals the figures by the turns that began after it. When a turn she heard has closed, every figure says which
+ * symbols follow by what it scored of the whole turn, and a pixel only as often as one followed; when she said the turn, the
+ * figure she held says it. After a symbol that is no pixel the rings say a pixel as often as a turn began after it. The state
+ * says which of the three sayings it is (0 inside a turn, 1 after one, 2 after another symbol), a tube each. */
 Knower rings_knower(Rings *r);
 void rings_follow(Rings *r, size_t sym);
 void rings_rest(Rings *r);
+void rings_other(Rings *r, size_t sym, bool learns); /* a symbol that is none of the rings' kinds, heard (learns) or her own */
+
+/* The rings' second saying, a knower of its own told after rings_knower: whether one of the rings' kinds may come next or another
+ * symbol, as a tilt for the door, nought for the kind of symbol that cannot come where she stands and one for the other. Which
+ * pixel and which name are matters of degree and are lent as shares; that a name comes when a turn has closed, and none inside
+ * a turn, is not. It forbids only what her counts have never seen: another symbol inside a turn where none ever cut one short;
+ * a pixel after a turn where none ever followed a turn of any figure that could be it, or another symbol where none did; a
+ * pixel after a symbol no turn began after, or another symbol after one a turn always began after. Else it says nothing. It
+ * hears nothing itself: the rings it speaks for are heard as the knower before it. */
+Knower rings_gate(Rings *r);
 
 /* ---- counters ------------------------------------------------------------------------------------------------------------ */
 

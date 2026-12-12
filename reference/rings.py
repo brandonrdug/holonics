@@ -228,17 +228,25 @@ class Rings:
         self.n2, self.n3, self.held, self.held_at = [], [], [], []
         self.turn_heard, self.whole = [], False
         self.code = self.ground_code = self.scored = 0
+        self.before, self.after, self.then, self.seen_other, self.began_after = {}, [], [], {}, {}   # names (below)
+        self.other = self.closed = self.began = self.ended = None
+        self.cut = 0
         self.deal()
 
     def deal(self):
         """What each figure is given before a turn: its share of the turns held at this place of the rings above, and below
-        that its share of all turns, a figure not yet founded counted as one turn."""
+        that its share of all turns, a figure not yet founded counted as one turn. A symbol that is none of the rings' kinds,
+        heard just before the turn, deals them again (names, below)."""
         total, u = sum(self.held), self.upper_place()
         low, fresh = [(h << FRACTION) // (total + 1) for h in self.held], ONE // (total + 1)
         at = [h[u] for h in self.held_at]
         n, seen = sum(at), sum(1 for a in at if a)
         if n:
             low, fresh = [((a << FRACTION) + seen * b) // (n + seen) for a, b in zip(at, low)], seen * fresh // (n + seen)
+        began = self.before.get(self.other) if self.other is not None else None
+        if began:   # and above both, its share of the turns that began after the symbol just heard, where that was no kind of hers
+            n, seen = sum(began.values()), len(began)
+            low, fresh = [((began.get(c, 0) << FRACTION) + seen * b) // (n + seen) for c, b in enumerate(low)], seen * fresh // (n + seen)
         self.weight = [[min(max(w, 1), ONE - 1) << HALF, 0] for w in low]
         self.fresh = [min(max(fresh, 1), ONE - 1) << HALF, 0]
         self.live, self.live_fresh = [list(w) for w in self.weight], list(self.fresh)   # the weights as the turn is heard or said
@@ -277,6 +285,7 @@ class Rings:
     def close(self):
         """It joins the figure that scored it best, or founds one where none beat the ground."""
         K, c = self.kinds, len(self.held)
+        self.ended = [list(w) for w in self.weight]   # what each figure scored the whole turn: they name it together (names)
         for i, w in enumerate(self.weight):
             if above(w, self.weight[c]) if c < len(self.held) else not above(self.fresh, w):
                 c = i
@@ -285,6 +294,8 @@ class Rings:
             self.n3.append([0] * (self.n_places * self.contexts * K))
             self.held.append(0)
             self.held_at.append([0] * self.upper_places())
+            self.after.append({})
+            self.then.append(0)
         self.held[c] += 1
         self.held_at[c][self.upper_place()] += 1
         for p, k, y in self.turn_heard:
@@ -293,13 +304,37 @@ class Rings:
             self.n2[c][p * K + y] += 1
             self.n3[c][(p * self.contexts + k) * K + y] += 1
         self.turn_heard = []
+        if self.began is not None:   # the turn began after a symbol that was none of the rings' kinds
+            self.before.setdefault(self.began, {})[c] = self.before.get(self.began, {}).get(c, 0) + 1
+            self.began_after[self.began] = self.began_after.get(self.began, 0) + 1
+        self.closed = c
 
     # ---- as a knower of a medium's symbols ---------------------------------------------------------------------------------
     # The figures score a whole turn at its carry (score), each symbol by the weights the symbols before it left. The same
     # weights kept as the turn is heard are what the figures know before each symbol comes: their mixture's share of every
     # kind at this place is the rings' saying. It is a share of its own and no tilt (beside): the figures' shares already
     # count the symbol before, as the medium's contexts do, and a tilt multiplied onto the contexts' flow would count it twice.
+    #
+    # Names. A symbol that is none of the rings' kinds does not turn them. It rests them: a raster comes as pixels on end,
+    # and what follows such a symbol begins a turn at its first place (so a ring's phase, which has no first place of its
+    # own, takes one from the text beside the raster). And it is heard. Each figure counts the symbol its turns began after and the symbol that followed them at once, and each
+    # such symbol how often a turn began after it. So a symbol heard just before a turn deals the figures by the turns that
+    # began after it; when a turn has closed, the figure it joined says which symbols follow, and a pixel only as often as
+    # one followed its turns; and after a symbol that is no pixel the rings say a pixel as often as a turn began after it.
     beside = True
+
+    def other_heard(self, s, learns):
+        """A symbol that is none of the rings' kinds, heard (learns) or her own: counted where it follows a turn. It rests
+        the rings: what comes after it begins a turn at its first place, a turn cut short let go, and the figures are dealt
+        by it."""
+        if learns:
+            self.seen_other[s] = self.seen_other.get(s, 0) + 1
+            self.cut += bool(self.place())         # it cut a turn short
+            if self.closed is not None and self.ended is not None:
+                self.after[self.closed][s] = self.after[self.closed].get(s, 0) + 1
+        self.other, self.closed, self.saying = s, None, None
+        self.at, self.turn_heard, self.whole = [0] * len(self.at), [], bool(self.period)
+        self.deal()
 
     def mix(self):
         """The figures' mixture at the place she is at, by what each has scored of the turn so far: its drive for every kind,
@@ -321,8 +356,9 @@ class Rings:
             self.live_fresh = stepped(self.live_fresh, pg[y])
 
     def says(self):
-        """As a knower: each kind's share under the figures at this place, to 2^-16; nothing of a symbol past the kinds.
-        Nothing at all before a ring is kept and a figure founded."""
+        """As a knower: each kind's share under the figures at this place, to 2^-16, and where a turn has just closed the
+        shares of the symbols that follow its figure (names, above); the state says which of the three it is. Nothing at
+        all before a ring is kept and a figure founded."""
         if not (self.period and self.held):
             return None
         drive, q, _ = self.mix()
@@ -332,30 +368,103 @@ class Rings:
         down = max(total.bit_length() - (PLACES - FRACTION), 0)   # the drives moved down until one times 2^16 holds in a span
         for x in range(self.kinds):
             tilt.append(((drive[x] >> down) << FRACTION) // ((total >> down) or 1))
-        return (lambda sym: tilt[sym] if sym < self.kinds else 0), 0
+        names, state = {}, 0
+        if self.closed is not None:                # a turn has just closed: the symbols that followed its figure's turns, and a
+            names = self.naming()                  # pixel as often as one followed them
+            if names:
+                followed = sum(names.values())
+                tilt, state = [t * (ONE - followed) // ONE if followed < ONE else 0 for t in tilt], 1
+        elif self.other is not None and not self.place():   # a symbol that is no pixel: a turn begins as often as one did after it
+            tilt, state = [t * self.began_after.get(self.other, 0) // self.seen_other.get(self.other, 1) for t in tilt], 2
+        return (lambda sym: tilt[sym] if sym < self.kinds else names.get(sym, 0)), state
+
+    def naming(self):
+        """The shares of the symbols that follow the turn just closed, to 2^-16. One she said had one figure; one she heard,
+        every figure by what it scored the whole turn."""
+        if not self.ended:
+            given = {self.closed: ONE}
+        else:
+            low = min(e for _, e in self.ended)
+            given = {c: aligned(m, e - low) for c, (m, e) in enumerate(self.ended)}
+            down = max(max(given.values()).bit_length() - HALF, 0)
+            given = {c: a >> down for c, a in given.items() if a >> down}
+        whole, names = 0, {}
+        for c, a in given.items():
+            met = sum(self.after[c].values()) + self.then[c]   # its turns that she heard something follow
+            if met:
+                whole += a
+                for sym, n in self.after[c].items():
+                    names[sym] = names.get(sym, 0) + a * n // met
+        return {sym: (n << FRACTION) // whole for sym, n in names.items() if (n << FRACTION) // whole}
+
+    def gate(self):
+        """Whether one of the rings' kinds may come next, or another symbol, as a tilt for the door: nought for a kind of
+        symbol that cannot come where she stands and one for the other. Which pixel and which name are matters of degree and
+        are lent as shares (says); that a name comes when a turn has closed, and none inside a turn, is not a matter of
+        degree. It forbids only what her counts have never seen: another symbol inside a turn where none ever cut one short;
+        a pixel after a turn where none ever followed a turn of any figure that could be it, or another symbol where none
+        did; a pixel after a symbol no turn began after, or another symbol after one a turn always began after. Else it says
+        nothing."""
+        if not (self.period and self.held and self.seen_other):
+            return None
+        pixel = None                               # whether a pixel is what cannot come
+        if self.closed is not None:
+            could = [self.closed] if not self.ended else range(len(self.ended))
+            if not any(self.then[c] for c in could) and any(self.after[c] for c in could):
+                pixel = True
+            elif not any(self.after[c] for c in could) and any(self.then[c] for c in could):
+                pixel = False
+            state = 1
+        elif self.other is not None and not self.place():
+            began, seen = self.began_after.get(self.other, 0), self.seen_other.get(self.other, 0)
+            if seen and not began:
+                pixel = True
+            elif seen and began == seen:
+                pixel = False
+            state = 2
+        else:
+            if not self.cut:
+                pixel = False
+            state = 0
+        if pixel is None:
+            return None
+        return (lambda sym: 0 if (sym < self.kinds) == pixel else ONE), state
 
     def follow(self, sym):
         """Her own symbol: the weights step and the rings turn, and nothing is counted. A figure is held for the turn she is
         saying: picked by the mouth's remainder from the weights as they stand, when she begins and at each carry."""
         if sym >= self.kinds:
+            self.other_heard(sym, False)
             return
+        self.other = self.closed = None
         if self.saying is None and self.period and self.held:
             self.saying = self.mouth.pick([aligned(m, e - min(e for _, e in self.live)) for m, e in self.live])
         self.moved(sym)
         if self.turn(sym) == len(self.period) and self.period:
+            said = self.saying
             self.turn_above()
             self.whole = True
             self.deal()
             self.saying = self.mouth.pick([m >> HALF for m, _ in self.weight]) if self.held else None
+            self.closed, self.ended = said, None   # the figure she has just said: its name may follow
 
     def rest(self):
         """A new prompt: the figures are dealt afresh. The rings keep their places, for a ring has no first place to go back
         to: its phase is the count of what it has heard and said. The turn already begun is not a whole one to learn."""
         self.whole, self.turn_heard, self.saying = False, [], None
+        self.other = self.closed = self.began = None
         self.deal()
 
     def hear(self, sym):
         K, places = self.kinds, self.n_places
+        if sym >= K:
+            self.other_heard(sym, True)
+            return
+        if self.period and not self.place():
+            self.began = self.other                # a turn begins: after the symbol just heard, where that was no kind of hers
+        if self.closed is not None and self.ended is not None:
+            self.then[self.closed] += 1            # a pixel followed the turn she heard at once
+        self.other = self.closed = None
         self.moved(sym)
         self.saying = None
         p, k = self.place(), self.context()
@@ -399,6 +508,26 @@ class Rings:
         self.turn_above()
         self.deal()
         return out
+
+
+class Gate:
+    """The rings' second saying as a knower of its own (Rings.gate): a tilt, where the first is a share. It hears nothing
+    itself; the rings it speaks for are heard as the knower before it."""
+
+    def __init__(self, rings):
+        self.rings = rings
+
+    def says(self):
+        return self.rings.gate()
+
+    def hear(self, sym):
+        pass
+
+    def follow(self, sym):
+        pass
+
+    def rest(self):
+        pass
 
 
 class Counters:
@@ -1032,6 +1161,18 @@ def beside(reps):
     return out, said, held
 
 
+def named(squares):
+    """The squares with names, a line each: a symbol for the square's figure (2 a box, 3 a bar, 4 a slope), the square, the
+    same symbol again and a line's end (5); none of the four is a kind of the rings'. Returns the stream, and each square
+    with its name."""
+    seq, out, each = world_of(squares), [], []
+    for s in range(squares):
+        name, square = 2 + ones(s) % 3, seq[s * SIDE * SIDE:(s + 1) * SIDE * SIDE]
+        out += [name] + square + [name, 5]
+        each.append((name, square))
+    return out, each
+
+
 def strayed(n):
     """The nested stream with strays: past every thousand symbols an opener that is never closed, and past every fourth
     thousand a closer with nothing of its own to close. With each symbol, whether the stream's own brackets are all closed."""
@@ -1084,11 +1225,15 @@ def ones(n):
 
 
 def world():
+    return world_of(SQUARES)
+
+
+def world_of(squares):
     """Squares of SIDE by SIDE lit-or-not places, one of three figures each (a box, a bar, a slope), the bar and the slope
     moved a place aside in some squares and a place in 29 turned over. Which figure and whether aside go by the ones among a
     count's binary places, which follow no period."""
     out = []
-    for s in range(SQUARES):
+    for s in range(squares):
         figure, aside = ones(s) % 3, ones(3 * s + 1) % 2
         for r in range(SIDE):
             for c in range(SIDE):
@@ -1144,6 +1289,32 @@ def main():
     said = [[h.say() for _ in range(r.places())] for _ in range(8)]   # eight squares on end, as the rings alone wrote theirs
     print("sight said=%s" % " ".join("".join("%02x" % sum(w[row * SIDE + c] << (SIDE - 1 - c) for c in range(SIDE)) for row in range(side)) for w in said))
     print("sight nearest=%s" % ",".join(str(min(sum(a != b for a, b in zip(w, hd)) for hd in heard)) for w in said))
+    # Text and sight as one stream: the squares each with its figure's name before it and after. Asked for a figure by its
+    # name she says a square and then names what she said; shown a square she never heard she names it.
+    stream, each = named(SQUARES + 16)
+    h, r = Holarchy(1), Rings(2, Medium())
+    h.knowers = [r, Gate(r)]
+    for y in stream[:SQUARES * (SIDE * SIDE + 3)]:
+        h.hear(y)
+    print("names heard=%d figures=%d began=%s followed=%s" % (
+        SQUARES * (SIDE * SIDE + 3), len(r.held), ",".join("%d:%d" % (s, n) for s, n in sorted(r.began_after.items())),
+        ",".join("/".join("%d:%d" % (s, n) for s, n in sorted(a.items())) for a in r.after)))
+    drawn = []
+    for name in (2, 3, 4, 2, 3, 4):   # a line begun with a name: the square she says, and the symbol she says after it
+        h.reset()
+        h.hear(5)
+        h.hear(name)
+        drawn.append(([h.say() for _ in range(r.places())], h.say(), name))
+    print("names asked=%s" % " ".join("%d:%s:%s" % (name, "".join("%02x" % sum(w[row * SIDE + c] << (SIDE - 1 - c) for c in range(SIDE)) for row in range(side)), after)
+                                    for w, after, name in drawn))
+    print("names asked nearest of its name=%s" % ",".join(str(min(sum(a != b for a, b in zip(w, sq)) for nm, sq in each[:SQUARES] if nm == name)) for w, after, name in drawn))
+    right = 0
+    for name, square in each[SQUARES:]:   # a square she never heard, with no name before it: the symbol she says after it
+        h.reset()
+        for y in [5] + square:
+            h.hear(y)
+        right += h.say() == name
+    print("names shown right=%d/%d" % (right, len(each) - SQUARES))
     c = Counters(8)
     for y in nested(8000):   # short of a doubling, so the tables hold what was counted since the last
         c.hear(y)
