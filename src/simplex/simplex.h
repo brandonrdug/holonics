@@ -386,9 +386,9 @@ void simplex_flow(Simplex *s);
 /* The most that flow gives one port, of the ports each active context holds most counts for: what a step leaves as its
  * certainty, with nothing moved. */
 size_t simplex_most(Simplex *s);
-/* What the contexts above the ground expect: each active context's shares of the wave as it stands, what is lent or told met
- * first as when it flows; a port once, in the ports' order, into *port and *share (the medium's room, good until it is asked
- * again). Returns how many. Nothing moves. On the cores. */
+/* What is expected above the ground: the shares of the wave as it stands that what is lent or told gives, met first as when it
+ * flows, and each active context's; a port once, in the ports' order, into *port and *share (the medium's room, good until it
+ * is asked again). Returns how many. Nothing moves. On the cores. */
 size_t simplex_expected(Simplex *s, const size_t **port, const size_t **share);
 
 /* The mouth: one map on her carried remainder x, crossed one way to write and the other to hear. The drives are laid end to end

@@ -192,6 +192,27 @@ ends at its first gap longer than the places squared, and a pair at the first st
 it ends as quickly where a school lies beside prose and code: in such a world no try is kept. The bound has to become a
 cost, a try kept by what it foretold less what it got wrong. And a product of longer numbers is not a step along a line.
 
+**Kinds.** A context has to be heard itself to say anything, so the medium has no nearness between contexts: after "the
+alpha sat", "the beta sat" and "the alpha jumps" it gives "jumps" nothing after "the beta". A kind
+([`src/kind`](../src/kind/kind.h)) is a class of a level's units that stand where one another stand: what comes before and
+after them is one table and not a table each. Neither the kinds nor their number is told. The units are dealt into K kinds
+by exchange (the commonest K − 1 a kind each and the rest one; each unit heard twice or more moved to the kind that leaves
+the kinds' order cheapest, Σ n lg n over the cells of the table of which kind followed which, less the same over its rows
+and columns), and K doubles while what the kinds' order and each kind's members take to say falls, said one by one in
+lg of factorials; the K that says it in fewest places is kept. On a small world of sentences it tries 1, 2, 4, 8 and keeps
+the grammar's own classes. A kind says which sort of unit comes; which one of the sort is mostly one of its last. So each
+kind keeps a ring of its last distinct members and counts from which place of the ring each member came, or that it was
+new; a medium of its own hears the kinds as symbols, the kinds' path; and what the path and the rings expect is each ring
+member's share, the flow of its kind by the share of its place. That is a second path beside the level's own contexts,
+lent to its wave as a junction with a tube. It is a second path and not another way to write the stream: on 8 MB of prose
+as words, one small context model run every way, the words take 7.78 bits each, kinds and places in their stead 8.16, and
+the words with kinds and places beside them 7.27 (kinds with each member's share of its kind in place of its ring: 7.45).
+Over her own units, which are words and pieces of words, she keeps 128 kinds after 2 MB of prose and 256 after 8 MB, among
+them nouns (`government term system file package error solution problem`), verbs (`change install detect need start limit
+execute check fix`), endings (`tion ion ture ence sion`) and nouns that end a sentence (`government. energy. device.`),
+and level 1 spends 1.2% fewer bits on the units it knew in every tenth of the 8 MB, the junction's tube holding a fifth of
+its wave. The letters do not yet gain: a ring member's share of level 1's wave is too small for level 1 to lend down.
+
 **Knowers, and one door.** The medium's state is the nearest past. A ring's phase, a figure, a hold's class, the word of what
 is open and the place a sum stands at are each a state the nearest past cannot hold. The symbols act on it, by turning it,
 setting and holding it, stepping it, or opening and closing it, and it has a table of what followed it. That is one kind of
@@ -243,6 +264,7 @@ same, except that the mouths' deal sets the symbol and nothing returns.
 | Counters | The counter of a Dyck language (a one-counter automaton); bracket matching learned as a balanced pair | Nothing says which symbols are brackets: every pair of kinds is weighed, by its span and then by what its level saves |
 | The counters' word | A pushdown's stack; the polycyclic monoid | The letters are the pairs she kept, and a letter never closed is let go by the odds from how long her own letters last |
 | Steps | A weighted automaton over the integers; a linear code's syndrome, by elimination over a prime field | Which kinds rest and reveal the state is tried over every pair, the steps are solved from what she hears, and a try is kept by what it foretold |
+| Kinds | A class-based n-gram model (Brown and others, 1992) by exchange (Kneser and Ney, 1993); its emission a move-to-front cache within each class | The number of classes is the doubling at which the description is least; the classes' order is heard by the same medium; the second path's weight is a tube |
 | Knowers and the door | A product of experts (Hinton, 1999) with its exponent replaced by an interpolation weight learned online; logarithmic opinion pooling beside deleted interpolation | The expert's share is a junction of the one wave, its weight a tube credited by the world's symbol's returning flow, by the kind of its state |
 | Figures | A mixture of Bernoulli templates over a raster, fitted in one pass with hard assignment, with a causal neighbourhood (Abend, Harley and Kanal, 1965) | The raster is the rings she kept; a class is founded when none beats the ground; a figure reaches the symbol through a junction |
 | Holds | A mixture of unigram topics over fixed blocks, split divisively under a description-length stop, with a Markov chain over the blocks' topics; cache and trigger models (Kuhn and De Mori, 1990; Rosenfeld, 1996) | The block's length and the number of classes are what pays in binary places, and the next class is dealt by the mouth's remainder; a block written draws its class's composition down, as from an urn |

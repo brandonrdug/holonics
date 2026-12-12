@@ -1,0 +1,4 @@
+kinds heard=2400 units=15 kinds=8 places=17676: the | a | . | fox cow son | saw heard met fed | cat bird king dog aunt
+kinds after 'the': king:600 cat:399
+kinds after 'the cat': fed:856 met:143
+kinds after 'the cat saw a': cow:1000

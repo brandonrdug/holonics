@@ -145,12 +145,21 @@ This section is the one place the state is kept; it is rewritten in place.
   reads are needed and are not enough: four times they passed what the ear did not, and a read of bare tones I leaned on
   finds them in the world's own speech from 1 to 31 frames in 100 by the speaker. No word is claimed; this form has not
   been heard. Twin: a mixed-excitation linear-predictive vocoder with a speaker state and a context model over its codes.
-- **No nearness between contexts.** After "the alpha sat", "the beta sat" (20 times each) and "the alpha jumps" (5) she gives
-  "jumps" none in 1,000 after "the beta ". Interior modes (each context joins the mode whose futures agree with its own, and the
-  mode's junction follows its own) gave it 31, and nothing on real text at either level, so they are not in the medium. Her own
-  table law answers it: what followed "the beta" takes 13.4 places to say in a row of its own and 7.7 in the row of its kind,
-  so it should share its kind's row, which gives "jumps" 0.12. She has no kinds of units. In scratch, moving each word to the
-  kind that most shortens the description finds names, places, verbs and numbers as kinds on 16 MB of prose. Not built.
+- **Kinds** ([`src/kind`](src/kind/kind.h)). She had no nearness between contexts: after "the alpha sat", "the beta sat"
+  (20 times each) and "the alpha jumps" (5) she gives "jumps" none in 1,000 after "the beta ". (Interior modes, each context
+  joining the mode whose futures agree with its own, gave it 31 and nothing on real text, so they are not in the medium.) A
+  kind is a class of units that stand where one another stand. Neither the kinds nor their number is told: units are dealt
+  into kinds by exchange, and the number of kinds doubles while what the kinds' order and their members' names take to say
+  falls. Each kind keeps a ring of its last members; a medium of its own hears the kinds; and what that path and the rings
+  expect is lent to level 1's wave as a second path. Beside the words it pays and in their place it costs: on 8 MB of
+  prose as words, one small model run each way, the words take 7.78 bits each, kinds and places in their stead 8.16, the
+  words with kinds and places beside them 7.27. Over her own units at 8 MB she keeps 256 kinds (128 at 2 MB), some plain
+  to the eye (`government term system file package error solution problem`; `change install detect need start limit
+  execute check fix`; `tion ion ture ence sion`; `government. energy. device. example. file.`), and level 1 spends 1.2%
+  fewer bits on the units it knew, tenth after tenth; the second path's tube holds a fifth of its wave. None of it reaches
+  the letters yet: with level 1 lending ahead they spend 1,944 millibits at 2 MB with kinds and 1,942 without, for a
+  ring member's share is too small to be passed down. So nothing she writes has changed, no name comes back, and the
+  alpha and beta are not asked again. It hears at a quarter of the speed, at her place, on the cores.
 - **The formal library** (2,022 Lean files, 766,917 lines, no `sorry`) proves no open problem; of 177 of its strongest theorems
   on the machine's mechanisms, 25 carry an argument of their own.
 - **The tree was cut on December 6**; what left is listed in [research/README](research/README.md).
