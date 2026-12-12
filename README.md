@@ -110,7 +110,8 @@ This section is the one place the state is kept; it is rewritten in place.
   what it claims before its tube has learned ([`simplex_lend_share`](src/simplex/simplex.h)): its masses are parts of the
   wave and were read as counts, so an unlearned share of a hundredth was held nearly whole, and she began a raster after
   any digit and closed 110 rows. With the world's last 400,000 octets heard at one place, the knowers telling (`tail=`),
-  148 rows, 120 of 160 and 380 of 500.
+  148 rows, 120 of 160 and 380 of 500. With 32 MB of prose in place of 8, 37.3 MB: 201 seconds, the unsaid sums and
+  differences 200 of 200, 148 rows closed and none broken, 122 of 160 and 373 of 500.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost
