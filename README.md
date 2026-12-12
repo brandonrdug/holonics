@@ -126,6 +126,12 @@ This section is the one place the state is kept; it is rewritten in place.
   four samples, the world's own count of what a word tells the next. Read whole that one is no better. Where the square
   says a thing twice it changes its subject, neither holds a sentence, and of 240 open rows of code it closes 119 where
   the square closes 130. None is kept. A read that matches the world is not her writing well.
+- **A junction that multiplies was measured and not built.** Every second path enters her wave as a share taken in turn
+  before the contexts. Beside her own machine, in scratch, each lent junction's saying was made a tilt multiplied onto the
+  contexts' flow. With every exponent one it doubles her bits (4.33 a letter against 2.06 over 4 MB): her last 4, 16 and
+  64 units say one thing three times and a product counts it three times. With exponents learned as she hears, it takes
+  0.6% fewer bits than she does (her lendings as built are worth 1.5% over none). Her contexts' own junctions multiplied
+  the same way take 0.6% fewer. Twin: the logistic mixing of PAQ7 and after.
 - **Level 1 lends down what it expects** ([`simplex_expected`](src/simplex/simplex.h)): the units its contexts give as much
   as one part in 2^8 of its wave, each with its share, lent to the letters as her last units are. Heard so as one place
   on one core, 32 MB take 0.20% fewer bits a letter, 0.4% in the first third and next to nothing in the last, at two
