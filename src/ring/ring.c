@@ -917,7 +917,7 @@ static void try_dies(Steps *s, Try *t) {
     if (t->dead) return;
     for (size_t j = 0; j < t->n_labels; j++) free(t->label[j]);
     for (size_t r = 0; r < t->n_rows; r++) vector_free(&t->row[r]);
-    free(t->label), free(t->label_n), free(t->row), free(t->asked), free(t->answer), free(t->digit);
+    free(t->label), free(t->label_n), free(t->row), free(t->asked), free(t->answer), free(t->digit), free(t->worth);
     size_t rest = t->rest, reveal = t->reveal, mark = t->mark, read = t->read;
     *t = (Try){.rest = rest, .reveal = reveal, .mark = mark, .read = read, .dead = true};
     s->n_dead++, s->pair[rest * s->kinds + reveal].live--;
@@ -1154,6 +1154,55 @@ static void stretch_heard(Steps *s, size_t z, const size_t *seg, size_t n) {
     }
 }
 
+/* Whether a try foretells the label of a stretch heard (its passage, the reveal at its first place): its equations bring the
+ * history before the reveal to it. */
+static bool foretells(Steps *s, size_t which, const Passage *p) {
+    Try *t = &s->tries[which];
+    size_t i = 0;
+    while (i < p->n && p->sym[i] != t->reveal) i++;
+    if (i == p->n) return false;
+    if (t->read == READ_PRODUCT) {
+        size_t num = numerals(s, t->rest, t->reveal), q = 0, a, b, c;
+        while (q < i && p->sym[q] != t->mark) q++;
+        if (num == NONE || q == i) return false;
+        const Try *nt = &s->tries[num];
+        return value(s, nt, p->sym, q, &a) && value(s, nt, p->sym + q + 1, i - q - 1, &b) && value(s, nt, p->sym + i + 1, p->n - i - 1, &c) &&
+               hold_product(a, b, "a product") == c;
+    }
+    Vector history; /* its equations bring the history to the label, as when it learned it */
+    bool holds = history_of(s, p->sym, i, t->mark, &history), said = false;
+    if (holds) {
+        size_t j = 0, n = p->n - i - 1;
+        while (j < t->n_labels && !(t->label_n[j] == n && !memcmp(t->label[j], p->sym + i + 1, n * sizeof *p->sym))) j++;
+        label_less(s, t, p->sym + i + 1, n, j, &history), reduced(t, &history), said = !history.n;
+    }
+    vector_free(&history);
+    return said;
+}
+
+/* A reading with a turn is kept once: only for what it foretells that the readings of its rest, reveal and mark kept by their
+ * places (plain, or with a turn) do not. A reading whose turn never changes what it foretells is the plain reading again. */
+static bool adds(Steps *s, const Reveals *pair, size_t which) {
+    const Try *t = &s->tries[which];
+    if (t->read < READ_TURNED) return true;
+    bool any = false;
+    for (size_t q = 0; q < pair->n_tries; q++) {
+        const Try *u = &s->tries[pair->tries[q]];
+        any |= u->mark == t->mark && u->read >= READ_PLACED && u->kept_at && !u->dead;
+    }
+    if (!any) return true;
+    for (size_t k = 0; k < pair->n_passages; k++) {
+        if (!foretells(s, which, &pair->passage[k])) continue;
+        bool known = false;
+        for (size_t q = 0; q < pair->n_tries && !known; q++) {
+            const Try *u = &s->tries[pair->tries[q]];
+            known = u->mark == t->mark && u->read >= READ_PLACED && u->kept_at && !u->dead && foretells(s, pair->tries[q], &pair->passage[k]);
+        }
+        if (!known) return true;
+    }
+    return false;
+}
+
 void steps_enter(Steps *s, size_t k) {
     if (k >= s->n_place) {
         size_t cap = room_past(k + 1);
@@ -1240,6 +1289,7 @@ void steps_hear(Steps *s, size_t sym) {
                 try_dies(s, t);
                 continue;
             }
+            if (!adds(s, &s->pair[at], s->pair[at].tries[q])) continue;
             t->kept_at = s->heard;
             s->kept = room_for(s->kept, &s->kept_cap, s->n_kept + 1, sizeof *s->kept);
             s->kept[s->n_kept++] = s->pair[at].tries[q];
@@ -1290,8 +1340,60 @@ static bool digits(const Steps *s, Try *t) {
  * at a place worth what its equations say (or, past the places they hold, its worth at the first place times the base as often
  * as it stands further left: a step is rigid), and the label is that number written in the base. False where a kind of the
  * history has no worth, or the number is below nought. */
+static void written_in(const Steps *s, Try *t, size_t number); /* its answer: the frame, then the number in the base */
+
+/* First by the equations alone, for a label as long as one heard: the history less a label of its first kind and noughts, in the
+ * frame, is a number of ones (the step from the nought to the one) below the first kind's place. */
+static bool read_exactly(const Steps *s, Try *t, const Vector *history) {
+    size_t shortest = NONE, longest = 0, n_frame;
+    for (size_t j = 0; j < t->n_labels; j++) {
+        shortest = t->label_n[j] < shortest ? t->label_n[j] : shortest;
+        longest = t->label_n[j] > longest ? t->label_n[j] : longest;
+    }
+    size_t *kinds = nought(longest + 1, sizeof *kinds);
+    n_frame = frame(s, t, t, kinds);
+    Vector left = vector_copy(history), one = {0};
+    reduced(t, &left);
+    vector_add(&one, steps_column(s, 0, LABEL_PLAIN, t->one), 1), vector_add(&one, steps_column(s, 0, LABEL_PLAIN, t->nought), FIELD - 1);
+    reduced(t, &one);
+    bool found = false; /* the label's first kind its own, the rest noughts: what is left of the history a number of ones below */
+    span inverse = one.n ? ring_inverse(one.term[0].val) : 0;
+    for (size_t n = 1, below = 1; one.n && !found && n_frame + n <= longest; n++, below = hold_product(below, t->base, "a place's worth"))
+        for (size_t first = 0; first < s->kinds && !found; first++) {
+            if (t->digit[first] == NONE || (n > 1 && first == t->nought)) continue;
+            kinds[n_frame] = first;
+            for (size_t i = 1; i < n; i++) kinds[n_frame + i] = t->nought;
+            Vector rest = vector_copy(&left);
+            label_less(s, t, kinds, n_frame + n, 0, &rest), reduced(t, &rest);
+            span number = ring_times(vector_at(&rest, one.term[0].col), inverse);
+            vector_take(&rest, number, &one);
+            if (!rest.n && number < below) written_in(s, t, hold_sum(hold_product(t->digit[first], below, "a worth"), (size_t)number, "a worth")), found = true;
+            vector_free(&rest);
+        }
+    vector_free(&left), vector_free(&one), free(kinds);
+    return found;
+}
+
+/* A column's worth over the one's, the step from the nought to the one, forth or back: read once while the equations stand. */
+static size_t worth_kept(const Steps *s, Try *t, size_t col, bool back) {
+    if (t->worth_rows != t->n_rows + 1) t->n_worth = 0, t->worth_rows = t->n_rows + 1;
+    size_t key = (col << 1) + back, lo = 0, hi = t->n_worth;
+    while (lo < hi) {
+        size_t mid = lo + ((hi - lo) >> 1);
+        if (t->worth[mid << 1] < key) lo = mid + 1;
+        else hi = mid;
+    }
+    if (lo < t->n_worth && t->worth[lo << 1] == key) return t->worth[(lo << 1) + 1];
+    size_t w = worth_of(s, t, col, steps_column(s, 0, LABEL_PLAIN, t->one), steps_column(s, 0, LABEL_PLAIN, t->nought), back);
+    t->worth = room_for(t->worth, &t->worth_cap, (t->n_worth + 1) << 1, sizeof *t->worth);
+    memmove(t->worth + ((lo + 1) << 1), t->worth + (lo << 1), ((t->n_worth - lo) << 1) * sizeof *t->worth);
+    t->worth[lo << 1] = key, t->worth[(lo << 1) + 1] = w, t->n_worth++;
+    return w;
+}
+
 static bool read_off(const Steps *s, Try *t, const Vector *history) {
-    size_t K = s->kinds, one = steps_column(s, 0, LABEL_PLAIN, t->one), nil = steps_column(s, 0, LABEL_PLAIN, t->nought), up = 0, down = 0;
+    if (read_exactly(s, t, history)) return true;
+    size_t K = s->kinds, up = 0, down = 0;
     for (size_t i = 0; i < history->n; i++) {
         size_t col = history->term[i].col, kind = col % K, seg = col / K % STEP_SEGMENTS, pos = col / K / STEP_SEGMENTS, w = NONE, scale = 1;
         bool back = false;
@@ -1300,8 +1402,8 @@ static bool read_off(const Steps *s, Try *t, const Vector *history) {
                 scale = 1;
                 for (size_t q = 0; q < pos; q++) scale = hold_product(scale, t->base, "a place's worth");
             }
-            w = worth_of(s, t, steps_column(s, at, seg, kind), one, nil, false);
-            if (w == NONE) w = worth_of(s, t, steps_column(s, at, seg, kind), one, nil, true), back = w != NONE;
+            w = worth_kept(s, t, steps_column(s, at, seg, kind), false);
+            if (w == NONE) w = worth_kept(s, t, steps_column(s, at, seg, kind), true), back = w != NONE;
         }
         if (w == NONE) return false;
         size_t v = hold_product(hold_product(w, scale, "a worth"), (size_t)history->term[i].val, "a worth");
@@ -1309,16 +1411,22 @@ static bool read_off(const Steps *s, Try *t, const Vector *history) {
         else up = hold_sum(up, v, "a worth");
     }
     if (down > up) return false;
-    size_t total = up - down, n = 0, *rev = nought(SPAN_PLACES + 1, sizeof *rev);
-    do { /* the number written in the base, the last place first */
-        size_t d = total % t->base, k = 0;
-        while (k < K && t->digit[k] != d) k++;
-        rev[n++] = k, total /= t->base;
-    } while (total);
-    t->answer = room_for(t->answer, &t->answer_cap, n + 1, sizeof *t->answer), t->n_answer = n;
-    for (size_t i = 0; i < n; i++) t->answer[i] = rev[n - 1 - i];
-    free(rev);
+    written_in(s, t, up - down);
     return true;
+}
+
+static void written_in(const Steps *s, Try *t, size_t number) {
+    size_t n = 0, shortest = NONE, *rev = nought(SPAN_PLACES + 1, sizeof *rev);
+    do { /* the number written in the base, the last place first */
+        size_t d = number % t->base, k = 0;
+        while (k < s->kinds && t->digit[k] != d) k++;
+        rev[n++] = k, number /= t->base;
+    } while (number);
+    for (size_t j = 0; j < t->n_labels; j++) shortest = t->label_n[j] < shortest ? t->label_n[j] : shortest;
+    t->answer = room_for(t->answer, &t->answer_cap, n + (shortest != NONE ? shortest : 0) + 1, sizeof *t->answer);
+    t->n_answer = frame(s, t, t, t->answer); /* in the kinds every label it heard begins with, then the number */
+    for (size_t i = 0; i < n; i++) t->answer[t->n_answer++] = rev[n - 1 - i];
+    free(rev);
 }
 
 /* The label whose steps are the history's, into the try's answer: one heard, or where labels are read by their places one read

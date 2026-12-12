@@ -329,6 +329,8 @@ typedef struct {
     size_t n_rows, rows_cap;
     size_t foretold, kept_at;
     size_t *asked, n_asked, asked_cap, *answer, n_answer, answer_cap; /* the history last named, and its label */
+    size_t *worth, n_worth, worth_cap, worth_rows; /* the worths read off its columns as they stood at worth_rows (one on): (column
+                                                    * and way, worth) pairs in order */
     size_t digit_rows, nought, one, base, *digit; /* a placed reading's numerals as its equations gave them when they were
                                                     * digit_rows (one on; nought: not found): by kind, the worth of a kind its
                                                     * labels end in (NONE for another), the nought, the one and the base */
