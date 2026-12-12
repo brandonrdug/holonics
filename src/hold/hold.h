@@ -141,6 +141,7 @@ void hold_ratio(const Hold *h, size_t c, size_t sym, size_t *num, size_t *den);
  * lesser of the class's share and the ground's, times the stretch. Spent, a unit the class favours falls to the ground's share
  * and one it shuns keeps its own; a symbol paying for no share of its own is drawn from the rest and keeps its tilt. */
 size_t hold_bag(const Hold *h, size_t c, size_t sym, size_t drawn);
+bool hold_pays(const Hold *h, size_t c, size_t sym); /* whether the symbol has a share of its own in class c */
 
 /* The class that scores the n units heard last best above the ground (the first of the best). */
 size_t hold_begin(const Hold *h, const size_t *recent, size_t n);

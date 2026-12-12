@@ -71,6 +71,7 @@ class Lent:
     def __init__(self, tube):
         self.mass, self.tube, self.held, self.share = {}, tube, 0, {}
         self.flowed, self.then = {}, []     # told (Medium.tell): the flow it was told, and what each junction told before it held then
+        self.least = None                   # told whole: the least tilt said, to 2^-16 (it then holds what its tilt moves)
 
     def share_at(self, held, p):
         """Its share of port p were it holding `held`: the floors of its running sum, as it deals."""
@@ -96,6 +97,11 @@ class Lent:
         while (ht >> hs) >> (PLACES // 2):
             hs += 1
         self.held = wave * (hc >> hs) // (ht >> hs)
+        if self.least is not None:                          # told whole: what the tilt moves over all, B / (the least tilt + B)
+            whole, ws = (self.least << (PLACES // 4)) + t, 0
+            while (whole >> ws) >> (PLACES // 2):
+                ws += 1
+            self.held = wave * (t >> ws) // (whole >> ws)
         while (t >> shift) >> (PLACES // 2):
             shift += 1
         run, dealt = 0, 0
@@ -517,10 +523,13 @@ class Medium:
         best = self.best(flow)
         return flow[best] if best is not None else 0
 
-    def tell(self, k, tilt):
+    def tell(self, k, tilt, whole=False):
         """A knower's saying through the one door: tilt(sym) is its state's share of sym over its share after any state, to 2^-16
         (2^32 at the most). Told junction k is lent for the next moment: each port's mass the flow the wave gives it as it stands,
-        and one place more, by its symbol's tilt less the least tilt said. Its tube learns how far the saying is to be trusted."""
+        and one place more, by its symbol's tilt less the least tilt said. Its tube learns how far the saying is to be trusted.
+        Told whole, the junction holds what its tilt moves over all and not what its tube has learned: the flow is then the
+        contexts' times the tilt exactly. That is for a state that is hers to fix as she says, where the tube's hold is how
+        far the state could be trusted as a guess when she heard."""
         if not self.port_sym:
             return
         quarter, top = PLACES // 4, 1 << (PLACES // 2)
@@ -533,6 +542,7 @@ class Medium:
             self.lend(TOLD + k, mass)
             le = self.lent[TOLD + k]
             le.flowed, le.then = {p: flow[p] for p in le.mass}, then
+            le.least = least if whole else None
             self.told.append(TOLD + k)
 
     def lend(self, j, mass):
@@ -541,6 +551,7 @@ class Medium:
             self.lent_tubes.append({})
         self.meet_tubes()
         self.lent[j].mass = {p: c for p, c in mass.items() if c}
+        self.lent[j].least = None
 
     def add_stretch(self, span):
         """A stretch of the last `span` symbols, on every place's wave, its tube one for all."""

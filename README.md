@@ -138,11 +138,25 @@ This section is the one place the state is kept; it is rewritten in place.
   moved toward the world and her sentences did not. Read whole, it is her last units back at the start of any word,
   whatever the sentence wants (`the main executable form form of different urls are of a problem were considerably the
   main shopping`); she doubles `the the` and `to to` where the world doubles marks. A lending is a share beside the
-  contexts and asks nothing of the sentence. She holds no voice that the read can show: "I" from a hundred words to
-  the next reads 0.02 over four samples, each within a tenth of it (the world 0.5; top down 0.26 in its one sample). The
-  hold's class lent down as its favoured units, the way her last units are, did not carry one (its tube came to hold 3% of
-  the wave and she spent 0.27% more bits a letter): a class favours thousands of units, and the hold chooses among what
-  the contexts allow, which a share beside them cannot.
+  contexts and asks nothing of the sentence. So written she holds no voice that the read can show: "I" from a hundred
+  words to the next reads 0.02 over four samples heard as one place, and 0.07 to 0.22 heard as 4,096 (the world 0.5; top
+  down 0.26 in its one sample). The hold's class lent down as its favoured units, the way her last units are, did not
+  carry one (its tube came to hold 3% of the wave and she spent 0.27% more bits a letter): a class favours thousands of
+  units, and the hold chooses among what the contexts allow, which a share beside them cannot.
+- **A voice from the one writer** ([`holarchy_voice`](src/holarchy/holarchy.h)). The class she holds as she says speaks
+  in letters: for each next letter, its chance under the class over its chance under the ground, counted over the units
+  that go on from the run so far and, as often as the run is a whole unit, over the units that could begin. The class
+  says which unit and the ground says where a unit ends (her units are cut both ways, and a class that had a say in the
+  cut glued her words). It is a tilt through the door, and it is told whole
+  ([`simplex_tell_whole`](src/simplex/simplex.h)): which class she holds as she says is hers to fix, where as she hears
+  it is a guess and a tube's hold is how far the guess has been right. Four samples of 100,000 letters after 32 MB heard as 4,096
+  places, beside four from the same hearing without it: "I" holds from a hundred words to the next 0.29 to 0.43 (0.07 to
+  0.22 without); "you" 0.12 to 0.35 (-0.13 to 0.04); "he" 0.08 to 0.41 (-0.01 to 0.13); her words as whole as without
+  (41 to 47 in 1,000 never heard, for 41 to 49). Read whole she keeps a subject through a passage (`want to use an API
+  call on the server instance is set to an API that I wrote a server in a separate use of it`) and still makes no
+  sentence. She says a letter in a quarter of the time she did, for the saying is formed on the cores. What is open is
+  no guess when she hears, so the counters keep their tube: told whole they close 182 of 240 open rows with none broken,
+  sooner than the world's own text (156).
 - **The mouth's drive is not what her prose lacks.** A mouth met by itself (its flow squared) makes the echo above; over
   four samples a word tells the next by 357 to 412 millibits (the world 269) and 41 to 49 words in 1,000 are ones she never
   heard (109). Driven by its flow alone she writes salad: 130 millibits, and 263 in 1,000 never heard. Three laws between

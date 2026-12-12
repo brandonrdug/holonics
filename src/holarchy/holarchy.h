@@ -125,6 +125,15 @@ typedef struct {
     Kinds kinds;
     size_t *kind_lent, kind_lent_cap;  /* what the kinds lend level 1: (port, share) pairs, then the ports and the shares apart */
     size_t *beside, beside_cap;        /* what a knower lends beside the contexts: the ports, then their masses */
+    /* The class held, told to the letters as she says (holarchy_voice). By node of level 0's runs: the units heard that pass
+     * through its run and that are its run, and under the class held the mass of its paying units through it and the count
+     * of them, and the same for the unit that is its run. */
+    size_t *through, *ended, counted_cap, units;
+    bool voiced, saying, say_began;
+    size_t said_class, said_units, *said_drawn, said_drawn_cap;
+    size_t *cw, *cg, *cwe, *cge, masses_cap, cw_all, cg_all, rest_tilt;
+    size_t *laid, n_laid, laid_cap;    /* the nodes of the units laid */
+    size_t *v_ground, *v_held, v_cap;  /* a saying's room: by symbol */
     bool expects, many;                /* level 1 lends down what it expects; the moment is of many places (nothing is then) */
     Lending ahead;                     /* the units it expects next, their shares on a tree of level 0's runs */
 } Holarchy;
@@ -138,6 +147,17 @@ void holarchy_surfaces(Holarchy *h, Crew *crew, Card *card);
 /* A knower of the bottom level, given before she hears: it hears what her place hears and its sayings are told to the wave. The
  * caller keeps what `self` points at. Where many places are heard at once it hears none of them; the caller gives it the world. */
 void holarchy_know(Holarchy *h, Knower k);
+
+/* The class she holds as she says, as a knower of her letters. Her writer from the top level down tilts level 1's mouth by the
+ * class held, and a unit so dealt is spelled blind; her one writer says a letter a moment, so the class speaks in letters: for
+ * each next letter its chance under the class over its chance under the ground, counted over the units that go on from the run
+ * so far and, as often as the run is a whole unit, over the units that could begin. The class says which unit and the ground
+ * says where a unit ends, for her units are cut both ways and a class that preferred one would glue her words. A unit's mass
+ * under the class is how often it was heard times its bag (hold_bag), drawn down as she says it; at a stretch's end the next
+ * class is dealt (hold_next). It says nothing as she hears, and as she says it is told whole: which class she holds is hers to
+ * fix and no guess for a tube to weigh. Set `voiced` and know it (holarchy_know(h, holarchy_voice(h))). At her place, on the
+ * cores. */
+Knower holarchy_voice(Holarchy *h);
 
 /* One symbol of the world at the bottom level; units closed there go up. */
 void holarchy_hear(Holarchy *h, size_t sym);

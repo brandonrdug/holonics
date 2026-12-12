@@ -332,7 +332,7 @@ static bool with_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     return true;
 }
 
-static Knower with_knower(With *w) { return (Knower){w, with_hears, with_follows, with_rests, with_says, false}; }
+static Knower with_knower(With *w) { return (Knower){w, with_hears, with_follows, with_rests, with_says, false, false}; }
 
 /* The next class of a hold at its stretch's end, as a junction deals (Witten and Bell), tilted by the class held above it. */
 static size_t next_class(const Hold *h, const Hold *above, size_t held, size_t held_above, Simplex *mouth) {
