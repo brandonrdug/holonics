@@ -427,11 +427,13 @@ void simplex_free(Simplex *s) {
         Place *w = &s->waves[p];
         for (size_t k = 0; k < w->n_stretch; k++)
             free(w->stretch[k].ring), free(w->stretch[k].node);
-        for (size_t j = 0; j < w->n_lent; j++) free(w->lent[j].port), free(w->lent[j].mass), free(w->lent[j].before);
+        for (size_t j = 0; j < w->n_lent; j++)
+            free(w->lent[j].port), free(w->lent[j].mass), free(w->lent[j].before), free(w->lent[j].flowed), free(w->lent[j].then);
         free(w->lent), free(w->stretch), free(w->act), free(w->prev), free(w->act_wave);
     }
     for (size_t k = 0; k < s->n_stretch; k++) free(s->stretch[k].ring), free(s->stretch[k].node);
-    for (size_t j = 0; j < s->n_lent; j++) free(s->lent[j].port), free(s->lent[j].mass), free(s->lent[j].before);
+    for (size_t j = 0; j < s->n_lent; j++)
+        free(s->lent[j].port), free(s->lent[j].mass), free(s->lent[j].before), free(s->lent[j].flowed), free(s->lent[j].then);
     free(s->lent), free(s->stretch), free(s->waves), free(s->lent_tubes), free(s->stretch_tubes), free(s->stretch_spans), free(s->changes);
     free(s->told);
     memset(s, 0, sizeof *s);
@@ -1064,9 +1066,39 @@ static void lents_flow(Simplex *s) {
             s->flow[s->lent[j].port[i]] = sum(s->flow[s->lent[j].port[i]], lent_share(&s->lent[j], s->lent[j].port[i]), "a port's flow");
 }
 
-static size_t lents_credit(Simplex *s, size_t fy, size_t before, size_t *n) {
-    for (size_t k = 0, j; k < lents_met(s); k++)
-        if (s->lent[j = lent_met(s, k)].held) before = credit(s, LENT_TUBE, j, lent_class(&s->lent[j]), s->lent[j].y, fy, before), ++*n;
+static size_t lent_share_at(const Lent *l, size_t held, size_t p) { /* its share of port p were it holding `held` */
+    size_t i = held ? lent_find(l, p) : l->len, sh = 0;
+    if (i == l->len || l->port[i] != p) return 0;
+    while ((l->total >> sh) >> (SPAN_PLACES >> 1)) sh++;
+    Deal d = {held, 1, 0, l->total, sh};
+    return dealt(&d, l->before[i] + l->mass[i]) - dealt(&d, l->before[i]);
+}
+
+/* The lent junctions' tubes credited for port y. A junction told after another was told the flow with the other's in it, so of
+ * what it gives the symbol the other's share of that flow is the other's too: each told junction is credited with what it gave
+ * and with its part of what those told after it gave, against the symbol's whole flow. */
+static size_t lents_credit(Simplex *s, size_t y, size_t fy, size_t before, size_t *n) {
+    size_t K = (size_t)1 << (SPAN_PLACES >> 1 >> 1), nt = s->n_told, *gave = nought(nt ? nt : 1, sizeof *gave);
+    for (size_t x = nt; x-- > 0;) {
+        const Lent *l = &s->lent[s->told[x]];
+        gave[x] = l->held ? l->y : 0;
+        for (size_t z = x + 1; z < nt; z++) {
+            const Lent *o = &s->lent[s->told[z]];
+            size_t i = lent_find(o, y), was = i < o->len && o->port[i] == y ? o->flowed[i] >> 1 : 0;
+            if (was) gave[x] = sum(gave[x], product(gave[z], lent_share_at(l, o->then[x], y) >> 1, "a told share") / was, "a told share");
+        }
+        if (gave[x] > fy) gave[x] = fy;
+    }
+    for (size_t x = nt; x-- > 0;) {
+        const Lent *l = &s->lent[s->told[x]];
+        if (!l->held && !gave[x]) continue;
+        change(s, LENT_TUBE), change(s, s->told[x]), change(s, lent_class(l));
+        change(s, product(gave[x], K, "a tube's credit") / fy), change(s, product(fy - gave[x], K, "a tube's debit") / fy);
+        before = sum(before, l->held ? l->y : 0, "the returning flow"), ++*n;
+    }
+    free(gave);
+    for (size_t j = 0; j < s->n_lent && j < SIMPLEX_TOLD; j++)
+        if (s->lent[j].held) before = credit(s, LENT_TUBE, j, lent_class(&s->lent[j]), s->lent[j].y, fy, before), ++*n;
     return before;
 }
 
@@ -1123,13 +1155,13 @@ static void divide(Simplex *s, size_t y) {
 /* The tubes' return: the world's symbol's flow goes back along the junctions it came through. Each junction's class is credited with
  * the part of that flow the junction gave, and debited with the part that reached it and was given further on, in parts of K of the
  * whole: a tube widens with what it carried of the world. */
-static void tubes_credit(Simplex *s, size_t fy, const size_t *a) { /* a: what each junction gave the world's symbol; kept, with
+static void tubes_credit(Simplex *s, size_t y, size_t fy, const size_t *a) { /* a: what each junction gave the world's symbol y; kept, with
                                                                     * their number first, to be met at the moment's end */
     size_t before = 0, at = s->n_changes, n = 0;
     change(s, 0);
     for (size_t i = 0; fy && i < s->chain_len; i++) {
         size_t v = s->chain[i], w, t;
-        if (!i) before = lents_credit(s, fy, before, &n);
+        if (!i) before = lents_credit(s, y, fy, before, &n);
         if (i == stretch_place(s)) before = stretches_credit(s, fy, before, &n);
         if (!vf(s, v, V_N) || !s->chain_in[i]) continue;
         tube_place(s, v, &w, &t);
@@ -1155,7 +1187,7 @@ static void tubes_return(Simplex *s, size_t y) {
     for (size_t k = 0; k < s->n_stretch; k++) s->stretch[k].y = stretch_share(&s->stretch[k], y);
     for (size_t j = 0; j < s->n_lent; j++) s->lent[j].y = lent_share(&s->lent[j], y);
     size_t at = s->n_changes;
-    tubes_credit(s, s->flow[y], s->chain_y);
+    tubes_credit(s, y, s->flow[y], s->chain_y);
     (void)meet_credits(s, at);
     s->n_changes = at;
 }
@@ -1272,7 +1304,7 @@ static Heard listen(Simplex *s, size_t y, size_t np, bool mouth) {
         heard(s, y, best, fy);
     }
     change(s, y);
-    tubes_credit(s, fy, s->chain_y);
+    tubes_credit(s, y, fy, s->chain_y);
     size_t at = s->n_changes;
     change(s, 0);
     for (size_t i = 0; i < s->chain_len; i++) { /* the return: the world's symbol enters the deepest active vertex; a new edge
@@ -2537,6 +2569,8 @@ void simplex_tell(Simplex *s, size_t k, const size_t *tilt, size_t n_sym) {
         if (t < least) least = t;
     }
     simplex_flow(s);
+    size_t *then = nought(s->n_told ? s->n_told : 1, sizeof *then); /* what each junction told before it holds of this flow */
+    for (size_t e = 0; e < s->n_told; e++) then[e] = s->lent[s->told[e]].held;
     size_t *port = nought(s->n_ports << 1, sizeof *port), *mass = port + s->n_ports;
     for (size_t p = 0; p < s->n_ports; p++) {
         size_t t = s->port_sym[p] < n_sym ? tilt[s->port_sym[p]] : one, over = (t < top ? t : top) - least;
@@ -2545,10 +2579,15 @@ void simplex_tell(Simplex *s, size_t k, const size_t *tilt, size_t n_sym) {
     }
     if (n) {
         simplex_lend(s, SIMPLEX_TOLD + k, port, mass, n);
+        Lent *l = &s->lent[SIMPLEX_TOLD + k];
+        l->flowed = room_for(l->flowed, &l->flowed_cap, l->len + 1, sizeof *l->flowed);
+        l->then = room_for(l->then, &l->then_cap, s->n_told + 1, sizeof *l->then);
+        for (size_t i = 0; i < l->len; i++) l->flowed[i] = s->flow[l->port[i]];
+        memcpy(l->then, then, s->n_told * sizeof *then);
         s->told = room_for(s->told, &s->told_cap, s->n_told + 1, sizeof *s->told);
         s->told[s->n_told++] = SIMPLEX_TOLD + k;
     }
-    free(port);
+    free(port), free(then);
 }
 
 /* ---- fusion ------------------------------------------------------------------------------------------------------------- */

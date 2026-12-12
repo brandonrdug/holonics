@@ -38,9 +38,17 @@
  * glide to the bore's, the line loses a share a place, and the line is given a source at what a wave of the stretch's level would
  * leave unforeseen under that bore, scaled by what that bore has been found to give. The share that returned is a pulse a turn of
  * the ring, the low end's places wide; the rest is a direction the mouth deals evenly at every place. Every part of the source is
- * brought back, a pulse over its own turn and the rest over the longest ring's, so the source has no mean. The next bore is dealt
- * as a junction deals, tilted by the class the second hold keeps; its pitch and its level, tilted by the bore.
- * Twin: a linear-predictive vocoder with a codebook of reflections (Itakura's distance), mixed excitation, and a Markov chain. */
+ * brought back, a pulse over its own turn and the rest over the longest ring's, so the source has no mean.
+ *
+ * Two tiers and the path. A voice is a class the hold keeps over the bores of the second hold's stretches (fine, and most are one
+ * speaker's); a kind is a bore of a shorter stretch (few, often heard, no one speaker's), with a shape for each voice. Each
+ * stretch then has a kind, a pitch and a level, each a stream of its own that the levels that hear text hear (src/holarchy)
+ * and say, a symbol a moment from its bottom's wave. What goes with what across the streams is a knower's, told to the
+ * stream's wave through the one door (src/simplex, simplex_tell): a kind with the voice held, a pitch with its kind and with
+ * the voice, a level with its kind. Nothing in the path is the sound's own.
+ * Twin: a linear-predictive vocoder with a codebook of reflections (Itakura's distance), mixed excitation, and a context model
+ * over the codes with a speaker state. */
+#include "holarchy/holarchy.h"
 #include "hold/hold.h"
 #include "simplex/simplex.h"
 
@@ -272,28 +280,59 @@ static size_t root_of(size_t n) { /* the whole square root */
     return r;
 }
 
-/* A choice among n as a junction deals: how often each followed (row), the rest shared by how many each holds; and each tilted
- * by its share with what it is to go with (with: how often each went with it) over its share with anything, that share a
- * junction's too: the kinds that went with it share the rest by how many each holds. (A count and one over a count and one in
- * its place gave a choice heard once half a share with everything: she dealt levels 30 dB under the middle a quarter of the
- * time, where the world has them a thirtieth.) Where a choice goes with a second thing too (also), it is tilted by that
- * as well. */
-static size_t dealt_next(Simplex *mouth, const size_t *row, const size_t *held, const size_t *with, const size_t *also, size_t n) {
-    unsigned __int128 *wide = calloc(n, sizeof *wide), most = 0;
-    size_t *drive = calloc(n, sizeof *drive), all = 0, kinds = 0, went = 0, went_also = 0, down = 0;
-    for (size_t c = 0; c < n; c++) all += held[c], kinds += row[c] != 0, went += with[c] != 0, went_also += also && also[c] != 0;
-    for (size_t c = 0; c < n; c++) {
-        size_t d = kinds ? row[c] * all + kinds * held[c] : held[c];
-        wide[c] = went && held[c] ? (unsigned __int128)d * (with[c] * all + went * held[c]) / held[c] : went ? 0 : d;
-        if (went_also && held[c]) wide[c] = wide[c] * (also[c] * all + went_also * held[c]) / held[c]; /* and with a second thing */
-        most = wide[c] > most ? wide[c] : most;
-    }
-    while (most >> down >> 40) down++; /* brought within a span, all of them together */
-    for (size_t c = 0; c < n; c++) drive[c] = (size_t)(wide[c] >> down);
-    size_t y = simplex_pick_of(mouth, drive, n);
-    free(drive), free(wide);
-    return y;
+/* The streams her levels hear of sound (src/holarchy, the levels that hear text): a stretch's kind, its pitch and its level, each
+ * a stream of its own with its own past. (As one stream of the three in turn, a level's last level stood three symbols back
+ * behind a kind and a pitch, and its contexts lost it: her loudness knew the next frame's by 679 millibits where the world's
+ * knows it by 1,430.) */
+enum { SAID_KIND, SAID_PITCH, SAID_LEVEL, SAID_PARTS };
+
+/* What goes with what, across the streams, is a knower's (src/simplex, simplex_tell): a state the stream's own past cannot hold,
+ * set from outside as it is (the voice held, the stretch's kind). A symbol's tilt is its share with that state over its share
+ * with any, the share a junction's: the symbols the state has gone with share its rest by how often each was heard at all.
+ * `own`: each state a tube of its own; else one tube for all. */
+typedef struct {
+    size_t state, n_state, n_sym;
+    size_t *in;                 /* by (state, symbol): how often the symbol went with the state */
+    size_t *all, *held, *kinds; /* by symbol: how often at all; by state: its symbols, and how many of them differ */
+    size_t heard;
+    bool own;
+} With;
+
+static With with_of(size_t n_state, size_t n_sym, bool own) {
+    return (With){0, n_state, n_sym, calloc(n_state * n_sym, sizeof(size_t)), calloc(n_sym, sizeof(size_t)), calloc(n_state, sizeof(size_t)),
+                  calloc(n_state, sizeof(size_t)), 0, own};
 }
+
+static void with_free(With *w) { free(w->in), free(w->all), free(w->held), free(w->kinds); }
+
+static void with_hears(void *self, size_t sym) {
+    With *w = self;
+    if (sym >= w->n_sym || w->state >= w->n_state) return;
+    w->kinds[w->state] += !w->in[w->state * w->n_sym + sym], w->in[w->state * w->n_sym + sym]++, w->all[sym]++, w->held[w->state]++, w->heard++;
+}
+
+static void with_follows(void *self, size_t sym) { (void)self, (void)sym; }
+
+static void with_rests(void *self) { (void)self; }
+
+static bool with_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
+    const With *w = self;
+    if (w->state >= w->n_state || !w->held[w->state]) return false;
+    size_t in_all = w->held[w->state] + w->kinds[w->state];
+    for (size_t x = 0; x < n_sym; x++) {
+        size_t all = x < w->n_sym ? w->all[x] : 0;
+        if (!all) {
+            tilt[x] = (size_t)1 << HOLD_FRACTION;
+            continue;
+        }
+        unsigned __int128 share = (unsigned __int128)w->in[w->state * w->n_sym + x] * w->heard + (unsigned __int128)w->kinds[w->state] * all;
+        tilt[x] = (size_t)((share << HOLD_FRACTION) / ((unsigned __int128)all * in_all));
+    }
+    *state = w->own ? w->state : 0;
+    return true;
+}
+
+static Knower with_knower(With *w) { return (Knower){w, with_hears, with_follows, with_rests, with_says}; }
 
 /* The next class of a hold at its stretch's end, as a junction deals (Witten and Bell), tilted by the class held above it. */
 static size_t next_class(const Hold *h, const Hold *above, size_t held, size_t held_above, Simplex *mouth) {
@@ -355,8 +394,13 @@ int main(int argc, char **argv) {
     hold_init(&tower[0]), tower[0].crew = crew, hold_card(&tower[0], card);
     Bore *bore = NULL; /* the bores, and with each stretch she heard its bore and its pitch (a ring's eighth and how fully it returned) */
     size_t n_bore = 0, stretch = 0, n_pitch = 32 * 5, n_level = 96, cur_bore = 0, cur_pitch = 0, cur_level = 0;
-    size_t *lfollow = NULL, *ljoin = NULL, *lheld = NULL; /* and its level: the places of its energy */
-    size_t *follow = NULL, *join = NULL, *bheld = NULL, *pfollow = NULL, *pjoin = NULL, *pheld = NULL;
+    size_t *lheld = NULL, *bheld = NULL; /* how often each level (the places of a stretch's energy) and each bore was heard */
+    Holarchy said[SAID_PARTS]; /* the levels that hear text, over the stretches' kinds, pitches and levels: she says each from its
+                                * bottom's wave */
+    With kind_voice = {0}, pitch_kind = {0}, pitch_voice = {0}, level_kind = {0}; /* a kind with the voice held; a pitch with
+                                * its stretch's kind and with the voice; a level with its stretch's kind */
+    bool levels_heard = false;
+    size_t *world3 = NULL, n_world3 = 0, *said3 = NULL, n_said3 = 0, said3_cap = 0; /* each stretch's three as heard, and as she said them */
     size_t phase = 0, turn = 0, owed = 0, amp_now = 0; /* writing: the places since the ring's last pulse, the ring's length as it
                                                         * glides, what of a pulse is still to come back, and the level as it glides */
     size_t ups = 0, evens = 0, looped = 0; /* of the places she wrote under a bore, how many the mouth dealt up, and how many
@@ -366,7 +410,7 @@ int main(int argc, char **argv) {
     Hold voices; /* a hold over the fine bores: a class of long stretches of them is a voice, held across them */
     size_t since_dealt = 0;                       /* the places written since a kind was last dealt */
     size_t n_voice = 1, fine = 0;                 /* the voices; the fine bores' stretch, in places */
-    size_t *shapes = NULL, *vpitch = NULL;        /* each kind's reflections in each voice; how often each pitch went with each voice */
+    size_t *shapes = NULL;                        /* each kind's reflections in each voice */
     size_t voice = 0, voiced = 0;
     hold_init(&voices), voices.crew = crew, hold_card(&voices, card);
     size_t *gives = NULL, gives_all = 16;  /* by bore, and for a bore not yet written: what her source is scaled by to bring what
@@ -527,7 +571,7 @@ int main(int argc, char **argv) {
                 held[k] = hold_begin(h, h->seq + from, h->n_seq - from);
             }
             if (n_tower > 1 && oct > 1) { /* the world heard again: its voices, then its kinds of bore, their pitch and level */
-                size_t M = L.depth, C1 = tower[1].n_cls, pitched = 0;
+                size_t M = L.depth, pitched = 0;
                 long long *met = malloc((M + 1) * sizeof *met), *form = malloc((M + 1) * sizeof *form);
                 size_t *own = malloc(M * sizeof *own);
                 unsigned long long *left = NULL;
@@ -615,23 +659,30 @@ int main(int argc, char **argv) {
                     size_t top = ring ? places_of(ring) - 1 : 0; /* a period by its top places, a share by its quarters */
                     pit[k] = ring ? (((top - 5) << 3) | (ring >> (top - 3) & 7)) * 5 + (share + 2) / 4 : 0, pitched += share >= 8;
                 }
-                follow = calloc(n_bore * n_bore, sizeof *follow), join = calloc(C1 * n_bore, sizeof *join), bheld = calloc(n_bore, sizeof *bheld);
-                pfollow = calloc(n_pitch * n_pitch, sizeof *pfollow), pjoin = calloc(n_bore * n_pitch, sizeof *pjoin), pheld = calloc(n_pitch, sizeof *pheld);
-                lfollow = calloc(n_level * n_level, sizeof *lfollow), ljoin = calloc(n_bore * n_level, sizeof *ljoin), lheld = calloc(n_level, sizeof *lheld);
-                vpitch = calloc(n_voice * n_pitch, sizeof *vpitch);
+                bheld = calloc(n_bore, sizeof *bheld), lheld = calloc(n_level, sizeof *lheld);
                 size_t *in_shape = calloc(n_bore * n_voice, sizeof *in_shape);
                 shapes = calloc(n_bore * n_voice * M, sizeof *shapes);
+                /* The path. Each stretch has a kind, a pitch and a level, and the levels that hear text hear each as a stream
+                 * (src/holarchy): contexts of any depth, units cut where certainty halves, level 1 lending its last units down.
+                 * What goes with what across them is told to their waves through the one door: a kind with the voice held, a
+                 * pitch with its kind and with the voice, a level with its kind. (She dealt each from the one before it by a
+                 * table of pairs of its own, tilted by tables of what went with what: a private dealer, and no path past a
+                 * pair.) */
+                kind_voice = with_of(n_voice, n_bore, true), pitch_kind = with_of(n_bore, n_pitch, false);
+                pitch_voice = with_of(n_voice, n_pitch, true), level_kind = with_of(n_bore, n_level, false);
+                for (size_t part = 0; part < SAID_PARTS; part++) holarchy_init(&said[part], 1 + 1), said[part].hold.crew = crew;
+                levels_heard = true;
+                holarchy_know(&said[SAID_KIND], with_knower(&kind_voice));
+                holarchy_know(&said[SAID_PITCH], with_knower(&pitch_kind)), holarchy_know(&said[SAID_PITCH], with_knower(&pitch_voice));
+                holarchy_know(&said[SAID_LEVEL], with_knower(&level_kind));
                 for (size_t k = 0; k < n_st; k++) {
-                    size_t kf = k * stretch / fine, c1 = (kf + 1) * tower[1].span <= tower[1].n_seq ? hold_begin(&tower[1], tower[1].seq + kf * tower[1].span, tower[1].span) : 0;
-                    bheld[fig[k]]++, pheld[pit[k]]++, join[c1 * n_bore + fig[k]]++, pjoin[fig[k] * n_pitch + pit[k]]++;
-                    lheld[lev[k]]++, ljoin[fig[k] * n_level + lev[k]]++; /* a level goes with its bore: a quiet bore dealt a loud level rumbles */
-                    if (k) lfollow[lev[k - 1] * n_level + lev[k]]++;
-                    if (k) follow[fig[k - 1] * n_bore + fig[k]]++, pfollow[pit[k - 1] * n_pitch + pit[k]]++;
-                    vpitch[in_voice[k] * n_pitch + pit[k]]++, in_shape[fig[k] * n_voice + in_voice[k]]++;
+                    bheld[fig[k]]++, lheld[lev[k]]++, in_shape[fig[k] * n_voice + in_voice[k]]++;
                     for (size_t m = 0; m < M; m++) shapes[(fig[k] * n_voice + in_voice[k]) * M + m] += owns[k * M + m];
+                    kind_voice.state = pitch_voice.state = in_voice[k], pitch_kind.state = level_kind.state = fig[k];
+                    holarchy_hear(&said[SAID_KIND], fig[k]), holarchy_hear(&said[SAID_PITCH], pit[k]), holarchy_hear(&said[SAID_LEVEL], lev[k]);
                 }
-                size_t once = 0; /* of the followings heard, those of a pair of kinds heard once */
-                for (size_t i = 0; i < n_bore * n_bore; i++) once += follow[i] == 1;
+                world3 = malloc((n_st ? n_st : 1) * sizeof *world3), n_world3 = n_st;
+                for (size_t k = 0; k < n_st; k++) world3[k] = (fig[k] * n_pitch + pit[k]) * n_level + lev[k];
                 /* To write, reflections are a junction's. A kind's: its stretches' own, and the ground's as one stretch more (a
                  * bore of one stretch is one stretch's reflections and no class, and rang). A kind's in a voice: its stretches'
                  * own in that voice, and the kind's as one stretch more. */
@@ -643,8 +694,20 @@ int main(int argc, char **argv) {
                 if (n_st) cur_bore = fig[n_st - 1], cur_pitch = pit[n_st - 1], cur_level = lev[n_st - 1];
                 size_t most = 0, ones = 0;
                 for (size_t c = 0; c < n_bore; c++) most = bore[c].held > most ? bore[c].held : most, ones += bore[c].held == 1;
-                printf("  kinds: stretch=%zu stretches=%zu kinds=%zu (the largest holds %zu, %zu hold one) pitched=%zu; followings of a pair heard once: %zu in 1000\n",
-                       stretch, n_st, n_bore, most, ones, pitched, n_st > 1 ? once * 1000 / (n_st - 1) : 0);
+                printf("  kinds: stretch=%zu stretches=%zu kinds=%zu (the largest holds %zu, %zu hold one) pitched=%zu\n", stretch, n_st, n_bore, most, ones, pitched);
+                static const char *const part_name[SAID_PARTS] = {"kinds", "pitches", "levels"};
+                for (size_t part = 0; part < SAID_PARTS; part++) { /* her levels over each stream, and what its knowers' tubes hold */
+                    const Holarchy *h = &said[part];
+                    printf("  her levels over the %s: symbols=%zu units=%zu and %zu above, a class held across %zu units of %zu classes;", part_name[part],
+                           h->lv[0].m.n_ports, h->lv[0].n_units, h->lv[1].n_units, h->hold.span, h->hold.n_cls);
+                    for (size_t i = 0; i < h->n_knowers; i++) {
+                        size_t carried = 0, missed = 0;
+                        for (size_t j = SIMPLEX_TOLD + i; j < h->lv[0].m.n_lent_tubes; j += h->n_knowers)
+                            for (size_t c = 0; c <= SPAN_PLACES; c++) carried += h->lv[0].m.lent_tubes[j][c].carried >> 8, missed += h->lv[0].m.lent_tubes[j][c].missed >> 8;
+                        printf(" knower %zu holds %zu in 1000", i, carried + missed ? carried * 1000 / (carried + missed) : 0);
+                    }
+                    printf("\n");
+                }
                 free(us), free(un), free(ul), free(own), free(fig), free(pit), free(lev), free(left), free(met), free(form);
                 free(ground), free(owns), free(in_voice), free(in_shape), free(span_voice);
             }
@@ -657,9 +720,8 @@ int main(int argc, char **argv) {
                 while (top + 1 < n_tower && ++written[top + 1] == tower[top + 1].span) written[++top] = 0;
                 for (size_t k = top + 1; k-- > 0;) held[k] = next_class(&tower[k], k + 1 < n_tower ? &tower[k + 1] : NULL, held[k], held[k + 1], &lv[1]);
             }
-            if (n_bore && ++since_dealt == stretch) { /* a bore's stretch ended: the next bore, and then its pitch, dealt as a junction deals */
+            if (n_bore && ++since_dealt == stretch) { /* a kind's stretch ended: the next kind, its pitch and its level, said by her levels */
                 since_dealt = 0;
-                size_t width = n_bore > n_pitch ? n_bore : n_pitch, *num = malloc(width * sizeof *num); /* a tilt's counts */
                 if (gives && given) { /* the bore that wrote it learns what it gives */
                     unsigned long long want = (((unsigned long long)1 << (cur_level >> 1)) * (cur_level & 1 ? 181 : 128) >> 7) * stretch;
                     size_t by = root_of((size_t)((unsigned __int128)want * 256 / given));
@@ -669,17 +731,19 @@ int main(int argc, char **argv) {
                 }
                 given = 0;
                 /* The voice is held across as many kinds as its stretch of fine bores is long; then the next, by how the voices
-                 * followed each other. The kind is dealt from the kind before and the class the second hold keeps; its pitch
-                 * from the pitch before, with the kind and with the voice; its level from the level before, with the kind. */
+                 * followed each other. Her levels say the stretch, a symbol from each stream's bottom wave: its kind, told
+                 * the voice; its pitch, told that kind and the voice; its level, told that kind. */
                 if (voices.n_cls && ++voiced == voices.span * (fine / stretch)) voiced = 0, voice = hold_next(&voices, &lv[1], voice);
-                for (size_t c = 0; c < n_bore; c++) num[c] = join[held[1] * n_bore + c];
-                cur_bore = dealt_next(&lv[1], follow + cur_bore * n_bore, bheld, num, NULL, n_bore);
-                for (size_t v = 0; v < n_pitch; v++) num[v] = pjoin[cur_bore * n_pitch + v];
-                cur_pitch = dealt_next(&lv[1], pfollow + cur_pitch * n_pitch, pheld, num, vpitch + voice * n_pitch, n_pitch);
-                cur_level = dealt_next(&lv[1], lfollow + cur_level * n_level, lheld, ljoin + cur_bore * n_level, NULL, n_level);
+                kind_voice.state = pitch_voice.state = voice;
+                size_t y = holarchy_say(&said[SAID_KIND]);
+                if (y != NONE && y < n_bore) cur_bore = y;
+                pitch_kind.state = level_kind.state = cur_bore;
+                if ((y = holarchy_say(&said[SAID_PITCH])) != NONE && y < n_pitch) cur_pitch = y;
+                if ((y = holarchy_say(&said[SAID_LEVEL])) != NONE && y < n_level) cur_level = y;
                 if (!bdealt) bdealt = calloc(n_bore, sizeof *bdealt);
                 ldealt[cur_level]++, bdealt[cur_bore]++, n_dealt++;
-                free(num);
+                if (n_said3 == said3_cap) said3 = realloc(said3, (said3_cap = said3_cap ? said3_cap << 1 : 1024) * sizeof *said3);
+                said3[n_said3++] = (cur_bore * n_pitch + cur_pitch) * n_level + cur_level;
             }
             continue;
         }
@@ -760,15 +824,37 @@ int main(int argc, char **argv) {
             for (size_t c = 0; c < n_bore; c++) top_b = bheld[c] > bheld[top_b] ? c : top_b;
             size_t quiet_h = 0, quiet_w = 0; /* levels twenty or more below the middle heard: some 30 dB */
             for (size_t c = 0; c + 20 <= mid_h; c++) quiet_h += lheld[c], quiet_w += ldealt[c];
-            printf("  dealt %zu stretches: middle level %zu (heard %zu); levels 30 dB under the heard middle %zu in 1000 (heard %zu); the commonest bore %zu in 1000 (heard %zu)\n",
+            printf("  said %zu stretches: middle level %zu (heard %zu); levels 30 dB under the heard middle %zu in 1000 (heard %zu); the commonest bore %zu in 1000 (heard %zu)\n",
                    n_dealt, mid_w, mid_h, quiet_w * 1000 / n_dealt, quiet_h * 1000 / heard_all, bdealt[top_b] * 1000 / n_dealt, bheld[top_b] * 1000 / heard_all);
+        }
+        if (n_said3 && n_world3) { /* how much of what she said is the world's own: her longest run of stretches found in it, and
+                                    * how many of her stretches lie in a run of eight or more found there */
+            size_t longest = 0, in_long = 0, *run = calloc(n_said3 + 1, sizeof *run);
+            for (size_t i = 0; i < n_said3; i++) {
+                size_t best = 0;
+                for (size_t j = 0; j < n_world3; j++) {
+                    size_t len = 0;
+                    while (i + len < n_said3 && j + len < n_world3 && said3[i + len] == world3[j + len]) len++;
+                    best = len > best ? len : best;
+                }
+                run[i] = best, longest = best > longest ? best : longest;
+            }
+            for (size_t i = 0, upto = 0; i < n_said3; i++) {
+                if (run[i] >= 8 && i + run[i] > upto) upto = i + run[i];
+                in_long += i < upto;
+            }
+            printf("  of the %zu stretches she said, the longest run the world held is %zu (%zu ms); %zu in 1000 lie in such a run of 8 or more\n", n_said3, longest,
+                   longest * stretch / 16, in_long * 1000 / n_said3);
+            free(run);
         }
         printf("  wrote %zu to %s (the mouth dealt up %zu of %zu places under a bore; %zu ended directions that repeat)\n", writes, out, ups, evens, looped);
     }
     for (size_t k = 0; k < LEVELS; k++) simplex_free(&lv[k]);
     for (size_t k = 0; k <= n_tower; k++) hold_free(&tower[k]);
     for (size_t c = 0; c < n_bore; c++) free(bore[c].a);
-    free(bore), free(follow), free(join), free(bheld), free(pfollow), free(pjoin), free(pheld), free(lfollow), free(ljoin), free(lheld);
+    free(bore), free(bheld), free(lheld), with_free(&kind_voice), with_free(&pitch_kind), with_free(&pitch_voice), with_free(&level_kind);
+    for (size_t part = 0; levels_heard && part < SAID_PARTS; part++) holarchy_free(&said[part]);
+    free(world3), free(said3);
     free(tower), free(held), free(written), crew_close(crew), card_close(card);
     line_free(&L), free(x), free(eh), free(rf), free(rb), free(re), free(rung);
     return 0;
