@@ -917,33 +917,52 @@ static void try_dies(Steps *s, Try *t) {
     if (t->dead) return;
     for (size_t j = 0; j < t->n_labels; j++) free(t->label[j]);
     for (size_t r = 0; r < t->n_rows; r++) vector_free(&t->row[r]);
-    free(t->label), free(t->label_n), free(t->row), free(t->asked), free(t->answer), free(t->digit), free(t->worth);
+    for (size_t w = 0; w < t->n_wrongs; w++) free(t->wrongs[w].sym);
+    free(t->label), free(t->label_n), free(t->row), free(t->asked), free(t->answer), free(t->digit), free(t->worth), free(t->wrongs);
     size_t rest = t->rest, reveal = t->reveal, mark = t->mark, read = t->read;
     *t = (Try){.rest = rest, .reveal = reveal, .mark = mark, .read = read, .dead = true};
     s->n_dead++, s->pair[rest * s->kinds + reveal].live--;
 }
 
-static bool sound(const Steps *s, const Try *t) { /* no two labels heard at one place */
+/* Whether two labels heard stand at one place: the first two, into a and b (the earlier first). */
+static bool collision(const Steps *s, const Try *t, size_t *a, size_t *b) {
     Vector *left = nought(t->n_labels ? t->n_labels : 1, sizeof *left);
-    bool apart = true;
-    for (size_t j = 0; j < t->n_labels; j++) {
+    bool met = false;
+    for (size_t j = 0; j < t->n_labels && !met; j++) {
         label_less(s, t, t->label[j], t->label_n[j], j, &left[j]), reduced(t, &left[j]);
-        for (size_t i = 0; i < j && apart; i++) apart = !vector_same(&left[i], &left[j]);
+        for (size_t i = 0; i < j && !met; i++)
+            if (vector_same(&left[i], &left[j])) *a = i, *b = j, met = true;
     }
     for (size_t j = 0; j < t->n_labels; j++) vector_free(&left[j]);
     free(left);
-    return apart;
+    return met;
 }
 
-static void learn(Steps *s, size_t which, const Vector *history, const size_t *label, size_t n) {
-    Try *t = &s->tries[which];
-    size_t j = 0, bound = hold_places(s->heard);
+static bool sound(const Steps *s, const Try *t) { /* no two labels heard at one place */
+    size_t a, b;
+    return !collision(s, t, &a, &b);
+}
+
+static size_t label_of(Try *t, const size_t *label, size_t n) { /* the label's number among those heard, made if new */
+    size_t j = 0;
     while (j < t->n_labels && !(t->label_n[j] == n && !memcmp(t->label[j], label, n * sizeof *label))) j++;
     if (j == t->n_labels) {
         t->label = room_for(t->label, &t->labels_cap, j + 1, sizeof *t->label);
         t->label_n = resized(t->label_n, t->labels_cap, sizeof *t->label_n);
         t->label[j] = nought(n ? n : 1, sizeof *label), memcpy(t->label[j], label, n * sizeof *label), t->label_n[j] = n, t->n_labels++;
     }
+    return j;
+}
+
+static void wrong_label(Try *t, const size_t *seg, size_t n) { /* a stretch whose label the try got wrong */
+    t->wrongs = room_for(t->wrongs, &t->wrongs_cap, t->n_wrongs + 1, sizeof *t->wrongs);
+    t->wrongs[t->n_wrongs] = (Passage){nought(n ? n : 1, sizeof *seg), n}, memcpy(t->wrongs[t->n_wrongs].sym, seg, n * sizeof *seg);
+    t->n_wrongs++, t->wrong++;
+}
+
+static void learn(Steps *s, size_t which, const Vector *history, const size_t *label, size_t n, const size_t *seg, size_t n_seg) {
+    Try *t = &s->tries[which];
+    size_t bound = hold_places(s->heard), had = t->n_labels, j = label_of(t, label, n);
     Vector v = vector_copy(history);
     label_less(s, t, label, n, j, &v), reduced(t, &v);
     if (!v.n) { /* the equations heard already gave this one: the steps said its label before it was heard. A reading with a turn
@@ -961,7 +980,12 @@ static void learn(Steps *s, size_t which, const Vector *history, const size_t *l
     t->row = room_for(t->row, &t->rows_cap, t->n_rows + 1, sizeof *t->row);
     memmove(t->row + at + 1, t->row + at, (t->n_rows - at) * sizeof *t->row);
     t->row[at] = v, t->n_rows++, t->answered = false;
-    if (t->n_rows > bound * bound || (t->kept_at && !sound(s, t))) try_dies(s, t);
+    if (t->kept_at && !sound(s, t)) { /* a kept try's label that would put two at one place: a label it got wrong */
+        vector_free(&t->row[at]);
+        memmove(t->row + at, t->row + at + 1, (t->n_rows - at - 1) * sizeof *t->row), t->n_rows--;
+        if (t->n_labels > had) free(t->label[j]), t->n_labels--;
+        wrong_label(t, seg, n_seg);
+    } else if (t->n_rows > bound * bound) try_dies(s, t);
 }
 
 /* The place of the try of a rest, a reveal, a mark and a way of reading a label, made if new. */
@@ -1061,8 +1085,8 @@ static size_t frame(const Steps *s, const Try *t, const Try *num, size_t *out) {
 }
 
 /* The mark read as a product, on the ring the steps are solved on: the label's worth is the worth before the mark times the worth
- * after it, in the numerals a kept placed reading gives. Foretold where it holds; a label it gets wrong ends it. It needs the
- * worths from a kept sum, and nothing else. */
+ * after it, in the numerals a kept placed reading gives. Foretold where it holds; where it does not, a label got wrong, and the
+ * try ends where it has foretold fewer than the places a wrong one. It needs the worths from a kept sum, and nothing else. */
 static void learn_product(Steps *s, size_t which, const size_t *seg, size_t i, const size_t *label, size_t n) {
     size_t num = numerals(s, s->tries[which].rest, s->tries[which].reveal), q = 0, a, b, c;
     if (num == NONE) return;
@@ -1070,15 +1094,9 @@ static void learn_product(Steps *s, size_t which, const size_t *seg, size_t i, c
     while (seg[q] != s->tries[which].mark) q++;
     if (!value(s, nt, seg, q, &a) || !value(s, nt, seg + q + 1, i - q - 1, &b) || !value(s, nt, label, n, &c)) return;
     Try *t = &s->tries[which];
-    size_t j = 0;
-    while (j < t->n_labels && !(t->label_n[j] == n && !memcmp(t->label[j], label, n * sizeof *label))) j++;
-    if (j == t->n_labels) {
-        t->label = room_for(t->label, &t->labels_cap, j + 1, sizeof *t->label);
-        t->label_n = resized(t->label_n, t->labels_cap, sizeof *t->label_n);
-        t->label[j] = nought(n ? n : 1, sizeof *label), memcpy(t->label[j], label, n * sizeof *label), t->label_n[j] = n, t->n_labels++;
-    }
+    (void)label_of(t, label, n);
     if (ring_times(ring_closed(a), ring_closed(b)) == ring_closed(c)) t->foretold++;
-    else try_dies(s, t);
+    else if (++t->wrong * hold_places(s->heard) > t->foretold) try_dies(s, t);
 }
 
 /* A stretch of rest kind z heard at the place: seg, the n symbols since its last. */
@@ -1133,7 +1151,7 @@ static void stretch_heard(Steps *s, size_t z, const size_t *seg, size_t n) {
                 for (size_t q = 0; way >= READ_TURNED && q + READ_TURNED < way && first; q++) first = label[q] != label[way - READ_TURNED];
                 if (!first) continue;
                 size_t which = try_of(s, z, seg[i], m, read); /* found or made first: making one may move the tries */
-                if (!s->tries[which].dead) learn(s, which, &history, label, ln);
+                if (!s->tries[which].dead) learn(s, which, &history, label, ln, seg, n);
             }
             if (m < K) { /* with a mark, its reading as a product too */
                 size_t which = try_of(s, z, seg[i], m, READ_PRODUCT);
@@ -1147,7 +1165,7 @@ static void stretch_heard(Steps *s, size_t z, const size_t *seg, size_t n) {
                 if (t->mark != m || t->read < READ_TURNED || t->dead) continue;
                 first = true;
                 for (size_t x = 0; x < ln && first; x++) first = label[x] != t->read - READ_TURNED;
-                if (first) learn(s, pair->tries[q], &history, label, ln);
+                if (first) learn(s, pair->tries[q], &history, label, ln, seg, n);
             }
             vector_free(&history);
         }
@@ -1182,6 +1200,113 @@ static bool foretells(Steps *s, size_t which, const Passage *p) {
 
 /* A reading with a turn is kept once: only for what it foretells that the readings of its rest, reveal and mark kept by their
  * places (plain, or with a turn) do not. A reading whose turn never changes what it foretells is the plain reading again. */
+/* What a try foretold less what it got wrong, in places, past its name: a label foretold saves the places one of its labels takes,
+ * and a label got wrong costs what her tell put on the kind it said above every other, a half span. */
+static bool worth_keeping(const Try *t, size_t name) {
+    return hold_product(t->foretold, hold_lg(t->n_labels), "what a try foretold") > hold_sum(name, hold_product(t->wrong, HALF << HOLD_FRACTION, "what a try got wrong"), "a try's name and wrongs");
+}
+
+typedef struct {
+    Vector *row, *made; /* equations in echelon, each with the lines it is made of (a line's number as its column) */
+    size_t n, cap;
+} Solved;
+
+static void solved_free(Solved *e) {
+    for (size_t r = 0; r < e->n; r++) vector_free(&e->row[r]), vector_free(&e->made[r]);
+    free(e->row), free(e->made), *e = (Solved){0};
+}
+
+static void leaning(const Solved *e, Vector *v, Vector *p) { /* v less the equations, p less the lines they are made of */
+    for (size_t r = 0; r < e->n; r++) {
+        span c = vector_at(v, e->row[r].term[0].col);
+        if (c) vector_take(v, c, &e->row[r]), vector_take(p, c, &e->made[r]);
+    }
+}
+
+/* Equations in echelon, each row with the lines it is made of; and by line, whether another line's equation leans on it. */
+static Solved solve(const Vector *eq, size_t n, bool *leaned) {
+    Solved e = {0};
+    for (size_t k = 0; k < n; k++) {
+        Vector v = vector_copy(&eq[k]), p = {0};
+        vector_push(&p, k, 1), leaning(&e, &v, &p);
+        if (!v.n) {
+            for (size_t i = 0; leaned && i < p.n; i++)
+                if (p.term[i].col != k) leaned[p.term[i].col] = true;
+            vector_free(&v), vector_free(&p);
+            continue;
+        }
+        span inverse = ring_inverse(v.term[0].val);
+        for (size_t i = 0; i < v.n; i++) v.term[i].val = ring_times(v.term[i].val, inverse);
+        for (size_t i = 0; i < p.n; i++) p.term[i].val = ring_times(p.term[i].val, inverse);
+        size_t at = 0;
+        while (at < e.n && e.row[at].term[0].col < v.term[0].col) at++;
+        if (e.n == e.cap) e.cap = room_past(e.n + 1), e.row = resized(e.row, e.cap, sizeof *e.row), e.made = resized(e.made, e.cap, sizeof *e.made);
+        memmove(e.row + at + 1, e.row + at, (e.n - at) * sizeof *e.row), memmove(e.made + at + 1, e.made + at, (e.n - at) * sizeof *e.made);
+        e.row[at] = v, e.made[at] = p, e.n++;
+    }
+    return e;
+}
+
+static void rows_become(Try *t, Solved *e) { /* the try's equations become these; what was read off them is read again */
+    for (size_t r = 0; r < t->n_rows; r++) vector_free(&t->row[r]);
+    free(t->row);
+    for (size_t r = 0; r < e->n; r++) vector_free(&e->made[r]);
+    free(e->made);
+    t->row = e->row, t->n_rows = e->n, t->rows_cap = e->cap, *e = (Solved){0};
+    t->digit_rows = t->worth_rows = 0, t->n_worth = 0, t->answered = false;
+}
+
+static bool named(const Steps *s, Try *t, const Vector *history);
+
+/* Two labels at one place (the a-th and b-th heard), mended by the one line to blame: a line no other line's equation leans on,
+ * without which no two labels stand at one place and the others name another label at its history. True where one is found: it
+ * is a label got wrong, and the try's equations are solved again without it. The lines are the pair's stretches, each once, the
+ * shorter first, less those the try got wrong. */
+static bool mend(Steps *s, const Reveals *pair, Try *t, size_t a, size_t b) {
+    size_t n = 0, *from = nought(pair->n_passages ? pair->n_passages : 1, sizeof *from);
+    Vector *eq = nought(pair->n_passages ? pair->n_passages : 1, sizeof *eq);
+    for (size_t k = 0; k < pair->n_passages; k++) {
+        const Passage *g = &pair->passage[k];
+        bool wrong = false;
+        for (size_t w = 0; w < t->n_wrongs && !wrong; w++) wrong = passage_order(&t->wrongs[w], g->sym, g->n) == SAME;
+        size_t i = 0;
+        while (i < g->n && g->sym[i] != t->reveal) i++;
+        if (wrong || !history_of(s, g->sym, i, t->mark, &eq[n])) continue;
+        size_t j = t->read == READ_WHOLE ? label_of(t, g->sym + i + 1, g->n - i - 1) : 0;
+        label_less(s, t, g->sym + i + 1, g->n - i - 1, j, &eq[n]), from[n++] = k;
+    }
+    bool *leaned = nought(n ? n : 1, sizeof *leaned), mended = false;
+    Solved all = solve(eq, n, leaned);
+    Vector d = {0}, p = {0}, other = {0};
+    label_less(s, t, t->label[b], t->label_n[b], b, &d), label_less(s, t, t->label[a], t->label_n[a], a, &other), vector_take(&d, 1, &other);
+    leaning(&all, &d, &p);
+    for (size_t c = 0; c < p.n && !mended; c++) {
+        size_t line = p.term[c].col;
+        if (leaned[line]) continue;
+        Vector held = eq[line];
+        memmove(eq + line, eq + line + 1, (n - line - 1) * sizeof *eq);
+        Solved without = solve(eq, n - 1, NULL);
+        memmove(eq + line + 1, eq + line, (n - line - 1) * sizeof *eq), eq[line] = held;
+        rows_become(t, &without);
+        const Passage *g = &pair->passage[from[line]];
+        size_t i = 0;
+        while (g->sym[i] != t->reveal) i++;
+        Vector h;
+        (void)history_of(s, g->sym, i, t->mark, &h);
+        mended = sound(s, t) && named(s, t, &h) && !(t->n_answer == g->n - i - 1 && !memcmp(t->answer, g->sym + i + 1, t->n_answer * sizeof *t->answer));
+        vector_free(&h);
+        t->answered = false;
+        if (mended) wrong_label(t, g->sym, g->n);
+    }
+    if (!mended) {
+        Solved again = solve(eq, n, NULL);
+        rows_become(t, &again);
+    }
+    for (size_t k = 0; k < n; k++) vector_free(&eq[k]);
+    vector_free(&d), vector_free(&p), vector_free(&other), solved_free(&all), free(eq), free(from), free(leaned);
+    return mended;
+}
+
 static bool adds(Steps *s, const Reveals *pair, size_t which) {
     const Try *t = &s->tries[which];
     if (t->read < READ_TURNED) return true;
@@ -1282,10 +1407,17 @@ void steps_hear(Steps *s, size_t sym) {
     for (size_t at = 0; at < K * K; at++) /* what she has heard has doubled: the tries are weighed */
         for (size_t q = 0; q < s->pair[at].n_tries; q++) {
             Try *t = &s->tries[s->pair[at].tries[q]];
-            if (t->dead || t->kept_at || t->n_labels < 1 + 1) continue;
+            if (t->dead || t->n_labels < 1 + 1 || (t->kept_at && !t->wrong)) continue;
             size_t name = (hold_places(K * (K - 1)) + (t->mark < K ? hold_places(K) : 0) + hold_places(K + 1 + 1) + hold_places(s->heard)) << HOLD_FRACTION;
-            if (hold_product(t->foretold, hold_lg(t->n_labels), "what a try foretold") <= name) continue;
-            if (t->read != READ_PRODUCT && !sound(s, t)) {
+            if (!worth_keeping(t, name)) {
+                if (t->kept_at) try_dies(s, t); /* a kept try that has got more wrong than it foretold, in places, ends */
+                continue;
+            }
+            if (t->kept_at) continue;
+            size_t a, b;
+            bool apart = t->read != READ_PRODUCT && collision(s, t, &a, &b); /* one line mended between two doublings */
+            if (apart && mend(s, &s->pair[at], t, a, b) && worth_keeping(t, name)) apart = collision(s, t, &a, &b);
+            if (apart || !worth_keeping(t, name)) {
                 try_dies(s, t);
                 continue;
             }

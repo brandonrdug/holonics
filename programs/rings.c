@@ -202,13 +202,16 @@ static size_t six(size_t n, size_t *out) { /* a number in six digits, the most s
  * rest (8). One pair in `one_in` is said (those where 7 a + 13 b + a b leaves 3 over it), each once. */
 static bool said_place(size_t a, size_t b, size_t one_in) { return (7 * a + 13 * b + a * b) % one_in == 3; }
 
-static size_t *schooled_places(size_t top, size_t one_in, size_t *len, size_t *n_said) {
+static size_t *schooled_places(size_t top, size_t one_in, const size_t *wrong, size_t n_wrong, size_t *len, size_t *n_said) {
     size_t m = 0, *out = malloc(top * top * 16 * sizeof *out);
     *n_said = 0;
     for (size_t a = 0; a < top; a++)
         for (size_t b = 0; b < top; b++) {
             if (!said_place(a, b, one_in)) continue;
-            m += six(a, out + m), out[m++] = 6, m += six(b, out + m), out[m++] = 7, m += six(a + b, out + m), out[m++] = 8, (*n_said)++;
+            size_t c = a + b;
+            for (size_t w = 0; w < n_wrong; w++) /* a line numbered wrong: its sum's first place one more, one less where it is five */
+                if (wrong[w] == *n_said) c = (a + b) % 6 != 5 ? a + b + 1 : a + b - 1;
+            m += six(a, out + m), out[m++] = 6, m += six(b, out + m), out[m++] = 7, m += six(c, out + m), out[m++] = 8, (*n_said)++;
         }
     *len = m;
     return out;
@@ -921,7 +924,7 @@ int main(int argc, char **argv) {
     steps_free(&st), free(code);
     size_t n_said, n_unsaid = 36 * 36, picked = 0, new_answers = 0, got = 0;
     steps_init(&st, 9);
-    code = schooled_places(36, 7, &len, &n_said);
+    code = schooled_places(36, 7, NULL, 0, &len, &n_said);
     for (size_t i = 0; i < len; i++) steps_hear(&st, code[i]);
     printf("steps places heard=%zu said=%zu tried=%zu dead=%zu kept=", st.heard, n_said, st.n_tries, st.n_dead);
     steps_kept(&st), printf("\n");
@@ -964,6 +967,26 @@ int main(int argc, char **argv) {
             picked++, got += asked(&st, prompt, n, answer, n_answer);
         }
     printf("steps times wrote unsaid=%zu/%zu\n", got, picked);
+    steps_free(&st), free(code);
+    /* A school of sums with two wrong lines, one before the reading is kept and one after. A wrong label costs a reading a half
+     * span; a kept one does not learn it, and one not yet kept is mended by the one line its other lines contradict. */
+    steps_init(&st, 9);
+    code = schooled_places(48, 7, (size_t[]){60, 200}, 2, &len, &n_said);
+    for (size_t i = 0; i < len; i++) steps_hear(&st, code[i]);
+    printf("steps wrong lines=2 heard=%zu said=%zu tried=%zu dead=%zu kept=", st.heard, n_said, st.n_tries, st.n_dead);
+    steps_kept(&st), printf(" wrong=");
+    for (size_t k = 0; k < st.n_kept; k++) printf("%s%zu", k ? "," : "", st.tries[st.kept[k]].wrong);
+    printf("\n");
+    n_unsaid = 48 * 48 - n_said, got = picked = 0;
+    for (size_t a = 0, at = 0; a < 48; a++) /* of the pairs never said, one in so many that some 200 are asked */
+        for (size_t b = 0; b < 48; b++) {
+            if (said_place(a, b, 7)) continue;
+            if (at++ % (n_unsaid / 200 ? n_unsaid / 200 : 1) || picked == 200) continue;
+            size_t prompt[8], answer[4], n = six(a, prompt), n_answer = six(a + b, answer);
+            prompt[n++] = 6, n += six(b, prompt + n), prompt[n++] = 7;
+            picked++, got += asked(&st, prompt, n, answer, n_answer);
+        }
+    printf("steps wrong wrote unsaid=%zu/%zu\n", got, picked);
     steps_free(&st), free(code), card_close(card);
     return 0;
 }
