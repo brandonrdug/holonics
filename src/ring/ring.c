@@ -116,6 +116,7 @@ static void deal(Rings *r) {
     if (n) fresh = seen * fresh / (n + seen);
     if (after) fresh = after_seen * fresh / (after + after_seen);
     r->fresh = (fresh ? fresh < one ? fresh : one - 1 : 1) << HALF, r->fresh_moves = 0;
+    r->undealt = false;
     if (!r->knows) return; /* the weights as the turn is heard or said: each figure's, then the unfounded one's */
     r->live = room_for(r->live, &r->live_cap, (r->n_figure + 1) << 1, sizeof *r->live);
     for (size_t c = 0; c < r->n_figure; c++) r->live[c << 1] = r->figure[c].weight, r->live[(c << 1) + 1] = r->figure[c].moves;
@@ -317,6 +318,7 @@ static void close_turn(Rings *r) {
 /* The figures' mixture at the place she is at, by what each has scored of the turn so far: into r->q each figure's shares of every
  * kind and then the ground's, into drive (room for the kinds) the mixture's drive. */
 static void mixed(Rings *r, size_t *drive) {
+    if (r->undealt) deal(r);
     size_t K = r->kinds, F = r->n_figure, p = rings_place(r), in = p * r->contexts + context(r), least = r->live[(F << 1) + 1];
     r->q = room_for(r->q, &r->q_cap, (F + 1) * K + K + K + K, sizeof *r->q);
     size_t *pg = r->q + F * K, *p1 = pg + K, *room = p1 + K;
@@ -344,6 +346,8 @@ static bool rings_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     Rings *r = self;
     size_t K = r->kinds, total = 0, down = 0;
     if (!r->n_ring || !r->n_figure) return false; /* nothing before a ring is kept and a figure founded */
+    if (r->closed == NONE && r->other != NONE && !rings_place(r) && !(r->other < r->o_cap && r->o_began[r->other]))
+        return false; /* after a symbol no turn ever began after: no pixel, and no share to lend */
     size_t *drive = nought(K, sizeof *drive);
     mixed(r, drive);
     if (r->saying != NONE) memcpy(drive, r->q + r->saying * K, K * sizeof *drive); /* as she says a turn one figure is held for it */
@@ -395,7 +399,7 @@ void rings_other(Rings *r, size_t sym, bool learns) {
     r->other = sym, r->closed = NONE, r->saying = NONE;
     for (size_t i = 0; i < r->n_ring; i++) r->ring[i].at = 0; /* it rests the rings: a turn begins at its first place after it */
     r->n_turn = 0, r->whole = r->n_ring != 0;
-    deal(r);
+    r->undealt = true; /* the figures are dealt by it when they are next asked: in a text that is seldom */
 }
 
 void rings_follow(Rings *r, size_t sym) {
@@ -403,6 +407,7 @@ void rings_follow(Rings *r, size_t sym) {
         rings_other(r, sym, false);
         return;
     }
+    if (r->undealt) deal(r); /* by the symbol before it, while that is still held */
     r->other = r->closed = NONE;
     size_t F = r->n_figure;
     if (r->saying == NONE && r->n_ring && F) { /* she begins to say: a figure is held, picked from the weights as they stand */
@@ -446,10 +451,9 @@ static bool gate_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
         for (size_t c = r->ended_n ? 0 : r->closed, end = r->ended_n ? r->ended_n : r->closed + 1; c < end; c++)
             then |= r->figure[c].then != 0, named |= r->figure[c].after.len != 0;
         pixel = !then && named ? 1 : !named && then ? 0 : NONE, *state = 1;
-    } else if (r->other != NONE && !rings_place(r)) {
-        size_t began = r->other < r->o_cap ? r->o_began[r->other] : 0, seen = r->other < r->o_cap ? r->o_seen[r->other] : 0;
-        pixel = seen && !began ? 1 : seen && began == seen ? 0 : NONE, *state = 1 + 1;
-    } else
+    } else if (r->other != NONE && !rings_place(r))
+        return false; /* after another symbol the contexts know what follows it: nothing to forbid */
+    else
         pixel = r->cut ? NONE : 0, *state = 0;
     if (pixel == NONE) return false;
     for (size_t x = 0; x < n_sym; x++) tilt[x] = (x < r->kinds) == (pixel == 1) ? 0 : (size_t)1 << HOLD_FRACTION;
@@ -472,6 +476,7 @@ void rings_hear(Rings *r, size_t sym) {
     if (r->knows) {
         if (r->n_ring && !p) r->began = r->other; /* a turn begins: after the symbol just heard, where that was no kind of hers */
         if (r->closed != NONE && r->heard_close) r->figure[r->closed].then++; /* a pixel followed the turn she heard at once */
+        if (r->undealt) deal(r); /* by the symbol before it, while that is still held */
         r->other = r->closed = NONE;
         moved(r, sym), r->saying = NONE;
     }

@@ -15,6 +15,10 @@ static Crew *crew; /* the cores the hold tries its spans on: every core, or as m
 static Card *card; /* or the card, asked for by `card` (`card=here`: the processor standing in for it) */
 static bool hers;  /* `hers`: the counters' and the steps' states are hers to fix as she says, told whole then (src/simplex) */
 static bool voiced; /* `voiced`: the class held tells the letters as she says from the bottom's wave (holarchy_voice) */
+static bool unschooled; /* `unschooled`: the panel without the counters and the steps as knowers */
+static bool sight;  /* `sight`: the rings and their forbidding saying are knowers of the letters too (rings_knower, rings_gate) */
+static size_t asks, shown_n;                  /* `asks=N`: each name heard before a raster asked for N times after the panel */
+static const char *asked_out, *shown_path;    /* `asked=OUT.pgm`; `shown=FILE:M`: M lines of FILE kept back, shown for a name */
 static size_t places = 1; /* `places=P`: the world heard as P places at once, each its own stretch of it, the bottom level on the
                            * card when there is one */
 
@@ -348,7 +352,11 @@ static void run_places(void) {
  * writes (src/simplex, simplex_tell), and she writes one symbol a moment from the bottom's wave at any number of levels
  * (holarchy_say), from where the prompt stopped. Where the world is heard as many places at once the knowers hear it from here,
  * in its order, and their tubes have learned nothing: a saying is then held at what its masses give it. With `top` she writes
- * from the top level down instead (holarchy_write), and nothing is told. */
+ * from the top level down instead (holarchy_write), and nothing is told. With `sight` the rings and their forbidding saying
+ * are knowers too, for a world with rasters in it (octets 0 and 1 the pixels): after the panel each name a raster began after
+ * is asked for `asks=N` times (the drawings to `asked=OUT.pgm`), and `shown=FILE:M` shows M kept-back lines for a name. With
+ * `voiced` the class she holds tells her letters as she says; `unschooled` leaves the counters and the steps out. Heard as one
+ * place, it prints what a pixel and another symbol cost her over the second half of each. */
 static void run_panel(const char *path, size_t n, size_t levels, const char *panel, bool top) {
     FILE *f = fopen(path, "rb"), *p = fopen(panel, "r");
     if (!f || !p) fprintf(stderr, "holarchy: cannot open %s or %s\n", path, panel), exit(1);
@@ -362,7 +370,12 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     counters_init(&cs, 256), steps_init(&st, 256);
     Knower opens = counters_knower(&cs), adds = steps_knower(&st);
     opens.hers = adds.hers = hers;
-    if (!top) holarchy_know(&h, opens), holarchy_know(&h, adds);
+    Simplex mouth;
+    Rings rings;
+    simplex_init(&mouth, NULL), rings_init(&rings, 2, &mouth, NULL);
+    if (!top && voiced) h.voiced = true, holarchy_know(&h, holarchy_voice(&h)); /* told first, so met last: what forbids is met before it */
+    if (!top && !unschooled) holarchy_know(&h, opens), holarchy_know(&h, adds);
+    if (!top && sight) holarchy_know(&h, rings_knower(&rings)), holarchy_know(&h, rings_gate(&rings));
     if (places > 1) {
         for (size_t i = 0; i < got && !top; i++) counters_hear(&cs, buf[i]), steps_hear(&st, buf[i]);
         size_t *place = malloc(places * sizeof *place), *sym = malloc(places * sizeof *sym), most = 0;
@@ -377,8 +390,26 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         holarchy_heard(&h);
         if (card) holarchy_lay(&h, NULL);
         free(place), free(sym);
-    } else
-        for (size_t i = 0; i < got; i++) holarchy_hear(&h, buf[i]);
+    } else { /* one place: and what a pixel and another symbol each cost her over the second half of its own kind */
+        size_t all[2] = {0, 0}, met[2] = {0, 0}, spent[4] = {0, 0, 0, 0}, counted[4] = {0, 0, 0, 0}, right[4] = {0, 0, 0, 0}, was = 0, was_right = 0;
+        for (size_t i = 0; i < got; i++) all[buf[i] >= 2]++;
+        for (size_t i = 0; i < got; i++) { /* a pixel; another symbol; and of those, the one after a raster and the one before */
+            holarchy_hear(&h, buf[i]);
+            size_t flow = h.lv[0].m.heard_flow, k = buf[i] >= 2, is = flow == h.lv[0].m.most_flow;
+            size_t cost = flow ? hold_lg((size_t)1 << (SPAN_PLACES >> 1)) - hold_lg(flow) : (size_t)((SPAN_PLACES >> 1) + 1) << HOLD_FRACTION;
+            if (met[k]++ >= all[k] / 2) {
+                spent[k] += cost, counted[k]++, right[k] += is;
+                if (k && i && buf[i - 1] < 2) spent[2] += cost, counted[2]++, right[2] += is;
+                if (!k && i && buf[i - 1] >= 2 && met[0] > all[0] / 2 + 1) spent[3] += was, counted[3]++, right[3] += was_right;
+            }
+            was = cost, was_right = is;
+        }
+        fprintf(stderr, "heard second half millibits:");
+        for (size_t k = 0; k < 4; k++)
+            fprintf(stderr, " %s=%zu right %zu of %zu", k == 0 ? "a pixel" : k == 1 ? "another symbol" : k == 2 ? "the symbol after a raster" : "the symbol before one",
+                    counted[k] ? (spent[k] * 1000 / counted[k]) >> HOLD_FRACTION : 0, right[k], counted[k]);
+        fprintf(stderr, "\n");
+    }
     free(buf);
     char line[4096], prompt[4096], out[4096];
     while (fgets(line, sizeof line, p)) {
@@ -414,6 +445,58 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         fflush(stdout);
     }
     fclose(p);
+    size_t turn = rings_places(&rings), side = 1;
+    while (side * side < turn) side++;
+    if (!top && sight && asks && side * side == turn) { /* each name a raster began after, asked for: the line begun with the name
+                                                         * and the dark corner every raster has, the turn she says and the
+                                                         * symbol after it. A name may begin other lines too (a digit begins a
+                                                         * sum), so last of all what she says after the name alone, a pixel or
+                                                         * not: last, for a lone pixel and then a new line is a turn cut short,
+                                                         * and she counts those */
+        size_t names[256], n_names = 0, as_asked = 0, lit = 0, began = 0;
+        for (size_t x = 2; x < 256 && x < rings.o_cap; x++)
+            if (rings.o_began[x]) names[n_names++] = x;
+        unsigned char *drawn = calloc(n_names * asks + 1, turn);
+        for (size_t k = 0; k < n_names; k++)
+            for (size_t a = 0; a < asks; a++) {
+                holarchy_reset(&h), holarchy_hear(&h, '\n'), holarchy_hear(&h, names[k]), holarchy_hear(&h, 0);
+                for (size_t i = 1; i < turn; i++) {
+                    size_t y = holarchy_say(&h);
+                    drawn[(k * asks + a) * turn + i] = y == 1 ? 255 : y ? 128 : 0, lit += y == 1;
+                }
+                as_asked += holarchy_say(&h) == names[k];
+            }
+        FILE *o = asked_out ? fopen(asked_out, "wb") : NULL;
+        if (o) {
+            fprintf(o, "P5\n%zu %zu\n255\n", asks * side, n_names * side);
+            for (size_t y = 0; y < n_names * side; y++)
+                for (size_t x = 0; x < asks * side; x++) fputc(drawn[(y / side * asks + x / side) * turn + y % side * side + x % side], o);
+            fclose(o);
+        }
+        fprintf(stderr, "names=%zu asked=%zu of each: named as asked=%zu/%zu lit_permille=%zu\n", n_names, asks, as_asked, n_names * asks,
+                n_names ? lit * 1000 / (n_names * asks * turn) : 0);
+        free(drawn);
+        FILE *sf = shown_path ? fopen(shown_path, "rb") : NULL;
+        size_t line_n = turn + 3, right = 0, a_name = 0;
+        unsigned char *shown = sf ? malloc(shown_n * line_n + 1) : NULL;
+        if (sf && fread(shown, 1, shown_n * line_n, sf) == shown_n * line_n) {
+            for (size_t q = 0; q < shown_n; q++) { /* a raster she never heard, with no name before it */
+                holarchy_reset(&h), holarchy_hear(&h, '\n');
+                for (size_t i = 0; i < turn; i++) holarchy_hear(&h, shown[q * line_n + 1 + i]);
+                size_t said = holarchy_say(&h);
+                right += said == shown[q * line_n], a_name += said >= 2;
+            }
+            fprintf(stderr, "names shown=%zu right=%zu said a name=%zu\n", shown_n, right, a_name);
+        }
+        if (sf) fclose(sf);
+        free(shown);
+        for (size_t k = 0; k < n_names; k++)
+            for (size_t a = 0; a < asks; a++) {
+                holarchy_reset(&h), holarchy_hear(&h, '\n'), holarchy_hear(&h, names[k]);
+                began += holarchy_say(&h) < 2;
+            }
+        fprintf(stderr, "names began a raster on the name alone=%zu/%zu\n", began, n_names * asks);
+    }
     if (!top) { /* what each knower's junctions have learned to hold, by the kind of its state and the binary places of the mass
                  * told; the pairs the counters keep in their word; the tries the steps keep and what each foretold */
         const Simplex *m = &h.lv[0].m;
@@ -435,7 +518,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         }
         fprintf(stderr, "\n");
     }
-    steps_free(&st), counters_free(&cs), holarchy_free(&h);
+    steps_free(&st), counters_free(&cs), holarchy_free(&h), rings_free(&rings), simplex_free(&mouth);
 }
 
 /* A long free write for the reads (tools/reads.py): she hears the first n bytes, then the prompt "I was " (in capitals if the world
@@ -627,6 +710,11 @@ int main(int argc, char **argv) {
         else if (!strncmp(argv[i], "places=", 7)) places = strtoull(argv[i] + 7, NULL, 10);
         else if (!strcmp(argv[i], "hers")) hers = true;
         else if (!strcmp(argv[i], "voiced")) voiced = true;
+        else if (!strcmp(argv[i], "sight")) sight = true;
+        else if (!strcmp(argv[i], "unschooled")) unschooled = true;
+        else if (!strncmp(argv[i], "asks=", 5)) asks = strtoull(argv[i] + 5, NULL, 10);
+        else if (!strncmp(argv[i], "asked=", 6)) asked_out = argv[i] + 6;
+        else if (!strncmp(argv[i], "shown=", 6) && strrchr(argv[i], ':')) shown_path = argv[i] + 6, shown_n = strtoull(strrchr(argv[i], ':') + 1, NULL, 10), *strrchr(argv[i], ':') = 0;
         else if (!strcmp(argv[i], "card=here")) card = card_here();
         else if (!strcmp(argv[i], "card")) {
             const char *why = "";

@@ -145,7 +145,9 @@ void holarchy_free(Holarchy *h);
 void holarchy_surfaces(Holarchy *h, Crew *crew, Card *card);
 
 /* A knower of the bottom level, given before she hears: it hears what her place hears and its sayings are told to the wave. The
- * caller keeps what `self` points at. Where many places are heard at once it hears none of them; the caller gives it the world. */
+ * caller keeps what `self` points at. Where many places are heard at once it hears none of them; the caller gives it the world.
+ * Each moment the knowers whose saying is a share (`beside`) are lent first, then the tilts are told in the order given: a
+ * telling holds the flow as it stood when told, and one told before a share was lent would hold the wave without it. */
 void holarchy_know(Holarchy *h, Knower k);
 
 /* The class she holds as she says, as a knower of her letters. Her writer from the top level down tilts level 1's mouth by the

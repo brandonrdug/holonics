@@ -161,13 +161,15 @@ says which symbols follow by what it scored of the whole turn; when she said the
 are matters of degree and are lent as shares. One thing the rings know is not a matter of degree: whether a pixel or
 another symbol may come at all. That is a second saying, a tilt of nought or one through the door
 ([`rings_gate`](../src/ring/ring.h)), which forbids only what her counts have never seen: another symbol inside a turn
-where none ever cut one short, a pixel after a turn where none ever followed one. Without it she said a pixel after a third
+where none ever cut one short, a pixel after a turn where none ever followed one. After a symbol that is no pixel it is
+silent, for the contexts hold that symbol and know what follows it, and the rings lend nothing after a symbol no turn ever
+began after: in a text that is nearly every moment. Without it she said a pixel after a third
 of the digits she was shown, for the name's share is only as sure as which name. In the reference's squares, each a line of
 its figure's name, the square and the name again: asked for a figure by name six times she says it six times, each within 2
 pixels of one she heard, and names it after; shown 16 squares she never heard, with no name before them, she names 16. On
 2,000 MNIST digits with their labels, a line a digit: asked for each digit 16 times she draws it, the rows a reader's
-noughts, ones and twos with strays, and names what she drew as asked 119 times of 160; shown 500 digits kept back she names
-378 right, where the nearest heard digit on the same pixels names 422 (before the second saying, 263). Twin: a mixture of
+noughts, ones and twos with strays, and names what she drew as asked 118 times of 160; shown 500 digits kept back she names
+375 right, where the nearest heard digit on the same pixels names 422 (before the second saying, 263). Twin: a mixture of
 Bernoulli templates with a class count a template, the class read off the posterior.
 
 **Counters.** State that holds a count ([`src/ring`](../src/ring/ring.h)). A counter is a pair of kinds: one raises it and the other
@@ -281,7 +283,14 @@ figure's share of a pixel goes by the pixel before it and the one above, and the
 too, so a tilt multiplied onto their flow counts it twice: on 2,000 digits the rings' saying as a tilt spends 197 millibits
 a pixel, more than the rings alone (186), and as a share 176. (Sound's streams go the other way: a stretch's pitch told
 with its kind and its voice is another stream's state, which the pitch's own contexts do not have, and as tilts the three
-streams take 14.27 bits a stretch where as shares they take 14.85.) And a knower's state may be a guess as she hears:
+streams take 14.27 bits a stretch where as shares they take 14.85.) Every share is lent before any tilt is told
+([`holarchy_know`](../src/holarchy/holarchy.h)): a telling holds the flow as it stood when told, so a tilt told before a
+share was lent holds the wave without it and leaves the share what is over. The counters showed it. In one world of prose,
+code, sums and labelled digits they keep a pair from the code and from then on tell at every moment, a picture's too,
+where every pixel's tilt is one; told before the rings lent, their junction took the wave with the letters' flow alone.
+As she heard it cost a twentieth of a pixel's bits. As she drew, the rings were all that knew where on the raster she
+was, and her digits began right and left it (named as asked 84 times of 160; lent first, 123, and the digits alone 121).
+And a knower's state may be a guess as she hears:
 which class holds this stretch, whose voice this is. Its tube's hold is then how far the guess has been right. As she says,
 such a state is hers to fix, and its tilt is told whole ([`simplex_tell_whole`](../src/simplex/simplex.h)): the junction
 holds H = B / (τ_min + B) and the flow is f τ exactly. The class she holds says so to her letters

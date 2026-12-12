@@ -205,21 +205,26 @@ class Holarchy:
                 L.m.lend(TOLD - 1, mass)
 
     def tell(self, saying=False):
-        """Each knower's saying told to the bottom's wave at her place, in the order the knowers were given: knower i in a state
-        of kind c is the told junction that i and c name. As she says (`saying`), a knower whose state is hers to fix (`hers`)
-        is told whole: its junction holds what its tilt moves, where as she hears its tube's hold stands. A knower whose saying is a share of its own (`beside`) is lent beside
-        the contexts instead, by the junctions below the one level 1 lends what it expects by: one for each such knower and
-        kind of state."""
+        """Each knower's saying told to the bottom's wave at her place. First those whose saying is a share of its own
+        (`beside`): each is lent beside the contexts, by the junctions below the one level 1 lends what it expects by, one for
+        each such knower and kind of state. Then the tilts, in the order the knowers were given: knower i in a state of kind c
+        is the told junction that i and c name. A telling holds the flow as it stood when told, so the shares are lent first:
+        a tilt told before a share was lent would hold the wave without it. As she says (`saying`), a knower whose state is
+        hers to fix (`hers`) is told whole: its junction holds what its tilt moves, where as she hears its tube's hold
+        stands."""
         m = self.lv[0].m
+        if not m.port_sym:
+            return
         for i, kn in enumerate(self.knowers):
-            said = kn.says() if m.port_sym else None
+            said = kn.says() if getattr(kn, "beside", False) else None
             if said is None:
                 continue
-            if getattr(kn, "beside", False):
-                mass = {p: said[0](sym) for p, sym in enumerate(m.port_sym)}
-                if any(mass.values()):
-                    m.lend(TOLD - 2 - i - len(self.knowers) * said[1], mass)
-            else:
+            mass = {p: said[0](sym) for p, sym in enumerate(m.port_sym)}
+            if any(mass.values()):
+                m.lend(TOLD - 2 - i - len(self.knowers) * said[1], mass)
+        for i, kn in enumerate(self.knowers):
+            said = None if getattr(kn, "beside", False) else kn.says()
+            if said is not None:
                 m.tell(i + len(self.knowers) * said[1], said[0], saying and getattr(kn, "hers", False))
 
     def hear(self, sym, k=0):

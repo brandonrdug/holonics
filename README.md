@@ -9,7 +9,7 @@ Brandon works on it with AI agents (Claude, and earlier Codex) that write most o
 work is public so that anyone who finds it can see what we think, how far it has come and where it has failed. Nothing here is for
 sale.
 
-## State (December 11, 2026)
+## State (December 12, 2026)
 
 This section is the one place the state is kept; it is rewritten in place.
 
@@ -82,11 +82,24 @@ This section is the one place the state is kept; it is rewritten in place.
 - **Text and sight are one stream** ([`rings_knower`](src/ring/ring.h), `rings_gate`). A symbol that is no pixel rests the
   rings, so a raster begins where the text beside it ends; each figure counts the symbol its turns began after and the
   one that followed them. The figures are dealt by the name just heard, and after a turn they say its name, as shares.
-  Whether a pixel or a name may come at all is certain from her own counts and is a second saying, a tilt that forbids.
+  Whether a pixel or a name may come at all is certain from her own counts and is a second saying, a tilt that forbids,
+  inside a turn and after one; after a symbol that is no pixel the contexts know what follows, and it is silent.
   On 2,000 MNIST digits with their labels, a line a digit (its name, 784 pixels, its name): asked for each digit 16 times
-  she draws it, and names what she drew as asked 119 times of 160; shown 500 digits kept back, with no name before them,
-  she names 378 right (263 before the forbidding saying, when a third of the time she said a pixel). The nearest heard
+  she draws it, and names what she drew as asked 118 times of 160; shown 500 digits kept back, with no name before them,
+  she names 375 right (263 before the forbidding saying, when a third of the time she said a pixel). The nearest heard
   digit on the same pixels names 422. In the reference's squares she draws 6 of 6 and names 16 of 16.
+- **Prose, code, sums and pictures in one world** (`holarchy panel … sight`). The 8 MB of prose, 2 MB of code and the
+  school, with those 2,000 labelled digits laid through them: 12.1 MB heard once by one medium at two levels, one core,
+  338 seconds, the counters, the steps, the rings and their forbidding saying all knowers of her letters. She writes 200
+  of 200 unsaid sums and 200 of 200 unsaid differences; closes 141 of 240 open rows of code and breaks 1 (the world 156
+  and 0); draws each digit when asked and names it as asked 123 times of 160; and names 375 of 500 digits kept back: what
+  each world alone gives (121 and 378 through this program). A pixel costs 0.177 bits there, 0.182 alone. A digit also
+  begins 15,915 lines of text, so one is asked for by its name and the dark corner every raster has; on the name alone
+  she begins a raster 96 times of 160. With the voice held too: sums the same, 148 rows closed and none broken, 113 of
+  160, 373 of 500. Joined first she drew fragments (84 of 160; 326) though she heard as well as apart: the counters tell
+  at every moment once they keep a pair, and were told before the rings lent their share; a telling holds the flow as it
+  stood, so theirs took the wave with no rings in it. Now a share is lent before any tilt is told, and the reference
+  holds it: under the old order her squares come 7 to 18 pixels from any she heard, under the new 1 or 2.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost
@@ -117,7 +130,8 @@ This section is the one place the state is kept; it is rewritten in place.
   table of what followed it, saying its share of each symbol over its share after any state. Each had a door of its own
   into her writing (a tilt at the mouth, a recoded alphabet, an override), at one level and only when she wrote. Now a
   saying is lent to the wave as a junction whose tube learns how far to trust it, when she hears and when she writes;
-  knowers compose, the last told met first; and she writes one symbol a moment from the bottom's wave at any number of
+  knowers compose, a share lent before any tilt is told and the last told met first; and she writes one symbol a moment
+  from the bottom's wave at any number of
   levels. The counters and the steps are knowers of her letters. At two levels, which could do neither before: in the
   school 200 of 200 unsaid sums and 200 of 200 unsaid differences; of 240 lines of unheard code cut where brackets are
   open she closes 146 within the world's length and closes a wrong bracket once, and at one level 150 and 2 (her letters

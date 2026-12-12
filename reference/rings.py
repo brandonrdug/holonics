@@ -361,6 +361,8 @@ class Rings:
         all before a ring is kept and a figure founded."""
         if not (self.period and self.held):
             return None
+        if self.closed is None and self.other is not None and not self.place() and not self.began_after.get(self.other, 0):
+            return None                            # after a symbol no turn ever began after: no pixel, and no share to lend
         drive, q, _ = self.mix()
         if self.saying is not None:
             drive = q[self.saying]                 # as she says a turn one figure is held for it, as when the rings write
@@ -403,8 +405,8 @@ class Rings:
         are lent as shares (says); that a name comes when a turn has closed, and none inside a turn, is not a matter of
         degree. It forbids only what her counts have never seen: another symbol inside a turn where none ever cut one short;
         a pixel after a turn where none ever followed a turn of any figure that could be it, or another symbol where none
-        did; a pixel after a symbol no turn began after, or another symbol after one a turn always began after. Else it says
-        nothing."""
+        did. Else it says nothing, and nothing after a symbol that is no pixel: the contexts hold that symbol and know what
+        follows it, and in a text that is every moment."""
         if not (self.period and self.held and self.seen_other):
             return None
         pixel = None                               # whether a pixel is what cannot come
@@ -416,12 +418,7 @@ class Rings:
                 pixel = False
             state = 1
         elif self.other is not None and not self.place():
-            began, seen = self.began_after.get(self.other, 0), self.seen_other.get(self.other, 0)
-            if seen and not began:
-                pixel = True
-            elif seen and began == seen:
-                pixel = False
-            state = 2
+            return None                            # after another symbol the contexts know what follows it: nothing to forbid
         else:
             if not self.cut:
                 pixel = False
@@ -1315,6 +1312,26 @@ def main():
             h.hear(y)
         right += h.say() == name
     print("names shown right=%d/%d" % (right, len(each) - SQUARES))
+    # The door's order. The same squares and names, with a knower of what is open given before the rings: the counters, who
+    # keep a pair from a nested text heard first (its symbols moved up to 6 and past) and from then on tell at every moment, the
+    # squares' too, where they know nothing. A share is lent before any tilt is told, so their telling holds a flow with the
+    # rings in it, and asked for a figure she draws it as she does without them.
+    h, r, c = Holarchy(1), Rings(2, Medium()), Counters(14)
+    h.knowers = [c, r, Gate(r)]
+    for y in nested(8000):
+        h.hear(6 + y)
+    for y in stream[:SQUARES * (SIDE * SIDE + 3)]:
+        h.hear(y)
+    drawn = []
+    for name in (2, 3, 4, 2, 3, 4):
+        h.reset()
+        h.hear(5)
+        h.hear(name)
+        drawn.append(([h.say() for _ in range(r.places())], h.say(), name))
+    print("door heard=%d kept=%s figures=%d asked=%s" % (8000 + SQUARES * (SIDE * SIDE + 3), ",".join(c.kept()), len(r.held), " ".join(
+        "%d:%s:%s" % (name, "".join("%02x" % sum((w[row * SIDE + c_] == 1) << (SIDE - 1 - c_) for c_ in range(SIDE)) for row in range(side)), after)
+        for w, after, name in drawn)))
+    print("door asked nearest of its name=%s" % ",".join(str(min(sum(a != b for a, b in zip(w, sq)) for nm, sq in each[:SQUARES] if nm == name)) for w, after, name in drawn))
     c = Counters(8)
     for y in nested(8000):   # short of a doubling, so the tables hold what was counted since the last
         c.hear(y)
