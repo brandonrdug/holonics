@@ -478,7 +478,8 @@ void rings_hear(Rings *r, size_t sym) {
         if (r->closed != NONE && r->heard_close) r->figure[r->closed].then++; /* a pixel followed the turn she heard at once */
         if (r->undealt) deal(r); /* by the symbol before it, while that is still held */
         r->other = r->closed = NONE;
-        moved(r, sym), r->saying = NONE;
+        if (!r->unsaid) moved(r, sym);
+        r->saying = NONE;
     }
     if (r->n_ring && r->whole) { /* kept for the carry, where the figures score the whole turn */
         r->turn = room_for(r->turn, &r->turn_cap, r->n_turn + 1, sizeof *r->turn);

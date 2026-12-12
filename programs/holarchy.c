@@ -353,7 +353,8 @@ static void run_places(void) {
  * knowers of the bottom level: they hear the world as she does, their sayings are told to her wave as she hears and as she
  * writes (src/simplex, simplex_tell), and she writes one symbol a moment from the bottom's wave at any number of levels
  * (holarchy_say), from where the prompt stopped. Where the world is heard as many places at once the knowers hear it from here,
- * in its order, and their tubes have learned nothing: a saying is then held at what its masses give it; with `tail=N` the
+ * in its order (the rings unsaid, their figures scoring each whole turn on the card), and their tubes have learned nothing: a
+ * saying is then held at what its masses give it; with `tail=N` the
  * world's last N octets are heard at one place after the rest, the knowers telling, and their tubes learn there. With `top` she writes
  * from the top level down instead (holarchy_write), and nothing is told. With `sight` the rings and their forbidding saying
  * are knowers too, for a world with rasters in it (octets 0 and 1 the pixels): after the panel each name a raster began after
@@ -375,7 +376,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     opens.hers = adds.hers = hers;
     Simplex mouth;
     Rings rings;
-    simplex_init(&mouth, NULL), rings_init(&rings, 2, &mouth, NULL);
+    simplex_init(&mouth, NULL), rings_init(&rings, 2, &mouth, card); /* with a card, every figure scores a turn there at once */
     if (!top && voiced) h.voiced = true, holarchy_know(&h, holarchy_voice(&h)); /* told first, so met last: what forbids is met before it */
     if (!top && !unschooled) holarchy_know(&h, opens), holarchy_know(&h, adds);
     Knower sees = rings_knower(&rings);
@@ -384,7 +385,9 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         size_t bulk = !top && tail && tail < got ? got - tail : got; /* the octets heard as many places */
         while (bulk < got && bulk && buf[bulk - 1] != '\n') bulk++;
         for (size_t i = 0; i < bulk && !top && !unschooled; i++) counters_hear(&cs, buf[i]), steps_hear(&st, buf[i]);
+        rings.unsaid = true; /* nothing is told or said of what the many places hear: the figures learn the same without it */
         for (size_t i = 0; i < bulk && !top && sight; i++) sees.hear(sees.self, buf[i]);
+        rings.unsaid = false;
         size_t *place = malloc(places * sizeof *place), *sym = malloc(places * sizeof *sym), most = 0;
         for (size_t k = 0; k < places; k++) most = (k + 1) * bulk / places - k * bulk / places > most ? (k + 1) * bulk / places - k * bulk / places : most;
         if (card) holarchy_lay(&h, card);

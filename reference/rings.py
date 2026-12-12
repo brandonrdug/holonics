@@ -231,6 +231,7 @@ class Rings:
         self.before, self.after, self.then, self.seen_other, self.began_after = {}, [], [], {}, {}   # names (below)
         self.other = self.closed = self.began = self.ended = None
         self.cut = 0
+        self.unsaid = False                        # heard with nothing told or said of it: the figures are not mixed symbol by symbol
         self.deal()
 
     def deal(self):
@@ -462,7 +463,8 @@ class Rings:
         if self.closed is not None and self.ended is not None:
             self.then[self.closed] += 1            # a pixel followed the turn she heard at once
         self.other = self.closed = None
-        self.moved(sym)
+        if not self.unsaid:                        # the turn's running weights are for what is told or said as it is heard; what
+            self.moved(sym)                        # the figures learn is scored of the whole turn, and is the same without them
         self.saying = None
         p, k = self.place(), self.context()
         if self.period and self.whole:  # kept for the carry, where the figures score the whole turn
@@ -1312,6 +1314,17 @@ def main():
             h.hear(y)
         right += h.say() == name
     print("names shown right=%d/%d" % (right, len(each) - SQUARES))
+    # Heard with nothing told or said of it (`unsaid`), as beside the card where a world is heard as many places at once: the
+    # rings learn the same figures and the same names as when every symbol's mixture is stepped.
+    told, mute = Rings(2, Medium()), Rings(2, Medium())
+    mute.unsaid = True
+    for y in stream[:SQUARES * (SIDE * SIDE + 3)]:
+        told.hear(y)
+        mute.hear(y)
+    def learned(q):
+        return (q.held, q.began_after, q.seen_other, q.after, q.then, q.before, q.weight, q.cut)
+    print("names unsaid figures=%d followed=%s the same=%s" % (
+        len(mute.held), ",".join("/".join("%d:%d" % (s, n) for s, n in sorted(a.items())) for a in mute.after), learned(told) == learned(mute)))
     # The door's order. The same squares and names, with a knower of what is open given before the rings: the counters, who
     # keep a pair from a nested text heard first (its symbols moved up to 6 and past) and from then on tell at every moment, the
     # squares' too, where they know nothing. A share is lent before any tilt is told, so their telling holds a flow with the
