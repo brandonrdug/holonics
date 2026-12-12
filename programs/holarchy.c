@@ -380,8 +380,9 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
 
 /* A long free write for the reads (tools/reads.py): she hears the first n bytes, then the prompt "I was " (in capitals if the world
  * has no lowercase), and writes `count` symbols from the top level of `levels`, raw, on standard output; with `hold` nought, writing
- * holds no class; with `noletters`, level 1's writing is not weighed by what the letters expect of each unit's first letter. */
-static void run_free(const char *path, size_t n, size_t levels, size_t count, bool hold, bool learn, bool alone, bool letters) {
+ * holds no class; with `noletters`, level 1's writing is not weighed by what the letters expect of each unit's first letter; with
+ * `say`, she writes one symbol a moment from the bottom's wave (holarchy_say), from where the prompt stopped. */
+static void run_free(const char *path, size_t n, size_t levels, size_t count, bool hold, bool learn, bool alone, bool letters, bool say) {
     FILE *f = fopen(path, "rb");
     if (!f) fprintf(stderr, "holarchy: cannot open %s\n", path), exit(1);
     unsigned char *buf = malloc(n);
@@ -434,13 +435,14 @@ static void run_free(const char *path, size_t n, size_t levels, size_t count, bo
     }
     if (!hold) h.hold.n_cls = 0;
     h.prompt_at = h.hold.n_seq;
+    if (say) holarchy_reset(&h); /* a new prompt: her lendings begin with it */
     for (const char *p = "I was "; *p; p++) holarchy_hear(&h, (unsigned char)(!lower && *p >= 'a' && *p <= 'z' ? *p - 'a' + 'A' : *p));
-    holarchy_close(&h);
+    if (!say) holarchy_close(&h);
     for (size_t k = 0; k < h.n; k++) h.lv[k].m.learns = learn, h.lv[k].m.alone = alone;
     h.letters = letters;
     size_t sym[4096], w = 0;
     while (w < count) {
-        size_t m = holarchy_write(&h, sym, sizeof sym / sizeof *sym);
+        size_t m = say ? (sym[0] = holarchy_say(&h)) != NONE : holarchy_write(&h, sym, sizeof sym / sizeof *sym);
         if (!m) break;
         for (size_t i = 0; i < m && w < count; i++, w++) putchar((int)sym[i]);
     }
@@ -469,7 +471,7 @@ int main(int argc, char **argv) {
     if (argc >= 6 && !strcmp(argv[1], "free")) {
         run_free(argv[2], strtoull(argv[3], NULL, 10), strtoull(argv[4], NULL, 10), strtoull(argv[5], NULL, 10),
                  argc < 7 || !strstr(argv[6], "nohold"), argc >= 7 && strstr(argv[6], "learn"), argc >= 7 && strstr(argv[6], "alone"),
-                 argc < 7 || !strstr(argv[6], "noletters"));
+                 argc < 7 || !strstr(argv[6], "noletters"), argc >= 7 && strstr(argv[6], "say"));
         crew_close(crew), card_close(card);
         return 0;
     }

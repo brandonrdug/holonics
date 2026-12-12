@@ -207,7 +207,11 @@ where brackets are open she closes 159 within the world's length and closes a wr
 one level 144 and 0, her letters alone 92 and 11, the world's own continuation 156 and 0). In one world of prose, code and
 the school together she closes 126 and breaks none, where her writer from the top level down closes 57 and breaks 9; and
 there the steps keep no try at all, for their search ends a rest or a pair of kinds at the first stretch that does not fit
-(below).
+(below). As she writes from the bottom, level 1's lendings move on with her own units, each taking one only where it holds
+none that begins so (taking every one, a unit she wrote was lent the more for it and written again). Her prose so, 100,000
+letters after 32 MB: a word tells the next by 413 millibits (the world 267, her writer from the top down 785), and her
+rarer words come back within a hundred words 318 times in 1,000 against 22 reordered (the world 503 to 51, top down 69 to
+27).
 
 **One moment.** Listening: the ports' flow is the guess (a hit where the world's symbol holds the most), the world's symbol's
 flow returns to the tubes and its counts along the active vertices, one context divides, and its port fires the faces. Writing: the

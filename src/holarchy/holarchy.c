@@ -86,7 +86,7 @@ void holarchy_free(Holarchy *h) {
     lendings_free(h->lending, h->n_lending);
     for (size_t p = 0; p < h->n_places; p++) lendings_free(h->places[p].lending, h->places[p].n_lending);
     for (size_t c = 0; c < h->n_scratch; c++) free(h->scratch[c].spell), free(h->scratch[c].out);
-    free(h->places), free(h->scratch), free(h->knower), free(h->told);
+    free(h->places), free(h->scratch), free(h->knower), free(h->told), free(h->wrote), free(h->wrote_in);
     hold_free(&h->hold);
     memset(h, 0, sizeof *h);
 }
@@ -139,6 +139,37 @@ static void lend_heard(const Holarchy *h, Scratch *sc, Lendings *P, const size_t
         Lending *g = &P->lending[P->n_lending++];
         *g = (Lending){.span = span}, runs_init(&g->runs, 0);
         for (size_t i = n - since > span ? n - span : since; i < n; i++) lay(h, sc, g, seq[i], true);
+    }
+}
+
+/* She has said a unit at her place: each of its lendings lets its oldest go as it does when she hears, and takes her own unit
+ * only where it holds none that begins so. */
+static void lend_said(Holarchy *h, Lendings *P, size_t unit) {
+    Scratch *sc = &h->scratch[0];
+    const Level *L = &h->lv[0];
+    if (!h->n_wrote) { /* the units since the prompt began, as the hold heard them at her place */
+        bool hers = h->hold.here == h->here;
+        const HoldPlace *t = !hers && h->here < h->hold.n_place ? &h->hold.place[h->here] : NULL;
+        const size_t *seq = hers ? h->hold.seq : t ? t->seq : NULL;
+        size_t len = hers ? h->hold.n_seq : t ? t->n : 0, since = P->prompt_at < len ? P->prompt_at : len;
+        h->wrote = room_for(h->wrote, &h->wrote_cap, len - since + 1, sizeof *h->wrote);
+        h->wrote_in = resized(h->wrote_in, h->wrote_cap, sizeof *h->wrote_in);
+        for (size_t q = since; q < len; q++) h->wrote_in[h->n_wrote] = 0, h->wrote[h->n_wrote++] = seq[q];
+        h->wrote_from = h->n_wrote;
+    }
+    h->wrote = room_for(h->wrote, &h->wrote_cap, h->n_wrote + 1, sizeof *h->wrote);
+    h->wrote_in = resized(h->wrote_in, h->wrote_cap, sizeof *h->wrote_in);
+    size_t at = h->n_wrote++, len = 0;
+    h->wrote[at] = unit, h->wrote_in[at] = 0;
+    for (size_t x = L->unit_node[unit]; x; x = L->runs.node[x].parent) len++;
+    sc->spell = room_for(sc->spell, &sc->spell_cap, len + 1, sizeof *sc->spell);
+    for (size_t j = 0; j < P->n_lending; j++) {
+        Lending *g = &P->lending[j];
+        size_t i = len, node = 0;
+        for (size_t x = L->unit_node[unit]; x; x = L->runs.node[x].parent) sc->spell[--i] = L->runs.node[x].sym;
+        for (i = 0; i < len && node != NONE; i++) node = runs_find(&g->runs, node, sc->spell[i]);
+        if (node == NONE || !g->runs.node[node].n) lay(h, sc, g, unit, true), h->wrote_in[at] |= (size_t)1 << j;
+        if (at >= g->span && (at - g->span < h->wrote_from || (h->wrote_in[at - g->span] >> j & 1))) lay(h, sc, g, h->wrote[at - g->span], false);
     }
 }
 
@@ -274,6 +305,20 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     Moment mo = {h, place, sym, L};
     if (k == 1) {
         for (size_t i = 0; i < n; i++) hold_enter(&h->hold, place[i]), hold_hear(&h->hold, sym[i]);
+        for (size_t i = 0; i < n && h->n_wrote; i++) { /* she hears again after saying: her lendings hold what she heard */
+            if (place[i] != h->here) continue;
+            Lendings *P = &h->places[h->here];
+            size_t len, since;
+            const size_t *seq = heard_at(&h->hold, h->here, &len);
+            since = P->prompt_at < len ? P->prompt_at : len;
+            for (size_t j = 0; j < P->n_lending; j++) {
+                Lending *g = &P->lending[j];
+                lending_clear(g);
+                for (size_t q = len - 1 > g->span && len - 1 - g->span > since ? len - 1 - g->span : since; q + 1 < len; q++)
+                    lay(h, &h->scratch[0], g, seq[q], true);
+            }
+            h->n_wrote = 0;
+        }
         crew_run(crew, n, heard_part, &mo);
     }
     if (!k && h->n > 1) { /* what each place lends, worked on every core and lent in the places' order */
@@ -380,6 +425,7 @@ void holarchy_reset(Holarchy *h) {
     for (size_t k = 0; k < h->n; k++) simplex_reset_wave(&h->lv[k].m), h->lv[k].at = 0, h->lv[k].held = 0;
     h->prompt_at = h->hold.n_seq;
     for (size_t j = 0; j < h->n_lending; j++) lending_clear(&h->lending[j]);
+    h->n_wrote = 0;
     for (size_t i = 0; i < h->n_knowers; i++) h->knower[i].rest(h->knower[i].self);
 }
 
@@ -417,6 +463,7 @@ size_t holarchy_say(Holarchy *h) {
         if (r->at && most < r->held - (r->held >> 1)) {
             unit = unit_of(L, r->at), r->at = 0;
             if (!k) lendings_on(&h->places[here], NONE);
+            if (!k && h->n > 1) lend_said(h, &h->places[here], unit);
         }
         size_t next = runs_find(&L->runs, r->at, sym);
         r->at = next != NONE ? next : runs_child(&L->runs, r->at, sym, NONE), r->held = most;

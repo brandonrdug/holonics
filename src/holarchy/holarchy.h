@@ -21,9 +21,11 @@
  *
  * Saying. She writes one bottom symbol a moment from the bottom's wave (holarchy_say): it is lent what level 1 lends and told
  * what the knowers say as when she hears, the mouth picks under its flow, and every level moves on as it does when she hears,
- * its certainty closing its units. Nothing learns, and the hold and the lendings keep what she heard. Where the top level
- * deals a unit and the levels below spell it (holarchy_write), nothing the bottom knows of a unit past its first letter can
- * weigh it.
+ * its certainty closing its units. Nothing learns. The lendings are her last units and no count of hers, so they move on with
+ * her own: each lets its oldest go as it does when she hears, and takes her unit only where it holds none that begins so.
+ * (Left at the prompt's units, she wrote its words again and again; taking every unit she wrote, a unit was lent the more for
+ * being written and written again.) When she hears again they hold what she heard. Where the top level deals a unit and the levels below spell it (holarchy_write), nothing the bottom knows
+ * of a unit past its first letter can weigh it.
  *
  * Places. Many places of a world are heard at once, a moment at each level (simplex_moment): each place has its own run and
  * certainty at every level, its own units in the hold and its own lendings, and the units the places cut in a moment are the next
@@ -106,6 +108,8 @@ typedef struct {
     Knower *knower;                    /* the knowers of the bottom level, in the order given */
     size_t n_knowers, knower_cap;
     size_t *told, told_cap;            /* a saying: a tilt for each bottom symbol */
+    size_t *wrote, n_wrote, wrote_cap; /* while she says: level 1's units since the prompt began, those heard and then her own */
+    size_t *wrote_in, wrote_from;      /* for each, the lendings that took it, a binary place each; where her own begin */
 } Holarchy;
 
 void holarchy_init(Holarchy *h, size_t levels);

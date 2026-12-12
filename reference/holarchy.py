@@ -60,6 +60,8 @@ class Holarchy:
         self.lending = []                           # [span, the count on each run of level 0]: level 1's last units, laid down
         self.here, self.places = 0, {}              # the place she hears and writes from; the others' lendings and prompts
         self.knowers = []                           # the knowers of the bottom level: each hears, follows, rests and says
+        self.wrote = []                             # while she says: the units since the prompt began, heard and then her own
+        self.wrote_from, self.wrote_in = 0, []      # where her own begin; for each, the lendings that took it (a binary place each)
 
     def enter(self, k):
         """Place k becomes the one she hears and writes from: its run, certainty and wave at every level, its units and what level 1
@@ -82,9 +84,14 @@ class Holarchy:
     def lend_heard(self):
         """Level 1 has heard a unit: each lending takes it and lets its oldest go; 4, 16, 64, ... of its last units while two of the
         longest are heard."""
-        seq = self.hold.seq
+        if self.wrote:                              # she hears again after saying: the lendings hold what she heard
+            self.wrote = []
+            for g in self.lending:
+                g[1] = {}
+                for u in self.hold.seq[max(self.prompt_at, len(self.hold.seq) - 1 - g[0]):-1]:
+                    self.lay(g[1], u, 1)
+        seq, since = self.hold.seq, min(self.prompt_at, len(self.hold.seq))
         n = len(seq)
-        since = min(self.prompt_at, n)
         for span, count in self.lending:
             self.lay(count, seq[n - 1], 1)
             if n - 1 - since >= span:
@@ -96,6 +103,23 @@ class Holarchy:
                 self.lay(count, seq[i], 1)
             self.lending.append([span, count])
             span *= 4
+
+    def lend_said(self, unit):
+        """She has said a unit: her lendings are her last units and no count of hers, so each lets its oldest go as it does when
+        she hears, and takes her own unit only where it holds none that begins so. (Taking every one, a unit she wrote was
+        lent the more for it and written again: `hand hand hand hand`.)"""
+        if not self.wrote:
+            self.wrote = list(self.hold.seq[min(self.prompt_at, len(self.hold.seq)):])
+            self.wrote_from, self.wrote_in = len(self.wrote), [0] * len(self.wrote)
+        self.wrote.append(unit)
+        self.wrote_in.append(0)
+        at = len(self.wrote) - 1
+        for j, (span, count) in enumerate(self.lending):
+            if not count.get(self.lv[0].unit_node[unit], 0):
+                self.lay(count, unit, 1)
+                self.wrote_in[at] |= 1 << j
+            if at >= span and (at - span < self.wrote_from or self.wrote_in[at - span] >> j & 1):
+                self.lay(count, self.wrote[at - span], -1)
 
     def lend_down(self):
         """Each lending's units that begin with the run level 0 is hearing, as the symbols that would come next."""
@@ -189,13 +213,15 @@ class Holarchy:
         self.prompt_at = len(self.hold.seq)
         for g in self.lending:
             g[1] = {}
+        self.wrote = []
         for kn in self.knowers:
             kn.rest()
 
     def say(self):
         """One bottom symbol from the bottom's wave: lent what level 1 lends and told what the knowers say, as when she hears; the
         mouth picks under its flow, and each level's run moves on, its unit closing where its certainty halved and the level
-        above following it. Nothing learns."""
+        above following it. Nothing learns; the lendings, which are her last units and no count of hers, move on with her
+        own units (lend_said)."""
         m = self.lv[0].m
         if not m.port_sym:
             return None
@@ -211,6 +237,8 @@ class Holarchy:
             unit = None
             if L.at and most < L.held - (L.held >> 1):
                 unit, L.at = L.unit_of(), 0
+                if k == 0 and len(self.lv) > 1:
+                    self.lend_said(unit)
             L.at, L.held = L.node_past(L.at, sym), most
             if unit is None or k + 1 == len(self.lv):
                 break
