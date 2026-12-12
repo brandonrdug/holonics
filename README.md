@@ -103,8 +103,9 @@ This section is the one place the state is kept; it is rewritten in place.
   first she drew fragments (84 of 160; 326) though she heard as well as apart: the counters tell at every moment once
   they keep a pair, and were told before the rings lent their share; a telling holds the flow as it stood, so theirs
   took the wave with no rings in it. Now a share is lent before any tilt is told, and the reference holds it: under the
-  old order her squares come 7 to 18 pixels from any she heard, under the new 1 or 2. The voice she holds is not right
-  in this world yet: with it her passages double 4 words in 100 (1.5 without) and wander into the school's tables.
+  old order her squares come 7 to 18 pixels from any she heard, under the new 1 or 2. The voice in this world is not
+  settled: in four passages of 3,000 letters she doubled 4 words in 100 with it (1.5 without) and one passage went into
+  long division; in sixteen of 1,000 letters, 1.1 against 0.6 and no more mathematics than without it.
   **On the card** the world is heard as 4,096 places, the knowers hearing it in order on a core, their junctions unlearned:
   12.1 MB in 123 seconds with every question (338 on one core), the unsaid sums and differences 200 of 200, 148 rows of
   code closed and none broken, 112 of 160 digits drawn and named, 376 of 500 kept back named. That needed a share to hold
