@@ -15,6 +15,16 @@
  * come and go; while level 0 hears a run, each stretch's units that begin with it are lent as the symbols that would come next, a
  * junction of level 0 (src/simplex) a stretch. Plain twin: a word cache over a letter model.
  *
+ * Knowers. A part of her beside the contexts that keeps a state the bottom's symbols act on (src/ring: what is open, where a
+ * sum stands) hears every symbol her place hears and tells the bottom's wave what its state expects (simplex_tell), a junction
+ * of its own for each kind of state, when she hears and when she writes.
+ *
+ * Saying. She writes one bottom symbol a moment from the bottom's wave (holarchy_say): it is lent what level 1 lends and told
+ * what the knowers say as when she hears, the mouth picks under its flow, and every level moves on as it does when she hears,
+ * its certainty closing its units. Nothing learns, and the hold and the lendings keep what she heard. Where the top level
+ * deals a unit and the levels below spell it (holarchy_write), nothing the bottom knows of a unit past its first letter can
+ * weigh it.
+ *
  * Places. Many places of a world are heard at once, a moment at each level (simplex_moment): each place has its own run and
  * certainty at every level, its own units in the hold and its own lendings, and the units the places cut in a moment are the next
  * moment of the level above.
@@ -93,6 +103,9 @@ typedef struct {
     size_t tilt_from, tilt_to;         /* the tilts changed since she last wrote */
     Lending *lending;                  /* level 1 lends down 4, 16, 64, ... of its last units while two of the longest are heard */
     size_t n_lending, lending_cap;
+    Knower *knower;                    /* the knowers of the bottom level, in the order given */
+    size_t n_knowers, knower_cap;
+    size_t *told, told_cap;            /* a saying: a tilt for each bottom symbol */
 } Holarchy;
 
 void holarchy_init(Holarchy *h, size_t levels);
@@ -100,6 +113,10 @@ void holarchy_free(Holarchy *h);
 /* The card and the cores for the levels: the hold's growth on the card (else a length a core), and every level's sweeps over its
  * ports while she writes on the card. */
 void holarchy_surfaces(Holarchy *h, Crew *crew, Card *card);
+
+/* A knower of the bottom level, given before she hears: it hears what her place hears and its sayings are told to the wave. The
+ * caller keeps what `self` points at. Where many places are heard at once it hears none of them; the caller gives it the world. */
+void holarchy_know(Holarchy *h, Knower k);
 
 /* One symbol of the world at the bottom level; units closed there go up. */
 void holarchy_hear(Holarchy *h, size_t sym);
@@ -126,6 +143,9 @@ void holarchy_close(Holarchy *h);
 
 /* The top level deals a unit and the levels below spell it: writes its bottom symbols into out (room for cap) and returns how many. */
 size_t holarchy_write(Holarchy *h, size_t *out, size_t cap);
+
+/* One bottom symbol from the bottom's wave, every level moving on as when she hears; NONE where she has heard nothing. */
+size_t holarchy_say(Holarchy *h);
 
 /* A unit of level k as its symbols of level k, into out (room for cap); returns how many it wrote, or with out NULL its length. */
 size_t holarchy_spell(const Holarchy *h, size_t k, size_t unit, size_t *out, size_t cap);

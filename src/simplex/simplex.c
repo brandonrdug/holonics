@@ -433,6 +433,7 @@ void simplex_free(Simplex *s) {
     for (size_t k = 0; k < s->n_stretch; k++) free(s->stretch[k].ring), free(s->stretch[k].node);
     for (size_t j = 0; j < s->n_lent; j++) free(s->lent[j].port), free(s->lent[j].mass), free(s->lent[j].before);
     free(s->lent), free(s->stretch), free(s->waves), free(s->lent_tubes), free(s->stretch_tubes), free(s->stretch_spans), free(s->changes);
+    free(s->told);
     memset(s, 0, sizeof *s);
 }
 
@@ -1022,13 +1023,23 @@ static size_t lents_give(const Simplex *s, size_t p) {
     return f;
 }
 
+/* The k-th lent junction the wave meets. Those told (simplex_tell) come first, the last told first: each was told the flow as
+ * it stood, the junctions told before it in it, so it holds that flow with its own tilt over it and what it leaves goes on to
+ * them. Then those lent, in their order. */
+static size_t lent_met(const Simplex *s, size_t k) { return k < s->n_told ? s->told[s->n_told - 1 - k] : k - s->n_told; }
+
+static size_t lents_met(const Simplex *s) { /* how many it meets: those told this moment and those lent */
+    return s->n_told + (s->n_lent < SIMPLEX_TOLD ? s->n_lent : SIMPLEX_TOLD);
+}
+
 /* Each lent junction takes of the wave what its tube holds, before the contexts; with y, its part of y's arc's start and its share
  * of y. */
 static void lents_meet(Simplex *s, size_t *wave, size_t y, size_t *lo) {
     size_t K = (size_t)1 << (SPAN_PLACES >> 1 >> 1);
-    for (size_t j = 0; j < s->n_lent; j++) {
-        Lent *l = &s->lent[j];
-        l->held = 0, l->y = 0;
+    for (size_t j = 0; j < s->n_lent; j++) s->lent[j].held = 0, s->lent[j].y = 0; /* one not met this moment holds nothing */
+    for (size_t k = 0; k < lents_met(s); k++) {
+        Lent *l = &s->lent[lent_met(s, k)];
+        size_t j = lent_met(s, k);
         if (!l->total || !*wave) continue;
         const Tube *tb = &s->lent_tubes[j][lent_class(l)];
         size_t t = l->total, all = sum(t, l->len, "a lent mass"), sh = 0, as = 0;
@@ -1054,8 +1065,8 @@ static void lents_flow(Simplex *s) {
 }
 
 static size_t lents_credit(Simplex *s, size_t fy, size_t before, size_t *n) {
-    for (size_t j = 0; j < s->n_lent; j++)
-        if (s->lent[j].held) before = credit(s, LENT_TUBE, j, lent_class(&s->lent[j]), s->lent[j].y, fy, before), ++*n;
+    for (size_t k = 0, j; k < lents_met(s); k++)
+        if (s->lent[j = lent_met(s, k)].held) before = credit(s, LENT_TUBE, j, lent_class(&s->lent[j]), s->lent[j].y, fy, before), ++*n;
     return before;
 }
 
@@ -1164,6 +1175,7 @@ static void counts_return(Simplex *s, size_t y) {
 /* One hop on: what is active becomes what was, and port y fires the faces. */
 static void hop(Simplex *s, size_t y) {
     for (size_t j = 0; j < s->n_lent; j++) s->lent[j].len = 0, s->lent[j].total = 0, s->lent[j].held = 0; /* lent for one moment */
+    s->n_told = 0;
     bf_grow(&s->prev_act_v, s->n_v), bf_grow(&s->act_v, s->n_v);
     for (size_t i = 0; i < s->prev_len; i++) bf_unset(&s->prev_act_v, s->prev_list[i]); /* the field moves by its lists: a moment
                                                                                          * costs what is active, not every vertex */
@@ -2505,6 +2517,38 @@ void simplex_learn(Simplex *s, size_t sym) {
 void simplex_follow(Simplex *s, size_t sym) {
     hop(s, simplex_ensure_port(s, sym));
     s->steps++;
+}
+
+size_t simplex_most(Simplex *s) {
+    simplex_flow(s);
+    size_t best = NONE;
+    for (size_t i = 0; i < s->chain_len; i++) {
+        size_t v = s->chain[i], p = vf(s, v, V_N) ? top_port(s, v) : NONE;
+        if (p != NONE && (best == NONE || s->flow[p] > s->flow[best] || (s->flow[p] == s->flow[best] && p < best))) best = p;
+    }
+    return best != NONE ? s->flow[best] : 0;
+}
+
+void simplex_tell(Simplex *s, size_t k, const size_t *tilt, size_t n_sym) {
+    if (s->laid.card || !s->n_ports) return;
+    size_t half = SPAN_PLACES >> 1 >> 1, one = (size_t)1 << half, top = one << half, least = top, n = 0;
+    for (size_t p = 0; p < s->n_ports; p++) {
+        size_t t = s->port_sym[p] < n_sym ? tilt[s->port_sym[p]] : one;
+        if (t < least) least = t;
+    }
+    simplex_flow(s);
+    size_t *port = nought(s->n_ports << 1, sizeof *port), *mass = port + s->n_ports;
+    for (size_t p = 0; p < s->n_ports; p++) {
+        size_t t = s->port_sym[p] < n_sym ? tilt[s->port_sym[p]] : one, over = (t < top ? t : top) - least;
+        size_t m = product(sum(s->flow[p], 1, "a told flow"), over >> (half >> 1), "a told mass") >> (half >> 1);
+        if (m) port[n] = p, mass[n++] = m;
+    }
+    if (n) {
+        simplex_lend(s, SIMPLEX_TOLD + k, port, mass, n);
+        s->told = room_for(s->told, &s->told_cap, s->n_told + 1, sizeof *s->told);
+        s->told[s->n_told++] = SIMPLEX_TOLD + k;
+    }
+    free(port);
 }
 
 /* ---- fusion ------------------------------------------------------------------------------------------------------------- */

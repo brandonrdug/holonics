@@ -774,7 +774,10 @@ void steps_follow(Steps *s, size_t sym) {
     s->line[s->n_line++] = sym;
 }
 
-void steps_rest(Steps *s) { s->n_line = 0; }
+void steps_rest(Steps *s) { /* and every stretch being heard is let go: what comes next does not follow it */
+    s->n_line = 0;
+    for (size_t z = 0; z < s->kinds; z++) s->open[z] = false, s->since_n[z] = 0;
+}
 
 void steps_hear(Steps *s, size_t sym) {
     size_t K = s->kinds;
@@ -894,14 +897,15 @@ static size_t foretold(Steps *s, Try *t) {
 }
 
 size_t steps_said(Steps *s) {
-    size_t said = NONE;
-    for (size_t k = 0; k < s->n_kept; k++) {
-        size_t y = foretold(s, &s->tries[s->kept[k]]);
-        if (y == NONE || y == said) continue;
-        if (said != NONE) return NONE; /* two tries say different kinds */
-        said = y;
+    size_t said = NONE, most = 0;
+    bool apart = false;
+    for (size_t k = 0; k < s->n_kept; k++) { /* where they say different kinds, the try that has foretold most: none where two have */
+        size_t y = foretold(s, &s->tries[s->kept[k]]), told = s->tries[s->kept[k]].foretold;
+        if (y == NONE) continue;
+        if (said == NONE || told > most) said = y, most = told, apart = false;
+        else if (told == most && y != said) apart = true;
     }
-    return said;
+    return apart ? NONE : said;
 }
 
 void steps_tilts(Steps *s, size_t *tilt) {
@@ -924,3 +928,48 @@ size_t steps_worth(const Steps *s, size_t kept, size_t col, size_t unit, size_t 
     }
     return NONE;
 }
+
+/* ---- knowers ------------------------------------------------------------------------------------------------------------ */
+
+static void counters_heard(void *self, size_t sym) {
+    if (sym < ((Counters *)self)->kinds) counters_hear(self, sym);
+}
+
+static void counters_followed(void *self, size_t sym) {
+    if (sym < ((Counters *)self)->kinds) counters_follow(self, sym);
+}
+
+static void counters_rested(void *self) { counters_rest(self); }
+
+static bool counters_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
+    const Counters *c = self;
+    if (!c->n_letters) return false;
+    size_t *by_kind = nought(c->kinds, sizeof *by_kind);
+    counters_tilts(c, by_kind);
+    for (size_t x = 0; x < n_sym; x++) tilt[x] = x < c->kinds ? by_kind[x] : (size_t)1 << HOLD_FRACTION;
+    free(by_kind);
+    *state = counters_innermost(c);
+    return true;
+}
+
+Knower counters_knower(Counters *c) { return (Knower){c, counters_heard, counters_followed, counters_rested, counters_says}; }
+
+static void steps_heard(void *self, size_t sym) {
+    if (sym < ((Steps *)self)->kinds) steps_hear(self, sym);
+}
+
+static void steps_followed(void *self, size_t sym) {
+    if (sym < ((Steps *)self)->kinds) steps_follow(self, sym);
+}
+
+static void steps_rested(void *self) { steps_rest(self); }
+
+static bool steps_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
+    size_t said = steps_said(self);
+    if (said == NONE) return false;
+    for (size_t x = 0; x < n_sym; x++) tilt[x] = x == said ? (size_t)1 << HOLD_FRACTION << HOLD_FRACTION : 0;
+    *state = 0;
+    return true;
+}
+
+Knower steps_knower(Steps *s) { return (Knower){s, steps_heard, steps_followed, steps_rested, steps_says}; }

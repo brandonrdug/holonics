@@ -78,24 +78,36 @@ This section is the one place the state is kept; it is rewritten in place.
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost
   last: a closer with nothing of its own to close leaves it alone, and an opener is let go when the odds pass even that it
-  never closes. The word tilts her mouth; it is not in her wave.
-- **Fixed conventions** ([`tools/logic_panel.py`](tools/logic_panel.py)). A panel asks what prose cannot: 86 prompts with one
-  right continuation, and 240 lines of unheard code cut where brackets are open, the world's own continuation beside hers.
-  After 2 MB of code, her letters alone: no sum of 24 or product of 8 right (`5 * 8 = 400`), counting right 2 times in 10. Of
-  the 240 she closes within the world's length 92 times and closes a wrong bracket 11 times (the world 156 and 0); with the
-  counters' word, 144 and 0. 256 MB of web prose gives her no sum either. She does not return to a name: asked at a word's
-  edge after 32 MB of prose, two levels, 0 of 8 in sentences (`Bob thanked in the first pl`) and 1 of 4 in code. A stretch
-  gives every unit it holds a share; a name wants the units of its kind, and she has no kinds of units.
-- **Steps** ([`src/ring`](src/ring/ring.h)). In a school of the one-digit sums with 16 of the 100 pairs never said, her
-  letters write 76 of the 84 sums she heard and none of the 16 she did not: a context recalls and does not add. Adding is a
-  state on a line that every kind steps by an amount of its own (a counter is two kinds stepping one each way), and the
-  steps are solved: kinds are tried as the one that rests the state, the one after which the world says where it is, and
-  a mark that says which line; a kind's step is by its place, so a numeral is the sum of its digits' steps; each stretch
-  between rests is an equation, and a try is kept by what it foretold. Every octet a kind and nothing told: of the sums of
-  numbers below 100 she hears 335 of the 10,000 and writes 199 of 200 unsaid ones, 108 of them with an answer she never
-  heard; with differences in the same world 144 of 200 of those, below nought too; of one-digit products the 4 unsaid of
-  12 whose answer she has heard. Her letters alone write none. Only in a school: in prose a reveal is rare, and a product
-  of longer numbers is not a step along a line.
+  never closes.
+- **Steps** ([`src/ring`](src/ring/ring.h)). A context recalls and does not add: after a school of sums her letters write
+  the sums she heard and none she did not. Adding is a state on a line that every kind steps by an amount of its own (a
+  counter is two kinds stepping one each way), and the steps are solved: kinds are tried as the one that rests the state,
+  the one after which the world says where it is, and a mark that says which line; a kind's step is by its place, so a
+  numeral is the sum of its digits' steps; each stretch between rests is an equation, and a try is kept by what it
+  foretold. Every octet a kind and nothing told: of the sums of numbers below 100 she hears 335 of the 10,000 and writes
+  199 of 200 unsaid ones, 108 of them with an answer she never heard; with differences in the same world 144 of 200 of
+  those; of one-digit products the 4 unsaid of 12 whose answer she has heard. A product of longer numbers is not a step
+  along a line.
+- **One door** ([`simplex_tell`](src/simplex/simplex.h)). A ring's phase, a figure, a hold's class, the word of what is open
+  and the place of a sum are one kind of part: a state the symbols act on (turned, held, stepped, opened and closed) with a
+  table of what followed it, saying its share of each symbol over its share after any state. Each had a door of its own
+  into her writing (a tilt at the mouth, a recoded alphabet, an override), at one level and only when she wrote. Now a
+  saying is lent to the wave as a junction whose tube learns how far to trust it, when she hears and when she writes;
+  knowers compose, the last told met first; and she writes one symbol a moment from the bottom's wave at any number of
+  levels. The counters and the steps are knowers of her letters. At two levels, which could do neither before: in the
+  school 199 of 200 unsaid sums and 144 of 200 unsaid differences; of 240 lines of unheard code cut where brackets are
+  open she closes 159 within the world's length and closes a wrong bracket twice (her letters alone 92 and 11, the tilt
+  at one level 144 and 0, the world's own continuation 156 and 0). The steps' tube came to trust them wholly: they were
+  right each time they spoke as she heard. Sound, sight and the hold are not yet through it, and it is not on the card.
+- **One world** ([`tools/logic_panel.py`](tools/logic_panel.py)). What a part does in a world of its own says little of what
+  it does beside the others. Prose (8 MB), code (2 MB) and the school laid as one stream in 128 turns, one panel of 1,126
+  prompts asked in one run, two levels: through the door she closes 126 of the 240 and breaks none and writes 189 of 200
+  heard sums, where her writer from the top level down closes 57, breaks 9 and writes 131. And the steps keep no try
+  there, so she writes none of 200 unsaid sums: their search ends a rest at its first long gap and a pair of kinds at the
+  first line that holds its second kind twice, and prose and code have both. A try has to be kept by what it foretells
+  less what it gets wrong, as her other parts are. Not built. She does not return to a name (1 of 8 at a word's edge): a
+  stretch gives every unit it holds a share, a name wants the units of its kind, and she has no kinds of units. By her
+  letters after code or 256 MB of prose alone, no sum or product of the first panel is right (`5 * 8 = 400`).
 - **Her sound** is judged by ear, and has failed it four times on December 11: loudness shaped like speech over a steady
   noise; with bores, whispers with bare tones through them; then voices, "a radio turned rapidly through people speaking";
   then, a voice held, "tones holding and varying like a voice but none of it is legible". The parts, in

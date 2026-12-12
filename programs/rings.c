@@ -8,6 +8,7 @@
  * `rings FILE N [TURNS OUT] [card]` hears the top binary place of each of FILE's first N octets (a picture's pixel lit or not), prints the
  * rings it kept and its figures, and then writes TURNS whole turns of her own to OUT as a picture, with what her writes read beside
  * the world's: how much is lit, and how far each turn lies from the nearest turn she heard. */
+#include "holarchy/holarchy.h"
 #include "ring/ring.h"
 
 #include <stdio.h>
@@ -190,6 +191,24 @@ static bool asked_one(Steps *st, size_t a, size_t op, size_t b) { /* a pair of d
     if (op == 9 && a < b) answer[n++] = 9;
     answer[n++] = op == 6 ? (a + b) % 6 : a < b ? b - a : a - b;
     return asked(st, prompt, 4, answer, n);
+}
+
+/* A pair of digits under a plus or a minus heard as a prompt after a new start, then what she says from the bottom's wave, a
+ * symbol a moment, until she says the rest or one more than the answer holds; true where it is the answer. */
+static bool spoken_one(Holarchy *h, size_t a, size_t op, size_t b) {
+    const size_t prompt[4] = {a, op, b, 7};
+    size_t answer[2], n = 0, wrote[4], n_wrote = 0;
+    if (op == 6 && a + b >= 6) answer[n++] = 1;
+    if (op == 9 && a < b) answer[n++] = 9;
+    answer[n++] = op == 6 ? (a + b) % 6 : a < b ? b - a : a - b;
+    holarchy_reset(h);
+    for (size_t i = 0; i < 4; i++) holarchy_hear(h, prompt[i]);
+    while (n_wrote < n + 1) {
+        size_t y = holarchy_say(h);
+        if (y == NONE || y == 8) break;
+        wrote[n_wrote++] = y;
+    }
+    return n_wrote == n && !memcmp(wrote, answer, n * sizeof *wrote);
 }
 
 static void counters_word(const Counters *c, bool octets) { /* the word's letters and what it did, with no line end */
@@ -403,7 +422,30 @@ int main(int argc, char **argv) {
         }
     printf("steps both wrote plus said=%zu/%zu unsaid=%zu/%zu minus said=%zu/%zu unsaid=%zu/%zu\n", right[0], pairs[0], right[1], pairs[1], right[2],
            pairs[0], right[3], pairs[1]);
-    steps_free(&st), free(code);
+    steps_free(&st);
+    /* The same school heard by two levels of the medium with the counters and the steps as knowers of the bottom: their sayings
+     * are told to her wave as she hears and as she writes, and she writes from the bottom's wave. */
+    Holarchy h;
+    Counters known;
+    holarchy_init(&h, 2), counters_init(&known, 10), steps_init(&st, 10);
+    holarchy_know(&h, counters_knower(&known)), holarchy_know(&h, steps_knower(&st));
+    for (size_t i = 0; i < len; i++) holarchy_hear(&h, code[i]);
+    printf("known levels=2 kept="), steps_kept(&st), printf(" tubes=");
+    for (size_t j = SIMPLEX_TOLD, any = 0; j < h.lv[0].m.n_lent_tubes; j++)
+        for (size_t c = 0; c <= SPAN_PLACES; c++) {
+            const Tube *tb = &h.lv[0].m.lent_tubes[j][c];
+            if (tb->carried + tb->missed) printf("%s%zu:%zu:%zu-%zu", any++ ? "," : "", j - SIMPLEX_TOLD, c, tb->carried >> 16, tb->missed >> 16);
+        }
+    printf("\n");
+    right[0] = right[1] = right[2] = right[3] = 0;
+    for (size_t op = 6; op <= 9; op += 3)
+        for (size_t held = 0; held < 2; held++)
+            for (size_t a = 0; a < 6; a++)
+                for (size_t b = 0; b < 6; b++)
+                    if (kept_back(a, b) == held) right[(op == 9) * 2 + held] += spoken_one(&h, a, op, b);
+    printf("known levels=2 wrote plus said=%zu/%zu unsaid=%zu/%zu minus said=%zu/%zu unsaid=%zu/%zu\n", right[0], pairs[0], right[1], pairs[1], right[2],
+           pairs[0], right[3], pairs[1]);
+    holarchy_free(&h), counters_free(&known), steps_free(&st), free(code);
     size_t n_said, n_unsaid = 36 * 36, picked = 0, new_answers = 0, got = 0;
     steps_init(&st, 9);
     code = schooled_places(36, 7, &len, &n_said);

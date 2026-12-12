@@ -86,7 +86,7 @@ void holarchy_free(Holarchy *h) {
     lendings_free(h->lending, h->n_lending);
     for (size_t p = 0; p < h->n_places; p++) lendings_free(h->places[p].lending, h->places[p].n_lending);
     for (size_t c = 0; c < h->n_scratch; c++) free(h->scratch[c].spell), free(h->scratch[c].out);
-    free(h->places), free(h->scratch);
+    free(h->places), free(h->scratch), free(h->knower), free(h->told);
     hold_free(&h->hold);
     memset(h, 0, sizeof *h);
 }
@@ -169,6 +169,27 @@ static void lendings_on(Lendings *P, size_t sym) { /* level 0's run moved on by 
     for (size_t j = 0; j < P->n_lending; j++) {
         Lending *g = &P->lending[j];
         g->at = sym == NONE ? 0 : g->at != NONE ? runs_find(&g->runs, g->at, sym) : NONE;
+    }
+}
+
+/* ---- knowers ------------------------------------------------------------------------------------------------------------ */
+
+void holarchy_know(Holarchy *h, Knower k) {
+    h->knower = room_for(h->knower, &h->knower_cap, h->n_knowers + 1, sizeof *h->knower);
+    h->knower[h->n_knowers++] = k;
+}
+
+/* Each knower's saying told to the bottom's wave at her place, in the order the knowers were given: knower i in a state of
+ * kind c is the told junction that i and c name. */
+static void knowers_tell(Holarchy *h) {
+    Simplex *m = &h->lv[0].m;
+    if (!h->n_knowers || !m->n_ports || m->laid.card) return;
+    size_t n_sym = m->port_of_len;
+    h->told = room_for(h->told, &h->told_cap, n_sym + 1, sizeof *h->told);
+    for (size_t i = 0; i < h->n_knowers; i++) {
+        size_t state = 0;
+        if (h->knower[i].says(h->knower[i].self, h->told, n_sym, &state))
+            simplex_tell(m, i + h->n_knowers * state, h->told, n_sym);
     }
 }
 
@@ -266,6 +287,8 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
             }
         simplex_enter(&L->m, h->here);
     }
+    bool hers = !k && n == 1 && place[0] == h->here; /* her own place alone: the knowers tell its wave and hear its symbol */
+    if (hers) knowers_tell(h);
     if (k)
         for (size_t span = L->stretched ? L->stretched << 1 << 1 : 1 << 1 << 1; span << 1 <= L->most + 1; span <<= 1 << 1)
             simplex_stretch(&L->m, span), L->stretched = span; /* above the bottom, stretches of 4, 16, 64, ... while a place has
@@ -288,6 +311,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
         if (r->heard > L->most) L->most = r->heard;
     }
     if (!k) crew_run(crew, n, on_part, &mo);
+    for (size_t i = 0; hers && i < h->n_knowers; i++) h->knower[i].hear(h->knower[i].self, sym[0]);
 }
 
 /* The place she is at put with the others (or taken back), so that a moment of many places finds every place's state alike. */
@@ -356,6 +380,7 @@ void holarchy_reset(Holarchy *h) {
     for (size_t k = 0; k < h->n; k++) simplex_reset_wave(&h->lv[k].m), h->lv[k].at = 0, h->lv[k].held = 0;
     h->prompt_at = h->hold.n_seq;
     for (size_t j = 0; j < h->n_lending; j++) lending_clear(&h->lending[j]);
+    for (size_t i = 0; i < h->n_knowers; i++) h->knower[i].rest(h->knower[i].self);
 }
 
 void holarchy_close(Holarchy *h) {
@@ -370,6 +395,39 @@ void holarchy_close(Holarchy *h) {
         level_moment(h, k + 1, 1, &h->here, &u);
     }
     moment_ended(h, was);
+}
+
+size_t holarchy_say(Holarchy *h) {
+    Simplex *m = &h->lv[0].m;
+    if (!m->n_ports) return NONE;
+    size_t was = moment_begun(h, h->here), here = h->here;
+    if (h->n > 1) { /* what level 1 lends her place, as when she hears */
+        Scratch *sc = &h->scratch[0];
+        sc->n_out = 0, lend_down(h, sc, &h->places[here], 0);
+        for (size_t at = 0, *r; at < sc->n_out; at += (r[1 + 1] << 1) + 1 + 1 + 1)
+            r = sc->out + at, simplex_lend(m, r[1], r + 1 + 1 + 1, r + 1 + 1 + 1 + r[1 + 1], r[1 + 1]);
+    }
+    knowers_tell(h);
+    size_t said = simplex_step(m, NONE), most = m->most_flow, sym = said;
+    for (size_t i = 0; i < h->n_knowers; i++) h->knower[i].follow(h->knower[i].self, said);
+    for (size_t k = 0; k < h->n; k++) { /* each level's run moves on; where its certainty halved its unit closes and goes up */
+        Level *L = &h->lv[k];
+        Run *r = &L->places[here];
+        size_t unit = NONE;
+        if (r->at && most < r->held - (r->held >> 1)) {
+            unit = unit_of(L, r->at), r->at = 0;
+            if (!k) lendings_on(&h->places[here], NONE);
+        }
+        size_t next = runs_find(&L->runs, r->at, sym);
+        r->at = next != NONE ? next : runs_child(&L->runs, r->at, sym, NONE), r->held = most;
+        if (!k) lendings_on(&h->places[here], sym);
+        if (unit == NONE || k + 1 == h->n) break;
+        Simplex *up = &h->lv[k + 1].m; /* the level above follows the unit, its certainty read before it does */
+        most = up->n_ports ? simplex_most(up) : 0, sym = unit;
+        (up->learns ? simplex_learn : simplex_follow)(up, unit);
+    }
+    moment_ended(h, was);
+    return said;
 }
 
 size_t holarchy_spell(const Holarchy *h, size_t k, size_t unit, size_t *out, size_t cap) {
