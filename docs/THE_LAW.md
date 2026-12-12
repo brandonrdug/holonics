@@ -163,8 +163,8 @@ the label's. A kind's step is by its place, how far it stands before the next bo
 of its digits' steps and a numeral never heard still has a place. The equations are kept in echelon on a ring of 2^61 − 1
 places. A stretch heard for the first time whose equation the others already give was foretold, and a try is kept when what
 it foretold, each label the places it takes to say one of the labels heard, is more than its name, with no two labels heard
-at one place. A kept try has never been wrong, for one wrong label ends it, so what it says comes next is written as it
-stands.
+at one place. A kept try has never been wrong, for one wrong label ends it. Where kept tries say different kinds, the one
+that has foretold most says.
 
 One line cannot hold two conventions: a sum and a product of the same two kinds would put two labels at one place. So a try
 may have a third kind, a mark, that says which line: only the stretches whose history holds the mark are its, and the kinds
@@ -177,8 +177,37 @@ after the mark is worth what it is before it, under the minus the same the other
 primes for its directions; she writes all 16 unsaid sums, all 16 unsaid differences and the 4 unsaid products of 12 whose
 answer she has heard. Of the sums of numbers below 100 she hears 335 of the 10,000 and writes 199 of 200 unsaid ones, 108
 of them with an answer she never heard; with differences in the same world, 144 of 200 of those. Her letters alone write
-none of any of the unsaid. All of it is a school: in prose a kind that reveals a state is rare, the search over kinds is
-bounded so that it ends there quickly, and a product of longer numbers is not a step along a line.
+none of any of the unsaid. All of it is a school. The search over kinds is bounded so that it ends quickly in prose: a rest
+ends at its first gap longer than the places squared, and a pair at the first stretch that holds its second kind twice. So
+it ends as quickly where a school lies beside prose and code: in such a world no try is kept. The bound has to become a
+cost, a try kept by what it foretold less what it got wrong. And a product of longer numbers is not a step along a line.
+
+**Knowers, and one door.** The medium's state is the nearest past. A ring's phase, a figure, a hold's class, the word of what
+is open and the place a sum stands at are each a state the nearest past cannot hold. The symbols act on it, by turning it,
+setting and holding it, stepping it, or opening and closing it, and it has a table of what followed it. That is one kind of
+part four times over, and the acts are not a loose list: every finite machine is a cascade of turns and holds, one driving
+the next (Krohn and Rhodes, 1965). Her rings turned by a ring's carry are that cascade and so are her levels; a step is a
+turn with no period, and the word is nesting, the one thing past any finite machine. Such a part is a knower, and what it
+says is one number a symbol, a tilt τ(w): its state's share of w over its share after any state. A tilt multiplies the flow
+f the contexts give. Multiplied at the mouth it acts only when she writes, at full strength, and nothing learns whether it
+was right. So the wave is told instead ([`simplex_tell`](../src/simplex/simplex.h)): the knower lends a junction for the
+moment whose masses are (f(w) + 1)(τ(w) − τ_min), τ_min the least tilt it said. The junction is met before the contexts and
+holds H of the wave, so the flow is H Q + (1 − H) f with Q in proportion to f (τ − τ_min); with B = Σ f (τ − τ_min) / W
+that is f τ exactly, made to sum to W, when H = B / (τ_min + B). H is not set: the junction's tube learns it from what the
+junction gave the world's symbol, as every tube does, by the kind of the knower's state and the binary places of the mass
+told, and the hold that credit settles on is the likeliest one. A knower told after another is told the flow with the
+other's junction in it and is met before it, so knowers compose and none starves another. She hears and writes through the
+same door, and she writes one bottom symbol a moment from the bottom's wave
+([`holarchy_say`](../src/holarchy/holarchy.h)), every level moving on as when she hears: a unit dealt by the top level and
+spelled down can be weighed by nothing the bottom knows past its first letter. The counters and the steps are knowers of
+the letters. At two levels, where neither worked before: in the school of sums and differences below 100 she writes 199 of
+200 unsaid sums and 144 of 200 unsaid differences, as the steps written as they stood did at one level, and their tube came
+to hold all of the wave by itself, for they were right each time they spoke as she heard; of 240 lines of unheard code cut
+where brackets are open she closes 159 within the world's length and closes a wrong bracket twice (the tilt at the mouth at
+one level 144 and 0, her letters alone 92 and 11, the world's own continuation 156 and 0). In one world of prose, code and
+the school together she closes 126 and breaks none, where her writer from the top level down closes 57 and breaks 9; and
+there the steps keep no try at all, for their search ends a rest or a pair of kinds at the first stretch that does not fit
+(below).
 
 **One moment.** Listening: the ports' flow is the guess (a hit where the world's symbol holds the most), the world's symbol's
 flow returns to the tubes and its counts along the active vertices, one context divides, and its port fires the faces. Writing: the
@@ -197,6 +226,7 @@ same, except that the mouths' deal sets the symbol and nothing returns.
 | Counters | The counter of a Dyck language (a one-counter automaton); bracket matching learned as a balanced pair | Nothing says which symbols are brackets: every pair of kinds is weighed, by its span and then by what its level saves |
 | The counters' word | A pushdown's stack; the polycyclic monoid | The letters are the pairs she kept, and a letter never closed is let go by the odds from how long her own letters last |
 | Steps | A weighted automaton over the integers; a linear code's syndrome, by elimination over a prime field | Which kinds rest and reveal the state is tried over every pair, the steps are solved from what she hears, and a try is kept by what it foretold |
+| Knowers and the door | A product of experts (Hinton, 1999) with its exponent replaced by an interpolation weight learned online; logarithmic opinion pooling beside deleted interpolation | The expert's share is a junction of the one wave, its weight a tube credited by the world's symbol's returning flow, by the kind of its state |
 | Figures | A mixture of Bernoulli templates over a raster, fitted in one pass with hard assignment, with a causal neighbourhood (Abend, Harley and Kanal, 1965) | The raster is the rings she kept; a class is founded when none beats the ground; a figure reaches the symbol through a junction |
 | Holds | A mixture of unigram topics over fixed blocks, split divisively under a description-length stop, with a Markov chain over the blocks' topics; cache and trigger models (Kuhn and De Mori, 1990; Rosenfeld, 1996) | The block's length and the number of classes are what pays in binary places, and the next class is dealt by the mouth's remainder; a block written draws its class's composition down, as from an urn |
 

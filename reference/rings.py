@@ -32,7 +32,8 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from simplex import Medium  # noqa: E402
+from simplex import Medium, PLACES, TOLD  # noqa: E402
+from holarchy import Holarchy  # noqa: E402
 
 PLACES = 64                     # a span's binary places on the processor
 HALF = PLACES >> 1
@@ -511,6 +512,14 @@ class Counters:
         self.move(sym)
         self.say(sym, False)
 
+    def says(self):
+        """As a knower (Medium.tell): every kind's tilt under the word and the innermost letter as the kind of state; nothing
+        while no pair is kept. A symbol past the kinds is not its to hear, and has a tilt of one."""
+        if not self.letters:
+            return None
+        t = self.tilts()
+        return (lambda sym: t[sym] if sym < self.kinds else ONE), self.innermost()
+
     def tilts(self):
         """Every kind's tilt under the word, to 2^-16: its share after the innermost letter over its share after any. A closer
         whose letter is not the innermost has next to no share, and the innermost letter's closer more than its own."""
@@ -699,7 +708,16 @@ class Steps:
         self.line.append(sym)
 
     def rest(self):
+        """A new prompt: every state at rest, and every stretch being heard let go."""
         self.line = []
+        self.since = [None] * self.kinds
+
+    def says(self):
+        """As a knower (Medium.tell): all on the kind a kept try foretells, nothing where none does."""
+        said = self.said()
+        if said is None:
+            return None
+        return (lambda sym: 1 << (PLACES // 2) if sym == said else 0), 0
 
     def hear(self, sym):
         K = self.kinds
@@ -795,8 +813,16 @@ class Steps:
         return label[len(written)] if len(written) < len(label) else z
 
     def said(self):
-        kinds = set(self.foretold(key) for key in self.kept) - {None}
-        return kinds.pop() if len(kinds) == 1 else None
+        said, most, apart = None, 0, False  # where they say different kinds, the try that has foretold most: none where two have
+        for key in self.kept:
+            y, told = self.foretold(key), self.tries[key]["foretold"]
+            if y is None:
+                continue
+            if said is None or told > most:
+                said, most, apart = y, told, False
+            elif told == most and y != said:
+                apart = True
+        return None if apart else said
 
     def tilts(self):
         said = self.said()
@@ -855,6 +881,21 @@ def asked(s, prompt, rest_kind, most):
         s.follow(y)
     return wrote
 
+
+
+def spoken(h, prompt, rest_kind, most):
+    """A prompt heard after a new start, then what she says from the bottom's wave (Holarchy.say), a symbol a moment, until
+    she says the rest kind or has said `most`."""
+    h.reset()
+    for y in prompt:
+        h.hear(y)
+    wrote = []
+    while len(wrote) < most:
+        y = h.say()
+        if y is None or y == rest_kind:
+            break
+        wrote.append(y)
+    return wrote
 
 
 def schooled(reps):
@@ -1019,6 +1060,21 @@ def main():
         for pairs in (said, held):
             right.append(sum(asked(s, (a, op, b, 7), 8, 4) == (([a + b] if a + b < 6 else [1, a + b - 6]) if op == 6 else ([a - b] if a >= b else [9, b - a])) for a, b in pairs))
     print("steps both wrote plus said=%d/%d unsaid=%d/%d minus said=%d/%d unsaid=%d/%d" % (right[0], len(said), right[1], len(held), right[2], len(said), right[3], len(held)))
+    # The same school heard by two levels of the medium with the counters and the steps as knowers of the bottom (Holarchy.know):
+    # their sayings are told to her wave as she hears and as she writes, and she writes from the bottom's wave.
+    h, c, s = Holarchy(2), Counters(10), Steps(10)
+    h.knowers = [c, s]
+    for y in seq:
+        h.hear(y)
+    tubes = h.lv[0].m.lent_tubes
+    told = sorted((j - TOLD, places, t[0] >> 16, t[1] >> 16) for j in range(TOLD, len(tubes)) for places, t in tubes[j].items() if t[0] + t[1])
+    print("known levels=2 kept=%s tubes=%s" % (show(s, 10), ",".join("%d:%d:%d-%d" % t for t in told)))
+    right = []
+    for op in (6, 9):
+        for pairs in (said, held):
+            want = lambda a, b: ([a + b] if a + b < 6 else [1, a + b - 6]) if op == 6 else ([a - b] if a >= b else [9, b - a])  # noqa: E731
+            right.append(sum(spoken(h, (a, op, b, 7), 8, len(want(a, b)) + 1) == want(a, b) for a, b in pairs))
+    print("known levels=2 wrote plus said=%d/%d unsaid=%d/%d minus said=%d/%d unsaid=%d/%d" % (right[0], len(said), right[1], len(held), right[2], len(said), right[3], len(held)))
     s = Steps(9)
     seq, said, unsaid = schooled_places(36, 7)
     for y in seq:

@@ -109,6 +109,17 @@ class Ruler(unittest.TestCase):
         got = dict(lp.read(table))["open"]
         self.assertEqual((got["closed"], got["world_closed"], got["broke"], got["world_broke"]), (2, 2, 0, 0))
 
+    def test_worlds_mixed_keep_every_octet_in_order_and_end_each_share_at_a_line(self):
+        a = b"".join(b"prose line %d\n" % i for i in range(40))
+        b = b"".join(b"%d + %d = %d\n" % (i, i, i + i) for i in range(10))
+        mixed = lp.mix([a, b], 4)
+        lines = mixed.splitlines(True)
+        self.assertEqual(b"".join(l for l in lines if l.startswith(b"prose")), a)      # every octet of each, in its order
+        self.assertEqual(b"".join(l for l in lines if not l.startswith(b"prose")), b)
+        self.assertTrue(all(l.endswith(b"\n") for l in lines))                         # a share ends at a line's end
+        self.assertTrue(0 < mixed.find(b" + ") < len(mixed) // 2)                      # the worlds take turns
+        self.assertEqual(lp.mix([a], 1), a)
+
     def test_a_write_is_read_by_kind(self):
         table = [("sum1:0", "2 + 3 = ", "5\\n", "5"), ("sum1:1", "4 + 4 = ", "9 ", "8"), ("sum1:2", "1 + 1 = ", "two", "2"),
                  ("close:0", "f(x", ") + 1", ")"), ("close:1", "a[i", " + 1", "]")]

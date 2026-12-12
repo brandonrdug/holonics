@@ -277,14 +277,22 @@ void steps_init(Steps *s, size_t kinds);
 void steps_free(Steps *s);
 void steps_hear(Steps *s, size_t sym);
 void steps_follow(Steps *s, size_t sym); /* a symbol she wrote: the kept tries' line runs on, and nothing is learned */
-void steps_rest(Steps *s);               /* a new prompt: every state at rest */
+void steps_rest(Steps *s);               /* a new prompt: every state at rest, every stretch being heard let go */
 
-/* The kind the kept tries say comes next: NONE where none says, or where two say different kinds. */
+/* The kind the kept tries say comes next: NONE where none says. Where they say different kinds, the kind of the try that has
+ * foretold most, and NONE where two have foretold as much. */
 size_t steps_said(Steps *s);
 
 /* Every kind's tilt under the kept tries, to 2^-16, into tilt (room for the kinds): where they say what comes next, that kind
  * one and every other nought; one, for every kind, where they say nothing. */
 void steps_tilts(Steps *s, size_t *tilt);
+
+/* The counters and the steps as knowers of a medium's symbols, each through the one door (src/simplex, simplex_tell). The
+ * counters' state is the innermost letter open, a kind of state each, and they say every kind's tilt under it, nothing while
+ * no pair is kept. The steps say the kind a kept try foretells and no other, nothing where none foretells. A symbol past the
+ * kinds a knower was given is not its to hear. */
+Knower counters_knower(Counters *c);
+Knower steps_knower(Steps *s);
 
 /* A column: a kind at a place from the right of a segment. */
 size_t steps_column(const Steps *s, size_t place, size_t segment, size_t kind);

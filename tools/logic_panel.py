@@ -6,6 +6,7 @@
     python3 tools/logic_panel.py world FILE
     python3 tools/logic_panel.py cut FILE FROM ROWS OUT.tsv
     python3 tools/logic_panel.py school REPS WORLD.txt OUT.tsv [OPS [TOP ONE_IN]]
+    python3 tools/logic_panel.py mix TURNS OUT FILE:OCTETS [FILE:OCTETS ...]
 
 Prose can be read by how it wanders. Arithmetic and code cannot: after `7 * 3 = ` one continuation is right, and after
 `foo(bar(1, 2` what was opened has to be closed, innermost first. Whether she holds such a convention is read here, a row a
@@ -41,6 +42,11 @@ minus. Products are of 1 to 9: nought times anything is nought, which is no step
 numbers run below TOP and one pair in ONE_IN is said (those where 7 a + 13 b + a b leaves 3 over it); the panel then asks
 some 200 of the pairs said and some 200 of the pairs never said, taken evenly. Most answers of the unsaid are then numerals
 she has never heard, to be built from their digits.
+
+`mix TURNS OUT FILE:OCTETS ...` lays several worlds as one: the first OCTETS of each FILE, taken in TURNS turns, each turn
+a share of every world in the order given, a share ending at a line's end. Prose, code and a school heard so are one stream
+to one learner, and a panel of every kind is then asked of her in one run: what a part of her does in a world of its own
+says nothing of what it does beside the others.
 
 An exterior receipt: nothing in the machine consumes it. The kinds:
 
@@ -210,6 +216,19 @@ def cut(text, n):
     return [("open:%d" % j, prompt, reference) for j, (prompt, reference) in enumerate(plain[::step][:n])]
 
 
+def mix(worlds, turns):
+    """Worlds (each its octets) laid as one in `turns` turns: each turn a share of every world in order, ended at a line's end."""
+    at, out = [0] * len(worlds), []
+    for t in range(turns):
+        for k, w in enumerate(worlds):
+            to = len(w) if t + 1 == turns else len(w) * (t + 1) // turns
+            end = w.find(b"\n", to)
+            to = len(w) if end < 0 or t + 1 == turns else end + 1
+            out.append(w[at[k]:max(to, at[k])])
+            at[k] = max(to, at[k])
+    return b"".join(out)
+
+
 def kept_back(a, b):
     """Whether the school's world never shows the sum of a and b."""
     return (a * b + a + b) % 5 == 2
@@ -275,7 +294,7 @@ def main(argv):
                 f.write("%s\t%s\t%s\n" % (label, prompt, reference))
         return 0
     if len(argv) == 2 and argv[0] == "read":
-        with open(argv[1], encoding="utf-8", errors="replace") as f:
+        with open(argv[1], encoding="utf-8", errors="replace", newline="\n") as f:  # a row ends at a line feed alone: she may write a return
             table = [line.rstrip("\n").split("\t") for line in f if line.count("\t") == 3]
         for kind, k in read(table):
             extra = " numeral=%d" % k["numeral"] if kind in ("sum1", "sum2", "carry", "product", "count") or "seen" in kind else ""
@@ -297,6 +316,15 @@ def main(argv):
         with open(argv[3], "w", encoding="utf-8") as f:
             for label, prompt, reference in rows_:
                 f.write("%s\t%s\t%s\n" % (label, prompt, reference))
+        return 0
+    if len(argv) >= 4 and argv[0] == "mix":
+        worlds = []
+        for part in argv[3:]:
+            path, octets = part.rsplit(":", 1)
+            with open(path, "rb") as f:
+                worlds.append(f.read(int(octets)))
+        with open(argv[2], "wb") as f:
+            f.write(mix(worlds, int(argv[1])))
         return 0
     if len(argv) == 2 and argv[0] == "world":
         with open(argv[1], encoding="utf-8", errors="replace") as f:

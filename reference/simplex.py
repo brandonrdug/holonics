@@ -97,6 +97,9 @@ class Lent:
         return self.held
 
 
+TOLD = PLACES // 2   # lent junctions from here on are told (Medium.tell): a level's lendings are fewer
+
+
 class Medium:
     def __init__(self):
         self.kind, self.depth, self.merged, self.n, self.last, self.edges, self.faces_of = [], [], [], [], [], [], []
@@ -112,6 +115,7 @@ class Medium:
         self.tube = {}                      # (places of a junction's counts, its successors) -> [carried, missed]
         self.stretch = []                   # stretches of what she last heard, shortest first
         self.lent = []                      # what the level above lends, met before the contexts in this order
+        self.told = []                      # the junctions told this moment (tell), in the order told: met first, the last told first
         self.here, self.waves = 0, {}       # the place whose wave is the medium's, and the other places' waves
         self.stretch_tubes, self.lent_tubes = [], []  # every place's stretches and lent junctions learn in these tubes
         self.steps = self.heard = self.hits = self.births = self.quotients = self.captured = 0
@@ -255,7 +259,7 @@ class Medium:
         wave = WAVE
         for v in self.chain:
             if v == self.chain[0]:
-                for le in self.lent:
+                for le in self.met():
                     wave -= le.deal(wave, flow)
             if v == self.ground:
                 for st in self.stretch:
@@ -286,7 +290,7 @@ class Medium:
         before = 0
         for i, v in enumerate(self.chain):
             if not i:
-                for le in self.lent:
+                for le in self.met():
                     if le.held:
                         a_l = le.share.get(y, 0)
                         out.append((le.tube[sum(le.mass.values()).bit_length()], a_l * K // fy, (fy - before - a_l) * K // fy))
@@ -453,10 +457,37 @@ class Medium:
         """One hop on: what is active becomes what was, port y fires the faces, and what was lent for the moment is spent."""
         for le in self.lent:
             le.mass = {}
+        self.told = []
         self.prev = list(self.act)
         self.act = [self.canon(self.port_v[y])]
         self.propagate()
         self.steps += 1
+
+    def met(self):
+        """The lent junctions in the order the wave meets them: those told this moment, the last told first (each was told the flow
+        with the ones before it in it, so it holds that flow with its own tilt over it), then those lent."""
+        return [self.lent[j] for j in reversed(self.told)] + self.lent[:TOLD]
+
+    def most(self):
+        """The most the flow gives one port as the wave stands, of the ports each active context holds most counts for."""
+        flow = self.flow()
+        best = self.best(flow)
+        return flow[best] if best is not None else 0
+
+    def tell(self, k, tilt):
+        """A knower's saying through the one door: tilt(sym) is its state's share of sym over its share after any state, to 2^-16
+        (2^32 at the most). Told junction k is lent for the next moment: each port's mass the flow the wave gives it as it stands,
+        and one place more, by its symbol's tilt less the least tilt said. Its tube learns how far the saying is to be trusted."""
+        if not self.port_sym:
+            return
+        quarter, top = PLACES // 4, 1 << (PLACES // 2)
+        t = [tilt(sym) for sym in self.port_sym]
+        least = min(min(t), top)
+        flow = self.flow()
+        mass = {p: ((flow[p] + 1) * ((min(t[p], top) - least) >> (quarter // 2))) >> (quarter // 2) for p in range(len(t))}
+        if any(mass.values()):
+            self.lend(TOLD + k, mass)
+            self.told.append(TOLD + k)
 
     def lend(self, j, mass):
         """Lent junction j for the next moment only: a mass on each of a few ports."""

@@ -4,6 +4,10 @@
 Levels of the medium (reference/simplex.py), each hearing the units of the level below. A unit of a level ends where that level's
 certainty halves: the most the wave gives one port before a symbol is below half of what it gave before the last. Writing: the top
 level deals a unit, and each level below spells it, following its parts without learning.
+
+Knowers: a part of her beside the contexts (reference/rings.py: the counters, the steps) hears what her place hears and tells
+the bottom's wave what its state expects (Medium.tell). Saying: one bottom symbol a moment from the bottom's wave, lent and told
+as when she hears, every level moving on as when she hears and nothing learning.
 """
 import os
 import sys
@@ -55,6 +59,7 @@ class Holarchy:
         self.letters = True                         # level 1's writing weighed by what the letters expect of its units' first letters
         self.lending = []                           # [span, the count on each run of level 0]: level 1's last units, laid down
         self.here, self.places = 0, {}              # the place she hears and writes from; the others' lendings and prompts
+        self.knowers = []                           # the knowers of the bottom level: each hears, follows, rests and says
 
     def enter(self, k):
         """Place k becomes the one she hears and writes from: its run, certainty and wave at every level, its units and what level 1
@@ -104,6 +109,15 @@ class Holarchy:
             if mass:
                 L.m.lend(j, mass)
 
+    def tell(self):
+        """Each knower's saying told to the bottom's wave at her place, in the order the knowers were given: knower i in a state
+        of kind c is the told junction that i and c name."""
+        m = self.lv[0].m
+        for i, kn in enumerate(self.knowers):
+            saying = kn.says() if m.port_sym else None
+            if saying is not None:
+                m.tell(i + len(self.knowers) * saying[1], saying[0])
+
     def hear(self, sym, k=0):
         self.moment([(self.here, sym)], k)
 
@@ -121,6 +135,9 @@ class Holarchy:
                 self.lend_heard()
             if k == 0 and len(self.lv) > 1:
                 self.lend_down()
+        hers = k == 0 and len(heard) == 1 and heard[0][0] == here   # her own place alone: the knowers tell its wave and hear its symbol
+        if hers:
+            self.tell()
         if k:                                       # above the bottom, stretches of 4, 16, 64, ... while a place has heard two
             span = L.stretched * 4 if L.stretched else 4
             while 2 * span <= L.most + 1:
@@ -143,6 +160,9 @@ class Holarchy:
             L.heard += 1
             L.most = max(L.most, L.heard)
         self.enter(here)
+        if hers:
+            for kn in self.knowers:
+                kn.hear(heard[0][1])
 
     def close(self):
         for k in range(len(self.lv) - 1):
@@ -169,6 +189,35 @@ class Holarchy:
         self.prompt_at = len(self.hold.seq)
         for g in self.lending:
             g[1] = {}
+        for kn in self.knowers:
+            kn.rest()
+
+    def say(self):
+        """One bottom symbol from the bottom's wave: lent what level 1 lends and told what the knowers say, as when she hears; the
+        mouth picks under its flow, and each level's run moves on, its unit closing where its certainty halved and the level
+        above following it. Nothing learns."""
+        m = self.lv[0].m
+        if not m.port_sym:
+            return None
+        if len(self.lv) > 1:
+            self.lend_down()
+        self.tell()
+        said = m.step(None)
+        most = m.most_flow
+        for kn in self.knowers:
+            kn.follow(said)
+        sym = said
+        for k, L in enumerate(self.lv):
+            unit = None
+            if L.at and most < L.held - (L.held >> 1):
+                unit, L.at = L.unit_of(), 0
+            L.at, L.held = L.node_past(L.at, sym), most
+            if unit is None or k + 1 == len(self.lv):
+                break
+            up = self.lv[k + 1].m
+            most, sym = (up.most() if up.port_sym else 0), unit
+            up.follow(unit)
+        return said
 
     def tilted(self, m):
         """The level above's step when it writes with a class held: each port's drive tilted by what the class still expects of its

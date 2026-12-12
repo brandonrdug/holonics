@@ -278,6 +278,7 @@ typedef struct {
     size_t n_stretch, stretch_cap;
 
     size_t *spent, n_spent, spent_cap; /* the counts writing spent, as (vertex, edge), given back when she hears (simplex_spend) */
+    size_t *told, n_told, told_cap;      /* the junctions told this moment (simplex_tell), in the order told */
     Tube (*lent_tubes)[SPAN_PLACES + 1]; /* every place's lent junction j learns in lent_tubes[j], by the places of its mass */
     size_t n_lent_tubes, lent_tubes_cap;
     Tube *stretch_tubes;                 /* and its stretch k in stretch_tubes[k], of span stretch_spans[k] */
@@ -349,8 +350,36 @@ void simplex_stretch(Simplex *s, size_t span);
 /* Lent junction j for the next moment only: a mass on each of n ports, given in any order, each port once. */
 void simplex_lend(Simplex *s, size_t j, const size_t *port, const size_t *mass, size_t n);
 
+/* The one door for what the nearest past cannot hold. A knower is a part of her beside the contexts: it hears a medium's
+ * symbols, keeps a state they act on (what is open, where a sum stands, the phase of a turn, the class of a passage) and says
+ * what that state expects, for each symbol a tilt: its share after this state over its share after any, to 2^-16. The wave
+ * is told (simplex_tell) by a junction lent for the next moment: a port's mass is the flow the wave gives it as it stands,
+ * and one place more so that a port it gives nothing can still be said, by its symbol's tilt less the least tilt said. The
+ * junction holds what the tilt would move and the contexts keep the rest; were its tube's hold what the tilt moves over
+ * all, the flow would be the contexts' times the tilt exactly. The tube learns that hold from what the junction gave the
+ * world's symbol, as every tube does: a saying is trusted as far as it has been right, when she hears and when she writes
+ * alike. Told junction k is lent junction SIMPLEX_TOLD + k: a level's lendings, each stretch four times the last, are fewer
+ * than half a span's places. The wave meets the junctions told this moment before the lent ones, the last told first: a
+ * knower told after another was told the flow with the other's junction in it, so its junction holds that flow with its own
+ * tilt over it, and what it leaves goes on to the other's. A saying is told just before its wave's own step. A tilt is at most 2^16 times (2^32 as written); a symbol at or past n_sym
+ * has a tilt of one. Nothing is told while the medium is laid on the card. */
+enum { SIMPLEX_TOLD = SPAN_PLACES >> 1 };
+typedef struct {
+    void *self;
+    void (*hear)(void *self, size_t sym);   /* the world's symbol: its state moves on and its tables learn */
+    void (*follow)(void *self, size_t sym); /* her own symbol: its state moves on and nothing learns */
+    void (*rest)(void *self);               /* a new prompt: no state */
+    /* What its state expects: tilt[sym] for each symbol below n_sym, and into *state a small number naming the state's
+     * kind, a tube each. False: it says nothing now. */
+    bool (*says)(void *self, size_t *tilt, size_t n_sym, size_t *state);
+} Knower;
+void simplex_tell(Simplex *s, size_t k, const size_t *tilt, size_t n_sym);
+
 /* The ports' flow (sums to W) for the active vertices as they stand. */
 void simplex_flow(Simplex *s);
+/* The most that flow gives one port, of the ports each active context holds most counts for: what a step leaves as its
+ * certainty, with nothing moved. */
+size_t simplex_most(Simplex *s);
 
 /* The mouth: one map on her carried remainder x, crossed one way to write and the other to hear. The drives are laid end to end
  * as arcs that tile a circle of exactly W places (each running sum taken to its place in W).
