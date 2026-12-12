@@ -302,16 +302,23 @@ void counters_tilts(const Counters *c, size_t *tilt);
  * the places. A kept try says what comes next: the label at the history's place, one heard or, where labels are read by their
  * places, one built, the shortest first, from the kinds heard at each place from the right of any label. A reading with a turn
  * learns every stretch of its mark, a label without the turn read by its places, and is weighed by the labels that hold its
- * turn alone. A kept try is seldom wrong, so what it says is written outright. Twin: a weighted automaton over the integers; a
+ * turn alone. A code she holds is read in another order too, which needs no school: a difference is the sum she has solved read
+ * with its label at the first place, the history before the mark (or after it) at the last, and a quotient is the ring's own
+ * product read so. A mark in a stretch whose rest has a kept reading by places, with digits found, gets those four tries; a try
+ * holds no equations and checks each line on the ring, each once; a wrong label ends it where its wrongs times the places pass
+ * what it foretold; and it is kept at the line, not at a doubling, when what it foretold, each label the places one of the
+ * code's labels takes, passes its name (the places of the kinds, two for the code and the order, and the places of what she
+ * has heard) and no kept reading of its mark has foretold as much. A kept try is seldom wrong, so what it says is written outright. Twin: a weighted automaton over the integers; a
  * linear code's syndrome, by elimination over a prime field, its errors found as a code's are, by the one line that alone
  * carries the syndrome. */
 enum { RING_PLACES = 61 };
 enum { STEP_BEFORE, STEP_AFTER, LABEL_PLAIN, LABEL_TURNED, LABEL_UNTURNED, LABEL_WHOLE, STEP_SEGMENTS }; /* a column's segment: a
         * history before its mark (or all of it) and after it; a label with no turn in it, after its turn and before it; a label
         * read whole, its place the label's number */
-enum { READ_PRODUCT, READ_WHOLE, READ_PLACED, READ_TURNED }; /* how a try reads a label: as the product of the worths before and
-                                                              * after its mark; whole; by its places; READ_TURNED and a kind more:
-                                                              * by its places, turned after that kind */
+enum { READ_PRODUCT_AFTER, READ_SUM_AFTER, READ_PRODUCT_BEFORE, READ_SUM_BEFORE, READ_PRODUCT, READ_WHOLE, READ_PLACED, READ_TURNED };
+/* How a try reads a label: as a code she holds read in another order (the product's or the sum's first place, the history after
+ * the mark or before it at the last); as the product of the worths before and after its mark; whole; by its places;
+ * READ_TURNED and a kind more: by its places, turned after that kind. */
 
 typedef struct {
     size_t col; /* a place from the right, a segment and a kind (steps_column) */
@@ -335,6 +342,8 @@ typedef struct {
     size_t foretold, kept_at, wrong; /* the labels it foretold and the labels it got wrong */
     Passage *wrongs;                  /* the stretches whose labels it got wrong, which it does not learn */
     size_t n_wrongs, wrongs_cap;
+    Passage *seen;                    /* a reading in another order: the stretches it has checked, each once */
+    size_t n_seen, seen_cap;
     size_t *asked, n_asked, asked_cap, *answer, n_answer, answer_cap; /* the history last named, and its label */
     size_t *worth, n_worth, worth_cap, worth_rows; /* the worths read off its columns as they stood at worth_rows (one on): (column
                                                     * and way, worth) pairs in order */

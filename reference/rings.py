@@ -760,6 +760,9 @@ RING_PLACES = 61
 FIELD = (1 << RING_PLACES) - 1   # a ring of 2^61 - 1 places: that many has no factor, so every place but nought has an inverse
 WHOLE, PLACED, PRODUCT = -2, -1, -3   # how a try reads a label: whole, as one name; by its places; as the product of the worths
                                        # before and after its mark; (a kind: by its places, turned after that kind)
+SUM_BEFORE, PRODUCT_BEFORE, SUM_AFTER, PRODUCT_AFTER = -11, -12, -13, -14   # a code she holds read in another order: the label at
+ORDERS = (SUM_BEFORE, PRODUCT_BEFORE, SUM_AFTER, PRODUCT_AFTER)              # the code's first place, and the history before the
+                                                                             # mark (or after it) at its last
 
 
 class Steps:
@@ -1055,6 +1058,70 @@ class Steps:
                         self.learn(key, t, history, label, (tuple(seg), i))
                     if t["dead"]:
                         pair["live"] -= 1
+        self.ordered(z, seg)
+
+    @staticmethod
+    def read(order, a, b):
+        """The label's number where the code's two other places hold a (the history before the mark) and b (after it): read
+        before, the history before the mark stands at the code's last place, read after, the history after it does. None
+        where the code holds no such number."""
+        if order in (SUM_AFTER, PRODUCT_AFTER):
+            a, b = b, a
+        if order in (SUM_BEFORE, SUM_AFTER):
+            return a - b if a >= b else None
+        return a // b if b and a % b == 0 else None
+
+    def code_of(self, z):
+        """The kept reading by places of a rest whose digits are found, or None: the sum she holds."""
+        return next((k for k in self.kept if k[0] == z and k[3] == PLACED and not self.tries[k]["dead"] and self.digits(k) is not None), None)
+
+    def ordered(self, z, seg):
+        """A code she holds read in another order. A mark in a stretch whose rest has a kept reading by places, with digits
+        found, gets four more tries: the sum or the ring's own product, with the label at the code's first place and the
+        history before the mark, or after it, at its last. A try holds no equations: it checks each line on the ring, each
+        once. A wrong label ends it where its wrongs times the places pass what it foretold, as the product's does. It is
+        kept at the line, not at a doubling, when what it foretold, each label the places one of the code's labels takes,
+        passes its name (the places of the kinds, two for the code and the order, and the places of what she has heard),
+        and no kept reading of its mark has foretold as much."""
+        K, bound = self.kinds, self.heard.bit_length()
+        code = self.code_of(z)
+        if len(seg) > bound or code is None:
+            return
+        r, found = code[1], self.digits(code)
+        if seg.count(r) != 1:
+            return
+        i = seg.index(r)
+        label = tuple(seg[i + 1:])
+        for m in sorted(set(k for k in seg[:i] if found[3].get(k) is None and seg[:i].count(k) == 1)):
+            q = seg.index(m)
+            a, b, c = self.value(found, seg[:q]), self.value(found, seg[q + 1:i]), self.value(found, label)
+            if None in (a, b, c):
+                continue
+            for order in ORDERS:
+                key, pair = (z, r, m, order), self.pairs[z, r]
+                if key not in self.tries:
+                    self.tries[key] = {"rows": [], "labels": {}, "foretold": 0, "kept_at": 0, "dead": False, "wrong": 0, "wrongs": set(), "seen": set()}
+                    pair["tries"] += 1
+                    pair["live"] += 1
+                t = self.tries[key]
+                if t["dead"] or (tuple(seg), i) in t["seen"]:
+                    continue
+                t["seen"].add((tuple(seg), i))
+                t["labels"].setdefault(label, len(t["labels"]))
+                if self.read(order, a, b) == c:
+                    t["foretold"] += 1
+                else:
+                    t["wrong"] += 1
+                    if t["wrong"] * bound > t["foretold"]:
+                        t["dead"] = True
+                        pair["live"] -= 1
+                if t["dead"] or t["kept_at"]:
+                    continue
+                saved = t["foretold"] * lg(max(len(self.tries[code]["labels"]), 2))
+                name = (K.bit_length() + 2 + self.heard.bit_length()) << FRACTION
+                if saved > name and not any(k[:3] == key[:3] and k != key and self.tries[k]["foretold"] >= t["foretold"] for k in self.kept):
+                    t["kept_at"] = self.heard
+                    self.kept.append(key)
 
     def follow(self, sym):
         self.line.append(sym)
@@ -1095,8 +1162,8 @@ class Steps:
         if self.heard & (self.heard - 1):
             return
         for key, t in sorted(self.tries.items()):
-            if t["dead"] or len(t["labels"]) < 2 or (t["kept_at"] and not t["wrong"]):
-                continue
+            if t["dead"] or len(t["labels"]) < 2 or (t["kept_at"] and not t["wrong"]) or key[3] in ORDERS:
+                continue                           # a reading in another order is weighed at each line
             name = ((K * (K - 1)).bit_length() + (K.bit_length() if key[2] < K else 0) + (K + 2).bit_length() + self.heard.bit_length()) << FRACTION
             if not self.worth_keeping(key, t, name):
                 if t["kept_at"]:                   # a kept try that has got more wrong than it foretold, in places, ends
@@ -1118,6 +1185,8 @@ class Steps:
     def foretells(self, key, seg, i):
         """Whether a try foretells the label of a stretch heard: its equations bring the history before the reveal to it."""
         z, r, m, lam = key
+        if lam in ORDERS:
+            return False
         if m < self.kinds and m not in seg[:i]:
             return False
         if lam == PRODUCT:
@@ -1133,7 +1202,7 @@ class Steps:
         """A reading with a turn is kept once: only for what it foretells that the readings of its rest, reveal and mark kept by
         their places (plain, or with a turn) do not. A reading whose turn never changes what it foretells is the plain reading
         again."""
-        others = [k for k in self.kept if k[:3] == key[:3] and k[3] not in (WHOLE, PRODUCT) and not self.tries[k]["dead"]]
+        others = [k for k in self.kept if k[:3] == key[:3] and k[3] >= PLACED and not self.tries[k]["dead"]]
         if key[3] < 0 or not others:
             return True
         for seg, i in sorted(self.pairs[key[0], key[1]]["heard"]):
@@ -1314,6 +1383,19 @@ class Steps:
         if r not in line:
             return None
         i = line.index(r)
+        if lam in ORDERS:                                  # a code she holds read in another order
+            found = self.numerals(z, r)
+            if found is None or m not in line[:i]:
+                return None
+            q = line.index(m)
+            a, b = self.value(found, line[:q]), self.value(found, line[q + 1:i])
+            c = None if a is None or b is None else self.read(lam, a, b)
+            if c is None:
+                return None
+            label, written = self.frame(self.tries[key], found) + self.numeral(found, c), tuple(line[i + 1:])
+            if written != label[:len(written)]:
+                return None
+            return label[len(written)] if len(written) < len(label) else z
         if lam == PRODUCT:                                 # the product of the worths before the mark and after it
             found = self.numerals(z, r)
             if found is None or m not in line[:i]:
@@ -1403,9 +1485,25 @@ def schooled_times(top, one_in):
     return out, said, unsaid
 
 
+def schooled_orders(top, one_in, k):
+    """The school of sums and products (schooled_times), then k lines of differences under a mark never heard (10) and k of
+    exact quotients under another (11), among pairs spread over the range. Returns the stream, and the differences and the
+    quotients never said."""
+    seq, said, unsaid = schooled_times(top, one_in)
+    diffs = [(a, b) for a in range(top) for b in range(top) if a >= b]
+    quots = [(a * b, b) for a in range(1, top) for b in range(1, top)]
+    d_said = [diffs[(7 + 37 * j) % len(diffs)] for j in range(k)]
+    q_said = [quots[(7 + 37 * j) % len(quots)] for j in range(k)]
+    for (a, b), (c, d) in zip(d_said, q_said):
+        seq += six(a) + [10] + six(b) + [7] + six(a - b) + [8]
+        seq += six(c) + [11] + six(d) + [7] + six(c // d) + [8]
+    return seq, [p for p in diffs if p not in d_said], [p for p in quots if p not in q_said]
+
+
 def show(s, K):
     return ",".join("%d-%d%s%s@%d(labels=%d equations=%d foretold=%d)" % (
-        z, r, "-%d" % m if m < K else "", {WHOLE: "", PLACED: ":places", PRODUCT: ":product"}.get(lam, ":turn%d" % lam), s.tries[z, r, m, lam]["kept_at"],
+        z, r, "-%d" % m if m < K else "", {WHOLE: "", PLACED: ":places", PRODUCT: ":product", SUM_BEFORE: ":sum,first", PRODUCT_BEFORE: ":product,first",
+                                           SUM_AFTER: ":sum,first,after", PRODUCT_AFTER: ":product,first,after"}.get(lam, ":turn%d" % lam), s.tries[z, r, m, lam]["kept_at"],
         len(s.tries[z, r, m, lam]["labels"]), len(s.tries[z, r, m, lam]["rows"]), s.tries[z, r, m, lam]["foretold"]) for z, r, m, lam in s.kept)
 
 
@@ -1803,6 +1901,22 @@ def main():
     pick = [(a, b) for a, b in unsaid if a >= 6 and b >= 6][::7][:40]
     right = sum(asked(s, six(a) + [9] + six(b) + [7], 8, 6) == six(a * b) for a, b in pick)
     print("steps times wrote unsaid=%d/%d" % (right, len(pick)))
+    # Differences and quotients never taught: after the school of sums and products, four lines under each of two marks she has
+    # never heard. A difference is the sum she holds read with its label at the first place, a quotient the product so.
+    s = Steps(12)
+    seq, d_ask, q_ask = schooled_orders(36, 7, 4)
+    for y in seq:
+        s.hear(y)
+    print("steps orders lines=4 heard=%d tried=%d dead=%d kept=%s" % (
+        s.heard, len(s.tries), sum(1 for t in s.tries.values() if t["dead"]), show(s, 12)))
+    right = []
+    for mark, rows in ((10, d_ask), (11, q_ask)):
+        ask = [rows[(11 + 53 * j) % len(rows)] for j in range(40)]
+        right.append(sum(asked(s, six(a) + [mark] + six(b) + [7], 8, 8) == (six(a - b) if mark == 10 else six(a // b)) for a, b in ask))
+    print("steps orders wrote differences=%d/40 quotients=%d/40 3-5=%s 7/2=%s 1225/35=%s" % (
+        right[0], right[1], "".join(map(str, asked(s, six(3) + [10] + six(5) + [7], 8, 8))) or "nothing",
+        "".join(map(str, asked(s, six(7) + [11] + six(2) + [7], 8, 8))) or "nothing",
+        "".join(map(str, asked(s, six(1225) + [11] + six(35) + [7], 8, 8))) or "nothing"))
     # A school of sums with two wrong lines, one before the reading is kept and one after. A wrong label costs a reading a half
     # span; a kept one does not learn it, and one not yet kept is mended by the one line its other lines contradict.
     s = Steps(9)
