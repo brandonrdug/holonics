@@ -65,7 +65,7 @@ void holarchy_init(Holarchy *h, size_t levels) {
     for (size_t k = 0; k < h->n; k++) level_init(&h->lv[k]);
     hold_init(&h->hold);
     h->letters = true;
-    runs_init(&h->ahead.runs, 0), kinds_init(&h->kinds);
+    runs_init(&h->ahead.runs, 0), kinds_init(&h->kinds), saying_clear(&h->said, 0);
     h->said_class = NONE;
 }
 
@@ -90,7 +90,7 @@ void holarchy_free(Holarchy *h) {
     for (size_t c = 0; c < h->n_scratch; c++) free(h->scratch[c].spell), free(h->scratch[c].out);
     free(h->places), free(h->scratch), free(h->knower), free(h->told), free(h->wrote), free(h->wrote_in);
     runs_free(&h->ahead.runs), kinds_free(&h->kinds), free(h->kind_lent), free(h->beside);
-    free(h->through), free(h->ended), free(h->said_drawn), free(h->cw), free(h->cg), free(h->cwe), free(h->cge), free(h->laid), free(h->v_ground), free(h->v_held);
+    free(h->through), free(h->ended), free(h->said_drawn), free(h->v_ground), free(h->v_held), saying_free(&h->said);
     hold_free(&h->hold);
     memset(h, 0, sizeof *h);
 }
@@ -244,9 +244,7 @@ void holarchy_know(Holarchy *h, Knower k) {
     h->knower[h->n_knowers++] = k;
 }
 
-/* Each knower's saying told to the bottom's wave at her place, in the order the knowers were given: knower i in a state of
- * kind c is the told junction that i and c name. */
-/* ---- the class held, told to the letters as she says ---------------------------------------------------------------------- */
+/* ---- level 0's units counted by their runs ------------------------------------------------------------------------------ */
 
 static void counted_room(Holarchy *h) { /* room for every run of level 0 */
     size_t n = h->lv[0].runs.n_nodes;
@@ -258,48 +256,52 @@ static void counted_room(Holarchy *h) { /* room for every run of level 0 */
     h->counted_cap = cap;
 }
 
-static void masses_room(Holarchy *h) {
-    size_t n = h->lv[0].runs.n_nodes;
-    if (n <= h->masses_cap) return;
-    size_t cap = room_past(n), was = h->masses_cap;
-    h->cw = resized(h->cw, cap, sizeof *h->cw), h->cg = resized(h->cg, cap, sizeof *h->cg);
-    h->cwe = resized(h->cwe, cap, sizeof *h->cwe), h->cge = resized(h->cge, cap, sizeof *h->cge);
-    memset(h->cw + was, 0, (cap - was) * sizeof *h->cw), memset(h->cg + was, 0, (cap - was) * sizeof *h->cg);
-    memset(h->cwe + was, 0, (cap - was) * sizeof *h->cwe), memset(h->cge + was, 0, (cap - was) * sizeof *h->cge);
-    h->masses_cap = cap;
+/* ---- a saying laid on level 0's runs ------------------------------------------------------------------------------------- */
+
+static size_t *said_sums(const Saying *s, size_t node) { return s->sum + node * (SAY_FIELDS << 1); } /* through it, then its own */
+
+static size_t said_node(const Saying *s, const Level *L, size_t at) { /* the saying's run for level 0's run `at`, or NONE */
+    size_t len = 0, node = 0;
+    for (size_t x = at; x; x = L->runs.node[x].parent) len++;
+    size_t *spell = nought(len + 1, sizeof *spell);
+    for (size_t x = at, i = len; x; x = L->runs.node[x].parent) spell[--i] = L->runs.node[x].sym;
+    for (size_t k = 0; k < len && node != NONE; k++) node = runs_find(&s->runs, node, spell[k]); /* down by each letter of `at` */
+    free(spell);
+    return node;
 }
 
-/* Unit u's mass under the class held, laid on its run and every run it passes through: how often it was heard times its bag,
- * with how often it was heard beside it. */
-static void lay_unit(Holarchy *h, size_t u, size_t bag) {
+void saying_clear(Saying *s, size_t rest) {
+    runs_free(&s->runs), runs_init(&s->runs, 0);
+    s->sum = room_for(s->sum, &s->sum_cap, SAY_FIELDS << 1, sizeof *s->sum);
+    memset(s->sum, 0, (SAY_FIELDS << 1) * sizeof *s->sum), memset(s->all, 0, sizeof s->all);
+    s->rest = rest;
+}
+
+void saying_free(Saying *s) { runs_free(&s->runs), free(s->sum), memset(s, 0, sizeof *s); }
+
+void saying_lay(Saying *s, const Holarchy *h, size_t u, size_t weight, size_t tilt) {
     const Level *L = &h->lv[0];
     if (u >= L->n_units) return;
-    size_t node = L->unit_node[u];
-    masses_room(h);
-    size_t g = node < h->counted_cap ? h->ended[node] : 0, w = hold_product(bag >> (HOLD_FRACTION >> 1), g, "a unit's mass") >> (HOLD_FRACTION >> 1);
-    size_t was_w = h->cwe[node], was_g = h->cge[node];
-    if (!was_w && !was_g) {
-        h->laid = room_for(h->laid, &h->laid_cap, h->n_laid + 1, sizeof *h->laid);
-        h->laid[h->n_laid++] = node;
+    size_t node = L->unit_node[u], len = 0;
+    for (size_t x = node; x; x = L->runs.node[x].parent) len++;
+    size_t *path = nought(len + len + 1, sizeof *path), *spell = path + len, at = 0;
+    for (size_t x = node, i = len; x; x = L->runs.node[x].parent) spell[--i] = L->runs.node[x].sym;
+    for (size_t k = 0; k < len; k++) { /* the unit's runs in the saying's tree, made where new and holding nothing */
+        size_t was = s->runs.n_nodes;
+        at = path[k] = runs_child(&s->runs, at, spell[k], 0);
+        if (s->runs.n_nodes == was) continue;
+        s->sum = room_for(s->sum, &s->sum_cap, s->runs.n_nodes * (SAY_FIELDS << 1), sizeof *s->sum);
+        memset(said_sums(s, at), 0, (SAY_FIELDS << 1) * sizeof *s->sum);
     }
-    h->cwe[node] = w, h->cge[node] = g;
-    h->cw_all = h->cw_all + w - was_w, h->cg_all = h->cg_all + g - was_g;
-    for (size_t x = node; x; x = L->runs.node[x].parent) h->cw[x] = h->cw[x] + w - was_w, h->cg[x] = h->cg[x] + g - was_g;
-}
-
-/* Class c is held as she says (NONE: none): its paying units' masses laid on level 0's runs. */
-static void hold_class(Holarchy *h, size_t c) {
-    const Level *L = &h->lv[0];
-    for (size_t i = 0; i < h->n_laid; i++) {
-        h->cwe[h->laid[i]] = h->cge[h->laid[i]] = 0;
-        for (size_t x = h->laid[i]; x; x = L->runs.node[x].parent) h->cw[x] = h->cg[x] = 0;
+    size_t g = node < h->counted_cap ? h->ended[node] : 0, w = weight == NONE ? g : weight;
+    size_t now[SAY_FIELDS] = {hold_product(tilt >> (HOLD_FRACTION >> 1), w, "a unit's mass") >> (HOLD_FRACTION >> 1), w, g};
+    size_t *own = said_sums(s, at) + SAY_FIELDS;
+    for (size_t f = 0; f < SAY_FIELDS; f++) {
+        s->all[f] = s->all[f] + now[f] - own[f];
+        for (size_t k = len; k-- > 0;) said_sums(s, path[k])[f] = said_sums(s, path[k])[f] + now[f] - own[f];
+        own[f] = now[f];
     }
-    h->n_laid = 0, h->cw_all = h->cg_all = 0, h->said_class = c;
-    if (h->said_drawn_cap) memset(h->said_drawn, 0, h->said_drawn_cap * sizeof *h->said_drawn);
-    if (c == NONE) return;
-    const Class *k = &h->hold.cls[c];
-    h->rest_tilt = hold_bag(&h->hold, c, NONE, 0);
-    for (size_t i = 0; i < k->n_tilt; i++) lay_unit(h, k->tilt[k->by_sym[i]].sym, hold_bag(&h->hold, c, k->tilt[k->by_sym[i]].sym, 0));
+    free(path);
 }
 
 static size_t share_of(size_t a, size_t b) { /* a / b to 2^-16, the two moved down until b holds in half a span */
@@ -307,44 +309,51 @@ static size_t share_of(size_t a, size_t b) { /* a / b to 2^-16, the two moved do
     return ((a >> down) << HOLD_FRACTION) / (b >> down ? b >> down : 1);
 }
 
-static size_t under(const Holarchy *h, size_t node, size_t through) { /* the class's mass through a run: its paying units', and
-                                                                       * the rest's by the rest's tilt */
-    size_t w = node < h->masses_cap ? h->cw[node] : 0, g = node < h->masses_cap ? h->cg[node] : 0;
-    return w + (hold_product(h->rest_tilt, through - g, "a class's mass") >> HOLD_FRACTION);
+static size_t counted(const Holarchy *h, const size_t *by, size_t node) { return node < h->counted_cap ? by[node] : 0; }
+
+/* Level 0's run `node` under a saying (its run `sn` there, NONE for none): the units' weight through it, the units laid weighed as
+ * laid and the rest by their counts; and their mass, the rest's by the rest's tilt. */
+static size_t said_weight(const Saying *s, const Holarchy *h, size_t node, size_t sn) {
+    const size_t *t = sn != NONE ? said_sums(s, sn) : NULL;
+    return counted(h, h->through, node) - (t ? t[SAY_COUNT] : 0) + (t ? t[SAY_WEIGHT] : 0);
 }
 
-static void voice_hears(void *self, size_t sym) { (void)self, (void)sym; }
-static void voice_rests(void *self) { (void)self; }
+static size_t said_mass(const Saying *s, const Holarchy *h, size_t node, size_t sn) {
+    const size_t *t = sn != NONE ? said_sums(s, sn) : NULL;
+    return (t ? t[SAY_MASS] : 0) + (hold_product(s->rest, counted(h, h->through, node) - (t ? t[SAY_COUNT] : 0), "a saying's mass") >> HOLD_FRACTION);
+}
 
-/* What the class held says of the next letter at her place, as she says: a tilt, to 2^-16. Nothing while she hears. */
-static bool voice_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
-    Holarchy *h = self;
+bool saying_says(const Saying *s, Holarchy *h, size_t at, size_t *tilt, size_t n_sym) {
     const Level *L = &h->lv[0];
-    if (!h->saying || h->said_class == NONE || !h->units) return false;
-    size_t one = (size_t)1 << HOLD_FRACTION, whole = h->cw_all + (hold_product(h->rest_tilt, h->units - h->cg_all, "a class's mass") >> HOLD_FRACTION);
-    if (!whole) return false;
+    size_t one = (size_t)1 << HOLD_FRACTION, units = h->units, ground = units - s->all[SAY_COUNT] + s->all[SAY_WEIGHT];
+    size_t whole = s->all[SAY_MASS] + (hold_product(s->rest, units - s->all[SAY_COUNT], "a saying's mass") >> HOLD_FRACTION);
+    if (!whole || !ground) return false;
     if (n_sym > h->v_cap) {
         h->v_ground = resized(h->v_ground, room_past(n_sym), sizeof *h->v_ground), h->v_held = resized(h->v_held, room_past(n_sym), sizeof *h->v_held);
         h->v_cap = room_past(n_sym);
     }
     memset(h->v_ground, 0, n_sym * sizeof *h->v_ground), memset(h->v_held, 0, n_sym * sizeof *h->v_held);
-    size_t at = L->places[h->here].at, runs = at && at < h->counted_cap ? h->through[at] : 0, ends = at && at < h->counted_cap ? h->ended[at] : 0, on = 0;
-    if (at && at < h->masses_cap)
-        on = (h->cw[at] - h->cwe[at]) + (hold_product(h->rest_tilt, (runs - ends) - (h->cg[at] - h->cge[at]), "a class's mass") >> HOLD_FRACTION);
-    else if (at)
-        on = hold_product(h->rest_tilt, runs - ends, "a class's mass") >> HOLD_FRACTION;
+    size_t sn = at ? said_node(s, L, at) : 0, runs = 0, ends = 0, on = 0;
+    if (at) { /* the run so far: its weight, the weight of the unit that is it, and the mass of those that go on from it */
+        const size_t *t = sn != NONE ? said_sums(s, sn) : NULL, *own = t ? t + SAY_FIELDS : NULL;
+        runs = said_weight(s, h, at, sn);
+        ends = counted(h, h->ended, at) - (own ? own[SAY_COUNT] : 0) + (own ? own[SAY_WEIGHT] : 0);
+        size_t rest = (counted(h, h->through, at) - counted(h, h->ended, at)) - (t ? t[SAY_COUNT] - own[SAY_COUNT] : 0);
+        on = (t ? t[SAY_MASS] - own[SAY_MASS] : 0) + (hold_product(s->rest, rest, "a saying's mass") >> HOLD_FRACTION);
+    }
     const Spelling *root = &L->runs.node[0], *a = &L->runs.node[at];
     for (size_t q = 0; q < root->kid_len; q++) { /* a unit begins: where nothing of one is said yet, or as often as the run is a
                                                   * whole unit */
-        size_t ch = L->runs.kid[root->kid_off + q], sym = L->runs.node[ch].sym, s = ch < h->counted_cap ? h->through[ch] : 0;
-        if (!s || sym >= n_sym) continue;
-        size_t g = share_of(s, h->units), c = share_of(under(h, ch, s), whole);
+        size_t ch = L->runs.kid[root->kid_off + q], sym = L->runs.node[ch].sym, sc = runs_find(&s->runs, 0, sym), w = said_weight(s, h, ch, sc);
+        if (!w || sym >= n_sym) continue;
+        size_t g = share_of(w, ground), c = share_of(said_mass(s, h, ch, sc), whole);
         h->v_ground[sym] = at ? ends * g : g, h->v_held[sym] = at ? ends * c : c;
     }
     for (size_t q = 0; at && q < a->kid_len; q++) { /* and as often as it is not, the unit goes on: the ground says how often */
-        size_t ch = L->runs.kid[a->kid_off + q], sym = L->runs.node[ch].sym, b = ch < h->counted_cap ? h->through[ch] : 0;
+        size_t ch = L->runs.kid[a->kid_off + q], sym = L->runs.node[ch].sym, sc = sn != NONE ? runs_find(&s->runs, sn, sym) : NONE;
+        size_t b = said_weight(s, h, ch, sc);
         if (!b || sym >= n_sym) continue;
-        h->v_ground[sym] += b << HOLD_FRACTION, h->v_held[sym] += on ? (runs - ends) * share_of(under(h, ch, b), on) : 0;
+        h->v_ground[sym] += b << HOLD_FRACTION, h->v_held[sym] += on ? (runs - ends) * share_of(said_mass(s, h, ch, sc), on) : 0;
     }
     bool any = false;
     for (size_t x = 0; x < n_sym; x++) {
@@ -353,8 +362,31 @@ static bool voice_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
         size_t t = (h->v_held[x] << HOLD_FRACTION) / h->v_ground[x];
         tilt[x] = t < one << HOLD_FRACTION ? t : one << HOLD_FRACTION, any = true;
     }
-    *state = 0;
     return any;
+}
+
+/* ---- the class held, told to the letters as she says ---------------------------------------------------------------------- */
+
+/* Class c is held as she says (NONE: none): its paying units laid on level 0's runs with their bags, weighed by their counts. */
+static void hold_class(Holarchy *h, size_t c) {
+    h->said_class = c;
+    if (h->said_drawn_cap) memset(h->said_drawn, 0, h->said_drawn_cap * sizeof *h->said_drawn);
+    saying_clear(&h->said, c == NONE ? 0 : hold_bag(&h->hold, c, NONE, 0));
+    if (c == NONE) return;
+    const Class *k = &h->hold.cls[c];
+    for (size_t i = 0; i < k->n_tilt; i++)
+        saying_lay(&h->said, h, k->tilt[k->by_sym[i]].sym, NONE, hold_bag(&h->hold, c, k->tilt[k->by_sym[i]].sym, 0));
+}
+
+static void voice_hears(void *self, size_t sym) { (void)self, (void)sym; }
+static void voice_rests(void *self) { (void)self; }
+
+/* What the class held says of the next letter at her place, as she says: a tilt, to 2^-16. Nothing while she hears. */
+static bool voice_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
+    Holarchy *h = self;
+    if (!h->saying || h->said_class == NONE || !h->units) return false;
+    *state = 0;
+    return saying_says(&h->said, h, h->lv[0].places[h->here].at, tilt, n_sym);
 }
 
 Knower holarchy_voice(Holarchy *h) { return (Knower){h, voice_hears, voice_hears, voice_rests, voice_says, false, true}; }
@@ -690,7 +722,7 @@ size_t holarchy_say(Holarchy *h) {
                     memset(h->said_drawn + h->said_drawn_cap, 0, (cap - h->said_drawn_cap) * sizeof *h->said_drawn), h->said_drawn_cap = cap;
                 }
                 h->said_drawn[unit]++;
-                if (hold_pays(&h->hold, h->said_class, unit)) lay_unit(h, unit, hold_bag(&h->hold, h->said_class, unit, h->said_drawn[unit]));
+                if (hold_pays(&h->hold, h->said_class, unit)) saying_lay(&h->said, h, unit, NONE, hold_bag(&h->hold, h->said_class, unit, h->said_drawn[unit]));
                 if (++h->said_units == h->hold.span) h->said_units = 0, hold_class(h, hold_next(&h->hold, &h->lv[1].m, h->said_class));
             }
         }

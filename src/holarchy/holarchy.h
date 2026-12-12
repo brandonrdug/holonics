@@ -99,6 +99,22 @@ typedef struct {
     size_t n_lending, lending_cap, prompt_at;
 } Lendings;
 
+/* A saying laid on level 0's runs: what a level above knows of the next unit, a tilt τ(u) for each unit it names and one tilt for
+ * every other, said of the next letter (holarchy_says). With w(u) a weight for each unit and D(r, x) the units below run r's child
+ * by letter x, the next letter's tilt is the mean tilt over D(r, x), weighed by w, over the mean over the units that go on from r;
+ * and, as often as r is itself a whole unit, the same over the units that could begin, over the mean over all. Along a unit's
+ * letters the factors telescope to its tilt over the mean, so the whole tilt is delivered for any weights; the weights decide
+ * where along the unit it lands (with the count, a rare unit's lands at the letter where it parts from the common units that
+ * begin as it does). It is its own tree of the runs its units pass through, each run with the masses (w τ), weights and counts
+ * of its units through it and of the unit it is; every other unit is weighed by its count and worth `rest`. */
+enum { SAY_MASS, SAY_WEIGHT, SAY_COUNT, SAY_FIELDS };
+typedef struct {
+    Runs runs;                         /* the runs its units pass through, from the empty run */
+    size_t *sum, sum_cap;              /* by run: SAY_FIELDS through it, then SAY_FIELDS of the unit it is */
+    size_t all[SAY_FIELDS];            /* over every unit laid */
+    size_t rest;                       /* every other unit's tilt, to 2^-16 */
+} Saying;
+
 typedef struct {
     Level *lv;
     size_t n, cap;
@@ -128,14 +144,12 @@ typedef struct {
     Kinds kinds;
     size_t *kind_lent, kind_lent_cap;  /* what the kinds lend level 1: (port, share) pairs, then the ports and the shares apart */
     size_t *beside, beside_cap;        /* what a knower lends beside the contexts: the ports, then their masses */
-    /* The class held, told to the letters as she says (holarchy_voice). By node of level 0's runs: the units heard that pass
-     * through its run and that are its run, and under the class held the mass of its paying units through it and the count
-     * of them, and the same for the unit that is its run. */
+    /* By node of level 0's runs: the units heard that pass through its run and that are its run; and how many it has cut. */
     size_t *through, *ended, counted_cap, units;
+    /* The class held, told to the letters as she says (holarchy_voice): its paying units laid with their bags, by their counts. */
     bool voiced, saying, say_began;
     size_t said_class, said_units, *said_drawn, said_drawn_cap;
-    size_t *cw, *cg, *cwe, *cge, masses_cap, cw_all, cg_all, rest_tilt;
-    size_t *laid, n_laid, laid_cap;    /* the nodes of the units laid */
+    Saying said;
     size_t *v_ground, *v_held, v_cap;  /* a saying's room: by symbol */
     bool expects, many;                /* level 1 lends down what it expects; the moment is of many places (nothing is then) */
     Lending ahead;                     /* the units it expects next, their shares on a tree of level 0's runs */
@@ -163,6 +177,14 @@ void holarchy_know(Holarchy *h, Knower k);
  * fix and no guess for a tube to weigh. Set `voiced` and know it (holarchy_know(h, holarchy_voice(h))). At her place, on the
  * cores. */
 Knower holarchy_voice(Holarchy *h);
+
+/* A saying's three calls. Cleared, holding no unit, every unit worth `rest`; unit u of level 0 laid, or laid again, with tilt
+ * `tilt` (to 2^-16) and weight `weight` (NONE: its count); and what it says of the next letter where level 0's run stands at
+ * `at`, a tilt to 2^-16 for each symbol below n_sym (false: nothing). On the cores. */
+void saying_clear(Saying *s, size_t rest);
+void saying_lay(Saying *s, const Holarchy *h, size_t u, size_t weight, size_t tilt);
+bool saying_says(const Saying *s, Holarchy *h, size_t at, size_t *tilt, size_t n_sym);
+void saying_free(Saying *s);
 
 /* One symbol of the world at the bottom level; units closed there go up. */
 void holarchy_hear(Holarchy *h, size_t sym);
