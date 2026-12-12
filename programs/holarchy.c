@@ -18,6 +18,8 @@ static bool voiced; /* `voiced`: the class held tells the letters as she says fr
 static bool unschooled; /* `unschooled`: the panel without the counters and the steps as knowers */
 static bool sight;  /* `sight`: the rings and their forbidding saying are knowers of the letters too (rings_knower, rings_gate) */
 static bool taught; /* `taught`: the panel's questions teach her as they are heard, as the world does (else holarchy_ask) */
+static bool kinded, ahead; /* `kinded`: level 1's units in kinds, lent to its wave; `ahead`: level 1 lends down what it expects (one
+                            * place, on the cores) */
 static size_t asks, shown_n;                  /* `asks=N`: each name heard before a raster asked for N times after the panel */
 static const char *asked_out, *shown_path;    /* `asked=OUT.pgm`; `shown=FILE:M`: M lines of FILE kept back, shown for a name */
 static size_t tail;       /* `tail=N`: of a world heard as many places, the last N octets (from a line's start) are heard at one
@@ -372,7 +374,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     size_t got = buf ? fread(buf, 1, n, f) : 0;
     fclose(f);
     Holarchy h;
-    holarchy_init(&h, levels), holarchy_surfaces(&h, crew, card);
+    holarchy_init(&h, levels), holarchy_surfaces(&h, crew, card), h.kinded = kinded && levels > 1, h.expects = ahead && levels > 1;
     Counters cs;
     Steps st;
     counters_init(&cs, 256), steps_init(&st, 256);
@@ -745,6 +747,8 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "sight")) sight = true;
         else if (!strcmp(argv[i], "unschooled")) unschooled = true;
         else if (!strcmp(argv[i], "taught")) taught = true;
+        else if (!strcmp(argv[i], "kinded")) kinded = true;
+        else if (!strcmp(argv[i], "ahead")) ahead = true;
         else if (!strncmp(argv[i], "asks=", 5)) asks = strtoull(argv[i] + 5, NULL, 10);
         else if (!strncmp(argv[i], "asked=", 6)) asked_out = argv[i] + 6;
         else if (!strncmp(argv[i], "shown=", 6) && strrchr(argv[i], ':')) shown_path = argv[i] + 6, shown_n = strtoull(strrchr(argv[i], ':') + 1, NULL, 10), *strrchr(argv[i], ':') = 0;

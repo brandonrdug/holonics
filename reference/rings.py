@@ -1022,13 +1022,30 @@ class Steps:
 
     @staticmethod
     def value(found, kinds):
-        """A numeral's worth in its digits' base; None where a kind is no digit."""
+        """A numeral's worth in its digits' base, the kinds that are no digit at its two ends let go (a line's spaces); None
+        where one stands inside it, or no digit is left."""
+        w, kinds = found[3], list(kinds)
+        while kinds and w.get(kinds[0]) is None:
+            kinds.pop(0)
+        while kinds and w.get(kinds[-1]) is None:
+            kinds.pop()
+        if not kinds or any(w.get(k) is None for k in kinds):
+            return None
         n = 0
         for k in kinds:
-            if found[3].get(k) is None:
-                return None
-            n = n * found[2] + found[3][k]
+            n = n * found[2] + w[k]
         return n
+
+    @staticmethod
+    def frame(t, found):
+        """The kinds no digit that every label the reading heard begins with: a numeral it writes begins with them too."""
+        labels, out = list(t["labels"]), []
+        for i in range(min((len(label) for label in labels), default=0)):
+            k = labels[0][i]
+            if found[3].get(k) is not None or any(label[i] != k for label in labels):
+                break
+            out.append(k)
+        return tuple(out)
 
     @staticmethod
     def numeral(found, n):
@@ -1163,7 +1180,7 @@ class Steps:
             a, b = self.value(found, line[:q]), self.value(found, line[q + 1:i])
             if a is None or b is None:
                 return None
-            label, written = self.numeral(found, a * b), tuple(line[i + 1:])
+            label, written = self.frame(self.tries[key], found) + self.numeral(found, a * b), tuple(line[i + 1:])
             if written != label[:len(written)]:
                 return None
             return label[len(written)] if len(written) < len(label) else z
