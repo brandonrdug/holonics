@@ -90,7 +90,7 @@ This section is the one place the state is kept; it is rewritten in place.
   inside a turn and after one; after a symbol that is no pixel the contexts know what follows, and it is silent.
   On 2,000 MNIST digits with their labels, a line a digit (its name, 784 pixels, its name): asked for each digit 16 times
   she draws it, and names what she drew as asked 118 times of 160; shown 500 digits kept back, with no name before them,
-  she names 375 right (263 before the forbidding saying, when a third of the time she said a pixel). The nearest heard
+  she names 376 right (263 before the forbidding saying, when a third of the time she said a pixel). The nearest heard
   digit on the same pixels names 422. In the reference's squares she draws 6 of 6 and names 16 of 16.
 - **Prose, code, sums and pictures in one world** (`holarchy panel … sight`). The 8 MB of prose, 2 MB of code and the
   school, with those 2,000 labelled digits laid through them: 12.1 MB heard once by one medium at two levels, one core,
@@ -114,9 +114,10 @@ This section is the one place the state is kept; it is rewritten in place.
   any digit and closed 110 rows. With the world's last 400,000 octets heard at one place, the knowers telling (`tail=`),
   148 rows, 120 of 160 and 380 of 500. With 32 MB of prose in place of 8, 37.3 MB: 172 seconds, the unsaid sums and
   differences 200 of 200, 148 rows closed and none broken, 122 of 160 and 373 of 500. Her naming grows with what she
-  sees: with 10,000 labelled digits in place of 2,000 (43.6 MB, 388 seconds) she names 422 of the 500 kept back and
-  draws and names 131 of 160, the sums and the code as before; the nearest heard digit on the same pixels names 452
-  (422 at 2,000), and the digits alone give 429. Beside the card the rings score each whole turn on it and mix nothing
+  sees. Of the 500 kept back she names 373 with 2,000 labelled digits in the world, 422 with 10,000 (43.6 MB, 388
+  seconds) and 450 with all 60,000 (82.9 MB, 1,108 seconds), where the nearest heard digit on the same pixels names
+  422, 452 and 476. From that last hearing she also draws and names 139 of 160 digits asked for, writes the unsaid sums
+  and differences 200 of 200, and closes 156 of 240 open rows of code with none broken, as the world does. Beside the card the rings score each whole turn on it and mix nothing
   as they hear (`unsaid`), which the reference holds to learn the same: on one core that pass alone took most of 685
   seconds.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
