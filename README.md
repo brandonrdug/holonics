@@ -99,6 +99,15 @@ This section is the one place the state is kept; it is rewritten in place.
   open she closes 159 within the world's length and closes a wrong bracket twice (her letters alone 92 and 11, the tilt
   at one level 144 and 0, the world's own continuation 156 and 0). The steps' tube came to trust them wholly: they were
   right each time they spoke as she heard. Sound, sight and the hold are not yet through it, and it is not on the card.
+- **Her prose from the bottom's wave**, 100,000 letters after 32 MB at two levels, beside the same from the top level down
+  with the hold ([`tools/reads.py`](tools/reads.py)): a word tells the next by 413 millibits above the floor (the world 267;
+  top down 785) and from the third word to the 64th within 5 of the world's; 41 in 1,000 of her words are ones she never
+  heard (the world 110; top down 5); her words are 5.1 letters long (5.7; 4.4); and her rarer words come back within a
+  hundred words 318 times in 1,000 against 22 in her words reordered (the world 503 to 51; top down 69 to 27). Level 1's
+  lendings do that: they are her last units, so as she writes they move on with her own. Left at the prompt's units she
+  wrote its words again and again; taking every unit she wrote, a unit was lent the more for being written (`hand hand
+  hand`); so each takes her unit only where it holds none that begins so. She holds no voice from the bottom ("I" from a
+  hundred words to the next 0.08, the world 0.52; top down 0.26), for the hold is not through the door.
 - **One world** ([`tools/logic_panel.py`](tools/logic_panel.py)). What a part does in a world of its own says little of what
   it does beside the others. Prose (8 MB), code (2 MB) and the school laid as one stream in 128 turns, one panel of 1,126
   prompts asked in one run, two levels: through the door she closes 126 of the 240 and breaks none and writes 189 of 200
