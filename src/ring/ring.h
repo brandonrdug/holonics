@@ -120,6 +120,7 @@ typedef struct {
      * such symbol, how often it was heard and how often a whole turn began right after it. */
     size_t other, closed, began;
     bool heard_close;            /* the turn that closed was heard, not said */
+    bool undealt;                /* a symbol that is no pixel was heard since the figures were last dealt */
     size_t *ended, ended_n, ended_cap;
     size_t *o_seen, *o_began, o_cap, others, cut; /* and how many such symbols were heard, and how many cut a turn short */
 } Rings;
@@ -164,9 +165,9 @@ void rings_other(Rings *r, size_t sym, bool learns); /* a symbol that is none of
  * symbol, as a tilt for the door, nought for the kind of symbol that cannot come where she stands and one for the other. Which
  * pixel and which name are matters of degree and are lent as shares; that a name comes when a turn has closed, and none inside
  * a turn, is not. It forbids only what her counts have never seen: another symbol inside a turn where none ever cut one short;
- * a pixel after a turn where none ever followed a turn of any figure that could be it, or another symbol where none did; a
- * pixel after a symbol no turn began after, or another symbol after one a turn always began after. Else it says nothing. It
- * hears nothing itself: the rings it speaks for are heard as the knower before it. */
+ * a pixel after a turn where none ever followed a turn of any figure that could be it, or another symbol where none did.
+ * Else it says nothing, and nothing after a symbol that is no pixel: the contexts hold that symbol and know what follows
+ * it, and in a text that is every moment. It hears nothing itself: the rings it speaks for are heard as the knower before it. */
 Knower rings_gate(Rings *r);
 
 /* ---- counters ------------------------------------------------------------------------------------------------------------ */

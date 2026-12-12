@@ -657,7 +657,46 @@ int main(int argc, char **argv) {
         named_right += holarchy_say(&sees) == seq[q * line];
     }
     printf("\nnames shown right=%zu/%zu\n", named_right, (size_t)16);
-    holarchy_free(&sees), rings_free(&r), simplex_free(&mouth), free(seq);
+    holarchy_free(&sees), rings_free(&r), simplex_free(&mouth);
+    /* The door's order. The same squares and names, with a knower of what is open given before the rings: the counters, who keep
+     * a pair from a nested text heard first (its symbols moved up to 6 and past) and from then on tell at every moment, the
+     * squares' too, where they know nothing. A share is lent before any tilt is told, so their telling holds a flow with the
+     * rings in it, and asked for a figure she draws it as she does without them. */
+    Counters opens;
+    size_t *text = nested(8000);
+    holarchy_init(&sees, 1), simplex_init(&mouth, NULL), rings_init(&r, 2, &mouth, card), counters_init(&opens, 14);
+    holarchy_know(&sees, counters_knower(&opens)), holarchy_know(&sees, rings_knower(&r)), holarchy_know(&sees, rings_gate(&r));
+    for (size_t i = 0; i < 8000; i++) holarchy_hear(&sees, 6 + text[i]);
+    for (size_t i = 0; i < heard_n; i++) holarchy_hear(&sees, seq[i]);
+    printf("door heard=%zu kept=", 8000 + heard_n);
+    for (size_t a = 0, any = 0; a < opens.kinds; a++)
+        for (size_t b = a + 1; b < opens.kinds; b++)
+            if (opens.pair[a * opens.kinds + b].kept_at) printf("%s%zu-%zu@%zu", any++ ? "," : "", a, b, opens.pair[a * opens.kinds + b].kept_at);
+    printf(" figures=%zu asked=", r.n_figure);
+    places = rings_places(&r);
+    for (size_t t = 0; t < 6; t++) {
+        size_t name = 2 + t % 3;
+        holarchy_reset(&sees), holarchy_hear(&sees, 5), holarchy_hear(&sees, name);
+        for (size_t i = 0; i < places; i++) wrote[t][i] = holarchy_say(&sees);
+        after[t] = holarchy_say(&sees), apart_from[t] = places;
+        for (size_t q = 0; q < SQUARES; q++) {
+            if (seq[q * line] != name) continue;
+            size_t d = 0;
+            for (size_t i = 0; i < places; i++) d += wrote[t][i] != seq[q * line + 1 + i];
+            if (d < apart_from[t]) apart_from[t] = d;
+        }
+        printf("%s%zu:", t ? " " : "", name);
+        for (size_t row = 0; row < places / SIDE; row++) {
+            size_t v = 0;
+            for (size_t c = 0; c < SIDE; c++) v += (size_t)(wrote[t][row * SIDE + c] == 1) << (SIDE - 1 - c);
+            printf("%02zx", v);
+        }
+        printf(":%zu", after[t]);
+    }
+    printf("\ndoor asked nearest of its name=");
+    for (size_t t = 0; t < 6; t++) printf("%s%zu", t ? "," : "", apart_from[t]);
+    printf("\n");
+    holarchy_free(&sees), rings_free(&r), simplex_free(&mouth), counters_free(&opens), free(text), free(seq);
     card_close(card);
     Counters c;
     size_t *code = nested(8000), tilt[8]; /* short of a doubling, so the tables hold what was counted since the last */

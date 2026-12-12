@@ -361,21 +361,24 @@ static void knowers_tell(Holarchy *h, bool saying) {
     if (!h->n_knowers || !m->n_ports || m->laid.card) return;
     size_t n_sym = m->port_of_len;
     h->told = room_for(h->told, &h->told_cap, n_sym + 1, sizeof *h->told);
-    for (size_t i = 0; i < h->n_knowers; i++) {
-        size_t state = 0;
-        if (!h->knower[i].says(h->knower[i].self, h->told, n_sym, &state)) continue;
-        if (!h->knower[i].beside) { /* as she says, a state that is hers to fix is told whole */
-            (saying && h->knower[i].hers ? simplex_tell_whole : simplex_tell)(m, i + h->n_knowers * state, h->told, n_sym);
-            continue;
-        }
-        size_t np = 0; /* a share of its own: lent beside the contexts, below what level 1 lends what it expects by */
+    for (size_t i = 0; i < h->n_knowers; i++) { /* first what stands beside the contexts: a share of its own, lent below what
+                                                 * level 1 lends what it expects by, a junction a kind of state */
+        size_t state = 0, np = 0;
+        if (!h->knower[i].beside || !h->knower[i].says(h->knower[i].self, h->told, n_sym, &state)) continue;
         h->beside = room_for(h->beside, &h->beside_cap, (m->n_ports << 1) + 1, sizeof *h->beside);
         size_t *port = h->beside, *mass = h->beside + m->n_ports;
         for (size_t p = 0; p < m->n_ports; p++) { /* the ports in order */
             size_t sym = m->port_sym[p];
             if (sym < n_sym && h->told[sym]) port[np] = p, mass[np++] = h->told[sym];
         }
-        if (np) simplex_lend(m, SIMPLEX_TOLD - 1 - 1 - i - h->n_knowers * state, port, mass, np); /* a junction a kind of state */
+        if (np) simplex_lend(m, SIMPLEX_TOLD - 1 - 1 - i - h->n_knowers * state, port, mass, np);
+    }
+    for (size_t i = 0; i < h->n_knowers; i++) { /* then the tilts, each told the flow with those shares in it: a telling holds
+                                                 * the flow as it stood, and one told before a share was lent would hold the
+                                                 * wave without it. As she says, a state that is hers to fix is told whole */
+        size_t state = 0;
+        if (h->knower[i].beside || !h->knower[i].says(h->knower[i].self, h->told, n_sym, &state)) continue;
+        (saying && h->knower[i].hers ? simplex_tell_whole : simplex_tell)(m, i + h->n_knowers * state, h->told, n_sym);
     }
 }
 
