@@ -351,6 +351,77 @@ done:
     rings_free(&r), simplex_free(&mouth), free(seq);
 }
 
+/* `rings FILE N told [TURNS OUT.pgm]`: sight in her one wave. The first N octets of FILE as lit-or-not symbols, heard by the
+ * medium's letters alone, by the rings and figures alone, and by the letters with the rings a knower of them: what each spends
+ * on a symbol of the second half. Then TURNS whole turns she says from the bottom's wave with the rings beside it, drawn
+ * sixteen across, each against the nearest turn she heard. */
+static void run_told(const char *path, size_t n, size_t turns, const char *out_path, Card *card) {
+    FILE *f = fopen(path, "rb");
+    unsigned char *raw = malloc(n);
+    if (!f || !raw || fread(raw, 1, n, f) != n) fprintf(stderr, "rings: cannot read %zu octets of %s\n", n, path), exit(1);
+    fclose(f);
+    size_t *seq = malloc(n * sizeof *seq), lit_world = 0, half = n / 2, spent[2] = {0, 0}, was[3] = {0, 0, 0};
+    for (size_t i = 0; i < n; i++) seq[i] = raw[i] >> 7, lit_world += seq[i];
+    free(raw);
+    Simplex mouth;
+    Rings r;
+    Holarchy h;
+    for (size_t knows = 0; knows < 2; knows++) {
+        holarchy_init(&h, 1), simplex_init(&mouth, NULL), rings_init(&r, 2, &mouth, card);
+        if (knows) holarchy_know(&h, rings_knower(&r));
+        size_t spends = 0;
+        for (size_t i = 0; i < n; i++) {
+            holarchy_hear(&h, seq[i]);
+            size_t flow = h.lv[0].m.heard_flow;
+            if (i >= half) spends += flow ? hold_lg((size_t)1 << (SPAN_PLACES >> 1)) - hold_lg(flow) : (size_t)((SPAN_PLACES >> 1) + 1) << HOLD_FRACTION;
+        }
+        spent[knows] = (spends / (n - half) * 1000) >> HOLD_FRACTION;
+        if (!knows) holarchy_free(&h), rings_free(&r), simplex_free(&mouth);
+    }
+    Simplex lone;
+    Rings alone;
+    simplex_init(&lone, NULL), rings_init(&alone, 2, &lone, card);
+    for (size_t i = 0; i < n; i++) {
+        if (i == half) was[0] = alone.code, was[1] = alone.ground_code, was[2] = alone.scored;
+        rings_hear(&alone, seq[i]);
+    }
+    kept(&alone);
+    size_t scored = alone.scored - was[2];
+    printf("sight heard=%zu second half millibits a symbol: letters=%zu rings=%zu ground=%zu letters with the rings=%zu\n", n, spent[0],
+           scored ? ((alone.code - was[0]) / scored * 1000) >> HOLD_FRACTION : 0, scored ? ((alone.ground_code - was[1]) / scored * 1000) >> HOLD_FRACTION : 0, spent[1]);
+    rings_free(&alone), simplex_free(&lone);
+    size_t places = rings_places(&r);
+    if (turns && r.n_figure) {
+        size_t *wrote = malloc(turns * places * sizeof *wrote), lit = 0, side = 1;
+        holarchy_reset(&h);
+        for (size_t i = 0; i < turns * places; i++) wrote[i] = holarchy_say(&h), lit += wrote[i];
+        while (side * side < places) side++;
+        if (side * side != places) side = places;
+        size_t across = 16 < turns ? 16 : turns, down = (turns + across - 1) / across, high = places / side;
+        FILE *o = fopen(out_path, "wb");
+        if (!o) fprintf(stderr, "rings: cannot write %s\n", out_path), exit(1);
+        fprintf(o, "P5\n%zu %zu\n255\n", across * side, down * high);
+        for (size_t y = 0; y < down * high; y++)
+            for (size_t x = 0; x < across * side; x++) {
+                size_t t = y / high * across + x / side;
+                fputc(t < turns && wrote[t * places + y % high * side + x % side] ? 255 : 0, o);
+            }
+        fclose(o);
+        size_t whole = n / places * places, *hers = malloc(turns * sizeof *hers), *its = malloc(turns * sizeof *its), n_its = 0;
+        for (size_t t = 0; t < turns; t++) hers[t] = nearest(wrote + t * places, seq, whole, places, NULL);
+        for (size_t t = 0; t < turns && (t + 1) * places <= whole; t++, n_its++) {
+            const size_t *turn = seq + whole - (t + 1) * places;
+            its[t] = nearest(turn, seq, whole, places, turn);
+        }
+        qsort(hers, turns, sizeof *hers, by_size), qsort(its, n_its, sizeof *its, by_size);
+        printf("sight said=%zu turns to %s lit_permille=%zu world_lit_permille=%zu\n", turns, out_path, lit * 1000 / (turns * places), lit_world * 1000 / n);
+        printf("sight nearest heard: hers tenth=%zu middle=%zu ninetieth=%zu; the world's own tenth=%zu middle=%zu ninetieth=%zu\n", hers[turns / 10],
+               hers[turns / 2], hers[turns * 9 / 10], n_its ? its[n_its / 10] : 0, n_its ? its[n_its / 2] : 0, n_its ? its[n_its * 9 / 10] : 0);
+        free(wrote), free(hers), free(its);
+    }
+    holarchy_free(&h), rings_free(&r), simplex_free(&mouth), free(seq);
+}
+
 int main(int argc, char **argv) {
     Card *card = NULL; /* card=here: the processor standing in for the card; card: the card */
     if (argc > 1 && !strcmp(argv[argc - 1], "card=here")) card = card_here(), argc--;
@@ -361,6 +432,11 @@ int main(int argc, char **argv) {
     }
     if (argc >= 4 && !strcmp(argv[1], "counters")) {
         run_counters(argv[2], strtoull(argv[3], NULL, 10));
+        return 0;
+    }
+    if (argc >= 4 && !strcmp(argv[3], "told")) {
+        run_told(argv[1], strtoull(argv[2], NULL, 10), argc >= 6 ? strtoull(argv[4], NULL, 10) : 0, argc >= 6 ? argv[5] : NULL, card);
+        card_close(card);
         return 0;
     }
     if (argc >= 3) {
@@ -388,7 +464,56 @@ int main(int argc, char **argv) {
     printf("\nrings nearest=");
     for (size_t t = 0; t < 8; t++) printf("%s%zu", t ? "," : "", nearest(wrote[t], seq, n, places, NULL));
     printf("\n");
-    rings_free(&r), simplex_free(&mouth), free(seq);
+    rings_free(&r), simplex_free(&mouth);
+    /* Sight in her one wave: the same squares heard by the medium's letters alone, by the rings alone, and by the letters with
+     * the rings a knower of them, their saying a share beside the contexts; what each spends on a pixel of the second half; and
+     * squares she says from the bottom's wave with the rings beside it. */
+    size_t half = n / 2, spent[2] = {0, 0}, was[3] = {0, 0, 0};
+    Holarchy sees;
+    for (size_t knows = 0; knows < 2; knows++) {
+        holarchy_init(&sees, 1), simplex_init(&mouth, NULL), rings_init(&r, 2, &mouth, card);
+        if (knows) holarchy_know(&sees, rings_knower(&r));
+        size_t spends = 0;
+        for (size_t i = 0; i < n; i++) {
+            holarchy_hear(&sees, seq[i]);
+            size_t flow = sees.lv[0].m.heard_flow;
+            if (i >= half) spends += flow ? hold_lg((size_t)1 << (SPAN_PLACES >> 1)) - hold_lg(flow) : (size_t)((SPAN_PLACES >> 1) + 1) << HOLD_FRACTION;
+        }
+        spent[knows] = (spends * 1000 / (n - half)) >> HOLD_FRACTION;
+        if (!knows) holarchy_free(&sees), rings_free(&r), simplex_free(&mouth);
+    }
+    Simplex lone;
+    Rings alone;
+    simplex_init(&lone, NULL), rings_init(&alone, 2, &lone, card);
+    for (size_t i = 0; i < n; i++) {
+        if (i == half) was[0] = alone.code, was[1] = alone.ground_code, was[2] = alone.scored;
+        rings_hear(&alone, seq[i]);
+    }
+    printf("sight heard=%zu second half millibits a pixel: letters=%zu rings=%zu ground=%zu letters with the rings=%zu tube=", n, spent[0],
+           ((alone.code - was[0]) * 1000 / (alone.scored - was[2])) >> HOLD_FRACTION,
+           ((alone.ground_code - was[1]) * 1000 / (alone.scored - was[2])) >> HOLD_FRACTION, spent[1]);
+    for (size_t c = 0, any = 0; c <= SPAN_PLACES && sees.lv[0].m.n_lent_tubes >= SIMPLEX_TOLD - 1; c++) {
+        const Tube *tb = &sees.lv[0].m.lent_tubes[SIMPLEX_TOLD - 1 - 1][c];
+        if (tb->carried + tb->missed) printf("%s%zu:%zu-%zu", any++ ? "," : "", c, tb->carried >> 16, tb->missed >> 16);
+    }
+    rings_free(&alone), simplex_free(&lone);
+    holarchy_reset(&sees); /* eight squares on end, as the rings alone wrote theirs */
+    places = rings_places(&r);
+    for (size_t t = 0; t < 8; t++)
+        for (size_t i = 0; i < places; i++) wrote[t][i] = holarchy_say(&sees);
+    printf("\nsight said=");
+    for (size_t t = 0; t < 8; t++) {
+        printf("%s", t ? " " : "");
+        for (size_t row = 0; row < places / SIDE; row++) {
+            size_t v = 0;
+            for (size_t c = 0; c < SIDE; c++) v |= wrote[t][row * SIDE + c] << (SIDE - 1 - c);
+            printf("%02zx", v);
+        }
+    }
+    printf("\nsight nearest=");
+    for (size_t t = 0; t < 8; t++) printf("%s%zu", t ? "," : "", nearest(wrote[t], seq, n, places, NULL));
+    printf("\n");
+    holarchy_free(&sees), rings_free(&r), simplex_free(&mouth), free(seq);
     card_close(card);
     Counters c;
     size_t *code = nested(8000), tilt[8]; /* short of a doubling, so the tables hold what was counted since the last */

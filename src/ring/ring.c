@@ -93,6 +93,10 @@ static void deal(Rings *r) {
     }
     if (n) fresh = seen * fresh / (n + seen);
     r->fresh = (fresh ? fresh < one ? fresh : one - 1 : 1) << HALF, r->fresh_moves = 0;
+    if (!r->knows) return; /* the weights as the turn is heard or said: each figure's, then the unfounded one's */
+    r->live = room_for(r->live, &r->live_cap, (r->n_figure + 1) << 1, sizeof *r->live);
+    for (size_t c = 0; c < r->n_figure; c++) r->live[c << 1] = r->figure[c].weight, r->live[(c << 1) + 1] = r->figure[c].moves;
+    r->live[r->n_figure << 1] = r->fresh, r->live[(r->n_figure << 1) + 1] = r->fresh_moves;
 }
 
 /* ---- the counts on the card ----------------------------------------------------------------------------------------------- */
@@ -142,6 +146,11 @@ static void lay(Rings *r) { /* the figures start again over the rings as they no
     r->on.g_context = card_alloc(r->card, by_context_room(r)), nought_at(r, r->on.g_context, by_context_room(r));
     r->on.f_place = card_span(r->card), r->on.f_context = card_span(r->card), r->laid = 0;
     r->n_turn = 0, r->whole = false, r->root = 0, r->code = r->ground_code = r->scored = 0;
+    if (r->knows) { /* the mirror on the cores begins again too */
+        free(r->k_place), free(r->k_context), free(r->kf_place), free(r->kf_context);
+        r->k_place = nought(r->places * r->kinds, sizeof(size_t)), r->k_context = nought(r->places * r->contexts * r->kinds, sizeof(size_t));
+        r->kf_place = r->kf_context = NULL, r->kf_cap = 0;
+    }
     deal(r);
 }
 
@@ -240,12 +249,110 @@ static void close_turn(Rings *r) {
     r->on.chosen = c, r->on.n_figure = r->n_figure;
     launch(r, "ring_count", r->n_turn);
     card_wait(r->card);
+    if (r->knows) { /* the same counts on the cores' mirror */
+        size_t K = r->kinds, cp = r->places * K, cc = r->places * r->contexts * K;
+        if (r->n_figure > r->kf_cap) {
+            size_t cap = room_past(r->n_figure);
+            r->kf_place = resized(r->kf_place, hold_product(cap, cp, "the figures' mirror"), sizeof(size_t));
+            r->kf_context = resized(r->kf_context, hold_product(cap, cc, "the figures' mirror"), sizeof(size_t));
+            memset(r->kf_place + r->kf_cap * cp, 0, (cap - r->kf_cap) * cp * sizeof(size_t));
+            memset(r->kf_context + r->kf_cap * cc, 0, (cap - r->kf_cap) * cc * sizeof(size_t));
+            r->kf_cap = cap;
+        }
+        for (size_t i = 0; i < r->n_turn; i++) {
+            const Met h = r->turn[i];
+            size_t at = h.place * K + h.kind, in = (h.place * r->contexts + h.context) * K + h.kind;
+            r->k_place[at]++, r->k_context[in]++, r->kf_place[c * cp + at]++, r->kf_context[c * cc + in]++;
+        }
+    }
     r->n_turn = 0;
+}
+
+/* ---- as a knower of a medium's symbols ------------------------------------------------------------------------------------ */
+
+/* The figures' mixture at the place she is at, by what each has scored of the turn so far: into r->q each figure's shares of every
+ * kind and then the ground's, into drive (room for the kinds) the mixture's drive. */
+static void mixed(Rings *r, size_t *drive) {
+    size_t K = r->kinds, F = r->n_figure, p = rings_place(r), in = p * r->contexts + context(r), least = r->live[(F << 1) + 1];
+    r->q = room_for(r->q, &r->q_cap, (F + 1) * K + K + K + K, sizeof *r->q);
+    size_t *pg = r->q + F * K, *p1 = pg + K, *room = p1 + K;
+    ring_ground(r->k_place + p * K, r->k_context + in * K, K, p1, pg);
+    for (size_t f = 0; f < F; f++) {
+        ring_figure(r->kf_place + (f * r->places + p) * K, r->kf_context + (f * r->places * r->contexts + in) * K, p1, pg, K, room, r->q + f * K);
+        if (r->live[(f << 1) + 1] < least) least = r->live[(f << 1) + 1];
+    }
+    for (size_t x = 0; x < K; x++) drive[x] = 0;
+    for (size_t f = 0; f <= F; f++) {
+        size_t lined = ring_aligned(r->live[f << 1], r->live[(f << 1) + 1] - least);
+        for (size_t x = 0; x < K; x++) drive[x] = hold_sum(drive[x], hold_product(lined, r->q[f * K + x], "a drive"), "a drive");
+    }
+}
+
+static void moved(Rings *r, size_t y) { /* the weights step on a symbol of the turn, heard or her own */
+    if (!r->n_ring) return;
+    size_t *drive = nought(r->kinds, sizeof *drive);
+    mixed(r, drive);
+    for (size_t f = 0; f <= r->n_figure; f++) ring_step(&r->live[f << 1], &r->live[(f << 1) + 1], r->q[f * r->kinds + y]);
+    free(drive);
+}
+
+static bool rings_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
+    Rings *r = self;
+    size_t K = r->kinds, total = 0, down = 0;
+    if (!r->n_ring || !r->n_figure) return false; /* nothing before a ring is kept and a figure founded */
+    size_t *drive = nought(K, sizeof *drive);
+    mixed(r, drive);
+    if (r->saying != NONE) memcpy(drive, r->q + r->saying * K, K * sizeof *drive); /* as she says a turn one figure is held for it */
+    for (size_t x = 0; x < K; x++) total = hold_sum(total, drive[x], "the drives");
+    while (hold_places(total >> down) > SPAN_PLACES - HOLD_FRACTION) down++; /* until one times 2^16 holds in a span */
+    for (size_t x = 0; x < n_sym; x++) /* each kind's share, to 2^-16; nothing of a symbol past the kinds */
+        tilt[x] = x < K ? ((drive[x] >> down) << HOLD_FRACTION) / (total >> down ? total >> down : 1) : 0;
+    free(drive);
+    *state = 0;
+    return true;
+}
+
+void rings_follow(Rings *r, size_t sym) {
+    if (sym >= r->kinds) return;
+    size_t F = r->n_figure;
+    if (r->saying == NONE && r->n_ring && F) { /* she begins to say: a figure is held, picked from the weights as they stand */
+        size_t *given = nought(F, sizeof *given), least = r->live[1];
+        for (size_t f = 1; f < F; f++) least = r->live[(f << 1) + 1] < least ? r->live[(f << 1) + 1] : least;
+        for (size_t f = 0; f < F; f++) given[f] = ring_aligned(r->live[f << 1], r->live[(f << 1) + 1] - least);
+        r->saying = simplex_pick_of(r->mouth, given, F);
+        free(given);
+    }
+    moved(r, sym);
+    if (turn(r, sym) != r->n_ring || !r->n_ring) return;
+    (void)turn_above(r), r->whole = true, deal(r), r->saying = NONE;
+    if (!r->n_figure) return;
+    size_t *given = nought(r->n_figure, sizeof *given);
+    for (size_t f = 0; f < r->n_figure; f++) given[f] = r->figure[f].weight >> HALF;
+    r->saying = simplex_pick_of(r->mouth, given, r->n_figure);
+    free(given);
+}
+
+void rings_rest(Rings *r) { r->whole = false, r->n_turn = 0, r->saying = NONE, deal(r); }
+
+static void rings_heard(void *self, size_t sym) {
+    if (sym < ((Rings *)self)->kinds) rings_hear(self, sym);
+}
+
+static void rings_followed(void *self, size_t sym) { rings_follow(self, sym); }
+static void rings_rested(void *self) { rings_rest(self); }
+
+Knower rings_knower(Rings *r) {
+    if (!r->knows) {
+        r->knows = true, r->saying = NONE;
+        lay(r); /* nothing heard yet: the mirror laid with the counts */
+    }
+    return (Knower){r, rings_heard, rings_followed, rings_rested, rings_says, true};
 }
 
 void rings_hear(Rings *r, size_t sym) {
     size_t K = r->kinds, places = r->places, p = rings_place(r), k = context(r);
     if (sym >= K) refuse("a symbol past the kinds the rings were given");
+    if (r->knows) moved(r, sym), r->saying = NONE;
     if (r->n_ring && r->whole) { /* kept for the carry, where the figures score the whole turn */
         r->turn = room_for(r->turn, &r->turn_cap, r->n_turn + 1, sizeof *r->turn);
         r->turn[r->n_turn++] = (Met){p, k, sym};
@@ -317,6 +424,7 @@ void rings_free(Rings *r) {
     if (r->stands_in) card_close(r->card);
     for (size_t i = 0; i < r->n_ring; i++) free(r->ring[i].line);
     free(r->ring), free(r->above), free(r->tried), free(r->figure), free(r->factorial.at), free(r->turn), free(r->back), free(r->zeros);
+    free(r->k_place), free(r->k_context), free(r->kf_place), free(r->kf_context), free(r->live), free(r->q);
     memset(r, 0, sizeof *r);
 }
 
@@ -978,7 +1086,7 @@ static bool counters_says(void *self, size_t *tilt, size_t n_sym, size_t *state)
     return true;
 }
 
-Knower counters_knower(Counters *c) { return (Knower){c, counters_heard, counters_followed, counters_rested, counters_says}; }
+Knower counters_knower(Counters *c) { return (Knower){c, counters_heard, counters_followed, counters_rested, counters_says, false}; }
 
 static void steps_heard(void *self, size_t sym) {
     if (sym < ((Steps *)self)->kinds) steps_hear(self, sym);
@@ -998,4 +1106,4 @@ static bool steps_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     return true;
 }
 
-Knower steps_knower(Steps *s) { return (Knower){s, steps_heard, steps_followed, steps_rested, steps_says}; }
+Knower steps_knower(Steps *s) { return (Knower){s, steps_heard, steps_followed, steps_rested, steps_says, false}; }

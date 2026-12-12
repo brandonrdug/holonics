@@ -106,6 +106,11 @@ typedef struct {
     size_t laid;                 /* the figures whose counts are laid there */
     size_t *back, back_cap;      /* what comes back from the card: a turn's drives, or the counts she writes from */
     size_t *zeros, zeros_cap;
+    /* As a knower (rings_knower): the counts mirrored on the cores, the weights as the turn is heard or said, each figure's
+     * shares where she is, and the figure held for the turn she is saying (NONE: none). */
+    bool knows;
+    size_t *k_place, *k_context, *kf_place, *kf_context, kf_cap;
+    size_t *live, live_cap, *q, q_cap, saying;
 } Rings;
 
 void rings_init(Rings *r, size_t kinds, Simplex *mouth, Card *card); /* card NULL: the processor stands in */
@@ -121,6 +126,18 @@ size_t rings_place(const Rings *r);  /* the place she is at in it */
 /* A whole turn of her own into out (room for rings_places): the mouth picks a figure by what each is given, and it is held for
  * the turn. Returns how many symbols she wrote: the places, or nought while there is no figure. */
 size_t rings_write(Rings *r, size_t *out);
+
+/* The rings as a knower of a medium's symbols (simplex.h, Knower). The figures score a whole turn at its carry, each symbol by
+ * the weights the symbols before it left; the same weights kept as the turn is heard are what the figures know before each
+ * symbol comes. Their mixture's share of every kind at this place is the saying, a share of its own beside the contexts and no
+ * tilt on them: the figures' shares already count the symbol before, as the contexts do. Her own symbol
+ * turns the rings and steps the weights and nothing is counted; one figure is held for a turn she says, picked by the rings'
+ * mouth when she begins and at each carry, as when the rings write. A new prompt deals the figures afresh and leaves the rings
+ * where they stand: a ring has no first place to go back to. The counts are mirrored on the cores as each turn joins its figure,
+ * so it says beside a card as beside the processor standing in. */
+Knower rings_knower(Rings *r);
+void rings_follow(Rings *r, size_t sym);
+void rings_rest(Rings *r);
 
 /* ---- counters ------------------------------------------------------------------------------------------------------------ */
 

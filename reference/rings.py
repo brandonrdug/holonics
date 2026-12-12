@@ -32,7 +32,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from simplex import Medium, PLACES, TOLD  # noqa: E402
+from simplex import Medium, PLACES, TOLD, WAVE  # noqa: E402
 from holarchy import Holarchy  # noqa: E402
 
 PLACES = 64                     # a span's binary places on the processor
@@ -120,6 +120,7 @@ class Rings:
         self.above, self.above_at, self.above_kept_at = [], [], []  # rings kept above the turn: their phases deal the figures
         self.tried = []                 # each period tried, period i + 1 at i: [phase, symbols counted, counts]
         self.heard = self.ticks = self.last = 0
+        self.saying = None               # the figure held for the turn she is saying
         self.lay()
 
     # ---- the rings ------------------------------------------------------------------------------------------------------
@@ -240,6 +241,7 @@ class Rings:
             low, fresh = [((a << FRACTION) + seen * b) // (n + seen) for a, b in zip(at, low)], seen * fresh // (n + seen)
         self.weight = [[min(max(w, 1), ONE - 1) << HALF, 0] for w in low]
         self.fresh = [min(max(fresh, 1), ONE - 1) << HALF, 0]
+        self.live, self.live_fresh = [list(w) for w in self.weight], list(self.fresh)   # the weights as the turn is heard or said
 
     def shares(self, p, k):
         """The ground's shares at a place and in a context there."""
@@ -292,8 +294,70 @@ class Rings:
             self.n3[c][(p * self.contexts + k) * K + y] += 1
         self.turn_heard = []
 
+    # ---- as a knower of a medium's symbols ---------------------------------------------------------------------------------
+    # The figures score a whole turn at its carry (score), each symbol by the weights the symbols before it left. The same
+    # weights kept as the turn is heard are what the figures know before each symbol comes: their mixture's share of every
+    # kind at this place is the rings' saying. It is a share of its own and no tilt (beside): the figures' shares already
+    # count the symbol before, as the medium's contexts do, and a tilt multiplied onto the contexts' flow would count it twice.
+    beside = True
+
+    def mix(self):
+        """The figures' mixture at the place she is at, by what each has scored of the turn so far: its drive for every kind,
+        each figure's shares, and the ground's."""
+        K = self.kinds
+        p, k = self.place(), self.context()
+        p1, pg = self.shares(p, k)
+        q = [self.figure_shares(c, p, k, p1, pg) for c in range(len(self.held))]
+        low = min([e for _, e in self.live] + [self.live_fresh[1]])
+        lined = [aligned(m, e - low) for m, e in self.live]
+        drive = [sum(a * s[x] for a, s in zip(lined, q)) + aligned(self.live_fresh[0], self.live_fresh[1] - low) * pg[x] for x in range(K)]
+        return drive, q, pg
+
+    def moved(self, y):
+        """The weights step on a symbol of the turn, heard or her own."""
+        if self.period:
+            _, q, pg = self.mix()
+            self.live = [stepped(w, s[y]) for w, s in zip(self.live, q)]
+            self.live_fresh = stepped(self.live_fresh, pg[y])
+
+    def says(self):
+        """As a knower: each kind's share under the figures at this place, to 2^-16; nothing of a symbol past the kinds.
+        Nothing at all before a ring is kept and a figure founded."""
+        if not (self.period and self.held):
+            return None
+        drive, q, _ = self.mix()
+        if self.saying is not None:
+            drive = q[self.saying]                 # as she says a turn one figure is held for it, as when the rings write
+        total, tilt = sum(drive), []
+        down = max(total.bit_length() - (PLACES - FRACTION), 0)   # the drives moved down until one times 2^16 holds in a span
+        for x in range(self.kinds):
+            tilt.append(((drive[x] >> down) << FRACTION) // ((total >> down) or 1))
+        return (lambda sym: tilt[sym] if sym < self.kinds else 0), 0
+
+    def follow(self, sym):
+        """Her own symbol: the weights step and the rings turn, and nothing is counted. A figure is held for the turn she is
+        saying: picked by the mouth's remainder from the weights as they stand, when she begins and at each carry."""
+        if sym >= self.kinds:
+            return
+        if self.saying is None and self.period and self.held:
+            self.saying = self.mouth.pick([aligned(m, e - min(e for _, e in self.live)) for m, e in self.live])
+        self.moved(sym)
+        if self.turn(sym) == len(self.period) and self.period:
+            self.turn_above()
+            self.whole = True
+            self.deal()
+            self.saying = self.mouth.pick([m >> HALF for m, _ in self.weight]) if self.held else None
+
+    def rest(self):
+        """A new prompt: the figures are dealt afresh. The rings keep their places, for a ring has no first place to go back
+        to: its phase is the count of what it has heard and said. The turn already begun is not a whole one to learn."""
+        self.whole, self.turn_heard, self.saying = False, [], None
+        self.deal()
+
     def hear(self, sym):
         K, places = self.kinds, self.n_places
+        self.moved(sym)
+        self.saying = None
         p, k = self.place(), self.context()
         if self.period and self.whole:  # kept for the carry, where the figures score the whole turn
             self.turn_heard.append((p, k, sym))
@@ -1053,6 +1117,33 @@ def main():
     rows = ["".join("%02x" % sum(w[row * SIDE + c] << (SIDE - 1 - c) for c in range(SIDE)) for row in range(side)) for w in wrote]
     print("rings wrote=%s" % " ".join(rows))
     print("rings nearest=%s" % ",".join(str(min(sum(a != b for a, b in zip(w, h)) for h in heard)) for w in wrote))
+    # Sight in her one wave: the same squares heard by the medium's letters alone, by the rings alone, and by the letters
+    # with the rings a knower of them, their saying a share beside the contexts; what each spends on a pixel of the second
+    # half; and squares she says from the bottom's wave with the rings beside it.
+    half, spent = len(seq) // 2, []
+    for knows in (False, True):
+        h, r = Holarchy(1), Rings(2, Medium())
+        h.knowers = [r] if knows else []
+        code = 0
+        for i, y in enumerate(seq):
+            h.hear(y)
+            if i >= half:
+                code += lg(WAVE) - lg(h.lv[0].m.heard_flow) if h.lv[0].m.heard_flow else (HALF + 1) << FRACTION
+        spent.append((code * 1000 // (len(seq) - half)) >> FRACTION)
+    alone, was = Rings(2, Medium()), None
+    for i, y in enumerate(seq):
+        if i == half:
+            was = (alone.code, alone.ground_code, alone.scored)
+        alone.hear(y)
+    tubes = h.lv[0].m.lent_tubes
+    print("sight heard=%d second half millibits a pixel: letters=%d rings=%d ground=%d letters with the rings=%d tube=%s" % (
+        len(seq), spent[0], ((alone.code - was[0]) * 1000 // (alone.scored - was[2])) >> FRACTION,
+        ((alone.ground_code - was[1]) * 1000 // (alone.scored - was[2])) >> FRACTION, spent[1],
+        ",".join("%d:%d-%d" % (places, t[0] >> 16, t[1] >> 16) for places, t in sorted(tubes[TOLD - 2].items()) if t[0] + t[1])))
+    h.reset()
+    said = [[h.say() for _ in range(r.places())] for _ in range(8)]   # eight squares on end, as the rings alone wrote theirs
+    print("sight said=%s" % " ".join("".join("%02x" % sum(w[row * SIDE + c] << (SIDE - 1 - c) for c in range(SIDE)) for row in range(side)) for w in said))
+    print("sight nearest=%s" % ",".join(str(min(sum(a != b for a, b in zip(w, hd)) for hd in heard)) for w in said))
     c = Counters(8)
     for y in nested(8000):   # short of a doubling, so the tables hold what was counted since the last
         c.hear(y)

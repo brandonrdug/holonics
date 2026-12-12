@@ -73,7 +73,12 @@ This section is the one place the state is kept; it is rewritten in place.
   as the processor standing in for it (2,000 digits heard and 256 written in 11 seconds; 32 standing in). On all 60,000 digits, in 12 minutes on
   the card: the same rings, 2,139 figures (342 holding one square), 0.159 bits a pixel against 0.196 without figures, and her
   squares a median of 47 pixels from the nearest heard (the world's own 34). The card waits on one square at a time; many
-  squares heard at once, as text's places are, is not built. It is lit-or-not, beside the medium and not yet in its wave.
+  squares heard at once, as text's places are, is not built. Sight is in her one wave: the rings are a knower of the
+  medium's letters ([`rings_knower`](src/ring/ring.h)), the figures' weights kept as a turn is heard, their mixture's
+  share lent beside the contexts. On the 2,000 digits' second half her letters alone spend 0.223 bits a pixel, the rings
+  alone 0.186, her letters with the rings beside them 0.176; and from the one writer, a symbol a moment as she says prose,
+  she says digits a reader can name: 130 pixels in 1,000 lit (the world 131), a median of 34 from the nearest digit heard
+  (the world's own 47). It is lit-or-not, and the 60,000 have not been heard so.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost
@@ -111,8 +116,10 @@ This section is the one place the state is kept; it is rewritten in place.
   alone 92 and 11, the tilt at one level 144 and 0, the world's own continuation 156 and 0). The steps' tube came to trust them wholly: they were
   right each time they spoke as she heard. A knower told after another holds the flow with the other's saying in it, so
   each is credited also with its part of what those told after it gave (credited with what it held alone, one told
-  before a knower that is always right learned nothing). Sound's path is through it (below); sight and the hold are not,
-  and it is not on the card.
+  before a knower that is always right learned nothing). A tilt is for a part that forbids or chooses among what the
+  contexts allow. A part with a whole distribution of its own says a share beside the contexts instead: the rings' saying
+  as a tilt counted the pixel before twice and spent 0.197 bits a pixel where the rings alone spend 0.186, and as a
+  share 0.176. Sound's path is through the door (below); the hold is not, and none of it is on the card.
 - **Her prose from the bottom's wave**, 100,000 letters after 32 MB at two levels, beside the same from the top level down
   with the hold ([`tools/reads.py`](tools/reads.py)): a word tells the next by 412 millibits above the floor (the world 267;
   top down 785); 44 in 1,000 of her words are ones she never heard (110; 5); her words are 5.1 letters long (5.7; 4.4);
