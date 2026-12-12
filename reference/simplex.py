@@ -72,6 +72,7 @@ class Lent:
         self.mass, self.tube, self.held, self.share = {}, tube, 0, {}
         self.flowed, self.then = {}, []     # told (Medium.tell): the flow it was told, and what each junction told before it held then
         self.least = None                   # told whole: the least tilt said, to 2^-16 (it then holds what its tilt moves)
+        self.claims = False                 # a share: its masses are parts of the wave, to 2^-16
 
     def share_at(self, held, p):
         """Its share of port p were it holding `held`: the floors of its running sum, as it deals."""
@@ -93,6 +94,8 @@ class Lent:
         while (whole >> ws) >> (PLACES // 2):
             ws += 1
         first = K * (t >> ws) // (whole >> ws)              # its masses over them and the ports it names, as Witten and Bell
+        if self.claims:                                     # a share's masses are parts of the wave and no counts: before its
+            first = min(t, K)                               # tube has learned, it holds what they claim
         hc, ht, hs = tube[0] + first, tube[0] + tube[1] + K, 0
         while (ht >> hs) >> (PLACES // 2):
             hs += 1
@@ -545,13 +548,16 @@ class Medium:
             le.least = least if whole else None
             self.told.append(TOLD + k)
 
-    def lend(self, j, mass):
-        """Lent junction j for the next moment only: a mass on each of a few ports."""
+    def lend(self, j, mass, claims=False):
+        """Lent junction j for the next moment only: a mass on each of a few ports. With `claims` the masses are a share's,
+        parts of the wave to 2^-16: before its tube has learned, the junction then holds their sum and no more (as counts,
+        a share that claims a hundredth of the wave would be held nearly whole until its tube had learned otherwise)."""
         while len(self.lent_tubes) <= j:
             self.lent_tubes.append({})
         self.meet_tubes()
         self.lent[j].mass = {p: c for p, c in mass.items() if c}
         self.lent[j].least = None
+        self.lent[j].claims = claims
 
     def add_stretch(self, span):
         """A stretch of the last `span` symbols, on every place's wave, its tube one for all."""

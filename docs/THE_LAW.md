@@ -63,7 +63,10 @@ a unit and each level below spells it, following its parts without learning; lev
 of its first letter, level 0's flow of it over its share of the ground, so a level writes nothing the level below would not begin. Level 1 lends down what it last heard: its stretches
 (below) are laid on level 0's tree of runs as their units come and go, and while level 0 hears a run, the units of each stretch that
 begin with it are lent as the symbols that would come next, a junction a stretch, met before the contexts, its tube learning how
-much to hold. So a passage's words guide its letters, and the cuts move with them. On 32 MB of web prose two levels take 1.2% fewer
+much to hold. A stretch that holds no more units than the stretch below it holds the same units, and is not lent: after a
+new start every stretch holds the prompt's few units, and lent once a stretch they are one piece of evidence counted as
+many times as the place has stretches (a place that had heard a long stretch wrote its prompt's words over and over). So
+a passage's words guide its letters, and the cuts move with them. On 32 MB of web prose two levels take 1.2% fewer
 bits than one (1.895 against 1.917 a letter; PPMd 1.934). Twin: a word cache over a letter model.
 
 Level 1 can lend down what it expects as well ([`simplex_expected`](../src/simplex/simplex.h), `expects`): when it has moved on,
@@ -278,7 +281,10 @@ told, and the hold that credit settles on is the likeliest one. A knower told af
 other's junction in it and is met before it, so knowers compose and none starves another. A tilt is for a part that
 forbids, or chooses among what the contexts allow. A part with a whole distribution of its own, which already counts what
 the contexts count, says a share instead: its shares are lent as a junction beside the contexts
-([`simplex_lend`](../src/simplex/simplex.h)) and its tube learns how much of the wave to hold. The rings are such a part. A
+([`simplex_lend_share`](../src/simplex/simplex.h)) and its tube learns how much of the wave to hold; before the tube has
+learned, the junction holds what the share claims, for its masses are parts of the wave and no counts (read as counts, a
+share of a hundredth was held nearly whole, and where nothing had been learned she began a raster after any digit). The
+rings are such a part. A
 figure's share of a pixel goes by the pixel before it and the one above, and the letters' contexts count the pixel before
 too, so a tilt multiplied onto their flow counts it twice: on 2,000 digits the rings' saying as a tilt spends 197 millibits
 a pixel, more than the rings alone (186), and as a share 176. (Sound's streams go the other way: a stretch's pitch told

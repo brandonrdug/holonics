@@ -986,7 +986,7 @@ void simplex_lend(Simplex *s, size_t j, const size_t *port, const size_t *mass, 
     }
     meet_tubes(s);
     Lent *l = &s->lent[j];
-    l->whole = false;
+    l->whole = l->claims = false;
     size_t c = l->cap, c2 = l->cap;
     l->port = room_for(l->port, &c, n + 1, sizeof *l->port);
     l->mass = room_for(l->mass, &c2, n + 1, sizeof *l->mass);
@@ -1000,6 +1000,12 @@ void simplex_lend(Simplex *s, size_t j, const size_t *port, const size_t *mass, 
     }
     for (size_t i = 0; i < l->len; i++) l->before[i] = l->total, l->total = sum(l->total, l->mass[i], "a lent mass");
     l->before[l->len] = l->total;
+}
+
+void simplex_lend_share(Simplex *s, size_t j, const size_t *port, const size_t *mass, size_t n) {
+    if (s->laid.card) refuse("a share lent while the medium is laid on the card");
+    simplex_lend(s, j, port, mass, n);
+    s->lent[j].claims = true;
 }
 
 static size_t lent_find(const Lent *l, size_t p) { /* the first of its ports not below p */
@@ -1051,6 +1057,7 @@ static void lents_meet(Simplex *s, size_t *wave, size_t y, size_t *lo) {
         while ((all >> as) >> (SPAN_PLACES >> 1)) as++;
         size_t first = product(K, t >> as, "a tube's first") / (all >> as); /* its masses over them and the ports it names: a vertex's
                                                                              * share before its tube has learned, as Witten and Bell */
+        if (l->claims) first = t < K ? t : K; /* a share: before its tube has learned, it holds what its masses claim */
         size_t hc = sum(tb->carried, first, "a tube"), ht = sum(sum(tb->carried, tb->missed, "a tube"), K, "a tube"), hs = 0;
         while ((ht >> hs) >> (SPAN_PLACES >> 1)) hs++;
         l->held = product(*wave, hc >> hs, "a tube's hold") / (ht >> hs), l->shift = sh;

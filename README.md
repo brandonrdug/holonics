@@ -49,6 +49,10 @@ This section is the one place the state is kept; it is rewritten in place.
   over places each place keeps its own, grown while some place has heard two.
   Level 1 **lends down** what it last heard, each stretch a junction of the letters, its units that begin the run she is hearing
   lent as the letters that would come next: two levels take 1.2% fewer bits than one at 32 MB (1.895 against 1.917 a letter).
+  A stretch that holds no more units than the stretch below it is the same units and is not lent. After a new start every
+  stretch held the prompt's few units, the same evidence once a stretch, and a place that had heard a long stretch has
+  more of them: on 12.1 MB heard at one place her passages held 4.9 words in 100 that she never heard and with the rule
+  0.8, doubled words 1.4 and 0.5, and what she spends hearing is the same to the millibit.
 - **Fusion** (gluing contexts with one future) glues "th" and "wh" on a small world; on the stream it costs 9 to 17 points.
 - **The card** holds the face sweep, the hold's growth, her writing and her hearing at every level. Growing, every count, square,
   test and score of every stretch at every length is a lane. Writing, every port's share is a lane: at 32 MB 100,000 letters take
@@ -100,6 +104,13 @@ This section is the one place the state is kept; it is rewritten in place.
   at every moment once they keep a pair, and were told before the rings lent their share; a telling holds the flow as it
   stood, so theirs took the wave with no rings in it. Now a share is lent before any tilt is told, and the reference
   holds it: under the old order her squares come 7 to 18 pixels from any she heard, under the new 1 or 2.
+  **On the card** the world is heard as 4,096 places, the knowers hearing it in order on a core, their junctions unlearned:
+  12.1 MB in 123 seconds with every question (338 on one core), the unsaid sums and differences 200 of 200, 148 rows of
+  code closed and none broken, 112 of 160 digits drawn and named, 376 of 500 kept back named. That needed a share to hold
+  what it claims before its tube has learned ([`simplex_lend_share`](src/simplex/simplex.h)): its masses are parts of the
+  wave and were read as counts, so an unlearned share of a hundredth was held nearly whole, and she began a raster after
+  any digit and closed 110 rows. With the world's last 400,000 octets heard at one place, the knowers telling (`tail=`),
+  148 rows, 120 of 160 and 380 of 500.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost

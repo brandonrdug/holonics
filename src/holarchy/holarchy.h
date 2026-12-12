@@ -13,7 +13,9 @@
  *
  * Lending. Level 1 lends down what it last heard: 4, 16, 64, ... of its last units, each laid on a tree of runs of its own as they
  * come and go; while level 0 hears a run, each stretch's units that begin with it are lent as the symbols that would come next, a
- * junction of level 0 (src/simplex) a stretch. Plain twin: a word cache over a letter model.
+ * junction of level 0 (src/simplex) a stretch. A stretch that holds no more units than the stretch below it holds the same
+ * units and is not lent: after a new start every stretch holds the prompt's few units, and lent once a stretch they were the
+ * same evidence as many times as the place had stretches. Plain twin: a word cache over a letter model.
  *
  * Ahead. Level 1 lends down what it expects as well as what it last heard (`expects`): when it has moved on at her place, the
  * units its contexts above the ground give a share of the wave are laid on a tree of level 0's runs, each with that share,
@@ -84,6 +86,7 @@ typedef struct {                       /* the last `span` units level 1 heard at
     Runs runs;                         /* each run: how many of those units begin with it */
     size_t at;                         /* the run level 0 is hearing there, or NONE where none of them begins with it */
     size_t dead;                       /* runs that no unit of them begins with any more */
+    size_t held;                       /* how many units it holds */
 } Lending;
 
 typedef struct {                       /* a core's room while the places' lendings are worked on the cores at once */
