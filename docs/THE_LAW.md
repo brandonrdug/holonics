@@ -152,6 +152,24 @@ in 1,000 lit (the world 131), each a median of 34 pixels from the nearest digit 
 ninetieth in a hundred; the world's own 47, 24 to 70). In the reference's small squares: 445, 389 and 337, and every
 square she says within 2 pixels of one heard. The knower's counts are mirrored on the cores.
 
+**Names.** Text and sight are one stream. A symbol that is none of the rings' kinds does not turn them; it rests the kept
+ones, so the pixels after it begin a turn at its first place, and a ring's phase, which has no first place of its own,
+takes one from the text beside the raster. And it is heard: each figure counts the symbol its turns began after and the
+symbol that followed them at once, or that a pixel did, and each such symbol how often a turn began after it. So a symbol
+heard just before a turn deals the figures by the turns that began after it. When a turn she heard has closed, every figure
+says which symbols follow by what it scored of the whole turn; when she said the turn, the figure she held says it. These
+are matters of degree and are lent as shares. One thing the rings know is not a matter of degree: whether a pixel or
+another symbol may come at all. That is a second saying, a tilt of nought or one through the door
+([`rings_gate`](../src/ring/ring.h)), which forbids only what her counts have never seen: another symbol inside a turn
+where none ever cut one short, a pixel after a turn where none ever followed one. Without it she said a pixel after a third
+of the digits she was shown, for the name's share is only as sure as which name. In the reference's squares, each a line of
+its figure's name, the square and the name again: asked for a figure by name six times she says it six times, each within 2
+pixels of one she heard, and names it after; shown 16 squares she never heard, with no name before them, she names 16. On
+2,000 MNIST digits with their labels, a line a digit: asked for each digit 16 times she draws it, the rows a reader's
+noughts, ones and twos with strays, and names what she drew as asked 119 times of 160; shown 500 digits kept back she names
+378 right, where the nearest heard digit on the same pixels names 422 (before the second saying, 263). Twin: a mixture of
+Bernoulli templates with a class count a template, the class read off the posterior.
+
 **Counters.** State that holds a count ([`src/ring`](../src/ring/ring.h)). A counter is a pair of kinds: one raises it and the other
 lowers it, and its level is which half of the pair is left when the two have met, and how many. Every pair of kinds is a counter
 from the start and keeps its span, the most it has stood above its start and below. A pair is tried, a table of counts by (level,

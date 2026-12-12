@@ -26,10 +26,10 @@ static size_t ones(size_t n) { /* how many of n's binary places hold a one */
 /* Squares of SIDE by SIDE lit-or-not places, one of three figures each (a box, a bar, a slope), the bar and the slope moved a
  * place aside in some squares and a place in 29 turned over. Which figure and whether aside go by the ones among a count's binary
  * places, which follow no period. */
-static size_t *world(size_t *n) {
-    size_t *out = malloc(SQUARES * SIDE * SIDE * sizeof *out);
+static size_t *world_of(size_t squares, size_t *n) {
+    size_t *out = malloc(squares * SIDE * SIDE * sizeof *out);
     *n = 0;
-    for (size_t s = 0; s < SQUARES; s++) {
+    for (size_t s = 0; s < squares; s++) {
         size_t figure = ones(s) % 3, aside = ones(3 * s + 1) % 2;
         for (size_t r = 0; r < SIDE; r++)
             for (size_t c = 0; c < SIDE; c++) {
@@ -40,6 +40,22 @@ static size_t *world(size_t *n) {
                 out[(*n)++] = (size_t)(lit ^ ((s * 7 + r * 3 + c * 5) % 29 == 0));
             }
     }
+    return out;
+}
+
+static size_t *world(size_t *n) { return world_of(SQUARES, n); }
+
+/* The squares with names, a line each: a symbol for the square's figure (2 a box, 3 a bar, 4 a slope), the square, the same
+ * symbol again and a line's end (5); none of the four is a kind of the rings'. */
+static size_t *named(size_t squares, size_t *n) {
+    size_t pixels, *seq = world_of(squares, &pixels), *out = malloc(squares * (SIDE * SIDE + 3) * sizeof *out);
+    *n = 0;
+    for (size_t s = 0; s < squares; s++) {
+        out[(*n)++] = 2 + ones(s) % 3;
+        memcpy(out + *n, seq + s * SIDE * SIDE, SIDE * SIDE * sizeof *out), *n += SIDE * SIDE;
+        out[(*n)++] = 2 + ones(s) % 3, out[(*n)++] = 5;
+    }
+    free(seq);
     return out;
 }
 
@@ -422,6 +438,77 @@ static void run_told(const char *path, size_t n, size_t turns, const char *out_p
     holarchy_free(&h), rings_free(&r), simplex_free(&mouth), free(seq);
 }
 
+/* `rings FILE N named ASKS OUT.pgm SHOWN M`: text and sight as one stream. FILE is lines of a name (an octet that is no pixel),
+ * a raster of octets nought or one, the name again and a line end; its first N octets are heard by the medium's letters with
+ * the rings a knower of them. Then each name heard is asked for ASKS times: after a line end and the name she says a whole
+ * turn and one symbol more, the turns drawn a row a name, with how often that symbol is the name she was asked for and how far
+ * each turn lies from the nearest heard under that name. Then the first M lines of SHOWN, kept back, are shown with no name
+ * before them: how often the symbol she says after the raster is its name. */
+static void run_named(const char *path, size_t n, size_t asks, const char *out_path, const char *shown_path, size_t shown_n, Card *card) {
+    FILE *f = fopen(path, "rb");
+    unsigned char *raw = malloc(n);
+    if (!f || !raw || fread(raw, 1, n, f) != n) fprintf(stderr, "rings: cannot read %zu octets of %s\n", n, path), exit(1);
+    fclose(f);
+    Simplex mouth;
+    Rings r;
+    Holarchy h;
+    holarchy_init(&h, 1), simplex_init(&mouth, NULL), rings_init(&r, 2, &mouth, card);
+    holarchy_know(&h, rings_knower(&r)), holarchy_know(&h, rings_gate(&r));
+    for (size_t i = 0; i < n; i++) holarchy_hear(&h, raw[i]);
+    kept(&r);
+    size_t places = rings_places(&r), line = places + 3, lines = n / line, names[256], n_names = 0, side = 1;
+    while (side * side < places) side++;
+    for (size_t x = 2; x < 256 && x < r.o_cap; x++)
+        if (r.o_began[x]) names[n_names++] = x;
+    printf("names heard=%zu figures=%zu names=%zu:", n, r.n_figure, n_names);
+    for (size_t k = 0; k < n_names; k++) printf(" %c=%zu", (int)names[k], r.o_began[names[k]]);
+    printf("\n");
+    if (side * side != places || !n_names || !asks) goto done;
+    size_t *wrote = malloc(places * sizeof *wrote), as_asked = 0, lit = 0, *apart_of = malloc(n_names * asks * sizeof *apart_of);
+    unsigned char *drawn = calloc(n_names * asks, places);
+    for (size_t k = 0; k < n_names; k++)
+        for (size_t a = 0; a < asks; a++) { /* a line begun with the name: the turn she says, and the symbol she says after it */
+            holarchy_reset(&h), holarchy_hear(&h, raw[line - 1]), holarchy_hear(&h, names[k]);
+            for (size_t i = 0; i < places; i++) wrote[i] = holarchy_say(&h), lit += wrote[i] == 1;
+            as_asked += holarchy_say(&h) == names[k];
+            size_t best = places;
+            for (size_t q = 0; q < lines; q++) {
+                if (raw[q * line] != names[k]) continue;
+                size_t d = 0;
+                for (size_t i = 0; i < places && d < best; i++) d += wrote[i] != raw[q * line + 1 + i];
+                if (d < best) best = d;
+            }
+            apart_of[k * asks + a] = best;
+            for (size_t i = 0; i < places; i++) drawn[(k * asks + a) * places + i] = wrote[i] == 1 ? 255 : wrote[i] ? 128 : 0;
+        }
+    FILE *o = fopen(out_path, "wb");
+    if (!o) fprintf(stderr, "rings: cannot write %s\n", out_path), exit(1);
+    fprintf(o, "P5\n%zu %zu\n255\n", asks * side, n_names * side);
+    for (size_t y = 0; y < n_names * side; y++)
+        for (size_t x = 0; x < asks * side; x++) fputc(drawn[(y / side * asks + x / side) * places + y % side * side + x % side], o);
+    fclose(o);
+    qsort(apart_of, n_names * asks, sizeof *apart_of, by_size);
+    printf("names asked=%zu of each to %s named as asked=%zu/%zu lit_permille=%zu nearest heard of its name: tenth=%zu middle=%zu ninetieth=%zu\n", asks,
+           out_path, as_asked, n_names * asks, lit * 1000 / (n_names * asks * places), apart_of[n_names * asks / 10], apart_of[n_names * asks / 2],
+           apart_of[n_names * asks * 9 / 10]);
+    free(wrote), free(apart_of), free(drawn);
+    f = fopen(shown_path, "rb");
+    unsigned char *shown = malloc(shown_n * line);
+    if (!f || !shown || fread(shown, 1, shown_n * line, f) != shown_n * line) fprintf(stderr, "rings: cannot read %zu lines of %s\n", shown_n, shown_path), exit(1);
+    fclose(f);
+    size_t right = 0, a_name = 0;
+    for (size_t q = 0; q < shown_n; q++) { /* a raster she never heard, with no name before it: the symbol she says after it */
+        holarchy_reset(&h), holarchy_hear(&h, raw[line - 1]);
+        for (size_t i = 0; i < places; i++) holarchy_hear(&h, shown[q * line + 1 + i]);
+        size_t said = holarchy_say(&h);
+        right += said == shown[q * line], a_name += said >= 2;
+    }
+    printf("names shown=%zu right=%zu said a name=%zu\n", shown_n, right, a_name);
+    free(shown);
+done:
+    holarchy_free(&h), rings_free(&r), simplex_free(&mouth), free(raw);
+}
+
 int main(int argc, char **argv) {
     Card *card = NULL; /* card=here: the processor standing in for the card; card: the card */
     if (argc > 1 && !strcmp(argv[argc - 1], "card=here")) card = card_here(), argc--;
@@ -432,6 +519,11 @@ int main(int argc, char **argv) {
     }
     if (argc >= 4 && !strcmp(argv[1], "counters")) {
         run_counters(argv[2], strtoull(argv[3], NULL, 10));
+        return 0;
+    }
+    if (argc >= 8 && !strcmp(argv[3], "named")) {
+        run_named(argv[1], strtoull(argv[2], NULL, 10), strtoull(argv[4], NULL, 10), argv[5], argv[6], strtoull(argv[7], NULL, 10), card);
+        card_close(card);
         return 0;
     }
     if (argc >= 4 && !strcmp(argv[3], "told")) {
@@ -513,6 +605,58 @@ int main(int argc, char **argv) {
     printf("\nsight nearest=");
     for (size_t t = 0; t < 8; t++) printf("%s%zu", t ? "," : "", nearest(wrote[t], seq, n, places, NULL));
     printf("\n");
+    holarchy_free(&sees), rings_free(&r), simplex_free(&mouth), free(seq);
+    /* Text and sight as one stream: the squares each a line with its figure's name before it and after. Asked for a figure by
+     * its name she says a square and then names what she said; shown a square she never heard she names it. */
+    size_t line = SIDE * SIDE + 3, heard_n = SQUARES * line;
+    seq = named(SQUARES + 16, &n);
+    holarchy_init(&sees, 1), simplex_init(&mouth, NULL), rings_init(&r, 2, &mouth, card);
+    holarchy_know(&sees, rings_knower(&r)), holarchy_know(&sees, rings_gate(&r));
+    for (size_t i = 0; i < heard_n; i++) holarchy_hear(&sees, seq[i]);
+    printf("names heard=%zu figures=%zu began=", heard_n, r.n_figure);
+    for (size_t x = 0, any = 0; x < r.o_cap; x++)
+        if (r.o_began[x]) printf("%s%zu:%zu", any++ ? "," : "", x, r.o_began[x]);
+    printf(" followed=");
+    for (size_t c = 0; c < r.n_figure; c++) {
+        const Named *a = &r.figure[c].after;
+        printf("%s", c ? "," : "");
+        for (size_t x = 0, any = 0; x < 6; x++) /* by symbol: the names are below six */
+            for (size_t i = 0; i < a->len; i++)
+                if (a->sym[i] == x) printf("%s%zu:%zu", any++ ? "/" : "", x, a->n[i]);
+    }
+    places = rings_places(&r);
+    size_t after[6], apart_from[6];
+    for (size_t t = 0; t < 6; t++) { /* a line begun with a name: the square she says, and the symbol she says after it */
+        size_t name = 2 + t % 3;
+        holarchy_reset(&sees), holarchy_hear(&sees, 5), holarchy_hear(&sees, name);
+        for (size_t i = 0; i < places; i++) wrote[t][i] = holarchy_say(&sees);
+        after[t] = holarchy_say(&sees), apart_from[t] = places;
+        for (size_t q = 0; q < SQUARES; q++) {
+            if (seq[q * line] != name) continue;
+            size_t d = 0;
+            for (size_t i = 0; i < places; i++) d += wrote[t][i] != seq[q * line + 1 + i];
+            if (d < apart_from[t]) apart_from[t] = d;
+        }
+    }
+    printf("\nnames asked=");
+    for (size_t t = 0; t < 6; t++) {
+        printf("%s%zu:", t ? " " : "", 2 + t % 3);
+        for (size_t row = 0; row < places / SIDE; row++) {
+            size_t v = 0;
+            for (size_t c = 0; c < SIDE; c++) v += wrote[t][row * SIDE + c] << (SIDE - 1 - c);
+            printf("%02zx", v);
+        }
+        printf(":%zu", after[t]);
+    }
+    printf("\nnames asked nearest of its name=");
+    for (size_t t = 0; t < 6; t++) printf("%s%zu", t ? "," : "", apart_from[t]);
+    size_t named_right = 0;
+    for (size_t q = SQUARES; q < SQUARES + 16; q++) { /* a square she never heard, with no name before it: the symbol she says after */
+        holarchy_reset(&sees), holarchy_hear(&sees, 5);
+        for (size_t i = 0; i < SIDE * SIDE; i++) holarchy_hear(&sees, seq[q * line + 1 + i]);
+        named_right += holarchy_say(&sees) == seq[q * line];
+    }
+    printf("\nnames shown right=%zu/%zu\n", named_right, (size_t)16);
     holarchy_free(&sees), rings_free(&r), simplex_free(&mouth), free(seq);
     card_close(card);
     Counters c;

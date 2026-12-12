@@ -180,7 +180,8 @@ class Holarchy:
     def tell(self):
         """Each knower's saying told to the bottom's wave at her place, in the order the knowers were given: knower i in a state
         of kind c is the told junction that i and c name. A knower whose saying is a share of its own (`beside`) is lent beside
-        the contexts instead, the junction below the one level 1 lends what it expects by, and below that for each such knower."""
+        the contexts instead, by the junctions below the one level 1 lends what it expects by: one for each such knower and
+        kind of state."""
         m = self.lv[0].m
         for i, kn in enumerate(self.knowers):
             saying = kn.says() if m.port_sym else None
@@ -189,7 +190,7 @@ class Holarchy:
             if getattr(kn, "beside", False):
                 mass = {p: saying[0](sym) for p, sym in enumerate(m.port_sym)}
                 if any(mass.values()):
-                    m.lend(TOLD - 2 - i, mass)
+                    m.lend(TOLD - 2 - i - len(self.knowers) * saying[1], mass)
             else:
                 m.tell(i + len(self.knowers) * saying[1], saying[0])
 

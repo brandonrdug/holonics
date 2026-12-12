@@ -79,6 +79,14 @@ This section is the one place the state is kept; it is rewritten in place.
   alone 0.186, her letters with the rings beside them 0.176; and from the one writer, a symbol a moment as she says prose,
   she says digits a reader can name: 130 pixels in 1,000 lit (the world 131), a median of 34 from the nearest digit heard
   (the world's own 47). It is lit-or-not, and the 60,000 have not been heard so.
+- **Text and sight are one stream** ([`rings_knower`](src/ring/ring.h), `rings_gate`). A symbol that is no pixel rests the
+  rings, so a raster begins where the text beside it ends; each figure counts the symbol its turns began after and the
+  one that followed them. The figures are dealt by the name just heard, and after a turn they say its name, as shares.
+  Whether a pixel or a name may come at all is certain from her own counts and is a second saying, a tilt that forbids.
+  On 2,000 MNIST digits with their labels, a line a digit (its name, 784 pixels, its name): asked for each digit 16 times
+  she draws it, and names what she drew as asked 119 times of 160; shown 500 digits kept back, with no name before them,
+  she names 378 right (263 before the forbidding saying, when a third of the time she said a pixel). The nearest heard
+  digit on the same pixels names 422. In the reference's squares she draws 6 of 6 and names 16 of 16.
 - **Counters** ([`src/ring`](src/ring/ring.h)). A pair of kinds, one raising a count and the other lowering it, kept when its
   level stays within the places of what she has heard and its table saves places. Given 2 MB of code, every octet a kind and
   nothing told, she keeps ( ), [ ] and { } and no other of 32,640 pairs. They share one word of what is open, the innermost

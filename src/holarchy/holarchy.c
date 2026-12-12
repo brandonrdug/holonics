@@ -260,7 +260,7 @@ static void knowers_tell(Holarchy *h) {
             size_t sym = m->port_sym[p];
             if (sym < n_sym && h->told[sym]) port[np] = p, mass[np++] = h->told[sym];
         }
-        if (np) simplex_lend(m, SIMPLEX_TOLD - 1 - 1 - i, port, mass, np);
+        if (np) simplex_lend(m, SIMPLEX_TOLD - 1 - 1 - i - h->n_knowers * state, port, mass, np); /* a junction a kind of state */
     }
 }
 
