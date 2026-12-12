@@ -256,7 +256,8 @@ static void count_down(Simplex *s, size_t v, size_t e) { /* one count fewer on e
     tally(t, c, true);
     vput(s, v, V_N, vf(s, v, V_N) - 1);
     if (e - off != top) return;
-    for (size_t i = 0, len = vf(s, v, V_EDGE_LEN); i < len; i++)
+    top = 0; /* the first edge made of those that hold the most, as count_up keeps it: another may tie it now */
+    for (size_t i = 1, len = vf(s, v, V_EDGE_LEN); i < len; i++)
         if (e_count(s, off + i) > e_count(s, off + top)) top = i;
     vput(s, v, V_TOP, top);
 }
@@ -435,7 +436,7 @@ void simplex_free(Simplex *s) {
     for (size_t j = 0; j < s->n_lent; j++)
         free(s->lent[j].port), free(s->lent[j].mass), free(s->lent[j].before), free(s->lent[j].flowed), free(s->lent[j].then);
     free(s->lent), free(s->stretch), free(s->waves), free(s->lent_tubes), free(s->stretch_tubes), free(s->stretch_spans), free(s->changes);
-    free(s->told);
+    free(s->told), free(s->expected);
     memset(s, 0, sizeof *s);
 }
 
@@ -2559,6 +2560,58 @@ size_t simplex_most(Simplex *s) {
         if (p != NONE && (best == NONE || s->flow[p] > s->flow[best] || (s->flow[p] == s->flow[best] && p < best))) best = p;
     }
     return best != NONE ? s->flow[best] : 0;
+}
+
+/* (port, share) pairs put in the ports' order: a heap, the pair of the greatest port sifted to the end each time. */
+static void pair_sift(size_t *pair, size_t at, size_t n) {
+    for (size_t kid; (kid = (at << 1) + 1) < n; at = kid) {
+        if (kid + 1 < n && pair[(kid + 1) << 1] > pair[kid << 1]) kid++;
+        if (pair[at << 1] >= pair[kid << 1]) return;
+        size_t p = pair[at << 1], f = pair[(at << 1) + 1];
+        pair[at << 1] = pair[kid << 1], pair[(at << 1) + 1] = pair[(kid << 1) + 1], pair[kid << 1] = p, pair[(kid << 1) + 1] = f;
+    }
+}
+
+static void pairs_in_order(size_t *pair, size_t n) {
+    for (size_t at = n >> 1; at-- > 0;) pair_sift(pair, at, n);
+    for (size_t end = n; end-- > 1;) {
+        size_t p = pair[0], f = pair[1];
+        pair[0] = pair[end << 1], pair[1] = pair[(end << 1) + 1], pair[end << 1] = p, pair[(end << 1) + 1] = f;
+        pair_sift(pair, 0, end);
+    }
+}
+
+size_t simplex_expected(Simplex *s, const size_t **port, const size_t **share) {
+    if (s->laid.card) refuse("what the contexts expect, asked while the medium is laid on the card");
+    size_t wave = s->wave, n = 0, room = 0;
+    make_chain(s);
+    for (size_t i = 0; i < s->chain_len; i++) room += vf(s, s->chain[i], V_EDGE_LEN);
+    s->expected = room_for(s->expected, &s->expected_cap, (room << 1 << 1) + 1, sizeof *s->expected);
+    size_t *pair = s->expected + (room << 1); /* each edge's (port, share) as the wave meets it; then a port once, in order */
+    for (size_t i = 0; i < s->chain_len; i++) {
+        size_t v = s->chain[i];
+        Deal d;
+        if (!i) lents_meet(s, &wave, NONE, NULL);
+        if (v == s->ground) break;
+        if (!vf(s, v, V_N) || !wave || !deal_of(s, v, wave, &d)) continue;
+        size_t run = 0, done = 0;
+        for (size_t e = vf(s, v, V_EDGES), end = e + vf(s, v, V_EDGE_LEN); e < end; e++) {
+            size_t c = e_count(s, e);
+            if (!c) continue;
+            size_t upto = dealt(&d, run = sum(run, owed(&d, c), "a junction's run"));
+            if (upto > done) pair[n << 1] = e_port(s, e), pair[(n << 1) + 1] = upto - done, n++;
+            done = upto;
+        }
+        wave -= done;
+    }
+    pairs_in_order(pair, n);
+    size_t *p = s->expected, *f = p + room, m = 0;
+    for (size_t i = 0; i < n; i++) {
+        if (m && p[m - 1] == pair[i << 1]) f[m - 1] = sum(f[m - 1], pair[(i << 1) + 1], "a port's flow");
+        else p[m] = pair[i << 1], f[m++] = pair[(i << 1) + 1];
+    }
+    *port = p, *share = f;
+    return m;
 }
 
 void simplex_tell(Simplex *s, size_t k, const size_t *tilt, size_t n_sym) {

@@ -3,6 +3,9 @@ write prompt='the dog ' wrote='saw the king. a bird met a cow. my aunt fed her s
 voices heard=21503 L1_symbols=259 span=32 classes=3 trans=1 0 1,0 0 4,1 4 4
 voices prompt='i fed my cat. ' held=2 wrote='i heard my dog. i heard my cat. it was late. a bird sang. the sun set. i met my dog. i met my cat. it was late. a bird sang. the sun set. she fed her dog. she fed her cat. it was late. a bird sang. th'
 voices prompt='she fed her cat. ' held=2 wrote='son. a bird sang. the sun set. the cow ran. a bird sang. she fed her son. a bird sang. the sun set. the cow ran. she met her fox. she met her dog. the sun set. it was late. a bird sang. she fed her so'
+ahead heard=21503 places a letter=1207 in 1000 tube=25:175-47,26:314-52,27:290-75,28:240-61,29:400-32,30:234-0,31:347-90,32:104-0
+ahead prompt='i fed my cat. ' said='it was late. the cow ran. the sun set. she saw her cat. it was late. the cow ran. the sun set. she saw her dog. she saw her cat. it was late. a bird sang. the sun set. she met her dog. the sun set. it'
+ahead prompt='she fed her cat. ' said='it was late. a bird sang. the sun set. she met her dog. she heard her cat. it was late. the cow ran. the sun set. it was late. she met her dog. she she fed her sheard my cat. it was late. a bird sang.'
 places heard=4032 L0_units=141 L1_symbols=141 L1_units=45 wrote='saw her son. a bird fed the king. my aunt fed the king. the dog fed the king. my aunt met the fox. the cat met the king.'
 places voices L1_symbols=323 span=0 classes=0 trans=
 places voices held=0 wrote='saw her fox. the cow ran. a bird sang. it was late. she heard her cat. she saw her fox. she saw her son. a bird sang. it was late. the cow ran. she heard her fox. the cow ran. a bird sang. it was late'

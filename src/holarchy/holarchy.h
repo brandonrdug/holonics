@@ -15,6 +15,12 @@
  * come and go; while level 0 hears a run, each stretch's units that begin with it are lent as the symbols that would come next, a
  * junction of level 0 (src/simplex) a stretch. Plain twin: a word cache over a letter model.
  *
+ * Ahead. Level 1 lends down what it expects as well as what it last heard (`expects`): when it has moved on at her place, the
+ * units its contexts above the ground give a share of the wave are laid on a tree of level 0's runs, each with that share,
+ * and while level 0 hears a run those that begin with it are lent as the symbols that would come next, the last lent
+ * junction, whose tube learns its worth as she hears. So what a level above knows of the next unit is in the letters' wave
+ * when she hears and when she says. At her place, on the cores.
+ *
  * Knowers. A part of her beside the contexts that keeps a state the bottom's symbols act on (src/ring: what is open, where a
  * sum stands) hears every symbol her place hears and tells the bottom's wave what its state expects (simplex_tell), a junction
  * of its own for each kind of state, when she hears and when she writes.
@@ -110,6 +116,8 @@ typedef struct {
     size_t *told, told_cap;            /* a saying: a tilt for each bottom symbol */
     size_t *wrote, n_wrote, wrote_cap; /* while she says: level 1's units since the prompt began, those heard and then her own */
     size_t *wrote_in, wrote_from;      /* for each, the lendings that took it, a binary place each; where her own begin */
+    bool expects, many;                /* level 1 lends down what it expects; the moment is of many places (nothing is then) */
+    Lending ahead;                     /* the units it expects next, their shares on a tree of level 0's runs */
 } Holarchy;
 
 void holarchy_init(Holarchy *h, size_t levels);
