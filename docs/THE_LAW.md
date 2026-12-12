@@ -185,9 +185,14 @@ and the equals sign after 1,024 octets, the equations make the digit kinds worth
 said. With sums, differences and products of one digit together she keeps a try under each sign; under the plus a digit
 after the mark is worth what it is before it, under the minus the same the other way round, and a product's line has the
 primes for its directions; she writes all 16 unsaid sums, all 16 unsaid differences and the 4 unsaid products of 12 whose
-answer she has heard. Of the sums of numbers below 100 she hears 335 of the 10,000 and writes 199 of 200 unsaid ones, 108
-of them with an answer she never heard; with differences in the same world, 144 of 200 of those. Her letters alone write
-none of any of the unsaid.
+answer she has heard. Of the sums of numbers below 100 she hears 335 of the 10,000 and writes 200 of 200 unsaid ones, 108
+of them with an answer she never heard; with differences in the same world, 200 of 200 of those. Her letters alone write
+none of any of the unsaid. (She wrote 199 and 144 until two things were set right. An answer is built, the shortest first,
+from the kinds heard at each place from the right of any answer: built only from answers of its own length, `2 + 3 = `
+had no `5` to build, for few answers of one digit are said. And a reading with a turn learns every stretch of its mark, an
+answer without the turn read by its places, and is weighed by the answers that hold its turn alone: given only the
+answers that held the minus, it never learned that a difference can come out plain, and all 56 it missed were above
+nought.)
 
 The search has to be quick in prose, and it must not end where a school lies beside prose and code. It used to end a rest
 at its first gap longer than the places squared and a pair at its first stretch that held its second kind twice; so in one
@@ -199,7 +204,7 @@ when the school gives way to the text, and what is heard past the places squared
 nothing. A kept try asked about a line that is none of its own, one that holds a kind at a place none of its equations
 held, says nothing without a search: no label's steps can be that history's. In the school beside a text of the reference
 she writes all 6 unsaid sums and all 6 unsaid differences, where the old law wrote none; in the one world of 8 MB of
-prose, 2 MB of code and the school, 199 of 200 unsaid sums and 144 of 200 unsaid differences, as in the school alone.
+prose, 2 MB of code and the school, 200 of 200 unsaid sums and 200 of 200 unsaid differences, as in the school alone.
 What a run costs is the first lines of each, as many as the places, and a convention whose lines lie singly among a text
 is not found. One wrong label still ends a kept try: that bound has yet to become a cost, a try kept by what it foretold
 less what it got wrong. And a product of longer numbers is not a step along a line.
@@ -243,14 +248,14 @@ other's junction in it and is met before it, so knowers compose and none starves
 same door, and she writes one bottom symbol a moment from the bottom's wave
 ([`holarchy_say`](../src/holarchy/holarchy.h)), every level moving on as when she hears: a unit dealt by the top level and
 spelled down can be weighed by nothing the bottom knows past its first letter. The counters and the steps are knowers of
-the letters. At two levels, where neither worked before: in the school of sums and differences below 100 she writes 199 of
-200 unsaid sums and 144 of 200 unsaid differences, as the steps written as they stood did at one level, and their tube came
+the letters. At two levels, where neither worked before: in the school of sums and differences below 100 she writes 200 of
+200 unsaid sums and 200 of 200 unsaid differences, and their tube came
 to hold all of the wave by itself, for they were right each time they spoke as she heard; of 240 lines of unheard code cut
 where brackets are open she closes 146 within the world's length and closes a wrong bracket once, and at one level 150 and
 2 (the tilt at the mouth at one level 144 and 0, her letters alone 92 and 11, the world's own continuation 156 and 0). In
-one world of prose, code and the school together she closes 141 and breaks 2 (her writer from the top level down closed 57
-and broke 9), and writes 199 of 200 unsaid sums and 144 of 200 unsaid differences as in the school alone, since the steps
-learn only inside a run (below). As she writes from the bottom, level 1's lendings move on with her own units, each taking one only where it holds
+one world of prose, code and the school together she closes 128 to 141 and breaks 1 to 3 (four hearings that differ only
+in the steps; her writer from the top level down closed 57 and broke 9), and writes 200 of 200 unsaid sums and 200 of 200
+unsaid differences as in the school alone, since the steps learn only inside a run (below). As she writes from the bottom, level 1's lendings move on with her own units, each taking one only where it holds
 none that begins so (taking every one, a unit she wrote was lent the more for it and written again). Her prose so, 100,000
 letters after 32 MB: a word tells the next by 412 millibits (the world 267, her writer from the top down 785), and her
 rarer words come back within a hundred words 353 times in 1,000 against 30 reordered (the world 503 to 51, top down 69 to

@@ -564,7 +564,9 @@ class Steps:
     a run and a text is not, so nearly nothing is tried in prose and code, and what a pair learned in a school is kept when
     the school gives way to a text. A rest and a reveal are tried no more once their stretches pass the places squared with
     no living try of theirs kept or having foretold more than the places. A kept try says what comes next: the label at the history's place, one heard or, where
-    labels are read by their places, one built from the kinds heard at each place of a label of each length."""
+    labels are read by their places, one built, the shortest first, from the kinds heard at each place from the right of any
+    label. A reading with a turn learns every stretch of its mark, a label without the turn read by its places, and is
+    weighed by the labels that hold its turn alone."""
 
     def __init__(self, kinds):
         self.kinds, self.heard = kinds, 0
@@ -572,6 +574,7 @@ class Steps:
         self.since = [None] * kinds
         self.turns = [0] * kinds           # by rest kind: how many stretches of it have ended, of any length
         self.pairs = {}                    # (rest, reveal) -> the stretches heard, each once, and how many of its tries live
+        self.turned = {}                   # (rest, reveal, mark) -> the kinds its tries read a label as turned by
         self.tries, self.kept = {}, []     # by (rest, reveal, mark, how the label is read); the kept ones in the order kept
         self.line = []
         self.found = {}                    # by kept try: the history last named, and its label
@@ -646,7 +649,7 @@ class Steps:
         t["labels"].setdefault(label, len(t["labels"]))
         left = self.reduced(t, self.less(history, vec))
         if not left:
-            t["foretold"] += 1
+            t["foretold"] += lam in (WHOLE, PLACED) or lam in label
             return
         pivot = min(left)
         inverse = pow(left[pivot], FIELD - 2, FIELD)
@@ -703,12 +706,15 @@ class Steps:
                     lams.append(k)
             for m in [K] + [k for k, q in order if q < i]:
                 history = self.history(seg[:i], m)
-                for lam in lams:
-                    key = (z, r, m, lam)
+                turns = self.turned.setdefault((z, r, m), [])  # a reading with a turn learns every stretch of its mark, a label
+                for lam in lams + sorted(k for k in turns if k not in lams):   # without the turn read by its places; it is
+                    key = (z, r, m, lam)                       # weighed by the labels that hold its turn alone
                     if key not in self.tries:
                         self.tries[key] = {"rows": [], "labels": {}, "foretold": 0, "kept_at": 0, "dead": False}
                         pair["tries"] += 1
                         pair["live"] += 1
+                        if lam not in (WHOLE, PLACED):
+                            turns.append(lam)
                     t = self.tries[key]
                     if t["dead"]:
                         continue
@@ -768,8 +774,8 @@ class Steps:
                 self.pairs[key[0], key[1]]["live"] -= 1
 
     def named(self, key, history):
-        """The label whose steps are the history's: one heard, or where labels are read by their places one built from the
-        kinds heard at each place of a label of each length. None where there is none."""
+        """The label whose steps are the history's: one heard, or where labels are read by their places one built, the shortest
+        first, from the kinds heard at each place from the right of any label. None where there is none."""
         t, lam, bound = self.tries[key], key[3], self.heard.bit_length()
         left = self.reduced(t, history)
         held = set(col for pivot, row in t["rows"] for col, val in row)
@@ -780,23 +786,23 @@ class Steps:
                 return label
         if lam == WHOLE:
             return None
-        seen, tried = {}, 0
+        seen, tried = {}, 0        # by place from the right: the kinds heard there in a label of any length, in the order heard
         for label in t["labels"]:
-            for at, k in enumerate(label):
-                kinds = seen.setdefault((len(label), at), [])
+            for at, k in enumerate(reversed(label)):
+                kinds = seen.setdefault(at, [])
                 if k not in kinds:
                     kinds.append(k)
-        for n in sorted(set(n for n, _ in seen)):
+        for n in range(1, len(seen) + 1):
             which = [0] * n   # at each place of the label, which of the kinds heard there: the last place turns fastest
             while True:
-                label = tuple(seen[(n, at)][which[at]] for at in range(n))
+                label = tuple(seen[n - 1 - at][which[at]] for at in range(n))
                 tried += 1
                 if tried > bound * bound * bound * bound:
                     return None
                 if not self.reduced(t, self.less(left, self.label(t, lam, label))):
                     return label
                 at = n - 1
-                while at >= 0 and which[at] + 1 == len(seen[(n, at)]):
+                while at >= 0 and which[at] + 1 == len(seen[n - 1 - at]):
                     which[at] = 0
                     at -= 1
                 if at < 0:

@@ -647,8 +647,11 @@ static void learn(Steps *s, size_t which, const Vector *history, const size_t *l
     }
     Vector v = vector_copy(history);
     label_less(s, t, label, n, j, &v), reduced(t, &v);
-    if (!v.n) {
-        t->foretold++; /* the equations heard already gave this one: the steps said its label before it was heard */
+    if (!v.n) { /* the equations heard already gave this one: the steps said its label before it was heard. A reading with a turn
+                 * is weighed by the labels that hold its turn alone */
+        bool its = t->read < READ_TURNED;
+        for (size_t i = 0; i < n && !its; i++) its = label[i] == t->read - READ_TURNED;
+        t->foretold += its;
         vector_free(&v);
         return;
     }
@@ -754,6 +757,16 @@ static void stretch_heard(Steps *s, size_t z) {
                 size_t which = try_of(s, z, seg[i], m, read); /* found or made first: making one may move the tries */
                 if (!s->tries[which].dead) learn(s, which, &history, label, ln);
             }
+            pair = &s->pair[z * K + seg[i]];
+            for (size_t q = 0; q < pair->n_tries; q++) { /* a reading with a turn learns every stretch of its mark, a label without
+                                                          * the turn read by its places; it is weighed by the labels that hold
+                                                          * its turn alone (learn) */
+                const Try *t = &s->tries[pair->tries[q]];
+                if (t->mark != m || t->read < READ_TURNED || t->dead) continue;
+                first = true;
+                for (size_t x = 0; x < ln && first; x++) first = label[x] != t->read - READ_TURNED;
+                if (first) learn(s, pair->tries[q], &history, label, ln);
+            }
             vector_free(&history);
         }
     }
@@ -839,8 +852,8 @@ static bool brings_back(const Steps *s, const Try *t, const Vector *left, const 
     return nothing;
 }
 
-/* The label whose steps are the history's, into the try's answer: one heard, or where labels are read by their places one built
- * from the kinds heard at each place of a label of each length. False where there is none. */
+/* The label whose steps are the history's, into the try's answer: one heard, or where labels are read by their places one built,
+ * the shortest first, from the kinds heard at each place from the right of any label. False where there is none. */
 static bool named(const Steps *s, Try *t, const Vector *history) {
     size_t bound = hold_places(s->heard), most = 0, tried = 0, cap = bound * bound * bound * bound;
     Vector left = vector_copy(history);
@@ -862,25 +875,24 @@ static bool named(const Steps *s, Try *t, const Vector *history) {
     for (size_t j = 0; j < t->n_labels; j++) most = t->label_n[j] > most ? t->label_n[j] : most;
     size_t *seen = nought((most + 1) * s->kinds, sizeof *seen), *n_seen = nought(most + 1 + most + 1 + most + 1, sizeof *n_seen);
     size_t *which = n_seen + most + 1, *label = which + most + 1;
-    for (size_t n = 1; n <= most && !found && t->read != READ_WHOLE && tried <= cap; n++) {
-        memset(n_seen, 0, (most + 1) * sizeof *n_seen); /* the kinds heard at each place of a label this long, in the order heard */
-        for (size_t j = 0; j < t->n_labels; j++)
-            for (size_t at = 0; t->label_n[j] == n && at < n; at++) {
-                size_t k = 0;
-                while (k < n_seen[at] && seen[at * s->kinds + k] != t->label[j][at]) k++;
-                if (k == n_seen[at]) seen[at * s->kinds + n_seen[at]++] = t->label[j][at];
-            }
-        if (!n_seen[0]) continue;
+    for (size_t j = 0; j < t->n_labels; j++) /* the kinds heard at each place from the right of a label of any length, in the
+                                              * order heard */
+        for (size_t at = 0; at < t->label_n[j]; at++) {
+            size_t kind = t->label[j][t->label_n[j] - 1 - at], k = 0;
+            while (k < n_seen[at] && seen[at * s->kinds + k] != kind) k++;
+            if (k == n_seen[at]) seen[at * s->kinds + n_seen[at]++] = kind;
+        }
+    for (size_t n = 1; n <= most && !found && t->read != READ_WHOLE && tried <= cap; n++) { /* the shortest label first */
         memset(which, 0, n * sizeof *which);
         for (bool more = true; more && !found;) { /* each label of this length: the last place turns fastest */
-            for (size_t at = 0; at < n; at++) label[at] = seen[at * s->kinds + which[at]];
+            for (size_t at = 0; at < n; at++) label[at] = seen[(n - 1 - at) * s->kinds + which[at]];
             if (++tried > cap) break;
             if (brings_back(s, t, &left, label, n, 0)) {
                 t->answer = room_for(t->answer, &t->answer_cap, n + 1, sizeof *t->answer);
                 memcpy(t->answer, label, n * sizeof *label), t->n_answer = n, found = true;
             }
             size_t at = n;
-            while (at-- > 0 && which[at] + 1 == n_seen[at]) which[at] = 0;
+            while (at-- > 0 && which[at] + 1 == n_seen[n - 1 - at]) which[at] = 0;
             if (at == NONE) more = false;
             else which[at]++;
         }
