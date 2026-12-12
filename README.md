@@ -110,7 +110,11 @@ This section is the one place the state is kept; it is rewritten in place.
   lendings do that: they are her last units, so as she writes they move on with her own. Left at the prompt's units she
   wrote its words again and again; taking every unit she wrote, a unit was lent the more for being written (`hand hand
   hand`); so each takes her unit only where it holds none that begins so. She holds no voice from the bottom ("I" from a
-  hundred words to the next 0.08, the world 0.52; top down 0.26), for the hold is not through the door.
+  hundred words to the next 0.08, the world 0.52; top down 0.26), for the hold is not through the door. Lent down as its
+  class's favoured units, the way her last units are, it did not carry one: its tube came to hold 3% of the wave, she
+  spent 0.27% more bits a letter hearing, and "I" held 0.09. A class favours thousands of units and a lending is a share
+  beside the contexts; the hold multiplies. It wants level 1's wave told and level 1 lending down what it expects, not
+  only what it last heard. Not built.
 - **One world** ([`tools/logic_panel.py`](tools/logic_panel.py)). What a part does in a world of its own says little of what
   it does beside the others. Prose (8 MB), code (2 MB) and the school laid as one stream in 128 turns, one panel of 1,126
   prompts asked in one run, two levels: through the door she closes 126 of the 240 and breaks none and writes 189 of 200
