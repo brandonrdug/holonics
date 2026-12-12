@@ -986,6 +986,7 @@ void simplex_lend(Simplex *s, size_t j, const size_t *port, const size_t *mass, 
     }
     meet_tubes(s);
     Lent *l = &s->lent[j];
+    l->whole = false;
     size_t c = l->cap, c2 = l->cap;
     l->port = room_for(l->port, &c, n + 1, sizeof *l->port);
     l->mass = room_for(l->mass, &c2, n + 1, sizeof *l->mass);
@@ -1053,6 +1054,11 @@ static void lents_meet(Simplex *s, size_t *wave, size_t y, size_t *lo) {
         size_t hc = sum(tb->carried, first, "a tube"), ht = sum(sum(tb->carried, tb->missed, "a tube"), K, "a tube"), hs = 0;
         while ((ht >> hs) >> (SPAN_PLACES >> 1)) hs++;
         l->held = product(*wave, hc >> hs, "a tube's hold") / (ht >> hs), l->shift = sh;
+        if (l->whole) { /* told whole: what the tilt moves over all, B / (the least tilt + B) */
+            size_t all = sum(product(l->least, K, "a told hold"), t, "a told hold"), ws = 0;
+            while ((all >> ws) >> (SPAN_PLACES >> 1)) ws++;
+            l->held = product(*wave, t >> ws, "a told hold") / (all >> ws);
+        }
         *wave -= l->held;
         if (y == NONE) continue;
         Deal d = {l->held, 1, 0, t, sh};
@@ -2622,7 +2628,12 @@ size_t simplex_expected(Simplex *s, const size_t **port, const size_t **share) {
     return m;
 }
 
-void simplex_tell(Simplex *s, size_t k, const size_t *tilt, size_t n_sym) {
+static void told(Simplex *s, size_t k, const size_t *tilt, size_t n_sym, bool whole);
+
+void simplex_tell(Simplex *s, size_t k, const size_t *tilt, size_t n_sym) { told(s, k, tilt, n_sym, false); }
+void simplex_tell_whole(Simplex *s, size_t k, const size_t *tilt, size_t n_sym) { told(s, k, tilt, n_sym, true); }
+
+static void told(Simplex *s, size_t k, const size_t *tilt, size_t n_sym, bool whole) {
     if (s->laid.card || !s->n_ports) return;
     size_t half = SPAN_PLACES >> 1 >> 1, one = (size_t)1 << half, top = one << half, least = top, n = 0;
     for (size_t p = 0; p < s->n_ports; p++) {
@@ -2641,6 +2652,7 @@ void simplex_tell(Simplex *s, size_t k, const size_t *tilt, size_t n_sym) {
     if (n) {
         simplex_lend(s, SIMPLEX_TOLD + k, port, mass, n);
         Lent *l = &s->lent[SIMPLEX_TOLD + k];
+        l->whole = whole, l->least = least;
         l->flowed = room_for(l->flowed, &l->flowed_cap, l->len + 1, sizeof *l->flowed);
         l->then = room_for(l->then, &l->then_cap, s->n_told + 1, sizeof *l->then);
         for (size_t i = 0; i < l->len; i++) l->flowed[i] = s->flow[l->port[i]];

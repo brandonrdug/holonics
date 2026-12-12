@@ -594,6 +594,8 @@ static size_t places_over(size_t a, size_t den) { /* a / den to 2^-16, its floor
                     "a bag");
 }
 
+bool hold_pays(const Hold *h, size_t c, size_t sym) { return paying(&h->cls[c], sym) != NULL; }
+
 size_t hold_bag(const Hold *h, size_t c, size_t sym, size_t drawn) {
     const Class *k = &h->cls[c];
     const Tilt *t = paying(k, sym);

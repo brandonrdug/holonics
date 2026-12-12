@@ -88,6 +88,8 @@ typedef struct {
     size_t held, shift, y;       /* how it dealt this moment, and what it gave the world's symbol */
     size_t *flowed, flowed_cap;  /* told (simplex_tell): the flow each of its ports was told */
     size_t *then, then_cap;      /* and what each junction told before it this moment held then */
+    bool whole;                  /* told whole (simplex_tell_whole): it holds what its tilt moves, not what its tube learned */
+    size_t least;                /* and the least tilt it was told, to 2^-16 */
 } Lent;
 
 /* A port a stretch holds, in a tree of them in port order kept balanced by height (Adelson-Velsky and Landis), each node with its
@@ -383,8 +385,15 @@ typedef struct {
      * state gives the next symbol a whole distribution that already counts what the contexts count (the rings: the symbol
      * before), where a tilt multiplied onto the contexts' flow would count it twice. */
     bool beside;
+    /* Its state is hers to fix as she says (the class she holds, what she has opened, the stretch's kind she just said): its
+     * tilt is then told whole (simplex_tell_whole), where as she hears its tube's hold stands. */
+    bool hers;
 } Knower;
 void simplex_tell(Simplex *s, size_t k, const size_t *tilt, size_t n_sym);
+/* The same, told whole: the junction holds what its tilt moves over all, B / (the least tilt + B) of the wave that reaches it,
+ * and not what its tube has learned, so the flow is the contexts' times the tilt exactly. For a state that is hers to fix as
+ * she says: the tube's hold is how far the state could be trusted as a guess when she heard. */
+void simplex_tell_whole(Simplex *s, size_t k, const size_t *tilt, size_t n_sym);
 
 /* The ports' flow (sums to W) for the active vertices as they stand. */
 void simplex_flow(Simplex *s);

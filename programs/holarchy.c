@@ -13,6 +13,8 @@
 
 static Crew *crew; /* the cores the hold tries its spans on: every core, or as many as `cores=K` names (1, the caller alone) */
 static Card *card; /* or the card, asked for by `card` (`card=here`: the processor standing in for it) */
+static bool hers;  /* `hers`: the counters' and the steps' states are hers to fix as she says, told whole then (src/simplex) */
+static bool voiced; /* `voiced`: the class held tells the letters as she says from the bottom's wave (holarchy_voice) */
 static size_t places = 1; /* `places=P`: the world heard as P places at once, each its own stretch of it, the bottom level on the
                            * card when there is one */
 
@@ -358,7 +360,9 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     Counters cs;
     Steps st;
     counters_init(&cs, 256), steps_init(&st, 256);
-    if (!top) holarchy_know(&h, counters_knower(&cs)), holarchy_know(&h, steps_knower(&st));
+    Knower opens = counters_knower(&cs), adds = steps_knower(&st);
+    opens.hers = adds.hers = hers;
+    if (!top) holarchy_know(&h, opens), holarchy_know(&h, adds);
     if (places > 1) {
         for (size_t i = 0; i < got && !top; i++) counters_hear(&cs, buf[i]), steps_hear(&st, buf[i]);
         size_t *place = malloc(places * sizeof *place), *sym = malloc(places * sizeof *sym), most = 0;
@@ -450,6 +454,7 @@ static void run_free(const char *path, size_t n, size_t levels, size_t count, bo
     for (size_t i = 0; i < got && !lower; i++) lower = buf[i] >= 'a' && buf[i] <= 'z';
     Holarchy h;
     holarchy_init(&h, levels), holarchy_surfaces(&h, crew, card), h.expects = expects;
+    if (voiced) h.voiced = true, holarchy_know(&h, holarchy_voice(&h));
     size_t t0 = now_ms();
     if (places > 1) { /* place k hears the k-th of `places` stretches of the world, all at once, a moment a symbol */
         size_t *place = malloc(places * sizeof *place), *sym = malloc(places * sizeof *sym), most = 0;
@@ -576,11 +581,52 @@ static void run_kinded(void) {
     free(text);
 }
 
+/* The two voices heard at two levels; then what she says from the bottom's wave after each voice's sentence, with the class
+ * held telling the letters (holarchy_voice) and without: the letters, and how many of the voice's own sentences and of the
+ * other's she says. */
+static size_t times_in(const char *text, const char *word) {
+    size_t n = 0;
+    for (const char *at = strstr(text, word); at; at = strstr(at + 1, word)) n++;
+    return n;
+}
+
+static void run_voiced(void) {
+    size_t len;
+    char *text = two_voices(&len);
+    const char *prompt[2] = {"i fed my cat. ", "she fed her cat. "}, *own[2] = {" my ", " her "};
+    for (size_t on = 0; on < 2; on++) {
+        Holarchy h;
+        holarchy_init(&h, 2), holarchy_surfaces(&h, crew, card);
+        if (on) h.voiced = true, holarchy_know(&h, holarchy_voice(&h));
+        for (size_t i = 0; i < len; i++) holarchy_hear(&h, (unsigned char)text[i]);
+        for (size_t q = 0; q < 2; q++) {
+            char out[601];
+            size_t w = 0;
+            holarchy_reset(&h);
+            for (const char *c = prompt[q]; *c; c++) holarchy_hear(&h, (unsigned char)*c);
+            for (; w < 600; w++) {
+                size_t sym = holarchy_say(&h);
+                if (sym == NONE) break;
+                out[w] = (char)sym;
+            }
+            out[w] = 0;
+            printf("voiced %s prompt='%s' own=%zu other=%zu class=", on ? "held" : "plain", prompt[q], times_in(out, own[q]), times_in(out, own[1 - q]));
+            if (h.said_class == NONE) printf("None");
+            else printf("%zu", h.said_class);
+            printf(" said='%.200s'\n", out);
+        }
+        holarchy_free(&h);
+    }
+    free(text);
+}
+
 int main(int argc, char **argv) {
     size_t cores = 0;
     for (int i = 1; i < argc; i++)
         if (!strncmp(argv[i], "cores=", 6)) cores = strtoull(argv[i] + 6, NULL, 10);
         else if (!strncmp(argv[i], "places=", 7)) places = strtoull(argv[i] + 7, NULL, 10);
+        else if (!strcmp(argv[i], "hers")) hers = true;
+        else if (!strcmp(argv[i], "voiced")) voiced = true;
         else if (!strcmp(argv[i], "card=here")) card = card_here();
         else if (!strcmp(argv[i], "card")) {
             const char *why = "";
@@ -609,6 +655,7 @@ int main(int argc, char **argv) {
     run_voices();
     run_places();
     run_kinded();
+    run_voiced();
     crew_close(crew), card_close(card);
     return 0;
 }

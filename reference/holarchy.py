@@ -25,10 +25,32 @@ from hold import Hold, FRACTION  # noqa: E402
 from kinds import Kinds  # noqa: E402
 
 
+class Voice:
+    """The class a holarchy holds as she says, as a knower of its letters (Holarchy.voice): a tilt, hers to fix and so told
+    whole. It hears nothing itself: the holarchy keeps the class and its masses."""
+    hers = True
+
+    def __init__(self, h):
+        self.h = h
+
+    def says(self):
+        return self.h.voice()
+
+    def hear(self, sym):
+        pass
+
+    def follow(self, sym):
+        pass
+
+    def rest(self):
+        pass
+
+
 class Level:
     def __init__(self):
         self.m = Medium()
         self.parent, self.sym, self.child, self.unit = [None], [None], [{}], [None]   # node 0: the empty run
+        self.through, self.ended = [0], [0]         # by node: the units heard that pass through its run, and that are its run
         self.unit_node = []
         self.at = self.held = self.cuts = self.stretched = 0
         self.heard = self.most = 0                  # the units this place has heard, and the most any place has
@@ -43,6 +65,7 @@ class Level:
         if sym not in self.child[at]:
             self.child[at][sym] = len(self.parent)
             self.parent.append(at), self.sym.append(sym), self.child.append({}), self.unit.append(None)
+            self.through.append(0), self.ended.append(0)
         return self.child[at][sym]
 
     def unit_of(self):
@@ -68,6 +91,10 @@ class Holarchy:
         self.lending = []                           # [span, the count on each run of level 0]: level 1's last units, laid down
         self.here, self.places = 0, {}              # the place she hears and writes from; the others' lendings and prompts
         self.knowers = []                           # the knowers of the bottom level: each hears, follows, rests and says
+        self.units = 0                              # the units level 0 has cut, at every place
+        self.voiced, self.saying, self.say_began = False, False, False   # the class held says to the letters as she says (Voice)
+        self.said_class, self.said_units, self.said_drawn = None, 0, {}
+        self.cw, self.cg, self.cwe, self.cge, self.cw_all, self.cg_all, self.rest_tilt = {}, {}, {}, {}, 0, 0, 0
         self.wrote = []                             # while she says: the units since the prompt began, heard and then her own
         self.wrote_from, self.wrote_in = 0, []      # where her own begin; for each, the lendings that took it (a binary place each)
         self.kinded, self.kinds = False, Kinds()    # level 1's units have kinds, lent to its wave as a second path (kinded_on)
@@ -177,22 +204,23 @@ class Holarchy:
             if mass:
                 L.m.lend(TOLD - 1, mass)
 
-    def tell(self):
+    def tell(self, saying=False):
         """Each knower's saying told to the bottom's wave at her place, in the order the knowers were given: knower i in a state
-        of kind c is the told junction that i and c name. A knower whose saying is a share of its own (`beside`) is lent beside
+        of kind c is the told junction that i and c name. As she says (`saying`), a knower whose state is hers to fix (`hers`)
+        is told whole: its junction holds what its tilt moves, where as she hears its tube's hold stands. A knower whose saying is a share of its own (`beside`) is lent beside
         the contexts instead, by the junctions below the one level 1 lends what it expects by: one for each such knower and
         kind of state."""
         m = self.lv[0].m
         for i, kn in enumerate(self.knowers):
-            saying = kn.says() if m.port_sym else None
-            if saying is None:
+            said = kn.says() if m.port_sym else None
+            if said is None:
                 continue
             if getattr(kn, "beside", False):
-                mass = {p: saying[0](sym) for p, sym in enumerate(m.port_sym)}
+                mass = {p: said[0](sym) for p, sym in enumerate(m.port_sym)}
                 if any(mass.values()):
-                    m.lend(TOLD - 2 - i - len(self.knowers) * saying[1], mass)
+                    m.lend(TOLD - 2 - i - len(self.knowers) * said[1], mass)
             else:
-                m.tell(i + len(self.knowers) * saying[1], saying[0])
+                m.tell(i + len(self.knowers) * said[1], said[0], saying and getattr(kn, "hers", False))
 
     def hear(self, sym, k=0):
         self.moment([(self.here, sym)], k)
@@ -203,7 +231,7 @@ class Holarchy:
         a unit, those units the next moment of the level above."""
         here, L = self.here, self.lv[k]
         if k == 0:
-            self.writing = False
+            self.writing = self.say_began = False
         for p, sym in heard:
             self.enter(p)
             if k == 1:
@@ -225,6 +253,13 @@ class Holarchy:
             self.enter(p)
             if L.at and mx < L.held - (L.held >> 1):
                 cut.append((p, L.unit_of()))
+                if k == 0:                          # the unit's run, and every run it passed through, heard once more
+                    L.ended[L.at] += 1
+                    self.units += 1
+                    x = L.at
+                    while x:
+                        L.through[x] += 1
+                        x = L.parent[x]
                 L.at = 0
                 L.cuts += 1
         if cut and k + 1 < len(self.lv):
@@ -271,6 +306,8 @@ class Holarchy:
             g[1] = {}
         self.wrote = []
         self.ahead = {}
+        self.say_began = False
+        self.hold_class(None)
         self.kinds.path.reset_wave()
         for kn in self.knowers:
             kn.rest()
@@ -285,7 +322,14 @@ class Holarchy:
             return None
         if len(self.lv) > 1:
             self.lend_down()
-        self.tell()
+        if self.voiced and not self.say_began and len(self.lv) > 1 and len(self.hold.leaves) > 1 and self.hold.span:
+            t = self.hold                           # she begins to say: the class her prompt's units score best is held
+            recent = t.seq[self.prompt_at:] if self.prompt_at < len(t.seq) else t.seq[max(len(t.seq) - t.span, 0):]
+            self.say_began, self.said_units = True, 0
+            self.hold_class(t.begin(recent))
+        self.saying = True
+        self.tell(True)
+        self.saying = False
         said = m.step(None)
         most = m.most_flow
         for kn in self.knowers:
@@ -297,6 +341,14 @@ class Holarchy:
                 unit, L.at = L.unit_of(), 0
                 if k == 0 and len(self.lv) > 1:
                     self.lend_said(unit)
+                if k == 0 and self.said_class is not None:   # the unit she said is drawn from the class's bag, and at a
+                    self.said_drawn[unit] = self.said_drawn.get(unit, 0) + 1   # stretch's end the next class is dealt
+                    if unit in self.hold.leaves[self.said_class][0]:
+                        self.lay_unit(unit, self.hold.bag(self.said_class, unit, self.said_drawn[unit]))
+                    self.said_units += 1
+                    if self.said_units == self.hold.span:
+                        self.said_units = 0
+                        self.hold_class(self.hold.next(self.lv[1].m, self.said_class))
             L.at, L.held = L.node_past(L.at, sym), most
             if unit is None or k + 1 == len(self.lv):
                 break
@@ -308,6 +360,76 @@ class Holarchy:
             if self.expects and k == 0:
                 self.looked()
         return said
+
+    # ---- the class held, told to the letters as she says ---------------------------------------------------------------------
+    # Her writer from the top level down tilts level 1's mouth by the class held, and a unit so dealt is spelled blind. Her one
+    # writer says a letter a moment, so the class has to speak in letters: for each next letter, its chance under the class
+    # over its chance under the ground, counted over the units that go on from the run so far and, as often as the run is a
+    # whole unit, over the units that could begin. The class says which unit; the ground says where a unit ends, for her
+    # units are cut both ways (`them` and `them `) and a class that preferred one would glue her words. A unit's mass under
+    # the class is how often it was heard times its bag (Hold.bag), every unit in the bag's measure. It is told whole
+    # (Medium.tell): which class she holds as she says is hers to fix, and no guess for a tube to weigh.
+
+    def hold_class(self, c):
+        """Class c is held as she says (None: none): its paying units' masses laid on level 0's runs."""
+        self.said_class, self.said_drawn = c, {}
+        self.cw, self.cg, self.cwe, self.cge, self.cw_all, self.cg_all = {}, {}, {}, {}, 0, 0
+        if c is None:
+            return
+        self.rest_tilt = self.hold.bag(c, None, 0)
+        for u in sorted(self.hold.leaves[c][0]):
+            self.lay_unit(u, self.hold.bag(c, u, 0))
+
+    def lay_unit(self, u, bag):
+        """Unit u's mass under the class held, laid on its run and every run it passes through: how often it was heard times
+        its bag, with how often it was heard beside it."""
+        L = self.lv[0]
+        if u >= len(L.unit_node):
+            return
+        node = L.unit_node[u]
+        g = L.ended[node]
+        w = ((bag >> (FRACTION // 2)) * g) >> (FRACTION // 2)
+        was_w, was_g = self.cwe.get(node, 0), self.cge.get(node, 0)
+        self.cwe[node], self.cge[node] = w, g
+        self.cw_all, self.cg_all = self.cw_all + w - was_w, self.cg_all + g - was_g
+        while node:
+            self.cw[node], self.cg[node] = self.cw.get(node, 0) + w - was_w, self.cg.get(node, 0) + g - was_g
+            node = L.parent[node]
+
+    def voice(self):
+        """What the class held says of the next letter at her place, as she says: a tilt, to 2^-16. None while she hears."""
+        L, one = self.lv[0], 1 << FRACTION
+        if not self.saying or self.said_class is None or not self.units:
+            return None
+
+        def under(node, through):                   # the class's mass through a run: its paying units', and the rest's by the rest's tilt
+            return self.cw.get(node, 0) + ((self.rest_tilt * (through - self.cg.get(node, 0))) >> FRACTION)
+
+        def share(a, b):                            # a / b to 2^-16, the two moved down until b holds in half a span
+            down = max(b.bit_length() - PLACES // 2, 0)
+            return ((a >> down) << FRACTION) // ((b >> down) or 1)
+
+        whole = self.cw_all + ((self.rest_tilt * (self.units - self.cg_all)) >> FRACTION)
+        if not whole:
+            return None
+        begins = {sym: (share(L.through[ch], self.units), share(under(ch, L.through[ch]), whole))
+                  for sym, ch in L.child[0].items() if L.through[ch]}
+        at, ground, held = L.at, {}, {}
+        if not at:                                  # nothing of a unit said yet: a unit begins
+            ground, held = {sym: g for sym, (g, c) in begins.items()}, {sym: c for sym, (g, c) in begins.items()}
+        else:
+            runs, ends = L.through[at], L.ended[at]
+            on = (self.cw.get(at, 0) - self.cwe.get(at, 0)) + ((self.rest_tilt * ((runs - ends) - (self.cg.get(at, 0) - self.cge.get(at, 0)))) >> FRACTION)
+            for sym, (g, c) in begins.items():      # as often as the run is a whole unit, a unit begins
+                ground[sym], held[sym] = ends * g, ends * c
+            for sym, ch in L.child[at].items():     # and as often as it is not, it goes on: the ground says how often
+                if L.through[ch]:
+                    ground[sym] = ground.get(sym, 0) + (L.through[ch] << FRACTION)
+                    held[sym] = held.get(sym, 0) + ((runs - ends) * share(under(ch, L.through[ch]), on) if on else 0)
+        tilt = {sym: min((held[sym] << FRACTION) // g, 1 << (PLACES // 2)) for sym, g in ground.items() if g}
+        if not tilt:
+            return None
+        return (lambda sym: tilt.get(sym, one)), 0
 
     def tilted(self, m):
         """The level above's step when it writes with a class held: each port's drive tilted by what the class still expects of its
@@ -466,6 +588,32 @@ def voices():
         print(f"ahead prompt='{prompt}' said='{''.join(chr(c) for c in wrote)}'")
 
 
+def voiced():
+    """The two voices heard at two levels; then what she says from the bottom's wave after each voice's sentence, with the
+    class held telling the letters (Voice) and without: the letters, and how many of the voice's own sentences and of the
+    other's she says."""
+    text = two_voices()
+    for on in (False, True):
+        h = Holarchy(2)
+        h.voiced = on
+        if on:
+            h.knowers = [Voice(h)]
+        for ch in text:
+            h.hear(ord(ch))
+        for prompt, own, other in (("i fed my cat. ", " my ", " her "), ("she fed her cat. ", " her ", " my ")):
+            h.reset()
+            for ch in prompt:
+                h.hear(ord(ch))
+            wrote = []
+            while len(wrote) < 600:
+                y = h.say()
+                if y is None:
+                    break
+                wrote.append(y)
+            said = "".join(chr(c) for c in wrote)
+            print(f"voiced {'held' if on else 'plain'} prompt='{prompt}' own={said.count(own)} other={said.count(other)} class={h.said_class} said='{said[:200]}'")
+
+
 def kinded():
     """The two voices heard at two levels with level 1's units in kinds: the kinds she finds over her own units, what level 1
     spends on the units it knew with and without them, and what she says from the bottom's wave with both lendings."""
@@ -548,3 +696,4 @@ if __name__ == "__main__":
     voices()
     places()
     kinded()
+    voiced()

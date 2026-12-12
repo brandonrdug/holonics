@@ -279,7 +279,19 @@ the contexts count, says a share instead: its shares are lent as a junction besi
 ([`simplex_lend`](../src/simplex/simplex.h)) and its tube learns how much of the wave to hold. The rings are such a part. A
 figure's share of a pixel goes by the pixel before it and the one above, and the letters' contexts count the pixel before
 too, so a tilt multiplied onto their flow counts it twice: on 2,000 digits the rings' saying as a tilt spends 197 millibits
-a pixel, more than the rings alone (186), and as a share 176. She hears and writes through the
+a pixel, more than the rings alone (186), and as a share 176. (Sound's streams go the other way: a stretch's pitch told
+with its kind and its voice is another stream's state, which the pitch's own contexts do not have, and as tilts the three
+streams take 14.27 bits a stretch where as shares they take 14.85.) And a knower's state may be a guess as she hears:
+which class holds this stretch, whose voice this is. Its tube's hold is then how far the guess has been right. As she says,
+such a state is hers to fix, and its tilt is told whole ([`simplex_tell_whole`](../src/simplex/simplex.h)): the junction
+holds H = B / (τ_min + B) and the flow is f τ exactly. The class she holds says so to her letters
+([`holarchy_voice`](../src/holarchy/holarchy.h)): for each next letter, its chance under the class over its chance under
+the ground, over the units that go on from the run so far and, as often as the run is a whole unit, over those that could
+begin; the class says which unit and the ground says where a unit ends. With it her one writer holds "I" from a hundred
+words to the next by 0.29 to 0.43 over four samples (0.07 to 0.22 without it, from the same hearing; her writer from the
+top level down 0.26; the world 0.5) and her words are as whole as without. What is open is no guess when she hears, and
+the counters keep their tube: told whole she closes 182 of 240 open rows of code with none broken, sooner than the world's
+own text, which closes 156. She hears and writes through the
 same door, and she writes one bottom symbol a moment from the bottom's wave
 ([`holarchy_say`](../src/holarchy/holarchy.h)), every level moving on as when she hears: a unit dealt by the top level and
 spelled down can be weighed by nothing the bottom knows past its first letter. The counters and the steps are knowers of
