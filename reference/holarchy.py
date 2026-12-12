@@ -46,6 +46,80 @@ class Voice:
         pass
 
 
+class Saying:
+    """A saying laid on level 0's runs: what a level above knows of the next unit, a tilt for each unit it names and one for every
+    other, said of the next letter. With w(u) a weight for each unit and D(r, x) the units below run r's child by letter x, the
+    next letter's tilt is the mean tilt over D(r, x), weighed by w, over the mean over the units that go on from r; and, as often
+    as r is itself a whole unit, the same over the units that could begin, over the mean over all. Along a unit's letters the
+    factors telescope to its tilt over the mean: the whole tilt is delivered for any weights, and the weights decide where along
+    the unit it lands. Each run of level 0 a unit laid passes through holds the masses (w tilt), weights and counts of the units
+    laid through it and of the unit it is; every other unit is weighed by its count and worth `rest`. Three calls: clear, lay,
+    says."""
+
+    def __init__(self, rest=0):
+        self.clear(rest)
+
+    def clear(self, rest):
+        self.through, self.own, self.all, self.rest = {}, {}, [0, 0, 0], rest   # by run: [mass, weight, count]
+
+    def lay(self, L, u, tilt, weight=None):
+        """Unit u laid, or laid again, with its tilt (to 2^-16) and its weight (None: its count)."""
+        if u >= len(L.unit_node):
+            return
+        node = L.unit_node[u]
+        g = L.ended[node]
+        w = g if weight is None else weight
+        now = [((tilt >> (FRACTION // 2)) * w) >> (FRACTION // 2), w, g]
+        was = self.own.get(node, [0, 0, 0])
+        self.own[node] = now
+        self.all = [a + n - o for a, n, o in zip(self.all, now, was)]
+        while node:
+            t = self.through.get(node, [0, 0, 0])
+            self.through[node] = [a + n - o for a, n, o in zip(t, now, was)]
+            node = L.parent[node]
+
+    def weight(self, L, node):                  # the units' weight through a run: those laid as laid, the rest by their counts
+        t = self.through.get(node, [0, 0, 0])
+        return L.through[node] - t[2] + t[1]
+
+    def mass(self, L, node):                    # and their mass, the rest's by the rest's tilt
+        t = self.through.get(node, [0, 0, 0])
+        return t[0] + ((self.rest * (L.through[node] - t[2])) >> FRACTION)
+
+    def says(self, L, units):
+        """What it says of the next letter where level 0's run stands: a tilt to 2^-16 for each, None for nothing."""
+        one = 1 << FRACTION
+        ground = units - self.all[2] + self.all[1]
+        whole = self.all[0] + ((self.rest * (units - self.all[2])) >> FRACTION)
+        if not whole or not ground:
+            return None
+
+        def share(a, b):                            # a / b to 2^-16, the two moved down until b holds in half a span
+            down = max(b.bit_length() - PLACES // 2, 0)
+            return ((a >> down) << FRACTION) // ((b >> down) or 1)
+
+        begins = {sym: (share(self.weight(L, ch), ground), share(self.mass(L, ch), whole))
+                  for sym, ch in L.child[0].items() if self.weight(L, ch)}
+        at, ground_, held = L.at, {}, {}
+        if not at:                                  # nothing of a unit said yet: a unit begins
+            ground_, held = {sym: g for sym, (g, c) in begins.items()}, {sym: c for sym, (g, c) in begins.items()}
+        else:
+            t, own = self.through.get(at, [0, 0, 0]), self.own.get(at, [0, 0, 0])
+            runs, ends = self.weight(L, at), L.ended[at] - own[2] + own[1]
+            on = (t[0] - own[0]) + ((self.rest * ((L.through[at] - L.ended[at]) - (t[2] - own[2]))) >> FRACTION)
+            for sym, (g, c) in begins.items():      # as often as the run is a whole unit, a unit begins
+                ground_[sym], held[sym] = ends * g, ends * c
+            for sym, ch in L.child[at].items():     # and as often as it is not, it goes on: the ground says how often
+                b = self.weight(L, ch)
+                if b:
+                    ground_[sym] = ground_.get(sym, 0) + (b << FRACTION)
+                    held[sym] = held.get(sym, 0) + ((runs - ends) * share(self.mass(L, ch), on) if on else 0)
+        tilt = {sym: min((held[sym] << FRACTION) // g, 1 << (PLACES // 2)) for sym, g in ground_.items() if g}
+        if not tilt:
+            return None
+        return lambda sym: tilt.get(sym, one)
+
+
 class Level:
     def __init__(self):
         self.m = Medium()
@@ -94,7 +168,7 @@ class Holarchy:
         self.units = 0                              # the units level 0 has cut, at every place
         self.voiced, self.saying, self.say_began = False, False, False   # the class held says to the letters as she says (Voice)
         self.said_class, self.said_units, self.said_drawn = None, 0, {}
-        self.cw, self.cg, self.cwe, self.cge, self.cw_all, self.cg_all, self.rest_tilt = {}, {}, {}, {}, 0, 0, 0
+        self.said = Saying()                        # the class held's paying units, laid with their bags (Saying)
         self.wrote = []                             # while she says: the units since the prompt began, heard and then her own
         self.wrote_from, self.wrote_in = 0, []      # where her own begin; for each, the lendings that took it (a binary place each)
         self.kinded, self.kinds = False, Kinds()    # level 1's units have kinds, lent to its wave as a second path (kinded_on)
@@ -361,7 +435,7 @@ class Holarchy:
                 if k == 0 and self.said_class is not None:   # the unit she said is drawn from the class's bag, and at a
                     self.said_drawn[unit] = self.said_drawn.get(unit, 0) + 1   # stretch's end the next class is dealt
                     if unit in self.hold.leaves[self.said_class][0]:
-                        self.lay_unit(unit, self.hold.bag(self.said_class, unit, self.said_drawn[unit]))
+                        self.said.lay(self.lv[0], unit, self.hold.bag(self.said_class, unit, self.said_drawn[unit]))
                     self.said_units += 1
                     if self.said_units == self.hold.span:
                         self.said_units = 0
@@ -388,65 +462,20 @@ class Holarchy:
     # (Medium.tell): which class she holds as she says is hers to fix, and no guess for a tube to weigh.
 
     def hold_class(self, c):
-        """Class c is held as she says (None: none): its paying units' masses laid on level 0's runs."""
+        """Class c is held as she says (None: none): its paying units laid on level 0's runs with their bags, by their counts."""
         self.said_class, self.said_drawn = c, {}
-        self.cw, self.cg, self.cwe, self.cge, self.cw_all, self.cg_all = {}, {}, {}, {}, 0, 0
+        self.said.clear(0 if c is None else self.hold.bag(c, None, 0))
         if c is None:
             return
-        self.rest_tilt = self.hold.bag(c, None, 0)
         for u in sorted(self.hold.leaves[c][0]):
-            self.lay_unit(u, self.hold.bag(c, u, 0))
-
-    def lay_unit(self, u, bag):
-        """Unit u's mass under the class held, laid on its run and every run it passes through: how often it was heard times
-        its bag, with how often it was heard beside it."""
-        L = self.lv[0]
-        if u >= len(L.unit_node):
-            return
-        node = L.unit_node[u]
-        g = L.ended[node]
-        w = ((bag >> (FRACTION // 2)) * g) >> (FRACTION // 2)
-        was_w, was_g = self.cwe.get(node, 0), self.cge.get(node, 0)
-        self.cwe[node], self.cge[node] = w, g
-        self.cw_all, self.cg_all = self.cw_all + w - was_w, self.cg_all + g - was_g
-        while node:
-            self.cw[node], self.cg[node] = self.cw.get(node, 0) + w - was_w, self.cg.get(node, 0) + g - was_g
-            node = L.parent[node]
+            self.said.lay(self.lv[0], u, self.hold.bag(c, u, 0))
 
     def voice(self):
         """What the class held says of the next letter at her place, as she says: a tilt, to 2^-16. None while she hears."""
-        L, one = self.lv[0], 1 << FRACTION
         if not self.saying or self.said_class is None or not self.units:
             return None
-
-        def under(node, through):                   # the class's mass through a run: its paying units', and the rest's by the rest's tilt
-            return self.cw.get(node, 0) + ((self.rest_tilt * (through - self.cg.get(node, 0))) >> FRACTION)
-
-        def share(a, b):                            # a / b to 2^-16, the two moved down until b holds in half a span
-            down = max(b.bit_length() - PLACES // 2, 0)
-            return ((a >> down) << FRACTION) // ((b >> down) or 1)
-
-        whole = self.cw_all + ((self.rest_tilt * (self.units - self.cg_all)) >> FRACTION)
-        if not whole:
-            return None
-        begins = {sym: (share(L.through[ch], self.units), share(under(ch, L.through[ch]), whole))
-                  for sym, ch in L.child[0].items() if L.through[ch]}
-        at, ground, held = L.at, {}, {}
-        if not at:                                  # nothing of a unit said yet: a unit begins
-            ground, held = {sym: g for sym, (g, c) in begins.items()}, {sym: c for sym, (g, c) in begins.items()}
-        else:
-            runs, ends = L.through[at], L.ended[at]
-            on = (self.cw.get(at, 0) - self.cwe.get(at, 0)) + ((self.rest_tilt * ((runs - ends) - (self.cg.get(at, 0) - self.cge.get(at, 0)))) >> FRACTION)
-            for sym, (g, c) in begins.items():      # as often as the run is a whole unit, a unit begins
-                ground[sym], held[sym] = ends * g, ends * c
-            for sym, ch in L.child[at].items():     # and as often as it is not, it goes on: the ground says how often
-                if L.through[ch]:
-                    ground[sym] = ground.get(sym, 0) + (L.through[ch] << FRACTION)
-                    held[sym] = held.get(sym, 0) + ((runs - ends) * share(under(ch, L.through[ch]), on) if on else 0)
-        tilt = {sym: min((held[sym] << FRACTION) // g, 1 << (PLACES // 2)) for sym, g in ground.items() if g}
-        if not tilt:
-            return None
-        return (lambda sym: tilt.get(sym, one)), 0
+        said = self.said.says(self.lv[0], self.units)
+        return None if said is None else (said, 0)
 
     def tilted(self, m):
         """The level above's step when it writes with a class held: each port's drive tilted by what the class still expects of its
