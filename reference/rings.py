@@ -558,17 +558,19 @@ class Steps:
 
     A try is kept when what it foretold, each label the places it takes to say one of the labels heard, is more than its
     name, and no two labels heard stand at one place; it ends when its equations pass the binary places of what she has
-    heard, squared, or two labels come to stand at one place. A kind is tried as a rest while what is heard between two of
-    it stays within those places squared, and a stretch longer than the places is passed over. A kind heard twice in one
-    stretch is no reveal of that rest; and a rest and a reveal are tried no more once their stretches pass the places squared
-    with no try of theirs having foretold more than the places. A kept try says what comes next: the label at the history's place, one heard or, where
+    heard, squared, or two labels come to stand at one place. A stretch longer than the places is passed over, and what is
+    heard past the places squared since a kind is no stretch of it. A rest and a reveal learn from a stretch only inside a
+    run: where more of the rest's stretches in a row than the places have each held the reveal exactly once. A school is such
+    a run and a text is not, so nearly nothing is tried in prose and code, and what a pair learned in a school is kept when
+    the school gives way to a text. A rest and a reveal are tried no more once their stretches pass the places squared with
+    no living try of theirs kept or having foretold more than the places. A kept try says what comes next: the label at the history's place, one heard or, where
     labels are read by their places, one built from the kinds heard at each place of a label of each length."""
 
     def __init__(self, kinds):
         self.kinds, self.heard = kinds, 0
         self.count = [0] * kinds
         self.since = [None] * kinds
-        self.rest_dead = [False] * kinds
+        self.turns = [0] * kinds           # by rest kind: how many stretches of it have ended, of any length
         self.pairs = {}                    # (rest, reveal) -> the stretches heard, each once, and how many of its tries live
         self.tries, self.kept = {}, []     # by (rest, reveal, mark, how the label is read); the kept ones in the order kept
         self.line = []
@@ -657,9 +659,13 @@ class Steps:
         if len(t["rows"]) > bound * bound or (t["kept_at"] and not self.sound(t, lam)):
             t["dead"] = True
 
+    def foretelling(self, z, r, bound):
+        """Whether a living try of the rest and the reveal is kept, or has foretold more than the places."""
+        return any(not t["dead"] and (t["kept_at"] or t["foretold"] > bound) for key, t in self.tries.items() if key[0] == z and key[1] == r)
+
     def ends(self, z, r):
         """A rest and a reveal are tried no more: their tries end."""
-        pair = self.pairs.setdefault((z, r), {"heard": set(), "tries": 0, "live": 0, "dead": False})
+        pair = self.pairs.setdefault((z, r), {"heard": set(), "tries": 0, "live": 0, "dead": False, "clean": 0, "last": 0})
         pair["dead"], pair["live"], pair["heard"] = True, 0, set()
         for key, t in self.tries.items():
             if key[0] == z and key[1] == r:
@@ -667,22 +673,28 @@ class Steps:
 
     def stretch(self, z, seg):
         K, firsts, bound = self.kinds, {}, self.heard.bit_length()
+        self.turns[z] += 1
         if len(seg) > bound:
             return                                         # a stretch longer than the places is passed over
         for i, r in enumerate(seg):
             firsts.setdefault(r, i)
         order = sorted(firsts.items(), key=lambda ri: ri[1])
         for r, i in order:
-            if seg.count(r) > 1:
-                self.ends(z, r)                            # a kind heard twice in a stretch is no reveal of that rest
-        for r, i in order:
-            pair = self.pairs.setdefault((z, r), {"heard": set(), "tries": 0, "live": 0, "dead": False})
+            pair = self.pairs.setdefault((z, r), {"heard": set(), "tries": 0, "live": 0, "dead": False, "clean": 0, "last": 0})
             if pair["dead"] or (pair["tries"] and not pair["live"]):
                 continue                                   # a pair whose tries have all died is tried no more
+            if seg.count(r) > 1:
+                pair["clean"] = 0                          # a kind heard twice in a stretch is no reveal of that rest here
+                continue
+            pair["clean"] = pair["clean"] + 1 if pair["last"] + 1 == self.turns[z] else 1
+            pair["last"] = self.turns[z]
+            if pair["clean"] <= bound:
+                continue                                   # nor is it where fewer of the rest's stretches in a row than the
+                                                           # places have each held it once: a school is such a run, a text is not
             if (tuple(seg), i) in pair["heard"]:
                 continue                                   # a stretch heard before says nothing new, and her contexts know it too
             pair["heard"].add((tuple(seg), i))
-            if len(pair["heard"]) > bound * bound and all(t["dead"] or t["foretold"] <= bound for key, t in self.tries.items() if key[0] == z and key[1] == r):
+            if len(pair["heard"]) > bound * bound and not self.foretelling(z, r, bound):
                 self.ends(z, r)                            # past the places squared in stretches, and no try of theirs foretelling
                 continue
             label, lams = tuple(seg[i + 1:]), [WHOLE, PLACED]
@@ -728,7 +740,7 @@ class Steps:
         if len(self.line) > bound + bound:
             del self.line[:len(self.line) - bound - bound]
         for z in range(K):
-            if self.rest_dead[z] or not self.count[z]:
+            if not self.count[z]:
                 continue
             if z == sym:
                 if self.since[z]:
@@ -737,12 +749,8 @@ class Steps:
             elif self.since[z] is not None:
                 self.since[z].append(sym)
                 if len(self.since[z]) > bound * bound:
-                    self.since[z] = None
-                    if self.count[z] >= bound * bound:
-                        self.rest_dead[z] = True
-                        for r in range(K):
-                            if (z, r) in self.pairs:
-                                self.ends(z, r)
+                    self.since[z] = None                   # a gap past the places squared is no stretch of any pair's
+                    self.turns[z] += 1
         self.kept = [key for key in self.kept if not self.tries[key]["dead"]]
         if self.heard & (self.heard - 1):
             return
@@ -764,6 +772,9 @@ class Steps:
         kinds heard at each place of a label of each length. None where there is none."""
         t, lam, bound = self.tries[key], key[3], self.heard.bit_length()
         left = self.reduced(t, history)
+        held = set(col for pivot, row in t["rows"] for col, val in row)
+        if any(col[1] < 2 and col not in held for col in left):
+            return None                                    # a kind at a place none of its equations held: no label's steps are its
         for label in t["labels"]:
             if not self.reduced(t, self.less(left, self.label(t, lam, label))):
                 return label
@@ -929,6 +940,28 @@ def schooled_both(reps):
     return out, said, held
 
 
+def beside(reps):
+    """The school of sums and differences in six digits said beside a text that is no school. Before each round of the school
+    come letters (10 to 13) with no rest among them for longer than the places squared, then lines of a text: one in three
+    holds the equals twice (a letter, an equals, a letter, an equals, a letter), the others once."""
+    seq, said, held = schooled_both(reps)
+    rounds, line = [[]], 0
+    for y in seq:                                   # a round is every pair said once of each sign: twice the pairs, in lines
+        rounds[-1].append(y)
+        if y == 8:
+            line += 1
+            if line % (2 * len(said)) == 0 and len(rounds) < reps:
+                rounds.append([])
+    out = []
+    for r, school in enumerate(rounds):
+        out += [10 + (ones(i) + r) % 4 for i in range(600)] + [8]
+        for i in range(24):
+            a, b, c = 10 + ones(i + r) % 4, 10 + ones(3 * i + r) % 4, 10 + ones(5 * i + 1) % 4
+            out += [a, 7, b, 7, c, 8] if i % 3 == 0 else [a, 7, b, 8]
+        out += school
+    return out, said, held
+
+
 def strayed(n):
     """The nested stream with strays: past every thousand symbols an opener that is never closed, and past every fourth
     thousand a closer with nothing of its own to close. With each symbol, whether the stream's own brackets are all closed."""
@@ -1075,6 +1108,16 @@ def main():
             want = lambda a, b: ([a + b] if a + b < 6 else [1, a + b - 6]) if op == 6 else ([a - b] if a >= b else [9, b - a])  # noqa: E731
             right.append(sum(spoken(h, (a, op, b, 7), 8, len(want(a, b)) + 1) == want(a, b) for a, b in pairs))
     print("known levels=2 wrote plus said=%d/%d unsaid=%d/%d minus said=%d/%d unsaid=%d/%d" % (right[0], len(said), right[1], len(held), right[2], len(said), right[3], len(held)))
+    s = Steps(14)   # the same school beside a text that is no school: gaps with no rest, lines that hold the equals twice
+    seq, said, held = beside(40)
+    for y in seq:
+        s.hear(y)
+    print("steps beside heard=%d tried=%d dead=%d kept=%s" % (s.heard, len(s.tries), sum(1 for t in s.tries.values() if t["dead"]), show(s, 14)))
+    right = []
+    for op in (6, 9):
+        for pairs in (said, held):
+            right.append(sum(asked(s, (a, op, b, 7), 8, 4) == (([a + b] if a + b < 6 else [1, a + b - 6]) if op == 6 else ([a - b] if a >= b else [9, b - a])) for a, b in pairs))
+    print("steps beside wrote plus said=%d/%d unsaid=%d/%d minus said=%d/%d unsaid=%d/%d" % (right[0], len(said), right[1], len(held), right[2], len(said), right[3], len(held)))
     s = Steps(9)
     seq, said, unsaid = schooled_places(36, 7)
     for y in seq:

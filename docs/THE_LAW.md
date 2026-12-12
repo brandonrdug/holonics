@@ -187,10 +187,22 @@ after the mark is worth what it is before it, under the minus the same the other
 primes for its directions; she writes all 16 unsaid sums, all 16 unsaid differences and the 4 unsaid products of 12 whose
 answer she has heard. Of the sums of numbers below 100 she hears 335 of the 10,000 and writes 199 of 200 unsaid ones, 108
 of them with an answer she never heard; with differences in the same world, 144 of 200 of those. Her letters alone write
-none of any of the unsaid. All of it is a school. The search over kinds is bounded so that it ends quickly in prose: a rest
-ends at its first gap longer than the places squared, and a pair at the first stretch that holds its second kind twice. So
-it ends as quickly where a school lies beside prose and code: in such a world no try is kept. The bound has to become a
-cost, a try kept by what it foretold less what it got wrong. And a product of longer numbers is not a step along a line.
+none of any of the unsaid.
+
+The search has to be quick in prose, and it must not end where a school lies beside prose and code. It used to end a rest
+at its first gap longer than the places squared and a pair at its first stretch that held its second kind twice; so in one
+world of prose, code and a school no try was kept, and she wrote none of 200 unsaid sums. Now a pair of a rest and a second
+kind learns from a stretch only inside a run: where more of the rest's stretches in a row than the places have each held
+the second kind exactly once. A school is such a run and a text almost never is. So nearly nothing is tried in a text (483
+tries over 2 MB of code, where ending each pair as soon as it did not fit tried 379,806), a pair keeps what it learned
+when the school gives way to the text, and what is heard past the places squared since a kind is no stretch and ends
+nothing. A kept try asked about a line that is none of its own, one that holds a kind at a place none of its equations
+held, says nothing without a search: no label's steps can be that history's. In the school beside a text of the reference
+she writes all 6 unsaid sums and all 6 unsaid differences, where the old law wrote none; in the one world of 8 MB of
+prose, 2 MB of code and the school, 199 of 200 unsaid sums and 144 of 200 unsaid differences, as in the school alone.
+What a run costs is the first lines of each, as many as the places, and a convention whose lines lie singly among a text
+is not found. One wrong label still ends a kept try: that bound has yet to become a cost, a try kept by what it foretold
+less what it got wrong. And a product of longer numbers is not a step along a line.
 
 **Kinds.** A context has to be heard itself to say anything, so the medium has no nearness between contexts: after "the
 alpha sat", "the beta sat" and "the alpha jumps" it gives "jumps" nothing after "the beta". A kind
@@ -236,10 +248,9 @@ the letters. At two levels, where neither worked before: in the school of sums a
 to hold all of the wave by itself, for they were right each time they spoke as she heard; of 240 lines of unheard code cut
 where brackets are open she closes 146 within the world's length and closes a wrong bracket once, and at one level 150 and
 2 (the tilt at the mouth at one level 144 and 0, her letters alone 92 and 11, the world's own continuation 156 and 0). In
-one world of prose, code and the school together she closes 130 and breaks 1, where her writer from the top level down
-closes 57 and breaks 9; and
-there the steps keep no try at all, for their search ends a rest or a pair of kinds at the first stretch that does not fit
-(below). As she writes from the bottom, level 1's lendings move on with her own units, each taking one only where it holds
+one world of prose, code and the school together she closes 141 and breaks 2 (her writer from the top level down closed 57
+and broke 9), and writes 199 of 200 unsaid sums and 144 of 200 unsaid differences as in the school alone, since the steps
+learn only inside a run (below). As she writes from the bottom, level 1's lendings move on with her own units, each taking one only where it holds
 none that begins so (taking every one, a unit she wrote was lent the more for it and written again). Her prose so, 100,000
 letters after 32 MB: a word tells the next by 412 millibits (the world 267, her writer from the top down 785), and her
 rarer words come back within a hundred words 353 times in 1,000 against 30 reordered (the world 503 to 51, top down 69 to

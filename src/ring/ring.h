@@ -217,10 +217,12 @@ void counters_tilts(const Counters *c, size_t *tilt);
  *
  * A try is kept when what it foretold, each label the places it takes to say one of the labels heard, is more than its name, and
  * no two labels heard stand at one place; it ends when its equations pass the binary places of what she has heard, squared, or
- * two labels come to stand at one place. A kind is tried as a rest while what is heard between two of it stays within those
- * places squared, and a stretch longer than the places is passed over. A kind heard twice in one stretch is no reveal of that
- * rest; and a rest and a reveal are tried no more once their stretches pass the places squared with no try of theirs having
- * foretold more than the places. A kept try says what comes next: the label at the history's place, one heard or, where labels are read by their
+ * two labels come to stand at one place. A stretch longer than the places is passed over, and what is heard past the places
+ * squared since a kind is no stretch of it. A rest and a reveal learn from a stretch only inside a run: where more of the rest's
+ * stretches in a row than the places have each held the reveal exactly once. A school is such a run and a text is not, so
+ * nearly nothing is tried in prose and code, and what a pair learned in a school is kept when the school gives way to a text.
+ * A rest and a reveal are tried no more once their stretches pass the places squared with no living try of theirs kept or
+ * having foretold more than the places. A kept try says what comes next: the label at the history's place, one heard or, where labels are read by their
  * places, one built from the kinds heard at each place of a label of each length. It has never been wrong, for one wrong label
  * ends it, so what it says is written outright. Twin: a weighted automaton over the integers; a linear code's syndrome, by
  * elimination over a prime field. */
@@ -259,13 +261,16 @@ typedef struct {
     size_t n_passages, passages_cap;
     size_t *tries, n_tries, tries_cap, live; /* a rest and a reveal's tries, by mark and then by how the label is read; how many live */
     bool dead;                               /* tried no more */
+    size_t clean, last;                      /* how many of the rest's stretches in a row have each held the reveal once, and the
+                                              * last that did: the pair learns only past as many as the places */
 } Reveals;
 
 typedef struct {
     size_t kinds, heard;
     size_t *count;                        /* how often each kind was heard */
     size_t **since, *since_n, *since_cap; /* by rest kind: what was heard since the last of it */
-    bool *open, *rest_dead;               /* open: a stretch is running (not before the first of the kind, nor past the bound) */
+    size_t *turns;                        /* and how many stretches of it have ended, of any length */
+    bool *open;                           /* a stretch is running (not before the first of the kind, nor past the bound) */
     Try *tries;
     size_t n_tries, tries_cap, n_dead;
     Reveals *pair;                     /* by (rest, reveal) */

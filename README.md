@@ -87,7 +87,15 @@ This section is the one place the state is kept; it is rewritten in place.
   foretold. Every octet a kind and nothing told: of the sums of numbers below 100 she hears 335 of the 10,000 and writes
   199 of 200 unsaid ones, 108 of them with an answer she never heard; with differences in the same world 144 of 200 of
   those; of one-digit products the 4 unsaid of 12 whose answer she has heard. A product of longer numbers is not a step
-  along a line.
+  along a line. Beside prose and code the steps used to keep no try, for a pair of kinds ended at its first line that
+  did not fit, and in one world of 8 MB of prose, 2 MB of code and the school she wrote 0 of 200 unsaid sums. Now a pair
+  learns only inside a run, where more of its rest's stretches in a row than the places have each held its second kind
+  exactly once, which a school is and a text is not; and a kept try refuses without a search a line that holds a kind
+  where none of its equations did. In that one world she writes 199 of 200 unsaid sums and 144 of 200 unsaid differences,
+  as in the school alone, and the panel's own two-digit sums and carries, 8 of 8 each (1 and 0 before); open brackets
+  there, 141 closed and 2 broken (130 and 1). It hears that world in 239 seconds, and code alone with 483 tries where
+  ending pairs tried 379,806. A convention whose lines lie singly among a text is not found, and one wrong label still
+  ends a kept try.
 - **One door** ([`simplex_tell`](src/simplex/simplex.h)). A ring's phase, a figure, a hold's class, the word of what is open
   and the place of a sum are one kind of part: a state the symbols act on (turned, held, stepped, opened and closed) with a
   table of what followed it, saying its share of each symbol over its share after any state. Each had a door of its own
