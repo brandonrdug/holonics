@@ -214,12 +214,29 @@ static size_t *schooled_places(size_t top, size_t one_in, size_t *len, size_t *n
     return out;
 }
 
+/* Sums and products of numbers below `top` in six digits: a line is a number, a plus (6) or a times (9), a number, an equals (7),
+ * the answer and a rest (8). One pair in `one_in` is said of each, the sums and then the products. */
+static size_t *schooled_times(size_t top, size_t one_in, size_t *len, size_t *n_said) {
+    size_t m = 0, *out = malloc(top * top * 40 * sizeof *out);
+    *n_said = 0;
+    for (size_t way = 0; way < 2; way++)
+        for (size_t a = 0; a < top; a++)
+            for (size_t b = 0; b < top; b++) {
+                if (!said_place(a, b, one_in)) continue;
+                m += six(a, out + m), out[m++] = way ? 9 : 6, m += six(b, out + m), out[m++] = 7, m += six(way ? a * b : a + b, out + m), out[m++] = 8;
+                *n_said += !way;
+            }
+    *len = m;
+    return out;
+}
+
 static void steps_kept(const Steps *st) { /* the tries kept, with no line end */
     for (size_t k = 0; k < st->n_kept; k++) {
         const Try *t = &st->tries[st->kept[k]];
         printf("%s%zu-%zu", k ? "," : "", t->rest, t->reveal);
         if (t->mark < st->kinds) printf("-%zu", t->mark);
         if (t->read == READ_PLACED) printf(":places");
+        if (t->read == READ_PRODUCT) printf(":product");
         if (t->read >= READ_TURNED) printf(":turn%zu", t->read - READ_TURNED);
         printf("@%zu(labels=%zu equations=%zu foretold=%zu)", t->kept_at, t->n_labels, t->n_rows, t->foretold);
     }
@@ -243,10 +260,10 @@ static void worths(const Steps *st, size_t kept, size_t segment, bool back) {
 
 /* A prompt followed from rest, then what the kept tries say until they say the rest or nothing; true where it is the answer. */
 static bool asked(Steps *st, const size_t *prompt, size_t n, const size_t *answer, size_t n_answer) {
-    size_t wrote[8], n_wrote = 0;
+    size_t wrote[32], n_wrote = 0;
     steps_rest(st);
     for (size_t i = 0; i < n; i++) steps_follow(st, prompt[i]);
-    while (n_wrote < n_answer + 1 && n_wrote < 8) {
+    while (n_wrote < n_answer + 1 && n_wrote < sizeof wrote / sizeof *wrote) {
         size_t y = steps_said(st);
         if (y == NONE || y == 8) break;
         wrote[n_wrote++] = y, steps_follow(st, y);
@@ -289,7 +306,7 @@ static void counters_word(const Counters *c, bool octets) { /* the word's letter
         else printf("%s%zu-%zu", j ? "," : "", a, b);
     }
     printf(" let_go=%zu taken_back=%zu seen_through=%zu alone=%zu open=%zu let_go_at=", c->let_go, c->taken_back, c->seen_through, c->alone,
-           c->n_word);
+           c->place[c->here].n_word);
     for (size_t j = 0; j < c->n_letters; j++) printf("%s%zu", j ? "," : "", c->letter[j].let_go_at);
 }
 
@@ -781,7 +798,6 @@ int main(int argc, char **argv) {
     for (size_t t = 0; t < 6; t++) printf("%s%zu", t ? "," : "", apart_from[t]);
     printf("\n");
     holarchy_free(&sees), rings_free(&r), simplex_free(&mouth), counters_free(&opens), free(text), free(seq);
-    card_close(card);
     Counters c;
     size_t *code = nested(8000), tilt[8]; /* short of a doubling, so the tables hold what was counted since the last */
     counters_init(&c, 8);
@@ -803,7 +819,7 @@ int main(int argc, char **argv) {
     counters_init(&c, 8);
     for (size_t i = 0; i < len; i++) { /* how often the word is empty when the stream's own brackets are all closed, and only then */
         counters_hear(&c, code[i]);
-        if (c.n_letters) both++, agree += bare[i] == !c.n_word;
+        if (c.n_letters) both++, agree += bare[i] == !c.place[c.here].n_word;
     }
     counters_word(&c, false), printf(" agree=%zu/%zu\n", agree, both);
     counters_free(&c), free(code), free(bare);
@@ -860,6 +876,34 @@ int main(int argc, char **argv) {
                     if (kept_back(a, b) == held) right[(op == 9) * 2 + held] += spoken_one(&h, a, op, b);
     printf("known levels=2 wrote plus said=%zu/%zu unsaid=%zu/%zu minus said=%zu/%zu unsaid=%zu/%zu\n", right[0], pairs[0], right[1], pairs[1], right[2],
            pairs[0], right[3], pairs[1]);
+    holarchy_free(&h), counters_free(&known), steps_free(&st);
+    /* The same school heard as four places of one world at once, a quarter each: the knowers have a place each, each place's tell
+     * its wave and hear its symbol, the places in order, and what they learn is one. She writes from the first place. */
+    holarchy_init(&h, 2), counters_init(&known, 10), steps_init(&st, 10);
+    holarchy_know(&h, counters_knower(&known)), holarchy_know(&h, steps_knower(&st));
+    if (card) holarchy_lay(&h, card); /* with a card, the medium hears the four places there and the knowers' tilts are told there */
+    for (size_t t = 0, most = len - 3 * len / 4; t < most; t++) {
+        size_t place[4], sym[4], m = 0;
+        for (size_t q = 0; q < 4; q++)
+            if (q * len / 4 + t < (q + 1) * len / 4) place[m] = q, sym[m++] = code[q * len / 4 + t];
+        holarchy_moment(&h, m, place, sym);
+    }
+    if (card) holarchy_lay(&h, NULL);
+    printf("known places=4 kept="), steps_kept(&st), printf(" tubes=");
+    for (size_t j = SIMPLEX_TOLD, any = 0; j < h.lv[0].m.n_lent_tubes; j++)
+        for (size_t c = 0; c <= SPAN_PLACES; c++) {
+            const Tube *tb = &h.lv[0].m.lent_tubes[j][c];
+            if (tb->carried + tb->missed) printf("%s%zu:%zu:%zu-%zu", any++ ? "," : "", j - SIMPLEX_TOLD, c, tb->carried >> 16, tb->missed >> 16);
+        }
+    printf("\n");
+    right[0] = right[1] = right[2] = right[3] = 0;
+    for (size_t op = 6; op <= 9; op += 3)
+        for (size_t held = 0; held < 2; held++)
+            for (size_t a = 0; a < 6; a++)
+                for (size_t b = 0; b < 6; b++)
+                    if (kept_back(a, b) == held) right[(op == 9) * 2 + held] += spoken_one(&h, a, op, b);
+    printf("known places=4 wrote plus said=%zu/%zu unsaid=%zu/%zu minus said=%zu/%zu unsaid=%zu/%zu\n", right[0], pairs[0], right[1], pairs[1], right[2],
+           pairs[0], right[3], pairs[1]);
     holarchy_free(&h), counters_free(&known), steps_free(&st), free(code);
     steps_init(&st, 14); /* the same school beside a text that is no school: gaps with no rest, lines that hold the equals twice */
     code = beside(40, &len);
@@ -894,6 +938,32 @@ int main(int argc, char **argv) {
             picked++, new_answers += !heard_it, got += asked(&st, prompt, n, answer, n_answer);
         }
     printf("steps places wrote unsaid=%zu/%zu (answers never heard: %zu)\n", got, picked, new_answers);
+    got = 0; /* sums of twelve places never told: past the third place each worth is the first's moved left by the base */
+    for (size_t i = 0; i < 16; i++) {
+        size_t a = 1, b = 1, top = 1, prompt[32], answer[16];
+        for (size_t q = 0; q < 12; q++) top *= 6;
+        for (size_t q = 0; q < 12 + i; q++) a = a * 7 % top, b = b * 11 % top;
+        size_t n = six(a, prompt), n_answer = six(a + b, answer);
+        prompt[n++] = 6, n += six(b, prompt + n), prompt[n++] = 7;
+        got += asked(&st, prompt, n, answer, n_answer);
+    }
+    printf("steps places wrote twelve places=%zu/16\n", got);
     steps_free(&st), free(code);
+    /* Products of two places by two never told: the mark 9 read as a product of the worths the kept sum gives, on the ring. */
+    steps_init(&st, 10);
+    code = schooled_times(36, 7, &len, &n_said);
+    for (size_t i = 0; i < len; i++) steps_hear(&st, code[i]);
+    printf("steps times heard=%zu said=%zu tried=%zu dead=%zu kept=", st.heard, n_said, st.n_tries, st.n_dead);
+    steps_kept(&st), printf("\n");
+    got = picked = 0;
+    for (size_t a = 6, at = 0; a < 36; a++)
+        for (size_t b = 6; b < 36; b++) {
+            if (said_place(a, b, 7) || at++ % 7 || picked == 40) continue;
+            size_t prompt[8], answer[8], n = six(a, prompt), n_answer = six(a * b, answer);
+            prompt[n++] = 9, n += six(b, prompt + n), prompt[n++] = 7;
+            picked++, got += asked(&st, prompt, n, answer, n_answer);
+        }
+    printf("steps times wrote unsaid=%zu/%zu\n", got, picked);
+    steps_free(&st), free(code), card_close(card);
     return 0;
 }

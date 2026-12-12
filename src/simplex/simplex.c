@@ -430,7 +430,7 @@ void simplex_free(Simplex *s) {
             free(w->stretch[k].ring), free(w->stretch[k].node);
         for (size_t j = 0; j < w->n_lent; j++)
             free(w->lent[j].port), free(w->lent[j].mass), free(w->lent[j].before), free(w->lent[j].flowed), free(w->lent[j].then);
-        free(w->lent), free(w->stretch), free(w->act), free(w->prev), free(w->act_wave);
+        free(w->lent), free(w->stretch), free(w->act), free(w->prev), free(w->act_wave), free(w->told);
     }
     for (size_t k = 0; k < s->n_stretch; k++) free(s->stretch[k].ring), free(s->stretch[k].node);
     for (size_t j = 0; j < s->n_lent; j++)
@@ -824,10 +824,12 @@ void simplex_enter(Simplex *s, size_t k) {
     o->prev = s->prev_list, o->prev_len = s->prev_len, o->prev_cap = s->prev_cap;
     o->lent = s->lent, o->n_lent = s->n_lent, o->lent_cap = s->lent_cap;
     o->stretch = s->stretch, o->n_stretch = s->n_stretch, o->stretch_cap = s->stretch_cap;
+    o->told = s->told, o->n_told = s->n_told, o->told_cap = s->told_cap;
     s->act_list = w->act, s->act_len = w->act_len, s->act_cap = w->act_cap;
     s->prev_list = w->prev, s->prev_len = w->prev_len, s->prev_cap = w->prev_cap;
     s->lent = w->lent, s->n_lent = w->n_lent, s->lent_cap = w->lent_cap;
     s->stretch = w->stretch, s->n_stretch = w->n_stretch, s->stretch_cap = w->stretch_cap;
+    s->told = w->told, s->n_told = w->n_told, s->told_cap = w->told_cap;
     bf_grow(&s->prev_act_v, s->n_v), bf_grow(&s->act_v, s->n_v);
     for (size_t i = 0; i < s->act_len; i++) {
         bf_set(&s->act_v, s->act_list[i]);
@@ -835,6 +837,7 @@ void simplex_enter(Simplex *s, size_t k) {
     }
     w->act = w->prev = NULL, w->act_len = w->act_cap = w->prev_len = w->prev_cap = 0;
     w->lent = NULL, w->n_lent = w->lent_cap = 0, w->stretch = NULL, w->n_stretch = w->stretch_cap = 0;
+    w->told = NULL, w->n_told = w->told_cap = 0;
     s->here = k;
     for (size_t i = 0; i < s->prev_len; i++) bf_set(&s->prev_act_v, s->prev_list[i]);
     meet_tubes(s);
@@ -1544,7 +1547,11 @@ static void lend_laid(Simplex *s, size_t j, const size_t *port, const size_t *ma
     if (!len) return;
     L->lend = room_for(L->lend, &L->lend_cap, product(L->n_lend + 1, J_WORDS, "what is lent"), sizeof *L->lend);
     L->lend_w = room_for(L->lend_w, &L->lend_w_cap, sum(L->n_lend_w, (len << 1) + 1, "what is lent"), sizeof *L->lend_w);
-    size_t *r = L->lend + L->n_lend++ * J_WORDS, *pw = L->lend_w + L->n_lend_w, *mw = pw + len, k = 0;
+    size_t at = L->n_lend++, *pw = L->lend_w + L->n_lend_w, *mw = pw + len, k = 0;
+    for (; at && L->lend[(at - 1) * J_WORDS + J_PLACE] == s->here && L->lend[(at - 1) * J_WORDS + J_TUBE] > j; at--) /* a place's
+                                                                    * junctions in the order of their tubes, as the cores meet them */
+        memcpy(L->lend + at * J_WORDS, L->lend + (at - 1) * J_WORDS, J_WORDS * sizeof *L->lend);
+    size_t *r = L->lend + at * J_WORDS;
     memset(r, 0, J_WORDS * sizeof *r);
     r[J_PLACE] = s->here, r[J_TUBE] = j, r[J_LEN] = len, r[J_OFF] = L->n_lend_w;
     for (size_t i = 0; i < n; i++) { /* in the ports' order, as every junction deals them */
@@ -1559,6 +1566,47 @@ static void lend_laid(Simplex *s, size_t j, const size_t *port, const size_t *ma
     }
     mw[len] = total, r[J_TOTAL] = total;
     L->n_lend_w += (len << 1) + 1;
+}
+
+/* A telling for the place she is at, for the next moment on the card: its tilts a port each as a row, kept once however many places
+ * tell it, the least of them, and whose. Its masses are formed there from the place's flow (simplex_moment_told), as told() forms
+ * them on the cores. */
+static bool row_before(const size_t *a, const size_t *b) { /* keys (whose, least, sum): a's before b's */
+    for (size_t f = 0; f < 1 + 1 + 1; f++)
+        if (a[f] != b[f]) return a[f] < b[f];
+    return false;
+}
+
+static void told_laid(Simplex *s, size_t k, const size_t *tilt, size_t n_sym) {
+    Laid *L = &s->laid;
+    size_t np = s->n_ports, half = SPAN_PLACES >> 1 >> 1, one = (size_t)1 << half, top = one << half, least = top, all = 0;
+    if (L->n_tell_h && L->tell_h[(L->n_tell_h - 1) * (TELL_WORDS + 1)] > s->here) refuse("a telling to a place out of the moment's order");
+    L->rows_h = room_for(L->rows_h, &L->rows_cap, product(L->n_rows + 1, np, "the tilt rows"), sizeof *L->rows_h);
+    size_t *row = L->rows_h + L->n_rows * np;
+    for (size_t p = 0; p < np; p++) {
+        size_t t = s->port_sym[p] < n_sym ? tilt[s->port_sym[p]] : one;
+        row[p] = t, least = t < least ? t : least, all = sum(all, t, "a row's sum");
+    }
+    size_t key[1 + 1 + 1] = {k, least, all}, lo = 0, hi = L->n_rows, r = NONE; /* rows by key, a row's index after its key */
+    while (lo < hi) {
+        size_t mid = lo + ((hi - lo) >> 1);
+        if (row_before(L->row_key + (mid << 1 << 1), key)) lo = mid + 1;
+        else hi = mid;
+    }
+    for (size_t at = lo; at < L->n_rows && r == NONE && !row_before(key, L->row_key + (at << 1 << 1)); at++) {
+        size_t q = L->row_key[(at << 1 << 1) + 1 + 1 + 1];
+        if (!memcmp(L->rows_h + q * np, row, np * sizeof *row)) r = q;
+    }
+    if (r == NONE) {
+        L->row_key = room_for(L->row_key, &L->row_key_cap, (L->n_rows + 1) << 1 << 1, sizeof *L->row_key);
+        memmove(L->row_key + ((lo + 1) << 1 << 1), L->row_key + (lo << 1 << 1), ((L->n_rows - lo) << 1 << 1) * sizeof *L->row_key);
+        L->row_key[lo << 1 << 1] = k, L->row_key[(lo << 1 << 1) + 1] = least, L->row_key[(lo << 1 << 1) + 1 + 1] = all;
+        L->row_key[(lo << 1 << 1) + 1 + 1 + 1] = r = L->n_rows++;
+    }
+    L->tell_h = room_for(L->tell_h, &L->tell_h_cap, product(L->n_tell_h + 1, TELL_WORDS + 1, "the tellings"), sizeof *L->tell_h);
+    size_t *t = L->tell_h + L->n_tell_h++ * (TELL_WORDS + 1);
+    t[0] = s->here, t[1 + TELL_K] = k, t[1 + TELL_ROW] = r, t[1 + TELL_LEAST] = least;
+    if (SIMPLEX_TOLD + k + 1 > s->n_lent_tubes) lent_tubes_laid(s, SIMPLEX_TOLD + k + 1);
 }
 
 /* ---- each place's stretches on the card -------------------------------------------------------------------------------- */
@@ -1762,7 +1810,7 @@ static void laid_free(Simplex *s) {
     if (L->str_lanes) card_free(L->card, L->o.str_lane);
     if (L->chunk_room) card_free(L->card, L->o.chunk);
     if (L->face_room) card_free(L->card, L->o.face_tmp);
-    free(L->lend), free(L->lend_w), free(L->lend_h), free(L->str);
+    free(L->lend), free(L->lend_w), free(L->lend_h), free(L->str), free(L->tell_h), free(L->rows_h), free(L->row_key);
     if (L->places) card_free(L->card, L->at_places);
     if (L->lanes) card_free(L->card, L->at_lanes), card_unhost(L->card, L->h);
     Card *loaded = L->loaded;
@@ -2082,6 +2130,35 @@ void simplex_lay(Simplex *s, Card *card) {
 
 /* A moment heard on the card: the ports first heard made, each lane's listening, the changes met in the places' order, and the
  * waves moved on; the lists and what each lane heard read back once, for the room the runs that move need and for the mouth. */
+/* This moment's tellings to the card: each lane's first and how many, each telling's whose, row and least, the rows; and room for
+ * the junctions told, nought told yet. */
+static void told_sent(Simplex *s, size_t n, const size_t *place) {
+    Laid *L = &s->laid;
+    MomentOps *o = &L->o;
+    size_t np = o->np, N = L->n_tell_h, M = o->most_told;
+    size_t all = sum(sum(n << 1, product(N, TELL_WORDS, "the tellings"), "the tellings"), product(L->n_rows, np, "the tellings"), "the tellings");
+    size_t *b = nought(all, sizeof *b), *off = b, *cnt = off + n, *tell = cnt + n;
+    for (size_t t = 0, i = 0; t < N; t++) {
+        while (place[i] < L->tell_h[t * (TELL_WORDS + 1)]) i++;
+        if (!cnt[i]) off[i] = t;
+        cnt[i]++, memcpy(tell + t * TELL_WORDS, L->tell_h + t * (TELL_WORDS + 1) + 1, TELL_WORDS * sizeof *tell);
+    }
+    memcpy(tell + N * TELL_WORDS, L->rows_h, L->n_rows * np * sizeof *b);
+    span_holds(L, S_TELL, all), card_put(L->card, L->span[S_TELL], b, words(all));
+    o->tell_off = L->span[S_TELL], o->tell_n = o->tell_off + words(n), o->tell = o->tell_n + words(n);
+    o->tell_rows = o->tell + words(product(N, TELL_WORDS, "the tellings"));
+    size_t room = 0;
+    o->told_n = carve(&room, n), o->told_rec = carve(&room, product(product(n, M, "what is told"), J_WORDS, "what is told"));
+    o->told_then = carve(&room, product(product(n, M, "what is told"), M, "what is told")), o->told_flowed = carve(&room, product(n, M, "what is told"));
+    o->told_flow = carve(&room, product(n, np, "what is told"));
+    span_holds(L, S_TOLD, room / sizeof(size_t));
+    size_t *field[] = {&o->told_n, &o->told_rec, &o->told_then, &o->told_flowed, &o->told_flow};
+    for (size_t f = 0; f < sizeof field / sizeof *field; f++) *field[f] += L->span[S_TOLD];
+    memset(b, 0, words(n)), card_put(L->card, o->told_n, b, words(n));
+    free(b);
+    L->n_tell_h = L->n_rows = 0; /* told for one moment */
+}
+
 static void moment_laid(Simplex *s, size_t n, const size_t *place, const size_t *sym, Heard *out) {
     Laid *L = &s->laid;
     MomentOps *o = &L->o;
@@ -2106,8 +2183,13 @@ static void moment_laid(Simplex *s, size_t n, const size_t *place, const size_t 
         L->tally_words = tw;
     }
     if (tube_side(L->most_n) > o->tube_p || tube_side(sum(L->deepest, 1, "a depth")) > o->tube_d) tubes_down(s), tubes_free(s), tubes_up(s);
-    o->places = n, o->np = np, o->ports = s->n_ports, o->n_v = s->n_v, o->n_lent = L->n_lend;
-    if (L->n_lend) { /* what is lent, a lane's junctions after another's */
+    o->places = n, o->np = np, o->ports = s->n_ports, o->n_v = s->n_v, o->n_lent = L->n_lend, o->most_told = 0;
+    for (size_t t = 0, i = 0, c = 0; t < L->n_tell_h; t++) { /* the most tellings a lane has */
+        while (i < n && place[i] < L->tell_h[t * (TELL_WORDS + 1)]) i++, c = 0;
+        if (i == n || place[i] != L->tell_h[t * (TELL_WORDS + 1)]) refuse("a telling to a place the moment does not hear");
+        if (++c > o->most_told) o->most_told = c;
+    }
+    if (L->n_lend || o->most_told) { /* what is lent, a lane's junctions after another's; and room for what is told */
         size_t R = L->n_lend, W = L->n_lend_w, all = sum(sum(n << 1, product(R, J_WORDS, "what is lent"), "what is lent"), W, "what is lent");
         L->lend_h = room_for(L->lend_h, &L->lend_h_cap, all, sizeof *L->lend_h);
         size_t *off = L->lend_h, *cnt = off + n, r = 0;
@@ -2118,17 +2200,20 @@ static void moment_laid(Simplex *s, size_t n, const size_t *place, const size_t 
         }
         if (r < R) refuse("a junction lent to a place out of the moment's order");
         memcpy(cnt + n, L->lend, R * J_WORDS * sizeof *L->lend), memcpy(cnt + n + R * J_WORDS, L->lend_w, W * sizeof *L->lend_w);
-        span_holds(L, S_LENT, all), card_put(card, L->span[S_LENT], L->lend_h, words(all));
+        size_t told = product(product(n, o->most_told, "what is told"), sum(np << 1, 1, "what is told"), "what is told");
+        span_holds(L, S_LENT, sum(all, told, "what is lent")), card_put(card, L->span[S_LENT], L->lend_h, words(all));
         o->lent_off = L->span[S_LENT], o->lent_n = o->lent_off + words(n), o->lent = o->lent_n + words(n);
-        o->lent_w = o->lent + words(R * J_WORDS);
+        o->lent_w = o->lent + words(R * J_WORDS), o->told_w = W;
         L->n_lend = L->n_lend_w = 0; /* lent for one moment */
     }
+    if (o->most_told) told_sent(s, n, place);
     if (o->n_str && product(L->lanes, o->n_str, "the lanes' stretches") > L->str_lanes) { /* each lane's stretches this moment */
         if (L->str_lanes) card_free(card, o->str_lane);
         L->str_lanes = product(L->lanes, o->n_str, "the lanes' stretches");
         o->str_lane = card_alloc(card, words(product(L->str_lanes, T_WORDS, "the lanes' stretches")));
     }
     card_send(card, o->y, h, words(n << 1));
+    for (o->told_round = 0; o->told_round < o->most_told; o->told_round++) laid_run(s, "simplex_moment_told", n); /* told in turn */
     o->stride = (size_t)1 << (places_of(n) >> 1); /* the ranking's blocks: about as many as the lanes in each */
     laid_run(s, "simplex_moment_path", n);
     card_fetch(card, lists + L_CHUNKS, o->lists + words(L_CHUNKS), words(1)), card_wait(card);
@@ -2661,8 +2746,14 @@ static void told(Simplex *s, size_t k, const size_t *tilt, size_t n_sym, bool wh
 void simplex_tell(Simplex *s, size_t k, const size_t *tilt, size_t n_sym) { told(s, k, tilt, n_sym, false); }
 void simplex_tell_whole(Simplex *s, size_t k, const size_t *tilt, size_t n_sym) { told(s, k, tilt, n_sym, true); }
 
+static void told_laid(Simplex *s, size_t k, const size_t *tilt, size_t n_sym);
+
 static void told(Simplex *s, size_t k, const size_t *tilt, size_t n_sym, bool whole) {
-    if (s->laid.card || !s->n_ports) return;
+    if (!s->n_ports) return;
+    if (s->laid.card) { /* on the card a telling's masses are formed from the place's flow there, as she hears */
+        told_laid(s, k, tilt, n_sym);
+        return;
+    }
     size_t half = SPAN_PLACES >> 1 >> 1, one = (size_t)1 << half, top = one << half, least = top, n = 0;
     for (size_t p = 0; p < s->n_ports; p++) {
         size_t t = s->port_sym[p] < n_sym ? tilt[s->port_sym[p]] : one;

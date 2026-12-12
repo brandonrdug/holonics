@@ -180,9 +180,9 @@ Knower rings_gate(Rings *r);
 
 /* State that holds a count. A counter is a pair of kinds: one raises it and the other lowers it. Its level is which half of the
  * pair is left when the two have met, and how many: no sign, a half. Every pair of kinds is a counter from the start, and each
- * keeps the most it has stood above its start and below; its span is their sum. A pair is tried, its table of counts by (level,
- * kind) kept, while its span is within the binary places of what she has heard and each of its kinds has been heard as often as
- * those places squared: a pair that balances stays within its nesting, and one that does not wanders as the root of its count. A
+ * keeps the most it has stood above its start and below, at any place; its span is their sum. A pair is tried, its table of
+ * counts by (level, kind) kept, while its span is within the binary places of what the place that has heard most has heard and
+ * both its kinds have been heard at one place as often as those places squared (where a level could wander as far): a pair that balances stays within its nesting, and one that does not wanders as the root of its count. A
  * pair tried is kept by the rings' law: when its table says what it counted in fewer places than the same counts without the
  * level, by more than it takes to name it. Twin: the depth of a Dyck language's counter, found by a test of boundedness.
  *
@@ -197,14 +197,14 @@ Knower rings_gate(Rings *r);
  * later letter wait as long. The word's counts are by (the innermost letter, kind), nothing open first, and are laid anew when a
  * pair joins the word. */
 typedef struct {
-    size_t fore, back;       /* its level: which half is left, and how many */
-    size_t rise, fall;       /* the most it has stood above its start, and below */
+    size_t rise, fall;       /* the most it has stood above its start, and below, at any place */
+    size_t most;             /* the most both its kinds have been heard at one place since it rested */
     size_t *table;           /* while tried: counts by (level, kind), its start and above first, then below */
     size_t counted, kept_at; /* the symbols its table holds; how much she had heard when it was kept, nought while it is not */
 } Counter;
 
 typedef struct {
-    size_t letter, opened; /* a letter of the word: which, and what she had heard when it was said */
+    size_t letter, opened; /* a letter of the word: which, and the place's clock when it was said */
 } Open;
 
 typedef struct {
@@ -212,12 +212,26 @@ typedef struct {
 } Gone;
 
 typedef struct {
+    Gone *at;
+    size_t n, cap;
+} Graves; /* a letter's let go at a place, the last one last */
+
+typedef struct {
     size_t pair;                        /* the kept pair it is */
     size_t lasted[SPAN_PLACES + 1 + 1]; /* how many of its letters closed after lasting each count of binary places */
     size_t gone, let_go_at;             /* its letters never closed; the places one lasts before it is let go */
-    Gone *grave;                        /* those let go, the last one last */
-    size_t n_grave, grave_cap;
 } Letter;
+
+/* A place's word. A pair's level there is how often its lesser kind was heard there since the place last rested less how often
+ * its greater was, which half is left and how many: each kind's count is the place's, and nothing of the 2^16 pairs is. */
+typedef struct {
+    size_t *at;                 /* by kind: how often heard here since a rest */
+    Open *word;                 /* what is open, the innermost last */
+    size_t n_word, word_cap;
+    Graves *grave;              /* by letter */
+    size_t n_grave;
+    size_t clock;               /* the symbols heard here: how long a letter lasts is told by it */
+} Word;
 
 typedef struct {
     size_t kinds, heard, bound; /* the bound: the binary places of what she had heard when the tables were last laid */
@@ -228,10 +242,13 @@ typedef struct {
     Letter *letter;             /* the kept pairs that share the word, in the order kept */
     size_t n_letters, letters_cap;
     size_t *opens, *shuts;      /* by kind: one more than the letter it opens, or closes; nought for neither */
-    Open *word;                 /* what is open, the innermost last */
-    size_t n_word, word_cap;
+    Word *place;                /* each place's word; `here` the one heard, followed and told */
+    size_t n_place, here, longest; /* and the most symbols one place has heard: a level wanders as the root of its place's */
     size_t *rows;               /* counts by (the innermost letter, nothing open first; kind) */
     size_t let_go, taken_back, seen_through, alone; /* letters let go and taken back, letters a closer saw through, closers alone */
+    size_t *tilts, tilts_heard; /* the tilts under each row, as she had heard tilts_heard (one on) when they were found: every
+                                 * place in a row is told the same until she hears again */
+    bool *tilted;
 } Counters;
 
 void counters_init(Counters *c, size_t kinds);
@@ -239,6 +256,7 @@ void counters_free(Counters *c);
 void counters_hear(Counters *c, size_t sym);
 void counters_follow(Counters *c, size_t sym); /* a symbol she wrote: the levels and the word move, and nothing is counted or let go */
 void counters_rest(Counters *c);               /* a new prompt: every pair at its start and nothing open */
+void counters_enter(Counters *c, size_t k);    /* place k's word becomes the one heard, followed and told */
 
 /* The word's row: nought with nothing open, else one more than the innermost letter; and the row were sym said next. */
 size_t counters_innermost(const Counters *c);
@@ -286,7 +304,9 @@ enum { RING_PLACES = 61 };
 enum { STEP_BEFORE, STEP_AFTER, LABEL_PLAIN, LABEL_TURNED, LABEL_UNTURNED, LABEL_WHOLE, STEP_SEGMENTS }; /* a column's segment: a
         * history before its mark (or all of it) and after it; a label with no turn in it, after its turn and before it; a label
         * read whole, its place the label's number */
-enum { READ_WHOLE, READ_PLACED, READ_TURNED }; /* how a try reads a label; READ_TURNED and a kind more: turned after that kind */
+enum { READ_PRODUCT, READ_WHOLE, READ_PLACED, READ_TURNED }; /* how a try reads a label: as the product of the worths before and
+                                                              * after its mark; whole; by its places; READ_TURNED and a kind more:
+                                                              * by its places, turned after that kind */
 
 typedef struct {
     size_t col; /* a place from the right, a segment and a kind (steps_column) */
@@ -309,6 +329,9 @@ typedef struct {
     size_t n_rows, rows_cap;
     size_t foretold, kept_at;
     size_t *asked, n_asked, asked_cap, *answer, n_answer, answer_cap; /* the history last named, and its label */
+    size_t digit_rows, nought, one, base, *digit; /* a placed reading's numerals as its equations gave them when they were
+                                                    * digit_rows (one on; nought: not found): by kind, the worth of a kind its
+                                                    * labels end in (NONE for another), the nought, the one and the base */
     bool answered, has_answer, dead;
 } Try;
 
@@ -317,21 +340,34 @@ typedef struct {
     size_t n_passages, passages_cap;
     size_t *tries, n_tries, tries_cap, live; /* a rest and a reveal's tries, by mark and then by how the label is read; how many live */
     bool dead;                               /* tried no more */
-    size_t clean, last;                      /* how many of the rest's stretches in a row have each held the reveal once, and the
-                                              * last that did: the pair learns only past as many as the places */
 } Reveals;
 
 typedef struct {
+    size_t pair, clean, last; /* a rest and a reveal at a place: how many of the rest's stretches in a row there have each held the
+                               * reveal once, and the last that did: the pair learns only past as many as the places */
+} Clean;
+
+/* A place's line. What it heard since each rest kind is the line after that kind's last, so a place keeps the last of what it
+ * heard (as many as twice the places and one: a stretch longer than the places is passed over) and where each kind last was. */
+typedef struct {
+    size_t *heard, heard_cap, clock; /* the last symbols heard here, a ring, and how many have been */
+    size_t *last;                    /* by kind: the clock when it was last heard, while a stretch since it is running */
+    bool *open;                      /* by kind: a stretch is running (not before the first of the kind, nor past the bound) */
+    size_t *turns;                   /* by kind: how many stretches of it have ended here, of any length */
+    Clean *clean;                    /* by pair, in order */
+    size_t n_clean, clean_cap;
+    size_t *line, n_line, line_cap;  /* what was heard or written since the prompt began, for the kept tries */
+} Course;
+
+typedef struct {
     size_t kinds, heard;
-    size_t *count;                        /* how often each kind was heard */
-    size_t **since, *since_n, *since_cap; /* by rest kind: what was heard since the last of it */
-    size_t *turns;                        /* and how many stretches of it have ended, of any length */
-    bool *open;                           /* a stretch is running (not before the first of the kind, nor past the bound) */
+    size_t *count;                     /* how often each kind was heard */
+    Course *place;                     /* each place's line; `here` the one heard, followed and told */
+    size_t n_place, here;
     Try *tries;
     size_t n_tries, tries_cap, n_dead;
     Reveals *pair;                     /* by (rest, reveal) */
     size_t *kept, n_kept, kept_cap;    /* the tries kept, in the order kept */
-    size_t *line, n_line, line_cap;    /* what was heard or written since the prompt began, for the kept tries */
 } Steps;
 
 void steps_init(Steps *s, size_t kinds);
@@ -339,6 +375,7 @@ void steps_free(Steps *s);
 void steps_hear(Steps *s, size_t sym);
 void steps_follow(Steps *s, size_t sym); /* a symbol she wrote: the kept tries' line runs on, and nothing is learned */
 void steps_rest(Steps *s);               /* a new prompt: every state at rest, every stretch being heard let go */
+void steps_enter(Steps *s, size_t k);    /* place k's line becomes the one heard, followed and told */
 
 /* The kind the kept tries say comes next: NONE where none says. Where they say different kinds, the kind of the try that has
  * foretold most, and NONE where two have foretold as much. */

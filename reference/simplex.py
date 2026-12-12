@@ -575,8 +575,8 @@ class Medium:
         """Place k's wave becomes the medium's: what is active and what was, what is lent to it, its stretches' rings."""
         if k == self.here:
             return
-        self.waves[self.here] = (self.act, self.prev, self.lent, self.stretch)
-        self.act, self.prev, self.lent, self.stretch = self.waves.pop(k, ([], [], [], []))
+        self.waves[self.here] = (self.act, self.prev, self.lent, self.stretch, self.told)
+        self.act, self.prev, self.lent, self.stretch, self.told = self.waves.pop(k, ([], [], [], [], []))
         self.here = k
         self.meet_tubes()
 

@@ -481,14 +481,14 @@ static bool gate_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     return true;
 }
 
-Knower rings_gate(Rings *r) { return (Knower){r, gate_hears, gate_hears, gate_rests, gate_says, false, false, NULL}; }
+Knower rings_gate(Rings *r) { return (Knower){r, gate_hears, gate_hears, gate_rests, gate_says, false, false, NULL, NULL}; }
 
 Knower rings_knower(Rings *r) {
     if (!r->knows) {
         r->knows = true, r->saying = NONE;
         lay(r); /* nothing heard yet: the mirror laid with the counts */
     }
-    return (Knower){r, rings_heard, rings_followed, rings_rested, rings_says, true, false, rings_heeded};
+    return (Knower){r, rings_heard, rings_followed, rings_rested, rings_says, true, false, rings_heeded, NULL};
 }
 
 void rings_hear(Rings *r, size_t sym) {
@@ -580,10 +580,24 @@ void rings_free(Rings *r) {
 
 /* ---- counters ------------------------------------------------------------------------------------------------------------ */
 
+static Word *word_of(Counters *c) { return &c->place[c->here]; }
+
+void counters_enter(Counters *c, size_t k) {
+    if (k >= c->n_place) {
+        size_t cap = room_past(k + 1);
+        c->place = resized(c->place, cap, sizeof *c->place);
+        memset(c->place + c->n_place, 0, (cap - c->n_place) * sizeof *c->place);
+        c->n_place = cap;
+    }
+    c->here = k;
+    if (!c->place[k].at) c->place[k].at = nought(c->kinds, sizeof *c->place[k].at);
+}
+
 void counters_init(Counters *c, size_t kinds) {
     memset(c, 0, sizeof *c);
     c->kinds = kinds, c->count = nought(kinds, sizeof *c->count), c->pair = nought(hold_product(kinds, kinds, "the pairs"), sizeof *c->pair);
     c->opens = nought(kinds + kinds, sizeof *c->opens), c->shuts = c->opens + kinds;
+    counters_enter(c, 0);
 }
 
 static void tables_free(Counters *c) {
@@ -594,37 +608,49 @@ static void tables_free(Counters *c) {
 void counters_free(Counters *c) {
     tables_free(c);
     free(c->count), free(c->pair), free(c->tried), free(c->factorial.at);
-    for (size_t j = 0; j < c->n_letters; j++) free(c->letter[j].grave);
-    free(c->letter), free(c->opens), free(c->word), free(c->rows);
+    for (size_t k = 0; k < c->n_place; k++) {
+        Word *w = &c->place[k];
+        for (size_t j = 0; j < w->n_grave; j++) free(w->grave[j].at);
+        free(w->at), free(w->word), free(w->grave);
+    }
+    free(c->place), free(c->letter), free(c->opens), free(c->rows), free(c->tilts), free(c->tilted);
     memset(c, 0, sizeof *c);
 }
 
-static void move(Counters *c, size_t sym) { /* every pair's level moves on a symbol */
-    size_t K = c->kinds;
+/* Every pair's level moves on a symbol at the place: its kind is heard once more there, and a pair stands as far above its
+ * start or below as its two kinds' counts there are apart. */
+static void move(Counters *c, size_t sym) {
+    size_t K = c->kinds, *at = word_of(c)->at, a = ++at[sym];
     for (size_t other = 0; other < K; other++) {
         if (other == sym) continue;
         Counter *p = &c->pair[sym < other ? sym * K + other : other * K + sym];
+        if (a <= at[other]) { /* only the side its kind raises can pass its most; and both its kinds heard as often here */
+            if (a > p->most) p->most = a;
+            continue;
+        }
         if (sym < other) { /* the lesser kind raises the pair, the greater lowers it */
-            if (p->back) p->back--;
-            else if (++p->fore > p->rise) p->rise = p->fore;
-        } else if (p->fore) p->fore--;
-        else if (++p->back > p->fall) p->fall = p->back;
+            if (a - at[other] > p->rise) p->rise = a - at[other];
+        } else if (a - at[other] > p->fall) p->fall = a - at[other];
     }
 }
 
-size_t counters_innermost(const Counters *c) { return c->n_word ? c->word[c->n_word - 1].letter + 1 : 0; }
+size_t counters_innermost(const Counters *c) {
+    const Word *w = &c->place[c->here];
+    return w->n_word ? w->word[w->n_word - 1].letter + 1 : 0;
+}
 
-static size_t last_open(const Counters *c, size_t letter) { /* where the word's last such letter is; the word's length for none */
-    for (size_t k = c->n_word; k-- > 0;)
-        if (c->word[k].letter == letter) return k;
-    return c->n_word;
+static size_t last_open(const Word *w, size_t letter) { /* where the word's last such letter is; the word's length for none */
+    for (size_t k = w->n_word; k-- > 0;)
+        if (w->word[k].letter == letter) return k;
+    return w->n_word;
 }
 
 size_t counters_innermost_after(const Counters *c, size_t sym) {
+    const Word *w = &c->place[c->here];
     if (c->opens[sym]) return c->opens[sym];
     if (c->shuts[sym]) {
-        size_t at = last_open(c, c->shuts[sym] - 1);
-        if (at < c->n_word) return at ? c->word[at - 1].letter + 1 : 0;
+        size_t at = last_open(w, c->shuts[sym] - 1);
+        if (at < w->n_word) return at ? w->word[at - 1].letter + 1 : 0;
     }
     return counters_innermost(c);
 }
@@ -637,42 +663,54 @@ static void weigh(Letter *l) {
     l->let_go_at = p + 1;
 }
 
+static Graves *graves(Word *w, size_t letter) { /* the place's let go of a letter, with room for every letter */
+    if (letter >= w->n_grave) {
+        size_t n = letter + 1;
+        w->grave = resized(w->grave, n, sizeof *w->grave);
+        memset(w->grave + w->n_grave, 0, (n - w->n_grave) * sizeof *w->grave), w->n_grave = n;
+    }
+    return &w->grave[letter];
+}
+
 static void bury(Counters *c, Open o) { /* a letter never closed */
-    Letter *l = &c->letter[o.letter];
-    l->grave = room_for(l->grave, &l->grave_cap, l->n_grave + 1, sizeof *l->grave);
-    l->grave[l->n_grave++] = (Gone){o.opened, hold_places(c->heard - o.opened)};
-    l->gone++, weigh(l);
+    Word *w = word_of(c);
+    Graves *g = graves(w, o.letter);
+    g->at = room_for(g->at, &g->cap, g->n + 1, sizeof *g->at);
+    g->at[g->n++] = (Gone){o.opened, hold_places(w->clock - o.opened)};
+    c->letter[o.letter].gone++, weigh(&c->letter[o.letter]);
 }
 
 /* The word moves on a symbol. As she hears (learns), how long letters last is counted and letters are let go. */
 static void say(Counters *c, size_t sym, bool learns) {
-    size_t now = c->heard;
+    Word *w = word_of(c);
+    size_t now = w->clock;
     if (c->opens[sym]) {
-        c->word = room_for(c->word, &c->word_cap, c->n_word + 1, sizeof *c->word);
-        c->word[c->n_word++] = (Open){c->opens[sym] - 1, now};
+        w->word = room_for(w->word, &w->word_cap, w->n_word + 1, sizeof *w->word);
+        w->word[w->n_word++] = (Open){c->opens[sym] - 1, now};
     } else if (c->shuts[sym]) {
         Letter *l = &c->letter[c->shuts[sym] - 1];
-        size_t at = last_open(c, c->shuts[sym] - 1);
-        if (at < c->n_word && (!learns || !l->n_grave || l->grave[l->n_grave - 1].opened < c->word[at].opened)) {
-            while (c->n_word - 1 > at) { /* the letters above it were never closed */
-                c->n_word--;
-                if (learns) bury(c, c->word[c->n_word]), c->seen_through++;
+        Graves *g = graves(w, c->shuts[sym] - 1);
+        size_t at = last_open(w, c->shuts[sym] - 1);
+        if (at < w->n_word && (!learns || !g->n || g->at[g->n - 1].opened < w->word[at].opened)) {
+            while (w->n_word - 1 > at) { /* the letters above it were never closed */
+                w->n_word--;
+                if (learns) bury(c, w->word[w->n_word]), c->seen_through++;
             }
-            c->n_word--;
-            if (learns) l->lasted[hold_places(now - c->word[c->n_word].opened)]++, weigh(l);
-        } else if (learns && l->n_grave) { /* its letter was let go: taken back, a place past where it was let go at most */
-            Gone g = l->grave[--l->n_grave];
-            size_t p = hold_places(now - g.opened);
-            l->gone--, l->lasted[p < g.places + 1 ? p : g.places + 1]++, weigh(l), c->taken_back++;
+            w->n_word--;
+            if (learns) l->lasted[hold_places(now - w->word[w->n_word].opened)]++, weigh(l);
+        } else if (learns && g->n) { /* its letter was let go: taken back, a place past where it was let go at most */
+            Gone d = g->at[--g->n];
+            size_t p = hold_places(now - d.opened);
+            l->gone--, l->lasted[p < d.places + 1 ? p : d.places + 1]++, weigh(l), c->taken_back++;
         } else if (learns) c->alone++;
     }
-    for (size_t k = 0; learns && k < c->n_word;) {
-        Open o = c->word[k];
+    for (size_t k = 0; learns && k < w->n_word;) {
+        Open o = w->word[k];
         if (hold_places(now - o.opened) < c->letter[o.letter].let_go_at) {
             k++;
             continue;
         }
-        memmove(c->word + k, c->word + k + 1, (c->n_word - k - 1) * sizeof *c->word), c->n_word--;
+        memmove(w->word + k, w->word + k + 1, (w->n_word - k - 1) * sizeof *w->word), w->n_word--;
         bury(c, o), c->let_go++;
     }
 }
@@ -689,8 +727,8 @@ static void join(Counters *c, size_t pair) { /* a kept pair joins the word, and 
 void counters_follow(Counters *c, size_t sym) { move(c, sym), say(c, sym, false); }
 
 void counters_rest(Counters *c) {
-    for (size_t i = 0; i < c->kinds * c->kinds; i++) c->pair[i].fore = c->pair[i].back = 0;
-    c->n_word = 0;
+    Word *w = word_of(c);
+    memset(w->at, 0, c->kinds * sizeof *w->at), w->n_word = 0;
 }
 
 void counters_tilts(const Counters *c, size_t *tilt) {
@@ -710,10 +748,14 @@ void counters_tilts(const Counters *c, size_t *tilt) {
 void counters_hear(Counters *c, size_t sym) {
     size_t K = c->kinds;
     if (sym >= K) refuse("a symbol past the kinds the counters were given");
-    c->heard++;
-    for (size_t j = 0; j < c->n_tried; j++) { /* every pair tried counts the symbol at its level, before the level moves */
+    c->heard++, word_of(c)->clock++;
+    if (word_of(c)->clock > c->longest) c->longest = word_of(c)->clock;
+    const size_t *at = word_of(c)->at;
+    for (size_t j = 0; j < c->n_tried; j++) { /* every pair tried counts the symbol at its level, before the level moves: its start
+                                                * and above first, then below */
         Counter *p = &c->pair[c->tried[j]];
-        if (p->table) p->table[(p->back ? c->bound + p->back : p->fore) * K + sym]++, p->counted++;
+        size_t lesser = at[c->tried[j] / K], greater = at[c->tried[j] % K];
+        if (p->table) p->table[(lesser >= greater ? lesser - greater : c->bound + greater - lesser) * K + sym]++, p->counted++;
     }
     c->count[sym]++;
     move(c, sym);
@@ -743,12 +785,11 @@ void counters_hear(Counters *c, size_t sym) {
     }
     free(cell);
     tables_free(c);
-    c->bound = hold_places(c->heard);
+    c->bound = hold_places(c->longest); /* a level wanders over a place's own stream: the places of the longest one's */
     for (size_t a = 0; a < K; a++)
         for (size_t b = a + 1; b < K; b++) {
             Counter *p = &c->pair[a * K + b];
-            size_t least = c->count[a] < c->count[b] ? c->count[a] : c->count[b];
-            if (p->rise + p->fall > c->bound || least < c->bound * c->bound) continue;
+            if (p->rise + p->fall > c->bound || p->most < c->bound * c->bound) continue;
             p->table = nought((c->bound + c->bound + 1) * K, sizeof *p->table), p->counted = 0;
             c->tried = room_for(c->tried, &c->tried_cap, c->n_tried + 1, sizeof *c->tried);
             c->tried[c->n_tried++] = a * K + b;
@@ -876,7 +917,7 @@ static void try_dies(Steps *s, Try *t) {
     if (t->dead) return;
     for (size_t j = 0; j < t->n_labels; j++) free(t->label[j]);
     for (size_t r = 0; r < t->n_rows; r++) vector_free(&t->row[r]);
-    free(t->label), free(t->label_n), free(t->row), free(t->asked), free(t->answer);
+    free(t->label), free(t->label_n), free(t->row), free(t->asked), free(t->answer), free(t->digit);
     size_t rest = t->rest, reveal = t->reveal, mark = t->mark, read = t->read;
     *t = (Try){.rest = rest, .reveal = reveal, .mark = mark, .read = read, .dead = true};
     s->n_dead++, s->pair[rest * s->kinds + reveal].live--;
@@ -962,9 +1003,67 @@ static bool foretelling(const Steps *s, const Reveals *pair, size_t bound) {
     return false;
 }
 
-static void stretch_heard(Steps *s, size_t z) {
-    size_t K = s->kinds, n = s->since_n[z], *seg = s->since[z], bound = hold_places(s->heard);
-    s->turns[z]++;
+static Course *course_of(Steps *s) { return &s->place[s->here]; }
+
+static Clean *clean_of(Course *c, size_t pair) { /* the place's run of a pair, made at nought where it has none */
+    size_t lo = 0, hi = c->n_clean;
+    while (lo < hi) {
+        size_t mid = lo + ((hi - lo) >> 1);
+        if (c->clean[mid].pair < pair) lo = mid + 1;
+        else hi = mid;
+    }
+    if (lo == c->n_clean || c->clean[lo].pair != pair) {
+        c->clean = room_for(c->clean, &c->clean_cap, c->n_clean + 1, sizeof *c->clean);
+        memmove(c->clean + lo + 1, c->clean + lo, (c->n_clean - lo) * sizeof *c->clean), c->n_clean++;
+        c->clean[lo] = (Clean){pair, 0, 0};
+    }
+    return &c->clean[lo];
+}
+
+static bool digits(const Steps *s, Try *t);
+
+/* The kept placed reading of a rest and a reveal whose numerals its equations give (digits), or NONE. */
+static size_t numerals(const Steps *s, size_t z, size_t r) {
+    for (size_t k = 0; k < s->n_kept; k++) {
+        Try *t = &s->tries[s->kept[k]];
+        if (t->rest == z && t->reveal == r && t->read == READ_PLACED && !t->dead && digits(s, t)) return s->kept[k];
+    }
+    return NONE;
+}
+
+static bool value(const Steps *s, const Try *num, const size_t *kind, size_t n, size_t *out) { /* a numeral's worth in its base */
+    size_t v = 0;
+    for (size_t i = 0; i < n; i++) {
+        if (kind[i] >= s->kinds || num->digit[kind[i]] == NONE) return false;
+        v = hold_sum(hold_product(v, num->base, "a numeral's worth"), num->digit[kind[i]], "a numeral's worth");
+    }
+    return *out = v, true;
+}
+
+/* The mark read as a product, on the ring the steps are solved on: the label's worth is the worth before the mark times the worth
+ * after it, in the numerals a kept placed reading gives. Foretold where it holds; a label it gets wrong ends it. It needs the
+ * worths from a kept sum, and nothing else. */
+static void learn_product(Steps *s, size_t which, const size_t *seg, size_t i, const size_t *label, size_t n) {
+    size_t num = numerals(s, s->tries[which].rest, s->tries[which].reveal), q = 0, a, b, c;
+    if (num == NONE) return;
+    const Try *nt = &s->tries[num];
+    while (seg[q] != s->tries[which].mark) q++;
+    if (!value(s, nt, seg, q, &a) || !value(s, nt, seg + q + 1, i - q - 1, &b) || !value(s, nt, label, n, &c)) return;
+    Try *t = &s->tries[which];
+    size_t j = 0;
+    while (j < t->n_labels && !(t->label_n[j] == n && !memcmp(t->label[j], label, n * sizeof *label))) j++;
+    if (j == t->n_labels) {
+        t->label = room_for(t->label, &t->labels_cap, j + 1, sizeof *t->label);
+        t->label_n = resized(t->label_n, t->labels_cap, sizeof *t->label_n);
+        t->label[j] = nought(n ? n : 1, sizeof *label), memcpy(t->label[j], label, n * sizeof *label), t->label_n[j] = n, t->n_labels++;
+    }
+    if (ring_times(ring_closed(a), ring_closed(b)) == ring_closed(c)) t->foretold++;
+    else try_dies(s, t);
+}
+
+/* A stretch of rest kind z heard at the place: seg, the n symbols since its last. */
+static void stretch_heard(Steps *s, size_t z, const size_t *seg, size_t n) {
+    size_t K = s->kinds, bound = hold_places(s->heard), turns = ++course_of(s)->turns[z];
     if (n > bound) return; /* a stretch longer than the places is passed over */
     for (size_t i = 0; i < n; i++) {
         bool first = true, again = false;
@@ -974,11 +1073,12 @@ static void stretch_heard(Steps *s, size_t z) {
         if (pair->dead || (pair->n_tries && !pair->live)) continue; /* a pair whose tries have all died is tried no more */
         for (size_t q = i + 1; q < n && !again; q++) again = seg[q] == seg[i];
         if (again) { /* a kind heard twice in a stretch is no reveal of that rest here */
-            pair->clean = 0;
+            clean_of(course_of(s), z * K + seg[i])->clean = 0;
             continue;
         }
-        pair->clean = pair->last + 1 == s->turns[z] ? pair->clean + 1 : 1, pair->last = s->turns[z];
-        if (pair->clean <= bound) continue; /* nor is it where fewer of the rest's stretches in a row than the places have each held
+        Clean *run = clean_of(course_of(s), z * K + seg[i]);
+        run->clean = run->last + 1 == turns ? run->clean + 1 : 1, run->last = turns;
+        if (run->clean <= bound) continue; /* nor is it where fewer of the rest's stretches in a row than the places have each held
                                              * it once: a school is such a run, a text is not */
         size_t lo = 0, hi = pair->n_passages;
         bool known = false;
@@ -1007,13 +1107,17 @@ static void stretch_heard(Steps *s, size_t z) {
             if (!first) continue;
             Vector history;
             (void)history_of(s, seg, i, m, &history);
-            for (size_t way = 0; way < READ_TURNED + ln; way++) { /* whole, by its places, then turned at each kind of the label */
+            for (size_t way = READ_WHOLE; way < READ_TURNED + ln; way++) { /* whole, by its places, then turned at each kind of the label */
                 size_t read = way < READ_TURNED ? way : READ_TURNED + label[way - READ_TURNED];
                 first = true;
                 for (size_t q = 0; way >= READ_TURNED && q + READ_TURNED < way && first; q++) first = label[q] != label[way - READ_TURNED];
                 if (!first) continue;
                 size_t which = try_of(s, z, seg[i], m, read); /* found or made first: making one may move the tries */
                 if (!s->tries[which].dead) learn(s, which, &history, label, ln);
+            }
+            if (m < K) { /* with a mark, its reading as a product too */
+                size_t which = try_of(s, z, seg[i], m, READ_PRODUCT);
+                if (!s->tries[which].dead) learn_product(s, which, seg, i, label, ln);
             }
             pair = &s->pair[z * K + seg[i]];
             for (size_t q = 0; q < pair->n_tries; q++) { /* a reading with a turn learns every stretch of its mark, a label without
@@ -1030,33 +1134,49 @@ static void stretch_heard(Steps *s, size_t z) {
     }
 }
 
+void steps_enter(Steps *s, size_t k) {
+    if (k >= s->n_place) {
+        size_t cap = room_past(k + 1);
+        s->place = resized(s->place, cap, sizeof *s->place);
+        memset(s->place + s->n_place, 0, (cap - s->n_place) * sizeof *s->place);
+        s->n_place = cap;
+    }
+    s->here = k;
+    Course *c = &s->place[k];
+    if (!c->last) c->last = nought(s->kinds, sizeof *c->last), c->open = nought(s->kinds, sizeof *c->open), c->turns = nought(s->kinds, sizeof *c->turns);
+}
+
 void steps_init(Steps *s, size_t kinds) {
     memset(s, 0, sizeof *s);
     s->kinds = kinds, s->count = nought(kinds, sizeof *s->count);
-    s->since = nought(kinds, sizeof *s->since), s->since_n = nought(kinds + kinds, sizeof *s->since_n), s->since_cap = s->since_n + kinds;
-    s->open = nought(kinds, sizeof *s->open), s->turns = nought(kinds, sizeof *s->turns);
     s->pair = nought(hold_product(kinds, kinds, "the pairs of kinds"), sizeof *s->pair);
+    steps_enter(s, 0);
 }
 
 void steps_free(Steps *s) {
     for (size_t i = 0; i < s->n_tries; i++) try_dies(s, &s->tries[i]);
-    for (size_t z = 0; z < s->kinds; z++) free(s->since[z]);
+    for (size_t k = 0; k < s->n_place; k++) {
+        Course *c = &s->place[k];
+        free(c->heard), free(c->last), free(c->open), free(c->turns), free(c->clean), free(c->line);
+    }
     for (size_t at = 0; at < s->kinds * s->kinds; at++) {
         for (size_t i = 0; i < s->pair[at].n_passages; i++) free(s->pair[at].passage[i].sym);
         free(s->pair[at].passage), free(s->pair[at].tries);
     }
-    free(s->count), free(s->since), free(s->since_n), free(s->open), free(s->turns), free(s->tries), free(s->pair), free(s->kept), free(s->line);
+    free(s->count), free(s->place), free(s->tries), free(s->pair), free(s->kept);
     memset(s, 0, sizeof *s);
 }
 
 void steps_follow(Steps *s, size_t sym) {
-    s->line = room_for(s->line, &s->line_cap, s->n_line + 1, sizeof *s->line);
-    s->line[s->n_line++] = sym;
+    Course *c = course_of(s);
+    c->line = room_for(c->line, &c->line_cap, c->n_line + 1, sizeof *c->line);
+    c->line[c->n_line++] = sym;
 }
 
-void steps_rest(Steps *s) { /* and every stretch being heard is let go: what comes next does not follow it */
-    s->n_line = 0;
-    for (size_t z = 0; z < s->kinds; z++) s->open[z] = false, s->since_n[z] = 0;
+void steps_rest(Steps *s) { /* and every stretch being heard let go: what comes next does not follow it */
+    Course *c = course_of(s);
+    c->n_line = 0;
+    for (size_t z = 0; z < s->kinds; z++) c->open[z] = false;
 }
 
 void steps_hear(Steps *s, size_t sym) {
@@ -1065,22 +1185,26 @@ void steps_hear(Steps *s, size_t sym) {
     s->heard++, s->count[sym]++;
     size_t bound = hold_places(s->heard);
     steps_follow(s, sym);
-    if (s->n_line > bound + bound) { /* the kept tries need no more than a stretch */
-        size_t drop = s->n_line - bound - bound;
-        memmove(s->line, s->line + drop, (s->n_line - drop) * sizeof *s->line), s->n_line -= drop;
+    Course *c = course_of(s);
+    if (c->n_line > bound + bound) { /* the kept tries need no more than a stretch */
+        size_t drop = c->n_line - bound - bound;
+        memmove(c->line, c->line + drop, (c->n_line - drop) * sizeof *c->line), c->n_line -= drop;
     }
-    for (size_t z = 0; z < K; z++) {
-        if (!s->count[z]) continue;
-        if (z == sym) {
-            if (s->open[z] && s->since_n[z]) stretch_heard(s, z);
-            s->open[z] = true, s->since_n[z] = 0;
-        } else if (s->open[z]) {
-            s->since[z] = room_for(s->since[z], &s->since_cap[z], s->since_n[z] + 1, sizeof **s->since);
-            s->since[z][s->since_n[z]++] = sym;
-            if (s->since_n[z] > bound * bound) s->open[z] = false, s->turns[z]++; /* a gap past the places squared is no stretch
-                                                                                   * of any pair's */
-        }
+    if (c->heard_cap < bound + bound + 1) { /* the ring holds the longest stretch heard, as the places grow by one */
+        size_t cap = room_past(bound + bound + 1), *ring = nought(cap, sizeof *ring);
+        for (size_t i = c->clock > c->heard_cap ? c->clock - c->heard_cap : 0; i < c->clock; i++) ring[i % cap] = c->heard[i % c->heard_cap];
+        free(c->heard), c->heard = ring, c->heard_cap = cap;
     }
+    size_t now = c->clock;
+    if (c->open[sym] && now - c->last[sym] > 1) { /* a stretch since the last of this kind ends */
+        size_t n = now - c->last[sym] - 1, *seg = nought(n, sizeof *seg);
+        for (size_t i = 0; i < n && n <= bound; i++) seg[i] = c->heard[(c->last[sym] + 1 + i) % c->heard_cap];
+        stretch_heard(s, sym, seg, n), c = course_of(s);
+        free(seg);
+    }
+    c->open[sym] = true, c->last[sym] = now, c->heard[now % c->heard_cap] = sym, c->clock = now + 1;
+    for (size_t z = 0; z < K; z++) /* a gap past the places squared is no stretch of any pair's */
+        if (c->open[z] && z != sym && now - c->last[z] > bound * bound) c->open[z] = false, c->turns[z]++;
     size_t left = 0;
     for (size_t k = 0; k < s->n_kept; k++)
         if (!s->tries[s->kept[k]].dead) s->kept[left++] = s->kept[k];
@@ -1092,7 +1216,7 @@ void steps_hear(Steps *s, size_t sym) {
             if (t->dead || t->kept_at || t->n_labels < 1 + 1) continue;
             size_t name = (hold_places(K * (K - 1)) + (t->mark < K ? hold_places(K) : 0) + hold_places(K + 1 + 1) + hold_places(s->heard)) << HOLD_FRACTION;
             if (hold_product(t->foretold, hold_lg(t->n_labels), "what a try foretold") <= name) continue;
-            if (!sound(s, t)) {
+            if (t->read != READ_PRODUCT && !sound(s, t)) {
                 try_dies(s, t);
                 continue;
             }
@@ -1110,9 +1234,78 @@ static bool brings_back(const Steps *s, const Try *t, const Vector *left, const 
     return nothing;
 }
 
-/* The label whose steps are the history's, into the try's answer: one heard, or where labels are read by their places one built,
- * the shortest first, from the kinds heard at each place from the right of any label. False where there is none. */
+static size_t worth_of(const Steps *s, const Try *t, size_t col, size_t unit, size_t nought_col, bool back);
+
+/* A placed reading's numerals, read off its equations: a nought and a one among the kinds its labels end in, every such kind
+ * worth 0, 1, ..., base - 1 of the step from the nought to the one, and the one a place further left worth the base. False
+ * where the equations give no such set; found again when they change. */
+static bool digits(const Steps *s, Try *t) {
+    size_t K = s->kinds;
+    if (t->digit_rows == t->n_rows + 1) return t->base != 0;
+    t->digit = resized(t->digit, K, sizeof *t->digit), t->digit_rows = t->n_rows + 1, t->base = 0;
+    bool *ends = nought(K, sizeof *ends);
+    size_t n_ends = 0;
+    for (size_t j = 0; j < t->n_labels; j++)
+        if (t->label_n[j] && !ends[t->label[j][t->label_n[j] - 1]]) ends[t->label[j][t->label_n[j] - 1]] = true, n_ends++;
+    for (size_t z = 0; z < K && !t->base; z++)
+        for (size_t u = 0; u < K && ends[z] && !t->base; u++) {
+            if (u == z || !ends[u]) continue;
+            size_t one = steps_column(s, 0, LABEL_PLAIN, u), nil = steps_column(s, 0, LABEL_PLAIN, z), *had = nought(n_ends + 1, sizeof *had);
+            bool whole = true;
+            for (size_t k = 0; k < K && whole; k++) {
+                t->digit[k] = NONE;
+                if (!ends[k]) continue;
+                size_t w = worth_of(s, t, steps_column(s, 0, LABEL_PLAIN, k), one, nil, false);
+                whole = w < n_ends && !had[w], t->digit[k] = w;
+                if (whole) had[w] = true;
+            }
+            free(had);
+            if (whole && worth_of(s, t, steps_column(s, 1, LABEL_PLAIN, u), one, nil, false) == n_ends) t->nought = z, t->one = u, t->base = n_ends;
+        }
+    free(ends);
+    return t->base != 0;
+}
+
+/* A placed reading's label read off the worths into its answer: the history's worth over the one's is a whole number, each kind
+ * at a place worth what its equations say (or, past the places they hold, its worth at the first place times the base as often
+ * as it stands further left: a step is rigid), and the label is that number written in the base. False where a kind of the
+ * history has no worth, or the number is below nought. */
+static bool read_off(const Steps *s, Try *t, const Vector *history) {
+    size_t K = s->kinds, one = steps_column(s, 0, LABEL_PLAIN, t->one), nil = steps_column(s, 0, LABEL_PLAIN, t->nought), up = 0, down = 0;
+    for (size_t i = 0; i < history->n; i++) {
+        size_t col = history->term[i].col, kind = col % K, seg = col / K % STEP_SEGMENTS, pos = col / K / STEP_SEGMENTS, w = NONE, scale = 1;
+        bool back = false;
+        for (size_t at = pos, tries = 0; tries < 1 + 1 && w == NONE; tries++, at = 0) { /* its own place's worth, else the first's */
+            if (tries) {
+                scale = 1;
+                for (size_t q = 0; q < pos; q++) scale = hold_product(scale, t->base, "a place's worth");
+            }
+            w = worth_of(s, t, steps_column(s, at, seg, kind), one, nil, false);
+            if (w == NONE) w = worth_of(s, t, steps_column(s, at, seg, kind), one, nil, true), back = w != NONE;
+        }
+        if (w == NONE) return false;
+        size_t v = hold_product(hold_product(w, scale, "a worth"), (size_t)history->term[i].val, "a worth");
+        if (back) down = hold_sum(down, v, "a worth");
+        else up = hold_sum(up, v, "a worth");
+    }
+    if (down > up) return false;
+    size_t total = up - down, n = 0, *rev = nought(SPAN_PLACES + 1, sizeof *rev);
+    do { /* the number written in the base, the last place first */
+        size_t d = total % t->base, k = 0;
+        while (k < K && t->digit[k] != d) k++;
+        rev[n++] = k, total /= t->base;
+    } while (total);
+    t->answer = room_for(t->answer, &t->answer_cap, n + 1, sizeof *t->answer), t->n_answer = n;
+    for (size_t i = 0; i < n; i++) t->answer[i] = rev[n - 1 - i];
+    free(rev);
+    return true;
+}
+
+/* The label whose steps are the history's, into the try's answer: one heard, or where labels are read by their places one read
+ * off the worths (read_off), or, read with a turn, one built, the shortest first, from the kinds heard at each place from the
+ * right of any label. False where there is none. */
 static bool named(const Steps *s, Try *t, const Vector *history) {
+    if (t->read == READ_PLACED && digits(s, t)) return read_off(s, t, history);
     size_t bound = hold_places(s->heard), most = 0, tried = 0, cap = bound * bound * bound * bound;
     Vector left = vector_copy(history);
     reduced(t, &left);
@@ -1161,22 +1354,40 @@ static bool named(const Steps *s, Try *t, const Vector *history) {
 
 /* Under a kept try, the kind its steps say comes next on the line since the last rest: NONE where they say nothing. */
 static size_t foretold(Steps *s, Try *t) {
+    const Course *c = course_of(s);
+    const size_t *line = c->line;
     size_t from = 0, at = NONE;
-    for (size_t i = s->n_line; i-- > 0 && !from;)
-        if (s->line[i] == t->rest) from = i + 1;
-    for (size_t i = from; i < s->n_line && at == NONE; i++)
-        if (s->line[i] == t->reveal) at = i;
+    for (size_t i = c->n_line; i-- > 0 && !from;)
+        if (line[i] == t->rest) from = i + 1;
+    for (size_t i = from; i < c->n_line && at == NONE; i++)
+        if (line[i] == t->reveal) at = i;
     if (at == NONE) return NONE;
-    size_t n = at - from, written = s->n_line - at - 1;
-    if (!t->answered || t->n_asked != n || memcmp(t->asked, s->line + from, n * sizeof *s->line)) { /* a history not the last named */
+    size_t n = at - from, written = c->n_line - at - 1;
+    if (t->read == READ_PRODUCT) { /* the product of the worths before the mark and after it, written in the numerals' base */
+        size_t num = numerals(s, t->rest, t->reveal), q = from, a, b;
+        while (q < at && line[q] != t->mark) q++;
+        if (num == NONE || q == at) return NONE;
+        const Try *nt = &s->tries[num];
+        if (!value(s, nt, line + from, q - from, &a) || !value(s, nt, line + q + 1, at - q - 1, &b)) return NONE;
+        size_t p = hold_product(a, b, "a product"), rev[SPAN_PLACES + 1], len = 0;
+        do {
+            size_t d = p % nt->base, k = 0;
+            while (k < s->kinds && nt->digit[k] != d) k++;
+            rev[len++] = k, p /= nt->base;
+        } while (p);
+        for (size_t i = 0; i < written && i < len; i++)
+            if (line[at + 1 + i] != rev[len - 1 - i]) return NONE;
+        return written < len ? rev[len - 1 - written] : written == len ? t->rest : NONE;
+    }
+    if (!t->answered || t->n_asked != n || memcmp(t->asked, line + from, n * sizeof *line)) { /* a history not the last named */
         Vector history;
-        bool holds = history_of(s, s->line + from, n, t->mark, &history);
+        bool holds = history_of(s, line + from, n, t->mark, &history);
         t->asked = room_for(t->asked, &t->asked_cap, n + 1, sizeof *t->asked);
-        memcpy(t->asked, s->line + from, n * sizeof *s->line), t->n_asked = n, t->answered = true;
+        memcpy(t->asked, line + from, n * sizeof *line), t->n_asked = n, t->answered = true;
         t->has_answer = holds && named(s, t, &history);
         vector_free(&history);
     }
-    if (!t->has_answer || written > t->n_answer || memcmp(t->answer, s->line + at + 1, written * sizeof *s->line)) return NONE; /* or she has left the label */
+    if (!t->has_answer || written > t->n_answer || memcmp(t->answer, line + at + 1, written * sizeof *line)) return NONE; /* or she has left the label */
     return written < t->n_answer ? t->answer[written] : t->rest;
 }
 
@@ -1197,8 +1408,7 @@ void steps_tilts(Steps *s, size_t *tilt) {
     for (size_t x = 0; x < s->kinds; x++) tilt[x] = said == NONE || x == said ? (size_t)1 << HOLD_FRACTION : 0;
 }
 
-size_t steps_worth(const Steps *s, size_t kept, size_t col, size_t unit, size_t nought_col, bool back) {
-    const Try *t = &s->tries[s->kept[kept]];
+static size_t worth_of(const Steps *s, const Try *t, size_t col, size_t unit, size_t nought_col, bool back) {
     size_t bound = hold_places(s->heard), own = col - col % s->kinds + nought_col % s->kinds;
     span way = back ? FIELD - 1 : 1;
     for (size_t w = 0; w < bound * bound; w++) {
@@ -1213,6 +1423,10 @@ size_t steps_worth(const Steps *s, size_t kept, size_t col, size_t unit, size_t 
     return NONE;
 }
 
+size_t steps_worth(const Steps *s, size_t kept, size_t col, size_t unit, size_t nought_col, bool back) {
+    return worth_of(s, &s->tries[s->kept[kept]], col, unit, nought_col, back);
+}
+
 /* ---- knowers ------------------------------------------------------------------------------------------------------------ */
 
 static void counters_heard(void *self, size_t sym) {
@@ -1224,19 +1438,23 @@ static void counters_followed(void *self, size_t sym) {
 }
 
 static void counters_rested(void *self) { counters_rest(self); }
+static void counters_entered(void *self, size_t k) { counters_enter(self, k); }
 
 static bool counters_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
-    const Counters *c = self;
+    Counters *c = self;
     if (!c->n_letters) return false;
-    size_t *by_kind = nought(c->kinds, sizeof *by_kind);
-    counters_tilts(c, by_kind);
-    for (size_t x = 0; x < n_sym; x++) tilt[x] = x < c->kinds ? by_kind[x] : (size_t)1 << HOLD_FRACTION;
-    free(by_kind);
-    *state = counters_innermost(c);
+    size_t K = c->kinds, rows = c->n_letters + 1, r = counters_innermost(c);
+    if (c->tilts_heard != c->heard + 1) { /* she has heard since: every row's tilts found again as it is asked */
+        c->tilts = resized(c->tilts, rows * K, sizeof *c->tilts), c->tilted = resized(c->tilted, rows, sizeof *c->tilted);
+        memset(c->tilted, 0, rows * sizeof *c->tilted), c->tilts_heard = c->heard + 1;
+    }
+    if (!c->tilted[r]) counters_tilts(c, c->tilts + r * K), c->tilted[r] = true;
+    for (size_t x = 0; x < n_sym; x++) tilt[x] = x < K ? c->tilts[r * K + x] : (size_t)1 << HOLD_FRACTION;
+    *state = r;
     return true;
 }
 
-Knower counters_knower(Counters *c) { return (Knower){c, counters_heard, counters_followed, counters_rested, counters_says, false, false, NULL}; }
+Knower counters_knower(Counters *c) { return (Knower){c, counters_heard, counters_followed, counters_rested, counters_says, false, false, NULL, counters_entered}; }
 
 static void steps_heard(void *self, size_t sym) {
     if (sym < ((Steps *)self)->kinds) steps_hear(self, sym);
@@ -1247,6 +1465,7 @@ static void steps_followed(void *self, size_t sym) {
 }
 
 static void steps_rested(void *self) { steps_rest(self); }
+static void steps_entered(void *self, size_t k) { steps_enter(self, k); }
 
 static bool steps_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     size_t said = steps_said(self);
@@ -1256,4 +1475,4 @@ static bool steps_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     return true;
 }
 
-Knower steps_knower(Steps *s) { return (Knower){s, steps_heard, steps_followed, steps_rested, steps_says, false, false, NULL}; }
+Knower steps_knower(Steps *s) { return (Knower){s, steps_heard, steps_followed, steps_rested, steps_says, false, false, NULL, steps_entered}; }

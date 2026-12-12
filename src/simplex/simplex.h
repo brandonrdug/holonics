@@ -141,6 +141,7 @@ typedef struct {
     size_t n_lent, lent_cap;
     Stretch *stretch;
     size_t n_stretch, stretch_cap;
+    size_t *told, n_told, told_cap;
 } Place;
 
 /* What a place heard: what it would have said, the world's symbol's flow and the flow of what it would have said. */
@@ -161,7 +162,8 @@ typedef struct { size_t words, at[M_FIELDS], shift[M_FIELDS], mask[M_FIELDS]; } 
        * a field that may hold none holds it as every place set */
 enum { H_FLOW, H_LO, H_BEST, H_MOST, H_WORDS };              /* what a place heard */
 enum { C_TUBE, C_CARRIED, C_MISSED, C_WORDS };              /* a tube's credit */
-enum { S_VX, S_EX, S_FX, S_TALLY, S_GSUMS, S_PORT_V, S_LENT, S_SPANS }; /* the arrays that grow where they lie */
+enum { S_VX, S_EX, S_FX, S_TALLY, S_GSUMS, S_PORT_V, S_LENT, S_TELL, S_TOLD, S_SPANS }; /* the arrays that grow where they lie */
+enum { TELL_K, TELL_ROW, TELL_LEAST, TELL_WORDS }; /* a telling sent to the card: whose, its tilts' row (a tilt a port), the least */
 enum { J_PLACE, J_TUBE, J_LEN, J_TOTAL, J_OFF, J_HELD, J_SHIFT, J_Y, J_LO, J_CREDIT, J_CARRIED, J_MISSED, J_WORDS }; /* a lent
        * junction: its place, tube, ports and mass, where its ports lie; what it holds of the wave, gives the world's symbol, gives
        * the ports below it, and its tube's credit */
@@ -211,6 +213,13 @@ typedef struct {
     size_t lent_tube, lent_room;                    /* the lent junctions' tubes, and the junctions they have room for */
     size_t n_str, str, str_tube, str_lane;          /* the stretches: how many, where each one's places lie and its span (two
                                                      * words a stretch), their tubes, each lane's stretches this moment */
+    size_t most_told, told_round;                   /* what is told this moment: the most tellings a lane has (nought: none), the
+                                                     * one being told */
+    size_t tell_off, tell_n, tell, tell_rows;       /* each lane's first telling and how many, the tellings, their tilt rows */
+    size_t told_n, told_rec, told_w, told_then, told_flowed, told_flow; /* each lane's junctions told so far and their records;
+                                                     * where their ports lie in what is lent (words past its start); what those
+                                                     * told before each held as it was told, the world's symbol's flow then, and
+                                                     * a lane's flow over every port */
 } MomentOps;
 
 typedef struct {
@@ -226,6 +235,9 @@ typedef struct {
     size_t *lend, n_lend, lend_cap; /* what is lent for the next moment, a junction J_WORDS */
     size_t *lend_w, n_lend_w, lend_w_cap; /* their ports, then their running masses */
     size_t *lend_h, lend_h_cap;  /* all of it as it goes to the card */
+    size_t *tell_h, n_tell_h, tell_h_cap; /* what is told for the next moment, its place and TELL_WORDS each, in the places' order */
+    size_t *rows_h, n_rows, rows_cap, *row_key, row_key_cap; /* their tilt rows, a port each, and the rows in the order of their
+                                                     * whose, least and sum, to find one told before */
     size_t *str, str_cap;        /* each stretch's places on the card and its span, as the card's table holds them */
     size_t str_places, str_lanes; /* the places each stretch's room holds, the lanes' stretches the lanes' room holds */
     size_t chunk_room, face_room; /* the words the chunks' room holds, and the faces copied aside */
@@ -399,6 +411,10 @@ typedef struct {
     bool hers;
     /* The world's symbol as she is asked: its state moves on as when it hears, and nothing is counted. None: as it follows. */
     void (*heed)(void *self, size_t sym);
+    /* Place k's state becomes the one it hears, follows, rests and says from, where many places of a world are heard at once:
+     * what it has learned is one, and each place has its own state. None: it has one place, hers, and where many places are
+     * heard at once it neither hears nor says there. */
+    void (*enter)(void *self, size_t k);
 } Knower;
 void simplex_tell(Simplex *s, size_t k, const size_t *tilt, size_t n_sym);
 /* The same, told whole: the junction holds what its tilt moves over all, B / (the least tilt + B) of the wave that reaches it,
