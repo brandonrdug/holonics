@@ -240,6 +240,7 @@ static void steps_kept(const Steps *st) { /* the tries kept, with no line end */
         if (t->mark < st->kinds) printf("-%zu", t->mark);
         if (t->read == READ_PLACED) printf(":places");
         if (t->read == READ_PRODUCT) printf(":product");
+        if (t->read < READ_PRODUCT) printf(":%s,first%s", t->read == READ_SUM_BEFORE || t->read == READ_SUM_AFTER ? "sum" : "product", t->read <= READ_SUM_AFTER ? ",after" : "");
         if (t->read >= READ_TURNED) printf(":turn%zu", t->read - READ_TURNED);
         printf("@%zu(labels=%zu equations=%zu foretold=%zu)", t->kept_at, t->n_labels, t->n_rows, t->foretold);
     }
@@ -272,6 +273,27 @@ static bool asked(Steps *st, const size_t *prompt, size_t n, const size_t *answe
         wrote[n_wrote++] = y, steps_follow(st, y);
     }
     return n_wrote == n_answer && !memcmp(wrote, answer, n_answer * sizeof *wrote);
+}
+
+/* What she writes after a prompt, a symbol at a time, until she says nothing or the rest (8) or has written `most`; how many. */
+static size_t written(Steps *st, const size_t *prompt, size_t n, size_t *out, size_t most) {
+    size_t n_out = 0;
+    steps_rest(st);
+    for (size_t i = 0; i < n; i++) steps_follow(st, prompt[i]);
+    while (n_out < most) {
+        size_t y = steps_said(st);
+        if (y == NONE || y == 8) break;
+        out[n_out++] = y, steps_follow(st, y);
+    }
+    return n_out;
+}
+
+static void show_written(Steps *st, size_t a, size_t mark, size_t b) { /* a prompt's numbers in six, and what she writes, or nothing */
+    size_t prompt[16], out[8], n = six(a, prompt), got;
+    prompt[n++] = mark, n += six(b, prompt + n), prompt[n++] = 7;
+    got = written(st, prompt, n, out, 8);
+    for (size_t i = 0; i < got; i++) printf("%zu", out[i]);
+    if (!got) printf("nothing");
 }
 
 static bool asked_one(Steps *st, size_t a, size_t op, size_t b) { /* a pair of digits under a plus (6) or a minus (9) */
@@ -968,6 +990,47 @@ int main(int argc, char **argv) {
         }
     printf("steps times wrote unsaid=%zu/%zu\n", got, picked);
     steps_free(&st), free(code);
+    /* Differences and quotients never taught: after the school of sums and products, four lines under each of two marks she has
+     * never heard. A difference is the sum she holds read with its label at the first place, a quotient the product so. */
+    steps_init(&st, 12);
+    {
+        size_t top = 36, n_d = 0, n_q = 0, *d = malloc(top * top * 2 * sizeof *d), *qu = malloc(top * top * 2 * sizeof *qu);
+        code = schooled_times(top, 7, &len, &n_said);
+        for (size_t a = 0; a < top; a++) /* differences a - b, and exact quotients a b / b */
+            for (size_t b = 0; b <= a; b++) d[n_d << 1] = a, d[(n_d << 1) + 1] = b, n_d++;
+        for (size_t a = 1; a < top; a++)
+            for (size_t b = 1; b < top; b++) qu[n_q << 1] = a * b, qu[(n_q << 1) + 1] = b, n_q++;
+        code = realloc(code, (len + 4 * 40) * sizeof *code);
+        size_t said_d[4], said_q[4];
+        for (size_t j = 0; j < 4; j++) said_d[j] = (7 + 37 * j) % n_d, said_q[j] = (7 + 37 * j) % n_q;
+        for (size_t j = 0; j < 4; j++) {
+            size_t a = d[said_d[j] << 1], b = d[(said_d[j] << 1) + 1], c = qu[said_q[j] << 1], e = qu[(said_q[j] << 1) + 1];
+            len += six(a, code + len), code[len++] = 10, len += six(b, code + len), code[len++] = 7, len += six(a - b, code + len), code[len++] = 8;
+            len += six(c, code + len), code[len++] = 11, len += six(e, code + len), code[len++] = 7, len += six(c / e, code + len), code[len++] = 8;
+        }
+        for (size_t i = 0; i < len; i++) steps_hear(&st, code[i]);
+        printf("steps orders lines=4 heard=%zu tried=%zu dead=%zu kept=", st.heard, st.n_tries, st.n_dead);
+        steps_kept(&st), printf("\n");
+        size_t right[2] = {0, 0};
+        for (size_t way = 0; way < 2; way++) { /* of the pairs never said under each mark, 40 spread over them */
+            size_t *rows = way ? qu : d, n_rows = way ? n_q : n_d, *said = way ? said_q : said_d, left = 0, *ask = malloc(n_rows * sizeof *ask);
+            for (size_t k = 0; k < n_rows; k++) {
+                bool was = false;
+                for (size_t j = 0; j < 4 && !was; j++) was = rows[said[j] << 1] == rows[k << 1] && rows[(said[j] << 1) + 1] == rows[(k << 1) + 1];
+                if (!was) ask[left++] = k;
+            }
+            for (size_t j = 0; j < 40; j++) {
+                size_t k = ask[(11 + 53 * j) % left], a = rows[k << 1], b = rows[(k << 1) + 1], prompt[16], answer[8], n, n_answer;
+                n = six(a, prompt), prompt[n++] = way ? 11 : 10, n += six(b, prompt + n), prompt[n++] = 7;
+                n_answer = six(way ? a / b : a - b, answer);
+                right[way] += asked(&st, prompt, n, answer, n_answer);
+            }
+            free(ask);
+        }
+        printf("steps orders wrote differences=%zu/40 quotients=%zu/40 3-5=", right[0], right[1]);
+        show_written(&st, 3, 10, 5), printf(" 7/2="), show_written(&st, 7, 11, 2), printf(" 1225/35="), show_written(&st, 1225, 11, 35), printf("\n");
+        steps_free(&st), free(code), free(d), free(qu);
+    }
     /* A school of sums with two wrong lines, one before the reading is kept and one after. A wrong label costs a reading a half
      * span; a kept one does not learn it, and one not yet kept is mended by the one line its other lines contradict. */
     steps_init(&st, 9);

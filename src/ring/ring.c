@@ -918,7 +918,8 @@ static void try_dies(Steps *s, Try *t) {
     for (size_t j = 0; j < t->n_labels; j++) free(t->label[j]);
     for (size_t r = 0; r < t->n_rows; r++) vector_free(&t->row[r]);
     for (size_t w = 0; w < t->n_wrongs; w++) free(t->wrongs[w].sym);
-    free(t->label), free(t->label_n), free(t->row), free(t->asked), free(t->answer), free(t->digit), free(t->worth), free(t->wrongs);
+    for (size_t w = 0; w < t->n_seen; w++) free(t->seen[w].sym);
+    free(t->label), free(t->label_n), free(t->row), free(t->asked), free(t->answer), free(t->digit), free(t->worth), free(t->wrongs), free(t->seen);
     size_t rest = t->rest, reveal = t->reveal, mark = t->mark, read = t->read;
     *t = (Try){.rest = rest, .reveal = reveal, .mark = mark, .read = read, .dead = true};
     s->n_dead++, s->pair[rest * s->kinds + reveal].live--;
@@ -1099,6 +1100,80 @@ static void learn_product(Steps *s, size_t which, const size_t *seg, size_t i, c
     else if (++t->wrong * hold_places(s->heard) > t->foretold) try_dies(s, t);
 }
 
+/* The label's number where a code's two other places hold a (the history before the mark) and b (after it), into c: read before,
+ * the history before the mark stands at the code's last place, read after, the history after it does. False where the code holds
+ * no such number. */
+static bool order_read(size_t order, size_t a, size_t b, size_t *c) {
+    if (order == READ_SUM_AFTER || order == READ_PRODUCT_AFTER) {
+        size_t x = a;
+        a = b, b = x;
+    }
+    if (order == READ_SUM_AFTER || order == READ_SUM_BEFORE) return a >= b ? (*c = a - b, true) : false;
+    return b && !(a % b) ? (*c = a / b, true) : false;
+}
+
+/* The kept reading by places of a rest whose digits are found, or NONE: the sum she holds. */
+static size_t code_of(const Steps *s, size_t z) {
+    for (size_t k = 0; k < s->n_kept; k++) {
+        Try *t = &s->tries[s->kept[k]];
+        if (t->rest == z && t->read == READ_PLACED && !t->dead && digits(s, t)) return s->kept[k];
+    }
+    return NONE;
+}
+
+/* A code she holds read in another order. A mark in a stretch whose rest has a kept reading by places, with digits found, gets
+ * four more tries: the sum or the ring's own product, with the label at the code's first place and the history before the mark,
+ * or after it, at its last. A try holds no equations: it checks each line on the ring, each once. A wrong label ends it where its
+ * wrongs times the places pass what it foretold, as the product's does. It is kept at the line, not at a doubling, when what it
+ * foretold, each label the places one of the code's labels takes, passes its name (the places of the kinds, two for the code and
+ * the order, and the places of what she has heard), and no kept reading of its mark has foretold as much. */
+static void ordered(Steps *s, size_t z, const size_t *seg, size_t n) {
+    static const size_t orders[] = {READ_SUM_BEFORE, READ_PRODUCT_BEFORE, READ_SUM_AFTER, READ_PRODUCT_AFTER};
+    size_t K = s->kinds, bound = hold_places(s->heard), code = code_of(s, z), r, i = NONE, times = 0;
+    if (n > bound || code == NONE) return;
+    r = s->tries[code].reveal;
+    for (size_t q = 0; q < n; q++)
+        if (seg[q] == r) times++, i = i == NONE ? q : i;
+    if (times != 1) return;
+    for (size_t m = 0; m < K; m++) { /* each kind before the reveal, once there and no digit, as the mark */
+        size_t once = 0, q = NONE, a, b, c;
+        for (size_t j = 0; j < i; j++)
+            if (seg[j] == m) once++, q = q == NONE ? j : q;
+        if (once != 1 || s->tries[code].digit[m] != NONE) continue;
+        if (!value(s, &s->tries[code], seg, q, &a) || !value(s, &s->tries[code], seg + q + 1, i - q - 1, &b) ||
+            !value(s, &s->tries[code], seg + i + 1, n - i - 1, &c))
+            continue;
+        for (size_t o = 0; o < sizeof orders / sizeof *orders; o++) {
+            size_t which = try_of(s, z, r, m, orders[o]), got; /* found or made first: making one may move the tries */
+            Try *t = &s->tries[which];
+            bool seen = false;
+            for (size_t w = 0; w < t->n_seen && !seen; w++) seen = passage_order(&t->seen[w], seg, n) == SAME;
+            if (t->dead || seen) continue;
+            t->seen = room_for(t->seen, &t->seen_cap, t->n_seen + 1, sizeof *t->seen);
+            t->seen[t->n_seen] = (Passage){nought(n, sizeof *seg), n}, memcpy(t->seen[t->n_seen].sym, seg, n * sizeof *seg), t->n_seen++;
+            (void)label_of(t, seg + i + 1, n - i - 1);
+            if (order_read(orders[o], a, b, &got) && got == c) t->foretold++;
+            else if (++t->wrong * bound > t->foretold) {
+                try_dies(s, t);
+                continue;
+            }
+            if (t->kept_at) continue;
+            size_t labels = s->tries[code].n_labels > 1 ? s->tries[code].n_labels : 1 + 1;
+            size_t saved = hold_product(t->foretold, hold_lg(labels), "what a reading foretold");
+            size_t name = (hold_places(K) + 1 + 1 + hold_places(s->heard)) << HOLD_FRACTION;
+            bool more = false; /* a kept reading of its mark that has foretold as much */
+            for (size_t k = 0; k < s->n_kept && !more; k++) {
+                const Try *u = &s->tries[s->kept[k]];
+                more = s->kept[k] != which && u->rest == z && u->reveal == r && u->mark == m && u->foretold >= t->foretold;
+            }
+            if (saved <= name || more) continue;
+            t->kept_at = s->heard;
+            s->kept = room_for(s->kept, &s->kept_cap, s->n_kept + 1, sizeof *s->kept);
+            s->kept[s->n_kept++] = which;
+        }
+    }
+}
+
 /* A stretch of rest kind z heard at the place: seg, the n symbols since its last. */
 static void stretch_heard(Steps *s, size_t z, const size_t *seg, size_t n) {
     size_t K = s->kinds, bound = hold_places(s->heard), turns = ++course_of(s)->turns[z];
@@ -1170,6 +1245,7 @@ static void stretch_heard(Steps *s, size_t z, const size_t *seg, size_t n) {
             vector_free(&history);
         }
     }
+    ordered(s, z, seg, n);
 }
 
 /* Whether a try foretells the label of a stretch heard (its passage, the reveal at its first place): its equations bring the
@@ -1178,7 +1254,7 @@ static bool foretells(Steps *s, size_t which, const Passage *p) {
     Try *t = &s->tries[which];
     size_t i = 0;
     while (i < p->n && p->sym[i] != t->reveal) i++;
-    if (i == p->n) return false;
+    if (i == p->n || t->read < READ_PRODUCT) return false;
     if (t->read == READ_PRODUCT) {
         size_t num = numerals(s, t->rest, t->reveal), q = 0, a, b, c;
         while (q < i && p->sym[q] != t->mark) q++;
@@ -1407,7 +1483,8 @@ void steps_hear(Steps *s, size_t sym) {
     for (size_t at = 0; at < K * K; at++) /* what she has heard has doubled: the tries are weighed */
         for (size_t q = 0; q < s->pair[at].n_tries; q++) {
             Try *t = &s->tries[s->pair[at].tries[q]];
-            if (t->dead || t->n_labels < 1 + 1 || (t->kept_at && !t->wrong)) continue;
+            if (t->dead || t->n_labels < 1 + 1 || (t->kept_at && !t->wrong) || t->read < READ_PRODUCT) continue; /* a reading in
+                                                                                                                * another order is weighed at each line */
             size_t name = (hold_places(K * (K - 1)) + (t->mark < K ? hold_places(K) : 0) + hold_places(K + 1 + 1) + hold_places(s->heard)) << HOLD_FRACTION;
             if (!worth_keeping(t, name)) {
                 if (t->kept_at) try_dies(s, t); /* a kept try that has got more wrong than it foretold, in places, ends */
@@ -1639,13 +1716,16 @@ static size_t foretold(Steps *s, Try *t) {
         if (line[i] == t->reveal) at = i;
     if (at == NONE) return NONE;
     size_t n = at - from, written = c->n_line - at - 1;
-    if (t->read == READ_PRODUCT) { /* the product of the worths before the mark and after it, written in the numerals' base */
-        size_t num = numerals(s, t->rest, t->reveal), q = from, a, b;
+    if (t->read <= READ_PRODUCT) { /* the product of the worths before the mark and after it, or a code she holds read in another
+                                    * order, written in the numerals' base */
+        size_t num = numerals(s, t->rest, t->reveal), q = from, a, b, p;
         while (q < at && line[q] != t->mark) q++;
         if (num == NONE || q == at) return NONE;
         const Try *nt = &s->tries[num];
         if (!value(s, nt, line + from, q - from, &a) || !value(s, nt, line + q + 1, at - q - 1, &b)) return NONE;
-        size_t p = hold_product(a, b, "a product"), shortest = NONE, len, n_digits = 0, *say, rev[SPAN_PLACES + 1];
+        if (t->read == READ_PRODUCT) p = hold_product(a, b, "a product");
+        else if (!order_read(t->read, a, b, &p)) return NONE;
+        size_t shortest = NONE, len, n_digits = 0, *say, rev[SPAN_PLACES + 1];
         for (size_t j = 0; j < t->n_labels; j++) shortest = t->label_n[j] < shortest ? t->label_n[j] : shortest;
         say = nought((shortest != NONE ? shortest : 0) + SPAN_PLACES + 1, sizeof *say), len = frame(s, t, nt, say);
         do {

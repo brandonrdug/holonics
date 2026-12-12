@@ -546,6 +546,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
             if (t->mark < 256) fprintf(stderr, "-%zu", t->mark);
             if (t->read == READ_PLACED) fprintf(stderr, ":places");
             if (t->read == READ_PRODUCT) fprintf(stderr, ":product");
+            if (t->read < READ_PRODUCT) fprintf(stderr, ":%s,first%s", t->read == READ_SUM_BEFORE || t->read == READ_SUM_AFTER ? "sum" : "product", t->read <= READ_SUM_AFTER ? ",after" : "");
             if (t->read >= READ_TURNED) fprintf(stderr, ":turn%zu", t->read - READ_TURNED);
             fprintf(stderr, "@%zu(labels=%zu equations=%zu foretold=%zu)", t->kept_at, t->n_labels, t->n_rows, t->foretold);
         }
