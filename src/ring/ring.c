@@ -1336,10 +1336,10 @@ static bool digits(const Steps *s, Try *t) {
     return t->base != 0;
 }
 
-/* A placed reading's label read off the worths into its answer: the history's worth over the one's is a whole number, each kind
- * at a place worth what its equations say (or, past the places they hold, its worth at the first place times the base as often
- * as it stands further left: a step is rigid), and the label is that number written in the base. False where a kind of the
- * history has no worth, or the number is below nought. */
+/* A placed reading's label read off the worths into its answer: first by the equations alone; past the places they hold, each
+ * segment of the history a numeral in the digits' base (a step is rigid), worth forth or back as the equations say of the one at
+ * its lowest place, and the label their sum written in the base. False where a segment is no numeral, or the number is below
+ * nought. */
 static void written_in(const Steps *s, Try *t, size_t number); /* its answer: the frame, then the number in the base */
 
 /* First by the equations alone, for a label as long as one heard: the history less a label of its first kind and noughts, in the
@@ -1393,24 +1393,40 @@ static size_t worth_kept(const Steps *s, Try *t, size_t col, bool back) {
 
 static bool read_off(const Steps *s, Try *t, const Vector *history) {
     if (read_exactly(s, t, history)) return true;
-    size_t K = s->kinds, up = 0, down = 0;
-    for (size_t i = 0; i < history->n; i++) {
-        size_t col = history->term[i].col, kind = col % K, seg = col / K % STEP_SEGMENTS, pos = col / K / STEP_SEGMENTS, w = NONE, scale = 1;
-        bool back = false;
-        for (size_t at = pos, tries = 0; tries < 1 + 1 && w == NONE; tries++, at = 0) { /* its own place's worth, else the first's */
-            if (tries) {
-                scale = 1;
-                for (size_t q = 0; q < pos; q++) scale = hold_product(scale, t->base, "a place's worth");
-            }
-            w = worth_kept(s, t, steps_column(s, at, seg, kind), false);
-            if (w == NONE) w = worth_kept(s, t, steps_column(s, at, seg, kind), true), back = w != NONE;
+    size_t K = s->kinds, most = 0, up = 0, down = 0; /* past the places heard: each segment of the history read as a numeral (its
+                                                     * kinds no digit at its two ends let go), worth forth or back as its
+                                                     * equations say of the one at its lowest place holding a digit */
+    for (size_t i = 0; i < history->n; i++) most = history->term[i].col / K / STEP_SEGMENTS + 1 > most ? history->term[i].col / K / STEP_SEGMENTS + 1 : most;
+    size_t *kinds = nought(most + 1, sizeof *kinds);
+    bool fine = true;
+    for (size_t seg = 0; seg < STEP_SEGMENTS && fine; seg++) {
+        size_t n = 0, low = NONE, v;
+        for (size_t i = 0; i < history->n; i++) {
+            size_t col = history->term[i].col, pos = col / K / STEP_SEGMENTS;
+            if (col / K % STEP_SEGMENTS != seg) continue;
+            n = pos + 1 > n ? pos + 1 : n;
         }
-        if (w == NONE) return false;
-        size_t v = hold_product(hold_product(w, scale, "a worth"), (size_t)history->term[i].val, "a worth");
-        if (back) down = hold_sum(down, v, "a worth");
-        else up = hold_sum(up, v, "a worth");
+        if (!n) continue;
+        for (size_t pos = 0; pos < n; pos++) kinds[pos] = NONE;
+        for (size_t i = 0; i < history->n; i++) {
+            size_t col = history->term[i].col;
+            if (col / K % STEP_SEGMENTS == seg) kinds[n - 1 - col / K / STEP_SEGMENTS] = col % K; /* the leftmost first */
+        }
+        for (size_t pos = 0; pos < n && fine; pos++) {
+            fine = kinds[n - 1 - pos] != NONE;
+            if (fine && t->digit[kinds[n - 1 - pos]] != NONE && low == NONE) low = pos;
+        }
+        if (!fine || low == NONE || !value(s, t, kinds, n, &v)) {
+            fine = false;
+            break;
+        }
+        size_t col = steps_column(s, low, seg, t->one), fwd = worth_kept(s, t, col, false), back = fwd == 1 ? NONE : worth_kept(s, t, col, true);
+        if (fwd == 1) up = hold_sum(up, v, "a worth");
+        else if (back == 1) down = hold_sum(down, v, "a worth");
+        else fine = false;
     }
-    if (down > up) return false;
+    free(kinds);
+    if (!fine || down > up) return false;
     written_in(s, t, up - down);
     return true;
 }
