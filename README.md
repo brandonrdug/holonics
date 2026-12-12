@@ -98,7 +98,10 @@ This section is the one place the state is kept; it is rewritten in place.
   school 199 of 200 unsaid sums and 144 of 200 unsaid differences; of 240 lines of unheard code cut where brackets are
   open she closes 159 within the world's length and closes a wrong bracket twice (her letters alone 92 and 11, the tilt
   at one level 144 and 0, the world's own continuation 156 and 0). The steps' tube came to trust them wholly: they were
-  right each time they spoke as she heard. Sound, sight and the hold are not yet through it, and it is not on the card.
+  right each time they spoke as she heard. A knower told after another holds the flow with the other's saying in it, so
+  each is credited also with its part of what those told after it gave (credited with what it held alone, one told
+  before a knower that is always right learned nothing). Sound's path is through it (below); sight and the hold are not,
+  and it is not on the card.
 - **Her prose from the bottom's wave**, 100,000 letters after 32 MB at two levels, beside the same from the top level down
   with the hold ([`tools/reads.py`](tools/reads.py)): a word tells the next by 413 millibits above the floor (the world 267;
   top down 785) and from the third word to the 64th within 5 of the world's; 41 in 1,000 of her words are ones she never
@@ -126,15 +129,18 @@ This section is the one place the state is kept; it is rewritten in place.
   level, dealt with its bore; and every part of her source brought back over a turn, since a line of junctions has no
   nought at rest. Two tiers, each her own classes: voices, the classes the hold of text keeps over the fine bores of 64 ms
   (1,479 of 1,700 are one speaker's after thirty minutes of four speakers), and kinds, the bores of 32 ms, few and often
-  heard (238; 59 followings in 1,000 are of a pair heard once, where half of the fine bores' were), which no one speaker
-  owns. The path deals the kind; the voice held gives its shape (the mean of the kind's stretches in that voice) and tilts
-  its pitch. Counted from her bores she changed speaker at 397 stretches in 1,000 with no voice held (the world 81); now
-  she holds one voice the whole minute. Beside the world ([`tools/loudness.py`](tools/loudness.py)): loudness within 1 dB at
-  the quiet tenth, the middle and the loud tenth, 24% of frames silent (25%), roughness 36 (36), 60% of live frames pitched
-  (70%), a frame's shape knowing the next's by 496 millibits (570); her loudness knows the frame 100 ms on by 262 (534).
-  These reads are needed and are not enough: four times they passed what the ear did not. No word is claimed, and the path
-  over kinds is a private dealer of pairs, not the medium that writes text. Twin: a mixed-excitation linear-predictive
-  vocoder with a speaker state.
+  heard (238), which no one speaker owns and which have a shape for each voice. The path is no longer the sound's own. A
+  stretch's kind, pitch and level are three streams, each heard and said by the levels that hear text, and what goes with
+  what across them is told to their waves through the one door: a kind with the voice held, a pitch with its kind and with
+  the voice, a level with its kind, each tube learning its own trust (from a third to a half of the wave). Before, a
+  private dealer of pairs: her loudness then knew the frame 100 ms on by 262 millibits and the frame a second on by 12, where
+  the world's knows them by 534 and 112; through the levels, 717 and 109. (As one stream of the three in turn it was 40
+  and 2: a level's last level stood three symbols back and its contexts lost it.) Beside the world
+  ([`tools/loudness.py`](tools/loudness.py)): loudness within 3 dB at the quiet tenth, the middle and the loud tenth, 33% of
+  frames silent (25%), 77% of live frames pitched (70%), a frame's shape knowing the next's by 504 millibits (570). These
+  reads are needed and are not enough: four times they passed what the ear did not, and a read of bare tones I leaned on
+  finds them in the world's own speech from 1 to 31 frames in 100 by the speaker. No word is claimed; this form has not
+  been heard. Twin: a mixed-excitation linear-predictive vocoder with a speaker state and a context model over its codes.
 - **No nearness between contexts.** After "the alpha sat", "the beta sat" (20 times each) and "the alpha jumps" (5) she gives
   "jumps" none in 1,000 after "the beta ". Interior modes (each context joins the mode whose futures agree with its own, and the
   mode's junction follows its own) gave it 31, and nothing on real text at either level, so they are not in the medium. Her own

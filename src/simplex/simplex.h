@@ -86,6 +86,8 @@ typedef struct { Tube *at; size_t len, cap; } TubeRow;
 typedef struct {
     size_t *port, *mass, *before, len, cap, total; /* the ports in ascending order, each one's mass and the masses before it; the sum */
     size_t held, shift, y;       /* how it dealt this moment, and what it gave the world's symbol */
+    size_t *flowed, flowed_cap;  /* told (simplex_tell): the flow each of its ports was told */
+    size_t *then, then_cap;      /* and what each junction told before it this moment held then */
 } Lent;
 
 /* A port a stretch holds, in a tree of them in port order kept balanced by height (Adelson-Velsky and Landis), each node with its
@@ -361,7 +363,10 @@ void simplex_lend(Simplex *s, size_t j, const size_t *port, const size_t *mass, 
  * alike. Told junction k is lent junction SIMPLEX_TOLD + k: a level's lendings, each stretch four times the last, are fewer
  * than half a span's places. The wave meets the junctions told this moment before the lent ones, the last told first: a
  * knower told after another was told the flow with the other's junction in it, so its junction holds that flow with its own
- * tilt over it, and what it leaves goes on to the other's. A saying is told just before its wave's own step. A tilt is at most 2^16 times (2^32 as written); a symbol at or past n_sym
+ * tilt over it, and what it leaves goes on to the other's. So of what it gives the world's symbol, the other's share of that
+ * flow is the other's too: each told junction's tube is credited with what it gave and with its part of what those told
+ * after it gave, against the symbol's whole flow. (Credited with what it held alone, a knower told before one that is always
+ * right held nothing and learned nothing.) A saying is told just before its wave's own step. A tilt is at most 2^16 times (2^32 as written); a symbol at or past n_sym
  * has a tilt of one. Nothing is told while the medium is laid on the card. */
 enum { SIMPLEX_TOLD = SPAN_PLACES >> 1 };
 typedef struct {

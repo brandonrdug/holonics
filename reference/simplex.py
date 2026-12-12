@@ -70,6 +70,17 @@ class Lent:
 
     def __init__(self, tube):
         self.mass, self.tube, self.held, self.share = {}, tube, 0, {}
+        self.flowed, self.then = {}, []     # told (Medium.tell): the flow it was told, and what each junction told before it held then
+
+    def share_at(self, held, p):
+        """Its share of port p were it holding `held`: the floors of its running sum, as it deals."""
+        t, shift = sum(self.mass.values()), 0
+        if not held or p not in self.mass:
+            return 0
+        while (t >> shift) >> (PLACES // 2):
+            shift += 1
+        run = sum(c for q, c in self.mass.items() if q < p)
+        return held * ((run + self.mass[p]) >> shift) // (t >> shift) - held * (run >> shift) // (t >> shift)
 
     def deal(self, wave, flow):
         self.held, self.share = 0, {}
@@ -290,7 +301,23 @@ class Medium:
         before = 0
         for i, v in enumerate(self.chain):
             if not i:
-                for le in self.met():
+                # A junction told after another was told the flow with the other's in it. So of what it gives the symbol, the
+                # other's share of that flow is the other's too: each told junction is credited with what it gave and with its
+                # part of what those told after it gave, against the symbol's whole flow.
+                told = [self.lent[j] for j in self.told]
+                gave = [le.share.get(y, 0) if le.held else 0 for le in told]
+                for x in range(len(told) - 1, -1, -1):
+                    for z in range(x + 1, len(told)):
+                        was = told[z].flowed.get(y, 0) >> 1
+                        if was:
+                            gave[x] += gave[z] * (told[x].share_at(told[z].then[x], y) >> 1) // was
+                    gave[x] = min(gave[x], fy)
+                for x in range(len(told) - 1, -1, -1):
+                    le = told[x]
+                    if le.held or gave[x]:
+                        out.append((le.tube.setdefault(sum(le.mass.values()).bit_length(), [0, 0]), gave[x] * K // fy, (fy - gave[x]) * K // fy))
+                        before += le.share.get(y, 0) if le.held else 0
+                for le in self.lent[:TOLD]:
                     if le.held:
                         a_l = le.share.get(y, 0)
                         out.append((le.tube[sum(le.mass.values()).bit_length()], a_l * K // fy, (fy - before - a_l) * K // fy))
@@ -484,9 +511,12 @@ class Medium:
         t = [tilt(sym) for sym in self.port_sym]
         least = min(min(t), top)
         flow = self.flow()
+        then = [self.lent[j].held for j in self.told]
         mass = {p: ((flow[p] + 1) * ((min(t[p], top) - least) >> (quarter // 2))) >> (quarter // 2) for p in range(len(t))}
         if any(mass.values()):
             self.lend(TOLD + k, mass)
+            le = self.lent[TOLD + k]
+            le.flowed, le.then = {p: flow[p] for p in le.mass}, then
             self.told.append(TOLD + k)
 
     def lend(self, j, mass):
