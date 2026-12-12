@@ -94,16 +94,17 @@ This section is the one place the state is kept; it is rewritten in place.
   digit on the same pixels names 422. In the reference's squares she draws 6 of 6 and names 16 of 16.
 - **Prose, code, sums and pictures in one world** (`holarchy panel … sight`). The 8 MB of prose, 2 MB of code and the
   school, with those 2,000 labelled digits laid through them: 12.1 MB heard once by one medium at two levels, one core,
-  338 seconds, the counters, the steps, the rings and their forbidding saying all knowers of her letters. She writes 200
-  of 200 unsaid sums and 200 of 200 unsaid differences; closes 141 of 240 open rows of code and breaks 1 (the world 156
-  and 0); draws each digit when asked and names it as asked 123 times of 160; and names 375 of 500 digits kept back: what
-  each world alone gives (121 and 378 through this program). A pixel costs 0.177 bits there, 0.182 alone. A digit also
-  begins 15,915 lines of text, so one is asked for by its name and the dark corner every raster has; on the name alone
-  she begins a raster 96 times of 160. With the voice held too: sums the same, 148 rows closed and none broken, 113 of
-  160, 373 of 500. Joined first she drew fragments (84 of 160; 326) though she heard as well as apart: the counters tell
-  at every moment once they keep a pair, and were told before the rings lent their share; a telling holds the flow as it
-  stood, so theirs took the wave with no rings in it. Now a share is lent before any tilt is told, and the reference
-  holds it: under the old order her squares come 7 to 18 pixels from any she heard, under the new 1 or 2.
+  318 seconds, the counters, the steps, the rings and their forbidding saying all knowers of her letters. She writes 200
+  of 200 unsaid sums and 200 of 200 unsaid differences; closes 135 of 240 open rows of code and breaks 1 (the world 156
+  and 0; over this night's hearings 135 to 142); draws each digit when asked and names it as asked 114 times of 160 (114
+  to 123); and names 380 of 500 digits kept back: what each world alone gives (119 and 379 from the digits alone through
+  this program). A pixel costs 0.177 bits there, 0.182 alone. A digit also begins 15,915 lines of text, so one is asked
+  for by its name and the dark corner every raster has; on the name alone she begins a raster 96 times of 160. Joined
+  first she drew fragments (84 of 160; 326) though she heard as well as apart: the counters tell at every moment once
+  they keep a pair, and were told before the rings lent their share; a telling holds the flow as it stood, so theirs
+  took the wave with no rings in it. Now a share is lent before any tilt is told, and the reference holds it: under the
+  old order her squares come 7 to 18 pixels from any she heard, under the new 1 or 2. The voice she holds is not right
+  in this world yet: with it her passages double 4 words in 100 (1.5 without) and wander into the school's tables.
   **On the card** the world is heard as 4,096 places, the knowers hearing it in order on a core, their junctions unlearned:
   12.1 MB in 123 seconds with every question (338 on one core), the unsaid sums and differences 200 of 200, 148 rows of
   code closed and none broken, 112 of 160 digits drawn and named, 376 of 500 kept back named. That needed a share to hold
