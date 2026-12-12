@@ -1031,13 +1031,33 @@ static size_t numerals(const Steps *s, size_t z, size_t r) {
     return NONE;
 }
 
-static bool value(const Steps *s, const Try *num, const size_t *kind, size_t n, size_t *out) { /* a numeral's worth in its base */
-    size_t v = 0;
-    for (size_t i = 0; i < n; i++) {
+/* A numeral's worth in its digits' base, the kinds that are no digit at its two ends let go (a line's spaces); false where one
+ * stands inside it, or no digit is left. */
+static bool value(const Steps *s, const Try *num, const size_t *kind, size_t n, size_t *out) {
+    size_t from = 0, to = n, v = 0;
+    while (from < to && (kind[from] >= s->kinds || num->digit[kind[from]] == NONE)) from++;
+    while (to > from && (kind[to - 1] >= s->kinds || num->digit[kind[to - 1]] == NONE)) to--;
+    if (from == to) return false;
+    for (size_t i = from; i < to; i++) {
         if (kind[i] >= s->kinds || num->digit[kind[i]] == NONE) return false;
         v = hold_sum(hold_product(v, num->base, "a numeral's worth"), num->digit[kind[i]], "a numeral's worth");
     }
     return *out = v, true;
+}
+
+/* The kinds no digit that every label the reading heard begins with, into out (room for the longest label): a numeral it writes
+ * begins with them too. Returns how many. */
+static size_t frame(const Steps *s, const Try *t, const Try *num, size_t *out) {
+    size_t n = 0, shortest = NONE;
+    for (size_t j = 0; j < t->n_labels; j++) shortest = t->label_n[j] < shortest ? t->label_n[j] : shortest;
+    for (size_t i = 0; t->n_labels && i < shortest; i++) {
+        size_t k = t->label[0][i];
+        bool all = k >= s->kinds || num->digit[k] == NONE;
+        for (size_t j = 1; j < t->n_labels && all; j++) all = t->label[j][i] == k;
+        if (!all) break;
+        out[n++] = k;
+    }
+    return n;
 }
 
 /* The mark read as a product, on the ring the steps are solved on: the label's worth is the worth before the mark times the worth
@@ -1369,15 +1389,20 @@ static size_t foretold(Steps *s, Try *t) {
         if (num == NONE || q == at) return NONE;
         const Try *nt = &s->tries[num];
         if (!value(s, nt, line + from, q - from, &a) || !value(s, nt, line + q + 1, at - q - 1, &b)) return NONE;
-        size_t p = hold_product(a, b, "a product"), rev[SPAN_PLACES + 1], len = 0;
+        size_t p = hold_product(a, b, "a product"), shortest = NONE, len, n_digits = 0, *say, rev[SPAN_PLACES + 1];
+        for (size_t j = 0; j < t->n_labels; j++) shortest = t->label_n[j] < shortest ? t->label_n[j] : shortest;
+        say = nought((shortest != NONE ? shortest : 0) + SPAN_PLACES + 1, sizeof *say), len = frame(s, t, nt, say);
         do {
             size_t d = p % nt->base, k = 0;
             while (k < s->kinds && nt->digit[k] != d) k++;
-            rev[len++] = k, p /= nt->base;
+            rev[n_digits++] = k, p /= nt->base;
         } while (p);
-        for (size_t i = 0; i < written && i < len; i++)
-            if (line[at + 1 + i] != rev[len - 1 - i]) return NONE;
-        return written < len ? rev[len - 1 - written] : written == len ? t->rest : NONE;
+        for (size_t i = 0; i < n_digits; i++) say[len++] = rev[n_digits - 1 - i]; /* the frame, then the numeral */
+        size_t next = written < len ? say[written] : written == len ? t->rest : NONE;
+        for (size_t i = 0; i < written && i < len && next != NONE; i++)
+            if (line[at + 1 + i] != say[i]) next = NONE;
+        free(say);
+        return next;
     }
     if (!t->answered || t->n_asked != n || memcmp(t->asked, line + from, n * sizeof *line)) { /* a history not the last named */
         Vector history;
