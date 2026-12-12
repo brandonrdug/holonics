@@ -2565,6 +2565,27 @@ void simplex_follow(Simplex *s, size_t sym) {
     s->steps++;
 }
 
+size_t simplex_heed(Simplex *s, size_t sym) {
+    if (s->laid.card) refuse("a symbol heeded while the medium is laid on the card");
+    restore(s);
+    size_t np = s->n_ports, y = simplex_ensure_port(s, sym), at = s->n_changes, said = NONE;
+    if (np && ground_in_order(s)) { /* read as she hears, and what it would change let go */
+        Heard h = listen(s, y, np, false);
+        s->n_changes = at, said = h.said, s->heard_flow = h.flow, s->most_flow = h.most;
+    } else {
+        simplex_flow(s);
+        size_t best = NONE;
+        for (size_t i = 0; i < s->chain_len; i++) {
+            size_t v = s->chain[i], p = vf(s, v, V_N) ? top_port(s, v) : NONE;
+            if (p != NONE && (best == NONE || s->flow[p] > s->flow[best] || (s->flow[p] == s->flow[best] && p < best))) best = p;
+        }
+        said = best != NONE ? s->port_sym[best] : NONE, s->most_flow = best != NONE ? s->flow[best] : 0;
+        s->heard_flow = y < np ? s->flow[y] : 0;
+    }
+    stretches_push(s, y), hop(s, y), s->steps++;
+    return said;
+}
+
 size_t simplex_most(Simplex *s) {
     simplex_flow(s);
     size_t best = NONE;

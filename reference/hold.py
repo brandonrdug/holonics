@@ -52,6 +52,10 @@ class Hold:
         self.here = k
         self.seqs.setdefault(k, [])
 
+    def heed(self, sym):
+        """A unit heard at her place as she is asked: taken in order, and nothing grows."""
+        self.seq.append(sym)
+
     def hear(self, sym):
         self.seq.append(sym)
         n = sum(len(q) for q in self.seqs.values())

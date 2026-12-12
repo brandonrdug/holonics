@@ -446,6 +446,25 @@ class Rings:
             self.saying = self.mouth.pick([m >> HALF for m, _ in self.weight]) if self.held else None
             self.closed, self.ended = said, None   # the figure she has just said: its name may follow
 
+    def heed(self, sym):
+        """The world's symbol as she is asked: the weights step and the rings turn as when she hears, and a whole turn closed is
+        named by what each figure scored of it and joins none; nothing is counted."""
+        if sym >= self.kinds:
+            self.other_heard(sym, False)
+            return
+        self.other = self.closed = self.saying = None
+        self.moved(sym)
+        if self.turn(sym) == len(self.period) and self.period:
+            if self.whole and self.held:
+                c = 0
+                for i, w in enumerate(self.live):
+                    if above(w, self.live[c]):
+                        c = i
+                self.closed, self.ended = c, [list(w) for w in self.live]
+            self.turn_above()
+            self.whole = True
+            self.deal()
+
     def rest(self):
         """A new prompt: the figures are dealt afresh. The rings keep their places, for a ring has no first place to go back
         to: its phase is the count of what it has heard and said. The turn already begun is not a whole one to learn."""
@@ -1307,6 +1326,21 @@ def main():
     print("names asked=%s" % " ".join("%d:%s:%s" % (name, "".join("%02x" % sum(w[row * SIDE + c] << (SIDE - 1 - c) for c in range(SIDE)) for row in range(side)), after)
                                     for w, after, name in drawn))
     print("names asked nearest of its name=%s" % ",".join(str(min(sum(a != b for a, b in zip(w, sq)) for nm, sq in each[:SQUARES] if nm == name)) for w, after, name in drawn))
+    def held(h, r):   # what the medium and the rings have learned: counts, edges and tubes, figures, names
+        m, kept = h.lv[0].m, lambda d: {k: v for k, v in d.items() if v != [0, 0]}
+        if m.spent:       # what her writing spent comes back as she next hears
+            m.restore()
+        return (sum(m.n), [list(e) for e in m.edges if e], kept(m.tube), [kept(t) for t in m.lent_tubes], [list(t.tube) for t in m.stretch],
+                r.g0, r.g1, r.n2, r.n3, r.held, r.after, r.then, r.before, r.seen_other)
+    was, right = repr(held(h, r)), 0
+    h.ask(True)
+    for name, square in each[SQUARES:]:   # the same squares asked, as a question that does not teach: heeded, nothing counted
+        h.reset()
+        for y in [5] + square:
+            h.hear(y)
+        right += h.say() == name
+    h.ask(False)
+    print("names asked shown right=%d/%d named=%d nothing learned=%s" % (right, len(each) - SQUARES, h.asked_names, repr(held(h, r)) == was))
     right = 0
     for name, square in each[SQUARES:]:   # a square she never heard, with no name before it: the symbol she says after it
         h.reset()

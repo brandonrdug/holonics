@@ -152,6 +152,8 @@ typedef struct {
     Saying said;
     size_t *v_ground, *v_held, v_cap;  /* a saying's room: by symbol */
     bool expects, many;                /* level 1 lends down what it expects; the moment is of many places (nothing is then) */
+    bool asking;                       /* what she hears is heeded: a question, from which nothing is learned (holarchy_ask) */
+    size_t asked_from, asked_names;    /* where in what the hold heard the questions began; the units the questions named */
     Lending ahead;                     /* the units it expects next, their shares on a tree of level 0's runs */
 } Holarchy;
 
@@ -185,6 +187,14 @@ void saying_clear(Saying *s, size_t rest);
 void saying_lay(Saying *s, const Holarchy *h, size_t u, size_t weight, size_t tilt);
 bool saying_says(const Saying *s, Holarchy *h, size_t at, size_t *tilt, size_t n_sym);
 void saying_free(Saying *s);
+
+/* Questions that do not teach (on) or the world heard again (off). While she is asked, each symbol she hears is heeded at her
+ * place: every level moves on as when she hears (simplex_heed), its certainty cutting its units and the level above heeding
+ * them, the hold and the lendings take them, and each knower heeds it (Knower.heed); nothing is counted, credited or divided,
+ * no class or kind is learned, and a turn shown to the rings joins no figure. A run never heard before is named, as a unit,
+ * with no count (asked_names). A new prompt lets the last question's units go from the hold, so each question meets the
+ * world as it was heard. Her bound is that listening, writing and learning are one step: this is for measuring her. */
+void holarchy_ask(Holarchy *h, bool on);
 
 /* One symbol of the world at the bottom level; units closed there go up. */
 void holarchy_hear(Holarchy *h, size_t sym);

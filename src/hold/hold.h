@@ -66,6 +66,7 @@ typedef struct {
 void hold_init(Hold *h);
 void hold_free(Hold *h);
 void hold_hear(Hold *h, size_t sym);
+void hold_heed(Hold *h, size_t sym); /* a symbol heard at her place as she is asked: taken in order, and nothing grows */
 void hold_enter(Hold *h, size_t k); /* place k's units become the ones she hears and writes after */
 
 void hold_card(Hold *h, Card *card); /* the growth on the card, its kernels loaded: the same classes as on the cores */

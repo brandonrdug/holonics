@@ -584,6 +584,21 @@ class Medium:
         """The boundary set by another part of her: the symbol moves the medium on as a heard one would, and nothing learns."""
         self.moved(self.ensure_port(sym))
 
+    def heed(self, sym):
+        """The world's symbol as she is asked: read as she hears it, its stretches moved on, and nothing counted, credited,
+        divided or taken into the mouth. Returns what she would have said."""
+        if self.spent:
+            self.restore()
+        flow = self.flow()
+        best = self.best(flow)
+        y = self.ensure_port(sym)
+        flow += [0] * (len(self.port_sym) - len(flow))
+        self.heard_flow, self.most_flow = flow[y], flow[best] if best is not None else 0
+        for st in self.stretch:
+            st.push(y)
+        self.moved(y)
+        return self.port_sym[best] if best is not None else None
+
     def reset_wave(self):
         self.act, self.prev = [], []
         for st in self.stretch:
