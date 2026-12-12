@@ -281,6 +281,7 @@ typedef struct {
 
     size_t *spent, n_spent, spent_cap; /* the counts writing spent, as (vertex, edge), given back when she hears (simplex_spend) */
     size_t *told, n_told, told_cap;      /* the junctions told this moment (simplex_tell), in the order told */
+    size_t *expected, expected_cap;      /* what the contexts expect (simplex_expected): the ports, then their shares */
     Tube (*lent_tubes)[SPAN_PLACES + 1]; /* every place's lent junction j learns in lent_tubes[j], by the places of its mass */
     size_t n_lent_tubes, lent_tubes_cap;
     Tube *stretch_tubes;                 /* and its stretch k in stretch_tubes[k], of span stretch_spans[k] */
@@ -385,6 +386,10 @@ void simplex_flow(Simplex *s);
 /* The most that flow gives one port, of the ports each active context holds most counts for: what a step leaves as its
  * certainty, with nothing moved. */
 size_t simplex_most(Simplex *s);
+/* What the contexts above the ground expect: each active context's shares of the wave as it stands, what is lent or told met
+ * first as when it flows; a port once, in the ports' order, into *port and *share (the medium's room, good until it is asked
+ * again). Returns how many. Nothing moves. On the cores. */
+size_t simplex_expected(Simplex *s, const size_t **port, const size_t **share);
 
 /* The mouth: one map on her carried remainder x, crossed one way to write and the other to hear. The drives are laid end to end
  * as arcs that tile a circle of exactly W places (each running sum taken to its place in W).

@@ -495,6 +495,22 @@ class Medium:
         with the ones before it in it, so it holds that flow with its own tilt over it), then those lent."""
         return [self.lent[j] for j in reversed(self.told)] + self.lent[:TOLD]
 
+    def expected(self):
+        """What the contexts above the ground expect: each active context's shares of the wave as it stands, what is lent or told
+        met first as when it flows; by port. Nothing moves."""
+        self.chain = sorted(self.act, key=lambda v: (-self.depth[v], v)) + [self.ground]
+        np = len(self.port_sym)
+        aside, flow, wave = [0] * np, [0] * np, WAVE
+        for v in self.chain:
+            if v == self.chain[0]:
+                for le in self.met():
+                    wave -= le.deal(wave, aside)
+            if v == self.ground:
+                break
+            if self.n[v] and wave:
+                wave -= self.junction(v, wave, flow)
+        return {p: f for p, f in enumerate(flow) if f}
+
     def most(self):
         """The most the flow gives one port as the wave stands, of the ports each active context holds most counts for."""
         flow = self.flow()

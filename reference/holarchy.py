@@ -5,6 +5,9 @@ Levels of the medium (reference/simplex.py), each hearing the units of the level
 certainty halves: the most the wave gives one port before a symbol is below half of what it gave before the last. Writing: the top
 level deals a unit, and each level below spells it, following its parts without learning.
 
+Ahead: level 1 lends down what it expects as well as what it last heard: the units its contexts above the ground give a share
+of the wave, each with that share, a junction of the letters whose tube learns its worth as she hears.
+
 Knowers: a part of her beside the contexts (reference/rings.py: the counters, the steps) hears what her place hears and tells
 the bottom's wave what its state expects (Medium.tell). Saying: one bottom symbol a moment from the bottom's wave, lent and told
 as when she hears, every level moving on as when she hears and nothing learning.
@@ -13,7 +16,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from simplex import Medium, PLACES, WAVE  # noqa: E402
+from simplex import Medium, PLACES, TOLD, WAVE  # noqa: E402
 from hold import Hold, FRACTION  # noqa: E402
 
 
@@ -62,6 +65,8 @@ class Holarchy:
         self.knowers = []                           # the knowers of the bottom level: each hears, follows, rests and says
         self.wrote = []                             # while she says: the units since the prompt began, heard and then her own
         self.wrote_from, self.wrote_in = 0, []      # where her own begin; for each, the lendings that took it (a binary place each)
+        self.expects = False                        # level 1 lends down what its contexts expect next (looked)
+        self.ahead, self.ahead_place = {}, 0        # those units' shares on level 0's runs, and the place they are lent at
 
     def enter(self, k):
         """Place k becomes the one she hears and writes from: its run, certainty and wave at every level, its units and what level 1
@@ -104,6 +109,16 @@ class Holarchy:
             self.lending.append([span, count])
             span *= 4
 
+    def looked(self):
+        """Level 1 has moved on at her place: the units its contexts above the ground expect next are laid on level 0's runs, each
+        with its share of the wave, those with as much as one part in 2^8 of it. (A common context expects thousands of
+        units, nearly all with shares the letters' own contexts hold already; laying them all took four times the hearing.)"""
+        m1 = self.lv[1].m
+        self.ahead, self.ahead_place = {}, self.here
+        for port, share in sorted(m1.expected().items()):
+            if share >> (PLACES // 2 - PLACES // 8):    # a share under one part in 2^8 of the wave is not lent
+                self.lay(self.ahead, m1.port_sym[port], share)
+
     def lend_said(self, unit):
         """She has said a unit: her lendings are her last units and no count of hers, so each lets its oldest go as it does when
         she hears, and takes her own unit only where it holds none that begins so. (Taking every one, a unit she wrote was
@@ -132,6 +147,14 @@ class Holarchy:
                     mass[L.m.port_sym.index(sym)] = count[kid]
             if mass:
                 L.m.lend(j, mass)
+        if self.expects and self.ahead and self.ahead_place == self.here:   # and what level 1 expects, the last lent junction
+            mass = {}
+            for sym in sorted(L.child[L.at]):
+                kid = L.child[L.at][sym]
+                if self.ahead.get(kid, 0) and sym in L.m.port_sym:
+                    mass[L.m.port_sym.index(sym)] = self.ahead[kid]
+            if mass:
+                L.m.lend(TOLD - 1, mass)
 
     def tell(self):
         """Each knower's saying told to the bottom's wave at her place, in the order the knowers were given: knower i in a state
@@ -184,6 +207,8 @@ class Holarchy:
             L.heard += 1
             L.most = max(L.most, L.heard)
         self.enter(here)
+        if self.expects and k == 1 and len(heard) == 1 and heard[0][0] == here:
+            self.looked()                           # level 1 has moved on at her place: what it expects next is lent down
         if hers:
             for kn in self.knowers:
                 kn.hear(heard[0][1])
@@ -214,6 +239,7 @@ class Holarchy:
         for g in self.lending:
             g[1] = {}
         self.wrote = []
+        self.ahead = {}
         for kn in self.knowers:
             kn.rest()
 
@@ -245,6 +271,8 @@ class Holarchy:
             up = self.lv[k + 1].m
             most, sym = (up.most() if up.port_sym else 0), unit
             up.follow(unit)
+            if self.expects and k == 0:
+                self.looked()
         return said
 
     def tilted(self, m):
@@ -380,6 +408,28 @@ def voices():
                 break
             wrote += w
         print(f"voices prompt='{prompt}' held={h.held} wrote='{''.join(chr(c) for c in wrote[:200])}'")
+    # The same two voices heard with level 1 lending down what it expects, and what she says from the bottom's wave.
+    h = Holarchy(2)
+    h.expects = True
+    code = heard = 0
+    for ch in text:
+        steps = h.lv[0].m.steps
+        h.hear(ord(ch))
+        if steps and h.lv[0].m.heard_flow:
+            code, heard = code + WAVE.bit_length() - h.lv[0].m.heard_flow.bit_length(), heard + 1
+    tube = h.lv[0].m.lent_tubes[TOLD - 1] if len(h.lv[0].m.lent_tubes) >= TOLD else {}
+    print(f"ahead heard={len(text)} places a letter={code * 1000 // heard} in 1000 tube={','.join('%d:%d-%d' % (c, a >> 16, b >> 16) for c, (a, b) in sorted(tube.items()) if a + b)}")
+    for prompt in ("i fed my cat. ", "she fed her cat. "):
+        h.reset()
+        for ch in prompt:
+            h.hear(ord(ch))
+        wrote = []
+        while len(wrote) < 200:
+            y = h.say()
+            if y is None:
+                break
+            wrote.append(y)
+        print(f"ahead prompt='{prompt}' said='{''.join(chr(c) for c in wrote)}'")
 
 
 def places():

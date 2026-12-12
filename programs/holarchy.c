@@ -235,6 +235,34 @@ static void run_voices(void) {
         printf("voices prompt='%s' held=%zu wrote='%s'\n", prompt[k], h.held, out);
     }
     holarchy_free(&h);
+    /* The same two voices heard with level 1 lending down what it expects, and what she says from the bottom's wave. */
+    holarchy_init(&h, 2), holarchy_surfaces(&h, crew, card), h.expects = true;
+    size_t code = 0, heard = 0;
+    for (size_t i = 0; i < len; i++) {
+        size_t steps = h.lv[0].m.steps;
+        holarchy_hear(&h, (unsigned char)text[i]);
+        if (steps && h.lv[0].m.heard_flow) code += SPAN_PLACES / 2 + 1 - hold_places(h.lv[0].m.heard_flow), heard++;
+    }
+    printf("ahead heard=%zu places a letter=%zu in 1000 tube=", len, code * 1000 / heard);
+    for (size_t c = 0, any = 0; c <= SPAN_PLACES && h.lv[0].m.n_lent_tubes >= SIMPLEX_TOLD; c++) {
+        const Tube *tb = &h.lv[0].m.lent_tubes[SIMPLEX_TOLD - 1][c];
+        if (tb->carried + tb->missed) printf("%s%zu:%zu-%zu", any++ ? "," : "", c, tb->carried >> 16, tb->missed >> 16);
+    }
+    printf("\n");
+    for (size_t k = 0; k < 2; k++) {
+        char out[201];
+        size_t w = 0;
+        holarchy_reset(&h);
+        for (const char *c = prompt[k]; *c; c++) holarchy_hear(&h, (unsigned char)*c);
+        for (; w < 200; w++) {
+            size_t sym = holarchy_say(&h);
+            if (sym == NONE) break;
+            out[w] = (char)sym;
+        }
+        out[w] = 0;
+        printf("ahead prompt='%s' said='%s'\n", prompt[k], out);
+    }
+    holarchy_free(&h);
     free(text);
 }
 
@@ -381,8 +409,10 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
 /* A long free write for the reads (tools/reads.py): she hears the first n bytes, then the prompt "I was " (in capitals if the world
  * has no lowercase), and writes `count` symbols from the top level of `levels`, raw, on standard output; with `hold` nought, writing
  * holds no class; with `noletters`, level 1's writing is not weighed by what the letters expect of each unit's first letter; with
- * `say`, she writes one symbol a moment from the bottom's wave (holarchy_say), from where the prompt stopped. */
-static void run_free(const char *path, size_t n, size_t levels, size_t count, bool hold, bool learn, bool alone, bool letters, bool say) {
+ * `say`, she writes one symbol a moment from the bottom's wave (holarchy_say), from where the prompt stopped; with `ahead`,
+ * level 1 lends down what it expects as she hears and as she says (one place, on the cores). Heard as one place, the bits a
+ * letter of each tenth of the world are printed. */
+static void run_free(const char *path, size_t n, size_t levels, size_t count, bool hold, bool learn, bool alone, bool letters, bool say, bool expects) {
     FILE *f = fopen(path, "rb");
     if (!f) fprintf(stderr, "holarchy: cannot open %s\n", path), exit(1);
     unsigned char *buf = malloc(n);
@@ -391,7 +421,7 @@ static void run_free(const char *path, size_t n, size_t levels, size_t count, bo
     bool lower = false;
     for (size_t i = 0; i < got && !lower; i++) lower = buf[i] >= 'a' && buf[i] <= 'z';
     Holarchy h;
-    holarchy_init(&h, levels), holarchy_surfaces(&h, crew, card);
+    holarchy_init(&h, levels), holarchy_surfaces(&h, crew, card), h.expects = expects;
     size_t t0 = now_ms();
     if (places > 1) { /* place k hears the k-th of `places` stretches of the world, all at once, a moment a symbol */
         size_t *place = malloc(places * sizeof *place), *sym = malloc(places * sizeof *sym), most = 0;
@@ -408,8 +438,21 @@ static void run_free(const char *path, size_t n, size_t levels, size_t count, bo
         if (card) holarchy_lay(&h, NULL);
         fprintf(stderr, "places=%zu heard in %zu ms, brought back in %zu ms\n", places, back - t0, now_ms() - back);
         free(place), free(sym);
-    } else
-        for (size_t i = 0; i < got; i++) holarchy_hear(&h, buf[i]);
+    } else {
+        size_t code = 0, heard = 0, tenth = got >= 10 ? got / 10 : got, wl = log2_parts((size_t)1 << 31) + ((size_t)1 << 16);
+        for (size_t i = 0; i < got; i++) { /* one place: the bits a letter of each tenth of the world, in thousandths */
+            size_t s0 = h.lv[0].m.steps;
+            holarchy_hear(&h, buf[i]);
+            if (s0) code += h.lv[0].m.heard_flow ? wl - log2_parts(h.lv[0].m.heard_flow) : wl + ((size_t)8 << 16), heard++;
+            if ((i + 1) % tenth == 0 && heard) fprintf(stderr, "heard %zu: millibits a letter=%zu\n", i + 1, ((code / heard) * 1000u) >> 16), code = heard = 0;
+        }
+        if (expects && h.lv[0].m.n_lent_tubes >= SIMPLEX_TOLD) { /* what the tube of what level 1 expects has learned to hold */
+            size_t carried = 0, missed = 0;
+            for (size_t c = 0; c <= SPAN_PLACES; c++)
+                carried += h.lv[0].m.lent_tubes[SIMPLEX_TOLD - 1][c].carried >> 16, missed += h.lv[0].m.lent_tubes[SIMPLEX_TOLD - 1][c].missed >> 16;
+            fprintf(stderr, "ahead tube: carried %zu, missed %zu\n", carried, missed);
+        }
+    }
     size_t classes = h.hold.n_cls, t1 = now_ms();
     fprintf(stderr, "hold heard=%zu span=%zu classes=%zu surplus=%zu\n", h.hold.heard, h.hold.span, classes, h.hold.surplus >> 16);
     for (size_t c = 0; c < classes; c++) { /* each class's eight most tilted symbols, spelled */
@@ -471,7 +514,7 @@ int main(int argc, char **argv) {
     if (argc >= 6 && !strcmp(argv[1], "free")) {
         run_free(argv[2], strtoull(argv[3], NULL, 10), strtoull(argv[4], NULL, 10), strtoull(argv[5], NULL, 10),
                  argc < 7 || !strstr(argv[6], "nohold"), argc >= 7 && strstr(argv[6], "learn"), argc >= 7 && strstr(argv[6], "alone"),
-                 argc < 7 || !strstr(argv[6], "noletters"), argc >= 7 && strstr(argv[6], "say"));
+                 argc < 7 || !strstr(argv[6], "noletters"), argc >= 7 && strstr(argv[6], "say"), argc >= 7 && strstr(argv[6], "ahead"));
         crew_close(crew), card_close(card);
         return 0;
     }

@@ -96,34 +96,34 @@ This section is the one place the state is kept; it is rewritten in place.
   knowers compose, the last told met first; and she writes one symbol a moment from the bottom's wave at any number of
   levels. The counters and the steps are knowers of her letters. At two levels, which could do neither before: in the
   school 199 of 200 unsaid sums and 144 of 200 unsaid differences; of 240 lines of unheard code cut where brackets are
-  open she closes 159 within the world's length and closes a wrong bracket twice (her letters alone 92 and 11, the tilt
-  at one level 144 and 0, the world's own continuation 156 and 0). The steps' tube came to trust them wholly: they were
+  open she closes 146 within the world's length and closes a wrong bracket once, and at one level 150 and 2 (her letters
+  alone 92 and 11, the tilt at one level 144 and 0, the world's own continuation 156 and 0). The steps' tube came to trust them wholly: they were
   right each time they spoke as she heard. A knower told after another holds the flow with the other's saying in it, so
   each is credited also with its part of what those told after it gave (credited with what it held alone, one told
   before a knower that is always right learned nothing). Sound's path is through it (below); sight and the hold are not,
   and it is not on the card.
 - **Her prose from the bottom's wave**, 100,000 letters after 32 MB at two levels, beside the same from the top level down
-  with the hold ([`tools/reads.py`](tools/reads.py)): a word tells the next by 413 millibits above the floor (the world 267;
-  top down 785) and from the third word to the 64th within 5 of the world's; 41 in 1,000 of her words are ones she never
-  heard (the world 110; top down 5); her words are 5.1 letters long (5.7; 4.4); and her rarer words come back within a
-  hundred words 318 times in 1,000 against 22 in her words reordered (the world 503 to 51; top down 69 to 27). Level 1's
-  lendings do that: they are her last units, so as she writes they move on with her own. Left at the prompt's units she
-  wrote its words again and again; taking every unit she wrote, a unit was lent the more for being written (`hand hand
-  hand`); so each takes her unit only where it holds none that begins so. She holds no voice from the bottom ("I" from a
-  hundred words to the next 0.08, the world 0.52; top down 0.26), for the hold is not through the door. Lent down as its
-  class's favoured units, the way her last units are, it did not carry one: its tube came to hold 3% of the wave, she
-  spent 0.27% more bits a letter hearing, and "I" held 0.09. A class favours thousands of units and a lending is a share
-  beside the contexts; the hold multiplies. It wants level 1's wave told and level 1 lending down what it expects, not
-  only what it last heard. Not built.
-- **One world** ([`tools/logic_panel.py`](tools/logic_panel.py)). What a part does in a world of its own says little of what
-  it does beside the others. Prose (8 MB), code (2 MB) and the school laid as one stream in 128 turns, one panel of 1,126
-  prompts asked in one run, two levels: through the door she closes 126 of the 240 and breaks none and writes 189 of 200
-  heard sums, where her writer from the top level down closes 57, breaks 9 and writes 131. And the steps keep no try
-  there, so she writes none of 200 unsaid sums: their search ends a rest at its first long gap and a pair of kinds at the
-  first line that holds its second kind twice, and prose and code have both. A try has to be kept by what it foretells
-  less what it gets wrong, as her other parts are. Not built. She does not return to a name (1 of 8 at a word's edge): a
-  stretch gives every unit it holds a share, a name wants the units of its kind, and she has no kinds of units. By her
-  letters after code or 256 MB of prose alone, no sum or product of the first panel is right (`5 * 8 = 400`).
+  with the hold ([`tools/reads.py`](tools/reads.py)): a word tells the next by 412 millibits above the floor (the world 267;
+  top down 785); 44 in 1,000 of her words are ones she never heard (110; 5); her words are 5.1 letters long (5.7; 4.4);
+  her rarer words come back within a hundred words 353 times in 1,000 against 30 in her words reordered (the world 503
+  to 51; top down 69 to 27). Level 1's lendings do that: they are her last units, so as she writes they move on with her
+  own. Left at the prompt's units she wrote its words again and again; taking every unit she wrote, a unit was lent the
+  more for being written (`hand hand hand`); so each takes her unit only where it holds none that begins so. Those reads
+  moved toward the world and her sentences did not. Read whole, it is her last units back at the start of any word,
+  whatever the sentence wants (`the main executable form form of different urls are of a problem were considerably the
+  main shopping`); she doubles `the the` and `to to` where the world doubles marks. A lending is a share beside the
+  contexts and asks nothing of the sentence. She holds no voice that the read can show: "I" from a hundred words to
+  the next reads 0.02 over four samples, each within a tenth of it (the world 0.5; top down 0.26 in its one sample). The
+  hold's class lent down as its favoured units, the way her last units are, did not carry one (its tube came to hold 3% of
+  the wave and she spent 0.27% more bits a letter): a class favours thousands of units, and the hold chooses among what
+  the contexts allow, which a share beside them cannot.
+- **Level 1 lends down what it expects** ([`simplex_expected`](src/simplex/simplex.h)): the units its contexts give as much
+  as one part in 2^8 of its wave, each with its share, lent to the letters as her last units are. Heard so as one place
+  on one core, 32 MB take 0.20% fewer bits a letter, 0.4% in the first third and next to nothing in the last, at two
+  fifths the speed. Four samples of her writing with it read as four without. (One sample read a voice, "I" 0.23 and
+  "he" 0.22; the next read none; a read of one sample of this length moves by a tenth to two tenths.) It is the way
+  what level 1 knows reaches her one writer, kept for the kinds; it is not on the card, so the readings above, heard
+  as 4,096 places, are without it.
 - **Her sound** is judged by ear, and has failed it four times on December 11: loudness shaped like speech over a steady
   noise; with bores, whispers with bare tones through them; then voices, "a radio turned rapidly through people speaking";
   then, a voice held, "tones holding and varying like a voice but none of it is legible". The parts, in
