@@ -1121,10 +1121,10 @@ class Steps:
         return found
 
     def read_off(self, key, history):
-        """A placed reading's label read off the worths: the history's worth over the one's is a whole number, each kind at a
-        place worth what its equations say (or, past the places they hold, its worth at the first place times the base as often
-        as it stands further left: a step is rigid), and the label is that number written in the base. None where a kind of
-        the history has no worth, or the number is below nought."""
+        """A placed reading's label read off the worths: first by the equations alone; past the places they hold, each segment
+        of the history a numeral in the digits' base (a step is rigid), worth forth or back as the equations say of the one at
+        its lowest place, and the label their sum written in the base. None where a segment is no numeral, or the number is
+        below nought."""
         found = self.digits(key)
         if found is None:
             return None
@@ -1142,21 +1142,24 @@ class Steps:
                     number = rest.get(c, 0) * inverse % FIELD
                     if number < base ** (n - 1) and all((rest.get(col, 0) - number * one.get(col, 0)) % FIELD == 0 for col in set(rest) | set(one)):
                         return frame + self.numeral(found, w[first] * base ** (n - 1) + number)
+        segs = {}                                  # past the places heard: each segment of the history read as a numeral (its
+        for (pos, seg, kind), n in history.items():  # kinds no digit at its two ends let go), worth forth or back as its
+            segs.setdefault(seg, {})[pos] = kind     # equations say of the one at its lowest place holding a digit
         total = 0
-        for (pos, seg, kind), n in history.items():
-            v = None
-            for at, scale in ((pos, 1), (0, base ** pos)):   # its own place's worth, else the first place's moved left
-                fwd = self.worth(key, (at, seg, kind), (0, 2, u), (0, 2, z))
-                back = None if fwd is not None else self.worth(key, (at, seg, kind), (0, 2, u), (0, 2, z), back=True)
-                if fwd is not None or back is not None:
-                    v = (fwd if fwd is not None else -back) * scale
-                    break
-            if v is None:
+        for seg, at in sorted(segs.items()):
+            digit_places = [p for p in at if w.get(at[p]) is not None]
+            value = self.value(found, [at[p] for p in sorted(at, reverse=True)]) if sorted(at) == list(range(len(at))) else None
+            if value is None or not digit_places:
                 return None
-            total += n * v
+            low = (min(digit_places), seg, u)
+            fwd = self.worth(key, low, (0, 2, u), (0, 2, z))
+            back = None if fwd == 1 else self.worth(key, low, (0, 2, u), (0, 2, z), back=True)
+            if fwd != 1 and back != 1:
+                return None
+            total += value if fwd == 1 else -value
         if total < 0:
             return None
-        return self.frame(self.tries[key], found) + self.numeral(found, total)   # in the kinds every label it heard begins with
+        return frame + self.numeral(found, total)   # in the kinds every label it heard begins with
 
     def named(self, key, history):
         """The label whose steps are the history's: one heard, or where labels are read by their places one read off the worths
