@@ -291,28 +291,33 @@ class Holarchy:
             if mass:
                 L.m.lend(TOLD - 1, mass)
 
-    def tell(self, saying=False):
+    def tell(self, saying=False, placed=False):
         """Each knower's saying told to the bottom's wave at her place. First those whose saying is a share of its own
         (`beside`): each is lent beside the contexts, by the junctions below the one level 1 lends what it expects by, one for
         each such knower and kind of state. Then the tilts, in the order the knowers were given: knower i in a state of kind c
         is the told junction that i and c name. A telling holds the flow as it stood when told, so the shares are lent first:
         a tilt told before a share was lent would hold the wave without it. As she says (`saying`), a knower whose state is
         hers to fix (`hers`) is told whole: its junction holds what its tilt moves, where as she hears its tube's hold
-        stands."""
+        stands. `placed`: only the knowers with a place each (enter), at the medium's place."""
         m = self.lv[0].m
         if not m.port_sym:
             return
         for i, kn in enumerate(self.knowers):
-            said = kn.says() if getattr(kn, "beside", False) else None
+            said = kn.says() if getattr(kn, "beside", False) and (not placed or hasattr(kn, "enter")) else None
             if said is None:
                 continue
             mass = {p: said[0](sym) for p, sym in enumerate(m.port_sym)}
             if any(mass.values()):
                 m.lend(TOLD - 2 - i - len(self.knowers) * said[1], mass, True)
         for i, kn in enumerate(self.knowers):
-            said = None if getattr(kn, "beside", False) else kn.says()
+            said = None if getattr(kn, "beside", False) or (placed and not hasattr(kn, "enter")) else kn.says()
             if said is not None:
                 m.tell(i + len(self.knowers) * said[1], said[0], saying and getattr(kn, "hers", False))
+
+    def knowers_enter(self, k):
+        for kn in self.knowers:
+            if hasattr(kn, "enter"):
+                kn.enter(k)
 
     def hear(self, sym, k=0):
         self.moment([(self.here, sym)], k)
@@ -335,6 +340,13 @@ class Holarchy:
         hers = k == 0 and len(heard) == 1 and heard[0][0] == here   # her own place alone: the knowers tell its wave and hear its symbol
         if hers:
             self.tell()
+        elif k == 0 and any(hasattr(kn, "enter") for kn in self.knowers):   # many places: each place's knowers with a place
+            for p, _ in heard:                                                # each tell its wave, the places in order
+                self.knowers_enter(p)
+                L.m.enter(p)
+                self.tell(placed=True)
+            self.knowers_enter(here)
+            L.m.enter(here)
         if k and not asked:                         # above the bottom, stretches of 4, 16, 64, ... while a place has heard two
             span = L.stretched * 4 if L.stretched else 4
             while 2 * span <= L.most + 1:
@@ -378,6 +390,13 @@ class Holarchy:
         if hers:
             for kn in self.knowers:
                 (kn.hear if not asked else getattr(kn, "heed", kn.follow))(heard[0][1])
+        elif k == 0:                                # and each hears its place's symbol, the places in order
+            for p, sym in heard:
+                self.knowers_enter(p)
+                for kn in self.knowers:
+                    if hasattr(kn, "enter"):
+                        kn.hear(sym)
+            self.knowers_enter(here)
 
     def close(self):
         for k in range(len(self.lv) - 1):

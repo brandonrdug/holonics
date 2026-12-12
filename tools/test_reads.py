@@ -88,6 +88,23 @@ class AgainAndVoice(unittest.TestCase):
         self.assertEqual(rd.voice(flip)["I"], -1000)
         self.assertEqual(rd.voice(flip)["HE"], 0)    # a count that never varies carries nothing
 
+    def test_a_passage_keeps_its_rare_word_and_a_reordering_loses_it(self):
+        # a rare word said four times in a passage of sixty common words, the passage forty times over different rare words:
+        # met again within the hundred before three times in four; reordered across the whole, almost never
+        write, count = [], {}
+        for p in range(40):
+            words = [b"c%d" % (i % 9) for i in range(60)]
+            for k in (5, 20, 35, 50):
+                words[k] = b"rare%d" % p
+            write += words
+        for w in write:
+            count[w] = count.get(w, 0) + 1
+        k = rd.kept(write, count)
+        self.assertEqual(k[1], 750)                  # each rare word said four times: the last three were said in the hundred before
+        common = next(r for r, (lo, hi) in enumerate(rd.RARITIES) if count[b"c0"] >= lo and (hi is None or count[b"c0"] <= hi))
+        self.assertGreaterEqual(k[common], 990)      # the common words, every one but each's first within nine
+        self.assertLess(rd.kept(rd.reordered(write), count)[1], 100)
+
     def test_root_is_the_floor(self):
         for n in range(0, 5000):
             r = rd.root(n)

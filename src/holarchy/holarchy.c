@@ -389,17 +389,17 @@ static bool voice_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     return saying_says(&h->said, h, h->lv[0].places[h->here].at, tilt, n_sym);
 }
 
-Knower holarchy_voice(Holarchy *h) { return (Knower){h, voice_hears, voice_hears, voice_rests, voice_says, false, true, NULL}; }
+Knower holarchy_voice(Holarchy *h) { return (Knower){h, voice_hears, voice_hears, voice_rests, voice_says, false, true, NULL, NULL}; }
 
-static void knowers_tell(Holarchy *h, bool saying) {
+static void knowers_tell(Holarchy *h, bool saying, bool placed) { /* placed: only those with a place each, at the medium's place */
     Simplex *m = &h->lv[0].m;
-    if (!h->n_knowers || !m->n_ports || m->laid.card) return;
+    if (!h->n_knowers || !m->n_ports) return;
     size_t n_sym = m->port_of_len;
     h->told = room_for(h->told, &h->told_cap, n_sym + 1, sizeof *h->told);
     for (size_t i = 0; i < h->n_knowers; i++) { /* first what stands beside the contexts: a share of its own, lent below what
-                                                 * level 1 lends what it expects by, a junction a kind of state */
+                                                 * level 1 lends what it expects by, a junction a kind of state (on the cores) */
         size_t state = 0, np = 0;
-        if (!h->knower[i].beside || !h->knower[i].says(h->knower[i].self, h->told, n_sym, &state)) continue;
+        if (m->laid.card || (placed && !h->knower[i].enter) || !h->knower[i].beside || !h->knower[i].says(h->knower[i].self, h->told, n_sym, &state)) continue;
         h->beside = room_for(h->beside, &h->beside_cap, (m->n_ports << 1) + 1, sizeof *h->beside);
         size_t *port = h->beside, *mass = h->beside + m->n_ports;
         for (size_t p = 0; p < m->n_ports; p++) { /* the ports in order */
@@ -412,9 +412,34 @@ static void knowers_tell(Holarchy *h, bool saying) {
                                                  * the flow as it stood, and one told before a share was lent would hold the
                                                  * wave without it. As she says, a state that is hers to fix is told whole */
         size_t state = 0;
-        if (h->knower[i].beside || !h->knower[i].says(h->knower[i].self, h->told, n_sym, &state)) continue;
+        if ((placed && !h->knower[i].enter) || h->knower[i].beside || !h->knower[i].says(h->knower[i].self, h->told, n_sym, &state)) continue;
         (saying && h->knower[i].hers ? simplex_tell_whole : simplex_tell)(m, i + h->n_knowers * state, h->told, n_sym);
     }
+}
+
+static void knowers_enter(Holarchy *h, size_t k) { /* place k's state in every knower that has a place each */
+    for (size_t i = 0; i < h->n_knowers; i++)
+        if (h->knower[i].enter) h->knower[i].enter(h->knower[i].self, k);
+}
+
+/* Many places at once: each place's knowers (those with a place each) tell its wave, the places in order. */
+static void knowers_tell_places(Holarchy *h, size_t n, const size_t *place) {
+    Simplex *m = &h->lv[0].m;
+    bool any = false;
+    for (size_t i = 0; i < h->n_knowers; i++) any |= h->knower[i].enter != NULL;
+    if (!any) return;
+    for (size_t i = 0; i < n; i++) knowers_enter(h, place[i]), simplex_enter(m, place[i]), knowers_tell(h, false, true);
+    knowers_enter(h, h->here), simplex_enter(m, h->here);
+}
+
+/* And each hears its place's symbol, the places in order: what they learn meets in that order. */
+static void knowers_hear_places(Holarchy *h, size_t n, const size_t *place, const size_t *sym) {
+    for (size_t i = 0; i < n; i++) {
+        knowers_enter(h, place[i]);
+        for (size_t j = 0; j < h->n_knowers; j++)
+            if (h->knower[j].enter) h->knower[j].hear(h->knower[j].self, sym[i]);
+    }
+    knowers_enter(h, h->here);
 }
 
 /* ---- places ------------------------------------------------------------------------------------------------------------- */
@@ -567,7 +592,8 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
         simplex_enter(&L->m, h->here);
     }
     bool hers = !k && n == 1 && place[0] == h->here; /* her own place alone: the knowers tell its wave and hear its symbol */
-    if (hers) knowers_tell(h, false);
+    if (hers) knowers_tell(h, false, false);
+    else if (!k) knowers_tell_places(h, n, place);
     if (k && !asked)
         for (size_t span = L->stretched ? L->stretched << 1 << 1 : 1 << 1 << 1; span << 1 <= L->most + 1; span <<= 1 << 1)
             simplex_stretch(&L->m, span), L->stretched = span; /* above the bottom, stretches of 4, 16, 64, ... while a place has
@@ -606,6 +632,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
     for (size_t i = 0; !k && i < n; i++) ahead_on(h, place[i], sym[i]);
     for (size_t i = 0; hers && i < h->n_knowers; i++)
         (!asked ? h->knower[i].hear : h->knower[i].heed ? h->knower[i].heed : h->knower[i].follow)(h->knower[i].self, sym[0]);
+    if (!k && !hers) knowers_hear_places(h, n, place, sym);
 }
 
 /* The place she is at put with the others (or taken back), so that a moment of many places finds every place's state alike. */
@@ -720,7 +747,7 @@ size_t holarchy_say(Holarchy *h) {
         h->say_began = true, h->said_units = 0;
         hold_class(h, hold_begin(t, t->seq + from, t->n_seq - from));
     }
-    h->saying = true, knowers_tell(h, true), h->saying = false;
+    h->saying = true, knowers_tell(h, true, false), h->saying = false;
     size_t said = simplex_step(m, NONE), most = m->most_flow, sym = said;
     for (size_t i = 0; i < h->n_knowers; i++) h->knower[i].follow(h->knower[i].self, said);
     for (size_t k = 0; k < h->n; k++) { /* each level's run moves on; where its certainty halved its unit closes and goes up */

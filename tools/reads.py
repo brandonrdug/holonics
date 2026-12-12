@@ -22,6 +22,11 @@ integers. Bits score her on pasts the world made and say nothing of the pasts sh
   voice      for the words of each person (I, YOU, HE, SHE, with their cases and their own), the count in each stretch of a hundred
              words, and how much one stretch's count goes with the next's: Pearson's correlation, in thousandths. A voice held across
              stretches carries; a writer whose nearest past is all she holds carries nothing.
+  kept r     what a passage keeps: of the words a rarity r says the world said (1-3, 4-15, 16-63, 64-255, 256-1023 or 1024 times
+             and more; for the world's last stretch, in what it heard before), in thousandths, those already said in the hundred
+             words before; beside each the same with the words reordered by a golden stride, which keeps them and takes their order
+             away. A rare word comes as often as its passage has it: in the world's prose it was said in the hundred before nearly a
+             third of the time.
 
 Every logarithm is a whole number: log2 to 2^-20 of a place by repeated squaring (`lg`).
 """
@@ -34,6 +39,7 @@ from walk import stride
 FRACTION = 20                     # binary places kept below the point of a logarithm
 DISTANCES = (1, 2, 3, 4, 6, 8, 16, 32, 64, 128, 256)
 RARER, GAPS, STRETCH = 1000, (100, 1000), 100
+RARITIES = ((1, 3), (4, 15), (16, 63), (64, 255), (256, 1023), (1024, None))   # how often the world said a word
 PERSONS = {"I": (b"I", b"ME", b"MY", b"MYSELF", b"MINE", b"I'M", b"I'LL", b"I'VE", b"I'D"),
            "YOU": (b"YOU", b"YOUR", b"YOURS", b"YOURSELF", b"YOU'RE", b"YOU'LL"),
            "HE": (b"HE", b"HIM", b"HIS", b"HIMSELF"), "SHE": (b"SHE", b"HER", b"HERS", b"HERSELF")}
@@ -102,6 +108,19 @@ def again(written, rarer):
     return [sum(g <= k for g in gaps) * 1000 // max(len(gaps), 1) for k in GAPS]
 
 
+def kept(written, count, span=100):
+    """By rarity, thousandths of the words the world said (count) that were said in the `span` words before."""
+    hit, met, last = [0] * len(RARITIES), [0] * len(RARITIES), {}
+    for i, w in enumerate(written):
+        c = count.get(w, 0)
+        for r, (lo, hi) in enumerate(RARITIES):
+            if c >= lo and (hi is None or c <= hi):
+                met[r] += 1
+                hit[r] += w in last and i - last[w] <= span
+        last[w] = i
+    return [h * 1000 // max(m, 1) for h, m in zip(hit, met)]
+
+
 def reordered(written):
     n = len(written)
     s = stride(n) if n > 1 else 1
@@ -155,6 +174,9 @@ def reads(world, write, width=30, commonest=63):
     out["again"] = list(zip(GAPS, again(last, rarer), again(reordered(last), rarer), again(written, rarer),
                             again(reordered(written), rarer)))
     out["voice"] = (voice(last), voice(written))
+    before_count, heard_count = Counter(before), Counter(heard)
+    out["kept"] = list(zip(RARITIES, kept(last, before_count), kept(reordered(last), before_count), kept(written, heard_count),
+                           kept(reordered(written), heard_count)))
     return out
 
 
@@ -180,6 +202,8 @@ def main(argv=None):
         print(f"again within={g} world_permille={w} world_reordered_permille={ws} write_permille={m} write_reordered_permille={ms}")
     for p in PERSONS:
         print(f"voice {p} world_permille={r['voice'][0][p]} write_permille={r['voice'][1][p]}")
+    for (lo, hi), w, ws, m, ms in r["kept"]:
+        print(f"kept said={lo}-{hi if hi else 'more'} world_permille={w} world_reordered_permille={ws} write_permille={m} write_reordered_permille={ms}")
     return 0
 
 

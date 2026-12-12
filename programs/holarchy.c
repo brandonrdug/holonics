@@ -353,9 +353,10 @@ static void run_places(void) {
  * symbols written as the reference holds, half as many again, and eight more. The counters and the steps (src/ring) are
  * knowers of the bottom level: they hear the world as she does, their sayings are told to her wave as she hears and as she
  * writes (src/simplex, simplex_tell), and she writes one symbol a moment from the bottom's wave at any number of levels
- * (holarchy_say), from where the prompt stopped. Where the world is heard as many places at once the knowers hear it from here,
- * in its order (the rings unsaid, their figures scoring each whole turn on the card), and their tubes have learned nothing: a
- * saying is then held at what its masses give it; with `tail=N` the
+ * (holarchy_say), from where the prompt stopped. Where the world is heard as many places at once the steps have a place each:
+ * each place's tell its wave there, on the card where the medium is laid, and hear its symbol, and their tubes learn as she
+ * hears. The counters and the rings hear the world from here, in its order (the rings unsaid, their figures scoring each whole
+ * turn on the card), and tell nothing of the many places: a share is held at what its masses give it; with `tail=N` the
  * world's last N octets are heard at one place after the rest, the knowers telling, and their tubes learn there. With `top` she writes
  * from the top level down instead (holarchy_write), and nothing is told. With `sight` the rings and their forbidding saying
  * are knowers too, for a world with rasters in it (octets 0 and 1 the pixels): after the panel each name a raster began after
@@ -376,6 +377,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     Steps st;
     counters_init(&cs, 256), steps_init(&st, 256);
     Knower opens = counters_knower(&cs), adds = steps_knower(&st);
+    opens.enter = NULL; /* the counters have one place, hers (above) */
     opens.hers = adds.hers = hers;
     Simplex mouth;
     Rings rings;
@@ -387,10 +389,15 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     if (places > 1) {
         size_t bulk = !top && tail && tail < got ? got - tail : got; /* the octets heard as many places */
         while (bulk < got && bulk && buf[bulk - 1] != '\n') bulk++;
-        for (size_t i = 0; i < bulk && !top && !unschooled; i++) counters_hear(&cs, buf[i]), steps_hear(&st, buf[i]);
+        /* the steps have a place each: they hear the many places there, and tell each place's wave. The counters and the rings
+         * hear the world here in order, beside the card: the counters' test of a pair's bounds is a test of one long stream (at
+         * a place each, 4,096 places of an 83 MB world, it kept no pair) */
+        for (size_t i = 0; i < bulk && !top && !unschooled; i++) counters_hear(&cs, buf[i]);
+        size_t t0 = now_ms();
         rings.unsaid = true; /* nothing is told or said of what the many places hear: the figures learn the same without it */
         for (size_t i = 0; i < bulk && !top && sight; i++) sees.hear(sees.self, buf[i]);
         rings.unsaid = false;
+        size_t t1 = now_ms();
         size_t *place = malloc(places * sizeof *place), *sym = malloc(places * sizeof *sym), most = 0;
         for (size_t k = 0; k < places; k++) most = (k + 1) * bulk / places - k * bulk / places > most ? (k + 1) * bulk / places - k * bulk / places : most;
         if (card) holarchy_lay(&h, card);
@@ -403,6 +410,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         holarchy_heard(&h);
         if (card) holarchy_lay(&h, NULL);
         free(place), free(sym);
+        fprintf(stderr, "heard: the rings in order in %zu ms, %zu places in %zu ms\n", t1 - t0, places, now_ms() - t1);
         if (bulk < got) holarchy_reset(&h); /* the last stretch at one place: the knowers hear it there and are told */
         for (size_t i = bulk; i < got; i++) holarchy_hear(&h, buf[i]);
     } else { /* one place: and what a pixel and another symbol each cost her over the second half of its own kind */
@@ -427,6 +435,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     }
     free(buf);
     holarchy_ask(&h, !taught); /* the questions teach nothing, unless asked to (`taught`) */
+    size_t asked_from = now_ms();
     char line[4096], prompt[4096], out[4096];
     while (fgets(line, sizeof line, p)) {
         char *tab1 = strchr(line, '\t'), *tab2 = tab1 ? strchr(tab1 + 1, '\t') : NULL, *end = strchr(line, '\n');
@@ -462,7 +471,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         fflush(stdout);
     }
     fclose(p);
-    fprintf(stderr, "asked: %s, units the questions named=%zu\n", taught ? "taught" : "nothing taught", h.asked_names);
+    fprintf(stderr, "asked: %s, units the questions named=%zu, the panel in %zu ms\n", taught ? "taught" : "nothing taught", h.asked_names, now_ms() - asked_from);
     size_t turn = rings_places(&rings), side = 1;
     while (side * side < turn) side++;
     if (!top && sight && asks && side * side == turn) { /* each name a raster began after, asked for: the line begun with the name
@@ -534,6 +543,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
             fprintf(stderr, "%s%zu-%zu", k ? "," : "", t->rest, t->reveal);
             if (t->mark < 256) fprintf(stderr, "-%zu", t->mark);
             if (t->read == READ_PLACED) fprintf(stderr, ":places");
+            if (t->read == READ_PRODUCT) fprintf(stderr, ":product");
             if (t->read >= READ_TURNED) fprintf(stderr, ":turn%zu", t->read - READ_TURNED);
             fprintf(stderr, "@%zu(labels=%zu equations=%zu foretold=%zu)", t->kept_at, t->n_labels, t->n_rows, t->foretold);
         }

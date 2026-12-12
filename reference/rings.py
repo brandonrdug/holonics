@@ -570,13 +570,25 @@ class Counters:
     def __init__(self, kinds):
         self.kinds, self.heard = kinds, 0
         self.count = [0] * kinds
-        self.fore, self.back, self.rise, self.fall = ([0] * (kinds * kinds) for _ in range(4))
+        self.rise, self.fall = [0] * (kinds * kinds), [0] * (kinds * kinds)
+        self.most = [0] * (kinds * kinds)                     # by pair: the most both its kinds were heard at one place since it rested
         self.table, self.counted, self.kept_at = {}, {}, {}   # by pair, lesser kind first: rows above the start, then below
         self.letters, self.opens, self.shuts = [], {}, {}     # the kept pairs in the word, and by kind which letter it opens or closes
-        self.word = []                                        # [letter, what she had heard when it was said], the innermost last
-        self.lasted, self.gone, self.grave, self.let_go_at = [], [], [], []   # by letter
+        self.lasted, self.gone, self.let_go_at = [], [], []   # by letter
         self.rows = [[0] * kinds]                             # by (the innermost letter, nothing first; kind)
         self.let_go = self.taken_back = self.seen_through = self.alone = 0
+        # A place's word: by kind how often heard there since a rest (a pair's level is its lesser kind's less its greater's),
+        # what is open [letter, the place's clock when said], by letter those let go there, and the place's clock.
+        self.here, self.places, self.longest = 0, {}, 0
+        self.at, self.word, self.grave, self.clock = [0] * kinds, [], {}, 0
+
+    def enter(self, k):
+        """Place k's word becomes the one heard, followed and told."""
+        if k == self.here:
+            return
+        self.places[self.here] = (self.at, self.word, self.grave, self.clock)
+        self.at, self.word, self.grave, self.clock = self.places.pop(k, ([0] * self.kinds, [], {}, 0))
+        self.here = k
 
     def innermost(self):
         """The word's row: nought with nothing open, else one more than the innermost letter."""
@@ -603,17 +615,18 @@ class Counters:
 
     def say(self, sym, learns):
         """The word moves on a symbol. As she hears (learns), how long letters last is counted and letters are let go."""
-        now = self.heard
+        now = self.clock
         if sym in self.opens:
             self.word.append([self.opens[sym], now])
         elif sym in self.shuts:
             j = self.shuts[sym]
             at = max((k for k, w in enumerate(self.word) if w[0] == j), default=None)
-            if at is not None and (not learns or not self.grave[j] or self.grave[j][-1][0] < self.word[at][1]):
+            grave = self.grave.setdefault(j, [])
+            if at is not None and (not learns or not grave or grave[-1][0] < self.word[at][1]):
                 while len(self.word) - 1 > at:   # the letters above it were never closed
                     q, opened = self.word.pop()
                     if learns:
-                        self.grave[q].append((opened, (now - opened).bit_length()))
+                        self.grave.setdefault(q, []).append((opened, (now - opened).bit_length()))
                         self.gone[q] += 1
                         self.weigh(q)
                         self.seen_through += 1
@@ -621,8 +634,8 @@ class Counters:
                 if learns:
                     self.lasted[j][(now - opened).bit_length()] += 1
                     self.weigh(j)
-            elif learns and self.grave[j]:       # its letter was let go: taken back, a place past where it was let go at most
-                opened, places = self.grave[j].pop()
+            elif learns and grave:               # its letter was let go: taken back, a place past where it was let go at most
+                opened, places = grave.pop()
                 self.gone[j] -= 1
                 self.lasted[j][min((now - opened).bit_length(), places + 1)] += 1
                 self.weigh(j)
@@ -634,7 +647,7 @@ class Counters:
             j, opened = self.word[k]
             if (now - opened).bit_length() >= self.let_go_at[j]:
                 self.word.pop(k)
-                self.grave[j].append((opened, (now - opened).bit_length()))
+                self.grave.setdefault(j, []).append((opened, (now - opened).bit_length()))
                 self.gone[j] += 1
                 self.weigh(j)
                 self.let_go += 1
@@ -642,13 +655,16 @@ class Counters:
                 k += 1
 
     def row(self, i):
-        """A pair's level as a row of its table: its start and above first, then below."""
-        return self.fore[i] if not self.back[i] else self.rise_room + self.back[i]
+        """A pair's level at the place as a row of its table: its start and above first, then below."""
+        a, b = self.at[i // self.kinds], self.at[i % self.kinds]
+        return a - b if a >= b else self.rise_room + b - a
 
     def hear(self, sym):
         K = self.kinds
         self.heard += 1
-        bound = self.heard.bit_length()
+        self.clock += 1
+        self.longest = max(self.longest, self.clock)
+        bound = self.longest.bit_length()     # a level wanders over a place's own stream: the places of the longest one's
         for i, table in self.table.items():   # every pair tried counts the symbol at its level, before the level moves
             table[self.row(i) * K + sym] += 1
             self.counted[i] += 1
@@ -676,7 +692,6 @@ class Counters:
                     self.letters.append(i)
                     self.lasted.append([0] * (SPAN_PLACES + 2))
                     self.gone.append(0)
-                    self.grave.append([])
                     self.let_go_at.append(1)
                     self.rows = [[0] * K for _ in range(len(self.letters) + 1)]   # laid anew: what was counted did not know it
         self.bound_laid, self.rise_room = bound, bound
@@ -684,7 +699,7 @@ class Counters:
         for a in range(K):
             for b in range(a + 1, K):
                 i = a * K + b
-                within = self.rise[i] + self.fall[i] <= bound and min(self.count[a], self.count[b]) >= bound * bound
+                within = self.rise[i] + self.fall[i] <= bound and self.most[i] >= bound * bound
                 if within:   # its table laid again, at nought, over the new bound
                     fresh[i] = [0] * ((bound + bound + 1) * K)
                     self.counted[i] = 0
@@ -695,28 +710,26 @@ class Counters:
         return ["%d-%d@%d" % (i // K, i % K, at) for i, at in sorted(self.kept_at.items())]
 
     def move(self, sym):
-        """Every pair's level moves on a symbol; a pair past the bound its table was laid over is tried no more."""
+        """Every pair's level moves on a symbol at the place: its kind is heard once more there, and a pair stands as far above
+        its start or below as its two kinds' counts there are apart."""
         K = self.kinds
+        self.at[sym] += 1
+        a = self.at[sym]
         for other in range(K):
             if other == sym:
                 continue
             i = min(sym, other) * K + max(sym, other)
+            if a <= self.at[other]:                   # both its kinds heard as often here
+                self.most[i] = max(self.most[i], a)
+                continue
             if sym < other:   # the lesser kind raises the pair, the greater lowers it
-                if self.back[i]:
-                    self.back[i] -= 1
-                else:
-                    self.fore[i] += 1
-                    self.rise[i] = max(self.rise[i], self.fore[i])
-            elif self.fore[i]:
-                self.fore[i] -= 1
+                self.rise[i] = max(self.rise[i], a - self.at[other])
             else:
-                self.back[i] += 1
-                self.fall[i] = max(self.fall[i], self.back[i])
+                self.fall[i] = max(self.fall[i], a - self.at[other])
 
     def rest(self):
         """A new prompt: every pair at its start and nothing open."""
-        K = self.kinds
-        self.fore, self.back, self.word = [0] * (K * K), [0] * (K * K), []
+        self.at, self.word = [0] * self.kinds, []
 
     def follow(self, sym):
         """A symbol she wrote: the levels and the word move, and nothing is counted or let go."""
@@ -745,7 +758,8 @@ class Counters:
 
 RING_PLACES = 61
 FIELD = (1 << RING_PLACES) - 1   # a ring of 2^61 - 1 places: that many has no factor, so every place but nought has an inverse
-WHOLE, PLACED = -2, -1           # how a try reads a label: whole, as one name; by its places; (a kind: by its places, turned after that kind)
+WHOLE, PLACED, PRODUCT = -2, -1, -3   # how a try reads a label: whole, as one name; by its places; as the product of the worths
+                                       # before and after its mark; (a kind: by its places, turned after that kind)
 
 
 class Steps:
@@ -782,13 +796,23 @@ class Steps:
     def __init__(self, kinds):
         self.kinds, self.heard = kinds, 0
         self.count = [0] * kinds
-        self.since = [None] * kinds
-        self.turns = [0] * kinds           # by rest kind: how many stretches of it have ended, of any length
+        # A place's line: by rest kind what was heard there since its last (None: no stretch running) and how many of its
+        # stretches have ended there; what was heard or written since the prompt began; and by (rest, reveal) how many of the
+        # rest's stretches in a row there have each held the reveal once, and the last that did.
+        self.here, self.places = 0, {}
+        self.since, self.turns, self.line, self.clean = [None] * kinds, [0] * kinds, [], {}
         self.pairs = {}                    # (rest, reveal) -> the stretches heard, each once, and how many of its tries live
         self.turned = {}                   # (rest, reveal, mark) -> the kinds its tries read a label as turned by
         self.tries, self.kept = {}, []     # by (rest, reveal, mark, how the label is read); the kept ones in the order kept
-        self.line = []
         self.found = {}                    # by kept try: the history last named, and its label
+
+    def enter(self, k):
+        """Place k's line becomes the one heard, followed and told."""
+        if k == self.here:
+            return
+        self.places[self.here] = (self.since, self.turns, self.line, self.clean)
+        self.since, self.turns, self.line, self.clean = self.places.pop(k, ([None] * self.kinds, [0] * self.kinds, [], {}))
+        self.here = k
 
     # a column is (place from the right, segment, kind): segment 0 a history before its mark (or all of it), 1 after the mark,
     # 2 a label with no turn in it, 3 a label after its turn, 4 before it, 5 a label read whole (its place the label's number)
@@ -879,7 +903,7 @@ class Steps:
 
     def ends(self, z, r):
         """A rest and a reveal are tried no more: their tries end."""
-        pair = self.pairs.setdefault((z, r), {"heard": set(), "tries": 0, "live": 0, "dead": False, "clean": 0, "last": 0})
+        pair = self.pairs.setdefault((z, r), {"heard": set(), "tries": 0, "live": 0, "dead": False})
         pair["dead"], pair["live"], pair["heard"] = True, 0, set()
         for key, t in self.tries.items():
             if key[0] == z and key[1] == r:
@@ -894,15 +918,16 @@ class Steps:
             firsts.setdefault(r, i)
         order = sorted(firsts.items(), key=lambda ri: ri[1])
         for r, i in order:
-            pair = self.pairs.setdefault((z, r), {"heard": set(), "tries": 0, "live": 0, "dead": False, "clean": 0, "last": 0})
+            pair = self.pairs.setdefault((z, r), {"heard": set(), "tries": 0, "live": 0, "dead": False})
             if pair["dead"] or (pair["tries"] and not pair["live"]):
                 continue                                   # a pair whose tries have all died is tried no more
+            run = self.clean.setdefault((z, r), [0, 0])
             if seg.count(r) > 1:
-                pair["clean"] = 0                          # a kind heard twice in a stretch is no reveal of that rest here
+                run[0] = 0                                 # a kind heard twice in a stretch is no reveal of that rest here
                 continue
-            pair["clean"] = pair["clean"] + 1 if pair["last"] + 1 == self.turns[z] else 1
-            pair["last"] = self.turns[z]
-            if pair["clean"] <= bound:
+            run[0] = run[0] + 1 if run[1] + 1 == self.turns[z] else 1
+            run[1] = self.turns[z]
+            if run[0] <= bound:
                 continue                                   # nor is it where fewer of the rest's stretches in a row than the
                                                            # places have each held it once: a school is such a run, a text is not
             if (tuple(seg), i) in pair["heard"]:
@@ -918,18 +943,22 @@ class Steps:
             for m in [K] + [k for k, q in order if q < i]:
                 history = self.history(seg[:i], m)
                 turns = self.turned.setdefault((z, r, m), [])  # a reading with a turn learns every stretch of its mark, a label
-                for lam in lams + sorted(k for k in turns if k not in lams):   # without the turn read by its places; it is
-                    key = (z, r, m, lam)                       # weighed by the labels that hold its turn alone
+                product = [PRODUCT] if m < K else []      # with a mark, its reading as a product too
+                for lam in lams + product + sorted(k for k in turns if k not in lams):   # without the turn read by its places; it
+                    key = (z, r, m, lam)                       # is weighed by the labels that hold its turn alone
                     if key not in self.tries:
                         self.tries[key] = {"rows": [], "labels": {}, "foretold": 0, "kept_at": 0, "dead": False}
                         pair["tries"] += 1
                         pair["live"] += 1
-                        if lam not in (WHOLE, PLACED):
+                        if lam not in (WHOLE, PLACED, PRODUCT):
                             turns.append(lam)
                     t = self.tries[key]
                     if t["dead"]:
                         continue
-                    self.learn(key, t, history, label)
+                    if lam == PRODUCT:
+                        self.learn_product(key, t, seg[:i], label)
+                    else:
+                        self.learn(key, t, history, label)
                     if t["dead"]:
                         pair["live"] -= 1
 
@@ -977,17 +1006,114 @@ class Steps:
             name = ((K * (K - 1)).bit_length() + (K.bit_length() if key[2] < K else 0) + (K + 2).bit_length() + self.heard.bit_length()) << FRACTION
             if t["foretold"] * lg(len(t["labels"])) <= name:
                 continue
-            if self.sound(t, key[3]):
+            if key[3] == PRODUCT or self.sound(t, key[3]):
                 t["kept_at"] = self.heard
                 self.kept.append(key)
             else:
                 t["dead"] = True
                 self.pairs[key[0], key[1]]["live"] -= 1
 
+    def numerals(self, z, r):
+        """The numerals a kept placed reading of the rest and the reveal reads (digits), or None."""
+        for key in self.kept:
+            if key[0] == z and key[1] == r and key[3] == PLACED and not self.tries[key]["dead"] and self.digits(key) is not None:
+                return self.digits(key)
+        return None
+
+    @staticmethod
+    def value(found, kinds):
+        """A numeral's worth in its digits' base; None where a kind is no digit."""
+        n = 0
+        for k in kinds:
+            if found[3].get(k) is None:
+                return None
+            n = n * found[2] + found[3][k]
+        return n
+
+    @staticmethod
+    def numeral(found, n):
+        """A number written in the digits' base, the first place last."""
+        by_worth, out = {d: k for k, d in found[3].items()}, []
+        while True:
+            out.insert(0, by_worth[n % found[2]])
+            n //= found[2]
+            if not n:
+                return tuple(out)
+
+    def learn_product(self, key, t, before, label):
+        """The mark read as a product, on the ring the steps are solved on: the label's worth is the worth before the mark times
+        the worth after it, in the numerals a kept placed reading gives. Foretold where it holds; a label it gets wrong ends it.
+        It needs the worths from a kept sum, and nothing else."""
+        found = self.numerals(key[0], key[1])
+        if found is None:
+            return
+        q = before.index(key[2])
+        a, b, c = self.value(found, before[:q]), self.value(found, before[q + 1:]), self.value(found, label)
+        if None in (a, b, c):
+            return
+        t["labels"].setdefault(label, len(t["labels"]))
+        if a * b % FIELD == c % FIELD:
+            t["foretold"] += 1
+        else:
+            t["dead"] = True
+
+    def digits(self, key):
+        """A placed reading's numerals, read off its equations: a nought and a one among the kinds its labels end in, every such
+        kind worth 0, 1, ..., base - 1 of the step from the nought to the one, and the one a place further left worth the base.
+        None where the equations give no such set. Found again when the equations change."""
+        t = self.tries[key]
+        if t.get("digits", (None,))[0] == len(t["rows"]):
+            return t["digits"][1]
+        ends, found = sorted(set(label[-1] for label in t["labels"] if label)), None
+        for z in ends:
+            for u in ends:
+                if u == z or found:
+                    continue
+                w = {k: self.worth(key, (0, 2, k), (0, 2, u), (0, 2, z)) for k in ends}
+                if sorted(v for v in w.values() if v is not None) != list(range(len(ends))):
+                    continue
+                if self.worth(key, (1, 2, u), (0, 2, u), (0, 2, z)) == len(ends):
+                    found = (z, u, len(ends), w)
+        t["digits"] = (len(t["rows"]), found)
+        return found
+
+    def read_off(self, key, history):
+        """A placed reading's label read off the worths: the history's worth over the one's is a whole number, each kind at a
+        place worth what its equations say (or, past the places they hold, its worth at the first place times the base as often
+        as it stands further left: a step is rigid), and the label is that number written in the base. None where a kind of
+        the history has no worth, or the number is below nought."""
+        found = self.digits(key)
+        if found is None:
+            return None
+        z, u, base, w = found
+        total = 0
+        for (pos, seg, kind), n in history.items():
+            v = None
+            for at, scale in ((pos, 1), (0, base ** pos)):   # its own place's worth, else the first place's moved left
+                fwd = self.worth(key, (at, seg, kind), (0, 2, u), (0, 2, z))
+                back = None if fwd is not None else self.worth(key, (at, seg, kind), (0, 2, u), (0, 2, z), back=True)
+                if fwd is not None or back is not None:
+                    v = (fwd if fwd is not None else -back) * scale
+                    break
+            if v is None:
+                return None
+            total += n * v
+        if total < 0:
+            return None
+        by_worth, out = {d: k for k, d in w.items()}, []
+        while True:
+            out.insert(0, by_worth[total % base])
+            total //= base
+            if not total:
+                return tuple(out)
+
     def named(self, key, history):
-        """The label whose steps are the history's: one heard, or where labels are read by their places one built, the shortest
-        first, from the kinds heard at each place from the right of any label. None where there is none."""
+        """The label whose steps are the history's: one heard, or where labels are read by their places one read off the worths
+        (read_off), or, read with a turn, one built, the shortest first, from the kinds heard at each place from the right of
+        any label. None where there is none."""
         t, lam, bound = self.tries[key], key[3], self.heard.bit_length()
+        if lam == PLACED and self.digits(key) is not None:
+            return self.read_off(key, history)
         left = self.reduced(t, history)
         held = set(col for pivot, row in t["rows"] for col, val in row)
         if any(col[1] < 2 and col not in held for col in left):
@@ -1029,6 +1155,18 @@ class Steps:
         if r not in line:
             return None
         i = line.index(r)
+        if lam == PRODUCT:                                 # the product of the worths before the mark and after it
+            found = self.numerals(z, r)
+            if found is None or m not in line[:i]:
+                return None
+            q = line.index(m)
+            a, b = self.value(found, line[:q]), self.value(found, line[q + 1:i])
+            if a is None or b is None:
+                return None
+            label, written = self.numeral(found, a * b), tuple(line[i + 1:])
+            if written != label[:len(written)]:
+                return None
+            return label[len(written)] if len(written) < len(label) else z
         history = self.history(line[:i], m)
         if history is None:
             return None
@@ -1090,9 +1228,23 @@ def schooled_places(top, one_in):
     return out, said, unsaid
 
 
+def schooled_times(top, one_in):
+    """Sums and products of numbers below `top` in six digits: a line is a number, a plus (6) or a times (9), a number, an equals
+    (7), the answer and a rest (8). One pair in `one_in` is said of each (those where 7 a + 13 b + a b leaves 3 over it), the
+    sums and then the products."""
+    said = [(a, b) for a in range(top) for b in range(top) if (7 * a + 13 * b + a * b) % one_in == 3]
+    unsaid = [(a, b) for a in range(top) for b in range(top) if (7 * a + 13 * b + a * b) % one_in != 3]
+    out = []
+    for a, b in said:
+        out += six(a) + [6] + six(b) + [7] + six(a + b) + [8]
+    for a, b in said:
+        out += six(a) + [9] + six(b) + [7] + six(a * b) + [8]
+    return out, said, unsaid
+
+
 def show(s, K):
     return ",".join("%d-%d%s%s@%d(labels=%d equations=%d foretold=%d)" % (
-        z, r, "-%d" % m if m < K else "", {WHOLE: "", PLACED: ":places"}.get(lam, ":turn%d" % lam), s.tries[z, r, m, lam]["kept_at"],
+        z, r, "-%d" % m if m < K else "", {WHOLE: "", PLACED: ":places", PRODUCT: ":product"}.get(lam, ":turn%d" % lam), s.tries[z, r, m, lam]["kept_at"],
         len(s.tries[z, r, m, lam]["labels"]), len(s.tries[z, r, m, lam]["rows"]), s.tries[z, r, m, lam]["foretold"]) for z, r, m, lam in s.kept)
 
 
@@ -1440,6 +1592,22 @@ def main():
             want = lambda a, b: ([a + b] if a + b < 6 else [1, a + b - 6]) if op == 6 else ([a - b] if a >= b else [9, b - a])  # noqa: E731
             right.append(sum(spoken(h, (a, op, b, 7), 8, len(want(a, b)) + 1) == want(a, b) for a, b in pairs))
     print("known levels=2 wrote plus said=%d/%d unsaid=%d/%d minus said=%d/%d unsaid=%d/%d" % (right[0], len(said), right[1], len(held), right[2], len(said), right[3], len(held)))
+    # The same school heard as four places of one world at once, a quarter each: the knowers have a place each, each place's tell
+    # its wave and hear its symbol, the places in order, and what they learn is one. She writes from the first place.
+    h, c, s = Holarchy(2), Counters(10), Steps(10)
+    h.knowers = [c, s]
+    parts = [seq[q * len(seq) // 4:(q + 1) * len(seq) // 4] for q in range(4)]
+    for t in range(max(len(part) for part in parts)):
+        h.moment([(q, parts[q][t]) for q in range(4) if t < len(parts[q])])
+    tubes = h.lv[0].m.lent_tubes
+    told = sorted((j - TOLD, places, t[0] >> 16, t[1] >> 16) for j in range(TOLD, len(tubes)) for places, t in tubes[j].items() if t[0] + t[1])
+    print("known places=4 kept=%s tubes=%s" % (show(s, 10), ",".join("%d:%d:%d-%d" % t for t in told)))
+    right = []
+    for op in (6, 9):
+        for pairs in (said, held):
+            want = lambda a, b: ([a + b] if a + b < 6 else [1, a + b - 6]) if op == 6 else ([a - b] if a >= b else [9, b - a])  # noqa: E731
+            right.append(sum(spoken(h, (a, op, b, 7), 8, len(want(a, b)) + 1) == want(a, b) for a, b in pairs))
+    print("known places=4 wrote plus said=%d/%d unsaid=%d/%d minus said=%d/%d unsaid=%d/%d" % (right[0], len(said), right[1], len(held), right[2], len(said), right[3], len(held)))
     s = Steps(14)   # the same school beside a text that is no school: gaps with no rest, lines that hold the equals twice
     seq, said, held = beside(40)
     for y in seq:
@@ -1460,6 +1628,20 @@ def main():
     right = sum(asked(s, six(a) + [6] + six(b) + [7], 8, 6) == six(a + b) for a, b in pick)
     new = sum(1 for a, b in pick if tuple(six(a + b)) not in heard_labels)
     print("steps places wrote unsaid=%d/%d (answers never heard: %d)" % (right, len(pick), new))
+    # Sums of twelve places never told: the school's numerals held two places and its answers three, so past the third place
+    # each worth is the first place's moved left by the base, and the answer is the history's worth written in the base.
+    long_ = [(7 ** (12 + i) % 6 ** 12, 11 ** (12 + i) % 6 ** 12) for i in range(16)]
+    right = sum(asked(s, six(a) + [6] + six(b) + [7], 8, 14) == six(a + b) for a, b in long_)
+    print("steps places wrote twelve places=%d/%d" % (right, len(long_)))
+    # Products of two places by two never told: the mark 9 read as a product of the worths the kept sum gives, on the ring.
+    s = Steps(10)
+    seq, said, unsaid = schooled_times(36, 7)
+    for y in seq:
+        s.hear(y)
+    print("steps times heard=%d said=%d tried=%d dead=%d kept=%s" % (s.heard, len(said), len(s.tries), sum(1 for t in s.tries.values() if t["dead"]), show(s, 10)))
+    pick = [(a, b) for a, b in unsaid if a >= 6 and b >= 6][::7][:40]
+    right = sum(asked(s, six(a) + [9] + six(b) + [7], 8, 6) == six(a * b) for a, b in pick)
+    print("steps times wrote unsaid=%d/%d" % (right, len(pick)))
 
 if __name__ == "__main__":
     main()
