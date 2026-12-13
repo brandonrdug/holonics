@@ -79,9 +79,10 @@ This section is the one place the state is kept; it is rewritten in place.
   name 376 of 500 kept back as black and white does (371 with each band's neighbours alone), in 49 MB of counts for every
   figure where one cell of sixteen kinds held 411 MB a figure. Held by the figures too, the finer bands founded a figure on
   every digit's noise (341). Drawn through her one wave her grey digits were thin, 93 pixels inked in 1,000 (the rings
-  alone 190, the world 179): the letters' contexts over sixteen symbols outweighed the rings. The figure she holds for a
-  turn she says is hers to fix, and its share now holds the whole wave as she draws: grey inks 123, draws 121 of 160 as
-  asked (115) and names 386 (376); black and white inks 133, draws 118 and names 379 (130, 118, 376). A whole turn is scored on the card at its carry, a lane a figure, and the card writes the same squares
+  alone 190, the world 179). The figure she holds for a turn she says is hers to fix, and its share now holds the whole wave
+  as she draws: grey inks 123, draws 121 of 160 as asked (115) and names 386 (376); black and white inks 133, draws 118 and
+  names 379 (130, 118, 376). Her mouth thins her, meeting each flow by itself where the rings deal by share: by each flow
+  alone she inks 189, but draws 106 of 160 as asked and names 353. A whole turn is scored on the card at its carry, a lane a figure, and the card writes the same squares
   as the processor standing in for it (2,000 digits heard and 256 written in 11 seconds; 32 standing in). On all 60,000 digits, in 12 minutes on
   the card: the same rings, 2,139 figures (342 holding one square), 0.159 bits a pixel against 0.196 without figures, and her
   squares a median of 47 pixels from the nearest heard (the world's own 34). The card waits on one square at a time; many
