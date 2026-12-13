@@ -388,6 +388,11 @@ class Rings:
     # began after it; when a turn has closed, the figure it joined says which symbols follow, and a pixel only as often as
     # one followed its turns; and after a symbol that is no pixel the rings say a pixel as often as a turn began after it.
     beside = True
+    hers = True                                   # the figure she holds for a turn she says is hers to fix: its share held whole
+
+    def holds(self):
+        """A figure held for the turn she is saying, the turn not closed."""
+        return self.saying is not None and self.closed is None
 
     def other_heard(self, s, learns):
         """A symbol that is none of the rings' kinds, heard (learns) or her own: counted where it follows a turn. It rests

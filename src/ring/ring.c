@@ -513,14 +513,19 @@ static bool gate_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     return true;
 }
 
-Knower rings_gate(Rings *r) { return (Knower){r, gate_hears, gate_hears, gate_rests, gate_says, false, false, NULL, NULL}; }
+Knower rings_gate(Rings *r) { return (Knower){r, gate_hears, gate_hears, gate_rests, gate_says, false, false, NULL, NULL, NULL}; }
+
+static bool rings_holds(void *self) { /* a figure held for the turn she is saying, the turn not closed */
+    const Rings *r = self;
+    return r->saying != NONE && r->closed == NONE;
+}
 
 Knower rings_knower(Rings *r) {
     if (!r->knows) {
         r->knows = true, r->saying = NONE;
         lay(r); /* nothing heard yet: the mirror laid with the counts */
     }
-    return (Knower){r, rings_heard, rings_followed, rings_rested, rings_says, true, false, rings_heeded, NULL};
+    return (Knower){r, rings_heard, rings_followed, rings_rested, rings_says, true, true, rings_heeded, NULL, rings_holds};
 }
 
 void rings_hear(Rings *r, size_t sym) {
@@ -1848,7 +1853,7 @@ static bool counters_says(void *self, size_t *tilt, size_t n_sym, size_t *state)
     return true;
 }
 
-Knower counters_knower(Counters *c) { return (Knower){c, counters_heard, counters_followed, counters_rested, counters_says, false, false, NULL, counters_entered}; }
+Knower counters_knower(Counters *c) { return (Knower){c, counters_heard, counters_followed, counters_rested, counters_says, false, false, NULL, counters_entered, NULL}; }
 
 static void steps_heard(void *self, size_t sym) {
     if (sym < ((Steps *)self)->kinds) steps_hear(self, sym);
@@ -1869,4 +1874,4 @@ static bool steps_says(void *self, size_t *tilt, size_t n_sym, size_t *state) {
     return true;
 }
 
-Knower steps_knower(Steps *s) { return (Knower){s, steps_heard, steps_followed, steps_rested, steps_says, false, false, NULL, steps_entered}; }
+Knower steps_knower(Steps *s) { return (Knower){s, steps_heard, steps_followed, steps_rested, steps_says, false, false, NULL, steps_entered, NULL}; }
