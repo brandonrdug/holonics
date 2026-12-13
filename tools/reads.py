@@ -121,6 +121,11 @@ def kept(written, count, span=100):
     return [h * 1000 // max(m, 1) for h, m in zip(hit, met)]
 
 
+def doubled(written):
+    """Thousandths of the words that are the word before them again."""
+    return sum(1 for a, b in zip(written, written[1:]) if a == b) * 1000 // max(len(written), 1)
+
+
 def reordered(written):
     n = len(written)
     s = stride(n) if n > 1 else 1
@@ -174,6 +179,7 @@ def reads(world, write, width=30, commonest=63):
     out["again"] = list(zip(GAPS, again(last, rarer), again(reordered(last), rarer), again(written, rarer),
                             again(reordered(written), rarer)))
     out["voice"] = (voice(last), voice(written))
+    out["doubled"] = (doubled(last), doubled(written))
     before_count, heard_count = Counter(before), Counter(heard)
     out["kept"] = list(zip(RARITIES, kept(last, before_count), kept(reordered(last), before_count), kept(written, heard_count),
                            kept(reordered(written), heard_count)))
@@ -202,6 +208,7 @@ def main(argv=None):
         print(f"again within={g} world_permille={w} world_reordered_permille={ws} write_permille={m} write_reordered_permille={ms}")
     for p in PERSONS:
         print(f"voice {p} world_permille={r['voice'][0][p]} write_permille={r['voice'][1][p]}")
+    print(f"doubled world_permille={r['doubled'][0]} write_permille={r['doubled'][1]}")
     for (lo, hi), w, ws, m, ms in r["kept"]:
         print(f"kept said={lo}-{hi if hi else 'more'} world_permille={w} world_reordered_permille={ws} write_permille={m} write_reordered_permille={ms}")
     return 0

@@ -105,6 +105,10 @@ class AgainAndVoice(unittest.TestCase):
         self.assertGreaterEqual(k[common], 990)      # the common words, every one but each's first within nine
         self.assertLess(rd.kept(rd.reordered(write), count)[1], 100)
 
+    def test_a_word_said_twice_running_is_doubled_once(self):
+        self.assertEqual(rd.doubled(["the", "the", "cat", "sat", "sat", "sat"]), 3 * 1000 // 6)
+        self.assertEqual(rd.doubled(["a", "b", "a", "b"]), 0)
+
     def test_root_is_the_floor(self):
         for n in range(0, 5000):
             r = rd.root(n)
