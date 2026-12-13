@@ -16,10 +16,10 @@ KERNEL ring_shares(RingOps o) {
     size_t N = ((size_t)1 << o.bands) - 1, BC = o.band_contexts, *room = word_at(o.work) + t * N * NODE_ROOM;
     size_t p = turn[i].place, *q = word_at(o.share) + (f * o.n_turn + i) * K;
     const size_t *gp = word_at(o.g_place) + p * N * BAND, *gc = word_at(o.g_context) + p * BC * N * BAND;
-    if (f == o.n_figure) ring_cell(gp, gc, NULL, NULL, K, o.bands, o.digits, turn[i].context, room, q, NULL);
+    if (f == o.n_figure) ring_cell(gp, gc, NULL, NULL, K, o.bands, o.digits, turn[i].context, 0, room, q, NULL);
     else
         ring_cell(gp, gc, word_at(o.f_place) + (f * o.places + p) * N * BAND, word_at(o.f_context) + (f * o.places + p) * BC * N * BAND, K, o.bands,
-                  o.digits, turn[i].context, room, NULL, q);
+                  o.digits, turn[i].context, o.ringed, room, NULL, q);
 }
 
 /* Figure f's lane: its weight before each symbol of the turn, stepped by its share of the symbol, and its weight after the turn. */
