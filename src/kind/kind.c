@@ -76,12 +76,80 @@ static Beside beside(const size_t *seq, size_t n, size_t U, bool after) { /* wha
     return b;
 }
 
+/* One exchange's state: the table of which kind followed which, its rows and columns, each unit's kind, and the units of a batch
+ * weighed at once, each core with its own room. */
+typedef struct {
+    Kinds *k;
+    size_t K, *M, *row, *col, *kind, *best, *room;
+    const size_t *order;
+    const Beside *left, *right;
+} Exchange;
+
+/* Unit u's kinds beside it, by kind (lk, rk) and listed (lt, rt), with how often it follows itself (s); into the core's room. */
+static void beside_kinds(const Exchange *x, size_t u, size_t *lk, size_t *rk, size_t *lt, size_t *rt, size_t *nl, size_t *nr, size_t *s) {
+    *nl = *nr = *s = 0;
+    for (size_t e = x->left->off[u]; e < x->left->off[u + 1]; e++) {
+        size_t v = x->left->unit[e], c = x->left->count[e], kv = x->kind[v];
+        if (v == u) continue;
+        if (!lk[kv]) lt[(*nl)++] = kv;
+        lk[kv] += c;
+    }
+    for (size_t e = x->right->off[u]; e < x->right->off[u + 1]; e++) {
+        size_t v = x->right->unit[e], c = x->right->count[e], kv = x->kind[v];
+        if (v == u) *s = c;
+        else {
+            if (!rk[kv]) rt[(*nr)++] = kv;
+            rk[kv] += c;
+        }
+    }
+}
+
+/* Each unit of a batch weighed alone against the table as the batch began: the kind that leaves the kinds' order cheapest to
+ * say with it taken out of its own (its counts taken from the cells as it is weighed, the table untouched), into best. */
+static void weighed_part(void *ctx, size_t core, size_t from, size_t to) {
+    const Exchange *x = ctx;
+    size_t K = x->K, *lk = x->room + core * (K << 1 << 1), *rk = lk + K, *lt = rk + K, *rt = lt + K, nl, nr, s;
+    for (size_t i = from; i < to; i++) {
+        size_t u = x->order[i], a = x->kind[u], nin = 0, nout = 0;
+        beside_kinds(x, u, lk, rk, lt, rt, &nl, &nr, &s);
+        for (size_t j = 0; j < nl; j++) nin += lk[lt[j]];
+        for (size_t j = 0; j < nr; j++) nout += rk[rt[j]];
+        nin += s, nout += s;
+        size_t best = a, most_up = 0, most_down = 0;
+        for (size_t b = 0; b < K; b++) { /* what the order gains with u in kind b, with no difference taken */
+            size_t up = 0, down = 0, c, ra = x->row[b] - (b == a ? nout : 0), ca = x->col[b] - (b == a ? nin : 0);
+            for (size_t j = 0; j < nl; j++)
+                if (lt[j] != b) c = x->M[lt[j] * K + b] - (b == a ? lk[lt[j]] : 0) - (lt[j] == a ? rk[b] : 0), up += nlgn(x->k, c + lk[lt[j]]) - nlgn(x->k, c);
+            for (size_t j = 0; j < nr; j++)
+                if (rt[j] != b) c = x->M[b * K + rt[j]] - (b == a ? rk[rt[j]] : 0) - (rt[j] == a ? lk[b] : 0), up += nlgn(x->k, c + rk[rt[j]]) - nlgn(x->k, c);
+            c = x->M[b * K + b] - (b == a ? lk[b] + rk[b] + s : 0), up += nlgn(x->k, c + lk[b] + rk[b] + s) - nlgn(x->k, c);
+            down = nlgn(x->k, ra + nout) - nlgn(x->k, ra) + nlgn(x->k, ca + nin) - nlgn(x->k, ca);
+            if (!b || up + most_down > most_up + down) best = b, most_up = up, most_down = down;
+        }
+        x->best[u] = best;
+        for (size_t j = 0; j < nl; j++) lk[lt[j]] = 0;
+        for (size_t j = 0; j < nr; j++) rk[rt[j]] = 0;
+    }
+}
+
+/* Unit u moved from its kind to kind b in the table, its kinds beside it as they stand. */
+static void exchanged(Exchange *x, size_t u, size_t b) {
+    size_t K = x->K, a = x->kind[u], *lk = x->room, *rk = lk + K, *lt = rk + K, *rt = lt + K, nl, nr, s, nin = 0, nout = 0;
+    beside_kinds(x, u, lk, rk, lt, rt, &nl, &nr, &s);
+    for (size_t j = 0; j < nl; j++) x->M[lt[j] * K + a] -= lk[lt[j]], x->M[lt[j] * K + b] += lk[lt[j]], nin += lk[lt[j]], lk[lt[j]] = 0;
+    for (size_t j = 0; j < nr; j++) x->M[a * K + rt[j]] -= rk[rt[j]], x->M[b * K + rt[j]] += rk[rt[j]], nout += rk[rt[j]], rk[rt[j]] = 0;
+    x->M[a * K + a] -= s, x->M[b * K + b] += s, nin += s, nout += s;
+    x->row[a] -= nout, x->col[a] -= nin, x->row[b] += nout, x->col[b] += nin, x->kind[u] = b;
+}
+
 /* The units dealt into K kinds by exchange, into kind (a kind a unit); returns what the kinds' order and their members' names
- * then take to say. */
+ * then take to say. A pass takes the units heard twice or more, the commonest first, in batches of 1, 2, 4, ... of them: each
+ * unit of a batch is weighed against the table as the batch began, all at once (on every core), and then each moves in turn. */
 static size_t dealt(Kinds *k, size_t K, const size_t *order, size_t n_order, const size_t *count, const Beside *left, const Beside *right, size_t passes,
                     size_t *kind) {
-    size_t *M = nought(hold_product(K, K, "the kinds' order"), sizeof *M), *row = nought(K + K, sizeof *row), *col = row + K;
-    size_t *lk = nought(K + K + K + K, sizeof *lk), *rk = lk + K, *lt = rk + K, *rt = lt + K; /* by kind, and the kinds touched */
+    size_t *M = nought(hold_product(K, K, "the kinds' order"), sizeof *M), *row = nought(K + K, sizeof *row), *col = row + K, cores = crew_size(k->crew);
+    Exchange x = {k, K, M, row, col, kind, nought(k->n_units > n_order ? k->n_units : n_order + 1, sizeof(size_t)),
+                  nought(hold_product(cores ? cores : 1, K << 1 << 1, "the exchange's room"), sizeof(size_t)), order, left, right};
     for (size_t i = 0; i < n_order; i++) kind[order[i]] = i < K - 1 ? i : K - 1;
     for (size_t i = 0; i < n_order; i++) {
         size_t u = order[i], a = kind[u];
@@ -90,49 +158,20 @@ static size_t dealt(Kinds *k, size_t K, const size_t *order, size_t n_order, con
             M[a * K + b] += c, row[a] += c, col[b] += c;
         }
     }
+    size_t twice = 0;
+    while (twice < n_order && count[order[twice]] >= 1 + 1) twice++;
     for (size_t pass = 0; pass < passes; pass++) {
         size_t moved = 0;
-        for (size_t i = 0; i < n_order && count[order[i]] >= 1 + 1; i++) {
-            size_t u = order[i], a = kind[u], s = 0, nl = 0, nr = 0, nin = 0, nout = 0;
-            for (size_t e = left->off[u]; e < left->off[u + 1]; e++) {
-                size_t v = left->unit[e], c = left->count[e], kv = kind[v];
-                if (v == u) continue;
-                if (!lk[kv]) lt[nl++] = kv;
-                lk[kv] += c, nin += c;
-            }
-            for (size_t e = right->off[u]; e < right->off[u + 1]; e++) {
-                size_t v = right->unit[e], c = right->count[e], kv = kind[v];
-                if (v == u) {
-                    s = c;
-                    continue;
-                }
-                if (!rk[kv]) rt[nr++] = kv;
-                rk[kv] += c, nout += c;
-            }
-            nin += s, nout += s;
-            for (size_t j = 0; j < nl; j++) M[lt[j] * K + a] -= lk[lt[j]]; /* u taken out of its kind */
-            for (size_t j = 0; j < nr; j++) M[a * K + rt[j]] -= rk[rt[j]];
-            M[a * K + a] -= s, row[a] -= nout, col[a] -= nin;
-            size_t best = a, most_up = 0, most_down = 0;
-            for (size_t b = 0; b < K; b++) { /* what the order gains with u in kind b, with no difference taken */
-                size_t up = 0, down = 0, c;
-                for (size_t j = 0; j < nl; j++)
-                    if (lt[j] != b) c = M[lt[j] * K + b], up += nlgn(k, c + lk[lt[j]]) - nlgn(k, c);
-                for (size_t j = 0; j < nr; j++)
-                    if (rt[j] != b) c = M[b * K + rt[j]], up += nlgn(k, c + rk[rt[j]]) - nlgn(k, c);
-                c = M[b * K + b], up += nlgn(k, c + lk[b] + rk[b] + s) - nlgn(k, c);
-                down = nlgn(k, row[b] + nout) - nlgn(k, row[b]) + nlgn(k, col[b] + nin) - nlgn(k, col[b]);
-                if (!b || up + most_down > most_up + down) best = b, most_up = up, most_down = down;
-            }
-            for (size_t j = 0; j < nl; j++) M[lt[j] * K + best] += lk[lt[j]];
-            for (size_t j = 0; j < nr; j++) M[best * K + rt[j]] += rk[rt[j]];
-            M[best * K + best] += s, row[best] += nout, col[best] += nin;
-            for (size_t j = 0; j < nl; j++) lk[lt[j]] = 0;
-            for (size_t j = 0; j < nr; j++) rk[rt[j]] = 0;
-            if (best != a) kind[u] = best, moved++;
+        for (size_t from = 0, size = 1; from < twice; from += size, size <<= 1) {
+            size_t to = from + size < twice ? from + size : twice;
+            Exchange at = x;
+            at.order = order + from, crew_run(k->crew, to - from, weighed_part, &at);
+            for (size_t i = from; i < to; i++)
+                if (x.best[order[i]] != kind[order[i]]) exchanged(&x, order[i], x.best[order[i]]), moved++;
         }
         if (!moved) break;
     }
+    free(x.best), free(x.room);
     size_t places = 0, *mass = nought(K + K, sizeof *mass), *members = mass + K;
     for (size_t a = 0; a < K; a++) { /* each row of the kinds' order said over K kinds */
         size_t cells = 0;
@@ -142,7 +181,7 @@ static size_t dealt(Kinds *k, size_t K, const size_t *order, size_t n_order, con
     for (size_t i = 0; i < n_order; i++) mass[kind[order[i]]] += count[order[i]], members[kind[order[i]]]++;
     for (size_t a = 0; a < K; a++) /* each kind's tokens said over its members */
         if (members[a]) places = hold_sum(places, lg_factorial(k, mass[a] + members[a] - 1) - lg_factorial(k, members[a] - 1), "the kinds' places");
-    free(M), free(row), free(lk), free(mass);
+    free(M), free(row), free(mass);
     return places;
 }
 

@@ -354,9 +354,13 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         for (size_t i = bulk; i < got; i++) holarchy_hear(&h, buf[i]);
     } else { /* one place: and what a pixel and another symbol each cost her over the second half of its own kind */
         size_t all[2] = {0, 0}, met[2] = {0, 0}, spent[4] = {0, 0, 0, 0}, counted[4] = {0, 0, 0, 0}, right[4] = {0, 0, 0, 0}, was = 0, was_right = 0;
+        size_t unit_spent = 0, units = 0; /* and level 1 on the units it knew, over the second half */
         for (size_t i = 0; i < got; i++) all[buf[i] >= 2]++;
         for (size_t i = 0; i < got; i++) { /* a pixel; another symbol; and of those, the one after a raster and the one before */
+            size_t steps1 = h.n > 1 ? h.lv[1].m.steps : 0;
             holarchy_hear(&h, buf[i]);
+            if (i >= got / 2 && steps1 && h.lv[1].m.steps > steps1 && h.lv[1].m.heard_flow)
+                unit_spent += hold_lg((size_t)1 << (SPAN_PLACES >> 1)) - hold_lg(h.lv[1].m.heard_flow), units++;
             size_t flow = h.lv[0].m.heard_flow, k = buf[i] >= 2, is = flow == h.lv[0].m.most_flow;
             size_t cost = flow ? hold_lg((size_t)1 << (SPAN_PLACES >> 1)) - hold_lg(flow) : (size_t)((SPAN_PLACES >> 1) + 1) << HOLD_FRACTION;
             if (met[k]++ >= all[k] / 2) {
@@ -370,7 +374,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         for (size_t k = 0; k < 4; k++)
             fprintf(stderr, " %s=%zu right %zu of %zu", k == 0 ? "a pixel" : k == 1 ? "another symbol" : k == 2 ? "the symbol after a raster" : "the symbol before one",
                     counted[k] ? (spent[k] * 1000 / counted[k]) >> HOLD_FRACTION : 0, right[k], counted[k]);
-        fprintf(stderr, "\n");
+        fprintf(stderr, " level 1 a known unit=%zu of %zu\n", units ? (unit_spent * 1000 / units) >> HOLD_FRACTION : 0, units);
     }
     free(buf);
     holarchy_ask(&h, true); /* the questions teach nothing */
