@@ -242,7 +242,10 @@ This section is the one place the state is kept; it is rewritten in place.
   save 26 millibits a unit; the first of the kind of "Alice" copies the sentence before's first 61 times in 100. Heard
   with kinds and level 1's expectation at one place, 32 MB take 1.822 bits a letter in the second half (1.824 without
   wires, 2 h 19 min). The bind rows stay 0 of 8 ("Bob thanked " gives "Pakistan"); their letters in place rise from 108
-  to 135 in 1,000, the name rows' from 0 to 105.
+  to 135 in 1,000. Every rest whose wires pay is now kept, and places are counted plainly beside places in kinds (a name no
+  kind holds can be copied). After 8 MB of prose with 2,000 pairs "X gave the cup to Y. Y thanked X." laid through it
+  (forty names, none the panel's), one bind row comes: "London is north of Paris. Paris is south of " gives "London"
+  (kinds alone none, the lendings none); the giving rows answer with a school's name ("Bob thanked Mason.").
 - **Level 1 lends down what it expects** ([`simplex_expected`](src/simplex/simplex.h)): the units its contexts give as much
   as one part in 2^8 of its wave, each with its share, lent to the letters as her last units are. Heard so as one place
   on one core, 32 MB take 0.20% fewer bits a letter, 0.4% in the first third and next to nothing in the last, at two

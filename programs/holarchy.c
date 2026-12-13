@@ -750,12 +750,15 @@ static void run_wires(void) {
         spent[on] = code * 1000 / known;
     }
     const Wires *w = &h.wires;
-    if (w->rest == NONE) printf("wires heard=%zu rest=none kept=%zu:", len, w->n_kept);
-    else printf("wires heard=%zu rest='%c' kept=%zu:", len, (int)w->rest, w->n_kept);
-    for (size_t e = 0; e < w->n_kept && e < 12; e++) {
-        const size_t *x = w->kept + e * 5;
-        printf(" %zu:%zu>%zu %zu/%zu", x[0], x[1 + 1], x[1], x[1 + 1 + 1], x[1 + 1 + 1 + 1]);
-    }
+    size_t kept = 0, shown = 0;
+    printf("wires heard=%zu rests=", len);
+    for (size_t r = 0; r < w->n_rests; r++) printf("%s%zu", r ? "," : "", w->rests[r].rest), kept += w->rests[r].n_kept;
+    printf(" kept=%zu:", kept);
+    for (size_t r = 0; r < w->n_rests; r++)
+        for (size_t e = 0; e < w->rests[r].n_kept && shown < 12; e++, shown++) {
+            const size_t *x = w->rests[r].kept + e * 5;
+            printf(" %zu:%zu:%zu>%zu %zu/%zu", w->rests[r].rest, x[0], x[1 + 1], x[1], x[1 + 1 + 1], x[1 + 1 + 1 + 1]);
+        }
     printf("\nwires places a unit in 1000: without=%zu with=%zu\n", spent[0], spent[1]);
     const char *prompt[2] = {"gina gave the cup to dan. dan thanked ", "eve sold the hat to wes. wes paid "};
     for (size_t q = 0; q < 2; q++) {

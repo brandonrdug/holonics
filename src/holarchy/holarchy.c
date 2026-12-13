@@ -66,7 +66,7 @@ void holarchy_init(Holarchy *h, size_t levels) {
     hold_init(&h->hold);
     h->letters = true;
     runs_init(&h->ahead.runs, 0), kinds_init(&h->kinds), saying_clear(&h->said, 0);
-    h->said_class = NONE, h->wires.rest = NONE;
+    h->said_class = NONE;
 }
 
 void holarchy_surfaces(Holarchy *h, Crew *crew, Card *card) {
@@ -845,7 +845,7 @@ static bool wires_holds(Holarchy *h, size_t u, size_t letter) { /* whether unit 
     return letter < (size_t)SPAN_PLACES << 1 << 1 && b[letter / SPAN_PLACES] >> (letter % SPAN_PLACES) & 1;
 }
 
-static void wires_room(Wires *w, size_t kinds, size_t places) {
+static void rest_room(WireRest *w, size_t kinds, size_t places) { /* kinds: with the plain places */
     if (kinds > w->kinds_cap) {
         w->prev_n = resized(w->prev_n, kinds, sizeof *w->prev_n), w->cur_n = resized(w->cur_n, kinds, sizeof *w->cur_n);
         memset(w->prev_n + w->kinds_cap, 0, (kinds - w->kinds_cap) * sizeof *w->prev_n);
@@ -858,42 +858,54 @@ static void wires_room(Wires *w, size_t kinds, size_t places) {
     }
 }
 
-static void wires_clear(Wires *w) { /* no stretch before and none begun */
+static void rest_clear(WireRest *w, size_t plain) { /* no stretch before and none begun */
     for (size_t q = 0; q < w->n_prev; q++) w->prev_n[w->prev[q << 1]] = 0;
     for (size_t q = 0; q < w->cur_held; q++) w->cur_n[w->cur[q << 1]] = 0;
+    if (plain < w->kinds_cap) w->prev_n[plain] = w->cur_n[plain] = 0;
     w->n_prev = w->n_cur = w->cur_held = 0;
 }
 
-/* One unit more at her place: its stretch, and the stretch before where the rest closes it (passed over past the places). */
-static void wires_moved(Holarchy *h, size_t u, size_t places) {
-    Wires *w = &h->wires;
-    size_t k = kinds_of(&h->kinds, u);
-    wires_room(w, h->kinds.n, places);
-    if (w->n_cur < places + 1) w->cur[w->cur_held << 1] = k, w->cur[(w->cur_held << 1) + 1] = u, w->cur_n[k]++, w->cur_held++;
+static void wires_clear(Wires *w, size_t plain) {
+    for (size_t r = 0; r < w->n_rests; r++) rest_clear(&w->rests[r], plain);
+}
+
+/* One unit more at her place in a rest's stretch, and the stretch before where the rest closes it (passed over past the
+ * places). */
+static void rest_moved(Holarchy *h, WireRest *w, size_t u, size_t places) {
+    size_t k = kinds_of(&h->kinds, u), plain = h->kinds.n;
+    rest_room(w, plain + 1, places);
+    if (w->n_cur < places + 1) w->cur[w->cur_held << 1] = k, w->cur[(w->cur_held << 1) + 1] = u, w->cur_n[k]++, w->cur_n[plain]++, w->cur_held++;
     w->n_cur++;
     if (!wires_holds(h, u, w->rest)) return;
     for (size_t q = 0; q < w->n_prev; q++) w->prev_n[w->prev[q << 1]] = 0;
-    w->n_prev = 0;
+    w->prev_n[plain] = w->n_prev = 0;
     if (w->n_cur <= places) {
         for (size_t q = 0; q < w->cur_held; q++) w->prev[q << 1] = w->cur[q << 1], w->prev[(q << 1) + 1] = w->cur[(q << 1) + 1], w->prev_n[w->cur[q << 1]]++;
-        w->n_prev = w->cur_held;
+        w->n_prev = w->prev_n[plain] = w->cur_held;
     }
     for (size_t q = 0; q < w->cur_held; q++) w->cur_n[w->cur[q << 1]] = 0;
-    w->n_cur = w->cur_held = 0;
+    w->cur_n[plain] = w->n_cur = w->cur_held = 0;
 }
 
-static size_t prev_of(const Wires *w, size_t k, size_t i) { /* the i-th unit of kind k in the stretch before */
+static void wires_moved(Holarchy *h, size_t u, size_t places) {
+    for (size_t r = 0; r < h->wires.n_rests; r++) rest_moved(h, &h->wires.rests[r], u, places);
+}
+
+static size_t prev_of(const WireRest *w, size_t k, size_t plain, size_t i) { /* the i-th unit of kind k (or plainly) before */
+    if (k == plain) return i < w->n_prev ? w->prev[(i << 1) + 1] : NONE;
     for (size_t q = 0; q < w->n_prev; q++)
         if (w->prev[q << 1] == k && !i--) return w->prev[(q << 1) + 1];
     return NONE;
 }
 
-/* The kinds chosen again: the wires counted over the units heard, every letter her units have held tried as the rest. */
+static void rest_free(WireRest *w) { free(w->kept), free(w->prev), free(w->cur), free(w->prev_n), free(w->cur_n), memset(w, 0, sizeof *w); }
+
+/* The kinds chosen again: the wires counted over the units heard, every letter her units have held tried as a rest. */
 static void wires_count(Holarchy *h) {
     Wires *w = &h->wires;
     const Kinds *K = &h->kinds;
     const size_t *seq = h->hold.seq;
-    size_t n = h->hold.n_seq, places = 0, KN = K->n, held[1 + 1 + 1 + 1] = {0};
+    size_t n = h->hold.n_seq, places = 0, KN = K->n, plain = KN, held[1 + 1 + 1 + 1] = {0}, n_letters = 0;
     for (size_t x = n; x; x >>= 1) places++;
     size_t name = (KN > 1 ? hold_product(hold_lg(KN), 1 + 1 + 1, "a wire's name") : 0) + (n > 1 ? hold_lg(n) : 0);
     size_t *unit_n = nought(h->lv[0].n_units + 1, sizeof *unit_n), *kind_n = nought(KN, sizeof *kind_n);
@@ -902,31 +914,38 @@ static void wires_count(Holarchy *h) {
         (void)wires_holds(h, seq[q], 0);
         for (size_t c = 0; c < 1 + 1 + 1 + 1; c++) held[c] |= w->holds[seq[q] * (1 + 1 + 1 + 1 + 1) + c];
     }
-    wires_room(w, KN, places);
-    size_t P = places + 1, cells = hold_product(hold_product(KN, P, "the wires"), P, "the wires") * (1 + 1 + 1);
+    for (size_t c = 0; c < (size_t)SPAN_PLACES << 1 << 1; c++) n_letters += held[c / SPAN_PLACES] >> (c % SPAN_PLACES) & 1;
+    size_t rest_name = n_letters > 1 ? hold_lg(n_letters) : 0, P = places + 1;
+    size_t cells = hold_product(hold_product(KN + 1, P, "the wires"), P, "the wires") * (1 + 1 + 1);
     w->stats = room_for(w->stats, &w->stats_cap, cells, sizeof *w->stats);
-    size_t best = 0, rest = NONE, *found = NULL, n_found = 0, found_cap = 0, *mine = NULL, n_mine = 0, mine_cap = 0;
+    for (size_t r = 0; r < w->n_rests; r++) rest_free(&w->rests[r]);
+    w->n_rests = 0, w->saving = 0;
+    WireRest *v = &w->work;
+    rest_room(v, KN + 1, places);
     for (size_t r = 0; r < (size_t)SPAN_PLACES << 1 << 1; r++) {
         if (!(held[r / SPAN_PLACES] >> (r % SPAN_PLACES) & 1)) continue;
         memset(w->stats, 0, cells * sizeof *w->stats);
-        wires_clear(w);
-        w->rest = r;
+        memset(v->prev_n, 0, v->kinds_cap * sizeof *v->prev_n), memset(v->cur_n, 0, v->kinds_cap * sizeof *v->cur_n);
+        v->n_prev = v->n_cur = v->cur_held = 0, v->rest = r;
         for (size_t q = 0; q < n; q++) {
             size_t u = seq[q], k = kinds_of(K, u);
-            if (k + 1 != KN && w->n_cur < places)
-                for (size_t i = 0, j = w->cur_n[k], v; i < w->prev_n[k]; i++) {
-                    size_t *st = w->stats + ((k * P + i) * P + j) * (1 + 1 + 1);
-                    st[0]++;
-                    if ((v = prev_of(w, k, i)) == u) {
-                        size_t a = hold_lg(kind_n[k]), b = hold_lg(unit_n[u < h->lv[0].n_units ? u : h->lv[0].n_units]);
-                        st[1]++, st[1 + 1] += a > b ? a - b : 0;
+            if (v->n_cur < places)
+                for (size_t pass = k + 1 != KN ? 0 : 1; pass < 1 + 1; pass++) { /* in its kind, then plainly */
+                    size_t kk = pass ? plain : k, among = pass ? n : kind_n[k];
+                    for (size_t i = 0, j = v->cur_n[kk]; i < v->prev_n[kk]; i++) {
+                        size_t *st = w->stats + ((kk * P + i) * P + j) * (1 + 1 + 1);
+                        st[0]++;
+                        if (prev_of(v, kk, plain, i) == u) {
+                            size_t a = hold_lg(among), b = hold_lg(unit_n[u < h->lv[0].n_units ? u : h->lv[0].n_units]);
+                            st[1]++, st[1 + 1] += a > b ? a - b : 0;
+                        }
                     }
                 }
-            wires_moved(h, u, places);
+            rest_moved(h, v, u, places);
         }
         size_t total = 0;
-        n_mine = 0;
-        for (size_t k = 0; k < KN; k++)
+        v->n_kept = 0;
+        for (size_t k = 0; k <= KN; k++)
             for (size_t i = 0; i < P; i++)
                 for (size_t j = 0; j < P; j++) {
                     const size_t *st = w->stats + ((k * P + i) * P + j) * (1 + 1 + 1);
@@ -935,63 +954,73 @@ static void wires_count(Holarchy *h) {
                     size_t cost = hold_product(hit, hold_lg(t) - hold_lg(hit), "a wire's cost") + (miss ? hold_product(miss, hold_lg(t) - hold_lg(miss), "a wire's cost") : 0);
                     if (st[1 + 1] <= cost || st[1 + 1] - cost <= name) continue;
                     total += st[1 + 1] - cost - name;
-                    mine = room_for(mine, &mine_cap, (n_mine + 1) * WIRE, sizeof *mine);
-                    size_t *e = mine + n_mine++ * WIRE;
+                    v->kept = room_for(v->kept, &v->kept_cap, (v->n_kept + 1) * WIRE, sizeof *v->kept);
+                    size_t *e = v->kept + v->n_kept++ * WIRE;
                     e[0] = k, e[1] = j, e[1 + 1] = i, e[1 + 1 + 1] = hit, e[1 + 1 + 1 + 1] = t;
                 }
-        if (total > best) {
-            best = total, rest = r, n_found = n_mine;
-            found = room_for(found, &found_cap, n_mine * WIRE + 1, sizeof *found);
-            memcpy(found, mine, n_mine * WIRE * sizeof *found);
-        }
+        if (total <= rest_name) continue;
+        for (size_t a = 1; a < v->n_kept; a++) /* by kind, then j, then i (counted by kind, then i, then j) */
+            for (size_t b = a; b > 0; b--) {
+                size_t *x = v->kept + (b - 1) * WIRE, *y = v->kept + b * WIRE;
+                if (x[0] < y[0] || (x[0] == y[0] && (x[1] < y[1] || (x[1] == y[1] && x[1 + 1] <= y[1 + 1])))) break;
+                for (size_t c = 0; c < WIRE; c++) { size_t z = x[c]; x[c] = y[c], y[c] = z; }
+            }
+        w->rests = room_for(w->rests, &w->rests_cap, w->n_rests + 1, sizeof *w->rests);
+        WireRest *kept = &w->rests[w->n_rests++];
+        *kept = (WireRest){.rest = r, .n_kept = v->n_kept};
+        kept->kept = nought(v->n_kept * WIRE + 1, sizeof *kept->kept), memcpy(kept->kept, v->kept, v->n_kept * WIRE * sizeof *kept->kept);
+        w->saving += total - rest_name;
     }
-    /* the kept wires by kind, then j, then i (counted by kind, then i, then j) */
-    for (size_t a = 1; a < n_found; a++)
-        for (size_t b = a; b > 0; b--) {
-            size_t *x = found + (b - 1) * WIRE, *y = found + b * WIRE;
-            if (x[0] < y[0] || (x[0] == y[0] && (x[1] < y[1] || (x[1] == y[1] && x[1 + 1] <= y[1 + 1])))) break;
-            for (size_t c = 0; c < WIRE; c++) { size_t z = x[c]; x[c] = y[c], y[c] = z; }
-        }
-    w->kept = room_for(w->kept, &w->kept_cap, n_found * WIRE + 1, sizeof *w->kept);
-    if (n_found) memcpy(w->kept, found, n_found * WIRE * sizeof *w->kept);
-    w->n_kept = n_found, w->saving = best, w->rest = rest;
-    wires_clear(w);
-    for (size_t q = 0; rest != NONE && q < n; q++) wires_moved(h, seq[q], places);
-    free(found), free(mine), free(unit_n), free(kind_n);
+    for (size_t q = 0; q < n; q++) wires_moved(h, seq[q], places);
+    free(unit_n), free(kind_n);
 }
 
-/* The kinds' expectation (n units u with shares f, room for more), each kept wire whose second place is the next of its kind
- * taking its share of the kind's flow for the unit at its first place, the kind's ring members the rest. Returns how many. */
+/* The kinds' expectation (n units u with shares f, room for more): the kept wires of every rest whose second place is the next of
+ * their kind take their shares of the kind's flow for the units at their first places, its ring members the rest; then the plain
+ * ones whose second place is the next of the stretch, their shares of the whole. Returns how many. */
 static size_t wires_expect(Holarchy *h, size_t *u, size_t *f, size_t n) {
     Wires *w = &h->wires;
     const Kinds *K = &h->kinds;
     const Simplex *m = &K->path;
-    if (w->rest == NONE || !n) return n;
-    for (size_t e = 0, next; e < w->n_kept; e = next) { /* the kept wires a kind at a time */
-        size_t k = w->kept[e * WIRE], whole = 0, any = 0, port = k < m->port_of_len ? m->port_of[k] : NONE;
-        for (next = e; next < w->n_kept && w->kept[next * WIRE] == k; next++) {
-            const size_t *x = w->kept + next * WIRE;
-            if (x[1] == w->cur_n[k] && x[1 + 1] < w->prev_n[k]) whole += hold_product(x[1 + 1 + 1], RATE_ONE, "a wire's share") / x[1 + 1 + 1 + 1], any++;
-        }
-        if (!any || port == NONE || !m->flow[port]) continue;
-        size_t scale = whole > RATE_ONE ? whole : RATE_ONE;
-        for (size_t q = 0; q < n; q++)
-            if (kinds_of(K, u[q]) == k) f[q] = hold_product(f[q], scale - whole, "a member's share") / scale;
-        for (size_t c = e; c < next; c++) {
-            const size_t *x = w->kept + c * WIRE;
-            if (x[1] != w->cur_n[k] || x[1 + 1] >= w->prev_n[k]) continue;
-            size_t v = prev_of(w, k, x[1 + 1]), add = hold_product(m->flow[port], hold_product(x[1 + 1 + 1], RATE_ONE, "a wire's share") / x[1 + 1 + 1 + 1], "a wire's share") / scale, q = 0;
-            while (q < n && u[q] != v) q++;
-            if (q == n) u[n] = v, f[n++] = 0;
-            f[q] += add;
+    size_t plain = K->n, n_met = 0, all = 0;
+    if (!w->n_rests || !n) return n;
+    for (size_t r = 0; r < w->n_rests; r++) { /* the wires met now, every rest's, in their order */
+        const WireRest *s = &w->rests[r];
+        if (s->kinds_cap <= plain) continue;
+        for (size_t e = 0; e < s->n_kept; e++) {
+            const size_t *x = s->kept + e * WIRE;
+            if (x[1] != s->cur_n[x[0]] || x[1 + 1] >= s->prev_n[x[0]]) continue;
+            w->met = room_for(w->met, &w->met_cap, (n_met + 1) << 1 << 1, sizeof *w->met);
+            size_t *y = w->met + (n_met++ << 1 << 1);
+            y[0] = x[0], y[1] = prev_of(s, x[0], plain, x[1 + 1]), y[1 + 1] = x[1 + 1 + 1], y[1 + 1 + 1] = x[1 + 1 + 1 + 1];
         }
     }
+    for (size_t p = 0; p < m->n_ports; p++) all += m->flow[p];
+    for (size_t pass = 0; pass < 1 + 1; pass++) /* the kinds' wires, a kind at a time; then the plain ones */
+        for (size_t port = 0; port < (pass ? 1 : m->n_ports); port++) {
+            size_t k = pass ? plain : m->port_sym[port], flow = pass ? all : m->flow[port], whole = 0, any = 0;
+            for (size_t e = 0; e < n_met; e++)
+                if (w->met[e << 1 << 1] == k) whole += hold_product(w->met[(e << 1 << 1) + 1 + 1], RATE_ONE, "a wire's share") / w->met[(e << 1 << 1) + 1 + 1 + 1], any++;
+            if (!any || !flow) continue;
+            size_t scale = whole > RATE_ONE ? whole : RATE_ONE;
+            for (size_t q = 0; q < n; q++)
+                if (pass || kinds_of(K, u[q]) == k) f[q] = hold_product(f[q], scale - whole, "a member's share") / scale;
+            for (size_t e = 0; e < n_met; e++) {
+                const size_t *y = w->met + (e << 1 << 1);
+                if (y[0] != k) continue;
+                size_t add = hold_product(flow, hold_product(y[1 + 1], RATE_ONE, "a wire's share") / y[1 + 1 + 1], "a wire's share") / scale, q = 0;
+                while (q < n && u[q] != y[1]) q++;
+                if (q == n) u[n] = y[1], f[n++] = 0;
+                f[q] += add;
+            }
+        }
     return n;
 }
 
 static void wires_free(Wires *w) {
-    free(w->kept), free(w->prev), free(w->cur), free(w->prev_n), free(w->cur_n), free(w->holds), free(w->stats);
-    memset(w, 0, sizeof *w), w->rest = NONE;
+    for (size_t r = 0; r < w->n_rests; r++) rest_free(&w->rests[r]);
+    rest_free(&w->work), free(w->rests), free(w->holds), free(w->stats), free(w->met);
+    memset(w, 0, sizeof *w);
 }
 
 static void kinded_on(Holarchy *h, size_t unit, bool heard) {
@@ -1006,13 +1035,14 @@ static void kinded_on(Holarchy *h, size_t unit, bool heard) {
         if (n_heard > 1 && !(n_heard & (n_heard - 1))) {
             kinds_grow(k, seq, n_heard);
             if (h->wired) wires_count(h);
-        } else if (h->wired && h->wires.rest != NONE) wires_moved(h, unit, places);
+        } else if (h->wired) wires_moved(h, unit, places);
     } else {
         kinds_follow(k, unit);
-        if (h->wired && h->wires.rest != NONE) wires_moved(h, unit, places);
+        if (h->wired) wires_moved(h, unit, places);
     }
     const size_t *u0, *f0;
-    size_t got = kinds_expect(k, &u0, &f0), n = 0, extra = h->wired ? h->wires.n_kept : 0;
+    size_t got = kinds_expect(k, &u0, &f0), n = 0, extra = 0;
+    for (size_t r = 0; h->wired && r < h->wires.n_rests; r++) extra += h->wires.rests[r].n_kept;
     h->kind_lent = room_for(h->kind_lent, &h->kind_lent_cap, ((got + extra) << 1 << 1) + ((got + extra) << 1) + 1, sizeof *h->kind_lent);
     size_t *pair = h->kind_lent, *port = pair + ((got + extra) << 1), *mass = port + got + extra, *u = mass + got + extra, *f = u + got + extra;
     memcpy(u, u0, got * sizeof *u), memcpy(f, f0, got * sizeof *f);
@@ -1196,7 +1226,7 @@ void holarchy_reset(Holarchy *h) {
     h->n_wrote = 0, passage_clear(h);
     h->say_began = false, hold_class(h, NONE);
     lending_clear(&h->ahead), simplex_reset_wave(&h->kinds.path);
-    if (h->wires.kinds_cap) wires_clear(&h->wires);
+    wires_clear(&h->wires, h->kinds.n);
     for (size_t i = 0; i < h->n_knowers; i++) h->knower[i].rest(h->knower[i].self);
 }
 

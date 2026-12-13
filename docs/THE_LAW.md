@@ -273,6 +273,8 @@ most. A kept wire whose second place is the next of its kind takes its share of 
 place. Over 32 MB of prose, counted with a sentence's end as the rest, 373 wires are kept and save 26 millibits a unit; the
 first of the kind of "Alice" in a sentence is the first of it in the sentence before 61 times in 100. Lent with the kinds,
 they save 2 millibits a letter of the 1.824 that kinds and level 1's expectation spend, and bind none of the panel's rows.
+Every rest whose wires pay is kept, and a place is counted plainly too, the i-th unit of a stretch, so a name no kind holds
+can be copied: after a school of giving and thanking laid through 8 MB, "Paris is south of " gives "London".
 
 **Knowers, and one door.** The medium's state is the nearest past. A ring's phase, a figure, a hold's class, the word of what
 is open and the place a sum stands at are each a state the nearest past cannot hold. The symbols act on it, by turning it,
