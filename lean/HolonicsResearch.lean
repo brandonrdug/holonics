@@ -1279,6 +1279,7 @@ import HolonicsResearch.Mathematics.Chord
 import HolonicsResearch.Geometry.SolenoidChart
 import HolonicsResearch.Geometry.RingClosure
 import HolonicsResearch.Compression.CipherCode
+import HolonicsResearch.Compression.KeyAndLock
 import HolonicsResearch.Compression.FaithfulModes
 import HolonicsResearch.Foundation.FiniteKey
 import HolonicsResearch.Foundation.HankelKey
