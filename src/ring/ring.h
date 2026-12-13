@@ -470,6 +470,11 @@ static inline size_t ring_held(size_t held) { /* how many nodes a mask of them n
     return c;
 }
 
+/* A figure's contexts: the coarse band's alone where it holds no finer band (its digits read at one band), else every band's. */
+static inline size_t ring_figure_contexts(size_t held, size_t band_contexts, size_t digits) {
+    return held & ~(size_t)1 ? band_contexts : (size_t)BAND << (digits - 1);
+}
+
 static inline size_t ring_band(size_t bands, size_t n) { /* node n's band: the coarse one at the root */
     size_t depth = 0;
     for (size_t m = n + 1; m > 1; m >>= 1) depth++;
@@ -477,11 +482,12 @@ static inline size_t ring_band(size_t bands, size_t n) { /* node n's band: the c
 }
 
 /* What each ring holds and the symbol before (a context: `digits` symbols in the kinds' radix), each read at a band. */
-static inline size_t ring_band_context(size_t context, size_t kinds, size_t digits, size_t band) {
+static inline size_t ring_band_context(size_t context, size_t kinds, size_t digits, size_t band, size_t bands) {
     size_t out = 0;
-    for (size_t i = 0; i < digits; i++, context /= kinds) {
-        size_t d = context % kinds;
-        out |= ((d ^ (d >> 1)) >> band & 1) << i;
+    for (size_t i = 0; i < digits; i++, context /= kinds) { /* each digit at the band, and below the coarse band its coarse place too */
+        size_t g = context % kinds ^ (context % kinds) >> 1;
+        out |= (g >> band & 1) << i;
+        if (band + 1 < bands) out |= (g >> (bands - 1) & 1) << (digits + i);
     }
     return out;
 }
@@ -494,7 +500,7 @@ static inline void ring_cell(const size_t *g_place, const size_t *g_context, con
                              size_t bands, size_t digits, size_t context, size_t held, size_t *room, size_t *pg, size_t *q) {
     size_t nodes = ((size_t)1 << bands) - 1, one = (size_t)1 << HOLD_FRACTION, H = ring_held(held);
     for (size_t n = 0; n < nodes; n++) {
-        size_t *r = room + n * NODE_ROOM, bc = ring_band_context(context, kinds, digits, ring_band(bands, n));
+        size_t *r = room + n * NODE_ROOM, bc = ring_band_context(context, kinds, digits, ring_band(bands, n), bands);
         ring_ground(g_place + n * BAND, g_context + (bc * nodes + n) * BAND, BAND, r, r + BAND);
         size_t at = ring_held(held & (((size_t)1 << n) - 1)); /* its place among the nodes a figure holds */
         if (q && held >> n & 1) ring_figure(f_place + at * BAND, f_context + (bc * H + at) * BAND, r, r + BAND, BAND, r + BAND * (1 + 1 + 1), r + (BAND << 1));

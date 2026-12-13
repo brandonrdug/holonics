@@ -128,15 +128,16 @@ static void deal(Rings *r) {
 static size_t by_place_room(const Rings *r) { return r->places * r->nodes * BAND * sizeof(size_t); } /* the ground's, in octets */
 static size_t by_context_room(const Rings *r) { return r->places * r->band_contexts * r->nodes * BAND * sizeof(size_t); }
 static size_t fig_place_room(const Rings *r) { return r->places * ring_held(r->ringed) * BAND * sizeof(size_t); } /* a figure's */
-static size_t fig_context_room(const Rings *r) { return r->places * r->band_contexts * ring_held(r->ringed) * BAND * sizeof(size_t); }
+static size_t fig_contexts(const Rings *r) { return ring_figure_contexts(r->ringed, r->band_contexts, r->n_ring + 1); }
+static size_t fig_context_room(const Rings *r) { return r->places * fig_contexts(r) * ring_held(r->ringed) * BAND * sizeof(size_t); }
 
 /* A figure's one count more for kind y at place p in context k, at the nodes it holds along y's path. */
 static void figure_counted(const Rings *r, size_t *by_place, size_t *by_context, size_t p, size_t k, size_t y) {
-    size_t H = ring_held(r->ringed), BC = r->band_contexts, g = y ^ (y >> 1), n = 0;
+    size_t H = ring_held(r->ringed), BC = fig_contexts(r), g = y ^ (y >> 1), n = 0;
     for (size_t band = r->bands; band-- > 0;) {
         size_t bit = g >> band & 1, at = ring_held(r->ringed & (((size_t)1 << n) - 1));
         if (r->ringed >> n & 1)
-            by_place[(p * H + at) * BAND + bit]++, by_context[((p * BC + ring_band_context(k, r->kinds, r->n_ring + 1, band)) * H + at) * BAND + bit]++;
+            by_place[(p * H + at) * BAND + bit]++, by_context[((p * BC + ring_band_context(k, r->kinds, r->n_ring + 1, band, r->bands)) * H + at) * BAND + bit]++;
         n = (n << 1) + 1 + bit;
     }
 }
@@ -146,7 +147,7 @@ static void counted_in(const Rings *r, size_t *by_place, size_t *by_context, siz
     size_t N = r->nodes, BC = r->band_contexts, g = y ^ (y >> 1), n = 0;
     for (size_t band = r->bands; band-- > 0;) {
         size_t bit = g >> band & 1;
-        by_place[(p * N + n) * BAND + bit]++, by_context[((p * BC + ring_band_context(k, r->kinds, r->n_ring + 1, band)) * N + n) * BAND + bit]++;
+        by_place[(p * N + n) * BAND + bit]++, by_context[((p * BC + ring_band_context(k, r->kinds, r->n_ring + 1, band, r->bands)) * N + n) * BAND + bit]++;
         n = (n << 1) + 1 + bit;
     }
 }
@@ -195,6 +196,7 @@ static void lay(Rings *r) { /* the figures start again over the rings as they no
     r->bands = 0;
     for (size_t k = r->kinds - 1; k; k >>= 1) r->bands++;
     r->bands += !r->bands, r->nodes = ((size_t)1 << r->bands) - 1;
+    if (r->bands > 1) r->band_contexts *= r->band_contexts; /* below the coarse band, the digits' coarse places too */
     r->on.g_place = card_alloc(r->card, by_place_room(r)), nought_at(r, r->on.g_place, by_place_room(r));
     r->on.g_context = card_alloc(r->card, by_context_room(r)), nought_at(r, r->on.g_context, by_context_room(r));
     r->on.f_place = card_span(r->card), r->on.f_context = card_span(r->card), r->laid = 0;
@@ -354,7 +356,7 @@ static void mixed(Rings *r, size_t *drive) {
     const size_t *gp = r->k_place + p * N * BAND, *gc = r->k_context + p * BC * N * BAND;
     ring_cell(gp, gc, NULL, NULL, K, r->bands, r->n_ring + 1, k, 0, room, pg, NULL);
     for (size_t f = 0; f < F; f++) {
-        ring_cell(gp, gc, r->kf_place + f * cp + p * H * BAND, r->kf_context + f * cc + p * BC * H * BAND, K, r->bands, r->n_ring + 1, k, r->ringed, room, NULL, r->q + f * K);
+        ring_cell(gp, gc, r->kf_place + f * cp + p * H * BAND, r->kf_context + f * cc + p * fig_contexts(r) * H * BAND, K, r->bands, r->n_ring + 1, k, r->ringed, room, NULL, r->q + f * K);
         if (r->live[(f << 1) + 1] < least) least = r->live[(f << 1) + 1];
     }
     for (size_t x = 0; x < K; x++) drive[x] = 0;
@@ -576,7 +578,7 @@ size_t rings_write(Rings *r, size_t *out) {
     card_get(r->card, fp, r->on.f_place + c * fp_n * W, fp_n * W), card_get(r->card, fc, r->on.f_context + c * fc_n * W, fc_n * W);
     for (size_t i = 0; i < r->places; i++) {
         size_t p = rings_place(r);
-        ring_cell(gp + p * N * BAND, gc + p * BC * N * BAND, fp + p * H * BAND, fc + p * BC * H * BAND, K, r->bands, r->n_ring + 1, context(r), r->ringed, room, NULL, q);
+        ring_cell(gp + p * N * BAND, gc + p * BC * N * BAND, fp + p * H * BAND, fc + p * fig_contexts(r) * H * BAND, K, r->bands, r->n_ring + 1, context(r), r->ringed, room, NULL, q);
         out[i] = simplex_pick_of(r->mouth, q, K);
         (void)turn(r, out[i]);
     }
