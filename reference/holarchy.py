@@ -141,7 +141,13 @@ QUARTER = PLACES // 4
 
 
 def span_of(b):
-    return 1 << ((b + 1) << 1)   # 4, 16, 64, ...
+    return 1 << (b << 1)         # 1, 4, 16, 64, ...: the unit just said, then each stretch four times the last
+
+
+def share16(a, b):
+    """a / b to 2^-16, the two moved down until b holds in half a span."""
+    down = max(b.bit_length() - PLACES // 2, 0)
+    return ((a >> down) << FRACTION) // ((b >> down) or 1)
 
 
 def letter_share(flow):
@@ -153,7 +159,7 @@ def letter_share(flow):
 
 class Kept:
     """What a passage keeps, told to her letters by class in place of the lendings (holarchy.h, Kept). The units said at her
-    place since the prompt each stand in a class: the shortest of the stretches 4, 16, 64, ... (as many as the lendings have)
+    place since the prompt each stand in a class: the shortest of the stretches 1, 4, 16, ... (as many as the lendings have)
     that holds its last saying, and the binary places of her count of it. A class's rate is how often a unit standing in it came
     back at the next moment over the moments units stood in it, counted as she hears and read each time what she has heard at
     her place doubles (a class that has stood fewer moments than the places of what she has heard, squared, reads its rarer
@@ -173,6 +179,7 @@ class Kept:
         self.stand, self.summand, self.factor = Saying(), Saying(), Saying()
         self.pi, self.side, self.said = RATE_ONE, 0, False
         self.dealt, self.drawn = [0, 0], 0
+        self.begins = {}                          # as she says: by letter, a unit beginning with it standing and fresh, to 2^-32
 
     def moments(self):
         return len(self.h.hold.seq)
@@ -296,42 +303,55 @@ class Kept:
         R = min(self.stand.all[1], RATE_ONE - (RATE_ONE >> 4))
         rest = ((RATE_ONE - R) >> QUARTER) * (self.pi >> QUARTER)
         kids = sorted(L.child[at].items())
+        close = share16(L.ended[at], L.through[at]) if at else one   # how often the run is a whole unit: the next letter begins one
+        if saying:                                     # a unit begun with each letter: a standing one by its share, or fresh
+            flow, W = m.flow(), self.stand.all[1]
+            self.begins = {}
+            for p, x in enumerate(m.port_sym):
+                ch = L.child[0].get(x)
+                w = self.stand.through.get(ch, [0, 0, 0])[1] if ch is not None else 0
+                stand = w if R == W else (((w >> QUARTER) * (R >> QUARTER)) // ((W >> QUARTER) or 1)) << QUARTER
+                self.begins[x] = (stand, ((RATE_ONE - R) >> QUARTER) * (letter_share(flow[p]) >> QUARTER))
         if saying and self.side:
             own = self.stand.own.get(at, [0, 0, 0])[1] if at else 0
-            flow = m.flow()
-            ws = [(x, self.stand.through.get(ch, [0, 0, 0])[1]) for x, ch in kids]
-            through = sum(w for _, w in ws)
+            ws = {x: self.stand.through.get(ch, [0, 0, 0])[1] for x, ch in kids}
+            through = sum(ws.values())
             if self.side == 1 and not through and not own:
                 self.side = 2                          # no standing unit goes on from here: it is fresh
-            told = {}
-            for x, w in ws:
-                if not w or x not in m.port_sym:
-                    continue
-                f = letter_share(flow[m.port_sym.index(x)])
-                mean = (rest >> QUARTER) * (f >> QUARTER)
-                if self.side == 1:                     # the standing units through it over its share, and a unit's end
-                    t = (w * one) // ((f >> QUARTER) or 1) if f else one << FRACTION
-                    t = (((t >> QUARTER) + (own >> QUARTER)) << FRACTION) // (((own + through) >> QUARTER) or 1)
-                    told[x] = min(t, one << FRACTION)
-                else:                                  # fresh: the chance it goes on to no standing unit
-                    told[x] = (mean * one) // ((mean + w) or 1)
-            other = (own * one // (own + through) if own else 0) if self.side == 1 else one
-            m.tell(len(h.knowers) << 2, lambda sym: told.get(sym, other), True)
-            return
-        if self.summand.all[1]:                        # the summands: a share, as the chance the unit is a returning one
-            ws = {x: self.summand.through.get(ch, [0, 0, 0])[1] for x, ch in kids}
-            through = sum(ws.values())
-            if through:
-                denom, mass = rest + through, {}
+            fs = [letter_share(f) for f in flow]
+            if self.side == 1:   # the standing units through the run by their weights, and where one ends, a unit begun
+                mass = [ws.get(x, 0) + (own >> QUARTER) * (sum(self.begins[x]) >> QUARTER) for x in m.port_sym]
+                whole = sum(mass)
+                P = [share16(a, whole) << FRACTION for a in mass]
+            else:                # fresh: each letter by the chance it goes on to no standing unit, or where the run is whole, a
+                go = []          # unit begun
                 for p, x in enumerate(m.port_sym):
-                    w = ws.get(x, 0)
-                    if not w:
-                        continue
-                    claim = ((w >> QUARTER) * one) // ((denom >> QUARTER) or 1)
+                    w, f = ws.get(x, 0), fs[p]
+                    mean = (rest >> QUARTER) * (f >> QUARTER)
+                    go.append((f >> QUARTER) * (share16(mean, mean + w) if w else one))
+                gone, begun = sum(go), sum(sum(b) for b in self.begins.values())
+                P = [(one - close) * share16(g, gone) + close * share16(sum(self.begins[x]), begun) for g, x in zip(go, m.port_sym)]
+            told = {x: min((a << FRACTION) // f, one << FRACTION) for a, f, x in zip(P, fs, m.port_sym) if f}
+            m.tell(len(h.knowers) << 2, lambda sym: told.get(sym, one), True)
+            return
+        if self.summand.all[1]:                        # the summands: a share, as the chance the unit is a returning one; where
+            mass = {}                                  # the run is whole, the chance a unit begun is one
+
+            def claims(node, denom, part):
+                for p, x in enumerate(m.port_sym):
+                    ch = L.child[node].get(x)
+                    w = self.summand.through.get(ch, [0, 0, 0])[1] if ch is not None else 0
+                    claim = ((w >> QUARTER) * one) // ((denom >> QUARTER) or 1) if w else 0
                     if claim:
-                        mass[p] = min(claim, one)
-                if mass:
-                    m.lend(0, mass, True)
+                        mass[p] = mass.get(p, 0) + ((min(claim, one) * part) >> FRACTION)
+            through = sum(self.summand.through.get(ch, [0, 0, 0])[1] for x, ch in kids) if at else 0
+            if through and close < one:
+                claims(at, rest + through, one - close)
+            if close:
+                claims(0, ((RATE_ONE - R) >> QUARTER) * (RATE_ONE >> QUARTER) + self.summand.all[1], close)
+            mass = {p: min(v, one) for p, v in sorted(mass.items()) if v}
+            if mass:
+                m.lend(0, mass, True)
         if self.factor.all[2] and h.units:          # the factors: a tilt, every other unit's the rest
             Rf = R - min(self.summand.all[1], R)
             share = self.factor.all[2] * RATE_ONE // h.units
@@ -350,10 +370,7 @@ class Kept:
         self.unit(unit, False, 0)
         f = letter_share(m.flow_now[m.port_sym.index(said)]) if said in m.port_sym else 0
         self.pi = f or 1
-        ch = self.h.lv[0].child[0].get(said)
-        w = self.stand.through.get(ch, [0, 0, 0])[1] if ch is not None else 0
-        R = min(self.stand.all[1], RATE_ONE - 1)
-        fresh = ((RATE_ONE - R) >> QUARTER) * (f >> QUARTER)
+        w, fresh = self.begins.get(said, (0, 0))      # as the letter was told: a unit begun with it standing, and fresh
         self.side = m.pick([w, fresh or 1]) + 1 if w else 2
         self.dealt[self.side - 1] += 1
 
