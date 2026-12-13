@@ -78,8 +78,9 @@ This section is the one place the state is kept; it is rewritten in place.
   band, 437 figures holding it and the ground the finer bands, a finer band read beside the neighbours' coarse places, and
   name 376 of 500 kept back as black and white does (371 with each band's neighbours alone), in 49 MB of counts for every
   figure where one cell of sixteen kinds held 411 MB a figure. Held by the figures too, the finer bands founded a figure on
-  every digit's noise (341). Her grey drawings are thin: the rings tell the coarse band 10.0% as she draws, black and
-  white 13.3%, the world 13.1%. A whole turn is scored on the card at its carry, a lane a figure, and the card writes the same squares
+  every digit's noise (341). Her grey drawings are thin: drawn by the rings alone they ink 190 pixels in 1,000 (the world
+  179), drawn through her one wave 93, where the letters' contexts over sixteen symbols outweigh them. Told whole for a
+  turn's pixels, the figure she holds draws 120 of 160 as asked (115) and names 384 (376), but black and white names 366. A whole turn is scored on the card at its carry, a lane a figure, and the card writes the same squares
   as the processor standing in for it (2,000 digits heard and 256 written in 11 seconds; 32 standing in). On all 60,000 digits, in 12 minutes on
   the card: the same rings, 2,139 figures (342 holding one square), 0.159 bits a pixel against 0.196 without figures, and her
   squares a median of 47 pixels from the nearest heard (the world's own 34). The card waits on one square at a time; many
@@ -232,7 +233,8 @@ This section is the one place the state is kept; it is rewritten in place.
   1.773 bits a letter in the last tenth against the lendings' 1.816. In four samples of her writing the words the world says
   one to three times come back within a hundred words 6 to 33 times in 1,000 (the lendings 6 to 14, the world 217 to 258),
   words doubled 3 to 5 in 1,000 (8 or 9 before the unit just said had its own stretch, the world 1). Told whole by the
-  standing units' rates, a first letter glued pieces into a word the world says once ("thas" 159 times in 18,249 words).
+  standing units' rates, a first letter glued pieces into a word the world says once ("thas" 159 times in 18,249 words);
+  told as a factor, with a drawn unit spent, the same pieces came back throughout ("ing", "ed").
 - **Level 1 lends down what it expects** ([`simplex_expected`](src/simplex/simplex.h)): the units its contexts give as much
   as one part in 2^8 of its wave, each with its share, lent to the letters as her last units are. Heard so as one place
   on one core, 32 MB take 0.20% fewer bits a letter, 0.4% in the first third and next to nothing in the last, at two
