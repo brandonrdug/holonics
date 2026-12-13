@@ -7,7 +7,9 @@ import HolonicsResearch.Zeta.ThresholdReturn
 
 `1/8 ∈ seamTimes` (DB4) and the up-set law give `½ ∈ seamTimes`, de Bruijn's bound as the
 `ThresholdReturn` port stated it; with `0 ≤ Λ_DN` (RT6) the threshold lies in `[0, 1/8]` and the
-target's exact form holds unconditionally.
+target's exact form holds unconditionally. Under the Riemann hypothesis (`seam_from_nought`) the threshold
+is `0` and the seam times are `[0, ∞)`: the seam holds from time nought and from no earlier time. That is
+a corollary under a hypothesis; the hypothesis is not proved here.
 -/
 
 noncomputable section
@@ -54,5 +56,10 @@ theorem seamTimes_eq_Ici : seamTimes = Ici Λ_DN := by
     have hmem : Λ_DN ∈ seamTimes :=
       isClosed_seamTimes.csInf_mem ⟨_, eighth_mem_seamTimes⟩ bddBelow_seamTimes
     exact seamTimes_upset hmem hτ
+
+/-- **Under the Riemann hypothesis the seam holds from time nought, and from no earlier time**: `Λ_DN = 0` and the seam
+times are `[0, ∞)`. The hypothesis is Mathlib's `RiemannHypothesis`; nothing here proves it. -/
+theorem seam_from_nought (h : RiemannHypothesis) : Λ_DN = 0 ∧ seamTimes = Ici 0 :=
+  ⟨riemannHypothesis_iff_Λ_DN_eq.mp h, by rw [seamTimes_eq_Ici, riemannHypothesis_iff_Λ_DN_eq.mp h]⟩
 
 end Holonics.Zeta.DeBruijnSeal
