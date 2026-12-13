@@ -28,7 +28,10 @@ CASES = {
 def main():
     wrong = [(text, want) for text, want in CASES.items() if runs.failure(text) != want]
     assert not wrong, wrong
-    print(f"runs failure lines: {len(CASES)} lines, the controls hold")
+    # Arms get cores no running arm holds; none when too few are free.
+    assert runs.free_cpus(4, {0, 1, 5}, range(12)) == [2, 3, 4, 6]
+    assert runs.free_cpus(4, set(range(10)), range(12)) is None
+    print(f"runs failure lines: {len(CASES)} lines, the controls hold; cores are dealt apart")
 
 
 if __name__ == "__main__":

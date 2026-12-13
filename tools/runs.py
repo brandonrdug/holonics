@@ -10,7 +10,8 @@ but Colab can reclaim it (lap 12's first run was lost that way overnight), so a 
 Each run has a registry entry `.local/dispatch/<name>.json`, its output `<cwd>/<name>.out`, and on exit `.local/dispatch/<name>.exit`
 (`<code> <UTC time>`; a Colab run's exit file lives on the VM). A run that is gone with no exit file was killed.
 
-  runs.py start NAME SCRIPT [--log FILE] [--progress REGEX]   launch `bash SCRIPT` in its own directory as a service
+  runs.py start NAME SCRIPT --seconds S --surface card|cores|both [--cores N] [--memory M] [--log FILE] [--progress REGEX]
+                                                               launch `bash SCRIPT` in its own directory as a service
   runs.py adopt NAME UNIT --out FILE [--log FILE]              register a service already running
   runs.py colab NAME SCRIPT --session S [--log FILE]           upload SCRIPT and run it detached on a Colab session
   runs.py status [NAME ...]                                    one line a run: state, elapsed, last progress line
@@ -18,12 +19,18 @@ Each run has a registry entry `.local/dispatch/<name>.json`, its output `<cwd>/<
   runs.py watch [NAME ...] [--every SECONDS]                   events for a Monitor: ends, kills, failure lines, and
                                                                a heartbeat with the UTC time every SECONDS (1800)
 
+A local run is sized before it starts (Brandon, December 13: no exploratory run over five minutes on the cores alone). `start`
+refuses `--surface cores` over 300 seconds, gives the arm N cores no running arm holds (`taskset`: the crew pins its threads
+within them, so two arms never share cores and run at half speed), caps its memory at M, prints its expected end in Pacific
+time, and stops it at twice its seconds (exit 124).
+
 `watch` exits once every run it watches has ended. Under the Monitor tool, its 30-minute expiry also wakes the agent,
 so a waiting agent always gets the time and every run's state at least every half hour (Brandon, November 7 18:23).
 """
 import argparse, json, os, re, subprocess, sys, time
 from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 def _main_checkout():
     # One registry for the machine: the main checkout's `.local/runs`, whichever worktree the tool runs from.
@@ -44,6 +51,28 @@ def failure(text):
     """Whether a log line reports a failure: a failure word outside the counts that read zero."""
     return FAILURE.search(ZERO_COUNT.sub("", text)) is not None
 DEFAULT_PROGRESS = r"^FIELD_\w+ lap="
+CORES_ALONE = 300  # seconds a run on the cores alone may take (Brandon, December 13)
+PACIFIC = ZoneInfo("America/Los_Angeles")
+
+
+def pacific(t):
+    return datetime.fromtimestamp(t, PACIFIC).strftime("%H:%M %Z")
+
+
+def held_cpus():
+    """The cores held by local runs still running."""
+    held = set()
+    for p in REG.glob("*.json"):
+        e = json.loads(p.read_text())
+        if e.get("cpus") and e["backend"] == "local" and unit_active(e["unit"]):
+            held.update(e["cpus"])
+    return held
+
+
+def free_cpus(n, held, every):
+    """The first n cores no running arm holds, in order, or None."""
+    free = [c for c in every if c not in held]
+    return free[:n] if len(free) >= n else None
 
 
 def utc(t=None):
@@ -132,10 +161,16 @@ def line(e, st):
     p = (prog or "-").strip()
     m = re.findall(r"\b(?:n|sections|ms)=[\d/]+", p)
     short = " ".join(m) if m else p[:120]
-    return f"{e['name']} [{e['backend']}] {s}{'' if ext == '-' else ' (' + ext + ')'} elapsed {el // 3600}h{el % 3600 // 60:02d}m  {short}"
+    due = f" of {e['seconds'] // 60}m{e['seconds'] % 60:02d}s ({e['surface']})" if e.get("seconds") else ""
+    return f"{e['name']} [{e['backend']}] {s}{'' if ext == '-' else ' (' + ext + ')'} elapsed {el // 3600}h{el % 3600 // 60:02d}m{due}  {short}"
 
 
 def cmd_start(a):
+    if a.surface == "cores" and a.seconds > CORES_ALONE:
+        sys.exit(f"refused: {a.seconds} s on the cores alone; over {CORES_ALONE} s a run is made fast or put on the card first")
+    cpus = free_cpus(a.cores, held_cpus(), sorted(os.sched_getaffinity(0)))
+    if cpus is None:
+        sys.exit(f"refused: fewer than {a.cores} cores free of running arms")
     script = Path(a.script).resolve()
     cwd = script.parent
     out = cwd / f"{a.name}.out"
@@ -145,12 +180,18 @@ def cmd_start(a):
     xf = REG / f"{a.name}.exit"
     REG.mkdir(parents=True, exist_ok=True)
     xf.unlink(missing_ok=True)
-    wrapper = f'bash {script}; c=$?; echo "$c $(date -u +%FT%TZ)" > {xf}; echo "RUN_EXIT $c $(date -u +%FT%TZ)"'
+    cpu_list = ",".join(map(str, cpus))
+    wrapper = (f'taskset -c {cpu_list} timeout --kill-after=30 {2 * a.seconds} bash {script}; c=$?; '
+               f'echo "$c $(date -u +%FT%TZ)" > {xf}; echo "RUN_EXIT $c $(date -u +%FT%TZ)"')
     subprocess.run(["systemd-run", "--user", "--quiet", f"--unit={unit}", "--collect", f"--working-directory={cwd}",
+                    "-p", f"MemoryMax={a.memory}", "-p", "MemorySwapMax=0",
                     "-p", f"StandardOutput=append:{out}", "-p", f"StandardError=append:{out}", "bash", "-c", wrapper], check=True)
+    now = time.time()
     save({"name": a.name, "backend": "local", "unit": unit, "script": str(script), "cwd": str(cwd), "out": str(out),
-          "log": str(Path(a.log).resolve()) if a.log else str(out), "progress": a.progress, "started": utc(), "started_epoch": time.time()})
-    print(f"started {unit} at {utc()}; output {out}")
+          "log": str(Path(a.log).resolve()) if a.log else str(out), "progress": a.progress, "started": utc(now), "started_epoch": now,
+          "seconds": a.seconds, "surface": a.surface, "cpus": cpus, "memory": a.memory})
+    print(f"started {unit} on {a.surface}, cores {cpu_list}, memory {a.memory}; expected end {pacific(now + a.seconds)}, "
+          f"stopped at {pacific(now + 2 * a.seconds)}; output {out}")
 
 
 def cmd_adopt(a):
@@ -243,6 +284,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("start"); s.add_argument("name"); s.add_argument("script"); s.add_argument("--log"); s.add_argument("--progress", default=DEFAULT_PROGRESS)
+    s.add_argument("--seconds", type=int, required=True); s.add_argument("--surface", choices=("card", "cores", "both"), required=True)
+    s.add_argument("--cores", type=int, default=4); s.add_argument("--memory", default="12G")
     s = sub.add_parser("adopt"); s.add_argument("name"); s.add_argument("unit"); s.add_argument("--out", required=True); s.add_argument("--log"); s.add_argument("--progress", default=DEFAULT_PROGRESS)
     s = sub.add_parser("colab"); s.add_argument("name"); s.add_argument("script"); s.add_argument("--session", required=True); s.add_argument("--log"); s.add_argument("--progress", default=DEFAULT_PROGRESS)
     s = sub.add_parser("status"); s.add_argument("names", nargs="*")
