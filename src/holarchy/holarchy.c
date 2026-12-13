@@ -810,15 +810,6 @@ static void on_part(void *ctx, size_t core, size_t from, size_t to) {
 
 /* ---- kinds: a second path for level 1 -------------------------------------------------------------------------------------- */
 
-static void pair_sift(size_t *pair, size_t at, size_t n) { /* (port, share) pairs in a heap by port */
-    for (size_t kid; (kid = (at << 1) + 1) < n; at = kid) {
-        if (kid + 1 < n && pair[(kid + 1) << 1] > pair[kid << 1]) kid++;
-        if (pair[at << 1] >= pair[kid << 1]) return;
-        size_t p = pair[at << 1], f = pair[(at << 1) + 1];
-        pair[at << 1] = pair[kid << 1], pair[(at << 1) + 1] = pair[(kid << 1) + 1], pair[kid << 1] = p, pair[(kid << 1) + 1] = f;
-    }
-}
-
 /* Level 1 has moved on by a unit at her place: the kinds hear it (or follow it, where she said it), are chosen again where the
  * units heard have doubled, and what their path and rings expect next is lent to level 1's wave. */
 /* ---- wires between places in kinds (holarchy.h, Wires) ---------------------------------------------------------------- */
@@ -1048,19 +1039,12 @@ static void kinded_on(Holarchy *h, size_t unit, bool heard) {
     const size_t *u0, *f0;
     size_t got = kinds_expect(k, &u0, &f0), n = 0, extra = 0;
     for (size_t r = 0; h->wired && r < h->wires.n_rests; r++) extra += h->wires.rests[r].n_kept;
-    h->kind_lent = room_for(h->kind_lent, &h->kind_lent_cap, ((got + extra) << 1 << 1) + ((got + extra) << 1) + 1, sizeof *h->kind_lent);
-    size_t *pair = h->kind_lent, *port = pair + ((got + extra) << 1), *mass = port + got + extra, *u = mass + got + extra, *f = u + got + extra;
+    h->kind_lent = room_for(h->kind_lent, &h->kind_lent_cap, ((got + extra) << 1 << 1) + 1, sizeof *h->kind_lent);
+    size_t *port = h->kind_lent, *mass = port + got + extra, *u = mass + got + extra, *f = u + got + extra;
     memcpy(u, u0, got * sizeof *u), memcpy(f, f0, got * sizeof *f);
     if (h->wired) got = wires_expect(h, u, f, got);
-    for (size_t i = 0; i < got; i++)
-        if (f[i] && u[i] < m->port_of_len && m->port_of[u[i]] != NONE) pair[n << 1] = m->port_of[u[i]], pair[(n << 1) + 1] = f[i], n++;
-    for (size_t at = n >> 1; at-- > 0;) pair_sift(pair, at, n);
-    for (size_t end = n; end-- > 1;) {
-        size_t p = pair[0], s = pair[1];
-        pair[0] = pair[end << 1], pair[1] = pair[(end << 1) + 1], pair[end << 1] = p, pair[(end << 1) + 1] = s;
-        pair_sift(pair, 0, end);
-    }
-    for (size_t i = 0; i < n; i++) port[i] = pair[i << 1], mass[i] = pair[(i << 1) + 1];
+    for (size_t i = 0; i < got; i++) /* lent in any order: the medium lays them in the ports' order */
+        if (f[i] && u[i] < m->port_of_len && m->port_of[u[i]] != NONE) port[n] = m->port_of[u[i]], mass[n++] = f[i];
     if (n) simplex_lend(m, SIMPLEX_TOLD - 1, port, mass, n);
 }
 

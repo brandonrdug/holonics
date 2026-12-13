@@ -217,7 +217,8 @@ static void lent_meet(MomentOps o, size_t *l, size_t *wave, size_t y) {
     size_t all = plus(t, l[J_LEN]), sh = 0, as = 0;
     while ((t >> sh) >> (SPAN_PLACES >> 1)) sh++;
     while ((all >> as) >> (SPAN_PLACES >> 1)) as++;
-    size_t first = times(K, t >> as) / (all >> as), hc = plus(tb[0], first), ht = plus(plus(tb[0], tb[1]), K), hs = 0;
+    size_t first = l[J_CLAIMS] ? (t < K ? t : K) : times(K, t >> as) / (all >> as); /* a share holds what its masses claim */
+    size_t hc = plus(tb[0], first), ht = plus(plus(tb[0], tb[1]), K), hs = 0;
     while ((ht >> hs) >> (SPAN_PLACES >> 1)) hs++;
     l[J_HELD] = times(*wave, hc >> hs) / (ht >> hs), l[J_SHIFT] = sh;
     *wave -= l[J_HELD];

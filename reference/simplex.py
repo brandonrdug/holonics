@@ -787,16 +787,27 @@ def tubes():
 
 
 def places():
-    """Three places of one world heard at once through one medium, a moment each letter, then one of them written from."""
-    m = Medium()
+    """Three places of one world heard at once through one medium, a moment each letter, then one of them written from; then the
+    same places, each lent a share each moment: a sixteenth of the wave claimed for what the next place hears then."""
     texts = ["the cat sat on the mat. " * 6, "the rat sat on the hat. " * 6, "a cat ran to the rat. " * 7]
-    for t in range(max(len(x) for x in texts)):
-        m.moment([(k, x[t]) for k, x in enumerate(texts) if t < len(x)])
-    m.enter(1)
-    hear(m, "the ")
-    wrote = "".join(m.step() for _ in range(20))
-    print(f"places heard={m.heard} hits={m.hits} captured={m.captured // WAVE}+{m.captured % WAVE}/W faces={len(m.faces)} "
-          f"births={m.births} wrote='{wrote}'")
+    for shared in (False, True):
+        m = Medium()
+        for t in range(max(len(x) for x in texts)):
+            for k in range(len(texts)):
+                o = texts[(k + 1) % len(texts)]
+                if shared and t < len(texts[k]) and t < len(o) and o[t] in m.port_sym:
+                    m.enter(k), m.lend(0, {m.port_sym.index(o[t]): 1 << 12}, True)
+            m.moment([(k, x[t]) for k, x in enumerate(texts) if t < len(x)])
+        if shared:
+            tube = m.lent_tubes[0].values()
+            print(f"places shared heard={m.heard} hits={m.hits} captured={m.captured // WAVE}+{m.captured % WAVE}/W "
+                  f"carried={sum(c[0] for c in tube)} missed={sum(c[1] for c in tube)}")
+            continue
+        m.enter(1)
+        hear(m, "the ")
+        wrote = "".join(m.step() for _ in range(20))
+        print(f"places heard={m.heard} hits={m.hits} captured={m.captured // WAVE}+{m.captured % WAVE}/W faces={len(m.faces)} "
+              f"births={m.births} wrote='{wrote}'")
 
 
 def mouth():

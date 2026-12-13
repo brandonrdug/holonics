@@ -204,7 +204,7 @@ typedef struct {
     size_t *wrote_in, wrote_from;      /* for each, the lendings that took it, a binary place each; where her own begin */
     bool kinded;                       /* level 1's units have kinds, lent to its wave as a second path */
     Kinds kinds;
-    size_t *kind_lent, kind_lent_cap;  /* what the kinds lend level 1: (port, share) pairs, then the ports and the shares apart */
+    size_t *kind_lent, kind_lent_cap;  /* what the kinds lend level 1: the ports, the shares, then the units and shares expected */
     size_t *beside, beside_cap;        /* what a knower lends beside the contexts: the ports, then their masses */
     /* By node of level 0's runs: the units heard that pass through its run and that are its run; and how many it has cut. */
     size_t *through, *ended, counted_cap, units;

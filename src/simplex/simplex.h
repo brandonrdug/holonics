@@ -164,9 +164,9 @@ enum { H_FLOW, H_LO, H_BEST, H_MOST, H_WORDS };              /* what a place hea
 enum { C_TUBE, C_CARRIED, C_MISSED, C_WORDS };              /* a tube's credit */
 enum { S_VX, S_EX, S_FX, S_TALLY, S_GSUMS, S_PORT_V, S_LENT, S_TELL, S_TOLD, S_SPANS }; /* the arrays that grow where they lie */
 enum { TELL_K, TELL_ROW, TELL_LEAST, TELL_WORDS }; /* a telling sent to the card: whose, its tilts' row (a tilt a port), the least */
-enum { J_PLACE, J_TUBE, J_LEN, J_TOTAL, J_OFF, J_HELD, J_SHIFT, J_Y, J_LO, J_CREDIT, J_CARRIED, J_MISSED, J_WORDS }; /* a lent
+enum { J_PLACE, J_TUBE, J_LEN, J_TOTAL, J_OFF, J_HELD, J_SHIFT, J_Y, J_LO, J_CREDIT, J_CARRIED, J_MISSED, J_CLAIMS, J_WORDS }; /* a lent
        * junction: its place, tube, ports and mass, where its ports lie; what it holds of the wave, gives the world's symbol, gives
-       * the ports below it, and its tube's credit */
+       * the ports below it, its tube's credit, and whether it is a share */
 enum { R_N, R_AT, R_TYPES, R_ONCE, R_TWICE, R_HEAD }; /* a place's stretch on the card: how many it holds, where its oldest is,
        * the ports it holds, those held once, twice; then its ring of `span`, its ports in order, their counts, and the counts before
        * each port (span + 1) */
@@ -249,11 +249,11 @@ typedef struct {
     size_t n_ports, flow, drive, tilt, ground_run, ground_len, g_held, g_total, g_shift;
     size_t stretch_run, stride, stretch_len, stretch_deal, n_stretch, base, rest;
     size_t sp_port, sp_flow, n_sp, gather, gathered, n_gather;
-    size_t alone, shift, block, n_blocks, blocks, red;
+    size_t shift, block, n_blocks, blocks, red;
     size_t key, weight;                             /* each port's key and each key's weight, or nought */
 } WriteOps;
 
-typedef struct {
+typedef struct Simplex {
     size_t wave; /* W */
     size_t ground;
     size_t n_ports, port_cap;
@@ -297,6 +297,9 @@ typedef struct {
     size_t *spent, n_spent, spent_cap; /* the counts writing spent, as (vertex, edge), given back when she hears (simplex_spend) */
     size_t *told, n_told, told_cap;      /* the junctions told this moment (simplex_tell), in the order told */
     size_t *expected, expected_cap;      /* what the contexts expect (simplex_expected): the ports, then their shares */
+    size_t *by_mass, by_mass_cap, by_mark_cap; /* masses gathered a port each, and the ports met marked a binary place each:
+                                                * nought between gatherings (simplex_lend, simplex_expected) */
+    span *by_mark;
     Tube (*lent_tubes)[SPAN_PLACES + 1]; /* every place's lent junction j learns in lent_tubes[j], by the places of its mass */
     size_t n_lent_tubes, lent_tubes_cap;
     Tube *stretch_tubes;                 /* and its stretch k in stretch_tubes[k], of span stretch_spans[k] */
@@ -307,7 +310,6 @@ typedef struct {
     size_t steps, heard, hits, births, quotients;
     bool folded;                 /* a class has been glued: a face may then join any two classes, and the sweep reads them all */
     bool learns;                 /* writing learns from what she writes, as hearing does */
-    bool alone;                  /* writing drives each mouth by its flow alone, not met by itself */
     size_t heard_flow, most_flow; /* hearing: the world's symbol's flow as it came, and the flow of what she would have said */
     size_t remainder;            /* her one carried remainder, a whole number from one pulse up: its top span */
     word *places;                /* and the places below it, a half span each, the latest on top */
@@ -324,6 +326,10 @@ typedef struct {
     size_t d_v_cap, d_f_cap, d_bf_cap;
     size_t d_prev_bf, d_act_bf, d_prev_wave, d_v_wave;
     size_t d_f_u0, d_f_u1, d_f_out;
+    size_t banded, *band_key, *band_w, band_cap; /* her mouth draws symbols below `banded` a band at a time (the mouth by
+                                                  * bands), and the ports' keys and the kinds' weights it lays */
+    void (*traced)(void *self, struct Simplex *s); /* a reader of the flow she writes from, before the mouth (on the cores), and its self */
+    void *trace_self;
 } Simplex;
 
 /* The card's operands for the face sweep (simplex.c and simplex.card.c). */
@@ -373,11 +379,13 @@ void simplex_stretch(Simplex *s, size_t span);
 void simplex_lend(Simplex *s, size_t j, const size_t *port, const size_t *mass, size_t n);
 /* The same for a share, whose masses are parts of the wave to 2^-16 and no counts: before its tube has learned, the junction
  * holds their sum and no more. (As counts, a share that claims a hundredth of the wave is held nearly whole until its tube has
- * learned otherwise.) On the cores. */
+ * learned otherwise.) On the cores and, laid, on the card. */
 void simplex_lend_share(Simplex *s, size_t j, const size_t *port, const size_t *mass, size_t n);
 /* Lent junction j, just lent, holds the whole wave that reaches it and not what its tube has learned: for a share that is hers to
  * fix as she says (the figure she holds for a turn), where its tube's hold is how far it could be trusted as a guess. */
 void simplex_hold_whole(Simplex *s, size_t j);
+/* What lent junction j gives port p of the flow as it stands (nought for one not met this moment): for reading her wave. */
+size_t simplex_lent_gives(const Simplex *s, size_t j, size_t p);
 
 /* The one door for what the nearest past cannot hold. A knower is a part of her beside the contexts: it hears a medium's
  * symbols, keeps a state they act on (what is open, where a sum stands, the phase of a turn, the class of a passage) and says
@@ -450,7 +458,7 @@ size_t simplex_expected(Simplex *s, const size_t **port, const size_t **share);
  * fires. simplex_step takes the world's symbol under the flow, and picks under the flow met by itself. */
 size_t simplex_pick(Simplex *s, const size_t *drive);
 size_t simplex_pick_of(Simplex *s, const size_t *drive, size_t n); /* the same mouth over n drives of the writer's own */
-/* Her next port: the flow over every port, and the mouth over it met by itself (or alone), each port's drive tilted by tilt[p] when
+/* Her next port: the flow over every port, and the mouth over it met by itself, each port's drive tilted by tilt[p] when
  * a tilt is given (its entries from `from` to `to` changed since the last), the drives shifted down until their sum times the
  * most tilt holds in a span. The caller moves on (simplex_follow or simplex_learn). */
 size_t simplex_write(Simplex *s, const size_t *tilt, size_t from, size_t to);
@@ -468,6 +476,16 @@ static inline size_t simplex_weighed(size_t t, size_t w) {
     if (a <= half) return z >> (half - a);
     return z >> (SPAN_PLACES - (a - half)) ? ~(size_t)0 : z << (a - half);
 }
+/* The mouth by bands. Symbols below K = `banded` are kinds of one thing (the greys of a pixel), drawn a band at a time: first
+ * whether the kind is nought, then the Gray code's binary places of the others, the coarse band first. The flow met by itself
+ * at a band's two sides weighs them, so nought's drive is its flow's square and an inked kind's is the square of all the ink,
+ * then at each band below the square of its side over the squares of both. Met by itself over sixteen kinds at once, a pixel
+ * half nought and half ink spread over fifteen greys gave the ink a sixteenth of its drive; on 2,000 grey digits her pixels
+ * were 123 in 1,000 inked against the world's 179, by bands 186 and 179 (the Gray bands, coarse first, 150 and 144: the coarse
+ * band put nought and faint ink on one side), naming and drawing as asked unmoved. Two kinds are one band: their drives do not
+ * move. The kinds together drive as their flows met by themselves, so a pixel or another symbol is drawn as before and only how
+ * the kinds share it moves. Laid as each kind's weight on her mouth (simplex_weigh) from the kinds' flows as she writes, on
+ * the cores and the card alike. */
 /* Writing spends what she heard: each context the wave came through, the ground aside, gives up one of its counts for port y,
  * never its last, so a path she has written wears as she writes it again. What she spent comes back when she next hears. */
 void simplex_spend(Simplex *s, size_t y);

@@ -1,6 +1,7 @@
 /* simplex.c: the medium's lines (reference/SIMPLEX.txt, derived by reference/simplex.py), and `simplex books FILE N`: the medium hears
  * the first N symbols of FILE, each judged before it is learned, then writes 200 symbols after five prompts, each write's longest
  * piece found anywhere in what she heard. */
+#include "hold/hold.h"
 #include "simplex/simplex.h"
 
 #include <stdio.h>
@@ -181,8 +182,6 @@ static void run_tubes(Card *card) {
 
 /* 7. Places: three places of one world heard at once through one medium, a moment each letter, then one of them written from. */
 static void run_places(Card *card) {
-    Simplex s;
-    simplex_init(&s, card);
     char texts[3][256] = {{0}};
     const char *parts[] = {"the cat sat on the mat. ", "the rat sat on the hat. ", "a cat ran to the rat. "};
     size_t laps[] = {6, 6, 7}, len[3], most = 0;
@@ -190,23 +189,37 @@ static void run_places(Card *card) {
         for (size_t l = 0; l < laps[k]; l++) strcat(texts[k], parts[k]);
         len[k] = strlen(texts[k]), most = len[k] > most ? len[k] : most;
     }
-    if (card) simplex_lay(&s, card); /* with a card, the moments are heard there */
-    for (size_t t = 0; t < most; t++) {
-        size_t place[3], sym[3], n = 0;
-        Heard out[3];
-        for (size_t k = 0; k < 3; k++)
-            if (t < len[k]) place[n] = k, sym[n++] = (unsigned char)texts[k][t];
-        simplex_moment(&s, n, place, sym, out);
+    for (size_t shared = 0; shared < 1 + 1; shared++) { /* then the same places, each lent a share each moment: a sixteenth of
+                                                          * the wave claimed for what the next place hears then */
+        Simplex s;
+        simplex_init(&s, card);
+        if (card) simplex_lay(&s, card); /* with a card, the moments are heard there */
+        for (size_t t = 0; t < most; t++) {
+            size_t place[3], sym[3], n = 0, mass = (size_t)1 << 12;
+            Heard out[3];
+            for (size_t k = 0; k < 3; k++) {
+                size_t o = (unsigned char)texts[(k + 1) % 3][t], p = o < s.port_of_len ? s.port_of[o] : NONE;
+                if (shared && t < len[k] && t < len[(k + 1) % 3] && p != NONE) simplex_enter(&s, k), simplex_lend_share(&s, 0, &p, &mass, 1);
+                if (t < len[k]) place[n] = k, sym[n++] = (unsigned char)texts[k][t];
+            }
+            simplex_moment(&s, n, place, sym, out);
+        }
+        simplex_lay(&s, NULL);
+        size_t carried = 0, missed = 0;
+        for (size_t c = 0; c <= SPAN_PLACES && s.n_lent_tubes; c++) carried += s.lent_tubes[0][c].carried, missed += s.lent_tubes[0][c].missed;
+        if (shared)
+            printf("places shared heard=%zu hits=%zu captured=%zu+%zu/W carried=%zu missed=%zu\n", s.heard, s.hits, s.captured_hi,
+                   s.captured_lo, carried, missed);
+        else {
+            char wrote[32] = {0};
+            simplex_enter(&s, 1), simplex_reset_wave(&s);
+            for (const char *p = "the "; *p; p++) (void)simplex_step(&s, (unsigned char)*p);
+            for (size_t i = 0; i < 20; i++) wrote[i] = (char)simplex_step(&s, NONE);
+            printf("places heard=%zu hits=%zu captured=%zu+%zu/W faces=%zu births=%zu wrote='%s'\n", s.heard, s.hits, s.captured_hi,
+                   s.captured_lo, s.n_faces, s.births, wrote);
+        }
+        simplex_free(&s);
     }
-    simplex_lay(&s, NULL);
-    simplex_enter(&s, 1);
-    simplex_reset_wave(&s);
-    for (const char *p = "the "; *p; p++) (void)simplex_step(&s, (unsigned char)*p);
-    char wrote[32] = {0};
-    for (size_t i = 0; i < 20; i++) wrote[i] = (char)simplex_step(&s, NONE);
-    printf("places heard=%zu hits=%zu captured=%zu+%zu/W faces=%zu births=%zu wrote='%s'\n", s.heard, s.hits, s.captured_hi,
-           s.captured_lo, s.n_faces, s.births, wrote);
-    simplex_free(&s);
 }
 
 /* Full-corpus exact longest substring match (scans ALL `clen` heard bytes — zero prefix shortcut!). */
@@ -229,19 +242,6 @@ static size_t longest_verbatim_full(const unsigned char *corpus, size_t clen, co
     return best;
 }
 
-/* log2(x) in parts of 2^16, x above nought: its places, then the fraction by squaring. */
-static size_t log2_parts(size_t x) {
-    size_t ip = 0;
-    while (x >> (ip + 1)) ip++;
-    size_t y = ip >= 31 ? x >> (ip - 31) : x << (31 - ip), frac = 0;
-    for (size_t b = 0; b < 16; b++) {
-        y = (y * y) >> 31;
-        frac <<= 1;
-        if (y >> 32) y >>= 1, frac |= 1;
-    }
-    return (ip << 16) | frac;
-}
-
 static void run_books(const char *path, size_t n, Card *card) {
     FILE *f = fopen(path, "rb");
     if (!f) fprintf(stderr, "simplex: cannot open %s\n", path), exit(1);
@@ -252,7 +252,7 @@ static void run_books(const char *path, size_t n, Card *card) {
     Simplex s;
     simplex_init(&s, card);
     size_t t0 = now_ms(), tenth = n >= 10 ? n / 10 : n;
-    size_t prev_heard = 0, prev_hits = 0, prev_cap = 0, cap = 0, code = 0, prev_code = 0, wl = log2_parts(1);
+    size_t prev_heard = 0, prev_hits = 0, prev_cap = 0, cap = 0, code = 0, prev_code = 0, wl = hold_lg(1);
     for (size_t w = 1; w < (size_t)1 << 32; w <<= 1) wl += (size_t)1 << 16;
     printf("simplex books file=%s bytes=%zu card=%s\n", path, n, card ? card_name(card) : "none");
 
@@ -261,7 +261,7 @@ static void run_books(const char *path, size_t n, Card *card) {
         (void)simplex_step(&s, buf[i]);
         if (s.heard > heard0) {
             size_t fy = s.heard_flow;
-            code += fy ? wl - log2_parts(fy) : wl + ((size_t)8 << 16);
+            code += fy ? wl - hold_lg(fy) : wl + ((size_t)8 << 16);
         }
         if ((i + 1) % tenth == 0 || i + 1 == n) {
             cap = s.captured_hi * 1000u + (s.captured_lo * 1000u) / s.wave;
