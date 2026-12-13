@@ -199,23 +199,22 @@ static void lay(Rings *r) { /* the figures start again over the rings as they no
 /* The period tried that saves most is kept, where one pays for its name. Among whole turns that figures already hold, it lengthens
  * the turn only where its phase saves more a symbol than the figures do; else it is kept above the turn. */
 static void keep(Rings *r) {
-    size_t places = r->places, N = r->nodes, best = NONE, most = 0, saved = 0;
+    size_t places = r->places, best = NONE, most = 0, saved = 0;
     size_t name = (hold_places(r->n_tried) + hold_places(r->heard)) << HOLD_FRACTION;
     size_t cell[BAND];
     for (size_t i = 0; i < r->n_tried; i++) {
         const Tried *t = &r->tried[i];
         if (!t->n) continue;
         size_t with = 0, without = 0;
-        for (size_t p = 0; p < places; p++) /* a band at a time, as the figures' cells are */
-            for (size_t n = 0; n < N; n++) {
-                memset(cell, 0, sizeof cell);
-                for (size_t f = 0; f < t->period; f++) {
-                    const size_t *c = t->count + ((f * places + p) * N + n) * BAND;
-                    with = hold_sum(with, said(&r->factorial, c, BAND), "a table's places");
-                    for (size_t x = 0; x < BAND; x++) cell[x] += c[x];
-                }
-                without = hold_sum(without, said(&r->factorial, cell, BAND), "a table's places");
+        for (size_t p = 0; p < places; p++) { /* on the coarse band, whether a place is lit, as the figures hold it */
+            memset(cell, 0, sizeof cell);
+            for (size_t f = 0; f < t->period; f++) {
+                const size_t *c = t->count + (f * places + p) * BAND;
+                with = hold_sum(with, said(&r->factorial, c, BAND), "a table's places");
+                for (size_t x = 0; x < BAND; x++) cell[x] += c[x];
             }
+            without = hold_sum(without, said(&r->factorial, cell, BAND), "a table's places");
+        }
         if (without > with + name && without - with - name > most) best = i, most = without - with - name, saved = without - with;
     }
     if (best == NONE) return;
@@ -231,6 +230,7 @@ static void keep(Rings *r) {
     }
     r->ring = room_for(r->ring, &r->ring_cap, r->n_ring + 1, sizeof *r->ring);
     r->ring[r->n_ring++] = (Ring){period, phase, nought(period, sizeof(size_t)), r->heard};
+    r->ringed |= 1; /* the figures hold the coarse band, the band their rings were found on */
     lay(r);
 }
 
@@ -242,7 +242,7 @@ static void score(Rings *r) {
     RingOps *o = &r->on;
     size_t K = r->kinds, F = r->n_figure, n = r->n_turn, W = sizeof(size_t), lanes = F + 1;
     o->kinds = K, o->places = r->places, o->contexts = r->contexts, o->n_turn = n, o->n_figure = F;
-    o->bands = r->bands, o->digits = r->n_ring + 1, o->band_contexts = r->band_contexts;
+    o->bands = r->bands, o->digits = r->n_ring + 1, o->band_contexts = r->band_contexts, o->ringed = r->ringed;
     card_hold(c, o->turn, n * sizeof(Met)), card_put(c, o->turn, r->turn, n * sizeof(Met));
     size_t *w = back(r, lanes << 1);
     for (size_t f = 0; f < F; f++) w[f << 1] = r->figure[f].weight, w[(f << 1) + 1] = r->figure[f].moves;
@@ -338,9 +338,9 @@ static void mixed(Rings *r, size_t *drive) {
     r->q = room_for(r->q, &r->q_cap, (F + 1) * K + N * NODE_ROOM, sizeof *r->q);
     size_t *pg = r->q + F * K, *room = pg + K, cp = by_place_room(r) / sizeof(size_t), cc = by_context_room(r) / sizeof(size_t);
     const size_t *gp = r->k_place + p * N * BAND, *gc = r->k_context + p * BC * N * BAND;
-    ring_cell(gp, gc, NULL, NULL, K, r->bands, r->n_ring + 1, k, room, pg, NULL);
+    ring_cell(gp, gc, NULL, NULL, K, r->bands, r->n_ring + 1, k, 0, room, pg, NULL);
     for (size_t f = 0; f < F; f++) {
-        ring_cell(gp, gc, r->kf_place + f * cp + p * N * BAND, r->kf_context + f * cc + p * BC * N * BAND, K, r->bands, r->n_ring + 1, k, room, NULL, r->q + f * K);
+        ring_cell(gp, gc, r->kf_place + f * cp + p * N * BAND, r->kf_context + f * cc + p * BC * N * BAND, K, r->bands, r->n_ring + 1, k, r->ringed, room, NULL, r->q + f * K);
         if (r->live[(f << 1) + 1] < least) least = r->live[(f << 1) + 1];
     }
     for (size_t x = 0; x < K; x++) drive[x] = 0;
@@ -524,22 +524,16 @@ void rings_hear(Rings *r, size_t sym) {
     }
     r->heard++;
     bool tick = !r->n_ring;
-    size_t square = hold_places(r->ticks), fill = (r->heard << 1) / (places * BAND); /* a band's two kinds fill a cell */
+    size_t square = hold_places(r->ticks), fill = (r->heard << 1) / (places * BAND); /* the coarse band's two kinds fill a cell */
     square *= square;
     while ((r->root + 1) * (r->root + 1) <= fill) r->root++;
     for (size_t limit = square < r->root ? square : r->root; r->n_tried < limit; r->n_tried++) { /* the periods tried grow */
         r->tried = room_for(r->tried, &r->tried_cap, r->n_tried + 1, sizeof *r->tried);
         size_t period = r->n_tried + 1;
-        r->tried[r->n_tried] = (Tried){period, 0, 0, nought(hold_product(hold_product(period, places, "a table"), r->nodes * BAND, "a table"), sizeof(size_t))};
+        r->tried[r->n_tried] = (Tried){period, 0, 0, nought(hold_product(hold_product(period, places, "a table"), BAND, "a table"), sizeof(size_t))};
     }
-    for (size_t i = 0; i < r->n_tried; i++) { /* each band along the kind's path, at the period's phase and the kept rings' place */
-        size_t g = sym ^ (sym >> 1), n = 0;
-        for (size_t band = r->bands; band-- > 0;) {
-            size_t bit = g >> band & 1;
-            r->tried[i].count[((r->tried[i].at * places + p) * r->nodes + n) * BAND + bit]++, n = (n << 1) + 1 + bit;
-        }
-        r->tried[i].n++;
-    }
+    for (size_t i = 0; i < r->n_tried; i++) /* the coarse band, whether the place is lit, at the period's phase and the kept rings' place */
+        r->tried[i].count[(r->tried[i].at * places + p) * BAND + ((sym ^ (sym >> 1)) >> (r->bands - 1) & 1)]++, r->tried[i].n++;
     if (turn(r, sym) == r->n_ring && r->n_ring) { /* a whole turn closed */
         if (r->whole) score(r), close_turn(r);
         tick = turn_above(r) == r->n_above;
@@ -567,7 +561,7 @@ size_t rings_write(Rings *r, size_t *out) {
     card_get(r->card, fp, r->on.f_place + c * cp * W, cp * W), card_get(r->card, fc, r->on.f_context + c * cc * W, cc * W);
     for (size_t i = 0; i < r->places; i++) {
         size_t p = rings_place(r);
-        ring_cell(gp + p * N * BAND, gc + p * BC * N * BAND, fp + p * N * BAND, fc + p * BC * N * BAND, K, r->bands, r->n_ring + 1, context(r), room, NULL, q);
+        ring_cell(gp + p * N * BAND, gc + p * BC * N * BAND, fp + p * N * BAND, fc + p * BC * N * BAND, K, r->bands, r->n_ring + 1, context(r), r->ringed, room, NULL, q);
         out[i] = simplex_pick_of(r->mouth, q, K);
         (void)turn(r, out[i]);
     }

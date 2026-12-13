@@ -121,6 +121,8 @@ class Rings:
         self.tried = []                 # each period tried, period i + 1 at i: [phase, symbols counted, counts]
         self.heard = self.ticks = self.last = 0
         self.saying = None               # the figure held for the turn she is saying
+        self.ringed = [False] * ((1 << (kinds - 1).bit_length()) - 1)   # by node: the figures hold that band (the coarse one, once a
+                                                                         # ring is kept on it)
         self.lay()
 
     # ---- the rings ------------------------------------------------------------------------------------------------------
@@ -191,14 +193,13 @@ class Rings:
             if not n:
                 continue
             with_phase = without = 0
-            for p in range(places):                    # a band at a time, as the figures' cells are
-                for nd in range(self.nodes):
-                    cell = [0, 0]
-                    for f in range(d):
-                        at = ((f * places + p) * self.nodes + nd) * 2
-                        with_phase += said(count[at:at + 2])
-                        cell = [cell[0] + count[at], cell[1] + count[at + 1]]
-                    without += said(cell)
+            for p in range(places):                    # on the coarse band, whether a place is lit, as the figures hold it
+                cell = [0, 0]
+                for f in range(d):
+                    at = (f * places + p) * 2
+                    with_phase += said(count[at:at + 2])
+                    cell = [cell[0] + count[at], cell[1] + count[at + 1]]
+                without += said(cell)
             if without > with_phase + name and without - with_phase - name > most:
                 best, most, saved = i, without - with_phase - name, without - with_phase
         if best is None:
@@ -217,6 +218,7 @@ class Rings:
         self.at.append(phase)
         self.line.append([0] * (best + 1))
         self.kept_at.append(self.heard)
+        self.ringed[0] = True                      # the figures hold the coarse band, the band their rings were found on
         self.lay()
 
     # ---- the figures -----------------------------------------------------------------------------------------------------
@@ -301,8 +303,9 @@ class Rings:
         return cell, self.by_bands([pg for _, pg, _, _ in cell])
 
     def figure_shares(self, c, p, k, cell, pg):
+        """A figure's shares: its own at each band a kept ring's phase paid on, the ground's at the rest."""
         return self.by_bands([above_nought(share(self.n3[c][bc:bc + 2], junction(share(self.n2[c][at:at + 2], p1), pg_n, p1)))
-                              for p1, pg_n, at, bc in cell])
+                              if self.ringed[n] else pg_n for n, (p1, pg_n, at, bc) in enumerate(cell)])
 
     def count(self, c, p, k, y):
         """One count more for kind y at a place and in a context there, in each band along its path: in the ground and in
@@ -536,12 +539,11 @@ class Rings:
         # every period tried counts the symbol at its phase and the kept rings' place
         self.heard += 1
         tick = not self.period
-        limit = min(self.ticks.bit_length() ** 2, root((self.heard << 1) // (places << 1)))   # a band's two kinds fill a cell
+        limit = min(self.ticks.bit_length() ** 2, root((self.heard << 1) // (places << 1)))   # the coarse band's two kinds fill a cell
         while len(self.tried) < limit:
-            self.tried.append([0, 0, [0] * ((len(self.tried) + 1) * places * self.nodes * 2)])
+            self.tried.append([0, 0, [0] * ((len(self.tried) + 1) * places * 2)])
         for t in self.tried:
-            for nd, band, bit in self.path(sym):
-                t[2][((t[0] * places + p) * self.nodes + nd) * 2 + bit] += 1
+            t[2][(t[0] * places + p) * 2 + self.path(sym)[0][2]] += 1   # the coarse band, whether the place is lit
             t[1] += 1
         if self.turn(sym) == len(self.period) and self.period:  # a whole turn closed
             if self.whole:
