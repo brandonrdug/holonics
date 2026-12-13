@@ -1,8 +1,5 @@
-/* holarchy.c: the holarchy's lines (reference/HOLARCHY.txt, derived by reference/holarchy.py), and `holarchy books FILE N LEVELS
- * [kinds][-ahead]` (level 1's units in kinds, lent to its wave; level 1 lending down what it expects; one place on the cores):
- * the holarchy hears the first N symbols of FILE, shows where its bottom level cuts the
- * next stretch it has not heard, then writes after five prompts, from its top level and from its bottom level alone, each write
- * shown whole with its longest piece found anywhere in what she heard. */
+/* holarchy.c: the holarchy's lines (reference/HOLARCHY.txt, derived by reference/holarchy.py), `holarchy panel` (a panel's prompts
+ * answered, run_panel) and `holarchy free` (a long write for the reads, run_free). */
 #include "holarchy/holarchy.h"
 #include "ring/ring.h"
 
@@ -17,7 +14,6 @@ static bool hers;  /* `hers`: the counters' and the steps' states are hers to fi
 static bool voiced; /* `voiced`: the class held tells the letters as she says from the bottom's wave (holarchy_voice) */
 static bool unschooled; /* `unschooled`: the panel without the counters and the steps as knowers */
 static bool sight;  /* `sight`: the rings and their forbidding saying are knowers of the letters too (rings_knower, rings_gate) */
-static bool taught; /* `taught`: the panel's questions teach her as they are heard, as the world does (else holarchy_ask) */
 static bool kept; /* `passage`: what a passage keeps told the letters by class, in place of the lendings (holarchy.h, Kept) */
 static bool wired; /* `wired`: wires between places in kinds, lent with the kinds (holarchy.h, Wires; with `kinded`, one place) */
 static bool kinded, ahead; /* `kinded`: level 1's units in kinds, lent to its wave; `ahead`: level 1 lends down what it expects (one
@@ -28,6 +24,8 @@ static size_t tail;       /* `tail=N`: of a world heard as many places, the last
                            * place after the rest, the knowers telling: there their junctions learn their trust */
 static size_t places = 1; /* `places=P`: the world heard as P places at once, each its own stretch of it, the bottom level on the
                            * card when there is one */
+static const char *traced; /* `trace=again,bind`: the panel's rows so labelled are traced (trace_row) */
+static const char *knower_name[8]; /* the knowers' names, in the order known */
 
 static size_t now_ms(void) {
     struct timespec ts;
@@ -35,144 +33,80 @@ static size_t now_ms(void) {
     return (size_t)ts.tv_sec * 1000u + (size_t)(ts.tv_nsec / 1000000L);
 }
 
-static size_t longest_heard(const unsigned char *corpus, size_t clen, const char *said, size_t n) {
-    size_t best = 0;
-    for (size_t i = 0; i < n; i++) {
-        size_t k = best + 1;
-        while (i + k <= n) {
-            bool found = false;
-            for (size_t j = 0; j + k <= clen && !found; j++)
-                found = corpus[j] == (unsigned char)said[i] && memcmp(corpus + j, said + i, k) == 0;
-            if (!found) break;
-            best = k, k++;
-        }
-    }
-    return best;
-}
-
 static char shown(size_t sym) { return sym == '\n' ? '/' : (sym >= 32 && sym < 127) ? (char)sym : ' '; }
 
-/* log2(x) in parts of 2^16, x above nought: its places, then the fraction by squaring. */
-static size_t log2_parts(size_t x) {
-    size_t ip = 0;
-    while (x >> (ip + 1)) ip++;
-    size_t y = ip >= 31 ? x >> (ip - 31) : x << (31 - ip), frac = 0;
-    for (size_t b = 0; b < 16; b++) {
-        y = (y * y) >> 31;
-        frac <<= 1;
-        if (y >> 32) y >>= 1, frac |= 1;
-    }
-    return (ip << 16) | frac;
+/* A row traced: at each letter she says, the five her wave gives most, each with the part of the wave (to 1,000) each part of
+ * her gives it: the contexts (with the medium's stretches), each lent junction by what lends it, each knower; and as a unit
+ * begins, the five units level 1's wave gives most, with what the kinds (and wires) lend of each. On standard error. */
+typedef struct { Holarchy *h; const char *want; size_t at, cuts; } Trace;
+
+static const char *part_name(const Holarchy *h, size_t j, char *buf) {
+    size_t n = h->n_knowers ? h->n_knowers : 1;
+    if (h->passage && j == 0) return "passage";
+    const Lendings *P = h->n_places > h->here ? &h->places[h->here] : NULL;
+    if (!h->passage && P && j < P->n_lending) return snprintf(buf, 16, "lend%zu", P->lending[j].span), buf;
+    if (j == SIMPLEX_TOLD - 1) return "ahead";
+    if (j < SIMPLEX_TOLD - 1 && h->n_knowers) return snprintf(buf, 16, "%s", knower_name[(SIMPLEX_TOLD - 1 - 1 - j) % n]), buf;
+    if (j < SIMPLEX_TOLD) return snprintf(buf, 16, "lent%zu", j), buf;
+    if (h->passage && j == SIMPLEX_TOLD + (h->n_knowers << 1 << 1)) return "passage-tilt";
+    return snprintf(buf, 16, "%s.%zu", knower_name[(j - SIMPLEX_TOLD) % n], (j - SIMPLEX_TOLD) / n), buf;
 }
 
-static void run_books(const char *path, size_t n, size_t levels, bool kinded, bool expects) {
-    FILE *f = fopen(path, "rb");
-    if (!f) fprintf(stderr, "holarchy: cannot open %s\n", path), exit(1);
-    unsigned char *buf = malloc(n + 400);
-    size_t got = buf ? fread(buf, 1, n + 400, f) : 0;
-    fclose(f);
-    if (got < n) fprintf(stderr, "holarchy: short read of %s\n", path), exit(1);
-    size_t ahead = got - n;
+static void top_five(const size_t *flow, size_t n, size_t *top) { /* the five ports flow gives most, most first */
+    for (size_t r = 0; r < 5; r++) top[r] = NONE;
+    for (size_t p = 0; p < n; p++)
+        for (size_t r = 0, x = p, y; r < 5 && x != NONE; r++)
+            if (top[r] == NONE || flow[x] > flow[top[r]]) y = top[r], top[r] = x, x = y;
+}
 
-    Holarchy h;
-    holarchy_init(&h, levels), holarchy_surfaces(&h, crew, card), h.kinded = kinded && levels > 1, h.expects = expects && levels > 1;
-    size_t t0 = now_ms(), tenth = n >= 10 ? n / 10 : n, wl = log2_parts((size_t)1 << 31) + ((size_t)1 << 16);
-    size_t code0 = 0, heard0 = 0; /* level 0's bits, in parts of 2^16 */
-    size_t code = 0, known = 0, fresh = 0; /* level 1's bits on the units it had heard before, in parts of 2^16; and the new ones */
-    printf("holarchy books file=%s bytes=%zu levels=%zu\n", path, n, levels);
-    for (size_t i = 0; i < n; i++) {
-        size_t steps = h.n > 1 ? h.lv[1].m.steps : 0, s0 = h.lv[0].m.steps;
-        holarchy_hear(&h, buf[i]);
-        if (s0) {
-            size_t f0 = h.lv[0].m.heard_flow;
-            code0 += f0 ? wl - log2_parts(f0) : wl + ((size_t)8 << 16), heard0++;
-        }
-        if (h.n > 1 && h.lv[1].m.steps > steps && steps) {
-            size_t fy = h.lv[1].m.heard_flow;
-            if (fy) code += wl - log2_parts(fy), known++;
-            else fresh++;
-        }
-        if ((i + 1) % tenth == 0 || i + 1 == n) {
-            printf("  heard %zu:", i + 1);
-            for (size_t k = 0; k < h.n; k++)
-                printf(" L%zu(symbols=%zu units=%zu cuts=%zu)", k, h.lv[k].m.n_ports, h.lv[k].n_units, h.lv[k].cuts);
-            printf(" L1 millibits a known unit=%zu known=%zu new=%zu", known ? ((code / known) * 1000u) >> 16 : 0, known, fresh);
-            printf(" L0 millibits=%zu", heard0 ? ((code0 / heard0) * 1000u) >> 16 : 0);
-            code = known = fresh = code0 = heard0 = 0;
-            printf(" (%zu ms)\n", now_ms() - t0);
-            fflush(stdout);
-        }
-    }
+static void spelled(const Holarchy *h, size_t u, size_t most) { /* unit u of level 0, quoted */
+    size_t part[64], len = holarchy_spell(h, 0, u, part, 64);
+    fputs(" '", stderr);
+    for (size_t i = 0; i < len && i < most; i++) fputc(shown(part[i]), stderr);
+    fputc('\'', stderr);
+}
 
-    if (h.kinded) { /* the kinds she found over level 1's units: how many, and the first members of the largest */
-        const Kinds *k = &h.kinds;
-        size_t *held = calloc(k->n + 1, sizeof *held), carried = 0, missed = 0;
-        bool *seen = calloc(k->n + 1, sizeof *seen);
-        for (size_t u = 0; u < k->n_units; u++) held[kinds_of(k, u)]++;
-        for (size_t c = 0; c <= SPAN_PLACES && h.lv[1].m.n_lent_tubes >= SIMPLEX_TOLD; c++)
-            carried += h.lv[1].m.lent_tubes[SIMPLEX_TOLD - 1][c].carried >> 16, missed += h.lv[1].m.lent_tubes[SIMPLEX_TOLD - 1][c].missed >> 16;
-        printf("  kinds=%zu over %zu units, their ring %zu places; the second path's tube: carried %zu, missed %zu\n", k->n, k->n_units, k->reach, carried, missed);
-        for (size_t r = 0; r < 24 && r < k->n; r++) {
-            size_t best = k->n, part[64], in = 0;
-            for (size_t c = 0; c < k->n; c++)
-                if (!seen[c] && held[c] && (best == k->n || held[c] > held[best])) best = c;
-            if (best == k->n) break;
-            seen[best] = true;
-            printf("    kind %zu (%zu units):", best, held[best]);
-            for (size_t u = 0; u < k->n_units && in < 14; u++) {
-                if (kinds_of(k, u) != best) continue;
-                size_t m = holarchy_spell(&h, 0, u, part, 64);
-                printf(" '");
-                for (size_t i = 0; i < m && i < 64; i++) putchar(shown(part[i]));
-                printf("'"), in++;
-            }
-            printf("\n");
-        }
-        free(held), free(seen);
+static void traced_flow(void *self, Simplex *m) {
+    Trace *t = self;
+    Holarchy *h = t->h;
+    char buf[16];
+    size_t top[5], W = m->wave;
+    if (h->n > 1 && h->lv[0].cuts != t->cuts && h->lv[1].m.n_ports) { /* a unit has closed: what level 1 expects next */
+        Simplex *u = &h->lv[1].m;
+        simplex_flow(u), top_five(u->flow, u->n_ports, top);
+        fprintf(stderr, "    unit next:");
+        for (size_t r = 0; r < 5 && top[r] != NONE; r++)
+            spelled(h, u->port_sym[top[r]], 16),
+                fprintf(stderr, " %zu (kinds %zu)", u->flow[top[r]] * 1000 / W, simplex_lent_gives(u, SIMPLEX_TOLD - 1, top[r]) * 1000 / W);
+        fprintf(stderr, "\n");
     }
+    top_five(m->flow, m->n_ports, top);
+    fprintf(stderr, "    letter %zu want '%c':", t->at, t->want[t->at] ? shown((unsigned char)t->want[t->at]) : '-');
+    for (size_t r = 0; r < 5 && top[r] != NONE; r++) {
+        size_t p = top[r], lent = 0;
+        fprintf(stderr, "%s'%c' %zu =", r ? " |" : " ", shown(m->port_sym[p]), m->flow[p] * 1000 / W);
+        for (size_t j = 0; j < m->n_lent; j++) {
+            size_t g = simplex_lent_gives(m, j, p);
+            if (g * 1000 / W) fprintf(stderr, " %s %zu", part_name(h, j, buf), g * 1000 / W);
+            lent += g;
+        }
+        fprintf(stderr, " contexts %zu", (m->flow[p] - lent) * 1000 / W);
+    }
+    fprintf(stderr, "\n");
+    t->at++, t->cuts = h->lv[0].cuts;
+}
 
-    /* Where the bottom level cuts a stretch it has not heard, learning it as it goes. */
-    if (ahead) {
-        char line[1024];
-        size_t w = 0;
-        for (size_t i = n; i < n + ahead && w + 2 < sizeof line; i++) {
-            size_t before = h.lv[0].cuts;
-            holarchy_hear(&h, buf[i]);
-            if (h.lv[0].cuts > before) line[w++] = '|';
-            line[w++] = shown(buf[i]);
-        }
-        line[w] = 0;
-        printf("  cuts on unheard text:\n    %s\n", line);
+static void trace_heard(Holarchy *h, const char *label, const char *prompt) { /* the prompt's cut, and level 1's units in it */
+    fprintf(stderr, "TRACE %s cut: '", label);
+    for (const char *c = prompt; *c; c++) {
+        size_t before = h->lv[0].cuts;
+        holarchy_hear(h, (unsigned char)*c);
+        if (h->lv[0].cuts > before && c > prompt) fputc('|', stderr);
+        fputc(shown((unsigned char)*c), stderr);
     }
-
-    const char *prompts[5] = {" said ", "I was ", " the ", "He ", "It was a "};
-    bool lower = false;
-    for (size_t i = 0; i < n && !lower; i++) lower = buf[i] >= 'a' && buf[i] <= 'z';
-    enum { WRITE = 300 };
-    for (size_t k = 0; k < 5; k++) {
-        char pr[32] = {0};
-        for (size_t i = 0; prompts[k][i]; i++) {
-            char c = prompts[k][i];
-            pr[i] = !lower && c >= 'a' && c <= 'z' ? (char)(c - 'a' + 'A') : c;
-        }
-        for (size_t way = 0; way < 2; way++) {
-            holarchy_reset(&h); /* a new prompt: every wave, run and lent stretch begins again, and the hold scores only the prompt */
-            for (const char *p = pr; *p; p++) holarchy_hear(&h, (unsigned char)*p);
-            holarchy_close(&h);
-            char out[WRITE + 1];
-            size_t w = 0, sym[WRITE];
-            while (w < WRITE) {
-                size_t m = way ? 1 : holarchy_write(&h, sym, WRITE - w);
-                if (way) sym[0] = simplex_step(&h.lv[0].m, NONE);
-                if (!m || sym[0] == NONE) break;
-                for (size_t i = 0; i < m; i++) out[w++] = shown(sym[i]);
-            }
-            out[w] = 0;
-            printf("  prompt '%s' %s (longest heard=%zu):\n    %s\n", pr, way ? "bottom level alone" : "holarchy", longest_heard(buf, n, out, w), out);
-        }
-    }
-    holarchy_free(&h);
-    free(buf);
+    fprintf(stderr, "'\n    level 1 heard:");
+    for (size_t i = h->prompt_at; i < h->hold.n_seq; i++) spelled(h, h->hold.seq[i], 64);
+    fprintf(stderr, "\n");
 }
 
 static const size_t laps[3] = {37, 21, 13};
@@ -361,15 +295,13 @@ static void run_places(void) {
  * each place's tell its wave there, on the card where the medium is laid, and hear its symbol, and their tubes learn as she
  * hears. The counters and the rings hear the world from here, in its order (the rings unsaid, their figures scoring each whole
  * turn on the card), and tell nothing of the many places: a share is held at what its masses give it; with `tail=N` the
- * world's last N octets are heard at one place after the rest, the knowers telling, and their tubes learn there. With `top` she writes
- * from the top level down instead (holarchy_write), and nothing is told. With `sight` the rings and their forbidding saying
+ * world's last N octets are heard at one place after the rest, the knowers telling, and their tubes learn there. With `sight` the rings and their forbidding saying
  * are knowers too, for a world with rasters in it (octets 0 and 1 the pixels): after the panel each name a raster began after
  * is asked for `asks=N` times (the drawings to `asked=OUT.pgm`), and `shown=FILE:M` shows M kept-back lines for a name. With
  * `voiced` the class she holds tells her letters as she says; `unschooled` leaves the counters and the steps out. Heard as one
  * place, it prints what a pixel and another symbol cost her over the second half of each. Every question is asked without
- * teaching her (holarchy_ask): the shown rasters are named so and then again taught as each is shown, as they were before;
- * with `taught` every question teaches her as she hears it. */
-static void run_panel(const char *path, size_t n, size_t levels, const char *panel, bool top) {
+ * teaching her (holarchy_ask): the shown rasters are named so and then again taught as each is shown, as they were before. */
+static void run_panel(const char *path, size_t n, size_t levels, const char *panel) {
     FILE *f = fopen(path, "rb"), *p = fopen(panel, "r");
     if (!f || !p) fprintf(stderr, "holarchy: cannot open %s or %s\n", path, panel), exit(1);
     unsigned char *buf = malloc(n);
@@ -388,20 +320,21 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
     Simplex mouth;
     Rings rings;
     simplex_init(&mouth, NULL), rings_init(&rings, 2, &mouth, card); /* with a card, every figure scores a turn there at once */
-    if (!top && voiced) h.voiced = true, holarchy_know(&h, holarchy_voice(&h)); /* told first, so met last: what forbids is met before it */
-    if (!top && !unschooled) holarchy_know(&h, opens), holarchy_know(&h, adds);
+    if (voiced) knower_name[h.n_knowers] = "voice", h.voiced = true, holarchy_know(&h, holarchy_voice(&h)); /* told first, so met last: what forbids is met before it */
+    if (!unschooled) knower_name[h.n_knowers] = "opens", holarchy_know(&h, opens), knower_name[h.n_knowers] = "steps", holarchy_know(&h, adds);
     Knower sees = rings_knower(&rings);
-    if (!top && sight) holarchy_know(&h, sees), holarchy_know(&h, rings_gate(&rings));
+    if (sight) h.lv[0].m.banded = rings.kinds; /* her mouth draws a pixel's kinds a band at a time */
+    if (sight) knower_name[h.n_knowers] = "rings", holarchy_know(&h, sees), knower_name[h.n_knowers] = "gate", holarchy_know(&h, rings_gate(&rings));
     if (places > 1) {
-        size_t bulk = !top && tail && tail < got ? got - tail : got; /* the octets heard as many places */
+        size_t bulk = tail && tail < got ? got - tail : got; /* the octets heard as many places */
         while (bulk < got && bulk && buf[bulk - 1] != '\n') bulk++;
         /* the steps have a place each: they hear the many places there, and tell each place's wave. The counters and the rings
          * hear the world here in order, beside the card: the counters' test of a pair's bounds is a test of one long stream (at
          * a place each, 4,096 places of an 83 MB world, it kept no pair) */
-        for (size_t i = 0; i < bulk && !top && !unschooled; i++) counters_hear(&cs, buf[i]);
+        for (size_t i = 0; i < bulk && !unschooled; i++) counters_hear(&cs, buf[i]);
         size_t t0 = now_ms();
         rings.unsaid = true; /* nothing is told or said of what the many places hear: the figures learn the same without it */
-        for (size_t i = 0; i < bulk && !top && sight; i++) sees.hear(sees.self, buf[i]);
+        for (size_t i = 0; i < bulk && sight; i++) sees.hear(sees.self, buf[i]);
         rings.unsaid = false;
         size_t t1 = now_ms();
         size_t *place = malloc(places * sizeof *place), *sym = malloc(places * sizeof *sym), most = 0;
@@ -440,7 +373,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         fprintf(stderr, "\n");
     }
     free(buf);
-    holarchy_ask(&h, !taught); /* the questions teach nothing, unless asked to (`taught`) */
+    holarchy_ask(&h, true); /* the questions teach nothing */
     size_t asked_from = now_ms();
     char line[4096], prompt[4096], out[4096];
     while (fgets(line, sizeof line, p)) {
@@ -456,31 +389,35 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         for (const char *c = tab2 + 1; *c; c++) ref += !(c[0] == '\\' && (c[1] == 'n' || c[1] == 't'));
         size_t most = ref + ref / 2 + 8;
         h.prompt_at = h.hold.n_seq;
-        if (top) written(&h, prompt, most, out);
-        else {
-            holarchy_reset(&h);
+        holarchy_reset(&h);
+        Trace tr = {&h, tab2 + 1, 0, NONE};
+        bool trace = false;
+        for (const char *at = traced; at && *at && !trace; at = strchr(at, ',') ? strchr(at, ',') + 1 : "")
+            trace = !strncmp(line, at, strcspn(at, ","));
+        if (trace) trace_heard(&h, line, prompt), h.lv[0].m.traced = traced_flow, h.lv[0].m.trace_self = &tr;
+        else
             for (const char *c = prompt; *c; c++) holarchy_hear(&h, (unsigned char)*c);
-            for (w = 0; w < most; w++) {
-                size_t sym = holarchy_say(&h);
-                if (sym == NONE) break;
-                out[w] = sym < 2 ? (char)(sym + 1 + 1) : (char)sym; /* a pixel she says among letters: kept as octets 2 and 3 */
-            }
-            out[w] = 0;
+        for (w = 0; w < most; w++) {
+            size_t sym = holarchy_say(&h);
+            if (sym == NONE) break;
+            out[w] = sym < 2 ? (char)(sym + 1 + 1) : (char)sym; /* a pixel she says among letters: kept as octets 2 and 3 */
         }
+        out[w] = 0;
+        h.lv[0].m.traced = NULL;
         printf("%s\t%s\t", line, tab1 + 1);
         for (const char *c = out; *c; c++)
             if (*c == '\n') printf("\\n");
             else if (*c == '\t') printf("\\t");
-            else if (*c == 2 || *c == 3) printf(!top ? "\\%c" : "%c", !top ? '0' + *c - 2 : *c); /* written \0 and \1 */
+            else if (*c == 2 || *c == 3) printf("\\%c", '0' + *c - 2); /* written \0 and \1 */
             else putchar(*c);
         printf("\t%s\n", tab2 + 1);
         fflush(stdout);
     }
     fclose(p);
-    fprintf(stderr, "asked: %s, units the questions named=%zu, the panel in %zu ms\n", taught ? "taught" : "nothing taught", h.asked_names, now_ms() - asked_from);
+    fprintf(stderr, "asked: nothing taught, units the questions named=%zu, the panel in %zu ms\n", h.asked_names, now_ms() - asked_from);
     size_t turn = rings_places(&rings), side = 1;
     while (side * side < turn) side++;
-    if (!top && sight && asks && side * side == turn) { /* each name a raster began after, asked for: the line begun with the name
+    if (sight && asks && side * side == turn) { /* each name a raster began after, asked for: the line begun with the name
                                                          * and the dark corner every raster has, the turn she says and the
                                                          * symbol after it. A name may begin other lines too (a digit begins a
                                                          * sum), so last of all what she says after the name alone, a pixel or
@@ -513,7 +450,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
         size_t line_n = turn + 3, right = 0, a_name = 0;
         unsigned char *shown = sf ? malloc(shown_n * line_n + 1) : NULL;
         if (sf && fread(shown, 1, shown_n * line_n, sf) == shown_n * line_n)
-            for (size_t way = taught; way < 1 + 1; way++) { /* asked, then taught as she was before questions taught nothing */
+            for (size_t way = 0; way < 1 + 1; way++) { /* asked, then taught as she was before questions taught nothing */
                 holarchy_ask(&h, !way), right = a_name = 0;
                 for (size_t q = 0; q < shown_n; q++) { /* a raster she never heard, with no name before it */
                     holarchy_reset(&h), holarchy_hear(&h, '\n');
@@ -523,7 +460,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
                 }
                 fprintf(stderr, "names shown %s=%zu right=%zu said a name=%zu\n", way ? "taught" : "asked", shown_n, right, a_name);
             }
-        holarchy_ask(&h, !taught);
+        holarchy_ask(&h, true);
         if (sf) fclose(sf);
         free(shown);
         for (size_t k = 0; k < n_names; k++)
@@ -533,10 +470,11 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
             }
         fprintf(stderr, "names began a raster on the name alone=%zu/%zu\n", began, n_names * asks);
     }
-    if (!top) { /* what each knower's junctions have learned to hold, by the kind of its state and the binary places of the mass
+    { /* what each knower's junctions have learned to hold, by the kind of its state and the binary places of the mass
                  * told; the pairs the counters keep in their word; the tries the steps keep and what each foretold */
         const Simplex *m = &h.lv[0].m;
-        for (size_t j = SIMPLEX_TOLD; j < m->n_lent_tubes; j++)
+        for (size_t j = SIMPLEX_TOLD; j < m->n_lent_tubes && j - SIMPLEX_TOLD < h.n_knowers << 1 << 1; j++) /* a passage's tilt
+                                                                                   * is no knower's, and with no knower none is */
             for (size_t c = 0; c <= SPAN_PLACES; c++) {
                 const Tube *tb = &m->lent_tubes[j][c];
                 if ((tb->carried + tb->missed) >> 16)
@@ -565,7 +503,7 @@ static void run_panel(const char *path, size_t n, size_t levels, const char *pan
  * `say`, she writes one symbol a moment from the bottom's wave (holarchy_say), from where the prompt stopped; with `ahead`,
  * level 1 lends down what it expects as she hears and as she says (one place, on the cores). Heard as one place, the bits a
  * letter of each tenth of the world are printed. */
-static void run_free(const char *path, size_t n, size_t levels, size_t count, bool hold, bool learn, bool alone, bool letters, bool say, bool expects) {
+static void run_free(const char *path, size_t n, size_t levels, size_t count, bool hold, bool learn, bool letters, bool say, bool expects) {
     FILE *f = fopen(path, "rb");
     if (!f) fprintf(stderr, "holarchy: cannot open %s\n", path), exit(1);
     unsigned char *buf = malloc(n);
@@ -593,11 +531,11 @@ static void run_free(const char *path, size_t n, size_t levels, size_t count, bo
         fprintf(stderr, "places=%zu heard in %zu ms, brought back in %zu ms\n", places, back - t0, now_ms() - back);
         free(place), free(sym);
     } else {
-        size_t code = 0, heard = 0, tenth = got >= 10 ? got / 10 : got, wl = log2_parts((size_t)1 << 31) + ((size_t)1 << 16);
+        size_t code = 0, heard = 0, tenth = got >= 10 ? got / 10 : got, wl = hold_lg((size_t)1 << 31) + ((size_t)1 << 16);
         for (size_t i = 0; i < got; i++) { /* one place: the bits a letter of each tenth of the world, in thousandths */
             size_t s0 = h.lv[0].m.steps;
             holarchy_hear(&h, buf[i]);
-            if (s0) code += h.lv[0].m.heard_flow ? wl - log2_parts(h.lv[0].m.heard_flow) : wl + ((size_t)8 << 16), heard++;
+            if (s0) code += h.lv[0].m.heard_flow ? wl - hold_lg(h.lv[0].m.heard_flow) : wl + ((size_t)8 << 16), heard++;
             if ((i + 1) % tenth == 0 && heard) fprintf(stderr, "heard %zu: millibits a letter=%zu\n", i + 1, ((code / heard) * 1000u) >> 16), code = heard = 0;
         }
         if (expects && h.lv[0].m.n_lent_tubes >= SIMPLEX_TOLD) { /* what the tube of what level 1 expects has learned to hold */
@@ -645,7 +583,7 @@ static void run_free(const char *path, size_t n, size_t levels, size_t count, bo
     if (say) holarchy_reset(&h); /* a new prompt: her lendings begin with it */
     for (const char *p = "I was "; *p; p++) holarchy_hear(&h, (unsigned char)(!lower && *p >= 'a' && *p <= 'z' ? *p - 'a' + 'A' : *p));
     if (!say) holarchy_close(&h);
-    for (size_t k = 0; k < h.n; k++) h.lv[k].m.learns = learn, h.lv[k].m.alone = alone;
+    for (size_t k = 0; k < h.n; k++) h.lv[k].m.learns = learn;
     h.letters = letters;
     size_t sym[4096], w = 0;
     while (w < count) {
@@ -875,11 +813,11 @@ int main(int argc, char **argv) {
         if (!strncmp(argv[i], "cores=", 6)) cores = strtoull(argv[i] + 6, NULL, 10);
         else if (!strncmp(argv[i], "places=", 7)) places = strtoull(argv[i] + 7, NULL, 10);
         else if (!strncmp(argv[i], "tail=", 5)) tail = strtoull(argv[i] + 5, NULL, 10);
+        else if (!strncmp(argv[i], "trace=", 6)) traced = argv[i] + 6;
         else if (!strcmp(argv[i], "hers")) hers = true;
         else if (!strcmp(argv[i], "voiced")) voiced = true;
         else if (!strcmp(argv[i], "sight")) sight = true;
         else if (!strcmp(argv[i], "unschooled")) unschooled = true;
-        else if (!strcmp(argv[i], "taught")) taught = true;
         else if (!strcmp(argv[i], "kinded")) kinded = true;
         else if (!strcmp(argv[i], "wired")) wired = true;
         else if (!strcmp(argv[i], "ahead")) ahead = true;
@@ -894,20 +832,14 @@ int main(int argc, char **argv) {
         }
     if (cores != 1) crew = crew_open(cores);
     if (argc >= 6 && !strcmp(argv[1], "panel")) {
-        run_panel(argv[2], strtoull(argv[3], NULL, 10), strtoull(argv[4], NULL, 10), argv[5], argc >= 7 && !strcmp(argv[6], "top"));
+        run_panel(argv[2], strtoull(argv[3], NULL, 10), strtoull(argv[4], NULL, 10), argv[5]);
         crew_close(crew), card_close(card);
         return 0;
     }
     if (argc >= 6 && !strcmp(argv[1], "free")) {
         run_free(argv[2], strtoull(argv[3], NULL, 10), strtoull(argv[4], NULL, 10), strtoull(argv[5], NULL, 10),
-                 argc < 7 || !strstr(argv[6], "nohold"), argc >= 7 && strstr(argv[6], "learn"), argc >= 7 && strstr(argv[6], "alone"),
+                 argc < 7 || !strstr(argv[6], "nohold"), argc >= 7 && strstr(argv[6], "learn"),
                  argc < 7 || !strstr(argv[6], "noletters"), argc >= 7 && strstr(argv[6], "say"), argc >= 7 && strstr(argv[6], "ahead"));
-        crew_close(crew), card_close(card);
-        return 0;
-    }
-    if (argc >= 4 && !strcmp(argv[1], "books")) {
-        run_books(argv[2], strtoull(argv[3], NULL, 10), argc >= 5 && argv[4][0] >= '0' && argv[4][0] <= '9' ? strtoull(argv[4], NULL, 10) : 2,
-                  argc >= 6 && strstr(argv[5], "kinds"), argc >= 6 && strstr(argv[5], "ahead"));
         crew_close(crew), card_close(card);
         return 0;
     }

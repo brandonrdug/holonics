@@ -545,6 +545,7 @@ static void run_named(const char *path, size_t n, size_t asks, const char *out_p
     Holarchy h;
     holarchy_init(&h, 1), simplex_init(&mouth, NULL), rings_init(&r, K, &mouth, card);
     holarchy_know(&h, rings_knower(&r)), holarchy_know(&h, rings_gate(&r));
+    h.lv[0].m.banded = K; /* her mouth draws a pixel's kinds a band at a time */
     for (size_t i = 0; i < n; i++) holarchy_hear(&h, raw[i]);
     kept(&r);
     size_t places = rings_places(&r), line = places + 3, lines = n / line, names[256], n_names = 0, side = 1;

@@ -72,13 +72,12 @@ static size_t tilt_of(WriteOps o, size_t p) { /* port p's tilt, weighed by its k
     return o.key ? simplex_weighed(t, at(o.weight)[at(o.key)[p]]) : t;
 }
 
-/* Each port's drive: its flow met by itself (its top half squared), or alone; with a tilt, their sum and the most tilt. */
+/* Each port's drive: its flow met by itself (its top half squared); with a tilt, their sum and the most tilt. */
 KERNEL simplex_write_drive(WriteOps o) {
     size_t p = thread_index();
     if (p >= o.n_ports) return;
     size_t f = at(o.flow)[p], h = f >> (SPAN_PLACES >> 1 >> 1), d;
-    if (o.alone) d = f;
-    else if (ckd_mul(&d, h, h)) CARD_STOP();
+    if (ckd_mul(&d, h, h)) CARD_STOP();
     at(o.drive)[p] = d;
     if (o.tilt || o.key) ADD(&at(o.red)[0], d), __atomic_fetch_max(&at(o.red)[1], tilt_of(o, p), __ATOMIC_RELAXED);
 }

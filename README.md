@@ -14,17 +14,16 @@ sale.
 This section is the one place the state is kept; it is rewritten in place.
 
 - **The machine is one medium**, [`src/simplex`](src/simplex/simplex.h), with its equations on [the concept page](docs/THE_LAW.md).
-  Contexts are vertices of a complex that grows by one face a symbol heard; each vertex counts what followed it, and shallower
+  Contexts are vertices of a complex that grows a face a symbol heard; each vertex counts what followed it, and shallower
   vertices count the distinct deeper contexts a symbol came through (counts of counts); a pulse of 2^32 runs from the deepest
   context to the ground, each junction holding what its tube has learned, and the ports hold all that entered. Twin: interpolated
   Kneser-Ney over unbounded contexts, in integers. A pure-integer reference derives its test lines first and the C prints them.
 - **On web prose** (mixed case: answers, articles, papers), one core, bits a letter beside PPMd of order 32, xz and zstd: 32 MB
-  1.917 (1.934, 2.142, 2.188) in 2 minutes, two levels 1.895 in 8 minutes and 2.6 GB; 128 MB 1.802 (1.822, 2.044, 2.076), two
+  1.917 (1.934, 2.142, 2.188) in 2 minutes, two levels 1.895 in 8 minutes, 2.6 GB; 128 MB 1.802 (1.822, 2.044, 2.076), two
   levels 1.784 in 54 minutes and 8 GB; 256 MB 1.750 (1.783, 2.024, 2.041) in 21 minutes and 7 GB.
 - **Tubes.** When the world's symbol comes, its flow returns along the junctions it came through and credits each class of junction
-  with what it gave against what reached it: the first part of the theory in the medium that its twin lacks. Classes split also by
-  depth and by the top successor's count take 0.8% off the bits at 32 MB; a tube of each junction's own costs bits, as a junction is
-  crossed too seldom to learn alone.
+  with what it gave against what reached it, the part of the theory its twin lacks. Classes split also by depth and by the top
+  successor's count take 0.8% off the bits at 32 MB; a tube of each junction's own is crossed too seldom to learn alone.
 - **Her writes** are words in runs of a clause. One carried remainder serves every mouth, and which mouth fires is a division of it
   keeping quotient and remainder: hearing pushes the world's places into it, writing draws them back, one map crossed two ways,
   exactly. After 256 MB of web prose, given " said ": "that he would
@@ -43,16 +42,15 @@ This section is the one place the state is kept; it is rewritten in place.
   hundred words to the next 0.37 and "you" 0.30 (the world 0.46, 0.41; one count more each class, 0.31, 0.22).
 - **Levels** ([`src/holarchy`](src/holarchy/holarchy.h)). A unit ends where its level's certainty halves, and a medium above hears
   units as symbols. On text she has not heard the units are words and morphemes: "|re|ason|ing |is |re|lation|al". Writing from the
-  level above (twin: word-level Kneser-Ney over Harris's units) is no better than the letters alone; weighing each unit by what
-  the letters expect of its first letter, a space doubled between words falls from 167 to 3 in 100,000 letters (the world 4). **Stretches** of the units each level above the bottom last heard (4, 16, 64, ...) are junctions whose tubes
+  level above (twin: word-level Kneser-Ney over Harris's units) is no better than the letters alone; weighed by what the
+  letters expect of each unit's first letter, doubled spaces fall from 167 to 3 in 100,000 letters (the world 4). **Stretches** of the units each level above the bottom last heard (4, 16, 64, ...) are junctions whose tubes
   learn their weight: level 1 spends 4.0% fewer bits on units it knew at 32 MB. They hold what she heard, not her unlearned writes;
   over places each place keeps its own, grown while some place has heard two.
   Level 1 **lends down** what it last heard, each stretch a junction of the letters, its units that begin the run she is hearing
   lent as the letters that would come next: two levels take 1.2% fewer bits than one at 32 MB (1.895 against 1.917 a letter).
-  A stretch that holds no more units than the stretch below it is the same units and is not lent. After a new start every
-  stretch held the prompt's few units, the same evidence once a stretch, and a place that had heard a long stretch has
-  more of them: on 12.1 MB heard at one place her passages held 4.9 words in 100 that she never heard and with the rule
-  0.8, doubled words 1.4 and 0.5, and what she spends hearing is the same to the millibit.
+  A stretch that holds no more units than the stretch below it is the same units and is not lent (on 12.1 MB her words never
+  heard fell from 4.9 to 0.8 in 100, doubled words 1.4 to 0.5). Traced letter by letter (`trace=`), they lend nothing at a
+  unit's first letter, whose cut is not yet known, and after "Bob thanked Al" give "i" 4% of the wave.
 - **Fusion** (gluing contexts with one future) glues "th" and "wh" on a small world; on the stream it costs 9 to 17 points.
 - **The card** holds the face sweep, the hold's growth, her writing and her hearing at every level. Growing, every count, square,
   test and score of every stretch at every length is a lane. Writing, every port's share is a lane: at 32 MB 100,000 letters take
@@ -78,11 +76,11 @@ This section is the one place the state is kept; it is rewritten in place.
   band, 437 figures holding it and the ground the finer bands, a finer band read beside the neighbours' coarse places, and
   name 376 of 500 kept back as black and white does (371 with each band's neighbours alone), in 49 MB of counts for every
   figure where one cell of sixteen kinds held 411 MB a figure. Held by the figures too, the finer bands founded a figure on
-  every digit's noise (341). Drawn through her one wave her grey digits were thin, 93 pixels inked in 1,000 (the rings
-  alone 190, the world 179). The figure she holds for a turn she says is hers to fix, and its share now holds the whole wave
-  as she draws: grey inks 123, draws 121 of 160 as asked (115) and names 386 (376); black and white inks 133, draws 118 and
-  names 379 (130, 118, 376). Her mouth thins her, meeting each flow by itself where the rings deal by share: by each flow
-  alone she inks 189, but draws 106 of 160 as asked and names 353. A whole turn is scored on the card at its carry, a lane a figure, and the card writes the same squares
+  every digit's noise (341). The figure she holds for a turn she says is hers to fix, and its share holds the whole wave as
+  she draws. Her mouth met each grey's flow by itself, so ink spread over fifteen greys lost to nought (123 inked in 1,000,
+  the world 179); it now draws a pixel a band at a time, nought or not and then the Gray bands: 186 and 179 over two
+  samples, drawn as asked 128 of 160 and 112 of 150 (121, 113), named 376 and 370 (386, 370: naming moves 16 between
+  samples). Black and white is one band and does not move: 133 inked, 118 drawn, 379 named. A whole turn is scored on the card at its carry, a lane a figure, and the card writes the same squares
   as the processor standing in for it (2,000 digits heard and 256 written in 11 seconds; 32 standing in). On all 60,000 digits, in 12 minutes on
   the card: the same rings, 2,139 figures (342 holding one square), 0.159 bits a pixel against 0.196 without figures, and her
   squares a median of 47 pixels from the nearest heard (the world's own 34). The card waits on one square at a time; many
@@ -274,9 +272,10 @@ This section is the one place the state is kept; it is rewritten in place.
   reads are needed and are not enough: four times they passed what the ear did not, and a read of bare tones I leaned on
   finds them in the world's own speech from 1 to 31 frames in 100 by the speaker. No word is claimed; this form has not
   been heard. On the 3,000 spoken digits after the thirty minutes, a table per name of her 32 ms kinds by place names 171
-  of 300 held back (MFCC with time warping, 97 of 100). Cut where the line's certainty halves, every 2 to 3 ms, the
-  stretches' bores name at most 144, the units her levels cut over them (12 and 80 ms) 155 and 171, and less each voice's
-  mean, fewer. Twin: a mixed-excitation linear-predictive vocoder with a speaker state and a context model over its codes.
+  of 300 held back (MFCC with time warping, 97 of 100). Cut where the line's certainty halves, every 2 to 3 ms, with no more
+  reflections than a quarter of a stretch, its bores name 146 by table and 150 nearest; with the voice's line run over the
+  samples first, 144 and 158, and of three speakers never heard (500 takes each) 137, 113, 304 against 126, 136, 298. Units
+  her levels cut over them name 155 and 171. Twin: a mixed-excitation linear-predictive vocoder with a speaker state and a context model over its codes.
 - **Kinds** ([`src/kind`](src/kind/kind.h)). She had no nearness between contexts: after "the alpha sat", "the beta sat"
   (20 times each) and "the alpha jumps" (5) she gives "jumps" none in 1,000 after "the beta ". (Interior modes, each context
   joining the mode whose futures agree with its own, gave it 31 and nothing on real text, so they are not in the medium.) A

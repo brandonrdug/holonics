@@ -2,6 +2,7 @@
 #include "simplex/simplex.h"
 
 #include <stdlib.h>
+#include <stdbit.h>
 #include <string.h>
 
 /* ---- the dealer: n counts to k exits one at a time, each to the exit most owed (sigma-delta herding, Bresenham's line) ---------- */
@@ -79,9 +80,7 @@ static size_t product(size_t a, size_t b, const char *what) {
 
 static Tally *tally_at(Simplex *s, size_t depth) {
     if (depth >= s->tally_len) {
-        size_t old = s->tally_cap;
-        s->tally = room_for(s->tally, &s->tally_cap, depth + 1, sizeof *s->tally);
-        if (s->tally_cap > old) memset(s->tally + old, 0, (s->tally_cap - old) * sizeof *s->tally);
+        s->tally = nought_for(s->tally, &s->tally_cap, depth + 1, sizeof *s->tally);
         s->tally_len = depth + 1;
     }
     return &s->tally[depth];
@@ -212,16 +211,12 @@ static size_t places_of(size_t n) {
 
 static Tube *tube_cell(Simplex *s, size_t w, size_t t) { /* the tube at row w, successors t, made if new */
     if (w >= s->tube_len) {
-        size_t old = s->tube_cap;
-        s->tube = room_for(s->tube, &s->tube_cap, w + 1, sizeof *s->tube);
-        if (s->tube_cap > old) memset(s->tube + old, 0, (s->tube_cap - old) * sizeof *s->tube);
+        s->tube = nought_for(s->tube, &s->tube_cap, w + 1, sizeof *s->tube);
         s->tube_len = w + 1;
     }
     TubeRow *r = &s->tube[w];
     if (t >= r->len) {
-        size_t old = r->cap;
-        r->at = room_for(r->at, &r->cap, t + 1, sizeof *r->at);
-        if (r->cap > old) memset(r->at + old, 0, (r->cap - old) * sizeof *r->at);
+        r->at = nought_for(r->at, &r->cap, t + 1, sizeof *r->at);
         r->len = t + 1;
     }
     return &r->at[t];
@@ -413,7 +408,7 @@ static void laid_free(Simplex *s);
 
 void simplex_free(Simplex *s) {
     laid_free(s), card_release_bufs(s), writes_free(s);
-    free(s->port_sym), free(s->port_v), free(s->port_of);
+    free(s->port_sym), free(s->port_v), free(s->port_of), free(s->band_key), free(s->band_w), free(s->by_mass), free(s->by_mark);
     records_free(&s->vx), blocks_free(&s->ex), blocks_free(&s->fx);
     free(s->merged), free(s->u0_head), free(s->v_wave), free(s->prev_wave);
     free(s->ground_sums);
@@ -972,7 +967,27 @@ static size_t stretch_place(const Simplex *s) { return s->chain_len - 1; } /* th
 /* ---- what the level above lends ----------------------------------------------------------------------------------------- */
 
 static void lent_tubes_laid(Simplex *s, size_t n);
-static void lend_laid(Simplex *s, size_t j, const size_t *port, const size_t *mass, size_t n);
+static size_t *lend_laid(Simplex *s, size_t j, const size_t *port, const size_t *mass, size_t n);
+
+/* Masses on ports, a port once with its masses summed, in the ports' order, into out_p and out_m; returns how many. Each mass is
+ * added at its port in the medium's room and the port marked, a binary place a port; the marks are read off in order, and the
+ * room is left nought. No pair is sorted: what is touched is read where it lies. */
+static size_t by_port(Simplex *s, const size_t *port, const size_t *mass, size_t n, size_t *out_p, size_t *out_m) {
+    size_t np = s->n_ports + 1, words = np / SPAN_PLACES + 1, m = 0;
+    s->by_mass = nought_for(s->by_mass, &s->by_mass_cap, np, sizeof *s->by_mass);
+    s->by_mark = nought_for(s->by_mark, &s->by_mark_cap, words, sizeof *s->by_mark);
+    for (size_t i = 0; i < n; i++)
+        if (mass[i]) {
+            s->by_mark[port[i] / SPAN_PLACES] |= (span)1 << (port[i] % SPAN_PLACES);
+            s->by_mass[port[i]] = sum(s->by_mass[port[i]], mass[i], "a port's mass");
+        }
+    for (size_t w = 0; w < words; w++)
+        for (; s->by_mark[w]; s->by_mark[w] &= s->by_mark[w] - 1) {
+            size_t p = w * SPAN_PLACES + stdc_trailing_zeros(s->by_mark[w]);
+            out_p[m] = p, out_m[m++] = s->by_mass[p], s->by_mass[p] = 0;
+        }
+    return m;
+}
 
 void simplex_lend(Simplex *s, size_t j, const size_t *port, const size_t *mass, size_t n) {
     if (j >= s->n_lent_tubes) {
@@ -984,7 +999,7 @@ void simplex_lend(Simplex *s, size_t j, const size_t *port, const size_t *mass, 
         }
     }
     if (s->laid.card) {
-        lend_laid(s, j, port, mass, n);
+        (void)lend_laid(s, j, port, mass, n);
         return;
     }
     meet_tubes(s);
@@ -994,21 +1009,19 @@ void simplex_lend(Simplex *s, size_t j, const size_t *port, const size_t *mass, 
     l->port = room_for(l->port, &c, n + 1, sizeof *l->port);
     l->mass = room_for(l->mass, &c2, n + 1, sizeof *l->mass);
     l->before = room_for(l->before, &l->cap, n + 1, sizeof *l->before);
-    l->len = 0, l->total = 0;
-    for (size_t i = 0; i < n; i++) { /* in the ports' order, as every junction deals them */
-        if (!mass[i]) continue;
-        size_t at = l->len++;
-        for (; at && l->port[at - 1] > port[i]; at--) l->port[at] = l->port[at - 1], l->mass[at] = l->mass[at - 1];
-        l->port[at] = port[i], l->mass[at] = mass[i];
-    }
+    l->total = 0, l->len = by_port(s, port, mass, n, l->port, l->mass); /* in the ports' order, as every junction deals them */
     for (size_t i = 0; i < l->len; i++) l->before[i] = l->total, l->total = sum(l->total, l->mass[i], "a lent mass");
     l->before[l->len] = l->total;
 }
 
 void simplex_lend_share(Simplex *s, size_t j, const size_t *port, const size_t *mass, size_t n) {
-    if (s->laid.card) refuse("a share lent while the medium is laid on the card");
-    simplex_lend(s, j, port, mass, n);
-    s->lent[j].claims = true;
+    if (!s->laid.card) {
+        simplex_lend(s, j, port, mass, n), s->lent[j].claims = true;
+        return;
+    }
+    simplex_lend(s, j, NULL, NULL, 0); /* its tube, laid */
+    size_t *r = lend_laid(s, j, port, mass, n);
+    if (r) r[J_CLAIMS] = 1;
 }
 
 void simplex_hold_whole(Simplex *s, size_t j) { s->lent[j].whole = true, s->lent[j].least = 0; }
@@ -1031,6 +1044,8 @@ static size_t lent_share(const Lent *l, size_t p) {
     Deal d = {l->held, 1, 0, l->total, l->shift};
     return dealt(&d, l->before[i] + l->mass[i]) - dealt(&d, l->before[i]);
 }
+
+size_t simplex_lent_gives(const Simplex *s, size_t j, size_t p) { return j < s->n_lent ? lent_share(&s->lent[j], p) : 0; }
 
 static size_t lents_give(const Simplex *s, size_t p) {
     size_t f = 0;
@@ -1542,11 +1557,11 @@ static void lent_tubes_laid(Simplex *s, size_t n) {
 }
 
 /* A junction lent to the place she is at, for the next moment: its ports in their order and their running masses. */
-static void lend_laid(Simplex *s, size_t j, const size_t *port, const size_t *mass, size_t n) {
+static size_t *lend_laid(Simplex *s, size_t j, const size_t *port, const size_t *mass, size_t n) { /* its record, or none */
     Laid *L = &s->laid;
     size_t len = 0, total = 0;
     for (size_t i = 0; i < n; i++) len += mass[i] != 0;
-    if (!len) return;
+    if (!len) return NULL;
     L->lend = room_for(L->lend, &L->lend_cap, product(L->n_lend + 1, J_WORDS, "what is lent"), sizeof *L->lend);
     L->lend_w = room_for(L->lend_w, &L->lend_w_cap, sum(L->n_lend_w, (len << 1) + 1, "what is lent"), sizeof *L->lend_w);
     size_t at = L->n_lend++, *pw = L->lend_w + L->n_lend_w, *mw = pw + len, k = 0;
@@ -1568,6 +1583,7 @@ static void lend_laid(Simplex *s, size_t j, const size_t *port, const size_t *ma
     }
     mw[len] = total, r[J_TOTAL] = total;
     L->n_lend_w += (len << 1) + 1;
+    return r;
 }
 
 /* A telling for the place she is at, for the next moment on the card: its tilts a port each as a row, kept once however many places
@@ -2416,7 +2432,7 @@ static void flow_on_card(Simplex *s, WriteOps *o) {
                     .ground_len = vf(s, s->ground, V_EDGE_LEN), .g_held = g_held, .g_total = g_total, .g_shift = g_shift,
                     .stretch_run = w->stretch_run, .stride = w->ports, .stretch_len = w->stretch_len,
                     .stretch_deal = w->stretch_deal, .n_stretch = ns, .base = wave / np, .rest = wave % np, .sp_port = w->sp_port,
-                    .sp_flow = w->sp_flow, .n_sp = w->n_sp, .alone = s->alone, .blocks = w->blocks, .red = w->red};
+                    .sp_flow = w->sp_flow, .n_sp = w->n_sp, .blocks = w->blocks, .red = w->red};
     writes_launch(s, "simplex_write_flow", np, o);
     if (w->n_sp) writes_launch(s, "simplex_write_add", w->n_sp, o);
 }
@@ -2466,6 +2482,34 @@ void simplex_weigh(Simplex *s, const size_t *key, size_t n, const size_t *weight
     s->weigh_key = key, s->n_weigh = key ? n : 0, s->weight = key ? weight : NULL, s->n_weight = key ? k : 0;
 }
 
+static size_t band_part(size_t d, size_t a, size_t b) { /* d a / (a + b), a and b squares of flows */
+    size_t t = a + b, z;
+    if (!a) return 0;
+    while (ckd_mul(&z, d, a)) a >>= 1, t >>= 1;
+    return z / t;
+}
+
+/* Each kind's weight on the mouth as she writes, from f, the kinds' flows (simplex.h, the mouth by bands). */
+static void band_weigh(Simplex *s, const size_t *f) {
+    size_t K = s->banded, B = 0, np = s->n_ports, half = SPAN_PLACES >> 1 >> 1, met = 0, banded = 0;
+    while ((size_t)1 << B < K) B++;
+    size_t leaves = (size_t)1 << B, *F = nought(leaves << 1, sizeof *F); /* the inked kinds' flows by their Gray code's bands */
+    s->band_key = room_for(s->band_key, &s->band_cap, (np > K ? np : K) + 1, sizeof *s->band_key);
+    s->band_w = resized(s->band_w, s->band_cap, sizeof *s->band_w);
+    for (size_t x = 1; x < K; x++) F[leaves + (x ^ (x >> 1))] = f[x] >> half;
+    for (size_t n = leaves; n-- > 1;) F[n] = F[n << 1] + F[(n << 1) + 1];
+    for (size_t x = 0; x < K; x++) { /* nought's own side its square; an inked kind's the ink's square, down its bands */
+        size_t fx = f[x] >> half, g = leaves + (x ^ (x >> 1)), d = x ? F[1] * F[1] : fx * fx;
+        for (size_t at = B; x && at-- > 0;) d = band_part(d, F[g >> at] * F[g >> at], F[(g >> at) ^ 1] * F[(g >> at) ^ 1]);
+        s->band_w[x + 1] = fx ? (d << half) / (fx * fx) : 0, met += fx * fx, banded += d;
+    }
+    s->band_w[0] = (size_t)1 << half; /* the kinds together drive as their flows met by themselves: only how they share it moves */
+    for (size_t x = 0; x < K && banded; x++) s->band_w[x + 1] = product(s->band_w[x + 1], met, "a kind's weight") / banded;
+    for (size_t p = 0; p < np; p++) s->band_key[p] = s->port_sym[p] < K ? s->port_sym[p] + 1 : 0;
+    simplex_weigh(s, s->band_key, np, s->band_w, K + 1);
+    free(F);
+}
+
 static size_t weighed(const Simplex *s, const size_t *tilt, size_t p) { /* port p's tilt, weighed by its key's weight, to 2^-16 */
     size_t t = tilt ? tilt[p] : (size_t)1 << (SPAN_PLACES >> 1 >> 1);
     if (!s->weight) return t;
@@ -2480,18 +2524,27 @@ size_t simplex_write(Simplex *s, const size_t *tilt, size_t from, size_t to) {
     WriteOps o = {0};
     if (card) flow_on_card(s, &o);
     else simplex_flow(s);
-    size_t *cand = nought(s->chain_len ? s->chain_len : 1, sizeof *cand), *cf = nought(s->chain_len ? s->chain_len : 1, sizeof *cf), nc = 0;
+    if (!card && s->traced) s->traced(s->trace_self, s);
+    size_t room = s->chain_len + s->banded + 1, *cand = nought(room, sizeof *cand), *cf = nought(room, sizeof *cf), nc = 0, nk = 0;
     for (size_t i = 0; i < s->chain_len; i++) { /* what she would have said: of the ports each active context holds most counts for */
         size_t v = s->chain[i];
         if (vf(s, v, V_N)) cand[nc++] = top_port(s, v);
     }
-    if (card && nc) {
-        card_room(w->card, &w->gather, &w->gathered, &w->gathers, nc);
-        card_put(w->card, w->gather, cand, nc * sizeof *cand);
-        o.gather = w->gather, o.gathered = w->gathered, o.n_gather = nc, writes_launch(s, "simplex_write_gather", nc, &o);
-        card_get(w->card, cf, w->gathered, nc * sizeof *cf);
+    for (size_t x = 0; x < s->banded; x++) /* and the kinds drawn by bands, gathered with them */
+        if (x < s->port_of_len && s->port_of[x] != NONE) cand[nc + nk++] = s->port_of[x];
+    if (card && nc + nk) {
+        card_room(w->card, &w->gather, &w->gathered, &w->gathers, nc + nk);
+        card_put(w->card, w->gather, cand, (nc + nk) * sizeof *cand);
+        o.gather = w->gather, o.gathered = w->gathered, o.n_gather = nc + nk, writes_launch(s, "simplex_write_gather", nc + nk, &o);
+        card_get(w->card, cf, w->gathered, (nc + nk) * sizeof *cf);
     } else
-        for (size_t i = 0; i < nc; i++) cf[i] = s->flow[cand[i]];
+        for (size_t i = 0; i < nc + nk; i++) cf[i] = s->flow[cand[i]];
+    if (s->banded) {
+        size_t *kf = nought(s->banded, sizeof *kf);
+        for (size_t x = 0, i = nc; x < s->banded; x++)
+            if (x < s->port_of_len && s->port_of[x] != NONE) kf[x] = cf[i++];
+        band_weigh(s, kf), free(kf);
+    }
     for (size_t i = 0; i < nc; i++)
         if (best_p == NONE || cf[i] > best_f || (cf[i] == best_f && cand[i] < best_p)) best_p = cand[i], best_f = cf[i];
     s->most_flow = best_p != NONE ? best_f : 0;
@@ -2525,8 +2578,7 @@ size_t simplex_write(Simplex *s, const size_t *tilt, size_t from, size_t to) {
     size_t *drive = nought(np, sizeof *drive), all_d = 0, top_r = 0;
     for (size_t p = 0; p < np; p++) {
         size_t f = s->flow[p] >> (SPAN_PLACES >> 1 >> 1);
-        if (s->alone) drive[p] = s->flow[p];
-        else if (ckd_mul(&drive[p], f, f)) refuse("a drive");
+        if (ckd_mul(&drive[p], f, f)) refuse("a drive");
         if (!tilt && !s->weight) continue;
         all_d = sum(all_d, drive[p], "the drives");
         if (weighed(s, tilt, p) > top_r) top_r = weighed(s, tilt, p);
@@ -2684,31 +2736,13 @@ size_t simplex_most(Simplex *s) {
 }
 
 /* (port, share) pairs put in the ports' order: a heap, the pair of the greatest port sifted to the end each time. */
-static void pair_sift(size_t *pair, size_t at, size_t n) {
-    for (size_t kid; (kid = (at << 1) + 1) < n; at = kid) {
-        if (kid + 1 < n && pair[(kid + 1) << 1] > pair[kid << 1]) kid++;
-        if (pair[at << 1] >= pair[kid << 1]) return;
-        size_t p = pair[at << 1], f = pair[(at << 1) + 1];
-        pair[at << 1] = pair[kid << 1], pair[(at << 1) + 1] = pair[(kid << 1) + 1], pair[kid << 1] = p, pair[(kid << 1) + 1] = f;
-    }
-}
-
-static void pairs_in_order(size_t *pair, size_t n) {
-    for (size_t at = n >> 1; at-- > 0;) pair_sift(pair, at, n);
-    for (size_t end = n; end-- > 1;) {
-        size_t p = pair[0], f = pair[1];
-        pair[0] = pair[end << 1], pair[1] = pair[(end << 1) + 1], pair[end << 1] = p, pair[(end << 1) + 1] = f;
-        pair_sift(pair, 0, end);
-    }
-}
-
 size_t simplex_expected(Simplex *s, const size_t **port, const size_t **share) {
     if (s->laid.card) refuse("what the contexts expect, asked while the medium is laid on the card");
     size_t wave = s->wave, n = 0, room = 0;
     make_chain(s);
     for (size_t i = 0; i < s->chain_len; i++) room += vf(s, s->chain[i], V_EDGE_LEN);
     for (size_t j = 0; j < s->n_lent; j++) room += s->lent[j].len;
-    s->expected = room_for(s->expected, &s->expected_cap, (room << 1 << 1) + 1, sizeof *s->expected);
+    s->expected = room_for(s->expected, &s->expected_cap, (room << 1 << 1) + room + 1, sizeof *s->expected);
     size_t *pair = s->expected + (room << 1); /* each share's (port, share) as the wave meets it; then a port once, in order */
     for (size_t i = 0; i < s->chain_len; i++) {
         size_t v = s->chain[i];
@@ -2733,12 +2767,9 @@ size_t simplex_expected(Simplex *s, const size_t **port, const size_t **share) {
         }
         wave -= done;
     }
-    pairs_in_order(pair, n);
-    size_t *p = s->expected, *f = p + room, m = 0;
-    for (size_t i = 0; i < n; i++) {
-        if (m && p[m - 1] == pair[i << 1]) f[m - 1] = sum(f[m - 1], pair[(i << 1) + 1], "a port's flow");
-        else p[m] = pair[i << 1], f[m++] = pair[(i << 1) + 1];
-    }
+    size_t *p = s->expected, *f = p + room, *pp = pair + (room << 1), m = 0;
+    for (size_t i = 0; i < n; i++) pp[i] = pair[(i << 1) + 1], pair[i] = pair[i << 1]; /* the ports, then their parts */
+    m = by_port(s, pair, pp, n, p, f);
     *port = p, *share = f;
     return m;
 }

@@ -337,6 +337,12 @@ static Layout layout_of(const size_t *width, size_t none) {
     return l;
 }
 
+void *nought_for(void *p, size_t *cap, size_t need, size_t size) {
+    size_t was = *cap;
+    p = room_for(p, cap, need, size);
+    return memset((char *)p + was * size, 0, (*cap - was) * size), p;
+}
+
 Records records_of(size_t fields, size_t none) {
     size_t width[SHAPE_FIELDS] = {0};
     for (size_t f = 0; f < fields; f++) width[f] = 1;
