@@ -964,20 +964,19 @@ static size_t wires_expect(Holarchy *h, size_t *u, size_t *f, size_t n) {
     const Kinds *K = &h->kinds;
     const Simplex *m = &K->path;
     if (w->rest == NONE || !n) return n;
-    for (size_t port = 0; port < m->n_ports; port++) {
-        size_t k = m->port_sym[port], whole = 0, any = 0;
-        if (!m->flow[port] || k >= w->kinds_cap) continue;
-        for (size_t e = 0; e < w->n_kept; e++) {
-            const size_t *x = w->kept + e * WIRE;
-            if (x[0] == k && x[1] == w->cur_n[k] && x[1 + 1] < w->prev_n[k]) whole += hold_product(x[1 + 1 + 1], RATE_ONE, "a wire's share") / x[1 + 1 + 1 + 1], any++;
+    for (size_t e = 0, next; e < w->n_kept; e = next) { /* the kept wires a kind at a time */
+        size_t k = w->kept[e * WIRE], whole = 0, any = 0, port = k < m->port_of_len ? m->port_of[k] : NONE;
+        for (next = e; next < w->n_kept && w->kept[next * WIRE] == k; next++) {
+            const size_t *x = w->kept + next * WIRE;
+            if (x[1] == w->cur_n[k] && x[1 + 1] < w->prev_n[k]) whole += hold_product(x[1 + 1 + 1], RATE_ONE, "a wire's share") / x[1 + 1 + 1 + 1], any++;
         }
-        if (!any) continue;
+        if (!any || port == NONE || !m->flow[port]) continue;
         size_t scale = whole > RATE_ONE ? whole : RATE_ONE;
         for (size_t q = 0; q < n; q++)
             if (kinds_of(K, u[q]) == k) f[q] = hold_product(f[q], scale - whole, "a member's share") / scale;
-        for (size_t e = 0; e < w->n_kept; e++) {
-            const size_t *x = w->kept + e * WIRE;
-            if (x[0] != k || x[1] != w->cur_n[k] || x[1 + 1] >= w->prev_n[k]) continue;
+        for (size_t c = e; c < next; c++) {
+            const size_t *x = w->kept + c * WIRE;
+            if (x[1] != w->cur_n[k] || x[1 + 1] >= w->prev_n[k]) continue;
             size_t v = prev_of(w, k, x[1 + 1]), add = hold_product(m->flow[port], hold_product(x[1 + 1 + 1], RATE_ONE, "a wire's share") / x[1 + 1 + 1 + 1], "a wire's share") / scale, q = 0;
             while (q < n && u[q] != v) q++;
             if (q == n) u[n] = v, f[n++] = 0;
