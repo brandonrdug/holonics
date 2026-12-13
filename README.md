@@ -221,14 +221,17 @@ This section is the one place the state is kept; it is rewritten in place.
   0.6% fewer bits than she does (her lendings as built are worth 1.5% over none). Her contexts' own junctions multiplied
   the same way take 0.6% fewer. Twin: the logistic mixing of PAQ7 and after.
 - **What a passage keeps, by class** (`passage`, [`holarchy.h`](src/holarchy/holarchy.h)). In place of the lendings, each
-  unit said at her place since the prompt stands in a class, the shortest stretch (4, 16, 64, ...) holding its last saying
+  unit said at her place since the prompt stands in a class, the shortest stretch (1, 4, 16, ...) holding its last saying
   and the places of her count, with a rate: how often a unit standing in it came back a moment, over the moments units stood
   in it, counted as she hears. Classes whose returns level 1 believes less than the ground are lent as a share by their
-  rates, the rest told as a tilt; as she says, whether the unit begun is a standing one is dealt by its share, unsquared,
-  and the unit spelled inside that side. Heard as one place, 32 MB take 1.772 bits a letter in the last tenth against the
-  lendings' 1.816, in 1.4 times the time. In four samples of her writing the words the world says one to three times come
-  back within a hundred words 23 to 41 times in 1,000 (lendings 6 to 14, the world 217 to 258), words doubled 8 or 9 in
-  1,000 (2 to 4, the world 1): her units are pieces of words, and a rare word's pieces come back by their own classes.
+  rates, the rest told as a tilt. A unit's first letter is told too: the run so far is whole as often as units ended there,
+  and as often a unit begun is told; as she says, whether it is a standing one is dealt as it was told, and the unit spelled
+  inside that side. Heard as one place, 32 MB take 1.773 bits a letter in the last tenth against the lendings' 1.816. In
+  four samples of her writing the words the world says one to three times come back within a hundred words 139 to 372 times
+  in 1,000 (with the first letter untold 23 to 41, the world 217 to 258), but 55 to 257 of them stay when her words are
+  reordered (the world 11): most of the rise is a narrow set of words said throughout, and the passage's own part, 84 to
+  121, is half the world's. Words doubled 13 to 15 in 1,000 (the world 1; with the unit just said in the stretch of four,
+  33 to 40).
 - **Level 1 lends down what it expects** ([`simplex_expected`](src/simplex/simplex.h)): the units its contexts give as much
   as one part in 2^8 of its wave, each with its share, lent to the letters as her last units are. Heard so as one place
   on one core, 32 MB take 0.20% fewer bits a letter, 0.4% in the first third and next to nothing in the last, at two

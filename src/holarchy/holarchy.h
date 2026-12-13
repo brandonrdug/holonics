@@ -116,17 +116,18 @@ typedef struct {
 } Saying;
 
 /* What a passage keeps (`passage`): in place of the lendings, the units said at her place since the prompt, each standing in a
- * class: the shortest of the stretches 4, 16, 64, ... (as many as the lendings have) that holds its last saying, and the binary
+ * class: the shortest of the stretches 1, 4, 16, ... (as many as the lendings have) that holds its last saying, and the binary
  * places of her count of it. A class's rate is how often a unit standing in it came back at the next moment over the moments
  * units stood in it, counted as she hears and read each time what she has heard at her place doubles (a class that has stood
  * fewer moments than the places of what she has heard, squared, reads its rarer neighbour's). Its form is found as she hears:
  * a summand where level 1's belief in its units as they return is below the ground's share of them (the unit before does not
  * know them, so a product would count its doubt), a factor otherwise. Summands are lent to her letters as a share, each
  * standing unit by its rate, held as the chance that the unit being heard is a returning one; factors are told as a tilt, a
- * unit's rate over its share of the ground. As she says, whether the unit begun is a standing one is dealt by its share as it
- * is (a rate is not squared), and the unit is then spelled inside that side, told whole; the unit she says stands as said,
- * her count of it unmoved. (Spent until she heard again, a standing unit she drew brought rare words back no more often than the
- * lendings.) When she hears again the passage holds what she heard. */
+ * unit's rate over its share of the ground. A unit's first letter is told as often as the run so far is a whole unit. As she
+ * says, whether the unit begun is a standing one is dealt by its share as it was told (a rate is not squared), and the unit is
+ * then spelled inside that side, told whole; the unit she says stands as said, her count of it unmoved. (Spent until she heard
+ * again, a standing unit she drew brought rare words back no more often than the lendings.) When she hears again the passage
+ * holds what she heard. */
 typedef struct {
     size_t *last, *places_at, *class_of, unit_cap; /* by level-0 unit: its last saying at her place (one on: 0 none), the places
                                                     * of her count then, and the class it stands in (NONE: it stands in none) */
@@ -143,6 +144,7 @@ typedef struct {
     bool said;                         /* she has said since she last heard */
     size_t dealt[1 + 1], drawn;        /* as she says: the sides dealt, standing and fresh; the standing units she drew */
     size_t *port, *mass, lend_cap;     /* a share's room: ports and masses */
+    size_t *begins, begins_cap;        /* as she says: by letter, a unit begun with it standing and fresh, to 2^-32 */
 } Kept;
 
 typedef struct {

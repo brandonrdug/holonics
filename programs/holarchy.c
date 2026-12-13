@@ -630,7 +630,7 @@ static void run_free(const char *path, size_t n, size_t levels, size_t count, bo
     }
     if (h.passage && h.kept.pop) /* what a passage keeps: each class's rate a million, and its form (S a share, F a tilt) */
         for (size_t b = 0; b < h.kept.spans; b++) {
-            fprintf(stderr, "kept stretch=%zu:", (size_t)1 << ((b + 1) << 1));
+            fprintf(stderr, "kept stretch=%zu:", (size_t)1 << (b << 1));
             for (size_t r = 1; r <= SPAN_PLACES; r++) {
                 size_t c = b * (SPAN_PLACES + 1) + r;
                 if (!h.kept.stood[c]) continue;
@@ -683,7 +683,7 @@ static void run_passage(void) {
     for (size_t b = 0, any = 0; k->pop && b < k->spans; b++)
         for (size_t r = 1; r <= SPAN_PLACES; r++) {
             size_t c = b * (SPAN_PLACES + 1) + r;
-            if (k->came[c]) printf("%s%zu.%zu:%zu/%zu%s", any++ ? " " : "", (size_t)1 << ((b + 1) << 1), r, k->came[c], k->stood[c], k->below[c] > k->above[c] ? "S" : "F");
+            if (k->came[c]) printf("%s%zu.%zu:%zu/%zu%s", any++ ? " " : "", (size_t)1 << (b << 1), r, k->came[c], k->stood[c], k->below[c] > k->above[c] ? "S" : "F");
         }
     printf("\n");
     const char *prompt[2] = {"i fed my cat. ", "she fed her cat. "};
