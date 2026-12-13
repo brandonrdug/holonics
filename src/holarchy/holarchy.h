@@ -123,9 +123,10 @@ typedef struct {
  * a summand where level 1's belief in its units as they return is below the ground's share of them (the unit before does not
  * know them, so a product would count its doubt), a factor otherwise. Summands are lent to her letters as a share, each
  * standing unit by its rate, held as the chance that the unit being heard is a returning one; factors are told as a tilt, a
- * unit's rate over its share of the ground. A unit's first letter is told as often as the run so far is a whole unit. As she
- * says, whether the unit begun is a standing one is dealt by its share as it was told (a rate is not squared), and the unit is
- * then spelled inside that side, told whole; the unit she says stands as said, her count of it unmoved. (Spent until she heard
+ * unit's rate over its share of the ground; and as often as the run so far is a whole unit, the summands' share of a unit begun.
+ * As she says, whether the unit begun is a standing one is dealt by its share as it is (a rate is not squared), and the unit is
+ * then spelled inside that side, told whole, its first letter the letters' own; the unit she says stands as said, her count of
+ * it unmoved. (Spent until she heard
  * again, a standing unit she drew brought rare words back no more often than the lendings.) When she hears again the passage
  * holds what she heard. */
 typedef struct {

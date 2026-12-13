@@ -549,8 +549,9 @@ static size_t letter_share(const Simplex *m, size_t flow) { /* a flow over the w
  * rates through the next letter over the contexts' chance of the run so far times what is left, and the rates), and as often
  * as the run is whole (its ends over the units through it) the chance that a unit begun is one; then the factor classes told
  * as a tilt. As she says with a side dealt, told whole: standing, the letters toward standing units by their rates and where
- * one ends a unit begun; fresh, each letter by the chance it goes on to no standing unit, and as often as the run is whole a
- * unit begun. A unit begun with a letter: a standing one by the units' rates, or fresh, the letter's chance times what is left. */
+ * one ends the letters' own chance; fresh, each letter by the chance it goes on to no standing unit. A unit begun with a letter,
+ * for the side then dealt: a standing one by the units' rates, or fresh, the letter's chance times what is left. (Told whole by
+ * the rates alone, a unit begun glued pieces into words the world says once, "thas" 159 times in 18,249 words.) */
 static size_t through_of(const Saying *s, size_t sn) { /* the weight of the units that go on from the saying's run sn */
     size_t through = 0;
     const Spelling *a = sn != NONE ? &s->runs.node[sn] : NULL;
@@ -584,23 +585,23 @@ static void passage_tell(Holarchy *h, bool saying) {
         size_t sn = at ? said_node(&P->stand, L, at) : 0, through = through_of(&P->stand, sn);
         size_t own = sn != NONE && at ? said_sums(&P->stand, sn)[SAY_FIELDS + SAY_WEIGHT] : 0;
         if (P->side == 1 && !through && !own) P->side = 1 + 1; /* no standing unit goes on from here: it is fresh */
-        size_t gone = 0, begun = 0; /* the ports' masses going on (P->mass) and begun (P->port), then told by letter */
+        size_t gone = 0; /* the ports' masses, then told by letter */
         P->port = room_for(P->port, &P->lend_cap, m->n_ports + 1, sizeof *P->port), P->mass = resized(P->mass, P->lend_cap, sizeof *P->mass);
         for (size_t p = 0; p < m->n_ports; p++) {
             size_t x = m->port_sym[p], ch = sn != NONE ? runs_find(&P->stand.runs, sn, x) : NONE, w = ch != NONE ? said_sums(&P->stand, ch)[SAY_WEIGHT] : 0;
-            size_t f = letter_share(m, m->flow[p]), b = x < n_sym ? P->begins[x << 1] + P->begins[(x << 1) + 1] : 0;
-            if (P->side == 1) /* the standing units through the run by their weights, and where one ends, a unit begun */
-                P->mass[p] = w + hold_product(own >> Q, b >> Q, "a side");
+            size_t f = letter_share(m, m->flow[p]);
+            if (P->side == 1) /* the standing units through the run by their weights, and where one ends, the letters' own */
+                P->mass[p] = w + hold_product(own >> Q, f >> Q, "a side");
             else { /* fresh: by the chance it goes on to no standing unit */
                 size_t mean = hold_product(rest >> Q, f >> Q, "a letter's chance");
                 P->mass[p] = hold_product(f >> Q, w ? share_of(mean, mean + w) : one, "a side");
             }
-            P->port[p] = b, gone += P->mass[p], begun += b;
+            gone += P->mass[p];
         }
         for (size_t x = 0; x < n_sym; x++) h->told[x] = one;
         for (size_t p = 0, x, f, t; p < m->n_ports; p++) {
             if ((x = m->port_sym[p]) >= n_sym || !(f = letter_share(m, m->flow[p]))) continue;
-            t = ((P->side == 1 ? share_of(P->mass[p], gone) << HOLD_FRACTION : (one - close) * share_of(P->mass[p], gone) + close * share_of(P->port[p], begun)) << HOLD_FRACTION) / f;
+            t = ((share_of(P->mass[p], gone) << HOLD_FRACTION) << HOLD_FRACTION) / f;
             h->told[x] = t < one << HOLD_FRACTION ? t : one << HOLD_FRACTION;
         }
         simplex_tell_whole(m, h->n_knowers << 1 << 1, h->told, n_sym);

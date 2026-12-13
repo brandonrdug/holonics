@@ -319,18 +319,16 @@ class Kept:
             if self.side == 1 and not through and not own:
                 self.side = 2                          # no standing unit goes on from here: it is fresh
             fs = [letter_share(f) for f in flow]
-            if self.side == 1:   # the standing units through the run by their weights, and where one ends, a unit begun
-                mass = [ws.get(x, 0) + (own >> QUARTER) * (sum(self.begins[x]) >> QUARTER) for x in m.port_sym]
-                whole = sum(mass)
-                P = [share16(a, whole) << FRACTION for a in mass]
-            else:                # fresh: each letter by the chance it goes on to no standing unit, or where the run is whole, a
-                go = []          # unit begun
+            if self.side == 1:   # the standing units through the run by their weights, and where one ends, the letters' own
+                mass = [ws.get(x, 0) + (own >> QUARTER) * (f >> QUARTER) for x, f in zip(m.port_sym, fs)]
+            else:                # fresh: each letter by the chance it goes on to no standing unit
+                mass = []
                 for p, x in enumerate(m.port_sym):
                     w, f = ws.get(x, 0), fs[p]
                     mean = (rest >> QUARTER) * (f >> QUARTER)
-                    go.append((f >> QUARTER) * (share16(mean, mean + w) if w else one))
-                gone, begun = sum(go), sum(sum(b) for b in self.begins.values())
-                P = [(one - close) * share16(g, gone) + close * share16(sum(self.begins[x]), begun) for g, x in zip(go, m.port_sym)]
+                    mass.append((f >> QUARTER) * (share16(mean, mean + w) if w else one))
+            whole = sum(mass)
+            P = [share16(a, whole) << FRACTION for a in mass]
             told = {x: min((a << FRACTION) // f, one << FRACTION) for a, f, x in zip(P, fs, m.port_sym) if f}
             m.tell(len(h.knowers) << 2, lambda sym: told.get(sym, one), True)
             return
