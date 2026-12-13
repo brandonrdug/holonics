@@ -5,11 +5,11 @@ rulebook_octets	37816	CLAUDE.md, README.md and, while they stood, AGENTS.md and 
 tools_files	46	tracked files under tools/
 tools_lines	8434	every tracked line under tools/
 guides_octets	233047	docs/ outside docs/atlas
-atlas_rows	4526	lines of docs/atlas/*.tsv
+atlas_rows	4527	lines of docs/atlas/*.tsv
 records_files	2	tracked files under research/records
 research_octets	14545	everything tracked under research/
-lean_lines	767059	lines of lean/**/*.lean
-library_lines	19571	every tracked line under src/, programs/ and reference/, and the Makefile
+lean_lines	767170	lines of lean/**/*.lean
+library_lines	20018	every tracked line under src/, programs/ and reference/, and the Makefile
 library_literals	12	written numbers other than nought and one in src/ (comments and strings aside): sizes come from need or the medium
 library_fixed_words	1	fixed-width word types (u32, u64, uintN_t) named in src/: a number is not a word of bits
 library_signed_types	8	signed types named in src/, unsigned ones aside
