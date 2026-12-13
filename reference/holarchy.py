@@ -150,6 +150,11 @@ def share16(a, b):
     return ((a >> down) << FRACTION) // ((b >> down) or 1)
 
 
+def part_of(a, s, scale):
+    """a·s/scale, s up to a rate's one: a moved down until it holds in half a span, and back up."""
+    down = max(a.bit_length() - PLACES // 2, 0)
+    return ((a >> down) * s // scale) << down
+
 def letter_share(flow):
     """A flow over the wave, to 2^-32."""
     sh = max(flow.bit_length() - PLACES // 2, 0)
@@ -513,17 +518,17 @@ class Wires:
             whole = sum(hit * RATE_ONE // t for _, hit, t in wires)
             scale = max(whole, RATE_ONE)
             for u in [u for u in out if K.of(u) == k]:
-                out[u] = out[u] * (scale - whole) // scale
+                out[u] = part_of(out[u], scale - whole, scale)
             for u, hit, t in wires:
-                out[u] = out.get(u, 0) + flow[port] * (hit * RATE_ONE // t) // scale
+                out[u] = out.get(u, 0) + part_of(flow[port], hit * RATE_ONE // t, scale)
         wires, all_flow = wires_at(plain), sum(flow)
         if wires and all_flow:
             whole = sum(hit * RATE_ONE // t for _, hit, t in wires)
             scale = max(whole, RATE_ONE)
             for u in list(out):
-                out[u] = out[u] * (scale - whole) // scale
+                out[u] = part_of(out[u], scale - whole, scale)
             for u, hit, t in wires:
-                out[u] = out.get(u, 0) + all_flow * (hit * RATE_ONE // t) // scale
+                out[u] = out.get(u, 0) + part_of(all_flow, hit * RATE_ONE // t, scale)
         return {u: f for u, f in out.items() if f}
 
 class Holarchy:

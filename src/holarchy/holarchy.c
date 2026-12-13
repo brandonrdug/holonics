@@ -975,6 +975,11 @@ static void wires_count(Holarchy *h) {
     free(unit_n), free(kind_n);
 }
 
+static size_t part_of(size_t a, size_t s, size_t scale) { /* a·s/scale, s up to a rate's one: a moved down to half a span and back */
+    size_t down = hold_places(a) > SPAN_PLACES >> 1 ? hold_places(a) - (SPAN_PLACES >> 1) : 0;
+    return hold_product(a >> down, s, "a part") / scale << down;
+}
+
 /* The kinds' expectation (n units u with shares f, room for more): the kept wires of every rest whose second place is the next of
  * their kind take their shares of the kind's flow for the units at their first places, its ring members the rest; then the plain
  * ones whose second place is the next of the stretch, their shares of the whole. Returns how many. */
@@ -1004,11 +1009,11 @@ static size_t wires_expect(Holarchy *h, size_t *u, size_t *f, size_t n) {
             if (!any || !flow) continue;
             size_t scale = whole > RATE_ONE ? whole : RATE_ONE;
             for (size_t q = 0; q < n; q++)
-                if (pass || kinds_of(K, u[q]) == k) f[q] = hold_product(f[q], scale - whole, "a member's share") / scale;
+                if (pass || kinds_of(K, u[q]) == k) f[q] = part_of(f[q], scale - whole, scale);
             for (size_t e = 0; e < n_met; e++) {
                 const size_t *y = w->met + (e << 1 << 1);
                 if (y[0] != k) continue;
-                size_t add = hold_product(flow, hold_product(y[1 + 1], RATE_ONE, "a wire's share") / y[1 + 1 + 1], "a wire's share") / scale, q = 0;
+                size_t add = part_of(flow, hold_product(y[1 + 1], RATE_ONE, "a wire's share") / y[1 + 1 + 1], scale), q = 0;
                 while (q < n && u[q] != y[1]) q++;
                 if (q == n) u[n] = y[1], f[n++] = 0;
                 f[q] += add;
