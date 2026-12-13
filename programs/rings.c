@@ -605,6 +605,7 @@ done:
  * credits, and the rings' counts, figures and names. Counts only grow, so a question that leaves it alone taught nothing. */
 static size_t learned(const Simplex *m, const Rings *r) {
     size_t all = m->n_spent >> 1, cp = r->places * r->nodes * BAND, cc = r->places * r->band_contexts * r->nodes * BAND;
+    size_t fp = r->places * ring_held(r->ringed) * BAND, fc = r->places * r->band_contexts * ring_held(r->ringed) * BAND;
     for (size_t v = 0; v < m->n_v; v++) all += field_of(&m->vx, v, V_N);
     for (size_t d = 0; d < m->tube_len; d++)
         for (size_t c = 0; c < m->tube[d].len; c++) all += m->tube[d].at[c].carried + m->tube[d].at[c].missed;
@@ -613,8 +614,8 @@ static size_t learned(const Simplex *m, const Rings *r) {
     for (size_t k = 0; k < m->n_stretch_tubes; k++) all += m->stretch_tubes[k].carried + m->stretch_tubes[k].missed;
     for (size_t i = 0; i < cp; i++) all += r->k_place[i];
     for (size_t i = 0; i < cc; i++) all += r->k_context[i];
-    for (size_t i = 0; i < r->n_figure * cp; i++) all += r->kf_place[i];
-    for (size_t i = 0; i < r->n_figure * cc; i++) all += r->kf_context[i];
+    for (size_t i = 0; i < r->n_figure * fp; i++) all += r->kf_place[i];
+    for (size_t i = 0; i < r->n_figure * fc; i++) all += r->kf_context[i];
     for (size_t c = 0; c < r->n_figure; c++) {
         all += r->figure[c].held + r->figure[c].then;
         for (size_t i = 0; i < r->figure[c].after.len; i++) all += r->figure[c].after.n[i];
@@ -799,8 +800,9 @@ int main(int argc, char **argv) {
         }
         printf("grey kinds=16 bands=%zu rings=", gr.bands);
         for (size_t i = 0; i < gr.n_ring; i++) printf("%s%zu", i ? "," : "", gr.ring[i].period);
-        printf(" figures=%zu names shown right=%zu/16 a figure's counts=%zu (one cell of sixteen kinds: %zu)\n", gr.n_figure, right,
-               gr.places * gr.nodes * BAND + gr.places * gr.band_contexts * gr.nodes * BAND, gr.places * gr.kinds + gr.places * gr.contexts * gr.kinds);
+        printf(" figures=%zu names shown right=%zu/16 the ground's counts=%zu a figure's=%zu (one cell of sixteen kinds: %zu)\n", gr.n_figure, right,
+               gr.places * gr.nodes * BAND + gr.places * gr.band_contexts * gr.nodes * BAND,
+               gr.places * ring_held(gr.ringed) * BAND + gr.places * gr.band_contexts * ring_held(gr.ringed) * BAND, gr.places * gr.kinds + gr.places * gr.contexts * gr.kinds);
         holarchy_free(&gh), rings_free(&gr), simplex_free(&gm), free(greys);
     }
     /* Heard with nothing told or said of it (`unsaid`), as beside the card where a world is heard as many places at once: the

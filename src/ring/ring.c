@@ -125,8 +125,21 @@ static void deal(Rings *r) {
 
 /* ---- the counts on the card ----------------------------------------------------------------------------------------------- */
 
-static size_t by_place_room(const Rings *r) { return r->places * r->nodes * BAND * sizeof(size_t); } /* a figure's, in octets */
+static size_t by_place_room(const Rings *r) { return r->places * r->nodes * BAND * sizeof(size_t); } /* the ground's, in octets */
 static size_t by_context_room(const Rings *r) { return r->places * r->band_contexts * r->nodes * BAND * sizeof(size_t); }
+static size_t fig_place_room(const Rings *r) { return r->places * ring_held(r->ringed) * BAND * sizeof(size_t); } /* a figure's */
+static size_t fig_context_room(const Rings *r) { return r->places * r->band_contexts * ring_held(r->ringed) * BAND * sizeof(size_t); }
+
+/* A figure's one count more for kind y at place p in context k, at the nodes it holds along y's path. */
+static void figure_counted(const Rings *r, size_t *by_place, size_t *by_context, size_t p, size_t k, size_t y) {
+    size_t H = ring_held(r->ringed), BC = r->band_contexts, g = y ^ (y >> 1), n = 0;
+    for (size_t band = r->bands; band-- > 0;) {
+        size_t bit = g >> band & 1, at = ring_held(r->ringed & (((size_t)1 << n) - 1));
+        if (r->ringed >> n & 1)
+            by_place[(p * H + at) * BAND + bit]++, by_context[((p * BC + ring_band_context(k, r->kinds, r->n_ring + 1, band)) * H + at) * BAND + bit]++;
+        n = (n << 1) + 1 + bit;
+    }
+}
 
 /* One count more for kind y at place p in context k, in each band along its path: in a place's cells and a context's. */
 static void counted_in(const Rings *r, size_t *by_place, size_t *by_context, size_t p, size_t k, size_t y) {
@@ -296,18 +309,19 @@ static void close_turn(Rings *r) {
         r->figure[r->n_figure++] = (Figure){.held_at = nought(upper_places(r), sizeof(size_t))};
     }
     for (; r->laid < r->n_figure; r->laid++) { /* its counts laid on the card, at nought */
-        card_hold(r->card, r->on.f_place, (r->laid + 1) * by_place_room(r));
-        nought_at(r, r->on.f_place + r->laid * by_place_room(r), by_place_room(r));
-        card_hold(r->card, r->on.f_context, (r->laid + 1) * by_context_room(r));
-        nought_at(r, r->on.f_context + r->laid * by_context_room(r), by_context_room(r));
+        card_hold(r->card, r->on.f_place, (r->laid + 1) * fig_place_room(r));
+        nought_at(r, r->on.f_place + r->laid * fig_place_room(r), fig_place_room(r));
+        card_hold(r->card, r->on.f_context, (r->laid + 1) * fig_context_room(r));
+        nought_at(r, r->on.f_context + r->laid * fig_context_room(r), fig_context_room(r));
     }
     r->figure[c].held++, r->figure[c].held_at[upper_place(r)]++;
     r->on.chosen = c, r->on.n_figure = r->n_figure;
     r->on.places = r->places, r->on.kinds = r->kinds, r->on.bands = r->bands, r->on.digits = r->n_ring + 1, r->on.band_contexts = r->band_contexts;
+    r->on.ringed = r->ringed;
     launch(r, "ring_count", r->n_turn);
     card_wait(r->card);
     if (r->knows) { /* the same counts on the cores' mirror */
-        size_t cp = by_place_room(r) / sizeof(size_t), cc = by_context_room(r) / sizeof(size_t);
+        size_t cp = fig_place_room(r) / sizeof(size_t), cc = fig_context_room(r) / sizeof(size_t);
         if (r->n_figure > r->kf_cap) {
             size_t cap = room_past(r->n_figure);
             r->kf_place = resized(r->kf_place, hold_product(cap, cp, "the figures' mirror"), sizeof(size_t));
@@ -319,7 +333,7 @@ static void close_turn(Rings *r) {
         for (size_t i = 0; i < r->n_turn; i++) {
             const Met h = r->turn[i];
             counted_in(r, r->k_place, r->k_context, h.place, h.context, h.kind);
-            counted_in(r, r->kf_place + c * cp, r->kf_context + c * cc, h.place, h.context, h.kind);
+            figure_counted(r, r->kf_place + c * cp, r->kf_context + c * cc, h.place, h.context, h.kind);
         }
     }
     r->n_turn = 0;
@@ -336,11 +350,11 @@ static void mixed(Rings *r, size_t *drive) {
     if (r->undealt) deal(r);
     size_t K = r->kinds, F = r->n_figure, p = rings_place(r), k = context(r), least = r->live[(F << 1) + 1], N = r->nodes, BC = r->band_contexts;
     r->q = room_for(r->q, &r->q_cap, (F + 1) * K + N * NODE_ROOM, sizeof *r->q);
-    size_t *pg = r->q + F * K, *room = pg + K, cp = by_place_room(r) / sizeof(size_t), cc = by_context_room(r) / sizeof(size_t);
+    size_t *pg = r->q + F * K, *room = pg + K, cp = fig_place_room(r) / sizeof(size_t), cc = fig_context_room(r) / sizeof(size_t), H = ring_held(r->ringed);
     const size_t *gp = r->k_place + p * N * BAND, *gc = r->k_context + p * BC * N * BAND;
     ring_cell(gp, gc, NULL, NULL, K, r->bands, r->n_ring + 1, k, 0, room, pg, NULL);
     for (size_t f = 0; f < F; f++) {
-        ring_cell(gp, gc, r->kf_place + f * cp + p * N * BAND, r->kf_context + f * cc + p * BC * N * BAND, K, r->bands, r->n_ring + 1, k, r->ringed, room, NULL, r->q + f * K);
+        ring_cell(gp, gc, r->kf_place + f * cp + p * H * BAND, r->kf_context + f * cc + p * BC * H * BAND, K, r->bands, r->n_ring + 1, k, r->ringed, room, NULL, r->q + f * K);
         if (r->live[(f << 1) + 1] < least) least = r->live[(f << 1) + 1];
     }
     for (size_t x = 0; x < K; x++) drive[x] = 0;
@@ -550,18 +564,19 @@ void rings_hear(Rings *r, size_t sym) {
 size_t rings_write(Rings *r, size_t *out) {
     if (!r->n_figure) return 0;
     size_t K = r->kinds, W = sizeof(size_t), cp = by_place_room(r) / W, cc = by_context_room(r) / W, N = r->nodes, BC = r->band_contexts;
+    size_t fp_n = fig_place_room(r) / W, fc_n = fig_context_room(r) / W, H = ring_held(r->ringed);
     size_t *given = nought(r->n_figure, sizeof *given);
     for (size_t c = 0; c < r->n_figure; c++) given[c] = r->figure[c].weight >> HALF;
     size_t c = simplex_pick_of(r->mouth, given, r->n_figure);
     free(given);
     /* the ground's counts and the held figure's, brought back from the card */
-    size_t *gp = back(r, cp + cc + cp + cc + K + N * NODE_ROOM), *gc = gp + cp, *fp = gc + cc, *fc = fp + cp;
-    size_t *q = fc + cc, *room = q + K;
+    size_t *gp = back(r, cp + cc + fp_n + fc_n + K + N * NODE_ROOM), *gc = gp + cp, *fp = gc + cc, *fc = fp + fp_n;
+    size_t *q = fc + fc_n, *room = q + K;
     card_get(r->card, gp, r->on.g_place, cp * W), card_get(r->card, gc, r->on.g_context, cc * W);
-    card_get(r->card, fp, r->on.f_place + c * cp * W, cp * W), card_get(r->card, fc, r->on.f_context + c * cc * W, cc * W);
+    card_get(r->card, fp, r->on.f_place + c * fp_n * W, fp_n * W), card_get(r->card, fc, r->on.f_context + c * fc_n * W, fc_n * W);
     for (size_t i = 0; i < r->places; i++) {
         size_t p = rings_place(r);
-        ring_cell(gp + p * N * BAND, gc + p * BC * N * BAND, fp + p * N * BAND, fc + p * BC * N * BAND, K, r->bands, r->n_ring + 1, context(r), r->ringed, room, NULL, q);
+        ring_cell(gp + p * N * BAND, gc + p * BC * N * BAND, fp + p * H * BAND, fc + p * BC * H * BAND, K, r->bands, r->n_ring + 1, context(r), r->ringed, room, NULL, q);
         out[i] = simplex_pick_of(r->mouth, q, K);
         (void)turn(r, out[i]);
     }
