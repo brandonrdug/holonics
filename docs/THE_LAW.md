@@ -264,17 +264,9 @@ execute check fix`), endings (`tion ion ture ence sion`) and nouns that end a se
 and level 1 spends 1.2% fewer bits on the units it knew in every tenth of the 8 MB, the junction's tube holding a fifth of
 its wave. The letters do not yet gain: a ring member's share of level 1's wave is too small for level 1 to lend down.
 
-**Wires.** A role is a wire between places (`wired`, [`src/holarchy`](../src/holarchy/holarchy.h)): the steps' law over units, the
-code a copy in place of a sum. Her units fall into stretches between rests, a unit holding the rest's letter ending one, and a
-unit's place is counted in its kind, the i-th of its kind; a wire says the j-th of a kind in a stretch is the i-th of that kind
-in the stretch before. Where the kinds are chosen again every letter her units have held is tried as the rest, the wires are
-counted over what she heard, and one is kept where its hits save more than its name; the rest is the letter whose wires save
-most. A kept wire whose second place is the next of its kind takes its share of that kind's flow for the unit at its first
-place. Over 32 MB of prose, counted with a sentence's end as the rest, 373 wires are kept and save 26 millibits a unit; the
-first of the kind of "Alice" in a sentence is the first of it in the sentence before 61 times in 100. Lent with the kinds,
-they save 2 millibits a letter of the 1.824 that kinds and level 1's expectation spend, and bind none of the panel's rows.
-Every rest whose wires pay is kept, and a place is counted plainly too, the i-th unit of a stretch, so a name no kind holds
-can be copied: after a school of giving and thanking laid through 8 MB, "Paris is south of " gives "London".
+**Wires** (a role as a wire between places, the j-th of a kind copying the i-th of the stretch before) were struck: they
+saved 26 millibits a unit over 32 MB and bound none of the panel's rows, for the name heard and the name to say are not one
+unit when her units glue a name to its stop.
 
 **Knowers, and one door.** The medium's state is the nearest past. A ring's phase, a figure, a hold's class, the word of what
 is open and the place a sum stands at are each a state the nearest past cannot hold. The symbols act on it, by turning it,

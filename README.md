@@ -235,16 +235,16 @@ This section is the one place the state is kept; it is rewritten in place.
   words doubled 3 to 5 in 1,000 (8 or 9 before the unit just said had its own stretch, the world 1). Told whole by the
   standing units' rates, a first letter glued pieces into a word the world says once ("thas" 159 times in 18,249 words);
   told as a factor, with a drawn unit spent, the same pieces came back throughout ("ing", "ed").
-- **Wires** (`wired`, [`holarchy.h`](src/holarchy/holarchy.h)). A unit's place in a stretch between rests counted in its kind,
-  and a wire the j-th of a kind copying the i-th of that kind in the stretch before, kept where it saves more than its name,
-  every letter tried as the rest. Over 32 MB of prose (counted apart, a sentence's end the rest) 373 wires are kept and
-  save 26 millibits a unit; the first of the kind of "Alice" copies the sentence before's first 61 times in 100. Heard
-  with kinds and level 1's expectation at one place, 32 MB take 1.822 bits a letter in the second half (1.824 without
-  wires, 2 h 19 min). The bind rows stay 0 of 8 ("Bob thanked " gives "Pakistan"); their letters in place rise from 108
-  to 135 in 1,000. Every rest whose wires pay is now kept, and places are counted plainly beside places in kinds (a name no
-  kind holds can be copied). After 8 MB of prose with 2,000 pairs "X gave the cup to Y. Y thanked X." laid through it
-  (forty names, none the panel's), one bind row comes: "London is north of Paris. Paris is south of " gives "London"
-  (kinds alone none, the lendings none); the giving rows answer with a school's name ("Bob thanked Mason.").
+- **Wires** (a unit's place in a stretch between rests, counted in its kind, copying the place before) were struck on
+  December 13: 373 kept over 32 MB saved 26 millibits a unit and bound no row with the passage at the letters (school world,
+  4 MB: 0 of 8 with and without). The giving rows need the name heard and the name to say to be one unit, and her units
+  glue a name to its stop ("Emma_" and "Emma.//"): at 186 "thanked" the ring place 1 of the name's kind held it 5 times.
+- **What a passage holds at the letters** ([`simplex_near`](src/simplex/simplex.h)). Each vertex keeps its last deal (the
+  moment, the place, the port); the deepest active vertex dealt at this place says that port as a share, by how often such
+  a saying was right for its depth and age, a junction for each depth's binary places. Nothing is searched. One place,
+  bits a letter (lendings, both, the passage alone): 8 MB of web prose 1.964, 1.931, 1.941; the school world's 4 MB 1.975
+  and 1.938 with `again` 1 and 3 of 4 (alone 4 of 4 on web prose). On the card and the cores alike: every lane's saying formed
+  as its moment begins, its deals marked as it ends.
 - **Level 1 lends down what it expects** ([`simplex_expected`](src/simplex/simplex.h)): the units its contexts give as much
   as one part in 2^8 of its wave, each with its share, lent to the letters as her last units are. Heard so as one place
   on one core, 32 MB take 0.20% fewer bits a letter, 0.4% in the first third and next to nothing in the last, at two
