@@ -216,6 +216,15 @@ This section is the one place the state is kept; it is rewritten in place.
   64 units say one thing three times and a product counts it three times. With exponents learned as she hears, it takes
   0.6% fewer bits than she does (her lendings as built are worth 1.5% over none). Her contexts' own junctions multiplied
   the same way take 0.6% fewer. Twin: the logistic mixing of PAQ7 and after.
+- **What a passage keeps, by class** (`passage`, [`holarchy.h`](src/holarchy/holarchy.h)). In place of the lendings, each
+  unit said at her place since the prompt stands in a class, the shortest stretch (4, 16, 64, ...) holding its last saying
+  and the places of her count, with a rate: how often a unit standing in it came back a moment, over the moments units stood
+  in it, counted as she hears. Classes whose returns level 1 believes less than the ground are lent as a share by their
+  rates, the rest told as a tilt; as she says, whether the unit begun is a standing one is dealt by its share, unsquared,
+  and the unit spelled inside that side. Heard as one place, 32 MB take 1.772 bits a letter in the last tenth against the
+  lendings' 1.816, in 1.4 times the time. In four samples of her writing the words the world says one to three times come
+  back within a hundred words 23 to 41 times in 1,000 (lendings 6 to 14, the world 217 to 258), words doubled 8 or 9 in
+  1,000 (2 to 4, the world 1): her units are pieces of words, and a rare word's pieces come back by their own classes.
 - **Level 1 lends down what it expects** ([`simplex_expected`](src/simplex/simplex.h)): the units its contexts give as much
   as one part in 2^8 of its wave, each with its share, lent to the letters as her last units are. Heard so as one place
   on one core, 32 MB take 0.20% fewer bits a letter, 0.4% in the first third and next to nothing in the last, at two
