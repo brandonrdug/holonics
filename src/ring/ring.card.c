@@ -13,13 +13,13 @@ KERNEL ring_shares(RingOps o) {
     size_t t = thread_index(), K = o.kinds, f = t / (o.n_turn ? o.n_turn : 1), i = t % (o.n_turn ? o.n_turn : 1);
     if (f > o.n_figure || i >= o.n_turn) return;
     const Met *turn = met_at(o.turn);
-    size_t *room = word_at(o.work) + t * (K + K + K + K), *p1 = room, *pg = room + K, *two = pg + K;
-    size_t p = turn[i].place, in = p * o.contexts + turn[i].context, *q = word_at(o.share) + (f * o.n_turn + i) * K;
-    ring_ground(word_at(o.g_place) + p * K, word_at(o.g_context) + in * K, K, p1, pg);
-    if (f == o.n_figure)
-        for (size_t x = 0; x < K; x++) q[x] = pg[x];
+    size_t N = ((size_t)1 << o.bands) - 1, BC = o.band_contexts, *room = word_at(o.work) + t * N * NODE_ROOM;
+    size_t p = turn[i].place, *q = word_at(o.share) + (f * o.n_turn + i) * K;
+    const size_t *gp = word_at(o.g_place) + p * N * BAND, *gc = word_at(o.g_context) + p * BC * N * BAND;
+    if (f == o.n_figure) ring_cell(gp, gc, NULL, NULL, K, o.bands, o.digits, turn[i].context, room, q, NULL);
     else
-        ring_figure(word_at(o.f_place) + (f * o.places + p) * K, word_at(o.f_context) + (f * o.places * o.contexts + in) * K, p1, pg, K, two, q);
+        ring_cell(gp, gc, word_at(o.f_place) + (f * o.places + p) * N * BAND, word_at(o.f_context) + (f * o.places + p) * BC * N * BAND, K, o.bands,
+                  o.digits, turn[i].context, room, NULL, q);
 }
 
 /* Figure f's lane: its weight before each symbol of the turn, stepped by its share of the symbol, and its weight after the turn. */
@@ -58,9 +58,14 @@ KERNEL ring_count(RingOps o) {
     size_t i = thread_index(), K = o.kinds;
     if (i >= o.n_turn) return;
     const Met h = met_at(o.turn)[i];
-    size_t at = h.place * K + h.kind, in = (h.place * o.contexts + h.context) * K + h.kind;
-    word_at(o.g_place)[at]++, word_at(o.g_context)[in]++;
-    word_at(o.f_place)[o.chosen * o.places * K + at]++, word_at(o.f_context)[o.chosen * o.places * o.contexts * K + in]++;
+    size_t N = ((size_t)1 << o.bands) - 1, BC = o.band_contexts, g = h.kind ^ (h.kind >> 1), n = 0;
+    for (size_t band = o.bands; band-- > 0;) { /* each band along the kind's path */
+        size_t bit = g >> band & 1, at = (h.place * N + n) * BAND + bit;
+        size_t in = ((h.place * BC + ring_band_context(h.context, K, o.digits, band)) * N + n) * BAND + bit;
+        word_at(o.g_place)[at]++, word_at(o.g_context)[in]++;
+        word_at(o.f_place)[o.chosen * o.places * N * BAND + at]++, word_at(o.f_context)[o.chosen * o.places * BC * N * BAND + in]++;
+        n = (n << 1) + 1 + bit;
+    }
 }
 
 #ifndef __NVPTX__

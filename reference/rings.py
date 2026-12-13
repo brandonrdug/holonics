@@ -191,13 +191,14 @@ class Rings:
             if not n:
                 continue
             with_phase = without = 0
-            for p in range(places):
-                cell = [0] * self.kinds
-                for f in range(d):
-                    c = count[(f * places + p) * self.kinds:(f * places + p + 1) * self.kinds]
-                    with_phase += said(c)
-                    cell = [a + b for a, b in zip(cell, c)]
-                without += said(cell)
+            for p in range(places):                    # a band at a time, as the figures' cells are
+                for nd in range(self.nodes):
+                    cell = [0, 0]
+                    for f in range(d):
+                        at = ((f * places + p) * self.nodes + nd) * 2
+                        with_phase += said(count[at:at + 2])
+                        cell = [cell[0] + count[at], cell[1] + count[at + 1]]
+                    without += said(cell)
             if without > with_phase + name and without - with_phase - name > most:
                 best, most, saved = i, without - with_phase - name, without - with_phase
         if best is None:
@@ -220,11 +221,19 @@ class Rings:
 
     # ---- the figures -----------------------------------------------------------------------------------------------------
 
+    # A kind is said a band at a time: its Gray code's binary places (the coarse band first, so neighbouring kinds differ in one
+    # band), each band one of two at a node of the tree of bands already said. A band's cell is (the place, the node) and (the
+    # place, what each ring holds there and the symbol before, each read at that band, the node): two kinds are one band, and
+    # sixteen greys are four bands whose cells hold two counts where one cell of sixteen kinds held sixteen over every context
+    # of sixteen. A kind's share is the product of its bands' shares along its path.
+
     def lay(self):
         """The figures start again over the rings as they now are."""
         self.n_places, self.contexts = self.places(), self.kinds ** (len(self.period) + 1)
-        self.g1 = [0] * (self.n_places * self.kinds)
-        self.g0 = [0] * (self.n_places * self.contexts * self.kinds)
+        self.bands = (self.kinds - 1).bit_length()
+        self.nodes, self.band_contexts = (1 << self.bands) - 1, 2 ** (len(self.period) + 1)
+        self.g1 = [0] * (self.n_places * self.nodes * 2)
+        self.g0 = [0] * (self.n_places * self.band_contexts * self.nodes * 2)
         self.n2, self.n3, self.held, self.held_at = [], [], [], []
         self.turn_heard, self.whole = [], False
         self.code = self.ground_code = self.scored = 0
@@ -252,19 +261,58 @@ class Rings:
         self.fresh = [min(max(fresh, 1), ONE - 1) << HALF, 0]
         self.live, self.live_fresh = [list(w) for w in self.weight], list(self.fresh)   # the weights as the turn is heard or said
 
-    def shares(self, p, k):
-        """The ground's shares at a place and in a context there."""
-        K = self.kinds
-        even = [ONE // K] * K
-        p1 = above_nought(share(self.g1[p * K:(p + 1) * K], even))
-        pg = above_nought(share(self.g0[(p * self.contexts + k) * K:(p * self.contexts + k + 1) * K], p1))
-        return p1, pg
+    def band_context(self, k, band):
+        """What each ring holds and the symbol before (k, a number in the kinds' radix), each read at a band."""
+        out = 0
+        for i in range(len(self.period) + 1):
+            k, digit = divmod(k, self.kinds)
+            out |= ((digit ^ (digit >> 1)) >> band & 1) << i
+        return out
 
-    def figure_shares(self, c, p, k, p1, pg):
-        K = self.kinds
-        c2 = share(self.n2[c][p * K:(p + 1) * K], p1)
-        at = (p * self.contexts + k) * K
-        return above_nought(share(self.n3[c][at:at + K], junction(c2, pg, p1)))
+    def path(self, y):
+        """A kind's bands, the coarse one first: (node, band, which of two) along its Gray code."""
+        g, n, out = y ^ (y >> 1), 0, []
+        for band in range(self.bands - 1, -1, -1):
+            bit = g >> band & 1
+            out.append((n, band, bit))
+            n = 2 * n + 1 + bit
+        return out
+
+    def by_bands(self, node_shares):
+        """Every kind's share from its bands': the product along its path."""
+        out = []
+        for y in range(self.kinds):
+            v = ONE
+            for n, band, bit in self.path(y):
+                v = v * node_shares[n][bit] >> FRACTION
+            out.append(max(v, 1))
+        return out
+
+    def shares(self, p, k):
+        """The ground's shares at a place and in a context there: each band's at the place and in its context, and every
+        kind's (the product of its bands')."""
+        cell = []
+        for n in range(self.nodes):
+            band = self.bands - 1 - (n + 1).bit_length() + 1
+            at, bc = (p * self.nodes + n) * 2, (p * self.band_contexts + self.band_context(k, band)) * self.nodes + n
+            p1 = above_nought(share(self.g1[at:at + 2], [ONE // 2] * 2))
+            pg = above_nought(share(self.g0[bc * 2:bc * 2 + 2], p1))
+            cell.append((p1, pg, at, bc * 2))
+        return cell, self.by_bands([pg for _, pg, _, _ in cell])
+
+    def figure_shares(self, c, p, k, cell, pg):
+        return self.by_bands([above_nought(share(self.n3[c][bc:bc + 2], junction(share(self.n2[c][at:at + 2], p1), pg_n, p1)))
+                              for p1, pg_n, at, bc in cell])
+
+    def count(self, c, p, k, y):
+        """One count more for kind y at a place and in a context there, in each band along its path: in the ground and in
+        figure c."""
+        for n, band, bit in self.path(y):
+            at, bc = (p * self.nodes + n) * 2 + bit, ((p * self.band_contexts + self.band_context(k, band)) * self.nodes + n) * 2 + bit
+            self.g1[at] += 1
+            self.g0[bc] += 1
+            self.n2[c][at] += 1
+            self.n3[c][bc] += 1
 
     def score(self):
         """A whole turn heard: every figure scores it symbol by symbol, each on its own, and the mouth takes each symbol by
@@ -291,8 +339,8 @@ class Rings:
             if above(w, self.weight[c]) if c < len(self.held) else not above(self.fresh, w):
                 c = i
         if c == len(self.held):
-            self.n2.append([0] * (self.n_places * K))
-            self.n3.append([0] * (self.n_places * self.contexts * K))
+            self.n2.append([0] * (self.n_places * self.nodes * 2))
+            self.n3.append([0] * (self.n_places * self.band_contexts * self.nodes * 2))
             self.held.append(0)
             self.held_at.append([0] * self.upper_places())
             self.after.append({})
@@ -300,10 +348,7 @@ class Rings:
         self.held[c] += 1
         self.held_at[c][self.upper_place()] += 1
         for p, k, y in self.turn_heard:
-            self.g1[p * K + y] += 1
-            self.g0[(p * self.contexts + k) * K + y] += 1
-            self.n2[c][p * K + y] += 1
-            self.n3[c][(p * self.contexts + k) * K + y] += 1
+            self.count(c, p, k, y)
         self.turn_heard = []
         if self.began is not None:   # the turn began after a symbol that was none of the rings' kinds
             self.before.setdefault(self.began, {})[c] = self.before.get(self.began, {}).get(c, 0) + 1
@@ -491,11 +536,12 @@ class Rings:
         # every period tried counts the symbol at its phase and the kept rings' place
         self.heard += 1
         tick = not self.period
-        limit = min(self.ticks.bit_length() ** 2, root((self.heard << 1) // (places * K)))
+        limit = min(self.ticks.bit_length() ** 2, root((self.heard << 1) // (places << 1)))   # a band's two kinds fill a cell
         while len(self.tried) < limit:
-            self.tried.append([0, 0, [0] * ((len(self.tried) + 1) * places * K)])
+            self.tried.append([0, 0, [0] * ((len(self.tried) + 1) * places * self.nodes * 2)])
         for t in self.tried:
-            t[2][(t[0] * places + p) * K + sym] += 1
+            for nd, band, bit in self.path(sym):
+                t[2][((t[0] * places + p) * self.nodes + nd) * 2 + bit] += 1
             t[1] += 1
         if self.turn(sym) == len(self.period) and self.period:  # a whole turn closed
             if self.whole:
@@ -1602,6 +1648,23 @@ def named(squares):
     return out, each
 
 
+def grey_named(squares):
+    """The squares in sixteen greys: a lit place one of the four lightest and an unlit one of the three darkest, which by the ones
+    among a count's binary places (no period), and a place in 29 the middle grey; a line each, its figure's name (16 a box, 17 a
+    bar, 18 a slope) before and after and a line's end (19), none of them a grey."""
+    seq, out = world_of(squares), []
+    for s in range(squares):
+        name = 16 + ones(s) % 3
+        square = []
+        for i in range(SIDE * SIDE):
+            r, c = divmod(i, SIDE)
+            lit = seq[s * SIDE * SIDE + i]
+            k = s * SIDE * SIDE + i
+            square.append(8 if (s * 7 + r * 3 + c * 5) % 29 == 0 else 15 - ones(k) % 4 if lit else ones(3 * k + 1) % 3)
+        out += [name] + square + [name, 19]
+    return out
+
+
 def strayed(n):
     """The nested stream with strays: past every thousand symbols an opener that is never closed, and past every fourth
     thousand a closer with nothing of its own to close. With each symbol, whether the stream's own brackets are all closed."""
@@ -1759,6 +1822,20 @@ def main():
             h.hear(y)
         right += h.say() == name
     print("names shown right=%d/%d" % (right, len(each) - SQUARES))
+    # The same squares in sixteen greys: each grey said a band at a time, the coarse band first, its cells two counts at a node.
+    greys, gh, gr = grey_named(SQUARES + 16), Holarchy(1), Rings(16, Medium())
+    gh.knowers = [gr, Gate(gr)]
+    for y in greys[:SQUARES * (SIDE * SIDE + 3)]:
+        gh.hear(y)
+    right = 0
+    for q in range(SQUARES, SQUARES + 16):
+        gh.reset()
+        for y in [19] + greys[q * (SIDE * SIDE + 3) + 1:(q + 1) * (SIDE * SIDE + 3) - 2]:
+            gh.hear(y)
+        right += gh.say() == greys[q * (SIDE * SIDE + 3)]
+    print("grey kinds=16 bands=%d rings=%s figures=%d names shown right=%d/16 a figure's counts=%d (one cell of sixteen kinds: %d)" % (
+        gr.bands, ",".join(map(str, gr.period)), len(gr.held), right, len(gr.g1) + len(gr.g0),
+        gr.n_places * gr.kinds + gr.n_places * gr.contexts * gr.kinds))
     # Heard with nothing told or said of it (`unsaid`), as beside the card where a world is heard as many places at once: the
     # rings learn the same figures and the same names as when every symbol's mixture is stepped.
     told, mute = Rings(2, Medium()), Rings(2, Medium())
