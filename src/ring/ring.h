@@ -71,6 +71,7 @@ typedef struct {
 /* The card's operands for the figures' kernels (ring.c and ring.card.c): addresses on the card, and the turn's numbers. */
 typedef struct {
     size_t kinds, places, contexts, n_turn, n_figure, chosen;
+    size_t bands, digits, band_contexts; /* a kind's bands; the symbols a context holds; the contexts a band reads them in */
     size_t turn;                    /* the turn heard, a Met a symbol */
     size_t g_place, g_context;      /* the ground's counts by (place, kind) and by (place, context, kind) */
     size_t f_place, f_context;      /* the figures', a figure after another */
@@ -98,6 +99,7 @@ typedef struct {
     size_t root;                 /* the whole square root the periods tried are held under */
     Factorials factorial;        /* lg n!, as far as it has been asked */
     size_t places, contexts;     /* a whole turn's places, and the contexts a place can be met in */
+    size_t bands, nodes, band_contexts; /* a kind's bands, the nodes of the tree of bands, and the contexts a band reads */
     Figure *figure;
     size_t n_figure, figure_cap;
     size_t fresh, fresh_moves;   /* what a figure not yet founded is given before a turn */
@@ -451,6 +453,52 @@ static inline void ring_figure(const size_t *by_place, const size_t *by_context,
     ring_share(by_place, p1, kinds, room);
     ring_junction(room, pg, p1, kinds, room + kinds);
     ring_share(by_context, room + kinds, kinds, out), ring_above_nought(out, kinds);
+}
+
+/* A kind is said a band at a time: its Gray code's binary places, the coarse band first (neighbouring kinds differ in one band),
+ * each band one of two at its node in the tree of bands already said. A band's cells are (the place, the node) and (the place,
+ * what each ring holds there and the symbol before, each read at that band, the node), two counts each, so sixteen greys are
+ * four bands whose cells hold two counts where one cell of sixteen kinds held sixteen over every context of sixteen. A kind's
+ * share is the product of its bands' along its path. Two kinds are one band, and the cells are the kinds' own. */
+enum { BAND = 1 + 1, NODE_ROOM = BAND + BAND + BAND + (BAND << 1) }; /* a band's two; a node's room: p1, pg, a figure's, and work */
+
+static inline size_t ring_band(size_t bands, size_t n) { /* node n's band: the coarse one at the root */
+    size_t depth = 0;
+    for (size_t m = n + 1; m > 1; m >>= 1) depth++;
+    return bands - 1 - depth;
+}
+
+/* What each ring holds and the symbol before (a context: `digits` symbols in the kinds' radix), each read at a band. */
+static inline size_t ring_band_context(size_t context, size_t kinds, size_t digits, size_t band) {
+    size_t out = 0;
+    for (size_t i = 0; i < digits; i++, context /= kinds) {
+        size_t d = context % kinds;
+        out |= ((d ^ (d >> 1)) >> band & 1) << i;
+    }
+    return out;
+}
+
+/* At a place in a context, a band at a time: the ground's shares of every kind into pg (where given) and a figure's into q (where
+ * its cells are given). The place's cells hold two counts a node; the context's two a node for each band context. room: NODE_ROOM
+ * counts a node. */
+static inline void ring_cell(const size_t *g_place, const size_t *g_context, const size_t *f_place, const size_t *f_context, size_t kinds,
+                             size_t bands, size_t digits, size_t context, size_t *room, size_t *pg, size_t *q) {
+    size_t nodes = ((size_t)1 << bands) - 1, one = (size_t)1 << HOLD_FRACTION;
+    for (size_t n = 0; n < nodes; n++) {
+        size_t *r = room + n * NODE_ROOM, bc = ring_band_context(context, kinds, digits, ring_band(bands, n));
+        ring_ground(g_place + n * BAND, g_context + (bc * nodes + n) * BAND, BAND, r, r + BAND);
+        if (q) ring_figure(f_place + n * BAND, f_context + (bc * nodes + n) * BAND, r, r + BAND, BAND, r + BAND * (1 + 1 + 1), r + (BAND << 1));
+    }
+    for (size_t y = 0; y < kinds; y++) {
+        size_t g = y ^ (y >> 1), vg = one, vq = one, n = 0;
+        for (size_t band = bands; band-- > 0;) {
+            size_t bit = g >> band & 1;
+            const size_t *r = room + n * NODE_ROOM;
+            vg = vg * r[BAND + bit] >> HOLD_FRACTION, vq = vq * r[(BAND << 1) + bit] >> HOLD_FRACTION, n = (n << 1) + 1 + bit;
+        }
+        if (pg) pg[y] = vg ? vg : 1;
+        if (q) q[y] = vq ? vq : 1;
+    }
 }
 
 /* A weight's mantissa beside one moved up `moves` quarter spans fewer, a quarter span of it kept for the product. */

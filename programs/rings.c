@@ -59,6 +59,24 @@ static size_t *named(size_t squares, size_t *n) {
     return out;
 }
 
+/* The squares in sixteen greys: a lit place one of the four lightest and an unlit one of the three darkest, which by the ones among
+ * a count's binary places (no period), and a place in 29 the middle grey; a line each, its figure's name (16 a box, 17 a bar, 18 a
+ * slope) before and after and a line's end (19), none of them a grey. */
+static size_t *grey_named(size_t squares, size_t *n) {
+    size_t pixels, *seq = world_of(squares, &pixels), *out = malloc(squares * (SIDE * SIDE + 3) * sizeof *out);
+    *n = 0;
+    for (size_t s = 0; s < squares; s++) {
+        out[(*n)++] = 16 + ones(s) % 3;
+        for (size_t i = 0; i < SIDE * SIDE; i++) {
+            size_t r = i / SIDE, c = i % SIDE, k = s * SIDE * SIDE + i;
+            out[(*n)++] = (s * 7 + r * 3 + c * 5) % 29 == 0 ? 8 : seq[k] ? 15 - ones(k) % 4 : ones(3 * k + 1) % 3;
+        }
+        out[(*n)++] = 16 + ones(s) % 3, out[(*n)++] = 19;
+    }
+    free(seq);
+    return out;
+}
+
 /* A stream of two kinds of bracket and four letters: brackets open while fewer than four are open and close the last opened, and
  * a letter says whether each kind's depth is odd. Which comes next goes by the ones among a count's places. */
 /* How often a named symbol was counted (nought where it was not). */
@@ -517,7 +535,7 @@ static void run_told(const char *path, size_t n, size_t turns, const char *out_p
  * turn and one symbol more, the turns drawn a row a name, with how often that symbol is the name she was asked for and how far
  * each turn lies from the nearest heard under that name. Then the first M lines of SHOWN, kept back, are shown with no name
  * before them: how often the symbol she says after the raster is its name. */
-static void run_named(const char *path, size_t n, size_t asks, const char *out_path, const char *shown_path, size_t shown_n, Card *card) {
+static void run_named(const char *path, size_t n, size_t asks, const char *out_path, const char *shown_path, size_t shown_n, size_t K, Card *card) {
     FILE *f = fopen(path, "rb");
     unsigned char *raw = malloc(n);
     if (!f || !raw || fread(raw, 1, n, f) != n) fprintf(stderr, "rings: cannot read %zu octets of %s\n", n, path), exit(1);
@@ -525,13 +543,13 @@ static void run_named(const char *path, size_t n, size_t asks, const char *out_p
     Simplex mouth;
     Rings r;
     Holarchy h;
-    holarchy_init(&h, 1), simplex_init(&mouth, NULL), rings_init(&r, 2, &mouth, card);
+    holarchy_init(&h, 1), simplex_init(&mouth, NULL), rings_init(&r, K, &mouth, card);
     holarchy_know(&h, rings_knower(&r)), holarchy_know(&h, rings_gate(&r));
     for (size_t i = 0; i < n; i++) holarchy_hear(&h, raw[i]);
     kept(&r);
     size_t places = rings_places(&r), line = places + 3, lines = n / line, names[256], n_names = 0, side = 1;
     while (side * side < places) side++;
-    for (size_t x = 2; x < 256 && x < r.o_cap; x++)
+    for (size_t x = K; x < 256 && x < r.o_cap; x++)
         if (r.o_began[x]) names[n_names++] = x;
     printf("names heard=%zu figures=%zu names=%zu:", n, r.n_figure, n_names);
     for (size_t k = 0; k < n_names; k++) printf(" %c=%zu", (int)names[k], r.o_began[names[k]]);
@@ -542,7 +560,7 @@ static void run_named(const char *path, size_t n, size_t asks, const char *out_p
     for (size_t k = 0; k < n_names; k++)
         for (size_t a = 0; a < asks; a++) { /* a line begun with the name: the turn she says, and the symbol she says after it */
             holarchy_reset(&h), holarchy_hear(&h, raw[line - 1]), holarchy_hear(&h, names[k]);
-            for (size_t i = 0; i < places; i++) wrote[i] = holarchy_say(&h), lit += wrote[i] == 1;
+            for (size_t i = 0; i < places; i++) wrote[i] = holarchy_say(&h), lit += wrote[i] && wrote[i] < K;
             as_asked += holarchy_say(&h) == names[k];
             size_t best = places;
             for (size_t q = 0; q < lines; q++) {
@@ -552,7 +570,8 @@ static void run_named(const char *path, size_t n, size_t asks, const char *out_p
                 if (d < best) best = d;
             }
             apart_of[k * asks + a] = best;
-            for (size_t i = 0; i < places; i++) drawn[(k * asks + a) * places + i] = wrote[i] == 1 ? 255 : wrote[i] ? 128 : 0;
+            for (size_t i = 0; i < places; i++) /* a kind's grey, its last the lightest; a symbol that is no kind a middle grey */
+                drawn[(k * asks + a) * places + i] = (unsigned char)(wrote[i] < K ? wrote[i] * 255 / (K - 1) : 128);
         }
     FILE *o = fopen(out_path, "wb");
     if (!o) fprintf(stderr, "rings: cannot write %s\n", out_path), exit(1);
@@ -574,7 +593,7 @@ static void run_named(const char *path, size_t n, size_t asks, const char *out_p
         holarchy_reset(&h), holarchy_hear(&h, raw[line - 1]);
         for (size_t i = 0; i < places; i++) holarchy_hear(&h, shown[q * line + 1 + i]);
         size_t said = holarchy_say(&h);
-        right += said == shown[q * line], a_name += said >= 2;
+        right += said == shown[q * line], a_name += said >= K;
     }
     printf("names shown=%zu right=%zu said a name=%zu\n", shown_n, right, a_name);
     free(shown);
@@ -585,7 +604,7 @@ done:
 /* What a medium and the rings have counted, as one sum: every vertex's counts with what writing spent given back, every tube's
  * credits, and the rings' counts, figures and names. Counts only grow, so a question that leaves it alone taught nothing. */
 static size_t learned(const Simplex *m, const Rings *r) {
-    size_t all = m->n_spent >> 1, K = r->kinds, cp = r->places * K, cc = r->places * r->contexts * K;
+    size_t all = m->n_spent >> 1, cp = r->places * r->nodes * BAND, cc = r->places * r->band_contexts * r->nodes * BAND;
     for (size_t v = 0; v < m->n_v; v++) all += field_of(&m->vx, v, V_N);
     for (size_t d = 0; d < m->tube_len; d++)
         for (size_t c = 0; c < m->tube[d].len; c++) all += m->tube[d].at[c].carried + m->tube[d].at[c].missed;
@@ -617,8 +636,9 @@ int main(int argc, char **argv) {
         run_counters(argv[2], strtoull(argv[3], NULL, 10));
         return 0;
     }
-    if (argc >= 8 && !strcmp(argv[3], "named")) {
-        run_named(argv[1], strtoull(argv[2], NULL, 10), strtoull(argv[4], NULL, 10), argv[5], argv[6], strtoull(argv[7], NULL, 10), card);
+    if (argc >= 8 && !strcmp(argv[3], "named")) { /* `kinds=K` after the rest: the rings' kinds, two unless given */
+        size_t K = argc >= 9 && !strncmp(argv[8], "kinds=", 6) ? strtoull(argv[8] + 6, NULL, 10) : 1 + 1;
+        run_named(argv[1], strtoull(argv[2], NULL, 10), strtoull(argv[4], NULL, 10), argv[5], argv[6], strtoull(argv[7], NULL, 10), K, card);
         card_close(card);
         return 0;
     }
@@ -764,6 +784,25 @@ int main(int argc, char **argv) {
     }
     printf("\nnames shown right=%zu/%zu\n", named_right, (size_t)16);
     holarchy_free(&sees), rings_free(&r), simplex_free(&mouth);
+    { /* The same squares in sixteen greys: each grey said a band at a time, the coarse band first, its cells two counts at a node. */
+        size_t gn, *greys = grey_named(SQUARES + 16, &gn), gline = SIDE * SIDE + 3, right = 0;
+        Simplex gm;
+        Rings gr;
+        Holarchy gh;
+        holarchy_init(&gh, 1), simplex_init(&gm, NULL), rings_init(&gr, 16, &gm, card);
+        holarchy_know(&gh, rings_knower(&gr)), holarchy_know(&gh, rings_gate(&gr));
+        for (size_t i = 0; i < SQUARES * gline; i++) holarchy_hear(&gh, greys[i]);
+        for (size_t q = SQUARES; q < SQUARES + 16; q++) {
+            holarchy_reset(&gh), holarchy_hear(&gh, 19);
+            for (size_t i = 0; i < SIDE * SIDE; i++) holarchy_hear(&gh, greys[q * gline + 1 + i]);
+            right += holarchy_say(&gh) == greys[q * gline];
+        }
+        printf("grey kinds=16 bands=%zu rings=", gr.bands);
+        for (size_t i = 0; i < gr.n_ring; i++) printf("%s%zu", i ? "," : "", gr.ring[i].period);
+        printf(" figures=%zu names shown right=%zu/16 a figure's counts=%zu (one cell of sixteen kinds: %zu)\n", gr.n_figure, right,
+               gr.places * gr.nodes * BAND + gr.places * gr.band_contexts * gr.nodes * BAND, gr.places * gr.kinds + gr.places * gr.contexts * gr.kinds);
+        holarchy_free(&gh), rings_free(&gr), simplex_free(&gm), free(greys);
+    }
     /* Heard with nothing told or said of it (`unsaid`), as beside the card where a world is heard as many places at once: the
      * rings learn the same figures and the same names as when every symbol's mixture is stepped. */
     Simplex mouths[2];
