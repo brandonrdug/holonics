@@ -79,6 +79,8 @@ static void lendings_free(Lending *g, size_t n) {
     free(g);
 }
 
+static void passage_free(Kept *P);
+
 void holarchy_free(Holarchy *h) {
     for (size_t k = 0; k < h->n; k++) {
         Level *L = &h->lv[k];
@@ -91,6 +93,7 @@ void holarchy_free(Holarchy *h) {
     free(h->places), free(h->scratch), free(h->knower), free(h->told), free(h->wrote), free(h->wrote_in);
     runs_free(&h->ahead.runs), kinds_free(&h->kinds), free(h->kind_lent), free(h->beside);
     free(h->through), free(h->ended), free(h->said_drawn), free(h->v_ground), free(h->v_held), saying_free(&h->said);
+    passage_free(&h->kept);
     hold_free(&h->hold);
     memset(h, 0, sizeof *h);
 }
@@ -304,6 +307,26 @@ void saying_lay(Saying *s, const Holarchy *h, size_t u, size_t weight, size_t ti
     free(path);
 }
 
+/* Unit u back among the rest: laid with nothing, where it was laid. */
+static void saying_lift(Saying *s, const Holarchy *h, size_t u) {
+    const Level *L = &h->lv[0];
+    if (u >= L->n_units) return;
+    size_t node = L->unit_node[u], len = 0, at = 0;
+    for (size_t x = node; x; x = L->runs.node[x].parent) len++;
+    size_t *path = nought(len + len + 1, sizeof *path), *spell = path + len;
+    for (size_t x = node, i = len; x; x = L->runs.node[x].parent) spell[--i] = L->runs.node[x].sym;
+    for (size_t k = 0; k < len && at != NONE; k++) at = path[k] = runs_find(&s->runs, at, spell[k]);
+    if (at != NONE) {
+        size_t *own = said_sums(s, at) + SAY_FIELDS;
+        for (size_t f = 0; f < SAY_FIELDS; f++) {
+            s->all[f] -= own[f];
+            for (size_t k = len; k-- > 0;) said_sums(s, path[k])[f] -= own[f];
+            own[f] = 0;
+        }
+    }
+    free(path);
+}
+
 static size_t share_of(size_t a, size_t b) { /* a / b to 2^-16, the two moved down until b holds in half a span */
     size_t down = hold_places(b) > SPAN_PLACES >> 1 ? hold_places(b) - (SPAN_PLACES >> 1) : 0;
     return ((a >> down) << HOLD_FRACTION) / (b >> down ? b >> down : 1);
@@ -363,6 +386,241 @@ bool saying_says(const Saying *s, Holarchy *h, size_t at, size_t *tilt, size_t n
         tilt[x] = t < one << HOLD_FRACTION ? t : one << HOLD_FRACTION, any = true;
     }
     return any;
+}
+
+/* ---- what a passage keeps ---------------------------------------------------------------------------------------------- */
+
+enum { CLASS_PLACES = SPAN_PLACES + 1, CLASS_SPANS = SPAN_PLACES >> 1 }; /* a class: a stretch's index times CLASS_PLACES, and the
+                                                                          * places of a count */
+#define RATE_ONE ((size_t)1 << (SPAN_PLACES >> 1)) /* a rate's one: 2^32 */
+
+static size_t span_of(size_t b) { return (size_t)1 << ((b + 1) << 1); } /* 4, 16, 64, ... */
+
+static size_t places_count(size_t n) {
+    size_t k = 0;
+    for (; n; n >>= 1) k++;
+    return k;
+}
+
+static size_t moments(const Holarchy *h) { return h->hold.here == h->here ? h->hold.n_seq : 0; } /* units heard at her place */
+
+/* A class's moments brought up to what she has heard: each unit standing in it stood one a unit heard. */
+static void stood_now(Kept *P, size_t c, size_t heard) {
+    P->stood[c] += P->pop[c] * (heard > P->since[c] ? heard - P->since[c] : 0), P->since[c] = heard;
+}
+
+static void passage_room(Kept *P, size_t u) {
+    if (!P->pop) {
+        size_t n = CLASS_SPANS * CLASS_PLACES;
+        P->pop = nought(n, sizeof *P->pop), P->came = nought(n, sizeof *P->came), P->stood = nought(n, sizeof *P->stood);
+        P->above = nought(n, sizeof *P->above), P->below = nought(n, sizeof *P->below), P->rate = nought(n, sizeof *P->rate);
+        P->since = nought(n, sizeof *P->since);
+        saying_clear(&P->stand, 0), saying_clear(&P->summand, 0), saying_clear(&P->factor, 0), P->pi = RATE_ONE;
+    }
+    if (u < P->unit_cap) return;
+    size_t cap = room_past(u + 1);
+    P->last = resized(P->last, cap, sizeof *P->last), P->places_at = resized(P->places_at, cap, sizeof *P->places_at);
+    P->class_of = resized(P->class_of, cap, sizeof *P->class_of);
+    for (size_t i = P->unit_cap; i < cap; i++) P->last[i] = 0, P->places_at[i] = 0, P->class_of[i] = NONE;
+    P->unit_cap = cap;
+}
+
+/* A class's rate read where it has stood long enough: else the rarer neighbour's, down to the rarest. */
+static size_t class_read(Kept *P, size_t c, size_t heard) {
+    size_t b = c / CLASS_PLACES, r = c % CLASS_PLACES, enough = places_count(heard) * places_count(heard);
+    while (r && (stood_now(P, b * CLASS_PLACES + r, heard), P->stood[b * CLASS_PLACES + r] < enough)) r--;
+    return b * CLASS_PLACES + r;
+}
+
+static bool summand(Kept *P, size_t c, size_t heard) { /* its returns said in fewer places as a share than as a tilt */
+    size_t k = class_read(P, c, heard);
+    return P->below[k] > P->above[k];
+}
+
+/* Unit u laid where its class says: in the standing units by its rate, and as a summand (its rate) or a factor (its rate over
+ * its share of the ground, weighed by its count). */
+static void standing_lay(Holarchy *h, size_t u) {
+    Kept *P = &h->kept;
+    size_t c = P->class_of[u], heard = moments(h);
+    if (c == NONE) {
+        saying_lift(&P->stand, h, u), saying_lift(&P->summand, h, u), saying_lift(&P->factor, h, u);
+        return;
+    }
+    size_t rate = P->rate[c], node = h->lv[0].unit_node[u], g = node < h->counted_cap ? h->ended[node] : 0;
+    if (!rate || !g) {
+        saying_lift(&P->stand, h, u), saying_lift(&P->summand, h, u), saying_lift(&P->factor, h, u);
+        return;
+    }
+    saying_lay(&P->stand, h, u, rate, (size_t)1 << HOLD_FRACTION);
+    if (summand(P, c, heard)) saying_lay(&P->summand, h, u, rate, (size_t)1 << HOLD_FRACTION), saying_lift(&P->factor, h, u);
+    else {
+        size_t tilt = hold_product(rate, h->units, "a unit's tilt") / g >> (SPAN_PLACES >> 1 >> 1);
+        saying_lay(&P->factor, h, u, NONE, tilt < (size_t)1 << (SPAN_PLACES >> 1) ? tilt : (size_t)1 << (SPAN_PLACES >> 1));
+        saying_lift(&P->summand, h, u);
+    }
+}
+
+static void stands_in(Holarchy *h, size_t u, size_t c) { /* unit u now stands in class c (NONE: in none) */
+    Kept *P = &h->kept;
+    size_t heard = moments(h), was = P->class_of[u];
+    if (was != NONE) stood_now(P, was, heard), P->pop[was]--;
+    if (c != NONE) stood_now(P, c, heard), P->pop[c]++;
+    P->class_of[u] = c;
+    standing_lay(h, u);
+}
+
+/* Each class's rate read again, and every standing unit laid again by it. */
+static void rates_read(Holarchy *h) {
+    Kept *P = &h->kept;
+    size_t heard = moments(h);
+    for (size_t c = 0; c < CLASS_SPANS * CLASS_PLACES; c++) {
+        size_t k = class_read(P, c, heard);
+        P->rate[c] = P->stood[k] ? hold_product(P->came[k], RATE_ONE, "a class's rate") / P->stood[k] : 0;
+    }
+    for (size_t i = 0; i < P->n_seq; i++)
+        if (P->class_of[P->seq[i]] != NONE && P->last[P->seq[i]] == i + 1) standing_lay(h, P->seq[i]);
+}
+
+/* A unit at her place, heard (learns: counted) or her own: where it stood, it came, and level 1's belief in it against the
+ * ground's share of it says which form its class takes; it stands in the first stretch with the places of her count; and the
+ * units whose last saying has passed a stretch stand in the next, or in none past the longest. */
+static void passage_unit(Holarchy *h, size_t u, bool learns, size_t flow1) {
+    Kept *P = &h->kept;
+    size_t heard = moments(h);
+    passage_room(P, u);
+    P->seq = room_for(P->seq, &P->seq_cap, P->n_seq + 1, sizeof *P->seq);
+    P->seq[P->n_seq++] = u;
+    size_t t = P->n_seq, node = h->lv[0].unit_node[u], g = node < h->counted_cap ? h->ended[node] : 0;
+    while (P->spans < CLASS_SPANS - 1 && span_of(P->spans) << 1 <= t + 1) P->spans++;
+    if (learns && P->class_of[u] != NONE) {
+        size_t c = P->class_of[u], wave = h->lv[1].m.wave, belief = flow1 ? hold_lg(flow1) + hold_lg(h->units) : 0;
+        size_t ground = hold_lg(wave) + hold_lg(g > 1 ? g - 1 : 1); /* level 1's flow over the wave, against her count over all */
+        stood_now(P, c, heard), P->came[c]++;
+        if (belief >= ground) P->above[c] += belief - ground;
+        else P->below[c] += ground - belief;
+    }
+    P->last[u] = t, P->places_at[u] = places_count(g);
+    stands_in(h, u, P->spans ? P->places_at[u] : NONE);
+    for (size_t b = 0; b < P->spans; b++) { /* a unit last said a stretch ago moves on to the next stretch */
+        if (t < span_of(b) + 1) break;
+        size_t i = t - span_of(b) - 1, v = P->seq[i];
+        if (P->last[v] == i + 1) stands_in(h, v, b + 1 < P->spans ? (b + 1) * CLASS_PLACES + P->places_at[v] : NONE);
+    }
+    if (learns && heard && !(heard & (heard - 1))) rates_read(h);
+}
+
+static void passage_clear(Holarchy *h) { /* a new prompt: no unit stands */
+    Kept *P = &h->kept;
+    if (!P->pop) return;
+    size_t heard = moments(h);
+    for (size_t i = 0; i < P->n_seq; i++) {
+        size_t u = P->seq[i];
+        if (P->class_of[u] != NONE) stood_now(P, P->class_of[u], heard), P->pop[P->class_of[u]]--;
+        P->class_of[u] = NONE, P->last[u] = 0;
+    }
+    P->n_seq = 0, P->spans = 0, P->side = 0, P->pi = RATE_ONE, P->said = false;
+    saying_clear(&P->stand, 0), saying_clear(&P->summand, 0), saying_clear(&P->factor, 0);
+}
+
+static void passage_free(Kept *P) {
+    free(P->last), free(P->places_at), free(P->class_of), free(P->pop), free(P->came), free(P->stood), free(P->since), free(P->above), free(P->below);
+    free(P->rate), free(P->seq), free(P->port), free(P->mass);
+    saying_free(&P->stand), saying_free(&P->summand), saying_free(&P->factor);
+    memset(P, 0, sizeof *P);
+}
+
+/* She hears again after saying: the passage holds what she heard since the prompt, and nothing she said. */
+static void passage_again(Holarchy *h) {
+    Kept *P = &h->kept;
+    if (!P->said) return;
+    passage_clear(h);
+    const Hold *t = &h->hold;
+    for (size_t q = h->prompt_at < t->n_seq ? h->prompt_at : t->n_seq; q < t->n_seq; q++) passage_unit(h, t->seq[q], false, 0);
+}
+
+static size_t letter_share(const Simplex *m, size_t flow) { /* a flow over the wave, to 2^-32 */
+    size_t sh = hold_places(flow) > SPAN_PLACES >> 1 ? hold_places(flow) - (SPAN_PLACES >> 1) : 0;
+    size_t f = (flow >> sh) << (SPAN_PLACES >> 1), w = m->wave >> sh;
+    return w ? f / w : 0;
+}
+
+/* What the passage tells the letters where her run stands. As she hears, and as she says before a side is dealt: the summand
+ * classes' standing units lent as a share, each by its rate, the share held as the chance that the unit being heard is a
+ * returning one (the units' rates through the next letter over the contexts' chance of the run so far times what is left,
+ * and the rates); then the factor classes told as a tilt, their tilts laid on the letters by their counts. As she says with a
+ * side dealt, told whole: standing, the letters toward standing units by their rates, and a unit's end by its own; fresh, each
+ * letter by the chance that it goes on to no standing unit. */
+static void passage_tell(Holarchy *h, bool saying) {
+    Kept *P = &h->kept;
+    Simplex *m = &h->lv[0].m;
+    const Level *L = &h->lv[0];
+    if (!P->pop || !m->n_ports || !P->stand.all[SAY_WEIGHT]) return;
+    size_t n_sym = m->port_of_len, at = L->places[h->here].at, one = (size_t)1 << HOLD_FRACTION;
+    size_t R = P->stand.all[SAY_WEIGHT], cap = RATE_ONE - (RATE_ONE >> 1 >> 1 >> 1 >> 1);
+    R = R < cap ? R : cap;
+    size_t rest = hold_product((RATE_ONE - R) >> (SPAN_PLACES >> 1 >> 1), P->pi >> (SPAN_PLACES >> 1 >> 1), "a run's chance");
+    h->told = room_for(h->told, &h->told_cap, n_sym + 1, sizeof *h->told);
+    if (saying && P->side) {
+        size_t sn = at ? said_node(&P->stand, L, at) : 0, own = 0, through = 0;
+        if (sn != NONE && at) own = said_sums(&P->stand, sn)[SAY_FIELDS + SAY_WEIGHT];
+        simplex_flow(m);
+        const Spelling *a = sn != NONE ? &P->stand.runs.node[sn] : NULL;
+        for (size_t q = 0; a && q < a->kid_len; q++) through += said_sums(&P->stand, P->stand.runs.kid[a->kid_off + q])[SAY_WEIGHT];
+        if (P->side == 1 && !through && !own) P->side = 1 + 1; /* no standing unit goes on from here: it is fresh */
+        for (size_t x = 0; x < n_sym; x++) h->told[x] = P->side == 1 ? (own ? hold_product(own, one, "a side") / (own + through) : 0) : one;
+        for (size_t q = 0; a && q < a->kid_len; q++) {
+            size_t ch = P->stand.runs.kid[a->kid_off + q], x = P->stand.runs.node[ch].sym, w = said_sums(&P->stand, ch)[SAY_WEIGHT];
+            if (x >= n_sym || m->port_of[x] == NONE || !w) continue;
+            size_t f = letter_share(m, m->flow[m->port_of[x]]), mean = hold_product(rest >> (SPAN_PLACES >> 1 >> 1), f >> (SPAN_PLACES >> 1 >> 1), "a letter's chance");
+            if (P->side == 1) { /* the standing units through it over its share, and a unit's end, over all of them */
+                size_t t = f ? hold_product(w, one, "a side") / ((f >> (SPAN_PLACES >> 1 >> 1)) ? f >> (SPAN_PLACES >> 1 >> 1) : 1) : one << HOLD_FRACTION;
+                t = (hold_sum(t >> (SPAN_PLACES >> 1 >> 1), own >> (SPAN_PLACES >> 1 >> 1), "a side") << HOLD_FRACTION) / (((own + through) >> (SPAN_PLACES >> 1 >> 1)) ? (own + through) >> (SPAN_PLACES >> 1 >> 1) : 1);
+                h->told[x] = t < one << HOLD_FRACTION ? t : one << HOLD_FRACTION;
+            } else /* fresh: the chance it goes on to no standing unit */
+                h->told[x] = hold_product(mean, one, "a side") / (hold_sum(mean, w, "a side") ? hold_sum(mean, w, "a side") : 1);
+        }
+        simplex_tell_whole(m, h->n_knowers << 1 << 1, h->told, n_sym);
+        return;
+    }
+    size_t sn = at ? said_node(&P->summand, L, at) : 0, np = 0, through = 0;
+    const Spelling *a = sn != NONE && P->summand.all[SAY_WEIGHT] ? &P->summand.runs.node[sn] : NULL;
+    for (size_t q = 0; a && q < a->kid_len; q++) through += said_sums(&P->summand, P->summand.runs.kid[a->kid_off + q])[SAY_WEIGHT];
+    if (through) { /* the summands: a share, as the chance the unit is a returning one */
+        P->port = room_for(P->port, &P->lend_cap, m->n_ports + 1, sizeof *P->port), P->mass = resized(P->mass, P->lend_cap, sizeof *P->mass);
+        size_t denom = hold_sum(rest, through, "a share");
+        for (size_t p = 0; p < m->n_ports; p++) { /* the ports in order */
+            size_t x = m->port_sym[p], ch = runs_find(&P->summand.runs, sn, x), w = ch != NONE ? said_sums(&P->summand, ch)[SAY_WEIGHT] : 0;
+            if (!w) continue;
+            size_t claim = hold_product(w >> (SPAN_PLACES >> 1 >> 1), one, "a claim") / ((denom >> (SPAN_PLACES >> 1 >> 1)) ? denom >> (SPAN_PLACES >> 1 >> 1) : 1);
+            if (claim) P->port[np] = p, P->mass[np++] = claim < one ? claim : one;
+        }
+        if (np) simplex_lend_share(m, 0, P->port, P->mass, np);
+    }
+    if (P->factor.all[SAY_COUNT] && h->units) { /* the factors: a tilt, every other unit's the rest */
+        size_t Rf = R - (P->summand.all[SAY_WEIGHT] < R ? P->summand.all[SAY_WEIGHT] : R);
+        size_t share = hold_product(P->factor.all[SAY_COUNT], RATE_ONE, "a ground share") / h->units;
+        P->factor.rest = share < RATE_ONE && Rf < RATE_ONE ? (((RATE_ONE - Rf) >> (SPAN_PLACES >> 1 >> 1)) << HOLD_FRACTION) / (((RATE_ONE - share) >> (SPAN_PLACES >> 1 >> 1)) ? (RATE_ONE - share) >> (SPAN_PLACES >> 1 >> 1) : 1) : one;
+        if (saying_says(&P->factor, h, at, h->told, n_sym)) simplex_tell(m, h->n_knowers << 1 << 1, h->told, n_sym);
+    }
+}
+
+/* As she says, a unit has closed at her place and the next has begun with `said`: the unit she said stands as said, drawn or her
+ * own, her count of it unmoved; the side of the one begun is dealt by its share as it is. */
+static void passage_said(Holarchy *h, size_t unit, size_t said) {
+    Kept *P = &h->kept;
+    Simplex *m = &h->lv[0].m;
+    passage_room(P, unit);
+    P->said = true;
+    P->drawn += P->side == 1 && P->class_of[unit] != NONE;
+    passage_unit(h, unit, false, 0); /* her unit stands as said, her count of it unmoved */
+    size_t p = said < m->port_of_len ? m->port_of[said] : NONE, f = p != NONE ? letter_share(m, m->flow[p]) : 0;
+    P->pi = f ? f : 1;
+    size_t ch = runs_find(&P->stand.runs, 0, said), w = ch != NONE ? said_sums(&P->stand, ch)[SAY_WEIGHT] : 0;
+    size_t R = P->stand.all[SAY_WEIGHT] < RATE_ONE ? P->stand.all[SAY_WEIGHT] : RATE_ONE - 1;
+    size_t fresh = hold_product((RATE_ONE - R) >> (SPAN_PLACES >> 1 >> 1), f >> (SPAN_PLACES >> 1 >> 1), "a side");
+    size_t drive[1 + 1] = {w, fresh ? fresh : 1};
+    P->side = w ? simplex_pick_of(m, drive, 1 + 1) + 1 : 1 + 1;
+    P->dealt[P->side - 1]++;
 }
 
 /* ---- the class held, told to the letters as she says ---------------------------------------------------------------------- */
@@ -578,9 +836,10 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
             }
             h->n_wrote = 0;
         }
-        crew_run(crew, n, heard_part, &mo);
+        if (!h->passage) crew_run(crew, n, heard_part, &mo);
+        else if (n == 1 && place[0] == h->here && !h->many) passage_again(h);
     }
-    if (!k && h->n > 1) { /* what each place lends, worked on every core and lent in the places' order */
+    if (!k && h->n > 1 && !h->passage) { /* what each place lends, worked on every core and lent in the places' order */
         for (size_t c = 0; c < h->n_scratch; c++) h->scratch[c].n_out = 0;
         crew_run(crew, n, down_part, &mo);
         for (size_t c = 0; c < h->n_scratch; c++)
@@ -592,6 +851,7 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
         simplex_enter(&L->m, h->here);
     }
     bool hers = !k && n == 1 && place[0] == h->here; /* her own place alone: the knowers tell its wave and hear its symbol */
+    if (hers && h->passage && h->n > 1) passage_tell(h, false);
     if (hers) knowers_tell(h, false, false);
     else if (!k) knowers_tell_places(h, n, place);
     if (k && !asked)
@@ -605,6 +865,13 @@ static void level_moment(Holarchy *h, size_t k, size_t n, const size_t *place, c
         L->out[0] = (Heard){said, L->m.heard_flow, L->m.most_flow};
     } else
         simplex_moment(&L->m, n, place, sym, L->out);
+    if (k == 1 && h->passage && n == 1 && place[0] == h->here && !h->many) passage_unit(h, sym[0], !asked, L->out[0].flow);
+    if (!k && h->passage && hers) { /* the chance of the run so far under the letters' contexts: begun again where a unit closes */
+        Run *r = &L->places[h->here];
+        size_t f = letter_share(&L->m, L->out[0].flow);
+        passage_room(&h->kept, 0);
+        h->kept.pi = r->at && L->out[0].most >= r->held - (r->held >> 1) ? hold_product(h->kept.pi >> (SPAN_PLACES >> 1 >> 1), f >> (SPAN_PLACES >> 1 >> 1), "a run's chance") : f;
+    }
     size_t nc = 0, *unit = L->cut + n;
     for (size_t i = 0; i < n; i++) {
         Run *r = &L->places[place[i]];
@@ -710,7 +977,7 @@ void holarchy_reset(Holarchy *h) {
                                                                                                               * question let go */
     h->prompt_at = h->hold.n_seq;
     for (size_t j = 0; j < h->n_lending; j++) lending_clear(&h->lending[j]);
-    h->n_wrote = 0;
+    h->n_wrote = 0, passage_clear(h);
     h->say_began = false, hold_class(h, NONE);
     lending_clear(&h->ahead), simplex_reset_wave(&h->kinds.path);
     for (size_t i = 0; i < h->n_knowers; i++) h->knower[i].rest(h->knower[i].self);
@@ -734,7 +1001,8 @@ size_t holarchy_say(Holarchy *h) {
     Simplex *m = &h->lv[0].m;
     if (!m->n_ports) return NONE;
     size_t was = moment_begun(h, h->here), here = h->here;
-    if (h->n > 1) { /* what level 1 lends her place, as when she hears */
+    if (h->n > 1 && h->passage) passage_tell(h, true);
+    else if (h->n > 1) { /* what level 1 lends her place, as when she hears */
         Scratch *sc = &h->scratch[0];
         sc->n_out = 0, lend_down(h, sc, &h->places[here], 0);
         for (size_t at = 0, *r; at < sc->n_out; at += (r[1 + 1] << 1) + 1 + 1 + 1)
@@ -750,6 +1018,11 @@ size_t holarchy_say(Holarchy *h) {
     h->saying = true, knowers_tell(h, true, false), h->saying = false;
     size_t said = simplex_step(m, NONE), most = m->most_flow, sym = said;
     for (size_t i = 0; i < h->n_knowers; i++) h->knower[i].follow(h->knower[i].self, said);
+    if (h->passage && h->n > 1) { /* the run's chance, the letter she said in it */
+        size_t p = said < m->port_of_len ? m->port_of[said] : NONE, f = p != NONE ? letter_share(m, m->flow[p]) : 0;
+        passage_room(&h->kept, 0);
+        h->kept.pi = hold_product(h->kept.pi >> (SPAN_PLACES >> 1 >> 1), f >> (SPAN_PLACES >> 1 >> 1), "a run's chance");
+    }
     for (size_t k = 0; k < h->n; k++) { /* each level's run moves on; where its certainty halved its unit closes and goes up */
         Level *L = &h->lv[k];
         Run *r = &L->places[here];
@@ -757,7 +1030,8 @@ size_t holarchy_say(Holarchy *h) {
         if (r->at && most < r->held - (r->held >> 1)) {
             unit = unit_of(L, r->at), r->at = 0;
             if (!k) lendings_on(&h->places[here], NONE), ahead_on(h, here, NONE);
-            if (!k && h->n > 1) lend_said(h, &h->places[here], unit);
+            if (!k && h->n > 1 && h->passage) passage_said(h, unit, said);
+            else if (!k && h->n > 1) lend_said(h, &h->places[here], unit);
             if (!k && h->said_class != NONE) { /* the unit she said is drawn from the class's bag, and at a stretch's end the
                                                 * next class is dealt */
                 if (unit >= h->said_drawn_cap) {
